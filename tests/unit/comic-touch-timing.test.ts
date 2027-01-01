@@ -1,5 +1,4 @@
 /** A panel whose cast touch (ComicPanel.touch): the way there, and what it leaves out. */
-import { NO_TUNE } from "./no-tune";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   BOW_MS,
@@ -96,7 +95,6 @@ describe("the sounds of a panel that opens on its touch", () => {
     const audio: ComicAudio = {
       unlock() {},
       holdMusic() {},
-      tune: NO_TUNE,
       sfx: (call) => void sounds.push(call!.key),
     };
     new ComicCues(audio).play(panel, how);

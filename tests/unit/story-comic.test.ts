@@ -25,7 +25,6 @@ import {
   stepOn,
   waitsForReply,
 } from "../../apps/client/src/story/comic/comic-reader";
-import { NO_TUNE } from "./no-tune";
 import { STORY_MODE_ON } from "../../apps/client/src/story/story-flag";
 import {
   actorFrame,
@@ -743,7 +742,6 @@ describe("the comic's sounds", () => {
         prepareSounds: async () => {},
         releaseSounds: () => {},
         beds: { play: () => {}, level: () => {} },
-        tune: NO_TUNE,
       });
       // The song fades out while the comic is open.
       expect(held).toEqual([true]);

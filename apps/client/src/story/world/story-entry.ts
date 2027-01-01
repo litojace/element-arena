@@ -59,31 +59,19 @@ export async function openStoryMap(o: StoryMapOptions): Promise<void> {
     o.onLeave?.(o.leave);
     return;
   }
-  const {
-    openWorldMap,
-    readComic,
-    prepareComic,
-    dropPrepared,
-    ComicDropped,
-    MapTune,
-  } = screens;
-  const tune = new MapTune(o.audio?.tune);
+  const { openWorldMap, readComic, prepareComic, dropPrepared, ComicDropped } =
+    screens;
   openWorldMap(
     {
       api: o.api,
       play: (id, encore) => {
         setMapOrigin((from) => void openStoryMap({ ...o, from }));
-        tune.toFight();
-        void askStoryStage(id, encore).then(
-          (reply) => void (reply.ok || tune.leave()),
-          (error: unknown) => {
-            tune.leave();
-            console.error("story: could not start stage", {
-              stage: id,
-              encore,
-              error,
-            });
-          },
+        void askStoryStage(id, encore).catch((error: unknown) =>
+          console.error("story: could not start stage", {
+            stage: id,
+            encore,
+            error,
+          }),
         );
       },
       read: (id, opening) =>
@@ -92,9 +80,7 @@ export async function openStoryMap(o: StoryMapOptions): Promise<void> {
           console.error("story: could not open comic", { comic: id, error });
         }),
       comesNext: (id) => (id ? prepareComic(id) : dropPrepared()),
-      shows: (heard) => tune.shows(heard),
       onLeave: (to) => {
-        tune.leave();
         clearMapOrigin();
         o.onLeave?.(to);
       },

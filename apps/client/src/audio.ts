@@ -36,8 +36,6 @@ import {
   SOUND_FILES,
   type SoundId,
 } from "./sounds/sound-files";
-import { TuneLibrary } from "./music/tune-library";
-import { TunePlayer } from "./music/tune-player";
 import { SoundBeds } from "./sounds/sound-beds";
 import type { CueId } from "./sfx-recipes";
 import {
@@ -153,8 +151,7 @@ export class AudioManager {
   private musicBus?: GainNode;
   /**
    * The scene's song on its way to the music bus: held down under a story
-   * comic (holdMusic) and under the story's own tune, which plays on the
-   * bus itself.
+   * comic, which has no music (holdMusic).
    */
   private sceneBus?: GainNode;
   private scoreBus?: GainNode;
@@ -175,18 +172,6 @@ export class AudioManager {
     },
     (bed) => this.sounds.ready(bed),
   );
-  private tunes = new TuneLibrary();
-  /** The story's own music, under its map and its comics (music/). */
-  readonly tune = new TunePlayer({
-    on: () =>
-      this.context?.state === "running" && this.musicBus && this.music > 0
-        ? { ctx: this.context, bus: this.musicBus }
-        : undefined,
-    load: (ctx, tune) => this.tunes.load(ctx, tune),
-    ready: (tune) => this.tunes.ready(tune),
-    drop: () => this.tunes.drop(),
-    hold: (held) => this.holdScene("tune", held),
-  });
   /** The champions' recorded skill sounds, a match's at a time. */
   skills = new SkillAudio({
     effects: () => this.audible(),
@@ -366,46 +351,22 @@ export class AudioManager {
       ease,
     );
   }
-  /** What plays without the scene's song and holds it down now. */
-  private holders = new Set<"screen" | "tune">();
+  /** A screen that plays without the scene's song (a story comic) holds it down. */
+  private musicHeld = false;
   /**
    * Fade the scene's song out under a screen that plays without it (a
    * story comic, docs/story/04-systems.md), over about a second, and back
-   * in when it closes. Only the scene's bus: the story's tune plays on the
-   * music bus, the slider's level kept for both.
+   * in when it closes. Only the scene's bus: the slider's level is kept.
    */
   holdMusic(held: boolean) {
-    this.holdScene("screen", held);
-  }
-  private holdScene(by: "screen" | "tune", held: boolean) {
-    const before = this.holders.size > 0;
-    if (held) this.holders.add(by);
-    else this.holders.delete(by);
-    const now = this.holders.size > 0;
-    if (now === before || !this.context || !this.sceneBus) return;
-    this.sceneBus.gain.setTargetAtTime(
-      now ? 0 : 1,
-      this.context.currentTime,
-      0.3,
-    );
-  }
-  /**
-   * The story was left for a fight: its tune fades and nothing plays until
-   * the fight's song starts, at full level from its first note. What the
-   * scene was playing meanwhile is not heard again.
-   */
-  private afterTune() {
-    if (this.tune.tune || !this.holders.has("tune")) return;
-    this.holders.delete("tune");
-    if (this.holders.size || !this.context || !this.sceneBus) return;
-    const now = this.context.currentTime;
-    for (const [bus, level] of [
-      [this.scoreBus, 0],
-      [this.sceneBus, 1],
-    ] as const) {
-      bus?.gain.cancelScheduledValues(now);
-      bus?.gain.setValueAtTime(level, now);
-    }
+    if (this.musicHeld === held) return;
+    this.musicHeld = held;
+    if (this.context && this.sceneBus)
+      this.sceneBus.gain.setTargetAtTime(
+        held ? 0 : 1,
+        this.context.currentTime,
+        0.3,
+      );
   }
   /** Out of a scene, or onto a new context: nothing of it goes on. */
   private quietScene() {
@@ -417,11 +378,7 @@ export class AudioManager {
   /** Where a match reached its result: its song's turn is over. */
   private ended?: SongPlace;
   setTheme(theme: MusicTheme) {
-    if (this.theme === theme) {
-      if (!this.tune.tune) this.holdScene("tune", false);
-      return;
-    }
-    this.afterTune();
+    if (this.theme === theme) return;
     // Back in the hub: songs that failed to load may be tried again (never
     // in a fight: nothing is fetched there).
     if (isHubSong(theme)) {
@@ -680,7 +637,7 @@ export class AudioManager {
         limiter(this.context, -14) ?? this.context.destination,
       );
       this.sceneBus = this.context.createGain();
-      this.sceneBus.gain.value = this.holders.size ? 0 : 1;
+      this.sceneBus.gain.value = this.musicHeld ? 0 : 1;
       this.sceneBus.connect(this.musicBus);
       const length = Math.floor(this.context.sampleRate);
       this.noise = this.context.createBuffer(

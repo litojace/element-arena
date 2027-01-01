@@ -373,62 +373,6 @@ it("doesn't fight WebKit in a loop when a resumed context keeps falling back to 
   expect(ctx.resume.mock.calls.length).toBeGreaterThan(before);
 });
 
-/** The story's own tune over the held scene song (owner, 31 Dec). */
-async function withTune() {
-  vi.stubGlobal("fetch", async (url: string) => ({
-    ok: true,
-    arrayBuffer: async () => new TextEncoder().encode(url).buffer,
-  }));
-  allowed = true;
-  const audio = recorded();
-  audio.start();
-  await flush();
-  const ctx = contexts[0];
-  const [musicBus, sceneBus] = ctx.gains;
-  audio.tune.play("one", "calm");
-  await flush();
-  vi.advanceTimersByTime(300);
-  return { audio, ctx, musicBus, sceneBus };
-}
-it("the story's tune plays on the music bus while the scene's song is held, and gives it back", async () => {
-  const { audio, ctx, sceneBus } = await withTune();
-  expect(played(ctx).slice(-2)).toEqual(["tune-one-calm", "tune-one-trouble"]);
-  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, 0.3);
-  // A comic opens over it and closes: the scene's song stays down.
-  audio.holdMusic(true);
-  audio.holdMusic(false);
-  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, 0.3);
-  audio.tune.end();
-  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(1, 0, 0.3);
-});
-it("a stage begun from the story: nothing plays until its own song, at full level", async () => {
-  const { audio, sceneBus } = await withTune();
-  audio.tune.end(true);
-  // The Lobby's song doesn't come back up in between.
-  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, 0.3);
-  audio.setTheme("pvp");
-  expect(sceneBus.gain.setValueAtTime).toHaveBeenLastCalledWith(1, 0);
-});
-it("a stage that ends where it began, in the Lobby, gives its song back", async () => {
-  const { audio, sceneBus } = await withTune();
-  audio.tune.end(true);
-  audio.setTheme("lobby");
-  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(1, 0, 0.3);
-});
-it("with the music off, the tune is neither fetched nor played", async () => {
-  const fetched = vi.fn();
-  vi.stubGlobal("fetch", fetched);
-  allowed = true;
-  const audio = recorded();
-  audio.start();
-  audio.set("music", 0);
-  await flush();
-  audio.tune.play("one", "calm");
-  vi.advanceTimersByTime(2000);
-  await flush();
-  expect(fetched.mock.calls.flat().join()).not.toContain("tune-");
-});
-
 it("launch's warm-up never drops the song a match has asked for", async () => {
   allowed = true;
   const audio = recorded();

@@ -8,7 +8,7 @@
  * Back takes the last step back, across pages too. A page that only
  * follows one reply (`after`) is on the path while that reply is picked.
  */
-import type { Comic, ComicPage, ComicPanel } from "./comic-types";
+import type { Comic, ComicPage } from "./comic-types";
 
 export interface ReaderState {
   /** Index into the comic's pages. */
@@ -104,16 +104,4 @@ export function stepBack(comic: Comic, s: ReaderState): ReaderState {
     if (onPath(comic, comic.pages[i], s.picked))
       return { ...s, page: i, shown: comic.pages[i].panels.length };
   return s;
-}
-
-/** Every panel on the path to the newest one, which is not among them. */
-export function panelsBefore(comic: Comic, s: ReaderState): ComicPanel[] {
-  return comic.pages
-    .slice(0, s.page + 1)
-    .filter((page) => onPath(comic, page, s.picked))
-    .flatMap((page) =>
-      page === comic.pages[s.page]
-        ? page.panels.slice(0, s.shown - 1)
-        : page.panels,
-    );
 }

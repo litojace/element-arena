@@ -29,8 +29,7 @@ import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
 import {
   call,
   FPS,
@@ -76,10 +75,6 @@ const LINGER = new Map(
 const SOUND = !!process.env.SOUND;
 /** Write down when each panel opened and each sound played. */
 const LOG = !!process.env.LOG;
-/** Where the game keeps its songs. */
-const MUSIC = fileURLToPath(
-  new URL("../../apps/client/src/music", import.meta.url),
-);
 /** Frames across a strip's sheet, and down it. */
 const SHEET = { across: 5, down: 6 };
 
@@ -88,14 +83,13 @@ const ffmpeg = (...args: string[]) =>
 
 interface Sound {
   rate: number;
-  channels: number;
   pcm: string;
 }
 /** ffmpeg's arguments to read a soundtrack, kept in `folder`. */
-function readsSound(folder: string, { rate, channels, pcm }: Sound) {
+function readsSound(folder: string, { rate, pcm }: Sound) {
   const raw = join(folder, "sound.pcm");
   writeFileSync(raw, Buffer.from(pcm, "base64"));
-  const how = ["-f", "s16le", "-ar", String(rate), "-ac", String(channels)];
+  const how = ["-f", "s16le", "-ar", String(rate), "-ac", "1"];
   return [...how, "-i", raw];
 }
 const AAC = ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"];
@@ -137,13 +131,6 @@ for (const id of COMICS)
         reduced: REDUCED,
       });
       page.on("pageerror", (e) => console.log(`[${id}] ${e.message}`));
-      // The real music, not the harness's silence (song-stand-in.ts).
-      await page.route("**/music/tune-*.m4a", (route) =>
-        route.fulfill({
-          path: join(MUSIC, basename(new URL(route.request().url()).pathname)),
-          contentType: "audio/mp4",
-        }),
-      );
       await openStepped(page, id, YOU);
 
       const from = await page.evaluate(() => performance.now());

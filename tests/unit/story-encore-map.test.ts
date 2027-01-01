@@ -2,7 +2,7 @@
 // offers it, what its card's buttons ask for, and its mark on the trail.
 import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("../../apps/client/src/story/story-start", () => ({
-  askStoryStage: vi.fn(async () => ({ ok: true })),
+  askStoryStage: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("../../apps/client/src/story/comic/read-comic", () => ({
   readComic: vi.fn(),

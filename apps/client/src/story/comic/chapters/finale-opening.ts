@@ -6,7 +6,6 @@
  * Wombolder said hello; Terradon in the road, again; and seven Echoes, who
  * hate noise. "Previously" goes before them (finale-previously.ts).
  */
-import { HUM_TRUE } from "../cues/pitches";
 import type { CharacterId } from "@arena/shared";
 import type {
   Comic,
@@ -198,7 +197,7 @@ export const FINALE_OPENING: Comic = {
           backdrop: "vale-night",
           width: 1,
           ms: 6000,
-          cues: [{ at: 300, cue: "hum", semitones: HUM_TRUE }],
+          cues: [{ at: 300, cue: "hum", semitones: -1 }],
           camera: { ...FIRST.camera!, ms: 5000 },
           actors: [
             ...hunt(),

@@ -13,13 +13,13 @@ import {
 } from "../../apps/client/src/sounds/sound-files";
 import { COMICS, comicById } from "../../apps/client/src/story/comic/comics";
 import { panelCues } from "../../apps/client/src/story/comic/comic-cues";
-import { ComicSoundscape } from "../../apps/client/src/story/comic/comic-soundscape";
 import {
+  ComicSoundscape,
   NOTE_LEAD_MS,
   UNDER_NOTE,
   levelAt,
   quietStretches,
-} from "../../apps/client/src/story/comic/giving-way";
+} from "../../apps/client/src/story/comic/comic-soundscape";
 import { comicBeds } from "../../apps/client/src/story/comic/comic-recordings";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
@@ -233,11 +233,11 @@ describe("following the reader", () => {
 
   it("pages in one place share one sound; another fades in, in 0.8 to 1.5 s", () => {
     const s = scape();
-    s.play(at("ch1.goodWhile", "holding-it"), false);
-    s.play(at("ch1.goodWhile", "kept-away"), false);
-    s.play(at("ch1.goodWhile", "with-your-face"), false);
+    s.play(at("ch1.goodWhile", "holding-it"));
+    s.play(at("ch1.goodWhile", "kept-away"));
+    s.play(at("ch1.goodWhile", "with-your-face"));
     expect(asked.play).toHaveLength(1);
-    s.play(at("ch1.goodWhile", "quiet"), false);
+    s.play(at("ch1.goodWhile", "quiet"));
     expect(asked.play).toHaveLength(2);
     expect(asked.play[1][0]).toContain("story-bed-night");
     expect(asked.play[1][1]).toBeGreaterThanOrEqual(0.8);
@@ -245,37 +245,28 @@ describe("following the reader", () => {
   });
   it("goes quiet for a written hush, and comes back on the next page", () => {
     const s = scape();
-    s.play(at("ch1.goodWhile", "did-not-ask"), false);
+    s.play(at("ch1.goodWhile", "did-not-ask"));
     expect(asked.level).toEqual([]);
     vi.advanceTimersByTime(1700);
     expect(asked.level.at(-1)![0]).toBe(0);
-    s.play(at("ch1.goodWhile", "with-your-face"), false);
+    s.play(at("ch1.goodWhile", "with-your-face"));
     expect(asked.level.at(-1)![0]).toBe(1);
   });
   it("gives way before the Hum and comes back after it", () => {
     const s = scape();
-    s.play(at("ch1.oneNight", "slipped"), false); // the Hum at 300
+    s.play(at("ch1.oneNight", "slipped")); // the Hum at 300
     expect(asked.level.at(-1)![0]).toBeCloseTo(UNDER_NOTE);
     vi.advanceTimersByTime(2200);
     expect(asked.level.at(-1)![0]).toBeCloseTo(UNDER_NOTE);
     vi.advanceTimersByTime(200);
     expect(asked.level.at(-1)![0]).toBe(1);
   });
-  it("is not heard where music plays, and comes in where it doesn't", () => {
-    const s = scape();
-    s.play(at("ch1.opening", "burst"), true);
-    expect(asked.play).toEqual([]);
-    s.play(at("ch1.opening", "why"), false);
-    expect(asked.play.at(-1)![0].length).toBeGreaterThan(0);
-    s.play(at("ch1.opening", "burst"), true);
-    expect(asked.play.at(-1)![0]).toEqual([]);
-  });
   it("a tap that finishes a panel keeps a hush for good, drops one to come", () => {
     const s = scape();
-    s.play(at("ch1.goodWhile", "did-not-ask"), false);
+    s.play(at("ch1.goodWhile", "did-not-ask"));
     s.hurry();
     expect(asked.level.at(-1)![0]).toBe(0);
-    s.play(at("ch1.oneNight", "down-the-well"), false);
+    s.play(at("ch1.oneNight", "down-the-well"));
     vi.advanceTimersByTime(100);
     s.hurry();
     const before = asked.level.length;
@@ -286,7 +277,7 @@ describe("following the reader", () => {
   });
   it("lets its beds go when the comic closes", () => {
     const s = scape();
-    s.play(at("ch2.opening", "tea-bell"), false);
+    s.play(at("ch2.opening", "tea-bell"));
     s.close();
     expect(asked.play.at(-1)![0]).toEqual([]);
     expect(released).toEqual(BED_IDS);

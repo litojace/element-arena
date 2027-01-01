@@ -8,12 +8,12 @@
  * Every sound rises and falls on its own envelope, so none is cut short;
  * none loops. Behind them is the place the page shows, a soft bed that does
  * loop (comic-soundscape.ts; owner, 27 Dec): only here, never on a court
- * (CLAUDE.md, "Courts have no background ambience"). Its music is its
- * chapter's tune (comic-music.ts), and no bed plays under that.
+ * (CLAUDE.md, "Courts have no background ambience"). A comic has no
+ * music (owner, 31 Dec): its sounds matter more and are hard to hear over
+ * it, and a tap on Next would cut it about.
  */
 import type { SoundCall } from "../../battle-sounds";
 import type { BedPlayer } from "../../sounds/sound-beds";
-import type { StoryTune } from "../../music/tune-player";
 import type { SoundId } from "../../sounds/sound-files";
 import { COMIC_CUES, type ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
@@ -22,8 +22,6 @@ import type { CueTuning } from "./cues/cue";
  * What a comic plays through: the game's AudioManager (audio.ts).
  */
 export interface ComicAudio {
-  /** The story's own music (comic-music.ts). */
-  tune: StoryTune;
   /** Let a tap start the audio context (a page tap is not a button). */
   unlock(): void;
   /** A cue: `sound`'s recording when it is decoded, else its recipe. */

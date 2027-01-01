@@ -7,21 +7,6 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { setSelected } from "../../apps/client/src/app/app-state";
 import { readComic } from "../../apps/client/src/story/comic/read-comic";
-import {
-  callPitch,
-  MUSIC_DEFAULT,
-  musicLevel,
-} from "../../apps/client/src/audio";
-import {
-  CHAPTER_TUNES,
-  type Mood,
-  type TuneId,
-} from "../../apps/client/src/music/chapter-tunes";
-import type { TuneBuffers } from "../../apps/client/src/music/tune-library";
-import {
-  TunePlayer,
-  type StoryTune,
-} from "../../apps/client/src/music/tune-player";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import {
   SoundBeds,
@@ -35,7 +20,6 @@ import {
 } from "../../apps/client/src/sounds/sound-files";
 import {
   RATE,
-  renderMusic,
   renderRecordings,
   SFX_GAIN,
   type Behind,
@@ -57,36 +41,14 @@ interface Heard {
 const heard: Heard[] = [];
 const last = new Map<string, number>();
 
-/** What the comic asked of a player, and when (the page's clock). */
-interface Asked<Player> {
+/** What the comic asked of its place's beds, and when (the page's clock). */
+interface Asked {
   at: number;
-  ask: (player: Player) => void;
+  ask: (beds: BedPlayer) => void;
 }
-const askedBeds: Asked<BedPlayer>[] = [];
-const askedTune: Asked<StoryTune>[] = [];
-const askBeds = (ask: (beds: BedPlayer) => void) =>
-  void askedBeds.push({ at: performance.now(), ask });
-const askTune = (ask: (tune: StoryTune) => void) =>
-  void askedTune.push({ at: performance.now(), ask });
-
-/** The chapter's tune, as the comic asks for it. */
-class TuneAsked implements StoryTune {
-  tune: TuneId | undefined;
-  play(id: TuneId, mood: Mood) {
-    this.tune = id;
-    askTune((t) => t.play(id, mood));
-  }
-  mood(mood: Mood) {
-    askTune((t) => t.mood(mood));
-  }
-  level(level: number, seconds: number) {
-    askTune((t) => t.level(level, seconds));
-  }
-  end() {
-    this.tune = undefined;
-    askTune((t) => t.end());
-  }
-}
+const asked: Asked[] = [];
+const askBeds = (ask: Asked["ask"]) =>
+  void asked.push({ at: performance.now(), ask });
 
 /** Writes down each sound the comic plays. */
 const recorder: ComicAudio = {
@@ -99,7 +61,6 @@ const recorder: ComicAudio = {
     play: (layers, seconds) => askBeds((beds) => beds.play(layers, seconds)),
     level: (level, seconds) => askBeds((beds) => beds.level(level, seconds)),
   },
-  tune: new TuneAsked(),
   sfx(call, sound) {
     if (!call || !sound) return;
     const now = performance.now();
@@ -139,32 +100,6 @@ export function stepAnimations(ms: number) {
   }
 }
 
-/** Ask `player` all it was asked on the page, at the mix's own moments. */
-function askAgain<Player>(
-  ctx: OfflineAudioContext,
-  player: Player,
-  asked: readonly Asked<Player>[],
-  from: number,
-  lead: number,
-) {
-  // (An offline context stops only where a block of samples ends, and
-  // once in each.)
-  const byBlock = new Map<number, Asked<Player>[]>();
-  for (const a of asked) {
-    const at = lead + Math.max(0, a.at - from) / 1000;
-    const block = Math.ceil((at * RATE) / 128);
-    byBlock.set(block, [...(byBlock.get(block) ?? []), a]);
-  }
-  for (const [block, asks] of byBlock) {
-    const at = (block * 128) / RATE;
-    if (at * RATE >= ctx.length) continue;
-    void ctx.suspend(at).then(() => {
-      for (const a of asks) a.ask(player);
-      return ctx.resume();
-    });
-  }
-}
-
 /**
  * The comic's place as the game plays it: the same bed player, asked the
  * same things at the same moments of the mix as on the page.
@@ -177,29 +112,22 @@ async function placeBehind(from: number): Promise<Behind> {
       () => ({ ctx, bus: out }),
       (bed) => buffers.get(bed),
     );
-    askAgain(ctx, beds, askedBeds, from, lead);
-  };
-}
-
-/** The chapter's tune, likewise by the game's own player. */
-async function tuneBehind(from: number): Promise<Behind> {
-  const buffers = new Map<TuneId, TuneBuffers>();
-  for (const id of Object.keys(CHAPTER_TUNES) as TuneId[]) {
-    const { calm, trouble } = CHAPTER_TUNES[id].parts;
-    buffers.set(id, {
-      calm: await decoded(calm.url),
-      trouble: await decoded(trouble.url),
-    });
-  }
-  return (ctx, out, lead) => {
-    const player = new TunePlayer({
-      on: () => ({ ctx, bus: out }),
-      load: async () => true,
-      ready: (id) => buffers.get(id),
-      drop() {},
-      hold() {},
-    });
-    askAgain<StoryTune>(ctx, player, askedTune, from, lead);
+    // (An offline context stops only where a block of samples ends, and
+    // once in each.)
+    const byBlock = new Map<number, Asked[]>();
+    for (const a of asked) {
+      const at = lead + Math.max(0, a.at - from) / 1000;
+      const block = Math.ceil((at * RATE) / 128);
+      byBlock.set(block, [...(byBlock.get(block) ?? []), a]);
+    }
+    for (const [block, asks] of byBlock) {
+      const at = (block * 128) / RATE;
+      if (at * RATE >= ctx.length) continue;
+      void ctx.suspend(at).then(() => {
+        for (const a of asks) a.ask(beds);
+        return ctx.resume();
+      });
+    }
   };
 }
 
@@ -208,8 +136,7 @@ const decoded = async (url: string) =>
     await (await fetch(url)).arrayBuffer(),
   );
 
-/** The sounds and the music from page time `from` on, as 16-bit stereo
- *  samples in base64. */
+/** The sounds from page time `from` on, as 16-bit samples in base64. */
 export async function soundtrack(from: number) {
   const seconds = (performance.now() - from) / 1000;
   const plays = await Promise.all(
@@ -221,33 +148,19 @@ export async function soundtrack(from: number) {
       recording: await decoded(SOUND_FILES[h.sound].url),
     })),
   );
-  const channels = 2;
-  const effects = await renderRecordings(plays, DEFAULT_SLIDER * SFX_GAIN, {
+  const mix = await renderRecordings(plays, DEFAULT_SLIDER * SFX_GAIN, {
     behind: await placeBehind(from),
     seconds,
-    channels,
   });
-  const music = await renderMusic(
-    await tuneBehind(from),
-    musicLevel(MUSIC_DEFAULT),
-    seconds,
-    channels,
+  const pcm = Int16Array.from(mix.getChannelData(0), (v) =>
+    Math.round(Math.max(-1, Math.min(1, v)) * 32767),
   );
-  const pcm = new Int16Array(effects.length * channels);
-  for (let c = 0; c < channels; c++) {
-    const [fx, song] = [effects.getChannelData(c), music.getChannelData(c)];
-    fx.forEach((v, i) => {
-      const sum = Math.max(-1, Math.min(1, v + (song[i] ?? 0)));
-      pcm[i * channels + c] = Math.round(sum * 32767);
-    });
-  }
   const bytes = new Uint8Array(pcm.buffer);
   let text = "";
   for (let i = 0; i < bytes.length; i += 0x8000)
     text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return {
     rate: RATE,
-    channels,
     pcm: btoa(text),
     heard: heard.map((h) => ({ ...h, at: Math.round(h.at - from) })),
   };
