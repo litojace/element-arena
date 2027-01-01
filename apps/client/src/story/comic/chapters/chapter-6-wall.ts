@@ -221,8 +221,8 @@ export const CHAPTER_6_WALL: Comic = {
           props: [
             {
               picture: "festival-ember",
-              spot: { x: 66.5, bottom: 40, height: 12 },
-              slide: { from: { x: 6, y: 30 }, at: 1500, ms: 1200 },
+              spot: { x: 69, bottom: 29, height: 12 },
+              slide: { from: { x: 3.5, y: 19 }, at: 1500, ms: 1200 },
               front: true,
             },
           ],

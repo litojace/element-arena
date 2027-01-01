@@ -22,6 +22,8 @@
  * SPIRE_CLIMB_HOLD=<blessing> gives every climber that card as well, from the
  * start: against the same climbs without it, that is what the card is worth
  * (spire-card-worth.ts reads the two).
+ * SPIRE_CLIMB_ONLY=halcyra,mystowl climbs only the seeds whose whole party is
+ * among those champions: more climbs for a few, on the seeds a full run has.
  *
  * Read the files with scripts/balance/spire-climb-report.ts.
  */
@@ -80,6 +82,10 @@ if (HOLD && !SPIRE_BLESSING_IDS.includes(HOLD))
   throw new Error(
     `SPIRE_CLIMB_HOLD is one of ${SPIRE_BLESSING_IDS.join(", ")}`,
   );
+const ONLY = (process.env.SPIRE_CLIMB_ONLY ?? "").split(",").filter(Boolean);
+const strangers = ONLY.filter((id) => !FIGHTER_IDS.includes(id as CharacterId));
+if (strangers.length)
+  throw new Error(`SPIRE_CLIMB_ONLY: no champion ${strangers.join(", ")}`);
 /** A climb still going after this many game seconds is a stuck room. */
 const STUCK = 60 * 60;
 
@@ -199,6 +205,11 @@ for (let i = 0; i < climbs; i++)
           ? spireResumeFloor(zone, spireZoneTop(zone) - 1)
           : spireZoneStart(zone);
       if (done.has(climbKey({ level, zone, size, seed, from }))) continue;
+      if (
+        ONLY.length &&
+        !climbTeam(FIGHTER_IDS, size, seed).every((id) => ONLY.includes(id))
+      )
+        continue;
       const line = JSON.stringify(climb(zone, size, seed));
       if (OUT) appendFileSync(OUT, line + "\n");
       else console.log(line);

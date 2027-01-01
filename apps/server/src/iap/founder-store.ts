@@ -36,6 +36,13 @@ export interface FounderStore {
    */
   tell(purchase: VerifiedPurchase, playerId: string): Promise<boolean>;
   revoke(r: StoreRevocation): Promise<Refunded>;
+  /**
+   * The coins of the top-up (FOUNDER_TOP_UP) this player hasn't been thanked
+   * for, 0 when none (migration 20270101130000). Pays one that is still owed.
+   */
+  gift(playerId: string): Promise<number>;
+  /** That thank-you was on the player's screen. */
+  giftSeen(playerId: string): Promise<void>;
   /** Keep a store notification; true the first time it is seen. */
   noticeSeen(n: {
     store: "apple" | "google";
@@ -83,6 +90,15 @@ export function supabaseFounderStore(): FounderStore | undefined {
           p: { store: r.store, transactionId: r.transactionId },
         }),
       ),
+    gift: async (playerId) =>
+      z
+        .number()
+        .int()
+        .nonnegative()
+        .parse(await rpc("arena_iap_founder_gift", { p_player: playerId })),
+    giftSeen: async (playerId) => {
+      await rpc("arena_iap_founder_gift_seen", { p_player: playerId });
+    },
     noticeSeen: async (n) =>
       (await rpc("arena_iap_notification_seen", { p: n })) === true,
   };

@@ -302,6 +302,6 @@ export const storyC7 = {
     "Fizz and Crackle couldn't hear each other. Now they keep one beat.",
   "story.sofar.c7.two":
     "Something answered the seventh note. It came from where you first set out.",
-  // T8's card, once its Encore is open (keepers/storm-twins.ts, encoreDamage).
+  // T8's card, once its Encore is open (keepers/storm-twins.ts, damage).
   "story.encore.c7-t8": "The Twins hit 45% harder.",
 };

@@ -1,5 +1,11 @@
 // The Plaza server, in the page: the real PlazaWorld with the player in it.
-import type { KeeperNoteId } from "../../../packages/shared/src/keeper-notes";
+import {
+  NOTE_AUDIENCES,
+  NOTE_PACE,
+  noteAudience,
+  type KeeperNoteId,
+  type NoteAudience,
+} from "../../../packages/shared/src/keeper-notes";
 import { FountainNotes, NotePace } from "../../../apps/server/src/plaza-notes";
 import { PlazaWorld } from "../../../apps/server/src/plaza";
 import { positionPlazaVisitor } from "./plaza-position";
@@ -89,15 +95,26 @@ w.__plazaOtherGift = (
   return other.profile.id;
 };
 const fountain = new FountainNotes(),
-  notePace = new NotePace();
-/** `who` (a key in the world) sounds a note, as the server tells everyone. */
-const sayNote = (who: string, note: KeeperNoteId) => {
+  notePace = Object.fromEntries(
+    NOTE_AUDIENCES.map((who) => [who, new NotePace(NOTE_PACE[who])]),
+  ) as Record<NoteAudience, NotePace>;
+/** `who` (a key in the world) sounds a note, as the server tells you: for
+ * you to hear, or only to see (somebody else's party). */
+const sayNote = (
+  who: string,
+  note: KeeperNoteId,
+  audience: NoteAudience = "plaza",
+  heardByYou = true,
+) => {
   const heard = fountain.sound(
     note,
     { account: who, walker: world.whereIs(who)!.id },
     Date.now(),
+    audience,
   );
-  setTimeout(() => w.__sock?.fire("plaza-note", heard));
+  setTimeout(() =>
+    w.__sock?.fire(heardByYou ? "plaza-note" : "plaza-note-seen", heard),
+  );
 };
 w.__sayNote = sayNote;
 const handle = (ev: string, data: any) => {
@@ -165,12 +182,14 @@ const handle = (ev: string, data: any) => {
   // you hold given by the test (__keeperNotes).
   if (ev === "plaza-notes") return { ok: true, notes: w.__keeperNotes ?? [] };
   if (ev === "plaza-note") {
-    if (!notePace.take(ME, Date.now()))
+    const audience = noteAudience(data.who);
+    w.__notesFor = audience;
+    if (!notePace[audience].take(ME, Date.now()))
       return {
         ok: false,
         error: "Easy, maestro! Let the notes ring a moment.",
       };
-    sayNote(ME, data.note);
+    sayNote(ME, data.note, audience);
     return { ok: true };
   }
   if (ev === "plaza-emote")

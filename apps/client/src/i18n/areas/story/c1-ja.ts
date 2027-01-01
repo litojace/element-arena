@@ -258,6 +258,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t7":
     "柱が鳴るまで輪の中に立とう。ここでは、これがノックの代わり。",
   "story.why.c1-t8": "Cragmuffは中にひとりきり。様子を見に行こう。",
+  "story.encore.c1-t8": "Cragmuffの攻撃が33%強くなる。",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "Cragmuffを柱にぶつけて弱らせよう。戦いをやめたら、その輪の中へ。",

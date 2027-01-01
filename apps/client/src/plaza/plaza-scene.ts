@@ -210,7 +210,6 @@ import { sceneLines, setPerfSource } from "../perf-hud";
 import { StayPace } from "../perf/stay-pace";
 import { depthSort, slices, spot } from "./plaza-depth";
 import {
-  PET_MEET,
   PET_RIG_MAX,
   PET_STEP_MAX,
   PET_TAG_SECONDS,
@@ -5993,14 +5992,9 @@ export function openPlaza(options: PlazaScreenOptions) {
       // Your pet says hello to a pet it meets: both turn to each other
       // with a heart (once in a while each).
       const mine = P.pet;
-      if (mine?.ready && !mine.busy && mine.greetCd <= 0)
-        for (const b of others.values()) {
-          const o = b.pet;
-          if (!o?.ready || o.busy || o.greetCd > 0) continue;
-          if (Math.hypot(o.x - mine.x, o.y - mine.y) > PET_MEET.reach) continue;
-          mine.play("love", undefined, o.x);
-          o.play("love", undefined, mine.x);
-          mine.greetCd = o.greetCd = PET_MEET.every;
+      if (mine?.sociable)
+        for (const { pet: o } of others.values()) {
+          if (!o || !mine.greet(o)) continue;
           burst(
             (mine.x + o.x) / 2,
             (mine.y + o.y) / 2,
@@ -6298,6 +6292,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       running = false;
       cancelAnimationFrame(raf);
       hint.pause();
+      notes.rest();
       mapWalk.stopped();
       joyReset();
       keys.clear();

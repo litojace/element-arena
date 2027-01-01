@@ -1025,7 +1025,7 @@ for (const [width, height] of [
           expect((line[i].l + line[i].r) / 2).toBeGreaterThan(
             line[i - 1].r - 1,
           );
-        // The bar sits under the row, on PLAY's row (lobby-party-bar.css).
+        // The bar sits under the row, on PLAY's row (party-bar.css).
         for (const m of line) {
           expect(bar.t).toBeGreaterThanOrEqual(row.b - 1);
           expect(m.l).toBeGreaterThanOrEqual(row.l - m.w * 0.1 - 1);
