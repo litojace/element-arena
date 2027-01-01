@@ -1,12 +1,12 @@
 /*
- * The blocks effects sort by (fx-cover.ts): each one's footprint with how
+ * The blocks effects sort by (cover-order.ts): each one's footprint with how
  * high it stands. The heights of the modeled ones are measured from their
  * models, once, by scripts/block-heights/measure.mts; the blocks painted by
  * code are all BLOCK_H high.
  */
 import type { Rect } from "@arena/shared";
 import { BLOCK_H } from "../arena-courts";
-import type { Cover } from "../fx-cover";
+import type { Cover } from "./cover-order";
 import measured from "./block-heights.json";
 
 const MEASURED: Readonly<Record<string, readonly Cover[]>> = measured;

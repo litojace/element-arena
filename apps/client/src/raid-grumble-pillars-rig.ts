@@ -17,7 +17,7 @@ import type Phaser from "phaser";
 import { coverOf } from "./battle/block-covers";
 import { addCanvasTexture } from "./canvas-texture";
 import { raidSheetJobs } from "./courts/modeled-raid";
-import type { Cover } from "./fx-cover";
+import type { Cover } from "./battle/cover-order";
 import {
   PILLARS,
   eventBits,

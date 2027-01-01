@@ -16,7 +16,7 @@ import { chargeRun, startCharge, stopCharge } from "../fx-bits/charges";
 import { SAND, dust, rocks } from "../fx-bits/earth";
 import { RUN_LATE } from "../fx-bits/run";
 import { SOIL_TONES, heap } from "../fx-bits/soil";
-import type { Aloft } from "../fx-cover";
+import type { Aloft } from "../battle/cover-order";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../fx-kits";
 import { fillBetween } from "../graphics-list/band-shape";

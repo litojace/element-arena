@@ -1,6 +1,6 @@
 // Writes how high every modeled block stands into
 // apps/client/src/battle/block-heights.json, which effects sort by
-// (fx-cover.ts). Run it after a court's cover changes:
+// (battle/cover-order.ts). Run it after a court's cover changes:
 //
 //   PYTHON=<venv>/bin/python npx tsx scripts/block-heights/measure.mts [court …]
 //
@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { format } from "prettier";
-import type { Cover } from "../../apps/client/src/fx-cover";
+import type { Cover } from "../../apps/client/src/battle/cover-order";
 import { isModeled } from "../court-blender/inputs";
 import { MODEL_IDS, modelOf } from "../court-blender/models";
 

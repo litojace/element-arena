@@ -22,7 +22,7 @@ import {
   struckCover,
   type Aloft,
   type Cover,
-} from "./fx-cover";
+} from "./battle/cover-order";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import type { Drawn, Follow, PartPoint } from "./fx-kits";
 import type Phaser from "phaser";

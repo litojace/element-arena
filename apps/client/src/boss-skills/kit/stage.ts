@@ -2,7 +2,7 @@
 // sheet of pictures and the fight as it stands. All in the court's px.
 import type Phaser from "phaser";
 import type { Fighter, Snapshot } from "@arena/shared";
-import type { Aloft } from "../../fx-cover";
+import type { Aloft } from "../../battle/cover-order";
 import { STAND_STEP, type Fx } from "../../fx-engine";
 import type { RedrawnBoss } from "../switch";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";

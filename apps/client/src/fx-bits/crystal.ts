@@ -1,6 +1,6 @@
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
-import type { Aloft } from "../fx-cover";
+import type { Aloft } from "../battle/cover-order";
 import { TAU, hash, type G } from "../fx-kits";
 import type { CrystalTones } from "../ultimate-fx/crystal";
 import type { Pt } from "../ultimate-fx/solids";

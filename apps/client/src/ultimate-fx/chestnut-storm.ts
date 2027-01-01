@@ -274,6 +274,7 @@ function falling(fx: Fx, z: Zone, k: number, time: number, sky: number) {
         top: p.y - FIRE_TAIL,
         bottom: p.y + RADIUS,
       }),
+      { x: p.x, up: z.y - p.y, r: RADIUS, ground: z.y },
     );
   if (!fx.reduced) {
     smokeBehind(fx, g, z, high, k * fallOf(z));
@@ -583,7 +584,7 @@ function nut(
   fx.floorSolid
     .fillStyle(0x140803, 0.4 * alpha * (1 - high / 130))
     .fillEllipse(px + 3, py + 4, size * 2.4, size * 1.2, 16);
-  const g = fx.stand(py);
+  const g = fx.stand(py, { x: px, up: high });
   if (fx.lavish && high > 8)
     g.fillStyle(COALS.gold, 0.35)
       .fillCircle(px - way * 12, py - high - size + 3, 6)

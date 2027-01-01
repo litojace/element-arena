@@ -1,5 +1,5 @@
 // What a block hides and what passes over it, by where it is over the ground
-// and how high (fx-cover.ts, Fx.from/at/stand).
+// and how high (cover-order.ts, Fx.from/at/stand).
 import { ARENAS, OBSTACLES, type Rect, type Vec } from "@arena/shared";
 import { describe, expect, it } from "vitest";
 import { coverOf } from "../../apps/client/src/battle/block-covers";
@@ -9,7 +9,7 @@ import {
   coverAt,
   sortLine,
   type Cover,
-} from "../../apps/client/src/fx-cover";
+} from "../../apps/client/src/battle/cover-order";
 import { Fx, fxFor } from "../../apps/client/src/fx-engine";
 import { drawEachFrame } from "../../apps/client/src/fx-kits";
 
@@ -85,6 +85,78 @@ describe("the line something off the ground sorts by", () => {
       tall = { ...BOWL, x: 900, high: 99 };
     expect(sortLine([low, tall], 450, { x: 800, up: 40 })).toBe(FRONT);
     expect(sortLine([low, tall], 450, { x: 950, up: 40 })).toBe(450);
+  });
+});
+
+describe("something in flight", () => {
+  /** What lets it change its order: the top crossed, or the front line. */
+  const crossed = (was: Flying, is: Flying) =>
+    was.up >= BOWL.high !== is.up >= BOWL.high ||
+    was.ground >= FRONT !== is.ground >= FRONT;
+  /** Whether the two pictures touch: else which lies on top shows nowhere. */
+  const touches = ({ x, ground, up }: Flying) =>
+    x + SIZE > BOWL.x &&
+    x - SIZE < BOWL.x + BOWL.w &&
+    ground - up + SIZE > BOWL.y &&
+    ground - up - SIZE < FRONT;
+  interface Flying {
+    x: number;
+    ground: number;
+    up: number;
+  }
+  const SIZE = 16;
+  /** Flights from all round the bowl to all round it, lobbed this high. */
+  const flights = [-140, 0, 140].flatMap((x0) =>
+    [-120, 0, 120].flatMap((y0) =>
+      [-140, -40, 40, 140].flatMap((x1) =>
+        [-120, 20, 120].flatMap((y1) =>
+          [30, 90, 260].map((lob) =>
+            Array.from({ length: 121 }, (_, i): Flying => {
+              const k = i / 120;
+              return {
+                x: MIDDLE.x + x0 + (x1 - x0) * k,
+                ground: MIDDLE.y + y0 + (y1 - y0) * k,
+                up: lob * 4 * k * (1 - k),
+              };
+            }),
+          ),
+        ),
+      ),
+    ),
+  );
+  const changes = (path: readonly Flying[], lineAt: (p: Flying) => number) =>
+    path.filter((p, i) => {
+      const was = path[i - 1];
+      return (
+        was &&
+        lineAt(was) >= FRONT !== lineAt(p) >= FRONT &&
+        touches(was) &&
+        touches(p) &&
+        !crossed(was, p)
+      );
+    });
+
+  it("changes its order only over the block's top or its front line", () => {
+    for (const path of flights)
+      expect(
+        changes(path, ({ x, ground, up }) =>
+          sortLine([BOWL], ground, { x, up, r: SIZE }),
+        ),
+      ).toEqual([]);
+  });
+  it("keeps it while it is laid further back for a crowd below", () => {
+    // The fighters it must not hide come and go under it, frame by frame.
+    for (const path of flights) {
+      let frame = 0;
+      expect(
+        changes(path, ({ x, ground, up }) =>
+          sortLine([BOWL], ground - (frame++ % 5) * 30, {
+            ...{ x, up, r: SIZE },
+            ground,
+          }),
+        ),
+      ).toEqual([]);
+    }
   });
 });
 

@@ -60,7 +60,7 @@ import {
 } from "./courts/modeled-spire";
 import { spireModelId } from "./courts/model-ids";
 import type { PieceSheet } from "./courts/modeled-pieces";
-import { frontOf, type Cover } from "./fx-cover";
+import { frontOf, type Cover } from "./battle/cover-order";
 import type { Fx } from "./fx-engine";
 import { dropLights, placeLights } from "./story/court/court-lights";
 import { dropSheet } from "./story/court/court-sheet";

@@ -196,7 +196,7 @@ import { RaidWorld } from "./raid-world";
 import { ambientFighters, petAura } from "./own-first";
 import { PLATE_UNDER, PlateSides } from "./plate-sides";
 import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
-import type { Cover } from "../fx-cover";
+import type { Cover } from "./cover-order";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
 import { raidTargets } from "../raid-targets";

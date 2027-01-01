@@ -8,7 +8,7 @@ import { FPS, openMatch, step } from "../../scripts/effect-sheets/stage";
 
 /**
  * What a block hides of a move, and what of it lies over the block, by where
- * it is over the ground and how high (fx-cover.ts), in a real match beside the
+ * it is over the ground and how high (cover-order.ts), in a real match beside the
  * kitchen's mixing bowl. The shares are of the bowl's own picture.
  */
 const COURT = "ember-forge";
