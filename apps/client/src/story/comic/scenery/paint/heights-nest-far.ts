@@ -1,29 +1,11 @@
 /**
- * The Cloud Deck from the town, far off and higher than the eye (chapter 4,
- * panel 1): the belly of its stone, its carved plum face, the balustrade,
- * and over them the great nest of cushions under a gilded crescent, as
- * world-art/cloud-deck.ts paints it up close. Nobody is drawn in the nest.
+ * Parts of the Cloud Deck for chapter 4's trail: the great nest of cushions, as
+ * world-art/cloud-deck.ts paints it up close, and the marble balustrade.
  */
-import { bloom, css, fbm, ink, mix, pen, trace, type Ctx } from "./brush";
+import { bloom, css, ink, mix, pen, type Ctx } from "./brush";
 import { crescentHeadboard, pillow } from "./heights-cushions";
 import { form, lampLight } from "./heights-form";
-import { rockFace } from "./heights-rock";
 import { HEIGHTS, lit, type HeightsLight } from "./heights-light";
-
-/** The deck's front edge is centred on (x, y) and `w` wide. */
-export function nestFromAfar(
-  c: Ctx,
-  x: number,
-  y: number,
-  w: number,
-  light: HeightsLight,
-  far = 0.24,
-) {
-  const k = w / 600; // its own units: a deck 600 wide
-  nestHeap(c, x, y, k, light, far);
-  belly(c, x, y, w, k, light, far);
-  balustrade(c, x, y, w, k, light, far);
-}
 
 /** The nest itself: its cushions under the crescent, and its light. */
 export function nestHeap(
@@ -67,45 +49,6 @@ function cushions(
     pillow(c, pw * k, ph * k, cloth[col], light, far);
     c.restore();
   }
-}
-
-function belly(
-  c: Ctx,
-  x: number,
-  y: number,
-  w: number,
-  k: number,
-  light: HeightsLight,
-  far: number,
-) {
-  const N = 40;
-  const y0 = y + 30 * k;
-  const pts: [number, number][] = [
-    [x - w * 0.47, y0],
-    [x + w * 0.47, y0],
-  ];
-  for (let i = N; i >= 0; i--) {
-    const t = i / N;
-    const body = Math.sin(Math.PI * t) ** 0.8;
-    const spike = Math.abs(((t * 7) % 1) - 0.5) * 2;
-    pts.push([
-      x + (t - 0.5) * w * 0.9,
-      y0 + 175 * k * body * (0.42 + 0.35 * fbm(t * 6, 1, 77, 2) + 0.4 * spike),
-    ]);
-  }
-  c.save();
-  trace(c, pts);
-  c.clip();
-  rockFace(c, { x: x - w / 2, y: y0, w, h: 200 * k }, light, {
-    seed: 71,
-    k: 0.8 * k,
-    far,
-    // Its points are lost in the evening air.
-    sink: { into: light.haze, from: 0.4, most: 0.6 },
-  });
-  c.restore();
-  trace(c, pts);
-  ink(c, 2, 0.35);
 }
 
 /** The deck's carved face and its rail, open for `gap` each side of its middle (steps come up there). */

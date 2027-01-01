@@ -1,4 +1,4 @@
-/** Chapter 2, at Driftdock after T2 (S2's own stop): panel 4a, the fleet. */
+/** Chapter 2, at Driftdock before S2 (its own stop): panel 4a, the fleet. */
 import { wearing } from "./wearing";
 import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
@@ -50,7 +50,7 @@ const STOWAWAYS: ComicActor[] = (
   spot: { x, bottom, height: 13 },
 }));
 
-export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
+export const CHAPTER_2_ROOF = chapter2("roof", { before: "c2-s2" }, [
   {
     // Panel 4a · medium · low angle · 3.5 s: a boat on the bakery's roof.
     id: "fleet",

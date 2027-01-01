@@ -42,6 +42,7 @@ export const story = {
   "story.comic.auto": "Auto",
   "story.comic.back": "Back",
   "story.comic.next": "Next",
+  "story.comic.earlier": "Earlier in {chapter}",
   "story.comic.you": "You",
 
   // A story room's seats (story/story-names.ts).

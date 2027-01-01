@@ -268,34 +268,6 @@ export function cotton(
   );
 }
 
-/** One long low run of cloud, `w` wide, that a stone's hanging foot sinks in. */
-export function wisp(
-  c: Ctx,
-  cx: number,
-  cy: number,
-  w: number,
-  seed: number,
-  light: CloudLight,
-) {
-  const s = 22;
-  const half = w * 0.56;
-  cloudBank(
-    c,
-    {
-      y: cy + 4,
-      wander: 12,
-      s,
-      near: 0.5,
-      seed,
-      loose: 1,
-      heap: { x: cx, half, high: 46, thins: true },
-    },
-    light,
-    cx - half - s * 2,
-    cx + half + s * 2,
-  );
-}
-
 /** The whole sea across `w`, from the horizon at `hy` to `bottom`. */
 export function cloudSeaOf(
   c: Ctx,

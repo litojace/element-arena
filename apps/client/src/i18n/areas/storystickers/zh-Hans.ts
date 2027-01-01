@@ -29,7 +29,7 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.c4-help": "Astrabun：救命",
   "storystickers.face.c5-shiny": "Lumoth：哇，亮闪闪！",
   "storystickers.face.c5-not-worried": "Sunbara：一点都不担心",
-  "storystickers.face.c5-iconic": "Halcyra：经典",
+  "storystickers.face.c5-iconic": "Halcyra：传奇",
   "storystickers.face.c5-no-photos": "Prismell：亲爱的。禁止拍照",
   "storystickers.face.c6-hah": "Lumiwick：哈！",
   "storystickers.face.c6-sorry": "Pyranda：对不起！对不起！",
@@ -66,6 +66,6 @@ const lines: Lines<typeof storystickers> = {
     "第 7 章漫画里的四张脸，聊天、战斗和广场都能用。袜子少了一只？先来这儿找找",
   "storystickers.pack.stickers-finale": "高音贴纸",
   "storystickers.pack.stickers-finale.text":
-    "终章漫画里的四张脸，聊天、战斗和广场都能用。你懂是谁。别剧透",
+    "终章漫画里的四张脸，聊天、战斗和广场都能用。是谁你知道的。别剧透",
 };
 export default lines;

@@ -134,13 +134,13 @@ export const CHAPTER_4_NEST: Comic = {
       ],
     },
     {
-      // Panel 9 · low angle · 6 s: up the stairs to it, in full at last.
+      // Panel 9 · low angle · 7 s: up the stairs to it, in full at last.
       id: "one-more",
       panels: [
         {
           backdrop: "heights-nest",
           width: 1,
-          ms: 6000,
+          ms: 7000,
           cues: [
             { at: 600, cue: "mm", volume: 0.5 },
             { at: 2300, cue: "greatSnore" },
@@ -207,6 +207,10 @@ export const CHAPTER_4_NEST: Comic = {
               drift: true,
             },
           ],
+          // The bridge was at dawn: up here the night isn't over. Said once the
+          // camera is up: on its way the bed crosses the words.
+          caption: "story.ch4.nest.stillNight",
+          captionAt: 3500,
           bubbles: [
             {
               who: "snoozaku",
@@ -215,7 +219,7 @@ export const CHAPTER_4_NEST: Comic = {
               left: 20,
               right: 20,
               top: 4,
-              at: 3600,
+              at: 4600,
             },
             {
               who: "snoozaku",
@@ -224,7 +228,7 @@ export const CHAPTER_4_NEST: Comic = {
               left: 20,
               right: 20,
               top: 17,
-              at: 4600,
+              at: 5600,
             },
           ],
         },

@@ -25,6 +25,7 @@ const lines: Lines<typeof story> = {
   "story.comic.auto": "Auto",
   "story.comic.back": "Atrás",
   "story.comic.next": "Seguir",
+  "story.comic.earlier": "Antes, en el {chapter}",
   "story.comic.you": "Tú",
 
   "story.title.ally": "Aliado",
