@@ -326,6 +326,16 @@ fire in a place. A window one drawing wide steps along it
 - Low graphics plays every second drawing; with Reduce motion it is one still
   drawing.
 
+## Lightning
+
+A bolt is a see-through picture of its own in the sky's layer, boxed where it
+strikes, and `byTurns([...bolts])` (`backdrops/lightning.ts`) lets each flare
+in its turn: twice in half a second, then dark until the next round, 7 seconds
+on (`themes/poster/story-storm.css`). The first strikes half a second after
+the page opens. Never more than three flares in any second, all bolts together
+(`tests/unit/story-lightning.test.ts`). On Low graphics and with Reduce motion
+the bolts stand lit.
+
 ## Rain
 
 Coilworks' rain (`backdrops/rain.ts`, `rain-nodes.ts`) is two tiles of streaks

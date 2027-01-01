@@ -18,6 +18,7 @@ import {
 } from "./backdrops/backdrop";
 import type { Pace } from "./pace";
 import type { Comic } from "./comic-types";
+import { lowGraphics } from "../../graphics-quality";
 import { burning } from "./fire-nodes";
 import { fallingRain, rainLanding } from "./rain-nodes";
 import { loadPictures } from "./scenery/pictures";
@@ -105,6 +106,7 @@ export function layerPieces(
       piece.box ? "is-boxed" : "",
       piece.lamplit ? "is-lamplit" : "",
       piece.rung ? "is-ringing" : "",
+      piece.strikes && !lowGraphics() ? "is-striking" : "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -118,6 +120,10 @@ export function layerPieces(
       const { at, hook } = piece.rung;
       img.style.setProperty("--ring-at", `${at}ms`);
       img.style.setProperty("--hook", `${hook.x}% ${hook.y}%`);
+    }
+    if (piece.strikes) {
+      img.style.setProperty("--strike-at", `${piece.strikes.at}ms`);
+      img.style.setProperty("--strike-every", `${piece.strikes.every}ms`);
     }
     return timed(piece, [img]);
   });
