@@ -10,7 +10,7 @@ from . import far, stones
 from .palette import P
 from .platform import lie  # noqa: F401
 
-LIGHT = Light(sun=2.0, sun_colour="#fff0f4", sky=0.66, sky_colour="#b4c0f4", front=0.80, front_colour="#f0e2f2")
+LIGHT = Light(sun=2.0, sun_colour="#fff6f2", sky=0.66, sky_colour="#c0caea", front=0.80, front_colour="#f4efee")
 # The clouds' own: a low light from the back, on the left. Their tops are lit, the
 # side toward us lies in the shade.
 FOG_LIGHT = Light(sun=3.4, sky=0.34), (0.62, -0.50, -0.48)

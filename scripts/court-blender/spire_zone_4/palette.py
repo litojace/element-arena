@@ -4,20 +4,20 @@ violet, and stand out from it (look/contrast.py)."""
 from spire.palette import Palette
 
 P = Palette(
-    slab="#8d99c6", slab_lit="#a5b0d8", slab_dark="#7583b2", slab_warm="#98a0c4",
-    outer="#8591bf", outer_lit="#9aa5d0",
-    trim="#a9b2d6", trim_lit="#c3cae6",
+    slab="#959fc0", slab_lit="#acb6d2", slab_dark="#7f8bae", slab_warm="#9fa7be",
+    outer="#8b96b6", outer_lit="#a0aac8",
+    trim="#a9b2cc", trim_lit="#c2c9de",
     joint="#36437c", lip="#cdd5ef",
     seat="#2c3468", seat_lit="#3a4480",
     rune="#ffd86a",
-    disc="#aab4dc", disc_lit="#c6cdec",
-    sand="#b4bbdb",
+    disc="#b3bcd8", disc_lit="#cdd3e8",
+    sand="#b6bdd4",
     vein="#d0ab58",  # gold, in hair lines
     stud="#cfa552",
     # What is built on it.
-    wall="#a7afd6", wall_lit="#c6ccea", wall_dark="#727cb0",
+    wall="#a9b1d0", wall_lit="#c8cee4", wall_dark="#727cb0",
     cap="#dde1f5",
-    rock=("#8b94c0", "#a8b0d6", "#727ba8"), crack="#39437a",
+    rock=("#8e97bb", "#abb3d0", "#757ea4"), crack="#39437a",
     crystal="#ff8fc4", crystal_lit="#ffe0f0", crystal_deep="#c04b8c",
     hollow="#232a5c",
     door="#262b60", door_lit="#ffe2b0",

@@ -48,5 +48,5 @@ def charts(x, y, colour):
     return colour
 
 
-FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (1.0, 1.0, 1.0, 1.0, 1.0)), inlay=lambda x, y, colour: charts(x, y, marble(x, y, colour)))
+FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (1.02, 1.02, 1.0, 0.96, 0.92)), inlay=lambda x, y, colour: charts(x, y, marble(x, y, colour)))
 lie = over_land(FLOOR, DEEP)
