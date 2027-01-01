@@ -11,13 +11,16 @@ const SIZES = [
   { width: 844, height: 390, phone: true },
   { width: 1440, height: 900, phone: false },
 ];
+/** Whose pages turn on a shadow's shape, and on how many it lies at least:
+ *  Inkpurr's, and yours, put back on a little crooked. */
+const COMICS = { "ch3.shadow": 5, "ch3.back-on": 1 };
 /** Room between the shadow and the panel's edge, CSS px. */
 const CLEAR_OF = 4;
 
-/** How far each clear shadow's shape is inside its panel, CSS px (under 0: cut). */
+/** How far each thrown shadow's shape is inside its panel, CSS px (under 0: cut). */
 function roomLeft() {
   const shadows = document.querySelectorAll<HTMLCanvasElement>(
-    ".story-comic .sc-page.is-current .sc-cast[data-clear]",
+    ".story-comic .sc-page.is-current .sc-cast",
   );
   return [...shadows].map((shadow) => {
     const { width, height } = shadow;
@@ -50,28 +53,26 @@ function roomLeft() {
   });
 }
 
-for (const size of SIZES)
-  test(`Inkpurr's shadow lies whole in the panel at ${size.width}x${size.height}`, async ({
-    browser,
-  }) => {
-    const { page, context } = await openComic(
+for (const [id, pages] of Object.entries(COMICS))
+  for (const size of SIZES)
+    test(`${id}: the shadow lies whole in the panel at ${size.width}x${size.height}`, async ({
       browser,
-      "ch3.shadow",
-      "en",
-      size,
-    );
-    const comic = page.locator(".story-comic:not(.is-closing)");
-    const rooms: Record<string, number> = {};
-    while (await comic.count()) {
-      await showWholePage(page);
-      const id = (await comic.getAttribute("data-page"))!;
-      for (const room of await page.evaluate(roomLeft))
-        rooms[id] = Math.round(room);
-      await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
-    }
-    expect(Object.keys(rooms).length).toBeGreaterThan(4);
-    expect(Object.entries(rooms).filter(([, room]) => room < CLEAR_OF)).toEqual(
-      [],
-    );
-    await context.close();
-  });
+    }) => {
+      const { page, context } = await openComic(browser, id, "en", size);
+      const comic = page.locator(".story-comic:not(.is-closing)");
+      const rooms: Record<string, number> = {};
+      while (await comic.count()) {
+        await showWholePage(page);
+        const on = (await comic.getAttribute("data-page"))!;
+        for (const room of await page.evaluate(roomLeft))
+          rooms[on] = Math.round(room);
+        await stepOnce(page, () =>
+          page.locator(".story-comic .sc-next").click(),
+        );
+      }
+      expect(Object.keys(rooms).length).toBeGreaterThanOrEqual(pages);
+      expect(
+        Object.entries(rooms).filter(([, room]) => room < CLEAR_OF),
+      ).toEqual([]);
+      await context.close();
+    });
