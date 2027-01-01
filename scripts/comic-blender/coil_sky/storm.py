@@ -9,6 +9,5 @@ def build(camera, look_only=False):
     thunder.ceiling(camera)
     land.hills()
     land.pylons()
-    land.forks()
     STORM.light()
     return camera

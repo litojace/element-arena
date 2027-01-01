@@ -9,6 +9,5 @@ from . import land, roofs
 def build(camera, look_only=False, power=WEST):
     thunder.ceiling(camera)
     roofs.stand(camera, power)
-    land.forks(land.NEAR_FORKS)
     STORM.light()
     return camera

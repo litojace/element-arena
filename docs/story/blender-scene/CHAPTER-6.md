@@ -21,6 +21,10 @@ picture's units, 3600 by 900. The eye line is row 504 unless said.
 | The High Steps       | to make                            |                                                                                                                                                                                                                                                           | open    |
 | Storm and dusk skies | to make                            | hearthhollow-storm, -fork-gold, -fork-blue, -dusk.                                                                                                                                                                                                        | open    |
 
+**Flames move** (owner, 1 Jan: "Duyệt sóng thật"): none is painted into a
+backdrop. The braziers and the hearths are painted unlit, and their fire and its
+light are pictures of their own over them.
+
 ## What every place shares
 
 - **The hours** (`peaks_hours.py`): dusk, night, dawn, each its sky, its air

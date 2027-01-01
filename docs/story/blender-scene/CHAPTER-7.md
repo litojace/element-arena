@@ -22,5 +22,9 @@ picture's units, 3600 by 900. The eye line is row 504 unless said.
 | The Ring's decks    | `ring_deck/`                                     | The lower deck; the top, still and live; lever, coil and cap stand close.                                               | drafted |
 | The south side      | `ring_south/`                                    | The stair's treads must carry unit 2506 at row 748, 2664 at row 812 and 65.6 % at row 684 (Pyranda, Cindrake, Voltkit). | drafted |
 
+**Flames, rain and lightning move** (owner, 1 Jan: "Duyệt sóng thật"): none is
+painted into a backdrop. The storm's forks are layers of their own
+(`coil_sky/bolts.py`, `bolts_near.py`), not rendered yet.
+
 What is only light (lightning, live wires, the tram roof's power) stays the
 game's own, and so does the storm twins' shape in the clouds.
