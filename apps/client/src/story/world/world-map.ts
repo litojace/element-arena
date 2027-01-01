@@ -20,7 +20,7 @@ import { reducedMotion } from "../../reduced-motion";
 import { setMyStory, storyVisited } from "../my-story";
 import { setOpenChapters } from "../next-chapter";
 import { storyScreensAllowed } from "../story-flag";
-import { loadStoryState, type StoryApi } from "./story-state";
+import { askStoryState, type StoryApi } from "./story-state";
 import {
   firstRegion,
   freshStoryState,
@@ -74,6 +74,9 @@ export interface WorldMapHooks {
   comesNext?(comicId: string | null): void;
   /** Back out of the map: to PLAY when it was opened from there. */
   onLeave?(to: WorldLeave): void;
+  /** The server says the story isn't open to them (any more). True: that is
+   *  told, and the map closes; else it opens as it does with no answer. */
+  closed?(): boolean;
   /** The champion whose token walks the trail (else the chapter's lead). */
   champion?(): CharacterId | undefined;
 }
@@ -540,7 +543,10 @@ export function openWorldMap(
     if (o.from) Object.assign(view, returnView(o.from, cards, catalog));
   }
   const ready = arrive(
-    loadStoryState(hooks.api).then((loaded) => {
+    askStoryState(hooks.api).then((answer) => {
+      if (isOpen && answer.kind === "closed" && hooks.closed?.())
+        return close(leave);
+      const loaded = answer.kind === "open" ? answer.state : undefined;
       // Too late for the clouds: it takes the place of the fresh one.
       const late = !!state;
       if (!isOpen || (late && !loaded)) return;

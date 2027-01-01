@@ -77,6 +77,10 @@ const lines: Lines<typeof lobby> = {
   "lobby.unlock.ranks.name": "ランク",
   "lobby.unlock.ranks.text": "シーズンのランキング：自分の位置をチェック。",
   "lobby.unlock.ranks.locked": "ランクはLv {level}で解放",
+  "lobby.unlock.story.name": "ストーリー",
+  "lobby.unlock.story.text":
+    "七つの音と七人のキーパー。でも、どこか音がずれてる。聞きに行こう。",
+  "lobby.unlock.story.locked": "ストーリーはLv {level}で解放",
   "lobby.unlock.badge": "Lv {level}",
   "lobby.unlock.label": "{label}：レベル{level}で解放",
   "lobby.unlock.kicker": "レベル {level}",

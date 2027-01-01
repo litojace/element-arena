@@ -2,26 +2,24 @@
  * The ways into the story mode a player can see (docs/story/04-systems.md
  * on claude/story-design, section 8): PLAY's story card, the
  * Plaza's Trailhead. Each asks `storyShown()` before it draws anything,
- * so while story screens are off (story-flag.ts, STORY_MODE_ON) no tile,
- * gate or map shows (tests/unit/story-entry.test.ts).
+ * so until the server has opened the story to this account (story-flag.ts)
+ * no tile, gate or map shows (tests/unit/story-entry.test.ts).
  *
- * The mode opens at level 7 (accepted by the owner, 17 Dec): the next
- * free level after Ranks (feature-unlocks.ts). It joins that list, with
- * its "Unlocked" sheet, when the mode is switched on for players.
+ * The mode opens at level 7 (accepted by the owner, 17 Dec), the next
+ * level after Ranks: a row of feature-unlocks.ts like every other.
  */
 import { selected } from "../../app/app-state";
 import { toast } from "../../app/toast";
+import { featureLocked } from "../../feature-unlocks";
 import { t } from "../../i18n";
 import { askStoryStage } from "../story-start";
 import type { ComicAudio } from "../comic/comic-sounds";
 import { loadStoryScreens } from "../load-screens";
+import { storyClosed } from "../server-word";
 import { storyScreensAllowed } from "../story-flag";
 import { clearMapOrigin, setMapOrigin } from "./map-return";
 import type { WorldLeave } from "./world-map-view";
 import type { StoryApi } from "./story-state";
-
-/** The player level the story opens at. */
-export const STORY_OPENS_AT_LEVEL = 7;
 
 /** Whether any way into the story may show, to whoever is signed in. */
 export const storyShown = () => storyScreensAllowed();
@@ -31,7 +29,7 @@ export const storyShown = () => storyScreensAllowed();
  * before the account loads, isn't held back: featureLocked's rule).
  */
 export const storyLockedAt = (level: number | undefined) =>
-  level !== undefined && level < STORY_OPENS_AT_LEVEL;
+  featureLocked("story", level);
 
 export interface StoryMapOptions {
   api: StoryApi;
@@ -83,6 +81,12 @@ export async function openStoryMap(o: StoryMapOptions): Promise<void> {
       onLeave: (to) => {
         clearMapOrigin();
         o.onLeave?.(to);
+      },
+      closed: () => {
+        storyClosed();
+        if (storyShown()) return false;
+        toast(t("storymap.closed"), "warn");
+        return true;
       },
       champion: () => selected,
     },

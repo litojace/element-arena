@@ -76,6 +76,10 @@ const lines: Lines<typeof lobby> = {
   "lobby.unlock.ranks.name": "Xếp hạng",
   "lobby.unlock.ranks.text": "Bảng xếp hạng mùa: xem bạn đang đứng đâu.",
   "lobby.unlock.ranks.locked": "Xếp hạng mở ở cấp {level}",
+  "lobby.unlock.story.name": "Cốt truyện",
+  "lobby.unlock.story.text":
+    "Bảy nốt nhạc, bảy Thú Giữ Nốt, mà nghe cứ lạc tông chỗ nào. Đi nghe thử xem.",
+  "lobby.unlock.story.locked": "Cốt truyện mở ở cấp {level}",
   "lobby.unlock.badge": "Lv {level}",
   "lobby.unlock.label": "{label}: mở ở cấp {level}",
   "lobby.unlock.kicker": "Cấp {level}",

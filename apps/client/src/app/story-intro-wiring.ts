@@ -62,16 +62,18 @@ const lobbyFree = () =>
 /**
  * The story's premiere, once per account: at the first free Lobby after the
  * story opens to them. Not free any more once it is ready: it waits for the
- * next one.
+ * next one. True: it is on its way, or up.
  */
-export function maybeShowPremiere() {
-  if (premiere !== "none" || !premiereDue() || !lobbyFree()) return;
+export function maybeShowPremiere(): boolean {
+  if (premiere !== "none") return true;
+  if (!premiereDue() || !lobbyFree()) return false;
   premiere = "making";
   void playPremiere()
     .catch((error: unknown) =>
       console.error("story premiere: could not play", error),
     )
     .finally(() => (premiere = "none"));
+  return true;
 }
 
 async function playPremiere() {

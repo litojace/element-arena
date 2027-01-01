@@ -13,5 +13,15 @@
  */
 import type { StoryRelease } from "../../../../packages/shared/src/story/releases.js";
 
-/** Nothing announced or out yet. */
-export const STORY_RELEASES: readonly StoryRelease[] = [];
+/** All seven chapters and the finale, out together (owner, 1 Jan 2027:
+ *  "Mở hết một lượt"). */
+export const STORY_RELEASES: readonly StoryRelease[] = [
+  { chapter: "c1", released: true },
+  { chapter: "c2", released: true },
+  { chapter: "c3", released: true },
+  { chapter: "c4", released: true },
+  { chapter: "c5", released: true },
+  { chapter: "c6", released: true },
+  { chapter: "c7", released: true },
+  { chapter: "finale", released: true },
+];
