@@ -23,7 +23,7 @@ Read again on the commit that goes to Apple, above all: the guided first match (
 
 Every picture with champions round the device (all ten) also waits for the champions' raised arms, mended at the shoulder (`claude/raised-arm-shoulder-2-0`; the owner saw it on picture 6's Pyranda). The retake draws the champions anew from the game by itself.
 
-The iPad set is new and waits for the owner's answer. At the retake its pictures 7 and 8 get a device about 10% larger (already in the layout).
+**The ten iPad pictures are APPROVED too, 1 Jan 2027 (PT): "Duyệt ảnh iPad".** One change since, asked for by the coordinating session: pictures 7 and 8 get a device about 10% larger on the iPad (already in the layout), so the owner sees those two beside the approved ones with that in mind.
 
 ## Promotional text (159 / 170 bytes)
 

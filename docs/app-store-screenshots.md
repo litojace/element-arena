@@ -73,7 +73,7 @@ rules: [Screenshot specifications](https://developer.apple.com/help/app-store-co
 
 ## The stage: the new style for 2.0
 
-The iPhone set was approved by the owner on 1 Jan 2027 (PT). "The screenshots"
+The iPhone and iPad sets were approved by the owner on 1 Jan 2027 (PT). "The screenshots"
 and everything after it below is the style before this one, with its own code.
 
 Each picture is a little set of its own: the game's own screen in a device that
