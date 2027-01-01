@@ -456,6 +456,6 @@ Warm and funny, never gruff, and no slang that dates. This holds for words on sc
 
 ## Birds and insects (from episode 3 on)
 
-- **No birds in the background:** the owner heard bird calls behind the story comics as noise that gives a headache. A call only where the story needs it, at most once a film. Morning is told by light, wind, drops and what the place does by itself.
+- **No birds in the background:** the owner heard bird calls behind the story comics as noise that gives a headache. What is wrong is calling that goes on and on. **In an eerie or frightening moment a bird or a crow may call a few times, then it is quiet** (the owner, December 31, 2026, PT); one such moment a film is enough. Morning is told by light, wind, drops and what the place does by itself.
 - **Crickets and other night insects, very soft, are right late at night where there are trees and plants** (the owner, December 31, 2026, PT: small in the background, as films usually do it). Not by day, not indoors, not in snow, not in a place without green. No louder than episode 1's night (2:10.5 to 2:16.3), whose loudest rub is some 25 dB under a voice (the composer's measure); they may stop when something is wrong, as in episode 1.
 - Episodes 1 and 2 stay as they are.
