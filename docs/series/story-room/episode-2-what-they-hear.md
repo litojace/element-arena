@@ -131,3 +131,5 @@ Clip times (the clip starts at 2:16). **Measured against the last mix, not heard
 ## Episode 2's music: approved by the owner (Dec 31, PT)
 
 The owner finds it OK and asks for more care from the next episodes on. So no new wishes for episode 2's music; what we still notice goes to episode 3. What the owner asked for about sound so far, to check at every draft from episode 3 on: dark, suspended music from the turn on; no constant drone; words on screen have a sound; no birds calling on and on, a crow a few times at most; soft night insects only late at night among trees; the tune stays above what lies under it, on a phone too; quiet before the fright.
+
+**What to use (the owner, Dec 31, PT):** first the ElevenLabs music and sounds we already have. New ones only where a scene really needs them, and anything that costs is asked of the owner first.
