@@ -3,6 +3,8 @@
 // says how to run it). For a place, say the corner by the fountain:
 //   LOOK=corner        every screen by day; 844x390 also at night, at the
 //                      golden hour, on Low and with Reduce motion
+//   LOOK=corner-words  by day in Vietnamese and Spanish, on a small phone
+//                      and a desktop: the boards' and the ground's words
 //   LOOK=corner-clip   8 seconds of it, for film (record.ts)
 //   LOOK=corner-solid  what the game holds solid and where a tap acts, laid
 //                      over the picture (solid.ts)
@@ -29,7 +31,7 @@ async function open(
   browser: Browser,
   place: Place,
   size: typeof PHONE,
-  settings: { graphics?: string; calm?: boolean } = {},
+  settings: { graphics?: string; calm?: boolean; language?: string } = {},
 ) {
   const ctx = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -43,6 +45,11 @@ async function open(
     await page.addInitScript(
       (g) => localStorage.setItem("ea-graphics", g),
       settings.graphics,
+    );
+  if (settings.language)
+    await page.addInitScript(
+      (l) => localStorage.setItem("ea-locale", l),
+      settings.language,
     );
   await openPlaza(page);
   if (size.width === 852) await setInsets(page, ISLAND);
@@ -96,6 +103,17 @@ for (const place of Object.keys(PLACES) as Place[]) {
       await shot(page, place, `${name}-844x390`);
       await page.context().close();
     });
+
+  for (const language of ["vi", "es"])
+    for (const size of [SIZES[0], SIZES[3]])
+      test(`${place} words ${language} ${size.width}x${size.height}`, async ({
+        browser,
+      }) => {
+        test.skip(!SETS.includes(`${place}-words`));
+        const page = await open(browser, place, size, { language });
+        await shot(page, place, `${language}-${size.width}x${size.height}`);
+        await page.context().close();
+      });
 
   test(`${place} solid`, async ({ browser }) => {
     test.skip(!SETS.includes(`${place}-solid`));
