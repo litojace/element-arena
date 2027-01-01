@@ -87,8 +87,8 @@ def geode(p, name, x, y, w, h, seed):
     a, b = (0.0, 0.72) if turned else (0.28, 1.0)
     low = block(name, chipped(x + 0.8, front - 27, x + w - 0.8, front - 0.5, 11, seed), 14, stone, beds, CUT, seed=seed)
     tall = block(name + "-b", chipped(x + a * w + 1.5, front - 34, x + b * w - 1.5, front - 10, 9, seed + 1), 33, stone, beds, CUT, seed=seed + 1)
-    s, middle = Built(name + "-c"), x + w * (a + b) / 2
-    cluster(s, p, middle, front - 23, 28, w * 0.80, h + TIP - 26 - 32, seed, 7, 7)
+    s, middle = Built(name + "-c"), x + w * ((a + b) / 2 * 0.7 + 0.15)
+    cluster(s, p, middle, front - 23, 28, w * 0.70, h + TIP - 26 - 32, seed, 7, 7)
     side, way = x + w * (0.84 if turned else 0.16), 1 if turned else -1
     crystal(s, p, side, front - 14, 11, 5.5, 30, 0.14 * way, lit=True)
     crystal(s, p, side - way * 10, front - 8, 11, 4.2, 18, 0.05 * way)

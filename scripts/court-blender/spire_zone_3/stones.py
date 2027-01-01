@@ -105,7 +105,7 @@ def scholars_rock(p, name, x, y, w, h, seed):
     crag = lambda k, a, b, back, near, top: block(f"{name}-{k}", chipped(middle + way * a if way > 0 else middle - b, front - back, middle + way * b if way > 0 else middle - a, front - near, 6, seed + k), top, ROCK, beds, CUT, foot=10, seed=seed + k)
     parts = [crag(0, -29, 3, 26, 10, 40), crag(1, -6, 29, 25, 9, 31), crag(2, -20, 14, 16, 6, 23)]
     s = Built(name + "-c")
-    cluster(s, p, middle - way * 6, front - 21, 33, w * 0.86, h + TIP - 17 - 42, seed, 5, 3)
+    cluster(s, p, middle - way * 6, front - 21, 33, w * 0.74, h + TIP - 17 - 42, seed, 5, 3)
     cluster(s, p, middle + way * 17, front - 11, 26, w * 0.34, 30, seed + 1, 3, 3)
     return joined([tray.done(), *parts, s.done()])
 
