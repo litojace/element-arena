@@ -116,9 +116,9 @@ it("pays what packages/shared says, for each pack", async () => {
   expect(rows.rows).toEqual(
     COIN_PACKS.map(({ productId, coins }) => ({ productId, coins })),
   );
-  // The owner's numbers (25 Dec 2026).
+  // The owner's numbers (1 Jan 2027).
   expect(COIN_PACKS.map((p) => p.coins)).toEqual([
-    1100, 2900, 6000, 14000, 40000,
+    1800, 4800, 10000, 23000, 66000,
   ]);
   for (const [i, pack] of COIN_PACKS.entries()) {
     const before = await balance(ids.ana);
@@ -137,9 +137,9 @@ it("credits once: sent twice, and from the store and the app at the same moment"
   await credit(p, ids.ana);
   expect(await credit(p, ids.ana)).toMatchObject({
     outcome: "credited",
-    coins: 1100,
+    coins: 1800,
     first: false,
-    balance: 1100,
+    balance: 1800,
   });
   const q = buy(ana, "tx-2");
   const all = await Promise.all([
@@ -148,10 +148,10 @@ it("credits once: sent twice, and from the store and the app at the same moment"
     credit(q, ids.ana),
   ]);
   expect(all.filter((r) => r.first)).toHaveLength(1);
-  expect(await balance(ids.ana)).toBe(2200);
+  expect(await balance(ids.ana)).toBe(3600);
   expect(await ledger(ids.ana)).toEqual([
-    [COIN_PACK_LEDGER.credit, 1100],
-    [COIN_PACK_LEDGER.credit, 1100],
+    [COIN_PACK_LEDGER.credit, 1800],
+    [COIN_PACK_LEDGER.credit, 1800],
   ]);
 });
 
@@ -159,9 +159,9 @@ it("the same pack bought again pays again; a quantity pays once for all of it", 
   await credit(buy(ana, "tx-1"), ids.ana);
   await credit(buy(ana, "tx-2"), ids.ana);
   const three = buy(ana, "tx-3", { quantity: 3 });
-  expect(await credit(three, ids.ana)).toMatchObject({ coins: 3300 });
+  expect(await credit(three, ids.ana)).toMatchObject({ coins: 5400 });
   await credit(three, ids.ana);
-  expect(await balance(ids.ana)).toBe(5500);
+  expect(await balance(ids.ana)).toBe(9000);
   for (const quantity of [0, -1, 101])
     await expect(
       credit(buy(ana, "tx-4", { quantity }), ids.ana),
@@ -176,10 +176,10 @@ it("goes to the account the purchase carries, never to whoever sends it", async 
     first: false,
     balance: 0,
   });
-  expect(await balance(ids.ana)).toBe(1100);
+  expect(await balance(ids.ana)).toBe(1800);
   expect(await balance(ids.ben)).toBe(0);
   // Her own app still hears of it for the first time.
-  expect(await credit(p, ids.ana)).toMatchObject({ first: true, coins: 1100 });
+  expect(await credit(p, ids.ana)).toMatchObject({ first: true, coins: 1800 });
   // Another token on the same transaction moves nothing either.
   expect(await credit({ ...p, token: ben }, ids.ben)).toMatchObject({
     outcome: "other",
@@ -237,10 +237,10 @@ it("a refund takes the coins back, once", async () => {
   expect(await revoke(p)).toEqual({
     found: true,
     duplicate: false,
-    takenBack: 1100,
+    takenBack: 1800,
     clawbackDue: 0,
   });
-  expect(await revoke(p)).toMatchObject({ duplicate: true, takenBack: 1100 });
+  expect(await revoke(p)).toMatchObject({ duplicate: true, takenBack: 1800 });
   expect(await balance(ids.ana)).toBe(0);
   // Its receipt pays nothing any more.
   expect(await credit(p, ids.ana)).toMatchObject({
@@ -269,8 +269,8 @@ it("a refund of spent coins takes what is left, never below zero, and records th
   // With nothing left at all, too.
   const q = buy(ben, "tx-2");
   await credit(q, ids.ben);
-  await spend(ids.ben, 1100);
-  expect(await revoke(q)).toMatchObject({ takenBack: 0, clawbackDue: 1100 });
+  await spend(ids.ben, 1800);
+  expect(await revoke(q)).toMatchObject({ takenBack: 0, clawbackDue: 1800 });
 });
 
 it("a refund that comes before the credit: the receipt pays nothing later", async () => {
@@ -282,13 +282,13 @@ it("a refund that comes before the credit: the receipt pays nothing later", asyn
   });
   expect(await balance(ids.ana)).toBe(0);
   // Unless the refund is reversed: then it pays in full, once.
-  expect(await restore(p)).toEqual({ restored: true, coins: 1100 });
+  expect(await restore(p)).toEqual({ restored: true, coins: 1800 });
   expect(await credit(p, ids.ana)).toMatchObject({
     outcome: "credited",
-    coins: 1100,
+    coins: 1800,
     first: true,
   });
-  expect(await balance(ids.ana)).toBe(1100);
+  expect(await balance(ids.ana)).toBe(1800);
 });
 
 it("a reversed refund gives back what it took, and can be refunded again", async () => {
@@ -297,19 +297,19 @@ it("a reversed refund gives back what it took, and can be refunded again", async
   await spend(ids.ana, 400);
   await revoke(p);
   expect(await balance(ids.ana)).toBe(0);
-  expect(await restore(p)).toEqual({ restored: true, coins: 700 });
+  expect(await restore(p)).toEqual({ restored: true, coins: 1400 });
   expect(await restore(p)).toEqual({ restored: false, coins: 0 });
-  expect(await balance(ids.ana)).toBe(700);
-  expect(await revoke(p)).toMatchObject({ takenBack: 700, clawbackDue: 400 });
-  expect(await restore(p)).toEqual({ restored: true, coins: 700 });
-  expect(await balance(ids.ana)).toBe(700);
+  expect(await balance(ids.ana)).toBe(1400);
+  expect(await revoke(p)).toMatchObject({ takenBack: 1400, clawbackDue: 400 });
+  expect(await restore(p)).toEqual({ restored: true, coins: 1400 });
+  expect(await balance(ids.ana)).toBe(1400);
   const lines = await ledger(ids.ana);
   expect(lines).toEqual([
-    [COIN_PACK_LEDGER.credit, 1100],
-    [COIN_PACK_LEDGER.refund, -700],
-    [COIN_PACK_LEDGER.restored, 700],
-    [COIN_PACK_LEDGER.refund, -700],
-    [COIN_PACK_LEDGER.restored, 700],
+    [COIN_PACK_LEDGER.credit, 1800],
+    [COIN_PACK_LEDGER.refund, -1400],
+    [COIN_PACK_LEDGER.restored, 1400],
+    [COIN_PACK_LEDGER.refund, -1400],
+    [COIN_PACK_LEDGER.restored, 1400],
   ]);
   expect(lines.every(([reason]) => isIapLedgerReason(String(reason)))).toBe(
     true,
@@ -334,7 +334,7 @@ it("deleting the account keeps the purchase for refunds, without the player", as
   expect(await revoke(p)).toMatchObject({
     found: true,
     takenBack: 0,
-    clawbackDue: 1100,
+    clawbackDue: 1800,
   });
 });
 
@@ -342,7 +342,7 @@ it("is for the server only, and safe to run again", async () => {
   await credit(buy(ana, "tx-1"), ids.ana);
   await owner();
   await db.exec(await readFile(FILE, "utf8"));
-  expect(await balance(ids.ana)).toBe(1100);
+  expect(await balance(ids.ana)).toBe(1800);
   for (const role of ["anon", "authenticated"]) {
     await db.exec(`reset role;set role ${role}`);
     for (const fn of ["credit", "revoke", "restore"])

@@ -8,9 +8,10 @@ import { z } from "zod";
  *
  * The prices are never written here: the client shows the store's own
  * localized price string. The database pays what its arena_iap_coin_packs
- * says (migration 20261227130000), the same numbers
- * (tests/integration/coin-packs.test.ts). To change what a pack pays, sell a
- * new product id, so a purchase on its way pays what its buyer saw.
+ * says (migration 20270101120000), the same numbers
+ * (tests/integration/coin-packs.test.ts). Once a pack has been sold, a new
+ * amount needs a new product id, so a purchase on its way pays what its buyer
+ * saw.
  */
 export interface CoinPack {
   /** The product id in App Store Connect and in Play Console (the same). */
@@ -24,38 +25,38 @@ export interface CoinPack {
    * 25 Dec 2026). */
   bonus: number;
 }
-/** The smallest pack: 1,100 coins for $1.99, so 550 a dollar. */
-export const COIN_BASE_RATE = 550;
+/** The smallest pack: 1,800 coins for $1.99, so 900 a dollar. */
+export const COIN_BASE_RATE = 900;
 export const COIN_PACKS: readonly CoinPack[] = [
   {
     productId: "com.litojace.elementarena.coins.1",
-    coins: 1100,
-    base: 1100,
+    coins: 1800,
+    base: 1800,
     bonus: 0,
   },
   {
     productId: "com.litojace.elementarena.coins.2",
-    coins: 2900,
-    base: 2750,
-    bonus: 150,
+    coins: 4800,
+    base: 4500,
+    bonus: 300,
   },
   {
     productId: "com.litojace.elementarena.coins.3",
-    coins: 6000,
-    base: 5500,
-    bonus: 500,
+    coins: 10000,
+    base: 9000,
+    bonus: 1000,
   },
   {
     productId: "com.litojace.elementarena.coins.4",
-    coins: 14000,
-    base: 11000,
-    bonus: 3000,
+    coins: 23000,
+    base: 18000,
+    bonus: 5000,
   },
   {
     productId: "com.litojace.elementarena.coins.5",
-    coins: 40000,
-    base: 27500,
-    bonus: 12500,
+    coins: 66000,
+    base: 45000,
+    bonus: 21000,
   },
 ];
 export const isCoinPack = (productId: string) =>
