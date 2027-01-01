@@ -149,8 +149,6 @@ const SUNBARA: ComicActor = {
 const YOU: ComicActor = {
   who: "you",
   pose: "idle",
-  // (A dark skin's smoke is two gray smudges on all this white.)
-  noEffects: true,
   facing: "right",
   tag: true,
   spot: { x: 43, bottom: 14, height: 40 },

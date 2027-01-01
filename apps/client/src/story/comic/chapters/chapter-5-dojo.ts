@@ -229,6 +229,16 @@ const notWorried: ComicPanel = {
     ms: 4600,
   },
   actors: [
+    // One of the two from the page before, still there behind them.
+    {
+      who: "lumoth",
+      echo: "dense",
+      pose: "idle",
+      facing: "left",
+      noShadow: "in the water",
+      on: "the water",
+      spot: { x: 56.5, bottom: 50, height: 19 },
+    },
     CLOSE.sunbara,
     {
       who: "lumoth",
@@ -244,6 +254,7 @@ const notWorried: ComicPanel = {
   ],
   props: [
     ...CLOSE.water,
+    lap(56.5, 48, 4.3),
     {
       picture: "mirror-garden-hover-shade",
       spot: { x: 74, bottom: 13, height: 14.4 },

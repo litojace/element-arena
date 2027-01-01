@@ -92,9 +92,9 @@ const LOOK: Record<
     grains: [0x5d5878, 0x7fe3f0, 0xc59cff, 0x48416a],
     extra: "spark",
   },
-  // Red dust and grit.
+  // Pale sand and red grit.
   "sandstorm-canyon": {
-    dust: 0xe8b07a,
+    dust: 0xe2c6a0,
     grains: [0xb4553a, 0xd98c5a, 0x8f3f24, 0xf0c890],
   },
   // Powder snow and ice chips.

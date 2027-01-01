@@ -23,7 +23,7 @@ test("the comics with a tied ribbon are found", () => {
 });
 
 for (const comic of tied)
-  test(`the ribbon of ${comic.id} ends at both twins' wires`, async ({
+  test(`the ribbon of ${comic.id} ends at the twins' wires`, async ({
     page,
   }) => {
     await page.goto("/");
@@ -92,7 +92,9 @@ for (const comic of tied)
                 height: 100,
               })!;
               for (const [twin, who] of ["fizz", "crackle"].entries()) {
-                const actor = of(who)!;
+                const actor = of(who);
+                // In the other's close-up, this one is past the picture.
+                if (!actor) continue;
                 const own = orderOf(who);
                 const { yaw } = twins.twinTurn(
                   actors.ANGLE[own.facing],

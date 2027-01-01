@@ -350,6 +350,17 @@ it is drawn on top. Nobody stands inside a thing.
   their stone at every panel shape. Without it a spot is in percent of the
   panel, and the scenery behind it shifts from a phone to a desktop.
 
+### From page to page
+
+Read each page right after the one before it. Whoever was in the place is
+still there, or is seen leaving; whoever is new comes in (`legs`, `rise`); a
+thing somebody needs is brought, not found lying there (Puff and the
+festival's string); a lamp once lit stays lit; and somebody in the air starts
+from where the last page left them. When a page needs the room, the others
+stand further off or half behind, as the big Echo does in the Magnet Yard. A
+close-up may leave the rest out. `tests/unit/story-comic-page-to-page.test.ts`
+holds the ones that once jumped.
+
 ## More of what a figure can do
 
 | Field                | What it does                                                              |

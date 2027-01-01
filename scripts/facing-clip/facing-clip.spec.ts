@@ -45,8 +45,8 @@ test("facing clip", async ({ browser }) => {
   await page.waitForTimeout(1500);
   await page.evaluate(() => (window as any).__begin());
   const thumbs =
-    o.who === "person"
-      ? await toAndFro(page)
+    o.who === "person" || o.who === "run"
+      ? await toAndFro(page, o.who === "run")
       : o.who === "flee"
         ? await runAway(page, o.tap)
         : o.who === "cast"
@@ -61,7 +61,11 @@ test("facing clip", async ({ browser }) => {
   const drawn: Drawn[][] = [];
   for (let f = 0; f < o.seconds * FPS; f++) {
     await thumbs?.(f);
-    await page.clock.runFor(1000 / FPS);
+    // (Whole milliseconds that keep to the frames' own times: the clock takes
+    // no others.)
+    await page.clock.runFor(
+      Math.round(((f + 1) * 1000) / FPS) - Math.round((f * 1000) / FPS),
+    );
     drawn.push(await page.evaluate(() => (window as any).__drawn()));
     if (o.film)
       await page.screenshot({

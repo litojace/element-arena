@@ -180,13 +180,13 @@ export const CHAPTER_7_ACTING: Readonly<Record<string, ActingSheet>> = {
       you: [["b0+400", "listen"]],
     },
     "the-marks": {
-      coilemur: [["b0", "explain", { mood: "normal" }]],
+      "coilemur/1": [["b0", "explain", { mood: "normal" }]],
       voltkit: [["b0+1500", "start", { mood: "surprised" }]],
       you: [["b0+400", "listen"]],
     },
     sproing: {
       voltkit: [["b0", "cheer"]],
-      coilemur: [["b0+500", "start", { mood: "surprised" }]],
+      "coilemur/1": [["b0+500", "start", { mood: "surprised" }]],
       you: [["b0+700", "nod", { mood: "determined" }]],
     },
   },

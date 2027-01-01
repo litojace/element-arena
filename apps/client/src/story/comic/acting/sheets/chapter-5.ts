@@ -84,7 +84,7 @@ export const CHAPTER_5_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     "not-worried": {
       sunbara: FLOATS_ON,
-      lumoth: [["b1", "worry", { mood: "worried" }]],
+      "lumoth/1": [["b1", "worry", { mood: "worried" }]],
     },
   },
   "ch5.pond": {

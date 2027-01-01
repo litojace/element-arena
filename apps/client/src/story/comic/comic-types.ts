@@ -452,8 +452,6 @@ export interface ComicActor {
    * see-through, in its own colours.
    */
   copy?: boolean;
-  /** Without its skin's smoke and sparks: on a white page they read as dirt. */
-  noEffects?: boolean;
 }
 
 /**
