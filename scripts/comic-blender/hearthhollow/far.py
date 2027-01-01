@@ -8,7 +8,7 @@ CONES = ((560, 176, 640), (3000, 206, 680), (1980, 60, 420), (1160, 44, 330), (3
 
 def land(camera, glow=0.8):
     volcanoes.range_of(camera, CONES, 205, glow=glow)
-    volcanoes.plain(camera, 212)
+    volcanoes.plain(camera, 212, near=4.0)
 
 
 def build(camera, look_only=False):
