@@ -128,6 +128,22 @@ export const RAID_VIEWS: Record<string, RaidView> = {
     still: true,
     attack: "slam",
   },
+  // Prismell's fan and his lance, half filled, by the front left corner.
+  ...Object.fromEntries(
+    (["fan-display", "prism-lance"] as const).map((attack) => [
+      attack,
+      {
+        raiders: [
+          [300, 700],
+          [470, 760],
+        ],
+        boss: [620, 560],
+        ticks: 20,
+        still: true,
+        attack,
+      },
+    ]),
+  ),
   // The closing ring, nearly as small as it gets.
   ring: {
     raiders: [
