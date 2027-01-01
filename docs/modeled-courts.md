@@ -182,6 +182,7 @@ names; look at them at 3x before and after.
 | `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
 | `cut.py`            | the painted parts into the game's pictures                         |
 | `sides.py`          | crisp strips beside a court, packed into its surround's picture    |
+| `sky_clouds.py`     | a court's clouds of fog (its `clouds.py`), for its `air.py`        |
 | `spill.ts`          | how far a court may ask its cover to reach, and today's most       |
 | `look/`             | the court in the real client: screenshots, textures, contrast      |
 
