@@ -513,7 +513,7 @@ const shinyToo: ComicPanel = {
           ...a,
           begins: { up: 9 },
           legs: [{ at: 100, ms: 700, to: { up: 0 } }],
-          spot: { x: 43, bottom: 14, height: 36 },
+          spot: { x: 43, bottom: 14, height: 46 },
           floats: 3,
         }
       : { ...a, spot: { x: 80, bottom: 14, height: 50 } },
@@ -545,7 +545,7 @@ const aTussleFirst: ComicPanel = {
           // (It hovers where it ended: no way left to go.)
           begins: undefined,
           legs: undefined,
-          spot: { x: 43, bottom: 23, height: 36 },
+          spot: { x: 43, bottom: 21, height: 46 },
           floats: 12,
         }
       : a,

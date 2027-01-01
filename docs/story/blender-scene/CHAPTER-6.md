@@ -1,0 +1,38 @@
+# Chapter 6's backdrops in Blender: the plan
+
+Candlewax Peaks: a town of hearths under volcanoes, a red canyon, a wall of wishes. Made the same way as
+[chapter 1](CHAPTER-1.md) to [chapter 3](CHAPTER-3.md). Each picture keeps its
+name, size, box and foot lines, so it drops in as it is. Nothing goes into the
+game until the owner has seen the whole chapter and said yes.
+
+Percent (foot) is up from the panel's bottom; across and rows are the
+picture's units, 3600 by 900. The eye line is row 504 unless said.
+
+| Place                | Folder in `scripts/comic-blender/` | What stands where                                                                                                                                                                                                                                         | State   |
+| -------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Hearthhollow, square | `hearthhollow/`                    | Floor 44, wall 26, street's far edge row 652; candles 170–300/13, 2300–2360/21, 3300–3440/13; woodpile 750–930/23.                                                                                                                                        | built   |
+| Sky Terrace          | `sky_terrace/`                     | Wall 28; candles 650–735/25, 2870–2965/24.5; braziers 1145–1245/14.5, 1765–1840/22.5, 2360–2465/14.5. At the edge: wall 16, piers at 230 and 3370.                                                                                                        | built   |
+| Sandstorm Canyon     | `sandstorm/`                       | Wall 27; cactus 620–660/21, 2990–3030/20; standing rocks 1035–1145/24.5, 1120–1260/25, 2360–2510/25, 2520–2620/23.                                                                                                                                        | built   |
+| The Wish Wall        | `wish_wall/`                       | Wall 22 (row 694); crystals 390–470/12, 3190–3310/13; candles 620–785/15, 2430–2510/19.5, 2870–3060/14.5; the oldest lantern at 1524. The kiosk and Granny Maple's chair are pictures of their own; the chair's near side is one more, over whoever sits. | built   |
+| Kitchen              | `hearth_kitchen/`                  | Wall 29 (row 639); crates 230–600/24, hearth 965–1575/25, counter 1590–2305/21, crates 2870–3240/24. The soup in the pot is above our eye: unseen.                                                                                                        | drafted |
+| Woodpile             | `hearthhollow/woodpile.py`         | Wall 24 (row 684), its corner at 1500; pile 1545–2450/17, block 2590–2740/14.                                                                                                                                                                             | drafted |
+| The Chestnut Grove   | `hearthhollow/grove.py`            | Wall 31; chestnuts 180–480/20, 890–1130/22, 2560–2810/21, 3220–3480/22. Its roof of leaves casts no shade, or the trunks stand in the dark.                                                                                                               | drafted |
+| Chimneys             | to make                            | hearthhollow-sky-up, -sky-roofs.                                                                                                                                                                                                                          | open    |
+| The High Steps       | to make                            |                                                                                                                                                                                                                                                           | open    |
+| Storm and dusk skies | to make                            | hearthhollow-storm, -fork-gold, -fork-blue, -dusk.                                                                                                                                                                                                        | open    |
+
+**Flames move** (owner, 1 Jan: "Duyệt sóng thật"): none is painted into a
+backdrop. The braziers and the hearths are painted unlit, and their fire and its
+light are pictures of their own over them.
+
+## What every place shares
+
+- **The hours** (`peaks_hours.py`): dusk, night, dawn, each its sky, its air
+  and its one light from the upper left. Low light of the hour's own color, or
+  the violet basalt swallows a violet champion.
+- **The land**: `volcanoes.py` (the cones and the lava plain, met by its own
+  far edge), `red_rock.py` (beds that run on from block to block),
+  `hearth_town/` (houses, hearths, wax, basalt, the festival's things).
+- **A house is built once at one size and stood smaller or larger**: a house
+  built small has stones too large for its door.
+- **A lit lantern keeps its own paper's color**: as a lamp it burns white.

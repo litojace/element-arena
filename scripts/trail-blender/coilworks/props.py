@@ -56,9 +56,9 @@ def street_lamp(col, seed):
 LAMP_AT = (0.12, -0.10, 0.84)
 
 
-def sock(s, x, y, z, col, k=1.0):
+def sock(s, x, y, z, col, k=1.0, second="#ffffff"):
     leg = [(-0.030, 0), (-0.030, -0.115), (-0.020, -0.150), (0.020, -0.160), (0.070, -0.150), (0.078, -0.118), (0.045, -0.098), (0.030, -0.085), (0.030, 0)]
-    s.use(P.plain(col, second="#ffffff", mottle=0.14)).slab([(x + a * k, z + b * k) for a, b in leg], y - 0.014, y + 0.014)
+    s.use(P.plain(col, second=second, mottle=0.14)).slab([(x + a * k, z + b * k) for a, b in leg], y - 0.014, y + 0.014)
     s.use(P.plain("#f4eee0"))
     s.box((x, y, z - 0.012), (0.068 * k, 0.034, 0.028), 0.004)
     s.box((x + 0.060 * k, y, z - 0.134 * k), (0.034 * k, 0.034, 0.036 * k), 0.004)
@@ -201,12 +201,13 @@ def big_transformer(seed):
     return s.mesh()
 
 
-def signal_post(seed):
+def signal_post(seed, lamps=(None, P.EAST)):
+    """`lamps`: the top one's color and the lower one's; None is dark."""
     s = Shape("signalPost", seed)
     s.use(P.iron()).tube([(-0.04, 0, -0.03), (-0.04, 0, 1.12)], 0.032, 12)
     s.box((-0.04, 0, 0.02), (0.16, 0.16, 0.06), 0.012)
     s.use(P.plain("#3c4264")).slab([(-0.04 + 0.105 * math.cos(a), (1.40 if math.sin(a) >= 0 else 1.18) + 0.105 * math.sin(a)) for a in [k * TAU / 28 for k in range(28)]], -0.075, 0.05)
-    for z, col in ((1.39, None), (1.20, P.EAST)):
+    for z, col in zip((1.39, 1.20), lamps):
         s.use(P.lit(col, 1.25) if col else P.dark_glass()).ball((-0.04, -0.078, z), 0.060, (1, 0.35, 1), 3)
         s.use(P.iron()).tube([(-0.04 + 0.075 * math.cos(a), -0.13, z + 0.075 * math.sin(a)) for a in [k * math.pi / 12 for k in range(13)]], 0.013, 6)
     for x in (0.06, 0.16):
@@ -272,8 +273,8 @@ def magnet(col, side, seed):
     return s.mesh()
 
 
-def lever(seed):
-    """The lever that wakes the stair, thrown."""
+def lever(seed, on=True):
+    """The lever that wakes the stair, thrown; its bulb `on` or still dark."""
     s = Shape("lever", seed)
     s.use(P.steel(0)).box((0.06, 0, 0.22), (0.46, 0.36, 0.40), 0.018)
     s.use(P.steel(1)).box((0.06, 0, 0.43), (0.50, 0.40, 0.045), 0.012)
@@ -281,7 +282,7 @@ def lever(seed):
     s.use(P.plain("#2b2e4a")).box((0.04, -0.03, 0.455), (0.30, 0.09, 0.012), 0.004)
     s.use(P.copper()).tube([(0.06, -0.03, 0.42), (-0.20, -0.05, 0.80)], [0.030, 0.026], 10)
     s.use(hue("#e2604f", second="#f58c76", rough=0.3, worn=0.1, vary=0)).ball((-0.225, -0.05, 0.835), 0.062, n=3)
-    s.use(P.lit(P.EAST, 1.2)).ball((0.20, -0.195, 0.33), 0.028, (1, 0.5, 1), 2)
+    s.use(P.lit(P.EAST, 1.2) if on else P.dark_glass()).ball((0.20, -0.195, 0.33), 0.028, (1, 0.5, 1), 2)
     return s.mesh()
 
 

@@ -43,6 +43,7 @@ class Air:
     under: float = 0.22
     west: tuple = ()  # night still lies in the west: until x, day from x, what it leaves of each colour
     sea: tuple = ()  # a sea of cloud: its shade, its body and its light
+    hued: float = 0.0  # how much of a colored light's own hue that sea keeps
     melt: tuple = ()  # the rows over which the ground's far edge melts away
     wander: float = 1.0  # how far the brush strays; 0 where walls and rails are straight
 
@@ -288,6 +289,9 @@ def paint_sea(layer, air, img):
     lum = layer.colour.mean(-1)
     t = 0.65 * spread(lum, 0.9) + 0.35 * spread(lum, 6.0)
     body = np.stack([np.interp(t, (0.48, 0.73, 0.90), [rgb(c)[i] for c in air.sea]) for i in range(3)], -1).astype(F)
+    if air.hued:
+        soft = np.stack([spread(layer.colour[..., i], 6.0) for i in range(3)], -1)
+        body = np.clip(body * (soft / np.maximum(soft.mean(-1, keepdims=True), 1e-3)) ** air.hued, 0, 1).astype(F)
     edge = smooth(0.24, 0.72, layer.blur(mask, 1.8) + (layer.cloudy(11, 98, 4) - 0.5) * 0.7)
     behind = layer.depth > spread(np.minimum(layer.depth, 100), 1.8) - 0.1
     cover = np.where(mask > 0, edge, edge * (behind | (layer.alpha < 0.5)))
