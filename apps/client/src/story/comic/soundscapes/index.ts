@@ -13,6 +13,7 @@ import { CHAPTER_5_SHEETS } from "./chapter-5";
 import { CHAPTER_6_SHEETS } from "./chapter-6";
 import { CHAPTER_7_SHEETS } from "./chapter-7";
 import { FINALE_SHEETS } from "./finale";
+import { sheetKey } from "../sheet-key";
 import type { PlaceId } from "./places";
 import type { ComicSheet } from "./soundscape";
 
@@ -39,10 +40,6 @@ export function placeOf(panel: ComicPanel): PlaceId | undefined {
   if (silenceOf(panel)) return undefined;
   return panel.sound?.place ?? BACKDROP_PLACES[panel.backdrop];
 }
-
-/** A panel's name in its comic's sheet. */
-export const sheetKey = (page: string, panel: number) =>
-  panel ? `${page}/${panel}` : page;
 
 /** The comic with its sheet's sounds in its panels. */
 export function withSounds(comic: Comic): Comic {

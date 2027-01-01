@@ -8,6 +8,8 @@ import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { previously } from "../../apps/client/src/story/comic/previously";
 
 const caption = "story.ch1.oneNight.hummedBack";
+/** A comic these tests fill: under another id, no sheet of acting is for it. */
+const OF_ITS_OWN: Comic = { ...CHAPTER_1_GOOD_WHILE, id: "a-test" };
 
 describe('"Previously"', () => {
   it("shows an earlier panel as it ended, wordless and still, under one line", () => {
@@ -86,7 +88,7 @@ describe('"Previously"', () => {
       },
     ];
     const comic: Comic = {
-      ...CHAPTER_1_GOOD_WHILE,
+      ...OF_ITS_OWN,
       pages: [{ ...page, panels: [{ ...panel, actors }] }],
     };
     const [now] = previously(comic, page.id, { caption }).panels[0].actors;
@@ -103,7 +105,7 @@ describe('"Previously"', () => {
       { ...actor, comes: { at: 500, ms: 300 }, asleep: { at: 900 } },
     ];
     const comic: Comic = {
-      ...CHAPTER_1_GOOD_WHILE,
+      ...OF_ITS_OWN,
       pages: [{ ...page, panels: [{ ...panel, actors }] }],
     };
     const memory = previously(comic, page.id, { caption }).panels[0].actors;
@@ -116,7 +118,7 @@ describe('"Previously"', () => {
     const [panel] = page.panels;
     const [actor] = panel.actors;
     const comic: Comic = {
-      ...CHAPTER_1_GOOD_WHILE,
+      ...OF_ITS_OWN,
       pages: [
         {
           ...page,
@@ -146,7 +148,7 @@ describe('"Previously"', () => {
       { rock: 3, spot },
     ];
     const comic: Comic = {
-      ...CHAPTER_1_GOOD_WHILE,
+      ...OF_ITS_OWN,
       pages: [{ ...page, panels: [{ ...panel, props }] }],
     };
     const memory = previously(comic, page.id, { caption }).panels[0];
@@ -162,7 +164,7 @@ describe('"Previously"', () => {
     const has = { picture: "shallows-order", x: 0, up: 20, width: 20 } as const;
     const [actor] = panel.actors;
     const comic: Comic = {
-      ...CHAPTER_1_GOOD_WHILE,
+      ...OF_ITS_OWN,
       pages: [
         {
           ...page,

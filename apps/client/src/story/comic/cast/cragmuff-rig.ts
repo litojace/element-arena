@@ -14,7 +14,13 @@ import { bossRedesignOf } from "../../../boss-redesign/registry";
 import { ANGLE } from "../comic-actors";
 import type { Facing } from "../comic-types";
 import { FaceChange } from "../../../animation/face-change";
-import { isStoryMood, type ToldFace } from "../../../art/story-faces";
+import {
+  isStoryMood,
+  type ChampionMood,
+  type StoryMood,
+  type ToldFace,
+  type ToldMood,
+} from "../../../art/story-faces";
 import { gazing } from "../../../boss-redesign/cragmuff/story-face";
 import type { ComicRig, RigMaker } from "./guest";
 import { fromItsPage } from "./page-art";
@@ -40,6 +46,13 @@ const FACES: Record<Mood, CragmuffFace> = {
   // Worn out: a champion's face at a lost match's end.
   beaten: { expr: "closed", mouth: "pout", stars: 0 },
 };
+/** For a face only the champions have, the nearest he can make. */
+const NEAREST: Record<ChampionMood, StoryMood> = {
+  proud: "gentle",
+  keen: "determined",
+};
+const hisMood = (mood: ToldMood) =>
+  mood in NEAREST ? NEAREST[mood as ChampionMood] : (mood as StoryMood);
 /** A story face's open eyes blink this often, for this long, s. */
 const BLINK = { every: 3.6, s: 0.13 };
 
@@ -54,7 +67,11 @@ export function cragmuffFace(
   mirrored: boolean,
 ): CragmuffFace {
   const told = isStoryMood(mood)
-    ? { expr: gazing(mood, gaze, mirrored), mouth: mood, stars: 0 }
+    ? {
+        expr: gazing(hisMood(mood), gaze, mirrored),
+        mouth: hisMood(mood),
+        stars: 0,
+      }
     : FACES[mood];
   const looks =
     mood === "normal" ? gazing(told.expr, gaze, mirrored) : told.expr;
@@ -151,7 +168,14 @@ export async function prepareCragmuff(): Promise<RigMaker> {
     let last = 0;
     const rig: ComicRig = {
       trigger: (state, now, ms) => move.play(state, now, ms),
-      render({ order, held, mood, gaze, bears }, x, y, now, scale, alpha) {
+      render(
+        { order, held, mood, gaze, bears, lids = 1 },
+        x,
+        y,
+        now,
+        scale,
+        alpha,
+      ) {
         const time = now / 1000;
         const doing = move.at(now, held);
         const { face, open } = faceChange.at(
@@ -207,7 +231,7 @@ export async function prepareCragmuff(): Promise<RigMaker> {
             ...(mood || gaze
               ? cragmuffFace(
                   face,
-                  blinks ? 0 : open,
+                  blinks ? 0 : Math.min(open, lids),
                   MIRRORED.includes(order.facing),
                 )
               : {}),
