@@ -124,7 +124,7 @@ import { ownScene } from "../skins/own-scene";
 import { hexToNumber, moveColor, wornArt } from "../skins/skin-art";
 import { trailBack } from "../skins/trail-back";
 import { Walk } from "./walk";
-import { gaitOf, placeLeg } from "./walk-legs";
+import { gaitOf, legOf, placeLeg } from "./walk-legs";
 import { RIG_TIER } from "./rig-depth";
 import { TwinOrder } from "./twin-order";
 import {
@@ -215,7 +215,7 @@ const LEGS = ["legL", "legR"] as const;
 /** How far the arms swing against the legs, and how far the body leans into
  *  its way (radians): at a walk, and so much more at a full run. */
 const ARMS_SWING = { walk: 0.2, more: 0.14 };
-const LEANS = { walk: 0.035, more: 0.065 };
+const LEANS = { walk: 0.06, more: 0.04 };
 /** How far it leans to the foe as it backs away (radians). */
 const GUARDED = 0.13;
 /** How much of the body's rise the head doesn't go along with. */
@@ -1727,6 +1727,7 @@ export class FighterRig {
             this.layer(dir, part)!,
             stride.feet[i]!,
             stride,
+            legOf(this.character),
           ),
         );
     if (redesign?.backWeapon)

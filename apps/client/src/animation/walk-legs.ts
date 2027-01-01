@@ -9,26 +9,42 @@ import { HOVERING } from "../creature-design";
 import type { Foot, Gait, Stride } from "./walk";
 
 const LIGHT: Gait = {
-  reach: 8.6,
+  reach: { walk: 10, run: 8.6 },
   quick: { walk: 4.2, run: 6 },
-  rises: { walk: 1, run: 2.2 },
-  lifts: { walk: 2.6, run: 4.6 },
+  rises: { walk: 1.5, run: 2.2 },
+  lifts: { walk: 3.6, run: 4.6 },
 };
 /** A heavy one goes lower and slower, and puts its feet down hard. */
 const HEAVY: Gait = {
-  reach: 8.6,
+  reach: { walk: 10, run: 8.6 },
   quick: { walk: 3.2, run: 4.6 },
-  rises: { walk: 0.8, run: 1.5 },
-  lifts: { walk: 2.2, run: 3.6 },
+  rises: { walk: 1.2, run: 1.5 },
+  lifts: { walk: 3.2, run: 3.6 },
 };
 const OWN: Partial<Record<CharacterId, Gait>> = {
   terradon: HEAVY,
   wombolder: HEAVY,
-  // Short legs, short steps.
-  sunbara: { ...LIGHT, reach: 7.4, lifts: { walk: 2.2, run: 3.8 } },
+  // Short legs, short steps; and thin ones that reach less far.
+  sunbara: {
+    ...LIGHT,
+    reach: { walk: 8.6, run: 7.4 },
+    lifts: { walk: 3, run: 3.8 },
+  },
+  shadopus: { ...LIGHT, reach: { walk: 8.4, run: 8.6 } },
 };
 export const gaitOf = (id: CharacterId): Gait =>
   HOVERING.includes(id) ? { ...LIGHT, glides: true } : (OWN[id] ?? LIGHT);
+
+/** From a champion's hip to its sole, in rig units: its bare leg's, as
+ *  assets.ts hangs it. (Never its picture's: a costume's has room round it.) */
+const LEG = 12.1;
+const OWN_LEG: Partial<Record<CharacterId, number>> = {
+  sunbara: 10.4,
+  shadopus: 15.6,
+  mystowl: 12.5,
+  halcyra: 12.5,
+};
+export const legOf = (id: CharacterId) => OWN_LEG[id] ?? LEG;
 
 /** So much of a foot's way its hip goes along with it, and so far at most: a
  *  longer stride would have the leg's top out from under the belly. */
@@ -68,15 +84,16 @@ export function legAt(
   };
 }
 
-/** One leg's picture, hung at (`x`, `y`), set on its foot as far as the walk
- *  has it. Returns how far that turns it from the pose it had. */
+/** One leg's picture, `long` from hip to sole and hung at (`x`, `y`), set on
+ *  its foot as far as the walk has it. Returns how far that turns it from the pose it had. */
 export function placeLeg(
   leg: Phaser.GameObjects.Image,
   { x, y }: { x: number; y: number },
   foot: Foot,
   stride: Stride,
+  long: number,
 ): number {
-  const at = legAt(foot, stride, leg.displayHeight * (1 - leg.originY)),
+  const at = legAt(foot, stride, long),
     { share } = stride,
     was = leg.rotation;
   leg.setPosition(

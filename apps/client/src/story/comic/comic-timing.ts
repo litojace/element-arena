@@ -478,14 +478,14 @@ export function wayAt(a: ComicActor, ms: number) {
     if (ms < leg.at) break;
     const k = Math.min(1, (ms - leg.at) / leg.ms);
     const { x = 0, up = 0 } = leg.to;
-    // On its feet it goes at one pace (strolled), floating it eases off and
-    // in; a leap keeps its pace across.
-    const share = leg.gait
+    // On its feet, or on the back of one who is, it goes at one pace
+    // (strolled), floating it eases off and in; a leap keeps its pace across.
+    const share = onFoot(leg)
       ? strolled(ms - leg.at, leg.ms, {
           starts: !goesOn(a.legs![i - 1], leg),
           stops: !goesOn(leg, a.legs![i + 1]),
         })
-      : leg.rides || leg.leap
+      : leg.leap
         ? k
         : k * k * (3 - 2 * k);
     way.x += (x - way.x) * share;
@@ -497,9 +497,11 @@ export function wayAt(a: ComicActor, ms: number) {
   return way;
 }
 
-/** Whether one leg on its feet goes straight on into the next. */
+/** Whether it is walked: by the actor, or by whom it rides. */
+const onFoot = (leg?: ActorLeg) => !!leg && !!(leg.gait || leg.rides);
+/** Whether one such leg goes straight on into the next. */
 const goesOn = (leg?: ActorLeg, next?: ActorLeg) =>
-  !!leg?.gait && !!next && !!next.gait && next.at <= leg.at + leg.ms;
+  onFoot(leg) && onFoot(next) && next!.at <= leg!.at + leg!.ms;
 
 /** How far an actor leans at `ms`, in degrees. */
 export const leanAt = ({ lean = 0, leans }: ComicActor, ms: number) =>

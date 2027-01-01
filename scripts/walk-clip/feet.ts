@@ -3,7 +3,7 @@
  * frame it draws: what walk-numbers.ts judges a walk by. Runs in the page.
  */
 import { FighterRig } from "../../apps/client/src/animation/rig";
-import { rigKey } from "../../apps/client/src/animation/assets";
+import { rigAssets, rigKey } from "../../apps/client/src/animation/assets";
 import type Phaser from "phaser";
 
 /** One rig in one frame. Heights grow downward, as on the screen; lengths
@@ -22,8 +22,9 @@ export interface Frame {
   headTurn: number;
   armL: number;
   armR: number;
-  /** Each sole's middle, in the world. */
-  feet: { x: number; y: number }[];
+  /** Each sole's middle, in the world, and whether the walk has it planted
+   *  (unknown in a build from before walk.ts). */
+  feet: { x: number; y: number; down?: boolean }[];
 }
 
 const seen = new WeakMap<FighterRig, Frame[]>();
@@ -31,13 +32,26 @@ export const framesOf = (rig: FighterRig) => seen.get(rig) ?? [];
 
 /** How far a sole's heel and toes are from its middle. */
 const SOLE = 4.2;
-/** The middle of a leg's picture at its lowest, in the world's px. */
+type BareLeg = ReturnType<typeof rigAssets>[number];
+const bare = new Map<string, BareLeg>();
+/** A champion's own leg, without a costume: that one's picture has room round
+ *  it, so it doesn't say where the sole is. */
+function bareLeg(rig: any, part: string) {
+  const key = rigKey(rig.character, rig.dir, part as any);
+  if (!bare.has(key))
+    for (const a of rigAssets(rig.character, null)) bare.set(a.key, a);
+  const leg = bare.get(key);
+  if (!leg) throw new Error(`No bare leg for ${key}`);
+  return leg;
+}
+/** The middle of a leg at its lowest, in the world's px. */
 function sole(
   image: Phaser.GameObjects.Image,
   root: Phaser.GameObjects.Container,
+  { width, height, originX, originY }: BareLeg,
 ) {
-  const dx = image.displayWidth * (0.5 - image.originX),
-    dy = image.displayHeight * (1 - image.originY),
+  const dx = (width / 2) * (0.5 - originX),
+    dy = (height / 2) * (1 - originY),
     c = Math.cos(image.rotation),
     s = Math.sin(image.rotation),
     x = image.x + c * dx - s * dy,
@@ -75,9 +89,13 @@ export function watchRigs(each?: (rig: FighterRig, frame: Frame) => void) {
       headTurn: image("head").rotation,
       armL: image("armL").rotation,
       armR: image("armR").rotation,
-      feet: ["legL", "legR"].map((leg) => {
-        const at = sole(image(leg), this.root);
-        return { x: at.x / base, y: at.y / base };
+      feet: ["legL", "legR"].map((leg, i) => {
+        const at = sole(image(leg), this.root, bareLeg(this, leg));
+        return {
+          x: at.x / base,
+          y: at.y / base,
+          down: this.walk?.feet[i].down,
+        };
       }),
     };
     const list = seen.get(this) ?? [];

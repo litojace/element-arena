@@ -25,7 +25,7 @@ export interface WalkNumbers {
   /** How far an arm swings, radians. */
   armSwing: number;
 }
-/** So near its lowest a sole is on the ground. */
+/** So near its lowest a sole is on the ground, where the walk doesn't say. */
 const DOWN = 0.7;
 
 const spread = (list: number[]) => Math.max(...list) - Math.min(...list);
@@ -45,7 +45,9 @@ export function walkNumbers(frames: Frame[]): WalkNumbers {
   for (const leg of [0, 1]) {
     const height = frames.map((f) => f.feet[leg].y - f.y),
       ground = Math.max(...height),
-      down = height.map((h) => h > ground - DOWN);
+      down = height.map(
+        (h, i) => frames[i].feet[leg].down ?? h > ground - DOWN,
+      );
     frames.forEach((f, i) => {
       if (!i) return;
       const was = frames[i - 1],

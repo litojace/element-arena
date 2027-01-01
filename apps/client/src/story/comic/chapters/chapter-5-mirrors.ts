@@ -207,7 +207,7 @@ const streetIsFull: ComicPanel = {
       pose: "idle",
       facing: "right",
       mood: "happy",
-      walkIn: { from: -16, ms: 1200 },
+      walkIn: { from: -16, ms: 1900 },
       spot: { x: 9, bottom: 14, height: 34 },
     },
     {
@@ -216,7 +216,7 @@ const streetIsFull: ComicPanel = {
       facing: "right",
       tag: true,
       glasses: { pair: "coral" },
-      walkIn: { from: -16, ms: 1200 },
+      walkIn: { from: -16, ms: 1500 },
       spot: { x: 22, bottom: 14, height: 37 },
     },
     // (In front of you, so what it says stands over it, not over you.)

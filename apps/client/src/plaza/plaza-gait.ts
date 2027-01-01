@@ -24,7 +24,7 @@
  */
 import { HOVERING } from "../creature-design";
 import type { CharacterId } from "@arena/shared";
-import { legAt } from "../animation/walk-legs";
+import { legAt, legOf } from "../animation/walk-legs";
 import type { Stride } from "../animation/walk";
 import { MIN_WIDTH } from "../animation/champion-moves";
 import { CALM_SIZE, restPose, type EmotePose } from "./plaza-emote-moves";
@@ -34,8 +34,6 @@ import type { PlazaView } from "./plaza-view";
 /** Breath: radians a second, as the standing bob. */
 export const BREATH_RATE = 2.4;
 
-/** A leg from its hip to its sole, in rig units (creature-profile.ts, `leg`). */
-const LEG = 12.1;
 /** How far an arm swings (radians): side on, and across the front and back. */
 const ARMS = { side: 0.3, front: 0.17 };
 type LegAt = ReturnType<typeof legAt>;
@@ -81,7 +79,7 @@ export function gaitPose(o: GaitInput, out: EmotePose = restPose()): EmotePose {
       out.flap += Math.sin(o.time * 9 + o.phase) * 0.12 * w;
       out.tail += Math.sin(o.time * 3 + o.phase) * 0.1 * w;
     } else {
-      setOnFeet(out, o.stride, mirrored(o.face), size, o.calm);
+      setOnFeet(out, o, o.stride, size);
       // Each arm swings against the leg on its side; from the front they
       // go across, both the same way.
       const arms = o.stride.arms * size;
@@ -127,14 +125,15 @@ export function gaitPose(o: GaitInput, out: EmotePose = restPose()): EmotePose {
 /** Both legs where the walk's feet are. In Reduce motion they only turn. */
 function setOnFeet(
   out: EmotePose,
+  { id, face, calm }: GaitInput,
   stride: Stride,
-  mirror: number,
   size: number,
-  calm = false,
 ) {
-  const seen = { ...stride, toX: stride.toX * mirror },
+  const mirror = mirrored(face),
+    long = legOf(id),
+    seen = { ...stride, toX: stride.toX * mirror },
     [L, R] = stride.feet.map((foot) =>
-      legAt({ ...foot, x: foot.x * mirror }, seen, LEG),
+      legAt({ ...foot, x: foot.x * mirror }, seen, long),
     ) as [LegAt, LegAt],
     { share } = stride;
   out.legL = L.turn * size * share;

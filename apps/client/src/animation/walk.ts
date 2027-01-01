@@ -13,8 +13,9 @@ const TAU = Math.PI * 2;
 
 /** What a champion's own legs and weight make of a walk. */
 export interface Gait {
-  /** How far ahead of its place, and behind it, a foot is put down at most. */
-  reach: number;
+  /** How far ahead of its place, and behind it, a foot is put down at most,
+   *  walking and running. */
+  reach: { walk: number; run: number };
   /** The most steps a second its legs take, walking and running. */
   quick: { walk: number; run: number };
   /** How high the body rises between two steps, walking and running. */
@@ -68,7 +69,7 @@ export interface Stride {
 
 /** A step's shortest reach, and by which speed it is all of it (units/s). */
 const SHORT = 0.62;
-const FULL_BY = 80;
+const FULL_BY = 60;
 /** A walker's foot is on the ground so much of the time, both feet at once
  *  in between; and the least a runner's is, so that it is seen to land. */
 const WALK_DOWN = 0.6;
@@ -97,6 +98,12 @@ const toward = (dt: number, over: number) => 1 - Math.exp(-dt / over);
 /** How far a foot in the air is on its way, 0 to 1, `k` of its time gone: it
  *  still trails a moment as it leaves the ground. */
 const swung = (k: number) => smooth(k) - 0.45 * k * (1 - k) ** 2;
+/** And how far past its place it swings before it comes back to it, so that it
+ *  meets the ground as still as the ground is, and doesn't skid on to it: of
+ *  what the body goes meanwhile. */
+const comesBack = (k: number) => k * k * (1 - k);
+/** How long that takes to follow a turn (s). */
+const TURNS_OVER = 0.08;
 
 export class Walk {
   private readonly feet: [Foot, Foot] = [
@@ -110,6 +117,9 @@ export class Walk {
   private vy = 0;
   private toX = 1;
   private toY = 0;
+  /** The same, following a turn: where a foot swings past its place. */
+  private pastX = 0;
+  private pastY = 0;
   private going = 0;
   private share = 0;
   private rise = 0;
@@ -169,8 +179,9 @@ export class Walk {
   private walkOn(dt: number, now: Going, speed: number) {
     const { gait, feet } = this,
       run = this.run,
+      longest = mix(gait.reach.walk, gait.reach.run, run),
       reach =
-        gait.reach *
+        longest *
         mix(SHORT, 1, clamp(speed / FULL_BY)) *
         mix(0.75, 1, this.going),
       // The pace its legs would need to walk it, if they are that quick.
@@ -182,6 +193,12 @@ export class Walk {
     if (!this.stepping) this.setOff(down);
     this.phase = (this.phase + (dt * pace) / 2) % 1;
     const lift = mix(gait.lifts.walk, gait.lifts.run, run) * this.going;
+    // (A runner's lands as it flies: nobody sees it skid.)
+    const past = ((speed * 2 * (1 - down)) / pace) * (1 - run),
+      { pastX, pastY } = this,
+      turns = toward(dt, TURNS_OVER);
+    this.pastX += (this.toX * past - pastX) * turns;
+    this.pastY += (this.toY * past - pastY) * turns;
     feet.forEach((foot, i) => {
       const at = (this.phase + i * 0.5) % 1,
         line = -now.stands[i]! * (now.lateral ? NARROWS.side : NARROWS.front);
@@ -189,7 +206,7 @@ export class Walk {
         foot.x -= now.dx * grip;
         foot.y -= now.dy * grip;
         const far = Math.hypot(foot.x - line, foot.y),
-          most = gait.reach * TRAILS;
+          most = longest * TRAILS;
         if (far > most) {
           foot.x = line + ((foot.x - line) * most) / far;
           foot.y *= most / far;
@@ -201,9 +218,12 @@ export class Walk {
       const k = (at - down) / (1 - down),
         was = Math.max(0, k - (dt * pace) / 2 / (1 - down)),
         // So much of what is left of its way, wherever it is and lands.
-        part = clamp(1 - (1 - swung(k)) / (1 - swung(was)), -0.5, 1);
-      foot.x += (line + this.toX * reach - foot.x) * part;
-      foot.y += (this.toY * reach - foot.y) * part;
+        part = clamp(1 - (1 - swung(k)) / (1 - swung(was)), -0.5, 1),
+        [before, after] = [comesBack(was), comesBack(k)];
+      foot.x -= pastX * before;
+      foot.y -= pastY * before;
+      foot.x += (line + this.toX * reach - foot.x) * part + this.pastX * after;
+      foot.y += (this.toY * reach - foot.y) * part + this.pastY * after;
       foot.up = Math.sin(Math.PI * k ** 0.85) ** 1.2 * lift;
       foot.down = false;
     });
