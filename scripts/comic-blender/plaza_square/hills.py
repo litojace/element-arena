@@ -11,7 +11,7 @@ MOON = (2268, 153, 44)
 
 def stand(moon=None):
     small = PANEL.small(land.SMALL)
-    land.ridges(small, land.Night(moon, RIDGES, **GREEN))
+    land.ridges(small, land.Night(moon, RIDGES, many=430, **GREEN))
     if moon:
         hang(small, *moon)
     return small

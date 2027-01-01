@@ -24,11 +24,12 @@ class Night:
     """The moon: across, its row, its radius (the picture's units). Ridges,
     the nearest first: how far, the row their crests stand about, how much
     they rise and fall. `tones`, `woods`: the ridges' colors, and the leaves
-    of three kinds of crown."""
+    of three kinds of crown; `many`: how many crowns stand on each of the two nearest."""
     moon: tuple
     ridges: tuple
     tones: tuple = TONES
     woods: tuple = WOODS
+    many: int = 150
 
 
 def crest(ridge, i, unit):
@@ -62,7 +63,7 @@ def woods(camera, night):
         crowns.append(s.mesh())
     for i, ridge in enumerate(night.ridges[:2]):
         away = ridge[0]
-        for _ in range(150):
+        for _ in range(night.many):
             u, t = float(r.uniform(-50, 3650)), float(r.uniform(0, 0.55))
             high = camera.eye + (camera.horizon - float(crest(ridge, i, np.array([u]))[0])) * away / camera.focal
             size = float(r.uniform(22, 46)) * away / camera.focal
