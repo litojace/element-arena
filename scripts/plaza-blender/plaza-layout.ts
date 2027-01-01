@@ -22,7 +22,10 @@ import {
   STAGE_BULBS,
   WALK_BULBS,
 } from "../../apps/client/src/plaza/plaza-scene-layout";
-import { houseShadows } from "../../apps/client/src/plaza/plaza-still-shadows";
+import {
+  houseShadows,
+  stillShadows,
+} from "../../apps/client/src/plaza/plaza-still-shadows";
 
 const edgeBoxes = JSON.parse(
   readFileSync(new URL("./edge-boxes.json", import.meta.url), "utf8"),
@@ -174,6 +177,7 @@ const places = {
     near: map.PLAZA_TRACK.cy - map.PLAZA_TRACK.ri[1] + 4,
   },
   floodlights: map.PLAZA_FLOODLIGHTS,
+  stillShadows: stillShadows(),
   houseShadows: houseShadows(),
 };
 

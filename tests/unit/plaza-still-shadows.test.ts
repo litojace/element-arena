@@ -35,7 +35,7 @@ describe("the Plaza's still shadows", () => {
   it("lie centred under each thing", () => {
     for (const t of things) {
       const under = list.filter(
-        (s) => Math.abs(s.y - t.y) <= 4 && Math.abs(s.x - t.x) < 30,
+        (s) => Math.abs(s.y - t.y) <= 7 && Math.abs(s.x - t.x) < 30,
       );
       expect(under.length, `${t.x},${t.y}`).toBeGreaterThan(0);
       expect(

@@ -44,10 +44,8 @@ def still_shades(layout, shape):
         shade = shade[: dark[part].shape[0], : dark[part].shape[1]]
         dark[part] = 1 - (1 - dark[part]) * (1 - shade)
 
-    for t in layout["trees"]:
-        rx = 45 if t["kind"] == "pine" else 64
-        under(t["x"], t["y"] + 2, rx, rx * 18 / 48, 12)
-        under(t["x"], t["y"] - 2, 19, 9, 7, 0.7)
+    for s in layout["stillShadows"]:
+        under(s["x"], s["y"], s["rx"], s["ry"], s["soft"], s.get("deep", 1.0))
     for p in layout["around"]:
         if p["kind"] == "gazebo":
             away, rx, ry = GAZEBO
@@ -57,15 +55,6 @@ def still_shades(layout, shape):
             under(p["x"], p["y"] - ry / 2 + 4, rx * p["s"], ry * p["s"], 5 if rx < 40 else 12, deep)
     for plan in layout["houseShadows"]:
         dark = 1 - (1 - dark) * (1 - SHADE * plan_shade(dark.shape, plan, 6))
-    pitch, led, floor = layout["pitch"], layout["led"], layout["stage"]["y0"]
-    score = dict(x=(pitch["x0"] + pitch["x1"]) / 2, y=pitch["y0"] - 6)
-    speakers = [dict(x=x, y=floor - 1) for x in (led["x0"] - 50, led["x1"] + 50)]
-    gate, photo, start = layout["gate"], layout["photo"], layout["start"]
-    feet = [dict(x=at["x"] + side, y=at["y"]) for at, span in ((gate, 70), (photo, 80)) for side in (-span, span)]
-    feet += [dict(x=start["x"], y=y) for y in (start["far"], start["near"])]
-    for things, rx, ry in (([score], 126, 10), (speakers, 27, 11), (layout["bushes"], 34, 13), (layout["rocks"], 24, 9), (layout["lamps"], 12, 6), (layout["benches"], 44, 11), (layout["floodlights"], 18, 7), ([layout["board"]], 78, 13), ([layout["leader"]], 88, 14), ([layout["cafe"]], 122, 18), ([layout["photoCamera"]], 18, 6), (feet, 13, 6)):
-        for o in things:
-            under(o["x"], o["y"] - ry / 2, rx, ry, 5)
     return dark
 
 
