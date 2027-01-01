@@ -221,6 +221,23 @@ describe("a tail and the ground", () => {
     },
   );
 
+  // Voltkit's bulb and Pyranda's flame went in behind the head (1 Jan).
+  it.each(["voltkit", "pyranda", "cindrake"] as const)(
+    "%s's tail keeps its end clear of the head as it sits, from the front",
+    (id) => {
+      const { rig } = fakeRig(id),
+        tail = (rig as any).images.get("tail"),
+        sits = { hp: 100, speed: 0, dash: false, jump: false, sit: true };
+      let turns = 0;
+      for (let f = 1; f <= 400; f++) {
+        rig.render({ ...sits, angle: WAYS.down }, 0, 0, f * 16, 1, false, 0);
+        if (f > SAT_DOWN) turns += tail.rotation / (400 - SAT_DOWN);
+      }
+      // Its own sway alone, to both sides alike.
+      expect(turns).toBeGreaterThan(-0.02);
+    },
+  );
+
   it("is not pulled to the ground in the air", () => {
     const seen: Seen = { id: "pyranda", way: "left" };
     const turn = (does: Parameters<typeof tailHeights>[1]) =>

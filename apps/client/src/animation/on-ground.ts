@@ -172,8 +172,11 @@ export function layTail(tail: Picture, stance: Stance): number {
   let to = from * way;
   // Its own sway goes on, about the turn that has it on the floor.
   if (lies) {
-    const by = reach(points, turn * way, line - joint, most.turns);
-    to += Math.max(least, by) * stands * lies;
+    const by = reach(points, turn * way, line - joint, most.turns),
+      // (A seat is nearer the floor than feet: turning up from it took the end
+      // in behind the head. From the front the joint comes up instead.)
+      turnsIn = dir === "down" ? 1 - seated : 1;
+    to += Math.max(least, by < 0 ? by * turnsIn : by) * stands * lies;
   }
   tail.rotation = to * way;
   const short = line - joint - lowest(points, to + turn * way).low,
