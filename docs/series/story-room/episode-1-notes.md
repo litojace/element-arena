@@ -362,3 +362,23 @@ Against the approved film (`1d6dfe2be`): same length (5250 pictures, 175.0 s), s
 - **The heel spot at 37.53–37.57 and 42.70–42.73:** found only when stopped and enlarged. Leave it.
 - **Could:** 126.67–127.3, Mossloth's close shot on the pier: a soft pale spot at the heel, the same kind, larger and there for about 0.6 s. At real size it reads as light on the fur, and the approved film had a small dark nib in that place. Mend it only if the film is made again for something else.
 - 106.07–106.20, the tumble: a short line at the belly and the foot's odd end, one or two pictures each. The approved film has the same. Leave them.
+
+## Every mark followed (question 11; Jan 1, PT; `9b2e6469b`)
+
+Looked at in single pictures, several from every shot, the places of the marks enlarged; not every picture.
+
+| Mark                                     | Begins       | Followed to  | Found                                                                                               |
+| ---------------------------------------- | ------------ | ------------ | --------------------------------------------------------------------------------------------------- |
+| The chestnut on the table                | 23.5         | 25.3         | Lies still. From 55 Pyranda holds the bag and the table is clear: time has passed, it was picked up |
+| The chestnut offered to the box          | 78           | 91           | There in every shot                                                                                 |
+| The letters                              | 55           | 91           | There in every shot                                                                                 |
+| The dark after the lamp goes out         | 64           | 91           | The lamp stays out, Voltkit's fur stays on end                                                      |
+| Puddles on the road, the root, its earth | 91, 105.6    | 126, 110.2   | Stay in their places as the camera moves                                                            |
+| The two leaves on Mossloth's back        | after 114    | 175          | There in every later shot where the back is seen, and in none before                                |
+| The chestnut in Pyranda's paw            | 137.8        | 146.7        | Dropped into the bag in the picture                                                                 |
+| The 9 in chalk                           | 137          | 175          | The same in every shot; nothing left of the 10                                                      |
+| The camp: stump, fern, stone, bridge     | 131.3        | 175          | Night and morning agree                                                                             |
+| The two drops of ink                     | 161.5, 162.9 | 162.4, 163.6 | Fall out of the picture at the bottom, so no stain is owed                                          |
+| The hole in the beam, mud, scrapes       |              |              | Episode 1 shows none: nobody makes a hole, a print or a track                                       |
+
+**No mark is lost. One find beside it, a must: the treehouse's door from outside (94.1–96.6).** Its hinges are on the right, which fits the inside (22, 29.5: hinges left, knob right). But the plate for the knob also sits on the right, on the hinges' side, and has no knob on it. Such a door can't be opened. Mend: the plate at the left edge of the door, at the same height, with the knob on it as inside. Small, still, in one shot only.
