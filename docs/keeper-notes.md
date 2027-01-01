@@ -63,6 +63,12 @@ clients played (`scripts/plaza-party-clip`, 1 Jan 2027):
 So two at once stay far from clipping, and a tune stands about 18 LU over the
 song, as in the clip the owner approved (22 Dec).
 
+On a phone's own speaker (the loudest 50 ms from 300 Hz to 9 kHz, before the
+effects bus, as `game-audio/` measures) all eight keys are at -16.7 to -16.9 dB:
+with the Plaza's other happy sounds, a rare catch (-17) and a goal (-16), under
+any skill (-14.6), and 11 dB over a button's tick (-27.5), which is meant to be
+hardly there.
+
 ## How fast
 
 Each choice has its own pace on the server (`NOTE_PACE`). The whole Plaza keeps
