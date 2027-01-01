@@ -34,6 +34,11 @@ import {
   loadScenery,
 } from "./comic-backdrops";
 import { canvasOf } from "./scenery/picture-canvas";
+import {
+  loadWater,
+  type WaterName,
+  type WaterSheet,
+} from "./water/water-sheets";
 import { buildPanel } from "./comic-panel";
 import {
   armsAtRest,
@@ -161,6 +166,8 @@ export class ComicStage {
   private readonly scenery = new Map<string, HTMLImageElement>();
   /** Painted props drawn as canvases for the panels, by picture (prop()). */
   private readonly props = new Map<HTMLImageElement, HTMLCanvasElement>();
+  /** The sheets of moving water, one of each for the whole comic. */
+  private readonly water = new Map<WaterName, WaterSheet>();
   /** The panels whose cast didn't paint or couldn't be put in: they have
    *  their words, and nobody. */
   private readonly castless = new Set<ComicPanel>();
@@ -237,6 +244,7 @@ export class ComicStage {
     const [scenery, painted] = await Promise.all([
       loadScenery({ pages: [page] }, this.pace),
       this.paintCast(page),
+      loadWater(page, this.water, this.pace.fetch),
     ]);
     // (One dropped meanwhile leaves its pictures out, and says nothing.)
     await this.pace.pause();
@@ -322,6 +330,7 @@ export class ComicStage {
           {
             pose: (a) => this.still(a, panel),
             prop: (thing) => this.prop(thing, panel),
+            water: (water) => this.water.get(water),
           },
           p,
         );
@@ -398,19 +407,18 @@ export class ComicStage {
     if (!this.plays(panel)) return false;
     const shot = node.querySelector<HTMLElement>(".sc-shot");
     if (!shot) return false;
-    const shades = panel.actors.map((_, i) =>
-      shot.querySelector<HTMLElement>(`.sc-shade[data-actor="${i}"]`),
-    );
+    const shadow = (kind: "sc-shade" | "sc-cast", i: number) =>
+      shot.querySelector<HTMLCanvasElement>(`.${kind}[data-actor="${i}"]`) ??
+      undefined;
     // Who stands in the scenery keeps its still (ComicActor.layer).
     const cast = panel.actors.flatMap((actor, i) => {
       if (actor.layer) return [];
       const order = orderFor(actor, this.you);
       const painted = this.stills.get(poseKey(order));
       if (!painted) return [];
-      const shade = shades[i] ?? undefined;
-      const thrown =
-        shade?.querySelector<HTMLElement>(".sc-thrown") ?? undefined;
-      return [{ actor, order, painted, shade, thrown }];
+      const shade = shadow("sc-shade", i),
+        shape = shadow("sc-cast", i);
+      return [{ actor, order, painted, shade, shape }];
     });
     node.classList.remove("is-live", "is-resting");
     const { from, to } = cameraOf(panel);
@@ -473,5 +481,7 @@ export class ComicStage {
     this.stills.clear();
     for (const c of this.props.values()) c.width = c.height = 0;
     this.props.clear();
+    for (const { picture } of this.water.values()) picture.close();
+    this.water.clear();
   }
 }

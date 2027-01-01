@@ -142,17 +142,12 @@ import {
   plazaRigsWait,
   poseOffGround,
   rigEmote,
+  rigGait,
 } from "./plaza-rig";
-import {
-  EMOTE_MOVES,
-  PAIR_STEP,
-  emotePose,
-  restPose,
-} from "./plaza-emote-moves";
+import { EMOTE_MOVES, PAIR_STEP, emotePose } from "./plaza-emote-moves";
 import { standsTurned } from "./plaza-arms";
 import { pairMeet } from "./plaza-clap";
 import { artSide, oneWayViews } from "./plaza-one-way";
-import { gaitPose } from "./plaza-gait";
 import { riseOf, stepsOf, walkedFor } from "./plaza-steps";
 import type { Stride } from "../animation/walk";
 import { fitPlazaToScreen } from "./plaza-screen-size";
@@ -210,7 +205,6 @@ import { sceneLines, setPerfSource } from "../perf-hud";
 import { StayPace } from "../perf/stay-pace";
 import { depthSort, slices, spot } from "./plaza-depth";
 import {
-  PET_MEET,
   PET_RIG_MAX,
   PET_STEP_MAX,
   PET_TAG_SECONDS,
@@ -251,6 +245,7 @@ import { createFishBook, fishTitlesHeld } from "./plaza-fish-book";
 import { createCatchCard } from "./plaza-catch-card";
 import { createHeadline } from "./plaza-headline";
 import { drawGroundMarks } from "./plaza-ground-marks";
+import { makePlazaAnimals } from "./animals/plaza-animals";
 import { drawGoalTally } from "./plaza-goal-tally";
 import {
   PLAZA_SPRITE_PX,
@@ -872,18 +867,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     };
   });
   let flock: { birds: { x: number; y: number; o: number }[] } | null = null;
-  const CAT = { b: BENCHES[2], awake: 0 };
-  // The corgi has no owner here: it trots between spots round the square.
-  const PET: Wanderer & { bark: number } = {
-    x: SQ.x,
-    y: SQ.y + 100,
-    face: 1,
-    st: "idle",
-    bark: 0,
-    tx: null,
-    ty: null,
-    wait: 2,
-  };
+  /** The square's corgi and its cat (animals/plaza-animals.ts). */
+  const CAT_BENCH = BENCHES[2],
+    animals = makePlazaAnimals({ art: GFX, bench: CAT_BENCH });
   const SMOKE: { x: number; y: number; vx: number; t: number; life: number }[] =
     [];
   let sized = false;
@@ -1179,6 +1165,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       // At the goal it went into: the ball may be back on the centre spot
       // by the time the news comes.
       const mouth = goalMouth(n.side === 0 ? 0 : 1);
+      animals.hearGoal(mouth);
       if (!atPitch()) feed(n.id, t("plaza.feed.goal", { name: who }));
       else {
         if (options.onScreen()) options.pitch?.goal(mouth, P);
@@ -4441,19 +4428,17 @@ export function openPlaza(options: PlazaScreenOptions) {
       // (Yours first: others' parts wait their turn.)
       rig = plazaRig(b.character, b.skin, view, b === P);
     if (!rig.ready) return null;
-    b.gaitPose = gaitPose(
+    b.gaitPose = rigGait(
+      rig,
       {
         time,
         phase: b.breathPh as number,
         stride,
         face: b.face,
         ground: b.wGround as number,
-        view,
-        id: rig.id,
         calm: reduced,
-        prop: rig.prop,
       },
-      b.gaitPose ?? restPose(),
+      b.gaitPose,
     );
     if (b === P && view === "down") fishing.poseHands(rig, b.gaitPose, b.skin);
     return { rig, pose: b.gaitPose };
@@ -4660,7 +4645,10 @@ export function openPlaza(options: PlazaScreenOptions) {
           (n) =>
             Math.hypot(n.x - b.x, n.y - b.y) <
             (n.dash > 0 || n.sp > 200 ? 110 : 55),
-        ) || Math.hypot(PET.x - b.x, PET.y - b.y) < 70;
+        ) ||
+        [animals.corgi, animals.cat].some(
+          (a) => Math.hypot(a.x - b.x, a.y - b.y) < 70,
+        );
       if (b.fly > 0) {
         b.fly -= dt;
         const dx = (b.tx as number) - b.x,
@@ -4768,50 +4756,6 @@ export function openPlaza(options: PlazaScreenOptions) {
         b.y += Math.sin(T * 2 + b.o) * 0.3;
       });
       if (flock.birds.every((b) => b.x > W + 100)) flock = null;
-    }
-    CAT.awake =
-      Math.hypot(P.x - CAT.b.x, P.y - CAT.b.y) < 120
-        ? 1
-        : Math.max(0, CAT.awake - dt * 0.5);
-    // The corgi trots between spots round the square and barks now and then.
-    if (inFount(PET.x, PET.y, 4)) PET.y = FOUNT.y + FOUNT.wall + FOUNT.ry + 30;
-    if (PET.wait > 0) {
-      PET.wait -= dt;
-      if (PET.bark > 0) {
-        PET.bark -= dt;
-        PET.st = "bark";
-      } else PET.st = PET.wait > 2 ? "sit" : "idle";
-      if (Math.random() < dt * 0.05) PET.bark = 0.8;
-    } else {
-      if (PET.tx == null) {
-        const a = Math.random() * Math.PI * 2,
-          r = 0.45 + Math.random() * 0.5;
-        PET.tx = SQ.x + Math.cos(a) * SQ.rx * r;
-        PET.ty = SQ.y + Math.sin(a) * SQ.ry * r + 20;
-        if (!clearWalk(PET.x, PET.y, PET.tx, PET.ty, 24)) PET.tx = null;
-      }
-      if (PET.tx != null) {
-        const dx = PET.tx - PET.x,
-          dy = (PET.ty as number) - PET.y,
-          d = Math.hypot(dx, dy);
-        if (d < 6) {
-          PET.tx = null;
-          PET.wait = 2 + Math.random() * 4;
-        } else {
-          const sp = 120,
-            px = PET.x + (dx / d) * Math.min(d, sp * dt),
-            py = PET.y + (dy / d) * Math.min(d, sp * dt);
-          if (inFount(px, py, 16)) {
-            PET.tx = null;
-            PET.wait = 0.5;
-            return;
-          }
-          PET.x = px;
-          PET.y = py;
-          PET.face = dx > 0 ? 1 : -1;
-          PET.st = "walk";
-        }
-      }
     }
     // (No chimney smoke: the owner took it out, 22 Nov.)
     SMOKE.forEach((m) => {
@@ -5204,16 +5148,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         name: "bench",
         draw: () => {
           GFX.blit(g, GFX.bench(), o.x, o.y + 4);
-          if (o === CAT.b)
-            GFX.cat(
-              g,
-              CAT.awake > 0 ? "awake" : "sleep",
-              time,
-              o.x - 14,
-              o.y - 18,
-              1.15,
-              1,
-            );
+          if (o === CAT_BENCH) animals.drawOnBench(g, time);
         },
       })),
       ...HOUSES.map((h) => ({
@@ -5249,24 +5184,38 @@ export function openPlaza(options: PlazaScreenOptions) {
           { z: b.z > 2 ? b.z : 0, name: "pigeon" },
         ),
       ),
-      ...(low
+      spot(
+        animals.corgi.x,
+        animals.corgi.y,
+        14,
+        50,
+        () => animals.drawDog(g, time),
+        { name: "pet" },
+      ),
+      ...(animals.catOnBench
         ? []
         : [
             spot(
-              PET.x,
-              PET.y,
+              animals.cat.x,
+              animals.cat.y,
               14,
-              50,
-              () => {
-                GFX.dog(g, PET.st, time, PET.x, PET.y, 0.8, PET.face, {
-                  collar: "#4fb3ff",
-                  pant: PET.st === "idle",
-                  who: PET,
-                });
-              },
-              { name: "pet" },
+              70,
+              () => animals.drawCat(g, time),
+              { name: "cat" },
             ),
           ]),
+      ...(animals.prey
+        ? [
+            spot(
+              animals.prey.x,
+              animals.prey.y + 1,
+              6,
+              150,
+              () => animals.drawPrey(g, time),
+              { sw: 120, name: "prey" },
+            ),
+          ]
+        : []),
       // Corner flags on the pitch, waving (still on Low graphics).
       ...[
         [PITCH.x0, PITCH.y0],
@@ -5603,6 +5552,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.fillRect(0, 0, g.canvas.width, g.canvas.height);
         g.restore();
       }
+      if (!photo) animals.drawEyes(g, n);
       drawSpotlightsNight(g, BODIES(), time, n, partWay, seen);
       g.save();
       g.globalCompositeOperation = "lighter";
@@ -6035,14 +5985,9 @@ export function openPlaza(options: PlazaScreenOptions) {
       // Your pet says hello to a pet it meets: both turn to each other
       // with a heart (once in a while each).
       const mine = P.pet;
-      if (mine?.ready && !mine.busy && mine.greetCd <= 0)
-        for (const b of others.values()) {
-          const o = b.pet;
-          if (!o?.ready || o.busy || o.greetCd > 0) continue;
-          if (Math.hypot(o.x - mine.x, o.y - mine.y) > PET_MEET.reach) continue;
-          mine.play("love", undefined, o.x);
-          o.play("love", undefined, mine.x);
-          mine.greetCd = o.greetCd = PET_MEET.every;
+      if (mine?.sociable)
+        for (const { pet: o } of others.values()) {
+          if (!o || !mine.greet(o)) continue;
           burst(
             (mine.x + o.x) / 2,
             (mine.y + o.y) / 2,
@@ -6071,6 +6016,14 @@ export function openPlaza(options: PlazaScreenOptions) {
       for (let i = FX.length - 1; i >= 0; i--)
         if (FX[i].t > FX[i].life) FX.splice(i, 1);
       if (!low) updateAnimals(dt);
+      animals.step(dt, serverNow(), {
+        people: BODIES(),
+        ball,
+        night: night(),
+        orbs: ev.on ? ev.orbs : [],
+        few: low,
+        calm: reduced,
+      });
       near =
         [...SPOTS, ...(notes.playable ? [notes.spot] : [])].find(
           (s) => Math.hypot(P.x - s.x, (P.y - s.y) * 1.3) < s.r,
@@ -6333,6 +6286,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       running = false;
       cancelAnimationFrame(raf);
       hint.pause();
+      notes.rest();
       mapWalk.stopped();
       joyReset();
       keys.clear();
@@ -6516,13 +6470,17 @@ export function openPlaza(options: PlazaScreenOptions) {
       }),
       /** The square's corgi, and its birds, which a test may send off. */
       animals: () => ({
-        pet: { x: PET.x, y: PET.y },
+        pet: { x: animals.corgi.x, y: animals.corgi.y },
+        corgi: animals.corgi,
+        cat: animals.cat,
+        prey: animals.prey,
+        catOnBench: animals.catOnBench,
         pigeons: PIGEONS,
         flock: flock?.birds ?? [],
       }),
       /** Tests: put the corgi somewhere, walking toward a point. */
       sendPet(x: number, y: number, tx: number, ty: number) {
-        Object.assign(PET, { x, y, tx, ty, wait: 0 });
+        animals.send(x, y, tx, ty);
       },
       /** The Keepers' notes ringing, and the fountain's answer (tests). */
       notes: () => notes.state(),
@@ -6712,16 +6670,13 @@ export function openPlaza(options: PlazaScreenOptions) {
         const strideAt = walkedFor(character, view, face, walk * PLAZA.speed);
         times.forEach((time, i) => {
           const stride = strideAt(time);
-          const pose = gaitPose({
+          const pose = rigGait(rig, {
             time,
             phase: 0,
             stride,
             face,
             ground: 1,
-            view,
-            id: rig.id,
             calm,
-            prop: rig.prop,
           });
           // The walk's bob, as bodyPose gives it.
           const bob = stride

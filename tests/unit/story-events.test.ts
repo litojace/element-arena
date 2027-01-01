@@ -17,6 +17,8 @@ import {
 } from "../../apps/client/src/story/comic/cues";
 import { stopsAfter } from "../../apps/client/src/story/comic/cues/cue";
 import { MOMENT_MS } from "../../apps/client/src/story/comic/cues/moments";
+import { spanOfClip } from "../../apps/client/src/story/comic/water/water-clip";
+import { waterMap } from "../../apps/client/src/story/comic/water/water-sheets";
 
 /** When something happens, and when it is over if it takes a while (ms). */
 type Motion = [from: number, until?: number];
@@ -41,6 +43,13 @@ const lettering =
 const beat =
   (who: string, nth = 0) =>
   (panel: ComicPanel): Motion => [actor(panel, who).beats![nth].at];
+/** A wave, from its first drawing (the thin water at its foot runs earlier)
+ *  to its moment: when it stands or breaks. */
+const waterRises = (panel: ComicPanel): Motion => {
+  const { of, lands } = panel.waters![0];
+  const begins = waterMap(of).clips.map((clip) => spanOfClip(clip).from);
+  return [lands + Math.min(...begins), lands];
+};
 const fixed =
   (...motion: Motion) =>
   () =>
@@ -87,10 +96,7 @@ const EVENTS: {
   {
     page: ["ch2.wreck", "the-wave"],
     cue: "wave",
-    motion: (p) => {
-      const { at, ms } = prop(p, "shallows-wave").slide!;
-      return [at, at + ms];
-    },
+    motion: waterRises,
   },
   {
     page: ["ch2.ice", "the-way-down"],
@@ -108,7 +114,7 @@ const EVENTS: {
   {
     page: ["ch2.idol", "my-waves"],
     cue: "wave",
-    motion: (p) => [prop(p, "shallows-wave").at!],
+    motion: (p) => [waterRises(p)[0]],
   },
   {
     page: ["ch3.opening", "boo"],
@@ -148,7 +154,7 @@ const EVENTS: {
   },
   {
     page: ["ch4.morning", "first-light"],
-    cue: "yawn",
+    cue: "yawnNear",
     motion: beat("snoozaku"),
     off: 220,
   },
@@ -345,17 +351,10 @@ describe("what a picture shows happening", () => {
             ).toBeLessThanOrEqual(2);
   });
 
-  it("no giggle, nor a small voice made higher than it was", () => {
+  it("no giggle, in any recording", () => {
     // Owner, 31 Dec, of the kids' giggle on the beach: "cười ghê quá".
     // (Lumiwick's laugh is a boss's, and lettered: it stays.)
-    const voices = [
-      ...(["cheer", "copyGiggle", "giggle"] as const),
-      ...(["boo", "aww", "softCheer"] as const),
-    ] satisfies ComicCue[];
-    for (const { id, pages } of COMICS)
-      for (const page of pages)
-        for (const panel of page.panels)
-          for (const [, cue] of panelCues(panel))
-            expect(voices, `${id} ${page.id}`).not.toContain(cue);
+    const credits = readFileSync("apps/client/src/sounds/CREDITS.md", "utf8");
+    expect(credits).not.toMatch(/giggl/i);
   });
 });

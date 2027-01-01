@@ -13,7 +13,6 @@ import type {
   ComicPanel,
   PictureProp,
 } from "../comic-types";
-import { KEEPER_NOTES } from "../cues/notes";
 import { noteBack } from "../hum-so-far";
 
 /** On its bed (heights-nest.ts BED), sitting up. */
@@ -73,7 +72,7 @@ const firstLight: ComicPanel = {
   width: 1,
   ms: 4600,
   // No longer than its mouth is open.
-  cues: [{ at: 300, cue: "yawn", cutAfter: 1500 }],
+  cues: [{ at: 300, cue: "yawnNear" }],
   camera: {
     from: { x: 0, y: 1, zoom: 1.22 },
     to: { x: 0, y: 1, zoom: 1.22 },
@@ -223,7 +222,13 @@ const justNice: ComicPanel = {
   ms: 5000,
   // Four chews.
   cues: [
-    { at: 2000, cue: "chew", cutAfter: 340, repeat: { times: 4, every: 450 } },
+    {
+      at: 2000,
+      cue: "chew",
+      cutAfter: 340,
+      fadeOut: 90,
+      repeat: { times: 4, every: 450 },
+    },
   ],
   camera: {
     // The moon-bed's tip and its stars under the words.
@@ -502,7 +507,7 @@ const theNote: ComicPanel = {
   ms: 5400,
   cues: [
     { at: 300, cue: "handBell" },
-    { at: 1100, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
+    { at: 1100, cue: "givesFa" },
   ],
   camera: {
     // Straight in, so the note stays beside Snoozaku's cap; and past the
@@ -624,6 +629,7 @@ const finishedBoo: ComicPanel = {
       mood: "normal",
       turns: [{ at: 2200, facing: "left" }],
       beats: [{ at: 500, pose: "basic" }],
+      onlySoft: true,
       spot: { x: 62, bottom: 14, height: 36 },
     },
   ],

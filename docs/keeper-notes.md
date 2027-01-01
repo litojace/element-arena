@@ -23,10 +23,67 @@ stage's card and its results show the note with the other prizes
 ## Playing
 
 Within `NOTE_RULES.reach` of the fountain, a player with a note gets the
-Plaza's blue button, **Play notes**. It opens the keys, a harp of eight water
-glasses along the bottom ("The keys", below); 1 to 8 play them on a keyboard and
+Plaza's blue button, **Play notes**. It opens the keys, eight orbs of
+magic along the bottom ("The keys", below); 1 to 8 play them on a keyboard and
 Esc puts them away, as does walking off. A locked key says whose note it is.
-A player without a note sees no button. They still hear and see the others'.
+A player without a note sees no button. They still see the others', and hear
+those meant for everyone.
+
+## Who hears them
+
+On the tray's top edge you pick who hears you: **Party** or **Whole Plaza**
+(`plaza/notes/hearers.ts`). Party comes first, and the device remembers. With
+no party, Party is you alone, and the game says so once a visit: a place to
+practice.
+
+**The server decides who is sent the sound** (`handlers/plaza-notes.ts`). Who
+may hear a note gets `plaza-note`; everyone else in that copy of the Plaza gets
+`plaza-note-seen`: the note to draw, in silence. An app never has to mute
+anything, and a blocked player's sound is never sent.
+
+The party's eight notes wake the fountain for all to see, and only the party
+hears it.
+
+Settings → Sound → **Other players' notes** silences what others play on your
+device (`plaza/notes/others-heard.ts`; on by default). Your own notes, and a
+show you played in, still sound.
+
+### How loud
+
+Measured with the sliders where a new player has them, from what three real
+clients played (`scripts/plaza-party-clip`, 1 Jan 2027):
+
+| What is heard                   | Loudness   | Highest peak |
+| ------------------------------- | ---------- | ------------ |
+| The Plaza's song alone          | -44.6 LUFS | -24.2 dB     |
+| Two of a party playing together | -26.0 LUFS | -13.6 dB     |
+| Whole Plaza, heard beside it    | -26.7 LUFS | -12.7 dB     |
+| The fountain's whole show       | -29.5 LUFS | -11.8 dB     |
+
+So two at once stay far from clipping, and a tune stands about 18 LU over the
+song, as in the clip the owner approved (22 Dec).
+
+On a phone's own speaker (the loudest 50 ms from 300 Hz to 9 kHz, before the
+effects bus, as `game-audio/` measures) all eight keys are at -16.7 to -16.9 dB:
+with the Plaza's other happy sounds, a rare catch (-17) and a goal (-16), under
+any skill (-14.6), and 11 dB over a button's tick (-27.5), which is meant to be
+hardly there.
+
+## How fast
+
+Each choice has its own pace on the server (`NOTE_PACE`). The whole Plaza keeps
+the slow one: nobody there asked for a concert. A party plays as fast as two
+thumbs do, with no gap, since a chord's two notes arrive together.
+
+Its cap, 40 notes in 3 seconds, was chosen by playing real tunes: the ones in
+`tests/helpers/note-tunes.ts`, each twice in a row, over a network that stalls
+for half a second in the middle and then delivers everything at once.
+"Chopsticks" still lost a note at 36. `tests/unit/note-pace.test.ts` plays them
+all again.
+
+Those who only see a party's tune get about three of its notes a second
+(`seenEveryMs`), and always the ones that change the fountain. More marks over
+one head would flicker.
 
 ## The fountain's rules
 
@@ -35,10 +92,11 @@ server checks that the player holds the note and stands by the fountain.
 
 | Rule                            | Value                                     |
 | ------------------------------- | ----------------------------------------- |
-| Between two of a player's notes | 0.3 s                                     |
-| At most, for one player         | 8 notes in 8 s                            |
+| Between two of a player's notes | 0.3 s; none for a party                   |
+| At most, for one player         | 8 notes in 8 s; for a party 40 in 3 s     |
 | A note rings on at the fountain | 20 s                                      |
 | The fountain answers            | at 3, 5 and all 8 different notes ringing |
+| A party's notes                 | only all 8, 2 s after their tune ends     |
 | After the whole scale           | it rests 18 s; notes still sound          |
 
 Few players are online at once, so nothing asks for eight people: one player
@@ -97,8 +155,8 @@ buttons on the right don't cover the missing marks. While your keys are open it
 also keeps you and the names on the rim clear of them, and during an answer the
 jets clear of a phone's tabs: it looks up or down (`notesLift`) and, where that
 isn't enough (you stand behind the fountain, or the jets leap), steps back just
-as far as it takes, 0.7 of the usual zoom at most (`notesZoom`). It eases both
-ways. The time to the next Orb Shower fades out until the answer is over; a live
+as far as it takes, 0.6 of the usual zoom at most for the names and 0.7 for the
+jets (`notesZoom`). It eases both ways. The time to the next Orb Shower fades out until the answer is over; a live
 shower's pill stays.
 
 After dark, ringing notes light the ground round the fountain (`light`), so
@@ -111,16 +169,29 @@ camera neither leans nor follows the answer.
 
 ## The keys
 
-Eight tumblers on a tray of two lacquered wooden steps, low to high from the left
-(`plaza/notes/glass-harp.ts`, drawn once as markup; `notes-bar.ts` puts the keys
-over them; `themes/poster/keeper-notes.css` colors them). As in a real glass
-harp, the deeper the water the lower the note. The water is the note's own
-color, its name in ink. Struck, the glass moves and its water ripples and glows
-for as long as the note rings at the fountain. Everything is lit from above and a
-little from the left: each step has a lit front edge and shade under it, each
-glass a thick rim, a solid foot, a shaded side and its shadow on the wood. A note not won yet is a dry glass
-with a lock, its color only in the rim, its name in cream; when a friend rings
-it, the rim answers.
+Eight crystal orbs on bronze stands under a small night sky, low to high from
+the left (the owner chose it over the water glasses, 1 Jan 2027). Drawn once as
+markup by `plaza/notes/star-orbs.ts`, what each holds by `orb-magic.ts`;
+`notes-bar.ts` puts the keys over them, `themes/poster/star-orbs.css` colors
+them. The bigger the orb, the lower the note. Each holds its Keeper's element:
+crystals, a wave, a moon, a dream's spiral, a star, a flame, bolts, and a sprout
+for the high DO, so a key is known by its picture and its name, not only by its
+color. Two notes you have side by side are joined by a line; all eight make one
+constellation. Everything is lit from above and a little from the left.
+
+What a key says:
+
+| State                  | How it looks                                                             |
+| ---------------------- | ------------------------------------------------------------------------ |
+| At rest                | The orb in its note's color                                              |
+| You play it            | It dips, glows and throws rays while it rings at the fountain            |
+| Somebody else plays it | It glows, with a ring and a spark round it                               |
+| Not won yet            | A clouded orb with a lock, its color only in its edge                    |
+| Resting                | Your orbs go dim while the server lets no more through (`press-pace.ts`) |
+
+A few stars twinkle four times as the keys open, then stand still. They are
+three pictures that each fade as a whole, so the phone redraws nothing; on Low
+and with Reduce motion they don't twinkle, and nothing else is left out.
 
 Each key is 44 px wide to a finger and 48 tall. A finger on a key plays it, so
 it can't also start to walk. The keys leave the left thumb its corner, at least
@@ -143,14 +214,22 @@ voice's source. At the fountain it is 2.5 times as loud as in a comic
 (`OVER_THE_SONG`, `note-sounds.ts`), to ring over the Plaza's song. It is on
 the effects slider, loads as the Plaza opens with story mode on
 (`prepareNotes`; a recipe plays until it is in), and is softer the farther you
-stand from the fountain (`FADES`). The Plaza's song steps back during the whole
-show.
+stand from the fountain (`FADES`).
+
+**The Plaza's song makes room** (`plaza/notes/song-rest.ts`). It fades down while
+your keys are open, while your party plays and you hear it (and four seconds
+on, so a tune may breathe), and during the whole show where you hear it. Then it
+comes back slowly, over about four seconds. Someone who only sees the notes
+keeps the song. The story's comics hold the same song for themselves
+(`AudioManager.holdMusic`, `MusicHolder`): it is back once nobody holds it.
 
 ## Tests
 
 `tests/unit/keeper-notes.test.ts` (the scale, the rules, the score),
-`tests/unit/keeper-notes-show.test.ts` (the water, the marks' places, the
-camera),
+`tests/unit/keeper-notes-show.test.ts` (the keys, the marks' places,
+the camera),
+`tests/unit/note-pace.test.ts` (a party's cap against real tunes),
+`tests/unit/notes-heard.test.ts` (what sounds on your device, and the song),
 `tests/multiplayer/plaza-notes-network.test.ts` (who may play, over the real
 server), `tests/visual/keeper-notes.spec.ts` (the keys at each size, the show,
 the light at night, walking beside the keys, you and every mark clear of them

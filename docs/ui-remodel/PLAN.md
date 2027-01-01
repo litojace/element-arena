@@ -1576,3 +1576,7 @@ the service worker precaches `assets/` by URL alone (vite-plugin-pwa treats
 that folder as hashed, `revision: null`), so a picture changed under the old
 name would never have reached an installed game. `encode.py` writes the new
 name, updates both CSS references and deletes the old file.
+
+Both pictures and `scripts/lobby-backdrop/` were removed on 1 Jan 2027: in
+Poster every screen has its own field, so nobody saw them and every player
+still fetched them.

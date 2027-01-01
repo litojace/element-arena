@@ -4,7 +4,6 @@
  * go up; the note goes out into the dark; Lumiwick asks one thing; and the
  * sky to the north starts an argument.
  */
-import { KEEPER_NOTES } from "../cues/notes";
 import { nextChapterPage } from "../comic-caption";
 import type { Comic } from "../comic-types";
 import { noteBack } from "../hum-so-far";
@@ -101,7 +100,7 @@ export const CHAPTER_6_PROMISE: Comic = {
               at: 5500,
             },
           ],
-          cues: [{ at: 5400, cue: "keeperNote", semitones: KEEPER_NOTES.la }],
+          cues: [{ at: 5400, cue: "givesLa" }],
           caption: "story.ch6.festival.rideHome",
           captionAt: 7000,
         },

@@ -141,21 +141,6 @@
 :root[data-ui="poster"] :is([data-count="1"], [data-count="2"]):not(.has-boss) {
   --floor: 14%;
 }
-/* Where it stands: one soft shadow, the same light as the court's. */
-:root[data-ui="poster"] .rx-actor::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: calc(var(--ground) * 100%);
-  width: calc(var(--shade-wide) * 100%);
-  height: calc(var(--shade-deep) * 100%);
-  transform: translate(
-    calc(-50% + var(--aside, 0) / var(--shade-wide) * 100%),
-    -50%
-  );
-  border-radius: 50%;
-  background: rgba(8, 6, 12, 0.42);
-}
 :root[data-ui="poster"] .rx-actor > .lobby-fighter-art {
   position: absolute;
   inset: 0;

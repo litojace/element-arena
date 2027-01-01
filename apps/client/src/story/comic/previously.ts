@@ -66,6 +66,8 @@ function ended(actor: ComicActor): ComicActor {
     gazes,
     walkIn,
     rise,
+    fall,
+    stillComes,
     tag,
     crest,
     bears,
@@ -87,6 +89,8 @@ function ended(actor: ComicActor): ComicActor {
     crest: crest && { lean: crest.lean },
     bears: bears && {},
     acts: actsAtRest(acts),
+    // (A chapter later: only chapter 3's own pages throw a shape.)
+    onlySoft: true,
   };
 }
 

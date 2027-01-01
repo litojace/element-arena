@@ -43,7 +43,7 @@ export const PLAZA_HTML = `<div class="pz" id="pz">
     <div class="pz-joy" id="pz-joy"><div class="ring" id="pz-ring"><div class="knob" id="pz-knob"></div></div></div>
     <div class="pz-left">
       <button type="button" class="pz-round" id="pz-emote-btn" aria-label="${t("plaza.emote.buttonAria")}" aria-controls="pz-wheel" aria-expanded="false">${I("smile")}<small>${t("plaza.emote.button")}</small></button>
-      <button type="button" class="pz-round" id="pz-treat" aria-label="${t("plaza.gift.buttonAria")}" data-word="${t("plaza.gift.button")}">${I("gift")}<small id="pz-treats">0</small></button>
+      <button type="button" class="pz-round empty" id="pz-treat" aria-label="${t("plaza.gift.buttonAria")}" data-word="${t("plaza.gift.button")}">${I("gift")}<small id="pz-treats">0</small></button>
       <button type="button" class="pz-round" id="pz-album-btn" aria-label="${t("plaza.album.buttonAria")}">${I("album")}<small>${t("plaza.album.button")}</small></button>
     </div>
     <div class="pz-wheel" id="pz-wheel" hidden>

@@ -83,22 +83,7 @@ describe("what a figure acts", () => {
     const sulks = tail({ tail: -0.3, lean: -0.1, sink: 2 });
     expect(sulks.up).toBeGreaterThan(-1e-6);
     expect(sulks.y).toBeLessThan(1e-6);
-    for (const does of Object.keys(GESTURES) as GestureName[]) {
-      const acting = actingAt(
-        [{ does }],
-        {
-          who: "pyranda",
-          facing: way === 0 ? "right" : way === Math.PI ? "left" : "down",
-          nearFull: false,
-        },
-        Infinity,
-        true,
-      )!;
-      // (Its arms aside: bending one takes a real texture.)
-      const { lean, sink, tail: lifts } = acting;
-      const { up: turned } = tail({ lean, sink, tail: lifts });
-      expect(turned, does).toBeGreaterThan(-1e-6);
-    }
+    // (Every gesture against the soles: on-ground.test.ts.)
   });
 });
 
@@ -220,6 +205,8 @@ describe("a champion who sits and acts", () => {
       other: undefined,
       reach: undefined,
     };
+  /** To a millionth: adding in another order is a hair off. */
+  const even = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
   /** Body and legs once it is there, on its seat; a part its view lacks is left out. */
   function seated(
     who: (typeof FIGHTER_IDS)[number],
@@ -240,7 +227,14 @@ describe("a champion who sits and acts", () => {
       });
     return ["body", "legL", "legR"].map((part) => {
       const at = r.part(new RegExp(`-${part}$`));
-      return at && { part, x: at.x, y: at.y, turned: at.rotation };
+      return (
+        at && {
+          part,
+          x: even(at.x),
+          y: even(at.y),
+          turned: even(at.rotation),
+        }
+      );
     });
   }
   it.each(FIGHTER_IDS)("%s keeps its seat and its feet on the floor", (who) => {

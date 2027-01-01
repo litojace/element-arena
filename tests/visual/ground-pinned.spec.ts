@@ -46,13 +46,13 @@ async function instrument(page: Page) {
   await page.route(/\/skins\/skin-fx\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch(),
       body = await response.text(),
-      marker = "  if (!art) return;\n  trail(ctx, art);";
-    expect(body, "skin-fx.ts: drawSkinFx's start").toContain(marker);
+      marker = "  trail(ctx, art);\n  moments(ctx, art, stage);";
+    expect(body, "skin-fx.ts: drawSkinFx's first layers").toContain(marker);
     await route.fulfill({
       response,
       body: body.replace(
         marker,
-        "  if (art) globalThis.__groundSeen = groundY(ctx);\n" + marker,
+        "  globalThis.__groundSeen = groundY(ctx);\n" + marker,
       ),
     });
   });

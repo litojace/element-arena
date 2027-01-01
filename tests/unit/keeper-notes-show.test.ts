@@ -16,10 +16,16 @@ import {
   rimClear,
   type NotesView,
 } from "../../apps/client/src/plaza/notes/note-places";
+import { ORB_MAGIC } from "../../apps/client/src/plaza/notes/orb-magic";
 import {
-  glassSvg,
-  traySvg,
-} from "../../apps/client/src/plaza/notes/glass-harp";
+  restLeft,
+  stillCounted,
+} from "../../apps/client/src/plaza/notes/press-pace";
+import {
+  orbRadius,
+  orbSvg,
+  skySvg,
+} from "../../apps/client/src/plaza/notes/star-orbs";
 import {
   heardAt,
   playNote,
@@ -32,6 +38,7 @@ import {
 import {
   KEEPER_NOTES,
   NOTE_IDS,
+  NOTE_PACE,
   keeperNote,
 } from "../../packages/shared/src/keeper-notes";
 import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
@@ -219,26 +226,67 @@ describe("the camera while the notes are played", () => {
     expect(notesZoom(view, air, 1)).toBeCloseTo(0.8);
     expect(notesZoom({ ...view, jets: 200 }, air, 1)).toBe(0.7);
   });
+
+  it("steps further back for the rim's names than it does for the jets", () => {
+    // The smallest phone, with who hears you over the keys.
+    const view = { you: { head: 760, feet: 850 }, rim: 1160 };
+    expect(notesZoom(view, air, 1)).toBeCloseTo(0.625);
+    expect(notesZoom({ ...view, jets: 200 }, air, 1)).toBeCloseTo(0.625);
+    expect(notesZoom({ ...view, rim: 1400 }, air, 1)).toBe(0.6);
+  });
 });
 
-describe("the glass harp", () => {
-  const waterTop = (svg: string) =>
-    Number(/class="gl-top" cx="22" cy="([\d.]+)"/.exec(svg)?.[1]);
-
-  it("holds less water the higher the note, room for its name in each", () => {
-    const tops = KEEPER_NOTES.map((_, step) => waterTop(glassSvg(step, true)));
-    for (let i = 1; i < tops.length; i++)
-      expect(tops[i], NOTE_IDS[i]).toBeGreaterThan(tops[i - 1]!);
-    // The names' capitals start at 32 (keeper-notes.css, .pz-note b).
-    expect(tops.at(-1)).toBeLessThan(31);
+describe("the keys: orbs under a night sky", () => {
+  it("makes an orb smaller the higher its note", () => {
+    const sizes = KEEPER_NOTES.map((_, step) => orbRadius(step));
+    for (let i = 1; i < sizes.length; i++)
+      expect(sizes[i], NOTE_IDS[i]).toBeLessThan(sizes[i - 1]!);
   });
 
-  it("is dry until its note is won, and throws no light", () => {
-    expect(glassSvg(3, false)).not.toMatch(/gl-water|gl-ripple/);
-    const lights = (mine: string[]) =>
-      traySvg(KEEPER_NOTES, new Set(mine)).match(/fill="#/g)?.length ?? 0;
-    expect(lights([])).toBe(0);
-    expect(lights(["do", "sol"])).toBe(2);
+  it("tells each orb by its own picture, not its color alone", () => {
+    expect(new Set(NOTE_IDS.map((id) => ORB_MAGIC[id])).size).toBe(8);
+    NOTE_IDS.forEach((id, step) =>
+      expect(orbSvg(id, step, true)).toContain(ORB_MAGIC[id]),
+    );
+  });
+
+  it("clouds an orb until its note is won: no magic, no rays", () => {
+    const locked = orbSvg("fa", 3, false);
+    expect(locked).toContain("or-fog");
+    expect(locked).not.toMatch(/or-magic|or-rays/);
+    // Someone else's note still shows on it.
+    expect(locked).toContain("or-orbit");
+  });
+
+  it("joins only the notes you have side by side", () => {
+    const joined = (mine: string[]) =>
+      skySvg(KEEPER_NOTES, new Set(mine)).match(/is-joined/g)?.length ?? 0;
+    expect(joined([])).toBe(0);
+    expect(joined(["do", "mi"])).toBe(0);
+    expect(joined(["do", "re", "sol"])).toBe(1);
+    expect(joined([...NOTE_IDS])).toBe(7);
+  });
+});
+
+describe("the keys' rest", () => {
+  const { most, withinMs } = NOTE_PACE.plaza;
+  const quick = Array.from({ length: most }, (_, i) => 10 + i * 0.3);
+
+  it("lasts until the oldest note leaves the server's window", () => {
+    const now = quick.at(-1)!;
+    expect(restLeft(quick.slice(1), now, "plaza")).toBe(0);
+    expect(restLeft(quick, now, "plaza")).toBeCloseTo(
+      withinMs / 1000 - (now - 10),
+    );
+    expect(restLeft(quick, 10 + withinMs / 1000, "plaza")).toBe(0);
+  });
+
+  it("leaves a party's own, larger room", () => {
+    expect(restLeft(quick, quick.at(-1)!, "party")).toBe(0);
+  });
+
+  it("forgets what no longer counts for anyone", () => {
+    expect(stillCounted(quick, 10 + withinMs / 1000)).toEqual(quick.slice(1));
   });
 });
 

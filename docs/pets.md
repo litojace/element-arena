@@ -470,7 +470,7 @@ space cho tướng"), so a glance says which pet comes into the match.
   four taps).
 - **Its shadow** is the same as its champion's (owner, 5 Dec, the
   fighter's shadow in the Lobby): a flat ellipse, 5 wide to 1 tall, under
-  its feet, painted with the Lobby's `--lobby-shadow`
+  its feet, painted with the Lobby's `--lobby-shadow-ink`
   (`themes/poster/lobby.css`), so whatever kind of shadow the fighters
   wear, the pets wear too. Sized to the pet. A Shellkin's is its shell's
   on the floor (owner, 5 Dec: "đúng với vật lý học hơn", option B moved
@@ -980,7 +980,9 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
     else a hop.
 - **Pets meet:** when your pet comes within 56 px of another pet, the two
   turn to each other with a heart. Each does this at most once every
-  25 s.
+  25 s, and only once both people have stood still for 0.4 s. Begun on
+  the way past, the hello ended a frame later as its person walked on, and
+  the 25 s were spent all the same.
 - **A catch:** your pet cheers when you land a fish.
 - **Photos:** the Photo Spot's caption names your pet with you ("Ann &
   Comet King at the Photo Spot").

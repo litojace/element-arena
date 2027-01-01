@@ -1,18 +1,18 @@
 /**
  * Hearthhollow, the village at the foot of Candlewax Peaks (chapter 6;
- * painted by scenery/paint/hearthhollow*.ts). Its square comes three ways:
+ * modeled in scripts/comic-blender; its props, steam and the storm's forks
+ * painted by scenery/paint/hearthhollow-*.ts). Its square comes three ways:
  * every hearth cold; the first hearth catching (panel 8), then lit; the
- * festival, with
- * every window and lantern alight, by night. Then its close places: the
+ * festival, with every window and lantern alight, by night. Then its close places: the
  * soup kitchen, the woodpile by the first house, the Chestnut Grove above.
  * And its sky: up between the chimneys (panel 3), and north over the
  * plain, where a storm comes up with its two forks (panel 18).
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
-import { HIGH_LEFT } from "./ground-lights";
+import { DUSK_CLOUDS, NIGHT_CLOUDS } from "./peaks-clouds";
 
-const SKY = [{ picture: "hearthhollow-far" }] as const;
-const DUSK = [{ picture: "hearthhollow-dusk" }] as const;
+const SKY = [{ picture: "hearthhollow-far" }, DUSK_CLOUDS] as const;
+const DUSK = [{ picture: "hearthhollow-dusk" }, DUSK_CLOUDS] as const;
 
 /** The paving, up to the houses' doorsteps. */
 const SQUARE: Floor = {
@@ -63,7 +63,7 @@ const GROVE: Floor = {
 /** The festival by night: every window and lantern alight. */
 const FESTIVAL: Backdrop = {
   layers: {
-    far: [{ picture: "hearthhollow-night-far" }],
+    far: [{ picture: "hearthhollow-night-far" }, NIGHT_CLOUDS],
     mid: [
       { picture: "hearthhollow-night-mid" },
       { picture: "hearthhollow-lanterns" },
@@ -72,7 +72,6 @@ const FESTIVAL: Backdrop = {
   },
   ground: "painted",
   floor: SQUARE,
-  shadows: HIGH_LEFT,
   light: "dim",
 };
 /** One fork of lightning: up and down in 0.4 s, never a blink. */
@@ -88,7 +87,6 @@ export const HEARTHHOLLOW_BACKDROPS = {
     layers: { far: SKY, mid: [{ picture: "hearthhollow-mid" }] },
     ground: "painted",
     floor: SQUARE,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "hearthhollow-first-hearth": {
@@ -106,7 +104,6 @@ export const HEARTHHOLLOW_BACKDROPS = {
     },
     ground: "painted",
     floor: SQUARE,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "hearthhollow-hearth-lit": {
@@ -119,7 +116,6 @@ export const HEARTHHOLLOW_BACKDROPS = {
     },
     ground: "painted",
     floor: SQUARE,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "hearthhollow-festival": FESTIVAL,
@@ -144,7 +140,7 @@ export const HEARTHHOLLOW_BACKDROPS = {
   },
   "hearthhollow-chimneys": {
     layers: {
-      far: [{ picture: "hearthhollow-sky-up" }],
+      far: [{ picture: "hearthhollow-sky-up" }, DUSK_CLOUDS],
       mid: [{ picture: "hearthhollow-sky-roofs" }],
     },
     ground: "painted",
@@ -165,14 +161,12 @@ export const HEARTHHOLLOW_BACKDROPS = {
     layers: { far: DUSK, mid: [{ picture: "hearthhollow-woodpile" }] },
     ground: "painted",
     floor: WOODPILE,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "hearthhollow-grove": {
     layers: { far: DUSK, mid: [{ picture: "hearthhollow-grove" }] },
     ground: "painted",
     floor: GROVE,
-    shadows: HIGH_LEFT,
     light: "late",
   },
 } satisfies Record<string, Backdrop>;

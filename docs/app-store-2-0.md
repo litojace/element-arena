@@ -1,6 +1,6 @@
 # App Store Connect: version 2.0
 
-**APPROVED by the owner, 1 Jan 2027 (PT): "Duyệt chữ có truyện".** The story opens with 2.0, every chapter on the first day ("Mở hết một lượt"). The steps: [coin-packs-owner-steps.md](coin-packs-owner-steps.md), [coin-packs-launch-day.md](coin-packs-launch-day.md) (its step 1 is out of date: the two legal pages are live since 31 Dec and need the coin packs added). Everything not named here stays as in [app-store-listing.md](app-store-listing.md).
+**APPROVED by the owner, 1 Jan 2027 (PT): "Duyệt chữ có truyện".** The story opens with 2.0, every chapter on the first day ("Mở hết một lượt"). The two lines on countries, in What's New and at the end of item 1 of the notes, were approved later that day. The steps: [coin-packs-owner-steps.md](coin-packs-owner-steps.md), [coin-packs-launch-day.md](coin-packs-launch-day.md) (its step 1 is out of date: the two legal pages are live since 31 Dec and need the coin packs added). Everything not named here stays as in [app-store-listing.md](app-store-listing.md).
 
 Read again on the commit that goes to Apple, above all: the guided first match (a new account or guest meets it before the Lobby's modes, so the reviewer's steps must name it or the demo account must be past it), the line on courts, raid arenas and the Plaza (true only once all are in 2.0), the story-mode paragraphs (the build must hold the story's content, `STORY_MODE_ON` true, and the server's `STORY_ENABLED` on before the review), the path to each screen.
 
@@ -103,7 +103,7 @@ Six languages: English, Vietnamese, Spanish, Simplified Chinese, Japanese and Ko
 Questions or feedback: tussletails.com/support
 ```
 
-## What's New (1,936 / 4,000 bytes)
+## What's New (1,963 / 4,000 bytes)
 
 ```text
 The big one. TussleTails got a glow-up from ears to tail!
@@ -133,14 +133,14 @@ Also new:
 - On touch, attacks that leap or dash go for the enemy, unless you pull straight back.
 
 Good to know:
-- You can now buy coins in the Shop. You can still earn them by playing, and nothing you buy gives an edge against other players.
+- You can now buy coins in the Shop (not in every country yet). You can still earn them by playing, and nothing you buy gives an edge against other players.
 - Most skins, auras, entrances, victories and frames cost more coins than before. Common skins, pets and Void Shard prices stay the same, and what you own stays yours.
 - Your first name change is free. After that, it costs 1,000 coins.
 
 See you on the court!
 ```
 
-## Notes for the reviewer (2,776 / 4,000 bytes)
+## Notes for the reviewer (2,924 / 4,000 bytes)
 
 ```text
 What changed in 2.0: a story mode; new artwork for the fighters, raid bosses, pets, courts and Lobby dens; a reworked Spire (co-op tower) with a weekly challenge; new music; five coin packs; and a Terms of Use panel. Chat and moderation work as in 1.2, and the app collects the same types of data.
@@ -159,8 +159,8 @@ Raids and the Spire (on the PLAY screen) can be played alone.
 STORY MODE (new): tap the story's card in the Lobby or on the PLAY screen. It opens at level 7; the demo account is past that. It is a series of comics with fights against computer opponents in between, and it sells nothing. All seven chapters and the finale are in this version, and finishing one opens the next.
 
 IN-APP PURCHASES (log in with the demo account, then Lobby > Shop)
-1. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 1,100, 2,900, 6,000, 14,000 and 40,000 in-game coins. Shop > last tab, Coins (on a small phone in some languages the tab shows only its coin icon). Each tile shows a base amount and, from the second pack on, a permanent bonus; their sum is the product's name and what arrives. They are consumed on purchase, so there is nothing to restore: the balance stays with the account. In the sandbox an account is credited for up to 10 packs a day.
-2. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), unchanged since 1.1. Shop > Today, with "Restore purchases".
+1. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5) of in-game coins; each product's name says how many. Shop > last tab, Coins (on a small phone in some languages the tab shows only its coin icon). Each tile shows a base amount and, from the second pack on, a permanent bonus; their sum is the product's name and what arrives. They are consumed on purchase, so there is nothing to restore: the balance stays with the account. In the sandbox an account is credited for up to 10 packs a day. At launch they are not on sale in every country; the Shop shows only what the App Store sells to the player.
+2. Founder Pack (Non-Consumable, com.litojace.elementarena.founder): on sale since 1.1, same price and items, now with more coins. Shop > Today, with "Restore purchases".
 Coins buy skins and other looks, pets and Lobby dens. They never expire and can't be traded, sent or cashed out. Nothing is random. A pet helps only against bots and bosses, never against people. Guests can't buy: they are asked to save their account first. If the connection drops, a purchase is kept and delivered at the next sign-in.
 
 Accounts: guests play without personal data. Account deletion: Settings > Player card > Delete account. It removes the account and its data at once.
