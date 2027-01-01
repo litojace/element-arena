@@ -13,14 +13,14 @@ from .place import Spot, heap
 
 def dune_grass(spot):
     heap(spot, "grass-foot", 0, 0, 30, 19, 7, 2)
-    plants.grass(spot, "dune", -3, 2, 42, 46, 84, 21, heads=5)
+    plants.grass(spot, "dune", -3, 2, 42, 46, 60, 21, heads=5)
     shells.conch(spot, 20, -14, 32, -0.45)
     heap(spot, "conch-foot", 15, -20, 13, 6, 4.2, 6)
 
 
 def tuft(spot):
     heap(spot, "tuft-foot", -3, 0, 15, 9, 3.5, 4)
-    plants.grass(spot, "tuft", -3, 1, 20, 25, 34, 5, heads=1)
+    plants.grass(spot, "tuft", -3, 1, 20, 25, 24, 5, heads=1)
     plants.pebbles(spot, ((11, -7, 4.4), (17, -3, 2.8), (6, -11, 2.4)), 3)
 
 
@@ -38,13 +38,13 @@ def float_(spot):
 
 def bucket(spot):
     toys.bucket(spot)
-    toys.spade(spot, -27, -4)
+    toys.spade(spot, 14, 22)
 
 
 def scallop(spot):
     shells.scallop(spot, 0, 0, 46, 0.98)
     heap(spot, "scallop-foot", 0, -4, 25, 11, 6.5, 12)
-    plants.pebbles(spot, ((22, -9, 3.8), (27, -5, 2.5), (-21, -10, 2.8)), 8)
+    plants.pebbles(spot, ((20, -10, 3.8), (25, -6, 2.5), (-21, -10, 2.8)), 8)
 
 
 def starfish(spot):

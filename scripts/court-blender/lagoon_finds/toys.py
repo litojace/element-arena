@@ -114,9 +114,13 @@ def bucket(spot):
     s.done()
 
 
+# How much deeper than its tip the spade went in (px).
+SUNK = 3.0
+
+
 def spade(spot, across, back):
-    """Stuck upright in the sand, as it was left."""
-    lean = lambda up, side=0.0: spot.point(across + side + 0.20 * up, back, up)
+    """Pushed into the sand, a good third of its blade in it, as it was left."""
+    lean = lambda up, side=0.0: spot.point(across + side + 0.20 * up, back, up - SUNK)
     s = Built("spade")
     s.use(P.wood("#c9a06c"))
     s.tube([lean(9), lean(34)], 0.0165, 10)
@@ -126,5 +130,5 @@ def spade(spot, across, back):
     s.done()
     v, w = np.meshgrid(np.linspace(0, 1, 20), np.linspace(-1, 1, 15), indexing="ij")
     half, up = 7.0 * smooth(1.25, 0.6, v) ** 0.5, 13 - 16 * v
-    spot.skin("blade", across + 0.20 * up + w * half, back - 1.6 * w * w - 0.5, up, np.broadcast_to(rgb("#4f93d6"), (*v.shape, 3)) * (1 + 0.10 * smooth(0.5, 0.9, np.abs(w)))[..., None])
-    heap(spot, "spade-foot", across, back - 3, 12, 6, 6.5, 15)
+    spot.skin("blade", across + 0.20 * up + w * half, back - 1.6 * w * w - 0.5, up - SUNK, np.broadcast_to(rgb("#4f93d6"), (*v.shape, 3)) * (1 + 0.10 * smooth(0.5, 0.9, np.abs(w)))[..., None])
+    heap(spot, "spade-foot", across, back - 3, 13, 7, 7.0, 15)

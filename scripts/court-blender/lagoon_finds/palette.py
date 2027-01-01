@@ -2,7 +2,7 @@
 the beach, none red or violet, for those are a boss's warnings."""
 # The dry sand of a hill (lagoon/hills.ts, MID), which the heaps run out into.
 SAND = "#e8c488"
-BLADE_DEEP, BLADE, BLADE_TIP, STALK, SEED = "#5b9a50", "#b2d76a", "#f3efab", "#c6b673", "#e6cf92"
+BLADE_DEEP, BLADE, BLADE_TIP, STALK, SEED = "#7cc065", "#c9ee7e", "#f8f4b4", "#c6b673", "#e6cf92"
 DRIFT, GRAIN, BLEACHED, KNOT = "#a58a6e", "#6d523d", "#e7dac4", "#4f3a2c"
 CONCH, CONCH_STRIPE, CONCH_LIP = "#f7e8d0", "#b9774a", "#f3c6a0"
 FAN, FAN_DEEP, FAN_BAND = "#fff3e2", "#e9a878", "#f4cda6"

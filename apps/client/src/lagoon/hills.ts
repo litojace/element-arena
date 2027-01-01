@@ -36,9 +36,15 @@ export interface Hill {
   dunes: Dune[];
   /** The way the wind laid its ripples. */
   wind: number;
+  /** Which way each of its two cracks runs from the middle, by angle: away
+   *  from what lies on it. It bends CRACK_BENDS further. */
+  cracks: readonly [number, number];
   /** What lies on it, the furthest from us first, and where its foot is. */
   finds: readonly [name: FindName, at: Pt][];
 }
+
+/** How far round a crack turns from its root to its end. */
+export const CRACK_BENDS = 0.6;
 
 // ── the four ──
 /** In the order of TIDEWYRM.islands. Each has one little scene to know it by,
@@ -67,6 +73,7 @@ export const HILLS: readonly Hill[] = [
       },
     ],
     wind: -0.5,
+    cracks: [-1.9, 1.15],
     finds: [
       ["tuft", [40, 20]],
       ["duneGrass", [-39, 28]],
@@ -105,6 +112,7 @@ export const HILLS: readonly Hill[] = [
       },
     ],
     wind: 0.35,
+    cracks: [-2.1, -0.75],
     finds: [
       ["float", [-46, 16]],
       ["driftwood", [16, 32]],
@@ -132,9 +140,10 @@ export const HILLS: readonly Hill[] = [
       },
     ],
     wind: -0.15,
+    cracks: [-1.0, 1.5],
     finds: [
       ["sandcastle", [-30, 4]],
-      ["bucket", [26, 42]],
+      ["bucket", [20, 39]],
     ],
   },
   // A crescent, its horns reaching round a hollow on the near side.
@@ -161,9 +170,10 @@ export const HILLS: readonly Hill[] = [
       },
     ],
     wind: 0.7,
+    cracks: [-2.35, -0.85],
     finds: [
       ["starfish", [-32, 31]],
-      ["scallop", [30, 41]],
+      ["scallop", [26, 38]],
     ],
   },
 ];
@@ -370,7 +380,6 @@ function sandPicture(hill: Hill, R: number, k: number) {
 
 /** One hill standing dry: its sand and what lies on it. */
 export function drawHill(c: Ctx, k: number, hill: Hill, R: number) {
-  const size = R / DRAWN_AT;
   c.save();
   // A crest may stand over its own far shore, never over the circle.
   c.beginPath();
@@ -378,6 +387,11 @@ export function drawHill(c: Ctx, k: number, hill: Hill, R: number) {
   c.clip();
   c.drawImage(sandPicture(hill, R, k), -R, -R, 2 * R, 2 * R);
   c.restore();
+  drawFinds(c, hill, R);
+}
+/** What lies on a hill, each thing on its own bit of slope. */
+export function drawFinds(c: Ctx, hill: Hill, R: number) {
+  const size = R / DRAWN_AT;
   for (const [name, [x, y]] of hill.finds)
     drawFind(c, name, [
       x * size,

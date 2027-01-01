@@ -14,7 +14,10 @@ import {
   heightAt,
   shoreAt,
 } from "../../apps/client/src/lagoon/hills";
-import { ISLAND_RADII } from "../../apps/client/src/raid-lagoon-pieces";
+import {
+  crackLine,
+  ISLAND_RADII,
+} from "../../apps/client/src/raid-lagoon-pieces";
 
 const ROUND = Array.from({ length: 360 }, (_, i) => (i * Math.PI) / 180);
 
@@ -53,6 +56,21 @@ describe("the lagoon's sand hills", () => {
         const rows = hill.finds.map(([, [, y]]) => y);
         expect(rows).toEqual([...rows].sort((a, b) => a - b));
       }
+  });
+  it("cracks away from the foot of whatever lies on a hill", () => {
+    for (const R of ISLAND_RADII)
+      for (const [i, hill] of HILLS.entries())
+        for (const ci of [0, 1])
+          for (const [x, y] of crackLine(R, i, ci).pts)
+            for (const [name, at] of hill.finds) {
+              const far = Math.hypot(
+                x - (at[0] * R) / 78,
+                y - (at[1] * R) / 78,
+              );
+              expect(far, `hill ${i}, crack ${ci}, ${name}`).toBeGreaterThan(
+                14,
+              );
+            }
   });
   it("keeps each find in a room of its own in their picture", () => {
     let end = 0;

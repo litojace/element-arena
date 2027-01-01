@@ -31,7 +31,7 @@ def grass(spot, name, across, back, wide, high, blades, seed, heads=0):
         out = np.cos(t) * far
         foot = across + 0.42 * wide * out, back + 0.24 * wide * np.sin(t) * far
         tall = high * (1 - 0.45 * far ** 1.5) * r.uniform(0.75, 1.05)
-        blade(spot, f"{name}-{k}", foot, tall * (0.34 + 0.62 * out + r.uniform(-0.12, 0.16)), tall, r.uniform(1.2, 2.0), 6 * np.sin(t) * far, seed + k)
+        blade(spot, f"{name}-{k}", foot, tall * (0.34 + 0.62 * out + r.uniform(-0.12, 0.16)), tall, r.uniform(1.6, 2.6), 6 * np.sin(t) * far, seed + k)
     s = Built(name + "-heads")
     for k in range(heads):
         x0, lean, tall = across + wide * r.uniform(-0.18, 0.2), high * (0.30 + 0.13 * k), high * r.uniform(1.06, 1.24)
