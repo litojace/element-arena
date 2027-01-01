@@ -87,6 +87,15 @@ describe("the story's voices", () => {
     expect(20 * Math.log10(loud("fawnHic"))).toBeGreaterThan(5.5);
   });
 
+  // Throats made by a script talked in even hoots behind the wall (1 Jan).
+  it("those who talk behind the wall are recorded people, never made ones", () => {
+    const row = readFileSync("apps/client/src/sounds/CREDITS.md", "utf8")
+      .split("\n")
+      .find((line) => line.startsWith("| `story-muffled.m4a`"));
+    expect(row).toContain("at its own pitch");
+    expect(row).not.toContain("Nothing recorded");
+  });
+
   it("nobody hums with a voice from the old recording but the Keepers' bell", () => {
     const rows = readFileSync(
       "apps/client/src/sounds/CREDITS.md",
