@@ -41,10 +41,10 @@ class Fog:
         there = np.exp(-(((cols - unit) / wide) ** 2)) * smooth(tones[1] * 0.92, tones[2], self.lum)
         return mix(body, rgb(colour), there * strong)
 
-    def over(self, air, img, solid):
+    def over(self, air, img, solid, tones=TONES):
         """The picture with the fog over it, and how much of each point is
-        hid."""
-        tones = np.percentile(self.lum[self.cover > 0.9], TONES)
+        hid. `tones`: more in the shade gives the clouds more form."""
+        tones = np.percentile(self.lum[self.cover > 0.9], tones)
         body = np.stack([np.interp(self.lum, tones, [rgb(c)[i] for c in air.sea]) for i in range(3)], -1).astype(F)
         if self.shine:
             body = self._shone(body, tones)

@@ -262,8 +262,9 @@ shade lies on the floor and in the shade picture.
 **A Spire zone:** add a row to `MODELED_ZONES` in
 `apps/client/src/courts/modeled-spire.ts`: its name, its `-cover.json`, four
 plain colors, where the lit stairs glow, and its `sky`: the light round the
-platform at the zone's top, and whether stars come out (not where the picture
-looks down on clouds). A zone without a row is painted by
+platform halfway up the zone and at its top (a tint on the one picture), and
+where stars glint at night (`stars`, world px: only in what the clouds leave
+open, none on a cloud, a rock or the platform). A zone without a row is painted by
 code, as all seven are now. The zone's stones, shades and sky become four
 textures, made with the ground behind the loading screen and kept for the whole
 climb: going up paints only the floor's number. Together they hold no more px
@@ -383,6 +384,18 @@ watching):
   a tower's foot). `render.py` then renders the fog alone into `<part>-fog.npy`,
   and the court's `air.py` paints it with `fog_brush.read(…).over(…)` and sets
   `layer.hidden`, so that no pen line shows through a cloud (`spire_zone_1/`).
+  What makes such a sea read as height, and not as white fog:
+  - a light of its own (`FOG_LIGHT` in the court's `court.py`: a low sun from
+    behind, little sky), so that tops are lit and the side toward us is not;
+  - three colors far apart (`sea`), the first a real blue, and `TONES` for how
+    much of the sea takes each;
+  - quiet stretches that lie low (`low`), which show as gaps;
+  - several puffs round the foot of each thing that stands in it, the biggest
+    in front, not one flat bank;
+  - land far enough back: what lies `BELOW` is drawn lower than its spot, so the
+    sheet must begin as much further back (`BEHIND` in `court.py`), or the
+    picture's top has no cloud at all and cuts every rock there;
+  - nothing tall behind the platform, where the fight's title lies.
 - **A wall with an arch is one face**, its outline drawn round the opening
   (`Built.solid`). Cut in slices, every joint wears like an edge and shows as
   stripes.

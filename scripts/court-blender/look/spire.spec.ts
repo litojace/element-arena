@@ -7,7 +7,7 @@
  *     npx playwright test --config scripts/court-blender/look/playwright.config.ts spire
  *
  * FLOORS are the floor's place in its zone, 1 to 10. STILL=1 plays it with
- * Reduce motion.
+ * Reduce motion. AT=1480,200 stands you there first (a phone's camera follows).
  */
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -24,6 +24,7 @@ const ZONE = Number(process.env.ZONE ?? 1),
   OUT = resolve(process.env.OUT ?? "court-look"),
   LEVEL = process.env.LEVEL ?? "high",
   STILL = process.env.STILL === "1",
+  AT = process.env.AT?.split(",").map(Number),
   FLOORS = (process.env.FLOORS ?? "1,5,9").split(",").map(Number),
   SIZES = (process.env.SIZES ?? "844x390").split(",");
 
@@ -57,8 +58,15 @@ for (const size of SIZES)
         const scene = (window as any).__spireGame?.scene.getScene("arena");
         return !!scene?.floorArena && scene.floorPending.size === 0;
       });
-      await page.waitForTimeout(600);
-      const name = `z${ZONE}-f${floor}-${size}-${LEVEL}${STILL ? "-still" : ""}`;
+      if (AT)
+        await page.evaluate(([x, y]) => {
+          const w = window as any;
+          Object.assign(w.__spireArena.heroes()[0], { x, y });
+          w.__spireStep(0.05);
+          w.__push();
+        }, AT);
+      await page.waitForTimeout(AT ? 2500 : 600);
+      const name = `z${ZONE}-f${floor}-${size}-${LEVEL}${STILL ? "-still" : ""}${AT ? `-at-${AT.join("-")}` : ""}`;
       await page.screenshot({ path: join(OUT, `${name}.png`) });
       await saveTextures(page, "spire", OUT, LEVEL);
       await context.close();

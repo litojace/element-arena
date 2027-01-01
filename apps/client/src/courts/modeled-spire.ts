@@ -33,10 +33,12 @@ export interface ModeledZone extends ModeledPieces {
   glow: Vec;
   /** What lies round the platform, as the climb goes on. */
   sky: {
-    /** Its light at the zone's top (0–255): a tint, none on its first floor. */
-    top: readonly [number, number, number];
-    /** Whether stars come out: only where the picture shows open sky. */
-    stars: boolean;
+    /** Its light halfway up the zone and at its top (0–255): a tint, none on
+     * the first floor. */
+    lights: readonly (readonly [number, number, number])[];
+    /** Where stars glint once it is dark (world px): in what the clouds leave
+     * open. */
+    stars: readonly Vec[];
   };
 }
 
@@ -52,9 +54,28 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
       coverEdge: "#5a3b2c",
     },
     glow: { x: 52, y: 415 },
-    // Clouds seen from above. At night a cloud is dark, near the sky's own
-    // color, and never white (owner, 31 Dec).
-    sky: { top: [60, 72, 136], stars: false },
+    // Clouds seen from above: morning, late afternoon, night. At night a cloud
+    // is dark, near the sky's own color, and never white (owner, 31 Dec).
+    sky: {
+      lights: [
+        [214, 160, 158],
+        [70, 86, 156],
+      ],
+      stars: [
+        { x: -58, y: 222 },
+        { x: 1822, y: 268 },
+        { x: 72, y: -58 },
+        { x: -352, y: 428 },
+        { x: 1658, y: 664 },
+        { x: 1250, y: -44 },
+        { x: -198, y: 20 },
+        { x: 1936, y: 812 },
+        { x: 298, y: -100 },
+        { x: -64, y: 444 },
+        { x: 2092, y: 722 },
+        { x: -426, y: 778 },
+      ],
+    },
   },
 };
 

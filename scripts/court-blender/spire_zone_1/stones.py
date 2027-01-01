@@ -86,22 +86,16 @@ def gate(name, x, y, w, h, seed):
 
 
 def long_wall(name, x, y, w, h, seed):
-    """A wall that runs away from us, its coping gone in two places."""
+    """A wall that runs away from us, whole from end to end under one coping;
+    crystals grew out of its top."""
     s, front, high = Built(name), y + h - 1, 40
-    r = np.random.default_rng(seed)
     back = y + high + 1
-    many = 6
-    cuts = np.linspace(back, front, many + 1)
-    gone = (1, 4) if seed % 2 else (2, 4)
-    for k in range(many):
-        a, b = cuts[k], cuts[k + 1]
-        low = 12 + 5 * (k % 2) if k in gone else 0
-        courses(s, x + 2, x + w - 2, a, b - (0 if k < many - 1 else 2), 0, high - 9 - low, 2 if low else 3, 34, seed + k)
-        if not low:
-            s.use(cap() if r.random() > 0.3 else lit_wall()).block(x + 0.5, x + w - 0.5, a + 0.4, b - 0.4, high - 9, high, 0.02)
-            s.use(wall()).block(x + w / 2 - 13, x + w / 2 + 13, a + 6, b - 6, high - 1, high + 0.8, 0.006)
-        else:
-            cluster(s, x + w / 2 + (8 if k % 2 else -8), (a + b) / 2 + 6, high - 9 - low, w * 0.66, 30, seed + k, 4)
+    courses(s, x + 2, x + w - 2, back, front - 2, 0, high - 9, 3, 34, seed)
+    s.use(cap()).block(x + 0.5, x + w - 0.5, back, front, high - 9, high, 0.02)
+    # One long panel let into it, so that it reads as a single stone.
+    s.use(lit_wall()).block(x + 11, x + w - 11, back + 9, front - 9, high - 1, high + 1, 0.008)
+    for k, t in enumerate((0.30, 0.74) if seed % 2 else (0.36, 0.80)):
+        cluster(s, x + w / 2 + (7 if k % 2 else -7), back + (front - back) * t, high, w * 0.72, 34, seed + k, 5, 5)
     return s.done()
 
 

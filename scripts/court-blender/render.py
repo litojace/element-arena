@@ -42,6 +42,7 @@ from game_view import SUN_WAY, VIEW
 STEP = 1.6
 SAMPLES = 14
 FOG_SAMPLES = 24
+BEHIND = 170  # px of ground laid past the window's top
 FOG_BLUR = 2.2  # px of that render: its voxels would show as a fine weave
 
 
@@ -69,10 +70,21 @@ def lights(light):
     front.data.use_shadow = False
 
 
-def foggy(stem):
+def relit(light, way):
+    """Another light in place of the court's: a cloud gets its form from a low sun."""
+    for o in [o for o in bpy.context.scene.objects if o.type == "LIGHT"]:
+        bpy.data.objects.remove(o)
+    model.sun(way, light.sun, light.sun_colour, light.soft)
+    model.sky(light.sky_colour, light.sky)
+
+
+def foggy(stem, lit=None):
     """The fog by itself, all else cut out of it. It is soft: half as fine will
-    do, brought up to the other files' size."""
+    do, brought up to the other files' size. `lit`: a light of its own, and the
+    way that light goes."""
     s = bpy.context.scene
+    if lit:
+        relit(*lit)
     size = s.render.resolution_x, s.render.resolution_y
     model.engine(FOG_SAMPLES)
     s.cycles.pixel_filter_type, s.cycles.filter_width = "BLACKMAN_HARRIS", 1.5
@@ -103,7 +115,7 @@ def main():
     x0, x1, y0, y1 = window
     step = getattr(court, "STEP", STEP) * max(1, 2 / o.scale)
     # What lies high shows further up than it is, what lies low further down.
-    ground = sand.lay(lambda x, y: court.lie(x, y, layout, dressed), (x0 - 60, x1 + 60, y0 - 170, y1 + 260), step)
+    ground = sand.lay(lambda x, y: court.lie(x, y, layout, dressed), (x0 - 60, x1 + 60, y0 - getattr(court, "BEHIND", BEHIND), y1 + 260), step)
     # A piece's shade lies on the bare floor: all else is as it is there.
     court.stand_round(layout, "court" if part == "shade" else part)
     covers = court.cover(layout) if dressed or part == "shade" else []
@@ -126,7 +138,7 @@ def main():
     print(f"{o.part}: lit at {time.time() - began:.0f} s", flush=True)
     model.passes(stem)
     if fog.MADE in bpy.data.collections:
-        foggy(stem)
+        foggy(stem, getattr(court, "FOG_LIGHT", None))
         print(f"{o.part}: its fog at {time.time() - began:.0f} s", flush=True)
     with open(stem + "-meta.json", "w") as f:
         json.dump(dict(part=o.part, window=window, scale=o.scale, back=model.BACK, folder=layout["folder"]), f)

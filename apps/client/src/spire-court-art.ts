@@ -17,7 +17,7 @@
  * courts' camera and sun (arena-courts.ts), and every block's stone fills
  * its solid footprint exactly (stoneBase, BLOCK_H).
  */
-import { RULES, type Rect } from "@arena/shared";
+import { RULES, type Rect, type Vec } from "@arena/shared";
 import {
   SPIRE_RING,
   SPIRE_STAIRS,
@@ -457,10 +457,15 @@ function tone(t: SpireZoneTheme, literal: string) {
 export function spireFloorTint(floor: number, zone = 1) {
   return tintAtHeight(floor, spireZoneTheme(zone).duskTint ?? [206, 194, 230]);
 }
-/** No tint on a zone's first floor, all of `top` (0–255) on its highest. */
-export function tintAtHeight(floor: number, top: readonly number[]) {
-  const h = spireHeight(floor);
-  const [r, g, b] = top.map((v) => Math.round(255 + (v - 255) * h));
+/** No tint on a zone's first floor, all of the last light (0–255) on its
+ * highest; lights between come evenly on the way up. */
+export function tintAtHeight(floor: number, ...lights: (readonly number[])[]) {
+  const way = [[255, 255, 255], ...lights];
+  const at = spireHeight(floor) * lights.length;
+  const i = Math.min(lights.length - 1, Math.floor(at));
+  const [r, g, b] = way[i].map((v, c) =>
+    Math.round(v + (way[i + 1][c] - v) * (at - i)),
+  );
   return (r << 16) | (g << 8) | b;
 }
 /** 0 on a zone's first floor, 1 at its top (the boss floor). */
@@ -4253,6 +4258,15 @@ export function spireStarSpots(floor: number) {
 }
 
 // ───────────────────────── The summit (floor 10) ─────────────────────────
+
+/** Where stars glint at a floor's height, out of the `places` a modeled zone
+ * has for them: none before its sky darkens, all of them at its top. */
+export function starGlints(floor: number, places: readonly Vec[]) {
+  const dark = Math.max(0, spireHeight(floor) * 2 - 1);
+  return places
+    .slice(0, Math.round(places.length * dark))
+    .map((at, i) => ({ ...at, phase: i * 2.4, size: 0.9 + (i % 3) * 0.35 }));
+}
 
 /**
  * The boss floor keeps its raid's court; painted over it once, a darker

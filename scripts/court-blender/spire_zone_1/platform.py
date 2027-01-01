@@ -141,16 +141,37 @@ def studs(x, y, colour, up):
 
 def worn(x, y, rho, colour):
     """Years on it: paler where people walk, from the stairs to the seal and
-    round it; sand blown into the corners."""
+    round it."""
     broad, mid = noise(x, y, 430, 11), noise(x, y, 95, 12)
     colour = colour * (0.955 + 0.09 * smooth(0.25, 0.75, broad * 0.7 + mid * 0.3))[..., None]
     # The middle lies in the light, the corners a little out of it.
-    colour = colour * (1.07 - 0.17 * smooth(150, 860, rho))[..., None]
+    far = smooth(120, 900, rho)[..., None]
+    colour = colour * (1 - far) * np.array((1.125, 1.13, 1.05), F) + colour * far * np.array((0.805, 0.84, 0.88), F)
     walk = np.maximum(np.exp(-((rho - 262) / 74) ** 2), smooth(120, 40, np.abs(y - 455) / SQUASH + (mid - 0.5) * 60) * smooth(640, 540, x))
     colour = mix(colour, rgb(P.SAND), 0.16 * walk * smooth(0.3, 0.7, mid))
-    corner = np.hypot(np.minimum(x, 1600 - x), np.minimum(y, 900 - y) / SQUASH)
-    lies = smooth(230, 60, corner + (mid - 0.5) * 170 + (noise(x, y, 28, 13) - 0.5) * 60)
-    return mix(colour, rgb(P.SAND), 0.62 * lies), lies
+    return colour
+
+
+# Fine gold in the stone: each vein a few px across its turns (x, y, how far
+# each step goes). Few, and none where a fight starts.
+VEINS = (
+    ((262, 196), (300, 214), (316, 196), (352, 210)), ((1236, 150), (1270, 172), (1262, 190), (1302, 204)),
+    ((1392, 520), (1360, 538), (1376, 560), (1340, 584)), ((232, 640), (270, 626), (284, 646), (322, 640)),
+    ((640, 742), (668, 722), (700, 730), (716, 712)), ((1010, 700), (1042, 712), (1052, 694), (1086, 700)), ((606, 96), (640, 104), (650, 88), (684, 92)),
+)
+
+
+def veins(x, y, colour):
+    """Gold that runs through a slab here and there, thinning out at its ends."""
+    for path in VEINS:
+        for k, ((ax, ay), (bx, by)) in enumerate(zip(path, path[1:])):
+            dx, dy = bx - ax, (by - ay) / SQUASH
+            t = np.clip(((x - ax) * dx + (y - ay) / SQUASH * dy) / (dx * dx + dy * dy), 0, 1)
+            off = np.hypot(x - ax - t * dx, (y - ay) / SQUASH - t * dy)
+            wide = 1.5 if k == 1 else 1.0
+            colour = mix(colour, rgb(P.JOINT), 0.35 * smooth(wide + 1.8, wide, off))
+            colour = mix(colour, rgb(P.VEIN), 0.85 * smooth(wide + 0.5, wide - 0.5, off))
+    return colour
 
 
 def platform(x, y):
@@ -168,14 +189,14 @@ def platform(x, y):
     up = np.zeros(x.shape, F)
     colour, gap, up = seal(x, y, rho, turn, colour, gap, up, fine)
     colour, gap = coping(x, y, colour, gap, fine)
-    colour, lies = worn(x, y, rho, colour)
-    colour = mix(colour, rgb(P.JOINT), gap * 0.78 * (1 - 0.7 * lies))
-    return studs(x, y, colour, up - 1.2 * gap * (1 - lies))
+    colour = mix(veins(x, y, worn(x, y, rho, colour)), rgb(P.JOINT), gap * 0.78)
+    return studs(x, y, colour, up - 1.2 * gap)
 
 
 def lie(x, y, layout, dressed):
     """The platform, and far under it the land the clouds hide."""
     colour, up = platform(np.clip(x, 0, 1600), np.clip(y, 0, 900))
-    on = edge_of(x, y) >= 0
+    # A little past its edge, so that the last row of the floor's picture is stone.
+    on = edge_of(x, y) >= -4
     low = mix(rgb(P.DEEP), rgb(P.DEEP_LOW), smooth(0.35, 0.65, noise(x, y, 700, 31, 3)))
     return np.where(on, up, BELOW).astype(F), np.where(on[..., None], colour * (0.975 + 0.05 * noise(x, y, 24, 14)[..., None]), low).astype(F)

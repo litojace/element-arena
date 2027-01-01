@@ -27,7 +27,7 @@ import {
 import {
   packSpirePieces,
   spireFloorPieces,
-  spireStarSpots,
+  starGlints,
   tintAtHeight,
 } from "../../apps/client/src/spire-court-art";
 import {
@@ -67,7 +67,13 @@ function zoneOf(id: number): ModeledZone {
     })),
     plain: { ground: "#777", wall: "#555", cover: "#999", coverEdge: "#222" },
     glow: { x: 52, y: 400 },
-    sky: { top: [100, 110, 180], stars: false },
+    sky: {
+      lights: [
+        [250, 200, 180],
+        [100, 110, 180],
+      ],
+      stars: [],
+    },
   };
 }
 const view = (floor: number): SpireCourtView => {
@@ -297,7 +303,7 @@ describe("the rig on a modeled zone", () => {
   afterEach(() => vi.unstubAllGlobals());
   /** The sheets are painted with the ground, the number's atlas by the rig. */
   function climb() {
-    const own = [1, 2, 5].map((f) => `spire-court-1-${f}`);
+    const own = [1, 2, 5, 9].map((f) => `spire-court-1-${f}`);
     const keys = spireSheetJobs(view(1)).map(paintJobKey);
     const made = fakeScene([...keys, ...own]);
     for (const key of own)
@@ -340,25 +346,34 @@ describe("the rig on a modeled zone", () => {
     expect(sky).toHaveLength(4);
     for (const [those, tint] of [
       [stones, 0xffffff],
-      [sky, tintAtHeight(floor, zone.sky.top)],
+      [sky, tintAtHeight(floor, ...zone.sky.lights)],
     ] as const) {
       expect(new Set(those.map((p) => p.tint))).toEqual(new Set([tint]));
     }
     expect(sky[0].tint === 0xffffff).toBe(floor === 1);
   });
 
-  it("brings stars out only where a zone's picture shows open sky", () => {
-    const starsOn5 = () => {
+  it("brings stars out at night, where a zone's picture has room for them", () => {
+    const starsOn = (floor: number) => {
       const { rig, names } = climb();
-      rig.show(view(5));
+      rig.show(view(floor));
       return names().filter((n) => n === "spire-star").length;
     };
-    expect(starsOn5()).toBe(0);
-    MODELED_ZONES[1] = {
-      ...zoneOf(1),
-      sky: { ...zoneOf(1).sky, stars: true },
-    };
-    expect(starsOn5()).toBe(spireStarSpots(5).length);
+    expect(starsOn(9)).toBe(0);
+    const stars = Array.from({ length: 9 }, (_, i) => ({ x: -50, y: i * 40 }));
+    MODELED_ZONES[1] = { ...zoneOf(1), sky: { ...zoneOf(1).sky, stars } };
+    expect(starsOn(5)).toBe(0);
+    expect(starsOn(9)).toBe(7);
+    expect(starGlints(9, stars)[3]).toMatchObject(stars[3]);
+  });
+
+  it("takes the light of each hour on the way up", () => {
+    const noon = [200, 100, 0],
+      night = [0, 0, 100];
+    expect(tintAtHeight(1, noon, night)).toBe(0xffffff);
+    expect(tintAtHeight(10, noon, night)).toBe(0x000064);
+    // Floor 4 is a third of the way up: two thirds of the way to noon.
+    expect(tintAtHeight(4, noon, night)).toBe((218 << 16) | (152 << 8) | 85);
   });
 
   it("lights the stairs where the model says, once the floor is cleared", () => {

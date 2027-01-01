@@ -12,10 +12,28 @@ from .arcade import arcade, plain
 LEVEL, FOOT = -350, -560   # where the clouds' foot lies, and that of what they hide
 STONE = Stone(tones=(P.WALL, P.WALL_LIT, P.WALL_DARK, P.ROCK[1], P.CAP), top=P.WALL_LIT, dust=P.SAND, crack="#4d3527", bed=0.30, seed=9)
 CUT = Cut(profile=((0, -0.10), (0.5, 0.0), (1, 0.12)), lumps=0.14, cracks=0.14, apart=0.7, chips=0.02, round=0.03, fine=0.030, broken=0.10, lip=0.6, facets=0.7, slope=0.12, split=0.8)
-# Clouds that lap at the tower's lower arches: x, y, half their width and depth (px), how high.
-BANKS = (120, 1000, 520, 90, 0.95), (1400, 1005, 420, 80, 0.88)
-# Rocks: x, y of the foot, how wide and deep (px), how high the tallest part stands.
-ROCKS = (-300, 210, 150, 80, -70), (-690, 520, 200, 100, -96), (-560, -60, 130, 70, -30), (2260, 740, 190, 96, -104), (2470, 170, 220, 110, -50), (2480, 860, 170, 90, -110), (330, -440, 170, 80, -60), (1420, -420, 210, 90, -40), (-900, 860, 180, 90, -90)
+# Rocks: x, y of the foot, how wide and deep (px), how high the tallest part
+# stands. A phone sees them whole beside the platform; behind it, where the
+# fight's title lies, there is only cloud.
+ROCKS = (
+    (-122, -196, 92, 58, -166), (-345, -20, 156, 84, -86), (-478, 300, 150, 80, -128), (-150, 420, 84, 50, -206), (-820, 120, 200, 100, -60),
+    (1752, 452, 92, 56, -196), (2085, 250, 170, 92, -84), (2290, -130, 150, 80, -116), (2500, 560, 190, 100, -110),
+)
+# Clouds that lie where we want them, x, y, half their width and depth (px) and
+# how high: round each rock's foot, and along the tower's.
+def heaped(x, y, w):
+    """Puffs round a foot `w` px wide, the biggest before it."""
+    return tuple((x + w * a, y + w * b, w * r, w * r * 0.8, tall) for a, b, r, tall in PILE)
+
+
+PILE = (-0.62, 0.25, 0.42, 0.66), (0.66, 0.15, 0.40, 0.60), (-0.22, 0.52, 0.50, 0.80), (0.34, 0.60, 0.44, 0.70), (0.0, -0.3, 0.7, 0.5)
+BANKS = (
+    *(puff for x, y, w, *_ in ROCKS for puff in heaped(x, y, w)),
+    (1815, -66, 190, 50, 0.5), (-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15),
+)
+# The sea: cloud length in units, its puffs (how wide, how many, how high).
+LONG = 1.6
+PUFFS = ((3.0, 90, 0.95), (1.8, 200, 0.66), (1.0, 420, 0.34))
 
 
 def rocks():
@@ -29,15 +47,16 @@ def rocks():
 def ruin():
     """Three arches of an old wall; the rest is gone."""
     s = Built("ruin")
-    arcade(s, 1830, 330, FOOT, -92, 3, pitch=150, deep=34, open_=50, seen_through=True)
-    s.use(plain(P.CAP, P.WALL_LIT)).block(1816, 2140, 294, 336, -92, -80, 0.02)
-    s.use(plain(P.WALL_LIT, P.WALL)).block(1822, 2010, 298, 330, -80, -58, 0.02).block(1826, 1900, 298, 330, -58, -40, 0.02)
-    # What is left of the cap past the third arch, and stones still lying on it.
-    s.block(2152, 2214, 296, 334, -92, -82, 0.02).block(2160, 2192, 300, 326, -82, -66, 0.03).block(2236, 2266, 300, 330, -92, -76, 0.03)
+    arcade(s, 1672, -90, FOOT, -176, 3, pitch=95, deep=24, open_=32, seen_through=True)
+    s.use(plain(P.WALL_LIT, P.WALL)).block(1664, 1966, -117, -83, -177, -173, 0.01)
+    s.use(plain(P.CAP, P.WALL_LIT)).block(1662, 1868, -116, -84, -176, -166, 0.02)
+    s.use(plain(P.WALL_LIT, P.WALL)).block(1668, 1790, -113, -89, -166, -150, 0.02).block(1671, 1716, -113, -89, -150, -136, 0.02)
+    # What is left of the cap past the third arch, and a stone still lying on it.
+    s.block(1878, 1926, -114, -88, -176, -168, 0.02).block(1886, 1908, -112, -92, -168, -156, 0.03)
     s.done()
 
 
 def stand():
     rocks()
     ruin()
-    lay((-1000, 2600, -470, 1240), LEVEL, BANKS)
+    lay((-1000, 2600, -470, 1240), LEVEL, BANKS, long=LONG, across=800, much=0.8, puffs=PUFFS, calm=0.30, most=1.0, low=-0.36, cells=(8, 11))

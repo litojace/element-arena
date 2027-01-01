@@ -7,7 +7,7 @@ from . import palette as P
 from .arcade import arcade, plain
 
 WALK = -128          # how low the walk lies (drawn px)
-OUT, NEAR = 26, 74   # how far it reaches past the platform, to the sides and toward us
+OUT, NEAR = -5, 74   # how far it reaches past the platform, to the sides (from above, not at all) and toward us
 
 
 def stand():

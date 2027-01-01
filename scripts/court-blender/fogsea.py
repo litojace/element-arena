@@ -15,12 +15,14 @@ SIDE = 1536
 PUFFS = ((3.0, 24, 1.05), (1.7, 44, 0.60), (0.9, 90, 0.22))
 
 
-def heights(seed, reach, mounds=(), puffs=PUFFS, calm=0.46, most=0.78):
-    """The clouds' map: `calm` is how much of it lies quiet (0.3 little, 0.6 most)."""
+def heights(seed, reach, mounds=(), puffs=PUFFS, calm=0.46, most=0.78, low=-0.06, cells=(4, 6)):
+    """The clouds' map: `calm` is how much of it lies quiet (0.3 little, 0.6
+    most), `low` how high the quiet parts lie (under 0 they open: gaps to see
+    down through), `cells` how many heaps and swells go across the map."""
     n, px = SIDE, SIDE / reach
     r = np.random.default_rng(seed)
-    where = smooth(calm, calm + 0.2, fbm((n, n), (4, 4), seed, 3))
-    out = 0.34 * fbm((n, n), (6, 6), seed + 1, 3) - 0.06
+    where = smooth(calm, calm + 0.2, fbm((n, n), (cells[0],) * 2, seed, 3))
+    out = 0.34 * fbm((n, n), (cells[1],) * 2, seed + 1, 3) + low
     for wide, many, tall in puffs:
         top = np.zeros((n, n), F)
         for x, y, a, long in zip(r.uniform(0, n, many), r.uniform(0, n, many), r.uniform(0.6, 1.2, many), r.uniform(1.1, 1.7, many)):

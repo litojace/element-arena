@@ -45,6 +45,7 @@ import {
   tintAtHeight,
   spireStairsGlow,
   spireStarSpots,
+  starGlints,
   spireZoneTheme,
 } from "./spire-court-art";
 import { SPIRE_SKY, SPIRE_SKY_K } from "./spire-court-frame";
@@ -231,7 +232,7 @@ export class SpireCourtRig {
       for (const name of SKY_NAMES)
         this.sky.push(
           place(name, -13)
-            .setTint(tintAtHeight(v.floor, zone.sky.top))
+            .setTint(tintAtHeight(v.floor, ...zone.sky.lights))
             .setName(`spire-sky-${name}`),
         );
     else
@@ -249,7 +250,9 @@ export class SpireCourtRig {
             .setDepth(-13)
             .setName(`spire-sky-${name}`),
         );
-    const stars = !zone || zone.sky.stars ? spireStarSpots(v.floor) : [];
+    const stars = zone
+      ? starGlints(v.floor, zone.sky.stars)
+      : spireStarSpots(v.floor);
     for (const [i, spot] of stars.entries()) {
       const img = place("star", -12.5)
         .setPosition(spot.x, spot.y)
