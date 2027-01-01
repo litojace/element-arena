@@ -37,8 +37,10 @@ def sweets(x, y):
     for k in range(3):
         s.use(P.snack(k % 2)).block(x + 8 + 2 * k, x + 29 + 2 * k, y + 7, y + 21, up + 4.5 * k, up + 4.5 * k + 3.6, 0.008)
     marshmallow(s, x + 28, y - 12, up + 6)
-    for lean, far in ((16, 0), (30, 10)):
-        foot, tip = (x + 84 + far, y + 30 + far, FOOT - 3), (x + 62 - lean - far, y + 6, up + 50 - far)
+    for far, past in ((0, 1.34), (13, 1.24)):
+        # From the ground over the crate's edge, and a little past it.
+        foot, edge = (x + 82 + far, y + 32 + far, FOOT - 3), (x + 49, y + 16 - far, up + 3)
+        tip = tuple(p + (q - p) * past for p, q in zip(foot, edge))
         s.use(P.wood(True)).rod([foot, tip], 2.3, 7)
         for t in (0.99, 0.84) if far else (0.99,):
             marshmallow(s, *[p + (q - p) * t for p, q in zip(foot, tip)], size=1.15)

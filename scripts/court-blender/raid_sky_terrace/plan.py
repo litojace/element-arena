@@ -1,6 +1,8 @@
 """Where everything on and round Lumiwick's campsite stands, in the game's px.
 The floor is 1600 x 900, the worn tops of a volcano's basalt columns; all of
 this is outside it, for nothing on it is solid."""
+from cumulus import heaps
+
 # The columns: from one to the next across, how far a middle strays from its
 # place, and how far a big one pushes its neighbors' seams out.
 COLUMN, STRAY, PUSH = 132, 36, 26
@@ -33,7 +35,7 @@ SPLIT = ((1652, 506, 24), (1676, 534, -32), (1722, 542, 8), (1650, 462, 75))
 BUCKET = (1752, 306)
 LAMPS = ((1120, -128, 0), (1704, 694, 50))      # x, y, how far up it stands
 # What grows in the stone's joints keeps this far from all of that (x, y, px).
-KEPT = ((*SWEETS, 84), (-82, 290, 60), (-132, 250, 46), (-34, 250, 46), (*UKULELE, 60), (BOOTS[0], BOOTS[1] + 12, 62), (*STUMP, 74), (*UNSPLIT, 62), (1680, 520, 66), (BUCKET[0], BUCKET[1] + 12, 62))
+KEPT = ((*SWEETS, 84), (-54, 462, 44), (-82, 290, 60), (-132, 250, 46), (-34, 250, 46), (*UKULELE, 60), (BOOTS[0], BOOTS[1] + 12, 62), (*STUMP, 74), (*UNSPLIT, 62), (1680, 520, 66), (BUCKET[0], BUCKET[1] + 12, 62))
 # Poles with a string of pennants between them: x, y.
 POLES = ((-38, -150), (470, -172), (1130, -172), (1640, -150))
 POLE = 168
@@ -46,4 +48,4 @@ FRONT = ((-60, 1120, 320, 74, 1.5), (300, 1130, 330, 70, 1.4), (700, 1120, 330, 
 SIDE = ((-350, 1105, 250, 130, 1.6), (-385, 940, 205, 133, 1.8), (-420, 800, 300, 160, 2.0), (-352, 610, 190, 110, 1.6), (-400, 455, 260, 151, 1.95),
         (-356, 290, 200, 116, 1.7), (-425, 130, 310, 162, 2.0), (-358, -40, 200, 116, 1.65), (-392, -190, 250, 142, 1.9), (-372, -350, 225, 128, 1.75),
         (-300, -490, 220, 128, 1.65), (-170, -640, 200, 119, 1.4))
-BANKS = (*FRONT, *SIDE, *((1600 - x + 12, y + 25, wide, deep, tall) for x, y, wide, deep, tall in SIDE))
+BANKS = heaps((*FRONT, *SIDE, *((1600 - x + 12, y + 25, wide, deep, tall) for x, y, wide, deep, tall in SIDE)))
