@@ -53,6 +53,11 @@ export const SCENE_SETTLE_MS = 2_500;
  * curtain anyway, and that panel fills in when it opens, as before.
  */
 export const LOBBY_WAIT_MS = 1_500;
+/** After the curtain lifts (its fade is over by then), the skill tiles start
+ *  to come. Soon: a few at a time, they take longer on a slow connection. */
+const TILES_AFTER_MS = 1_000;
+/** And the next start's painting, which nobody waits for. */
+const NEXT_ART_AFTER_MS = 3_000;
 
 /**
  * Once the scene is complete, the longest the curtain waits for the
@@ -185,12 +190,11 @@ export function startStartupCurtain(
   const finish = (now = false) => {
     clearInterval(poll);
     releaseStartupCurtain(now);
-    // The game is up: in a quiet moment, fetch the skill tiles, and choose the
-    // next start's painting so it is here before that curtain needs it.
-    setTimeout(() => {
-      fetchSkillTiles();
-      prepareNextArt(art?.id);
-    }, 3000);
+    // The game is up: fetch the skill tiles, a few at a time as it idles, and
+    // in a quiet moment choose the next start's painting, so it is here before
+    // that curtain needs it.
+    setTimeout(fetchSkillTiles, TILES_AFTER_MS);
+    setTimeout(() => prepareNextArt(art?.id), NEXT_ART_AFTER_MS);
   };
   const tick = () => {
     if (!curtainHeld()) return clearInterval(poll);

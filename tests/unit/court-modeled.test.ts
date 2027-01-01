@@ -46,6 +46,15 @@ describe.each(MODELED)("%s", (id) => {
     ).toBe(modelHash(modelOf(id)));
   });
 
+  it("never goes through Blender's objects in a set's order, which is random", () => {
+    // Joined in that order, a log took another kind on every run and lost its
+    // ink outline (Lily Marsh, 1 Jan).
+    for (const file of modelFiles(modelOf(id)))
+      expect(readFileSync(file, "utf8"), file).not.toMatch(
+        /(?:\bin|\blist\(|\btuple\()\s*set\(bpy\b/,
+      );
+  });
+
   it("is hashed over the kit, its own scripts and what they share", () => {
     const folder = `${KIT}/${id.replaceAll("-", "_")}`;
     expect(modelFiles(modelOf(id))).toEqual(

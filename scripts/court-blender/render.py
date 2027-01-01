@@ -15,6 +15,9 @@ the pictures' sizes, all in the game's px. Leaves <work>/<part>-*.npy and
   lit-n   the piece as its court's `light_up(piece, layout)` leaves it
   around  the wide surround, half as fine
 
+A court whose `stand_round` lays fog (comic-blender/fog.py) gets a render of
+that alone too, <part>-fog.npy, which its air.py paints with fog_brush.py.
+
 A window is a small look at one place.
 """
 import argparse
@@ -26,6 +29,9 @@ import time
 
 import courtkit  # noqa: F401
 import bpy
+import cv2
+import fog
+import fog_brush
 import kit
 import model
 import numpy as np
@@ -33,7 +39,12 @@ import numpy as np
 import sand
 from game_view import SUN_WAY, VIEW
 
+# How fine the ground's sheet is, px; a court of slanted joints asks for finer (STEP).
+STEP = 1.6
 SAMPLES = 14
+FOG_SAMPLES = 24
+BEHIND = 170  # px of ground laid past the window's top
+FOG_BLUR = 2.2  # px of that render: its voxels would show as a fine weave
 
 
 def only_seen(shown):
@@ -55,9 +66,33 @@ def lights(light):
     model.sun(SUN_WAY, light.sun, light.sun_colour, light.soft)
     model.sky(light.sky_colour, light.sky)
     model.sun((0.55, 0.62, -0.62), light.front, light.front_colour, 0.5)
-    front = bpy.context.scene.objects[-1]
+    front = bpy.context.scene.collection.objects[-1]
     front.name = front.data.name = "front"
     front.data.use_shadow = False
+
+
+def relit(light, way):
+    """Another light in place of the court's: a cloud gets its form from a low sun."""
+    for o in [o for o in bpy.context.scene.objects if o.type == "LIGHT"]:
+        bpy.data.objects.remove(o)
+    model.sun(way, light.sun, light.sun_colour, light.soft)
+    model.sky(light.sky_colour, light.sky)
+
+
+def foggy(stem, lit=None):
+    """The fog by itself, all else cut out of it. It is soft: half as fine will
+    do, brought up to the other files' size. `lit`: a light of its own, and the
+    way that light goes."""
+    s = bpy.context.scene
+    if lit:
+        relit(*lit)
+    size = s.render.resolution_x, s.render.resolution_y
+    model.engine(FOG_SAMPLES)
+    s.cycles.pixel_filter_type, s.cycles.filter_width = "BLACKMAN_HARRIS", 1.5
+    fog.alone()
+    s.render.resolution_percentage = 50
+    seen = cv2.GaussianBlur(cv2.medianBlur(model.shot(stem + "-tmp", "RGBA").copy(), 5), (0, 0), FOG_BLUR)
+    np.save(fog_brush.path(stem), cv2.resize(seen, size, interpolation=cv2.INTER_CUBIC).astype(np.float16))
 
 
 def main():
@@ -79,9 +114,9 @@ def main():
     court = importlib.import_module(layout["folder"] + ".court")
     dressed = part in ("dress", "cover", "lit")
     x0, x1, y0, y1 = window
-    step = max(1.6, 3.2 / o.scale)
+    step = getattr(court, "STEP", STEP) * max(1, 2 / o.scale)
     # What lies high shows further up than it is, what lies low further down.
-    ground = sand.lay(lambda x, y: court.lie(x, y, layout, dressed), (x0 - 60, x1 + 60, y0 - 170, y1 + 260), step)
+    ground = sand.lay(lambda x, y: court.lie(x, y, layout, dressed), (x0 - 60, x1 + 60, y0 - getattr(court, "BEHIND", BEHIND), y1 + 260), step)
     # A piece's shade lies on the bare floor: all else is as it is there.
     court.stand_round(layout, "court" if part == "shade" else part)
     covers = court.cover(layout) if dressed or part == "shade" else []
@@ -105,6 +140,9 @@ def main():
     np.save(stem + "-light.npy", model.shot(stem + "-tmp", "RGBA").astype(np.float16))
     print(f"{o.part}: lit at {time.time() - began:.0f} s", flush=True)
     model.passes(stem)
+    if fog.MADE in bpy.data.collections:
+        foggy(stem, getattr(court, "FOG_LIGHT", None))
+        print(f"{o.part}: its fog at {time.time() - began:.0f} s", flush=True)
     with open(stem + "-meta.json", "w") as f:
         json.dump(dict(part=o.part, window=window, scale=o.scale, back=model.BACK, folder=layout["folder"]), f)
     print(f"{o.part}: done in {time.time() - began:.0f} s", flush=True)
