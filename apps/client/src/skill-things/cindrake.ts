@@ -1,5 +1,4 @@
 /** Cindrake's skills, each as its fight draws it (skill-fx/cindrake). */
-import { HEAVY, widthAt } from "../ultimate-fx/fire-tornado";
 import { egg, sign } from "./emblems";
 import type { Thing } from "./kit";
 import {
@@ -180,59 +179,76 @@ const plate = (d: string) =>
 const LAVA =
   `<ellipse cx="32" cy="52" rx="25" ry="8.500" fill="${GOLD}" stroke="${EDGE}" stroke-width="1.8"/>` +
   `<ellipse cx="32" cy="52" rx="22" ry="6.800" fill="${lin([BODY, DEEP])}"/>`;
-/** The tornado of its fight, drawn wider for so small a picture: how high (px
- * of the fight) a place on the tile is, and half its width there. */
-const STORM = { foot: 53, tall: 0.128, wide: 24.5 };
-const stormAt = (h: number, a: number, out = 1): Point => {
-  const half = widthAt(HEAVY, h) * STORM.wide * out;
-  return [
-    32 + 2.2 * Math.sin(h / 95) + Math.cos(a) * half,
-    STORM.foot - h * STORM.tall + Math.sin(a) * half * 0.3,
-    0,
-  ];
+/** The tornado of its fight: wide above and narrow over its foot, tongues of
+ * fire torn off both its sides and its rim. */
+const TORNADO_EDGE =
+  "M19 53C22.500 50 24.500 47 24 43C19.500 43 15.500 40 13.500 34.500C16.500 36.800 19.500 37 21.500 34.800" +
+  "C15 34 9 29.500 6 21.500C9.500 25 13.500 25.500 16 23.200C10.500 20.500 6.500 15 6.500 7.500C9 11.500 12 13 14.800 12" +
+  "C14 8.500 15 5.500 18.500 2.500C18.500 6.500 20.500 9 23.800 9C24 5 26.500 2 31 0C30 4 32 7.500 35.800 8C36.800 5 39.500 3 44 2.500" +
+  "C42 6 43 9.500 46.300 11C50 10 53.500 8 56.500 4C57.500 12 54.500 18.500 49 22C52.500 22.500 56 21 59 17C58.500 26 52.500 32.500 44.500 34" +
+  "C47.500 35.200 50.500 34.500 53.500 32C51.500 38.500 46.500 42.500 40.500 43C40 47 42 50.500 46 53C41 57.500 24 57.500 19 53Z";
+/** Its middle and half its width at a height of the tile. */
+const stormAt = (y: number) => {
+  const up = Math.min(1, Math.max(0, (46 - y) / 36));
+  return { x: 32 + 0.6 * Math.sin(y / 7), half: 8 + 14.5 * up ** 1.25 };
 };
-/** One turn of fire over its front: from its left side at `from`, a broad
- * tongue that climbs to its right and thins out there. */
-const turn = (from: number, climbs: number, width: number, color: string) =>
-  path(
+/** Fire that turns over its front: from `from` to `to` of its width (-1 its
+ * left side, 1 its right), rising so far, broadest soon after it comes round, then thinning to a point. */
+const turn = (
+  [y, from, to, climbs, width]: readonly [
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  color: string,
+  share = 1,
+) => {
+  const middle = (from + to) / 2,
+    reach = ((to - from) / 2) * (0.84 + 0.16 * share);
+  return path(
     band(
-      Array.from({ length: 13 }, (_, i): Point => {
-        const k = i / 12,
-          [x, y] = stormAt(from + climbs * k, Math.PI * (1 - k), 1.08);
-        return [x, y, width * Math.sin(Math.PI * k ** 0.72) ** 0.8];
+      Array.from({ length: 15 }, (_, i): Point => {
+        const k = i / 14,
+          u = middle + reach * (2 * k - 1),
+          { x, half } = stormAt(y),
+          // It sags over the front, as a ring seen from above does.
+          sag = Math.sqrt(Math.max(0, 1 - u * u)) * half * 0.26;
+        return [
+          x + u * half,
+          y + sag - climbs * ((u + 1) / 2),
+          width * share * Math.sin(Math.PI * k ** 0.55) ** 0.9,
+        ];
       }),
     ),
     color,
   );
-/** The funnel, smooth down both sides to its round foot. */
-const FUNNEL = (() => {
-  const up = Array.from({ length: 13 }, (_, i) => i * 40),
-    line = [
-      ...up.map((h) => stormAt(h, Math.PI)),
-      ...[...up].reverse().map((h) => stormAt(h, 0)),
-      ...[0.15, 0.3, 0.5, 0.7, 0.85].map((k) => stormAt(0, Math.PI * k)),
-    ];
-  return `M${line.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`;
-})();
+};
+/** Its turns, low to high: none as broad as the next. */
+const TURNS = [
+  [51, -1.1, 0.8, 3.5, 3],
+  [44.5, -1.2, 1, 7, 4.2],
+  [36.5, -1.1, 0.72, 6.5, 3],
+  [28.5, -1.15, 1, 9, 6],
+  [20, -1.1, 0.66, 6, 3.4],
+  [11.5, -1.15, 1, 8, 6.6],
+] as const;
 const TORNADO =
-  path(FUNNEL, lin([BODY, "#f8601d", DEEP])) +
+  path(TORNADO_EDGE, BODY) +
   within(
-    FUNNEL,
-    [-10, 75, 165, 270, 385]
-      .map(
-        (h, i) =>
-          turn(h - 16, 62 + 8 * i, 5 + 1.1 * i, DEEP) +
-          turn(h + 8, 62 + 8 * i, 4.4 + 1.2 * i, GOLD) +
-          turn(h + 14, 56 + 8 * i, 1.6 + 0.6 * i, PALE),
-      )
-      .join(""),
+    TORNADO_EDGE,
+    // Away from the light it burns darker.
+    path("M60 0C54 14 46 24 41 33C37 40 37 48 39 60H66V0Z", DEEP) +
+      TURNS.map((t) =>
+        turn([t[0] + 2, t[1], t[2], t[3], t[4] * 1.1], DEEP),
+      ).join("") +
+      TURNS.map((t) => turn(t, GOLD)).join("") +
+      TURNS.map((t) =>
+        turn([t[0] - 0.2, t[1], t[2] - 0.16, t[3], t[4]], PALE, 0.5),
+      ).join(""),
   ) +
-  stroke(FUNNEL, EDGE, 2) +
-  // What it whirls round with it.
-  loose(13, 35, 2.4) +
-  loose(18.5, 43, 1.5) +
-  loose(50.5, 30, 2.8) +
-  loose(46, 41.5, 1.9);
+  stroke(TORNADO_EDGE, EDGE, 1.9);
 
 export const CINDRAKE: Record<string, Thing> = {
   // One curved sweep of crust, tongues of fire along its outer edge.

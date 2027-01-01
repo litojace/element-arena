@@ -58,7 +58,7 @@ const LAGS = { each: 0.0011, most: 0.42 };
 const POINT = 150;
 
 /** Half a funnel's width at height h (px), as a share of its radius. */
-export const widthAt = (shape: TornadoShape, h: number) =>
+const widthAt = (shape: TornadoShape, h: number) =>
   shape.waist +
   (shape.crown - shape.waist) * smoothstep(shape.waistAt, shape.crownAt, h) +
   Math.exp(-h / 20) * (shape.foot - shape.waist);
