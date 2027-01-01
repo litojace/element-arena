@@ -1170,7 +1170,7 @@
     ]
   },
   "soup_hearth": {
-    "inputs": "83b5251ca44fea03c704d8e245379c91e6dcd8275e47df40b13aa8aacac1be2d",
+    "inputs": "548c2dea80f83c2b77799cbae160c79484829d05b07a66453733c7e6040fcde7",
     "scripts": [
       "scripts/comic-blender/soup_hearth/__init__.py",
       "scripts/comic-blender/soup_hearth/air.py",

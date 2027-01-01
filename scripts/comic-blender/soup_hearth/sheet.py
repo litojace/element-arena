@@ -20,7 +20,7 @@ FOOT = 900
 # Reduce motion holds, and its scale on High and on Low.
 SHEETS = {
     "hearth-fire": (flames, 0, flames.ROUND, False, 560, (0.9, 0.5)),
-    "hearth-steam": (steam, steam.CALM, steam.ENDS, True, 1840, (0.6, 0.35)),
+    "hearth-steam": (steam, steam.CALM, steam.ENDS, True, 1360, (0.6, 0.35)),
 }
 
 
