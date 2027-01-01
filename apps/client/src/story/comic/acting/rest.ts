@@ -10,7 +10,7 @@ import type { BodyAngles } from "./gestures";
 const PEAK_MS = 420;
 const EASE_MS = 760;
 /** What is left of the body's angles then. */
-const BODY_LEFT = 0.6;
+export const BODY_LEFT = 0.6;
 /** The weight shifts: first so long after it was there, then again. */
 const SHIFT = { from: 1300, every: 1900, ms: 1250, times: 2 } as const;
 /** How far of what it eased back a paw comes up again with a shift. */

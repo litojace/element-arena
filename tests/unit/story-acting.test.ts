@@ -23,6 +23,7 @@ import { isGuest } from "../../apps/client/src/story/comic/cast";
 import {
   facingAt,
   gazeAt,
+  inHand,
   moodAt,
 } from "../../apps/client/src/story/comic/comic-timing";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
@@ -195,6 +196,16 @@ describe("the comics' acting", () => {
           `${where} at ${shuts[i]}`,
         ).toBeGreaterThan(600);
     }
+  });
+  // Tidefin held out its left paw and leaned to its right (31 Dec 2026).
+  it("leans to the paw that is free to lead", () => {
+    for (const [where, a] of ACTED)
+      for (const { at = 0, does, paw } of a.acts!) {
+        const { front } = gestureOf(does),
+          full = a.has && !a.has.hugged && inHand(a.has, at);
+        if (!front || !full || facingAt(a, at) !== "down") continue;
+        expect(paw, `${where} ${does} at ${at}`).toBe("left");
+      }
   });
   it("waits with a gesture until it has walked there", () => {
     for (const [where, a] of ACTED)

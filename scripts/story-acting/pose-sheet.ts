@@ -7,6 +7,7 @@
  *   npx tsx scripts/story-acting/pose-sheet.ts out.png left tidefin,voltkit:moonlit-tea \
  *     rest,explain,offer
  *
+ * Each as its still holds it, eased; PEAK=1 at its biggest moment.
  * ZOOM=4 px a rig unit; HAS=1 with a scroll under the near arm; SITS=1.
  */
 import { writeFileSync } from "node:fs";
@@ -22,13 +23,25 @@ const url = await withPage({ width: 900, height: 600 }, async (page) => {
   await page.addInitScript("globalThis.__name = (f) => f");
   await page.goto("http://localhost:4179/", { waitUntil: "load" });
   return page.evaluate(
-    async ({ client, facing, who, does, zoom, has, sits }) => {
+    async ({ client, facing, who, does, zoom, has, sits, peak }) => {
       const load = (path: string) =>
         import(/* @vite-ignore */ `/@fs${client}${path}`);
       const { ComicRigGame } = await load("story/comic/comic-rig-game.ts"),
         { poseKey } = await load("story/comic/comic-actors.ts"),
         { moodAt, toldFaces } = await load("story/comic/comic-timing.ts"),
         { ORDER_UNDER_ARM } = await load("story/comic/chapters/chapter-2.ts");
+      if (peak) {
+        // Nothing has eased yet: the page's own copy of the data says so.
+        const { GESTURES } = await load("story/comic/acting/gestures.ts"),
+          { BODY_LEFT } = await load("story/comic/acting/rest.ts");
+        for (const gesture of Object.values<{
+          eases?: number;
+          body: Record<string, number>;
+        }>(GESTURES)) {
+          delete gesture.eases;
+          for (const key in gesture.body) gesture.body[key] /= BODY_LEFT;
+        }
+      }
       // With the gesture's own face, as the comic's timing gives it.
       const asActed = (acts: object[]) => ({
         acts,
@@ -92,6 +105,7 @@ const url = await withPage({ width: 900, height: 600 }, async (page) => {
       zoom: Number(process.env.ZOOM ?? 3),
       has: process.env.HAS === "1",
       sits: process.env.SITS === "1",
+      peak: process.env.PEAK === "1",
     },
   );
 });

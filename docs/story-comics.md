@@ -396,10 +396,17 @@ Choosing them:
   comes before the next.
 - **Look, act, rest.** The face goes first by itself, then head, body, upper
   arm and forearm.
+  Once there it holds about 0.4 s, eases to a softer pose, and the weight
+  shifts once to each side (`acting/rest.ts`); the still, and Reduce motion,
+  show the softer one. So a gesture's numbers are its biggest moment: on a
+  phone a paw has to come out past the body to be seen at all.
+- **Pride smiles.** `proud` and `hips` bring the `proud` face (brows up, a
+  closed smile), a dare the `keen` one (brows down, a smile on one side).
+  `determined` is for stern words only: give the actor that mood itself.
 - **Paws stay clear** of faces, bubbles and each other. A paw that holds
   something stays as it is, and the other one acts. Somebody with a thing under
   their near arm talks facing `down`, `gaze` to the other one: side on, the
-  free paw is hidden.
+  free paw is hidden. Say `paw: "left"` there, so that the body leans along.
 - **A head turns behind shut eyes.** Put the change of face or gaze 70 ms
   before the turn; that blink is enough, so no `blink` beat beside it.
 - **Laughing eyes are shut already.** They open straight, and open eyes close
@@ -416,7 +423,8 @@ it is. Who has no arm to bend (tentacles, wings, fins, paws folded
 under a cloth) acts with body, head, ears and tail.
 
 Look at a gesture on any champion and skin, with the harness server running:
-`npx tsx scripts/story-acting/pose-sheet.ts out.png down tidefin,voltkit:moonlit-tea rest,explain,hips`.
+`npx tsx scripts/story-acting/pose-sheet.ts out.png down tidefin,voltkit:moonlit-tea rest,explain,hips`
+(each eased, as its still has it; `PEAK=1` at its biggest moment).
 `tests/unit/story-acting.test.ts` reads every comic for turns with open eyes,
 two blinks in a row and gestures on the walk.
 

@@ -364,8 +364,8 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             moods: [{ at: 2230, mood: "normal" }],
             // A paw for the seal; then the Keeper's name, chin up.
             acts: [
-              { does: "explain", at: 2700, until: 4300 },
-              { does: "hips", at: 4500 },
+              { does: "explain", at: 2700, until: 4300, paw: "left" },
+              { does: "hips", at: 4500, paw: "left" },
             ],
             comes: { at: 80, ms: 140 },
             has: { ...ORDER_HELD_UP, from: TAKEN_AT },
@@ -443,7 +443,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             // Out there, the idol; then round to you: its own job.
             acts: [
               { does: "worry", at: 500, until: 3300 },
-              { does: "hips", at: 3700 },
+              { does: "hips", at: 3700, paw: "left" },
             ],
             has: ORDER_ON_CHEST,
             spot: { x: 40, bottom: ROW.dock, height: 36.5 },
@@ -492,8 +492,8 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             moods: [{ at: 2400, mood: "keen" }],
             // Come along, then; and: come on.
             acts: [
-              { does: "explain", at: 350, until: 2000 },
-              { does: "offer", at: 2500 },
+              { does: "explain", at: 350, until: 2000, paw: "left" },
+              { does: "offer", at: 2500, paw: "left" },
             ],
             has: ORDER_ON_CHEST,
             spot: { ...TIDEFIN_ON_DECK, x: 62 },
@@ -558,7 +558,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             ],
             // The smile stays stuck in place.
             moods: [
-              { at: 300, mood: "normal" },
+              { at: 300, mood: "proud" },
               { at: 2080, mood: "ashamed" },
             ],
             gazes: [{ at: 1430, gaze: "right" }, { at: 2080 }],
