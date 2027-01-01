@@ -53,10 +53,10 @@ it is filmed once more before it is shown.
 | 6     | 32–39  | locked | 11.8  | 12     | 31 Dec |
 | 7     | 40–43b | locked | 5     | 6      | 31 Dec |
 | 8     | 44–47  | locked | 7.5   | 8      | 30 Dec |
-| 9     | 48–52  | locked | 5.3   | 5      | 31 Dec |
-| 10    | 53–57  | locked | 5.5   | 7      | 31 Dec |
+| 9     | 48–52  | locked | 6.5   | 6      | 31 Dec |
+| 10    | 53–57  | locked | 6     | 8      | 31 Dec |
 | 11    | 58–62  | locked | 5     | 5      | 31 Dec |
-| 12    | 63–64  | again  | 4.7   | 7      |        |
+| 12    | 63–64  | locked | 5.7   | 8      | 31 Dec |
 
 What comes next (31 December, 10 AM PT): **the shadow mends.** The owner asked
 about Cindrake's shadow in 4 to 6, and the lead had the whole film swept by the
@@ -71,9 +71,10 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
    the leap and the throw as approved before, shadows and the far foot mended.
    7: opened for one thing, Pyranda's far foot in 40 and 41; locked anew the
    same day (the owner's yes, 8:07 PM PT).
-2. 12, 7, 11, 10, 9: the box's last place, all its foot on the marble (`BOX_LAST` in
+2. Locked anew (the owner's yes, 31 December, 8:53 PM PT; 11 waits for its last
+   check): 12, 11, 10, 9. The box's last place, all its foot on the marble (`BOX_LAST` in
    `kitchen-map.ts`; the owner's yes to it, 31 December). 12 carries the lamps' sound the owner chose: A2
-   (`plan/lamps-back.ts`). Then one line to the composer.
+   (`plan/lamps-back.ts`).
 3. 8: 45, 46 and 47, shadows only. To open in `locked-scenes.json` first.
 4. 5, 3, 2, 1: shadows, and the trembling lines in shots 1 and 6.
 
