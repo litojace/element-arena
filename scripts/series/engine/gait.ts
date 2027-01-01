@@ -133,6 +133,13 @@ const HIPS_GO = 0.45;
  *  thigh out from under the belly (check-cut-ends.mts). */
 const HIPS_MOST = 5.6;
 
+/** A hip goes over its foot, where the way starts or ends, from so many reaches
+ *  away on: at once as it lands, or for a soft leg little by little. */
+const OVER_FOOT = { all: 1, none: 1.16 } as const;
+const isOver = (off: number) => (Math.abs(off) <= OVER_FOOT.all ? 1 : 0);
+const comesOver = (off: number) =>
+  1 - ease(Math.abs(off), OVER_FOOT.all, OVER_FOOT.none);
+
 export interface Gait {
   legs: LegPose[];
   /** How far the body is over where it stands, in rig units: more than 0 in
@@ -197,21 +204,18 @@ export function gaitRound(
       toes = onToes(off) * aside,
       long = (at - x) / size,
       // (From the front the one that will be far is on the side it turns to.)
-      hipsOut = (which === "far" ? 1 : -1) * ahead * HIPS_OUT;
-    return {
-      leg: (which === "near") === ahead > 0 ? "legR" : "legL",
-      hip: {
-        x: mix(
+      hipsOut = (which === "far" ? 1 : -1) * ahead * HIPS_OUT,
+      hipAt = (over: number) =>
+        mix(
           hipsOut,
-          clamp(
-            long * mix(HIPS_GO, 1, still * (Math.abs(off) <= 1 ? 1 : 0)),
-            -HIPS_MOST,
-            HIPS_MOST,
-          ),
+          clamp(long * mix(HIPS_GO, 1, still * over), -HIPS_MOST, HIPS_MOST),
           aside,
         ),
-        y: HIPS.up - rise,
-      },
+      hip = hipAt(isOver(off));
+    return {
+      leg: (which === "near") === ahead > 0 ? "legR" : "legL",
+      hip: { x: hip, y: HIPS.up - rise },
+      hipEases: hipAt(comesOver(off)) - hip,
       foot: {
         x: long,
         y:

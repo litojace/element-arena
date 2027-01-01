@@ -15,7 +15,7 @@ import type { Swells } from "./one-line";
 export const STEP = 0.5;
 /** Over its body it ends under the sole, before the heel turns up: so far past
  *  the middle of that sole, toward the heel, and is whole up to there. */
-const SOLE = { whole: -8, ends: 1 } as const;
+const SOLE = { whole: -14, ends: -4 } as const;
 /** So far from there the other way its toes begin. */
 const TOES_BEGIN = 9;
 /** At its other end it has all its thickness no sooner than so far along. */

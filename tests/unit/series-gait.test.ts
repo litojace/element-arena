@@ -12,7 +12,8 @@ vi.stubGlobal(
     }
   },
 );
-const { gaitAt, runOver } = await import("../../scripts/series/engine/gait");
+const { gaitAt, runOver, stepsOver } =
+  await import("../../scripts/series/engine/gait");
 
 describe("steps", () => {
   it("short quick steps don't toss a body up", () => {
@@ -28,5 +29,18 @@ describe("steps", () => {
       expect(Math.abs(rises[i] - rises[i - 1]), `at frame ${i}`).toBeLessThan(
         1.5,
       );
+  });
+  it("a soft leg's hip never jumps as its foot lands", () => {
+    const way = stepsOver({ from: 0, to: 60, size: 1 }),
+      jumpsOf = (eased: boolean) => {
+        const hips = Array.from({ length: 241 }, (_, i) => {
+          const { legs } = gaitAt(way, { x: i / 4, y: 0, size: 1 }, "right"),
+            { hip, hipEases = 0 } = legs.find(({ near }) => near)!;
+          return hip.x + (eased ? hipEases : 0);
+        });
+        return hips.slice(1).map((x, i) => Math.abs(x - hips[i]));
+      };
+    expect(Math.max(...jumpsOf(false))).toBeGreaterThan(2);
+    expect(Math.max(...jumpsOf(true))).toBeLessThan(1.3);
   });
 });

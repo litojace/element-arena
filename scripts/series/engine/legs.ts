@@ -20,6 +20,9 @@ export interface LegPose {
   /** The hip, and the ankle in the middle of its foot, on its own body: in rig units from
    *  its foot's line, x to the picture's right. */
   hip: Point;
+  /** A soft leg's hip is so far along from there: it never jumps, as that one
+   *  does in under the body when the last foot lands (engine/gait.ts). */
+  hipEases?: number;
   foot: Point;
   /** Which way its knee goes, from the hip to the foot: 1 to the picture's
    *  left of a leg that hangs. */
@@ -66,11 +69,13 @@ function seatedAt(studio: Studio, p: Placed, { x, y }: Point): Point {
   const { bottom } = studio.figures.torso(p.id);
   return { x: x + bottom.x, y: y + bottom.y - GROUND };
 }
+const hipOf = ({ softLegs }: Studio, { hip, near, hipEases = 0 }: LegPose) =>
+  softLegs && near ? { ...hip, x: hip.x + hipEases } : hip;
 export function bendLeg(studio: Studio, p: Placed, pose: LegPose) {
   const at = (joint: Point) =>
     placeOf(studio, p, pose.seated ? seatedAt(studio, p, joint) : joint);
   const size = studio.sizeOf(p),
-    from = at(pose.hip),
+    from = at(hipOf(studio, pose)),
     sent = at(pose.foot);
   const { elbow, paw, goes } = twoBones(from, sent, REACH * size, pose.knee);
   const middle = { x: (from.x + paw.x) / 2, y: (from.y + paw.y) / 2 },
