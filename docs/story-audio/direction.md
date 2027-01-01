@@ -118,7 +118,7 @@ chỗ thích hợp"). They are real instruments, plucked and struck, never a voi
   a sad or ashamed face on it, or from a gentle face (but for a giggle and a
   shrug). A page whose light gesture is meant tenderly says `plain: "why"` in
   its sheet of sounds; one act says `sound: false`.
-- **Under what happens** (rung `light`), nothing that bites over 2.6 kHz, all in
+- **Under the bubbles' pop** (rung `light`), nothing that bites over 2.6 kHz, all in
   C's five notes, so none is sour beside a Keeper's.
 
 ## The stone that breaks

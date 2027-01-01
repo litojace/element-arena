@@ -26,8 +26,9 @@ export const RUNG_DB = {
   shake: -28.9,
   /** Everything else that happens. */
   effect: -31.4,
-  /** A gesture's cartoon sound: beside what happens, never before it. */
-  light: -33,
+  /** A gesture's cartoon sound: low notes, which a phone plays softer than
+   *  this says; in a comic it is well under the bubbles' pop. */
+  light: -30,
   /** What goes on and on (rain, a fountain): it is heard for longer. */
   steady: -37.4,
 } as const;

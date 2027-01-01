@@ -47,7 +47,7 @@ const VOICES: Partial<Record<GestureName, Voice | BeatVoice>> = {
   wave: { cue: "gestureWave", with: "beats", tune: [0, -3, 0] },
 };
 /** How much softer each beat is than the one before. */
-const BEAT_FADES = 0.85;
+const BEAT_FADES = 0.92;
 /** A beat that would meet another sound is left out; with fewer than this
  *  left it is no laugh any more. */
 const FEWEST_BEATS = 3;
