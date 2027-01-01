@@ -83,27 +83,36 @@
 
 /* The party over the Lobby's stage: its bar (faces, size, Leave party) and
    the name under each member. Leaving is red, on the bar's own ink. */
-:root[data-ui="poster"] .lobby-layer .lobby-party-bar {
+:root[data-ui="poster"] :is(.lobby-layer, .plaza-layer) .lobby-party-bar {
   border: 0;
   border-radius: 0;
   background: var(--ink);
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
   color: var(--paper);
 }
-:root[data-ui="poster"] .lobby-layer .lobby-party-bar button {
+:root[data-ui="poster"]
+  :is(.lobby-layer, .plaza-layer)
+  .lobby-party-bar
+  button {
   border-radius: 0;
   background: var(--ink);
   color: var(--hot);
 }
 /* Rejoin room and Leave party stand side by side: one width, the longer
    label's (owner, 28 Nov: neighbours match). */
-:root[data-ui="poster"] .lobby-layer .lobby-party-bar button {
+:root[data-ui="poster"]
+  :is(.lobby-layer, .plaza-layer)
+  .lobby-party-bar
+  button {
   justify-content: center;
   min-width: 11em;
 }
 /* The party (faces and size) opens the Party sheet: it reads as the bar's
    label, not as a third button beside Rejoin and Leave. */
-:root[data-ui="poster"] .lobby-layer .lobby-party-bar .lobby-party-open {
+:root[data-ui="poster"]
+  :is(.lobby-layer, .plaza-layer)
+  .lobby-party-bar
+  .lobby-party-open {
   min-width: 0;
   justify-content: flex-start;
   background: none;

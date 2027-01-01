@@ -1,0 +1,91 @@
+/* Your party at the Plaza (plaza/plaza-party.ts): where the party's bar
+   (party-bar.css), or Invite while you have none, stands in the HUD. Under
+   the player card on a computer and a tablet; on a phone Today has that
+   corner (plaza/plaza.css), so right beside it, above the walk stick's half
+   of the screen. */
+:root[data-ui="poster"] .plaza-layer .pz-party {
+  --party-x: var(--hud-x-l);
+  position: absolute;
+  left: var(--party-x);
+  top: var(--hud-row2);
+  z-index: 4;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-party {
+  /* Today's button: at least 52 px, as wide as its word. */
+  --party-x: calc(var(--hud-x-l) + 62px);
+}
+:root[data-ui="poster"] .plaza-layer .lobby-party-bar {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: max-content;
+  height: 48px;
+}
+:root[data-ui="poster"] .plaza-layer.phone .lobby-party-bar {
+  height: 44px;
+}
+/* A small chip on a phone: the row's middle is the event's. */
+:root[data-ui="poster"] .plaza-layer.phone .lobby-party-chip {
+  gap: 7px;
+  padding: 0 13px;
+  font-size: calc(14px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .plaza-layer.phone .lobby-party-chip .button-icon {
+  width: 20px;
+  height: 20px;
+}
+:root[data-ui="poster"] .plaza-layer.phone .lobby-party-face {
+  width: 22px;
+  height: 22px;
+  margin-left: -10px;
+}
+:root[data-ui="poster"] .plaza-layer.phone .lobby-party-face:first-child {
+  margin-left: 0;
+}
+/* Invite: a bare icon and its word, as Today and the Map are. */
+:root[data-ui="poster"] .plaza-layer .pz-party-invite {
+  min-width: 52px;
+  min-height: 52px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--bare-ink);
+  gap: 2px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-party-invite[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .plaza-layer .pz-party-invite > svg {
+  width: 32px;
+  height: 32px;
+  filter: var(--bare-icon-edge);
+}
+:root[data-ui="poster"] .plaza-layer .pz-party-invite > small {
+  color: var(--bare-ink);
+  font: 400 calc(12px * var(--text-scale, 1)) / 1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: var(--bare-word-edge);
+  white-space: nowrap;
+}
+/* Fishing has its own buttons, and Today's open list this place. */
+:root[data-ui="poster"]
+  .plaza-layer:is(.fishing, .phone.quests-open)
+  .pz-party {
+  display: none;
+}
+/* The keys are up on a phone: what is said takes the row's middle
+   (plaza/plaza.css, #toast). The chip keeps its icon and count; nobody is
+   invited in the middle of a tune. */
+:root[data-ui="poster"]
+  .plaza-layer.phone
+  .is-playing-notes
+  :is(
+    .lobby-party-bar:not(.is-open) .lobby-party-chip .lobby-party-faces,
+    .pz-party-invite
+  ) {
+  display: none;
+}

@@ -6,6 +6,13 @@ const lines: Lines<typeof storynotes> = {
   "storynotes.button": "音を鳴らす",
   "storynotes.close": "音をしまう",
   "storynotes.aria": "キーパーの音",
+  "storynotes.hearers": "聞こえる人",
+  "storynotes.hearers.party": "パーティー",
+  "storynotes.hearers.plaza": "プラザ全体",
+  "storynotes.hearers.solo":
+    "パーティーがないので、聞こえるのは自分だけ。練習し放題！",
+  "storynotes.setting": "ほかの人の音",
+  "storynotes.setting.note": "プラザの噴水でほかの人が鳴らす音を聞く",
   "storynotes.locked":
     "「{note}」は{name}の音。その章の最後のステージに勝つと借りられるよ。",
   "storynotes.locked.finale":

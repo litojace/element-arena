@@ -3,7 +3,7 @@
  * ticket (Party, Leave party) and folds again on a second tap, a tap anywhere
  * else or Esc (owner, 6 Dec: a tidier Lobby). One bar for every screen that
  * shows your party; each places it in its own stylesheet, and the look is
- * themes/poster/lobby-party-bar.css.
+ * themes/poster/party-bar.css.
  */
 import { t } from "../i18n";
 import { buttonIcon, iconLabel } from "../menu-icons";
@@ -16,6 +16,8 @@ export interface PartyFace {
   name: string;
   avatar: string | null;
   leader: boolean;
+  /** Not where you are: on the Plaza's bar, a member who isn't there. */
+  elsewhere?: boolean;
 }
 export interface PartyBarView {
   /** Members; 0: you have no party. */
@@ -36,7 +38,7 @@ export const partyBarMarkup = (screen: string) =>
   `<div class="lobby-party-bar" id="${screen}-party-bar" hidden><button type="button" class="lobby-party-chip" id="${screen}-party-chip" aria-expanded="false">${buttonIcon("friends")}<span class="lobby-party-faces" id="${screen}-party-chip-faces"></span><span class="lobby-party-chip-count" id="${screen}-party-chip-count"></span></button><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="${t("hub.party.bar.aria")}"><span class="lobby-party-faces" id="${screen}-party-faces"></span><span id="${screen}-party-size"></span><span class="lobby-party-count" id="${screen}-party-count" aria-hidden="true"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" data-lobby-action="leave-party" aria-label="${t("hub.party.leave")}" title="${t("hub.party.leave")}">${iconLabel("leave", t("hub.party.leave"))}</button></div>`;
 
 const faceMarkup = (f: PartyFace) =>
-  `<span class="lobby-party-face${f.leader ? " is-leader" : ""}" title="${f.leader ? t("hub.party.faceLeader", { name: esc(f.name) }) : esc(f.name)}">${avatarImage(f.avatar)}</span>`;
+  `<span class="lobby-party-face${f.leader ? " is-leader" : ""}${f.elsewhere ? " is-elsewhere" : ""}" title="${f.leader ? t("hub.party.faceLeader", { name: esc(f.name) }) : esc(f.name)}">${avatarImage(f.avatar)}</span>`;
 
 export interface PartyBar {
   readonly open: boolean;

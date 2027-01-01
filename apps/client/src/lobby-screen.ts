@@ -38,7 +38,7 @@ import {
   partyBar,
   partyBarMarkup,
   partyBarShows,
-  type PartyFace,
+  type PartyBarView,
 } from "./party/party-bar";
 import { openHubPanelNow } from "./ui/hub-panel";
 import { guideCard, guideStar, type GuideView } from "./getting-started";
@@ -367,14 +367,9 @@ export interface LobbyView {
   /** You lead a party of two or more: "♛ You" under your fighter. */
   leading?: boolean;
   /** Party size including you (0: no party). */
-  partySize: number;
-  /**
-   * The party is open to everyone in Rooms (docs/rooms.md): its bar shows
-   * even while you are alone in it, and says so.
-   */
-  partyListed?: boolean;
-  /** The party's members as themselves (avatars), for its bar. */
-  partyFaces?: readonly PartyFace[];
+  /** Your party on its bar: one open to everyone in Rooms (docs/rooms.md)
+   * shows even while you are alone in it. */
+  partyBar: PartyBarView;
   economy?: Economy;
   /** Today's daily gift is there to claim (on top of Missions). */
   giftWaiting?: boolean;
@@ -1462,7 +1457,7 @@ ${goldenTagMarkup()}
    */
   let lockKey = "";
   const syncLocks = (view: LobbyView) => {
-    const key = `${view.level}|${view.introRounds}|${view.partySize}`;
+    const key = `${view.level}|${view.introRounds}|${view.partyBar.size}`;
     if (key === lockKey) return;
     lockKey = key;
     level = view.level;
@@ -1716,8 +1711,8 @@ ${goldenTagMarkup()}
         row.dataset.count = String(count);
         // The rail folds while friends share the stage (and
         // while your party waits in Rooms: below).
-        layer.classList.toggle("is-folded", count > 1 || !!view.partyListed);
-        if (count < 2 && !view.partyListed) unfold(null);
+        layer.classList.toggle("is-folded", count > 1 || view.partyBar.listed);
+        if (count < 2 && !view.partyBar.listed) unfold(null);
         // A friend joining stirs the den.
         if (stageCount && count > stageCount) stirDen($("lobby-den"));
         stageCount = count;
@@ -1753,26 +1748,21 @@ ${goldenTagMarkup()}
       // (about 70 ms on a 4× slowed CPU, 15 Dec 2026).
       if (cameraDue && !cameraFrame && !layer.classList.contains("is-covered"))
         aimCamera();
-      const partyView = {
-        size: view.partySize,
-        listed: !!view.partyListed,
-        faces: view.partyFaces ?? [],
-      };
-      const partyShown = partyBarShows(partyView);
+      const partyShown = partyBarShows(view.partyBar);
       // A party of one open to everyone has the party's bar, so the Lobby
       // folds as for any party: the bar's corner is the folded slab's. Two
       // or more fold with the stage (above), whose glide and camera wait for
       // the friends' seats: turning it here as well re-aimed the camera in
       // the middle of a friend's entrance and cut it at its canvas's edge.
       if (
-        view.partySize < 2 &&
+        view.partyBar.size < 2 &&
         layer.classList.contains("is-folded") !== partyShown
       ) {
         layer.classList.toggle("is-folded", partyShown);
         if (!partyShown) unfold(null);
         aimCamera();
       }
-      party.update(partyView);
+      party.update(view.partyBar);
       // In place (ui/patch.ts): updates come often (friends online, the
       // economy) and the corner's bar stays as it is.
       // A new player's guide (getting-started.ts) takes the Journey's place
