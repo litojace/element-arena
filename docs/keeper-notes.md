@@ -189,9 +189,9 @@ What a key says:
 | Not won yet            | A clouded orb with a lock, its color only in its edge                    |
 | Resting                | Your orbs go dim while the server lets no more through (`press-pace.ts`) |
 
-A few stars twinkle. They are three pictures that each fade as a whole, so the
-phone redraws nothing; on Low and with Reduce motion they stand still, and
-nothing else is left out.
+A few stars twinkle four times as the keys open, then stand still. They are
+three pictures that each fade as a whole, so the phone redraws nothing; on Low
+and with Reduce motion they don't twinkle, and nothing else is left out.
 
 Each key is 44 px wide to a finger and 48 tall. A finger on a key plays it, so
 it can't also start to walk. The keys leave the left thumb its corner, at least

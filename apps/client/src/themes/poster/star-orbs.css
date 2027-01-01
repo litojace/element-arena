@@ -58,7 +58,9 @@
   .sk-twinkle {
     fill: white;
     pointer-events: none;
-    animation: sky-twinkle 4.2s ease-in-out infinite;
+    /* A few slow breaths as the keys open, then still: what never stops needs
+       the owner's leave (tests/unit/ui-theme.test.ts). */
+    animation: sky-twinkle 4.2s ease-in-out 4;
   }
   .sk-twinkle + .sk-twinkle {
     animation-duration: 5.4s;
