@@ -431,15 +431,14 @@ Choosing them:
   `nod`, `think`), a little later, never everybody at once. About 0.4 s of rest
   comes before the next.
 - **Look, act, rest.** The face goes first by itself, then head, body, upper
-  arm and forearm.
-  The tail sets off last, swings on for half a second and rests, and never
-  comes lower than it hangs as the champion stands (`animation/tail-act.ts`).
-- **A head turns behind shut eyes**, whoever's it is, acting or not, and a
-  spin is one blink (`acting/turn-lids.ts`).
+  arm and forearm, and the tail last.
   Once there it holds about 0.4 s, eases to a softer pose, and the weight
   shifts once to each side (`acting/rest.ts`); the still, and Reduce motion,
   show the softer one. So a gesture's numbers are its biggest moment: on a
   phone a paw has to come out past the body to be seen at all.
+- **A tail on the ground stays on it.** It swings on for half a second after
+  the body and rests, and no gesture has it lower than it hangs as the champion
+  stands (`animation/tail-act.ts`).
 - **Pride smiles.** `proud` and `hips` bring the `proud` face (brows up, a
   closed smile), a dare the `keen` one (brows down, a smile on one side).
   `determined` is for stern words only: give the actor that mood itself.
