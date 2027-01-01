@@ -175,3 +175,26 @@ it("its fire lies between the drake's two halves, however near a block is", () =
       expect(fire, at).toBeLessThan((before as any).depth);
     }
 });
+
+it("covers nobody as it goes up, with the drake's tail hanging under it", () => {
+  // At its foot, a little behind it: where the tail passes last.
+  const fighter = { x: zone.x + 20, y: zone.y - 10 };
+  let drawn = 0;
+  for (let left = 0.3; left > 0; left -= 0.01) {
+    const { scene, graphics } = fakeScene({ held: true }),
+      fx = fxFor(scene);
+    fx.setOccluders([], fighterDepth);
+    vi.spyOn(fx, "fighters").mockImplementation(function* () {
+      yield fighter as any;
+    });
+    vi.mocked(drake.fireDrake).mockClear();
+    SUNFIRE_PILLAR.zone(graphics(), zone, 1 - left, 1000);
+    for (const [layer] of vi.mocked(drake.fireDrake).mock.calls) {
+      drawn++;
+      expect((layer as any).depth, `${left.toFixed(2)} left`).toBeLessThan(
+        fighterDepth(fighter.y),
+      );
+    }
+  }
+  expect(drawn).toBeGreaterThan(0);
+});

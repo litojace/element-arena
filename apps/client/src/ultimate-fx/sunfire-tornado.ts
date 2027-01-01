@@ -214,8 +214,10 @@ export function sunfireTornado(
     foot = footOf({ y, radius: r }),
     end = tip + risen * (foot - top),
     half = r * HEAVY.crown * 0.8,
+    // Gone up, the drake's tail still hangs under the funnel's end.
+    bottom = drake ? foot : foot - end,
     stands = standHidingNoOne(fx.fighters(), foot, {
-      ...{ left: x - half, right: x + half, top, bottom: foot - end },
+      ...{ left: x - half, right: x + half, top, bottom },
     }),
     before = fx.stand(stands),
     behind = fx.stand(stands - STAND_STEP),
