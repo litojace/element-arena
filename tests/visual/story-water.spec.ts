@@ -3,21 +3,37 @@ import { openComic } from "./comic-reading";
 
 /*
  * Water that moves by itself in a comic's panel (story/comic/water/): the
- * great wave of chapter 2 runs in behind Tidefin and comes down in front.
+ * great wave of chapter 2 runs in behind Tidefin and comes down in front;
+ * other waves stand, their water climbing, till the page is left or they
+ * freeze.
  */
 
 const PHONE = { width: 852, height: 393, phone: true } as const;
 const LANDS = 3100;
 
-/** Read on to the page of the great wave, each page finished by a tap. */
-async function toTheWave(page: Page) {
+/** Read on to the page `id`, each page before it finished by a tap. */
+async function readTo(page: Page, id: string) {
   const comic = page.locator(".story-comic");
   await expect(async () => {
-    if ((await comic.getAttribute("data-page")) !== "the-wave")
+    if ((await comic.getAttribute("data-page")) !== id)
       await page.locator(".story-comic .sc-next").click();
-    expect(await comic.getAttribute("data-page")).toBe("the-wave");
+    expect(await comic.getAttribute("data-page")).toBe(id);
   }).toPass({ timeout: 60_000 });
 }
+const toTheWave = (page: Page) => readTo(page, "the-wave");
+
+/** What is drawn on the panel's one wave now, and how much of it shows. */
+const drawn = (page: Page) =>
+  page.evaluate(() => {
+    const node = document.querySelector<HTMLElement>(
+      ".sc-page.is-current .sc-water",
+    )!;
+    const canvas = node.querySelector("canvas")!;
+    let shows = 1;
+    for (let at: HTMLElement | null = node; at; at = at.parentElement)
+      shows *= Number(getComputedStyle(at).opacity);
+    return { picture: canvas.toDataURL(), shows };
+  });
 
 /** The panel's water, what shows of it: on the ground (the sheet that runs
  *  ahead, the sand it wets), the wave behind the cast, the splash in front. */
@@ -155,5 +171,78 @@ test("nothing is fetched or decoded while the wave plays", async ({
   expect(made.fetched).toEqual([]);
   expect(made.bitmaps).toBe(0);
   expect(made.drawn).toBeGreaterThan(20);
+  await context.close();
+});
+
+test("a splash is not there before its moment", async ({ browser }) => {
+  const { context, page, errors } = await openComic(
+    browser,
+    "ch2.idol",
+    "en",
+    PHONE,
+  );
+  const UP = 560;
+  await at(page, 100);
+  expect((await drawn(page)).shows, "as the page opens").toBe(0);
+  await at(page, UP - 20);
+  expect((await drawn(page)).shows, "right before it").toBe(0);
+  await at(page, UP + 500);
+  expect((await drawn(page)).shows, "up").toBe(1);
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+test("a wave stands moving, and stops as it freezes", async ({ browser }) => {
+  const { context, page, errors } = await openComic(
+    browser,
+    "ch2.slide",
+    "en",
+    PHONE,
+  );
+  const FREEZES = 1100;
+  await at(page, 400);
+  const rising = await drawn(page);
+  await at(page, 800);
+  const standing = await drawn(page);
+  expect(standing.shows).toBe(1);
+  expect(standing.picture).not.toBe(rising.picture);
+  await at(page, FREEZES);
+  const frozen = await drawn(page);
+  await at(page, FREEZES + 400);
+  const under = await drawn(page);
+  expect(under, "stopped where it was, as the ice comes over it").toEqual(
+    frozen,
+  );
+  await at(page, FREEZES + 750);
+  const going = await drawn(page);
+  expect(going.picture).toBe(frozen.picture);
+  expect(going.shows, "under the ice").toBeLessThan(1);
+  await at(page, FREEZES + 1100);
+  expect((await drawn(page)).shows).toBe(0);
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+test("a standing wave goes on after a tap has finished its panel", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(browser, "ch2.wreck", "en", PHONE);
+  await readTo(page, "riding-it");
+  await page.locator(".story-comic .sc-next").click();
+  await expect.poll(async () => (await drawn(page)).shows).toBe(1);
+  const { picture } = await drawn(page);
+  await expect.poll(async () => (await drawn(page)).picture).not.toBe(picture);
+  await context.close();
+});
+
+test("with Reduce motion a wave is one still drawing", async ({ browser }) => {
+  const { context, page } = await openComic(browser, "ch2.wreck", "en", PHONE, {
+    saved: { "ea-reduce-motion": "on" },
+  });
+  await readTo(page, "riding-it");
+  await expect.poll(async () => (await drawn(page)).shows).toBe(1);
+  const { picture } = await drawn(page);
+  await page.waitForTimeout(600);
+  expect((await drawn(page)).picture).toBe(picture);
   await context.close();
 });

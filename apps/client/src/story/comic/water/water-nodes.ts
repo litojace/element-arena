@@ -159,6 +159,7 @@ export function waterNodes(
   const { x, bottom, lands, stops = Infinity, size = 1 } = water;
   const { map } = sheet;
   const { from: begins } = spanOf(map);
+  const wave = Math.min(...map.clips.map((clip) => spanOfClip(clip).from));
   const strips = front ? [] : map.ground;
   const clips = map.clips.filter(
     (clip) => (water.front ?? clip.front) === front,
@@ -172,7 +173,8 @@ export function waterNodes(
     ...clips.map((clip) => ({
       ...clipCanvas(clip, sheet, water.wash),
       ...spanOfClip(clip),
-      layer: clip.front ? " is-front" : "",
+      // (In front of the cast, a wave goes on that stood behind it.)
+      layer: spanOfClip(clip).from > wave ? " takes-over" : "",
     })),
   ].map(({ canvas, show, from, to, layer }) => {
     const endless = to === Infinity;

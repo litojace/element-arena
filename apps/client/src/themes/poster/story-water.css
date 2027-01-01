@@ -18,9 +18,9 @@
   transform: scaleX(-1);
 }
 /* The water reads its clock off this one (water-nodes.ts). It comes up out
-   of the horizon, never all at once; in front it takes over from the wave
-   that stood behind, with no gap. */
-:root[data-ui="poster"] .story-comic .sc-water.is-front {
+   of the horizon, never all at once; what takes over from a wave that stood
+   behind the cast does so with no gap. */
+:root[data-ui="poster"] .story-comic .sc-water.takes-over {
   --comes-up: 1;
 }
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-water {
