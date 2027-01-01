@@ -74,7 +74,7 @@
     ]
   },
   "column_top": {
-    "inputs": "9950b861f79f06b1326cbd22334e66be92980c4acc81f5c05eb2dbeb0ab4fd58",
+    "inputs": "d602fc7ad69e7ea1fb2a55e7e6c4efaf3eb95a6d2c1146eb1d89f5ae4da2ee4a",
     "scripts": [
       "scripts/comic-blender/camp/things.py",
       "scripts/comic-blender/column_top/__init__.py",
@@ -215,7 +215,7 @@
     ]
   },
   "dusk_well": {
-    "inputs": "d0ebcf55e1436c544d8409ed2fe317864666a97e31774af16f49588514f1eddc",
+    "inputs": "0b60b20e1a2c8434b543c6ae74f533d8225ab0cc977841aa689003fe9da74e3f",
     "scripts": [
       "scripts/comic-blender/dusk_well/__init__.py",
       "scripts/comic-blender/dusk_well/air.py",
@@ -524,6 +524,26 @@
       "shallows-wreck"
     ]
   },
+  "sheep_gate": {
+    "inputs": "df270b9c35123c86bbe2cde421e4b2a1e90ed648c63c5f2180cb0cb5f3b28118",
+    "scripts": [
+      "scripts/comic-blender/sheep_gate/__init__.py",
+      "scripts/comic-blender/sheep_gate/air.py",
+      "scripts/comic-blender/sheep_gate/far.py",
+      "scripts/comic-blender/sheep_gate/mid.py",
+      "scripts/comic-blender/sheep_gate/pictures.py",
+      "scripts/comic-blender/sheep_gate/views.py",
+      "scripts/comic-blender/trails_end/air.py",
+      "scripts/comic-blender/trails_end/ground.py",
+      "scripts/comic-blender/trails_end/things.py"
+    ],
+    "pictures": [
+      "sheep-gate-far",
+      "sheep-gate-far-soft",
+      "sheep-gate-mid",
+      "sheep-gate-mid-soft"
+    ]
+  },
   "sheep_road": {
     "inputs": "1ffcde903bc02e06e1cf8e901010f24ec83ccf15e84b847dbd91c90e74cdfa04",
     "scripts": [
@@ -580,7 +600,7 @@
     ]
   },
   "square": {
-    "inputs": "64a7a27ecd01696c96f75c587cd9d02b795af93cd125f2f197560d0c6f52f23a",
+    "inputs": "c2ddba0bf126295602fc850a3746c589e65c1f0b95009741280a74ebd2e1add3",
     "scripts": [
       "scripts/comic-blender/square/__init__.py",
       "scripts/comic-blender/square/air.py",
@@ -632,7 +652,7 @@
     ]
   },
   "trails_end": {
-    "inputs": "b13eeb49b93ba7e6e4a8aa4cd744a8560446b52473908f3f1e12c75a57264a35",
+    "inputs": "d9ecca0688d8c21e227a8e1c345dd106bae953efb6592d1e5895ffda821daacd",
     "scripts": [
       "scripts/comic-blender/trails_end/__init__.py",
       "scripts/comic-blender/trails_end/air.py",
@@ -658,7 +678,7 @@
     ]
   },
   "vale_night": {
-    "inputs": "998d9a30c45e99bbf8a4a38924254c61244d82310efb661bd0c229755a0b1b22",
+    "inputs": "4fdf99757628a419019915b4f803ff6edd5aee470edc1ab93d141af2682ae330",
     "scripts": [
       "scripts/comic-blender/arena/air.py",
       "scripts/comic-blender/trails_end/air.py",
@@ -698,7 +718,7 @@
     ]
   },
   "well": {
-    "inputs": "51044039446a8b21beb8cb7ff61fa642600c836a6e5bc6d386a797f7a50244f8",
+    "inputs": "8ffa113434ccddbe40844a50b24a6c2f94cfeff4a066c8e66d0a39898040dcb6",
     "scripts": [
       "scripts/comic-blender/arena/air.py",
       "scripts/comic-blender/trails_end/air.py",

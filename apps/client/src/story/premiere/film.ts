@@ -414,7 +414,7 @@ const SUSPECT: ComicPanel = {
       ],
       acts: [{ does: "hips", at: LOOKS.you, until: LOOKS.away - 100 }],
       turns: [{ at: LOOKS.away + 70, facing: "right" }],
-      spot: { x: 57, bottom: -23, height: 84 },
+      spot: { x: 59, bottom: -23, height: 84 },
     },
   ],
   caption: "storyintro.film.sheep",
