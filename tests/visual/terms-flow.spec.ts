@@ -162,7 +162,7 @@ test("no to the Terms: the account can be deleted from the panel", async ({
   await expect(page.locator(".auth-panel")).toBeVisible();
   expect(
     await page.evaluate(() => (window as any).__suspended.deletes),
-  ).toEqual([{ confirm: true }]);
+  ).toEqual([{ confirm: true, coinsLost: false }]);
   expect(await yes(page)).toEqual([]);
 });
 

@@ -24,6 +24,8 @@ import type {
   SpireWeeklyReceipt,
 } from "../../../packages/shared/src/spire-weekly.js";
 import { z } from "zod";
+import { ACCOUNT_PURCHASES_API } from "../../../packages/shared/src/account-purchases.js";
+import { accountPurchases, refuseUntold } from "./iap/account-purchases.js";
 import { FIGHTER_IDS } from "../../../packages/shared/src/index.js";
 import {
   DAILY_MISSION_COUNT,
@@ -214,6 +216,9 @@ export interface AccountProvider {
    * have been told.
    */
   ownsPurchases?(playerId: string): Promise<boolean>;
+  /** Bought a coin pack, not refunded (migration 20270101140000; service
+   * role): said before such an account is deleted too. */
+  boughtCoins?(playerId: string): Promise<boolean>;
 }
 /** One kept message between friends, as the database returns it. */
 export interface StoredFriendMessage {
@@ -333,6 +338,12 @@ export function createAccountProvider(): AccountProvider {
     return createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+  };
+  /** A yes or no about a player, from a function of the service role's. */
+  const adminSays = async (fn: string, playerId: string) => {
+    const r = await admin().rpc(fn, { p_player: playerId });
+    if (r.error) throw new Error(r.error.message);
+    return r.data === true;
   };
   return {
     social: supabaseSocialStore(),
@@ -502,13 +513,8 @@ export function createAccountProvider(): AccountProvider {
           out[row.name] = row.color;
       return out;
     },
-    async ownsPurchases(playerId) {
-      const r = await admin().rpc("arena_iap_founder_owned", {
-        p_player: playerId,
-      });
-      if (r.error) throw new Error(r.error.message);
-      return r.data === true;
-    },
+    ownsPurchases: (playerId) => adminSays("arena_iap_founder_owned", playerId),
+    boughtCoins: (playerId) => adminSays("arena_iap_coins_bought", playerId),
     async stickerPacks(playerId) {
       const r = await admin().rpc("arena_sticker_packs", {
         p_player: playerId,
@@ -1150,6 +1156,13 @@ export function installAccountRoutes(
       res.json({ ok: true });
     }),
   );
+  // What you bought for real money, for the warning on the form below.
+  app.get(
+    ACCOUNT_PURCHASES_API,
+    route(false, async (_req, res, _token, account) => {
+      res.json(await accountPurchases(provider, account.id));
+    }),
+  );
   // Delete your own account (App Store 5.1.1(v), migration 109). The
   // database removes the login and everything that belongs to it; open
   // games drop the player once their login no longer checks out. A kept
@@ -1161,17 +1174,13 @@ export function installAccountRoutes(
     route(
       false,
       async (req, res, token, account) => {
-        const { purchasesLost } = deleteMyAccountSchema.parse(req.body);
+        const told = deleteMyAccountSchema.parse(req.body);
         if (account.isAdmin)
           throw new AccountError(
             403,
             "Administrators cannot delete their own account here.",
           );
-        if (!purchasesLost && (await ownsPurchasesSafely(account.id)))
-          throw new AccountError(
-            409,
-            "This account owns the Founder pack. Deleting it loses the pack and everything in it for good, and the store can't restore it to a new account.",
-          );
+        refuseUntold(await accountPurchases(provider, account.id), told);
         const appleRevoked = await revokeAppleFor(account.id);
         const photo = await provider.photos?.pathOf(account.id);
         await provider.rpc(token, "arena_delete_my_account", {});
@@ -1183,18 +1192,6 @@ export function installAccountRoutes(
       { suspendedToo: true },
     ),
   );
-  /** A database that can't say counts as no purchases: deletion is the player's right. */
-  async function ownsPurchasesSafely(playerId: string) {
-    try {
-      return (await provider.ownsPurchases?.(playerId)) ?? false;
-    } catch (error) {
-      console.warn(
-        "[iap] couldn't check purchases before a deletion:",
-        error instanceof Error ? error.message : error,
-      );
-      return false;
-    }
-  }
   async function revokeAppleFor(playerId: string) {
     const cfg = appleConfig();
     if (!cfg || !provider.apple) return false;
