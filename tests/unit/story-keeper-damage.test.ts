@@ -75,10 +75,11 @@ describe("a Keeper's own damage", () => {
     const numbers = Object.fromEntries(
       Object.entries(STORY_KEEPERS).map(([boss, k]) => [boss, k!.damage]),
     );
-    // Measured (scripts/balance/story-stages.ts). On the trail only Inkpurr
-    // hits harder; its Encore stays as it was.
+    // Measured (scripts/balance/story-stages.ts). On the trail
+    // Cragmuff, the first, hits softer and Inkpurr harder; every Encore stays
+    // as it was.
     expect(numbers).toEqual({
-      grumblecrag: undefined,
+      grumblecrag: { trail: 0.75, encore: 1 },
       tidewyrm: { trail: 1, encore: 1.5 },
       gloomshade: { trail: 1.6, encore: 1.6 },
       somnara: { trail: 1, encore: 1.9 },
