@@ -926,3 +926,11 @@ What held in the first look:
 - `one_picture.py`: only 12.467 and 12.500, the same as in the approved take. Sound not listened to.
 
 **Scenes 4 and 6 are locked on the owner's yes (Dec 31, PT).** New wishes go to the next episode's notes. Next: 12, 7 (the far foot in 40 and 41 only), 11, 10, 9.
+
+## Scenes 12 and 7, beside their approved takes (Dec 31, PT; `6559abad9`): yes to both, one "could" in 12
+
+Sound not listened to.
+
+- **Scene 12: yes for the picture.** The box stands as in the still the owner approved (`ask-12-box.jpg`), all of it on the marble: its near corner ends above the front edge's line in 63, through the way in (3.6–4.3) and in 64. Mossloth, leaf, ink, cake, paper box and the other three are the approved ones, a soft shadow under the feet. `one_picture.py`: no find.
+- **Could, and worth doing, 64: Mossloth's ear touches the box's edge at each breath.** The strip of marble between them is at most 9 px wide and is gone three times, for about half a second each: 5.3–5.8, 8.3–8.8, 10.1–10.5. In the approved take the ear lay clearly over the box. On the still one can't see it; in a picture that stands for eight seconds it reads as nudging. About 10 px more to the right (at 1080 wide); the paper box leaves room. The same place then in 9 to 11.
+- **Scene 7: yes for the picture.** Pyranda's far foot now ends higher than the near one in 40 and 41, the line of the tail between them as it was, the shadow under both soles, no jump at the cut (3.80–3.83). Only 0.00–6.23 differs; from 42 on nothing. Faces, box, flame and Mossloth at every eighth picture: the same. The 1 px at ears and flames can't be seen at 2x. `one_picture.py`: 7.033 as in the approved take.
