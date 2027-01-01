@@ -15,16 +15,17 @@ const OVER_ARMS = 'data-over="arms"';
  * both arms down it shows nothing new, and the rig leaves it out.
  */
 export const ONLY_RAISED = 'data-over="raised-arm"';
+export const isOnlyRaised = (svg: string) => svg.includes(ONLY_RAISED);
 /** What a costume draws on a layer (skins/tailored/wear.ts). */
 const DRESSED = "skin-tailored";
 
 /**
  * A strap on the torso from the front. A raised arm lies over the torso and
  * would cut it, so its end over the shoulder (inside the path `end`) is there
- * once more, for `overRaisedArms`.
+ * once more, for `overRaisedArms`, with no outline of its own, as on the torso.
  */
 export const overShoulder = (k: Kit, strap: string, end: string) =>
-  `${strap}<g ${OVER_ARMS}>${k.cut(strap, end)}</g>`;
+  `${strap}<g ${OVER_ARMS} stroke="none">${k.cut(strap, end)}</g>`;
 
 const without = (art: string, pieces: readonly string[]) =>
   pieces.reduce((left, piece) => left.replace(piece, () => ""), art);
@@ -54,6 +55,9 @@ export function overRaisedArms(layers: Layers) {
   if (straps.length) layers.body = without(body, straps);
   if (!pieces.length) return;
   const worn = layers.shoulder ?? "",
-    only = drawsSomething(worn) ? "" : `${ONLY_RAISED} `;
+    stays = !drawsSomething(worn),
+    only = stays ? `${ONLY_RAISED} ` : "";
+  // (A layer with a garment on it is always shown: the stones are on it alone.)
+  if (!stays) layers.body = without(layers.body ?? "", pieces);
   layers.shoulder = `<g ${only}transform="${proportion("body")}">${pieces.join("")}</g>${worn}`;
 }

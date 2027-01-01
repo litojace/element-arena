@@ -403,7 +403,7 @@ const STRAP = {
   up: "M74 108Q100 134 138 150",
 } satisfies Record<RedesignView, string>;
 /** Its end over the shoulder, from the front. */
-const STRAP_END = "M90 96H142V142H90Z";
+const STRAP_END = "M105 96H140V136H105Z";
 const buckle = (k: Kit, t: Tones) =>
   path(
     "M94.7 131.3L102.2 126.6L107.3 134.7L99.8 139.4Z",

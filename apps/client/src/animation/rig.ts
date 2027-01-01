@@ -66,7 +66,6 @@ import {
 import { CastLightImages } from "./cast-light-images";
 import { mirroredArt } from "./mirrored-art";
 import { emptyArt } from "./empty-art";
-import { isOnlyRaised } from "./only-raised";
 import {
   loadRigTextures,
   showCopy,
@@ -95,6 +94,7 @@ import {
   raisedArt,
   wornLayers,
   hungOverTail,
+  onlyRaised,
   holdsUp,
   earsOverHat,
   putAwayKey,
@@ -379,6 +379,21 @@ const nextBlink = (now: number) => now + 3000 + Math.random() * 4000;
 const BLINKS_APART = 1500;
 /** When one just come on screen first tilts its head. */
 const firstTilt = (now: number) => now + 4000 + Math.random() * 3000;
+/** Carries a part with the torso as it leans and breathes; `still` leaves the
+ *  breath out. */
+function rideOn(
+  body: Phaser.GameObjects.Image,
+  part: Phaser.GameObjects.Image,
+  still = false,
+) {
+  const cos = Math.cos(body.rotation),
+    sin = Math.sin(body.rotation),
+    dx = ((part.x - body.x) * (still ? 0.5 : body.scaleX)) / 0.5,
+    dy = ((part.y - body.y) * (still ? 0.5 : body.scaleY)) / 0.5;
+  part.setPosition(body.x + dx * cos - dy * sin, body.y + dx * sin + dy * cos);
+  part.rotation += body.rotation;
+}
+
 /** A fighter not drawn for this long comes on screen anew. */
 const UNSEEN_MS = 1000;
 
@@ -811,14 +826,14 @@ export class FighterRig {
       origin = lent ? undefined : artOrigins.get(own);
     showTexture(image, lent?.key ?? own, origin ?? [originX, originY], !!lent);
   }
-  /** A layer over a raised arm, while neither is (only-raised.ts). */
+  /** Whether its shoulder layer is the torso's own strap or stone again. */
+  private strapAgain(dir: Facing) {
+    return onlyRaised.has(rigKey(this.character, dir, "shoulder", this.suffix));
+  }
+  /** That layer, while neither arm is raised. */
   private unneeded(dir: Facing, part: Part) {
-    return (
-      part === "shoulder" &&
-      !this.raised.armL &&
-      !this.raised.armR &&
-      isOnlyRaised(rigKey(this.character, dir, part, this.suffix))
-    );
+    const { armL, armR } = this.raised;
+    return part === "shoulder" && !armL && !armR && this.strapAgain(dir);
   }
   /** A face's eyes, and the head with its mouth. */
   private showFace(
@@ -1968,21 +1983,16 @@ export class FighterRig {
     // Carry complete side/rear parts with the torso. Their own shoulder/hip
     // pivots remain independent, including the hidden overlap at each joint.
     if (dir !== "down") {
-      const cos = Math.cos(body.rotation),
-        sin = Math.sin(body.rotation),
-        // Standing or walking, a breath fills the chest: the feet stay put.
-        stands = !floats && (state === "idle" || moving);
-      for (const [part, image] of this.images) {
-        if (part === "body") continue;
-        const still = stands && (part === "legL" || part === "legR"),
-          dx = ((image.x - body.x) * (still ? 0.5 : body.scaleX)) / 0.5,
-          dy = ((image.y - body.y) * (still ? 0.5 : body.scaleY)) / 0.5;
-        image.setPosition(
-          body.x + dx * cos - dy * sin,
-          body.y + dx * sin + dy * cos,
-        );
-        image.rotation += body.rotation;
-      }
+      // Standing or walking, a breath fills the chest: the feet stay put.
+      const stands = !floats && (state === "idle" || moving);
+      for (const [part, image] of this.images)
+        if (part !== "body")
+          rideOn(body, image, stands && (part === "legL" || part === "legR"));
+    } else if (this.strapAgain(dir)) {
+      // Over the strap on the torso, to the pixel.
+      const strap = this.images.get("shoulder")!;
+      rideOn(body, strap);
+      strap.setScale(body.scaleX, body.scaleY).setRotation(body.rotation);
     }
     this.carriedRotation = dir === "down" ? 0 : body.rotation;
     if (pose.acting)

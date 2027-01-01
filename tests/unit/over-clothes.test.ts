@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import {
-  ONLY_RAISED,
+  isOnlyRaised,
   OVER_CLOTHES,
 } from "../../apps/client/src/champion-redesign/over-clothes";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
@@ -45,10 +45,17 @@ describe("the stones on Terradon's shoulders", () => {
   it.each(skins.map((s) => s.id))(
     "sit in %s where its own look has them",
     (skin) => {
-      for (const part of ["body", "shoulder"] as const) {
-        expect(placed(part, "down"), part).toHaveLength(1);
-        expect(placed(part, "down", skin), part).toEqual(placed(part, "down"));
-      }
+      expect(placed("shoulder", "down")).toHaveLength(1);
+      expect(placed("shoulder", "down", skin)).toEqual(
+        placed("shoulder", "down"),
+      );
+      // On the torso too, unless the layer over it is always shown.
+      const { shoulder } = creatureLayers("terradon", "down", "normal", {
+        skin,
+      }).layers;
+      expect(placed("body", "down", skin)).toEqual(
+        isOnlyRaised(shoulder) ? placed("body", "down") : null,
+      );
     },
   );
   it("sit so in profile too, over the Astral Court's mantle", () => {
@@ -68,10 +75,10 @@ describe.each(["tidefin", "pyranda"] as const)("the strap of %s", (id) => {
       .shoulder;
 
   it("is there again over a raised arm, from the front", () => {
-    expect(shoulder("down")).toContain(ONLY_RAISED);
-    expect(shoulder("up")).not.toContain(ONLY_RAISED);
+    expect(isOnlyRaised(shoulder("down"))).toBe(true);
+    expect(isOnlyRaised(shoulder("up"))).toBe(false);
   });
   it("stays under what it wears", () => {
-    expect(shoulder("down", `${id}-moonlit-tea`)).not.toContain(ONLY_RAISED);
+    expect(isOnlyRaised(shoulder("down", `${id}-moonlit-tea`))).toBe(false);
   });
 });
