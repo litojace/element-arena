@@ -1,10 +1,10 @@
 # Courts modeled in Blender
 
 A duel court can be a scene modeled and lit in Blender, painted over in the
-game's look, and drawn by the game from pictures. Sandstorm Canyon is the
-first (31 Dec 2026). What a match plays on doesn't change: the layout, the
-cover's solid footprints, the camera and every rule come from
-`packages/shared`, and the model is built from those numbers.
+game's look, and drawn by the game from pictures. Sandstorm Canyon was the
+first (31 Dec 2026), Crystal Hollow the second. What a match plays on doesn't
+change: the layout, the cover's solid footprints, the camera and every rule
+come from `packages/shared`, and the model is built from those numbers.
 
 ## Making one
 

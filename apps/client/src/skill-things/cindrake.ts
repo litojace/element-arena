@@ -1,7 +1,5 @@
 /** Cindrake's skills, each as its fight draws it (skill-fx/cindrake). */
-import { fireDrake } from "../ultimate-fx/fire-drake";
 import { egg, sign } from "./emblems";
-import { fought } from "./fight-pen";
 import type { Thing } from "./kit";
 import {
   at,
@@ -12,6 +10,8 @@ import {
   lin,
   path,
   sky,
+  stroke,
+  within,
   type Point,
 } from "./paint";
 
@@ -179,21 +179,76 @@ const plate = (d: string) =>
 const LAVA =
   `<ellipse cx="32" cy="52" rx="25" ry="8.500" fill="${GOLD}" stroke="${EDGE}" stroke-width="1.8"/>` +
   `<ellipse cx="32" cy="52" rx="22" ry="6.800" fill="${lin([BODY, DEEP])}"/>`;
-/** The column of fire, down out of the sky and wide at its foot. */
-const PILLAR = blaze(
-  "M23 -4C21 6 25 12 23 22C22 30 17 35 14 41C13 38 12 37 11 36C9 44 11 54 32 56C53 54 55 44 53 37C52 39 51 40 50 41C47 35 42 31 42 22C42 13 45 6 42 -4Z",
-  "M27 -4C25 7 29 13 27 23C26 32 20 37 20 45C20 51 26 53 33 53C40 53 45 50 44 44C43 38 38 32 38 23C38 13 41 7 38 -4Z",
-  "M31 -4C30 7 32 14 31 23C30 33 25 38 26 45C27 49 30 50 33 50C37 50 39 47 38 43C37 38 35 32 35 23C35 13 36 7 35 -4Z",
-);
-/** Where the drake winds round the pillar. */
-const COILS = {
-  x: 0,
-  foot: 62,
-  top: -105,
-  round: 60,
-  turns: 2.18,
-  start: 4.009,
+/** The tornado of its fight: wide above and narrow over its foot, tongues of
+ * fire torn off both its sides and its rim. */
+const TORNADO_EDGE =
+  "M19 53C22.500 50 24.500 47 24 43C19.500 43 15.500 40 13.500 34.500C16.500 36.800 19.500 37 21.500 34.800" +
+  "C15 34 9 29.500 6 21.500C9.500 25 13.500 25.500 16 23.200C10.500 20.500 6.500 15 6.500 7.500C9 11.500 12 13 14.800 12" +
+  "C14 8.500 15 5.500 18.500 2.500C18.500 6.500 20.500 9 23.800 9C24 5 26.500 2 31 0C30 4 32 7.500 35.800 8C36.800 5 39.500 3 44 2.500" +
+  "C42 6 43 9.500 46.300 11C50 10 53.500 8 56.500 4C57.500 12 54.500 18.500 49 22C52.500 22.500 56 21 59 17C58.500 26 52.500 32.500 44.500 34" +
+  "C47.500 35.200 50.500 34.500 53.500 32C51.500 38.500 46.500 42.500 40.500 43C40 47 42 50.500 46 53C41 57.500 24 57.500 19 53Z";
+/** Its middle and half its width at a height of the tile. */
+const stormAt = (y: number) => {
+  const up = Math.min(1, Math.max(0, (46 - y) / 36));
+  return { x: 32 + 0.6 * Math.sin(y / 7), half: 8 + 14.5 * up ** 1.25 };
 };
+/** Fire that turns over its front: from `from` to `to` of its width (-1 its
+ * left side, 1 its right), rising so far, broadest soon after it comes round, then thinning to a point. */
+const turn = (
+  [y, from, to, climbs, width]: readonly [
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  color: string,
+  share = 1,
+) => {
+  const middle = (from + to) / 2,
+    reach = ((to - from) / 2) * (0.84 + 0.16 * share);
+  return path(
+    band(
+      Array.from({ length: 15 }, (_, i): Point => {
+        const k = i / 14,
+          u = middle + reach * (2 * k - 1),
+          { x, half } = stormAt(y),
+          // It sags over the front, as a ring seen from above does.
+          sag = Math.sqrt(Math.max(0, 1 - u * u)) * half * 0.26;
+        return [
+          x + u * half,
+          y + sag - climbs * ((u + 1) / 2),
+          width * share * Math.sin(Math.PI * k ** 0.55) ** 0.9,
+        ];
+      }),
+    ),
+    color,
+  );
+};
+/** Its turns, low to high: none as broad as the next. */
+const TURNS = [
+  [51, -1.1, 0.8, 3.5, 3],
+  [44.5, -1.2, 1, 7, 4.2],
+  [36.5, -1.1, 0.72, 6.5, 3],
+  [28.5, -1.15, 1, 9, 6],
+  [20, -1.1, 0.66, 6, 3.4],
+  [11.5, -1.15, 1, 8, 6.6],
+] as const;
+const TORNADO =
+  path(TORNADO_EDGE, BODY) +
+  within(
+    TORNADO_EDGE,
+    // Away from the light it burns darker.
+    path("M60 0C54 14 46 24 41 33C37 40 37 48 39 60H66V0Z", DEEP) +
+      TURNS.map((t) =>
+        turn([t[0] + 2, t[1], t[2], t[3], t[4] * 1.1], DEEP),
+      ).join("") +
+      TURNS.map((t) => turn(t, GOLD)).join("") +
+      TURNS.map((t) =>
+        turn([t[0] - 0.2, t[1], t[2] - 0.16, t[3], t[4]], PALE, 0.5),
+      ).join(""),
+  ) +
+  stroke(TORNADO_EDGE, EDGE, 1.9);
 
 export const CINDRAKE: Record<string, Thing> = {
   // One curved sweep of crust, tongues of fire along its outer edge.
@@ -289,28 +344,12 @@ export const CINDRAKE: Record<string, Thing> = {
       lick(21, 31, 0, 0.72) +
       lick(47, 40, 0, 0.84),
   },
-  // The pillar out of the sky, the drake of fire winding up round it.
+  // The tornado of fire, wide above and narrow over the floor it melts.
   "Sunfire Pillar": {
     el: "fire",
     scene: () =>
       cavern(32, 4, 0.9, "#ffb04a") +
       rocks("52L12 34L18 34L30 52H40L50 40L55 40L66 50", "#6a2620", "#2a0c10"),
-    draw: () => {
-      const drake = (half: "behind" | "before") =>
-        at(
-          32,
-          42,
-          0,
-          0.29,
-          fought(EDGE, (g) => fireDrake(g, COILS, 0.8, half, 1.35, 1)),
-        );
-      return (
-        glow(32, 30, 30, BODY, 0.55, 40) +
-        LAVA +
-        drake("behind") +
-        PILLAR +
-        drake("before")
-      );
-    },
+    draw: () => glow(32, 30, 30, BODY, 0.55, 40) + LAVA + TORNADO,
   },
 };
