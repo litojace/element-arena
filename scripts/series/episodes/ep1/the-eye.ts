@@ -45,7 +45,12 @@ export const EYE = {
  *  room above. */
 const FAR = { x: 1515, y: 627, zoom: 1.74 } as const;
 
-/** The words of the end, between what is up there and those three. */
+/** What is free between the lowest drop up there and the highest leaf on a head
+ *  as that breathes, in frame pixels (measured on the filmed pictures). */
+export const CARDS_GAP = { from: 592, to: 784 } as const;
+/** The middle of a capital of theirs is so far over the line it stands on. */
+const CAPITALS_UP = 50;
+/** The words of the end, in the middle of that gap (the owner, 31 Dec). */
 const CARDS = endCards(
   {
     asks: { text: "Did you see it?", at: EYE.asks },
@@ -53,7 +58,7 @@ const CARDS = endCards(
     goesOn: { text: "PART 2 →", at: EYE.part2 },
   },
   EYE.seconds,
-  690,
+  (CARDS_GAP.from + CARDS_GAP.to) / 2 + CAPITALS_UP,
 );
 
 /** At the box, behind one of its slow blinks. */

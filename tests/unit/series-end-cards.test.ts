@@ -5,6 +5,7 @@ import {
   endCards,
   TUNE,
 } from "../../scripts/series/engine/end-cards";
+import { CARDS_GAP, THE_EYE } from "../../scripts/series/episodes/ep1/the-eye";
 import { RATE } from "../../scripts/series/sound/dsp";
 import { makeSound } from "../../scripts/series/sound/foley";
 import { onPhone } from "../../scripts/series/sound/heard";
@@ -64,4 +65,16 @@ test("on a phone the last hit is well under the first note", () => {
   expect(db(tune, 0.02, 0.12)).toBeGreaterThan(
     db(hit, starts, starts + 0.1) + 15,
   );
+});
+test("episode 1's cards stand in the middle of the gap they are in", () => {
+  // (Their capitals with the black edge, over and under the line they stand on.)
+  const [up, down] = [113, 12],
+    cards = THE_EYE.soundWords ?? [];
+  expect(cards).toHaveLength(3);
+  for (const { y = 0 } of cards) {
+    const over = y - up - CARDS_GAP.from,
+      under = CARDS_GAP.to - (y + down);
+    expect(Math.min(over, under)).toBeGreaterThan(30);
+    expect(Math.abs(over - under)).toBeLessThan(4);
+  }
 });
