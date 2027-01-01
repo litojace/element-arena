@@ -40,15 +40,16 @@ were found for any of these games, so none are quoted here.
 
 ## What we do
 
-| Moment                 | What                                                                                                                                     | Where                |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| First Lobby            | **Training match**, by itself, then choosing a fighter.                                                                                  | `training/`          |
-| Back on it (level ≤ 5) | **Lobby tour**: 6 spotlights (PLAY, rail, cards, fighter, Lobby/Plaza, Menu). Skip on every step, no confirmation. Esc skips, → is Next. | `hub-tour.ts`        |
-| Lobby                  | **Getting started**: 3 steps (bot match, Cragmuff, wear the reward)                                                                      | `getting-started.ts` |
-| First battle           | **Training match**: time stops, the real button lights up, the player presses it (below)                                                 | `training/`          |
-| Levels 2 to 6          | **Unlocked** dialog: the side system that level opened (Boss Raids, Missions, the Plaza, the Shop, Ranks)                                | `feature-unlocks.ts` |
-| First visit            | Feature tips already in place: Plaza help (desktop), Spire guide, mission "how to complete"                                              | each screen          |
-| Any time               | **How to play**: Basics, Battle, Controls, Modes, Progress, Plaza & friends; Go buttons open the feature; "Replay the Lobby tour"        | `how-to-play.ts`     |
+| Moment               | What                                                                                                                                     | Where                |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| First loading        | It opens into the **training match**, then choosing a fighter                                                                            | `training/`          |
+| First Lobby          | A new guest's **save your account** warning                                                                                              | `guest-warning.ts`   |
+| After it (level ≤ 5) | **Lobby tour**: 6 spotlights (PLAY, rail, cards, fighter, Lobby/Plaza, Menu). Skip on every step, no confirmation. Esc skips, → is Next. | `hub-tour.ts`        |
+| Lobby                | **Getting started**: 3 steps (bot match, Cragmuff, wear the reward)                                                                      | `getting-started.ts` |
+| First battle         | **Training match**: time stops, the real button lights up, the player presses it (below)                                                 | `training/`          |
+| Levels 2 to 6        | **Unlocked** dialog: the side system that level opened (Boss Raids, Missions, the Plaza, the Shop, Ranks)                                | `feature-unlocks.ts` |
+| First visit          | Feature tips already in place: Plaza help (desktop), Spire guide, mission "how to complete"                                              | each screen          |
+| Any time             | **How to play**: Basics, Battle, Controls, Modes, Progress, Plaza & friends; Go buttons open the feature; "Replay the Lobby tour"        | `how-to-play.ts`     |
 
 Rules kept:
 
@@ -103,16 +104,41 @@ already knows doesn't stop at all.
 ### Who gets it
 
 An account or guest that has finished no match and has neither done nor
-skipped the training. Their first Lobby opens it by itself, before the Lobby
-tour (owner, 1 Jan 2027: "Tập trước"; `maybeStartTour` in
-`settings/help.ts`), and so do PLAY and Getting started's first step. Done or
-skipped, they choose a fighter, and back on the Lobby the tour comes, once.
-With a friend in the party, or when the training can't be opened, the tour
-comes at once and the training waits for PLAY. What else comes
-up on the Lobby by itself (a thank-you, the story's premiere) waits until it
-is over and a fighter is chosen (`firstBattleAhead`). A friend's invite, a room code or a link
-goes straight to the friend; the training waits, and a player who has
-finished a match by then never sees it. Older apps never ask for it.
+skipped the training (`arena_my_training()`). Older apps never ask for it.
+
+### One way in, one thing at a time
+
+The order is the owner's (1 Jan 2027: no Lobby before the training), and
+`training/first-battle.ts` keeps it:
+
+1. Sign in, or a guest pass.
+2. **One loading** (the startup curtain, [loading-screens.md](loading-screens.md)):
+   the account's answer, the room and its arena load under it. No Lobby
+   shows before the training, not for a frame.
+3. The training match, played or skipped.
+4. Choosing a fighter.
+5. The Lobby, and on it, one after the other: a new guest's "save your
+   account" warning (0.6 s after the Lobby is clear), the Lobby tour (0.9 s
+   after that is answered), then what else waits (a thank-you, the gift, the
+   unlock sheet, the story's premiere: `firstBattleAhead`).
+
+What can come between:
+
+- **The answer or the room doesn't come.** The curtain waits at most 1.5 s
+  more for the answer once the Lobby is complete (`FIRST_BATTLE_WAIT_MS`),
+  and 12 s in all for the room. Then the Lobby opens, with the warning and
+  the tour; PLAY and Getting started's first step lead to the training. It
+  never opens by itself once the Lobby shows.
+- **They came for somebody:** a friend's invite, a room code, a link, a
+  party, a match to watch. They go there; the training waits for PLAY, and a
+  player who has finished a match by then never sees it.
+- **The game is closed in the middle.** The next start goes straight into
+  the training again. The guest's warning is owed on the device
+  (`guest-warning.ts`) until it is answered.
+- **The first battle is behind them.** The device keeps that
+  (`arena-first-battle-behind`), so later starts neither ask nor wait.
+- **Sound** starts with a touch, as browsers want: the sign-in tap, or the
+  first touch of someone who comes back already signed in.
 
 ### The fight
 

@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { TRAINING_STEPS } from "../../packages/shared/src/training";
-import { snap } from "./helpers";
+import { openHub, snap } from "./helpers";
 import { newGuest, toTheGuestDoor } from "./new-guest";
 import {
   controlOf,
@@ -271,18 +271,21 @@ test("when the room can't be opened the Lobby and its tour come, and PLAY leads 
   await page.context().close();
 });
 
-test("an account that doesn't answer holds nobody: the Lobby comes, and PLAY leads to the training once it has", async ({
-  browser,
-}) => {
-  const page = await phone(browser);
-  await page.addInitScript(() => {
+/** The account's word on the training waits for `__answer()`, each start;
+ *  `__asks` counts what asked for it. */
+const holdAnswer = (page: Page) =>
+  page.addInitScript(() => {
     const w = window as any,
       real = window.fetch.bind(window);
+    w.__asks = 0;
     const answered = new Promise<void>((go) => (w.__answer = go));
     // (Over the harness's own, which is put in later.)
     let under = real;
     const late: typeof fetch = async (input, init) => {
-      if (String(input).includes("/api/account/training")) await answered;
+      if (String(input).includes("/api/account/training")) {
+        w.__asks++;
+        await answered;
+      }
       return under(input, init);
     };
     Object.defineProperty(window, "fetch", {
@@ -291,6 +294,12 @@ test("an account that doesn't answer holds nobody: the Lobby comes, and PLAY lea
       set: (next) => (under = next),
     });
   });
+
+test("an account that doesn't answer holds nobody: the Lobby comes, and PLAY leads to the training once it has", async ({
+  browser,
+}) => {
+  const page = await phone(browser);
+  await holdAnswer(page);
   await newOnLobby(page, { tour: true, hosted: true });
   await expect(tour(page)).toBeVisible({ timeout: 15_000 });
   await page.locator("[data-tour=skip]").tap();
@@ -300,6 +309,26 @@ test("an account that doesn't answer holds nobody: the Lobby comes, and PLAY lea
   expect(await lesson(page)).toBeUndefined();
   await page.locator("#lobby-play").tap();
   await startTraining(page);
+  await page.context().close();
+});
+
+test("once the first battle is behind them, a start neither asks nor waits for it", async ({
+  browser,
+}) => {
+  const page = await phone(browser);
+  await holdAnswer(page);
+  await page.addInitScript(
+    () => ((window as any).__training = { result: null, due: false }),
+  );
+  await newOnLobby(page);
+  const asks = () => page.evaluate(() => (window as any).__asks as number);
+  expect(await asks()).toBe(1);
+  await page.evaluate(() => (window as any).__answer());
+  await expect
+    .poll(() => page.evaluate(() => Object.keys(localStorage)))
+    .toContain("arena-first-battle-behind");
+  await openHub(page);
+  expect(await asks()).toBe(0);
   await page.context().close();
 });
 

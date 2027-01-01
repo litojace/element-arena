@@ -52,6 +52,24 @@ let known:
   | undefined;
 const accountId = () => deps?.accountsUI()?.account?.id;
 
+/** The account whose first battle is behind it, for good, as this device last
+ *  heard: it isn't asked, nor waited for, at each start. */
+const BEHIND_KEY = "arena-first-battle-behind";
+const firstBattleBehind = (account: string) => {
+  try {
+    return localStorage.getItem(BEHIND_KEY) === account;
+  } catch {
+    return false;
+  }
+};
+function keepFirstBattleBehind(account: string) {
+  try {
+    localStorage.setItem(BEHIND_KEY, account);
+  } catch {
+    /* No storage: the account is asked at each start. */
+  }
+}
+
 /** Is this player's first battle the training? (As far as is known now.) */
 export const trainingDue = () => !!known?.due && known.account === accountId();
 
@@ -59,6 +77,7 @@ export const trainingDue = () => !!known?.due && known.account === accountId();
 export function learnTrainingDue(isNew: boolean) {
   const account = accountId();
   if (!account || !isNew || known?.account === account) return;
+  if (firstBattleBehind(account)) return;
   const mine: NonNullable<typeof known> = {
     account,
     due: false,
@@ -73,7 +92,8 @@ export function learnTrainingDue(isNew: boolean) {
       const answer = trainingStateSchema.safeParse(body);
       if (!answer.success)
         return console.warn("training: unreadable state", answer.error.issues);
-      if (known !== mine || !answer.data.due) return;
+      if (!answer.data.due) return keepFirstBattleBehind(account);
+      if (known !== mine) return;
       mine.due = true;
       // Not a choice of theirs: nothing is remembered.
       if (!myId) setSelected(TRAINING_FIGHTER);

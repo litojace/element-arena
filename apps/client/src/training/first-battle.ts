@@ -28,8 +28,9 @@ import {
 /** What the curtain waits for: the room, then its arena (how far, 0 to 1). */
 export type FirstBattleStage = "room" | { arena: number } | "ready";
 
-/** Its room was asked for and didn't open: this visit, PLAY leads there. */
-let refused = false;
+/** The account whose Lobby came first this visit (no room, no answer in
+ *  time): from there, PLAY leads to the training. */
+let onTheirLobby: string | undefined;
 let opening = false;
 
 /** They came for somebody: an invite, a link, a party, a match to watch. */
@@ -41,7 +42,8 @@ const friendsFirst = () =>
   (party?.members.length ?? 0) > 1;
 
 /** It opens by itself, under the curtain that is up. */
-const comes = () => curtainHeld() && !refused && !friendsFirst();
+const comes = () =>
+  curtainHeld() && onTheirLobby !== accountsUI?.account?.id && !friendsFirst();
 
 /** The account hasn't said yet whether it is due: the curtain waits a moment. */
 export const firstBattleAsked = () => comes() && trainingAsking();
@@ -73,7 +75,9 @@ function lookAfterCurtain() {
     if (curtainHeld()) return;
     clearInterval(waiting);
     waiting = undefined;
-    if (!firstBattleAhead()) lookAgain();
+    if (myId) return;
+    onTheirLobby = accountsUI?.account?.id;
+    lookAgain();
   }, 200);
 }
 
@@ -92,7 +96,8 @@ export function openFirstBattle() {
     )
     .finally(() => {
       opening = false;
-      refused = !myId;
-      if (refused) lookAfterCurtain();
+      if (myId) return;
+      onTheirLobby = accountsUI?.account?.id;
+      lookAfterCurtain();
     });
 }
