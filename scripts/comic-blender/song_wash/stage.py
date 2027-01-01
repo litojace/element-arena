@@ -7,7 +7,8 @@ import trailkit  # noqa: F401
 from shallows_song.views import PANEL
 from shallows_water.drawings import Clip
 
-APART = 430      # from one note to the next, ms
+APART = 430      # from one note to the next as it is modeled, ms
+PLAYED = 500     # ...and in the film, on its music's beat (premiere/timing.ts)
 MIDDLE = 1800    # the map counts from here: the middle of the picture, ...
 EDGE_ROW = 715   # ...and the row where the still sea ends
 SHORE = PANEL.away_at(EDGE_ROW)
@@ -36,9 +37,17 @@ WASHES = (
 )
 # What of the picture a drawing may reach: columns, rows.
 WINDOW = (940, 3160, 560, 850)
-# When each drawing shows: close together while the water is quick.
-TIMES = (*range(-880, 2200, 80), *range(2200, 3400, 120))
-CLIPS = (Clip(at=TIMES, low=TIMES[::2], melts_from=1680),)
-STILL = 1840  # with Reduce motion this one: the last, as far up as it comes
+# The moments drawn: close together while the water is quick.
+TIMES = (*range(-800, 2200, 80), *range(2200, 3400, 120))
+
+
+def shown(t):
+    """When the film shows the moment `t` of the model."""
+    return round(t * PLAYED / APART)
+
+
+DRAWN = {shown(t): t for t in TIMES}
+CLIPS = (Clip(at=tuple(DRAWN), low=tuple(DRAWN)[::2], melts_from=shown(1680)),)
+STILL = shown(1840)  # with Reduce motion this one: the last, as far up as it comes
 # Px for each of the picture's units (900 to a panel's height), and on Low.
 SCALE, LOW_SCALE = 0.56, 0.44

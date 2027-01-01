@@ -7,6 +7,7 @@ import { QUAKE_CUES } from "./quakes";
 import { COILWORKS_CUES } from "./coilworks";
 import { FAWNFARE_CUES } from "./fawnfare";
 import { KEEPER_CUES } from "./keepers";
+import { SONG_CUES } from "./song";
 import { FINALE_CUES } from "./finale";
 import type { CueSpec } from "./cue";
 import { FOLEY_CUES } from "./foley";
@@ -42,6 +43,7 @@ export const CUE_FILES = [
   COILWORKS_CUES,
   FAWNFARE_CUES,
   KEEPER_CUES,
+  SONG_CUES,
   FINALE_CUES,
   MOMENT_CUES,
 ] as const;
@@ -64,6 +66,7 @@ const ALL = {
   ...COILWORKS_CUES,
   ...FAWNFARE_CUES,
   ...KEEPER_CUES,
+  ...SONG_CUES,
   ...FINALE_CUES,
   ...MOMENT_CUES,
 } satisfies Record<string, CueSpec>;

@@ -80,7 +80,7 @@ export function quietStretches(panel: ComicPanel): Quiet[] {
       notes.push({
         from: at - NOTE_LEAD_MS,
         to: at + clear,
-        level: panel.sound?.withNotes ?? UNDER_NOTE,
+        level: UNDER_NOTE,
         pace: SLOWLY,
       });
     else

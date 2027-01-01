@@ -5,18 +5,19 @@
  * near (soup_hearth; its fire and its steam are drawn by moments), and the road through the sheep gate, open now, to the
  * mountains (sheep_road).
  */
+import { TIMES } from "../../premiere/timing";
 import type { Backdrop } from "./backdrop";
 
 /** The waves break one after another, on the song's notes (drawn so:
  *  scripts/comic-blender/song_wash/stage.py). */
-export const WAVES_BREAK = { first: 1000, every: 430 };
+export const WAVES_BREAK = TIMES.sea.waves;
 /** Where the sheet of that water (water/, "song-wash") lies: its middle is the
  *  picture's, and it counts up and down from the still sea's edge. */
 export const SEA_EDGE = { x: 50, bottom: (100 * (900 - 715)) / 900 };
 
 /** The pot sings a note and lets out a breath of steam with it, each rising
  *  higher than the last (drawn so: scripts/comic-blender/soup_hearth/steam.py). */
-export const POT_SINGS = { first: 900, every: 430 };
+export const POT_SINGS = TIMES.soup.toots;
 /** Where the sheets of its steam and its fire (water/, "hearth-steam" and
  *  "hearth-fire") count from: the picture's middle, and its foot. */
 export const HEARTH = { x: 50, bottom: 0 };

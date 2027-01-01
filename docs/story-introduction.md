@@ -77,18 +77,23 @@ since (`tests/unit/premiere-gate.test.ts`).
 | --- | ----------------------------------------------------------------------------- | -------------------------------------- |
 | 1   | You come along the meadow humming; a sheep joins in with all its heart        | this world is yours, and hums one song |
 | 2   | Four low swells break on the song's notes, the last up to two villagers' feet | the sea hums it                        |
-| 3   | A pot over Hearthhollow's fire puffs it, higher each note                     | so does the soup                       |
+| 3   | A pot over Hearthhollow's fire toots it, a puff of steam a note               | so does the soup                       |
 | 4   | Seven lights catch, each with its note and the faint shape of its Keeper      | seven Keepers hold a note each         |
 | 5   | The same hum again; then one note, far off, comes out wrong                   | something is wrong                     |
 | 6   | You look at the sheep. It looks at you                                        | (it wasn't the sheep)                  |
 | 7   | You go off through the open gate, your snack on a stick, to the mountains     | you set out to see                     |
+
+**Its time** is in one place, `premiere/timing.ts`: a beat every half second,
+with every sung note on one and every change of picture too. The waves and the
+pot's puffs are drawn to the same notes (`song_wash/stage.py`,
+`soup_hearth/steam.py`), so after moving one there, pack its sheet again.
 
 One thing happens at a time. Each line stands long enough to read twice, and
 the camera makes one slow move a picture at most.
 
 The places are modeled in Blender (`scripts/comic-blender/`: `sheep_gate`,
 `sheep_road`, `soup_hearth`, `shallows_song`, and `song_wash` for the sea that
-moves: [story-scenery.md](story-scenery.md), "Water that moves"; backdrops in
+moves, as the hearth's fire and steam do: [story-scenery.md](story-scenery.md), "Water that moves"; backdrops in
 `comic/backdrops/premiere-places.ts` and `sheep-gate.ts`).
 
 Its sound goes through the comics' (`ComicCues`), so the player's sliders and
@@ -130,7 +135,10 @@ right, so it never meets them (`tests/visual/story-intro.spec.ts`).
 
 **How loud.** As loud as the comics: each cue stands on their rungs
 (`comic/cues/rungs.ts`), and `LOUD` in `film.ts` moves it a little from there.
-The hums are louder than a comic's, as here they are the story.
+The hums are louder than a comic's, as here they are the story. They, the
+sheep's and the one that comes out wrong are made for it, exactly on the song's
+notes (`scripts/sounds/voices/song.py`; cues in `comic/cues/song.ts`), and the
+pot has a small whistle of steam on them (`make-pot-toot.py`).
 The seven Keepers' notes, and the title's three, are each in its own Keeper's
 voice (`comic/cues/keepers.ts`). They fade by their picture's end (`RINGS_TO`),
 or TI would grate on the DO you hum in the next.

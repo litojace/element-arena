@@ -18,6 +18,7 @@ import {
   WAVES_BREAK,
 } from "../../apps/client/src/story/comic/backdrops/premiere-places";
 import {
+  UNDER_SOUND,
   levelAt,
   quietStretches,
 } from "../../apps/client/src/story/comic/comic-soundscape";
@@ -52,8 +53,8 @@ const at = (line: string): ComicPanel => {
   if (!panel) throw new Error(`no picture of the premiere says "${line}"`);
   return panel;
 };
-/** The wrong note, both of it. */
-const wrong = () => at("wrong").cues!.filter((c) => c.cue === "sour");
+/** The wrong note. */
+const wrong = () => at("wrong").cues!.filter((c) => c.cue === "wrongHum");
 const TONGUES = import.meta.glob<Record<string, Record<string, string>>>(
   "../../apps/client/src/i18n/areas/storyintro/*.ts",
   { eager: true },
@@ -100,7 +101,7 @@ describe("the film's pace", () => {
     expect(panels).toHaveLength(7);
     for (const p of panels) expect(p.captionThen, p.caption).toBeUndefined();
     const all = panels.reduce((sum, p) => sum + p.ms!, 0);
-    expect(all).toBeLessThanOrEqual(35_500);
+    expect(all).toBeLessThanOrEqual(36_000);
   });
 
   it("says nothing of a he or a she: you are any of 18, and a sheep is a sheep", () => {
@@ -128,36 +129,33 @@ describe("the song", () => {
       expect(c.at + stopsAfter(c), c.cue).toBeLessThan(at("seven").ms!);
   });
 
-  /** The sour recording sounds 207.1 Hz and the Keepers' DO 261.6 (both by
-   *  FFT): so much over the DO below it. */
-  const SOUR = 12 * Math.log2(207.1 / (261.6 / 2));
+  /** The wrong hum sounds 207.7 Hz (scripts/sounds/voices/song.py), the
+   *  Keepers' DO 523.3: so much over the DO below it. */
+  const WRONG_ONE = 12 * Math.log2(207.7 / (523.25 / 4));
 
   it("is broken by a note that is no Keeper's: between two, near neither", () => {
-    expect(wrong()).toHaveLength(2);
-    for (const { semitones } of wrong())
-      for (const note of notes)
-        expect(Math.abs(SOUR + semitones! - note), `${note}`).toBeGreaterThan(
-          0.7,
-        );
-  });
-
-  it("is broken twice over: both of it are heard, and grate on each other", () => {
-    const [first, second] = wrong();
-    expect(second.at - first.at).toBeGreaterThan(100);
-    const apart = second.semitones! - first.semitones!;
-    expect(apart).toBeGreaterThan(0.4);
-    expect(apart).toBeLessThan(1);
+    const [it, ...more] = wrong();
+    expect(more).toEqual([]);
+    expect(it.at).toBe(WRONG.at);
+    expect(it.semitones).toBeUndefined();
+    for (const note of notes)
+      expect(Math.abs(WRONG_ONE - note), `${note}`).toBeGreaterThan(0.7);
   });
 
   it("is hummed to its end first; after the wrong note nobody makes a sound", () => {
     const cues = at("wrong").cues!;
-    const hum = cues.filter((c) => c.cue === "mm");
-    expect(hum).toHaveLength(4);
-    const ends = Math.max(...hum.map((c) => c.at + c.cutAfter!));
-    expect(wrong()[0].at - ends).toBeGreaterThan(400);
-    const last = Math.max(...wrong().map((c) => c.at));
+    const hum = cues.filter((c) => /^song/.test(c.cue));
+    expect(hum.map((c) => c.cue)).toEqual([
+      "songDo",
+      "songRe",
+      "songMi",
+      "songSol",
+    ]);
+    const ends = Math.max(...hum.map((c) => c.at + HEARD_MS[c.cue]));
+    // (A breath, its music holding on: the wrong note comes on the beat.)
+    expect(WRONG.at - ends).toBeGreaterThanOrEqual(200);
     // (Only the leaves do: "the places behind it", below.)
-    const after = cues.filter((c) => c.at > last);
+    const after = cues.filter((c) => c.at > WRONG.at);
     expect(after.map((c) => c.cue)).toEqual(["leavesPass"]);
   });
 
@@ -166,7 +164,7 @@ describe("the song", () => {
       "scripts/comic-blender/song_wash/stage.py",
       "utf8",
     );
-    expect(stage).toMatch(new RegExp(`^APART = ${WAVES_BREAK.every}\\b`, "m"));
+    expect(stage).toMatch(new RegExp(`^PLAYED = ${WAVES_BREAK.every}\\b`, "m"));
     const sea = at("sea");
     expect(sea.waters!.map(({ lands }) => lands)).toEqual([WAVES_BREAK.first]);
     expect(sea.cues!.filter((c) => c.cue === "wave").map((c) => c.at)).toEqual(
@@ -241,10 +239,9 @@ describe("the places behind it", () => {
   it("stay under the song in the meadow, well under it", () => {
     for (const line of ["world", "wrong"]) {
       const quiet = quietStretches(at(line));
-      const [hum] = at(line).cues!.filter((c) => c.cue === "mm");
+      const [hum] = at(line).cues!.filter((c) => c.cue === "songDo");
       const level = levelAt(quiet, hum.at + 100);
-      expect(level, line).toBeGreaterThan(0.5);
-      expect(level, line).toBeLessThan(1);
+      expect(level, line).toBe(UNDER_SOUND);
     }
   });
 

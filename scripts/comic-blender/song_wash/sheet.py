@@ -20,7 +20,7 @@ def main():
     x0, _, r0, _ = meta["window"]
 
     def picture_of(_, t):
-        render = np.load(os.path.join(o.work, sheet.name_of(t) + "-light.npy"))
+        render = np.load(os.path.join(o.work, sheet.name_of(stage.DRAWN[t]) + "-light.npy"))
         # No pen: white foam on blue water and on sand needs no line.
         return sheet.small(brush.painted(render, meta["scale"], pen=0), scale / meta["scale"])
 
