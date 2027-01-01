@@ -35,6 +35,7 @@ import {
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
 import { fainting, stillAloft } from "./fainting";
+import { HOVER_LIFT, hoverBob, hoverLeft } from "./hover";
 import {
   FAR_SOLE,
   groundHolds,
@@ -232,8 +233,6 @@ const CREST_ROOT: Partial<Record<CharacterId, number>> = {
 
 /** The head top in art units, where skin effects take the head's place. */
 const HEAD_TOP_ART = 55;
-/** How high a floating champion (HOVERING) hovers, rig units, at rest. */
-const HOVER_LIFT = 6;
 /** How much lower Duskveil's wisps circle while it is beaten, rig units. */
 const BEATEN_WISP_DROP = 9;
 /** When a held move is back on the ground (AnimationPose.landed), seconds. */
@@ -255,43 +254,6 @@ const LEANS = { walk: 0.06, more: 0.04 };
 const GUARDED = 0.13;
 /** How much of the body's rise the head doesn't go along with. */
 const HEAD_STAYS = 0.4;
-/** How many ms a floating champion's bob takes for one radian. */
-const BOB_PACE: Partial<Record<CharacterId, number>> = {
-  lumoth: 310,
-  duskveil: 260,
-};
-const bobPace = (character: CharacterId) => BOB_PACE[character] ?? 520;
-/** A floating champion's slow bob about its hover, rig units. */
-const hoverBob = (character: CharacterId, now: number) =>
-  Math.sin(now / bobPace(character)) * (character === "lumoth" ? 1.8 : 3);
-/** Whether it hovers in this state: a floating champion comes down to the
- *  ground to sit, and when it is out. */
-const hoversIn = (character: CharacterId, state: AnimationState) =>
-  HOVERING.includes(character) && state !== "defeat" && state !== "sit";
-/** How much of its hover it has (0–1), `t` seconds into this state: knocked
- *  out, it sinks as it falls. */
-const hoverLeft = (character: CharacterId, state: AnimationState, t: number) =>
-  hoversIn(character, state)
-    ? 1
-    : state === "defeat" && HOVERING.includes(character)
-      ? stillAloft(t)
-      : 0;
-/**
- * The first moment from `now` on when `character`'s bob brings it nearest the
- * ground: what a picture of it is stood by, so that it never sinks through
- * its line. `now` itself for one on the ground.
- */
-export function lowestBob(
-  character: CharacterId,
-  state: AnimationState,
-  now: number,
-) {
-  if (!hoversIn(character, state)) return now;
-  const turn = 2 * Math.PI,
-    lowest = 1.5 * Math.PI,
-    at = now / bobPace(character);
-  return (at + ((((lowest - at) % turn) + turn) % turn)) * bobPace(character);
-}
 /**
  * Near-paw props that stand upright from the paw, above the shoulder:
  * Astrabun's mallet (and each skin's re-forged mallet or wand). The prop is
