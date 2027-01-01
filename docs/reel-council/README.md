@@ -59,6 +59,11 @@ changed until it opens, or dropped.
   (owner, 30 December, for the council's Reels); the end card as the
   standing standard has it (TikTok's own cut: the logo only, no call to
   download).
+- **Music of its own, not made by AI** (owner, 31 December; #2188,
+  docs/instagram.md): every idea names its tune, in the public domain and
+  played by recorded instruments or a licensed recording by people, with its
+  mood, its instruments and the beat its accent lands on. Never one of the
+  game's songs.
 - No AI-made pictures, no actors, no borrowed songs or characters, no other
   game's name. No raid bosses until the owner says so.
 - No prizes, coin amounts or prices, and no word about versions or updates.

@@ -1,5 +1,12 @@
 # The 2.0 trailer (round 2a, 30 December 2026)
 
+> **Music, 31 December 2026:** the owner wants new Reels to carry music of their
+> own, not made by AI (#2188, docs/instagram.md), after this trailer was locked. The
+> game's songs named below can no longer be taken for granted in a Reel: the
+> cuts stay, and a new tune must go quiet and come back at the same second as
+> `pvp-funk` does here. Whether the App Store cut also changes is the owner's
+> call.
+
 One idea, two films from the same real fights: **A**, the social trailer (9:16,
 about 30 s), and **B**, the App Store preview (sideways, under 30 s, plays
 muted). Nothing is filmed yet: filming waits for 2.0's final commit, with the
