@@ -45,7 +45,6 @@ Every place, path, collision and spot is where it always was.
   sheet once filled between the streams is gone too: the streams alone
   read as falling water (`tests/unit/plaza-fountain.test.ts`).
 
-
 The close-up of the pond while a fish fights: [fishing-scene.md](fishing-scene.md).
 The pond's moving water is the game's: [water.md](water.md).
 

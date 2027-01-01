@@ -1,7 +1,8 @@
 /**
  * The fishing close-up's frame (docs/fishing-scene.md): the size its
- * pictures are painted at and where each lands on a screen. Both sides read
- * it: the painters (./paint, build time only) and the game (backdrop.ts).
+ * pictures are made at and where each lands on a screen. The scripts that make
+ * them keep the same numbers (scripts/plaza-blender/fishing/view.py and
+ * cut_fishing.py; tests/unit/fishing-scene.test.ts compares).
  *
  * The view is fitted to the screen's height and centred, its sides cropped,
  * so the horizon and what the water mirrors always meet. The near things
@@ -33,7 +34,7 @@ export const nearScale = (w: number, h: number) =>
   Math.min(h / VIEW.h, w / 1500);
 
 /** The Plaza's lamps on the far bank: where each one's light hangs, in the
- * view as it is seen. Lit live by night (life.ts), painted unlit. */
+ * view as it is seen. Lit live by night (life.ts). */
 export const LAMP_H = 74;
 export const LAMPS = [
   { x: 566, y: HY - 12 - LAMP_H * 0.8 },

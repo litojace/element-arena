@@ -13,7 +13,7 @@ from noise import rgb
 from PIL import Image
 from scipy import ndimage as nd
 
-from fishing import near_side
+from fishing import air, near_side
 from fishing.hours import HOURS
 from fishing.picture import bare_sky, painted
 from fishing.view import HY, TALL, WIDE
@@ -24,6 +24,7 @@ STRAY = 0.05        # less than this is the renders' own grain, not the thing
 # The shade a thing lays on the water at its foot, away from the light: how far
 # (view's units), how soft, how strong, its color.
 FOOT_SHADE = dict(across=-5, down=9, soft=4.5, much=0.42, color="#0a2740")
+EASE = 10           # and it is gone so far before its picture ends
 QUALITY = dict(quality=86, method=6)
 
 
@@ -36,6 +37,8 @@ def pond(work, hour, name):
     whole = smaller(img, cover, (WIDE, TALL))
     land = whole[: HY + LAND_FOOT].copy()
     land[HY:, :, 3] = 1
+    # Shrinking sharpens, and a trunk's crease went near black again.
+    land[..., :3] = air.lifted(land[..., :3], np.inf, hour.deepest)
     sky = bare_sky(work, name, hour)
     sky = sky[: round(sky.shape[0] * HY / TALL)]
     yield "sky", smaller(sky, np.ones(sky.shape[:2]), SKY)[..., :3]
@@ -47,6 +50,9 @@ def shaded(img, cover, scale):
     """With the thing's shade on the water round it."""
     reach = nd.shift(cover, (FOOT_SHADE["down"] * scale, FOOT_SHADE["across"] * scale), order=1)
     shade = nd.gaussian_filter(reach, FOOT_SHADE["soft"] * scale) * FOOT_SHADE["much"]
+    h, w = cover.shape
+    ease = lambda away: np.clip(away / (EASE * scale), 0, 1)
+    shade *= ease(np.minimum(np.arange(w), np.arange(w)[::-1])) * ease(np.arange(h)[::-1])[:, None]
     whole = cover + shade * (1 - cover)
     part = (cover / np.maximum(whole, 1e-3))[..., None]
     return img * part + rgb(FOOT_SHADE["color"]) * (1 - part), whole
