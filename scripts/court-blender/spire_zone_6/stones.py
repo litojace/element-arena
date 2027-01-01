@@ -84,7 +84,7 @@ def columns(p, name, x, y, w, h, seed):
             s.use(tone).solid([(a, b, 0) for a, b in corner], [(a, b, high - 1.6) for a, b in corner])
             s.use(basalt(p, 3)).solid([(a, b, high - 1.7) for a, b in corner], [(a, b, high) for a, b in tip])
     px = x + 0.8 + wide * (heart + 0.5)
-    cluster(s, p, px + (wide * 0.5 if turned else -wide * 0.5) * 0.4, axis(1) + 5, top * 0.62, w * 0.66, 34 + TIP, seed, 5, 5)
+    cluster(s, p, px + (wide * 0.5 if turned else -wide * 0.5) * 0.4, axis(1) + 5, top * 0.62, w * 0.66, 42 + TIP, seed, 5, 5)
     side = x + w * (0.80 if turned else 0.20)
     crystal(s, p, side, axis(0) - 5, 10, 4.6, 22, 0.16 if turned else -0.16, lit=True)
     crystal(s, p, side + (-9 if turned else 9), axis(0) - 3, 10, 3.6, 15, 0.04)

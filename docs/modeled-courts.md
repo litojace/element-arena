@@ -395,8 +395,12 @@ watching):
   Where a court's cover already reached further before its remake, its own
   `spill.py` may ask for as much, piece by piece
   (`SPILL = {2: dict(above=5, left=3, right=3)}`), and never for more:
-  `today_spill.json` has what each piece had, `court-spill.test.ts` holds the
-  two together.
+  `today_spill.json` has what each piece had (a Spire zone's are in
+  `today_spill_spire.json`, written by `look/spire-spill.spec.ts`),
+  `court-spill.test.ts` holds the two together. Let a body fill its footprint
+  whole and only its ornament rise: a moon or a crystal's point drawn inside the
+  footprint leaves the stone small, and at phone size the cover then looks
+  smaller than what is solid.
 - **Calm where people fight, not empty.** The middle is what players look at,
   so it carries the court: a few broad forms (a lit slope, a cooler lee) that
   curve round the stones and the hazards, nothing smaller than a fighter with
