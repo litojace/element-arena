@@ -10,6 +10,7 @@ from PIL import Image
 INK = (22, 16, 38)
 DEEP = .8        # how dark it is right at the feet
 ROUND = .6       # its depth to its width, on the floor
+BEHIND = .07     # a figure's drawing shows its toes: its weight is this much of its height behind them
 
 
 def _patch(v, x, away, wide, high, strength):
@@ -31,7 +32,7 @@ def touched(picture, v, shot):
             continue
         away, air = v.away(f["foot"]), f.get("air", 0)
         on = f.get("on", 0)
-        light *= 1 - _patch(v, v.across(f["x"], away), away, f["tall"] * .38, on, DEEP / (1 + 4 * air))
+        light *= 1 - _patch(v, v.across(f["x"], away), away + BEHIND * f["tall"], f["tall"] * .38, on, DEEP / (1 + 4 * air))
     x, away, wide = screen.stands(v, shot["device"])
     for k in (-.34, -.17, 0, .17, .34):
         light *= 1 - _patch(v, x + k * wide, away, wide * .2, 0, DEEP * .7)

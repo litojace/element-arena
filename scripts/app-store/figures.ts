@@ -720,7 +720,10 @@ export function petActor(c: Ctx, skin: string, o: PetActor) {
   if (o.air !== "off") placed(c, skin, x, ground - lift, h * 0.9);
   logCast(c, skin, o.air === "off" ? "peeking" : "pet", x, ground - lift, h);
   const draw = (fx: number, fy: number, zz: number) => {
-    const svg = petSvgById(skin, { scope: `as${++scope}`, fx: true });
+    const svg = petSvgById(skin, {
+      scope: `as${++scope}`,
+      fx: o.glow ?? true,
+    });
     if (!svg) throw new Error(`app store shots: no pet skin "${skin}"`);
     // The art's box is 100 x 100 with the ground at y = 92.
     return `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" style="position:absolute;left:${px(fx - h / 2)};top:${px(fy - h * 0.92)};width:${px(h)};height:${px(h)};transform:rotate(${o.rot ?? 0}deg)${o.flip ? " scaleX(-1)" : ""};transform-origin:50% 92%;z-index:${zz}">`;

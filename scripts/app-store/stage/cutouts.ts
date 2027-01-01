@@ -35,7 +35,15 @@ function drawn(key: string) {
     return `<style>${FONT_FACES}</style>${readFileSync(WORDMARK, "utf8").replace("<svg ", '<svg style="margin:10%;overflow:visible" width="80%" ')}`;
   startShot(CANVAS);
   const pet = PETS[key];
-  if (pet) return petActor(CANVAS, pet, { x: 0.5, y: 0.77, h: HIGH, air: 0 });
+  // (No glow: it would end at the cut-out's edge, and hang under the feet.)
+  if (pet)
+    return petActor(CANVAS, pet, {
+      x: 0.5,
+      y: 0.77,
+      h: HIGH,
+      air: 0,
+      glow: false,
+    });
   const [id, act] = POSED[key]!;
   return actor(CANVAS, id, { x: 0.5, y: 0.9, h: HIGH, floor: 2, ...act });
 }

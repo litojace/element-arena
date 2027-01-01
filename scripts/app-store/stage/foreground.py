@@ -20,7 +20,8 @@ import shots  # noqa: E402
 from mathutils import Vector  # noqa: E402
 from view import view  # noqa: E402
 
-OWN_LIGHT = .45   # how much of a figure's color shows whatever the light
+OWN_LIGHT = .7    # how much of a figure's color shows whatever the light;
+                  # the place's light adds the rest, and never more
 APART = .004      # how far one figure of a row stands behind the last: two in
                   # one plane would show through each other
 SQUASH = .004     # how far a figure's shape may be off its drawing's
@@ -45,6 +46,23 @@ def sky(color, strength):
     ground = world.node_tree.nodes["Background"]
     ground.inputs[0].default_value, ground.inputs[1].default_value = (*linear(color), 1), strength
     bpy.context.scene.world = world
+
+
+def brightest(light):
+    """What the place's light makes of white at most: every sun full on it."""
+    sky_color, strength = light["sky"]
+    suns = [[c * power / math.pi for c in linear(color)] for _, power, color in light["suns"]]
+    return max(sum(channel) for channel in zip(*suns, [c * strength for c in linear(sky_color)]))
+
+
+def lights(light):
+    """The place's light, turned down until the brightest spot of a figure is
+    its drawing's own color: nothing is overexposed (owner, 1 Jan 2027)."""
+    share = (1 - OWN_LIGHT) / brightest(light)
+    for way, power, color in light["suns"]:
+        sun(way, power * share, color)
+    color, strength = light["sky"]
+    sky(color, strength * share)
 
 
 def camera(v):
@@ -73,7 +91,7 @@ def stand(v, f, cuts, work, top):
     path = os.path.join(cuts, f["cut"] + ".png")
     if not os.path.exists(path):
         raise SystemExit(f"no cut-out {path} (cutouts.ts makes them)")
-    o = props.figure(path, work, (x, away, on + high), f["tall"], f.get("own", OWN_LIGHT), f.get("flip", False))
+    o = props.figure(path, work, (x, away, on + high), f["tall"], OWN_LIGHT, f.get("flip", False))
     return o
 
 
@@ -119,10 +137,7 @@ def main():
             one.location.y += i * APART
         props.device(screen.SHAPES[o.device], wide, (x, away, 0))
         upright(v, figures)
-        light = place["light"]
-        for one in light["suns"]:
-            sun(*one)
-        sky(*light["sky"])
+        lights(place["light"])
         s.render.engine, s.cycles.device, s.cycles.samples, s.cycles.use_denoising = "CYCLES", "CPU", o.samples, True
         s.cycles.max_bounces, s.cycles.transparent_max_bounces = 4, 24
         s.view_settings.view_transform = "Standard"

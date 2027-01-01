@@ -1,13 +1,35 @@
 /** Who stands in the App Store pictures (cutouts.ts draws them, shots.json
  * names them by these keys). */
-import {
-  CHARACTERS,
-  type CharacterId,
-} from "../../../packages/shared/src/index";
+import type { CharacterId } from "../../../packages/shared/src/index";
 import { ACTS, mirrored, type actor } from "../figures";
 
 type Act = Omit<Partial<Parameters<typeof actor>[2]>, "x" | "y" | "h">;
 const worn = (skin: string) => ({ skin, stage: 3 });
+
+/** The class photo: each champion its own act, and no neighbors alike. */
+const PHOTO: Record<CharacterId, Act> = {
+  // The front row, left to right.
+  tidefin: { pose: ACTS.wave, mood: "listening" },
+  pangrove: { pose: ACTS.stomp },
+  cindrake: { pose: ACTS.guard, mood: "focus" },
+  coilemur: { pose: mirrored(ACTS.dance) },
+  pyranda: { pose: ACTS.sway, mood: "listening" },
+  voltkit: { pose: ACTS.cheer },
+  astrabun: { pose: ACTS.hop, mood: "listening" },
+  wombolder: { pose: ACTS.dare, mood: "focus" },
+  mystowl: { pose: ACTS.salute },
+  glacelle: { pose: ACTS.leap, mood: "listening" },
+  // On the deck behind them.
+  halcyra: { pose: ACTS.guard, mood: "focus" },
+  mossloth: { pose: ACTS.stretch },
+  terradon: { pose: ACTS.shrug, mood: "listening" },
+  shadopus: { pose: ACTS.chill, mood: "focus" },
+  sunbara: { pose: ACTS.cheer },
+  // On top of the device.
+  auralynx: { pose: ACTS.wave },
+  duskveil: { pose: ACTS.chill },
+  lumoth: { pose: ACTS.stretch, mood: "listening" },
+};
 
 /** The champions, by key: who, and how. */
 export const POSED: Record<string, [CharacterId, Act]> = {
@@ -42,25 +64,40 @@ export const POSED: Record<string, [CharacterId, Act]> = {
   // The Mythicals drawn anew for 2.0 (docs/mythicals-2-0.md).
   hellforge: ["cindrake", { look: worn("cindrake-sunforged") }],
   frostglaze: ["glacelle", { look: worn("glacelle-goldmend") }],
-  "hellforge-dare": [
+  // The duel: one leaps in with its hammer up, the other floats and giggles,
+  // each leaning to its rival.
+  "hellforge-leap": [
     "cindrake",
-    { look: worn("cindrake-sunforged"), pose: ACTS.dare, mood: "focus" },
+    {
+      look: worn("cindrake-sunforged"),
+      pose: {
+        armL: { r: 40 },
+        armR: { r: -95 },
+        legL: -30,
+        legR: 20,
+        head: 10,
+      },
+      rot: 10,
+      air: 6,
+      mood: "focus",
+    },
   ],
-  "frostglaze-dare": [
+  "frostglaze-giggle": [
     "glacelle",
     {
       look: worn("glacelle-goldmend"),
-      pose: mirrored(ACTS.dare),
-      mood: "focus",
+      pose: { armL: { r: -60 }, armR: { r: 60 }, head: -8 },
+      rot: -4,
+      air: 6,
     },
   ],
   emberkiln: ["pyranda", { look: worn("pyranda-goldmend") }],
   thunderglaze: ["voltkit", { look: worn("voltkit-goldmend") }],
-  // Everybody, for the class photo: every other one laughs with closed eyes.
+  // Everybody, for the class photo.
   ...Object.fromEntries(
-    Object.values(CHARACTERS).map(({ id }, i) => [
+    Object.entries(PHOTO).map(([id, act]) => [
       `r-${id}`,
-      [id, i % 2 ? { mood: "listening" } : {}] as [CharacterId, Act],
+      [id, act] as [CharacterId, Act],
     ]),
   ),
 };
