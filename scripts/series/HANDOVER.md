@@ -1137,6 +1137,9 @@ Push each finished part at once. Shot numbers are those of
 - **The owner watched episode 1** (31 Dec: "tập 1 ok") with one wish: Voltkit's
   bead stays lit to the film's end. Done: pictures 4680 to 5249 filmed again, the
   rest as they were; `renders/ep1-end-bead-20s.mp4` is the end with its sound.
+  Then a second wish: the last three words stand in the middle of the gap between
+  the ink and the heads (`CARDS_GAP` in `episodes/ep1/the-eye.ts`, this episode's
+  own number): pictures 5031 to 5249 again, `renders/ep1-end-words-12s.mp4`.
   Next: the coordinator's word, then a new `ep1-final.md`.
 - **Single sound files** (voices, effects, music) are not in this repository
   any more: they are in the private litojace/tussletails-film-sounds, and git
