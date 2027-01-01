@@ -11,6 +11,7 @@ OUT=ground-line $run -g heights          # the 18's own looks (SKINS=1: every sk
 OUT=ground-line $run pets                # every pet look, which the story's friends wear
 $run undersides                          # writes animation/tail-undersides.data.ts and tail-undersides.inputs.json
 OUT=ground-line LOOKS=cindrake,voltkit~voltkit-stormcrown WAYS=left,up AT=1.2,2.5 $run -g stills
+OUT=ground-line COURT=cloud-deck HEROES=pyranda,cindrake GRAPHICS=high $run court.spec  # close up in a real fight: stands, walks, attacks
 ```
 
 `heights.json` holds, for each look and way, every frame at 60 fps: how low
