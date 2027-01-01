@@ -15,5 +15,5 @@ def build():
     for name in trunk.LEAVES:
         things["leaves-" + name] = keeping.kept(lambda: trunk.leaves(name))
     things["room"] = keeping.kept(shell.build, window.outdoors, trunk.build, on_the_wall.build, furniture.build)
-    daylight.through_the_window("#fff1d2", "#fff2e0", "#f0e2cc", "#efeade")
+    daylight.through_the_window("#fff1d2", "#fff2e0", "#f0e2cc", "#efeade", energy=26.0, bright=1.35)
     return things

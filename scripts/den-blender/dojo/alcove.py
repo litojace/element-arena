@@ -1,5 +1,6 @@
-"""In the alcove: the hanging scroll with its one round stroke, and cherry
-branches in a two-glaze vase beside it."""
+"""In the alcove: the hanging scroll with its one round stroke, on the room's
+own axis and high, so the ring shows over a lone champion's ears; and cherry
+branches in a two-glaze vase, aside."""
 import math
 
 import comickit  # noqa: F401
@@ -9,14 +10,15 @@ from foliage import leaf_to_us
 from kinds import THING
 from kit import TAU, Shape
 from outlines import rect
+from pictures import places
 from room import FOCAL, MIDDLE, UNIT, WALL, on_wall
 
 from . import palette as P
 from .shell import ALCOVE_DEEP, ALCOVE_FLOOR
 
 BACK = -(ALCOVE_DEEP / UNIT) + 1.0  # the recess's own wall
-SCROLL = (585.0, 182.0, 360.0)      # its middle, its top and foot
-VASE, VASE_AWAY = 494.0, WALL + 0.34
+SCROLL = places("dojo")["scroll"]
+VASE, VASE_AWAY, VASE_SIZE = 986.0, WALL + 0.34, 0.88
 PINK, PINK_DEEP = "#f7bccd", "#ee9db5"
 
 
@@ -24,32 +26,41 @@ def _round_stroke(s, r, x, z):
     """One brush stroke, heavy where it starts, dry where it ends."""
     a = np.linspace(math.radians(118), math.radians(118 - 318), 90)
     t = np.linspace(0, 1, 90)
-    half = 4.6 * np.clip(t / 0.03, 0.3, 1) * (1 - 0.72 * t ** 1.3) + 0.35 * np.sin(t * 40)
+    half = r / 23.5 * (4.6 * np.clip(t / 0.045, 0.02, 1) ** 0.5 * (1 - 0.72 * t ** 1.3) + 0.35 * np.sin(t * 40))
     edge = lambda way: [(x + (r + way * h) * math.cos(b), z + (r + way * h) * math.sin(b)) for b, h in zip(a, half)]
     out, inn = edge(1), edge(-1)
     for i in range(len(a) - 1):
         s.slab([out[i], inn[i], inn[i + 1], out[i + 1]][::-1], -0.7, 0.2)
 
 
+def _far_hills(s, wide, foot):
+    """Two hills in thin ink along the paper's foot, the far one paler."""
+    for shade, out, humps in (("#d3c6b0", -0.3, ((-0.16, 0.30, 25), (0.33, 0.20, 15))), ("#a99c8c", -0.5, ((0.20, 0.26, 17), (-0.34, 0.20, 11)))):
+        rise = lambda t: 3 + sum(tall * math.exp(-(((t - at) / (broad * 0.6)) ** 2)) for at, broad, tall in humps)
+        top = [(t * wide, foot + rise(t)) for t in np.linspace(0.5, -0.5, 50)]
+        s.use(P.plain(shade, worn=0, rough=0.9)).slab([(-wide / 2, foot), (wide / 2, foot), *top], out, 0.2)
+
+
 def scroll():
-    u, r0, r1 = SCROLL
-    tall, wide = r1 - r0, 96.0
+    u, r0, r1, wide = SCROLL["x"], SCROLL["y0"], SCROLL["y1"], SCROLL["w"]
+    tall, head, hem = r1 - r0, 10.0, 24.0  # the cloth over the paper and under it
+    paper_wide, paper_tall = wide - 26, tall - head - hem
     s = on_wall("scroll", u, r0, 2, out=BACK)
-    s.use(P.brass()).ball((0, -3, 13), 3, n=3)
-    s.use(P.cloth("#6a4a34")).tube([(-30, -3, -1), (0, -4, 12), (30, -3, -1)], 0.9, 6)
+    s.use(P.cloth("#6a4a34"))
+    for x in (-1, 1):  # two cords, up behind the alcove's head board
+        s.tube([(x * wide * 0.27, -3, -1), (x * wide * 0.27, -3, 26)], 1.0, 6)
     s.use(P.cloth("#c9b37f", "#bba26c")).slab(rect(wide, tall, 0, -tall / 2), -2.0, 0)
     s.use(P.cloth("#b98338", "#a5702b"))
-    for z in (-14, -tall + 14):
-        s.slab(rect(wide, 28, 0, z), -2.5, 0)
-    s.use(P.cloth("#c9b37f"))
-    for x in (-18, 18):  # the two ribbons
-        s.slab(rect(6, 28, x, -14), -3.0, 0)
-    paper = tall - 62
-    s.use(P.plain(P.PAPER, second="#eee0c2", worn=0, mottle=0.05)).slab(rect(74, paper, 0, -tall / 2), -2.9, 0)
+    for z, deep in ((-head / 2, head), (-tall + hem / 2, hem)):
+        s.slab(rect(wide, deep, 0, z), -2.5, 0)
+    s.use(P.plain(P.PAPER, second="#eee0c2", worn=0, mottle=0.05)).slab(rect(paper_wide, paper_tall, 0, -head - paper_tall / 2), -2.9, 0)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
-    ink = on_wall("round-stroke", u - 1, (r0 + r1) / 2 - 4, 3, out=BACK + 3.0).use(P.plain("#2b2226", worn=0, rough=0.9))
-    _round_stroke(ink, 23.5, 0, 0)
-    ink.use(P.plain(P.HOT, worn=0)).slab(rect(8, 10, 27, -42), -0.6, 0.2)
+    ring = SCROLL["ring"]
+    ink = on_wall("round-stroke", u, ring["y"], 3, out=BACK + 3.0)
+    _far_hills(ink, paper_wide, ring["y"] - (r0 + head + paper_tall))
+    ink.use(P.plain("#2b2226", worn=0, rough=0.9))
+    _round_stroke(ink, ring["r"], 0, 0)
+    ink.use(P.plain(P.HOT, worn=0)).slab(rect(9, 11, 48, -36), -0.6, 0.2)
     kit.stand(ink.mesh(), (0, 0, 0), index=THING)
     s = on_wall("scroll-rods", u, r0, 4, out=BACK)
     for z, over in ((0, 3), (-tall, 9)):
@@ -92,7 +103,8 @@ def flowers():
     s.use(P.brass()).tube([(x, -math.sqrt(max((radius(z) + 0.007) ** 2 - x * x, 0)), z) for x, z in crack], 0.0045, 6)
     bark = P.timber("#6d4a36", "#4b3024", worn=0.1, vary=0)
     s.use(bark)
-    # One branch tall, one low: the tall one bends away from the scroll.
+    # One branch tall, one low: the tall one bends away from the
+    # scroll once the whole is mirrored.
     tall = [(0.0, 0, 0.33), (-0.03, -0.02, 0.45), (-0.11, -0.03, 0.56), (-0.13, -0.03, 0.70), (-0.22, -0.02, 0.84), (-0.23, -0.02, 0.97)]
     low = [(0.01, 0, 0.33), (0.06, -0.04, 0.43), (0.17, -0.07, 0.49), (0.27, -0.08, 0.49)]
     s.tube(tall, [0.019, 0.017, 0.014, 0.011, 0.008, 0.004], 9)
@@ -109,7 +121,7 @@ def flowers():
     s.use(P.cloth(PINK, PINK_DEEP))
     for x, y in ((-0.17, -0.09), (0.18, -0.10)):
         s.ball((x, y, 0.038), 0.024, (1, 0.7, 0.18), 2)
-    kit.stand(s.mesh(), ((VASE - MIDDLE) / FOCAL * VASE_AWAY, VASE_AWAY, ALCOVE_FLOOR), index=THING)
+    kit.stand(s.mesh(), ((VASE - MIDDLE) / FOCAL * VASE_AWAY, VASE_AWAY, ALCOVE_FLOOR), VASE_SIZE, index=THING, mirror=True)
 
 
 def build():

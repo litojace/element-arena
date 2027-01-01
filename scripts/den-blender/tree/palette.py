@@ -1,11 +1,11 @@
 """The Treehouse's materials: warm planks, darker beams, bark, rope, leaves."""
 import comickit  # noqa: F401
 from kit import hue, timber
-from materials import brass, cloth, iron, plain  # noqa: F401
+from materials import brass, clear_glass, cloth, iron, plain  # noqa: F401
 
 GOLD, HOT, PAPER = "#e6ab3f", "#d8404f", "#f4ead6"
-WALL = (("#c29c74", "#9c7853"), ("#ba936a", "#94704c"), ("#caa57d", "#a3805a"), ("#b38b62", "#8c6946"))
-FLOOR = (("#8f6a4c", "#725036"), ("#876346", "#6b4a32"), ("#977253", "#785740"), ("#815d41", "#664630"))
+WALL = (("#d0aa7c", "#ab865b"), ("#c8a172", "#a27d54"), ("#d8b386", "#b28e62"), ("#c19a6a", "#9a764e"))
+FLOOR = (("#9d7755", "#805c3e"), ("#946f4e", "#785639"), ("#a57f5c", "#876446"), ("#8d6848", "#714f34"))
 
 
 def upright(i=0):
@@ -19,17 +19,19 @@ def boards():
     return [hue(c, second=d, wood="y", worn=0.14, vary=0, mottle=0.12, bump=0.25, rough=0.70) for c, d in FLOOR]
 
 
-def roof():
-    return timber("#76502f", "#553620", worn=0.15, vary=0.05, bump=0.3)
+def roof(i=0):
+    """The roof's boards, no two beside each other alike."""
+    colour, deep = (("#8d6340", "#6b472b"), ("#805836", "#603e25"), ("#976c47", "#744e30"))[i % 3]
+    return timber(colour, deep, worn=0.15, vary=0, bump=0.3)
 
 
 def beam():
-    return timber("#734a2d", "#50311c", worn=0.3, vary=0.03, bump=0.35)
+    return timber("#7d5232", "#593821", worn=0.3, vary=0.03, bump=0.35)
 
 
 def rafter(i=0):
     """A beam that runs toward us."""
-    return hue(("#6d452a", "#674127")[i % 2], second="#4b2d1a", wood="y", worn=0.3, vary=0.03, bump=0.35, mottle=0.12)
+    return hue(("#774d2f", "#70482b")[i % 2], second="#53331e", wood="y", worn=0.3, vary=0.03, bump=0.35, mottle=0.12)
 
 
 def dark():

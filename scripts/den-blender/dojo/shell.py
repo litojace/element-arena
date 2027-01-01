@@ -15,8 +15,13 @@ from woodwork import CEILING_FRONT, NEAR, SIDE, beams
 from . import palette as P
 
 _PLACES = places("dojo")
-POSTS = [-620.0, *_PLACES["bays"]]
+POSTS = [-533.0, *_PLACES["bays"]]
 GARDEN, ALCOVE = _PLACES["garden"], _PLACES["alcove"]
+BAYS = list(zip(POSTS, POSTS[1:]))
+_bay = lambda opening: next(bay for bay in BAYS if bay[0] < opening["x0"] < bay[1])
+ALCOVE_BAY, GARDEN_BAY = _bay(ALCOVE), _bay(GARDEN)
+SCREEN_BAYS = [bay for bay in BAYS if bay != ALCOVE_BAY]
+NATURAL_POST = ALCOVE_BAY[1]           # the alcove's own, a trunk left round
 ALCOVE_DEEP = 0.75                     # how far it goes back
 BEHIND, BEFORE = -4, 2                 # how far out a bay's two screens stand: they slide past each other
 ALCOVE_FLOOR = up(ALCOVE["y1"])
@@ -69,11 +74,9 @@ def _screen(s, u0, u1, out):
 
 def screens():
     s = Shape("screens", 2)
-    for a, b in zip(POSTS, POSTS[1:]):
-        if (a, b) == (436, 940):
-            continue
+    for a, b in SCREEN_BAYS:
         u0, u1 = a + 13, b - 13
-        if a == 940:  # one panel has slid behind its neighbour
+        if (a, b) == GARDEN_BAY:  # one panel has slid behind its neighbour
             _screen(s, GARDEN["x1"], u1, BEFORE)
             # All that shows of the other is its stile.
             _board(s.use(P.cedar()), GARDEN["x1"] - 7, GARDEN["x1"] + 1, *SCREENS, BEHIND - 4, BEHIND + 5)
@@ -104,22 +107,25 @@ def _bamboo(s, u, lean, tall, foot, paper):
 
 
 def bamboo_shadows():
-    """Bamboo outside, its shade on the paper of each bay's left screen."""
+    """Bamboo outside, its shade on the paper between the lanterns and the
+    furniture: which post it grows right of, how far, its lean and height."""
     s = Shape("bamboo-shade", 5).use(P.shadow_on_paper())
     foot = 391
-    for u, lean, tall in ((-312, 14, 186), (-272, -8, 128), (-38, 16, 160), (0, -6, 108), (232, 12, 176), (272, -10, 118),
-                          (1286, 16, 180), (1322, -6, 122), (1548, 14, 168), (1832, 14, 184), (1868, -8, 120)):
-        _bamboo(s, u, lean, tall, foot, WALL - (BEHIND - 2) * UNIT)
+    for post, aside, lean, tall, screen in (
+            (-265, 40, 14, 186, BEHIND), (-265, 80, -8, 128, BEHIND), (3, 46, 16, 160, BEHIND), (3, 84, -6, 108, BEHIND),
+            (271, 186, 12, 176, BEFORE), (271, 226, -10, 118, BEFORE), (1329, 50, 16, 180, BEHIND), (1329, 86, -6, 122, BEHIND),
+            (1597, 44, 14, 168, BEHIND), (1865, 56, 14, 184, BEHIND), (1865, 92, -8, 120, BEHIND)):
+        _bamboo(s, post + aside, lean, tall, foot, WALL - (screen - 2) * UNIT)
     kit.stand(s.mesh(), (0, 0, 0), index=GROUND)
 
 
 def posts():
     s = Shape("posts", 3)
     for u in POSTS:
-        if u != 940:
+        if u != NATURAL_POST:
             _board(s.use(P.post()), u - 14, u + 14, 72, 460, -8, 13, 2)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
-    s = on_wall("natural-post", 940, 460, 4, out=3)
+    s = on_wall("natural-post", NATURAL_POST, 460, 4, out=3)
     rows = np.linspace(0, 350, 40)
     s.use(P.natural()).tube([(1.6 * math.sin(z / 70 + 0.6), 0, z) for z in rows], [14.5 + 0.5 * math.sin(z / 23) - z / 260 for z in rows], 28)
     for z, side in ((208, -4), (96, 5)):  # where two boughs once grew
@@ -137,9 +143,8 @@ def lintel():
     s = Shape("lintel", 5).use(P.cedar())
     _board(s, left, right, *LINTEL, -8, 30, 2)
     s.use(P.dark())
-    for a, b in zip(POSTS, POSTS[1:]):
-        if (a, b) != (436, 940):
-            _board(s, a + 14, b - 14, WAVES[1], SCREENS[0], -8, 9)
+    for a, b in SCREEN_BAYS:
+        _board(s, a + 14, b - 14, WAVES[1], SCREENS[0], -8, 9)
     s.use(P.cedar())
     for u0, u1 in ((left, ALCOVE["x0"] - 4), (ALCOVE["x1"] + 28, right)):
         _board(s, u0, u1, SCREENS[1], 448, -8, 15, 1.5)
@@ -155,16 +160,13 @@ def lintel():
 def transom():
     """Waves cut through a board, paper behind it."""
     s = Shape("transom-paper").use(P.shoji())
-    for a, b in zip(POSTS, POSTS[1:]):
-        if (a, b) != (436, 940):
-            _board(s, a + 14, b - 14, WAVES[0] - 2, WAVES[1] + 2, -5, -4, 0)
+    for a, b in SCREEN_BAYS:
+        _board(s, a + 14, b - 14, WAVES[0] - 2, WAVES[1] + 2, -5, -4, 0)
     kit.stand(s.mesh(), (0, 0, 0), index=GROUND)
     s = on_wall("waves", 0, 0, 7, out=0).use(P.cedar())
     for row in range(3):
         foot = WAVES[1] - 1 - row * 15
-        for a, b in zip(POSTS, POSTS[1:]):
-            if (a, b) == (436, 940):
-                continue
+        for a, b in SCREEN_BAYS:
             n = round((b - a - 28) / 30)
             wide = (b - a - 28) / n
             for k in range(n + (row % 2)):
@@ -179,7 +181,8 @@ def transom():
 
 def alcove():
     """The recess: clay walls, a raised floor behind a lacquered sill."""
-    x0, x1, z0, z1 = across(ALCOVE["x0"]), across(ALCOVE["x1"]), ALCOVE_FLOOR, up(ALCOVE["y0"] - 8)
+    # Its ceiling is up behind the lintel, so the back wall shows to the top.
+    x0, x1, z0, z1 = across(ALCOVE["x0"]), across(ALCOVE["x1"]), ALCOVE_FLOOR, up(LINTEL[1] - 16)
     near, back, mid = WALL - 0.02, WALL + ALCOVE_DEEP, (across(ALCOVE["x0"]) + across(ALCOVE["x1"])) / 2
     s = Shape("alcove", 8).use(P.clay())
     s.box((mid, back + 0.05, (z0 + z1) / 2), (x1 - x0 + 0.2, 0.1, z1 - z0 + 0.2), 0)
@@ -189,7 +192,7 @@ def alcove():
     s.use(P.cedar()).box((mid, (near + back) / 2, z0 - 0.03), (x1 - x0 + 0.2, back - near, 0.06), 0.002)
     kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
     s = Shape("alcove-trim", 9).use(P.dark())
-    _board(s, ALCOVE["x0"] - 6, ALCOVE["x1"] + 4, ALCOVE["y0"] - 12, ALCOVE["y0"] + 8, -8, 8, 1.6)
+    _board(s, ALCOVE["x0"] - 6, ALCOVE["x1"] + 4, ALCOVE["y0"] - 12, ALCOVE["y0"], -8, 8, 1.6)
     s.use(P.lacquer())
     _board(s, ALCOVE["x0"] - 6, ALCOVE["x1"] + 4, ALCOVE["y1"] - 1, FOOT_ROW + 1, -8, 16, 1.8)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)

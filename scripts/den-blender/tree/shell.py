@@ -85,7 +85,7 @@ def roof():
     wide, back, k = 0.30, WALL + 0.1, 0
     while back > CEILING_FRONT:
         front = back - wide + 0.010
-        s.use(P.roof())
+        s.use(P.roof(k))
         gap = [math.sqrt(max(0.0, OPENING ** 2 - (q - y) ** 2)) for q in np.linspace(front, back, 9)]
         z0, z1 = ROOF + 0.002 * (k % 2), ROOF + 0.05
         if max(gap) == 0:
@@ -105,7 +105,21 @@ def roof():
     near, far, low = TIE
     tie = Shape("tie", 7)
     tie.use(P.beam()).box((0, (near + far) / 2 * WALL, (low + ROOF) / 2), (2 * SIDE, (far - near) * WALL, ROOF - low), 0.02)
+    for x in RAFTERS:
+        _strap(tie, x)
     kit.stand(tie.mesh(), (0, 0, 0), index=THING).name = "ceiling-tie"
+
+
+def _strap(s, x):
+    """An iron strap round the tie beam where it carries a rafter, bolted in
+    front."""
+    near, far, low = TIE
+    wide, front = 30 * UNIT, near * WALL
+    s.use(P.iron())
+    s.box((x, front - 0.008, (low + ROOF) / 2), (wide, 0.018, ROOF - low), 0.003)
+    s.box((x, (near + far) / 2 * WALL, low - 0.008), (wide, (far - near) * WALL + 0.034, 0.018), 0.003)
+    for z in (0.28, 0.72):
+        s.ball((x, front - 0.020, low + (ROOF - low) * z), 0.022, (1, 0.5, 1), 3)
 
 
 def _crown():

@@ -4,9 +4,9 @@ large as they show where they stand."""
 import math
 
 import comickit  # noqa: F401
+import cats
 import kit
 import numpy as np
-from curves import through
 from kinds import LAMP, THING
 from kit import TAU, Shape
 from mathutils import Euler, Matrix, Vector
@@ -185,40 +185,10 @@ def blanket():
 
 
 def cat():
-    """Asleep on the seat, curled up: her chin on her paws, her tail round in
-    front of them."""
+    """On the seat."""
     s = Shape("cat", 10)
-    base = SEAT + 3.5
-    ginger, deep, cream = P.fur("#e8944a", "#d67f38"), P.fur("#b9602a"), P.fur("#f8e3c2")
-    at = Vector((27, -16, base))
-    s.use(ginger).ball(at + Vector((6, 4, 16)), 1, (34, 22, 17), 5)
-    s.ball(at + Vector((24, 2, 14)), 1, (18, 19, 15), 4)
-    for t in (-0.34, 0.0, 0.34, 0.66):  # stripes over her back
-        x = 8 + 30 * t
-        half = math.sqrt(max(0, 1 - ((x - 6) / 34) ** 2))
-        s.use(deep).tube([at + Vector((x + 1.5 * math.cos(a), 4 + 22 * half * math.cos(a) * 1.005, 16 + 17 * half * math.sin(a) * 1.005)) for a in np.linspace(1.0, 2.75, 14)], [0.4] + [1.9] * 12 + [0.4], 7)
-    head = at + Vector((-24, -10, 13))
-    s.use(ginger).ball(head, 1, (15, 13.5, 12.5), 5)
-    for side, x in ((-1, -9), (1, 7)):
-        s.tube([head + Vector((x, 1, 8)), head + Vector((x + side * 2.5, 0, 19))], [6, 0.6], 12)
-        s.use(P.fur("#eaa79a")).tube([head + Vector((x, -2.8, 9)), head + Vector((x + side * 2.1, -2.0, 15.5))], [3.4, 0.4], 10).use(ginger)
-    s.use(cream).ball(head + Vector((-1, -9.5, -4)), 1, (7.5, 6, 5), 4)
-    s.use(P.plain("#d9716c", worn=0)).ball(head + Vector((-1, -15.2, -1.6)), 1.5, (1.2, 0.7, 0.9), 3)
-    s.use(P.soot())
-    for x in (-7.5, 5.5):  # shut eyes, content
-        s.tube([head + Vector((x + 3.3 * math.cos(a), -12.6 + 0.10 * x * x * 0.1, 3.2 + 2.4 * math.sin(a))) for a in np.linspace(math.pi, TAU, 9)], 0.62, 6)
-    s.use(deep)
-    for x in (-4.5, -1, 2.5):
-        s.tube([head + Vector((x, -9.0, 9.0)), head + Vector((x, -5.0, 11.8))], [0.9, 0.5], 6)
-    s.use(cream)
-    for x in (-32, -17):
-        s.ball(at + Vector((x, -22, 3.5)), 1, (6.5, 6, 4), 3)
-    tail = [at + Vector(p) for p in ((40, -4, 7), (42, -16, 6), (30, -23, 5.5), (14, -26, 5.5), (0, -27, 5.5), (-9, -28, 6))]
-    path = through([tuple(p) for p in tail], 6)
-    s.use(ginger).tube(path, [5.6 - 0.7 * i / len(path) for i in range(len(path))], 14)
-    s.use(cream).ball(path[-1], 5.1, (1.3, 1, 1), 3)
-    for i in (9, 15, 21):
-        s.use(deep).tube([path[i], path[i + 1]], 5.6, 14)
+    cats.asleep(s, Vector((27, -16, SEAT + 3.5)), P.fur("#e8944a", "#d67f38"), P.fur("#b9602a"), P.fur("#f8e3c2"),
+                P.fur("#eaa79a"), P.plain("#d9716c", worn=0), P.soot())
     _stand(s, CHAIR)
 
 

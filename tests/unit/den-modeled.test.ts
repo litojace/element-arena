@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
+import dojo from "../../apps/client/src/lobby-dens/modeled/dojo.json";
 import { describe, expect, it } from "vitest";
 import { DEN_BOUNDS } from "../../apps/client/src/lobby-dens/camera";
 import {
@@ -46,6 +47,30 @@ describe("the dens modeled in Blender", () => {
       expect(floor!.y + floor!.h).toBe(DEN_BOUNDS.y1);
     },
   );
+
+  // The brush's wander bends walls, lockers and tiles (owner, 31 Dec: "nét …
+  // bị cong cong quằng quện"). The Clubhouse was approved with it.
+  it.each(MODELED.filter((den) => den !== "club"))(
+    "%s: its lines are as straight as the model's",
+    (den) => {
+      const air = readFileSync(`scripts/den-blender/${den}/air.py`, "utf8");
+      expect(air, `${den}/air.py: ROOM needs wander=0.0`).toMatch(
+        /\bwander=0\.0\b/,
+      );
+    },
+  );
+
+  // The owner, 31 Dec: "bức tranh treo ở võ đường … chưa nằm giữa".
+  it("dojo: the alcove, its scroll and the lanterns stand about the room's axis", () => {
+    const { mat, scroll, alcove, lanterns, bays } = dojo;
+    const middle = (pair: readonly number[]) => (pair[0]! + pair[1]!) / 2;
+    expect(mat.x).toBe(800);
+    expect(scroll.x).toBe(mat.x);
+    expect(middle([alcove.x0, alcove.x1])).toBe(mat.x);
+    expect(middle([bays[3]!, bays[4]!]), "the alcove's posts").toBe(mat.x);
+    expect(middle([lanterns[0]!, lanterns[3]!])).toBe(mat.x);
+    expect(middle([lanterns[1]!, lanterns[2]!])).toBe(mat.x);
+  });
 
   it.each(MODELED)("%s: every place shows a picture of its shape", (den) => {
     const files = readdirSync(PAINTED_DIR + den);

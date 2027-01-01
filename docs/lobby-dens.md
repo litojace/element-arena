@@ -508,6 +508,14 @@ Locker Room, the Treehouse and the Dojo.
   the model. Lay a ruler line on a post, a beam and a seam at 3x before a
   new den goes out. The Clubhouse was approved with the brush's wander and
   keeps it until the owner chooses.
+- **The centerpiece sits on the axis** (owner, 31 Dec, on the Dojo: "bức
+  tranh treo ở võ đường thiết kế mới chưa nằm giữa kìa"): what the room is
+  built round (an alcove's scroll, a fireplace, a tall tower) has its middle
+  at x 800, where the rug's middle is and a lone champion stands; posts and
+  lamps beside it stand as far to its left as to its right. Keep its places
+  in `modeled/<den>.json` and hold them in `den-modeled.test.ts`; then
+  measure the two edges in the screenshots, which should agree with the
+  feet within 2 px.
 - **As fresh as the drawing it replaces:** put the two side by side at
   844x390. The floor and the wall behind the party are no browner and no
   darker than before (`through_the_window(…, bright=)` is the room's own

@@ -58,6 +58,7 @@ class Sky:
     cloud: tuple
     veil: str = "#ffffff"
     stars: int = 0  # how many
+    veils: float = 0.38  # how thick the long thin veils of cloud are
     west: tuple = ()  # another sky in the west: until x, all this one from x, that sky
 
 
@@ -229,7 +230,7 @@ def paint_sky(layer, sky):
     img = np.stack([np.interp(down, at, [rgb(c)[i] for c in sky.colours]) for i in range(3)], -1).astype(F)
     # long thin veils of cloud, high up
     veil = fbm((h, w), (h / layer.scale / 26, w / layer.scale / 420), 93, 5)
-    img = mix(img, rgb(sky.veil), smooth(0.56, 0.78, veil) * smooth(sky.bottom * 0.95, sky.bottom * 0.3, down) * 0.38)
+    img = mix(img, rgb(sky.veil), smooth(0.56, 0.78, veil) * smooth(sky.bottom * 0.95, sky.bottom * 0.3, down) * sky.veils)
     if sky.stars:
         img = paint_stars(layer, sky, img, rows, cols)
     gx, gy, reach = sky.glow_at

@@ -20,7 +20,7 @@ from . import palette as P
 _PLACES = places("tree")  # the drawing lights them where they are
 SHELF = (_PLACES["shelf"]["x0"], _PLACES["shelf"]["x1"], _PLACES["shelf"]["y"])
 JARS = _PLACES["shelf"]["jars"]
-DRAWING = (601.0, 197.0)
+DRAWING = (612.0, 216.0)  # clear of the lights over it
 MAP = (-272.0, 238.0)
 LADDER = (166.0, 248.0)
 PEGS = (1572.0, 1636.0, 268.0)
@@ -42,9 +42,14 @@ def shelf():
 
 
 def jar(u, row, k):
-    """The glass; the fireflies in it are the Lobby's own lights."""
+    """Clear glass, moss and a twig in it; its fireflies are the Lobby's own
+    lights."""
     s = on_wall(f"jar{k}", u, row, k, out=17)
-    s.use(P.plain("#c7e0d6", second="#b6d3c8", rough=0.12, worn=0)).lathe([(18, 0.5), (20, 4), (20, 44), (15, 50), (15, 54)], 36)
+    s.use(P.moss()).ball((0, 0, 3), 15, (1, 1, 0.30), 3, 0.08)
+    s.use(P.bark()).tube([(-9, 2, 4), (-2, 0, 20), (7, -2, 33)], 1.4, 8)
+    for z, x, way in ((16, -3, 2.6), (25, 2, 0.5)):
+        leaf_to_us(s.use(P.leaf(k)), (x, 0, z), way, 11)
+    s.use(P.clear_glass()).lathe([(18, 0.5), (20, 4), (20, 44), (15, 50), (15, 54)], 36, close=False)
     s.use(P.dark()).lathe([(17.5, 53), (17.5, 63), (15, 65)], 32)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 

@@ -35,8 +35,18 @@ import room from "../modeled/dojo.json";
 import { fallenPetals, fallingPetals } from "../modeled/dojo-petals";
 import { matOutline, standsIn } from "../modeled/pieces";
 
-const { pictures, lanterns, bays, garden, alcove, andon, incense, tea, mat } =
-  room;
+const {
+  pictures,
+  lanterns,
+  bays,
+  garden,
+  alcove,
+  scroll,
+  andon,
+  incense,
+  tea,
+  mat,
+} = room;
 const MAT = matOutline(mat);
 const slot = (name: keyof typeof pictures) => paintSlot(name, pictures[name]);
 
@@ -56,9 +66,9 @@ const hangingLanterns = () =>
 /** The paper that nothing stands before, as the sun moves behind it: across,
  * how wide. */
 const BRIGHT_PAPER = [
-  [193, 230],
-  [1104, 114],
-  [1245, 180],
+  [284, 252],
+  [1203, 113],
+  [1342, 108],
 ] as const;
 const paperLight = () =>
   BRIGHT_PAPER.map(
@@ -83,6 +93,13 @@ const steam = () =>
     )
     .join("");
 
+/** The scroll: on the room's axis, its ring high enough to show over a lone
+ * champion's ears. */
+function hangingScroll() {
+  const { x, w, y0, y1, ring } = scroll;
+  return `<rect x="${x - w / 2}" y="${y0}" width="${w}" height="${y1 - y0}" fill="${GOLD}" ${K} stroke-width="3"/><rect x="${x - w / 2 + 13}" y="${y0 + 10}" width="${w - 26}" height="${y1 - y0 - 34}" fill="${PAPER}"/><circle cx="${x}" cy="${ring.y}" r="${ring.r}" fill="none" ${K} stroke-width="7"/>`;
+}
+
 /**
  * The hall in flat color, shown for the moment before its pictures are in, or
  * where they can't load: the same posts, screens, alcove and mat in the same
@@ -103,8 +120,8 @@ function flatHall() {
   return `<rect ${WIDE} y="${Y0}" height="${112 - Y0}" class="wo2"/><rect ${WIDE} y="112" height="28" class="wo" ${K} stroke-width="3"/>
 <rect ${WIDE} y="140" height="320" class="w"/><path d="${cells}M${X0} 244H${X1}M${X0} 294H${X1}M${X0} 344H${X1}" stroke="var(--den-wo)" stroke-width="4"/><rect ${WIDE} y="396" height="64" class="wo"/>
 <rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="#d9c394"/><rect x="${x0 - 6}" y="${y1}" width="${x1 - x0 + 12}" height="36" fill="#3b231c"/>
-<rect x="537" y="182" width="96" height="178" fill="${GOLD}" ${K} stroke-width="3"/><rect x="548" y="212" width="74" height="116" fill="${PAPER}"/><circle cx="584" cy="268" r="23" fill="none" ${K} stroke-width="6"/>
-<rect x="${garden.x0}" y="${garden.y0}" width="${garden.x1 - garden.x0}" height="${garden.y1 - garden.y0}" fill="${SKY}"/><rect x="${garden.x0}" y="380" width="${garden.x1 - garden.x0}" height="66" fill="#8fbd6a"/><circle cx="1070" cy="290" r="44" fill="#f4b3c8"/>
+${hangingScroll()}
+<rect x="${garden.x0}" y="${garden.y0}" width="${garden.x1 - garden.x0}" height="${garden.y1 - garden.y0}" fill="${SKY}"/><rect x="${garden.x0}" y="380" width="${garden.x1 - garden.x0}" height="66" fill="#8fbd6a"/><circle cx="${garden.x1 - 26}" cy="290" r="44" fill="#f4b3c8"/>
 ${posts}<rect ${WIDE} y="460" height="${Y1 - 460}" fill="#c4bd89"/><path d="M${X0} 460H${X1}" ${K} stroke-width="4"/>
 <rect class="wo2" x="-56" y="324" width="236" height="154" ${K} stroke-width="4"/><circle cx="1820" cy="380" r="74" fill="${HOT}" ${K} stroke-width="4"/><rect x="1454" y="340" width="88" height="146" fill="#fff0c8" ${K} stroke-width="4"/>
 <path d="${MAT}" fill="#dfd99f" stroke="#3b4c80" stroke-width="20" stroke-linejoin="round"/>`;
