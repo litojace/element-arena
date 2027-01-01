@@ -5,11 +5,14 @@
 import { CHAPTER_1_CUES } from "./chapter-1";
 import { QUAKE_CUES } from "./quakes";
 import { COILWORKS_CUES } from "./coilworks";
+import { FAWNFARE_CUES } from "./fawnfare";
+import { KEEPER_CUES } from "./keepers";
 import { FINALE_CUES } from "./finale";
 import type { CueSpec } from "./cue";
 import { FOLEY_CUES } from "./foley";
 import { GARDENS_CUES } from "./gardens";
 import { HEIGHTS_CUES } from "./heights";
+import { MOMENT_CUES } from "./moments";
 import { NOTE_CUES } from "./notes";
 import { PLAZA_CUES } from "./plaza";
 import { PEAKS_CUES } from "./peaks";
@@ -35,7 +38,10 @@ export const CUE_FILES = [
   PROMENADE_CUES,
   PEAKS_CUES,
   COILWORKS_CUES,
+  FAWNFARE_CUES,
+  KEEPER_CUES,
   FINALE_CUES,
+  MOMENT_CUES,
 ] as const;
 
 const ALL = {
@@ -53,7 +59,10 @@ const ALL = {
   ...PROMENADE_CUES,
   ...PEAKS_CUES,
   ...COILWORKS_CUES,
+  ...FAWNFARE_CUES,
+  ...KEEPER_CUES,
   ...FINALE_CUES,
+  ...MOMENT_CUES,
 } satisfies Record<string, CueSpec>;
 
 export type ComicCue = keyof typeof ALL;

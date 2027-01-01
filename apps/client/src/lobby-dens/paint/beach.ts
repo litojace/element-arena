@@ -6,8 +6,7 @@
 import { BEACH_SWELL, SEA_MOMENTS } from "../dens/beach";
 import { smoothstep } from "../../animation/fade-curves";
 import { faceLight, hump } from "../../water/waves";
-import type { DenPaint } from "../paint-kit";
-import { texture, type Ctx } from "../scenery";
+import { texture, type Ctx, type DenPaint } from "../paint-kit";
 
 /** How high your eye stands over the sea: more, and the swell's rows lie
  * further apart. */

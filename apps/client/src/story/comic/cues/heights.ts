@@ -50,6 +50,15 @@ export const HEIGHTS_CUES = {
       voice(0.1, 420, 190, 1.4, 0.1),
     ),
   },
+  // The same close by, shorter: no longer than its mouth is open.
+  yawnNear: {
+    recording: "story-yawn-near",
+    recipe: recipe(
+      -8,
+      rush(1, 1500, 700, 0.18),
+      voice(0.1, 420, 190, 0.9, 0.1),
+    ),
+  },
   // A pleased smack of the lips, twice.
   smack: {
     recording: "story-smack",

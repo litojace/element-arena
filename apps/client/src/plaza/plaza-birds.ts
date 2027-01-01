@@ -18,12 +18,21 @@ export interface FlyingBird {
   shade: readonly [rx: number, ry: number, alpha: number];
 }
 
-export const flyingPigeon = (
-  b: { kind: string; x: number; y: number; z: number; face: number },
-  time: number,
-): FlyingBird => ({
+/** How long a pigeon's flight across the square takes, and the crouch it
+ *  springs from (s). */
+export const FLIGHT_S = 2.2,
+  CROUCH_S = 0.12;
+/** `fly`: how much of its flight is left (s). */
+export const flyingPigeon = (b: {
+  kind: string;
+  x: number;
+  y: number;
+  z: number;
+  face: number;
+  fly: number;
+}): FlyingBird => ({
   kind: b.kind,
-  beat: time + b.x,
+  beat: FLIGHT_S - b.fly,
   x: b.x,
   y: b.y,
   up: b.z,

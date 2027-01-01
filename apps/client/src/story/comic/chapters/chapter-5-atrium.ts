@@ -252,6 +252,7 @@ const noPhotos: ComicPanel = {
   backdrop: "sun-atrium-glare",
   width: 1,
   ms: 6600,
+  cues: [{ at: 300, cue: "glassRise" }],
   camera: {
     from: { x: 0, y: -3, zoom: 1.1 },
     to: { x: 0, y: 1, zoom: 1.02 },

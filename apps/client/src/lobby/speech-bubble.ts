@@ -81,7 +81,7 @@ export function mountSpeechBubble(
       ) || 0) + 6;
     for (const e of Array.from(
       document.querySelectorAll(
-        // The party bar sits under the stage (themes/poster/lobby-party-bar.css).
+        // The party bar sits under the stage (themes/poster/party-bar.css).
         ".hub-scenes, #account-profile, #account-coins, #home-settings",
       ),
     )) {

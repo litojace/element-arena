@@ -54,7 +54,7 @@ const bench: ComicPanel = {
     at: 1300,
     ms: 1100,
   },
-  cues: [{ at: 300, cue: "mm", semitones: 5, cutAfter: 700 }],
+  cues: [{ at: 300, cue: "fawnHides" }],
   actors: [
     WALTZ,
     SUNBARA,

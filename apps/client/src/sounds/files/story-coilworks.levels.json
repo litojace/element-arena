@@ -1,13 +1,13 @@
 {
   "story-answer": {
-    "phone": -7.3,
-    "full": -10.4,
+    "phone": -12.5,
+    "full": -14.9,
     "recipePhone": -34.9,
     "recipeFull": -38
   },
   "story-answer-far": {
-    "phone": -8.2,
-    "full": -11.2,
+    "phone": -13.9,
+    "full": -15.5,
     "recipePhone": -44.5,
     "recipeFull": -47.5
   },
@@ -144,8 +144,8 @@
     "recipeFull": -39
   },
   "story-two-throats": {
-    "phone": -15.5,
-    "full": -18.7,
+    "phone": -10.7,
+    "full": -13.4,
     "recipePhone": -26.9,
     "recipeFull": -30
   }

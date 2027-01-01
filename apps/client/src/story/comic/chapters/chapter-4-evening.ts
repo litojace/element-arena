@@ -115,11 +115,11 @@ const inTheDark: ComicPanel = {
   width: 1,
   ms: 5500,
   cues: [
-    { at: 400, cue: "mm", volume: HUM_IN_THE_DARK },
-    { at: 1400, cue: "mm", volume: HUM_IN_THE_DARK },
+    { at: 400, cue: "fawnPleased", volume: HUM_IN_THE_DARK },
+    { at: 1400, cue: "fawnPleased", volume: HUM_IN_THE_DARK },
     { at: 2000, cue: "muffled", volume: 0.5 },
     // The word never finishes.
-    { at: 2400, cue: "mm", volume: HUM_IN_THE_DARK, cutAfter: 420 },
+    { at: 2400, cue: "fawnBreaksOff", volume: HUM_IN_THE_DARK },
   ],
   actors: [],
   sounds: [

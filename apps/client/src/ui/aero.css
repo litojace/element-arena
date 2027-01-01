@@ -214,25 +214,6 @@
   border: 1px solid var(--glass-rim-on);
 }
 
-/* The room before a match sits on the Plaza picture as the Lobby does:
-   blurred and dimmed about as much (the Lobby's backdrop is blur 5 px,
-   60 % brightness), instead of 85-95 % dark, so its glass reads as glass.
-   The picture is still: the blur is drawn once. */
-html:has(body.lobby-active) {
-  --backdrop-dim-top: rgba(11, 20, 36, 0.55);
-  --backdrop-dim-mid: rgba(11, 20, 36, 0.35);
-  --backdrop-dim-bottom: rgba(11, 20, 36, 0.65);
-}
-html:has(body.lobby-active)::before {
-  filter: blur(5px) saturate(1.05);
-  transform: scale(1.04);
-}
-/* The room's own fill (style.css body.lobby-active) was solid navy over the
-   picture; it keeps its glow in your fighter's colour, over the picture. */
-:root body.lobby-active {
-  background-color: transparent;
-}
-
 /* ── The same glass in battle (PvP, practice and raids), without blur ──
    The court changes every frame, so a blurred panel over it would be
    blurred again every frame: battles stay blur-free (light-effects.css,
@@ -302,21 +283,4 @@ html:has(body.lobby-active)::before {
     [aria-expanded="true"]
   ) {
   border-color: var(--aero-rim-on);
-}
-
-/* The raid's briefing and results card (screens/raid-cards.css), over the
-   court: the same no-blur glass. Its hairlines (--ui-line, --ui-line-2:
-   tiles, scoreboard rows, footer) turn a soft gold; the tiles keep their
-   fills so the numbers read on a busy arena. */
-:root #arena-overlay > .rc-card {
-  --ui-line: rgba(226, 200, 140, 0.2);
-  --ui-line-2: var(--aero-rim);
-  background: var(--aero-tint-solid);
-  border-color: var(--aero-rim);
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-:root #arena-overlay > .rc-card .rc-foot {
-  background: transparent;
 }

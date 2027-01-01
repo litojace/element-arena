@@ -319,6 +319,50 @@
   height: 12px;
 }
 
+/* Who hears you (plaza/notes/hearers.ts): a strip on the tray's top edge,
+   the chosen one cream as everywhere. Each half is 44 px to tap, though
+   drawn lower, so the keys stay as near your fighter as they can. */
+:root[data-ui="poster"] .plaza-layer .pz-hearers {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 1px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 3px 0 10px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 calc(12px * var(--text-scale, 1)) / 1 var(--font-body);
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .plaza-layer .pz-hearers .ui-seg {
+  padding: 0;
+  gap: 2px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-hearers .ui-seg > button {
+  position: relative;
+  height: 24px;
+  min-height: 0;
+  padding: 0 12px;
+  font-size: calc(12px * var(--text-scale, 1));
+  touch-action: manipulation;
+}
+:root[data-ui="poster"] .plaza-layer .pz-hearers .ui-seg > button::before {
+  content: "";
+  position: absolute;
+  inset: -17px -1px -3px;
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-hearers
+  .ui-seg
+  > button[aria-pressed="true"] {
+  background: var(--paper);
+}
+
 /* The time to the next Orb Shower steps aside while the fountain answers:
    the jets stand where it is on a phone. So too on a phone while the keys
    are up: what is said then takes its row (plaza/plaza.css, #toast). (A live

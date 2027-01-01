@@ -17,8 +17,10 @@ import type { Refunded } from "../../apps/server/src/iap/refund";
 import type { VerifiedPurchase } from "../../apps/server/src/iap/purchase";
 import { ReceiptRefused } from "../../apps/server/src/iap/purchase";
 import {
+  FOUNDER_GIFT_API,
   FOUNDER_PACK,
   FOUNDER_STATUS_PATH,
+  FOUNDER_TOP_UP,
 } from "../../packages/shared/src/founder-pack";
 import { fakeAccounts } from "../helpers/accounts";
 import { TEST_ROOT_CA_B64 } from "../fixtures/iap-test-root";
@@ -36,6 +38,7 @@ function memoryStore() {
     { player: string; granted: boolean; revoked: boolean; told?: boolean }
   >();
   const coins = new Map<string, number>();
+  const gifts = new Map<string, number>(); // player -> coins to thank for
   const ownerOf = (token: string | null) =>
     [...tokens].find(([, t]) => t === token)?.[0];
   const owned = (player: string) =>
@@ -93,11 +96,17 @@ function memoryStore() {
         clawbackDue: (t.granted ? FOUNDER_PACK.coins : 0) - take,
       };
     },
+    async gift(player) {
+      return gifts.get(player) ?? 0;
+    },
+    async giftSeen(player) {
+      gifts.delete(player);
+    },
     async noticeSeen() {
       return true;
     },
   };
-  return { store, tokens, tx, coins };
+  return { store, tokens, tx, coins, gifts };
 }
 
 const purchase = (over: Partial<VerifiedPurchase> = {}): VerifiedPurchase => ({
@@ -246,7 +255,7 @@ it("grants once, to the account the purchase carries, and a resend changes nothi
   expect(await again.json()).toEqual({
     owned: true,
     duplicate: false,
-    balance: 6000,
+    balance: 12000,
   });
   const resent = await call("/api/founder/apple", buyer.token, jws());
   expect((await resent.json()).duplicate).toBe(true);
@@ -255,7 +264,7 @@ it("grants once, to the account the purchase carries, and a resend changes nothi
   const twice = await call("/api/founder/apple", other.token, jws());
   expect(twice.status).toBe(409);
   expect(await twice.json()).toEqual({ error: OTHER_ACCOUNT });
-  expect(mem.coins.get(buyer.account.id)).toBe(6000);
+  expect(mem.coins.get(buyer.account.id)).toBe(12000);
   expect(mem.coins.get(other.account.id)).toBeUndefined();
   expect(
     await (await call(FOUNDER_STATUS_PATH, buyer.token)).json(),
@@ -420,11 +429,11 @@ it("Apple's notification first: the app is still told once that the pack is new"
   expect(await b.app()).toEqual({
     owned: true,
     duplicate: false,
-    balance: 6000,
+    balance: 12000,
   });
   // A resend, or a restore on another device.
   expect((await b.app()).duplicate).toBe(true);
-  expect(b.coins()).toBe(6000);
+  expect(b.coins()).toBe(12000);
   // The log keeps the true duplicate, beside what the app was told.
   expect(grantLines()).toEqual([
     ["notification", false, undefined],
@@ -478,7 +487,7 @@ it("the app thanks its player once when Apple's notification came first", async 
     await app.restoreFounder(deps);
     expect(deps.granted).toHaveBeenCalledTimes(3);
     expect(deps.celebrate).toHaveBeenCalledTimes(1);
-    expect(b.coins()).toBe(6000);
+    expect(b.coins()).toBe(12000);
   } finally {
     vi.unstubAllGlobals();
   }
@@ -489,14 +498,14 @@ it("the app first, then the notification: told once, granted once", async () => 
   expect((await b.app()).duplicate).toBe(false);
   await b.notice();
   expect((await b.app()).duplicate).toBe(true);
-  expect(b.coins()).toBe(6000);
+  expect(b.coins()).toBe(12000);
 });
 
 it("two receipts and a notification at the same moment: one is new, one grant", async () => {
   const b = await buyer();
   const [, one, two] = await Promise.all([b.notice(), b.app(), b.app()]);
   expect([one.duplicate, two.duplicate].sort()).toEqual([false, true]);
-  expect(b.coins()).toBe(6000);
+  expect(b.coins()).toBe(12000);
 });
 
 it("refunded before the app arrives: nothing is new", async () => {
@@ -581,7 +590,7 @@ it("Google: checks the token with Play, grants, acknowledges; pending waits; unk
   expect(await ok.json()).toEqual({
     owned: true,
     duplicate: false,
-    balance: 6000,
+    balance: 12000,
   });
   expect(acks).toHaveLength(1);
   // The same Play account's purchase sent from another game account: it
@@ -623,4 +632,24 @@ it("deleting an account that owns the pack warns first", async () => {
   });
   expect(ok.status).toBe(200);
   expect(deleted).toBe(1);
+});
+
+// Migration 20270101130000: who is owed one is the database's to say
+// (founder-top-up.test.ts); the routes ask about the caller alone.
+it("the top-up's thank-you: for its player, until the app says it was seen", async () => {
+  const buyer = accounts.add(false);
+  const other = accounts.add(false);
+  mem.gifts.set(buyer.account.id, FOUNDER_TOP_UP.coins);
+  // Not on sale any more: the thank-you still comes.
+  on = false;
+  const ask = async (token: string) =>
+    (await call(FOUNDER_GIFT_API, token)).json();
+  expect(await ask(other.token)).toEqual({ coins: 0 });
+  await call(`${FOUNDER_GIFT_API}/seen`, other.token, {});
+  expect(await ask(buyer.token)).toEqual({ coins: FOUNDER_TOP_UP.coins });
+  expect((await call(`${FOUNDER_GIFT_API}/seen`, buyer.token, {})).status).toBe(
+    200,
+  );
+  expect(await ask(buyer.token)).toEqual({ coins: 0 });
+  expect((await call(FOUNDER_GIFT_API, "nobody")).status).toBe(401);
 });
