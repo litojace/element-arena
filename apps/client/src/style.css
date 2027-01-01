@@ -4961,34 +4961,9 @@ body.battle-raid:not(.touch-mode) #battle {
 
 /* Locked/equipped cosmetics are idle; reserve the wait cursor for a save. */
 
-/* The picture belongs to the viewport, outside the body pinned by menu locks.
-   The large viewport height stays stable when mobile browser bars expand. */
+/* Layers set under the page stay over its background. */
 body {
   isolation: isolate;
-}
-html::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100lvh;
-  z-index: -1;
-  pointer-events: none;
-  /* Elemental Plaza, dimmed, behind lobbies and other screens. The room
-     before a match takes the Lobby's lighter dim (ui/aero.css). */
-  background:
-    linear-gradient(
-      180deg,
-      var(--backdrop-dim-top, #0b1424d9) 0%,
-      var(--backdrop-dim-mid, #0b1424e6) 50%,
-      var(--backdrop-dim-bottom, #0b1424f2) 100%
-    ),
-    url("/assets/backgrounds/plaza-lobby-f340a3b8.webp") center/cover no-repeat;
-}
-html:has(body.battle-active)::before {
-  display: none;
 }
 
 /* Frosted lobby navigation lets the coliseum show through without losing contrast. */
@@ -7597,9 +7572,6 @@ body.home-active {
   --home-top: calc(72px + var(--safe-top));
   background: var(--bg-0);
   overflow: hidden;
-}
-html:has(body.home-active)::before {
-  background: var(--bg-0);
 }
 body.home-active::before {
   display: none;
