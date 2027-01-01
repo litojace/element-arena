@@ -356,8 +356,9 @@ export class FighterRig {
   private previousRotations = new Map<Part, number>();
   private carriedRotation = 0;
   /** How far a part is turned past its pose: a raised arm to start from its
-   *  resting paw, one that hangs (armsLow), a flap its tail nudged. The next
-   *  frame carries on from the pose alone, or the turn would add up. */
+   *  resting paw, one that hangs (armsLow), a flap its tail nudged, what a
+   *  story comic leans or bends (headLean, crest). The next frame carries on
+   *  from the pose alone, or the turn would add up. */
   private met = new Map<Part, number>();
   private lastRender = 0;
   private blinkAt = 0;
@@ -1673,7 +1674,12 @@ export class FighterRig {
     if (heavy) wings.setScale(0.5, 0.5).setRotation(0);
     this.lastState = state;
     // Keep independently animated facial parts attached to the head, including recoil/fainting.
-    head.rotation += pose.headLean ?? 0;
+    const headLean = pose.headLean ?? 0;
+    head.rotation += headLean;
+    // (The ears and the crest turn with the head, just below.)
+    this.met.set("head", headLean);
+    this.met.set("ears", headLean);
+    this.met.set("flame", headLean + (pose.crest ?? 0));
     eyes.rotation = head.rotation;
     eyes.setPosition(
       Math.sin(head.rotation) * rigAnchors.eyesLift,
