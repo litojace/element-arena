@@ -34,5 +34,11 @@
     "full": -22.5,
     "recipePhone": -36.2,
     "recipeFull": -37.5
+  },
+  "story-soft-bump": {
+    "phone": -18.3,
+    "full": -19,
+    "recipePhone": -41,
+    "recipeFull": -42.6
   }
 }

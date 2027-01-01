@@ -141,6 +141,7 @@ export const HEARD_MS: Readonly<Record<ComicCue, number>> = {
   sniff: 710,
   snore: 1890,
   snort: 1490,
+  softBump: 280,
   softCheer: 2600,
   softLanding: 970,
   sour: 1020,

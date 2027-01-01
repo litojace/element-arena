@@ -14,10 +14,10 @@ the pages stood before this. Nobody has listened: lengths are measured, and
 likeness goes by each recording's source (sounds.md). ★ is what a player most
 plainly misses.
 
-**Done: the ★ of chapters 1 to 7,** held to their motion by
-`tests/unit/story-events.test.ts`, which lists them. Six have a new recording
+**Done: the ★ of chapters 1 to 7 and the finale's,** held to their motion by
+`tests/unit/story-events.test.ts`, which lists them. Seven have a new recording
 (`scripts/sounds/cut-moments-sounds.py`): rocks coming down, a column leaning
-over, the gate, a slide on ice, a pencil, a cloth on crystal. Three stay as
+over, the gate, a slide on ice, a pencil, a cloth on crystal, two soft brows meeting. Three stay as
 they were:
 
 - `ch1.goAway` alone: its quake is one the owner heard and approved ("Tiếng
@@ -26,7 +26,10 @@ they were:
   there is a recording of two small, off-key voices.
 - `ch3.yard` boo: small voices going "aww" have no free recording either.
 
-**Not done:** the events without a ★, and the finale's. `ch1.opening` wake, the
+In the finale, `come-out` and the two landings of `seven-land` beside its ★ are
+done too. `dig` lands on earth, so it has `touchDown`, not a stone.
+
+**Not done:** the other events without a ★. `ch1.opening` wake, the
 stone that breaks, has its own module.
 
 ## Chapters 1 and 2: what happens, and what is heard
@@ -860,7 +863,7 @@ nothing to hear: answering, each-other, each-other/1, listen-now, note, note-bac
 
 **Chapter 7: fits 18, missing 11, too long 2, too short 0, late or early 2, not like the real thing 0. ★ 6.**
 
-## Finale (c8.*, another team is changing it)
+## Finale (c8.*)
 
 ### c8.opening
 
@@ -927,7 +930,7 @@ nothing to hear: dirt-in-my-eye, what-do-we-call-it, fan-fawn-fawnfare, stopped-
 
 nothing to hear: eight-jets, the-bench, was-i-wrong, how-big, wake-me, everybody-visits, dont-knock, i-exit, just-off, roads-open, good-at-waiting, hm, the-title
 
-**Finale (c8.\*, another team is changing it): fits 4, missing 9, too long 1, too short 0, late or early 0, not like the real thing 2. ★ 5.**
+**Finale (c8.\*): fits 4, missing 9, too long 1, too short 0, late or early 0, not like the real thing 2. ★ 5.**
 
 ## All four
 

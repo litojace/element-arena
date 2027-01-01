@@ -816,7 +816,7 @@ The eleven beds are 1.1 MB to download, mono at 32 kHz, 3.1 to 4.7 MB each once 
 | c8.reveal `mystowl`            | roots (40%)      | night   |                                                                                         |                 |
 | c8.reveal `i-was-wrong`        | roots (40%)      | night   |                                                                                         |                 |
 | c8.reveal `one-hoof`           | roots            | night   |                                                                                         |                 |
-| c8.reveal `this-side`          | well-night       | night   |                                                                                         |                 |
+| c8.reveal `this-side`          | roots            | night   |                                                                                         |                 |
 | c8.seed `sat-down`             | roots (40%)      | night   |                                                                                         |                 |
 | c8.seed `up-already`           | roots            | night   |                                                                                         |                 |
 | c8.seed `you-planted-it`       | roots            | night   | 0–0.5: Everybody turns to look at one sloth.                                            |                 |

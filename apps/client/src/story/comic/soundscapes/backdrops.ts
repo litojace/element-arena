@@ -205,9 +205,9 @@ export const BACKDROP_PLACES: Readonly<Partial<Record<string, PlaceId>>> = {
   ...at("ring-dawn", "ring-stair", "ring-stair-close"),
   // The finale: Stonewool Vale by night, the Roots under it, and a morning.
   ...at("vale-night", "vale-night", "vale-night-close"),
-  ...at("well-night", "root-above"),
   ...at(
     "roots",
+    "root-above",
     "root-tunnel",
     "root-ridge",
     "root-hollow",

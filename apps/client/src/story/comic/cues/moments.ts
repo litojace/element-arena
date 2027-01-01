@@ -17,6 +17,7 @@ export const MOMENT_MS = {
   iceSlide: 2200,
   pencilWrites: 1800,
   clothWipes: 2600,
+  softBump: 280,
 } as const;
 
 /** How long its stand-in is heard (s): a recipe lasts 1.6 s at most. */
@@ -52,5 +53,10 @@ export const MOMENT_CUES = {
   clothWipes: {
     recording: "story-cloth-wipes",
     recipe: recipe(0, rush(s("clothWipes"), 1400, 1400, 0.1)),
+  },
+  // One soft brow against another: fur on fur, no knock.
+  softBump: {
+    recording: "story-soft-bump",
+    recipe: recipe(0, rush(s("softBump"), 600, 300, 0.3, { attack: 0.01 })),
   },
 } satisfies Record<string, CueSpec>;

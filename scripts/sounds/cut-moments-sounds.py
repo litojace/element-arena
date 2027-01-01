@@ -73,3 +73,12 @@ save("story-pencil", soft(mix(
 save("story-cloth-wipes", soft(mix(
     (fade(load(f"{CLOTH}/Cloth_02.wav", 0.1, 1.3), 0.15, 0.3), 0.0, 1.0),
     (fade(load(f"{CLOTH}/Cloth_03.wav", 0.15, 1.55), 0.25, 0.3), 1.2, 0.6)), 2800))
+
+# One soft brow against another, or against a middle: fur on fur, no knock.
+# The pat of a cloth, its rustle lifted so that a phone plays it, and under
+# it a little of a blow's body.
+pat = speed(load(f"{CLOTH}/Cloth_04.wav", 0.12, 0.42), 0.95)
+blow = lowpass(load("x-sfx_100_v2/sfx100v2_hit_02.ogg", 0.02, 0.3), 600)
+save("story-soft-bump", fade(soft(mix(
+    (pat, 0.0, 1.0), (highpass(pat, 400), 0.0, 3.0), (blow, 0.0, 0.15)), 2600)[:int(0.28 * SR)],
+    0.01, 0.16))

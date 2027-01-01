@@ -259,6 +259,37 @@ const EVENTS: {
     plays: () => CLIMB_LIGHTS,
   },
   { page: ["ch7.ring", "visitors"], cue: "fray", motion: shake },
+  {
+    page: ["c8.tunnel", "dig"],
+    cue: "touchDown",
+    motion: (p) => [leg("cindrake", 1)(p)[1]!],
+  },
+  { page: ["c8.reveal", "come-out"], cue: "stoneLands", motion: shake },
+  {
+    page: ["c8.reveal", "this-side"],
+    cue: "iceCrack",
+    motion: (p) => {
+      const { at = 0, over = 0 } = prop(p, "roots-ice-rail");
+      return [at, at + over];
+    },
+  },
+  { page: ["c8.seed", "seven-land"], cue: "settle", motion: puff(0) },
+  {
+    page: ["c8.seed", "seven-land"],
+    cue: "splash",
+    motion: (p) => [leg("tidelotl")(p)[1]!],
+  },
+  { page: ["c8.seed", "seven-land"], cue: "touchDown", motion: puff(1) },
+  {
+    page: ["c8.bump", "note"],
+    cue: "softBump",
+    motion: (p) => [p.touch!.at],
+  },
+  {
+    page: ["c8.evening", "its-manners"],
+    cue: "softBump",
+    motion: (p) => [p.touch!.at],
+  },
 ];
 
 const panelOf = ([comic, page]: [string, string]) =>
