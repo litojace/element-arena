@@ -278,9 +278,9 @@ never paints one (8 Dec 2026).
   `lobby-dens/painted/` in the same PR. The script notes a hash of those
   files in `painted/inputs.json`, and `tests/unit/den-painted.test.ts` fails
   when they have changed since. `kit.ts`, `paint-kit.ts` and `scenery.ts`
-  are brushes of the story's places and trails and the Spire's far towers
-  too: changing one asks for those again (`scripts/story-paint`,
-  `scripts/trail-paint`, `scripts/spire-towers-paint`).
+  are brushes of the story's places and the Spire's far towers too:
+  changing one asks for those again (`scripts/story-paint`,
+  `scripts/spire-towers-paint`).
 - **In the game** (`lobby-dens/index.ts`): `denArt(id)` loads the den's
   painted markup and downloads every picture before the den shows, so it
   appears whole. A den whose pictures can't load (offline) shows its ink
