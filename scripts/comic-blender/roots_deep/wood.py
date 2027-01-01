@@ -26,7 +26,7 @@ def grown(points, thick, seed, *, planted=False, crowned=False, tone=0, mossy=0.
     `crowned`: of the roof too, where it starts. `near`: it stands close to us,
     so its bark is laid finer and in smaller plates."""
     path = smooth_line(points, 120)        # so fine that no ring of bark turns at a corner: it would show as a dash
-    look = dict(tone=tone, **(dict(fine=FINE / 2, plate=0.44) if near else {}))
+    look = dict(tone=tone, **(dict(fine=FINE * 0.72, plate=0.44) if near else {}))
     r = np.interp(np.linspace(0, 1, len(path)), np.linspace(0, 1, len(thick)), thick)
     if not planted:
         kit.stand(joined("root", [limb(path, r, seed, mossy=mossy, **look)]), (0, 0, 0), index=THING)
