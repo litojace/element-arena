@@ -54,6 +54,7 @@ const ana = "00000000-0000-4000-8000-0000000057a1";
 const bo = "00000000-0000-4000-8000-0000000057a2";
 const cy = "00000000-0000-4000-8000-0000000057a3";
 const dee = "00000000-0000-4000-8000-0000000057a4";
+const eve = "00000000-0000-4000-8000-0000000057a5";
 const c1 = storyChapter("c1")!;
 const as = (id: string) =>
   db.exec(
@@ -783,6 +784,36 @@ it("tells the game server a player's claims, for them and their friends only", a
     db.query("select public.arena_story_claimed($1,$1,$2)", [bo, refs]),
   ).rejects.toThrow(/permission denied/);
   await db.exec("reset role");
+});
+
+it("keeps a guest's story as any player's, and when they save their account", async () => {
+  /** Signed in as Eve: the login says whether she is a guest (migration
+   *  20261230220000), and her profile follows it at each sign-in. */
+  const signIn = async (guest: boolean) => {
+    await as(eve);
+    await db.exec(
+      `select set_config('request.jwt.claims','{"is_anonymous":${guest}}',false)`,
+    );
+    const me = await one<{ guest: boolean }>("select public.arena_me() as v");
+    await db.exec("select set_config('request.jwt.claims','',false)");
+    return me.guest;
+  };
+  await db.exec(`reset role;insert into auth.users values('${eve}','{}')`);
+  expect(await signIn(true)).toBe(true);
+
+  await record(won(eve, "c1-t1"));
+  await record(won(eve, "c1-t2", 0b111));
+  const [stages, riches] = [(await state(eve)).stages, await wealth(eve)];
+  expect(stages.map((s) => s.id)).toEqual(["c1-t1", "c1-t2"]);
+  expect(riches.coins).toBeGreaterThan(0);
+  expect(riches.shards).toBeGreaterThan(0);
+
+  // The same account with an email on it: a player, with all of it.
+  expect(await signIn(false)).toBe(false);
+  expect((await state(eve)).stages).toEqual(stages);
+  // A stage won as a guest pays nothing again.
+  await record(won(eve, "c1-t1"));
+  expect(await wealth(eve)).toEqual(riches);
 });
 
 it("goes with the account when the player deletes it", async () => {

@@ -47,6 +47,10 @@ emptied again: [story-opening.md](story-opening.md), "The order of the day".
   one, or one that can't be checked just then) gets the same 404 as before,
   and the same refusal when they ask for a stage
   (`tests/integration/story-early.test.ts`).
+- **Guests, once the story is open to everybody,** play it as any player:
+  stars, coins, XP and items are saved on the guest account, and stay when
+  they save it with an email (the account's id is the same). Logging out of a
+  guest account loses them, as it loses its level.
 - **The Keepers' notes stay silent** (`notesOf`): the whole Plaza hears a note
   played at the fountain, so an admin's ring only once the story is open to
   every player.
