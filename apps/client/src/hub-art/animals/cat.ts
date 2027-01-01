@@ -23,7 +23,7 @@ import { COAT, LIGHT, LINE, STRIPE, stripe, WHITE } from "./cat-coat";
 import { CAT_POSES, isCatPose } from "./cat-poses";
 import { makeCatTurned } from "./cat-turned";
 import { CAT_FEET, CAT_SAT, makeCatViews } from "./cat-views";
-import { gaitsAt, shadowAt, type Heading } from "./heading";
+import { gaitsAt, makeGroundShadow, type Heading } from "./heading";
 import { easeStance, footAt, standing, type Stance } from "./stance";
 import { canvasDisplay } from "../../canvas-fonts";
 import { riseThenThin } from "../../animation/fade-curves";
@@ -76,9 +76,10 @@ export interface EyesSeen {
 }
 
 export function makeCat(K: AnimalKit, B: Brushes) {
-  const { memo, blit, shadow, lt, dk, rgba } = K;
+  const { memo, blit, lt, dk, rgba } = K;
   const { bake, ell, dot, soft, within, fur, melt, shut, fillLine } = B;
-  const walkerOf = walkers();
+  const walkerOf = walkers(),
+    ground = makeGroundShadow(K, B, 20, 5);
   /** Who wants to know where the eyes of the cat being drawn are. */
   let eyesSeen: EyesSeen | undefined;
 
@@ -907,8 +908,7 @@ export function makeCat(K: AnimalKit, B: Brushes) {
     if (o.heading && onIts) faceAs(w, heading, face, spec);
     const dt = walkOn(w, spec, t, x, y, face, s);
     if (onIts) {
-      const [long, deep] = shadowAt(heading, 20, 5);
-      shadow(g, x, y, long * s, deep * s, 0.28);
+      ground.draw(g, heading, x, y, s);
     }
     g.save();
     g.translate(x, y);
@@ -938,6 +938,7 @@ export function makeCat(K: AnimalKit, B: Brushes) {
   /** Every part of the cat on the bench but its "z", whose font may still
    *  be loading: a cat asleep paints that with its first frame. */
   function warm() {
+    ground.warm();
     [loaf, paws, skull, snout, yawnMouth, torso, haunch, neck].forEach((part) =>
       part(),
     );

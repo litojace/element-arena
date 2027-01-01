@@ -16,7 +16,7 @@ import { CORGI_POSES, isCorgiPose } from "./corgi-poses";
 import { makeCorgiRoll } from "./corgi-roll";
 import { easeStance, footAt, standing } from "./stance";
 import type { BodyPose } from "./turned-body";
-import { gaitsAt, shadowAt, type Heading } from "./heading";
+import { gaitsAt, makeGroundShadow, type Heading } from "./heading";
 import { joint, reachTo, traceLimb, type Pt } from "./limb";
 import {
   outline,
@@ -83,10 +83,11 @@ export interface DogLook {
 }
 
 export function makeCorgi(K: AnimalKit, B: Brushes) {
-  const { memo, blit, shadow, lt, dk, rgba } = K;
+  const { memo, blit, lt, dk, rgba } = K;
   const { bake, ell, dot, ink, fillLine, soft, within, fur, melt, eye, shut } =
     B;
-  const walkerOf = walkers();
+  const walkerOf = walkers(),
+    ground = makeGroundShadow(K, B, 26, 6.4);
 
   /* ------------------------------------------------------------ the parts */
 
@@ -620,8 +621,7 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
       beat = w.stride * Math.PI * 4,
       bob = go * (Math.cos(beat) * 0.8 - 0.4) - yap * 1.2,
       breath = Math.sin(t * (o.pant ? 9 : 2.6)) * (o.pant ? 0.25 : 0.18);
-    const [long, deep] = shadowAt(heading, 26, 6.4);
-    shadow(g, x, y, long * s, deep * s, 0.28);
+    ground.draw(g, heading, x, y, s);
     const digs = hold(w, "digs", st === "dig" ? 1 : 0, dt, 9),
       hole = hold(w, "hole", st === "dig" ? 1 : 0, dt, 1.5),
       dries = hold(w, "dries", o.wet && st === "shake" ? 1 : 0, dt, 9);
@@ -930,6 +930,7 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
 
   /** Every part, painted now rather than when it is first seen. */
   function warm() {
+    ground.warm();
     [torso, haunch, neck, skull, muzzle, jaw, tail].forEach((part) => part());
     for (const v of [true, false]) {
       ear(v);

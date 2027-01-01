@@ -1,4 +1,5 @@
 import type { GaitSpec } from "./gait";
+import type { AnimalKit, Brushes, Ctx } from "./kit";
 import type { Pt } from "./limb";
 
 /**
@@ -62,14 +63,34 @@ export const gaitsAt = (spec: GaitSpec, feet: Feet, sat: Feet) => {
 };
 
 /** The one shadow under a four-legged animal, `long` and `deep` from the
- *  side: rounder when it faces us or has its back to us. */
-export function shadowAt(h: Heading, long: number, deep: number): Pt {
-  const k = {
+ *  side: rounder when it faces us or has its back to us. Drawn in the
+ *  animal's own units, so each heading has one picture at every size. */
+export function makeGroundShadow(
+  K: AnimalKit,
+  B: Brushes,
+  long: number,
+  deep: number,
+) {
+  const wide: Record<Heading, number> = {
     side: 1,
     frontSide: 0.84,
     backSide: 0.84,
     front: 0.58,
     back: 0.58,
-  }[h];
-  return [long * k, deep * (1.3 - k * 0.3)];
+  };
+  const draw = (g: Ctx, h: Heading, x: number, y: number, s: number) => {
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    K.shadow(g, 0, 0, long * wide[h], deep * (1.3 - wide[h] * 0.3), 0.28);
+    g.restore();
+  };
+  return {
+    draw,
+    /** Their pictures, before the first frame that needs them. */
+    warm: () =>
+      void B.bake(1, 1, 0, 0, (g) => {
+        for (const h of Object.keys(wide) as Heading[]) draw(g, h, 0, 0, 1);
+      }),
+  };
 }
