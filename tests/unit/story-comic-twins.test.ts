@@ -146,7 +146,7 @@ const panels = COMICS.flatMap((comic) =>
 describe("where a comic's panels lay the ribbon", () => {
   // Where its ends are on the real drawings: tests/visual/
   // story-comic-ribbon.spec.ts.
-  it("ties it to both twins, but alone in a split panel", () => {
+  it("ties it to the twins in the picture, but alone in a split panel", () => {
     let held = 0;
     for (const { panel, where } of panels) {
       const cast = (who: string) => panel.actors.find((a) => a.who === who);
@@ -168,8 +168,14 @@ describe("where a comic's panels lay the ribbon", () => {
       }
       held++;
       expect(ribbon.tied, `${where}: tied`).toBeDefined();
-      expect(x - width! / 2, where).toBeCloseTo(cast("fizz")!.spot.x, 1);
-      expect(x + width! / 2, where).toBeCloseTo(cast("crackle")!.spot.x, 1);
+      // In one's close-up the other is past the picture, and so is its end.
+      const fizz = cast("fizz");
+      const crackle = cast("crackle");
+      expect(fizz ?? crackle, `${where}: who holds it`).toBeDefined();
+      if (fizz) expect(x - width! / 2, where).toBeCloseTo(fizz.spot.x, 1);
+      else expect(x - width! / 2, where).toBeLessThan(0);
+      if (crackle) expect(x + width! / 2, where).toBeCloseTo(crackle.spot.x, 1);
+      else expect(x + width! / 2, where).toBeGreaterThan(100);
     }
     expect(held).toBeGreaterThan(3);
   });
