@@ -57,7 +57,6 @@ import { hearers } from "./hearers";
 import { notesBar } from "./notes-bar";
 import { othersHeard } from "./others-heard";
 import { rimNames } from "./rim-names";
-import { restLeft, stillCounted } from "./press-pace";
 import { songRest } from "./song-rest";
 
 type At = { x: number; y: number };
@@ -143,10 +142,6 @@ export function createFountainNotes(o: FountainNotesOptions) {
    * falls back in its own time, even once a bigger answer has begun. */
   let jets: { note: KeeperNoteId; at: number; height: number }[] = [];
   let lastPress = -1;
-  /** When your latest notes sounded, oldest first (press-pace.ts). */
-  let presses: number[] = [];
-  /** The notes somebody else played last: the keys show whose they are. */
-  const others = new Set<KeeperNoteId>();
   let airClear = false;
   /** Where the open keys start, down the screen (px; read as they open). */
   let keysTop: number | undefined;
@@ -185,7 +180,6 @@ export function createFountainNotes(o: FountainNotesOptions) {
     if (who === "party" && !o.inParty()) o.toast(t("storynotes.hearers.solo"));
   }
   let saidAlone = false;
-  const lightKeys = () => bar.ringing(new Set(ringing.keys()), others);
   /** Marks the page while the keys are up: what stands there makes room
    * (themes/poster/keeper-notes.css; the toast, plaza.css). */
   function playing(on: boolean) {
@@ -196,7 +190,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
     // Asked again: a note won since the Plaza opened is there.
     askMine();
     bar.show(mine);
-    lightKeys();
+    bar.ringing(new Set(ringing.keys()));
     playing(true);
     keysTop = bar.top();
     if (!saidAlone) sayAlone(hearers());
@@ -240,7 +234,6 @@ export function createFountainNotes(o: FountainNotesOptions) {
       who = hearers();
     if (now - lastPress < NOTE_PACE[who].gapMs / 1000) return;
     lastPress = now;
-    presses = [...stillCounted(presses, now), now];
     // Yours sounds as you press it; the server's word lights the fountain.
     playNote(o.audio, id, 1);
     bar.strike(id);
@@ -270,8 +263,6 @@ export function createFountainNotes(o: FountainNotesOptions) {
           !!heard.party,
         );
     }
-    if (yours || o.blocked(heard.by)) others.delete(heard.note);
-    else others.add(heard.note);
     if (heard.party && waiting) waiting.from = now + TUNE_ENDS;
     // The scale's marks stay lit for the show; nothing new rings till then.
     if (waiting || show?.whole) return;
@@ -287,7 +278,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
           : ringAgain(was, now, until),
       );
     }
-    lightKeys();
+    bar.ringing(new Set(ringing.keys()));
     if (!heard.answer) return;
     // Your own notes, and your part in a tune, you always hear.
     aloud &&= othersHeard() || heard.answer.crew.includes(o.me().id ?? -1);
@@ -411,11 +402,10 @@ export function createFountainNotes(o: FountainNotesOptions) {
         now,
         bar.open || (!!show?.whole && show.aloud && loudness() >= 0.3),
       );
-      if (bar.open) bar.resting(restLeft(presses, now, hearers()) > 0);
       for (const [id, n] of ringing)
         if (n.until <= now) {
           ringing.delete(id);
-          lightKeys();
+          bar.ringing(new Set(ringing.keys()));
         }
       // They go with the last note, over its own fade: no empty marks left
       // standing for a moment after a show.
