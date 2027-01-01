@@ -411,7 +411,6 @@ for (const champion of ["tidefin", "halcyra", "lumoth", "voltkit"] as const)
     expect(seen.poking).toBeLessThan(0.02);
   });
 
-||||||| 13cade5d71
 // Waking the game draws a frame at once, and the browser stamps the frame
 // after it with a moment earlier: a panel's clock ran back as it opened, and
 // Halcyra's head, looking about from before its cheer began, stayed in the
