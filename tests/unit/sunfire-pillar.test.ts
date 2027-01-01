@@ -157,19 +157,22 @@ describe("the top of the picture", () => {
   });
 });
 
-it("its fire lies between the drake's two halves, in front of a block too", () => {
-  for (const blocks of [[], [300], [300, 390]]) {
+it("its fire lies between the drake's two halves, however near a block is", () => {
+  // Just past a block's front edge what stands there is hardly apart in depth.
+  for (let edge = zone.y; edge < zone.y + 2 * zone.radius; edge += 4) {
     const { scene, graphics } = fakeScene({ held: true }),
       fx = fxFor(scene),
       fires: number[] = [];
-    fx.setOccluders(blocks, fighterDepth);
+    fx.setOccluders([edge], fighterDepth);
     vi.spyOn(fx, "strip").mockImplementation((p) => void fires.push(p.depth));
     vi.mocked(tornado.fireTornado).mockClear();
     fx.time = 1500;
     SUNFIRE_PILLAR.zone(graphics(), zone, 0.4, ability.duration * 400);
     const [, behind, before] = vi.mocked(tornado.fireTornado).mock.calls[0];
     expect(fires).toHaveLength(1);
-    expect(fires[0], `${blocks}`).toBeGreaterThan((behind as any).depth);
-    expect(fires[0], `${blocks}`).toBeLessThan((before as any).depth);
+    expect(fires[0], `a block at ${edge}`).toBeGreaterThan(
+      (behind as any).depth,
+    );
+    expect(fires[0], `a block at ${edge}`).toBeLessThan((before as any).depth);
   }
 });
