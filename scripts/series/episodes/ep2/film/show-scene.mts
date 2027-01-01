@@ -20,7 +20,7 @@ import { theScene } from "../plan/scenes";
 import { labelOf } from "../plan/shots";
 import { countOf, frameList, framesOf, isThere } from "./frame-files";
 import { filmStamp } from "./film-stamp";
-import { samePictures } from "./same-pictures";
+import { changedPictures, samePictures } from "./same-pictures";
 import { locksIn, planOf } from "./scene-lock";
 import { sceneVideo, videoOf } from "./scene-video";
 
@@ -55,16 +55,21 @@ for (const shot of scene.shots) {
 const list = frameList(scene.shots.map((shot) => ({ shot, work, fps: FPS })));
 let first = 0;
 for (const shot of scene.shots) {
-  const count = countOf([shot], FPS);
-  if (clip && isKept(shot.number))
+  const count = countOf([shot], FPS),
+    label = labelOf(shot.number);
+  if (clip) {
+    const asked = [
+      frameList([{ shot, work, fps: FPS }]),
+      count,
+      resolve(clip),
+      { first, all: frames },
+    ] as const;
     console.log(
-      `${labelOf(shot.number)} as in ${clip}: at most ${samePictures(
-        frameList([{ shot, work, fps: FPS }]),
-        count,
-        resolve(clip),
-        { first, all: frames },
-      )} of 255 apart`,
+      isKept(shot.number)
+        ? `${label} as in ${clip}: at most ${samePictures(...asked)} of 255 apart`
+        : `${label} filmed again: ${changedPictures(...asked)} of ${count} pictures changed`,
     );
+  }
   first += count;
 }
 const video = videoOf(scene.number);
