@@ -81,6 +81,12 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
    lines. Looked at by the owner's measure below and left as approved: 10, 12,
    18, 29b.
 
+Scene 1's 4, 5 and 6 take today's ears for Pyranda (each folds about its own
+root, `engine/side-ears.ts`), as scenes 3 to 6 and 11 have them: in 5 the near
+ear stands a little lower than in the approved take, in 6 the corner at the
+forehead goes. The owner sees old beside new with the scene
+(`again/shot-05-ears.jpg` in the vault) and has the last word.
+
 The legs' inner line (a dark line beside the near arm, or one that ends blunt
 and swings with each step; the owner found it in episode 1, 31 December) is
 mended once, by episode 1's session, in the shared leg drawing. 47, 44, 31, 30,
