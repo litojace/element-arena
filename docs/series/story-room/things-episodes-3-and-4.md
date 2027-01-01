@@ -2,6 +2,10 @@
 
 By the council, December 30, 2026 (PT), for the Blender desk. The rule: [script-rules.md](script-rules.md), "Things have models". Checked against the tables of [episode 3](episode-3-picture-by-picture.md) and [episode 4](episode-4-picture-by-picture.md), not against pictures. Shot numbers are the pages'. Whether a model exists already is the desk's to say.
 
+## Before you film: the shadow at the tail
+
+The owner's rule of December 31, 2026 (PT), for both episodes: no tail has a shadow of its own. One shadow under the figure, which may reach a little further and paler on the tail's side; never a separate dark round spot. The words and the rest: [script-rules.md](script-rules.md), "Shadows touch what makes them".
+
 ## Episode 3
 
 | Thing                      | On the LEAD's list | What happens to it                                                                                                                          | Shots                        |

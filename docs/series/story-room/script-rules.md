@@ -423,12 +423,14 @@ the corner while the tail moved and called it a could; it stayed for the whole s
 
 **The owner's measure (December 31, 2026, PT): a shadow need not be as strict as in real life.** It is right when
 
-1. it sits **where the thing touches**: under the soles, the seat, the tail, not only behind them;
+1. it sits **where the thing touches**: under the soles and the seat, not only behind them (the tail: below);
 2. it has **the right size**;
 3. it **doesn't lie over a thing it shouldn't cover**;
 4. it **doesn't blink or jump**: it never comes, goes or changes from one picture to the next.
 
 Only these four are a must. How dark, how soft, which exact shape or slant, a straight side nobody notices: a could at most, and no reason to film an approved shot again. This measure stands over every stricter word on shadows elsewhere in these rules.
+
+**A tail has no shadow of its own** (the owner, December 31, 2026, PT, for every episode from now on): "shadow cho cái đuôi có vẻ hơi phức tạp, từ giờ chỉ nên làm cho shadow ở chân dàn rộng ra phía đuôi nhẹ nhẹ thêm thôi, tại nếu m chỉ vẽ có 1 hình tròn mà bóng đậm như vậy là sai rồi". One shadow lies under the figure; it may reach a little further, and paler, on the tail's side. A separate dark round spot under a tail is a fault, for one picture too. This stands over every older word here on a shadow under the tail. Scenes already locked stay.
 
 Asked with it, at every scene: does everything that stands on a table or bench **end above the table's front edge line**? Nothing hangs over the front board.
 
