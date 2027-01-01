@@ -48,7 +48,7 @@ it is filmed once more before it is shown.
 | 1     | 1–7    | locked | 2.8   | 5      | 31 Dec |
 | 2     | 8–14   | locked | 6     | 5      | 31 Dec |
 | 3     | 15–20  | locked | 2.4   | 4      | 31 Dec |
-| 4     | 21–26  | locked | 9.7   | 11     | 31 Dec |
+| 4     | 21–26  | locked | 10.3  | 12     | 31 Dec |
 | 5     | 27–31  | locked | 4.3   | 5      | 31 Dec |
 | 6     | 32–39  | locked | 11.8  | 12     | 31 Dec |
 | 7     | 40–43b | locked | 5     | 6      | 31 Dec |
@@ -90,7 +90,8 @@ The legs' inner line (a dark line beside the near arm, or one that ends blunt
 and swings with each step; the owner found it in episode 1, 31 December) is
 mended once, by episode 1's session, in the shared leg drawing. 47, 44, 31, 30,
 27, 17, 13, 4 and 6 wait for that commit; so do 24, 25 and 25b, which are filmed
-beside scene 4's locked take for the owner to choose.
+beside scene 4's locked take for the owner to choose. The owner chose the new
+ones (31 December); scene 4 is locked with them.
 
 Before a scene is filmed: `check-over.mts` with `--every 1` and
 `check-room-lines.mts` over its shots with the code of the day.
