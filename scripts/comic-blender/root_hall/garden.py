@@ -8,6 +8,7 @@ from kinds import GROUND, LITTLE, THING
 from kit import Shape, hue
 from roots import palette as P
 from roots.props import moss_tuft, root_fern
+from roots.wood import smooth_line
 from roots_deep.cave import heave
 from roots_deep.dug import heap
 from roots_deep.matter import green, slab_stone
@@ -77,7 +78,7 @@ def watering_can(rusted):
     s.use(hue("#2e2024", worn=0, vary=0)).lathe([(0.31, 0.862), (0.001, 0.866)], 30)
     s.use(tin[0]).tube([(-0.30, 0, 0.20), (-0.50, 0, 0.42), (-0.78, 0, 0.86)], [0.105, 0.070, 0.050], 14)
     s.use(tin[1]).tube([(-0.76, 0, 0.84), (-0.83, 0, 0.945), (-0.85, 0, 0.975)], [0.055, 0.125, 0.128], 18)
-    s.tube([(0.31, 0, 0.84), (0.50, 0, 0.97), (0.68, 0, 0.86), (0.70, 0, 0.60), (0.56, 0, 0.36), (0.34, 0, 0.27)], 0.040, 10)
+    s.tube([tuple(p) for p in smooth_line([(0.31, 0, 0.84), (0.50, 0, 0.97), (0.68, 0, 0.86), (0.70, 0, 0.60), (0.56, 0, 0.36), (0.34, 0, 0.27)], 7)], 0.040, 12)
     if rusted:                                                  # the hole the rust made
         s.use(hue("#22181c", worn=0, vary=0)).add([(x, -0.352 - 0.03 * (1 - abs(x) * 2), z) for x, z in ((0.02, 0.52), (-0.04, 0.32), (0.08, 0.22), (0.17, 0.33), (0.13, 0.49))], [(0, 1, 2, 3, 4)])
     return s.mesh()

@@ -11,7 +11,7 @@ import world_noise as wn
 F = np.float32
 LIT, MID, DARK, MOSS = rgb("#dec9a8"), rgb("#b39a7d"), rgb("#5a463e"), rgb("#7c9058")
 TONES = (1.0, 0.92, 1.07)   # no two roots quite alike
-FINE = 0.0065               # how far apart its points lie, round it
+FINE, ALONG = 0.0045, 1.6   # how far apart its points lie round it; along it, times that
 
 
 def skin():
@@ -47,7 +47,7 @@ def ways(path, back):
 def finer(path, thick):
     """The same line with points close enough for the grain to show."""
     long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
-    at = np.linspace(0, long[-1], max(6, int(long[-1] / (FINE * 2.7))))
+    at = np.linspace(0, long[-1], max(6, int(long[-1] / (FINE * ALONG))))
     return np.stack([np.interp(at, long, path[:, i]) for i in range(3)], -1), np.interp(at, long, thick), at
 
 
@@ -57,7 +57,7 @@ def limb(path, thick, seed, *, back=(0, 0.8, -0.6), tone=0, mossy=0.5, swell=Non
     path, thick, long = finer(np.asarray(path, float), np.asarray(thick, float))
     side, out = ways(path, back)
     wide = float(thick.max())
-    a = np.linspace(0, 2 * np.pi, int(np.clip(2 * np.pi * wide / FINE, 14, 420)) + 1)
+    a = np.linspace(0, 2 * np.pi, int(np.clip(2 * np.pi * wide / FINE, 14, 560)) + 1)
     cord = float(np.clip(wide * 0.62, 0.035, 0.17))
     s, u = np.meshgrid(a * wide, long)
     s = s + u * 0.22 * (-1) ** seed

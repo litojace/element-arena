@@ -13,6 +13,8 @@ from .cave import away, heave
 from .matter import rootlet
 from .views import PANEL, ROOF, world
 
+TOWARD_US = math.cos(0.55)
+
 
 def holding_on(lobes, seed):
     """How a foot widens where it meets the floor: ridges that go on as toes."""
@@ -40,15 +42,16 @@ def wood(points, thick, seed, **how):
 
 def grown(points, thick, seed, *, planted=False, crowned=False, tone=0, mossy=0.5, lobes=7):
     """One root through places of the land; `thick`: half of what it measures
-    at both its ends. `planted`: it takes hold of the floor where it ends;
+    at both its ends, or at even steps from one to the other (thin where it
+    starts in the dark or in another root, so that no cut end shows). `planted`: it takes hold of the floor where it ends;
     `crowned`: of the roof too, where it starts."""
     path = smooth_line(points)
     u = np.linspace(0, 1, len(path))
-    r = thick[0] + (thick[1] - thick[0]) * u
+    r = np.interp(u, np.linspace(0, 1, len(thick)), thick)
     if not planted:
         kit.stand(joined("root", [limb(path, r, seed, tone=tone, mossy=mossy)]), (0, 0, 0), index=THING)
         return
-    foot, last = path[-1], thick[1]
+    foot, last = path[-1], thick[-1]
     ways, far, g = holding_on(lobes, seed)
     path = np.vstack([path, foot + np.outer((0.35, 0.7), (0, 0, -last))])
     r = np.append(r, (last, last))
@@ -61,6 +64,8 @@ def grown(points, thick, seed, *, planted=False, crowned=False, tone=0, mossy=0.
 
     limbs = [limb(path, r, seed, back=(0, 1, 0), tone=tone, mossy=mossy, swell=swell)]
     for i, (w, k) in enumerate(zip(ways, far)):
+        if math.cos(w + math.pi / 2) > TOWARD_US:
+            continue            # seen end on, it would look stuck on: the ridge is enough
         line, thin = toe(foot, last, w, k, float(g.uniform(-0.7, 0.7)))
         limbs.append(limb(line, thin, seed + 11 + i, back=(0, 0.2, -1), tone=tone, mossy=mossy))
     for i, (w, k) in enumerate(zip(ways, far) if crowned else ()):
