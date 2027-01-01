@@ -34,6 +34,7 @@ import { registerChatHandlers } from "./handlers/chat.js";
 import { registerPushHandlers } from "./handlers/push.js";
 import { registerPlazaHandlers } from "./handlers/plaza.js";
 import { plazaNotes } from "./handlers/plaza-notes.js";
+import { plazaSeats } from "./handlers/plaza-seats.js";
 import { registerPartyHandlers } from "./handlers/party.js";
 import { registerRaidHandlers } from "./handlers/raid.js";
 import { registerPracticeHandlers } from "./handlers/practice.js";
@@ -88,6 +89,7 @@ import { MOVE_MESSAGE, supersededBy } from "./drain.js";
 /** Every champion's basic attack: spammed, so it never forces a snapshot. */
 const BASIC_IDS = new Set(Object.values(CHARACTERS).map((c) => c.basic.id));
 import { PlazaWorld, type PlazaEvent } from "./plaza.js";
+import { partyView } from "./party-view.js";
 import { PLAZA, type PlazaRecord } from "../../../packages/shared/src/plaza.js";
 import { goldenHour } from "../../../packages/shared/src/golden-hour.js";
 import {
@@ -652,6 +654,11 @@ export function createArenaServer(
   const chatModes = new Map<string, ChatMode>();
   /** Each online account's friends (id → name), for friends' messages. */
   const chatFriends = new Map<string, Map<string, string>>();
+  const seats = plazaSeats({ io, plaza, parties, chatFriends });
+  plaza.onVisit = (id) => {
+    const party = parties.of(id);
+    if (party) emitParty(party);
+  };
   /**
    * Quick Match (matchmaking.ts): who is searching, and how each searching
    * socket is told it was paired (set by that socket's connection).
@@ -1000,42 +1007,6 @@ export function createArenaServer(
     [...io.sockets.sockets.values()].filter(
       (s) => s.data.account?.id === accountId && !s.data.account?.suspended,
     );
-  // Each member stands on the others' Lobby stage in their saved look: the
-  // skin worn on the champion they picked, and their raid look (aura...).
-  const partyView = (party: Party) => ({
-    code: party.code,
-    leader: party.leader,
-    members: party.members.map((m) => {
-      const saved = parties.appearanceOf(m.id);
-      const away = parties.isAway(m.id) ? { away: true } : {};
-      return saved
-        ? {
-            ...m,
-            skin: saved.looks[m.character] ?? null,
-            look: saved.look,
-            avatar: saved.avatar ?? null,
-            ...(saved.den ? { den: saved.den } : {}),
-            // The pet they take along stands beside them (docs/pets.md).
-            ...(saved.pet ? { pet: saved.pet } : {}),
-            ...away,
-          }
-        : { ...m, ...away };
-    }),
-    // The room the party plays in (the leader's), and who was invited.
-    room: party.room ?? null,
-    invites: parties.pending(party.code, Date.now()),
-    privacy: party.privacy ?? "ask",
-    listing: party.listing ? { plan: party.listing.plan } : null,
-    ...(party.check
-      ? {
-          check: {
-            until: party.check.until,
-            answers: party.check.answers,
-            done: !!party.check.done,
-          },
-        }
-      : {}),
-  });
   /**
    * A ready check's timers: it ends when time is up (no answer: not ready),
    * and its ticks leave the stage a few seconds after it ends.
@@ -1069,9 +1040,10 @@ export function createArenaServer(
     });
   };
   const emitParty = (party: Party, ended = false) => {
+    if (!ended) seats.gather(party);
     for (const member of party.members)
       for (const s of accountSockets(member.id))
-        s.emit("party", ended ? null : partyView(party));
+        s.emit("party", ended ? null : partyView(party, parties, plaza));
     // Invitations nobody can take any more (the party filled up or ended):
     // their notices go away instead of failing on Join.
     for (const gone of parties.takeWithdrawn())
@@ -3124,6 +3096,8 @@ export function createArenaServer(
       playOfDay,
       portraitChoice,
       chat,
+      parties,
+      seats,
       accounts,
       notes,
     });
