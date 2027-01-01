@@ -21,7 +21,7 @@ hết boss rồi quay sau cũng được ko gấp".
 - **Slower:** each line and each turn stays longer, with a breath between them.
 - Never by slowing the picture down, and never with filler.
 
-The approved Reels (1, 3, 4, 5 and 6) keep their pace and cut. What changes in them: the refilm list and the new music, below.
+The approved Reels (1, 3, 4, 5 and 6) stay as they are.
 
 | Reel                           | State                                                                                                                                                                                          |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,6 +47,9 @@ once. It needs 6e59a47cb or later: the new skill and rite tiles (#2090).
 - **The Plaza, the fishing shot only** (about 12 to 16 s): it shows the pond's old reeds. They were redrawn and moved on
   main (#1982). When 2.0's look is final: the same events, camera and cut; everything else stays as approved.
 
+- **Pyranda, Terradon and Sunbara**: compared with the final head first. Filmed again only if 2.0 has changed what they show
+  (courts, walk, skills; the lead, 31 Dec).
+
 ## The logo, and TikTok's own cut (the lead, 30 Dec)
 
 The owner finds the game's logo too small in our Reels and wants it bigger everywhere. For every Reel filmed or cut from
@@ -58,23 +61,10 @@ now on, on top of the new end card:
   Purchases line, no App Store badge, no Apple credit.
 - The Instagram session builds both for its pets and New Year Reels. Reuse its scripts once the owner approves the look.
 
-## Music of their own, not made by AI (the owner, 31 Dec, about 7:45 PM PT)
+## Music: as it was
 
-"Reel sau này dùng nhạc riêng không phải AI đi", "Nhưng m phải cố gắng làm nhạc cho thật hay". The full rule: #2188,
-`docs/instagram.md` on main, "New Reels carry music of their own". For the refilm:
-
-- **Pyranda, Terradon and Sunbara too** (the lead, 31 Dec): new music and the owner's yes again. The picture stays unless 2.0 has
-  changed what it shows (courts, walk, skills); then the kept fight is filmed again. So compare each with the final head first.
-- **Each Reel has its own tune.**
-- **None of the game's songs** (they are made with Gemini). Every 2.0 Reel here plays one today.
-- Instead, an old tune in the public domain on recorded instruments, or a recording by people whose license allows an ad,
-  with the license noted beside the film. Never from an AI music maker.
-- It is fitted to the film: the tune and mood to its story, its phrases and accents to the cuts and the best moment, with a
-  real ending. **Two or three versions go to the owner to choose from** before anything else is finished.
-- `retake.ts` lays the old sound track, song and all, under the new film. So it can't finish these as it is: the game's
-  sounds must be rendered again without the song, then mixed with the new music. Cuts timed to the old song's beats are
-  fitted anew, or the new music to them.
-- The New Year film's way of making it: `song.py` on `claude/instagram-new-year`.
+On 31 Dec the owner asked for music not made by AI, and took it back the same evening, about 8 PM PT: "Hay là thôi thu hồi
+luật mới đi. Cứ thoải mái" (#2190). Any music is fine, the game's own songs too. The Reels keep theirs.
 
 ## Sunbara leaving its bath (#1950, 27 Dec, 9:07 AM PT)
 
