@@ -154,33 +154,6 @@ describe("a modeled zone", () => {
     );
   });
 
-  it("holds no more texture px than the painted zone at its most", () => {
-    const today = Object.values(SPIRE_FLOORS)
-      .filter((f) => f.zone === 1)
-      .map(({ floor, kind }) => {
-        const { width, height } = packSpirePieces(
-          spireFloorPieces(1, floor, kind, SPIRE_ATLAS_K),
-          SPIRE_ATLAS_K,
-        );
-        return width * height;
-      });
-    // Its number and star are still painted, one floor at a time.
-    const own = packSpirePieces(
-      spireFloorPieces(1, 1, "wave", SPIRE_ATLAS_K).filter((p) =>
-        ["number", "star"].includes(p.name),
-      ),
-      SPIRE_ATLAS_K,
-    );
-    const sky =
-      Math.ceil(SPIRE_SKY.w * SPIRE_SKY_K) *
-      Math.ceil(SPIRE_SKY.h * SPIRE_SKY_K);
-    expect(
-      pixels(spireSheetJobs(view(1))) + own.width * own.height,
-    ).toBeLessThanOrEqual(Math.max(...today) + sky);
-    // On the boss floor, whose stones are the raid's, the sky alone.
-    expect(pixels(spireSheetJobs(view(10)))).toBeLessThanOrEqual(sky);
-  });
-
   it("paints every piece whole, inside its own frame of the texture", () => {
     for (const job of spireSheetJobs(view(1))) {
       const { ctx, drawn } = boxes();
@@ -232,21 +205,6 @@ describe("a modeled zone", () => {
       }
   });
 
-  it("shows what stands close by sharper, clear of the platform", () => {
-    const sheets = framedSheets({ exists: () => false } as never, view(10));
-    const [near] = sheets.filter((s) => s.key.endsWith("-near"));
-    expect(near.pieces.length).toBeGreaterThan(0);
-    for (const { k } of sheets.filter((s) => s !== near))
-      expect(near.k).toBeGreaterThan(2 * k);
-    for (const { x, y, w, h } of near.pieces) {
-      expect(x + w <= 0 || x >= RULES.width || y + h <= 0).toBe(true);
-      expect(x).toBeGreaterThanOrEqual(MODELED_SPIRE_RECT.x);
-      expect(x + w).toBeLessThanOrEqual(
-        MODELED_SPIRE_RECT.x + MODELED_SPIRE_RECT.w,
-      );
-    }
-  });
-
   it("names the pictures of what shows, and holds them until painted", () => {
     const ready = vi.spyOn(modeledPictures, "ready").mockReturnValue(false),
       drop = vi.spyOn(modeledPictures, "drop");
@@ -283,6 +241,56 @@ describe("a modeled zone", () => {
     const asked = ready.mock.calls.map(([names]) => names[0].split("-")[0]);
     expect(asked).toEqual(["spire", "raid"]);
     expect(groundFrom(on, view(20))).toBeUndefined();
+  });
+});
+
+describe.each(Object.keys(shipped).map(Number))("zone %i as shipped", (id) => {
+  const first = 10 * id - 9,
+    boss = 10 * id;
+  beforeEach(() => {
+    MODELED_ZONES[id] = shipped[id];
+  });
+
+  it("holds no more texture px than the painted zone at its most", () => {
+    const today = Object.values(SPIRE_FLOORS)
+      .filter((f) => f.zone === id)
+      .map(({ floor, kind }) => {
+        const { width, height } = packSpirePieces(
+          spireFloorPieces(id, floor, kind, SPIRE_ATLAS_K),
+          SPIRE_ATLAS_K,
+        );
+        return width * height;
+      });
+    // Its number and star are still painted, one floor at a time.
+    const own = packSpirePieces(
+      spireFloorPieces(id, first, "wave", SPIRE_ATLAS_K).filter((p) =>
+        ["number", "star"].includes(p.name),
+      ),
+      SPIRE_ATLAS_K,
+    );
+    const sky =
+      Math.ceil(SPIRE_SKY.w * SPIRE_SKY_K) *
+      Math.ceil(SPIRE_SKY.h * SPIRE_SKY_K);
+    expect(
+      pixels(spireSheetJobs(view(first))) + own.width * own.height,
+    ).toBeLessThanOrEqual(Math.max(...today) + sky);
+    // On the boss floor, whose stones are the raid's, the sky alone.
+    expect(pixels(spireSheetJobs(view(boss)))).toBeLessThanOrEqual(sky);
+  });
+
+  it("shows what stands close by sharper, clear of the platform", () => {
+    const sheets = framedSheets({ exists: () => false } as never, view(boss));
+    const [near] = sheets.filter((s) => s.key.endsWith("-near"));
+    expect(near.pieces.length).toBeGreaterThan(0);
+    for (const { k } of sheets.filter((s) => s !== near))
+      expect(near.k).toBeGreaterThan(2 * k);
+    for (const { x, y, w, h } of near.pieces) {
+      expect(x + w <= 0 || x >= RULES.width || y + h <= 0).toBe(true);
+      expect(x).toBeGreaterThanOrEqual(MODELED_SPIRE_RECT.x);
+      expect(x + w).toBeLessThanOrEqual(
+        MODELED_SPIRE_RECT.x + MODELED_SPIRE_RECT.w,
+      );
+    }
   });
 });
 
