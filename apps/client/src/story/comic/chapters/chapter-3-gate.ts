@@ -13,6 +13,7 @@ const scaryOne = {
   facing: "down",
   mood: "focus",
   echo: true,
+  noShadow: "an Echo",
   spot: { x: 50, bottom: 27, height: 66 },
 } satisfies ComicActor;
 
@@ -162,7 +163,7 @@ export const CHAPTER_3_GATE: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 10.8, bottom: 15, height: 29.5 },
+              spot: { x: 12, bottom: 15, height: 29.5 },
             },
             {
               who: "shadopus",

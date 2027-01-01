@@ -4,7 +4,8 @@ import {
   lobbyPad,
   SELECTION_PREVIEW,
 } from "../../apps/client/src/shop-preview-layout";
-import { sceneRoom } from "../../apps/client/src/skins/collection-fx";
+import { EFFECT_BOXES } from "../../apps/client/src/skins/effect-boxes";
+import { sceneBox } from "../../apps/client/src/skins/scene-box";
 import { ownScene } from "../../apps/client/src/skins/own-scene";
 import { MENU_GROUND_FLAT } from "../../apps/client/src/ground";
 import { ownScenes } from "../../scripts/effect-spread/measure";
@@ -76,19 +77,14 @@ describe("a skin's own scene", () => {
   });
 
   it("makes room on the Shop's and the Wardrobe's stage", () => {
-    const skin = "voltkit-sky-pirates",
-      { w, h, feet } = ownScene("victory", skin)!.reach;
-    expect(sceneRoom("victory", {}, skin)).toEqual({
-      half: w / 2,
-      top: h * feet,
-    });
+    const skin = { skin: "voltkit-sky-pirates", stage: 1 } as const,
+      box = sceneBox("victory", "voltkit", {}, skin)!,
+      own = EFFECT_BOXES[ownScene("victory", skin.skin)!.id];
+    for (const side of ["left", "right", "up", "down"] as const)
+      expect(box[side]).toBeGreaterThanOrEqual(own[side]);
     // Only while it plays, and only from the skin that brings it.
-    expect(sceneRoom("idle", {}, skin)).toEqual({ half: 0, top: 0 });
-    expect(sceneRoom("entrance", {}, "voltkit-nobody")).toEqual({
-      half: 0,
-      top: 0,
-    });
-    expect(sceneRoom("victory", {}, "voltkit-nobody").half).toBe(0);
+    expect(sceneBox("idle", "voltkit", {}, skin)).toBeUndefined();
+    expect(sceneBox("victory", "voltkit", {})!.left).toBeLessThan(own.left);
   });
 
   it("is a scene the Lobby makes way for", () => {
