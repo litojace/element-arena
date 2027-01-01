@@ -71,5 +71,25 @@ deploy**.
 4. After the deploy, open the four addresses above. Only then build the apps: a
    build asks for the version it was made with.
 
+## To publish 2.0's words
+
+The owner approved them on January 1, 2027
+([legal-2-0-changes.md](legal-2-0-changes.md)). They wait in
+`apps/client/legal-drafts/`, and the owner says yes once more on the day.
+
+| When                                                                        | Command                                                  | What goes up                     |
+| --------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------- |
+| With 2.0's server, before the app is built for Apple                        | `node scripts/publish-legal-drafts.mjs terms 2027-01-05` | The Terms and the privacy policy |
+| Right before `COIN_PACKS_ENABLED` is switched on, never before 2.0's server | `node scripts/publish-legal-drafts.mjs coin-packs`       | The Support page's three answers |
+
+- **The day is given there and nowhere else.** The command puts it on both pages
+  and in `TERMS_VERSION`, so every player is asked to agree again. Use the day the
+  merge reaches players.
+- The command changes files in the checkout, writes the website's copies and
+  deletes the drafts it used. Players get it with the merge. The legal name stays
+  `{{LEGAL_NAME}}` and comes from Render as before.
+- If a live page gets new words first, `tests/unit/legal-drafts.test.ts` fails:
+  bring them into the draft.
+
 **To take the panel away,** set `TERMS_VERSION` to `null` and remove the page
 with its links.
