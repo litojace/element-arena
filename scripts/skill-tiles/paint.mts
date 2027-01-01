@@ -15,8 +15,21 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { createRequire } from "node:module";
-import { PAINTED, printOf, tiles } from "./tiles";
+import { createRequire, registerHooks } from "node:module";
+
+// The effects the drawings call import their painted sheets, which only the
+// game's build can read: here a picture is its address.
+registerHooks({
+  load: (url, context, next) =>
+    url.endsWith(".webp")
+      ? {
+          format: "module",
+          source: `export default ${JSON.stringify(url)}`,
+          shortCircuit: true,
+        }
+      : next(url, context),
+});
+const { PAINTED, printOf, tiles } = await import("./tiles");
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 /** Sharp at 3x on the largest card (about 105 px), and in every button. */
