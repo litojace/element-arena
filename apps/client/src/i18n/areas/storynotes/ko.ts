@@ -6,6 +6,12 @@ const lines: Lines<typeof storynotes> = {
   "storynotes.button": "음 연주하기",
   "storynotes.close": "음 넣어두기",
   "storynotes.aria": "키퍼의 음",
+  "storynotes.hearers": "듣는 사람",
+  "storynotes.hearers.party": "파티",
+  "storynotes.hearers.plaza": "광장 전체",
+  "storynotes.hearers.solo": "아직 파티가 없어서 나만 들려요. 마음껏 연습해요!",
+  "storynotes.setting": "다른 사람의 음",
+  "storynotes.setting.note": "광장 분수에서 다른 사람이 연주하는 음 듣기",
   "storynotes.locked":
     "'{note}' 음은 {name} 거예요. 그 챕터의 마지막 스테이지를 이기면 빌릴 수 있어요.",
   "storynotes.locked.finale": "높은 '{note}'는 이야기 맨 끝에서 기다려요.",
