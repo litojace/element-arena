@@ -14,6 +14,7 @@ import type {
   ComicProp,
 } from "./comic-types";
 import { actsAtRest } from "./acting/acts";
+import { withActing } from "./acting/sheets";
 import type { ComicCue } from "./cues";
 import {
   alphaAt,
@@ -133,7 +134,7 @@ export function previously(
   page: string,
   recap: Recap,
 ): ComicPage {
-  const panel = comic.pages.find((p) => p.id === page)?.panels[
+  const panel = withActing(comic).pages.find((p) => p.id === page)?.panels[
     recap.panel ?? 0
   ];
   if (!panel)

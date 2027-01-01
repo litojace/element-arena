@@ -3,7 +3,6 @@ import {
   actEars,
   actHead,
   leanOf,
-  type Acting,
   type Arm,
 } from "./acting";
 import { BentArms, type ArmsNow } from "./bent-arms";
@@ -600,7 +599,7 @@ export class FighterRig {
   /** What its bent arms are made from (bent-arms.ts). */
   private armsNow(
     dir: Facing,
-    acting: Acting | undefined,
+    { acting, reach, offer }: Pick<AnimationPose, "acting" | "reach" | "offer">,
     posed: ArmsNow["posed"],
   ): ArmsNow {
     const asDrawn = (arm: Arm) => {
@@ -622,6 +621,8 @@ export class FighterRig {
       holds: (arm) =>
         this.holdsUp(dir, arm) ||
         this.empty.has(arm) ||
+        // A pose holds it out to something: that is its own business.
+        !!(arm === "armR" ? reach : offer) ||
         (arm === "armR" && this.propHold() !== undefined),
     };
   }
@@ -630,11 +631,15 @@ export class FighterRig {
   leadsLeft() {
     const posed = (part: "armL" | "armR" | "body") => this.images.get(part)!;
     return this.bentArms.leadsLeft(
-      this.armsNow("down", undefined, {
-        armL: posed("armL"),
-        armR: posed("armR"),
-        body: posed("body"),
-      }),
+      this.armsNow(
+        "down",
+        {},
+        {
+          armL: posed("armL"),
+          armR: posed("armR"),
+          body: posed("body"),
+        },
+      ),
     );
   }
   /** Which arms have a raised drawing in this view, as this look wears them. */
@@ -1862,7 +1867,7 @@ export class FighterRig {
       );
     this.huggingArms.show(!!pose.hugs, dir, { armL, armR, body });
     this.bentArms.show(pose.hugs ? undefined : pose.acting, () =>
-      this.armsNow(dir, pose.acting, { armL, armR, body }),
+      this.armsNow(dir, pose, { armL, armR, body }),
     );
     // Shell Up: head, limbs and sprout tuck away; only the mossy shell shows.
     if (pose.shell) {

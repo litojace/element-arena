@@ -12,7 +12,7 @@ import {
   type ToldFace,
 } from "../../art/story-faces";
 import type { AnyMood } from "../../creature-design";
-import { actsEnd, moodsOf } from "./acting/acts";
+import { moodsOf } from "./acting/acts";
 import { BACKDROPS } from "./backdrops";
 import { panelCaption } from "./comic-caption";
 import type {
@@ -115,7 +115,8 @@ export const opensAt = (
   return still ? touched : 0;
 };
 
-/** When everything in the panel has started and landed (its motion ends). */
+/** When everything in the panel has started and landed (its motion ends). What
+ *  anyone acts (ComicActor.acts) holds no page up: it goes on under the words. */
 export function motionEnds(panel: ComicPanel) {
   const camera = cameraOf(panel);
   // (A camera that starts late ends late; one that starts at once may
@@ -134,7 +135,6 @@ export function motionEnds(panel: ComicPanel) {
       ...(a.legs ?? []),
     ])
       if (s) ends.push(s.at + s.ms);
-    ends.push(actsEnd(a.acts));
     if (a.blinkOff) ends.push(a.blinkOff.at + BLINK_MS);
     for (const t of a.turns ?? []) ends.push(t.at);
     if (a.has) ends.push(a.has.from ?? 0, a.has.until ?? 0);

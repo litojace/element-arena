@@ -1,0 +1,151 @@
+/**
+ * Lays a chapter's sheet of acting over its comics' panels. A chapter's sheet
+ * is a file of its own beside this one and one line here.
+ */
+import { sheetKey } from "../../sheet-key";
+import { TRIGGER_MS } from "../../move-ms";
+import type { Comic, ComicActor, ComicPanel } from "../../comic-types";
+import type { Act } from "../acts";
+import { gestureOf } from "../gestures";
+import { CHAPTER_1_ACTING } from "./chapter-1";
+import { CHAPTER_3_ACTING } from "./chapter-3";
+import type { ActingSheet, Cue, PanelActing, When } from "./sheet";
+
+/** Every chapter's sheet, by comic id. */
+export const ACTING_SHEETS: Readonly<Record<string, ActingSheet>> = {
+  ...CHAPTER_1_ACTING,
+  ...CHAPTER_3_ACTING,
+};
+
+const AFTER_BUBBLE = /^b(\d+)([+-]\d+)?$/;
+/** ms from the panel's start; none: as it opens. */
+function msOf(when: When, panel: ComicPanel, where: string) {
+  if (when === "open") return undefined;
+  if (typeof when === "number") return when;
+  const [, n, after = "0"] = AFTER_BUBBLE.exec(when) ?? [],
+    bubble = n === undefined ? undefined : panel.bubbles?.[Number(n)];
+  if (!bubble) throw new Error(`acting: ${where} has no moment "${when}"`);
+  return Math.max(0, (bubble.at ?? 0) + Number(after));
+}
+
+/** A change of face this near to another is the same one, ms. */
+const SAME_CHANGE_MS = 600;
+/** The eyes shut by themselves as a face changes: a blink of the page's own
+ *  this near would be a second. */
+const SAME_BLINK_MS = 500;
+
+/** What was told from a time on, with `told` in the place of what is near. */
+const retold = <T extends { at: number }>(
+  was: readonly T[] = [],
+  told: readonly T[],
+) =>
+  [
+    ...was.filter(({ at }) =>
+      told.every((t) => Math.abs(t.at - at) >= SAME_CHANGE_MS),
+    ),
+    ...told,
+  ].sort((a, b) => a.at - b.at);
+
+/** `actor` with what its part has it do. */
+function acted(
+  actor: ComicActor,
+  cues: readonly Cue[],
+  panel: ComicPanel,
+  where: string,
+): ComicActor {
+  if (actor.acts)
+    throw new Error(`acting: ${where} has acts in its page already`);
+  const told = cues.map(([when, does, how = {}]) => {
+    const { until } = how;
+    return {
+      ...how,
+      does,
+      at: msOf(when, panel, where),
+      until: until === undefined ? undefined : msOf(until, panel, where),
+    };
+  });
+  const acts = told.flatMap(({ does, at, until, paw }): Act[] =>
+    does === "face" ? [] : [{ does, at, until, paw }],
+  );
+  const later = told.flatMap(({ at, ...rest }) =>
+      at === undefined ? [] : [{ at, ...rest }],
+    ),
+    opens = told.filter(({ at }) => at === undefined),
+    faces = later.flatMap(({ at, mood }) => (mood ? [{ at, mood }] : [])),
+    looks = later.flatMap(({ at, gaze }) =>
+      gaze ? [{ at, gaze: gaze === "ahead" ? undefined : gaze }] : [],
+    ),
+    first = opens.find(({ mood }) => mood)?.mood,
+    look = opens.find(({ gaze }) => gaze)?.gaze;
+  const blinks = later.flatMap(({ at, does, mood, gaze }) =>
+    mood || gaze || (does !== "face" && gestureOf(does).face) ? [at] : [],
+  );
+  const replaced = told.flatMap(({ at = 0, instead }) => (instead ? [at] : []));
+  return {
+    ...actor,
+    ...(acts.length && { acts }),
+    ...(first && { mood: first }),
+    ...(look && { gaze: look === "ahead" ? undefined : look }),
+    ...(faces.length && { moods: retold(actor.moods, faces) }),
+    ...(looks.length && { gazes: retold(actor.gazes, looks) }),
+    ...(actor.beats && {
+      beats: actor.beats.filter(({ at, pose }) =>
+        (pose === "blink" ? blinks : replaced).every(
+          (b) =>
+            Math.abs(b - at) > (pose === "blink" ? SAME_BLINK_MS : TRIGGER_MS),
+        ),
+      ),
+    }),
+  };
+}
+
+/** What each actor of a panel is called in its sheet, in their order. */
+export function partNames(actors: readonly Pick<ComicActor, "who">[]) {
+  const seen = new Map<string, number>();
+  return actors.map(({ who }) => {
+    const before = seen.get(who) ?? 0;
+    seen.set(who, before + 1);
+    return sheetKey(who, before);
+  });
+}
+
+function actedPanel(
+  panel: ComicPanel,
+  parts: PanelActing,
+  where: string,
+): ComicPanel {
+  const names = partNames(panel.actors),
+    unknown = Object.keys(parts).filter((name) => !names.includes(name));
+  if (unknown.length)
+    throw new Error(`acting: nobody called ${unknown.join(", ")} in ${where}`);
+  return {
+    ...panel,
+    actors: panel.actors.map((actor, i) => {
+      const part = parts[names[i]!];
+      return part && !("still" in part)
+        ? acted(actor, part, panel, `${where}, ${names[i]}`)
+        : actor;
+    }),
+  };
+}
+
+/** The comic with its sheet's acting in its panels. */
+export function withActing(comic: Comic): Comic {
+  const sheet = ACTING_SHEETS[comic.id];
+  if (!sheet) return comic;
+  const pages = comic.pages.map((page) => ({
+    ...page,
+    panels: page.panels.map((panel, i) => {
+      const key = sheetKey(page.id, i),
+        parts = sheet[key];
+      return parts ? actedPanel(panel, parts, `${comic.id} ${key}`) : panel;
+    }),
+  }));
+  const known = new Set(
+      comic.pages.flatMap((p) => p.panels.map((_, i) => sheetKey(p.id, i))),
+    ),
+    unknown = Object.keys(sheet).filter((key) => !known.has(key));
+  if (unknown.length)
+    throw new Error(`acting: ${comic.id} has no panel ${unknown.join(", ")}`);
+  return { ...comic, pages };
+}

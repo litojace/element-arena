@@ -22,6 +22,7 @@ import type {
   ThingInHand,
   WornGlasses,
 } from "./comic-types";
+import { TRIGGER_MS } from "./move-ms";
 import type { Stance } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
@@ -202,8 +203,6 @@ const HELD: readonly AnimationState[] = [
   "walk",
   "run",
 ];
-/** How long a triggered move plays, ms. */
-export const TRIGGER_MS = 700;
 
 /** Most pixels per rig unit. */
 export const MAX_ZOOM = 6;

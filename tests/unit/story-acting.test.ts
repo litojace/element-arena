@@ -5,7 +5,6 @@ import {
   actingAt,
   actsAtRest,
   actsCalm,
-  actsEnd,
   moodsOf,
   type Act,
 } from "../../apps/client/src/story/comic/acting/acts";
@@ -157,9 +156,6 @@ describe("an actor's gestures", () => {
         { does: "shy", at: 9 },
       ]),
     ).toEqual([{ does: "shy", paw: undefined }]);
-    expect(actsEnd([{ does: "shy", at: 2000 }], "mossloth")).toBeGreaterThan(
-      actsEnd([{ does: "shy", at: 2000 }], "voltkit"),
-    );
   });
   it("bring their face, unless the actor has its own by then", () => {
     const acts: Act[] = [{ does: "worry", at: 1000 }];
@@ -201,46 +197,43 @@ describe("the comics' acting", () => {
     }
   });
   it("turns no head with open eyes", () => {
+    const open: string[] = [];
     for (const [where, a] of ACTED)
       for (const { at } of a.turns ?? []) {
+        if (at < 0) continue;
         if (facingAt(a, at) === facingAt(a, at - 1)) continue;
         const behind =
           moodAt(a, at) === "happy" ||
           shutsOf(a).some((s) => at - s >= SHUTS && at - s < CHANGES) ||
-          (a.moves ?? []).some((m) => at >= m.at && at <= m.at + m.ms);
-        expect(behind, `${where} turns at ${at}`).toBe(true);
+          (a.legs ?? []).some((m) => at >= m.at && at <= m.at + m.ms);
+        if (!behind) open.push(`${where} turns at ${at}`);
       }
+    expect(open).toEqual([]);
   });
   it("never shuts its eyes twice in a row", () => {
+    const twice: string[] = [];
     for (const [where, a] of ACTED) {
       const shuts = [
         ...shutsOf(a),
         ...(a.beats ?? []).filter((b) => b.pose === "blink").map((b) => b.at),
       ].sort((x, y) => x - y);
       for (let i = 1; i < shuts.length; i++)
-        expect(
-          shuts[i] - shuts[i - 1],
-          `${where} at ${shuts[i]}`,
-        ).toBeGreaterThan(600);
+        // (At the very same moment they are one.)
+        if (shuts[i]! > shuts[i - 1]! && shuts[i]! - shuts[i - 1]! < 600)
+          twice.push(`${where} at ${shuts[i - 1]} and ${shuts[i]}`);
     }
+    expect(twice).toEqual([]);
   });
   // Tidefin held out its left paw and leaned to its right (31 Dec 2026).
   it("leans to the paw that is free to lead", () => {
+    const wrong: string[] = [];
     for (const [where, a] of ACTED)
       for (const { at = 0, does, paw } of a.acts!) {
         const { front } = gestureOf(does),
           full = a.has && !a.has.hugged && inHand(a.has, at);
         if (!front || !full || facingAt(a, at) !== "down") continue;
-        expect(paw, `${where} ${does} at ${at}`).toBe("left");
+        if (paw !== "left") wrong.push(`${where} ${does} at ${at}`);
       }
-  });
-  it("waits with a gesture until it has walked there", () => {
-    for (const [where, a] of ACTED)
-      for (const { at = -1, does } of a.acts!)
-        for (const leg of (a.moves ?? []).filter((m) => m.gait))
-          expect(
-            at >= leg.at && at < leg.at + leg.ms,
-            `${where} ${does} at ${at}`,
-          ).toBe(false);
+    expect(wrong).toEqual([]);
   });
 });

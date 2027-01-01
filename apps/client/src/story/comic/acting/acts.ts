@@ -129,6 +129,19 @@ function asSeen(b: Required<BodyAngles>, facing: Facing): BodyActing {
     tail: rad(b.tail),
   };
 }
+/**
+ * The same of one who sits: its bottom, thighs and heels stay on one line on
+ * the floor (docs/story-comics.md), so the torso neither sinks nor leans. Its
+ * head and shoulders go that way instead.
+ */
+const onItsSeat = (b: BodyActing): BodyActing => ({
+  ...b,
+  lean: 0,
+  sink: 0,
+  nod: b.nod + LEANS_BY_HEAD * b.lean,
+  tuck: b.tuck + Math.max(0, b.sink) / 2,
+});
+const LEANS_BY_HEAD = 0.5;
 /** Rig units a degree. */
 const NOD_LOWERS = 0.12;
 
@@ -165,6 +178,7 @@ interface Actor {
   /** From the front, only its paw on the reader's left is free of its own
    *  things (a mallet, a staff). */
   leadsLeft?: boolean;
+  /** On its seat, which stays where it is. */
   sits?: boolean;
 }
 
@@ -217,7 +231,7 @@ export function actingAt(
   // The paw that leads is the last act's that is on its way or there.
   const last = upper.reduce((at, k, i) => (k > 0 ? i : at), 0);
   return {
-    ...asSeen(total, facing),
+    ...(sits ? onItsSeat(asSeen(total, facing)) : asSeen(total, facing)),
     ...(profile
       ? {
           lead: one((g) => g.side?.near),
@@ -251,18 +265,6 @@ export function actsCalm(
   const manner = mannerOf(who);
   return isCalm(sinceThere(last, manner, ms), manner.slow);
 }
-
-/** When the last of them is there, or back, ms. */
-export const actsEnd = (acts: readonly Act[] = [], id?: CharacterId) =>
-  Math.max(
-    0,
-    ...acts.map((act) => {
-      const manner = id ? mannerOf(id) : { big: 1, slow: 1 },
-        { pulse } = gestureOf(act.does),
-        there = AFTER.fore + INTO_MS + (pulse ? pulse.every * pulse.times : 0);
-      return Math.max((act.at ?? 0) + there * manner.slow, act.until ?? 0);
-    }),
-  );
 
 /** Every change of an actor's face, in order: its own, and those its gestures
  *  bring; its own goes where both have one. */

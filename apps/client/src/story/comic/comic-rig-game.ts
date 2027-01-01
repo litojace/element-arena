@@ -18,7 +18,6 @@ import {
 } from "../../animation/rig-raster";
 import { capGameFrames, FrameCap } from "../../frame-cap";
 import {
-  TRIGGER_MS,
   heldMove,
   liveDensity,
   partShare,
@@ -40,6 +39,7 @@ import { leaveShade, restShade } from "./panel-nodes";
 import type { ComicActor } from "./comic-types";
 import { Pace } from "./pace";
 import { StillPainter, type AtFullSize } from "./still-painter";
+import { TRIGGER_MS } from "./move-ms";
 
 /** What stands in front of a panel's cast. */
 const IN_FRONT = ".sc-layer.is-near, .is-front, .sc-light, .sc-dark";
