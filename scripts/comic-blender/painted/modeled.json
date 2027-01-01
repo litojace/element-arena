@@ -178,5 +178,34 @@
       "peaks-mid",
       "peaks-urn"
     ]
+  },
+  "sky_terrace": {
+    "inputs": "5e9547ff3e6a786eb3a5624034e6cb88477b94d6d57498a6ebf411701089bebf",
+    "scripts": [
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py",
+      "scripts/comic-blender/sky_terrace/__init__.py",
+      "scripts/comic-blender/sky_terrace/air.py",
+      "scripts/comic-blender/sky_terrace/alight.py",
+      "scripts/comic-blender/sky_terrace/deck.py",
+      "scripts/comic-blender/sky_terrace/edge.py",
+      "scripts/comic-blender/sky_terrace/far.py",
+      "scripts/comic-blender/sky_terrace/mid.py",
+      "scripts/comic-blender/sky_terrace/night.py",
+      "scripts/comic-blender/sky_terrace/night_far.py",
+      "scripts/comic-blender/sky_terrace/pictures.py",
+      "scripts/comic-blender/sky_terrace/pier.py",
+      "scripts/comic-blender/sky_terrace/views.py"
+    ],
+    "pictures": [
+      "sky-terrace-edge",
+      "sky-terrace-far",
+      "sky-terrace-fires",
+      "sky-terrace-glow",
+      "sky-terrace-mid",
+      "sky-terrace-night",
+      "sky-terrace-night-far",
+      "sky-terrace-pier"
+    ]
   }
 }
