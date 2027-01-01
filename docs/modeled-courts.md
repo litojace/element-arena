@@ -326,11 +326,16 @@ plain colors, where the lit stairs glow, and its `sky`: the light round the
 platform halfway up the zone and at its top (a tint on the one picture), and
 where stars glint at night (`stars`, world px: only in what the clouds leave
 open, none on a cloud, a rock or the platform). A zone without a row is painted by
-code, as all seven are now. The zone's stones, shades and sky become four
+code. The zone's stones, shades and sky become four
 textures, made with the ground behind the loading screen and kept for the whole
 climb: going up paints only the floor's number. Together they hold no more px
 than a painted zone's sky and stones (`modeled-spire.test.ts`), and the results'
-stage draws the same pictures. A story stage on a zone's court gets it too; a
+stage draws the same pictures. That stage keeps one ground for all of a modeled
+zone's wave floors (`groundKey` in `results/stage/ground.ts`): named by the floor, as a
+painted zone's is, it asked for the pictures again on every floor, sometimes
+once the next fight was on. The zone's boss floor has the boss's own ground,
+which comes while the stairs are open. `match-nothing-loads.spec.ts` climbs both
+(`spire`, `summit`). A story stage on a zone's court gets it too; a
 story court's own look (`story/court/`) stays its own.
 
 **A raid arena:** add a row to `MODELED_ARENAS` in
@@ -506,5 +511,10 @@ watching):
 - **A wall with an arch is one face**, its outline drawn round the opening
   (`Built.solid`). Cut in slices, every joint wears like an edge and shows as
   stripes.
+- **`water.pour` leaves out any sheet lower than 1.5 units down,** as dry land. A
+  sea far below a platform needs a mesh of its own, with `water._material`.
+- **The wide surround takes about 6.5 GB to render.** Run nothing heavy beside it:
+  the system ends the render, and a log that is only searched still looks done.
+  Read the make's own exit code.
 - Shared stone, sand and light go in the kit; one court's things stay in its
   folder.
