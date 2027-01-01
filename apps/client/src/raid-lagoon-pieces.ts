@@ -17,7 +17,7 @@ import {
   ringLine,
   SAFE_RING,
 } from "../../../packages/shared/src/raid-safe-place";
-import { drawHill, HILLS, shorePath, type Hill } from "./lagoon-hills";
+import { drawHill, HILLS, shorePath, type Hill } from "./lagoon/hills";
 import type { Ctx, MapPiece } from "./raid-map-atlas";
 
 const TAU = Math.PI * 2;
@@ -828,7 +828,7 @@ export const islandPieces = (
       w: 2 * B,
       h: 2 * B,
       draw: (c) => drawBase(c, R),
-      res: 0.75,
+      res: 0.5,
     },
     ...hills.map((i) => ({
       name: lagoonName.body(R, i),
@@ -863,14 +863,16 @@ export function lagoonPieces(R: number): MapPiece[] {
     o: { ax?: number; ay?: number; res?: number } = {},
   ) => P.push({ name, w, h, draw, ...o });
   const N = lagoonName;
-  add(N.surf(R), 2 * R + 46, 2 * R + 46, (c) => drawSurf(c, R));
+  add(N.surf(R), 2 * R + 46, 2 * R + 46, (c) => drawSurf(c, R), { res: 0.75 });
+  // Four of each, all soft or under water: small ones, so the atlas stays as big
+  // as it was with one island drawn four times.
   for (const [i, hill] of HILLS.entries()) {
     const soaked = (c: Ctx) => drawSoggy(c, R, hill),
       sunk = (c: Ctx) => drawSunk(c, R, hill),
       gone = (c: Ctx) => drawGone(c, R, hill);
-    add(N.soggy(R, i), 2 * R, 2 * R, soaked, { res: 0.5 });
-    add(N.sunk(R, i), 2 * R + 34, 2 * R + 34, sunk, { res: 0.67 });
-    add(N.gone(R, i), 2 * R + 38, 2 * R + 38, gone, { res: 0.5 });
+    add(N.soggy(R, i), 2 * R, 2 * R, soaked, { res: 0.3 });
+    add(N.sunk(R, i), 2 * R + 34, 2 * R + 34, sunk, { res: 0.45 });
+    add(N.gone(R, i), 2 * R + 38, 2 * R + 38, gone, { res: 0.3 });
   }
   // Each crack only as big as its own lines (the island's centre is its anchor).
   for (let i = 0; i < TIDEWYRM.islands.length; i++)
@@ -911,7 +913,7 @@ export function lagoonPieces(R: number): MapPiece[] {
       res: 0.5,
     },
   );
-  add("ripple", 210, 210, drawRipple);
+  add("ripple", 210, 210, drawRipple, { res: 0.75 });
   add("glint", 20, 14, drawGlint);
   add("pipOn", 18, 18, (c) => drawPip(c, true), { ax: 8, ay: 8 });
   add("pipOff", 18, 18, (c) => drawPip(c, false), { ax: 8, ay: 8 });
@@ -921,7 +923,7 @@ export function lagoonPieces(R: number): MapPiece[] {
   add("rimLine", 64, 8, drawRimLine, { ax: 0, ay: 3 });
   add("rimCorner", 44, 44, drawRimCorner, { ax: 42, ay: 42 });
   add("rimCornerGlow", 42, 42, drawRimCornerGlow, { ax: 42, ay: 42 });
-  add("swell", 1660, 110, drawSwell, { ax: 22, ay: 0, res: 0.5 });
+  add("swell", 1660, 110, drawSwell, { ax: 22, ay: 0, res: 0.3 });
   add("flood", FLOOD.w, FLOOD.h, drawFlood, { ax: 0, ay: 0, res: 0.25 });
   return P;
 }

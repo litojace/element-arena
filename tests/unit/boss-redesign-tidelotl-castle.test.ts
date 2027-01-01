@@ -18,14 +18,24 @@ import {
   GAZES,
   type Gaze,
 } from "../../apps/client/src/boss-redesign/tidelotl-castle/face";
+import { MOAT } from "../../apps/client/src/boss-redesign/tidelotl-castle/moat";
 import {
+  FACED,
   FORE,
+  LEG_NAMES,
+  SIDES,
+  UNIT,
   UPPER,
+  footOf,
+  onSide,
+  standsLower,
 } from "../../apps/client/src/boss-redesign/tidelotl-castle/shape";
 import {
   AT_REST,
   MOVES,
 } from "../../scripts/boss-redesign/page/tidelotl-moves";
+
+import { WORLD_ART } from "../../packages/shared/src/world-art";
 
 const FACINGS = [0, 1, 2, 3, 4, 5, 6, 7],
   CHAPTERS = [1, 2, 3];
@@ -313,5 +323,24 @@ describe("Tidelotl, the crab king in a sandcastle", () => {
         .filter((piece) => /^(castle|tower|stuck|spade)/.test(piece))
         .join();
     expect(new Set(CHAPTERS.map(towers)).size).toBe(3);
+  });
+});
+
+describe("the moat", () => {
+  it("lies on the floor as every fighter's ring does", () => {
+    expect(MOAT.ry / MOAT.rx).toBeCloseTo(WORLD_ART.groundY, 5);
+  });
+  it("has all four of its feet in it, from every side", () => {
+    for (const view of FACED)
+      for (const name of LEG_NAMES)
+        for (const side of SIDES) {
+          const foot = onSide(footOf(name), side),
+            { x, y } = view.at(foot),
+            out = Math.hypot(
+              (x * UNIT) / MOAT.rx,
+              ((y + standsLower(view, foot)) * UNIT) / MOAT.ry,
+            );
+          expect(out, `${name}${side} in view ${view.index}`).toBeLessThan(1);
+        }
   });
 });
