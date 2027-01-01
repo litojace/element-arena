@@ -778,7 +778,7 @@
     ]
   },
   "shallows_ice": {
-    "inputs": "a0044c9d1f37e9c98e7dda9f3544d9d2af3a955b3b9fdd273778fa61fe182051",
+    "inputs": "5e6dfd88247e47847ba2ec2cbd360bd4512c64dcd7f814206d4e460ada3d696c",
     "scripts": [
       "scripts/comic-blender/shallows_ice/__init__.py",
       "scripts/comic-blender/shallows_ice/model.py",

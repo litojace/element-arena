@@ -3,13 +3,14 @@ begins to curl, its water still climbing the face and dropping off the lip, in
 a loop with no seam (chapter 2's other waves). Gone to ice: shallows_ice."""
 import numpy as np
 from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import gaussian_filter1d
 
 import trailkit  # noqa: F401
 from noise import mix, rgb, smooth
 from standing import faces_of
 
 from . import breaker, splash, stage, water
-from .foam import WHITE
+from .foam import WHITE, heaps
 from .thrown import Thrown
 
 HELD = -0.33  # the breaker's moment it is held at (seconds before it lands)
@@ -57,6 +58,28 @@ def falling(ms):
     splash.drops("falling", at, speed, size)
 
 
+def apron(ms):
+    """White water on the sand round its low end, which is open to us and would
+    hang over the sand without it: along its foot and across to the tip of its
+    back. Points (along it, across it), and how far each stands up."""
+    s, _, _, x, y, up, _ = points(ms)
+    toe = np.searchsorted(s[:, 0], np.linspace(1.9, breaker.HALF, 40)[:-1])
+    ground = np.stack([x, y], -1)
+    way = np.concatenate([ground[toe, 0], np.linspace(ground[-1, 0], ground[-1, -1], 40)])
+    far = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(way, axis=0).T))])
+    on = np.linspace(0, 1, 420)
+    way = gaussian_filter1d(np.stack([np.interp(on * far[-1], far, w) for w in way.T], -1), 30, axis=0, mode="nearest")
+    side = np.gradient(way, axis=0)[:, ::-1] * (1, -1)
+    side /= np.hypot(*side.T)[:, None]
+    on, across = np.meshgrid(on, np.linspace(-1, 1, 70), indexing="ij")
+    wide = 0.12 * smooth(-0.05, 0.4, on) * smooth(1.10, 0.7, on)
+    here = lambda run: heaps(on * far[-1], across * 0.10 + run / LASTS * 0.12, 0.13, 643)
+    heap = here(ms) if ms <= 0 else here(ms) + (here(ms - LASTS) - here(ms)) * ms / LASTS
+    rise = np.sqrt(np.clip(1 - across ** 2, 0, 1)) * wide * (0.20 + 0.62 * heap)
+    at = way[:, None] + (across * wide)[..., None] * side[:, None]
+    return at[..., 0], at[..., 1], rise * _TALL(min(ms, 0))
+
+
 def stand(name, x, y, up, out, colour, **how):
     p = np.stack([x, y, up], -1) + breaker.normals(x, y, up) * out[..., None]
     p[..., 2] = np.maximum(p[..., 2], -0.02)
@@ -68,4 +91,6 @@ def build(ms):
     s, v, age, x, y, up, size = points(ms)
     col, white, out = skin(s, v, age, ms)
     stand("swell", x, y, up, out * size, mix(col, rgb(WHITE), white))
+    x, y, up = apron(ms)
+    stand("apron", x, y, up, up * 0, np.broadcast_to(rgb(WHITE), (*x.shape, 3)))
     falling(ms)

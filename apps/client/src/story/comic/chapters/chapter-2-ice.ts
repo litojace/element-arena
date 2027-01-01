@@ -41,11 +41,10 @@ const RIDGE: RidePoint[] = [
   { x: 81.4, bottom: 44 },
   { x: 84.1, bottom: 38.8 },
   { x: 86.9, bottom: 32.8 },
-  { x: 89.7, bottom: 27.3 },
-  { x: 91, bottom: 24.7 },
+  { x: 89, bottom: 28.7 },
+  { x: 90.5, bottom: 25.7 },
   { x: 92.5, bottom: 21.8 },
   { x: 95.3, bottom: 18 },
-  { x: 97, bottom: 17 },
 ];
 
 /**
@@ -78,8 +77,8 @@ function slidDown(
 }
 const [YOU, GLACELLE] = AT_THE_TOP;
 const DOWN_THE_ICE = [
-  slidDown(YOU, { to: 91, lower: 2.4, at: 750, ms: 1500 }),
-  slidDown(GLACELLE, { to: 97, at: 600, ms: 1500 }),
+  slidDown(YOU, { to: 89, lower: 2.4, at: 750, ms: 1500 }),
+  slidDown(GLACELLE, { to: 95.3, at: 600, ms: 1500 }),
 ];
 
 /** On its boulder of ice, you on the ice beside it. */

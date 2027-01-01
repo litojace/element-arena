@@ -39,6 +39,8 @@ def build():
     x, y, up = even(x), even(y), even(up)
     swell.stand("ice", x, y, up, out * size * (1 - 0.95 * worn), mix(ice, rgb(SNOW), white * (1 - worn)),
                 rough=0.16, through=0.25, glow=0.16)
+    x, y, up = swell.apron(0)
+    swell.stand("drift", x, y, up, up * 0, np.broadcast_to(rgb(SNOW), (*x.shape, 3)))
 
 
 def main():
