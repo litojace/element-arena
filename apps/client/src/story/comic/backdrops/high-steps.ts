@@ -1,16 +1,17 @@
 /**
- * The high steps of Candlewax Peaks (chapter 6; painted by
+ * The high steps of Candlewax Peaks (chapter 6; modeled in
+ * scripts/comic-blender, the warm spot and the bubble painted by
  * scenery/paint/high-steps.ts): the old festival ring under the Terrace
  * (panel 9), and the foot of the Terrace stair (panel 10). Before stage 5
  * the last old wax still shuts the stair, far up, and the ring has one warm
- * spot, sliding over its flags. And the foot of the whole climb
- * (scenery/paint/climb.ts), its wax shut, then running. The last of the
+ * spot, sliding over its flags. And the foot of the whole climb, its wax shut, then running. The last of the
  * Echo Captain is a prop, `high-steps-bubble`.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import { DUSK_CLOUDS } from "./peaks-clouds";
 
-const SKY = [{ picture: "high-steps-far" }] as const;
-/** Where the climb's wax lies (climb.ts WAX), shut or running. */
+const SKY = [{ picture: "high-steps-far" }, DUSK_CLOUDS] as const;
+/** Where the climb's wax lies (high_steps/views.py), shut or running. */
 const CLIMB_WAX = { x: 1590, y: 236, w: 1110, h: 600 } as const;
 const RING_WAXED: readonly ScenePiece[] = [
   { picture: "high-steps-ring" },

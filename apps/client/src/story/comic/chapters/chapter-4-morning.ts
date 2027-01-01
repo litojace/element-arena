@@ -629,6 +629,7 @@ const finishedBoo: ComicPanel = {
       mood: "normal",
       turns: [{ at: 2200, facing: "left" }],
       beats: [{ at: 500, pose: "basic" }],
+      onlySoft: true,
       spot: { x: 62, bottom: 14, height: 36 },
     },
   ],
