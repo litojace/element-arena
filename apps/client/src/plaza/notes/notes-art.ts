@@ -13,7 +13,11 @@ import {
   type KeeperNoteId,
 } from "../../../../../packages/shared/src/keeper-notes";
 import { mixHex } from "../../champion-markings";
-import { fadeInOut, riseThenThin } from "../../animation/fade-curves";
+import {
+  fadeInOut,
+  riseThenThin,
+  smoothstep,
+} from "../../animation/fade-curves";
 import { GFX } from "../../hub-art/gfx";
 import {
   notePlace,
@@ -91,6 +95,10 @@ export interface NoteMark {
   /** On the rim: where its name is, and the middle of its stand. */
   rim?: { name: { x: number; y: number }; foot: { x: number; y: number } };
 }
+/** On the rim a name takes its ringing look over this much of its note's light:
+ * sooner than the note, for half a dark name and half a bright one is hard
+ * to read. */
+const NAME_LIT = { from: 0.3, to: 0.6 };
 /** A name's middle under its note's head, where the note isn't on the rim. */
 const NAME_UNDER = 19.5;
 
@@ -101,9 +109,11 @@ function drawNamed(
   { x, y, alpha, size, named = 1, rim }: NoteMark,
 ) {
   if (alpha <= 0) return;
-  const at = rim?.name ?? { x, y: y + NAME_UNDER * size };
+  const at = rim?.name ?? { x, y: y + NAME_UNDER * size },
+    seen = rim ? smoothstep(NAME_LIT.from, NAME_LIT.to, alpha) : alpha;
   GFX.blit(g, note, x, y, size, false, alpha);
-  if (named > 0) GFX.blit(g, name, at.x, at.y, size, false, alpha * named);
+  if (seen * named > 0)
+    GFX.blit(g, name, at.x, at.y, size, false, seen * named);
 }
 /** A ringing note, without its stand. */
 const drawLit = (g: G, mark: NoteMark) => drawNamed(g, litNote(mark.id), mark);
@@ -232,13 +242,10 @@ export function drawRinging(
     };
     return { mark, color, on };
   });
-  // What is further up the screen first; every stand and light before the
-  // notes: none lies over the note beside it.
+  // What is further up the screen first. Every light, then every stand, then
+  // the notes: none lies over the one beside it, and the light falls on the
+  // stone, not on the bronze.
   notes.sort((a, b) => a.mark.rim!.foot.y - b.mark.rim!.foot.y);
-  for (const { mark } of notes) {
-    const { x, y } = mark.rim!.foot;
-    GFX.blit(g, noteStand(), x, y, 1, false, shown);
-  }
   if (!o.low)
     for (const { mark, color, on } of notes)
       if (on > 0)
@@ -251,15 +258,19 @@ export function drawRinging(
           false,
           on * 0.85,
         );
+  for (const { mark } of notes) {
+    const { x, y } = mark.rim!.foot;
+    GFX.blit(g, noteStand(), x, y, 1, false, shown);
+  }
   for (const { mark, on } of notes) {
     // The clouded one stays whole under the other as it lights up or goes
     // out: two half-seen pictures would let the stone through.
-    if (on < 1) {
+    const { x, y } = mark.rim!.name,
+      named = mark.named ?? 1;
+    if (on < 1)
       GFX.blit(g, mistyNote(mark.id).note, mark.x, mark.y, 1, false, shown);
-      const { x, y } = mark.rim!.name,
-        seen = shown * (1 - on) * (mark.named ?? 1);
-      if (seen > 0) GFX.blit(g, mistyNote(mark.id).name, x, y, 1, false, seen);
-    }
+    if (on < NAME_LIT.to && shown * named > 0)
+      GFX.blit(g, mistyNote(mark.id).name, x, y, 1, false, shown * named);
     drawLit(g, mark);
   }
   return notes.filter((n) => n.on > 0).map((n) => n.mark);
