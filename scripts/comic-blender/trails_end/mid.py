@@ -38,6 +38,10 @@ def grit(many=620):
 # house of a row covers another (docs/story-trail.md).
 STANDING = ((895, 150), (2715, 130), (3205, 170))  # the signpost, the well, the oak
 
+# Pillarfoot, far off: across, away, size, turn.
+MILL = (2400, 50, 2.0, 0.25)
+FARMS = ((2255, 42, 1.35, -0.35), (2540, 38, 1.35, 0.2))
+
 
 def plant(p):
     """The pines west and east, the oak by the well, bushes, stones, flowers."""
@@ -87,9 +91,9 @@ def build_up(p):
     kit.stand(gate, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), 1.0, math.atan2(b[1] - a[1], b[0] - a[0]), THING)
     for i, (u, away, k, mirror) in enumerate(((1350, 18.5, 0.95, True), (1215, 20.0, 1.0, False), (2085, 19.0, 0.95, True), (1470, 23.0, 1.0, False), (1960, 22, 1.0, False))):
         p.stand(things.sheep, 2, u, away, k, float(p.r.uniform(-0.35, 0.35)), mirror=mirror) if i % 2 else p.stand(grazing_sheep, 1, u, away, k, float(p.r.uniform(-0.35, 0.35)), mirror=mirror)
-    p.stand(things.windmill, 1, 2400, 50, 2.0, 0.25)
-    for i, (u, away, k) in enumerate(((2255, 42, 1.35), (2540, 38, 1.35))):
-        p.stand(things.farmhouse, i, u, away, k, (-0.35, 0.2)[i])
+    p.stand(things.windmill, 1, *MILL)
+    for i, farm in enumerate(FARMS):
+        p.stand(things.farmhouse, i, *farm)
 
 
 def grazing_sheep(seed):
