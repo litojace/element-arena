@@ -209,7 +209,8 @@ const hm: ComicPanel = {
       facing: "left",
       mood: "happy",
       ...TUNED,
-      spot: { x: 51, bottom: 8, height: 32 },
+      // (A step back: on a tall panel too, its nose is clear of the face.)
+      spot: { x: 52.6, bottom: 8, height: 32 },
     },
   ],
   sounds: [
