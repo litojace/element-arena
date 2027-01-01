@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   PAINTED_DIR,
   TRAIL_DIR,
+  inputFiles,
   inputsHash,
 } from "../../scripts/trail-paint/inputs.mjs";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
@@ -40,7 +41,10 @@ import {
   PROP_SHAPES,
 } from "../../apps/client/src/story/world/trail/paint/trail-props";
 import { landOf } from "../../apps/client/src/story/world/trail/paint/lands";
-import { MODELED } from "../../apps/client/src/story/world/trail/paint/build";
+import {
+  MODELED,
+  trailPictures,
+} from "../../apps/client/src/story/world/trail/paint/build";
 import cut from "../../apps/client/src/story/world/trail/painted/pieces.json";
 import { pointOn } from "../../apps/client/src/story/world/trail/trail-layout";
 import {
@@ -105,11 +109,24 @@ describe("the story trails' painted pictures", () => {
 
   const noted = JSON.parse(readFileSync(PAINTED_DIR + "inputs.json", "utf8"));
 
-  it("are of the painters, layout and chapters as they are now", () => {
+  it("are of the painters and layout as they are now", () => {
     expect(
       noted.inputs,
-      `A trail painter, the trail's layout or scenes, a chapter's stages, or a comic painter or den brush they borrow changed: paint again with \`${RUN}\` and commit story/world/trail/painted/`,
-    ).toBe(inputsHash());
+      `A trail painter, the trail's layout or scenes, or a comic painter or den brush they borrow changed: paint again with \`${RUN}\` and commit story/world/trail/painted/`,
+    ).toBe(inputsHash(Object.keys(trailPictures())));
+  });
+
+  // The hash held every chapter's foes, rules and words too, and the painters
+  // of trails that are modeled now: story changes that touch no trail picture
+  // conflicted on it, one after another (#2206, #2212, #2214).
+  it("go stale with their painters only, while those paint any", () => {
+    const files = inputFiles();
+    expect(files.filter((f) => f.startsWith("packages/shared/"))).toEqual([]);
+    expect(files).toContain(
+      "apps/client/src/story/world/trail/paint/trail-frame.ts",
+    );
+    expect(inputsHash(["trail-c9-far"])).toMatch(/^[0-9a-f]{64}$/);
+    expect(inputsHash([])).toBeNull();
   });
 
   it("show the stops each trail has now", () => {

@@ -14,11 +14,11 @@ export const FPS = 30;
 export const STEP = 1000 / FPS;
 
 /** Runs `name` of page-side.ts in the page. */
-export const call = (page: Page, name: string, arg: unknown) =>
+export const call = (page: Page, name: string, ...args: unknown[]) =>
   page.evaluate(
-    async ({ from, name, arg }) =>
-      (await import(/* @vite-ignore */ from))[name](arg),
-    { from: PAGE_SIDE, name, arg },
+    async ({ from, name, args }) =>
+      (await import(/* @vite-ignore */ from))[name](...args),
+    { from: PAGE_SIDE, name, args },
   );
 
 /**

@@ -87,7 +87,7 @@ const itsManners: ComicPanel = {
   ],
   ms: 7000,
   cues: [
-    { at: BONK, cue: "bonk" },
+    { at: BONK, cue: "softBump" },
     { at: SUNG, cue: "eighthNote", volume: 0.6 },
     { at: SUNG + 500, cue: "keeperNote", semitones: 7, volume: 0.4 },
   ],
