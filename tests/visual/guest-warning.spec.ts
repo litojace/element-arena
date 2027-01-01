@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { playAsGuest, signedOut } from "./guest-pass";
 import { snap } from "./helpers";
 import { layoutProblems } from "./ui-measure";
 
@@ -35,30 +36,9 @@ async function newGuest(page: Page, fresh = false) {
   await page.addInitScript(() => {
     (window as any).__accountPatch = { guest: true, displayName: "Guest 7F3A" };
   });
-  // Signed out, and the guest button makes a guest pass (the harness's
-  // usual session).
-  await page.route("**/stubs.ts*", async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      body: (await response.text())
-        .replace(
-          "getSession: async () => ({ data: { session } })",
-          "getSession: async () => ({ data: { session: w.__signedIn ? session : null } })",
-        )
-        .replace(
-          "signOut: async () => ({}),",
-          "signOut: async () => ({}),\n      signInAnonymously: async () => { w.__signedIn = true; return { data: { session }, error: null }; },",
-        ),
-    });
-  });
+  await signedOut(page);
   await page.goto("/");
-  await expect(page.locator("#guest-form")).toBeVisible();
-  await page.locator("#guest-form button[type=submit]").click();
-  const age = page.locator("[data-age-gate]");
-  await age.locator('[name="month"]').selectOption("6");
-  await age.locator('[name="year"]').selectOption("2000");
-  await age.locator('button[type="submit"]').click();
+  await playAsGuest(page);
   const modal = page.locator(".ui-modal", {
     hasText: "You're playing as a guest",
   });
