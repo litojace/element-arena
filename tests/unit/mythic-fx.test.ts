@@ -9,7 +9,7 @@ import {
   petParticleSpots,
 } from "../../apps/client/src/pets/pet-art";
 import { ENTRANCE_SECONDS } from "../../apps/client/src/pets/mythic-entrance";
-import { VOID_MOON } from "../../apps/client/src/pets/mythic/void-mane";
+import { voidHowler } from "../../apps/client/src/pet-redesign/looks/quillpup/void-howler";
 import {
   AURA_MAX,
   MYTHIC_AURA_MAX,
@@ -225,11 +225,13 @@ describe("a Mythical's aura and head sprites", () => {
   });
 
   it("Void Howler's moonlight runs on its moon's rim, never a disc in the sky", () => {
-    // The moon is a crescent (mythic/void-mane.ts): a shade sliding over it
-    // showed as a dark disc beside it. Its light keeps to the lit rim.
+    // The moon is a crescent (looks/quillpup/void-howler.ts): a shade sliding
+    // over it showed as a dark disc beside it. Its light keeps to the lit
+    // rim, on its other side from behind.
     const skin = PET_SKIN_BY_ID["pet-quillpup-voidhowler"]!;
     for (const view of PET_VIEWS) {
-      const [cx, cy] = VOID_MOON[view];
+      const [cx, cy] = voidHowler.pivot![view]!;
+      const out = view === "back" || view === "back3q" ? -1 : 1;
       let seen = 0;
       for (let t = 0; t < 6; t += 0.13) {
         const s = mythicSprites(skin, t, { view, moving: false }, []);
@@ -238,8 +240,9 @@ describe("a Mythical's aura and head sprites", () => {
           (g) => g.kind === "glint" && g.layer === "top",
         )) {
           seen++;
-          expect(Math.hypot(g.x - (cx + 2), g.y - cy), view).toBeCloseTo(8, 5);
-          expect(g.x, view).toBeLessThanOrEqual(cx + 2 + 1e-9);
+          const x = (g.x - cx) * out;
+          expect(Math.hypot(x - 2, g.y - cy), view).toBeCloseTo(8, 5);
+          expect(x, view).toBeLessThanOrEqual(2 + 1e-9);
         }
       }
       expect(seen, view).toBeGreaterThan(10);

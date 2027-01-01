@@ -241,12 +241,12 @@ iOS 26 SDK) and Node 22.
    - swiping up from the bottom during a match needs a second swipe to go
      Home, and there is no Split View or Slide Over window from the dock.
 
-## Story mode stays out of the app
+## Story mode stays out of the apps
 
 Story mode is being built behind `STORY_MODE_ON` (`src/story/story-flag.ts`).
-While it is off, the "ios" build leaves out its pictures, recorded sounds and
+While it is off, the "ios" and "android" builds leave out its pictures, recorded sounds and
 words (`apps/client/build-tools/story-cut.ts`, used by `vite.config.ts`):
-about 850 KB on 22 Dec 2026, and more with each chapter. They are known by
+about 56 MB of a zipped build on 29 Dec 2026, and more with each chapter. They are known by
 where they live (`src/story/`, `src/sounds/**/story-*`,
 `src/i18n/areas/story*/`, and the lines a story room sends,
 `packages/shared/src/story/lines/c<n>.ts`), so a new chapter needs no change; story content
@@ -254,14 +254,17 @@ kept anywhere else would ship. The one exception is the friends' avatars,
 public files that Vite copies whole: the cut takes the 18 listed in
 `packages/shared/src/story/friend-avatars.ts` out of the finished build, and
 empties that list, so the app shows the default avatar for a player who
-wears one. About 76 KB of its code stays (results, stars,
-chests, Keepers, chapter 1's comic; 25 Dec 2026), along with its styles and its
-rewards' names, short descriptions and artwork, because the game's own files
-import them. No screen reaches it. The reviewer's notes say so
+wears one. The world map and the comics are left out whole
+(`src/story/load-screens.ts`, 27 Dec 2026). Some of its code stays (results,
+stars, chests, Keepers), along with its styles and its rewards' names, short
+descriptions and artwork, because the game's own files import them. No screen
+reaches it. The reviewer's notes say so
 ([app-store-listing.md](app-store-listing.md), sections 3b and 3c).
 
-Turning `STORY_MODE_ON` on puts everything back in the next build. The website
-and the Android app are built with the content, as before.
+Turning `STORY_MODE_ON` on puts everything back in the next build of both apps
+(`leavesStoryOut` in `story-cut.ts` is the one rule). The website is always
+built with the content: an admin account can try the story early there. In the
+apps an admin gets the same answer as any player: nothing, and no request.
 
 ## Xcode Cloud
 
@@ -337,9 +340,10 @@ testers on TestFlight, in App Store Connect → the app → **Xcode Cloud** →
 Xcode Cloud numbers its builds itself, so every upload has a higher build
 number without editing the project. The **version** (1.0, 1.1…) is still
 `MARKETING_VERSION` in the project: raise it for each App Store release,
-since the in-app update notice compares it (below). It is 1.2 on
-`main` since 1.1 was approved (24 Dec 2026): App Store Connect takes no new
-build for a version that is already out.
+since the in-app update notice compares it (below), with Android's
+`versionName` (`tests/unit/store-version.test.ts` keeps them the same). It is
+2.0 for the next release, as 1.2 has been on the App Store since 30 Dec 2026:
+App Store Connect takes no new build for a version that is already out.
 
 ## The update notice
 

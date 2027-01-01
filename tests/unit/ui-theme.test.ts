@@ -99,8 +99,10 @@ describe("the look as shipped", () => {
         // reference's rules for both looks). `none` is allowed: a look
         // turns off the blurs the look underneath writes by value.
         expect(css, file).not.toMatch(BLURS);
-        // One animation runs for ever, by the owner's leave (27 Nov 2026):
-        // the title cover's slow turn (docs/ui-themes.md). Nothing else.
+        // Four sheets loop, by the owner's leave, each in one rule. The front
+        // door's airship, crew and clouds (29 Dec 2026, docs/welcome-deck.md)
+        // move on the title; it leaves the page before the Lobby and stops
+        // with Reduce motion and on Low graphics.
         // The glint on PLAY and "Tap to start", the owner's second motion
         // that never ends, is not an exception here on purpose: glint.ts
         // times single 0.7 s sweeps, so none of its rules says `infinite`
@@ -124,22 +126,20 @@ describe("the look as shipped", () => {
         // (docs/story-introduction.md), part of the design the owner chose
         // on 27 Dec 2026. One small glow fades in and out, only its opacity;
         // it pauses under a screen, and Reduce motion and Low hold it lit.
+        // A fifth: the story's painted world (docs/story-world-map.md), by
+        // the owner's brief for it (29 Dec 2026): clouds and their shadows
+        // drift, the water glints, smoke rises. Only transform and opacity,
+        // while the map shows; still with Reduce motion and Low graphics.
         const loops = [
+          "welcome-deck.css",
           "lobby-dens.css",
           "story-trail.css",
           "story-card.css",
+          "story-world.css",
         ].some((name) => file.endsWith(name));
         for (const rule of endless)
-          expect(rule, file).toMatch(
-            loops
-              ? /^animation-iteration-count: infinite$/
-              : /\bposter-cover-turn\b/,
-          );
-        expect(endless.length, file).toBe(
-          t.id === "poster" && (file.endsWith("onboarding.css") || loops)
-            ? 1
-            : 0,
-        );
+          expect(rule, file).toMatch(/^animation-iteration-count: infinite$/);
+        expect(endless.length, file).toBe(t.id === "poster" && loops ? 1 : 0);
         for (const rule of selectors(css))
           for (const one of rule.split(/,(?![^()]*\))/))
             expect(one.trim().startsWith(scope), `${file}: ${one.trim()}`).toBe(

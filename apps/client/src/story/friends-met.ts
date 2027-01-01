@@ -6,7 +6,6 @@
  * was read for, so another account on this device never sees it.
  */
 import type { CharacterId } from "../../../../packages/shared/src/index";
-import { STORY_CHAPTERS } from "../../../../packages/shared/src/story/catalog";
 import { heartCount } from "../../../../packages/shared/src/story/friendship";
 import type { StoryFriendState } from "../../../../packages/shared/src/story/progress";
 import { loadStoryState, type StoryApi } from "./world/story-state";
@@ -57,6 +56,6 @@ export function loadFriendsMet(account: string, api: StoryApi) {
   return asked.answer;
 }
 async function askFriendsMet(account: string, api: StoryApi) {
-  const { state, offline } = await loadStoryState(api, STORY_CHAPTERS);
-  if (!offline) setFriendsMet(account, state.friends);
+  const state = await loadStoryState(api);
+  if (state) setFriendsMet(account, state.friends);
 }

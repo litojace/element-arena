@@ -15,11 +15,11 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Every upload to Play needs a higher versionCode: CI passes the run
-        // number (ANDROID_VERSION_CODE). versionName is what players see and
-        // what the update notice compares (app-outdated.ts): raise it for
-        // each store release, as MARKETING_VERSION on iOS.
+        // number (ANDROID_VERSION_CODE). versionName is what players see:
+        // raise it for each store release, as MARKETING_VERSION on iOS. The
+        // two are the same (tests/unit/store-version.test.ts).
         versionCode((System.getenv("ANDROID_VERSION_CODE") ?: "1") as Integer)
-        versionName "1.0"
+        versionName "2.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -57,6 +57,10 @@ dependencies {
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    // Sign in with Google (GoogleSignInPlugin.java): Android's account sheet.
+    implementation "androidx.credentials:credentials:$androidxCredentialsVersion"
+    implementation "androidx.credentials:credentials-play-services-auth:$androidxCredentialsVersion"
+    implementation "com.google.android.libraries.identity.googleid:googleid:$googleIdVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"

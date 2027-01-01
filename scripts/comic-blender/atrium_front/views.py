@@ -1,5 +1,4 @@
-"""Square on, over the round court. Its plan is the comic's (scenery/paint/
-atrium-court.ts), in the Promenade's ground units."""
+"""Square on, over the round court, in the Promenade's ground units."""
 from promenade_plan import MIDDLE, looking
 
 PANEL = looking(MIDDLE)

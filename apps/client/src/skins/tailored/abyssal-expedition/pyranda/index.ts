@@ -2,13 +2,9 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { line } from "../../../../champion-redesign/kit";
 import { foldedSleeves } from "../../folded-sleeves";
 import { holding } from "../../holding";
+import { hugged } from "../../hugged";
 import { trousersOf } from "../../trousers";
-import type {
-  Kit,
-  TailoredCostume,
-  TailoredLayers,
-  TailorView,
-} from "../../types";
+import type { Kit, TailoredCostume } from "../../types";
 import { flapOverTail } from "../../over-tail/flap";
 import { diveSuit } from "../props/dive-suit";
 import { STEEL } from "../props/metal";
@@ -46,13 +42,8 @@ const OVER_TAIL = flapOverTail({
 const clothes = (k: Kit, dir: RedesignView) =>
   diveSuit(k, dir, { cloth: SUIT, ink: INK, tape: CORAL.base }) +
   lifeVest(k, dir) +
-  neckRing(k, dir, STEEL, INK) +
-  (dir === "left" ? heldStarfish(dir)(k) : "");
-/** From the front both paws carry it, so it is gone when they go up. */
-const carried = ({ dir, arms }: TailorView): TailoredLayers =>
-  dir === "down" && arms === "rest"
-    ? { armL: { under: heldStarfish(dir) } }
-    : {};
+  neckRing(k, dir, STEEL, INK);
+const PATIENT = { down: heldStarfish("down"), left: heldStarfish("left") };
 
 /**
  * Pyranda "Coral Rescuer": a fat coral life vest, a snorkel mask pushed up,
@@ -65,7 +56,7 @@ export const PYRANDA: TailoredCostume = {
     const { dir } = view;
     return {
       ...trousersOf(dir, SUIT),
-      ...holding(sleeves(view), carried(view)),
+      ...holding(sleeves(view), hugged(view, PATIENT, 9)),
       body: { over: (k) => clothes(k, dir) },
       flame: { keep: "" },
       head: { over: (k) => diveMask(k, dir) },

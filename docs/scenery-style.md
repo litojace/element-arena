@@ -21,7 +21,10 @@ it: the fishing close-up ([fishing-scene.md](fishing-scene.md)).
 - A scene's still parts are painted once by a script (`scripts/den-paint`,
   `scripts/story-paint`), saved as WebP and committed in a `painted/`
   folder. The game never paints a scene: dens painted at start cost 2 to
-  9 s and turned main red (8 Dec).
+  9 s and turned main red (8 Dec). The story's world map is modelled in
+  Blender by scripts first, then painted over the same way
+  ([story-world-map.md](story-world-map.md)), and so are duel courts
+  ([modeled-courts.md](modeled-courts.md)).
 - The script notes a hash of its inputs, and a unit test fails when the
   pictures are older than the painters (`tests/unit/den-painted.test.ts`).
   After changing a painter or a brush, paint again and commit the pictures
@@ -68,10 +71,68 @@ it: the fishing close-up ([fishing-scene.md](fishing-scene.md)).
   stone with moss in the joints and wear in the middle, grass in clumps,
   packed earth with ruts and pebbles.
 - Far things pale into the haze, their foot most.
-- Cotton clouds: lit tops warm, shade lilac, bellies rose.
+- Clouds: soft clouds of fog, below.
 - Colours come from the scene's own palette (`palette.ts`, the den's
   `--den-*` variables), never a fighter's colour: a scene looks the same
   whoever stands in it.
+
+### Clouds: soft clouds of fog, everywhere
+
+Owner, 31 Dec, on chapter 1's sky: "nhớ dùng cách vẽ mây này cho toàn bộ
+truyện và chính game". Every cloud in scenery, in every chapter of the story
+and in the game itself (world maps, trail maps, dens, the surroundings of
+courts, the Spire and raid arenas),
+is made this way when it is drawn or redrawn, never of cotton balls or flat
+puffs again:
+
+- **Made of fog in Blender** (`scripts/comic-blender/fog.py`), painted over by
+  `fog_brush.py` and shipped as a picture. A few great puffs heaped on one
+  level foot, lesser ones to both ends, thin melting edges.
+  `trails_end/cumulus.py` is the example for clouds that stand in a sky;
+  `fog.py`'s first lines say how to make a sea of cloud.
+- **The day's colors** (`Air.sea`, shade / half tone / light), the owner's pick
+  ("ít tím lại 1 chút"): `#b7b7d4` / `#f0e8e8` / `#fffbf2`. Bright cream tops,
+  a soft blue lilac underneath, never dirty gray, pink or strongly violet.
+- **Another hour takes that hour's light:** warm at dusk, dark at night, the
+  same soft form. At night a cloud is never white unless the moon is beside it
+  in the picture (owner, 31 Dec: "khung cảnh buổi tối mà mây trắng như vậy có
+  đúng ko?"): its body is close to the sky's color and only its top takes a
+  little moonlight. The finale's night, the owner's pick: `#303c7a` /
+  `#4c5a9c` / `#8794cf` (`vale_night/air.py`). No star shines in front of one.
+- **Only painted scenery** (story backdrops, maps, dens, what lies round a
+  court or an arena). A cloud that is part of a skill, an effect or an outfit,
+  beside outlined champions, keeps the game's own drawn line (owner, 31 Dec,
+  on Voltkit's ultimate: "giữ bản A vì t thấy hợp với thiết kế của game hiện
+  tại").
+
+**How to make some** (clouds that stand in a sky):
+
+1. Copy the shape of `trails_end/cumulus.py` into the place, or import its
+   `cloud()`, and list your own `CLOUDS`: across and down the picture, how
+   wide, how many puffs, how flat. Each needs its own seed: no two alike.
+2. In the place's `air.py`, give the layer an `Air` with `sea=(shade, half
+tone, light)`, `pen=0.0` and no haze, and name the layer in `UPRIGHT`
+   (clouds that stand facing us, so that the fog's brush reads no distance in
+   them). A sea of cloud seen from above is not `UPRIGHT`.
+3. Render and paint, from `scripts/comic-blender`:
+
+   ```bash
+   python render.py <work> trails_end cumulus --window 0,3600,0,450 --scale 0.8 --samples 48
+   python paint_scene.py <work> trails_end --layers cumulus
+   python ship.py <work> trails_end
+   ```
+
+   Keep the volume's box tight round each cloud and `ACROSS` at about a voxel
+   for each point of the picture: a loose box makes the render many times
+   slower. A new color needs only the last two lines, no render.
+
+What it costs: the Vale's six clouds in one 2880×360 picture take about
+6.5 minutes to render on the cloud container and 24 KB (18 KB as cotton
+balls), and drift as one picture, like before.
+
+Look at them at real size, then at 3x: a soft body, a foot that is level but
+never ruled, no outline round it, and thin edges that take the sky's light
+without a dark or bright rim.
 
 ## 5. No words in a picture
 

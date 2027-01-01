@@ -57,7 +57,9 @@ for (const end of ENDS)
   test(`${end.name} fits in every language and size`, async ({
     browser,
   }, info) => {
-    test.setTimeout(240_000);
+    // Twice the slowest on CI: a Spire end's 72 looks took 3.7 minutes there,
+    // and over 4 on a slower runner, every look clean (30 Dec 2026).
+    test.setTimeout(450_000);
     const context = await browser.newContext({
         viewport: SMALL,
         isMobile: true,

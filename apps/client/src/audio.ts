@@ -21,8 +21,15 @@ import {
   onWindowFocus,
 } from "./app/lifecycle";
 import { playRecipe } from "./sfx";
-import { PVP_SONGS, pvpSong, turnPvpSong } from "./music/pvp-song";
-import { cueSong, type CuedSong } from "./music/song-cue";
+import {
+  isHubSong,
+  placeOf,
+  SONGS,
+  songOf,
+  turnNextVisit,
+  turnSong,
+  type SongPlace,
+} from "./music/song-turns";
 import {
   CUE_SOUNDS,
   SoundLibrary,
@@ -67,8 +74,6 @@ const MIX = 1;
  * 100% full, as before; 50% is a quarter (-12 dB), 30% -21 dB, 10% -40 dB.
  */
 export const musicLevel = (slider: number) => slider * slider;
-const isPvpSong = (theme: MusicTheme) =>
-  (PVP_SONGS as readonly MusicTheme[]).includes(theme);
 /** A player who never moved the Music slider: 50%, a quarter's level. */
 export const MUSIC_DEFAULT = 0.5;
 /**
@@ -113,13 +118,18 @@ function limiter(ctx: AudioContext, threshold: number) {
 /** The ratio a call plays at: its own pitch, and a little chance on top. */
 export const callPitch = (call: Pick<SoundCall, "pitch" | "vary">) =>
   (call.pitch ?? 1) * (call.vary ? 0.97 + Math.random() * 0.06 : 1);
-/** How long a sound cut short takes to fall silent (s): no click. */
+/** How long a sound cut short takes to fall silent (s), at least: no click. */
 const CUT_FADE = 0.05;
-/** A way into `bus` that falls silent at `at`. */
-export function cutShort(ctx: BaseAudioContext, bus: AudioNode, at: number) {
+/** A way into `bus` that falls silent from `at`, over `fade` seconds. */
+export function cutShort(
+  ctx: BaseAudioContext,
+  bus: AudioNode,
+  at: number,
+  fade = CUT_FADE,
+) {
   const gate = ctx.createGain();
   gate.gain.setValueAtTime(1, at);
-  gate.gain.linearRampToValueAtTime(0, at + CUT_FADE);
+  gate.gain.linearRampToValueAtTime(0, at + Math.max(fade, CUT_FADE));
   gate.connect(bus);
   return gate;
 }
@@ -146,7 +156,7 @@ export class AudioManager {
   private musicBus?: GainNode;
   /**
    * The scene's song on its way to the music bus: held down under a story
-   * comic (holdMusic) while a song the comic cues plays on the bus itself.
+   * comic, which has no music (holdMusic).
    */
   private sceneBus?: GainNode;
   private scoreBus?: GainNode;
@@ -190,7 +200,7 @@ export class AudioManager {
   readonly fishing = new FishingAudio(this.game, () => this.audible());
   /** Those asked for so far (prepareSounds). */
   private wantedSounds = new Set<SoundId>();
-  private theme: MusicTheme = "lobby";
+  private theme: MusicTheme = songOf("lobby");
   /** Counts theme starts, so a late recording knows if it is still wanted. */
   private generation = 0;
   private retry?: ReturnType<typeof setTimeout>;
@@ -217,6 +227,8 @@ export class AudioManager {
     onPageShow(foreground, { signal });
     onWindowFocus(foreground, { signal });
     onPageHide(() => this.background(), { signal });
+    // The Lobby keeps one song a visit: another would decode 44 MB anew.
+    turnNextVisit("lobby");
     this.unlock();
     this.warm();
   }
@@ -240,12 +252,12 @@ export class AudioManager {
     // The fight's and the menus' sounds come after the Lobby's song, before
     // the others.
     void this.tracks
-      .load(ctx, "lobby")
+      .load(ctx, songOf("lobby"))
       .then(() => this.warmGame())
       .then(() => {
         // (A Lobby's song that failed is asked for again by begin.)
         for (const theme of warmOrder())
-          if (theme !== "lobby") void this.tracks.warm(ctx, theme);
+          if (!isHubSong(theme)) void this.tracks.warm(ctx, theme);
       });
   }
   /**
@@ -349,8 +361,7 @@ export class AudioManager {
   /**
    * Fade the scene's song out under a screen that plays without it (a
    * story comic, docs/story/04-systems.md), over about a second, and back
-   * in when it closes. Only the scene's bus: a song the screen cues
-   * (cueSong) plays on the music bus, the slider's level kept for both.
+   * in when it closes. Only the scene's bus: the slider's level is kept.
    */
   holdMusic(held: boolean) {
     if (this.musicHeld === held) return;
@@ -362,33 +373,6 @@ export class AudioManager {
         0.3,
       );
   }
-  /** The song a screen cued over the held scene song (music/song-cue.ts). */
-  private cued?: CuedSong;
-  /**
-   * Play a decoded recording from `from` seconds into it, `volume` of its
-   * level in the mix, over the held scene song (a story comic's KRUMP).
-   * Only one already decoded: nothing is fetched or decoded here, so it
-   * starts on time or not at all (false).
-   */
-  cueSong(theme: MusicTheme, from: number, volume: number) {
-    const ctx = this.context,
-      buffer = this.tracks.ready(theme);
-    if (!ctx || !this.musicBus || !buffer || this.music <= 0) return false;
-    this.cued?.end(0.05);
-    this.cued = cueSong(
-      ctx,
-      this.musicBus,
-      buffer,
-      from,
-      MUSIC_TRACKS[theme].gain * volume,
-    );
-    return true;
-  }
-  /** The cued song fades out (music/song-cue.ts, SONG_FALL_S). */
-  endSong() {
-    this.cued?.end();
-    this.cued = undefined;
-  }
   /** Out of a scene, or onto a new context: nothing of it goes on. */
   private quietScene() {
     this.skills.quiet();
@@ -396,28 +380,32 @@ export class AudioManager {
     for (const heard of this.moments) heard.quiet();
     this.fishing.quiet();
   }
-  /** A PvP match reached its result: its song's turn is over. */
-  private pvpEnded = false;
+  /** Where a match reached its result: its song's turn is over. */
+  private ended?: SongPlace;
   setTheme(theme: MusicTheme) {
     if (this.theme === theme) return;
     // Back in the hub: songs that failed to load may be tried again (never
     // in a fight: nothing is fetched there).
-    if (theme === "lobby") {
+    if (isHubSong(theme)) {
       this.tracks.retryFailed();
       this.quietScene();
       // The last boss's sounds go.
       if (this.context && this.effects > 0) void this.game.want(this.context);
     }
-    if (isResultTheme(theme) && isPvpSong(this.theme)) this.pvpEnded = true;
+    if (isResultTheme(theme) && !isHubSong(this.theme))
+      this.ended = placeOf(this.theme) ?? this.ended;
     this.theme = theme;
     this.begin();
-    // Back in the hub after a finished PvP match: the next plays the other
-    // song, decoded now so PLAY doesn't wait for it. (Not at the result:
-    // the match on screen still asks for the song it opened with.)
-    if (theme === "lobby" && this.pvpEnded) {
-      this.pvpEnded = false;
-      turnPvpSong();
-      this.prepare([pvpSong()]);
+    // Back in the hub after a finished match: that place's next match plays
+    // the song after it, decoded now so PLAY doesn't wait for it. (Not at the
+    // result: the match on screen still asks for the song it opened with.)
+    if (isHubSong(theme) && this.ended) {
+      const place = this.ended;
+      this.ended = undefined;
+      if (SONGS[place].length > 1) {
+        turnSong(place);
+        this.prepare([songOf(place)]);
+      }
     }
   }
   /**
@@ -451,10 +439,10 @@ export class AudioManager {
       }
       // Only the hub's song is asked for again on its own: a battle's
       // waits for the next room (no fetch in a fight).
-      if (theme !== "lobby" || attempt >= RETRIES) return;
+      if (!isHubSong(theme) || attempt >= RETRIES) return;
       this.retry = setTimeout(() => {
         if (generation !== this.generation) return;
-        this.tracks.retryFailed("lobby");
+        this.tracks.retryFailed(theme);
         this.begin(attempt + 1);
       }, RETRY_MS);
     });
@@ -470,7 +458,7 @@ export class AudioManager {
     this.scoreBus = ctx.createGain();
     const t = ctx.currentTime;
     const rise = this.scoreBus.gain;
-    // A background starts at its soft intro, at full level: the song
+    // A background starts at its first note, at full level: the song
     // brings itself in (owner, 8 Dec). A result comes in at once.
     if (isResultTheme(theme)) {
       rise.setValueAtTime(0, t);
@@ -498,7 +486,7 @@ export class AudioManager {
    */
   private resumeMusic() {
     if (this.recording || isResultTheme(this.theme)) return;
-    if (this.theme === "lobby") this.tracks.retryFailed();
+    if (isHubSong(this.theme)) this.tracks.retryFailed();
     this.begin(1);
   }
   /** Backgrounds loop the whole song (the buffer's own loop); results play once. */
@@ -589,7 +577,6 @@ export class AudioManager {
     this.context = undefined;
     this.musicBus = this.sceneBus = this.scoreBus = this.sfxBus = undefined;
     this.mix = undefined;
-    this.cued = undefined;
     this.recording = undefined;
     this.noise = undefined;
     this.sfxVoices = 0;
@@ -700,7 +687,9 @@ export class AudioManager {
     const { ctx } = on,
       lane = on.mix.lane(laneOf(call)),
       t = ctx.currentTime;
-    const bus = call.cut ? cutShort(ctx, lane, t + call.cut) : lane;
+    const bus = call.cut
+      ? cutShort(ctx, lane, t + call.cut, call.cutFade)
+      : lane;
     const recording = sound && this.sounds.ready(sound);
     if (recording) {
       this.startClip(ctx, bus, {

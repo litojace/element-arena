@@ -16,7 +16,7 @@ const AT_THE_TOP: ComicActor[] = [
     tag: true,
     on: "the wave",
     // (The crest ends under its tail: past that is the sky.)
-    onWide: 0.53,
+    onWide: 0.6,
     spot: { x: 59.5, bottom: WAVE_AT.bottom + 48, height: 26 },
   },
   {
@@ -107,7 +107,6 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 3800,
-        cues: [{ at: 200, cue: "iceSettle", volume: 0.7 }],
         camera: {
           from: { x: -10, y: 9, zoom: 1.24 },
           to: { x: -10, y: 9, zoom: 1.3 },
@@ -139,10 +138,7 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 4600,
-        cues: [
-          { at: 700, cue: "slide" },
-          { at: 1300, cue: "cheer" },
-        ],
+        cues: [{ at: 700, cue: "slide" }],
         camera: {
           from: { x: -5, y: 5, zoom: 1.12 },
           to: { x: -6.5, y: 2, zoom: 1.14 },
@@ -179,7 +175,6 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
         backdrop: "shallows-pool",
         width: 1,
         ms: 4600,
-        cues: [{ at: 200, cue: "breeze", volume: 0.7 }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.03 },
           to: { x: 0, y: 0, zoom: 1.08 },
@@ -217,7 +212,6 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
         backdrop: "shallows-pool",
         width: 1,
         ms: 3600,
-        cues: [{ at: 300, cue: "iceSettle", volume: 0.7 }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.08 },
           to: { x: 0, y: 0, zoom: 1.13 },

@@ -59,6 +59,9 @@ class Sky:
     cloud: tuple
     veil: str = "#ffffff"
     stars: int = 0  # how many
+    stars_from: float = 0.0  # the row they begin at
+    drift: float = 70.0  # how far, in rows, its colours wander up and down
+    veils: float = 0.38  # how thick the long thin veils of cloud are
     west: tuple = ()  # another sky in the west: until x, all this one from x, that sky
 
 
@@ -226,11 +229,11 @@ def paint_sky(layer, sky):
     rows = np.arange(h, dtype=F) / layer.scale + r0
     cols = np.arange(w, dtype=F) / layer.scale + x0
     at = np.linspace(0, sky.bottom, len(sky.colours))
-    down = rows[:, None] + (layer.cloudy(420, 91, 4) - 0.5) * 70
+    down = rows[:, None] + (layer.cloudy(420, 91, 4) - 0.5) * sky.drift
     img = np.stack([np.interp(down, at, [rgb(c)[i] for c in sky.colours]) for i in range(3)], -1).astype(F)
     # long thin veils of cloud, high up
     veil = fbm((h, w), (h / layer.scale / 26, w / layer.scale / 420), 93, 5)
-    img = mix(img, rgb(sky.veil), smooth(0.56, 0.78, veil) * smooth(sky.bottom * 0.95, sky.bottom * 0.3, down) * 0.38)
+    img = mix(img, rgb(sky.veil), smooth(0.56, 0.78, veil) * smooth(sky.bottom * 0.95, sky.bottom * 0.3, down) * sky.veils)
     if sky.stars:
         img = paint_stars(layer, sky, img, rows, cols)
     gx, gy, reach = sky.glow_at
@@ -251,7 +254,7 @@ def paint_stars(layer, sky, img, rows, cols):
     """Stars: most of them faint, fewer toward the horizon, none where the sky is bright."""
     r = np.random.default_rng(94)
     out = np.zeros(layer.shape, F)
-    x, y = r.uniform(cols[0], cols[-1], sky.stars), sky.bottom * r.random(sky.stars) ** 1.4 * 0.9
+    x, y = r.uniform(cols[0], cols[-1], sky.stars), sky.stars_from + (sky.bottom * 0.9 - sky.stars_from) * r.random(sky.stars) ** 1.4
     for px, py, size in zip(x, y, 0.35 + 0.9 * r.random(sky.stars) ** 5):
         at = (int((px - cols[0]) * layer.scale), int((py - rows[0]) * layer.scale))
         cv2.circle(out, at, max(1, round(size * layer.scale)), float(0.35 + 0.65 * size), -1, cv2.LINE_AA)

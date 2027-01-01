@@ -166,9 +166,14 @@ for (const reducedMotion of ["no-preference", "reduce"] as const)
       await expect(comic).toBeVisible();
       await expect(page.locator(".touch-light")).toHaveCount(0);
       // Its own lettering, in the player's language, and not the room's.
-      await expect(comic.locator(".sc-sound.is-sung")).toContainText("ĐÔ!");
+      const sung = comic.locator(".sc-sound.is-sung");
+      await expect(sung).toContainText("ĐÔ!");
+      // It swells in from half its size: measured once it has landed.
+      await sung.evaluate((node) =>
+        Promise.all(node.getAnimations().map((swell) => swell.finished)),
+      );
       // Its ink edge: under the letters themselves, round at every corner.
-      const edge = await comic.locator(".sc-sound.is-sung").evaluate((node) => {
+      const edge = await sung.evaluate((node) => {
         const text = node.querySelector<SVGTextElement>(".letter-edge text")!;
         const letters = document.createRange();
         letters.selectNodeContents(node.lastChild!);
@@ -223,6 +228,9 @@ test.describe("after the note", () => {
     );
 
   test("the results wait for the last page read", async ({ page }) => {
+    // A fight and two comics read to their ends: up to 78 s on CI, and out of
+    // the suite's 90 s on a slow runner (#2113).
+    test.setTimeout(180_000);
     const errors = await openTussle(page, PHONE, true);
     await bumpBack(page);
     await expect(comic(page)).toHaveAttribute("data-page", "note");

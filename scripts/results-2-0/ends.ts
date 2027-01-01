@@ -127,7 +127,7 @@ const ffa = (scores: number[]) =>
   `${STATS} const wins = ${JSON.stringify(scores)}; s.players.forEach((p, i) => (s.scores[p.id] = wins[i])); s.phase = "finished"; s.winner = s.players[wins.indexOf(Math.max(...wins))].id;`;
 const raidPlay = `s.raid.contributions = { me: { ...(s.raid.contributions?.me ?? {}), damage: 4210, revives: 1, pillars: 2 }, p2: { ...(s.raid.contributions?.p2 ?? {}), damage: 3805, revives: 0, pillars: 1 } };`;
 const raid = (won: boolean) =>
-  `${raidPlay} s.phase = "finished"; s.raid.result = "${won ? "victory" : "defeat"}"; s.raid.resultId = "${REF}"; s.raid.rewardStatus = "saved"; s.raid.elapsed = 104; s.raid.revives = 1; s.raid.downs = 2;`;
+  `${raidPlay} s.phase = "finished"; s.winnerTeam = ${won ? 0 : 1}; s.raid.result = "${won ? "victory" : "defeat"}"; s.raid.resultId = "${REF}"; s.raid.rewardStatus = "saved"; s.raid.elapsed = 104; s.raid.revives = 1; s.raid.downs = 2;`;
 
 /** You are the room's only fighter. */
 const ALONE = `s.players = s.players.filter((p) => p.id === "me");`;
@@ -532,13 +532,15 @@ export const SIZE = { width: 852, height: 393 };
 /** The phone it is seen on: its safe areas and its language. */
 export interface Look {
   inset: Insets;
-  lang: "en" | "vi" | "es";
+  lang: "en" | "vi" | "es" | "zh-Hans" | "ja" | "ko";
   /** The victory scene you own (skins/signature.ts), played on a win. */
   victory?: string;
   /** The skins you wear, by champion. */
   skins?: Partial<Record<CharacterId, ChampionLook>>;
   /** The match's court, when not the harness's own. */
   court?: ArenaId;
+  /** Waited for once everyone is seated, before the match ends. */
+  beforeEnd?: (page: Page) => Promise<void>;
 }
 /** An iPhone with the Dynamic Island, SIZE wide. */
 export const PHONE: Look = { inset: ISLAND, lang: "en" };
@@ -633,6 +635,7 @@ export async function playOut(page: Page, end: End, look: Look = PHONE) {
   await setInsets(page, look.inset);
   await answerReports(page, end);
   await countIn(page, end.seats);
+  await look.beforeEnd?.(page);
   await finish(page, end);
   await saved(page, end);
   return errors;

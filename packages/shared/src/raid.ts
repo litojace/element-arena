@@ -539,7 +539,7 @@ export const RAID_ATTACKS: Record<
   },
   prison: {
     name: "Bubble Prison",
-    tip: "Teammates pop the bubble with three hits. Alone, mash your attack to break out before it reaches the boss's mouth.",
+    tip: "Teammates pop the bubble with three hits. Alone, mash your attack to break out before it reaches the boss.",
     summary:
       "A bubble seals you and drifts to the boss. Mash attack (or have friends pop it).",
   },
@@ -652,8 +652,9 @@ export const RAID_ATTACKS: Record<
   "short-circuit": {
     name: "Short Circuit",
     view: "court",
-    tip: "The twins overcharge their link: a thick beam that can't be jumped. Raiders standing on the beam when it fires share its shock between them; nobody on it, and the shock arcs across the whole court. Stand on it together.",
-    summary: "Stand on the overcharged beam together to share the shock.",
+    tip: "The twins overcharge their link: a thick beam that can't be jumped. Raiders standing on the beam when it fires share its shock between them; nobody on it, and the shock arcs across the whole court. Stand on it together. (Alone: stand on it by yourself, the shock is a small one.)",
+    summary:
+      "Get on the overcharged beam: whoever stands on it splits the shock.",
   },
   "umbral-prism": {
     name: "Umbral Prism",
@@ -725,6 +726,8 @@ export const GRUMBLECRAG = {
   charge: {
     damage: 28,
     width: 80,
+    /** How near the charging boss's middle still hits (px). */
+    reach: 100,
     delay: 1.6,
     lock: 0.95,
     speed: 700,
@@ -1418,7 +1421,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
       name: "Turning Tide",
       objective: "Share the islands. Pop trapped friends out.",
       detail:
-        "High Tide floods the floor (two raiders fit on an island), the Undertow pulls everyone in, and a Bubble Prison carries one raider to the boss's mouth: pop it with three hits. Waves are high now: stand on an island.",
+        "High Tide floods the floor (two raiders fit on an island), the Undertow pulls everyone in, and a Bubble Prison carries one raider to the boss: pop it with three hits. Waves are high now: stand on an island.",
     },
     {
       name: "Storm Surge",
@@ -2731,7 +2734,7 @@ export interface RaidState {
     vy: number;
     until: number;
   }[];
-  /** Raiders sealed in a Bubble Prison, drifting to the boss's mouth. */
+  /** Raiders sealed in a Bubble Prison, drifting to the boss. */
   prisons?: {
     playerId: string;
     x: number;

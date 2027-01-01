@@ -19,11 +19,6 @@ export const CHAPTER_7_ROOF: Comic = {
           backdrop: "neon-roof",
           width: 1,
           ms: 4200,
-          // "The tail sliding on the roof; rain starting."
-          cues: [
-            { at: 100, cue: "rain", volume: 0.8 },
-            { at: 1000, cue: "tailSlide" },
-          ],
           camera: {
             from: { x: -3, y: 0, zoom: 1.08 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -51,7 +46,8 @@ export const CHAPTER_7_ROOF: Comic = {
               mood: "dizzy",
               moods: [{ at: 400, mood: "happy" }],
               tilt: 90,
-              spot: { x: 53.5, bottom: 14, height: 22 },
+              // As long lying down as it is tall beside Coilemur (the opening).
+              spot: { x: 56, bottom: 14, height: 31 },
               walkIn: { from: 26, at: 1000, ms: 1700, how: "pulled" },
             },
           ],
@@ -76,10 +72,6 @@ export const CHAPTER_7_ROOF: Comic = {
           backdrop: "neon-roof-close",
           width: 1,
           ms: 6400,
-          cues: [
-            { at: 200, cue: "buzz", volume: 0.5 },
-            { at: 2600, cue: "grumble", volume: 0.3 },
-          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.07 },
@@ -148,10 +140,7 @@ export const CHAPTER_7_ROOF: Comic = {
           backdrop: "coilworks-street",
           width: 1,
           ms: 6600,
-          cues: [
-            { at: 300, cue: "static" },
-            { at: 1500, cue: "surge" },
-          ],
+          cues: [{ at: 1500, cue: "surge" }],
           shake: { at: 2100, strength: "light" },
           camera: {
             from: { x: 2, y: 0, zoom: 1.06 },

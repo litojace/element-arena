@@ -9,3 +9,4 @@ SETTLE = {}
 UPRIGHT = ("whirl",)
 THIN = {"whirl": 9}
 HALOS = {"edge": AT_DUSK}
+SOFT_RIM = True

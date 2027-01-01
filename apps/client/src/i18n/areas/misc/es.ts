@@ -112,7 +112,7 @@ const lines: Lines<typeof misc> = {
     "Ya tienes rango: {rank}. El título {tier} es tuyo para siempre.",
   "misc.rank.newTier": "¡Nuevo rango: {tier}! Su título y un escudo son tuyos.",
   "misc.rank.newTierCoins":
-    "¡Nuevo rango: {tier}! Su título, {coins} monedas y un escudo son tuyos.",
+    "¡Nuevo rango: {tier}! Su título, [coins]{coins} monedas[/coins] y un escudo son tuyos.",
   "misc.rank.up": "¡Subes de rango! Ahora eres {rank}.",
 
   "misc.share.lastStanding": "¡Nadie más en pie!",

@@ -1,5 +1,5 @@
 """Prism Promenade's plan (chapter 5): the comic's own, in its ground units
-(scenery/paint/promenade-wide.ts PLAN), stood up in Blender.
+(scenery/paint/promenade-view.ts), stood up in Blender.
 
 The game drew it through a wide lens, `NEAR` units from the eye to where a unit
 is a unit. Here the lens is the comic's usual long one and the depths are drawn

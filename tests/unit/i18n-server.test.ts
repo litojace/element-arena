@@ -40,6 +40,9 @@ function messages(): { at: string; text: string }[] {
     })
     .map((f) => `apps/server/src/${f}`)
     .concat([
+      // Why a climb or a weekly challenge can't start: answers, not call-outs.
+      "apps/server/src/spire-start.ts",
+      "apps/server/src/spire-weekly.ts",
       "packages/shared/src/chat.ts",
       "packages/shared/src/chat-filter.ts",
       "packages/shared/src/coin-packs.ts",
@@ -144,6 +147,9 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   "Apple's answer had no player id.",
   "Raids never enter the PvP match ledger.",
   "The party's win could not be stored.",
+  "The weekly challenge could not be stored.",
+  // A caller's mistake: only a challenge's room is asked (spire-start.ts).
+  /^Room 7 plays no floor set\.$/,
   "Progress took too long",
   // A story stage's room passing a result that isn't a win (story/service.ts),
   // or a room the server can't build (story/story-room.ts, arcade.ts): the

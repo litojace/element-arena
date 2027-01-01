@@ -13,7 +13,8 @@ import {
   SIGNATURE_ENTRANCES,
   SIGNATURE_VICTORIES,
 } from "../../apps/client/src/skins/signature";
-import { openMatch, seat, startPhase, step } from "./stage";
+import { at, frames, mean, timeFrames } from "./frame-time";
+import { learnedLevel, openMatch, seat, startPhase, step } from "./stage";
 
 const OLD_URL = process.env.OLD_URL;
 const ROUNDS = Number(process.env.ROUNDS) || 3;
@@ -56,37 +57,6 @@ const fourIn = (page: Page, id: string) => {
     { at: [420, 330] },
   );
 };
-
-/** Times each frame the game draws from here on, finished on the canvas before
- *  the next: [its scene code, the whole of it], ms. */
-const timeFrames = (page: Page) =>
-  page.evaluate(() => {
-    const w = window as any,
-      game = w.__battle,
-      gl = game.renderer.gl,
-      pixel = new Uint8Array(4),
-      // The loop keeps the step it was started with.
-      step = game.loop.callback;
-    w.__frames = [];
-    game.loop.callback = (time: number, delta: number) => {
-      const start = w.__realNow();
-      step(time, delta);
-      const code = w.__realNow() - start;
-      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-      w.__frames.push([code, w.__realNow() - start]);
-    };
-  });
-
-/** One stretch of the match, and the time of each frame drawn in it. */
-async function frames(page: Page, seconds: number): Promise<number[][]> {
-  await page.evaluate(() => void ((window as any).__frames = []));
-  await step(page, Math.round(seconds * 30));
-  return page.evaluate(() => (window as any).__frames);
-}
-const at = (list: number[], share: number) =>
-  [...list].sort((a, b) => a - b)[Math.floor(share * (list.length - 1))];
-const mean = (list: number[]) =>
-  list.reduce((sum, ms) => sum + ms, 0) / list.length;
 
 test("four fighters' own scenes at once", async ({ browser }) => {
   if (!OLD_URL) throw new Error("OLD_URL: the harness of the checkout before");
@@ -135,7 +105,12 @@ test("four fighters' own scenes at once", async ({ browser }) => {
         );
       }
     }
-    for (const page of Object.values(pages)) await page.context().close();
+    for (const page of Object.values(pages)) {
+      const level = await learnedLevel(page);
+      if (process.env.GRAPHICS === "medium" && level !== "medium")
+        throw new Error(`${id}: asked for medium, Auto went to ${level}`);
+      await page.context().close();
+    }
   }
   console.log(
     [

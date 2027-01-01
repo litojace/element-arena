@@ -54,10 +54,7 @@ export const CHAPTER_3_MAZE: Comic = {
               spot: { x: 73, bottom: -6, height: 46 },
             },
           ],
-          cues: [
-            { at: 700, cue: "drip" },
-            { at: 2300, cue: "drip", volume: 0.7, semitones: -2 },
-          ],
+          cues: [{ at: 700, cue: "drip" }],
           bubbles: [
             {
               who: "shadopus",
@@ -184,7 +181,6 @@ export const CHAPTER_3_MAZE: Comic = {
               spot: { x: 87, bottom: 18, height: 38 },
             },
           ],
-          cues: [{ at: 300, cue: "whoosh", volume: 0.7 }],
           bubbles: [
             {
               who: "shadopus",

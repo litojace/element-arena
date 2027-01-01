@@ -8,6 +8,7 @@ import {
   type Journey,
 } from "../../../../../packages/shared/src/journey";
 import {
+  MASTERY_REWARDS,
   RANK_TIERS,
   rankNamed,
   type Rating,
@@ -17,7 +18,6 @@ import { milestoneWords, titleName } from "../../cosmetic-names";
 import { unlockName, unlocksBetween } from "../../feature-unlocks";
 import { t } from "../../i18n";
 import {
-  masteryPay,
   masteryReached,
   masteryTierName,
   seasonColor,
@@ -155,7 +155,9 @@ function masteryMoment(m: MasteryFact): Weighed[] {
           color: tier.color,
           mark: { icon: "user" },
           title: `${m.fighter}: ${masteryTierName(tier.name)}`,
-          note: `+${masteryPay(tier.name)}`,
+          note: t("results.coins.gain", {
+            n: MASTERY_REWARDS[tier.name].coins,
+          }),
           inCoins: true,
         },
       ]

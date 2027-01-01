@@ -1145,7 +1145,7 @@ export const ASCENDANT_STORM_TWINS = {
    */
   chainAlone: { radius: 110, delay: 1.7, settles: 1.25 },
   /** Alone: the second Twin Rush lane runs this far beside the raider (px). */
-  soloOffset: 150,
+  soloOffset: 200,
   /** A twin rushed or pulled under the controls glides back this fast (px/s). */
   glide: 420,
   /**
@@ -1178,10 +1178,10 @@ export const ASCENDANT_STORM_TWINS = {
    * Short Circuit: an overcharged Link Beam (it can't be jumped: `width` px
    * each side of the line between the twins, who hold still while it is
    * drawn) for at least `delay` s, and always long enough for the slowest
-   * raider to walk onto it after a reaction (`spare` s more). When it fires, the raiders standing on it share a shock of
-   * `perRaider` × the raiders up, never less than `minShare` nor more than
-   * `maxShare` each; nobody on it and the shock arcs over the whole court:
-   * `arc` to everyone.
+   * raider to walk onto it after a reaction (`spare` s more). When it fires,
+   * the raiders standing on it share a shock of `perRaider` × the raiders up,
+   * never less than `minShare` nor more than `maxShare` each; nobody on it and
+   * the shock arcs over the whole court: `arc` to everyone.
    */
   short: {
     delay: 2.4,
@@ -1190,6 +1190,11 @@ export const ASCENDANT_STORM_TWINS = {
     perRaider: 12,
     minShare: 12,
     maxShare: 30,
+    /**
+     * Who came alone has nobody to share it with: only this, on the line
+     * (12 took a quarter of a frail champion's health for the right answer).
+     */
+    alone: 10,
     arc: 30,
     /** Its discharge stays on screen this long (s). */
     flash: 0.6,
@@ -1208,6 +1213,8 @@ export const ASCENDANT_STORM_TWINS = {
    * and the party's are applied first).
    */
   cadence: [0.41, 0.345, 0.29],
+  /** The same for a raider who came alone: quicker, where each hits softer. */
+  aloneCadence: [0.26, 0.2, 0.16],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
@@ -1226,7 +1233,7 @@ export const ASCENDANT_STORM_TWINS = {
    * keeps every raider a spot clear of all of them and of the controls).
    * A raider alone meets it from chapter `alone`.
    */
-  overlap: { from: 2, raiders: 2, alone: 2 },
+  overlap: { from: 2, raiders: 2, alone: 1 },
   /**
    * A party meets both twins at once: from chapter `from`, with `raiders`
    * or more up, a chain or a clap one twin casts the other casts too,
@@ -1246,12 +1253,21 @@ export const ASCENDANT_STORM_TWINS = {
    * close, none at range).
    */
   aloneHits: {
-    "twin-rush": 1.18,
-    "link-beam": 0.3,
-    "chain-lightning": 0.3,
-    thunderclap: 0.4,
+    "twin-rush": 1.1,
+    "link-beam": 0.2,
+    "chain-lightning": 0.15,
+    thunderclap: 0.25,
     // Reaches a raider wherever they stand.
-    "static-field": 2,
+    "static-field": 4,
+  } as Partial<Record<RaidAttack, number>>,
+  /**
+   * Alone, these warn for this long (s): enough for the slowest champion to
+   * react and get clear, and never under RAID_TELEGRAPH_FLOOR.
+   */
+  aloneWindup: {
+    "twin-rush": 1.1,
+    "link-beam": 0.95,
+    thunderclap: 1.1,
   } as Partial<Record<RaidAttack, number>>,
   /**
    * Alone: a raider this far (px) from both twins is out of these attacks'
@@ -1308,6 +1324,45 @@ export function ascendantStormTwinsPattern(phase: number): RaidAttack[] {
     "thunderclap",
   ];
 }
+/**
+ * The same against a raider who came alone: more rushes between the others.
+ * They run at every champion alike, near or far, and are left by walking.
+ */
+export function ascendantStormTwinsLonePattern(phase: number): RaidAttack[] {
+  if (phase === 1)
+    return [
+      "link-beam",
+      "twin-rush",
+      "mirror-charge",
+      "twin-rush",
+      "chain-lightning",
+      "twin-rush",
+      "thunderclap",
+    ];
+  if (phase === 2)
+    return [
+      "polarity",
+      "twin-rush",
+      "short-circuit",
+      "static-field",
+      "twin-rush",
+      "mirror-charge",
+      "chain-lightning",
+      "twin-rush",
+      "link-beam",
+    ];
+  return [
+    "mirror-charge",
+    "twin-rush",
+    "static-field",
+    "polarity",
+    "twin-rush",
+    "short-circuit",
+    "link-beam",
+    "twin-rush",
+    "thunderclap",
+  ];
+}
 
 /** Ascendant Storm Twins' three chapters. */
 export const ASCENDANT_STORM_TWINS_CHAPTERS = [
@@ -1320,7 +1375,8 @@ export const ASCENDANT_STORM_TWINS_CHAPTERS = [
   },
   {
     name: "Overcharge",
-    objective: "Share the Short Circuit. Watch for a rush that turns.",
+    objective:
+      "Take the Short Circuit on its beam. Watch for a rush that turns.",
     detail:
       "A Short Circuit overcharges the link: a thick beam that can't be jumped. Stand on it together to share the shock, or it arcs over the whole court; the ground you shared it on turns static, so step off. With two raiders up, attacks keep coming during a Mirror Charge; with three, both twins cast each chain and clap. A Twin Rush may turn into a Link Beam halfway: the new warning is shown in full. They hunt whoever kneels to revive.",
   },

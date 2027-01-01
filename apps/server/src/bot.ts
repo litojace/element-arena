@@ -2108,6 +2108,21 @@ export class BotBrain {
       !!me.charge || !!me.channel || t < me.recoveryUntil || me.basicAt > t;
     return (per.near + (per.far - per.near) * k) * (busy ? per.busy : 1);
   }
+  /**
+   * One roll: does it take in an attack of `owner`'s that still runs after
+   * its mark is gone (spire-runners.ts)? A person nearly always; the levels
+   * players meet as often as they dodge.
+   */
+  takesInRunner(arena: Arena, owner: string) {
+    const me = arena.players.find((p) => p.id === this.id);
+    return (
+      !!me &&
+      this.random() <
+        (this.profile.perceive
+          ? this.notice(arena, me, owner)
+          : this.profile.dodge)
+    );
+  }
   /** Re-rolled once a second: a resting bot holds its basic attack. */
   private restingAt(t: number) {
     if (t >= this.nextRest) {

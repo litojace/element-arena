@@ -56,6 +56,13 @@ export const RUN_THROUGH_AFTER: Partial<Record<AnimationState, number>> = {
   skill2: 240,
   skill3: 380,
 };
+/** What a winner does once it has celebrated: it stands and waves now and then
+ *  (the results' stage), `turn` s after the first of its team, or only stands
+ *  (a fight). */
+export interface Settles {
+  then: "waves" | "stands";
+  turn?: number;
+}
 export interface AnimationPose {
   /** Equipped raid appearance (skin and entrance affect the rig). */
   look?: RaidLoadout;
@@ -70,6 +77,8 @@ export interface AnimationPose {
   oneFrame?: boolean;
   /** Low graphics: entrances and finales without their extras. */
   plain?: boolean;
+  /** Without a worn scene's furthest row (battle-quality.ts, backRows). */
+  noBackRow?: boolean;
   hp: number;
   speed: number;
   angle: number;
@@ -95,13 +104,15 @@ export interface AnimationPose {
   /** A new face comes behind a blink (face-change.ts), as a comic's do. */
   easesFace?: boolean;
   /**
-   * false: the skin draws nothing on the ground (its rings), a story
-   * comic's painted road (skin-fx.ts, FxContext.noGround). Unset elsewhere.
+   * Of its skin, only what it wears or holds: no aura, floor ring, motes,
+   * trail, glints or scene (a story comic; skins/worn-fx.ts). Unset elsewhere.
    */
-  skinGround?: boolean;
+  wornOnly?: boolean;
   /** A floating champion stands on the ground (the results' stage, where it
    *  shares a line with fighters who stand), as Reduce motion shows it. */
   landed?: boolean;
+  /** Its victory plays once, and then it settles (calm-ending.ts). */
+  settles?: Settles;
   /**
    * Only the champion and what it wears, none of its skin's effects: a
    * shadow on a wall (a story comic).
@@ -140,6 +151,14 @@ export interface AnimationPose {
   reach?: number;
   /** The same of its other arm, whose paw holds nothing of its own. */
   offer?: number;
+  /** Both its paws are round something before its belly (a story comic). */
+  hugs?: boolean;
+  /** Radians its head leans on its neck, clockwise, its body still (a story
+   *  comic). */
+  headLean?: number;
+  /** Its seat is in the air, not on the ground: who floats (champion-sits.ts,
+   *  floatOf) meditates on its hanging legs (a story comic). */
+  meditates?: boolean;
   /** Shell Up: pulled into the shell, so only the shell shows. */
   shell?: boolean;
   /** Underground (Tunnel): how far its mound has churned, and where it heads. */

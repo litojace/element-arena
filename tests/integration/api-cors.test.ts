@@ -111,7 +111,7 @@ it("stamps every API answer with the server's clock, readable from the static si
     expect(stamp).toBeLessThanOrEqual(Date.now());
     // Cross-origin scripts only see headers the server exposes.
     expect(response.headers.get("Access-Control-Expose-Headers")).toBe(
-      SERVER_TIME_HEADER,
+      `${SERVER_TIME_HEADER}, Retry-After`,
     );
   }
   // Other sites get the stamp but no permission to read it.

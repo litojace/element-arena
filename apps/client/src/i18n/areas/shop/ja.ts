@@ -1057,7 +1057,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-frost.text": "雪の下で育った。",
   "shop.pet.pet-sproutling-tea": "茶畑",
   "shop.pet.pet-sproutling-tea.text":
-    "抹茶グリーン。長い茶摘みの日のための帽子つき。",
+    "抹茶グリーン。帽子はティーカップ、しかも一滴もこぼさない。",
   "shop.pet.pet-sproutling-acorn": "どんぐり斥候",
   "shop.pet.pet-sproutling-acorn.text": "帽子なしで巣から出たことがない。",
   "shop.pet.pet-sproutling-toadstool": "毒きのこ",
@@ -1065,7 +1065,7 @@ const lines: Lines<typeof shop> = {
     "赤に白い水玉の帽子。食べちゃダメ。",
   "shop.pet.pet-sproutling-rose": "バラのワルツ",
   "shop.pet.pet-sproutling-rose.text":
-    "くるっと回るたび花びらのスカーフがひらり。",
+    "くるっと回るたび花びらのスカートがひらり。",
   "shop.pet.pet-sproutling-dew": "朝つゆ",
   "shop.pet.pet-sproutling-dew.text": "その日いちばんのしずくを身につけてる。",
   "shop.pet.pet-sproutling-honeybee": "ミツバチ",
@@ -1167,7 +1167,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-gentleman.text":
     "シルクハットでとってもゆっくりお散歩。",
   "shop.pet.pet-shellkin-diver": "深海ダイバー",
-  "shop.pet.pet-shellkin-diver.text": "マスクをつけて、泡がぷくぷく。",
+  "shop.pet.pet-shellkin-diver.text": "ヘルメットをかぶって、泡がぷくぷく。",
   "shop.pet.pet-shellkin-captain": "キャプテン",
   "shop.pet.pet-shellkin-captain.text": "ひとり艦隊の司令官。",
   "shop.pet.pet-shellkin-pearl": "パールベル",
@@ -1305,6 +1305,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.spire-summit-victory.text":
     "七階建ての灯台が一階ずつ光り、最後に光が空をぐるりと照らす。Spireの70階をクリアするともらえるよ",
   "shop.title.weekend-champion": "週末チャンピオン",
+  "shop.title.rule-bender": "おきて破り",
   "shop.title.newbie": "ルーキー",
   "shop.title.pupil": "見習い",
   "shop.title.specialist": "スペシャリスト",
@@ -1335,7 +1336,8 @@ const lines: Lines<typeof shop> = {
     "まずアカウントを保存しよう。パックがなくならないように。",
   "shop.store.busy": "ストアと通信中…",
   "shop.founder.pending": "承認待ちです。承認されたらここに届きます。",
-  "shop.founder.done": "創設パック解放！{coins}コインが届いたよ。",
+  "shop.founder.done":
+    "創設パック解放！[coins]{coins}コイン[/coins]が届いたよ。",
   "shop.founder.restored": "創設パックが戻ったよ。",
   "shop.founder.nothing": "このストアアカウントに創設パックはありません。",
   "shop.store.failed": "ストアにつながりませんでした。少ししてからもう一度。",
@@ -1353,7 +1355,7 @@ const lines: Lines<typeof shop> = {
   "shop.coins.sum": "{base}コインに{bonus}コインのおまけ、合計{total}コイン",
   "shop.coins.back": "もどる",
   "shop.coins.get": "コインを買う",
-  "shop.coins.landed": "{coins}コインが届いたよ。チャリーン！",
+  "shop.coins.landed": "[coins]{coins}コイン[/coins]が届いたよ。チャリーン！",
   "shop.coins.guest":
     "まずアカウントを保存しよう。コインがなくならないように。",
   "shop.coins.pending": "承認待ちです。承認されたらコインがここに届きます。",

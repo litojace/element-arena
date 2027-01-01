@@ -20,6 +20,7 @@
  * together.
  */
 import type { Rarity } from "./shop.js";
+import { spirePetSkins } from "./spire-pet-skins.js";
 
 export const PET_SPECIES_IDS = ["sproutling", "quillpup", "shellkin"] as const;
 export type PetSpecies = (typeof PET_SPECIES_IDS)[number];
@@ -156,9 +157,13 @@ export const PET_SKIN_PRICES: Record<Rarity, number> = {
   mythical: 4500,
 };
 
-/** Accessories, each made for one species (pet-art.ts draws them). */
+/**
+ * Accessories, each made for one species (pet-art.ts draws them). Only the
+ * climber's kit comes in all three sizes (pets/tiny-climber.ts).
+ */
 export const PET_ACCESSORIES = {
   sproutling: [
+    "climbing-kit",
     "twig-fork",
     "flower-crown",
     "acorn-cap",
@@ -172,6 +177,7 @@ export const PET_ACCESSORIES = {
     "starlit-halo",
   ],
   quillpup: [
+    "climbing-kit",
     "bandana",
     "goggles",
     "knight-helm",
@@ -186,6 +192,7 @@ export const PET_ACCESSORIES = {
     "comet-crown",
   ],
   shellkin: [
+    "climbing-kit",
     "sailor-cap",
     "top-hat",
     "scuba-mask",
@@ -476,7 +483,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
       R(
         "Tea Garden",
         "tea",
-        "Matcha green, with a hat for long harvest days.",
+        "Matcha green. The hat is a teacup, and it never spills.",
         {
           body: "#a7c95a",
           belly: "#f3f6dc",
@@ -513,7 +520,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
       R(
         "Rose Waltz",
         "rose",
-        "Twirls a petal scarf on every turn.",
+        "Twirls its petal skirt on every turn.",
         {
           body: "#ff8fa3",
           belly: "#fff0f3",
@@ -1075,7 +1082,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
       R(
         "Deep Diver",
         "diver",
-        "Mask on, bubbles up.",
+        "Helmet on, bubbles up.",
         {
           body: "#4fb6c2",
           belly: "#e6fbff",
@@ -1324,8 +1331,11 @@ export const FIRST_NOTE = skinFrom("sproutling", {
   motif: "leaf-coat",
 });
 export const STORY_PET_SKINS: readonly PetSkin[] = [FIRST_NOTE];
-/** Looks only the Spire gives (spire-items.ts), once each is drawn. */
-export const SPIRE_PET_SKINS: readonly PetSkin[] = [];
+/** Looks only the Spire gives, once each is drawn (spire-pet-skins.ts). */
+export const SPIRE_PET_SKINS: readonly PetSkin[] = spirePetSkins({
+  eye: DEFAULT_EYE,
+  cheek: DEFAULT_CHEEK,
+});
 /** Every look that is won and never on sale. */
 export const PRIZE_PET_SKINS: readonly PetSkin[] = [
   ...STORY_PET_SKINS,

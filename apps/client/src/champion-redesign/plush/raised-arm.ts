@@ -1,4 +1,5 @@
 import { CHAMPION_OUTLINE } from "../../art-outline";
+import { unframed } from "../frame";
 import { dot, flat, group, line, swelling, type Pt } from "../kit";
 import type { Layers, Redesign, RedesignView, Sleeve } from "../registry";
 import { UNDER_SHOULDER } from "./joints";
@@ -61,6 +62,37 @@ export const IN_PAWS: NonNullable<Redesign["armSeat"]> = {
   down: { rest: [100, 150], raised: [113.8, 156], turn: 95 },
   left: { rest: [78, 146], raised: [90, 151], turn: -90 },
 };
+
+/**
+ * How a hugged thing lies on that palm, off the seat's middle once the arm is
+ * up: in toward the wrist and up, so that the paw shows under it. The near paw
+ * in profile shows its back, and the thing behind it stands out above.
+ */
+const LIES = { down: { inward: 4, up: 6 }, left: { inward: 1, up: 13 } };
+/** Both, for the rigs, which keep what has an up upright on that palm
+ *  (animation/hugged-pose.ts). */
+export const HUG = {
+  down: { seat: IN_PAWS.down!, lies: LIES.down },
+  left: { seat: IN_PAWS.left!, lies: LIES.left },
+};
+const round = (n: number) => +n.toFixed(2);
+/**
+ * A thing drawn between the resting paws, in the body's art units, as it lies
+ * on the open palm of the raised arm that has it (the viewer's left one from
+ * the front, the near one in profile): upright once that arm is up. What is
+ * larger than the paw is lifted from the front, or it would hide the paw.
+ */
+export function onPalm(view: "down" | "left", art: string, lift = 0) {
+  const { rest, raised, turn } = IN_PAWS[view]!,
+    out = view === "down" ? -1 : 1,
+    [x, y] = unframed(rest),
+    [px, py] = unframed(raised),
+    { inward, up } = LIES[view];
+  return group(
+    art,
+    `translate(${round(100 + (px - 100) * out)} ${round(py)}) rotate(${turn * out}) translate(${round(inward - x)} ${round(-y - up - (view === "down" ? lift : 0))})`,
+  );
+}
 
 interface RaisedArm {
   fur: Pick<Fur, "lit" | "coat" | "mid" | "ink">;

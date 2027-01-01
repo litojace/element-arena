@@ -308,6 +308,31 @@
 :root[data-ui="poster"] .story-comic .sc-panel.is-rigged .sc-actor {
   visibility: hidden;
 }
+/* Its cast comes to rest (comic-rig-game.ts REST_MS): the stills come up
+   behind the live figures, which then fade off them. Who stands in the
+   scenery is a still already; who is gone in a blink stays gone. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-resting .sc-actor {
+  visibility: visible;
+}
+:root[data-ui="poster"]
+  .story-comic
+  .sc-panel.is-resting
+  .sc-actor:not(.is-blinking-off, .sc-figures *) {
+  animation: sc-rest-in 0.25s ease-out;
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-resting .sc-live {
+  animation: sc-rest-out 0.4s ease-in-out 0.25s both;
+}
+@keyframes sc-rest-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sc-rest-out {
+  to {
+    opacity: 0;
+  }
+}
 :root[data-ui="poster"] .story-comic .sc-ground {
   position: absolute;
   inset: auto 0 0;
@@ -402,6 +427,10 @@
 :root[data-ui="poster"] .story-comic .sc-bubble:is(.is-whisper, .is-small) {
   font-weight: 500;
 }
+/* Short of room: smaller words, at every screen's size (ComicBubble.tight). */
+:root[data-ui="poster"] .story-comic .sc-bubble.is-tight .sc-words {
+  font-size: 0.88em;
+}
 :root[data-ui="poster"] .story-comic .sc-line {
   display: block;
   white-space: nowrap;
@@ -488,11 +517,15 @@
   display: block;
 }
 :root[data-ui="poster"] .story-comic .sc-you {
-  /* Its line box (1.3em) ends 8px under its fighter's feet, and at least
+  /* Its line box (1.3em) starts 8px under its fighter's feet, further where
+     the fighter is drawn so big that a costume's hem comes down to it, and at least
      4.5% off the panel's foot (a camera's 1.08 zoom pushes the foot ~4%
      further out); over the live figures' canvas, which would cover the
      mark on a capital (Spanish "TÚ" read "TU"; owner's LEAD, 19 Dec). */
-  bottom: max(4.5%, calc(var(--feet, 0%) - 1.3em - 8px));
+  bottom: max(
+    4.5%,
+    calc(var(--feet, 0%) - 1.3em - max(8px, var(--hem, 0%) + 4px))
+  );
   z-index: 1;
   translate: -50% 0;
   color: var(--paper);
@@ -517,6 +550,33 @@
 }
 :root[data-ui="poster"] .story-comic .sc-go > [hidden] {
   display: none;
+}
+/* The next page is on its way (comic/page-wait.ts): bare words where Next
+   or the replies were, which fade out for them. */
+:root[data-ui="poster"] .story-comic .sc-foot {
+  position: relative;
+}
+:root[data-ui="poster"] .story-comic .sc-go {
+  transition: opacity 240ms ease-out;
+}
+:root[data-ui="poster"] .story-comic .sc-wait {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  translate: 0 -50%;
+  margin: 0;
+  color: var(--ink);
+  font: 800 calc(16px * var(--text-scale, 1)) / 1.35 var(--font-body);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease-out;
+}
+:root[data-ui="poster"] .story-comic .sc-wait.is-shown {
+  opacity: 1;
+}
+:root[data-ui="poster"] .story-comic .sc-wait.is-shown + .sc-go {
+  opacity: 0;
+  pointer-events: none;
 }
 :root[data-ui="poster"] .story-comic .sc-replies {
   display: grid;

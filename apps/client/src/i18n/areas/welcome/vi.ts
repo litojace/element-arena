@@ -47,9 +47,11 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.back": "← Quay lại đăng nhập",
   "welcome.auth.appleReveal": "Đăng ký bằng Apple?",
   "welcome.auth.apple": "Tiếp tục với Apple",
+  "welcome.auth.google": "Tiếp tục với Google",
   "welcome.auth.unavailable": "Hiện chưa đăng nhập được. Thử lại sau xíu nha.",
   "welcome.auth.signingIn": "Đang đăng nhập…",
   "welcome.auth.appleFailed": "Đăng nhập bằng Apple không thành công.",
+  "welcome.auth.googleFailed": "Đăng nhập bằng Google không thành công.",
   "welcome.auth.guest.wait": "Đang chuẩn bị vé khách cho bạn…",
   "welcome.auth.guest.off":
     "Chế độ khách chưa mở. Bạn đăng ký hoặc đăng nhập nha.",
@@ -168,16 +170,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.shards.gainedOne": "+1 Mảnh Hư Không · {fighter} {have}/{need}",
   "welcome.shards.ready":
     "+{got} Mảnh Hư Không · {fighter} {have}/{need}: sẵn sàng mở khoá Thần thoại",
-  "welcome.rival.beat": "Bạn hạ được một kình địch! +{coins} xu",
+  "welcome.rival.beat": "Bạn hạ được một kình địch! [coins]+{coins} xu[/coins]",
   "welcome.cup.points": "+{got} điểm Cúp · {points} điểm cuối tuần này",
-  "welcome.cup.prize": "Cúp Cuối Tuần: #{place} · +{coins} xu",
+  "welcome.cup.prize": "Cúp Cuối Tuần: #{place} · [coins]+{coins} xu[/coins]",
   "welcome.cup.prizeShards":
-    "Cúp Cuối Tuần: #{place} · +{coins} xu, +{shards} Mảnh Hư Không",
+    "Cúp Cuối Tuần: #{place} · [coins]+{coins} xu[/coins], +{shards} Mảnh Hư Không",
   "welcome.cup.prizeChampion":
-    "Vô địch Cúp Cuối Tuần! +{coins} xu, +{shards} Mảnh Hư Không, khung Cúp về tay rồi",
-  "welcome.bounty.claimed": "Nhận tiền treo thưởng: +{coins} xu",
+    "Vô địch Cúp Cuối Tuần! [coins]+{coins} xu[/coins], +{shards} Mảnh Hư Không, khung Cúp về tay rồi",
+  "welcome.bounty.claimed": "Nhận tiền treo thưởng: [coins]+{coins} xu[/coins]",
   "welcome.bounty.onYou":
-    "Thắng {wins} trận liên tiếp! Bạn bị treo thưởng: {coins} xu",
+    "Thắng {wins} trận liên tiếp! Bạn bị treo thưởng: [coins]{coins} xu[/coins]",
   "welcome.guide.title": "Hướng dẫn tân thủ",
   "welcome.guide.kicker": "{count}/{total}",
   "welcome.guide.cardKicker": "Tân thủ · {count}/{total}",

@@ -14,7 +14,7 @@ import type { AnyMood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
 import type { Arms } from "../comic-timing";
-import type { Room } from "../still-sheet";
+import type { Room } from "../figure-room";
 import type { Carried } from "./carried";
 import type { CrownPlace } from "./seeing-stars";
 import type { GlassesPlace } from "./sunglasses";
@@ -32,7 +32,7 @@ export interface RigFrame {
   gaze?: Gaze;
   /** How far it has changed into its next look, 0 to 1. */
   changed: number;
-  /** How far it leans, degrees (champions). */
+  /** How far it leans, degrees (champions and villagers). */
   lean?: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;

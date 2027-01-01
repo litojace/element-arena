@@ -1,6 +1,5 @@
 """The sunburst window from inside: seven panes cut like gems, gilt bars
-between, a brass fan at the foot, a gem over each, a marble reveal and sill
-(scenery/paint/sun-atrium-window.ts). `k` is its glass's radius in Blender."""
+between, a brass fan at the foot, a gem over each, a marble reveal and sill. `k` is its glass's radius in Blender."""
 import math
 
 import trailkit  # noqa: F401

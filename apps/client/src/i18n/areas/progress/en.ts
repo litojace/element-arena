@@ -288,7 +288,6 @@ export const progress = {
   "progress.journey.wardrobe": "Wardrobe",
   "progress.journey.equip": "Equip",
   "progress.journey.equipped": "Equipped",
-  "progress.journey.equipping": "Equipping…",
   "progress.journey.problem": "Problem",
   "progress.journey.equipFailed": "Couldn't equip it. Try again?",
 

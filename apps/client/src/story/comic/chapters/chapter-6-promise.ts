@@ -101,11 +101,7 @@ export const CHAPTER_6_PROMISE: Comic = {
               at: 5500,
             },
           ],
-          cues: [
-            { at: 600, cue: "paper" },
-            { at: 2600, cue: "softCheer" },
-            { at: 5400, cue: "keeperNote", semitones: KEEPER_NOTES.la },
-          ],
+          cues: [{ at: 5400, cue: "keeperNote", semitones: KEEPER_NOTES.la }],
           caption: "story.ch6.festival.rideHome",
           captionAt: 7000,
         },
@@ -200,7 +196,6 @@ export const CHAPTER_6_PROMISE: Comic = {
               spot: { x: 59, bottom: 29, height: 25 },
             },
           ],
-          cues: [{ at: 200, cue: "kiteString" }],
           bubbles: [
             {
               who: "lumiwick",
@@ -341,10 +336,7 @@ export const CHAPTER_6_PROMISE: Comic = {
               at: 3800,
             },
           ],
-          cues: [
-            { at: 3700, cue: "thunder" },
-            { at: 4300, cue: "grumble" },
-          ],
+          cues: [{ at: 3700, cue: "thunder" }],
           caption: "story.ch6.festival.argument",
           captionAt: 4800,
         },
@@ -406,7 +398,6 @@ export const CHAPTER_6_PROMISE: Comic = {
               spot: { x: 37, bottom: 13, height: 37 },
             },
           ],
-          cues: [{ at: 300, cue: "grumble", volume: 0.5 }],
           bubbles: [
             {
               who: "cindrake",
@@ -442,7 +433,7 @@ export const CHAPTER_6_PROMISE: Comic = {
       element: "electric",
       width: 1,
       ms: 2500,
-      cues: [{ at: 200, cue: "grumble", volume: 0.6 }],
+      cues: [{ at: 200, cue: "grumble", volume: 0.5 }],
       camera: {
         from: { x: 0, y: 0, zoom: 1.02 },
         to: { x: 0, y: 0, zoom: 1.08 },

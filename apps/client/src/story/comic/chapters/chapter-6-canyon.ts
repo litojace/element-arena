@@ -96,10 +96,7 @@ export const CHAPTER_6_CANYON: Comic = {
               spot: { x: 33, bottom: 14, height: 43 },
             },
           ],
-          cues: [
-            { at: 100, cue: "rockWind" },
-            { at: 1050, cue: "pyrandaSqueak", semitones: 3 },
-          ],
+          cues: [{ at: 1050, cue: "pyrandaSqueak", semitones: 3 }],
           bubbles: [
             {
               who: "pyranda",
@@ -144,7 +141,6 @@ export const CHAPTER_6_CANYON: Comic = {
               spot: { x: 61, bottom: 13, height: 42 },
             },
           ],
-          cues: [{ at: 300, cue: "pyrandaSqueak", semitones: 5 }],
           bubbles: [
             {
               who: "pyranda",
@@ -240,11 +236,7 @@ export const CHAPTER_6_CANYON: Comic = {
               spot: { x: 55, bottom: 13, height: 39 },
             },
           ],
-          cues: [
-            { at: 1500, cue: "sizzle", volume: 0.7 },
-            { at: 2600, cue: "cackleFar" },
-            { at: 3700, cue: "sizzle", volume: 0.5 },
-          ],
+          cues: [{ at: 1500, cue: "sizzle" }],
           bubbles: [
             {
               who: "cindrake",
@@ -320,7 +312,6 @@ export const CHAPTER_6_CANYON: Comic = {
               spot: { x: 55, bottom: 13, height: 39 },
             },
           ],
-          cues: [{ at: 1700, cue: "sizzle", volume: 0.5 }],
           bubbles: [
             {
               who: "cindrake",

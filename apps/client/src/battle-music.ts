@@ -1,12 +1,12 @@
 import type { Snapshot } from "@arena/shared";
 import type { BackgroundTheme, MusicTheme } from "./music-files";
 import { CUE_SOUNDS, type SoundId } from "./sounds/sound-files";
-import { pvpSong } from "./music/pvp-song";
+import { songOf } from "./music/song-turns";
 import { floorSounds } from "./story/floor/floor-sounds";
 
 /** The Spire climbs to its own tune; raids (every boss) and PvP have theirs. */
 function battleTrack(state: Snapshot): BackgroundTheme {
-  return state.raid?.spire ? "spire" : state.raid ? "raid" : pvpSong();
+  return songOf(state.raid?.spire ? "spire" : state.raid ? "raid" : "pvp");
 }
 /**
  * The music a match can play, fetched from its room (audio.prepare), so no

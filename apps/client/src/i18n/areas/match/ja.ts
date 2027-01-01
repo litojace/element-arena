@@ -94,7 +94,6 @@ const lines: Lines<typeof match> = {
   "match.result.rematch": "再戦",
   "match.result.changeFighter": "キャラ変更",
   "match.result.share": "結果をシェア",
-  "match.result.backMenu": "メニューへ",
   "match.result.backLobby": "部屋に戻る",
   "match.result.shareFailed": "このブラウザでは結果カードを作れなかったよ。",
   "match.raid.chapter": "第{n}章 · 秘儀がパワーアップ",

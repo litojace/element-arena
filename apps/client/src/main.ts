@@ -1,6 +1,7 @@
 import "./zod-jitless";
 import "./gpu-check";
 import { BattleQualityGovernor } from "./battle-quality";
+import { challengeCooldown } from "./spire/weekly/challenge";
 import {
   BattlePerfMeter,
   NetMeter,
@@ -153,6 +154,7 @@ import {
   type Reply,
 } from "../../../packages/shared/src/index";
 import { AudioManager } from "./audio";
+import { songOf } from "./music/song-turns";
 import { InterpolationBuffer } from "./networking/interpolation";
 import { socketAuth } from "./networking/client-caps";
 import {
@@ -173,6 +175,7 @@ import {
   startStartupCurtain,
   type StartupStage,
 } from "./startup-curtain";
+import { welcomeDeckPainted } from "./welcome-deck/deck";
 import "./ui/tokens.css";
 import "./style.css";
 import "./ui/components.css";
@@ -437,7 +440,7 @@ void applyUiTheme();
 const audio = new AudioManager();
 audio.start();
 // The Lobby opens to its song: the curtain over it waits for the decode.
-curtainWaitsForMusic(() => audio.prepared(["lobby"]));
+curtainWaitsForMusic(() => audio.prepared([songOf("lobby")]));
 // Which songs are decoded, for the visual tests (startup-curtain.spec.ts).
 (window as unknown as Record<string, unknown>).__arenaMusic = () =>
   audio.decoded();
@@ -1033,9 +1036,12 @@ const partyDeps = {
 export type PartyDeps = typeof partyDeps;
 bindParty(partyDeps);
 /** The side panel while watching a room's lobby. */
-/** Turbo (an arcade week's rule): skills recharge faster (cooldown displays). */
+/** Skills recharge faster under an arcade or a Spire week's rule (cooldown displays). */
 function cooldownScale() {
-  return state?.mutators?.includes("turbo") ? MUTATOR_RULES.turboCooldown : 1;
+  return (
+    (state?.mutators?.includes("turbo") ? MUTATOR_RULES.turboCooldown : 1) *
+    challengeCooldown(state?.raid?.spire)
+  );
 }
 /** An arcade week's rules on the briefing card, if any. */
 function partyRulesNote() {
@@ -1619,7 +1625,9 @@ function startupStage(): StartupStage {
     const status = screen.split(":")[1];
     if (status === "loading")
       return accountsUI?.account ? "profile" : "account";
-    return status === "connecting" ? "connecting" : "gate";
+    if (status === "connecting") return "connecting";
+    // Never a front door with half its scene.
+    return welcomeDeckPainted() ? "gate" : "account";
   }
   if (screen || document.body.classList.contains("battle-active"))
     return accountsUI?.fromCopy ? "provisional" : "scene";

@@ -10,7 +10,6 @@ import dripUrl from "../story-drip.m4a";
 import fanfareUrl from "../story-fanfare.m4a";
 import glassDripUrl from "../story-glass-drip.m4a";
 import greatSplashUrl from "../story-great-splash.m4a";
-import gullUrl from "../story-gull.m4a";
 import iceCrackUrl from "../story-ice-crack.m4a";
 import iceSettleUrl from "../story-ice-settle.m4a";
 import lapUrl from "../story-lap.m4a";
@@ -31,11 +30,10 @@ export const STORY_SHALLOWS_SOUNDS = {
   "story-cork": { url: corkUrl, gain: 0.076 },
   "story-cork-pop": { url: corkPopUrl, gain: 0.065 },
   "story-creak": { url: creakUrl, gain: 0.086 },
-  "story-drip": { url: dripUrl, gain: 0.054 },
+  "story-drip": { url: dripUrl, gain: 0.049 },
   "story-fanfare": { url: fanfareUrl, gain: 0.062 },
   "story-glass-drip": { url: glassDripUrl, gain: 0.068 },
   "story-great-splash": { url: greatSplashUrl, gain: 0.172 },
-  "story-gull": { url: gullUrl, gain: 0.044 },
   "story-ice-crack": { url: iceCrackUrl, gain: 0.111 },
   "story-ice-settle": { url: iceSettleUrl, gain: 0.035 },
   "story-lap": { url: lapUrl, gain: 0.062 },

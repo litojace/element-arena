@@ -56,11 +56,16 @@ async function openMap(page: Page) {
   await page.locator('.play-modes [data-play="story"]').click();
   // The world draws once the story's state has answered (world-map.ts):
   // a region tapped before that is no tap, and the map's own chapter opens.
+  // (The map's screens are downloaded on the first tap: load-screens.ts.)
   await expect(page.locator('[data-wm-region="1"]')).toBeVisible();
   await openChapter1(page);
 }
 /** From the world to chapter 1's trail (tapping the region already picked opens it). */
 async function openChapter1(page: Page) {
+  // The world draws once the story's state has answered (world-map.ts), and
+  // behind the clouds on the way back from a trail (world-flight.ts): a
+  // region tapped before that is no tap, and the map's own chapter opens.
+  await expect(page.locator('[data-wm-region="1"]')).toBeVisible();
   await page
     .locator('[data-wm-region="1"]:not(.is-picked)')
     .evaluateAll((e) => (e as HTMLElement[]).forEach((r) => r.click()));
@@ -72,6 +77,7 @@ const arrived = (page: Page) =>
   });
 const comic = (page: Page, id = "") =>
   page.locator(id ? `.story-comic[data-comic="${id}"]` : ".story-comic");
+const kicker = (page: Page) => page.locator(".story-comic .sc-kicker");
 const markedRead = (page: Page) =>
   page.evaluate(
     () =>
@@ -151,7 +157,8 @@ test("a stop the player picked first is not covered by the comic", async ({
   page,
 }) => {
   await openTrail(page, MAIN.length, LAST);
-  // Picked while the trail is still arriving.
+  // Picked while the trail is still arriving, the clouds just parting.
+  await expect(page.locator(`[data-wm-stop="${KEEPER}"]`)).toBeVisible();
   await page.focus(`[data-wm-stop="${KEEPER}"]`);
   await page.keyboard.press("Enter");
   await expect(page.locator(`[data-wm-play="${KEEPER}"]`)).toBeVisible();
@@ -271,7 +278,21 @@ test("the view ends on the side stage its card shows, not with the token", async
   // The comic on the way read too: on to the side stage itself.
   await page.click(`[data-wm-read="${told}"]`);
   await expect(comic(page, told)).toBeVisible({ timeout: 20_000 });
+  await expect(kicker(page)).toHaveText("Chapter 1");
   await page.keyboard.press("Escape");
   await expect(comic(page, told)).toHaveCount(0);
   await shows(stage);
+});
+
+// Continue leads to the side stages last: their comics told of trouble the
+// chapter's end had just put right, as if it were now.
+test("a side stage's comic says it goes back once the chapter is over", async ({
+  page,
+}, info) => {
+  const { told } = SIDE[0]!;
+  await openTrail(page, MAIN.length, [told]);
+  await expect(comic(page, told)).toBeVisible({ timeout: 20_000 });
+  await expect(kicker(page)).toHaveText("Earlier in Chapter 1");
+  await settle(page);
+  await snap(page, info, "story-trail-comic-earlier-667x375");
 });

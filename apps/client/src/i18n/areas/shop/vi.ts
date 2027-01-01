@@ -1078,13 +1078,13 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-frost.text": "Lớn lên dưới lớp tuyết.",
   "shop.pet.pet-sproutling-tea": "Đồi Trà",
   "shop.pet.pet-sproutling-tea.text":
-    "Xanh matcha, có nón cho những ngày hái trà dài.",
+    "Xanh matcha. Nón là tách trà, mà chưa đổ giọt nào.",
   "shop.pet.pet-sproutling-acorn": "Trinh Sát Quả Sồi",
   "shop.pet.pet-sproutling-acorn.text": "Ra khỏi hang là phải đội mũ.",
   "shop.pet.pet-sproutling-toadstool": "Nấm Độc",
   "shop.pet.pet-sproutling-toadstool.text": "Mũ đỏ chấm trắng. Đừng ăn nha.",
   "shop.pet.pet-sproutling-rose": "Valse Hoa Hồng",
-  "shop.pet.pet-sproutling-rose.text": "Xoay khăn cánh hoa mỗi lần quay người.",
+  "shop.pet.pet-sproutling-rose.text": "Xoay váy cánh hoa mỗi lần quay người.",
   "shop.pet.pet-sproutling-dew": "Sương Mai",
   "shop.pet.pet-sproutling-dew.text": "Đeo giọt sương đầu tiên của ngày.",
   "shop.pet.pet-sproutling-honeybee": "Ong Mật",
@@ -1191,7 +1191,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-gentleman.text":
     "Mũ chóp cao cho buổi dạo bộ siêu chậm.",
   "shop.pet.pet-shellkin-diver": "Thợ Lặn Sâu",
-  "shop.pet.pet-shellkin-diver.text": "Đeo kính vào, bong bóng lên.",
+  "shop.pet.pet-shellkin-diver.text": "Đội mũ lặn vào, bong bóng lên.",
   "shop.pet.pet-shellkin-captain": "Thuyền Trưởng",
   "shop.pet.pet-shellkin-captain.text": "Chỉ huy hạm đội một thành viên.",
   "shop.pet.pet-shellkin-pearl": "Nàng Ngọc Trai",
@@ -1334,6 +1334,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.spire-summit-victory.text":
     "Ngọn hải đăng bảy tầng sáng đèn từng tầng một, rồi quét ánh sáng khắp trời. Qua tầng 70 của Spire là của bạn",
   "shop.title.weekend-champion": "Vua Cuối Tuần",
+  "shop.title.rule-bender": "Chúa Bẻ Luật",
   "shop.title.newbie": "Tân Binh",
   "shop.title.pupil": "Học Trò",
   "shop.title.specialist": "Chuyên Gia",
@@ -1363,7 +1364,8 @@ const lines: Lines<typeof shop> = {
   "shop.founder.guest": "Lưu tài khoản trước đã, để gói không bao giờ bị mất.",
   "shop.store.busy": "Đang hỏi cửa hàng…",
   "shop.founder.pending": "Đang chờ duyệt. Duyệt xong là gói về ngay đây.",
-  "shop.founder.done": "Mở khoá Gói Sáng Lập! {coins} xu vừa về ví.",
+  "shop.founder.done":
+    "Mở khoá Gói Sáng Lập! [coins]{coins} xu[/coins] vừa về ví.",
   "shop.founder.restored": "Gói Sáng Lập đã về lại.",
   "shop.founder.nothing": "Tài khoản cửa hàng này không có Gói Sáng Lập.",
   "shop.store.failed": "Không kết nối được cửa hàng. Thử lại chút nha.",
@@ -1381,7 +1383,7 @@ const lines: Lines<typeof shop> = {
   "shop.coins.sum": "{base} xu, tặng thêm {bonus} xu, tổng cộng {total} xu",
   "shop.coins.back": "Quay lại",
   "shop.coins.get": "Mua xu",
-  "shop.coins.landed": "{coins} xu vừa về ví. Ting ting!",
+  "shop.coins.landed": "[coins]{coins} xu[/coins] vừa về ví. Ting ting!",
   "shop.coins.guest": "Lưu tài khoản trước đã, để xu không bao giờ bị mất.",
   "shop.coins.pending": "Đang chờ duyệt. Duyệt xong là xu về ngay đây.",
   "shop.coins.kept":

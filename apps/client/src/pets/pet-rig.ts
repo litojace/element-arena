@@ -30,6 +30,7 @@
  * (pet-follow.ts). Put together at rest, the parts are the pet's picture
  * (tests/unit/pet-rig.test.ts, tests/visual/pet-rig.spec.ts).
  */
+import { PoseEase } from "./pose-ease";
 import type {
   PetAccessory,
   PetLegendPiece,
@@ -62,6 +63,13 @@ import {
   type PetLayerName,
   type PetView,
 } from "./pet-art";
+import {
+  isKept,
+  KEPT_LAYERS,
+  type KeptLayer,
+} from "../pet-redesign/moves/kept";
+import { withinReach, type PetMotion } from "../pet-redesign/moves/motion";
+import { petDesign, type PetDesign } from "../pet-redesign/registry";
 
 /* ------------------------------------------------------------- matrices */
 
@@ -86,8 +94,17 @@ export interface Joint {
   r: number;
   sx: number;
   sy: number;
+  /** How much of it shows (0-1): a part kept for a move fades in and out with it. */
+  shown: number;
 }
-const rest = (): Joint => ({ x: 0, y: 0, r: 0, sx: 1, sy: 1 });
+const rest = (bone: PetBone): Joint => ({
+  x: 0,
+  y: 0,
+  r: 0,
+  sx: 1,
+  sy: 1,
+  shown: isKept(bone) ? 0 : 1,
+});
 function jointMat(px: number, py: number, j: Joint): Mat {
   const c = Math.cos(j.r),
     s = Math.sin(j.r);
@@ -129,7 +146,9 @@ export type PetBone =
   | "legBR"
   | "accBack"
   | "accFront"
-  | "accTop";
+  | "accTop"
+  | "hat"
+  | KeptLayer;
 interface Bone {
   pivot: [number, number];
   /** What carries it (none: the ground). */
@@ -499,7 +518,9 @@ export function topPivot(
 ): [number, number] {
   const move = topMoveOf(skin);
   if (!move) return fallback;
-  const [x, y] = TOP_PIVOT[move][view] ?? TOP_PIVOT[move].front;
+  const look = petDesign(skin.species)?.looks?.[skin.id];
+  const [x, y] =
+    look?.pivot?.[view] ?? TOP_PIVOT[move][view] ?? TOP_PIVOT[move].front;
   return [x, y + PET_STAND_DROP[skin.species]];
 }
 
@@ -517,6 +538,19 @@ export function boneOf(layer: PetLayerName): PetBone {
   return layer;
 }
 
+/** A species' joints in a view, on the body it is drawn with. */
+function jointsOf(species: PetSpecies, view: PetView): Skeleton {
+  const joints = SKELETONS[species][view];
+  const moved = petDesign(species)?.pivots?.[view];
+  if (!moved) return joints;
+  return Object.fromEntries(
+    Object.entries(joints).map(([name, bone]) => [
+      name,
+      { ...bone!, pivot: moved[name] ?? bone!.pivot },
+    ]),
+  ) as Skeleton;
+}
+
 /**
  * A skin's skeleton in a view: its species', with what it wears hung on
  * head or body (on the body where the head is hidden: a Shellkin's back).
@@ -524,14 +558,19 @@ export function boneOf(layer: PetLayerName): PetBone {
 export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
   // Moved down with its drawing (pet-art.ts PET_STAND_DROP).
   const drop = PET_STAND_DROP[skin.species];
+  const lowered = ([x, y]: readonly [number, number]): [number, number] => [
+    x,
+    y + drop,
+  ];
+  const joints = jointsOf(skin.species, view);
   const base = drop
     ? (Object.fromEntries(
-        Object.entries(SKELETONS[skin.species][view]).map(([b, bone]) => [
+        Object.entries(joints).map(([b, bone]) => [
           b,
-          { ...bone!, pivot: [bone!.pivot[0], bone!.pivot[1] + drop] },
+          { ...bone!, pivot: lowered(bone!.pivot) },
         ]),
       ) as Skeleton)
-    : SKELETONS[skin.species][view];
+    : joints;
   const acc = skin.accessory;
   // A dewdrop on its leaf sways with its sprout.
   const carrier: PetBone =
@@ -552,17 +591,46 @@ export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
             number,
           ])
         : from) || base[carrier]!.pivot;
+  const design = petDesign(skin.species);
+  const look = design?.looks?.[skin.id];
+  /** What carries a look's piece: the body, unless the look says its head. */
+  const rides = (piece: "back" | "front" | "top"): PetBone | undefined =>
+    look && (look.rides?.[piece] === "head" && base.head ? "head" : "body");
   const accPivot: [number, number] =
     pivot === base[carrier]!.pivot ? pivot : [pivot[0], pivot[1] + drop];
   return {
     ...base,
-    accBack: { pivot: accPivot, parent: carrier },
-    accFront: { pivot: accPivot, parent: carrier },
+    accBack: { pivot: accPivot, parent: rides("back") ?? carrier },
+    accFront: { pivot: accPivot, parent: rides("front") ?? carrier },
     accTop: {
       pivot: topPivot(skin, view, accPivot),
-      // A Legendary piece worn on the head rides it, whatever it wears.
-      parent: legendCarrier(skin, base) ?? carrier,
+      // A Legendary piece worn on the head rides it, whatever it wears;
+      // so does a climber's hat, over a pack that rides the body.
+      parent:
+        rides("top") ??
+        legendCarrier(skin, base) ??
+        (acc === "climbing-kit" && base.head ? "head" : carrier),
     },
+    ...(look?.hatAt?.[view] && {
+      hat: { pivot: lowered(look.hatAt[view]), parent: "head" as const },
+    }),
+    ...(design && keptBones(design, base, view, lowered)),
+  };
+}
+/** The joints of what a 2.0 body keeps for its moves: closed eyes where its open ones are. */
+function keptBones(
+  design: PetDesign,
+  base: Skeleton,
+  view: PetView,
+  lowered: (at: readonly [number, number]) => [number, number],
+): Skeleton {
+  const own = Object.entries(design.keptJoints?.[view] ?? {}).map(
+    ([name, { pivot, parent }]) =>
+      [name, { pivot: lowered(pivot), parent }] as const,
+  );
+  return {
+    ...(base.eyes && { eyesJoy: base.eyes, eyesShut: base.eyes }),
+    ...Object.fromEntries(own),
   };
 }
 /** Parents before children: the order to work out each bone's matrix. */
@@ -585,6 +653,8 @@ const BONE_ORDER: readonly PetBone[] = [
   "accBack",
   "accFront",
   "accTop",
+  "hat",
+  ...KEPT_LAYERS,
 ];
 
 /* --------------------------------------------------------------- tricks */
@@ -625,6 +695,59 @@ export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   ...SIGNATURE_SECONDS,
 };
 
+/** How long a species' trick lasts, as the body it is drawn with does it (s). */
+export const trickSeconds = (trick: PetTrick, species: PetSpecies) =>
+  motionOf(species)?.seconds?.[trick] ?? PET_TRICK_SECONDS[trick];
+
+/** How long its power's move lasts in a fight (s): a jump, or the whole of a 2.0 body's own. */
+export const powerSeconds = (species: PetSpecies) => {
+  const { power } = PET_MOVES[species];
+  return power !== "cheer" && motionOf(species)?.tricks[power]
+    ? trickSeconds(power, species)
+    : 0.52;
+};
+
+/** What a species does, and when. */
+export interface PetMoves {
+  /** Its lengths a stride (shorter: quicker little steps). */
+  stride: number;
+  /**
+   * Its feet while it stands (owner, 15 Dec: "phần chân của cả rùa và nhím
+   * ko di chuyển vậy cứng đơ"): every so many seconds (between the two) a
+   * foot lifts this high (art units), steps this far forward and sets down
+   * again over `dur` seconds, now and then the other straight after (a
+   * shift of its weight). None for a flier (its feet hang and paddle).
+   */
+  feet: {
+    every: readonly [number, number];
+    lift: number;
+    step: number;
+    /**
+     * Seen from the front or back: how far the foot swings out and turns
+     * at its hip (a Shellkin's legs lift into its shell's shade, so its
+     * shuffle shows by the swing).
+     */
+    out: number;
+    turn: number;
+    dur: number;
+    again: number;
+  } | null;
+  /** What it does of its own accord while it stands. */
+  idle: readonly Fidget[];
+  /** A tap on it, in turn. */
+  tap: readonly PetTrick[];
+  /** Its power going off in a match. */
+  power: PetTrick;
+  /** Now and then while it waits (the Lobby). */
+  show: readonly PetTrick[];
+  /**
+   * Its hello, once, when it is picked on the Shop's or the Pets tab's
+   * stage, and again on a tap there (owner, 7 Dec: "chỉ cần 1 hành động
+   * chào của riêng từng pet lúc bấm chọn là đc rồi").
+   */
+  greet: PetTrick;
+}
+
 /**
  * Each species' own moves (owner, 6 Dec 2026: "cho 2 con kia bộ cử
  * động/hành động riêng luôn nha"), the same in every place it shows:
@@ -638,48 +761,7 @@ export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
  *   and peeks out, and stretches; a tap tucks it into its shell; its power
  *   (Guard): into its shell.
  */
-export const PET_MOVES: Record<
-  PetSpecies,
-  {
-    /** Its lengths a stride (shorter: quicker little steps). */
-    stride: number;
-    /**
-     * Its feet while it stands (owner, 15 Dec: "phần chân của cả rùa và nhím
-     * ko di chuyển vậy cứng đơ"): every so many seconds (between the two) a
-     * foot lifts this high (art units), steps this far forward and sets down
-     * again over `dur` seconds, now and then the other straight after (a
-     * shift of its weight). None for a flier (its feet hang and paddle).
-     */
-    feet: {
-      every: readonly [number, number];
-      lift: number;
-      step: number;
-      /**
-       * Seen from the front or back: how far the foot swings out and turns
-       * at its hip (a Shellkin's legs lift into its shell's shade, so its
-       * shuffle shows by the swing).
-       */
-      out: number;
-      turn: number;
-      dur: number;
-      again: number;
-    } | null;
-    /** What it does of its own accord while it stands. */
-    idle: readonly Fidget[];
-    /** A tap on it, in turn. */
-    tap: readonly PetTrick[];
-    /** Its power going off in a match. */
-    power: PetTrick;
-    /** Now and then while it waits (the Lobby). */
-    show: readonly PetTrick[];
-    /**
-     * Its hello, once, when it is picked on the Shop's or the Pets tab's
-     * stage, and again on a tap there (owner, 7 Dec: "chỉ cần 1 hành động
-     * chào của riêng từng pet lúc bấm chọn là đc rồi").
-     */
-    greet: PetTrick;
-  }
-> = {
+export const PET_MOVES: Record<PetSpecies, PetMoves> = {
   sproutling: {
     stride: 1.7,
     feet: null,
@@ -730,8 +812,21 @@ export const PET_MOVES: Record<
   },
 };
 
-type PetMoves = (typeof PET_MOVES)[PetSpecies];
-const ownMoves = new Map<string, PetMoves>();
+/** The motion of the body a species is drawn with, if that has its own. */
+const motionOf = (species: PetSpecies): PetMotion | undefined =>
+  petDesign(species)?.motion;
+const bodyMoves = new Map<PetMotion, PetMoves>();
+/** A species' moves on the body it is drawn with. */
+export function speciesMoves(species: PetSpecies): PetMoves {
+  const motion = motionOf(species);
+  if (!motion?.moves) return PET_MOVES[species];
+  let moves = bodyMoves.get(motion);
+  if (!moves)
+    bodyMoves.set(motion, (moves = { ...PET_MOVES[species], ...motion.moves }));
+  return moves;
+}
+/** A look's moves, and the species' moves they were made from. */
+const ownMoves = new Map<string, { own: PetMoves; moves: PetMoves }>();
 /**
  * A pet's moves: its species', and besides them a Mythical's signature
  * move (pets/mythic-signature.ts) or a Legendary's flaunt of its own piece:
@@ -739,22 +834,20 @@ const ownMoves = new Map<string, PetMoves>();
  * its hello on the stage.
  */
 export function petMoves(skin: PetSkin): PetMoves {
-  const own = PET_MOVES[skin.species];
+  const own = speciesMoves(skin.species);
   // A Legendary's own move: it flaunts its piece.
   const sig = skin.mythic?.signature ?? (skin.legend ? "flaunt" : undefined);
   if (!sig) return own;
-  let moves = ownMoves.get(skin.id);
-  if (!moves)
-    ownMoves.set(
-      skin.id,
-      (moves = {
-        ...own,
-        tap: [sig, ...own.tap],
-        show: [sig, ...own.show],
-        // (A Legendary's hello stays its species'.)
-        greet: skin.mythic ? sig : own.greet,
-      }),
-    );
+  const made = ownMoves.get(skin.id);
+  if (made?.own === own) return made.moves;
+  const moves: PetMoves = {
+    ...own,
+    tap: [sig, ...own.tap],
+    show: [sig, ...own.show],
+    // (A Legendary's hello stays its species'.)
+    greet: skin.mythic ? sig : own.greet,
+  };
+  ownMoves.set(skin.id, { own, moves });
   return moves;
 }
 /**
@@ -862,9 +955,19 @@ export function spinTurn(view: PetView, flip: boolean, q: number) {
   };
 }
 
-/** The whole pet's pose in a trick: how high (px), tilted and squashed, `p` (0–1) through it at `t` s. */
-export function trickPose(trick: PetTrick, p: number, t: number) {
+/**
+ * The whole pet's pose in a trick: how high (px), tilted and squashed, `p`
+ * (0–1) through it at `t` s; `species`: as the body it is drawn with does it.
+ */
+export function trickPose(
+  trick: PetTrick,
+  p: number,
+  t: number,
+  species?: PetSpecies,
+) {
   const q = Math.max(0, Math.min(1, p));
+  const own = species && motionOf(species)?.tricks[trick];
+  if (own) return own.whole(q, t);
   switch (trick) {
     case "hop": {
       // Two little hops, squashing as it lands.
@@ -970,7 +1073,7 @@ function holdIn(q: number) {
 /** Something it does of its own accord while it stands. */
 export type Fidget =
   "look" | "stretch" | "wag" | "peek" | "nose" | "ruffle" | "flutter";
-const FIDGET_SECONDS: Record<Fidget, number> = {
+export const FIDGET_SECONDS: Record<Fidget, number> = {
   look: 2.2,
   stretch: 1.3,
   wag: 1.4,
@@ -1078,6 +1181,7 @@ export class PetAnimator {
   private wag = 0;
   private lastSpeed = 0;
   private flop = new Spring();
+  private readonly ease = new PoseEase();
   private flopEars = new Spring(90, 8);
   private flopTail = new Spring(55, 5.5);
   private rnd: () => number;
@@ -1087,7 +1191,7 @@ export class PetAnimator {
       PET_VIEWS.map((v) => [v, skeletonFor(skin, v)]),
     ) as Record<PetView, Skeleton>;
     const pose = {} as Record<PetBone, Joint>;
-    for (const b of BONE_ORDER) pose[b] = rest();
+    for (const b of BONE_ORDER) pose[b] = rest(b);
     this.pose = pose;
     let s = (Math.abs(seed) * 2654435761) >>> 0 || 1;
     this.rnd = () => {
@@ -1113,9 +1217,10 @@ export class PetAnimator {
     this.walk = 0;
     this.fidget = null;
     this.flop.reset();
+    this.ease.reset();
     this.flopEars.reset();
     this.flopTail.reset();
-    for (const b of BONE_ORDER) Object.assign(this.pose[b], rest());
+    for (const b of BONE_ORDER) Object.assign(this.pose[b], rest(b));
   }
   /** Do one of its own moves now (a stretch, a look, a wag, a peek). */
   fidgetNow(kind: Fidget) {
@@ -1128,6 +1233,8 @@ export class PetAnimator {
       t = i.t,
       sp = Math.max(0, i.speed),
       species = this.skin.species;
+    const motion = motionOf(species);
+    const ownTrick = i.trick ? motion?.tricks[i.trick] : undefined;
     if (i.view) this.goal = i.view;
     // A spin turns it round through its sides (spinTurn), from the view
     // and way it showed as it began.
@@ -1220,7 +1327,7 @@ export class PetAnimator {
     } else if (idle) {
       this.fidgetIn -= dt;
       if (this.fidgetIn <= 0) {
-        const kinds = PET_MOVES[species].idle;
+        const kinds = speciesMoves(species).idle;
         this.fidget = kinds[Math.floor(this.rnd() * kinds.length)];
         this.fidgetT = 0;
       }
@@ -1245,7 +1352,7 @@ export class PetAnimator {
     );
 
     const P = this.pose;
-    for (const b of BONE_ORDER) Object.assign(P[b], rest());
+    for (const b of BONE_ORDER) Object.assign(P[b], rest(b));
     // Breathing: a slow rise of the body (and all it carries).
     const breath = Math.sin(t * 2.4);
     P.body.sy = 1 + breath * 0.022 * (1 - w);
@@ -1384,6 +1491,13 @@ export class PetAnimator {
       P.tail.r = Math.sin(t * (moving ? 8 : 3)) * 0.12 * (0.4 + w);
     }
 
+    const moment = {
+      view,
+      side,
+      t,
+      at: (bone: PetBone) => this.skeleton[bone]?.pivot ?? null,
+    };
+
     // ---- flying (a flier, always aloft: pet-gait.ts) ----
     const flying = i.air !== undefined && !trick ? air : 0;
     if (flying) {
@@ -1394,7 +1508,8 @@ export class PetAnimator {
       // Each beat lifts it a hair.
       P.body.y -= (0.4 + beat * 0.5) * flying;
       P.body.r += Math.sin(t * 1.3) * 0.05 * (1 - pace) * flying;
-      if (species === "sproutling") {
+      if (motion?.fly) motion.fly(P, beat, pace, flying, moment);
+      else if (species === "sproutling") {
         // Its leafy arms beat like little wings; the sprout flutters.
         const wide = 0.55 + 0.2 * pace,
           beatBy = 0.45 + 0.1 * pace;
@@ -1404,7 +1519,170 @@ export class PetAnimator {
       }
     }
 
-    // ---- its own moves ----
+    // ---- its own moves and tricks: this body's, or version 1's ----
+    if (motion && fid) motion.fidgets[fid]?.(P, fp, moment);
+    if (ownTrick) ownTrick.parts(P, q, moment);
+    else if (!motion || trick)
+      this.classicMoves(motion ? null : fid, fp, trick, q, t);
+
+    // ---- what it wears ----
+    const move = this.skin.accessory
+      ? ACC_MOVES[this.skin.accessory]
+      : undefined;
+    if (move === "flap") {
+      // Quick wings: faster in the air.
+      const f = Math.sin(t * (i.airborne || moving ? 26 : 9));
+      P.accBack.sx = 1 - (0.5 + f * 0.5) * (i.airborne || moving ? 0.35 : 0.12);
+      P.accBack.r = 0;
+    }
+    if (move === "cape") {
+      // It streams back as the pet goes (from the side its hem lifts
+      // behind: a turn against the walk), and ripples.
+      const ripple = Math.sin(t * 6) * 0.03 * (0.3 + w);
+      P.accBack.r = side ? -sway * 0.6 + ripple : ripple * 0.6;
+      P.accBack.sx = 1 + w * (side ? 0.06 : 0.02);
+      if (!side) P.accBack.sy = 1 + Math.sin(t * 6 + 1) * 0.015 * (0.3 + w);
+    }
+    if (move === "flicker") {
+      P.accBack.sy = 1 + Math.sin(t * 11) * 0.05 + Math.sin(t * 17) * 0.03;
+      P.accBack.r = swayBack * 0.3;
+    }
+    if (move === "halo") {
+      const h = Math.sin(t * 2.2) * 1.2;
+      P.accBack.y = h;
+      P.accFront.y = h;
+    }
+    // A Mythical's ornament: the comet flies, bobbing, its tail
+    // stretching as it goes; a bloom sways and breathes; a sea fan sways
+    // as if under water.
+    const top = topMoveOf(this.skin);
+    if (top === "comet") {
+      P.accTop.y = Math.sin(t * 3.1) * 1.1 - (moving ? 0.6 : 0);
+      P.accTop.r = Math.sin(t * 2.3) * 0.05 + (moving ? -0.08 : 0);
+      P.accTop.sx = 1 + Math.sin(t * 7) * 0.03 + (moving ? 0.06 : 0);
+    } else if (top === "bloom") {
+      P.accTop.r = Math.sin(t * 1.7) * 0.07;
+      P.accTop.sx = P.accTop.sy = 1 + Math.sin(t * 2.4) * 0.035;
+    } else if (top === "halo") {
+      // World Seed's halo: both its halves (far on accBack, near on accTop).
+      const h = Math.sin(t * 2.2) * 1.2;
+      P.accBack.y = h;
+      P.accTop.y = h;
+    } else if (top === "moon") {
+      // Void Howler's moon rocks and bobs over its head.
+      P.accTop.r = Math.sin(t * 1.4) * 0.1;
+      P.accTop.y = Math.sin(t * 2) * 1.3;
+    } else if (top === "twinkle") {
+      // The star over Nebula Shell's crown flares now and then, turning.
+      P.accTop.sx = P.accTop.sy = 1 + 0.2 * Math.max(0, Math.sin(t * 3));
+      P.accTop.r = Math.sin(t * 0.8) * 0.15;
+    } else if (top === "fan") {
+      P.accTop.r = Math.sin(t * 1.3) * 0.09 + Math.sin(t * 2.9) * 0.03;
+    } else if (top === "sway") {
+      // Spring Festival's blossom pin and strands sway, more on the move.
+      P.accTop.r = Math.sin(t * 2.1) * (moving ? 0.09 : 0.05);
+    } else if (top === "flutter") {
+      // Sky Paladin's wings and plume flutter, faster on the move.
+      P.accTop.sy = 1 + Math.sin(t * (moving ? 14 : 5)) * 0.05;
+      P.accTop.r = Math.sin(t * 1.9) * 0.03;
+    } else if (top === "flag") {
+      // Golden Fortress's pennant waves in the wind.
+      P.accTop.sx = 1 + Math.sin(t * 6) * 0.08;
+      P.accTop.sy = 1 + Math.sin(t * 6 + 1.3) * 0.06;
+      P.accTop.r = Math.sin(t * 3) * 0.06;
+    } else if (top === "rock") {
+      // Moon Tide's moon rocks on its staff, a boat on the tide.
+      P.accTop.r = Math.sin(t * 1.6) * 0.14;
+    } else if (top === "lure") {
+      // Abyssal Emperor's lures bob.
+      P.accTop.y = Math.sin(t * 2.2) * 1;
+      P.accTop.r = Math.sin(t * 1.5 + 0.5) * 0.05;
+    } else if (top === "sunturn") {
+      // Sunflower Sovereign's flower slowly turns, its petals breathing.
+      P.accTop.sx = 1 - 0.14 * (0.5 + 0.5 * Math.sin(t * 0.7));
+      P.accTop.sy = 1 + Math.sin(t * 2.2) * 0.03;
+      P.accTop.r = Math.sin(t * 0.9) * 0.05;
+    } else if (top === "wobble") {
+      // Ancient Grove's mushrooms wobble in their moss.
+      P.accTop.r = Math.sin(t * 2.6) * 0.08;
+      P.accTop.sy = 1 + Math.sin(t * 3.1) * 0.03;
+    } else if (top === "flicker") {
+      // Inferno Mane's crest of flames flickers.
+      P.accTop.sy = 1 + 0.1 * Math.sin(t * 11) + 0.05 * Math.sin(t * 17);
+      P.accTop.sx = 1 - 0.04 * Math.sin(t * 13);
+      P.accTop.r = Math.sin(t * 5) * 0.04;
+    } else if (top === "beat") {
+      // Dragonling's wings beat, faster on the move.
+      const k = moving ? 0.3 : 0.18;
+      P.accTop.sx = 1 - k * (0.5 + 0.5 * Math.sin(t * (moving ? 12 : 6)));
+    }
+
+    // ---- a Legendary flaunting its piece: its own move, bigger ----
+    if (trick === "flaunt") {
+      const on = holdIn(q),
+        k = 1 + 2.5 * on;
+      P.accTop.r *= k;
+      P.accTop.y *= k;
+      P.accTop.sx = 1 + (P.accTop.sx - 1) * k;
+      P.accTop.sy = 1 + (P.accTop.sy - 1) * k;
+      P.head.r += 0.1 * on;
+      P.eyes.sy *= 1 - 0.4 * on;
+    }
+
+    // ---- a Mythical's signature move, over what it wears ----
+    if (isSignature(trick)) signatureParts(P, trick, q, t, view);
+
+    // ---- a spin: what trails (ears, tail, the sprout) lags the turn ----
+    if (spin) {
+      const lag =
+        ((spinYaw(Math.min(1, i.trickP + 0.01)) - spinYaw(i.trickP)) /
+          0.01 /
+          24) *
+        this.face;
+      P.tail.r += 0.3 * lag;
+      P.top.r += 0.3 * lag;
+    }
+
+    // ---- no joint of a 2.0 body turns past its reach ----
+    if (motion) withinReach(P, motion, view);
+
+    // ---- a Shellkin's neck reaches as far as its head ----
+    if (this.skeleton.neck) this.neck();
+
+    // ---- eyes shut are drawn shut ----
+    if (this.skeleton.eyesShut) this.closeEyes(1 - blink * 0.88, trick);
+
+    // ---- a move cut short by the next melts into it ----
+    if (motion) this.ease.step(P, i.trick, i.trickP, dt);
+  }
+  /**
+   * A 2.0 body's eyes squashed nearly flat give way to closed ones: arched in
+   * a smile where a happy move shuts them, a soft curve in a blink, a
+   * stretch or a shake. `blink`: how open the blink alone leaves them.
+   */
+  private closeEyes(blink: number, trick: PetTrick | null) {
+    const P = this.pose,
+      { eyes } = P;
+    if (eyes.sy > EYES_SHUT) return;
+    const smiles =
+      eyes.sy / blink <= EYES_SHUT &&
+      !!trick &&
+      (SMILING.has(trick) || isSignature(trick));
+    const lids = smiles ? P.eyesJoy : P.eyesShut;
+    Object.assign(lids, eyes, { sx: 1, sy: 1, shown: eyes.shown });
+    eyes.shown = 0;
+  }
+  /** Version 1's fidgets and tricks (a 2.0 body keeps its spin). */
+  private classicMoves(
+    fid: Fidget | null,
+    fp: number,
+    trick: PetTrick | null,
+    q: number,
+    t: number,
+  ) {
+    const P = this.pose,
+      species = this.skin.species,
+      side = this.view === "side";
     if (fid === "look") {
       P.head.r += Math.sin(fp * Math.PI * 2) * 0.1;
       if (species === "sproutling")
@@ -1584,127 +1862,6 @@ export class PetAnimator {
         }
       }
     }
-
-    // ---- what it wears ----
-    const move = this.skin.accessory
-      ? ACC_MOVES[this.skin.accessory]
-      : undefined;
-    if (move === "flap") {
-      // Quick wings: faster in the air.
-      const f = Math.sin(t * (i.airborne || moving ? 26 : 9));
-      P.accBack.sx = 1 - (0.5 + f * 0.5) * (i.airborne || moving ? 0.35 : 0.12);
-      P.accBack.r = 0;
-    }
-    if (move === "cape") {
-      // It streams back as the pet goes (from the side its hem lifts
-      // behind: a turn against the walk), and ripples.
-      const ripple = Math.sin(t * 6) * 0.03 * (0.3 + w);
-      P.accBack.r = side ? -sway * 0.6 + ripple : ripple * 0.6;
-      P.accBack.sx = 1 + w * (side ? 0.06 : 0.02);
-      if (!side) P.accBack.sy = 1 + Math.sin(t * 6 + 1) * 0.015 * (0.3 + w);
-    }
-    if (move === "flicker") {
-      P.accBack.sy = 1 + Math.sin(t * 11) * 0.05 + Math.sin(t * 17) * 0.03;
-      P.accBack.r = swayBack * 0.3;
-    }
-    if (move === "halo") {
-      const h = Math.sin(t * 2.2) * 1.2;
-      P.accBack.y = h;
-      P.accFront.y = h;
-    }
-    // A Mythical's ornament: the comet flies, bobbing, its tail
-    // stretching as it goes; a bloom sways and breathes; a sea fan sways
-    // as if under water.
-    const top = topMoveOf(this.skin);
-    if (top === "comet") {
-      P.accTop.y = Math.sin(t * 3.1) * 1.1 - (moving ? 0.6 : 0);
-      P.accTop.r = Math.sin(t * 2.3) * 0.05 + (moving ? -0.08 : 0);
-      P.accTop.sx = 1 + Math.sin(t * 7) * 0.03 + (moving ? 0.06 : 0);
-    } else if (top === "bloom") {
-      P.accTop.r = Math.sin(t * 1.7) * 0.07;
-      P.accTop.sx = P.accTop.sy = 1 + Math.sin(t * 2.4) * 0.035;
-    } else if (top === "halo") {
-      // World Seed's halo: both its halves (far on accBack, near on accTop).
-      const h = Math.sin(t * 2.2) * 1.2;
-      P.accBack.y = h;
-      P.accTop.y = h;
-    } else if (top === "moon") {
-      // Void Howler's moon rocks and bobs over its head.
-      P.accTop.r = Math.sin(t * 1.4) * 0.1;
-      P.accTop.y = Math.sin(t * 2) * 1.3;
-    } else if (top === "twinkle") {
-      // The star over Nebula Shell's crown flares now and then, turning.
-      P.accTop.sx = P.accTop.sy = 1 + 0.2 * Math.max(0, Math.sin(t * 3));
-      P.accTop.r = Math.sin(t * 0.8) * 0.15;
-    } else if (top === "fan") {
-      P.accTop.r = Math.sin(t * 1.3) * 0.09 + Math.sin(t * 2.9) * 0.03;
-    } else if (top === "sway") {
-      // Spring Festival's blossom pin and strands sway, more on the move.
-      P.accTop.r = Math.sin(t * 2.1) * (moving ? 0.09 : 0.05);
-    } else if (top === "flutter") {
-      // Sky Paladin's wings and plume flutter, faster on the move.
-      P.accTop.sy = 1 + Math.sin(t * (moving ? 14 : 5)) * 0.05;
-      P.accTop.r = Math.sin(t * 1.9) * 0.03;
-    } else if (top === "flag") {
-      // Golden Fortress's pennant waves in the wind.
-      P.accTop.sx = 1 + Math.sin(t * 6) * 0.08;
-      P.accTop.sy = 1 + Math.sin(t * 6 + 1.3) * 0.06;
-      P.accTop.r = Math.sin(t * 3) * 0.06;
-    } else if (top === "rock") {
-      // Moon Tide's moon rocks on its staff, a boat on the tide.
-      P.accTop.r = Math.sin(t * 1.6) * 0.14;
-    } else if (top === "lure") {
-      // Abyssal Emperor's lures bob.
-      P.accTop.y = Math.sin(t * 2.2) * 1;
-      P.accTop.r = Math.sin(t * 1.5 + 0.5) * 0.05;
-    } else if (top === "sunturn") {
-      // Sunflower Sovereign's flower slowly turns, its petals breathing.
-      P.accTop.sx = 1 - 0.14 * (0.5 + 0.5 * Math.sin(t * 0.7));
-      P.accTop.sy = 1 + Math.sin(t * 2.2) * 0.03;
-      P.accTop.r = Math.sin(t * 0.9) * 0.05;
-    } else if (top === "wobble") {
-      // Ancient Grove's mushrooms wobble in their moss.
-      P.accTop.r = Math.sin(t * 2.6) * 0.08;
-      P.accTop.sy = 1 + Math.sin(t * 3.1) * 0.03;
-    } else if (top === "flicker") {
-      // Inferno Mane's crest of flames flickers.
-      P.accTop.sy = 1 + 0.1 * Math.sin(t * 11) + 0.05 * Math.sin(t * 17);
-      P.accTop.sx = 1 - 0.04 * Math.sin(t * 13);
-      P.accTop.r = Math.sin(t * 5) * 0.04;
-    } else if (top === "beat") {
-      // Dragonling's wings beat, faster on the move.
-      const k = moving ? 0.3 : 0.18;
-      P.accTop.sx = 1 - k * (0.5 + 0.5 * Math.sin(t * (moving ? 12 : 6)));
-    }
-
-    // ---- a Legendary flaunting its piece: its own move, bigger ----
-    if (trick === "flaunt") {
-      const on = holdIn(q),
-        k = 1 + 2.5 * on;
-      P.accTop.r *= k;
-      P.accTop.y *= k;
-      P.accTop.sx = 1 + (P.accTop.sx - 1) * k;
-      P.accTop.sy = 1 + (P.accTop.sy - 1) * k;
-      P.head.r += 0.1 * on;
-      P.eyes.sy *= 1 - 0.4 * on;
-    }
-
-    // ---- a Mythical's signature move, over what it wears ----
-    if (isSignature(trick)) signatureParts(P, trick, q, t, view);
-
-    // ---- a spin: what trails (ears, tail, the sprout) lags the turn ----
-    if (spin) {
-      const lag =
-        ((spinYaw(Math.min(1, i.trickP + 0.01)) - spinYaw(i.trickP)) /
-          0.01 /
-          24) *
-        this.face;
-      P.tail.r += 0.3 * lag;
-      P.top.r += 0.3 * lag;
-    }
-
-    // ---- a Shellkin's neck reaches as far as its head ----
-    if (this.skeleton.neck) this.neck();
   }
   /**
    * The neck runs from its root under the shell to the head: as the head
@@ -1749,6 +1906,18 @@ export function decompose(m: Mat) {
   return { x: m[4], y: m[5], rotation, sx, sy: sx ? det / sx : 0 };
 }
 
+/** Squashed to this much of their height, a 2.0 body's eyes are drawn closed. */
+const EYES_SHUT = 0.45;
+/** The moves it shuts its eyes in for joy. */
+const SMILING: ReadonlySet<PetTrick> = new Set<PetTrick>([
+  "hop",
+  "dance",
+  "love",
+  "giggle",
+  "cheer",
+  "flaunt",
+]);
+
 /** Turned this far (radians), an arm is raised: it shows in front of the body. */
 const RAISED = 0.9;
 /**
@@ -1759,7 +1928,9 @@ const RAISED = 0.9;
  * past its outline shows (owner, 7 Dec: "mọi hành động của sprout thì nên
  * giữ 2 tay phía sau body của nó nha, góc nhìn trước và sau"). (From behind
  * or the side, the art's own order is right: the far arm stays beyond the
- * body.) Fills `out` (no garbage each frame).
+ * body.) A 2.0 body keeps one order through every move: its arms are drawn
+ * over its body already. A part no move shows now is left out. Fills `out`
+ * (no garbage each frame).
  */
 export function partsInOrder<T extends { layer: PetLayerName }>(
   parts: readonly T[],
@@ -1767,13 +1938,17 @@ export function partsInOrder<T extends { layer: PetLayerName }>(
   out: T[] = [],
 ): T[] {
   out.length = 0;
-  const front = anim.view === "front" && anim.skin.species !== "sproutling";
+  const front =
+    anim.view === "front" &&
+    anim.skin.species !== "sproutling" &&
+    !motionOf(anim.skin.species);
   const up = (l: PetLayerName) =>
     front &&
     (l === "armL" || l === "armR") &&
     Math.abs(anim.pose[l].r) > RAISED;
   let held: T[] | null = null;
   for (const p of parts) {
+    if (anim.pose[p.layer].shown <= 0) continue;
     if (up(p.layer)) {
       (held ??= []).push(p);
       continue;

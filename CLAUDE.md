@@ -191,6 +191,21 @@ decides, merges and coordinates on its own, without waiting to be asked:
   ("🟣 FABLE HIGH · <task>"), and keeps that prefix when it renames
   itself, so the owner spots it.
 
+- **A session's title says what it is doing now** (owner, 29 Dec: "từ giờ
+  tự động đổi tên session nhé"). Without being asked, a session renames
+  itself with `set_session_title` when its task or state changes, and the
+  coordinator corrects any title that has gone stale at its check-ins. In
+  Vietnamese, short, the state first, then the task, with its PR or issue
+  number: ĐANG LÀM (working), CHỜ BẠN DUYỆT or CHỜ BẠN THỬ (the owner must
+  answer), ĐÃ HẸN GIỜ (scheduled), CHỜ LƯỢT (waiting for its turn), CHỜ
+  2.0, HOÃN or TẠM DỪNG (parked), ĐANG RẢNH (free). The 🟣
+  and 🔴 prefixes stay in front: "🟣 OPUS HIGH · CHỜ LƯỢT GỘP · Đòn kết
+  liễu theo boss (#1667)". A session whose work is finished and merged
+  starts its title with a green ✅ DONE (owner, 29 Dec: "session nào xong
+  thì m cho có icon DONE màu xanh lá cho t biết nha"), in place of any 🟣
+  or 🔴: "✅ DONE · Đổi tên 1.000 xu (#2085)". Never while a PR of its own
+  waits to merge, or it owes a check or an answer.
+
 - **Fix security holes without asking** (owner, 4 Dec): a hole in the
   game's own code or database (a function players can call that only the
   server should, a check the client can skip) is fixed like any bug, in
@@ -604,12 +619,39 @@ thiết kế phong cảnh ... Thêm vào docs luôn đi"). Read
 - one sun, with shade and hanging things that obey physics, and light kept
   live;
 - textured materials and haze;
+- clouds of soft fog in every painted scene, the story's and the game's (owner,
+  31 Dec: "nhớ dùng cách vẽ mây này cho toàn bộ truyện và chính game"); clouds
+  in skills, effects and outfits keep the game's drawn line;
 - no words in a picture;
 - nothing in front of the fighters;
 - nothing odd or against nature: at 3x, what holds each thing up, where
   each string and path ends, which way each shadow falls (owner, 21 Dec);
 - composited motion;
 - checking before the owner sees it.
+
+## Perspective and physics: measure it in Blender
+
+Anything drawn that is seen from more than one angle, or that has to obey
+physics, is measured on a simple 3D model first (owner, 28 Dec: "những gì
+cần tới vẽ theo đúng vật lý và perspective với các góc nhìn và góc quay
+khác nhau, m cân nhắc tham khảo blender nha", after a crate in the film
+showed the same face whatever the camera did). This is for props, vehicles,
+buildings and rooms, a figure holding, hugging or climbing something, and
+things that fall, tumble, hang, cast a shadow or mirror in water.
+
+- **Blender is the measure, not the picture.** Block the thing out (`bpy`
+  from PyPI, CPU is enough), set the shot's real camera, and read from it
+  which faces show, where edges run, what covers what, where shadow and
+  mirror fall. The picture stays our own 2D drawing, in its line weight,
+  colors and light from above.
+- **One thing, one model.** Its size and marks are the same in every view,
+  and one shared function draws it from the camera's numbers. Never one
+  front view pasted into every shot.
+- **Show the measure beside the drawing** when a new thing is approved:
+  front, three-quarter, side, back, from above and from below, as far as
+  they are used.
+- **Use judgment.** A flat icon, a thing only ever seen from the front, or
+  a small fix needs no model.
 
 ## Comics: feet on one line, nobody inside a thing
 
@@ -635,6 +677,13 @@ on a ground:
   nearer and is drawn on top. A figure drawn in front of a pillar, a pot or
   a bench has its feet below that thing's foot; one that stands behind it is
   covered by it. Never feet or a shadow on the side of a thing.
+- **A champion keeps its size; the bubble gives way** (owner, 31 Dec, on a
+  Cindrake drawn small to leave its shout room: "ưu tiên kích thước đúng cho
+  tướng nha, bong bóng to thì có thể thu nhỏ size chữ tí xíu để nhỏ lại
+  nhưng thay đổi size nhân vật như vậy là messed up"). A figure's height
+  comes from the depth it stands at, nothing else. A bubble that doesn't fit
+  gets smaller lettering, more width or another place, never a smaller
+  champion (`tests/unit/story-comic-sizes.test.ts`).
 - **Check with a line.** Draw a line under the feet of each row at 3x, at
   the camera's resting place and along any walk, at 667x375, 852x393 and
   desktop (a backdrop can slide against the figures between shapes), and
@@ -787,9 +836,10 @@ slow on one machine: the config runs **one worker** on purpose, and the
 shards of about equal running time (`.github/workflows/ci.yml`,
 `scripts/visual-shards.mjs`, from each test's CI time in
 `tests/visual/durations.json`). When the shards drift apart (new or slower
-tests), download the `visual-durations` artifact of a green main run over
-that file and commit it; `node scripts/visual-shards.mjs --plan 30` shows the
-split. Locally, don't run all of it: run what the change touches, in
+tests), run `node scripts/visual-durations-from-logs.mjs <run id>` on a green
+full run of main and commit that file (or download the run's
+`visual-durations` artifact over it); `node scripts/visual-shards.mjs --plan 30`
+shows the split. Locally, don't run all of it: run what the change touches, in
 parallel, in the background.
 
 **1. Unit and integration tests first** (about 2–3 minutes for all):

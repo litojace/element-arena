@@ -4,6 +4,7 @@
  * selling anything or holding a key.
  */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { Phase, Snapshot } from "@arena/shared";
 import { describe, expect, it, vi } from "vitest";
@@ -13,9 +14,11 @@ import {
   matchNetworkFollower,
   matchWantsNetwork,
 } from "../../apps/client/src/native-app/match-network";
+import { signInWithGoogleNatively } from "../../apps/client/src/native-app/google-sign-in";
 import { answerBack } from "../../apps/client/src/native-app/android-back";
 import {
   appleSignInHere,
+  googleSignInHere,
   storeSellsHere,
 } from "../../apps/client/src/native-app/app-platform";
 
@@ -34,6 +37,49 @@ describe("what each build offers", () => {
     expect(appleSignInHere(undefined)).toBe(true);
     expect(appleSignInHere("ios")).toBe(true);
     expect(appleSignInHere("android")).toBe(false);
+  });
+  it("offers Google in Apple's place on Android only, once it is set up", () => {
+    const id = "1-a.apps.googleusercontent.com";
+    expect(googleSignInHere("android", id)).toBe(true);
+    expect(googleSignInHere("android", "")).toBe(false);
+    expect(googleSignInHere("ios", id)).toBe(false);
+    expect(googleSignInHere(undefined, id)).toBe(false);
+  });
+});
+
+describe("Google's sign-in sheet", () => {
+  it("gives Google the nonce's SHA-256 and Supabase the nonce", async () => {
+    let asked = "";
+    const google = await signInWithGoogleNatively({
+      authorize: ({ nonce }) => {
+        asked = nonce;
+        return Promise.resolve({ identityToken: "token" });
+      },
+    });
+    expect(google?.identityToken).toBe("token");
+    expect(google?.nonce).toMatch(/^[0-9a-f]{64}$/);
+    expect(asked).toBe(
+      createHash("sha256").update(google!.nonce).digest("hex"),
+    );
+  });
+  it("is quiet when closed, and passes on a real failure", async () => {
+    const failing = (code: string) => ({
+      authorize: () =>
+        Promise.reject(Object.assign(new Error("sheet"), { code })),
+    });
+    expect(await signInWithGoogleNatively(failing("cancelled"))).toBeNull();
+    await expect(signInWithGoogleNatively(failing("failed"))).rejects.toThrow(
+      "sheet",
+    );
+  });
+  it("is registered in the app before its bridge starts", () => {
+    const java = `${android}app/src/main/java/com/litojace/elementarena/`;
+    expect(read(`${java}GoogleSignInPlugin.java`)).toContain(
+      '@CapacitorPlugin(name = "GoogleSignIn")',
+    );
+    expect(read(`${java}MainActivity.java`)).toMatch(
+      /registerPlugin\(GoogleSignInPlugin\.class\);[\s\S]*super\.onCreate/,
+    );
   });
 });
 
@@ -87,6 +133,18 @@ describe("the Android project", () => {
     expect(plugins).toContain("@capgo/native-purchases");
     expect([...(config.android?.includePlugins ?? [])].sort()).toEqual(
       plugins.filter((p) => p !== "@capgo/native-purchases").sort(),
+    );
+  });
+
+  it("targets the Android version Google Play asks of new apps", () => {
+    // Android 16 (API 36) since 31 Aug 2026: Play refuses an upload below it.
+    const variables = read(`${android}variables.gradle`);
+    for (const name of ["compileSdkVersion", "targetSdkVersion"]) {
+      const api = Number(variables.match(new RegExp(`${name} = (\\d+)`))?.[1]);
+      expect(api, name).toBeGreaterThanOrEqual(36);
+    }
+    expect(gradle).toContain(
+      "targetSdkVersion rootProject.ext.targetSdkVersion",
     );
   });
 

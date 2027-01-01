@@ -19,6 +19,13 @@ const REAL_LIGHTS: Record<string, string> = {
   "den-window": "a den's windows: a room's light switches on and off",
   "den-neon": "neon signs stutter hard, as real neon does",
 };
+/**
+ * Painted film strips: steps() turns from one drawing to the next and
+ * nothing goes on or off, by the class and its keyframes, which only slide.
+ */
+const FILM_STRIPS: Record<string, string> = {
+  "deck-pennant": "the welcome ship's pennant: 36 painted waves of cloth",
+};
 const cssFiles = () =>
   execSync("git ls-files 'apps/client/src/*.css' 'apps/client/src/**/*.css'", {
     encoding: "utf8",
@@ -55,14 +62,15 @@ describe("blinks fade, never cut", () => {
       for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
         if (!/steps\(|step-start|step-end/.test(rule[2])) continue;
         const selector = rule[1].trim();
-        if (Object.keys(REAL_LIGHTS).some((c) => selector.includes(`.${c}`)))
+        const allowed = { ...REAL_LIGHTS, ...FILM_STRIPS };
+        if (Object.keys(allowed).some((c) => selector.includes(`.${c}`)))
           continue;
         found.push(`${file}: ${selector}`);
       }
     }
     expect(
       found,
-      "use eased keyframes with short ramps, or list a real light in REAL_LIGHTS",
+      "use eased keyframes with short ramps, or list a real light in REAL_LIGHTS or a painted strip in FILM_STRIPS",
     ).toEqual([]);
   });
 
@@ -75,6 +83,17 @@ describe("blinks fade, never cut", () => {
       expect(css, light).toMatch(
         new RegExp(`\\.${light} \\{[^}]*steps\\(1\\)`),
       );
+  });
+
+  it("a film strip only slides from drawing to drawing, never fades or hides", () => {
+    const css = readFileSync(
+      "apps/client/src/themes/poster/welcome-deck.css",
+      "utf8",
+    );
+    for (const strip of Object.keys(FILM_STRIPS)) {
+      const properties = keyframes(css, strip)?.match(/[\w-]+(?=:)/g);
+      expect(properties, strip).toEqual(["transform"]);
+    }
   });
 
   it("each ping ring rises out of nothing rather than starting at full", () => {

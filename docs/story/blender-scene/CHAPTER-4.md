@@ -1,10 +1,10 @@
-# Chapter 4's backdrops in Blender: the plan
+# Chapter 4's backdrops in Blender
 
 Dozy Heights: a small port, an airship, a Nest and a field on stones that float
 over a sea of cloud (`backdrops/heights.ts`, `dozy-heights-ground.ts`). Made the same way as
 [chapter 1](CHAPTER-1.md) to [chapter 3](CHAPTER-3.md). Each picture keeps its
-name, size, box and foot lines, so it drops in as it is. Nothing goes into the
-game until the owner has seen the whole chapter and said yes.
+name, size, box and foot lines, so it drops in as it is. The owner approved
+the whole chapter on 31 Dec, and the game shows it.
 
 Percent (foot) is up from the panel's bottom; across and rows are the
 picture's units, 3600 by 900. The eye line is row 504 unless said.
@@ -44,5 +44,8 @@ parts, the lamps' glow and what flies stay as the game draws them.
   and Spanish at 667x375, then Vietnamese at 852x393, and the whirl turning.
   The night and the sea from above were painted once more after that and looked
   at in English at 844x390 only.
+- **A cloud at night is dark** (owner, 31 Dec): the night's and the first
+  light's sea (`heights_hours.py`) has its body close to the sky's color; only
+  its tops, and what lies under the moon, take light.
 - Not looked at yet: Low, Reduce motion, a slowed device, a real phone and the
   other languages. That comes when the chapter goes into the game.

@@ -6,6 +6,7 @@
 import type { Snapshot } from "@arena/shared";
 import { identityOf, skinOf } from "../../app/identity";
 import { myId, onStateChange, state } from "../../app/app-state";
+import { comingIn } from "../../overlay";
 import { kit, phaser } from "../../phaser-runtime";
 import { viewportSize } from "../../viewport-size";
 import type { Cast } from "../end/view";
@@ -42,7 +43,9 @@ export const stageReady = () => stage?.ready() ?? true;
 export const stageMark = () => stage?.mark() ?? "";
 /** The results hide the whole court, so the fight under them can rest. */
 export const stageCovers = () =>
-  state?.phase === "finished" && !!stage?.covers(performance.now());
+  state?.phase === "finished" &&
+  !!stage?.covers(performance.now()) &&
+  !comingIn(stage.element.closest("#arena-overlay"));
 
 export function showStage(
   s: Snapshot,

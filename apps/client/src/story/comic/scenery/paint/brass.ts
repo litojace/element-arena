@@ -84,27 +84,6 @@ export function brassFan(
   }
 }
 
-/** A brass rail seen from the front: a lit top, its face, a dark foot. */
-export function brassRail(
-  c: Ctx,
-  { x, y, w, h }: { x: number; y: number; w: number; h: number },
-  line = 2,
-) {
-  let from = y;
-  for (const [part, facing] of [
-    [0.26, 0.95],
-    [0.48, 0.1],
-    [0.26, -0.75],
-  ] as const) {
-    c.fillStyle = css(brass(facing));
-    c.fillRect(x, from, w, h * part + 0.5);
-    from += h * part;
-  }
-  c.beginPath();
-  c.rect(x, y, w, h);
-  inkAt(c, 1, line);
-}
-
 /** A rolled molding round a half circle, from `r0` out to `r1`. */
 export function roll(
   c: Ctx,

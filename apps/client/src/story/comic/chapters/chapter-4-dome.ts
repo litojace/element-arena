@@ -70,7 +70,7 @@ export const CHAPTER_4_DOME: Comic = {
           ...atTheTelescope,
           ms: 3400,
           // "The telescope creaking."
-          cues: [{ at: 300, cue: "creak", volume: 0.7 }],
+          cues: [{ at: 300, cue: "lanternCreak", semitones: -4 }],
           camera: { from: AT_THE_STAND, to: AT_THE_STAND, ms: 1 },
           actors: [
             nebula,
@@ -172,8 +172,6 @@ export const CHAPTER_4_DOME: Comic = {
           backdrop: "heights-observatory",
           width: 1,
           ms: 4200,
-          // "A star's chime."
-          cues: [{ at: 700, cue: "chime", volume: 0.6 }],
           camera: {
             from: { x: 14, y: 14, zoom: 1.5 },
             to: { x: 21, y: -17, zoom: 1.42 },

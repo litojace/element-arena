@@ -2,10 +2,12 @@ services:
   - type: web
     name: element-arena
     runtime: node
-    # 1 CPU / 2 GB ($25/month), chosen by the owner on 23 Nov 2026 before the
-    # App Store launch. Keep this in step with the dashboard: a Blueprint
-    # sync applies this value (docs/network-performance.md, "Capacity").
-    plan: 1c-2g
+    # 0.5 CPU / 512 MB, chosen by the owner on 30 Dec 2026 while few people
+    # play. It holds about 60 people fighting at once; move back to 1c-2g
+    # before a launch or an ad. Keep this in step with the dashboard: a
+    # Blueprint sync applies this value (docs/network-performance.md,
+    # "Current capacity").
+    plan: 0.5c-512mb
     numInstances: 1
     buildCommand: npm ci --include=dev && npm run build
     # A commit that changes only these files is not built or deployed
@@ -46,6 +48,10 @@ services:
         sync: false
       - key: VITE_SITE_URL
         value: https://play.tussletails.com
+      # On the Terms and the privacy page (docs/terms-of-use.md). The build
+      # stops without it.
+      - key: LEGAL_NAME
+        sync: false
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION

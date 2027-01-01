@@ -184,6 +184,10 @@ together, and no cover ever traps them.
 - **Solo test mode.** It has no briefing, so a full-screen cover with the
   same progress line stays over the court until the arena has loaded
   (`#arena-overlay.is-practice-loading`).
+- **The story.** Its map and trails open out of closed clouds once their
+  pictures are in, Back working meanwhile
+  ([story-world-map.md](story-world-map.md), "Never before its pictures are
+  in").
 - **Back to Raids after a raid.** The Raids screen's code loads while the
   server answers the leave (`AccountUI.loadRaids`), and the screen opens in
   place (`openHubPanel({ instant })`), in the same frame as the Lobby:

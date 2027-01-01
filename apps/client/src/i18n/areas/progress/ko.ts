@@ -269,7 +269,6 @@ const lines: Lines<typeof progress> = {
   "progress.journey.wardrobe": "옷장",
   "progress.journey.equip": "장착",
   "progress.journey.equipped": "장착됨",
-  "progress.journey.equipping": "장착 중…",
   "progress.journey.problem": "문제",
   "progress.journey.equipFailed": "이 보상을 장착하지 못했어요.",
 

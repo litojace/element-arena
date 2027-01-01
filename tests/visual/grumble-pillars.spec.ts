@@ -150,7 +150,12 @@ test("Grumblecrag's pillars stand, crumble, lie broken and rise from one atlas d
     expect(intact.shown[`rubble${i}`]).toBeUndefined();
   }
   expect(intact.blocks).toBe(false);
-  expect(intact.keys).toEqual(["grumble-pillars-atlas"]);
+  // The stone and its shade are the modeled arena's, the rest the atlas's.
+  expect([...intact.keys].sort()).toEqual([
+    "grumble-pillars-atlas",
+    "raid-coliseum-cover",
+    "raid-coliseum-shade",
+  ]);
   expect(intact.drawn).toBeLessThanOrEqual(16);
   const drawn: Record<string, number> = { intact: intact.drawn };
   await snap(page, info, "pillars-intact");

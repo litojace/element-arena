@@ -270,7 +270,6 @@ const lines: Lines<typeof progress> = {
   "progress.journey.wardrobe": "Tủ đồ",
   "progress.journey.equip": "Trang bị",
   "progress.journey.equipped": "Đã trang bị",
-  "progress.journey.equipping": "Đang trang bị…",
   "progress.journey.problem": "Trục trặc",
   "progress.journey.equipFailed": "Chưa trang bị được món này.",
 

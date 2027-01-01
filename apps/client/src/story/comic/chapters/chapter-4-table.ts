@@ -28,14 +28,16 @@ const SEATS: Record<Seat, number> = {
   auralynx: 69.5,
   mystowl: 78.3,
 };
-/** Where each one's mochi is, from its chest as it faces right: on its near
- *  paw, or on the deck before one with wings. */
-const MOCHI_AT: Record<Seat, Pick<ThingInHand, "x" | "up">> = {
+const BETWEEN_PAWS = { x: 12.5, up: -2.5, hugged: true } as const;
+/** Where each one's mochi is, from its chest as it faces right: between its
+ *  paws, on its near one, or on the deck before one with wings. */
+const MOCHI_AT: Record<Seat, Pick<ThingInHand, "x" | "up" | "hugged">> = {
   you: { x: 10, up: -7 },
-  wombolder: { x: 14, up: -10 },
-  tidefin: { x: 10, up: -6 },
-  astrabun: { x: 12, up: -5 },
-  auralynx: { x: 11, up: -5 },
+  wombolder: BETWEEN_PAWS,
+  tidefin: BETWEEN_PAWS,
+  // (Short arms: held closer.)
+  astrabun: { ...BETWEEN_PAWS, x: 9.5 },
+  auralynx: BETWEEN_PAWS,
   mystowl: { x: 20, up: -19 },
 };
 /** The mochi they were given, and nothing else in those hands. */
@@ -150,7 +152,6 @@ const clueTold = (
 ): ComicPanel => ({
   ...NEST,
   ms: bubble.at + 3300,
-  cues: [{ at: bubble.at + CLUE_AFTER, cue: "chime", volume: 0.35 }],
   camera: { from: WHOLE_TABLE, to: WHOLE_TABLE, ms: 1 },
   actors,
   props: [...onTheTable, ...clues(n, bubble.at + CLUE_AFTER)],
@@ -172,7 +173,7 @@ const firstClue = clueTold(
 /** Before the first answer, the question they are all here for. */
 export const notTheMountain: ComicPanel = {
   ...firstClue,
-  cues: [{ at: 0, cue: "breeze", volume: 0.5 }, ...(firstClue.cues ?? [])],
+  cues: [...(firstClue.cues ?? [])],
   caption: "story.ch4.evening.thatNight",
   captionAt: 200,
 };
@@ -205,7 +206,6 @@ export const hidesBetter = clueTold(
 export const inMyMouth: ComicPanel = {
   ...NEST,
   ms: 4400,
-  cues: [{ at: 2600, cue: "chime", volume: 0.35 }],
   camera: {
     from: WHOLE_TABLE,
     to: { x: 0, y: 4, zoom: 1.24 },
@@ -229,7 +229,6 @@ export const inMyMouth: ComicPanel = {
 export const notAKeeper: ComicPanel = {
   ...NEST,
   ms: 4200,
-  cues: [{ at: 0, cue: "breeze", volume: 0.5 }],
   camera: { from: WHOLE_TABLE, to: WHOLE_TABLE, ms: 1 },
   actors: [
     asleep,

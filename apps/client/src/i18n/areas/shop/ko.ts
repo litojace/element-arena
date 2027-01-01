@@ -1052,14 +1052,14 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-frost.text": "눈 밑에서 자랐어요.",
   "shop.pet.pet-sproutling-tea": "차밭",
   "shop.pet.pet-sproutling-tea.text":
-    "말차 그린. 긴 찻잎 따는 날을 위한 모자 포함.",
+    "말차 그린. 모자는 찻잔인데 한 방울도 안 흘려요.",
   "shop.pet.pet-sproutling-acorn": "도토리 정찰병",
   "shop.pet.pet-sproutling-acorn.text": "모자 없이는 둥지 밖에 안 나가요.",
   "shop.pet.pet-sproutling-toadstool": "독버섯",
   "shop.pet.pet-sproutling-toadstool.text":
     "빨강에 하얀 물방울 모자. 먹지 마세요.",
   "shop.pet.pet-sproutling-rose": "장미 왈츠",
-  "shop.pet.pet-sproutling-rose.text": "빙글 돌 때마다 꽃잎 스카프가 살랑.",
+  "shop.pet.pet-sproutling-rose.text": "빙글 돌 때마다 꽃잎 치마가 살랑.",
   "shop.pet.pet-sproutling-dew": "아침 이슬",
   "shop.pet.pet-sproutling-dew.text": "그날의 첫 이슬방울을 달고 있어요.",
   "shop.pet.pet-sproutling-honeybee": "꿀벌",
@@ -1155,7 +1155,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-gentleman": "신사",
   "shop.pet.pet-shellkin-gentleman.text": "실크햇 쓰고 아주 천천히 산책.",
   "shop.pet.pet-shellkin-diver": "심해 다이버",
-  "shop.pet.pet-shellkin-diver.text": "마스크 쓰고 거품이 보글보글.",
+  "shop.pet.pet-shellkin-diver.text": "헬멧 쓰고 거품이 보글보글.",
   "shop.pet.pet-shellkin-captain": "캡틴",
   "shop.pet.pet-shellkin-captain.text": "1인 함대의 사령관.",
   "shop.pet.pet-shellkin-pearl": "진주 벨",
@@ -1295,6 +1295,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.spire-summit-victory.text":
     "7층 등대가 한 층씩 불을 밝히고, 빛줄기가 하늘을 쓱 훑어요. Spire 70층을 깨면 받아요",
   "shop.title.weekend-champion": "주말 챔피언",
+  "shop.title.rule-bender": "룰 브레이커",
   "shop.title.newbie": "뉴비",
   "shop.title.pupil": "견습생",
   "shop.title.specialist": "스페셜리스트",
@@ -1325,7 +1326,8 @@ const lines: Lines<typeof shop> = {
     "먼저 계정을 저장하세요. 그래야 팩을 잃어버리지 않아요.",
   "shop.store.busy": "스토어와 연결 중…",
   "shop.founder.pending": "승인 대기 중이에요. 승인되면 바로 여기로 와요.",
-  "shop.founder.done": "창립 팩 해금! 코인 {coins}개가 도착했어요.",
+  "shop.founder.done":
+    "창립 팩 해금! [coins]코인 {coins}[/coins]개가 도착했어요.",
   "shop.founder.restored": "창립 팩이 돌아왔어요.",
   "shop.founder.nothing": "이 스토어 계정에는 창립 팩이 없어요.",
   "shop.store.failed":
@@ -1344,7 +1346,7 @@ const lines: Lines<typeof shop> = {
   "shop.coins.sum": "{base}코인에 보너스 {bonus}코인, 모두 {total}코인",
   "shop.coins.back": "뒤로",
   "shop.coins.get": "코인 구매",
-  "shop.coins.landed": "코인 {coins}개가 도착했어요. 짤랑!",
+  "shop.coins.landed": "[coins]코인 {coins}[/coins]개가 도착했어요. 짤랑!",
   "shop.coins.guest":
     "먼저 계정을 저장하세요. 그래야 코인을 잃어버리지 않아요.",
   "shop.coins.pending": "승인 대기 중이에요. 승인되면 코인이 바로 여기로 와요.",

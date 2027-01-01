@@ -21,10 +21,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
           backdrop: "gate-shut",
           width: 1,
           ms: 5000,
-          cues: [
-            { at: 1840, cue: "bonk" },
-            { at: 1950, cue: "patter", volume: 0.7 },
-          ],
+          cues: [{ at: 1840, cue: "gateBonk" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.05 },
             to: { x: 0, y: 0, zoom: 1.1 },
@@ -132,7 +129,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
           backdrop: "gate-shut",
           width: 1,
           ms: 4000,
-          cues: [{ at: 2300, cue: "snort", volume: 0.8 }],
+          cues: [{ at: 2300, cue: "snort" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.1 },
             to: { x: 3, y: 0, zoom: 1.14 },
@@ -335,7 +332,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
           backdrop: "gate-shut",
           width: 1,
           ms: 3000,
-          cues: [{ at: 1300, cue: "snore", volume: 0.8 }],
+          cues: [{ at: 1300, cue: "snore" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.08 },
             to: { x: 0, y: 0, zoom: 1.12 },

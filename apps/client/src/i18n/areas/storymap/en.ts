@@ -39,7 +39,8 @@ export const storymap = {
   "storymap.continue": "Continue",
   "storymap.stages": "Stages",
   "storymap.done": "Chapter cleared. Go hunt the stars you missed.",
-  "storymap.doneAll": "Chapter cleared, every star yours. Legend behavior.",
+  "storymap.doneAll":
+    "Chapter cleared, every star yours. Somebody should write a song.",
   "storymap.locked.after": "Clear chapter {n} to open it",
   "storymap.locked.soon": "Coming soon",
   // A comic's last page: the chapter that comes next.
@@ -58,6 +59,7 @@ export const storymap = {
   "storymap.comic.next": "What happened next. No fighting, just reading.",
   "storymap.comic.read": "Read",
   "storymap.comic.opening": "Hold on, your comic's opening…",
+  "storymap.coming": "Hold on, almost there…",
   "storymap.kind.duel": "Duel",
   "storymap.kind.teams": "Team fight",
   "storymap.kind.ffa": "Free-for-all",
@@ -105,7 +107,7 @@ export const storymap = {
   "storymap.friend.keeperIn": "Beat the Keeper of chapter {n}",
   "storymap.friend.as": "Beat any Keeper as {name}",
   "storymap.friend.later": "More in a later chapter",
-  "storymap.friend.done": "Besties. It's official.",
+  "storymap.friend.done": "Best friends. It's official.",
   "storymap.friend.up": "Friendship up",
   "storymap.friend.avatarRule":
     "{all} hearts from a champion in Story and it's yours.",

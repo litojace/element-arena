@@ -11,8 +11,10 @@
  * in (comic-stage.ts, story.css). Panels fade in; with Reduce motion they
  * only fade, holding their stills.
  *
- * Everything is painted when it opens; reading it only shows, hides and
- * plays what was made. Behind the story flag (story-flag.ts): no player can
+ * It opens on its first page; the others are made in turn behind the one
+ * being read (comic-stage.ts), and a step onto one not ready yet waits, with
+ * a word that says so: no page shows before it is whole. Behind the story
+ * flag (story-flag.ts): no player can
  * open it yet.
  */
 import { ComicBubbles } from "./comic-bubbles";
@@ -21,21 +23,19 @@ import { fitLettering } from "./comic-lettering";
 import { aimShades } from "./panel-shades";
 import { t } from "../../i18n";
 import type { Comic, ComicPage } from "./comic-types";
-import { buildPanel } from "./comic-panel";
 import type { ComicStage, ComicYou } from "./comic-stage";
 import { takeStage } from "./comic-ahead";
 import { ComicDropped } from "./pace";
 import { bubblesUp, motionEnds, panelMs } from "./comic-timing";
 import { ComicCues, withRecordings } from "./comic-cues";
-import { ComicMusic } from "./comic-music";
 import { ComicSoundscape } from "./comic-soundscape";
+import { pageWait } from "./page-wait";
 import type { ComicAudio } from "./comic-sounds";
 import {
   canStepBack,
   pick,
   showsReplies,
   startReading,
-  songPage,
   stepBack,
   stepOn,
   waitsForReply,
@@ -58,6 +58,8 @@ export interface ComicOpening {
   signal?: AbortSignal;
   /** It is on the screen. */
   opened?(): void;
+  /** What it tells is over by now: its kicker says it goes back. */
+  earlier?: boolean;
 }
 
 /** How long Skip is held to leave (story.css fills it over the same time). */
@@ -72,8 +74,17 @@ export const CLOSE_MS = 280;
 const button = (className: string, label: string, action: string) =>
   `<button type="button" class="ui-btn ${className}" data-comic="${action}"><span>${label}</span></button>`;
 
-/** The comic's markup: head, every page built, foot. */
-function buildLayer(comic: Comic, stage: ComicStage) {
+/** The small line over the title: its chapter, or that it goes back to it. */
+const kickerLine = (comic: Comic, earlier: boolean) =>
+  earlier
+    ? t("story.comic.earlier", { chapter: t(comic.kicker) })
+    : t(comic.kicker);
+
+/**
+ * The comic's markup: head, a place for every page, foot. `build` fills a
+ * page's place once it is ready; those that are, it has.
+ */
+function buildLayer(comic: Comic, stage: ComicStage, earlier: boolean) {
   const layer = document.createElement("section");
   layer.className = "story-comic";
   layer.classList.toggle("is-moving", stage.moving);
@@ -84,7 +95,7 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   layer.dataset.comic = comic.id;
   layer.style.setProperty("--close-ms", `${CLOSE_MS}ms`);
   layer.style.setProperty("--el", `var(--el-${comic.element})`);
-  layer.innerHTML = `<header class="sc-head"><div class="sc-heading"><span class="sc-kicker">${t(comic.kicker)}</span><h2 class="sc-title">${t(comic.title)}</h2></div><div class="sc-tools">${button("sc-auto", t("story.comic.auto"), "auto")}${button("sc-skip", t("story.comic.skip"), "skip")}</div></header><div class="sc-pages"></div><footer class="sc-foot">${button("sc-back", t("story.comic.back"), "back")}<div class="sc-go">${button("is-primary sc-next", t("story.comic.next"), "next")}<div class="sc-replies" role="group"></div></div></footer>`;
+  layer.innerHTML = `<header class="sc-head"><div class="sc-heading"><span class="sc-kicker">${kickerLine(comic, earlier)}</span><h2 class="sc-title">${t(comic.title)}</h2></div><div class="sc-tools">${button("sc-auto", t("story.comic.auto"), "auto")}${button("sc-skip", t("story.comic.skip"), "skip")}</div></header><div class="sc-pages"></div><footer class="sc-foot">${button("sc-back", t("story.comic.back"), "back")}<p class="sc-wait" role="status"></p><div class="sc-go">${button("is-primary sc-next", t("story.comic.next"), "next")}<div class="sc-replies" role="group"></div></div></footer>`;
   const box = layer.querySelector<HTMLElement>(".sc-pages")!;
   const pages = comic.pages.map((page) => {
     const node = document.createElement("div");
@@ -94,69 +105,91 @@ function buildLayer(comic: Comic, stage: ComicStage) {
       "grid-template-columns",
       page.panels.map((p) => `minmax(0, ${p.width}fr)`).join(" "),
     );
-    node.append(
-      ...page.panels.map((panel, i) =>
-        buildPanel(
-          panel,
-          { pose: (a) => stage.still(a), prop: (p) => stage.prop(p) },
-          i,
-        ),
-      ),
-    );
     box.append(node);
     return node;
   });
-  return { layer, pages };
+  /** Fill a page's place, if it is ready and still empty. */
+  const build = (i: number) => {
+    if (!stage.ready(i) || pages[i].hasChildNodes()) return;
+    pages[i].append(...stage.panelNodes(i));
+    // (Every page is there: what looks at them all waits for it.)
+    layer.toggleAttribute(
+      "data-whole",
+      pages.every((node) => node.hasChildNodes()),
+    );
+  };
+  const buildReady = () => pages.forEach((_, i) => build(i));
+  buildReady();
+  return { layer, pages, build, buildReady };
 }
 
-/** A comic painted and built, not on the page yet: nothing of it plays. */
+/** How a comic built ahead is shown. */
+interface ShowingHow {
+  /** Its first panel opens out of the fight it belongs to (comic-cues.ts). */
+  carried?: boolean;
+  /** Told of each page the reader turns to, the first aside. */
+  turned?(page: number): void;
+}
+
+/** A comic whose first page is made, not on the page yet: nothing of it
+ *  plays. */
 export interface PreparedComic {
-  /**
-   * Show it and resolve once it is read or skipped; once. `carried`: its
-   * first panel opens out of the fight it belongs to (comic-cues.ts).
-   */
-  show(how?: { carried?: boolean }): Promise<ComicResult>;
+  /** Show it and resolve once it is read or skipped; once. */
+  show(how?: ShowingHow): Promise<ComicResult>;
   /** Let it go unread. */
   drop(): void;
 }
 
+/** How a comic is built ahead. */
+interface BuildingHow {
+  /** Ends it: ComicDropped is thrown. */
+  signal?: AbortSignal;
+  /** Every page is made before it is ready, none behind what plays then. */
+  whole?: boolean;
+  /** (As ComicOpening's.) */
+  earlier?: boolean;
+}
+
 /**
- * Paint a comic's cast (comic-stage.ts), load its recorded sounds and build
- * its pages, ahead. Throws ComicDropped if `signal` ends it first.
+ * Make a comic's first page, or all of them (comic-stage.ts), and load its
+ * recorded sounds, ahead.
  */
 export async function buildComic(
   script: Comic,
   you: ComicYou,
   audio?: ComicAudio,
-  signal?: AbortSignal,
+  { signal, whole = false, earlier = false }: BuildingHow = {},
 ): Promise<PreparedComic> {
-  const stage = await withRecordings(script, audio, () =>
-    takeStage(script, you, signal),
-  );
+  const stage = await withRecordings(script, audio, async () => {
+    const taken = await takeStage(script, you, signal);
+    if (whole) await taken.whole();
+    return taken;
+  });
   if (signal?.aborted) {
     stage.close();
     throw new ComicDropped();
   }
   const { comic } = stage;
-  const built = buildLayer(comic, stage);
+  const built = buildLayer(comic, stage, earlier);
   return {
-    show: ({ carried = false } = {}) =>
-      showComic(comic, stage, built, audio, carried),
+    show: (how = {}) => showComic(comic, stage, built, audio, how),
     drop: () => stage.close(),
   };
 }
 
 /**
  * Open a comic and resolve once it is read or skipped: the screen shows
- * once its cast is painted.
+ * once its first page is made.
  */
 export async function openComic(
   comic: Comic,
   you: ComicYou,
   audio?: ComicAudio,
-  { signal, opened }: ComicOpening = {},
+  { signal, opened, earlier }: ComicOpening = {},
 ): Promise<ComicResult> {
-  const reading = (await buildComic(comic, you, audio, signal)).show();
+  const reading = (
+    await buildComic(comic, you, audio, { signal, earlier })
+  ).show();
   opened?.();
   return reading;
 }
@@ -165,18 +198,18 @@ export async function openComic(
 function showComic(
   comic: Comic,
   stage: ComicStage,
-  { layer, pages }: ReturnType<typeof buildLayer>,
+  { layer, pages, build, buildReady }: ReturnType<typeof buildLayer>,
   audio: ComicAudio | undefined,
-  carried: boolean,
+  { carried = false, turned }: ShowingHow,
 ): Promise<ComicResult> {
   const cues = new ComicCues(audio);
-  const music = new ComicMusic(comic, audio);
   const soundscape = new ComicSoundscape(audio);
   const skip = layer.querySelector<HTMLButtonElement>(".sc-skip")!;
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
   const back = layer.querySelector<HTMLButtonElement>(".sc-back")!;
   const next = layer.querySelector<HTMLButtonElement>(".sc-next")!;
   const replies = layer.querySelector<HTMLElement>(".sc-replies")!;
+  const wait = pageWait(layer.querySelector<HTMLElement>(".sc-wait")!);
 
   let state: ReaderState = startReading();
   let autoOn = false;
@@ -202,7 +235,12 @@ function showComic(
         state.shown - 1
       ];
     if (node === playing) return false;
-    playing?.classList.remove("is-live", "is-playing", "is-rigged");
+    playing?.classList.remove(
+      "is-live",
+      "is-resting",
+      "is-playing",
+      "is-rigged",
+    );
     playing = node;
     opened = stage.opensAt(panel, carried);
     playedAt = performance.now() - opened;
@@ -217,7 +255,7 @@ function showComic(
       for (const a of node.getAnimations({ subtree: true }))
         if (a instanceof CSSAnimation) a.currentTime = opened;
     cues.play(panel, { carried, from: opened, moving: stage.moving });
-    soundscape.play(panel, songPage(comic, state) !== undefined);
+    soundscape.play(panel);
     carried = false;
     return true;
   };
@@ -227,7 +265,7 @@ function showComic(
     if (!autoOn || waitsForReply(comic, state)) return;
     const panel = comic.pages[state.page].panels[state.shown - 1];
     autoTimer = setTimeout(
-      () => go(stepOn(comic, state)),
+      () => !wait.on && go(stepOn(comic, state)),
       panelMs(panel, (key) => t(key as never)) - opened,
     );
   };
@@ -246,13 +284,13 @@ function showComic(
         if (a.effect?.getTiming().iterations !== Infinity) a.finish();
     stage.finish();
     cues.stop();
-    music.hurry();
     soundscape.hurry();
     return true;
   };
   /** Next: finish the playing panel's motion first, then step on, unless a
    *  reply is waiting to be picked. */
   const onward = () => {
+    if (wait.on) return;
     if (!finishPlaying() && !waitsForReply(comic, state))
       go(stepOn(comic, state));
   };
@@ -298,18 +336,19 @@ function showComic(
       page.panels.some((panel) => panel.heading),
     );
     layer.dataset.shown = String(state.shown);
-    music.follow(state, playNewest());
+    playNewest();
     scheduleAuto();
   };
   let closing = false;
   const close = (skipped: boolean) => {
     if (closing) return;
     closing = true;
+    stage.enough();
+    wait.over();
     clearTimeout(autoTimer);
     clearTimeout(holdTimer);
     document.removeEventListener("keydown", onKey, true);
     cues.close();
-    music.close();
     soundscape.close();
     stopFitting();
     bubbles.close();
@@ -324,9 +363,18 @@ function showComic(
     setTimeout(gone, CLOSE_MS);
   };
   const go = (to: ReaderState) => {
+    // (Any step ends the wait for another: Back while the next page comes.)
+    wait.over();
+    if (!to.done && !stage.ready(to.page))
+      return wait.until(
+        (signal) => stage.until(to.page, signal),
+        () => go(to),
+      );
+    const from = state.page;
     state = to;
     if (state.done) return close(false);
     draw();
+    if (state.page !== from) turned?.(state.page);
   };
   const onKey = (event: KeyboardEvent) => {
     const keys: Record<string, () => void> = {
@@ -382,6 +430,8 @@ function showComic(
   auto.setAttribute("aria-pressed", "false");
   document.addEventListener("keydown", onKey, true);
   document.body.append(layer);
+  // (Some may have come since it was built.)
+  buildReady();
   // (The backdrops first: the bubbles keep off whoever stands in one.)
   stage.paintBackdrops(layer);
   const bubbles = new ComicBubbles(comic, pages);
@@ -391,6 +441,14 @@ function showComic(
     aimShades(layer);
   });
   draw();
+  stage.onPage((i) => {
+    if (closing) return;
+    build(i);
+    stage.paintBackdrops(pages[i]);
+    fitLettering(pages[i]);
+    bubbles.built(i);
+    aimShades(pages[i]);
+  });
   next.focus({ preventScroll: true });
   return ended;
 }
