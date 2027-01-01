@@ -45,15 +45,16 @@ export const EFFECT_SPREADS: Record<string, Spread> = {
 ${rows(measureSpread, measureOwnSpread).join("\n")}
 };
 `,
-  boxes: () => `import type { StageBox } from "../shop-stage-camera";
+  boxes: () => `import type { SceneBox } from "../held-box";
 
 /**
  * The box round all that each entrance and victory, worn or a skin's own
  * (own-scene.ts), draws over its whole run, in rig units from the fighter's
- * middle: what the Shop's camera fits (scene-box.ts). Measured from the
+ * middle: what the Shop's camera fits (scene-box.ts), and what of it is
+ * held longer than a moment (held-box.ts). Measured from the
  * drawings by scripts/effect-spread/write.ts: never written by hand.
  */
-export const EFFECT_BOXES: Record<string, StageBox> = {
+export const EFFECT_BOXES: Record<string, SceneBox> = {
 ${rows(measureBox, measureOwnBox).join("\n")}
 };
 `,

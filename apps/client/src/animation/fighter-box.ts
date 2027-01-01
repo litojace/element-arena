@@ -2,7 +2,7 @@ import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "../creature-design";
 import { stageLift } from "../fighter-art";
 import { STAGE_FLOOR_Y } from "../ground";
-import type { StageBox } from "../shop-stage-camera";
+import { sceneBoxOf, type SceneBox, type StageBox } from "../held-box";
 import { SIGNATURE_VICTORIES } from "../skins/signature/index";
 import { partsFor, skinSuffix } from "./assets";
 import { ENTRANCES, VICTORIES, type Move } from "./champion-moves";
@@ -49,7 +49,7 @@ export function fighterBox(
   skin: SkinLook | null | undefined,
   action: "entrance" | "victory",
   worn?: string | null,
-): StageBox {
+): SceneBox {
   const at = standing(champion, skin),
     // A victory that lifts its winner (Rockslide's pile) takes the place of
     // the champion's own (rig.ts).
@@ -57,17 +57,24 @@ export function fighterBox(
       action === "victory" ? SIGNATURE_VICTORIES[worn ?? ""]?.lift : undefined,
     own = (action === "entrance" ? ENTRANCES : VICTORIES)[champion],
     move: Move | undefined = lift ? (s) => s.move(0, -lift(s.t)) : own,
-    box: StageBox = {
+    still: StageBox = {
       left: -at.left,
       right: at.right,
       up: -at.top,
       down: at.bottom,
     };
-  if (!move) return box;
+  if (!move) return sceneBoxOf([still], STEP);
+  const frames: StageBox[] = [];
   for (let t = 0; t < PLAYED; t += STEP) {
     const { dx, dy, wide, tall, turn } = bodyAt(move, t),
       cos = Math.cos(turn),
-      sin = Math.sin(turn);
+      sin = Math.sin(turn),
+      box = {
+        left: -Infinity,
+        right: -Infinity,
+        up: -Infinity,
+        down: -Infinity,
+      };
     for (const x of [at.left * wide, at.right * wide])
       for (const y of [(at.top - FEET) * tall, (at.bottom - FEET) * tall]) {
         const px = x * cos - y * sin + dx,
@@ -77,6 +84,7 @@ export function fighterBox(
         box.up = Math.max(box.up, -py);
         box.down = Math.max(box.down, py);
       }
+    frames.push(box);
   }
-  return box;
+  return sceneBoxOf(frames, STEP);
 }

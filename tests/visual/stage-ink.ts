@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { HELD_S } from "../../apps/client/src/held-box";
 import { COMING_IN } from "../../scripts/effect-spread/measure";
 
 /**
@@ -22,6 +23,8 @@ export interface StageInk {
    *  frame, and the room free of buttons and words (px on the screen). */
   ink: Box;
   free: Box;
+  /** The same without what shows for a moment alone (held-box.ts). */
+  held: Box;
   /** For each of the canvas's edges: the most of it that had unbroken ink on
    *  it (a share of its length). Any at all is a cut, but for what a skin
    *  throws loose: confetti, a landing's sparks. */
@@ -40,6 +43,7 @@ export const watchInk = (page: Page) =>
       const w = window as any,
         fresh = () => ({
           ink: { left: 1e9, right: -1e9, top: 1e9, bottom: -1e9 },
+          shots: [] as { at: number; ink: Box }[],
           free: undefined as any,
           cut: { left: 0, right: 0, top: 0, bottom: 0 } as any,
           unit: [1e9, -1e9],
@@ -82,11 +86,13 @@ export const watchInk = (page: Page) =>
           unit =
             live.offsetWidth /
             Number(light.getAttribute("viewBox")!.split(" ")[2]);
-        grow(now.ink, ink);
+        const shot = { ...ink };
         grow(
-          now.ink,
+          shot,
           light.querySelector(".stage-light-outer")!.getBoundingClientRect(),
         );
+        grow(now.ink, shot);
+        now.shots.push({ at: performance.now(), ink: shot });
         now.free = freeRoom(live.closest<HTMLElement>(".fit-stage")!);
         now.unit = [Math.min(now.unit[0], unit), Math.max(now.unit[1], unit)];
         now.wide = phase === "open";
@@ -209,14 +215,41 @@ export const watchInk = (page: Page) =>
     { seen: SEEN, comingIn: COMING_IN * 1000 },
   );
 
+/** How far `shots` go to a side for `HELD_S` in all. */
+function heldTo(
+  shots: readonly { at: number; ink: Box }[],
+  side: keyof Box,
+  out: 1 | -1,
+) {
+  const last = shots.length - 1,
+    shown = shots.map(({ at, ink }, n) => ({
+      to: ink[side] * out,
+      // (A frame that came late doesn't count for the wait.)
+      ms: n < last ? Math.min(50, shots[n + 1].at - at) : 0,
+    }));
+  shown.sort((a, b) => b.to - a.to);
+  let ms = 0;
+  const held = shown.find((s) => (ms += s.ms) > HELD_S * 1000);
+  return (held ?? shown.at(-1)!).to * out;
+}
 /** What was seen since it was last read. */
-export const readInk = (page: Page): Promise<StageInk> =>
-  page.evaluate(() => {
+export async function readInk(page: Page): Promise<StageInk> {
+  const { shots, ...seen } = await page.evaluate(() => {
     const w = window as any,
       was = w.__stageInk;
     w.__stageInk = w.__freshInk();
     return was;
   });
+  const held = shots.length
+    ? {
+        left: heldTo(shots, "left", -1),
+        right: heldTo(shots, "right", 1),
+        top: heldTo(shots, "top", -1),
+        bottom: heldTo(shots, "bottom", 1),
+      }
+    : seen.ink;
+  return { ...seen, held };
+}
 /** The edges where more than `share` of the edge had ink in one piece. */
 export const cutEdges = ({ cut }: StageInk, share = 0) =>
   Object.entries(cut).flatMap(([edge, most]) => (most > share ? [edge] : []));

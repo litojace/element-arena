@@ -121,11 +121,21 @@
 }
 /* The light fades out above the name instead of ending in an edge: the light
    alone, never the fighter and what it plays (owner, 1 Jan 2027: a band of
-   the stage's color lay over their feet). */
+   the stage's color lay over their feet). While an entrance or a victory
+   plays the fade eases away, as the stage's camera moves. */
+@property --fit-light-foot {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+.fit-stage > .shop-live-stage:not(.is-frame) > .stage-light {
+  mask-image: linear-gradient(180deg, #000 82%, var(--fit-light-foot));
+  transition: --fit-light-foot 0.2s ease-in-out;
+}
 .fit-stage
-  > .shop-live-stage[data-preview-action="idle"]:not(.is-frame)
+  > .shop-live-stage:not(.is-frame, [data-preview-action="idle"])
   > .stage-light {
-  mask-image: linear-gradient(180deg, #000 82%, transparent);
+  --fit-light-foot: #000;
 }
 .fit-stage > .shop-live-stage.is-frame {
   left: 0;

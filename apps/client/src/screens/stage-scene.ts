@@ -1,6 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "../creature-design";
-import type { StageBox } from "../shop-stage-camera";
+import type { SceneBox } from "../held-box";
 import { sceneSeconds } from "../skins/collection-fx";
 import { ownScene } from "../skins/own-scene";
 import { sceneBox } from "../skins/scene-box";
@@ -10,7 +10,7 @@ import { STILL_PIECE_S } from "../skins/still-piece";
 export interface StageScene {
   action: "entrance" | "victory";
   /** The room it takes, its fighter included (skins/scene-box.ts). */
-  box: StageBox;
+  box: SceneBox;
   /** How long it is (ms), by `clock`: the live stage's own, or the wall's for
    *  a still picture. */
   ms: number;

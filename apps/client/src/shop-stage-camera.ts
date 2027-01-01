@@ -1,3 +1,4 @@
+import type { SceneBox, StageBox } from "./held-box";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { SHOP_PREVIEW } from "./shop-preview-layout";
 
@@ -10,13 +11,6 @@ import { SHOP_PREVIEW } from "./shop-preview-layout";
  * the bottom edge, under an empty sky). One framing for the whole scene.
  */
 
-/** How far something reaches each way from the fighter's middle (rig units). */
-export interface StageBox {
-  left: number;
-  right: number;
-  up: number;
-  down: number;
-}
 /** What a camera looks at, in the framing's units, and how closely. */
 export interface StageCamera {
   zoom: number;
@@ -45,6 +39,9 @@ const FULL_HEIGHT = 320;
 /** Air between a scene and the free room's edge, a share of its short side:
  *  ink on the edge reads as cut. */
 const AIR = 0.04;
+/** The air a scene keeps at the least where what it holds stands in the middle
+ *  and a moment of it goes further to one side. */
+const LEAST_AIR = 0.015;
 
 /** The camera on a fighter at rest: standing in the canvas below the band. */
 export function restCamera(height: number, band = 0): StageCamera {
@@ -72,26 +69,45 @@ function sceneZooms({ free, height, band }: StageShape, box: StageBox) {
     ),
   };
 }
-/** The camera on a scene: its box in the middle of the free room. */
-function sceneCamera(view: StageShape, box: StageBox): StageCamera {
+/** The middle of what a scene holds from `-before` to `after`, moved as far as
+ *  the whole scene needs to stay in a `room` this long (rig units). */
+function middle(
+  held: readonly [before: number, after: number],
+  whole: readonly [before: number, after: number],
+  room: number,
+) {
+  const of = ([before, after]: typeof held) => (after - before) / 2,
+    slack = Math.max(0, (room - whole[0] - whole[1]) / 2);
+  return Math.min(of(whole) + slack, Math.max(of(whole) - slack, of(held)));
+}
+/** The camera on a scene: what it holds in the middle of the free room, and
+ *  all of it inside. */
+function sceneCamera(view: StageShape, box: SceneBox): StageCamera {
   const { across, down } = sceneZooms(view, box),
     zoom = Math.min(across, down),
     { free, height } = view,
-    { x, y, scale, width } = SHOP_PREVIEW;
+    { held } = box,
+    { x, y, scale, width } = SHOP_PREVIEW,
+    wide = free.right - free.left,
+    tall = free.bottom - free.top,
+    air = 2 * LEAST_AIR * Math.min(wide, tall),
+    room = (length: number) => (length - air) / (zoom * scale),
+    middleX = middle(
+      [held.left, held.right],
+      [box.left, box.right],
+      room(wide),
+    ),
+    middleY = middle([held.up, held.down], [box.up, box.down], room(tall));
   return {
     zoom,
     centerX:
-      x +
-      ((box.right - box.left) / 2) * scale -
-      ((free.left + free.right) / 2 - width / 2) / zoom,
+      x + middleX * scale - ((free.left + free.right) / 2 - width / 2) / zoom,
     centerY:
-      y +
-      ((box.down - box.up) / 2) * scale -
-      ((free.top + free.bottom) / 2 - height / 2) / zoom,
+      y + middleY * scale - ((free.top + free.bottom) / 2 - height / 2) / zoom,
   };
 }
 /** The Shop's camera for `scene`, or for a fighter at rest. */
-export const stageCamera = (view: StageShape, scene?: StageBox): StageCamera =>
+export const stageCamera = (view: StageShape, scene?: SceneBox): StageCamera =>
   scene ? sceneCamera(view, scene) : restCamera(view.height, view.band);
 
 /** The camera `t` ms on its way from one framing to another: the fighter goes
@@ -160,17 +176,20 @@ export function stageView(host: Element): StageView | undefined {
   const stage = host.closest(".fit-stage")?.getBoundingClientRect() ?? box;
   return viewWithin(box, stage, stageBands(host));
 }
-type Edges = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
+type ScreenBox = Pick<
+  DOMRect,
+  "left" | "right" | "top" | "bottom" | "width" | "height"
+>;
 /** The view of a canvas at `box` in a stage at `stage` (px on the screen). */
 export function viewWithin(
-  box: Edges,
-  stage: Edges,
+  box: ScreenBox,
+  stage: ScreenBox,
   bands: StageBands,
 ): StageView {
-  const unit = (box.right - box.left) / SHOP_PREVIEW.width;
+  const unit = box.width / SHOP_PREVIEW.width;
   return {
     unit,
-    height: Math.max(1, Math.round((box.bottom - box.top) / unit)),
+    height: Math.max(1, Math.round(box.height / unit)),
     band: bands.rest / unit,
     free: {
       left: (Math.max(box.left, stage.left) - box.left) / unit,
@@ -193,7 +212,7 @@ export interface StagePlace {
  *  stage as it is now. */
 export function stagePlace(
   host: Element,
-  scene?: StageBox,
+  scene?: SceneBox,
 ): StagePlace | undefined {
   const view = stageView(host);
   if (!view) return undefined;

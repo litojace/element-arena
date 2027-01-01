@@ -13,9 +13,11 @@ import { setInsets } from "./ui-measure";
 // floor under a band of color. Each one is shown whole, in the middle of the
 // room its stage has free (shop-stage-camera.ts).
 
-/** How far the middle of what shows may be from the free room's (a share of
+/** How far the middle of what shows, moments aside, may be from the free room's (a share of
  *  it): what a scene throws loose isn't framed. */
 const OFF_CENTER = 0.08;
+/** What comes this near the edge can't go nearer (a share of the room). */
+const AT_EDGE = 0.05;
 /** Ink on an edge in one piece longer than this share of it is a thing cut,
  *  not a loose spark. */
 const LOOSE = 0.05;
@@ -57,15 +59,18 @@ function problems(
   touch: boolean,
   still: boolean,
 ) {
-  const { ink, free, unit, frames } = seen,
+  const { ink, held, free, unit, frames } = seen,
     cut = cutEdges(seen, LOOSE),
     least = LEAST_FIGHTER[touch ? "phone" : "desktop"],
     wrong: string[] = [];
   if (frames < (still ? 1 : 10)) return [`${id}: only ${frames} frames seen`];
   const wide = free.right - free.left,
     tall = free.bottom - free.top,
-    dx = (ink.left + ink.right - free.left - free.right) / 2,
-    dy = (ink.top + ink.bottom - free.top - free.bottom) / 2;
+    dx = (held.left + held.right - free.left - free.right) / 2,
+    dy = (held.top + held.bottom - free.top - free.bottom) / 2,
+    // A moment that reaches the edge keeps what lasts from the middle.
+    off = (by: number, room: number, air: number) =>
+      Math.abs(by) > room * OFF_CENTER && air > room * AT_EDGE;
   if (cut.length) wrong.push(`ink on the ${cut} edge`);
   if (ink.left < free.left || ink.right > free.right)
     wrong.push(
@@ -78,7 +83,8 @@ function problems(
   // (One moment of a scene isn't all of it: its middle is elsewhere.)
   if (
     !still &&
-    (Math.abs(dx) > wide * OFF_CENTER || Math.abs(dy) > tall * OFF_CENTER)
+    (off(dx, wide, dx < 0 ? free.right - ink.right : ink.left - free.left) ||
+      off(dy, tall, dy < 0 ? free.bottom - ink.bottom : ink.top - free.top))
   )
     wrong.push(`${Math.round(dx)}, ${Math.round(dy)} px off the middle`);
   if (unit[1] - unit[0] > 0.005 * unit[0])

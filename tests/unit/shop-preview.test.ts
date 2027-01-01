@@ -145,8 +145,10 @@ vi.mock("../../apps/client/src/skins/collection-fx", () => ({
   drawCollectionAura: vi.fn(),
 }));
 vi.mock("../../apps/client/src/skins/scene-box", () => ({
-  sceneBox: (action: string) =>
-    action === "idle" ? undefined : { left: 120, right: 60, up: 110, down: 40 },
+  sceneBox: (action: string) => {
+    const held = { left: 120, right: 60, up: 110, down: 40 };
+    return action === "idle" ? undefined : { ...held, held };
+  },
 }));
 
 function panel(

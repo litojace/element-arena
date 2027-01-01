@@ -17,6 +17,7 @@ import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { keepRigPartsAsPixels, type RigPixels } from "./animation/rig-raster";
 import { roundStrokeCorners } from "./animation/canvas-corners";
 import { drawCollectionAura } from "./skins/collection-fx";
+import type { SceneBox } from "./held-box";
 import { sceneBox } from "./skins/scene-box";
 import { auraScale as auraSizeFor } from "./aura-size";
 import { liftedViewBox, stageLift } from "./fighter-art";
@@ -58,7 +59,6 @@ import {
   stageCamera,
   stageView,
   STAGE_MOVE_MS,
-  type StageBox,
   type StageCamera,
   type StageView,
 } from "./shop-stage-camera";
@@ -316,7 +316,7 @@ export function mountShopPreview(
   /** The Shop's stage as it is laid out (shop-stage-camera.ts), measured on
    *  resize, and the room its look's entrance or victory takes while it plays. */
   let stage: StageView | undefined;
-  let playing: StageBox | undefined;
+  let playing: SceneBox | undefined;
   /** The framing the camera comes from, and since when: it eases to a scene's
    *  and back (not where the whole stage is moved, holdSize). */
   let easing: { from: StageCamera; since: number } | undefined;

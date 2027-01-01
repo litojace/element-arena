@@ -22,8 +22,13 @@ import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
-import type { StageBox } from "../../apps/client/src/shop-stage-camera";
-import { outlineRecorder, type InkBox } from "./outline";
+import {
+  roundAll,
+  sceneBoxOf,
+  type SceneBox,
+  type StageBox,
+} from "../../apps/client/src/held-box";
+import { outlineRecorder } from "./outline";
 
 export type EffectSlot = "entrance" | "victory";
 type Particle = FxParticle & { age: number };
@@ -172,8 +177,8 @@ function inWholeUnits(widest: Spread): Spread {
   return widest;
 }
 
-/** What a box still counts (fainter than for the spreads: a floor's glow is laid in several faint
- *  ellipses, which show together). */
+/** What a box still counts (fainter than for the spreads: a floor's glow is
+ *  laid in several faint ellipses, which show together). */
 const FAINTEST_LAID = 0.05;
 /** How long a scene may take to come in (seconds). */
 export const COMING_IN = 0.25;
@@ -186,25 +191,27 @@ export const COMING_IN = 0.25;
  * falls in from the sky, before the stage has grown (wide-stage.ts): it comes
  * in over the edge, and the camera doesn't keep an empty sky for it.
  */
-const drawnBox = (
+function drawnBox(
   seconds: number,
   draw: (r: ReturnType<typeof outlineRecorder>, t: number) => void,
-): InkBox => {
-  const box: InkBox = { left: 0, right: 0, up: 0, down: 0 };
+): SceneBox {
+  const frames: StageBox[] = [];
   for (let t = COMING_IN; t < seconds; t += FRAME) {
     const r = outlineRecorder(FAINTEST_LAID);
     draw(r, t);
-    const now = r.box();
-    for (const side of BOX_SIDES) box[side] = Math.max(box[side], now[side]);
+    frames.push(r.box());
   }
-  return box;
-};
-const BOX_SIDES = ["left", "right", "up", "down"] as const;
-const wholeBox = (box: InkBox): StageBox => ({
-  left: Math.ceil(box.left),
-  right: Math.ceil(box.right),
-  up: Math.ceil(box.up),
-  down: Math.ceil(box.down),
+  return sceneBoxOf(frames, FRAME);
+}
+const inWhole = ({ left, right, up, down }: StageBox): StageBox => ({
+  left: Math.ceil(left),
+  right: Math.ceil(right),
+  up: Math.ceil(up),
+  down: Math.ceil(down),
+});
+const wholeBox = (box: SceneBox): SceneBox => ({
+  ...inWhole(box),
+  held: inWhole(box.held),
 });
 export const measureBox = (slot: EffectSlot, id: string) =>
   wholeBox(
@@ -224,17 +231,14 @@ export const measureBox = (slot: EffectSlot, id: string) =>
     ),
   );
 /** The same for a scene skins bring of their own: the widest of theirs. */
-export function measureOwnBox(slot: EffectSlot, id: string): StageBox {
+export function measureOwnBox(slot: EffectSlot, id: string): SceneBox {
   const boxes = (ownScenes(slot).get(id) ?? []).map(({ length, draw }) =>
     drawnBox(length, ({ g }, t) =>
       draw(g as never, g as never, t, MENU_GROUND_FLAT, false),
     ),
   );
-  const most = (side: keyof InkBox) => Math.max(...boxes.map((b) => b[side]));
   return wholeBox({
-    left: most("left"),
-    right: most("right"),
-    up: most("up"),
-    down: most("down"),
+    ...roundAll(boxes),
+    held: roundAll(boxes.map((b) => b.held)),
   });
 }

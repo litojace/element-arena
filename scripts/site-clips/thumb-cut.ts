@@ -38,6 +38,8 @@ const edges = ({ x, y, width, height }: Box) => ({
   right: x + width,
   top: y,
   bottom: y + height,
+  width,
+  height,
 });
 
 /** All the stage shows while the clip's `action` plays (rig units). */

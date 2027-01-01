@@ -1,3 +1,4 @@
+import type { StageBox } from "../../apps/client/src/held-box";
 import { canvasGraphics } from "../../apps/client/src/skins/fx-canvas";
 
 type Point = readonly [x: number, y: number];
@@ -5,12 +6,6 @@ type Point = readonly [x: number, y: number];
 export interface Reach {
   left: number;
   right: number;
-}
-
-/** The box round what is painted: how far it goes each way from the middle. */
-export interface InkBox extends Reach {
-  up: number;
-  down: number;
 }
 
 /** Points on a whole circle. */
@@ -100,7 +95,7 @@ export function outlineRecorder(faintest: number) {
       return reach;
     },
     /** The box round all that is painted. */
-    box(): InkBox {
+    box(): StageBox {
       const box = { left: 0, right: 0, up: 0, down: 0 };
       for (const { lines, pad } of painted)
         for (const line of lines)
