@@ -17,7 +17,8 @@ import {
 } from "../../apps/client/src/story/comic/water/water-clip";
 
 // Water that moves in a comic (docs/story-scenery.md, "Water that moves"):
-// drawings on a sheet, made by scripts/comic-blender/shallows_water.
+// drawings on a sheet, made by scripts/comic-blender/shallows_water, and by
+// street_surge for the current that runs over wet ground.
 
 const FOLDER = join(
   import.meta.dirname,
@@ -264,6 +265,28 @@ describe("the comics' moving water", () => {
         expect(left).toBeLessThan(-1600);
         expect(left + w / mapOf(sheet).scale).toBeGreaterThan(1600);
       }
+  });
+
+  it("has the surge up the street by the time the first Echo wakes", () => {
+    const { panel, water } = WET.find(
+      ({ water }) => water.of === "street-surge",
+    )!;
+    const wakes = panel.actors.flatMap(({ echo, comes }) =>
+      echo ? [(comes as { at: number }).at] : [],
+    );
+    for (const sheet of ["street-surge", "street-surge-low"]) {
+      const [run] = mapOf(sheet).clips;
+      const through = water.lands + run.loopsFrom!;
+      expect(through).toBeGreaterThan(Math.min(...wakes));
+      expect(through - Math.min(...wakes)).toBeLessThan(100);
+      // Its head only ever goes on; then each drawing melts into the next, so
+      // that the current never goes on or off.
+      const heads = run.drawings.filter(({ at }) => at < run.loopsFrom!);
+      heads
+        .slice(1)
+        .forEach(({ left }, i) => expect(left).toBeLessThan(heads[i].left));
+      expect(run.meltsFrom).toBe(run.loopsFrom);
+    }
   });
 
   it("keeps the king out of sight until the splash has gone up", () => {

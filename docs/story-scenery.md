@@ -293,6 +293,12 @@ takes the hour's color (`wash`), since every sheet is in daylight.
 - **Low graphics** gets a smaller sheet with about half the drawings, of the
   same wave. **Reduce motion** gets one drawing that fades in and out.
 
+**Current runs the same way.** `street-surge` (`ch7.roof/surge-coming`) is a
+sheet like the waters': its head runs up the wet street in 0.64 s, then it
+crackles on in a loop of six drawings that melt into each other, so that
+nothing flashes. `scripts/comic-blender/street_surge` draws it and
+`drawn_sheet.py` packs it, as it does the waters.
+
 | Sheet                   | Drawings | Size        | On disk | Decoded |
 | ----------------------- | -------- | ----------- | ------- | ------- |
 | `shallows-breaker`      | 29       | 2048 × 2529 | 821 KB  | 20.7 MB |
