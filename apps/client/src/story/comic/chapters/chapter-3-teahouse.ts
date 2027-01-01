@@ -125,14 +125,14 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               facing: "right",
               turns: [{ at: 2300, facing: "left" }],
               // Left of the garden's copy, whose tail would else pass for Shadopus's.
-              spot: { x: 23.5, bottom: 18, height: 33.5 },
+              spot: { x: 25.5, bottom: 18, height: 33.5 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 10, bottom: 18, height: 37 },
+              spot: { x: 12, bottom: 18, height: 37 },
             },
           ],
           bubbles: [

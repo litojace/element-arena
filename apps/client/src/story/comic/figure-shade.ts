@@ -26,7 +26,7 @@ const FLAT = 0.28;
 /** Flatter up on a thing: a bench's seat or a step is a narrow strip. */
 const FLAT_UP = 0.15;
 /** A page's shape, wide over tall (story.css: 2.4 to 2.6 on every screen). */
-const PAGE_SHAPE = 2.5;
+export const PAGE_SHAPE = 2.5;
 /** From what stands there to its rim, where it is nothing: so many times as
  *  far from its middle. Up on a thing only its faint rim is past the body. */
 const SOFT_EDGE = 1.3,
@@ -70,7 +70,7 @@ export const standOf = (a: ComicActor, share: number): Stand => ({
 });
 
 /** How far right of the picture's middle, in the panel's heights. */
-const across = ({ spot, share, inPicture }: Stand) =>
+export const across = ({ spot, share, inPicture }: Stand) =>
   ((spot.x - 50) / 100) * (inPicture ? FRAME.w / FRAME.h : PAGE_SHAPE * share) +
   ((spot.aside ?? 0) * spot.height) / 100;
 

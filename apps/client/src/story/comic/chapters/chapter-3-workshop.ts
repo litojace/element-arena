@@ -179,9 +179,9 @@ export const CHAPTER_3_BACK_ON: Comic = {
               who: "you",
               pose: "idle",
               facing: "down",
-              // (Its shadow is the page's: toward the room there is, all of it seen.)
-              lamp: 20,
-              spot: { x: 30, bottom: 16, height: 48 },
+              // (Its shadow is the page's: put on askew beside Shadopus's.)
+              crooked: -9,
+              spot: { x: 27, bottom: 16, height: 48 },
             },
             {
               who: "shadopus",

@@ -1,14 +1,17 @@
 /**
- * A shadow a page is about, thrown by a lamp behind its figure
- * (ComicActor.lamp): the figure's own shape, laid along the ground from its
- * feet, away from the lamp, over the soft one everybody has there
- * (figure-shade.ts). Whoever stands in one lamp's light has the same kind
- * (owner, 1 Jan): one color, clearest at the feet, softer and paler toward the
- * head, longer the farther from the lamp.
+ * A shadow with a shape, in the chapter about shadows (owner, 1 Jan): thrown
+ * by the light behind a figure (Backdrop.throws), its own shape laid along the
+ * ground from its feet, away from that light, over the soft one everybody has
+ * there (figure-shade.ts). The light is the place's, so whoever stands on that
+ * ground has the same kind: one color, clearest at the feet, softer and paler
+ * toward the head, longer the farther from the light.
  */
+import type { Backdrop, ThrowingLight } from "./backdrops/backdrop";
 import type { PaintedPose } from "./comic-actors";
-import type { PanelSpot } from "./comic-types";
+import { alwaysSeen, cameraOf, shadeLeft, stillAlpha } from "./comic-timing";
+import type { ComicActor, ComicPanel } from "./comic-types";
 import { el } from "./panel-nodes";
+import { across, PAGE_SHAPE, standOf } from "./figure-shade";
 
 /** How tall a figure is in its picture, px: its shape can be read. */
 const TALL = 320;
@@ -19,12 +22,21 @@ const LENGTH = 0.72;
 /** How far behind the feet's line it starts: under a round foot. */
 const UNDER = 0.05;
 /** The farthest to the side it ever falls, in the figure's heights, and how
- *  far from the lamp (percent of the panel) it falls two thirds of that. */
+ *  far from the light (in the panel's heights) it falls two thirds of that. */
 const FARTHEST = 1.05,
-  ASIDE = 15;
-/** It ends this far over its scene's foot, percent of the panel: its head is
- *  seen whole, with the camera in close too (that takes 2 of them). */
-const OVER_FOOT = 4;
+  ASIDE = 0.375;
+/** It ends this far over its ground's front edge (the scene's foot), and over
+ *  the foot of what the camera shows, percent of the panel: its head is seen
+ *  whole. */
+const OVER_FOOT = 4,
+  OVER_SEEN = 2;
+/** It falls no flatter than so much aside for one toward us: where there is
+ *  little ground in front, it would be a streak. */
+const FLATTEST = 3.3;
+/** It is never cut to less of its length than this by the picture's side. */
+const SHORTEST = 0.6;
+/** What is kept of its picture, once soft: nothing in it is finer. */
+const KEPT = 1 / 2;
 /** Night stone's own shade, as its posts throw it. */
 const TONE = "16, 11, 42";
 /**
@@ -38,9 +50,63 @@ const ALONG = [
   { at: 1, dark: 0.34, soft: 16 },
 ] as const;
 
-/** How far to the side it falls (over 0: right), in the figure's heights. */
-export const shadowLean = (x: number, lamp: number) =>
-  Math.sign(x - lamp) * FARTHEST * (1 - Math.exp(-Math.abs(x - lamp) / ASIDE));
+/**
+ * Whether `a` throws its shape at `place`. Nobody whose feet aren't on that
+ * ground does, nor an Echo, which is only what an old tussle left there.
+ */
+export const throwsShape = (a: ComicActor, { throws, ground }: Backdrop) =>
+  !!throws &&
+  ground !== "none" &&
+  !a.noShadow &&
+  !a.on &&
+  !a.floats &&
+  !a.echo &&
+  !a.layer;
+
+/**
+ * How far to the side it falls (over 0: right), in the figure's heights, from
+ * `x`, in the panel's heights right of its middle.
+ */
+export function shadowLean(x: number, light: ThrowingLight) {
+  if ("lean" in light) return light.lean;
+  const from = x - (light.x / 100 - 0.5) * PAGE_SHAPE;
+  const { farthest = FARTHEST } = light;
+  return Math.sign(from) * farthest * (1 - Math.exp(-Math.abs(from) / ASIDE));
+}
+
+/** A figure of a panel, for its shadow: how high it is with all it wears, and
+ *  how wide each side of its middle, in the panel's heights. */
+interface Thrown {
+  actor: ComicActor;
+  high: number;
+  half: number;
+}
+
+/**
+ * How its shape lies: `lean` to the side and `length` toward us, both in its
+ * own heights. It falls the light's way whatever its length: where the ground
+ * in front or the picture at the side ends too soon, it is a shorter one.
+ */
+function lieOf(
+  { actor, high, half }: Thrown,
+  panel: ComicPanel,
+  light: ThrowingLight,
+) {
+  const { spot } = actor;
+  const seen = alwaysSeen(cameraOf(panel));
+  const ends = Math.max((light.front ?? 0) + OVER_FOOT, seen.foot + OVER_SEEN);
+  const room = (spot.bottom + UNDER * spot.height - ends) / 100;
+  const length = Math.min(LENGTH, Math.max(0, room) / high);
+  const falls = shadowLean(across(standOf(actor, panel.width)), light);
+  const lean = Math.sign(falls) * Math.min(Math.abs(falls), length * FLATTEST);
+  const beside =
+    ((lean < 0 ? spot.x - seen.left : seen.right - spot.x) / 100) *
+      PAGE_SHAPE *
+      panel.width -
+    half;
+  const fits = Math.min(1, Math.max(0, beside) / (Math.abs(lean) * high));
+  return { lean: lean * fits, length: length * Math.max(fits, SHORTEST) };
+}
 
 /** A sheet to draw on, `w` by `h` px. */
 function sheetOf(w: number, h: number) {
@@ -106,15 +172,16 @@ function paintShadow(c: CanvasRenderingContext2D, shape: HTMLCanvasElement) {
 }
 
 /**
- * The shadow of a figure standing at `spot`, by a lamp at `lamp` (percent of
- * the panel's width). All it wears casts it, a tall hat too, and nothing
- * under its feet does: there the shadow begins.
+ * The shadow of `a` in `panel`, by its place's `light`. All it wears casts it,
+ * a tall hat too, and nothing under its feet does: there the shadow begins.
  */
 export function castShadow(
   { canvas, picture, figure }: PaintedPose,
-  spot: PanelSpot,
-  lamp: number,
+  a: ComicActor,
+  panel: ComicPanel,
+  light: ThrowingLight,
 ) {
+  const { spot } = a;
   const wide = picture.right - picture.left,
     tall = figure.bottom - picture.top;
   const perUnit = TALL / tall;
@@ -127,20 +194,48 @@ export function castShadow(
     ROOM * TALL + ((figure.left + figure.right) / 2 - picture.left) * perUnit;
   const foot = spot.bottom + UNDER * spot.height,
     high = (spot.height * tall) / (figure.bottom - figure.top);
-  const length = Math.min(LENGTH, Math.max(0, foot - OVER_FOOT) / high);
+  const { lean, length } = lieOf(
+    {
+      actor: a,
+      high: high / 100,
+      half: ((figure.right - figure.left) / 2 / tall) * (high / 100),
+    },
+    panel,
+    light,
+  );
   const node = el("canvas", "sc-cast", {
     left: `${spot.x}%`,
     bottom: `${foot - ROOM * high}%`,
     height: `${high * (1 + 2 * ROOM)}%`,
-    translate: `${(-100 * middle) / shape.width}% 0`,
+    "--aside": `${(-100 * middle) / shape.width}%`,
     "--feet": `${(100 * (1 + ROOM)) / (1 + 2 * ROOM)}%`,
-    "--lean": shadowLean(spot.x, lamp).toFixed(3),
+    "--lean": lean.toFixed(3),
     "--length": length.toFixed(3),
+    "--crooked": a.crooked === undefined ? undefined : `${a.crooked}deg`,
   });
-  node.width = shape.width;
-  node.height = shape.height;
-  const c = node.getContext("2d");
-  if (c) paintShadow(c, shape);
+  node.width = shape.width * KEPT;
+  node.height = shape.height * KEPT;
+  const painted = sheetOf(shape.width, shape.height);
+  if (painted.c) paintShadow(painted.c, shape);
+  node
+    .getContext("2d")
+    ?.drawImage(painted.canvas, 0, 0, node.width, node.height);
   node.setAttribute("aria-hidden", "true");
   return node;
 }
+
+/** It goes where its figure goes, `moved` px aside, with as much of it left as
+ *  of the soft one at its feet. */
+export function leaveCast(
+  node: HTMLCanvasElement,
+  moved: number,
+  up: number,
+  alpha: number,
+) {
+  node.style.setProperty("--moved", `${moved.toFixed(1)}px`);
+  node.style.opacity = shadeLeft(up, alpha).dark.toFixed(3);
+}
+
+/** As its still has it: where it stands in the end. */
+export const restCast = (node: HTMLCanvasElement, a: ComicActor) =>
+  leaveCast(node, 0, 0, a.into ? 0 : stillAlpha(a));

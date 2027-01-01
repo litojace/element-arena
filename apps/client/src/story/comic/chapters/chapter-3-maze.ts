@@ -148,7 +148,7 @@ export const CHAPTER_3_MAZE: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 10, bottom: 18, height: 37 },
+              spot: { x: 12, bottom: 18, height: 37 },
             },
             {
               who: "shadopus",
@@ -156,7 +156,7 @@ export const CHAPTER_3_MAZE: Comic = {
               facing: "right",
               mood: "focus",
               // Left of the garden's copy, whose tail would else pass for Shadopus's.
-              spot: { x: 23.5, bottom: 18, height: 36 },
+              spot: { x: 25.5, bottom: 18, height: 36 },
             },
             {
               who: "mystowl",

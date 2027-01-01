@@ -62,6 +62,17 @@ export const throughCamera = (
   y: height / 2 + (point.y - height / 2) * shot.zoom + (shot.y / 100) * height,
 });
 
+/** What a camera shows for as long as it moves, percent of the panel: its left,
+ *  its right and its foot. */
+export function alwaysSeen({ from, to }: NonNullable<ComicPanel["camera"]>) {
+  const shots = [from, to];
+  return {
+    left: Math.max(0, ...shots.map((s) => 50 - (50 + s.x) / s.zoom)),
+    right: Math.min(100, ...shots.map((s) => 50 + (50 - s.x) / s.zoom)),
+    foot: Math.max(0, ...shots.map((s) => 50 - (50 - s.y) / s.zoom)),
+  };
+}
+
 /** Ease in and out: gentle at both ends. */
 export const easeInOut = (k: number) => {
   const t = Math.min(1, Math.max(0, k));

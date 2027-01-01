@@ -252,7 +252,9 @@
 :root[data-ui="poster"] .story-comic .sc-cast {
   position: absolute;
   width: auto;
+  translate: calc(var(--aside) + var(--moved, 0px)) 0;
   transform-origin: 50% var(--feet);
+  rotate: var(--crooked, 0deg);
   transform: matrix(
     1,
     0,
