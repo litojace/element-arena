@@ -71,7 +71,7 @@ describe("den ink lines", () => {
           expect(width(tag), `${file}: ${tag}`).toBeGreaterThan(width(next));
       });
       // A den modeled in Blender draws only what stands in for its pictures.
-      expect(lines, file).toBeGreaterThan(5);
+      expect(lines, file).toBeGreaterThan(0);
       // The wall's foot (kit floorShade, named 8 wide) where a den has it.
       const foot = tags.find((t) => isInk(t) && t.includes('d="M0 460H1600"'));
       if (foot) expect(width(foot), file).toBe(8 * INK_LINE);

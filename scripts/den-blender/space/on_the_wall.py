@@ -45,7 +45,8 @@ def door():
     for side in (-1, 1):
         _upright_hazard(s, side * 85, tall)
     hazard(s, -93, 93, tall - 2, tall + 14, -14, 0, P.plain(P.GOLD, worn=0.2), P.plain("#2b2c48", worn=0.1))
-    s.use(P.seam()).box((0, -1, tall / 2), (156, 4, tall - 2), 0)
+    # Deep enough to hide the wall's light strip in the gaps round the leaves.
+    s.use(P.seam()).box((0, -4.3, tall / 2), (168, 8.6, tall - 2), 0)
     for side in (-1, 1):
         s.use(P.hull(2)).box((side * 38, -5, tall / 2), (74, 8, tall - 6), 2)
         s.use(P.hull(0))
@@ -82,7 +83,7 @@ def _upright_hazard(s, x, tall):
 
 
 def keypad():
-    s = on_wall("keypad", 224, 320, 5)
+    s = on_wall("keypad", 211, 320, 5)
     s.use(P.dark_steel()).box((0, -4, 0), (30, 8, 54), 2)
     s.use(P.shining("#7fe8c0", 0.8)).box((0, -8.4, 16), (20, 1.6, 11), 0.6)
     s.use(P.enamel())

@@ -4,8 +4,7 @@ water are placed by where their waterline shows."""
 import math
 
 import comickit  # noqa: F401
-import bpy
-import clouds
+import fair_weather
 import kit
 import numpy as np
 from kinds import GROUND, LITTLE, THING
@@ -174,12 +173,7 @@ def boat():
 
 def cloud():
     """It crosses the window behind the palm: a picture alone, no shade."""
-    clouds.cloud(4, 0, 0, 5.0, 19, 0.55)
-    puff = bpy.context.scene.collection.objects[-1]
-    away = 60.0
-    puff.location = ((CLOUD[0] - MIDDLE) / FOCAL * away, away, EYE + (HORIZON - CLOUD[1]) / FOCAL * away)
-    puff.scale = (0.66,) * 3
-    puff.visible_shadow = puff.visible_diffuse = False
+    fair_weather.cloud(*CLOUD, wide=74, seed=4, many=19, flat=0.58)
 
 
 def build():

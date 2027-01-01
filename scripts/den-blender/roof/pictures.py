@@ -11,7 +11,7 @@ PICTURES = (
     Picture("bolt", AT["bolt"], 1.25, ("bolt",)),
     Picture("neon-cat", AT["neon-cat"], 1.25, ("neon-cat",)),
     Picture("fan", AT["fan"], 1.5, ("fan",)),
-    Picture("balloon", AT["balloon"], 1.5, ("balloon",)),
-    Picture("tomatoes", AT["tomatoes"], 1.4, ("tomatoes",)),
-    Picture("monstera", AT["monstera"], 1.4, ("monstera",)),
+    Picture("balloon", AT["balloon"], 1.5, ("balloon",), reaches=("bottom",)),
+    Picture("tomatoes", AT["tomatoes"], 1.4, ("tomatoes",), reaches=("bottom",)),
+    Picture("monstera", AT["monstera"], 1.4, ("monstera",), reaches=("left",)),
 )

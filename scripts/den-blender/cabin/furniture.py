@@ -185,9 +185,9 @@ def blanket():
 
 
 def cat():
-    """On the seat."""
-    s = Shape("cat", 10)
-    cats.asleep(s, Vector((27, -16, SEAT + 3.5)), P.fur("#e8944a", "#d67f38"), P.fur("#b9602a"), P.fur("#f8e3c2"),
+    """On the seat, curled up between the cushion and the blanket."""
+    s = Shape("cat", 10).move((8, -18, SEAT + 3.5), scale=0.88)
+    cats.asleep(s, Vector((0, 0, 0)), P.fur("#e8944a", "#d67f38"), P.fur("#b9602a"), P.fur("#f8e3c2"),
                 P.fur("#eaa79a"), P.plain("#d9716c", worn=0), P.soot())
     _stand(s, CHAIR)
 

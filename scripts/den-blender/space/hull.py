@@ -77,7 +77,7 @@ def rivets():
 def ribs():
     s = on_wall("ribs", 0, 0, 4)
     for u in RIBS:
-        s.use(P.dark_steel()).box((u, -4, -(HEAD - 4 + FOOT_ROW) / 2), (22, 12, FOOT_ROW - HEAD + 4), 2)
+        s.use(P.dark_steel()).box((u, -4, -(HEAD - 4 + FOOT_ROW) / 2), (22, 13.4, FOOT_ROW - HEAD + 4), 2)
         s.use(P.steel()).box((u, -11, -(HEAD - 4 + FOOT_ROW) / 2), (11, 4, FOOT_ROW - HEAD + 2), 1)
         for row in (160, 262, 352, 424):
             s.use(P.dark_steel()).box((u, -12, -row), (20, 6, 12), 1.2)
@@ -93,7 +93,9 @@ def strip():
     molding("skirting", P.dark_steel(), FOOT_ROW, [(10, -1), (10, 14), (7, 18), (0, 20)])
     s = on_wall("floor-lights", 0, FOOT_ROW - 8, 5, out=10).use(P.shining("#ffd678", 1.1))
     for k in range(-22, 23):
-        s.box((MIDDLE + k * 52, -0.5, 0), (14, 2, 4.4), 1)
+        u = MIDDLE + k * 52
+        if all(abs(u - rib) > 20 for rib in RIBS):
+            s.box((u, -0.5, 0), (14, 2, 4.4), 1)
     kit.stand(s.mesh(), (0, 0, 0), index=LAMP)
 
 
@@ -104,7 +106,7 @@ def pipes():
     s.use(P.steel()).tube([(x0, -14, -PIPE), (x1, -14, -PIPE)], 9, 24)
     s.use(P.black_glass("#232849")).box((MIDDLE, -22, -PIPE), (x1 - x0, 4, 6.4), 0.6)
     s.use(P.plain("#c98a5c", second="#b37648", rough=0.4, metal=0.35)).tube([(x0, -11, -PIPE - 17), (x1, -11, -PIPE - 17)], 5, 18)
-    for u in (-470, -305, -60, 180, 330, 470, 696, 904, 1130, 1270, 1420, 1650, 1850, 2060):
+    for u in _PLACES["pipe"]["straps"]:  # the Lobby's light runs behind them
         s.use(P.dark_steel()).box((u, -12, -PIPE - 9), (17, 26, 38), 2)
         s.use(P.steel())
         for row in (-4, 22):

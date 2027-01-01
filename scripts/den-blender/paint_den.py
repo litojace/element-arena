@@ -7,25 +7,38 @@ import argparse
 import importlib
 import os
 import sys
+from dataclasses import replace
 from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import comickit  # noqa: E402,F401
 import cv2  # noqa: E402
+import fog_brush  # noqa: E402
 import numpy as np  # noqa: E402
+import paint as trail  # noqa: E402
 import paint_scene  # noqa: E402
 from noise import rgb  # noqa: E402
 from PIL import Image  # noqa: E402
 from pictures import wanted  # noqa: E402
+from whole import cut_sides  # noqa: E402
 
-SKIED, PIECE, CLOUDS = "far", "piece", "clouds"  # the brush's names for a picture with the sky behind it, one cut out, a cloud
+SKIED, PIECE = "far", "piece"  # the brush's names for a picture with the sky behind it, and for one cut out
 EDGE = 0.45  # how softly a silhouette ends, in pixels of the kept picture
 DIM_ROWS = 90, 320  # a dimmed top is darkest down to the first of these rows, and gone at the second
+CLOUD = "#b7b7d4", "#f0e8e8", "#fffbf2"  # a cloud's shade, body and light by day, as in the story
 SHADE = "#3a2436"  # the kit's own dark, where things meet (kit.py painted)
 
 
 def brushed(layer, air, how):
     return paint_scene.painted(layer, how, SimpleNamespace(AIR={how: air.ROOM}, SKY=air.SKY, SETTLE={}))
+
+
+def clouded(layer, air, work, name):
+    """A cloud of fog alone, in the story's tones."""
+    clear = replace(air.ROOM, sea=CLOUD, least=0.0, most=0.0)
+    none = np.zeros(layer.shape, np.float32)
+    body, cover = fog_brush.Fog(layer, np.load(os.path.join(work, name + "-light.npy")), None).over(clear, np.zeros((*layer.shape, 3), np.float32), none)
+    return np.dstack([trail.finish(layer, clear, body, none), cover]).astype(np.float32)
 
 
 def dimmed(picture, share, window, scale):
@@ -66,10 +79,14 @@ def shaded(picture, shade, window, scale):
     return np.dstack([picture[..., :3] * mine + rgb(SHADE) * (1 - mine), whole]).astype(np.float32)
 
 
-def kept(layer, picture, air):
+def kept(work, picture, air):
     """A picture painted, at the size it is kept; what shows through it is
     made small together with its color."""
-    out = brushed(layer, air, CLOUDS if picture.clouds else SKIED if picture.whole else PIECE)
+    layer = paint_scene.PanelLayer(work, picture.name)
+    if picture.clouds:
+        out = clouded(layer, air, work, picture.name)
+    else:
+        out = brushed(layer, air, SKIED if picture.whole else PIECE)
     if picture.whole and air.TOP_DIM:
         out = dimmed(out, air.TOP_DIM, layer.meta["window"], layer.scale)
     if not picture.whole and not picture.clouds:
@@ -99,11 +116,16 @@ def main():
         paint_scene.save(out, os.path.join(o.work, "look.png"))
         return
     os.makedirs(o.out, exist_ok=True)
+    cut = []
     for picture in wanted(o.den, o.only):
-        im = kept(paint_scene.PanelLayer(o.work, picture.name), picture, air)
+        im = kept(o.work, picture, air)
         file = os.path.join(o.out, f"den-{o.den}-{picture.name}.webp")
         im.save(file, quality=picture.quality, method=6, alpha_quality=80)
         print(f"{picture.name}: {im.width}x{im.height}, {im.width * im.height / 1e6:.2f} MP, {os.path.getsize(file) / 1024:.0f} KB", flush=True)
+        if not picture.whole:
+            cut += [f"{picture.name} ({side})" for side in cut_sides(im) if side not in picture.reaches]
+    if cut:
+        raise SystemExit(f"{o.den}: cut off by their own pictures: {', '.join(cut)}. Give them room in modeled/{o.den}.json, or name the side in the picture's `reaches`")
 
 
 if __name__ == "__main__":

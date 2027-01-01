@@ -458,8 +458,7 @@ With four fighters the Clubhouse's wall ran up without end (owner, 31 Dec
 owner asked for every den to be remade in Blender, as the story's scenes and
 the courts are. A modeled den is one real room, modeled and lit by scripts,
 painted over with the comic's brush and shipped as pictures like the rest;
-its moving pieces stay live in the Lobby. Done so far: the Clubhouse, the
-Locker Room, the Treehouse and the Dojo.
+its moving pieces stay live in the Lobby. All eight dens are modeled.
 
 - **`scripts/den-blender/`** makes the pictures. `room.py` is the drawing's
   own perspective as a real camera (the eye on the floor lines' vanishing
@@ -501,13 +500,28 @@ Locker Room, the Treehouse and the Dojo.
   the wall lie about 13% under the room's own light, so the top bar's cream
   words, coins and gear read on every den. Measure a new one against the
   Clubhouse's strip.
-- **Built things are straight** (owner, 31 Dec, on the Locker Room: "nét của
-  phòng thay đồ mới cũng bị cong cong quằng quện"): a den's air paints with
-  `wander=0.0`, so walls, posts, boards, tiles, screens and furniture keep
-  the render's own edges. Leaves, bark, rope and cloth get their bends from
-  the model. Lay a ruler line on a post, a beam and a seam at 3x before a
-  new den goes out. The Clubhouse was approved with the brush's wander and
-  keeps it until the owner chooses.
+- **Every den is straight** (owner, 31 Dec 2026: "từ giờ làm DEN thẳng hết
+  nha"; before that, on the Locker Room: "nét của phòng thay đồ mới cũng bị
+  cong cong quằng quện"): each den's `air.py` paints with `wander=0.0`, now
+  and for every den to come, so walls, posts, boards, tiles, screens and
+  furniture keep the render's own edges. Leaves, bark, rope and cloth get
+  their bends from the model. `den-modeled.test.ts` fails on any other
+  wander. Lay a ruler line on a post, a beam and a seam at 3x before a new
+  den goes out.
+- **Every piece is whole:** a picture that moves or stands alone ends inside
+  its box. `paint_den.py` stops, naming the picture and the side, when paint
+  reaches an edge (`whole.py`); a piece that is meant to run on (the Locker
+  Room's door behind its post, a planet's clouds that turn inside a porthole)
+  names that side in its `Picture(reaches=…)`. Nothing meant to be whole goes
+  on that list: give it a wider place in `modeled/<den>.json`.
+- **Clouds are the story's soft fog** (owner, 31 Dec: "nhớ dùng cách vẽ mây
+  này cho toàn bộ truyện và chính game"): `fair_weather.cloud(…)` heaps a few
+  great puffs on one level foot with thin, melting edges, painted by the
+  story's own fog brush (`scripts/comic-blender/fog_brush.py`). By day their
+  shade, body and light are `CLOUD` in `paint_den.py`. At night a cloud is
+  nearly the sky's own colour, with a little moonlight on top, never white
+  unless it is beside the moon; the Rooftop's and the Snow Cabin's skies are
+  clear.
 - **The centerpiece sits on the axis** (owner, 31 Dec, on the Dojo: "bức
   tranh treo ở võ đường thiết kế mới chưa nằm giữa kìa"): what the room is
   built round (an alcove's scroll, a fireplace, a tall tower) has its middle

@@ -4,15 +4,14 @@ on stays with the wall."""
 import math
 
 import comickit  # noqa: F401
-import bpy
-import clouds
+import fair_weather
 import cords
 import kit
 import numpy as np
 from kinds import THING
 from kit import Shape
 from pictures import places
-from room import EYE, FOCAL, HORIZON, MIDDLE, WALL, across, on_wall, up
+from room import WALL, across, on_wall, up
 
 from . import palette as P
 from .window import ROD_ENDS, ROD_OUT
@@ -98,9 +97,4 @@ def flag(colour, u=FLAG_AT):
 
 def cloud():
     """The cloud in the window: far off, in the sun, no shade on anything."""
-    clouds.cloud(3, 0, 0, 5.0, 17, 0.62)
-    puff = bpy.context.scene.collection.objects[-1]
-    away = 60.0
-    puff.location = ((CLOUD[0] - MIDDLE) / FOCAL * away, away, EYE + (HORIZON - CLOUD[1]) / FOCAL * away)
-    puff.scale = (0.72,) * 3
-    puff.visible_shadow = puff.visible_diffuse = False
+    fair_weather.cloud(*CLOUD, wide=76, seed=3, many=17, flat=0.62)

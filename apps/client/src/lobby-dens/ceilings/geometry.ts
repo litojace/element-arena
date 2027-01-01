@@ -11,9 +11,7 @@ import { EYE } from "../tree-roof/geometry";
  * of its picture (the beam along the wall's top, where the picture has it).
  */
 export const CEILING = {
-  cabin: { top: 0, foot: 36 },
   space: { top: 100, foot: 100 },
-  beach: { top: 48, foot: 48 },
 } as const;
 /** The nearest any ceiling is drawn: past the drawing's top edge. */
 export const NEAR = 0.36;

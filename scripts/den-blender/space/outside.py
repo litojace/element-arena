@@ -163,9 +163,9 @@ def ringed():
 
 
 def _moon(name, at, r, seed):
-    co, faces = _ball(160)
+    co, faces = _ball(360)
     tint = _mix(np.tile(_tone("#d9d4dc"), (len(co), 1)), _tone("#b7b0c0"), _fbm(co, 1.8, seed) * 2 + 0.3)
-    for x, z, q in ((-0.35, 0.30, 0.24), (0.30, -0.25, 0.30), (0.42, 0.42, 0.14), (-0.42, -0.42, 0.17), (0.02, 0.10, 0.10)):
+    for x, z, q in ((-0.35, 0.30, 0.24), (0.30, -0.25, 0.30), (0.42, 0.42, 0.14), (-0.42, -0.42, 0.17), (0.02, 0.10, 0.12)):
         far = np.hypot(co[:, 0] - x, co[:, 2] - z) / q
         tint = _mix(tint, _tone("#98909f"), np.where(co[:, 1] < 0, (1 - far) / 0.2, 0))
     _stand(name, at, NEAR, co * r, faces, _day(co, tint, "#2a2a5c", 0.20))

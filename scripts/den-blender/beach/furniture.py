@@ -12,7 +12,7 @@ from kit import TAU, Shape, hue
 from mathutils import Matrix, Vector
 from outlines import star
 from pictures import places
-from room import FOCAL, floor
+from room import FOCAL, MIDDLE, floor
 from rugs import Mat
 from shallows.props import shell
 
@@ -54,7 +54,10 @@ def flame():
     place, unit = TORCH, _unit(TORCH)
     top = TORCH[1] - _PLACES["flame"]["y"]
     for k, (colour, glow, wide, tall, lean, near) in enumerate((("#e4452f", 0.9, 16, 62, 5, 0), ("#f58a2e", 1.2, 11.5, 45, -3, -18), ("#ffd45e", 1.7, 6.5, 28, 2, -31))):
-        s = Shape(f"flame{k}", k).move(scale=unit)
+        # The inner ones stand nearer: back towards the room's axis by what that
+        # would push them off it, so that all three show over the bowl's middle.
+        aside = near * (place[0] - MIDDLE) / FOCAL
+        s = Shape(f"flame{k}", k).move((aside * unit, 0, 0), scale=unit)
         line = [(lean * math.sin(t * 4.4) * t + lean * t * 0.7, near, top - 5 + tall * t) for t in np.linspace(0, 1, 22)]
         thick = [max(0.15, wide * (math.sin(math.pi * min(1, 0.22 + 0.78 * t ** 0.8)) ** 0.9) * (1 - 0.30 * t)) for t in np.linspace(0, 1, 22)]
         s.use(hue(colour, glow=glow, worn=0, vary=0, mottle=0.02, bump=0)).tube(line, thick, 24)
@@ -126,7 +129,7 @@ def bucket_and_spade():
 
 def sand_star():
     unit = _unit(STAR)
-    s = Shape("sand-star", 5).move((0, 0, 2 * unit), (math.pi / 2 * -1 + 0.12, 0, 0.3), unit)
+    s = Shape("sand-star", 5).move(turn=(-math.pi / 2, 0, 0.3), scale=unit)  # flat on the sand
     starfish(s, 24, "#f0884e", "#dd6d3f")
     kit.stand(s.mesh(), (*floor(*STAR), 0), index=THING)
 

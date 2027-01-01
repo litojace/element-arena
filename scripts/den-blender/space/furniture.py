@@ -32,7 +32,7 @@ def cargo():
     for z in (5, 91):
         s.box((0, 42, z), (220, 92, 10), 2)
     for x in (-106, 106):
-        s.box((x, 42, 48), (12, 92, 92), 2)
+        s.box((x, 42, 48), (12, 90, 88), 2)
     s.use(P.hull(1))
     for x in (-52, 52):
         s.box((x, -1.5, 48), (78, 6, 62), 2.5)
@@ -94,7 +94,6 @@ def chair():
     s.use(P.enamel())
     pillow(s, (0, 29, 116), (35, 8, 44), 0.5, 44)
     s.use(P.plain(P.GOLD, worn=0.1))
-    pillow(s, (0, 24.5, 117), (9, 5, 43), 0.5, 28)
     pillow(s, (0, 27, 152), (24, 9, 11), 0.55, 32)
     s.use(P.steel())
     for side in (-1, 1):

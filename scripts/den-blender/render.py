@@ -15,6 +15,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import comickit  # noqa: E402,F401
 import bpy  # noqa: E402
+import fair_weather  # noqa: E402
 import kit  # noqa: E402
 import model  # noqa: E402
 import numpy as np  # noqa: E402
@@ -72,8 +73,11 @@ def main():
         one(o.work, "look", tuple(float(v) for v in o.look.split(",")), o.scale, o)
         return
     from pictures import wanted
-    for picture in wanted(o.den, o.only):
-        show(things, picture.shows, scene.STILL)
+    for picture in sorted(wanted(o.den, o.only), key=lambda p: p.clouds):
+        if picture.clouds:
+            fair_weather.alone()
+        else:
+            show(things, picture.shows, scene.STILL)
         one(o.work, picture.name, picture.window, picture.scale * o.sharp, o)
 
 

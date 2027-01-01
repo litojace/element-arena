@@ -43,7 +43,8 @@ class Picture:
     whole: bool = False  # filled to its edges, the sky behind it
     quality: int = 82
     shade: Shade | None = None
-    clouds: bool = field(default=False)  # a cloud alone, painted as the maps' are
+    clouds: bool = field(default=False)  # a cloud alone (fair_weather.py)
+    reaches: tuple = ()  # the sides it goes on past: a door's hinges, a stem in its soil (whole.py)
 
 
 def wanted(den, only=""):

@@ -85,6 +85,6 @@ def cleaner():
     s.use(P.cloth(P.HOT, "#b92a3c")).slab([(18.6, 38), (32, 43), (18.6, 48.5)], 5.4, 6.6)
     s.use(P.plain("#c9cfe6", worn=0))
     for k in range(26):  # its brush, out to the front
-        a = math.pi * (1.08 + 0.84 * k / 25)
+        a = math.pi * (1.12 + 0.70 * k / 25)
         s.tube([(34 * math.cos(a), 34 * math.sin(a), 4), (41 * math.cos(a), 41 * math.sin(a), 0.6)], 0.7, 5)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)

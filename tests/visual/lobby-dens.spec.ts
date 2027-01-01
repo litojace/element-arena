@@ -15,6 +15,7 @@ import {
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
+import { PALM_TOP } from "../../apps/client/src/lobby-dens/dens/beach";
 import { levelThreshold } from "../../packages/shared/src/journey";
 
 // Dens (docs/lobby-dens.md): the room behind the Lobby's stage, the Den
@@ -1260,7 +1261,7 @@ test("the Beach Hut's palm keeps its trunk still and rustles only its crown; its
   browser,
 }, info) => {
   // The owner (8 Dec): "rung rinh tán cây nhẹ thôi chứ đừng đung đưa nguyên
-  // cái thân cây". The trunk (data-paint="palm") stands in no moving group;
+  // cái thân cây". The trunk stands in the islet's picture, in no moving group;
   // the crown turns a little about the trunk's top, so it never leaves it.
   test.setTimeout(60_000);
   const { context, page, errors } = await openAt(browser, SIZES[2], {
@@ -1269,7 +1270,7 @@ test("the Beach Hut's palm keeps its trunk still and rustles only its crown; its
   });
   try {
     await expect.poll(() => shownDen(page)).toBe("beach");
-    const trunk = page.locator('#lobby-den [data-paint="palm"]');
+    const trunk = page.locator('#lobby-den [data-paint="isle"]');
     const crown = page.locator('#lobby-den [data-paint="crown"]');
     await expect(trunk).toHaveAttribute("href", /./);
     await expect(crown).toHaveAttribute("href", /./);
@@ -1277,56 +1278,56 @@ test("the Beach Hut's palm keeps its trunk still and rustles only its crown; its
       await trunk.evaluate((el) => !!el.closest(".den-m")),
       "the trunk moves",
     ).toBe(false);
-    // The gulls perch on the islet, still (owner, 8 Dec: "đậu ngay ngắn"),
-    // and the crabs crawl slowly, in short steps (den-crawl, 16 s a way).
-    const gulls = page.locator('#lobby-den [data-paint="gulls"]');
-    await expect(gulls).toHaveAttribute("href", /./);
-    expect(
-      await gulls.evaluate((el) => !!el.closest(".den-m")),
-      "the gulls move",
-    ).toBe(false);
+    // The gulls perch on the islet, in the same still picture (owner, 8 Dec:
+    // "đậu ngay ngắn"), and the crab crawls slowly, in short steps
+    // (den-crawl, 16 s a way).
     expect(
       await page.evaluate(() =>
         [...document.querySelectorAll("#lobby-den .den-crawl")].map(
           (el) => getComputedStyle(el).animationDuration,
         ),
       ),
-    ).toEqual(["16s", "16s"]);
+    ).toEqual(["16s"]);
     // Each frame: the crown's animation set to a moment, the rest paused.
     const frame = (ms: number) =>
-      page.evaluate((ms) => {
-        const img = document.querySelector('#lobby-den [data-paint="crown"]')!;
-        const group = img.closest(".den-m")!;
-        for (const a of document.getAnimations()) {
-          a.pause();
-          if ((a.effect as KeyframeEffect).target === group) a.currentTime = ms;
-        }
-        const name = getComputedStyle(group).animationName;
-        // Where the trunk's top (18, -68 in the palm's own units) is on
-        // screen, and where the crown's box has put that same point. The
-        // crown moves as a box of its own (docs/lobby-dens.md, "Moving
-        // pieces, composited"): its drawing, in the palm's units, sits in
-        // the box's <svg>.
-        const palm = document.querySelector('#lobby-den [data-paint="palm"]')!
-          .parentElement as unknown as SVGGraphicsElement;
-        const held = img.parentElement as unknown as SVGGraphicsElement;
-        const at = (m: DOMMatrix) => new DOMPoint(18, -68).matrixTransform(m);
-        const top = at(palm.getScreenCTM()!);
-        const crownAt = held.getScreenCTM()!;
-        const turn = palm.getScreenCTM()!.inverse().multiply(crownAt);
-        const t = (
-          document.querySelector(
-            '#lobby-den [data-paint="palm"]',
-          ) as SVGGraphicsElement
-        ).getBoundingClientRect();
-        const moved = at(crownAt);
-        return {
-          name,
-          drift: Math.hypot(top.x - moved.x, top.y - moved.y),
-          angle: (Math.atan2(turn.b, turn.a) * 180) / Math.PI,
-          trunk: { x: t.x, y: t.y, width: t.width, height: t.height },
-        };
-      }, ms);
+      page.evaluate(
+        ({ ms, x, y }) => {
+          const img = document.querySelector(
+            '#lobby-den [data-paint="crown"]',
+          )!;
+          const group = img.closest(".den-m")!;
+          for (const a of document.getAnimations()) {
+            a.pause();
+            if ((a.effect as KeyframeEffect).target === group)
+              a.currentTime = ms;
+          }
+          const name = getComputedStyle(group).animationName;
+          // Where the trunk's top is on screen, and where the crown's box has
+          // put that same point. The crown moves as a box of its own
+          // (docs/lobby-dens.md, "Moving pieces, composited"): its drawing, in
+          // the den's units, sits in the box's <svg>.
+          const palm = document.querySelector('#lobby-den [data-paint="isle"]')!
+            .parentElement as unknown as SVGGraphicsElement;
+          const held = img.parentElement as unknown as SVGGraphicsElement;
+          const at = (m: DOMMatrix) => new DOMPoint(x, y).matrixTransform(m);
+          const top = at(palm.getScreenCTM()!);
+          const crownAt = held.getScreenCTM()!;
+          const turn = palm.getScreenCTM()!.inverse().multiply(crownAt);
+          const t = (
+            document.querySelector(
+              '#lobby-den [data-paint="isle"]',
+            ) as SVGGraphicsElement
+          ).getBoundingClientRect();
+          const moved = at(crownAt);
+          return {
+            name,
+            drift: Math.hypot(top.x - moved.x, top.y - moved.y),
+            angle: (Math.atan2(turn.b, turn.a) * 180) / Math.PI,
+            trunk: { x: t.x, y: t.y, width: t.width, height: t.height },
+          };
+        },
+        { ms, ...PALM_TOP },
+      );
     const trunks: string[] = [];
     const crowns: Buffer[] = [];
     const angles: number[] = [];
@@ -1922,7 +1923,8 @@ test("every den's birds perch still", async ({ browser }) => {
   // its sleeping owl (and the owl's dream bubbles) never move.
   test.setTimeout(90_000);
   for (const [den, birds] of [
-    ["beach", ['[data-paint="gulls"]']],
+    // The gulls are in the islet's picture.
+    ["beach", ['[data-paint="isle"]']],
     // The Dojo's bird and the owl are in the wall's picture, the bluebird in
     // the window's.
     ["dojo", ['[data-paint="wall"]']],

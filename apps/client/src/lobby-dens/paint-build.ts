@@ -34,7 +34,7 @@ function modeledPictures(id: DenId): Record<string, string> {
   );
 }
 /** Dens under the open sky: no shadows cast on it (paint-kit autoPaint). */
-const OUTDOOR = new Set<string>(["roof"]);
+const OUTDOOR = new Set<string>();
 
 /** The baked pictures' URLs put in their slots (kit.ts paintSlot). */
 const withPaint = (art: string, urls: Record<string, string>) =>

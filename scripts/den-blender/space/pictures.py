@@ -10,7 +10,7 @@ PICTURES = (
     Picture("wall", AT["wall"], 1.25, ("deck",), True, 84),
     Picture("floor", AT["floor"], 0.85, ("deck",), True, 80),
     Picture("world", AT["world"], 1.4, ("world",)),
-    Picture("clouds", AT["clouds"], 1.2, ("clouds",)),
+    Picture("clouds", AT["clouds"], 1.2, ("clouds",), reaches=("left", "right")),
     Picture("ringed", AT["ringed"], 1.5, ("ringed",)),
     Picture("moon", AT["moon"], 1.5, ("moon",)),
     Picture("robot", AT["robot"], 1.5, ("robot",)),

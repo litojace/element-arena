@@ -2,8 +2,7 @@
 import math
 
 import comickit  # noqa: F401
-import bpy
-import clouds
+import fair_weather
 import kit
 import numpy as np
 from birds import songbird
@@ -63,12 +62,7 @@ def bird():
 
 def cloud():
     """It drifts behind the sash: a picture alone, no shade on anything."""
-    clouds.cloud(3, 0, 0, 5.0, 17, 0.62)
-    puff = bpy.context.scene.collection.objects[-1]
-    away = 60.0
-    puff.location = ((CLOUD[0] - MIDDLE) / FOCAL * away, away, EYE + (HORIZON - CLOUD[1]) / FOCAL * away)
-    puff.scale = (0.62,) * 3
-    puff.visible_shadow = puff.visible_diffuse = False
+    fair_weather.cloud(*CLOUD, wide=68, seed=3, many=17, flat=0.62)
 
 
 def build():

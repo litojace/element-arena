@@ -43,6 +43,7 @@ class Air:
     under: float = 0.22
     west: tuple = ()  # night still lies in the west: until x, day from x, what it leaves of each colour
     sea: tuple = ()  # a sea of cloud: its shade, its body and its light
+    hued: float = 0.0  # how much of a colored light's own hue that sea keeps
     melt: tuple = ()  # the rows over which the ground's far edge melts away
     wander: float = 1.0  # how far the brush strays; 0 where walls and rails are straight
 
@@ -59,6 +60,7 @@ class Sky:
     veil: str = "#ffffff"
     stars: int = 0  # how many
     stars_from: float = 0.0  # the row they begin at
+    drift: float = 70.0  # how far, in rows, its colours wander up and down
     veils: float = 0.38  # how thick the long thin veils of cloud are
     west: tuple = ()  # another sky in the west: until x, all this one from x, that sky
 
@@ -227,7 +229,7 @@ def paint_sky(layer, sky):
     rows = np.arange(h, dtype=F) / layer.scale + r0
     cols = np.arange(w, dtype=F) / layer.scale + x0
     at = np.linspace(0, sky.bottom, len(sky.colours))
-    down = rows[:, None] + (layer.cloudy(420, 91, 4) - 0.5) * 70
+    down = rows[:, None] + (layer.cloudy(420, 91, 4) - 0.5) * sky.drift
     img = np.stack([np.interp(down, at, [rgb(c)[i] for c in sky.colours]) for i in range(3)], -1).astype(F)
     # long thin veils of cloud, high up
     veil = fbm((h, w), (h / layer.scale / 26, w / layer.scale / 420), 93, 5)

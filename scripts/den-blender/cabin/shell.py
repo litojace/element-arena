@@ -24,11 +24,11 @@ FRONT = 3.6
 
 
 def _log(s, x0, x1, row, seed):
-    """Peeled by hand: nearly straight, nearly round."""
+    """Peeled by hand, and laid straight: a wall is built."""
     xs = np.linspace(x0, x1, max(8, round((x1 - x0) / 0.12)))
     wander = lambda x, k: noise.noise((x * 0.55 + seed * 7.3, k, 0))
-    line = [(x, CORE + 0.010 * wander(x, 3), up(row) + 0.010 * wander(x, 1)) for x in xs]
-    s.tube(line, [ROUND * UNIT * (1 + 0.05 * wander(x * 1.7, 5)) for x in xs], 26)
+    line = [(x, CORE + 0.002 * wander(x, 3), up(row) + 0.002 * wander(x, 1)) for x in xs]
+    s.tube(line, [ROUND * UNIT * (1 + 0.008 * wander(x * 1.7, 5)) for x in xs], 26)
 
 
 def _knot(s, u, row, big):
@@ -55,7 +55,7 @@ def wall():
         cut = PANE["y0"] - 4 < row < PANE["y1"] + 4
         for x0, x1 in (((-SIDE, left), (right, SIDE)) if cut else ((-SIDE, SIDE),)):
             xs = np.linspace(x0, x1, max(6, round((x1 - x0) / 0.10)))
-            rim = lambda x, side: up(row) + side * (4.6 + 1.2 * noise.noise((x * 3, k * 5.0, side))) * UNIT
+            rim = lambda x, side: up(row) + side * (4.6 + 0.3 * noise.noise((x * 3, k * 5.0, side))) * UNIT
             s.sheet([[(x, WALL + 0.055, rim(x, side)) for x in xs] for side in (-1, 1)])
     s.use(P.dark())
     foot, head = up(470), up(40)
@@ -77,7 +77,7 @@ def ceiling():
     for k, (y, r) in enumerate(CROSS_LOGS):
         s = Shape(f"cross-log{k}", k).use(P.cross_log())
         xs = np.linspace(-SIDE, SIDE, 120)
-        s.tube([(x, y, CEILING - r + 0.012 + 0.012 * noise.noise((x * 0.5, k * 9.0, 0))) for x in xs], [r * (1 + 0.05 * noise.noise((x * 0.9, k * 4.0, 2))) for x in xs], 32)
+        s.tube([(x, y, CEILING - r + 0.012 + 0.003 * noise.noise((x * 0.5, k * 9.0, 0))) for x in xs], [r * (1 + 0.01 * noise.noise((x * 0.9, k * 4.0, 2))) for x in xs], 32)
         s.use(P.dark())
         for i in range(-5, 6):
             s.ball((i * 1.95 + 0.6 * (k % 2), y - r * 0.80, CEILING - r * 1.25), 0.036, (1, 0.5, 1), 3)
@@ -88,7 +88,7 @@ def skirting():
     """A half log along the wall's foot."""
     s = Shape("skirting", 6).use(P.dark())
     xs = np.linspace(-SIDE, SIDE, 90)
-    s.tube([(x, WALL - 0.055, 0.045) for x in xs], [0.060 * (1 + 0.05 * math.sin(x * 2.1)) for x in xs], 18)
+    s.tube([(x, WALL - 0.055, 0.045) for x in xs], 0.060, 18)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 

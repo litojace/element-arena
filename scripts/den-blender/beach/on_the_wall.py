@@ -13,7 +13,7 @@ from kinds import THING
 from kit import TAU, hue
 from outlines import disc, frame, soft_rect, star, turned
 from pictures import places
-from room import on_wall, pin
+from room import MIDDLE, on_wall, pin
 from shallows.props import shell
 
 from . import palette as P
@@ -130,14 +130,14 @@ def _starfish():
 
 
 # ---- the middle
-DOODLE = (590.0, 196.0)
+DOODLE = (float(MIDDLE), 178.0)  # the room's centerpiece: on its axis, clear over a lone fighter
 
 
 def doodle():
     """A child's sun over a wave, in a driftwood frame, a hibiscus in its
     corner."""
     s = on_wall("doodle", *DOODLE, 6, out=1)
-    pin(s, *DOODLE, 1, 0.05)
+    pin(s, *DOODLE, 1)
     w, h = 104.0, 88.0
     frame(s, w, h, 11, 7, P.frame_wood())
     s.use(P.plain(P.PAPER, worn=0)).box((0, -1.5, 0), (w - 20, 2, h - 20), 0.2)
@@ -175,7 +175,7 @@ def doodle():
         f.ball((6.5 + d[0], -14 + d[1], 6 + d[2]), 1.25, n=2)
     kit.stand(f.mesh(), (0, 0, 0), index=THING)
     s = on_wall("doodle-peg", 0, 0)
-    peg(s, DOODLE[0] - 3, DOODLE[1] - 62, 5)
+    peg(s, DOODLE[0], DOODLE[1] - 62, 5)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
@@ -244,18 +244,21 @@ def ukulele():
 
 # ---- the life ring
 RING, RING_R = (1246.0, 224.0), (50.0, 17.0)
-RING_PEG = 142.0
+RING_PEG, RING_OUT = 142.0, 17.0
 
 
 def ring_peg():
-    s = on_wall("ring-peg", 0, 0)
-    peg(s, RING[0], RING_PEG, 22)
+    """Right behind the rope that hangs on it: as far out as the ring is, so
+    that both show in one place."""
+    s = on_wall("ring-peg", RING[0], RING_PEG, out=RING_OUT).use(P.driftwood())
+    s.tube([(0, RING_OUT, 0), (0, -7, 0.5)], [2.6, 3.0], 12)
+    s.ball((0, -8.5, 0.8), 5.2, (1, 0.75, 1), 3)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
 def ring():
     """It rocks on its peg, a picture alone."""
-    s = on_wall("life-ring", *RING, 15, out=17)
+    s = on_wall("life-ring", *RING, 15, out=RING_OUT)
     big, thin = RING_R
     way = lambda a: (math.cos(a), math.sin(a))
     for k in range(8):
@@ -272,7 +275,7 @@ def ring():
         b0, b1 = a, a + TAU / 4
         s.tube([((big + thin + 2.5 + 5 * math.sin(math.pi * t)) * way(b0 + (b1 - b0) * t)[0], 0, (big + thin + 2.5 + 5 * math.sin(math.pi * t)) * way(b0 + (b1 - b0) * t)[1]) for t in np.linspace(0, 1, 16)], 1.8, 7)
     lift = RING[1] - RING_PEG
-    s.tube([(-26, 0, big + 6), (-9, -1, lift + 1), (0, -2, lift + 5.5), (9, -1, lift + 1), (26, 0, big + 6)], 2.0, 8)
+    s.tube(through([(-26, 0, big + 6), (-9, -1, lift + 1), (0, -2, lift + 5.5), (9, -1, lift + 1), (26, 0, big + 6)]), 2.0, 10)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
@@ -298,10 +301,11 @@ def mask():
     s = on_wall("mask", 1862, 222, 17, out=4)
     rim = soft_rect(66, 38, 0, 0, 15)
     s.use(P.plain("#d63a47", worn=0.1, rough=0.45)).slab(rim, -13, -2)
-    s.tube([(x, -12.5, z) for x, z in rim + rim[:1]], 3.0, 10)
+    s.tube([(x, -12.5, z) for x, z in rim + rim[:2]], 3.0, 10)
     s.use(P.plain("#8fcfe6", rough=0.1, glow=0.10, worn=0)).slab(soft_rect(54, 27, 0, 0, 11), -13.8, -12)
     s.use(P.plain("#ffffff", worn=0, glow=0.3)).tube([(-20, -14.2, 1), (-14, -14.2, 8)], 1.5, 8)
-    s.use(P.plain("#3a3f49", worn=0)).tube([(-33, -4, 4), (-22, -3, 38), (0, -5, 52), (22, -3, 38), (33, -4, 4)], 2.4, 8)
+    s.use(P.plain("#3a3f49", worn=0)).tube(through([(-33, -4, 4), (-22, -3, 38), (0, -5, 52), (22, -3, 38), (33, -4, 4)]), 2.4, 10)
+    s.tube([(28, -5, 24), (51, -9, 20)], 2.0, 8).tube([(50.4, -9, 16.5), (50.3, -9, 23.5)], 5.6, 16)  # what holds the snorkel to it
     s.use(P.plain(P.GOLD, worn=0.1, rough=0.45)).tube([tuple(p) for p in through([(37, -9, -34), (46, -9, -42), (52, -9, -30), (51, -9, 0), (50, -9, 34)], 8)], 4.2, 12)
     s.use(P.plain("#d63a47", worn=0)).tube([(50, -9, 24), (49.9, -9, 36)], 4.6, 12)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)

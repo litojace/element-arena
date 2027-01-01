@@ -100,7 +100,8 @@ def board(name, place, away=AWAY):
 
 
 BOLT = ((110, 18), (70, 74), (104, 74), (90, 120), (140, 56), (106, 56), (120, 18))
-CAT_FACE = ((1806, 282), (1805, 236), (1813, 205), (1834, 226), (1858, 226), (1879, 205), (1887, 236), (1886, 282), (1866, 289), (1846, 291), (1826, 289), (1806, 282))
+CAT_FACE = ((1807, 276), (1805, 238), (1813, 205), (1834, 226), (1858, 226), (1879, 205), (1887, 238), (1885, 276), (1874, 285), (1858, 290),
+            (1846, 291), (1834, 290), (1818, 285), (1807, 276))
 
 
 def _bolt_line():
@@ -110,8 +111,10 @@ def _bolt_line():
 
 
 def _cat_lines():
-    """Face, two smiling eyes, a mouth: (colour, points) each."""
-    up = lambda points: [(u, -v) for u, v in points]
+    """Face, two smiling eyes, a mouth, in the middle of their sign and clear of
+    its frame: (colour, points) each."""
+    x, y = (CAT["x0"] + CAT["x1"]) / 2, (CAT["y0"] + CAT["y1"]) / 2
+    up = lambda points: [(x + (u - 1846) * 0.84, -(y + (v - 248) * 0.84)) for u, v in points]
     arc = lambda x, y, r, way: [(x + r * math.cos(a), y - way * r * 0.8 * math.sin(a)) for a in np.linspace(0.15, math.pi - 0.15, 10)]
     return [("face", up(CAT_FACE)), ("face", up(arc(1830, 258, 7, 1))), ("face", up(arc(1862, 258, 7, 1))),
             ("mouth", up(arc(1841, 268, 5, -1))), ("mouth", up(arc(1851, 268, 5, -1)))]

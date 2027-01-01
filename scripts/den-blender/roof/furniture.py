@@ -129,6 +129,13 @@ def on_the_bench():
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
+def _balloon_at(t, wide=26.0, widest=0.6):
+    """Half its width at t of its height: a round head over a long taper."""
+    if t > widest:
+        return wide * math.sqrt(max(1 - ((t - widest) / (1 - widest)) ** 2, 0))
+    return wide * math.cos((widest - t) / widest * math.pi / 2) ** 0.8
+
+
 def balloon():
     """A heart's red, tied to the bench's arm; it sways about its knot."""
     u, foot = BALLOON["x"] + BALLOON["w"] / 2, BALLOON["y"] + BALLOON["h"]
@@ -137,8 +144,7 @@ def balloon():
     s.use(P.cloth("#efe6d6")).tube([(3.2 * math.sin(t * 9) * (1 - t) * t * 3, 0, z0 + (z1 - z0) * t) for t in np.linspace(0, 1, 40)], 0.75, 6)
     s.ball((0, 0, z0), 1.6, n=2)
     red = P.plain(P.HOT, second="#c42c40", rough=0.18, worn=0)
-    q = np.linspace(0, 1, 30)
-    s.use(red).lathe([(26 * math.sin(math.pi * t ** 0.78) ** 0.72 + 0.2, z1 + 66 * t) for t in q], 48)
+    s.use(red).lathe([(_balloon_at(t) + 0.2, z1 + 66 * t) for t in np.linspace(0, 1, 36)], 48)
     s.lathe([(4.5, z1 - 5), (0.8, z1 + 1)], 16)
     s.use(P.plain("#ffd9dc", worn=0, rough=0.2)).ball((-11, -19.5, z1 + 47), 4, (0.8, 0.35, 1.5), 3)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)

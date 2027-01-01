@@ -32,7 +32,7 @@ def frame():
     s.box((0, -8, -(FOOT + 7)), (2 * HALF + 2 * bar + 18, 42, 13), 2.6)
     s.box((0, -8, -(FOOT + 19)), (2 * HALF + 2 * bar, 24, 12), 2.2)
     s.box((0, 2, -(TOP + FOOT) / 2), (6, 7, FOOT - TOP), 1.2)
-    s.box((0, 2, -(TOP + 0.47 * (FOOT - TOP))), (2 * HALF, 7, 6), 1.2)
+    s.box((0, 2.8, -(TOP + 0.47 * (FOOT - TOP))), (2 * HALF, 7, 6), 1.2)  # let into the upright: never in one plane with it
     snow = P.snow()
     for side in (-1, 1):  # drifted into the corners of the lower panes
         for foot, big in ((FOOT, 1.0), (TOP + 0.47 * (FOOT - TOP) - 3, 0.55)):

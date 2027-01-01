@@ -16,7 +16,8 @@ from .bamboo import lashing, pole
 from .shell import OPENING, POST
 from .thatch import blade, fringe
 
-HOOD = places("beach")["hood"]
+_PLACES = places("beach")
+HOOD = _PLACES["hood"]
 X0, X1, TOP, SILL = OPENING["x0"], OPENING["x1"], OPENING["y0"], OPENING["y1"]
 EAVES, OUT = 166.0, 46.0          # the hood's lower edge: its row, how far out
 SHELF = 40.0                      # how deep the sill is
@@ -72,17 +73,17 @@ def hood():
 
 
 def tuft():
-    """One of the fringe's bunches: the Lobby hangs it all along the hood,
-    where each stirs on its own."""
-    s = on_wall("tuft", 0, 0, 7)
-    x = HOOD["x0"] + 4
-    wide = (HOOD["x1"] - HOOD["x0"] - 8) / HOOD["tufts"]
-    for k in range(46):
+    """One of the fringe's bunches, in the middle of its picture: the Lobby
+    hangs it all along the hood's edge, where each stirs on its own."""
+    picture, edge = _PLACES["pictures"]["tuft"], HOOD["edge"]
+    s = on_wall("tuft", picture["x"] + picture["w"] / 2, edge["y"], 7, out=OUT)
+    half = (edge["x1"] - edge["x0"]) / HOOD["tufts"] / 2
+    for k in range(50):
         q = s.rnd.random()
-        u = x + 2.5 + (wide - 5) * q
-        down = 25 + 9 * math.sin(math.pi * q) + s.rnd.uniform(-4, 3)
-        blade(s, (u, -OUT - 3 - 0.06 * k, -EAVES + 2), (u + s.rnd.uniform(-3, 3), -OUT - 5 - 0.06 * k, -EAVES - down), 5.2, (0, -1, 0))
-    s.use(P.rope()).tube([(u, -OUT - 7, -EAVES + 0.5) for u in np.linspace(x + 1, x + wide - 1, 12)], 1.7, 8)
+        u = (half - 1.5) * (2 * q - 1)
+        down = 26 + 9 * math.sin(math.pi * q) + s.rnd.uniform(-4, 3)
+        blade(s, (u, -3 - 0.06 * k, 2), (u + s.rnd.uniform(-3, 3), -5 - 0.06 * k, -down), 5.2, (0, -1, 0))
+    s.use(P.rope()).tube([(u, -7, 0.5) for u in np.linspace(-half, half, 12)], 1.7, 8)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
