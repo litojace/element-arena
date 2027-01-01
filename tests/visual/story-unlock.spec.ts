@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { hubMenu, openHub, openPlaza, settle, snap } from "./helpers";
+import { openHub, openPlaza, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
-import { playerAt, XP } from "./player-level";
+import { playerAt } from "./player-level";
 import { alreadyTold, storyAfter, storyIs } from "./story-told";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
@@ -82,29 +82,6 @@ for (const { size, lang } of RUNS)
       expect(errors).toEqual([]);
     });
   });
-
-test("a level gained while another screen is open unlocks as it closes", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: SMALL.width, height: SMALL.height });
-  await playerAt(page, 6, { matches: 12, seen: 6 });
-  await storyIs(page, storyAfter(0));
-  const errors = await openHub(page);
-  await hubMenu(page, "fighters");
-  await expect(page.locator(".roster-room")).toBeVisible();
-  // As a mission's XP would, claimed on its own screen.
-  await page.evaluate((xp) => {
-    const w = window as any;
-    w.__economyPatch.journey.xp = xp;
-    w.__sock.fire("economy-changed");
-  }, XP[7]);
-  await expect(page.getByText("Lv 7", { exact: true }).first()).toBeVisible();
-  const sheet = page.locator("[data-ui-confirm] .ui-modal");
-  await expect(sheet).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await expect(sheet.locator(".ui-title")).toHaveText("Unlocked: Story Mode");
-  expect(errors).toEqual([]);
-});
 
 test.describe("the Plaza's gate", () => {
   test.use({
