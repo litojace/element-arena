@@ -4,6 +4,7 @@
  * listed for every chapter in story-comic-calm.test.ts.
  */
 import { expect, it } from "vitest";
+import { iceAt } from "../../apps/client/src/story/comic/chapters/chapter-2-waters";
 import { comicById } from "../../apps/client/src/story/comic/comics";
 
 it("shows the wave before the ice it turns into, with Reduce motion too", () => {
@@ -19,8 +20,8 @@ it("shows the wave before the ice it turns into, with Reduce motion too", () => 
 it("freezes the wave where it stands, at its full height", () => {
   const [page] = comicById("ch2.slide")!.pages;
   const { waters, props } = page.panels[0];
-  const [{ x, bottom, lands, stops }] = waters!;
+  const [{ x, bottom, size = 1, lands, stops }] = waters!;
   const [ice] = props!;
-  expect([ice.spot.x, ice.spot.bottom]).toEqual([x, bottom]);
+  expect(ice.spot).toEqual(iceAt({ x, bottom, size }).spot);
   expect([lands, stops]).toEqual([ice.at, ice.at]);
 });
