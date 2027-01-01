@@ -2,8 +2,8 @@
 ice, slate, and pines gone dark with the cold."""
 
 # The open snow: its body, what the sun falls on, the blue lee of a drift.
-SNOW, SNOW_LIT, SNOW_LEE = "#b5c5cf", "#dbe1de", "#90a9c2"
-TROD, TROD_DEEP = "#b0b4b9", "#8f9cae"   # where feet have packed it
+SNOW, SNOW_LIT, SNOW_LEE = "#b4c4d2", "#dae0e0", "#90a9c2"
+TROD, TROD_DEEP = "#acb4bf", "#8c9ab0"   # where feet have packed it
 CAP, CAP_SHADE = "#e3e9f2", "#9db4d8"    # snow lying on a thing
 
 # The lake, from its rim to its middle, and what lies in it.

@@ -154,16 +154,16 @@ def field(x, y, layout, up, dressed):
     up = up + (broad - 0.5) * 3.0 + (mid - 0.5) * 1.4
     lit, lee, high, at = drifts(x, y, layout)
     up = up + high
-    colour = mix(rgb(P.SNOW), rgb(P.SNOW_LIT), 0.35 * smooth(0.36, 0.64, broad * 0.65 + mid * 0.35))
-    colour = mix(mix(colour, rgb(P.SNOW_LIT), np.clip(lit * 0.42, 0, 1)), rgb(P.SNOW_LEE), lee * 0.34)
+    colour = mix(rgb(P.SNOW), rgb(P.SNOW_LIT), 0.55 * smooth(0.36, 0.64, broad * 0.65 + mid * 0.35))
+    colour = mix(mix(colour, rgb(P.SNOW_LIT), np.clip(lit * 0.66, 0, 1)), rgb(P.SNOW_LEE), lee * 0.50)
     # The wind's small marks run along the drifts, here and there.
     small = ripples(at + (fine - 0.5) * 11, 21.0, 0.78)
     # They break off and begin again: short scales, never long rings.
     here = smooth(0.50, 0.66, noise(x, y, 120, 17)) * smooth(0.38, 0.58, noise(x, y, 40, 18, 3)) * (1 - 0.7 * lee)
-    colour = colour * (1 + here * (0.030 * smooth(0.55, 0.95, small) - 0.034 * smooth(0.30, 0.0, small)))[..., None]
-    up = up + small * here * 0.4
+    colour = colour * (1 + here * (0.055 * smooth(0.55, 0.95, small) - 0.060 * smooth(0.30, 0.0, small)))[..., None]
+    up = up + small * here * 0.7
     packed, feet = trodden(x, y)
-    colour = mix(colour, rgb(P.TROD), packed * 0.60)
+    colour = mix(colour, rgb(P.TROD), packed * 0.44)
     colour = mix(colour, rgb(P.TROD_DEEP), feet * 0.42)
     up = up - packed * 1.4 - feet * 1.0
     bank = smooth(3, 14, ploughed(x, y))

@@ -26,6 +26,7 @@ def stand_round(layout, part):
     beyond.build()
     peaks.build()
     finds.grass()
+    finds.clods(layout)
     lamps.kindle()
     if part == "dress":
         lake.ice(layout["hazards"])

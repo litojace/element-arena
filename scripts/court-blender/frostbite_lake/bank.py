@@ -9,8 +9,8 @@ import numpy as np
 from kinds import LAMP, THING
 from kit import Shape
 
+from . import ground, skins, snow
 from . import palette as P
-from . import skins, snow
 from .ground import on
 
 LAMPS = 120, 610, 1100, 1490
@@ -43,7 +43,7 @@ def lamp_post(x):
     for sx in (-1, 1):
         for sy in (-1, 1):
             s.tube([(0.19 + sx * 0.045, sy * 0.045, 0.41), (0.19 + sx * 0.045, sy * 0.045, 0.58)], 0.006, 5)
-    standing(s, x, LAMP_Y, thick=0.050, level=0.7, from_up=52, seed=x % 9)
+    standing(s, x, LAMP_Y, thick=0.036, fine=0.006, level=0.7, from_up=ground.BANK + 52, seed=x % 9)
     glass = Shape("lamp-light", x)
     glass.use(skins.skin(P.GLOW, worn=0, mottle=0.02, glow=1.5, crease=0)).box((0.19, 0, 0.492), (0.080, 0.080, 0.150), 0.008)
     kit.stand(glass.mesh(), on(x, LAMP_Y), index=LAMP)
@@ -95,7 +95,7 @@ def sled():
     for k in range(4):
         s.box((-0.03, -0.108 + k * 0.072, 0.118), (0.60, 0.062, 0.020), 0.005)
     s.use(skins.skin("#8f7d63", worn=0)).tube([(0.335, -0.11, 0.17), (0.44, -0.16, 0.02), (0.56, -0.10, 0.012), (0.60, 0.02, 0.012), (0.47, 0.08, 0.02), (0.335, 0.11, 0.17)], 0.007, 6)
-    standing(s, *SLED, 1.0, 0.18, thick=0.022, level=0.8, from_up=7)
+    standing(s, *SLED, 1.0, 0.18, thick=0.022, fine=0.006, level=0.8, from_up=ground.BANK + 7)
 
 
 def _windows(s, at, wide, tall, y):

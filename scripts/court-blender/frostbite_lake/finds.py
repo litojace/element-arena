@@ -67,6 +67,22 @@ def reeds(hazards):
     kit.stand(s.mesh(), (0, 0, 0), index=GRASS)
 
 
+def clods(layout):
+    """Lumps the wind broke off the crests, each in its own small shade."""
+    r, s = np.random.default_rng(99), kit.Shape("clods")
+    s.use(skins.snow())
+    keep = [(o["x"] + o["w"] / 2, o["y"] + o["h"] / 2, 85) for o in layout["cover"]] + [(h["x"], h["y"], h["radius"] + 45) for h in layout["hazards"]]
+    for _ in range(26):
+        cx, cy = float(r.uniform(30, 1570)), float(r.uniform(45, 880))
+        if any(math.hypot(cx - a, cy - b) < free for a, b, free in keep):
+            continue
+        for k in range(int(r.integers(1, 4))):
+            big = float(r.uniform(0.030, 0.055)) * (1 - 0.25 * k)
+            x, y, z = on(cx + k * float(r.uniform(5, 9)), cy + float(r.uniform(-4, 4)))
+            s.ball((x, y, z + big * -0.05), big, (1.4, 1, 0.55), 2, 0.5)
+    kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
+
+
 def cones(cover):
     """Fallen from the two stands of pine."""
     r, s = np.random.default_rng(97), kit.Shape("cones")
