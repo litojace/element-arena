@@ -46,8 +46,21 @@ Loudest 50 ms in a phone's range at the default sliders; a place's too:
 | A bubble's pop         | −26 dB, for 0.04 s     | Down 8 dB                  |
 | A place                | −49 to −41 dB          |                            |
 
-- **The Hum and the sour note** (21 Dec) **and the "mm"** (22 Dec) keep the level and the pitch the owner chose by ear.
+- **The Hum and the sour note** (21 Dec) **and the "mm"** (22 Dec) keep the level and the pitch the owner chose by ear; who hums them is new (1 Jan, "The voices", below).
 - **A place** holds no animal but the crickets, and is silent most of the time ("The place behind a page", below). Its level is one number, `PLACE_LEVEL` in `comic-soundscape.ts`.
+
+## The voices
+
+The owner, 1 Jan, of the small "Hmmm": "làm lại mấy âm thanh Hmmm đồ đó ngon lành sinh động và hay hơn được không?", and, of three voices for Fawnfare in the real comic: **"Nai con giọng 1"**, the mew.
+
+Before, one recording of a ghostly voice hummed for Fawnfare, the Sproutlings, the Hum and the Keepers alike, run faster or cut short to fit.
+
+- **Fawnfare has one voice:** a small cat's mew (CC0), its mouth a little open, taken apart and sung again at the note (`scripts/sounds/voices/fawnfare.py`). Each place has a take of its own, with its own feeling: it tries, misses, nearly has it, hides, hiccups, asks, loves its name. Where it hums twice, the second is another take.
+- **It is never run faster or cut short in the game:** it would be somebody else. How flat it is, and where it breaks off, is in the take.
+- **As loud as before, but for two:** "HMMM!" at its name, lettered over half the picture, is 12 dB higher (`HMMM`), and the newborn's first sounds in the open 6 dB (`OUT_IN_THE_OPEN`, both in `cues/notes.ts`).
+- **The Sproutlings share its note, never its throat:** the "mm" of chapter 1 is theirs, three takes.
+- **The Hum, the sour note, the seven held, the yawns, the gasps and the voices behind a wall** are throats we made, each the size of who sings (`voices/mouths.py`, `voices/keepers.py`).
+- `tests/unit/story-voices.test.ts` holds it.
 
 ## The place behind a page
 

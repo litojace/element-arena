@@ -51,11 +51,6 @@ save("story-sigh", fade(longer(load(f"{CREATURE}/human_02.ogg", 0.08, 0.66), 1.9
 # A rainbow turns: glass, touched lightly, three notes.
 clear = load(f"{GLASS}/glass_04.ogg", 0.08)
 save("story-glass-chime", mix(*[(fade(speed(clear, f), 0.0, 0.3 / f), at, g) for f, at, g in ((1, 0.0, 0.8), (1.26, 0.16, 0.9), (1.5, 0.34, 1.0))]))
-# The crowd sees Halcyra: a breath from everyone, then an "oooh".
-breath = load(f"{CREATURE}/breath_02.ogg", 0.0, 0.3)
-breaths = [(speed(breath, f), at, g) for f, at, g in ((0.8, 0.0, 0.5), (0.95, 0.05, 0.6), (1.1, 0.02, 0.5), (1.25, 0.09, 0.4))]
-ooh = fade(load("oooooooooo.ogg", 0.1, 1.7), 0.12, 0.8)
-save("story-crowd-gasp", mix(*breaths, (ooh, 0.24, 1.6)))
 # The court cools down after the bout.
 hiss = load("x-steam_hisses/steam hisses - Marker #2.wav", 0.0, 0.86)
 save("story-sizzle", fade(highpass(longer(hiss, 1.6), 1500), 0.03, 0.7))
@@ -68,9 +63,6 @@ save("story-squeak", squeak)
 # Two cloths, out of time, then in time.
 other = shift(squeak, 3)
 save("story-polish", mix(*[(squeak, at, 0.9) for at in (0.0, 0.62, 1.22, 1.72)], *[(other, at, 0.7) for at in (0.3, 0.8, 1.22, 1.72)]))
-# Prismell, in its own light, surprised.
-hum = load("ghostly_humming.ogg", 5.9, 6.4)
-save("story-shell-hum", mix((fade(shift(hum, 5), 0.06, 0.2), 0.0, 1.0), (fade(shift(hum[: len(hum) // 2], 9), 0.05, 0.12), 0.3, 0.8)))
 # It rises: glass up a chord, each note left ringing.
 struck = load(f"{GLASS}/glass_02.ogg")
 chord = [(fade(longer(speed(struck, f), 1.8 * f), 0.0, 0.3), i * 0.17, 0.6 + i * 0.12) for i, f in enumerate((0.75, 0.945, 1.125, 1.5))]

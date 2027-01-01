@@ -318,9 +318,7 @@ export const CHAPTER_6_WALL: Comic = {
               until: 1100,
             },
           ],
-          cues: [
-            { at: 500, cue: "mm", semitones: 9, cutAfter: 700, volume: 0.6 },
-          ],
+          cues: [{ at: 500, cue: "fawnInTheWall", volume: 0.6 }],
           caption: "story.ch6.wall.company",
           captionAt: 2400,
         },

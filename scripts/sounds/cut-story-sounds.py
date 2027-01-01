@@ -17,25 +17,6 @@ cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
 
 
-def with_overtones(voice):
-    """The hummed note with its own overtones brought up: the same voice an
-    octave, a twelfth and two octaves higher. The recording is nearly all
-    214 Hz, which a phone's speaker hardly plays."""
-    return mix(
-        (voice, 0, 1),
-        (shift(voice, 12), 0, 0.7),
-        (shift(voice, 19.02), 0, 0.32),
-        (shift(voice, 24), 0, 0.2),
-    )
-
-
-# The Vale's hum: a hummed note, a copy a little flat under it, so it beats.
-hum = with_overtones(load("ghostly_humming.ogg", 35.48, 37.08))
-save("story-hum", fade(mix((hum, 0, 1), (shift(hum, -0.35), 0, 0.7)), 0.45, 0.5))
-# The sour note: the same hum, read ever slower, so it bends 90 cents flat.
-sour = with_overtones(load("ghostly_humming.ogg", 35.48, 36.68))
-bend = 2 ** (-0.9 * np.linspace(0, 1, int(1.02 * SR)) / 12)
-save("story-sour", fade(np.interp(np.cumsum(bend), np.arange(len(sour)), sour), 0.04, 0.35))
 # A breeze across the road.
 save("story-breeze", fade(load("short wind sound.wav", 0.0, 1.9), 0.4, 0.6))
 # A long, comfortable snore: in, then out.

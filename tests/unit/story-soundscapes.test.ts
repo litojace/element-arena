@@ -41,7 +41,10 @@ import {
 import { PLACES } from "../../apps/client/src/story/comic/soundscapes/places";
 import LEVELS from "../../apps/client/src/story/comic/soundscapes/places.levels.json";
 import POP from "../../apps/client/src/story/comic/soundscapes/pop.levels.json";
-import { stopsAfter } from "../../apps/client/src/story/comic/cues/cue";
+import {
+  DIES_AWAY,
+  stopsAfter,
+} from "../../apps/client/src/story/comic/cues/cue";
 import { HEARD_MS } from "../../apps/client/src/story/comic/cues/heard-for";
 import { m4aSeconds } from "../../scripts/sounds/m4a-seconds";
 
@@ -243,7 +246,7 @@ describe("the Hum stays clear", () => {
   it("every cue that carries the plot clears the place for it", () => {
     // (The later chapters' notes: held to it from the day they join.)
     const later = [
-      ...["answer", "answerFar", "twoThroats", "eighthNote", "fawnHum"],
+      ...["answer", "answerFar", "twoThroats", "eighthNote", "fawnSits"],
       ...["heldDo", "heldRe", "heldMi", "heldFa", "heldSol", "heldLa"],
       ...["heldTi", "sevenHeld"],
     ];
@@ -302,7 +305,7 @@ describe("a page's own sounds lead", () => {
   });
   it("a sound somebody stops is heard until its fade is over", () => {
     expect(stopsAfter()).toBe(Infinity);
-    expect(stopsAfter({ cutAfter: 300 })).toBe(300);
+    expect(stopsAfter({ cutAfter: 300 })).toBe(300 + DIES_AWAY);
     expect(stopsAfter({ cutAfter: 700, fadeOut: 400 })).toBe(1100);
   });
 

@@ -306,11 +306,10 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
             { at: 300, cue: "keeperNote", volume: 0.35, semitones: 11 },
             {
               at: 2800,
-              cue: "mm",
-              cutAfter: 250,
+              cue: "fawnStopsItself",
               volume: HUM_IN_THE_DARK,
             },
-            { at: 4200, cue: "mm", volume: HUM_IN_THE_DARK },
+            { at: 4200, cue: "fawnCantHelpIt", volume: HUM_IN_THE_DARK },
             { at: 5400, cue: "answer" },
           ],
           actors: [],
