@@ -142,17 +142,20 @@ function underIt({ stance }: PaintedPose, stand: Stand, floats: number) {
   const { left, right, middle, breadth, low } = stance;
   // In the air it is the body's. So it is under who sits, whose feet lie out
   // in front, whichever hangs lower.
-  const at = floats > 0 || stand.sits ? middle : (left + right) / 2;
+  const ofBody = floats > 0 || stand.sits;
+  const at = ofBody ? middle : (left + right) / 2;
+  const feet = ofBody ? breadth / 2 : (right - left) / 2;
+  if (stand.up) {
+    // All of it near the ground has to lie on it (a turtle's shadow was much
+    // too small there: owner, 22 Dec), and its feet with it, whatever trails
+    // behind: a cape alone would draw the dark away from them.
+    const from = Math.min(at - feet, low.left),
+      to = Math.max(at + feet, low.right);
+    return { at: (from + to) / 2, half: (to - from) / 2 };
+  }
   // (Near the ground its body is as wide each side; a tail makes one longer.)
   const body = Math.min(at - low.left, low.right - at);
-  const feet = floats > 0 || stand.sits ? breadth / 2 : (right - left) / 2;
-  // (Up on a thing all of it near the ground has to lie on it, and a turtle's
-  // shadow was much too small there: owner, 22 Dec.)
-  const all = stand.up ? (low.right - low.left) / 2 : 0;
-  return {
-    at: stand.up && all > feet ? (low.left + low.right) / 2 : at,
-    half: Math.max(feet, body, all),
-  };
+  return { at, half: Math.max(feet, body) };
 }
 
 /** A shadow's shape, in figure heights from its darkest spot. */
