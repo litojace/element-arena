@@ -236,6 +236,35 @@ Clouds drift (40 s), birds glide across once with a fade in and out
 shows, never for ever, and only on composited `transform` and `opacity`.
 Nothing moves with Reduce motion (the comic's `.is-moving`).
 
+## Water that moves
+
+A wave or a splash can be played drawing by drawing in place of one picture
+that slides (`ComicPanel.water`, `story/comic/water/`; first used in
+`ch2.wreck/the-wave`):
+
+- **The drawings** are made before the game is built, by
+  `scripts/comic-blender/shallows_water` (its README), and lie on one sheet
+  in `scenery/drawn/`, cut in tiles of 32 px so that the air between drops
+  costs nothing. A sheet is at most 4096 px a side.
+- **Nothing is fetched or decoded while it plays.** The sheet is loaded with
+  its page (`water-sheets.ts`) and closed with the comic.
+- **Two canvases:** one behind the cast until the water lands, one in front
+  from then on. Each is drawn on only when its drawing changes. Between two
+  drawings of the wave running in, the canvas is moved and stretched to where
+  the next one lies.
+- **Its clock is a CSS animation** (`themes/poster/story-water.css`), so a tap
+  that finishes the panel and a comic opened part-way reach it too.
+- **`lands`** is the moment it comes down: the panel's shake and cue share it,
+  and whoever stands there `leaves` just after
+  (`tests/unit/story-water.test.ts`).
+- **Low graphics** gets a smaller sheet with about half the drawings, of the
+  same wave. **Reduce motion** gets one drawing that fades in and out.
+
+| Sheet                  | Drawings | Size        | On disk | Decoded |
+| ---------------------- | -------- | ----------- | ------- | ------- |
+| `shallows-breaker`     | 39       | 2048 × 2560 | 886 KB  | 21.0 MB |
+| `shallows-breaker-low` | 21       | 2048 × 920  | 333 KB  | 7.5 MB  |
+
 ## Adding a place
 
 A new backdrop (the Amber Dig, Pillarfoot's square, inside the Coliseum)

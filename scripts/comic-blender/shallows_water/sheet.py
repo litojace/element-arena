@@ -1,5 +1,5 @@
 """Packs the painted drawings on one sheet and writes down where each lies:
-what the game plays (apps/client/src/story/comic/drawn-water.ts).
+what the game plays (apps/client/src/story/comic/water/).
 
   python -m shallows_water.sheet <work folder> [--low]   (from scripts/comic-blender)
 """

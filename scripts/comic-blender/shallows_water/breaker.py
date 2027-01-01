@@ -108,6 +108,17 @@ def cover(s, v, white, t):
     return np.where(spent > 0, hides * front * back * sides, 1.0).astype(F)
 
 
+def swallowed(s, v, up, t):
+    """How much of the fallen wave its own splash has taken in: what lies low
+    before the crest, where the splash stands (else its toe pokes out of the
+    white water, cut off flat by the sand). The hollow beside it stays."""
+    spread = smooth(0.25, 0.45, t)  # the splash grows, along the crest and up
+    low = smooth(0.72, 0.64, v) * smooth(0.20 + 0.30 * spread, 0.12 + 0.13 * spread, up)
+    far = 0.48 + 0.12 * smooth(0.12, 0.18, t) + 0.75 * spread
+    there = smooth(far, far - 0.14 - 0.26 * spread, s)
+    return smooth(0.06, 0.12, t) * smooth(0.64, 0.48, t) * low * there
+
+
 def normals(x, y, z):
     """Which way the sheet faces, at each of its points."""
     p = np.stack([x, y, z], -1)
@@ -129,4 +140,5 @@ def build(t, place, high):
     p[..., 2] = np.maximum(p[..., 2], -0.02)
     col = mix(col, mix(rgb(THIN), rgb(GLOW), 0.5), film(t) * 0.75)
     col = mix(col, rgb(WHITE), white)
-    water.stand("breaker", p.reshape(-1, 3), faces_of(s.shape), col.reshape(-1, 3), cover(s, v, white, t).ravel())
+    hides = cover(s, v, white, t) * (1 - swallowed(s, v, p[..., 2], t))
+    water.stand("breaker", p.reshape(-1, 3), faces_of(s.shape), col.reshape(-1, 3), hides.ravel())
