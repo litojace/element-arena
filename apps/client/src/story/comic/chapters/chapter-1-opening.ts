@@ -173,16 +173,8 @@ export const CHAPTER_1_OPENING: Comic = {
           backdrop: "vale-meeting",
           width: 1,
           ms: 7400,
-          cues: [
-            // "A long, comfortable snore."
-            { at: 500, cue: "snore" },
-            { at: 2250, cue: "bonk", volume: 0.6 },
-            { at: 2330, cue: "pebbles" },
-            { at: 2850, cue: "stepStone" },
-            { at: 3500, cue: "patter" },
-            { at: 4300, cue: "settle" },
-            { at: 5700, cue: "snore" },
-          ],
+          // "A long, comfortable snore."
+          cues: [{ at: 500, cue: "snore" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: -2, y: -1, zoom: 1.1 },
