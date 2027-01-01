@@ -53,6 +53,7 @@ export function armsOf(
   dir: Facing,
   holds: (arm: Arm) => boolean,
 ): Partial<Record<Arm, ActedArm>> {
+  if (!acting.lead && !acting.other && !acting.reach) return {};
   const profile = dir === "left" || dir === "right",
     first: Arm = acting.swapped && !profile ? "armL" : "armR",
     second: Arm = first === "armR" ? "armL" : "armR",

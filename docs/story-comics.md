@@ -406,7 +406,9 @@ Choosing them:
 
 Arms keep their length and bend at the elbow (`animation/arm-bend.ts`): the
 rig's own picture of the arm is laid along the bent line, so every skin's
-sleeve comes along. Who has no arm to bend (tentacles, wings, fins, paws folded
+sleeve comes along. A thing in a paw that reaches past any sleeve (a staff, a
+sword, a fan) is found by its pixels (`ArmStrip.whole`), and that arm stays as
+it is. Who has no arm to bend (tentacles, wings, fins, paws folded
 under a cloth) acts with body, head, ears and tail.
 
 Look at a gesture on any champion and skin, with the harness server running:

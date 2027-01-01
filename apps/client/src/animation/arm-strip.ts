@@ -6,15 +6,18 @@
 import { STEP, type ArmLine, type ArmPlace } from "./arm-bend";
 
 /** Slices past each end of the line, for the round of the paw and its claws,
- *  art units; and how far to each side of it is taken. */
+ *  art units; and how far to each side of it is taken, for the widest sleeve
+ *  there is (a kimono's, 31). */
 const PAST = { root: 9, paw: 26 } as const;
-const SIDE = 19;
+const SIDE = 32;
+/** An edge with a pixel this solid (of 255) cuts a drawing, not its glow. */
+const SOLID = 60;
 /** Each slice reaches this far into the next, art units: no seam. */
 const LAP = 0.5;
 /** A slice is as long as the line runs straight: it turns by no more than this
  *  (radians) from one to the next, so round a bend, this far out from the
  *  line, they still overlap. */
-const FANS = 11;
+const FANS = SIDE;
 const TURNS = LAP / FANS;
 
 /** An arm drawn from its elbow on comes in over this many steps, in cuts of
@@ -98,8 +101,27 @@ const context = (canvas: HTMLCanvasElement) => {
   return c;
 };
 
+/** Whether anything solid runs over the strip's long sides or its paw's end. */
+function runsOver(strip: HTMLCanvasElement): boolean {
+  const { width, height } = strip,
+    c = context(strip),
+    edges = [
+      c.getImageData(0, 0, 1, height),
+      c.getImageData(width - 1, 0, 1, height),
+      c.getImageData(0, height - 1, width, 1),
+    ];
+  return edges.some(({ data }) => {
+    for (let a = 3; a < data.length; a += 4) if (data[a] > SOLID) return true;
+    return false;
+  });
+}
+
 export class ArmStrip {
   private readonly strip = document.createElement("canvas");
+  /** All of the drawing is on it. If not, the paw holds a thing longer than
+   *  any sleeve is wide (a staff, a sword, a fan), which would be cut or bent
+   *  with the arm. */
+  readonly whole: boolean;
 
   /** `rest`: the line the picture was drawn along. */
   constructor(
@@ -133,6 +155,7 @@ export class ArmStrip {
       c.drawImage(art.image, 0, 0);
       c.restore();
     });
+    this.whole = !runsOver(strip);
   }
   private readonly scale: number;
 

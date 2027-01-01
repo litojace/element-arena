@@ -5,7 +5,8 @@
  * over the torso and the upper arm stays under it, so there are two.
  *
  * A picture is painted again only when the arm moves. An arm that holds
- * something, or has no line to bend along (arm-lines.ts), stays as it is.
+ * something (the rig knows, or its drawing reaches past any arm's:
+ * ArmStrip.whole), or has no line to bend along (arm-lines.ts), stays as it is.
  */
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
@@ -102,9 +103,17 @@ class PaintedArm {
   }
 }
 
-/** One arm: its drawing straightened, and its pictures. */
+/** A drawing straightened: of which pixels, and px an art unit. */
+interface Straightened {
+  of: unknown;
+  strip: ArmStrip;
+  scale: number;
+}
+
+/** One arm: its drawings straightened, and its pictures. */
 class BentArm {
-  private strip?: { of: unknown; key: string; strip: ArmStrip; scale: number };
+  /** By the drawing's key: the resting one's, and the raised one's. */
+  private readonly strips = new Map<string, Straightened>();
   private under?: PaintedArm;
   private over?: PaintedArm;
   private painted = "";
@@ -121,15 +130,20 @@ class BentArm {
     return !!this.under?.picture.visible;
   }
 
+  /** Whether it has a thing in its paw that can't bend with it. */
+  carries(now: ArmsNow): boolean {
+    const resting = this.straight(now.resting(this.arm), false, now);
+    return !!resting && !resting.strip.whole;
+  }
+
   show(bend: ActedArm, now: ArmsNow) {
     const { arm } = this,
       own = now.posed[arm],
-      drawing = this.drawingFor(bend, now),
-      run = drawing && armRun(now.id, now.dir, arm, drawing.isRaised);
-    if (!drawing || !run) return this.hide(own);
+      drawing = this.drawingFor(bend, now);
+    if (!drawing) return this.hide(own);
     const sleeved = wornLayers.has(drawing.key),
-      { strip, scale } = this.stripOf(drawing, run, now),
-      { line, out } = run,
+      { strip, scale } = drawing,
+      { line, out } = drawing.run,
       long = line.headings.length - line.jointAt,
       half = reachOf(line),
       size = Math.ceil(half * 2 * scale);
@@ -218,12 +232,21 @@ class BentArm {
         wants && bend.came.upper >= RAISED_BY
           ? now.raised(this.arm)
           : undefined,
-      drawing = raised ?? resting;
-    if (!this.scene.textures.exists(drawing.key)) return undefined;
-    return { ...drawing, isRaised: !!raised };
+      up = raised && this.straight(raised, true, now);
+    return up?.strip.whole ? up : this.straight(resting, false, now);
   }
 
-  /** Its drawing along a straight line, made again if its pixels changed. */
+  /** A drawing along a straight line, made again if its pixels changed. */
+  private straight(drawing: ArmDrawing, isRaised: boolean, now: ArmsNow) {
+    const run = armRun(now.id, now.dir, this.arm, isRaised);
+    if (!run || !this.scene.textures.exists(drawing.key)) return undefined;
+    return {
+      key: drawing.key,
+      isRaised,
+      run,
+      ...this.stripOf(drawing, run, now),
+    };
+  }
   private stripOf(drawing: ArmDrawing, run: ArmRun, now: ArmsNow) {
     const { image, width, height } = this.scene.textures.get(drawing.key)
       .source[0] as unknown as {
@@ -231,8 +254,8 @@ class BentArm {
       width: number;
       height: number;
     };
-    if (this.strip?.of === image && this.strip.key === drawing.key)
-      return this.strip;
+    const known = this.strips.get(drawing.key);
+    if (known?.of === image) return known;
     const scale = width / artWidths.get(drawing.key)!,
       at = now.shoulder(this.arm),
       seen = drawing.flipX ? turnedOver(image, width, height) : image;
@@ -242,15 +265,11 @@ class BentArm {
       left: MIDDLE[0] + at.x * ART - (drawing.origin[0] * width) / scale,
       top: MIDDLE[1] + at.y * ART - (drawing.origin[1] * height) / scale,
     };
-    const rest = placesOf(run.line, run.line.headings, run.out);
-    this.strip = {
-      of: image,
-      key: drawing.key,
-      strip: new ArmStrip(art, rest, run.out),
-      scale,
-    };
+    const rest = placesOf(run.line, run.line.headings, run.out),
+      made = { of: image, strip: new ArmStrip(art, rest, run.out), scale };
+    this.strips.set(drawing.key, made);
     this.painted = "";
-    return this.strip;
+    return made;
   }
 
   private letGo() {
@@ -261,7 +280,7 @@ class BentArm {
   }
   destroy() {
     this.letGo();
-    this.strip = undefined;
+    this.strips.clear();
   }
 }
 
@@ -292,8 +311,8 @@ export class BentArms {
   show(acting: Acting | undefined, rig: () => ArmsNow) {
     if (!acting && !ARMS.some((arm) => this.arms[arm].shown)) return;
     const now = rig(),
-      told =
-        acting && now.dir !== "up" ? armsOf(acting, now.dir, now.holds) : {};
+      holds = (arm: Arm) => now.holds(arm) || this.arms[arm].carries(now),
+      told = acting && now.dir !== "up" ? armsOf(acting, now.dir, holds) : {};
     for (const arm of ARMS) {
       const bend = told[arm];
       if (bend && bend.came.upper > 0) this.arms[arm].show(bend, now);
