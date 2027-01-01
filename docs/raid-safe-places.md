@@ -12,7 +12,8 @@ A place that helps now holds a raider whose middle **or** feet are inside
 - Inkpurr: the pools of moonlight (Nightfall), and light that cleanses;
 - Snoozaku: the Quiet Zone, and the pad that stays awake in the Dream Tide;
 - Lumiwick: the braziers' rings;
-- Storm Twins: the dock that takes a charge away.
+- Storm Twins: the dock that takes a charge away, and the Spire's pad that does
+  the same on zone 7's elite floor.
 
 Four of these places have a ring drawn a little outside of their own circle.
 What is drawn as safe is safe: while the ring is there, the place holds out to
@@ -73,9 +74,4 @@ slide, and be put back.
 ## The Spire and the story
 
 The Spire's boss floors play the Ascendant bosses, so they follow all of this.
-Two kinds of places keep a test of their own, by the middle alone:
-
-- the Polarity pad of zone 7's elite floor (`apps/server/src/spire.ts`);
-- the story phases' own places: the three landing rings of chapter 6
-  (`story/keepers/a-place-to-land.ts`) and the carried lantern of chapter 3
-  (`story/keepers/inkpurr/carried-lantern.ts`).
+So does the Polarity pad of zone 7's elite floor, whose ring is its copper lip.

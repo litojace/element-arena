@@ -26,6 +26,7 @@ import {
   lagoonName,
   lagoonPieces,
 } from "../../apps/client/src/raid-lagoon-pieces";
+import { ringPieces } from "../../apps/client/src/raid-ring-pieces";
 import { drawPolarity } from "../../apps/client/src/boss-skills/storm-twins/polarity";
 import { ascendantLumiwickCue } from "../../apps/client/src/ascendant-lumiwick-art";
 import {
@@ -438,6 +439,23 @@ describe("a ring drawn round a safe place holds as far as its line", () => {
     };
     for (const R of ISLAND_RADII)
       expect(widest(R)).toBe(R + SAFE_RING.highTide);
+  });
+  it("the copper lip of the Spire's polarity pad ends where the pad stops holding", () => {
+    const plate = ringPieces().find((p) => p.name === "padPlate")!;
+    let lip = 0;
+    const pen = new Proxy({} as Record<string, unknown>, {
+      get: (own, name) =>
+        name === "arc"
+          ? // The plate's own circles; its soft shadow is drawn round another origin.
+            (x: number, _y: number, r: number) =>
+              x === plate.ax && (lip = Math.max(lip, r))
+          : String(name).startsWith("create")
+            ? () => ({ addColorStop() {} })
+            : (own[String(name)] ?? (() => {})),
+      set: (own, name, value) => ((own[String(name)] = value), true),
+    });
+    plate.draw(pen as unknown as CanvasRenderingContext2D, 1);
+    expect(lip).toBe(STORM_TWINS.polarity.padRadius + SAFE_RING.polarityPad);
   });
   it("the line round the Storm Twins' dock ends where it stops holding", () => {
     const flat: Flat = { circles: [], boxes: [], pens: [] },
