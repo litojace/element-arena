@@ -20,10 +20,10 @@ const inkpurr = {
   lamp: LANTERN,
 } satisfies Partial<ComicActor>;
 
-/** The two rows of panel 12: the friends round the real one, level with the
+/** The two rows of panel 12: the friends round the real one, about level with the
  *  front posts' feet, so that no shadow climbs one; and the copies behind
  *  them, before the back post's foot. */
-const FRONT = 12.5;
+const FRONT = 13;
 const BACK = 24;
 /** Where the real one stands in it. */
 const HOME = 40;
