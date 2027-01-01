@@ -16,19 +16,22 @@ def airs(haze, most, **tint):
 
 
 # The ground's own light: cool, from high on the left, as in every place here.
-_MOON = ((0.52, 0.52, -0.72), 1.25, "#c6cdf2", 0.05)
+_MOON = ((0.52, 0.52, -0.72), 1.60, "#dfe2ee", 0.05)
 
-_NEAR, _FAR = airs("#4a4a78", 0.50, lift="#080a18", warm="#f2f0ff", sun=(0.03, 0.04, 0.10), shade=(0.0, 0.01, 0.05), rich=1.04, ink=(0.045, 0.035, 0.085), bloom=0.9)
+# The same moon on the clouds, from further to the left: it shows their rounds.
+ABOVE = ((0.74, 0.14, -0.66), 2.6, "#d4daf4", 0.05)
+
+_NEAR, _FAR = airs("#444c70", 0.46, lift="#080a14", warm="#fbf6ee", sun=(0.03, 0.03, 0.04), shade=(0.0, 0.01, 0.03), rich=1.10, ink=(0.045, 0.035, 0.085), bloom=0.9)
 STORM = Hour(
     sky=Sky(colours=("#0f1128", "#191c3c", "#262a50", "#383a66", "#4c4a74"), bottom=HORIZON + 10, glow="#5a5a8c", glow_at=(1800, 500, 500),
             cloud=("#1f2244", "#2c2f58", "#45477a"), veil="#2c2f58", stars=0),
-    near=_NEAR, far=replace(_FAR, most=0.60), fill=("#9a9cc4", 0.46), sun=_MOON, lit=True)
+    near=_NEAR, far=replace(_FAR, most=0.60), fill=("#a8adc2", 0.50), sun=_MOON, lit=True)
 
-_NEAR, _FAR = airs("#5c5e94", 0.46, lift="#080a1a", warm="#f4f2ff", sun=(0.03, 0.04, 0.09), shade=(0.0, 0.01, 0.05), rich=1.04, ink=(0.045, 0.035, 0.085), bloom=0.9)
+_NEAR, _FAR = airs("#565c8a", 0.44, lift="#080a16", warm="#fbf6ee", sun=(0.03, 0.03, 0.05), shade=(0.0, 0.01, 0.03), rich=1.08, ink=(0.045, 0.035, 0.085), bloom=0.9)
 CLEAR = Hour(
     sky=Sky(colours=("#141a44", "#1f2758", "#2e3872", "#4b4f8c", "#7a6f9e"), bottom=HORIZON, glow="#8a80b0", glow_at=(1800, 500, 700),
             cloud=("#2a3062", "#3c4278", "#6a6c9e"), veil="#4a5086", stars=420),
-    near=_NEAR, far=replace(_FAR, most=0.62), fill=("#9c9ecb", 0.55), sun=_MOON, lit=True)
+    near=_NEAR, far=replace(_FAR, most=0.62), fill=("#a8adc8", 0.56), sun=_MOON, lit=True)
 
 # An evening long before the storm: the sun low behind the town, ahead of us.
 EVENING_SUN = (1610, 432)
@@ -40,10 +43,10 @@ EVENING = Hour(
 
 # The morning after, looking south: the sun low on the right, every shade
 # falls to the left.
-_NEAR, _FAR = airs("#e9b9ae", 0.34, lift="#150a18", warm="#fff2e2", sun=(0.12, 0.06, 0.0), shade=(0.02, 0.01, 0.07), rich=1.03, ink=(0.095, 0.055, 0.090), bloom=0.3)
+_NEAR, _FAR = airs("#e9b9ae", 0.34, lift="#150a18", warm="#fff2e2", sun=(0.12, 0.06, 0.0), shade=(0.02, 0.01, 0.03), rich=1.06, ink=(0.095, 0.055, 0.090), bloom=0.3)
 DAWN = Hour(
     sky=Sky(colours=("#aba3d6", "#c3aed6", "#dfb8cb", "#f2c0b6", "#ffd0a4"), bottom=HORIZON + 10, glow="#ffe6b4", glow_at=(3500, 470, 1100),
             cloud=("#a892ba", "#cfa3b8", "#ffe2b8"), veil="#f0b99c", stars=0),
-    near=_NEAR, far=replace(_FAR, near=9.0, far=40.0, least=0.0, most=0.52, wander=1.0, sea=("#a78cc0", "#dba6bb", "#fff0cf")), fill=("#a9a4e0", 0.62), sun=((-0.86, 0.10, -0.40), 3.4, "#ffcf98", 0.05))
+    near=_NEAR, far=replace(_FAR, near=9.0, far=40.0, least=0.0, most=0.52, wander=1.0, sea=("#a78cc0", "#dba6bb", "#fff0cf")), fill=("#b6b6d0", 0.66), sun=((-0.86, 0.10, -0.40), 3.4, "#ffcf98", 0.05))
 
 WEST_LIGHT, EAST_LIGHT = "#6f9cff", "#ffc04e"

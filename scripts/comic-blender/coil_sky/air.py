@@ -1,5 +1,5 @@
-"""The skies' air (coil_hours.py): the clouds keep the hue of the light in
-them."""
+"""The skies' air (coil_hours.py). The clouds are layers of their own, and keep
+a little of the hue of each storm's light."""
 from dataclasses import replace
 
 from coil_hours import CLEAR, EVENING, EVENING_SUN, STORM
@@ -7,11 +7,15 @@ from coil_hours import CLEAR, EVENING, EVENING_SUN, STORM
 SKY = STORM.sky
 SKIES = {"clear": CLEAR.sky, "evening": EVENING.sky}
 SUNS = {"evening": (*EVENING_SUN, 52, "#fff6d4")}
-_UNDER = replace(STORM.far, least=0.0, most=0.42, pen=0.35, sea=("#141530", "#34365f", "#8f94c4"), hued=0.75)
-_AFTER = replace(CLEAR.far, least=0.0, most=0.42, pen=0.35, sea=("#2b3164", "#535a92", "#a3a6d2"), hued=0.4)
-AIR = {"storm": _UNDER, "town": _UNDER, "town_out": _UNDER, "clear": _AFTER, "evening": EVENING.far}
-SKIED = {name: None for name in AIR}
-AIR |= {"bolts": _UNDER, "bolts_near": _UNDER}   # alone: no sky behind them
+_CLOUD = replace(STORM.far, least=0.0, most=0.0, pen=0.0)
+AIR = {
+    "ceiling": replace(_CLOUD, sea=("#191c3a", "#2f3459", "#7f86ae"), hued=0.40),
+    "last_clouds": replace(_CLOUD, sea=("#2b3164", "#535a92", "#a3a6d2")),
+    "storm": STORM.far, "town": STORM.far, "town_out": STORM.far, "clear": CLEAR.far, "evening": EVENING.far,
+    "bolts": STORM.far, "bolts_near": STORM.far,             # alone: no sky behind them
+}
+BACKED = {"storm": "ceiling", "town": "ceiling", "town_out": "ceiling", "clear": "last_clouds"}
+SKIED = {name: None for name in ("storm", "town", "town_out", "clear", "evening")}
 SETTLE = {}
-UPRIGHT = tuple(AIR)
-SOFT_RIM = True
+UPRIGHT = ("ceiling", "last_clouds")
+SOFT_RIM = "inside"

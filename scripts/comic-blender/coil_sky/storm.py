@@ -1,12 +1,10 @@
-"""The storm that is two storms, over the hills (coilworks-far)."""
+"""The hills under the storm that is two storms (coilworks-far)."""
 from coil_hours import STORM
-from coil_town import thunder
 
 from . import land
 
 
 def build(camera, look_only=False):
-    thunder.ceiling(camera)
     land.hills()
     land.pylons()
     STORM.light()

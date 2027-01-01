@@ -27,14 +27,15 @@ class Fog:
     that stands facing us, all of it as far. `shine`: a low light lies on its
     tops round a place across: (unit, how wide, color, how strong). `rim`: its
     thin edge takes the light of what is behind it, and not its own few
-    grains'."""
+    grains'; "inside": that of the whole cloud next to it, for clouds rendered
+    alone."""
 
     def __init__(self, layer, light, camera, shine=None, rim=False):
         self.layer, self.camera, self.shine = layer, camera, shine
         light = light.astype(F)
         alpha = np.clip(light[..., 3], 0, 1)
         self.cover = cv2.GaussianBlur(cv2.medianBlur(alpha, 5), (0, 0), 1.3 * layer.scale)
-        self.lum = self._behind_the_rim(light) if rim else self._own(light, alpha)
+        self.lum = self._from_inside(light, alpha) if rim == "inside" else self._behind_the_rim(light) if rim else self._own(light, alpha)
         self.light = light
 
     def _own(self, light, alpha):
@@ -46,6 +47,12 @@ class Fog:
         even = lambda units: self.layer.blur(seen, units) / np.maximum(self.layer.blur(alpha, units), 1e-3)
         whole = smooth(0.75, 0.98, self.cover)
         return even(5.0) * (1 - whole) + even(0.6) * whole
+
+    def _from_inside(self, light, alpha):
+        whole = (cv2.erode(alpha, np.ones((3, 3), np.uint8)) > 0.97).astype(F)
+        lum, sure = light[..., :3].mean(-1) * whole, smooth(0.35, 0.95, self.layer.blur(whole, 0.6))
+        even = lambda units: self.layer.blur(lum, units) / np.maximum(self.layer.blur(whole, units), 1e-3)
+        return even(6.0) * (1 - sure) + even(0.6) * sure
 
     def _hue(self):
         """The color of the light on it, as large as a cloud's head."""

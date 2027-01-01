@@ -14,7 +14,7 @@ from .views import PANEL
 
 # From over the town the horizon lies high (coil_wide/views.py).
 RIDGES = ((66.0, 352, 15, "#4a4a5e"), (52.0, 386, 13, "#343446"), (42.0, 432, 11, "#26263a"))   # how far, the row, how it rolls, its color
-PYLONS = (tuple(130 + i * 430 for i in range(4)), tuple(2710 + i * 430 for i in range(3)))
+PYLONS, APART = tuple(130 + i * 430 for i in range(9)), 430      # one line, from edge to edge
 STANDS, TALL = 55.0, 112
 FORKS = (("west", 34, (610, 40), (520, 318)), ("east", 23, (2985, 58), (3095, 318)))
 NEAR_FORKS = (("west", 34, (690, 70), (600, 392)), ("east", 23, (2830, 90), (2930, 392)))
@@ -57,15 +57,14 @@ def pylons():
     s = Shape("pylons", 3)
     k = STANDS / PANEL.focal
     foot = lambda unit: ridge(1, unit) + 6
-    for line in PYLONS:
-        for unit in line:
-            pylon(s, unit, foot(unit))
-        s.use(P.iron())
+    for unit in PYLONS:
+        pylon(s, unit, foot(unit))
+    s.use(P.iron())
+    for a in (PYLONS[0] - APART, *PYLONS):                  # the wires, each from one to the next
         for up, half in ((0.70, 22), (0.99, 11)):
             for side in (-1, 1):
-                for a in (line[0] - 430, *line):
-                    pts = [at(a + 430 * t + side * half, foot(a) - TALL * up + 26 * 4 * t * (1 - t), STANDS) for t in np.linspace(0, 1, 12)]
-                    s.tube(pts, 0.75 * k, 4)
+                pts = [at(a + APART * t + side * half, foot(a) * (1 - t) + foot(a + APART) * t - TALL * up + 26 * 4 * t * (1 - t), STANDS) for t in np.linspace(0, 1, 12)]
+                s.tube(pts, 0.75 * k, 4)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
