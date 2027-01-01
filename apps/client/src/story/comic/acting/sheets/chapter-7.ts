@@ -153,7 +153,7 @@ export const CHAPTER_7_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     // It has made up its mind, and the player, who knows more, has not.
     "find-it": {
-      wombolder: [["b0", "hips", { mood: "determined", front: true }]],
+      wombolder: [["b0", "hips", { mood: "keen", front: true }]],
       tidefin: [["b0+600", "nod", { mood: "determined" }]],
       you: [["b0+700", "worry"]],
     },

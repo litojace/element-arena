@@ -94,7 +94,7 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     "still-warm": {
       cindrake: [
-        ["b0", "shrug", { mood: "normal", front: true, until: "b1-200" }],
+        ["b0", "shrug", { mood: "hurt", front: true, until: "b1-200" }],
       ],
       pyranda: [["b1", "proud", { mood: "happy" }]],
     },
@@ -151,7 +151,7 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
   "ch6.square": {
     "first-hearth": {
       cindrake: [["b0", "offer", { mood: "happy" }]],
-      pyranda: [["b1", "shy", { mood: "happy", front: true }]],
+      pyranda: [["b1", "shy", { mood: "gentle", front: true }]],
       you: [["b0+300", "laugh", { mood: "gentle" }]],
     },
     "first-bowl": { pyranda: [["b0+500", "shy", { mood: "happy" }]] },
@@ -227,7 +227,7 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
     nine: {
       pyranda: [
         ["b0", "worry", { until: 2250 }],
-        ["b1", "shrug", { mood: "worried", front: true }],
+        ["b1", "explain", { mood: "worried", front: true }],
       ],
       cindrake: [["b0+300", "listen"]],
       you: [["b0+300", "listen"]],

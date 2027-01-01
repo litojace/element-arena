@@ -71,7 +71,7 @@ export const CHAPTER_2_ACTING: Readonly<Record<string, ActingSheet>> = {
         [
           "b0",
           "explain",
-          { mood: "determined", front: true, paw: "left", until: 2500 },
+          { mood: "proud", front: true, paw: "left", until: 2500 },
         ],
         ["b1+100", "listen"],
       ],
@@ -285,7 +285,7 @@ export const CHAPTER_2_ACTING: Readonly<Record<string, ActingSheet>> = {
       tidefin: [["b0", "explain", { mood: "normal" }]],
       glacelle: [
         ["open", "listen"],
-        ["b1", "explain", { mood: "normal", front: true }],
+        ["b1", "explain", { mood: "normal" }],
       ],
     },
     "what-gardener": {

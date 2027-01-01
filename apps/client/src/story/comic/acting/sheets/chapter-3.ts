@@ -40,7 +40,7 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
       you: [["b0+300", "laugh", { mood: "gentle" }]],
     },
     "just-one-cat": {
-      duskveil: [["b1", "explain", { mood: "focus", front: true }]],
+      duskveil: [["b1", "explain", { mood: "gentle", front: true }]],
       you: [["b0+200", "listen"]],
     },
     "wrong-door": {
@@ -69,7 +69,7 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
   "ch3.gardener": {
     "one-in-the-maze": {
       duskveil: [
-        ["b0", "proud", { mood: "happy", front: true, until: 1600 }],
+        ["b0", "proud", { mood: "happy", until: 1600 }],
         ["b1", "offer"],
       ],
       you: [["b1+200", "listen"]],
@@ -95,7 +95,7 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     "up-on-the-roofs": {
       shadopus: [
-        ["b0", "explain", { mood: "focus", front: true, until: 2500 }],
+        ["b0", "explain", { mood: "keen", front: true, until: 2500 }],
         ["b1+200", "proud", { mood: "happy" }],
       ],
       you: [
@@ -224,9 +224,7 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
   },
   "ch3.gate": {
     "where-it-began": {
-      shadopus: [
-        ["b0+900", "explain", { mood: "focus", front: true, until: 2700 }],
-      ],
+      shadopus: [["b0+900", "explain", { mood: "listening" }]],
       duskveil: [["b1", "proud", { mood: "focus" }]],
       you: [["b0+200", "listen"]],
     },

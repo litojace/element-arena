@@ -47,7 +47,7 @@ export const CHAPTER_4_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     "catch-me": {
       astrabun: [
-        ["b0", "hips", { mood: "happy", front: true, until: 3000 }],
+        ["b0", "hips", { mood: "happy", until: 3000 }],
         ["b1", "cheer"],
       ],
       you: [
@@ -137,7 +137,7 @@ export const CHAPTER_4_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     "prove-me-wrong": {
       mystowl: [
-        ["b0", "shy", { front: true, until: 2200 }],
+        ["b0", "shy", { until: 2200 }],
         ["b1", "proud", { mood: "gentle" }],
       ],
       you: [
@@ -233,7 +233,7 @@ export const CHAPTER_4_ACTING: Readonly<Record<string, ActingSheet>> = {
     "try-this": {
       astrabun: [
         ["b0", "nod", { mood: "gentle", until: 1900 }],
-        ["b1", "sulk", { mood: "ashamed" }],
+        ["b1", "shy", { mood: "gentle" }],
       ],
     },
     "cant-shake": {
