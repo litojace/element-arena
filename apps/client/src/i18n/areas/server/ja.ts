@@ -168,8 +168,6 @@ const lines: Lines<typeof server> = {
   "server.story.noEncore": "このステージにアンコールはないよ。",
   "server.story.again": "もう一度遊ぶならストーリーからステージを選んでね。",
   "server.story.choose": "ストーリーステージ、キャラ、表示名を選んでね。",
-  "server.story.signIn":
-    "ストーリーを遊ぶにはログインしてね：スターがちゃんと保存されるよ。",
   "server.story.unchecked":
     "今はストーリーを確認できなかったよ。もう一度試してね。",
   "server.story.notReady": "このストーリーステージはまだ遊べないよ。",

@@ -498,6 +498,22 @@ export class PlazaWorld {
   keys() {
     return [...this.visitors.keys()];
   }
+  /** Everyone here, and in which copy (who stands with whom: plaza-seats.ts). */
+  everyone() {
+    return [...this.visitors.values()].map(({ key, accountId, plaza }) => ({
+      key,
+      accountId,
+      plaza,
+    }));
+  }
+  /** Whether this account is here, in any copy. */
+  hosts(accountId: string) {
+    for (const v of this.visitors.values())
+      if (v.accountId === accountId) return true;
+    return false;
+  }
+  /** Told each time an account comes or goes (its party hears of it). */
+  onVisit?: (accountId: string) => void;
   /** Where someone is (tests and the photo). */
   bodyOf(key: string) {
     return this.visitors.get(key)?.body;
@@ -520,13 +536,15 @@ export class PlazaWorld {
     ball?: unknown,
     /** The fish their browser says it knows (PLAZA_FISH_KNOWN). */
     fish?: unknown,
+    /** Their place (plaza-seats.ts); none: the first copy with room. */
+    place?: number,
   ) {
     const existing = this.visitors.get(key);
     if (existing) return existing;
     for (const [k, v] of this.visitors)
       if (v.accountId === accountId) this.leave(k, now);
-    let plaza = 1;
-    while (this.population(plaza) >= PLAZA.capacity) plaza++;
+    let plaza = place ?? 1;
+    if (!place) while (this.population(plaza) >= PLAZA.capacity) plaza++;
     // Back within a few minutes (a look at the Lobby, a match):
     // you stand where you left; otherwise by the fountain.
     const back = this.lastSpot.get(accountId);
@@ -594,7 +612,27 @@ export class PlazaWorld {
     this.visitors.set(key, visitor);
     this.told.set(key, new Map());
     this.copy(plaza, now);
+    this.onVisit?.(accountId);
     return visitor;
+  }
+  /** Takes someone to another copy, where they stand now (their party is
+   * there); false: they are in it already, or gone. */
+  move(key: string, plaza: number, now = Date.now()) {
+    const v = this.visitors.get(key);
+    if (!v || v.plaza === plaza) return false;
+    const from = this.copies.get(v.plaza);
+    v.plaza = plaza;
+    // Whoever asked them for a high five isn't here.
+    v.invite = null;
+    this.copy(plaza, now);
+    this.pauseIfEmpty(from, now);
+    return true;
+  }
+  /** An empty copy stops, paused as it is (no bots or ball running for
+   * nobody): someone back within PLAZA_RETURN_MS finds the townsfolk,
+   * bots and ball where they were; after that it is dropped. */
+  private pauseIfEmpty(c: Copy | undefined, now: number) {
+    if (c && !this.population(c.id)) c.emptySince = now;
   }
   leave(key: string, now = Date.now()) {
     const v = this.visitors.get(key);
@@ -612,11 +650,10 @@ export class PlazaWorld {
         for (const [id, s] of this.lastSpot)
           if (now - s.at >= PLAZA_RETURN_MS) this.lastSpot.delete(id);
     }
-    // An empty copy stops, paused as it is (no bots or ball running for
-    // nobody): someone back within PLAZA_RETURN_MS finds the townsfolk,
-    // bots and ball where they were; after that it is dropped.
-    const c = v && this.copies.get(v.plaza);
-    if (c && !this.population(c.id)) c.emptySince = now;
+    if (v) {
+      this.pauseIfEmpty(this.copies.get(v.plaza), now);
+      this.onVisit?.(v.accountId);
+    }
     return v?.plaza;
   }
   private copy(id: number, now: number) {

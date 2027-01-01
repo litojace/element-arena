@@ -149,8 +149,17 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
   rain have always been still, painted in the picture: paint them there.
 - **`modeled.json` conflicts at every merge of two courts.** Keep each court's
   line from its own branch, and both if both cut again.
-- **Shifting Ruins' toy box** rises and sinks (`shifting` in its rules), and a
-  duel's `layout.ts` doesn't hand it to the model yet.
+- **A block that rises and sinks** (`shifting` in a court's rules, Toy Box's
+  chest) is the last piece of `cover`, and the layout names it: `comes`. The
+  dressed floor shows what it comes out of (the star hatch), neither the piece
+  nor its shade; the shade is rendered as `shade-<n>` and cut into the piece's
+  own picture, so that the two come and go together. It fades out within the
+  14 px that picture has round the footprint. The gold warning a second before
+  it rises stays the client's (`drawArenaLive`).
+- **A wall that faces us is lit only by the soft front light:** the sun stands
+  high and behind it. Give its paper, frames and shelves a little glow
+  (`on_wall`, `white_wood` in `shifting_ruins/palette.py`), or a room comes out
+  brown.
 
 ## The kit and a court's own folder
 
@@ -183,6 +192,7 @@ names; look at them at 3x before and after.
 | `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
 | `cut.py`            | the painted parts into the game's pictures                         |
 | `sides.py`          | crisp strips beside a court, packed into its surround's picture    |
+| `sky_clouds.py`     | a court's clouds of fog (its `clouds.py`), for its `air.py`        |
 | `spill.ts`          | how far a court may ask its cover to reach, and today's most       |
 | `look/`             | the court in the real client: screenshots, textures, contrast      |
 
@@ -198,6 +208,19 @@ as strips), `water.py`, `afloat.py` (pads and lotuses), `bank.py` (the peat
 edge), `growth.py`, `planks.py`, `finds.py`, `logs.py`, `frogs.py`,
 `plants.py`, `beyond.py` (hut, boat, willows, the stone frog, the far wood) and
 `bank_life.py` (flowers, dragonflies, fireflies).
+Sweet Kitchen's (`ember_forge/`) are `marble.py` and `veins.py` (the counter and
+the window's light on it), `lace.py`, `sugar.py`, `finds.py`, `stove.py` (the
+burners), `treats.py` and `icing.py` (the cover), `backsplash.py`, `pantry.py`,
+`cupboards.py`, `window.py` and `cloth.py` (the wall behind), `front.py`,
+`beside.py` (the oak boards) and `room_light.py`. Its cupboards and drawers are
+as wide as puts a gap between two of them at the court's edges, where the sharp
+picture meets the softer surround: a handle across that edge shows a step.
+Frostbite Lake's (`frostbite_lake/`) are `ground.py` (the snow's mounds, the
+side banks, the footprints, the snow heaped round cover), `lake.py`, `snow.py`
+(snow lying on a thing, icicles, heaps), `blocks.py` (ice and slate), `pines.py`,
+`cover.py`, `wall.py`, `bank.py` (cabin, lamps, sled, snowman), `beyond.py`,
+`peaks.py`, `finds.py` and `quality.py`. Its snow has no hard crest on the floor:
+one reads as the edge of a skill.
 
 **Banks beside the court worth seeing up close** need crisp sides. The surround
 has half a px to a game px, so a bank or a hedge at the court's left and right
@@ -303,12 +326,22 @@ plain colors, where the lit stairs glow, and its `sky`: the light round the
 platform halfway up the zone and at its top (a tint on the one picture), and
 where stars glint at night (`stars`, world px: only in what the clouds leave
 open, none on a cloud, a rock or the platform). A zone without a row is painted by
-code, as all seven are now. The zone's stones, shades and sky become four
+code. The zone's stones, shades and sky become four
 textures, made with the ground behind the loading screen and kept for the whole
 climb: going up paints only the floor's number. Together they hold no more px
 than a painted zone's sky and stones (`modeled-spire.test.ts`), and the results'
-stage draws the same pictures. A story stage on a zone's court gets it too; a
+stage draws the same pictures. That stage keeps one ground for all of a modeled
+zone's wave floors (`groundKey` in `results/stage/ground.ts`): named by the floor, as a
+painted zone's is, it asked for the pictures again on every floor, sometimes
+once the next fight was on. The zone's boss floor has the boss's own ground,
+which comes while the stairs are open. `match-nothing-loads.spec.ts` climbs both
+(`spire`, `summit`). A story stage on a zone's court gets it too; a
 story court's own look (`story/court/`) stays its own.
+
+The page before the fight opens on its place's own colors. After a zone or a raid
+arena is in, measure them again
+(`scripts/stage-briefings/light.spec.ts`, `-g "spire 2"` for one) and commit
+`briefing/place-light.json` with it.
 
 **A raid arena:** add a row to `MODELED_ARENAS` in
 `apps/client/src/courts/modeled-raid.ts`: its name, its `-cover.json` (empty for
@@ -325,6 +358,26 @@ The Coliseum's five pillars wear the model's stone and shade
 (`courts/raise-pillars.ts`). Their cracks, crystal light and glint, the rubble,
 dust and flying stones stay the pillar rig's, drawn where they are today: put
 the model's crystals there, or change the rig along with it.
+
+**Edges need height and a face.** The camera looks down from the front, so
+only tops and fronts are ever seen, never the side of a wall. A wall that runs
+along the left or right edge, drawn level, reads as a flat strip on the floor
+(the owner's word on the coliseum's first side walls, 31 Dec 2026). Break it into
+pieces of different height that step down toward us, so each shows its front,
+and give it a darker foot that comes out toward the floor. The coliseum lays its
+fallen walls block by block (`raid_coliseum/flank_plan.py`, drawn by
+`flanks.py`); the Sun Atrium stands raised beds one behind the other
+(`raid_sun_atrium/beds.py`). Where nothing on a floor is solid, nothing on it
+may look like a wall either.
+
+**Built things are straight.** Walls, iron, panes, tiles, slabs, rails and
+mosaic lines are painted straight; only leaves, rock and sand may waver (owner,
+31 Dec 2026, on wavy lines in a room: "nét ... bị cong cong quằng quện, lỗi
+render hả"). The waver comes from the shared brush, which drifts every picture a
+little (`drift` in `scripts/trail-blender/paint.py`). A new model turns that off
+with the brush's one setting for it, not a second one of its own. Look at the
+long edges at 4x before a picture goes out. The coliseum was approved with the
+drift and keeps its pictures.
 
 Nothing else to wire up: a room fetches its ground's pictures as soon as it is
 known (`courts/court-ahead.ts` finds them by the model's id).
@@ -463,5 +516,10 @@ watching):
 - **A wall with an arch is one face**, its outline drawn round the opening
   (`Built.solid`). Cut in slices, every joint wears like an edge and shows as
   stripes.
+- **`water.pour` leaves out any sheet lower than 1.5 units down,** as dry land. A
+  sea far below a platform needs a mesh of its own, with `water._material`.
+- **The wide surround takes about 6.5 GB to render.** Run nothing heavy beside it:
+  the system ends the render, and a log that is only searched still looks done.
+  Read the make's own exit code.
 - Shared stone, sand and light go in the kit; one court's things stay in its
   folder.

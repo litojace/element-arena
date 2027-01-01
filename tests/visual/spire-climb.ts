@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from "node:fs";
 /**
  * A climb on the page (harness/rooms.ts), shown from any zone: for the specs
  * and pictures of the Spire's courts.
@@ -10,22 +9,6 @@ import {
   openPlayPanel,
   pushUntilBattle,
 } from "./helpers";
-
-/** What a zone modeled in Blender shows sharply in its sky (cut.py); a zone
- * painted by code has no such file. */
-const nearOf = (zone: number) =>
-  new URL(
-    `../../apps/client/src/courts/painted/spire-zone-${zone}-near.json`,
-    import.meta.url,
-  );
-export const isModeledZone = (zone: number) => existsSync(nearOf(zone));
-/** The pieces of a zone's sky: one each side of the platform, and a modeled
- * zone's sharp ones on top of them. */
-export const skyPieces = (zone: number): number =>
-  4 +
-  (isModeledZone(zone)
-    ? JSON.parse(readFileSync(nearOf(zone), "utf8")).length
-    : 0);
 
 /**
  * A context whose raids show the whole court ("Whole court in raids"): these

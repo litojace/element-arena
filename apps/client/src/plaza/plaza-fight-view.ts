@@ -2,8 +2,8 @@
  * The close-up while a hooked fish fights (plaza-fishing.ts, phase "fight"):
  * the Plaza's pond, seen from the end of its jetty.
  *
- * The far bank, the water that mirrors it and the near things are painted
- * once by a script and shipped as pictures (docs/fishing-scene.md); what
+ * The far bank, the water that mirrors it and the near things are modeled
+ * in Blender by a script and shipped as pictures (docs/fishing-scene.md); what
  * moves is drawn over them. Each part is a module in ./fight: the painted
  * scene (backdrop.ts), what lives on the pond (life.ts), the fish (fish.ts)
  * and the water it stirs (splash.ts), the rod and line (rod.ts), the gauge

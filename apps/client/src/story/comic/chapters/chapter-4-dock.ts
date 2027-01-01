@@ -33,6 +33,7 @@ const waiting: ComicActor[] = [
 const meditating: ComicActor = {
   who: "auralynx",
   pose: "sit",
+  meditates: true,
   mood: "happy",
   layer: "mid",
   on: "its stone",

@@ -12,7 +12,8 @@
  * in the worst, so that nobody ever downs it in one burst. Last, the hardest
  * single hit the player took, as a share of their full health and counted
  * whole: the game stops a hit at the health that is left, which would hide
- * one that takes a full bar.
+ * one that takes a full bar. And how low the player's health went, in a
+ * middling game (0: they went down), and in how many games they went down.
  *
  *   npx tsx scripts/balance/story-stages.ts <easy|normal|hard|human|expert> <games> [stage,stage…|-] [encore]
  *
@@ -20,7 +21,8 @@
  * STORY_ALLY_OVERRIDE (JSON, e.g. {"targetWeight":0.2}) tries other numbers
  * for the ally rule (packages/shared/src/story/allies.ts) in this run, and
  * STORY_KEEPER_OVERRIDE (e.g. {"health":1.5,"encoreHealth":2}) for the
- * Keeper stage's, a Keeper's own numbers too (server story/keepers/);
+ * Keeper stage's, a Keeper's own numbers too (server story/keepers/;
+ * "damage" and "encoreDamage" for its hits);
  * STORY_STAGE_OVERRIDE (JSON, stage id to fields, e.g.
  * {"c1-t3":{"foes":[…]}}) tries other rows for a stage; and
  * STORY_DREAM_ERRORS (JSON, {"errs":0.1,"reads":2.5}) has the player's bot
@@ -56,6 +58,7 @@ Object.assign(STORY_ALLY, JSON.parse(process.env.STORY_ALLY_OVERRIDE ?? "{}"));
 const keeperRow = JSON.parse(process.env.STORY_KEEPER_OVERRIDE ?? "{}") as {
   health?: number;
   encoreHealth?: number;
+  damage?: number;
   encoreDamage?: number;
 };
 Object.assign(STORY_KEEPER, keeperRow);
@@ -65,7 +68,10 @@ for (const keeper of Object.values(STORY_KEEPERS)) {
       trail: keeperRow.health ?? keeper.health.trail,
       encore: keeperRow.encoreHealth ?? keeper.health.encore,
     };
-  keeper.encoreDamage = keeperRow.encoreDamage ?? keeper.encoreDamage;
+  keeper.damage = {
+    trail: keeperRow.damage ?? keeper.damage?.trail ?? 1,
+    encore: keeperRow.encoreDamage ?? keeper.damage?.encore ?? 1,
+  };
 }
 const dreamErrors = JSON.parse(
   process.env.STORY_DREAM_ERRORS ?? "null",
@@ -110,6 +116,8 @@ for (const chapter of STORY_CHAPTERS)
       mistakes = 0;
     const stars = [0, 0, 0];
     const bursts: number[] = [];
+    /** The player's lowest health each game, a share of the full bar. */
+    const lowest: number[] = [];
     const hardest: HardestHit = { share: 0, by: "" };
     for (let g = 0; g < games; g++) {
       const seed = base + g * 131;
@@ -130,7 +138,8 @@ for (const chapter of STORY_CHAPTERS)
       const me = arena.players.find((p) => p.id === "P")!;
       const full = fullHealthOf(me, arena.mode, arena.players.length);
       let seen = 0,
-        stands = true;
+        stands = true,
+        low = 1;
       const guarded = arena.players.find((p) =>
         p.id.startsWith("story-escort"),
       );
@@ -146,6 +155,7 @@ for (const chapter of STORY_CHAPTERS)
           burst = Math.max(burst, Math.max(...lately) - guarded.hp);
         }
         if (stands && me.hp <= 0) downs++;
+        low = Math.min(low, Math.max(0, me.hp) / full);
         stands = me.hp > 0;
         const fresh = arena.events.filter((e) => e.id > seen);
         seen = fresh.at(-1)?.id ?? seen;
@@ -182,6 +192,7 @@ for (const chapter of STORY_CHAPTERS)
           else if (target && run.allyIds.includes(target)) onAlly++;
         }
       }
+      lowest.push(low);
       if (guarded) bursts.push(burst);
       if (arena.phase !== "finished") {
         unfinished++;
@@ -205,6 +216,7 @@ for (const chapter of STORY_CHAPTERS)
         for (let s = 0; s < 3; s++) if (run.stars & (1 << s)) stars[s]++;
       }
     }
+    lowest.sort((a, b) => a - b);
     const pct = (n: number) => `${Math.round((100 * n) / games)}%`;
     console.log(
       [
@@ -216,7 +228,7 @@ for (const chapter of STORY_CHAPTERS)
           ? `guarded one's worst second: ${Math.round(bursts.sort((a, b) => a - b)[bursts.length >> 1])} health in a middling game, ${Math.round(bursts.at(-1)!)} at worst`
           : "",
         unfinished ? `unfinished ${unfinished}` : "",
-        `the player down ${(downs / games).toFixed(1)} times a game`,
+        `the player down ${(downs / games).toFixed(1)} times a game, in ${pct(lowest.filter((n) => n <= 0).length)} of them; lowest health ${Math.round(100 * lowest[games >> 1])}%`,
         dreams + mistakes
           ? `dreams a game ${(dreams / games).toFixed(1)} solved, ${(mistakes / games).toFixed(1)} lost`
           : "",

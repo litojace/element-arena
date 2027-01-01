@@ -42,7 +42,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.bump.title": "첫인사",
   "story.finale.evening.title": "저절로 나아졌어요",
   "story.finale.previously.hum":
-    "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
+    "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
   "story.finale.previously.count": "키퍼 일곱이 모두 자기 음을 되찾았어요.",
   "story.finale.previously.stillWrong": "그런데도 울림은 여전히 이상해요.",
   "story.finale.previously.answered":
@@ -75,8 +75,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.aBaby": "…아기예요.",
   "story.finale.broughtEverybody": "…다 데려와 버렸어요.",
   "story.finale.scaredOfMe": "…저를 무서워해요. 이런 건 싫어요.",
-  "story.finale.thatsIt":
-    "이거예요. 이게 그 틀린 음이에요. 처음부터 이게 다였어요.",
+  "story.finale.thatsIt": "얘예요. 그 틀린 음. 처음부터 이 아기뿐이었어요.",
   "story.finale.lumiwickTold":
     "Lumiwick이 그랬어요. 아무도 그걸 못 끄게 하라고. 그땐 무슨 뜻인지 몰랐어요.",
   "story.finale.nobodysSnuffing": "…아무도, 아무것도 안 꺼요.",
@@ -183,6 +182,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.wasIWrong": "그래서, 틀렸어요?",
   "story.finale.howBig": "얼마나 커지는 거야?!",
   "story.finale.wakeMeForThat": "…그땐 꼭 깨워 줘요.",
+  "story.finale.nextMorning": "다음 날 아침, 다들 집으로 길을 나섰어요.",
   "story.finale.byRoyalOrder":
     "왕실의 명이다: 모두 서로 놀러 다녀라. …아니, 부탁이다.",
   "story.finale.tuesdays": "놀러 올게요. 화요일마다. 하.",
@@ -201,6 +201,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.raceYou": "누가 먼저 가나 시합해요!",
   "story.finale.goodAtWaiting":
     "한참 걸리네요. 기다릴게요. …이젠 기다리는 거 잘해요.",
+  "story.finale.somebodyNew": "어느 저녁, 마을에 누가 새로 왔어요.",
   "story.finale.itsManners": "그게 예의야.",
   "story.name.finale-t1": "추적",
   "story.name.finale-t2": "아래로",

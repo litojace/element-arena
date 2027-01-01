@@ -176,7 +176,7 @@ the hunt's lamps, on the left, light the cast. `story/comic/cast-light.ts`
 lays it on the figures' own pixels, a still's once and a playing panel's in
 each frame: a thin night shade, warmth that thins across the panel, and a
 warm edge on the lamps' side. In the sky, the seven Keepers' colours are the
-script's "seven bands that don't quite meet" (`paint/vale-night.ts`).
+script's "seven bands that don't quite meet" (`scripts/comic-blender/keeper_bands.py`).
 
 Panel 1 has Terradon itself where chapter 1's first shot had its boulder, its
 back to us, its sprout up. Pangrove's sprout, bent over double, is a drawing

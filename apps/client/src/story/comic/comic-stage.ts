@@ -18,6 +18,7 @@ import type { SkinLook } from "../../creature-design";
 import { PoseUnpainted } from "./still-painter";
 import {
   comicZoom,
+  inItsStone,
   poseKey,
   type PaintedPose,
   type PoseOrder,
@@ -31,7 +32,6 @@ import {
   layerPieces,
   layersOf,
   loadScenery,
-  paintedProp,
 } from "./comic-backdrops";
 import { canvasOf } from "./scenery/picture-canvas";
 import { buildPanel } from "./comic-panel";
@@ -48,7 +48,8 @@ import {
   toldFaces,
   opensAt,
 } from "./comic-timing";
-import { settleTouch } from "./comic-touch";
+import { actsAtRest, actsCalm } from "./acting/acts";
+import { settleTouch, striking } from "./comic-touch";
 import { closestIn } from "./painted-size";
 import { ComicDropped, Pace } from "./pace";
 import { PagesInTurn } from "./pages-in-turn";
@@ -66,11 +67,19 @@ export interface ComicYou {
   skin: SkinLook | null;
 }
 
+/** All a panel needs its cast painted as: each as it ends, who wakes there in
+ *  its stone, and who strikes as it does. */
+const posesOf = (panel: ComicPanel) => [
+  ...panel.actors,
+  ...panel.actors.flatMap((a) => inItsStone(a) ?? []),
+  ...[striking(panel) ?? []].flat(),
+];
+
 /** Every pose some pages' panels show, for the player `you`. */
 export const ordersOf = ({ pages }: Pick<Comic, "pages">, you: ComicYou) =>
   pages.flatMap((p) =>
     p.panels.flatMap((panel) =>
-      panel.actors.map((a) => ({
+      posesOf(panel).map((a) => ({
         ...orderFor(a, you),
         tall: closestIn(panel, a),
       })),
@@ -110,6 +119,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
       ...a.turns.map((turn) => turn.facing),
     ],
     shell: a.shell ?? false,
+    stone: a.stone,
     emptyHands: a.emptyHands || putsAway(a),
     armsLow: a.armsLow,
     bareHead: a.bareHead,
@@ -118,6 +128,8 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     light: a.light,
     // One of a layer that leans in its panel leans as a picture (comic-panel.ts).
     lean: a.layer && a.leans ? undefined : a.lean,
+    headLean: a.headLean,
+    meditates: a.meditates,
     changed: !!a.changes,
     tilt: a.tilt,
     mirrored: a.mirrored,
@@ -128,6 +140,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     crestBent: a.crest?.bent,
     nod: a.nod,
     arms: armsAtRest(a),
+    acts: actsAtRest(a.acts),
     bears: !!a.bears,
     glasses: a.glasses,
     stars: a.stars,
@@ -329,16 +342,15 @@ export class ComicStage {
   }
 
   /**
-   * A panel prop's painted picture as a canvas, if it has one: a panel
-   * copies it where the prop stands (comic-panel.ts placed), as it does the
-   * kit's sprite. Drawn from the decoded picture once, when first asked.
+   * A panel prop's painted picture as a canvas, if it loaded: a panel
+   * copies it where the prop stands (comic-panel.ts placed). Drawn from the decoded picture once, when first asked.
    */
   private prop(
     prop: ComicProp,
     panel: ComicPanel,
   ): HTMLCanvasElement | undefined {
     if (this.castless.has(panel)) return undefined;
-    const picture = paintedProp(prop, this.scenery);
+    const picture = this.scenery.get(prop.picture);
     if (!picture) return undefined;
     const known = this.props.get(picture);
     if (known) return known;
@@ -410,22 +422,32 @@ export class ComicStage {
       {
         ...how,
         lanterns: BACKDROPS[panel.backdrop].light === "lanterns",
-        rest: this.restOf(panel, node),
+        rest: this.restOf(panel, node, cast),
       },
     );
     return true;
   }
 
   /**
-   * When the cast of `panel`, in `node`, comes to rest on its stills: it has
-   * played out and only breathes, and the pages still to be made want the
-   * room. (Breathing in fewer frames looked like lag.)
+   * When the `cast` of `panel`, in `node`, comes to rest on its stills: it
+   * has played out and only breathes, each as its still has it, and the pages
+   * still to be made want the room. (Breathing in fewer frames looked like lag.)
    */
-  private restOf(panel: ComicPanel, node: HTMLElement) {
+  private restOf(
+    panel: ComicPanel,
+    node: HTMLElement,
+    cast: readonly { actor: ComicActor; order: PoseOrder }[],
+  ) {
     const ends = motionEnds(panel);
     return {
       due: (ms: number) =>
-        ms > ends && !this.pages.whole && this.pace.wantsRoom,
+        ms > ends &&
+        !this.pages.whole &&
+        this.pace.wantsRoom &&
+        cast.every(
+          ({ actor, order: { who } }) =>
+            isGuest(who) || actsCalm(actor.acts, who, ms),
+        ),
       begins: () => {
         node.classList.remove("is-live");
         node.classList.add("is-resting");

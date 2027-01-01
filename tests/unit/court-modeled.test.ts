@@ -85,8 +85,10 @@ describe.each(COURTS)("%s's court", (court) => {
     const file = `${PAINTED_DIR}${court}-cover.json`;
     expect(existsSync(file)).toBe(true);
     const cover = JSON.parse(readFileSync(file, "utf8"));
+    // What rises and sinks is the last piece, as the game counts them.
+    const { obstacles, shifting } = ARENAS[court];
     expect(cover.map((p: { foot: object }) => p.foot)).toEqual(
-      ARENAS[court].obstacles,
+      shifting ? [...obstacles, shifting.rect] : obstacles,
     );
     for (const { foot, from } of cover) {
       expect(from.w / from.h).toBeCloseTo(

@@ -8,7 +8,8 @@
  *
  * COMICS: ids or their beginnings. MOMENTS holds each page's times: made
  * from this checkout's faces if it isn't there yet, so make it where the new
- * faces are and give the same file to the other checkout. LANGS, SIZE.
+ * faces are and give the same file to the other checkout. LANGS, SIZE, SCALE;
+ * MOTION=reduced and GRAPHICS=low show it as those settings do.
  */
 import { expect, test } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -20,6 +21,10 @@ import { openAsAPhone, openStepped, step } from "./stepped";
 const WANTED = (process.env.COMICS ?? "").split(",").filter(Boolean);
 const LANG = process.env.LANGS ?? "vi";
 const [WIDTH, HEIGHT] = (process.env.SIZE ?? "667x375").split("x").map(Number);
+/** Pixels a CSS pixel: 1 to compare, more for a picture somebody looks at. */
+const SCALE = Number(process.env.SCALE ?? 1);
+const REDUCED = process.env.MOTION === "reduced";
+const GRAPHICS = process.env.GRAPHICS as "low" | "medium" | "high" | undefined;
 const OUT = resolve(process.env.OUT ?? "page-moments");
 const FILE = resolve(process.env.MOMENTS ?? join(OUT, "moments.json"));
 /** Pictures, not film: longer steps do. */
@@ -80,7 +85,9 @@ for (const comic of chosen) {
       const { context, page } = await openAsAPhone(browser, {
         size: { width: WIDTH, height: HEIGHT },
         lang: LANG,
-        scale: 1,
+        scale: SCALE,
+        reduced: REDUCED,
+        graphics: GRAPHICS,
       });
       await openStepped(page, comic.id);
       let on = "";

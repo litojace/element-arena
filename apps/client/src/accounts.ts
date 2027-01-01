@@ -148,7 +148,7 @@ import { loadStamps } from "./story/load-stamps";
 import type { HistoryQuery } from "./screens/match-history";
 import type { ProfileData } from "./screens/profile-view";
 import { openRanks, type RanksScreen } from "./screens/ranks";
-import type { RanksData } from "./screens/ranks-view";
+import type { RanksData, RanksScope } from "./screens/ranks-view";
 import {
   openFriends,
   readPinnedFriends,
@@ -3216,7 +3216,7 @@ export class AccountUI {
    * Ranks: your rank and the leaderboard, a panel inside the Lobby. The
    * Friends board loads the first time it is picked.
    */
-  async showLeaderboard() {
+  async showLeaderboard(scope?: RanksScope) {
     if (!this.ensurePlayer()) return;
     this.toLobbyScreen();
     const accountId = this.account?.id;
@@ -3247,6 +3247,7 @@ export class AccountUI {
         reportPhoto: (photo, name) =>
           void this.hooks.reportPhoto?.(photo, name),
         friends: () => void this.showFriends(),
+        scope,
         onClose: () => (this.ranksScreen = undefined),
       });
     }

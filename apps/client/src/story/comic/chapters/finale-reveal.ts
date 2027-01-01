@@ -362,6 +362,7 @@ export const FINALE_REVEAL: Comic = {
           backdrop: "root-ridge",
           width: 1,
           ms: 4600,
+          cues: [{ at: 200, cue: "stoneLands" }],
           shake: { at: 200, strength: "strong" },
           lamp: { from: 0, to: 1, at: 100, ms: 260 },
           props: [
@@ -612,14 +613,15 @@ export const FINALE_REVEAL: Comic = {
             {
               who: "auralynx",
               pose: "sit",
+              meditates: true,
               facing: "left",
-              spot: { x: 61, bottom: HALL_ROW.near, height: 52 },
+              spot: { x: 59, bottom: HALL_ROW.near, height: 52 },
             },
           ],
           sounds: [
             {
               text: { line: "story.finale.hic" },
-              x: 45,
+              x: 43,
               bottom: 52,
               tilt: 6,
               size: "soft",
@@ -882,6 +884,7 @@ export const FINALE_REVEAL: Comic = {
           width: 1,
           ms: 8000,
           lamp: { from: 0.95 },
+          cues: [{ at: 4300, cue: "iceCrack", cutAfter: 1000 }],
           shake: { at: 4600, strength: "light" },
           camera: {
             from: { x: 0, y: -10, zoom: 1.35 },

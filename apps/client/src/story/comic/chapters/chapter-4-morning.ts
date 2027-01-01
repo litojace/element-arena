@@ -72,7 +72,8 @@ const firstLight: ComicPanel = {
   backdrop: "heights-nest-dawn",
   width: 1,
   ms: 4600,
-  cues: [{ at: 300, cue: "yawn" }],
+  // No longer than its mouth is open.
+  cues: [{ at: 300, cue: "yawn", cutAfter: 1500 }],
   camera: {
     from: { x: 0, y: 1, zoom: 1.22 },
     to: { x: 0, y: 1, zoom: 1.22 },
@@ -220,7 +221,10 @@ const justNice: ComicPanel = {
   backdrop: "heights-nest-dawn",
   width: 1,
   ms: 5000,
-  cues: [{ at: 2000, cue: "chew" }],
+  // Four chews.
+  cues: [
+    { at: 2000, cue: "chew", cutAfter: 340, repeat: { times: 4, every: 450 } },
+  ],
   camera: {
     // The moon-bed's tip and its stars under the words.
     from: { x: 6, y: 20, zoom: 1.42 },
@@ -300,6 +304,7 @@ const cantShake: ComicPanel = {
     to: { x: -1, y: 7, zoom: 1.28 },
     ms: 3000,
   },
+  cues: [{ at: 0, cue: "chew", cutAfter: 700 }],
   // It chews, and stops.
   actors: [
     {
@@ -361,26 +366,26 @@ const aboard = {
   on: "the airship",
   spot: { x: 34.6, bottom: HEIGHTS_GROUND.shipDeck, height: 24 },
 } as const satisfies Partial<ComicActor>;
-/** The ship's near side again, over whoever is aboard (heights-balcony.ts). */
+/** The ship's near side again, over whoever is aboard (scripts/comic-blender/heights_balcony). */
 const nearSide: PictureProp = {
   picture: "heights-hull",
   layer: "mid",
   front: true,
   spot: SHIP_SIDE_SPOT,
 };
-/** On the balcony, its foot in the painting (heights-balcony.ts). */
+/** On the balcony, its foot in the painting (scripts/comic-blender/heights_balcony). */
 const landed = {
   wombolder: { x: 38, bottom: HEIGHTS_GROUND.balcony, height: 25 },
 };
 
-/** Asleep at the wheel (heights-balcony.ts HELM), steering perfectly. */
+/** Asleep at the wheel (scripts/comic-blender/heights_balcony), steering perfectly. */
 const skye: ComicActor = {
   who: "skye",
   pose: "idle",
   asleep: true,
   facing: "right",
   layer: "mid",
-  tilt: 11,
+  lean: 11,
   noShadow: "behind a thing",
   on: "the airship",
   spot: { x: 28.4, bottom: HEIGHTS_GROUND.shipDeck, height: 17 },

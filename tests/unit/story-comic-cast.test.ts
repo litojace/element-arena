@@ -2,6 +2,8 @@
 // (apps/client/src/story/comic/cast/), what bends or lies down in a panel,
 // and where the camera leaves them.
 import { describe, expect, it, vi } from "vitest";
+import { CLOSE_MS } from "../../apps/client/src/animation/face-change";
+import { moodsOf } from "../../apps/client/src/story/comic/acting/acts";
 import type { Facing } from "../../apps/client/src/story/comic/comic-types";
 import {
   GUESTS,
@@ -323,6 +325,18 @@ describe("a champion with nothing in its hands", () => {
     expect(() => emptyHandedAssets("mystowl")).toThrow(/mystowl/);
   });
 
+  // The mallet is two pieces, a handle and a head: its head once stayed in
+  // the air before a bunny with nothing in its paws.
+  it("takes every piece of a held thing", () => {
+    const own = rigAssets("astrabun"),
+      empty = emptyHandedAssets("astrabun");
+    expect(own.some((a) => drawing(a.url).includes('data-held="head"'))).toBe(
+      true,
+    );
+    for (const a of empty)
+      expect(drawing(a.url), a.key).not.toContain("data-held");
+  });
+
   // The rig dresses itself in its pose's skin each frame, and "no skin" put
   // the lantern back in the first frame.
   it("stays so as the rig plays, in every view", () => {
@@ -425,12 +439,10 @@ describe("Halcyra's determined look", () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors) {
         if (a.who !== "halcyra") continue;
-        const asked = [
-          ...(a.mood ? [{ at: 0, mood: a.mood }] : []),
-          ...(a.moods ?? []),
-        ];
-        for (const m of asked)
-          if (m.mood === "focus") expect(facingAt(a, m.at), at).toBe("down");
+        for (const m of moodsOf(a))
+          // (A new face is seen once the eyes have shut for it.)
+          if (m.mood === "focus")
+            expect(facingAt(a, m.at && m.at + CLOSE_MS), at).toBe("down");
       }
   });
 });

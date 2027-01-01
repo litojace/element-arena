@@ -15,6 +15,7 @@
  */
 import type Phaser from "phaser";
 import { addCanvasTexture } from "./canvas-texture";
+import { raidSheetJobs } from "./courts/modeled-raid";
 import {
   PILLARS,
   eventBits,
@@ -43,7 +44,8 @@ export function prewarmPillars(scene: Phaser.Scene) {
 }
 function atlas(scene: Phaser.Scene) {
   if (scene.textures.exists(PILLAR_ATLAS)) return PILLAR_ATLAS;
-  const packed = packPillars(PILLAR_K);
+  const modeled = raidSheetJobs("raid-coliseum").length > 0;
+  const packed = packPillars(PILLAR_K, modeled);
   const canvas = document.createElement("canvas");
   canvas.width = packed.width;
   canvas.height = Math.max(1, packed.height);
@@ -64,6 +66,15 @@ function atlas(scene: Phaser.Scene) {
 }
 
 type Img = Phaser.GameObjects.Image;
+/**
+ * How many rows of its picture an image shows down to `h` world px under its
+ * place. Read off the image: a modeled picture (courts/raise-pillars.ts) has
+ * its own density, and its corner isn't the piece's.
+ */
+export const shownHeight = (
+  img: Pick<Img, "scaleY" | "displayOriginY">,
+  h: number,
+) => Math.max(1, h / img.scaleY + img.displayOriginY);
 interface Change {
   kind: PillarEventKind;
   t0: number;
@@ -87,7 +98,7 @@ export class PillarRig {
     private scene: Phaser.Scene,
     private depth: (groundY: number) => number,
   ) {
-    atlas(scene);
+    const painted = scene.textures.get(atlas(scene));
     PILLARS.forEach((o, i) => {
       const foot = o.y + o.h;
       for (const [kind, dz, blend] of [
@@ -101,7 +112,8 @@ export class PillarRig {
         const name = `${kind}${i}`,
           p = pieces.get(name)!;
         const img = scene.add
-          .image(p.x, p.y, PILLAR_ATLAS, name)
+          // A piece the atlas leaves out gets its picture from raisePillars.
+          .image(p.x, p.y, PILLAR_ATLAS, painted.has(name) ? name : undefined)
           .setOrigin(0)
           .setScale(1 / (PILLAR_K * p.res))
           .setDepth(dz)
@@ -163,13 +175,7 @@ export class PillarRig {
       .setPosition(p.x + x, p.y + y)
       .setAlpha(Math.min(1, alpha));
     if (crop > 0) {
-      const fh = img.frame.height;
-      img.setCrop(
-        0,
-        0,
-        img.frame.width,
-        Math.max(1, fh - crop * PILLAR_K * p.res),
-      );
+      img.setCrop(0, 0, img.frame.width, shownHeight(img, p.h - crop));
     } else if (img.isCropped) img.setCrop();
     return 1;
   }

@@ -38,6 +38,7 @@ const lines: Lines<typeof storyC2> = {
     "Nhưng tuần này, thủy triều cứ cáu là lên. Mà nó thì cáu suốt.",
   "story.ch2.opening.wobbling":
     "Biển thì cứ rung hoài, sánh hết cả trà của bác.",
+  "story.ch2.opening.myTea": "Trà của bác!",
   "story.ch2.opening.decree": "LỆNH HOÀNG\u00a0GIA:\nNƯỚC LÊN. NGAY LẬP TỨC.",
   "story.ch2.opening.sameSeal":
     "Con dấu này là của Crabalot đó. Giếng nào cũng bị thả một cuộn y vậy.",
@@ -48,7 +49,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.alone": "Chuyện này để mình lo. Một mình.",
   "story.ch2.opening.keepUpWithMe":
     "Bạn muốn đi cùng hả? Vậy phải theo\u00a0kịp mình đã.",
-  "story.ch2.opening.related": "Vua của bạn đó hả?",
+  "story.ch2.opening.related": "Khoan. Vua của bạn đó hả?",
   "story.ch2.opening.fast": "Mình cũng mê tốc độ lắm.",
   "story.ch2.opening.notRelated": "Không phải vua của mình.",
   "story.ch2.opening.mightBe": "…Ờ, chắc cũng là vua mình.",
@@ -183,7 +184,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "Bên kia mặt nước, Vườn Nghiên Mực tối dần. Đèn tắt từng chiếc một.",
   "story.ch2.night.longerSlide":
-    "Hai bạn đi đi. Phải có người ở lại làm cho Crabalot cái cầu\u00a0trượt dài hơn.",
+    "Hai bạn lấy thuyền đi đi. Để mình ở lại làm cho Crabalot cái cầu\u00a0trượt dài hơn.",
   "story.ch2.night.comeBack":
     "Lệnh hoàng\u00a0gia: PHẢI QUAY LẠI! …Làm ơn đi mà.",
   "story.ch2.night.coming": "…Đi chung không?",

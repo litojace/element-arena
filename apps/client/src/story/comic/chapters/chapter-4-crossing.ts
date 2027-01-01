@@ -1,6 +1,6 @@
 /**
- * The rope bridge on from Pillow Port at dusk (scenery/paint/
- * heights-crossing.ts), which two of chapter 4's comics stop at: with Zest's
+ * The rope bridge on from Pillow Port at dusk (scripts/comic-blender/
+ * heights_port/crossing.py), which two of chapter 4's comics stop at: with Zest's
  * dream across it, and clear again. Zest sleeps by the lamp all the while.
  */
 import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
@@ -17,6 +17,6 @@ export const zestAsleep: ComicActor = {
   asleep: true,
   layer: "mid",
   // Nodded off by the lamp, on its feet.
-  tilt: 9,
+  lean: 9,
   spot: { x: 29.4, bottom: HEIGHTS_GROUND.crossing, height: 10.5 },
 };

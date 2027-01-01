@@ -58,6 +58,8 @@ import {
   spireStartFrom,
   spireUnderControls,
 } from "../../packages/shared/src/spire";
+import { SAFE_RING } from "../../packages/shared/src/raid-safe-place";
+import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { spireCourtWalls } from "../../packages/shared/src/spire-court";
 import { raidTargets } from "../../apps/client/src/raid-targets";
 import { raidHudView } from "../../apps/client/src/raid-hud";
@@ -718,6 +720,28 @@ describe("the elite (floor 65): the twins' Polarity", () => {
     lost = once({ sx: 880, sy: 300 });
     expect(lost.get(x.id)).toBe(0);
     expect(lost.get(y.id)).toBe(0);
+  });
+  it("takes a mark away out to the pad's copper lip, by the middle or the feet, and no further", () => {
+    seeded(713);
+    const a = toCaptain(["voltkit"]);
+    a.bots.delete(a.boss()!.id);
+    hidden(a).nextAttack = a.time + 999;
+    const me = a.heroes()[0];
+    const edge = P.padRadius + SAFE_RING.polarityPad;
+    const cancels = (x: number, y: number) => {
+      a.raid.polarities = [
+        { playerId: me.id, sign: 1, until: a.time + 1, cancelled: false },
+      ];
+      a.raid.polarityPad = { x: 600, y: 600, sign: -1, until: a.time + 1 };
+      Object.assign(me, { x: 600 + x, y: 600 + y, hp: 2000 });
+      a.tick(DT);
+      return a.raid.polarities[0]!.cancelled;
+    };
+    const feet = WORLD_ART.fighterFeet;
+    expect(cancels(0, edge - 1)).toBe(true);
+    expect(cancels(0, edge + 1)).toBe(false);
+    expect(cancels(0, -edge - feet + 1)).toBe(true);
+    expect(cancels(0, -edge - feet - 1)).toBe(false);
   });
   it("lets a raider off when every opposite sign went down, and takes the marks away with the captain", () => {
     seeded(714);

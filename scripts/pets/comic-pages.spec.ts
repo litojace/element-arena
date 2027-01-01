@@ -16,7 +16,8 @@ import { VILLAGER_PAGES } from "./redesign/villager-pages";
  *     --config scripts/pets/playwright.config.ts -g "comic pages of ch3"
  *
  * Pictures: <folder>/<comic>-<page number>.png. PETS_CAST=classic: version 1's;
- * the new ones otherwise.
+ * the new ones otherwise. PETS_SIZE=667x375: another screen (1280 and wider: a
+ * desktop).
  */
 const OUT =
   process.env.PETS_OUT ?? join(process.cwd(), "test-results/pets-comics");
@@ -27,7 +28,10 @@ const IN_DRAWING = {
     void ((window as { __petCast?: string }).__petCast = "classic"),
 };
 const CAST = process.env.PETS_CAST === "classic" ? "classic" : "new";
-const PHONE = { width: 844, height: 390, phone: true };
+const [width, height] = (process.env.PETS_SIZE ?? "844x390")
+  .split("x")
+  .map(Number) as [number, number];
+const SCREEN = { width, height, phone: width < 1280 };
 
 for (const comic of new Set(VILLAGER_PAGES.map((p) => p.comic)))
   test(`comic pages of ${comic.id}`, async ({ browser }) => {
@@ -41,7 +45,7 @@ for (const comic of new Set(VILLAGER_PAGES.map((p) => p.comic)))
         replies: undefined,
       })),
     };
-    const { page, context } = await openComic(browser, shown, "en", PHONE, {
+    const { page, context } = await openComic(browser, shown, "en", SCREEN, {
       musicOff: true,
       saved: { "ea-reduce-motion": "on" },
       before: IN_DRAWING[CAST],

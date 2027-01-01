@@ -174,8 +174,6 @@ const lines: Lines<typeof server> = {
   "server.story.again": "Vuelve a jugar la etapa desde la historia.",
   "server.story.choose":
     "Elige una etapa de la historia, un luchador y un nombre.",
-  "server.story.signIn":
-    "Inicia sesión para jugar la historia: así se guardan tus estrellas.",
   "server.story.unchecked":
     "Ahora no se pudo comprobar la historia. Inténtalo de nuevo.",
   "server.story.notReady": "Esta etapa de la historia aún no se puede jugar.",

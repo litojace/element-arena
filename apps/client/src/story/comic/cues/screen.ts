@@ -1,4 +1,4 @@
-/** The soft pops of something small coming in. */
+/** The soft sounds of something small coming in. */
 import { fromDb } from "../../../sfx-recipes";
 import type { CueSpec } from "./cue";
 
@@ -17,11 +17,11 @@ const SOFT_POP: CueSpec["recipe"] = {
 };
 
 export const SCREEN_CUES = {
-  // A speech bubble: round, and long enough to be heard (bubble-pops.ts).
+  // A speech bubble popping in: a tok on wood (bubble-pops.ts).
   bubblePop: {
-    recording: "story-bubble-pop",
+    recording: "story-bubble-tok-1",
+    takes: ["story-bubble-tok-2", "story-bubble-tok-3"],
     recipe: SOFT_POP,
-    vary: true,
   },
   // A lantern of the Octave's touching down (octave/move-sounds.ts).
   pop: {

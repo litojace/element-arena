@@ -26,6 +26,12 @@ import {
   EMBERWING as E,
   type RaidWarning,
 } from "../../../packages/shared/src/raid";
+import {
+  brazierReach,
+  ringLine,
+  SAFE_RING,
+  standsInRing,
+} from "../../../packages/shared/src/raid-safe-place";
 import type { Fx } from "./fx-engine";
 import type { BossCast } from "./boss-performance";
 import { t } from "./i18n";
@@ -51,6 +57,18 @@ const DANGER = 0xff4059,
   ASH = 0x6f625a,
   NIGHT = 0x140806;
 const R = E.brazierRadius;
+/** The ring round the flame a gale blows at, and round a bound brazier: width and line. */
+const FLAME_WIDE = 5,
+  FLAME_LINE = R + ringLine(SAFE_RING.heldFlame, FLAME_WIDE),
+  WICK_WIDE = 4,
+  WICK_LINE = R + ringLine(SAFE_RING.boundWick, WICK_WIDE);
+/**
+ * The countdown round either: inside the gold ring, or a nearly full one could
+ * pass for the edge of what is safe, and inside the arc of a brazier being lit
+ * (raid-emberwing-terrace-rig.ts: on R, 9 px wide).
+ */
+const COUNTDOWN_WIDE = 5,
+  COUNTDOWN_LINE = R + ringLine(-5.5, COUNTDOWN_WIDE);
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const progressOf = (w: RaidWarning, now: number) =>
   w.startedAt === undefined
@@ -82,21 +100,22 @@ function dashed(
     g.beginPath().arc(x, y, r, a0, a1).strokePath();
   }
 }
-/** A progress arc just outside a circle's edge (a countdown). */
-function arc(
-  g: G,
-  x: number,
-  y: number,
-  r: number,
-  k: number,
-  c: number,
-  w = 5,
-) {
+/**
+ * What is left of a warning's time, `k` from 1 to 0, round a brazier: on a dark
+ * seat, so that it reads over a burning one's light too.
+ */
+function countdown(g: G, b: Point, k: number, color: number) {
   if (k <= 0) return;
-  g.lineStyle(w, c, 0.95)
-    .beginPath()
-    .arc(x, y, Math.max(0, r), -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2)
-    .strokePath();
+  const from = -Math.PI / 2,
+    to = from + k * Math.PI * 2;
+  for (const [width, paint, alpha] of [
+    [COUNTDOWN_WIDE + 3, NIGHT, 0.6],
+    [COUNTDOWN_WIDE, color, 0.95],
+  ])
+    g.lineStyle(width, paint, alpha)
+      .beginPath()
+      .arc(b.x, b.y, COUNTDOWN_LINE, from, to)
+      .strokePath();
 }
 /** A small shield (a sheltered ring's mark), point down. */
 function shield(g: G, x: number, y: number, s: number, color = GOLD) {
@@ -128,10 +147,16 @@ function curl(g: G, x: number, y: number, s: number) {
  * gale's curl mirrored): below the ring, as name tags sit above a raider.
  */
 export const SHELTER_MARK = { x: R * 0.78, y: R * 0.66 };
-/** Is a raider standing in this ring (the server's lighting test)? */
-const held = (state: Snapshot, b: Point) =>
+/** Does this raider stand in brazier `index`'s ring (the server's test)? */
+const standsAt = (state: Snapshot, p: Point, index: number) => {
+  const { raid } = state,
+    b = raid?.braziers?.[index];
+  return !!raid && !!b && standsInRing(p, b, R + brazierReach(raid, index));
+};
+/** Does anyone? */
+const held = (state: Snapshot, index: number) =>
   state.players.some(
-    (p) => !p.raidBoss && p.hp > 0 && Math.hypot(p.x - b.x, p.y - b.y) <= R,
+    (p) => !p.raidBoss && p.hp > 0 && standsAt(state, p, index),
   );
 
 /** Ascendant Lumiwick's warnings. Returns false for kinds it doesn't draw. */
@@ -206,23 +231,42 @@ export function drawAscendantLumiwickWarning(
     // The flame it blows at: held (gold) or about to go out (red and white).
     const b = w.brazier !== undefined ? braziers[w.brazier] : undefined;
     if (b) {
-      const keep = held(state, b);
+      const keep = held(state, w.brazier!);
       if (keep) {
-        g.lineStyle(5, GOLD, 1).strokeCircle(b.x, b.y, R + 10);
+        g.lineStyle(FLAME_WIDE, GOLD, 1).strokeCircle(b.x, b.y, FLAME_LINE);
         shield(g, b.x + SHELTER_MARK.x, b.y + SHELTER_MARK.y, 1.1);
       } else {
-        dashed(g, b.x, b.y, R + 10, 5, DANGER, 1, 24, reduced ? 0 : t * 3);
-        dashed(g, b.x, b.y, R + 10, 5, IVORY, 1, 24, reduced ? 1 : t * 3 + 1);
+        dashed(
+          g,
+          b.x,
+          b.y,
+          FLAME_LINE,
+          FLAME_WIDE,
+          DANGER,
+          1,
+          24,
+          reduced ? 0 : t * 3,
+        );
+        dashed(
+          g,
+          b.x,
+          b.y,
+          FLAME_LINE,
+          FLAME_WIDE,
+          IVORY,
+          1,
+          24,
+          reduced ? 1 : t * 3 + 1,
+        );
       }
-      arc(g, b.x, b.y, R + 18, 1 - k, keep ? IVORY : DANGER, 5);
+      countdown(g, b, 1 - k, keep ? IVORY : DANGER);
       curl(g, b.x - SHELTER_MARK.x, b.y + SHELTER_MARK.y, 1.15);
     }
     return true;
   }
   if (w.kind === "bound-wicks") {
-    const bound = (w.braziers ?? [])
-      .map((i) => braziers[i])
-      .filter((b): b is NonNullable<typeof b> => !!b);
+    const indices = (w.braziers ?? []).filter((i) => !!braziers[i]),
+      bound = indices.map((i) => braziers[i]);
     const left = Math.max(0, w.at - t);
     const late = clamp(1 - left / 1.6);
     // The Backdraft's exact circle round each bound brazier.
@@ -291,12 +335,12 @@ export function drawAscendantLumiwickWarning(
       }
     }
     // Each bound ring: gold, with a tick while someone stands in it.
-    for (const b of bound) {
+    for (const [n, b] of bound.entries()) {
       const lit = b.litUntil > t;
-      const on = held(state, b);
-      g.lineStyle(7, NIGHT, 0.55).strokeCircle(b.x, b.y, R + 6);
-      g.lineStyle(4, GOLD, 1).strokeCircle(b.x, b.y, R + 6);
-      arc(g, b.x, b.y, R + 14, 1 - k, late > 0 ? DANGER : IVORY, 5);
+      const on = held(state, indices[n]);
+      g.lineStyle(7, NIGHT, 0.55).strokeCircle(b.x, b.y, WICK_LINE);
+      g.lineStyle(WICK_WIDE, GOLD, 1).strokeCircle(b.x, b.y, WICK_LINE);
+      countdown(g, b, 1 - k, late > 0 ? DANGER : IVORY);
       const mx = b.x - SHELTER_MARK.x,
         my = b.y + SHELTER_MARK.y;
       g.fillStyle(NIGHT, 0.85).fillCircle(mx, my, 15);
@@ -455,11 +499,7 @@ export function ascendantLumiwickCue(
   const r = state.raid;
   if (r?.boss !== "emberwing" || r.variant !== "ascendant") return "";
   const me = state.players.find((p) => p.id === myId);
-  const braziers = r.braziers ?? [];
-  const inRing = (i: number) =>
-    !!me &&
-    !!braziers[i] &&
-    Math.hypot(me.x - braziers[i].x, me.y - braziers[i].y) <= R;
+  const inRing = (i: number) => !!me && standsAt(state, me, i);
   const gale = r.warnings.find((x) => x.kind === "snuff-gale");
   if (gale && (!w || w.kind === "snuff-gale" || w.kind === "bound-wicks")) {
     if (gale.brazier !== undefined && inRing(gale.brazier))
