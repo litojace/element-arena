@@ -298,6 +298,7 @@ for (const { name, won, button } of [
     await page.evaluate(() => (window as any).__storyStage.start("c1-t2"));
     await pushUntilBattle(page);
     await finish(page, won);
+    await resultsTakePresses(page);
     await page.locator(button).click();
     await expect(page.locator("#lobby-play")).toBeVisible();
     await page.waitForTimeout(300);

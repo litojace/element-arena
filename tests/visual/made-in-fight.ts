@@ -22,8 +22,10 @@ export interface Made {
 export const label = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(key);
 /** Marks a texture made between two Spire floors (no fight on). */
 export const BETWEEN = " (between floors)";
-/** The dev server's own files, never the game's. */
-export const ownFile = (url: string) => !/\/@vite\/|\/__/.test(url);
+/** Not the dev server's own files, nor the tab's icon (index.html), which
+ *  the browser fetches whenever it likes. */
+export const ownFile = (url: string) =>
+  !/\/@vite\/|\/__|\/icons\/arena-192\.png$/.test(url);
 
 /**
  * Before the page opens: count what is made while the game's page says

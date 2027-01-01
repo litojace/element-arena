@@ -120,6 +120,23 @@ export async function pressStep(page: Page, hand: Hand, step: number) {
     .toBeGreaterThan(step);
   if (step === 1) await hand.up();
 }
+/** A thumb that goes on hammering as the results come up: four quick presses
+ *  of `button` in the very frame it shows, however slow this machine is. */
+export const hammerWhenItShows = (page: Page, button: string) =>
+  page.evaluate((button) => {
+    const w = window as any;
+    w.__hammered = 0;
+    const look = () => {
+      const at = document.querySelector<HTMLElement>(button);
+      if (!at) return void requestAnimationFrame(look);
+      for (let tap = 0; tap < 4; tap++) {
+        at.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        at.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+        w.__hammered++;
+      }
+    };
+    look();
+  }, button);
 /** The fight is over. */
 export const finished = (page: Page) =>
   expect

@@ -6,6 +6,7 @@ import {
   controlOf,
   fingers,
   finished,
+  hammerWhenItShows,
   hostTraining,
   lesson,
   middle,
@@ -118,15 +119,15 @@ for (const size of PHONES)
     // nothing of what has come up under it.
     await expect.poll(() => stepNow(page)).toBe(LAST);
     const attack = await middle(page, controlOf(1));
+    // Nor do the taps of a player who has not seen it end yet.
+    await hammerWhenItShows(page, ".rx-foot .is-primary");
     await hand.down(attack);
     await finished(page);
     await expect(page.locator(".rx")).toBeVisible();
     await hand.up();
-    // Nor do the taps of a player who has not seen it end yet.
-    for (let tap = 0; tap < 4; tap++) {
-      await hand.down(attack);
-      await hand.up();
-    }
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__hammered))
+      .toBe(4);
     await page.waitForTimeout(400);
     await expect(page.locator(".rx")).toBeVisible();
     await expect(page.locator(".rx-rewards")).toContainText("100");
