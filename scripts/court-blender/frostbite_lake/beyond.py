@@ -16,7 +16,7 @@ GROWN = ((112, 62, 7), (98, 58, 6), (86, 50, 6), (74, 46, 5), (60, 38, 5))
 # Trees with a place of their own on the bank: x, y, which shape, size.
 BANK_PINES = ((-52, -34, 0, 1.0), (18, -40, 1, 0.95), (206, -38, 1, 0.9), (252, -30, 3, 0.95), (560, -42, 0, 0.95), (512, -34, 3, 0.9), (676, -40, 2, 1.0), (862, -38, 0, 1.0), (915, -42, 1, 1.0), (968, -34, 3, 1.0), (1046, -42, 2, 1.0), (1296, -40, 1, 1.0), (1350, -34, 2, 0.95), (1405, -42, 0, 0.95), (1566, -38, 1, 1.0), (1630, -34, 0, 1.0))
 # Stones standing out of the cleared banks: how far down the court, how far out, how wide, on which side.
-BANKED = (150, 30, 44, 0), (192, 44, 24, 0), (470, 32, 36, 0), (742, 28, 50, 0), (794, 42, 26, 0), (96, 38, 30, 1), (330, 29, 48, 1), (380, 42, 26, 1), (612, 34, 38, 1), (838, 30, 34, 1)
+BANKED = (150, 30, 52, 0), (700, 30, 60, 0), (330, 30, 56, 1), (838, 32, 50, 1)
 
 
 def _noise(x, y, wide, seed):
@@ -78,7 +78,7 @@ def stones():
         low = float(ground.level(np.array([[x]], np.float32), np.array([[y]], np.float32))[0, 0])
         mesh = blocks.slate(f"stone-{k}", x - wide / 2, x + wide / 2, y - deep / 2, y + deep / 2, up, seed=200 + k)
         body = kit.stand(mesh, (0, 0, low / UP - 0.03), index=THING)
-        for m in snow.cap(f"stone-{k}-snow", [body], 0.045, fine=0.014, level=0.55, from_up=low + up * 0.45, seed=k):
+        for m in snow.cap(f"stone-{k}-snow", [body], 0.085, fine=0.010, level=0.42, from_up=low + up * 0.42, seed=k):
             kit.stand(m, (0, 0, 0), index=THING)
 
 

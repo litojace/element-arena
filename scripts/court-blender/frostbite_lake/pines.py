@@ -3,7 +3,6 @@ showing below the white that lies on each."""
 import math
 
 import courtkit  # noqa: F401
-import numpy as np
 from kit import Shape
 
 from game_view import UP

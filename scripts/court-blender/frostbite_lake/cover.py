@@ -1,6 +1,6 @@
 """The court's cover: piles of ice and slate, blocks of glacier ice by the
-shore, and stands of pine. Each stands in a low drift that fills its solid
-footprint, its foot along the front edge; no two are alike. The pines' tips
+shore, and stands of pine. Each stands in snow that fills its solid
+footprint and runs out into the floor (ground.heaped); no two are alike. The pines' tips
 may pass the back edge as far as they did before (spill.py)."""
 import bpy
 import courtkit  # noqa: F401
@@ -12,6 +12,9 @@ from game_view import place
 from . import blocks, pines, snow
 
 ICE, ROCK = "ice", "rock"
+# The snow on each: how thick (units), how flat a face it stays on, how many
+# icicles hang from it.
+SNOW = {ICE: dict(thick=0.070, level=0.40, drip=3), ROCK: dict(thick=0.065, level=0.50, drip=1)}
 # What a piece is built of: (kind, from and to across its width (0 to 1), how
 # far behind its front edge (px), how deep (px), how high (drawn px), and how
 # the block broke). Nearer ones last.
@@ -24,7 +27,7 @@ PILE = (
 )
 LEANING = (
     (ICE, 0.40, 0.80, 19, 19, 37, dict(seed=31, lean=0.32, peak=0.34, sides=6)),
-    (ICE, 0.10, 0.50, 15, 20, 31, dict(seed=34, lean=-0.30, peak=0.40, sides=6)),
+    (ICE, 0.10, 0.50, 15, 20, 31, dict(seed=36, lean=-0.24, peak=0.40, sides=6)),
     (ROCK, 0.68, 0.99, 6, 20, 18, dict(seed=35)),
     (ROCK, 0.01, 0.26, 3, 14, 12, dict(seed=39)),
     (ICE, 0.30, 0.56, 2, 12, 14, dict(seed=41, peak=0.5)),
@@ -67,7 +70,7 @@ def stones(name, foot, rows):
         mesh = make(f"{name}-{k}", x + w * a, x + w * b, front - back - deep, front - back, up, **how)
         body = kit.stand(mesh, (0, 0, 0), index=THING)
         out.append(body)
-        made = snow.cap(f"{name}-{k}-snow", [body], 0.030 if kind == ICE else 0.040, fine=0.006, level=0.62 if kind == ICE else 0.60, from_up=up * 0.5, seed=k + 3, drip=2 if kind == ICE else 0)
+        made = snow.cap(f"{name}-{k}-snow", [body], **SNOW[kind], fine=0.006, from_up=up * 0.56, seed=k + 3)
         out += [kit.stand(m, (0, 0, 0), index=THING) for m in made]
     return out
 
@@ -75,8 +78,7 @@ def stones(name, foot, rows):
 def piece(name, foot, what):
     x, y, w, h = foot
     trees, rows = what if isinstance(what[0][0], tuple) else ((), what)
-    drift = snow.heap(f"{name}-drift", x, x + w, y + h * 0.40, y + h, 6.0, seed=len(name) + int(x))
-    out = [kit.stand(drift, (0, 0, 0), index=THING)]
+    out = []
     for k, (share, back, up, wide) in enumerate(trees):
         out.append(kit.stand(pines.pine(k + int(x + y), up, wide, 4, 1.0, 8), tuple(float(v) for v in place(x + w * share, y + h - back, 3)), index=THING))
     return joined(out + stones(name, foot, rows))

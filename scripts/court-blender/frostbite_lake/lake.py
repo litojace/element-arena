@@ -5,7 +5,7 @@ import math
 import courtkit  # noqa: F401
 import kit
 import numpy as np
-from kinds import GROUND, LITTLE, THING
+from kinds import GROUND, LITTLE
 from noise import mix, rgb, smooth, to_linear
 
 import world_noise as wn

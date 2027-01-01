@@ -83,6 +83,16 @@ def clods(layout):
     kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
 
 
+def sparkles():
+    """A few crystals that catch the sun."""
+    r, s = np.random.default_rng(101), kit.Shape("sparkles")
+    s.use(skins.skin("#ffffff", worn=0, mottle=0, crease=0, glow=0.9))
+    for _ in range(90):
+        x, y, z = on(float(r.uniform(-40, 1640)), float(r.uniform(35, 895)))
+        s.ball((x, y, z + 0.03), float(r.uniform(0.006, 0.011)), n=1)
+    kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
+
+
 def cones(cover):
     """Fallen from the two stands of pine."""
     r, s = np.random.default_rng(97), kit.Shape("cones")

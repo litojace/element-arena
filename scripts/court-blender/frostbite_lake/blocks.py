@@ -5,7 +5,7 @@ import bpy
 import courtkit  # noqa: F401
 import numpy as np
 
-from game_view import UP, place
+from game_view import place
 
 from . import palette as P
 from . import skins

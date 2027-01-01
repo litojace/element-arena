@@ -23,9 +23,8 @@ FIELD = -34         # how low the field below it lies
 CLEARED = 17        # how high the banks cleared to its sides stand
 RIM = 5             # how much higher the land at its sides lies
 
-# From one drift's crest to the next (px), how much of that is its lee, and
-# how high it stands (drawn px).
-DRIFT, LEE, DRIFT_HIGH = 430, 0.30, 4.0
+# How far apart the wind's mounds lie (px) and how high they stand (drawn px).
+MOUND, MOUND_HIGH = 150, 4.0
 # Where people walk: between the start places, the lake and the corners. The
 # court is the same turned half round, and so are its paths.
 HALF = (
@@ -103,29 +102,32 @@ def _side(line, x, y):
     return side
 
 
-def drifts(x, y, layout):
-    """Broad low drifts across the wind: how much of its lit slope and of its
-    blue lee each point has (0 to 1), how high it lies, how far along the wind."""
+def mounds(x, y):
+    """The wind's low soft mounds: how much each point turns to the sun (0 to
+    1) and away from it (0 to 1), how high it lies (drawn px), and how far
+    along the wind it is. No crest breaks: a hard edge on the floor would
+    read as the edge of a skill."""
     deep = y / SQUASH
-    at = x * 0.92 - 0.46 * deep + (noise(x, y, 640, 40, 2) - 0.5) * 640 + (noise(x, y, 190, 41, 2) - 0.5) * 60
-    clear = smooth(14, 110, np.minimum.reduce([y, x, 1600 - x]))  # none by the walls
-    round_ = [(o["x"] + o["w"] / 2, o["y"] + o["h"] * 0.8, 130, 46, 112) for o in layout["cover"]]
-    round_ += [(h["x"], h["y"], 250, h["radius"] + 34, h["radius"] + 110) for h in layout["hazards"]]
-    for cx, cy, bend, bare, free in round_:
-        away = np.hypot(x - cx, (y - cy) / (SQUASH if bend < 200 else 1))
-        at = at + 96 * np.exp(-((away / bend) ** 2))
-        clear = np.minimum(clear, smooth(bare, free, away))
-    t = at / DRIFT
-    t = t - np.floor(t)
-    top = 1 - LEE
-    tall = smooth(0.34, 0.58, noise(x, y, 330, 42, 3))  # crests run out, others begin
-    lit = smooth(top * 0.25, top * 0.97, t) * smooth(top + 0.016, top - 0.004, t)
-    lee = smooth(top - 0.006, top + 0.05, t) * smooth(1.05, top + 0.02, t)
-    high = np.where(t < top, t / top, (1 - t) / LEE)
-    high = high * high * (3 - 2 * high)
-    # A thin bright lip where the crest breaks over.
-    lip = smooth(top - 0.030, top - 0.006, t) * smooth(top + 0.006, top - 0.004, t) * tall * clear
-    return lit * (0.35 + 0.65 * tall) * (0.4 + 0.6 * clear) + 0.5 * lip, lee * tall * clear, high * tall * clear * DRIFT_HIGH, at
+    along_, across = x * 0.92 - 0.40 * deep, x * 0.40 + 0.92 * deep
+    high = lambda off: wn.at((along_ + off) / 1.0, across * 0.62, MOUND, 740, 2)
+    here, turned = high(0), (high(11) - high(-11)) * MOUND / 22
+    calm = smooth(0, 60, np.minimum.reduce([y, x, 1600 - x]))
+    up = (here - 0.5) * 2 * MOUND_HIGH * calm
+    return smooth(0.10, 1.5, turned), smooth(-0.10, -1.5, turned), up, along_ + (noise(x, y, 190, 41, 2) - 0.5) * 120
+
+
+def heaped(x, y, layout):
+    """The snow lying against the foot of each piece of cover (0 to 1): it
+    fills the solid footprint and runs out into the floor."""
+    there, corner = np.zeros_like(x), 20
+    ragged = (noise(x, y, 34, 28, 2) - 0.5) * 34
+    for o in layout["cover"]:
+        across = np.abs(x - o["x"] - o["w"] / 2) - o["w"] / 2 + corner
+        back, front = o["y"] + o["h"] * 0.35, o["y"] + o["h"]
+        deep = (np.abs(y - (back + front) / 2) - (front - back) / 2) / SQUASH + corner
+        out = np.hypot(np.maximum(across, 0), np.maximum(deep, 0)) - corner
+        there = np.maximum(there, smooth(22, -4, out + ragged))
+    return there
 
 
 def trodden(x, y):
@@ -152,10 +154,10 @@ def field(x, y, layout, up, dressed):
     """The snow people stand on: its color, and its height."""
     broad, mid, fine = noise(x, y, 420, 10), noise(x, y, 110, 11), noise(x, y, 26, 12)
     up = up + (broad - 0.5) * 3.0 + (mid - 0.5) * 1.4
-    lit, lee, high, at = drifts(x, y, layout)
+    lit, lee, high, at = mounds(x, y)
     up = up + high
-    colour = mix(rgb(P.SNOW), rgb(P.SNOW_LIT), 0.55 * smooth(0.36, 0.64, broad * 0.65 + mid * 0.35))
-    colour = mix(mix(colour, rgb(P.SNOW_LIT), np.clip(lit * 0.66, 0, 1)), rgb(P.SNOW_LEE), lee * 0.50)
+    colour = mix(rgb(P.SNOW), rgb(P.SNOW_LIT), 0.30 * smooth(0.36, 0.64, broad * 0.65 + mid * 0.35))
+    colour = mix(mix(colour, rgb(P.SNOW_LIT), lit * 0.80), rgb(P.SNOW_LEE), lee * 0.62)
     # The wind's small marks run along the drifts, here and there.
     small = ripples(at + (fine - 0.5) * 11, 21.0, 0.78)
     # They break off and begin again: short scales, never long rings.
@@ -168,6 +170,9 @@ def field(x, y, layout, up, dressed):
     up = up - packed * 1.4 - feet * 1.0
     bank = smooth(3, 14, ploughed(x, y))
     colour = mix(colour, rgb(P.SNOW_LIT), bank * 0.75)
+    if dressed:
+        heap = heaped(x, y, layout)
+        colour, up = mix(colour, rgb(P.SNOW_LIT), heap * 0.6), up + 5.0 * heap
     # Snow lies deeper, and bluer, against the banks.
     edge = np.minimum.reduce([x + 6, 1606 - x, y - 12, FRONT - y])
     near = smooth(70, 0, edge + (mid - 0.5) * 60) * smooth(-24, 4, edge)
