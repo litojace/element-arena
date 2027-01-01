@@ -63,7 +63,7 @@ export function layLeg(
         soft = { ...drawn, ahead, soft: true, under };
       drawSoftLeg(on, soft, {
         draw: torso,
-        drawBare: drawsTorso(studio, p, { bare: true }),
+        bare: { draw: drawsTorso(studio, p, { bare: true }), side: 1 },
       });
       return { ...leg, line: lineOf(soft) };
     } else drawGrownLeg(on, drawn, torso);

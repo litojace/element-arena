@@ -28,11 +28,15 @@ import { drawLineAlong, pathOf } from "./one-line";
 /** One with its sole down, its body looking to one side. */
 export type SideLeg = Leg & { ahead: number };
 
-/** Its body, as it is and with no belly on it. */
+/** Its body: as it is, and `bare`, with no belly on it. */
 export interface Torso {
   draw: Draw;
-  /** None for a body that has no such picture: one that turns round. */
-  drawBare?: Draw;
+  bare: {
+    draw: Draw;
+    /** How far we see it from its side, 0 from the front to 1: there its flank
+     *  has all of its coat. */
+    side: number;
+  };
 }
 /** One over its body, seen from the side: its edge, and how thick the line is
  *  along that (leg-line.ts); in the body's own art units, from its hip. */
@@ -81,14 +85,16 @@ function drawSoftLine(
 
 /** From so far over its hip to so far under it, the way out of its body, that
  *  flank goes from nothing to all there. */
-const FLANK = { from: -7, to: 0 } as const;
-/** So far behind its front it goes, and in steps that leave no gap. */
-const BEHIND = { far: 36, step: 3 } as const;
-/** Where the flank is; or where, over its hip, it isn't. */
+const FLANK = { from: -14, to: -6 } as const;
+/** So far behind its front it goes, in steps that leave no gap: straight back,
+ *  and a little down, or a sliver of belly showed under the sole. */
+const BEHIND = { far: 36, step: 3, slopes: [0, 0.3] } as const;
+/** Paint where the flank is; or where it isn't, `but` there. */
 function drawFlank(
   c: CanvasRenderingContext2D,
   leg: SideLeg,
-  { but = false } = {},
+  side: number,
+  but = false,
 ) {
   const built = builtOf(leg),
     { from, unit } = built,
@@ -96,27 +102,43 @@ function drawFlank(
     { x, y }: Point = leg.out ?? DOWN,
     fades = between(c, { x, y }, FLANK.from, FLANK.to),
     back = -Math.sign(leg.ahead);
-  fades.addColorStop(0, but ? "#000" : "#0000");
-  fades.addColorStop(1, but ? "#0000" : "#000");
+  fades.addColorStop(0, `rgba(0,0,0,${but ? 1 : 0})`);
+  fades.addColorStop(1, `rgba(0,0,0,${but ? 1 - side : side})`);
   const behind = new Path2D();
-  for (let far = 0; far <= BEHIND.far; far += BEHIND.step)
-    // (Square to the way out of its body.)
-    behind.addPath(
-      path,
-      new DOMMatrix([1, 0, 0, 1, y * back * far, -x * back * far]),
-    );
+  for (const slope of BEHIND.slopes)
+    for (let far = 0; far <= BEHIND.far; far += BEHIND.step)
+      // (Square to the way out of its body, and along it.)
+      behind.addPath(
+        path,
+        new DOMMatrix([
+          ...[1, 0, 0, 1],
+          (y * back + x * slope) * far,
+          (-x * back + y * slope) * far,
+        ]),
+      );
   c.save();
   c.translate(from.x, from.y);
   c.scale(unit, unit);
   c.fillStyle = fades;
+  if (but) {
+    // (All of it that is no flank is whole.)
+    c.fillStyle = "#000";
+    c.fillRect(-WIDE, -WIDE, WIDE * 2, WIDE * 2);
+    c.globalCompositeOperation = "destination-out";
+    c.fill(behind);
+    c.globalCompositeOperation = "source-over";
+    c.fillStyle = fades;
+  }
   c.fill(behind);
   c.restore();
 }
+/** Further than any body goes. */
+const WIDE = 200;
 
 export function drawSoftLeg(
   c: CanvasRenderingContext2D,
   leg: SideLeg,
-  { draw: drawsTorso, drawBare }: Torso,
+  { draw: drawsTorso, bare }: Torso,
 ) {
   const drawLine = () => drawSoftLine(c, leg, drawsTorso),
     stillBody = [
@@ -124,14 +146,12 @@ export function drawSoftLeg(
       (on) => drawStillBody(on, leg),
       aheadOfItsRump(drawsTorso, leg),
     ] satisfies Draw[];
-  if (drawBare) drawWithin(c, drawBare, (on) => drawFlank(on, leg));
+  drawWithin(c, bare.draw, (on) => drawFlank(on, leg, bare.side));
   drawLine();
   drawItsFur(c, leg);
-  if (drawBare) {
-    drawWithin(c, drawBare, ...stillBody);
-    drawWithin(c, drawsTorso, ...stillBody, (on) =>
-      drawFlank(on, leg, { but: true }),
-    );
-  } else drawWithin(c, drawsTorso, ...stillBody);
+  drawWithin(c, bare.draw, ...stillBody);
+  drawWithin(c, drawsTorso, ...stillBody, (on) =>
+    drawFlank(on, leg, bare.side, true),
+  );
   drawLine();
 }
