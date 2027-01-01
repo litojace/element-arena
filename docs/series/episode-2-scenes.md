@@ -75,7 +75,7 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
    check): 12, 11, 10, 9. The box's last place, all its foot on the marble (`BOX_LAST` in
    `kitchen-map.ts`; the owner's yes to it, 31 December). 12 carries the lamps' sound the owner chose: A2
    (`plan/lamps-back.ts`).
-3. 8: 45, 46 and 47, shadows only. To open in `locked-scenes.json` first.
+3. 8: 45, 46 and 47, shadows only; opened.
 4. 5, 3, 2, 1: shadows, and the trembling lines in shots 1 and 6.
 
 Before a scene is filmed: `check-over.mts` with `--every 1` and
