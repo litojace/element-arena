@@ -35,6 +35,24 @@ export const PREMIERE_CUES = {
       ],
     },
   },
+  // The soup pot toots a note of the song: DO, at its own pitch.
+  potToots: {
+    recording: "story-pot-toot",
+    recipe: {
+      gain: fromDb(-18),
+      layers: [
+        {
+          tone: "sine",
+          from: 480,
+          to: 523.25,
+          length: 0.4,
+          attack: 0.04,
+          hold: 0.2,
+          level: 0.2,
+        },
+      ],
+    },
+  },
   // A little wind goes through the meadow's leaves, once, and is gone.
   leavesPass: {
     recording: "story-leaves-pass",

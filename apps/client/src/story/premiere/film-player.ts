@@ -11,10 +11,31 @@ import { fitLettering } from "../comic/comic-lettering";
 import { keepFitted } from "../comic/comic-fit";
 import type { ComicAudio } from "../comic/comic-sounds";
 import { ComicStage, type ComicYou } from "../comic/comic-stage";
+import type { FilmTrack, SongPlayer } from "../../music/film-song";
 import type { Comic, ComicPanel } from "../comic/comic-types";
 
-/** Under the title: nothing but its own notes. */
+/** Under the title: no place, only its own notes and how the song ends. */
 const TITLE_SOUND = { silent: "The title: only its three notes are heard." };
+/** Skipped, the song is gone within this long (s). */
+const SKIP_FADE = 0.8;
+/** A picture's timer this late was held up (the game was away): the film goes
+ *  on from there, and doesn't hurry after its clock (ms). */
+const HELD_UP_MS = 250;
+
+/** What a film is made of. */
+export interface FilmScript {
+  comic: Comic;
+  /** Played under the title, with the film's own recordings. */
+  titleCues: ComicPanel["cues"];
+  /** Its song, cut to the film and its title; without one it has none. */
+  song?: FilmTrack;
+}
+
+/** What a film plays through. It may have a song of its own; a comic never
+ *  has (a tap on Next would cut it about). */
+export interface FilmAudio extends ComicAudio {
+  readonly filmSong?: SongPlayer;
+}
 
 export interface Film {
   /** The film's panels, to put in the layer that shows it. */
@@ -35,17 +56,14 @@ export interface Film {
 export const filmWalks = ({ moving }: Pick<ComicStage, "moving">) =>
   moving && !lowGraphics();
 
-/**
- * Make the film's pictures and load its sounds: nothing shows yet.
- * `titleCues`, played under the title, use the film's own recordings.
- */
+/** Make the film's pictures and load its sounds: nothing shows yet. */
 export async function makeFilm(
-  comic: Comic,
+  { comic, titleCues, song: track }: FilmScript,
   you: ComicYou,
-  audio?: ComicAudio,
-  titleCues: ComicPanel["cues"] = [],
+  audio?: FilmAudio,
 ): Promise<Film> {
-  const stage = await withRecordings(comic, audio, async () => {
+  const song = track && audio?.filmSong;
+  const open = async () => {
     // (On Low graphics too: a film that showed how each picture ends would
     //  tell before it happens.)
     const opened = await ComicStage.open(comic, you, undefined, {
@@ -54,7 +72,13 @@ export async function makeFilm(
     // (Every page of it: nothing waits, once it runs.)
     await opened.whole();
     return opened;
-  });
+  };
+  const stage = await withRecordings(
+    comic,
+    audio,
+    open,
+    track && song?.prepare(track),
+  );
   const panels = stage.comic.pages.flatMap((page) => page.panels);
   const pages = document.createElement("div");
   pages.className = "sc-pages";
@@ -70,8 +94,11 @@ export async function makeFilm(
   let cues: ComicCues | undefined;
   let soundscape: ComicSoundscape | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** It played to its end: its song goes on to its own. */
+  let over = false;
   let stopFitting: (() => void) | undefined;
-  const show = (i: number, ended: () => void) => {
+  /** Show picture `i`, which the film's clock wants at `due`, `at` ms into it. */
+  const show = (i: number, due: number, at: number, ended: () => void) => {
     nodes.forEach(({ page, node }, n) => {
       page.classList.toggle("is-current", n === i);
       node.classList.toggle("is-shown", n === i);
@@ -88,9 +115,16 @@ export async function makeFilm(
     );
     cues?.play(panels[i], { moving: walks });
     soundscape?.play(panels[i]);
+    song?.follow(at / 1000);
+    const now = performance.now();
+    const began = now - due > HELD_UP_MS ? now : due;
+    const ms = panels[i].ms!;
     timer = setTimeout(
-      () => (i + 1 < panels.length ? show(i + 1, ended) : ended()),
-      panels[i].ms,
+      () =>
+        i + 1 < panels.length
+          ? show(i + 1, began + ms, at + ms, ended)
+          : ended(),
+      began + ms - now,
     );
   };
   return {
@@ -101,10 +135,14 @@ export async function makeFilm(
       soundscape = new ComicSoundscape(audio);
       stage.paintBackdrops(layer);
       stopFitting = keepFitted(layer, () => fitLettering(layer));
-      show(0, ended);
+      show(0, performance.now(), 0, () => {
+        over = true;
+        ended();
+      });
     },
     toTitle() {
       clearTimeout(timer);
+      if (!over) song?.fade(SKIP_FADE);
       // (Skipped to, it has no place: where the film was is not where it is.)
       const title = { ...panels.at(-1)!, cues: titleCues, sound: TITLE_SOUND };
       cues?.play(title, { moving: walks });
@@ -114,6 +152,7 @@ export async function makeFilm(
       clearTimeout(timer);
       cues?.close();
       soundscape?.close();
+      song?.release();
       stopFitting?.();
       stage.close();
     },

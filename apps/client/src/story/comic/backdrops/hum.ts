@@ -4,6 +4,7 @@
  * Keepers' lights on one thread, the first `tuned` of them back in tune.
  * The last of those catches as you look, `CATCH` ms on.
  */
+import { TIMES } from "../../premiere/timing";
 import {
   KEEPER_LIGHTS,
   lightAt,
@@ -37,7 +38,7 @@ function humWith(tuned: number): Backdrop {
 
 /** The premiere's lights: each catches with its note, `every` ms apart and
  *  unhurried, and they all burn on. */
-export const LIGHTS_CATCH = { first: 550, every: 480, over: 420 };
+export const LIGHTS_CATCH = { ...TIMES.seven.lights, over: 420 };
 /** They hang closer than in "Previously", so all seven are in the picture on
  *  every phone and desktop: one shrink of the whole string about its middle light, so
  *  the thread still meets from light to light. */

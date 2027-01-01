@@ -11,11 +11,10 @@ import { selected } from "../../app/app-state";
 import { wornSkin } from "../../fighter-selection";
 import { locale, t } from "../../i18n";
 import { CLOSE_MS } from "../comic/comic-screen";
-import type { ComicAudio } from "../comic/comic-sounds";
 import { loadPictures } from "../comic/scenery/pictures";
 import { holdSkip } from "../hold-skip";
 import { PREMIERE_FILM, TITLE_CUES } from "./film";
-import { makeFilm, type Film } from "./film-player";
+import { makeFilm, type Film, type FilmAudio } from "./film-player";
 import { TITLE_PICTURES, titleMarkup, type PremiereChoice } from "./title";
 
 /** The film, made and waiting: nothing of it shows before `show`. */
@@ -37,15 +36,14 @@ const starring = () => ({
 
 /** Make the film and its title: their pictures, rigs and sounds. */
 export async function makePremiere(
-  audio: ComicAudio | undefined,
+  audio: FilmAudio | undefined,
 ): Promise<Premiere> {
   const made = starring();
   const [film] = await Promise.all([
     makeFilm(
-      PREMIERE_FILM,
+      { comic: PREMIERE_FILM, titleCues: TITLE_CUES },
       { champion: made.champion, skin: made.skin },
       audio,
-      TITLE_CUES,
     ),
     loadPictures(TITLE_PICTURES),
   ]);
@@ -58,7 +56,7 @@ export async function makePremiere(
 
 function showFilm(
   film: Film,
-  audio: ComicAudio | undefined,
+  audio: FilmAudio | undefined,
 ): Promise<PremiereChoice> {
   const back = document.activeElement as HTMLElement | null;
   const layer = document.createElement("section");

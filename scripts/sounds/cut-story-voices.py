@@ -18,6 +18,7 @@ import numpy as np
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voices"))
 import fawnfare
 import mouths
+import song
 from loudness import heard
 from sound_cut import PEAK, SR, Cutter, fade, highpass
 
@@ -26,7 +27,7 @@ cut = Cutter(sys.argv[1], sys.argv[2])
 RATE = "64k"
 # How loud each was in the game, as `heard` counts it.
 SMALL_HUM, FAWN_HUM, ANSWER, ANSWER_FAR = 5.04e-03, 2.04e-02, 1.73e-02, 5.68e-03
-SOUR = 8.70e-03
+BLEAT, SOUR = 9.65e-03, 8.70e-03
 
 
 def save(name, y, loud, ends=(.006, .03)):
@@ -57,3 +58,7 @@ for name, y, loud in (
     ("story-sour", mouths.sour(), SOUR),
 ):
     save(name, y, loud)
+
+# The premiere's (voices/song.py).
+for name, y in song.performances().items():
+    save(f"story-{name}", y, {"song-sheep": BLEAT, "song-wrong": SOUR}.get(name, SMALL_HUM))

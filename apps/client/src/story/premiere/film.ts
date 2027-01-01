@@ -25,18 +25,19 @@ import type {
   PanelCueData,
 } from "../comic/comic-types";
 import { KEEPER_NOTES } from "../comic/cues/notes";
+import { TIMES } from "./timing";
 
 /**
  * How loud it is (volumes over the comic's own): it plays alone, once, often
  * from a phone's speaker. Measured, in docs/story-introduction.md.
  */
 const LOUD = {
-  yours: 5,
+  yours: 6,
   villagers: 3.2,
-  kettle: 1.1,
+  pot: 2,
   note: 1,
-  wrong: 2.6,
-  sheep: 0.8,
+  wrong: 3.1,
+  sheep: 2.8,
   wave: 0.7,
   steps: 1.4,
   cloth: 0.8,
@@ -51,22 +52,22 @@ const SONG = [
   KEEPER_NOTES.mi,
   KEEPER_NOTES.sol,
 ] as const;
-/** The small hum's recording sounds 498.5 Hz (measured): this puts it on a
- *  DO, two octaves over middle C's own. */
-const MM_ON_DO = 0.84;
-/** The song, hummed: four short notes `every` ms apart, the last held. */
+/** Its four notes, as you hum them and as two villagers do. */
+const YOURS = ["songDo", "songRe", "songMi", "songSol"] as const;
+const BY_TWO = [
+  "songDoByTwo",
+  "songReByTwo",
+  "songMiByTwo",
+  "songSolByTwo",
+] as const;
+/** The song, hummed: four notes `every` ms apart, the last held. */
 const hummed = (
   at: number,
   every: number,
   volume: number = LOUD.yours,
+  notes: typeof YOURS | typeof BY_TWO = YOURS,
 ): PanelCueData[] =>
-  SONG.map((note, i) => ({
-    at: at + i * every,
-    cue: "mm",
-    volume,
-    semitones: MM_ON_DO + note,
-    cutAfter: i < SONG.length - 1 ? every - 40 : 600,
-  }));
+  notes.map((cue, i) => ({ at: at + i * every, cue, volume }));
 /** … and it is lettered, a step up for every note. */
 const steps = (
   text: string,
@@ -82,22 +83,6 @@ const steps = (
     size: "soft",
     at: at + i * every,
     drift: true,
-  }));
-
-/**
- * The wrong note, from far off. Its recording lies between SOL and LA, a
- * semitone from each; two of them a little apart grate on each other, and
- * each stays nearer that middle than any Keeper's note (the same test).
- * `share` of its full level.
- */
-export const WRONG_APART = [-0.2, 0.3] as const;
-const wrongNote = (at: number, share = 1): PanelCueData[] =>
-  WRONG_APART.map((semitones, i) => ({
-    // (Its own gap would swallow a second sooner.)
-    at: at + i * 130,
-    cue: "sour",
-    volume: LOUD.wrong * share * (1 - i * 0.2),
-    semitones,
   }));
 
 /** The camera drifts on past a panel's end (`ms`), so none stands still. */
@@ -132,23 +117,23 @@ const flock = (up: boolean, actor: Partial<ComicActor> = {}): ComicActor[] => [
   },
 ];
 
-/** The meadow hums along: its air stays under the song. */
-const AIR = { withNotes: 0.7 };
-
 /** You come by humming; behind you a sheep joins in. */
-const JOINS_IN = { looksUp: 2300, sings: 4150, stops: 5350 };
+const JOINS_IN = {
+  looksUp: TIMES.meadow.sheep - 1850,
+  sings: TIMES.meadow.sheep,
+  stops: TIMES.meadow.sheep + 1280,
+};
 const MEADOW: ComicPanel = {
   backdrop: "sheep-gate",
   width: 1,
-  ms: 6100,
-  camera: camera(6100, [3, 0, 1.04], [-1, 0, 1.08]),
+  ms: TIMES.meadow.ms,
+  camera: camera(TIMES.meadow.ms, [3, 0, 1.04], [-1, 0, 1.08]),
   cues: [
-    ...hummed(900, 430),
+    ...hummed(TIMES.meadow.hums.first, TIMES.meadow.hums.every),
     // (Somebody in the grass answers, before the sheep does.)
-    { at: 2900, cue: "bobwhite", volume: LOUD.bird },
-    { at: JOINS_IN.sings, cue: "bleat", volume: LOUD.sheep },
+    { at: TIMES.meadow.bird, cue: "bobwhite", volume: LOUD.bird },
+    { at: JOINS_IN.sings, cue: "sheepSings", volume: LOUD.sheep },
   ],
-  sound: AIR,
   actors: [
     ...flock(false),
     {
@@ -169,16 +154,20 @@ const MEADOW: ComicPanel = {
       mood: "happy",
       facing: "right",
       walkIn: { from: -38, ms: 3900 },
-      turns: [{ at: 4750, facing: "left" }],
+      turns: [{ at: JOINS_IN.sings + 600, facing: "left" }],
       moods: [
-        { at: 4680, mood: "surprised" },
-        { at: 5550, mood: "gentle" },
+        { at: JOINS_IN.sings + 530, mood: "surprised" },
+        { at: JOINS_IN.stops + 200, mood: "gentle" },
       ],
       spot: { x: 64, bottom: 14, height: 42 },
     },
   ],
   sounds: [
-    ...steps("hm", 900, 430, { x: 42, bottom: 62, across: 5 }),
+    ...steps("hm", TIMES.meadow.hums.first, TIMES.meadow.hums.every, {
+      x: 42,
+      bottom: 62,
+      across: 5,
+    }),
     {
       text: "mmMEHHhh~",
       x: 42,
@@ -199,10 +188,10 @@ const SWAYS = { at: 250, every: WAVES_BREAK.every * 2, by: 3.5 };
 const SEA: ComicPanel = {
   backdrop: "song-beach",
   width: 1,
-  ms: 4000,
-  camera: camera(4000, [1, 0, 1.03], [-1, 0, 1.03]),
+  ms: TIMES.sea.ms,
+  camera: camera(TIMES.sea.ms, [1, 0, 1.03], [-1, 0, 1.03]),
   cues: [
-    ...hummed(WAVES_BREAK.first, WAVES_BREAK.every, LOUD.villagers),
+    ...hummed(WAVES_BREAK.first, WAVES_BREAK.every, LOUD.villagers, BY_TWO),
     ...SONG.map((note, i) => ({
       at: WAVES_BREAK.first + i * WAVES_BREAK.every,
       cue: "wave" as const,
@@ -249,14 +238,13 @@ const SEA: ComicPanel = {
 const SOUP: ComicPanel = {
   backdrop: "soup-hearth",
   width: 1,
-  ms: 4000,
-  camera: camera(4000, [-1, 0, 1.03], [1, 0, 1.03]),
+  ms: TIMES.soup.ms,
+  camera: camera(TIMES.soup.ms, [-1, 0, 1.03], [1, 0, 1.03]),
   cues: SONG.map((note, i) => ({
     at: POT_SINGS.first + i * POT_SINGS.every,
-    cue: "kettleSings",
-    volume: LOUD.kettle,
-    semitones: note - 12,
-    cutAfter: 380,
+    cue: "potToots",
+    volume: LOUD.pot,
+    semitones: note,
   })),
   waters: [
     { of: "hearth-fire", ...HEARTH, lands: 0 },
@@ -321,7 +309,7 @@ const shapes = (): ComicActor[] =>
 /** Each Keeper's note, in its own voice and at its own pitch
  *  (cues/keepers.ts). They ring together, and have died away by the picture's
  *  end: TI would grate on the DO you hum in the next. */
-const RINGS_TO = 4250,
+const RINGS_TO = TIMES.seven.ringTo,
   RING_FADES = 500;
 const GIVEN = [
   "givesDo",
@@ -335,8 +323,8 @@ const GIVEN = [
 const SEVEN: ComicPanel = {
   backdrop: "hum-catches",
   width: 1,
-  ms: 4800,
-  camera: camera(4800, [-1, 0, 1.03], [1, 0, 1.03]),
+  ms: TIMES.seven.ms,
+  camera: camera(TIMES.seven.ms, [-1, 0, 1.03], [1, 0, 1.03]),
   cues: GIVEN.map((cue, i) => {
     const at = LIGHTS_CATCH.first + i * LIGHTS_CATCH.every;
     return {
@@ -356,11 +344,11 @@ const SEVEN: ComicPanel = {
  *  After it nobody makes a sound; only a little wind in the leaves comes back
  *  (a cue: the place's own leaves rest for seconds on end, as they like). */
 export const WRONG = {
-  hums: 250,
-  every: 340,
-  at: 2350,
-  stare: 2450,
-  windAgain: 5500,
+  hums: TIMES.wrong.hums.first,
+  every: TIMES.wrong.hums.every,
+  at: TIMES.wrong.at,
+  stare: TIMES.wrong.at + 100,
+  windAgain: TIMES.wrong.at + 3150,
 };
 const wakes: Partial<ComicActor> = {
   holds: [{ at: WRONG.stare, pose: "idle" }],
@@ -370,8 +358,8 @@ const wakes: Partial<ComicActor> = {
 const WRONG_NOTE: ComicPanel = {
   backdrop: "sheep-gate",
   width: 1,
-  ms: 6500,
-  camera: camera(6500, [-3, -4, 1.18], [-4, -4, 1.27]),
+  ms: TIMES.wrong.ms,
+  camera: camera(TIMES.wrong.ms, [-3, -4, 1.18], [-4, -4, 1.27]),
   cues: [
     ...hummed(WRONG.hums, WRONG.every),
     // (Its "bob" and no more: the wrong note comes where its "WHITE" would.)
@@ -381,11 +369,11 @@ const WRONG_NOTE: ComicPanel = {
       volume: LOUD.bird,
       cutAfter: BOBWHITE.bob,
     },
-    ...wrongNote(WRONG.at),
+    // (Between SOL and LA: no Keeper's note. cues/song.ts)
+    { at: WRONG.at, cue: "wrongHum", volume: LOUD.wrong },
     { at: WRONG.windAgain, cue: "leavesPass", volume: LOUD.leaves },
   ],
   sound: {
-    ...AIR,
     hush: [{ at: WRONG.at, why: "The wrong note takes the meadow with it." }],
   },
   actors: [
@@ -424,11 +412,11 @@ const WRONG_NOTE: ComicPanel = {
       tilt: 9,
       size: "loud",
       at: WRONG.at,
-      until: 4000,
+      until: WRONG.at + 1950,
     },
   ],
   caption: "storyintro.film.wrong",
-  captionAt: 2950,
+  captionAt: WRONG.at + 450,
 };
 
 /** You look at the sheep; it looks at you; then you turn to where it came
@@ -437,8 +425,8 @@ const LOOKS = { you: 700, sheep: 1700, away: 3300 };
 const SUSPECT: ComicPanel = {
   backdrop: "sheep-gate-close",
   width: 1,
-  ms: 5000,
-  camera: camera(5000, [0, 0, 1.02], [-1, 0, 1.08]),
+  ms: TIMES.suspect.ms,
+  camera: camera(TIMES.suspect.ms, [0, 0, 1.02], [-1, 0, 1.08]),
   cues: [{ at: LOOKS.away, cue: "clothStir", volume: LOUD.cloth }],
   sound: { silent: "Everybody listens; the leaves it has left are a cue." },
   actors: [
@@ -494,8 +482,8 @@ const SNACK: ComicActor["has"] = {
 const OFF_YOU_GO: ComicPanel = {
   backdrop: "sheep-road",
   width: 1,
-  ms: 5000,
-  camera: camera(5000, [0, -3, 1.1], [0, -3, 1.07]),
+  ms: TIMES.off.ms,
+  camera: camera(TIMES.off.ms, [0, -3, 1.1], [0, -3, 1.07]),
   cues: [
     ...Array.from({ length: 9 }, (_, i) => ({
       at: LEAVES_AT + i * STEP_MS,
@@ -528,7 +516,7 @@ const OFF_YOU_GO: ComicPanel = {
       has: SNACK,
       goesFar: {
         at: LEAVES_AT,
-        ms: 5000 + DRIFT_ON - LEAVES_AT,
+        ms: TIMES.off.ms + DRIFT_ON - LEAVES_AT,
         to: { x: 50.5, bottom: 31.5 },
         eye: 44,
       },
@@ -564,7 +552,7 @@ export const PREMIERE_FILM: Comic = {
  * is finished.
  */
 export const TITLE_CUES: ComicPanel["cues"] = [
-  { at: 700, cue: "givesSol", volume: LOUD.note * 0.5 },
-  { at: 1150, cue: "givesMi", volume: LOUD.note * 0.55 },
-  { at: 1650, cue: "givesDo", volume: LOUD.note * 0.9 },
+  { at: TIMES.title.sol, cue: "givesSol", volume: LOUD.note * 0.5 },
+  { at: TIMES.title.mi, cue: "givesMi", volume: LOUD.note * 0.55 },
+  { at: TIMES.title.do, cue: "givesDo", volume: LOUD.note * 0.9 },
 ];

@@ -7,6 +7,7 @@ import { STORY_COILWORKS_SOUNDS } from "./files/story-coilworks";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
 import { STORY_FAWNFARE_SOUNDS } from "./files/story-fawnfare";
 import { STORY_KEEPER_SOUNDS } from "./files/story-keepers";
+import { STORY_SONG_SOUNDS } from "./files/story-song";
 import { STORY_FINALE_SOUNDS } from "./files/story-finale";
 import { STORY_SHALLOWS_SOUNDS } from "./files/story-shallows";
 import { STORY_GARDENS_SOUNDS } from "./files/story-gardens";
@@ -54,6 +55,7 @@ const ALL = {
   ...STORY_COILWORKS_SOUNDS,
   ...STORY_FAWNFARE_SOUNDS,
   ...STORY_KEEPER_SOUNDS,
+  ...STORY_SONG_SOUNDS,
   ...STORY_FINALE_SOUNDS,
   ...STORY_MOMENT_SOUNDS,
 } satisfies Record<string, SoundFile>;
@@ -78,6 +80,7 @@ export const SOUND_SETS = [
   STORY_COILWORKS_SOUNDS,
   STORY_FAWNFARE_SOUNDS,
   STORY_KEEPER_SOUNDS,
+  STORY_SONG_SOUNDS,
   STORY_FINALE_SOUNDS,
   STORY_MOMENT_SOUNDS,
 ] as const;
