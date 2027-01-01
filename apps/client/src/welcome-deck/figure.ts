@@ -1,11 +1,11 @@
 /**
  * A crew member as one still picture of the game's own drawing, in its Sky
  * Pirates clothes and in the middle of its job: the arms turned about their
- * shoulders, a tool in the paw, the body leaning over flat feet.
+ * shoulders, a tool in the paw, the body leaning over flat feet. The game
+ * never draws it: scripts/welcome-crew paints it once (docs/welcome-deck.md).
  */
 import type { CharacterId } from "@arena/shared";
 import { partLayout } from "../animation/assets";
-import type { Box } from "../animation/rig-bounds";
 import { creatureParts } from "../art/creature-part-order";
 import type { Gaze } from "../art/story-faces";
 import {
@@ -13,6 +13,7 @@ import {
   type CreaturePart,
   creatureSvgRenderer,
 } from "../creature-design";
+import { FEET, FIGURE_BOX } from "./figure-box";
 import { type MarkName, markSvg } from "./marks";
 import { type ToolName, toolSvg } from "./tools";
 
@@ -37,11 +38,6 @@ export interface Pose {
   lying?: number;
 }
 
-/** Where a champion's feet meet the ground in its drawing. */
-export const FEET: readonly [x: number, y: number] = [100, 176];
-/** What the picture shows, in the drawing's units: room for the tallest hat,
- *  a raised arm and the widest prop. */
-export const FIGURE_BOX: Box = [-40, -70, 280, 266];
 /** The picture's own pixels for each of the drawing's units. */
 const SHARP = 3;
 

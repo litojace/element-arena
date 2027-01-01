@@ -2,6 +2,17 @@ import type Phaser from "phaser";
 
 type Picture = Phaser.GameObjects.Image;
 
+/** Puts `picture` right over `part`, both of them in `body`. */
+export function moveRightOver(
+  body: Phaser.GameObjects.Container,
+  picture: Picture,
+  part: Picture,
+) {
+  const at = body.list.indexOf(part);
+  // Taking it out from under its part brings the part one lower.
+  body.moveTo(picture, body.list.indexOf(picture) < at ? at : at + 1);
+}
+
 /**
  * Where a rig's twins lie among its parts. A twin (a light on a costume's
  * glowing pieces, a part in one color) is drawn right over its part and
@@ -30,8 +41,7 @@ export class TwinOrder {
     const at = list.indexOf(part);
     for (let i = at + 1; this.twins.has(list[i]); i++)
       if (list[i] === twin) return;
-    // Taking a twin out from under its part brings the part one lower.
-    this.body.moveTo(twin, list.indexOf(twin) < at ? at : at + 1);
+    moveRightOver(this.body, twin, part);
   }
 
   /** The same, right under it. */
