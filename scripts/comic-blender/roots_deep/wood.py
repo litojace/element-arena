@@ -44,8 +44,8 @@ def grown(points, thick, seed, *, planted=False, crowned=False, tone=0, mossy=0.
     at both its ends, or at even steps from one to the other (thin where it
     starts in the dark or in another root, so that no cut end shows). `planted`: it takes hold of the floor where it ends;
     `crowned`: of the roof too, where it starts. `near`: it stands close to us,
-    so its bark and its line are laid finer, and no toe lies across its foot."""
-    path = smooth_line(points, 120 if near else 14)
+    so its bark is laid finer, and no toe lies across its foot."""
+    path = smooth_line(points, 120)        # so fine that no ring of bark turns at a corner: it would show as a dash
     fine, toward_us = (FINE / 2, math.cos(1.25)) if near else (FINE, math.cos(0.55))
     u = np.linspace(0, 1, len(path))
     r = np.interp(u, np.linspace(0, 1, len(thick)), thick)
