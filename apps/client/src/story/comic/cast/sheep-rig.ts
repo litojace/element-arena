@@ -2,6 +2,7 @@
  * The premiere's sheep in the comic's rig game: its pieces (sheep-art.ts)
  * painted once to pixels, its head posed by sheep-pose.ts.
  */
+import { pictureReady } from "../../../art/picture-ready";
 import type Phaser from "phaser";
 import { gazeShift } from "../../../art/story-faces";
 import { addCanvasTexture } from "../../../canvas-texture";
@@ -40,7 +41,7 @@ async function paint(name: PieceName, piece: SheepPiece) {
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(pieceSvg(piece, PAINT))}`;
   try {
-    await image.decode();
+    await pictureReady(image);
   } catch (cause) {
     throw new Error(`sheep-rig: its ${name} didn't paint`, { cause });
   }

@@ -12,7 +12,7 @@ from .stage import PANEL, SHORE, WASHES, WINDOW
 
 F = np.float32
 DEEP, BODY, GLOW, CLEAR = "#1f8fa9", "#3db3b6", "#bff0dc", "#8fdccb"
-WHITE, FOAM_SHADE, WET = "#fbfffa", "#bfe2e4", "#7a6744"
+WHITE, FOAM_SHADE, WET = "#eef4ee", "#7fbccb", "#7a6744"
 COMES_FROM = 3.4   # how far out a swell is first seen
 UP_S, BACK_S = 0.62, 1.35  # how long its foam runs up the sand, and back
 DRIES_S = 1.9      # the sand it wetted is dry again so long after
@@ -106,8 +106,11 @@ def build(ms):
     high = np.maximum.reduce([it[0] for it in washes])
     wet = np.maximum.reduce([it[6] for it in washes])
     done = over((np.full((*U.shape, 3), 0.5, F), np.zeros(U.shape, F)), rgb(WET), wet)
-    # foam tumbles: paler and bluer by turns
-    foam = mix(rgb(FOAM_SHADE), rgb(WHITE), smooth(0.34, 0.56, wn.at(U / 290, out * 2 + high * 4, 0.16, 871, 3)))
+    # Foam tumbles in rolls, one over the next, each bright on top and blue
+    # under it; they come down with the wave, and fine lace breaks them up.
+    falls = out * 2.2 + high * 6 - ms / 1000 * 1.1
+    heaps = wn.at(U / 290, falls, 0.42, 871, 3) + 0.45 * (wn.at(U / 290, falls, 0.12, 872, 3) - 0.5)
+    foam = mix(rgb(FOAM_SHADE), rgb(WHITE), smooth(0.36, 0.60, heaps))
     for _, body, lip, white, thin, hump, _ in washes:
         done = over(done, mix(rgb(CLEAR), rgb(BODY), smooth(0.0, 0.5, out)), thin)
         tint = mix(rgb(BODY), rgb(DEEP), smooth(0.75, 0.15, hump) * 0.8)

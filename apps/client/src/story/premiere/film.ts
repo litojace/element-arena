@@ -172,7 +172,7 @@ const MEADOW: ComicPanel = {
         { at: 4680, mood: "surprised" },
         { at: 5550, mood: "gentle" },
       ],
-      spot: { x: 66, bottom: 14, height: 42 },
+      spot: { x: 64, bottom: 14, height: 42 },
     },
   ],
   sounds: [
@@ -262,7 +262,7 @@ const SOUP: ComicPanel = {
       mood: "happy",
       sways: { at: 300, every: POT_SINGS.every * 2, by: 3 },
       // (Its hind foot clear of Skip, its nose at the pot.)
-      spot: { x: 58, bottom: 8, height: 43 },
+      spot: { x: 55.5, bottom: 8, height: 43 },
     },
   ],
   sounds: steps("toot", POT_SINGS.first, POT_SINGS.every, {
@@ -461,7 +461,7 @@ const OFF_YOU_GO: ComicPanel = {
   backdrop: "sheep-road",
   width: 1,
   ms: 5000,
-  camera: camera(5000, [0, 0, 1.06], [0, 0, 1.02]),
+  camera: camera(5000, [0, -3, 1.1], [0, -3, 1.07]),
   cues: [
     ...Array.from({ length: 9 }, (_, i) => ({
       at: LEAVES_AT + i * STEP_MS,

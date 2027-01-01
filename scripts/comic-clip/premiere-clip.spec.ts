@@ -7,7 +7,8 @@
  *
  * Options: LANGS=en,vi (default en); SIZE=852x393; YOU=<champion>,<champion>;
  * STRIP=0.5 for the sheets alone, a frame every that many seconds, without a
- * clip; TITLE=4 for how long it stays on the title, s; MOTION=reduced.
+ * clip; TITLE=4 for how long it stays on the title, s; MOTION=reduced;
+ * GRAPHICS=low.
  * PICTURES=1,5 films only those, each by itself and at the same time. SOUND=1
  * films nothing: it puts the sound as it is now under the clip already in OUT.
  * Time is stepped, never real, as in comic-clip.spec.ts.
@@ -26,6 +27,8 @@ const STRIP = Number(process.env.STRIP ?? 0);
 const TITLE_FRAMES = Math.round(Number(process.env.TITLE ?? 4) * FPS);
 const OUT = resolve(process.env.OUT ?? "comic-clips");
 const PICTURES = process.env.PICTURES?.split(",").map(Number) ?? [undefined];
+/** Settings → Graphics; the phone's own if none is named. */
+const GRAPHICS = process.env.GRAPHICS as "low" | "medium" | "high" | undefined;
 const SOUND = process.env.SOUND === "1";
 const REDUCED = process.env.MOTION === "reduced";
 /** A premiere longer than this is stuck. */
@@ -43,6 +46,7 @@ for (const you of PLAYERS)
         lang,
         scale: STRIP ? 1 : 2,
         reduced: REDUCED,
+        graphics: GRAPHICS,
       });
       page.on("pageerror", (e) => console.log(`[premiere] ${e.message}`));
       await call(page, "openPremiereFilmed", { you, only });
@@ -83,7 +87,7 @@ for (const you of PLAYERS)
       mkdirSync(OUT, { recursive: true });
       const name = join(
         OUT,
-        `premiere-${you}-${lang}-${WIDTH}x${HEIGHT}${REDUCED ? "-reduced" : ""}${only ? `-${only}` : ""}`,
+        `premiere-${you}-${lang}-${WIDTH}x${HEIGHT}${REDUCED ? "-reduced" : ""}${GRAPHICS ? `-${GRAPHICS}` : ""}${only ? `-${only}` : ""}`,
       );
       if (STRIP) encodeStrip(frames, `${name}-strip-%02d.jpg`);
       else {
