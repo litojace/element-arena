@@ -1923,8 +1923,9 @@ test("every den's birds perch still", async ({ browser }) => {
   test.setTimeout(90_000);
   for (const [den, birds] of [
     ["beach", ['[data-paint="gulls"]']],
-    ["dojo", ['[data-paint="bird"]']],
-    // The bluebird is in the window's picture, the owl in the wall's.
+    // The Dojo's bird and the owl are in the wall's picture, the bluebird in
+    // the window's.
+    ["dojo", ['[data-paint="wall"]']],
     ["tree", ['[data-paint="window"]', '[data-paint="wall"]']],
   ] as const) {
     const { context, page, errors } = await openAt(browser, SIZES[1], {

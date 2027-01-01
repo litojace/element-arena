@@ -28,21 +28,16 @@ import {
   fallback,
   ground,
   moves,
-  n,
   paintSlot,
   svg,
 } from "../kit";
 import room from "../modeled/locker.json";
-import { clockHands, standsIn } from "../modeled/pieces";
+import { clockHands, matOutline, standsIn } from "../modeled/pieces";
 
 const { pictures, lockers, lamps, mat } = room;
 const slot = (name: keyof typeof pictures) => paintSlot(name, pictures[name]);
 
-/** The floor's boards and the mat's sides run to this row (kit.ts X). */
-const EYE_ROW = 369;
-/** Half the mat's width at a row. */
-const matHalf = (y: number) => (mat.rx * (y - EYE_ROW)) / (mat.y - EYE_ROW);
-const MAT = `M${n(mat.x - matHalf(mat.far))} ${mat.far}H${n(mat.x + matHalf(mat.far))}L${n(mat.x + matHalf(mat.near))} ${mat.near}H${n(mat.x - matHalf(mat.near))}Z`;
+const MAT = matOutline(mat);
 
 /** A lamp's light, a little brighter and dimmer by turns: in the shade's
  * mouth and below it, never over the shade itself. */

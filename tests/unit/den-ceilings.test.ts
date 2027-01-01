@@ -7,14 +7,13 @@ import {
 import { DEN_BOUNDS } from "../../apps/client/src/lobby-dens/camera";
 import beach from "../../apps/client/src/lobby-dens/dens/beach";
 import cabin from "../../apps/client/src/lobby-dens/dens/cabin";
-import dojo from "../../apps/client/src/lobby-dens/dens/dojo";
 import space from "../../apps/client/src/lobby-dens/dens/space";
 import { PAINTED_DIR } from "../../scripts/den-paint/inputs.mjs";
 
 // The camera shows a den's ceiling with a party, and on a tall screen alone
 // (owner, 26 Dec: "DEN thiếu chỗ gì thì vẽ thêm cho đủ"). docs/lobby-dens.md,
 // "The ceilings".
-const DRAWN = { beach, cabin, dojo, space };
+const DRAWN = { beach, cabin, space };
 
 describe("the dens' ceilings", () => {
   for (const [den, draw] of Object.entries(DRAWN) as [

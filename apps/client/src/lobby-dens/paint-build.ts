@@ -18,7 +18,7 @@ const painters = import.meta.glob<{ default: DenPaint }>("./paint/*.ts");
 /**
  * The pictures of the dens modeled in Blender (scripts/den-blender), named
  * painted/<den>/den-<den>-<name>.webp: they fill that den's slots as they
- * are, and nothing in it is painted here.
+ * are.
  */
 const modeled = import.meta.glob<string>(
   ["./painted/*/den-*.webp", "!./painted/*/den-*-{[0-9][0-9],thumb}.webp"],
@@ -101,8 +101,9 @@ const posed = (art: string) =>
  * into boxes the compositor moves (motion-layers.ts). `pictures` lists the
  * pictures in the order the drawing paints them, before the lift, which
  * the script numbers them by: lifting reorders the markup, and the files
- * keep their names. A den modeled in Blender has none of its own: `models`
- * are its pictures' addresses by name, already saved.
+ * keep their names. A den modeled in Blender: `models` are its pictures'
+ * addresses by name, already saved, and only what its own painter still
+ * paints (the Beach Hut's swell) is in `pictures`.
  */
 export async function paintDen(id: DenId): Promise<{
   art: string;
@@ -113,14 +114,14 @@ export async function paintDen(id: DenId): Promise<{
   if (!drawing) throw new Error(`No den ${id}`);
   const ink = posed((await drawing()).default());
   const models = modeledPictures(id);
-  if (Object.keys(models).length)
-    return { art: liftMotion(withPaint(ink, models)), pictures: [], models };
   const painter = painters[`./paint/${id}.ts`];
   const urls = painter ? await bakePaint(id, (await painter()).default) : {};
-  const painted = withPaint(ink, urls);
-  const whole = ink.includes("data-bake=")
-    ? await withBakes(painted)
-    : await autoPaint(painted, id, OUTDOOR.has(id));
+  const painted = withPaint(ink, { ...urls, ...models });
+  const whole = Object.keys(models).length
+    ? painted
+    : ink.includes("data-bake=")
+      ? await withBakes(painted)
+      : await autoPaint(painted, id, OUTDOOR.has(id));
   const pictures = [
     ...new Set([...whole.matchAll(/href="(blob:[^"]+)"/g)].map((m) => m[1])),
   ];

@@ -3,7 +3,7 @@
  * in Blender"). It is not in kit.ts because the story's pictures and trails
  * are painted with that file: any change there asks for all of them again.
  */
-import { clock } from "../kit";
+import { clock, n } from "../kit";
 
 /**
  * A thing that stands on the floor in a modeled picture: nothing drawn, only
@@ -23,4 +23,25 @@ export function clockHands(x: number, y: number, r: number) {
   if (from < 0 || to < from)
     throw new Error("clockHands: kit.ts clock() no longer ends in its hands");
   return drawn.slice(from, to);
+}
+
+/** The modeled rooms' eye line: the sides of whatever lies on the floor run to
+ * the point on it at the drawing's middle (scripts/den-blender/room.py). */
+const EYE_ROW = 369;
+
+/** A flat mat with straight sides: from row `far` to row `near`, and `rx` to
+ * each side of its middle at row `y`. */
+export interface FlatMat {
+  x: number;
+  y: number;
+  rx: number;
+  far: number;
+  near: number;
+}
+
+/** Such a mat's outline, a path's `d`. */
+export function matOutline(mat: FlatMat): string {
+  const corner = (side: number, row: number) =>
+    `${n(mat.x + (side * mat.rx * (row - EYE_ROW)) / (mat.y - EYE_ROW))} ${row}`;
+  return `M${corner(-1, mat.far)}L${corner(1, mat.far)}L${corner(1, mat.near)}L${corner(-1, mat.near)}Z`;
 }

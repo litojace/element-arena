@@ -40,7 +40,7 @@ private match room (`party.room`, the `party-room` event).
 | `club`   | Clubhouse   | free        | pennants, a drifting cloud, dust motes, the clock, the arcade's screen |
 | `locker` | Locker Room | free        | lamps hum, the clock, the open door swings, the jersey sways           |
 | `tree`   | Treehouse   | free        | leaves sway, fireflies in their jars, the string lights                |
-| `dojo`   | Dojo        | Lv 8        | lanterns, shoji glow, bamboo shadow, incense, falling petals           |
+| `dojo`   | Dojo        | Lv 8        | lanterns, a wind chime, shoji glow, incense, tea steam, falling petals |
 | `beach`  | Beach Hut   | Lv 15       | waves, clouds, gulls, a crab, a palm, chimes, a tiki torch             |
 | `cabin`  | Snow Cabin  | Lv 15       | a fire in three layers with sparks, snow, steam, a sleeping cat        |
 | `roof`   | Rooftop     | 2,500 coins | stars, a shooting star, windows, a neon bolt, a plane, a beacon        |
@@ -361,7 +361,7 @@ is about the seven.
   `paint/<den>.ts` paints what each den looks out on with the shared
   brushes in `lobby-dens/scenery.ts` (sky, sun or moon, cotton clouds,
   ridges paling with distance, pines, leafy trees): the Treehouse's hills,
-  the Dojo's garden and far peak, the Beach Hut's sea under a low sun, the
+  the Beach Hut's sea under a low sun, the
   Snow Cabin's wood at dusk, the Space Deck's nebulae and its two planets,
   the Rooftop's night sky (the Locker Room has no window). The view's old
   ink scenery is wrapped in `fallback(name, …)` (`kit.ts`), shown until
@@ -429,7 +429,7 @@ is about the seven.
 ## The ceilings
 
 The camera shows what is over the wall with a party, and on a tablet or a
-desktop even with two (up to y -193). The Snow Cabin, the Dojo, the Space
+desktop even with two (up to y -193). The Snow Cabin, the Space
 Deck and the Beach hut had flat bands there (owner, 26 Dec: "check lại xem
 DEN thiếu chỗ gì thì vẽ thêm cho đủ"). Each has a painted one now, in
 `lobby-dens/ceilings/`, seen from the floor's own eye, (800, 369), and drawn
@@ -442,13 +442,12 @@ with one pen (`tree-roof/geometry.ts`, `tree-roof/timber.ts`):
   `paintSlot("ceiling", ceilingRect("<den>"))` in the drawing.
 - **What holds each up:** cabin, boards pegged to two round log crossbeams,
   over the wall's top log; the chimney stands in front of that log and stops
-  at the boards. Dojo, a coffered ceiling: panels let in over square battens
-  that rest on the head beam. Space, hull plates between ribs and frames,
+  at the boards. Space, hull plates between ribs and frames,
   two dim light strips. Beach, thatch tied to thin battens over bamboo
   rafters, each crossing lashed.
 - **Quiet under the top bar:** each darkens the nearer it comes.
-- The Clubhouse's, the Locker Room's and the Treehouse's are modeled with
-  their rooms (below); the Rooftop has its sky.
+- The Clubhouse's, the Locker Room's, the Treehouse's and the Dojo's are
+  modeled with their rooms (below); the Rooftop has its sky.
   `tests/unit/den-ceilings.test.ts` holds each painted one to all the camera
   can show.
 
@@ -460,7 +459,7 @@ owner asked for every den to be remade in Blender, as the story's scenes and
 the courts are. A modeled den is one real room, modeled and lit by scripts,
 painted over with the comic's brush and shipped as pictures like the rest;
 its moving pieces stay live in the Lobby. Done so far: the Clubhouse, the
-Locker Room and the Treehouse.
+Locker Room, the Treehouse and the Dojo.
 
 - **`scripts/den-blender/`** makes the pictures. `room.py` is the drawing's
   own perspective as a real camera (the eye on the floor lines' vanishing
@@ -505,6 +504,8 @@ Locker Room and the Treehouse.
 - **Weather and light through a window:** `daylight.py`
   (`through_the_window`) lights a room by the sun in its own window; the
   patch on the floor is the window's shape.
+- **The Dojo's sparrow** stands on the garden lantern's roof, in the wall's
+  still picture.
 - **The Treehouse's birds are still** and stand in the still pictures: the
   owl on the trunk's branch, the bluebird outside in the window's.
 - **To look at one in the Lobby:** `scripts/den-views/` (below) also takes a

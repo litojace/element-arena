@@ -12,7 +12,6 @@ import { EYE } from "../tree-roof/geometry";
  */
 export const CEILING = {
   cabin: { top: 0, foot: 36 },
-  dojo: { top: 112, foot: 140 },
   space: { top: 100, foot: 100 },
   beach: { top: 48, foot: 48 },
 } as const;
