@@ -42,7 +42,8 @@ picture's units, 3600 by 900. The eye line is row 432 (`scenery/roots-frame.ts` 
   stand, so the pale Echoes read before the wall. In the hollow the leaves keep
   their color only in Fawnfare's glow. The hall's haze is a step lighter and warmer
   (`root_hall/air.py`), or the hall comes out darker than the drawn one: compare
-  the two pictures' mean and median light before a picture goes out.
+  the two pictures' light from x 600 to 3000, what the panels show, before a picture
+  goes out.
 - **Built things are straight** (`wander=0`, `stone_arch(loose=0)`): the arches,
   the slabs, the planter, the Spire's foot. Roots, bark and earth wander.
 - **The light's own shadows are a picture apart** (`roots-shade`,
