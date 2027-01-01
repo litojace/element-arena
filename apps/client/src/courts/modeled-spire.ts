@@ -24,6 +24,7 @@ import {
   type PieceSheet,
 } from "./modeled-pieces";
 import { modeledPictures } from "./modeled-pictures";
+import coverOf1 from "./painted/spire-zone-1-cover.json";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -33,7 +34,19 @@ export interface ModeledZone extends ModeledPieces {
 }
 
 /** The zones modeled so far. */
-export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {};
+export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
+  1: {
+    name: spireModelId(1),
+    cover: coverOf1,
+    plain: {
+      ground: "#a98c6b",
+      wall: "#e4dce2",
+      cover: "#b48a5c",
+      coverEdge: "#5a3b2c",
+    },
+    glow: { x: 52, y: 415 },
+  },
+};
 
 /** The textures a zone is made into: its stones, their shade, and its sky in
  * two, so that none is spent on the part under the platform. */
