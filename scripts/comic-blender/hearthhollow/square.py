@@ -5,7 +5,7 @@ import trailkit  # noqa: F401
 import kit
 import numpy as np
 import snow_peaks
-from hearth_town import basalt, festival, flags, hearth, houses, wax
+from hearth_town import basalt, festival, flags, hearth, houses, spill, wax
 from hearth_town.houses import House
 from kinds import THING
 from kit import Shape
@@ -49,9 +49,9 @@ def slope():
     basalt.bench("high", across(1460, HIGH[0]), across(2210, HIGH[0]), HIGH[0], HIGH[1], 2.4, 0.11, 7, 0.9)
     s = Shape("wax-steps", 4)
     basalt.flight(s, steps, away + 0.75, 0.0, high, 0.33, 9)
-    basalt.wax_fall(s, across(1800, MIDDLE[0]), MIDDLE[0] - 0.12, high - 0.02, MIDDLE[1] + 0.10, 0.36, 0.45, 1)
-    basalt.wax_fall(s, across(1905, HIGH[0]), HIGH[0] - 0.12, MIDDLE[1] - 0.02, HIGH[1] + 0.10, 0.32, 0.45, 2)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
+    spill.over(spill.Ledge(across(1800, MIDDLE[0]), MIDDLE[0] - 0.14, MIDDLE[1] + 0.05 - high, 0.52), high - 0.02, 1)
+    spill.over(spill.Ledge(across(1905, HIGH[0]), HIGH[0] - 0.14, HIGH[1] + 0.05 - MIDDLE[1], 0.48), MIDDLE[1] - 0.02, 2, flip=True)
     wide = 380 * TERRACE_AWAY / PANEL.focal
     basalt.lantern_terrace(across(1835, TERRACE_AWAY), TERRACE_AWAY, TERRACE_FOOT - 0.6, wide, high_at(178, TERRACE_AWAY))
 

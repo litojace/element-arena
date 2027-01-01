@@ -3,13 +3,13 @@ fast in it (climb-wax)."""
 import trailkit  # noqa: F401
 import kit
 from hearth_town import wax as town
+from hearth_town.drape import Skin, pool
 from kinds import THING
 from kit import Shape
 from peaks.props import wax
 from peaks_hours import DUSK
 
 from .climb import FLIGHT
-from .drape import Skin, pool
 
 # Across the stair, which step, how tall, how stout.
 STUBS = ((-0.50, 7, 0.34, 0.072), (-0.36, 7, 0.19, 0.058), (0.44, 5, 0.34, 0.078), (0.57, 5, 0.19, 0.060), (-0.64, 2, 0.32, 0.082))

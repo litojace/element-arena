@@ -2,12 +2,12 @@
 ragged patches, thick still by their sides and their head, bright streams
 between."""
 import numpy as np
+from hearth_town.drape import Skin, pool
 from kit import hue
 from peaks import palette as P
 from peaks_hours import DUSK
 
 from .climb import FLIGHT
-from .drape import Skin, pool
 
 # Across the stair, where it starts and ends down the flight (0 to 1), half how wide.
 STREAMS = ((-0.72, 0.10, 1.0, 0.048), (-0.50, 0.0, 1.0, 0.034), (-0.29, 0.0, 0.45, 0.024), (0.07, 0.0, 0.74, 0.030), (0.24, 0.0, 1.0, 0.027), (0.46, 0.0, 0.52, 0.027), (0.63, 0.05, 1.0, 0.045), (0.82, 0.20, 1.0, 0.052))

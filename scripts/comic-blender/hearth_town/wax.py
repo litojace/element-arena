@@ -1,5 +1,4 @@
 """Candle-wax: a hundred years of candles burnt down on every ledge."""
-import math
 
 import trailkit  # noqa: F401
 import kit
@@ -23,13 +22,10 @@ def runs(s, points, r):
     s.ball(points[-1], r * 0.72, (1, 0.8, 1.25), 1)
 
 
-def down_the_slope(s, x, on, long, r=0.026, spread=0.055):
-    """Runs from a candle on a ridge down the tiles; `on(v)` is the roof's
-    (y, z), v of the way down it."""
-    for k in range(3):
-        end = long * (1.0, 0.45, 0.65)[(k + round(x * 10)) % 3]
-        px = x + (k - 1) * spread
-        runs(s, [(px + 0.006 * math.sin(i + k), *on(end * i / 7)) for i in range(8)], r * (1.0, 0.8, 0.9)[k])
+def down_the_slope(s, x, on, long, r=0.034):
+    """The one tongue a candle on a ridge lost over the tiles; `on(v)` is the
+    roof's (y, z), v of the way down it."""
+    runs(s, [(x + 0.001 * i, *on(long * i / 7)) for i in range(8)], r)
 
 
 def group(x, y, tall, seed, k=1.0, crowd=False, z=0.0):

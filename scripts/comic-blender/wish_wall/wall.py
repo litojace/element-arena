@@ -65,8 +65,14 @@ def lines():
     return out
 
 
-def cords(hung=True):
-    r, papers = random.Random(840), [festival.paper(i, shades=("#f6e6bf", "#f0bd7c", "#eaa392")) for i in range(PAPERS)] if hung else []
+PAPER = ("#f6e6bf", "#f0bd7c", "#eaa392")
+# By night the moon is blue: the paper keeps a little of its own color.
+NIGHT_PAPER, KEEPS = ("#ffe7a8", "#ffa44e", "#ff7c62"), 0.10
+
+
+def cords(hung=True, night=False):
+    shades, own = (NIGHT_PAPER, KEEPS) if night else (PAPER, 0.0)
+    r, papers = random.Random(840), [festival.paper(i, shades=shades, own=own) for i in range(PAPERS)] if hung else []
     s = Shape("wish-cords", 84)
     line, iron = hue("#8e3a30", second="#b8604a", worn=0, vary=0), hue("#6a5a66", second="#a8949a", rough=0.5, metal=0.4, worn=0.4, vary=0)
     for a, b, sag, tall in lines():
@@ -83,7 +89,7 @@ def cords(hung=True):
     if hung:
         low = at(unit, hook, 0.10)
         s.use(line).tube([(x, y, z), low], 0.0055, 5)
-        kit.stand(festival.paper(90, shades=("#c08a5a",))[0], low, tall * K, 1.0, THING)
+        kit.stand(festival.paper(90, shades=("#e08a44" if night else "#c08a5a",), own=own)[0], low, tall * K, 1.0, THING)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
@@ -105,8 +111,8 @@ def on_the_path():
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def stand(hung=True):
+def stand(hung=True, night=False):
     rock()
     path()
-    cords(hung)
+    cords(hung, night)
     on_the_path()

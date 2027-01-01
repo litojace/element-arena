@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import trailkit  # noqa: F401
 import kit
-from hearth_town import basalt
+from hearth_town import basalt, spill
 from kinds import THING
 from kit import Shape
 
@@ -46,7 +46,7 @@ def stand():
         cut = None if q.waxed else (x - half - 0.10, x + half + 0.10)
         basalt.bench(f"shelf{i}", across(q.west, q.away), across(q.east, q.away), q.away, q.high, back - q.away, 0.088 + 0.008 * i, 12 + i, 0.9 + 0.25 * i, cut)
         if q.waxed:
-            basalt.wax_fall(s, x, q.away - 0.10, below - 0.02, q.high + 0.07, half, 0.34, 20 + i)
+            spill.over(spill.Ledge(x, q.away - 0.12, q.high + 0.05 - below, half * 1.5), below - 0.02, 20 + i, flip=i == 3)
         else:
             basalt.flight(s, x, q.away + 0.72, below, q.high, half, TREADS, TREAD)
         below = q.high

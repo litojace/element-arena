@@ -72,16 +72,25 @@ class Skin:
         self.thick = np.maximum(self.thick, v * thick * (0.80 + 0.5 * self.noise(0.30, 0.8, 2)))
         return self
 
-    def run(self, u, top, foot, half, thick, bead=0.0, seed=0):
-        """One stream from `top` down to `foot` (both along the steps)."""
+    def run(self, u, top, foot, half, thick, bead=0.0, seed=0, narrow=0.35):
+        """One stream from `top` down to `foot` (both along the steps);
+        `narrow`: how much of its width it loses on the way."""
         way = u + 0.045 * (wave(self.s[:, 0], seed, 3.4) * 2 - 1)[:, None]
         t = np.clip((top - self.s) / max(top - foot, 1e-6), 0, 1)
-        wide = half * (1.0 - 0.35 * t + bead * np.exp(-(((self.s - foot - half) / (half * 1.1)) ** 2)))
+        wide = half * (1.0 - narrow * t + bead * np.exp(-(((self.s - foot - half) / (half * 1.1)) ** 2)))
         end = np.where(self.s < foot + half, np.clip((self.s - foot) / half, 0, 1), 1.0)
         tip = np.where(self.s > top - 0.06, np.clip((top + 0.03 - self.s) / 0.09, 0, 1), 1.0)
         v = 1 - np.abs(self.u - way) * self.stair.half / np.maximum(wide * round_(end), 1e-4)
         on = (v > 0) & (self.s > foot) & (self.s < top + 0.03)
         self.thick = np.maximum(self.thick, np.where(on, round_(np.clip(v, 0, 1)) * thick * (1 + 0.5 * bead * (self.s < foot + 2.4 * half)) * tip, 0))
+        return self
+
+    def melt(self, wide):
+        """Evens it out over so wide a stretch, so streams run into one another."""
+        n = max(1, round(2.5 * wide / PER))
+        k = np.exp(-0.5 * (np.arange(-n, n + 1) * PER / wide) ** 2)
+        for axis in (0, 1):
+            self.thick = np.apply_along_axis(np.convolve, axis, self.thick, k / k.sum(), "same")
         return self
 
     def fringe(self, each, thick, long=(0.35, 0.97)):
@@ -114,12 +123,12 @@ class Skin:
         return self
 
 
-def pool(stair, material, wide, deep, high, seed):
+def pool(stair, material, wide, deep, high, seed, ground=0.0):
     """What ran out over the ground: tongues, round at their rims."""
     s = Shape("wax-pool", seed).use(material)
     x, y = stair.middle(stair.foot), stair.foot - 0.05
     for i in range(17):
         a = math.pi * (1.0 + (i + 0.5) / 17)
-        s.ball((x + wide * 0.80 * math.cos(a), y + deep * 0.66 * math.sin(a), 0.0), deep * s.rnd.uniform(0.26, 0.42), (1.45, 1.0, high), 3)
-    s.ball((x, y, 0.0), 1, (wide * 0.92, deep * 0.80, high * 0.34), 4)
+        s.ball((x + wide * 0.80 * math.cos(a), y + deep * 0.66 * math.sin(a), ground), deep * s.rnd.uniform(0.26, 0.42), (1.45, 1.0, high), 3)
+    s.ball((x, y, ground), 1, (wide * 0.92, deep * 0.80, high * 0.34), 4)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
