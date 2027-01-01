@@ -5,6 +5,7 @@
  */
 import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import type { Point } from "../engine/arms";
+import { hullOf, outOf } from "./outline";
 
 /** The line lies half in and half out of the game's edge. Here all of it is
  *  outside: draw the shapes this much smaller. */
@@ -15,17 +16,9 @@ const FAR = 400;
 /** A stretch of limb: the hull of a circle at each end of it, clockwise. */
 export function stretch(a: Point, ra: number, b: Point, rb: number) {
   const path = new Path2D(),
-    apart = Math.hypot(b.x - a.x, b.y - a.y),
-    way = Math.atan2(b.y - a.y, b.x - a.x);
-  if (apart <= Math.abs(ra - rb)) {
-    const [at, r] = ra > rb ? [a, ra] : [b, rb];
-    path.arc(at.x, at.y, r, 0, Math.PI * 2);
-    return path;
-  }
-  const lean = Math.acos((ra - rb) / apart);
-  path.arc(a.x, a.y, ra, way + lean, way - lean + Math.PI * 2);
-  path.arc(b.x, b.y, rb, way - lean, way + lean);
-  path.closePath();
+    arcs = hullOf(a, ra, b, rb);
+  for (const { at, r, from, to } of arcs) path.arc(at.x, at.y, r, from, to);
+  if (arcs.length > 1) path.closePath();
   return path;
 }
 /** Where a line comes from nothing: from so far along `way`, one long, until
@@ -88,6 +81,46 @@ export function drawLineRound(
   if (swells) strokeSwelling(c, shapes, swells);
   else for (const shape of shapes) c.stroke(shape);
   c.restore();
+}
+/** An edge as one closed path. */
+export function pathOf(edge: readonly Point[]) {
+  const path = new Path2D();
+  edge.forEach(({ x, y }, i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
+  path.closePath();
+  return path;
+}
+/** So far in under the fur that line begins: no hairline between the two. */
+const UNDER = 0.12;
+/** A line along an edge, clockwise, all of it outside that edge, so `thick` at
+ *  each of its points: 1 is the game's own. */
+export function drawLineAlong(
+  c: CanvasRenderingContext2D,
+  edge: readonly Point[],
+  thick: readonly number[],
+  ink: string,
+) {
+  const out = outOf(edge),
+    off = (i: number, far: number): Point => ({
+      x: edge[i].x + out[i].x * far,
+      y: edge[i].y + out[i].y * far,
+    }),
+    path = new Path2D();
+  edge.forEach((_, i) => {
+    const next = (i + 1) % edge.length;
+    if (!thick[i] && !thick[next]) return;
+    const corners = [
+      off(i, -UNDER * thick[i]),
+      off(i, CHAMPION_OUTLINE * thick[i]),
+      off(next, CHAMPION_OUTLINE * thick[next]),
+      off(next, -UNDER * thick[next]),
+    ];
+    corners.forEach(({ x, y }, n) =>
+      n ? path.lineTo(x, y) : path.moveTo(x, y),
+    );
+    path.closePath();
+  });
+  c.fillStyle = ink;
+  c.fill(path);
 }
 /** That line, then one coat over all of them. */
 export function drawAsOne(

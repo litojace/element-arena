@@ -102,11 +102,13 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   }
   /** Draws the frame at `t` seconds. */
   async function draw(t: number) {
-    const { scene, at, poseAt } = await comeTo(t);
+    const { index, scene, at, poseAt } = await comeTo(t);
+    studio.softLegs = !!parts[index].softLegs;
     figures.draw(t, poseAt);
     studio.armsDrawn.length = 0;
     if (studio.tails) studio.tails.drawn.length = 0;
     studio.limbsDrawn.length = 0;
+    studio.legLines.length = 0;
     studio.goggles.length = 0;
     studio.lidsDrawn.length = 0;
     studio.stacked.length = 0;
@@ -188,6 +190,11 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.built = undefined;
     return measureRoots(studio, built, () => draw(t));
   }
+  /** The line round each soft leg in the frame at `t`. */
+  async function legLines(t: number) {
+    await draw(t);
+    return [...studio.legLines];
+  }
   /** The ends in the frame at `t` that must be hidden, and what shows. */
   const ends = (t: number) => measureEnds(studio, () => draw(t));
   /** What the frame at `t` may be about, and how much of each is seen. */
@@ -246,6 +253,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       lids,
       arms,
       order,
+      legLines,
       roots,
       ends,
       subjects,

@@ -74,6 +74,8 @@ export interface Clip {
   /** So many seconds of the same view went before it, with no cut: what burns
    *  and swings by itself goes on from there. */
   goneBefore?: number;
+  /** Its near legs from the side have one soft line (props/soft-leg.ts). */
+  softLegs?: boolean;
   /** Seconds at which the picture cuts: nothing swings on over them. */
   cuts?: readonly number[];
   shows(t: number, ready: Ready): Shown;

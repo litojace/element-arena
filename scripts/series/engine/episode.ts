@@ -12,6 +12,9 @@ export interface Part {
   scene: SceneScript;
   from: number;
   to: number;
+  /** From the side, the near leg has one soft line, and no belly shows behind
+   *  its thigh (props/soft-leg.ts). Without it a shot stays as it was. */
+  softLegs?: boolean;
 }
 /** That part's place in the episode. */
 export interface PlacedPart extends Part {

@@ -251,7 +251,7 @@ function drawLaidOver(
   }
 }
 function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
-  const { long, ...bent } = layLeg(studio, p, pose),
+  const { long, line, ...bent } = layLeg(studio, p, pose),
     overBody = !!pose.near,
     lies = liesWhen(overBody);
   const limb: DrawnLimb = {
@@ -259,6 +259,7 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
     joints: [bent.from, bent.elbow, bent.paw],
   };
   studio.limbsDrawn.push(limb);
+  if (line) studio.legLines.push({ who: bent.who, leg: pose.leg, ...line });
   // (Of one with its sole to us only the sole is drawn.)
   if (pose.toes !== "up") markLimb(studio, p, limb);
 }

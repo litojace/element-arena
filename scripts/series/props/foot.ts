@@ -7,6 +7,7 @@
  * Drawn in the body's own art units, from the ankle: `x` toward the toes, `y`
  * out of the sole.
  */
+import type { Point } from "../engine/arms";
 import type { LimbFur } from "./furs";
 
 /** How far the sole is from the ankle, and the foot's ends from its middle. */
@@ -28,18 +29,32 @@ export const lowestOf = (turn: number) =>
 export type Toes = -1 | 0 | 1 | "up";
 export type Standing = Exclude<Toes, "up">;
 
-/** `inset` smaller all round; always drawn clockwise, as the leg's own
- *  stretches are (leg.ts): one laid over the other then never cancels out. */
-function loaf(toes: Standing, inset: number) {
+/** Its corners, `inset` smaller all round; always clockwise, as the leg's own
+ *  stretches are (leg.ts): one laid over the other then never cancels out.
+ *  From `first` on, each side curves about one point to the next. */
+function loafOf(toes: Standing, inset: number) {
   const deep = FOOT.deep - inset,
     half = FOOT.half - inset,
-    top = FOOT.deep - 21 + inset,
+    top = FOOT.deep - 21 + inset + 3,
     round = FOOT.deep - 9,
     ankle = 0.72 * (half - FORWARD * Math.abs(toes)),
     left = half - FORWARD * toes,
     right = half + FORWARD * toes;
+  return {
+    first: { x: -ankle, y: top },
+    from: { x: ankle, y: top },
+    curves: [
+      [right, round - 8, right, round],
+      [right, deep, 0, deep],
+      [-left, deep, -left, round],
+      [-left, round - 8, -ankle, top],
+    ],
+  } as const;
+}
+function loaf(toes: Standing, inset: number) {
+  const { first, from, curves } = loafOf(toes, inset);
   return new Path2D(
-    `M${-ankle} ${top + 3}H${ankle}Q${right} ${round - 8} ${right} ${round}Q${right} ${deep} 0 ${deep}Q${-left} ${deep} ${-left} ${round}Q${-left} ${round - 8} ${-ankle} ${top + 3}Z`,
+    `M${first.x} ${first.y}H${from.x}${curves.map((it) => `Q${it.join(" ")}`).join("")}Z`,
   );
 }
 /** Its creases: up from the sole's edge toward us, or in from the toes. */
@@ -120,6 +135,32 @@ export function footShape(at: FootAt, inset: number) {
   const path = new Path2D();
   path.addPath(loaf(at.toes, inset), placed(at));
   return path;
+}
+/** So many points to each of its curves. */
+const CURVE_STEPS = 24;
+/** That outline as points, clockwise (outline.ts). */
+export function footPoints(at: FootAt, inset: number): Point[] {
+  const { first, from, curves } = loafOf(at.toes, inset),
+    [cos, sin] = [Math.cos(at.turn), Math.sin(at.turn)],
+    points: Point[] = [first, from];
+  let last: Point = from;
+  for (const [x1, y1, x2, y2] of curves) {
+    const a = last;
+    for (let i = 1; i <= CURVE_STEPS; i++) {
+      const k = i / CURVE_STEPS,
+        u = 1 - k;
+      points.push({
+        x: u * u * a.x + 2 * u * k * x1 + k * k * x2,
+        y: u * u * a.y + 2 * u * k * y1 + k * k * y2,
+      });
+    }
+    last = { x: x2, y: y2 };
+  }
+  // (Its last point is its first.)
+  return points.slice(0, -1).map(({ x, y }) => ({
+    x: at.x + x * cos - y * sin,
+    y: at.y + x * sin + y * cos,
+  }));
 }
 /** Its toes, and the shade under it, on its fur. */
 export function drawFootsMarks(

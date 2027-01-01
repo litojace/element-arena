@@ -7,6 +7,7 @@ import { leftInBeam } from "../shots/spoon-in-beam";
 import { lives, saidBy } from "./life";
 import { captionsOf, linesIn } from "./lines";
 import { momentAt } from "./moment";
+import { hasSoftLegs } from "./soft-legs";
 import { goneBefore } from "./uncut";
 import { changed, nearer, type Motion } from "./motion";
 
@@ -32,6 +33,7 @@ export function played(
   const lines = linesIn(timed);
   return {
     goneBefore: goneBefore(timed.number),
+    softLegs: hasSoftLegs(timed.number),
     ...{ seconds: timed.lasts, cast: shot.cast, cuts: shot.cuts },
     faces: facesFor(shot, motion),
     words: [

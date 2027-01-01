@@ -88,6 +88,14 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, order: await film.order(t) });
         return seen;
       }, times),
+    /** The line round each soft leg, at each of `times`. */
+    legLines: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: Awaited<ReturnType<Film["legLines"]>>[] = [];
+        for (const t of times) seen.push(await film.legLines(t));
+        return seen;
+      }, times),
     /** Whether each arm comes from a body, at each of `times`. */
     roots: (times: number[]) =>
       page.evaluate(async (times) => {

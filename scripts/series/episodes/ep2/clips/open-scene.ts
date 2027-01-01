@@ -68,6 +68,7 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
         boxInTheAir(actors.studio, actors.boxOf(9), at, turned),
       ...(await theThings()),
     });
+  actors.studio.softLegs = !!clip.softLegs;
   let last: number | undefined,
     scarfAt = 0;
   const { tails } = actors.studio,
@@ -86,6 +87,7 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
     last = t;
     actors.studio.now = goneBefore + t;
     tails!.drawn.length = 0;
+    actors.studio.legLines.length = 0;
     const made = make(shown, since);
     actors.goesOn(since);
     return { made, shown };
@@ -98,6 +100,11 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
     lines(t: number) {
       const { shown } = stands(t, picture(t));
       return actors.linesOf(shown.actors, shown.lens);
+    },
+    /** The line round each soft leg in the picture at `t`. */
+    legLines(t: number) {
+      stands(t, picture(t));
+      return [...actors.studio.legLines];
     },
     /** Every shadow in the picture at `t`. */
     shadows: (t: number) => stands(t, stage.shadows).made,

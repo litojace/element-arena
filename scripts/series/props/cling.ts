@@ -31,7 +31,8 @@ import type { Rooted } from "../engine/tails";
 import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
-import { drawBentLeg, drawGrownLeg } from "./leg";
+import { drawGrownLeg } from "./grown-leg";
+import { drawBentLeg } from "./leg";
 import { drawStaticFur } from "./static-fur";
 
 /** How it holds on, at one moment. */
