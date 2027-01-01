@@ -29,6 +29,24 @@ def soft_rect(w, h, x, z, r):
     return pts
 
 
+def round_the_hole(cx, cy, r, a, b, top, foot, n=24):
+    """An upright plank or plate from a to b, whole or as what a round hole
+    leaves of it: one outline or more, in rows that count down."""
+    x0, x1 = max(a, cx - r), min(b, cx + r)
+    if x0 >= x1:
+        return [[(a, foot), (b, foot), (b, top), (a, top)]]
+    xs = [x0 + (x1 - x0) * k / n for k in range(n + 1)]
+    rise = [math.sqrt(max(0.0, r ** 2 - (x - cx) ** 2)) for x in xs]
+    over, under = ([(x, cy + way * h) for x, h in zip(xs, rise)] for way in (-1, 1))
+    if a < x0 and b > x1:  # the hole lies whole in it: a slit joins it to the plank's foot
+        return [[(a, foot), (cx, foot)] + under[n // 2::-1] + over + under[:n // 2 - 1:-1] + [(cx, foot), (b, foot), (b, top), (a, top)]]
+    if a < x0:
+        return [[(b, foot)] + under[::-1] + over + [(b, top), (a, top), (a, foot)]]
+    if b > x1:
+        return [[(a, top)] + over + under[::-1] + [(a, foot), (b, foot), (b, top)]]
+    return [over + [(b, top), (a, top)], [(a, foot), (b, foot)] + under[::-1]]
+
+
 def turned(profile, n):
     """A profile of (radius, toward us) turned about the line to us."""
     v = [(q * math.cos(i * TAU / n), y, q * math.sin(i * TAU / n)) for q, y in profile for i in range(n)]

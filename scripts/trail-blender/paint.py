@@ -58,6 +58,7 @@ class Sky:
     cloud: tuple
     veil: str = "#ffffff"
     stars: int = 0  # how many
+    stars_from: float = 0.0  # the row they begin at
     veils: float = 0.38  # how thick the long thin veils of cloud are
     west: tuple = ()  # another sky in the west: until x, all this one from x, that sky
 
@@ -251,7 +252,7 @@ def paint_stars(layer, sky, img, rows, cols):
     """Stars: most of them faint, fewer toward the horizon, none where the sky is bright."""
     r = np.random.default_rng(94)
     out = np.zeros(layer.shape, F)
-    x, y = r.uniform(cols[0], cols[-1], sky.stars), sky.bottom * r.random(sky.stars) ** 1.4 * 0.9
+    x, y = r.uniform(cols[0], cols[-1], sky.stars), sky.stars_from + (sky.bottom * 0.9 - sky.stars_from) * r.random(sky.stars) ** 1.4
     for px, py, size in zip(x, y, 0.35 + 0.9 * r.random(sky.stars) ** 5):
         at = (int((px - cols[0]) * layer.scale), int((py - rows[0]) * layer.scale))
         cv2.circle(out, at, max(1, round(size * layer.scale)), float(0.35 + 0.65 * size), -1, cv2.LINE_AA)

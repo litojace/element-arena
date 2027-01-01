@@ -8,6 +8,7 @@ import kit
 import numpy as np
 from kinds import GROUND, PAVING, THING
 from kit import Shape, hue
+from outlines import round_the_hole
 from room import EYE, FOOT_ROW, MIDDLE, UNIT, WALL, across, up
 from woodwork import CEILING_FRONT, SIDE, beams, molding, plank_floor
 
@@ -30,13 +31,13 @@ def wall():
     lay = lambda ring: [(up(row), -across(a)) for a, row in ring]
     u, end = MIDDLE - SIDE / UNIT, MIDDLE + SIDE / UNIT
     s.use(hue("#4a2d1b", worn=0, vary=0))  # what shows between the planks
-    for ring in _round_the_hole(u, end, 78.0, 462.0):
+    for ring in round_the_hole(*WINDOW, HOLE, u, end, 78.0, 462.0):
         s.slab(lay(ring), WALL + 0.07, WALL + 0.08)
     while u < end:
         wide = float(r.uniform(58, 82))
         s.use(P.upright(int(r.integers(4))))
         proud = float(r.uniform(-0.008, 0.008))
-        for ring in _round_the_hole(u + 0.7, u + wide - 0.7, 78.0, 462.0):
+        for ring in round_the_hole(*WINDOW, HOLE, u + 0.7, u + wide - 0.7, 78.0, 462.0):
             s.slab(lay(ring), WALL + proud, WALL + 0.07)
         s.use(P.iron())
         for x in (u + 9, u + wide - 9):
@@ -46,24 +47,6 @@ def wall():
         u += wide
     kit.stand(s.mesh(), (0, 0, 0), index=PAVING).rotation_euler = (0, -math.pi / 2, 0)
     molding("skirting", P.dark(), FOOT_ROW, [(9, -1), (9, 18), (6, 22), (0, 23)])
-
-
-def _round_the_hole(a, b, top, foot):
-    """A plank from a to b, whole or as what the hole leaves of it."""
-    (cx, cy), n = WINDOW, 24
-    x0, x1 = max(a, cx - HOLE), min(b, cx + HOLE)
-    if x0 >= x1:
-        return [[(a, foot), (b, foot), (b, top), (a, top)]]
-    xs = [x0 + (x1 - x0) * k / n for k in range(n + 1)]
-    rise = [math.sqrt(max(0.0, HOLE ** 2 - (x - cx) ** 2)) for x in xs]
-    over, under = ([(x, cy + way * h) for x, h in zip(xs, rise)] for way in (-1, 1))
-    if a < x0 and b > x1:  # the hole lies whole in it: a slit joins it to the plank's foot
-        return [[(a, foot), (cx, foot)] + under[n // 2::-1] + over + under[:n // 2 - 1:-1] + [(cx, foot), (b, foot), (b, top), (a, top)]]
-    if a < x0:
-        return [[(b, foot)] + under[::-1] + over + [(b, top), (a, top), (a, foot)]]
-    if b > x1:
-        return [[(a, top)] + over + under[::-1] + [(a, foot), (b, foot), (b, top)]]
-    return [over + [(b, top), (a, top)], [(a, foot), (b, foot)] + under[::-1]]
 
 
 def top_beam():

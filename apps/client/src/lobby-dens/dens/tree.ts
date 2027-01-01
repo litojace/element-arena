@@ -35,7 +35,7 @@ import {
 import room from "../modeled/tree.json";
 import { standsIn } from "../modeled/pieces";
 
-const { pictures, lights, shelf, rug } = room;
+const { pictures, lights, drawing, shelf, rug } = room;
 const slot = (name: keyof typeof pictures) => paintSlot(name, pictures[name]);
 
 /** Each bulb's middle, along its cord (scripts/den-blender/cords.py). */
@@ -118,7 +118,7 @@ function flatRoom() {
 <path d="M-370 170l182 16-10 130-178-18Z" fill="${PAPER}" ${K} stroke-width="3" stroke-linejoin="round"/>
 <path d="M166 122V456M248 122V456M160 156h94M160 202h94M160 248h94M160 294h94M160 340h94M160 386h94M160 432h94" ${K} stroke-width="8"/>
 <circle cx="430" cy="300" r="128" class="wo2" ${K} stroke-width="5"/><circle cx="430" cy="300" r="104" fill="${SKY}" ${K} stroke-width="4"/><path d="M340 352q90-60 180 0a104 104 0 0 1-180 0Z" fill="#6fb86a"/><path d="M430 196V404M326 300H534" ${K} stroke-width="9"/>
-<rect x="559" y="165" width="84" height="64" fill="${PAPER}" ${K} stroke-width="3"/><rect class="wo2" x="${x0}" y="${y}" width="${x1 - x0}" height="12" ${K} stroke-width="3"/>
+<rect x="${drawing.x - 42}" y="${drawing.y - 32}" width="84" height="64" fill="${PAPER}" ${K} stroke-width="3"/><rect class="wo2" x="${x0}" y="${y}" width="${x1 - x0}" height="12" ${K} stroke-width="3"/>
 ${shelf.jars.map((x) => `<rect x="${x - 19}" y="${y - 62}" width="38" height="62" rx="6" fill="#cfe4da" ${K} stroke-width="3"/>`).join("")}
 <rect class="wo" ${WIDE} y="460" height="${Y1 - 460}"/><path d="M${X0} 460H${X1}" ${K} stroke-width="5"/>
 <path d="M1342 -4H1508V390Q1512 460 1590 470H1254Q1336 456 1356 390V276Q1240 204 940 176Q1160 176 1348 236Z" class="wo2" ${K} stroke-width="5" stroke-linejoin="round"/>

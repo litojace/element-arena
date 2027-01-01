@@ -20,7 +20,7 @@ from . import palette as P
 _PLACES = places("tree")  # the drawing lights them where they are
 SHELF = (_PLACES["shelf"]["x0"], _PLACES["shelf"]["x1"], _PLACES["shelf"]["y"])
 JARS = _PLACES["shelf"]["jars"]
-DRAWING = (612.0, 216.0)  # clear of the lights over it
+DRAWING = (_PLACES["drawing"]["x"], _PLACES["drawing"]["y"])  # on the room's axis, close under the lights
 MAP = (-272.0, 238.0)
 LADDER = (166.0, 248.0)
 PEGS = (1572.0, 1636.0, 268.0)
