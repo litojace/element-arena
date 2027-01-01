@@ -112,6 +112,21 @@ describe("Lobby tour", () => {
     expect(gear.y).toBeGreaterThanOrEqual(52);
   });
 
+  it("of the sides with room, takes the one that covers least of what matters", () => {
+    const button = { x: 400, y: 200, w: 60, h: 60 },
+      words = { w: 200, h: 50 };
+    const free = placeBubble(button, words, view, none);
+    const taken = { x: free.x, y: free.y, ...words };
+    const moved = placeBubble(button, words, view, none, [taken]);
+    expect(moved.side).not.toBe(free.side);
+    const clear =
+      moved.x >= taken.x + taken.w ||
+      taken.x >= moved.x + words.w ||
+      moved.y >= taken.y + taken.h ||
+      taken.y >= moved.y + words.h;
+    expect(clear).toBe(true);
+  });
+
   it("with no side that fits, takes the roomiest side, inside the screen", () => {
     // A target too wide for a side and too tall for above or below.
     const wide = placeBubble(

@@ -93,7 +93,7 @@ for (const size of PHONES)
     await page.locator("#lobby-play").tap();
     await startTraining(page);
     await expectGuideOn(page, "#mobile-controls .joystick");
-    await snap(page, info, "move");
+    await snap(page, info, `training-${size.width}-${size.lang}-0`);
 
     const hand = await fingers(page);
     const stick = await middle(page, "#mobile-controls .joystick");
@@ -107,7 +107,7 @@ for (const size of PHONES)
       const control = controlOf(step);
       await expectGuideOn(page, control);
       await expectMarksWhole(page, `training-${size.lang}-${step}`);
-      await snap(page, info, `step-${step}`);
+      await snap(page, info, `training-${size.width}-${size.lang}-${step}`);
       // Time stands still: the room's clock, and everyone in it.
       const before = await lesson(page);
       await page.waitForTimeout(400);
@@ -136,7 +136,7 @@ for (const size of PHONES)
     await expect(page.locator(".rx")).toBeVisible();
     await expect(page.locator(".rx-rewards")).toContainText("100");
     await expect(page.locator(".training-guide, .training-bar")).toHaveCount(0);
-    await snap(page, info, "end");
+    await snap(page, info, `training-${size.width}-${size.lang}-end`);
 
     await page.locator(".rx-foot .is-primary").tap();
     await expect(page.locator(".roster-room")).not.toHaveCount(0);
@@ -159,7 +159,7 @@ test("Skip asks first, and its main button goes back to the training", async ({
     ask = page.locator("[data-ui-confirm]");
   await skip.tap();
   await expect(ask).toBeVisible();
-  await snap(page, info, "skip");
+  await snap(page, info, "training-skip");
   // Time is held while it is asked.
   await expect.poll(async () => (await lesson(page))?.held).toBe(true);
   await expect(ask.locator(".is-primary")).toHaveAttribute(
@@ -192,7 +192,7 @@ test("on a keyboard the lines name the keys, and only the lit one starts time", 
   await untilStop(page, 2);
   await expectGuideOn(page, "#ability-1");
   await expect(page.locator(".tg-words kbd")).toHaveText("E");
-  await snap(page, info, "keys");
+  await snap(page, info, "training-keys");
   // Another skill's key moves nothing.
   await page.keyboard.press("q");
   await page.waitForTimeout(400);
