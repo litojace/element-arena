@@ -4,7 +4,7 @@ import type { storyC5 } from "./c5-en";
 
 const lines: Lines<typeof storyC5> = {
   "story.ch5.kicker": "Capítulo 5",
-  "story.ch5.title": "Energía de protagonista",
+  "story.ch5.title": "El papel estelar",
   "story.ch5.before.hum":
     "Siete Guardianes sostienen el Son, la canción de fondo del mundo.",
   "story.ch5.before.count": "Cuatro Guardianes ya volvieron a afinar.",
@@ -17,7 +17,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.welcome":
     "¡Les doy la bienvenida al Paseo! ¿Solo tres? Tomen: lentes de sol. Háganme caso.",
   "story.ch5.opening.astrabun":
-    "Astrabun se quedó a hacer el desayuno. Ahora Snoozaku se despierta con hambre.",
+    "Astrabun le cocina a Snoozaku. Mystowl iba a venir, pero se durmió.",
   "story.ch5.opening.nobodysSlept":
     "Auralynx dijo que empezáramos por donde nadie duerme. Pues aquí es.",
   "story.ch5.opening.sunglasses":
@@ -41,7 +41,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.goAndAsk":
     "Podrías preguntarle. Si logras acercarte con los ojos abiertos.",
   "story.ch5.opening.hi": "¿Hola?",
-  "story.ch5.opening.thatsALamp": "Eso es una lámpara, ¿eh?",
+  "story.ch5.opening.thatsALamp": "Oye, eso es una lámpara.",
   "story.ch5.opening.shinyToo":
     "¡Tú también brillas! ¿Vas a la luz grande? ¡Yo también! Me sé el camino.",
   "story.ch5.opening.newOnes":
@@ -134,8 +134,7 @@ const lines: Lines<typeof storyC5> = {
     "No pasa nada. Me crecen más. Y tostado es rico.",
   "story.ch5.court.twiceNow":
     "Le ganaste a mi Eco. Delante de todos. Otra escena robada. Van dos.",
-  "story.ch5.court.mainCharacter":
-    "Está bien. Hoy, el papel protagónico es tuyo.",
+  "story.ch5.court.mainCharacter": "Está bien. Hoy, el papel estelar es tuyo.",
   "story.ch5.court.meABit": "Un poquito también es mío.",
   "story.ch5.court.itWasNot": "Para nada.",
   "story.ch5.court.walkingInWith":
@@ -235,6 +234,8 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.findIt":
     "Hay que encontrarla. Antes de que arruine algo más.",
   "story.ch5.dusk.title": "¡Qué gran fiesta!",
+  "story.ch5.dusk.likeASunset":
+    "La luz de Prismell bajó despacio, como un atardecer de verdad.",
   "story.ch5.dusk.basket":
     "¡Lentes en la canasta, por favor! ¡Qué gran fiesta! Y ahora, ¡a dormir!",
   "story.ch5.dusk.aLeft":
@@ -243,7 +244,7 @@ const lines: Lines<typeof storyC5> = {
     "Esa noche lo vimos, mi cielo. Debimos decírtelo. Era precioso.",
   "story.ch5.dusk.couldHaveSaid": "…Me lo hubieras DICHO, cariño.",
   "story.ch5.dusk.notScared":
-    "Está oscuro. No es miedo. Solo digo que está oscuro.",
+    "Está oscuro. No me da miedo. Solo digo que está oscuro.",
   "story.ch5.dusk.samePolish": "¿La misma cera?",
   "story.ch5.dusk.samePolishDarling": "La misma, cariño.",
   "story.ch5.dusk.thankYou": "…Gracias. Por el pico.",
@@ -297,8 +298,7 @@ const lines: Lines<typeof storyC5> = {
   "story.line.c5Dims": "Prismell baja la luz.",
   "story.why.c5-t1":
     "Lumoth cree que eres una lámpara. Salúdense con un amistoso.",
-  "story.why.c5-t2":
-    "Dos Ecos quieren el estanque de Sunbara. Sunbara, sin apuro.",
+  "story.why.c5-t2": "Dos Ecos quieren el estanque. A Sunbara no le preocupa.",
   "story.why.c5-t3": "Gira los espejos. Cuidado con los Ecos que los adoran.",
   "story.why.c5-t4":
     "Queda una foto en el rollo. Sale quien quede en pie al final.",
@@ -315,7 +315,7 @@ const lines: Lines<typeof storyC5> = {
   "story.name.c5-t4": "Bajo el reflector",
   "story.name.c5-t5": "Lanzas Prisma",
   "story.name.c5-t6": "Desde muy, muy lejos",
-  "story.name.c5-t8": "Energía de protagonista",
+  "story.name.c5-t8": "El papel estelar",
   "story.name.c5-s2": "Cambio de vestuario",
   "story.sofar.c5.one":
     "Prismell brilló muchísimo para esconder su franja gris. Y es preciosa.",

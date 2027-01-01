@@ -1,0 +1,123 @@
+# App Store Connect: version 2.0
+
+Approved by the owner on 1 Jan 2027 (PT, "Duyệt chữ 2.0"). A change to these words needs the owner's yes again. The steps: [coin-packs-owner-steps.md](coin-packs-owner-steps.md), [coin-packs-launch-day.md](coin-packs-launch-day.md) (its step 1 is out of date: the two legal pages are live since 31 Dec and need the coin packs added). Everything not named here stays as in [app-store-listing.md](app-store-listing.md).
+
+Read again on the commit that goes to Apple, above all: the line on courts, raid arenas and the Plaza (true only once all are in 2.0), the story-mode paragraph (what the build really holds), the path to each screen.
+
+## Promotional text (160 / 170 bytes)
+
+```text
+2.0 is here! Every fighter, pet and raid boss is redrawn from ears to tail. Grab your bestie, climb the new Spire and go bonk a crab king in his own sandcastle.
+```
+
+## Description (2,497 / 4,000 bytes)
+
+```text
+Cute fighters. Real-time chaos. Your squad.
+
+TussleTails is a fast, real-time battle arena where adorable creatures throw down. Jump into a 1v1, team up for 2v2, survive a four-way free-for-all, or take your friends on giant raid bosses. Matches take a few minutes, and every one feels different.
+
+PICK YOUR MAIN
+- 18 fighters across 9 elements: fire, water, electric, nature, earth, light, shadow, psychic and aura
+- Each has a basic attack, three skills and an ultimate that lights up the whole court
+- Tap any skill to see what it does before you play
+
+PLAY YOUR WAY
+- Duels: best-of-five 1v1 against a player or a bot (Easy, Normal or Hard)
+- 2v2 teams: partners who stick close hit harder. Searching alone? Bots fill the seats
+- Free-for-all: three or four fighters, last one standing takes the round
+- Roulette: a random fighter for everyone, every round
+- Eight courts, from a bamboo dojo to a windswept canyon, each with its own trick
+
+RAID BOSSES AND THE SPIRE
+- 1 to 4 players against seven giant bosses, each in an arena of its own
+- Read the warnings, dodge the big hits, win cosmetics
+- Climb the Spire: 70 floors, seven zones, elites halfway up and an Ascendant boss at the top of each
+- The first four floors are open to everyone, and every climb gets one second try
+- A new weekly challenge every Monday: five floors, one silly rule
+
+HANG OUT
+- The Plaza: bounce pads, a ball field, a dash track, a fishing pond, a photo spot, emotes, gift boxes and daily quests
+- Friends, parties of four, chat, and watching a friend's match live
+- Your party hangs out in the leader's den: eight dens to choose from
+
+DRESS TO IMPRESS
+- Hundreds of skins in five rarities. Earn coins by playing, or pick up a coin pack
+- Mythical skins are never for sale: they unlock with Void Shards you earn in the game
+- Try anything on for free before you buy it with coins
+- Pets that follow you everywhere: a Sproutling, a Quillpup or a Shellkin
+
+LEVEL UP
+- A rank road that pays out every month, levels 1 to 100, daily missions, titles and rivals
+- Golden Hour every weekend doubles match pay
+
+Built for phones in landscape, with touch controls made for thumbs, and a layout of its own on iPad. Play as a guest straight away, or sign in with Apple or email to keep your progress across devices and on the web at play.tussletails.com.
+
+No ads. No trackers. No loot boxes.
+
+Six languages: English, Vietnamese, Spanish, Simplified Chinese, Japanese and Korean.
+
+Questions or feedback: tussletails.com/support
+```
+
+## What's New (1,634 / 4,000 bytes)
+
+```text
+The big one. TussleTails got a glow-up from ears to tail!
+
+New look:
+- All 18 fighters are redrawn, and their outfits are cut again to fit. They walk like they have somewhere to be, too.
+- Seven raid bosses, seven new faces. The crab king lives in a sandcastle, a cat lives in an ink pot, and the moon fell asleep at work.
+- The Sproutling, Quillpup and Shellkin are redrawn in every skin. Yes, you can still boop them.
+- All eight courts and all eight Lobby dens are rebuilt, and so are the raid arenas and the Plaza.
+- Skills light up the floor where they land.
+
+The Spire, rebuilt:
+- The first four floors are open to everyone, and every climb gets one second try.
+- New golden blessings after each elite. Some pairs team up.
+- Every tenth floor has a prize you can only earn by climbing.
+- New every Monday: the weekly challenge. Five floors, one silly rule, up to 150 coins and 15 Void Shards.
+
+Also new:
+- Legendary skins make their own entrance now, and win with a bigger finish.
+- Five new songs for matches, raids, the Spire and the Lobby. They take turns, so your ears get a break.
+- Bought something? Put it on right from the popup.
+- On touch, attacks that leap or dash go for the enemy, unless you pull straight back.
+
+Good to know:
+- You can now buy coins in the Shop. You can still earn them by playing, and nothing you buy gives an edge against other players.
+- Most skins, auras, entrances, victories and frames cost more coins than before. Common skins, pets and Void Shard prices stay the same, and what you own stays yours.
+- Your first name change is free. After that, it costs 1,000 coins.
+
+See you on the court!
+```
+
+## Notes for the reviewer (2,711 / 4,000 bytes)
+
+```text
+What changed in 2.0: new artwork for the fighters, raid bosses, pets, courts and Lobby dens; a reworked Spire (co-op tower) with a weekly challenge; new music; five coin packs; and a Terms of Use panel. Chat and moderation work as in 1.2, and the app collects the same types of data.
+
+On first sign-in a panel asks the player to accept the Terms: tap Agree. Delete account is on that panel too.
+
+TussleTails is a real-time online battle game for iPhone and iPad, landscape only.
+
+How to try it:
+1. Open the app and confirm a birth month and year (13 or older).
+2. Log in with the demo account above, or tap "Play as a guest", or Sign in with Apple.
+3. In the Lobby, tap PLAY. "Vs AI" plays a full match alone against a bot. Quick Match, 2v2 and Free-for-all fill empty seats with bots.
+4. Move with the left joystick; aim and cast with the skill buttons on the right.
+Raids and the Spire (on the PLAY screen) can be played alone.
+
+IN-APP PURCHASES (log in with the demo account, then Lobby > Shop)
+1. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 1,100, 2,900, 6,000, 14,000 and 40,000 in-game coins. Shop > last tab, Coins (on a small phone in some languages the tab shows only its coin icon). Each tile shows a base amount and, from the second pack on, a permanent bonus; their sum is the product's name and what arrives. They are consumed on purchase, so there is nothing to restore: the balance stays with the account. In the sandbox an account is credited for up to 10 packs a day.
+2. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), unchanged since 1.1. Shop > Today, with "Restore purchases".
+Coins buy skins and other looks, pets and Lobby dens. They never expire and can't be traded, sent or cashed out. Nothing is random. A pet helps only against bots and bosses, never against people. Guests can't buy: they are asked to save their account first. If the connection drops, a purchase is kept and delivered at the next sign-in.
+
+Accounts: guests play without personal data. Account deletion: Settings > Player card > Delete account. It removes the account and its data at once.
+
+Safety: chat is filtered on the server, links and contact details are refused, guests and strangers get quick chat only. Messages and player pictures can be reported; players can block and mute. Reports reach the developer, who acts on them.
+
+The app contains unfinished code for a future story mode, with the names, descriptions and artwork of its planned rewards. Its scenes, sounds and dialogue are not in the app. It is switched off: players cannot open it, and turning it on would take a new version.
+
+No ads, no loot boxes, no tracking. The game needs an internet connection.
+```
