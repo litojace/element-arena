@@ -5,6 +5,7 @@ import type Phaser from "phaser";
 import type { Fighter, Snapshot } from "@arena/shared";
 import type { RaidWarning } from "../../../../packages/shared/src/raid";
 import { fxFor } from "../fx-engine";
+import { lowGraphics } from "../graphics-quality";
 import { lightsOn } from "../skill-light/asked";
 import { BOSS_LIGHTS, type StrikeLight } from "../skill-light/boss-lights";
 import { flashNow } from "../skill-light/flashes";
@@ -92,19 +93,15 @@ export function lightStrikes(
   for (const hit of followOf(fxFor(scene), boss.id).landings.now()) {
     const light = lights[hit.cast.kind];
     if (!light?.strike.share) continue;
-    const { source, colors, strike } = light;
+    const { source, colors, strike } = light,
+      size = strike.share! * (lowGraphics() ? (light.onLow ?? 1) : 1);
     withLamp(
       scene,
       source,
       colors[Math.max(0, body) % colors.length],
       (lamp) => {
         const now = strikeNow(hit, light, state, lamp.fx.reduced);
-        broadPool(
-          lamp,
-          now.at,
-          now.at.radius * strike.share! * now.out,
-          now.light,
-        );
+        broadPool(lamp, now.at, now.at.radius * size * now.out, now.light);
       },
       boss.id,
     );

@@ -21,6 +21,9 @@ export interface StrikeLight {
   /** Its pool a share of the circle it strikes. No share: the strike breaks
    * the floor, and the light comes up through its cracks (`seamLight`). */
   strike: Pick<Flash, "share" | "ms" | "power" | "runs">;
+  /** Its size on Low, a share of that: where the attack's own pictures leave
+   * less room in Low's budget (boss-effect-limits.ts). */
+  onLow?: number;
   /** The circle it strikes and how long after its cast (s), where that isn't
    * the cast's own circle at once. */
   lands?: (cast: BossCast) => Landed;
@@ -33,7 +36,7 @@ export interface Landed {
 }
 /** How far the light of the wax that Lumiwick's dive splashes up reaches (px):
  * well past the lantern itself, which comes down on top of it. */
-const CROWN = 190;
+const CROWN = 170;
 /** The hot seams a slam opens. */
 const SEAMS = 0xffa040;
 
@@ -44,7 +47,8 @@ export const BOSS_LIGHTS: Partial<
     slam: {
       source: "molten",
       colors: [SEAMS],
-      strike: { ms: 900, power: 1.2 },
+      // Out soon: dark cracks say the floor is safe again.
+      strike: { ms: 500, power: 1.2 },
     },
   },
   emberwing: {
@@ -52,6 +56,7 @@ export const BOSS_LIGHTS: Partial<
       source: "coals",
       colors: [LANTERN.flame[1]],
       strike: { share: 1, ms: 760, power: 1.5, runs: true },
+      onLow: 0.75,
       lands: (c) => ({ x: c.tx, y: c.ty, radius: CROWN, after: diveLands(c) }),
     },
   },
@@ -60,6 +65,7 @@ export const BOSS_LIGHTS: Partial<
       source: "lightning",
       colors: [STORM.gold[2], STORM.blue[2]],
       strike: { share: 0.8, ms: 700, power: 0.8, runs: true },
+      onLow: 0.6,
     },
     thunderclap: {
       source: "lightning",

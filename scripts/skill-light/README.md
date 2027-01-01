@@ -53,8 +53,7 @@ slower: they are wrong, don't quote them.
 ## Bosses
 
 A boss's strike lights the floor too (`skill-light/boss-lights.ts`, drawn by
-`boss-skills/strike-light.ts`): so far Cragmuff's Ground Slam and the Storm
-Twins' Thunderclap. Only once it has struck, never while it winds up, and it
+`boss-skills/strike-light.ts`): four attacks of three bosses, below. Only once it has struck, never while it winds up, and it
 makes way for any other warning that reaches into it. A light earns its cost
 only if it is seen at real speed on that boss's floor: on a floor that stays
 whole it is one wide pool, in the same floor budget; where the strike breaks a
@@ -75,12 +74,20 @@ floors for the rest):
 | Inkpurr     | none                       | light on the floor is a lantern's, a safe place; on a splash of ink it only washes the ink out  |
 | Prismell    | none                       | Halo Crush's pool looks like the skylight the relay starts from                                 |
 
-When an arena is modeled anew, look at its boss again.
+Cragmuff's and Prismell's arenas are the new ones. When another boss's arena is
+painted anew, look at that boss again, those with no light too.
 
-Cost of a frame in the 0.8 s after the hit, with four raiders standing still,
-against the same fight without it (cloud container, not a phone):
+Cost of a frame in the 0.8 s after the hit, against the same fight without the
+light, with four raiders standing still and with all four firing everything
+they have (their own skills' light going too). One run each in the cloud
+container, not on a phone; the same fight measured twice differs by up to 3%:
 
-| Attack      | Low   | High  | Error |
-| ----------- | ----- | ----- | ----- |
-| Ground Slam | +2.2% | +2.9% | ±1.3% |
-| Thunderclap | +2.7% | +3.8% | ±0.3% |
+| Attack          | Low   | High  | Low, all firing | High, all firing |
+| --------------- | ----- | ----- | --------------- | ---------------- |
+| Ground Slam     | +2.2% | +2.9% | +1.4%           | +1.6%            |
+| Thunderclap     | +2.7% | +3.8% | +0.3%           | +0.4%            |
+| Dive Bomb       | +4.0% | +2.3% | +3.1%           | +3.1%            |
+| Chain Lightning | +1.3% | +1.3% | +1.4%           | +0.9%            |
+
+Ground Slam's two with the raiders still were taken when its light lasted 0.9 s;
+it lasts 0.5 s now.

@@ -1,6 +1,6 @@
 // The light a boss's strike throws on the floor: only once it has struck, and
 // never where another warning lies (boss-skills/strike-light.ts).
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RaidWarning } from "../../packages/shared/src/raid";
 import type { RaidBossId } from "../../packages/shared/src/raid-roster";
 import { followOf } from "../../apps/client/src/boss-skills/kit/follow";
@@ -15,7 +15,17 @@ import { BOSS_LIGHTS } from "../../apps/client/src/skill-light/boss-lights";
 import { lightTones } from "../../apps/client/src/skill-light/tones";
 import { fakeScene } from "./ultimate-scene";
 
-afterEach(() => setLightsOn(undefined));
+afterEach(() => {
+  setLightsOn(undefined);
+  vi.unstubAllGlobals();
+});
+/** Plays on Low or High, as picked in Settings. */
+const playOn = (level: "low" | "high") =>
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => (key === "ea-graphics" ? level : null),
+    setItem: () => {},
+    removeItem: () => {},
+  });
 
 const FRAME = 1 / 60,
   STRUCK_AT = 10;
@@ -56,12 +66,16 @@ function lightOf(
   Object.assign(scene.cameras, {
     main: { width: 844, height: 390, zoom: 1, midPoint: { x: 100, y: 100 } },
   });
-  let strongest = 0;
+  let strongest = 0,
+    widest = 0;
   const seen = (color: number, alpha = 1) => {
     colors.add(color);
     strongest = Math.max(strongest, alpha);
   };
-  fx.broadGlow = (_x, _y, _r, color, alpha) => seen(color, alpha);
+  fx.broadGlow = (_x, _y, r, color, alpha) => {
+    widest = Math.max(widest, r);
+    seen(color, alpha);
+  };
   const own = warning({ kind, ...over });
   for (let i = -30; i < 60; i++) {
     const age = i * FRAME,
@@ -91,7 +105,12 @@ function lightOf(
     }
     frames.push(strongest);
   }
-  return { before: frames.slice(0, 30), after: frames.slice(30), colors };
+  return {
+    before: frames.slice(0, 30),
+    after: frames.slice(30),
+    colors,
+    widest,
+  };
 }
 
 describe("the light of a boss's strikes", () => {
@@ -160,6 +179,27 @@ describe("the light of a boss's strikes", () => {
     expect(down).toMatchObject({ x: 820, after: 0.3 });
     expect(Math.max(...after.slice(0, Math.floor(0.3 / FRAME)))).toBe(0);
     expect(Math.max(...after)).toBeGreaterThan(0.1);
+  });
+
+  it("is out fast where it lights the cracks: dark ones are safe again", () => {
+    setLightsOn(true);
+    const { after } = lightOf("grumblecrag", "slam"),
+      at = (s: number) => after[Math.round(s / FRAME)];
+    expect(at(0.3) / Math.max(...after)).toBeLessThan(0.5);
+    expect(at(0.5)).toBe(0);
+  });
+
+  it("is smaller on Low where the attack leaves less room for it", () => {
+    setLightsOn(true);
+    const smaller = EVERY.filter(({ light }) => light.onLow);
+    expect(smaller).not.toHaveLength(0);
+    for (const { boss, kind, light } of smaller) {
+      const [low, high] = (["low", "high"] as const).map((level) => {
+        playOn(level);
+        return lightOf(boss, kind).widest;
+      });
+      expect(low / high, kind).toBeCloseTo(light.onLow!, 2);
+    }
   });
 
   it("is each twin's own color", () => {
