@@ -187,7 +187,7 @@ describe.each(RAID_ARENAS)("%s", (arena) => {
       "around",
       ...cover.map((_, i) => `cover-${i}`),
       ...cover.map((_, i) => `shade-${i}`),
-      ...new Set(strips?.pieces.map(({ part }) => part)),
+      ...[...new Set(strips?.pieces.map(({ part }) => part))].sort(),
     ]);
   });
 });
