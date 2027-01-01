@@ -16,7 +16,7 @@ export const lavenderAsleep: ComicActor = {
   pose: "idle",
   asleep: true,
   layer: "mid",
-  tilt: -9,
+  lean: -9,
   spot: { x: 41, bottom: HEIGHTS_GROUND.fieldBack, height: 19 },
 };
 const inTheField: ComicActor[] = [

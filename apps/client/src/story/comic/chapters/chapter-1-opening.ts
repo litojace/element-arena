@@ -71,7 +71,7 @@ export const CHAPTER_1_OPENING: Comic = {
             ms: 4000,
           },
           actors: [
-            asleep({ x: 66, bottom: 14.1, height: 31 }),
+            asleep({ x: 66, bottom: 17.5, height: 31 }),
             {
               who: "you",
               pose: "idle",
@@ -82,7 +82,7 @@ export const CHAPTER_1_OPENING: Comic = {
                 { at: 2300, mood: "listening" },
               ],
               gazes: [{ at: 1150, gaze: "down" }, { at: 2300 }],
-              spot: { x: 33, bottom: 13, height: 30 },
+              spot: { x: 33, bottom: 17, height: 30 },
               // You flinch at the sour note (the rig's hurt pose and its
               // wince), then squint at the valley.
               beats: [
@@ -136,7 +136,7 @@ export const CHAPTER_1_OPENING: Comic = {
           },
           // The rock of the page before is still on the road ahead of you.
           actors: [
-            asleep({ x: 76, bottom: 21.4, height: 39 }),
+            asleep({ x: 76, bottom: 20.7, height: 39 }),
             {
               who: "you",
               pose: "idle",
@@ -226,7 +226,7 @@ export const CHAPTER_1_OPENING: Comic = {
             strikes: { pose: "basic", at: 0.18, steps: 4 },
           },
           actors: [
-            asleep({ x: 40, bottom: 16, height: 47 }, { wakes: 2300 }),
+            asleep({ x: 40, bottom: 15.1, height: 47 }, { wakes: 2300 }),
             {
               who: "you",
               pose: "idle",
@@ -314,7 +314,7 @@ export const CHAPTER_1_OPENING: Comic = {
             },
             // Behind you now, asleep through all of it.
             asleep(
-              { x: 88, bottom: 19, height: 26 },
+              { x: 88, bottom: 18.5, height: 26 },
               { off: true, noGrass: true },
             ),
             {
@@ -401,7 +401,7 @@ export const CHAPTER_1_OPENING: Comic = {
               spot: { x: 62, bottom: 14, height: 46 },
             },
             // It sleeps on, a step behind.
-            asleep({ x: 78, bottom: 19, height: 25 }, { off: true }),
+            asleep({ x: 78, bottom: 18.5, height: 25 }, { off: true }),
             {
               who: "you",
               pose: "idle",
@@ -451,7 +451,7 @@ export const CHAPTER_1_OPENING: Comic = {
             ms: 2500,
           },
           actors: [
-            asleep({ x: 18, bottom: 17, height: 40 }, { off: true }),
+            asleep({ x: 18, bottom: 16.2, height: 40 }, { off: true }),
             {
               who: "wombolder",
               pose: "idle",

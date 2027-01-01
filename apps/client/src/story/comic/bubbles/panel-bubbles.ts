@@ -22,7 +22,8 @@ const nameOf = (b: ComicBubble) =>
     .join(" & ");
 
 function bubbleNode(b: ComicBubble, index: number) {
-  const node = el("p", `sc-bubble is-${voiceOf(b)}`, {
+  const tight = b.tight ? " is-tight" : "";
+  const node = el("p", `sc-bubble is-${voiceOf(b)}${tight}`, {
     "--at": `${b.at ?? 0}ms`,
   });
   node.dataset.line = b.line;

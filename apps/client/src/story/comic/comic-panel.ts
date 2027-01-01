@@ -18,7 +18,13 @@ import { crownOf, faceOf, hasOwnShadow, isFaceless } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { timed, type PictureTiming } from "./timed-picture";
-import { alphaAt, arrivesAt, cameraOf, stillAlpha } from "./comic-timing";
+import {
+  alphaAt,
+  arrivesAt,
+  cameraOf,
+  finalPose,
+  stillAlpha,
+} from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import {
   LAYER_DEPTH,
@@ -31,6 +37,7 @@ import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
 import { STONE_GROUND } from "./cast/stone-coat/frame";
 import { inItsStone, type PaintedPose } from "./comic-actors";
+import { airUnder } from "./figure-size";
 import { letter } from "../lettering";
 import { blink, leaveAt } from "./panel-blink";
 import { bodyWide, feetAside, shadeStyle, standOf } from "./figure-shade";
@@ -72,6 +79,9 @@ const LIGHTS_CAST = new Set<SceneLight>(["moon", "lanterns"]);
 const WAKES_IN_STILLS_MS = 500;
 /** How wide a lamp's shadow leaves the feet, in shares of the body's width. */
 const THROWN_WIDTH = 0.75;
+/** How far a costume may hang under the feet, in shares of a figure's height
+ *  (2.5 rig units of 80: tests/visual/story-comic-skins.spec.ts). */
+const HEM = 0.032;
 
 /** Its shadows on the ground: what goes under every figure (figure-shade.ts). */
 function shadows(
@@ -188,9 +198,14 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     if (a.afloat) setAfloat(figure, a.spot);
     if (a.blinkOff) leaveAt(figure, a.blinkOff.at);
     // (Its picture's lowest part may be a skin's cape or boots, or a shadow
-    // it draws itself, not the feet it stands on.)
+    // it draws itself, not the feet it stands on; and who always floats has
+    // its ground under its air.)
     if (a.stone) standsInStone(figure, painted);
-    else if (a.who === "you" || (a.light && hasOwnShadow(a.who)))
+    else if (
+      a.who === "you" ||
+      airUnder({ ...a, who: a.who, pose: finalPose(a) }) ||
+      (a.light && hasOwnShadow(a.who))
+    )
       figure.dataset.feet = String(feetShare(painted));
     if (Math.abs(a.tilt ?? 0) > 45) figure.dataset.lies = "";
     figure.style.opacity = String(stillAlpha(a));
@@ -204,6 +219,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
       // Its top a fixed gap under the feet (story.css), so a mark over a
       // capital (Spanish "TÚ") never meets them.
       "--feet": `${a.spot.bottom}%`,
+      "--hem": `${(a.spot.height * HEM).toFixed(2)}%`,
       "--at": `${arrivesAt(a)}ms`,
     });
     for (const left of spotLeftCss(a.spot)) tag.style.left = left;

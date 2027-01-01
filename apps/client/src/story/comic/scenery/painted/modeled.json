@@ -587,7 +587,7 @@
     ]
   },
   "trails_end": {
-    "inputs": "9a4b5f5389785e83abac3b4d7e0c959d1b5542cf6b8a6c51b6ce16d16b879d35",
+    "inputs": "b13eeb49b93ba7e6e4a8aa4cd744a8560446b52473908f3f1e12c75a57264a35",
     "scripts": [
       "scripts/comic-blender/trails_end/__init__.py",
       "scripts/comic-blender/trails_end/air.py",
@@ -610,6 +610,46 @@
       "vale-mid",
       "vale-mid-soft",
       "vale-near"
+    ]
+  },
+  "vale_night": {
+    "inputs": "998d9a30c45e99bbf8a4a38924254c61244d82310efb661bd0c229755a0b1b22",
+    "scripts": [
+      "scripts/comic-blender/arena/air.py",
+      "scripts/comic-blender/trails_end/air.py",
+      "scripts/comic-blender/trails_end/clouds.py",
+      "scripts/comic-blender/trails_end/cumulus.py",
+      "scripts/comic-blender/trails_end/far.py",
+      "scripts/comic-blender/trails_end/ground.py",
+      "scripts/comic-blender/trails_end/mid.py",
+      "scripts/comic-blender/trails_end/near.py",
+      "scripts/comic-blender/trails_end/things.py",
+      "scripts/comic-blender/trails_end/views.py",
+      "scripts/comic-blender/vale_night/__init__.py",
+      "scripts/comic-blender/vale_night/air.py",
+      "scripts/comic-blender/vale_night/cumulus.py",
+      "scripts/comic-blender/vale_night/earth.py",
+      "scripts/comic-blender/vale_night/far.py",
+      "scripts/comic-blender/vale_night/hole.py",
+      "scripts/comic-blender/vale_night/lanterns.py",
+      "scripts/comic-blender/vale_night/light.py",
+      "scripts/comic-blender/vale_night/lit.py",
+      "scripts/comic-blender/vale_night/mid.py",
+      "scripts/comic-blender/vale_night/near.py",
+      "scripts/comic-blender/vale_night/pictures.py",
+      "scripts/comic-blender/vale_night/views.py",
+      "scripts/comic-blender/vale_night/windows.py"
+    ],
+    "pictures": [
+      "vale-night-earth",
+      "vale-night-far",
+      "vale-night-far-soft",
+      "vale-night-hole",
+      "vale-night-lamps",
+      "vale-night-lamps-soft",
+      "vale-night-mid",
+      "vale-night-mid-soft",
+      "vale-night-near"
     ]
   },
   "well": {

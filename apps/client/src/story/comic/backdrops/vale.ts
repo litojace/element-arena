@@ -12,15 +12,16 @@
  *
  * A close shot shows far and middle out of focus (painted so).
  *
- * The finale stands on the same road at night (scenery/paint/vale-night.ts).
+ * The finale stands on the same road at night (scripts/comic-blender/vale_night).
  * The cast stands on the road, at 12 to 19; nothing tall stands on it.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
 import { FRAME } from "../scenery/vale-frame";
 import { LOW_LEFT } from "./ground-lights";
 
-/** The road, up to its far edge (vale-frame.ts ROAD_TOP). */
-const FLOOR: Floor = { eye: 44, wall: 26 };
+/** The road, from its near edge to its far one: nobody stands in the grass
+ *  before it (owner, 31 Dec). */
+const FLOOR: Floor = { eye: 44, wall: 26, near: 14 };
 
 const SKY: ScenePiece[] = [
   { picture: "vale-far" },
@@ -76,6 +77,7 @@ export const VALE_BACKDROPS = {
   "vale-dawn": {
     layers: { far: SKY, mid: [{ picture: "vale-mid" }] },
     ground: "painted",
+    floor: FLOOR,
     light: "late",
   },
   /** … and the Coliseum's gates, far off, open and very bright. */
@@ -91,6 +93,7 @@ export const VALE_BACKDROPS = {
       mid: [{ picture: "vale-mid" }],
     },
     ground: "painted",
+    floor: FLOOR,
     light: "late",
   },
   "vale-night": {
@@ -104,9 +107,10 @@ export const VALE_BACKDROPS = {
     floor: {
       eye: 44,
       wall: 42,
+      near: FLOOR.near,
       things: [
-        { what: "the pines", from: 140, to: 760, foot: 25 },
-        { what: "the well", from: 2580, to: 2715, foot: 25 },
+        { what: "the pines", from: 0, to: 770, foot: 27 },
+        { what: "the well", from: 2585, to: 2845, foot: 27 },
       ],
     },
     light: "lanterns",

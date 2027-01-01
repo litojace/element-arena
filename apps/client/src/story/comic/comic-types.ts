@@ -127,6 +127,9 @@ export interface ThingInHand {
   points?: true;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /** Both paws are round it: over its body, under its arms. Champions whose
+   *  own look or `fillsHands` leaves both free, seen from the front or side. */
+  hugged?: boolean;
   /** Grown on it: drawn only where the figure is. For a figure drawn as one
    *  (an Echo, one that comes or leaves), or it would cling to others too. */
   clings?: boolean;
@@ -243,8 +246,8 @@ export interface ComicActor {
    */
   layer?: SceneryLayer;
   /**
-   * Turned about its own middle, in degrees clockwise: leaning asleep on
-   * its feet, lying down (90), upside down (180). Its spot is then the
+   * Turned about its own middle, in degrees clockwise: lying down (90),
+   * upside down (180), leaning in the air; one on its feet has `lean`. Its spot is then the
    * turned figure's: its lowest point, and its height as it lies. Champions
    * and pets.
    */
@@ -363,8 +366,23 @@ export interface ComicActor {
    * instead of playing it once. Only guests with one to hold.
    */
   stays?: boolean;
-  /** Leaning, in degrees (its head to the right: over 0), as it stands. */
+  /**
+   * Leaning, in degrees (its head to the right: over 0), as it stands: a
+   * villager's feet stay flat on the floor.
+   */
   lean?: number;
+  /**
+   * Its head leans on its neck, in degrees (clockwise: over 0), and its body
+   * stays as it is: how one who sits looks up or rests its head on somebody.
+   * (`tilt` and `lean` turn all of it, and would lift its seat off the floor.)
+   * Champions.
+   */
+  headLean?: number;
+  /**
+   * Its `sit` is in the air, legs hanging: Auralynx meditating. Without it,
+   * it sits on the ground as the others do (owner, 31 Dec).
+   */
+  meditates?: true;
   /**
    * It stands upright until `at`, then leans over `ms`, giving way round
    * the height `about` of its own (0 its feet, 1 its top): where another
@@ -469,6 +487,11 @@ export interface ComicBubble {
   line: MessageKey;
   /** How it is said. Without it: speech, or grand for a Keeper. */
   voice?: BubbleVoice;
+  /**
+   * Its letters are a size smaller, where the page is short of room: a bubble
+   * gives way, never a champion's size (CLAUDE.md, "Comics").
+   */
+  tight?: true;
   /**
    * Its speaker is outside the panel, past this edge: its tail leaves by it.
    * (Without it, someone who isn't in the panel is past the nearer side.)
