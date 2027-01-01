@@ -1,5 +1,5 @@
 /**
- * Stonewool Vale by day (chapter 1; painted by scenery/paint/vale.ts):
+ * Stonewool Vale by day (chapter 1; scripts/comic-blender/trails_end):
  *
  * - far: the morning sky, the far range, the red mesas with their amber
  *   seams, the Coliseum small on the horizon with its gate shut; over it
@@ -12,14 +12,15 @@
  *
  * A close shot shows far and middle out of focus (painted so).
  *
- * The finale stands on the same road at night (scenery/paint/vale-night.ts).
+ * The finale stands on the same road at night (scripts/comic-blender/vale_night).
  * The cast stands on the road, at 12 to 19; nothing tall stands on it.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
 import { LOW_LEFT } from "./ground-lights";
 
-/** The road, up to its far edge (vale-frame.ts ROAD_TOP). */
-const FLOOR: Floor = { eye: 44, wall: 26 };
+/** The road, from its near edge to its far one: nobody stands in the grass
+ *  before it (owner, 31 Dec). */
+const FLOOR: Floor = { eye: 44, wall: 26, near: 14 };
 
 const SKY: ScenePiece[] = [
   { picture: "vale-far" },
@@ -56,6 +57,7 @@ export const VALE_BACKDROPS = {
   "vale-dawn": {
     layers: { far: SKY, mid: [{ picture: "vale-mid" }] },
     ground: "painted",
+    floor: FLOOR,
     light: "late",
   },
   /** … and the Coliseum's gates, far off, open and very bright. */
@@ -65,12 +67,13 @@ export const VALE_BACKDROPS = {
         ...SKY,
         {
           picture: "vale-gates-lit",
-          box: { x: 1816, y: 384, w: 220, h: 170 },
+          box: { x: 1822, y: 340, w: 240, h: 190 },
         },
       ],
       mid: [{ picture: "vale-mid" }],
     },
     ground: "painted",
+    floor: FLOOR,
     light: "late",
   },
   "vale-night": {
@@ -84,9 +87,10 @@ export const VALE_BACKDROPS = {
     floor: {
       eye: 44,
       wall: 42,
+      near: FLOOR.near,
       things: [
-        { what: "the pines", from: 140, to: 760, foot: 25 },
-        { what: "the well", from: 2580, to: 2715, foot: 25 },
+        { what: "the pines", from: 0, to: 770, foot: 27 },
+        { what: "the well", from: 2585, to: 2845, foot: 27 },
       ],
     },
     light: "lanterns",

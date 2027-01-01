@@ -47,12 +47,7 @@ export const CHAPTER_7_OPENING: Comic = {
           backdrop: "coilworks-wide-swap",
           width: 1,
           ms: 5000,
-          cues: [
-            { at: 100, cue: "current", volume: 0.7 },
-            { at: 2000, cue: "powerDown", volume: 0.5 },
-            { at: 3000, cue: "thunder", volume: 0.7 },
-            { at: 3500, cue: "grumble" },
-          ],
+          cues: [{ at: 3000, cue: "thunder" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: -4, y: 10.8, zoom: 1.22 },
@@ -72,11 +67,7 @@ export const CHAPTER_7_OPENING: Comic = {
           backdrop: "coilworks-wide-swap",
           width: 1,
           ms: 3800,
-          cues: [
-            { at: 1500, cue: "thunder", volume: 0.8 },
-            { at: 2000, cue: "powerDown", volume: 0.5 },
-            { at: 2300, cue: "grumble" },
-          ],
+          cues: [{ at: 2000, cue: "powerDown" }],
           shake: { at: 1600, strength: "light" },
           camera: {
             from: { x: -4, y: 10.8, zoom: 1.22 },
@@ -97,10 +88,7 @@ export const CHAPTER_7_OPENING: Comic = {
           backdrop: "coilworks-street",
           width: 1,
           ms: 5400,
-          cues: [
-            { at: 500, cue: "static", volume: 0.6 },
-            { at: 700, cue: "grumble", volume: 0.4 },
-          ],
+          cues: [{ at: 500, cue: "static" }],
           camera: {
             from: { x: -1, y: 0, zoom: 1.04 },
             to: { x: 1.5, y: 0, zoom: 1.08 },
@@ -112,7 +100,7 @@ export const CHAPTER_7_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              walkIn: { from: -20, ms: 900 },
+              walkIn: { from: -10, ms: 1000 },
               spot: { x: 32, bottom: 14, height: 34 },
             },
             {
@@ -157,7 +145,6 @@ export const CHAPTER_7_OPENING: Comic = {
           backdrop: "coilworks-street-close",
           width: 1,
           ms: 2200,
-          cues: [{ at: 200, cue: "static", volume: 0.5 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.06 },
@@ -196,10 +183,6 @@ export const CHAPTER_7_OPENING: Comic = {
           backdrop: "coilworks-street",
           width: 1,
           ms: 7600,
-          cues: [
-            { at: 300, cue: "thunder", volume: 0.4 },
-            { at: 700, cue: "grumble", volume: 0.5 },
-          ],
           camera: {
             from: { x: 1.5, y: 0, zoom: 1.06 },
             to: { x: 1.5, y: 0, zoom: 1.08 },
@@ -251,7 +234,6 @@ export const CHAPTER_7_OPENING: Comic = {
           backdrop: "coilworks-street-close",
           width: 1,
           ms: 3200,
-          cues: [{ at: 300, cue: "thunder", volume: 0.4 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -296,7 +278,6 @@ export const CHAPTER_7_OPENING: Comic = {
           backdrop: "coilworks-street-close",
           width: 1,
           ms: 5600,
-          cues: [{ at: 300, cue: "grumble", volume: 0.4 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.06 },
@@ -351,11 +332,7 @@ export const CHAPTER_7_OPENING: Comic = {
           backdrop: "neon-roof",
           width: 1,
           ms: 3400,
-          cues: [
-            { at: 150, cue: "whoosh" },
-            { at: 950, cue: "clang" },
-            { at: 1250, cue: "buzz" },
-          ],
+          cues: [{ at: 950, cue: "clang" }],
           shake: { at: 950, strength: "strong" },
           camera: {
             from: { x: 3, y: 0, zoom: 1.08 },
@@ -418,7 +395,6 @@ export const CHAPTER_7_OPENING: Comic = {
           backdrop: "neon-roof-close",
           width: 0.66,
           ms: 2200,
-          cues: [{ at: 200, cue: "buzz", volume: 0.5 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -494,7 +470,6 @@ export const CHAPTER_7_OPENING: Comic = {
           backdrop: "neon-roof-close",
           width: 1,
           ms: 3400,
-          cues: [{ at: 200, cue: "buzz", volume: 0.4 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -539,7 +514,6 @@ export const CHAPTER_7_OPENING: Comic = {
           backdrop: "neon-roof",
           width: 1,
           ms: 5600,
-          cues: [{ at: 200, cue: "buzz", volume: 0.3 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.08 },

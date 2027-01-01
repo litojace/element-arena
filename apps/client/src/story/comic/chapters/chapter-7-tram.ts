@@ -3,7 +3,24 @@
  * still stuck to it. It brings two old friends, something in its rail stops
  * humming, and one of them asks what you know.
  */
-import type { Comic } from "../comic-types";
+import type { Comic, ComicActor } from "../comic-types";
+
+/** Down from the roof with you, and behind you as long as the tram stands
+ *  whole in the picture. */
+const BEHIND_YOU: ComicActor[] = [
+  {
+    who: "voltkit",
+    pose: "idle",
+    facing: "right",
+    spot: { x: 19, bottom: 14, height: 30 },
+  },
+  {
+    who: "coilemur",
+    pose: "idle",
+    facing: "right",
+    spot: { x: 10.5, bottom: 14, height: 34 },
+  },
+];
 
 export const CHAPTER_7_TRAM: Comic = {
   id: "ch7.tram",
@@ -21,11 +38,7 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-tram-roof",
           width: 1,
           ms: 3600,
-          cues: [
-            { at: 200, cue: "static", volume: 0.7 },
-            { at: 1150, cue: "onTheWire" },
-            { at: 1900, cue: "tramBell", volume: 0.7 },
-          ],
+          cues: [{ at: 1150, cue: "onTheWire" }],
           shake: { at: 1200, strength: "light" },
           props: [
             {
@@ -90,10 +103,6 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-tram-roof",
           width: 1,
           ms: 4200,
-          cues: [
-            { at: 100, cue: "current", volume: 0.5 },
-            { at: 2000, cue: "buzz", volume: 0.3 },
-          ],
           camera: {
             from: { x: 2, y: 0, zoom: 1.04 },
             to: { x: 4, y: 0, zoom: 1.09 },
@@ -168,10 +177,7 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 5000,
-          cues: [
-            { at: 300, cue: "mm" },
-            { at: 1200, cue: "tramBell" },
-          ],
+          cues: [{ at: 300, cue: "mm" }],
           shake: { at: 1900, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.08 },
@@ -187,12 +193,13 @@ export const CHAPTER_7_TRAM: Comic = {
             },
           ],
           actors: [
+            ...BEHIND_YOU,
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 24, bottom: 14, height: 34 },
+              spot: { x: 29.5, bottom: 14, height: 34 },
             },
             {
               who: "wombolder",
@@ -259,7 +266,6 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 5600,
-          cues: [{ at: 200, cue: "rain", volume: 0.35 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: 0, y: 0, zoom: 1.06 },
@@ -272,12 +278,13 @@ export const CHAPTER_7_TRAM: Comic = {
             },
           ],
           actors: [
+            ...BEHIND_YOU,
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 24, bottom: 14, height: 34 },
+              spot: { x: 29.5, bottom: 14, height: 34 },
             },
             {
               who: "wombolder",
@@ -323,7 +330,6 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 6400,
-          cues: [{ at: 200, cue: "rain", volume: 0.35 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.05 },
             to: { x: 0, y: 0, zoom: 1.07 },
@@ -336,12 +342,13 @@ export const CHAPTER_7_TRAM: Comic = {
             },
           ],
           actors: [
+            ...BEHIND_YOU,
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 24, bottom: 14, height: 34 },
+              spot: { x: 29.5, bottom: 14, height: 34 },
             },
             {
               who: "wombolder",
@@ -402,11 +409,12 @@ export const CHAPTER_7_TRAM: Comic = {
             },
           ],
           actors: [
+            ...BEHIND_YOU,
             {
               who: "you",
               pose: "idle",
               facing: "right",
-              spot: { x: 24, bottom: 14, height: 34 },
+              spot: { x: 29.5, bottom: 14, height: 34 },
             },
             {
               who: "wombolder",
@@ -448,14 +456,26 @@ export const CHAPTER_7_TRAM: Comic = {
       ],
     },
     {
-      // The rail by itself: a drop falls, and nothing hums. No words.
+      // The rail by itself: its hum dies away, seen and heard at once, and
+      // then only rain. No words.
       id: "rail",
       panels: [
         {
           backdrop: "coilworks-rail-close",
           width: 1,
           ms: 2600,
-          cues: [{ at: 100, cue: "rain", volume: 0.35 }],
+          cues: [{ at: 400, cue: "mm", cutAfter: 700, fadeOut: 400 }],
+          sounds: [
+            {
+              text: "mm~",
+              x: 41,
+              bottom: 13,
+              tilt: -4,
+              size: "soft",
+              at: 400,
+              until: 1100,
+            },
+          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.07 },
@@ -490,7 +510,7 @@ export const CHAPTER_7_TRAM: Comic = {
               pose: "idle",
               facing: "left",
               mood: "normal",
-              tilt: -7,
+              headLean: -18.5,
               spot: { x: 57.5, bottom: 18.2, height: 29.4 },
             },
             {

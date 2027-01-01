@@ -247,6 +247,12 @@
   --scroll-thumb: var(--el);
   --scroll-thumb-light: var(--el);
 }
+/* Its own rim: a coin (menu-icons.ts, ownRim) and a Void Shard draw their
+   own, even all round. A bare icon's edge would double it, and its shadow
+   make one side thicker (owner, 31 Dec 2026). */
+:root[data-ui="poster"] :is([data-own-rim], .ui-shard) {
+  --bare-icon-edge: none;
+}
 /* The whole-screen field (the Lobby under its den, the raid room, a win's
    sheet): the game's gold, 20% of the way to the cream, the same for every
    fighter (owner, 4 Dec: nothing changes colour with the fighter but the

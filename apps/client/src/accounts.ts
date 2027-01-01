@@ -1,5 +1,10 @@
 import { confirmAge, saidUnderAge } from "./age-gate";
-import { appleSignInHere } from "./native-app/app-platform";
+import { appleSignInHere, googleSignInHere } from "./native-app/app-platform";
+import {
+  GOOGLE_CLIENT_ID,
+  signInWithGoogleNatively,
+} from "./native-app/google-sign-in";
+import { googleButton } from "./auth/google-button";
 import { t, translated } from "./i18n";
 import {
   isNativeApp,
@@ -1513,6 +1518,36 @@ export class AccountUI {
     }
   }
   /**
+   * Sign in with Google in the Android app: Android's account sheet, then
+   * Supabase with Google's identity token.
+   */
+  private async signInWithGoogleApp(message: HTMLElement) {
+    if (!this.client) return;
+    // It can make a new account: the age question first (age-gate.ts).
+    if (!(await confirmAge(this.hooks.notify))) return;
+    message.textContent = "";
+    try {
+      const google = await signInWithGoogleNatively();
+      if (!google) return;
+      message.textContent = t("welcome.auth.signingIn");
+      remember(true);
+      const { data, error } = await this.client.auth.signInWithIdToken({
+        provider: "google",
+        token: google.identityToken,
+        nonce: google.nonce,
+      });
+      if (error) throw error;
+      await this.setSession(data.session);
+      element<HTMLDialogElement>("dialog").close();
+    } catch (error) {
+      message.textContent = authLine(
+        error,
+        "signing in with Google",
+        t("welcome.auth.googleFailed"),
+      );
+    }
+  }
+  /**
    * Sign out on this device: leave rooms and worlds, forget the session.
    * After an account deletion the login is already gone, so Supabase's own
    * sign-out may complain; the session is forgotten either way.
@@ -1620,7 +1655,8 @@ export class AccountUI {
     // Apple devices show the Apple button; others keep it behind a small
     // link (packages/shared/src/apple-device.ts), for players who made their
     // account on an iPhone.
-    // The Android app has no Apple sign-in (native-app/app-platform.ts).
+    // The Android app has Google's button in its place (native-app/
+    // app-platform.ts).
     const appleOffered =
       APPLE_SIGN_IN &&
       appleSignInHere(nativePlatform()) &&
@@ -1631,7 +1667,10 @@ export class AccountUI {
     const appleMarkup = appleOffered
       ? `${appleAtOnce ? "" : `<button id="auth-apple-reveal" class="auth-link auth-apple-reveal" type="button" aria-controls="auth-apple" aria-expanded="false">${t("welcome.auth.appleReveal")}</button>`}<button id="auth-apple" class="auth-secondary auth-apple" type="button" ${appleAtOnce ? "" : "hidden"} ${!this.client ? "disabled" : ""}>${APPLE_LOGO}<span>${t("welcome.auth.apple")}</span></button>`
       : "";
-    const html = `<section class="auth-panel" data-mode="${mode}"><div class="auth-head"><span class="auth-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><path fill="currentColor" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span><div class="auth-title">${copy[0]}</div><p>${copy[1]}</p></div>${tabs}${!this.client ? `<p class="auth-warning">${t("welcome.auth.unavailable")}</p>` : ""}<form id="auth-form" class="auth-form">${fields}${extras}<button class="auth-submit" type="submit" ${!this.client ? "disabled" : ""}>${submitLabel}</button>${appleMarkup}<p id="auth-message" class="auth-message" role="status"></p></form>${guest}${back}<p class="auth-legal"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">${t("settings.privacy")}</a></p></section>`;
+    const googleOffered =
+      googleSignInHere(nativePlatform(), GOOGLE_CLIENT_ID) &&
+      (mode === "login" || mode === "signup");
+    const html = `<section class="auth-panel" data-mode="${mode}"><div class="auth-head"><span class="auth-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><path fill="currentColor" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span><div class="auth-title">${copy[0]}</div><p>${copy[1]}</p></div>${tabs}${!this.client ? `<p class="auth-warning">${t("welcome.auth.unavailable")}</p>` : ""}<form id="auth-form" class="auth-form">${fields}${extras}<button class="auth-submit" type="submit" ${!this.client ? "disabled" : ""}>${submitLabel}</button>${appleMarkup}${googleOffered ? googleButton(!!this.client) : ""}<p id="auth-message" class="auth-message" role="status"></p></form>${guest}${back}<p class="auth-legal"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">${t("settings.privacy")}</a></p></section>`;
     // On the welcome screen the panel sits in the page; elsewhere in a dialog.
     const host = document.getElementById("gate-auth");
     if (host) {
@@ -1716,6 +1755,9 @@ export class AccountUI {
           appleButton.focus();
         };
     }
+    if (googleOffered)
+      element("auth-google").onclick = () =>
+        void this.signInWithGoogleApp(message);
     const guestForm = element<HTMLFormElement>("guest-form");
     if (guestForm)
       guestForm.onsubmit = async (event) => {

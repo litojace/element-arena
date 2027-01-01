@@ -269,6 +269,20 @@ export function restingStop(stops: readonly TrailStop[]): TrailStop {
   return nextStop(stops) ?? open[open.length - 1] ?? stops[0];
 }
 
+/**
+ * Whether comic `comicId` tells what is over by now: a side stage's comic,
+ * opened once the chapter's last main stage is won. The side stages come
+ * after the main trail (nextStop), so the comic says it goes back.
+ */
+export function toldLate(comicId: string, stops: readonly TrailStop[]) {
+  const comic = stops.find((s) => s.kind === "comic" && s.id === comicId);
+  if (comic?.kind !== "comic" || comic.by.trail !== "side") return false;
+  const main = stops.flatMap((s) =>
+    s.kind === "stage" && s.stage.trail === "main" ? [s.state] : [],
+  );
+  return cleared(main.at(-1));
+}
+
 /** A stop's id: the comic's, or the stage's. */
 export const stopId = (stop: TrailStop) =>
   stop.kind === "comic" ? stop.id : stop.stage.id;

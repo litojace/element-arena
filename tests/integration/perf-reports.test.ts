@@ -51,6 +51,7 @@ const REPORT = {
   setting: "auto",
   density: 1.5,
   os: "android",
+  skillLight: true,
 };
 const until = async (check: () => boolean) => {
   for (let i = 0; i < 100 && !check(); i++)
@@ -96,6 +97,31 @@ it("keeps each report as the log line has it, with no account", async () => {
     bots: 1,
   });
   expect(JSON.stringify(kept[0])).not.toMatch(/0000-4000-8000|Player \d/);
+});
+
+it("keeps the report of an app from before skills had their light", async () => {
+  const kept: Record<string, unknown>[] = [];
+  accounts.provider.recordPerf = async (report) => void kept.push(report);
+  await start();
+  const socket = await inBotMatch(),
+    { skillLight: _, ...older } = REPORT;
+  socket.emit("battle-perf", older);
+  await until(() => kept.length > 0);
+  expect(kept).toHaveLength(1);
+  expect(kept[0]).toMatchObject(older);
+  expect(kept[0]).not.toHaveProperty("skillLight");
+});
+
+it("a report it can't read costs the report alone: the match goes on", async () => {
+  const kept: unknown[] = [];
+  accounts.provider.recordPerf = async (report) => void kept.push(report);
+  await start();
+  const socket = await inBotMatch();
+  // What a newer app sends to a server that doesn't know its word yet.
+  socket.emit("battle-perf", { ...REPORT, aWordFromLater: true });
+  expect((await emit(socket, "leave")).ok).toBe(true);
+  expect(socket.connected).toBe(true);
+  expect(kept).toEqual([]);
 });
 
 it("a report that fails the schema is neither logged nor kept", async () => {

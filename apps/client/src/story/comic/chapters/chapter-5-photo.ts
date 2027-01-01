@@ -39,10 +39,11 @@ const GILT: ComicActor = {
 /** In its mouth, the nib out in front. */
 const PEN: ComicActor["has"] = {
   picture: "photo-pen",
-  x: 27,
+  x: 39,
   up: 24,
   width: 32,
   tilt: -14,
+  points: true,
 };
 /** On the steps, in the middle of the gilt frame. */
 const HALCYRA: ComicActor = {
@@ -73,7 +74,6 @@ const autograph: ComicPanel = {
       beats: [{ at: 1500, pose: "jump" }],
     },
   ],
-  cues: [{ at: 100, cue: "patter", volume: 0.6 }],
   bubbles: [
     {
       who: "gilt",
@@ -98,10 +98,7 @@ const taDaa: ComicPanel = {
     ms: 1500,
   },
   shake: { at: 620, strength: "light" },
-  cues: [
-    { at: 100, cue: "flap" },
-    { at: 700, cue: "crowdGasp" },
-  ],
+  cues: [{ at: 700, cue: "crowdGasp" }],
   actors: [
     {
       ...HALCYRA,
@@ -202,7 +199,6 @@ const onePhoto: ComicPanel = {
     },
     { ...YOU, facing: "left", spot: { x: 85, bottom: 14, height: 38 } },
   ],
-  cues: [{ at: 600, cue: "glassTink", volume: 0.6 }],
   bubbles: [
     {
       who: "gilt",
@@ -243,7 +239,7 @@ const theFlash: ComicPanel = {
       spot: { x: 37, bottom: 7, height: 41 },
     },
   ],
-  cues: [{ at: 500, cue: "flutter", volume: 0.7 }],
+  cues: [{ at: 500, cue: "flutter" }],
   bubbles: [
     {
       who: "lumoth",
@@ -278,7 +274,7 @@ const lastOneStanding: ComicPanel = {
       echo: true,
       pose: "idle",
       facing: "right",
-      walkIn: { from: -12, ms: 1100 },
+      walkIn: { from: -12, ms: 1550 },
       on: "the stand",
       spot: { x: 50.5, bottom: 21, height: 32 },
     },
@@ -299,7 +295,6 @@ const lastOneStanding: ComicPanel = {
     },
     { ...YOU, facing: "left", spot: { x: 85, bottom: 14, height: 38 } },
   ],
-  cues: [{ at: 200, cue: "shimmer", volume: 0.5 }],
   bubbles: [
     {
       who: "sunbara",

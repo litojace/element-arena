@@ -9,7 +9,7 @@
 Free in your browser, on a phone (best in landscape) or a computer, no download. On iPhone and iPad it is also [free on the App Store](https://apps.apple.com/app/id6834571864). Your progress carries over through every update. More about the game at [tussletails.com](https://tussletails.com). News and clips: [@tussletails on Instagram](https://www.instagram.com/tussletails/).
 
 <p align="center">
-  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands on the rug of the Clubhouse den (pennants, a window, a cork board) with her pet, a leafy Grove Sproutling, beside her on the left and an Invite on her right, the Fighters, Shop, Wardrobe, Missions, Ranks and Friends menu on the left, the Journey's star with its season tier in the top-right corner, and a big Play button reading 'Choose a mode' in the bottom right.">
+  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands on the rug of the Clubhouse den (pennants, a window, a cork board) with her pet, an Ancient Grove Sproutling with a tree for a hat, beside her on the left and an Invite on her right, the Fighters, Shop, Wardrobe, Missions, Ranks and Friends menu on the left, the Journey's star with its season tier in the top-right corner, and a big Play button reading 'Choose a mode' in the bottom right.">
 </p>
 
 ## What's in the game
@@ -58,7 +58,7 @@ Three or four fighters, last one standing takes the round. Or Roulette: a random
 1 to 4 players against seven giant bosses, each in its own hand-painted arena, with attacks to read and dodge (on a phone, a green arrow points the way to safety when it's off screen) and cosmetics to win.
 </td>
 <td valign="top">
-<img src="docs/readme/spire.webp" alt="The Spire's floor 50: Blaze and Kai fight the Ascendant Prismell, a crystal snail, in the Sun Atrium, between mirrors that bounce its light beams, with its health bar and 'Heart exposed: unleash your ultimates!' at the top.">
+<img src="docs/readme/spire.webp" alt="The Spire's floor 50: Blaze and Kai fight the Ascendant Prismell, a crystal snail, in the Sun Atrium, between mirrors that bounce its light beams, with its health bar and 'Glare: aim away from the boss or hold Look away!' at the top.">
 <br><b>The Spire</b><br>
 A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and an Ascendant raid boss at the top. The first four floors are open to everyone, and every climb gets one second try. Between floors you pick a blessing, golden ones after each elite, and three pairs that work together. Each Monday a new weekly challenge plays five of its floors under one silly rule. Every tenth floor gives a prize nobody can buy, from a stone stairwell frame on floor 10 to a seven-story lighthouse behind your win on floor 70.
 </td>
@@ -77,9 +77,9 @@ Hundreds of skins in five rarities, all for coins you can earn by playing. Try a
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/pets.webp" alt="The Shop's Pets tab: the Quillpup in its Mythical Comet King skin, a circlet of starlight and a comet over its head, a comet for a tail and a small comet circling it, on the stage with its power Thorns awake for 5 days, beside the Quillpup skins grid.">
+<img src="docs/readme/pets.webp" alt="The Shop's Pets tab: the Quillpup in its Mythical Comet King skin, an ice crown with a gold star on its head and a comet's blue tail streaming from its back, on the stage with its power Thorns awake for 5 days, beside the Quillpup skins grid.">
 <br><b>Pets</b><br>
-A Sproutling, Quillpup or Shellkin follows you everywhere (adopt and buy skins in the Shop, then renew and dress it up in My Pets, the Wardrobe's second tab): the Sproutling hovers on fluttering leaves, the Quillpup scurries and curls into a spiky ball when you tap it, the Shellkin plods along and tucks into its shell, and in the Lobby it hangs out next to your fighter. Its power helps against bots, raids and the Spire; against people it's just company. In the pick room it has a row on your player card, with a green dot when its power works that match. Mythical skins grow parts of their own, wear a head piece that moves, and bring an aura: a comet circling Comet King, fish round Ancient Leviathan, a curtain of light behind Aurora Bloom. Legendary skins wear a piece of their own that moves, like Golden Fortress's castle turret with its waving pennant or Sky Paladin's winged helm, and leave a trail as they run.
+A Sproutling, Quillpup or Shellkin follows you everywhere (adopt and buy skins in the Shop, then renew and dress it up in My Pets, the Wardrobe's second tab): the Sproutling hovers on fluttering leaves, the Quillpup scurries and curls into a spiky ball when you tap it, the Shellkin plods along and tucks into its shell, and in the Lobby it hangs out next to your fighter. Its power helps against bots, raids and the Spire; against people it's just company. In the pick room it has a row on your player card, with a green dot when its power works that match. Mythical skins grow parts of their own, wear a head piece that moves, and bring an aura: a comet circling Comet King, fish round Ancient Leviathan, a curtain of light behind Aurora Bloom. Legendary skins wear a piece of their own that moves, like Golden Fortress's castle of a shell with its waving flag or Sky Paladin's winged helm, and leave a trail as they run.
 </td>
 <td valign="top">
 <img src="docs/readme/ranks.webp" alt="Ranks: the rank road from Sprout to Legend, each tier's rating and coin reward, the player at Flare III with 1,110 rating, and the Road, Everyone, Friends, Season and Cup tabs.">

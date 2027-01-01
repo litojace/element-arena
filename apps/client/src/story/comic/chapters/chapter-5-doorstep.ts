@@ -99,10 +99,7 @@ const aShow: ComicPanel = {
       spot: { x: 66, bottom: 13.5, height: 29 },
     },
   ],
-  cues: [
-    { at: 2900, cue: "chime" },
-    { at: 3000, cue: "hop", volume: 0.7 },
-  ],
+  cues: [{ at: 2900, cue: "chime" }],
   bubbles: [
     {
       who: "trinket",

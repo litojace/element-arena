@@ -43,7 +43,6 @@ export const SCENE: readonly (PictureName | CrewMember)[] = [
     signIn: "never",
     afloat: true,
   },
-  "nest-back",
   // On lookout, eyes squeezed shut: afraid of heights.
   {
     id: "lumoth",
@@ -93,13 +92,14 @@ export const SCENE: readonly (PictureName | CrewMember)[] = [
   },
   "chart-table",
   "hammock-back",
-  // Naps in the hammock, bell or no bell.
+  // Naps in the hammock, bell or no bell; the cloth holds all of it, its
+  // mossy back too.
   {
     id: "mossloth",
-    x: 316,
-    up: 124,
+    x: 319,
+    up: 129,
     size: 0.56,
-    pose: { facing: "right", asleep: true, lean: -42, mark: "bubble" },
+    pose: { facing: "right", asleep: true, lying: -42, mark: "bubble" },
     afloat: true,
   },
   "hammock",

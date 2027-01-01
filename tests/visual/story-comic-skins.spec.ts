@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
-import { ROOM } from "../../apps/client/src/story/comic/still-sheet";
+import { floatOf } from "../../apps/client/src/animation/champion-sits";
+import { ROOM } from "../../apps/client/src/story/comic/figure-room";
 import type { FigureAsk } from "./harness/comic-figures";
 
 /**
@@ -10,7 +11,7 @@ import type { FigureAsk } from "./harness/comic-figures";
  * Goldmend's motes held it up in the air, a tall hat made it smaller and a
  * flame left at home bigger). What it wears may reach over it, or hang a
  * little under its feet, and is never cut by the picture it is painted in.
- * No ring lies under it: tests/unit/skin-ground-off.test.ts.
+ * No aura lies under or round it: tests/unit/comic-skin-worn.test.ts.
  */
 const POSES = ["idle", "sit"] as const;
 /**
@@ -72,7 +73,10 @@ for (const who of FIGHTER_IDS)
       const hem = solid.bottom - figure.bottom;
       const most = NOT_CLOTH[skin?.skin ?? ""] ? HEM.idle : HEM[pose];
       if (hem > most) say(`hangs ${hem.toFixed(1)} under its feet`);
-      if (hem < -most) say(`feet ${(-hem).toFixed(1)} off the ground`);
+      // (Who floats has that much air under it, until it sits down.)
+      const air = pose === "sit" ? 0 : floatOf(who);
+      if (hem < -HEM[pose] - air)
+        say(`feet ${(-hem).toFixed(1)} off the ground`);
       if (solid.top < TOP + 1 || Math.max(-solid.left, solid.right) > SIDE - 1)
         say(`cut by its picture (${JSON.stringify(solid)})`);
     });

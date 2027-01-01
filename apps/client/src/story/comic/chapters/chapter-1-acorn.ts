@@ -324,7 +324,7 @@ export const CHAPTER_1_ACORN: Comic = {
               tag: true,
               moods: [{ at: 600, mood: "listening" }],
               facing: "right",
-              walkIn: { from: -14, ms: 900 },
+              walkIn: { from: -9, ms: 900 },
               spot: { x: 19, bottom: 15, height: 37 },
             },
           ],
@@ -368,12 +368,7 @@ export const CHAPTER_1_ACORN: Comic = {
           backdrop: "camp",
           width: 1,
           ms: 4200,
-          cues: [
-            { at: 300, cue: "settle", volume: 0.6 },
-            { at: 1100, cue: "settle", volume: 0.7 },
-            { at: 1900, cue: "settle", volume: 0.8 },
-            { at: 2700, cue: "settle" },
-          ],
+          cues: [{ at: 300, cue: "settle" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.08 },

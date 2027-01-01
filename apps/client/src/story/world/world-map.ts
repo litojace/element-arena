@@ -28,6 +28,7 @@ import {
   regionCards,
   returnView,
   stopId,
+  toldLate,
   trailStops,
   viewAfterComic,
   type RegionCard,
@@ -42,7 +43,7 @@ import {
   type Flight,
   type FlightPlan,
 } from "./world-flight";
-import { downloadTrails } from "./map-ahead";
+import { downloadChapters } from "./map-ahead";
 import {
   loadPictures,
   picturesIn,
@@ -52,6 +53,7 @@ import {
 import { comicsRead, markComicRead } from "./comics-read";
 import { chapterLabel } from "./chapter-label";
 import { chestPick } from "./chest-bar";
+import { showPrizes } from "./prize-tiles";
 import { prizePreview, prizeSource } from "./reward-view";
 import { openItemPreview, openItemPreviewNow } from "../../item-preview";
 import { mountTrail, type TrailMount } from "./trail/trail-mount";
@@ -157,8 +159,8 @@ export function openWorldMap(
   let flight: Flight | undefined;
   /** Behind the clouds the story opens from: no page of it yet. */
   let arriving = true;
-  /** The open chapters' trail pictures are in, before any comic's. */
-  let trailsIn: Promise<void> | undefined;
+  /** The open chapters' pictures are in, before any comic's. */
+  let chaptersIn: Promise<void> | undefined;
   /** A comic is open over the map. */
   let reading = false;
 
@@ -193,6 +195,7 @@ export function openWorldMap(
       const page = view.book === "sofar" ? view.book : `${view.region}`;
       list = mountBookList(layer, page, place);
     }
+    showPrizes(layer);
     (
       (key && layer.querySelector<HTMLElement>(key)) ||
       layer.querySelector<HTMLElement>(
@@ -209,8 +212,9 @@ export function openWorldMap(
     const drawn = trail?.drawn;
     // (What is on show first: its flight has landed.)
     await flight?.landed;
-    trailsIn ??= downloadTrails(cards, view.region, () => isOpen);
-    await Promise.all([trailsIn, drawn]);
+    if (!isOpen) return;
+    chaptersIn ??= downloadChapters(layer, cards, view.region, () => isOpen);
+    await Promise.all([chaptersIn, drawn]);
     if (!isOpen || reading || trail?.drawn !== drawn) return;
     const stops = view.tab === "map" ? stopsOfPicked() : [];
     const stop =
@@ -325,7 +329,7 @@ export function openWorldMap(
     reading = true;
     const first = !comicsRead().has(comicId);
     const shown = await wait
-      .open(comicId, view.tab)
+      .open(comicId, view.tab, toldLate(comicId, stopsOfPicked()))
       .finally(() => (reading = false));
     if (!shown) return void readyNext();
     markComicRead(comicId);

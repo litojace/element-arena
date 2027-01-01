@@ -116,10 +116,7 @@ export const CHAPTER_3_WORKSHOP: Comic = {
               spot: { x: 77, bottom: 17, height: 44 },
             },
           ],
-          cues: [
-            { at: 550, cue: "whoosh", volume: 0.6 },
-            { at: 1350, cue: "whoosh", volume: 0.6, semitones: 2 },
-          ],
+          cues: [{ at: 550, cue: "whoosh" }],
           bubbles: [
             {
               who: "shadopus",
@@ -170,10 +167,7 @@ export const CHAPTER_3_BACK_ON: Comic = {
               spot: { x: 62, bottom: 14, height: 46 },
             },
           ],
-          cues: [
-            { at: 500, cue: "whoosh", volume: 0.7 },
-            { at: 1300, cue: "wetPop", volume: 0.7 },
-          ],
+          cues: [{ at: 1300, cue: "clothStir" }],
         },
         {
           // Under your feet, leaning its own way.

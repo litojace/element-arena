@@ -10,7 +10,8 @@ import { expect, type Page } from "@playwright/test";
  * - the stub is signed out and answers the email calls. Each call is noted
  *   in window.__authCalls; window.__verify (or localStorage "fake-verify",
  *   which outlives a page load), __update, __signIn, __signUp, __guest and
- *   __recover replace an answer.
+ *   __recover replace an answer. Google's token (google-sign-in.spec.ts)
+ *   is refused after it is noted.
  */
 const EMAIL_CALLS = `
     getSession: async () => ({ data: { session: null } }),
@@ -39,6 +40,10 @@ const EMAIL_CALLS = `
     signInWithPassword: async (p) => {
       (w.__authCalls ??= []).push(["signInWithPassword", p]);
       return w.__signIn ?? { data: { user: null, session: null }, error: { message: "Offline harness" } };
+    },
+    signInWithIdToken: async (p) => {
+      (w.__authCalls ??= []).push(["signInWithIdToken", p]);
+      return { data: { user: null, session: null }, error: { message: "Offline harness" } };
     },
     resetPasswordForEmail: async (email, o) => {
       (w.__authCalls ??= []).push(["resetPasswordForEmail", email, o]);

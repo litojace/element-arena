@@ -1,11 +1,11 @@
 /**
- * The Crystal Hollow, a cave of amber (scenery/paint/hollow.ts).
+ * The Crystal Hollow, a cave of amber (scripts/comic-blender/hollow).
  *
  * The cast stands at 15 to 17, a second row at 22, before the crystals.
  */
 import type { Backdrop, Floor } from "./backdrop";
 
-/** The cave's floor, the crystals along its wall (hollow.ts, NEAR). */
+/** The cave's floor, the crystals along its wall. */
 const FLOOR: Floor = {
   eye: 40,
   wall: 30,

@@ -3,12 +3,8 @@ import { slungProp } from "../../../modern-designs";
 import { SHORT_BAGS } from "../../wa-no-kokoro/sunbara/sleeves";
 import { bagSleeves } from "../../bag-sleeves";
 import { holding } from "../../holding";
-import type {
-  Kit,
-  TailoredCostume,
-  TailoredLayers,
-  TailorView,
-} from "../../types";
+import { hugged } from "../../hugged";
+import type { Kit, TailoredCostume, TailorView } from "../../types";
 import { concha, placed } from "../props/pan-dulce";
 import { basket, rodete } from "./basket";
 import { INK, SHADE, TEAL, WHITE } from "./cloth";
@@ -36,10 +32,8 @@ const sleeves = bagSleeves({
 /** One concha for whoever comes first, between its paws. */
 const bun = (x: number, y: number, size: number) => (k: Kit) =>
   slungProp("concha", placed(concha(k, "pink"), x, y, size));
-const offered = ({ dir, arms }: TailorView): TailoredLayers =>
-  dir === "down" && arms === "rest"
-    ? { armL: { under: bun(100, 142, 1.12) } }
-    : {};
+const offered = (view: TailorView) =>
+  hugged(view, { down: bun(100, 142, 1.12), left: bun(72, 143, 1.04) }, 11);
 
 /**
  * Sunbara "Panadero": the baker who carries the morning's sweet bread through
@@ -51,9 +45,7 @@ export const SUNBARA: TailoredCostume = {
     body: {
       // The tufts of fur at its hips stay under the jacket.
       keep: CUT[view.dir === "left" ? "side" : "front"],
-      over: (k) =>
-        jacket(k, view.dir) +
-        (view.dir === "left" ? bun(72, 143, 1.04)(k) : ""),
+      over: (k) => jacket(k, view.dir),
     },
     head: { over: (k) => rodete(k, view.dir) },
     flame: { over: (k) => basket(k, view.dir) },

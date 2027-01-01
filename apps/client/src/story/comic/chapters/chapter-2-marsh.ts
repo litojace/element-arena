@@ -141,13 +141,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
         backdrop: "shallows-marsh",
         width: 1,
         ms: 7400,
-        cues: [
-          { at: POP_AT, cue: "blip" },
-          { at: POP_AT + 60, cue: "chime" },
-          { at: 1900, cue: "blip", volume: 0.6 },
-          { at: 2250, cue: "blip", volume: 0.6 },
-          { at: 4100, cue: "wobble", volume: 0.8 },
-        ],
+        cues: [{ at: POP_AT, cue: "blip" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
           to: { x: 0, y: 0, zoom: 1.02 },
@@ -294,7 +288,6 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
         backdrop: "shallows-marsh",
         width: 1,
         ms: 4800,
-        cues: [{ at: 300, cue: "chime", volume: 0.5 }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
           to: { x: 0, y: 0, zoom: 1.08 },

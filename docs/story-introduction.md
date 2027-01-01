@@ -62,6 +62,11 @@ comic's own engine; `film-player.ts` only turns the panels by itself. Its
 sound goes through the comics' (`ComicCues`), so the player's sliders and
 the song's pause hold. A tap, Space, Enter or Esc goes to the title.
 
+It opens when all three panels are painted, unlike a comic, which opens at its
+first page ([story-comics.md](story-comics.md), "It opens at its first page"):
+its panels turn by themselves, so nobody could wait for one. `story-intro.spec.ts`
+checks, as it begins, that whoever stands in a panel is in it.
+
 **Your champion reacts.** In the last panel the champion you play, in the
 costume they wear, hears the wrong note: "surprised", facing you, then
 "worried" as they turn to where it came from. The turn falls while their

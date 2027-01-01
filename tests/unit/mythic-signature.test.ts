@@ -18,6 +18,7 @@ import {
   PET_MOVES,
   PET_TRICK_SECONDS,
   petMoves,
+  speciesMoves,
   trickPose,
   type Joint,
   type PetBone,
@@ -72,7 +73,7 @@ describe("a Mythical's signature move", () => {
     for (const skin of PET_SKINS.filter(
       (s) => s.rarity !== "mythical" && s.rarity !== "legendary",
     ))
-      expect(petMoves(skin)).toBe(PET_MOVES[skin.species]);
+      expect(petMoves(skin), skin.id).toBe(speciesMoves(skin.species));
   });
 
   it("starts and ends at rest: no jump in or out", () => {

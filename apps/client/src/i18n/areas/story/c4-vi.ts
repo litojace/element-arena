@@ -44,16 +44,16 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.roof.itLeaked":
     "…Giấc mơ của Zest tràn ra ngoài đó. Trong đó ai cũng có sẵn tuyệt chiêu.",
   "story.ch4.roof.onTheBridge":
-    "Mà nó nằm chắn ngay trên cầu. Nên tụi mình phải đi xuyên qua.",
+    "Nó chắn ngay trên cầu, có cả Echo. Tụi mình phải đi xuyên qua.",
   "story.ch4.field.title": "Lại Đếm Lộn",
   "story.ch4.field.popped":
-    "Bụp! Zest thắng rồi. Trong mơ thôi. Nhìn bạn ấy cười kìa.",
+    "Bụp! Zest thắng rồi. Còn Mystowl lại đi ngủ. Nhìn Zest cười kìa.",
   "story.ch4.field.counting":
     "Ba\u00a0trăm\u00a0mười\u00a0hai, ba\u00a0trăm\u00a0mười—",
   "story.ch4.field.lostCount": "—trời ơi, lại đếm lộn nữa rồi.",
   "story.ch4.field.taller": "…nhìn nè… mình cao hơn cả cái tháp…",
   "story.ch4.field.beBig":
-    "Giấc mơ của nhóc kia đó. Trong đó ai cũng khổng lồ. Vào thôi!",
+    "Giấc mơ của nhóc kia đó. Trong đó ai cũng khổng lồ, cả Echo. Vào thôi!",
   "story.ch4.captain.title": "Tỉnh Như Sáo",
   "story.ch4.field.smallAgain":
     "Phù. Nhỏ lại rồi. Hồi nãy mình nhảy không nổi. Đi bước nào… RẦM bước đó.",
@@ -113,6 +113,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.done":
     "Xong! Mình ngồi\u00a0yên SUỐT ĐÊM luôn. Đừng kể ai nghe nha.",
   "story.ch4.nest.title": "Thêm Một Ác Mộng",
+  "story.ch4.nest.stillNight": "Tổ của Snoozaku. Ở đây trời vẫn còn đêm.",
   "story.ch4.nest.oneMore": "ưm… thêm một… ác mộng nữa…",
   "story.ch4.nest.theyCanRest": "…rồi thôi… để mọi người… được ngủ ngon…",
   "story.ch4.nest.getOut": "…không dậy được… ta mà dậy… là chúng thoát ra hết…",

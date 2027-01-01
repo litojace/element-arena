@@ -41,11 +41,6 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-wide",
         width: 1,
         ms: 7500,
-        cues: [
-          { at: 200, cue: "gull" },
-          { at: 1100, cue: "drip" },
-          { at: 2900, cue: "wobble" },
-        ],
         // From the Wreck across the Flats to Driftdock; the ladder's
         // head, nearest, slides most.
         camera: {
@@ -103,7 +98,6 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-low-tide",
         width: 1,
         ms: 5600,
-        cues: [{ at: 200, cue: "trickle", volume: 0.7 }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.03 },
           to: { x: 0, y: 0, zoom: 1.08 },
@@ -157,10 +151,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-low-tide",
         width: 1,
         ms: 4200,
-        cues: [
-          { at: 300, cue: "wobble", volume: 0.8 },
-          { at: 1500, cue: "drip" },
-        ],
+        cues: [{ at: 300, cue: "wobble" }],
         camera: {
           from: { x: 6, y: 0, zoom: 1.3 },
           to: { x: 6, y: 0, zoom: 1.34 },
@@ -217,10 +208,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-surging",
         width: 1,
         ms: 4600,
-        cues: [
-          { at: 200, cue: "wave" },
-          { at: 2400, cue: "corkPop" },
-        ],
+        cues: [{ at: 200, cue: "wave" }],
         // From the wave up to the idol.
         camera: {
           from: { x: 0, y: -4, zoom: 1.12 },
@@ -271,6 +259,20 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             at: 3150,
           },
         ],
+        bubbles: [
+          {
+            // The captain sat here a page ago: heard as the wave takes the tea.
+            who: "barnacleAdrift",
+            line: "story.ch2.opening.myTea",
+            voice: "shout",
+            offstage: "left",
+            left: 2,
+            right: 74,
+            top: 6,
+            at: 1100,
+            until: 2900,
+          },
+        ],
       },
     ],
   },
@@ -283,10 +285,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-flooded",
         width: 1,
         ms: 6200,
-        cues: [
-          { at: 50, cue: "splash" },
-          { at: 900, cue: "wetSteps" },
-        ],
+        cues: [{ at: 50, cue: "splash" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
           to: { x: -2, y: 0, zoom: 1.08 },
@@ -381,7 +380,6 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-flooded",
         width: 1,
         ms: 5600,
-        cues: [{ at: 300, cue: "lap", volume: 0.7 }],
         camera: {
           from: { x: 5, y: 0, zoom: 1.1 },
           to: { x: 0, y: -1, zoom: 1.12 },
@@ -493,7 +491,6 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-flooded-close",
         width: 1,
         ms: 3400,
-        cues: [{ at: 200, cue: "lap", volume: 0.6 }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.04 },
           to: { x: 0, y: 0, zoom: 1.04 },

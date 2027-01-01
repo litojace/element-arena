@@ -86,10 +86,7 @@ export const CHAPTER_4_ROOF: Comic = {
           width: 1,
           ms: 6300,
           // "A laugh; a snore, mid-word; a soft wobble."
-          cues: [
-            { at: 200, cue: "giggle" },
-            { at: 4800, cue: "snore", volume: 0.5 },
-          ],
+          cues: [{ at: 4800, cue: "snore", semitones: 8 }],
           camera: {
             from: { x: 4, y: -24, zoom: 1.6 },
             to: { x: -4, y: 4, zoom: 1.08 },
@@ -209,10 +206,7 @@ export const CHAPTER_4_ROOF: Comic = {
         {
           ...inTheWay,
           ms: 3400,
-          cues: [
-            { at: 300, cue: "wobble", volume: 0.6 },
-            { at: 100, cue: "breeze", volume: 0.5 },
-          ],
+          cues: [{ at: 300, cue: "wobble" }],
           camera: {
             from: { x: 2, y: 3, zoom: 1.12 },
             to: AT_THE_BRIDGE,
@@ -239,7 +233,6 @@ export const CHAPTER_4_ROOF: Comic = {
         {
           ...inTheWay,
           ms: 5600,
-          cues: [{ at: 3300, cue: "creak", volume: 0.5 }],
           camera: {
             from: AT_THE_BRIDGE,
             to: { x: 9, y: 4, zoom: 1.3 },

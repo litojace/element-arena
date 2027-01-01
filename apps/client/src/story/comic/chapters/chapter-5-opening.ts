@@ -20,10 +20,7 @@ const arrival: ComicPanel = {
     ms: 4500,
   },
   actors: [],
-  cues: [
-    { at: 0, cue: "fountain", volume: 0.5, cutAfter: 4000 },
-    { at: 600, cue: "shimmer" },
-  ],
+  cues: [{ at: 600, cue: "shimmer" }],
   caption: "story.ch5.opening.place",
   captionAt: 1000,
 };
@@ -79,7 +76,6 @@ const welcome: ComicPanel = {
       spot: { x: 83, bottom: 13, height: 40 },
     },
   ],
-  cues: [{ at: 200, cue: "shimmer", volume: 0.6 }],
   bubbles: [
     {
       who: "flash",
@@ -164,7 +160,6 @@ const sunglasses: ComicPanel = {
     clik(56.5, 59, 2600, 4),
     clik(88, 60, 2800, 9),
   ],
-  cues: [2400, 2600, 2800].map((at) => ({ at, cue: "glassTink" as const })),
   bubbles: [
     {
       who: "wombolder",
@@ -221,7 +216,6 @@ const askTheLight: ComicPanel = {
       spot: { x: 72, bottom: 14, height: 44 },
     },
   ],
-  cues: [{ at: 200, cue: "shimmer" }],
   bubbles: [
     {
       who: "tidefin",
@@ -304,7 +298,7 @@ const MADAME_SUNNY: ComicActor = {
   who: "madameSunny",
   pose: "idle",
   facing: "right",
-  tilt: 7,
+  lean: 7,
   glasses: { pair: "lilac" },
   on: "the step",
   spot: { x: 38, bottom: 15.5, height: 32 },
@@ -383,7 +377,6 @@ const nobodyKnowsWhy: ComicPanel = {
       spot: { x: 39, bottom: 15.5, height: 31 },
     },
   ],
-  cues: [{ at: 1800, cue: "creak", volume: 0.6 }],
   bubbles: [
     {
       who: "madameSunny",
@@ -464,10 +457,7 @@ const aLamp: ComicPanel = {
   sounds: [
     { text: "bonk", x: 48.5, bottom: 86, tilt: -6, size: "soft", at: 1400 },
   ],
-  cues: [
-    { at: 0, cue: "flutter" },
-    { at: 1400, cue: "glassTink" },
-  ],
+  cues: [{ at: 1400, cue: "glassTink" }],
   bubbles: [
     {
       who: "lumoth",

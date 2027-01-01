@@ -91,7 +91,7 @@ const REACH_FROM = 0.4,
  * (radians): apart, so an arm that hovers there doesn't flicker.
  */
 export const RAISED_AT = 0.62;
-const LOWERED_AT = 0.46;
+export const LOWERED_AT = 0.46;
 /** Its length as it takes over: the paw is where the resting arm's was. */
 const RAISED_FROM = 0.84;
 /** Which arms show the drawing made for being raised. */
@@ -141,11 +141,11 @@ const RAISED_FULLY = 1.5;
  * The raised drawing hangs straight down from the shoulder, and a paw at rest
  * hangs out to the side: without this it would jump in behind the belly as the
  * drawings change over (from the front, where the torso covers the arms'
- * roots). It starts where the resting paw was and straightens as it rises.
+ * roots), and what it hugs with it. It starts where the resting paw was and straightens as it rises.
  * `out` is the arm's side, 1 for armR. Answers how far this turned it.
  */
 export function meetRestingPaw(
-  { armsUnder, armSeat, pivots }: Redesign,
+  { armsUnder, armSeat, pivots, hugsHeld }: Redesign,
   arm: Limb,
   out: 1 | -1,
   /** The size the arm is drawn at. */
@@ -153,7 +153,7 @@ export function meetRestingPaw(
 ): number {
   const seat = armSeat?.down,
     shoulder = pivots?.down?.armR;
-  if (armsUnder !== true || !seat || !shoulder) return 0;
+  if ((armsUnder !== true && !hugsHeld) || !seat || !shoulder) return 0;
   const [rest, raised] = [seat.rest, seat.raised].map((at) => {
     const [x, y] = unframed(at);
     return [x - shoulder[0], y - shoulder[1]] as const;

@@ -9,7 +9,7 @@
    Used in HTML (I(name)) and drawn on canvas (ICON_IMG(name)),
    so the tool bar, the cursor and canvas signs always match.
    ====================================================================== */
-import { COIN_ART } from "../menu-icons";
+import { COIN_ART, ownRim } from "../menu-icons";
 
 const ICON_SRC: Record<string, string> = (() => {
   // No dark ink outline: every shape is outlined in a deeper shade of its own
@@ -188,7 +188,7 @@ const ICON_SRC: Record<string, string> = (() => {
 })();
 const I = (name: string, cls = "") =>
   ICON_SRC[name]
-    ? `<svg class="ico${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICON_SRC[name]}</svg>`
+    ? `<svg class="ico${cls ? " " + cls : ""}"${ownRim(name)} viewBox="0 0 24 24" aria-hidden="true">${ICON_SRC[name]}</svg>`
     : "";
 const ICON_IMGS: Record<string, HTMLImageElement> = {};
 function ICON_IMG(name: string) {

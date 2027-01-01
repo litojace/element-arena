@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
+import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
 import { openLobby, openPlayModes, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { partyOf } from "./party-joins";
@@ -349,6 +350,19 @@ test.describe("a phone", () => {
   }, info) => {
     await lobby(page, BEFORE, { told: {} });
     await expect(page.locator(".is-premiere")).toBeVisible({ timeout: 30_000 });
+    // Whoever stands in a panel is in it as the film begins: every one is
+    // built before it shows.
+    expect(
+      await page
+        .locator(".is-premiere .sc-page")
+        .evaluateAll((pages) =>
+          pages.map((p) => p.querySelectorAll("canvas.sc-actor").length),
+        ),
+    ).toEqual(
+      PREMIERE_FILM.pages.map(({ panels }) =>
+        panels.reduce((n, panel) => n + panel.actors.length, 0),
+      ),
+    );
     for (const n of [1, 2, 3]) {
       await expect(
         page.locator(`.sc-page:nth-child(${n}).is-current`),
