@@ -8,7 +8,7 @@ x-<its name without the ending>, and run:
 """
 import sys
 
-from sound_cut import Cutter, fade, lowpass, mix, speed
+from sound_cut import Cutter, fade, far, lowpass, mix, speed
 
 cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
@@ -49,5 +49,10 @@ nose = load(f"{CREATURE}/nose.ogg", 0.0, 0.26)
 save("story-sniff", mix(*[(fade(speed(nose, f), 0.02, 0.06), at, g) for at, f, g in ((0.0, 1.3, 0.8), (0.24, 1.4, 0.7), (0.48, 1.15, 1.0))]))
 # A cup of tea, set down.
 save("story-cup", fade(load("cup_on_table_01.ogg"), 0.0, 0.1))
+# In the dark, from inside something: voices, too muffled to be words. Real
+# people at their own pitch: throats made by a script hooted (1 Jan). Enough
+# is kept above 500 Hz for a phone's speaker to play them.
+talk = load("crowd_shouting.ogg", 22.5, 24.7)
+save("story-muffled", fade(far(lowpass(talk, 640), 0.25, 0.35)[:len(talk)], 0.5, 0.7))
 # The Plaza's fountain: its water, falling in its own basin.
 save("story-fountain", fade(load("x-sfx_100_v2/sfx100v2_loop_water_02.ogg", 2.3, 5.0), 0.4, 0.5))

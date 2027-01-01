@@ -1,10 +1,8 @@
 """The story's other mouths, each its own body, all made here and recorded by
 nobody: the Sproutlings, Snoozaku's and Lumoth's yawns, a held breath, a street
-that gasps, two of them talking behind a wall, the twins, and the world's own
-hum with the wrong note in it. `size` is a throat's length, a newborn fawn's
-being 1."""
+that gasps, the twins, and the world's own hum with the wrong note in it.
+`size` is a throat's length, a newborn fawn's being 1."""
 import numpy as np
-from scipy.signal import butter, sosfiltfilt
 from throat import SR, air, mix, voice
 
 MM = 480.0
@@ -81,28 +79,6 @@ def crowd_gasp(seed=12):
         )
         parts.append((ooh, at + .33 + rng.uniform(0, .12), rng.uniform(.28, .5)))
     return mix(*parts)
-
-
-def muffled(seconds=2.2, seed=31):
-    """Two of them on the other side of a wall: the tune of talk, no words."""
-    rng = np.random.default_rng(seed)
-    bodies = [(1.7, 175), (1.25, 250)]
-    parts, t = [], .05
-    for who, syllables in ((0, 4), (1, 3), (0, 3)):
-        size, hz = bodies[who]
-        for k in range(syllables):
-            long, fall = rng.uniform(.13, .24), -3.5 * k / syllables
-            said = voice(
-                size, .1, hz=hz, seconds=long, seed=int(rng.integers(999)), rate=5,
-                pitch=[(0, fall + rng.uniform(-1, 1)), (.4, fall + rng.uniform(0, 2.5)), (1, fall - rng.uniform(1, 3))],
-                level=[(0, 0), (.25, 1), (.7, .8), (1, 0)], mouth=[(0, 0), (.4, rng.uniform(.3, 1)), (1, 0)],
-                air=[(0, .2), (1, .3)], quiver=[(0, .1), (1, .1)],
-            )
-            parts.append((said, t, rng.uniform(.6, 1)))
-            t += long + rng.uniform(-.02, .03)
-        t += .12
-    y = np.resize(np.append(mix(*parts), np.zeros(int(seconds * SR))), int(seconds * SR))
-    return sosfiltfilt(butter(3, 520, fs=SR, output="sos"), y)
 
 
 # Big bodies under the ground: (times the note, size, level, cents off). The

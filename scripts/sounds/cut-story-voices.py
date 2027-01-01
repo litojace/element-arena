@@ -1,5 +1,5 @@
 """Make the story's small voices: Fawnfare, the Sproutlings, and every other
-mouth that hums, yawns, gasps or mumbles (voices/). Two recordings are read,
+mouth that hums, yawns or gasps (voices/). Two recordings are read,
 a cat's small mew for Fawnfare's throat and a bell for the twins' note; the
 rest is made here.
 
@@ -53,7 +53,6 @@ for name, y, loud in (
     ("story-small-yawn", mouths.small_yawn(), 1.12e-02),
     ("story-gasp", mouths.held_breath(), 8.20e-03),
     ("story-crowd-gasp", mouths.crowd_gasp(), 2.38e-02),
-    ("story-muffled", mouths.muffled(), 4.91e-03),
     ("story-two-throats", mouths.two_throats(bell), 4.15e-02),
     ("story-hum", mouths.hum(), 8.64e-03),
     ("story-sour", mouths.sour(), SOUR),
