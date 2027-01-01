@@ -5,6 +5,9 @@ it over the unlit one, so the two together are the lit one.
 
 The place's pictures.py names them: LIT = {"light": ("lit", "unlit")}, each a
 painted layer; <camera>-light.png is written, ready for ship.py.
+SHADE = {"shade": ("open", "shadowed")} is the other way round: what a light's
+own shadows take from a picture painted without them, as a dark veil the comic
+turns up and down with the light.
 GOLDEN = 1 there keeps a flame's light gold on stone so blue that it would
 show pink; between 0 and 1 is part of the way.
 """
@@ -44,6 +47,15 @@ def light_between(unlit, lit, much=0.0):
     return Image.fromarray(out.round().astype(np.uint8), "RGBA")
 
 
+def shade_between(open_, shadowed, dark=(30, 20, 28)):
+    """RGBA: a dark veil that turns the open picture into the shadowed one."""
+    a, b = (smoothed(np.asarray(im.convert("RGB"), float).mean(-1)) for im in (open_, shadowed))
+    deep = np.mean(dark)
+    veil = np.clip((a - b - LEAST) / np.maximum(a - deep, 8.0), 0, 0.85)
+    out = np.dstack([np.full_like(a, c) for c in dark] + [veil * 255])
+    return Image.fromarray(out.round().astype(np.uint8), "RGBA")
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("work")
@@ -52,9 +64,12 @@ def main():
     o = a.parse_args()
     path = lambda layer: os.path.join(o.work, f"{o.camera}-{layer}.png")
     place = importlib.import_module(o.place + ".pictures")
-    for name, (lit, unlit) in place.LIT.items():
+    for name, (lit, unlit) in getattr(place, "LIT", {}).items():
         light_between(Image.open(path(unlit)), Image.open(path(lit)), getattr(place, "GOLDEN", 0.0)).save(path(name))
         print(f"light {name}")
+    for name, (open_, shadowed) in getattr(place, "SHADE", {}).items():
+        shade_between(Image.open(path(open_)), Image.open(path(shadowed))).save(path(name))
+        print(f"shade {name}")
 
 
 if __name__ == "__main__":

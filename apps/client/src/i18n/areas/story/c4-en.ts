@@ -54,16 +54,16 @@ export const storyC4 = {
   "story.ch4.roof.itLeaked":
     "…That's Zest's dream. It leaked. Everyone's ultimate is ready in there.",
   "story.ch4.roof.onTheBridge":
-    "And it's sitting on our bridge. So we go through.",
+    "It's on our bridge, Echoes and all. So we go through.",
   // After T2 (panel 6): the Sheep Field.
   "story.ch4.field.title": "Lost Count",
   "story.ch4.field.popped":
-    "Pop! Zest won. In the dream, I mean. Look at that smile.",
+    "Pop! Zest won. And Mystowl's off napping again. Look at that smile.",
   "story.ch4.field.counting": "Three hundred and twelve, three hundred and—",
   "story.ch4.field.lostCount": "—oh no, I've lost count again.",
   "story.ch4.field.taller": "…look… I'm taller than the tower…",
   "story.ch4.field.beBig":
-    "It's a kid's dream. Everyone's huge in there. In we go!",
+    "It's a kid's dream. Everyone's huge, even the Echoes. In we go!",
   // After T4: small again, and up in the dome. Its title is a proposal.
   "story.ch4.captain.title": "Wide Awake",
   "story.ch4.field.smallAgain":
@@ -125,6 +125,7 @@ export const storyC4 = {
   "story.ch4.bridge.done": "Done! I sat still ALL NIGHT. Don't tell anyone.",
   // Before T8 (panels 9 to 10a): the Nest, the Dreamer, your reply.
   "story.ch4.nest.title": "One More Bad Dream",
+  "story.ch4.nest.stillNight": "Snoozaku's nest. In here, it's still night.",
   "story.ch4.nest.oneMore": "mm… one more… bad dream…",
   "story.ch4.nest.theyCanRest": "…for the road… so they can… rest…",
   "story.ch4.nest.getOut": "…can't wake… or they'll all… get out…",

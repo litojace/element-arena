@@ -1,9 +1,7 @@
 /**
- * The Lantern Yard's gate from outside (chapter 3, "The Scary One"), its
- * doors standing open on the dark, on the Yard's own flagstones and wall
- * (gardens-yard.ts):
+ * What the Lantern Yard's gate does (chapter 3, "The Scary One"), laid on the
+ * modeled gate's flagstones line on line (scripts/comic-blender/lantern_yard/gate.py):
  *
- * - `gardens-gate`: the gate and the wall, see-through over the Yard's sky;
  * - `gardens-gate-dark`: every other flagstone gone to ink, as in the
  *   raid's attack (raid-gloomshade-art.ts, "hands"): wet, with a lit edge,
  *   so it isn't told by its colour alone;
@@ -13,144 +11,21 @@ import { creaturePalette } from "../../../../creature-palette";
 import { FRAME } from "../vale-frame";
 import {
   bloom,
-  castShade,
   clamp01,
   css,
   fbm,
   hash01,
   hex,
-  ink,
   mix,
   texture,
-  tone,
-  trace,
   type Ctx,
 } from "./brush";
-import { rod, stoneBlock, tileRoof, timber, type Pt } from "./gardens-build";
-import { paperLantern } from "./gardens-lanterns";
+import { rod, type Pt } from "./gardens-build";
 import { GARDEN } from "./gardens-palette";
-import { ivy, petals } from "./gardens-plants";
-import { beyond, DEEP, EYE, FLAG, flags, FOOT, wall } from "./gardens-yard";
-import { paintMoonlit, type NightScene } from "./night";
+import { DEEP, EYE, FLAG, FOOT } from "./gardens-yard";
 import { DEN_SCALE, type ScenePicture } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
-
-/** The opening, its piers' width, and how high its beam is. */
-const GATE = { x0: 1430, x1: 2170, pier: 104, beam: 196 };
-
-const box = (x0: number, y0: number, x1: number, y1: number): Pt[] => [
-  [x0, y0],
-  [x1, y0],
-  [x1, y1],
-  [x0, y1],
-];
-
-/** Through the opening: the Yard gone black, its floor just showing. */
-function within(c: Ctx) {
-  const { x0, x1, beam } = GATE;
-  const dark = c.createLinearGradient(0, beam, 0, FOOT + 10);
-  dark.addColorStop(0, css(tone(GARDEN.waterDeep, -0.72)));
-  dark.addColorStop(0.75, css(tone(GARDEN.iron, -0.78)));
-  dark.addColorStop(1, css(tone(GARDEN.stoneDeep, -0.5)));
-  c.fillStyle = dark;
-  c.fillRect(x0, beam, x1 - x0, FOOT + 14 - beam);
-}
-
-/** A door leaf swung in against the dark, its boards and iron straps. */
-function door(c: Ctx, side: -1 | 1) {
-  const { x0, x1, beam } = GATE;
-  const hinge = side < 0 ? x0 : x1,
-    free = hinge - side * 118;
-  const up = (x: number, v: number): number => {
-    const t = Math.abs(x - hinge) / 118;
-    return beam + 12 + t * 34 + v * (FOOT + 8 - beam - 12 - t * 54);
-  };
-  const leaf = (a: number, b: number, v0: number, v1: number): Pt[] => [
-    [a, up(a, v0)],
-    [b, up(b, v0)],
-    [b, up(b, v1)],
-    [a, up(a, v1)],
-  ];
-  for (let i = 0; i < 5; i++) {
-    const a = hinge + ((free - hinge) * i) / 5,
-      b = hinge + ((free - hinge) * (i + 1)) / 5;
-    timber(c, leaf(a, b, 0, 1), 1.6, -0.12 - i * 0.05);
-  }
-  for (const v of [0.16, 0.8]) {
-    trace(c, leaf(hinge, hinge + (free - hinge) * 0.86, v, v + 0.035));
-    c.fillStyle = css(GARDEN.iron);
-    c.fill();
-    ink(c, 1.4, 0.8);
-  }
-}
-
-/** A stone pier with its foot, its head and ivy that got there first. */
-function pier(c: Ctx, x: number, seed: number) {
-  const half = GATE.pier / 2;
-  castShade(
-    c,
-    (s) => {
-      s.beginPath();
-      s.ellipse(x, FOOT + 26, half * 1.7, 18, 0, 0, Math.PI * 2);
-      s.fill();
-    },
-    8,
-  );
-  const top = GATE.beam - 8,
-    rows = 7;
-  for (let i = 0; i < rows; i++) {
-    const y0 = top + ((FOOT + 6 - top) * i) / rows,
-      y1 = top + ((FOOT + 6 - top) * (i + 1)) / rows;
-    const seam = x + (i % 2 ? -14 : 16);
-    stoneBlock(c, box(x - half, y0, seam, y1), seed + i, 0.02, 0.05);
-    stoneBlock(c, box(seam, y0, x + half, y1), seed + i + 20, -0.08, 0.05);
-  }
-  stoneBlock(
-    c,
-    box(x - half - 14, FOOT - 4, x + half + 14, FOOT + 28),
-    seed + 50,
-    0.08,
-    0.14,
-  );
-  ivy(c, x - half * 0.4, top + 20, 210, 66, 9, seed);
-}
-
-function gate(c: Ctx) {
-  beyond(c);
-  flags(c);
-  wall(c);
-  within(c);
-  door(c, -1);
-  door(c, 1);
-  const { x0, x1, pier: wide, beam } = GATE;
-  // The dark it throws on its own threshold.
-  castShade(
-    c,
-    (s) => {
-      s.beginPath();
-      s.rect(x0, FOOT + 4, x1 - x0, 30);
-      s.fill();
-    },
-    14,
-  );
-  pier(c, x0 - wide / 2, 300);
-  pier(c, x1 + wide / 2, 340);
-  // Two beams, the upper one longer, and a roof along the top.
-  timber(c, box(x0 - wide - 26, beam - 4, x1 + wide + 26, beam + 26), 2);
-  timber(c, box(x0 - wide - 60, beam - 62, x1 + wide + 60, beam - 26), 2, 0.05);
-  for (const x of [x0 - wide / 2, W / 2, x1 + wide / 2])
-    timber(c, box(x - 17, beam - 30, x + 17, beam), 1.8, -0.1);
-  tileRoof(c, x0 - wide - 130, x1 + wide + 130, beam - 56, 92, 55, 0.06);
-  // Its two lanterns, out like all the others.
-  for (const [x, col] of [
-    [x0 + 66, GARDEN.lanterns[1]],
-    [x1 - 66, GARDEN.lanterns[1]],
-  ] as const)
-    paperLantern(c, x, beam + 26, 34, col);
-  petals(c, 1180, 740, 240, 36, 40, 19);
-  petals(c, 2440, 730, 260, 34, 40, 23);
-}
 
 /** The flagstone under a point of the picture: which, and where on it. */
 function flagAt(px: number, py: number) {
@@ -287,8 +162,6 @@ function hands(c: Ctx) {
       }
     }
 }
-
-const SCENE: NightScene = { w: W, h: H, daylight: gate };
 const whole = (paint: ScenePicture["paint"]): ScenePicture => ({
   w: W,
   h: H,
@@ -297,7 +170,6 @@ const whole = (paint: ScenePicture["paint"]): ScenePicture => ({
 });
 
 export const GATE_PICTURES: Record<string, ScenePicture> = {
-  "gardens-gate": whole((c) => paintMoonlit(c, SCENE)),
   "gardens-gate-dark": whole(darkSquares),
   "gardens-gate-hands": whole(hands),
 };

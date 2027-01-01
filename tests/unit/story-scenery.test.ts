@@ -51,6 +51,13 @@ const made = [
   ...modeledPictures(),
 ];
 
+/** A see-through WebP's size: its first chunk (VP8X) holds each side less one. */
+const webpSize = (file: string) => {
+  const bytes = readFileSync(file);
+  expect(bytes.toString("latin1", 12, 16), file).toBe("VP8X");
+  return { w: bytes.readUIntLE(24, 3) + 1, h: bytes.readUIntLE(27, 3) + 1 };
+};
+
 /** A place that is another one at another hour: it follows its painter. */
 const SAME_ROAD: Partial<Record<string, string>> = { "vale-night": "vale" };
 
@@ -174,9 +181,8 @@ describe("the story comic's painted scenery", () => {
     const wall = panel.props!.find(
       (p) => "picture" in p && p.picture === "gardens-rail",
     )!;
-    const { w, h } = SCENERY_SETS.find((s) => s.id === "gardens")!.pictures[
-      "gardens-rail"
-    ];
+    // Its size as it ships, read from the file: the wall is modeled.
+    const { w, h } = webpSize(PAINTED_DIR + "gardens-rail.webp");
     const { from, to } = cameraOf(panel);
     const zoom = Math.min(from.zoom, to.zoom);
     expect((wall.spot.height / 100) * (w / h) * zoom).toBeGreaterThan(WIDEST);

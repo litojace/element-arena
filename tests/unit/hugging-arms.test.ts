@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { rigAssets } from "../../apps/client/src/animation/assets";
+import { isHugged, rigAssets } from "../../apps/client/src/animation/assets";
 import {
   huggingAssets,
   huggingKey,
@@ -27,6 +27,13 @@ describe("arms round what is held", () => {
         ),
       ),
     );
+  });
+  it("takes what a costume hugs for no arm of its own", () => {
+    const own = rigAssets("pyranda", { skin: "pyranda-neon-campus", stage: 1 }),
+      hugged = own.filter(({ key }) => isHugged(key));
+    expect(hugged.length).toBeGreaterThan(0);
+    for (const { key } of huggingAssets(own))
+      expect(isHugged(key), key).toBe(false);
   });
   it("leaves the far arm and the back as they are", () => {
     for (const key of keysOf(null))
