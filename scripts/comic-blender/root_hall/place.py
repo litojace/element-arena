@@ -16,6 +16,9 @@ FALLS = ((0.050, 0.062, 46, 26), (0.272, 0.279, 24, -30), (0.430, 0.418, 28, -14
          (0.405, 0.381, 46, 16), (0.607, 0.621, 50, -18))
 PILLARS = ((65, 828, 34, 604), (3294, 850, -30, 602), (3546, 806, 26, 603))     # the last: each one's own grain and toes
 
+# Round the light everyone comes to: or the floor there is dimmer than the drawn hall's.
+ROUND_THE_LIGHT = cave.Trodden(-0.45, 10.6, 1.7, 2.3, 0.28)
+
 
 def night_in_the_arches():
     """The night's blue, deep in them."""
@@ -26,7 +29,7 @@ def night_in_the_arches():
 
 def build(throws=False, now=True):
     cave.wall((long_root.MOUTH, *arches.HOLES))
-    cave.floor()
+    cave.floor(most=ROUND_THE_LIGHT)
     cave.seams(STONES, AMBER, holes=(long_root.MOUTH, *arches.HOLES))
     arches.stand()
     for i, (x0, x1, thick, bow) in enumerate(FALLS):

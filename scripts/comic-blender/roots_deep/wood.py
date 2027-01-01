@@ -1,6 +1,4 @@
 """The roots, laid by where they show, in their own bark (bark.py)."""
-import math
-
 import trailkit  # noqa: F401
 import kit
 import numpy as np
@@ -9,29 +7,11 @@ from kit import Shape
 from roots.wood import smooth_line
 
 from .bark import FINE, joined, limb
-from .cave import away, heave
+from .cave import away
+from .foot import Foot
 from .matter import rootlet
 from .views import PANEL, ROOF, world
 
-
-
-def holding_on(lobes, seed):
-    """How a foot widens where it meets the floor: ridges that go on as toes."""
-    r = np.random.default_rng(seed + 5)
-    ways = [i * math.tau / lobes + float(r.uniform(-0.25, 0.25)) for i in range(lobes)]
-    return ways, [float(r.uniform(0.7, 1.35)) for _ in ways], r
-
-
-def toe(foot, thick, way, far, bend, up=False):
-    """Out of the foot, down onto the floor, along it and under it; `up`: out
-    of the crown, along the roof and into it."""
-    line = []
-    for u, high in ((0.15, 1.15), (0.75, 0.72), (1.25, 0.34), (1.85, 0.13), (2.5 + far, 0.05), (3.2 + 1.8 * far, -0.10)):
-        a, d = way + bend * max(0.0, u - 1) / 4, u * thick
-        x, y = foot[0] + d * math.cos(a), foot[1] + d * math.sin(a)
-        line.append((x, y, ROOF - high * thick if up else float(heave(x, y)) + high * thick))
-    path = smooth_line(line, 8)
-    return path, thick * np.interp(np.linspace(0, 1, len(path)), (0, 0.3, 1), (0.42, 0.27, 0.045))
 
 
 def wood(points, thick, seed, **how):
@@ -44,35 +24,22 @@ def grown(points, thick, seed, *, planted=False, crowned=False, tone=0, mossy=0.
     at both its ends, or at even steps from one to the other (thin where it
     starts in the dark or in another root, so that no cut end shows). `planted`: it takes hold of the floor where it ends;
     `crowned`: of the roof too, where it starts. `near`: it stands close to us,
-    so its bark is laid finer, and no toe lies across its foot."""
+    so its bark is laid finer and in smaller plates."""
     path = smooth_line(points, 120)        # so fine that no ring of bark turns at a corner: it would show as a dash
-    fine, toward_us = (FINE / 2, math.cos(1.25)) if near else (FINE, math.cos(0.55))
-    u = np.linspace(0, 1, len(path))
-    r = np.interp(u, np.linspace(0, 1, len(thick)), thick)
+    look = dict(tone=tone, **(dict(fine=FINE / 2, plate=0.44) if near else {}))
+    r = np.interp(np.linspace(0, 1, len(path)), np.linspace(0, 1, len(thick)), thick)
     if not planted:
-        kit.stand(joined("root", [limb(path, r, seed, tone=tone, mossy=mossy, fine=fine)]), (0, 0, 0), index=THING)
+        kit.stand(joined("root", [limb(path, r, seed, mossy=mossy, **look)]), (0, 0, 0), index=THING)
         return
-    foot, last = path[-1], thick[-1]
-    ways, far, g = holding_on(lobes, seed)
-    path = np.vstack([path, foot + np.outer((0.35, 0.7), (0, 0, -last))])
+    foot, last = Foot(path[-1], thick[-1], seed, lobes), thick[-1]
+    path = np.vstack([path, path[-1] + np.outer((0.35, 0.7), (0, 0, -last))])
     r = np.append(r, (last, last))
-
-    def swell(z, angle):
-        low = np.clip(1 - (z - foot[2]) / (3.4 * last), 0, 1)[:, None]
-        ridge = np.max([k * np.exp(-((np.angle(np.exp(1j * (angle - w))) / 0.30) ** 2)) for w, k in zip(ways, far)], 0)
-        top = np.clip(1 - (ROOF - z) / (3.0 * last), 0, 1)[:, None] if crowned else 0
-        return 1 + 0.42 * low ** 2 + 0.50 * ridge * low ** 2.4 + (0.35 + 0.45 * ridge) * top ** 2
-
-    limbs = [limb(path, r, seed, back=(0, 1, 0), tone=tone, mossy=mossy, swell=swell, fine=fine)]
-    for i, (w, k) in enumerate(zip(ways, far)):
-        if math.cos(w + math.pi / 2) > toward_us:
-            continue            # seen end on, it would look stuck on: the ridge is enough
-        line, thin = toe(foot, last, w, k, float(g.uniform(-0.7, 0.7)))
-        limbs.append(limb(line, thin, seed + 11 + i, back=(0, 0.2, -1), tone=tone, mossy=mossy))
-    for i, (w, k) in enumerate(zip(ways, far) if crowned else ()):
-        line, thin = toe(path[0], thick[0], w + 0.4, k * 0.8, float(g.uniform(-0.7, 0.7)), up=True)
-        limbs.append(limb(line, thin, seed + 31 + i, back=(0, 0.2, 1), tone=tone, mossy=0))
+    limbs = [limb(path, r, seed, back=(0, 1, 0), mossy=mossy, swell=lambda z, angle: foot.swell(z, angle, crowned), **look)]
+    limbs += [limb(line, thin, seed + 11 + i, back=(0, 0.2, -1), mossy=mossy * 0.4, swell=lambda z, angle: (1, 0.28), **look) for i, line, thin in foot.toes()]
+    if crowned:
+        limbs += [limb(line, thin, seed + 31 + i, back=(0, 0.2, 1), mossy=0, **look) for i, line, thin in Foot(path[0], thick[0], seed, lobes).claws()]
     kit.stand(joined("root", limbs), (0, 0, 0), index=THING)
+    foot.heap()
 
 
 def fall(x0, x1, thick, bow, seed, before=0.25):

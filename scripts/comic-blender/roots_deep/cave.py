@@ -114,8 +114,23 @@ def heave(x, y):
 TRODDEN = rgb("#93795f")
 
 
-def floor(seed=71):
-    """Trodden earth: pale where feet go, darker and looser toward the wall."""
+@dataclass(frozen=True)
+class Trodden:
+    """Where feet went most: its middle, how far it reaches across and away,
+    how much paler."""
+    x: float
+    y: float
+    wide: float
+    deep: float
+    pale: float
+
+    def light(self, x, y):
+        return 1 + self.pale * np.exp(-(((x - self.x) / self.wide) ** 2) - ((y - self.y) / self.deep) ** 2)
+
+
+def floor(seed=71, most=None):
+    """Trodden earth: pale where feet go, darker and looser toward the wall;
+    palest at `most`, if given."""
     x, y = np.meshgrid(np.arange(-8, 8.01, 0.02, F), np.geomspace(4.2, 17, 700, dtype=F))
     n = lambda size, k, octaves=4: wn.at(x + seed % 11, y * 0.8 + seed % 7, size, k, octaves)
     wide, mid, grit = n(1.5, 531), n(0.34, 532), n(0.06, 533, 3)
@@ -124,6 +139,8 @@ def floor(seed=71):
     col = mix(DIM * 0.94, TRODDEN, smooth(0.34, 0.62, wide * 0.6 + mid * 0.4))
     col = mix(col, PALE, smooth(0.56, 0.78, mid) * 0.35)
     col = mix(col, DARK, scuffed * 0.22) * (0.90 + 0.20 * grit[..., None])
+    if most:
+        col = col * most.light(x, y)[..., None]
     sheet("deep-floor", x, y, z, np.clip(col, 0, 1), GROUND)
     crumbs(seed)
 

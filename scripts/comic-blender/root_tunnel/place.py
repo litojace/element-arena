@@ -23,7 +23,7 @@ TRUNKS = ((2023, 640, 40, 0.330, 811), (2902, 652, -46, 0.370, 812))
 
 def trunk(unit, row, lean, thick, seed):
     d = PANEL.away_at(row)
-    wood([(unit + lean * 2.4, -60, d), (unit + lean * 0.9, 250, d), (unit - lean * 0.3, 440, d), (unit, row, d)], (thick * 0.86, thick), seed, planted=True)
+    wood([(unit + lean * 2.4, -60, d), (unit + lean * 0.9, 250, d), (unit - lean * 0.3, 440, d), (unit, row, d)], (thick * 0.86, thick), seed, planted=True, near=True)
 
 
 def gems():

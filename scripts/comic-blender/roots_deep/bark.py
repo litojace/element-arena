@@ -1,16 +1,14 @@
-"""The bark of an old root: cords that wind slowly along it, fissures between
-them, pale worn crests, moss on what faces up. Its form and its colours come
-from one grain, so a dark line always lies in a furrow."""
+"""A root as a thing: its round length, its skin. Its form and its colours come
+from one grain (grain.py), so a dark line always lies in a furrow."""
 import trailkit  # noqa: F401
 import kit
 import numpy as np
-from noise import mix, rgb, smooth, to_linear
+from noise import mix, rgb, to_linear
 
-import world_noise as wn
+from .grain import TONES, grain
 
 F = np.float32
-LIT, MID, DARK, MOSS = rgb("#dec9a8"), rgb("#b39a7d"), rgb("#5a463e"), rgb("#7c9058")
-TONES = (1.0, 0.92, 1.07)   # no two roots quite alike
+SOILED = rgb("#4b3830")
 FINE, ALONG = 0.0045, 1.6   # how far apart its points lie round it; along it, times that
 
 
@@ -27,11 +25,6 @@ def skin():
     n.set("Specular IOR Level", 0.12)
     kit.MATERIALS["root-skin"] = m
     return m
-
-
-def furrows(value, wide):
-    """Lines where the noise crosses its middle: 0 in them, 1 on the crests."""
-    return smooth(0.0, wide, np.abs(value * 2 - 1))
 
 
 def ways(path, back):
@@ -51,35 +44,24 @@ def finer(path, thick, fine):
     return np.stack([np.interp(at, long, path[:, i]) for i in range(3)], -1), np.interp(at, long, thick), at
 
 
-def limb(path, thick, seed, *, back=(0, 0.8, -0.6), tone=0, mossy=0.5, swell=None, fine=FINE):
+def limb(path, thick, seed, *, back=(0, 0.8, -0.6), tone=0, mossy=0.5, swell=None, fine=FINE, plate=0.66):
     """One round length of it as points, faces and colours. `swell(z, angle)`:
-    how much wider it is there than `thick`. `fine`: less for one close to us,
+    how much wider it is there than `thick`, and how soiled. `fine`: less for one close to us,
     or its slanting fissures go in steps."""
     path, thick, long = finer(np.asarray(path, float), np.asarray(thick, float), fine)
     side, out = ways(path, back)
     wide = float(thick.max())
     a = np.linspace(0, 2 * np.pi, int(np.clip(2 * np.pi * wide / fine, 14, 560 * FINE / fine)) + 1)
-    cord = float(np.clip(wide * 0.62, 0.035, 0.17))
     s, u = np.meshgrid(a * wide, long)
     s = s + u * 0.22 * (-1) ** seed
-    dx, dy = (seed * 7.31) % 19, (seed * 3.17) % 23  # each root its own part of the grain
-    n = lambda across, along, k, octaves=3: wn.at(s / across + dx, u / along + dy, 1.0, k, octaves)
-    cords = furrows(n(cord, cord * 9, 501), 0.34)
-    cracks = furrows(n(cord * 0.42, cord * 5.5, 502, 2), 0.26)
-    lump = n(wide * 2.2, wide * 3.0, 503) - 0.5
-    r = thick[:, None] * (0.90 + 0.15 * cords + 0.045 * cracks + 0.22 * lump)
     ring = side[:, None] * np.cos(a + np.pi / 2)[None, :, None] + out[:, None] * np.sin(a + np.pi / 2)[None, :, None]
+    bark = grain(s, u, wide, seed, fine, ring[..., 2], mossy, plate)
+    r, colour = thick[:, None] * bark.out, bark.colour
     if swell:
-        r = r * swell(path[:, 2], np.arctan2(ring[..., 1], ring[..., 0]))
+        wider, soiled = swell(path[:, 2], np.arctan2(ring[..., 1], ring[..., 0]))
+        r, colour = r * wider, mix(colour, SOILED, soiled)
     co = path[:, None] + ring * r[..., None]
-    streak = n(cord * 0.55, cord * 11, 504)
-    col = mix(MID, LIT, smooth(0.36, 0.70, streak * 0.75 + cords * 0.25))
-    col = mix(col, DARK, (1 - cords) * 0.80)
-    col = mix(col, DARK, (1 - cracks) * 0.46)
-    # it settles on what faces up, in a loose edge, a little in the furrows elsewhere
-    grown = n(0.34, 0.5, 505) + 0.34 * ring[..., 2] + 0.16 * (n(0.05, 0.07, 506) - 0.5) + 0.30 * mossy
-    col = mix(col, MOSS * (0.74 + 0.5 * n(0.03, 0.04, 507)[..., None]), smooth(0.90, 1.02, grown) * 0.80)
-    return co.reshape(-1, 3), faces(len(path), len(a)), np.clip(col * TONES[tone % 3], 0, 1).reshape(-1, 3)
+    return co.reshape(-1, 3), faces(len(path), len(a)), np.clip(colour * TONES[tone % 3], 0, 1).reshape(-1, 3)
 
 
 def faces(rows, cols):
