@@ -5,6 +5,7 @@ import Phaser from "phaser";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { FighterRig } from "../../../apps/client/src/animation/rig";
 import { rigAssets } from "../../../apps/client/src/animation/assets";
+import { seatedAssets } from "../../../apps/client/src/animation/seat-cloth";
 import type { SkinLook } from "../../../apps/client/src/creature-design";
 import type { AnimationState } from "../../../apps/client/src/animation/controller";
 
@@ -20,6 +21,8 @@ export interface Strip {
   noEffects?: boolean;
   /** How long a triggered state lasts (ms). */
   ms?: number;
+  /** When one who sits gets up again (seconds from the start). */
+  risesAt?: number;
 }
 /** Moves the rig holds from a pose flag, not from a trigger. */
 const HELD_MOVES = new Set<AnimationState>(["wave", "victory", "sit"]);
@@ -29,6 +32,13 @@ export const ANGLE = {
   left: Math.PI,
   up: -Math.PI / 2,
 };
+
+/** The textures a strip's rig needs: one who sits has a seat's too, as in a
+ *  story comic (story/comic/cast/champion.ts). */
+function stripAssets({ id, move, skin }: Strip) {
+  const own = rigAssets(id, skin ?? null);
+  return move === "sit" ? [...own, ...seatedAssets(own)] : own;
+}
 
 export function championMoves(
   strips: Strip[],
@@ -62,7 +72,7 @@ export function championMoves(
     preload() {
       const seen = new Set<string>();
       for (const s of strips)
-        for (const a of rigAssets(s.id, s.skin ?? null)) {
+        for (const a of stripAssets(s)) {
           if (seen.has(a.key)) continue;
           seen.add(a.key);
           this.load.svg(a.key, a.url, { width: a.width, height: a.height });
@@ -136,7 +146,9 @@ export function championMoves(
               skin: c.strip.skin ?? null,
               greet: c.strip.move === "wave",
               victory: c.strip.move === "victory",
-              sit: c.strip.move === "sit",
+              sit:
+                c.strip.move === "sit" &&
+                now < start + (c.strip.risesAt ?? Infinity) * 1000,
               noEffects: c.strip.noEffects,
             },
             c.x,

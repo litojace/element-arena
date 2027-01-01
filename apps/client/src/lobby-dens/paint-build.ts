@@ -1,7 +1,7 @@
 /**
- * A den painted whole, once, when its pictures are made (docs/lobby-dens.md,
- * "Painted when the game is built"): the ink drawing, its painter's
- * pictures in their slots, and its props repainted. Run in a browser page by
+ * A den put together, once, when its pictures are made (docs/lobby-dens.md,
+ * "Painted when the game is built"): its drawing with the modeled pictures
+ * and its own painter's in their slots. Run in a browser page by
  * `scripts/den-paint/`, which saves the pictures and the markup into
  * `lobby-dens/painted/`. Never loaded by the game: painting a den takes
  * seconds of the page's own time (1 to 2 s on a fast computer, 6 to 9 s on a
@@ -9,15 +9,30 @@
  */
 import type { DenId } from "../../../../packages/shared/src/lobby-dens";
 import { liftMotion } from "./motion-layers";
-import { autoPaint, bakeMarkups, bakePaint, type DenPaint } from "./paint-kit";
+import { bakePaint, type DenPaint } from "./paint-kit";
 
 type Draw = () => string;
 const drawings = import.meta.glob<{ default: Draw }>("./dens/*.ts");
-/** Painted dens' painters (paint-kit.ts, docs/lobby-dens.md "Painted layers"). */
+/** What a den still paints itself (the Beach Hut's swell), by its id. */
 const painters = import.meta.glob<{ default: DenPaint }>("./paint/*.ts");
-/** Dens under the open sky: no shadows cast on it (paint-kit autoPaint). */
-const OUTDOOR = new Set<string>(["roof"]);
-
+/**
+ * The pictures modeled in Blender (scripts/den-blender), named
+ * painted/<den>/den-<den>-<name>.webp: they fill their den's slots as they
+ * are.
+ */
+const modeled = import.meta.glob<string>(
+  ["./painted/*/den-*.webp", "!./painted/*/den-*-{[0-9][0-9],thumb}.webp"],
+  { eager: true, query: "?url", import: "default" },
+);
+/** A den's modeled pictures' addresses by their name. */
+function modeledPictures(id: DenId): Record<string, string> {
+  const folder = `./painted/${id}/den-${id}-`;
+  return Object.fromEntries(
+    Object.entries(modeled)
+      .filter(([file]) => file.startsWith(folder))
+      .map(([file, url]) => [file.slice(folder.length, -".webp".length), url]),
+  );
+}
 /** The baked pictures' URLs put in their slots (kit.ts paintSlot). */
 const withPaint = (art: string, urls: Record<string, string>) =>
   art
@@ -29,38 +44,6 @@ const withPaint = (art: string, urls: Record<string, string>) =>
       /<g data-fallback="([\w-]+)">[\s\S]*?<\/g><!--\/fallback:\1-->/g,
       (whole, name: string) => (urls[name] ? "" : whole),
     );
-
-const BAKE =
-  /<g data-bake="([\w-]+)" data-dense="([\d.]+)">([\s\S]*?)<\/g><!--\/bake:\1-->/g;
-/**
- * The den's ink-drawn props repainted (kit.ts bake, paint-kit.ts
- * bakeMarkups): each one's markup swapped for its picture. A prop that
- * didn't bake stays drawn in ink.
- */
-async function withBakes(art: string): Promise<string> {
-  const jobs = [...art.matchAll(BAKE)]
-    .filter((m) => !m[3].includes("den-m"))
-    .map((m) => ({ name: m[1], dense: Number(m[2]), markup: m[3] }));
-  if (!jobs.length) return art;
-  // The drawing's own gradients and patterns, and its palette's colours
-  // (in the Lobby they come from lobby-dens.css).
-  const defs = (art.match(/<defs>[\s\S]*?<\/defs>/g) ?? []).join("");
-  const vars = Object.fromEntries(
-    [
-      ...(art.match(/style="(--den-[^"]*)"/)?.[1] ?? "").matchAll(
-        /--den-(\w+):([^;]+)/g,
-      ),
-    ].map((m) => [m[1], m[2]]),
-  );
-  const style = `<style>${["w", "wd", "wh", "wo", "wo2"].map((k) => `.${k}{fill:${vars[k] ?? "#888"}}`).join("")}</style>`;
-  const baked = await bakeMarkups(jobs, style + defs);
-  return art.replace(BAKE, (whole, name: string, dense: string) => {
-    const b = baked[name];
-    return b
-      ? `<g data-bake="${name}" data-dense="${dense}"><image href="${b.url}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" preserveAspectRatio="none"/></g><!--/bake:${name}-->`
-      : whole;
-  });
-}
 
 /**
  * Every clock's hands at ten past ten: the drawing is the same whenever it
@@ -76,29 +59,29 @@ const posed = (art: string) =>
   );
 
 /**
- * A den's painted drawing, its pictures as blob URLs: painted by hand (its
- * own painter and `bake()` marks: Clubhouse), or its own pictures first (a
- * window's view) and then its props found and painted on their own
- * (paint-kit autoPaint). Its moving pieces then lifted out of its <svg>
- * into boxes the compositor moves (motion-layers.ts). `pictures` lists the
- * pictures in the order the drawing paints them, before the lift, which
- * the script numbers them by: lifting reorders the markup, and the files
- * keep their names.
+ * A den's finished drawing: its pictures in their slots, then its moving
+ * pieces lifted out of its <svg> into boxes the compositor moves
+ * (motion-layers.ts). `models` are the modeled pictures' addresses by name,
+ * already saved. `pictures` are those its own painter made, as blob URLs, in
+ * the order the drawing paints them before the lift, which the script numbers
+ * them by: lifting reorders the markup, and the files keep their names.
  */
-export async function paintDen(
-  id: DenId,
-): Promise<{ art: string; pictures: string[] }> {
+export async function paintDen(id: DenId): Promise<{
+  art: string;
+  pictures: string[];
+  models: Record<string, string>;
+}> {
   const drawing = drawings[`./dens/${id}.ts`];
   if (!drawing) throw new Error(`No den ${id}`);
   const ink = posed((await drawing()).default());
+  const models = modeledPictures(id);
+  if (!Object.keys(models).length)
+    throw new Error(`No modeled pictures in lobby-dens/painted/${id}`);
   const painter = painters[`./paint/${id}.ts`];
   const urls = painter ? await bakePaint(id, (await painter()).default) : {};
-  const painted = withPaint(ink, urls);
-  const whole = ink.includes("data-bake=")
-    ? await withBakes(painted)
-    : await autoPaint(painted, id, OUTDOOR.has(id));
+  const whole = withPaint(ink, { ...urls, ...models });
   const pictures = [
     ...new Set([...whole.matchAll(/href="(blob:[^"]+)"/g)].map((m) => m[1])),
   ];
-  return { art: liftMotion(whole), pictures };
+  return { art: liftMotion(whole), pictures, models };
 }

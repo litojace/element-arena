@@ -241,8 +241,9 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             who: "you",
             pose: "sit",
             facing: "left",
-            // (Its face clear of the light that drifts in the hall.)
-            spot: { x: 48, bottom: HALL_ROW.near, height: 40 },
+            // (Its face clear of the light that drifts in the hall, and it
+            // of Fizz's bubble.)
+            spot: { x: 49, bottom: HALL_ROW.near, height: 40 },
           },
           {
             who: "crackle",
