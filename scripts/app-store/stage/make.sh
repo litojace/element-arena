@@ -34,6 +34,7 @@ mkdir -p "$cuts" "$fronts"
   npx tsx "$here/cutouts.ts" "$cuts"
   cp "$here/../art/cragmuff.png" "$cuts/"
 }
+"$python" "$here/cutbox_test.py"
 for device in "${devices[@]}"; do
   mkdir -p "$out/$device"
   for shot in "${shots[@]}"; do

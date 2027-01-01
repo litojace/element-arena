@@ -167,11 +167,11 @@
             "cut": "pyranda-listen",
             "x": 0.165,
             "foot": 0.98,
-            "tall": 0.36
+            "tall": 0.34
           },
           {
             "cut": "pangrove-wave",
-            "x": 0.072,
+            "x": 0.065,
             "foot": 0.87,
             "tall": 0.45
           },
@@ -183,7 +183,7 @@
           },
           {
             "cut": "wombolder-stomp",
-            "x": 0.919,
+            "x": 0.926,
             "foot": 0.87,
             "tall": 0.48
           }

@@ -5,12 +5,12 @@ import os
 import bpy
 import numpy as np
 import shaders
+from cutbox import measured
 from PIL import Image
 from scipy import ndimage as nd
 
-TALLEST = 1500   # px a cut-out is kept at: more than any figure shows
+TALLEST = 1500   # px a body is kept at: more than any figure shows
 ROUND = .16      # how far in from its edge a figure is rounded, of its size
-AIR = 60         # px kept round a cut-out
 
 
 def _mesh(name, points, faces, material, uv=None):
@@ -26,38 +26,45 @@ def _mesh(name, points, faces, material, uv=None):
     return o
 
 
-def _trimmed(path, work):
-    """The cut-out without its empty sides, and the directions its surface
-    would face if it were a soft toy: (art, normals, width to height)."""
-    im = Image.open(path).convert("RGBA")
-    rows, cols = np.where(np.asarray(im)[..., 3] > 100)
-    if not len(rows):
-        raise SystemExit(f"{path}: an empty cut-out")
-    im = im.crop((max(0, cols.min() - AIR), max(0, rows.min() - AIR), min(im.width, cols.max() + AIR), rows.max() + 2))
-    if im.height > TALLEST:
-        im = im.resize((round(im.width * TALLEST / im.height), TALLEST), Image.LANCZOS)
+def _soft_toy(path, work):
+    """The cut-out, and the directions its surface would face if it were a
+    soft toy: (art, normals, its body's box in parts of its body's height,
+    from the middle of its feet: left, right, bottom, top, body's half width)."""
+    cut = measured(Image.open(path).convert("RGBA"), path)
+    im, (l, t, r, b) = cut.art, cut.body
+    wide, tall = r - l, b - t
+    middle = (l + r) / 2
+    box = [(0 - middle) / tall, (im.width - middle) / tall, (b - im.height) / tall, b / tall, wide / tall / 2]
+    if tall > TALLEST:
+        k = TALLEST / tall
+        im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+        wide, tall = wide * k, TALLEST
     name = os.path.splitext(os.path.basename(path))[0]
     art, normals = (os.path.join(work, f"{name}{end}.png") for end in ("", "-normals"))
     im.save(art)
-    reach = min(im.size) * ROUND
+    reach = min(wide, tall) * ROUND
     deep = np.clip(nd.distance_transform_edt(np.asarray(im)[..., 3] > 127) / reach, 0, 1)
-    high = nd.gaussian_filter(np.sqrt(1 - (1 - deep) ** 2) * reach, im.height * .008)
+    high = nd.gaussian_filter(np.sqrt(1 - (1 - deep) ** 2) * reach, tall * .008)
     down, right = np.gradient(high)
     way = np.dstack([-right, down, np.ones_like(high)])
     way /= np.linalg.norm(way, axis=2, keepdims=True)
     Image.fromarray(((way * .5 + .5) * 255).astype(np.uint8)).save(normals)
-    return art, normals, im.width / im.height
+    return art, normals, box
 
 
 def figure(path, work, at, tall, own, flip=False):
-    """A cut-out standing upright at `at`, facing us: parallel to the picture."""
-    art, normals, ratio = _trimmed(path, work)
-    w = tall * ratio
+    """A cut-out standing upright at `at`, facing us: parallel to the picture.
+    Its body is `tall`; its glow reaches past that (`body`: half width, height)."""
+    art, normals, box = _soft_toy(path, work)
+    left, right, low, high, half = (side * tall for side in box)
     l, r = (1, 0) if flip else (0, 1)
+    if flip:
+        left, right = -right, -left
     name = "figure:" + os.path.basename(art)[:-4]
-    points = [(-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, 0, tall), (-w / 2, 0, tall)]
+    points = [(left, 0, low), (right, 0, low), (right, 0, high), (left, 0, high)]
     o = _mesh(name, points, [(0, 1, 2, 3)], shaders.drawn(name, art, normals, own), [(l, 0), (r, 0), (r, 1), (l, 1)])
     o.location = at
+    o["body"] = (half, tall)
     return o
 
 

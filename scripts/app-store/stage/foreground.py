@@ -98,13 +98,14 @@ def stand(v, f, cuts, work, top):
 def upright(v, figures):
     """Every figure keeps its drawing's shape, whole in the picture, and stands straight."""
     from bpy_extras.object_utils import world_to_camera_view as see
+    from mathutils import Vector
     bpy.context.view_layer.update()
     s, cam = bpy.context.scene, bpy.context.scene.camera
     for o in figures:
-        flat = [see(s, cam, o.matrix_world @ p.co) for p in o.data.vertices]
+        half, tall = o["body"]
+        flat = [see(s, cam, o.matrix_world @ Vector((x, 0, z))) for x, z in ((-half, 0), (half, 0), (half, tall), (-half, tall))]
         a, b, c, d = [(p.x * v.size[0], p.y * v.size[1]) for p in flat]
-        corners = [p.co for p in o.data.vertices]
-        own = corners[2].z / (corners[1].x - corners[0].x)
+        own = tall / (2 * half)
         shape = (d[1] - a[1]) / (b[0] - a[0]) / own
         lean = math.degrees(math.atan2(d[0] - a[0], d[1] - a[1]))
         if abs(shape - 1) > SQUASH or abs(lean) > .1:
