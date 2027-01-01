@@ -19,8 +19,8 @@ picture's units, 3600 by 900. The eye line is row 504 unless said.
 | Its doors             | `atrium_doors/`                      | Wall 28.5; pots 990–1095, 2500–2610/20.7; columns 1303–1490, 2110–2297/23; steps 1490–2110/24.5.                             | built |
 | Its front             | `atrium_front/`                      | Wall 28; statues 808–918, 2680–2792/25; lamps 1045–1108, 2490–2555/23; pots 1320–1390, 2210–2280/25.5; steps 1400–2195/27.5. | built |
 | The Lancers' Court    | `lancers_court/`                     | Wall 33.5; steps 1455–2145/32.5; light from (1720, up 26).                                                                   | built |
-| The Mirror Garden     | to make                              |                                                                                                                              | open  |
-| The dojo              | to make                              |                                                                                                                              | open  |
+| The Mirror Garden     | `mirror_garden/`                     |                                                                                                                              | draft |
+| The dojo              | `dojo/`                              |                                                                                                                              | draft |
 | The Plaza by night    | to make                              |                                                                                                                              | open  |
 
 What is only light (glares, rainbows, lanes, shines, the haze, the lamps' glow)
@@ -34,6 +34,8 @@ stays the game's own. Its stone, glass and pillars are `glass_town/`'s.
   arbor, its dark evening, warm lamps by night, Lumoth as tall as the others on
   its line): 24 views beside today's at 844x390, in `ch5-toan-chuong.jpg`, and
   the lamps' glow at 3x.
-- Still to look at in the second round: Spanish at 667x375, 852x393, 1280x720,
-  Lumoth's three panels among them. When the chapter goes into the game: Low,
-  Reduce motion, a slowed device and the other languages.
+- Second round, the other shapes: all 94 moments in Spanish at 667x375, and the
+  same 24 views at 852x393 and 1280x720. Nobody's face is covered, every line
+  reads, feet stand on open floor.
+- Left for when the chapter goes into the game: Low, Reduce motion, a slowed
+  device and the other languages.
