@@ -32,6 +32,7 @@ import {
   type MoveStage,
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
+import { fainting, stillAloft } from "./fainting";
 import { AuralynxFloat } from "./auralynx-float";
 import { clothTucked, rising, seatPose, sinking } from "./champion-sits";
 import { seatedKey } from "./seat-cloth";
@@ -241,6 +242,14 @@ const hoverBob = (character: CharacterId, now: number) =>
  *  ground to sit, and when it is out. */
 const hoversIn = (character: CharacterId, state: AnimationState) =>
   HOVERING.includes(character) && state !== "defeat" && state !== "sit";
+/** How much of its hover it has (0–1), `t` seconds into this state: knocked
+ *  out, it sinks as it falls. */
+const hoverLeft = (character: CharacterId, state: AnimationState, t: number) =>
+  hoversIn(character, state)
+    ? 1
+    : state === "defeat" && HOVERING.includes(character)
+      ? stillAloft(t)
+      : 0;
 /**
  * The first moment from `now` on when `character`'s bob brings it nearest the
  * ground: what a picture of it is stood by, so that it never sinks through
@@ -1082,11 +1091,14 @@ export class FighterRig {
     }
     // Floating champions hover: a steady lift and a slow bob. The lift is
     // part of the head at rest too (headPointAtRest), the bob is not.
-    this.restLift =
-      !reduced && !pose.landed && hoversIn(this.character, state)
-        ? HOVER_LIFT
-        : 0;
-    if (this.restLift) offsetY -= this.restLift + hoverBob(this.character, now);
+    const hovers =
+      reduced || pose.landed ? 0 : hoverLeft(this.character, state, t);
+    this.restLift = hovers * HOVER_LIFT;
+    if (hovers) {
+      // (Its bob stops as it is knocked out: a fall never goes up.)
+      const bobs = state === "defeat" ? this.controller.started : now;
+      offsetY -= this.restLift + hovers * hoverBob(this.character, bobs);
+    }
     const stride = reduced
       ? undefined
       : this.walk.step(dt, {
@@ -1267,6 +1279,7 @@ export class FighterRig {
         const { meditates, rest, lift } = this.float.step(now, {
           idle: !pose.landed && state === "idle" ? t : undefined,
           gathers: pose.charging || (attack && skill === 3) ? t : undefined,
+          faints: state === "defeat",
         });
         this.restLift += rest;
         offsetY -= lift;
@@ -1366,7 +1379,7 @@ export class FighterRig {
       head.rotation = -0.12;
     }
     if (state === "defeat") {
-      const faint = Math.min(1, t / 0.45);
+      const faint = fainting(t);
       body.rotation = faint * 0.75;
       head.rotation = faint * 0.7;
       head.y += faint * 14;
