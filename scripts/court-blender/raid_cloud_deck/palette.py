@@ -47,6 +47,11 @@ def wool(pale=False):
     return kit.hue("#f1e6da" if pale else "#6f86bd", second="#dccdc6" if pale else "#5d74ad", mottle=0.08, worn=0.15, rough=1.0, vary=0, bump=0.5)
 
 
+def felt():
+    """Inside a slipper."""
+    return kit.hue("#8f6f92", second="#7d5f82", mottle=0.08, worn=0, rough=1.0, vary=0, bump=0.4)
+
+
 def glow():
     return kit.hue("#ffdb9a", mottle=0.03, glow=0.8, worn=0, vary=0)
 
