@@ -318,6 +318,27 @@ for (const [lang, size] of [
     await done();
   });
 
+// The biggest pack and some savings make six figures.
+for (const lang of ["en", "es", "vi"] as const)
+  test(`a six-figure wallet fits beside the packs (${lang} at ${label(SIZES[0])})`, async ({
+    browser,
+  }, info) => {
+    const balance = COIN_PACKS[4].coins + 43_456;
+    const { page, done } = await openCoins(browser, {
+      size: SIZES[0],
+      lang,
+      shop: { balance },
+    });
+    const wallet = page.locator(".coin-chip:visible b").first();
+    await expect(wallet).toHaveText("123K");
+    expect(
+      await wallet.evaluate((e) => e.scrollWidth - e.clientWidth),
+    ).toBeLessThanOrEqual(0);
+    expect(await layoutProblems(page, { phone: true })).toEqual([]);
+    await snap(page, info, `coins-six-figures-${lang}`);
+    await done();
+  });
+
 for (const [lang, size] of [
   ["en", PHONE],
   ["es", SIZES[0]],
