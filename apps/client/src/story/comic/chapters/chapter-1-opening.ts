@@ -31,6 +31,7 @@ const asleep = (
   facing: "left",
   at: 2,
   asleep: true,
+  mood: "happy",
   stone: { way: WAY, ...stone },
   spot,
 });
@@ -184,7 +185,7 @@ export const CHAPTER_1_OPENING: Comic = {
           ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
-            to: { x: -2, y: -1, zoom: 1.12 },
+            to: { x: -2, y: -1, zoom: 1.1 },
             ms: 5000,
           },
           puffs: [
@@ -230,7 +231,7 @@ export const CHAPTER_1_OPENING: Comic = {
             strikes: { pose: "basic", at: 0.18, steps: 4 },
           },
           actors: [
-            asleep({ x: 49, bottom: 15, height: 54 }, { wakes: 2300 }),
+            asleep({ x: 49, bottom: 16, height: 54 }, { wakes: 2300 }),
             {
               who: "you",
               pose: "idle",
@@ -240,7 +241,7 @@ export const CHAPTER_1_OPENING: Comic = {
                 { at: 2700, mood: "surprised" },
                 { at: 5200, mood: "listening" },
               ],
-              spot: { x: 49, bottom: 13, height: 54 },
+              spot: { x: 49, bottom: 14, height: 54 },
               begins: { x: -24 },
               legs: [
                 { at: 0, ms: 1300, to: { x: 0 }, gait: "walk" },
