@@ -3,6 +3,11 @@
  * menus' stages (the Lobby, the results): past the tail's end, pale there. It
  * belongs to the shadow alone; the aura keeps the ground's ellipse
  * (ground.ts). themes/poster/stage-shade.css draws it.
+ *
+ * The comics' shadow does the same from a painted picture
+ * (story/comic/figure-shade.ts PAST_TAIL, figure-box.ts LIES), in shares of
+ * the figure's height: 0.12, and 0.05 to 0.18. A fighter is about 85 to 95
+ * units tall, so these are theirs within 3 units. Change them together.
  */
 import type { CharacterId } from "@arena/shared";
 import { HOVERING, type SkinLook } from "../creature-design";
