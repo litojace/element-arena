@@ -20,6 +20,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { CHARACTERS } from "@arena/shared";
+import { skinSuffix } from "../animation/assets";
 import { huggedPose, type HuggedGrip } from "../animation/hugged-pose";
 import type { Redesign } from "../champion-redesign/registry";
 import type { CreaturePart, Mood, SkinLook } from "../creature-design";
@@ -49,7 +50,9 @@ import { PaintQueue, type Lane } from "./plaza-paint-queue";
 import { oneWayViews } from "./plaza-one-way";
 import { freeHands, paintHands, type Hands } from "./plaza-hands-paint";
 import { claspingArm, liftedArm } from "./plaza-paw";
+import { gaitPose, type GaitInput } from "./plaza-gait";
 import { paintRig } from "./plaza-rig-paint";
+import { standOnGround } from "./plaza-stand";
 import type { PlazaView } from "./plaza-view";
 
 /** A painted picture, trimmed, and where it sits in its part's crop (art
@@ -95,6 +98,8 @@ export interface RigPart extends RigArt {
 }
 export interface PlazaRig {
   id: CharacterId;
+  /** Its look, as the textures of the battle's rig name it. */
+  suffix: string;
   /** The view its parts are cut from. */
   view: PlazaView;
   /** Every part painted: the rig can be drawn. */
@@ -209,6 +214,7 @@ function newRig(
   const redesign = plazaDesign(id);
   const rig: PlazaRig = {
     id,
+    suffix: skinSuffix(id, look),
     view,
     ready: false,
     parts: [],
@@ -278,12 +284,28 @@ export const rigEmote = (
     face = -1,
   }: { calm?: boolean; out?: EmotePose; face?: number } = {},
 ) =>
-  gestureWithOtherPaw(
-    move,
-    emotePose(move, age, left, calm, rig.prop, out),
+  standOnGround(
     rig,
-    standsTurned(move, rig, face),
+    gestureWithOtherPaw(
+      move,
+      emotePose(move, age, left, calm, rig.prop, out),
+      rig,
+      standsTurned(move, rig, face),
+    ),
   );
+/** How `rig` walks or stands (plaza-gait.ts), written into `out`. */
+export const rigGait = (
+  rig: PlazaRig,
+  gait: Omit<GaitInput, "id" | "view" | "prop">,
+  out?: EmotePose,
+) => {
+  const { id, view, prop } = rig;
+  return standOnGround(
+    rig,
+    gaitPose({ ...gait, id, view, prop }, out),
+    gait.ground,
+  );
+};
 
 /** Both arms of `pose`, where `drawn` have a raised drawing. */
 const armsIn = (
@@ -443,7 +465,9 @@ export function drawPlazaRig(
           ? [pose.stepL, pose.liftL]
           : p.part === "legR"
             ? [pose.stepR, pose.liftR]
-            : [arm?.x ?? 0, 0];
+            : p.part === "tail"
+              ? [pose.tailAside ?? 0, pose.tailUp ?? 0]
+              : [arm?.x ?? 0, 0];
       g.translate(tx(p.jx) + aside * R, ty(p.jy) - lift * R);
       if (hugs?.light) drawHugged(g, p, { ...hugs, ...hugs.light }, A, Ay);
       if (hugs?.at.over) joint = g.getTransform();

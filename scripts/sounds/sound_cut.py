@@ -13,6 +13,10 @@ import soundfile as sf
 
 SR = 44100
 PEAK = 10 ** (-1 / 20)
+# ffmpeg's usual AAC coder spoils some struck and held notes (their error only
+# 8 to 30 dB under them, and crests over full scale); this one, in as many
+# bytes, keeps it 46 dB under or more.
+CODER = "fast"
 RAMP = 0.005
 # A bed under a story's page (sounds/files/story-beds.ts): mono, less of it.
 BED_SR = 32000
@@ -51,7 +55,7 @@ class Cutter:
         wav, m4a = f"{self.out}/{name}.wav", f"{self.out}/{name}.m4a"
         sf.write(wav, y.astype(np.float32), SR)
         subprocess.run(
-            ["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-c:a", "aac",
+            ["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-c:a", "aac", "-aac_coder", CODER,
              "-b:a", bitrate, "-movflags", "+faststart", m4a],
             check=True,
         )

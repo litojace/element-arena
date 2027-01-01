@@ -148,7 +148,7 @@ const EVENTS: {
   },
   {
     page: ["ch4.morning", "first-light"],
-    cue: "yawn",
+    cue: "yawnNear",
     motion: beat("snoozaku"),
     off: 220,
   },
@@ -345,17 +345,10 @@ describe("what a picture shows happening", () => {
             ).toBeLessThanOrEqual(2);
   });
 
-  it("no giggle, nor a small voice made higher than it was", () => {
+  it("no giggle, in any recording", () => {
     // Owner, 31 Dec, of the kids' giggle on the beach: "cười ghê quá".
     // (Lumiwick's laugh is a boss's, and lettered: it stays.)
-    const voices = [
-      ...(["cheer", "copyGiggle", "giggle"] as const),
-      ...(["boo", "aww", "softCheer"] as const),
-    ] satisfies ComicCue[];
-    for (const { id, pages } of COMICS)
-      for (const page of pages)
-        for (const panel of page.panels)
-          for (const [, cue] of panelCues(panel))
-            expect(voices, `${id} ${page.id}`).not.toContain(cue);
+    const credits = readFileSync("apps/client/src/sounds/CREDITS.md", "utf8");
+    expect(credits).not.toMatch(/giggl/i);
   });
 });

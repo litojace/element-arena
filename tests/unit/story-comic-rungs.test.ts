@@ -38,7 +38,7 @@ const played = COMICS.flatMap((comic) =>
 /** The plot's notes keep the levels the owner chose by ear, the bubbles' pop
  *  its own. */
 const onARung = (cue: ComicCue) =>
-  cue === "keeperNote" || (cue !== "bubblePop" && !COMIC_CUES[cue].clear);
+  rungOf(cue) === "note" || (cue !== "bubblePop" && !COMIC_CUES[cue].clear);
 
 describe("a comic's sounds", () => {
   it("are only the ones its pages ask for, and its bubbles' pops and its breaking stone: no page turns", () => {

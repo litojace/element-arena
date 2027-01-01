@@ -11,7 +11,7 @@ import { esc } from "../../ui/components";
 import type { Cast, CastMember } from "../end/view";
 import { StageActor } from "./actor";
 import { BossPictures } from "./boss-pictures";
-import { groundSize } from "./ground";
+import { groundKey, groundSize } from "./ground";
 import { groundFor } from "./lent-ground";
 import { softGround } from "./soft-ground";
 import type { StagePlan } from "../screen/stage-plan";
@@ -64,17 +64,18 @@ export class ResultsStage {
     this.scene.style.setProperty("--n", String(plan.together));
     this.scene.dataset.count = String(plan.together);
     this.scene.classList.toggle("has-boss", !!plan.boss);
-    this.syncGround(plan, s);
+    this.syncGround(s);
     this.syncActors(plan);
     this.syncBoss(plan);
     void this.run();
   }
-  private syncGround(plan: StagePlan, s: Snapshot) {
+  private syncGround(s: Snapshot) {
     const size = groundSize(),
-      key = JSON.stringify([plan.ground, size]);
+      name = groundKey(s),
+      key = JSON.stringify([name, size]);
     if (key === this.groundKey) return;
     this.groundKey = key;
-    const { canvas, steps } = groundFor({ name: plan.ground, size }, s),
+    const { canvas, steps } = groundFor({ name, size }, s),
       soft = softGround(canvas),
       before = this.grounds;
     this.grounds = [canvas, soft.canvas];
