@@ -29,9 +29,9 @@ const LOOK = {
 const ROOM = 0.12;
 /** The farthest to the side it ever falls, in the figure's heights. */
 const FARTHEST = 1.05;
-/** It ends this far over its panel's foot, percent of the panel: its head is
- *  seen whole. */
-const OVER_FOOT = 1.5;
+/** It ends this far over its scene's foot, percent of the panel: its head is
+ *  seen whole, with the camera in close too (that takes 2 of them). */
+const OVER_FOOT = 4;
 /** It is this many of its shape, fanned out from the feet. */
 const COPIES = 9;
 
