@@ -170,8 +170,12 @@ jets (`notesZoom`). It eases both ways. The time to the next Orb Shower fades ou
 shower's pill stays.
 
 After dark, ringing notes light the ground round the fountain (`light`), so
-rings, marks and jets keep their colors. Graphics Low has no light map: there
-the flat night over the Plaza lifts a little instead.
+rings, marks and jets keep their colors, and each ringing note shines: it lifts
+the night round itself (`plaza/notes/night-shine.ts`) and throws a small soft
+light of its color on the stone, under the stands. A missing one stays clouded.
+Graphics Low has no light map: there the flat night over the Plaza lifts a
+little instead, and a note's colors are laid over it once more (`nightLift`), so
+it keeps its color without a glow.
 
 Graphics Low drops the glow and the mist, and has fewer drops. With Reduce
 motion nothing leaps: each note stands over its light and fades, and the
