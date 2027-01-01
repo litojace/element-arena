@@ -20,6 +20,8 @@ const CASES: (Omit<RoundBlock, "court"> & {
   seconds: number;
   over?: { least?: number; most?: number };
   hidden?: { least?: number; most?: number };
+  /** Of the block's lower half, its front. */
+  front?: { least?: number; most?: number };
 })[] = [
   {
     name: "a burr that lands on a block bursts on top of it",
@@ -34,6 +36,13 @@ const CASES: (Omit<RoundBlock, "court"> & {
     hidden: { most: 0.06 },
   },
   {
+    name: "a lantern planted on a block stands on its top, not on its front",
+    ...{ who: "duskveil", slot: 2, way: "onto", seconds: 1 },
+    over: { least: 0.02 },
+    hidden: { most: 0.02 },
+    front: { most: 0.01 },
+  },
+  {
     name: "what hangs in the air over a block is not hidden by it",
     ...{ who: "duskveil", slot: 3, way: "down", seconds: 1.6 },
     over: { least: 0.3 },
@@ -46,11 +55,11 @@ const CASES: (Omit<RoundBlock, "court"> & {
   },
 ];
 
-for (const { name, who, slot, way, seconds, over, hidden } of CASES)
+for (const { name, who, slot, way, seconds, ...bounds } of CASES)
   test(name, async ({ browser }) => {
     test.setTimeout(180_000);
     const page = await openMatch(browser),
-      most = { over: 0, hidden: 0 };
+      most = { over: 0, hidden: 0, front: 0 };
     await installProbe(page);
     const block = await castRound(page, { court: COURT, who, slot, way });
     for (let frame = 0; frame < seconds * FPS; frame += EVERY) {
@@ -58,8 +67,9 @@ for (const { name, who, slot, way, seconds, over, hidden } of CASES)
       const look = await probe(page, block, false);
       most.over = Math.max(most.over, look.over);
       most.hidden = Math.max(most.hidden, look.hidden);
+      most.front = Math.max(most.front, look.front);
     }
-    for (const [key, bound] of Object.entries({ over, hidden })) {
+    for (const [key, bound] of Object.entries(bounds)) {
       const share = most[key as keyof typeof most];
       if (bound?.least !== undefined)
         expect(share, key).toBeGreaterThan(bound.least);

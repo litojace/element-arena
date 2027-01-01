@@ -12,6 +12,8 @@ export interface Covered {
   /** Shares of the block's picture, 0 to 1. */
   hidden: number;
   over: number;
+  /** The same of its lower half alone, which is its front and not its top. */
+  front: number;
   /** The moment as the game shows it, and with the block taken away (PNG). */
   shown: string;
   bare: string;
@@ -86,18 +88,25 @@ export const installProbe = (page: Page) =>
           Math.abs(a[i + 2] - b[i + 2]);
         let area = 0,
           hidden = 0,
-          over = 0;
+          over = 0,
+          low = 0,
+          front = 0;
+        const half = (room.up + block.h / 2) * unit;
         for (let i = 0; i < blockOnly.length; i += 4) {
           if (apart(blockOnly, bareFloor, i) < 12) continue;
           area++;
+          const isLow = i / 4 / pad.width >= half;
+          if (isLow) low++;
           const there = apart(bare.px, bareFloor, i) > 45,
             seen = apart(shown.px, blockOnly, i) > 30;
+          if (seen && isLow) front++;
           if (seen) over++;
           else if (there) hidden++;
         }
         return {
           hidden: hidden / Math.max(1, area),
           over: over / Math.max(1, area),
+          front: front / Math.max(1, low),
           shown: shown.png,
           bare: bare.png,
         };

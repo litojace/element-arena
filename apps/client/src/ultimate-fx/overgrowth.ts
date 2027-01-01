@@ -160,8 +160,9 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
       high = up * height;
     if (up <= 0.02) continue;
     const inset = p.kind === "hedge" ? r - size * 1.05 : r * p.d,
-      foot = onRing(at.x, at.y, inset, p.a),
-      g = fx.stand(foot.y),
+      // On top of a block too, never out of its side.
+      foot = fx.resting(onRing(at.x, at.y, inset, p.a), ROOM),
+      g = fx.restLayer(foot),
       sway = Math.sin(s.now / 420 + p.n * 1.7 + foot.x / 60) * 2.4;
     if (p.kind === "tuft" && !fx.lavish) stillTuft(g, foot, p.n, high, alpha);
     else if (p.kind === "tuft") tuft(g, foot, p.n, high, sway, alpha);
@@ -202,12 +203,14 @@ export function gardenWindup(
   shoots(fx, at, r, (i) => ease(clamp01(k * 1.6 - hash(i) * 0.6)));
 }
 
+/** How far a plant reaches to each side of its foot. */
+const ROOM = 9;
 /** Young shoots all along the edge: the hedge grows out of them. */
 function shoots(fx: Fx, at: Pt, r: number, up: (i: number) => number) {
   for (let i = 0; i < 40; i++) {
-    const p = onRing(at.x, at.y, r - 4, (i * TAU) / 40);
-    if (fx.lavish) tuft(fx.stand(p.y), p, i, 0.75 * up(i), 0);
-    else stillTuft(fx.stand(p.y), p, i, 0.75 * up(i));
+    const p = fx.resting(onRing(at.x, at.y, r - 4, (i * TAU) / 40), ROOM);
+    if (fx.lavish) tuft(fx.restLayer(p), p, i, 0.75 * up(i), 0);
+    else stillTuft(fx.restLayer(p), p, i, 0.75 * up(i));
   }
 }
 

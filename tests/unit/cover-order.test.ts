@@ -378,6 +378,19 @@ describe("what comes to rest", () => {
       },
     );
   });
+
+  it("is seen on the block a move beside it reaches too", () => {
+    const { fx } = stage();
+    fx.from(
+      () => ({ x: 690, y: 480 }),
+      () => {
+        for (const y of [390, 450, 510])
+          expect(
+            depthOf(fx.restLayer(fx.resting({ x: 760, y }, 10))),
+          ).toBeGreaterThan(fighterDepth(FRONT));
+      },
+    );
+  });
 });
 
 describe("the blocks' heights", () => {
