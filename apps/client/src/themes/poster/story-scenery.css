@@ -268,15 +268,16 @@
   --fade: calc(var(--over, 600ms) * 1.6);
   animation: var(--does-come, none), var(--does-go, none);
 }
-/* A figure that leaves, where the cast are stills (Low graphics): there till
-   then (panel-nodes.ts fadeStill). A live one's rig fades by itself. */
+/* A figure that comes or leaves, where the cast are stills (Low graphics):
+   not there, or there, till then (panel-nodes.ts fadeStill). A live one's rig
+   fades by itself. */
 :root[data-ui="poster"]
   .story-comic
   .sc-panel.is-playing:not(.is-rigged)
-  .is-leaving {
-  animation: sc-leave-still var(--over) linear var(--go) both;
+  .is-fading {
+  animation: sc-still-fades var(--over) linear var(--go) both;
 }
-@keyframes sc-leave-still {
+@keyframes sc-still-fades {
   from {
     opacity: var(--there);
   }

@@ -72,6 +72,8 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             pose: "sit",
             facing: "down",
             begins: { x: 90 },
+            // (As it says hello, on its way.)
+            stillComes: { at: 4000, ms: 300 },
             legs: [
               { at: 1500, ms: 3100, to: { x: 3 } },
               { at: 4600, ms: 2900, to: { x: 0 } },

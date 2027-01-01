@@ -173,8 +173,10 @@ const LUMOTH: PanelSpot = {
   height: 30,
 };
 const LUMIWICK: PanelSpot = { x: KITE.x, bottom: 34, height: 34 };
-const kiteComes: Pick<ComicActor, "begins" | "legs"> = {
+const kiteComes: Pick<ComicActor, "begins" | "legs" | "stillComes"> = {
   begins: { x: KITE.comes.from },
+  // (Its string flies in between them.)
+  stillComes: { at: lands(5) - 400, ms: 400, lowOnly: true },
   legs: [{ at: lands(5) - KITE.comes.ms, ms: KITE.comes.ms, to: { x: 0 } }],
 };
 
