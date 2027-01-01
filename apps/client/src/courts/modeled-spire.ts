@@ -198,6 +198,13 @@ export function spirePaintedFrom(v: View | undefined, owner: string) {
   return paintedFromPictures(picturesFor(v, zone), `${owner} "${zone.name}"`);
 }
 
+/** What the results' stage is painted from: the zone itself, without its cover. */
+export const spireStageFrom = ({ name }: ModeledZone, owner: string) =>
+  paintedFromPictures(
+    [`${name}-floor`, `${name}-around`],
+    `${owner} "${name}"`,
+  );
+
 /** A view's sheets, each texture cut into its pieces' frames, for the rig. */
 export function framedSheets(
   textures: Phaser.Textures.TextureManager,
