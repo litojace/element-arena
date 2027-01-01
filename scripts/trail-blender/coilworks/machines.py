@@ -40,13 +40,16 @@ CROWN = 1.80  # how high its crown is
 
 
 def barrier(s, x0, x1, y, z, k=1.0, step=0.75, core=False):
-    """The copper pipe that runs along the Ring on its insulators."""
+    """The copper pipe that runs along the Ring on its insulators; `core`: for
+    whoever sees it level, with the stems inside them."""
     s.use(P.copper()).tube([(x0, y, z + 0.26 * k), ((x0 + x1) / 2, y, z + 0.26 * k), (x1, y, z + 0.26 * k)], 0.055 * k, 14)
     n = max(2, round((x1 - x0) / step))
     for i in range(n + 1):
         x = x0 + 0.06 + (x1 - x0 - 0.12) * i / n
         s.use(P.iron()).box((x, y, z + 0.02), (0.13 * k, 0.13 * k, 0.05), 0.008)
         insulator(s, x, y, z + 0.035, 0.062 * k, 2, core)
+        if core:                                             # the pin that carries the pipe, where the gap under it is seen
+            s.use(P.steel(1)).tube([(x, y, z + 0.04), (x, y, z + 0.25 * k)], 0.020 * k, 10)
         s.use(P.iron()).box((x, y - 0.004, z + 0.255 * k), (0.045, 0.135 * k, 0.13 * k), 0.008)
 
 
