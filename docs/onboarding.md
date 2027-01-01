@@ -102,9 +102,12 @@ already knows doesn't stop at all.
 ### Who gets it
 
 An account or guest that has finished no match and has neither done nor
-skipped the training. PLAY, Getting started's first step and the end or the
-skip of the Lobby tour all open it (`TRAINING_BEFORE_TOUR` in
-`settings/help.ts`: one word puts the training before the tour). What comes
+skipped the training. Their first Lobby opens it by itself, before the Lobby
+tour (owner, 1 Jan 2027: "Tập trước"; `maybeStartTour` in
+`settings/help.ts`), and so do PLAY and Getting started's first step. Done or
+skipped, they choose a fighter, and back on the Lobby the tour comes, once.
+With a friend in the party, or when the training can't be opened, the tour
+comes at once and the training waits for PLAY. What else comes
 up on the Lobby by itself (a thank-you, the story's premiere) waits until it
 is over and a fighter is chosen (`firstBattleAhead`). A friend's invite, a room code or a link
 goes straight to the friend; the training waits, and a player who has
@@ -121,18 +124,21 @@ hazards). Of the 18, Glacelle's Frost Bloom teaches dodging best:
 - It controls: it freezes for 0.9 s, which nobody misreads.
 - Ice against our fire fox needs no explanation.
 - Measured: with 0.2 s or more left, a dash in any of eight directions, or
-  with no direction at all, leaves the circle. The room stops with 0.3 s left.
+  with no direction at all, leaves the circle from its middle. The room stops
+  with 0.3 s left.
 
-| #   | Step                                        | Time                | English (touch)                                  | Tiếng Việt                                       |
-| --- | ------------------------------------------- | ------------------- | ------------------------------------------------ | ------------------------------------------------ |
-| 1   | `move`: a gold light to the left            | runs                | Slide your thumb here. Walk to the gold light!   | Trượt ngón cái ở đây. Đi tới vùng sáng vàng nha! |
-| 2   | `attack`: Glacelle walks in                 | stops until pressed | Hold this button! Throw lots of fire!            | Giữ nút này! Ném thật nhiều lửa!                 |
-| 3   | `coals`: Hot Coals                          | stops               | Tap! Heat the floor under Glacelle!              | Chạm! Làm nóng sàn dưới chân Glacelle!           |
-| 4   | `mortar`: Chestnut Mortar, on the hot floor | stops               | Now tap! Chestnuts hit harder on hot coals!      | Giờ chạm! Hạt dẻ trên than nóng đánh đau hơn!    |
-| 5   | `curtain`: an ice shard is in the air       | stops               | Ice shot coming! Tap for a wall of fire!         | Băng bay tới kìa! Chạm để dựng tường lửa!        |
-| 6   | `dash`: Frost Bloom under you, 0.3 s left   | stops               | The ice is about to freeze you! Tap to dash out! | Băng sắp đóng cứng bạn rồi! Chạm để lướt ra!     |
-| 7   | `ultimate`: the meter is filled for you     | stops               | Your ultimate is full! Tap for a chestnut storm! | Tuyệt chiêu đầy rồi! Chạm để gọi bão hạt dẻ!     |
-| 8   | `finish`: nothing lit                       | runs                | Your turn! Use everything you know!              | Tới lượt bạn! Xài hết chiêu vừa học nha!         |
+| #   | Step                                        | Time                | English (touch)                                                   | Tiếng Việt                                             |
+| --- | ------------------------------------------- | ------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ |
+| 1   | `move`: a gold light to the left            | runs                | Slide your thumb here. Walk to the gold light!                    | Trượt ngón cái ở đây. Đi tới vùng sáng vàng nha!       |
+| 2   | `attack`: Glacelle walks in                 | stops until pressed | Hold this button! Throw lots of fire!                             | Giữ nút này! Ném thật nhiều lửa!                       |
+| 3   | `coals`: Hot Coals                          | stops               | Tap! Heat the floor under Glacelle!                               | Chạm! Làm nóng sàn dưới chân Glacelle!                 |
+| 4   | `mortar`: Chestnut Mortar, on the hot floor | stops               | Now tap! Chestnuts hit harder on hot coals!                       | Giờ chạm! Hạt dẻ trên than nóng đánh đau hơn!          |
+| 5   | `curtain`: an ice shard is in the air       | stops               | Ice shot coming! Tap for a wall of fire!                          | Băng bay tới kìa! Chạm để dựng tường lửa!              |
+|     | the curtain burns                           | runs                | The wall of fire stops every shot!                                | Tường lửa chặn hết đạn băng luôn!                      |
+| 6   | `dash`: Frost Bloom under you, 0.3 s left   | stops               | The ice is about to freeze you! Slide along the arrow, then dash! | Băng sắp đóng cứng bạn rồi! Kéo theo mũi tên rồi lướt! |
+|     | the joystick is held that way               | stops               | Keep holding! Now tap Dash!                                       | Giữ nguyên nha! Giờ chạm Lướt!                         |
+| 7   | `ultimate`: the meter is filled for you     | stops               | Your ultimate is full! Tap for a chestnut storm!                  | Tuyệt chiêu đầy rồi! Chạm để gọi bão hạt dẻ!           |
+| 8   | `finish`: nothing lit                       | runs                | Your turn! Use everything you know!                               | Tới lượt bạn! Xài hết chiêu vừa học nha!               |
 
 Coals come before the Mortar because that is her combo: toast, then chestnut.
 On keys and controllers the line names the player's own key ("Press E!").
@@ -143,6 +149,20 @@ How to play has it.
   the next one.
 - **Only the lit control answers** while time stands still, and it aims at
   Glacelle for a player who just taps.
+- **The curtain is seen to work** (owner, 1 Jan 2027: let her go on shooting,
+  to see the skill better). Once it is up Glacelle throws at it every 0.6 s,
+  with no stop and no other note, and the next step waits until four shots
+  have died on it (4 s at most). Nothing hurts the player meanwhile, wherever
+  they walk.
+- **The dash is taught with the joystick**, as in a real fight (owner, the
+  same day). Both are lit, the paw slides the joystick's knob the way out,
+  and a gold arrow on the ground ends where the dash lands. The server picks
+  the way from where the player, the walls and Glacelle are (`way-out.ts`):
+  straight ways first, away from her. Any way that leaves the ice will do.
+  With the joystick at rest the game's dash goes where the fighter faces, so
+  a dash with no way out held is told once more; the next one is carried out
+  the way shown. On keys the line names the key to hold (D, or an arrow) and
+  the dash's.
 - **Nobody loses.** The player's health has a floor; Glacelle can't be beaten
   before `finish`, and has her own script, not a bot level.
 - **Nobody is stuck.** After a few seconds without the press the line's second

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { TRAINING_STEPS } from "../../packages/shared/src/training";
+import { TRAINING_STEPS, wayMove } from "../../packages/shared/src/training";
 import {
   controlOf,
   fingers,
@@ -9,16 +9,22 @@ import {
   hostTraining,
   lesson,
   middle,
+  newAccount,
   newPlayer,
   pressStep,
   startTraining,
   untilStop,
   walkToTheSpot,
+  wayShown,
 } from "../../tests/visual/training-play";
+import { newGuest } from "../../tests/visual/new-guest";
 import { recordSound } from "./clip-sound";
 
 const OUT = process.env.LOOK_OUT ?? "test-results/training-look/clips";
 const LAST = TRAINING_STEPS.length - 1;
+const DASH = TRAINING_STEPS.findIndex((s) => s.id === "dash");
+const STICK = "#mobile-controls .joystick";
+type Hand = Awaited<ReturnType<typeof fingers>>;
 /** A new player reads the line before they press (ms). */
 const READS = 1400;
 
@@ -82,20 +88,49 @@ test.beforeEach(async ({ page }) => {
 });
 test.use(phone);
 
-test("the whole training, by touch", async ({ page }) => {
-  await newPlayer(page);
-  await hostTraining(page);
-  const save = await record(page, `training-${lang}`);
-  await page.waitForTimeout(1200);
-  await page.locator("#lobby-play").tap();
+/** A slide of the joystick to the way out, as a thumb does it, then the dash. */
+async function slideAndDash(page: Page, hand: Hand) {
+  const stick = await middle(page, STICK),
+    { dx, dy } = wayMove((await wayShown(page)).dir);
+  await hand.down(stick, 2);
+  for (let i = 1; i <= 12; i++)
+    await hand.move({ x: stick.x + dx * 4 * i, y: stick.y + dy * 4 * i }, 2);
+  await page.waitForTimeout(READS);
+  await hand.down(await middle(page, controlOf(DASH)));
+  await hand.up();
+  await page.waitForTimeout(500);
+  await hand.up(2);
+}
+
+test("a new player's whole way in, by touch", async ({ page }) => {
+  test.setTimeout(600_000);
+  await page.addInitScript(() => {
+    localStorage.setItem("ea-graphics", "high");
+    localStorage.setItem("ea-hub-scene", "lobby");
+  });
+  await newAccount(page, { tour: true });
+  const look = () => page.waitForTimeout(1200);
+  let save: Awaited<ReturnType<typeof record>> | undefined,
+    began = 0;
+  const { modal } = await newGuest(page, false, async () => {
+    if (!save) began = Date.now();
+    save ??= await record(page, `training-${lang}`);
+    await look();
+  });
+  await page.waitForTimeout(READS);
+  await modal.locator("[data-ui-cancel]").tap();
   await startTraining(page);
   await page.waitForTimeout(READS);
   const hand = await fingers(page);
   await walkToTheSpot(page, hand);
   for (let step = 1; step < LAST; step++) {
     await untilStop(page, step);
-    await page.waitForTimeout(READS);
-    await pressStep(page, hand, step);
+    const { id } = TRAINING_STEPS[step];
+    console.log(`${id} at ${((Date.now() - began) / 1000).toFixed(1)} s`);
+    // (Long enough to see the paw slide the joystick.)
+    await page.waitForTimeout(step === DASH ? READS * 2 : READS);
+    if (step === DASH) await slideAndDash(page, hand);
+    else await pressStep(page, hand, step);
   }
   // Everything she has just learned, then the basic attack to the end.
   for (const step of [2, 3, 4, 1]) {
@@ -110,7 +145,10 @@ test("the whole training, by touch", async ({ page }) => {
   await page.locator(".rx-foot .is-primary").tap();
   await expect(page.locator(".roster-room")).not.toHaveCount(0);
   await page.waitForTimeout(2500);
-  await save();
+  await page.locator(".roster-room .ui-close").first().tap();
+  await expect(page.locator(".hub-tour")).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(3000);
+  await save!();
 });
 
 test("the skip", async ({ page }) => {

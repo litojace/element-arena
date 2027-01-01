@@ -1,5 +1,6 @@
 import { playerLevel } from "../../../../packages/shared/src/journey";
 import {
+  connected,
   myId,
   reducedMotion,
   setTour,
@@ -38,6 +39,7 @@ import { t } from "../i18n";
 import { hubScene, lobby, screenInFront, setHubScene } from "../lobby/hub";
 import { lobbyAction, lobbyPlay, playModes } from "../lobby/menu";
 import {
+  firstBattleAhead,
   startTraining,
   trainingDue,
   trainingOwed,
@@ -129,68 +131,73 @@ export function helpGo(to: HelpGo) {
   if (to === "controls") return showControls();
   lobbyAction(to);
 }
+/** The Lobby lays itself out first, and glides in (ms). */
+const SETTLE_MS = 900;
+/** Nothing is over the Lobby. (A new guest answers their guest pass warning
+ *  first; the rest follows: owner, 22 Nov 2026, it opened over the warning.) */
+const nothingOverLobby = () =>
+  !!lobby &&
+  !myId &&
+  !$<HTMLDialogElement>("dialog").open &&
+  !screenInFront() &&
+  !document.querySelector("[data-ui-confirm]") &&
+  !accountsUI()?.guestWarningPending;
+/** `show`, once the Lobby is there and if nothing came over it. */
+function onTheLobby(show: () => void, wait = SETTLE_MS) {
+  if (hubScene !== "lobby") setHubScene("lobby");
+  clearTimeout(tourTimer);
+  setTourTimer(
+    setTimeout(() => {
+      setTourTimer(undefined);
+      if (nothingOverLobby()) show();
+    }, wait),
+  );
+}
 /** Start it now (replay), or when it is due for a new account. */
 export function startTour(replay = false) {
   const account = accountsUI()?.account?.id;
   if (!account || tour?.open) return;
-  if (hubScene !== "lobby") setHubScene("lobby");
-  // The Lobby lays itself out first (and glides in); then the tour.
-  clearTimeout(tourTimer);
-  setTourTimer(
-    setTimeout(
-      () => {
-        setTourTimer(undefined);
-        // A new guest answers their guest pass warning first; the tour
-        // follows (owner, 22 Nov 2026: it opened over the warning).
-        if (
-          !lobby ||
-          myId ||
-          $<HTMLDialogElement>("dialog").open ||
-          screenInFront() ||
-          document.querySelector("[data-ui-confirm]") ||
-          accountsUI()?.guestWarningPending
-        )
-          return;
-        setTour(
-          runTour({
-            reduced: reducedMotion,
-            onEnd: (result, reached) => {
-              setTour(undefined);
-              saveTour(account, result);
-              // Kept with the account too (another device won't show it), and
-              // counted for the new-player funnel (docs/player-funnel.md).
-              const end: TourEnd = {
-                result,
-                reached,
-                steps: TOUR_STEPS.length,
-                replay,
-              };
-              accountsUI()
-                .api("/api/account/tour", end)
-                .catch(() => {
-                  /* Kept on this device; the account learns next time. */
-                });
-              // Seen or skipped, a new player's first battle comes next.
-              if (!replay) void playFirstBattle();
-            },
-          }),
-        );
-      },
-      replay ? 250 : 900,
-    ),
+  onTheLobby(
+    () =>
+      setTour(
+        runTour({
+          reduced: reducedMotion,
+          onEnd: (result, reached) => {
+            setTour(undefined);
+            saveTour(account, result);
+            // Kept with the account too (another device won't show it), and
+            // counted for the new-player funnel (docs/player-funnel.md).
+            const end: TourEnd = {
+              result,
+              reached,
+              steps: TOUR_STEPS.length,
+              replay,
+            };
+            accountsUI()
+              .api("/api/account/tour", end)
+              .catch(() => {
+                /* Kept on this device; the account learns next time. */
+              });
+          },
+        }),
+      ),
+    replay ? 250 : SETTLE_MS,
   );
 }
-/** A new account's first Lobby: the tour and then the training match (the
- *  owner's order), or with `true` the training first and the tour after it. */
-const TRAINING_BEFORE_TOUR: boolean = false;
-/** The training match, if it is owed and no friend is waiting. */
+/** A new player's first battle is the training, and the tour comes after it
+ *  (owner, 1 Jan 2027: "Tập trước"); with a friend, the friend comes first. */
 async function playFirstBattle() {
-  if (!(await trainingOwed()) || myId || (party?.members.length ?? 0) > 1)
-    return false;
+  const owed = await trainingOwed();
+  if (!nothingOverLobby()) return;
+  if (!owed) return firstBattleAhead() ? undefined : startTour();
+  if ((party?.members.length ?? 0) > 1) return startTour();
+  // (Connected, the Lobby asks again.)
+  if (!connected) return;
   await startTraining();
-  return true;
+  // It couldn't be opened: PLAY tries again, and the Lobby is explained.
+  if (!myId) startTour();
 }
-/** A new account's first Lobby: the tour, once. */
+/** A new account's first Lobby: the training match, then the tour, once. */
 export function maybeStartTour() {
   const account = accountsUI()?.account?.id;
   if (!account || tour?.open || tourTimer !== undefined) return;
@@ -218,7 +225,6 @@ export function maybeStartTour() {
     return;
   }
   if (!tourAsked.answered) return;
-  if (TRAINING_BEFORE_TOUR)
-    void playFirstBattle().then((plays) => plays || startTour());
+  if (firstBattleAhead()) onTheLobby(() => void playFirstBattle());
   else startTour();
 }

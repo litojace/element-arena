@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { leadsOut, TRAINING_STEPS } from "../../packages/shared/src/training";
 import { exposeBattleGame, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { newGuest } from "./new-guest";
 import {
   controlOf,
   blocked,
@@ -14,6 +15,7 @@ import {
   lesson,
   letStickGo,
   middle,
+  newAccount,
   newPlayer,
   pressStep,
   pushStick,
@@ -523,15 +525,101 @@ test("what comes up on the Lobby by itself waits for the training and the fighte
   await later.context().close();
 });
 
-test("skipping the Lobby tour leads straight into the training", async ({
+const tour = (page: Page) => page.locator(".hub-tour");
+/** The Lobby tour is not up now, nor in the next moment. */
+async function noTour(page: Page) {
+  await page.waitForTimeout(1600);
+  await expect(tour(page)).toHaveCount(0);
+}
+for (const how of ["skipped", "done"] as const)
+  test(`a new account goes straight into the training, and the Lobby tour comes once it is ${how}`, async ({
+    browser,
+  }, info) => {
+    const page = await phone(browser, PHONES[0]);
+    await newPlayer(page, { tour: true, from: how === "done" ? LAST : 0 });
+    // Nothing is pressed: the Lobby opens it.
+    await startTraining(page);
+    await expect(tour(page)).toHaveCount(0);
+    if (how === "done") {
+      const hand = await fingers(page);
+      await hand.down(await middle(page, controlOf(1)));
+      await finished(page);
+      await hand.up();
+      await expect(page.locator(".rx")).toBeVisible();
+      await noTour(page);
+      await page.locator(".rx-foot .is-primary").tap();
+    } else {
+      await page.locator("[data-training-skip]").tap();
+      await page.locator("[data-ui-confirm-ok]").tap();
+    }
+    // First the fighter, with nothing on top, then the tour.
+    await expect(page.locator(".roster-room")).toBeVisible();
+    await noTour(page);
+    await page.locator(".roster-room .ui-close").first().tap();
+    await expect(tour(page)).toBeVisible({ timeout: 15_000 });
+    await snap(page, info, `training-then-tour-${how}`);
+    await page.locator("[data-tour=skip]").tap();
+    await noTour(page);
+    // Neither comes a second time.
+    expect(await lesson(page)).toBeUndefined();
+    expect(
+      await page.evaluate(() => [
+        (window as any).__trainingEnds.map((end: any) => end.result),
+        (window as any).__tourEnds.length,
+      ]),
+    ).toEqual([[how], 1]);
+    await page.context().close();
+  });
+
+test("a new guest's Got it leads straight into the training, never over the warning", async ({
+  browser,
+}) => {
+  const page = await phone(browser, PHONES[2]);
+  await newAccount(page, { tour: true });
+  const { modal } = await newGuest(page);
+  await page.waitForTimeout(2500);
+  expect(await lesson(page)).toBeUndefined();
+  await modal.locator("[data-ui-cancel]").tap();
+  await startTraining(page);
+  await expect(tour(page)).toHaveCount(0);
+  await page.context().close();
+});
+
+test("with a friend in the party the tour comes, and the training waits for PLAY", async ({
   browser,
 }) => {
   const page = await phone(browser, PHONES[0]);
+  await page.addInitScript(() => {
+    const w = window as any;
+    const soon = setInterval(() => {
+      if (!document.querySelector("#lobby-play")) return;
+      clearInterval(soon);
+      const me = "11111111-1111-4111-8111-111111111111";
+      w.__sock.fire("party", {
+        code: "PARTY2",
+        leader: me,
+        members: [
+          { id: me, name: "tester", character: "voltkit" },
+          { id: me.replaceAll("1", "2"), name: "Pal", character: "tidefin" },
+        ],
+      });
+    }, 50);
+  });
   await newPlayer(page, { tour: true });
-  await hostTraining(page);
-  await expect(page.locator(".hub-tour")).toBeVisible({ timeout: 15_000 });
-  await page.locator("[data-tour=skip]").tap();
-  await startTraining(page);
-  await expect.poll(() => stepNow(page)).toBe(0);
+  await expect(tour(page)).toBeVisible({ timeout: 15_000 });
+  expect(await lesson(page)).toBeUndefined();
+  await page.context().close();
+});
+
+test("when the training can't be opened the tour comes all the same", async ({
+  browser,
+}) => {
+  const page = await phone(browser, PHONES[0]);
+  await page.addInitScript(
+    () =>
+      ((window as any).__reply = () => ({ ok: false, error: "Server full" })),
+  );
+  await newPlayer(page, { tour: true, hosted: false });
+  await expect(tour(page)).toBeVisible({ timeout: 15_000 });
   await page.context().close();
 });

@@ -6,29 +6,38 @@ import {
   type WayOut,
 } from "../../packages/shared/src/training";
 import { openHub, skipTour } from "./helpers";
+import { levelOne } from "./new-guest";
 
-/** A new account whose first battle is the training, on the Lobby. */
-export async function newPlayer(page: Page, { tour = false } = {}) {
+/** A new account whose first battle is the training. With the Lobby tour
+ *  still to come (`tour`) the training opens by itself, at the step `from`;
+ *  otherwise PLAY opens it, once it is hosted. */
+export async function newAccount(
+  page: Page,
+  { tour = false, from = 0, hosted = true } = {},
+) {
   if (!tour) await skipTour(page);
+  else if (hosted)
+    await page.addInitScript((step) => {
+      const at = "/training-room.ts";
+      // (Nothing to host on the empty page before the game's.)
+      import(/* @vite-ignore */ at).then(
+        (room) => room.hostTraining(step),
+        () => {},
+      );
+    }, from);
+  await levelOne(page);
   await page.addInitScript(() => {
     const w = window as any;
-    w.__economyPatch = {
-      journey: {
-        xp: 0,
-        recent: [],
-        season: {
-          id: "2026-10",
-          xp: 0,
-          week: "2026-W43",
-          goals: {},
-          completed: [],
-        },
-        unlocked: [],
-      },
-    };
     w.__accountPatch = { title: null, titleColor: null };
     w.__training ??= { result: null, due: true };
   });
+}
+/** The same, on the Lobby. */
+export async function newPlayer(
+  page: Page,
+  how: Parameters<typeof newAccount>[1] = {},
+) {
+  await newAccount(page, how);
   return openHub(page);
 }
 export const hostTraining = (page: Page, from = 0) =>
