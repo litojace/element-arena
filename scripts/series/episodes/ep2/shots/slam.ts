@@ -189,7 +189,7 @@ const slam: KitchenShot = {
         covers: flourLies(flour, {
           floor: floorMarks(flour),
           // (Where the box was thrown up, its place is bare.)
-          ...pushedOver(pushTrack, PUSHED[33], hit > 0),
+          ...pushedOver(pushTrack, PUSHED[33], { gone: hit > 0 }),
         }),
         dusted: 0.9,
       },

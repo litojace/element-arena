@@ -1,33 +1,30 @@
 [
   {
     "scene": 1,
-    "commit": "e78539fa9097a414f8d0509d2760cf4b24ef5e9c",
+    "commit": "53f983adde1bb92f55daea50a6a5fb203c7bfbe5",
     "video": "scene-01.mp4",
     "frames": 509,
     "plan": "ad86cd88a257772c",
-    "sha256": "7e0978018dae74142294869085bb90d2d35abec448652cf38a090965eb9a1df5",
-    "yes": "2026-12-31",
-    "opened": [4, 5, 6]
+    "sha256": "de35797e946240cedfcd8c4f4d715e49eed72a67f981f814e9d1ba7a0ef83c31",
+    "yes": "2027-01-01"
   },
   {
     "scene": 2,
-    "commit": "db1f7fb305f4ffc55acbe280fe3c5c0ee7471df6",
+    "commit": "53f983adde1bb92f55daea50a6a5fb203c7bfbe5",
     "video": "scene-02.mp4",
     "frames": 608,
     "plan": "3e53a1c37392b590",
-    "sha256": "b4ddb62c3f0eac09d48ac4be9eef8da9b804916506191461d802a7402d142da4",
-    "yes": "2026-12-31",
-    "opened": [13, 14]
+    "sha256": "94c14ea870f5c8d4487e96e162393d9df9fbc42067deb23d60142ef7c5abc69a",
+    "yes": "2027-01-01"
   },
   {
     "scene": 3,
-    "commit": "80eba855ed540ef65457e99a8edab5147e6ee7b1",
+    "commit": "53f983adde1bb92f55daea50a6a5fb203c7bfbe5",
     "video": "scene-03.mp4",
     "frames": 463,
     "plan": "3930c78ab95029d0",
-    "sha256": "c923ed158ae3e6f395faad6cb368ff1dd299548e8d59a878054327055c4b752c",
-    "yes": "2026-12-31",
-    "opened": [15, 16, 17, 20]
+    "sha256": "ff4209130225c62372ba9344276f80b5233ff40946706d3b4970a0873b770f4c",
+    "yes": "2027-01-01"
   },
   {
     "scene": 4,
@@ -40,13 +37,12 @@
   },
   {
     "scene": 5,
-    "commit": "8d05982dc3d0ddc09b1f231f88bbc76537d19bad",
+    "commit": "53f983adde1bb92f55daea50a6a5fb203c7bfbe5",
     "video": "scene-05.mp4",
     "frames": 442,
     "plan": "43d059471da00b58",
-    "sha256": "35e0aa66aa1768b0da3a2432aed8bc7aabb789723582ae75460d51888b254f60",
-    "yes": "2026-12-31",
-    "opened": [27, 29, 30, 31]
+    "sha256": "77d29fa3914c07747fe76efeba0aee1ee4b320365aa09ddfb84f61caed99dd00",
+    "yes": "2027-01-01"
   },
   {
     "scene": 6,
@@ -55,7 +51,8 @@
     "frames": 437,
     "plan": "3243862d6cdbea34",
     "sha256": "b06a8a42b55d6571678546ba1d490e4467f932d4a93aa6eb3594cadb672776fd",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [36, 37, 39]
   },
   {
     "scene": 7,
@@ -64,17 +61,18 @@
     "frames": 353,
     "plan": "69180f2db6607796",
     "sha256": "63870f00f9192062fdb23414e7322d78bc649f74f863e2ef410a15618babcc73",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [40, 41, 42.5, 43]
   },
   {
     "scene": 8,
-    "commit": "bfc2df08345ff924fdf6e54088f6006aac87c151",
+    "commit": "53f983adde1bb92f55daea50a6a5fb203c7bfbe5",
     "video": "scene-08.mp4",
     "frames": 463,
     "plan": "f1a9c57c70e2e1ef",
-    "sha256": "d99620e3e3fb2c0905db83fc6d406721dab43b84f189a07cd5b31d20632b7450",
-    "yes": "2026-12-30",
-    "opened": [44, 45, 46, 47]
+    "sha256": "8ab9ecf0991be4d9ee878fc3414b4a40dc4ccc795d5de9e032151341f5f52bf0",
+    "yes": "2027-01-01",
+    "opened": [44, 47]
   },
   {
     "scene": 9,
@@ -83,7 +81,8 @@
     "frames": 442,
     "plan": "aa6dfa6ab3e93394",
     "sha256": "4fbc555761071e5581119ba5231d6892fc97fe0120d1644cfe03e2653dbd31e7",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [49, 50, 51]
   },
   {
     "scene": 10,
@@ -92,7 +91,8 @@
     "frames": 429,
     "plan": "98ce5bcaf68fe9a4",
     "sha256": "4fc7b0cc8dba26cdfad3123d4bfc0eacfb69bdb7c1d4f43260e5bbbf04a46275",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [53, 55]
   },
   {
     "scene": 11,
@@ -101,7 +101,8 @@
     "frames": 483,
     "plan": "23bd0ce8892ee941",
     "sha256": "c381fb5c6418248eb3dfeefec58c8e7d61a928b4ac1b0b5a67aad64b9560d209",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [58, 59, 60, 61]
   },
   {
     "scene": 12,
@@ -110,6 +111,7 @@
     "frames": 368,
     "plan": "5777cb7924b7ae85",
     "sha256": "5d9a7d5c299092cdeb845793a948b92c6277fecb7a653a54bef31feb75263785",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [63, 64]
   }
 ]

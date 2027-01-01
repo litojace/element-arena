@@ -369,9 +369,16 @@ export interface Covers {
   cupboards?: readonly Surface[];
   floor?: readonly Surface[];
   bench?: readonly Surface[];
+  /** Hanging over the bench's front edge. */
+  benchEdge?: readonly Surface[];
   /** Before the bench's front, on the floor. */
   beforeBench?: readonly Surface[];
 }
+/** What hangs over the bench's edge shows where its front is seen; from hardly
+ *  before it, along the bench, that would be edge on. */
+const FRONT_SEEN_FROM = BENCH.front + 2;
+export const seesBenchFront = ({ looks, eye }: Lens) =>
+  looks === "wall" || eye.y > FRONT_SEEN_FROM;
 /** Hit and swelling, burst already while the rest is still clean, or left out
  *  where no more than a scrap of it would show. */
 export type SackState = Swelling | "burst" | "unseen";
@@ -566,7 +573,8 @@ export async function paintKitchen(look = SWEET) {
       ...(lens.eye.x > BENCH.right
         ? [surface(flat.benchEnd, facingDoor(BENCH.right, benchY, edge))]
         : []),
-      // (Swept up against its front: from along the bench, seen edge on.)
+      ...(seesBenchFront(lens) ? (covers?.benchEdge ?? []) : []),
+      // (Swept up against its front: from over it, that is flat on the floor.)
       ...(lens.looks === "wall" ? (covers?.beforeBench ?? []) : []),
     ];
   }
