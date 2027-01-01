@@ -48,7 +48,10 @@ def gate(p, name, x, y, w, h, seed):
         column(s, p, a, front - 7, 9, spring + 2, 5.2, gold())
     s.use(cap(p)).round(middle, front - deep / 2, [(0, high - 2), (9, high - 2), (7, high + 3), (0, high + 3)], n=18, close=False)
     standing(s.use(gold()), crescent_line(middle, high + 14, 11.5), front - deep / 2 + 1, front - deep / 2 - 1)
-    standing(s.use(glass(p, True)), star_line(middle + 5.2, high + 16, 4.2), front - deep / 2 + 1, front - deep / 2 - 1)
+    # A star of rose glass hangs from the upper horn by a gold thread.
+    horn, star = middle + 4.0, high + 15.2
+    s.use(gold()).rod([(horn, front - deep / 2, high + 24.2), (horn, front - deep / 2, star + 3.4)], 0.7, 6)
+    standing(s.use(glass(p, True)), star_line(horn, star, 4.2), front - deep / 2 + 1, front - deep / 2 - 1)
     return s.done()
 
 
