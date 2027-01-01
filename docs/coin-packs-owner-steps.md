@@ -67,7 +67,8 @@ là trang của cả app, đổi ở đó là gỡ game khỏi các nước ấy
     tin thì mở lại gói đó xem mục nào còn trống.
 
 **Để trống, đừng đụng:** mục **Image** (hình quảng cáo gói trên App Store),
-**Tax Category**, và mọi thứ trong gói **Founder Pack**.
+**Tax Category**, và mọi thứ trong gói **Founder Pack** (chỉ đổi phần mô tả, ở
+phần 3, khi tới lúc).
 
 ## Phần 2. Gửi duyệt cùng bản 2.0
 
@@ -93,6 +94,31 @@ gửi lời nhắn của Apple cho Claude.
 lại và hỏi Claude trước khi bấm Save. Câu trả lời cho Liên minh châu Âu bị khoá
 12 tháng.
 
+## Phần 3. Gói Sáng Lập: đổi mô tả thành 12.000 xu
+
+Giá, tên và Product ID giữ nguyên. Chỉ làm **sau khi bản 2.0 đã lên máy chủ**
+(bước 1 của trang [ngày ra mắt](coin-packs-launch-day.md)): từ lúc đó người mua
+mới nhận 12.000 xu, và không ai đọc 12.000 mà chỉ nhận 6.000.
+
+1. Cột bên trái, bấm **In-App Purchases**, mở **Founder Pack**.
+2. Ở mục **App Store**, phần **Localization**, mở **English (U.S.)**.
+3. Thay **Description** bằng dòng dưới đây, rồi lưu lại. Vừa đúng 45 ký tự, mức
+   tối đa của Apple.
+
+   ```founder-description
+   12,000 coins, a Founder frame, aura and title
+   ```
+
+4. Ở mục **Review Information**, thay hình bằng
+   [founder-iap-2868x1320.png](founder/iap-review/founder-iap-2868x1320.png) nếu
+   Apple cho đổi. Không đổi được thì bỏ qua.
+5. Apple phải duyệt mô tả mới. Nếu thấy nút **Add for Review** thì bấm, chọn
+   lượt gửi của bản 2.0; khi đó phần 2 có **7 món** thay vì 6. Không thấy nút đó
+   thì dừng lại và hỏi Claude.
+
+Trong lúc chờ, App Store vẫn hiện mô tả cũ (6.000 xu). Người mua nhận nhiều hơn
+chữ họ đọc, không bao giờ ít hơn.
+
 ## Chữ để copy
 
 ### Gói 1: $1.99
@@ -100,7 +126,7 @@ lại và hỏi Claude trước khi bấm Save. Câu trả lời cho Liên minh 
 Reference Name
 
 ```reference
-Coins 1: 1,100
+Coins 1: 2,200
 ```
 
 Product ID
@@ -114,21 +140,21 @@ Giá: **$1.99** (United States)
 Display Name
 
 ```name
-1,100 Coins
+2,200 Coins
 ```
 
 Description
 
 ```description
-1,100 coins to spend in the in-game Shop.
+2,200 coins to spend in the in-game Shop.
 ```
 
 Review Notes
 
 ```notes
-Consumable: 1,100 in-game coins, added to the player's game account. It can be bought more than once.
+Consumable: 2,200 in-game coins, added to the player's game account. It can be bought more than once.
 Where: log in with the demo account from this version's App Review notes, then in the Lobby tap Shop, then the last tab, Coins. The screenshot shows all five packs.
-The tile shows 1,100 coins, which is what arrives. Nothing is random, and coins never expire.
+The tile shows 2,200 coins, which is what arrives. Nothing is random, and coins never expire.
 Guests are asked to save their account first. In the sandbox an account is credited for up to 10 packs a day.
 ```
 
@@ -137,7 +163,7 @@ Guests are asked to save their account first. In the sandbox an account is credi
 Reference Name
 
 ```reference
-Coins 2: 2,900
+Coins 2: 5,800
 ```
 
 Product ID
@@ -151,21 +177,21 @@ Giá: **$4.99** (United States)
 Display Name
 
 ```name
-2,900 Coins
+5,800 Coins
 ```
 
 Description
 
 ```description
-2,900 coins to spend in the in-game Shop.
+5,800 coins to spend in the in-game Shop.
 ```
 
 Review Notes
 
 ```notes
-Consumable: 2,900 in-game coins, added to the player's game account. It can be bought more than once.
+Consumable: 5,800 in-game coins, added to the player's game account. It can be bought more than once.
 Where: log in with the demo account from this version's App Review notes, then in the Lobby tap Shop, then the last tab, Coins. The screenshot shows all five packs.
-The tile shows 2,750 coins and a +150 bonus: 2,900 together, which is what arrives. The bonus is a permanent part of the pack, not a limited offer. Nothing is random, and coins never expire.
+The tile shows 5,500 coins and a +300 bonus: 5,800 together, which is what arrives. The bonus is a permanent part of the pack, not a limited offer. Nothing is random, and coins never expire.
 Guests are asked to save their account first. In the sandbox an account is credited for up to 10 packs a day.
 ```
 
@@ -174,7 +200,7 @@ Guests are asked to save their account first. In the sandbox an account is credi
 Reference Name
 
 ```reference
-Coins 3: 6,000
+Coins 3: 12,000
 ```
 
 Product ID
@@ -188,21 +214,21 @@ Giá: **$9.99** (United States)
 Display Name
 
 ```name
-6,000 Coins
+12,000 Coins
 ```
 
 Description
 
 ```description
-6,000 coins to spend in the in-game Shop.
+12,000 coins to spend in the in-game Shop.
 ```
 
 Review Notes
 
 ```notes
-Consumable: 6,000 in-game coins, added to the player's game account. It can be bought more than once.
+Consumable: 12,000 in-game coins, added to the player's game account. It can be bought more than once.
 Where: log in with the demo account from this version's App Review notes, then in the Lobby tap Shop, then the last tab, Coins. The screenshot shows all five packs.
-The tile shows 5,500 coins and a +500 bonus: 6,000 together, which is what arrives. The bonus is a permanent part of the pack, not a limited offer. Nothing is random, and coins never expire.
+The tile shows 11,000 coins and a +1,000 bonus: 12,000 together, which is what arrives. The bonus is a permanent part of the pack, not a limited offer. Nothing is random, and coins never expire.
 Guests are asked to save their account first. In the sandbox an account is credited for up to 10 packs a day.
 ```
 
@@ -211,7 +237,7 @@ Guests are asked to save their account first. In the sandbox an account is credi
 Reference Name
 
 ```reference
-Coins 4: 14,000
+Coins 4: 28,000
 ```
 
 Product ID
@@ -225,21 +251,21 @@ Giá: **$19.99** (United States)
 Display Name
 
 ```name
-14,000 Coins
+28,000 Coins
 ```
 
 Description
 
 ```description
-14,000 coins to spend in the in-game Shop.
+28,000 coins to spend in the in-game Shop.
 ```
 
 Review Notes
 
 ```notes
-Consumable: 14,000 in-game coins, added to the player's game account. It can be bought more than once.
+Consumable: 28,000 in-game coins, added to the player's game account. It can be bought more than once.
 Where: log in with the demo account from this version's App Review notes, then in the Lobby tap Shop, then the last tab, Coins. The screenshot shows all five packs.
-The tile shows 11,000 coins and a +3,000 bonus: 14,000 together, which is what arrives. The bonus is a permanent part of the pack, not a limited offer. Nothing is random, and coins never expire.
+The tile shows 22,000 coins and a +6,000 bonus: 28,000 together, which is what arrives. The bonus is a permanent part of the pack, not a limited offer. Nothing is random, and coins never expire.
 Guests are asked to save their account first. In the sandbox an account is credited for up to 10 packs a day.
 ```
 
@@ -248,7 +274,7 @@ Guests are asked to save their account first. In the sandbox an account is credi
 Reference Name
 
 ```reference
-Coins 5: 40,000
+Coins 5: 80,000
 ```
 
 Product ID
@@ -262,21 +288,21 @@ Giá: **$49.99** (United States)
 Display Name
 
 ```name
-40,000 Coins
+80,000 Coins
 ```
 
 Description
 
 ```description
-40,000 coins to spend in the in-game Shop.
+80,000 coins to spend in the in-game Shop.
 ```
 
 Review Notes
 
 ```notes
-Consumable: 40,000 in-game coins, added to the player's game account. It can be bought more than once.
+Consumable: 80,000 in-game coins, added to the player's game account. It can be bought more than once.
 Where: log in with the demo account from this version's App Review notes, then in the Lobby tap Shop, then the last tab, Coins. The screenshot shows all five packs.
-The tile shows 27,500 coins and a +12,500 bonus: 40,000 together, which is what arrives. The bonus is a permanent part of the pack, not a limited offer. Nothing is random, and coins never expire.
+The tile shows 55,000 coins and a +25,000 bonus: 80,000 together, which is what arrives. The bonus is a permanent part of the pack, not a limited offer. Nothing is random, and coins never expire.
 Guests are asked to save their account first. In the sandbox an account is credited for up to 10 packs a day.
 ```
 
@@ -312,6 +338,7 @@ chọn luôn, và con số đúng là 141.
 | Chọn nước, 175 nước                                                                                  | [Set availability for In-App Purchases](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-availability-for-in-app-purchases/)                                    |
 | Đặt giá                                                                                              | [Set a price for an In-App Purchase](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-a-price-for-an-in-app-purchase/)                                          |
 | Tên nước, không có Liechtenstein                                                                     | [Start times by country or region](https://developer.apple.com/help/app-store-connect/reference/pricing-and-availability/app-store-pricing-and-availability-start-times-by-country-or-region) |
+| Đổi mô tả của gói đã duyệt phải duyệt lại; mô tả cũ vẫn hiện tới lúc đó (đọc ngày 1 Jan 2027)        | [In-App Purchase information](https://developer.apple.com/help/app-store-connect/reference/in-app-purchases-and-subscriptions/in-app-purchase-information)                                    |
 | Thời gian duyệt                                                                                      | [App Review](https://developer.apple.com/distribute/app-review/)                                                                                                                              |
 | Bảng câu hỏi Digital Goods and Services                                                              | [Trang hướng dẫn](https://developer.apple.com/help/app-store-connect/manage-app-information/complete-the-digital-goods-and-services-questionnaire/)                                           |
 

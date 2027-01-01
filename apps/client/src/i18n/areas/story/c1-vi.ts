@@ -267,6 +267,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t7":
     "Đứng trong vòng tròn tới khi cột ngân lên. Ở đây gõ cửa vậy đó.",
   "story.why.c1-t8": "Cragmuff ở trong đó một mình. Vào xem sao.",
+  "story.encore.c1-t8": "Cragmuff đánh đau hơn 33%.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "Dụ Cragmuff húc vào cột đá cho đuối sức. Khi Cragmuff ngừng đánh, bước vào vòng tròn.",
