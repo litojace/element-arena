@@ -11,7 +11,7 @@ const BIG_ECHO_FAR_OFF: ComicActor = {
   facing: "left",
   mood: "focus",
   echo: true,
-  spot: { x: 89, bottom: 27, height: 32 },
+  spot: { x: 89.5, bottom: 19.5, height: 33 },
 };
 
 export const CHAPTER_7_MARKS: Comic = {
@@ -356,8 +356,8 @@ export const CHAPTER_7_MARKS: Comic = {
           sounds: [
             {
               text: "SPROING",
-              x: 80,
-              bottom: 58,
+              x: 78,
+              bottom: 66,
               tilt: 8,
               size: "loud",
               at: 700,

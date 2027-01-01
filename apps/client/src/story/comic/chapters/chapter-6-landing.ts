@@ -37,7 +37,7 @@ const STRING_TIED: ComicProp = {
 /** The rest of the string, on the stones by Pyranda's paws. Puff brings it. */
 const COIL_AT_ITS_FEET: ComicProp = {
   picture: "festival-coil",
-  spot: { x: 49, bottom: 10.5, height: 11 },
+  spot: { x: 49, bottom: 12, height: 11 },
   front: true,
 };
 
@@ -47,7 +47,7 @@ const PUFF_WITH_THE_COIL: ComicActor = {
   pose: "idle",
   facing: "left",
   mood: "happy",
-  spot: { x: 57.5, bottom: 11, height: 20 },
+  spot: { x: 57.5, bottom: 14, height: 20 },
 };
 /** How far off to the side the two come in from, percent of the panel. */
 const PUFF_FROM = 45;
