@@ -1,9 +1,9 @@
 """The dash track: a rubber lane with its lines, its start and its lane
 numbers painted on, in a concrete edging."""
+import json
 import os
 
 import plazakit  # noqa: F401
-import bpy
 import kit
 import numpy as np
 from game_view import place
@@ -12,7 +12,10 @@ from kinds import LITTLE
 from . import palette as P
 from .ovals import band
 
-NUMBERS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../apps/client/public/assets/fonts/anton-latin-400-normal.woff2")
+# The outlines of 1, 2 and 3 in the game's own capitals (Anton), one unit high:
+# no font is loaded for three digits.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lane-numbers.json")) as f:
+    NUMBERS = json.load(f)
 NUMBER = 0.38   # how high a lane's number stands, in the game's 100 px
 WEAR = 6   # steps from the rubber's own tone to its palest
 
@@ -76,10 +79,7 @@ def marking():
 
 def number(n, x, y):
     """A lane's number in the game's own capitals, painted on the rubber."""
-    curve = bpy.data.curves.new(f"lane {n}", "FONT")
-    curve.body, curve.font = str(n), bpy.data.fonts.load(NUMBERS, check_existing=True)
-    curve.align_x, curve.align_y, curve.size = "CENTER", "CENTER", NUMBER
-    me = bpy.data.meshes.new_from_object(bpy.data.objects.new("lane number", curve))
-    me.materials.clear()
-    me.materials.append(marking())
-    kit.stand(me, [float(v) for v in place(x, y, 3.0)], (1, 1 / 0.65, 1), index=LITTLE)
+    s = kit.Shape(f"lane {n}").use(marking())
+    ring = NUMBERS[str(n)]
+    s.add([(px * NUMBER, py * NUMBER, 0) for px, py in ring], [tuple(range(len(ring)))])
+    kit.stand(s.mesh(), [float(v) for v in place(x, y, 3.0)], (1, 1 / 0.65, 1), index=LITTLE)
