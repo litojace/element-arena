@@ -48,12 +48,6 @@ export interface Tornado {
   alpha?: number;
   depth: number;
   seed: number;
-  /** What winds round it. It takes the place of the stones, as far as it is
-   * there (0 to 1): else neither could be read. */
-  winds?: {
-    there: number;
-    draw: (f: Funnel, half: "behind" | "before") => void;
-  };
 }
 
 /** How flat a ring round it looks from where one sees it. */
@@ -62,6 +56,12 @@ const TILT = 0.3;
 const LAGS = { each: 0.0011, most: 0.42 };
 /** Its end, off the floor, is drawn out to a point this long (px). */
 const POINT = 150;
+
+/** Half a funnel's width at height h (px), as a share of its radius. */
+export const widthAt = (shape: TornadoShape, h: number) =>
+  shape.waist +
+  (shape.crown - shape.waist) * smoothstep(shape.waistAt, shape.crownAt, h) +
+  Math.exp(-h / 20) * (shape.foot - shape.waist);
 
 /** The funnel as it is this frame: its middle and half its width, by height. */
 export class Funnel {
@@ -73,12 +73,8 @@ export class Funnel {
   }
   half(h: number) {
     const { shape, r, tip, pointed, wide = 1 } = this.t,
-      up = smoothstep(shape.waistAt, shape.crownAt, h),
-      flare = Math.exp(-h / 20) * (shape.foot - shape.waist),
-      whole = shape.waist + (shape.crown - shape.waist) * up + flare;
-    return (
-      r * wide * whole * (1 - pointed * (1 - smoothstep(tip, tip + POINT, h)))
-    );
+      whole = r * wide * widthAt(shape, h);
+    return whole * (1 - pointed * (1 - smoothstep(tip, tip + POINT, h)));
   }
   middle(h: number): Pt {
     const { foot, before, time, seed } = this.t,
@@ -194,15 +190,12 @@ export function fireTornado(fx: Fx, behind: G, before: G, t: Tornado) {
     { time, seed, tones, alpha = 1, depth } = t,
     tip = Math.max(0, t.tip);
   if (alpha <= 0.01 || f.high - tip < 20) return;
-  const room = alpha * (1 - (t.winds?.there ?? 0));
-  if (fx.lavish) stones(behind, f, false, room, alone);
-  t.winds?.draw(f, "behind");
+  if (fx.lavish) stones(behind, f, false, alpha, alone);
   fireWound(fx, {
     ...{ low: tip, high: f.high, time, seed, tones, alpha, depth },
     middle: (h) => f.middle(h),
     half: (h) => f.half(h),
     melts: MELTS,
   });
-  if (fx.lavish) stones(before, f, true, room, alone);
-  t.winds?.draw(f, "before");
+  if (fx.lavish) stones(before, f, true, alpha, alone);
 }

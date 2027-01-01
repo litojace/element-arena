@@ -28,9 +28,9 @@ import { viewTop } from "./view-top";
 
 /**
  * Cindrake · Sunfire Pillar: "A pillar of fire that follows your aim." A sun
- * carved in the floor lights ray by ray; a tornado of fire slams down on it, a
- * drake of fire winds up round it, and the floor under it melts. When it is
- * spent it unwinds into the sky, and the lava crusts over.
+ * carved in the floor lights ray by ray; a tornado of fire slams down on it and
+ * the floor under it melts. When it is spent it unwinds into the sky, and the
+ * lava crusts over.
  *
  * What players must read is in `fx.essential`, at the zone's own radius: the
  * edge of the floor it burns, and the sun filling before it lands.

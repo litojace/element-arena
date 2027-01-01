@@ -1,7 +1,6 @@
 /** Cindrake's skills, each as its fight draws it (skill-fx/cindrake). */
-import { fireDrake, windingUp } from "../ultimate-fx/fire-drake";
+import { HEAVY, widthAt } from "../ultimate-fx/fire-tornado";
 import { egg, sign } from "./emblems";
-import { fought } from "./fight-pen";
 import type { Thing } from "./kit";
 import {
   at,
@@ -12,6 +11,8 @@ import {
   lin,
   path,
   sky,
+  stroke,
+  within,
   type Point,
 } from "./paint";
 
@@ -179,21 +180,59 @@ const plate = (d: string) =>
 const LAVA =
   `<ellipse cx="32" cy="52" rx="25" ry="8.500" fill="${GOLD}" stroke="${EDGE}" stroke-width="1.8"/>` +
   `<ellipse cx="32" cy="52" rx="22" ry="6.800" fill="${lin([BODY, DEEP])}"/>`;
-/** The column of fire, down out of the sky and wide at its foot. */
-const PILLAR = blaze(
-  "M23 -4C21 6 25 12 23 22C22 30 17 35 14 41C13 38 12 37 11 36C9 44 11 54 32 56C53 54 55 44 53 37C52 39 51 40 50 41C47 35 42 31 42 22C42 13 45 6 42 -4Z",
-  "M27 -4C25 7 29 13 27 23C26 32 20 37 20 45C20 51 26 53 33 53C40 53 45 50 44 44C43 38 38 32 38 23C38 13 41 7 38 -4Z",
-  "M31 -4C30 7 32 14 31 23C30 33 25 38 26 45C27 49 30 50 33 50C37 50 39 47 38 43C37 38 35 32 35 23C35 13 36 7 35 -4Z",
-);
-/** Where the drake winds round the pillar. */
-const COILS = windingUp({
-  x: 0,
-  foot: 62,
-  top: -105,
-  round: 60,
-  turns: 2.18,
-  start: 4.009,
-});
+/** The tornado of its fight, drawn wider for so small a picture: how high (px
+ * of the fight) a place on the tile is, and half its width there. */
+const STORM = { foot: 53, tall: 0.128, wide: 24.5 };
+const stormAt = (h: number, a: number, out = 1): Point => {
+  const half = widthAt(HEAVY, h) * STORM.wide * out;
+  return [
+    32 + 2.2 * Math.sin(h / 95) + Math.cos(a) * half,
+    STORM.foot - h * STORM.tall + Math.sin(a) * half * 0.3,
+    0,
+  ];
+};
+/** One turn of fire over its front: from its left side at `from`, a broad
+ * tongue that climbs to its right and thins out there. */
+const turn = (from: number, climbs: number, width: number, color: string) =>
+  path(
+    band(
+      Array.from({ length: 13 }, (_, i): Point => {
+        const k = i / 12,
+          [x, y] = stormAt(from + climbs * k, Math.PI * (1 - k), 1.08);
+        return [x, y, width * Math.sin(Math.PI * k ** 0.72) ** 0.8];
+      }),
+    ),
+    color,
+  );
+/** The funnel, smooth down both sides to its round foot. */
+const FUNNEL = (() => {
+  const up = Array.from({ length: 13 }, (_, i) => i * 40),
+    line = [
+      ...up.map((h) => stormAt(h, Math.PI)),
+      ...[...up].reverse().map((h) => stormAt(h, 0)),
+      ...[0.15, 0.3, 0.5, 0.7, 0.85].map((k) => stormAt(0, Math.PI * k)),
+    ];
+  return `M${line.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`;
+})();
+const TORNADO =
+  path(FUNNEL, lin([BODY, "#f8601d", DEEP])) +
+  within(
+    FUNNEL,
+    [-10, 75, 165, 270, 385]
+      .map(
+        (h, i) =>
+          turn(h - 16, 62 + 8 * i, 5 + 1.1 * i, DEEP) +
+          turn(h + 8, 62 + 8 * i, 4.4 + 1.2 * i, GOLD) +
+          turn(h + 14, 56 + 8 * i, 1.6 + 0.6 * i, PALE),
+      )
+      .join(""),
+  ) +
+  stroke(FUNNEL, EDGE, 2) +
+  // What it whirls round with it.
+  loose(13, 35, 2.4) +
+  loose(18.5, 43, 1.5) +
+  loose(50.5, 30, 2.8) +
+  loose(46, 41.5, 1.9);
 
 export const CINDRAKE: Record<string, Thing> = {
   // One curved sweep of crust, tongues of fire along its outer edge.
@@ -289,28 +328,12 @@ export const CINDRAKE: Record<string, Thing> = {
       lick(21, 31, 0, 0.72) +
       lick(47, 40, 0, 0.84),
   },
-  // The pillar out of the sky, the drake of fire winding up round it.
+  // The tornado of fire, wide above and narrow over the floor it melts.
   "Sunfire Pillar": {
     el: "fire",
     scene: () =>
       cavern(32, 4, 0.9, "#ffb04a") +
       rocks("52L12 34L18 34L30 52H40L50 40L55 40L66 50", "#6a2620", "#2a0c10"),
-    draw: () => {
-      const drake = (half: "behind" | "before") =>
-        at(
-          32,
-          42,
-          0,
-          0.29,
-          fought(EDGE, (g) => fireDrake(g, COILS, 0.8, half, 1.35, 1)),
-        );
-      return (
-        glow(32, 30, 30, BODY, 0.55, 40) +
-        LAVA +
-        drake("behind") +
-        PILLAR +
-        drake("before")
-      );
-    },
+    draw: () => glow(32, 30, 30, BODY, 0.55, 40) + LAVA + TORNADO,
   },
 };
