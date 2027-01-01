@@ -159,6 +159,8 @@ const lines: Lines<typeof results> = {
   "results.end.lobby": "Về sảnh",
   "results.end.waiting": "Đang chờ…",
   "results.end.ready": "{n}/{total} sẵn sàng",
+  "results.end.nextOne": "Trận sau cũng chỉ một hiệp thôi. Bạn làm được mà!",
+  "results.end.nextRounds": "Trận sau: thắng {n} hiệp là ăn trọn.",
   "results.end.fromFloor": "Từ tầng {floor}",
   "results.end.raid.cleared.solo": "Hạ trong {time} · {damage} sát thương",
   "results.end.raid.survived.solo": "Trụ được {time} · {damage} sát thương",

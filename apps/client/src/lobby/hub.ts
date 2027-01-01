@@ -21,6 +21,7 @@ import {
   type CharacterId,
   CHARACTERS,
   introRounds,
+  introWins,
 } from "../../../../packages/shared/src/index";
 import { playerLevel } from "../../../../packages/shared/src/journey";
 import { DEFAULT_DEN } from "../../../../packages/shared/src/lobby-dens";
@@ -136,7 +137,7 @@ import { plazaOutfitKey } from "../plaza/plaza-outfit";
 import type { PlazaScreen } from "../plaza/plaza-screen";
 import { PROFILE_COPY_KEY } from "../profile-copy";
 import { rankChip } from "../rank-chip";
-import { matchesFinished, myRating } from "../results/match-results";
+import { matchRecord, myRating } from "../results/match-results";
 import { showRewardReveal } from "../reward-reveal";
 import { watchSceneSwitch } from "../scene-switch-place";
 import {
@@ -962,7 +963,7 @@ function lobbyView() {
     guide: guide.view(),
     story: myStoryNow(),
     level: levelNow(),
-    introRounds: introRounds(matchesFinished),
+    introRounds: introRounds(matchRecord && introWins(matchRecord)),
     rank: rankChip(myRating, featureLocked("ranks", levelNow())),
     spireFloor: accountsUI().spire?.highestFloor ?? 0,
     // The den behind the party (lobby-dens.ts): the leader's when you're
@@ -1206,7 +1207,7 @@ export function maybeShowGift() {
     level = levelNow();
   if (!account || !lobby || myId || giftDialog?.open || unlockShowing) return;
   if (gift?.account !== account || gift.state.claimed) return;
-  if (level === undefined || !((matchesFinished ?? 0) >= 1 || level >= 2))
+  if (level === undefined || !((matchRecord?.matches ?? 0) >= 1 || level >= 2))
     return;
   try {
     if (sessionStorage.getItem(giftLaterKey(account)) === gift.state.today)

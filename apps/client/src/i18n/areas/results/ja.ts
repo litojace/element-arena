@@ -156,6 +156,8 @@ const lines: Lines<typeof results> = {
   "results.end.lobby": "ロビーへ",
   "results.end.waiting": "待機中…",
   "results.end.ready": "{n}/{total} 準備OK",
+  "results.end.nextOne": "次の試合も1ラウンドだけ。いけるよ！",
+  "results.end.nextRounds": "次の試合：{n}ラウンド取れば勝ち。",
   "results.end.fromFloor": "{floor}階から",
   "results.end.raid.cleared.solo": "{time}でクリア · {damage}ダメージ",
   "results.end.raid.survived.solo": "{time}耐えた · {damage}ダメージ",

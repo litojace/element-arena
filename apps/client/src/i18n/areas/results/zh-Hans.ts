@@ -153,6 +153,8 @@ const lines: Lines<typeof results> = {
   "results.end.lobby": "回大厅",
   "results.end.waiting": "等待中…",
   "results.end.ready": "{n}/{total} 已准备",
+  "results.end.nextOne": "下一场也只打一局，你可以的！",
+  "results.end.nextRounds": "下一场：先赢 {n} 局就拿下。",
   "results.end.fromFloor": "从第 {floor} 层开始",
   "results.end.raid.cleared.solo": "用时 {time} 通关 · {damage} 伤害",
   "results.end.raid.survived.solo": "坚持了 {time} · {damage} 伤害",

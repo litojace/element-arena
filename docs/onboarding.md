@@ -2,8 +2,8 @@
 
 How a new player learns the game, and what we took from bigger games.
 Code: `apps/client/src/hub-tour.ts` (tour), `apps/client/src/how-to-play.ts`
-(reference screen), `getting-started.ts` (first steps), `battle-coach.ts`
-(first match). Tests: `tests/unit/hub-tour.test.ts`,
+(reference screen), `getting-started.ts` (first steps), `training/` (the
+training match). Tests: `tests/unit/hub-tour.test.ts`,
 `tests/unit/how-to-play.test.ts`, `tests/visual/hub-tour.spec.ts`.
 
 ## What big games do (research, Nov 2026)
@@ -44,7 +44,7 @@ were found for any of these games, so none are quoted here.
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
 | First Lobby (level ≤ 5) | **Lobby tour**: 6 spotlights (PLAY, rail, cards, fighter, Lobby/Plaza, Menu). Skip on every step, no confirmation. Esc skips, → is Next. | `hub-tour.ts`        |
 | Lobby                   | **Getting started**: 3 steps (bot match, Cragmuff, wear the reward)                                                                      | `getting-started.ts` |
-| First bot match         | **Coach**: move, attack, skill, dash, goal, one line at a time. The match is one round (below)                                           | `battle-coach.ts`    |
+| First battle            | **Training match**: time stops, the real button lights up, the player presses it (below)                                                 | `training/`          |
 | Levels 2 to 6           | **Unlocked** dialog: the side system that level opened (Boss Raids, Missions, the Plaza, the Shop, Ranks)                                | `feature-unlocks.ts` |
 | First visit             | Feature tips already in place: Plaza help (desktop), Spire guide, mission "how to complete"                                              | each screen          |
 | Any time                | **How to play**: Basics, Battle, Controls, Modes, Progress, Plaza & friends; Go buttons open the feature; "Replay the Lobby tour"        | `how-to-play.ts`     |
@@ -120,34 +120,34 @@ hazards). Of the 18, Glacelle's Frost Bloom teaches dodging best:
 - Measured: with 0.2 s or more left, a dash in any of eight directions, or
   with no direction at all, leaves the circle. The room stops with 0.3 s left.
 
-| #   | Step                                      | Time                | English                                | Tiếng Việt                      |
-| --- | ----------------------------------------- | ------------------- | -------------------------------------- | ------------------------------- |
-| 1   | `move`: a lit spot on the court           | runs                | Drag here. Walk to the light!          | Kéo ở đây. Đi tới chỗ sáng nha! |
-| 2   | `attack`: Glacelle walks in               | stops until pressed | Hold to throw embers!                  | Giữ để ném lửa nào!             |
-| 3   | `mortar`: Chestnut Mortar                 | stops               | Drop a burning chestnut on Glacelle!   | Thả hạt dẻ lửa xuống Glacelle!  |
-| 4   | `coals`: Hot Coals                        | stops               | Hot floor! Whoever stands there burns. | Sàn nóng! Ai đứng đó là bỏng.   |
-| 5   | `curtain`: a shard is in the air          | stops               | Incoming! This curtain burns up shots. | Đạn tới! Màn lửa này đốt sạch.  |
-| 6   | `dash`: Frost Bloom under you, 0.3 s left | stops               | Ice is landing. Dash out!              | Băng sắp nổ. Lướt ra mau!       |
-| 7   | `ultimate`: the meter fills               | stops               | Full power! Let it rain chestnuts!     | Đầy năng lượng! Mưa hạt dẻ nào! |
-| 8   | `finish`: nothing lit                     | runs                | Your turn. Finish it!                  | Tới lượt bạn. Chốt hạ đi!       |
+| #   | Step                                        | Time                | English (touch)                                  | Tiếng Việt                                       |
+| --- | ------------------------------------------- | ------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| 1   | `move`: a gold light on the court           | runs                | Slide your thumb here. Walk to the gold light!   | Trượt ngón cái ở đây. Đi tới vùng sáng vàng nha! |
+| 2   | `attack`: Glacelle walks in                 | stops until pressed | Hold this button! Throw lots of fire!            | Giữ nút này! Ném thật nhiều lửa!                 |
+| 3   | `coals`: Hot Coals                          | stops               | Tap! Heat the floor under Glacelle!              | Chạm! Làm nóng sàn dưới chân Glacelle!           |
+| 4   | `mortar`: Chestnut Mortar, on the hot floor | stops               | Now tap! Chestnuts hit harder on hot coals!      | Giờ chạm! Hạt dẻ trên than nóng đánh đau hơn!    |
+| 5   | `curtain`: an ice shard is in the air       | stops               | Ice shot coming! Tap for a wall of fire!         | Băng bay tới kìa! Chạm để dựng tường lửa!        |
+| 6   | `dash`: Frost Bloom under you, 0.3 s left   | stops               | The ice is about to freeze you! Tap to dash out! | Băng sắp đóng cứng bạn rồi! Chạm để lướt ra!     |
+| 7   | `ultimate`: the meter is filled for you     | stops               | Your ultimate is full! Tap for a chestnut storm! | Tuyệt chiêu đầy rồi! Chạm để gọi bão hạt dẻ!     |
+| 8   | `finish`: nothing lit                       | runs                | Your turn! Use everything you know!              | Tới lượt bạn! Xài hết chiêu vừa học nha!         |
 
-On keys and controllers the line names the key ("Press W A S D. Walk to the
-light!"). Jump is left out: nothing here needs it, and it doesn't clear Frost
-Bloom. How to play has it.
+Coals come before the Mortar because that is her combo: toast, then chestnut.
+On keys and controllers the line names the player's own key ("Press E!").
+Jump is left out: nothing here needs it, and it doesn't clear Frost Bloom.
+How to play has it.
 
-- **Time runs between stops**, about 1.5 s, so the player sees what the press
-  did before the next one.
-- **Nobody loses.** The player's health stops at 40%; Glacelle can't be
-  beaten before `finish`, and has her own script (walk in, stand, one slow
-  shard, one Bloom, then a slow shard every 2.5 s), not a bot level.
-- **Nobody is stuck.** After 5 s without the press the line's second hint
-  comes and the button's ring beats slowly. A Bloom that catches the player
-  anyway (they pressed dash while time ran, or late) comes once more, then
-  the lesson goes on. `move` ends by itself 12 s after the first step taken.
-  `finish` ends after 25 s at the latest: Glacelle yields.
-- **Skilled players** pass without stops: a skill, dash or ultimate used by
-  themselves while time runs counts for its step. Someone who knows the game
-  is through in about 25 s, or skips.
+- **Time runs between stops**, so the player sees what the press did before
+  the next one.
+- **Only the lit control answers** while time stands still, and it aims at
+  Glacelle for a player who just taps.
+- **Nobody loses.** The player's health has a floor; Glacelle can't be beaten
+  before `finish`, and has her own script, not a bot level.
+- **Nobody is stuck.** After a few seconds without the press the line's second
+  hint comes. A Bloom that catches the player anyway comes again, three at
+  most, then the lesson goes on. `move` ends by itself after 12 s of walking
+  about, or 20 s. `finish` ends after 40 s at the latest: Glacelle yields.
+- **Skilled players** pass without stops: an attack, skill or ultimate that
+  lands by itself while time runs counts for its step. Or they skip.
 
 ### The freeze
 
@@ -173,7 +173,8 @@ touch, keys, mouse and controller all work and no second button is drawn.
   red one.
 - **A locked phone or a lost connection**: the room waits a minute, as every
   room does, and goes on at the same step. Later than that, the next PLAY
-  starts a new room at the step reached (kept in this browser).
+  starts a new room at the step reached (the server keeps it for a day; a
+  deploy forgets it).
 - **Done or skipped** is kept with the account (`arena_preferences`), so
   another device knows.
 
@@ -182,9 +183,8 @@ touch, keys, mouse and controller all work and no second button is drawn.
 - Done: Pyranda celebrates, the reward, and **PICK YOUR FIGHTER** opens the
   Fighters screen. Skipped: the same screen, without the reward. Until then
   Fighters can be looked at, and the Lobby shows Pyranda without the arrows.
-- The first real match is against a bot gentle enough that about 8 in 10
-  newcomers win it, one round long **until the first win**; its length is
-  said before it starts and on PLAY AGAIN.
+- The first real match is gentler and one round long until the first win
+  (below).
 - **Reward: 100 coins**, once per account, only for a training played to its
   end by an account with no finished match. The server's room decides, never
   the client. About a minute's work against 20 coins for a won 3-minute
@@ -194,25 +194,51 @@ touch, keys, mouse and controller all work and no second button is drawn.
 - **Counted** as `arena-training` lines: the step reached, done / skipped /
   left, seconds, the device kind, replay or not. No account.
 
+### The first real match
+
+- **The Easy bot is a "rookie" until the first win** (`ROOKIE_PROFILE`,
+  `levelFor` in `apps/server/src/bot.ts`): the same fighter, kit and health,
+  but it reacts late, aims loosely, uses few skills and takes long pauses.
+  To the player it is the Easy bot they chose; someone who picks Normal or
+  Hard meets that one. From the first win on it is Easy as everyone has it.
+- **Measured** with `scripts/balance/first-match.ts`, one round, every
+  champion against every other (306 matches each), played by a stand-in
+  newcomer (`NEWCOMER_PROFILE`, the weaker half of first-time players):
+
+  | Newcomer against | Wins  | A match |
+  | ---------------- | ----- | ------- |
+  | Easy             | 23.2% | 43 s    |
+  | The rookie       | 89.2% | 64 s    |
+
+  Real first matches against a bot were won 20 times in 32 (1 Jan 2027), by
+  newcomers and by people who know such games together, so the stand-in is
+  on the careful side. It is a model, not a person: check the real win rate
+  from the `arena-match` lines (`botLevel` easy, `intro` 1) after release.
+
 ## A short first match, and features that open by level (26 Nov 2026)
 
 Apple's guide (above, 2): let people play at once, teach in steps, bring in
 side systems afterwards. Two changes follow it.
 
-**The first matches are short.** A new account's first match against a bot
-is one round; the second is first to two; from the third on a match is the
-usual first to three (`INTRO_ROUNDS` in `packages/shared/src/index.ts`).
+**The first matches are short.** A new account's match against a bot is one
+round until it has won one, then first to two until it wins that, then the
+usual first to three (`INTRO_ROUNDS` in `packages/shared/src/index.ts`). Until
+2.0 it went by matches played, so a player who lost the first met a longer
+second one, which read as a bug. An account with 10 matches behind it isn't
+new, whatever it won (`INTRO_MATCHES`).
 
 - Only a solo match against a bot (PLAY's default for a new player, the bot
   levels, Quick Match's fallback bot). A match between players always has
   its full length, so nobody's rating rides on one round; the weekly arcade
   keeps its own rules.
 - The server decides: when a bot match starts it reads the account's
-  finished matches (`arena_my_progress`, 1.5 s at most; no answer means a
-  full match) and remembers for the connection once an account is past its
-  first two. A rematch in the same room counts on: one round, two, full.
+  matches and wins (`arena_my_progress`, 1.5 s at most; no answer means a
+  full match) and remembers for the connection once an account is past
+  them. A rematch in the same room counts on from who won.
+- The results say the next match's length before PLAY AGAIN (`nextLength`
+  in `results/end/pvp-end.ts`).
 - The room's snapshot carries `introRounds`; the briefing ("One round: win
-  it to take the match"), the HUD's "BO1", the coach's goal line and the
+  it to take the match"), the HUD's "BO1" and the
   Lobby's mode hint ("Learning · one round") read it. An older app version
   shows "BO5" and the match still ends when the server says so.
 - "Flawless" (win without dropping a round) can now be earned in that first

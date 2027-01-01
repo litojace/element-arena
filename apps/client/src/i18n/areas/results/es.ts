@@ -161,6 +161,8 @@ const lines: Lines<typeof results> = {
   "results.end.lobby": "Al lobby",
   "results.end.waiting": "Esperando…",
   "results.end.ready": "{n}/{total} listos",
+  "results.end.nextOne": "La próxima partida también es de una ronda. ¡Tú puedes!",
+  "results.end.nextRounds": "Próxima partida: gana {n} rondas y es tuya.",
   "results.end.fromFloor": "Desde el piso {floor}",
   "results.end.raid.cleared.solo": "Superado en {time} · {damage} de daño",
   "results.end.raid.survived.solo": "Aguantaste {time} · {damage} de daño",

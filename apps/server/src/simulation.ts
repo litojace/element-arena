@@ -480,18 +480,19 @@ export class Arena {
   }
   /**
    * A new player's short match against a bot (INTRO_ROUNDS): the matches
-   * their account had finished when this one started, or undefined in every
+   * their account had won when this one started, or undefined in every
    * other room. A rematch counts on from it (nextIntro).
    */
-  introPlayed?: number;
+  introWins?: number;
   get introRounds() {
-    return introRounds(this.introPlayed);
+    return introRounds(this.introWins);
   }
-  /** A rematch in this room: the next match is the next step, or full length. */
+  /** A rematch in this room: a win is the next step, a loss the same again. */
   nextIntro() {
-    if (this.introPlayed === undefined) return;
-    this.introPlayed++;
-    if (this.introRounds === undefined) this.introPlayed = undefined;
+    const me = this.players.find((p) => !this.bots.has(p.id));
+    if (this.introWins === undefined || !me) return;
+    if (this.winnerTeam === this.teamOf(me)) this.introWins++;
+    if (this.introRounds === undefined) this.introWins = undefined;
   }
   /**
    * Round wins needed: best of five, best of three with Quick match, or a

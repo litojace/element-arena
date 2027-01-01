@@ -159,6 +159,8 @@ const lines: Lines<typeof results> = {
   "results.end.lobby": "로비로",
   "results.end.waiting": "기다리는 중…",
   "results.end.ready": "{n}/{total} 준비",
+  "results.end.nextOne": "다음 매치도 한 라운드예요. 할 수 있어요!",
+  "results.end.nextRounds": "다음 매치: {n}라운드를 이기면 승리예요.",
   "results.end.fromFloor": "{floor}층부터",
   "results.end.raid.cleared.solo": "{time} 만에 클리어 · 피해 {damage}",
   "results.end.raid.survived.solo": "{time} 버텼어요 · 피해 {damage}",

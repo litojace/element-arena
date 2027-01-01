@@ -163,6 +163,8 @@ export const results = {
   "results.end.lobby": "Lobby",
   "results.end.waiting": "Waiting…",
   "results.end.ready": "{n}/{total} ready",
+  "results.end.nextOne": "The next match is one round too. You've got this!",
+  "results.end.nextRounds": "Next match: win {n} rounds to take it.",
   "results.end.fromFloor": "From floor {floor}",
   "results.end.raid.cleared.solo": "Cleared in {time} · {damage} damage",
   "results.end.raid.survived.solo": "Held on for {time} · {damage} damage",
