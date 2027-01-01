@@ -34,11 +34,11 @@ const CHOICES: Record<string, RaidChoice> = {
     },
   },
   // Cragmuff, in the coliseum made for 2.0: its slam's ring filling, the
-  // whole squad clear of it.
+  // whole squad clear of it and the pillar of fire at its tallest.
   grumblecrag: {
     attack: "slam",
     ticks: 18,
-    frame: 4,
+    frame: 2,
     iphone: {
       crop: "46% 50%",
       danger: { x: 0.77, y: 0.63 },
