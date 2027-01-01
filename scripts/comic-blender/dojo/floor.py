@@ -1,4 +1,4 @@
-"""The deck: waxed boards that run away from us, and three straw mats bound in
+"""The deck: waxed boards that run away from us, and four straw mats bound in
 dark cloth where duelists stand."""
 import trailkit  # noqa: F401
 import kit
@@ -10,7 +10,8 @@ import promenade_plan as plan
 from .views import DECK_END, LOW
 
 NEAR, OUT, BOARD = 3.6, 8.4, 74 / plan.UNIT
-MATS, WIDE, M0, M1, BOUND = 3, 392, 566, 1000, 17   # ground units (paint/dojo-deck.ts)
+WIDE, M0, M1, BOUND = 392, 566, 1000, 17   # ground units (paint/dojo-deck.ts)
+MATS, WEST = 4, -508                       # from the screen's side on past whoever stands at the right, whatever the panel's shape
 WOODS = (("#c89a62", "#8a5c36"), ("#bd8c55", "#7f5230"), ("#d3a870", "#986a40"), ("#b5834e", "#744a2b"))
 
 
@@ -31,9 +32,9 @@ def boards():
 
 
 def mats(high=0.045, rush=0.030):
-    (x0, y0, _), (x1, y1, _) = plan.at(-MATS * WIDE / 2, M0), plan.at(MATS * WIDE / 2, M1)
+    (x0, y0, _), (x1, y1, _) = plan.at(WEST, M0), plan.at(WEST + MATS * WIDE, M1)
     wide, bound = WIDE / plan.UNIT, BOUND / plan.UNIT
-    straw = [hue(c, second=d, mottle=0.14, grain=34, bump=0.35, worn=0, vary=0) for c, d in (("#d5d08c", "#e8dca0"), ("#cdc983", "#e2d898"), ("#dbd394", "#ece2ac"))]
+    straw = [hue(c, second=d, mottle=0.14, grain=34, bump=0.35, worn=0, vary=0) for c, d in (("#d5d08c", "#e8dca0"), ("#cdc983", "#e2d898"), ("#dbd394", "#ece2ac"), ("#d1cc88", "#e5db9c"))]
     s, t = Shape("mats"), Shape("mat-cloth")
     for i in range(MATS):
         a = x0 + i * wide

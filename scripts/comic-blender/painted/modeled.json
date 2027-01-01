@@ -1,6 +1,6 @@
 {
   "dojo": {
-    "inputs": "bc4432353ba69b55f282b74f963e9d6e8fdc7e2c905fe7162deb8487b000199b",
+    "inputs": "eb61b39378373568c5a50b54f059f41aac0767960ff83eaca292d006440c6d50",
     "scripts": [
       "scripts/comic-blender/dojo/__init__.py",
       "scripts/comic-blender/dojo/air.py",

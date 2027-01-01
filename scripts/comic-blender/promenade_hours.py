@@ -57,5 +57,6 @@ COURT = replace(GLARE, sky=replace(GLARE.sky, glow_at=(2455, 430, 820)), near=re
 GARDEN = replace(GLARE, sky=replace(GLARE.sky, glow_at=(2860, 360, 760)), near=replace(GLARE.near, sun=(0.06, 0.05, 0.02), warm="#fffaf0"), fill=("#e6eaf2", 0.84), sun=((-0.58, -0.56, -0.60), 3.2, "#fff6e4", 0.06))
 # The Dojo lies west of it all: the same light, over its fence.
 DOJO = replace(GARDEN, sky=replace(GARDEN.sky, glow_at=(2650, 360, 760)))
-# At its gate the light is a wall behind the piers: only what comes round them falls on this side.
-GARDEN_GATE = replace(GARDEN, sky=replace(GARDEN.sky, glow_at=(2290, 330, 620)), fill=("#dfe4f0", 0.86), sun=((0.0, -0.975, -0.22), 9.0, "#fff6e4", 0.10))
+# At its gate the light is a wall behind the piers: only what comes round them falls on this side,
+# and every shadow runs out from the gate's own middle.
+GARDEN_GATE = replace(GARDEN, sky=replace(GARDEN.sky, glow_at=(2290, 330, 620)), fill=("#dfe4f0", 0.86), sun=((-0.165, -0.961, -0.22), 9.0, "#fff6e4", 0.10))
