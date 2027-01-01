@@ -1,4 +1,4 @@
-/** The story's screen for the proposed App Store shot (proposals.ts): chapter 1 only, no spoiler. */
+/** The story's screen for shot 2 (story-shot.ts): chapter 1 only, no spoiler. */
 import { expect } from "@playwright/test";
 import { openOver, stepOnce } from "../../tests/visual/comic-reading";
 import { openLobby, skipTour } from "../../tests/visual/helpers";
@@ -21,7 +21,6 @@ function playsFor({ comic, page }: typeof STORY_PAGE) {
 export const story: Scene = {
   name: "story",
   caption: "",
-  storyOpen: true,
   async capture(page) {
     await skipTour(page);
     await openLobby(page);

@@ -111,6 +111,15 @@ describe("seamProblems", () => {
         sparked.data.set([...gold, 255], (y * W + x) * 4);
     expect(check(sparked, level)).toBe("");
   });
+  it("tells the road from a golden backdrop by its ink edges", () => {
+    // Raid's orange into the story's green, 1 Jan: an olive gold.
+    const olive = picture(() => 500, [240, 200, 80]);
+    for (let x = 0; x < W; x++)
+      for (let y = 479; y <= 521; y++)
+        if (Math.abs(y - 500) >= 1.2 * U)
+          olive.data.set([90, 80, 50, 255], (y * W + x) * 4);
+    expect(check(olive, olive)).toBe("");
+  });
   it("names a slope, a step, a gap and a color jump", () => {
     expect(
       check(

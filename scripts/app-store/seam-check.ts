@@ -39,12 +39,21 @@ function mean(p: Picture, x0: number, x1: number, y0: number, y1: number): Rgb {
   return sum.map((v) => v / n) as Rgb;
 }
 
-/** The runs, top to bottom, with those at most `gap` px apart made one. */
-function joined(runs: Run[], gap: number): Run[] {
+/** The runs, top to bottom, with those at most `gap` px apart made one, where `across` lets them. */
+function joined(
+  runs: Run[],
+  gap: number,
+  across: (y: number) => boolean = () => true,
+): Run[] {
   const out: Run[] = [];
   for (const run of runs) {
     const before = out.at(-1);
-    if (before && run.top - before.last <= gap) before.last = run.last;
+    if (
+      before &&
+      run.top - before.last <= gap &&
+      across(Math.round((before.last + run.top) / 2))
+    )
+      before.last = run.last;
     else out.push({ ...run });
   }
   return out;
@@ -75,8 +84,10 @@ function roadIn(
     golden.map((y) => ({ top: y, last: y })),
     SPECK.gap,
   ).filter((r) => r.last - r.top + 1 >= SPECK.tall * u);
-  // (Its cream dashes split the gold in two.)
-  const found = joined(solid, (ROAD_WIDTH.dash + 0.4) * u)
+  // Its cream dashes split the gold in two; its ink edges, about as thick,
+  // part it from a backdrop that is golden too (cream is the bluer).
+  const isDash = (y: number) => p.data[(y * p.width + x) * 4 + 2] > gold[2];
+  const found = joined(solid, (ROAD_WIDTH.dash + 0.4) * u, isDash)
     .filter((r) => Math.abs((r.last - r.top + 1) / u - ROAD_WIDTH.gold) < 0.5)
     .map((r) => (r.top + r.last) / 2);
   if (near === null) return found.length === 1 ? found[0] : null;

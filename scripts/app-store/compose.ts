@@ -793,7 +793,7 @@ function plazaIpad(c: Ctx) {
   ].join("");
 }
 
-/** The ten subjects, in upload order (strip.ts puts them together). */
+/** The subjects but the story (story-shot.ts); strip.ts puts the ten in order. */
 export const SUBJECTS: Shot[] = [
   {
     // The hook: Lumiwick's painting filling half the frame, its fire
@@ -1021,16 +1021,11 @@ export const SUBJECTS: Shot[] = [
         });
       const blue = token("el-water");
       const red = token("tx-hot");
-      // The red duo's anchor stands clear of the seam's medallion.
       // The red duo's anchor, and its spot, stand clear of the seam's
       // medallion (seamRoom measures a figure's half width as 0.45 h).
       const pangroveH = c.ipad ? 20 : 36;
       const pangroveX =
-        1 -
-        // Last in the strip there is no medallion: it stands over the road's end.
-        (c.index === c.count - 1
-          ? 0.13
-          : seamRoom(c, "right", Math.max(pangroveH, discW / 2 / 0.45)));
+        1 - seamRoom(c, "right", Math.max(pangroveH, discW / 2 / 0.45));
       return [
         screen(c, { x, y, w, tilt: -1.5 }),
         disc(c.ipad ? 0.125 : 0.12, blue),
@@ -1071,8 +1066,7 @@ export const SUBJECTS: Shot[] = [
         // medallion or behind Pangrove.
         actor(c, "mystowl", {
           x: c.ipad ? 0.9 : 0.895,
-          // On the iPad's last shot, up clear of the road's end.
-          y: c.ipad ? (c.index === c.count - 1 ? 0.53 : 0.6) : 0.55,
+          y: c.ipad ? 0.6 : 0.55,
           h: c.ipad ? 18 : 22,
           flip: true,
           mood: "normal",
@@ -1137,7 +1131,7 @@ export const SUBJECTS: Shot[] = [
           mood: "focus",
           pose: ACTS.leap,
           rot: 18,
-          air: c.ipad ? 14 : 28,
+          air: c.ipad ? 5 : 7,
         }),
         actor(c, "sunbara", {
           x: c.ipad ? 0.91 : 0.87,
@@ -1148,7 +1142,7 @@ export const SUBJECTS: Shot[] = [
           pose: ACTS.tuck,
           rot: -18,
           // Within MAX_JUMP of its height over its shadow.
-          air: c.ipad ? 22 : 30,
+          air: c.ipad ? 6 : 8,
         }),
         // Charging along the floor under the screen's corners.
         speedLines(c, {
@@ -1245,7 +1239,7 @@ export const SUBJECTS: Shot[] = [
           // A hop up the tower, one paw holding on to its mallet.
           pose: ACTS.hop,
           rot: -14,
-          air: c.ipad ? 20 : 28,
+          air: c.ipad ? 9 : 14,
           z: 6,
         }),
         actor(c, "mossloth", {
@@ -1334,7 +1328,7 @@ export const SUBJECTS: Shot[] = [
       // one's ear.
       const w = c.ipad ? 0.43 : 0.36;
       const spots = c.ipad
-        ? [0.075, 0.22, 0.405, 0.555]
+        ? [0.2, 0.37, 0.58, 0.77]
         : [0.085, 0.225, 0.395, 0.545];
       return [
         screen(c, { x: 1 - w - 0.035, y: c.ipad ? 0.12 : 0.1, w, tilt: 3 }),
@@ -1454,119 +1448,5 @@ export const SUBJECTS: Shot[] = [
         }),
       ].join("");
     },
-  },
-  {
-    // Roulette (NEW): nobody picks, everyone gets a random fighter each
-    // round. The real PLAY screen with its Roulette card; a big "?" spins
-    // champions out like a slot reel, and one has landed, dizzy.
-    scene: "roulette",
-    color: "mode-roulette",
-    compose: (c) => {
-      // On the iPad a narrower screen leaves the spin room beside it.
-      const w = c.ipad ? 0.5 : 0.5;
-      const qx = c.ipad ? 0.78 : 0.79;
-      const qy = c.ipad ? 0.5 : 0.5;
-      const qr = c.ipad ? 7 : 9;
-      return [
-        screen(c, { x: 0.045, y: c.ipad ? 0.3 : 0.27, w, tilt: -2 }),
-        // The Roulette card's own dice (themes/poster/play-modes.css
-        // .pm-dice): an ink tile tipped back, the mode's yellow "?", a cream
-        // edge; round and soft behind it, a glow (owner, 16 Dec: no spikes).
-        `<div style="position:absolute;left:${px(qx * c.width - qr * 2.2 * c.u)};top:${px(qy * c.height - qr * 2.2 * c.u)};width:${px(qr * 4.4 * c.u)};height:${px(qr * 4.4 * c.u)};border-radius:50%;background:radial-gradient(circle, ${PAPER}e6 0, ${PAPER}80 34%, ${PAPER}00 70%);z-index:3"></div>`,
-        `<div style="position:absolute;left:${px(qx * c.width - qr * c.u)};top:${px(qy * c.height - qr * c.u)};width:${px(2 * qr * c.u)};height:${px(2 * qr * c.u)};transform:rotate(-8deg);background:${INK};border:${px(0.55 * c.u)} solid ${PAPER};border-radius:${px(0.6 * c.u)};box-shadow:${px(0.8 * c.u)} ${px(0.8 * c.u)} 0 ${INK}99;display:grid;place-items:center;font:400 ${px(qr * 1.45 * c.u)}/1 Anton, sans-serif;color:${token("mode-roulette")};z-index:4">?</div>`,
-        // Nobody touches the dice: it would look held up by an ear.
-        (keepClear(c, "dice", {
-          x0: qx * c.width - qr * 1.25 * c.u,
-          x1: qx * c.width + qr * 1.25 * c.u,
-          y0: qy * c.height - qr * 1.25 * c.u,
-          y1: qy * c.height + qr * 1.25 * c.u,
-        }),
-        ""),
-        ...ROULETTE_SPIN.map(({ id, ipad, ...o }) =>
-          actor(c, id, {
-            ...o,
-            ...(c.ipad ? ipad : {}),
-            x: qx + o.x,
-            h: c.ipad ? o.h * 0.7 : o.h,
-          }),
-        ),
-        headline(c, {
-          text: "Random fighter.\nEvery round.",
-          kicker: "Roulette · no picking",
-          x: 0.96,
-          y: c.ipad ? 0.06 : 0.05,
-          align: "right",
-          size: c.ipad ? 8 : 9.5,
-          rot: 2,
-        }),
-        sticker(c, "New", {
-          x: c.ipad ? 0.13 : 0.09,
-          y: c.ipad ? 0.26 : 0.25,
-          rot: -10,
-          kind: "new",
-        }),
-      ].join("");
-    },
-  },
-];
-
-/**
- * Who the Roulette "?" spins out (shot 10): x is from the "?" (a share of
- * the canvas), the rest as figures.ts takes it, on the iPhone.
- */
-const ROULETTE_SPIN: (Pick<
-  Actor,
-  "x" | "y" | "h" | "mood" | "pose" | "rot" | "air" | "flip"
-> & {
-  id: CharacterId;
-  /** Its spot on the floor and its height over it on the iPad, where the
-   * figures are smaller (h × 0.7) and the floor starts higher. */
-  ipad?: Pick<Actor, "y" | "air">;
-})[] = [
-  // The two flung out of the dice stay within MAX_JUMP of their height
-  // over their shadows: each one's spot on the floor is just under it.
-  {
-    id: "auralynx",
-    x: -0.14,
-    y: 0.87,
-    h: 22,
-    mood: "normal",
-    pose: ACTS.tuck,
-    rot: -28,
-    air: 25,
-    ipad: { y: 0.78, air: 16 },
-  },
-  {
-    id: "terradon",
-    x: 0.14,
-    y: 0.85,
-    h: 22,
-    mood: "hurt",
-    pose: ACTS.leap,
-    rot: 30,
-    air: 26,
-    flip: true,
-    ipad: { y: 0.725, air: 18 },
-  },
-  {
-    id: "duskveil",
-    x: 0.13,
-    y: 0.9,
-    h: 17,
-    mood: "normal",
-    pose: ACTS.cheer,
-    rot: 8,
-    air: 12,
-    // Nearer on the iPad, clear of Terradon's shadow behind it.
-    ipad: { y: 0.97, air: 12 },
-  },
-  {
-    id: "coilemur",
-    x: -0.02,
-    y: 0.985,
-    h: 28,
-    mood: "dizzy",
-    pose: ACTS.sway,
-    rot: -6,
   },
 ];

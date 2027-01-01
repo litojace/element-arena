@@ -14,14 +14,32 @@ import { FONT_FACES } from "./fonts";
 import { proposalFor } from "./proposals";
 import { road } from "./road";
 import { checkRoadEnds, clearSigns } from "./road-ends";
+import { story } from "./story-shot";
 import { token } from "./tokens";
 
 const INK = token("ink");
 
+/** The ten scenes, in upload order. */
+const ORDER = [
+  "raid",
+  "story",
+  "duel",
+  "roster",
+  "teams",
+  "ffa",
+  "spire",
+  "plaza",
+  "shop",
+  "pets",
+];
+
 /** The set, in upload order. */
-export const SHOTS: Shot[] = SUBJECTS.map(
-  (s) => proposalFor(s.scene, SUBJECTS) ?? s,
-);
+export const SHOTS: Shot[] = ORDER.map((scene) => {
+  const shot =
+    proposalFor(scene) ?? [...SUBJECTS, story].find((s) => s.scene === scene);
+  if (!shot) throw new Error(`app store shots: no subject draws "${scene}"`);
+  return shot;
+});
 
 /** One upload: the panorama slice, the shot's own composition, and over its backdrop the road and the seams' medallions. */
 export function page(c: Ctx) {

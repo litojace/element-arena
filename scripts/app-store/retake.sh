@@ -43,8 +43,8 @@ fi
 
 failed=0
 fights=raid,duel,teams,ffa,roster
-# The last three are in the set only when SWAP puts them there.
-stills=spire,plaza,shop,pets,roulette,weekly,party,story
+# The party's den is in the set only when SWAP puts it there.
+stills=story,spire,plaza,shop,pets,party
 lanes=()
 shoot iphone-fights iphone-medium "$fights" & lanes+=($!)
 shoot ipad-fights ipad-13 "$fights" & lanes+=($!)
@@ -58,4 +58,6 @@ run cast npx tsx scripts/app-store/cast-sheet.ts || failed=1
 run contact npx tsx scripts/app-store/contact-sheet.ts || failed=1
 run iap npx playwright test --config scripts/coin-packs/playwright.config.ts \
   --trace off || failed=1
+grep -q "STORY_MODE_ON = true" apps/client/src/story/story-flag.ts ||
+  echo "WARNING shot 2 shows the story mode, which is still off in this checkout (story-flag.ts): do not upload the set"
 exit "$failed"

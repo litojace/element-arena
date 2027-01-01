@@ -331,7 +331,7 @@ const PROPS = new Map<
   { name: string; x0: number; y0: number; x1: number; y1: number }[]
 >();
 /**
- * A prop (a sticker, a speech bubble, the Roulette dice) that figures keep
+ * A prop (a sticker, a speech bubble) that figures keep
  * clear of by at least 2 u (about 24 px on the iPhone): a figure touching
  * it would look as if it held it up or hid behind it. finishShot checks.
  */
@@ -384,7 +384,7 @@ function placed(c: Ctx, id: string, x: number, y: number, h: number) {
 }
 /**
  * Once a shot is laid out (compose.ts page): throws when a figure touches
- * one of its props (a sticker, a bubble, a heart, the Roulette dice) with
+ * one of its props (a sticker, a bubble, a heart) with
  * less than 2 u of air between them. A figure's box: 0.45 of its height
  * either side of its feet, its height up.
  */
@@ -484,6 +484,7 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
   const lift = (o.air ?? 0) * c.u;
   const z = o.z ?? 5;
   clearOfSeams(c, id, figureBox(x, ground - lift, h));
+  inPicture(c, id, x, h);
   if (o.y >= floorTop(c)) shadowOnFloor(c, id, x, ground, h, lift);
   castOnce(c, id, o.pose, o.mood ?? "happy");
   const held = heldPart(id, o.dir ?? "down", o.look);
@@ -541,13 +542,17 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
   );
 }
 
-/** The gold medallion on seam k (between shot k and k + 1), in the strip's px. */
+/**
+ * The gold medallion on seam k (between shot k and k + 1), in the strip's px:
+ * at the top on both sides of the story (seams 0 and 1), then low and high
+ * in turn, so each later shot keeps the corners it was laid out for.
+ */
 export const seamMedallion = (
   c: Pick<Ctx, "width" | "height" | "u">,
   k: number,
 ) => ({
   x: (k + 1) * c.width,
-  y: k % 2 ? c.height * 0.9 : c.height * 0.08,
+  y: k === 0 || k % 2 ? c.height * 0.08 : c.height * 0.9,
   r: 15 * c.u,
 });
 /** A box in this shot's px. */
@@ -594,12 +599,23 @@ export function clearOfSeams(c: Ctx, what: string, box: Box) {
   }
 }
 
+/** A figure's drawing reaches at least this far either side of its middle, in its own heights. */
+const HALF_BODY = 0.3;
+/** Throws when a figure h tall at x would be cut by the picture's side: the next picture never carries it on. */
+function inPicture(c: Ctx, id: string, x: number, h: number) {
+  if (x < HALF_BODY * h || x > c.width - HALF_BODY * h)
+    throw new Error(
+      `app store shot ${c.index + 1}: ${id} at x ${(x / c.width).toFixed(3)} is cut by the picture's side (${c.width}x${c.height}): bring it in`,
+    );
+}
+
 /**
  * How high a figure over the floor may be, in its own heights, above the
  * shadow it casts there: higher, the shadow reads as an orphan under a
- * floating figure (owner's LEAD, 16 Dec: Sunbara on the FFA shot).
+ * floating figure (owner's LEAD, 16 Dec and 1 Jan: Sunbara and Coilemur on
+ * the FFA shot, over shadows that seemed to lie on nothing).
  */
-export const MAX_JUMP = 1.2;
+export const MAX_JUMP = 0.6;
 /**
  * Throws unless the floor shadow a figure h tall casts from its feet at
  * (x, ground) lies whole on the floor, in sight: below the floor's
