@@ -146,7 +146,8 @@ export function layTail(tail: Picture, stance: Stance): number {
   // The right view is the left one turned over, and so is each turn in it.
   const way = dir === "right" ? -1 : 1;
   if (isLateral(dir)) tail.x -= (TUCKS[id] ?? 0) * way * stands;
-  const line = floor - TAIL_LINE[dir],
+  // (Its soles come up a little as it turns about its middle.)
+  const line = (floor - TAIL_LINE[dir]) * Math.cos(turn),
     joint = tail.x * Math.sin(turn) + tail.y * Math.cos(turn),
     lies = LIES.has(id),
     { least, furthest } = clearance(id, dir, points),

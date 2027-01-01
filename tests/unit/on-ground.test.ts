@@ -131,8 +131,11 @@ describe("a tail and the ground", () => {
   });
 
   it.each(named(TAILS))("%s, %s: on the ground as it leans", (_i, _w, seen) => {
-    for (const lean of [-0.12, 0.12])
-      expect(Math.max(...tailHeights(seen, { lean }, 2.2))).toBeLessThan(0);
+    for (const lean of [-0.17, -0.12, 0.12, 0.17]) {
+      // (Its soles come up a little as it turns about its middle.)
+      const soles = SOLES * (Math.cos(lean) - 1);
+      expect(Math.max(...tailHeights(seen, { lean }, 2.2))).toBeLessThan(soles);
+    }
   });
 
   it.each(named(TAILS))(
