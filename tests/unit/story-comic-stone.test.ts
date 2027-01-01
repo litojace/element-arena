@@ -147,11 +147,6 @@ describe("the stone's pieces", () => {
   it("are all there until it breaks, then all rubble, none left in the air", () => {
     for (const t of [-1, 0, CRUMBLES.falls - 1])
       expect(drawnAt(t)).toEqual({ pieces: PIECES.length, rubble: [] });
-    console.log(
-      [2300, 2400, 2500, 2600, 2700, 2750, 2800, 2850, 2900]
-        .map((t) => t + ":" + drawnAt(t).pieces)
-        .join(" "),
-    );
     for (const t of [CRUMBLES.ends, Infinity])
       expect(drawnAt(t)).toEqual({ pieces: 0, rubble: [1, 1] });
   });

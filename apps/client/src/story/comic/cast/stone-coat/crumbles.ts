@@ -14,7 +14,7 @@ import {
 import { BREAKS, PIECES, trace } from "./pieces";
 
 /** When things happen, ms from the poke. */
-export const CRUMBLES = { cracks: 620, falls: 1180, every: 72, ends: 2650 };
+export const CRUMBLES = { cracks: 620, falls: 1180, every: 72, ends: 2800 };
 /** How fast a crack runs, and a piece drops (pixels a second, and more). */
 const CRACK_RUNS = 1500,
   GRAVITY = 1900;

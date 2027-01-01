@@ -211,7 +211,7 @@ export const withStone =
         1 + BREATH * asleep * Math.sin((now / BREATH_MS) * Math.PI * 2);
       g.translate(still ? 0 : shiver(t), GROUND * (1 - rise));
       g.scale(1, rise);
-      drawShade(g, 1 - eased(t, ends - 1300, ends - 300));
+      drawShade(g, 1 - eased(t, ends - 1450, ends - 450));
       drawCrumbling(g, art, t, slab.onLayer, still);
       if (!still) drawPebbles(g, t);
       g.restore();
