@@ -309,7 +309,7 @@ export function renderRaidUI(
     // Picking a rite redraws the same panel: it doesn't pop in again.
     `raid:${state.phase}`,
   );
-  if (shared) showBriefingScene(overlay, state, me);
+  if (shared) showBriefingScene(overlay, state, me, !!arena?.loading);
   overlay.dataset.raidPhase = state.phase;
   const card = overlay.querySelector<HTMLElement>(
     ".raid-overlay, .rc-card, .rites-screen",

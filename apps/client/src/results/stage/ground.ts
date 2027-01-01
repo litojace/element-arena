@@ -28,7 +28,9 @@ import {
   spireCloudTop,
   spireZoneTheme,
 } from "../../spire-court-art";
+import { lowGraphics } from "../../graphics-quality";
 import { spireCourtView } from "../../spire-court-rig";
+import { viewportSize } from "../../viewport-size";
 import { WORLD, paintRaidWorld } from "../../world-art";
 import { farTowers } from "./towers/far-towers";
 import { HAZE_BOX, paintHaze } from "./towers/haze";
@@ -183,6 +185,15 @@ export interface PictureSize {
   height: number;
   density: number;
 }
+/** Canvas pixels per CSS px for the ground: soft paint gains nothing past 2. */
+const MOST_DENSITY = 2;
+const groundDensity = () =>
+  lowGraphics() ? 1 : Math.min(MOST_DENSITY, devicePixelRatio || 1);
+/** The ground's size on this screen: all of it. */
+export const groundSize = (): PictureSize => ({
+  ...viewportSize(),
+  density: groundDensity(),
+});
 /**
  * Screen px per world px, on a phone: the wall as tall as the room over its
  * foot. A larger screen shows the same view, larger.

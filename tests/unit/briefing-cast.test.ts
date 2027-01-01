@@ -5,7 +5,7 @@ import {
   storyFoes,
   storyRoomPlan,
 } from "../../packages/shared/src/story/room-plan";
-import { panelsA } from "../../apps/client/src/briefing/panels";
+import { briefingPanel } from "../../apps/client/src/briefing/panels";
 import { COURT } from "../../apps/client/src/briefing/place";
 import { briefingCast } from "../../apps/client/src/briefing/cast";
 
@@ -55,7 +55,10 @@ describe("who a briefing shows", () => {
     expect(cast.heroes.map((h) => h.champion)).toEqual(["voltkit", "lumoth"]);
     // Its floor game sends nobody, and the picture still has its panel.
     expect(cast.waves).toEqual([]);
-    expect(panelsA(cast, COURT, 2)[0].actors).toHaveLength(2);
+    expect(
+      briefingPanel(cast, COURT, 2, { from: 65, goals: 50, buttons: 12 })
+        .actors,
+    ).toHaveLength(2);
   });
 
   it("an elite's captain ahead of its helpers", () => {

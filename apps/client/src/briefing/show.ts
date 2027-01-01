@@ -14,8 +14,16 @@ export function briefingMarkup(
 ) {
   return briefingPage(briefingWords(s, me), detail);
 }
-/** Puts the pictures in the page, made once for this cast and screen. */
-export function showBriefingScene(root: HTMLElement, s: Snapshot, me: Fighter) {
+/**
+ * Puts the pictures in the page, made once for this cast and screen; the cast
+ * breathes once the arena isn't `loading`.
+ */
+export function showBriefingScene(
+  root: HTMLElement,
+  s: Snapshot,
+  me: Fighter,
+  loading: boolean,
+) {
   const slot = root.querySelector<HTMLElement>(".bf-scene");
   if (!slot) return;
   bindGuide(root);
@@ -28,6 +36,7 @@ export function showBriefingScene(root: HTMLElement, s: Snapshot, me: Fighter) {
     void shown.scene.draw();
   } else if (shown.scene.element.parentElement !== slot)
     slot.replaceChildren(shown.scene.element);
+  if (!loading) shown.scene.wake();
 }
 /** Whether its pictures are done (or none are up): the ready button waits. */
 export const briefingDrawn = () => !shown || shown.scene.settled;

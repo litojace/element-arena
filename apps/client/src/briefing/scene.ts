@@ -6,7 +6,9 @@
  * when the fight begins.
  */
 import type { Snapshot } from "@arena/shared";
-import { groundPicture } from "../results/stage/ground";
+import { groundName } from "../results/screen/stage-plan";
+import { groundPicture, groundSize } from "../results/stage/ground";
+import { lendGround, takeGroundBack } from "../results/stage/lent-ground";
 import {
   fillLayer,
   layerPieces,
@@ -28,8 +30,12 @@ export class BriefingScene {
   /** Whether nothing more is coming: drawn, or it couldn't be. */
   settled = false;
   private stage?: ComicStage;
+  private court?: HTMLCanvasElement;
   private readonly pace = Pace.hurried();
   private gone = false;
+  /** The cast on the page, once it is drawn. */
+  private standing?: HTMLElement;
+  private awake = false;
 
   constructor(
     private readonly s: Snapshot,
@@ -102,15 +108,22 @@ export class BriefingScene {
 
   /** The room's own court, as the results stand on it. */
   private async layCourt(node: HTMLElement) {
-    const { canvas, steps } = groundPicture(this.s, {
-      width: node.clientWidth,
-      height: node.clientHeight,
-      density: Math.min(3, devicePixelRatio || 1),
-    });
-    for (const step of steps) {
-      await this.pace.pause();
-      await step();
-    }
+    const size = groundSize();
+    const { canvas, steps } = groundPicture(this.s, size);
+    const paint = async () => {
+      for (const step of steps) await step();
+    };
+    const painting = paint();
+    this.court = canvas;
+    lendGround(
+      { name: groundName(this.s), size },
+      canvas,
+      painting.then(
+        () => true,
+        () => false,
+      ),
+    );
+    await painting;
     canvas.className = "bf-court";
     node.querySelector(".sc-shot")!.prepend(canvas);
   }
@@ -142,12 +155,29 @@ export class BriefingScene {
     node.classList.add("bf-cast");
     this.element.append(node);
     await nextFrame();
-    this.element.classList.toggle("is-moving", stage.moving);
     node.classList.add("is-shown", "is-playing");
     this.element.classList.add("is-drawn");
-    node.classList.toggle(
+    this.standing = node;
+    if (this.awake) this.breathe();
+  }
+
+  /**
+   * The arena is ready, and the cast may breathe. Until then it stands still
+   * on its pictures: drawn live, a row of Echoes takes longer each frame than
+   * the arena's own loading has to spare.
+   */
+  wake() {
+    if (this.awake) return;
+    this.awake = true;
+    this.breathe();
+  }
+  private breathe() {
+    const { stage, standing } = this;
+    if (!stage || !standing) return;
+    this.element.classList.toggle("is-moving", stage.moving);
+    standing.classList.toggle(
       "is-rigged",
-      stage.play(stage.comic.pages[0].panels[0], node, {
+      stage.play(stage.comic.pages[0].panels[0], standing, {
         still: !stage.moving,
         from: 0,
       }),
@@ -158,6 +188,7 @@ export class BriefingScene {
     this.gone = true;
     this.pace.drop();
     this.stage?.close();
+    if (this.court) takeGroundBack(this.court);
     this.element.remove();
   }
 }
