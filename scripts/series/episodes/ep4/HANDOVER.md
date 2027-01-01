@@ -117,6 +117,9 @@ Looked at as strips, 5 frames a second, never at full speed with sound.
   - words on the screen have a sound;
   - the tune stays above what lies under it, on a phone too;
   - birds and night insects as above.
+- **Use the ElevenLabs music and sounds there are** (the owner, 31 Dec PT). New
+  ones only where really needed, and whatever costs money is asked of the owner
+  first, through the lead. Single files go only into the private repository.
 - **In every clip:** no mouth speaks without a line; a shadow moves with whoever
   it belongs to.
 
