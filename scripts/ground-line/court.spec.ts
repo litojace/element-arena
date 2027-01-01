@@ -71,7 +71,7 @@ const sole = (page: Page) =>
     return { x, y };
   });
 
-test("court: stills from a fight", async ({ browser }) => {
+test("court: close up in a fight", async ({ browser }) => {
   mkdirSync(OUT, { recursive: true });
   const context = await phone(browser),
     page = await context.newPage();
