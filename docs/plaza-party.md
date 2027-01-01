@@ -72,3 +72,6 @@ older app in it still shares one copy.
 blocked players, one copy, two arriving at once),
 `tests/visual/plaza-party.spec.ts` (the bar, Invite and the tray's choice at
 each size and language).
+
+To see and hear it, from two in a party and a stranger on the real server:
+[scripts/plaza-party-clip](../scripts/plaza-party-clip/README.md).

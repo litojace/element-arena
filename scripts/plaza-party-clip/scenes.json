@@ -1,0 +1,40 @@
+{
+  "phones": {
+    "Juno": "JUNO · trong tổ đội",
+    "Miko": "MIKO · trong tổ đội",
+    "Taro": "TARO · người lạ"
+  },
+  "heard": "đang nghe máy này",
+  "scenes": [
+    {
+      "from": null,
+      "hear": "Juno",
+      "words": "Juno và Miko cùng tổ đội, từ Sảnh sang Plaza"
+    },
+    {
+      "from": "party",
+      "hear": "Juno",
+      "words": "Chọn TỔ ĐỘI: Juno và Miko nghe nhau chơi"
+    },
+    {
+      "from": "party-seen",
+      "hear": "Taro",
+      "words": "Vẫn bài đó, trên máy Taro: thấy nốt, không nghe"
+    },
+    {
+      "from": "plaza",
+      "hear": "Taro",
+      "words": "Juno chọn CẢ PLAZA: Taro nghe được"
+    },
+    {
+      "from": "scale",
+      "hear": "Juno",
+      "words": "Tổ đội đủ 8 nốt: đài phun nước thức dậy"
+    },
+    {
+      "from": "scale-seen",
+      "hear": "Taro",
+      "words": "Taro thấy đài phun nước, chỉ nghe nhạc Plaza"
+    }
+  ]
+}

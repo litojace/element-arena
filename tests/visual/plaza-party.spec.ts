@@ -134,3 +134,56 @@ for (const size of SIZES)
       expect(errors).toEqual([]);
     });
   });
+
+// On a phone in the longest languages: what opens from the Plaza.
+for (const size of SIZES.slice(0, 2))
+  test.describe(`${label(size)}, opened from the Plaza`, () => {
+    test.use({
+      isMobile: true,
+      hasTouch: true,
+      deviceScaleFactor: process.env.VISUAL_SHOTS ? 2 : 1,
+    });
+    test("the party's sheet says who is at the Plaza", async ({
+      page,
+    }, info) => {
+      const errors = await opened(page, size);
+      await party(page, PARTY);
+      await page.locator("#plaza-party-chip").click();
+      await page.locator("#plaza-party-bar .lobby-party-open").click();
+      await expect(page.locator("#dialog")).toBeVisible();
+      await settle(page);
+      await snap(page, info, `plaza-party-sheet-${label(size)}`);
+      const here = { vi: "Đang ở Plaza", es: "En la Plaza" }[
+        size.lang as "vi" | "es"
+      ];
+      await expect(page.locator("#dialog").getByText(here)).toHaveCount(2);
+      expect(errors).toEqual([]);
+    });
+
+    test("Settings silences other people's notes, kept", async ({
+      page,
+    }, info) => {
+      const errors = await opened(page, size);
+      await page.locator("#home-settings").click();
+      const row = page.locator("#settings-others-notes");
+      await expect(row).toHaveAttribute("aria-checked", "true");
+      await settle(page);
+      await snap(page, info, `plaza-notes-setting-${label(size)}`);
+      await row.click();
+      await expect(row).toHaveAttribute("aria-checked", "false");
+      expect(
+        await page.evaluate(() => localStorage.getItem("ea-others-notes")),
+      ).toBe("off");
+      expect(
+        await page.evaluate(() => {
+          const content = document.querySelector("#dialog .dialog-content")!;
+          return [
+            content.scrollHeight - content.clientHeight,
+            content.scrollWidth - content.clientWidth,
+          ];
+        }),
+        "nothing scrolls",
+      ).toEqual([0, 0]);
+      expect(errors).toEqual([]);
+    });
+  });
