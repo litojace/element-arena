@@ -99,28 +99,38 @@ export function drawLineAlong(
   thick: readonly number[],
   ink: string,
 ) {
+  c.fillStyle = ink;
+  c.fill(
+    bandAlong(edge, (i) => ({
+      inside: UNDER * thick[i],
+      outside: CHAMPION_OUTLINE * thick[i],
+    })),
+  );
+}
+/** A band along an edge, so wide on either side of it at each of its points. */
+export function bandAlong(
+  edge: readonly Point[],
+  wideAt: (i: number) => { inside: number; outside: number },
+) {
   const out = outOf(edge),
-    off = (i: number, far: number): Point => ({
-      x: edge[i].x + out[i].x * far,
-      y: edge[i].y + out[i].y * far,
-    }),
-    path = new Path2D();
-  edge.forEach((_, i) => {
-    const next = (i + 1) % edge.length;
-    if (!thick[i] && !thick[next]) return;
-    const corners = [
-      off(i, -UNDER * thick[i]),
-      off(i, CHAMPION_OUTLINE * thick[i]),
-      off(next, CHAMPION_OUTLINE * thick[next]),
-      off(next, -UNDER * thick[next]),
-    ];
-    corners.forEach(({ x, y }, n) =>
+    path = new Path2D(),
+    sides = edge.map((at, i) => {
+      const { inside, outside } = wideAt(i),
+        off = (far: number): Point => ({
+          x: at.x + out[i].x * far,
+          y: at.y + out[i].y * far,
+        });
+      return { none: !inside && !outside, in: off(-inside), out: off(outside) };
+    });
+  sides.forEach((side, i) => {
+    const next = sides[(i + 1) % sides.length];
+    if (side.none && next.none) return;
+    [side.in, side.out, next.out, next.in].forEach(({ x, y }, n) =>
       n ? path.lineTo(x, y) : path.moveTo(x, y),
     );
     path.closePath();
   });
-  c.fillStyle = ink;
-  c.fill(path);
+  return path;
 }
 /** That line, then one coat over all of them. */
 export function drawAsOne(

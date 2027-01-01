@@ -7,8 +7,10 @@ const EDGE = Array.from({ length: 60 }, (_, i) => ({
   y: Math.sin((i / 60) * Math.PI * 2),
 }));
 const lineAt = (frame: number, thick: number, name = "a leg"): LegLineAt => {
-  const over = EDGE.map(() => thick);
-  return { frame, name, edge: EDGE, over, past: over };
+  const over = EDGE.map(() => thick),
+    joined = over.map((it) => 1 - it),
+    covered = over.map(() => false);
+  return { frame, name, edge: EDGE, over, past: over, joined, covered };
 };
 
 describe("the lines round soft legs, frame after frame", () => {

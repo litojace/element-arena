@@ -111,6 +111,17 @@ describe("the line of a leg that looks out from under an arm", () => {
       expect(seen[i] - seen[i - 1]).toBeLessThan(0.15);
     }
   });
+  it("has no cut end where it is seen, whatever that arm lies over", () => {
+    for (const x of Array.from({ length: 50 }, (_, i) => i - 25))
+      for (const y of [0, 6, 12, 18]) {
+        // One lying across: its sole looks out under it, its thigh over it.
+        const arm = { from: { x, y }, to: { x: x + 20, y: y + 4 }, half: 4 },
+          { over, covered } = lineOf(ankle, [arm]);
+        for (const [i, it] of over.entries())
+          if (!covered[i] && !round(covered, i + 1))
+            expect(Math.abs(it - round(over, i + 1))).toBeLessThan(0.2);
+      }
+  });
   it("stays whole out past its body, where it is the edge of them both", () => {
     const { past } = lineOf(ankle, [armAt(most - 10)]);
     expect(past).toEqual(lineOf(ankle).past);

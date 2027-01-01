@@ -7,7 +7,9 @@
  * its pale belly. A thigh that swung ahead left a pale sliver between itself
  * and the rump.
  */
+import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import type { Point } from "../engine/arms";
+import { BODY_ART_IN_RIG } from "../engine/studio";
 import { drawBut, drawWithin, type Draw } from "../engine/within";
 import { aheadOfItsRump } from "./grown-leg";
 import { LIMB_FURS } from "./furs";
@@ -23,7 +25,7 @@ import {
   type Leg,
 } from "./leg";
 import { thicknessOf, type LegLine } from "./leg-line";
-import { drawLineAlong, pathOf } from "./one-line";
+import { bandAlong, drawLineAlong, pathOf } from "./one-line";
 
 /** One with its sole down, its body looking to one side. */
 export type SideLeg = Leg & { ahead: number };
@@ -83,6 +85,63 @@ function drawSoftLine(
   drawn(over)(c);
 }
 
+/** Where its line is not, its fur goes over into the body's within so far of
+ *  its edge, in so many steps: a dark foot had an edge of its own there. */
+const OPEN = { wide: 8, steps: 8 } as const;
+/** Paint all along that edge, from all there to nothing so far inside it; the
+ *  more of its line there is, the nearer. */
+function drawOpenEdge(c: CanvasRenderingContext2D, leg: SideLeg) {
+  const { from, unit } = builtOf(leg),
+    { edge, joined } = lineOf(leg);
+  c.save();
+  c.translate(from.x, from.y);
+  c.scale(unit, unit);
+  c.globalCompositeOperation = "lighter";
+  c.fillStyle = `rgba(0,0,0,${1 / OPEN.steps})`;
+  for (let step = 1; step <= OPEN.steps; step++) {
+    const wide = (OPEN.wide * step) / OPEN.steps;
+    c.fill(
+      bandAlong(edge, (i) => ({
+        inside: wide * joined[i],
+        outside: joined[i] ? 1 : 0,
+      })),
+    );
+  }
+  c.restore();
+}
+
+/** Its body moved by so many of its line's widths. */
+const moved =
+  (
+    drawsTorso: Draw,
+    { size, ahead }: SideLeg,
+    on: number,
+    down: number,
+  ): Draw =>
+  (c) => {
+    const line = CHAMPION_OUTLINE * size * BODY_ART_IN_RIG;
+    c.translate(line * on * Math.sign(ahead), line * down);
+    drawsTorso(c);
+  };
+/** Its body's coat along that open edge, and none of that body's own line:
+ *  where the line under it is, the coat from a little over that; then the rest
+ *  in its own place, so nothing shows where the two meet. */
+function drawCoatAtOpenEdge(
+  c: CanvasRenderingContext2D,
+  leg: SideLeg,
+  { draw: drawsTorso, bare }: Torso,
+) {
+  const open = [
+    (on) => drawItsFur(on, leg),
+    (on) => drawOpenEdge(on, leg),
+    aheadOfItsRump(drawsTorso, leg),
+  ] satisfies Draw[];
+  const lay = (coat: Draw, clearUp: number) =>
+    drawWithin(c, coat, ...open, moved(drawsTorso, leg, -2, clearUp));
+  lay(moved(bare.draw, leg, 0, 2), 0);
+  lay(bare.draw, -2);
+}
+
 /** From so far over its hip to so far under it, the way out of its body, that
  *  flank goes from nothing to all there. */
 const FLANK = { from: -14, to: -6 } as const;
@@ -138,9 +197,10 @@ const WIDE = 200;
 export function drawSoftLeg(
   c: CanvasRenderingContext2D,
   leg: SideLeg,
-  { draw: drawsTorso, bare }: Torso,
+  torso: Torso,
 ) {
-  const drawLine = () => drawSoftLine(c, leg, drawsTorso),
+  const { draw: drawsTorso, bare } = torso,
+    drawLine = () => drawSoftLine(c, leg, drawsTorso),
     stillBody = [
       (on) => drawItsFur(on, leg),
       (on) => drawStillBody(on, leg),
@@ -150,6 +210,7 @@ export function drawSoftLeg(
   drawLine();
   drawItsFur(c, leg);
   drawWithin(c, bare.draw, ...stillBody);
+  drawCoatAtOpenEdge(c, leg, torso);
   drawWithin(c, drawsTorso, ...stillBody, (on) =>
     drawFlank(on, leg, bare.side, true),
   );
