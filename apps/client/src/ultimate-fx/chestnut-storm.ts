@@ -523,7 +523,11 @@ function husks(
   for (const q of quarters) {
     // On a block the middle of it lies on the top (Fx.resting).
     const middle = (from: number) => onRing(x, y, from + LONG / 2, q.angle),
-      lies = fx.restingBetween(middle(9), middle(26), open, LONG / 2),
+      lies = {
+        ...fx.restingBetween(middle(9), middle(26), open, LONG / 2),
+        // It stands by its foot, behind whoever it came down on.
+        ground: onRing(x, y, 9 + 17 * open, q.angle).y,
+      },
       at = onRing(lies.x, lies.y, -LONG / 2, q.angle),
       floor = fx.shadeLayer(lies);
     if (t >= RESTS) {
