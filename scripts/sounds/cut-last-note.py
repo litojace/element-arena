@@ -1,4 +1,5 @@
-"""Make the finale's sounds: the seven notes the Keepers hold while Fawnfare
+"""Make the Keepers' sounds: the clean note each gives back (story-gives-do to
+-ti), the seven notes the Keepers hold while Fawnfare
 waits (story-seven-held, a loop), each of them alone as the Octave builds them
 up (story-held-do to -ti, loops), and the eighth, the player's own
 (story-eighth-note), with those seven still under it.
@@ -21,13 +22,16 @@ import numpy as np
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voices"))
 from keepers import PERIOD, PLAYER, keeper, round_
 from loudness import heard
-from sound_cut import SR, Cutter, fade, mix
+from sound_cut import PEAK, SR, Cutter, fade, mix
 from struck_bar import C5, struck
 
 save = Cutter("", sys.argv[1]).save
 
 C4 = C5 / 2
 DO, FA, TI = "do", "fa", "ti"
+KEEPERS = ("do", "re", "mi", "fa", "sol", "la", "ti")
+# How loud a Keeper's note was in the game, as `heard` counts it.
+GIVEN = 4.31e-02
 # Each held note: semitones from C4, and how loud it hangs in the chord (of
 # the whole, as `heard` counts it: the top ones softer).
 SEVEN = {
@@ -40,6 +44,10 @@ SPARE = 1.0
 # Long, steady tones: they stay whole at a lower rate, under the 64 KB each
 # sound keeps to (tests/unit/story-sounds.test.ts).
 LONG_RATE, ONE_RATE = "56k", "48k"
+
+
+def loudest(y):
+    return y / np.abs(y).max()
 
 
 def going_round(one, seconds):
@@ -71,11 +79,16 @@ for name, one in held.items():
     print(f"  gain: {np.abs(one).max() / top:.3f} of story-seven-held's")
 
 LONG = 7.0
+# What each gives back: the struck bar at its note, and its own voice holding
+# it, an octave under and in tune at last (the owner's "Nốt mới", 1 Jan).
+for i, name in zip((0, 2, 4, 5, 7, 9, 11), KEEPERS):
+    hz = C5 * 2 ** (i / 12)
+    sung = going_round(loudest(keeper(name, hz / 2)), 2.3)
+    given = mix((fade(struck(hz), 0.0, 0.35), 0.0, 1.0), (fade(sung, 0.25, 1.1), 0.03, 0.45))
+    save(f"story-gives-{name}", given)
+    print(f"  gain: {GIVEN / heard(given / np.abs(given).max() * PEAK):.4f}")
+
 SEVEN_UNDER = 0.27  # the seven, under the eighth: as loud as they hung
-
-
-def loudest(y):
-    return y / np.abs(y).max()
 
 
 def still(names, seconds):

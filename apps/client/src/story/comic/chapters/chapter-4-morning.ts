@@ -13,7 +13,6 @@ import type {
   ComicPanel,
   PictureProp,
 } from "../comic-types";
-import { KEEPER_NOTES } from "../cues/notes";
 import { noteBack } from "../hum-so-far";
 
 /** On its bed (heights-nest.ts BED), sitting up. */
@@ -508,7 +507,7 @@ const theNote: ComicPanel = {
   ms: 5400,
   cues: [
     { at: 300, cue: "handBell" },
-    { at: 1100, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
+    { at: 1100, cue: "givesFa" },
   ],
   camera: {
     // Straight in, so the note stays beside Snoozaku's cap; and past the

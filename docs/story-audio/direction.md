@@ -60,6 +60,7 @@ Before, one recording of a ghostly voice hummed for Fawnfare, the Sproutlings, t
 - **As loud as before, but for two:** "HMMM!" at its name, lettered over half the picture, is 12 dB higher (`HMMM`), and the newborn's first sounds in the open 6 dB (`OUT_IN_THE_OPEN`, both in `cues/notes.ts`).
 - **The Sproutlings share its note, never its throat:** the "mm" of chapter 1 is theirs, three takes.
 - **The Hum, the sour note, the seven held, the yawns and the gasps** are throats we made, each the size of who sings (`voices/mouths.py`, `voices/keepers.py`).
+- **The note a Keeper gives back** is the same struck bar, and under it the Keeper that gives it (the owner, of both side by side: "Nốt mới", 1 Jan; `cues/keepers.ts`). The Plaza's fountain and the newcomer's SOL keep the old one.
 - **Talk is real people, at their own pitch.** The voices behind the wall (chapter 4, in the dark) were made by a script too, and the owner heard it: "âm thanh tiếng nói chỗ này hơi weird nha" (1 Jan).
 - `tests/unit/story-voices.test.ts` holds it.
 

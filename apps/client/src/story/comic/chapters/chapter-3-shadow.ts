@@ -7,7 +7,7 @@
  */
 import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 import { noteBack } from "../hum-so-far";
-import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
+import { HUM_IN_THE_DARK } from "../cues/notes";
 
 /** Where the hung lantern is, percent of the panel: everybody in its light
  *  has one shadow, away from it. A copy has none. */
@@ -475,7 +475,7 @@ export const CHAPTER_3_SHADOW: Comic = {
           cues: [
             { at: 600, cue: "lanternCatch" },
             { at: 1400, cue: "lanternCatch", semitones: 4 },
-            { at: 2800, cue: "keeperNote", semitones: KEEPER_NOTES.mi },
+            { at: 2800, cue: "givesMi" },
           ],
           bubbles: [
             {
@@ -553,8 +553,7 @@ export const CHAPTER_3_SHADOW: Comic = {
           cues: [
             {
               at: 0,
-              cue: "keeperNote",
-              semitones: KEEPER_NOTES.mi,
+              cue: "givesMi",
               volume: 0.25,
             },
             { at: 1200, cue: "fawnMisses", volume: HUM_IN_THE_DARK },

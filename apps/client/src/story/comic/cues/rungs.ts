@@ -30,6 +30,13 @@ export const RUNG_DB = {
 } as const;
 export type Rung = keyof typeof RUNG_DB;
 
+/** The notes given back, and the one the newcomer answers with. */
+const NOTES: readonly ComicCue[] = [
+  "keeperNote",
+  ...(["givesDo", "givesRe", "givesMi", "givesFa"] as const),
+  ...(["givesSol", "givesLa", "givesTi"] as const),
+];
+
 const HITS: readonly ComicCue[] = [
   "burst",
   "bonk",
@@ -58,7 +65,7 @@ const STEADY: readonly ComicCue[] = [
 
 /** The rung a cue stands on in a comic. */
 export function rungOf(cue: ComicCue): Rung {
-  if (cue === "keeperNote") return "note";
+  if (NOTES.includes(cue)) return "note";
   if (SHAKES.includes(cue)) return "shake";
   if (HITS.includes(cue)) return "hit";
   return STEADY.includes(cue) ? "steady" : "effect";
@@ -110,6 +117,13 @@ export const TRIM_DB: Readonly<Partial<Record<ComicCue, number>>> = {
   gasp: 16.1,
   gateBonk: 12.0,
   gateRises: 9.1,
+  givesDo: -0.2,
+  givesFa: -0.2,
+  givesLa: -0.2,
+  givesMi: -0.2,
+  givesRe: -0.2,
+  givesSol: -0.2,
+  givesTi: -0.2,
   glassChime: 11.1,
   glassRise: 6.6,
   glassTink: 12.4,

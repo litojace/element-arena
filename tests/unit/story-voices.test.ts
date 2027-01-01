@@ -12,6 +12,7 @@ import {
   type ComicCue,
 } from "../../apps/client/src/story/comic/cues";
 import { FAWNFARE_CUES } from "../../apps/client/src/story/comic/cues/fawnfare";
+import { KEEPER_CUES } from "../../apps/client/src/story/comic/cues/keepers";
 import { KEEPER_NOTES } from "../../apps/client/src/story/comic/cues/notes";
 import { cueRecordings } from "../../apps/client/src/story/comic/cues/takes";
 
@@ -87,6 +88,25 @@ describe("the story's voices", () => {
     expect(20 * Math.log10(loud("fawnHic"))).toBeGreaterThan(5.5);
   });
 
+  it("each chapter's note is given back in its own Keeper's voice", () => {
+    const given = PLAYED.filter(({ cue }) => cue in KEEPER_CUES);
+    for (const { where, tuning } of given)
+      expect(tuning?.semitones, where).toBeUndefined();
+    Object.keys(KEEPER_CUES).forEach((cue, i) => {
+      const chapters = given
+        .filter((g) => g.cue === cue)
+        .map(({ where }) => Number(/^ch?(\d)/.exec(where)![1]));
+      // In its own chapter, and once more as the next one looks back.
+      expect(new Set(chapters), cue).toEqual(new Set([i + 1, i + 2]));
+    });
+    // Only the newcomer's SOL is in nobody's voice.
+    expect(
+      PLAYED.filter(({ cue }) => cue === "keeperNote").map(({ where }) =>
+        where.replace(/ @.*/, ""),
+      ),
+    ).toEqual(["c8.evening its-manners"]);
+  });
+
   // Throats made by a script talked in even hoots behind the wall (1 Jan).
   it("those who talk behind the wall are recorded people, never made ones", () => {
     const row = readFileSync("apps/client/src/sounds/CREDITS.md", "utf8")
@@ -96,7 +116,7 @@ describe("the story's voices", () => {
     expect(row).not.toContain("Nothing recorded");
   });
 
-  it("nobody hums with a voice from the old recording but the Keepers' bell", () => {
+  it("nobody hums with a voice from the old recording but the note that is nobody's", () => {
     const rows = readFileSync(
       "apps/client/src/sounds/CREDITS.md",
       "utf8",

@@ -27,7 +27,11 @@ import {
 } from "../../apps/client/src/story/comic/comic-soundscape";
 import { comicBeds } from "../../apps/client/src/story/comic/comic-recordings";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
-import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
+import {
+  COMIC_CUES,
+  type ComicCue,
+} from "../../apps/client/src/story/comic/cues";
+import { KEEPER_CUES } from "../../apps/client/src/story/comic/cues/keepers";
 import { RUNG_DB } from "../../apps/client/src/story/comic/cues/rungs";
 import {
   CueTakes,
@@ -75,7 +79,10 @@ const IN_A_COMIC = Object.entries(LEVELS).map(([id, level]) => ({
   busy: level.busy,
 }));
 /** The cues that carry the plot. */
-const PLOT = ["hum", "sour", "mm", "keeperNote"] as const;
+const PLOT: readonly ComicCue[] = [
+  ...(["hum", "sour", "mm", "keeperNote"] as const),
+  ...(Object.keys(KEEPER_CUES) as (keyof typeof KEEPER_CUES)[]),
+];
 
 describe("where a comic's pages are heard", () => {
   it("every panel has a place, or a silence with its reason", () => {
@@ -261,7 +268,7 @@ describe("the Hum stays clear", () => {
     for (const { name, panel } of PANELS) {
       const stretches = quietStretches(panel);
       for (const [at, cue] of panelCues(panel))
-        if ((PLOT as readonly string[]).includes(cue))
+        if (PLOT.includes(cue))
           for (const ms of [at - NOTE_LEAD_MS, at, at + 1000])
             expect(
               levelAt(stretches, ms),

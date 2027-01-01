@@ -471,8 +471,8 @@ it("a floor game's notes are asked for behind its loading screen, not in its fig
   for (const note of seven) {
     expect(octave).toContain(`story-held-${note}`);
     expect(octave).toContain(`story-fawn-tries-${note}`);
+    expect(octave).toContain(`story-gives-${note}`);
   }
-  expect(octave).toContain("story-keeper-note");
   // Both rooms end on the eighth note, over the seven held.
   for (const sounds of [octave, told({ tussle: {} })])
     expect(sounds).toEqual(

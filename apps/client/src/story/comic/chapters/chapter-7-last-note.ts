@@ -271,7 +271,7 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "coilworks-wide-lit",
           width: 1,
           ms: 5200,
-          cues: [{ at: 900, cue: "keeperNote", semitones: 11 }],
+          cues: [{ at: 900, cue: "givesTi" }],
           camera: {
             from: { x: -6, y: 14, zoom: 1.5 },
             to: { x: -4, y: 8, zoom: 1.24 },
@@ -303,7 +303,7 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           width: 1,
           ms: 8000,
           cues: [
-            { at: 300, cue: "keeperNote", volume: 0.35, semitones: 11 },
+            { at: 300, cue: "givesTi", volume: 0.35 },
             {
               at: 2800,
               cue: "fawnStopsItself",
