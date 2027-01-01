@@ -329,6 +329,46 @@ the model's crystals there, or change the rig along with it.
 Nothing else to wire up: a room fetches its ground's pictures as soon as it is
 known (`courts/court-ahead.ts` finds them by the model's id).
 
+### The Spire zones' shared kit
+
+Every zone is the same tower seen from another height, so what they share is in
+`scripts/court-blender/spire/`, and a zone's folder holds its palette, its cover
+and what stands round it. Each option has a default that leaves the zones made
+before as they are.
+
+| File                                 | Its one job                                                          |
+| ------------------------------------ | -------------------------------------------------------------------- |
+| `palette.py`                         | the names every zone's colors go by                                  |
+| `paving.py`                          | the platform: slabs in rings, joints, the rune band, the rim         |
+| `lamps.py`                           | the lamps let into the floor, and the light they throw               |
+| `inlay.py`                           | thin metal let into the slabs: constellations, moons, suns, feathers |
+| `flat.py`, `runes.py`, `weather.py`  | flat ornaments, the ring's old letters, wet slabs and moss           |
+| `tower.py`, `arcade.py`, `stairs.py` | the tower under the platform, and its two stairs                     |
+| `stones.py`, `crystal.py`            | what cover is built of                                               |
+| `lanterns.py`                        | paper lanterns on a cord, and the posts that hold them               |
+| `cloudsea.py`, `banks.py`            | the sea of clouds, and the banks that hide what stands in it         |
+
+- **Slabs:** `Floor(joint=…)` is how dark the joints are. A zone whose floor looks
+  flat beside today's wants a darker joint and a wider range of slab tones
+  before it wants more color.
+- **Lamps:** `lamplight(strong, inward, reach, hung)`. `hung` is where the light of
+  lanterns that hang over the floor falls; each needs its lantern in the picture.
+- **Inlay stays open and thin.** A closed ring, or a line that runs at a fighter,
+  reads as a warning.
+- **Clouds:** `Sea(clear=…)` keeps clouds off what stands above a level, and
+  `Sea(inside=…, inner=…)` lights a cloud from within, still, for the storm zone.
+  A cloud hides a foot only where one sees the cloud: under a straight wall the
+  lump before its middle stands as high as those at its ends
+  (`spire_zone_5/far.py`), or the wall hangs there like a wedge.
+- **Crystals lean.** The whole piece, points included, has to stay within 1.5 px
+  of its footprint at the sides, or `cut.py` refuses it after the long render.
+  Measure a trial picture of each piece first.
+- **Stars** lie in open sky only, never on a cloud, a roof or water
+  (`stars` in `modeled-spire.ts`). `starsAtFirst` lights some from a zone's first
+  floor, for one where it is night all the way up.
+- **Near pictures** lie side by side in one sheet. `tuck=True` in `cut.py` puts a
+  small one under a shorter neighbor, so the sheet stays within its memory.
+
 ## One scene, cut into pictures
 
 Everything is one scene seen by one camera, and the brush, the pen and the
