@@ -55,6 +55,15 @@ VELVET, VELVET_DEEP = "#6a3f9e", "#4d2c7c"
 TRUSS, TRUSS_LIT, SCREEN_RIM = "#737a9c", "#949bbb", "#33344e"
 CABINET, CABINET_LIT, GLASS = "#4c5478", "#6b749c", "#080b1c"
 BANK = ("#cdc8ba", "#bcb7a8", "#d8d2c3", "#c4bfac")
+# The far bank's wall, dry and where the water wets it; the footbridges; the picket fence.
+WALL, WET = ("#a9a293", "#9e9788", "#b3ac9d"), ("#7f8272", "#777a6b", "#888a78")
+PLANKS = ("#c08a55", "#b98350", "#c99562", "#b47c4b")
+FENCE, FENCE_DARK = ("#d9a468", "#c08748"), "#94612f"
+ARCH_FLOWERS = ("#ff8fb8", "#ffd65b", "#ffffff", "#c9a3ff")
+# Tulips in drifts, each its own color and where the light falls on it.
+TULIPS = (("#ff6f9a", "#ffd0de"), ("#ffd65b", "#fff4b8"), ("#ffffff", "#ffe9f2"), ("#c47dff", "#ecd6ff"), ("#ff8a3d", "#ffd2a8"), ("#4fb3ff", "#d3ecff"))
+WILD = (("#ffffff", "#fdf6ee"), ("#fff3a6", "#ffe88f"), ("#ffc4dc", "#ffd9e8"), ("#cfe2ff", "#e2edff"), ("#ffb04a", "#ffcf8a"), ("#e0b8ff", "#eed6ff"))
+BED_SOIL = "#7a5636"
 MOSS = "#7f9a4c"
 
 # What grows, leaf by leaf (plants/): paler than it looks, for leaves shade

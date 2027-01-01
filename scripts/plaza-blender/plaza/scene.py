@@ -4,7 +4,7 @@ import plazakit  # noqa: F401
 import sand
 
 from . import (
-    bench, board, bush, floodlight, flowers, fountain, ground, lamp, pads, paths, pine, pitch, pond, rig, rock, screens, square, stage, track, tree)
+    arch, bench, board, bush, floodlight, flowers, fountain, fences, garden, ground, lamp, pads, paths, pine, pitch, pond, pondside, rig, river, rock, screens, square, stage, track, tree)
 from .house.build import house
 from .hurdle import hurdle
 from .where import Map
@@ -18,12 +18,17 @@ def the_ground(layout, window, step):
     sand.lay(lambda x, y: ground.lie(x, y, where), wide, step)
     ground.blades(where, wide)
     flowers.scatter(where, wide)
+    flowers.park(where, wide)
+    flowers.verge(where, wide)
     paths.pave(where, wide)
     square.pave(layout)
     track.lay(layout["track"])
     pitch.lay(layout)
     stage.lay(layout)
     pond.bank(layout["pond"])
+    river.banks(wide)
+    fences.stand(layout, wide)
+    garden.plant(layout, wide)
     for at in layout["pads"]:
         pads.pad(at)
 
@@ -32,7 +37,9 @@ def the_ground(layout, window, step):
 BUILD = {
     "can": tree.canopy, "trunk": tree.trunk, "bush": bush.bush, "rock": rock.rock, "pine": pine.pine, "lamp": lamp.lamp, "bench": bench.bench,
     "map-board": board.board, "fountain-basin": fountain.basin, "fountain-tiers": fountain.tiers,
-    "led-rig": rig.rig, "flood-mast": floodlight.floodlight, "scoreboard": screens.scoreboard,
+    "led-rig": rig.rig, "flood-mast": floodlight.floodlight, "scoreboard": screens.scoreboard, "footbridge": river.footbridge,
+    "flower-arch": arch.arch, "dock": pondside.dock, "lily": pondside.lily, "reeds": pondside.reeds, "rodrack": pondside.rodrack,
+    "bucket": pondside.bucket, "tacklebox": pondside.tacklebox, "rowboat": pondside.rowboat,
 }
 
 

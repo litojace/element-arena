@@ -2,7 +2,7 @@
 square, the track, the pond. All in the game's px, over whole arrays."""
 import numpy as np
 
-from . import pitch, stage
+from . import garden, pitch, river, stage
 
 F = np.float32
 
@@ -63,6 +63,15 @@ class Map:
         """Px from the stage and its catwalk, feet and steps included; below 0 on them."""
         return np.minimum.reduce([box(x, y, *b) for b in stage.footprint(self.layout)])
 
+    def river(self, y):
+        """Px from the river and its banks; below 0 in them."""
+        return river.gap(y)
+
+    def bed(self, x, y):
+        """Px from the nearest flower bed's edging; below 0 in it."""
+        rim = garden.EDGING[0]
+        return np.minimum.reduce([box(x, y, a - rim, b + rim, c - rim, d + rim) for a, b, c, d in garden.beds(self.layout)] + [garden.wheel(x, y, self.layout)])
+
     def mown(self, x, y):
         """Where the grass is turf, mown short: the track's infield and the pitch."""
         return (self.track(x, y)[1] > 0) | (self.pitch(x, y) < 0)
@@ -76,7 +85,7 @@ class Map:
         ball = self.pitch(x, y)
         field = np.where(ball < 0, -ball, ball - pitch.CURB)
         paths = np.where(ball < 0, 1e4, self.path(x, y))   # the path from the square ends at its curb
-        return np.minimum.reduce([paths, lane, kerb, self.pond(x, y) - 14, self.stage(x, y), field])
+        return np.minimum.reduce([paths, lane, kerb, self.pond(x, y) - 14, self.stage(x, y), field, self.river(y), self.bed(x, y)])
 
     def built(self, x, y):
         """Px of ground to the nearest built edge that must read as one clean
@@ -86,7 +95,7 @@ class Map:
         s = self.layout["square"]
         kerb = (self.square(x, y) - s["rx"] - 12) * s["ry"] / s["rx"]
         ball = self.pitch(x, y)
-        return np.minimum.reduce([np.where(inner > 0, inner - 8, np.abs(out - 8)), np.abs(kerb), np.where(ball < 0, -ball, np.abs(ball - pitch.CURB)), np.abs(self.stage(x, y))])
+        return np.minimum.reduce([np.where(inner > 0, inner - 8, np.abs(out - 8)), np.abs(kerb), np.where(ball < 0, -ball, np.abs(ball - pitch.CURB)), np.abs(self.stage(x, y)), np.abs(self.river(y)), np.abs(self.bed(x, y))])
 
     def feet(self):
         """Everything that stands still, as (x, y, how far its foot reaches)."""

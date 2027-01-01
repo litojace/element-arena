@@ -133,16 +133,17 @@ def scree(seed, material):
     return s.mesh()
 
 
-def flowers(seed, petals, stem="#6f8f45", bloom=1.0, many=7, wide=1.0):
+def flowers(seed, petals, stem="#6f8f45", bloom=1.0, many=7, wide=1.0, cheer=0.0):
     """A handful of small flowers on their stems, leaves at the foot: how
-    `many`, how `wide` they stand and how big they `bloom`."""
+    `many`, how `wide` they stand and how big they `bloom`; `cheer`: how
+    much of a petal's color shows in the shade too."""
     s = Shape("flowers", seed)
     r, green = s.rnd, painted("stem" + stem, stem, worn=0, vary=0.1)
     for i in range(many):
         x, y, h = r.gauss(0, 0.085 * wide), r.gauss(0, 0.06 * wide), r.uniform(0.07, 0.15)
         c = petals[r.randrange(len(petals))]
         s.use(green).tube([(x, y, -0.02), (x + 0.008, y, h)], 0.006, 5)
-        s.use(painted("petal" + c, c, rough=0.7, mottle=0.06, worn=0, vary=0.04))
+        s.use(painted(f"petal{c}{cheer or ''}", c, rough=0.7, mottle=0.06, worn=0, vary=0.04, glow=cheer))
         for p in range(5):
             a = p * TAU / 5
             s.ball((x + 0.008 + 0.020 * bloom * math.cos(a), y - 0.008 + 0.012 * bloom * math.sin(a), h + 0.016 * bloom * math.sin(a)), 0.0165 * bloom, (1, 0.6, 1), 1)

@@ -10,7 +10,7 @@ from noise import mix, rgb, smooth, to_linear
 import world_noise as wn
 
 from . import palette as P
-from . import pitch
+from . import pitch, river
 
 F = np.float32
 SQUASH = 0.65
@@ -56,6 +56,17 @@ def sand(x, y):
     return c * (0.95 + 0.10 * fine)[..., None]
 
 
+def earth(x, y):
+    """A flower bed's soil, raked."""
+    return rgb(P.BED_SOIL) * (0.80 + 0.40 * noise(x, y, 7, 13, 3))[..., None]
+
+
+def woods(x, where):
+    """How deep in the woods at the map's west and east ends: 0 to 1."""
+    wide = where.layout["size"][0]
+    return smooth(60, where.layout["margin"], np.maximum(-x, x - wide))
+
+
 def wild(x, y, where):
     """0 along a curb, where a gardener trims the grass; 1 away from it."""
     return smooth(0, TRIMMED, where.built(x, y))
@@ -71,14 +82,16 @@ def lie(x, y, where):
     """Height (drawn px) and color of the ground at these points."""
     gap = edge(x, y, where)
     mown = where.mown(x, y)
-    green = np.where(mown[..., None], turf(x, y, where), meadow(x, y))
+    green = np.where(mown[..., None], turf(x, y, where), meadow(x, y)) * (1 - 0.26 * woods(x, where))[..., None]
     # Grass hides the soil it stands in; along a stone's edge a little shows,
     # along a curb hardly any, and none in mown turf.
     soil = np.where(mown[..., None], green * 0.70, rgb(P.SOIL))
     grown = mix(soil, green * 0.86, smooth(-3, 2 + 7 * wild(x, y, where), gap))
     swell = (noise(x, y, 300, 8, 2) - 0.5) * 7 * smooth(0, 60, gap)
     up = swell + 2.2 * smooth(-2, 8, gap)
-    return np.where(mown, 0.0, up), mix(sand(x, y), grown, smooth(-5, 3, gap))
+    bare = np.where((where.bed(x, y) < 0)[..., None], earth(x, y), sand(x, y))
+    up = np.where(mown, 0.0, up)
+    return np.where(river.bed(y), river.SUNK, up), mix(bare, grown, smooth(-5, 3, gap))
 
 
 def in_joints(x, y, gap, where, r):
@@ -115,6 +128,6 @@ def blades(where, window, seed=5):
     long = kept(x[None], y[None])[0]
     tall = (3.6 + 1.6 * long + (2.4 + 2.6 * long) * smooth(0.36, 0.72, tuft)) * r.uniform(0.65, 1.2, len(x)) * (0.45 + 0.55 * smooth(-9, 6, gap))
     tall = np.where(mown, SHORT, mix(SHORT, tall, wild(x, y, where)))
-    color = np.where(mown[:, None], turf(x, y, where), meadow(x[None], y[None])[0])
+    color = np.where(mown[:, None], turf(x, y, where), meadow(x[None], y[None])[0]) * (1 - 0.26 * woods(x, where))[:, None]
     px, py, pz = place(x, y, up[0])
     return terrain.grass("meadow", np.stack([px, py], -1), pz, np.maximum(tall, 1.5) / UP, to_linear(np.clip(color * 1.10, 0, 1)), seed)

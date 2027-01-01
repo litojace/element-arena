@@ -6,6 +6,8 @@ import functools
 import numpy as np
 from scipy.spatial import ConvexHull, cKDTree
 
+from . import garden
+
 FLAT = 0.74                       # a stone's depth to its width, as we see it
 SIZES = ((14.4, 0.16), (11.2, 0.40), (8.6, 1.0))   # half widths, and how eagerly each is laid
 EDGE, GONE = 12, 0.22             # near a path's edge stones are missing here and there
@@ -65,10 +67,12 @@ def laid(where):
         ring = ring * (1, FLAT)
         reach = np.hypot(*((ring - ring.mean(0)) / (1, FLAT)).T)
         loose = np.clip(1 + (gap[i] + 6) / EDGE, 0, 1) * GONE
-        x, y = ring.T
         if reach.max() > half[i] * 2.2 or gap[i] > -5 or r.random() < loose:
             continue
-        if (where.square(x, y) < square).any() or (where.track(x, y)[0] < 12).any() or (where.pond(x, y) < 28).any() or (where.pitch(x, y) < 2).any() or (where.stage(x, y) < 3).any():
+        if garden.wheel(*ring.mean(0), where.layout) < 30:
+            ring = garden.round_the_wheel(ring, where.layout)
+        x, y = ring.T
+        if (where.square(x, y) < square).any() or (where.track(x, y)[0] < 12).any() or (where.pond(x, y) < 28).any() or (where.pitch(x, y) < 2).any() or (where.stage(x, y) < 3).any() or (where.bed(x, y) < 0).any():
             continue
         stones.append((ring, half[i]))
     return stones

@@ -53,9 +53,10 @@ def barrel(seed, wood="#a9744a", tall=0.36, r=0.135):
     return s.mesh()
 
 
-def hull(s, long, wide, deep, band, wood="#cda271", planks=5, at=(0, 0, 0), faded="#e9d9bd", worn=0.5):
+def hull(s, long, wide, deep, band, wood="#cda271", planks=5, at=(0, 0, 0), faded="#e9d9bd", worn=0.5, paint=None):
     """A clinker boat along x, its keel at `at`: laid planks, a painted top
-    strake (`band`, `faded` and `worn` by the years), ribs and thwarts."""
+    strake (`band`, `faded` and `worn` by the years), ribs and thwarts. `paint`: a color over all
+    its other planks."""
     N = 25
 
     def half(u):
@@ -73,7 +74,7 @@ def hull(s, long, wide, deep, band, wood="#cda271", planks=5, at=(0, 0, 0), fade
     for side in (-1, 1):
         for p in range(planks):
             v0, v1 = p / planks, (p + 1) / planks + 0.03
-            s.use(hue(band, second=faded, mottle=0.12, worn=worn) if p == planks - 1 else timber((wood, "#b98b5c")[p % 2], "#8d6844"))
+            s.use(hue(band, second=faded, mottle=0.12, worn=worn) if p == planks - 1 else hue(paint, mottle=0.06, bump=0.1, worn=0, vary=0) if paint else timber((wood, "#b98b5c")[p % 2], "#8d6844"))
             rows = [[point(u, v0, side, 0.010) for u in us], [point(u, min(1, v1), side, 0.018) for u in us]]
             s.sheet(rows if side < 0 else rows[::-1], smooth=False)
         s.use(timber("#b88c60", "#8d6844"))

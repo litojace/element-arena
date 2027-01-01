@@ -1,6 +1,7 @@
 """Straight built things given in the game's px. `drawn` places what stands
 `back` px behind the foot line by where it is seen, not by how high it is."""
 import plazakit  # noqa: F401
+import numpy as np
 from game_view import DOWN, UNIT, UP, place
 
 
@@ -22,3 +23,21 @@ def plate(s, x, py, foot=0.0, back=0.0, thick=4.0, chamfer=1.0):
     with its face: `thick` px of ground deep behind it."""
     top, low = foot - back - py[0], foot - back - py[1]
     return box(s, x, (foot - back - thick, foot - back), (low, top), chamfer)
+
+
+def panel(s, x, py, r, foot=0.0, back=0.0, thick=4.0, bevel=1.2, n=7):
+    """An upright plate with round corners (`r` px), its front edge taken off."""
+    a = np.linspace(0, np.pi / 2, n)
+    half, tall, mid = (x[1] - x[0]) / 2, (py[1] - py[0]) / 2, ((x[0] + x[1]) / 2, (py[0] + py[1]) / 2)
+    r = min(r, half, tall)
+
+    def ring(inset, deep):
+        q, out = max(r - inset, 0.1), []
+        for k, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+            for b in a + k * np.pi / 2:
+                out.append(drawn(mid[0] + sx * (half - r) + q * np.cos(b), mid[1] + sy * (tall - r) + q * np.sin(b), foot, back + deep))
+        return out
+
+    rows = [ring(0, thick), ring(0, bevel), ring(bevel * 0.35, bevel * 0.35), ring(bevel, 0)]
+    s.sheet([row + row[:1] for row in rows])
+    return s.add(rows[-1], [tuple(range(len(rows[-1])))])
