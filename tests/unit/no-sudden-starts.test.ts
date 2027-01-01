@@ -232,31 +232,46 @@ describe("an ultimate's parts, as they begin and end", () => {
     wide.slice(1).forEach((w, i) => expect(w).toBeLessThanOrEqual(wide[i]));
   });
 
-  it("hide the bellies of Voltkit's billows behind the cloud's flat base", () => {
-    // Heaped or not, and while it still gathers.
-    for (const [heap, thin] of [
-      [0.3, 0],
-      [0.48, 0.25],
-      [0.5, 0.15],
-      [0.55, 0],
-      [0.8, 0],
-      [1, 0],
-    ]) {
+  it("shrink Voltkit's billows as whole round puffs while the cloud thins", () => {
+    const drawn = (apart: number) => {
       const { graphics, ellipses } = fakeScene({ held: true });
       clouds.thundercloud(graphics(), 0, 0, {
-        ...{ wide: 100, heap, charge: 0, apart: thin, alpha: 1, time: 0 },
+        ...{ wide: 100, heap: 1, charge: 0, apart, alpha: 1, time: 0 },
       });
-      const base = ellipses.at(-1)!,
-        low = ([, y, , high]: number[]) => y + high / 2;
-      // Those in the middle: its ends round up, as a cloud's do.
-      const bellies = ellipses.filter(
-        ([x, , w, h]) => Math.abs(x) < 20 && w < h * 1.3,
-      );
-      expect(bellies.length).toBeGreaterThan(5);
-      expect(Math.max(...bellies.map(low)), `${heap}`).toBeLessThan(
-        low(base) + 4,
-      );
-    }
+      return ellipses.map(([, , w, h]: number[]) => ({ w, h }));
+    };
+    const widest = [0, 0.3, 0.5, 0.65].map((apart) => {
+      const puffs = drawn(apart);
+      // Flat bits floating about are not a cloud any more.
+      for (const { w, h } of puffs) expect(h / w).toBeGreaterThan(0.85);
+      return Math.max(...puffs.map((p) => p.w));
+    });
+    widest
+      .slice(1)
+      .forEach((w, i) => expect(w, `${i}`).toBeLessThanOrEqual(widest[i]));
+    expect(widest.at(-1)).toBeLessThan(0.85 * widest[0]);
+  });
+
+  it("light Voltkit's cloud up on the side its bolt leaves", () => {
+    /** Where its brightest puffs are, by how much red the fill has. */
+    const bright = (root: number) => {
+      let color = 0;
+      const lit: { x: number; red: number }[] = [],
+        g = {
+          fillStyle: (c: number) => ((color = c), g),
+          fillEllipse: (x: number) => (lit.push({ x, red: color >> 16 }), g),
+          fillPoints: () => g,
+        };
+      clouds.thundercloud(g as any, 0, 0, {
+        ...{ wide: 100, heap: 1, charge: 1, apart: 0, alpha: 1, time: 0 },
+        root,
+      });
+      const best = Math.max(...lit.map((p) => p.red)),
+        top = lit.filter((p) => p.red > best - 12);
+      return top.reduce((sum, p) => sum + p.x, 0) / top.length;
+    };
+    expect(bright(-clouds.ROOT)).toBeLessThan(-15);
+    expect(bright(clouds.ROOT)).toBeGreaterThan(15);
   });
 
   it("leave no billow of Voltkit's cloud behind as the rest have gone", () => {

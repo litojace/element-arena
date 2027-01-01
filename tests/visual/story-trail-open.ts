@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import type { StoryState } from "../../packages/shared/src/story/progress";
 import { openHub, openPlayModes, skipTour } from "./helpers";
+import { comicsReadByDefault } from "./story-comics-read";
 import { setInsets, type Insets } from "./ui-measure";
 
 interface MapOptions {
@@ -11,7 +12,8 @@ interface MapOptions {
   still?: boolean;
 }
 
-/** The world map as `state` has it, still (Reduce motion) unless asked. */
+/** The world map as `state` has it, still (Reduce motion) unless asked, its
+ *  comics read unless the spec has said otherwise (`comicsRead`). */
 export async function openStoryMap(
   page: Page,
   lang: string,
@@ -19,6 +21,7 @@ export async function openStoryMap(
   { inset, ready = async () => {}, still = true }: MapOptions = {},
 ) {
   await skipTour(page);
+  await comicsReadByDefault(page);
   await page.addInitScript(
     ({ state, lang, still }) => {
       (window as any).__story = state;
