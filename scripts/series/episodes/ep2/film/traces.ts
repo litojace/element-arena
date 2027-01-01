@@ -1,7 +1,7 @@
 /** Every mark left in the flour, and how long it is there: a mark stays until
  *  the story takes it away. The list in words, with what has no mark at all:
  *  docs/series/episode-2-traces.md. */
-import { BENCH, DRIFT, LONE_NUT, VOLTKIT_FLOURED } from "../kitchen-map";
+import { BENCH, BOX, DRIFT, LONE_NUT, VOLTKIT_FLOURED } from "../kitchen-map";
 import type { Place } from "../kitchen/lens";
 
 export interface Trace {
@@ -15,14 +15,19 @@ export interface Trace {
   /** Seen only where the bench's front is. */
   onTheFront?: boolean;
 }
+/** All over the track, its two sides too: a shot can show only one of them.
+ *  (Toward the cake its last stretch lies under the blast's flour.) */
+const ON_THE_TRACK = [-0.7, -1.1, -1.5, -2, -2.5, -3].flatMap((x) =>
+  [-0.5, 0, 0.5].map((side) => ({
+    ...{ x, y: BENCH.lane + side * BOX.deep, up: BENCH.tall },
+  })),
+);
 /** The wave of flour in 39 has rolled over the floor's marks. */
 const THE_WAVE = { shot: 39, at: 0.26 } as const;
 export const TRACES: readonly Trace[] = [
   {
     name: "the box's track",
-    places: [-0.4, -1.5, -2.6].map((x) => ({
-      ...{ x, y: BENCH.lane, up: BENCH.tall },
-    })),
+    places: ON_THE_TRACK,
     from: 33,
   },
   {
