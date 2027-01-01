@@ -102,15 +102,31 @@ def shade_of(bare, shaded, scale):
     return Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA")
 
 
-def not_cut(shade, floor_window, name):
-    """A shade that ends at its picture's edge would end in a straight line on
-    the floor; only the court's own edge may end it."""
-    alpha = np.asarray(shade)[..., 3]
+# The faintest shade one sees (of 255), and the faintest that is no mistake at a
+# picture's edge: there it fades out over so many px.
+SEEN, FAINT, FADES = 12, 24, 10
+
+
+def ended(shade, floor_window, name, scale):
+    """The shade, gone before its picture's edge, or it would end in a straight line
+    on the floor; only the court's own edge may end it."""
+    alpha = np.asarray(shade)[..., 3].astype(np.float32)
     x0, x1, y0, y1 = floor_window
-    edges = dict(left=(x0 > 0, alpha[:, 0]), right=(x1 < 1600, alpha[:, -1]), top=(y0 > 0, alpha[0]), bottom=(y1 < 900, alpha[-1]))
-    for side, (inside, edge) in edges.items():
-        if inside and edge.max() > 12:
-            raise SystemExit(f"{name} is cut off at its {side}: {edge.max()} of 255 there (shadeWindows in windows.ts)")
+    edges = dict(left=(x0 > 0, 1, False), right=(x1 < 1600, 1, True), top=(y0 > 0, 0, False), bottom=(y1 < 900, 0, True))
+    faint = False
+    for side, (inside, axis, far) in edges.items():
+        most = np.take(alpha, -1 if far else 0, axis).max()
+        if not inside or most <= SEEN:
+            continue
+        if most > FAINT:
+            raise SystemExit(f"{name} is cut off at its {side}: {most:.0f} of 255 there (shadeWindows in windows.ts)")
+        ramp = np.clip(np.arange(alpha.shape[axis]) / (FADES * scale), 0, 1)
+        ramp = ramp[::-1] if far else ramp
+        alpha, faint = alpha * (ramp[None] if axis else ramp[:, None]), True
+    if faint:
+        shade = shade.copy()
+        shade.putalpha(Image.fromarray((alpha + 0.5).astype(np.uint8)))
+    return shade
 
 
 def side_by_side(images, tuck=False):
@@ -224,8 +240,7 @@ class Cutter:
         if scale != floor_scale:
             raise SystemExit(f"{part} is painted at {scale}, the floor at {floor_scale}: they can't be compared")
         x0, x1, y0, y1 = at
-        shade = shade_of(window(whole, floor_at, floor_scale, x0, x1, y0, y1), shaded, scale)
-        not_cut(shade, at, part)
+        shade = ended(shade_of(window(whole, floor_at, floor_scale, x0, x1, y0, y1), shaded, scale), at, part, scale)
         sharp = SHARP["shade"][0]
         return shade.resize((round((x1 - x0) * sharp), round((y1 - y0) * sharp)), Image.LANCZOS), dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0)
 
