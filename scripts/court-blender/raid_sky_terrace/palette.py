@@ -5,7 +5,8 @@ import courtkit  # noqa: F401
 import kit
 
 FLOOR, SEAM = ("#464852", "#444650", "#484a54"), "#23242c"
-DEEP = "#3a3346"
+DEEP, DEEP_LOW = "#6a4c66", "#94637a"      # the evening under the clouds
+SKY_LOW, SKY_HIGH = "#e9b9a0", "#8a6a94"
 
 
 def basalt(n=0):
@@ -47,7 +48,7 @@ def copper():
 
 def fire():
     """The lake in the crater."""
-    return kit.hue("#ffb04a", second="#f0672c", mottle=0.5, glow=1.0, worn=0, vary=0)
+    return kit.hue("#ff8a34", second="#e8502a", mottle=0.5, glow=0.9, worn=0, vary=0)
 
 
 def crust():

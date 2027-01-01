@@ -20,6 +20,7 @@ import { modeledPictures } from "./modeled-pictures";
 import { RAID_CLOUD_DECK } from "./raid-cloud-deck";
 import { RAID_COLISEUM } from "./raid-coliseum";
 import { RAID_LAGOON } from "./raid-lagoon";
+import { RAID_SKY_TERRACE } from "./raid-sky-terrace";
 import { RAID_SUN_ATRIUM } from "./raid-sun-atrium";
 
 type Ctx = CanvasRenderingContext2D;
@@ -29,6 +30,7 @@ export const MODELED_ARENAS: Partial<Record<RaidWorldId, ModeledPieces>> = {
   "cloud-deck": RAID_CLOUD_DECK,
   "raid-coliseum": RAID_COLISEUM,
   lagoon: RAID_LAGOON,
+  "sky-terrace": RAID_SKY_TERRACE,
   "sun-atrium": RAID_SUN_ATRIUM,
 };
 

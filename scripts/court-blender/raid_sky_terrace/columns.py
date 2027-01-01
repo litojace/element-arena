@@ -93,6 +93,8 @@ def height(side, x, y, chance):
     if y < plan.LIP and np.hypot((x - c["x"]) / c["wide"], (y - c["y"]) / c["deep"]) < 0.98:
         return None
     past = max(out - s["side"], 0.45 * (plan.LIP - y))
+    if y < plan.LIP and out < s["side"]:
+        return max(-50 - 0.9 * past, c["up"] + 62) - 40 * chance   # the crater's wall, over its lake
     return None if past > 190 else -50 - 0.9 * past - 40 * chance
 
 
