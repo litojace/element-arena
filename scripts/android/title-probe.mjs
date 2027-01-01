@@ -44,6 +44,26 @@ const run = (cmd, ...args) => {
   }
 };
 const emulatorRuns = () => /qemu-system/.test(run("ps", "-eo", "comm"));
+/** The emulator's own memory on the runner, and what the runner has left. */
+const memory = () => {
+  const rss = run("ps", "-eo", "rss,comm")
+    .split("\n")
+    .filter((line) => line.includes("qemu-system"))
+    .reduce((kb, line) => kb + Number.parseInt(line, 10), 0);
+  const left = /MemAvailable:\s+(\d+)/.exec(run("cat", "/proc/meminfo"))?.[1];
+  return `emulator ${Math.round(rss / 1024)} MB, runner has ${Math.round(Number(left) / 1024)} MB left`;
+};
+/** Why a process went: the kernel's own lines (out of memory, a fault). */
+const kernelSays = () =>
+  run("sudo", "dmesg", "-T")
+    .split("\n")
+    .filter((line) =>
+      /out of memory|oom|killed process|segfault|trap |general protection/i.test(
+        line,
+      ),
+    )
+    .slice(-8)
+    .join("\n") || "nothing about memory or a fault";
 
 const { css = "", crew } = VARIANTS[variant];
 const arg = {
@@ -139,6 +159,7 @@ async function launch(round) {
     JSON.stringify(seen),
     error ?? "",
   );
+  say(`MEMORY ${variant} ${round}: ${memory()}`);
 }
 
 run("adb", "install", "-r", apk);
@@ -158,5 +179,7 @@ for (; round <= Number(rounds); round++) {
     say(`ROUND ${variant} ${round}: no measure (${why})`);
   }
 }
+say(`KERNEL ${variant}: ${kernelSays()}`);
+say(`MEMORY ${variant} at the end: ${memory()}`);
 say(`RESULT ${variant}: ${died ? `DIED in ${died}` : `ALIVE after ${rounds}`}`);
 process.exit(0);
