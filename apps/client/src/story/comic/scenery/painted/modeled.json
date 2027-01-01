@@ -524,6 +524,25 @@
       "shallows-wreck"
     ]
   },
+  "sheep_road": {
+    "inputs": "1ffcde903bc02e06e1cf8e901010f24ec83ccf15e84b847dbd91c90e74cdfa04",
+    "scripts": [
+      "scripts/comic-blender/sheep_gate/air.py",
+      "scripts/comic-blender/sheep_gate/mid.py",
+      "scripts/comic-blender/sheep_gate/views.py",
+      "scripts/comic-blender/sheep_road/__init__.py",
+      "scripts/comic-blender/sheep_road/air.py",
+      "scripts/comic-blender/sheep_road/mid.py",
+      "scripts/comic-blender/sheep_road/pictures.py",
+      "scripts/comic-blender/sheep_road/views.py",
+      "scripts/comic-blender/trails_end/air.py",
+      "scripts/comic-blender/trails_end/ground.py",
+      "scripts/comic-blender/trails_end/things.py"
+    ],
+    "pictures": [
+      "sheep-road-mid"
+    ]
+  },
   "soup_hearth": {
     "inputs": "b1ecab67736d159d097c4e6f81f351c3542846c9355bb5968f48b45533260f67",
     "scripts": [

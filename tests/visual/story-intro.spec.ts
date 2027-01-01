@@ -77,36 +77,51 @@ const rect = (page: Page, selector: string) =>
     return { x, y, width, height };
   });
 
-/** The film's words on the panel on show: how far its caption is off the
- *  middle (px), its lines, and what Skip lies over. */
+/** How many pictures the film has. */
+const PICTURES = PREMIERE_FILM.pages.flatMap((p) => p.panels).length;
+/** Skip, held until it goes to the title (hold-skip.ts). */
+async function skipFilm(page: Page) {
+  const skip = page.locator(".is-premiere .hold-skip");
+  await expect(skip).toBeVisible();
+  const { x, y, width, height } = (await skip.boundingBox())!;
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await expect(page.locator(".sp-title")).toBeVisible();
+  await page.mouse.up();
+}
+
+/** The film's words, picture by picture (all are laid out from the start): how
+ *  far the caption is off the middle (px), its lines, and what Skip lies over. */
 const filmWords = (page: Page) =>
-  page.locator(".sc-page.is-current").evaluate((panel) => {
-    const words = (e: Element) => {
-      const range = document.createRange();
-      range.selectNodeContents(e);
-      return range.getBoundingClientRect();
-    };
-    const caption = panel.querySelector(".sc-caption")!;
-    const box = words(caption),
-      skip = words(document.querySelector(".sp-skip")!);
-    const meets = (o: DOMRect) =>
-      o.left < skip.right &&
-      o.right > skip.left &&
-      o.top < skip.bottom &&
-      o.bottom > skip.top;
-    return {
-      off: Math.abs(box.left + box.right - innerWidth) / 2,
-      lines: Math.round(
-        box.height / parseFloat(getComputedStyle(caption).lineHeight),
-      ),
-      underSkip: [...panel.querySelectorAll(".sc-caption, .sc-sound")]
-        .filter((e) => meets(e.getBoundingClientRect()))
-        .map((e) => e.textContent),
-      skipInPicture:
-        skip.bottom <
-        panel.querySelector(".sc-panel")!.getBoundingClientRect().bottom,
-    };
-  });
+  page.locator(".is-premiere .sc-page").evaluateAll((panels) =>
+    panels.map((panel) => {
+      const words = (e: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        return range.getBoundingClientRect();
+      };
+      const caption = panel.querySelector(".sc-caption")!;
+      const box = words(caption),
+        skip = words(document.querySelector(".is-premiere .hold-skip")!);
+      const meets = (o: DOMRect) =>
+        o.left < skip.right &&
+        o.right > skip.left &&
+        o.top < skip.bottom &&
+        o.bottom > skip.top;
+      return {
+        off: Math.abs(box.left + box.right - innerWidth) / 2,
+        lines: Math.round(
+          box.height / parseFloat(getComputedStyle(caption).lineHeight),
+        ),
+        underSkip: [...panel.querySelectorAll(".sc-caption, .sc-sound")]
+          .filter((e) => meets(e.getBoundingClientRect()))
+          .map((e) => e.textContent),
+        skipInPicture:
+          skip.bottom <
+          panel.querySelector(".sc-panel")!.getBoundingClientRect().bottom,
+      };
+    }),
+  );
 
 /** The sides on which the card's words come within 1 px of its cream line or
  *  its lamps; and words broken over two lines. */
@@ -264,8 +279,11 @@ for (const size of SIZES)
         const film = page.locator(".story-comic.is-premiere");
         await expect(film).toBeVisible({ timeout: 30_000 });
         await snap(page, info, `premiere-film-${size.name}-${lang}`);
+        // A tap on the picture, or a short one on Skip, leaves the film going.
         await film.click({ position: { x: 40, y: 200 } });
-        await expect(page.locator(".sp-title")).toBeVisible();
+        await page.locator(".is-premiere .hold-skip").click();
+        await expect(page.locator(".sp-title")).toHaveCount(0);
+        await skipFilm(page);
         await settle(page);
         expect(await layoutProblems(page, size)).toEqual([]);
         await expectMarksWhole(page, `the premiere ${size.name} ${lang}`);
@@ -419,7 +437,7 @@ test.describe("a phone", () => {
     await lobby(page, BEFORE, { told: {} });
     const film = page.locator(".is-premiere");
     await expect(film).toBeVisible({ timeout: 30_000 });
-    await film.click({ position: { x: 40, y: 200 } });
+    await skipFilm(page);
     await page.locator('[data-premiere="start"]').click();
     await expect(
       page.locator('.wt-view[data-trail-chapter="c1"]'),
@@ -474,15 +492,15 @@ test.describe("a phone", () => {
     const film = page.locator(".is-premiere");
     await expect(film).toBeVisible({ timeout: 30_000 });
     await expect(film).not.toHaveClass(/is-moving/);
-    for (const n of [1, 2, 3]) {
+    for (let n = 1; n <= PICTURES; n++) {
       await expect(
         page.locator(`.sc-page:nth-child(${n}).is-current`),
-      ).toBeVisible();
+      ).toBeVisible({ timeout: 15_000 });
       await page.waitForTimeout(700);
       await snap(page, info, `premiere-still-${n}`);
     }
     // It ends on its title by itself.
-    await expect(page.locator(".sp-title")).toBeVisible();
+    await expect(page.locator(".sp-title")).toBeVisible({ timeout: 15_000 });
     await page.keyboard.press("Escape");
     await expect(film).toHaveCount(0);
   });
@@ -498,21 +516,19 @@ test.describe("a phone", () => {
         await expect(page.locator(".is-premiere")).toBeVisible({
           timeout: 30_000,
         });
-        for (const n of [1, 2, 3]) {
-          await expect(
-            page.locator(`.sc-page:nth-child(${n}).is-current`),
-          ).toBeVisible();
-          const { off, lines, underSkip, skipInPicture } =
-            await filmWords(page);
-          expect(off, `panel ${n}`).toBeLessThan(2);
-          expect(lines, `panel ${n}`).toBe(1);
-          expect(underSkip, `panel ${n}`).toEqual([]);
-          expect(skipInPicture, `panel ${n}`).toBe(true);
-        }
+        const pictures = await filmWords(page);
+        expect(pictures).toHaveLength(PICTURES);
+        pictures.forEach(({ off, lines, underSkip, skipInPicture }, i) => {
+          const picture = `picture ${i + 1}`;
+          expect(off, picture).toBeLessThan(2);
+          expect(lines, picture).toBe(1);
+          expect(underSkip, picture).toEqual([]);
+          expect(skipInPicture, picture).toBe(true);
+        });
         await snap(page, info, `premiere-words-${size.name}-${lang}`);
       });
 
-  test("the film moves through its three panels to its title", async ({
+  test("the film moves through its pictures to its title", async ({
     page,
   }, info) => {
     await lobby(page, BEFORE, { told: {} });
@@ -530,14 +546,14 @@ test.describe("a phone", () => {
         panels.reduce((n, panel) => n + panel.actors.length, 0),
       ),
     );
-    for (const n of [1, 2, 3]) {
+    for (let n = 1; n <= PICTURES; n++) {
       await expect(
         page.locator(`.sc-page:nth-child(${n}).is-current`),
-      ).toBeVisible();
-      await page.waitForTimeout(n === 2 ? 2500 : 1300);
+      ).toBeVisible({ timeout: 15_000 });
+      await page.waitForTimeout(2500);
       await snap(page, info, `premiere-moving-${n}`);
     }
-    await expect(page.locator(".sp-title")).toBeVisible();
+    await expect(page.locator(".sp-title")).toBeVisible({ timeout: 15_000 });
   });
 
   test("no premiere on a link to a room", async ({ page }) => {

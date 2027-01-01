@@ -6,7 +6,7 @@ interrupts a fight, repeats or blocks play:
 
 | What                                          | Where                                                       | How often                                       |
 | --------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
-| The premiere: 9 s of film, then its title     | `story/premiere/`, played by `app/story-intro-wiring.ts`    | once an account                                 |
+| The premiere: 35 s of film, then its title    | `story/premiere/`, played by `app/story-intro-wiring.ts`    | once an account                                 |
 | The card under the Journey's star             | `story/intro/lobby-card.ts`, `themes/poster/story-card.css` | always                                          |
 | The story's card on PLAY, first of five equal | `story/intro/play-card.ts`                                  | always                                          |
 | The fighter's line, the results' line         | `story/intro/my-moment.ts`                                  | once each, only before the first stage or visit |
@@ -45,50 +45,59 @@ opened since the player last opened the world map.
 
 ## The premiere
 
-The owner approved the film as it stands (27 Dec 2026: "Duyệt phim mở màn";
-#1954, #1956). Show them a change to its pictures or sound before it goes in.
+The owner asked for a new one, slower (31 Dec 2026: "làm lại mới luôn đi, cho
+nhịp phim đừng rush quá nha"). Show them a change to its pictures or sound
+before it goes in.
 
-It is a comic with three panels (`story/premiere/film.ts`) played by the
-comic's own engine; `film-player.ts` only turns the panels by itself. Its
-sound goes through the comics' (`ComicCues`), so the player's sliders and
-the song's pause hold. A tap, Space, Enter or Esc goes to the title.
+It is a comic with seven pictures (`story/premiere/film.ts`, about 35 s)
+played by the comic's own engine; `film-player.ts` only turns them by itself:
 
-It opens when all three panels are painted, unlike a comic, which opens at its
+| #   | Picture                                                                  | What a new player learns               |
+| --- | ------------------------------------------------------------------------ | -------------------------------------- |
+| 1   | You come along the meadow humming; a sheep joins in with all its heart   | this world is yours, and hums one song |
+| 2   | Four small waves break on the song's four notes; two villagers sway      | the sea hums it                        |
+| 3   | A pot over Hearthhollow's fire toots it                                  | so does the soup                       |
+| 4   | Seven lights catch, each with its note and the faint shape of its Keeper | seven Keepers hold a note each         |
+| 5   | The same hum again; then one note, far off, comes out wrong              | something is wrong                     |
+| 6   | You look at the sheep. It looks at you                                   | (it wasn't the sheep)                  |
+| 7   | You go off through the open gate, smaller and smaller, to the mountains  | you set out to see                     |
+
+One thing happens at a time. Each line stands long enough to read twice, and
+the camera makes one slow move a picture at most.
+
+The places are modeled in Blender (`scripts/comic-blender/`: `sheep_gate`,
+`sheep_road`, `soup_hearth`, `shallows_song`; backdrops in
+`comic/backdrops/premiere-places.ts` and `sheep-gate.ts`).
+
+Its sound goes through the comics' (`ComicCues`), so the player's sliders and
+the song's pause hold. There is no music, and no bed of sound under it.
+
+**Only buttons answer** (owner, 31 Dec: "chỉ bấm nút được thôi"). A tap on
+the film does nothing. Skip, held until its ring is full (`hold-skip.ts`, the
+comics' own), goes to the title, and so does Esc.
+
+It opens when all its pictures are painted, unlike a comic, which opens at its
 first page ([story-comics.md](story-comics.md), "It opens at its first page"):
-its panels turn by themselves, so nobody could wait for one. `story-intro.spec.ts`
-checks, as it begins, that whoever stands in a panel is in it.
+they turn by themselves, so nobody could wait for one. `story-intro.spec.ts`
+checks, as it begins, that whoever stands in a picture is in it.
 
-**Your champion reacts.** In the last panel the champion you play, in the
-costume they wear, hears the wrong note: "surprised", facing you, then
-"worried" as they turn to where it came from. The turn falls while their
-eyes are shut on the change of face (`animation/face-change.ts`), and
-`armsLow` keeps what they hold pointing at the ground
-([story-comics.md](story-comics.md)). Seated for the tallest costumes: at
-667 and 852 px wide, a crest, halo or chimney stays under the words.
+**You are in four of them**: the champion you play, in the costume they wear
+(no aura, no skin effect).
 
 **The words** stand in the middle at the top, on one line in every
 language, cream with an even black outline. Skip is at the foot on the
 right, so it never meets them (`tests/visual/story-intro.spec.ts`).
 
 **How loud.** It plays once, alone, often from a phone's speaker, so its
-sounds are louder than a comic's (`LOUD` in `film.ts`). Measured on a film
-of the real game with the sliders where they start:
+sounds are louder than a comic's (`LOUD` in `film.ts`).
 
-| Part                | Loudest 0.4 s |
-| ------------------- | ------------- |
-| The hum             | -34 LUFS      |
-| The seven notes     | -30 LUFS      |
-| The wrong note      | -26 LUFS      |
-| The title's last DO | -32 LUFS      |
-| The film as a whole | -33 LUFS      |
-
-The seven notes fall silent as their lights dull, so the wrong one is left
-alone. It is the hum's own voice gone sour, twice, the second a little
-sharp and a moment late: the two grate on each other. It is never a Keeper's
-note, which would say whose it is. Under the title the hum is back in tune
-and SOL, MI, DO come to rest (`TITLE_CUES`); they play after a skip too, and
-a button pressed drops what has not rung yet. Never the DO above the seven:
-the eighth note is the story's to ring.
+Before the wrong note everything falls silent, so it is left alone. It is the
+hum's own voice gone sour, twice, the second a little sharp and a moment late:
+the two grate on each other. It is never a Keeper's note, which would say
+whose it is. Under the title the hum is back in tune and SOL, MI, DO come to
+rest (`TITLE_CUES`); they play after a skip too, and a button pressed drops
+what has not rung yet. Never the DO above the seven: the eighth note is the
+story's to ring.
 
 It waits its turn: after the unlock sheet and the gift, on a Lobby with
 nothing over it, never in a party, a queue or a room, nor on a visit that
