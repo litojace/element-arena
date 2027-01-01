@@ -160,9 +160,6 @@ export async function openFight(page: Page, o: Options) {
       if (o.drawn.before && steady)
         steady.angleOf = (_: string, _now: number, h: any) =>
           h.attacking ? h.aim : (h.walk ?? h.aim);
-      const runs = (rig: any) => {
-        if (o.drawn.runs && rig?.footwork) rig.footwork.step = () => undefined;
-      };
       const byFace = (rig: any) => {
         if (!o.drawn.trailByFace || !rig || rig.trailByFace) return;
         const render = rig.render.bind(rig);
@@ -175,7 +172,6 @@ export async function openFight(page: Page, o: Options) {
           const rig = scene.rigs.get(p.id),
             seen = scene.cameras.main.worldView;
           byFace(rig);
-          runs(rig);
           return {
             id: p.id,
             hero: p.character,

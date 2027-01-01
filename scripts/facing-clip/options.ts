@@ -6,9 +6,10 @@ const env = process.env,
 
 /**
  * bots: all are bots, and you watch. person: you walk to and fro past a foe,
- * the attack held. run: the same, and you attack nobody. flee: you run from a foe and tap the attack, or hold it
- * (TAP=0). cast: you run and cast your skills and ultimate in turn. circle: you go round a foe, the attack held. parade: all walk left
- * and attack to the right, and you watch.
+ * the attack held. run: the same, and you attack nobody. flee: you run from a
+ * foe and tap the attack, or hold it (TAP=0). cast: you run and cast your
+ * skills and ultimate in turn. circle: you go round a foe, the attack held.
+ * parade: all walk left and attack to the right, and you watch.
  */
 export type Who =
   "bots" | "person" | "run" | "flee" | "cast" | "circle" | "parade";
@@ -38,6 +39,5 @@ export const OPTIONS = {
   drawn: {
     before: env.BEFORE === "1",
     trailByFace: env.TRAIL === "face",
-    runs: env.FEET === "run",
   },
 };

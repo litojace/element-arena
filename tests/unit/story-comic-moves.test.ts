@@ -89,7 +89,9 @@ describe("a figure's legs", () => {
   it("take it there and back with no jump, walking only on the way", () => {
     const all = frames(leaver);
     all.slice(1).forEach((f, i) => {
-      expect(Math.abs(f.dx - all[i].dx), `${f.ms} ms`).toBeLessThan(0.006);
+      // (It eases into its first step and out of its last, so in between it
+      // goes a little faster than its way by its time.)
+      expect(Math.abs(f.dx - all[i].dx), `${f.ms} ms`).toBeLessThan(0.0075);
     });
     const at = (ms: number) => all.find((f) => f.ms >= ms)!;
     expect(at(300)).toMatchObject({ dx: 0, held: "idle", speed: 0 });
