@@ -33,6 +33,7 @@ export const lobbedNut = (t: number) =>
       flies: {
         was: (ago: number) => nutOverThem((t - ago) / NUT_FLIES),
         since: 1,
+        overThem: true,
       },
       rolls: -420 * t,
     },

@@ -14,7 +14,7 @@ const shot = theShot(63),
   within = EPISODE_2.sounds.filter(
     ({ at }) => at >= shot.at && at < shot.at + shot.lasts,
   ),
-  wake = within.filter(({ kind }) => /^lamp-(tinks|clunks)$/.test(kind)),
+  wake = within.filter(({ kind }) => kind === "lamp-tinks"),
   hums = within.filter(({ kind }) => kind === "lamp-stays"),
   power = (all: Float32Array) => all.reduce((sum, v) => sum + v * v, 0);
 describe("the lamps that come back", () => {
@@ -40,7 +40,7 @@ describe("the lamps that come back", () => {
   });
   it("have nothing low, which could be taken for a knock", () => {
     for (const { nth, at } of wake)
-      for (const kind of ["lamp-tinks", "lamp-clunks", "lamp-stays"]) {
+      for (const kind of ["lamp-tinks", "lamp-stays"]) {
         const one = makeSound({ kind, nth, at, for: 2 });
         expect(power(between(one, 20, 140)) / power(one), kind).toBeLessThan(
           0.02,
@@ -48,14 +48,11 @@ describe("the lamps that come back", () => {
       }
   });
   it("each have a voice of their own that a phone plays", () => {
-    for (const kind of ["lamp-tinks", "lamp-clunks"]) {
-      const all = wake.map(({ nth }) => makeSound({ kind, nth, at: 0 }));
-      for (const one of all)
-        expect(
-          power(between(one, SPEECH.from, SPEECH.to)) / power(one),
-          kind,
-        ).toBeGreaterThan(0.5);
-      expect(new Set(all.map((it) => it.slice(0, 480).join())).size).toBe(4);
-    }
+    const all = wake.map(({ kind, nth }) => makeSound({ kind, nth, at: 0 }));
+    for (const one of all)
+      expect(
+        power(between(one, SPEECH.from, SPEECH.to)) / power(one),
+      ).toBeGreaterThan(0.5);
+    expect(new Set(all.map((it) => it.slice(0, 480).join())).size).toBe(4);
   });
 });

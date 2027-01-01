@@ -154,7 +154,10 @@ export const LAST_DOOR = [
     ],
   }),
   posed(20, {
-    lens: skimming(CINDRAKE_STANDS, { focal: 5000, on: { x: 540, y: 1330 } }),
+    lens: skimming(onBench(CINDRAKE_STANDS.x), {
+      focal: 5000,
+      on: { x: 540, y: 1330 },
+    }),
     who: [cindrake(20)],
   }),
   posed(21, {

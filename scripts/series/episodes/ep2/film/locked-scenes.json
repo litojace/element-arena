@@ -6,7 +6,8 @@
     "frames": 509,
     "plan": "ad86cd88a257772c",
     "sha256": "7e0978018dae74142294869085bb90d2d35abec448652cf38a090965eb9a1df5",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [4, 5, 6]
   },
   {
     "scene": 2,
@@ -15,7 +16,8 @@
     "frames": 608,
     "plan": "3e53a1c37392b590",
     "sha256": "b4ddb62c3f0eac09d48ac4be9eef8da9b804916506191461d802a7402d142da4",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [10, 12, 13, 14]
   },
   {
     "scene": 3,
@@ -24,15 +26,16 @@
     "frames": 463,
     "plan": "3930c78ab95029d0",
     "sha256": "c923ed158ae3e6f395faad6cb368ff1dd299548e8d59a878054327055c4b752c",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [15, 16, 18, 20]
   },
   {
     "scene": 4,
-    "commit": "2e09238baa63c4584af3950b38efd4eac1b059b3",
+    "commit": "798eb8e80b960f7450eea46e3d339e56b4df6bf1",
     "video": "scene-04.mp4",
     "frames": 371,
     "plan": "6a922b9f4e094754",
-    "sha256": "ef60abe11fbdf41fd9d1efeacdef94c5e6d7b6a6770cc438e661459f34118623",
+    "sha256": "b7e618b973339cb4bf15e50c15a64bd15b5a98934b9d610dc28ea8c1ee66c405",
     "yes": "2026-12-31"
   },
   {
@@ -42,15 +45,16 @@
     "frames": 442,
     "plan": "43d059471da00b58",
     "sha256": "35e0aa66aa1768b0da3a2432aed8bc7aabb789723582ae75460d51888b254f60",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [27, 29.5, 30, 31]
   },
   {
     "scene": 6,
-    "commit": "af5bfe57aeee1fe53efdfc18a4cec10b7bdd29e8",
+    "commit": "6451720b3b5fb0c721d10df75ae1fb7873651e5c",
     "video": "scene-06.mp4",
     "frames": 437,
     "plan": "3243862d6cdbea34",
-    "sha256": "4a854cedab48ed941843f81f260fb70b5564026bf24986f2bd184a50e27af888",
+    "sha256": "b06a8a42b55d6571678546ba1d490e4467f932d4a93aa6eb3594cadb672776fd",
     "yes": "2026-12-31"
   },
   {
@@ -60,7 +64,8 @@
     "frames": 353,
     "plan": "69180f2db6607796",
     "sha256": "3dfdeb3b9d967790a9242c8ead54d11717111d0ea998c293716547b2b91ad0a7",
-    "yes": "2026-12-30"
+    "yes": "2026-12-30",
+    "opened": [40, 41]
   },
   {
     "scene": 8,
@@ -78,7 +83,8 @@
     "frames": 442,
     "plan": "aa6dfa6ab3e93394",
     "sha256": "078577afb5abdcbcdda769409c71f1cd8ebfbf737e999f6e71233570084acd8c",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [50, 51]
   },
   {
     "scene": 10,
@@ -87,7 +93,8 @@
     "frames": 429,
     "plan": "98ce5bcaf68fe9a4",
     "sha256": "84522a2beab4702e42089fa95d8c357d5bf50faf4ac1b1ec35b84c7829b0028c",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [53, 55, 56, 57]
   },
   {
     "scene": 11,
@@ -96,7 +103,8 @@
     "frames": 483,
     "plan": "23bd0ce8892ee941",
     "sha256": "0e56bc0c6b3361358bb4cfe9e367adb532d917ce0bdfc70bca100c2b9958b38c",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [60, 61]
   },
   {
     "scene": 12,
@@ -104,6 +112,7 @@
     "video": "scene-12.mp4",
     "frames": 368,
     "plan": "8724a2d002e3a3f5",
-    "sha256": "8e4041d47b6201fbc4d3e64aa17859cd37f92608c0aa618736a8728dde7e3e7b"
+    "sha256": "8e4041d47b6201fbc4d3e64aa17859cd37f92608c0aa618736a8728dde7e3e7b",
+    "opened": [63, 64]
   }
 ]

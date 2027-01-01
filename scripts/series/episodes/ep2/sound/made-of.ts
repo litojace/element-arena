@@ -30,8 +30,7 @@ const all = true;
 /** Each lamp of shot 63 that comes back, either way (plan/lamps-back.ts). */
 const LAMPS_WAKE = Object.fromEntries(
   LAMPS_BACK.names.flatMap((name, nth) => [
-    [wakes(name, "soft"), one("lamp-tinks", { nth })],
-    [wakes(name, "clear"), one("lamp-clunks", { nth })],
+    [wakes(name), one("lamp-tinks", { nth })],
     [stays(name), one("lamp-stays", { nth, for: all })],
   ]),
 );

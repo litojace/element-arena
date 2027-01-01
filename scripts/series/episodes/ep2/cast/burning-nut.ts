@@ -1,7 +1,7 @@
 /** Pyranda's chestnut on fire, in its paw and in the air: the game's fire of
  *  coals, which rises, lags behind each swing, and streams back along the way
  *  it flies. */
-import { groundUnder } from "../kitchen/ground-under";
+import { airShadow } from "../kitchen/air-shadow";
 import { newCanvas, put } from "../../../engine/paint";
 import { ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import { ease, mix } from "../../../engine/time";
@@ -10,7 +10,7 @@ import { breathes } from "../../../props/fire/flames";
 import { paintFireTrail, type TrailLook } from "../kitchen/fire-trail";
 import { lands, type Lens, type Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
-import { CM, standing } from "../kitchen/surfaces";
+import { CM, standing, type Surface } from "../kitchen/surfaces";
 import { theFire } from "../the-fire";
 import type { HeldBy } from "./paw-in-fire";
 
@@ -56,8 +56,15 @@ function trailArt(lens: Lens, at: Place, look: TrailLook) {
     },
   ];
 }
-/** What is right under a place: the bench's top, or the floor. */
-const under = (at: Place): Place => ({ ...at, up: groundUnder(at) });
+/** On what is right under it: the paler, the higher it flies. */
+function shadowOf(at: Place, { flies }: Burning): InRoom["throws"] {
+  if (!flies) return undefined;
+  const only = flies.overThem ? "floor" : undefined,
+    falls = airShadow(at, SHADOW, undefined, undefined, only),
+    // (It parts from the thrower's own shadow: no spot is there at once.)
+    opaque = ease(flies.since, 0, SHADOW_PARTS);
+  return falls && ((lens) => falls(lens).map((it) => ({ ...it, opaque })));
+}
 /** Where it came from in the picture, as a turn from straight up. */
 function backAt(lens: Lens, at: Place, { flies }: Burning) {
   if (!flies) return 0;
@@ -83,11 +90,17 @@ export interface Burning {
   /** From not lit, 0, to a whole flame, 1. */
   caught?: number;
   /** In the air: where it was so long ago, and since when it flies. */
-  flies?: Pick<TrailLook, "was" | "since">;
+  flies?: Pick<TrailLook, "was" | "since"> & {
+    /** Over their heads: none of its shadow gets to what they stand on. */
+    overThem?: boolean;
+  };
   /** The nut itself has turned so far, in degrees. */
   rolls?: number;
   /** The paw under it, before the flame. */
   heldBy?: HeldBy;
+  /** Only the light in the air round it, or all but that: where somebody stands
+   *  between the two. */
+  only?: "glow" | "fire";
 }
 /** Light that is added to what is there. */
 function shine(
@@ -171,38 +184,44 @@ export async function paintBurningNut() {
   }
   /** `aside`: its place in the picture, in cm from `at`, up and to the right. */
   return (at: Place, burns: Burning, aside = { x: 0, up: 0 }): InRoom => ({
-    ...{ at, shadow: burns.flies ? SHADOW : [0, 0], shadowAt: under(at) },
-    // (It parts from the thrower's own shadow: no spot is there at once.)
-    dark: ease(burns.flies?.since ?? 0, 0, SHADOW_PARTS),
-    lights: [
-      {
-        at: { ...at, up: at.up + aside.up / CM },
-        ...{ ...LIGHT, color: [...LIGHT.color] },
-        power: LIGHT.power * (burns.caught ?? 1) * breathes(burns.t),
-      },
-    ],
+    ...{ at, shadow: [0, 0], whose: "burningNut" },
+    throws: burns.only === "glow" ? undefined : shadowOf(at, burns),
+    lights:
+      burns.only === "glow"
+        ? []
+        : [
+            {
+              at: { ...at, up: at.up + aside.up / CM },
+              ...{ ...LIGHT, color: [...LIGHT.color] },
+              power: LIGHT.power * (burns.caught ?? 1) * breathes(burns.t),
+            },
+          ],
     surfaces: (lens) => {
       const square = {
           ...{ x: aside.x - WIDE / 2, y: -aside.up - WIDE / 2 },
           ...{ w: WIDE, h: WIDE },
         },
-        nut = { canvas: paint(burns, backAt(lens, at, burns)), ...square },
+        placed = (
+          art: Parameters<typeof standing>[1],
+          { own = 0.95, burns = "fire" }: Pick<Surface, "own" | "burns"> = {},
+        ): Surface => ({ ...standing(lens, art, at), own, burns }),
+        glow = () =>
+          placed({ canvas: paintHalo(burns), ...square }, { burns: "glow" });
+      if (burns.only === "glow") return [glow()];
+      const nut = { canvas: paint(burns, backAt(lens, at, burns)), ...square },
         trail = (nearer?: number) =>
           burns.flies
             ? trailArt(lens, at, { ...burns.flies, t: burns.t, nearer })
             : [];
       // (What comes toward us from it lies over it, and it glows through.)
       return [
-        { art: { canvas: paintHalo(burns), ...square }, own: 0.95, much: 1 },
-        ...trail().map((art) => ({ art, own: 0.97, much: 1 })),
-        { art: nut, own: 0.95, much: 1 },
-        ...trail(OVER_IT.nearer).map((art) => ({
-          ...{ art, own: 0.97, much: OVER_IT.much },
-        })),
-      ].map(({ art, own, much }) => ({
-        ...standing(lens, much < 1 ? thinned(art, much) : art, at),
-        own,
-      }));
+        ...(burns.only === "fire" ? [] : [glow()]),
+        ...trail().map((art) => placed(art, { own: 0.97 })),
+        placed(nut),
+        ...trail(OVER_IT.nearer).map((art) =>
+          placed(thinned(art, OVER_IT.much), { own: 0.97 }),
+        ),
+      ];
     },
   });
 }

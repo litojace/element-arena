@@ -2,10 +2,12 @@
  *  little, and speak their lines with mouth, head and body. */
 import type { CharacterId } from "@arena/shared";
 import { alive, blinks } from "../../../engine/acting";
+import { atLeastShut } from "../../../engine/held-lids";
 import { inMood } from "../../../engine/mood-mouths";
 import type { Mouth } from "../../../engine/talking-heads";
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
 import type { Actor } from "../cast/actors";
+import { DRAWN_SHUT } from "./eyes-shut";
 import type { Moment } from "./moment";
 import { goneBefore } from "./uncut";
 
@@ -22,8 +24,6 @@ const OWN: Partial<
   // (Its tail only goes outward: its light must not go behind its body.)
   cindrake: { pace: 2.8, deep: 1, tail: 3, low: 3 },
 };
-/** Moods whose eyes are drawn shut: a blink would turn their arcs over. */
-const SHUT_IN: ReadonlySet<NonNullable<Actor["mood"]>> = new Set(["happy"]);
 /** Between two blinks, in seconds. */
 const BLINKS = { least: 1.7, most: 3.6 } as const;
 /** When somebody blinks in a shot: always the same. (Where a
@@ -73,13 +73,14 @@ export function lives(it: Actor, shot: number, moment: Moment): Actor {
       },
     },
     act(s) {
-      it.act?.(s);
+      const { stage, lids } = atLeastShut(s, 0);
+      it.act?.(stage);
       alive(s, breathes + it.id.length, own.pace, own.deep);
       s.p.head.y -= 1.3 * talks;
       s.p.head.rotation += s.side * 0.025 * talks * Math.sin(t * 7.3);
       s.squash(1 - 0.012 * talks, 1 + 0.016 * talks);
-      if (shuts && !it.stares && !SHUT_IN.has(it.mood ?? "normal"))
-        s.shut(shuts);
+      if (shuts && !it.stares && !DRAWN_SHUT.has(it.mood))
+        s.shut(Math.max(shuts, lids()));
     },
   };
 }

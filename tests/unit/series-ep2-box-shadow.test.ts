@@ -18,7 +18,7 @@ describe("the shadow of a held box", () => {
     ["the cupboards", fromFront(HOLDER, VIEW)],
     ["the oven", alongBench(HOLDER, VIEW)],
   ])("lies beside its holder, on their line, toward %s", (_, lens) => {
-    const { shadowAt } = shadowOfBox(HOLDER, { x: 40 });
+    const { shadowAt } = shadowOfBox(HOLDER, { x: 40, up: 0 });
     if (typeof shadowAt !== "function") throw new Error("one place for all");
     const shadow = lands(lens, shadowAt(lens)),
       feet = lands(lens, HOLDER);

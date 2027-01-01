@@ -270,6 +270,8 @@ const stopTheBox: Motion = {
               // (It comes down turning in to the box, by way of us.)
               ...(t > COMES_ROUND ? { facing: "down" as const } : {}),
               ...{ mouth: "flat", at: { ...now, up: ground } },
+              // (It is over the edge in three pictures.)
+              shadowGoesOver: [-0.25, 0.5],
               lifted: Math.max(0, now.up - ground),
               ...(t > COMES_ROUND
                 ? { arms: both(FRONT.out), tail: TAILS.low }

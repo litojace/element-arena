@@ -41,6 +41,9 @@ const HIGH = 30;
 export interface Lying {
   /** How surely it lies, 0 to 1. */
   lies: number;
+  /** How much of its size its shadow has: it grows as it comes, and pales as
+   *  it goes, whole to the last (shrunk, it was a dark dot by itself). */
+  grown: number;
   /** In cm: what touches, and its middle from the foot. */
   long: number;
   along: number;
@@ -52,25 +55,33 @@ const toward = (from: number, to: number, most: number) =>
   from + Math.min(most, Math.max(-most, to - from));
 
 /** With `long` cm of it on the ground, its middle `along` from the foot. */
-export const lyingNow = (long: number, along: number): Lying => ({
-  ...{ lies: ease(long, 0, AT_REST), long, along },
-});
+export const lyingNow = (long: number, along: number): Lying => {
+  const lies = ease(long, 0, AT_REST);
+  return { lies, grown: lies, long, along };
+};
 /** So many seconds after `was`, on its way to `now`. */
 export function liesNext(was: Lying, now: Lying, since: number): Lying {
   const lies = toward(was.lies, now.lies, since / COMES_IN),
     // (Off the ground it pales where it lay; it comes where it lies now.)
-    { long, along } = now.long ? now : was;
-  if (!was.lies) return { ...now, lies };
+    { long, along } = now.lies < was.lies ? was : now;
+  if (!was.lies) return { ...now, lies, grown: lies };
   return {
     lies,
+    grown: Math.max(was.grown, lies),
     long: toward(was.long, long, GROWS * since),
     along: toward(was.along, along, GROWS * since),
   };
 }
 
+/** Lifted, a shadow is softer: so much wider at the last than it lay. */
+const SPREADS = 0.6;
+
 /** The shadow of a tail that lies so, whose champion is `up` cm over the
- *  ground: it grows from nothing, in strength and size alike. */
-export const shadowOfLying = ({ lies, long }: Lying, up = 0) => ({
-  dark: lies * (1 - ease(up, 0, HIGH)),
-  size: [long + PAST * lies, DEEP * lies] as const,
-});
+ *  ground: it comes from nothing, in strength and size alike. */
+export const shadowOfLying = ({ lies, grown, long }: Lying, up = 0) => {
+  const softer = 1 + SPREADS * (grown - lies);
+  return {
+    dark: lies * (1 - ease(up, 0, HIGH)),
+    size: [(long + PAST * grown) * softer, DEEP * grown * softer] as const,
+  };
+};

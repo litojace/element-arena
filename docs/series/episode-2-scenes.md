@@ -45,33 +45,75 @@ it is filmed once more before it is shown.
 
 | Scene | Shots  | State  | Hours | Rounds | Yes    |
 | ----- | ------ | ------ | ----- | ------ | ------ |
-| 1     | 1–7    | locked | 2.3   | 4      | 30 Dec |
+| 1     | 1–7    | locked | 2.8   | 5      | 31 Dec |
 | 2     | 8–14   | locked | 6     | 5      | 31 Dec |
 | 3     | 15–20  | locked | 2.4   | 4      | 31 Dec |
-| 4     | 21–26  | locked | 5.2   | 6      | 31 Dec |
+| 4     | 21–26  | locked | 9.7   | 11     | 31 Dec |
 | 5     | 27–31  | locked | 4.3   | 5      | 31 Dec |
-| 6     | 32–39  | locked | 4.4   | 6      | 31 Dec |
+| 6     | 32–39  | locked | 11.8  | 12     | 31 Dec |
 | 7     | 40–43b | locked | 4.5   | 5      | 30 Dec |
 | 8     | 44–47  | locked | 7.5   | 8      | 30 Dec |
 | 9     | 48–52  | locked | 5.3   | 5      | 31 Dec |
 | 10    | 53–57  | locked | 5.5   | 7      | 31 Dec |
 | 11    | 58–62  | locked | 5     | 5      | 31 Dec |
-| 12    | 63–64  | waits  | 2.7   | 5      |        |
+| 12    | 63–64  | again  | 4.7   | 7      |        |
 
-What comes next (31 December, 8 AM): the owner said yes to 2 to 6, 9 (with the
-new 52), 10 (with the new 54 to 57) and 11: locked, the videos they replaced are
-in the vault's folder `before/`. Open are:
+What comes next (31 December, 10 AM PT): **the shadow mends.** The owner asked
+about Cindrake's shadow in 4 to 6, and the lead had the whole film swept by the
+same rules. All 12 scenes but 7 and 8 have shots filmed anew; which, is told by
+`opened` in `locked-scenes.json`. The new takes go to the vault's `again/`; the
+approved videos stay in use until the owner's yes to an old-beside-new picture.
 
-- Scene 12: no picture changes. The owner wants a sound for each lamp as it comes
-  back. Two versions are in `renders/ep2-ends/`: `scene-12-lamps-A-soft.mp4` and
-  `scene-12-lamps-B-clear.mp4`, over the very pictures of round 5. When and how
-  loud: `plan/lamps-back.ts`, where the picture reads its lamps too; the choice is
-  its `LAMPS_SOUND`. How they are made: `sound/lamps.ts`. After the owner's choice
-  show scene 12 again (`show-scene.mts`: its sounds are part of its plan), then
-  lock it.
-- Scene 1 with the ears of shot 6 mended, in `again/`: not yet seen by the owner;
-  the old one stays locked until then. (The frames of shot 6 are the locked ones
-  with only the box round the ears from the new take.)
+The owner sent 4 and 6 back the same day: a shadow over the box, toes cut off by
+it, and the bench's end that trembled in 36. The lead's order of filming since:
+
+1. 4 and 6: locked anew on 31 December (the owner's yes, 5:38 PM PT): the run,
+   the leap and the throw as approved before, shadows and the far foot mended.
+   7: the owner opened it for one thing, Pyranda's far foot in 40 and 41.
+2. 12, 7, 11, 10, 9: the box's last place, all its foot on the marble (`BOX_LAST` in
+   `kitchen-map.ts`; the owner's yes to it, 31 December). 12 carries the lamps' sound the owner chose: A2
+   (`plan/lamps-back.ts`). Then one line to the composer.
+3. 8: 45, 46 and 47, shadows only. To open in `locked-scenes.json` first.
+4. 5, 3, 2, 1: shadows, and the trembling lines in shots 1 and 6.
+
+Before a scene is filmed: `check-over.mts` with `--every 1` and
+`check-room-lines.mts` over its shots with the code of the day.
+
+On 31 December a scrap of a tiny box was found in the corner of whoever holds the
+box at the paws (`cast/held-box.ts`, a held box drawn as a mask). It is mended.
+Filmed before that, the drawings of 27 and 30 have it too, and are filmed anew;
+in 21 and 22 it fell outside the picture.
+
+Left as it is, by name: 7 (a sliver of shadow in 42b and 43, too small to see);
+the landing in 39; the order changes in `film/swaps-that-are-meant.ts`.
+
+**A mend of a shadow or an edge never changes how anybody moves or stands in an
+approved scene** (owner and lead, 31 December: scene 4's shadows had been mended
+by shortening Cindrake's run). Mend the shadow, never the pose, the step, the
+place or the camera. If it can't be done without, ask the lead first, with a
+strip of before and after. Proof before filming: everything each picture stages
+(places, legs, arms, leans, props, camera), as numbers, against the code of the
+owner's yes; for scenes 1 to 12 that is `af8dd0f3c`. Cindrake's foot passing
+before the box's side as it runs (24, 25, 25b, 27) is as the owner approved it.
+
+The rules, and where the engine keeps them (paths under
+`scripts/series/episodes/ep2/`, but `continuity/` and `engine/`):
+
+| Rule                                                  | Where                                                         |
+| ----------------------------------------------------- | ------------------------------------------------------------- |
+| A shadow shows under and before every standing sole   | `kitchen/under-the-soles.ts`                                  |
+| Only what covers it, or the bench's edge, cuts it     | `kitchen/shadow-edges.ts`                                     |
+| A held box's shadow lies under the box, as it hops    | `cast/box-shadow.ts`, `continuity/shadow-pops.ts` (`up`)      |
+| A lifted tail's shadow pales, and never shrinks       | `cast/tail-lies.ts` (`grown`)                                 |
+| It goes over the edge and with height by steps        | `kitchen/ground-under.ts`, `kitchen/air-shadow.ts`            |
+| A box's foot is on the marble from any camera         | `cast/box-on-marble.ts`, `plan/check-map.mts`                 |
+| All of that on every picture                          | `film/check-footing.mts`                                      |
+| It is painted under all that stands on the surface    | `kitchen/room.ts` (`shadowsFirst`)                            |
+| Who is in front changes only while the two are clear  | `kitchen/over-each-other.ts`, `film/check-over.mts`           |
+| A long surface is cut to the picture, its lines hold  | `kitchen/cut-to-picture.ts`, `film/check-room-lines.mts`      |
+| A blink never opens shut eyes, and no eye flashes     | `engine/held-lids.ts`, `film/check-eyes.mts`                  |
+| A box in the air has the shadow it has when it stands | `cast/box-alone.ts`, `cast/box-foot.ts`                       |
+| On a floor seen from above the far foot is the higher | `engine/feet-apart.ts`, `film/check-feet.mts` (not by itself) |
 
 Then the film is joined, with the new dread music, when the lead says so.
 `check-vault.mts <vault> <vault>/again` tells whether each video has as many

@@ -101,6 +101,38 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
     },
     /** Every shadow in the picture at `t`. */
     shadows: (t: number) => stands(t, stage.shadows).made,
+    /** The fires that are held or thrown at `t`, and who is before whom. */
+    fires: (t: number) =>
+      stands(t, (shown, since) => stage.fires(shown, since, goneBefore + t))
+        .made,
+    /** What lies over what in the picture at `t`. The box at somebody's paws is
+     *  in that one's own picture, over its body. */
+    overlaps(t: number) {
+      const { made, shown } = stands(t, (shown, since) =>
+          stage.overlaps(shown, since, goneBefore + t),
+        ),
+        held = shown.actors.filter(
+          // (From its back, it is before the box itself.)
+          ({ box, facing }) => box && !box.onHead && facing !== "up",
+        );
+      return {
+        ...made,
+        loose: made.loose.filter(
+          (it) => !(it === "box" && shown.actors.some(({ box }) => box)),
+        ),
+        order: [
+          ...made.order,
+          ...held.map(({ id }) => ({ behind: id, before: "box", share: 1 })),
+        ],
+      };
+    },
+    /** How far the long lines of the room are off at `t`. */
+    offLines: (t: number) => stage.offLines(clip.shows(t, ready)),
+    /** How everybody stands on the ground at `t`. */
+    footing(t: number) {
+      const { made, shown } = stands(t, stage.shadows);
+      return actors.footing(shown.actors, shown.lens, made);
+    },
     /** The ears and horns off their heads at `t`. */
     ears(t: number) {
       const { shown } = stands(t, stage.shadows);

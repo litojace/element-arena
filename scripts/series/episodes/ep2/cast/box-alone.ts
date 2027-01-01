@@ -11,13 +11,13 @@ import {
 } from "../../../props/box-view";
 import { BOX } from "../kitchen-map";
 import { boxViewAt, turnedFor } from "../kitchen/box-seen";
-import { boxOutline, shapeShadow } from "../kitchen/shape-shadow";
 import type { Lens, Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { standing } from "../kitchen/surfaces";
 import { drawTheBox } from "./box-drawing";
+import { boxReachesDown } from "./box-foot";
 import { UNIT } from "./box-unit";
-import { BOX_SHADOW } from "./box-shadow";
+import { BOX_SHADOW, boxThrows } from "./box-shadow";
 
 /** Pixels a cm, and as much room as it needs whichever way it is turned. */
 const DENSE = 9,
@@ -70,8 +70,8 @@ export const boxAlone = (
   box: Box,
   at: Place,
   stands: number,
-) =>
-  inRoom(at, (lens) =>
+): InRoom => ({
+  ...inRoom(at, (lens) =>
     pictured(
       ...([marking, box] as const),
       boxViewAt(
@@ -81,25 +81,31 @@ export const boxAlone = (
       ),
       [0, 0, 0],
     ),
-  );
-/** Its middle is at `at`. */
+  ),
+  throws: boxThrows(at),
+});
+/** Its middle is at `at`. Its shadow is the one it has when it stands or is
+ *  held, so nothing changes when it is let go or caught. */
 export const boxInTheAir = (
   marking: Marking,
   box: Box,
   at: Place,
   { roll, stands, tilt }: InTheAir,
-): InRoom => ({
-  ...inRoom(at, (lens) =>
-    pictured(
-      ...([marking, box] as const),
-      boxViewAt(lens, at, turnedFor(lens, stands), tilt),
-      [0, MIDDLE, 0],
-      roll,
+): InRoom => {
+  const foot = (lens: Lens): Place => ({
+    ...at,
+    up: at.up - boxReachesDown({ roll, tilt, stands: turnedFor(lens, stands) }),
+  });
+  return {
+    ...inRoom(at, (lens) =>
+      pictured(
+        ...([marking, box] as const),
+        boxViewAt(lens, at, turnedFor(lens, stands), tilt),
+        [0, MIDDLE, 0],
+        roll,
+      ),
     ),
-  ),
-  throws: (lens) => [
-    shapeShadow(lens, at, [
-      boxOutline({ roll, tilt, stands: turnedFor(lens, stands) }),
-    ]),
-  ],
-});
+    shadowAt: foot,
+    throws: (lens) => boxThrows(foot(lens))?.(lens),
+  };
+};

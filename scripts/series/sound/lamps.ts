@@ -42,40 +42,28 @@ const lampOf = (nth = 0): Lamp => {
 };
 /** How a contact sounds: metal and glass above its own pitch, a body under it,
  *  and how long it takes to be there (seconds). */
-interface Contact {
-  metal: number;
-  glass: number;
-  body: number;
-  dies: number;
-  comes: number;
-  buzz: number;
-}
-const TINK: Contact = {
-    ...{ metal: 0.2, glass: 0.15, body: 0.1 },
-    ...{ dies: 0.03, comes: 0.003, buzz: 0.1 },
-  },
-  CLUNK: Contact = {
-    ...{ metal: 0.35, glass: 0.05, body: 0.1 },
-    ...{ dies: 0.017, comes: 0.0008, buzz: 0.12 },
-  };
+const TINK = {
+  ...{ metal: 0.2, glass: 0.15, body: 0.1 },
+  ...{ dies: 0.03, comes: 0.003, buzz: 0.1 },
+} as const;
 /** The buzz as it catches: over as the light is there. */
 const BUZZES_S = 0.32,
   WAKES_S = 0.6,
   /** The walls answer after so long, each time weaker. */
   WALLS = [0.047, 0.083, 0.131, 0.19] as const;
 
-function wakes(nth: number | undefined, how: Contact) {
+function wakes(nth?: number) {
   const { clicks, again, highs, walls } = lampOf(nth),
     random = randomFrom(301 + (nth ?? 0)),
     wire = filter("band", 1.55 * clicks, 1.6),
     air = filter("low", highs),
     closes = (t: number) =>
       struck(t, [
-        { hz: 0.42 * clicks, dies: 1.6 * how.dies, loud: how.body },
-        { hz: clicks, dies: how.dies, loud: how.metal },
-        { hz: 1.63 * clicks, dies: 0.7 * how.dies, loud: 0.6 * how.metal },
-        { hz: 2 * clicks, dies: 1.9 * how.dies, loud: how.glass },
-      ]) * Math.max(0, Math.min(1, t / how.comes)),
+        { hz: 0.42 * clicks, dies: 1.6 * TINK.dies, loud: TINK.body },
+        { hz: clicks, dies: TINK.dies, loud: TINK.metal },
+        { hz: 1.63 * clicks, dies: 0.7 * TINK.dies, loud: 0.6 * TINK.metal },
+        { hz: 2 * clicks, dies: 1.9 * TINK.dies, loud: TINK.glass },
+      ]) * Math.max(0, Math.min(1, t / TINK.comes)),
     near = sound(WAKES_S, (t) => {
       // (The mains, a hundred and twenty times a second, in a loose contact.)
       const mains = Math.max(0, Math.sin(2 * Math.PI * 120 * t)) ** 3,
@@ -84,7 +72,7 @@ function wakes(nth: number | undefined, how: Contact) {
       return air.run(
         closes(t) +
           0.42 * closes(t - again) +
-          wire.run(catches * (random() * 2 - 1)) * how.buzz * 8,
+          wire.run(catches * (random() * 2 - 1)) * TINK.buzz * 8,
       );
     }),
     all = near.slice();
@@ -111,7 +99,6 @@ function stays(nth: number | undefined, seconds: number) {
 }
 
 export const lampSounds: Makers = {
-  "lamp-tinks": (s) => wakes(s.nth, TINK),
-  "lamp-clunks": (s) => wakes(s.nth, CLUNK),
+  "lamp-tinks": (s) => wakes(s.nth),
   "lamp-stays": (s) => stays(s.nth, s.for ?? 2),
 };

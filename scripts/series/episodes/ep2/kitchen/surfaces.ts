@@ -5,6 +5,7 @@
  */
 import { FRAME } from "../../../engine/camera";
 import { newCanvas } from "../../../engine/paint";
+import { cutToPicture, type Corner } from "./cut-to-picture";
 import { across, seen, type Lens, type Place } from "./lens";
 
 /** A painting: 1 unit of the room is `CM` of its drawing's units. */
@@ -28,6 +29,9 @@ export interface Surface {
   spared?: { share: number; by: Light };
   /** Painted anew every frame, on the same canvas: the cast. */
   moves?: boolean;
+  /** A fire that somebody holds or throws, or its light in the air: for the
+   *  check that it goes on as one (fires-seen.ts). */
+  burns?: "fire" | "glow";
 }
 
 /** A new painting `wide` by `high` cm, `dense` pixels a cm. */
@@ -157,8 +161,34 @@ const SHADERS = {
 };
 /** Nothing nearer than this is drawn, in units. */
 const NEAREST = 0.15;
-const ORDER = [0, 1, 3, 2] as const;
-const OF = [0, 0, 1, 0, 1, 1, 0, 1] as const;
+/** Its corners in their round, from the top right one. */
+const ROUND = [1, 2, 3, 0] as const;
+/** Where in its painting each corner is. */
+const OF = [
+  [0, 0],
+  [1, 0],
+  [1, 1],
+  [0, 1],
+] as const;
+
+/** Its corners as the chip gets them: where each is in the picture, in its
+ *  painting and in the room. */
+export const cornersOnChip = (
+  lens: Lens,
+  { corners }: Pick<Surface, "corners">,
+) =>
+  ROUND.map((i): Corner => {
+    const corner = corners[i],
+      { x, y, far } = seen(lens, corner);
+    return [
+      (2 * x) / FRAME.width - far,
+      far - (2 * y) / FRAME.height,
+      far - 2 * NEAREST,
+      far,
+      ...OF[i],
+      ...[corner.x, corner.y, corner.up],
+    ];
+  });
 
 /** Which way it faces: of its two sides, the one we see. */
 function towardEye([a, b, , d]: Corners, eye: Place) {
@@ -280,28 +310,16 @@ export function createSurfaces() {
         gl.uniform1f(asks.spared, (spared?.share ?? 0) * lit.bright);
         gl.uniform3fv(asks.spares, spared?.by ?? ON_THE_BENCH);
         gl.uniform3fv(asks.normal, towardEye(corners, lens.eye));
-        const values = ORDER.flatMap((i) => {
-          const { x, y, far } = seen(lens, corners[i]);
-          return [
-            (2 * x) / FRAME.width - far,
-            far - (2 * y) / FRAME.height,
-            far - 2 * NEAREST,
-            far,
-            OF[i * 2],
-            OF[i * 2 + 1],
-            corners[i].x,
-            corners[i].y,
-            corners[i].up,
-          ];
-        });
+        const cut = cutToPicture(cornersOnChip(lens, surface));
+        if (!cut.length) continue;
         const texture = textureOf(surface);
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.bufferData(
           gl.ARRAY_BUFFER,
-          new Float32Array(values),
+          new Float32Array(cut.flat()),
           gl.DYNAMIC_DRAW,
         );
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.drawArrays(gl.TRIANGLE_FAN, 0, cut.length);
         if (surface.moves) gl.deleteTexture(texture);
       }
       on.drawImage(canvas, 0, 0);

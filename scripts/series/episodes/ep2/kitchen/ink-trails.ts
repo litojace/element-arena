@@ -7,7 +7,6 @@ import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
 import { clamp, ease, mix } from "../../../engine/time";
 import {
   BENCH,
-  BOX_LAST,
   CABINETS,
   INK_DOWN_THE_WALL,
   INK_TO_THE_BOX,
@@ -523,7 +522,7 @@ function paintTrails() {
 
 /** From under the box to the seam under the oven's door. */
 function paintSmear(): Surface {
-  const from = BOX_LAST.x + 0.1,
+  const from = 3.8,
     long = (from - OVEN.face) * CM,
     back = 0.7,
     front = 1.45,

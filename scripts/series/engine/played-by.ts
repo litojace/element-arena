@@ -7,6 +7,7 @@ import { isStoryMood } from "../../../apps/client/src/art/story-faces";
 import { speaking, type Speaks } from "./acting";
 import { faceAt } from "./faces";
 import type { FigurePose } from "./figures";
+import { atLeastShut } from "./held-lids";
 import { inMood } from "./mood-mouths";
 import type { SceneScript } from "./scene";
 
@@ -17,13 +18,11 @@ export type Actor = (t: number, speaks: Speaks) => Acting;
 /** Mouths that only rest: a story face brings its own in their place. */
 const RESTING: readonly FigurePose["mouth"][] = ["shut", "eek", "own"];
 
-/** The same stage, on which eyes are at least so `shut`: the blink a face
- *  changes in never opens those of one asleep (check-blinks.mts). */
+/** The blink a face changes in never opens the eyes of one asleep
+ *  (check-blinks.mts). */
 function alsoShut(s: MoveStage, shut: number): MoveStage {
   s.shut(shut);
-  return Object.assign(Object.create(s) as MoveStage, {
-    shut: (amount: number) => s.shut(Math.max(amount, shut)),
-  });
+  return atLeastShut(s, shut).stage;
 }
 
 export function playedBy(

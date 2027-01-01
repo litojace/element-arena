@@ -113,6 +113,16 @@ export function reportLeaps(
   );
   return !leaps.length;
 }
+/** How long it stays the same, one stretch after the other. */
+export function runsOf<Value>(values: readonly Value[]) {
+  const runs: { from: number; lasts: number; value: Value }[] = [];
+  values.forEach((value, from) => {
+    const last = runs.at(-1);
+    if (last && last.value === value) last.lasts += 1;
+    else runs.push({ from, lasts: 1, value });
+  });
+  return runs;
+}
 /** The moments of all frames of a shot. */
 export const framesOf = (lasts: number) =>
   Array.from({ length: Math.round(lasts * FPS) }, (_, i) =>

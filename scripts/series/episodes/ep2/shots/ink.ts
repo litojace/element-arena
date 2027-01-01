@@ -12,7 +12,7 @@ import { withBag } from "../cast/with-bag";
 import { PATTED, VOLTKIT_LINES } from "../cast/voltkit-poses";
 import type { Clip, Ready } from "../clips/clip";
 import { alongBench, fromFront } from "../clips/lenses";
-import { BENCH, BOX_LAST, LAMPS, floor } from "../kitchen-map";
+import { BENCH, BOX_LAST, LAMPS, floor, onBench } from "../kitchen-map";
 import { ALL_LIT, dimmed } from "../kitchen/evening";
 import { lands, type Lens } from "../kitchen/lens";
 import { DOOR_GLASS } from "../kitchen/oven";
@@ -253,10 +253,7 @@ export const INK_SHOTS = [
     ...{ ...ONE_LAMP, covers: inked(true) },
     things: (ready) => [...boxAtTheEnd(8)(ready), poolOnTheBox],
     // (On the box and who stands at its side: the rest are past the edges.)
-    lens: alongBench(
-      { ...BOX_LAST, up: BENCH.tall },
-      { focal: 8600, on: { x: 700, y: 1235 } },
-    ),
+    lens: alongBench(onBench(3.7), { focal: 8600, on: { x: 700, y: 1235 } }),
     who: theFour.filter(({ id }) => id === "mossloth").map(burning(TINY, 1.4)),
   }),
   posed(61, {
