@@ -4,8 +4,8 @@ from (look/contrast.py)."""
 from spire.palette import Palette
 
 P = Palette(
-    slab="#c2ac9f", slab_lit="#dcc9bd", slab_dark="#9e8777", slab_warm="#caac95",
-    outer="#b19e95", outer_lit="#c7b4ab",
+    slab="#c2ae9f", slab_lit="#dccbbc", slab_dark="#9e8875", slab_warm="#cbae93",
+    outer="#b2a090", outer_lit="#c8b6a6",
     trim="#dccaaf", trim_lit="#eee0c8",
     joint="#5c4025", lip="#f4e5c4",
     seat="#6b4d33", seat_lit="#7d5d3f",
