@@ -38,7 +38,11 @@ export const story = {
   ...storyFinale,
 
   "story.comic.label": "Story",
-  "story.comic.skip": "Skip",
+  // Skip is held to leave (story/hold-skip.ts): what it says, what a hold
+  // let go too soon is told, and what a screen reader adds.
+  "story.comic.skip": "Hold to skip",
+  "story.comic.holdOn": "Hold it a little longer",
+  "story.comic.skipKey": "Esc skips at once",
   "story.comic.auto": "Auto",
   "story.comic.back": "Back",
   "story.comic.next": "Next",
