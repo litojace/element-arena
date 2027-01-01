@@ -253,12 +253,17 @@ describe("with Reduce motion", () => {
           made.runFrame(FRAME);
         });
     const before = frame(strikes - 0.002),
-      wide = (rings: number[]) => rings.filter((w) => w === 220).length;
-    expect(before.outlines.length).toBeGreaterThan(0);
+      wide = (rings: number[]) => rings.filter((w) => w === 220).length,
+      // Its cloud hangs far over it and still sets off after it: not the mark.
+      onTheFloor = (all: Outline[]) =>
+        all.filter((o) => Math.abs(middle(o).y - mark.y) <= mark.radius),
+      marked = onTheFloor(before.outlines);
+    expect(marked.length).toBeGreaterThanOrEqual(4);
+    expect(marked.length).toBeLessThan(before.outlines.length);
     made.widths.length = 0;
     const struck = frame(strikes);
     // The mark's four prongs and its edge, still there as the bolt begins.
-    expect(stays(before.outlines, struck.outlines)).toBe(1);
+    expect(stays(marked, onTheFloor(struck.outlines))).toBe(1);
     expect(wide(made.widths)).toBeGreaterThanOrEqual(2);
   });
 });
