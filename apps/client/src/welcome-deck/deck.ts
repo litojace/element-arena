@@ -19,13 +19,13 @@ export type DeckScreen = "title" | "sign-in";
 /** The longest the first scene may hold the loading curtain. */
 const PATIENCE_MS = 4_000;
 
-/** The painted pictures' addresses, by file (scripts/welcome-paint). */
+/** The painted pictures' addresses, by file (scripts/welcome-blender). */
 const painted = import.meta.glob<string>("./painted/*.webp", {
   eager: true,
   query: "?url",
   import: "default",
 });
-function pictureUrl(name: PictureName | "balloon" | "sky" | "clouds") {
+function pictureUrl(name: PictureName | "balloon" | "sky" | "sea" | "clouds") {
   const url = painted[`./painted/${name}.webp`];
   if (!url) throw new Error(`welcome-deck: no painted picture "${name}"`);
   return url;
@@ -93,15 +93,16 @@ function sceneMarkup(screen: DeckScreen) {
       screen === "title" ||
       thing.signIn !== "never",
   );
-  const clouds = image("", pictureUrl("clouds"));
-  return `<div class="welcome-deck" data-deck="${screen}" aria-hidden="true">${image("deck-sky deck-moves", pictureUrl("sky"))}<div class="deck-clouds deck-moves">${clouds}${clouds}</div><div class="deck-ship deck-moves">${aboard.map((thing) => (typeof thing === "string" ? thingMarkup(thing) : crewMarkup(thing))).join("")}</div>${image("deck-balloon", pictureUrl("balloon"))}</div>`;
+  const strip = (name: "sea" | "clouds") =>
+    `<div class="deck-${name} deck-moves">${image("", pictureUrl(name)).repeat(2)}</div>`;
+  return `<div class="welcome-deck" data-deck="${screen}" aria-hidden="true">${image("deck-sky deck-moves", pictureUrl("sky"))}${strip("sea")}${strip("clouds")}<div class="deck-ship deck-moves">${aboard.map((thing) => (typeof thing === "string" ? thingMarkup(thing) : crewMarkup(thing))).join("")}</div>${image("deck-balloon", pictureUrl("balloon"))}</div>`;
 }
 
 const place = ({ x, up, w, h }: DeckBox) =>
   `--x:${x};--up:${up};--w:${w};--h:${h}`;
 function thingMarkup(name: PictureName) {
   const at = place(PICTURES[name]);
-  // One frame of the row shows at a time (paint/pennant.ts).
+  // One frame of the row shows at a time (aboard/pennant.py).
   if (name === "pennant")
     return `<div class="deck-thing deck-flag" style="${at};--frames:${PENNANT_FRAMES}">${image("deck-pennant deck-moves", pictureUrl(name))}</div>`;
   const motion = name === "lantern" ? " deck-lantern deck-moves" : "";

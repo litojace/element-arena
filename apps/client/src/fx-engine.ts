@@ -205,10 +205,12 @@ type Band = {
 /** Things standing this close together (ground px) share one layer. */
 export const STAND_STEP = 16;
 /**
- * What keeps things raised past one block's front edge in their own order: so
- * little a step that a whole court of them stays within a tick (1e-6).
+ * What keeps the rows raised past one block's front edge in their own order.
+ * As wide as it can be under the next fighter's depth, so what a drawing lays
+ * a hair under or over its row (its fire, that fire's smoke and dark edge:
+ * up to 3e-8) never lands among the rows behind or before it.
  */
-const RAISED_STEP = 1e-9;
+const RAISED_STEP = 1e-7;
 /** What lies just under a standing layer, over the row behind it, is this much
  * lower: less than the least step between two rows. */
 export const UNDER_STAND = RAISED_STEP / 2;
@@ -533,17 +535,15 @@ export class Fx {
   standDepth(y: number): number {
     // A fighter sorts by its middle, `fighterFeet` above its own ground. In
     // front of a block's front edge is in front of the block all the same.
-    const step = Math.round(y / STAND_STEP),
-      depth = this.depthOf(step * STAND_STEP - WORLD_ART.fighterFeet),
-      passed = this.edges.filter((edge) => edge <= y);
+    const row = Math.round(y / STAND_STEP),
+      depth = this.depthOf(row * STAND_STEP - WORLD_ART.fighterFeet),
+      edge = this.edges.filter((edge) => edge <= y).pop();
+    if (edge === undefined) return depth;
     // Raised past the same block they keep their own order: two of one depth
     // are drawn as they were first asked for, a hedge's edge over its leaves.
-    return passed.length
-      ? Math.max(
-          depth,
-          this.depthOf(passed[passed.length - 1]) + 1e-6 + step * RAISED_STEP,
-        )
-      : depth;
+    // The first row is a step over the block's own cracks (a tick over it).
+    const past = row - Math.round(edge / STAND_STEP) + 1;
+    return Math.max(depth, this.depthOf(edge) + 1e-6 + past * RAISED_STEP);
   }
 
   /** What waits for this frame's fighters to be moved; none between frames. */

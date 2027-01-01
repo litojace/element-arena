@@ -7,7 +7,6 @@
 import { ComicCues, withRecordings } from "../comic/comic-cues";
 import { fitLettering } from "../comic/comic-lettering";
 import { keepFitted } from "../comic/comic-fit";
-import { buildPanel } from "../comic/comic-panel";
 import type { ComicAudio } from "../comic/comic-sounds";
 import { ComicStage, type ComicYou } from "../comic/comic-stage";
 import type { Comic, ComicPanel } from "../comic/comic-types";
@@ -36,18 +35,17 @@ export async function makeFilm(
   audio?: ComicAudio,
   titleCues: ComicPanel["cues"] = [],
 ): Promise<Film> {
-  const stage = await withRecordings(comic, audio, () =>
-    ComicStage.open(comic, you),
-  );
-  const panels = comic.pages.flatMap((page) => page.panels);
+  const stage = await withRecordings(comic, audio, async () => {
+    const opened = await ComicStage.open(comic, you);
+    // (Every page of it: nothing waits, once it runs.)
+    await opened.whole();
+    return opened;
+  });
+  const panels = stage.comic.pages.flatMap((page) => page.panels);
   const pages = document.createElement("div");
   pages.className = "sc-pages";
-  const nodes = panels.map((panel, i) => {
-    const node = buildPanel(
-      panel,
-      { pose: (a) => stage.still(a), prop: (p) => stage.prop(p) },
-      i,
-    );
+  const built = stage.comic.pages.flatMap((_, i) => stage.panelNodes(i));
+  const nodes = built.map((node) => {
     const page = document.createElement("div");
     page.className = "sc-page";
     page.append(node);

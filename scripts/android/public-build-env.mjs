@@ -12,14 +12,18 @@
 //   visitor (Supabase made it to be public), read from the site's scripts
 //   and checked with Supabase before use. Never a secret key: a build with
 //   one would hand it to anyone who unpacks the app.
-// Exits non-zero, saying what failed, when the key can't be found or
-// Supabase refuses it.
+// VITE_GOOGLE_CLIENT_ID (Google sign-in's Web client ID, public too) has no
+// default: until the repository variable is set, the app has no Google
+// button (docs/accounts-setup.md, "Google sign-in").
+// Exits non-zero, saying what failed, when the key can't be found, Supabase
+// refuses it, or the client ID isn't one.
 
 const DEFAULTS = {
   VITE_SERVER_URL: "https://element-arena-np34.onrender.com",
   VITE_SITE_URL: "https://play.tussletails.com",
   VITE_SUPABASE_URL: "https://zrmbdtvuriiikvwcvqfj.supabase.co",
 };
+const GOOGLE_CLIENT = /^[\w-]+\.apps\.googleusercontent\.com$/;
 const PUBLISHABLE = /sb_publishable_[A-Za-z0-9_-]+/g;
 
 const env = Object.fromEntries(
@@ -73,12 +77,18 @@ try {
   if (/^sb_secret_/.test(key) || /service_role/.test(key))
     throw new Error("VITE_SUPABASE_ANON_KEY is a secret key, not a public one");
   await checkKey(env.VITE_SUPABASE_URL, key);
+  const google = (process.env.VITE_GOOGLE_CLIENT_ID || "").trim();
+  if (google && !GOOGLE_CLIENT.test(google))
+    throw new Error(
+      "VITE_GOOGLE_CLIENT_ID must end in .apps.googleusercontent.com",
+    );
   for (const [name, value] of Object.entries(env))
     console.log(`${name}=${value}`);
   console.log(`VITE_SUPABASE_ANON_KEY=${key}`);
+  if (google) console.log(`VITE_GOOGLE_CLIENT_ID=${google}`);
 } catch (error) {
   console.error(
-    `The Android build's public settings: ${error instanceof Error ? error.message : error}. Set the repository variable VITE_SUPABASE_ANON_KEY (docs/android-app.md).`,
+    `The Android build's public settings: ${error instanceof Error ? error.message : error}. Check the repository variables (docs/android-app.md).`,
   );
   process.exit(1);
 }
