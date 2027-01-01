@@ -161,8 +161,9 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
     if (up <= 0.02) continue;
     const inset = p.kind === "hedge" ? r - size * 1.05 : r * p.d,
       foot = onRing(at.x, at.y, inset, p.a);
-    // The turf lies under a block: nothing grows out of its side or its top.
-    if (fx.resting(foot).up) continue;
+    // The turf lies under a block, so nothing grows out of its front or top.
+    // The hedge marks the edge: what of it is taller is seen behind the block.
+    if (p.kind !== "hedge" && fx.resting(foot).up) continue;
     const g = fx.stand(foot.y),
       sway = Math.sin(s.now / 420 + p.n * 1.7 + foot.x / 60) * 2.4;
     if (p.kind === "tuft" && !fx.lavish) stillTuft(g, foot, p.n, high, alpha);
@@ -208,7 +209,6 @@ export function gardenWindup(
 function shoots(fx: Fx, at: Pt, r: number, up: (i: number) => number) {
   for (let i = 0; i < 40; i++) {
     const p = onRing(at.x, at.y, r - 4, (i * TAU) / 40);
-    if (fx.resting(p).up) continue;
     if (fx.lavish) tuft(fx.stand(p.y), p, i, 0.75 * up(i), 0);
     else stillTuft(fx.stand(p.y), p, i, 0.75 * up(i));
   }
