@@ -39,6 +39,17 @@ Drawn since, all in `proofs/pictures/`:
   9872dfbcf, the LEAD tells the final commit): long surfaces are cut to about the
   picture, so their far end no longer trembles. Names and arguments are the same.
   When taking it, compare a still of a shot with a long surface.
+- **First, when work starts again:**
+  1. The films' single sound files are in the private repository
+     `litojace/tussletails-film-sounds`: clone it to
+     `/home/user/tussletails-film-sounds`, then
+     `bash scripts/series/sound/bring-sounds.sh`. New voices, effects and music
+     are committed only there.
+  2. No bird in shot 48 (from the film composer, agreed with the LEAD): take out
+     `first-bird` in `plan/sounds.ts` and "First bird;" in `plan/shots.ts`, then
+     make the sound script's sheet anew; the clacks stay. The rule, from this
+     film on: `docs/series/music-library.md`, "Birds and insects", on
+     `claude/series-music-score` (fb544d7f9).
 - **Clips for the owner go only through the LEAD.** An answer that comes to this
   session goes to the LEAD in its exact words.
 - **Which shot takes which model** of the Blender desk
