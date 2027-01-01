@@ -1,6 +1,5 @@
 """Cut the small sounds of the story's comics (apps/client/src/sounds/):
-steps, sitting down, cloth, a card, a stone, and what a place sounds now and
-then (a bird, a far gull, a frog). Several takes of each, so none repeats
+steps, sitting down, cloth, a card, a stone. Several takes of each, so none repeats
 like a machine (story/comic/cues/takes.ts).
 
 Sources, authors and licences: apps/client/src/sounds/CREDITS.md. Download
@@ -75,13 +74,3 @@ save("story-paddle-2", fade(load(f"{WATER}/splash_12.ogg", 0.03, 0.55), 0.004, 0
 # A few leaves stir.
 save("story-rustle-1", fade(highpass(load(f"{WALKS}/leaves01.ogg"), 300), 0.06, 0.15))
 save("story-rustle-2", fade(highpass(load(f"{WALKS}/leaves02.ogg"), 300), 0.06, 0.2))
-
-# A small bird, near enough to pick out: three of them.
-for n, (a, b) in enumerate([(6.74, 8.1), (1.44, 2.96), (5.04, 5.52)], 1):
-    save(f"story-bird-{n}", fade(highpass(load("birds-isaiah658_0.ogg", a, b), 900), 0.03, 0.12))
-# Gulls a long way out: the top of the call lost on the way.
-for n, (call, a, b) in enumerate([("5", 0.1, 1.3), ("4", 0.08, 0.85), ("7", 0.02, 0.76)], 1):
-    save(f"story-far-gull-{n}", fade(lowpass(load(f"Seagull%20Ambient%20{call}.wav", a, b), 4200), 0.06, 0.2))
-# Frogs in the reeds.
-for n, call in enumerate(["croak_02", "croak_03", "croak_04"], 1):
-    save(f"story-reed-frog-{n}", fade(highpass(load(f"{call}.mp3", 0, 0.7 if n == 2 else None), 200), 0.005, 0.06))

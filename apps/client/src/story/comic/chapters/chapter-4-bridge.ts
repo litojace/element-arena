@@ -98,11 +98,6 @@ export const CHAPTER_4_BRIDGE: Comic = {
         {
           ...atThePost,
           ms: 3200,
-          // "Wind; rope creaking."
-          cues: [
-            { at: 100, cue: "breeze" },
-            { at: 1700, cue: "creak", volume: 0.5 },
-          ],
           camera: { from: ON_THE_POST, to: ON_THE_POST, ms: 1 },
           actors: [
             you,
@@ -139,7 +134,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
         {
           ...atThePost,
           ms: 2600,
-          cues: [{ at: 500, cue: "snore", volume: 0.5 }],
+          cues: [{ at: 500, cue: "snore", semitones: 8 }],
           camera: { from: ON_THE_POST, to: ON_THE_POST, ms: 1 },
           actors: [you, { ...mystowl, asleep: { at: 300 } }, alone],
           bubbles: [
@@ -191,7 +186,6 @@ export const CHAPTER_4_BRIDGE: Comic = {
         {
           ...atThePost,
           ms: 4200,
-          cues: [{ at: 100, cue: "breeze" }],
           camera: {
             from: ON_THE_POST,
             to: OVER_THE_BRIDGE,
@@ -220,7 +214,6 @@ export const CHAPTER_4_BRIDGE: Comic = {
         {
           ...atThePost,
           ms: 4000,
-          cues: [{ at: 0, cue: "breeze", volume: 0.5 }],
           camera: {
             from: { x: -18, y: 6, zoom: 1.36 },
             to: UNDER_THE_MOON,
@@ -308,7 +301,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
           backdrop: "heights-bridge",
           width: 1,
           ms: 5000,
-          cues: POUNDS.map((at) => ({ at, cue: "pound", volume: 0.7 })),
+          cues: POUNDS.map((at) => ({ at, cue: "pound" })),
           camera: {
             from: OVER_THE_BRIDGE,
             to: { x: -20, y: 5, zoom: 1.4 },
@@ -359,10 +352,6 @@ export const CHAPTER_4_BRIDGE: Comic = {
           backdrop: "heights-bridge",
           width: 1,
           ms: 5000,
-          cues: [
-            { at: 200, cue: "breeze" },
-            { at: 700, cue: "pound", volume: 0.7 },
-          ],
           camera: {
             from: { x: -20, y: 5, zoom: 1.4 },
             to: OVER_THE_BRIDGE,

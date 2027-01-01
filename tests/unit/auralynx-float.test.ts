@@ -4,8 +4,7 @@ import type {
   AnimationState,
 } from "../../apps/client/src/animation/controller";
 import { AuralynxFloat } from "../../apps/client/src/animation/auralynx-float";
-import { framesOf, watchRigs } from "../../scripts/walk-clip/feet";
-import { fakeRig } from "./fake-rig";
+import { heights, steps } from "./rig-heights";
 
 /**
  * Auralynx floats up as it meditates, standing still. It used to drop from
@@ -13,32 +12,17 @@ import { fakeRig } from "./fake-rig";
  * it did next: each step it set off with began with a jolt.
  */
 vi.mock("phaser", () => ({ default: {} }));
-watchRigs();
 
-const FPS = 60;
-const STANDING: AnimationPose = {
-  hp: 100,
-  speed: 0,
-  angle: Math.PI / 2,
-  dash: false,
-  jump: false,
-};
 /** How far the body moves up or down in each frame: it stands till it floats,
  *  does `next` for a second, and stands till it floats again. */
-function heightSteps(next: Partial<AnimationPose>, move?: AnimationState) {
-  const { rig } = fakeRig("auralynx");
-  let now = 5000;
-  const draw = (seconds: number, pose: Partial<AnimationPose>) => {
-    for (let f = 0; f < seconds * FPS; f++)
-      rig.render({ ...STANDING, ...pose }, 0, 0, (now += 1000 / FPS), 1, false);
-  };
-  draw(3, {});
-  if (move) rig.controller.trigger(move, now, 300);
-  draw(1, next);
-  draw(3, {});
-  const heights = framesOf(rig).map((f) => f.root);
-  return heights.slice(1).map((y, i) => Math.abs(y - heights[i]));
-}
+const heightSteps = (next: Partial<AnimationPose>, move?: AnimationState) =>
+  steps(
+    heights("auralynx", [
+      { seconds: 3 },
+      { seconds: 1, pose: next, move },
+      { seconds: 3 },
+    ]),
+  );
 
 describe("Auralynx's float", () => {
   const LEAVES: [string, Partial<AnimationPose>, AnimationState?][] = [

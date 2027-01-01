@@ -48,7 +48,6 @@ export const CHAPTER_6_OLD_RING: Comic = {
               spot: { x: 80, bottom: 13, height: 37 },
             },
           ],
-          cues: [{ at: 100, cue: "rockWind" }],
           bubbles: [
             {
               who: "pyranda",
@@ -149,7 +148,6 @@ export const CHAPTER_6_OLD_RING: Comic = {
               spot: { x: 60, bottom: 14, height: 36 },
             },
           ],
-          cues: [{ at: 100, cue: "rockWind", volume: 0.7 }],
           bubbles: [
             {
               who: "cindrake",
@@ -200,7 +198,6 @@ export const CHAPTER_6_OLD_RING: Comic = {
               spot: { x: 72, bottom: 13, height: 36 },
             },
           ],
-          cues: [{ at: 100, cue: "rockWind", volume: 0.8 }],
           bubbles: [
             {
               who: "pyranda",
@@ -318,10 +315,7 @@ export const CHAPTER_6_OLD_RING: Comic = {
               spot: { x: 62, bottom: 14, height: 36 },
             },
           ],
-          cues: [
-            { at: 500, cue: "copyGiggle", volume: 0.5 },
-            { at: 1900, cue: "pyrandaSqueak" },
-          ],
+          cues: [{ at: 1900, cue: "pyrandaSqueak" }],
           bubbles: [
             {
               who: "pyranda",

@@ -87,10 +87,6 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
         backdrop: "shallows-dock-end",
         width: 1,
         ms: 6000,
-        cues: [
-          { at: 700, cue: "chime" },
-          { at: 1100, cue: "wetSteps" },
-        ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.1 },
           to: { x: 0, y: 0, zoom: 1.05 },
@@ -170,11 +166,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
         backdrop: "shallows-flats",
         width: 1,
         ms: 4000,
-        cues: [
-          { at: 200, cue: "wetSteps" },
-          { at: 1100, cue: "wave" },
-          { at: SPLASH_AT, cue: "greatSplash" },
-        ],
+        cues: [{ at: SPLASH_AT, cue: "greatSplash" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.28 },
           to: { x: 0, y: 0, zoom: 1.12 },
@@ -245,10 +237,6 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 2600,
-        cues: [
-          { at: 0, cue: "wave", volume: 0.6 },
-          { at: 1500, cue: "drip" },
-        ],
         camera: {
           from: { x: 4, y: 0, zoom: 1.1 },
           to: { x: 4, y: 0, zoom: 1.1 },
@@ -279,7 +267,6 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
       {
         ...AT_THE_ANCHOR,
         ms: 3300,
-        cues: [{ at: 100, cue: "trickle", volume: 0.8 }],
         actors: [
           {
             ...BACK_ALREADY,
@@ -352,7 +339,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 5600,
-        cues: [{ at: 2200, cue: "wave", volume: 0.7 }],
+        cues: [{ at: 2200, cue: "wave" }],
         camera: {
           from: { x: 2, y: 0, zoom: 1.06 },
           to: { x: -2, y: 0, zoom: 1.06 },

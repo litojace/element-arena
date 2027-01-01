@@ -34,12 +34,18 @@ const TO: Record<string, [number, number, number?]> = {
 };
 const legsFor = (way: string, speed: number): Leg[] => {
   const [x, y, angle] = TO[way];
-  const go = { vx: x * speed, vy: y * speed, angle };
+  const go = { vx: x * speed, vy: y * speed, angle },
+    still = { vx: 0, vy: 0, angle: angle ?? Math.atan2(y, x) };
+  if (env.KO)
+    return [
+      { ...still, seconds: STANDS },
+      { ...still, seconds: SECONDS - STANDS, out: true },
+    ];
   return env.STOPS
     ? [
-        { seconds: STANDS, vx: 0, vy: 0, angle: angle ?? Math.atan2(y, x) },
+        { ...still, seconds: STANDS },
         { ...go, seconds: SECONDS - STANDS - 0.6 },
-        { seconds: 0.6, vx: 0, vy: 0, angle: angle ?? Math.atan2(y, x) },
+        { ...still, seconds: 0.6 },
       ]
     : [{ ...go, seconds: SECONDS }];
 };

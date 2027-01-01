@@ -22,7 +22,7 @@ export const CHAPTER_7_BAND: Comic = {
           ms: 3200,
           cues: [
             { at: 500, cue: "strum" },
-            { at: 1500, cue: "strum", volume: 0.8 },
+            { at: 1500, cue: "strum" },
           ],
           camera: {
             from: { x: -9.5, y: 0, zoom: 1.2 },
@@ -55,7 +55,6 @@ export const CHAPTER_7_BAND: Comic = {
           backdrop: "coilworks-floor",
           width: 0.5,
           ms: 3200,
-          cues: [{ at: 300, cue: "muffled", volume: 0.3 }],
           camera: {
             from: { x: 9.5, y: 0, zoom: 1.2 },
             to: { x: 10, y: 0, zoom: 1.24 },
@@ -92,10 +91,6 @@ export const CHAPTER_7_BAND: Comic = {
           backdrop: "coilworks-floor",
           width: 1,
           ms: 3400,
-          cues: [
-            { at: 1100, cue: "strum" },
-            { at: 2100, cue: "strum", volume: 0.8 },
-          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -193,7 +188,6 @@ export const CHAPTER_7_BAND: Comic = {
           backdrop: "coilworks-floor",
           width: 1,
           ms: 3000,
-          cues: [{ at: 200, cue: "static", volume: 0.6 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.06 },
@@ -250,7 +244,6 @@ export const CHAPTER_7_BAND: Comic = {
           backdrop: "coilworks-screen",
           width: 1,
           ms: 3400,
-          cues: [{ at: 200, cue: "buzz", volume: 0.5 }],
           actors: [
             {
               who: "you",

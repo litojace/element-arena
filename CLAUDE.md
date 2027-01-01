@@ -619,6 +619,9 @@ thiết kế phong cảnh ... Thêm vào docs luôn đi"). Read
 - one sun, with shade and hanging things that obey physics, and light kept
   live;
 - textured materials and haze;
+- clouds of soft fog in every painted scene, the story's and the game's (owner,
+  31 Dec: "nhớ dùng cách vẽ mây này cho toàn bộ truyện và chính game"); clouds
+  in skills, effects and outfits keep the game's drawn line;
 - no words in a picture;
 - nothing in front of the fighters;
 - nothing odd or against nature: at 3x, what holds each thing up, where
@@ -674,6 +677,13 @@ on a ground:
   nearer and is drawn on top. A figure drawn in front of a pillar, a pot or
   a bench has its feet below that thing's foot; one that stands behind it is
   covered by it. Never feet or a shadow on the side of a thing.
+- **A champion keeps its size; the bubble gives way** (owner, 31 Dec, on a
+  Cindrake drawn small to leave its shout room: "ưu tiên kích thước đúng cho
+  tướng nha, bong bóng to thì có thể thu nhỏ size chữ tí xíu để nhỏ lại
+  nhưng thay đổi size nhân vật như vậy là messed up"). A figure's height
+  comes from the depth it stands at, nothing else. A bubble that doesn't fit
+  gets smaller lettering, more width or another place, never a smaller
+  champion (`tests/unit/story-comic-sizes.test.ts`).
 - **Check with a line.** Draw a line under the feet of each row at 3x, at
   the camera's resting place and along any walk, at 667x375, 852x393 and
   desktop (a backdrop can slide against the figures between shapes), and

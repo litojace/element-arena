@@ -3,6 +3,7 @@
  * their own beside this one and one line here (docs/story-comics.md).
  */
 import { CHAPTER_1_CUES } from "./chapter-1";
+import { QUAKE_CUES } from "./quakes";
 import { COILWORKS_CUES } from "./coilworks";
 import { FINALE_CUES } from "./finale";
 import type { CueSpec } from "./cue";
@@ -27,6 +28,7 @@ export const CUE_FILES = [
   HEIGHTS_CUES,
   PLAZA_CUES,
   CHAPTER_1_CUES,
+  QUAKE_CUES,
   FOLEY_CUES,
   PROMENADE_CUES,
   PEAKS_CUES,
@@ -43,6 +45,7 @@ const ALL = {
   ...HEIGHTS_CUES,
   ...PLAZA_CUES,
   ...CHAPTER_1_CUES,
+  ...QUAKE_CUES,
   ...FOLEY_CUES,
   ...PROMENADE_CUES,
   ...PEAKS_CUES,

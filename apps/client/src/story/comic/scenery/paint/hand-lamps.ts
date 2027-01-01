@@ -1,10 +1,9 @@
 /**
- * The lamps the hunt carries (the finale, docs/story/finale.md section 2):
- * each a small glass one on a crook, held up over somebody's head. A
- * picture of its own, behind the crowd, so their shapes stand out against
- * its light and a panel can dim it (backdrops/vale.ts).
+ * A lamp the hunt carries (the finale, docs/story/finale.md section 2): a
+ * small glass one on a crook, held up over somebody's head. The trail draws
+ * them (world/trail/paint/roots); the comic's are modeled
+ * (scripts/comic-blender/vale_night/lanterns.py).
  */
-import { FRAME, HORIZON } from "../vale-frame";
 import { css, hash01, ink, pen, trace, type Ctx, type RGB } from "./brush";
 import { lit } from "./shallows-light";
 
@@ -59,20 +58,4 @@ export function handLamp(
     c.fill();
     ink(c, 1.8, 0.7);
   }
-}
-
-/** Where they are held up: across (a part of the frame), up, and how big. */
-const LAMPS: readonly (readonly [number, number, number])[] = [
-  [0.158, 0.47, 30],
-  [0.198, 0.43, 32],
-  [0.243, 0.48, 34],
-  [0.284, 0.43, 30],
-  [0.322, 0.47, 34],
-  [0.368, 0.45, 30],
-];
-
-/** All of them, their crooks standing where the crowd does. */
-export function crowdLamps(c: Ctx) {
-  const foot = FRAME.h * (HORIZON + 0.18);
-  for (const [x, y, s] of LAMPS) handLamp(c, x * FRAME.w, y * FRAME.h, s, foot);
 }
