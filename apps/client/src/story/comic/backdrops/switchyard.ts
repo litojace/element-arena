@@ -11,10 +11,10 @@
  */
 import type { Backdrop, Floor } from "./backdrop";
 import {
-  FAR_STORM,
-  TOWN_STORM,
-  TOWN_STORM_OUT,
-  TOWN_STORM_OUT_SOFT,
+  GATE_STORM,
+  softly,
+  SWITCHYARD_STORM,
+  YARD_STORM,
 } from "./split-storm";
 
 /** The gravel, up to the far wagons. */
@@ -57,7 +57,7 @@ export const SWITCHYARD_BACKDROPS = {
   /** The town behind it is out. */
   switchyard: {
     layers: {
-      far: TOWN_STORM_OUT,
+      far: SWITCHYARD_STORM,
       mid: [{ picture: "switchyard" }],
       near: [{ picture: "coilworks-rain" }],
     },
@@ -68,7 +68,7 @@ export const SWITCHYARD_BACKDROPS = {
   /** Close on a face there: the yard out of focus. */
   "switchyard-close": {
     layers: {
-      far: TOWN_STORM_OUT_SOFT,
+      far: softly(SWITCHYARD_STORM),
       mid: [{ picture: "switchyard-soft" }],
     },
     ground: "painted",
@@ -77,7 +77,7 @@ export const SWITCHYARD_BACKDROPS = {
   },
   "magnet-yard": {
     layers: {
-      far: TOWN_STORM,
+      far: YARD_STORM,
       mid: [{ picture: "magnet-yard" }],
       near: [
         { picture: "coilworks-rain" },
@@ -103,7 +103,7 @@ export const SWITCHYARD_BACKDROPS = {
   /** Past the far gate: the Ring's great stair, dark, and the last lever. */
   "yard-gate": {
     layers: {
-      far: FAR_STORM,
+      far: GATE_STORM,
       mid: [{ picture: "yard-gate" }],
       near: [{ picture: "coilworks-rain" }],
     },

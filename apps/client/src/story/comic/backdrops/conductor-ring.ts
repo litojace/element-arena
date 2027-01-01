@@ -15,7 +15,7 @@
  */
 import { RING_CAP } from "../scenery/ring-cap";
 import type { Backdrop, Floor } from "./backdrop";
-import { FAR_CLEAR, FAR_STORM, FAR_STORM_SOFT } from "./split-storm";
+import { FAR_CLEAR, RING_STORM, softly, STAIR_STORM } from "./split-storm";
 
 /** The deck at the foot of the great stair, up to the wall. */
 const CLIMB: Floor = {
@@ -63,7 +63,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** The great stair, the lever thrown: its lamps come on flight by flight. */
   "ring-climb": {
     layers: {
-      far: FAR_STORM,
+      far: STAIR_STORM,
       mid: [
         { picture: "ring-climb" },
         ...CLIMB_LIGHTS.map((at, flight) => ({
@@ -80,7 +80,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** The lower deck, switch three's lever thrown at the left. */
   "ring-lower": {
     layers: {
-      far: FAR_STORM,
+      far: RING_STORM,
       mid: [{ picture: "ring-lower" }],
       near: [{ picture: "ring-lever", anchor: "left" }],
     },
@@ -91,7 +91,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** Close on a face there: the lower deck out of focus. */
   "ring-lower-close": {
     layers: {
-      far: FAR_STORM_SOFT,
+      far: softly(RING_STORM),
       mid: [{ picture: "ring-lower-soft" }],
     },
     ground: "painted",
@@ -101,7 +101,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** The top while the Twins argue: every coil live. */
   "ring-storm": {
     layers: {
-      far: FAR_STORM,
+      far: RING_STORM,
       mid: [{ picture: "ring-top" }, { picture: "ring-top-live" }],
       near: [{ picture: "ring-coil", anchor: "left" }],
     },
@@ -134,7 +134,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** Close on a face or the ribbon: the Ring and its sky, out of focus. */
   "ring-storm-close": {
     layers: {
-      far: FAR_STORM_SOFT,
+      far: softly(RING_STORM),
       mid: [{ picture: "ring-top-soft" }],
     },
     ground: "painted",

@@ -204,7 +204,7 @@
     ]
   },
   "coil_sky": {
-    "inputs": "29223e4ad892e9e9c97452c39e61747442a9d43825379554679abdcc1175d87d",
+    "inputs": "c4a95bdde77e5e4b3ceed194efe7e0f2d7bdbbb3b99abe423afd2227ad90551e",
     "scripts": [
       "scripts/comic-blender/coil_sky/__init__.py",
       "scripts/comic-blender/coil_sky/air.py",

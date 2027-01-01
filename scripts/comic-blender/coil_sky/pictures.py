@@ -9,4 +9,7 @@ PICTURES = {"coilworks-far": ("storm", FULL, 74), "coilworks-far-clear": ("clear
 CUT = {"coilworks-fork-west": (260, 0, 420, 420), "coilworks-fork-east": (2800, 0, 420, 420), "coilworks-sky-fork-west": (350, 20, 420, 420), "coilworks-sky-fork-east": (2640, 20, 420, 420)}
 SOFT = {"coilworks-far-soft": ("coilworks-far", 9), "coilworks-far-clear-soft": ("coilworks-far-clear", 9), "coilworks-sky-soft": ("coilworks-sky", 9), "coilworks-sky-out-soft": ("coilworks-sky-out", 9),
         **{f"{name}-soft": (name, 9) for name in CUT}}
+# The west's forks are a deep blue round a white core (rendered, their glow is nearly white).
+BLUE = ((0, "#3a6eff"), (60, "#407cff"), (130, "#609eff"), (200, "#b0d4ff"), (245, "#f0f8ff")), ((0, 1.55), (60, 1.45), (140, 1.10))
+BURNING = {"coilworks-fork-west": BLUE, "coilworks-sky-fork-west": BLUE}
 OPAQUE = tuple(name for name in PICTURES if name not in CUT)

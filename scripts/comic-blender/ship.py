@@ -101,6 +101,16 @@ def faded_out(im, box, over=70):
     return out
 
 
+def burning(im, colours, denser):
+    """A light in other colors, by how dense it is: `colours` and `denser` (what
+    its density is taken times) at stops from 0 to 255, straight between them."""
+    a = np.asarray(im.getchannel("A"), float)
+    stops, tones = zip(*colours)
+    out = [np.interp(a, stops, [int(tone[i:i + 2], 16) for tone in tones]) for i in (1, 3, 5)]
+    thick = np.clip(a * np.interp(a, *zip(*denser)), 0, 255)
+    return Image.fromarray(np.stack([*out, thick], -1).round().astype(np.uint8))
+
+
 def stale(work, camera, parts):
     """The parts painted before their place's latest render of that layer
     (`dry-lip` is painted from `dry`'s)."""
@@ -156,6 +166,9 @@ def main():
         if abs(im.width / im.height * size[1] / size[0] - 1) > 0.03:
             raise SystemExit(f"{name}: its render is {im.width} x {im.height}, which {size[0]} x {size[1]} would squeeze: give it a CUT, or render its --window")
         made[name] = (im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA") if im.size != size else im), quality
+    for name, glow in getattr(place, "BURNING", {}).items():
+        if name in made:
+            made[name] = burning(made[name][0], *glow), made[name][1]
     for name, (inner, outer) in getattr(place, "ROUND", {}).items():
         if name in made:
             made[name] = rounded(made[name][0], inner, outer), made[name][1]

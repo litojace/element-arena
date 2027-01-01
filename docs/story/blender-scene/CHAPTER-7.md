@@ -28,8 +28,10 @@ storm `coilworks-fork-west` and `-east`, over the town's storm
 `coilworks-sky-fork-west` and `-east`; their boxes in the frame are `CUT` in
 `coil_sky/pictures.py`. `backdrops/split-storm.ts` is the one place that puts
 a storm's sky and its two forks together, each a piece of its own, with soft
-copies for close-ups; every storm place takes its `far` from there
-(`tests/unit/comic-split-storm.test.ts`). Each grows out of a cloud and ends on the hills' ridge
+copies for close-ups; every storm place takes its `far` from there. Where the
+forks strike is each place's own: clear of its signs, magnets and towers, and
+inside what a small phone shows (`tests/unit/comic-split-storm.test.ts`). The
+blue one's color is `BURNING` in `coil_sky/pictures.py`. Each grows out of a cloud and ends on the hills' ridge
 or the far roofs. The coils' small still sparks stay in the pictures. Rain is
 two falling layers of the comic's own.
 

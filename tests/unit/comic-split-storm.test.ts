@@ -50,4 +50,14 @@ describe("the storm that is two storms (chapter 7)", () => {
     for (const piece of far.filter((p) => forks.includes(p.picture)))
       expect(piece.box).toMatchObject({ w: 420, h: 420 });
   });
+
+  it.each(storms)("keeps them in a small phone's panel in $id", (storm) => {
+    // At 667x375 a resting panel shows about 650 to 2950 of the frame's 3600.
+    for (const { picture, box } of storm.far)
+      if (storm.forks.includes(picture) && box)
+        expect(
+          Math.min(box.x + box.w, 2950) - Math.max(box.x, 650),
+          picture,
+        ).toBeGreaterThanOrEqual(300);
+  });
 });
