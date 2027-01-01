@@ -1,4 +1,5 @@
-/** What of a tail lies on the ground, where, and how dark that makes it. */
+/** What of a tail lies on the ground, where, and how far the shadow at its
+ *  champion's feet reaches out to it. */
 import { ease } from "../../../engine/time";
 
 /** So near the ground, in art units, it darkens it. */
@@ -26,27 +27,23 @@ export function liesOn(
   return long > 0 ? { middle: turns / long, long } : undefined;
 }
 
-/** Under a tail at rest, in cm: how deep its shadow is, and how far past what
- *  touches it goes. */
-const DEEP = 15,
-  PAST = 7;
-/** With this much on the ground, in cm, a tail lies there: its shadow is as
- *  dark as any. With less it only brushes the ground. */
+/** So far past what touches, in cm, the shadow's rim is. */
+const PAST = 7;
+/** With this much on the ground, in cm, a tail lies there. With less it only
+ *  brushes the ground. */
 const AT_REST = 5;
-/** Its champion so many cm over the ground, in a hop or a fall, it has no
- *  shadow of its own: there is one only, soft, under the whole figure. */
+/** Its champion so many cm over the ground, in a hop or a fall, the shadow is
+ *  round again. */
 const IN_THE_AIR = 12;
-/** How much of its own shadow it has, its champion `up` cm over the ground. */
+/** How much of its way out to the tail a shadow has, its champion `up` cm over
+ *  the ground. */
 const onTheGround = (up: number) => 1 - ease(up, 0, IN_THE_AIR);
 
 /** What of a tail is seen to lie: a flick lifts it or lays it down within a
- *  picture or two, its shadow takes a little longer. */
+ *  picture or two, the shadow takes a little longer. */
 export interface Lying {
   /** How surely it lies, 0 to 1. */
   lies: number;
-  /** How much of its size its shadow has: it grows as it comes, and pales as
-   *  it goes, whole to the last (shrunk, it was a dark dot by itself). */
-  grown: number;
   /** In cm: what touches, and its middle from the foot. */
   long: number;
   along: number;
@@ -58,34 +55,26 @@ const toward = (from: number, to: number, most: number) =>
   from + Math.min(most, Math.max(-most, to - from));
 
 /** With `long` cm of it on the ground, its middle `along` from the foot, its
- *  champion `up` cm over that ground: it comes once the feet are down. */
-export const lyingNow = (long: number, along: number, up = 0): Lying => {
-  const lies = ease(long, 0, AT_REST) * onTheGround(up);
-  return { lies, grown: lies, long, along };
-};
+ *  champion `up` cm over that ground. */
+export const lyingNow = (long: number, along: number, up = 0): Lying => ({
+  ...{ lies: ease(long, 0, AT_REST) * onTheGround(up), long, along },
+});
 /** So many seconds after `was`, on its way to `now`. */
 export function liesNext(was: Lying, now: Lying, since: number): Lying {
-  const lies = toward(was.lies, now.lies, since / COMES_IN),
-    // (Off the ground it pales where it lay; it comes where it lies now.)
-    { long, along } = now.lies < was.lies ? was : now;
-  if (!was.lies) return { ...now, lies, grown: lies };
+  if (!was.lies) return { ...now, lies: toward(0, now.lies, since / COMES_IN) };
+  // (Off the ground it goes back from where it lay.)
+  const { long, along } = now.lies < was.lies ? was : now;
   return {
-    lies,
-    grown: Math.max(was.grown, lies),
+    lies: toward(was.lies, now.lies, since / COMES_IN),
     long: toward(was.long, long, GROWS * since),
     along: toward(was.along, along, GROWS * since),
   };
 }
-
-/** Lifted, a shadow is softer: so much wider at the last than it lay. */
-const SPREADS = 0.6;
-
-/** The shadow of a tail that lies so, whose champion is `up` cm over the
- *  ground: it comes from nothing, in strength and size alike. */
-export const shadowOfLying = ({ lies, grown, long }: Lying, up = 0) => {
-  const softer = 1 + SPREADS * (grown - lies);
-  return {
-    dark: lies * onTheGround(up),
-    size: [(long + PAST * grown) * softer, DEEP * grown * softer] as const,
-  };
-};
+/** How far the shadow at the feet, `half` cm from its middle to its rim, goes
+ *  out past that rim to a tail that lies so, its champion `up` cm over the
+ *  ground; under 0 to the left. */
+export const reachesTo = ({ lies, long, along }: Lying, half: number, up = 0) =>
+  Math.sign(along) *
+  Math.max(0, Math.abs(along) + long / 2 + PAST - half) *
+  lies *
+  onTheGround(up);

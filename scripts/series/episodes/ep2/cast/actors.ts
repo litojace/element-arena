@@ -569,15 +569,17 @@ export async function createActors(
             it.shadowOff || it.sits
               ? at
               : underItsSoles(lens, at, SHADOW[1], raised),
+          reaches = it.shadowOff
+            ? 0
+            : tailShadows.reach(p, footOf(it.at, it), t, SHADOW[0]),
           flies = airShadow(
             footOf(shadowOf(it), it),
             SHADOW,
             soled,
             it.shadowGoesOver,
-          ),
-          lying = it.shadowOff
-            ? []
-            : tailShadows.under(p, footOf(it.at, it), t);
+            undefined,
+            reaches,
+          );
         if (it.inWhite)
           keep(eyes, () => {
             figures.drawOnly(["eyes"], { asPosed: true });
@@ -612,7 +614,7 @@ export async function createActors(
         });
         const figureInRoom: InRoom = {
           whose: it.id,
-          ...{ at: shadowOf(it), shadow: SHADOW },
+          ...{ at: shadowOf(it), shadow: SHADOW, reaches },
           shadowAt: (lens) => soled(lens, shadowOf(it)),
           throws: flies,
           lights: shines(it)
@@ -647,7 +649,6 @@ export async function createActors(
                 },
               ]
             : []),
-          ...lying,
           figureInRoom,
           // (Farther off than who lays the white: its eyes are before that.)
           ...(whitest && it.inWhite && it !== whitest

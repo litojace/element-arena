@@ -2,6 +2,7 @@
  *  air. */
 import type { Marking } from "../../../engine/subjects";
 import type { Box } from "../../../props/box";
+import { outerSpots } from "../../../props/box-in-view";
 import { newCanvas } from "../../../engine/paint";
 import {
   MIDDLE,
@@ -16,6 +17,7 @@ import type { InRoom } from "../kitchen/room";
 import { standing } from "../kitchen/surfaces";
 import { drawTheBox } from "./box-drawing";
 import { boxReachesDown } from "./box-foot";
+import { aloneOntoMarble } from "./box-on-marble";
 import { UNIT } from "./box-unit";
 import { BOX_SHADOW, boxThrows } from "./box-shadow";
 
@@ -71,19 +73,29 @@ export const boxAlone = (
   at: Place,
   stands: number,
 ): InRoom => ({
-  ...inRoom(at, (lens) =>
-    pictured(
-      ...([marking, box] as const),
-      boxViewAt(
-        lens,
-        { ...at, up: at.up + BOX.tall / 2 },
-        turnedFor(lens, stands),
-      ),
-      [0, 0, 0],
-    ),
-  ),
-  throws: boxThrows(at),
+  ...{ at, shadow: BOX_SHADOW, lights: [], throws: boxThrows(at) },
+  surfaces: (lens) => {
+    const view = boxViewAt(
+      lens,
+      { ...at, up: at.up + BOX.tall / 2 },
+      turnedFor(lens, stands),
+    );
+    return [
+      standing(lens, pictured(marking, box, view, [0, 0, 0]), {
+        ...at,
+        up: at.up + aloneOntoMarble(lens, at, reachesUnder(view)),
+      }),
+    ];
+  },
 });
+/** How far its lowest corner is seen under the middle of its foot, in cm. */
+function reachesUnder(view: BoxView) {
+  const { at } = seenBox(view),
+    [, foot] = at([0, 0, 0]);
+  return (
+    (Math.max(...outerSpots({ lid: 0 }).map((it) => at(it)[1])) - foot) * UNIT
+  );
+}
 /** Its middle is at `at`. Its shadow is the one it has when it stands or is
  *  held, so nothing changes when it is let go or caught. */
 export const boxInTheAir = (

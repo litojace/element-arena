@@ -1,5 +1,5 @@
 /** The kitchen, put together from kitchen-map.ts, for any lens. */
-import { shadowAtTheEdge } from "./air-shadow";
+import { shadowOfItsOwn } from "./air-shadow";
 import { swollen, type Swelling } from "./swelling-sack";
 import { newCanvas, paintProp, type Picture } from "../../../engine/paint";
 import { dust } from "../cast/floured";
@@ -342,13 +342,16 @@ const shadowsFirst = (laid: readonly Laid[]) => [
 
 /** Someone in the kitchen: where its feet are, and its picture there. */
 export interface InRoom {
-  /** Its name, for the checks: "voltkit's tail". */
+  /** Its name, for the checks: "voltkit's box". */
   whose?: string;
   at: Place;
   /** How wide and deep its shadow is, in cm. */
   shadow: readonly [wide: number, deep: number];
   /** How dark that is, against one right under who stands: 0 to 1. */
   dark?: number;
+  /** So much farther it goes to the picture's right, in cm; under 0 to its
+   *  left. */
+  reaches?: number;
   /** Where that lies, if not right under it; or how the view has it. */
   shadowAt?: Place | ((lens: Lens) => Place);
   /** In the air: its own shadow on what is below, in place of the round one
@@ -584,7 +587,13 @@ export async function paintKitchen(look = SWEET) {
     typeof shadowAt === "function" ? shadowAt(lens) : shadowAt;
   const shadowsOf = (lens: Lens, it: InRoom): readonly Surface[] =>
     it.throws?.(lens) ??
-    shadowAtTheEdge(lens, shadowPlace(lens, it), it.shadow, it.dark) ?? [
+    shadowOfItsOwn(
+      lens,
+      shadowPlace(lens, it),
+      it.shadow,
+      it.dark,
+      it.reaches,
+    ) ?? [
       {
         ...shadowUnder(shadowPlace(lens, it), ...it.shadow),
         opaque: it.dark ?? 1,

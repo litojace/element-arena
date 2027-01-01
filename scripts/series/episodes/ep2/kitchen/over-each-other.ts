@@ -52,7 +52,7 @@ function inParts(pictures: readonly Laid[]) {
   }
   return parts;
 }
-/** A tail's shadow is its own, and the tail in its figure's picture. */
+/** A held box's shadow is its holder's too. */
 const isOf = (whose: string, figure: string) =>
   whose === figure || whose.startsWith(`${figure}'s `);
 const sum = (mask: Float32Array) => mask.reduce((all, it) => all + it, 0);
