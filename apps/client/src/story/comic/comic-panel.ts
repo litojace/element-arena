@@ -29,6 +29,7 @@ import {
 import { lightStill } from "./cast-light";
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
+import { STONE_GROUND } from "./cast/stone-coat/frame";
 import { inItsStone, type PaintedPose } from "./comic-actors";
 import { letter } from "../lettering";
 import { blink, leaveAt } from "./panel-blink";
@@ -130,6 +131,12 @@ function layWash(figure: HTMLCanvasElement, a: ComicActor) {
   if (wash && sheet) layOver(sheet, wash);
 }
 
+/** Its stone, or the rubble of it, is what stands on the ground (its picture's
+ *  lowest part is the grass there). */
+const standsInStone = (figure: HTMLElement, painted: PaintedPose) => {
+  figure.dataset.feet = String(feetShare(painted, STONE_GROUND));
+};
+
 /**
  * In stills, somebody who wakes in its panel: its whole stone fades into it
  * as you poke it. The stone's still, over its own.
@@ -140,6 +147,7 @@ function wakingStill(figure: HTMLElement, a: ComicActor, cast: PanelCast) {
   if (a.stone?.wakes === undefined || !painted) return [];
   const goes = { at: a.stone.wakes, ms: WAKES_IN_STILLS_MS };
   const stone = placedFigure(painted, "sc-actor", a.spot);
+  standsInStone(stone, painted);
   stone.style.opacity = "0";
   fadeStill(stone, goes, 1);
   fadeStill(figure, goes, 0);
@@ -181,7 +189,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     if (a.blinkOff) leaveAt(figure, a.blinkOff.at);
     // (Its picture's lowest part may be a skin's cape or boots, or a shadow
     // it draws itself, not the feet it stands on.)
-    if (a.who === "you" || (a.light && hasOwnShadow(a.who)))
+    if (a.stone) standsInStone(figure, painted);
+    else if (a.who === "you" || (a.light && hasOwnShadow(a.who)))
       figure.dataset.feet = String(feetShare(painted));
     if (Math.abs(a.tilt ?? 0) > 45) figure.dataset.lies = "";
     figure.style.opacity = String(stillAlpha(a));

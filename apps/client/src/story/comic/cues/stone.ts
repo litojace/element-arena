@@ -14,7 +14,7 @@ const stone = (
   from: number,
   to: number,
   length: number,
-  attack = 0.002,
+  attack = 0.004,
 ): CueSpec["recipe"] => ({
   gain: fromDb(db),
   layers: [

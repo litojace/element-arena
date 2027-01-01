@@ -406,12 +406,13 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
       '.sc-page[data-page="burst"] .sc-panel.is-playing',
     );
     await expect(playing).toHaveClass(/is-rigged/);
+    // (Wombolder, Terradon asleep behind, you.)
     expect(
       await playing
         .locator(".sc-actor")
         .evaluateAll((all) => all.map((e) => getComputedStyle(e).visibility)),
       "the playing panel's stills with Reduce motion",
-    ).toEqual(["hidden", "hidden"]);
+    ).toEqual(["hidden", "hidden", "hidden"]);
     // The burst panel's camera stands at its last keyframe (zoom 1.08).
     expect(
       await page

@@ -22,6 +22,9 @@ export const PX = 7.32;
 export const ANCHOR = { x: 385, y: 366 } as const;
 /** Where it stands on the ground, and where you poke it. */
 export const GROUND = 548;
+/** The same, rig units under the rig's anchor: where a stone stands, and the
+ *  rubble it leaves. The grass at its foot hangs lower. */
+export const STONE_GROUND = (GROUND - ANCHOR.y) / PX;
 export const POKED = { x: 78, y: 350 } as const;
 
 export interface Point {
