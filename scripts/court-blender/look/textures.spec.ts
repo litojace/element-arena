@@ -7,7 +7,7 @@
  *     npx playwright test --config scripts/court-blender/look/playwright.config.ts textures
  *
  * BOSS=grumblecrag weighs that boss's raid in place of a duel: every texture
- * the fight holds, sizes only (an arena's own go by many names).
+ * the fight holds by its size, and the floor's picture besides.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -46,7 +46,8 @@ test(`${COURT}'s textures, ${LEVEL}`, async ({ browser }) => {
         .filter((key) => whole || key.includes(court))
         .map((key) => {
           const from = textures.get(key).getSourceImage() as HTMLCanvasElement;
-          if (whole) return { key, width: from.width, height: from.height };
+          if (whole && !key.startsWith("arena-floor"))
+            return { key, width: from.width, height: from.height };
           const canvas = document.createElement("canvas");
           canvas.width = from.width;
           canvas.height = from.height;
