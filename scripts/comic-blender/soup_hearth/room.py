@@ -189,7 +189,7 @@ def table():
     for x, d in ((0.10, -0.13), (0.20, 0.02)):
         s.use(hue("#d98a3a", second="#b9652a", rough=0.5, worn=0, vary=0)).ball((x, y + d, z + 0.065), 0.068, (1, 1, 0.92), 3)
     bowls(s, (-0.52, y - 0.05, z), 4, 0)
-    jar(s, (-0.80, y, z), 0.25, 0.09, 1)
+    bowls(s, (-0.77, y - 0.02, z), 2, 1)  # low: nothing looks over the old turtle's shell
     kit.stand(s.mesh(), (WINDOW, 0, 0), index=THING)
 
 
