@@ -1,4 +1,5 @@
 import type { Socket } from "socket.io-client";
+import { dropKeptReady } from "../battle/kept-ready";
 import type { Reply } from "../../../../packages/shared/src/index";
 import { HONOR_REWARDS } from "../../../../packages/shared/src/accounts";
 import type { AccountUI } from "../accounts";
@@ -164,6 +165,7 @@ export function registerSessionEvents(
     lobbySelection.reset();
     setConnected(false);
     setInputSessionReady(false);
+    dropKeptReady();
     setLocal(undefined);
     stopControls();
     if (!myId && !watching && !state) {

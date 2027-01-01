@@ -164,6 +164,8 @@ export const raidUi = {
     "Three phases · one shared fight · Team · stand beside fallen allies to revive",
   "raid.brief.ready": "I'm ready",
   "raid.brief.readyLabel": "I'm ready — start raid",
+  "raid.brief.kept": "Ready",
+  "raid.brief.keptNote": "Starts when loaded",
   "raid.brief.waiting": "Waiting…",
   "raid.brief.waitingLabel": "Waiting for the team",
   "raid.brief.loading": "Loading · {percent}%",

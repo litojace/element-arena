@@ -24,9 +24,13 @@ test("the button is ready while the place's pictures never come", async ({
   });
   const errors = await openStageRoom(page, "c1-t3", "en");
   // (Sooner than the loading screen gives up on what never comes.)
-  await expect(page.locator("#raid-instructions")).toBeEnabled({
-    timeout: ARENA_WAIT_MAX_MS * 0.9,
-  });
+  await expect(page.locator("#raid-instructions")).toHaveAttribute(
+    "data-ready-state",
+    "ready",
+    {
+      timeout: ARENA_WAIT_MAX_MS * 0.9,
+    },
+  );
   expect(held, "the place's pictures were asked for").toBeGreaterThan(0);
   await expect(page.locator(".bf-comic.is-drawn")).toHaveCount(0);
   await page.locator("#raid-instructions").click();

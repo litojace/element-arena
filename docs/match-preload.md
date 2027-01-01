@@ -395,3 +395,19 @@ frames a second (restyling must take a dozen frames, not a hundred).
 `tests/visual/match-flow-budget.spec.ts` (fighter art, layout reads, the
 scene's size), `battle-preload.spec.ts` and `battle-loading.spec.ts` hold
 the rest of the table above.
+
+## Ready before the load is done
+
+"I'm ready" can be tapped while this device still loads
+(`apps/client/src/battle/kept-ready.ts`). The tap is kept on the device and
+told to the room once, when everything is in; until then the others see a
+player who is not ready. In the Reveal it also waits for the last card to
+turn over. A second tap takes it back. Leaving, a lost connection, a rematch
+or the briefing's end clears it. Nobody tapping changes nothing: loaded, the
+button waits for its press.
+
+The button says where it is (`data-ready-state`): `loading` (gold, with how
+far the arena is), `kept` (cream, a check, "Starts when loaded"), `ready`
+(gold) and `sent` (gray). A test that waits for the load waits for `ready`,
+not for an enabled button. Tests: `tests/unit/kept-ready.test.ts`,
+`tests/visual/kept-ready.spec.ts`.
