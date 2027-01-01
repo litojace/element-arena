@@ -7,6 +7,12 @@ export interface Reach {
   right: number;
 }
 
+/** The box round what is painted: how far it goes each way from the middle. */
+export interface InkBox extends Reach {
+  up: number;
+  down: number;
+}
+
 /** Points on a whole circle. */
 const ROUND = 48;
 
@@ -92,6 +98,19 @@ export function outlineRecorder(faintest: number) {
             see(at(y1) ?? b[0], pad);
           }
       return reach;
+    },
+    /** The box round all that is painted. */
+    box(): InkBox {
+      const box = { left: 0, right: 0, up: 0, down: 0 };
+      for (const { lines, pad } of painted)
+        for (const line of lines)
+          for (const [x, y] of line) {
+            box.left = Math.max(box.left, pad - x);
+            box.right = Math.max(box.right, x + pad);
+            box.up = Math.max(box.up, pad - y);
+            box.down = Math.max(box.down, y + pad);
+          }
+      return box;
     },
   };
 }

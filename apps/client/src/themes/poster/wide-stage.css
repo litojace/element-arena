@@ -8,6 +8,8 @@
     width: var(--wide-stage);
     --fit-info-h: 0px;
     --fit-drop: 0px;
+    --fit-clear-top: 0px;
+    --fit-clear-right: 0px;
   }
   :root[data-ui="poster"]
     .fit-room[data-wide-stage]

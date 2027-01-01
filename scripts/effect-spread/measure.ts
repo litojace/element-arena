@@ -5,6 +5,7 @@ import {
   drawCollectionEntrance,
   drawCollectionVictory,
   playCollectionEntrance,
+  sceneSeconds,
 } from "../../apps/client/src/skins/collection-fx";
 import {
   SPREAD_ROWS,
@@ -21,7 +22,8 @@ import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
-import { outlineRecorder } from "./outline";
+import type { StageBox } from "../../apps/client/src/shop-stage-camera";
+import { outlineRecorder, type InkBox } from "./outline";
 
 export type EffectSlot = "entrance" | "victory";
 type Particle = FxParticle & { age: number };
@@ -168,4 +170,63 @@ function inWholeUnits(widest: Spread): Spread {
       steps.forEach((reach, step) => (steps[step] = Math.ceil(reach)));
     }
   return widest;
+}
+
+/**
+ * The box round all an effect's drawing shows over its whole run, in rig units
+ * from its fighter's middle, on the menus' stages: what the Shop's camera fits
+ * (skins/scene-box.ts). What it throws loose (an entrance's particles) is left
+ * out: those may fly out of the picture.
+ */
+const drawnBox = (
+  seconds: number,
+  draw: (r: ReturnType<typeof outlineRecorder>, t: number) => void,
+): InkBox => {
+  const box: InkBox = { left: 0, right: 0, up: 0, down: 0 };
+  for (let t = 0; t < seconds; t += FRAME) {
+    const r = outlineRecorder(FAINTEST);
+    draw(r, t);
+    const now = r.box();
+    for (const side of BOX_SIDES) box[side] = Math.max(box[side], now[side]);
+  }
+  return box;
+};
+const BOX_SIDES = ["left", "right", "up", "down"] as const;
+const wholeBox = (box: InkBox): StageBox => ({
+  left: Math.ceil(box.left),
+  right: Math.ceil(box.right),
+  up: Math.ceil(box.up),
+  down: Math.ceil(box.down),
+});
+export const measureBox = (slot: EffectSlot, id: string) =>
+  wholeBox(
+    drawnBox(sceneSeconds(id), ({ g }, t) =>
+      slot === "entrance"
+        ? drawCollectionEntrance(
+            g as never,
+            id,
+            0,
+            0,
+            1,
+            t,
+            g as never,
+            MENU_GROUND_FLAT,
+          )
+        : drawCollectionVictory(g as never, id, 0, 0, 1, t, MENU_GROUND_FLAT),
+    ),
+  );
+/** The same for a scene skins bring of their own: the widest of theirs. */
+export function measureOwnBox(slot: EffectSlot, id: string): StageBox {
+  const boxes = (ownScenes(slot).get(id) ?? []).map(({ length, draw }) =>
+    drawnBox(length, ({ g }, t) =>
+      draw(g as never, g as never, t, MENU_GROUND_FLAT, false),
+    ),
+  );
+  const most = (side: keyof InkBox) => Math.max(...boxes.map((b) => b[side]));
+  return wholeBox({
+    left: most("left"),
+    right: most("right"),
+    up: most("up"),
+    down: most("down"),
+  });
 }

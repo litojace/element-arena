@@ -36,6 +36,9 @@
     > .shop-live-stage:not(.is-frame) {
     left: calc(50% - var(--fit-rail) / 2);
   }
+  :root[data-ui="poster"] .fit-room .fit-stage.has-tall-rail {
+    --fit-clear-right: var(--fit-rail);
+  }
 
   /* Bare icons. The three values are the game's bare-icon tokens (the top
      bar's chat and gear, the battle's corner icons); they are set here on
