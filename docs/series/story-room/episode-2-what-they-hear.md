@@ -125,3 +125,5 @@ Clip times (the clip starts at 2:16). **Measured against the last mix, not heard
 - **Plainer with each lamp, now measurable:** its B stands at -29, -34, -43, -51 dB (12.1, 12.4, 12.7, 13.0), before -39, -44, -45, -46. After the last lamp (13.9) only the room, as before. This was our open point.
 - **Everything from 14 s on is the same** but for the lamps, which are the owner's A2.
 - **To check by the composer:** "stays below the tune's first two notes" does not show in our numbers. From 8.5 to 9.4 the violin's C stands at -38 to -40, the tune's own notes (G, E) at -39 to -46. If the music alone says the same, the violin goes about 5 dB lower until the third note; the ink's tune is the one the viewer should learn.
+
+**The check is done (`90f714b28`): yes, nothing open.** The composer's music alone said the same (violin -33 dB, the ink's first note -38, above 300 Hz). The violin now stands about 2 to 8 dB lower to 10.3, and from 11.2 on it is as before. The loudness after 14 s is the same to a tenth of a dB. Measured, not heard.
