@@ -77,6 +77,7 @@ const arrived = (page: Page) =>
   });
 const comic = (page: Page, id = "") =>
   page.locator(id ? `.story-comic[data-comic="${id}"]` : ".story-comic");
+const kicker = (page: Page) => page.locator(".story-comic .sc-kicker");
 const markedRead = (page: Page) =>
   page.evaluate(
     () =>
@@ -277,7 +278,21 @@ test("the view ends on the side stage its card shows, not with the token", async
   // The comic on the way read too: on to the side stage itself.
   await page.click(`[data-wm-read="${told}"]`);
   await expect(comic(page, told)).toBeVisible({ timeout: 20_000 });
+  await expect(kicker(page)).toHaveText("Chapter 1");
   await page.keyboard.press("Escape");
   await expect(comic(page, told)).toHaveCount(0);
   await shows(stage);
+});
+
+// Continue leads to the side stages last: their comics told of trouble the
+// chapter's end had just put right, as if it were now.
+test("a side stage's comic says it goes back once the chapter is over", async ({
+  page,
+}, info) => {
+  const { told } = SIDE[0]!;
+  await openTrail(page, MAIN.length, [told]);
+  await expect(comic(page, told)).toBeVisible({ timeout: 20_000 });
+  await expect(kicker(page)).toHaveText("Earlier in Chapter 1");
+  await settle(page);
+  await snap(page, info, "story-trail-comic-earlier-667x375");
 });

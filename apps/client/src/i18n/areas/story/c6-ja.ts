@@ -35,7 +35,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.previously":
     "前回：まちがった音が、Prismellの光から逃げた。行き先を見たのは誰？",
   "story.ch6.before.yourFace":
-    "あと、自分そっくりのエコーにも会った。ぱちんと消えた。たぶん、大丈夫。",
+    "それから、きみにそっくりなエコーが耳をすましに来て、いつのまにか消えた。",
   "story.ch6.before.askIt":
     "Prismellが、空の上から何でも見てる子に聞いて、って。",
   "story.ch6.opening.place":
@@ -62,7 +62,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.opening.bravestTail":
     "でもその前に、村でいちばん勇気のあるしっぽを紹介するよ。",
   "story.ch6.opening.comingWithUs":
-    "あれがPyranda。いっしょに来るよ。本人はまだ知らないけど。",
+    "あれがPyranda。一緒に来るよ。本人はまだ知らないけど。",
   "story.ch6.opening.itLovesThat":
     "まずは手合わせ！相手の音が聞こえるんだ。あの子、これが大好きでさ。",
   "story.ch6.opening.inAdvance": "う、うん。ごめんね。先に謝っとくね。",
@@ -107,7 +107,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.wall.takesFive":
     "炉ひとつに、火の粉が五つ。溶岩のそばにまだあるよ。わ、わたしが運ぶ。",
   "story.ch6.wall.walkWithMe":
-    "でもエコーは、光るものが大好きなの。いっしょに歩いてくれる？",
+    "でもエコーは、光るものが大好きなの。一緒に歩いてくれる？",
   "story.ch6.wall.everyYear":
     "毎年ね、みんなの願いごとを、折ってランタンにするんだよ。",
   "story.ch6.wall.carriesThemUp":
@@ -123,7 +123,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.wall.theOldest":
     "これは、もう何年も前のだよ。飛ばさないでって言う子がいてね。",
   "story.ch6.wall.notTelling": "誰のかは知ってるよ。でも、ないしょ。",
-  "story.ch6.square.tailCarry": "しっぽ便。こりゃ伝説だね。",
+  "story.ch6.square.tailCarry": "しっぽ便。これは、村で語りつがれるね。",
   "story.ch6.square.firstBowl":
     "熱いスープができたよ！最初の一杯は、しっぽさんに。",
   "story.ch6.square.eightToGo": "炉ひとつ、完了！残り八つ！あとはまかせて！",
@@ -193,7 +193,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.terrace.cameToAsk": "聞きたいことがあって来た。",
   "story.ch6.terrace.isThereSoup": "…スープ、あるの？",
   "story.ch6.terrace.whereItHides":
-    "何を追ってるか、知ってるよ。どこに隠れてるかも見えた。",
+    "何を聞きに来たか、知ってるよ。見たんだ、あれが隠れるところ。",
   "story.ch6.terrace.snuffIt": "教えない。消しちゃうんでしょ。",
   "story.ch6.terrace.makeYou": "じゃあ、言わせてみせる。",
   "story.ch6.terrace.hideInTheSky":
