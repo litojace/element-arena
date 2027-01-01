@@ -1,5 +1,5 @@
 """Straight at them. The wall meets the marble on row 643; everything is the
-comic's own (scenery/paint/atrium-doors.ts), drawn there BACK as large."""
+comic's own, its light's too (scenery/paint/atrium-doors.ts), at BACK's size."""
 from panel_camera import PanelCamera
 
 PANEL = PanelCamera()

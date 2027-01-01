@@ -1,6 +1,6 @@
 """A glass house's front seen close: panes with their curtains, clear lights
 over them with a small gilt sun in each, a low marble wall, the pavement.
-Laid out in the comic's own picture units (scenery/paint/promenade-doorstep.ts)
+Laid out in the comic's own picture units
 by `at(unit, row)`; `k` is one of them in Blender's, `y` the wall."""
 import math
 

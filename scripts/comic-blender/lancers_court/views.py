@@ -1,5 +1,5 @@
 """From its south side. Its plan is the comic's (scenery/paint/
-lancers-court-plan.ts and -stand.ts), in the Promenade's ground units."""
+lancers-court-plan.ts), in the Promenade's ground units."""
 import promenade_plan as plan
 
 PANEL = plan.looking(plan.MIDDLE)

@@ -1,6 +1,6 @@
 # Story comic scenery
 
-The story comic's backdrops are painted pictures. The places of chapters 1 to 4
+The story comic's backdrops are painted pictures. The places of chapters 1 to 5
 (chapter 1's by day) are
 modeled and lit in Blender ("Modeled in Blender", below); the others are made
 the way the Lobby dens are
@@ -53,15 +53,17 @@ itself in the console.
 
 ## Modeled in Blender
 
-Chapter 1's places by day and those of chapters 2 to 4 (owner's approvals,
-31 Dec) are modeled, lit and painted over by scripts, in the look of the trail maps
+Chapter 1's places by day and those of chapters 2 to 5 (owner's approvals,
+31 Dec and 1 Jan) are modeled, lit and painted over by scripts, in the look of the trail maps
 ([story-trail.md](story-trail.md)): `scripts/comic-blender/`, a folder a
 place. [story/blender-scene/HANDOVER.md](story/blender-scene/HANDOVER.md) says
 how to make or change one, and
 [CHAPTER-2.md](story/blender-scene/CHAPTER-2.md),
-[CHAPTER-3.md](story/blender-scene/CHAPTER-3.md) and
-[CHAPTER-4.md](story/blender-scene/CHAPTER-4.md) what is particular to
-Pearlwater Shallows, Inkwell Gardens and Dozy Heights. They ship under the names and sizes the
+[CHAPTER-3.md](story/blender-scene/CHAPTER-3.md),
+[CHAPTER-4.md](story/blender-scene/CHAPTER-4.md) and
+[CHAPTER-5.md](story/blender-scene/CHAPTER-5.md) what is particular to
+Pearlwater Shallows, Inkwell Gardens, Dozy Heights and Prism Promenade (whose
+Mirror Garden, dojo and Plaza by night are still painters' work). They ship under the names and sizes the
 painters used, so the backdrops, panels and foot lines read them the same way.
 
 `ship.py` writes them into `painted/` and notes in `painted/modeled.json` what
@@ -75,7 +77,8 @@ places to render again.
 What stays with the painters: things that move or glow over a place (chapter
 1's `vale-birds`, `burst-near`, `hollow-glow`, `memory-haze`; chapter 2's
 `shallows-wave`, `-column`, `-spray`, `-glow`, `-lantern`; chapter 3's copies
-and ink squares; chapter 4's dreams and glare) and small things people handle.
+and ink squares; chapter 4's dreams and glare; chapter 5's
+glares, lanes of light, rainbows and the lamp's glow) and small things people handle.
 
 The finale's night Vale (`vale_night`, owner's approval, 31 Dec) is chapter 1's
 valley by moonlight. The hunt's lamps are a picture of their own
