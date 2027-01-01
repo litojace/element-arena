@@ -32,6 +32,9 @@ export interface Surface {
   /** A fire that somebody holds or throws, or its light in the air: for the
    *  check that it goes on as one (fires-seen.ts). */
   burns?: "fire" | "glow";
+  /** A mark left in the flour, by its name in film/traces.ts: for the check
+   *  that it stays until the story takes it away. */
+  trace?: string;
 }
 
 /** A new painting `wide` by `high` cm, `dense` pixels a cm. */

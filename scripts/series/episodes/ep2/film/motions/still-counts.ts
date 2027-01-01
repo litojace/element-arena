@@ -13,14 +13,14 @@ import {
 import type { Ready } from "../../clips/clip";
 import type { InRoom } from "../../kitchen/room";
 import { bows, leansBack, tilts } from "../../cast/leaning";
-import { FLOUR_DRIFT, MOSSLOTH, PYRANDA_ALONE } from "../../kitchen-map";
+import { DRIFT, FLOUR_DRIFT, MOSSLOTH, PYRANDA_ALONE } from "../../kitchen-map";
 import type { Bones } from "../../../../engine/skeleton";
 import type { Place } from "../../kitchen/lens";
 import { drawBubbleRound } from "../../kitchen/slow-bubble";
 import { drawSplinters } from "../../kitchen/splinters";
 import { AT_THE_END } from "../../shots/after-slam";
 import { bagStays } from "../../shots/bag-stays";
-import { floorMarks, flourLies } from "../../shots/over-flour";
+import { afterTheBlast, floorMarks } from "../../shots/over-flour";
 import {
   CAUGHT,
   boxBesideIt,
@@ -56,7 +56,10 @@ const DOWN = { voltkit: 0.5, box: 1.2 } as const,
 /** What the blast blew up of the floor's flour rolls over it toward us, over the
  *  marks in it, and lies down: they are gone. */
 const ROLLS_OVER = { from: -0.6, by: 5.2, over: 0.5, clouds: 13 } as const,
-  COVERED = 0.26;
+  COVERED = 0.26,
+  /** So long the wave lies over the bench: what comes down on it does so
+   *  under that. */
+  SETTLES = 0.7;
 const comeDown: Motion = {
   who({ t }, still) {
     const falls = clamp(t / DOWN.voltkit) ** 1.6,
@@ -109,12 +112,16 @@ const comeDown: Motion = {
   scene({ t }, _, ready) {
     const k = clamp(t / DOWN.box);
     return {
-      ...(t < COVERED
-        ? {
-            covers: flourLies(ready.flour, { floor: floorMarks(ready.flour) }),
-          }
-        : {}),
+      covers: afterTheBlast(
+        ready,
+        t < COVERED ? { floor: floorMarks(ready.flour) } : {},
+        ease(t, 0, SETTLES),
+      ),
       things: [
+        // (Cindrake's drift goes with the marks.)
+        ...(t < COVERED
+          ? [ready.drift({ ...DRIFT, up: 0 }, "torn" as const)]
+          : []),
         ...bagStays(ready),
         ...(k < 1
           ? [

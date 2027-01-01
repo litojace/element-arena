@@ -4,15 +4,26 @@
  * sides, what is too much hanging over the bench's edge, Cindrake's footprints
  * in it and Voltkit's two grooves before it. Where they are: shots/push-marks.ts.
  */
-import { fbm } from "../../../../../apps/client/src/lobby-dens/paint-kit";
+import {
+  fbm,
+  texture,
+} from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import { newCanvas } from "../../../engine/paint";
+import { clamp } from "../../../engine/time";
 import { BENCH, BOX } from "../kitchen-map";
 import { TRACK_STARTS, type PushMarks } from "../shots/push-marks";
 import { hollow } from "./fallen-flour";
 import { FLOUR_LYING } from "./flour";
 import type { InRoom } from "./room";
 import { SWEET } from "./look";
-import { CM, facingUs, lying, standing, type Surface } from "./surfaces";
+import {
+  CM,
+  facingUs,
+  lying,
+  painted,
+  standing,
+  type Surface,
+} from "./surfaces";
 
 const DENSE = 6;
 /** All of the bench it can be on, in cm from there: back to the far ridge. */
@@ -129,6 +140,27 @@ const SOLE = new Path2D(
   "M5 -.2C5 1.9 2.500 2.300 0 2.100C-2.200 2.700-4.600 2.300-5 1C-5.700 .4-5.700-.8-5-1.200C-4.500-2.400-2.200-2.700 0-2.100C2.500-2.300 5-2.100 5-.2Z",
 );
 const GROOVES = { apart: 16, wide: 8 } as const;
+/** What the blast threw up, come down on it again: a thin even veil, and more
+ *  and more of it toward its end by the cake, all of it over the place where the
+ *  box first stood. In cm from that end, and how much the veil hides, 0 to 1. */
+const DUST = { dense: 2, veil: 0.14, fades: 130, gone: 50 } as const;
+const paintDust = (hides: (x: number, y: number) => number) =>
+  painted(WIDE, DEEP, DUST.dense, (c) =>
+    texture(c, 0, 0, WIDE, DEEP, 1, (x, y) => [
+      ...([255, 254, 253] as const),
+      252 * clamp(hides(x, y)),
+    ]),
+  );
+const paintVeil = () =>
+  paintDust((x, y) => DUST.veil * (0.7 + 0.6 * fbm(x / 40, y / 12, 91, 2)));
+const paintFading = () =>
+  paintDust((x, y) => {
+    const uneven = 0.3 * (fbm(x / 26, y / 7, 97, 3) - 0.5),
+      goes = clamp(
+        (DUST.fades - (WIDE - x)) / (DUST.fades - DUST.gone) + uneven,
+      );
+    return goes * goes * (3 - 2 * goes);
+  });
 /** Before the box, in cm: against its foot, running out to the left. */
 const HEAP = new Path2D(
   "M3 1C3-4 1.500-7-1-7.400C-3.500-7.800-4.500-6-6.500-5.600C-9-5.200-9.500-3.600-11.500-3C-13.500-2.500-15-.6-18 1Z",
@@ -152,6 +184,8 @@ export function createPushTrack() {
   const scraped = paintScraped(),
     ridges = paintRidges(),
     hangs = paintSpill(),
+    veil = paintVeil(),
+    fading = paintFading(),
     heap = paintHeap(),
     top = sheet(WIDE, DEEP),
     spill = sheet(WIDE, HANGS);
@@ -172,10 +206,21 @@ export function createPushTrack() {
     c.drawImage(art, 0, 0, WIDE, high);
     c.restore();
   };
-  const paintTop = ({ to, front, feet, heels }: PushMarks) => {
+  /** Only on the track: beside it the flour is as it was. */
+  const dusts = (c: Pen, art: HTMLCanvasElement, much: number) => {
+    if (!much) return;
+    c.save();
+    c.globalAlpha = much;
+    c.globalCompositeOperation = "source-atop";
+    c.drawImage(art, 0, 0, WIDE, DEEP);
+    c.restore();
+  };
+  const paintTop = ({ to, front, feet, heels }: PushMarks, dusted: number) => {
     const { c } = top;
     c.clearRect(0, 0, WIDE, DEEP);
     revealed(c, scraped, on(to), { high: DEEP });
+    // (Under the prints: they stay as clear as they were.)
+    dusts(c, veil, dusted);
     for (const { x, y } of feet) {
       c.save();
       c.translate(on(x), LANE + y * CM);
@@ -195,9 +240,11 @@ export function createPushTrack() {
         hollow(c, groove, 1.5);
       }
     if (on(front) < STOOD) revealed(c, ridges, on(front), { high: DEEP });
+    dusts(c, fading, dusted);
   };
-  return (marks: PushMarks) => {
-    paintTop(marks);
+  /** `dusted`: so much of the blast's flour has come down on it, 0 to 1. */
+  return (marks: PushMarks, dusted = 0) => {
+    paintTop(marks, dusted);
     spill.c.clearRect(0, 0, WIDE, HANGS);
     if (on(marks.front) < STOOD)
       revealed(spill.c, hangs, on(marks.front), { high: HANGS, slants: 9 });
@@ -205,10 +252,12 @@ export function createPushTrack() {
     return {
       bench: {
         ...{ art: top.canvas, moves: true, spared: FLOUR_LYING },
+        trace: "the box's track",
         corners: lying(xs, [BACK, BENCH.front], BENCH.tall + 0.001),
       } satisfies Surface,
-      beforeBench: {
+      benchEdge: {
         ...{ art: spill.canvas, moves: true, spared: FLOUR_LYING },
+        trace: "flour over the bench's edge",
         corners: facingUs(xs, BENCH.front + 0.002, [
           BENCH.tall - BENCH.slab,
           BENCH.tall,
