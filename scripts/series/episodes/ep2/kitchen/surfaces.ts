@@ -7,6 +7,7 @@ import { FRAME } from "../../../engine/camera";
 import { newCanvas } from "../../../engine/paint";
 import { cutToPicture, type Corner } from "./cut-to-picture";
 import { across, seen, type Lens, type Place } from "./lens";
+import { roundInPicture } from "./round-in-picture";
 
 /** A painting: 1 unit of the room is `CM` of its drawing's units. */
 export const CM = 100;
@@ -32,6 +33,8 @@ export interface Surface {
   /** A fire that somebody holds or throws, or its light in the air: for the
    *  check that it goes on as one (fires-seen.ts). */
   burns?: "fire" | "glow";
+  /** Seen through this opening alone: nothing of it shows beside it. */
+  through?: Corners;
   /** A mark left in the flour, by its name in film/traces.ts: for the check
    *  that it stays until the story takes it away. */
   trace?: string;
@@ -296,6 +299,13 @@ export function createSurfaces() {
       ]),
     );
   }
+  /** Keep what is drawn next within the opening it is seen through. */
+  function within(lens: Lens, through?: Corners) {
+    const box = through && roundInPicture(lens, through);
+    if (!box) return gl.disable(gl.SCISSOR_TEST);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(box.x, box.y, box.wide, box.tall);
+  }
   return {
     /** Lay them, the first furthest back, over what `on` shows. */
     lay(
@@ -322,9 +332,11 @@ export function createSurfaces() {
           new Float32Array(cut.flat()),
           gl.DYNAMIC_DRAW,
         );
+        within(lens, surface.through);
         gl.drawArrays(gl.TRIANGLE_FAN, 0, cut.length);
         if (surface.moves) gl.deleteTexture(texture);
       }
+      within(lens);
       on.drawImage(canvas, 0, 0);
     },
   };

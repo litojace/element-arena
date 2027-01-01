@@ -190,6 +190,9 @@ const ROWS = [
   { flames: BEFORE, near: 0.86, seed: 77 },
 ] as const;
 
+/** The mouth in the oven's face. */
+const OPENING = facingDoor(face, [mouth.back, mouth.front], [FLOOR, TOP]);
+
 export function createOvenInside({ molten }: Fire) {
   const art = {
     ...{ embers: embers(), wall: farWall(), sawn: sawn() },
@@ -345,6 +348,6 @@ export function createOvenInside({ molten }: Fire) {
       ...log(lens, nearLog),
       ...log(lens, across),
       row(lens, t, 2),
-    ].map((it) => ({ ...it, own }));
+    ].map((it) => ({ ...it, own, through: OPENING }));
   };
 }
