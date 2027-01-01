@@ -43,7 +43,12 @@ import {
 import { CastLightImages } from "./cast-light-images";
 import { mirroredArt } from "./mirrored-art";
 import { emptyArt } from "./empty-art";
-import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
+import {
+  loadRigTextures,
+  showTexture,
+  sizeByResolution,
+  turnLike,
+} from "./rig-textures";
 import {
   BACK_WEAPON_LAYER,
   type BackWeapon,
@@ -1928,12 +1933,11 @@ export class FighterRig {
           }
           this.twins.seat(twin, image);
           shown.add(l.key);
+          turnLike(twin, image);
           twin
-            .setOrigin(image.originX, image.originY)
             .setPosition(image.x, image.y)
             .setScale(image.scaleX, image.scaleY)
             .setRotation(image.rotation)
-            .setFlip(image.flipX, image.flipY)
             .setVisible(image.visible)
             .setAlpha(
               image.alpha *
