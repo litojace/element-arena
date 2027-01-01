@@ -153,6 +153,7 @@ export const CHAPTER_6_GROVE: Comic = {
           backdrop: "hearthhollow-grove",
           width: 1,
           ms: 4400,
+          cues: [{ at: 1950, cue: "puff" }],
           camera: {
             from: { x: -10, y: -3, zoom: 1.24 },
             to: { x: -13, y: -4, zoom: 1.32 },

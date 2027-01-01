@@ -327,6 +327,7 @@ export const CHAPTER_4_OPENING: Comic = {
           backdrop: "close",
           width: 1,
           ms: 4600,
+          cues: [{ at: 300, cue: "pencilWrites" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: -1, zoom: 1.1 },

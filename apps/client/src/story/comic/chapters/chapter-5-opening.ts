@@ -118,6 +118,8 @@ const sunglasses: ComicPanel = {
   backdrop: "promenade-arch",
   width: 1,
   ms: 4600,
+  // Three pairs go on, one after another.
+  cues: [{ at: 2400, cue: "glassTink", repeat: { times: 3, every: 200 } }],
   camera: {
     from: { x: 0, y: 0, zoom: 1.02 },
     to: { x: 0, y: 0, zoom: 1.07 },

@@ -1,0 +1,38 @@
+{
+  "story-cloth-wipes": {
+    "phone": -17.5,
+    "full": -17.4,
+    "recipePhone": -43.1,
+    "recipeFull": -44.4
+  },
+  "story-column-tips": {
+    "phone": -23.6,
+    "full": -14.9,
+    "recipePhone": -40.3,
+    "recipeFull": -42.1
+  },
+  "story-gate-rises": {
+    "phone": -19.5,
+    "full": -15,
+    "recipePhone": -40.4,
+    "recipeFull": -42.2
+  },
+  "story-ice-slide": {
+    "phone": -20.4,
+    "full": -19.4,
+    "recipePhone": -39.1,
+    "recipeFull": -40.4
+  },
+  "story-pencil": {
+    "phone": -16.3,
+    "full": -18.1,
+    "recipePhone": -40.5,
+    "recipeFull": -41.8
+  },
+  "story-rockfall": {
+    "phone": -16.4,
+    "full": -15.7,
+    "recipePhone": -35.7,
+    "recipeFull": -37
+  }
+}

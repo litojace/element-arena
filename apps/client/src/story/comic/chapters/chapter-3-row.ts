@@ -219,7 +219,10 @@ export const CHAPTER_3_ROW: Comic = {
               until: 4800,
             },
           ],
-          cues: [{ at: SPROING, cue: "wetPop" }],
+          cues: [
+            { at: 1800, cue: "knockLeaves" },
+            { at: SPROING, cue: "wetPop" },
+          ],
           bubbles: [
             {
               who: "duskveil",

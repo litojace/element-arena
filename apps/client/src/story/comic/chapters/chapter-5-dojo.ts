@@ -219,7 +219,8 @@ const someoneInThePond: ComicPanel = {
     lap(35.5, 21.5, 5.5),
     lap(64.5, 21.5, 5.5),
   ],
-  cues: [{ at: 1300, cue: "wetSteps" }],
+  // Every step they wade.
+  cues: [{ at: 1200, cue: "paddle", repeat: { times: 6, every: 500 } }],
   bubbles: [
     {
       who: "lumoth",
