@@ -485,6 +485,14 @@ function backHalo(
   haloTurning(f, color, hot);
 }
 
+/** The halo on its back at rest: Stage III wears it (worn-fx.ts). */
+export function wornHalo(ctx: FxContext, id: CharacterId, stage: number) {
+  const look = GOLDMEND_LOOK[id];
+  if (!look || stage < 3) return;
+  const { light, hot } = goldTone(look);
+  backHalo(ctx, light, hot, atRest(ctx));
+}
+
 function idle(ctx: FxContext, color: number, hot: number, stage: number) {
   const { x, y, sc, now } = ctx;
   // Motes of light rise off the cracks (budgeted).
@@ -792,8 +800,7 @@ export function drawGoldmendFx(ctx: FxContext, id: CharacterId, stage: number) {
   if (playing(u)) ultimate(ctx, u, STRIKE_OF[look.element], color, hot);
   // The halo behind the back: always at Stage III, unless a moment is
   // drawing it its own way this frame.
-  if (stage >= 3 && !playing(e) && !playing(v))
-    backHalo(ctx, color, hot, atRest(ctx));
+  if (!playing(e) && !playing(v)) wornHalo(ctx, id, stage);
   if (playing(e)) entrance(ctx, e, tone, stage);
   if (playing(v)) victory(ctx, v, tone, stage);
 }

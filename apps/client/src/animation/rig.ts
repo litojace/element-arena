@@ -2379,7 +2379,7 @@ export class FighterRig {
         flat: this.groundFlat,
         drop: this.drop,
         groundY: ground,
-        noGround: pose.skinGround === false,
+        wornOnly: pose.wornOnly,
         scene: this.worn,
         showWearer: (seen) => this.root.setAlpha(this.root.alpha * seen),
         showPlate: (seen) => (this.plateSeen = seen),
@@ -2628,6 +2628,7 @@ function skinMomentAsked(
   pose: AnimationPose,
   t: number,
 ): MomentAsked | undefined {
+  if (pose.wornOnly) return undefined;
   const slot = MOMENT_OF[state],
     skin = pose.skin?.skin,
     piece = slot && stillSkinPiece(slot, skin, wornIn(state, pose));
