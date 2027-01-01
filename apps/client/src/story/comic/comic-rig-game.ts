@@ -31,11 +31,10 @@ import { spotWidth } from "./spot-width";
 import type { ComicRig, RigPart } from "./cast/guest";
 import { CAST_DEPTH, CastArt } from "./cast-art";
 import { CastLight, type Within } from "./cast-light";
-import { aimShade } from "./panel-shades";
 import { washOf } from "./figure-wash";
 import { WholeFigure } from "./whole-figure";
 import { actorFrame, ownAlpha, type ActorFrame } from "./comic-timing";
-import { leaveShade, restShade } from "./panel-nodes";
+import { leaveShade, restShade } from "./shade-node";
 import type { ComicActor } from "./comic-types";
 import { Pace } from "./pace";
 import { StillPainter, type AtFullSize } from "./still-painter";
@@ -62,9 +61,7 @@ export interface LiveActor {
   order: PoseOrder;
   painted: PaintedPose;
   /** Its shadow on the ground, which goes where it goes. */
-  shade?: HTMLElement;
-  /** The one a dark place's light throws, in it. */
-  thrown?: HTMLElement;
+  shade?: HTMLCanvasElement;
 }
 
 /** A figure being played. */
@@ -73,8 +70,6 @@ interface Performer extends LiveActor {
   /** What makes it fade as one, if it ever isn't whole. */
   whole?: WholeFigure;
   last: number;
-  /** How far from its spot its shadow was last aimed for (px). */
-  moved: number;
   /** Where it was last drawn: the point it is drawn at, CSS px. */
   at?: { x: number; y: number; scale: number };
 }
@@ -157,17 +152,17 @@ function castBox(
   return box.right > box.left && box.bottom > box.top ? box : undefined;
 }
 
-/** Its shadow stays under it, paler and smaller as it leaves the ground. */
+/** Its shadow stays straight under it, `up` over the ground in its own heights. */
 function followShade(
-  shade: HTMLElement,
+  shade: HTMLCanvasElement,
   f: ActorFrame,
   { x, y }: { x: number; y: number },
-  hop: number,
+  up: number,
 ) {
   const far = f.size === 1 ? "" : ` scale(${f.size.toFixed(3)})`;
   shade.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)${far}`;
   // None once it goes into the ground.
-  leaveShade(shade, f.aloft, f.ground === undefined ? f.alpha : 0, hop);
+  leaveShade(shade, up, f.ground === undefined ? f.alpha : 0);
 }
 
 export class ComicRigGame {
@@ -317,7 +312,6 @@ export class ComicRigGame {
         rig: this.art.rig(c.order, i),
         whole: this.whole(c.actor, i),
         last: from - 1,
-        moved: 0,
       })),
       start: start - from,
       now: start,
@@ -513,10 +507,9 @@ export class ComicRigGame {
           c.shade,
           f,
           { x: moved, y: ((spot.bottom - f.bottom) / 100) * p.height },
-          (c.rig.lift ?? 0) / (figure.bottom - figure.top),
+          f.aloft / spot.height +
+            (c.rig.lift ?? 0) / (figure.bottom - figure.top),
         );
-      if (c.thrown && moved !== c.moved) aimShade(c.thrown, p, moved);
-      c.moved = moved;
     }
   }
 

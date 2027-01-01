@@ -15,12 +15,7 @@
       "scripts/comic-blender/arena/views.py",
       "scripts/comic-blender/trails_end/air.py"
     ],
-    "pictures": [
-      "arena-crowd",
-      "arena-day",
-      "arena-late",
-      "arena-night"
-    ]
+    "pictures": ["arena-crowd", "arena-day", "arena-late", "arena-night"]
   },
   "broken_road": {
     "inputs": "555e0e77b6eab0c03e75e1a886b586ba6df21da4bf1790cbd93f36d112581346",
@@ -33,10 +28,7 @@
       "scripts/comic-blender/broken_road/views.py",
       "scripts/comic-blender/idol_foot/air.py"
     ],
-    "pictures": [
-      "shallows-road",
-      "shallows-road-ice"
-    ]
+    "pictures": ["shallows-road", "shallows-road-ice"]
   },
   "camp": {
     "inputs": "14ae8fefd09c79684d25b1499e8b12db2cb1ae1d96799f3c1fac92d10d25f8ce",
@@ -52,10 +44,7 @@
       "scripts/comic-blender/trails_end/air.py",
       "scripts/comic-blender/trails_end/ground.py"
     ],
-    "pictures": [
-      "camp-far",
-      "camp-mid"
-    ]
+    "pictures": ["camp-far", "camp-mid"]
   },
   "canyon": {
     "inputs": "1d76f88010e67744ec85dd85b006b7805279658824dfff1e4f0fbce5978e0be9",
@@ -69,9 +58,7 @@
       "scripts/comic-blender/canyon/walls.py",
       "scripts/comic-blender/trails_end/air.py"
     ],
-    "pictures": [
-      "canyon-deep"
-    ]
+    "pictures": ["canyon-deep"]
   },
   "column_top": {
     "inputs": "d602fc7ad69e7ea1fb2a55e7e6c4efaf3eb95a6d2c1146eb1d89f5ae4da2ee4a",
@@ -85,9 +72,7 @@
       "scripts/comic-blender/trails_end/air.py",
       "scripts/comic-blender/trails_end/things.py"
     ],
-    "pictures": [
-      "heights-far"
-    ]
+    "pictures": ["heights-far"]
   },
   "columns": {
     "inputs": "81deb5c2ff4be0273bcc5f748b3e0f653bb83ae96c4e2bc29eaa47f706302f52",
@@ -102,10 +87,7 @@
       "scripts/comic-blender/trails_end/air.py",
       "scripts/comic-blender/trails_end/ground.py"
     ],
-    "pictures": [
-      "columns-holes",
-      "columns-mid"
-    ]
+    "pictures": ["columns-holes", "columns-mid"]
   },
   "court_from_above": {
     "inputs": "e36c0ebe24969a57df9864c919f94c7d1b3f4d871aee7709bae82a2ec7e182a3",
@@ -124,10 +106,7 @@
       "scripts/comic-blender/shallows_wreck/things.py",
       "scripts/comic-blender/well/views.py"
     ],
-    "pictures": [
-      "shallows-below",
-      "shallows-rim"
-    ]
+    "pictures": ["shallows-below", "shallows-rim"]
   },
   "court_rim": {
     "inputs": "b8230c4ba120520ee56603820a87a91ed9f82f6100be34c6e1d125acb7599ef4",
@@ -138,9 +117,7 @@
       "scripts/comic-blender/court_rim/pictures.py",
       "scripts/comic-blender/court_rim/views.py"
     ],
-    "pictures": [
-      "shallows-rim-front"
-    ]
+    "pictures": ["shallows-rim-front"]
   },
   "driftdock": {
     "inputs": "4f9d008effec3d98d15aa654bf2904c89490f95f210904a9780b47edeca08b9a",
@@ -186,11 +163,7 @@
       "scripts/comic-blender/shallows_wreck/hull.py",
       "scripts/comic-blender/shallows_wreck/things.py"
     ],
-    "pictures": [
-      "shallows-bell",
-      "shallows-bell-arm",
-      "shallows-evening"
-    ]
+    "pictures": ["shallows-bell", "shallows-bell-arm", "shallows-evening"]
   },
   "driftdock_wide": {
     "inputs": "b41887d0deed5d855def784a8a1bf0b404f09f52bf3e8e82034e217a29fc51d9",
@@ -209,10 +182,7 @@
       "scripts/comic-blender/shallows_wreck/hull.py",
       "scripts/comic-blender/shallows_wreck/things.py"
     ],
-    "pictures": [
-      "shallows-ladder",
-      "shallows-wide"
-    ]
+    "pictures": ["shallows-ladder", "shallows-wide"]
   },
   "dusk_well": {
     "inputs": "0b60b20e1a2c8434b543c6ae74f533d8225ab0cc977841aa689003fe9da74e3f",
@@ -229,9 +199,7 @@
       "scripts/comic-blender/trails_end/ground.py",
       "scripts/comic-blender/trails_end/things.py"
     ],
-    "pictures": [
-      "dusk-well"
-    ]
+    "pictures": ["dusk-well"]
   },
   "frozen_pool": {
     "inputs": "3ca1b9eeef1f53d46ffcc0de43a13a7dc32a8840de4441e7746814acadda7a42",
@@ -245,10 +213,7 @@
       "scripts/comic-blender/shallows_marsh/air.py",
       "scripts/comic-blender/shallows_marsh/plants.py"
     ],
-    "pictures": [
-      "shallows-pool",
-      "shallows-reed"
-    ]
+    "pictures": ["shallows-pool", "shallows-reed"]
   },
   "gate": {
     "inputs": "61d26f93fa449e68b38276784f1dd3a4700fce18ee969f3b47308e1b77e8bb5c",
@@ -264,11 +229,7 @@
       "scripts/comic-blender/gate/wall.py",
       "scripts/comic-blender/trails_end/air.py"
     ],
-    "pictures": [
-      "gate-inside",
-      "gate-slab",
-      "gate-wall"
-    ]
+    "pictures": ["gate-inside", "gate-slab", "gate-wall"]
   },
   "hollow": {
     "inputs": "6283bfeed9cf73d9b64f00b3f9111a34c135fc57ae78938002adfc5134ebb6d2",
@@ -283,10 +244,7 @@
       "scripts/comic-blender/hollow/views.py",
       "scripts/comic-blender/trails_end/air.py"
     ],
-    "pictures": [
-      "hollow-far",
-      "hollow-mid"
-    ]
+    "pictures": ["hollow-far", "hollow-mid"]
   },
   "idol_foot": {
     "inputs": "c9b933717e931a7c71741dd80e2314c52682d72c710a81ce6dc83a369a8d6408",
@@ -297,9 +255,7 @@
       "scripts/comic-blender/idol_foot/throne.py",
       "scripts/comic-blender/idol_foot/views.py"
     ],
-    "pictures": [
-      "shallows-throne"
-    ]
+    "pictures": ["shallows-throne"]
   },
   "idol_landing": {
     "inputs": "ca959b3071fda4b5cb06cfc5a59fe778b494a36425f063485e439b1438388ed6",
@@ -311,9 +267,7 @@
       "scripts/comic-blender/idol_landing/views.py",
       "scripts/comic-blender/shallows_wreck/things.py"
     ],
-    "pictures": [
-      "shallows-idol-steps"
-    ]
+    "pictures": ["shallows-idol-steps"]
   },
   "idol_roof": {
     "inputs": "c0141f39185cd19e76a48b43f4b63894a43384ddf45465cf1dc49174ace70a11",
@@ -324,9 +278,7 @@
       "scripts/comic-blender/idol_roof/roof.py",
       "scripts/comic-blender/idol_roof/views.py"
     ],
-    "pictures": [
-      "shallows-idol-top"
-    ]
+    "pictures": ["shallows-idol-top"]
   },
   "lagoon_court": {
     "inputs": "3fddc094e83311f5ef6a3544da60345dc3b711e4680934fa082b6b80f7317f3b",
@@ -361,10 +313,7 @@
       "scripts/comic-blender/shallows_sky/bay.py",
       "scripts/comic-blender/shallows_sky/views.py"
     ],
-    "pictures": [
-      "shallows-dusk-court",
-      "shallows-dusk-soft"
-    ]
+    "pictures": ["shallows-dusk-court", "shallows-dusk-soft"]
   },
   "shallows_evening": {
     "inputs": "7420d86a02264f18d6df55d5c5ce784b881ec573e824fe847c6e2850eef861eb",
@@ -377,9 +326,7 @@
       "scripts/comic-blender/shallows_sky/bay.py",
       "scripts/comic-blender/shallows_sky/views.py"
     ],
-    "pictures": [
-      "shallows-dusk"
-    ]
+    "pictures": ["shallows-dusk"]
   },
   "shallows_marsh": {
     "inputs": "c023af68037bd7e2313ba18ccc01c26e07601c829603dcdb16fc89a675f75e69",
@@ -393,10 +340,7 @@
       "scripts/comic-blender/shallows_marsh/views.py",
       "scripts/comic-blender/shallows_wreck/things.py"
     ],
-    "pictures": [
-      "shallows-marsh",
-      "shallows-pot"
-    ]
+    "pictures": ["shallows-marsh", "shallows-pot"]
   },
   "shallows_night": {
     "inputs": "74415d72260bf412772c8766b5f283ea08c6073708b022f01f6e05e8d53f528b",
@@ -410,9 +354,7 @@
       "scripts/comic-blender/shallows_sky/bay.py",
       "scripts/comic-blender/shallows_sky/views.py"
     ],
-    "pictures": [
-      "shallows-night"
-    ]
+    "pictures": ["shallows-night"]
   },
   "shallows_nightfall": {
     "inputs": "4efe1900cea97a74175c3723f969b9c472855ee056628b12ab73b29c9382fcb5",
@@ -425,9 +367,7 @@
       "scripts/comic-blender/shallows_sky/bay.py",
       "scripts/comic-blender/shallows_sky/views.py"
     ],
-    "pictures": [
-      "shallows-nightfall"
-    ]
+    "pictures": ["shallows-nightfall"]
   },
   "shallows_open_sky": {
     "inputs": "4fb790bcd2af368251ed88549e6a41c654328ff7d512ce8ff998821592171add",
@@ -441,9 +381,7 @@
       "scripts/comic-blender/shallows_sky/bay.py",
       "scripts/comic-blender/shallows_sky/views.py"
     ],
-    "pictures": [
-      "shallows-dusk-open"
-    ]
+    "pictures": ["shallows-dusk-open"]
   },
   "shallows_sky": {
     "inputs": "3884c836cacaaa692b3b08172f70337ac3134f09b80845a85d8360f12bf66530",
@@ -520,9 +458,7 @@
       "scripts/comic-blender/shallows_wreck/things.py",
       "scripts/comic-blender/shallows_wreck/views.py"
     ],
-    "pictures": [
-      "shallows-wreck"
-    ]
+    "pictures": ["shallows-wreck"]
   },
   "sheep_gate": {
     "inputs": "df270b9c35123c86bbe2cde421e4b2a1e90ed648c63c5f2180cb0cb5f3b28118",
@@ -559,8 +495,25 @@
       "scripts/comic-blender/trails_end/ground.py",
       "scripts/comic-blender/trails_end/things.py"
     ],
+    "pictures": ["sheep-road-mid"]
+  },
+  "sleeping_rock": {
+    "inputs": "c278b3d0e6d28c6a3912eeb954e2c34da8d40e1d8985d66c9f83aa17e8c7a342",
+    "scripts": [
+      "scripts/comic-blender/sleeping_rock/__init__.py",
+      "scripts/comic-blender/sleeping_rock/air.py",
+      "scripts/comic-blender/sleeping_rock/grass.py",
+      "scripts/comic-blender/sleeping_rock/pictures.py",
+      "scripts/comic-blender/sleeping_rock/rubble.py",
+      "scripts/comic-blender/sleeping_rock/stone.py",
+      "scripts/comic-blender/sleeping_rock/views.py",
+      "scripts/comic-blender/stage_props/parts.py",
+      "scripts/comic-blender/trails_end/air.py"
+    ],
     "pictures": [
-      "sheep-road-mid"
+      "sleeping-stone",
+      "sleeping-stone-grass",
+      "sleeping-stone-rubble"
     ]
   },
   "soup_hearth": {
@@ -576,10 +529,7 @@
       "scripts/comic-blender/soup_hearth/views.py",
       "scripts/comic-blender/trails_end/air.py"
     ],
-    "pictures": [
-      "soup-hearth",
-      "soup-hearth-fire"
-    ]
+    "pictures": ["soup-hearth", "soup-hearth-fire"]
   },
   "spire_view": {
     "inputs": "6dc93d6deba4388fabc42b0ef42a827bcd2622326eb966dff4ac0e840284e4ed",
@@ -595,9 +545,7 @@
       "scripts/comic-blender/trails_end/air.py",
       "scripts/comic-blender/trails_end/ground.py"
     ],
-    "pictures": [
-      "spire-view"
-    ]
+    "pictures": ["spire-view"]
   },
   "square": {
     "inputs": "c2ddba0bf126295602fc850a3746c589e65c1f0b95009741280a74ebd2e1add3",
@@ -625,14 +573,13 @@
     ]
   },
   "stage_props": {
-    "inputs": "9eea98859cf47dbc389fef1248e0957ba96bccdd231c545b8c825a1e39b8f7a6",
+    "inputs": "d9ba2a7e7a0fc4f8b3bf132b86c5c38530d311184689a8062515d458fe23eb0b",
     "scripts": [
       "scripts/comic-blender/arena/plan.py",
       "scripts/comic-blender/arena/views.py",
       "scripts/comic-blender/stage_props/__init__.py",
       "scripts/comic-blender/stage_props/air.py",
       "scripts/comic-blender/stage_props/arena_pillar.py",
-      "scripts/comic-blender/stage_props/boulder.py",
       "scripts/comic-blender/stage_props/column_top.py",
       "scripts/comic-blender/stage_props/door.py",
       "scripts/comic-blender/stage_props/dummy.py",
@@ -647,8 +594,7 @@
       "camp-dummy",
       "column-top",
       "square-door",
-      "square-pillar",
-      "vale-boulder"
+      "square-pillar"
     ]
   },
   "trails_end": {

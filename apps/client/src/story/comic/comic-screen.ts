@@ -22,7 +22,6 @@
 import { ComicBubbles } from "./comic-bubbles";
 import { keepFitted } from "./comic-fit";
 import { fitLettering } from "./comic-lettering";
-import { aimShades } from "./panel-shades";
 import { t } from "../../i18n";
 import type { Comic, ComicPage } from "./comic-types";
 import type { ComicStage, ComicYou } from "./comic-stage";
@@ -237,14 +236,15 @@ function showComic(
     finished = false;
     node.classList.add("is-playing");
     if (carried) node.classList.add("is-carried");
-    node.classList.toggle(
-      "is-rigged",
-      stage.play(panel, node, { still: !stage.moving, from: opened }),
-    );
+    const live = stage.play(panel, node, {
+      still: !stage.moving,
+      from: opened,
+    });
+    node.classList.toggle("is-rigged", live);
     if (opened)
       for (const a of node.getAnimations({ subtree: true }))
         if (a instanceof CSSAnimation) a.currentTime = opened;
-    cues.play(panel, { carried, from: opened, moving: stage.moving });
+    cues.play(panel, { carried, from: opened, moving: stage.moving, live });
     soundscape.play(panel);
     carried = false;
     return true;
@@ -415,7 +415,6 @@ function showComic(
   const stopFitting = keepFitted(layer, (why) => {
     fitLettering(layer);
     bubbles.refit(why);
-    aimShades(layer);
   });
   draw();
   stage.onPage((i) => {
@@ -424,7 +423,6 @@ function showComic(
     stage.paintBackdrops(pages[i]);
     fitLettering(pages[i]);
     bubbles.built(i);
-    aimShades(pages[i]);
   });
   next.focus({ preventScroll: true });
   return ended;

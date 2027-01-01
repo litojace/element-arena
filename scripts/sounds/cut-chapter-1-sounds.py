@@ -10,18 +10,10 @@ Then set their levels with scripts/sounds/measure.spec.ts."""
 import sys
 
 import numpy as np
-from sound_cut import SR, Cutter, fade, mix, speed
+from sound_cut import SR, Cutter, fade, far_off, mix, speed
 
 cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
-
-
-def far_off(y, hz):
-    """A gentle roll-off above `hz`, as distance and walls take the top off."""
-    spectrum = np.fft.rfft(y)
-    f = np.fft.rfftfreq(len(y), 1 / SR)
-    return np.fft.irfft(spectrum / np.sqrt(1 + (f / hz) ** 4), len(y))
-
 
 # Panel 4: the mountain, far off. A low rumble, and the stones it stirs.
 rumble = load("rumble.wav", 4.0, 6.4)

@@ -69,6 +69,11 @@ since. The kit they share (`paint_scene.py`, `panel_camera.py`,
 default and never change a default, so one chapter's work never asks another's
 places to render again.
 
+Chapter 1's rock, Terradon asleep in its stone (`scripts/comic-blender/sleeping_rock`),
+is modeled round its rig as it sits: `sleeping-stone`, its grass and its
+rubble (800 × 600 each, one frame: `cast/stone-coat/frame.ts`). Its grass is
+made with `stage_props/parts.py`.
+
 What stays with the painters: things that move or glow over a place (chapter
 1's `vale-birds`, `burst-near`, `hollow-glow`, `memory-haze`; chapter 2's
 `shallows-wave`, `-column`, `-spray`, `-glow`, `-lantern`) and small things
@@ -87,16 +92,15 @@ The painters draw in the frame's units (3600 × 900, `vale-frame.ts`); the
 big layers are saved at 0.8 of that (`DEN_SCALE` in `paint/scene-picture.ts`: 720 px
 tall, a den's own 1 px a unit), the rest at 1.
 
-| Picture        | Saved at   | What                                                                                   |
-| -------------- | ---------- | -------------------------------------------------------------------------------------- |
-| `vale-far`     | 2880 × 720 | sky, far range, red mesas, the Coliseum (opaque)                                       |
-| `vale-clouds`  | 2880 × 360 | the soft clouds, heaps of fog, over the sky's top half; drift                          |
-| `vale-birds`   | 260 × 120  | a few birds; glide across and fade                                                     |
-| `vale-mid`     | 2880 × 720 | hills, plain, road, pines, signpost, well, oak, walls, gate, sheep, windmill, cottages |
-| `vale-near`    | 640 × 720  | the tuft framing the opening shot, from the panel's left foot; sways                   |
-| `burst-near`   | 1600 × 720 | the KRUMP panel's clods in the air                                                     |
-| `vale-boulder` | 700 × 360  | the boulder across the road (Terradon asleep), from the comic's rock's silhouette      |
-| `vale-*-soft`  | 1440 × 360 | far and middle out of focus, for close panels                                          |
+| Picture       | Saved at   | What                                                                                   |
+| ------------- | ---------- | -------------------------------------------------------------------------------------- |
+| `vale-far`    | 2880 × 720 | sky, far range, red mesas, the Coliseum (opaque)                                       |
+| `vale-clouds` | 2880 × 360 | the soft clouds, heaps of fog, over the sky's top half; drift                          |
+| `vale-birds`  | 260 × 120  | a few birds; glide across and fade                                                     |
+| `vale-mid`    | 2880 × 720 | hills, plain, road, pines, signpost, well, oak, walls, gate, sheep, windmill, cottages |
+| `vale-near`   | 640 × 720  | the tuft framing the opening shot, from the panel's left foot; sways                   |
+| `burst-near`  | 1600 × 720 | the KRUMP panel's clods in the air                                                     |
+| `vale-*-soft` | 1440 × 360 | far and middle out of focus, for close panels                                          |
 
 Chapter 1's other places. `painted/modeled.json` lists which are modeled. A
 painter never imports another place's painter: what two must agree on is in a
