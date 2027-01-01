@@ -207,14 +207,12 @@ for (const { id: lang } of LOCALES)
       );
       expect(broken, "titles not on one line beside the buttons").toEqual([]);
 
-      await page.locator(".hs-button").focus();
       const [x, y] = await middle(page, ".hs-button");
       await page.mouse.move(x, y);
       await page.mouse.down();
       await page.waitForTimeout(100);
       await page.mouse.up();
       await expect(hint(page)).toHaveCSS("opacity", "1");
-      // It stays while it is looked at: its clock is the page's own.
       const beside = await page.evaluate(() => {
         const box = (q: string) =>
           document.querySelector(q)!.getBoundingClientRect();

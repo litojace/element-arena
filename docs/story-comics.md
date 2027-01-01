@@ -230,8 +230,9 @@ may stand under one till then: `tests/visual/comic-on-the-way.ts` finds a head
 a tenth covered for a second or more. The cure is in the staging: they wait
 somewhere else, or the line comes once they have gone.
 
-A page's replies come once its last bubble is up (or at a tap, which brings
-the whole page up at once), so nobody answers a line not said yet. Their
+A page's replies come once its last bubble is up (or at Next, which stands in
+their place till then and brings the whole page up at once), so nobody answers
+a line not said yet. Their
 room is kept till then, and it is the same with Reduce motion. On a page
 answered before they are there at once.
 
@@ -712,7 +713,7 @@ off the screen (`still-painter.ts`), while the page being read plays on:
 
 - **A page shows whole or not at all.** One that isn't there yet is an empty
   node. A step onto it waits: after 0.3 s the foot says so in the words the
-  map uses (`page-wait.ts`, `coming-sign.ts`), more taps are no more steps,
+  map uses (`page-wait.ts`, `coming-sign.ts`), more presses are no more steps,
   and Back, Skip and leaving work. It is painted at full speed while somebody
   waits for it, and behind the reader again once Back has called the wait off.
 - **A page that fails still comes.** Whatever goes wrong on one is logged with
@@ -808,6 +809,44 @@ LEAD left this as it is (23 Dec): the owner's phone, tried before story mode
 is turned on, decides whether it matters. If it does, start with the
 villagers: when a comic closes, let go of the pets it painted, except those
 the Lobby or the Plaza shows. A real phone and Safari have not been measured.
+
+## The buttons, and Skip that is held
+
+Only the buttons act (owner, 31 Dec 2026: "chỉ bấm nút được thôi"): a tap on
+the picture, the chapter's name or the black round them does nothing (it may
+start the sound). It is the same wherever the story is read:
+
+| Where                                  | What acts                             |
+| -------------------------------------- | ------------------------------------- |
+| A comic (`comic-screen.ts`)            | Next, Back, Auto, Skip, the replies   |
+| The chapter's end card, "Previously"   | the same: they are pages of a comic   |
+| The lines before a stage (`openings/`) | its one button: Next, then your reply |
+| The Notebook and the map (`world/`)    | their buttons, as before              |
+
+On a computer the keys stay: →, Space and Enter for Next, ← for Back, Esc to
+leave.
+
+- **A quick double tap is one press** (`press-guard.ts`, 0.4 s): the second
+  would pass a line nobody has seen. Next, the replies and the lines before a
+  stage ask it.
+- **Next and the replies take turns** (`foot-turn.ts`): on a page that asks,
+  Next stands where the replies will come until they do, and they take a press
+  0.4 s after they are seen.
+- **Skip is held, and says so** (`story/hold-skip.ts`, with
+  `story-hold-skip.css`; any story on the whole screen uses it, never a copy).
+  "Hold to skip" with a ring; held for a second the ring fills clockwise and
+  cream fills the block, then it leaves. Let go or slid off before, both run
+  back and a line says "Hold it a little longer" for 1.5 s, in the room of the
+  chapter's name, so it covers no panel. From the keyboard or a screen reader
+  one press leaves. Reduce motion keeps the fill: it is the clock.
+- **The finger that held it presses nothing as it lifts**
+  (`liftPressesNothing`): the comic has gone from under it, and what came out
+  there (the Lobby's coins) would open.
+- **Skip isn't red.** It goes on to the story's next thing and loses nothing
+  (the Notebook keeps the comic); red beside a gold Next would say "quit".
+- **A longer title or a longer word for Skip** has to fit one line beside the
+  buttons at 667×375: `story-comic-buttons.spec.ts` tries every comic's title in
+  the six languages.
 
 ## Rules the owner set for every comic
 
