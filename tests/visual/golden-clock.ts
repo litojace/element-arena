@@ -3,10 +3,9 @@ import type { Page } from "@playwright/test";
 /*
  * Golden Hour follows the real clock (packages/shared/src/golden-hour.ts:
  * Friday to Sunday, 6 to 9 PM Pacific), and the Lobby shows its sticker
- * over PLAY from three hours before (lobby-screen.ts showGolden). In a
- * party the sticker takes a band of its own, which moves the stage: a spec
- * that measures the Lobby fixes the clock first, or it checks a different
- * layout on a weekend evening (main's full run went red that way, 11 Dec
+ * by the coins from three hours before (lobby/golden-tag.ts), where it can
+ * move the LOBBY and PLAZA tabs: a spec that measures the Lobby fixes the
+ * clock first, or it checks a different layout on a weekend evening (main's full run went red that way, 11 Dec
  * 2026: a Friday, from 3 PM Pacific).
  */
 export const GOLDEN_CLOCK = {

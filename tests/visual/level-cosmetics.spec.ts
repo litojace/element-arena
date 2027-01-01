@@ -10,6 +10,10 @@ import {
   pickRoomMode,
   createRoom,
 } from "./helpers";
+import {
+  MAX_PLAYER_LEVEL,
+  levelThreshold,
+} from "../../packages/shared/src/journey";
 
 // The Journey's Lv 55–100 cosmetics (migration 051): each one in the
 // Wardrobe, in the Journey and worn in a real match, on a desktop and
@@ -92,8 +96,8 @@ window.fetch=async(input,init)=>{
  const body=await response.json();
  const ids=${JSON.stringify(ITEMS.map((i) => i.id))};
  body.owned.push(...ids);
- // Lv 100 (431,625 XP): every level reward earned.
- body.journey={...body.journey,xp:432000,unlocked:ids};
+ // Lv 100: every level reward earned.
+ body.journey={...body.journey,xp:${levelThreshold(MAX_PLAYER_LEVEL) + 375},unlocked:ids};
  body.looks={};
  return Response.json(body);
 };`,

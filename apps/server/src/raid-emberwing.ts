@@ -1,5 +1,9 @@
 import { RaidArena } from "./raid.js";
 import { leadPoint } from "./raid-boss-aim.js";
+import {
+  brazierReach,
+  standsInRing,
+} from "../../../packages/shared/src/raid-safe-place.js";
 import { gustBlow } from "../../../packages/shared/src/raid-volley.js";
 import {
   normalize,
@@ -636,10 +640,11 @@ export class EmberwingArena extends RaidArena {
           b.litUntil = 0;
           b.progress = 0;
         }
+        const ring = E.brazierRadius + brazierReach(r, i);
         const occupants = this.heroes().filter(
           (p) =>
             p.hp > 0 &&
-            Math.hypot(p.x - b.x, p.y - b.y) <= E.brazierRadius &&
+            standsInRing(p, b, ring) &&
             !this.has(p, "sleep") &&
             !this.has(p, "shell"),
         );

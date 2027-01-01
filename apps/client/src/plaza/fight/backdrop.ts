@@ -1,8 +1,8 @@
 /**
- * The close-up's painted scene on the screen: the view fitted to it
- * (scene-frame.ts), the near stones, jetty and lilies stood at its edges,
- * put together once per screen size and hour into one canvas; and what
- * moves of it, drawn over: clouds behind the hills, the water's shimmer,
+ * The close-up's modeled scene on the screen: the view fitted to it
+ * (scene-frame.ts), land and still water put together once per screen size
+ * and hour into one canvas; and what is laid over it: clouds behind the
+ * hills, the water's shimmer, the lilies, the jetty and stones at your feet,
  * the cattails.
  */
 import { canvas2d } from "../../app/canvas2d";
@@ -88,7 +88,7 @@ export function createBackdrop() {
 
   /**
    * Put the still scene together for this screen and hour, if it isn't yet:
-   * pictures laid on a canvas, nothing painted. Called as fishing starts,
+   * pictures laid on a canvas, nothing drawn. Called as fishing starts,
    * so a fight finds it done. Both canvases hold the very pixels a frame
    * shows, `SPARE` past each edge, so a frame copies and never rescales.
    */
@@ -104,8 +104,7 @@ export function createBackdrop() {
     cv.width = Math.ceil(w * ratio);
     cv.height = Math.ceil(h * ratio);
     const g = canvas2d(cv, "the fishing close-up"),
-      { k, x, y } = viewFit(w, h),
-      nk = nearScale(w, h);
+      { k, x, y } = viewFit(w, h);
     g.scale(ratio, ratio);
     g.imageSmoothingQuality = "high";
     // Under the pictures, in case one didn't load: water, never a hole.
@@ -119,17 +118,6 @@ export function createBackdrop() {
         if (water)
           g.drawImage(water, x, y + HY * k, VIEW.w * k, (VIEW.h - HY) * k + 1);
         if (land) g.drawImage(land, x, y, VIEW.w * k, (HY + LAND_FOOT) * k);
-      },
-      g,
-    );
-    both(
-      night,
-      (t) => {
-        piece(g, "jetty", t, w * 0.775, h + 26 * nk, nk);
-        const st = PIECES.stones.w * nk;
-        // Heaped to the right as painted; turned over for the left corner.
-        piece(g, "stones", t, st * 0.36, h + 40 * nk, nk, true);
-        piece(g, "stones", t, w - st * 0.32, h + 40 * nk, nk);
       },
       g,
     );
@@ -196,17 +184,18 @@ export function createBackdrop() {
       const cw = PIECES.clouds.w * k * 1.1,
         ch = PIECES.clouds.h * k * 1.1,
         drift = low || calm ? 0.35 * cw : (time * 3.2 * k) % cw;
-      g.globalAlpha = a * (1 - night * 0.72);
-      both(
-        night,
-        (t) => {
-          const img = fightPicture(`clouds-${t}`);
-          if (img)
-            for (let cx = drift - cw; cx < w; cx += cw)
-              g.drawImage(img, cx, y + 6 * k, cw, ch);
-        },
-        g,
-      );
+      // One hour's clouds go as the other's come: laid over each other, the
+      // day's white would rim the night's dark ones.
+      for (const [t, strong] of [
+        ["day", 1 - night],
+        ["night", night],
+      ] as const) {
+        const img = strong > 0 && fightPicture(`clouds-${t}`);
+        if (!img) continue;
+        g.globalAlpha = a * strong;
+        for (let cx = drift - cw; cx < w; cx += cw)
+          g.drawImage(img, cx, y + 6 * k, cw, ch);
+      }
       g.globalAlpha = a;
       if (!still) return;
       // Down to where the moving water lies (fight-water.ts).
@@ -260,6 +249,20 @@ export function createBackdrop() {
         );
         g.restore();
       }
+    },
+    /** The jetty and the bank's stones, over the water and its lilies. Each
+     * goes from day to night by itself: all the night ones over all the
+     * day ones, and the jetty's shows through the stone in front of it. */
+    near(g: CanvasRenderingContext2D, s: Scene) {
+      const { w, h, night } = s,
+        nk = nearScale(w, h),
+        side = PIECES.stones.w * 0.32 * nk;
+      for (const [id, x, sunk] of [
+        ["jetty", w * 0.775, 26],
+        ["stones-left", side, 40],
+        ["stones", w - side, 40],
+      ] as const)
+        both(night, (t) => piece(g, id, t, x, h + sunk * nk, nk), g);
     },
     /** The cattails at your feet, bending in the breeze (still on Low). */
     reeds(g: CanvasRenderingContext2D, s: Scene) {

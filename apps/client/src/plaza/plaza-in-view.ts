@@ -52,8 +52,6 @@ export const REACH = {
   pad: { side: 48, up: 31, down: 31 },
   /** A butterfly at 1.3 times its size, its shadow under it. */
   butterfly: { side: 24, up: 18, down: 30 },
-  /** The daytime's small plain butterflies. */
-  smallButterfly: { side: 12, up: 6, down: 6 },
   /** A dragonfly 34 px over its shadow. */
   dragonfly: { side: 40, up: 76, down: 12 },
   /** A clap's heart on its way to the runway's star (26 × 26, drawn 24 px

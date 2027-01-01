@@ -114,11 +114,14 @@ export interface StillWater {
   water(q: G, s: Scene, top: number): void;
   /** The lily pads. */
   lilies(g: G, s: Scene): void;
+  /** What stands in the water at your feet. */
+  near(g: G, s: Scene): void;
 }
 
 /**
- * The water as one opaque picture: the painted water with the swell on it,
- * the lilies and their rings. So laying it is a plain copy.
+ * The water as one opaque picture: the still water with the swell on it, the
+ * lilies and their rings, and over them the jetty and the stones. So laying
+ * it is a plain copy.
  */
 export function createFightWater(still: StillWater) {
   const layer = createWaterLayer({
@@ -151,6 +154,7 @@ export function createFightWater(still: StillWater) {
     face(q, s, rows);
     if (!s.low) laps(q, s);
     still.lilies(q, s);
+    still.near(q, s);
   };
   return {
     /** Have it painted ahead of a fight. */
