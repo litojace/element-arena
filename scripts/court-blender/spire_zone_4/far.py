@@ -8,7 +8,7 @@ from built import Built, at
 from fogsea import lay
 
 from spire.arcade import plain
-from spire.banks import FOOT, LEVEL, heaped
+from spire.banks import BILLOWS, FOOT, LEVEL, heaped
 from spire.flat import standing, star_line
 from spire.stones import cap, lit_wall
 
@@ -28,7 +28,7 @@ SPIRES = (
     (1752, 452, 58, -96), (1690, -110, 46, -112), (1950, -104, 42, -124), (2290, -130, 80, -60), (2210, 300, 44, -128),
 )
 BANKS = (
-    *(puff for x, y, w, *_ in DOMES for puff in heaped(x, y + w * 0.3, w)), *(puff for x, y, w, _ in SPIRES for puff in heaped(x, y + w * 0.3, w * 1.3)),
+    *(puff for x, y, w, *_ in DOMES for puff in heaped(x, y + w * 0.3, w, BILLOWS)), *(puff for x, y, w, _ in SPIRES for puff in heaped(x, y + w * 0.3, w * 1.3, BILLOWS)),
     (-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15),
 )
 LONG = 1.6

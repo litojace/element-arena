@@ -16,6 +16,11 @@ def covering(foot, x, y, rx, ry, more):
     return x, y, rx, ry, (COVERS - LEVEL + (y - ry / 2 - foot) + more) / CLOUD
 
 
-def heaped(x, y, w):
+# The same before a built thing: its walls end in a level line, so the lumps stand
+# higher and none as high as the next.
+BILLOWS = (0.04, 0.42, 1.15, 0.52, 6), (-0.50, 0.36, 0.42, 0.34, 34), (-0.08, 0.44, 0.34, 0.28, 14), (0.34, 0.38, 0.46, 0.34, 26)
+
+
+def heaped(x, y, w, pile=PILE):
     """The banks round a rock `w` px wide, most of them in front."""
-    return tuple(covering(y, x + w * a, y + w * b, w * rx, w * ry, more) for a, b, rx, ry, more in PILE)
+    return tuple(covering(y, x + w * a, y + w * b, w * rx, w * ry, more) for a, b, rx, ry, more in pile)

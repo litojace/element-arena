@@ -33,5 +33,5 @@ def copper(x, y, colour):
     return mix(colour, rgb(P.vein), 0.72 * np.maximum(line * (end > 9), ring))
 
 
-FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (1.0, 1.0, 1.0, 1.0, 1.0)), inlay=copper)
+FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (0.94, 1.03, 1.02, 0.94, 0.86)), inlay=copper)
 lie = over_land(FLOOR, DEEP)

@@ -11,7 +11,7 @@ from rock import Beds, Cut, block, chipped
 from spire import stones
 from spire.crystal import cluster, crystal, glass
 from spire.flat import crescent_line, lying, standing, star_line
-from spire.stones import cap, column, courses, joined, lit_wall, rock_of, wall
+from spire.stones import TIP, cap, column, courses, joined, lit_wall, rock_of, wall
 
 from .looks import enamel, gold
 
@@ -22,7 +22,7 @@ def gate(p, name, x, y, w, h, seed):
     s, front, deep = Built(name), y + h - 1, 20
     back, middle = front - deep, x + w / 2
     inner = w * 0.29
-    high = h - deep - 2 - 27          # the arch's top; the crescent stands on it
+    high = h + TIP - deep - 2 - 19     # the arch's top; the crescent stands on it
     spring = high - inner - 8
     courses(s, p, x + 0.5, x + w - 0.5, back, front, 0, 9, 1, w / 3, seed)
     # The leaves, a star let into each, the seam between them.
@@ -47,11 +47,11 @@ def gate(p, name, x, y, w, h, seed):
     for a in (x + 9.5, x + w - 9.5):
         column(s, p, a, front - 7, 9, spring + 2, 5.2, gold())
     s.use(cap(p)).round(middle, front - deep / 2, [(0, high - 2), (9, high - 2), (7, high + 3), (0, high + 3)], n=18, close=False)
-    standing(s.use(gold()), crescent_line(middle, high + 14, 11.5), front - deep / 2 + 1, front - deep / 2 - 1)
+    standing(s.use(gold()), crescent_line(middle, high + 13, 10.5), front - deep / 2 + 1, front - deep / 2 - 1)
     # A star of rose glass hangs from the upper horn by a gold thread.
-    horn, star = middle + 4.0, high + 15.2
-    s.use(gold()).rod([(horn, front - deep / 2, high + 24.2), (horn, front - deep / 2, star + 3.4)], 0.7, 6)
-    standing(s.use(glass(p, True)), star_line(horn, star, 4.2), front - deep / 2 + 1, front - deep / 2 - 1)
+    horn, star = middle + 3.6, high + 14.0
+    s.use(gold()).rod([(horn, front - deep / 2, high + 22.4), (horn, front - deep / 2, star + 3.4)], 0.7, 6)
+    standing(s.use(glass(p, True)), star_line(horn, star, 3.9), front - deep / 2 + 1, front - deep / 2 - 1)
     return s.done()
 
 
@@ -86,9 +86,9 @@ def geode(p, name, x, y, w, h, seed):
     beds, front, turned = Beds(stone), y + h - 1, seed % 2
     a, b = (0.0, 0.72) if turned else (0.28, 1.0)
     low = block(name, chipped(x + 0.8, front - 27, x + w - 0.8, front - 0.5, 11, seed), 14, stone, beds, CUT, seed=seed)
-    tall = block(name + "-b", chipped(x + a * w + 1.5, front - 34, x + b * w - 1.5, front - 10, 9, seed + 1), 27, stone, beds, CUT, seed=seed + 1)
+    tall = block(name + "-b", chipped(x + a * w + 1.5, front - 34, x + b * w - 1.5, front - 10, 9, seed + 1), 33, stone, beds, CUT, seed=seed + 1)
     s, middle = Built(name + "-c"), x + w * (a + b) / 2
-    cluster(s, p, middle, front - 23, 22, w * 0.66, h - 26 - 26, seed, 7, 7)
+    cluster(s, p, middle, front - 23, 28, w * 0.80, h + TIP - 26 - 32, seed, 7, 7)
     side, way = x + w * (0.84 if turned else 0.16), 1 if turned else -1
     crystal(s, p, side, front - 14, 11, 5.5, 30, 0.14 * way, lit=True)
     crystal(s, p, side - way * 10, front - 8, 11, 4.2, 18, 0.05 * way)

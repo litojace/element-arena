@@ -8,7 +8,7 @@ import courtkit  # noqa: F401
 from built import Built, at
 
 from spire import stones
-from spire.stones import cap, courses, lit_wall, open_wall, outcrop, wall
+from spire.stones import TIP, cap, courses, lit_wall, open_wall, outcrop, wall
 
 from .looks import ceramic, copper, steel
 
@@ -27,7 +27,7 @@ def gate(p, name, x, y, w, h, seed):
     two ceramic posts carry a copper bar."""
     s, front, deep = Built(name), y + h - 1, 20
     back, middle = front - deep, x + w / 2
-    high = h - deep - 1 - 22                # the roof; the posts stand on it
+    high = h + TIP - deep - 1 - 22                # the roof; the posts stand on it
     door, inner = high - 10, w * 0.30
     courses(s, p, x + 0.5, x + w - 0.5, back, front, 0, 9, 1, w / 3, seed)
     for side in (-1, 1):
@@ -93,5 +93,9 @@ def coil(p, name, x, y, w, h, seed):
     return s.done()
 
 
+def points(*those):
+    return outcrop(*those, tip=TIP, wide=0.78)
+
+
 def cover(p, layout):
-    return stones.cover(p, layout, dict(gates=gate, walls=rail_wall, crystals=outcrop, captain=outcrop, pylons=coil))
+    return stones.cover(p, layout, dict(gates=gate, walls=rail_wall, crystals=points, captain=points, pylons=coil))

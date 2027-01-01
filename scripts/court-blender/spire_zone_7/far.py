@@ -5,7 +5,7 @@ from built import Built, at
 from fogsea import lay
 from rock import Beds, Cut, Stone, block, rounded
 
-from spire.banks import FOOT, LEVEL, heaped
+from spire.banks import BILLOWS, FOOT, LEVEL, heaped
 
 from .looks import ceramic, copper, steel
 from .palette import P
@@ -20,7 +20,7 @@ PEAKS = (
     (1812, -30, 170, 88, -98, 92), (1756, 470, 104, 60, -152, 0), (2090, 300, 176, 90, -112, 84), (2290, -120, 150, 80, -124, 0), (2540, 430, 210, 104, -96, 96),
 )
 BANKS = (
-    *(puff for x, y, w, *_ in PEAKS for puff in heaped(x, y, w)),
+    *(puff for x, y, w, *_ in PEAKS for puff in heaped(x, y, w, BILLOWS)),
     (-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15),
 )
 LONG = 1.6

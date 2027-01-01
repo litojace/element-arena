@@ -4,14 +4,14 @@ violet, and stand out from it (look/contrast.py)."""
 from spire.palette import Palette
 
 P = Palette(
-    slab="#959fc0", slab_lit="#acb6d2", slab_dark="#7f8bae", slab_warm="#9fa7be",
-    outer="#8b96b6", outer_lit="#a0aac8",
-    trim="#a9b2cc", trim_lit="#c2c9de",
+    slab="#9ca5ae", slab_lit="#b4bcbe", slab_dark="#85909d", slab_warm="#a6adac",
+    outer="#919ba5", outer_lit="#a7b0b5",
+    trim="#acb5c2", trim_lit="#c6ccd3",
     joint="#36437c", lip="#cdd5ef",
     seat="#2c3468", seat_lit="#3a4480",
     rune="#ffd86a",
-    disc="#b3bcd8", disc_lit="#cdd3e8",
-    sand="#b6bdd4",
+    disc="#b7bfcd", disc_lit="#d1d6dc",
+    sand="#bec4c0",
     vein="#d0ab58",  # gold, in hair lines
     stud="#cfa552",
     # What is built on it.

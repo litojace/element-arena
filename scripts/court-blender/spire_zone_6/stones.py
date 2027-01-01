@@ -11,7 +11,7 @@ from built import Built, at
 from spire import stones
 from spire.crystal import cluster, crystal
 from spire.flat import standing
-from spire.stones import cap, courses, lit_wall, open_wall, wall
+from spire.stones import TIP, cap, courses, lit_wall, open_wall, wall
 
 from .looks import bronze, iron, paper
 
@@ -21,7 +21,7 @@ def gate(p, name, x, y, w, h, seed):
     bronze flame stands on it."""
     s, front, deep = Built(name), y + h - 1, 20
     back, middle = front - deep, x + w / 2
-    high = h - deep - 1 - 19                # the lintel's top; the flame stands on it
+    high = h + TIP - deep - 1 - 19                # the lintel's top; the flame stands on it
     door, inner = high - 15, w * 0.27
     courses(s, p, x + 0.5, x + w - 0.5, back, front, 0, 9, 1, w / 3, seed)
     for side in (-1, 1):
@@ -84,7 +84,7 @@ def columns(p, name, x, y, w, h, seed):
             s.use(tone).solid([(a, b, 0) for a, b in corner], [(a, b, high - 1.6) for a, b in corner])
             s.use(basalt(p, 3)).solid([(a, b, high - 1.7) for a, b in corner], [(a, b, high) for a, b in tip])
     px = x + 0.8 + wide * (heart + 0.5)
-    cluster(s, p, px + (wide * 0.5 if turned else -wide * 0.5) * 0.4, axis(1) + 5, top * 0.62, w * 0.52, 34, seed, 5, 5)
+    cluster(s, p, px + (wide * 0.5 if turned else -wide * 0.5) * 0.4, axis(1) + 5, top * 0.62, w * 0.66, 34 + TIP, seed, 5, 5)
     side = x + w * (0.80 if turned else 0.20)
     crystal(s, p, side, axis(0) - 5, 10, 4.6, 22, 0.16 if turned else -0.16, lit=True)
     crystal(s, p, side + (-9 if turned else 9), axis(0) - 3, 10, 3.6, 15, 0.04)

@@ -11,7 +11,7 @@ from spire.weather import damp, mossy
 
 from .palette import P
 
-DEEP = "#1b2450", "#2b3a6c"
+DEEP = "#141a34", "#1f2846"
 WET, MOSS = "#2c333e", "#56694f"
 # Ginkgo leaves: x, y, px across, which way they lie (of a turn), how old.
 LEAVES = (

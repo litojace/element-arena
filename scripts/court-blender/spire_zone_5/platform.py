@@ -4,14 +4,13 @@ import courtkit  # noqa: F401
 import numpy as np
 from noise import mix, rgb, smooth
 
-from spire.paving import SQUASH, Floor, noise, over_land
+from spire.paving import SQUASH, Floor, over_land
 
 from .palette import P
 
 DEEP = "#5f8f8c", "#a9c8c0"  # gardens far down in the morning haze
 # The suns: x, y, px across. None where a fight starts.
 SUNS = (246, 190, 30), (1354, 190, 30), (246, 692, 30), (1354, 692, 30), (664, 104, 17), (936, 800, 17)
-PALE = "#e4d2ae"            # veins, as marble has
 
 
 def suns(x, y, colour):
@@ -28,11 +27,5 @@ def suns(x, y, colour):
     return colour
 
 
-def marble(x, y, colour):
-    """Soft pale veins, a few px wide, that wander through the stone."""
-    bent = noise(x, y, 210, 61, 4) + 0.35 * (noise(x, y, 52, 62, 3) - 0.5)
-    return mix(colour, rgb(PALE), 0.26 * smooth(0.022, 0.0, np.abs(bent - 0.5)) * smooth(0.45, 0.65, noise(x, y, 260, 63, 2)))
-
-
-FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (0.94, 0.94, 0.93, 0.88, 0.82)), inlay=lambda x, y, colour: suns(x, y, marble(x, y, colour)))
+FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (0.94, 0.94, 0.93, 0.88, 0.82)), inlay=suns)
 lie = over_land(FLOOR, DEEP)

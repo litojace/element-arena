@@ -8,7 +8,7 @@ from built import Built, at
 from fogsea import lay
 from rock import Beds, Cut, Stone, block, rounded
 
-from spire.banks import FOOT, LEVEL, heaped
+from spire.banks import BILLOWS, FOOT, LEVEL, heaped
 
 from .looks import bronze, iron, paper
 from .palette import P
@@ -24,7 +24,7 @@ CRAGS = (
 )
 CONES = (-760, -60, 420, 190, -40), (2420, 40, 380, 170, -60)      # x, y, wide, deep, the lip's height
 BANKS = (
-    *(puff for x, y, w, *_ in CRAGS for puff in heaped(x, y, w)), *(puff for x, y, w, *_ in CONES for puff in heaped(x, y, w)),
+    *(puff for x, y, w, *_ in CRAGS for puff in heaped(x, y, w, BILLOWS)), *(puff for x, y, w, *_ in CONES for puff in heaped(x, y, w, BILLOWS)),
     (-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15),
 )
 LONG = 1.6

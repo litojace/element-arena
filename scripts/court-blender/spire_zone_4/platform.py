@@ -4,7 +4,7 @@ import courtkit  # noqa: F401
 import numpy as np
 from noise import mix, rgb, smooth
 
-from spire.paving import SQUASH, Floor, noise, over_land
+from spire.paving import SQUASH, Floor, over_land
 
 from .palette import P
 
@@ -19,14 +19,6 @@ CHARTS = (
     (((618, 98, 6), (664, 112, 8), (706, 92, 5)), ((0, 1), (1, 2))),
     (((902, 804, 5), (946, 786, 8), (988, 800, 6)), ((0, 1), (1, 2))),
 )
-CLOUDY = "#c3cae8"          # pale veins, as marble has
-
-
-def marble(x, y, colour):
-    """Soft pale veins, a few px wide, that wander through the stone."""
-    bent = noise(x, y, 210, 51, 4) + 0.35 * (noise(x, y, 52, 52, 3) - 0.5)
-    vein = smooth(0.022, 0.0, np.abs(bent - 0.5)) * smooth(0.45, 0.65, noise(x, y, 260, 53, 2))
-    return mix(colour, rgb(CLOUDY), 0.30 * vein)
 
 
 def charts(x, y, colour):
@@ -48,5 +40,5 @@ def charts(x, y, colour):
     return colour
 
 
-FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (1.02, 1.02, 1.0, 0.96, 0.92)), inlay=lambda x, y, colour: charts(x, y, marble(x, y, colour)))
+FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (0.97, 0.985, 0.97, 0.92, 0.87)), inlay=charts)
 lie = over_land(FLOOR, DEEP)

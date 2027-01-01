@@ -8,7 +8,7 @@ from fogsea import lay
 from kinds import THING
 
 from spire.arcade import plain
-from spire.banks import FOOT, LEVEL, heaped
+from spire.banks import BILLOWS, FOOT, LEVEL, heaped
 from spire.flat import standing, standing_round, sun_line
 
 from .looks import gold, water
@@ -26,7 +26,7 @@ TERRACES = (
 )
 RISE, STEP_IN = 40, 0.13    # a terrace's height, and how far the next stands in (of its width)
 BANKS = (
-    *(puff for x, y, w, *_ in TERRACES for puff in heaped(x, y, w)),
+    *(puff for x, y, w, *_ in TERRACES for puff in heaped(x, y, w, BILLOWS)),
     (-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15),
 )
 LONG = 1.6

@@ -12,6 +12,10 @@ from rock import Beds, Cut, Stone, block, chipped
 from .crystal import cluster, crystal
 from .stairs import stairs
 
+# A body fills its solid area exactly; only what stands on it, a crystal's point or a
+# moon, may reach that far over the area's far edge (px).
+TIP = 12
+
 
 def wall(p):
     return kit.hue(p.wall, second=p.wall_dark, grain=15, mottle=0.10, bump=0.35, worn=0.42, vary=0)
@@ -106,8 +110,9 @@ def rock_of(p):
 CUT = Cut(profile=((0, 0.02), (0.3, 0.0), (0.8, 0.015), (1, 0.03)), lumps=0.02, beds=0.014, cracks=0.025, apart=0.32, chips=0.012, dust=0.04, round=0.014, fine=0.009, lip=0.7, broken=0.02)
 
 
-def outcrop(p, name, x, y, w, h, seed):
-    """Rock the crystals broke through: a low step in front, a higher one behind."""
+def outcrop(p, name, x, y, w, h, seed, tip=0, wide=0.62):
+    """Rock the crystals broke through: a low step in front, a higher one behind.
+    The crystals stand `tip` px over the solid area, `wide` of it across."""
     stone = rock_of(p)
     beds, front, turned = Beds(stone), y + h - 1, seed % 2
     a, b = (0.0, 0.70) if turned else (0.30, 1.0)
@@ -115,7 +120,7 @@ def outcrop(p, name, x, y, w, h, seed):
     tall = block(name + "-b", chipped(x + a * w + 1.5, front - 34, x + b * w - 1.5, front - 9, 8, seed + 1), 31, stone, beds, CUT, seed=seed + 1)
     s = Built(name + "-c")
     middle = x + w * (a + b) / 2
-    cluster(s, p, middle, front - 23, 26, w * 0.62, h - 26 - 31, seed, 5)
+    cluster(s, p, middle, front - 23, 26, w * wide, h + tip - 26 - 31, seed, 5)
     side = x + w * (0.83 if turned else 0.17)
     crystal(s, p, side, front - 14, 12, 5.5, 27, 0.12 if turned else -0.12, lit=True)
     crystal(s, p, side + (-9 if turned else 9), front - 9, 11, 4, 16, 0.05)

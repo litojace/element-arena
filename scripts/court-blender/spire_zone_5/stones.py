@@ -7,7 +7,7 @@ from built import Built
 
 from spire import stones
 from spire.flat import standing, standing_round, sun_line
-from spire.stones import cap, column, courses, lit_wall, open_wall, wall
+from spire.stones import TIP, cap, column, courses, lit_wall, open_wall, wall
 
 from .looks import cedar, gold, water
 
@@ -73,6 +73,10 @@ def obelisk(p, name, x, y, w, h, seed):
         r = 17.5 - (low - 20) / (high - 35) * 6
         s.use(gold()).block(middle - r - 0.3, middle + r + 0.3, axis - r * 0.6, axis + r * 0.60 + 0.4, low, low + 1.8, 0.002)
     return s.done()
+
+
+def points(*those):
+    return outcrop(*those, tip=TIP, wide=0.78)
 
 
 def cover(p, layout):

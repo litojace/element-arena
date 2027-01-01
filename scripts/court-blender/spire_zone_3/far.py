@@ -9,7 +9,7 @@ from fogsea import lay
 from kinds import THING
 from rock import Beds, Cut, Stone, block, rounded
 
-from spire.banks import FOOT, LEVEL, covering, heaped
+from spire.banks import BILLOWS, FOOT, LEVEL, covering, heaped
 
 from .looks import candle, plaster, tile_end, wood
 from .palette import P
@@ -34,9 +34,9 @@ HALLS = (
 PAGODA = 1826, -60        # and its three roofs: half as wide, where each begins
 ROOFS = ((104, -196), (84, -140), (64, -84))
 # The banks before the pagoda, and those that lie along the picture's near edge.
-PAGODA_BANK = tuple(covering(PAGODA[1], *bank) for bank in ((1826, 12, 190, 84, 0), (1738, -20, 66, 36, 8), (1900, -14, 74, 38, 4)))
+PAGODA_BANK = tuple(covering(PAGODA[1], *bank) for bank in ((1826, 12, 190, 84, 6), (1738, -20, 72, 40, 34), (1812, 0, 62, 34, 14), (1900, -14, 80, 42, 26)))
 BANKS = (
-    *(puff for x, y, w, *_ in CRAGS + HALLS for puff in heaped(x, y, w)), *PAGODA_BANK,
+    *(puff for x, y, w, *_ in CRAGS + HALLS for puff in heaped(x, y, w, BILLOWS)), *PAGODA_BANK,
     (-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15),
 )
 LONG = 1.6

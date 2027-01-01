@@ -10,7 +10,7 @@ from rock import Beds, Cut, Stone, block, chipped
 
 from spire import stones
 from spire.crystal import cluster
-from spire.stones import cap, courses, joined, lit_wall, wall
+from spire.stones import TIP, cap, courses, joined, lit_wall, wall
 
 from .looks import brass, candle, plaster, wood
 from .palette import LIMESTONE, LIMESTONE_LOW, P
@@ -53,7 +53,7 @@ def gate(p, name, x, y, w, h, seed):
     """A moon gate, shut, under a roof of its own."""
     s, front, deep = Built(name), y + h - 1, 22
     back, middle = front - deep, x + w / 2
-    high, eave = h - deep / 2 - 12, h - deep / 2 - 29
+    high, eave = h - deep / 2 - 6, h - deep / 2 - 23     # its horns stand on that
     r = min(w * 0.31, (eave - 15) / 2 - 2)
     heart = (9 + eave) / 2 - 0.5
     courses(s, p, x + 0.5, x + w - 0.5, back, front, 0, 9, 1, w / 3, seed)
@@ -103,10 +103,10 @@ def scholars_rock(p, name, x, y, w, h, seed):
     tray.use(wall(p)).block(x + 8, x + w - 8, front - 25, front - 7, 12, 13.5, 0.004)
     beds = Beds(ROCK)
     crag = lambda k, a, b, back, near, top: block(f"{name}-{k}", chipped(middle + way * a if way > 0 else middle - b, front - back, middle + way * b if way > 0 else middle - a, front - near, 6, seed + k), top, ROCK, beds, CUT, foot=10, seed=seed + k)
-    parts = [crag(0, -26, 2, 25, 11, 33), crag(1, -6, 25, 24, 10, 25), crag(2, -17, 12, 16, 7.5, 20)]
+    parts = [crag(0, -29, 3, 26, 10, 40), crag(1, -6, 29, 25, 9, 31), crag(2, -20, 14, 16, 6, 23)]
     s = Built(name + "-c")
-    cluster(s, p, middle - way * 7, front - 21, 29, w * 0.72, h - 17 - 32, seed, 5, 3)
-    cluster(s, p, middle + way * 15, front - 12, 21, w * 0.30, 24, seed + 1, 3, 3)
+    cluster(s, p, middle - way * 6, front - 21, 33, w * 0.86, h + TIP - 17 - 42, seed, 5, 3)
+    cluster(s, p, middle + way * 17, front - 11, 26, w * 0.34, 30, seed + 1, 3, 3)
     return joined([tray.done(), *parts, s.done()])
 
 
