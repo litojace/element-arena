@@ -256,6 +256,19 @@ describe("Plaza surroundings", () => {
           ).toBe(false);
   });
 
+  it("nothing stands in the river (two trees, a bush and a rock did)", () => {
+    const wet = SURROUND.filter((p) => p.y > RIVER.y0 && p.y < RIVER.y1);
+    expect(wet.map((p) => `${p.kind} ${p.x},${p.y}`)).toEqual([]);
+  });
+  it("nothing grows where a footbridge ends on the far bank (a bush did)", () => {
+    const end = SURROUND.filter(
+      (p) =>
+        p.y <= RIVER.y0 &&
+        p.y > RIVER.y0 - 40 &&
+        RIVER.bridges.some((b) => Math.abs(p.x - b) < 70),
+    );
+    expect(end.map((p) => `${p.kind} ${p.x},${p.y}`)).toEqual([]);
+  });
   it("the river has lamps on its far bank and runs the whole width", () => {
     expect(RIVER_LAMPS.length).toBeGreaterThan(6);
     expect(RIVER.y1).toBeLessThan(0);

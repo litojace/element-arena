@@ -1,5 +1,5 @@
 /**
- * What lives on the pond in the close-up, over the painted scene: the
+ * What lives on the pond in the close-up, over the still scene: the
  * moving water and the light on it, a duck about its day, dragonflies by day,
  * fireflies and the far lamps by night. On Low only the water, its light and
  * the lamps; all of it calmer with Reduce motion. Everything fades in and out.
