@@ -186,6 +186,8 @@ export const CHAPTER_6_RING: Comic = {
               facing: "right",
               mood: "focus",
               on: "the stair",
+              gaze: "up-right",
+              headLean: -9,
               spot: { x: 25, bottom: 15.3, height: 38 },
             },
             {
@@ -195,7 +197,7 @@ export const CHAPTER_6_RING: Comic = {
               mood: "happy",
               echo: "dense",
               on: "the stair",
-              spot: { x: 45, bottom: 44, height: 34 },
+              spot: { x: 45, bottom: 43.4, height: 34 },
             },
             {
               who: "pyranda",
@@ -255,6 +257,8 @@ export const CHAPTER_6_RING: Comic = {
               facing: "right",
               mood: "focus",
               on: "the stair",
+              gaze: "up-right",
+              headLean: -9,
               spot: { x: 25, bottom: 15.3, height: 38 },
             },
             {
@@ -265,7 +269,7 @@ export const CHAPTER_6_RING: Comic = {
               echo: "dense",
               beats: [{ at: 1400, pose: "jump" }],
               on: "the stair",
-              spot: { x: 45, bottom: 44, height: 34 },
+              spot: { x: 45, bottom: 43.4, height: 34 },
             },
             {
               who: "pyranda",
