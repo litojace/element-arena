@@ -8,13 +8,8 @@ import { TITLE_TIER_ROWS } from "../../packages/shared/src/title-tier";
 // title is worded to fit, never added here.
 const TWO_LINES: Record<string, string[]> = {
   en: [
-    "Living Cragstone",
-    "Mountain Conqueror",
     "Gilded Cragbreaker",
-    "Mountain Guardian",
-    "Pearlscale Diver",
     "Moonlit Wanderer",
-    "Starlit Dreamer",
     "Earthshaker of the Spire",
     "Tidecaller of the Spire",
     "Lanternbane of the Spire",
@@ -22,24 +17,18 @@ const TWO_LINES: Record<string, string[]> = {
     "Sunbreaker of the Spire",
     "Flamebreaker of the Spire",
     "Stormbreaker of the Spire",
-    "Mythic Champion",
     "Legend of the Pond",
-    "International Master",
     "International Grandmaster",
     "Legendary Grandmaster",
     "Elemental Farmer",
-    "Elemental Botanist",
   ],
-  vi: ["International Grandmaster"],
+  vi: [],
   es: [
     "Gilded Cragbreaker",
-    "Lone Lantern",
-    "Lone Dreamer",
     "Dreambreaker of the Spire",
     "Sunbreaker of the Spire",
     "Flamebreaker of the Spire",
     "Stormbreaker of the Spire",
-    "Wombolder Master",
   ],
   "zh-Hans": [],
   ja: [],
@@ -77,11 +66,13 @@ for (const lang of Object.keys(TWO_LINES))
             /* @vite-ignore */ at("lobby/title-fit.ts")
           );
         const layer = document.querySelector<HTMLElement>(".lobby-layer")!,
-          place = layer.querySelector(".lobby-party .title-tag")!,
-          // Every title in turn, in the one place.
-          others = [...layer.querySelectorAll(".lobby-party .title-tag")],
+          // Every title in turn in one place, between two of the others.
+          place = [...layer.querySelectorAll(".lobby-party .title-tag")].sort(
+            (a, b) =>
+              a.getBoundingClientRect().left - b.getBoundingClientRect().left,
+          )[1],
           home = place.parentElement!;
-        others.forEach((other) => other.remove());
+        place.remove();
         const out: string[] = [];
         for (const name of names) {
           home.insertAdjacentHTML(

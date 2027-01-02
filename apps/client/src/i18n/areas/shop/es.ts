@@ -1341,7 +1341,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.dream-team": "Equipo Soñado",
   "shop.title.inseparable": "Inseparables",
   "shop.title.ray-of-sunshine": "Solecito",
-  "shop.title.everybody-s-favorite": "Te Quiere Todo el Mundo",
+  "shop.title.everybody-s-favorite": "Favorito Total",
   "shop.title.eighth-note": "Octava Nota",
   "shop.reward.eighth-note-aura": "Aura Octava Nota",
   "shop.reward.eighth-note-aura.text":

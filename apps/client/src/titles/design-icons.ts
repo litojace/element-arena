@@ -1,4 +1,4 @@
-import { line, rim, shape, star } from "./pen";
+import { bothSides, line, rim, shape, star } from "./pen";
 
 /**
  * The icons of titles with a design of their own: each a thing you can name
@@ -29,8 +29,9 @@ export const WINGED_CROWN = (() => {
       "#ffffff",
       rim(),
     ) + shape("M5 22.5c3 1 6 1 9 0V29C10 29.5 6.5 27 5 22.5Z", "#e3c9ff");
+  // Folded close to the crown: a narrow icon leaves the words their room.
   return (
-    `${wing}<g transform="matrix(-1 0 0 1 40 0)">${wing}</g>` +
+    bothSides(`<g transform="matrix(.72 0 0 1 4.200 0)">${wing}</g>`) +
     shape(
       "M10 36 7.5 16.5 14.5 22 20 8l5.5 14 7-5.5L30 36Z",
       "#ff8fd6",
@@ -81,21 +82,15 @@ export const LEAPING_FISH =
   dot(26.7, 11, 1.2, "#ffffff") +
   dot(27, 33.5, 3.8, "#a8f2ff", rim()) +
   dot(35.5, 27, 3, "#a8f2ff", rim());
-/** A crescent holding a star, over a cloud. */
+/** A crescent holding a star. */
 export const MOON_AND_STAR =
   shape(
-    "M25 2A17.5 17.5 0 1 0 31 35.5 C24 31 20 26 19.5 18 19 11 21 6 25 2Z",
+    "M22.5 1.5A18.5 18.5 0 1 0 31.5 33.5C22 34 14.5 27.5 14.5 18 14.5 11 17.5 5 22.5 1.5Z",
     "#a9c3f7",
     rim(),
   ) +
-  shape("M18 5.5A15 15 0 0 0 9.5 29.5C6 20 9 10.5 18 5.5Z", "#ffffff") +
-  shape(star(29.5, 13.5, 9, 0.5), "#ffe98a", rim()) +
-  shape(
-    "M14 38.5a5.2 5.2 0 0 1 0-10.4 7.2 7.2 0 0 1 13.5-2 5.7 5.7 0 0 1 8 4.6 4 4 0 0 1-1 7.8Z",
-    "#f4f8ff",
-    rim(),
-  ) +
-  shape("M12 36.5c6 1 17 1 24-1.5-.5 1.5-1.5 1.8-2.5 1.8H14Z", "#b5c8ee");
+  shape("M16 4.5A16 16 0 0 0 9.5 31C7.5 21 9 11 16 4.5Z", "#ffffff") +
+  shape(star(24.5, 18, 9, 0.5), "#ffe98a", rim());
 /** One snowy peak with the sun behind it. */
 export const LONE_PEAK =
   dot(10.5, 12.5, 8, "#ffd873", rim()) +

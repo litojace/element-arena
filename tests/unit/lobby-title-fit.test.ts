@@ -1,64 +1,66 @@
 import { describe, expect, it } from "vitest";
 import {
-  fitsOneLine,
   titleFit,
+  titleSpan,
+  tooLong,
   type TitleWidth,
 } from "../../apps/client/src/lobby/title-fit";
 
-/** What the widest title takes at a fit. */
-const width = (
-  words: number[],
-  px: number,
-  air: number,
-  { letters, badge }: { letters: number; badge: number },
-) => letters * (Math.max(...words) + 2 * badge * px) + 2 * air;
-
-/** Titles that wide, with icons. */
+const at = (px: number, room: number) => ({ px, air: 3, room });
+/** Titles that wide, left to right, with icons or without. */
 const iconed = (...words: number[]): TitleWidth[] =>
-  words.map((w) => ({ words: w, icons: true }));
+  words.map((w) => ({ words: w, icon: 1 }));
+const bare = (...words: number[]): TitleWidth[] =>
+  words.map((w) => ({ words: w, icon: 0 }));
 
 describe("the size of the Lobby's titles", () => {
   it("keeps full letters and the largest icons where there is room", () => {
-    expect(titleFit(iconed(90), 13, 3, 400)).toEqual({
+    expect(titleFit(iconed(90), at(13, 400))).toEqual({
       letters: 1,
       badge: 2.7,
     });
   });
   it("shrinks the icons before the letters", () => {
-    const fit = titleFit(iconed(90), 13, 3, 150);
+    const fit = titleFit(iconed(90), at(13, 130));
     expect(fit.letters).toBe(1);
     expect(fit.badge).toBeLessThan(2.7);
   });
-  it("shrinks the letters before the icons lose their shape", () => {
-    const fit = titleFit(iconed(90), 13, 3, 130);
+  it("shrinks the letters, never the icons until they can't be named", () => {
+    const fit = titleFit(iconed(90), at(13, 112));
     expect(fit.letters).toBeLessThan(1);
-    expect(fit.badge).toBeGreaterThanOrEqual(1.6);
+    expect(titleFit(iconed(300), at(10, 60)).badge).toBe(1.6);
   });
-  it("fits the widest title of the row, for everybody", () => {
+  it("gives every title of a row its room, for everybody", () => {
     for (const room of [110, 120, 130, 150, 200, 300]) {
-      const words = [40, 88, 61];
-      expect(
-        width(words, 11, 3, titleFit(iconed(...words), 11, 3, room)),
-      ).toBeLessThanOrEqual(room);
+      const row = iconed(40, 88, 61),
+        fit = titleFit(row, at(11, room)),
+        [a, b, c] = row.map((title) => titleSpan(title, fit, at(11, room)));
+      expect(b).toBeLessThanOrEqual(1.16 * room);
+      expect(a + b).toBeLessThanOrEqual(2 * room);
+      expect(b + c).toBeLessThanOrEqual(2 * room);
     }
   });
   it("never goes under 9 px, however little room there is", () => {
     for (const px of [9, 10, 11, 13])
       expect(
-        titleFit(iconed(300), px, 3, 60).letters * px,
+        titleFit(iconed(300), at(px, 60)).letters * px,
       ).toBeGreaterThanOrEqual(9);
   });
   it("gives a title without icons their room for its letters", () => {
-    const bare = [{ words: 128, icons: false }];
-    expect(titleFit(bare, 11, 3, 130).letters).toBe(1);
-    expect(titleFit(iconed(128), 11, 3, 130).letters).toBeLessThan(1);
+    expect(titleFit(bare(128), at(11, 130)).letters).toBe(1);
+    expect(titleFit(iconed(128), at(11, 130)).letters).toBeLessThan(1);
   });
-  it("keeps a title on one line down to the smallest size, then parts it", () => {
-    const bare = (words: number) => ({ words, icons: false });
-    expect(fitsOneLine(bare(122), 10, 3, 110)).toBe(true);
-    expect(fitsOneLine(bare(123), 10, 3, 110)).toBe(false);
-    // Two icons and their air take their share.
-    expect(fitsOneLine(iconed(80)[0], 10, 3, 110)).toBe(true);
-    expect(fitsOneLine(iconed(95)[0], 10, 3, 110)).toBe(false);
+  it("lets a long title reach into the room short neighbors leave", () => {
+    const place = at(10, 110);
+    expect(tooLong(bare(60, 130, 60), place)).toEqual([]);
+    expect(tooLong(bare(60, 150, 60), place)).toEqual([1]);
+    // Two long ones side by side stay in their own.
+    expect(tooLong(bare(130, 130, 60), place)).toEqual([0, 1]);
+    expect(tooLong(bare(120, 120, 120), place)).toEqual([]);
+  });
+  it("counts two icons and their air", () => {
+    const place = at(10, 110);
+    expect(tooLong(iconed(80, 80), place)).toEqual([]);
+    expect(tooLong(iconed(95, 95), place)).toEqual([0, 1]);
   });
 });

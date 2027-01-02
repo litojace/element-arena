@@ -7,7 +7,7 @@ import {
 } from "../../../packages/shared/src/title-tier";
 import { titleName } from "./cosmetic-names";
 import { t } from "./i18n";
-import { titleBadgeSrc } from "./titles/badge";
+import { titleBadgeRatio, titleBadgeSrc } from "./titles/badge";
 import { titleDesign } from "./titles/designs";
 import { inTwoLines } from "./titles/lines";
 import { rarityName } from "./ui/components";
@@ -64,7 +64,7 @@ export function titleTag(
     name = titleName(title),
     words = esc(options.wrap ? inTwoLines(name) : name),
     end = icon
-      ? `<img class="title-badge" src="${esc(icon)}" alt="" draggable="false">`
+      ? `<img class="title-badge" src="${esc(icon)}" style="aspect-ratio:${titleBadgeRatio(title).toFixed(3)}" alt="" draggable="false">`
       : "",
     paint = design
       ? `;--light:${design.paint[0]};--middle:${design.paint[1]};--deep:${design.paint[2]}`
