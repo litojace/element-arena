@@ -18,6 +18,7 @@ import { sceneOf, type Progress } from "./guide-scene";
 import { GuideView } from "./guide-view";
 import { listenToGate } from "./input-gate";
 import { LessonBar } from "./lesson-bar";
+import { OrbFacts } from "./orb-facts";
 import { resetPush } from "./push";
 import { askToSkip, padAsksToSkip } from "./skip";
 import { SpotLight } from "./spot-light";
@@ -29,6 +30,8 @@ const RETELL_MS = 500;
 /** An orb under the bar or its line is looked for this often while the match
  *  runs (ms). */
 const LOOK_MS = 250;
+/** The health is seen to come back before the facts of it come up (ms). */
+const HEAL_SEEN_MS = 900;
 /** One training on the screen. */
 interface Running extends Progress {
   room: string;
@@ -36,6 +39,10 @@ interface Running extends Progress {
   bar: LessonBar;
   /** The light to walk to. */
   light: SpotLight;
+  /** What a player must know of orbs; gone once it is read. */
+  facts?: OrbFacts;
+  /** When the green orb was taken. */
+  healedAt?: number;
   toldAt: number;
   /** When an orb under the bar or its line was last looked for. */
   lookedAt: number;
@@ -71,8 +78,25 @@ export function syncTraining() {
   setHold("away", document.hidden || turned());
   // (Under the loading curtain, for a first battle that opened there.)
   setHold("loading", arenaLoading(state) || curtainCovers());
+  if (lesson.healed) now!.healedAt ??= performance.now();
+  tellFacts();
   tellHold(lesson.held);
   draw();
+}
+
+/** The orbs' facts, once the green one has healed and nothing else is up. */
+function tellFacts() {
+  if (!now?.facts || now.healedAt === undefined || holding()) return;
+  if (performance.now() - now.healedAt < HEAL_SEEN_MS) return;
+  const { facts, room } = now;
+  setHold("facts", true);
+  void facts.show(usingPad).then(() => {
+    if (now?.room !== room) return;
+    now.facts = undefined;
+    setHold("facts", false);
+    // Time starts with the press, not with the next snapshot.
+    syncTraining();
+  });
 }
 
 function open(room: string) {
@@ -86,6 +110,7 @@ function open(room: string) {
     view: new GuideView(host),
     bar: new LessonBar(host, TRAINING_STEPS.length, () => void skip()),
     light: new SpotLight(),
+    facts: new OrbFacts(host, () => holding("ask") || holding("menu")),
     key: "",
     since: performance.now(),
     pressed: -1,
@@ -111,6 +136,7 @@ function close() {
   now.view.remove();
   now.bar.remove();
   now.light.remove();
+  now.facts?.remove();
   now = undefined;
   runPicture();
   resetClock();
@@ -138,8 +164,8 @@ function draw() {
   now.light.show(scene, state.training.spot);
   now.bar.show(state.training.step, !holding("loading"), usingPad);
   if (padAsksToSkip()) void skip();
-  // Behind the question, and while it loads, there is nothing to press.
-  const covered = holding("loading") || holding("ask");
+  // Behind a panel, and while it loads, there is nothing to press.
+  const covered = holding("loading") || holding("ask") || holding("facts");
   const next = covered ? undefined : sceneOf(now, stopped);
   const key = next ? next.key : "";
   const at = performance.now(),

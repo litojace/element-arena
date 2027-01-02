@@ -32,19 +32,23 @@ const lines: Lines<typeof training> = {
   "training.dash.idle.keys": "Giữ {dir} để đi theo mũi tên nha.",
   "training.heal.touch": "Ui, mất máu rồi! Chạy tới ngọc xanh!",
   "training.heal.keys": "Ui, mất máu rồi! {keys} tới ngọc xanh!",
-  "training.heal.after":
-    "Hồi {heal}% máu! 1v1 chỉ có {one} ngọc, ai nhanh thì được!",
+  "training.facts.kicker": "Nhớ nè",
+  "training.facts.heal.title": "Hồi {heal}% máu!",
+  "training.facts.heal.text":
+    "Ngọc xanh hồi máu cho bạn. Sắp cạn máu thì chạy đi lấy liền nha!",
+  "training.facts.one.title": "Chỉ có một ngọc!",
+  "training.facts.one.text":
+    "Đấu 1v1 mỗi lần chỉ ra một ngọc. Ai tới trước thì được!",
+  "training.facts.when.title": "Ngọc đầu tiên: giây {first}",
+  "training.facts.when.text":
+    "Sau đó cứ {every} giây ra một ngọc. Xanh rồi vàng, lúc trên lúc dưới nha.",
+  "training.facts.seconds": "{n} giây",
   "training.charge": "Ngọc vàng nạp tuyệt chiêu! Lấy luôn đi!",
   "training.orb.keys.idle": "Giữ {keys} đi vào chỗ sáng nha.",
   "training.ultimate.touch": "Tuyệt chiêu đầy rồi! Chạm để gọi bão hạt dẻ!",
   "training.ultimate.keys": "Tuyệt chiêu đầy rồi! {key} để gọi bão hạt dẻ!",
   "training.finish": "Tới lượt bạn! Xài hết chiêu vừa học nha!",
   "training.finish.idle": "Giữ nút đánh thường, nó tự nhắm giúp bạn.",
-  "training.finish.orbs":
-    "Ngọc đầu tiên ra ở giây {first}, rồi cứ {every} giây một ngọc.",
-  "training.finish.spots":
-    "Xanh rồi vàng, lúc trên lúc dưới: canh chỗ mà giành!",
-  "training.one": "MỘT",
   "training.idle.touch": "Chạm vào nút trong vòng vàng nha.",
   "training.idle.keys": "Nhấn {key} để tiếp tục nha.",
   "training.letGo": "Giờ thả ra!",

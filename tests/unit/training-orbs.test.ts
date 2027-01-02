@@ -6,6 +6,7 @@ import {
   TRAINING_STEPS,
 } from "../../packages/shared/src/index";
 import { LessonOrb } from "../../apps/server/src/training/orb-steps";
+import { FIRST_ORBS } from "../../apps/client/src/training/orb-rules";
 import type { TrainingArena } from "../../apps/server/src/training/training-arena";
 import {
   newcomer,
@@ -69,9 +70,9 @@ describe("the green orb", () => {
     });
     expect(share(room)).toBeCloseTo(0.6 + RULES.orbHeal, 1);
     expect(room.snapshot().training!.healed).toBe(true);
-    run(75);
+    run(40);
     expect(stepOf(room)).toBe("heal");
-    run(30);
+    run(15);
     expect(stepOf(room)).toBe("charge");
     expect(room.snapshot().training!.healed).toBeUndefined();
   });
@@ -148,7 +149,6 @@ describe("where the orbs come", () => {
     run(60);
     expect(rival.y).toBeGreaterThan(me.y - 40);
     expect(Math.abs(rival.x - me.x)).toBeGreaterThan(100);
-    expect(stepOf(room)).toBe("heal");
   });
 });
 
@@ -220,17 +220,20 @@ it("in the last fight orbs come as in a duel: one, at 8 s, then the other", () =
   const { room } = trainingRoom(at("finish"));
   const began = room.time,
     came: { at: number; kind?: string; y: number }[] = [];
-  for (let i = 0; i < 30 * (RULES.orbFirstPvp + RULES.orbInterval + 1); i++) {
+  const seen = new Set<number>();
+  for (let i = 0; i < 30 * (FIRST_ORBS[1].at + 1); i++) {
     room.players[1].hp = 100;
     room.tick();
     for (const orb of room.orbs)
-      if (!came.some((c) => c.kind === orb.kind))
+      if (!seen.has(orb.id) && seen.add(orb.id))
         came.push({ at: room.time - began, kind: orb.kind, y: orb.y });
   }
-  expect(came.map(({ kind, y }) => [kind, y])).toEqual([
-    ["heal", SPOTS[0].y],
-    ["energy", SPOTS[1].y],
-  ]);
-  expect(came[0].at).toBeCloseTo(RULES.orbFirstPvp, 1);
-  expect(came[1].at).toBeCloseTo(RULES.orbFirstPvp + RULES.orbInterval, 1);
+  // (Just what the orbs' facts show and say: training/orb-facts.ts.)
+  expect(came.map(({ kind, y }) => ({ kind, up: y === SPOTS[0].y }))).toEqual(
+    FIRST_ORBS.slice(0, 2).map(({ kind, up }) => ({ kind, up })),
+  );
+  came.forEach((orb, i) => expect(orb.at).toBeCloseTo(FIRST_ORBS[i].at, 1));
+  expect([...SPOTS].map(({ y }) => y)).toEqual(
+    SPOTS.map(({ y }) => y).sort((a, b) => a - b),
+  );
 });

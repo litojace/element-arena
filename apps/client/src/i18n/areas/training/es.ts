@@ -36,8 +36,17 @@ const lines: Lines<typeof training> = {
   "training.dash.idle.keys": "Mantén {dir} para seguir la flecha.",
   "training.heal.touch": "¡Ay! ¡Corre al orbe verde!",
   "training.heal.keys": "¡Ay! ¡{keys} hasta el orbe verde!",
-  "training.heal.after":
-    "¡{heal}% de vida de vuelta! En 1v1 solo sale {one} orbe: ¡gana el más rápido!",
+  "training.facts.kicker": "Para que lo sepas",
+  "training.facts.heal.title": "¡{heal}% de vida de vuelta!",
+  "training.facts.heal.text":
+    "El orbe verde te cura. ¿Poca vida? ¡Corre por uno!",
+  "training.facts.one.title": "¡Solo un orbe!",
+  "training.facts.one.text":
+    "En 1v1 sale un orbe a la vez. ¡Se lo lleva quien llegue primero!",
+  "training.facts.when.title": "Primer orbe: segundo {first}",
+  "training.facts.when.text":
+    "Después sale uno cada {every} segundos. Verde y luego dorado, arriba y luego abajo.",
+  "training.facts.seconds": "{n} s",
   "training.charge": "¡El orbe dorado carga tu definitiva! ¡Agárralo!",
   "training.orb.keys.idle": "Mantén {keys} y entra en la luz.",
   "training.ultimate.touch":
@@ -46,11 +55,6 @@ const lines: Lines<typeof training> = {
     "¡Tu definitiva está llena! ¡{key} y suelta la tormenta!",
   "training.finish": "¡Te toca! ¡Usa todo lo que sabes!",
   "training.finish.idle": "Mantén el botón de ataque: apunta por ti.",
-  "training.finish.orbs":
-    "El primer orbe sale a los {first} s y luego uno cada {every} s.",
-  "training.finish.spots":
-    "Verde y luego dorado, arriba y luego abajo. ¡Llega primero!",
-  "training.one": "UN",
   "training.idle.touch": "Toca el botón del aro dorado.",
   "training.idle.keys": "Presiona {key} para seguir.",
   "training.letGo": "¡Ahora suelta!",

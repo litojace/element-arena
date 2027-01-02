@@ -4,6 +4,7 @@ import {
   fullHealthOf,
   leadsOut,
   pressesAction,
+  TRAINING_HURT_TO,
   TRAINING_FIGHTER,
   TRAINING_RIVAL,
   TRAINING_STEPS,
@@ -20,7 +21,7 @@ import {
 import { BotBrain } from "../bot.js";
 import { Arena } from "../simulation.js";
 import { Lesson, TRAINING_SPOT } from "./lesson.js";
-import { BEFORE_ORB, HURT_TO } from "./orb-steps.js";
+import { BEFORE_ORB } from "./orb-steps.js";
 
 /*
  * A new player's training match (docs/onboarding.md): one seat, one rival
@@ -190,7 +191,7 @@ export class TrainingArena extends Arena {
     return Math.max(0, target.hp - full * this.floorOf(mine, id));
   }
   private floorOf(mine: boolean, step?: string) {
-    if (mine) return step === "heal" ? HURT_TO : PLAYER_FLOOR;
+    if (mine) return step === "heal" ? TRAINING_HURT_TO : PLAYER_FLOOR;
     return step === "ultimate" ? RIVAL_LAST : RIVAL_FLOOR;
   }
   override damage(

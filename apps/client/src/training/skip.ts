@@ -10,6 +10,7 @@ import { t } from "../i18n";
 import { price } from "../ui/components";
 import { askConfirm } from "../ui/hub-panel";
 import { holding, setHold } from "./clock";
+import { PAD, watchPad } from "./pad-press";
 
 /** The controller's button for Skip: View (Back, Select), free in a fight. */
 export const PAD_SKIP = { index: 8, label: "VIEW" };
@@ -47,32 +48,16 @@ export async function askToSkip(): Promise<boolean> {
 }
 
 /** A controller in the question: left and right choose, A answers, B stays. */
-function padAnswers() {
-  const A = 0,
-    B = 1,
-    SIDES = [14, 15];
-  let frame = 0;
-  // What opened the question is still down: only a new press counts.
-  let before = new Set([A, B, ...SIDES]);
-  const poll = () => {
-    frame = requestAnimationFrame(poll);
-    const pad = firstPad();
+const padAnswers = () =>
+  watchPad((button) => {
     const modal = document.querySelector("[data-ui-confirm]");
-    if (!pad || !modal) return;
-    const now = new Set(
-      [A, B, ...SIDES].filter((i) => pad.buttons[i]?.pressed),
-    );
-    const pressed = (i: number) => now.has(i) && !before.has(i);
+    if (!modal) return;
     const both = Array.from(
-      modal.querySelectorAll<HTMLElement>(".ui-actions button"),
-    );
-    if (SIDES.some(pressed))
-      both.find((b) => b !== document.activeElement)?.focus();
-    if (pressed(A)) (document.activeElement as HTMLElement | null)?.click();
-    else if (pressed(B))
+        modal.querySelectorAll<HTMLElement>(".ui-actions button"),
+      ),
+      chosen = document.activeElement as HTMLElement | null;
+    if (button === PAD.A) chosen?.click();
+    else if (button === PAD.B)
       modal.querySelector<HTMLElement>("[data-ui-cancel]")?.click();
-    before = now;
-  };
-  if (firstPad()) poll();
-  return () => cancelAnimationFrame(frame);
-}
+    else both.find((b) => b !== chosen)?.focus();
+  });

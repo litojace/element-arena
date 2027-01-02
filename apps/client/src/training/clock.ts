@@ -2,14 +2,14 @@
  * When time stands still on this device (docs/onboarding.md, "The stop in
  * time"). The server's room decides; this says it a moment sooner: the press
  * that starts time again is felt at once, and a hold of the player's (the
- * skip question, Settings, a turned phone) stops the picture before the
+ * skip question, the orbs' facts, Settings, a turned phone) stops the picture before the
  * server has heard of it. No DOM, no battle: the input gate, the snapshots
  * and the guide all ask `timeStopped()`.
  */
 import { state } from "../app/app-state";
 
 /** Why this device holds time, beyond the step's own stop. */
-export type HoldReason = "ask" | "menu" | "away" | "loading";
+export type HoldReason = "ask" | "facts" | "menu" | "away" | "loading";
 
 /** How long a press may go unanswered before time stops again (ms). */
 export const PRESS_ANSWER_MS = 1500;

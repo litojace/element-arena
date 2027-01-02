@@ -405,7 +405,62 @@ export async function playStep(page: Page, hand: Hand, step: number) {
   }
   await untilOrb(page, step);
   await walkToTheOrb(page, hand);
+  if (trainingAction(step)) await readFacts(page);
 }
+
+/** The orbs' facts are up, with time stopped for them. */
+export async function untilFacts(page: Page) {
+  await expect(page.locator(".training-facts.is-on")).toBeVisible();
+  await expect.poll(async () => (await lesson(page))?.held).toBe(true);
+}
+const NEXT = "[data-facts-next]";
+/** Each fact looked at, then Next pressed: by touch, unless told how. */
+export async function readFacts(
+  page: Page,
+  look: (fact: number) => Promise<void> = async () => {},
+  press: () => Promise<void> = () => page.locator(NEXT).tap(),
+) {
+  await untilFacts(page);
+  const pages = page.locator(".tf-page"),
+    count = await pages.count();
+  for (let fact = 0; fact < count; fact++) {
+    await expect(pages.nth(fact)).toHaveClass(/is-on/);
+    await look(fact);
+    // (A press too soon after the last is taken for a hammering thumb.)
+    await page.waitForTimeout(750);
+    await press();
+  }
+  await expect(page.locator(".training-facts")).toHaveCount(0);
+  await expect.poll(async () => (await lesson(page))?.held).toBe(false);
+}
+/** What is wrong with the panel of facts: off the screen, over Skip, words
+ *  cut or out of their page, a button too small for a thumb. */
+export const factsProblems = (page: Page) =>
+  page.evaluate(() => {
+    const box = (s: string) =>
+      document.querySelector(s)!.getBoundingClientRect();
+    const panel = box(".tf-panel"),
+      bar = box(".training-bar"),
+      next = box("[data-facts-next]"),
+      fact = document.querySelector(".tf-page.is-on")!,
+      problems: string[] = [];
+    if (panel.left < 8 || panel.right > innerWidth - 8)
+      problems.push("the panel is too wide");
+    if (panel.bottom > innerHeight - 4) problems.push("the panel is too tall");
+    if (panel.top < bar.bottom) problems.push("the panel lies under Skip");
+    if (next.height < 44) problems.push(`Next is ${next.height} px tall`);
+    const words = fact.querySelector(".tf-words")!.getBoundingClientRect(),
+      art = fact.querySelector(".tf-art")!.getBoundingClientRect();
+    if (art.right > words.left) problems.push("the picture meets the words");
+    for (const el of fact.querySelectorAll<HTMLElement>(".tf-words > *"))
+      if (
+        el.scrollWidth > el.clientWidth + 1 &&
+        getComputedStyle(el).display !== "inline"
+      )
+        problems.push(`too wide: ${el.textContent}`);
+    if (words.bottom > next.top) problems.push("the words meet Next");
+    return problems.join("; ");
+  });
 
 /** The lit control of `step`, pressed until the next step comes: the basic
  *  attack is held, the rest are tapped. */

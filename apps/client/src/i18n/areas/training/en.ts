@@ -35,8 +35,17 @@ export const training = {
   "training.dash.idle.keys": "Hold {dir} to follow the arrow.",
   "training.heal.touch": "Ouch! Run to the green orb!",
   "training.heal.keys": "Ouch! {keys} to the green orb!",
-  "training.heal.after":
-    "{heal}% health back! In 1v1 only {one} orb comes: be first!",
+  "training.facts.kicker": "Good to know",
+  "training.facts.heal.title": "{heal}% health back!",
+  "training.facts.heal.text":
+    "Green orbs heal you. Low on health? Run for one!",
+  "training.facts.one.title": "Only one orb!",
+  "training.facts.one.text":
+    "In 1v1, orbs come one at a time. First one there takes it!",
+  "training.facts.when.title": "First orb at {first} seconds",
+  "training.facts.when.text":
+    "After that, one every {every} seconds. Green, then gold. Up, then down.",
+  "training.facts.seconds": "{n} s",
   "training.charge": "Gold charges your ultimate! Go grab it!",
   "training.orb.keys.idle": "Hold {keys} and walk into the light.",
   "training.ultimate.touch": "Your ultimate is full! Tap for a chestnut storm!",
@@ -44,10 +53,6 @@ export const training = {
     "Your ultimate is full! {key} for a chestnut storm!",
   "training.finish": "Your turn! Use everything you know!",
   "training.finish.idle": "Hold the attack button. It always aims for you.",
-  "training.finish.orbs":
-    "The first orb comes at {first} s, then one every {every} s.",
-  "training.finish.spots": "Green, then gold. Up, then down. Get there first!",
-  "training.one": "ONE",
   "training.idle.touch": "Tap the button in the gold ring.",
   "training.idle.keys": "Press {key} to go on.",
   "training.letGo": "Now let go!",

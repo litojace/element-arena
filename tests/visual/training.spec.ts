@@ -8,6 +8,7 @@ import { exposeBattleGame, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import {
   controlOf,
+  factsProblems,
   blocked,
   coveredUp,
   fingers,
@@ -20,9 +21,11 @@ import {
   newPlayer,
   pressStep,
   pushStick,
+  readFacts,
   startTraining,
   orbStep,
   pauseRoom,
+  untilFacts,
   untilOrb,
   untilStop,
   walkToTheOrb,
@@ -142,12 +145,23 @@ for (const size of PHONES)
       if (walk) {
         await walkToTheOrb(page, hand);
         if (!stops) continue;
-        // What it gave back is said with nothing lit, over nobody.
-        await expect(page.locator(".tg-words b")).toBeVisible();
-        await expect(page.locator(".tg-ring.is-on")).toHaveCount(0);
-        await expect.poll(() => coveredUp(page)).toBe("");
-        await expectMarksWhole(page, `training-${size.lang}-healed`);
-        await snap(page, info, `training-${size.width}-${size.lang}-healed`);
+        // What to know of orbs, one thing at a time, while time stands still.
+        await untilFacts(page);
+        const { time } = (await lesson(page))!;
+        await readFacts(page, async (fact) => {
+          await expect(page.locator(".tf-page.is-on")).toHaveCSS(
+            "opacity",
+            "1",
+          );
+          expect(await factsProblems(page)).toBe("");
+          await expectMarksWhole(page, `training-${size.lang}-fact-${fact}`);
+          await snap(
+            page,
+            info,
+            `training-${size.width}-${size.lang}-fact-${fact}`,
+          );
+          expect((await lesson(page))!.time).toBe(time);
+        });
         continue;
       }
       if (step === DASH) {
@@ -179,21 +193,11 @@ for (const size of PHONES)
     await expect(page.locator(".training-guide.is-on")).toBeVisible();
     await expect.poll(() => coveredUp(page)).toBe("");
     await snap(page, info, `training-${size.width}-${size.lang}-${LAST}`);
-    // How the match's own orbs come, line by line, and the first is seen to.
-    const line = page.locator(".tg-words p");
-    for (const key of ["orbs", "spots"]) {
-      const before = (await line.textContent())!;
-      await expect(line).not.toHaveText(before, { timeout: 20_000 });
-      await pauseRoom(page, true);
-      await expect(line).toHaveCSS("opacity", "1");
-      await expect.poll(() => coveredUp(page)).toBe("");
-      await expectMarksWhole(page, `training-${size.lang}-${key}`);
-      await snap(page, info, `training-${size.width}-${size.lang}-${key}`);
-      await pauseRoom(page, false);
-    }
+    // The match's own first orb comes as the facts said.
     await expect
-      .poll(() =>
-        page.evaluate(() => (window as any).__rooms.arena.orbs.length),
+      .poll(
+        () => page.evaluate(() => (window as any).__rooms.arena.orbs.length),
+        { timeout: 20_000 },
       )
       .toBe(1);
     // It lies at the top of the picture, where the line is: both are seen.
@@ -393,6 +397,85 @@ for (const step of [CURTAIN, DASH])
     await page.context().close();
   });
 
+const HEAL = at("heal");
+/** The green orb under the player's feet, as if they had walked there. */
+const takeTheOrb = (page: Page) =>
+  page.evaluate(() => {
+    const { arena } = (window as any).__rooms;
+    arena.lesson.waiting = false;
+    Object.assign(arena.players[0], {
+      x: arena.orbs[0].x,
+      y: arena.orbs[0].y,
+    });
+  });
+test("a thumb still hammering turns no page of the orbs' facts", async ({
+  browser,
+}) => {
+  const { page } = await phoneAt(browser, HEAL);
+  const next = page.locator("[data-facts-next]"),
+    first = page.locator(".tf-page").first();
+  await hammerWhenItShows(page, ".training-facts.is-on [data-facts-next]");
+  await takeTheOrb(page);
+  await untilFacts(page);
+  await expect
+    .poll(() => page.evaluate(() => (window as any).__hammered))
+    .toBe(4);
+  await expect(first).toHaveClass(/is-on/);
+  await page.waitForTimeout(700);
+  await next.tap();
+  await expect(first).not.toHaveClass(/is-on/);
+  await page.context().close();
+});
+
+test("Skip asks over the orbs' facts, goes back to them, and leaves", async ({
+  browser,
+}, info) => {
+  const { page } = await phoneAt(browser, HEAL);
+  await takeTheOrb(page);
+  await untilFacts(page);
+  const skip = page.locator("[data-training-skip]"),
+    ask = page.locator("[data-ui-confirm]");
+  await skip.tap();
+  await expect(ask).toBeVisible();
+  await snap(page, info, "training-facts-skip");
+  // Touched or not, it is the red of leaving: no blue tap mark over it.
+  await expect(skip).toHaveCSS(
+    "-webkit-tap-highlight-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await ask.locator("[data-ui-cancel]").tap();
+  await expect(ask).toHaveCount(0);
+  await expect(page.locator(".tf-page").first()).toHaveClass(/is-on/);
+  expect((await lesson(page))!.held).toBe(true);
+  await skip.tap();
+  await ask.locator("[data-ui-confirm-ok]").tap();
+  await expect(page.locator(".roster-room")).not.toHaveCount(0);
+  await expect(page.locator(".training-facts")).toHaveCount(0);
+  await page.context().close();
+});
+
+test("on a keyboard Space turns the orbs' facts, and nobody jumps for it", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await newPlayer(page, { from: HEAL });
+  await startTraining(page);
+  await untilStop(page, HEAL);
+  await takeTheOrb(page);
+  const look = async (fact: number) => {
+    await expect(page.locator(".tf-page.is-on")).toHaveCSS("opacity", "1");
+    expect(await factsProblems(page)).toBe("");
+    await snap(page, info, `training-keys-fact-${fact}`);
+  };
+  await readFacts(page, look, () => page.keyboard.press("Space"));
+  expect(
+    await page.evaluate(
+      () => (window as any).__rooms.arena.players[0].jumpUntil ?? 0,
+    ),
+  ).toBe(0);
+  await expect.poll(() => stepNow(page)).toBe(HEAL + 1);
+});
+
 /** How far the joystick's knob is seen to go to the right over one slide of
  *  the paw (CSS px), on pictures of the page: what the page says of a running
  *  animation isn't always what the browser draws. */
@@ -533,4 +616,26 @@ test("a controller plays it by its own buttons' names, and View asks to skip", a
   await expect
     .poll(() => stepNow(page), { timeout: 30_000 })
     .toBeGreaterThan(1);
+  await press(RT, false);
+
+  // The orbs' facts are turned with A.
+  await page.evaluate(
+    (step) => (window as any).__rooms.arena.lesson.begin(step),
+    HEAL,
+  );
+  await untilStop(page, HEAL);
+  await takeTheOrb(page);
+  await readFacts(
+    page,
+    async (fact) => {
+      if (fact) return;
+      await expect(page.locator("[data-facts-next] kbd")).toHaveText("A");
+      await snap(page, info, "training-pad-facts");
+    },
+    async () => {
+      await press(0, true);
+      await page.waitForTimeout(80);
+      await press(0, false);
+    },
+  );
 });

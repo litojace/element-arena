@@ -28,9 +28,10 @@ export class LessonBar {
   ) {
     this.root.className = "training-bar";
     this.root.innerHTML = `<div class="training-pips" role="img">${"<i></i>".repeat(total)}</div>${button(t("training.skip"), { size: "s", icon: "leave", attrs: { "data-training-skip": true } })}`;
-    this.root
-      .querySelector("[data-training-skip]")!
-      .addEventListener("click", onSkip);
+    const skip = this.root.querySelector("[data-training-skip]")!;
+    // (Red however it is touched: themes/poster/leave.css.)
+    skip.classList.add("is-leave");
+    skip.addEventListener("click", onSkip);
     host.append(this.root);
   }
   /** `pad`: a controller is in use, so Skip names its button. */

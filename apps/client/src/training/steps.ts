@@ -29,13 +29,10 @@ export interface GuideStep {
   runs?: boolean;
   /** A dash out of the ice: the stick first, then the button. */
   way?: WayLines;
-  /** Shown from the press to the next step, with nothing lit (an orb's: once
-   *  it is taken). */
+  /** Shown from the press to the next step, with nothing lit. */
   after?: MessageKey;
   /** A walk to an orb: shown while that lies there, with the way to it. */
   orb?: boolean;
-  /** Said after the line, one by one, each from this second of the step. */
-  then?: readonly { from: number; line: MessageKey }[];
   /** Whom the light follows on the court while it is dimmed. */
   watch?: "me" | "rival";
 }
@@ -139,7 +136,6 @@ const GUIDE: Record<TrainingStepId, GuideStep> = {
     idle: ORB_IDLE,
     runs: true,
     orb: true,
-    after: "training.heal.after",
   },
   charge: {
     control: { touch: STICK, keys: "" },
@@ -162,12 +158,6 @@ const GUIDE: Record<TrainingStepId, GuideStep> = {
     line: { touch: "training.finish", keys: "training.finish" },
     idle: { touch: "training.finish.idle", keys: "training.finish.idle" },
     runs: true,
-    // How the match's own orbs come, read before the first is there (8 s).
-    then: [
-      { from: 2.2, line: "training.finish.orbs" },
-      { from: 5.2, line: "training.finish.spots" },
-      { from: 10.6, line: "training.finish" },
-    ],
   },
 };
 

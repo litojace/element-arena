@@ -30,18 +30,23 @@ const lines: Lines<typeof training> = {
   "training.dash.idle.keys": "{dir}를 누르면 화살표 쪽으로 가요.",
   "training.heal.touch": "앗, 아파요! 초록 오브로 달려요!",
   "training.heal.keys": "앗, 아파요! {keys}로 초록 오브까지 가요!",
-  "training.heal.after":
-    "체력 {heal}% 회복! 1v1에선 오브가 {one}만 나와요. 먼저 잡는 사람이 임자!",
+  "training.facts.kicker": "알아 두면 좋아요",
+  "training.facts.heal.title": "체력 {heal}% 회복!",
+  "training.facts.heal.text":
+    "초록 오브는 체력을 채워 줘요. 체력이 적으면 얼른 달려가요!",
+  "training.facts.one.title": "오브는 딱 하나!",
+  "training.facts.one.text":
+    "1v1에선 오브가 한 번에 하나만 나와요. 먼저 가는 사람이 임자!",
+  "training.facts.when.title": "첫 오브는 {first}초에!",
+  "training.facts.when.text":
+    "그다음은 {every}초마다 하나씩. 초록 다음 금색, 위 다음 아래예요.",
+  "training.facts.seconds": "{n}초",
   "training.charge": "금색 오브는 궁극기를 채워요! 얼른 주워요!",
   "training.orb.keys.idle": "{keys}를 눌러 빛 속으로 걸어가요.",
   "training.ultimate.touch": "궁극기가 가득 찼어요! 톡 눌러 밤 폭풍을!",
   "training.ultimate.keys": "궁극기가 가득 찼어요! {key}로 밤 폭풍을!",
   "training.finish": "이제 혼자서! 배운 걸 다 써 봐요!",
   "training.finish.idle": "기본 공격을 꾹 눌러요. 조준은 알아서 돼요.",
-  "training.finish.orbs":
-    "첫 오브는 {first}초에, 그다음은 {every}초마다 하나씩 나와요.",
-  "training.finish.spots": "초록 다음 금색, 위 다음 아래. 먼저 가서 차지해요!",
-  "training.one": "하나",
   "training.idle.touch": "금색 고리 안의 버튼을 눌러요.",
   "training.idle.keys": "{key}를 누르면 계속돼요.",
   "training.letGo": "이제 손을 떼요!",

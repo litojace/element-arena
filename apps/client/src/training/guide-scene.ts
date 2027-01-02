@@ -69,8 +69,7 @@ export function sceneOf(run: Progress, stopped: boolean): Shown | undefined {
     on = hands(),
     went = run.pressed === index && !waiting;
   const orbLies = !!state!.training!.spot?.orb;
-  if (step.after && (step.orb ? state!.training!.healed : went))
-    return lineAlone(index, step, step.after);
+  if (step.after && went) return lineAlone(index, step, step.after);
   if (step.orb && !orbLies) return undefined;
   const goesOn = !!step.stays && went;
   const comes = !!step.before && run.stoppedFor !== index && !waiting;
@@ -84,7 +83,7 @@ export function sceneOf(run: Progress, stopped: boolean): Shown | undefined {
       ? step.idle[on]
       : undefined;
   const walked = step.runs && !waits && hasWalked(run);
-  const lineKey = comes ? step.before! : (lineThen(step, run) ?? step.line[on]);
+  const lineKey = comes ? step.before! : step.line[on];
   const lit = !comes && !(walked && !idle),
     where = step.control?.[shownControls()];
   return {
@@ -175,6 +174,3 @@ function begin(run: Progress, step: number) {
 }
 const hasWalked = ({ begun }: Progress) =>
   !!local && !!begun && Math.hypot(local.x - begun.x, local.y - begun.y) > 60;
-/** Which of the step's later lines it has come to. */
-const lineThen = ({ then = [] }: GuideStep, { begun }: Progress) =>
-  begun && then.filter((t) => state!.time - begun.time >= t.from).at(-1)?.line;

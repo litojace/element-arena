@@ -154,23 +154,21 @@ hazards). Of the 18, Glacelle's Frost Bloom teaches dodging best:
   with no direction at all, leaves the circle from its middle. The room stops
   with 0.3 s left.
 
-| #   | Step                                        | Time                | English (touch)                                                   | Tiếng Việt                                             |
-| --- | ------------------------------------------- | ------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ |
-| 1   | `move`: a gold light to the left            | runs                | Slide your thumb here. Walk to the gold light!                    | Trượt ngón cái ở đây. Đi tới vùng sáng vàng nha!       |
-| 2   | `attack`: Glacelle walks in                 | stops until pressed | Hold this button! Throw lots of fire!                             | Giữ nút này! Ném thật nhiều lửa!                       |
-| 3   | `coals`: Hot Coals                          | stops               | Tap! Heat the floor under Glacelle!                               | Chạm! Làm nóng sàn dưới chân Glacelle!                 |
-| 4   | `mortar`: Chestnut Mortar, on the hot floor | stops               | Now tap! Chestnuts hit harder on hot coals!                       | Giờ chạm! Hạt dẻ trên than nóng đánh đau hơn!          |
-| 5   | `curtain`: an ice shard is in the air       | stops               | Ice shot coming! Tap for a wall of fire!                          | Băng bay tới kìa! Chạm để dựng tường lửa!              |
-|     | the curtain burns                           | runs                | The wall of fire stops every shot!                                | Tường lửa chặn hết đạn băng luôn!                      |
-| 6   | `dash`: Frost Bloom under you, 0.3 s left   | stops               | The ice is about to freeze you! Slide along the arrow, then dash! | Băng sắp đóng cứng bạn rồi! Kéo theo mũi tên rồi lướt! |
-|     | the joystick is held that way               | stops               | Keep holding! Now tap Dash!                                       | Giữ nguyên nha! Giờ chạm Lướt!                         |
-| 7   | `heal`: one hit, then the green orb         | stops               | Ouch! Run to the green orb!                                       | Ui, mất máu rồi! Chạy tới ngọc xanh!                   |
-|     | it is taken                                 | runs                | 25% health back! In 1v1 only ONE orb comes: be first!             | Hồi 25% máu! 1v1 chỉ có MỘT ngọc, ai nhanh thì được!   |
-| 8   | `charge`: the gold orb at the other spot    | runs                | Gold charges your ultimate! Go grab it!                           | Ngọc vàng nạp tuyệt chiêu! Lấy luôn đi!                |
-| 9   | `ultimate`: the gold orb has filled it      | stops               | Your ultimate is full! Tap for a chestnut storm!                  | Tuyệt chiêu đầy rồi! Chạm để gọi bão hạt dẻ!           |
-| 10  | `finish`: nothing lit                       | runs                | Your turn! Use everything you know!                               | Tới lượt bạn! Xài hết chiêu vừa học nha!               |
-|     | 2.2 s later                                 | runs                | The first orb comes at 8 s, then one every 18 s.                  | Ngọc đầu tiên ra ở giây 8, rồi cứ 18 giây một ngọc.    |
-|     | 5.2 s: then back to "Your turn!"            | runs                | Green, then gold. Up, then down. Get there first!                 | Xanh rồi vàng, lúc trên lúc dưới: canh chỗ mà giành!   |
+| #   | Step                                        | Time                | English (touch)                                                   | Tiếng Việt                                              |
+| --- | ------------------------------------------- | ------------------- | ----------------------------------------------------------------- | ------------------------------------------------------- |
+| 1   | `move`: a gold light to the left            | runs                | Slide your thumb here. Walk to the gold light!                    | Trượt ngón cái ở đây. Đi tới vùng sáng vàng nha!        |
+| 2   | `attack`: Glacelle walks in                 | stops until pressed | Hold this button! Throw lots of fire!                             | Giữ nút này! Ném thật nhiều lửa!                        |
+| 3   | `coals`: Hot Coals                          | stops               | Tap! Heat the floor under Glacelle!                               | Chạm! Làm nóng sàn dưới chân Glacelle!                  |
+| 4   | `mortar`: Chestnut Mortar, on the hot floor | stops               | Now tap! Chestnuts hit harder on hot coals!                       | Giờ chạm! Hạt dẻ trên than nóng đánh đau hơn!           |
+| 5   | `curtain`: an ice shard is in the air       | stops               | Ice shot coming! Tap for a wall of fire!                          | Băng bay tới kìa! Chạm để dựng tường lửa!               |
+|     | the curtain burns                           | runs                | The wall of fire stops every shot!                                | Tường lửa chặn hết đạn băng luôn!                       |
+| 6   | `dash`: Frost Bloom under you, 0.3 s left   | stops               | The ice is about to freeze you! Slide along the arrow, then dash! | Băng sắp đóng cứng bạn rồi! Kéo theo mũi tên rồi lướt!  |
+|     | the joystick is held that way               | stops               | Keep holding! Now tap Dash!                                       | Giữ nguyên nha! Giờ chạm Lướt!                          |
+| 7   | `heal`: one hit, then the green orb         | stops               | Ouch! Run to the green orb!                                       | Ui, mất máu rồi! Chạy tới ngọc xanh!                    |
+|     | it is taken: three pages, read with Next    | stops               | 25% health back! / Only one orb! / First orb at 8 seconds         | Hồi 25% máu! / Chỉ có một ngọc! / Ngọc đầu tiên: giây 8 |
+| 8   | `charge`: the gold orb at the other spot    | runs                | Gold charges your ultimate! Go grab it!                           | Ngọc vàng nạp tuyệt chiêu! Lấy luôn đi!                 |
+| 9   | `ultimate`: the gold orb has filled it      | stops               | Your ultimate is full! Tap for a chestnut storm!                  | Tuyệt chiêu đầy rồi! Chạm để gọi bão hạt dẻ!            |
+| 10  | `finish`: nothing lit                       | runs                | Your turn! Use everything you know!                               | Tới lượt bạn! Xài hết chiêu vừa học nha!                |
 
 Coals come before the Mortar because that is her combo: toast, then chestnut.
 On keys and controllers the line names the player's own key ("Press E!").
@@ -206,11 +204,17 @@ How to play has it.
   The step's marks fade where an orb lies under them.
   The line under them goes below the orb, or away where a fighter's name is
   (`training/line-place.ts`).
-- **One orb at a time in a duel** is said in so many words (the owner: a 1v1
-  has just one). In `finish` the orbs come by the real rule, the first at
-  `RULES.orbFirstPvp`, so the line is seen to be true. Every number in the
-  lines is read from `RULES`. How to play says the same, and what 2v2 and
-  free-for-all do.
+- **What to know of orbs is a panel, not a passing line** (owner, 2 Jan 2027:
+  it matters too much to be missed; `training/orb-facts.ts`). Once the green
+  orb has healed, time stops, the match is dimmed, and three pages are read
+  with Next (a tap, Enter or Space, a controller's A): what the green orb
+  gives back; that a 1v1 has just one orb at a time; when the first comes,
+  how often the next, and that color and place take turns. Skip stays in
+  reach over it, and a thumb still hammering Attack turns no page. The
+  pictures are drawn behind the loading. Every number and orb in them is read
+  from `RULES` (`training/orb-rules.ts`), and in `finish` the orbs come by the
+  real rule, the first at `RULES.orbFirstPvp`, so what was read is seen to be
+  true. How to play says the same, and what 2v2 and free-for-all do.
 - **Nobody loses.** The player's health has a floor; Glacelle can't be beaten
   before `finish`, where she starts with full health again, and has her own
   script, not a bot level.
@@ -231,7 +235,7 @@ regeneration counts, and an input that isn't the awaited one is answered and
 dropped. The first input that holds the awaited action starts time again and
 is played as it is. No other room has the code: the base `Arena` knows nothing
 of it, the client can't ask for a stop (only hold its own training while the
-skip question is open), and the room has one seat, no code to join and no
+skip question or the orbs' facts are open), and the room has one seat, no code to join and no
 watchers.
 
 On the phone the battle's picture holds still with it, the real control stays

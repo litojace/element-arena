@@ -31,18 +31,22 @@ const lines: Lines<typeof training> = {
   "training.dash.idle.keys": "{dir} を押すと矢印の方へ行けるよ。",
   "training.heal.touch": "いたっ！緑のオーブへ走ろう！",
   "training.heal.keys": "いたっ！{keys} で緑のオーブへ！",
-  "training.heal.after":
-    "HPが{heal}%回復！1v1で出るオーブは{one}だけ。早い者勝ち！",
+  "training.facts.kicker": "おぼえておこう",
+  "training.facts.heal.title": "HPが{heal}%回復！",
+  "training.facts.heal.text":
+    "緑のオーブはHPを回復するよ。ピンチのときは取りに走ろう！",
+  "training.facts.one.title": "オーブは1つだけ！",
+  "training.facts.one.text": "1v1で出るオーブは1回に1つ。先に着いた人のもの！",
+  "training.facts.when.title": "最初のオーブは{first}秒",
+  "training.facts.when.text":
+    "そのあとは{every}秒ごとに1つ。緑のつぎは金、上のつぎは下だよ。",
+  "training.facts.seconds": "{n}秒",
   "training.charge": "金のオーブで必殺技がたまる！取りに行こう！",
   "training.orb.keys.idle": "{keys} を押して光の中へ歩いてね。",
   "training.ultimate.touch": "必殺技が満タン！タップで栗の嵐だ！",
   "training.ultimate.keys": "必殺技が満タン！{key} で栗の嵐だ！",
   "training.finish": "きみの番！覚えた技を全部使おう！",
   "training.finish.idle": "通常攻撃を長押ししてね。狙いは自動だよ。",
-  "training.finish.orbs":
-    "最初のオーブは{first}秒、そのあとは{every}秒ごとに1つ。",
-  "training.finish.spots": "緑のつぎは金、上のつぎは下。先回りして取ろう！",
-  "training.one": "1つ",
   "training.idle.touch": "金色の輪のボタンをタップしてね。",
   "training.idle.keys": "{key} を押すと続くよ。",
   "training.letGo": "はなして！",

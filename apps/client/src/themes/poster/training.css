@@ -271,12 +271,6 @@
   font-weight: 800;
   line-height: 1.25;
 }
-/* The one word a line hangs on stands out by its size. */
-:root[data-ui="poster"] .tg-words p b {
-  font-size: 1.35em;
-  font-weight: 900;
-  line-height: 1;
-}
 :root[data-ui="poster"] .tg-words small {
   display: block;
   margin-top: 6px;
@@ -346,17 +340,14 @@
   position: relative;
   min-height: 32px;
   padding-block: 4px;
-  background: var(--hot-fill);
-  color: #fff;
+  /* (A phone's blue tap mark turned its red violet.) */
+  -webkit-tap-highlight-color: transparent;
 }
 /* Small, so it doesn't call louder than the lesson; 44 px to the thumb. */
 :root[data-ui="poster"] .training-bar [data-training-skip]::after {
   content: "";
   position: absolute;
   inset: -8px -10px;
-}
-:root[data-ui="poster"] .training-bar [data-training-skip] svg {
-  color: #fff;
 }
 :root[data-ui="poster"] .training-bar [data-training-skip] kbd {
   margin-left: 6px;

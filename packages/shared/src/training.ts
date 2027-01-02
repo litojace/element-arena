@@ -11,6 +11,9 @@ import type { Input, Orb, Vec } from "./index.js";
 /** The fighter every new player learns with, and who they learn against. */
 export const TRAINING_FIGHTER = "pyranda";
 export const TRAINING_RIVAL = "glacelle";
+/** The one hit before the green orb leaves the player this share of their
+ *  health, never less. */
+export const TRAINING_HURT_TO = 0.6;
 /** Coins for a training played to its end, once per account. */
 export const TRAINING_REWARD = 100;
 

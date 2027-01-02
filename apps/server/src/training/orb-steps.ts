@@ -2,6 +2,7 @@ import {
   CHARACTERS,
   fullHealthOf,
   RULES,
+  TRAINING_HURT_TO,
   TRAINING_RIVAL,
   type Ability,
   type Orb,
@@ -17,8 +18,6 @@ import type { StepRules } from "./lesson.js";
  * where they come is the lesson's.
  */
 
-/** Her one hit leaves the player this share of their health, never less. */
-export const HURT_TO = 0.6;
 /** The ultimate's meter just before the gold orb, which fills it. */
 export const BEFORE_ORB = RULES.ultMax - RULES.orbEnergy;
 /** The light round an orb. */
@@ -29,8 +28,10 @@ const IN_SIGHT = 270;
 const STOOD_ON = 90;
 /** Down here the joystick and the buttons cover a phone's picture. */
 const THUMBS = { across: 200, down: 0 };
-/** What the orb did, and its line, are read this long. */
-const HEALED_FOR = 3;
+/** What the orb did is seen this long, beside the time its facts are read:
+ *  the player's device holds time for those (client training/orb-facts.ts),
+ *  and nobody waits here where it doesn't. */
+const HEALED_FOR = 1.6;
 /** Shots that miss: after this long the hit lands all the same. */
 const HIT_BY = 5;
 /** Between the hit and the orb; then the orb is seen before time stops. */
@@ -120,7 +121,7 @@ export const healStep: StepRules = {
   before: (l) => {
     if (l.orb.taken || l.orb.out) return;
     const { time } = l.arena;
-    const most = fullHealthOf(l.me, l.arena.mode, 2) * HURT_TO;
+    const most = fullHealthOf(l.me, l.arena.mode, 2) * TRAINING_HURT_TO;
     if (l.me.hp > most + 1) {
       if (l.age > HIT_BY) l.arena.damage(l.me, most, l.rival.id, HURTING_SHARD);
       else if (l.age > 0.6 && l.rivalNear() && l.seesPlayer())

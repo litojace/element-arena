@@ -1,7 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { TRAINING_STEPS, wayMove } from "../../packages/shared/src/training";
+import {
+  TRAINING_STEPS,
+  trainingAction,
+  wayMove,
+} from "../../packages/shared/src/training";
 import {
   controlOf,
   fingers,
@@ -12,6 +16,7 @@ import {
   newPlayer,
   orbStep,
   pressStep,
+  readFacts,
   startTraining,
   untilOrb,
   untilStop,
@@ -29,6 +34,8 @@ const STICK = "#mobile-controls .joystick";
 type Hand = Awaited<ReturnType<typeof fingers>>;
 /** A new player reads the line before they press (ms). */
 const READS = 1400;
+/** And a page of the orbs' facts, beside what the press itself takes (ms). */
+const READS_FACT = 1600;
 
 let saveSound: Awaited<ReturnType<typeof recordSound>>;
 /** Records the page as it is shown; the returned function writes the clip,
@@ -132,8 +139,11 @@ test("a new player's whole way in, by touch", async ({ page }) => {
     // (Long enough to see the paw slide the joystick.)
     await page.waitForTimeout(step === DASH ? READS * 2 : READS);
     if (step === DASH) await slideAndDash(page, hand);
-    else if (orbStep(step)) await walkToTheOrb(page, hand);
-    else await pressStep(page, hand, step);
+    else if (orbStep(step)) {
+      await walkToTheOrb(page, hand);
+      if (trainingAction(step))
+        await readFacts(page, () => page.waitForTimeout(READS_FACT));
+    } else await pressStep(page, hand, step);
   }
   // Everything she has just learned, then the basic attack to the end.
   for (const step of [2, 3, 4, 1]) {
