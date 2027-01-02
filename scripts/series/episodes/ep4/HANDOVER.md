@@ -178,6 +178,32 @@ Episode 2 has the tool: `film/traces.ts` (the list), `film/traces-of-shot.ts` an
 and its code are for episode 2's kitchen: share the check, and give the lake a list
 of its own. Run it before the first scene goes to the council.
 
+## Before filming: no action may be rushed
+
+The owner turned down episode 3's scenes 1 and 2 for it (1 Jan PT): "nói chung
+hành động của nhân vật bị làm khá là rush". Hold our plan, shot by shot, against
+the fixed questions 16 to 21 of `script-rules.md`. **Not done yet:**
+
+- **16, eyes:** they keep their light in every pose and from every side; each view
+  enlarged beside the approved look.
+- **17, time:** every action has its start, its doing and its settling, the seconds
+  written beside it, one action after the other. After a look, what is looked at is
+  seen for at least 0.5 s; a door that shuts takes more than 1 s. Every turn has its
+  between, or is hidden; never one step from front to profile.
+- **18, ways:** somebody who hasn't read the script can say where each one comes
+  from and goes to, with the sound off.
+- **19, hinges:** the door fits its frame and the lid its box, open and shut.
+- **20, places:** every change of place shows how we got there.
+- **21, the hook:** no dead second from the first blow to the first word.
+
+What doesn't fit goes out of the film, not faster. The cut adds up to 171.5 s, and
+173.7 s with the longer end cards: about 5 s are left to 179.0. If the plan needs
+more, send the story room the numbers; they choose what goes.
+
+Look first at 4 (a slip, a whole turn with the box and a stand between 0.55 and
+1.8 s, turned in four steps of 90 degrees with nothing between them) and at the
+shots of 2 s or less.
+
 ## Directions in the spoken lines
 
 The owner's rule (1 Jan PT): a direction in a line is true for the one who speaks
@@ -220,6 +246,6 @@ been in a shot or in motion yet. If one looks wrong there, send the desk the sho
 
 Wait for the lead. Bring the sound files. First episode 3's mends and the solid models, then the Fireside Knit and the other points under "New while
 it rests". Then, in the new way: a moving draft of the whole cut from
-these clips, and its scenes one by one. Before that, draw the shots under
+these clips, and its scenes one by one. Before that, hold the plan against the questions on rushed actions and draw the shots under
 "Changed, not drawn since" and the five that weren't looked at, one run at a
 time, then the jumps again.
