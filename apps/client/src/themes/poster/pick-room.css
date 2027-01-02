@@ -538,7 +538,7 @@
   --rr: var(--r-legendary);
 }
 :root[data-ui="poster"] .pr-pet[data-rarity="mythical"] {
-  --rr: var(--r-mythical);
+  --rr: var(--r-mythic);
 }
 :root[data-ui="poster"] .pr-pet-face {
   display: block;

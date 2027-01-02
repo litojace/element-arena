@@ -1,7 +1,7 @@
 /**
  * The coin packs' App Store review screenshot (docs/coin-packs-owner-steps.md:
  * App Store Connect asks for one with each In-App Purchase): the real Shop,
- * its Coins tab, in English, at the two iPhone sizes App Store Connect takes.
+ * the coin packs' window over the Lobby, in English, at the two iPhone sizes App Store Connect takes.
  * One picture serves all five packs: it shows them all. The packs are on sale
  * in the visual harness only, at the approved US prices (coin-fakes.ts), with
  * the Terms published as on the day; nothing here reaches the game server or
@@ -10,7 +10,7 @@
  *   PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome \
  *     npx playwright test --config scripts/coin-packs/playwright.config.ts --trace off
  *
- * Writes docs/coin-packs/iap-review/coins-iap-<width>x<height>.png: RGB, no
+ * Writes docs/coin-packs/iap-review/coins-iap-plus-<width>x<height>.png: RGB, no
  * alpha, as App Store Connect asks.
  */
 import { expect, test } from "@playwright/test";
@@ -29,7 +29,7 @@ import {
 import { player } from "../app-store/scenes";
 
 for (const size of REVIEW_SIZES)
-  test(`the Coins tab for App Store review at ${pixels(size)}`, async ({
+  test(`the coin packs for App Store review at ${pixels(size)}`, async ({
     browser,
   }) => {
     const page = await reviewPhone(browser, size);
@@ -40,8 +40,7 @@ for (const size of REVIEW_SIZES)
       await shopServer(page, { balance: 2340 });
       await openLobby(page);
       await setReviewInsets(page, size);
-      await page.click('.lobby-rail [data-lobby-action="shop"]');
-      await page.click('.fit-room [data-ui-section="coins"]');
+      await page.click("#account-coins-add");
       // Every pack with its price: what the reviewer is asked to look for.
       const packs = page.locator(".coin-pack");
       await expect(packs).toHaveCount(COIN_PACKS.length);
@@ -50,7 +49,7 @@ for (const size of REVIEW_SIZES)
       await saveReviewPicture(
         page,
         size,
-        `docs/coin-packs/iap-review/coins-iap-${pixels(size)}.png`,
+        `docs/coin-packs/iap-review/coins-iap-plus-${pixels(size)}.png`,
       );
     } finally {
       await page.context().close();
