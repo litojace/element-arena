@@ -1,5 +1,4 @@
 import type Phaser from "phaser";
-import { battleCurves } from "../battle-curves";
 
 const ADD = 1; // ADD
 
@@ -12,11 +11,13 @@ export type Band = {
   glowDepth: number;
   softDepth: number;
 };
+/** Makes an empty layer. */
+type NewLayer = () => Phaser.GameObjects.Graphics;
 /** A band's layers, to be put at a depth (putBand). */
-export const bandOf = (scene: Phaser.Scene): Band => ({
-  solid: battleCurves(scene.add.graphics()),
-  g: battleCurves(scene.add.graphics()).setBlendMode(ADD),
-  sparks: battleCurves(scene.add.graphics()).setBlendMode(ADD),
+export const bandOf = (layer: NewLayer): Band => ({
+  solid: layer(),
+  g: layer().setBlendMode(ADD),
+  sparks: layer().setBlendMode(ADD),
   glowDepth: 0,
   softDepth: 0,
 });
@@ -38,26 +39,27 @@ const MOST_ROWS = 3;
  * each put behind one row of it for a frame (see Fx.atShot). */
 export class ShotBands {
   readonly all: readonly Band[];
+  /** By the depth of the row each is behind. */
   private readonly rows = new Map<number, Band>();
 
-  constructor(scene: Phaser.Scene) {
-    this.all = Array.from({ length: MOST_ROWS }, () => bandOf(scene));
+  constructor(layer: NewLayer) {
+    this.all = Array.from({ length: MOST_ROWS }, () => bandOf(layer));
   }
   /** A new frame: no shot is behind anything yet. */
   clear() {
     this.rows.clear();
   }
-  /** The band just behind a row of what stands, which lies at `depthOf(row)`. */
-  behind(row: number, depthOf: (row: number) => number, step: number): Band {
-    const mine = this.rows.get(row);
+  /** The band just behind a row of what stands, which lies at `depth`. */
+  behind(depth: number, step: number): Band {
+    const mine = this.rows.get(depth);
     if (mine) return mine;
     const free = this.all[this.rows.size],
       furthest = Math.min(...this.rows.keys());
-    if (!free && furthest < row) return this.rows.get(furthest)!;
+    if (!free && furthest < depth) return this.rows.get(furthest)!;
     const band = free ?? this.rows.get(furthest)!;
     // Moved further back, it keeps what was drawn on it.
     if (!free) this.rows.delete(furthest);
-    this.rows.set(row, putBand(band, depthOf(row) - step, step / 10));
+    this.rows.set(depth, putBand(band, depth - step, step / 10));
     return band;
   }
 }

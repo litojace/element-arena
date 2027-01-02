@@ -3,19 +3,20 @@
  * "Skill over skill"): a nut in the air over ice cast after it, a shot over a
  * puddle, shots past a wall of fire on both of its sides, and a lance thrown
  * through a garden. Writes
- * OUT/<scene>/0000.png on; SCENES=<name,…> films some of them.
+ * OUT/<scene>/0000.png on; SCENES=<name,…> films some of them, COURT=<id>
+ * with AT=<x,y> on another court.
  */
 import { test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import type { CharacterId } from "@arena/shared";
+import type { ArenaId, CharacterId } from "@arena/shared";
 import { FPS, moveOf, openMatch, seat, step, type Seat } from "./stage";
 
 const OUT = resolve(process.env.OUT ?? "order-film");
 /** A court, and where on it the first of them stands: no block near, and none
  * whose front edge lies between a shot and the wall. */
-const COURT = "frostbite-lake",
-  AT = [240, 460];
+const COURT = (process.env.COURT ?? "frostbite-lake") as ArenaId,
+  AT = (process.env.AT ?? "240,460").split(",").map(Number);
 
 /** A move, by who casts it, when (s) and at which spot from the first one. */
 interface Cast {
@@ -83,6 +84,20 @@ const SCENES: Record<string, Scene> = {
       { by: "Halcyra", move: "pinning-quill", at: 1, aim: [240, 35] },
     ],
     seconds: 2.2,
+  },
+  // Both are theirs (a curtain burns up the other side's shots), and it comes
+  // at you: its light has to be enough to dodge it by.
+  "enemy-shot-behind-a-wall": {
+    seats: [
+      { id: "me", champion: "lumoth", dx: 240, dy: -75 },
+      { id: "Pyranda", champion: "pyranda", dx: 0, dy: -130, team: 1 },
+      { id: "Voltkit", champion: "voltkit", dx: -130, dy: -75, team: 1 },
+    ],
+    casts: [
+      { by: "Pyranda", move: "ember-curtain", at: 0, aim: [0, 0] },
+      { by: "Voltkit", move: "static-lance", at: 1, aim: [240, -75] },
+    ],
+    seconds: 1.8,
   },
   "lance-across-the-garden": throughTheGarden([-20, 0], [330, 0]),
   "lance-down-the-garden": throughTheGarden([150, -150], [230, 90]),

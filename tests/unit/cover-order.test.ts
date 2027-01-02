@@ -189,6 +189,19 @@ describe("a move by where it happens", () => {
     );
     expect(fx.standDepth(MIDDLE.y)).toBeLessThan(fighterDepth(FRONT));
   });
+  it("parts what stands just behind its front edge from what stands just in front", () => {
+    // One row of standing things has the edge in its middle.
+    for (const order of [
+      [FRONT + 2, FRONT - 6],
+      [FRONT - 6, FRONT + 2],
+    ]) {
+      const { fx } = stage();
+      for (const y of order) {
+        const over = depthOf(fx.standOnFloor(y)) > fighterDepth(FRONT);
+        expect(over, `at ${y} of ${order}`).toBe(y > FRONT);
+      }
+    }
+  });
   it("never lends the layer of what stands behind the block", () => {
     const { fx } = stage();
     for (let y = FRONT - 24; y < FRONT; y++) fx.stand(y);

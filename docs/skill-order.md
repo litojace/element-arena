@@ -25,7 +25,8 @@ Three things break this order on purpose:
 - **A shot passes over every fighter,** also one who stands nearer: it must be
   seen when it reaches someone.
 - **A shot behind a skill's wall shows its light through it,** or nobody could
-  dodge what comes from behind a curtain or a cage.
+  dodge what comes from behind a curtain or a cage. Coming out, its head shows
+  first, and its tail stays behind the wall.
 - **A warning is never lost:** solid ground a move lays down (ice, turf, a
   pool: `fx.ground`) lies under every warning's edge (`fx.floorSolid`),
   whichever came first.
@@ -37,8 +38,13 @@ The raid bosses' attacks are drawn by the same engine: all seven bosses'
 (`boss-skills/kit/stage.ts`) put marks on the floor's layers and sort every
 picture by its ground point and height. They have no table, since a boss's pose
 decides most of them, and a low shot passes over what a boss stands on the
-floor, so that raiders see their shots land. A Spire captain that borrows an
-attack keeps its first drawing (`*-attack-fx.ts`), which lies over everyone.
+floor, so that raiders see their shots land.
+
+**The one drawing outside the order: an attack a Spire captain borrows.** The
+bosses' new attacks are drawn from the boss's own body, which isn't there on a
+captain's floor, so the captain keeps the attack's first drawing
+(`*-attack-fx.ts`, chosen by `drawnAnew` in `boss-skills/switch.ts`). That one
+knows no ground point or height, and lies over everyone.
 
 ## Every move
 

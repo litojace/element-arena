@@ -248,6 +248,8 @@ const STAND_ROWS = {
   first: Math.round(-STAND_PAST / STAND_STEP),
   last: Math.round((RULES.height + STAND_PAST) / STAND_STEP),
 };
+/** The front edges of a court's blocks, at most: each can cut a row in two. */
+const MOST_EDGES = 8;
 /** The first row that is all in front of a block's front edge. */
 const rowPast = (front: number) =>
   Math.ceil((front + STAND_STEP / 2) / STAND_STEP) * STAND_STEP;
@@ -307,6 +309,8 @@ export class Fx {
   private usedBroad = 0;
   /** Layers for things standing among the fighters, one a row (see stand). */
   private readonly stands: Phaser.GameObjects.Graphics[];
+  /** One more for each block's front edge, by its place in `edges` (layerOf). */
+  private readonly behindEdge: Phaser.GameObjects.Graphics[];
   /** Those drawn on this frame. */
   private readonly standing = new Set<Phaser.GameObjects.Graphics>();
   /** Soft normal-blend sprites: flame bodies, smoke, dust. */
@@ -374,6 +378,7 @@ export class Fx {
       { length: STAND_ROWS.last - STAND_ROWS.first + 1 },
       () => battleCurves(scene.add.graphics()),
     );
+    this.behindEdge = Array.from({ length: MOST_EDGES }, this.newLayer);
     this.top = {
       solid: battleCurves(scene.add.graphics()).setDepth(3.6),
       sparks: battleCurves(scene.add.graphics())
@@ -383,7 +388,7 @@ export class Fx {
       glowDepth: 4.4,
       softDepth: 3.55,
     };
-    this.shotBands = new ShotBands(scene);
+    this.shotBands = new ShotBands(this.newLayer);
     this.current = this.top;
     const ev = scene.events;
     ev.on(PRE_UPDATE, this.begin, this);
@@ -464,6 +469,8 @@ export class Fx {
     this.edges = [...new Set(covers.map(frontOf))].sort((a, b) => a - b);
   }
 
+  private newLayer = () => battleCurves(this.scene.add.graphics());
+
   /** Where each fighter is drawn, by id: the scene's own map, read live. */
   private drawnAt: ReadonlyMap<string, Drawn> = new Map();
   /** Who this screen must not show: enemies in stealth, read live. */
@@ -542,7 +549,7 @@ export class Fx {
     let band = this.bands.get(edge);
     if (!band) {
       // Above every fighter in the band, below the block that closes it.
-      band = putBand(bandOf(this.scene), this.depthOf(edge), 1e-6);
+      band = putBand(bandOf(this.newLayer), this.depthOf(edge), 1e-6);
       this.bands.set(edge, band);
     }
     this.current = band;
@@ -566,8 +573,7 @@ export class Fx {
       return hidden?.share ?? 0;
     }
     this.current = this.shotBands.behind(
-      standRow(hidden.line),
-      (row) => this.rowDepth(row * STAND_STEP),
+      this.rowDepth(hidden.line),
       UNDER_STAND,
     );
     return hidden.share;
@@ -646,8 +652,18 @@ export class Fx {
   standOnFloor(y: number) {
     return this.rowLayer(y);
   }
+  /**
+   * The layer of a row. Where a block's front edge cuts through one, what is
+   * behind the edge has a layer of its own: one can't be both over the block
+   * and under it.
+   */
+  private layerOf(y: number) {
+    const row = standRow(y),
+      cut = this.edges.findIndex((edge) => edge > y && standRow(edge) === row);
+    return this.behindEdge[cut] ?? this.stands[row - STAND_ROWS.first]!;
+  }
   private rowLayer(y: number) {
-    const layer = this.stands[standRow(y) - STAND_ROWS.first];
+    const layer = this.layerOf(y);
     if (this.standing.has(layer)) return layer;
     this.standing.add(layer);
     return layer.setDepth(this.rowDepth(y));
@@ -779,6 +795,7 @@ export class Fx {
       ...[this.markLayer, this.ground, this.floor, this.floorSolid],
       ...this.allBands.flatMap((band) => [band.g, band.solid, band.sparks]),
       ...this.stands,
+      ...this.behindEdge,
     ];
   }
 
