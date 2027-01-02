@@ -56,6 +56,9 @@ export function loadRigTextures(scene: Phaser.Scene, assets: RigAsset[]) {
       else scene.load.svg(a.key, a.url, { width, height });
     }
 }
+/** From this many texture px an art unit, a raster is known to be finer than
+ *  its art; under it, for its art's own size with a rounded pixel. */
+export const FINER_FROM = 1.1;
 /**
  * How much bigger than its art a rig texture was rasterized: 1 for a
  * battle's textures (their art's width give or take a rounded pixel) and
@@ -64,7 +67,7 @@ export function loadRigTextures(scene: Phaser.Scene, assets: RigAsset[]) {
 export function textureResolution(key: string, sourceWidth: number) {
   const art = artWidths.get(key);
   const r = art ? sourceWidth / art : 1;
-  return r < 1.1 ? 1 : r;
+  return r < FINER_FROM ? 1 : r;
 }
 /**
  * A rig image is its art's size (and so is its origin), whatever its raster,

@@ -39,6 +39,7 @@ import { addCanvasTexture } from "../canvas-texture";
 import { artWidths, type RigAsset } from "./assets";
 import type { SheetCell } from "./part-sheet";
 import {
+  FINER_FROM,
   keepMirroredInPlace,
   setResolution,
   sizedRigSvg,
@@ -172,8 +173,9 @@ async function decoded(url: string) {
   return image;
 }
 
-/** Under this many texture px an art unit, textureResolution reads 1. */
-const LEAST_RESOLUTION = 1.1;
+/** The fewest texture px an art unit a part is drawn from: clear of where its
+ *  size is no longer known, or a rounding error drew it a tenth too big. */
+const LEAST_RESOLUTION = FINER_FROM * 1.01;
 /** `share`, or the least a part may be drawn from and still know its size. */
 const atLeast = (key: string, { width }: PaintedPart, share: number) =>
   Math.min(

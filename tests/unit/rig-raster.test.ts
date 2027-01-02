@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { artWidths } from "../../apps/client/src/animation/assets";
 import { keepRigPartsAsPixels } from "../../apps/client/src/animation/rig-raster";
+import { textureResolution } from "../../apps/client/src/animation/rig-textures";
 
 // A stage drawn by Phaser's canvas renderer (shop-preview.ts) must not draw
 // its rig parts from SVG images: a 2D canvas renders an SVG image's vectors
@@ -238,10 +239,10 @@ describe("a canvas-drawn stage keeps its rig parts as pixels", () => {
     pixels.setShare(KEY, 0.01);
     // (The art is 60 wide: under 1.1 px a unit a texture's resolution
     // reads as 1, and the part would be drawn at the wrong size.)
-    expect(t.source[0].width).toBeCloseTo(66);
+    expect(t.source[0].width).toBeGreaterThan(66);
     await flush();
     page.emit("visibilitychange");
-    expect(t.source[0].width).toBeCloseTo(66);
+    expect(t.source[0].width).toBeGreaterThan(66);
   });
 
   it("lets a removed part's pixels go, and everything when the scene ends", async () => {
@@ -268,7 +269,7 @@ describe("a canvas-drawn stage keeps its rig parts as pixels", () => {
   describe("a part from a sheet of many (a comic's)", () => {
     const cell = { x: 10, y: 20, width: 120, height: 90 };
     /** A stage one is added to, and its texture. */
-    const withPart = () => {
+    const withPart = (from = cell) => {
       const made = stage();
       let t!: ReturnType<typeof texture>;
       Object.assign(made.textures, {
@@ -276,7 +277,7 @@ describe("a canvas-drawn stage keeps its rig parts as pixels", () => {
           (t = texture(canvas, canvas.width, canvas.height)),
       });
       const sheet = new FakeImage("sheet");
-      made.pixels.add(KEY, sheet as never, cell);
+      made.pixels.add(KEY, sheet as never, from);
       return { ...made, sheet, t };
     };
 
@@ -304,6 +305,28 @@ describe("a canvas-drawn stage keeps its rig parts as pixels", () => {
       expect(t.source[0].width).toBeCloseTo(72);
       pixels.setShare(KEY, 1);
       expect(t.source[0].image).toBe(bitmaps[1]);
+    });
+
+    it("still knows its size held and drawn at the least, whatever size it is", () => {
+      // A rounding error under that size drew the story's owl a tenth too big
+      // on one playing of a panel, and right on the next (2 Jan 2027).
+      const lost: string[] = [];
+      for (let art = 20; art < 90; art += 0.7)
+        for (const zoom of [3.1, 4, 5.8]) {
+          artWidths.set(KEY, art);
+          const width = Math.round(art * zoom);
+          const { pixels, t } = withPart({ ...cell, width });
+          const knows = (when: string) => {
+            const drawn = t.source[0].width;
+            if (textureResolution(KEY, drawn) !== drawn / art)
+              lost.push(`${art} at ${zoom}, ${when}`);
+          };
+          pixels.setShare(KEY, 0.01);
+          knows("drawn");
+          pixels.hold(KEY, 0.01);
+          knows("held");
+        }
+      expect(lost).toEqual([]);
     });
   });
 
