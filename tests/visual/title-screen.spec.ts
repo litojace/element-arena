@@ -147,31 +147,34 @@ for (const size of SIZES) {
       ).toBe(true);
       // Every corner control is a real touch target, and a tap on it hits
       // it, never the Start button underneath.
+      const tappable = async (selector: string, count: number) => {
+        const controls = page.locator(selector);
+        expect(await controls.count()).toBe(count);
+        for (const c of await controls.all()) {
+          const hit = poster
+            ? c
+            : c
+                .locator(".title-quick-icon")
+                .or(c.filter({ has: page.locator(".title-avatar") }));
+          const b = (await hit.first().boundingBox())!;
+          expect(b.height).toBeGreaterThanOrEqual(44);
+          expect(b.width).toBeGreaterThanOrEqual(44);
+          expect(
+            await c.evaluate((el) => {
+              const r = el.getBoundingClientRect();
+              const top = document.elementFromPoint(
+                r.x + r.width / 2,
+                r.y + Math.min(r.height / 2, 22),
+              );
+              return !!top && el.contains(top);
+            }),
+          ).toBe(true);
+        }
+      };
+      // The open menu lies over the language field: the corners first.
+      await tappable("#title-switch, #gate-language", 2);
       if (poster) await page.locator(".quick-menu-trigger").click();
-      const corners = page.locator(
-        "#title-switch, #gate-language, [data-gate-quick]",
-      );
-      expect(await corners.count()).toBe(6);
-      for (const c of await corners.all()) {
-        const hit = poster
-          ? c
-          : c
-              .locator(".title-quick-icon")
-              .or(c.filter({ has: page.locator(".title-avatar") }));
-        const b = (await hit.first().boundingBox())!;
-        expect(b.height).toBeGreaterThanOrEqual(44);
-        expect(b.width).toBeGreaterThanOrEqual(44);
-        expect(
-          await c.evaluate((el) => {
-            const r = el.getBoundingClientRect();
-            const top = document.elementFromPoint(
-              r.x + r.width / 2,
-              r.y + Math.min(r.height / 2, 22),
-            );
-            return !!top && el.contains(top);
-          }),
-        ).toBe(true);
-      }
+      await tappable("[data-gate-quick]", 4);
       // Each quick label reads on one line, at 10 px or more
       // (phone-fit.spec's floor).
       for (const q of await page.locator("[data-gate-quick]").all()) {
