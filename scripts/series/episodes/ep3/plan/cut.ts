@@ -12,7 +12,7 @@ const CUT = [
   ["1", shot(3.4, { "ep3-01-coilemur": 0.66 })],
   ["2", shot(1)],
   ["3", shot(3.7, { "ep3-n4-voltkit-made-it-1": 0.52 })],
-  ["3b", shot(5.72, { "ep3-02-pyranda-forty": 1.47 })],
+  ["3b", shot(5.42, { "ep3-02-pyranda-forty": 1.17 })],
   ["4", shot(3.1, { "ep3-02-pyranda-floors": 0.05 })],
   ["5", shot(4.5, { "ep3-n1-pyranda-follow": 0.15 })],
   ["6", shot(4.5, { "ep3-n2-voltkit-forty": 0.15 })],

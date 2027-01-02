@@ -11,7 +11,7 @@ only needed stretching keeps its own clock (`plan/pace.ts`).
 | Shot     | Was | Is  | What had no time                                                               |
 | -------- | --- | --- | ------------------------------------------------------------------------------ |
 | 3        | 2.0 | 3.7 | The joy settles, the turn has its start and end, the look, then to the door    |
-| 3b (new) | –   | 5.7 | The black doorway, nobody; ear tips, a beak, eyes, both mitts; gone; one heave |
+| 3b (new) | –   | 5.4 | The black doorway, nobody; ear tips, a beak, eyes, both mitts; gone; one heave |
 | 5        | 3.9 | 4.5 | Pyranda's turn from us to the stairs was one step: now head, shoulders, tail   |
 | 7        | 2.3 | 3.2 | The look at its own knees after the line                                       |
 | 8        | 1.1 | 2.8 | Scooting aside, the walk to the leaf, the push, the swing, the click           |
@@ -42,5 +42,5 @@ recordings are kept.
 
 ## Too long still
 
-The film may take 179.9 s and takes 182.8: 2.9 s too long. No action was shaved
+The film may take 179.9 s and takes 182.5: 2.6 s too long. No action was shaved
 for it. What goes is chosen when the moving draft has been watched.

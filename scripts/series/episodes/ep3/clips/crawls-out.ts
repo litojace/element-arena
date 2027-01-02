@@ -11,37 +11,39 @@ import { bump, clamp, ease, mix } from "../../../engine/time";
 import { bows } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { cord } from "../props/cord";
-import { BAG, FORTY_FLOORS } from "../shots/forty-floors";
+import { FORTY_FLOORS } from "../shots/forty-floors";
 import { BAG_COMES } from "../plan/moments";
 import { shotOf, type Clip } from "./clip";
 import { lineIn, saying } from "./lines";
 import { onTheSill } from "./over-the-sill";
 
 const LINE = lineIn(4, "ep3-02-pyranda-floors");
-/** Its cord: from the bag's neck, from the middle of its foot, to the coat's
- *  back, from where its owner is; in heights. */
-const CORD = {
+/** Its strap: from the bag's neck, from the middle of its foot, to the coat's
+ *  back, from where its owner is; in heights. It is taut all the way. */
+const STRAP = {
   bag: { x: 0.06, up: 0.19 },
-  coat: { x: -0.3, up: 0.2 },
+  coat: { x: -0.2, up: 0.24 },
+  taut: 1.01,
 } as const;
-/** The bag comes last: up behind the sill, over its edge, and down flat on the
- *  roof behind the tail. */
-const OVER_THE_EDGE = { up: 0.05, tips: 38, long: 0.16 } as const,
-  ON_THE_SILL = { x: -5.3, y: -2.26 } as const;
+/** The bag hangs on it behind the sill. As its owner drops, it is pulled up over
+ *  the edge, tips after the strap, and stays behind the tail's root. */
+const OVER_THE_EDGE = { up: 0.03, tips: 30, long: 0.2 } as const,
+  ON_THE_SILL = { x: -5.34, y: -2.27 } as const,
+  LIES = { x: -5.31, y: -2.16 } as const;
 function bagAt(t: number) {
   const { tips, plops } = BAG_COMES,
-    shows = ease(t, tips - OVER_THE_EDGE.long, tips),
-    falls = ease(t, tips + 0.06, plops),
-    lands = bump(t, plops, plops + 0.22);
+    falls = ease(t, tips, plops);
   return {
     at: {
-      x: mix(ON_THE_SILL.x, BAG.x, falls),
-      y: mix(ON_THE_SILL.y, BAG.y, falls),
+      x: mix(ON_THE_SILL.x, LIES.x, falls),
+      y: mix(ON_THE_SILL.y, LIES.y, falls),
       up: 0,
     },
-    lifted: OVER_THE_EDGE.up * bump(t, tips - 0.04, plops) + 0.02 * lands,
-    turn: OVER_THE_EDGE.tips * bump(t, tips - 0.02, plops + 0.04),
-    shows,
+    lifted: OVER_THE_EDGE.up * bump(t, tips - 0.06, plops),
+    turn:
+      OVER_THE_EDGE.tips * bump(t, tips - 0.08, plops) -
+      5 * bump(t, plops, plops + 0.24),
+    shows: ease(t, tips - OVER_THE_EDGE.long, tips),
   };
 }
 
@@ -115,17 +117,14 @@ export const CRAWLS_OUT: Clip = {
     const { at, lifted, turn, shows } = bagAt(t),
       its = onTheSill(pyranda, t);
     return {
-      things:
-        shows > 0
-          ? [
-              cord(
-                { ...at, x: at.x + CORD.bag.x, up: CORD.bag.up * shows },
-                { x: its.at.x + CORD.coat.x, y: at.y, up: CORD.coat.up },
-                1,
-              ),
-              bagOnFloor(at, turn, { lifted, shows }),
-            ]
-          : [],
+      things: [
+        cord(
+          { ...at, x: at.x + STRAP.bag.x, up: STRAP.bag.up * shows },
+          { x: its.at.x + STRAP.coat.x, y: at.y, up: STRAP.coat.up },
+          { taut: STRAP.taut },
+        ),
+        ...(shows > 0 ? [bagOnFloor(at, turn, { lifted, shows })] : []),
+      ],
       who: [
         { ...its, mouth: saying(LINE, t, "small" as const, "hurt") },
         waiting(voltkit, t),

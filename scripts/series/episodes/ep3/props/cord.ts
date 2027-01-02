@@ -17,11 +17,17 @@ const KNOT = 2.1;
 /** So long is it, in cm: closer together, it hangs down the more. */
 const LONG = 30;
 
-export function cord(from: Place, to: Place, layer = 0): Thing {
+export function cord(
+  from: Place,
+  to: Place,
+  { taut }: { taut?: number } = {},
+): Thing {
   const right = (to.x - from.x) * CM,
     down = (from.up - to.up) * CM,
     apart = Math.hypot(right, down),
-    sags = Math.sqrt(Math.max(0, LONG ** 2 - apart ** 2)) / 2,
+    // (`taut`: so much longer than the way, however long that is.)
+    long = taut ? apart * taut : LONG,
+    sags = Math.sqrt(Math.max(0, long ** 2 - apart ** 2)) / 2,
     x = Math.min(0, right) - ROOM,
     y = Math.min(0, down) - ROOM,
     w = Math.abs(right) + 2 * ROOM,
@@ -53,6 +59,6 @@ export function cord(from: Place, to: Place, layer = 0): Thing {
     c.stroke();
   }
   return (lens) => [
-    upright(lens, { canvas, x, y, w, h }, { at: from, layer, moves: true }),
+    upright(lens, { canvas, x, y, w, h }, { at: from, moves: true }),
   ];
 }

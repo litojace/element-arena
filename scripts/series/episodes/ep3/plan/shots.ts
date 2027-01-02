@@ -106,7 +106,7 @@ export const SHOTS: readonly Shot[] = [
       sound:
         "The tune runs down over the empty doorway; steps and a wheeze from below, nearer",
       lines: ["ep3-02-pyranda-forty"],
-      quiet: 3.1,
+      quiet: 2.8,
     },
     {
       ...{ from: "close", at: -4.42, wide: 2.8 },

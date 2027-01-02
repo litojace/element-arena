@@ -53,13 +53,13 @@ export const ARRIVING: readonly ShotCue[] = [
   // gone just before something moves in there (3b).
   {
     ...{ theme: "everyday", starts: 16, tuned: WORN_OUT },
-    ...{ opens: ["3", ARRIVES.bangs], stops: ["3b", COMES_UP.steps[0]] },
+    ...{ opens: ["3", ARRIVES.bangs], stops: ["3b", COMES_UP.steps[1]] },
     ...{ sinks: 2.1, levels: [[0, -7.5]] },
     swells: [
       [0, 1],
       [3.2, 1],
-      [4.5, 0.6],
-      [5.1, 0],
+      [4.4, 0.6],
+      [4.9, 0],
     ],
   },
   // On tiptoe from the click of the stairs' door, over to the other one: three

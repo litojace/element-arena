@@ -22,30 +22,34 @@ const COMES = PULLS.reduce((all, { brings }) => all + brings, 0);
  *  sinks. (Its headings turn with a body laid over: less than 0 is down to the
  *  floor.) */
 export const DRAGS = [-104, -104, -84, -64, -40];
-/** (Against straight down.) */
 const SUNK = [-92, -88, -84, -78, -62],
-  HANGS = [14, 4, 0, 4, 8],
   SINKS = [GIVES_WAY[1], GIVES_WAY[1] + 0.5] as const;
-/** So far down the steps, in rig units. */
-const TAIL_HANGS = 90;
-/** It comes over the sill with the second pull, its root first, in an arch so
- *  many degrees steeper, and flops down. */
-const FOLLOWS = [PULLS[1].at - 0.14, PULLS[1].at + 0.5] as const,
-  ARCHES = [34, 44, 36, 20, 4];
+/** The way it goes in the picture, from root to tip: down the steps; and flung
+ *  up, whole, within the doorway. */
+const HANGS = [-76, -86, -90, -86, -82],
+  FLUNG = [112, 104, 94, 82, 64],
+  /** So far down the steps, in rig units. */
+  TAIL_HANGS = 90;
+/** The second pull jerks it up over the sill, behind the door's frame yet; once
+ *  all of it is up it flops down before the wall. */
+const FLIES_UP = [PULLS[1].at + 0.02, PULLS[1].at + 0.3] as const,
+  FLOPS = [PULLS[1].at + 0.3, PULLS[1].at + 0.6] as const;
 const TIRED_FIRE = { works: 0.8, lies: 0.42 } as const;
 const tailAt = (t: number, tilt: number): TailPose => {
-  const over = ease(t, ...FOLLOWS),
-    arch = bump(t, ...FOLLOWS);
+  const up = ease(t, ...FLIES_UP),
+    down = clamp((t - FLOPS[0]) / (FLOPS[1] - FLOPS[0])) ** 2;
   return {
-    bends: DRAGS.map(
-      (it, i) =>
-        mix(mix(HANGS[i] - 90 - tilt, it, over), SUNK[i], ease(t, ...SINKS)) +
-        ARCHES[i] * arch,
+    bends: DRAGS.map((it, i) =>
+      mix(
+        mix(mix(HANGS[i], FLUNG[i], up) - tilt, it, down),
+        SUNK[i],
+        ease(t, ...SINKS),
+      ),
     ),
     // (Its flame is down there too, until its tip is over.)
     fire:
       mix(TIRED_FIRE.works, TIRED_FIRE.lies, ease(t, ...GIVES_WAY)) *
-      ease(over, 0.55, 1),
+      ease(up, 0.985, 1),
   };
 };
 /** From where on it lies before the sill, from its middle, in heights: from its
@@ -74,12 +78,12 @@ export function onTheSill(pyranda: Actor, t: number): Actor {
     come = clamp(comeBy(t, PULLS) / COMES),
     x = mix(FROM.x, TO.x, come),
     y = mix(FROM.y, TO.y, come),
-    over = ease(t, ...FOLLOWS),
+    over = ease(t, ...FLIES_UP),
     /** The line that cuts it over the floor it lies on, in heights: the sill's,
      *  until its tail is over that too. */
     edge =
       (FLOOR_UNDER / RIG_TALL + LOOKS_DOWN * (y - THE_DOOR)) *
-      (1 - ease(over, 0.5, 1));
+      (1 - ease(over, 0.8, 1));
   return {
     ...{ ...pyranda, says: undefined },
     ...crawls,
@@ -107,7 +111,7 @@ export function onTheSill(pyranda: Actor, t: number): Actor {
                       from: mix(BEFORE.rump, BEFORE.arm, across),
                       lower: edge + BEFORE.sinks,
                     },
-              jamb: across > 0 ? STAIRS_DOOR.x0 - x : undefined,
+              jamb: STAIRS_DOOR.x0 - x,
             }),
           ]
         : []),

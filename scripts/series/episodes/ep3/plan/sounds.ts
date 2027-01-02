@@ -105,6 +105,8 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     ...COMES_UP.steps.map((at, n) => one("slow-step", at + 0.1, -22 + 4 * n)),
     ...COMES_UP.paws.map((at) => one("pats", at, "beside")),
     one("cloth-drags", COMES_UP.slips, -14, { for: 0.3 }),
+    // (Nobody is seen, but it is still there.)
+    one("pats", COMES_UP.gone + 0.12, "far"),
     one("pats", COMES_UP.slaps, "front"),
   ],
   "4": [

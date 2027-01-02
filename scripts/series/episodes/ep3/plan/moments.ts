@@ -11,13 +11,13 @@ export const ARRIVES = { bangs: 0.06, leaps: 0.15, lands: 0.45 } as const;
  *  who comes up step by step, hangs on the sill by its mitts, slides off, is
  *  gone, and comes back in one heave. */
 export const COMES_UP = {
-  blinks: [0.45, 1.1],
-  ...{ leans: 0.7, sees: 2.12 },
-  steps: [1.67, 2.02, 2.47, 2.97],
+  blinks: [0.45],
+  ...{ leans: 0.6, sees: 1.82 },
+  steps: [1.37, 1.72, 2.17, 2.67],
   // Both mitts over the sill; they slide off it again; nobody there.
-  ...{ paws: [3.11, 3.23], slips: 4.12, gone: 4.92 },
+  ...{ paws: [2.81, 2.93], slips: 3.82, gone: 4.62 },
   // Head and paw in one heave; the paw slaps first.
-  ...{ heaves: 5.22, slaps: 5.39, seconds: 5.72 },
+  ...{ heaves: 4.92, slaps: 5.09, seconds: 5.42 },
 } as const;
 /** Shot 4: each pull brings Pyranda so much further, in heights; the last mitt
  *  slips. */
