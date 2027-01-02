@@ -12,7 +12,7 @@ function light(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 export function dressedInk() {
-  const css = readFileSync("scripts/achievement-drafts/titles.css", "utf8");
+  const css = readFileSync("scripts/achievement-drafts/titles-page.css", "utf8");
   const rules = css.matchAll(
     /\[data-dressed="1"\]\[data-tier="(\w+)"\] \.tt-words \{([^}]*)\}/g,
   );

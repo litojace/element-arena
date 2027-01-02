@@ -43,7 +43,7 @@ What it does:
 | `screens/titles/titles-control.ts` | Taps and keys                                              |
 | `screens/titles/titles-window.ts`  | Which rows are drawn                                       |
 | `screens/titles/title-fit.ts`      | How wide a title is, so CSS can shrink a long one to fit   |
-| `themes/poster/titles.css`         | The look                                                   |
+| `themes/poster/titles-page.css`         | The look                                                   |
 | `i18n/areas/titles/`               | The words, in six languages                                |
 
 A new title needs nothing here: its row in `packages/shared/src/title-tier.ts`

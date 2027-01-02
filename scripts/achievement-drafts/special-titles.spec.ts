@@ -18,7 +18,7 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
     const wide = await page.evaluate(async (here) => {
       const load = (p: string) => import(/* @vite-ignore */ p);
       const root = here.replace("/scripts/achievement-drafts", "");
-      await load(`${here}/titles.css`);
+      await load(`${here}/titles-page.css`);
       const { dressTitle, fitTitle } = await load(`${here}/titles.ts`);
       const { TITLE_DESIGNS } = await load(`${here}/title-designs.ts`);
       const { titleTag } = await load(`${root}/apps/client/src/title-tag.ts`);

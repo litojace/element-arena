@@ -38,7 +38,7 @@ test("six titles moving", async ({ browser }) => {
   await page.evaluate(
     async ({ here, worn }) => {
       const load = (p: string) => import(/* @vite-ignore */ p);
-      await load(`${here}/titles.css`);
+      await load(`${here}/titles-page.css`);
       await load(`${here}/places.css`);
       const { dressTitle } = await load(`${here}/titles.ts`);
       const { titleTag } = await load(

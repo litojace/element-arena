@@ -3,7 +3,7 @@ import { titleTierRank } from "../../../../../packages/shared/src/title-tier";
 
 /**
  * How wide a title is, in its own font size, so CSS alone can shrink a long
- * one to its box (`--em`, themes/poster/titles.css): two hundred rows are
+ * one to its box (`--em`, themes/poster/titles-page.css): two hundred rows are
  * never laid out to be measured. Measured once a title on a canvas, in the
  * lettering themes/poster/plaza.css gives `.title-tag`.
  */

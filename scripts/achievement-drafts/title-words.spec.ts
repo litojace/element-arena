@@ -22,7 +22,7 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
       const load = (p: string) => import(/* @vite-ignore */ p);
       const root = here.replace("/scripts/achievement-drafts", "");
       const { dressTitle, fitTitle } = await load(`${here}/titles.ts`);
-      await load(`${here}/titles.css`);
+      await load(`${here}/titles-page.css`);
       await load(`${here}/places.css`);
       const { titleTag } = await load(`${root}/apps/client/src/title-tag.ts`);
       const { TITLE_TIER_ROWS } = await load(

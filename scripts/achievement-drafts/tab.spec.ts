@@ -37,7 +37,7 @@ async function draft(page: Page, direction: "A" | "B", view: object) {
       body.dataset.tab = "medals";
       body.innerHTML = out.body;
       room.querySelector(".ui-panel-foot")!.outerHTML = out.foot;
-      await load(`${here}/titles.css`);
+      await load(`${here}/titles-page.css`);
       const { dressTitle } = await load(`${here}/titles.ts`);
       body
         .querySelectorAll<HTMLElement>(".ac-titles .title-tag")
