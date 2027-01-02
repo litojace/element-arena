@@ -90,6 +90,19 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
    pictures stay, with only the track's place from the new take: they had been
    filmed by older code than their scenes' locks name.
 
+6. Voltkit's goggles of 2.0, the oven's inside, and who faces whom in 17 to 19
+   (the owner's yes to the pictures, 1 January). 38 shots had Voltkit or the
+   oven by the film's code and were filmed in 2 hours 25 minutes, one round.
+   Held against the approved film picture by picture, 30 of them changed:
+   1, 3 to 6, 8 to 11, 15, 17 to 19, 25, 27 to 29, 31, 33, 36, 37, 39, 42b, 43,
+   47, 49, 55 to 57 and 63. In 7, 12, 51, 52, 54, 58, 59 and 64 neither is in
+   the picture: they keep their approved takes. Besides what was asked, the
+   feet's shadows reach a little toward the tail, by the rule of 1 January for
+   every shot filmed anew. The new scenes are in the vault's `again/` until the
+   owner's yes to the film.
+   Next time, draw one picture of each such shot first and compare: a name in
+   the code is not yet somebody in the picture.
+
 Scene 1's 4, 5 and 6 take today's ears for Pyranda (each folds about its own
 root, `engine/side-ears.ts`), as scenes 3 to 6 and 11 have them: in 5 the near
 ear stands a little lower than in the approved take, in 6 the corner at the
