@@ -5,11 +5,8 @@ import {
   badgeBox,
   bar,
   heading,
-  letters,
-  lobbyPlate,
   newMark,
   pickedOf,
-  PLACES,
   rail,
   rowNote,
   scene,
@@ -17,6 +14,7 @@ import {
   signs,
   tryPage,
   wornMark,
+  wornTitle,
   type PageView,
 } from "./parts";
 import { groupsOf, type PageTitle } from "./titles-data";
@@ -24,7 +22,7 @@ import { UI } from "./words";
 
 /** Direction A: kinds, the list, and the chosen title worn beside it. */
 const row = (v: PageView) => (x: PageTitle) =>
-  `<button type="button" class="tl-row" data-owned="${x.owned}" aria-pressed="${x.name === v.picked}" style="--r:var(--r-${x.tier})">${badgeBox(x)}<span class="tl-what"><span class="tl-name">${letters(x)}</span>${rowNote(x, v)}</span>${wornMark(x, v)}${newMark(x)}</button>`;
+  `<button type="button" class="tl-row" data-owned="${x.owned}" aria-pressed="${x.name === v.picked}" style="--r:var(--r-${x.tier})"><span class="tl-what"><span class="tl-name">${wornTitle(x)}</span>${rowNote(x, v)}</span>${wornMark(x, v)}${newMark(x)}</button>`;
 
 /** The list as pieces with their heights, for list-window.ts. */
 export const ROW = 48,
@@ -35,16 +33,18 @@ export const listPieces = (v: PageView) =>
     ...g.titles.map((x) => ({ height: ROW, html: () => row(v)(x) })),
   ]);
 
-/** A phone has room for the fight (a tap on it opens the try-on page) and a
- *  strip of the Lobby's corner; a bigger screen shows the Plaza too. */
+/** A phone has room for the fight, a bigger screen for the Plaza too. A tap on
+ *  the fight opens the try-on page, with the Lobby. */
 export function stage(v: PageView) {
   const x = pickedOf(v);
+  const fight = scene(x, "fight", v, "button").replace(
+    "</button>",
+    `<span class="tl-open">${menuIcon("fullscreen")}</span></button>`,
+  );
   const places = v.roomy
-    ? `<div class="tl-scenes">${PLACES.filter((p) => p !== "lobby")
-        .map((p) => scene(x, p, v))
-        .join("")}</div><div class="tl-big">${letters(x)}</div>`
-    : `${scene(x, "fight", v, "button").replace("</button>", `<span class="tl-open">${menuIcon("fullscreen")}</span></button>`)}`;
-  return `<aside class="tl-stage" data-owned="${x.owned}">${places}<div class="tl-about">${badgeBox(x)}<div><small class="tl-tier"${x.secret ? "" : ` style="--r:var(--r-${x.tier})"`}>${x.secret ? UI.hidden[v.lang] : rarityName(x.tier)}${signs(x, v)}</small><p>${sentence(x, v)}</p>${bar(x)}</div></div>${x.secret ? "" : `<div class="tl-strip"><small>${UI.lobby[v.lang]}</small>${lobbyPlate(x)}</div>`}${actions(x, v)}</aside>`;
+    ? `<div class="tl-scenes">${fight}${scene(x, "plaza", v)}</div>`
+    : fight;
+  return `<aside class="tl-stage" data-owned="${x.owned}">${places}<div class="tl-about">${badgeBox(x)}<div><small class="tl-tier"${x.secret ? "" : ` style="--r:var(--r-${x.tier})"`}>${x.secret ? UI.hidden[v.lang] : rarityName(x.tier)}${signs(x, v)}</small><p>${sentence(x, v)}</p>${bar(x)}</div></div>${actions(x, v)}</aside>`;
 }
 export function pageA(v: PageView) {
   if (v.trying) return tryPage(v);

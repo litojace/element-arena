@@ -27,13 +27,17 @@ export interface PageView {
 const COMMON = "#a7b3c6";
 /** The title's letters in its tier's look (achievement-drafts/titles.ts
  *  dresses the tag once it is on the page: mount.ts). */
-export const letters = (x: PageTitle, scene = false) =>
+const letters = (x: PageTitle, scene: boolean) =>
   x.secret
     ? `<span class="tl-secret">???</span>`
     : titleTag(x.name, x.tier === "common" ? COMMON : undefined, {
         still: true,
         scene,
       });
+/** A title as it is worn everywhere: its letters between its two icons. */
+export const wornTitle = (x: PageTitle, scene = false) =>
+  `<span class="tl-title">${badgeBox(x)}${letters(x, scene)}${badgeBox(x)}</span>`;
+/** The icon alone: a small cell, or a closer look at it. */
 export const badgeBox = (x: PageTitle) =>
   `<span class="tl-badge" aria-hidden="true">${titleBadge(x)}</span>`;
 export const bar = (x: PageTitle) =>
@@ -130,28 +134,30 @@ export function actions(x: PageTitle, v: PageView) {
 const fighter = () => creatureSvg("voltkit", "down");
 export type Place = "fight" | "plaza" | "lobby";
 const nameplate = (x: PageTitle, place: "fight" | "plaza") => {
-  const title = `<span class="player-title">${letters(x, true)}</span><strong class="player-name">tester</strong>`;
+  const title = `<span class="player-title">${wornTitle(x, true)}</span>`,
+    name = `<strong class="player-name">tester</strong>`;
   return place === "fight"
-    ? `<div class="player-nameplate battle-nameplate is-mine tl-plate">${title}<span class="fighter-health" data-team="self" style="--health-step:14.2%"><i></i></span></div>`
-    : `<div class="player-nameplate tl-plate tl-plate-plaza">${title}</div>`;
+    ? `<div class="player-nameplate battle-nameplate is-mine tl-plate">${title}${name}<span class="fighter-health" data-team="self" style="--health-step:14.2%"><i></i></span></div>`
+    : `<div class="player-nameplate tl-plate tl-plate-plaza">${title}${name}</div>`;
 };
-/** The Lobby's corner: only the badge shows there, before the name. */
-export const lobbyPlate = (x: PageTitle) =>
-  `<span class="tl-lobby"><img src="/assets/avatars/ea-avatar-053.webp" alt="">${badgeBox(x)}<b>tester</b></span>`;
+/** The Lobby: the title stands under the name, at the fighter's feet. */
+const lobbyPlate = (x: PageTitle) =>
+  `<div class="tl-lobby"><b class="tl-lobby-name">tester</b>${wornTitle(x, true)}</div>`;
 /** The player's own fighter with the title on, at the size a fight and the
  *  Plaza really draw them, on those places' own floors. */
 export function scene(x: PageTitle, place: Place, v: PageView, tag = "div") {
-  const inside =
-    place === "lobby"
-      ? lobbyPlate(x)
-      : `<div class="tl-figure">${nameplate(x, place)}<span class="tl-body">${fighter()}</span></div>`;
+  const body = `<span class="tl-body">${fighter()}</span>`,
+    inside =
+      place === "lobby"
+        ? `<div class="tl-figure">${body}</div>${lobbyPlate(x)}`
+        : `<div class="tl-figure">${nameplate(x, place)}${body}</div>`;
   return `<${tag} class="tl-scene" data-place="${place}"${x.owned ? "" : ' data-dim="1"'}><span class="tl-scene-name">${UI[place][v.lang]}</span>${inside}</${tag}>`;
 }
 export const PLACES: readonly Place[] = ["fight", "plaza", "lobby"];
 /** Every place at once, large: a phone opens it from the stage. */
 export function tryPage(v: PageView) {
   const x = pickedOf(v);
-  return `<div class="tl-try" data-owned="${x.owned}"><button type="button" class="tl-back">${menuIcon("back")}<span>${UI.back[v.lang]}</span></button><div class="tl-scenes">${PLACES.map((p) => scene(x, p, v)).join("")}</div><div class="tl-try-foot">${badgeBox(x)}<div class="tl-try-what"><div class="tl-big">${letters(x)}</div><p>${sentence(x, v)}</p>${bar(x)}</div>${actions(x, v)}</div></div>`;
+  return `<div class="tl-try" data-owned="${x.owned}"><button type="button" class="tl-back">${menuIcon("back")}<span>${UI.back[v.lang]}</span></button><small class="tl-shown">${UI.shownIn[v.lang]}</small><div class="tl-scenes">${PLACES.map((p) => scene(x, p, v)).join("")}</div><div class="tl-try-foot"><div class="tl-try-what"><div class="tl-big">${wornTitle(x)}</div><p>${sentence(x, v)}</p>${bar(x)}</div>${actions(x, v)}</div></div>`;
 }
 export const pickedOf = (v: PageView) =>
   v.titles.find((x) => x.name === v.picked)!;

@@ -67,17 +67,17 @@ sheet("1-today-a-b", "Trang Danh hiệu: hiện tại và hai hướng mới", [
     ("Hướng B: tường huy hiệu, danh hiệu đang chọn nằm ở dưới", ["667-B1-mine"]),
 ])
 sheet("2-direction-a", "Hướng A (đề xuất): từng trường hợp, điện thoại nhỏ 667", [
-    ("Mở ra là \"Của tôi\", cái mới nhận nằm đầu. Chạm một cái để xem, chạm Đeo là xong", ["667-A1-mine"]),
+    ("Mở ra là \"Của tôi\", cái mới nhận nằm đầu. Huy hiệu đứng ở hai đầu danh hiệu, đúng như lúc đeo. Chạm một cái để xem, chạm Đeo là xong", ["667-A1-mine"]),
     ("Đang đeo: có dấu tích trong danh sách, chữ \"Tháo ra\" nằm nhỏ kế bên", ["667-A2-worn"]),
     ("Sắp đạt: gần xong nhất nằm đầu, thanh dưới mỗi hàng là tiến độ", ["667-A3-near"]),
     ("Huy hiệu riêng: lọc ra các danh hiệu có huy hiệu riêng, chưa có vẫn thấy rõ", ["667-A4-badges"]),
-    ("Chạm vào hình: xem lớn trong trận, ở Plaza và ở Sảnh (ở Sảnh chỉ hiện huy hiệu trước tên)", ["667-A5-try"]),
+    ("Chạm vào hình: xem lớn trong trận, ở Plaza và ở Sảnh (danh hiệu nằm dưới tên)", ["667-A5-try"]),
     ("Bí mật: huy hiệu bị che, chỉ có gợi ý", ["667-A6-secret"]),
     ("Giới hạn, đã ngừng phát: nói rõ, không có nút", ["667-A7-ended"]),
     ("Người mới, chưa có cái nào: chỉ ba danh hiệu dễ lấy nhất", ["667-A8-newcomer"]),
 ])
 sheet("3-direction-b", "Hướng B: tường huy hiệu, điện thoại nhỏ 667", [
-    ("Huy hiệu to, nhưng mỗi lần chỉ thấy vài cái và không thấy chữ của danh hiệu", ["667-B2-raid"]),
+    ("Ô nhỏ chỉ có một huy hiệu: mỗi lần thấy vài cái và không thấy danh hiệu lúc đeo ra sao", ["667-B2-raid"]),
     ("Sắp đạt: danh hiệu cùng bậc có cùng huy hiệu nên khó phân biệt", ["667-B3-near"]),
     ("iPad", ["ipad-B1-mine"]),
 ])

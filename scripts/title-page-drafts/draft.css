@@ -118,7 +118,7 @@
 .tl-row {
   position: relative;
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
@@ -145,37 +145,51 @@
   height: 100%;
   object-fit: contain;
 }
-.tl-row .tl-badge {
-  width: 34px;
-  height: 37px;
-  /* Clear of the row's own progress, along its lower edge. */
-  margin-bottom: 5px;
-}
 .tl-what {
   display: grid;
   align-content: center;
-  gap: 3px;
+  gap: 1px;
   min-width: 0;
 }
+/* A second line stands clear of the row's own progress, along its foot. */
+.tl-what > .tl-note {
+  margin-bottom: 4px;
+}
 .tl-name {
-  display: block;
+  display: flex;
   min-width: 0;
   white-space: nowrap;
   font-size: 12px;
   line-height: 1.5;
 }
-/* In a row the badge stands beside the words, so the ornaments at their
-   ends wait for the stage: the letters keep their material. */
-:is(.tl-name, .tl-tile) .title-tag[data-dressed] :is(.tt-end, .tt-crest) {
+/* A title as worn: one size for its letters and its two icons, scaled as one
+   (mount.ts). The icons take the place of the drafts' end ornaments and crown
+   (the Achievements session's drawing decides, when it comes). */
+.tl-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34em;
+  font-size: calc(var(--size, 12px) * var(--fit, 1));
+}
+.tl-title > .tl-badge {
+  flex: none;
+  width: 1.7em;
+  height: 2em;
+}
+.tl-title .title-tag[data-dressed] :is(.tt-end, .tt-crest) {
   display: none;
 }
-:root[data-ui="poster"] .tl-name .title-tag[data-dressed][data-tier] {
-  font-size: calc(12px * var(--fit, 1));
+:root[data-ui="poster"]
+  :is(.tl-name, .tl-big, .tl-plate, .tl-lobby)
+  .tl-title
+  .title-tag:is([data-dressed][data-tier], [data-look]) {
+  font-size: 1em;
   letter-spacing: 0.03em;
 }
 .tl-secret {
-  font: 900 13px/1.5 var(--font-body);
+  font: 900 1em/1.5 var(--font-body);
   letter-spacing: 0.2em;
+  margin-right: -0.2em;
   color: var(--paper);
 }
 /* Not yours yet: the same look, in the shade. */
@@ -184,8 +198,8 @@
 :is(.tl-stage, .tl-pick, .tl-try)[data-owned="false"] .tl-badge {
   filter: grayscale(0.75) brightness(0.55);
 }
-.tl-row[data-owned="false"] .tl-name,
-:is(.tl-stage, .tl-pick, .tl-try)[data-owned="false"] .tl-big {
+.tl-row[data-owned="false"] .title-tag,
+:is(.tl-stage, .tl-pick, .tl-try)[data-owned="false"] .title-tag {
   filter: saturate(0.6) brightness(0.92);
 }
 .tl-progress {
@@ -341,48 +355,39 @@
   height: 17px;
   stroke-width: 2.6;
 }
-/* The Lobby's corner, as it is there, with the badge before the name. */
+/* The Lobby: bigger there, the name and the title under its feet. */
 .tl-scene[data-place="lobby"] {
-  align-items: center;
-  background: url("./floor-lobby.webp") 0 0 / cover;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background-image: url("./floor-lobby.webp");
 }
 .tl-lobby {
-  --tall: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: var(--tall);
-  padding: 0 14px 0 6px;
-  background: var(--ink);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+  --size: 11px;
+  display: grid;
+  justify-items: center;
+  position: relative;
+  z-index: 2;
+  margin-bottom: 6px;
 }
-.tl-lobby > img {
-  width: calc(var(--tall) * 0.76);
-  height: calc(var(--tall) * 0.76);
-  border-radius: 50%;
+.tl-scene[data-place="lobby"] .tl-scene-name {
+  top: 0;
+  bottom: auto;
 }
-.tl-lobby > .tl-badge {
-  width: calc(var(--tall) * 0.66);
-  height: calc(var(--tall) * 0.8);
+.tl-scene[data-place="lobby"] .tl-figure {
+  margin-bottom: 4px;
 }
-.tl-lobby > b {
+.tl-scene[data-place="lobby"] .tl-figure::before {
+  content: none;
+}
+.tl-scene[data-place="lobby"] .tl-body {
+  width: 62px;
+  height: 62px;
+}
+.tl-lobby-name {
   color: var(--paper);
-  font: 400 calc(var(--tall) * 0.43) / 1.2 var(--font-display);
+  text-shadow: var(--bare-word-halo);
+  font: 400 15px/1.35 var(--font-display);
   letter-spacing: 0.02em;
   text-transform: uppercase;
-}
-.tl-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.tl-strip small {
-  font: 700 11px/1.2 var(--font-body);
-}
-.tl-strip .tl-lobby {
-  --tall: 26px;
-  box-shadow: none;
 }
 .tl-figure {
   position: relative;
@@ -451,35 +456,20 @@
 .tl-plate .fighter-health > i {
   transform: none;
 }
-:root[data-ui="poster"] .tl-plate-plaza .title-tag[data-dressed][data-tier] {
-  font-size: 11px;
-}
 :root[data-ui="poster"] .tl-plate-plaza .player-name {
   color: var(--gold);
   text-shadow: var(--bare-word-halo);
   font: 800 11.5px/1.3 var(--font-body);
 }
-:root[data-ui="poster"]
-  .tl-plate
-  .title-tag[data-dressed][data-tier][style*="--fit"] {
-  font-size: calc(11px * var(--fit));
-}
-.tl-scene[data-dim="1"] .player-title {
-  filter: saturate(0.6) brightness(0.8);
+.tl-plate {
+  --size: 11px;
 }
 .tl-big {
   display: grid;
   justify-items: center;
   min-width: 0;
   white-space: nowrap;
-  font-size: 20px;
-}
-:root[data-ui="poster"] .tl-big .title-tag[data-dressed][data-tier] {
-  justify-self: center;
-  font-size: calc(var(--big, 20px) * var(--fit, 1));
-}
-.tl-big .tl-secret {
-  font-size: 20px;
+  --size: 20px;
 }
 .tl-about {
   display: grid;
@@ -613,26 +603,16 @@
 }
 .tl-pick {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 10px;
   padding: 6px 10px;
   background: var(--ink);
 }
-.tl-pick .tl-badge {
-  width: 48px;
-  height: 56px;
-}
 .tl-pick .tl-big,
 .tl-try .tl-big {
   justify-items: start;
-  --big: 16px;
-}
-:root[data-ui="poster"]
-  :is(.tl-pick, .tl-try)
-  .tl-big
-  .title-tag[data-dressed][data-tier] {
-  justify-self: start;
+  --size: 16px;
 }
 .tl-try-what {
   display: grid;
@@ -655,7 +635,13 @@
 .tl-try .tl-scene {
   height: 100%;
 }
+.tl-shown {
+  grid-area: 1 / 1;
+  place-self: center end;
+  font: 700 11px/1.2 var(--font-body);
+}
 .tl-back {
+  grid-area: 1 / 1;
   justify-self: start;
   text-decoration: none;
 }
@@ -665,16 +651,12 @@
 }
 .tl-try-foot {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) minmax(150px, auto);
+  grid-template-columns: minmax(0, 1fr) minmax(150px, auto);
   align-items: center;
   gap: 12px;
 }
-.tl-try-foot .tl-badge {
-  width: 56px;
-  height: 64px;
-}
 .tl-try .tl-big {
-  --big: 20px;
+  --size: 20px;
 }
 
 /* ── phones, held sideways ── */
@@ -706,7 +688,7 @@
   .tl-stage > .tl-scene {
     flex: 1 1 100px;
     min-height: 100px;
-    max-height: 128px;
+    max-height: 150px;
     height: auto;
   }
   /* The sign after the tier's word, on its line where both fit. */
@@ -740,7 +722,7 @@
     margin-bottom: 5px;
   }
   .tl-big {
-    --big: 15px;
+    --size: 15px;
   }
   .tl-about {
     grid-template-columns: 42px minmax(0, 1fr);
@@ -777,16 +759,11 @@
     font-size: 11px;
   }
   .tl-pick {
-    grid-template-columns: 36px minmax(0, 1fr) auto auto;
     gap: 7px;
     padding: 4px 6px;
   }
-  .tl-pick .tl-badge {
-    width: 36px;
-    height: 42px;
-  }
   .tl-pick .tl-big {
-    --big: 13px;
+    --size: 13px;
   }
   .tl-try {
     grid-template-rows: auto minmax(0, 1fr) auto;

@@ -18,7 +18,7 @@ const VIEWS: ["A" | "B", object][] = [
 /** Words on a picture stand in 2 px of ink (`--bare-word-halo`, the game's own
  *  nameplate), which `measure` can't see: it reads the floor behind the rim. */
 const RIMMED =
-  /span\.tl-scene-name|strong\.player-name|span\.tt-words|span\.tl-secret|span\.sr-only/;
+  /span\.tl-scene-name|strong\.player-name|b\.tl-lobby-name|span\.tt-words|span\.tl-secret|span\.sr-only/;
 const boxes = (page: Page) =>
   page.evaluate(() => {
     const out: string[] = [];

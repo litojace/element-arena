@@ -16,7 +16,7 @@ const fitted = new Map<string, number>();
  *  written before any is read, so a batch costs one layout, not one a row. */
 function dress(roots: readonly ParentNode[]) {
   const todo: {
-    tag: HTMLElement;
+    title: HTMLElement;
     box: HTMLElement;
     row: string;
     fit: number;
@@ -26,27 +26,31 @@ function dress(roots: readonly ParentNode[]) {
       ".title-tag:not([data-dressed])",
     )) {
       const words = tag.textContent;
-      if (!dressTitle(tag, 1)) continue;
+      // False for a Founder title, which keeps its own look and is fitted too.
+      dressTitle(tag, 1);
+      // Letters and icons scale together.
+      const title = tag.closest<HTMLElement>(".tl-title");
       const box = tag.closest<HTMLElement>(".tl-name, .tl-big, .tl-scene");
-      if (!box) continue;
+      if (!box || !title) continue;
       // Only rows come back; a place's own size differs from page to page.
       const row = box.matches(".tl-name") ? `${innerWidth} ${words}` : "";
       const known = fitted.get(row);
-      if (known) tag.style.setProperty("--fit", String(known));
-      else todo.push({ tag, box, row, fit: 1 });
+      if (known) title.style.setProperty("--fit", String(known));
+      else todo.push({ title, box, row, fit: 1 });
     }
-  // The ornaments don't shrink in step with the letters: a few rounds.
+  // Letter sizes round off, so a few rounds.
   for (let round = 0; round < 4 && todo.length; round++) {
-    const sizes = todo.map(({ tag, box }) => ({
-      room: box.getBoundingClientRect().width - 6,
-      wide: tag.getBoundingClientRect().width,
+    const sizes = todo.map(({ title, box }) => ({
+      room:
+        box.getBoundingClientRect().width - (box.matches(".tl-scene") ? 14 : 2),
+      wide: title.getBoundingClientRect().width,
     }));
     for (let i = todo.length - 1; i >= 0; i--) {
       const one = todo[i],
         { room, wide } = sizes[i];
       if (wide > room) {
         one.fit = Math.max(0.5, (one.fit * room) / wide);
-        one.tag.style.setProperty("--fit", one.fit.toFixed(3));
+        one.title.style.setProperty("--fit", one.fit.toFixed(3));
       } else {
         if (one.row) fitted.set(one.row, one.fit);
         todo.splice(i, 1);

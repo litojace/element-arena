@@ -6,7 +6,6 @@ import {
   badgeBox,
   bar,
   heading,
-  letters,
   signs,
   tryPage,
   newMark,
@@ -14,6 +13,7 @@ import {
   rail,
   sentence,
   wornMark,
+  wornTitle,
   type PageView,
 } from "./parts";
 import { UI } from "./words";
@@ -32,5 +32,5 @@ export function pageB(v: PageView) {
         `${heading(g, v)}<div class="tl-wall">${g.titles.map(tile(v)).join("")}</div>`,
     )
     .join("");
-  return `<div class="tl-b">${rail(v)}<div class="tl-col"><div class="tl-list">${wall}</div><div class="tl-pick" data-owned="${x.owned}">${badgeBox(x)}<div class="tl-try-what"><div class="tl-big">${letters(x)}</div><p class="tl-pick-note">${signs(x, v)}<span>${sentence(x, v)}</span></p>${bar(x)}</div><button type="button" class="tl-off">${UI.tryOn[v.lang]}</button>${actions(x, v)}</div></div></div>`;
+  return `<div class="tl-b">${rail(v)}<div class="tl-col"><div class="tl-list">${wall}</div><div class="tl-pick" data-owned="${x.owned}"><div class="tl-try-what"><div class="tl-big">${wornTitle(x)}</div><p class="tl-pick-note">${signs(x, v)}<span>${sentence(x, v)}</span></p>${bar(x)}</div><button type="button" class="tl-off">${UI.tryOn[v.lang]}</button>${actions(x, v)}</div></div></div>`;
 }

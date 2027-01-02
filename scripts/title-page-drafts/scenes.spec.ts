@@ -69,7 +69,7 @@ test("the Lobby", async ({ browser }) => {
   await openLobby(page);
   await page.addStyleTag({
     content:
-      "#account-nav > *, .top-links button { visibility: hidden !important }",
+      "body * { visibility: hidden !important } .lobby-backdrop, .lobby-backdrop * { visibility: visible !important }",
   });
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${OUT}/scene-lobby.png` });

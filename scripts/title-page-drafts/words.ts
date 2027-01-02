@@ -23,6 +23,11 @@ export const UI = {
   story: line("Open the story", "Mở cốt truyện", "Abrir historia"),
   ownBadge: line("Own badge", "Huy hiệu riêng", "Insignia propia"),
   lobby: line("In the Lobby", "Ở Sảnh", "En el Lobby"),
+  shownIn: line(
+    "Shows in: Lobby, Plaza, Profile, before and during a fight",
+    "Hiện ở: Sảnh, Plaza, Hồ sơ, trước trận và trong trận",
+    "Se ve en: Lobby, Plaza, perfil, antes y durante el combate",
+  ),
   limited: line("Limited", "Giới hạn", "Limitado"),
   ended: line(
     "No longer given out. Whoever has it keeps it for good.",

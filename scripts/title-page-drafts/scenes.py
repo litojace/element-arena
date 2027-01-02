@@ -10,7 +10,7 @@ SHOTS, HERE = Path(sys.argv[1]), Path(__file__).parent
 # CSS px of an 852 by 393 phone; the shots are twice as dense.
 CROPS = {
     "fight": ("scene-fight", (300, 234, 560, 392)),
-    "lobby": ("scene-lobby", (138, 50, 327, 178)),
+    "lobby": ("scene-lobby", (316, 222, 536, 382)),
     "plaza": ("bare-plaza-0", (452, 85, 780, 220)),
 }
 for name, (shot, box) in CROPS.items():
