@@ -1,6 +1,7 @@
 /**
  * The sheets of moving water, as the game loads them: a WebP of tiles and
- * its map, made by scripts/comic-blender/shallows_water, never in the game.
+ * its map, made by scripts/comic-blender (shallows_water, song_wash,
+ * soup_hearth), never in the game.
  * A phone on Low graphics gets a lighter sheet of the same water.
  *
  * A sheet is held once, as an ImageBitmap its comic lets go when it closes:
@@ -22,8 +23,18 @@ const MAPS = import.meta.glob<WaterMap>("../scenery/drawn/*.json", {
   import: "default",
 });
 
+/** Chapter 2's waves and splash; the premiere's four small waves, and its
+ *  hearth's fire and steam, which are drawn by moments just as water is. */
 export type WaterName =
-  "shallows-breaker" | "shallows-swell" | "shallows-fountain" | "shallows-tide";
+  | "shallows-breaker"
+  | "shallows-swell"
+  | "shallows-fountain"
+  | "shallows-tide"
+  | "song-wash"
+  | "hearth-fire"
+  | "hearth-steam"
+  // (Current, over wet ground: it is drawn and played as the water is.)
+  | "street-surge";
 
 export interface WaterSheet {
   map: WaterMap;

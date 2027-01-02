@@ -119,7 +119,12 @@ import {
   type BlockedPlayer,
 } from "../../../packages/shared/src/accounts";
 import { askConfirm } from "./ui/hub-panel";
-import { guestWarning } from "./guest-warning";
+import {
+  guestWarning,
+  guestWarningAnswered,
+  guestWarningOwed,
+  oweGuestWarning,
+} from "./guest-warning";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   PET_SKIN_BY_ID,
@@ -248,6 +253,8 @@ const PRELOAD_GAP_MS = 4000;
  * hub anyway (they then arrive a moment later, as before).
  */
 const PROFILE_EXTRAS_MS = 4000;
+/** The Lobby has been clear this long before a new guest is warned. */
+const GUEST_WARNING_BREATH_MS = 600;
 // A session carried from the game's old address (domain-move.ts): out of
 // the address bar before anything else reads it, and "Remember me" set
 // before Supabase stores the session it is swapped for (AccountUI).
@@ -339,6 +346,8 @@ type Hooks = {
   restoreFighter?: (id: CharacterId) => void;
   /** Show the Lobby (the Shop and Wardrobe open inside it). */
   toLobby?: () => void;
+  /** The Lobby is there with nothing over it, and nothing due before it. */
+  lobbyClear: () => boolean;
   /**
    * Where your card (the header's avatar) and the Shop (the header's
    * coins) open instead of the Lobby: the Plaza while you are on it, so
@@ -911,6 +920,7 @@ export class AccountUI {
     }
     this.fromCopy = false;
     this.checked = true;
+    void this.warnNewGuest();
     if (this.account) {
       try {
         localStorage.setItem("arena-has-account", "yes");
@@ -1793,9 +1803,9 @@ export class AccountUI {
           message.textContent = authLine(error, "starting as a guest");
           return;
         }
+        if (data.session) oweGuestWarning(data.session.user.id);
         await this.setSession(data.session);
         element<HTMLDialogElement>("dialog").close();
-        await this.warnNewGuest();
       };
     form.onsubmit = async (event) => {
       event.preventDefault();
@@ -3077,40 +3087,38 @@ export class AccountUI {
     });
   }
   /**
-   * A new guest pass, said plainly once, when it's made: everything plays,
-   * but it lives on this device only and can't be recovered once lost
+   * A new guest pass, said plainly once, on their first Lobby: everything
+   * plays, but it lives on this device only and can't be recovered once lost
    * (logging out, clearing the app's data, a new phone). Save my account
    * opens the player card, whose first block saves it with an email.
    */
   /**
    * A new guest's warning is due or showing: the Lobby tour waits for it
-   * (main.ts startTour), then starts once it is answered ("guest-warning-done").
+   * (settings/help.ts startTour), then starts once it is answered
+   * ("guest-warning-done").
    */
   guestWarningPending = false;
   private async warnNewGuest() {
-    if (!this.account?.guest) return;
+    const { id, guest } = this.account ?? {};
+    if (!id || !guest || this.guestWarningPending || !guestWarningOwed(id))
+      return;
     this.guestWarningPending = true;
     try {
-      await this.showGuestWarning();
+      // Over the Lobby with nothing in front of it, and a breath after what
+      // came before: the log-in's curtain, or the training match and the
+      // fighter chosen after it.
+      for (let clear = 0; clear < GUEST_WARNING_BREATH_MS; clear += 100) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        if (this.account?.id !== id || !this.account.guest) return;
+        if (curtainCovers() || !this.hooks.lobbyClear()) clear = -100;
+      }
+      const save = await askConfirm(guestWarning());
+      guestWarningAnswered();
+      if (save && this.account?.guest) await this.saveAccount();
     } finally {
       this.guestWarningPending = false;
       window.dispatchEvent(new Event("guest-warning-done"));
     }
-  }
-  private async showGuestWarning() {
-    // Over the Lobby, once the log-in's loading curtain has come and gone
-    // (not under it, nor beside it while it fades). It starts a moment after
-    // the log-in, so wait for the Lobby itself; never more than 20 s.
-    const end = performance.now() + 20_000;
-    while (
-      performance.now() < end &&
-      (!document.body.classList.contains("hub-active") || curtainCovers())
-    )
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    if (!this.account?.guest) return;
-    const save = await askConfirm(guestWarning());
-    if (!save || !this.account?.guest) return;
-    await this.saveAccount();
   }
   /** Where saving the account was asked from: back there once the player
    * closes the card, not when they go on to another screen. */

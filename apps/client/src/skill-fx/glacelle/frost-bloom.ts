@@ -185,7 +185,7 @@ function freeze(
   }
   if (!gone || fx.reduced) return;
   chips(
-    (y) => fx.stand(y),
+    (y, aloft) => fx.stand(y, aloft),
     { x: at.x, y: at.y - 8 },
     10,
     fx.lavish ? 9 : 5,

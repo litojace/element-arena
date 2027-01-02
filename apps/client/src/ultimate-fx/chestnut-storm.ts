@@ -260,13 +260,20 @@ const smokeBehind = (fx: Fx, g: G, z: Zone, high: number, since: number) =>
     depth: g.depth - 2 * FIRE_BEHIND,
   });
 
+/** Where it comes down: the zone's middle, on top of a block that is there. */
+const landsOn = (fx: Fx, z: Zone): Zone => {
+  const { x, y } = fx.resting(z, RADIUS);
+  return { ...z, x, y };
+};
+
 /**
  * The burr on its way down, fire and smoke drawn out above it. It falls
  * behind whoever it falls on or past, so it never hides them.
  */
 function falling(fx: Fx, z: Zone, k: number, time: number, sky: number) {
   const high = highOver(z, sky),
-    p = driftOf(z, high)(k),
+    on = landsOn(fx, z),
+    p = driftOf(on, high)(k),
     g = fx.stand(
       standHidingNoOne(fx.fighters(), inBackOf(z.y), {
         left: p.x - RADIUS,
@@ -274,10 +281,11 @@ function falling(fx: Fx, z: Zone, k: number, time: number, sky: number) {
         top: p.y - FIRE_TAIL,
         bottom: p.y + RADIUS,
       }),
+      { x: p.x, up: on.y - p.y, r: RADIUS, ground: z.y },
     );
   if (!fx.reduced) {
-    smokeBehind(fx, g, z, high, k * fallOf(z));
-    fireOver(fx, g, z, high, k, time, 1);
+    smokeBehind(fx, g, on, high, k * fallOf(z));
+    fireOver(fx, g, on, high, k, time, 1);
   }
   fx.glow(p.x, p.y, 36, COALS.body, 0.3 + 0.25 * k);
   burr(g, p.x, p.y, RADIUS, z.id + k * 7, k * k);
@@ -340,15 +348,16 @@ function land(scene: Phaser.Scene, z: Zone) {
         struckEdge(t),
       );
     });
-    if (t < 0.1) fx.glow(x, y - 8, 30, COALS.pale, 0.9 * (1 - t / 0.1));
+    const on = landsOn(fx, z);
+    if (t < 0.1) fx.glow(on.x, on.y - 8, 30, COALS.pale, 0.9 * (1 - t / 0.1));
     if (!fx.reduced) {
       const behind = fx.stand(inBackOf(y));
-      smokeBehind(fx, behind, z, high, fallOf(z) + t);
+      smokeBehind(fx, behind, on, high, fallOf(z) + t);
       if (t < FIRE_GOES)
         fireOver(
           fx,
           behind,
-          z,
+          on,
           high,
           1,
           fx.time / 1000,
@@ -463,6 +472,8 @@ const quartersOf = (seed: number): Quarter[] =>
   })).sort((p, q) => Math.sin(p.angle) - Math.sin(q.angle));
 /** What a burst burr leaves lying still, by what it is and its size. */
 type Lying = StillDrawings<string>;
+/** How long a quarter of the husk is. */
+const LONG = 40;
 
 /** A quarter with its shadow, its foot at (x, y), `size` of its whole self. */
 function lyingQuarter(
@@ -487,7 +498,7 @@ function lyingQuarter(
       24 * size,
       16,
     );
-  huskQuarter(husk, x, y, 40 * size, angle, Math.max(0.05, tilt), ash, alpha);
+  huskQuarter(husk, x, y, LONG * size, angle, Math.max(0.05, tilt), ash, alpha);
 }
 
 /** The four quarters fall open, rock, come to rest and burn down to ash. */
@@ -508,10 +519,17 @@ function husks(
     cut = Math.round((Math.log(crumble) / Math.log(CRUMBLED)) * CUTS),
     size = CRUMBLED ** (cut / CUTS),
     near = crumble / size,
-    flat = 0.2,
-    floor = fx.floorSolid;
+    flat = 0.2;
   for (const q of quarters) {
-    const at = onRing(x, y, 9 + 17 * open, q.angle);
+    // On a block the middle of it lies on the top (Fx.resting).
+    const middle = (from: number) => onRing(x, y, from + LONG / 2, q.angle),
+      lies = {
+        ...fx.restingBetween(middle(9), middle(26), open, LONG / 2),
+        // It stands by its foot, behind whoever it came down on.
+        ground: onRing(x, y, 9 + 17 * open, q.angle).y,
+      },
+      at = onRing(lies.x, lies.y, -LONG / 2, q.angle),
+      floor = fx.shadeLayer(lies);
     if (t >= RESTS) {
       lying.put(
         floor,
@@ -528,7 +546,7 @@ function husks(
     const swing = t > 0.17 ? 1 - smoothstep(SLOWS, RESTS, t) : 0,
       rock = 0.34 * Math.exp(-t * 3.2) * Math.sin(t * 15 + q.i) * swing,
       // They lie on the floor, under whoever stands there.
-      husk = open < 1 ? fx.stand(at.y) : floor,
+      husk = open < 1 ? fx.restLayer(lies) : floor,
       tilt = 1.45 + (flat - 1.45) * open + rock;
     lyingQuarter(floor, husk, at.x, at.y, q.angle, tilt, ash, open, 1, gone);
     if (fx.lavish && t > 0.2 && t < FLAMES)
@@ -576,14 +594,19 @@ function nut(
     left -= h.secs;
     at = h.to;
   }
-  const px = x + hop.x * at,
-    py = y + hop.y * at + 10,
-    way = hop.x < 0 ? -1 : 1,
-    size = 10.5;
-  fx.floorSolid
+  const size = 10.5,
+    lies = fx.restingBetween(
+      { x, y: y + 10 },
+      { x: x + hop.x * ROLLS, y: y + hop.y * ROLLS + 10 },
+      at / ROLLS,
+      size,
+    ),
+    { x: px, y: py } = lies,
+    way = hop.x < 0 ? -1 : 1;
+  fx.shadeLayer(lies)
     .fillStyle(0x140803, 0.4 * alpha * (1 - high / 130))
     .fillEllipse(px + 3, py + 4, size * 2.4, size * 1.2, 16);
-  const g = fx.stand(py);
+  const g = fx.restLayer(lies, high);
   if (fx.lavish && high > 8)
     g.fillStyle(COALS.gold, 0.35)
       .fillCircle(px - way * 12, py - high - size + 3, 6)

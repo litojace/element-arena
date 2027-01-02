@@ -56,6 +56,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.title": "Tướng",
   "fighters.kicker": "Đội hình · {n} tướng",
   "fighters.choose": "Chọn tướng của bạn",
+  "fighters.first.play": "Chơi với {name}",
   "fighters.back": "Về Sảnh",
   "fighters.card.label": "{name}, {element}, {range}, {role}",
   "fighters.card.playing": "{label}, đang chơi",

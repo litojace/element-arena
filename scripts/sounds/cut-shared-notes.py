@@ -1,5 +1,5 @@
-"""Cut the sound every story chapter plays at a pitch of its own: a Keeper's
-clean note (DO~ to TI~).
+"""Cut the clean note in nobody's voice: the newcomer's SOL, on the finale's
+last page (what a Keeper gives back is cut-last-note.py's).
 
 Sources, authors and licences: apps/client/src/sounds/CREDITS.md. Download
 those files (unchanged) into one folder, unpack each archive there into
@@ -17,7 +17,7 @@ from struck_bar import C5, struck
 cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
 
-# A Keeper's note, at DO (C5; the cue's semitones raise it): a struck bar,
+# The note, at DO (C5; the cue's semitones raise it): a struck bar,
 # and the same voice holding the note an octave under it, in tune at last
 # (the owner approved its sound, 22 Dec).
 C4 = C5 / 2

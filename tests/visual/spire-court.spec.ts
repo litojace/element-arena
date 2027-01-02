@@ -56,9 +56,9 @@ const SIZES = [
   { name: "932x430", width: 932, height: 430, phone: true, floors: [9] },
   { name: "ipad", width: 1180, height: 820, phone: true, floors: [1, 10] },
 ];
-/** The stairs' frames, on a painted zone or a modeled one. */
-const STAIRS = /^(stairs|cover-\d+)$/,
-  STAIRS_LIT = /^(stairs-lit|lit-\d+)$/;
+/** The stairs' frames, before and after the floor is cleared. */
+const STAIRS = /^cover-\d+$/,
+  STAIRS_LIT = /^lit-\d+$/;
 const KINDS: Record<number, "wave" | "elite" | "boss"> = {
   1: "wave",
   5: "elite",
@@ -94,17 +94,14 @@ async function court(page: Page) {
       artwork: scene.floor.texture.getSourceImage().dataset?.raidArtwork as
         string | undefined,
       tint: scene.floor.tintTopLeft as number,
-      // A painted zone names its stones "block" and "stairs"; a modeled one
-      // (courts/modeled-spire.ts) names every piece "cover", the stairs the one
+      // Every stone is a "cover" (courts/modeled-spire.ts), the stairs the one
       // at the platform's edge.
-      blocks: [
-        ...named("spire-block"),
-        ...named("spire-cover").filter((o: any) => o.x > 0),
-      ].map(box),
-      stairs: [
-        ...named("spire-stairs").filter((o: any) => o.name === "spire-stairs"),
-        ...named("spire-cover").filter((o: any) => o.x <= 0),
-      ].map(box),
+      blocks: named("spire-cover")
+        .filter((o: any) => o.x > 0)
+        .map(box),
+      stairs: named("spire-cover")
+        .filter((o: any) => o.x <= 0)
+        .map(box),
       number: named("spire-number").length,
       sky: named("spire-sky-").length,
       pillars: named("pillar-block").length,

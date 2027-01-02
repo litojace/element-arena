@@ -30,9 +30,11 @@ def soften(im, units, box=None):
     return small.filter(ImageFilter.GaussianBlur(units * SOFT_SIZE[0] / 3600)).convert("RGBA")
 
 
-def stacked(paths, size):
-    """One picture of several layers, the farthest first."""
+def stacked(paths, size=None):
+    """One picture of several layers, the farthest first; without a size, as
+    large as they were painted."""
     out = Image.open(paths[0]).convert("RGBA")
+    size = size or out.size
     if len(paths) > 1:
         out = out.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
         for path in paths[1:]:
@@ -110,6 +112,15 @@ def faded_out(im, box, over=70):
     return out
 
 
+def thins_left(im, start, end):
+    """A cloud whose left end thins out to nothing, between these units of the
+    picture: where it slides in, it must not end in a cut edge."""
+    t = np.clip((np.arange(im.width) * 3600 / im.width - start) / (end - start), 0, 1)
+    out = im.copy()
+    out.putalpha(Image.fromarray((np.asarray(im.getchannel("A"), float) * (t * t * (3 - 2 * t))[None, :]).round().astype(np.uint8)))
+    return out
+
+
 def burning(im, colours, denser):
     """A light in other colors, by how dense it is: `colours` and `denser` (what
     its density is taken times) at stops from 0 to 255, straight between them."""
@@ -167,14 +178,19 @@ def main():
             continue
         for part in stale(o.work, o.camera, layer.split("+")):
             print(f"{name}: {part} is older than its render: paint it again")
-        im = stacked(paths, size)
+        im = stacked(paths, None if name in getattr(place, "CUT", {}) else size)
         if name in getattr(place, "CUT", {}):
+            if abs(im.width / im.height - 4) > 0.03:
+                raise SystemExit(f"{name}: CUT takes its box out of a whole frame, but {layer} is a window's render, {im.width} x {im.height}: leave it out of CUT")
             im = cut(im, *place.CUT[name])
             if layer in getattr(place, "LIT", {}):
                 im = faded_out(im, place.CUT[name])
         if abs(im.width / im.height * size[1] / size[0] - 1) > 0.03:
             raise SystemExit(f"{name}: its render is {im.width} x {im.height}, which {size[0]} x {size[1]} would squeeze: give it a CUT, or render its --window")
         made[name] = (im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA") if im.size != size else im), quality
+    for name, ends in getattr(place, "THINS_LEFT", {}).items():     # only what is as wide as the frame
+        if name in made:
+            made[name] = thins_left(made[name][0], *ends), made[name][1]
     for name, glow in getattr(place, "BURNING", {}).items():
         if name in made:
             made[name] = burning(made[name][0], *glow), made[name][1]
@@ -193,6 +209,9 @@ def main():
     for name, under in getattr(place, "BENEATH", {}).items():     # drawn, not rendered: see-through things
         if name in made:
             made[name] = Image.alpha_composite(under(made[name][0].size), made[name][0]), made[name][1]
+    for name, finish in getattr(place, "FINISH", {}).items():    # a picture drawn from a place's own one
+        if name in made:
+            made[name] = finish(made[name][0], place.CUT[name]), made[name][1]
     for name, (source, units) in getattr(place, "SOFT", {}).items():
         if source in made:
             made[name] = soften(made[source][0], units, getattr(place, "CUT", {}).get(source)), 80

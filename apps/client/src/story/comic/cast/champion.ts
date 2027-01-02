@@ -150,11 +150,19 @@ export const championRig =
         rig.root.setScale(order.mirrored ? -scale : scale, scale);
         // Not come in yet: what would fly off it would fly off nobody
         // (Wombolder's cheer sparkled over its hole before it leapt out).
-        const noSparks = frame.noSparks || alpha === 0;
+        // Going away, what flew off it would hang where it was, as big as it
+        // was: bubbles rolled at Tidefin's feet like wheels.
+        const noSparks = frame.noSparks || alpha === 0 || !!frame.treads;
         const pose = poseFor(order, held, speed, { ...frame, noSparks });
-        rig.render(pose, x, y, now, alpha, false);
-        const tilt = tiltOf(order);
-        if (tilt) rig.turn({ x, y: y - FIGURE_MIDDLE * scale }, tilt);
+        // (A rig turns once: about its middle, which goes round the foot it
+        // rocks on.)
+        const { by, foot } = frame.rocks ?? { by: 0, foot: 0 },
+          reach = (FIGURE_MIDDLE + foot) * scale,
+          [dx, dy] = [reach * Math.sin(by), reach * (1 - Math.cos(by))];
+        rig.render(pose, x + dx, y + dy, now, alpha, false);
+        const turned = tiltOf(order) + by;
+        if (turned)
+          rig.turn({ x: x + dx, y: y + dy - FIGURE_MIDDLE * scale }, turned);
       },
       leadsLeft: () => rig.leadsLeft(),
       glassesOn() {

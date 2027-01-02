@@ -5,6 +5,7 @@
  * and 16). The pier close by the eye is a prop, `sky-terrace-pier`.
  */
 import type { Backdrop, Floor } from "./backdrop";
+import { loop } from "./loops";
 import { DUSK_CLOUDS, NIGHT_CLOUDS } from "./peaks-clouds";
 
 const NIGHT = [{ picture: "sky-terrace-night-far" }, NIGHT_CLOUDS] as const;
@@ -21,6 +22,13 @@ const TERRACE: Floor = {
     { what: "the candles", from: 2870, to: 2965, foot: 24.5 },
   ],
 };
+
+/** Its three great fires, each in its bowl, no two in step. */
+const BRAZIERS = loop("fire-loop", [
+  { x: 1188, y: 592, tall: 370 },
+  { x: 1800, y: 566, tall: 262, from: 0.38, pace: 1.14 },
+  { x: 2411, y: 592, tall: 370, mirrored: true, from: 0.69, pace: 0.91 },
+]);
 
 /** The flags before the low wall, seen close. */
 const EDGE: Floor = {
@@ -46,7 +54,7 @@ export const SKY_TERRACE_BACKDROPS = {
         { picture: "sky-terrace-night" },
         { picture: "sky-terrace-glow", motion: "burn" },
         // (Over their own light, which would wash them out.)
-        { picture: "sky-terrace-fires" },
+        BRAZIERS,
       ],
     },
     ground: "painted",

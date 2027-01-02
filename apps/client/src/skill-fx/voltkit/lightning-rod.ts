@@ -27,7 +27,7 @@ const planted = drawnMemory<Zone, true>(
   (scene, z) => {
     const fx = fxFor(scene);
     shotOn(scene)(FOLDS, (k) =>
-      drawRod(fx, z.x, z.y, 1 - ease(k), 1 - smoothstep(0.55, 1, k)),
+      drawRod(fx, z, 1 - ease(k), 1 - smoothstep(0.55, 1, k)),
     );
   },
 );
@@ -58,7 +58,7 @@ function zone(g: G, z: Zone, progress: number) {
       lifeOf(z, progress) *
       (z.until - (z.born ?? z.until - z.ability.duration)),
     up = ease(Math.min(1, age / RISES));
-  drawRod(fx, z.x, z.y, 0.2 + 0.8 * up, smoothstep(-0.03, 0.05, age));
+  drawRod(fx, z, 0.2 + 0.8 * up, smoothstep(-0.03, 0.05, age));
 }
 
 export const lightningRod: MoveFx = {

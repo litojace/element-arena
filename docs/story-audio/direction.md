@@ -60,7 +60,7 @@ Before, one recording of a ghostly voice hummed for Fawnfare, the Sproutlings, t
 - **As loud as before, but for two:** "HMMM!" at its name, lettered over half the picture, is 12 dB higher (`HMMM`), and the newborn's first sounds in the open 6 dB (`OUT_IN_THE_OPEN`, both in `cues/notes.ts`).
 - **The Sproutlings share its note, never its throat:** the "mm" of chapter 1 is theirs, three takes.
 - **The Hum, the sour note, the seven held, the yawns and the gasps** are throats we made, each the size of who sings (`voices/mouths.py`, `voices/keepers.py`).
-- **The note a Keeper gives back** is the same struck bar, and under it the Keeper that gives it (the owner, of both side by side: "Nốt mới", 1 Jan; `cues/keepers.ts`). The Plaza's fountain and the newcomer's SOL keep the old one.
+- **The note a Keeper gives back** is the same struck bar, and under it the Keeper that gives it (the owner, of both side by side: "Nốt mới", 1 Jan; `cues/keepers.ts`). The Plaza's fountain rings the same seven, with the player's own high DO as the eighth (the owner: "Dùng nốt mới", 2 Jan). Only the newcomer's SOL keeps the old one.
 - **Talk is real people, at their own pitch.** The voices behind the wall (chapter 4, in the dark) were made by a script too, and the owner heard it: "âm thanh tiếng nói chỗ này hơi weird nha" (1 Jan).
 - `tests/unit/story-voices.test.ts` holds it.
 
@@ -138,3 +138,14 @@ The owner, 31 Dec: "những lúc động đất thấy có đất cát rung rinh
 - **Three sizes** (`cues/quakes.ts`): far off, underfoot, the whole mountain. Each is a growl from 80 to 500 Hz, with overtones a phone's speaker plays, over which pebbles rattle and sand trickles; far off, only the growl.
 - **With the picture:** it swells up to the jolt and dies with the dust. `tests/unit/story-quakes.test.ts` fails where pebbles hop in silence.
 - **Only when the ground moves.** A blow that lands, a wave, thunder or a shout shakes the camera too, and has a sound of its own.
+
+## The storm, and the great fires
+
+Since their pictures move (1 Jan), chapter 7's two bolts strike by turns on
+every page under the storm, and chapter 6's fires burn.
+
+- **Most bolts are silent:** they are far off, and a clap at each would be a din. Where a page is about the storm, one is heard.
+- **Light first, then the thunder:** within 1.6 s of a bolt, sooner the nearer it is, and with it at the Ring. The blue bolt claps (Fizz), the gold one rolls (Crackle); from far away both roll, softer (`farThunder`). `tests/unit/story-thunder.test.ts` holds it.
+- **The rain is its drops,** soft, with no roar under them, in the whole town.
+- **The surge** is heard as it runs, then spits twice where it lies.
+- **The fires crackle and rest.** While Lumiwick comes down they are all there is to hear, until it lands.

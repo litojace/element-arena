@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CHARACTERS, ULT_SLOT } from "@arena/shared";
 import { playBeam, drawWindup } from "../../apps/client/src/skill-effects";
-import { thrown } from "../../apps/client/src/ultimate-fx/skyline-lance";
+import { Fx } from "../../apps/client/src/fx-engine";
+import {
+  skylineLance,
+  thrown,
+} from "../../apps/client/src/ultimate-fx/skyline-lance";
 import { fakeScene } from "./ultimate-scene";
 
 const FRAME = 1 / 60;
@@ -34,6 +38,18 @@ describe("Skyline Lance", () => {
       if (sunk > 0.5) expect(far.y - point, `at ${t}`).toBeLessThan(1.5);
     }
     expect(thrown(from, far, 0, 0.3, false).sunk).toBeGreaterThan(10);
+  });
+
+  it("thrown down the court, stands where its point is, not where Halcyra does", () => {
+    const { scene } = fakeScene(),
+      stand = vi.spyOn(Fx.prototype, "stand"),
+      [y, ty] = [300, 560];
+    // Well after it struck: her wings are folded, only the lance is there.
+    skylineLance(scene, ability, 200, y, 260, ty, 1, (_ms, draw) => draw(0.4));
+    const rows = stand.mock.calls.map(([row]) => row);
+    stand.mockRestore();
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(Math.abs(row - ty)).toBeLessThan(20);
   });
 
   it("leaves the whole lane it warned of to fade: no cut end", () => {

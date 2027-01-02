@@ -12,6 +12,10 @@ const at = (place: PlaceId, ...backdrops: string[]) =>
   Object.fromEntries(backdrops.map((b) => [b, place]));
 
 export const BACKDROP_PLACES: Readonly<Partial<Record<string, PlaceId>>> = {
+  // The premiere: the sheep's meadow, the beach, and the soup on its fire.
+  ...at("vale-day", "sheep-gate", "sheep-gate-close", "sheep-road"),
+  ...at("shore-tide-in", "song-beach"),
+  ...at("peaks-hearth", "soup-hearth"),
   // Chapter 1, Stonewool Vale.
   ...at(
     "vale-day",
@@ -175,6 +179,7 @@ export const BACKDROP_PLACES: Readonly<Partial<Record<string, PlaceId>>> = {
     "coilworks-street",
     "coilworks-street-close",
     "coilworks-street-out-close",
+    "coilworks-stop",
     "coilworks-sky",
     "coilworks-rail-close",
     "coilworks-tram-roof",
@@ -185,12 +190,7 @@ export const BACKDROP_PLACES: Readonly<Partial<Record<string, PlaceId>>> = {
     "magnet-yard",
     "yard-gate",
   ),
-  ...at(
-    "coilworks-indoors",
-    "coilworks-stop",
-    "coilworks-floor",
-    "coilworks-screen",
-  ),
+  ...at("coilworks-indoors", "coilworks-floor", "coilworks-screen"),
   ...at("magnet-yard-long-ago", "magnet-yard-evening"),
   ...at(
     "ring-storm",
@@ -204,6 +204,7 @@ export const BACKDROP_PLACES: Readonly<Partial<Record<string, PlaceId>>> = {
     "coilworks-clear",
     "ring-clear",
     "ring-clear-close",
+    "ring-clearing-close",
     "coilworks-wide-whole",
     "coilworks-wide-lit",
     "coilworks-street-clear",
@@ -238,6 +239,7 @@ export const BACKDROP_SILENCES: Readonly<Partial<Record<string, string>>> = {
     "The tally of the notes: only the Keeper's note is heard.",
     ...[1, 2, 3, 4, 5, 6, 7].map((n) => `hum-${n}`),
     "hum-cards",
+    "hum-catches",
   ),
   ...nowhere(
     "In the dark there is only the small hum, for whoever listens.",

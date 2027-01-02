@@ -39,7 +39,6 @@ import { FESTIVAL_THINGS_SET } from "./festival-things";
 import { FINALE_GOODBYES_SET } from "./finale-goodbyes";
 import { LANDING_SET } from "./landing";
 import { PEBBLES_SET } from "./pebbles";
-import { PLAZA_EVENING_SET } from "./plaza-evening";
 import { RUBBLE_SET } from "./rubble";
 import { SEVEN_CARDS_SET } from "./seven-cards";
 import { STORM_TWINS_SHAPE_SET } from "./storm-twins-shape";
@@ -56,15 +55,16 @@ import { LENS_CUSHION_SET } from "./lens-cushion";
 import { MEMORY_HAZE_SET } from "./memory-haze";
 import { MIRROR_GARDEN_SET } from "./mirror-garden";
 import { PHOTO_SHOOT_SET } from "./photo-shoot";
-import { PLAZA_NIGHT_SET } from "./plaza-night";
 import { PRISM_LANCES_SET } from "./prism-lances";
 import { PROMENADE_SET } from "./promenade";
 import { SUN_ATRIUM_SET } from "./sun-atrium";
 import { WORN_GLASSES_SET } from "./worn-glasses";
+import { COILWORKS_RAIN_SET } from "./coilworks-rain";
+import { FIRE_LOOP_SET } from "./fire-loop";
+import { LOG_FLAME_SET } from "./log-flame";
 import { COILWORKS_THINGS_SET } from "./coilworks-things";
 import { MAGNET_YARD_EVENING_SET } from "./magnet-yard-evening";
 import { POLARITY_MARKS_SET } from "./polarity-marks";
-import { SWITCHYARD_SET } from "./switchyard";
 import { MAP_NIGHT_SET } from "./map-night";
 import { SPLIT_GUTTER_SET } from "./split-gutter";
 import { TRAM_ROOF_SET } from "./tram-roof";
@@ -108,7 +108,6 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   FINALE_GOODBYES_SET,
   LANDING_SET,
   PEBBLES_SET,
-  PLAZA_EVENING_SET,
   RUBBLE_SET,
   SEVEN_CARDS_SET,
   ATRIUM_DOORS_SET,
@@ -121,15 +120,16 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   MEMORY_HAZE_SET,
   MIRROR_GARDEN_SET,
   PHOTO_SHOOT_SET,
-  PLAZA_NIGHT_SET,
   PRISM_LANCES_SET,
   PROMENADE_SET,
   SUN_ATRIUM_SET,
   WORN_GLASSES_SET,
+  COILWORKS_RAIN_SET,
+  FIRE_LOOP_SET,
+  LOG_FLAME_SET,
   COILWORKS_THINGS_SET,
   TRAM_ROOF_SET,
   POLARITY_MARKS_SET,
-  SWITCHYARD_SET,
   MAGNET_YARD_EVENING_SET,
   SPLIT_GUTTER_SET,
   MAP_NIGHT_SET,

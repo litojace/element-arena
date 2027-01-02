@@ -1,6 +1,6 @@
 /**
  * The finale's sounds: the seven notes held, together and one by one, and the
- * eighth (scripts/sounds/cut-last-note.py, which prints each held note's
+ * eighth, over them and alone (scripts/sounds/cut-last-note.py, which prints each held note's
  * share of the chord's gain).
  */
 import type { SoundFile } from "./sound-file";
@@ -12,6 +12,7 @@ import heldFaUrl from "../story-held-fa.m4a";
 import heldSolUrl from "../story-held-sol.m4a";
 import heldLaUrl from "../story-held-la.m4a";
 import heldTiUrl from "../story-held-ti.m4a";
+import highDoUrl from "../story-high-do.m4a";
 import sevenHeldUrl from "../story-seven-held.m4a";
 
 /** Every held recording goes round between the same two points. */
@@ -20,6 +21,7 @@ const SEVEN_GAIN = 0.147;
 
 export const STORY_FINALE_SOUNDS = {
   "story-eighth-note": { url: eighthNoteUrl, gain: 0.256 },
+  "story-high-do": { url: highDoUrl, gain: 0.145 },
   "story-seven-held": { url: sevenHeldUrl, gain: SEVEN_GAIN, loop: LOOP },
   "story-held-do": { url: heldDoUrl, gain: 0.454 * SEVEN_GAIN, loop: LOOP },
   "story-held-re": { url: heldReUrl, gain: 0.294 * SEVEN_GAIN, loop: LOOP },

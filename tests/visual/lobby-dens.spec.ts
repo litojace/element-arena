@@ -12,6 +12,7 @@ import {
   startPractice,
   waitHubCoverGone,
   wearBought,
+  resultsTakePresses,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
@@ -1020,6 +1021,7 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
     w.__push();
   });
   await expect(page.locator(".rx h2")).toBeVisible();
+  await resultsTakePresses(page);
   await page.locator(".rx #return").click();
   await expect(page.locator(".lobby-layer")).toBeVisible();
   await expect.poll(running).toBeGreaterThan(0);

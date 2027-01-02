@@ -1,3 +1,4 @@
+import { edgeOn, roundShape } from "../../props/edge-on";
 import {
   dot,
   flat,
@@ -32,7 +33,6 @@ const HELMET: Record<RedesignView, Helmet> = {
     dome: "M58 78Q60 58 80 50.6Q92 46.4 106 47.4Q128 50 138.6 66Q144 76 143.6 94Q132 82 116 78Q100 72 88 72L72 76Z",
     foot: "M58 78L72 76L88 72Q100 72 116 78Q132 82 143.6 94",
     top: [101, 47.6],
-    jewel: [74, 67],
   },
   up: {
     dome: "M57 80Q55 58 76 50.6Q88 46 100 46Q112 46 124 50.6Q145 58 143 80Q146 96 138 104Q120 98 100 98Q80 98 62 104Q54 96 57 80Z",
@@ -116,7 +116,21 @@ export const helmet = (dir: RedesignView) => (k: Kit) => {
       ? dot(...jewel, 5.4, 5.8, INK) +
         dot(...jewel, 4.2, 4.6, JADE.base) +
         dot(jewel[0] - 1.2, jewel[1] - 1.6, 1.5, 1.4, "#ffffff", 0.9)
-      : "") +
+      : dir === "left"
+        ? edgeOn(
+            { at: [60.4, 68], turn: 18 },
+            {
+              shape: roundShape(5),
+              wall: GILT.deep,
+              face:
+                dot(0, 0, 5.4, 5.8, INK) +
+                dot(0, 0, 4.2, 4.6, JADE.base) +
+                dot(-1.2, -1.6, 1.5, 1.4, "#ffffff", 0.9),
+              deep: 1.8,
+              wide: 0.52,
+            },
+          )
+        : "") +
     plume(k, top)
   );
 };

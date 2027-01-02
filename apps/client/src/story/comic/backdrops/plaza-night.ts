@@ -1,6 +1,6 @@
 /**
- * The Plaza in the dead of night (chapter 5's last pages; painted by
- * scenery/paint/plaza-night.ts), and its fountain by moonlight.
+ * The Plaza in the dead of night (chapter 5's last pages; modeled,
+ * scripts/comic-blender/plaza_square), and its fountain by moonlight.
  */
 import type { PictureProp } from "../comic-types";
 import type { Backdrop } from "./backdrop";
