@@ -12,7 +12,7 @@ const MIRRORS = 2;
 const COLORS = /* glsl */ `
 const vec3 MARBLE = vec3(1.0, 0.93, 0.83), GOLD = vec3(0.90, 0.69, 0.35), IRON = vec3(0.37, 0.54, 0.46);
 const vec3 CLAY = vec3(0.76, 0.46, 0.29), LEAF = vec3(0.30, 0.50, 0.22), ORANGE = vec3(0.98, 0.58, 0.20);
-const vec3 HAZE = vec3(0.90, 0.84, 0.72), SKY_HIGH = vec3(0.20, 0.55, 0.72), SKY_LOW = vec3(0.78, 0.89, 0.84), TREES = vec3(0.42, 0.62, 0.38);
+const vec3 HAZE = vec3(0.88, 0.76, 0.60), SKY_HIGH = vec3(0.10, 0.45, 0.66), SKY_LOW = vec3(0.58, 0.82, 0.84), TREES = vec3(0.42, 0.62, 0.38);
 /** To the sun, over the dome's left. */
 const vec3 SUN = vec3(-0.42, 0.84, -0.34);
 /** The mirror ball: its middle and its reach. */
@@ -180,8 +180,8 @@ vec3 beams(vec3 from, vec3 way, float far) {
 vec3 fall(vec3 p, vec3 n) {
   vec3 to = uBall.xyz - p; float far = length(to);
   // The sun down through the dome, the sky all round, the warm floor from below, and the ball's own glow.
-  vec3 c = vec3(0.58, 0.55, 0.54) * (0.72 + 0.28 * stepped(n.y * 0.5 + 0.5, 4.0));
-  c += vec3(0.66, 0.50, 0.30) * stepped(dot(n, SUN), 5.0);
+  vec3 c = vec3(0.50, 0.46, 0.47) * (0.72 + 0.28 * stepped(n.y * 0.5 + 0.5, 4.0));
+  c += vec3(0.74, 0.55, 0.30) * stepped(dot(n, SUN), 5.0);
   c += vec3(0.20, 0.13, 0.07) * clamp(-n.y, 0.0, 1.0);
   c += vec3(1.0, 0.86, 0.62) * stepped(clamp(dot(n, to / far) * 0.7 + 0.3, 0.0, 1.0) * 46.0 / (52.0 + far * far), 5.0) * 0.55;
   return c;
@@ -283,7 +283,7 @@ vec3 mosaic(vec2 at, vec3 marble) {
   vec3 c = stone.y < 1.0 || stone.y > 4.5 ? vec3(0.49, 0.42, 0.30) : n < 0.5 ? vec3(0.78, 0.60, 0.31) : n < 1.5 ? vec3(0.86, 0.81, 0.70) : n < 2.5 ? vec3(0.56, 0.62, 0.45) : vec3(0.40, 0.58, 0.57);
   return c * (0.90 + 0.2 * hash2(stone)) * mix(1.0, 0.78, smoothstep(0.36, 0.46, max(in_.x, in_.y)));
 }
-Seen scene(vec3 from, vec3 way) {
+Seen atrium(vec3 from, vec3 way) {
   Seen s = world(from, way, 1.0);
   float far = way.y < 0.0 ? -from.y / way.y : 1e4;
   bool onStage = false;
@@ -315,6 +315,13 @@ Seen scene(vec3 from, vec3 way) {
   c = mix(c, HAZE, 0.45 * smoothstep(15.0, 34.0, far));
   c = screened(c, beams(from, way, far));
   return Seen(c, m.glow * 0.25, vec3(0.0, 1.0, 0.0), far, onStage ? 21.0 : 20.0);
+}
+/** Deeper toward the picture's upper corners, so the light stays on its star. */
+Seen scene(vec3 from, vec3 way) {
+  Seen s = atrium(from, way);
+  vec3 star = normalize(uBall.xyz + vec3(1.2, 0.0, 0.0) - from);
+  s.color *= mix(vec3(1.0), vec3(0.68, 0.72, 0.80), smoothstep(0.20, 0.62, length(way - star)));
+  return s;
 }
 `;
 export const SCENE = COLORS + SPOTS + HALL + PAINT;
