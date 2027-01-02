@@ -90,6 +90,37 @@ The owner, about 10:28 PM PT, of a clip of three levels: "tiếng khung cảnh t
 - **One level,** `BUBBLE_POP` in `bubble-pops.ts`, 10 dB over the first pop. On a soft or silent page it plays softer with the page, by 6 dB at the most.
 - **The effects stand 2 dB higher beside it.** Over 0.2 s, which is about how long the ear adds a sound up, the pop is level with them: it marks a bubble and never beats what the page is about.
 
+## The gestures
+
+Small cartoon sounds go with some of the champions' gestures (owner, 1 Jan:
+"ở những cử chỉ hành động của tướng m cho âm thanh hoạt họa vui vui ở những
+chỗ thích hợp"). They are real instruments, plucked and struck, never a voice:
+
+| Gesture     | Heard                                     | With             |
+| ----------- | ----------------------------------------- | ---------------- |
+| start       | a violin's two plucks, the second quivers | the head's jump  |
+| cheer       | a soft xylophone, three steps up          | the paws up      |
+| shrug       | a cello string pulled up and let down     | the shoulders    |
+| point       | a cello string run up                     | the paw stopping |
+| offer       | a kalimba's two notes                     | the paw held out |
+| hips, proud | a plucked chord rolled up                 | the pose         |
+| laugh       | a plucked note a bounce                   | each bounce      |
+| wave        | a kalimba's note a sway                   | each sway        |
+
+- **The gesture has the sound, not the page** (`acting/gesture-sounds.ts`).
+  Its time comes from the act's own (`acting/moments.ts`), slower for a slow
+  champion. No page writes one down.
+- **The others have none:** talking, listening, thinking, nodding, and all
+  that is sad or shy. A page is full of them.
+- **At most two a panel**, far apart; who speaks goes before who listens.
+  Never over another sound of the page, a bubble's pop included.
+- **None where it is sad or still:** on a silent, hushed or softened page, with
+  a sad or ashamed face on it, or from a gentle face (but for a giggle and a
+  shrug). A page whose light gesture is meant tenderly says `plain: "why"` in
+  its sheet of sounds; one act says `sound: false`.
+- **Under the bubbles' pop** (rung `light`), nothing that bites over 2.6 kHz, all in
+  C's five notes, so none is sour beside a Keeper's.
+
 ## The stone that breaks
 
 The owner, 31 Dec, of `ch1.opening` wake, which had only its snore: "lúc rùa rả đá xuống hiện ra có âm thanh rã đất đá nữa, đó ý t là chú ý làm trọn vẹn mấy cái âm thanh như vậy cho sinh động á. ráng làm giống nhất có thể và dài đúng thời gian cái chi tiết đó diễn ra".
