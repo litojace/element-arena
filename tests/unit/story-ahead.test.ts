@@ -8,6 +8,7 @@ const hub = vi.hoisted(() => ({
   level: 2 as number | undefined,
   filmDue: false,
   saves: false,
+  elsewhere: false,
 }));
 vi.mock("../../apps/client/src/story/intro/my-moment", () => ({
   premiereDue: () => (hub.filmDue ? {} : undefined),
@@ -17,6 +18,7 @@ vi.mock("../../apps/client/src/net/save-data", () => ({
 }));
 vi.mock("../../apps/client/src/lobby/hub", () => ({
   levelNow: () => hub.level,
+  screenInFront: () => hub.elsewhere,
 }));
 const asked = vi.hoisted(() => ({
   pictures: [] as string[],
@@ -41,7 +43,10 @@ import {
   storyAtHand,
   TOO_LONG_MS,
 } from "../../apps/client/src/story/story-ahead";
-import { storyOutOfTheWay } from "../../apps/client/src/story/story-in-front";
+import {
+  filmOutOfTheWay,
+  storyOutOfTheWay,
+} from "../../apps/client/src/story/story-in-front";
 
 const STATE: StoryState = {
   content: 1,
@@ -56,7 +61,12 @@ const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("document", { querySelector: () => null });
-  Object.assign(hub, { level: 2, filmDue: false, saves: false });
+  Object.assign(hub, {
+    level: 2,
+    filmDue: false,
+    saves: false,
+    elsewhere: false,
+  });
   asked.pictures = [];
   asked.loadStoryScreens.mockReset().mockResolvedValue({
     firstPictures: () => ["a", "b", "c"],
@@ -66,8 +76,12 @@ beforeEach(() => {
     },
   });
 });
-afterEach(() => {
+afterEach(async () => {
   storyAhead(false);
+  // (What is under way ends, or the next test's line isn't free.)
+  hub.elsewhere = false;
+  arrive();
+  await wait(1_000);
   forgetMyStory();
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -140,13 +154,39 @@ describe("the story's pictures, from the Lobby", () => {
     expect(storyAtHand()).toBe(false);
   });
 
-  /** A download nobody waits for (a duel's song, a court, the raids). */
-  const another = () => {
+  it("leave the line to a screen the player opened", async () => {
+    hub.filmDue = true;
+    storyAhead(true);
+    setMyStory(STATE);
+    await wait(0);
+    hub.elsewhere = true;
+    arrive();
+    await wait(30_000);
+    expect(asked.pictures).toEqual(["a"]);
+    hub.elsewhere = false;
+    await wait(1_000);
+    expect(asked.pictures).toEqual(["a", "b"]);
+  });
+
+  /** A download of something (the Plaza), locked to the player or not. */
+  const another = (locked = true) => {
     const begun = vi.fn();
-    void storyOutOfTheWay().then(begun);
+    void filmOutOfTheWay(() => locked).then(begun);
     return begun;
   };
-  it("have the line to themselves while the film waits for them", async () => {
+  it("hold up nothing the player can open: a duel, the raids", async () => {
+    hub.filmDue = true;
+    setMyStory(STATE);
+    storyAhead(true);
+    const open = another(false),
+      duel = vi.fn();
+    void storyOutOfTheWay().then(duel);
+    await wait(0);
+    expect(asked.pictures).toEqual(["a"]);
+    expect(open).toHaveBeenCalledOnce();
+    expect(duel).toHaveBeenCalledOnce();
+  });
+  it("come before what is locked while the film waits for them", async () => {
     hub.filmDue = true;
     setMyStory(STATE);
     storyAhead(true);

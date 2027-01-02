@@ -25,7 +25,8 @@ export const storyInFront = () =>
 /** Downloads the story's film waits for, under way. */
 let filmWaits = 0;
 /** `work` fetches what the film waits for: until it is done, or `longest` is
- *  over, what nobody waits for leaves the line to it. */
+ *  over, what the player can't open yet leaves the line to it
+ *  (filmOutOfTheWay). */
 export async function firstOnTheLine(
   work: () => Promise<void>,
   longest: number,
@@ -43,13 +44,18 @@ export async function firstOnTheLine(
 
 /** Between two looks at whether the story is out of the way (ms). */
 const LOOK_AGAIN_MS = 1_000;
+/** Resolves once `held` no longer holds. */
+export const heldWhile = async (held: () => boolean) => {
+  while (held()) await new Promise((done) => setTimeout(done, LOOK_AGAIN_MS));
+};
 /** For a download nobody waits for yet: it leaves the line to the story while
- *  that is in front, or its film waits for its own. Resolves once neither is
- *  so, or `signal` ends the wait. */
-export async function storyOutOfTheWay(signal?: AbortSignal) {
-  while ((filmWaits > 0 || storyInFront()) && !signal?.aborted)
-    await new Promise((done) => setTimeout(done, LOOK_AGAIN_MS));
-}
+ *  that is in front. Resolves once it isn't, or `signal` ends the wait. */
+export const storyOutOfTheWay = (signal?: AbortSignal) =>
+  heldWhile(() => storyInFront() && !signal?.aborted);
+/** For a download of what is `locked` to the player: it leaves the line to the
+ *  film as well, while that waits for its own. */
+export const filmOutOfTheWay = (locked: () => boolean) =>
+  heldWhile(() => storyInFront() || (filmWaits > 0 && locked()));
 
 /** They left the story and are on the Lobby again: what waited may come. */
 export const storyLeft = () => document.dispatchEvent(new Event(PANEL_EVENT));

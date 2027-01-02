@@ -33,7 +33,6 @@ import { spireFloorPreview } from "./spire-view";
 import { openNextPrize } from "../spire/prize/preview";
 import { openItemPreview, type ItemPreviewHandle } from "../item-preview";
 import { reducedMotion } from "../reduced-motion";
-import { storyOutOfTheWay } from "../story/story-in-front";
 import { raidBackTo, type RaidLeave } from "./raid-masthead";
 import { RAID_BOSSES } from "../../../../packages/shared/src/raid";
 
@@ -106,9 +105,8 @@ const FOCUS_KEYS = [
  * connection, and the service worker keeps each once fetched (sw.ts).
  * Bytes only: nothing is decoded or kept in memory here (the hall's cards
  * alone would hold about 25 MB decoded); each decodes as a screen shows it.
- * Low priority, after the story where that is waited for, the second wave
- * only once no battle is on, and not at all when the player asked to save
- * data.
+ * Low priority, the second wave only once no battle is on, and not at all
+ * when the player asked to save data.
  */
 export async function warmRaidPictures() {
   if (savesData()) return;
@@ -119,11 +117,9 @@ export async function warmRaidPictures() {
       ),
     );
   const { hall, more } = raidPictures();
-  await storyOutOfTheWay();
   await download(hall);
   while (document.body.classList.contains("battle-active"))
     await new Promise((resolve) => setTimeout(resolve, 1000));
-  await storyOutOfTheWay();
   await download(more);
 }
 
