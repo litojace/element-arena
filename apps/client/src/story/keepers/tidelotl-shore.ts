@@ -101,7 +101,7 @@ const over = (
 const drawWet = (c: Ctx) =>
   over(c, 0, 4, (x, y) => {
     const past = y - edgeAt(x) - 6 - 12 * fbm(x / 60, 5.2, 821, 3);
-    return texel(98, 72, 44, 0.56 * clamp01(1 - past / 10));
+    return texel(120, 82, 38, 0.5 * clamp01(1 - past / 10));
   });
 
 /** The film of water: clear at the edge, blue and deeper the further out. */

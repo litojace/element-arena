@@ -1,14 +1,15 @@
 /**
  * The seabed the tide leaves over the Lagoon Court's floor (chapter 2's phase,
- * "Nobody Leaves"): soaked sand, darker than the beach's so that it reads as
- * where the sea was, in ripples, with the pools, weed, shells and sea stars it
- * forgot, the sea star in the sand where the fifth island will rise, and the
- * foot of a dune. Painted once with the
- * lagoon's other pieces (tidelotl-sand.ts puts them on the court).
+ * "Nobody Leaves"): wet golden sand, a little deeper than the dry hills, in
+ * ripples that shine, with the pools, weed, shells and sea stars it forgot, the
+ * sea star in the sand where the fifth island will rise, and the foot of a
+ * dune. Painted once with the lagoon's other pieces (tidelotl-sand.ts puts
+ * them on the court).
  */
 import { NOBODY_LEAVES } from "../../../../../packages/shared/src/story/nobody-leaves";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { circ, rad, rng } from "../../lagoon/brush";
+import { seaStar, shell } from "../../lagoon/shells";
 import { FLOOD } from "../../raid-lagoon-pieces";
 import type { Ctx } from "../../raid-map-atlas";
 
@@ -84,9 +85,9 @@ function ripples(c: Ctx) {
         c.lineTo(x + step, y1 + dy);
         c.stroke();
       };
-      crest(3.4, "58,44,28", 0.3, 5);
+      crest(3.4, "104,70,30", 0.26, 5);
       // Wet, so its tops shine like the sky.
-      crest(0, "214,232,226", 0.26, 3.4);
+      crest(0, "255,246,218", 0.34, 3.4);
     }
   }
 }
@@ -165,18 +166,18 @@ function sandStar(c: Ctx, x: number, y: number) {
     [3, 0.26],
   ]) {
     arms(d, d, 2);
-    c.fillStyle = `rgba(52,38,22,${a})`;
+    c.fillStyle = `rgba(92,60,24,${a})`;
     c.fill();
   }
   arms(0, 0, 0);
-  c.fillStyle = "#a98a5c";
+  c.fillStyle = "#d6b074";
   c.fill();
   c.clip();
   // Its lit side and its shaded one: the same outline, pushed in from each.
   c.lineJoin = "round";
   for (const [d, rgb, a] of [
     [3, "255,236,192", 0.3],
-    [-3, "66,48,28", 0.26],
+    [-3, "112,74,30", 0.3],
   ] as const)
     for (const wide of [16, 9]) {
       arms(d, d, 0);
@@ -190,7 +191,7 @@ function sandStar(c: Ctx, x: number, y: number) {
       const out = MIDDLE_STAR * (0.08 + k * 0.145),
         px = x + Math.sin(t) * out,
         py = y - Math.cos(t) * out * GROUND;
-      c.fillStyle = "rgba(66,48,28,0.42)";
+      c.fillStyle = "rgba(112,74,30,0.44)";
       circ(c, px, py, 4.6 - k * 0.5);
       c.fill();
       c.fillStyle = "rgba(255,236,192,0.34)";
@@ -228,60 +229,6 @@ function weed(c: Ctx, x: number, y: number, a: number, long: number) {
     }
   }
   c.restore();
-}
-
-/** A shell on its back, or a sea star, with its shadow to the lower right. */
-function shell(c: Ctx, x: number, y: number, a: number, r: number) {
-  c.save();
-  c.translate(x, y);
-  c.rotate(a);
-  const fan = (color: string, dx: number, dy: number) => {
-    c.fillStyle = color;
-    c.beginPath();
-    c.moveTo(dx, dy + r * 0.7);
-    c.arc(dx, dy, r, Math.PI * 0.95, Math.PI * 2.05);
-    c.closePath();
-    c.fill();
-  };
-  fan("rgba(80,56,28,0.32)", 2, 3);
-  fan("#f3d9cf", 0, 0);
-  c.strokeStyle = "rgba(190,120,110,0.75)";
-  c.lineWidth = 1.6;
-  for (let i = -2; i <= 2; i++) {
-    c.beginPath();
-    c.moveTo(0, r * 0.6);
-    c.lineTo(Math.sin(i * 0.5) * r * 0.86, -Math.cos(i * 0.5) * r * 0.86);
-    c.stroke();
-  }
-  c.restore();
-}
-function seaStar(c: Ctx, x: number, y: number, a: number, r: number) {
-  const star = (dx: number, dy: number, color: string) => {
-    c.fillStyle = color;
-    c.strokeStyle = color;
-    c.lineJoin = "round";
-    c.lineWidth = 4;
-    c.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const rr = i % 2 ? r * 0.42 : r,
-        t = a + (i * TAU) / 10;
-      const px = x + dx + Math.cos(t) * rr,
-        py = y + dy + Math.sin(t) * rr;
-      if (i) c.lineTo(px, py);
-      else c.moveTo(px, py);
-    }
-    c.closePath();
-    c.fill();
-    c.stroke();
-  };
-  star(2.5, 3.5, "rgba(80,56,28,0.35)");
-  star(0, 0, "#dc7d58");
-  c.fillStyle = "rgba(255,226,190,0.85)";
-  for (let i = 0; i < 5; i++) {
-    const t = a + (i * TAU) / 5;
-    circ(c, x + Math.cos(t) * r * 0.5, y + Math.sin(t) * r * 0.5, 1.8);
-    c.fill();
-  }
 }
 
 /** Where what the sea forgot lies (floor px), clear of the islands and the reef line. */
@@ -335,7 +282,7 @@ export function drawSeabed(c: Ctx) {
     { w, h } = FLOOD;
   c.save();
   sandEdge(c);
-  c.fillStyle = "#927a53";
+  c.fillStyle = "#c39c5e";
   c.fill();
   c.clip();
   // Lighter where it has drained, darker where the water still stands in it.
@@ -348,8 +295,8 @@ export function drawSeabed(c: Ctx) {
     c.translate(x, y);
     c.scale(1, 0.5);
     c.fillStyle = rad(c, 0, 0, 0, r, [
-      [0, wet ? "rgba(78,56,32,0.36)" : "rgba(184,154,104,0.34)"],
-      [1, wet ? "rgba(78,56,32,0)" : "rgba(184,154,104,0)"],
+      [0, wet ? "rgba(150,104,48,0.34)" : "rgba(236,204,140,0.34)"],
+      [1, wet ? "rgba(150,104,48,0)" : "rgba(236,204,140,0)"],
     ]);
     circ(c, 0, 0, r);
     c.fill();
@@ -358,7 +305,7 @@ export function drawSeabed(c: Ctx) {
   ripples(c);
   for (let i = 0; i < 900; i++) {
     c.fillStyle =
-      rnd() < 0.5 ? "rgba(60,44,24,0.26)" : "rgba(246,240,216,0.28)";
+      rnd() < 0.5 ? "rgba(96,64,28,0.24)" : "rgba(255,246,218,0.32)";
     circ(c, rnd() * w, rnd() * h, 0.8 + rnd() * 1.3);
     c.fill();
   }
