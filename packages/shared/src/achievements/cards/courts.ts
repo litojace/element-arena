@@ -36,7 +36,7 @@ export const COURTS_CARDS: readonly AchievementCard[] = [
   {
     id: "roulette",
     section: "courts",
-    metric: "roulette-wins",
+    metric: "wins-with:roulette",
     steps: [small(1, "common"), small(5, "rare", "Random Is My Main")],
   },
   {

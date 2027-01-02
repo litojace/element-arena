@@ -12,6 +12,7 @@ import {
   NEW_COINS_IN_ALL,
   risesInOrder,
 } from "../../packages/shared/src/achievements/tally";
+import { ACHIEVEMENT_ITEMS } from "../../packages/shared/src/achievements/items";
 import { SMALL_COINS } from "../../packages/shared/src/achievements/steps";
 import { ACHIEVEMENT_TITLES } from "../../packages/shared/src/achievements/titles";
 import { tierRank } from "../../packages/shared/src/cosmetic-tier";
@@ -26,20 +27,20 @@ const steps = ACHIEVEMENTS.flatMap((card) =>
 );
 const shown = steps.flatMap((s) => s.today?.titles ?? []);
 
-test("130 cards, 230 medals, each card's steps harder as they go", () => {
-  expect(ACHIEVEMENTS).toHaveLength(130);
-  expect(MEDALS_IN_ALL).toBe(230);
-  expect(new Set(ACHIEVEMENTS.map((c) => c.id)).size).toBe(130);
+test("126 cards, 225 medals, each card's steps harder as they go", () => {
+  expect(ACHIEVEMENTS).toHaveLength(126);
+  expect(MEDALS_IN_ALL).toBe(225);
+  expect(new Set(ACHIEVEMENTS.map((c) => c.id)).size).toBe(126);
   expect(ACHIEVEMENTS.filter((c) => !risesInOrder(c))).toEqual([]);
 });
 
 test("the whole catalogue leaves room for the secrets under 35,000 coins", () => {
   // Owner, 2 Jan 2027: the Shop's prices stay, so the gifts carry it.
   const all = NEW_COINS_IN_ALL.steps + NEW_COINS_IN_ALL.milestones;
-  expect(all).toBe(33_270);
+  expect(all).toBe(32_970);
   // 46 cards were approved with their coins; the rest pay a small sum.
   const big = steps.filter((s) => s.coins === SMALL_COINS[s.tier]);
-  expect(big).toHaveLength(130);
+  expect(big).toHaveLength(125);
 });
 
 test("a step gives today's reward or a new gift, never both", () => {
@@ -64,7 +65,10 @@ test("each section has one gift, as hard as its hardest medal allows", () => {
         .flatMap((c) => c.steps)
         .map((s) => tierRank(s.tier)),
     );
-    expect(tierRank(g.tier), g.section).toBe(hardest);
+    // Of the new titles only the last milestone's is Mythical (owner).
+    expect(tierRank(g.tier), g.section).toBe(
+      Math.min(hardest, tierRank("legendary")),
+    );
   }
 });
 
@@ -112,4 +116,29 @@ test("a milestone's title has the milestone's tier, and no other goal", () => {
     expect(titleTier(m.title), m.title).toBe(m.tier);
     expect(shown, m.title).not.toContain(m.title);
   }
+});
+
+test("only the last milestone's title is a new Mythical", () => {
+  expect(
+    ACHIEVEMENT_TITLES.filter((t) => t.tier === "mythic").map((t) => t.name),
+  ).toEqual([ACHIEVEMENT_MILESTONES.at(-1)!.title]);
+});
+
+test("every new thing to wear has its row's facts, at its giver's tier", () => {
+  const given = [
+    ...ACHIEVEMENT_MILESTONES.flatMap((m) =>
+      m.item ? [{ ...m.item, tier: m.tier }] : [],
+    ),
+    ...ACHIEVEMENT_SECTION_GIFTS.flatMap((g) =>
+      (g.items ?? []).map((id) => ({ id, slot: "frame", tier: g.tier })),
+    ),
+  ];
+  const facts = ACHIEVEMENT_ITEMS.map(({ id, slot, tier }) => ({
+    id,
+    slot,
+    tier,
+  }));
+  const byId = (a: { id: string }, b: { id: string }) =>
+    a.id.localeCompare(b.id);
+  expect(facts.sort(byId)).toEqual(given.sort(byId));
 });

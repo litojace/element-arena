@@ -47,7 +47,7 @@ export const FIRST_STEPS_CARDS: readonly AchievementCard[] = [
   {
     id: "try-everybody",
     section: "first-steps",
-    metric: "champions-played",
+    metric: "championsPlayed",
     steps: [small(6, "common")],
   },
   {

@@ -56,10 +56,10 @@ const MORE: Record<string, Words> = {
     ["Ru đối thủ ngủ", "Hạ gục {n} đối thủ"],
     ["Hora de la siesta", "Noquea a {n} rivales"],
   ),
-  "team-medic": w(
-    ["Kiss it better", "Heal teammates for {n}"],
-    ["Thổi phù cho hết đau", "Hồi {n} máu cho đồng đội"],
-    ["Sana, sana", "Cura {n} de vida a tu equipo"],
+  "health-back": w(
+    ["Good as new", "Win back {n} health in fights"],
+    ["Như chưa hề có gì", "Được hồi {n} máu trong trận"],
+    ["Como si nada", "Recupera {n} de vida en combate"],
   ),
   "low-health": w(
     ["Running on fumes", "Win {n} matches with under 10% health left"],
@@ -200,11 +200,6 @@ const MORE: Record<string, Words> = {
     ["Cho thêm cay", "Xong {n} thử thách tuần ở mức Khó"],
     ["Extra picante, gracias", "Completa {n} retos semanales en difícil"],
   ),
-  "weekly-rules": w(
-    ["Rules are rules", "Finish weeks under {n} different rules"],
-    ["Luật là luật", "Qua {n} luật tuần khác nhau"],
-    ["Las reglas son las reglas", "Supera {n} reglas semanales distintas"],
-  ),
   "spire-crew": w(
     ["Taking turns", "Clear floors with {n} different champions"],
     ["Thay phiên nhau leo", "Qua tầng bằng {n} tướng khác nhau"],
@@ -277,11 +272,6 @@ const MORE: Record<string, Words> = {
     ["Chạy việc vặt", "Xong {n} việc ở Plaza"],
     ["Recados hechos", "Cumple {n} objetivos de la Plaza"],
   ),
-  "fountain-scale": w(
-    ["Do re mi", "Play the fountain's whole scale"],
-    ["Đồ rê mi", "Bấm trọn thang âm ở đài phun nước"],
-    ["Do re mi", "Toca la escala entera de la fuente"],
-  ),
   "day-fish": w(
     ["Sunny side up", "Catch every fish that only bites by day"],
     ["Câu lúc nắng lên", "Câu đủ mọi loài cá chỉ cắn ban ngày"],
@@ -303,20 +293,10 @@ const MORE: Record<string, Words> = {
     ["Đủ lập nhóm chat", "Có {n} người bạn"],
     ["Ya somos grupo", "Ten {n} amigos"],
   ),
-  "fountain-together": w(
-    ["Four paws, one song", "Play the fountain's scale with somebody"],
-    ["Bốn chân một bài", "Bấm trọn thang âm cùng một người khác"],
-    ["A cuatro patas", "Toca la escala de la fuente con alguien"],
-  ),
-  "same-friend": w(
-    ["Salt and Pepper", "Win {n} times with the same friend"],
-    ["Muối và Tiêu", "Thắng {n} lần cùng một người bạn"],
-    ["Sal y Pimienta", "Gana {n} veces con la misma amistad"],
-  ),
-  "tour-guide": w(
-    ["This way, please", "Win with {n} different newcomers"],
-    ["Mời đi lối này", "Thắng cùng {n} người mới khác nhau"],
-    ["Por aquí, por favor", "Gana con {n} novatos distintos"],
+  "same-teammate": w(
+    ["Salt and Pepper", "Win {n} times with the same teammate"],
+    ["Muối và Tiêu", "Thắng {n} lần cùng một đồng đội"],
+    ["Sal y Pimienta", "Gana {n} veces con la misma pareja"],
   ),
 };
 

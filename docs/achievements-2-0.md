@@ -76,8 +76,8 @@ when the player claims the medal.
 |                     | Use your ultimate 200 times               | Rare       | nothing                                                     |                     |           40 |
 | Nap time, everybody | Knock out 25 opponents                    | Common     | nothing                                                     |                     |           20 |
 |                     | Knock out 300 opponents                   | Rare       | nothing                                                     |                     |           40 |
-| Kiss it better      | Heal teammates for 500                    | Common     | nothing                                                     |                     |           20 |
-|                     | Heal teammates for 5,000                  | Rare       | nothing                                                     | Team Medic          |           40 |
+| Good as new         | Win back 500 health in fights             | Common     | nothing                                                     |                     |           20 |
+|                     | Win back 5,000 health in fights           | Rare       | nothing                                                     | Walk It Off         |           40 |
 | Running on fumes    | Win 1 match with under 10% health left    | Rare       | nothing                                                     |                     |           40 |
 |                     | Win 10 matches with under 10% health left | Epic       | nothing                                                     | By a Whisker        |           80 |
 | Didn't even need it | Win 3 matches without your ultimate       | Rare       | nothing                                                     | Saving It for Later |           40 |
@@ -197,7 +197,7 @@ when the player claims the medal.
 | Need a paw?            | Help friends up 1 time in raids             | Common     | nothing                                                          |            |        20 |
 |                        | Help friends up 10 times in raids           | Rare       | nothing                                                          | Up You Get |        40 |
 
-### The Spire (8 cards, 19 medals)
+### The Spire (7 cards, 18 medals)
 
 | Card                | Goal                                    | Difficulty | Today                                       | New title            |    New coins |
 | ------------------- | --------------------------------------- | ---------- | ------------------------------------------- | -------------------- | -----------: |
@@ -217,8 +217,7 @@ when the player claims the medal.
 | Hold the rope       | Reach floor 5 with a friend             | Common     | nothing                                     |                      |           20 |
 |                     | Reach floor 30 with a friend            | Epic       | nothing                                     |                      |           80 |
 | Extra spicy, thanks | Finish 1 weekly challenge on Hard       | Epic       | nothing                                     |                      |           80 |
-|                     | Finish 4 weekly challenges on Hard      | Legendary  | nothing                                     | Glutton for Floors   |          150 |
-| Rules are rules     | Finish weeks under 4 different rules    | Rare       | nothing                                     |                      |           40 |
+|                     | Finish 4 weekly challenges on Hard      | Epic       | nothing                                     | Glutton for Floors   |           80 |
 | Taking turns        | Clear floors with 5 different champions | Rare       | nothing                                     |                      |           40 |
 
 ### Story (9 cards, 18 medals)
@@ -241,10 +240,10 @@ when the player claims the medal.
 | They want more       | Win 3 Encores                               | Rare       | nothing                                                    |                    |           40 |
 |                      | Win 20 Encores                              | Epic       | nothing                                                    | One More Time      |           80 |
 | Heart to heart       | Fill 1 champion' friendship hearts          | Common     | nothing                                                    |                    |           20 |
-|                      | Fill 18 champions' friendship hearts        | Legendary  | nothing                                                    | Everybody's Bestie |          150 |
+|                      | Fill 18 champions' friendship hearts        | Epic       | nothing                                                    | Everybody's Bestie |           80 |
 | Guest star           | Clear story stages as 6 different champions | Rare       | nothing                                                    |                    |           40 |
 
-### Plaza (18 cards, 29 medals)
+### Plaza (17 cards, 28 medals)
 
 | Card                  | Goal                                    | Difficulty | Today                    | New title           | New coins |
 | --------------------- | --------------------------------------- | ---------- | ------------------------ | ------------------- | --------: |
@@ -274,34 +273,30 @@ when the player claims the medal.
 |                       | Throw 60 gift boxes                     | Rare       | nothing                  | Box Buddy           |        40 |
 | You shouldn't have    | Others catch 10 orbs from your boxes    | Rare       | nothing                  |                     |        40 |
 | Errand runner         | Finish 30 Plaza goals                   | Common     | nothing                  |                     |        20 |
-| Do re mi              | Play the fountain's whole scale         | Common     | nothing                  |                     |        20 |
 | Sunny side up         | Catch every fish that only bites by day | Rare       | nothing                  | Early Bird          |        40 |
 | Smooth as butter      | Land 25 perfect catches                 | Epic       | nothing                  |                     |        80 |
 
-### Friends (11 cards, 20 medals)
+### Friends (9 cards, 17 medals)
 
-| Card                 | Goal                                    | Difficulty | Today                        | New title         |    New coins |
-| -------------------- | --------------------------------------- | ---------- | ---------------------------- | ----------------- | -----------: |
-| Better Together      | Win with a friend on 1 day              | Rare       | title Better Together        |                   |          150 |
-|                      | Win with a friend on 7 days             | Epic       | item besties-frame           |                   |          300 |
-|                      | Win with a friend on 15 days            | Epic       | item high-five-finale        |                   |          300 |
-|                      | Win with a friend on 30 days            | Legendary  | title Inseparable            |                   |          600 |
-| Good Sport           | Receive 10 honors                       | Common     | 50 coins                     |                   | paid already |
-|                      | Receive 50 honors                       | Rare       | 150 coins + title Good Sport |                   | paid already |
-| Dynamic Duo          | Win 10 team matches against people      | Rare       | title Dynamic Duo            |                   |          150 |
-|                      | Win 50 team matches against people      | Epic       | nothing                      |                   |          300 |
-| Squad Goals          | Win with 2 friends at once              | Epic       | title Squad Goals            |                   |          300 |
-| Partners in Climb    | Clear Spire floor 10 with a friend      | Epic       | title Partners in Climb      |                   |          300 |
-| Dream Team           | Beat 3 bosses with a friend             | Rare       | nothing                      |                   |          150 |
-|                      | Beat 7 bosses with a friend             | Legendary  | title Dream Team             |                   |          600 |
-| Manners cost nothing | Honor other players 5 times             | Common     | nothing                      | Thank-You Machine |           20 |
-|                      | Honor other players 50 times            | Rare       | nothing                      |                   |           40 |
-| Group chat material  | Have 5 friends                          | Rare       | nothing                      |                   |           40 |
-| Four paws, one song  | Play the fountain's scale with somebody | Rare       | nothing                      | Duet Partner      |           40 |
-| Salt and Pepper      | Win 5 times with the same friend        | Common     | nothing                      |                   |           20 |
-|                      | Win 25 times with the same friend       | Epic       | nothing                      | Salt and Pepper   |           80 |
-| This way, please     | Win with 1 newcomer                     | Common     | nothing                      |                   |           20 |
-|                      | Win with 5 different newcomers          | Rare       | nothing                      | Tour Guide        |           40 |
+| Card                 | Goal                                | Difficulty | Today                        | New title         |    New coins |
+| -------------------- | ----------------------------------- | ---------- | ---------------------------- | ----------------- | -----------: |
+| Better Together      | Win with a friend on 1 day          | Rare       | title Better Together        |                   |          150 |
+|                      | Win with a friend on 7 days         | Epic       | item besties-frame           |                   |          300 |
+|                      | Win with a friend on 15 days        | Epic       | item high-five-finale        |                   |          300 |
+|                      | Win with a friend on 30 days        | Legendary  | title Inseparable            |                   |          600 |
+| Good Sport           | Receive 10 honors                   | Common     | 50 coins                     |                   | paid already |
+|                      | Receive 50 honors                   | Rare       | 150 coins + title Good Sport |                   | paid already |
+| Dynamic Duo          | Win 10 team matches against people  | Rare       | title Dynamic Duo            |                   |          150 |
+|                      | Win 50 team matches against people  | Epic       | nothing                      |                   |          300 |
+| Squad Goals          | Win with 2 friends at once          | Epic       | title Squad Goals            |                   |          300 |
+| Partners in Climb    | Clear Spire floor 10 with a friend  | Epic       | title Partners in Climb      |                   |          300 |
+| Dream Team           | Beat 3 bosses with a friend         | Rare       | nothing                      |                   |          150 |
+|                      | Beat 7 bosses with a friend         | Legendary  | title Dream Team             |                   |          600 |
+| Manners cost nothing | Honor other players 5 times         | Common     | nothing                      | Thank-You Machine |           20 |
+|                      | Honor other players 50 times        | Rare       | nothing                      |                   |           40 |
+| Group chat material  | Have 5 friends                      | Rare       | nothing                      |                   |           40 |
+| Salt and Pepper      | Win 5 times with the same teammate  | Common     | nothing                      |                   |           20 |
+|                      | Win 25 times with the same teammate | Epic       | nothing                      | Salt and Pepper   |           80 |
 
 ### Milestones
 
@@ -314,18 +309,18 @@ when the player claims the medal.
 |    115 | Epic      | Certified Show-Off    |     0 | Parade Day pet look                                                       |
 |    150 | Legendary | Main Character        | 1,000 | Champion's Belt aura                                                      |
 |    180 | Legendary | Museum Piece          |     0 | Museum Piece frame                                                        |
-|    210 | Mythical  | Nothing Left to Prove | 2,000 | Hall of Fame victory; also needs the Spire's summit and all 7 bosses solo |
+|    205 | Mythical  | Nothing Left to Prove | 2,000 | Hall of Fame victory; also needs the Spire's summit and all 7 bosses solo |
 
 ### A section finished
 
 | Section     | Tier      | Title              | To wear (new)            |
 | ----------- | --------- | ------------------ | ------------------------ |
 | First steps | Epic      | Ready for Anything | Packed Bag frame         |
-| Battle      | Mythical  | Undisputed         | Undisputed frame         |
+| Battle      | Legendary | Undisputed         | Undisputed frame         |
 | Courts      | Epic      | Home Everywhere    | Eight Courts frame       |
 | Champions   | Legendary | The Whole Crew     | Whole Crew frame         |
 | Raids       | Legendary | The Bosses' Boss   | Seven Bosses frame       |
-| The Spire   | Mythical  | Above the Clouds   | Above the Clouds frame   |
+| The Spire   | Legendary | Above the Clouds   | Above the Clouds frame   |
 | Story       | Legendary | Knows It by Heart  | Storybook frame          |
 | Plaza       | Legendary | Mayor of the Plaza | Plaza Mayor frame        |
 | Friends     | Legendary | Heart of the Party | Heart of the Party frame |
@@ -337,7 +332,7 @@ when the player claims the medal.
 | Part of the Furniture | Rare      | Dân Cố Cựu                | Parte del mobiliario     | 镇店之宝         | ここの主           | 붙박이 가구        |
 | Title Deed            | Common    | Giàu Danh Hiệu            | Con muchos títulos       | 头衔收藏家       | 肩書きコレクター   | 칭호 부자          |
 | Four Seasons          | Epic      | Bốn Mùa                   | Cuatro estaciones        | 四季常客         | 四季の常連         | 사계절 단골        |
-| Team Medic            | Rare      | Y Tá Của Đội              | Botiquín andante         | 队伍小护士       | チームの保健係     | 팀 보건 선생님     |
+| Walk It Off           | Rare      | Phủi Bụi Là Xong          | No fue nada              | 拍拍灰就好       | かすり傷です       | 털고 일어나기      |
 | By a Whisker          | Epic      | Suýt Nữa Thì              | Por un bigote            | 险胜一根毛       | ひげ一本の差       | 수염 한 올 차이    |
 | Saving It for Later   | Rare      | Để Dành Đó                | Lo guardo para luego     | 留着下次用       | とっておき中       | 아껴 두는 중       |
 | Can't Sit Still       | Common    | Ngồi Không Yên            | Inquieto total           | 坐不住           | じっとできない     | 가만히 못 있음     |
@@ -365,10 +360,10 @@ when the player claims the medal.
 | Fashionably Late      | Rare      | Trễ Cho Sang              | Tarde pero con estilo    | 优雅迟到         | おしゃれな遅刻     | 멋진 지각생        |
 | Up You Get            | Rare      | Đứng Dậy Nào              | Venga, arriba            | 快起来吧         | ほら、立って       | 자, 일어나         |
 | Blessed and Stressed  | Rare      | Phước Nhiều Lo Cũng Nhiều | Con suerte y con estrés  | 有福也有压力     | 祝福と緊張         | 축복과 긴장 사이   |
-| Glutton for Floors    | Legendary | Ghiền Leo Tầng            | Glotón de pisos          | 登塔成瘾         | 階段おかわり       | 층 하나 더요       |
+| Glutton for Floors    | Epic      | Ghiền Leo Tầng            | Glotón de pisos          | 登塔成瘾         | 階段おかわり       | 층 하나 더요       |
 | Scenic Route          | Rare      | Đi Đường Vòng             | Por la ruta bonita       | 绕路看风景       | 寄り道日和         | 경치 좋은 길로     |
 | One More Time         | Epic      | Thêm Lần Nữa              | Otra, otra               | 再来一次         | もう一回           | 한 번 더           |
-| Everybody's Bestie    | Legendary | Bạn Thân Cả Làng          | Bestie de todos          | 大家的好朋友     | みんなの親友       | 모두의 절친        |
+| Everybody's Bestie    | Epic      | Bạn Thân Cả Làng          | Bestie de todos          | 大家的好朋友     | みんなの親友       | 모두의 절친        |
 | Say Cheese            | Common    | Cười Lên Nào              | Di patata                | 说茄子           | はい、チーズ       | 자, 김치           |
 | Goal Machine          | Rare      | Máy Ghi Bàn               | Máquina de goles         | 进球机器         | ゴール製造機       | 골 넣는 기계       |
 | Zoomies               | Common    | Chạy Cuống Cuồng          | Modo cohete              | 撒欢狂奔         | 大はしゃぎダッシュ | 우다다             |
@@ -376,16 +371,14 @@ when the player claims the medal.
 | Box Buddy             | Rare      | Bạn Của Hộp Quà           | Colega de las cajas      | 礼盒好伙伴       | プレゼント係       | 선물 상자 친구     |
 | Early Bird            | Rare      | Dậy Sớm Câu Cá            | Pájaro madrugador        | 早起的鸟儿       | 早起きは三匹の得   | 아침형 낚시꾼      |
 | Thank-You Machine     | Common    | Máy Nói Cảm Ơn            | Máquina de dar gracias   | 谢谢复读机       | ありがとう製造機   | 고마워 자판기      |
-| Duet Partner          | Rare      | Bạn Song Ca               | Pareja de dúo            | 二重奏搭档       | デュエット仲間     | 듀엣 짝꿍          |
 | Salt                  | Epic      | Muối                      | Sal                      | 盐               | 塩                 | 소금               |
 | Pepper                | Epic      | Tiêu                      | Pimienta                 | 胡椒             | こしょう           | 후추               |
-| Tour Guide            | Rare      | Hướng Dẫn Viên            | Guía turístico           | 金牌导游         | 案内係             | 여행 가이드        |
 | Ready for Anything    | Epic      | Sẵn Sàng Hết              | A por todo               | 整装待发         | 準備ばっちり       | 준비 완료          |
-| Undisputed            | Mythical  | Khỏi Bàn Cãi              | Indiscutible             | 毫无争议         | 文句なし           | 이견 없음          |
+| Undisputed            | Legendary | Khỏi Bàn Cãi              | Indiscutible             | 毫无争议         | 文句なし           | 이견 없음          |
 | Home Everywhere       | Epic      | Đâu Cũng Là Nhà           | En casa en todas partes  | 处处是主场       | どこでもホーム     | 어디든 홈구장      |
 | The Whole Crew        | Legendary | Đủ Mặt Anh Em             | La pandilla entera       | 全员到齐         | 全員集合           | 전원 집합          |
 | The Bosses' Boss      | Legendary | Trùm Của Các Trùm         | El jefe de los jefes     | 首领中的首领     | ボスのボス         | 보스들의 보스      |
-| Above the Clouds      | Mythical  | Trên Cả Tầng Mây          | Por encima de las nubes  | 云端之上         | 雲の上             | 구름 위에서        |
+| Above the Clouds      | Legendary | Trên Cả Tầng Mây          | Por encima de las nubes  | 云端之上         | 雲の上             | 구름 위에서        |
 | Knows It by Heart     | Legendary | Thuộc Nằm Lòng            | Me lo sé de memoria      | 倒背如流         | 暗唱できます       | 줄줄 외움          |
 | Mayor of the Plaza    | Legendary | Thị Trưởng Plaza          | Alcaldía de la Plaza     | 广场市长         | プラザの市長       | 플라자 시장        |
 | Heart of the Party    | Legendary | Linh Hồn Bữa Tiệc         | El alma de la fiesta     | 派对核心         | パーティーの主役   | 파티의 중심        |

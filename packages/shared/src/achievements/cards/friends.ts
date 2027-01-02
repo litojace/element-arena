@@ -66,21 +66,9 @@ export const FRIENDS_CARDS: readonly AchievementCard[] = [
     steps: [small(5, "rare")],
   },
   {
-    id: "fountain-together",
+    id: "same-teammate",
     section: "friends",
-    metric: "fountain-scales-together",
-    steps: [small(1, "rare", "Duet Partner")],
-  },
-  {
-    id: "same-friend",
-    section: "friends",
-    metric: "wins-with-one-friend",
+    metric: "wins-with-one",
     steps: [small(5, "common"), small(25, "epic", "Salt", "Pepper")],
-  },
-  {
-    id: "tour-guide",
-    section: "friends",
-    metric: "newcomers-helped",
-    steps: [small(1, "common"), small(5, "rare", "Tour Guide")],
   },
 ];

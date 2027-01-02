@@ -440,7 +440,7 @@ export const GIFT_ITEMS: Record<string, Line> = {
     "Nhãn dán Tâm Trạng Huy Chương",
     "Stickers Medallas con humor",
   ),
-  "parade-day-look": line(
+  "pet-quillpup-parade-day": line(
     "Parade Day pet look",
     "Đồ thú cưng Ngày Diễu Hành",
     "Look de mascota Día de desfile",

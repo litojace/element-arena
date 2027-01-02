@@ -101,21 +101,21 @@ export const BATTLE_CARDS: readonly AchievementCard[] = [
     steps: [small(25, "common"), small(300, "rare")],
   },
   {
-    id: "team-medic",
+    id: "health-back",
     section: "battle",
-    metric: "healed-allies",
-    steps: [small(500, "common"), small(5000, "rare", "Team Medic")],
+    metric: "healed",
+    steps: [small(500, "common"), small(5000, "rare", "Walk It Off")],
   },
   {
     id: "low-health",
     section: "battle",
-    metric: "low-health-wins",
+    metric: "wins-with:low-health",
     steps: [small(1, "rare"), small(10, "epic", "By a Whisker")],
   },
   {
     id: "no-ultimate",
     section: "battle",
-    metric: "no-ultimate-wins",
+    metric: "wins-with:no-ultimate",
     steps: [small(3, "rare", "Saving It for Later")],
   },
   {

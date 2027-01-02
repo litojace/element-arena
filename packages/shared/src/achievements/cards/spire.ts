@@ -41,13 +41,13 @@ export const SPIRE_CARDS: readonly AchievementCard[] = [
   {
     id: "blessings",
     section: "spire",
-    metric: "blessing-kinds",
+    metric: "blessingKinds",
     steps: [small(5, "common"), small(15, "rare", "Blessed and Stressed")],
   },
   {
     id: "blessing-pairs",
     section: "spire",
-    metric: "blessing-pairs",
+    metric: "blessingPairs",
     steps: [small(3, "epic")],
   },
   {
@@ -60,13 +60,7 @@ export const SPIRE_CARDS: readonly AchievementCard[] = [
     id: "weekly-hard",
     section: "spire",
     metric: "spire-hard-weeks",
-    steps: [small(1, "epic"), small(4, "legendary", "Glutton for Floors")],
-  },
-  {
-    id: "weekly-rules",
-    section: "spire",
-    metric: "spire-rules",
-    steps: [small(4, "rare")],
+    steps: [small(1, "epic"), small(4, "epic", "Glutton for Floors")],
   },
   {
     id: "spire-crew",
