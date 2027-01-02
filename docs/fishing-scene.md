@@ -155,16 +155,15 @@ mitt over the rod's cork and the fish's edge (`plaza-mitt.ts`): its shape from
 from the paw or glove itself. So a new costume needs nothing here, as long as
 what it holds has a name (docs/costume-tailoring.md, "Held things").
 
-The arm with the fish lies across the belly, over the fish, so it is drawn
-with a whole shoulder (`RedesignContext.across`, `TailorView.across`): a raised
-arm's own melts into the torso, and the fish showed through it. The arm with the
-rod reaches out and keeps that one (`drawingsFor`, `tests/unit/arm-across.test.ts`).
-
 - From the front the back of the hand is outside and its creases are on the
   belly's side, on either paw: the two mirror each other.
 - The arm across the belly has a round shoulder (`clipShoulder` in
   `plaza-rig.ts`): a sleeve's own top is cut straight, and was a square patch
   over the fish.
+- That arm is drawn with a whole shoulder (`drawingsFor`,
+  `RedesignContext.across`): a raised arm's own melts into the torso, and the
+  fish showed through it. The rod's arm reaches out and keeps that one
+  (`tests/unit/arm-across.test.ts`).
 - A fin, a wing and a tentacle have no mitt: the arm itself lies over the
   cork. Glacelle's fin is clear, so the cork ends beyond it (`gripBack`).
 - A robe that crosses left over right is never mirrored, so facing right the
