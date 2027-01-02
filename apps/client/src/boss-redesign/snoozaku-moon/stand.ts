@@ -12,7 +12,7 @@ import type { Placement } from "../../boss-snoozaku";
 import { moved, mul, scaled, turned, type Affine } from "../kit/affine";
 import { clamp, lerp } from "../kit/color";
 import { FACINGS, vec, type Pt, type Vec } from "../kit/view";
-import { TIP } from "./cap";
+import { TIP, type CapWay } from "./cap";
 import { DREAMS, type Dream } from "./dreams";
 import { eyesIn, lipsAt } from "./features";
 import { onNet } from "./hammock";
@@ -50,6 +50,13 @@ function place(key: string, piece: string, m: Affine, alpha = 1): Placement {
 /** Turned about a point. */
 const about = (p: Pt, by: Affine): Affine =>
   mul(moved(p.x, p.y), mul(by, moved(-p.x, -p.y)));
+
+/** Further behind its horn than this, the bob hangs on the cap's far side. */
+const CLEAR_OF_THE_CAP = 40;
+/** Whether the cap hangs over away from us, and hides some of its bob. */
+export const bobIsBehind = (view: number, way: CapWay) =>
+  MOON_VIEWS[view].turn(TIP[way]).z <
+  MOON_VIEWS[view].turn(BRIM).z - CLEAR_OF_THE_CAP;
 
 /** How each dream lies in the net: along it, how high over its foot, its turn. */
 const CAUGHT: Record<Dream, { u: number; up: number; turn: number }> = {
@@ -134,13 +141,17 @@ export function standMoon(S: MoonStance, facing: number): SnoozakuStand {
       mul(moved(0, slip * SIZE), about(at(BRIM), turned(turn))),
     ),
     bobAt = on(capAt, at(TIP[way])),
-    layCap = () => {
-      lay("cap", `cap_${view}_${way}`, capAt);
+    layCloth = () => lay("cap", `cap_${view}_${way}`, capAt),
+    layBob = () =>
       lay(
         "bob",
         "bob",
         mul(moved(bobAt.x, bobAt.y), turned((mirrored ? -1 : 1) * S.bob)),
-      );
+      ),
+    layCap = () => {
+      if (bobIsBehind(view, way)) layBob();
+      layCloth();
+      if (!bobIsBehind(view, way)) layBob();
     };
   const hook = on(body, at(HOOK)),
     big = 1 + OPEN * S.open,

@@ -10,7 +10,7 @@ import {
 } from "../../apps/client/src/boss-redesign/registry";
 import { SNOOZAKU_MOON } from "../../apps/client/src/boss-redesign/snoozaku-moon/design";
 import {
-  BROW_WIDE,
+  browWide,
   browLine,
   eyesIn,
   isOnMoon,
@@ -100,6 +100,30 @@ describe("Snoozaku, the moon that dozed off", () => {
         }
   });
 
+  // 2 Jan 2027: half turned, its far eye was left out, with the mouth well
+  // inside the outline and room for the eye beyond it.
+  it("shows both eyes from every side its face is seen, clear of each other", () => {
+    for (const view of [0, 1, 2]) {
+      const [far, near] = eyesIn(view);
+      expect([far?.side, near?.side], `view ${view}`).toEqual([1, -1]);
+      expect(near.at.x + near.w).toBeLessThan(far.at.x - far.w);
+      expect(far.w, "the far eye is no wider").toBeLessThanOrEqual(near.w + 2);
+      for (const { at, w } of [far, near])
+        for (const out of [-w, w])
+          expect(isOnMoon(view, { x: at.x + out, y: at.y })).toBe(true);
+    }
+  });
+
+  it("hangs its bob behind the cap where the cap folds away from us", () => {
+    for (const facing of FACINGS) {
+      const order = frame({}, facing).images.map(({ key }) => key);
+      expect(
+        order.indexOf("bob") < order.indexOf("cap"),
+        `facing ${facing}`,
+      ).toBe(facing === 2 || facing === 6);
+    }
+  });
+
   // 27 Dec 2026: startled, it raised a brow into the hollow, which cut it short.
   it("keeps its brows whole, on the moon", () => {
     const cut: string[] = [];
@@ -112,7 +136,8 @@ describe("Snoozaku, the moon that dozed off", () => {
               2 * u * (1 - u) * over[axis] +
               u ** 2 * to[axis];
           for (let u = 0; u <= 1; u += 0.1) {
-            const wide = BROW_WIDE * Math.min(1, u / 0.4, (1 - u) / 0.6);
+            const wide =
+              browWide(view, side) * Math.min(1, u / 0.4, (1 - u) / 0.6);
             if (!isOnMoon(view, { x: on("x", u), y: on("y", u) }, wide))
               cut.push(`${mood}, view ${view}, ${side}, at ${u.toFixed(1)}`);
           }

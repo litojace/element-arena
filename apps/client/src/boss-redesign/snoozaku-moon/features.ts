@@ -34,27 +34,36 @@ type Side = 1 | -1;
 const CHEEKWARD = [0, -6, -21];
 const onCheek = (view: number, x: number, y: number) =>
   onMoon(view, x + CHEEKWARD[view], y);
+/** Half turned, its far eye goes round the curve: this much further out than
+ *  on the front of its face, and this much narrower. Its cheek comes in by as
+ *  much as keeps a little of it in sight. */
+const ROUND_THE_CURVE = { out: 6, narrow: 0.7, cheek: -13 };
 /** The eyes a view shows, the far one first. */
 export function eyesIn(view: number): (Eye & { side: Side; wide: number })[] {
-  return (
-    ([1, -1] as const)
-      .map((side) => ({ side, on: onCheek(view, EYE.x * side, EYE.y) }))
-      // In profile it shows the near one only.
-      .filter(({ side, on }) => on.facing > SEEN && !(view === 2 && side === 1))
-      .map(({ side, on }) => ({
+  return ([1, -1] as const)
+    .map((side) => {
+      const far = isFar(view, side),
+        x = EYE.x * side + (far ? ROUND_THE_CURVE.out : 0);
+      return {
         side,
-        wide: on.wide,
-        at: { x: on.x, y: on.y },
-        w: EYE.w * (0.22 + 0.78 * on.wide),
-        h: EYE.h,
-        out: side,
-        plump: true,
-        lashes: [
-          [0, 0.3, 0.02, 2.4],
-          [2, 0.24, -0.16, 2],
-        ],
-      }))
-  );
+        on: onCheek(view, x, EYE.y),
+        narrow: far ? ROUND_THE_CURVE.narrow : 1,
+      };
+    })
+    .filter(({ on }) => on.facing > SEEN)
+    .map(({ side, on, narrow }) => ({
+      side,
+      wide: on.wide * narrow,
+      at: { x: on.x, y: on.y },
+      w: EYE.w * (0.22 + 0.78 * on.wide) * narrow,
+      h: EYE.h,
+      out: side,
+      plump: true,
+      lashes: [
+        [0, 0.3, 0.02, 2.4],
+        [2, 0.24, -0.16, 2],
+      ],
+    }));
 }
 /** How a shut eye is sewn: how deep its arc hangs, how thick its thread and
  *  its lashes are, and where each lash starts and which way it runs. */
@@ -85,11 +94,22 @@ const TURNED_AWAY: Stitches = {
     [8, 1.8, 7, 8.5],
   ],
 };
-/** An eye narrower than this is turned away. */
-const NARROW = 0.7;
+/** Round the curve, its outer lashes are short: they end before the outline. */
+const ROUND_IT: Stitches = {
+  ...TURNED_AWAY,
+  lashes: [
+    [14.5, -2.6, 7.5, 2.6],
+    [7, 2.2, 5.5, 8],
+  ],
+};
+/** An eye narrower than these is turned away, or going round the curve. */
+const NARROW = 0.7,
+  NARROWEST = 0.45;
+const stitchesOf = (wide: number) =>
+  wide < NARROWEST ? ROUND_IT : wide < NARROW ? TURNED_AWAY : FACING_US;
 /** A shut eye with its lashes, sewn in thread. */
 function sewnEye(ctx: Ctx, eye: Eye & { wide: number }, color: string) {
-  const sewn = eye.wide < NARROW ? TURNED_AWAY : FACING_US,
+  const sewn = stitchesOf(eye.wide),
     k = EYE.w / 20,
     across = k * (0.25 + 0.75 * eye.wide) * eye.out,
     on = (x: number, y: number): Pt => ({
@@ -130,7 +150,12 @@ export const isOnMoon = (view: number, at: Pt, wide = 0) =>
   );
 /** Turned, its brows keep under the edge of the hollow. */
 const LOWER = [0, 5, 6];
-export const BROW_WIDE = 7;
+const BROW_WIDE = 7;
+/** Whether it is the eye that goes round the curve, half turned. */
+const isFar = (view: number, side: Side) => view === 2 && side === 1;
+/** How thick a brow is at its thickest. */
+export const browWide = (view: number, side: Side) =>
+  isFar(view, side) ? BROW_WIDE * ROUND_THE_CURVE.narrow : BROW_WIDE;
 /** Where a brow runs, from the nose out. */
 export function browLine(
   view: number,
@@ -138,13 +163,17 @@ export function browLine(
   { down, up }: NonNullable<EyeSet["brow"]>,
 ): [Pt, Pt, Pt] {
   const at = (out: number, over: number) => {
-    const p = onCheek(view, out * side, EYE.y + over - LOWER[view]);
+    const round = isFar(view, side) ? ROUND_THE_CURVE.out : 0,
+      p = onCheek(view, out * side + round, EYE.y + over - LOWER[view]);
     return { x: p.x, y: p.y };
   };
+  const inner = 25 + up - down,
+    outer = 24 + up + down * 0.4;
   return [
-    at(view === 2 ? 30 : 18, 25 + up - down),
-    at(44, 31 + up - down * 0.3),
-    at(69, 24 + up + down * 0.4),
+    at(view === 2 ? 30 : 18, inner),
+    // As short as the far one is, a full bow would hook it.
+    at(44, isFar(view, side) ? (inner + outer) / 2 + 2 : 31 + up - down * 0.3),
+    at(69, outer),
   ];
 }
 export function paintEyes(ctx: Ctx, view: number, set: EyeSet, m: Stuff) {
@@ -152,7 +181,8 @@ export function paintEyes(ctx: Ctx, view: number, set: EyeSet, m: Stuff) {
   ctx.save();
   ctx.clip(edgeOf(view));
   for (const side of [1, -1] as const) {
-    const cheek = onCheek(view, CHEEK.x * side, CHEEK.y);
+    const round = isFar(view, side) ? ROUND_THE_CURVE.cheek : 0,
+      cheek = onCheek(view, CHEEK.x * side + round, CHEEK.y);
     if (cheek.facing > SEEN)
       blush(ctx, cheek, 15 * cheek.wide, 10, m.blush, 0.6);
   }
@@ -170,7 +200,13 @@ export function paintEyes(ctx: Ctx, view: number, set: EyeSet, m: Stuff) {
       openEye(ctx, { ...eye, lashes }, look, colors);
     }
     if (set.brow)
-      stroke(ctx, browLine(view, eye.side, set.brow), BROW_WIDE, m.brow, 0.4);
+      stroke(
+        ctx,
+        browLine(view, eye.side, set.brow),
+        browWide(view, eye.side),
+        m.brow,
+        0.4,
+      );
   }
   ctx.restore();
 }
