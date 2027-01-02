@@ -2,7 +2,7 @@
  *  nobody ever stays. */
 import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, turning } from "../../../engine/arm-poses";
-import { bump, ease } from "../../../engine/time";
+import { bump, ease, swings } from "../../../engine/time";
 import { bows, tilts } from "../../ep2/cast/leaning";
 import { TOO_FRIENDLY } from "../shots/too-friendly";
 import { VISITORS } from "../shots/visitors";
@@ -12,7 +12,7 @@ import { lineIn, saying } from "./lines";
 const NOBODY_ASKED = lineIn(12, "ep3-05-mossloth");
 export const BLINKS_ONCE: Clip = {
   shot: shotOf(VISITORS, 12),
-  seconds: 2.4,
+  seconds: 2.2,
   moves(t, { who: [mossloth] }) {
     return {
       who: [
@@ -23,7 +23,9 @@ export const BLINKS_ONCE: Clip = {
             alive(s, t, 1.1, 1);
             // One blink, as slow as all it does.
             s.shut(blinks(t, [0.14], 0.44));
-            tilts(s, 3 * ease(t, 1.1, 1.8));
+            tilts(s, 3 * ease(t, 0.95, 1.65));
+            // The moss and its leaves still swing from its step in shot 10.
+            s.p.wings.rotation += 0.09 * swings(t, -0.12, 6.5, 1.5);
           },
         },
       ],

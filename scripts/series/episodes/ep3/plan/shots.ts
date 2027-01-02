@@ -132,7 +132,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Voltkit's grin",
       sound: "Rain",
       lines: ["ep3-n2-voltkit-forty"],
-      quiet: 0.35,
+      quiet: 0.14,
     },
     {
       ...{ from: "close", at: -4.95, wide: 1.9 },
@@ -141,7 +141,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Pyranda's eyes",
       sound: "Nothing but rain before the line",
       lines: ["ep3-n3-pyranda-we-did"],
-      quiet: 0.7,
+      quiet: 0.64,
     },
     {
       ...{ from: "close", at: -4.3, wide: 2.6 },
@@ -170,7 +170,7 @@ export const SHOTS: readonly Shot[] = [
         "The lit elevator in the middle; Voltkit left and Pyranda right of it, from behind, off the ground",
       subject: "Mossloth in the light",
       sound: "Elevator bell and doors; the tune stops; one slow step",
-      quiet: 2.2,
+      quiet: 2.1,
     },
     {
       ...{ from: "close", at: 7.66, wide: 2.6 },
@@ -188,7 +188,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Mossloth's face",
       sound: "Rain",
       lines: ["ep3-05-mossloth"],
-      quiet: 0.6,
+      quiet: 0.32,
     },
   ]),
   ...inPart("Visitors!", "neon", [

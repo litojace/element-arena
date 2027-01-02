@@ -16,6 +16,19 @@ export const PULLS = [
   { at: 3.5, long: 0.25, brings: 0.015 },
 ] as const;
 export const BAG_LATE = 0.14;
+/** Shot 6: with each "forty floors" it rocks back on its heels, and comes down
+ *  on its whole feet. */
+export const ROCKS = [
+  { from: 0.32, lands: 1 },
+  { from: 3, lands: 3.68 },
+] as const;
+/** Shot 8: the hip shuts the stairs' door. */
+export const SLAMS = 0.56;
+/** Shot 10: Mossloth's one step: the one foot, a rest, the other. */
+export const MOSSLOTH_STEPS = {
+  first: [0.95, 1.3],
+  second: [1.55, 1.9],
+} as const;
 /** Shot 5: something drips, far below. */
 export const DRIPS_AT = 3.42;
 

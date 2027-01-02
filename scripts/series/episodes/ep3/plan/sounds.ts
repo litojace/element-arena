@@ -26,6 +26,9 @@ import {
   ROWS_COME_BACK,
   BREATHS,
   STAIR_STEPS,
+  ROCKS,
+  SLAMS,
+  MOSSLOTH_STEPS,
 } from "./moments";
 
 /** Against a voice, in dB. */
@@ -101,14 +104,15 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("shaft-air", 0, "far", { for: 3.9 }),
     one("deep-drip", DRIPS_AT, "beside"),
   ],
-  "6": [one("pats", 0.62, "far"), one("pats", 3.42, "far")],
-  "8": [one("swish", 0.36, "far"), one("door-clicks", 0.5, "beside")],
+  "6": ROCKS.map(({ lands }) => one("pats", lands, "far")),
+  "8": [one("swish", 0.36, "far"), one("door-clicks", SLAMS, "beside")],
   "9": [one("squeak", 0.12, "far", { for: 0.16 })],
   "10": [
     one("elevator-bell", 0.12, "beside"),
     one("elevator-doors", 0.2, "under", { for: 0.55 }),
     one("startled", 0.15, "under"),
-    one("slow-step", 1.9, "beside"),
+    one("slow-step", MOSSLOTH_STEPS.first[1], "far"),
+    one("slow-step", MOSSLOTH_STEPS.second[1], "beside"),
   ],
   "12": [one("wood-ticks", 0.35, "far")],
   "13": [
