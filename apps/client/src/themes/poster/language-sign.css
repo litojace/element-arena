@@ -149,7 +149,13 @@
 }
 :root[data-ui="poster"]
   dialog#dialog[data-look="sign"]
-  :is(#close-dialog, .lang-choice:not([aria-pressed="true"])) {
+  :is(#close-dialog, .lang-choice) {
   background: #2c1510d9;
   color: #fff3d8;
+}
+:root[data-ui="poster"]
+  dialog#dialog[data-look="sign"]
+  .lang-choice[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
 }
