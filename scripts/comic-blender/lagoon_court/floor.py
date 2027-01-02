@@ -7,19 +7,21 @@ from noise import mix, rgb, smooth
 import world_noise as wn
 from drifts import Drifts
 
-from . import kingdom  # noqa: F401
+from . import kingdom
 from raid_lagoon import drawn
 from raid_lagoon import palette as P
 
 F = np.float32
-MIDDLE, WIDE = (0.0, 7.85), 2.75  # the shell's middle, and how far out it reaches
+MIDDLE, TIMES = (0.0, 7.85), 1.42  # the shell's middle, and how much larger than in the fight
+WIDE = 2.0 * TIMES                 # how far out its coil reaches
 DUG = 0.016
+LIT = kingdom.EVENING[:3] ** 0.45 * 1.08  # the floor lies flat: the sun reaches it, if low
 
 
 def shell(x, y, slant):
     """Where the shell's lines run, 0 to 1, each `slant` px deeper toward us than
     it is across: seen low over the ground it would be too thin to see."""
-    u, v = (x - MIDDLE[0]) * 100, (MIDDLE[1] - y) * 100
+    u, v = (x - MIDDLE[0]) * 100 / TIMES, (MIDDLE[1] - y) * 100 / TIMES
     return np.maximum.reduce([drawn.nautilus(u, v + off) for off in (-slant, 0, slant)])
 
 
@@ -45,5 +47,5 @@ class Floor(Drifts):
         colour = mix(colour, rgb(P.DRAWN), 0.72 * self.lines(k))
         colour = mix(colour, mix(rgb(P.BEACH), rgb(P.BEACH_DAMP), smooth(0.45, 0.75, k.mid)), heaped)
         grain = wn.at(k.x, k.y, 0.07, 409, 3)
-        colour = colour * (0.94 + 0.08 * self.ripple(k)[..., None]) * (0.93 + 0.14 * grain[..., None])
+        colour = colour * LIT * (0.94 + 0.08 * self.ripple(k)[..., None]) * (0.93 + 0.14 * grain[..., None])
         return np.clip(colour, 0, 1).astype(F), np.ones(k.x.shape, F)

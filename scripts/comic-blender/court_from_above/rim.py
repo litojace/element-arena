@@ -13,5 +13,6 @@ def build(camera, look_only=False):
     _, y, top = ABOVE.ray(1800, FAR_ROW, AHEAD)
     a, b = (kingdom.px(x, y - DEEP / 2) for x in (-2.8, 2.8))
     molded.bank("wall-top", a, b, DEEP * 100, kingdom.high(top), 14, walked=True, step=1.4)
+    kingdom.at_sundown("wall-top")
     dusk()
     return camera

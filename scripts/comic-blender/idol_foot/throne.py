@@ -17,8 +17,9 @@ def sandbank(place):
     """A broad bank patted flat, as wide as the causeway it lies on was laid."""
     (x0, x1), = place.spans()
     a, b = (kingdom.px(x, (NEAR + FAR) / 2) for x in (x0, x1))
-    bank = molded.bank("idol-sand", a, b, (FAR - NEAR) * 100 + 10, kingdom.high(DEEP), 23, walked=True)
+    bank = molded.bank("idol-sand", a, b, (FAR - NEAR) * 100 + 10, kingdom.high(DEEP), 23, bricked=True)
     bank.location.z = -DEEP
+    kingdom.at_sundown("idol-sand")
 
 
 def build(camera, look_only=False):

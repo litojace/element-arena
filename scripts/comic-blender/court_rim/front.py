@@ -11,7 +11,7 @@ from .views import PANEL
 FACE, TOP = 2.4, 0.545     # how far away its face is, and how high its top
 WIDE = 46
 # Where a shell is pressed in: across, how far up it, how wide (px).
-SHELLS = ((-128, 21, 11), (-86, 13, 8), (-47, 23, 10), (-9, 14, 12), (33, 22, 8), (71, 13, 10), (108, 22, 12), (140, 14, 8))
+SHELLS = ((-112, 28, 6.5), (-67, 29, 5), (-22, 28, 6), (29, 29, 5), (74, 28, 6.5), (118, 29, 5))
 
 
 def build(camera, look_only=False):
@@ -22,5 +22,6 @@ def build(camera, look_only=False):
     for k, (x, up, wide) in enumerate(SHELLS):
         castle.shell(s, x, front + 1, up, wide, castle.SHELLS[k % 3])
     s.done().visible_shadow = False
+    kingdom.at_sundown("wall-front")
     dusk()
     return camera
