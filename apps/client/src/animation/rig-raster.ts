@@ -23,7 +23,9 @@
  *
  * The pixels are painted again when the page is shown after being hidden:
  * Safari may let a canvas's pixels go meanwhile (rig-health.ts), and the
- * SVG image, kept beside them, never loses its picture.
+ * SVG image, kept beside them, never loses its picture. (Not beside a part
+ * added from a sheet: whoever added it does so again. A comic's sheets, up
+ * to 900 parts of them, were 67 MB that nothing drew from.)
  *
  * And they are painted again finer when the stage grows past what they were
  * painted for (`sharpen`): a turned iPad, a window made wider, a graphics
@@ -39,13 +41,12 @@ import type { SheetCell } from "./part-sheet";
 import { sizedRigSvg } from "./rig-textures";
 import { drawAtShare, type DrawnSource } from "./shrunk-texture";
 
-/** A part kept as pixels: its drawing, and its pixels at their full size. */
+/** A part kept as pixels: its pixels at their full size, and its drawing. */
 interface PaintedPart {
   texture: Phaser.Textures.Texture;
   source: DrawnSource;
-  svg: HTMLImageElement;
-  /** Where on `svg` it is drawn, if that is a sheet of many parts. */
-  cell?: SheetCell;
+  /** None for one added from a sheet of many. */
+  svg?: HTMLImageElement;
   pixels: BakedSprite;
   width: number;
   height: number;
@@ -84,13 +85,13 @@ function show(part: PaintedPart) {
   else drawAtShare(texture, { image: pixels, width, height }, share);
 }
 
-/** A drawing as pixels, `width` by `height`. */
-function painted({
-  svg,
-  cell,
-  width,
-  height,
-}: Pick<PaintedPart, "svg" | "cell" | "width" | "height">) {
+/** A drawing as pixels, `width` by `height`: all of `svg`, or its `cell`. */
+function painted(
+  svg: HTMLImageElement,
+  width: number,
+  height: number,
+  cell?: SheetCell,
+) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -118,8 +119,13 @@ function painted({
 }
 
 /** Paint the part, at its texture's full size, and draw it from that. */
-function paint(part: PaintedPart, canvas = painted(part)) {
-  if (!canvas) return;
+function paint(part: PaintedPart) {
+  const canvas = part.svg && painted(part.svg, part.width, part.height);
+  if (canvas) drawFrom(part, canvas);
+}
+
+/** Draw the part from `canvas`, its pixels from now on. */
+function drawFrom(part: PaintedPart, canvas: HTMLCanvasElement) {
   const previous = part.pixels;
   const painting = ++part.painting;
   part.pixels = canvas;
@@ -151,7 +157,7 @@ const LEAST_RESOLUTION = 1.1;
 /** A scene's rig parts, kept as pixels. */
 export interface RigPixels {
   /** Add the part `key` as a texture, painted from its `cell` of `sheet`
-   *  (part-sheet.ts). */
+   *  (part-sheet.ts), which isn't kept; or paint the one added before again. */
   add(key: string, sheet: HTMLImageElement, cell: SheetCell): void;
   /**
    * Draw the part `key` from a copy at `share` of its size, for a figure
@@ -218,14 +224,14 @@ export function keepRigPartsAsPixels(scene: Phaser.Scene): RigPixels {
   return {
     add(key, sheet, cell) {
       const { width, height } = cell;
-      const canvas = painted({ svg: sheet, cell, width, height });
+      const canvas = painted(sheet, width, height, cell);
+      const known = parts.get(key);
+      if (canvas && known) return drawFrom(known, canvas);
       const texture = canvas && addCanvasTexture(scene.textures, key, canvas);
       if (!texture) return;
       const part: PaintedPart = {
         texture,
         source: texture.source[0] as unknown as DrawnSource,
-        svg: sheet,
-        cell,
         pixels: canvas,
         width,
         height,
@@ -233,7 +239,7 @@ export function keepRigPartsAsPixels(scene: Phaser.Scene): RigPixels {
         painting: 0,
       };
       parts.set(key, part);
-      paint(part, canvas);
+      drawFrom(part, canvas);
     },
     setShare(key, share) {
       const part = parts.get(key);
@@ -267,7 +273,6 @@ export function keepRigPartsAsPixels(scene: Phaser.Scene): RigPixels {
         if (mine !== run) return;
         if (parts.get(key) !== part) continue;
         part.svg = svg;
-        part.cell = undefined;
         part.width = part.source.width = w;
         part.height = part.source.height = h;
         part.source.resolution = w / width;

@@ -87,13 +87,31 @@ export class CastArt {
     ]);
   }
 
-  private async loadParts(seen: readonly PoseOrder[], pace: Pace) {
-    const { poses, sizes, parts } = this;
+  /** The champions' parts the poses `seen` are drawn with. */
+  private partsOf(seen: readonly PoseOrder[], pace: Pace) {
+    const { poses, sizes } = this;
     const whole = { poses, sizes, ownLookSize: OWN_LOOK_ZOOM };
-    const all = await championParts(seen, whole, pace);
-    const missing = all.filter(({ asset }) => !parts.has(asset.key));
-    await paintParts(missing, this.pixels, pace);
+    return championParts(seen, whole, pace);
+  }
+
+  private async loadParts(seen: readonly PoseOrder[], pace: Pace) {
+    const { parts, pixels } = this;
+    const missing = (await this.partsOf(seen, pace)).filter(
+      ({ asset }) => !parts.has(asset.key),
+    );
+    await paintParts(missing, pixels, pace);
     for (const { asset } of missing) parts.add(asset.key);
+  }
+
+  /** Paint the champions' parts here again, those the poses `first` are drawn
+   *  with before the others: the phone may have let their pixels go. */
+  async repaint(first: readonly PoseOrder[], pace: Pace) {
+    for (const seen of [first, this.poses]) {
+      const again = (await this.partsOf(seen, pace)).filter(({ asset }) =>
+        this.parts.has(asset.key),
+      );
+      await paintParts(again, this.pixels, pace);
+    }
   }
 
   /** (With all the comic shows of each: a guest is painted once.) */

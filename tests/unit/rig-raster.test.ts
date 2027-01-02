@@ -265,6 +265,48 @@ describe("a canvas-drawn stage keeps its rig parts as pixels", () => {
     expect(page.count("visibilitychange")).toBe(0);
   });
 
+  describe("a part from a sheet of many (a comic's)", () => {
+    const cell = { x: 10, y: 20, width: 120, height: 90 };
+    /** A stage one is added to, and its texture. */
+    const withPart = () => {
+      const made = stage();
+      let t!: ReturnType<typeof texture>;
+      Object.assign(made.textures, {
+        addImage: (_: string, canvas: FakeCanvas) =>
+          (t = texture(canvas, canvas.width, canvas.height)),
+      });
+      const sheet = new FakeImage("sheet");
+      made.pixels.add(KEY, sheet as never, cell);
+      return { ...made, sheet, t };
+    };
+
+    it("is painted from its cell, and nothing keeps the sheet", async () => {
+      const { t, sheet } = withPart();
+      await flush();
+      expect(canvases[0].drawn).toEqual([{ image: sheet, w: 120, h: 90 }]);
+      expect(t.source[0].image).toBe(bitmaps[0]);
+      // Shown again, the page has no drawing of it: who added it does so.
+      page.emit("visibilitychange");
+      expect(canvases).toHaveLength(1);
+    });
+
+    it("is painted again in its place, as small as it was drawn", async () => {
+      const { t, sheet, pixels } = withPart();
+      await flush();
+      pixels.setShare(KEY, 0.6);
+      const small = t.source[0].image as FakeCanvas;
+      pixels.add(KEY, sheet as never, cell);
+      await flush();
+      expect(bitmaps[0].closed).toBe(true);
+      expect(bitmaps[1].closed).toBe(false);
+      expect(small.width).toBe(0);
+      expect(t.source[0].image).not.toBe(small);
+      expect(t.source[0].width).toBeCloseTo(72);
+      pixels.setShare(KEY, 1);
+      expect(t.source[0].image).toBe(bitmaps[1]);
+    });
+  });
+
   describe("painted finer when its stage grows", () => {
     const SVG = `data:image/svg+xml;base64,${btoa('<svg width="60" height="45"><path d="M0 0"/></svg>')}`;
     const asset = { key: KEY, url: SVG, width: 60, height: 45 } as never;

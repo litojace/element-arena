@@ -16,6 +16,7 @@ import {
   keepRigPartsAsPixels,
   type RigPixels,
 } from "../../animation/rig-raster";
+import { onShown } from "../../app/lifecycle";
 import { capGameFrames, FrameCap } from "../../frame-cap";
 import {
   heldMove,
@@ -37,7 +38,7 @@ import { leaveCast, restCast } from "./cast-shadow";
 import { farther } from "./figure-shade";
 import { leaveShade, restShade } from "./shade-node";
 import type { ComicActor } from "./comic-types";
-import { Pace } from "./pace";
+import { ComicDropped, Pace } from "./pace";
 import { StillPainter, type AtFullSize } from "./still-painter";
 import { TRIGGER_MS } from "./move-ms";
 import { COMIC_SHARPNESS, liveDensity, type Sharpness } from "./sharpness";
@@ -178,6 +179,9 @@ export class ComicRigGame {
   /** The parts drawn otherwise than they were painted: smaller, for a panel
    *  that played, or with an edge. By their textures' keys. */
   private readonly altered = new Set<string>();
+  /** The cast being painted again, if it is (repaint). */
+  private repainting?: Pace;
+  private readonly stopRepainting = onShown(() => void this.repaint());
 
   private constructor(
     private readonly Phaser: typeof PhaserLib,
@@ -272,6 +276,20 @@ export class ComicRigGame {
     await this.art.load(unique, pace);
     const missing = unique.filter((o) => !painted.has(poseKey(o)));
     return this.painter.paint(missing, pace);
+  }
+
+  /** The page is shown after being hidden, and Safari may have let its cast's
+   *  pixels go meanwhile (rig-raster.ts): whoever plays has theirs back first. */
+  private async repaint() {
+    this.repainting?.drop();
+    const pace = (this.repainting = Pace.hurried());
+    const playing = this.playing?.cast.map((c) => c.order) ?? [];
+    try {
+      await this.art.repaint(playing, pace);
+    } catch (error) {
+      if (!(error instanceof ComicDropped))
+        console.warn("comic-rig-game: its cast wasn't painted again:", error);
+    }
   }
 
   /** (still-painter.ts.) The panel that plays has its small copies back, and
@@ -583,6 +601,8 @@ export class ComicRigGame {
   }
 
   destroy() {
+    this.stopRepainting();
+    this.repainting?.drop();
     this.stop();
     this.game.destroy(true);
     // Phaser lets a game go on its next frame, and stop() has just put this
