@@ -96,8 +96,10 @@ const NIGHT_PAST_MOON = nearNight(-1505, 1.42);
  *  and the idol still whole at the other side. */
 const ROAD_BOX = { x: 110, y: 0, w: FRAME.w, h: FRAME.h } as const;
 
-/** The plaza's pool from its wall, nearer: its far edge across the middle. */
-const POOL_NEAR = { x: -2880, y: -33, w: 9360, h: 2340 } as const;
+/** The court's pool from its wall, 2.6 times nearer: its far edge across the
+ *  middle. The picture is that part of `shallows-below` and a little round it
+ *  (scripts/comic-blender/court_from_above/near.py). */
+const POOL_NEAR = { x: -72, y: -20, w: 3744, h: 936 } as const;
 /** The landing off to the right, the water open for a boat (after 16). */
 const LANDING_ASIDE = { x: 760, y: 0, w: FRAME.w, h: FRAME.h } as const;
 
@@ -235,7 +237,7 @@ export const SHALLOWS_BACKDROPS = {
     ground: "painted",
   },
   "shallows-below-close": {
-    layers: { mid: [{ picture: "shallows-below", box: POOL_NEAR }] },
+    layers: { mid: [{ picture: "shallows-below-near", box: POOL_NEAR }] },
     ground: "painted",
   },
   "shallows-rim": {
