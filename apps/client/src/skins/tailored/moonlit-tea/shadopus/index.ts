@@ -64,6 +64,7 @@ const robe = yukata({
   });
 /** Shadopus "Indigo Tea": the darkest dye, ringed where the cloth was tied. */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: [159, 165] },
   ownRight: true,
   dress: (view) => {
     const { dir } = view;

@@ -1,6 +1,7 @@
 import { group, line, mirrored } from "../../../../champion-redesign/kit";
 import { harness, type BreastCut } from "../../armor/harness";
 import { opening, plate, rivets, rune } from "../../armor/steel";
+import type { FlapOverTail } from "../../over-tail";
 import type { Kit, Piece, TailorView } from "../../types";
 import { CHITIN, spikes, SUIT } from "./chitin";
 
@@ -18,6 +19,7 @@ const APRON = [
   [157, 13, 9],
   [164, 8.6, 10],
 ] as const;
+/** From behind it lies over the tail (`APRON_OVER_TAIL`). */
 const apron = (k: Kit, dir: TailorView["dir"]) =>
   group(
     [...APRON]
@@ -60,8 +62,14 @@ export const armor =
         ),
       back: (k) =>
         rune(CHITIN, "M80 126Q88 131 87 141M120 126Q112 131 113 141", 1.2),
-      hung: apron,
+      hung: (k, dir) => (dir === "up" ? "" : apron(k, dir)),
     });
+
+export const APRON_OVER_TAIL: FlapOverTail = {
+  // Its root ends at the apron's top.
+  clear: "M500 -300H117V151L104 156.4H-300V500H500Z",
+  flap: (k) => apron(k, "up"),
+};
 
 /**
  * One great claw on the arm it casts with, as a fiddler crab has. It has its
