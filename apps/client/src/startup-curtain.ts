@@ -14,6 +14,7 @@ import { lastHomeFighter } from "./home-screen";
 import { wornSkin } from "./fighter-selection";
 import { stillCosmeticsReady } from "./art/still-cosmetics";
 import { pictureReady } from "./art/picture-ready";
+import { tintPage } from "./app/page-tint";
 import { t, type MessageKey } from "./i18n";
 
 /**
@@ -164,7 +165,7 @@ export function startStartupCurtain(
   startedOnce = true;
   holdStartupCurtain(undefined, again);
   // The painting the last start chose and downloaded (none on a first start:
-  // the plain cover). The curtain waits for nothing but the game: it opens
+  // the dawn sky). The curtain waits for nothing but the game: it opens
   // as soon as the first screen is complete (the owner, 20 Nov: no "Tap to
   // enter", no reading time). No gameplay tips on it since 27 Nov (the
   // owner: they and the status line covered the painting).
@@ -189,6 +190,8 @@ export function startStartupCurtain(
   /** Everything is in: lift the curtain. */
   const finish = (now = false) => {
     clearInterval(poll);
+    // (Lifted at once: onto the front door, under the same sky.)
+    tintPage(now ? "sky" : "game");
     releaseStartupCurtain(now);
     // The game is up: fetch the skill tiles, a few at a time as it idles, and
     // in a quiet moment choose the next start's painting, so it is here before

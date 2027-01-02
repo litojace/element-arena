@@ -298,8 +298,9 @@ export default defineConfig(({ mode }) => ({
         // Chrome/Edge open the installed app with no status bar; others fall back.
         display_override: ["fullscreen", "standalone"],
         orientation: "landscape",
-        theme_color: "#0b1020",
-        background_color: "#0b1020",
+        // The dawn sky's top and its middle (index.html).
+        theme_color: "#a8bbe2",
+        background_color: "#f3d4cf",
         icons: [
           {
             src: "/icons/arena-192.png",

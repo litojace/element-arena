@@ -77,14 +77,15 @@ const OPTIONAL = [
     type: "image/",
     max: 200,
   },
-  // The front door's crew (welcome-deck/painted/crew/, ten): every start shows
-  // them, so the raid art must not push them out. Room for a repainted set
-  // beside the last one.
+  // The front door's crew (welcome-deck/painted/crew/, ten) and the sky it
+  // shares with the first loading screen (three): every start shows them, so
+  // the raid art must not push them out. Room for a repainted set beside the
+  // last one.
   {
     cache: "arena-crew-v1",
-    test: /^\/assets\/crew-[^/]+\.webp$/,
+    test: /^\/assets\/(crew-[^/]+|(sky|sea|clouds)-[\w-]{8})\.webp$/,
     type: "image/",
-    max: 20,
+    max: 26,
   },
   {
     cache: "arena-art-v1",

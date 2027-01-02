@@ -6,6 +6,7 @@ import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "./creature-design";
 import type { LoadingArt } from "./loading-art";
 import { pictureReady } from "./art/picture-ready";
+import { raiseDawnSky } from "./curtain/dawn-sky";
 import { runnerKey, runnerLeg, runnerMarkup } from "./startup-runner";
 import {
   runnerArrive,
@@ -223,8 +224,7 @@ function renderStatus() {
     panel.id = "server-startup";
     panel.className = "server-startup";
     panel.setAttribute("aria-label", t("front.curtain.aria"));
-    // The bar carries the runner; the status line follows it (under the
-    // bar over a painting, server-connection.css).
+    // The bar carries the runner; the status line follows, under it.
     panel.innerHTML = `<img class="server-startup-painting" alt="" decoding="async" draggable="false" hidden><div class="server-startup-card"><header class="server-startup-brand"><h1>${wordmark({ small: true })}</h1></header><div class="server-startup-loading"><h2>${t("front.curtain.title")}</h2><div class="server-startup-progress" role="progressbar" aria-label="${t("front.curtain.bar")}" aria-valuemin="0" aria-valuemax="100"><i></i><span class="server-startup-track" aria-hidden="true"><span class="server-startup-runner"></span></span></div><p role="status" aria-live="polite"><b class="server-startup-percent" aria-hidden="true"></b></p><button type="button" hidden>${t("front.curtain.retry")}</button></div></div>`;
     const percent = panel.querySelector<HTMLElement>(".server-startup-percent");
     runnerBar(
@@ -238,6 +238,7 @@ function renderStatus() {
     if (entering) panel.classList.add("is-entering");
     entering = false;
     document.body.append(panel);
+    raiseDawnSky(panel);
   }
   const copy = {
     ready: held?.message ?? "",
@@ -289,11 +290,9 @@ export function curtainStep(floor: number, message: string) {
   else updateProgress();
 }
 /**
- * A painting behind the curtain (loading-art.ts): the curtain takes its
- * painting layout (the star and title top right; along the bottom a
- * full-width bar with the runner on it and one status line under it, so the
- * painting stays clear) and the painting fades in once decoded. null: the
- * plain cover.
+ * A painting behind the curtain (loading-art.ts) in place of the dawn sky:
+ * the name goes top right and smaller, so the painting stays clear, and the
+ * painting fades in once decoded. null: the sky.
  */
 export function setCurtainArt(art: LoadingArt | null) {
   const picture = panel?.querySelector<HTMLImageElement>(
