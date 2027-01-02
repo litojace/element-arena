@@ -49,7 +49,7 @@ Answers an `AchievementState`:
   "done": ["first-win:1"],
   "claimed": [],
   "medals": 1,
-  "secrets": { "total": 12, "found": [], "hidden": ["h1", "h2"] }
+  "secrets": { "total": 9, "found": [], "hidden": ["h1", "h2"] }
 }
 ```
 
@@ -232,14 +232,23 @@ Ask, and it becomes a counter with one line in
 
 ## The gifts' rows
 
-`npx tsx scripts/achievements/gift-rows.mts` writes every title the catalogue
-gives, and every item that is `drawn`, into the migration.
-`tests/unit/achievements-gift-rows.test.ts` fails when the two differ.
+`scripts/achievements/gift-rows.mts` writes the rows from the catalogue: every
+title, and every item that is `drawn`. Which migration they go in depends on
+whether the achievements' own, `20270102180000_achievements_2_0.sql`, is merged
+into `claude/game-2-0` yet:
 
-Once that migration has run in production it is never edited. An item drawn
-after that gets its row in a migration of its own, which then calls
-`public.arena_achievement_open_item('<id>')`: everyone who is owed it gets it at
-once, and later claims give it. `drawn` flips in the same pull request.
+- **Not merged:** `npx tsx scripts/achievements/gift-rows.mts` writes them into it.
+- **Merged:** never edit it again. The 2.0 test database, like production, runs a
+  file once, by its name, so a row added to it later would not arrive. Write a new
+  migration instead, with the next free number:
+  `npx tsx scripts/achievements/gift-rows.mts supabase/migrations/<number>_<name>.sql`.
+  It adds what no migration has yet, and calls
+  `public.arena_achievement_open_item('<id>')` for each item: everyone who is owed
+  it gets it at once, and later claims give it.
+
+`drawn` flips in the same pull request as the row.
+`tests/unit/achievements-gift-rows.test.ts` fails when the rows and the catalogue
+differ.
 
 ## Secrets
 
