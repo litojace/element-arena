@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CHAMPION_SKINS, type CharacterId } from "@arena/shared";
+import type { CharacterId } from "@arena/shared";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 import { browPlace } from "../../apps/client/src/skins/tailored/props/edge-on";
 import { swept } from "../../apps/client/src/skins/tailored/props/swept";
