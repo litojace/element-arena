@@ -1,0 +1,218 @@
+{
+ "front": {
+  "nearEye": {
+   "x": -43.0,
+   "facing": 0.99,
+   "seen": true
+  },
+  "farEye": {
+   "x": 43.0,
+   "facing": 0.99,
+   "seen": true
+  },
+  "farEyeInner": {
+   "x": 18.0,
+   "facing": 0.85,
+   "seen": true
+  },
+  "farEyeOuter": {
+   "x": 70.0,
+   "facing": 1.0,
+   "seen": true
+  },
+  "nearCheek": {
+   "x": -77.0,
+   "facing": 0.74,
+   "seen": true
+  },
+  "farCheek": {
+   "x": 77.0,
+   "facing": 0.74,
+   "seen": true
+  },
+  "mouthNear": {
+   "x": -23.0,
+   "facing": 0.94,
+   "seen": true
+  },
+  "mouthFar": {
+   "x": 23.0,
+   "facing": 0.94,
+   "seen": true
+  },
+  "edge66": [
+   -101.7,
+   101.7
+  ],
+  "edge79": [
+   -107.0,
+   107.0
+  ],
+  "edge100": [
+   -116.2,
+   116.2
+  ]
+ },
+ "little": {
+  "nearEye": {
+   "x": -13.2,
+   "facing": 0.8,
+   "seen": true
+  },
+  "farEye": {
+   "x": 56.2,
+   "facing": 0.85,
+   "seen": true
+  },
+  "farEyeInner": {
+   "x": 32.7,
+   "facing": 0.76,
+   "seen": true
+  },
+  "farEyeOuter": {
+   "x": 77.0,
+   "facing": 0.78,
+   "seen": true
+  },
+  "nearCheek": {
+   "x": -45.1,
+   "facing": 0.88,
+   "seen": true
+  },
+  "farCheek": {
+   "x": 83.0,
+   "facing": 0.5,
+   "seen": true
+  },
+  "mouthNear": {
+   "x": 7.0,
+   "facing": 0.82,
+   "seen": true
+  },
+  "mouthFar": {
+   "x": 44.9,
+   "facing": 0.71,
+   "seen": true
+  },
+  "edge66": [
+   -88.8,
+   88.8
+  ],
+  "edge79": [
+   -94.7,
+   94.7
+  ],
+  "edge100": [
+   -101.0,
+   101.0
+  ]
+ },
+ "half-as-drawn": {
+  "nearEye": {
+   "x": 11.9,
+   "facing": 0.53,
+   "seen": true
+  },
+  "farEye": {
+   "x": 48.3,
+   "facing": 0.54,
+   "seen": true
+  },
+  "farEyeInner": {
+   "x": 33.4,
+   "facing": 0.46,
+   "seen": true
+  },
+  "farEyeOuter": {
+   "x": 59.6,
+   "facing": 0.52,
+   "seen": true
+  },
+  "nearCheek": {
+   "x": -21.5,
+   "facing": 0.78,
+   "seen": true
+  },
+  "farCheek": {
+   "x": 67.7,
+   "facing": 0.24,
+   "seen": true
+  },
+  "mouthNear": {
+   "x": 25.4,
+   "facing": 0.55,
+   "seen": true
+  },
+  "mouthFar": {
+   "x": 49.1,
+   "facing": 0.39,
+   "seen": true
+  },
+  "edge66": [
+   -68.8,
+   68.8
+  ],
+  "edge79": [
+   -71.7,
+   71.7
+  ],
+  "edge100": [
+   -73.2,
+   73.2
+  ]
+ },
+ "half-true": {
+  "nearEye": {
+   "x": 21.4,
+   "facing": 0.46,
+   "seen": true
+  },
+  "farEye": {
+   "x": 59.0,
+   "facing": 0.51,
+   "seen": true
+  },
+  "farEyeInner": {
+   "x": 43.7,
+   "facing": 0.55,
+   "seen": true
+  },
+  "farEyeOuter": {
+   "x": 69.0,
+   "facing": 0.42,
+   "seen": true
+  },
+  "nearCheek": {
+   "x": 3.2,
+   "facing": 0.71,
+   "seen": true
+  },
+  "farCheek": {
+   "x": 70.7,
+   "facing": -0.13,
+   "seen": false
+  },
+  "mouthNear": {
+   "x": 37.1,
+   "facing": 0.49,
+   "seen": true
+  },
+  "mouthFar": {
+   "x": 57.3,
+   "facing": 0.31,
+   "seen": true
+  },
+  "edge66": [
+   -68.8,
+   68.8
+  ],
+  "edge79": [
+   -71.7,
+   71.7
+  ],
+  "edge100": [
+   -73.2,
+   73.2
+  ]
+ }
+}
