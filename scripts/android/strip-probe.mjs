@@ -13,6 +13,8 @@ const APP = "com.litojace.elementarena";
 const LOG = "/tmp/strip-emulator.log";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const t0 = Date.now();
+/** How many screens were read: none means the phone never showed the app. */
+let looked = 0;
 const say = (...a) =>
   console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}]`, ...a);
 const adb = (...args) =>
@@ -117,6 +119,7 @@ async function look(name, page) {
     `LOOK ${name}: ${JSON.stringify(shown)} screen ${s.width}x${s.height}, left ${s.at(30, y)}, right ${s.at(s.width - 31, y)}; fault: ${cameraStripFault(s, shown) || "none"}`,
   );
   picture(name);
+  looked++;
 }
 
 /** Installs the app, one way after another: on Android 17 `adb install` can
