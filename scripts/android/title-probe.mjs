@@ -31,6 +31,9 @@ const VARIANTS = {
   // The cover goes and the scene comes at once, with no fade.
   "no-fade":
     "#server-startup,#server-startup *,.welcome-deck>*{transition:none!important;animation:none!important}",
+  // The skill tiles are never asked for: they start to come half a second or
+  // so after the cover goes, about when the emulator does.
+  "no-tiles": "",
   "no-crew": ".deck-crew{display:none!important}",
   "no-deck": ".welcome-deck{display:none!important}",
   // Two launches, the emulator aborted by the script in the first: does the
@@ -51,7 +54,7 @@ const within = (ms, call) =>
   ]);
 
 // --- in the page -----------------------------------------------------------
-const init = (css) => {
+const init = ({ css, withTiles }) => {
   const put = () => {
     const style = document.createElement("style");
     style.textContent = css;
@@ -61,6 +64,20 @@ const init = (css) => {
   else addEventListener("DOMContentLoaded", put);
   // (Room for every tile: 250 entries by default.)
   performance.setResourceTimingBufferSize(2000);
+  // The tiles as they are asked for (quiet-queue.ts, by an Image's src).
+  let asked = 0;
+  const src = Object.getOwnPropertyDescriptor(
+    HTMLImageElement.prototype,
+    "src",
+  );
+  Object.defineProperty(HTMLImageElement.prototype, "src", {
+    ...src,
+    set(url) {
+      const tile = /\/tile-[\w-]+\.webp$/.test(url);
+      if (tile) asked++;
+      if (!tile || withTiles) src.set.call(this, url);
+    },
+  });
   // Every gap between two frames over a quarter of a second.
   const w = (window.__probe = { frames: 0, gaps: [], last: 0 });
   const tick = (now) => {
@@ -82,6 +99,7 @@ const init = (css) => {
     ).length,
     moving: document.getAnimations().length,
     effects: document.documentElement.dataset.uiEffects,
+    asked,
     tiles: performance
       .getEntriesByType("resource")
       .filter((e) => /\/tile-[\w-]+\.webp$/.test(e.name)).length,
@@ -129,7 +147,13 @@ async function launch(round) {
   if (!device) throw new Error("adb lists no phone");
   const view = await device.webView({ pkg: APP }, { timeout: 60_000 });
   const page = await within(30_000, view.page());
-  await within(20_000, page.addInitScript(init, VARIANTS[variant]));
+  await within(
+    20_000,
+    page.addInitScript(init, {
+      css: VARIANTS[variant],
+      withTiles: variant !== "no-tiles",
+    }),
+  );
   await within(40_000, page.reload({ waitUntil: "commit" }));
   const until = Date.now() + 45_000;
   let seen, error;
