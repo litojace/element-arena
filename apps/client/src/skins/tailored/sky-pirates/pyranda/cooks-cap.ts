@@ -1,3 +1,4 @@
+import { clothFront, edgeOn, onEdge, roundShape } from "../../props/edge-on";
 import {
   dot,
   flat,
@@ -89,10 +90,25 @@ const jewel =
   path("M0 -4.6L4.4 0L0 4.6L-4.4 0Z", JEWEL.mid, ' stroke-width="1.5"') +
   flat("M0 -3.4L-3.2 0H0Z", JEWEL.lit, 0.9);
 /** Pinned in front: from behind the cap hides it. */
-const PIN: Record<"down" | "left", string> = {
-  down: "translate(100 56) scale(.98)",
-  left: "translate(69 54) scale(.98)",
+const PIN = "translate(100 56) scale(.98)";
+/** In profile, both at the front end of the band. */
+const pinnedAside = (k: Kit) => {
+  const place = clothFront(capPlaces("left", CAP).round, 57);
+  return (
+    onEdge({ ...place, turn: 4 }, group(feather(k), "scale(.56 .98)")) +
+    edgeOn(place, {
+      shape: roundShape(7.6),
+      wall: GOLD.deep,
+      face: jewel,
+      deep: 2.4,
+      wide: 0.5,
+    })
+  );
 };
 export const cooksCap = (k: Kit, dir: RedesignView) =>
   cap(k, dir) +
-  (dir === "up" ? "" : group(feather(k), PIN[dir]) + group(jewel, PIN[dir]));
+  (dir === "up"
+    ? ""
+    : dir === "left"
+      ? pinnedAside(k)
+      : group(feather(k), PIN) + group(jewel, PIN));

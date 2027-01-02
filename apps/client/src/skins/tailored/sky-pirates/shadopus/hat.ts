@@ -1,3 +1,4 @@
+import { clothFront, edgeOn } from "../../props/edge-on";
 import { dot, group, line, path } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Kit } from "../../types";
@@ -6,16 +7,13 @@ import { braid, GOLD } from "../kit/gold";
 import { FELT, INK, JEWEL, KRAKEN, LINING, SUCKER } from "./cloth";
 
 /** The badge: a gold star, a drop of deep light in it. */
+const STAR = `M${Array.from({ length: 10 }, (_, i) => {
+  const a = (Math.PI * i) / 5 - Math.PI / 2,
+    r = i % 2 ? 4.6 : 9.4;
+  return `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`;
+}).join("L")}Z`;
 const star =
-  path(
-    `M${Array.from({ length: 10 }, (_, i) => {
-      const a = (Math.PI * i) / 5 - Math.PI / 2,
-        r = i % 2 ? 4.6 : 9.4;
-      return `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`;
-    }).join("L")}Z`,
-    GOLD.mid,
-    ' stroke-width="1.9"',
-  ) +
+  path(STAR, GOLD.mid, ' stroke-width="1.9"') +
   dot(0, 0, 2.6, 2.6, INK) +
   dot(0, 0, 1.7, 1.7, JEWEL);
 /**
@@ -60,15 +58,23 @@ const HAT: BroadHat = {
   band: { cloth: LINING, wide: 5 },
   trim: (d) => braid(d, 2.6),
   worn: (_, on, dir) => {
-    const { x, y } = on.round.spot(dir === "left" ? -0.5 : 0, 41);
+    const { x, y } = on.round.spot(0, 41);
     return (
       tentacle(on, dir) +
       (dir === "up"
         ? ""
-        : group(
-            star,
-            `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${dir === "left" ? 0.84 : 1} 1)`,
-          ))
+        : dir === "left"
+          ? edgeOn(clothFront(on.round, 41), {
+              shape: STAR,
+              wall: GOLD.deep,
+              face: star,
+              deep: 2,
+              wide: 0.52,
+            })
+          : group(
+              star,
+              `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1 1)`,
+            ))
     );
   },
 };
