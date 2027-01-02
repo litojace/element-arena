@@ -62,7 +62,7 @@ Three or four fighters, last one standing takes the round. Or Roulette: a random
 <td valign="top">
 <img src="docs/readme/raid.webp" alt="A four-player raid against Lumiwick on the basalt Sky Terrace: the boss's health bar and phase at the top, Lumiwick the lantern among the four climbers, pouring fire down a burning lane over the bronze ritual ring, and the warning 'Flame Ring: jump as the expanding edge reaches you!'.">
 <br><b>Co-op raids</b><br>
-1 to 4 players against seven giant bosses, each in its own hand-painted arena, with attacks to read and dodge (on a phone, a green arrow points the way to safety when it's off screen) and cosmetics to win.
+1 to 4 players against seven giant bosses, each in its own hand-painted arena (beat one in the story and its raid opens, or raid your way down the list from level 6), with attacks to read and dodge (on a phone, a green arrow points the way to safety when it's off screen) and cosmetics to win.
 </td>
 <td valign="top">
 <img src="docs/readme/spire.webp" alt="The Spire's floor 50: Blaze and Kai fight the Ascendant Prismell, a crystal snail, in the Sun Atrium, between mirrors that bounce its light beams, with its health bar and 'Glare: aim away from the boss or hold Look away!' at the top.">

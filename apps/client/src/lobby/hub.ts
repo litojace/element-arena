@@ -69,9 +69,9 @@ import {
   tomorrowGift,
 } from "../daily-gift";
 import { type Feature, featureLocked, lockedMessage } from "../feature-unlocks";
-import { leadsTo, openingsDue, openingsSheet } from "./openings";
 import { tourAsking } from "../settings/help";
 import { fighterArt } from "../fighter-art";
+import { leadsTo, openingsDue, openingsSheet } from "./openings";
 import { masteryMatches } from "../fighter-selection";
 import { watchGlint } from "../glint";
 import { lowGraphics } from "../graphics-quality";
@@ -150,6 +150,8 @@ import {
 import { pricesNow } from "../screens/price-list";
 import { showTermsGate } from "../screens/terms-gate";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
+import { fillAuthForm, takeAuthForm } from "../auth/form-kept";
+import { LANGUAGE_FIELD_ID } from "../language/field";
 import { curtainEntering } from "../server-connection";
 import { startStartupCurtain } from "../startup-curtain";
 import {
@@ -337,7 +339,6 @@ export function doorStaysForTraining(): boolean {
 /** The front door's quick buttons (title-screen.ts). */
 function quickAction(action: QuickAction) {
   if (action === "settings") return showSettings();
-  if (action === "language") return showLanguages("menu");
   if (action === "help") return showHowToPlay();
   if (action === "support")
     return void window.open(SUPPORT_URL, "_blank", "noopener");
@@ -414,6 +415,8 @@ export function renderGate() {
       button.onclick = () =>
         quickAction(button.dataset.gateQuick as QuickAction);
     });
+  const language = document.getElementById(LANGUAGE_FIELD_ID);
+  if (language) language.onclick = () => showLanguages("front-door");
   const start = document.getElementById("title-start");
   if (start) start.onclick = leaveTitle;
   // "Tap to start" glints while the title waits for the tap (glint.ts);
@@ -453,7 +456,12 @@ export function renderGate() {
     } catch {
       /* optional */
     }
-    accountsUI().showAuth(invite || returning ? "login" : "signup");
+    // Back from a language change: the same form, as it was.
+    const kept = takeAuthForm();
+    accountsUI().showAuth(
+      kept?.mode ?? (invite || returning ? "login" : "signup"),
+    );
+    if (kept) fillAuthForm(kept);
   }
   // Signed in from the front door (or as another account), or the hub's
   // connection dropped (the app back from the background, say): the
@@ -1112,10 +1120,10 @@ export const openingsAhead = () => {
   return unlockShowing || (!!account && !!openingsDue(account).openings.length);
 };
 /**
- * A level that opened something since this browser last looked: the
- * "Unlocked" dialog, once, on the Lobby, when nothing else is in front (the
- * tour, a dialog, another screen, a reward being revealed). Otherwise it
- * waits for the next time the Lobby is free.
+ * Something opened since this browser last looked (openings.ts: a level's
+ * feature, a raid boss): the "Unlocked" dialog, once, on the Lobby, when
+ * nothing else is in front (the tour, a dialog, another screen, a reward
+ * being revealed). Otherwise it waits for the next time the Lobby is free.
  */
 export function maybeShowUnlocks() {
   const account = accountsUI()?.account?.id,

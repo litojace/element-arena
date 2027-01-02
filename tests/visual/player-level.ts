@@ -21,8 +21,19 @@ export async function playerAt(
 ) {
   await skipTour(page);
   await page.addInitScript(
-    ({ xp, matches, seen, account }) => {
+    ({ xp, level, matches, seen, account }) => {
       const w = window as any;
+      // No boss open yet but by the level (packages/shared/src/raid-doors.ts).
+      w.__raids = {
+        clears: 0,
+        highestPeril: 0,
+        bestSeconds: 0,
+        titles: [],
+        cosmetics: [],
+        loadout: {},
+        bosses: {},
+        doors: { level, clears: {}, story: [], kept: [] },
+      };
       w.__economyPatch = {
         journey: {
           xp,
@@ -52,6 +63,23 @@ export async function playerAt(
         /* No storage. */
       }
     },
-    { xp: XP[level], matches: o.matches ?? 0, seen: o.seen, account: ACCOUNT },
+    {
+      xp: XP[level],
+      level,
+      matches: o.matches ?? 0,
+      seen: o.seen,
+      account: ACCOUNT,
+    },
   );
 }
+/** They reach `level` with the page open, as by XP the server just gave. */
+export const gainLevel = (page: Page, level: keyof typeof XP) =>
+  page.evaluate(
+    ({ xp, level }) => {
+      const w = window as any;
+      w.__economyPatch.journey.xp = xp;
+      w.__raids.doors.level = level;
+      w.__sock.fire("economy-changed");
+    },
+    { xp: XP[level], level },
+  );

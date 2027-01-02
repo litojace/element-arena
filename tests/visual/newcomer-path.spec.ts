@@ -221,13 +221,6 @@ for (const { who, lang, guest, from } of [
       // the story's film behind it.
       await page.waitForTimeout(3000);
       await winBotMatch(page, 2);
-      await expect(sheet(page).locator(".ui-title")).toHaveText(
-        MESSAGES[lang]["lobby.unlock.titleOne"].replace(
-          "{name}",
-          MESSAGES[lang]["lobby.unlock.raids.name"],
-        ),
-      );
-      await sheet(page).locator("[data-ui-cancel]").click();
       await filmComes(page);
       const start = page.locator('[data-premiere="start"]');
       await expect(start).toBeVisible({ timeout: 120_000 });
@@ -256,7 +249,7 @@ for (const { who, lang, guest, from } of [
       await page.waitForTimeout(2000);
       await map.locator("[data-wm-back]").click();
       await map.locator("[data-wm-leave]").click();
-      await expect(sheet(page).locator(".unlock-list li")).toHaveCount(4);
+      await expect(sheet(page).locator(".unlock-list li")).toHaveCount(5);
       await settle(page);
       await expectMarksWhole(page, `the first evening's sheet ${lang}`);
       await snap(page, info, `newcomer-${lang}-opened`);
@@ -278,7 +271,6 @@ for (const { who, lang, guest, from } of [
         ...(guest ? (["sheet"] as const) : []),
         "tour",
         "results",
-        "sheet",
         "film",
         "comic",
         "results",

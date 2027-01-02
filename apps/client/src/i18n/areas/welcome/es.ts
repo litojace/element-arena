@@ -201,10 +201,10 @@ const lines: Lines<typeof welcome> = {
     "Una nota se ha desafinado. Ve a averiguar de quién es.",
   "welcome.guide.raid.title": "Derrota a Cragmuff",
   "welcome.guide.raid.hint":
-    "Tu primer jefe. Por tu cuenta está bien: tienes una autorreanimación.",
+    "Tu primer jefe. Puedes enfrentarlo por tu cuenta.",
   "welcome.guide.wear.title": "Equipa tu primer premio",
   "welcome.guide.wear.hint":
-    "Cragmuff te da una entrada. Póntela en el Vestidor.",
+    "El raid de Cragmuff te da una entrada. Póntela en el Vestidor.",
   "welcome.guide.lead":
     "Unos minutos para ver lo que trae el juego. Ve en el orden que prefieras y sáltate lo que quieras.",
   "welcome.guide.leadDone":

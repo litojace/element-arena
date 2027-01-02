@@ -181,6 +181,7 @@ test("locked bosses keep their navigation and unlock instruction visible", async
                 cosmetics: [],
                 earned: [],
                 bosses: {},
+                doors: { level: 6, clears: {}, story: [], kept: [] },
               }),
               { headers: { "Content-Type": "application/json" } },
             )
@@ -198,13 +199,13 @@ test("locked bosses keep their navigation and unlock instruction visible", async
       "Floors 1–4 are open to everyone",
     );
     await expect(
-      room.locator('[data-raid-card="emberwing"] .ui-tag'),
-    ).toHaveText("Clear Cragmuff first");
+      room.locator('[data-raid-card="emberwing"] .rh-card-door'),
+    ).toHaveText("Clear Prismell's raid to open");
     await room.locator('[data-raid-card="emberwing"]').click();
     await expect(room.locator(".rh-stage-name")).toHaveText("Lumiwick");
     await expect(room.locator("[data-raid-start]")).toBeDisabled();
     const notice = room.locator(".rh-foot-note.is-reason");
-    await expect(notice).toHaveText("Clear Cragmuff once to unlock Lumiwick.");
+    await expect(notice).toHaveText("Clear Prismell's raid to open");
     await expect(notice).toBeInViewport();
     await room.locator('[data-ui-raid-tab="attacks"]').click();
     // A locked boss's attacks can still be read before the fight.

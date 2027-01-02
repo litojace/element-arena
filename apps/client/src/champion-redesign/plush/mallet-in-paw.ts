@@ -35,6 +35,13 @@ const JOINED: Record<"left" | "up", Joined> = {
     shade: 0.65,
   },
 };
+/**
+ * From the front its lower line runs on into the fist, where the forearm gives
+ * way to it: cut level there, it ended in the air as the arm came up.
+ */
+const INTO_FIST = "127.8 139.4C129 143 130 147 134 150.6";
+/** All of the forearm above that line, and outside it. */
+const FOREARM = `M0 0V139.4L${INTO_FIST}H200V0Z`;
 /** All of the arm above a level line. */
 const above = (y: number) => `M0 0H200V${y}H0Z`;
 
@@ -59,7 +66,8 @@ export function malletInBarePaw(
         size: (OVER_PAW * 2 * OTHER_HALF) / DRAWN_WIDE,
       };
     return (
-      k.cut(arm, above(at[1])) +
+      k.cut(arm, FOREARM) +
+      line(`M${INTO_FIST}`, fur.ink, 2.1) +
       mallet +
       closedMitt(k, paw, 1) +
       mittCreases(paw, 1)

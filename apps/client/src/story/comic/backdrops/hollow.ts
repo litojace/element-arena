@@ -1,5 +1,7 @@
 /**
- * The Crystal Hollow, a cave of amber (scripts/comic-blender/hollow).
+ * The Crystal Hollow, its court's violet stone and teal, violet and amber
+ * crystals (scripts/comic-blender/hollow). Teal light lies on the wall behind
+ * the Echoes: violet themselves, they need it to be seen.
  *
  * The cast stands at 15 to 17, a second row at 22, before the crystals.
  */

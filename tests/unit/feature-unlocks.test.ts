@@ -41,14 +41,16 @@ afterEach(() => {
 });
 
 describe("what opens when", () => {
-  it("opens the story with the first win, then a feature a level, in order", () => {
-    const levels = FEATURE_UNLOCKS.map((u) => u.level);
-    expect(levels).toEqual([...levels].sort((a, b) => a - b));
-    // (Getting started's next step after the first win.)
-    expect(FEATURE_UNLOCKS[0]).toMatchObject({ id: "story", level: 2 });
-    expect(
-      Object.fromEntries(FEATURE_UNLOCKS.map((u) => [u.id, u.level])),
-    ).toMatchObject({ missions: 3, plaza: 4, shop: 5, ranks: 6 });
+  it("opens the story with the first win, then the side systems, in order", () => {
+    // (The story is Getting started's next step after the first win.)
+    expect(FEATURE_UNLOCKS.map((u) => [u.id, u.level])).toEqual([
+      ["story", 2],
+      ["missions", 3],
+      ["spire", 3],
+      ["plaza", 4],
+      ["shop", 5],
+      ["ranks", 6],
+    ]);
   });
   it("keeps the last unlock within a first week of play", () => {
     expect(
@@ -56,8 +58,8 @@ describe("what opens when", () => {
     ).toBeLessThanOrEqual(1000);
   });
   it("locks by level, and nothing while the account loads", () => {
-    expect(featureLocked("raids", 1)).toBe(true);
-    expect(featureLocked("raids", 2)).toBe(false);
+    expect(featureLocked("spire", 2)).toBe(true);
+    expect(featureLocked("spire", 3)).toBe(false);
     expect(featureLocked("ranks", 5)).toBe(true);
     expect(featureLocked("ranks", 6)).toBe(false);
     for (const u of FEATURE_UNLOCKS)
@@ -102,13 +104,13 @@ describe("what opens when", () => {
   it("never locks playing, fighters, friends or the party", () => {
     expect(Object.keys(ACTION_FEATURE).sort()).toEqual([
       "missions",
-      "raids",
       "ranks",
       "shop",
+      "spire",
     ]);
   });
   it("says when a locked feature opens, in one short line", () => {
-    expect(lockedMessage("raids")).toBe("Boss Raids open at Lv 2");
+    expect(lockedMessage("spire")).toBe("The Spire opens at Lv 3");
     expect(lockedMessage("plaza")).toBe("The Plaza opens at Lv 4");
     expect(lockedMessage("shop")).toBe("The Shop opens at Lv 5");
     for (const u of FEATURE_UNLOCKS)
@@ -136,9 +138,9 @@ describe("the padlock", () => {
   });
   it("Getting started's boss step shows it in Go's place", () => {
     const v = guideView({ done: {}, started: true });
-    const locked = guideMarkup(v, { raid: "raids" });
+    const locked = guideMarkup(v, { raid: 6 });
     expect(locked).not.toContain('data-guide-go="raid"');
-    expect(locked).toContain("Opens at level 2");
+    expect(locked).toContain("Opens at level 6");
     expect(locked).toContain('data-guide-go="bot"');
     expect(locked).toContain('data-guide-go="wear"');
     expect(guideMarkup(v)).toContain('data-guide-go="raid"');
@@ -158,6 +160,7 @@ describe("the levels a player is told of", () => {
     // Several levels at once: all of them, in order.
     expect(unlocksDue(2, 4).show.map((u) => u.id)).toEqual([
       "missions",
+      "spire",
       "plaza",
     ]);
     // Nothing new: the same level, a level that opens nothing, or a lower

@@ -1183,6 +1183,8 @@
 /* The server's line and the version: bare cream on the sky, no chip (owner,
    29 Nov: option C); the dot keeps its colour with an ink ring. */
 :root[data-ui="poster"] :is(.title-status, .title-build, .gate-build) {
+  /* Their ink outline fills a plain space: "Server online" read as one word. */
+  word-spacing: 0.35em;
   color: var(--bare-ink);
   font-family: var(--font-body);
   font-weight: 700;

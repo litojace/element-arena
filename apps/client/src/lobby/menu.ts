@@ -106,6 +106,7 @@ import type { RaidTab } from "../screens/raid-hall-view";
 import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
 import type { SpireTab } from "../screens/spire-view";
 import { askConfirm, openHubPanelNow } from "../ui/hub-panel";
+import { PANEL_EVENT } from "../ui/panel-event";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
 import { myStoryNow } from "../story/intro/my-moment";
 import { storyUntold } from "../story/intro/story-now";
@@ -263,6 +264,8 @@ export function openStoryFromLobby(from?: string) {
     api: (path) => accountsUI().api(path),
     audio,
     leave: "lobby",
+    // What waited for the Lobby (a boss just opened) comes up now.
+    onLeave: () => document.dispatchEvent(new Event(PANEL_EVENT)),
     from,
   });
 }
@@ -408,10 +411,10 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
     partySize: size,
     tab,
     last: chosenLobbyMode() ?? undefined,
-    spireNew: !featureLocked("raids", level) && !!lobbySpire()?.fresh,
+    spireNew: !featureLocked("spire", level) && !!lobbySpire()?.fresh,
     story: storyShown() ? (myStoryNow() ?? storyUntold()) : undefined,
     blocked: (choice, tab) => {
-      if (choice === "raid" || choice === "spire") return lockedAt("raids");
+      if (choice === "spire") return lockedAt("spire");
       if (choice === "story") return lockedAt("story");
       // Solo lists only what you play alone; the party's cards say the
       // size they need, in their line.
@@ -432,15 +435,13 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
       if (choice === "spire")
         return void accountsUI().showRaids(undefined, undefined, "climb", tab);
       saveLobbyMode(choice);
-      if (choice === "raid") {
-        if (tellLocked("raids")) return;
+      if (choice === "raid")
         return void accountsUI().showRaids(
           undefined,
           undefined,
           undefined,
           tab,
         );
-      }
       void lobbyPlay(choice, seats);
     },
     onInvite: () => void showPartyInvite(),
@@ -497,10 +498,7 @@ export async function lobbyPlay(
     if ((mode === "duel" && size > 2) || (mode === "teams" && size > 4))
       return toast(t("hub.play.partyBig", { n: size }));
   }
-  if (mode === "raid") {
-    if (tellLocked("raids")) return;
-    return void accountsUI().showRaids();
-  }
+  if (mode === "raid") return void accountsUI().showRaids();
   if (mode === "quick") return void quickMatch();
   // Roulette: a Free-for-all search where nobody picks (fighter roulette);
   // a party gets its own room with the same rule. Two or three friends

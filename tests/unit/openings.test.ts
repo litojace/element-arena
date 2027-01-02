@@ -5,10 +5,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const hub = vi.hoisted(() => ({
   level: 1 as number | undefined,
   went: [] as string[],
+  /** The raid bosses open to them; undefined while it isn't known. */
+  bosses: undefined as string[] | undefined,
 }));
 vi.mock("../../apps/client/src/lobby/hub", () => ({
   levelNow: () => hub.level,
   openFeature: (feature: string) => hub.went.push(feature),
+}));
+vi.mock("../../apps/client/src/app/app-state", () => ({
+  accountsUI: {
+    get openBosses() {
+      return hub.bosses;
+    },
+    showRaids: (boss: string) => hub.went.push(boss),
+  },
 }));
 import {
   loadSeenLevel,
@@ -29,6 +39,7 @@ beforeEach(() => {
     setItem: (k: string, v: string) => void kept.set(k, v),
   });
   hub.went = [];
+  hub.bosses = undefined;
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -43,9 +54,15 @@ const named = (openings: readonly Opening[]) => openings.map(({ id }) => id);
 describe("what is due", () => {
   it("all the levels gained have opened, in order, until they are told", () => {
     const due = reached(2, 6);
-    expect(named(due.openings)).toEqual(["missions", "plaza", "shop", "ranks"]);
+    expect(named(due.openings)).toEqual([
+      "missions",
+      "spire",
+      "plaza",
+      "shop",
+      "ranks",
+    ]);
     // (Asking changes nothing.)
-    expect(named(openingsDue("one").openings)).toHaveLength(4);
+    expect(named(openingsDue("one").openings)).toHaveLength(5);
     due.told();
     expect(openingsDue("one").openings).toEqual([]);
   });
@@ -72,17 +89,17 @@ describe("what is due", () => {
 
 describe("the sheet", () => {
   it("of one thing says what it is, and what comes next", () => {
-    const { openings } = reached(2, 3);
-    const sheet = openingsSheet(3, openings);
+    const { openings } = reached(3, 4);
+    const sheet = openingsSheet(4, openings);
     expect(sheet).toMatchObject({
-      kicker: "Level 3",
-      title: "Unlocked: Daily Missions",
+      kicker: "Level 4",
+      title: "Unlocked: The Plaza",
       cancel: "Later",
       confirm: "Open",
     });
-    expect(confirmModal(sheet)).toContain("The Plaza · Lv 4");
+    expect(confirmModal(sheet)).toContain("The Shop · Lv 5");
     leadsTo(openings)?.();
-    expect(hub.went).toEqual(["missions"]);
+    expect(hub.went).toEqual(["plaza"]);
   });
   it("of several names each once with its own icon, and leads nowhere", () => {
     const { openings } = reached(2, 5);
@@ -98,6 +115,7 @@ describe("the sheet", () => {
       ]),
     ).toEqual([
       ["missions", ["Daily Missions", "Lv 3"]],
+      ["spire", ["The Spire", "Lv 3"]],
       ["home", ["The Plaza", "Lv 4"]],
       ["shop", ["The Shop", "Lv 5"]],
     ]);
@@ -111,5 +129,62 @@ describe("the sheet", () => {
       expect(
         confirmModal(openingsSheet(6, reached(seen, 6).openings)),
       ).not.toContain("Next");
+  });
+});
+
+describe("a raid boss that opened", () => {
+  /** Told of `seen`, and has `open` now. */
+  const opened = (seen: string[], open: string[], level = 4) => {
+    hub.bosses = seen;
+    saveSeenLevel("one", 4);
+    hub.level = level;
+    openingsDue("one").told();
+    saveSeenLevel("one", 4);
+    hub.bosses = open;
+    return openingsDue("one");
+  };
+  it("is told once, and the sheet opens its raid", () => {
+    const due = opened(["grumblecrag"], ["grumblecrag", "tidewyrm"]);
+    expect(named(due.openings)).toEqual(["boss:tidewyrm"]);
+    due.openings[0].go();
+    expect(hub.went).toEqual(["tidewyrm"]);
+    due.told();
+    expect(openingsDue("one").openings).toEqual([]);
+  });
+  it("alone, speaks of no level", () => {
+    const { openings } = opened([], ["tidewyrm"]);
+    const sheet = openingsSheet(4, openings);
+    expect(sheet).toMatchObject({
+      kicker: "Boss raid",
+      title: "Unlocked: Crabalot",
+      confirm: "Open",
+      lines: [],
+    });
+    expect(confirmModal(sheet)).not.toContain("Lv 5");
+  });
+  it("shares one sheet with what a level opened", () => {
+    const { openings } = opened([], ["grumblecrag"], 6);
+    const sheet = openingsSheet(6, openings);
+    expect(sheet.kicker).toBe("Level 6");
+    const html = confirmModal(sheet);
+    expect(
+      [...html.matchAll(/<li>.*?<span>(.*?)<\/span>/g)].map((row) => row[1]),
+    ).toEqual(["The Shop", "Ranks", "Cragmuff"]);
+  });
+  it("is no news to an account this browser meets for the first time", () => {
+    hub.level = 30;
+    hub.bosses = ["grumblecrag", "tidewyrm"];
+    const due = openingsDue("new here");
+    expect(due.openings).toEqual([]);
+    due.told();
+    expect(openingsDue("new here").openings).toEqual([]);
+  });
+  it("waits while the raids' record is loading", () => {
+    const due = opened(["grumblecrag"], ["grumblecrag", "tidewyrm"]);
+    expect(due.openings).toHaveLength(1);
+    hub.bosses = undefined;
+    openingsDue("one").told();
+    hub.bosses = ["grumblecrag", "tidewyrm"];
+    expect(named(openingsDue("one").openings)).toEqual(["boss:tidewyrm"]);
   });
 });

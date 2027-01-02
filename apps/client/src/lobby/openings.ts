@@ -11,17 +11,23 @@ import { nextUnlock, unlockName } from "../feature-unlocks";
 import { t } from "../i18n";
 import { menuIcon, type IconName } from "../menu-icons";
 import { esc, type ConfirmOptions } from "../ui/components";
+import { bossOpenings } from "../raid-doors/boss-openings";
 import { levelOpenings } from "./level-openings";
 
 export interface Opening {
   /** Its own among all the sources' ("plaza", "boss:grumblecrag"). */
   id: string;
   icon: IconName;
+  /** A picture of it, on the sheet's block in the icon's place. */
+  picture?: string;
   /** Its name and its one line, in the player's language. */
   name: string;
   text: string;
   /** The short word on its row when there are several ("Lv 4"). */
   badge: string;
+  /** What kind of thing it is, where no level opened it: a sheet of such
+   *  things alone wears this over its title, and speaks of no level. */
+  kicker?: string;
   /** Where the sheet's main button leads, when it is the only one. */
   go(): void;
 }
@@ -40,7 +46,7 @@ export interface OpeningSource {
 }
 
 // (A function: the sources and the Lobby import each other.)
-const sources = (): readonly OpeningSource[] => [levelOpenings];
+const sources = (): readonly OpeningSource[] => [levelOpenings, bossOpenings];
 
 /** Everything due to `account`, from every source. */
 export function openingsDue(account: string): OpeningsDue {
@@ -51,6 +57,10 @@ export function openingsDue(account: string): OpeningsDue {
   };
 }
 
+const iconArt = (icon: IconName) =>
+  `<span class="unlock-art">${menuIcon(icon)}</span>`;
+const pictureArt = (src: string) =>
+  `<span class="unlock-art is-picture"><img src="${esc(src)}" alt="" decoding="async" /></span>`;
 const nextWords = (level: number) => {
   const next = nextUnlock(level);
   return (
@@ -71,7 +81,8 @@ const list = (openings: readonly Opening[], next: string | undefined) =>
 
 /**
  * The "Unlocked" sheet (ui/components.ts confirmModal, shown by askConfirm):
- * the player's level, what opened, and what comes next while something does.
+ * the player's level, what opened, and what comes next while something does
+ * (a sheet about no level, a raid boss's, says neither).
  * One thing: its main button goes there, and Later closes the sheet. Several:
  * there is nothing to choose, so one button closes it (`leadsTo`).
  */
@@ -80,15 +91,15 @@ export function openingsSheet(
   openings: readonly Opening[],
 ): ConfirmOptions {
   const [first] = openings;
-  const next = nextWords(level);
-  const kicker = t("lobby.unlock.kicker", { level });
-  const art = (icon: IconName) =>
-    `<span class="unlock-art">${menuIcon(icon)}</span>`;
+  const byLevel = openings.some((opening) => !opening.kicker);
+  const next = byLevel ? nextWords(level) : undefined;
+  const kicker =
+    (!byLevel && first.kicker) || t("lobby.unlock.kicker", { level });
   if (openings.length > 1)
     return {
       kicker,
       title: t("lobby.unlock.title"),
-      art: art("unlock"),
+      art: iconArt("unlock"),
       lines: [],
       extra: list(openings, next),
       onlyRead: true,
@@ -99,7 +110,7 @@ export function openingsSheet(
     kicker,
     title: t("lobby.unlock.titleOne", { name: first.name }),
     sub: `<span class="unlock-sub">${esc(first.text)}</span>`,
-    art: art(first.icon),
+    art: first.picture ? pictureArt(first.picture) : iconArt(first.icon),
     lines: next
       ? [
           [

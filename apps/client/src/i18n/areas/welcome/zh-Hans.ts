@@ -171,9 +171,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.story.title": "通关故事第一关",
   "welcome.guide.story.hint": "有一个音跑调了。去看看是谁的吧。",
   "welcome.guide.raid.title": "击败 Cragmuff",
-  "welcome.guide.raid.hint": "你的第一个首领。单刷也行：有一次自我复活。",
+  "welcome.guide.raid.hint": "你的第一个首领。一个人打也行。",
   "welcome.guide.wear.title": "装备第一份奖励",
-  "welcome.guide.wear.hint": "Cragmuff 会送你一个登场特效。去衣橱装备上吧。",
+  "welcome.guide.wear.hint":
+    "Cragmuff 的团本会送你一个登场特效。去衣橱装备上吧。",
   "welcome.guide.lead": "花几分钟看看游戏里都有啥。顺序随意，想跳就跳。",
   "welcome.guide.leadDone": "搞定啦：新手需要的都试过了。玩得开心！",
   "welcome.guide.done": "完成",

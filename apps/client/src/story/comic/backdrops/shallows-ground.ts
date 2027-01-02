@@ -70,7 +70,7 @@ export const FLOOR = {
     { what: "the reeds", from: 2760, to: 2910, foot: 27 },
     { what: "the reeds", from: 3060, to: 3200, foot: 17 },
   ]),
-  /** Water after the paving. */
+  /** Water after the paving, or the sandbank by the idol. */
   road: floor(20.5),
   throne: floor(20.5),
   court: floor(33.5, [
@@ -79,9 +79,10 @@ export const FLOOR = {
     { what: "a heap of sand", from: 2370, to: 2600, foot: 29.5 },
     { what: "a heap of sand", from: 2635, to: 3200, foot: 15.5 },
   ]),
+  /** (Its reeds are behind the bank, so whoever is on it is nearer.) */
   island: floor(26, [
-    { what: "the reeds", from: 950, to: 1045, foot: 14.5 },
-    { what: "the reeds", from: 2555, to: 2635, foot: 16 },
+    { what: "the reeds", from: 725, to: 855, foot: 26.5 },
+    { what: "the reeds", from: 2730, to: 2840, foot: 27 },
   ]),
   landing: floor(35, [
     { what: "the idol's steps", from: 1870, to: 2845, foot: 22 },

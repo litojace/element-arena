@@ -4,9 +4,9 @@
  * Rewards · Guide). Markup and rules only (no DOM);
  * screens/raid-hall.ts wires it up.
  *
- * Raids have one difficulty: a boss's "difficulty" is its 1–3 stars. The
- * other bosses open after the first Grumblecrag clear, so a new player sees
- * locked cards that say why.
+ * Raids have one difficulty: a boss's "difficulty" is its 1–3 stars. Each
+ * boss opens by the story or by the raids (raid-doors/doors.ts): a locked
+ * card says both, and its page leads to the story's stage.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { Friend } from "../../../../packages/shared/src/accounts";
@@ -62,6 +62,7 @@ import {
 } from "./spire-view";
 import { raidMasthead, type RaidLeave } from "./raid-masthead";
 import { BOSS_FRAMES } from "../boss-frames";
+import { bossOpen, doorLine, type StoryDoor } from "../raid-doors/doors";
 import { t } from "../i18n";
 import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
@@ -134,6 +135,8 @@ export interface RaidSeat {
 export interface RaidData {
   /** Saved raid progress; null when signed out or unavailable. */
   progress: RaidProgress | null;
+  /** The level the Spire opens at, while it is still shut to them. */
+  spireOpensAt?: number;
   /** Your Spire climb (GET /api/spire); null when unavailable. */
   spire?: SpireProgress | null;
   loading: boolean;
@@ -149,6 +152,8 @@ export interface RaidData {
   invited?: readonly string[];
   /** You are in a room already (a raid can't start from here). */
   inRoom: boolean;
+  /** The story's door to a boss, for a player who has the story. */
+  storyDoor?(boss: RaidBossId): StoryDoor | undefined;
 }
 
 export const raidView = (
@@ -168,11 +173,6 @@ export const raidView = (
 
 /* ------------------------------------------------------------- rules */
 
-/** The other bosses open after any Grumblecrag clear. */
-export function raidUnlocked(p: RaidProgress | null, boss: RaidBossId) {
-  if (boss === "grumblecrag") return true;
-  return (p?.bosses?.grumblecrag?.clears ?? p?.clears ?? 0) > 0;
-}
 /** Clears of one boss (old saves kept Grumblecrag's at the top level). */
 export function bossClearCount(p: RaidProgress | null, boss: RaidBossId) {
   return (
@@ -214,20 +214,26 @@ export function raidSeats(d: RaidData): RaidSeat[] {
     ...d.party.filter((s) => !s.me),
   ].slice(0, RAID_SEATS);
 }
-/** What Solo / With party will do, and whether Start raid can go now. */
+/**
+ * What Solo / With party will do, and whether Start raid can go now. A boss
+ * that isn't open comes last: a party member's raid is their leader's to
+ * start, whatever they have opened themselves. `storyStage`: the stage that
+ * opens it, when they can go there now.
+ */
 export function startState(view: RaidView, d: RaidData) {
   const b = RAID_BOSSES[view.boss];
   const size = Math.max(1, d.party.length);
   const play: RaidView["play"] = size > 1 ? "party" : view.play;
-  const reason = !b.playable
+  const held = !b.playable
     ? t("raid.start.soon", { boss: bossName(b.id) })
-    : !raidUnlocked(d.progress, view.boss)
-      ? t("raid.start.locked", { boss: bossName(b.id) })
-      : d.inRoom
-        ? t("raid.start.inRoom")
-        : !d.leader
-          ? t("raid.start.notLeader")
-          : "";
+    : d.inRoom
+      ? t("raid.start.inRoom")
+      : !d.leader
+        ? t("raid.start.notLeader")
+        : "";
+  const locked = !held && !bossOpen(d.progress, view.boss);
+  const door = locked ? d.storyDoor?.(view.boss) : undefined;
+  const reason = locked ? doorLine(view.boss, door) : held;
   const note = reason
     ? reason
     : play === "solo"
@@ -239,7 +245,15 @@ export function startState(view: RaidView, d: RaidData) {
         : t("raid.start.room", { seats: RAID_SEATS });
   // Solo against a ★★★ boss: no self-revive, so the note is a warning.
   const warn = !reason && play === "solo" && !soloRevives(view.boss);
-  return { play, ok: !reason, reason, note, soloLocked: size > 1, warn };
+  return {
+    play,
+    ok: !reason,
+    reason,
+    note,
+    soloLocked: size > 1,
+    warn,
+    storyStage: door?.open ? door.stage : undefined,
+  };
 }
 /** The attack the Attacks tab shows large: the picked one, or the boss's first. */
 export const shownAttack = (view: RaidView) =>
@@ -278,7 +292,8 @@ export function raidPictures() {
 function bossCard(id: RaidBossId, d: RaidData) {
   const b = RAID_BOSSES[id];
   const p = d.progress;
-  const locked = b.playable && !raidUnlocked(p, id);
+  const locked = b.playable && !bossOpen(p, id);
+  const door = locked ? doorLine(id, d.storyDoor?.(id)) : "";
   const clears = bossClearCount(p, id);
   const { earned, total } = rewardCounts(p, id);
   const clearText = t(
@@ -300,7 +315,7 @@ function bossCard(id: RaidBossId, d: RaidData) {
     }),
     element: elementName(b.element),
     state: locked
-      ? t("raid.card.state.locked")
+      ? t("raid.card.state.locked", { door })
       : !b.playable
         ? t("raid.card.state.soon")
         : clears
@@ -308,7 +323,11 @@ function bossCard(id: RaidBossId, d: RaidData) {
           : t("raid.card.state.new"),
   });
   const art = raidPortraitImage(id);
-  return `<button type="button" class="rh-card${locked ? " is-locked" : ""}${b.playable ? "" : " is-soon"}" style="--boss:${b.color};--card-x:${BOSS_FRAMES[id].card * 100}%" data-raid-card="${id}" aria-label="${esc(label)}"><span class="rh-card-art">${art}</span><span class="rh-card-top">${corner}${stars(b.stars)}</span><span class="rh-card-text"><b class="rh-card-name">${esc(bossName(b.id))}</b><small class="ui-note rh-card-line">${esc(elementName(b.element))} · ${esc(bossSignature(id))}</small><span class="rh-card-foot"><span class="rh-tricks" title="${esc(t("raid.card.tricks"))}">${tricks.map((x) => fighterChip(x.character)).join("")}</span><span class="ui-note">${esc(p ? t("raid.card.rewardsOf", { earned, total }) : t("raid.card.rewards", { total }))}</span></span></span></button>`;
+  // A locked card says what opens it in place of what it holds.
+  const about = locked
+    ? `<small class="rh-card-door">${esc(door)}</small>`
+    : `<small class="ui-note rh-card-line">${esc(elementName(b.element))} · ${esc(bossSignature(id))}</small><span class="rh-card-foot"><span class="rh-tricks" title="${esc(t("raid.card.tricks"))}">${tricks.map((x) => fighterChip(x.character)).join("")}</span><span class="ui-note">${esc(p ? t("raid.card.rewardsOf", { earned, total }) : t("raid.card.rewards", { total }))}</span></span>`;
+  return `<button type="button" class="rh-card${locked ? " is-locked" : ""}${b.playable ? "" : " is-soon"}" style="--boss:${b.color};--card-x:${BOSS_FRAMES[id].card * 100}%" data-raid-card="${id}" aria-label="${esc(label)}"><span class="rh-card-art">${art}</span><span class="rh-card-top">${corner}${stars(b.stars)}</span><span class="rh-card-text"><b class="rh-card-name">${esc(bossName(b.id))}</b>${about}</span></button>`;
 }
 
 /* -------------------------------------------------------------- hall */
@@ -346,7 +365,7 @@ function hallMarkup(view: RaidView, d: RaidData) {
       : "",
   ].join("");
   // The Spire is the last tile of the hall (all bosses shown).
-  const spire = view.filter === "all" ? spireCard(d) : "";
+  const spire = view.filter === "all" ? spireCard(d, d.spireOpensAt) : "";
   const grid =
     shown.length || spire
       ? `<div class="ui-grid rh-grid" role="group" aria-label="${esc(t("raid.hall.bosses"))}">${shown.map((id) => bossCard(id, d)).join("")}${spire}</div>`
@@ -612,12 +631,18 @@ function bossMarkup(view: RaidView, d: RaidData) {
       ? `${mode}<small class="ui-note rh-foot-note${s.warn ? " is-warning" : ""}">${esc(s.note)}</small>`
       : `<small class="ui-note rh-foot-note is-reason" role="status">${esc(s.reason)}</small>`,
     actions(
-      button(t("raid.start"), {
-        icon: "battle",
-        kind: "primary",
-        disabled: !s.ok,
-        attrs: { "data-raid-start": s.play },
-      }),
+      s.storyStage
+        ? button(t("raid.door.go"), {
+            icon: "book",
+            kind: "primary",
+            attrs: { "data-raid-story": s.storyStage },
+          })
+        : button(t("raid.start"), {
+            icon: "battle",
+            kind: "primary",
+            disabled: !s.ok,
+            attrs: { "data-raid-start": s.play },
+          }),
     ),
   );
   // The page's title is the boss's name: a narrow phone has no stage.

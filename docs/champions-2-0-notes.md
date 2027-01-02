@@ -80,6 +80,8 @@ Sunbara keeps its sketch (41 wide, area 126,075).
 
 - From the front and the back a raised left arm is the right one's texture mirrored
   (`raisedArt` in `animation/assets.ts`); in profile only the near arm has one.
+- In profile the far arm from the right is the left one's texture mirrored, in every look
+  (`mayBorrow` in `animation/mirrored-art.ts`): it is behind the body and never raised.
 - A part that runs on under another stops a few units inside it (`k.tucked` in
   `kit.ts`): Lumoth's antennae and Auralynx's ears under the head, Auralynx's tail under
   its body and its body under the mane, Cindrake's far horn. Check a tuck by filming the

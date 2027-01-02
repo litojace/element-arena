@@ -8,9 +8,10 @@
 export interface Sharpness {
   /** Most px a figure is painted from, a rig unit. */
   zoom: number;
-  /** Whether villagers and sheep are painted for the size they stand at too,
-   *  or as they always are (small ones: cast/pet-guest-rig.ts). */
-  guests: boolean;
+  /** The share of the pixels it fills at its biggest that a villager or a
+   *  sheep is painted from, if that is more than a small one's usual paint
+   *  (cast/pet-guest-rig.ts). */
+  guests: number;
   /** A part is drawn from this many times the pixels it fills: crisp as it
    *  turns and stretches, and under the 2 past which a canvas skips pixels
    *  (shrunk-texture.ts). The finer the canvas, the less it needs. */
@@ -26,11 +27,12 @@ export interface Sharpness {
  * A reader's comic. Its panel plays as sharp as its stills: with each part
  * drawn from a copy near its size, a frame costs what 1.5 did from the full
  * parts (four figures, CPU slowed 4×: 29 ms against 28). A 2× phone's panel
- * is about 0.8 million pixels.
+ * is about 0.8 million pixels. A villager from four fifths of its pixels looks
+ * sharp, in two thirds of the memory.
  */
 export const COMIC_SHARPNESS: Sharpness = {
   zoom: 6,
-  guests: false,
+  guests: 0.8,
   room: 1.7,
   density: 2,
   pixels: 2_000_000,
@@ -43,7 +45,7 @@ export const COMIC_SHARPNESS: Sharpness = {
  *  it is 4 ms, and they look the same. */
 export const FILM_SHARPNESS: Sharpness = {
   zoom: 12,
-  guests: true,
+  guests: 1,
   room: 1.2,
   density: 3,
   pixels: 3_600_000,

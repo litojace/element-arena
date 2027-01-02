@@ -21,7 +21,7 @@ import {
   LANTERN_SIZE,
 } from "../scenery/shallows-lanterns";
 import { FRAME, HORIZON } from "../scenery/vale-frame";
-import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import type { Backdrop, Floor, SceneBox, ScenePiece } from "./backdrop";
 import { ENDS, FLOOR } from "./shallows-ground";
 
 const CLOUDS: ScenePiece = {
@@ -44,6 +44,24 @@ const TIDE_COVERS: ScenePiece = {
   at: 1100,
   over: 900,
 };
+/** The tide comes back over the court's floor in steps, from the wall, round
+ *  the sides and up to the island's foot; ahead of the water the sand turns
+ *  dark (scripts/comic-blender/lagoon_court/tide_in.py draws them). */
+const COURT_FLOOR: SceneBox = { x: 0, y: 590, w: FRAME.w, h: 310 };
+const WET_SAND: readonly ScenePiece[] = [1, 2, 3, 4, 5, 6].map((n) => ({
+  picture: `shallows-wet-${n}`,
+  box: COURT_FLOOR,
+}));
+const COURT_WATER: readonly ScenePiece[] = [1, 2].map((n) => ({
+  picture: `shallows-return-${n}`,
+  box: COURT_FLOOR,
+}));
+const TIDE_IN = [
+  ...WET_SAND.map((step, n) => ({ ...step, at: 300 + 600 * n, over: 1100 })),
+  { ...COURT_WATER[0], at: 1500, over: 2800 },
+  { ...COURT_WATER[1], at: 3500, over: 3100 },
+];
+
 /** Over the idol, Tidelotl's column of water and the bubble it swells into,
  *  which pops. */
 const KINGS_COLUMN: ScenePiece = {
@@ -96,8 +114,10 @@ const NIGHT_PAST_MOON = nearNight(-1505, 1.42);
  *  and the idol still whole at the other side. */
 const ROAD_BOX = { x: 110, y: 0, w: FRAME.w, h: FRAME.h } as const;
 
-/** The plaza's pool from its wall, nearer: its far edge across the middle. */
-const POOL_NEAR = { x: -2880, y: -33, w: 9360, h: 2340 } as const;
+/** The court's pool from its wall, 2.6 times nearer: its far edge across the
+ *  middle. The picture is that part of `shallows-below` and a little round it
+ *  (scripts/comic-blender/court_from_above/near.py). */
+const POOL_NEAR = { x: -72, y: -20, w: 3744, h: 936 } as const;
 /** The landing off to the right, the water open for a boat (after 16). */
 const LANDING_ASIDE = { x: 760, y: 0, w: FRAME.w, h: FRAME.h } as const;
 
@@ -235,7 +255,7 @@ export const SHALLOWS_BACKDROPS = {
     ground: "painted",
   },
   "shallows-below-close": {
-    layers: { mid: [{ picture: "shallows-below", box: POOL_NEAR }] },
+    layers: { mid: [{ picture: "shallows-below-near", box: POOL_NEAR }] },
     ground: "painted",
   },
   "shallows-rim": {
@@ -265,10 +285,7 @@ export const SHALLOWS_BACKDROPS = {
   "shallows-island-rising": {
     layers: {
       far: EVENING_AT_COURT,
-      mid: [
-        { picture: "shallows-island" },
-        { picture: "shallows-return", at: 600, over: 6000 },
-      ],
+      mid: [{ picture: "shallows-island" }, ...TIDE_IN],
     },
     ground: "painted",
     floor: FLOOR.island,
@@ -277,7 +294,7 @@ export const SHALLOWS_BACKDROPS = {
   "shallows-island-tide": {
     layers: {
       far: EVENING_AT_COURT,
-      mid: [{ picture: "shallows-island" }, { picture: "shallows-return" }],
+      mid: [{ picture: "shallows-island" }, ...WET_SAND, ...COURT_WATER],
     },
     ground: "painted",
     floor: FLOOR.island,

@@ -23,6 +23,7 @@ import { menuIcon } from "./menu-icons";
 import { reducedMotion } from "./reduced-motion";
 import { esc } from "./ui/components";
 import { PANEL_EVENT } from "./ui/panel-event";
+import { sayNo } from "./ui/say-no";
 import { storyPlayCard } from "./story/intro/play-card";
 import type { StoryNow } from "./story/intro/story-now";
 import { AI_LEVELS, aiLevelMark, type LobbyMode } from "./lobby-screen";
@@ -421,12 +422,7 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
     const choice = pick.dataset.play as PlayChoice;
     const why = o.blocked(choice, tab);
     // A choice that can't be played now says why where it stands.
-    if (why) {
-      pick.classList.remove("is-nope");
-      void pick.offsetWidth;
-      pick.classList.add("is-nope");
-      return;
-    }
+    if (why) return sayNo(pick);
     // Roulette with two or three friends, Free-for-all with three: just
     // them, or bots? Asked in the cards' place, Just us first under the
     // finger.

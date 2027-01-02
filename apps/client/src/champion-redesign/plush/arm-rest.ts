@@ -1,6 +1,6 @@
 import { mixHex } from "../../champion-markings";
 import type { PartViews } from "../../animation/part-point";
-import { framed } from "../frame";
+import { framed, unframed } from "../frame";
 import { alongSpine, flat, line, type Pt } from "../kit";
 import type {
   ArmSeat,
@@ -214,11 +214,16 @@ const pawOf = ({ spine }: RestingArm) => {
   const [{ x, y }] = alongSpine(spine, 1, [0.92, 0.92]);
   return [f(x), f(y)] as const;
 };
-/** The palm of a raised arm, as it is drawn (raised-arm.ts). */
-const PALM = {
-  down: framed(UNDER_SHOULDER[0], UNDER_SHOULDER[1] + 27.4),
-  left: [90, 151],
-} as const;
+/**
+ * The palm of a raised arm, from the front and from behind, as it is drawn
+ * (raised-arm.ts): `longer` than the shared build's, if it is.
+ */
+export const palmOf = (longer = 0) =>
+  framed(UNDER_SHOULDER[0], UNDER_SHOULDER[1] + 27.4 + longer);
+const PALM = { down: palmOf(), left: [90, 151] } as const;
+/** The same in the body's own art units, where a light or a spark starts. */
+export const ownPalmOf = (longer = 0) => unframed(palmOf(longer));
+const OWN_PALM = { down: ownPalmOf(), left: unframed(PALM.left) };
 /** A paw in the art of each view and of a raised arm (animation/part-point.ts). */
 export type PawSpot = readonly [
   part: "armL" | "armR",
@@ -244,7 +249,8 @@ export function pawSpots(rest: ArmRest): { left: PawSpot; right: PawSpot } {
       {
         side: rest.far && pawOf(rest.far),
         back: behind(left),
-        raised: across(PALM.down),
+        raised: across(OWN_PALM.down),
+        backRaised: behind(across(OWN_PALM.down)),
       },
     ],
     right: [
@@ -253,24 +259,27 @@ export function pawSpots(rest: ArmRest): { left: PawSpot; right: PawSpot } {
       {
         side: near && pawOf(near),
         back: behind(right),
-        ...(!rest.hold && { raised: PALM.down, sideRaised: PALM.left }),
+        ...(!rest.hold && {
+          raised: OWN_PALM.down,
+          sideRaised: OWN_PALM.left,
+          backRaised: OWN_PALM.down,
+        }),
       },
     ],
   };
 }
 /** Where the skins' small held things go, at rest and on a raised palm. */
-export function seatsOf(rest: ArmRest) {
+export function seatsOf(rest: ArmRest, longer = 0) {
   const seat = (arm: RestingArm, raised: ArmSeat["raised"], turn: number) => ({
     rest: framed(...pawOf(arm)),
     raised,
     turn,
   });
-  const holding = seat(rest.front, PALM.down, 95);
+  const holding = seat(rest.front, palmOf(longer), 95);
   return {
     down: holding,
     left: seat(armIn(rest, "left"), PALM.left, -90),
-    // From behind an arm is only ever drawn at rest.
-    up: { ...holding, raised: holding.rest, turn: 0 },
+    up: holding,
   };
 }
 /** Where a costume's thing goes in the other paw, the far one in profile. */
@@ -314,8 +323,7 @@ export function shouldersOf(rest: ArmRest): NonNullable<Redesign["shoulders"]> {
   const front = on(rest.front, 0.2, 0.75);
   return {
     down: { rest: front, raised: RAISED_SHOULDER.down },
-    // From behind an arm is only ever drawn at rest.
-    up: { rest: front, raised: front },
+    up: { rest: front, raised: RAISED_SHOULDER.down },
     ...(rest.side && {
       left: { rest: on(rest.side, 0.14, 0.3), raised: RAISED_SHOULDER.left },
     }),
@@ -323,7 +331,7 @@ export function shouldersOf(rest: ArmRest): NonNullable<Redesign["shoulders"]> {
 }
 /**
  * Where a cast's light starts: at the paw, or between both as they rise. From
- * behind it stays under the paw: with a limit to be past (`CastHand.out`), a
+ * behind it stays under the body: with a limit to be past (`CastHand.out`), a
  * champion that shakes as it strikes made the light hop over and back.
  */
 export function castHandsOf(rest: ArmRest): Record<RedesignView, CastHand> {
@@ -333,9 +341,9 @@ export function castHandsOf(rest: ArmRest): Record<RedesignView, CastHand> {
     raised,
   });
   return {
-    down: { ...hand(rest.front, PALM.down), both: true },
-    left: hand(armIn(rest, "left"), PALM.left),
-    up: hand(rest.front),
+    down: { ...hand(rest.front, OWN_PALM.down), both: true },
+    left: hand(armIn(rest, "left"), OWN_PALM.left),
+    up: hand(rest.front, OWN_PALM.down),
   };
 }
 /**
@@ -349,6 +357,6 @@ export function castHandsWithWeapon(
   return {
     down: { ...down, both: undefined },
     left,
-    up: { ...up, at: [200 - up.at[0], up.at[1]] },
+    up: { ...up, at: across(up.at), raised: up.raised && across(up.raised) },
   };
 }

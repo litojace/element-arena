@@ -71,6 +71,17 @@ describe("how the crew stand", () => {
       upright.indexOf("<path"),
     );
   });
+  // One of Halcyra's wings went in under its jacket, and the other lay over
+  // its collar.
+  it("treats both raised arms alike from the front", () => {
+    const pose = { facing: "down", farLift: 62, nearLift: 62 } as const,
+      svg = decodeURIComponent(crewPicture("halcyra", pose).split(",")[1]!),
+      near = svg.indexOf("rotate(-62 "),
+      layersFrom = (at: number) => svg.slice(at).split("<svg ").length - 1;
+    // Its own layer, then the torso's and the face's.
+    expect(near).toBeGreaterThan(svg.indexOf("rotate(62 "));
+    expect(layersFrom(near)).toBe(3);
+  });
   it("turns all of who lies down, feet too", () => {
     const svg = drawn({ facing: "right", lying: -42 });
     expect(turns(svg)[0]).toBe(-42);

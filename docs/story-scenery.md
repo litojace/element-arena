@@ -70,8 +70,9 @@ Pearlwater Shallows, Inkwell Gardens, Dozy Heights and Prism Promenade
 painters used, so the backdrops, panels and foot lines read them the same way.
 
 `ship.py` writes them into `painted/` and notes in `painted/modeled.json` what
-each place was made from: its own scripts and those of other places it
-borrows. `tests/unit/story-scenery-modeled.test.ts` fails when one has changed
+each place was made from: its own scripts, those of other places it borrows, and
+the files its `pictures.py` lists as `READS` (the Spire is built by the poster's
+model, `scripts/spire-poster/model.py`). `tests/unit/story-scenery-modeled.test.ts` fails when one has changed
 since. The kit they share (`paint_scene.py`, `panel_camera.py`,
 `scripts/trail-blender/`…) isn't in the hash: give it new options with a
 default and never change a default, so one chapter's work never asks another's
@@ -126,7 +127,7 @@ file of its own they both read.
 | `camp-far`, `camp-mid`           | 2880 × 720             | the canyon's mouth; the Gladiators' Camp and its ring                               |
 | `camp-dummy`, `camp-whistle`     | 336 × 496, 160²        | the practice dummy; Coach Cocoa's whistle                                           |
 | `columns-mid`                    | 2880 × 720, half       | the Old Columns (over `vale-far`)                                                   |
-| `hollow-far`, `-mid`, `-glow`    | 2880 × 720, half       | the Crystal Hollow: rock, crystals, their light                                     |
+| `hollow-far`, `-mid`, `-glow`    | 2880 × 720, half       | the Crystal Hollow, as its court: slate, crystals, their light                      |
 | `square-far`, `square-mid`       | 2880 × 720             | Pillarfoot's square with the Coliseum's gate open behind                            |
 | `square-door`, `square-pillar`   | 416 × 720, 240×608     | the door it is seen from; the Humming Pillar                                        |
 | `well-dry`, `well-full` (`-lip`) | 2880 × 720             | the well from above, dry and brimming; the well apart, over who leans on its rim    |
@@ -138,7 +139,7 @@ file of its own they both read.
 | `column-top`, `heights-far`      | 1520 × 512, 2880 × 720 | the top of a tall column (it tips); the Vale from up there                          |
 | `gate-wall`, `-inside`, `-slab`  | 2880 × 720, 496 × 480  | the Coliseum's gate from outside: the wall, the passage behind, the door that rises |
 | `square-gate-shut`, `-shutters`  | 186 × 117, 2880 × 720  | the gate shut and the houses asleep, over `square-mid`: each fades to open          |
-| `spire-view`                     | 2880 × 720             | the Echo Spire from the camp                                                        |
+| `spire-view`                     | 2880 × 720             | the Echo Spire from the camp, built by the poster's own model                       |
 | `dusk-well`                      | 2880 × 720             | the brimming well at dusk, water running down the road                              |
 | `memory-haze`                    | 720 × 180              | the pale edge round something told                                                  |
 | `rubble-*`, `pebbles-*`          | up to 1360 × 368       | the crack, the fall, the heap and single stones; pebbles left on the road           |
@@ -317,6 +318,16 @@ sheet like the waters': its head runs up the wet street in 0.64 s, then it
 crackles on in a loop of six drawings that melt into each other, so that
 nothing flashes. `scripts/comic-blender/street_surge` draws it and
 `drawn_sheet.py` packs it, as it does the waters.
+
+**A tide that only creeps needs no sheet.** In `ch2.ending/nobody-left` the
+sea comes back over the court's floor in steps (`TIDE_IN` in
+`backdrops/shallows.ts`): six soft pictures of wet sand, dark brown and never
+gray, then the water in two. Each holds what it adds to the ones before it,
+so that fading in one after the other they move inward, and all together they
+are the whole water. The pages after it lay down the same pictures, still.
+`lagoon_court/tide_in.py` cuts them from the rendered water and the island's
+picture: **draw them again whenever either changes** (the docstring says how;
+render `tide`, paint `return`, run it, then `ship.py`).
 
 | Sheet                   | Drawings | Size        | On disk | Decoded |
 | ----------------------- | -------- | ----------- | ------- | ------- |

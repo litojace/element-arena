@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
+import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
+import { keeperStageOf } from "../../packages/shared/src/story/keeper-stages";
 import {
   openHub,
   openPlaza,
@@ -8,7 +10,7 @@ import {
   snap,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
-import { ACCOUNT, playerAt, XP } from "./player-level";
+import { ACCOUNT, gainLevel, playerAt } from "./player-level";
 import { filmComes, skipFilm } from "./premiere-skip";
 import {
   finish,
@@ -76,24 +78,30 @@ for (const { size, lang } of RUNS)
       page,
     }, info) => {
       await playerAt(page, 6, { matches: 3, seen: 2 });
-      await page.addInitScript((l) => {
-        localStorage.setItem("ea-locale", l);
-      }, lang);
+      await page.addInitScript(
+        ([l, account]) => {
+          localStorage.setItem("ea-locale", l);
+          // (Told before that no boss was open.)
+          localStorage.setItem(`arena-raids-open:${account}`, "[]");
+        },
+        [lang, ACCOUNT],
+      );
       const errors = await openHub(page);
       if (size.inset) await setInsets(page, size.inset);
       await expect(sheetOf(page)).toBeVisible({ timeout: 20_000 });
       await settle(page);
-      // Missions, the Plaza, the Shop and Ranks: nothing comes next.
-      await expect(rowsOf(page)).toHaveCount(4);
+      // Missions, the Spire, the Plaza, the Shop, Ranks and Cragmuff: nothing
+      // comes next.
+      await expect(rowsOf(page)).toHaveCount(6);
       await expect(sheetOf(page).locator("button")).toHaveCount(1);
       expect(await layoutProblems(page, size)).toEqual([]);
       await expectMarksWhole(page, `the unlock sheet ${size.name} ${lang}`);
-      await snap(page, info, `unlock-sheet-four-${size.name}-${lang}`);
+      await snap(page, info, `unlock-sheet-all-${size.name}-${lang}`);
       expect(errors).toEqual([]);
     });
 
     test("one thing opened has the sheet to itself", async ({ page }, info) => {
-      await playerAt(page, 3, { matches: 3, seen: 2 });
+      await playerAt(page, 4, { matches: 3, seen: 3 });
       await page.addInitScript((l) => {
         localStorage.setItem("ea-locale", l);
       }, lang);
@@ -202,11 +210,7 @@ test("levels gained in the story wait until the player leaves it", async ({
   const errors = await start(page, SMALL);
   await playFromMap(page);
   // The stage's XP, and as good as a chapter's with it.
-  await page.evaluate((xp) => {
-    const w = window as any;
-    w.__economyPatch.journey.xp = xp;
-    w.__sock.fire("economy-changed");
-  }, XP[6]);
+  await gainLevel(page, 6);
   await finish(page);
   // (Any frame with a sheet in it, however short.)
   await page.evaluate(() => {
@@ -234,11 +238,45 @@ test("levels gained in the story wait until the player leaves it", async ({
   await page.waitForTimeout(600);
   expect(await sheets()).toBe(0);
   await page.keyboard.press("Escape");
-  await expect(rowsOf(page)).toHaveCount(4);
+  await expect(rowsOf(page)).toHaveCount(6);
   await sheetOf(page).locator("[data-ui-confirm-ok]").click();
   await expect(sheetOf(page)).toHaveCount(0);
   await page.waitForTimeout(1500);
   await expect(sheetOf(page)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("Getting started's boss waits for the story's level, then leads to the next stage on the way to it", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: SMALL.width, height: SMALL.height });
+  await playerAt(page, 1, { matches: 1, seen: 1 });
+  await alreadyTold(page, { premiere: true, quip: true });
+  await storyIs(page, storyAfter(2));
+  await firstMatchBehind(page);
+  const errors = await openHub(page);
+  const boss = page.locator("[data-guide] .guide-step").nth(2);
+  await page.locator("#lobby-guide").click();
+  // Not the raids' level, which comes later.
+  await expect(boss).toContainText("Lv 2");
+  await snap(page, info, "guide-boss-level-1");
+  await page.keyboard.press("Escape");
+  await gainLevel(page, 2);
+  await page.locator("#lobby-guide").click();
+  await snap(page, info, "guide-boss-level-2");
+  await boss.locator("[data-guide-go]").click();
+  await expect(page.locator('[data-wm-place="trail"]')).toHaveAttribute(
+    "data-trail-chapter",
+    "c1",
+    { timeout: 30_000 },
+  );
+  // Two stages are won, so the boss's is still shut: what comes next is picked.
+  await expect(
+    page.locator(`[data-wm-stop="${keeperStageOf(RAID_BOSS_ORDER[0])}"]`),
+  ).toHaveClass(/is-locked/);
+  const picked = page.locator("[data-wm-stop].is-picked");
+  await expect(picked).toHaveCount(1);
+  await expect(picked).not.toHaveClass(/is-locked/);
   expect(errors).toEqual([]);
 });
 

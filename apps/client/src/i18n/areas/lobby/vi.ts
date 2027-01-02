@@ -59,10 +59,12 @@ const lines: Lines<typeof lobby> = {
   "lobby.ui.closeDialog": "Đóng hộp thoại",
   "lobby.ui.menuContent": "Nội dung menu",
   "lobby.ui.screenActions": "Thao tác màn hình",
-  "lobby.unlock.raids.name": "Raid Boss",
-  "lobby.unlock.raids.text":
-    "Đánh boss một mình hoặc với bạn bè. Mỗi boss tặng một món để diện. Vào từ nút CHƠI nhé.",
-  "lobby.unlock.raids.locked": "Raid Boss mở ở cấp {level}",
+  "lobby.unlock.boss.text":
+    "Raid đã mở. Đi một mình hay rủ bạn bè đều được, thắng là có đồ để diện.",
+  "lobby.unlock.spire.name": "Spire",
+  "lobby.unlock.spire.text":
+    "Tòa tháp càng lên cao càng khó. Leo một mình hoặc cùng bạn bè.",
+  "lobby.unlock.spire.locked": "Spire mở ở cấp {level}",
   "lobby.unlock.missions.name": "Nhiệm vụ ngày",
   "lobby.unlock.missions.text":
     "Sáu mục tiêu nhỏ mỗi ngày. Xong cái nào có xu cái đó.",
