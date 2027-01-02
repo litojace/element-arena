@@ -2,7 +2,7 @@ import { RANK_TIERS } from "../../packages/shared/src/accounts";
 import { titleTag } from "../../apps/client/src/title-tag";
 import { titleBadge } from "./title-badges";
 import { dressTitle, pickFonts } from "./titles";
-import "./titles-page.css";
+import "./titles.css";
 import "./title-badges.css";
 import "./lobby-titles.css";
 

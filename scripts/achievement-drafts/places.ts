@@ -1,6 +1,6 @@
 import { titleTag } from "../../apps/client/src/title-tag";
 import { dressAll, type TitleDirection } from "./titles";
-import "./titles-page.css";
+import "./titles.css";
 import "./places.css";
 
 /**

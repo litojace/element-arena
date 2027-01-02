@@ -24,7 +24,7 @@ test("titles", async ({ browser }) => {
   await page.evaluate(
     async ({ here, titles }) => {
       const load = (p: string) => import(/* @vite-ignore */ p);
-      await load(`${here}/titles-page.css`);
+      await load(`${here}/titles.css`);
       const { dressTitle } = await load(`${here}/titles.ts`);
       const { titleTag } = await load(
         "/@fs" +
