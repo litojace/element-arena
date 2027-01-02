@@ -121,6 +121,7 @@ function buildLayer(comic: Comic, stage: ComicStage, earlier: boolean) {
       pages.every((node) => node.hasChildNodes()),
     );
   };
+  stage.reading(0);
   const buildReady = () => pages.forEach((_, i) => build(i));
   buildReady();
   return { layer, pages, build, buildReady };
@@ -241,6 +242,7 @@ function showComic(
     playing?.classList.remove(
       "is-live",
       "is-resting",
+      "is-sharpening",
       "is-playing",
       "is-rigged",
     );
@@ -376,6 +378,7 @@ function showComic(
     const from = state.page;
     state = to;
     if (state.done) return close(false);
+    if (state.page !== from) stage.reading(state.page);
     draw();
     if (state.page !== from) turned?.(state.page);
   };
@@ -427,7 +430,7 @@ function showComic(
   buildReady();
   // (The backdrops first: the bubbles keep off whoever stands in one.)
   stage.paintBackdrops(layer);
-  const bubbles = new ComicBubbles(comic, pages);
+  const bubbles = new ComicBubbles(comic, pages, stage.lend);
   const stopFitting = keepFitted(layer, (why) => {
     fitLettering(layer);
     bubbles.refit(why);
