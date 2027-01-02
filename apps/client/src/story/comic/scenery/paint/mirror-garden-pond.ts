@@ -26,14 +26,16 @@ const soft = (k: number) => clamp01(k) ** 2 * (3 - 2 * clamp01(k));
 /** The middle of who floats, right of their pictures' own: the yuzu is left. */
 const FLOATER = 30;
 
-/**
- * Under whoever lies on the water, seen from above: their shade in it, away
- * from the Glare, and slow rings going out from them, broken as they widen.
- */
-export function floatRings(c: Ctx) {
+/** The middle of whoever lies on the water, in their rings' box. */
+const floater = () => {
   const { w, h } = GARDEN_BOXES.floatRings;
-  const cx = w / 2 + FLOATER,
-    cy = h * 0.5;
+  return { cx: w / 2 + FLOATER, cy: h * 0.5 };
+};
+
+/** Under whoever lies on the water, seen from above: their shade in it, away
+ *  from the Glare. */
+export function floatShade(c: Ctx) {
+  const { cx, cy } = floater();
   castShade(
     c,
     (g) => {
@@ -43,6 +45,11 @@ export function floatRings(c: Ctx) {
     },
     16,
   );
+}
+
+/** Slow rings going out from them, broken as they widen: in the same box. */
+export function floatRings(c: Ctx) {
+  const { cx, cy } = floater();
   const ring = (rx: number, a: number, wide: number, arcs: number[][]) => {
     for (const [from, to] of arcs)
       for (const [dy, col] of [

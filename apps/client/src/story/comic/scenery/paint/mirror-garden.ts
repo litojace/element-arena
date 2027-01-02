@@ -5,8 +5,9 @@
  *
  * - `mirror-garden-beam`, `-rainbow`: the light the last mirror throws, and
  *   the rainbow it lays on the hedge, one band of it gray;
- * - `mirror-garden-float-rings`, `-float-lap`: the shade and rings under whoever
- *   floats in its middle, and the clear water over their edge;
+ * - `mirror-garden-float-shade`, `-float-rings`, `-float-lap`: the shade and
+ *   rings under whoever floats in its middle, and the clear water over
+ *   their edge;
  * - `mirror-garden-hover-shade`: the shade on the water under whoever flies
  *   over it;
  * - `mirror-garden-echo-ring`: the soap-bubble ring a popped Echo leaves.
@@ -16,6 +17,7 @@ import {
   echoRing,
   floatLap,
   floatRings,
+  floatShade,
   hoverShade,
 } from "./mirror-garden-pond";
 import { hedgeRainbow, mirrorBeam } from "./mirror-garden-wide";
@@ -32,6 +34,7 @@ export const MIRROR_GARDEN_SET = {
     "mirror-garden-beam": picture(GARDEN_BOXES.beam, mirrorBeam),
     "mirror-garden-rainbow": picture(GARDEN_BOXES.rainbow, hedgeRainbow),
     "mirror-garden-float-rings": picture(GARDEN_BOXES.floatRings, floatRings),
+    "mirror-garden-float-shade": picture(GARDEN_BOXES.floatRings, floatShade),
     "mirror-garden-float-lap": picture(GARDEN_BOXES.floatLap, floatLap),
     "mirror-garden-hover-shade": picture(GARDEN_BOXES.hoverShade, hoverShade),
     "mirror-garden-echo-ring": picture(GARDEN_BOXES.echoRing, echoRing),
