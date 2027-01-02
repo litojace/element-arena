@@ -23,7 +23,12 @@ const MAPS = import.meta.glob<WaterMap>("../scenery/drawn/*.json", {
 });
 
 export type WaterName =
-  "shallows-breaker" | "shallows-swell" | "shallows-fountain" | "shallows-tide";
+  | "shallows-breaker"
+  | "shallows-swell"
+  | "shallows-fountain"
+  | "shallows-tide"
+  // (Current, over wet ground: it is drawn and played as the water is.)
+  | "street-surge";
 
 export interface WaterSheet {
   map: WaterMap;

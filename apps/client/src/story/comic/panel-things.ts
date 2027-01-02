@@ -88,6 +88,7 @@ function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
   picture.dataset.picture = p.picture;
   if (p.afloat) setAfloat(picture, p.spot);
   if (p.keepClear) picture.dataset.keepClear = "";
+  if (p.background) picture.classList.add("is-background");
   if (p.motion) picture.style.setProperty("--at", `${p.motion.at}ms`);
   for (const stop of ["via", "to"] as const) {
     const spot = p.motion?.[stop];

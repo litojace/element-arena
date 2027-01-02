@@ -1,11 +1,10 @@
 /**
- * The tram depot's roof in Coilworks (chapter 7, panels 3 to 4): the Neon
- * Rooftop court seen from the side. Its colors and pieces are the court's
- * own (courts/neon-rooftop.ts): wet pavers, two electric rails in steel
- * channels, a brick parapet with a steel cap, tube signs standing on it,
- * water tanks, the hatch you climb out of. The signs are shapes, not words.
+ * Pieces of the tram depot's roof in Coilworks, for the world trail: its tube
+ * signs, its brick parapet, a water tank, an air unit. Their colors are the
+ * Neon Rooftop court's own (courts/neon-rooftop.ts). The signs are shapes, not
+ * words. (The comic's roof is modeled: scripts/comic-blender/coil_neon.)
  */
-import { FRAME, HORIZON, ROAD_TOP } from "../vale-frame";
+import { FRAME } from "../vale-frame";
 import {
   bloom,
   css,
@@ -14,28 +13,20 @@ import {
   ink,
   mix,
   pen,
-  rng,
   type Ctx,
   type RGB,
 } from "./brush";
 import {
   form,
   plate,
-  puddle,
   slab,
   stormShade,
   footprint,
   underfoot,
 } from "./coilworks-form";
-import { layer } from "./coilworks-frame";
-import { slabFloor } from "./coilworks-ground";
-import { mast } from "./coilworks-houses";
-import { hazardBand, insulators } from "./coilworks-machines";
 import { COIL } from "./coilworks-palette";
-import type { ScenerySet } from "./scene-picture";
 
-const { w: W, h: H } = FRAME;
-const HY = H * HORIZON;
+const { w: W } = FRAME;
 export const NEON = {
   pink: [255, 58, 168] as RGB,
   cyan: [38, 226, 255] as RGB,
@@ -49,43 +40,6 @@ export const NEON = {
 /** The parapet's cap and foot; the floor starts at its foot. */
 const CAP = 474,
   FOOT = 600;
-
-/** Towers past the roof, their windows in the court's own colors. */
-function towers(c: Ctx) {
-  const r = rng(640);
-  for (const [i, far] of [0.55, 0.28].entries())
-    for (let x = -60; x < W + 80;) {
-      const w = 120 + r() * 130,
-        h = 90 + r() * (i ? 130 : 210);
-      // The middle keeps the sky and the Ring in it.
-      const mid = Math.abs(x + w / 2 - W * 0.52) < 330;
-      const top = HY + 20 - (mid ? h * 0.24 : h);
-      slab(c, x, top, w, HY + 90 - top, mix(NEON.tower, COIL.night, i * 0.3), {
-        far: far * 0.6,
-        line: 1.8,
-        grain: 0.3,
-        foot: 0.1,
-      });
-      const step = 21;
-      const lit = x < W / 2 ? 0.52 : 0.14;
-      for (let wy = top + 16; wy < HY + 60; wy += step * 1.25)
-        for (let wx = x + 14; wx < x + w - 16; wx += step) {
-          const n = hash01(wx * 3.1, wy * 1.7);
-          const col = [NEON.pink, NEON.cyan, COIL.glassLit, NEON.violet][
-            Math.floor(n * 97) % 4
-          ];
-          c.fillStyle = css(
-            n < lit ? mix(col, COIL.glassLit, 0.4) : COIL.glassDark,
-            n < lit ? 0.75 * (1 - far * 0.5) : 0.8,
-          );
-          c.fillRect(wx, wy, 11, 14);
-        }
-      if (r() > 0.4) mast(c, x + w * 0.5, top, 60 + r() * 40);
-      x += w + 6 + r() * 40;
-    }
-  bloom(c, W * 0.25, HY + 30, W * 0.34, 120, NEON.pink, 0.14);
-  bloom(c, W * 0.75, HY + 30, W * 0.34, 120, NEON.cyan, 0.12);
-}
 
 /** A bent glass tube along a path: its light in the air, then its core. */
 function tube(c: Ctx, path: (p: Ctx) => void, col: RGB, w: number, on = true) {
@@ -295,109 +249,6 @@ export function parapet(c: Ctx) {
   }
 }
 
-/** The roof underfoot: wet pavers with the signs lying in them. */
-function pavers(c: Ctx) {
-  slabFloor(c, {
-    top: FOOT,
-    rows: [FOOT + 26, FOOT + 60, FOOT + 106, FOOT + 166, FOOT + 240, H],
-    col: NEON.floor,
-    lit: NEON.floorLit,
-    pitch: 104,
-    widen: 330,
-    grain: [130, 24],
-  });
-  // Each sign's light, long and broken on the wet.
-  for (const [x, col] of [
-    [650, NEON.pink],
-    [1500, NEON.amber],
-    [2380, NEON.cyan],
-    [3150, NEON.violet],
-  ] as const) {
-    bloom(c, x, FOOT + 60, 320, 90, col, 0.3);
-    bloom(c, x, FOOT + 150, 130, 150, col, 0.24);
-  }
-  puddle(c, 980, 722, 150, NEON.pink);
-  puddle(c, 2060, 846, 190, NEON.cyan);
-  puddle(c, 2900, 730, 150, NEON.violet);
-}
-
-/** One electric rail in its channel, striped lips, a box at each end. */
-function rail(c: Ctx, x0: number, x1: number, y: number, k: number) {
-  hazardBand(c, x0, y - 20 * k, x1 - x0, 12 * k);
-  slab(c, x0, y - 9 * k, x1 - x0, 22 * k, COIL.steelDeep, {
-    line: 2.2,
-    foot: 0.3,
-  });
-  for (let x = x0 + 60; x < x1 - 40; x += 150)
-    insulators(c, x, y + 5 * k, 9 * k, 1, -1);
-  slab(c, x0 + 14, y - 4 * k, x1 - x0 - 28, 8 * k, COIL.copper, {
-    line: 2,
-    brushed: "along",
-    r: 4,
-    foot: 0.1,
-  });
-  hazardBand(c, x0, y + 12 * k, x1 - x0, 14 * k);
-  for (const x of [x0, x1]) {
-    slab(c, x - 26 * k, y - 46 * k, 52 * k, 76 * k, COIL.steel, {
-      line: 2.4,
-      r: 5,
-    });
-    c.beginPath();
-    c.arc(x, y - 58 * k, 9 * k, Math.PI, 0);
-    c.closePath();
-    c.fillStyle = css([255, 96, 84]);
-    c.fill();
-    ink(c, 1.8);
-    bloom(c, x, y - 60 * k, 44 * k, 36 * k, [255, 70, 60], 0.5);
-  }
-}
-
-/** The hatch you came out of: a steel lid thrown back on a brick curb. */
-function hatch(c: Ctx, x: number, y: number) {
-  stormShade(c, (s) => footprint(s, x, y + 16, 300, 60));
-  plate(
-    c,
-    [
-      [x - 128, y - 66],
-      [x + 112, y - 66],
-      [x + 130, y - 216],
-      [x - 106, y - 216],
-    ],
-    COIL.steel,
-    {
-      line: 2.6,
-      brushed: "along",
-      pattern: (p) => {
-        p.beginPath();
-        p.rect(x - 84, y - 190, 176, 98);
-        ink(p, 2.2, 0.5);
-      },
-    },
-  );
-  plate(
-    c,
-    [
-      [x - 122, y - 74],
-      [x + 122, y - 74],
-      [x + 140, y - 34],
-      [x - 140, y - 34],
-    ],
-    COIL.night,
-    {
-      line: 2.4,
-      grain: 0.2,
-      foot: 0,
-      pattern: (p) => bloom(p, x, y - 44, 110, 34, COIL.glassLit, 0.8),
-    },
-  );
-  slab(c, x - 146, y - 36, 292, 46, NEON.brick, { line: 2.6, foot: 0.5 });
-  slab(c, x - 152, y - 44, 304, 14, COIL.steelLit, {
-    line: 2.2,
-    r: 4,
-    brushed: "along",
-  });
-}
-
 /** The roof's water tank on its stand, as the court's. */
 export function waterTank(c: Ctx, x: number, y: number, s: number) {
   stormShade(c, (h) => underfoot(h, x, y, s * 1.1));
@@ -476,61 +327,3 @@ export function acUnit(c: Ctx, x: number, y: number, s: number) {
     }
   }
 }
-
-function roof(c: Ctx) {
-  towers(c);
-  // Signs stand on the parapet, clear of the middle, where the Ring shows.
-  sign(
-    c,
-    650,
-    CAP,
-    520,
-    190,
-    [
-      ["bolt", NEON.amber],
-      ["tram", NEON.pink],
-    ],
-    NEON.pink,
-  );
-  sign(c, 1420, CAP, 230, 150, [["cup", NEON.pink]], NEON.amber);
-  sign(
-    c,
-    2450,
-    CAP,
-    420,
-    170,
-    [
-      ["gear", NEON.amber],
-      ["bolt", NEON.cyan],
-    ],
-    NEON.cyan,
-  );
-  sign(
-    c,
-    2905,
-    CAP,
-    330,
-    180,
-    [
-      ["star", NEON.pink],
-      ["star", NEON.violet],
-    ],
-    NEON.violet,
-  );
-  parapet(c);
-  pavers(c);
-  waterTank(c, 300, FOOT + 44, 210);
-  acUnit(c, 3360, FOOT + 52, 210);
-  acUnit(c, 1130, FOOT + 30, 130);
-  rail(c, 1010, 2640, H * (ROAD_TOP - 0.035), 0.8);
-  rail(c, 420, 3240, H * 0.955, 1.2);
-  hatch(c, 660, H * ROAD_TOP + 10);
-}
-
-export const NEON_ROOF_SET = {
-  id: "neon-roof",
-  pictures: {
-    "neon-roof": layer(roof),
-  },
-  soft: { "neon-roof-soft": { from: "neon-roof", blur: 9 } },
-} satisfies ScenerySet;

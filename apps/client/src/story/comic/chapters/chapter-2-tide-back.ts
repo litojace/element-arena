@@ -448,7 +448,7 @@ export const TIDE_BACK: ComicPage[] = [
         backdrop: "shallows-island-tide",
         width: 1,
         ms: 4600,
-        cues: [{ at: 2350, cue: "splash" }],
+        cues: [{ at: 2300, cue: "splash" }],
         camera: {
           from: { x: 0, y: -3, zoom: 1.14 },
           to: { x: 0, y: 0, zoom: 1.02 },

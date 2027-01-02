@@ -4,13 +4,11 @@ import courtkit  # noqa: F401
 import numpy as np
 from noise import mix, rgb, smooth
 
-from spire.paving import SQUASH, Floor, edge_of, noise, platform
+from spire.paving import SQUASH, Floor, noise, over_land
 
 from .palette import P
 
-F = np.float32
-BELOW = -560                # the land under the clouds
-DEEP, DEEP_LOW = "#2f5ea8", "#5c8fce"     # that land, blue with distance
+DEEP = "#2f5ea8", "#5c8fce"  # that land, blue with distance
 
 # Fine gold in the stone: each vein a few px across its turns (x, y, how far
 # each step goes). Few, and none where a fight starts.
@@ -43,12 +41,4 @@ FLOOR = Floor(
     # A little less red than the stone itself: the danger marks' red stands out more.
     warmth=(0.985, 1.005, 0.95), inlay=veins,
 )
-
-
-def lie(x, y, layout, dressed):
-    """The platform, and far under it the land the clouds hide."""
-    colour, up = platform(FLOOR, np.clip(x, 0, 1600), np.clip(y, 0, 900))
-    # A little past its edge, so that the last row of the floor's picture is stone.
-    on = edge_of(x, y) >= -4
-    low = mix(rgb(DEEP), rgb(DEEP_LOW), smooth(0.35, 0.65, noise(x, y, 700, 31, 3)))
-    return np.where(on, up, BELOW).astype(F), np.where(on[..., None], colour * (0.975 + 0.05 * noise(x, y, 24, 14)[..., None]), low).astype(F)
+lie = over_land(FLOOR, DEEP)

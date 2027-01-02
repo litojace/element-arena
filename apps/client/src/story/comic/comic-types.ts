@@ -613,6 +613,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
   layer?: SceneryLayer;
   /** What the words are about: the bubbles keep off it (ScenePiece.keepClear). */
   keepClear?: true;
+  /** As much background as the houses behind it: the bubbles may lie over it. */
+  background?: true;
   /**
    * Water, running: a second picture in the same box that fades in and out
    * over it. `beat`: where in its rhythm it starts, ms, so no two agree.
@@ -627,7 +629,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
    * right, a whirl lying flat turns, a lost dream sinks (and one pops),
    * sparks fade out, a far light brightens and stays, a jet of water dips
    * low and rises again, falling water thins out and runs again, a pencil
-   * writes by itself (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
+   * writes by itself, rings on water widen and fade for as long as they are
+   * seen, a dry leaf falls from side to side (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
    * its own widths and heights from where it lies, `via` the trunk (or paw)
    * that takes it.
    */
@@ -650,7 +653,9 @@ export interface PictureProp extends PropPlace, PictureTiming {
       | "brighten"
       | "dip"
       | "falter"
-      | "write";
+      | "write"
+      | "widen"
+      | "flutter";
     at: number;
     to?: { x: number; y: number };
     via?: { x: number; y: number };

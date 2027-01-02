@@ -57,6 +57,8 @@ import {
   standingOn,
   MODELED_ZONES,
 } from "./courts/modeled-spire";
+import { BOLT_PIECES, SkyBolts } from "./courts/modeled-bolts";
+import { LAMP_PIECE, lampLight, lampScale } from "./courts/modeled-lamps";
 import type { PieceSheet } from "./courts/modeled-pieces";
 import type { Fx } from "./fx-engine";
 import { dropLights, placeLights } from "./story/court/court-lights";
@@ -90,10 +92,16 @@ const ADD = 1;
 /** What code paints on every zone, modeled or not. */
 const ALWAYS_PAINTED = ["number", "star"];
 /** What a view shows of its floor's painted pieces. */
-const piecesOf = (v: SpireCourtView) =>
-  spireFloorPieces(v.zone, v.floor, v.kind, SPIRE_ATLAS_K, v.open)
-    .filter((p) => p.name !== "number" || !v.story)
-    .filter((p) => !modeledZoneOf(v) || ALWAYS_PAINTED.includes(p.name));
+const piecesOf = (v: SpireCourtView) => {
+  const zone = modeledZoneOf(v);
+  return [
+    ...spireFloorPieces(v.zone, v.floor, v.kind, SPIRE_ATLAS_K, v.open)
+      .filter((p) => p.name !== "number" || !v.story)
+      .filter((p) => !zone || ALWAYS_PAINTED.includes(p.name)),
+    ...(zone?.sky.lamps ? [LAMP_PIECE] : []),
+    ...(zone?.sky.bolts ? BOLT_PIECES : []),
+  ];
+};
 /** A stone's (or the stairs') frames on a view's court, by its footprint:
  * `painted` where code paints the zone. */
 function framesOf(
@@ -164,8 +172,10 @@ export function prewarmSpireCourt(
 export class SpireCourtRig {
   private sky: Img[] = [];
   private blocks: { stone: Img; shadow: Img; front: number }[] = [];
-  /** A story court's lights, one for each note sung on it. */
+  /** A story court's lights, one for each note sung on it; a modeled zone's lanterns. */
   private lights: Img[] = [];
+  /** A modeled storm zone's lightning. */
+  private bolts?: SkyBolts;
   private stairs?: Img;
   /** Its frames, before and after the floor is cleared. */
   private stairsLooks = { stone: "", lit: "" };
@@ -250,8 +260,24 @@ export class SpireCourtRig {
             .setDepth(-13)
             .setName(`spire-sky-${name}`),
         );
+    if (zone?.sky.lamps) {
+      const light = lampLight(tintAtHeight(v.floor, ...zone.sky.lights));
+      for (const lamp of light ? zone.sky.lamps : [])
+        this.lights.push(
+          place("lamp", -12.6)
+            .setPosition(lamp.x, lamp.y)
+            .setOrigin(0.5)
+            .setScale(lampScale(lamp) / SPIRE_ATLAS_K)
+            .setTint(light)
+            .setBlendMode(ADD),
+        );
+    }
+    if (zone?.sky.bolts)
+      this.bolts = new SkyBolts(zone.sky.bolts, SPIRE_ATLAS_K, (name) =>
+        place(name, -12.8).setBlendMode(ADD),
+      );
     const stars = zone
-      ? starGlints(v.floor, zone.sky.stars)
+      ? starGlints(v.floor, zone.sky.stars, zone.sky.starsAtFirst)
       : spireStarSpots(v.floor);
     for (const [i, spot] of stars.entries()) {
       const img = place("star", -12.5)
@@ -303,7 +329,8 @@ export class SpireCourtRig {
   }
   /**
    * Each frame: the stairs light once the floor is cleared (and one glow in
-   * the arch, through the effects engine); the stars twinkle.
+   * the arch, through the effects engine); the stars twinkle; a storm's bolts
+   * come and go.
    */
   update(
     now: number,
@@ -324,6 +351,7 @@ export class SpireCourtRig {
       fx.glow(g.x, g.y, 46, spireZoneTheme(this.view.zone).glow, 0.55 * pulse);
       fx.at(null);
     }
+    this.bolts?.update(now, low, reduced);
     for (const s of this.stars)
       s.img.setAlpha(
         reduced || low
@@ -342,6 +370,8 @@ export class SpireCourtRig {
       this.number,
     ])
       img?.destroy();
+    this.bolts?.destroy();
+    this.bolts = undefined;
     this.sky = [];
     this.blocks = [];
     this.stars = [];

@@ -183,18 +183,15 @@ export const CHAPTER_7_ROOF: Comic = {
             at: 1500,
             ms: 1600,
           },
-          props: [
+          // (It sets out with its sound, and the first Echo comes once it has
+          // run the street.)
+          waters: [
             {
-              picture: "street-surge",
-              spot: { x: 60, bottom: 13, height: 15 },
-              at: 1700,
-              over: 300,
-              grow: {
-                from: { x: 0.05, y: 1 },
-                about: { x: 96, y: 86 },
-                at: 1700,
-                ms: 700,
-              },
+              of: "street-surge",
+              x: 62.5,
+              bottom: 17,
+              size: 0.88,
+              lands: 1500,
             },
           ],
           actors: [

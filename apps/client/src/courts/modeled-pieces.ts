@@ -4,13 +4,10 @@
  * into textures cut in frames, one a piece, for a battle's rig to place.
  */
 import type { Rect } from "@arena/shared";
-import {
-  packSpirePieces,
-  paintSpireAtlas,
-  type SpirePiece,
-} from "../spire-court-art";
+import { paintSpireAtlas, type SpirePiece } from "../spire-court-art";
 import { plainBlock, pieceRect, type PlainCourt } from "./modeled-court";
 import { modeledPictures } from "./modeled-pictures";
+import { inShelves, tucked } from "./piece-pack";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -67,8 +64,11 @@ export interface PieceSheet {
   key: string;
   k: number;
   pieces: readonly SpirePiece[];
+  /** Small pieces go under shorter ones (piece-pack.ts). */
+  tuck?: boolean;
 }
-const packed = ({ pieces, k }: PieceSheet) => packSpirePieces([...pieces], k);
+const packed = ({ pieces, k, tuck }: PieceSheet) =>
+  (tuck ? tucked : inShelves)([...pieces], k);
 export function sheetSize(sheet: PieceSheet) {
   const { width, height } = packed(sheet);
   return { width, height };

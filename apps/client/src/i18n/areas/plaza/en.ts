@@ -12,7 +12,7 @@
  * - `plaza.quest.<id>`: Plaza today's quests (PLAZA_QUESTS);
  * - `plaza.spot.<id>`: the spots' labels (PLAZA_SPOTS);
  * - `plaza.place.<id>.name`, `.blurb` and `.pin`: the map's places
- *   (PLAZA_PLACES);
+ *   (PLAZA_PLACES and PLAZA_STORY_PLACE);
  * - `plaza.fish.name.<id>`, `plaza.fish.rarity.<rarity>` and
  *   `plaza.fish.title`: the pond's fish (PLAZA_FISH, PLAZA_FISH_RARITY,
  *   PLAZA_FISH_TITLE);
@@ -57,6 +57,9 @@ export const plaza = {
   "plaza.place.leader.pin": "TOP DASH",
   "plaza.place.pond.name": "Fishing pond",
   "plaza.place.pond.blurb": "Cast a line, fill the Fish book",
+  // The story's (PLAZA_STORY_PLACE): its gate's word, storymap.kicker.
+  "plaza.place.story.name": "Story",
+  "plaza.place.story.blurb": "Go see who's off-key out there",
 
   // The pond's fish (PLAZA_FISH), their tiers and the book's title.
   "plaza.fish.name.ember-minnow": "Ember Minnow",

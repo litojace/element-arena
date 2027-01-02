@@ -1,15 +1,16 @@
 /**
- * The sound a speech bubble pops in with: a tok on wood (owner, 1 Jan, of
- * six: "Chọn số 2"), at the level they chose (31 Dec: "Chọn mức 3"). Heard
- * over the place behind it, and out of the way of everything else the page
+ * The sound a speech bubble pops in with: a short round pop, its note running
+ * up (owner, 1 Jan, of four: "chọn số 3 cho bong bóng, nhưng cho âm lượng nhỏ
+ * lại chút"). Heard over the place behind it, and out of the way of everything else the page
  * plays (docs/story-audio/direction.md).
  */
 import type { ComicPanel } from "./comic-types";
 import { COMIC_CUES, type ComicCue } from "./cues";
 
-/** How loud a bubble's pop plays, of its recording's own level: the third of
- *  the three levels the owner heard. Every comic's, in this one place. */
-export const BUBBLE_POP = 2.35;
+/** How loud a bubble's pop plays, of its recording's own level: 3 dB under the
+ *  one the owner heard and asked for a little softer. Every comic's, in this
+ *  one place. */
+export const BUBBLE_POP = 1.66;
 /** On a silent page nothing is behind it: there it plays at this much. */
 export const QUIET_POP = 0.5;
 /** A bubble this near a sound of the page comes in without its pop (ms). */
@@ -20,8 +21,7 @@ export const POP_EVERY_MS = 1000;
 /**
  * Sounds that are mostly heard some time after they start (from, until, ms):
  * a snore's breath out, the paper's rustle. A pop there would sit on a fifth
- * of the sound or more, so it waits for the next bubble. After a knock on
- * the same wood it would be one knock more.
+ * of the sound or more, so it waits for the next bubble.
  */
 export const HEARD_LATE: Partial<
   Record<ComicCue, readonly [from: number, until: number]>

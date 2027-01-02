@@ -32,6 +32,8 @@ const lines: Lines<typeof plaza> = {
   "plaza.place.leader.pin": "VUA TỐC ĐỘ",
   "plaza.place.pond.name": "Hồ câu cá",
   "plaza.place.pond.blurb": "Thả câu, điền đầy Sổ Cá",
+  "plaza.place.story.name": "Cốt truyện",
+  "plaza.place.story.blurb": "Ra xem ai đang lạc tông ngoài kia",
   "plaza.fish.name.ember-minnow": "Cá Tuế Than",
   "plaza.fish.name.tide-guppy": "Cá Bảy Màu Biển",
   "plaza.fish.name.pebble-carp": "Cá Chép Sỏi",

@@ -21,7 +21,6 @@ import {
 import { COIL } from "./coilworks-palette";
 
 const { w: W } = FRAME;
-const TAU = Math.PI * 2;
 
 export type Weather = "storm" | "clear" | "dawn";
 const DOMES: Record<Weather, readonly (readonly [number, RGB])[]> = {
@@ -67,24 +66,6 @@ export function skyDome(c: Ctx, horizon: number, weather: Weather) {
     const col = n > 0 ? COIL.haze : COIL.night;
     return [col[0], col[1], col[2], Math.abs(n) * uneven];
   });
-}
-
-/** Stars where the sky has opened, thickest overhead. */
-export function starField(c: Ctx, horizon: number, a = 1) {
-  const r = rng(707);
-  for (let i = 0; i < 460; i++) {
-    const x = r() * W,
-      y = r() * horizon * 0.8;
-    const k = (1 - y / (horizon * 0.8)) ** 0.5;
-    if (r() > k) continue;
-    const big = r() > 0.93;
-    const col: RGB = r() < 0.4 ? COIL.eastCore : COIL.westCore;
-    if (big) blob(c, x, y, 11, 11, col, 0.4 * a);
-    c.beginPath();
-    c.arc(x, y, big ? 2.4 : 0.9 + r() * 0.9, 0, TAU);
-    c.fillStyle = css(col, (0.4 + r() * 0.5) * k * a);
-    c.fill();
-  }
 }
 
 /** A cloud's colours at `x`: the storm's own light in that half of the sky. */
@@ -179,31 +160,6 @@ export function thunderhead(
   });
   // Its foot: flat, and darker than the sky under it.
   blob(c, cx, cy + s * 0.05, s * 1.75, s * 0.2, t.shade, 0.75);
-}
-
-/** The storm's ceiling: heaps from the top of the frame to the horizon. */
-export function stormClouds(c: Ctx, horizon: number, weather: Weather) {
-  const r = rng(77);
-  const rows =
-    weather === "storm"
-      ? [
-          [0.95, 58, 0.75],
-          [0.72, 128, 0.45],
-          [0.36, 220, 0.18],
-          [0.04, 250, 0],
-        ]
-      : [
-          [0.94, 58, 0.7],
-          [0.74, 74, 0.45],
-        ];
-  rows.forEach(([at, s, far], row) => {
-    for (let x = -s; x < W + s; x += s * (1.5 + r() * 1.1)) {
-      if (weather !== "storm" && r() < 0.35) continue;
-      const y = horizon * at + (r() - 0.5) * s * 0.5;
-      const size = s * (0.6 + r() * 0.75);
-      thunderhead(c, x, y, size, Math.round(x) + row * 991, weather, far);
-    }
-  });
 }
 
 /** One fork of lightning, thinning from (x0, y0) to its tip; `col` its glow. */

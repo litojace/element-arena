@@ -48,6 +48,14 @@
   padding-top: 0.35em;
   margin-top: -0.35em;
 }
+/* The Plaza map's hint and its list's names, Archivo at a desktop's size:
+   the marks of ế, ễ, ố and ồ stood over the cut box. */
+:root[data-ui="poster"]:lang(vi)
+  .plaza-layer
+  :is(.pz-map-hint, .pz-map-list b) {
+  padding-top: 0.35em;
+  margin-top: -0.35em;
+}
 /* A dialog's heading in its toolbar (dialog.ts): the hook of Ổ in "Tổ đội
    của bạn" stood 5 px over the cut box at 667 px. */
 :root[data-ui="poster"]:lang(vi) .dialog-toolbar h2.dialog-heading {
