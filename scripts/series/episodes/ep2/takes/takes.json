@@ -104,13 +104,13 @@
     "mouth": "..sooossoossooooossssssooss..............sssss..ssssoossss..soossss..ss"
   },
   "ep2-11-cindrake": {
-    "seconds": 1.799,
-    "lead": 0.0524,
+    "seconds": 1.834,
+    "lead": 0.052,
     "phrases": [
-      [0.0, 1.14],
-      [1.43, 1.8]
+      [0.0, 1.01],
+      [1.43, 1.83]
     ],
-    "mouth": ".soooos...sssssoosssssoooooos..............ssoosssss.."
+    "mouth": ".soooo...ssooos...sooosssssss..............soosssss...."
   },
   "ep2-12-pyranda": {
     "seconds": 2.917,

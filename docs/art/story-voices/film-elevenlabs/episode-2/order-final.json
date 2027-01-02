@@ -72,8 +72,8 @@
  {
   "file": "ep2-11-cindrake.mp3",
   "who": "Cindrake",
-  "text": "Last one on the left! Gimme!",
-  "prompt": "[impatient, bossy] Last one on the left! [greedy] Gimme!",
+  "text": "Last one, that way! Gimme!",
+  "prompt": "[impatient, bossy] Last one, that way! [greedy] Gimme!",
   "seconds": 2.19
  },
  {

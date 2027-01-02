@@ -24,7 +24,8 @@
     "frames": 463,
     "plan": "3930c78ab95029d0",
     "sha256": "ba11861e1ba610ce506fe0c2a065d6a3da187865ddafff9d91fe49044a41bbe9",
-    "yes": "2027-01-01"
+    "yes": "2027-01-01",
+    "opened": [16]
   },
   {
     "scene": 4,

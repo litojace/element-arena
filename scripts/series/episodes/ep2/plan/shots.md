@@ -25,7 +25,7 @@ Parts: Cold open 0:00.0 · After closing 0:04.3 · The shadow 0:24.8 · Last doo
 | 13 | 0:33.0 | 1.7 | A | The shadow shrinks; Cindrake marches out from behind the cake, half as tall, up on the bench | small Cindrake beside the big cake |  |
 | 14 | 0:34.7 | 2.9 | A | Cindrake waves the spoon | Cindrake and its spoon | Cindrake: You're LATE! Is that my butter? |
 | 15 | 0:37.5 | 2.8 | A | Voltkit, star eyes, chest out | Voltkit's star eyes | Voltkit: Delivery! Where's the last door? |
-| 16 | 0:40.4 | 2.3 | A | Cindrake jabs the spoon down the row without looking | the spoon pointing along the row | Cindrake: Last one on the left! Gimme! |
+| 16 | 0:40.4 | 2.3 | A | Cindrake jabs the spoon down the row without looking | the spoon pointing along the row | Cindrake: Last one, that way! Gimme! |
 | 17 | 0:42.6 | 1.5 | A | The box goes on the bench's edge; Mossloth shuffles up, turns to the dark lamps, its back to the box | the box against Mossloth's back |  |
 | 18 | 0:44.1 | 2.0 | B | Over their shoulders: Pyranda's paw counts down the row to the roaring oven | the oven at the end of the row, Pyranda's paw |  |
 | 19 | 0:46.1 | 3.4 | A | Pyranda, ears flat, a sweat drop | Pyranda's sweat drop | Pyranda: Um... the last door is an oven. |

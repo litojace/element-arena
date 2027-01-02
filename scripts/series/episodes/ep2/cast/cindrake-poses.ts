@@ -49,7 +49,7 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
   },
   {
     shot: 16,
-    line: "Last one on the left! Gimme!",
+    line: "Last one, that way! Gimme!",
     pose: {
       tail: TAILS.rests,
       ...{ facing: "down", mood: "determined", gaze: "left", mouth: "open" },
