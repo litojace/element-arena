@@ -3,6 +3,7 @@
  * clock: a pip for each step, and the way out, always in reach.
  */
 import { t } from "../i18n";
+import { pressOnLift } from "../input/press-on-lift";
 import { button } from "../ui/components";
 import { overlap, type Rect } from "../ui/spotlight";
 import { PAD_SKIP } from "./skip";
@@ -32,6 +33,7 @@ export class LessonBar {
     // (Red however it is touched: themes/poster/leave.css.)
     skip.classList.add("is-leave");
     skip.addEventListener("click", onSkip);
+    pressOnLift(this.root);
     host.append(this.root);
   }
   /** `pad`: a controller is in use, so Skip names its button. */
