@@ -80,7 +80,7 @@ Notebook can be asked for.
   sees.
 - **Before the story's own code is in** (`map-cover.ts`): a tap on the card or
   on PLAY's story opens the same sky at once, with clouds, a turning mark, the
-  same words and Back. If the code can't be loaded, or not within 30 s, the
+  same words and Back. If the code can't be loaded, or nothing at all has come down the line for 30 s (`story/world/quiet-line.ts`: slow but alive is waited for), the
   player is back where they were with a word about it, and can press again.
 - **What shows now asks first** (`askedFirst`, `scenery/pictures.ts`): the
   page's pictures and the comic's go before what the Lobby fetches ahead, and

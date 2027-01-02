@@ -93,14 +93,14 @@ test.describe("on a phone", () => {
 });
 
 for (const size of [
-  { width: 844, height: 390, inset: undefined },
-  { width: 852, height: 393, inset: ISLAND },
-  { width: 1440, height: 900, inset: undefined },
+  { width: 844, height: 390, inset: undefined, lang: "en" },
+  { width: 852, height: 393, inset: ISLAND, lang: "vi" },
+  { width: 1440, height: 900, inset: undefined, lang: "en" },
 ])
   test.describe(`${size.width}x${size.height}`, () => {
     test.use({ viewport: { width: size.width, height: size.height } });
     test("the clouds are whole there too", async ({ page }, info) => {
-      await held(page);
+      await held(page, size.lang);
       if (size.inset) await setInsets(page, size.inset);
       await card(page).click();
       await expect(cover(page)).toBeVisible();

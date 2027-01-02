@@ -12,16 +12,17 @@ import { esc } from "../../ui/components";
 import flight0 from "./painted/flight-0.webp";
 import flight1 from "./painted/flight-1.webp";
 import flight2 from "./painted/flight-2.webp";
+import { watchLine } from "./quiet-line";
 import type { WorldLeave } from "./world-map-view";
 
-/** Their code hasn't come by then: it is called off (ms). */
-export const COVER_MS = 30_000;
+/** Nothing has come down the line for so long: it is called off (ms). */
+export const QUIET_MS = 30_000;
 
 /** Round the words, two to a side. */
 const BANKS = [flight0, flight1, flight2, flight0];
 
 export interface MapCover {
-  /** Resolves if they leave; rejects if it has taken too long. */
+  /** Resolves if they leave; rejects once the line has gone quiet. */
   left: Promise<undefined>;
   lift(): void;
 }
@@ -43,7 +44,7 @@ export function coverTheMap(leave: WorldLeave): MapCover {
     .catch(() => undefined);
   const button = layer.querySelector("button")!;
   button.focus({ preventScroll: true });
-  let timer: ReturnType<typeof setTimeout>;
+  const line = watchLine(QUIET_MS);
   let onKey: (event: KeyboardEvent) => void = () => {};
   const left = new Promise<undefined>((leaves, fails) => {
     button.addEventListener("click", () => leaves(undefined));
@@ -54,15 +55,14 @@ export function coverTheMap(leave: WorldLeave): MapCover {
       leaves(undefined);
     };
     document.addEventListener("keydown", onKey, true);
-    timer = setTimeout(
-      () => fails(new Error(`map-cover: no screens in ${COVER_MS} ms`)),
-      COVER_MS,
+    void line.quiet.then(() =>
+      fails(new Error(`map-cover: nothing came for ${QUIET_MS} ms`)),
     );
   });
   return {
     left,
     lift() {
-      clearTimeout(timer);
+      line.stop();
       document.removeEventListener("keydown", onKey, true);
       layer.remove();
       if (document.activeElement === document.body)
