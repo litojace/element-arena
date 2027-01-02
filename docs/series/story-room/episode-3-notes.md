@@ -405,3 +405,7 @@ Measured against `9e65374b3b`, then looked at only where it differs: shot 1 (the
 **For scene 3's list, not for shot 1:** here Voltkit hangs before the tail, its coat's button on the near side. Every shot from the front in which it hangs (18, 19, 30) keeps one order; the note to shot 30 says "the tail is before what it holds". One of the two, for all.
 
 Silent: nothing heard. Scene 5 is not looked at yet, as asked.
+
+**Shot 1's bucket, mended (`3e69bbe3ce`): scene 1 is a yes, and with it scenes 1 and 2.** Only pictures 0 to 110 differ from the last version, and in them only the bucket and its reflection. Its bottom ends at the tail's upper edge; nothing of it shows under the tail or under Coilemur's feet. Silent: nothing heard.
+
+Scene 8, asked before it came: shot 46 may take 5.8 s for the recorded line, if the whole film stays within 179.0 s. Voltkit's orb may stay dark in 47, since its tail lies under the blanket; the picture before and after must agree.
