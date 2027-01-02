@@ -32,3 +32,9 @@ halved or evened out by eye.
 - **Level heads.** Lumiwick's balloon and Crabalot's eye balls are drawn level,
   as approved, so their two eyes are level as well.
 - **Crabalot's bucket:** its dizzy eyes are marks on the bucket, ×.8 turned.
+- **Snoozaku's shut lids, half turned.** The two pointed corners by his nose
+  sit at one height (owner, 2 Jan), though the far eye as a whole lies higher.
+  Each lid leans and bends about its own middle, so shutting moves neither eye
+  (`shutEyesIn` in `snoozaku-moon/features.ts`). From the side the lids are too
+  narrow for it and keep the lean of the open eyes.
+  Sheet: `for-the-owner/Snoozaku-shut-eyes.webp`.

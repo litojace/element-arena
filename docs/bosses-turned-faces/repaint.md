@@ -36,13 +36,15 @@ pictures (champions only).
 
 ## Painted as a draft (2 Jan)
 
-Everything above is painted on this branch and looked at, old beside new, but
-waits for the owner's yes with the faces. If one boss changes, paint that
-boss's pictures again.
+Everything above is painted on this branch and looked at, old beside new. The
+owner approved all seven faces on 2 Jan, except Snoozaku's shut eyes half
+turned; his page, briefing, results, poster and card were painted again with
+those mended. If one boss changes, paint that boss's pictures again.
 
 - Crabalot's poster was cut from a rig whose feet had since been set lower for
   its moat (#2277), so the first try came out small and over the water. The
   poster now sets its feet level (`FEET_DROP` in
   `boss-redesign/tidelotl-castle/shape.ts`), at the old poster's size and place.
-- README's raid picture is taken 16 ticks later: at the old moment Lumiwick now
-  has its back to us.
+- README's raid picture is taken 9 ticks later, when Lumiwick looks our way, and
+  shows the ping badge of a good connection: the badge would time the slow
+  machine that takes the picture.
