@@ -423,6 +423,7 @@ for (const size of SIZES)
             const c = card.getBoundingClientRect();
             return [...card.querySelectorAll(".pm-tags > i")]
               .map((e) => e.getBoundingClientRect())
+              .filter((r) => r.width > 0) // (A phone's card has fewer tags.)
               .every(
                 (r) =>
                   r.left >= c.left - 0.5 &&
@@ -433,6 +434,15 @@ for (const size of SIZES)
           }),
           "the words stay on their card",
         ).toBe(true);
+        if (size.phone)
+          expect(
+            await page
+              .locator(".play-modes .pm-tags")
+              .evaluateAll((all) =>
+                Math.max(...all.map((e) => e.getBoundingClientRect().height)),
+              ),
+            "one row of tags on a phone",
+          ).toBeLessThan(24);
         await snap(page, info, `rank-play-${lang}-${size.name}`);
         expect(errors).toEqual([]);
       } finally {
@@ -465,12 +475,14 @@ test("while placing, before a first match, and for a new player", async ({
       await openLobby(page);
       await expect(page.locator("#lobby-fighter-element")).toBeVisible();
       await expect(page.locator("#account-profile .card-rank")).toBeHidden();
+      // (A new player's first PLAY has no modes to pick.)
+      if (!words) continue;
       await openPlayModes(page);
       const rank = page.locator(`${quick} .pm-rank`);
-      if (words) await expect(rank).toHaveText(words);
-      else await expect(rank).toHaveCount(0);
+      await expect(rank).toHaveText(words);
+      await expect(rank).toBeVisible();
       await expect(rank.locator("svg")).toHaveCount(0);
-      await snap(page, info, `rank-play-${words ?? "new-player"}-667x375`);
+      await snap(page, info, `rank-play-${words.replace(/\W+/g, "-")}-667x375`);
     } finally {
       await context.close();
     }

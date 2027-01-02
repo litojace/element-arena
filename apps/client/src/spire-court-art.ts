@@ -563,7 +563,7 @@ export function paintDreamSummitGrade(c: Ctx) {
 export function paintRadiantSummitGrade(c: Ctx) {
   c.save();
   c.globalCompositeOperation = "multiply";
-  c.fillStyle = "#e9e9cc";
+  c.fillStyle = "#f1f0da";
   c.fillRect(0, 0, W, H);
   c.globalCompositeOperation = "source-over";
   const v = c.createRadialGradient(

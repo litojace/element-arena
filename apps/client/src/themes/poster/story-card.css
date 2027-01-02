@@ -124,8 +124,15 @@
     padding-inline: 4px;
     letter-spacing: 0;
   }
-  /* Five cards: a PvP card keeps its first tag; its line says the rest. */
-  :root[data-ui="poster"] .pm-cards.has-story .pm-tags i + i {
+  /* Five cards: a PvP card keeps one tag; its line says the rest. On the
+     one whose matches count for your rank, that is your rank: both would
+     take a second row on all five (its picture says 1v1). */
+  :root[data-ui="poster"] .pm-cards.has-story .pm-tags i + i:not(.pm-rank),
+  :root[data-ui="poster"] .pm-cards.has-story .pm-tags.has-rank i:first-child {
     display: none;
+  }
+  :root[data-ui="poster"] .pm-cards.has-story .pm-tags .pm-rank {
+    gap: 3px;
+    padding-inline: 0;
   }
 }

@@ -54,8 +54,6 @@
   flex-direction: column;
   gap: var(--sp-3);
   padding: var(--sp-3);
-  -webkit-backdrop-filter: var(--glass-blur-panel);
-  backdrop-filter: var(--glass-blur-panel);
   overflow: hidden;
   font-family: var(--font-body);
   color: var(--ui-text);
@@ -297,8 +295,6 @@ button.room-seat.is-open:focus-visible {
 }
 [data-graphics="low"] .room-seats,
 .room-screen[data-graphics="low"] .room-seats {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   background: var(--glass-solid);
 }
 
@@ -606,8 +602,6 @@ body:has(#menu > .room-screen) .chat-button[data-place="room"] {
   background: transparent;
   box-shadow: none;
   color: var(--ui-accent);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease;

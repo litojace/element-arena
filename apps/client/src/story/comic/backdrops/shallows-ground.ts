@@ -56,7 +56,14 @@ export const FLOOR = {
   pool: floor(34, [
     { what: "the reeds", from: 555, to: 745, foot: 18.5 },
     { what: "the reeds", from: 850, to: 975, foot: 25.5 },
-    { what: "the ice boulder", from: 1505, to: 1768, foot: 13.5 },
+    // (Its top's edges slope up to the right: where somebody sits on it.)
+    {
+      what: "the ice boulder",
+      from: 1505,
+      to: 1768,
+      foot: 13.5,
+      tops: [{ back: 29, front: 27.8 }],
+    },
     { what: "the reeds", from: 2655, to: 2760, foot: 24.5 },
     { what: "the reeds", from: 2860, to: 3080, foot: 16.5 },
   ]),

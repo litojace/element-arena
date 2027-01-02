@@ -9,7 +9,7 @@
 Free in your browser, on a phone (best in landscape) or a computer, no download. On iPhone and iPad it is also [free on the App Store](https://apps.apple.com/app/id6834571864). Your progress carries over through every update. More about the game at [tussletails.com](https://tussletails.com). News and clips: [@tussletails on Instagram](https://www.instagram.com/tussletails/).
 
 <p align="center">
-  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands on the rug of the Clubhouse den (pennants, a window, a cork board) with her pet, an Ancient Grove Sproutling with a tree for a hat, beside her on the left and an Invite on her right, the Fighters, Shop, Wardrobe, Missions, Ranks and Friends menu on the left, the Journey's star with its season tier in the top-right corner, and a big Play button reading 'Choose a mode' in the bottom right.">
+  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands on the rug of the Clubhouse den (pennants, a window, a cork board) with her pet, an Ancient Grove Sproutling with a tree for a hat, beside her on the left and an Invite on her right, the title Cragbreaker between two blue gems under her name, the Fighters, Shop, Wardrobe, Missions, Ranks and Friends menu on the left, the Journey's star with its season tier in the top-right corner, and a big Play button reading 'Choose a mode' in the bottom right.">
 </p>
 
 ## What's in the game
@@ -55,7 +55,7 @@ Three or four fighters, last one standing takes the round. Or Roulette: a random
 <td valign="top">
 <img src="docs/readme/raid.webp" alt="A four-player raid against Lumiwick on the basalt Sky Terrace: the boss's health bar and phase at the top, Lumiwick the lantern among the four climbers, pouring fire down a burning lane over the bronze ritual ring, and the warning 'Flame Ring: jump as the expanding edge reaches you!'.">
 <br><b>Co-op raids</b><br>
-1 to 4 players against seven giant bosses, each in its own hand-painted arena, with attacks to read and dodge (on a phone, a green arrow points the way to safety when it's off screen) and cosmetics to win.
+1 to 4 players against seven giant bosses, each in its own hand-painted arena (beat one in the story and its raid opens, or raid your way down the list from level 6), with attacks to read and dodge (on a phone, a green arrow points the way to safety when it's off screen) and cosmetics to win.
 </td>
 <td valign="top">
 <img src="docs/readme/spire.webp" alt="The Spire's floor 50: Blaze and Kai fight the Ascendant Prismell, a crystal snail, in the Sun Atrium, between mirrors that bounce its light beams, with its health bar and 'Glare: aim away from the boss or hold Look away!' at the top.">
@@ -70,9 +70,9 @@ A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and
 A hangout for up to 50 players: bounce pads, Orb Ball (four bots in soccer uniforms play two against two; jump in and score at either end), a dash track, a pond with 52 fish to catch (four picture cards show you how before your first cast, and now and then there is a Void Shard on the hook), a photo spot, emotes, gift boxes and daily quests. Your party comes along from the Lobby and always lands in the same Plaza, and the notes you win in the story play on the fountain: just for your party, or for the whole Plaza.
 </td>
 <td valign="top">
-<img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Emberkiln (new) and Ashen Warlord, at 750 Void Shards each, then Legendary skins at 6,000 coins each, and a Buy button.">
+<img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Ashen Warlord and Emberkiln, at 750 Void Shards each, then Legendary skins at 6,000 coins, each with its cart button, and a Buy button.">
 <br><b>Shop and Wardrobe</b><br>
-Hundreds of skins in five rarities, all for coins you can earn by playing. Try anything on for free; Mythicals unlock with Void Shards. Finish the look with an aura (one is a giant donut you stand in), an entrance and a victory scene: it all stays on, even at Low graphics. What you own waits in the Wardrobe, right under the Shop, with NEW on everything you haven't tapped yet.
+Hundreds of skins in five rarities, all for coins you can earn by playing. Try anything on for free, and put what you like in your cart: it waits there as long as you want. Mythicals unlock with Void Shards. Finish the look with an aura (one is a giant donut you stand in), an entrance and a victory scene: it all stays on, even at Low graphics. What you own waits in the Wardrobe, right under the Shop, with NEW on everything you haven't tapped yet.
 </td>
 </tr>
 <tr>
@@ -84,12 +84,12 @@ A Sproutling, Quillpup or Shellkin follows you everywhere (adopt and buy skins i
 <td valign="top">
 <img src="docs/readme/ranks.webp" alt="Ranks: the rank road from Sprout to Legend, each tier's rating and coin reward, the player at Flare III with 1,110 rating, and the Road, Everyone, Friends, Season and Cup tabs.">
 <br><b>Ranks and rewards</b><br>
-A rank road that pays every month, levels 1 to 100, daily missions, titles and rivals. Golden Hour (Fri–Sun, 6–9 PM PT) doubles match pay and runs the Weekend Cup.
+A rank road that pays every month, levels 1 to 100, daily missions, titles that look finer the harder they are to earn (worn under your name in the Lobby, in the Plaza and in a fight) and rivals. Golden Hour (Fri–Sun, 6–9 PM PT) doubles match pay and runs the Weekend Cup.
 </td>
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row on the deck's glowing pad, the camera pulled back to show more of the deck and its portholes onto space, Juno's crowned Quillpup, Pyranda's Sproutling and Mika's Shellkin each standing beside them, with the party chip (its icon, four faces and 4/4) in the bottom-left corner, the Play button in the bottom right and the Journey's star in the top-right corner.">
+<img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row on the deck's glowing pad, the camera pulled back to show more of the deck and its portholes onto space, Juno's crowned Quillpup, Pyranda's Sproutling and Mika's Shellkin each standing beside them, a rank badge before each name and the title they wear under it, with the party chip (its icon, four faces and 4/4) in the bottom-left corner, the Play button in the bottom right and the Journey's star in the top-right corner.">
 <br><b>Friends, parties and dens</b><br>
 Party up with three friends in the leader's den, chat, or watch a friend's match live. Beat a raid or a Spire floor together for bonus coins every day, plus titles, a frame and a victory finale that only friends can earn. Eight dens to choose from. The chat's System tab brings notices and gifts from the team: tap Claim and they're yours.
 </td>

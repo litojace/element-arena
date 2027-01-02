@@ -7,13 +7,13 @@ import {
   raidAttacksOf,
   type RaidProgress,
 } from "../../packages/shared/src/raid";
+import type { RaidDoorFacts } from "../../packages/shared/src/raid-doors";
 import {
   bossTricks,
   hallBosses,
   shownAttack,
   raidMarkup,
   raidSeats,
-  raidUnlocked,
   raidView,
   rewardCounts,
   startState,
@@ -32,6 +32,11 @@ const progress = (extra: Partial<RaidProgress> = {}): RaidProgress => ({
   cosmetics: [],
   ...extra,
 });
+/** A new player's doors: nothing open unless said. */
+const doors = (extra: Partial<RaidDoorFacts> = {}) =>
+  progress({
+    doors: { level: 1, clears: {}, story: [], kept: [], ...extra },
+  });
 const data = (extra: Partial<RaidData> = {}): RaidData => ({
   progress: progress(),
   loading: false,
@@ -59,24 +64,37 @@ const rewards = (p: RaidProgress) =>
   );
 
 describe("the boss list", () => {
-  it("shows only the seven bosses; the others open after Grumblecrag", () => {
-    const html = raidMarkup(raidView(), data());
+  it("shows only the seven bosses, each with what opens it", () => {
+    const shut = data({ progress: doors() });
+    const html = raidMarkup(raidView(), shut);
     expect(count(html, /data-raid-card="/g)).toBe(RAID_BOSS_ORDER.length);
     expect(html).not.toContain("data-raid-practice-card");
-    // New players: one open boss, the rest say why they are locked. The
-    // Spire, the last tile, is open to them up to floor 4 and says so.
-    expect(count(html, /Clear Cragmuff first/g)).toBe(
-      RAID_BOSS_ORDER.length - 1,
+    // New players: every boss says how it opens. The Spire, the last tile,
+    // is open to them up to floor 4 and says so.
+    expect(count(html, /class="rh-card is-locked"/g)).toBe(
+      RAID_BOSS_ORDER.length,
     );
-    expect(count(html, /Floors 1–4 are open to everyone/g)).toBe(1);
-    expect(raidUnlocked(null, "grumblecrag")).toBe(true);
-    expect(raidUnlocked(progress(), "tidewyrm")).toBe(false);
-    const after = progress({
-      bosses: { grumblecrag: { clears: 3, highestPeril: 3 } },
+    expect(html).toContain(">Reach Lv 6 to open<");
+    expect(html).toContain("Clear Cragmuff&#39;s raid to open<");
+    // While PLAY keeps it shut its tile is locked, in the same words.
+    const waits = raidMarkup(raidView(), { ...shut, spireOpensAt: 3 });
+    expect(waits).toContain('data-raid-spire="locked"');
+    expect(waits).toContain(">Opens at Lv 3<");
+    expect(waits).not.toContain("Floors 1–4");
+    expect(html).not.toContain('data-raid-spire="locked"');
+    // With the story, both doors.
+    const told = raidMarkup(raidView(), {
+      ...shut,
+      storyDoor: () => ({ stage: "c1-t8", open: true }),
     });
-    expect(raidUnlocked(after, "tidewyrm")).toBe(true);
+    expect(told).toContain(">Beat Cragmuff in the story, or reach Lv 6<");
+    expect(count(html, /Floors 1–4 are open to everyone/g)).toBe(1);
+    const after = {
+      ...doors({ kept: RAID_BOSS_ORDER }),
+      bosses: { grumblecrag: { clears: 3, highestPeril: 3 } },
+    };
     const open = raidMarkup(raidView(), data({ progress: after }));
-    expect(open).not.toContain("Clear Cragmuff first");
+    expect(open).not.toContain("is-locked");
     expect(open).toContain("3 clears");
     // The other bosses, and the Spire nobody has climbed yet.
     expect(count(open, />New</g)).toBe(RAID_BOSS_ORDER.length - 1 + 1);
@@ -250,9 +268,23 @@ describe("a boss page", () => {
   });
   it("says why a raid can't start, and what Solo and With party do", () => {
     const v = raidView("tidewyrm", { mode: "boss" });
-    expect(startState(v, data()).reason).toBe(
-      "Clear Cragmuff once to unlock Crabalot.",
-    );
+    const shut = data({ progress: doors() });
+    expect(startState(v, shut).reason).toBe("Clear Cragmuff's raid to open");
+    expect(startState(v, shut).storyStage).toBeUndefined();
+    // The story, open to them, is the way there; before its level, words.
+    for (const open of [true, false]) {
+      const s = startState(v, {
+        ...shut,
+        storyDoor: () => ({ stage: "c2-t8", open }),
+      });
+      expect(s).toMatchObject({
+        ok: false,
+        reason: "Beat Crabalot in the story, or clear Cragmuff's raid",
+        storyStage: open ? "c2-t8" : undefined,
+      });
+    }
+    // Not known yet: nothing is said to be locked.
+    expect(startState(v, data()).ok).toBe(true);
     const g = raidView("grumblecrag", { mode: "boss" });
     expect(startState(g, data()).ok).toBe(true);
     expect(startState(g, data()).play).toBe("solo");

@@ -143,8 +143,12 @@ for (const healthMs of [0, 2500])
     expect(
       frames.filter((f) => f.leaving && f.opacity < 0.99 && f.name > 0.02),
     ).toEqual([]);
-    // One status line at a time, too.
-    expect(Math.max(...frames.map((f) => f.lines))).toBe(1);
+    // Never two status lines at once. A late server's is seen; where the
+    // server answers at once the front door doesn't wait for a line to be
+    // read (releaseStartupCurtain(true)), so a slow renderer may draw none.
+    const lines = Math.max(...frames.map((f) => f.lines));
+    expect(lines).toBeLessThanOrEqual(1);
+    if (healthMs) expect(lines).toBe(1);
     // Lifted: the airship's sky alone, and no picture of the curtain's left.
     await expect(page.locator(".deck-sky")).toBeVisible();
     await expect(page.locator(".dawn-sky")).toHaveCount(0);
@@ -270,10 +274,15 @@ test("the clouds are where they were when one sky takes over from another", asyn
   await page.goto("/");
   await frontDoorOpen(page);
   // One clock: every layer's drift began with the page, whoever draws it.
+  // (The drift alone: a layer may still be fading in, on a start of its own.)
   expect(
     await page.evaluate(() =>
       [".deck-sky", ".deck-sea", ".deck-clouds"].map(
-        (layer) => document.querySelector(layer)!.getAnimations()[0]?.startTime,
+        (layer) =>
+          document
+            .querySelector(layer)!
+            .getAnimations()
+            .find((animation) => animation instanceof CSSAnimation)?.startTime,
       ),
     ),
   ).toEqual([0, 0, 0]);

@@ -1440,13 +1440,12 @@ const lines: Lines<typeof shop> = {
   "shop.founder.giftLine":
     "Gói Sáng Lập giờ có {total} xu. Hồi bạn mua mới có {before} xu, nên phần còn lại gửi bạn đây. Cảm ơn bạn đã ủng hộ game từ sớm nha!",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
-  "shop.coins.tab": "Nạp xu",
+  "shop.coins.title": "Nạp xu",
   "shop.license":
     "Khi mua, bạn được cấp quyền dùng món này trong game, không phải quyền sở hữu.",
   "shop.coins.what":
     "Dùng xu để mua skin, hiệu ứng và thú cưng. Chơi game cũng kiếm được xu.",
   "shop.coins.sum": "{base} xu, tặng thêm {bonus} xu, tổng cộng {total} xu",
-  "shop.coins.back": "Quay lại",
   "shop.coins.get": "Mua xu",
   "shop.coins.landed": "[coins]{coins} xu[/coins] vừa về ví. Ting ting!",
   "shop.coins.guest": "Lưu tài khoản trước đã, để xu không bao giờ bị mất.",

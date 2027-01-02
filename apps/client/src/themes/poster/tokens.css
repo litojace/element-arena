@@ -222,8 +222,6 @@
   --glass-thick: var(--ink);
   --glass-solid: var(--ink);
   --glass-opaque: var(--ink);
-  --glass-blur: none;
-  --glass-blur-panel: none;
   --glass-rim: transparent;
   --glass-rim-on: var(--el);
   --fill-well: #070708;
