@@ -283,7 +283,7 @@ test("Reduce motion: the clouds stand still, then fade", async ({ page }) => {
   await expect(words(page)).toBeVisible();
   const bank = () =>
     page
-      .locator(".wm-banks > img")
+      .locator(`${MAP} .wm-banks > img`)
       .first()
       .evaluate((el) => {
         const { x, y, width } = el.getBoundingClientRect();
