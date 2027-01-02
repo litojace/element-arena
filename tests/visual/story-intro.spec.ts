@@ -326,6 +326,14 @@ test.describe("a phone", () => {
         page.locator(`.sc-page:nth-child(${n}).is-current`),
       ).toBeVisible({ timeout: 15_000 });
       await page.waitForTimeout(700);
+      // (The film lets go of its pictures behind it: never of these.)
+      const figures = page.locator(".sc-page.is-current canvas.sc-actor");
+      expect(
+        await figures.evaluateAll(
+          (all: HTMLCanvasElement[]) => all.filter((c) => !c.width).length,
+        ),
+        `figures without a picture, in picture ${n}`,
+      ).toBe(0);
       await snap(page, info, `premiere-still-${n}`);
     }
     // It ends on its title by itself.

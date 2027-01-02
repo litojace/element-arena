@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PicturesToPlace } from "../../apps/client/src/story/comic/pictures-to-place";
+import {
+  onlyUpTo,
+  PicturesToPlace,
+} from "../../apps/client/src/story/comic/pictures-to-place";
 
 /** A canvas that knows what was drawn on it since it last had a size. */
 class FakeCanvas {
@@ -105,22 +108,57 @@ describe("a comic's pictures on their way into its panels", () => {
       // (Its box keeps its shape, for what is measured by it.)
       expect(on[3].style.shape).toBe("4 / 3");
     });
-    it("is there at once on the page turned to, then on those beside it", async () => {
+    it("is there at once on the page turned to, and the rest waits for a quiet moment", async () => {
       const finish = vi.fn();
       const { toPlace, there, on } = book(finish);
       toPlace.reading(3);
-      expect(there()).toEqual([0, 0, 0, 1, 0]);
+      expect(there()).toEqual([1, 1, 0, 1, 0]);
       expect(on[3]).toMatchObject({ width: 4, height: 3 });
       expect(on[3].style.shape).toBe("");
       expect(finish).toHaveBeenLastCalledWith(on[3]);
-      await toPlace.fillBeside(atOnce);
+      const steps: number[][] = [];
+      await toPlace.settle(atOnce, async () => void steps.push(there()));
+      // The page to come, then those far off go, then the page behind.
+      expect(steps).toEqual([
+        [1, 1, 0, 1, 0],
+        [1, 1, 0, 1, 1],
+        [0, 1, 0, 1, 1],
+        [0, 0, 0, 1, 1],
+      ]);
       expect(there()).toEqual([0, 0, 1, 1, 1]);
     });
-    it("fills no page's that is left behind meanwhile", async () => {
+    it("comes first on the page before, for who reads back", async () => {
+      const { toPlace, there } = book();
+      toPlace.reading(4);
+      await toPlace.settle(atOnce, atOnce);
+      toPlace.reading(2);
+      const steps: number[][] = [];
+      await toPlace.settle(atOnce, async () => void steps.push(there()));
+      expect(steps[1]).toEqual([0, 1, 1, 1, 1]);
+      expect(there()).toEqual([0, 1, 1, 1, 0]);
+    });
+    it("waits while somebody turns page after page", async () => {
       const { toPlace, there } = book();
       toPlace.reading(3);
-      await toPlace.fillBeside(async () => toPlace.reading(0));
-      expect(there()).toEqual([1, 0, 0, 0, 0]);
+      await toPlace.settle(async () => toPlace.reading(2), atOnce);
+      // (The page to come was there before it was quiet; none has gone.)
+      expect(there()).toEqual([1, 1, 1, 1, 1]);
+    });
+    it("stops where it is at the next turn, whose own goes on", async () => {
+      const { toPlace, there } = book();
+      toPlace.reading(3);
+      await toPlace.settle(atOnce, async () => toPlace.reading(2));
+      expect(there()).toEqual([1, 1, 1, 1, 0]);
+      await toPlace.settle(atOnce, atOnce);
+      expect(there()).toEqual([0, 1, 1, 1, 0]);
+    });
+    it("goes when the comic closes, and nothing comes after it", async () => {
+      const { toPlace, there } = book();
+      toPlace.reading(3);
+      const settled = toPlace.settle(atOnce, atOnce);
+      toPlace.close();
+      await settled;
+      expect(there()).toEqual([0, 0, 0, 0, 0]);
     });
     it("is lent to whoever looks at a panel far off, and goes again", () => {
       const { toPlace, there, on } = book();
@@ -132,5 +170,20 @@ describe("a comic's pictures on their way into its panels", () => {
       giveBack();
       expect(there()).toEqual([1, 1, 0, 0, 0]);
     });
+  });
+});
+
+describe("a film's pictures, once nobody comes back to them", () => {
+  const pages = [["you", "sheep"], ["sea"], ["you", "pot"]];
+  const upTo = (i: number) => [...onlyUpTo(i, pages)];
+  it("go when no later page has them", () => {
+    expect(upTo(0)).toEqual(["sheep"]);
+    expect(upTo(1)).toEqual(["sheep", "sea"]);
+    expect(upTo(2)).toEqual(["you", "sheep", "sea", "pot"]);
+  });
+  it("all stay before the first page is done with", () => {
+    // (-2 once let go of all but the last page's, as the film began.)
+    expect(upTo(-1)).toEqual([]);
+    expect(upTo(-2)).toEqual([]);
   });
 });

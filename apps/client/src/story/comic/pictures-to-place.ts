@@ -36,6 +36,10 @@ export class PicturesToPlace {
   private readonly lent = new Set<Copy>();
   /** The page being read, once somebody reads. */
   private at?: number;
+  /** Which way it was turned to: 1 for onward, -1 for back. */
+  private ahead = 1;
+  /** How many pages have been turned to. */
+  private turns = 0;
 
   /** `key`'s picture is wanted once more: to be put in a panel, or only to be
    *  looked at till then (`lookedAt`). */
@@ -76,19 +80,19 @@ export class PicturesToPlace {
     return canvas;
   }
 
-  /** `page` is read from now on: its copies are there, at once. Those of the
-   *  pages beside it come by fillBeside, and the others go. */
+  /** `page` is read from now on: its copies are there, at once. The rest is
+   *  for a quiet moment (settle): a page is turned to. */
   reading(page: number) {
+    this.ahead = page < (this.at ?? 0) ? -1 : 1;
     this.at = page;
+    this.turns++;
     for (const copy of this.copies) if (copy.page === page) fill(copy);
-    this.emptyFar();
   }
 
   /** The copies nobody is near have no pixels. (They keep their size till
    *  they are placed by it.) */
   emptyFar() {
-    for (const copy of this.copies)
-      if (!this.isNear(copy) && !this.lent.has(copy)) empty(copy);
+    for (const copy of this.copies) if (this.isFar(copy)) empty(copy);
   }
 
   /** The copies in `panel` have their pixels until what this returns is
@@ -105,19 +109,49 @@ export class PicturesToPlace {
     };
   }
 
-  /** The copies of the pages beside the one being read, one at a time, each
-   *  after a `pause`. */
-  async fillBeside(pause: () => Promise<void>) {
-    const { at } = this;
-    for (const copy of this.copies.filter((c) => this.isNear(c) && !c.drawn)) {
-      await pause();
-      if (this.at !== at) return;
-      fill(copy);
-    }
+  /**
+   * The copies of the page somebody reads on to come; then, once this one has
+   * been read for a moment (`quiet`), those nobody is near go, and those of
+   * the page behind come: one at a time, each after a `pause`. The next turn
+   * stops it, and has its own. (Letting go while somebody turns page after
+   * page held up each turn by 60 ms, with the CPU slowed 4×.)
+   */
+  async settle(quiet: () => Promise<void>, pause: () => Promise<void>) {
+    const { turns } = this;
+    const all = async (next: () => (() => void) | undefined) => {
+      while (turns === this.turns && next()) {
+        await pause();
+        if (turns === this.turns) next()?.();
+      }
+    };
+    await all(this.nextToCome);
+    await quiet();
+    await all(this.nextToTidy);
+  }
+
+  private nextToCome = () => {
+    const page = (this.at ?? 0) + this.ahead;
+    const copy = this.copies.find((c) => !c.drawn && c.page === page);
+    return copy && (() => fill(copy));
+  };
+
+  private nextToTidy = () => {
+    const far = this.copies.find((c) => c.drawn && this.isFar(c));
+    if (far) return () => empty(far);
+    const behind = this.copies.find((c) => !c.drawn && this.isNear(c));
+    return behind && (() => fill(behind));
+  };
+
+  /** Nobody reads on: every copy goes. */
+  close() {
+    this.turns++;
+    this.copies.splice(0).forEach(empty);
   }
 
   private isNear = ({ page }: Copy) =>
     this.at === undefined || Math.abs(page - this.at) <= BESIDE;
+
+  private isFar = (copy: Copy) => !this.isNear(copy) && !this.lent.has(copy);
 
   /** Whether that was the last one who wanted it. (Once it is gone, whoever
    *  comes unannounced has a copy.) */
@@ -126,6 +160,19 @@ export class PicturesToPlace {
     this.wanted.set(key, left);
     return left === 0;
   }
+}
+
+/** The pictures on page `i` or before it, and on no later one: by what each of
+ *  `pages` has. None, before the first page is done with (`i` under 0). */
+export function onlyUpTo(i: number, pages: readonly (readonly string[])[]) {
+  const gone = Math.max(0, i + 1);
+  const later = new Set(pages.slice(gone).flat());
+  return new Set(
+    pages
+      .slice(0, gone)
+      .flat()
+      .filter((key) => !later.has(key)),
+  );
 }
 
 /** Give a copy its pixels, if it has none. */

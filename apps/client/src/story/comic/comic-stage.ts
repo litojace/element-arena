@@ -32,7 +32,7 @@ import {
   layersOf,
   loadScenery,
 } from "./comic-backdrops";
-import { PicturesToPlace } from "./pictures-to-place";
+import { onlyUpTo, PicturesToPlace } from "./pictures-to-place";
 import { canvasOf } from "./scenery/picture-canvas";
 import {
   loadWater,
@@ -66,6 +66,10 @@ import type {
   ComicPanel,
   ComicProp,
 } from "./comic-types";
+
+/** How long a page is read before the pictures round it are seen to, ms:
+ *  longer than somebody takes who turns page after page. */
+const READ_A_MOMENT_MS = 500;
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
 export interface ComicYou {
@@ -395,7 +399,10 @@ export class ComicStage {
   reading(i: number) {
     this.toPlace.reading(i);
     this.toPlace
-      .fillBeside(() => this.pace.pause())
+      .settle(
+        () => new Promise((go) => setTimeout(go, READ_A_MOMENT_MS)),
+        () => this.pace.pause(),
+      )
       .catch((error: unknown) => {
         if (!(error instanceof ComicDropped))
           this.trouble(this.comic.pages[i], error);
@@ -405,12 +412,9 @@ export class ComicStage {
   /** Nobody comes back to page `i` or those before it (a film's): the stills
    *  and props that no later page has go. */
   doneWith(i: number) {
-    const keysOf = (pages: readonly ComicPage[]) =>
-      pages.flatMap((page) => this.picturesOf(page));
-    const later = new Set(keysOf(this.comic.pages.slice(i + 1)));
-    for (const key of keysOf(this.comic.pages.slice(0, i + 1))) {
+    for (const key of onlyUpTo(i, this.comic.pages.map(this.picturesOf))) {
       const picture = this.stills.get(key)?.canvas ?? this.props.get(key);
-      if (picture && !later.has(key)) picture.width = picture.height = 0;
+      if (picture) picture.width = picture.height = 0;
     }
   }
 
@@ -560,6 +564,7 @@ export class ComicStage {
   close() {
     this.enough();
     this.letRigsGo();
+    this.toPlace.close();
     for (const p of this.stills.values()) p.canvas.width = p.canvas.height = 0;
     this.stills.clear();
     for (const c of this.props.values()) c.width = c.height = 0;
