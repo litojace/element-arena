@@ -11,7 +11,12 @@ import { sewn, type Spot } from "../../drape";
 import { clothFill } from "../../fabric";
 import { fold, headShade, stitches } from "../../folds";
 import type { Kit, Piece, TailoredLayers, TailorView } from "../../types";
-import { WRAITH_SLEEVE, wraithRobe, wraithSleeves } from "../../wraith";
+import {
+  WRAITH_CUFF,
+  wraithRobe,
+  wraithSleeves,
+  type WraithSleeve,
+} from "../../wraith";
 import { jeogori, ROUND, sideOf, type Side } from "../jeogori";
 import { goblinClub } from "../props/goblin-club";
 import { rope } from "../props/straw";
@@ -158,9 +163,9 @@ export const dress = (view: TailorView) => {
 };
 
 /** Wide sleeves of undyed ramie, a patch at the elbow. */
-const sleeve: Piece = (k) =>
+const sleeve: WraithSleeve = (k, cut) =>
   k.form(
-    `${WRAITH_SLEEVE.edge}Z`,
+    cut.cloth,
     clothFill(k, "sleeve", RAMIE, [116, 120, 150, 156]),
     fold(
       k,
@@ -189,9 +194,9 @@ const sleeve: Piece = (k) =>
           ),
         "translate(141 141) rotate(28)",
       ) +
-      flat(WRAITH_SLEEVE.cuff, RAMIE.deep, 0.35) +
+      flat(WRAITH_CUFF, RAMIE.deep, 0.35) +
       line("M126 148.4Q140 153.4 152 145.6", RAMIE.deep, 1.3, 0.9),
-    { outline: WRAITH_SLEEVE.edge },
+    { outline: cut.edge },
   );
 export const sleeves = (view: TailorView): TailoredLayers =>
-  wraithSleeves(view, sleeve);
+  wraithSleeves(view, sleeve, INK);

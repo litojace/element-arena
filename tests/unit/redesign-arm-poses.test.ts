@@ -93,14 +93,13 @@ describe("a cast from under a ruff or a scarf, in profile", () => {
   );
 });
 
-it("a hanging arm only swings out from behind: a raised palm would be hidden", () => {
+// Swung out from under the torso, the resting arm showed the torso's line
+// across its shoulder, from behind as from the front.
+it("a hanging arm is drawn again as it rises, from the front and behind", () => {
   for (const id of POSED) {
     useRedesign(id, POLISHED[id]!);
-    expect(raisedDrawingsOf(id, "up"), id).toEqual([]);
-    // Mossloth's arms are long enough as they hang: they are not drawn again.
-    expect(raisedDrawingsOf(id, "down"), id).toHaveLength(
-      id === "mossloth" ? 0 : 1,
-    );
+    for (const dir of ["down", "up"] as const)
+      expect(raisedDrawingsOf(id, dir), `${id} ${dir}`).toHaveLength(1);
   }
 });
 

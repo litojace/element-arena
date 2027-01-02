@@ -7,6 +7,7 @@
 import type { CharacterId } from "@arena/shared";
 import { HEAD_MARK } from "../../art/head-mark";
 import type { ToldFace } from "../../art/story-faces";
+import type { ArmPose } from "../../champion-redesign/registry";
 import { creatureSvgRenderer } from "../../creature-design";
 import {
   FRIEND_FACES,
@@ -33,6 +34,7 @@ const championWith = (
   friend: FriendFace,
   { mood, gaze }: ToldFace,
   box?: string,
+  arms: ArmPose = friend.pawsUp ? "raised" : "rest",
 ) =>
   creatureSvgRenderer(
     id,
@@ -40,7 +42,7 @@ const championWith = (
     mood,
     undefined,
     false,
-    friend.pawsUp ? "raised" : "rest",
+    arms,
     false,
     gaze,
   )(undefined, box, friend.omit);
@@ -55,10 +57,14 @@ export const portraitDrawings = (): Record<string, string> =>
     (Object.entries(FRIEND_FACES) as [CharacterId, FriendFace][]).map(
       ([id, friend]) => {
         const { left, right } = friend.eyes ?? {};
-        const faces = [friend.face ?? EVERY_DAY, left, right];
+        const everyDay = friend.face ?? EVERY_DAY;
+        const faces = [everyDay, left, right];
         return [
           id,
           JSON.stringify(friend) +
+            (friend.pawsUp
+              ? championWith(id, friend, everyDay, undefined, "rest")
+              : "") +
             faces.map((face) => face && championWith(id, friend, face)).join(),
         ];
       },
@@ -109,7 +115,27 @@ export function portraitFigure(id: CharacterId, friend: FriendFace): string {
     return `<defs>${own(defs)}<clipPath id="${half}-half"><rect x="${half === "left" ? 0 : 100}" y="0" width="100" height="200"/></clipPath></defs><g clip-path="url(#${half}-half)">${own(eyes)}</g>`;
   };
 
+  /** A raised arm lies over the torso, as in the game (raisedOverTorso); one
+   *  that nothing raises hangs as at rest. */
+  const seatArms = () => {
+    const rest = parsed(championWith(id, friend, face, box, "rest"));
+    for (const arm of ["armL", "armR"] as const) {
+      const raised = friend.moved?.some(
+          ({ piece }) => "part" in piece && piece.part === arm,
+        ),
+        drawn = one(`.fighter-${arm}`);
+      if (raised) one(".fighter-torso").after(drawn);
+      else drawn.replaceWith(need(rest.querySelector(`.fighter-${arm}`), arm));
+    }
+    const known = new Set(
+      Array.from(svg.querySelectorAll("[id]"), (d) => d.id),
+    );
+    for (const paint of Array.from(rest.querySelectorAll("defs > [id]")))
+      if (!known.has(paint.id)) one("defs").append(paint);
+  };
+
   one(".fighter-shadow").remove();
+  if (friend.pawsUp) seatArms();
   if (friend.noMarks)
     one(`.fighter-head [${HEAD_MARK.split("=")[0]}]`).remove();
   if (friend.eyes) {
@@ -130,7 +156,12 @@ export function portraitFigure(id: CharacterId, friend: FriendFace): string {
     draw(over, friend.over);
   }
   if (friend.tilt) turn(one(".fighter-face"), `rotate(${friend.tilt} ${NECK})`);
-  if (friend.prop) draw(one(".fighter-character"), friend.prop);
+  if (friend.prop) {
+    draw(one(".fighter-character"), friend.prop);
+    const held = one(".fighter-character").lastElementChild!;
+    if (friend.pawsUp && !friend.moved?.some(({ front }) => front))
+      one(".fighter-torso").after(held);
+  }
   for (const { piece, by, front } of friend.moved ?? [])
     piecesOf(piece).forEach((node) => {
       turn(node, by);
