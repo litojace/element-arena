@@ -14,6 +14,7 @@ ROUND = .6       # its depth to its width, on the floor
 THIN = .13       # its least depth to its width in the picture: on a floor level with our eyes it still shows
 WEIGHT = .46     # how far a body's own dark reaches to each side, of its width
 SOLES = (1.4, .8, .012)  # right under who stands: how wide (of its soles) and how dark, and how far behind the toes
+LANDS = (.62, .72)  # right under who is in the air, where it will land: how wide, of its whole dark, and how dark
 BEHIND = .07     # a figure's drawing shows its toes: its weight is this much of its height behind them
 
 
@@ -42,7 +43,10 @@ def touched(picture, v, shot):
         # In the air the lowest part may be a tail: the dark is under the body.
         x = v.across(f["x"], away) + (0 if air else middle * tall)
         light *= 1 - _patch(v, x, away + BEHIND * tall, tall * f["wide"] * WEIGHT, on, DEEP / (1 + AIRY * air))
-        if not air:
+        if air:
+            wide, dark = LANDS
+            light *= 1 - _patch(v, x, away + BEHIND * tall, tall * f["wide"] * WEIGHT * wide, on, dark)
+        else:
             wide, dark, behind = SOLES
             light *= 1 - _patch(v, x, away + behind * tall, tall * half * wide, on, dark)
     x, away, wide = screen.stands(v, shot["device"])

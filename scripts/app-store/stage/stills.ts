@@ -171,9 +171,9 @@ export const STILLS: Record<string, RigStill> = {
     "victory",
     0.3,
   ),
-  // The free-for-all: a wrestler hops on the top, a ninja creeps over it, one
+  // The free-for-all: a wrestler dares them from the top, a ninja creeps over it, one
   // runs off with the cake and one laughs.
-  "luchador-hop": still(
+  "luchador-dare": still(
     "coilemur",
     "alma-mexicana",
     { mood: "keen" },
