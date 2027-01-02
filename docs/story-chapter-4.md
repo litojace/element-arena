@@ -4,20 +4,20 @@ The script is `docs/story/chapter-4.md` on `claude/story-design`. This page
 says what builds it, what its comic added for every comic, and which
 pictures have to be painted again when a champion's drawing changes.
 
-| Part                           | Where                                                                                                                 |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Stages, stars and rewards      | `packages/shared/src/story/chapters/c4.ts`                                                                            |
-| What T8 says                   | `packages/shared/src/story/lines/c4.ts`                                                                               |
-| T8's fight and "Its Dream"     | `apps/server/src/story/keepers/snoozaku.ts` and `snoozaku-*.ts`; its numbers `packages/shared/src/story/its-dream.ts` |
-| T8 on screen                   | `apps/client/src/story/keepers/snoozaku*.ts`                                                                          |
-| Words in six languages         | `apps/client/src/i18n/areas/story/c4-*.ts`                                                                            |
-| The comic                      | `chapters/chapter-4-*.ts`, a file per stop on the trail                                                               |
-| Backdrops                      | `backdrops/dozy-heights.ts`, modeled in `scripts/comic-blender/heights_*`                                             |
-| Things in the scene            | `scenery/paint/dozy-heights.ts` (each in `heights-*.ts`)                                                              |
-| The Plaza by its fountain      | `scenery/paint/plaza*.ts` and `backdrops/plaza-fountain.ts` (shared: chapters 5 and 7 and the finale)                 |
-| The four clues over the mortar | `scenery/paint/clues.ts`: a dream bubble for each of chapters 1 to 4, by those chapters' own brushes                  |
-| Who lives there                | `cast/heights-residents.ts` (pets the game has) and `cast/snoozaku*.ts` (the raid's own drawing)                      |
-| Its sounds                     | `cues/heights.ts` and `cues/plaza.ts`                                                                                 |
+| Part                           | Where                                                                                                                         |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Stages, stars and rewards      | `packages/shared/src/story/chapters/c4.ts`                                                                                    |
+| What T8 says                   | `packages/shared/src/story/lines/c4.ts`                                                                                       |
+| T8's fight and "Its Dream"     | `apps/server/src/story/keepers/snoozaku.ts` and `snoozaku-*.ts`; its numbers `packages/shared/src/story/its-dream.ts`         |
+| T8 on screen                   | `apps/client/src/story/keepers/snoozaku*.ts`                                                                                  |
+| Words in six languages         | `apps/client/src/i18n/areas/story/c4-*.ts`                                                                                    |
+| The comic                      | `chapters/chapter-4-*.ts`, a file per stop on the trail                                                                       |
+| Backdrops                      | `backdrops/dozy-heights.ts`, modeled in `scripts/comic-blender/heights_*`                                                     |
+| Things in the scene            | `scenery/paint/dozy-heights.ts` (each in `heights-*.ts`)                                                                      |
+| The Plaza by its fountain      | `backdrops/plaza-fountain.ts`, modeled in `scripts/comic-blender/plaza_square/`; its water `scenery/paint/plaza*.ts` (shared) |
+| The four clues over the mortar | `scenery/paint/clues.ts`: a dream bubble for each of chapters 1 to 4, by those chapters' own brushes                          |
+| Who lives there                | `cast/heights-residents.ts` (pets the game has) and `cast/snoozaku*.ts` (the raid's own drawing)                              |
+| Its sounds                     | `cues/heights.ts` and `cues/plaza.ts`                                                                                         |
 
 (`chapters/`, `scenery/`, `backdrops/`, `cast/` and `cues/` are in
 `apps/client/src/story/comic/`.)
@@ -214,8 +214,8 @@ props: fountain({
 `jets` go round the pool in a fixed order, the first four in full view; `top`
 is the one out of the top bowl. A new colour is a line in `JETS`
 (`scenery/paint/plaza.ts`), its picture beside the others and its name in
-`JetColour`. The houses, lamps, trees and bench are the Plaza's own painters'
-(`hub-art/`), so it stays the square players walk in.
+`JetColour`. The houses, lamps, trees and bench are the Plaza's own models
+(`scripts/plaza-blender`), so it stays the square players walk in.
 
 ## What this chapter added for every comic
 

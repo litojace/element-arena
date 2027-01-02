@@ -130,6 +130,9 @@ export interface ThingInHand {
   points?: true;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /** It swings as its figure walks, a step each way: this many degrees to
+   *  each side, about this point (as `x` and `up`), a step every `every` ms. */
+  swings?: { degrees: number; about: { x: number; up: number }; every: number };
   /** Both paws are round it: over its body, under its arms. Champions whose
    *  own look or `fillsHands` leaves both free, seen from the front or side. */
   hugged?: boolean;
@@ -257,7 +260,8 @@ export interface ComicActor {
    * and pets.
    */
   tilt?: number;
-  /** Its picture left for right: what it holds is in its other hand. Champions. */
+  /** Its picture left for right: what it holds is in its other hand. Its `gaze`
+   *  and `headLean` go the way they say, as anyone's. Champions. */
   mirrored?: boolean;
   /** Sunglasses it wears: champions and pets. */
   glasses?: WornGlasses;
@@ -420,6 +424,28 @@ export interface ComicActor {
    */
   begins?: { x?: number; up?: number };
   legs?: ActorLeg[];
+  /**
+   * It sways on its feet to a song: `by` degrees to each side, `every` ms from
+   * one side to the other, from `at` on, its feet where they are. With Reduce
+   * motion, and in a still, it stands.
+   */
+  sways?: { at: number; every: number; by: number };
+  /**
+   * It walks away from us down a road, on the ground its spot is on, for
+   * `ms`: `pace` of its own heights a second, a step every `stepMs`. How much
+   * smaller and higher up that makes it is the place's perspective (`eye`:
+   * its floor's eye line; comic-timing.ts farAt), and its feet tread just that
+   * ground. `x`: where the road has it in the end. With Reduce motion, and in
+   * a still, it stands at its spot.
+   */
+  goesFar?: {
+    at: number;
+    ms: number;
+    pace: number;
+    stepMs: number;
+    x: number;
+    eye: number;
+  };
   /**
    * It goes down into the ground there: from `at` ms on (0), what of it is
    * lower than `bottom` (percent of the panel, the hole's near lip) isn't
@@ -618,7 +644,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
    * right, a whirl lying flat turns, a lost dream sinks (and one pops),
    * sparks fade out, a far light brightens and stays, a jet of water dips
    * low and rises again, falling water thins out and runs again, a pencil
-   * writes by itself (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
+   * writes by itself, rings on water widen and fade for as long as they are
+   * seen, a dry leaf falls from side to side (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
    * its own widths and heights from where it lies, `via` the trunk (or paw)
    * that takes it.
    */
@@ -641,7 +668,9 @@ export interface PictureProp extends PropPlace, PictureTiming {
       | "brighten"
       | "dip"
       | "falter"
-      | "write";
+      | "write"
+      | "widen"
+      | "flutter";
     at: number;
     to?: { x: number; y: number };
     via?: { x: number; y: number };
@@ -672,9 +701,9 @@ export interface PictureProp extends PropPlace, PictureTiming {
 export type ComicProp = PictureProp;
 
 /**
- * Water drawn moment by moment: a wave that runs in and breaks, a swell that
- * rises and stands, its water climbing all the while. It may come, slide and
- * go as a picture does.
+ * Something drawn moment by moment: a wave that runs in and breaks, a swell
+ * that rises and stands, its water climbing all the while, a fire that burns,
+ * the steam over a pot. It may come, slide and go as a picture does.
  */
 export interface MovingWater extends PictureTiming {
   of: WaterName;
@@ -798,7 +827,8 @@ export interface ComicPanel {
      */
     strikes?: { pose: AnimationState; at: number; steps: number };
   };
-  /** Water that moves by itself, drawn moment by moment (water/). */
+  /** Water, fire or steam that moves by itself, drawn moment by moment
+   *  (water/); the first is the farthest. */
   waters?: readonly MovingWater[];
   /**
    * How brightly the one light of a dark place burns (Backdrop.lamp), from

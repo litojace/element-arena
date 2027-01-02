@@ -47,9 +47,9 @@ export function drawShallows(c: Ctx, hill: Hill, R: number) {
   // Lit sand under clear water, right out to R: all of it is safe to stand on.
   c.fillStyle = rad(c, 0, 0, R * 0.7, R, [
     [0, "rgba(232,222,170,0.95)"],
-    [0.55, "rgba(196,222,188,0.85)"],
-    [0.94, "rgba(150,212,202,0.62)"],
-    [1, "rgba(150,212,202,0)"],
+    [0.55, "rgba(168,222,212,0.9)"],
+    [0.94, "rgba(104,202,214,0.78)"],
+    [1, "rgba(104,202,214,0)"],
   ]);
   circ(c, 0, 0, R);
   c.fill();

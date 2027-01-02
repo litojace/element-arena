@@ -197,8 +197,6 @@ A land's own folder (`vale`, `shallows`, `gardens`, `heights`, `promenade`,
 `palette.py`, `props.py` (a builder for each kind of its layout) and what
 only it has (`vale/coliseum.py`, `roots/growth.py`). The finale's land looks
 out over the Vale, so it borrows the Vale's (`from vale import far`).
-The Shallows' landing is the edge of Crabalot's sand court, built with that
-court's own kit (`sandcastle.py` opens it, `shallows/sandbank.py`).
 
 `layout["before"]` asks a land for its look until its place turns; which
 layers have one is `TURNING` in `inputs.ts`.

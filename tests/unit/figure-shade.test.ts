@@ -3,6 +3,7 @@
 // as the films draw it.
 import { describe, expect, it } from "vitest";
 import {
+  farther,
   shadeBox,
   shadeOf,
   shadeStyle,
@@ -71,6 +72,39 @@ describe("a figure's shadow", () => {
     const behind = { ...FEET, left: 5, right: 35 };
     expect(aside(behind)).toBeCloseTo(20 / 85);
     expect(parseFloat(style(behind)["--aside"])).toBeGreaterThan(0);
+  });
+  it("stays under the feet as its figure gets smaller down a road", () => {
+    // Where its darkest spot is from the middle of the figure's line, in
+    // figure heights, with `size` laid on as the browser does.
+    const from = (stance: Stands, size: number) => {
+      const shade = shadeOf(pose(stance), at(50), 0);
+      const { wide, high } = shadeBox(shade.shape);
+      const css = style(stance);
+      const moves = [
+        ...farther(size).matchAll(/(translate|scale)\((.+?\)?)\)/g),
+      ];
+      let [x, y, k] = [0, 0, 1];
+      for (const [, how, by] of moves) {
+        if (how === "scale") {
+          k *= Number(by);
+          continue;
+        }
+        const [dx, dy] = css[by.slice(4, -1)].split(",").map(parseFloat);
+        x += (k * dx * wide) / 100;
+        y += (k * dy * high) / 100;
+      }
+      return {
+        x: shade.aside + x,
+        // (Down from the line.)
+        y: (shade.below - 0.5) * high + y,
+      };
+    };
+    const behind = { ...FEET, left: 5, right: 35 };
+    const near = from(behind, 1),
+      far = from(behind, 0.4);
+    expect(near.x).toBeCloseTo(20 / 85);
+    expect(far.x).toBeCloseTo(0.4 * near.x);
+    expect(far.y).toBeCloseTo(0.4 * near.y);
   });
   it("is as wide as the body near the ground", () => {
     // Acorn: round and low, its leaf far narrower than its belly.

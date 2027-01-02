@@ -34,8 +34,10 @@ const BUILD: Build = {
   apart: { hind: 5.6, front: 4.8 },
   thick: { hind: [4.8, 3.4, 2.5, 2.4], front: [4.2, 3.2, 2.4, 2.4] },
   stoop: 13,
-  settle: { front: -2.4, frontSide: 0, backSide: 8, back: 8.4 },
-  steep: 0.5,
+  settle: { front: -2.4, frontSide: 0, backSide: 1, back: 1 },
+  steep: { frontSide: 0.72, backSide: 0.62 },
+  climb: 0.12,
+  nape: 11.4,
 };
 
 /** What corgi.ts lends: the parts that look the same from every side. */
@@ -100,7 +102,7 @@ export function makeCorgiViews(K: AnimalKit, T: CorgiTurned, P: CorgiParts) {
           P.collar(
             gg,
             at,
-            hh === "front" || hh === "back" ? 7.4 : 6.6,
+            hh === "front" ? 7.4 : hh === "back" ? 7 : 6.6,
             hh === "front" || hh === "frontSide",
             color,
           ),
@@ -112,10 +114,11 @@ export function makeCorgiViews(K: AnimalKit, T: CorgiTurned, P: CorgiParts) {
       p,
     );
   function warm() {
-    const { eyes, paw, ...rest } = T;
+    const { eyes, paw, scruff, ...rest } = T;
     for (const part of Object.values(rest)) part();
     for (const v of [true, false]) {
       eyes(v);
+      scruff(v);
       paw(v);
     }
   }

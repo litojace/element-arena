@@ -59,15 +59,17 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
     half = DOUGH[Math.min(step, DOUGH.length) - 1],
     spread = Math.acos(a.arc ?? 0.3),
     reach = a.range * 0.7,
-    foot = {
+    spot = {
       x: here.x + Math.cos(angle) * reach,
       y: here.y + FEET + Math.sin(angle) * reach,
     },
+    // On a block the dough and the mallet meet on its top.
+    foot = fx.resting(spot, half),
     // Behind whoever stands on the spot: never over a face.
-    behind = foot.y - 10,
+    behind = spot.y - 10,
     seed = hash(x + y * 3) * 60,
     once = { landed: false };
-  shot(LASTS * 1000, (k) => {
+  const pounds = (k: number) => {
     // The dough lies where it was pounded; paws and reach go with the rabbit.
     const now = at?.() ?? here,
       t = k * LASTS,
@@ -106,7 +108,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       once.landed = true;
       fx.shake(110 + 30 * step, 0.003 + 0.001 * step);
       // Flour knocked out of the dough stays on the floor when that has gone.
-      fx.mark({ look: FLOURED, x: foot.x, y: foot.y, r: half * DUSTED });
+      fx.mark({ look: FLOURED, ...spot, r: half * DUSTED });
     }
     flouredFan(
       fx,
@@ -117,7 +119,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       color,
       smoothstep(-0.03, 0.03, t) * (1 - smoothstep(0.2, 0.5, t)),
     );
-    fx.floorSolid
+    fx.shadeLayer(foot)
       .fillStyle(0x17132b, 0.26 * gone)
       .fillEllipse(foot.x + 2, foot.y + half * 0.16, wide * 2.3, half * 0.8);
     lump(
@@ -168,7 +170,12 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       color,
       seed,
     );
-  });
+  };
+  // It comes down from above: on a block, it lands on top of it.
+  fx.from(
+    () => spot,
+    () => shot(LASTS * 1000, pounds),
+  );
 };
 /** The dough and its flour are the blow: `cast` has drawn them. */
 const drawnByCast = () => undefined;

@@ -211,6 +211,22 @@ function nearest(made: ReadonlyMap<number, ImageBitmap>, halvings: number) {
 export const blendsLikeChromium = (agent: string) =>
   /\bChrom(e|ium)\//.test(agent);
 
+/** Finds what to draw, bilinearly, for a picture shown w × h; none when it
+ *  draws itself. */
+type Smaller = (
+  source: CanvasImageSource,
+  w: number,
+  h: number,
+) => StillPicture | undefined;
+/** Each canvas that draws from kept pictures (drawFromKept), and its way. */
+const smallers = new WeakMap<CanvasRenderingContext2D, Smaller>();
+/** What `g` would draw for `source` w × h, for whoever draws it their own way
+ *  (plaza-tail.ts): a picture to draw bilinearly; none, to draw `source`. */
+export const keptFor = (
+  g: CanvasRenderingContext2D,
+  ...shown: Parameters<Smaller>
+) => smallers.get(g)?.(...shown);
+
 /**
  * Have `g` draw the pictures `isStill` vouches for from what `kept` holds,
  * wherever "high" smoothing would have made them smaller copies.
@@ -225,20 +241,28 @@ export function drawFromKept(
   const native = Object.getPrototypeOf(g) as CanvasRenderingContext2D,
     draw = (...a: unknown[]) =>
       void (native.drawImage as (...a: unknown[]) => void).apply(g, a);
-  g.drawImage = (source: CanvasImageSource, ...at: number[]) => {
-    // (A part of a picture, eight numbers, is drawn as asked.)
-    if (at.length > 4 || g.imageSmoothingQuality !== "high" || !isStill(source))
-      return draw(source, ...at);
+  const smallerOf = (source: StillPicture, w: number, h: number) => {
     // (A root: Math.hypot is dearer.)
     const { width, height } = sizeOf(source),
-      [x, y, w = width, h = height] = at,
       m = g.getTransform(),
       scale = Math.min(
         (Math.sqrt(m.a * m.a + m.b * m.b) * w) / width,
         (Math.sqrt(m.c * m.c + m.d * m.d) * h) / height,
       );
-    if (!(scale > 0) || scale >= WHOLE_SCALE) return draw(source, ...at);
-    const smaller = kept.at(source, scale);
+    if (!(scale > 0) || scale >= WHOLE_SCALE) return undefined;
+    return kept.at(source, scale);
+  };
+  const mayKeep = (source: CanvasImageSource): source is StillPicture =>
+    g.imageSmoothingQuality === "high" && isStill(source);
+  smallers.set(g, (source, w, h) =>
+    mayKeep(source) ? smallerOf(source, w, h) : undefined,
+  );
+  g.drawImage = (source: CanvasImageSource, ...at: number[]) => {
+    // (A part of a picture, eight numbers, is drawn as asked.)
+    if (at.length > 4 || !mayKeep(source)) return draw(source, ...at);
+    const { width, height } = sizeOf(source),
+      [x, y, w = width, h = height] = at,
+      smaller = smallerOf(source, w, h);
     if (!smaller) return draw(source, ...at);
     g.imageSmoothingQuality = "low";
     draw(smaller, x, y, w, h);

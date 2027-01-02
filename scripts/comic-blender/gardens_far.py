@@ -23,9 +23,13 @@ WOODS = (("#2f5d5c", "#44786c", "#5f8f7c"), ("#4a4f8a", "#6266a4", "#7d80ba"), (
 class Night:
     """The moon: across, its row, its radius (the picture's units). Ridges,
     the nearest first: how far, the row their crests stand about, how much
-    they rise and fall."""
+    they rise and fall. `tones`, `woods`: the ridges' colors, and the leaves
+    of three kinds of crown; `many`: how many crowns stand on each of the two nearest."""
     moon: tuple
     ridges: tuple
+    tones: tuple = TONES
+    woods: tuple = WOODS
+    many: int = 150
 
 
 def crest(ridge, i, unit):
@@ -43,7 +47,7 @@ def ridges(camera, night):
             y = away - 1.6 * t
             z = high * (1 - t ** 1.6) - 0.05 * t
             rows.append([((u - 1800) / camera.focal * away, y, float(h)) for u, h in zip(units, z)])
-        s = Shape(f"ridge-{i}", i).use(hue(TONES[i % 4], second=TONES[(i + 1) % 4], mottle=0.3, grain=6, worn=0, vary=0))
+        s = Shape(f"ridge-{i}", i).use(hue(night.tones[i % 4], second=night.tones[(i + 1) % 4], mottle=0.3, grain=6, worn=0, vary=0))
         s.sheet([row[::-1] for row in rows][::-1])
         kit.stand(s.mesh(), (0, 0, 0), index=THING)
     woods(camera, night)
@@ -52,14 +56,14 @@ def ridges(camera, night):
 def woods(camera, night):
     r = np.random.default_rng(611)
     crowns = []
-    for i, tones in enumerate(WOODS):
+    for i, tones in enumerate(night.woods):
         s = Shape("crown", i)
         leafy(s, (0, 0, 0.35), 0.42, leaves(tones), (1.0, 0.9, 0.85), 130, (0.06, 0.11))
         leafy(s, (0.28, 0, 0.22), 0.28, leaves(tones), (1.0, 0.9, 0.85), 60, (0.06, 0.11))
         crowns.append(s.mesh())
     for i, ridge in enumerate(night.ridges[:2]):
         away = ridge[0]
-        for _ in range(150):
+        for _ in range(night.many):
             u, t = float(r.uniform(-50, 3650)), float(r.uniform(0, 0.55))
             high = camera.eye + (camera.horizon - float(crest(ridge, i, np.array([u]))[0])) * away / camera.focal
             size = float(r.uniform(22, 46)) * away / camera.focal

@@ -64,9 +64,8 @@ how to make or change one, and
 [CHAPTER-3.md](story/blender-scene/CHAPTER-3.md),
 [CHAPTER-4.md](story/blender-scene/CHAPTER-4.md) and
 [CHAPTER-5.md](story/blender-scene/CHAPTER-5.md) what is particular to
-Pearlwater Shallows, Inkwell Gardens, Dozy Heights and Prism Promenade (whose
-Mirror Garden, dojo and Plaza by night are still painters' work). So are the
-finale's hall, tunnel, ridge and hollow
+Pearlwater Shallows, Inkwell Gardens, Dozy Heights and Prism Promenade
+(whose Plaza by night is the Plaza's own square). So are the finale's hall, tunnel, ridge and hollow
 ([FINALE.md](story/blender-scene/FINALE.md)). They ship under the names and sizes the
 painters used, so the backdrops, panels and foot lines read them the same way.
 
@@ -88,7 +87,7 @@ What stays with the painters: things that move or glow over a place (chapter
 `shallows-column`, `-glow`, `-lantern`; chapter 3's copies
 and ink squares; chapter 4's dreams and glare; chapter 5's
 glares, lanes of light, rainbows and the lamp's glow; chapter 6's forks of
-lightning, steam and the ring's warm spot; chapter 7's `coilworks-rain`,
+lightning and the ring's warm spot; chapter 7's `coilworks-rain`,
 `tram-roof-power` and the Twins' two shades; the finale's `roots-seven-lights`,
 `roots-far-light`, `roots-ice-rail` and the moss on the two old Echoes,
 `old-moss-*`) and small things people handle. The finale's `roots-above` stays
@@ -144,6 +143,7 @@ file of its own they both read.
 | `memory-haze`                    | 720 × 180              | the pale edge round something told                                                  |
 | `rubble-*`, `pebbles-*`          | up to 1360 × 368       | the crack, the fall, the heap and single stones; pebbles left on the road           |
 | `vale-hole`                      | 960 × 304              | the hole Wombolder comes out of                                                     |
+| `snack-on-stick`                 | 510 × 390              | the same bundle on a stick, seen from behind as you walk off (the premiere)         |
 | `snack-bundle`, `prickle-spear`  | 360 × 330, 90 × 640    | your snacks; Sir Prickle's spear                                                    |
 | `tidelotl-shape`                 | 640 × 456              | Crabalot as one dark, solid figure, from the 2.0 raid drawing                       |
 
@@ -166,17 +166,21 @@ the painters: `hearthhollow-kitchen`, `hearthhollow-woodpile`,
 | `hearthhollow-night-far`, `-night-mid`            | 2880 × 720            | the square by night                                                                                    |
 | `hearthhollow-lanterns`, `-lights`                | 2880 × 720            | the festival's lanterns; every hearth's light                                                          |
 | `hearthhollow-kitchen`                            | 2880 × 720            | the soup kitchen, inside                                                                               |
-| `hearthhollow-teapot`, `-steam`                   | 496 × 720             | the big near teapot; its steam                                                                         |
+| `hearthhollow-teapot`                             | 496 × 720             | the big near teapot                                                                                    |
+| `teapot-steam`                                    | 3520 × 144            | its steam: two wisps by turns, in 40 drawings (`scripts/comic-blender/teapot_steam`)                   |
 | `hearthhollow-dusk`, `-woodpile`, `-grove`        | 2880 × 720            | the sky behind both; the woodpile; the Chestnut Grove                                                  |
 | `hearthhollow-logs`, `-chestnuts`                 | 570 × 200, 700 × 220  | the pile's front row, over who hides in it; the counted chestnuts                                      |
 | `hearthhollow-sky-up`, `-sky-roofs`               | 2880 × 720            | the sky between the chimneys, looked up at                                                             |
-| `hearthhollow-storm`, `-fork-gold`, `-fork-blue`  | 2880 × 720            | the storm on the horizon; its two forks apart, each struck when the panel says                         |
+| `hearthhollow-storm-back`, `-storm-front`         | 2880 × 400            | the storm on the horizon in two banks, the nearer one faster                                           |
+| `hearthhollow-fork-gold`, `-fork-blue`            | 2880 × 720            | its two forks, each struck when the panel says                                                         |
 | `sandstorm-far`, `-mid`; `sandstorm-rock`         | 2880 × 720; 620 × 250 | Sandstorm Canyon at dusk; a near rock                                                                  |
 | `wish-wall-dawn`, `-night` (`-far` each)          | 2880 × 720            | the Wish Wall in two lights                                                                            |
 | `wish-wall-chair`, `-chair-near`                  | 446 × 460             | Granny Maple's chair in two, so she sits between them                                                  |
 | `high-steps-far`, `-ring`, `-stair`; `-bubble`    | 2880 × 720; 360²      | the festival ring; the Terrace stair; the bubble                                                       |
 | `sky-terrace-far`, `-mid`, `-night-far`, `-night` | 2880 × 720            | the Terrace, every brazier cold                                                                        |
-| `sky-terrace-fires`, `-glow`, `-edge`; `-pier`    | 2880 × 720; 560 × 900 | its three fires, their glow, its edge; a pier                                                          |
+| `sky-terrace-glow`, `-edge`; `-pier`              | 2880 × 720; 560 × 900 | its three fires' glow, its edge; a pier                                                                |
+| `fire-loop`                                       | 2400 × 368            | one great fire in 16 drawings, side by side, for every fire that burns                                 |
+| `log-flame`                                       | 1408 × 200            | one small flame in 16 drawings, for a hearth                                                           |
 | `festival-*`                                      | 96 to 520 wide        | what people handle: the warmed teapot, an ember, a lit lantern, the red string (rising, slack, coiled) |
 | `storm-twins-shape`                               | 900 × 560             | the Storm Twins' shape, from the raid's own drawing                                                    |
 
@@ -271,12 +275,18 @@ slides (`ComicPanel.waters`, `story/comic/water/`). Chapter 2 has four:
 - `shallows-tide`, the long wave behind the town, in the far scenery
   (`layer: "far"`).
 
-`chapters/chapter-2-waters.ts` places them. One sheet serves several panels: a
+The premiere has three, in `premiere/film.ts`: `song-wash`, four small waves
+that run up to the villagers' feet, one on each note, and come down on nobody;
+and in the kitchen `hearth-fire` and `hearth-steam`, which are no water but are
+drawn by moments too, and go on for as long as they are looked at.
+
+`chapters/chapter-2-waters.ts` places chapter 2's. One sheet serves several panels: a
 water has its own spot and `size`, may stand in `front`, and
 takes the hour's color (`wash`), since every sheet is in daylight.
 
 - **The drawings** are made before the game is built, by
-  `scripts/comic-blender/shallows_water` (its README), and lie on one sheet
+  `scripts/comic-blender/shallows_water`, `song_wash` and `soup_hearth` (their
+  READMEs; all three pack with `shallows_water/sheet.py`), and lie on one sheet
   in `scenery/drawn/`, cut in tiles of 32 px so that the air between drops
   costs nothing. A sheet is at most 4096 px a side.
 - **Nothing is fetched or decoded while it plays.** The sheet is loaded with
@@ -302,6 +312,12 @@ takes the hour's color (`wash`), since every sheet is in daylight.
 - **Low graphics** gets a smaller sheet with about half the drawings, of the
   same wave. **Reduce motion** gets one drawing that fades in and out.
 
+**Current runs the same way.** `street-surge` (`ch7.roof/surge-coming`) is a
+sheet like the waters': its head runs up the wet street in 0.64 s, then it
+crackles on in a loop of six drawings that melt into each other, so that
+nothing flashes. `scripts/comic-blender/street_surge` draws it and
+`drawn_sheet.py` packs it, as it does the waters.
+
 | Sheet                   | Drawings | Size        | On disk | Decoded |
 | ----------------------- | -------- | ----------- | ------- | ------- |
 | `shallows-breaker`      | 29       | 2048 × 2529 | 821 KB  | 20.7 MB |
@@ -312,6 +328,73 @@ takes the hour's color (`wash`), since every sheet is in daylight.
 | `shallows-swell-low`    | 9        | 2048 × 418  | 91 KB   | 3.4 MB  |
 | `shallows-tide`         | 8        | 2048 × 1400 | 343 KB  | 11.5 MB |
 | `shallows-tide-low`     | 4        | 2048 × 480  | 124 KB  | 3.9 MB  |
+| `song-wash`             | 48       | 2048 × 1720 | 1098 KB | 14.1 MB |
+| `song-wash-low`         | 24       | 2048 × 600  | 347 KB  | 4.9 MB  |
+| `hearth-fire`           | 25       | 2048 × 520  | 217 KB  | 4.3 MB  |
+| `hearth-fire-low`       | 25       | 2048 × 200  | 102 KB  | 1.6 MB  |
+| `hearth-steam`          | 75       | 2048 × 600  | 309 KB  | 4.9 MB  |
+| `hearth-steam-low`      | 75       | 2048 × 280  | 144 KB  | 2.3 MB  |
+
+## Fires
+
+A great fire (`backdrops/loops.ts`, `loop-nodes.ts`) is one picture of 16
+drawings side by side (`scenery/paint/fire-loop.ts`), 12 a second, for every
+fire in a place. A window one drawing wide steps along it
+(`themes/poster/story-loops.css`): only the compositor moves it.
+
+A hearth's fire is the same, small: `log-flame` (`scenery/paint/log-flame.ts`),
+one flame that licks up from its log. The first hearth burns two of them on its
+coals. Both are painted with one brush (`scenery/paint/flames.ts`).
+
+- A place says where each burns: `loop("fire-loop", [{ x, y, tall }])`, `y`
+  the row of its coals. Give two fires another `from` (where in the loop it
+  starts) and another `pace`, and turn one round with `mirrored`, so that they
+  never burn in step.
+- It goes last, over the picture of its light, which would wash it out. That
+  picture is modeled without the flames (only the light and the coals), or
+  they stand still behind the moving ones.
+- Every rhythm in it fits the loop a whole number of times. Change one, and
+  keep it a whole number, or the fire jumps once a loop.
+- Low graphics plays every second drawing; with Reduce motion it is one still
+  drawing.
+
+## Lightning
+
+A bolt is a see-through picture of its own in the sky's layer, boxed where it
+strikes, and `byTurns([...bolts])` (`backdrops/lightning.ts`) lets each flare
+in its turn: twice in half a second, then dark until the next round, 7 seconds
+on (`themes/poster/story-storm.css`). The first strikes half a second after
+the page opens. Never more than three flares in any second, all bolts together
+(`tests/unit/story-lightning.test.ts`). On Low graphics and with Reduce motion
+the bolts stand lit.
+
+## Rain
+
+Coilworks' rain (`backdrops/rain.ts`, `rain-nodes.ts`) is two tiles of streaks
+that fall, over and over, and small splashes where they land. Nothing is drawn
+while it plays: the compositor moves it (`themes/poster/story-rain.css`).
+
+- **Two depths:** `RAIN_FAR`, fine and slow, goes last in the far layer, before
+  the sky; `rainNear(lights)`, long and fast, in the near layer, over everyone.
+  Both lean left by a fifth of their fall. The streaks are strong against a dark
+  wall and clouds, and few enough that no face is hidden.
+- **Lighter about faces:** a page close on somebody, and the town from above,
+  have `RAIN_BEHIND` only: fine rain at the end of the middle layer, behind
+  everyone.
+- **Everywhere under that sky:** a place heard with rain in the open is seen with
+  it (`tests/unit/story-rain.test.ts`). The works floor is under a roof and dry.
+  After the Ring's one note the last of it falls (`ring-clearing-close`), then
+  none.
+- **Lamps light it:** a place lists its lamps and signs (`RainLight`: where, how
+  far, which color). Before them the streaks are there twice, and a splash takes
+  the color of the nearest.
+- **It lands where the floor is:** `rainLands` takes the place's own `floor`
+  (the one its cast stands on), so nothing splashes on a wall, or under or
+  behind a thing that stands on it (`rain-places.ts`). Crowns and short ticks
+  on the floor, ticks on `ledges` (a parapet, a lid), rings in `puddles`. Each
+  opens and is gone in 0.3 s.
+- **Low graphics** has the streaks once and a third of the splashes. **Reduce
+  motion** has the streaks and the rings, still.
 
 ## Adding a place
 

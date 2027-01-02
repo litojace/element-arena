@@ -270,7 +270,7 @@ const lines: Lines<typeof welcome> = {
     "石ブロックは弾を止めるよ。自分のも相手のも。うまく回り込もう。",
   "welcome.help.orbs.title": "オーブを取ろう",
   "welcome.help.orbs.text":
-    "オーブはコートの上と下に出るよ。緑はHPを{heal}%回復、金は必殺技ゲージ{energy}。",
+    "オーブはコートの上と下に出るよ。緑はHPを{heal}%回復、金は必殺技ゲージ{energy}。1v1では1つずつ、2v2と乱戦では全部の場所に1つずつ出るよ。",
   "welcome.help.ring.title": "リングの中にいよう",
   "welcome.help.ring.text":
     "ラウンド最後の{seconds}秒、安全な円が真ん中に縮むよ。外にいるとHPが減るよ。",
