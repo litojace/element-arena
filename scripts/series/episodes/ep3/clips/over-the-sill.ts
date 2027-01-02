@@ -9,9 +9,12 @@ import { FLOOR_UNDER } from "../cast/figure-sheet";
 import { RIG_TALL } from "../../../engine/studio";
 import { COMES_UP, GIVES_WAY, PULLS } from "../plan/moments";
 import { behindSill } from "../props/behind-sill";
-import { STAIRS_DOOR } from "../roof-map";
 import { FIRST } from "../shots/forty-floors";
-import { MIDDLE_OF_THE_BLACK, THE_DOOR } from "../shots/up-the-last-steps";
+import {
+  BLACK,
+  MIDDLE_OF_THE_BLACK,
+  THE_DOOR,
+} from "../shots/up-the-last-steps";
 import { comeBy, crawling } from "./crawl";
 
 /** Across the sill, and where it lies down. */
@@ -111,7 +114,7 @@ export function onTheSill(pyranda: Actor, t: number): Actor {
                       from: mix(BEFORE.rump, BEFORE.arm, across),
                       lower: edge + BEFORE.sinks,
                     },
-              jamb: STAIRS_DOOR.x0 - x,
+              jamb: BLACK.x0 - x,
             }),
           ]
         : []),

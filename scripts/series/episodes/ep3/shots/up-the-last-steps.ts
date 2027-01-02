@@ -6,9 +6,11 @@ import { goesOver } from "../roof/views";
 import { WITH_IT } from "./forty-floors";
 import type { RoofShot } from "./shot";
 
-/** The middle of the black that is seen: the open leaf covers the doorway's
- *  right edge (the owner, 2 Jan: it came up a little beside it). */
-export const MIDDLE_OF_THE_BLACK = -5.045;
+/** The black that is seen in the doorway: inside the frame on the left, and up to
+ *  the open leaf on the right. Pyranda comes up in the middle of it (the owner,
+ *  2 Jan: it came up a little beside it). */
+export const BLACK = { x0: -5.4, x1: -4.69 } as const,
+  MIDDLE_OF_THE_BLACK = (BLACK.x0 + BLACK.x1) / 2;
 /** On the steps behind the sill. */
 export const ON_THE_STEPS = { x: MIDDLE_OF_THE_BLACK, y: -2.62 } as const;
 /** The door's line, where its sill begins. */
