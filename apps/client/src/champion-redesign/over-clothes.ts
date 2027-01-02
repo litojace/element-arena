@@ -11,8 +11,9 @@ export const OVER_CLOTHES = 'data-over="clothes"';
 /** Marks the end of a strap that crosses a shoulder, once more (`overShoulder`). */
 const OVER_ARMS = 'data-over="arms"';
 /**
- * Marks a layer that is the torso's own picture again, over a raised arm: with
- * both arms down it shows nothing new, and the rig leaves it out.
+ * Marks a layer that carries on the torso's own picture over a raised arm: with
+ * both arms down the rig leaves it out, and so does a whole picture
+ * (creatureSvgRenderer).
  */
 export const ONLY_RAISED = 'data-over="raised-arm"';
 export const isOnlyRaised = (svg: string) => svg.includes(ONLY_RAISED);
@@ -25,7 +26,10 @@ const DRESSED = "skin-tailored";
  * once more, for `overRaisedArms`, with no outline of its own, as on the torso.
  */
 export const overShoulder = (k: Kit, strap: string, end: string) =>
-  `${strap}<g ${OVER_ARMS} stroke="none">${k.cut(strap, end)}</g>`;
+  strap + overArms(k.cut(strap, end));
+/** Art of a strap's end that is there over a raised arm alone. */
+export const overArms = (end: string) =>
+  `<g ${OVER_ARMS} stroke="none">${end}</g>`;
 
 const without = (art: string, pieces: readonly string[]) =>
   pieces.reduce((left, piece) => left.replace(piece, () => ""), art);
@@ -43,15 +47,16 @@ export function liftOverClothes(layers: Layers) {
 const drawsSomething = (art: string) =>
   art.replace(/<\/?g\b[^>]*>/g, "") !== "";
 /**
- * From the front, lays what a champion has on its shoulders on the layer over
- * the arms too, at the torso's scale and under what a costume lays there. What
- * it wears covers a strap.
+ * Lays what a champion has on its shoulders on the layer over the arms too, at
+ * the torso's scale and under what a costume lays there: a strap, and from the
+ * front its stones. What it wears covers a strap.
  */
-export function overRaisedArms(layers: Layers) {
+export function overRaisedArms(layers: Layers, dir: "down" | "up") {
   const body = layers.body ?? "",
     dressed = body.includes(DRESSED),
     straps = groupsWith(body, OVER_ARMS),
-    pieces = [...(dressed ? [] : straps), ...groupsWith(body, OVER_CLOTHES)];
+    stones = dir === "down" ? groupsWith(body, OVER_CLOTHES) : [],
+    pieces = [...(dressed ? [] : straps), ...stones];
   if (straps.length) layers.body = without(body, straps);
   if (!pieces.length) return;
   const worn = layers.shoulder ?? "",

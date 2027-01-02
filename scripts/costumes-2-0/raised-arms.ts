@@ -35,7 +35,9 @@ const view = (dir: "down" | "left" | "up") => {
     order =
       dir === "left"
         ? lies
-        : raisedOverTorso(lies, BOTH, (part) => part, dir, costumeOf(id));
+        : raisedOverTorso(lies, BOTH, (part) => part, dir, {
+            skin: costumeOf(id),
+          });
   return `<figure>${order
     .map(
       (part, i) =>

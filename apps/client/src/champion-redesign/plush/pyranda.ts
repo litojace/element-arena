@@ -20,7 +20,7 @@ import {
 } from "../kit";
 import { sided } from "../limbs";
 import { earsInProfile } from "../near-ear";
-import { overShoulder } from "../over-clothes";
+import { overArms, overShoulder } from "../over-clothes";
 import type { Layers, Redesign, RedesignContext } from "../registry";
 import {
   ball,
@@ -378,6 +378,10 @@ const strap = (t: Tones, d: string) =>
 /** From the front: its top crosses a raised arm, its foot goes under both. */
 const frontStrap = (k: Kit, t: Tones) =>
   overShoulder(k, strap(t, "M90 112Q98 133 130 146"), "M70 96H114V128H70Z");
+/** From behind: it runs on round the side, where no arm is raised. */
+const BACK_STRAP = "M136 118Q106 140 62 148";
+/** A raised arm grows out of there: then it goes up over the shoulder. */
+const BACK_STRAP_UP = "M114.6 131.4Q121.6 126 124 102";
 /** The one chestnut it carries, still warm. */
 const chestnut = (t: Tones, x: number, y: number) =>
   path(
@@ -568,7 +572,8 @@ const pyrandaIn = (b: Build): Redesign => ({
               figure.body,
               lampLight(k, "warmth", LAMP, [152, 150, 44], 0.6) +
                 (b.strap
-                  ? strap(t, "M136 118Q106 140 62 148") +
+                  ? strap(t, BACK_STRAP) +
+                    overArms(strap(t, BACK_STRAP_UP) + chestnut(t, 116, 137)) +
                     chestnut(t, 116, 137) +
                     chestnut(t, 92, 146)
                   : backTicks(fur.deep)) +

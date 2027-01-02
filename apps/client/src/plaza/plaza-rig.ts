@@ -423,7 +423,10 @@ const partsInOrder = (
         { armL: armL.raised, armR: armR.raised },
         ({ part }) => part,
         view,
-        skinOfSuffix(suffix),
+        {
+          skin: skinOfSuffix(suffix),
+          strapAgain: parts.some((part) => part.strapAgain),
+        },
       );
 
 /**

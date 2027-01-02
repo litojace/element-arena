@@ -65,6 +65,7 @@ import { layRedesign } from "./champion-redesign/draw";
 import { giveToPaw } from "./champion-redesign/hugged";
 import {
   liftOverClothes,
+  isOnlyRaised,
   overRaisedArms,
 } from "./champion-redesign/over-clothes";
 import { underWhatIsHeld } from "./champion-redesign/shoulder-piece";
@@ -1212,7 +1213,7 @@ export function creatureLayers(
       arms === "raised",
       small,
     );
-  if (dir === "down") overRaisedArms(layers);
+  if (!profile) overRaisedArms(layers, back ? "up" : "down");
   giveToPaw(layers, id, dir, arms);
   // A costume with a face of its own (a hood's) drew its smile just now.
   if (layers.head && isStoryMood(mood))
@@ -1451,8 +1452,11 @@ export function creatureSvgRenderer(
     dir === "down"
       ? front.slice(frontFace).filter((p) => p === "scarf")
       : order.slice(lastFace + 1);
+  // (What goes on over a raised arm is for one alone.)
+  const shown = (p: CreaturePart) =>
+    arms !== "raised" && isOnlyRaised(layers[p]) ? "" : layers[p];
   const group = (p: CreaturePart) =>
-    `<g class="fighter-${p === "body" ? "torso" : p}">${layers[p]}</g>`;
+    `<g class="fighter-${p === "body" ? "torso" : p}">${shown(p)}</g>`;
   const ground = groundEllipse(id);
   return (
     part?: CreaturePart,

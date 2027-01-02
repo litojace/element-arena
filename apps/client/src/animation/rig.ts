@@ -872,13 +872,10 @@ export class FighterRig {
       order = (
         dir === "left" || dir === "right"
           ? atRest
-          : raisedOverTorso(
-              atRest,
-              this.raised,
-              (part) => part,
-              dir,
-              skinOfSuffix(this.suffix),
-            )
+          : raisedOverTorso(atRest, this.raised, (part) => part, dir, {
+              skin: skinOfSuffix(this.suffix),
+              strapAgain: this.strapAgain(dir),
+            })
       ).filter((part) => this.images.has(part));
     if (this.weapon.inPaw) moveUnder(order, BACK_WEAPON_LAYER, "armR");
     order.forEach((part, index) =>
@@ -1989,10 +1986,11 @@ export class FighterRig {
       for (const [part, image] of this.images)
         if (part !== "body")
           rideOn(body, image, stands && (part === "legL" || part === "legR"));
-    } else if (this.strapAgain(dir)) {
+    }
+    if (this.strapAgain(dir)) {
       // Over the strap on the torso, to the pixel.
       const strap = this.images.get("shoulder")!;
-      rideOn(body, strap);
+      if (dir === "down") rideOn(body, strap);
       strap.setScale(body.scaleX, body.scaleY).setRotation(body.rotation);
     }
     this.carriedRotation = dir === "down" ? 0 : body.rotation;

@@ -201,6 +201,7 @@ export const COVERED: Partial<Record<CharacterId, readonly string[]>> = {
 export const COVERED_BEHIND: typeof COVERED = {
   astrabun: ["hero-squad", "hon-viet", "sun-dynasty"],
   auralynx: ["nova-vanguard"],
+  cindrake: ["blue-flame"],
   coilemur: ["grand-prix", "starlight-idol"],
   pyranda: ["fireside-knit", "hon-viet", "sun-dynasty", "wayfarer"],
   sunbara: ["hero-squad", "wayfarer"],

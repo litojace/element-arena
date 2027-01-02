@@ -40,7 +40,7 @@ describe("the order of a raised arm and the torso", () => {
       raised,
       (part) => part,
       dir,
-      skin,
+      { skin },
     );
   };
 
@@ -67,6 +67,20 @@ describe("the order of a raised arm and the torso", () => {
     );
     expect(front.indexOf("armR")).toBeGreaterThan(front.indexOf("body"));
     expect(back.indexOf("armR")).toBeLessThan(back.indexOf("body"));
+  });
+  // From behind, what lies on the shoulders hangs over the head as well.
+  it("lies under a strap's end, which goes under the head from behind too", () => {
+    const parts = ["body", "armL", "armR", "head", "shoulder"] as const,
+      behind = (raised: typeof BOTH, strapAgain: boolean) =>
+        raisedOverTorso(parts, raised, (part) => part, "up", { strapAgain });
+    expect(behind(BOTH, true)).toEqual([
+      "body",
+      "armL",
+      "armR",
+      "shoulder",
+      "head",
+    ]);
+    expect(behind(BOTH, false).at(-1)).toBe("shoulder");
   });
 });
 

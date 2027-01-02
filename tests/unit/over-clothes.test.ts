@@ -9,6 +9,7 @@ import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import {
   type CreaturePart,
   creatureLayers,
+  creatureSvgRenderer,
 } from "../../apps/client/src/creature-design";
 import { drawClassic } from "./classic-cast";
 import { coversStones } from "./redrawn-mythicals";
@@ -74,9 +75,16 @@ describe.each(["tidefin", "pyranda"] as const)("the strap of %s", (id) => {
     creatureLayers(id, dir, "normal", skin ? { skin } : undefined).layers
       .shoulder;
 
-  it("is there again over a raised arm, from the front", () => {
+  it("goes on over a raised arm", () => {
     expect(isOnlyRaised(shoulder("down"))).toBe(true);
-    expect(isOnlyRaised(shoulder("up"))).toBe(false);
+    // (Tidefin's lies under its blade from behind.)
+    expect(isOnlyRaised(shoulder("up"))).toBe(id === "pyranda");
+  });
+  it.each(["down", "up"] as const)("is not in a whole picture, %s", (dir) => {
+    const whole = (arms: "rest" | "raised") =>
+      isOnlyRaised(creatureSvgRenderer(id, dir, "normal", null, false, arms)());
+    expect(whole("rest")).toBe(false);
+    expect(whole("raised")).toBe(isOnlyRaised(shoulder(dir)));
   });
   it("stays under what it wears", () => {
     expect(isOnlyRaised(shoulder("down", `${id}-moonlit-tea`))).toBe(false);

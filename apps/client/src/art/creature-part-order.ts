@@ -89,14 +89,16 @@ function chinOverScarf(order: readonly CreaturePart[]): CreaturePart[] {
  * its shoulder is open there, and the torso's line would cross it. What lies on
  * the shoulder (`shoulder`, a scarf, a ruff) stays over the arm. Out of a
  * costume that covers the shoulders (`liesOverShoulders`) it comes from under
- * the torso instead.
+ * the torso instead. `strapAgain`: its shoulder layer is a strap's end
+ * (champion-redesign/over-clothes.ts), which goes under the head from behind
+ * too, where a garment on that layer hangs over it.
  */
 export function raisedOverTorso<Part>(
   order: readonly Part[],
   raised: Readonly<Record<"armL" | "armR", boolean>>,
   nameOf: (part: Part) => CreaturePart,
   dir: "down" | "up",
-  skin?: string | null,
+  { skin, strapAgain }: { skin?: string | null; strapAgain?: boolean } = {},
 ): readonly Part[] {
   if (!raised.armL && !raised.armR) return order;
   const isUp = (part: Part) => {
@@ -104,10 +106,16 @@ export function raisedOverTorso<Part>(
       return (name === "armL" || name === "armR") && raised[name];
     },
     up = order.filter(isUp),
+    isStrap = (part: Part) => !!strapAgain && nameOf(part) === "shoulder",
+    strap = order.filter(isStrap),
     under = liesOverShoulders(skin, dir);
   return order
-    .filter((part) => !isUp(part))
+    .filter((part) => !isUp(part) && !isStrap(part))
     .flatMap((part) =>
-      nameOf(part) !== "body" ? [part] : under ? [...up, part] : [part, ...up],
+      nameOf(part) !== "body"
+        ? [part]
+        : under
+          ? [...up, part, ...strap]
+          : [part, ...up, ...strap],
     );
 }

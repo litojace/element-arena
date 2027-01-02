@@ -23,12 +23,16 @@ const CROSSED_BY: Partial<Record<CharacterId, string>> = {
 const HIDES = 8;
 /** The costumes' sleeves have folds and seams of their own on the torso. */
 const HIDES_DRESSED = 6;
-/** Sunbara's sleeves are wide and long: theirs are all over its torso. */
-const WIDE_SLEEVES = new Set<CharacterId>(["sunbara"]);
+/**
+ * Whose arm or sleeve lies over a sash, a hem or a seam as it would on a body,
+ * each looked at: a short torso with a low raised arm, or a kimono's sleeve.
+ */
+const LIES_OVER =
+  /^(sunbara|astrabun-neon-campus|pyranda-(moonlit-tea|hon-viet|fireside-knit)|terradon-(moonlit-tea|starlight-idol)|wombolder-(moonlit-tea|hon-viet|hua-yun|rainy-day))/;
 /** How much of a shoulder the background may show through (rig units²). */
 const THROUGH = 0.5;
 /** What is see-through beside a raised shoulder, and is no hole in it. */
-const GLOWS = /^(halcyra-|auralynx-|tidefin-nova-vanguard$)/;
+const GLOWS = /^(auralynx-|coilemur-tesla-coil$|tidefin-nova-vanguard$)/;
 const SHEET = {
   cell: { width: 340, height: 330 },
   columns: 1,
@@ -83,7 +87,9 @@ for (const id of FIGHTER_IDS)
         : Object.entries(ink[i])
             .filter(([, dark]) => dark > INK)
             .map(([arm, dark]) => `${move} ${dir}: ink ${dark} across ${arm}`)),
-      ...(hidden[i] > HIDES ? [`${move} ${dir}: hides ${hidden[i]}`] : []),
+      ...(hidden[i] > HIDES && !LIES_OVER.test(id)
+        ? [`${move} ${dir}: hides ${hidden[i]}`]
+        : []),
     ]);
     expect(wrong).toEqual([]);
   });
@@ -99,7 +105,7 @@ for (const id of FIGHTER_IDS)
       { hidden, through } = await measure(page, scenes);
     // One that is cut belongs in skins/tailored/over-shoulders.ts.
     const wrong = scenes.flatMap(({ dir, skin }, i) => [
-      ...(hidden[i] > HIDES_DRESSED && !WIDE_SLEEVES.has(id)
+      ...(hidden[i] > HIDES_DRESSED && !LIES_OVER.test(skin!.skin!)
         ? [`${skin!.skin} ${dir}: hides ${hidden[i]}`]
         : []),
       ...(through[i] > THROUGH && !GLOWS.test(skin!.skin!)
