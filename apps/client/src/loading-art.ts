@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { downloadAhead } from "./art/ahead-line";
 
 /**
  * Paintings behind the startup curtain (docs/loading-screens.md,
@@ -268,8 +269,5 @@ export function prepareNextArt(current: string | undefined) {
   } catch {
     return; // No storage: every start shows the dawn sky.
   }
-  if (!next) return;
-  const picture = new Image();
-  picture.decoding = "async";
-  picture.src = next.src;
+  if (next) void downloadAhead("next start", [next.src]);
 }

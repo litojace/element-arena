@@ -36,10 +36,16 @@ function setup() {
     return () => void list.splice(list.indexOf(task), 1);
   };
   const onFail = vi.fn();
+  /** The warm-up's downloads ahead of the load: ended by hand. */
+  const files: { end: () => void; signal: AbortSignal }[] = [];
   let online = true;
   const loader = worldLoader({
     importers: {
       plaza: importer("plaza"),
+    },
+    ahead: {
+      plaza: (signal) =>
+        new Promise<void>((end) => files.push({ end, signal })),
     },
     onFail,
     online: () => online,
@@ -52,6 +58,7 @@ function setup() {
   return {
     loader,
     calls,
+    files,
     idle,
     delays,
     onFail,
@@ -113,7 +120,7 @@ describe("hub world loader", () => {
   });
 
   it("warms a while after the hub opens, and stops when asked", async () => {
-    const { loader, calls, idle, delays } = setup();
+    const { loader, calls, files, idle, delays } = setup();
     loader.warm(["plaza"]);
     loader.warm(); // already warming: no second queue
     // Nothing is fetched until the hub has been open a while.
@@ -128,6 +135,10 @@ describe("hub world loader", () => {
     delays[0]();
     expect(idle).toHaveLength(1);
     idle[0]();
+    // Its files first, in their turn; the load then finds them here.
+    expect(calls.plaza).toHaveLength(0);
+    files[0].end();
+    await flush();
     expect(calls.plaza).toHaveLength(1);
     calls.plaza[0].resolve({ plaza: 1 });
     await flush();
@@ -140,10 +151,14 @@ describe("hub world loader", () => {
   });
 
   it("opens a world wanted while its warm-up is loading it (once, when it arrives)", async () => {
-    const { loader, calls, idle, delays } = setup();
+    const { loader, calls, files, idle, delays } = setup();
     loader.warm(["plaza"]);
     delays[0]();
     idle[0]();
+    // Its files first, in their turn; the load then finds them here.
+    expect(calls.plaza).toHaveLength(0);
+    files[0].end();
+    await flush();
     expect(calls.plaza).toHaveLength(1);
     // The player opens the Plaza mid warm-up: the same import is joined.
     const arrived = vi.fn();
@@ -154,6 +169,31 @@ describe("hub world loader", () => {
     await flush();
     expect(arrived).toHaveBeenCalledTimes(1);
     expect(arrived).toHaveBeenCalledWith({ plaza: 1 });
+  });
+
+  it("opens a world wanted while its files still come at once, and loads it once", async () => {
+    const { loader, calls, files, idle, delays } = setup();
+    loader.warm(["plaza"]);
+    delays[0]();
+    idle[0]();
+    loader.want("plaza", () => {});
+    expect(calls.plaza).toHaveLength(1);
+    calls.plaza[0].resolve({ plaza: 1 });
+    files[0].end();
+    await flush();
+    expect(calls.plaza).toHaveLength(1);
+  });
+
+  it("calls its files off when a match starts", async () => {
+    const { loader, calls, files, idle, delays } = setup();
+    loader.warm(["plaza"]);
+    delays[0]();
+    idle[0]();
+    loader.stopWarming();
+    expect(files[0].signal.aborted).toBe(true);
+    files[0].end();
+    await flush();
+    expect(calls.plaza).toHaveLength(0);
   });
 
   it("doesn't warm while offline (a failed import would stick) or before the delay", async () => {

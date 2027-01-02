@@ -3,10 +3,12 @@
  * them, so its loading screen is short even on a slow connection: a raid's
  * ground as soon as its room is known, the duel courts from the hub.
  * Bytes only: the service worker keeps them (sw.ts, arena-courts), nothing is
- * decoded. One at a time and last in the browser's queue, stopped the moment
+ * decoded. One at a time, in the line of all that is downloaded ahead
+ * (art/ahead-line.ts), stopped the moment
  * a match is found, and not at all for a player who asked to save data.
  */
 import type { Snapshot } from "../../../../packages/shared/src/index";
+import { ahead } from "../art/ahead-line";
 import { savesData } from "../net/save-data";
 import { modelsOf } from "./model-ids";
 import { modeledNames, modeledUrl } from "./modeled-pictures";
@@ -18,12 +20,14 @@ const LOOK_AGAIN_MS = 1_000;
 
 /** The model a picture belongs to: `sandstorm-canyon-floor` → `sandstorm-canyon`. */
 const modelOf = (picture: string) => picture.replace(/-[a-z]+$/, "");
+/** A raid's or a Spire floor's own ground: no duel is fought on it. */
+const RAID_GROUND = /^(raid|spire)-/;
 const picturesOf = (model: string) =>
   modeledNames().filter((name) => modelOf(name) === model);
 /** Every modeled court the queue can deal. */
 const duelModels = () =>
   [...new Set(modeledNames().map(modelOf))].filter(
-    (id) => !/^(raid|spire)-/.test(id),
+    (id) => !RAID_GROUND.test(id),
   );
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -68,10 +72,16 @@ export async function courtsAhead(room?: Room) {
     if (came.has(name)) continue;
     try {
       const url = modeledUrl(name);
-      const response = await fetch(url, { priority: "low", signal });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      await response.blob();
-      came.add(name);
+      await ahead(
+        RAID_GROUND.test(name) ? "raid room" : "courts",
+        async () => {
+          const response = await fetch(url, { priority: "low", signal });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          await response.blob();
+          came.add(name);
+        },
+        signal,
+      );
     } catch (error) {
       if (signal.aborted) return;
       // Offline or a new version: the fight's own loading asks again.

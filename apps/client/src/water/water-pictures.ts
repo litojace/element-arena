@@ -13,6 +13,8 @@ const FILES = import.meta.glob<string>("./painted/*.webp", {
   query: "?url",
   import: "default",
 });
+/** All of them, to download ahead (plaza-screen.ts plazaFiles). */
+export const waterFiles = () => Object.values(FILES);
 const pieces = new Map<SheetName, HTMLCanvasElement>();
 const loading = new Map<SheetName, Promise<void>>();
 const load = pictureLoader();

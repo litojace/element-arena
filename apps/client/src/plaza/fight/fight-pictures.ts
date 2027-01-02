@@ -14,6 +14,8 @@ const FILES = import.meta.glob<string>("./painted/*.webp", {
   query: "?url",
   import: "default",
 });
+/** All of them, to download ahead (plaza-screen.ts plazaFiles). */
+export const fightFiles = () => Object.values(FILES);
 const pictures = new Map<string, HTMLImageElement>();
 let ready: Promise<void> | undefined;
 

@@ -8,6 +8,7 @@
  * queue, and decoded. `downloadPicture` is for later: last in the queue, and
  * not decoded, since a chapter's painting takes tens of megabytes of memory.
  */
+import { ahead, playerWaitsFor } from "../../art/ahead-line";
 import { pictureReady } from "../../art/picture-ready";
 
 /** A picture as an `<img>` asks for it. */
@@ -37,7 +38,7 @@ function load(p: PictureSource) {
   const key = keyOf(p);
   let job = loads.get(key);
   if (!job) {
-    job = pictureReady(ask(p, "high")).then(
+    job = playerWaitsFor(pictureReady(ask(p, "high"))).then(
       () => !!loaded.add(key),
       (cause) => {
         loads.delete(key);
@@ -65,14 +66,18 @@ export function downloadPicture(p: PictureSource): Promise<void> {
   if (loads.has(key)) return Promise.resolve();
   let job = downloads.get(key);
   if (!job) {
-    job = new Promise<void>((done) => {
-      const img = ask(p, "low");
-      img.onload = () => done();
-      img.onerror = () => {
-        downloads.delete(key);
-        done();
-      };
-    });
+    job = ahead(
+      "story",
+      () =>
+        new Promise<void>((done) => {
+          const img = ask(p, "low");
+          img.onload = () => done();
+          img.onerror = () => {
+            downloads.delete(key);
+            done();
+          };
+        }),
+    );
     downloads.set(key, job);
   }
   return job;
