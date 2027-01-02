@@ -159,8 +159,12 @@ after another and the saved fighter and avatar were not waited for at all.
    so nothing moves at the hand-over either.
    Paintings are named `startup-art-<scene>.webp` in `src/art/loading-art/`:
    a scene shows only once its picture is there. The service worker does
-   not install them with the game (thirteen are 3 MB): it keeps the one each
+   not install them with the game (fourteen are 3.2 MB): it keeps the one each
    start downloads for the next (`sw.ts`, `arena-startup-art-v1`).
+   Thirteen are painted with champions in them; the fourteenth,
+   `calm-spire-road`, is the way to the Spire with nobody in it, modeled in
+   Blender from the story comic's view
+   ([how to make it](../scripts/comic-blender/spire_loading/README.md)).
 
 The status line shows the bar's percentage beside it once the server has
 answered (while it wakes up the bar is only an estimate, so no number).
