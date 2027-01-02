@@ -15,6 +15,7 @@ import type { Stem } from "../../../sound/mix";
 import { readWav } from "../../../sound/wav";
 import { LAST_SHOT } from "../film/the-end";
 import { CUT_SHOTS, cutShot } from "../plan/cut";
+import { ARRIVING, DARK, onTheFilm, THE_REST } from "./library-cues";
 import { EPISODE_3 } from "./script";
 
 const [work] = process.argv.slice(2);
@@ -50,6 +51,11 @@ const loudest = (list: readonly Window[]) =>
 const within = (from: number, to: number) => (list: readonly Window[]) =>
   list.filter(({ t }) => t >= from && t + WINDOW_S <= to);
 const wrong: string[] = [];
+/** Our own pieces, and the library's. */
+const cues = [
+  ...EPISODE_3.music,
+  ...[...ARRIVING, ...THE_REST, ...DARK].map(onTheFilm),
+];
 
 console.log("shot      at  voice music sounds behind (loudest 0.1 s)");
 const cell = (db: number) => (db < -60 ? "·" : db.toFixed(0)).padStart(6);
@@ -62,7 +68,7 @@ for (const { name, at, lasts } of CUT_SHOTS) {
         .map((list) => cell(loudest(here(list))))
         .join(""),
   );
-  const plays = EPISODE_3.music.some(
+  const plays = cues.some(
       (cue) => cue.from < at + lasts - 0.01 && cue.to > at + 0.01,
     ),
     music = loudest(here(stems.music));

@@ -1,9 +1,9 @@
 /**
  * Puts the words on the filmed shots and joins them, with the sound:
- *   npx tsx scripts/series/episodes/ep3/film/join-cut.mts <folder of film-clip.mts> <work folder> [--sound file.wav] [--scene n] [shot…]
+ *   npx tsx scripts/series/episodes/ep3/film/join-cut.mts <folder of film-clip.mts> <work folder> [--sound file.wav] [--scene n [--to m]] [shot…]
  * All the film if no scene and no shot is named (it stops if one isn't filmed
  * yet, or has another length than plan/cut.ts). The sound is the whole film's: a
- * scene takes its own stretch of it; shots named one by one have none. Frames with
+ * scene, or those from n to m, takes its own stretch of it; shots named one by one have none. Frames with
  * words are in <work folder>/words; the film is <work folder>/cut.mp4.
  */
 import { execFileSync } from "node:child_process";
@@ -20,14 +20,18 @@ import { FPS } from "../../../engine/scene";
 import { FONT_URLS } from "../../../open-film";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import { CUT_SHOTS, cutShot, filmedAs, type CutShot } from "../plan/cut";
-import { theScene } from "../plan/scenes";
+import { scenesFrom } from "../plan/scenes";
 import { TO_VIDEO } from "../../../video-levels";
 import type { openWords } from "./words-page";
 import { wordsOn } from "./words";
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
-  options: { sound: { type: "string" }, scene: { type: "string" } },
+  options: {
+    sound: { type: "string" },
+    scene: { type: "string" },
+    to: { type: "string" },
+  },
 });
 const [filmed, folder, ...asked] = positionals;
 if (!filmed || !folder)
@@ -36,7 +40,9 @@ if (values.sound && asked.length)
   throw new Error("The sound is the whole film's: name no shots with it");
 if (values.scene && asked.length)
   throw new Error("Say a scene or its shots, not both");
-const scene = values.scene ? theScene(Number(values.scene)) : undefined;
+const scene = values.scene
+  ? scenesFrom(Number(values.scene), Number(values.to ?? values.scene))
+  : undefined;
 const work = resolve(folder),
   shots = scene?.shots ?? (asked.length ? asked.map(cutShot) : CUT_SHOTS),
   framesOf = ({ name }: CutShot) => {

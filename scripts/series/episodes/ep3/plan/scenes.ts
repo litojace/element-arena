@@ -46,3 +46,16 @@ export function theScene(number: number, all = scenes()): Scene {
   if (!found) throw new Error(`Episode 3 has no scene ${number}`);
   return found;
 }
+/** The scenes from one to another, in one stretch of the film. */
+export function scenesFrom(first: number, last: number, all = scenes()) {
+  if (last < first) throw new Error(`Scene ${last} is before scene ${first}`);
+  const own = all.slice(
+    theScene(first, all).number - 1,
+    theScene(last, all).number,
+  );
+  return {
+    shots: own.flatMap(({ shots }) => shots),
+    at: own[0].at,
+    lasts: own.reduce((sum, { lasts }) => sum + lasts, 0),
+  };
+}

@@ -5,7 +5,7 @@ import { HIDES_BEHIND_PIPE } from "./hides-behind-pipe";
 
 export const THE_FREEZE: Clip = {
   shot: shotOf(SECOND_VISITOR, 62),
-  seconds: 7.6,
+  seconds: 8.03,
   moves: (_, staged, ready) => ({
     ...HIDES_BEHIND_PIPE.moves(HIDES_BEHIND_PIPE.seconds, staged, ready),
     lens: ALL_OF_IT,

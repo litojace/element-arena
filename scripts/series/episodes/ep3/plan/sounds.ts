@@ -350,25 +350,8 @@ export interface Played {
   /** It rings out before its end; the others are cut off. */
   ringsOut?: true;
 }
+/** Our own pieces that play on; the library's music: sound/library-cues.ts. */
 export const MUSIC: readonly Played[] = [
-  // The drip far down the stairs cuts it.
-  {
-    piece: "walks-tired",
-    ...{ starts: ["3", 0.5], ends: ["5", 3.5], level: -13 },
-  },
-  { piece: "on-tiptoe", starts: ["9", 0], ends: ["10", 0.12], level: -13 },
-  // From the open door until the box hits the tail.
-  {
-    piece: "toy-piano",
-    ...{ starts: ["13", 0.92], ends: ["18", 1.45], level: -13 },
-  },
-  // On FOREVER, until "Run."
-  { piece: "toy-stuck", starts: ["23", 3.26], ends: ["24", 0.82], level: -13 },
-  { piece: "kitchen-chase", starts: ["25", 0], ends: ["26", 0], level: -8 },
-  {
-    piece: "kitchen-chase-high",
-    ...{ starts: ["31", 0], ends: ["32", 0.08], level: -8 },
-  },
   // It stops where what slides along the pipe stops.
   {
     piece: "ink-under-rain",
@@ -384,11 +367,6 @@ export const MUSIC: readonly Played[] = [
     piece: "warm-plucks",
     ...{ starts: ["52", 0.05], ends: ["52", 3.05], level: -14 },
     ringsOut: true,
-  },
-  // The badge's clink ends it.
-  {
-    piece: "goodbye",
-    ...{ starts: ["55", 0.45], ends: ["56", BADGE_CLINKS_AT], level: -9 },
   },
   { piece: "ink-whole", starts: ["57", 0], ends: ["58", 1.3], level: -9 },
   { piece: "dark-note", starts: ["62", 0], ends: ["62", 0.9], level: -12 },

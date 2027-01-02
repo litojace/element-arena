@@ -515,7 +515,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Mossloth settling",
       sound: "Slow steps; no music; the box pushed",
       pose: "sits-box-between",
-      quiet: 2.4,
+      quiet: 2.2,
     },
     {
       ...{ key: "knock", from: "close", at: 6, wide: 1.7 },
@@ -682,7 +682,7 @@ export const SHOTS: readonly Shot[] = [
         "The eye's sliding string as it opens, the ink tune's last bow; from the open palm on only drips",
       pose: "arm-palm-up",
       lines: ["ep3-25-shadopus"],
-      quiet: 2.5,
+      quiet: 2.27,
     },
     {
       ...{ from: "close", at: 3.4, wide: 1.6 },
@@ -728,7 +728,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The words, above y 1248",
       sound: "The dark note; one hit a phrase; the last note hangs",
       pose: "arms-round-pipe",
-      quiet: 7.6,
+      quiet: 8.03,
     },
   ]),
 ];

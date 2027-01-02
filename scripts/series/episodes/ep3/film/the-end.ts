@@ -9,9 +9,9 @@ const Y = 350;
 /** The first two stand 1.7 s fully lit, not counting their fades. */
 export const THE_END = endCards(
   {
-    asks: { text: "Did you see it?", at: 0.93 },
-    no: { text: "Count again.", at: 2.945 },
-    goesOn: { text: "PART 4 →", at: 4.96 },
+    asks: { text: "Did you see it?", at: 0.5 },
+    no: { text: "Count again.", at: 2.515 },
+    goesOn: { text: "PART 4 →", at: 4.53 },
   },
   cutShot(LAST_SHOT).lasts,
   Y,

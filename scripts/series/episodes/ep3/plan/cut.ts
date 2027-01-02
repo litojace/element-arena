@@ -50,7 +50,7 @@ const CUT = [
   ["38", shot(2.3)],
   ["39", shot(1.7)],
   ["40", shot(3.8, { "ep3-17-coilemur": 0.25 })],
-  ["42", shot(2.4)],
+  ["42", shot(2.2)],
   ["43", shot(1.9)],
   ["44", shot(4, { "ep3-18-coilemur": 0.15, "ep3-19-mossloth": 2.2 })],
   ["45", shot(2)],
@@ -73,14 +73,14 @@ const CUT = [
   ["56", shot(1.4)],
   ["57", shot(1.5)],
   // (Whoever says these two is not seen to speak: no clip has their mouth.)
-  ["58", shot(5.9, { "ep3-25-shadopus": 2.2 })],
+  ["58", shot(5.67, { "ep3-25-shadopus": 2.2 })],
   ["59", shot(3.1, { "ep3-26-coilemur": 1.15 })],
   ["59b", shot(1.5)],
   [
     "60",
     shot(5.3, { "ep3-n10-shadopus-keys-0": 1.35, "ep3-27-shadopus": 3.6 }),
   ],
-  ["62", shot(7.6)],
+  ["62", shot(8.03)],
 ] as const satisfies readonly (readonly [string, ReturnType<typeof shot>])[];
 
 export interface CutShot {

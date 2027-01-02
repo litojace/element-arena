@@ -37,6 +37,27 @@ there by its back, so the tail is behind its back.
 
 Nobody sticks to it in scene 3. In 17 its tip stays inside the picture.
 
+## Scene 4
+
+The tail stands up on the left of Coilemur's place, its foot on the floor.
+
+| Shot       | Seen from | The tail                                    | On it                                        | Order                                        |
+| ---------- | --------- | ------------------------------------------- | -------------------------------------------- | -------------------------------------------- |
+| 18a        | front     | not in the picture; the box feels its pull  |                                              |                                              |
+| 18         | front     | Straight up; dips to the left at the THUNK  | spoon, umbrella, bucket; then Voltkit's back | the metal behind the tail, Voltkit before it |
+| 19, 20, 21 | front     | The same, its tip bends over Voltkit's head | the same                                     | the same                                     |
+| 22         | front     | The same                                    | the same                                     | the same                                     |
+
+## Scene 5
+
+| Shot   | Seen from | The tail                                                                              | On it                                          | Order                                        |
+| ------ | --------- | ------------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------- |
+| 23, 24 | front     | As in 22                                                                              | spoon, umbrella, bucket, Voltkit               | the metal behind the tail, Voltkit before it |
+| 25     | front     | Springs straight as Voltkit gets away; a wire of light from its tip to Voltkit's back | spoon, umbrella, bucket                        | the metal behind the tail                    |
+| 26     |           | not in the picture, only the wire                                                     |                                                |                                              |
+| 26b    | front     | Leans toward the pull, the wire round its tip                                         | spoon, umbrella, bucket                        | the metal behind the tail                    |
+| 27     | front     | Its tip bends over Voltkit again                                                      | the same, and Voltkit, back in place at 0.35 s | the metal behind the tail, Voltkit before it |
+
 ## Scene 8
 
 | Shot | Seen from | The tail                                                                                                        | On it                         | Order                              |

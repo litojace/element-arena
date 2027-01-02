@@ -89,7 +89,7 @@ function waddle(t: number, { from, until, steps }: typeof WADDLES) {
 }
 const SITS_DOWN: Clip = {
   shot: shotOf(IT_SAID_HI_SHOTS, 42),
-  seconds: 2.4,
+  seconds: 2.2,
   faces: {
     voltkit: [
       { from: 0, mood: "ashamed", gaze: "down" },
