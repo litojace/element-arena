@@ -25,7 +25,6 @@ import { setupHomeNavigation } from "./home-navigation";
 // functions moved to room/rooms-list.ts, step D2).
 import "./lobby-screen";
 import "./daily-gift";
-import { featureLocked } from "./feature-unlocks";
 import "./play-modes";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
@@ -426,6 +425,11 @@ import { listenStoryResults } from "./story/story-result-events";
 import { askStoryStage } from "./story/story-start";
 import { maybeShowQuietNews } from "./app/founder-gift-wiring";
 import { bindStoryIntro } from "./app/story-intro-wiring";
+import {
+  firstBossBeaten,
+  firstBossLock,
+  goToFirstBoss,
+} from "./raid-doors/first-boss";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -1084,7 +1088,7 @@ const guide = createGuide({
     const journey = accountsUI.economy?.journey;
     return {
       level: journey ? playerLevel(journey.xp).level : undefined,
-      cragmuffClears: accountsUI.raidClears.grumblecrag ?? 0,
+      cragmuffBeaten: firstBossBeaten(),
       wearing:
         Object.values(accountsUI.raidLook ?? {}).some(Boolean) ||
         !!accountsUI.account?.title,
@@ -1092,14 +1096,12 @@ const guide = createGuide({
   },
   go: (step) => {
     if (step === "bot") playModes("bot-easy");
-    else if (step === "raid") {
-      if (!tellLocked("raids"))
-        void accountsUI.showRaids("grumblecrag", "party");
-    } else void accountsUI.showWardrobe();
+    else if (step === "raid") goToFirstBoss();
+    else void accountsUI.showWardrobe();
   },
   changed: () => syncLobby(!!lobby),
   toast: (text) => toast(text),
-  locks: () => (featureLocked("raids", levelNow()) ? { raid: "raids" } : {}),
+  locks: () => ({ raid: firstBossLock() }),
 });
 /**
  * What the hub (lobby/hub.ts) uses of main.ts, handed over once, here:

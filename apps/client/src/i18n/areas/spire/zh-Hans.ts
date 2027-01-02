@@ -43,7 +43,7 @@ const lines: Lines<typeof spire> = {
   "spire.start.climbFrom": "从第 {floor} 层开爬",
   "spire.start.party": "开始组队登塔",
   "spire.start.gate":
-    "第 1–{top} 层人人可玩 · 通关 {boss} 即可开启第 {next} 层",
+    "第 1–{top} 层人人可玩 · 击败 {boss} 即可开启第 {next} 层",
   "spire.start.inRoom": "请先离开当前房间。",
   "spire.start.notLeader": "由队长开始登塔。",
   "spire.start.whereElite":
@@ -65,7 +65,7 @@ const lines: Lines<typeof spire> = {
   "spire.state.cleared": "已通关",
   "spire.state.conquerFirst": "先征服第 {zone} 区",
   "spire.state.raidFirst": "先通关它的团本",
-  "spire.state.gate": "先通关 {boss}",
+  "spire.state.gate": "先击败 {boss}",
   "spire.state.next": "下一层",
   "spire.state.floorFirst": "先通关第 {floor} 层",
   "spire.state.nextToClimb": "下一层待挑战",
@@ -236,7 +236,7 @@ const lines: Lines<typeof spire> = {
   "spire.end.summit": "第 {zone} 区已征服——尖塔归你啦！",
   "spire.end.conquered": "第 {zone} 区已征服！",
   "spire.end.cleared": "第 {floor} 层通关！",
-  "spire.end.gate": "队伍里每个人都通关过 {boss}，第 {next} 层才会开启。",
+  "spire.end.gate": "队伍里每个人都击败过 {boss}，第 {next} 层才会开启。",
   "spire.end.gateButton": "挑战 {boss}",
   "spire.end.bossHeld": "{boss} 守住了第 {floor} 层",
   "spire.end.echoesHeld": "回响守住了第 {floor} 层",

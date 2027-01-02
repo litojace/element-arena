@@ -47,7 +47,7 @@ were found for any of these games, so none are quoted here.
 | After it (level ≤ 5) | **Lobby tour**: 6 spotlights (PLAY, rail, cards, fighter, Lobby/Plaza, Menu). Skip on every step, no confirmation. Esc skips, → is Next. | `hub-tour.ts`        |
 | Lobby                | **Getting started**: 3 steps (bot match, Cragmuff, wear the reward)                                                                      | `getting-started.ts` |
 | First battle         | **Training match**: time stops, the real button lights up, the player presses it (below)                                                 | `training/`          |
-| Levels 2 to 6        | **Unlocked** dialog: the side system that level opened (Boss Raids, Missions, the Plaza, the Shop, Ranks)                                | `feature-unlocks.ts` |
+| Levels 2 to 6        | **Unlocked** dialog: the side system that level opened (Missions, the Spire, the Plaza, the Shop, Ranks), or a raid boss                 | `feature-unlocks.ts` |
 | First visit          | Feature tips already in place: Plaza help (desktop), Spire guide, mission "how to complete"                                              | each screen          |
 | Any time             | **How to play**: Basics, Battle, Controls, Modes, Progress, Plaza & friends; Go buttons open the feature; "Replay the Lobby tour"        | `how-to-play.ts`     |
 
@@ -341,8 +341,8 @@ card lists it ("75 First Win bonus").
 
 | Level | Opens          | Where its padlock shows                           |
 | ----- | -------------- | ------------------------------------------------- |
-| 2     | Boss Raids     | Rail, the mode menu's Boss Raid, the guide's step |
 | 3     | Daily Missions | Rail, the Missions card                           |
+| 3     | The Spire      | PLAY's Spire (the Raids list shows its tile then) |
 | 4     | The Plaza      | The Lobby / Plaza switch                          |
 | 5     | The Shop       | Rail                                              |
 | 6     | Ranks          | Rail                                              |
@@ -351,10 +351,16 @@ card lists it ("75 First Win bonus").
   Missions open at Lv 3". A level that opens something shows the
   **Unlocked** dialog once on the Lobby (level, the feature in one line,
   what opens next, Open / Later). Several levels at once share one dialog.
-- Never locked: PLAY and every mode but the raid, Fighters, Friends, the
+- **Raids** can be looked into from the start. Each boss opens by its own two
+  doors, the story or the raids ([boss-raid.md](boss-raid.md), "How a boss
+  opens"), and the same dialog tells of it. The guide's boss step goes to
+  Cragmuff's raid once it is open, else to its stage in the story, else it
+  wears the padlock of level 6.
+- Never locked: PLAY and every mode but the Spire, Fighters, Friends, the
   party, room codes and invites, Settings, the Wardrobe (a reward's "Wear
   it now"). Anything a friend invites you to opens whatever your level.
-- It is pacing, not permission: the server allows everything at any level.
+- It is pacing, not permission: the server allows these at any level (a raid
+  boss is the one thing it checks).
   The client alone hides nothing and refuses nothing a link or an invite
   opens.
 - The first time a browser sees an account it only remembers its level

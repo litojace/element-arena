@@ -751,7 +751,7 @@ export const CHAPTER_6_LANDING: Comic = {
               beats: [{ at: 500, pose: "skill1" }],
               turns: [{ at: 2300, facing: "left" }],
               moods: [{ at: 2900, mood: "normal" }],
-              spot: { x: 20, bottom: 13, height: 35 },
+              spot: { x: 26, bottom: 13, height: 35 },
             },
             {
               who: "you",
