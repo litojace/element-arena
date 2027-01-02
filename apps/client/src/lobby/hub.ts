@@ -167,6 +167,7 @@ import { syncUiEffects } from "../ui/ui-effects";
 import { newItems } from "../app/new-marks-wiring";
 import { denItem, inWardrobe } from "../new-marks/item-place";
 import { showWayMark } from "../new-marks/live-marks";
+import { saleSeen, saleToday } from "../new-marks/sale-mark";
 import { holdsNew } from "../new-marks/marks";
 import type { AccountUI } from "../accounts";
 import type { HubDeps as Deps } from "../main";
@@ -999,6 +1000,11 @@ function lobbyView() {
     giftWaiting: giftState()?.claimed === false,
     friendRequests: lobbyFriends.requests,
     wardrobeNew: holdsNew({ fresh: newItems().ids() }, inWardrobe),
+    shopSale: saleSeen.waiting(
+      accountsUI().account?.id ?? "guest",
+      "shop",
+      saleToday(accountsUI().economy),
+    ),
     guide: guide.view(),
     story: myStoryNow(),
     level: levelNow(),

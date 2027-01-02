@@ -130,7 +130,8 @@ test("a villager seen close is painted for it", async ({ page }) => {
         (o: PoseOrder) => o.who === "newcomer",
       );
       const { art } = await ComicRigGame.boot(orders, COMIC_SHARPNESS.zoom);
-      await art.load(orders, Pace.hurried());
+      const loading = art.loaded(orders, Pace.hurried());
+      while (!(await loading.next()).done);
       const rig = art.rig(orders[0], 0);
       return {
         painted: rig.parts.map((p: { painted: number }) => p.painted),
