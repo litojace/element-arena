@@ -3,9 +3,8 @@
    blur-free (body.battle-active) and keep their own budget, so nothing here
    reaches them.
 
-   - Low graphics (`:root[data-ui-effects="light"]`): no backdrop blur (the
-     glass gets its deeper solid tint), smaller soft shadows, and no
-     decorative loops: the Lobby fighter's idle bob, PLAY's sweep and glow,
+   - Low graphics (`:root[data-ui-effects="light"]`): deeper, solid tints,
+     smaller soft shadows, and no decorative loops: the Lobby fighter's idle bob, PLAY's sweep and glow,
      cosmetic rarity sheens, orbits and rays, frame ornaments, the run of
      the fighter on the startup bar (it still glides along with the fill),
      the slow turn of the title screen's sunburst.
@@ -16,23 +15,13 @@
    ========================================================================== */
 :root[data-ui-effects="light"] {
   --aero-tint: var(--aero-tint-solid);
-  --aero-blur: none;
-  /* No blur behind glass: what shows through stays sharp and competes
-     with the text on it (ui/tokens.css). Pills and cards turn near solid;
+  /* What shows through a tint competes with the text on it
+     (ui/tokens.css). Pills and cards turn near solid;
      panels, menus, dialogs and the chat turn solid. */
   --glass-thin: var(--glass-solid);
   --glass-regular: var(--glass-opaque);
   --glass-thick: var(--glass-opaque);
   --shadow-2: 0 6px 14px #000a;
-}
-/* (Pseudo-elements are listed on their own: inside :is() they are not
-   valid and are dropped without a word. tests/unit/css-pseudo-in-is.test.ts
-   keeps them out.) */
-:root[data-ui-effects="light"] body:not(.battle-active) *,
-:root[data-ui-effects="light"] body:not(.battle-active) *::before,
-:root[data-ui-effects="light"] body:not(.battle-active) *::after {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
 }
 /* The big soft shadows (30–100 px blurs) of drawers, menus, sheets and
    notices: a short one keeps them apart from what is behind. */

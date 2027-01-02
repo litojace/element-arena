@@ -82,7 +82,7 @@ export function mountSpeechBubble(
     for (const e of Array.from(
       document.querySelectorAll(
         // The party bar sits under the stage (themes/poster/party-bar.css).
-        ".hub-scenes, #account-profile, #account-coins, #home-settings",
+        ".hub-scenes, #account-profile, #account-coins, #account-coins-add, #home-settings",
       ),
     )) {
       const r = e.getBoundingClientRect();

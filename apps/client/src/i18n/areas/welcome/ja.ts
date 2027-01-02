@@ -191,10 +191,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.bot.hint":
     "かんたんボットとの短い試合。動いて、よけて、スキルを使おう。",
   "welcome.guide.raid.title": "Cragmuffを倒す",
-  "welcome.guide.raid.hint": "初めてのボス。ソロでもOK：自己復活が1回あるよ。",
+  "welcome.guide.raid.hint": "初めてのボス。ソロでもOK。",
   "welcome.guide.wear.title": "初めての報酬を装備",
   "welcome.guide.wear.hint":
-    "Cragmuffから登場演出がもらえるよ。「着替え」で装備してね。",
+    "Cragmuffのレイドで登場演出がもらえるよ。「着替え」で装備してね。",
   "welcome.guide.lead":
     "数分でゲームの中身をチェック。順番は自由、スキップもOK。",
   "welcome.guide.leadDone":

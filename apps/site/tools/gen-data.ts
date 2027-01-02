@@ -111,8 +111,8 @@ writeFileSync(indexPath, page);
 
 // The raid bosses (index.html, between the raids and bosses markers), in
 // the Raid Hub's order, from the game's roster: every boss can be raided any
-// day; Cragmuff comes first and the other six open after one clear of it
-// (raidUnlocked in apps/client/src/screens/raid-hall-view.ts).
+// day, once the story or the raid before it has opened it
+// (packages/shared/src/raid-doors.ts).
 // How each boss's fight is framed (img/raids/<id>-fight-*, real fights from
 // scripts/site-clips/scenes.spec.ts, make-scenes.py raids; owner, 4 Dec:
 // "real, higher-resolution pictures for the raids"): the side the words sit

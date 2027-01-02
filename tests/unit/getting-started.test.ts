@@ -22,7 +22,7 @@ afterEach(() => store.clear());
 
 const facts = (extra: Partial<GuideFacts> = {}): GuideFacts => ({
   level: 1,
-  cragmuffClears: 0,
+  cragmuffBeaten: false,
   wearing: false,
   ...extra,
 });
@@ -53,11 +53,11 @@ describe("Getting started", () => {
   it("takes a Cragmuff clear and something worn from the account, for good", () => {
     let save = settleGuide(
       { done: { bot: true } },
-      facts({ cragmuffClears: 1, wearing: true }),
+      facts({ cragmuffBeaten: true, wearing: true }),
     );
     expect(guideView(save).next).toBeNull();
     // Taking the item off later doesn't undo the step.
-    save = settleGuide(save, facts({ cragmuffClears: 1, wearing: false }));
+    save = settleGuide(save, facts({ cragmuffBeaten: true, wearing: false }));
     expect(guideView(save).done.wear).toBe(true);
   });
   it("steps can be done in any order; the next is the first not done", () => {

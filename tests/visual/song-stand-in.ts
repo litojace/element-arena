@@ -19,7 +19,7 @@ export const STAND_IN_RATE = 8000;
 export function isSongRequest(url: string) {
   const [path, query = ""] = url.split("?");
   if (/(^|&)import(&|=|$)/.test(query)) return false;
-  return /\/music\/[a-z-]+\.m4a$/.test(path);
+  return /\/music\/[a-z0-9-]+\.m4a$/.test(path);
 }
 
 /** A silent PCM WAV file: the 44-byte header, then zeroed samples. */

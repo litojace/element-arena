@@ -2,6 +2,7 @@
 import type { MessageKey } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { withActing } from "./acting/sheets";
+import { withMusicRests } from "./music-rests";
 import { withSounds } from "./soundscapes";
 import { CHAPTER_1_OPENING } from "./chapters/chapter-1-opening";
 import { CHAPTER_3_BOAT } from "./chapters/chapter-3-boat";
@@ -225,10 +226,12 @@ const CHAPTERS: readonly Comic[] = [
   FINALE_EVENING,
 ];
 
-/** Each with its sheets in it: its sounds (soundscapes/), and what everybody
- *  does as they talk (acting/sheets/). */
-export const COMICS: readonly Comic[] =
-  CHAPTERS.map(withActing).map(withSounds);
+/** Each with its sheets in it: its sounds (soundscapes/), where it is read
+ *  without music (music-rests.ts), and what everybody does as they talk
+ *  (acting/sheets/). */
+export const COMICS: readonly Comic[] = CHAPTERS.map(withActing)
+  .map(withSounds)
+  .map(withMusicRests);
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);
 
