@@ -100,7 +100,10 @@ def leavings(terrain, flats, layout, kinds):
         if at[2] < flats.level + 0.01 or off < 0.2 or any(abs(x - sx) < 80 and abs(row - sy) < 80 for sx, sy in layout["stops"]):
             continue
         kind = SMALL[int(r.choice(3, p=(0.3, 0.15, 0.55)))]
-        stand(made[kind, int(r.integers(1, 4))], at, layout["rows"][int(row)][0] * float(r.uniform(0.6, 1.0)), float(r.uniform(-3, 3)), LITTLE)
+        shape, k, turn = made[kind, int(r.integers(1, 4))], layout["rows"][int(row)][0] * float(r.uniform(0.6, 1.0)), float(r.uniform(-3, 3))
+        # (Swept off the landing: there they stuck in its steps and its towers.)
+        if flats.bar.rise(at[0], at[1], 0.5) < 0.05:
+            stand(shape, at, k, turn, LITTLE)
 
 
 def islets(terrain, flats):
