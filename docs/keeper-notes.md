@@ -218,17 +218,19 @@ while the keys are up.
 
 ## The sound
 
-One recording, `sounds/story-keeper-note.m4a`, played at each note's pitch, C5
-to C6: the note a Keeper gives back in the comics (their cue `keeperNote`,
-`story/comic/cues/notes.ts`), so what you won is what you ring. It is a struck
-metal bar computed by `scripts/sounds/struck_bar.py` over a hummed voice an
-octave under it (the owner approved it, 22 Dec 2026);
-`scripts/sounds/cut-shared-notes.py` makes it, `sounds/CREDITS.md` has the
-voice's source. At the fountain it is 2.5 times as loud as in a comic
-(`OVER_THE_SONG`, `note-sounds.ts`), to ring over the Plaza's song. It is on
-the effects slider, loads as the Plaza opens with story mode on
-(`prepareNotes`; a recipe plays until it is in), and is softer the farther you
-stand from the fountain (`FADES`).
+Each key plays the note its Keeper gives back in the story's comics (the cues
+`givesDo` to `givesTi`, `story/comic/cues/keepers.ts`), so what you won is what
+you ring (the owner approved it here, 2 Jan 2027). It is a struck metal bar
+computed by `scripts/sounds/struck_bar.py` over that Keeper's own voice an
+octave under it. The eighth key is yours: the same bar at C6 over the player's
+voice (`highDo`, `cues/finale.ts`). The finale's `eighthNote` can't stand in
+for it: it has the other seven held under it for seven seconds.
+`scripts/sounds/cut-last-note.py` makes all eight; nothing in them is recorded.
+
+At the fountain a note is about twice as loud as in a comic (each key's `over`,
+`note-sounds.ts`), to ring over the Plaza's song. All are on the effects slider,
+load as the Plaza opens with story mode on (`prepareNotes`; recipes play until
+they are in), and are softer the farther you stand from the fountain (`FADES`).
 
 **The Plaza's song makes room** (`plaza/notes/song-rest.ts`). It fades down while
 your keys are open, while your party plays and you hear it (and four seconds
