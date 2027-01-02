@@ -253,6 +253,8 @@ export const ARENA_PRIVATE_LIFETIME: Record<string, Lifetime> = {
   trampled: "derived",
   /** Guards against a reflection reflecting. */
   petReflecting: "derived",
+  /** True only while overtime's drain takes its health. */
+  draining: "derived",
 };
 
 /**

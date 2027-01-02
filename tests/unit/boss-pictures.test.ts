@@ -7,7 +7,7 @@ import {
   notedHash,
 } from "../../scripts/boss-redesign/picture-inputs";
 import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
-import { INKPURR_A } from "../../apps/client/src/boss-redesign/inkpurr/design-a";
+import { INKPURR_POT } from "../../apps/client/src/boss-redesign/inkpurr-pot/design";
 import { shippedPage } from "../../apps/client/src/boss-redesign/kit/shipped";
 
 const RUN = "npx tsx scripts/boss-redesign/pictures.ts";
@@ -29,7 +29,7 @@ describe("the redesigned bosses' pictures", () => {
         CRAGMUFF_CROWNED.pieces("ascendant"),
       ],
       [CRAGMUFF_CROWNED.pictures?.story, CRAGMUFF_CROWNED.pieces("story")],
-      [INKPURR_A.picture, INKPURR_A.pieces()],
+      [INKPURR_POT.picture, INKPURR_POT.pieces()],
     ] as const;
     for (const [picture, pieces] of pages)
       expect(Object.keys(picture?.frames ?? {})).toEqual(
