@@ -12,7 +12,8 @@ the rig in a pose made for its poster; the scene round it is its own arena:
   moon on its tail.
 - Snoozaku (`somnara`): asleep over the Cloud Deck, its snore winding the clouds
   into a whirl.
-- Prismell (`prismatail`): on stage in the crystal atrium, under spotlights.
+- Prismell (`prismatail`): on stage in its glasshouse, the Sun Atrium, late sun
+  falling through the dome on its shell.
 - Lumiwick (`emberwing`): toasting its marshmallow at the crater's fire.
 - Storm Twins (`storm-twins`): Fizz flying in at Crackle, who stands in his own
   puddle, the current forking between their tips.

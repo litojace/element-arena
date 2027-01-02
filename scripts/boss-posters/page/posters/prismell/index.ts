@@ -1,10 +1,10 @@
-// Prismell: opening night. The Sun Atrium has gone dark for it, the light
-// relay's mirrors are its spotlights, and its shell throws their colors over
-// the whole hall.
+// Prismell: the star of its own glasshouse. Late sun falls through the Sun
+// Atrium's dome on its shell, the light relay's mirrors are its spotlights, and
+// the shell throws their colors over the whole hall.
 //
-// Far to near: dome and windows, columns, the far beams, the mirrors on their
-// plinths, the stage, Prismell (ball, body, far stalk, far eye, glasses, near
-// stalk, near eye, head, as its rig lays them), the curtain.
+// Far to near: dome and windows, columns and orange trees, the far beams, the
+// mirrors on their plinths, the stage, Prismell (ball, body, far stalk, far eye,
+// glasses, near stalk, near eye, head, as its rig lays them), the open doors.
 import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { glitter } from "./glitter";
 import { BEAMS, LIT, SCENE } from "./scene";
@@ -32,13 +32,13 @@ const ballOf = ({ at: [x, y, z], tall }: Stood): Vec => [
 ];
 /** A beam: where from, how wide there, and its color. */
 type Beam = [from: Vec, wide: number, color: Vec];
-const PINK: Vec = [1.0, 0.34, 0.72],
-  CYAN: Vec = [0.3, 0.86, 1.0],
+const SUN: Vec = [1.0, 0.9, 0.62],
+  ROSE: Vec = [1.0, 0.72, 0.62],
   GOLD: Vec = [1.0, 0.78, 0.34];
 /** Two fall from the dome, two come off the mirrors. */
 const beamsOf = ({ places: p }: Picture): Beam[] => [
-  [p.highLeft, 0.3, CYAN],
-  [p.highRight, 0.3, PINK],
+  [p.highLeft, 0.55, SUN],
+  [p.highRight, 0.5, ROSE],
   [mirrorAt(p.mirror0), 0.34, GOLD],
   [mirrorAt(p.mirror1), 0.34, GOLD],
 ];
@@ -54,7 +54,7 @@ const HERO: Picture = {
     highRight: [10.5, 15, 7],
     mirror0: [-7.4, 0, 5],
     mirror1: [7.0, 0, 4.4],
-    curtain: [4.1, 0, 0],
+    doors: [4.75, 0, 0],
   },
 };
 export const PRISMELL: Poster = {
@@ -73,7 +73,7 @@ export const PRISMELL: Poster = {
       uBeams: beams.map(([from, wide]) => [...from, wide]),
       uTints: beams.map(([, , color]) => color),
       uMirrors: [places.mirror0, places.mirror1],
-      uCurtain: places.curtain[0],
+      uDoors: places.doors[0],
     };
   },
   pictures: {
@@ -89,14 +89,14 @@ export const PRISMELL: Poster = {
         highRight: [7, 15, 7],
         mirror0: [-5.5, 0, 6.5],
         mirror1: [5.2, 0, 5],
-        curtain: [2.5, 0, 0],
+        doors: [2.65, 0, 0],
       },
     },
     thumb: {
       ...HERO,
       size: [320, 213],
       eye: { from: EYE, to: [0, 3.9, 0], tall: 38 },
-      places: { ...HERO.places, curtain: [7, 0, 0] },
+      places: { ...HERO.places, doors: [7, 0, 0] },
       pen: 0.45,
     },
   },
