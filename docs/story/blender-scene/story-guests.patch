@@ -34,7 +34,7 @@ index 1c680447b..f6543732b 100644
              {
                who: "duskveil",
 diff --git a/apps/client/src/story/comic/chapters/chapter-3-wick.ts b/apps/client/src/story/comic/chapters/chapter-3-wick.ts
-index 761b32e63..286e37645 100644
+index 1c99cfdf6..9cdd8ba21 100644
 --- a/apps/client/src/story/comic/chapters/chapter-3-wick.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-3-wick.ts
 @@ -121,7 +121,7 @@ export const CHAPTER_3_WICK: Comic = {
@@ -47,7 +47,7 @@ index 761b32e63..286e37645 100644
              {
                who: "you",
 diff --git a/apps/client/src/story/comic/chapters/chapter-5-dusk.ts b/apps/client/src/story/comic/chapters/chapter-5-dusk.ts
-index 0f199dacb..2777abe94 100644
+index c8912bdbd..bb2144c3c 100644
 --- a/apps/client/src/story/comic/chapters/chapter-5-dusk.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-5-dusk.ts
 @@ -79,13 +79,13 @@ const bedtime: ComicPanel = {
@@ -67,10 +67,10 @@ index 0f199dacb..2777abe94 100644
    ],
    bubbles: [
 diff --git a/apps/client/src/story/comic/chapters/chapter-7-answer.ts b/apps/client/src/story/comic/chapters/chapter-7-answer.ts
-index 380102a3b..95347ed39 100644
+index 3d5b3119e..df14b17f3 100644
 --- a/apps/client/src/story/comic/chapters/chapter-7-answer.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-7-answer.ts
-@@ -459,8 +459,8 @@ export const CHAPTER_7_ANSWER: Comic = {
+@@ -463,8 +463,8 @@ export const CHAPTER_7_ANSWER: Comic = {
            width: 1,
            ms: 5600,
            camera: {
@@ -81,7 +81,7 @@ index 380102a3b..95347ed39 100644
              ms: 5600,
            },
            actors: [
-@@ -477,7 +477,7 @@ export const CHAPTER_7_ANSWER: Comic = {
+@@ -481,7 +481,7 @@ export const CHAPTER_7_ANSWER: Comic = {
                facing: "left",
                mood: "happy",
                has: { picture: "sock-pair", x: 47, up: 19, width: 40 },
@@ -141,10 +141,10 @@ index 17b5d5cdd..7003cad24 100644
                top: 8,
                at: 3100,
 diff --git a/apps/client/src/story/comic/chapters/chapter-7-opening.ts b/apps/client/src/story/comic/chapters/chapter-7-opening.ts
-index 5702f67de..568d18872 100644
+index 44c2a47bd..ba807e677 100644
 --- a/apps/client/src/story/comic/chapters/chapter-7-opening.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-7-opening.ts
-@@ -90,8 +90,8 @@ export const CHAPTER_7_OPENING: Comic = {
+@@ -92,8 +92,8 @@ export const CHAPTER_7_OPENING: Comic = {
            ms: 5400,
            cues: [{ at: 500, cue: "static" }],
            camera: {
@@ -155,7 +155,7 @@ index 5702f67de..568d18872 100644
              ms: 5400,
            },
            actors: [
-@@ -109,7 +109,7 @@ export const CHAPTER_7_OPENING: Comic = {
+@@ -111,24 +111,24 @@ export const CHAPTER_7_OPENING: Comic = {
                facing: "left",
                mood: "happy",
                has: { picture: "sock-stuck", x: 46, up: 23, width: 26 },
@@ -164,9 +164,30 @@ index 5702f67de..568d18872 100644
              },
            ],
            bubbles: [
-@@ -184,8 +184,8 @@ export const CHAPTER_7_OPENING: Comic = {
-           width: 1,
-           ms: 7600,
+             {
+               who: "rinse",
+               line: "story.ch7.opening.thankGoodness",
+-              left: 28,
++              left: 40,
+               right: 3,
+-              top: 7,
++              top: 3,
+               at: 1000,
+             },
+             {
+               who: "rinse",
+               line: "story.ch7.opening.mindTheSocks",
+-              left: 28,
++              left: 50,
+               right: 3,
+-              top: 26,
++              top: 20,
+               at: 3300,
+             },
+           ],
+@@ -188,8 +188,8 @@ export const CHAPTER_7_OPENING: Comic = {
+           // After the gold bolt: “That's Fizz and Crackle.”
+           cues: [farThunder(4600)],
            camera: {
 -            from: { x: 1.5, y: 0, zoom: 1.06 },
 -            to: { x: 1.5, y: 0, zoom: 1.08 },
@@ -175,7 +196,7 @@ index 5702f67de..568d18872 100644
              ms: 7600,
            },
            actors: [
-@@ -202,16 +202,16 @@ export const CHAPTER_7_OPENING: Comic = {
+@@ -206,16 +206,16 @@ export const CHAPTER_7_OPENING: Comic = {
                facing: "left",
                has: { picture: "sock-stuck", x: 46, up: 23, width: 26 },
                beats: [{ at: 2600, pose: "jump" }],
@@ -196,7 +217,7 @@ index 5702f67de..568d18872 100644
                at: 800,
              },
              {
-@@ -219,7 +219,7 @@ export const CHAPTER_7_OPENING: Comic = {
+@@ -223,7 +223,7 @@ export const CHAPTER_7_OPENING: Comic = {
                line: "story.ch7.opening.oneEndEach",
                left: 42,
                right: 3,
@@ -205,7 +226,7 @@ index 5702f67de..568d18872 100644
                at: 2800,
              },
            ],
-@@ -246,15 +246,13 @@ export const CHAPTER_7_OPENING: Comic = {
+@@ -250,15 +250,13 @@ export const CHAPTER_7_OPENING: Comic = {
                facing: "left",
                mood: "focus",
                has: { picture: "sock-stuck", x: 46, up: 23, width: 26 },
@@ -223,7 +244,7 @@ index 5702f67de..568d18872 100644
              },
            ],
            bubbles: [
-@@ -292,15 +290,13 @@ export const CHAPTER_7_OPENING: Comic = {
+@@ -296,15 +294,13 @@ export const CHAPTER_7_OPENING: Comic = {
                // (The sock is no mirror image: this way round it hangs further out.)
                has: { picture: "sock-stuck", x: 51, up: 23, width: 26 },
                moods: [{ at: 4400, mood: "happy" }],
@@ -242,7 +263,7 @@ index 5702f67de..568d18872 100644
            ],
            bubbles: [
 diff --git a/apps/client/src/story/comic/chapters/finale-name.ts b/apps/client/src/story/comic/chapters/finale-name.ts
-index 0ca0ffe23..bc252ec41 100644
+index 7b476a39e..0bed77dd6 100644
 --- a/apps/client/src/story/comic/chapters/finale-name.ts
 +++ b/apps/client/src/story/comic/chapters/finale-name.ts
 @@ -223,6 +223,13 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
@@ -280,7 +301,7 @@ index 0ca0ffe23..bc252ec41 100644
              size: "loud",
              at: 5200,
 diff --git a/tests/unit/story-comic-sizes.test.ts b/tests/unit/story-comic-sizes.test.ts
-index be41ea297..7cb0a8cba 100644
+index 8ca888cbd..528d6fce8 100644
 --- a/tests/unit/story-comic-sizes.test.ts
 +++ b/tests/unit/story-comic-sizes.test.ts
 @@ -3,6 +3,7 @@
@@ -288,10 +309,10 @@ index be41ea297..7cb0a8cba 100644
  // là messed up".
  import { describe, expect, it } from "vitest";
 +import { GUESTS, isGuest } from "../../apps/client/src/story/comic/cast";
+ import { LAST_PAGE } from "../../apps/client/src/story/comic/chapters/finale-last-page";
+ import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
  import { COMICS } from "../../apps/client/src/story/comic/comics";
- import { CHARACTERS } from "@arena/shared";
- 
-@@ -24,6 +25,24 @@ const ONE_ROW = 2;
+@@ -26,6 +27,25 @@ const ONE_ROW = 2;
  /** The smallest anybody is beside the middle height of its row. */
  const LEAST = 0.75;
  
@@ -299,6 +320,7 @@ index be41ea297..7cb0a8cba 100644
 +const TALL: Record<string, string> = {
 +  "zest, ch4.roof its-dream": "as it dreams itself",
 +  "zest, ch4.roof on-the-bridge": "as it dreams itself",
++  "skye, ch4.opening deck": "Astrabun stands on its ears beside it",
 +  "skye, ch4.opening thats-skye": "you sit on the deck, it stands",
 +  "prickle, ch1.knock they-want-in": "its height holds its spear",
 +  "prickle, ch1.knockWon gate-opens": "its height holds its spear",
@@ -316,9 +338,9 @@ index be41ea297..7cb0a8cba 100644
  const isChampion = (who: string) => who === "you" || who in CHARACTERS;
  
  describe("a champion's size in the comics", () => {
-@@ -77,4 +96,33 @@ describe("a champion's size in the comics", () => {
-       [],
-     );
+@@ -94,4 +114,33 @@ describe("a champion's size in the comics", () => {
+       expect(tall(panel, "fawnfare")).toBe(tall(meets, "fawnfare"));
+     }
    });
 +
 +  // Owner, 1 Jan, on a turtle taller than you and a fawn as tall: "đoạn này
