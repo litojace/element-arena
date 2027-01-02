@@ -6,17 +6,12 @@
  * whole comic needs it.
  */
 import type Phaser from "phaser";
-import {
-  partSheetsInSteps,
-  sheetImage,
-  type SizedPart,
-} from "../../animation/part-sheet";
 import type { RigPixels } from "../../animation/rig-raster";
 import { uniquePoses, type PoseOrder } from "./comic-actors";
 import { GUESTS, isGuest } from "./cast";
 import { championRig } from "./cast/champion";
-import { championParts } from "./cast/champion-parts";
-import type { ComicRig, RigMaker } from "./cast/guest";
+import { ART_PER_RIG_UNIT, type ComicRig, type RigMaker } from "./cast/guest";
+import { PartsHeld } from "./cast/parts-held";
 import { withStars } from "./cast/seeing-stars";
 import { stonePictures, withStone } from "./cast/stone-coat";
 import { glassesPictures, withGlasses } from "./cast/sunglasses";
@@ -32,32 +27,13 @@ export const OWN_LOOK_ZOOM = 2;
 /** Depth between two figures: more than a champion rig's own tiers span. */
 export const CAST_DEPTH = 10;
 
-/** Paint the champions' `parts` from their sheets, each sheet as it loads. */
-async function paintParts(
-  parts: readonly SizedPart[],
-  pixels: RigPixels,
-  pace: Pace,
-) {
-  const sheets = await pace.all(partSheetsInSteps(parts));
-  await Promise.all(
-    sheets.map(async (sheet) => {
-      await pace.pause();
-      const image = await sheetImage(sheet);
-      for (const [key, cell] of sheet.cells) {
-        await pace.pause();
-        pixels.add(key, image, cell);
-      }
-    }),
-  );
-}
-
 export class CastArt {
   /** Every pose of the comic, once. */
   readonly poses: readonly PoseOrder[];
   /** Px a rig unit each figure is painted at (painted-size.ts). */
   readonly sizes: ReadonlyMap<string, number>;
-  /** The champions' parts already painted, by their textures' keys. */
-  private readonly parts = new Set<string>();
+  /** The champions' parts painted so far. */
+  readonly parts: PartsHeld;
   private readonly makers = new Map<string, RigMaker>();
   /** What they wear, by its picture's name. */
   private readonly worn = new Map<string, HTMLImageElement>();
@@ -65,35 +41,43 @@ export class CastArt {
   private readonly things = new Map<string, HTMLCanvasElement>();
 
   /** `orders`: all of the comic's; figures are painted at most `zoom` px a
-   *  rig unit; `guestShare`: Sharpness.guests. */
+   *  rig unit; `guestShare`: Sharpness.guests; `playedAt`: of a figure that
+   *  stands `perUnit` of its panel's height a rig unit, how much its parts,
+   *  `painted` px a rig unit, are drawn from there. */
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly pixels: RigPixels,
     orders: readonly PoseOrder[],
     zoom: number,
     private readonly guestShare: number,
+    playedAt: (perUnit: number, painted: number) => number,
   ) {
-    this.poses = uniquePoses(orders);
-    this.sizes = paintedSizes(orders, zoom);
+    const poses = (this.poses = uniquePoses(orders));
+    const sizes = (this.sizes = paintedSizes(orders, zoom));
+    this.parts = new PartsHeld(pixels, {
+      orders,
+      poses,
+      sizes,
+      ownLookSize: OWN_LOOK_ZOOM,
+      playedAt: (who, perUnit) =>
+        playedAt(perUnit, sizes.get(who)! * ART_PER_RIG_UNIT),
+    });
   }
 
-  /** Load what the poses `seen` are drawn with, but for what is here. */
-  async load(seen: readonly PoseOrder[], pace: Pace) {
-    await Promise.all([
-      this.loadParts(seen, pace),
+  /** The poses `seen`, some at a time, each time with what they are drawn
+   *  with here (cast/parts-held.ts). */
+  async *loaded(seen: readonly PoseOrder[], pace: Pace) {
+    const others = Promise.all([
       this.loadGuests(seen, pace),
       this.loadWorn(seen),
       this.loadThings(seen),
     ]);
-  }
-
-  private async loadParts(seen: readonly PoseOrder[], pace: Pace) {
-    const { poses, sizes, parts } = this;
-    const whole = { poses, sizes, ownLookSize: OWN_LOOK_ZOOM };
-    const all = await championParts(seen, whole, pace);
-    const missing = all.filter(({ asset }) => !parts.has(asset.key));
-    await paintParts(missing, this.pixels, pace);
-    for (const { asset } of missing) parts.add(asset.key);
+    // (Awaited below, once the first parts are here: it may fail before.)
+    others.catch(() => undefined);
+    for await (const some of this.parts.loaded(seen, pace)) {
+      await others;
+      yield some;
+    }
   }
 
   /** (With all the comic shows of each: a guest is painted once.) */

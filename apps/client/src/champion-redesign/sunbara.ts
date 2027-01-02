@@ -548,6 +548,7 @@ export const sunbaraRedesign: Redesign = {
           sleeve,
           shoulder: { front: [134, 124], side: [109, 127] },
           size: 1.12,
+          across: ctx.across,
         }),
       );
     return { layers, defs: k.take() };

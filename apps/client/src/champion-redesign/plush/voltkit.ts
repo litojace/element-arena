@@ -330,6 +330,7 @@ export const voltkitPolished: Redesign = {
     arms,
     sleeve,
     sleeveless,
+    across,
     nearEarInFront,
     skin,
   }) {
@@ -365,6 +366,7 @@ export const voltkitPolished: Redesign = {
             pad: t.cream,
             sleeve,
             sleeveless,
+            across,
             tucked: true,
           })),
         tail: tail(k, t, back),

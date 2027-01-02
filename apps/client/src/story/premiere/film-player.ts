@@ -115,6 +115,8 @@ export async function makeFilm(
       node.classList.toggle("is-playing", n === i);
       if (n !== i) node.classList.remove("is-live", "is-rigged");
     });
+    // (The one before may still be fading out.)
+    stage.doneWith(i - 2);
     const { node } = nodes[i];
     if (ease.atCut()) stage.drawNextAt(EASED_FILM_SHARPNESS);
     node.classList.toggle(

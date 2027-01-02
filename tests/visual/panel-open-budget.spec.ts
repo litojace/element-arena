@@ -263,6 +263,8 @@ function instrument() {
   const c = ((window as any).__count = {
     on: false,
     asks: [] as string[],
+    /** Asked since the server last said records changed. */
+    sinceChange: [] as string[],
     nodes: 0,
     late: 0,
     reads: 0,
@@ -377,14 +379,32 @@ const watchRequests = (page: Page) =>
         location.href,
       );
       if (
-        c.on &&
         url.pathname.startsWith("/api/") &&
         (init?.method ?? "GET") === "GET"
-      )
-        c.asks.push(url.pathname);
+      ) {
+        c.sinceChange.push(url.pathname);
+        if (c.on) c.asks.push(url.pathname);
+      }
       return f(input, init);
     };
   });
+
+/** The server says the player's records changed. */
+const recordsChange = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as any;
+    w.__count.sinceChange = [];
+    w.__sock.fire("economy-changed");
+  });
+/** Whether the page has asked for one of `paths` since. */
+const askedSinceChange = (page: Page, paths: string[]) =>
+  page.evaluate(
+    (paths) =>
+      ((window as any).__count.sinceChange as string[]).some((path) =>
+        paths.includes(path),
+      ),
+    paths,
+  );
 
 /** A layout in the browser's trace: with a script's stack, it was forced. */
 interface LayoutEvent {
@@ -506,13 +526,16 @@ async function measure(
   const probe = await page.evaluate(PROBE);
   await quiet(page);
   // The server says records changed just before this open, not before the
-  // wait: the Lobby's own friends check could ask again meanwhile, and the
-  // open then showed that fresh copy without asking ("friends: asks for
-  // /api/friends after a change", when the wait took a few seconds).
-  if (o.changed)
-    await page.evaluate(() => (window as any).__sock.fire("economy-changed"));
-  // A second of the page as it is, for its steady frame (below).
-  await page.waitForTimeout(1000);
+  // wait. Then a second of the page as it is, for its steady frame (below).
+  // The Lobby's own friends check, once a minute, may ask in that second: the
+  // open then shows that fresh copy and rightly asks nothing, so the records
+  // change once more. (Friends is measured about a minute in: one run in
+  // three, 2 Jan 2027.)
+  for (let tries = 0; tries < 3; tries++) {
+    if (o.changed) await recordsChange(page);
+    await page.waitForTimeout(1000);
+    if (!o.changed || !(await askedSinceChange(page, panel.asks))) break;
+  }
   await page.evaluate(() => {
     const c = (window as any).__count;
     Object.assign(c, {

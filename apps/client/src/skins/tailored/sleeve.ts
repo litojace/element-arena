@@ -10,7 +10,15 @@ import {
 import type { Spine } from "../../champion-redesign/plush/materials";
 import type { RestingArm } from "../../champion-redesign/plush/arm-rest";
 import { clothFill, type Fabric } from "./fabric";
-import { along, armhole, outOfBodice, type Sewn, type Sides } from "./armhole";
+import {
+  along,
+  armhole,
+  comesOut,
+  outOfBodice,
+  showsShoulder,
+  type Sewn,
+  type Sides,
+} from "./armhole";
 import { shoulderCloth } from "./bodice";
 import { fading, fold, headShade } from "./folds";
 import type { Kit, TailoredLayer } from "./types";
@@ -86,14 +94,13 @@ function sleeve(
   );
   const inner = innerSide(spots),
     // A raised arm is straight: its outer side is the one away from the body.
-    outer: Side =
-      sewn === "shoulder"
-        ? spots[0].x < BODY_MIDDLE
-          ? 1
-          : -1
-        : inner === 1
-          ? -1
-          : 1,
+    outer: Side = showsShoulder(sewn)
+      ? spots[0].x < BODY_MIDDLE
+        ? 1
+        : -1
+      : inner === 1
+        ? -1
+        : 1,
     lit = litSide(spots),
     end = spots[PLACES - 1];
   const edge = (way: Side) => spots.map((spot) => beside(spot, way));
@@ -200,7 +207,7 @@ function sleeve(
   return (
     // The shade the sleeve throws on the paw.
     line(shade, fabric.deep, 3.4, 0.4) +
-    (sewn === "under" ? cloth : outOfBodice(k, name, cloth, sewn, placeAt)) +
+    (comesOut(sewn) ? outOfBodice(k, name, cloth, sewn, placeAt) : cloth) +
     edged(round(inked)) +
     ends
   );
@@ -255,6 +262,8 @@ const stretched = (longer: number): Spine =>
     y + (i < 2 ? 0 : i === 2 ? longer / 2 : longer),
     half,
   ]);
+/** The `reach` of a sleeve that covers its arm's shoulder and no more. */
+export const ON_SHOULDER = 4;
 /**
  * That arm where the champion holds it: turned by `turn` degrees at `at`, or
  * mirrored. `reach`: how much further back its sleeve begins, to lie on the
