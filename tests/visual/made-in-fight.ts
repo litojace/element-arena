@@ -23,8 +23,10 @@ export const label = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(key);
 /** Marks what was made, or fetched whole, between two Spire floors (no fight
  * on). */
 export const BETWEEN = " (between floors)";
-/** The dev server's own files, never the game's. */
-export const ownFile = (url: string) => !/\/@vite\/|\/__/.test(url);
+/** Not the dev server's own files, nor the tab's icon (index.html), which
+ *  the browser fetches whenever it likes. */
+export const ownFile = (url: string) =>
+  !/\/@vite\/|\/__|\/icons\/arena-192\.png$/.test(url);
 
 /**
  * Before the page opens: count what is made while the game's page says
@@ -103,6 +105,31 @@ export async function instrument(page: Page, game = "__perfGame") {
  */
 export const cacheAsPlayersHave = (page: Page) =>
   page.unrouteAll({ behavior: "wait" });
+
+/**
+ * A new renderer looks at every fighter's art 0.7 s and 3 s after it is
+ * made, one fighter a frame, reading a 16 px copy of each layer back
+ * (rig-health.ts: a fighter drawn as nothing is found and loaded again).
+ * In a match both looks are over before the fight: the renderer is made
+ * for the briefing, and after "I'm ready" comes a 3 s countdown. Here the
+ * fight starts the moment the loading screen lets go, so after a quick
+ * load the second look fell in it: 16 and 8 read-backs of 16x16 from
+ * sourceLooksBlank on CI once the loading itself was quick (10 Dec), and
+ * the same when a look is asked for just before the fight. So the fight
+ * starts once they are over, as it does in a match.
+ */
+export async function artLooksOver(page: Page) {
+  await page.waitForFunction(
+    () => {
+      const scene = (window as any).__perfGame?.scene.getScene("arena");
+      return (
+        !!scene && scene.artChecks.length === 0 && scene.artQueue.length === 0
+      );
+    },
+    null,
+    { timeout: 30_000 },
+  );
+}
 
 /** From here on everything made counts, until `__live` is false. */
 export const countTextures = (page: Page, game = "__perfGame") =>

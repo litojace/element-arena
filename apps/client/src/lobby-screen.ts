@@ -354,6 +354,8 @@ export interface LobbyPartyMember {
 }
 export interface LobbyView {
   character: CharacterId;
+  /** No stepping through the roster yet (the training match is due). */
+  oneFighter?: boolean;
   /**
    * Your party's leader when it isn't you: they stand in the middle, as on
    * every member's screen, and you stand beside them (a `you` seat).
@@ -1539,9 +1541,10 @@ ${goldenTagMarkup()}
       for (const step of Array.from(
         layer.querySelectorAll<HTMLButtonElement>(".lobby-step"),
       )) {
-        step.classList.toggle("is-waiting", !!host);
-        step.disabled = !!host;
-        if (host) step.setAttribute("aria-hidden", "true");
+        const still = !!host || !!view.oneFighter;
+        step.classList.toggle("is-waiting", still);
+        step.disabled = still;
+        if (still) step.setAttribute("aria-hidden", "true");
         else step.removeAttribute("aria-hidden");
       }
       // The leader's name takes the element pill's place (same height, so
