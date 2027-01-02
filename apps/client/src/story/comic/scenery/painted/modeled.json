@@ -1047,7 +1047,7 @@
     ]
   },
   "hollow": {
-    "inputs": "6283bfeed9cf73d9b64f00b3f9111a34c135fc57ae78938002adfc5134ebb6d2",
+    "inputs": "8733f6679aedaf5acd9722353057fabdf4809825ff32882ab69f840e3fd7963a",
     "scripts": [
       "scripts/comic-blender/canyon/walls.py",
       "scripts/comic-blender/hollow/__init__.py",
@@ -1056,8 +1056,11 @@
       "scripts/comic-blender/hollow/far.py",
       "scripts/comic-blender/hollow/mid.py",
       "scripts/comic-blender/hollow/pictures.py",
+      "scripts/comic-blender/hollow/stone.py",
       "scripts/comic-blender/hollow/views.py",
-      "scripts/comic-blender/trails_end/air.py"
+      "scripts/comic-blender/trails_end/air.py",
+      "scripts/court-blender/crystal_hollow/crystals.py",
+      "scripts/court-blender/crystal_hollow/palette.py"
     ],
     "pictures": [
       "hollow-far",
