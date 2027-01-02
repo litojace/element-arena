@@ -58,8 +58,11 @@ export const GOGGLES_LINES = {
     side: "M88 65.6Q112 66.6 138 79L139.5 89Q113 77 88 75Z",
     round: SKULL,
   },
+  /** (Its end stays at the head's edge while the goggle comes over to that;
+   *  from the side what is left of it is behind the far cup.) */
   farStrap: {
     front: "M62 72Q69 69 77 66.6L77 75.4Q67.5 77.7 59 81Z",
+    side: "M64 70Q64.5 69 66 67.5L62 74Q61.5 75 61 76Z",
     round: SKULL,
   },
   /** (From the side the near cup covers it.) */
@@ -80,8 +83,12 @@ export const LOOPS = {
     front: { at: [127.6, 72.2], size: [5, 11.6], lean: 17 },
     side: { at: [91, 70.4], size: [5.4, 12], lean: 3 },
   },
-  far: { front: { at: [72.4, 72.2], size: [5, 11.6], lean: -17 } },
-} as const satisfies Record<string, { front: Loop; side?: Loop }>;
+  /** (From the side behind the far cup, edge on.) */
+  far: {
+    front: { at: [72.4, 72.2], size: [5, 11.6], lean: -17 },
+    side: { at: [64, 70.5], size: [1.5, 9], lean: 0 },
+  },
+} as const satisfies Record<string, { front: Loop; side: Loop }>;
 
 const { front, near, far } = VOLTKIT_CUPS;
 const CUPS = {
@@ -159,41 +166,28 @@ function drawCup(c: Pen, look: Look, which: keyof typeof CUPS) {
   c.fillStyle = along(c, [-4 * light, -7, 4 * light, 7], GLASS);
   c.fill(pane);
   drawInk(c, pane, INK, WIDE.glass);
-  c.scale(light, 1);
+  const glints = new Path2D();
+  glints.addPath(new Path2D(glint), { a: light });
   c.globalAlpha = 0.9;
-  drawInk(
-    c,
-    new Path2D(glint),
-    "#fff",
-    Math.min(2.2, glass[0] * 0.38) * OUTLINE_WEIGHT,
-  );
+  drawInk(c, glints, "#fff", Math.min(2.2, glass[0] * 0.38) * OUTLINE_WEIGHT);
   c.globalAlpha = 1;
   c.restore();
 }
 
-/** A strap's end this much narrower than it is from the front lies along the
- *  head's edge: only ink would be left of it. */
-const EDGE_ON = 0.3;
 function drawStrap(c: Pen, look: Look, which: keyof typeof LOOPS) {
   const { k } = look,
-    turned: { front: Loop; side?: Loop } = LOOPS[which],
-    { front: a, side: b } = turned,
+    { front: a, side: b } = LOOPS[which],
     strap = pathOf(GOGGLES_LINES[`${which}Strap`], k),
-    x = goesRound(a.at[0], b?.at[0], SKULL, k),
-    across = (at: number) => Math.sqrt(1 - ((at - 100) / SKULL) ** 2),
-    left = b ? 1 : across(x) / across(a.at[0]);
-  if (left < EDGE_ON) return;
+    [w, h] = pairBetween(a.size, b.size, k),
+    light = leaning(look, 1, 1),
+    loop = new Path2D();
   c.fillStyle = along(c, [0, 60, 0, 84], BLUE);
   c.fill(strap);
   drawInk(c, strap, INK);
-  const [w, h] = pairBetween(a.size, (b ?? a).size, k),
-    light = leaning(look, 1, 1),
-    loop = new Path2D();
   c.save();
-  c.translate(x, mix(a.at[1], (b ?? a).at[1], k));
-  c.rotate(radians(mix(a.lean, (b ?? a).lean, k)));
-  c.scale(left, 1);
-  loop.roundRect(-w / 2, -h / 2, w, h, 1.6);
+  c.translate(goesRound(a.at[0], b.at[0], SKULL, k), mix(a.at[1], b.at[1], k));
+  c.rotate(radians(mix(a.lean, b.lean, k)));
+  loop.roundRect(-w / 2, -h / 2, w, h, Math.min(1.6, w / 2));
   c.fillStyle = along(
     c,
     [(-w / 2) * light, -h / 2, (w / 2) * light, h / 2],

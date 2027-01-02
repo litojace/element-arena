@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 import { VOLTKIT_CUPS } from "../../apps/client/src/champion-redesign/plush/voltkit-goggles";
 
+import { lineBetween } from "../../scripts/series/engine/turn-round";
+
 vi.stubGlobal("Path2D", class {});
 const { cupBetween, GOGGLES_LINES, LOOPS } =
   await import("../../scripts/series/props/round-goggles");
@@ -38,6 +40,16 @@ describe("Voltkit's goggles as its head turns round", () => {
         `<g transform="translate(${loop.at.join(" ")}) rotate(${loop.lean})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"`,
       );
     }
+  });
+  it("no end of the strap leaves the head as it turns", () => {
+    // As far out as the head is at that height.
+    const within = (d: string) =>
+      [...d.matchAll(/([\d.]+) ([\d.]+)/g)].every(
+        ([, x]) => Number(x) >= 58.9 && Number(x) <= 141.1,
+      );
+    for (let k = 0; k <= 1; k += 0.05)
+      for (const line of [GOGGLES_LINES.farStrap, GOGGLES_LINES.nearStrap])
+        expect(within(lineBetween(line, k)), `${k} of the way`).toBe(true);
   });
   it("the cups begin and end as the game's", () => {
     const close = (cup: object, own: object) =>
