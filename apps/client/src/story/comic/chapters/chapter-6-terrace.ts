@@ -377,6 +377,8 @@ export const CHAPTER_6_TERRACE: Comic = {
               facing: "right",
               mood: "focus",
               beats: [{ at: 6000, pose: "skill1" }],
+              gaze: "up-right",
+              headLean: -5,
               spot: { x: 14, bottom: 13, height: 36 },
             },
             {
@@ -384,6 +386,8 @@ export const CHAPTER_6_TERRACE: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
+              gaze: "up-right",
+              headLean: -10,
               spot: { x: 40, bottom: 13, height: 34 },
             },
             {
@@ -391,6 +395,8 @@ export const CHAPTER_6_TERRACE: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
+              gaze: "up-left",
+              headLean: 10,
               spot: { x: 88, bottom: 13, height: 35 },
             },
           ],

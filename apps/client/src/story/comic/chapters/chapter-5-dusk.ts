@@ -186,6 +186,7 @@ const iveGotYou: ComicPanel = {
       who: "waltz",
       pose: "idle",
       facing: "left",
+      gaze: "down-left",
       layer: "mid",
       noShadow: "behind a thing",
       on: "the hammock",
@@ -196,6 +197,8 @@ const iveGotYou: ComicPanel = {
       pose: "idle",
       facing: "right",
       mood: "happy",
+      gaze: "up-right",
+      headLean: -8,
       layer: "mid",
       spot: {
         x: inFrame(NIGHT_LIGHT.x),
