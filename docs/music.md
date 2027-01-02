@@ -104,7 +104,7 @@ The story's film ([story-introduction.md](story-introduction.md)) has one song o
 
 **Its loudness is led along one curve** (owner: "làm những lúc chuyển to nhỏ mượt hơn", "m check coi là nhạc nền âm lượng đều chưa"). By itself the piece swells and thins. The script measures that over 3 s (BS.1770), takes it out, and lays one slow curve on: even from the start, a little softer under the seven Keepers, and 3.7 LU up as you walk off. It comes in over 2.5 s, goes in 1.5 s before the wrong note and comes back over 2.5 s. Measured in the film: −51 to −46 LUFS over 1.5 s, with the voices and notes 8 to 19 dB over it.
 
-The film's times stand in the script (`WRONG`, `BACK`, `LENGTH`), and `tests/unit/premiere-song.test.ts` holds them to `premiere/timing.ts` and to the file's length. It is for this game only and isn't licensed for reuse, like the five ElevenLabs songs above.
+The film's times stand in the script (`WRONG`, `BACK`, `LENGTH`), and `tests/unit/premiere-song.test.ts` holds them to `premiere/timing.ts` and to the file's length. License: as the five ElevenLabs songs', above (the same account and Starter plan). It is for this game only and isn't licensed for reuse.
 
 ### Before the first tap
 
