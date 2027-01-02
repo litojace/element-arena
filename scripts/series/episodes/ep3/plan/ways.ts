@@ -44,6 +44,8 @@ export const WAYS: readonly MeantWay[] = [
   way("6", "pyranda", "faces", "voltkit"),
   way("7", "pyranda", "looks", "stairs"),
   way("7", "pyranda", "looks", "voltkit"),
+  // (Out of the door's way, on to where they are going.)
+  way("7", "pyranda", "faces", "iron door"),
   way("7", "voltkit", "faces", "stairs"),
   way("7", "voltkit", "goes", "stairs"),
   way("8", "pyranda", "faces", "voltkit"),
