@@ -44,6 +44,11 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.finale-hug": "Cragmuff và Fawnfare: Ôm cái nào",
   "storystickers.face.finale-hic": "Fawnfare: Hức",
   "storystickers.face.finale-bump": "Fawnfare: Tới luôn!",
+  "storystickers.face.medal-smug": "Huy chương vàng: Biết mà",
+  "storystickers.face.medal-tears":
+    "Huy chương thép: Ai khóc đâu, bạn khóc thì có",
+  "storystickers.face.medal-wow": "Huy chương sao: Ố ồ!",
+  "storystickers.face.medal-tried": "Huy chương gỗ: Thôi, cũng ráng rồi",
   "storystickers.pack.stickers-c1": "Sticker Len Đá",
   "storystickers.pack.stickers-c1.text":
     "Bốn gương mặt từ truyện chương 1, dùng khi chat, trong trận và ở Plaza. Tiếng hừ tặng kèm",
@@ -68,5 +73,8 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.pack.stickers-finale": "Sticker Nốt Cao",
   "storystickers.pack.stickers-finale.text":
     "Bốn gương mặt từ truyện Đoạn Kết, dùng khi chat, trong trận và ở Plaza. Bạn biết là ai rồi đó. Đừng kể trước cho ai nha",
+  "storystickers.pack.stickers-medal-moods": "Huy Chương Lắm Trò",
+  "storystickers.pack.stickers-medal-moods.text":
+    "Bốn tấm huy chương nhiều cảm xúc, dùng khi chat, trong trận và ở Plaza. Em bằng gỗ đã cố hết sức rồi. Đủ 55 huy chương là của bạn",
 };
 export default lines;

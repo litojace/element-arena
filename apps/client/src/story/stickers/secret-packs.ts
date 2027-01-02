@@ -13,7 +13,7 @@ import {
 import { chapterFinished } from "../finished-chapters";
 
 export const packShown = (pack: StickerPack) =>
-  !pack.secret || chapterFinished(pack.chapter);
+  !pack.secret || (!!pack.chapter && chapterFinished(pack.chapter));
 
 /** Whether this player may see this sticker; an unknown id hides nothing. */
 export function stickerShown(id: string) {

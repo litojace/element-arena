@@ -146,6 +146,7 @@ on conflict (name) do nothing;
 -- items:begin (written by the same script)
 insert into public.arena_shop_items(id, kind, slot, name, rarity, collection, price, active) values
   ('trophy-shelf-frame', 'look', 'frame', 'Trophy Shelf frame', 'rare', null, 0, false),
+  ('stickers-medal-moods', 'look', null, 'Medal Moods', 'rare', null, 0, false),
   ('winners-podium-entrance', 'look', 'entrance', 'Winners'' Podium', 'epic', null, 0, false),
   ('champions-belt-aura', 'look', 'aura', 'Champion''s Belt aura', 'legendary', null, 0, false),
   ('museum-piece-frame', 'look', 'frame', 'Museum Piece frame', 'legendary', null, 0, false),

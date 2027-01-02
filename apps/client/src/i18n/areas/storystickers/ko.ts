@@ -43,6 +43,10 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.finale-hug": "Cragmuff와 Fawnfare: 꼬옥",
   "storystickers.face.finale-hic": "Fawnfare: 딸꾹",
   "storystickers.face.finale-bump": "Fawnfare: 덤벼",
+  "storystickers.face.medal-smug": "금메달: 나도 알아",
+  "storystickers.face.medal-tears": "강철 메달: 안 울거든, 네가 울거든",
+  "storystickers.face.medal-wow": "별 메달: 우와!",
+  "storystickers.face.medal-tried": "나무 메달: 뭐, 노력은 했어",
   "storystickers.pack.stickers-c1": "돌양털 스티커",
   "storystickers.pack.stickers-c1.text":
     "1장 만화 속 표정 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 흥은 공짜",
@@ -67,5 +71,8 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.pack.stickers-finale": "높은음 스티커",
   "storystickers.pack.stickers-finale.text":
     "최종장 만화 속 표정 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 누군지 알죠? 쉿",
+  "storystickers.pack.stickers-medal-moods": "메달의 기분",
+  "storystickers.pack.stickers-medal-moods.text":
+    "할 말 많은 메달 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 나무 메달도 최선을 다했어요. 메달 55개를 모으면 받아요",
 };
 export default lines;

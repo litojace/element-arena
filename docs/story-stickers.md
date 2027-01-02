@@ -11,16 +11,25 @@ anyone without a pack.
 `packages/shared/src/stickers.ts` holds them all. A chapter's pack is one
 reward-only item, given with its first star chest (6 stars).
 
-| Pack              | Chapter       | Stickers (stand-in emote)                                                                         |
-| ----------------- | ------------- | ------------------------------------------------------------------------------------------------- |
-| `stickers-c1`     | 1, Earth      | Cragmuff hmph 😎, Terradon nap time 😂, Wombolder hello 👋, Wombolder dizzy 👏                    |
-| `stickers-c2`     | 2, Water, Ice | Tidefin awkward 😂, Tidelotl as expected 😎, Glacelle oops 😂, Tidelotl don't go ❤️               |
-| `stickers-c3`     | 3, Shadow     | Duskveil boo 👋, Inkpurr guess which 😎, Shadopus I'm not here 😎, Duskveil NOT cute 🔥           |
-| `stickers-c4`     | 4, Psychic    | Snoozaku yawn 😎, Astrabun mochi ❤️, Mystowl what?! 😂, Astrabun help 😂                          |
-| `stickers-c5`     | 5, Light      | Lumoth ooh, shiny ❤️, Sunbara not worried 😎, Halcyra iconic 👏, Prismell no photos 😂            |
-| `stickers-c6`     | 6, Fire       | Lumiwick HAH 😂, Pyranda sorry, sorry ❤️, Cindrake I look good 😎, Pyranda I was brave 👏         |
-| `stickers-c7`     | 7, Electric   | Voltkit go, go, go 🔥, Coilemur and Voltkit stuck ❤️, Crackle sigh 😎, Coilemur's sock 😂         |
-| `stickers-finale` | the finale    | Fawnfare's high DO 👏, Cragmuff and Fawnfare hugging ❤️, Fawnfare hic 😂, Fawnfare bring it on 🔥 |
+| Pack                   | Chapter        | Stickers (stand-in emote)                                                                         |
+| ---------------------- | -------------- | ------------------------------------------------------------------------------------------------- |
+| `stickers-c1`          | 1, Earth       | Cragmuff hmph 😎, Terradon nap time 😂, Wombolder hello 👋, Wombolder dizzy 👏                    |
+| `stickers-c2`          | 2, Water, Ice  | Tidefin awkward 😂, Tidelotl as expected 😎, Glacelle oops 😂, Tidelotl don't go ❤️               |
+| `stickers-c3`          | 3, Shadow      | Duskveil boo 👋, Inkpurr guess which 😎, Shadopus I'm not here 😎, Duskveil NOT cute 🔥           |
+| `stickers-c4`          | 4, Psychic     | Snoozaku yawn 😎, Astrabun mochi ❤️, Mystowl what?! 😂, Astrabun help 😂                          |
+| `stickers-c5`          | 5, Light       | Lumoth ooh, shiny ❤️, Sunbara not worried 😎, Halcyra iconic 👏, Prismell no photos 😂            |
+| `stickers-c6`          | 6, Fire        | Lumiwick HAH 😂, Pyranda sorry, sorry ❤️, Cindrake I look good 😎, Pyranda I was brave 👏         |
+| `stickers-c7`          | 7, Electric    | Voltkit go, go, go 🔥, Coilemur and Voltkit stuck ❤️, Crackle sigh 😎, Coilemur's sock 😂         |
+| `stickers-finale`      | the finale     | Fawnfare's high DO 👏, Cragmuff and Fawnfare hugging ❤️, Fawnfare hic 😂, Fawnfare bring it on 🔥 |
+| `stickers-medal-moods` | an achievement | Gold medal: I know 😎, steel medal: happy tears ❤️, star medal: whoa 👏, wooden medal: I tried 😂 |
+
+Medal Moods comes from no chapter: an achievement milestone (55 medals)
+gives it, so it has no `chapter` in `stickers.ts` and its name stands alone
+(`achievements/items.ts`). It is drawn in `art-medal-moods.ts`: four of the
+achievements' medals (`medal-bodies.ts`), each with a mood
+(`medal-faces.ts`). Its pictures and words sit with the story's, so an app
+built without the story (`build-tools/story-cut.ts`) shows its stand-ins
+instead: 2.0 carries both.
 
 A sticker is a face that says something you would really send mid-match,
 kind and never rude. Faces need no words; the names above are only read out

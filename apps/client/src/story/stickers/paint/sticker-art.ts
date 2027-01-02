@@ -1,12 +1,13 @@
 /**
  * What each sticker shows (docs/story-stickers.md): one face from its
- * chapter's comic, close enough to read in a chat bubble, with the comic's
+ * chapter's comic (or an achievements' medal, art-medal-moods.ts), close enough to read in a chat bubble, with the comic's
  * marks round it. Drawn in a STICKER_SIZE square; die-cut.ts adds the rim.
  * A new chapter's stickers are entries here and in the shared catalogue.
  */
 import type { CharacterId } from "@arena/shared";
 import { creatureSvgRenderer, type Mood } from "../../../creature-design";
 import { LATER_STICKER_ART } from "./art-chapters-5-7";
+import { MEDAL_STICKER_ART } from "./art-medal-moods";
 import {
   championFigures,
   figureWithout,
@@ -204,6 +205,9 @@ export const STICKER_ART: Record<string, StickerArt> = {
   },
 
   ...LATER_STICKER_ART,
+
+  /* ---- The achievements' medals ---- */
+  ...MEDAL_STICKER_ART,
 
   /* ---- The finale: Fawnfare (only for who finished it: `secret`) ---- */
   "finale-note": {

@@ -31,7 +31,9 @@ export const ACHIEVEMENT_ITEMS: readonly AchievementItem[] = [
   item("trophy-shelf-frame", "frame", "rare", "Trophy Shelf frame", {
     drawn: true,
   }),
-  item("stickers-medal-moods", "stickers", "rare", "Medal Moods"),
+  item("stickers-medal-moods", "stickers", "rare", "Medal Moods", {
+    drawn: true,
+  }),
   item("winners-podium-entrance", "entrance", "epic", "Winners' Podium", {
     drawn: true,
   }),
