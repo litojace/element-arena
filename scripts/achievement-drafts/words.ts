@@ -1,9 +1,13 @@
-import type { AchievementSection } from "../../packages/shared/src/achievements/types";
+import type {
+  AchievementCard,
+  AchievementSection,
+} from "../../packages/shared/src/achievements/types";
+import { moreWords } from "./words-more";
 
 /**
  * The drafts' words: English, Vietnamese and Spanish (the longest two are
  * what the layouts are judged in). In the game they go through t() with all
- * six languages; the milestones' titles have all six here.
+ * six languages; the titles are there already (i18n/areas/shop).
  */
 export type DraftLang = "en" | "vi" | "es";
 type Line = Record<DraftLang, string>;
@@ -37,6 +41,18 @@ export const UI = {
     "Thêm: lên đỉnh tháp, và một mình hạ cả 7 boss không gục",
     "Además: la cima de la Torre y los 7 jefes en solitario sin caer",
   ),
+  titles: line("Titles", "Danh hiệu", "Títulos"),
+  tier: line("By tier", "Theo bậc", "Por rareza"),
+  kind: line("By kind", "Theo loại", "Por tipo"),
+  secrets: line("Secrets", "Bí mật", "Secretos"),
+  secretNote: line(
+    "Found by playing, never by trying too hard. Each one tells only a hint",
+    "Cứ chơi là gặp. Mỗi món chỉ hé một câu gợi ý",
+    "Aparecen jugando. Cada uno solo da una pista",
+  ),
+  finish: line("Finish this section", "Xong cả khu này", "Completa la sección"),
+  unfold: line("Open", "Mở", "Abrir"),
+  fold: line("Close", "Gọn lại", "Cerrar"),
   done: line("Done", "Xong", "Hecho"),
   title: line("Title", "Danh hiệu", "Título"),
   look: line("A look", "Đồ diện", "Un look"),
@@ -51,6 +67,7 @@ export const UI = {
 export const SECTIONS: Record<AchievementSection, Line> = {
   "first-steps": line("First steps", "Khởi động", "Primeros pasos"),
   battle: line("Battle", "Đấu trường", "Combate"),
+  courts: line("Courts", "Sân đấu", "Arenas"),
   champions: line("Champions", "Tướng", "Luchadores"),
   raids: line("Raids", "Raid", "Raids"),
   spire: line("The Spire", "Tháp", "La Torre"),
@@ -396,47 +413,6 @@ export const CARDS: Record<string, [Line, Line]> = {
 };
 
 /** The milestones' titles, in the game's six languages. */
-export const MILESTONE_TITLES: Record<
-  string,
-  Record<"vi" | "es" | "zh-Hans" | "ja" | "ko", string>
-> = {
-  "Shelf Starter": {
-    vi: "Mới Mở Hàng",
-    es: "Estrenando vitrina",
-    "zh-Hans": "开张大吉",
-    ja: "メダル棚デビュー",
-    ko: "진열장 개시",
-  },
-  "Medal Magnet": {
-    vi: "Nam Châm Huy Chương",
-    es: "Imán de medallas",
-    "zh-Hans": "奖牌磁铁",
-    ja: "メダル磁石",
-    ko: "메달 자석",
-  },
-  Overachiever: {
-    vi: "Con Nhà Người Ta",
-    es: "Matrícula de honor",
-    "zh-Hans": "别人家的孩子",
-    ja: "やりこみの鬼",
-    ko: "모범생 그 자체",
-  },
-  "Main Character": {
-    vi: "Nhân Vật Chính",
-    es: "Prota total",
-    "zh-Hans": "主角光环",
-    ja: "主人公補正",
-    ko: "주인공 버프",
-  },
-  "Nothing Left to Prove": {
-    vi: "Hết Gì Để Chứng Minh",
-    es: "Nada que demostrar",
-    "zh-Hans": "没什么好证明的了",
-    ja: "もう証明いらず",
-    ko: "더 증명할 게 없음",
-  },
-};
-
 /** The milestones' things to wear (ideas, to be drawn in phase 2). */
 export const GIFT_ITEMS: Record<string, Line> = {
   "trophy-shelf-frame": line(
@@ -459,4 +435,108 @@ export const GIFT_ITEMS: Record<string, Line> = {
     "Màn ăn mừng Tượng Vàng",
     "Victoria Estatua de oro",
   ),
+  "stickers-medal-moods": line(
+    "Medal Moods stickers",
+    "Nhãn dán Tâm Trạng Huy Chương",
+    "Stickers Medallas con humor",
+  ),
+  "pet-quillpup-parade-day": line(
+    "Parade Day pet look",
+    "Đồ thú cưng Ngày Diễu Hành",
+    "Look de mascota Día de desfile",
+  ),
+  "museum-piece-frame": line(
+    "Museum Piece frame",
+    "Khung Hiện Vật Bảo Tàng",
+    "Marco Pieza de museo",
+  ),
+  "packed-bag-frame": line(
+    "Packed Bag frame",
+    "Khung Balô Gói Ghém",
+    "Marco Mochila lista",
+  ),
+  "undisputed-frame": line(
+    "Undisputed frame",
+    "Khung Khỏi Bàn Cãi",
+    "Marco Indiscutible",
+  ),
+  "eight-courts-frame": line(
+    "Eight Courts frame",
+    "Khung Tám Sân",
+    "Marco Ocho arenas",
+  ),
+  "whole-crew-frame": line(
+    "Whole Crew frame",
+    "Khung Đủ Mặt Anh Em",
+    "Marco La pandilla",
+  ),
+  "seven-bosses-frame": line(
+    "Seven Bosses frame",
+    "Khung Bảy Trùm",
+    "Marco Siete jefes",
+  ),
+  "above-the-clouds-frame": line(
+    "Above the Clouds frame",
+    "Khung Trên Tầng Mây",
+    "Marco Sobre las nubes",
+  ),
+  "storybook-frame": line(
+    "Storybook frame",
+    "Khung Truyện Tranh",
+    "Marco Libro de cuentos",
+  ),
+  "plaza-mayor-frame": line(
+    "Plaza Mayor frame",
+    "Khung Thị Trưởng",
+    "Marco Alcaldía",
+  ),
+  "heart-of-the-party-frame": line(
+    "Heart of the Party frame",
+    "Khung Linh Hồn Bữa Tiệc",
+    "Marco El alma de la fiesta",
+  ),
 };
+
+/** A card's name and goal, whichever list it is in. */
+export const cardWords = (card: AchievementCard, lang: DraftLang) =>
+  CARDS[card.id]?.map((words) => words[lang]) ?? moreWords(card, lang);
+
+/** The secrets' hints, all a player is told before one is found. */
+export const SECRET_HINTS: readonly Line[] = [
+  line("Look in the mirror.", "Soi gương đi.", "Mírate al espejo."),
+  line(
+    "You won't need those.",
+    "Mấy nút đó, khỏi cần.",
+    "Eso no te hará falta.",
+  ),
+  line(
+    "Somebody can't resist a lantern.",
+    "Có đứa thấy đèn là mê.",
+    "Alguien no resiste un farol.",
+  ),
+  line("Two yawns meet.", "Hai cái ngáp gặp nhau.", "Dos bostezos se cruzan."),
+  line("Ink versus ink.", "Mực đấu với mực.", "Tinta contra tinta."),
+  line(
+    "Home is where it's cold.",
+    "Nhà là nơi lạnh nhất.",
+    "El hogar está donde hace frío.",
+  ),
+  line("Not a paw laid.", "Không đụng ai một cái nào.", "Ni una pata encima."),
+  line("Seeing double?", "Hoa mắt hả?", "¿Ves doble?"),
+  line("Not you again.", "Lại là mày nữa hả.", "¿Otra vez tú?"),
+  line(
+    "The pond has a midnight snack.",
+    "Hồ cá cũng ăn khuya.",
+    "El estanque cena a medianoche.",
+  ),
+  line(
+    "Don't leave them hanging.",
+    "Đừng để người ta quê.",
+    "No dejes a nadie con la pata en alto.",
+  ),
+  line(
+    "That one sparkles differently.",
+    "Viên đó lấp lánh kiểu khác.",
+    "Ese brilla distinto.",
+  ),
+];

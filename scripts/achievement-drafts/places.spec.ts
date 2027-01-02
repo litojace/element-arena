@@ -49,6 +49,84 @@ const start = (page: Page, d: number) =>
 const shot = (page: Page, name: string) =>
   page.screenshot({ path: `${OUT}/place-${name}.png` });
 
+/** Titles with their own design: a fight's four, and the cards' four. */
+const OWN: Record<"fight" | "cards", [string, string][]> = {
+  fight: [
+    ["Stormbreaker of the Spire", "#8edfff"],
+    ["Lone Lantern", "#c9a46a"],
+    ["Legend of the Pond", "#c9a46a"],
+    ["Lone Current", "#c9a46a"],
+  ],
+  cards: [
+    ["Legend", "#8edfff"],
+    ["Knows It by Heart", "#c9a46a"],
+    ["Salt", "#c9a46a"],
+    ["Heart of the Party", "#c9a46a"],
+  ],
+};
+/** A free-for-all to its cards (taken), then into the fight (taken). */
+async function freeForAll(
+  page: Page,
+  d: number,
+  name: string,
+  over: [string, string][],
+  onCards = over,
+) {
+  await openLobby(page);
+  await page.evaluate((worn) => {
+    const w = window as any;
+    w.__room("pvp", { mode: "ffa", phase: "briefing" });
+    w.__snap.players.forEach((p: any, i: number) =>
+      Object.assign(p, { title: worn[i][0], titleColor: worn[i][1] }),
+    );
+  }, over);
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  await start(page, d);
+  await page.locator(".rv-card").first().waitFor();
+  await page.waitForTimeout(2500);
+  // The cards are drawn again as their art arrives: until ours stay.
+  for (let i = 0; i < 5; i++) {
+    await page.evaluate(
+      (worn) =>
+        document
+          .querySelectorAll(".rv-card .rv-player")
+          .forEach((e, i) =>
+            (window as any).__places.put(e, "beforebegin", "card", worn[i]),
+          ),
+      onCards,
+    );
+    if (i < 4) await page.waitForTimeout(250);
+  }
+  await shot(page, `cards-${name}`);
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__snap.phase = "playing";
+    const at = [
+      [760, 700],
+      [1030, 660],
+      [500, 660],
+      [300, 820],
+    ];
+    w.__snap.players.forEach((p: any, i: number) =>
+      Object.assign(p, { x: at[i][0], y: at[i][1], vx: 0, vy: 0 }),
+    );
+    w.__push();
+  });
+  for (let i = 0; i < 10; i++) {
+    await page.evaluate(() => (window as any).__push());
+    await page.waitForTimeout(300);
+  }
+  await shot(page, `fight-${name}`);
+}
+for (const width of [852, 667] as const)
+  test(`own designs ${width}`, async ({ browser }) => {
+    const { context, page } = await phone(browser, width);
+    await freeForAll(page, 1, `own-${width}`, OWN.fight, OWN.cards);
+    await context.close();
+  });
+
 for (const d of [1, 2] as const) {
   for (const width of [852, 667] as const)
     test(`menus ${d} ${width}`, async ({ browser }) => {
@@ -90,65 +168,12 @@ for (const d of [1, 2] as const) {
   for (const width of [852, 667] as const)
     test(`match ${d} ${width}`, async ({ browser }) => {
       const { context, page } = await phone(browser, width);
-      await openLobby(page);
-      await page.evaluate(
-        (worn) => {
-          const w = window as any;
-          w.__room("pvp", { mode: "ffa", phase: "briefing" });
-          w.__snap.players.forEach((p: any, i: number) =>
-            Object.assign(p, { title: worn[i][0], titleColor: worn[i][1] }),
-          );
-        },
-        [WORN.M, WORN.L, WORN.E, WORN.R],
-      );
-      await openPlayPanel(page);
-      await createRoom(page);
-      await pushUntilBattle(page);
-      await start(page, d);
-      await page.locator(".rv-card").first().waitFor();
-      await page.waitForTimeout(2500);
-      // The cards are drawn again as their art arrives: until ours stay.
-      for (let i = 0; i < 4; i++) {
-        await page.evaluate(
-          (worn) =>
-            document
-              .querySelectorAll(".rv-card .rv-player")
-              .forEach((e, i) =>
-                (window as any).__places.put(e, "beforebegin", "card", worn[i]),
-              ),
-          [WORN.M, WORN.L, WORN.E, WORN.R],
-        );
-        await page.waitForTimeout(250);
-      }
-      await page.evaluate(
-        (worn) =>
-          document
-            .querySelectorAll(".rv-card .rv-player")
-            .forEach((e, i) =>
-              (window as any).__places.put(e, "beforebegin", "card", worn[i]),
-            ),
-        [WORN.M, WORN.L, WORN.E, WORN.R],
-      );
-      await shot(page, `cards-${d}-${width}`);
-      await page.evaluate(() => {
-        const w = window as any;
-        w.__snap.phase = "playing";
-        const at = [
-          [760, 700],
-          [1030, 660],
-          [500, 660],
-          [300, 820],
-        ];
-        w.__snap.players.forEach((p: any, i: number) =>
-          Object.assign(p, { x: at[i][0], y: at[i][1], vx: 0, vy: 0 }),
-        );
-        w.__push();
-      });
-      for (let i = 0; i < 10; i++) {
-        await page.evaluate(() => (window as any).__push());
-        await page.waitForTimeout(300);
-      }
-      await shot(page, `fight-${d}-${width}`);
+      await freeForAll(page, d, `${d}-${width}`, [
+        WORN.M,
+        WORN.L,
+        WORN.E,
+        WORN.R,
+      ]);
       await context.close();
     });
   test(`results ${d}`, async ({ browser }) => {

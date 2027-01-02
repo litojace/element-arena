@@ -8,6 +8,7 @@ import type { CosmeticTier } from "../cosmetic-tier.js";
 export type AchievementSection =
   | "first-steps"
   | "battle"
+  | "courts"
   | "champions"
   | "raids"
   | "spire"
@@ -88,7 +89,10 @@ export interface AchievementMilestone {
   title: string;
   coins: number;
   /** A new cosmetic (drawn in phase 2), by slot and working id. */
-  item?: { slot: "frame" | "entrance" | "aura" | "victory"; id: string };
+  item?: {
+    slot: "frame" | "entrance" | "aura" | "victory" | "stickers" | "pet-look";
+    id: string;
+  };
   /** Cards that have to be finished too, whatever the count says. */
   needs?: readonly string[];
 }

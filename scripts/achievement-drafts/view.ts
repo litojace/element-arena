@@ -1,11 +1,14 @@
 import {
   ACHIEVEMENT_MILESTONES,
+  ACHIEVEMENT_SECTION_GIFTS,
   ACHIEVEMENTS,
 } from "../../packages/shared/src/achievements/catalogue";
 import type {
   AchievementCard,
+  AchievementGift,
   AchievementSection,
   AchievementStep,
+  TodaysGrant,
 } from "../../packages/shared/src/achievements/types";
 import {
   MEDALS_IN_ALL,
@@ -24,13 +27,16 @@ import {
 } from "../../apps/client/src/ui/components";
 import { coinIcon, menuIcon } from "../../apps/client/src/menu-icons";
 import { titleColorOf } from "../../apps/client/src/title-colors";
+import { titleName } from "../../apps/client/src/cosmetic-names";
 import { titleTag } from "../../apps/client/src/title-tag";
+import { aboutOf, FAMILIES, familyOf, type Family } from "./families";
+import { TITLES_HELD, titlesPage, type TitleSort } from "./titles-page";
 import { medal, sectionSign } from "./medals";
 import { COUNTS, WAITING } from "./player";
 import {
   GIFT_ITEMS,
-  CARDS,
-  MILESTONE_TITLES,
+  cardWords,
+  SECRET_HINTS,
   SECTIONS,
   UI,
   type DraftLang,
@@ -39,18 +45,24 @@ import {
 /** The Achievements tab, drafted twice: markup only. */
 export interface DraftView {
   lang: DraftLang;
-  section: AchievementSection | "all" | "gifts";
+  section: AchievementSection | "all" | "gifts" | "secrets" | "titles";
   sort: "near" | "easy" | "todo";
   /** Everything claimed already. */
   claimed?: boolean;
   /** The card open in the foot (direction B). */
   picked?: string;
+  /** The Titles page: by tier or by where a title comes from. */
+  titles?: TitleSort;
+  /** The family shown open ("signature"). */
+  family?: string;
   /** A phone's height: the sort shares the foot's line, so the list gets
    *  another row. */
   phone?: boolean;
   /** Boss faces for the raid cards. */
   faces: readonly string[];
 }
+/** None found yet: a found one shows whole, as the server sends it. */
+const SECRETS_FOUND = 0;
 /** A title's own color comes from the server; here, its rarity's. */
 const TIER_HEX = {
   common: "#a7b3c6",
@@ -109,16 +121,18 @@ const fill = (s: string, step: AchievementStep) =>
     .replace("{n}", String(step.at))
     .replace("{rank}", RANK_TIERS[step.at]?.name ?? "");
 const words = (l: Line, v: DraftView) => ({
-  name: CARDS[l.card.id][0][v.lang],
-  goal: fill(CARDS[l.card.id][1][v.lang], l.step),
+  name: cardWords(l.card, v.lang)[0],
+  goal: fill(cardWords(l.card, v.lang)[1], l.step),
 });
 const coins = (n: number) =>
   `<span class="ac-coins">${coinIcon()}<b class="ui-num">${n}</b></span>`;
 /** What the step gives: its coins (new, or the part of the game's own), then
  *  the title or look it comes with. */
 function reward(l: Line, v: DraftView, full = false) {
-  const g = l.step.today,
-    pays = l.step.coins || g?.coins || 0,
+  // A step gives what the game gives today, or a new gift, never both.
+  const g: TodaysGrant | AchievementGift | undefined =
+      l.step.today ?? l.step.gift,
+    pays = l.step.coins || l.step.today?.coins || 0,
     title = g?.titles?.length === 1 ? g.titles[0] : null,
     more = title
       ? full && l.state !== "waiting"
@@ -147,8 +161,18 @@ const bar = (l: Line) =>
 const countOf = (l: Line) => `${Math.min(l.count, l.step.at)}/${l.step.at}`;
 const check = `<span class="ac-check">${menuIcon("check")}</span>`;
 /** Raid cards that count bosses show which: lit when done. */
+const BOSS_CARDS = new Set([
+  "bosses-beaten",
+  "bosses-thrice",
+  "bosses-ten",
+  "boss-jobs",
+  "boss-feats",
+  "no-downs",
+  "boss-speed",
+  "boss-solo",
+]);
 const bossRow = (l: Line, v: DraftView) =>
-  l.card.section === "raids" && l.card.id !== "raid-clears"
+  BOSS_CARDS.has(l.card.id)
     ? `<span class="ac-bosses" aria-hidden="true">${RAID_BOSS_ORDER.map(
         (_, i) =>
           `<img src="${v.faces[i]}" alt="" class="${i < l.count ? "is-on" : ""}">`,
@@ -168,7 +192,7 @@ const medalsNow = (v: DraftView) =>
 function track(v: DraftView) {
   const now = medalsNow(v),
     next = ACHIEVEMENT_MILESTONES.find((m) => now < m.medals);
-  return `<div class="ac-track"><div class="ac-track-count"><b class="ui-num">${now}</b><small>/ ${MEDALS_IN_ALL} ${UI.medals[v.lang]}</small></div><ol style="--at:${trackAt(now)}%">${ACHIEVEMENT_MILESTONES.map(
+  return `<div class="ac-track"><div class="ac-track-count"><b class="ui-num">${now}</b><small>/ ${MEDALS_IN_ALL} ${UI.medals[v.lang]}</small></div><ol style="--at:${trackAt(now)}%;--gifts:${ACHIEVEMENT_MILESTONES.length}">${ACHIEVEMENT_MILESTONES.map(
     (m) =>
       `<li class="${now >= m.medals ? "is-done" : m === next ? "is-next" : ""}" style="--r:var(--r-${m.tier})"><span class="ac-gift">${giftBox(m.tier)}${now >= m.medals ? check : ""}</span><b class="ui-num">${m.medals}</b></li>`,
   ).join("")}</ol></div>`;
@@ -204,11 +228,11 @@ function foot(v: DraftView) {
   const info = waits.length
     ? `${v.phone && v.section !== "gifts" ? "" : `<b class="ui-h">${UI.waiting[v.lang].replace("{n}", String(waits.length))}</b>`}${coins(waitingCoins(v))}`
     : `<b class="ui-h">${UI.nothing[v.lang].replace("{n}", String(next.medals))}</b>${newTitle(next.title, next.tier, v)}`;
-  return `<footer class="ui-panel-foot ac-foot"><span class="ac-foot-gift" aria-hidden="true">${giftBox(next.tier)}</span><div class="ui-foot-info">${info}</div>${v.phone && v.section !== "gifts" ? sortRow(v) : ""}${waits.length ? button(UI.claimAll[v.lang], { kind: "primary" }) : ""}</footer>`;
+  return `<footer class="ui-panel-foot ac-foot"><span class="ac-foot-gift" aria-hidden="true">${giftBox(next.tier)}</span><div class="ui-foot-info">${info}</div>${v.phone && !["gifts", "secrets", "titles"].includes(v.section) ? sortRow(v) : ""}${waits.length ? button(UI.claimAll[v.lang], { kind: "primary" }) : ""}</footer>`;
 }
 /** A milestone's title, not in the game yet: drawn as its tier is today. */
 export const newTitle = (name: string, tier: string, v: DraftView) => {
-  const shown = v.lang === "en" ? name : MILESTONE_TITLES[name][v.lang];
+  const shown = titleName(name);
   const star =
     tier === "legendary" || tier === "mythic"
       ? '<i aria-hidden="true">✦</i>'
@@ -234,9 +258,47 @@ const tally = (s: AchievementSection, v: DraftView) => {
   return {
     done: cards.reduce((n, c) => n + stepsDone(c, COUNTS), 0),
     of: cards.reduce((n, c) => n + c.steps.length, 0),
-    waits: cards.some((c) => waitingAt(c, v) >= 0),
+    waits: cards.filter((c) => waitingAt(c, v) >= 0).length,
   };
 };
+
+/** A family as one row: every face, lit when its card is finished; open, a
+ *  tile for each card. */
+function familyRow(f: Family, v: DraftView) {
+  const cards = ACHIEVEMENTS.filter((c) => familyOf(c) === f),
+    done = cards.reduce((n, c) => n + stepsDone(c, COUNTS), 0),
+    of = cards.reduce((n, c) => n + c.steps.length, 0),
+    open = v.family === f.id;
+  const faces = cards
+    .map(
+      (c) =>
+        `<i class="${stepsDone(c, COUNTS) === c.steps.length ? "is-on" : ""}">${f.face(aboutOf(c, f))}</i>`,
+    )
+    .join("");
+  const tiles = cards
+    .map((c) => {
+      const l = lineOf(c, v),
+        w = words(l, v);
+      return `<li data-state="${l.state}" style="--r:var(--r-${l.step.tier})"><i>${f.face(aboutOf(c, f))}</i><b>${esc(w.name)}</b><small>${esc(w.goal)}</small><span class="ac-line">${bar(l)}<em class="ui-num">${countOf(l)}</em></span></li>`;
+    })
+    .join("");
+  return `<li class="ac-row ac-family" aria-expanded="${open}"><span class="ac-medal">${medal(cards[0].steps.at(-1)!.tier, f.section, done === of ? "done" : "open")}</span><div class="ac-what"><b class="ac-name">${esc(f.name[v.lang])}</b><small>${esc(f.goal[v.lang])}</small>${open ? "" : `<span class="ac-faces" style="--faces:${cards.length}" aria-hidden="true">${faces}</span>`}</div><div class="ac-side"><b class="ui-num">${done}/${of}</b>${button((open ? UI.fold : UI.unfold)[v.lang])}</div>${open ? `<ul class="ac-tiles">${tiles}</ul>` : ""}</li>`;
+}
+/** A section's own gift, at its top: what finishing it gives. */
+function sectionGift(v: DraftView) {
+  const g = ACHIEVEMENT_SECTION_GIFTS.find((x) => x.section === v.section);
+  if (!g) return "";
+  const c = tally(g.section, v);
+  return `<div class="ac-prize" style="--r:var(--r-${g.tier})"><span class="ac-gift">${giftBox(g.tier)}</span><small>${UI.finish[v.lang]}</small><div>${newTitle(g.titles![0], g.tier, v)}<small>+ ${esc(GIFT_ITEMS[g.items![0]][v.lang])}</small></div><b class="ui-num">${c.done}/${c.of}</b></div>`;
+}
+const titlesSign = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"><path d="M2 8h20v8H2ZM6 12h12M12 2v2.500M8 3l.8 2M16 3l-.8 2"/></svg>`;
+const secretSign = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M7.500 9a4.500 4.500 0 1 1 6.500 4c-1.500.8-2 1.600-2 3"/><path d="M12 20.500v.1"/></svg>`;
+/** Secret medals: a hint each, never the deed (the server keeps those). */
+const secretList = (v: DraftView) =>
+  `<p class="ac-secret-note">${UI.secretNote[v.lang]}</p><ul class="ac-secrets">${SECRET_HINTS.map(
+    (hint) =>
+      `<li><span class="ac-medal">${medal("common", "first-steps", "open")}<b aria-hidden="true">?</b></span><b class="ac-name">???</b><small>${esc(hint[v.lang])}</small></li>`,
+  ).join("")}</ul>`;
 
 /* ---------------------------------------- direction A: a list with a rail */
 export function listDraft(v: DraftView) {
@@ -245,10 +307,10 @@ export function listDraft(v: DraftView) {
     icon: string,
     label: string,
     count: string,
-    waits: boolean,
+    waits: number,
   ) =>
-    `<button type="button" class="ac-rail-item" aria-pressed="${v.section === id}">${icon}<span>${label}</span><small class="ui-num">${waits ? '<em class="ac-dot" aria-hidden="true"></em>' : ""}${count}</small></button>`;
-  const rail = `<nav class="ac-rail">${item("all", menuIcon("leaderboard"), UI.all[v.lang], String(medalsNow(v)), waitingLines(v).length > 0)}${item("gifts", menuIcon("gift"), UI.gifts[v.lang], `${ACHIEVEMENT_MILESTONES.filter((m) => medalsNow(v) >= m.medals).length}/5`, false)}${sections
+    `<button type="button" class="ac-rail-item" aria-pressed="${v.section === id}">${icon}<span>${label}</span><small class="ui-num">${waits ? `<em class="lobby-badge is-count ac-count">${waits > 9 ? "9+" : waits}</em>` : ""}${count}</small></button>`;
+  const rail = `<nav class="ac-rail">${item("all", menuIcon("leaderboard"), UI.all[v.lang], String(medalsNow(v)), waitingLines(v).length)}${item("gifts", menuIcon("gift"), UI.gifts[v.lang], `${ACHIEVEMENT_MILESTONES.filter((m) => medalsNow(v) >= m.medals).length}/${ACHIEVEMENT_MILESTONES.length}`, 0)}${item("titles", titlesSign, UI.titles[v.lang], TITLES_HELD, 0)}${sections
     .map((s) => {
       const c = tally(s, v);
       return item(
@@ -259,20 +321,50 @@ export function listDraft(v: DraftView) {
         c.waits,
       );
     })
-    .join("")}</nav>`;
-  const rows = linesOf(v)
-    .map((l) => {
-      const w = words(l, v);
-      return `<li class="ac-row" data-state="${l.state}" style="--r:var(--r-${l.step.tier})"><span class="ac-medal">${medal(l.step.tier, l.card.section, l.state === "going" ? "open" : "done")}</span><div class="ac-what"><b class="ac-name">${esc(w.name)}${pips(l)}</b><small>${esc(w.goal)}</small>${bossRow(l, v) || `<span class="ac-line">${bar(l)}<b class="ui-num">${countOf(l)}</b></span>`}</div><div class="ac-side">${reward(l, v, true)}${l.state === "waiting" ? claimButton(v) : l.state === "done" ? check : ""}</div></li>`;
-    })
-    .join("");
+    .join(
+      "",
+    )}${item("secrets", secretSign, UI.secrets[v.lang], `${SECRETS_FOUND}/${SECRET_HINTS.length}`, 0)}</nav>`;
+  const row = (l: Line) => {
+    const w = words(l, v);
+    return `<li class="ac-row" data-state="${l.state}" style="--r:var(--r-${l.step.tier})"><span class="ac-medal">${medal(l.step.tier, l.card.section, l.state === "going" ? "open" : "done")}</span><div class="ac-what"><b class="ac-name">${esc(w.name)}${pips(l)}</b><small>${esc(w.goal)}</small>${bossRow(l, v) || `<span class="ac-line">${bar(l)}<b class="ui-num">${countOf(l)}</b></span>`}</div><div class="ac-side">${reward(l, v, true)}${l.state === "waiting" ? claimButton(v) : l.state === "done" ? check : ""}</div></li>`;
+  };
+  const lines = linesOf(v),
+    // What waits to be claimed stands on its own; the rest of a family folds.
+    alone = lines.filter((l) => l.state === "waiting" || !familyOf(l.card)),
+    rows = [
+      ...alone.filter((l) => l.state === "waiting").map(row),
+      ...FAMILIES.filter((f) => f.section === v.section).map((f) =>
+        familyRow(f, v),
+      ),
+      ...alone.filter((l) => l.state !== "waiting").map(row),
+    ].join("");
+  if (v.section === "titles") {
+    const sort = segmented(
+      (["tier", "kind"] as const).map((id) => ({
+        id,
+        label: UI[id][v.lang],
+        selected: (v.titles ?? "tier") === id,
+      })),
+      UI.sort[v.lang],
+      "titles",
+    );
+    return {
+      body: `<div class="ac-a">${rail}<div class="ac-main">${sort}${titlesPage(v.titles ?? "tier", v.lang)}</div></div>`,
+      foot: foot(v),
+    };
+  }
+  if (v.section === "secrets")
+    return {
+      body: `<div class="ac-a">${rail}<div class="ac-main">${secretList(v)}</div></div>`,
+      foot: foot(v),
+    };
   if (v.section === "gifts")
     return {
       body: `<div class="ac-a">${rail}<div class="ac-main">${track(v)}${giftList(v)}</div></div>`,
       foot: foot(v),
     };
   return {
-    body: `<div class="ac-a">${rail}<div class="ac-main" data-list>${v.section === "all" ? track(v) : ""}${v.phone ? "" : sortRow(v)}<ul class="ac-list">${rows}</ul></div></div>`,
+    body: `<div class="ac-a">${rail}<div class="ac-main" data-list>${v.section === "all" ? track(v) : sectionGift(v)}${v.phone ? "" : sortRow(v)}<ul class="ac-list">${rows}</ul></div></div>`,
     foot: foot(v),
   };
 }
@@ -290,10 +382,15 @@ export function shelfDraft(v: DraftView) {
     return `<section class="ac-shelf"><h3>${sectionSign(s)}<span>${SECTIONS[s][v.lang]}</span><small class="ui-num">${c.done}/${c.of}</small></h3><div class="ac-things">${things}</div></section>`;
   };
   const list = (
-    v.section === "all" || v.section === "gifts" ? sections : [v.section]
+    v.section === "all" ||
+    v.section === "gifts" ||
+    v.section === "secrets" ||
+    v.section === "titles"
+      ? sections
+      : [v.section]
   )
     .map((s) => ({ s, w: tally(s, v).waits }))
-    .sort((a, b) => Number(b.w) - Number(a.w))
+    .sort((a, b) => b.w - a.w)
     .map((x) => shelf(x.s))
     .join("");
   const picked = linesOf({ ...v, section: "all" }).find(

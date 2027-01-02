@@ -33,9 +33,20 @@ async function draft(page: Page, direction: "A" | "B", view: object) {
         );
       }
       const body = room.querySelector<HTMLElement>(".ui-panel-body")!;
+      body.scrollTop = 0;
       body.dataset.tab = "medals";
       body.innerHTML = out.body;
       room.querySelector(".ui-panel-foot")!.outerHTML = out.foot;
+      await load(`${here}/titles.css`);
+      const { dressTitle } = await load(`${here}/titles.ts`);
+      body
+        .querySelectorAll<HTMLElement>(".ac-titles .title-tag")
+        .forEach((t) => dressTitle(t, 1));
+      const rail = body.querySelector<HTMLElement>(".ac-rail"),
+        on = rail?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (rail && on)
+        rail.scrollTop =
+          on.offsetTop - (rail.clientHeight - on.offsetHeight) / 2;
     },
     { here: HERE, direction, view },
   );
@@ -74,6 +85,27 @@ for (const s of SIZES)
     await shot("A3-claimed");
     await draft(page, "A", { ...base, section: "gifts" });
     await shot("A4-gifts");
+    await draft(page, "A", { ...base, section: "champions" });
+    await shot("A5-champions");
+    await draft(page, "A", {
+      ...base,
+      section: "champions",
+      family: "signature",
+      claimed: true,
+    });
+    await shot("A6-signature");
+    await page
+      .locator(".ac-tiles")
+      .evaluate((e) => e.scrollIntoView({ block: "start" }));
+    await shot("A6-signature-down");
+    await draft(page, "A", { ...base, section: "courts" });
+    await shot("A7-courts");
+    await draft(page, "A", { ...base, section: "secrets" });
+    await shot("A8-secrets");
+    for (const titles of ["tier", "kind"]) {
+      await draft(page, "A", { ...base, section: "titles", titles });
+      await shot(`A9-titles-${titles}`);
+    }
     await draft(page, "B", base);
     await shot("B1-all");
     await draft(page, "B", { ...base, picked: "keepers", section: "story" });
