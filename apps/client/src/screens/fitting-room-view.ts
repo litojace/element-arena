@@ -331,7 +331,6 @@ function stageMarkup(view: FitView, d: FitData) {
         "data-fit-play": slot,
         "aria-pressed": String(view.action === slot),
         "aria-label": own?.label,
-        title: own?.label ?? label,
       },
     });
   };
@@ -348,7 +347,10 @@ function stageMarkup(view: FitView, d: FitData) {
     ? button(t("fighters.yourLook"), {
         size: "s",
         icon: "again",
-        attrs: { "data-fit-revert": true, title: t("fighters.yourLook.title") },
+        attrs: {
+          "data-fit-revert": true,
+          "aria-description": t("fighters.yourLook.title"),
+        },
       })
     : "";
   const plays =

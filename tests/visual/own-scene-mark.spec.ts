@@ -106,8 +106,8 @@ for (const size of [
                 round: Math.abs(m.width - m.height),
                 size: m.width,
                 icon,
-                // A word kept for screen readers alone is 1 px wide.
-                word: w.width > 2 ? m.left - w.right : Infinity,
+                // (Its word shows under it, for a mouse or a keyboard.)
+                word: w.top - m.bottom,
                 inside: Math.min(
                   m.left - stage.left,
                   stage.right - m.right,
@@ -119,7 +119,7 @@ for (const size of [
           expect(at.size, slot).toBeGreaterThanOrEqual(15);
           // Its own ink ring is 1.5 px, the icon's outline 1 px.
           expect(at.icon, `${slot}: room to the icon`).toBeGreaterThan(2.5);
-          expect(at.word, `${slot}: room to the word`).toBeGreaterThan(3);
+          expect(at.word, `${slot}: room to the word`).toBeGreaterThan(0);
           expect(at.inside, `${slot}: inside the stage`).toBeGreaterThan(3);
           expect(at.level, `${slot}: on its icon's line`).toBeLessThan(1);
           expect(at.pressed, `${slot}: the sign presses it`).toBe(true);

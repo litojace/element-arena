@@ -831,26 +831,58 @@ for (const size of [SIZES[0], SIZES[2]])
         }
       }
       if (!size.phone) {
-        // Try something on, so Your look joins the column.
+        // The phone's row, larger (owner, 1 Jan 2027: one design at every
+        // size): bare icons on one line, Your look at the left once
+        // something is tried on, and each one's word on a mouse or the
+        // keyboard.
         await page
           .locator(".fit-room .ui-tile")
           .filter({ hasText: "Midnight" })
           .first()
           .click();
-        await expect(
-          page.locator(".fit-plays [data-fit-revert]"),
-        ).toBeVisible();
-        const lines = await page
+        const revert = page.locator(".fit-plays [data-fit-revert]");
+        await expect(revert).toBeVisible();
+        const row = await page
           .locator(".fit-plays .ui-btn")
           .evaluateAll((els) =>
-            els.map((e) => [
-              Math.round(e.querySelector("svg")!.getBoundingClientRect().left),
-              Math.round(e.querySelector("span")!.getBoundingClientRect().left),
-            ]),
+            els.map((b) => {
+              const at = b.getBoundingClientRect(),
+                icon = b.querySelector(":scope > svg")!.getBoundingClientRect();
+              return {
+                left: at.left,
+                top: Math.round(at.top),
+                box: getComputedStyle(b).width,
+                field: getComputedStyle(b).backgroundColor,
+                off: Math.max(
+                  Math.abs(icon.left + icon.right - at.left - at.right) / 2,
+                  Math.abs(icon.top + icon.bottom - at.top - at.bottom) / 2,
+                ),
+              };
+            }),
           );
-        expect(lines.length).toBe(3);
-        expect(new Set(lines.map((l) => l[0])).size, "icons").toBe(1);
-        expect(new Set(lines.map((l) => l[1])).size, "labels").toBe(1);
+        expect(row.length).toBe(3);
+        expect(new Set(row.map((b) => b.top)).size, "one line").toBe(1);
+        // (In the markup: Entrance, Victory, Your look.)
+        expect(row[2].left, "Your look at the left").toBeLessThan(row[0].left);
+        expect(row[0].left).toBeLessThan(row[1].left);
+        for (const b of row) {
+          expect(b.box).toBe("48px");
+          expect(b.field, "no box").toBe("rgba(0, 0, 0, 0)");
+          expect(b.off, "icon in the middle").toBeLessThan(0.5);
+        }
+        const shown = (slot: string) =>
+          page
+            .locator(`${slot} > span`)
+            .evaluate((e) => Number(getComputedStyle(e).opacity));
+        const victory = '[data-fit-play="victory"]';
+        expect(await shown(victory)).toBe(0);
+        await page.hover(victory);
+        await expect.poll(() => shown(victory), "on a mouse").toBe(1);
+        await page.mouse.move(0, 0);
+        await expect.poll(() => shown(victory)).toBe(0);
+        await page.locator('[data-fit-play="entrance"]').focus();
+        await page.keyboard.press("Tab");
+        await expect.poll(() => shown(victory), "on the keyboard").toBe(1);
       }
       expect(errors).toEqual([]);
     } finally {
