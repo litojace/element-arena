@@ -25,10 +25,13 @@ for (const id of placeIds())
     await page.goto("/");
     const pictures = await page.evaluate(
       async ({ src, id, only }) => {
-        const [{ paintSet }, { SCENERY_SETS }] = await Promise.all([
-          import(/* @vite-ignore */ `/@fs${src}paint/build.ts`),
-          import(/* @vite-ignore */ `/@fs${src}paint/sets.ts`),
-        ]);
+        const [{ paintSet }, { SCENERY_SETS }, { loadShipped }] =
+          await Promise.all([
+            import(/* @vite-ignore */ `/@fs${src}paint/build.ts`),
+            import(/* @vite-ignore */ `/@fs${src}paint/sets.ts`),
+            import(/* @vite-ignore */ `/@fs${src}paint/shipped.ts`),
+          ]);
+        await loadShipped(`/@fs${src}painted/`);
         const set = SCENERY_SETS.find((s: { id: string }) => s.id === id);
         return (
           paintSet as (set: unknown, only: string[]) => Record<string, string>

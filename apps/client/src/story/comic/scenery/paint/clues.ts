@@ -1,14 +1,13 @@
 /**
  * The four clues of the hunt (chapter 4, "The Wrong Note"): a dream bubble
  * for each of the first four chapters, with that chapter's own place in it,
- * painted by its own painters, so whoever played it knows it again. The
+ * by its own painters or as its finished picture, so whoever played it knows it again. The
  * mountain, the drained sea, a hundred cats, the Nest.
  */
 import { FRAME, HORIZON } from "../vale-frame";
 import type { CopyPlace } from "../gardens-copies";
 import type { Ctx } from "./brush";
 import { paintCrowd } from "./gardens-copies";
-import { yardFar, yardUnlit } from "./gardens-yard";
 import { nightSky } from "./heights-bridge";
 import { DREAM_BOX, dreamGlass, inBubble } from "./heights-dream";
 import { NIGHT } from "./heights-light";
@@ -17,6 +16,7 @@ import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
 import { flats, strandline } from "./shallows-flats";
 import { shipAnchor, wreck } from "./shallows-hull";
 import { SHALLOWS } from "./shallows-palette";
+import { shipped } from "./shipped";
 import { reefRock, shallowsSea, shallowsSky } from "./shallows-sea";
 import { hillRow, hillsOf, plain, road, tufts, RT } from "./vale-ground";
 import { farRange, mesa } from "./vale-land";
@@ -74,6 +74,9 @@ const CATS: readonly CopyPlace[] = [
   { x: 1800, y: 452, size: 1.06, facing: 0, paws: "rest", at: 0 },
 ];
 
+/** The Yard by night, its lanterns out: the comic's own sky and studio. */
+const YARD = [shipped("gardens-yard-far"), shipped("gardens-yard")];
+
 const CLUES = {
   mountain: {
     scene: (c) => {
@@ -96,8 +99,7 @@ const CLUES = {
   },
   cats: {
     scene: (c) => {
-      yardFar(c);
-      yardUnlit(c);
+      for (const layer of YARD) c.drawImage(layer(), 0, 0, W, H);
       paintCrowd(CATS)(c);
     },
     from: { x: 1540, y: 66, side: 520 },

@@ -1157,7 +1157,7 @@
     ]
   },
   "lantern_yard": {
-    "inputs": "19c125fce96825c24b71107600264b477102d5f2145088da2f4e2c308ce97b64",
+    "inputs": "a73e6609e0fbe25a8052ca504da75274274708adfc6a12eb7afdc10b318e99d8",
     "scripts": [
       "scripts/comic-blender/lantern_yard/__init__.py",
       "scripts/comic-blender/lantern_yard/air.py",

@@ -35,7 +35,7 @@ def beyond(past=1.6):
 def moon(aside=0.30):
     """Calmer than the trail's: the pale floor fills half the picture. Its
     light falls toward us and so far to the right."""
-    moonlight(way=(aside, -0.42, -0.86), strong=1.25, sky_strong=0.62)
+    moonlight(way=(aside, -0.42, -0.86), strong=1.36, sky_strong=0.62)
 
 
 def court():

@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { hashOf, paintedFrom } from "../paint-inputs.mjs";
 
+const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const SCENERY = "apps/client/src/story/comic/scenery/";
 export const SCENERY_DIR = fileURLToPath(
   new URL(`../../${SCENERY}`, import.meta.url),
@@ -40,12 +41,24 @@ export const placeIds = () =>
     ),
   ].map(([, id]) => id);
 
+/** The finished pictures a painter shows small (paint/shipped.ts). */
+const shippedIn = (file) =>
+  [
+    ...readFileSync(`${ROOT}${file}`, "utf8").matchAll(
+      /\bshipped\("([\w-]+)"\)/g,
+    ),
+  ]
+    .map(([, name]) => `${SCENERY}painted/${name}.webp`)
+    .filter(() => !file.endsWith("/shipped.ts"));
+
 /** The files place `id` is painted from, relative to the repository. */
-export const inputFiles = (id) =>
-  paintedFrom([`${SCENERY}paint/${id}.ts`, `${SCENERY}paint/build.ts`], {
-    follow: [SCENERY],
-    leaves: [...DEN_BRUSHES, WORLD_PLACES],
-  });
+export const inputFiles = (id) => {
+  const painters = paintedFrom(
+    [`${SCENERY}paint/${id}.ts`, `${SCENERY}paint/build.ts`],
+    { follow: [SCENERY], leaves: [...DEN_BRUSHES, WORLD_PLACES] },
+  );
+  return [...painters, ...painters.flatMap(shippedIn)];
+};
 export const inputsHash = (id) => hashOf(inputFiles(id));
 
 /** Where place `id`'s hash is kept. */
