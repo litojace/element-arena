@@ -12,10 +12,13 @@ from raid_lantern_yard import palette, plan, walls
 from paved import stone as flagstone
 
 from .court import AWAY, FOOT, SPAN, UNIT, WALL_TOP, beyond, moon
+from .ivy import ivy
 
+IVY = ((380, 0.9, 0.55), (1130, 0.8, 0.45), (2440, 0.9, 0.50), (3160, 1.0, 0.60))  # where on the wall, how wide, how far down
 FLAG = 300 * 2900 * 0.65 / 250 / 2900  # across; and deep, in steps of its own
 DEEP = 3 / 7 * 2900 * 0.65 / 250
 SIZE = 1.5                             # the wall beside the fight's: one looks over it there, up at it here
+OVER = 9                               # px the piers stand over the wall
 RISE = 76                              # px of height to a unit (court-blender/game_view.py)
 
 
@@ -58,11 +61,22 @@ def wall(gap):
         s.use(palette.plaster()).block(to(a), to(b), 0, 11, 7, high)
         s.use(palette.wood()).block(to(a), to(b), -1, 12, high - 5, high)
         walls.coping(s, to(a), to(b), 0, 11, high, False)
+    plan.PIER = {**plan.PIER, "high": high + OVER}
     for i in range(-4, 4):
         at = 1800 + (i + 0.5) * SPAN
         if not gap[0] - 60 < at < gap[1] + 60:
             walls.pier(s, to(at), 11 + plan.PIER["wide"] * 0.65 / 2)
     kit.stand(s.mesh(), (0, AWAY, 0), SIZE, index=THING)
+    overgrown(AWAY, (FOOT - WALL_TOP) * UNIT)
+
+
+def overgrown(away, high):
+    """Ivy over the wall's tiles, down from their edge."""
+    s = Shape("wall-ivy", 23)
+    for at, wide, drop in IVY:
+        x, edge = (at - 1800) * UNIT, 14 * SIZE / 100
+        ivy(s, [(x, away - 0.10, high + 0.04), (x, away - edge - 0.10, high - 0.12)], wide, drop, 11)
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
 def outside(gap):

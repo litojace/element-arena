@@ -2,13 +2,12 @@
 Its measures are the picture's: paint/gardens-gate.ts GATE."""
 import trailkit  # noqa: F401
 import kit
-from gardens import palette as P
 from gardens.masonry import stone, swept_roof, trim, wood
 from kinds import THING
 from kit import Shape, hue
-from nature import leafy, leaves
 
 from .court import AWAY, FOOT, UNIT
+from .ivy import ivy
 from .outside import outside
 
 X0, X1, PIER, BEAM = 1430, 2170, 104, 196  # the opening, a pier's width, the beam's row
@@ -16,14 +15,14 @@ LEAF = 0.86                                # how wide a door leaf is
 
 
 def build(camera, look_only=False):
-    outside((X0 - PIER + 10, X1 + PIER - 10))
+    outside((X0 - PIER + 3, X1 + PIER - 3))
     s = Shape("yard-gate", 9)
     to = lambda unit: (unit - 1800) * UNIT
     up = lambda row: (FOOT - row) * UNIT
     high, half = up(BEAM), PIER * UNIT / 2
     for side, x in ((-1, to(X0) - half), (1, to(X1) + half)):
         pier(s, x, half, high)
-        ivy(s, x + 0.15 * side, AWAY - 0.40, high - 0.05, 0.55, 0.85)
+        ivy(s, [(x + 0.04 * side, AWAY - 0.40, high - 0.03)], 1.5 * half, 0.80, 7)
         leaf(s, side, to(X0) if side < 0 else to(X1), high - 0.10)
     middle = (to(X0) + to(X1)) / 2
     long = to(X1) - to(X0) + 4 * half
@@ -39,14 +38,6 @@ def build(camera, look_only=False):
         paper(s, middle + side * (1 - 0.17) * (to(X1) - to(X0)) / 2, AWAY - 0.30, high - 0.10)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     return camera
-
-
-def ivy(s, x, y, z, wide, drop):
-    """Down a pier from (x, y, z): longest in its middle."""
-    leaf = leaves(P.HEDGE)
-    for _ in range(9):
-        u, v = s.rnd.uniform(-0.5, 0.5), s.rnd.random()
-        leafy(s, (x + u * wide, y - 0.02, z - drop * v * (1 - abs(u))), 0.055 * (1.2 - 0.6 * v), leaf, (1.1, 0.5, 1.0), 16, (0.026, 0.040))
 
 
 def pier(s, x, half, high):
