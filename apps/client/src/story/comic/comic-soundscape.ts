@@ -18,9 +18,9 @@ import { HEARD_MS } from "./cues/heard-for";
 import { placeOf } from "./soundscapes";
 import { PLACES, type PlaceId } from "./soundscapes/places";
 
-/** A place's level in a comic, of its beds' own: at its loudest it is 15 dB
- *  under a bubble's pop, from 200 Hz to 2 kHz too, before it makes room for
- *  one (docs/story-audio/direction.md). */
+/** A place's level in a comic, of its beds' own: at its loudest it is 12 dB
+ *  under a bubble's pop, from 200 Hz to 2 kHz too, and 20 dB once it has made
+ *  room for one (docs/story-audio/direction.md). */
 export const PLACE_LEVEL = 0.355;
 /** The beds behind a page in this place, as a comic plays them. */
 export const bedsOf = (place: PlaceId | undefined): readonly BedLayer[] =>

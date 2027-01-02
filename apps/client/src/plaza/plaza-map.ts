@@ -4,11 +4,7 @@
  * is made when the game is built, with everything that stands on the Plaza
  * (plaza/paint/map.ts), and loads with the Plaza (plaza-painted.ts).
  */
-import {
-  PLAZA,
-  PLAZA_PLACES,
-  type PlazaPlace,
-} from "../../../../packages/shared/src/plaza";
+import { PLAZA, type PlazaPlace } from "../../../../packages/shared/src/plaza";
 import { t } from "../i18n";
 import { placeName, placePin } from "./plaza-words";
 
@@ -70,9 +66,7 @@ export function mapPinsHtml(
   return places
     .map((p) => {
       const { fx, fy } = mapFrac(p.x, p.y);
-      return `<button type="button" class="pz-pin${questHere(p) ? " quest" : ""}${p.label ? ` ${p.label}` : ""}" data-place="${p.id}" style="left:${(fx * 100).toFixed(2)}%;top:${(fy * 100).toFixed(2)}%" aria-label="${t("plaza.map.goTo", { place: placeName(p) })}">${icon(p.icon)}<span>${placePin(p)}</span></button>`;
+      return `<button type="button" class="pz-pin${questHere(p) ? " quest" : ""}${p.label ? ` ${p.label}` : ""}${p.roomy ? " roomy" : ""}" data-place="${p.id}" style="left:${(fx * 100).toFixed(2)}%;top:${(fy * 100).toFixed(2)}%" aria-label="${t("plaza.map.goTo", { place: placeName(p) })}">${icon(p.icon)}<span>${placePin(p)}</span></button>`;
     })
     .join("");
 }
-
-export { PLAZA_PLACES };

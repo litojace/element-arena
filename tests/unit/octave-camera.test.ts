@@ -51,4 +51,26 @@ describe("the Octave's camera", () => {
       }
     },
   );
+
+  it.each(PHONES)(
+    "keeps Cragmuff's crown out from under the notes at %d × %d while the chord hangs",
+    (width, height) => {
+      const last = OCTAVE_NOTES.length - 1,
+        zoom = raidFollowZoom(width, height, HUD),
+        { homes, tall } = KEEPER_ROWS[0];
+      const view = raidFollowCentre(
+        width,
+        height,
+        HUD,
+        zoom,
+        noteSpot(last),
+        { x: 0, y: 0 },
+        octaveCameraKeeper({
+          octave: { note: last, step: "hang" },
+        } as unknown as Snapshot["story"]),
+      );
+      const crown = (homes[0].y - tall - view.y) * zoom + height / 2;
+      expect(crown).toBeGreaterThanOrEqual(HUD);
+    },
+  );
 });
