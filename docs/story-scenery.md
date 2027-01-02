@@ -65,7 +65,9 @@ how to make or change one, and
 [CHAPTER-4.md](story/blender-scene/CHAPTER-4.md) and
 [CHAPTER-5.md](story/blender-scene/CHAPTER-5.md) what is particular to
 Pearlwater Shallows, Inkwell Gardens, Dozy Heights and Prism Promenade (whose
-Mirror Garden, dojo and Plaza by night are still painters' work). They ship under the names and sizes the
+Mirror Garden, dojo and Plaza by night are still painters' work). So are the
+finale's hall, tunnel, ridge and hollow
+([FINALE.md](story/blender-scene/FINALE.md)). They ship under the names and sizes the
 painters used, so the backdrops, panels and foot lines read them the same way.
 
 `ship.py` writes them into `painted/` and notes in `painted/modeled.json` what
@@ -87,7 +89,10 @@ What stays with the painters: things that move or glow over a place (chapter
 and ink squares; chapter 4's dreams and glare; chapter 5's
 glares, lanes of light, rainbows and the lamp's glow; chapter 6's forks of
 lightning, steam and the ring's warm spot; chapter 7's `coilworks-rain`,
-`tram-roof-power` and the Twins' two shades) and small things people handle.
+`tram-roof-power` and the Twins' two shades; the finale's `roots-seven-lights`,
+`roots-far-light`, `roots-ice-rail` and the moss on the two old Echoes,
+`old-moss-*`) and small things people handle. The finale's `roots-above` stays
+painted too: it is the last three stages' own court.
 
 The finale's night Vale (`vale_night`, owner's approval, 31 Dec) is chapter 1's
 valley by moonlight. The hunt's lamps are a picture of their own

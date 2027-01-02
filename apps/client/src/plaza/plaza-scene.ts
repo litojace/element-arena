@@ -2253,6 +2253,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     plates: () => BODIES().flatMap((b) => plateBox(b) ?? []),
     onScreen: options.onScreen,
     low: () => low,
+    night,
     reduced,
     toast: pzToast,
   });
@@ -3449,6 +3450,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     L(CAFE.x, CAFE.y - 30, 220, 0.5, 0.7);
     L(FOUNT.x, FOUNT.y - 10, 230, 0.3, 0.7);
     L(FOUNT.x, FOUNT.y, 380, notes.light(), 0.8);
+    for (const s of notes.nightLights()) L(s.x, s.y, s.r, s.k, 1);
     for (const h of HOUSES)
       for (const [wx, wy, ww, wh] of h.spr.win ?? [])
         L(h.x + (wx + ww / 2) * HK, h.y + (wy + wh) * HK, 100, 0.4, 0.8);
