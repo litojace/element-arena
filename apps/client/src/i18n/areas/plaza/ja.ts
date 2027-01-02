@@ -32,6 +32,8 @@ const lines: Lines<typeof plaza> = {
   "plaza.place.leader.pin": "最速王",
   "plaza.place.pond.name": "釣り池",
   "plaza.place.pond.blurb": "糸を垂らして、さかな図鑑を埋めよう",
+  "plaza.place.story.name": "ストーリー",
+  "plaza.place.story.blurb": "だれの音がずれてるか、見に行こう",
   "plaza.fish.name.ember-minnow": "ほのおメダカ",
   "plaza.fish.name.tide-guppy": "しおグッピー",
   "plaza.fish.name.pebble-carp": "こいしゴイ",
