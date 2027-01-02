@@ -46,8 +46,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.start": "レイド開始",
   "raid.start.soon": "{boss}は近日登場。",
   "raid.door.story.level": "ストーリーで{boss}を倒すか、Lv {level}で解放",
-  "raid.door.story.raid":
-    "ストーリーで{boss}に勝つか、{before}レイドをクリア",
+  "raid.door.story.raid": "ストーリーで{boss}に勝つか、{before}レイドをクリア",
   "raid.door.level": "Lv {level}で解放",
   "raid.door.raid": "{before}のレイドをクリアで解放",
   "raid.door.go": "ストーリーへ",
