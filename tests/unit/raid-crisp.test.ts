@@ -9,6 +9,7 @@ import {
 } from "../../apps/client/src/court-paint/jobs";
 import {
   CRISP_BLEED,
+  CRISP_RAIDS,
   crispPieces,
 } from "../../apps/client/src/courts/raid-crisp";
 import { MODELED_ARENAS } from "../../apps/client/src/courts/modeled-raid";
@@ -78,7 +79,7 @@ describe("a raid arena's crisp strips", () => {
   it("are only shown for an arena whose picture has them", () => {
     expect(worldCrisp(job)).toEqual(pieces);
     for (const world of Object.keys(MODELED_ARENAS) as RaidWorldId[])
-      if (world !== "lagoon")
+      if (!CRISP_RAIDS.has(world))
         expect(worldCrisp({ kind: "raid-world", world })).toEqual([]);
   });
 });
