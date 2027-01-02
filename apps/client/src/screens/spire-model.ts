@@ -5,6 +5,7 @@ import type { RaidProgress } from "../../../../packages/shared/src/raid";
 import {
   SPIRE_FREE_TOP,
   SPIRE_GATE_BOSS,
+  pastSpireGate,
 } from "../../../../packages/shared/src/spire-gate";
 import {
   SPIRE_BUILT_TOP,
@@ -109,15 +110,18 @@ export interface SpireView {
   leave?: "play" | "lobby";
 }
 
-/** Are the floors above the gate open to you (a Cragmuff clear: spire-gate.ts)? */
-export function pastGate(d: Pick<SpireData, "progress" | "spire">) {
+/** Are the floors above the gate open to you (Cragmuff beaten: spire-gate.ts)? */
+export function pastGate({
+  progress,
+  spire,
+}: Pick<SpireData, "progress" | "spire">) {
   const boss = SPIRE_GATE_BOSS;
-  return (
-    (d.spire?.clears?.[boss] ??
-      d.progress?.bosses?.[boss]?.clears ??
-      d.progress?.clears ??
-      0) > 0
-  );
+  return pastSpireGate({
+    clears: spire?.clears ?? {
+      [boss]: progress?.bosses?.[boss]?.clears ?? progress?.clears ?? 0,
+    },
+    story: spire?.story ?? progress?.doors?.story,
+  });
 }
 /** What the gate's words need: its top floor, the next one and its raid. */
 export const gateWords = () => ({

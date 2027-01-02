@@ -170,8 +170,8 @@ export function spireLobbyCard(
   // The open floors done: the raid that opens the rest is what comes next.
   if (
     highest >= SPIRE_FREE_TOP &&
-    !pastSpireGate(f.spire.clears) &&
-    !pastSpireGate(f.clears)
+    !pastSpireGate(f.spire) &&
+    !pastSpireGate({ clears: f.clears })
   ) {
     const best = t("spire.nudge.best", { floor: highest }),
       note = t("spire.state.gate", gateWords());

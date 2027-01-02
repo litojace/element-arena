@@ -9,6 +9,7 @@ import { prismatailPattern } from "./raid-prismatail.js";
 export * from "./raid-prismatail.js";
 import { SOMNARA, somnaraPattern, type DreamRune } from "./raid-somnara.js";
 export * from "./raid-somnara.js";
+import type { RaidDoorFacts } from "./raid-doors.js";
 import { RAID_BOSSES, type RaidBossId } from "./raid-roster.js";
 import { inMeters, meters } from "./units.js";
 import {
@@ -2993,6 +2994,8 @@ export interface RaidProgress {
     Record<RaidBossId, { pillars: number; revives: number; feats: number }>
   >;
   totalClears?: number;
+  /** What opens the bosses for them (raid-doors.ts); none before 2.0's server. */
+  doors?: RaidDoorFacts;
 }
 /** The equipped look from saved progress (also reads the pre-008 format). */
 export function raidLookOf(
