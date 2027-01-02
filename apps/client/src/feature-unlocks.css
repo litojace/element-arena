@@ -108,7 +108,8 @@
   width: 44px;
   height: 44px;
 }
-/* A raid boss that opened: its picture fills the block, and no more. */
+/* A raid boss that opened: its picture fills the block, and no more, cut
+   where all seven bosses are whole, crowns and all. */
 .unlock-art.is-picture {
   grid-template: 100% / 100%;
 }
@@ -116,7 +117,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 60%;
+  object-position: 50% 30%;
 }
 .unlock-sub {
   color: var(--ui-dim);
