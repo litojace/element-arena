@@ -20,7 +20,11 @@ export const CHAPTER_7_ROOF: Comic = {
           width: 1,
           ms: 4200,
           // (Over the rain.)
-          cues: [{ at: 500, cue: "tailSlide", volume: 1.5 }],
+          cues: [
+            { at: 500, cue: "tailSlide", volume: 1.5 },
+            // Its tail bumps into Coilemur's.
+            { at: 2200, cue: "softBump", volume: 1.5 },
+          ],
           camera: {
             from: { x: -3, y: 0, zoom: 1.08 },
             to: { x: 0, y: 0, zoom: 1.08 },
