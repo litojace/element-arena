@@ -50,6 +50,9 @@ const EDGE = 3;
 /** How far a color has to go (0 to 441) before something is hidden, and not
  *  only shaded a little differently. */
 const HIDDEN = 70;
+/** And among clothes, which have no fur's shading: a collar that a sleeve's root
+ *  only veils is hidden too. */
+const VEILED = 32;
 
 /** Where a line would cross a raised arm at its shoulder: this far along the
  *  arm, before and after its joint, on tracks beside its middle (rig units). */
@@ -289,7 +292,7 @@ export function raisedArms(
      * (square rig units): a collar, a strap, a vest's edge.
      */
     hidden() {
-      return scenes.map((_, i) => {
+      return scenes.map(({ skin }, i) => {
         rigs.forEach((rig, j) => rig.setVisible(i === j));
         const images = [...rigs[i]["images"]].filter(([, im]) => im.visible);
         const seen = (show: (part: string) => boolean) => {
@@ -309,7 +312,7 @@ export function raisedArms(
         for (let y = r; y < height - r; y++)
           for (let x = r; x < width - r; x++)
             if (
-              apart(whole, armless, y * width + x) > HIDDEN &&
+              apart(whole, armless, y * width + x) > (skin ? VEILED : HIDDEN) &&
               on(x - r, y) &&
               on(x + r, y) &&
               on(x, y - r) &&

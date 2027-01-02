@@ -6,6 +6,7 @@ import {
   alongSpine,
   definitions,
   dot,
+  flat,
   line,
   mirroredPath,
   oval,
@@ -20,6 +21,8 @@ import { bodyOf, furOf, headFrom } from "./base";
 import { rounded, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
+import { coversRoot } from "./open-backs";
+import { grownBehind, roundedBehind } from "./tail-behind";
 import { FLIPPERS } from "./limb-motion";
 
 /**
@@ -38,6 +41,18 @@ const tonesOf = (p: Redesign["palette"]) => ({
 });
 
 // ------------------------------------------------------------------ Tentacles
+const suckersOn = (t: Tones, spine: Spine, side: 1 | -1, count: number) =>
+  alongSpine(spine, count, [0.36, 0.9])
+    .map(({ x, y, half, dx, dy }) =>
+      dot(
+        x - dy * half * 0.46 * side,
+        y + dx * half * 0.46 * side,
+        half * 0.34,
+        half * 0.34,
+        t.sucker,
+      ),
+    )
+    .join("");
 /** An arm of the octopus along its spine, suckers on one side of it. */
 const tentacle = (
   k: Kit,
@@ -62,17 +77,7 @@ const tentacle = (
         ],
       ),
       rounded(spine, spine[0][2], t.p.dark, side) +
-        alongSpine(spine, suckers, [0.36, 0.9])
-          .map(({ x, y, half, dx, dy }) =>
-            dot(
-              x - dy * half * 0.46 * side,
-              y + dx * half * 0.46 * side,
-              half * 0.34,
-              half * 0.34,
-              t.sucker,
-            ),
-          )
-          .join(""),
+        suckersOn(t, spine, side, suckers),
     ) +
     // Its tip, unseen: Goldmend dips it in gold ink.
     mark(dot(x, y, r, r, "none"), "tip")
@@ -132,6 +137,45 @@ export const CURL: Spine = [
   [151, 103, 5.8],
   [144, 111, 4.8],
 ];
+/** From behind: out of the middle of its back, and past there the same one. */
+export const CURL_BEHIND: Spine = [
+  [103, 149, 5],
+  [109, 150, 6.2],
+  [118, 151.8, 7.6],
+  ...CURL.slice(1),
+];
+/** That one on its bare back: its skin is the back's, with no line between. */
+const curlBehind = (k: Kit, t: Tones) => {
+  const [x, y, r] = CURL.at(-1)!;
+  const lit = k.linear(
+      "curlLit",
+      [0, 97, 0, 134],
+      [
+        [0, t.fur.coat],
+        [1, t.fur.coat, 0],
+      ],
+    ),
+    deep = k.linear(
+      "curlDeep",
+      [122, 140, 140, 164],
+      [
+        [0, t.fur.deep, 0],
+        [1, t.fur.deep, 0.8],
+      ],
+    );
+  return (
+    grownBehind(
+      k,
+      CURL_BEHIND,
+      { fur: t.p.mid, ink: t.fur.ink, dark: t.p.dark },
+      (shape) =>
+        flat(shape, lit) +
+        flat(shape, deep) +
+        roundedBehind(CURL_BEHIND, CURL[0][2], t.p.dark) +
+        suckersOn(t, CURL, -1, 6),
+    ) + mark(dot(x, y, r, r, "none"), "tip")
+  );
+};
 
 // ----------------------------------------------------------------------- Head
 export const MANTLE = {
@@ -347,7 +391,7 @@ export const shadopusPolished: Redesign = {
   },
   groundDrop: 11.6,
   draw(ctx) {
-    const { dir, prefix, palette, sleeve } = ctx,
+    const { dir, prefix, palette, sleeve, skin } = ctx,
       k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -375,7 +419,10 @@ export const shadopusPolished: Redesign = {
         legR: leg("legR", same, -1),
         armL: arm("armL", side ? FAR_REACH : flip(REACH), 1),
         armR: arm("armR", side ? NEAR_REACH : REACH, side ? 1 : -1),
-        tail: tentacle(k, t, "curl", CURL, -1, 6),
+        tail:
+          back && !coversRoot("shadopus", skin)
+            ? curlBehind(k, t)
+            : tentacle(k, t, "curl", CURL, -1, 6),
         head: head(k, t, dir),
         ears: "",
         eyes: back ? "" : side ? look(79) : look(81) + look(119),

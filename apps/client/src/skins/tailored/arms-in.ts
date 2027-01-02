@@ -4,7 +4,7 @@ import {
   type ArmRest,
   type RestingArm,
 } from "../../champion-redesign/plush/arm-rest";
-import { UNDER_SHOULDER } from "../../champion-redesign/plush/joints";
+import { RAISED_FROM } from "../../champion-redesign/plush/joints";
 import type { FoldedArms } from "./folded-arms";
 import type { Sewn } from "./armhole";
 import { raisedArm } from "./sleeve";
@@ -38,8 +38,7 @@ export function armsIn(
       "raised" in poses
         ? { size: 1, ...poses.raised }
         : {
-            front: UNDER_SHOULDER,
-            side: [105, 126] as const,
+            ...RAISED_FROM,
             reach: 4,
             size: 1,
           };

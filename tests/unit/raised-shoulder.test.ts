@@ -14,6 +14,10 @@ import {
   pawsFrom,
   reachLimbs,
 } from "../../apps/client/src/champion-redesign/rig-limbs";
+import { ARM_POSES } from "../../apps/client/src/champion-redesign/plush/arm-poses";
+import { armsIn } from "../../apps/client/src/skins/tailored/arms-in";
+import { PYRANDA_ARMS } from "../../apps/client/src/skins/tailored/folded-arms";
+import type { TailorView } from "../../apps/client/src/skins/tailored/types";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import {
   COVERED,
@@ -196,4 +200,22 @@ describe("what lies on a shoulder", () => {
   it.each(["down", "up"] as const)("stays on the torso (%s)", (dir) => {
     expect(moved(dir)).toEqual({ x: 1, y: 2, rotation: 0 });
   });
+});
+
+// Pyranda's cuffs stood where its shoulder had been, so the cut end of each
+// raised paw showed beside them.
+describe("a raised sleeve", () => {
+  const poses = { ...ARM_POSES, pyranda: PYRANDA_ARMS };
+  it.each(IDS.filter((id) => id in poses && !(id in OWN_ARMS)))(
+    "of %s lies along the arm that is drawn in it",
+    (id) => {
+      const arms = poses[id as keyof typeof poses];
+      for (const dir of ["down", "up"] as const) {
+        const view = { armsDir: dir, arms: "raised" } as TailorView,
+          [x] = armsIn(view, arms).free!.arm.spine.at(-1)!,
+          [joint] = POLISHED[id]!.pivots![dir]!.armR!;
+        expect(Math.abs(x - 100), dir).toBeCloseTo(joint - 100);
+      }
+    },
+  );
 });

@@ -26,11 +26,12 @@ const HIDES = 8;
 /** The costumes' sleeves have folds and seams of their own on the torso. */
 const HIDES_DRESSED = 6;
 /**
- * Whose arm or sleeve lies over a sash, a hem or a seam as it would on a body,
- * each looked at: a short torso with a low raised arm, or a kimono's sleeve.
+ * Whose arm hides what it would on a body, each looked at: Sunbara's sleeves
+ * over a short torso, a bare one's belly patch or sheen, and a whole wing of
+ * feathers or cloth that lies over its garment at rest too.
  */
 const LIES_OVER =
-  /^(sunbara|astrabun-neon-campus|pyranda-(moonlit-tea|hon-viet|fireside-knit)|terradon-(moonlit-tea|starlight-idol)|wombolder-(moonlit-tea|hon-viet|hua-yun|rainy-day))/;
+  /^(sunbara|(glacelle-deep-sea|wombolder-(birthstone|ochre)|halcyra-(alma-mexicana|goldmend|hua-yun|starfletch))$)/;
 /** How much of a shoulder the background may show through (rig units²). */
 const THROUGH = 0.5;
 /** What is see-through beside a raised shoulder, and is no hole in it. */
@@ -51,6 +52,10 @@ const SHINES_IN_A_GAP =
 const ENDS_BY: Partial<Record<CharacterId, string>> = {
   auralynx: "the cord of its bracelet",
 };
+/** The same on costumes, each looked at: Auralynx's orbit and crystals, a
+ *  zither's string and a shield that lie on the line, and a cuff's corner. */
+const TRIM_ENDS =
+  /^(auralynx-|(coilemur-hon-viet|halcyra-paper-crane|pangrove-wa-no-kokoro|tidefin-(hero-squad|neon-campus))$)/;
 const SHEET = {
   cell: { width: 340, height: 330 },
   columns: 1,
@@ -147,7 +152,7 @@ for (const id of FIGHTER_IDS)
       const scenes = Object.keys(SKIN_ART)
           .filter((skin) => skin.startsWith(`${id}-`))
           .flatMap((skin) => scenesOf(id, { skin, stage: 3 }, [move])),
-        { hidden, through } = await measure(page, scenes);
+        { hidden, through, loose } = await measure(page, scenes);
       // One that is cut belongs in skins/tailored/over-shoulders.ts.
       const wrong = scenes.flatMap(({ dir, skin }, i) => [
         ...(hidden[i] > HIDES_DRESSED && !LIES_OVER.test(skin!.skin!)
@@ -156,6 +161,11 @@ for (const id of FIGHTER_IDS)
         ...(through[i] > THROUGH && !GLOWS.test(skin!.skin!)
           ? [`${skin!.skin} ${dir}: see-through ${through[i]}`]
           : []),
+        ...(TRIM_ENDS.test(skin!.skin!)
+          ? []
+          : loose[i].map(
+              (at) => `${skin!.skin} ${dir}: a line stops short at ${at[0]}`,
+            )),
       ]);
       expect(wrong).toEqual([]);
     });

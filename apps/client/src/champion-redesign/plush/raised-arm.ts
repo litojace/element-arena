@@ -2,7 +2,7 @@ import { CHAMPION_OUTLINE } from "../../art-outline";
 import { unframed } from "../frame";
 import { dot, flat, group, line, swelling, type Pt } from "../kit";
 import type { Layers, Redesign, RedesignView, Sleeve } from "../registry";
-import { UNDER_SHOULDER } from "./joints";
+import { RAISED_FROM } from "./joints";
 import { RAISED_ARMHOLE, raisedSleeve, stitched } from "./sleeve";
 import { shoulderTone, type Fur, type Kit } from "./soft";
 
@@ -232,7 +232,7 @@ export function raisedArms(
     sleeve,
     sleeveless,
     under = "",
-    shoulder = { front: UNDER_SHOULDER, side: [105, 126] },
+    shoulder = RAISED_FROM,
     size = 1,
     longer = 0,
     lined = false,

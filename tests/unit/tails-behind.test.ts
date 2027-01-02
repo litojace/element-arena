@@ -16,6 +16,7 @@ import {
   PYRANDA_TAIL,
   PYRANDA_TAIL_BEHIND,
 } from "../../apps/client/src/champion-redesign/plush/pyranda";
+import { CURL_BEHIND } from "../../apps/client/src/champion-redesign/plush/shadopus";
 import {
   sameOnBehind,
   type TailBehind,
@@ -45,7 +46,11 @@ const SPINES = {
   coilemur: COILEMUR_TAIL_BEHIND,
   pangrove: PANGROVE_TAIL_BEHIND,
   auralynx: AURALYNX_TAIL_BEHIND,
+  shadopus: CURL_BEHIND,
 };
+/** Whose costumes don't lie over its root yet: there it is drawn with its own
+ *  end, whole on the cloth. Only the bare backs are open. */
+const ROOT_ON_THE_CLOTH = ["shadopus"];
 /** Where the soles are, in drawing units. */
 const FLOOR = 177.4;
 const skins = CHAMPION_SKINS.map(({ id }) => id as string);
@@ -82,11 +87,10 @@ describe("what lies over a tail's root", () => {
       const own = skins.filter((skin) => skin.startsWith(`${id}-`));
       expect(coversRoot(id, null)).toBe(false);
       expect(own.length).toBeGreaterThan(0);
-      expect(
-        own.filter(
-          (skin) => coversRoot(id, skin) !== !!tailoredFor(skin)?.overTail,
-        ),
-      ).toEqual([]);
+      const unlike = own.filter(
+        (skin) => coversRoot(id, skin) !== !!tailoredFor(skin)?.overTail,
+      );
+      if (!ROOT_ON_THE_CLOTH.includes(id)) expect(unlike).toEqual([]);
       for (const look of OPEN_BACKS[id]!)
         expect(own).toContain(`${id}-${look}`);
     },
@@ -155,6 +159,22 @@ describe("Tidefin's root", () => {
     };
     expect(root(TIDEFIN_UNDER_CLOTH)).toBeLessThan(root(TIDEFIN_BEHIND) * 0.5);
     expect(TIDEFIN_UNDER_CLOTH.stays).toBe(TIDEFIN_BEHIND.stays);
+  });
+});
+
+describe("Shadopus's curled arm", () => {
+  // The LEAD, 2 Jan: its root was a closed, dark-edged shape on the bare back.
+  const root = (dir: "up" | "down" | "left", skin?: string) => {
+    const look = skin ? { skin, stage: 1 as const } : undefined,
+      svg = creatureSvg("shadopus", dir, undefined, undefined, "normal", look);
+    return svg.includes("tailRoot");
+  };
+  it("opens into the bare back from behind, and nowhere else", () => {
+    expect(root("up")).toBe(true);
+    for (const look of OPEN_BACKS.shadopus!)
+      expect(root("up", `shadopus-${look}`)).toBe(true);
+    expect(root("up", "shadopus-moonlit-tea")).toBe(false);
+    for (const dir of ["down", "left"] as const) expect(root(dir)).toBe(false);
   });
 });
 

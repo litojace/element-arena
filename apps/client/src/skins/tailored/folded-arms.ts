@@ -1,5 +1,6 @@
 import type { ArmRest } from "../../champion-redesign/plush/arm-rest";
 import type { Pt } from "../../champion-redesign/kit";
+import { RAISED_FROM } from "../../champion-redesign/plush/joints";
 
 /**
  * The two who fold their paws on the belly (ARM_POSES has none for them): the
@@ -42,7 +43,7 @@ export const PYRANDA_ARMS: FoldedArms = {
     ],
     wrist: 0.6,
   },
-  raised: { front: [116, 126], side: [105, 126], reach: 4 },
+  raised: { ...RAISED_FROM, reach: 4 },
 };
 export const SUNBARA_ARMS: FoldedArms = {
   front: {

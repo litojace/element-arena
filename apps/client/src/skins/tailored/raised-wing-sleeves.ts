@@ -22,10 +22,12 @@ export const UNDERSIDE = {
   long: "M119 142Q118 124 112 110",
 } as const;
 
+/** `underside`: none for a sleeve that has its line all round at rest too, and
+ *  only goes in under the garment. */
 export function raisedWingSleeves(
   { dir, arms }: Pick<TailorView, "dir" | "arms">,
   wings: TailoredLayers,
-  underside: string,
+  underside?: string,
 ): TailoredLayers {
   const { armL, armR } = wings;
   if (arms !== "raised" || dir !== "down" || !armL?.over || !armR?.over)
@@ -34,7 +36,7 @@ export function raisedWingSleeves(
     (sleeve: Piece, line: string): Piece =>
     (k) =>
       `<g ${MARK}="1">${sleeve(k)}${line}</g>`;
-  const line = edged(underside);
+  const line = underside ? edged(underside) : "";
   return {
     ...wings,
     armR: { ...armR, over: lined(armR.over, line) },

@@ -441,17 +441,7 @@ export const halcyraPolished: Redesign = {
     up: { part: "wings", at: [131, 163] },
   },
   groundDrop: 5.7,
-  draw({
-    dir,
-    arms,
-    eye,
-    prefix,
-    palette,
-    replaced,
-    crowned,
-    leftNear,
-    skin,
-  }) {
+  draw({ dir, arms, eye, prefix, palette, replaced, crowned, leftNear, skin }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
