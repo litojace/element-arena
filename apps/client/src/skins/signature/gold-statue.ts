@@ -1,6 +1,6 @@
 import type { CharacterId } from "../../../../../packages/shared/src";
 import type { G, Pt } from "./shapes";
-import PATCHES from "./statues/patches.json";
+import { PATCHES } from "./statues/patches.data";
 
 /**
  * Every champion cast in gold, from its own front view: flat patches in six

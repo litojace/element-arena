@@ -8,14 +8,16 @@
  * Run it again when a champion's own art changes: tests/unit/gold-statue.test.ts
  * says when a statue no longer matches it.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { chromium, type Page } from "playwright";
+import { format } from "prettier";
 import { CHARACTERS, type CharacterId } from "../../packages/shared/src";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 import { mark } from "../../apps/client/src/skins/signature/statues/mark";
+import { PATCHES } from "../../apps/client/src/skins/signature/statues/patches.data";
 import { largestPart, traced, withoutSpecks, type Patch } from "./trace";
 
-const OUT = "apps/client/src/skins/signature/statues/patches.json";
+const OUT = "apps/client/src/skins/signature/statues/patches.data.ts";
 /** Pixels an art unit, and the room round the 200-unit art. */
 const PX = 3;
 const ROOM = { left: 30, top: 40, size: 260 };
@@ -94,7 +96,9 @@ function packed(patches: Patch[]) {
 
 const asked = process.argv.slice(2) as CharacterId[],
   ids = asked.length ? asked : (Object.keys(CHARACTERS) as CharacterId[]),
-  kept = asked.length ? JSON.parse(readFileSync(OUT, "utf8")) : {},
+  kept: Record<string, { art: string; patches: string[] }> = asked.length
+    ? { ...PATCHES }
+    : {},
   browser = await chromium.launch({
     executablePath: process.env.PW_CHROMIUM || undefined,
   }),
@@ -114,4 +118,12 @@ for (const id of ids) {
   );
 }
 await browser.close();
-writeFileSync(OUT, JSON.stringify(kept, null, 2) + "\n");
+writeFileSync(
+  OUT,
+  await format(
+    `/** Written by scripts/statue-art/make.ts: each champion's gold statue, as flat
+ *  patches ("tone x y x y …"), and the mark of the art it was cast from. */
+export const PATCHES = ${JSON.stringify(kept, null, 2)};\n`,
+    { parser: "typescript" },
+  ),
+);

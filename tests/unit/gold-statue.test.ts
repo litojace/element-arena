@@ -7,7 +7,7 @@ import {
 } from "../../apps/client/src/skins/signature/gold-statue";
 import { HALL_OF_FAME } from "../../apps/client/src/skins/signature/hall-of-fame";
 import { mark } from "../../apps/client/src/skins/signature/statues/mark";
-import PATCHES from "../../apps/client/src/skins/signature/statues/patches.json";
+import { PATCHES } from "../../apps/client/src/skins/signature/statues/patches.data";
 import { recorder } from "./fx-recorder";
 
 type Graphics = Parameters<typeof goldStatue>[0];
