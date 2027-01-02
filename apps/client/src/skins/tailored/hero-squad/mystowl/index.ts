@@ -1,3 +1,4 @@
+import { bandFrontEnd, edgeOn } from "../../props/edge-on";
 import { dot, line, path } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { garment, GOWN, sideOf } from "../../alma-mexicana/garment";
@@ -111,12 +112,20 @@ const gem = (k: Kit) =>
   );
 const circlet = (k: Kit, dir: RedesignView) =>
   headband(k, dir, CIRCLET, GOLD) +
-  standingRound(
-    dir,
-    CIRCLET,
-    dir === "up" ? [] : [{ art: gem(k), u: dir === "left" ? -0.6 : 0 }],
-    0,
-  );
+  (dir === "left"
+    ? edgeOn(bandFrontEnd(CIRCLET), {
+        shape: "M0 -13.4L7.4 -3Q7 5.6 0 7.4Q-7 5.6 -7.4 -3Z",
+        wall: GOLD.deep,
+        face: gem(k),
+        deep: 2,
+        wide: 0.5,
+      })
+    : standingRound(
+        dir,
+        CIRCLET,
+        dir === "up" ? [] : [{ art: gem(k), u: 0 }],
+        0,
+      ));
 const CAPS = {
   cloth: PLUM,
   ink: INK,

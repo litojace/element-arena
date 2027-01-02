@@ -1,7 +1,8 @@
+import type { CharacterId } from "@arena/shared";
 import { group, path, type Pt } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import { widened } from "../widened";
-import { ringEdges, type TiltedRing } from "./tilted-ring";
+import { ringEdges, sides, type TiltedRing } from "./tilted-ring";
 
 /**
  * A flat ornament worn at the middle of the brow or of a hat's front, seen from
@@ -32,7 +33,7 @@ const WIDE = 0.42;
 const STEP = 0.4;
 
 export const edgeOn = (
-  { at, turn }: EdgePlace,
+  place: EdgePlace,
   { shape, wall, face, deep, wide = WIDE }: EdgeOn,
 ) => {
   const narrow = widened(shape, wide),
@@ -44,17 +45,32 @@ export const edgeOn = (
         `translate(${(deep * (steps - i)) / steps} 0)`,
       ),
     ).join("");
-  return group(
+  return onEdge(
+    place,
     // The outline of the whole thickness first, then its own color inside it.
     swept("") + swept(' stroke="none"') + group(face, `scale(${wide} 1)`),
-    `translate(${at.join(" ")}) rotate(${turn})`,
   );
 };
+
+/** A piece with a side view of its own, placed like the others. */
+export const onEdge = ({ at, turn }: EdgePlace, art: string) =>
+  group(art, `translate(${at.join(" ")}) rotate(${turn})`);
 
 /** A circle as a path `edgeOn` can narrow. */
 export const roundShape = (r: number) => {
   const c = +(r * 0.5523).toFixed(2);
   return `M0 ${-r}C${c} ${-r} ${r} ${-c} ${r} 0C${r} ${c} ${c} ${r} 0 ${r}C${-c} ${r} ${-r} ${c} ${-r} 0C${-r} ${-c} ${-c} ${-r} 0 ${-r}Z`;
+};
+
+/** How tall a piece of the brow a place's lean is read from. */
+const REACH = 4;
+/** A point of the brow's edge in profile, `out` units off the head. */
+export const browPlace = (head: CharacterId, y: number, out = 0): EdgePlace => {
+  const x = (at: number) => sides(head, "left", at)[0]!;
+  return {
+    at: [x(y) - out, y],
+    turn: (Math.atan2(x(y - REACH) - x(y + REACH), REACH * 2) * 180) / Math.PI,
+  };
 };
 
 /** The front end of a band worn round the head, in profile. */
