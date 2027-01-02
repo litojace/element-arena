@@ -8,11 +8,12 @@
  */
 import { css, fbm, rng, type Ctx } from "./brush";
 import { cushion, moss } from "./roots-burrow";
-import { OLD_SEATS } from "./roots-tunnel-seats";
+import type { ScenerySet } from "./scene-picture";
+import { FRAME } from "../vale-frame";
 
-export const OLD_MOSS_SIZE = { w: 520, h: 520 } as const;
-/** Where on the floor its light is taken from. */
-const LIT_AT = { x: OLD_SEATS[0], y: 560 };
+const OLD_MOSS_SIZE = { w: 520, h: 520 } as const;
+/** Where in the tunnel its light is taken from: where the first of them sits. */
+const LIT_AT = { x: 0.643 * FRAME.w, y: 560 };
 
 /** Moss along a round of the figure, `rx` by `ry`, from one angle to another
  *  (degrees, 0 its right, -90 its top), up to `thick` deep. */
@@ -86,7 +87,7 @@ function tuftsOf({ x, y, rx, ry, from, to, thick }: Along, seed: number) {
   });
 }
 
-export const oldMoss = (which: keyof typeof GROWTHS) => (c: Ctx) => {
+const oldMoss = (which: keyof typeof GROWTHS) => (c: Ctx) => {
   const { seed, along }: Growth = GROWTHS[which];
   const tufts = along
     .flatMap((one, i) => tuftsOf(one, seed + i))
@@ -103,12 +104,12 @@ export const oldMoss = (which: keyof typeof GROWTHS) => (c: Ctx) => {
   }
 };
 
-export const OLD_MOSS = Object.fromEntries(
-  (Object.keys(GROWTHS) as (keyof typeof GROWTHS)[]).map((which) => [
-    `old-moss-${which}`,
-    { ...OLD_MOSS_SIZE, paint: oldMoss(which) },
-  ]),
-) as Record<
-  `old-moss-${keyof typeof GROWTHS}`,
-  typeof OLD_MOSS_SIZE & { paint: (c: Ctx) => void }
->;
+export const OLD_MOSS_SET = {
+  id: "old-moss",
+  pictures: Object.fromEntries(
+    (Object.keys(GROWTHS) as (keyof typeof GROWTHS)[]).map((which) => [
+      `old-moss-${which}`,
+      { ...OLD_MOSS_SIZE, paint: oldMoss(which) },
+    ]),
+  ),
+} satisfies ScenerySet;
