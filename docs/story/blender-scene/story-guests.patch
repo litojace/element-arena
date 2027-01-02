@@ -1,0 +1,307 @@
+diff --git a/apps/client/src/story/comic/chapters/chapter-3-gardener.ts b/apps/client/src/story/comic/chapters/chapter-3-gardener.ts
+index 70b930752..40e0ce39e 100644
+--- a/apps/client/src/story/comic/chapters/chapter-3-gardener.ts
++++ b/apps/client/src/story/comic/chapters/chapter-3-gardener.ts
+@@ -262,7 +262,7 @@ export const CHAPTER_3_GARDENER: Comic = {
+               ...bramble,
+               mood: "normal",
+               moods: [{ at: 2300, mood: "hurt" }],
+-              spot: { x: 48, bottom: 13, height: 38.5 },
++              spot: { x: 48, bottom: 13, height: 29 },
+             },
+             {
+               who: "you",
+diff --git a/apps/client/src/story/comic/chapters/chapter-3-teahouse.ts b/apps/client/src/story/comic/chapters/chapter-3-teahouse.ts
+index 1c680447b..f6543732b 100644
+--- a/apps/client/src/story/comic/chapters/chapter-3-teahouse.ts
++++ b/apps/client/src/story/comic/chapters/chapter-3-teahouse.ts
+@@ -169,7 +169,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
+             {
+               picture: "gardens-table",
+               front: true,
+-              spot: { x: 38, bottom: -12, height: 38 },
++              spot: { x: 38, bottom: -5, height: 26 },
+             },
+           ],
+           actors: [
+@@ -177,7 +177,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
+               who: "wickLit",
+               pose: "idle",
+               facing: "down",
+-              spot: { x: 38, bottom: 14, height: 48 },
++              spot: { x: 38, bottom: 14, height: 30 },
+             },
+             {
+               who: "duskveil",
+diff --git a/apps/client/src/story/comic/chapters/chapter-3-wick.ts b/apps/client/src/story/comic/chapters/chapter-3-wick.ts
+index 761b32e63..286e37645 100644
+--- a/apps/client/src/story/comic/chapters/chapter-3-wick.ts
++++ b/apps/client/src/story/comic/chapters/chapter-3-wick.ts
+@@ -121,7 +121,7 @@ export const CHAPTER_3_WICK: Comic = {
+               who: "wick",
+               pose: "idle",
+               facing: "right",
+-              spot: { x: 24, bottom: 13, height: 38 },
++              spot: { x: 27, bottom: 13, height: 24.5 },
+             },
+             {
+               who: "you",
+diff --git a/apps/client/src/story/comic/chapters/chapter-5-dusk.ts b/apps/client/src/story/comic/chapters/chapter-5-dusk.ts
+index 0f199dacb..78f76bd19 100644
+--- a/apps/client/src/story/comic/chapters/chapter-5-dusk.ts
++++ b/apps/client/src/story/comic/chapters/chapter-5-dusk.ts
+@@ -79,7 +79,7 @@ const bedtime: ComicPanel = {
+         { at: 4700, facing: "left" },
+       ],
+       moods: [{ at: 4700, mood: "happy" }],
+-      spot: { x: 66, bottom: 14, height: 38 },
++      spot: { x: 66, bottom: 14, height: 28 },
+     },
+     {
+       who: "trinket",
+diff --git a/apps/client/src/story/comic/chapters/chapter-7-answer.ts b/apps/client/src/story/comic/chapters/chapter-7-answer.ts
+index 380102a3b..e1a749c4a 100644
+--- a/apps/client/src/story/comic/chapters/chapter-7-answer.ts
++++ b/apps/client/src/story/comic/chapters/chapter-7-answer.ts
+@@ -459,8 +459,8 @@ export const CHAPTER_7_ANSWER: Comic = {
+           width: 1,
+           ms: 5600,
+           camera: {
+-            from: { x: 0, y: 0, zoom: 1.04 },
+-            to: { x: 1, y: 0, zoom: 1.08 },
++            from: { x: 2, y: -6, zoom: 1.2 },
++            to: { x: 4, y: -8, zoom: 1.3 },
+             ms: 5600,
+           },
+           actors: [
+@@ -477,7 +477,7 @@ export const CHAPTER_7_ANSWER: Comic = {
+               facing: "left",
+               mood: "happy",
+               has: { picture: "sock-pair", x: 47, up: 19, width: 40 },
+-              spot: { x: 62, bottom: 14, height: 34 },
++              spot: { x: 56, bottom: 14, height: 22 },
+             },
+           ],
+           bubbles: [
+diff --git a/apps/client/src/story/comic/chapters/chapter-7-band-after.ts b/apps/client/src/story/comic/chapters/chapter-7-band-after.ts
+index 17b5d5cdd..3bdfc3695 100644
+--- a/apps/client/src/story/comic/chapters/chapter-7-band-after.ts
++++ b/apps/client/src/story/comic/chapters/chapter-7-band-after.ts
+@@ -21,8 +21,8 @@ export const CHAPTER_7_BAND_AFTER: Comic = {
+           ms: 5200,
+           cues: [{ at: 300, cue: "bandChord" }],
+           camera: {
+-            from: { x: 0, y: 0, zoom: 1.02 },
+-            to: { x: 0, y: 0, zoom: 1.06 },
++            from: { x: 0, y: -5, zoom: 1.12 },
++            to: { x: 0, y: -8, zoom: 1.25 },
+             ms: 5200,
+           },
+           actors: [
+@@ -31,7 +31,7 @@ export const CHAPTER_7_BAND_AFTER: Comic = {
+               pose: "idle",
+               mood: "happy",
+               beats: [{ at: 300, pose: "victory" }],
+-              spot: { x: 30, bottom: 14, height: 36 },
++              spot: { x: 33, bottom: 14, height: 25 },
+             },
+             {
+               who: "you",
+@@ -46,7 +46,7 @@ export const CHAPTER_7_BAND_AFTER: Comic = {
+               facing: "left",
+               mood: "happy",
+               beats: [{ at: 2900, pose: "wave" }],
+-              spot: { x: 70, bottom: 14, height: 36 },
++              spot: { x: 67, bottom: 14, height: 25 },
+             },
+           ],
+           bubbles: [
+diff --git a/apps/client/src/story/comic/chapters/chapter-7-opening.ts b/apps/client/src/story/comic/chapters/chapter-7-opening.ts
+index 5702f67de..88242ce60 100644
+--- a/apps/client/src/story/comic/chapters/chapter-7-opening.ts
++++ b/apps/client/src/story/comic/chapters/chapter-7-opening.ts
+@@ -90,8 +90,8 @@ export const CHAPTER_7_OPENING: Comic = {
+           ms: 5400,
+           cues: [{ at: 500, cue: "static" }],
+           camera: {
+-            from: { x: -1, y: 0, zoom: 1.04 },
+-            to: { x: 1.5, y: 0, zoom: 1.08 },
++            from: { x: 2, y: -6, zoom: 1.2 },
++            to: { x: 5, y: -8, zoom: 1.3 },
+             ms: 5400,
+           },
+           actors: [
+@@ -109,7 +109,7 @@ export const CHAPTER_7_OPENING: Comic = {
+               facing: "left",
+               mood: "happy",
+               has: { picture: "sock-stuck", x: 46, up: 23, width: 26 },
+-              spot: { x: 61, bottom: 14, height: 34 },
++              spot: { x: 55, bottom: 14, height: 22 },
+             },
+           ],
+           bubbles: [
+@@ -184,8 +184,8 @@ export const CHAPTER_7_OPENING: Comic = {
+           width: 1,
+           ms: 7600,
+           camera: {
+-            from: { x: 1.5, y: 0, zoom: 1.06 },
+-            to: { x: 1.5, y: 0, zoom: 1.08 },
++            from: { x: 5, y: -8, zoom: 1.28 },
++            to: { x: 5, y: -8, zoom: 1.3 },
+             ms: 7600,
+           },
+           actors: [
+@@ -202,7 +202,7 @@ export const CHAPTER_7_OPENING: Comic = {
+               facing: "left",
+               has: { picture: "sock-stuck", x: 46, up: 23, width: 26 },
+               beats: [{ at: 2600, pose: "jump" }],
+-              spot: { x: 61, bottom: 14, height: 34 },
++              spot: { x: 53, bottom: 14, height: 22 },
+             },
+           ],
+           bubbles: [
+@@ -246,15 +246,13 @@ export const CHAPTER_7_OPENING: Comic = {
+               facing: "left",
+               mood: "focus",
+               has: { picture: "sock-stuck", x: 46, up: 23, width: 26 },
+-              noShadow: "cut off",
+-              spot: { x: 62, bottom: -9, height: 58 },
++              spot: { x: 60, bottom: 6, height: 35 },
+             },
+             {
+               who: "you",
+               pose: "idle",
+               facing: "right",
+-              noShadow: "cut off",
+-              spot: { x: 26, bottom: -9, height: 54 },
++              spot: { x: 26, bottom: 6, height: 54 },
+             },
+           ],
+           bubbles: [
+@@ -292,15 +290,13 @@ export const CHAPTER_7_OPENING: Comic = {
+               // (The sock is no mirror image: this way round it hangs further out.)
+               has: { picture: "sock-stuck", x: 51, up: 23, width: 26 },
+               moods: [{ at: 4400, mood: "happy" }],
+-              noShadow: "cut off",
+-              spot: { x: 32, bottom: -9, height: 58 },
++              spot: { x: 36, bottom: 6, height: 35 },
+             },
+             {
+               who: "you",
+               pose: "idle",
+               facing: "left",
+-              noShadow: "cut off",
+-              spot: { x: 72, bottom: -9, height: 54 },
++              spot: { x: 72, bottom: 6, height: 54 },
+             },
+           ],
+           bubbles: [
+diff --git a/apps/client/src/story/comic/chapters/finale-name.ts b/apps/client/src/story/comic/chapters/finale-name.ts
+index 0ca0ffe23..bc252ec41 100644
+--- a/apps/client/src/story/comic/chapters/finale-name.ts
++++ b/apps/client/src/story/comic/chapters/finale-name.ts
+@@ -223,6 +223,13 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
+         width: 1,
+         ms: 7200,
+         lamp: { from: 1 },
++        // Closer once it has its name: it is the small one here.
++        camera: {
++          from: { x: 0, y: 0, zoom: 1 },
++          to: { x: 0.5, y: -5, zoom: 1.12 },
++          at: 3600,
++          ms: 1800,
++        },
+         shake: { at: 2600, strength: "light" },
+         // Its happiest word: it is no longer hiding.
+         cues: [{ at: 5200, cue: "fawnLovesIt", volume: HMMM }],
+@@ -237,7 +244,7 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
+             // That one. It likes that one.
+             moods: [{ at: 4600, mood: "happy" }],
+             ...TUNED,
+-            spot: { x: 74, bottom: HALL_ROW.near, height: 44 },
++            spot: { x: 73, bottom: HALL_ROW.near, height: 28 },
+           },
+           {
+             who: "you",
+@@ -267,8 +274,8 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
+         sounds: [
+           {
+             text: "HMMM!",
+-            x: 70,
+-            bottom: 62,
++            x: 77,
++            bottom: 49,
+             tilt: 4,
+             size: "loud",
+             at: 5200,
+diff --git a/tests/unit/story-comic-sizes.test.ts b/tests/unit/story-comic-sizes.test.ts
+index be41ea297..7cb0a8cba 100644
+--- a/tests/unit/story-comic-sizes.test.ts
++++ b/tests/unit/story-comic-sizes.test.ts
+@@ -3,6 +3,7 @@
+ // thể thu nhỏ size chữ tí xíu để nhỏ lại nhưng thay đổi size nhân vật như vậy
+ // là messed up".
+ import { describe, expect, it } from "vitest";
++import { GUESTS, isGuest } from "../../apps/client/src/story/comic/cast";
+ import { COMICS } from "../../apps/client/src/story/comic/comics";
+ import { CHARACTERS } from "@arena/shared";
+ 
+@@ -24,6 +25,24 @@ const ONE_ROW = 2;
+ /** The smallest anybody is beside the middle height of its row. */
+ const LEAST = 0.75;
+ 
++/** A villager or Fawnfare as tall as the champions beside it, and meant. */
++const TALL: Record<string, string> = {
++  "zest, ch4.roof its-dream": "as it dreams itself",
++  "zest, ch4.roof on-the-bridge": "as it dreams itself",
++  "skye, ch4.opening thats-skye": "you sit on the deck, it stands",
++  "prickle, ch1.knock they-want-in": "its height holds its spear",
++  "prickle, ch1.knockWon gate-opens": "its height holds its spear",
++  "lavender, ch4.field lost-count": "its height holds its sprig",
++  "lavender, ch4.field in-we-go": "its height holds its sprig",
++  "barnacle, ch2.roof-clear clear": "a little tall, in the crew's cheer",
++  "bosun, ch2.roof-clear clear": "a little tall, in the crew's cheer",
++};
++/** From this much of the champions' middle height one is as tall as they. */
++const AS_TALL = 0.9;
++/** Who is small beside a champion. The Keepers aren't. */
++const isSmall = (who: string) =>
++  who === "fawnfare" || (isGuest(who) && !!GUESTS[who].carries);
++
+ const isChampion = (who: string) => who === "you" || who in CHARACTERS;
+ 
+ describe("a champion's size in the comics", () => {
+@@ -77,4 +96,33 @@ describe("a champion's size in the comics", () => {
+       [],
+     );
+   });
++
++  // Owner, 1 Jan, on a turtle taller than you and a fawn as tall: "đoạn này
++  // rùa và nai lớn quá". Eleven more pages had the same.
++  it("is more than a villager's or Fawnfare's beside it", () => {
++    const tall = new Set<string>();
++    let compared = 0;
++    for (const { where, panel } of panels)
++      for (const small of panel.actors.filter(({ who }) => isSmall(who))) {
++        const near = panel.actors.filter(
++          (a) =>
++            isChampion(a.who) &&
++            a.who !== "terradon" &&
++            Math.abs(a.spot.bottom - small.spot.bottom) <= ONE_ROW,
++        );
++        // (Who sits is shorter: like beside like, where there is one.)
++        const alike = near.filter(
++          (a) => (a.pose === "sit") === (small.pose === "sit"),
++        );
++        const row = (alike.length ? alike : near)
++          .map((a) => a.spot.height)
++          .sort((a, b) => a - b);
++        if (!row.length) continue;
++        compared++;
++        if (small.spot.height >= AS_TALL * row[row.length >> 1])
++          tall.add(`${small.who}, ${where}`);
++      }
++    expect(compared).toBeGreaterThan(100);
++    expect([...tall].sort()).toEqual(Object.keys(TALL).sort());
++  });
+ });
