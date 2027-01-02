@@ -11,6 +11,7 @@ from .posts_at import POSTS
 from .views import PANEL
 
 TALL = 1.14  # the kit's, at size 1
+FLAME = "#ff8e42"  # redder than the kit's, over slate blue slabs
 
 
 def spots():
@@ -27,7 +28,7 @@ def stand(states):
         kit.stand(s.mesh(), (x, y, 0), k, index=THING)
 
 
-def glow(at, power, colour="#ff8e42", size=0.06):
+def glow(at, power, colour="#ffb45e", size=0.06):
     light = bpy.data.lights.new("lamp", "POINT")
     light.energy, light.color, light.shadow_soft_size = power, kit.linear(colour)[:3], size
     o = bpy.data.objects.new("lamp", light)
@@ -37,4 +38,4 @@ def glow(at, power, colour="#ff8e42", size=0.06):
 
 def kindle():
     for x, y, k in spots():
-        glow((x, y - 0.30 * k, 0.66 * k), 106 * k * k)
+        glow((x, y - 0.30 * k, 0.66 * k), 106 * k * k, FLAME)

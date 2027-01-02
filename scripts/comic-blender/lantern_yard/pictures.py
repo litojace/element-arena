@@ -2,6 +2,7 @@
 says how to read this)."""
 from .posts_at import POSTS
 
+READS = ("scripts/trail-blender/gardens/yard_lantern.py",)  # the fight's lantern, as the trail map stands it
 PICTURES = {"gardens-yard": ("yard", (2880, 720), 72), "gardens-gate": ("gate", (2880, 720), 72),
             "gardens-yard-posts": ("posts_light", (2880, 592), 76), "gardens-yard-hung": ("hung_light", (1264, 576), 76)}
 LIT = {"posts_light": ("posts", "yard"), "hung_light": ("hung", "yard")}  # lamplight.py
