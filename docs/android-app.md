@@ -173,7 +173,15 @@ one fixed link:
 **https://github.com/litojace/element-arena/releases/download/android-test/TussleTails-test.apk**
 
 (The "android-test" pre-release on GitHub: public, like the website. It is
-signed with a test key, not for Google Play.)
+signed with a test key made for that one build, not for Google Play.)
+
+**Uninstall the old one first.** Every test APK has a key of its own, and
+Android refuses to put an app over one signed with another key ("App not
+installed", the package conflicts). So before each newer test APK, and
+before changing between a test APK and the Google Play app, long-press the
+TussleTails icon → App info → **Uninstall**. You log in again after: an
+account is on the server and comes back whole. **A guest account doesn't:** it
+lives only on the phone, so save it with an email before uninstalling.
 
 On the phone (menu names differ a little between makers):
 
@@ -186,11 +194,6 @@ On the phone (menu names differ a little between makers):
 4. Tap **Install**. Google Play Protect may say it doesn't know the app:
    tap **More details → Install anyway**.
 5. Open **TussleTails** from the app drawer.
-
-A newer test APK installs over the old one the same way (same test key,
-kept between CI runs). If Android ever says "App not installed" because the
-package conflicts, uninstall TussleTails first (long-press its icon → App
-info → Uninstall) and install again; you'll need to log in again.
 
 A pull request's APK is in its run's **Artifacts** instead (Actions → the
 "Android app" run → `tussletails-test-apk`, a zip with the APK inside).
@@ -225,8 +228,10 @@ Android SDK), with Node 22 and Java 21:
 2. `npm run android:build`: checks the settings, builds the game in
    "android" mode, copies it into the Android project (`cap sync android`).
 3. `./gradlew assembleDebug`: the test APK (artifact
-   `tussletails-test-apk`). The debug key is cached between runs, so test
-   APKs update each other.
+   `tussletails-test-apk`). Gradle makes its debug key anew in each run, so
+   one test APK never updates another ("Install the test APK", above). The
+   key isn't kept on purpose: the repository is public, and other runs can
+   read a cache.
 4. With the upload key in the secrets (below): `./gradlew bundleRelease
 assembleRelease`, the signed AAB for Play and a release APK (artifact
    `tussletails-release-aab`, kept 90 days). Without them: a notice, and no
