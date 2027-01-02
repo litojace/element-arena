@@ -170,6 +170,8 @@ function draw() {
   const key = next ? next.key : "";
   const at = performance.now(),
     changed = key !== now.key;
+  // Nobody has waited long for a line that isn't there yet.
+  if (!next) now.since = at;
   if (changed) {
     // The second line joins the first: the wait goes on.
     if (!next?.hinted) now.since = at;

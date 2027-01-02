@@ -474,6 +474,11 @@ test("on a keyboard Space turns the orbs' facts, and nobody jumps for it", async
     ),
   ).toBe(0);
   await expect.poll(() => stepNow(page)).toBe(HEAL + 1);
+  // The facts' reading is no waiting: the next line comes without its second.
+  await expect(page.locator(".training-guide.is-on")).toBeVisible();
+  await expect(page.locator(".tg-words small")).toHaveText("", {
+    timeout: 2000,
+  });
 });
 
 /** How far the joystick's knob is seen to go to the right over one slide of
