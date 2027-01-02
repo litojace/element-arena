@@ -316,12 +316,12 @@ takes the hour's color (`wash`), since every sheet is in daylight.
 | `shallows-swell-low`    | 9        | 2048 × 418  | 91 KB   | 3.4 MB  |
 | `shallows-tide`         | 8        | 2048 × 1400 | 343 KB  | 11.5 MB |
 | `shallows-tide-low`     | 4        | 2048 × 480  | 124 KB  | 3.9 MB  |
-| `song-wash`             | 49       | 2048 × 1720 | 1100 KB | 14.1 MB |
-| `song-wash-low`         | 25       | 2048 × 640  | 358 KB  | 5.2 MB  |
+| `song-wash`             | 48       | 2048 × 1720 | 1098 KB | 14.1 MB |
+| `song-wash-low`         | 24       | 2048 × 600  | 347 KB  | 4.9 MB  |
 | `hearth-fire`           | 25       | 2048 × 520  | 217 KB  | 4.3 MB  |
 | `hearth-fire-low`       | 25       | 2048 × 200  | 102 KB  | 1.6 MB  |
-| `hearth-steam`          | 60       | 2048 × 600  | 299 KB  | 4.9 MB  |
-| `hearth-steam-low`      | 60       | 2048 × 280  | 133 KB  | 2.3 MB  |
+| `hearth-steam`          | 75       | 2048 × 600  | 309 KB  | 4.9 MB  |
+| `hearth-steam-low`      | 75       | 2048 × 280  | 144 KB  | 2.3 MB  |
 
 ## Adding a place
 
