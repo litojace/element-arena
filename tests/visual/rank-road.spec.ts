@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, skipTour, snap } from "./helpers";
+import { openLobby, skipTour, snap, openPvpRanks } from "./helpers";
 import { centred, rowsEven, settled, spills } from "./ui-checks";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
@@ -138,7 +138,7 @@ for (const size of SIZES)
       });
       const errors = await openLobby(page);
       if (size.island) await setInsets(page, ISLAND);
-      await page.click('.lobby-rail [data-lobby-action="ranks"]');
+      await openPvpRanks(page);
       const panel = page.locator(".ranks-panel");
       await expect(panel).toBeVisible();
       await expect(panel.locator('[data-ui-scope="road"]')).toHaveAttribute(
@@ -342,7 +342,7 @@ test("the road before a rank: nobody stands on it while placing", async ({
       },
     });
     const errors = await openLobby(page);
-    await page.click('.lobby-rail [data-lobby-action="ranks"]');
+    await openPvpRanks(page);
     const panel = page.locator(".ranks-panel");
     await expect(panel.locator(".rk-tier")).toHaveCount(7);
     await expect(panel.locator(".rk-line")).toHaveText(
@@ -578,7 +578,7 @@ for (const size of SIZES)
       await player(page);
       const errors = await openLobby(page);
       if (size.island) await setInsets(page, ISLAND);
-      await page.click('.lobby-rail [data-lobby-action="ranks"]');
+      await openPvpRanks(page);
       const panel = page.locator(".ranks-panel");
       await expect(panel).toBeVisible();
       await panel.locator('[data-ui-scope="season"]').click();

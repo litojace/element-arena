@@ -2,6 +2,7 @@ import {
   friendsBoardSchema,
   leaderboardSchema,
 } from "../../../../../packages/shared/src/accounts";
+import { rankingsSchema } from "../../../../../packages/shared/src/rankings/api";
 import { weekendCupSchema } from "../../../../../packages/shared/src/weekend-cup";
 import type { MessageKey } from "../../i18n/lines";
 import { t } from "../../i18n";
@@ -14,7 +15,7 @@ interface Source {
   path: string;
   /** Where its answer and its problem go in the screen's data. */
   into: keyof Loaded;
-  problem: "problem" | "friendsProblem" | "cupProblem";
+  problem: "problem" | "friendsProblem" | "cupProblem" | "rankingsProblem";
   read(raw: unknown): unknown;
   /** What was being done, for the problem's line, and its plain words. */
   doing: string;
@@ -44,6 +45,14 @@ const SOURCES = {
     read: (raw) => weekendCupSchema.parse(raw),
     doing: "loading the Cup",
     failed: "players.cup.failed",
+  },
+  rankings: {
+    path: "/api/rankings",
+    into: "rankings",
+    problem: "rankingsProblem",
+    read: (raw) => rankingsSchema.parse(raw),
+    doing: "counting the ranks",
+    failed: "rankings.failed",
   },
 } satisfies Record<string, Source>;
 export type RanksSource = keyof typeof SOURCES;

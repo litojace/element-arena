@@ -3,31 +3,35 @@ import { parse, patch } from "../ui/patch";
 import {
   cupFramePreview,
   rankTierPreview,
-  ranksMarkup,
-  ranksView,
   type RanksData,
   type RanksScope,
-  type RanksView,
 } from "./ranks-view";
+import type { CharacterId } from "@arena/shared";
+import type { RankingPage, RankingView } from "./rankings/pages";
+import {
+  rankingsMarkup,
+  rankingsView,
+  type RankingsView,
+} from "./rankings/shell";
+import type { RanksSource } from "./rankings/store";
 import "./ranks.css";
 import { openItemPreview, type ItemPreviewHandle } from "../item-preview";
 
 /**
- * The Ranks panel's behaviour (UI remodel step 6). Markup comes from
- * ranks-view.ts. Road / Everyone / Friends switches what the right side
- * shows (Friends loads the first time it is picked); the season's countdown
- * is redrawn every 30 s on the server's clock.
+ * The Ranks panel's behavior (UI remodel step 6, docs/rankings-2-0.md).
+ * Markup comes from rankings/shell.ts. The list on the left picks the kind
+ * of ranking, the masthead's switch what it shows (PvP: Road / Everyone /
+ * Friends / Season / Cup; the others: Ranks / Friends); the season's
+ * countdown is redrawn every 30 s on the server's clock.
  */
-/** The two boards the server answers (the road needs neither). */
-export type BoardScope = Exclude<RanksScope, "road" | "season">;
 export interface RanksHooks {
   data(): RanksData;
-  /** Load (or reload) a board; resolves once data() has it. */
-  load(scope: BoardScope): Promise<void>;
+  /** Load (or reload) a part; resolves once data() has it. */
+  load(source: RanksSource): Promise<void>;
   friends(): void;
   /** Report another player's own picture (asks first). */
   reportPhoto?(photo: string, name: string): void;
-  /** The tab it opens on (the road otherwise). */
+  /** The PvP tab it opens on ("My ranks" otherwise). */
   scope?: RanksScope;
   onClose?(): void;
 }
@@ -35,13 +39,13 @@ export interface RanksScreen {
   refresh(): void;
   close(): void;
   readonly isOpen: boolean;
-  readonly view: RanksView;
+  readonly view: RankingsView;
 }
 
 const TICK_MS = 30_000;
 
 export function openRanks(hooks: RanksHooks): RanksScreen {
-  const view = ranksView();
+  const view = rankingsView();
   let template: HTMLElement;
   let panel: HubPanel;
   let closed = false;
@@ -51,23 +55,55 @@ export function openRanks(hooks: RanksHooks): RanksScreen {
 
   function render() {
     if (closed) return;
-    const next = parse(ranksMarkup(view, hooks.data()));
+    const next = parse(rankingsMarkup(view, hooks.data()));
     patch(root(), template, next);
     template = next;
   }
-  async function load(scope: BoardScope) {
-    await hooks.load(scope);
+  async function load(source: RanksSource) {
+    await hooks.load(source);
     render();
   }
+  /** A page just picked starts at its top, or with your own rank in sight. */
+  function showStart() {
+    const list = root().querySelector<HTMLElement>(
+      "[data-rankings-list], [data-ranks-list], [data-ranks-road], [data-ranks-season], [data-ranks-cup]",
+    );
+    if (!list) return;
+    const mine = list.querySelector<HTMLElement>(
+      ".rnk-rank.is-now, .rk-tier.is-cur",
+    );
+    const room = list.getBoundingClientRect(),
+      row = mine?.getBoundingClientRect();
+    list.scrollTop = row
+      ? list.scrollTop + row.top - room.top - (room.height - row.height) / 2
+      : 0;
+    root()
+      .querySelector<HTMLElement>('.rnk-rail [aria-pressed="true"]')
+      ?.scrollIntoView({ block: "nearest" });
+  }
+  function pickPage(page: RankingPage) {
+    if (view.page === page) return;
+    view.page = page;
+    view.view = "ladder";
+    view.champion = null;
+    render();
+    showStart();
+  }
+  function pickView(next: RankingView, champion = view.champion) {
+    if (view.view === next && view.champion === champion) return;
+    view.view = next;
+    view.champion = champion;
+    render();
+    showStart();
+    // Friends move between matches: asked for again behind the copy shown.
+    if (next === "friends") void load("rankings");
+  }
   function pick(scope: RanksScope) {
-    if (view.scope === scope) return;
+    if (view.page === "pvp" && view.scope === scope) return;
+    view.page = "pvp";
     view.scope = scope;
     render();
-    root()
-      .querySelector<HTMLElement>(
-        "[data-ranks-list], [data-ranks-road], [data-ranks-season], [data-ranks-cup]",
-      )
-      ?.scrollTo({ top: 0 });
+    showStart();
     // Shown at once on the copy it has (warmed at startup), and asked for
     // again behind it; redrawn only where the answer changed.
     if (scope === "friends") void load("friends");
@@ -75,19 +111,24 @@ export function openRanks(hooks: RanksHooks): RanksScreen {
     if (scope === "cup") void load("cup");
   }
 
+  /** What the page shown couldn't load. */
+  const retrySource = (): RanksSource =>
+    view.page !== "pvp"
+      ? "rankings"
+      : view.scope === "friends" || view.scope === "cup"
+        ? view.scope
+        : "everyone";
+
   const onClick = (event: MouseEvent) => {
     const t = (event.target as Element).closest<HTMLButtonElement>("button");
     if (!t || !root().contains(t) || t.disabled) return;
     const d = t.dataset;
     if (d.uiScope) pick(d.uiScope as RanksScope);
-    else if (d.ranksRetry !== undefined)
-      void load(
-        view.scope === "friends"
-          ? "friends"
-          : view.scope === "cup"
-            ? "cup"
-            : "everyone",
-      );
+    else if (d.rankingPage) pickPage(d.rankingPage as RankingPage);
+    else if (d.uiRankingView) pickView(d.uiRankingView as RankingView);
+    else if (d.rankingChampion)
+      pickView("friends", d.rankingChampion as CharacterId);
+    else if (d.ranksRetry !== undefined) void load(retrySource());
     else if (d.ranksReportPhoto)
       hooks.reportPhoto?.(d.ranksReportPhoto, d.ranksReportName ?? "");
     else if (d.rankTier) {
@@ -107,7 +148,7 @@ export function openRanks(hooks: RanksHooks): RanksScreen {
       hooks.friends();
     }
   };
-  // Left / right move along Road / Everyone / Friends and pick.
+  // Left / right move along the masthead's views and pick.
   const onKey = (event: KeyboardEvent) => {
     const t = event.target as HTMLElement;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -126,7 +167,7 @@ export function openRanks(hooks: RanksHooks): RanksScreen {
     next.click();
   };
 
-  const html = ranksMarkup(view, hooks.data());
+  const html = rankingsMarkup(view, hooks.data());
   template = parse(html);
   const tick = setInterval(render, TICK_MS);
   panel = openHubPanel(html, {
@@ -142,7 +183,7 @@ export function openRanks(hooks: RanksHooks): RanksScreen {
   root().addEventListener("keydown", onKey);
   if (hooks.scope) pick(hooks.scope);
   root()
-    .querySelector<HTMLElement>('.ui-seg > [aria-pressed="true"]')
+    .querySelector<HTMLElement>('.rnk-rail > [aria-pressed="true"]')
     ?.focus({ preventScroll: true });
   return {
     refresh: render,

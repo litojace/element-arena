@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { hubMenu, openHub, skipTour } from "./helpers";
+import { openHub, skipTour, openPvpRanks } from "./helpers";
 
 // Numbers in Poster line up. Anton has no tabular figures (its 1 is about a
 // third narrower than its other digits, with or without tabular-nums), so
@@ -26,7 +26,7 @@ test("Poster: numbers in columns line up", async ({ page }) => {
     });
   expect(coin[0]).toBe("Anton");
 
-  await hubMenu(page, "ranks");
+  await openPvpRanks(page);
   const from = page.locator(".rk-road .rk-from.ui-num");
   await expect(from.first()).toBeVisible();
   const cells = await from.evaluateAll((els) =>

@@ -997,7 +997,8 @@ export class AccountUI {
         if (fresh() && list && !this.raidFriends)
           this.raidFriends = list.friends;
       }),
-      // Ranks, both boards.
+      // Ranks: your counts, and both PvP boards.
+      this.ranks.load("rankings", fresh),
       this.ranks.load("everyone", fresh),
       this.ranks.load("friends", fresh),
       // Every den's drawing: the Lobby stands in one, and a den chosen in
@@ -3262,11 +3263,7 @@ export class AccountUI {
         // shows the copy it has meanwhile): friends' ratings move between
         // matches, and it was never older than the pick before #681.
         load: (scope) =>
-          this.ranks.load(
-            scope,
-            same,
-            scope === "friends" || scope === "cup" ? 0 : undefined,
-          ),
+          this.ranks.load(scope, same, scope === "everyone" ? undefined : 0),
         reportPhoto: (photo, name) =>
           void this.hooks.reportPhoto?.(photo, name),
         friends: () => void this.showFriends(),
@@ -3275,7 +3272,10 @@ export class AccountUI {
       });
     }
     const shown = this.ranks.data;
-    await this.ranks.load("everyone", same);
+    await Promise.all([
+      this.ranks.load("everyone", same),
+      this.ranks.load("rankings", same),
+    ]);
     // Opened again on the board it already shows: nothing to redraw.
     if (this.ranks.data !== shown) this.ranksScreen?.refresh();
   }

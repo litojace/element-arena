@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
-import { openLobby, snap } from "./helpers";
+import { openLobby, snap, openPvpRanks } from "./helpers";
 import { settled, spills } from "./ui-checks";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { KAI_FRIEND, myHistory } from "./history-fixture";
@@ -274,7 +274,7 @@ for (const lang of LANGS)
         await close(page, sheet);
 
         // Ranks: the road, then (phones) Everyone and the Season.
-        await page.click('.lobby-rail [data-lobby-action="ranks"]');
+        await openPvpRanks(page);
         const ranks = ".ranks-panel";
         await expect(page.locator(`${ranks} .rk-tier`)).toHaveCount(7);
         await expect(page.locator(`${ranks} .ui-title`)).toHaveText(

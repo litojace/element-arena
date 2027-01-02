@@ -26,7 +26,8 @@ export function installRankingRoutes(
         if (!store)
           throw new AccountError(
             503,
-            "The rankings need server storage configuration.",
+            "The server is busy right now. Please try again in a moment.",
+            "GET /api/rankings: no SUPABASE_SERVICE_ROLE_KEY, so nothing to count from.",
           );
         res.setHeader("Cache-Control", "no-store");
         res.json(await store.of(account.id));

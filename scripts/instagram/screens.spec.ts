@@ -255,6 +255,7 @@ const SCREENS: Screen[] = [
       await openLobby(page);
       await phone(page);
       await page.click('.lobby-rail [data-lobby-action="ranks"]');
+      await page.click('.rnk-rail [data-ranking-page="pvp"]');
       await page.waitForTimeout(1500);
     },
   },

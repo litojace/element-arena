@@ -11,13 +11,16 @@ import {
   friendRows,
   rankCard,
   rankProgress,
-  ranksMarkup,
-  ranksView,
   roadMarkup,
   roadTiers,
   ratedSeasonCountdown,
   ratedSeasonEndsAt,
+  type RanksScope,
 } from "../../apps/client/src/screens/ranks-view";
+import {
+  rankingsMarkup,
+  rankingsView,
+} from "../../apps/client/src/screens/rankings/shell";
 
 // Ranks (UI remodel step 6): your rank card, the board with your row pinned
 // whatever your position, and the season's end on the server's clock.
@@ -330,42 +333,42 @@ describe("the board", () => {
   });
 });
 
+const pvp = (scope: RanksScope, data: Parameters<typeof rankingsMarkup>[1]) =>
+  rankingsMarkup({ ...rankingsView(), page: "pvp", scope }, data);
 describe("the panel", () => {
   const data = { board: board(), friends: null, me: { name: "tester" } };
-  it("opens on the road, which needs no board to show", () => {
-    expect(ranksView()).toEqual({ scope: "road" });
-    const html = ranksMarkup({ scope: "road" }, data);
+  it("opens on My ranks; PvP on the road, which needs no board to show", () => {
+    expect(rankingsView()).toMatchObject({ page: "mine", scope: "road" });
+    const html = pvp("road", data);
     expect(html).toContain('aria-pressed="true" data-ui-scope="road"');
     expect(html).toContain("data-ranks-road");
     expect(html).not.toContain("rk-pin");
     expect(html).toContain('<b class="rk-rank">Flare III</b>');
     // Before the board arrives: the road, nobody standing on it yet.
-    const early = ranksMarkup(
-      { scope: "road" },
-      { board: null, friends: null, me: { name: "t" } },
-    );
+    const early = pvp("road", {
+      board: null,
+      friends: null,
+      me: { name: "t" },
+    });
     expect(early).toContain("data-ranks-road");
     expect(early).not.toContain("is-cur");
     expect(early).not.toContain("Loading ranks");
     // A tier reached before stays ticked from your titles.
     expect(
-      ranksMarkup(
-        { scope: "road" },
-        { ...data, me: { name: "tester", titles: ["Nova"] } },
-      ).match(/aria-label="Earned"/g),
+      pvp("road", { ...data, me: { name: "tester", titles: ["Nova"] } }).match(
+        /aria-label="Earned"/g,
+      ),
     ).toHaveLength(4);
   });
   it("switches Everyone / Friends and loads Friends when picked", () => {
-    const html = ranksMarkup({ scope: "everyone" }, data);
+    const html = pvp("everyone", data);
     expect(html).toContain('aria-pressed="true" data-ui-scope="everyone"');
     expect(html.match(/rk-medal/g)).toHaveLength(3);
     expect(html).toContain('class="rk-pin"');
-    expect(ranksMarkup({ scope: "friends" }, data)).toContain(
-      "Loading your friends&#39; ranks",
+    expect(pvp("friends", data)).toContain("Loading your friends&#39; ranks");
+    expect(pvp("friends", { ...data, friendsProblem: "No." })).toContain(
+      "data-ranks-retry",
     );
-    expect(
-      ranksMarkup({ scope: "friends" }, { ...data, friendsProblem: "No." }),
-    ).toContain("data-ranks-retry");
   });
   it("offers Friends when you have nobody to compare with", () => {
     const friends: FriendsBoard = {
@@ -384,23 +387,22 @@ describe("the panel", () => {
         },
       ],
     };
-    const html = ranksMarkup({ scope: "friends" }, { ...data, friends });
+    const html = pvp("friends", { ...data, friends });
     expect(html).toContain("No friends to compare yet");
     expect(html).toContain("data-ranks-friends");
     expect(html).toContain('class="rk-pin"');
   });
   it("shows loading and a retry before the board arrives", () => {
     expect(
-      ranksMarkup(
-        { scope: "everyone" },
-        { board: null, friends: null, me: { name: "t" } },
-      ),
+      pvp("everyone", { board: null, friends: null, me: { name: "t" } }),
     ).toContain("Loading ranks");
     expect(
-      ranksMarkup(
-        { scope: "everyone" },
-        { board: null, friends: null, problem: "Down.", me: { name: "t" } },
-      ),
+      pvp("everyone", {
+        board: null,
+        friends: null,
+        problem: "Down.",
+        me: { name: "t" },
+      }),
     ).toContain("data-ranks-retry");
   });
 });

@@ -193,6 +193,7 @@ for (const name of SHOTS.filter(
           };
         }, CUP);
         await page.click('.lobby-rail [data-lobby-action="ranks"]');
+        await page.click('.rnk-rail [data-ranking-page="pvp"]');
         const panel = page.locator(".ranks-panel");
         await expect(panel).toBeVisible();
         await panel.locator('[data-ui-scope="cup"]').click();
