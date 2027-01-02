@@ -154,7 +154,7 @@ const plaza: Scene = {
     await page.waitForTimeout(2500);
   },
 };
-/** Ranks: the rank road, each tier's rating and coins, the player on it. */
+/** Ranks, open on My ranks: the player's rank in every ranking. */
 const ranks: Scene = {
   name: "ranks",
   caption: "",

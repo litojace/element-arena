@@ -1,8 +1,9 @@
-# Rankings 2.0: the proposal
+# Rankings 2.0
 
 The owner (2 Jan, PT): "thêm nhiều loại title và ranking nữa cho phong phú".
-This is phase 1: a proposal and drawings. Nothing here is built, and there is
-no migration. Sheets with Vietnamese captions: [docs/rankings-2-0/](rankings-2-0/).
+The owner approved direction A the same day, with all the rankings, the six
+titles and no coins. What is built so far is under "Built", at the end; the
+rest of this page is the proposal as approved. Sheets with Vietnamese captions: [docs/rankings-2-0/](rankings-2-0/).
 The titles side is docs/achievements-2-0.md on `claude/achievements-2-0`.
 
 ## In short
@@ -239,6 +240,25 @@ Mừng).
 | Clockwork Paws       | Đều Như Đồng Hồ      | Patitas de reloj        | 准点小爪     | 時計じかけの肉球 | 칼같은 발바닥    |
 
 ## Built
+
+Part 1, the screen and every ladder counted from rows that already exist:
+
+- **Counts:** `arena_rankings` (migration `20270102200000_rankings.sql`) for the
+  service role only, served by `GET /api/rankings`
+  (`apps/server/src/rankings/`): yours, and your friends' with their name,
+  avatar and counts alone. The ladders are data in
+  `packages/shared/src/rankings/`.
+- **Screen:** `apps/client/src/screens/rankings/`, styled in
+  `themes/poster/rankings.css`. It opens on My ranks. PvP keeps its page and
+  its five tabs; champions, the Spire, fishing and together have Ranks and
+  Friends; kindness has no board.
+- **A place** shows only in a board's upper half, and ties share it.
+- **Titles:** Ray of Sunshine and Everybody's Favorite. A rank that gives a
+  title says "Title"; no badge is worn.
+- **Not yet:** medals, raids and this week (part 2); the Everyone boards and
+  the Spire's weekly race (part 3); the PvP rank badges, waiting for a choice.
+
+Sheets:
 
 - `7-real-667-vi.webp`: the built Ranks screen at 667×375 in Vietnamese (the harness player).
 - `8-rank-badges.webp`: drafts of the seven PvP rank badges, two directions
