@@ -196,6 +196,22 @@ for (const size of SIZES)
       expect(Math.abs(one.width - all.width)).toBeLessThan(6);
       await expect(page.locator(".ui-panel-foot .is-primary")).toHaveCount(1);
       await snap(page, info, `shop-cart-open-${size.name}`);
+      // The pet whole in its square, a World Seed's tree included.
+      const cut = await page
+        .locator(".fit-cart-art > .pet-art")
+        .first()
+        .evaluate((svg) => {
+          const art = svg.parentElement!.getBoundingClientRect();
+          return [...svg.querySelectorAll("path, circle, ellipse")].filter(
+            (el) => {
+              // Clips aren't drawn; what they clip stays in the body.
+              if (el.closest("clipPath, defs, [clip-path]")) return false;
+              const r = el.getBoundingClientRect();
+              return r.top < art.top || r.bottom > art.bottom;
+            },
+          ).length;
+        });
+      expect(cut, "pieces of the pet cut by its square").toBe(0);
 
       // Out and back, where it stood, the keyboard's place kept.
       const order = () =>

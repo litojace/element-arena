@@ -205,6 +205,13 @@
   width: 62%;
   height: 62%;
 }
+/* A pet may reach 20 units past its art's 100 (PET_PART_PAD, pet-paint.ts):
+   a World Seed's tree, a ring. Its box leaves that room, so nothing is cut. */
+:root[data-ui="poster"] .fit-cart-art > .pet-art {
+  width: 71.4%;
+  height: 71.4%;
+  overflow: visible;
+}
 :root[data-ui="poster"] .fit-cart-text {
   display: grid;
   gap: 2px;
