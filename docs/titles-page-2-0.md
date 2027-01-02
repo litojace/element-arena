@@ -91,8 +91,16 @@ What a title costs is painting. Each new stretch of a fling paints its titles,
 and an SVG picture is drawn from its vectors each time: with an icon at both
 ends of every title, two seconds of fling painted for about 600 to 700 ms on a
 phone six times slower than the build machine, against about 200 before icons.
-With icons from Legendary up only it is about 215 to 250. The dark edge (some
-eighteen copies of the words) is left out on dark rows, where it can't be seen.
+So only Legendary and Mythical have icons, and a row that isn't chosen paints
+its words once: no dark edge or depth, no band of light, and a title not won
+yet is paler by its paint, not by a filter. The chosen row and the picture have
+all of it. Measured in turns with the plain letters before them (three pairs of
+eleven flings, 2 Jan): painting 150 to 173 ms against 111 to 145, all the page's
+work 1,704 to 1,772 ms against 1,677 to 1,856.
+
+What slows a fling most is not the list: some 37 decorations of the Lobby's den
+go on moving behind any open panel. With every animation off the same fling ran
+at 57 fps in place of about 40, the old letters' at 60.
 
 ## Checks
 
