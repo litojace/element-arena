@@ -5,7 +5,8 @@
  * SHOTS=match,lobby,shop,card,wardrobe,plaza picks where (the Plaza: seven
  * players at once, or ALONE=1 for CHAMPION with one aura at a time).
  * SHOTS=wearers: each of WEARERS (champion or champion:skin) in a match from
- * the front, the side and the back. CHAMPION and PET=<pet skin> pick
+ * the front, the side and the back. SHOTS=walking: each of them walking, eight
+ * pictures a stride. CHAMPION and PET=<pet skin> pick
  * who stands in the menus.
  */
 import { test, type Page } from "@playwright/test";
@@ -113,6 +114,39 @@ if (SHOTS.includes("wearers"))
         );
         for (const [i, way] of ways.entries())
           await snapAt(page, i, `worn__${id}__${skin ?? champion}__${way}`);
+        await page.context().close();
+      });
+
+/** The ways SHOTS=walking goes, each with a fighter of its own. */
+const WALKS = { side: [1, 0], down: [0, 1], up: [0, -1] } as const;
+if (SHOTS.includes("walking"))
+  for (const id of auras)
+    for (const champion of WEARERS)
+      test(`${id} on ${champion}, walking`, async ({ browser }) => {
+        const page = await openMatch(browser);
+        for (const [way, walk] of Object.entries(WALKS)) {
+          await seat(
+            page,
+            [
+              {
+                id: "me",
+                champion,
+                dx: 0,
+                dy: 0,
+                walk: [...walk],
+                look: { aura: id },
+              },
+            ],
+            { court: COURT, at: clearLane(COURT, SPOTS[2]) },
+          );
+          // (Whoever has a walk sets off once casting starts; nothing is cast.)
+          await page.evaluate(() => ((window as any).__casting = {}));
+          // Two frames apart, so a whole stride is seen.
+          for (let k = 0; k < 8; k++) {
+            await step(page, k ? 2 : 10);
+            await snapAt(page, 0, `walk__${id}__${champion}__${way}__${k}`);
+          }
+        }
         await page.context().close();
       });
 
