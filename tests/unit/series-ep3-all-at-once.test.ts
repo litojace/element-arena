@@ -65,6 +65,17 @@ describe("episode 3: nothing changes all at once", () => {
     expect(Math.max(...steps)).toBeLessThan(0.3);
     expect(seen.filter((k) => k > 0 && k < 1).length).toBeGreaterThan(5);
   });
+  it("shot 42: Mossloth is the nearer one only once the two are clear", () => {
+    const mossloth = pictures(IT_SAID_HI, 42, "mossloth"),
+      voltkit = pictures(IT_SAID_HI, 42, "voltkit"),
+      nearer = mossloth.map(({ at }, i) => at.y > voltkit[i].at.y),
+      turns = nearer.findIndex((it, i) => i > 0 && it !== nearer[i - 1]);
+    expect(nearer[0]).toBe(false);
+    expect(nearer.at(-1)).toBe(true);
+    // (A head with its ears is 0.75 wide, a bag on a back included.)
+    expect(mossloth[turns].at.x - voltkit[turns].at.x).toBeGreaterThan(0.75);
+    expect(nearer.slice(turns)).not.toContain(false);
+  });
   it("shot 45: the chestnut is under the coat before it is in the paw", () => {
     const withNut = pictures(IT_SAID_HI, 45, "pyranda").findIndex((it) =>
       it.arms?.some(({ nut }) => nut),

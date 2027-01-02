@@ -47,17 +47,26 @@ import { shotOf, type Clip } from "./clip";
 import { byFlame } from "./flickers";
 import { lineIn, saying } from "./lines";
 import { tailBetween } from "./tail-between";
+import { putBehind, UP_BEHIND } from "./turns-round";
 
 /** Voltkit scratches under its hat, and its tail's tip the floor. Then it makes
  *  room: up, and three small steps to the side, to us all the way. */
 const SCRATCHES = { until: 0.62, pace: 24 } as const,
   UP_AGAIN = [0.62, 0.86] as const,
-  WADDLES = { from: 0.84, until: 1.5, steps: 3 } as const;
-/** Mossloth goes by before it, turns to us and sits. */
-const WALKS = { from: 0.5, until: 1.3 } as const,
+  WADDLES = { from: 0.82, until: 1.34, steps: 3 } as const;
+/** It goes a little further than its place, and once the other sits it moves
+ *  back up to it: so far, in units. */
+const MAKES_ROOM = { by: 0.27, back: [1.84, 2.12] } as const,
+  /** Its tail goes up behind its back, off the other's way. */
+  TAIL_UP = [0.66, 1.1] as const;
+/** Mossloth goes by behind it, turns to us and sits. */
+const WALKS = { from: 0.5, until: 1.5 } as const,
   /** By then it is on Voltkit's other side. */
-  PASSED = 1.05,
-  SITS = [1.42, 1.86] as const;
+  PASSED = 1.2,
+  /** Nearer than Voltkit from here on, as a share of its way: the two are clear
+   *  of each other only then. */
+  CLEAR = 0.88,
+  SITS = [1.52, 1.92] as const;
 /** Only then does Coilemur lift its chin from the lid. It pushes the box aside,
  *  for that one to sit by, and moves up with its quilt; and its tail's tip goes
  *  round behind it, and looks out at that side too. */
@@ -115,8 +124,8 @@ const SITS_DOWN: Clip = {
       at = {
         ...to,
         x: mix(CAMP.mossloth.x, to.x, gone),
-        // (Before Voltkit, and back into the row.)
-        y: mix(CAMP.mossloth.y, to.y, ease(gone, 0, 0.6)),
+        // (Behind Voltkit, and only then up into the row.)
+        y: mix(CAMP.mossloth.y, to.y, ease(gone, CLEAR, 1)),
       },
       gait = gaitAt(way, { x: at.x, y: 0, size }, "right"),
       down = ease(t, ...SITS);
@@ -139,8 +148,7 @@ const SITS_DOWN: Clip = {
         mossloth: {
           ...{ facing: gone < 1 ? "right" : "down", at },
           ...(down < 0.35 && { sits: 0, legs: undefined }),
-          // Behind Voltkit until that is up, then before it.
-          layer: t < WALKS.from ? -1 : 2,
+          layer: gone < CLEAR ? -1 : 2,
           ...(walking
             ? { legs: gait.legs, arms: stridesClear("mossloth", gait.swing) }
             : {}),
@@ -156,13 +164,15 @@ const SITS_DOWN: Clip = {
         },
         voltkit: {
           at: {
-            x: mix(CAMP.voltkit.x, stands.x, side.far),
+            x:
+              mix(CAMP.voltkit.x, stands.x - MAKES_ROOM.by, side.far) +
+              MAKES_ROOM.by * ease(t, ...MAKES_ROOM.back),
             y: mix(CAMP.voltkit.y, stands.y, side.far),
-            up: 0.035 * side.high,
+            up: 0.035 * (side.high + bump(t, ...MAKES_ROOM.back)),
           },
           sits: 1 - ease(t, ...UP_AGAIN),
           legs: t < UP_AGAIN[1] ? sittingLegsToUs() : undefined,
-          layer: t < WALKS.from ? 0 : -1,
+          layer: gone < CLEAR ? 0 : -1,
           ...{ mood: "ashamed", mouth: "flat" },
           gaze: t < PASSED ? "down" : "right",
           arms: offTheLap([
@@ -177,7 +187,11 @@ const SITS_DOWN: Clip = {
             ),
           ]),
           before: [hatOn(hat, SLIPPED - 0.9 * Math.abs(scratch))],
-          tail: swung(TAILS.low, 20 * scratch),
+          tail: putBehind(
+            swung(TAILS.low, 20 * scratch),
+            UP_BEHIND,
+            ease(t, ...TAIL_UP),
+          ),
           act(s) {
             alive(s, t, 3.2, 0.7);
             tilts(s, 1.2 * scratch + 3.5 * side.over);
