@@ -15,10 +15,16 @@ const BAND: Record<RedesignView, string> = {
   left: "M58 71Q84 60 112 63.6Q128 66 144 77",
   up: "M56 72Q76 80 100 80Q124 80 144 72",
 };
-/** In profile it is edge on: the near loop narrows, the far one peeks out. */
+/** In profile it is edge on: the near loop narrows, the far one peeks out, and its ends
+ * stay clear of the eye. */
 const BOW = {
-  down: { at: [100, 62], loops: [1, 1] },
-  left: { at: BROW.at, loops: [0.34, 0.7], turn: BROW.turn - 8 },
+  down: { at: [100, 62], size: 1.16, loops: [1, 1] },
+  left: {
+    at: [68.6, 64.6],
+    size: 1.02,
+    loops: [0.36, 0.7],
+    turn: BROW.turn - 17,
+  },
 } as const;
 const ribbonBand = (d: string) =>
   line(d, INK, 7.4) +
@@ -33,7 +39,6 @@ export const ribbon = (dir: RedesignView): TailoredLayers => ({
         : softBow(k, {
             cloth: CREPE,
             edge: GOLD,
-            size: 1.16,
             ...BOW[dir],
           })),
   },
