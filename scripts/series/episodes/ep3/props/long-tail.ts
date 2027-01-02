@@ -5,7 +5,7 @@
  * turn, and there somebody sticks (the council's second sheet, "The tail").
  */
 import type { Actor } from "../cast/roof-actors";
-import { coilPast, coilTail, stuckOn, type CoilTail } from "./coil-tail";
+import { coilTail, stuckOn, type CoilTail } from "./coil-tail";
 import type { Stuck } from "./coil-tail";
 import type { RoofThings } from "./roof-things";
 
@@ -37,24 +37,25 @@ export const mirrored = (tail: CoilTail): CoilTail => ({
   spine: tail.spine.map(([x, y, half]) => [-x, y, half] as const),
 });
 
-/** The body ends so far from the tail's root, in its art units: past that the
- *  tail lies before its paws. */
-const FLANK = 33;
-/** On Coilemur as we see it from the front. */
+/** On Coilemur as we see it from the front. The tail grows out of its back: all
+ *  of it is behind the body, the head and the ears. What came to it came from
+ *  behind, so it hangs on the far side and the tail lies across it. (From
+ *  behind, both are the nearest to us: shot 15.) */
 export const withLongTail = (
   tail: CoilTail,
   stuck: readonly Stuck[] = [],
-): Pick<Actor, "without" | "behind" | "before"> => ({
+): Pick<Actor, "without" | "behind"> => ({
   without: ["tail"],
-  behind: [coilTail(tail)],
-  before: [coilPast(tail, FLANK), stuckOn(tail, stuck)],
+  // (What came last is the farthest from us here.)
+  behind: [stuckOn(tail, [...stuck].reverse()), coilTail(tail)],
 });
 
-/** What shot 15 brings it, in that order, and where it stays from then on. */
+/** What shot 15 brings it, in that order, and where it stays from then on:
+ *  across the tail, so that each still shows past it from the front. */
 const CAUGHT = [
-  { thing: "spoon", along: 0.5, off: [0, 0], turn: 62 },
-  { thing: "umbrella", along: 0.36, off: [-4, 0], turn: -28 },
-  { thing: "bucket", along: 0.2, off: [-10, -4], turn: -8 },
+  { thing: "spoon", along: 0.52, off: [-16, 0], turn: -104 },
+  { thing: "umbrella", along: 0.38, off: [-24, 0], turn: -64 },
+  { thing: "bucket", along: 0.2, off: [-26, -36], turn: -10 },
 ] as const;
 export type Caught = (typeof CAUGHT)[number]["thing"];
 export const caughtOn = (
