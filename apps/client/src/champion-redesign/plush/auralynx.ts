@@ -311,6 +311,7 @@ export const auralynxPolished: Redesign = {
     arms,
     sleeve,
     sleeveless,
+    across,
     nearEarInFront,
     skin,
   }) {
@@ -354,6 +355,7 @@ export const auralynxPolished: Redesign = {
             pad: t.white,
             sleeve,
             sleeveless,
+            across,
             worn: worn([0, 13], 0),
             tucked: true,
           })),

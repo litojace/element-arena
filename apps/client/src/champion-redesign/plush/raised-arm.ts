@@ -216,6 +216,8 @@ interface RaisedArm {
   lined?: boolean;
   /** It strikes out from under a ruff or a scarf (Redesign.strikeOut). */
   tucked?: boolean;
+  /** It lies across the body instead (RedesignContext.across). */
+  across?: boolean;
 }
 /** In profile the resting paw lies forward: the raised arm starts from there. */
 const SIDE_TURN = 38;
@@ -237,11 +239,12 @@ export function raisedArms(
     longer = 0,
     lined = false,
     tucked = false,
+    across = false,
   }: RaisedArm,
 ): Layers {
   const root = body.coat,
     isOver = dir !== "left",
-    isOpen = !lined || isOver;
+    isOpen = !across && (!lined || isOver);
   // Out of a garment it is whole up to the armhole: only on its own body does
   // its root fade out.
   const melts = isOpen && !sleeveless;
@@ -277,7 +280,7 @@ export function raisedArms(
         dot(-6.6, 19.6, 1.9, 2.1, pad, 0.95) +
         dot(6.6, 19.6, 1.9, 2.1, pad, 0.95);
   const over = lined ? OVER_LINED : OVER,
-    across = isOver ? over : tucked ? TUCKED : OPEN;
+    opening = isOver ? over : tucked ? TUCKED : OPEN;
   // Under a sleeve there is only the paw: no fur shows at the shoulder.
   const shape = edgeOf(sleeve ? OPEN.edge : WHOLE, longer);
   const arm =
@@ -293,10 +296,10 @@ export function raisedArms(
           1.7,
           0.55,
         ),
-      { outline: isOpen && !sleeve ? edgeOf(across.edge, longer) : shape },
+      { outline: isOpen && !sleeve ? edgeOf(opening.edge, longer) : shape },
     ) +
     (isOpen && !sleeve
-      ? across.swells
+      ? opening.swells
           .map((run) => flat(swelling(run, CHAMPION_OUTLINE), fur.ink))
           .join("")
       : "") +

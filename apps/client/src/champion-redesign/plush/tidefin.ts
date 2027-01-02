@@ -499,6 +499,7 @@ export const tidefinPolished: Redesign = {
     arms,
     sleeve,
     sleeveless,
+    across,
   }) {
     const k = definitions(prefix),
       t = tonesOf(palette, skin),
@@ -532,7 +533,13 @@ export const tidefinPolished: Redesign = {
           { dir, replaced, armsHang: true },
         ),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve, sleeveless })),
+          raisedArms(k, dir, {
+            fur: t.fur,
+            pad: t.belly,
+            sleeve,
+            sleeveless,
+            across,
+          })),
         backpiece: wornBlade(k, t, dir),
         tail: group(tail(k, t, back), "translate(9.6 15.6) scale(.9)"),
         earFar: side ? topGill(k, t, 128, "n") : pair(allGills),

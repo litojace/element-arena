@@ -15,6 +15,7 @@ import {
 } from "./plaza-empty-paw";
 import { paintMitt, type Mitt } from "./plaza-mitt";
 import type { PaintJob } from "./plaza-paint-queue";
+import { fishPaw } from "./plaza-paw";
 import type { PlazaRig, RigArt, RigPart } from "./plaza-rig";
 import {
   boxOf,
@@ -67,6 +68,24 @@ interface Way {
   from: Arm;
   raised: boolean;
 }
+/** The whole drawing to take `arm` from, with its arms at rest and up. The arm
+ *  with the rod reaches out from the body; the one with the fish lies across
+ *  it, and shows its shoulder whole. */
+export function drawingsFor(rig: PlazaRig, look: SkinLook | null, arm: Arm) {
+  const as = (arms: "rest" | "raised") =>
+    creatureSvgRenderer(
+      rig.id,
+      rig.view,
+      "normal",
+      look,
+      spritesFlatOnly(),
+      arms,
+      false,
+      undefined,
+      arm === fishPaw(rig),
+    );
+  return { rest: as("rest"), raised: as("raised") };
+}
 /** In the order they are tried: its own drawing first, else the other arm's
  *  turned round (a mallet's or a lucky cat's paw is one with what it holds; a
  *  cake's is bent round it). */
@@ -88,10 +107,6 @@ export async function* paintHands(
       typeof devicePixelRatio === "number" ? devicePixelRatio : 1,
     ),
     rising = risingArms(id, view),
-    render = {
-      rest: creatureSvgRenderer(id, view, "normal", look, flat),
-      raised: creatureSvgRenderer(id, view, "normal", look, flat, "raised"),
-    },
     hands: Hands = {};
   /** An arm's part, not painted: an arm, or a wing that is one. */
   const boxed = (arm: Arm) => {
@@ -102,7 +117,11 @@ export async function* paintHands(
   const coats: Partial<Record<Arm, PawColours>> = {};
   /** An arm's drawing that way with its paw empty, and the box it is in; null
    *  if there is none. */
-  function drawing(arm: Arm, { from, raised }: Way) {
+  function drawing(
+    arm: Arm,
+    { from, raised }: Way,
+    render: ReturnType<typeof drawingsFor>,
+  ) {
     // The paw a champion keeps a thing of its own in is drawn as one with it.
     if (from === "armR" && rig.prop) return null;
     if (raised && !rising.includes(from)) return null;
@@ -121,9 +140,10 @@ export async function* paintHands(
   }
 
   for (const arm of ["armL", "armR"] as const) {
-    const own = boxed(arm);
+    const own = boxed(arm),
+      render = drawingsFor(rig, look, arm);
     for (const way of waysOf(arm)) {
-      const drawn = drawing(arm, way);
+      const drawn = drawing(arm, way, render);
       if (!drawn) continue;
       const { svg, box } = drawn;
       let paw: PawSeen | null = null;
@@ -172,7 +192,13 @@ export async function* paintHands(
     yield;
   }
   const [body] = emptyParts(rig, "body", look),
-    holding = render.rest("body", boxOf(body)),
+    holding = creatureSvgRenderer(
+      id,
+      view,
+      "normal",
+      look,
+      flat,
+    )("body", boxOf(body)),
     bare = emptied(holding);
   if (bare && bare !== holding) {
     const image = paintPart(await load(svgUrl(bare)), body.bw, body.bh, k);
