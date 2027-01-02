@@ -1,7 +1,7 @@
 /**
  * Prism Promenade's colors (docs/story/chapter-5.md on claude/story-design,
  * section 2): cream marble with gold seams, crystal, palms, glass; the Sun
- * Atrium court's own colors at comic size.
+ * Atrium court's own colors (world-art/sun-atrium-parts.ts) at comic size.
  * Art, not interface: the color rules for buttons and words don't reach
  * into a painting (docs/ui-themes.md).
  */
