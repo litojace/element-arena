@@ -1,13 +1,7 @@
 // Its features, each laid on the moon's own skin as a view turns it: eyes sewn
 // shut with thread, or open and wet; brows, blush and mouth.
 import { dot, line, type Ctx } from "../kit/brush";
-import {
-  dizzyEye,
-  openEye,
-  squeezedEye,
-  type Eye,
-  type EyeColors,
-} from "../kit/eye";
+import { dizzyEye, openEye, type Eye, type EyeColors } from "../kit/eye";
 import { drawMouth, type MouthColors, type MouthShape } from "../kit/mouth";
 import { vec, type Pt } from "../kit/view";
 import { blush, stroke } from "../sculpt/marks";
@@ -107,16 +101,72 @@ const FACING_US: Stitches = {
   /** Its outer end on his outline: one lash, straight down, clear of it. */
   ON_THE_EDGE: Stitches["lashes"] = [[1, 3.6, 1.5, 8.5]],
   NARROW = 0.7;
+/** Shut by thread, or squeezed tight when he is hurt. */
+type Shut = "asleep" | "hurt";
+/** How large a shut eye is sewn, across and down, of the stitches' own units. */
+const sewnSize = ({ wide, out }: MoonEye) => ({
+  across: (EYE.w / 20) * (0.25 + 0.75 * wide) * out,
+  down: EYE.w / 20,
+});
+/** The pointed corner by the nose, from the eye's middle, before it is leveled. */
+function innerCorner(eye: MoonEye, shut: Shut): Pt {
+  if (shut === "hurt") return { x: -eye.out * eye.w * 0.6, y: 0 };
+  const { across, down } = sewnSize(eye);
+  return { x: -17 * across, y: -5 * down };
+}
+export interface ShutEye extends MoonEye {
+  /** Its corner by the nose, from its middle, in its own leaning frame. */
+  inner: Pt;
+  /** That corner as the camera sees it. */
+  tip: Pt;
+}
+/** The view half turned, where both lids show nearly whole, side by side. */
+const HALF_TURNED = 1;
+/**
+ * The same eyes shut. Half turned, a lid is one line, so it leans all the way
+ * with the body, where an open eye's round leans by half; and its corner by
+ * the nose is level with the other lid's, though the far eye as a whole lies
+ * higher. From the side they are too narrow for that: it would hook them.
+ */
+export function shutEyesIn(view: number, shut: Shut): ShutEye[] {
+  const half = view === HALF_TURNED,
+    eyes = eyesIn(view).map((eye) => {
+      const lean = half ? eye.lean / LEANS : eye.lean,
+        inner = innerCorner(eye, shut),
+        [c, s] = [Math.cos(lean), Math.sin(lean)],
+        y = eye.at.y + inner.x * s + inner.y * c;
+      return { eye: { ...eye, lean }, inner, c, s, y };
+    }),
+    level = eyes.reduce((sum, { y }) => sum + y, 0) / eyes.length;
+  return eyes.map(({ eye, inner: { x, y: own }, c, s, y }) => {
+    const off = half ? level - y : 0,
+      inner = { x, y: own + off / c };
+    return {
+      ...eye,
+      inner,
+      tip: { x: eye.at.x + inner.x * c - inner.y * s, y: y + off },
+    };
+  });
+}
+/** An eye squeezed shut: two lines from its corner by the nose. */
+function squeezedEye(ctx: Ctx, { at, w, h, out, inner }: ShutEye, ink: string) {
+  const arrow = new Path2D(),
+    outer = at.x + out * w * 0.8;
+  arrow.moveTo(outer, at.y - h * 0.55);
+  arrow.lineTo(at.x + inner.x, at.y + inner.y);
+  arrow.lineTo(outer, at.y + h * 0.5);
+  line(ctx, arrow, ink, 5);
+}
 /** A shut eye with its lashes, sewn in thread. */
-function sewnEye(ctx: Ctx, eye: Eye & { wide: number }, color: string) {
-  const k = EYE.w / 20,
-    across = k * (0.25 + 0.75 * eye.wide) * eye.out,
+function sewnEye(ctx: Ctx, eye: ShutEye, color: string) {
+  const { across, down } = sewnSize(eye),
     on = (x: number, y: number): Pt => ({
       x: eye.at.x + x * across,
-      y: eye.at.y + y * k,
+      y: eye.at.y + y * down,
     }),
+    corner = { x: eye.at.x + eye.inner.x, y: eye.at.y + eye.inner.y },
     sewn = eye.wide < NARROW ? TURNED_AWAY : FACING_US;
-  stroke(ctx, [on(-17, -5), on(0, sewn.deep), on(18, -6)], sewn.thread, color);
+  stroke(ctx, [corner, on(0, sewn.deep), on(18, -6)], sewn.thread, color);
   const lashes = eye.lashes?.length ? sewn.lashes : ON_THE_EDGE;
   for (const [x, y, dx, dy] of lashes)
     stroke(
@@ -208,18 +258,22 @@ export function paintEyes(ctx: Ctx, view: number, set: EyeSet, m: Stuff) {
     if (cheek.facing > SEEN)
       blush(ctx, cheek, 15 * cheek.wide, 10, m.blush, 0.6);
   }
-  for (const eye of eyesIn(view)) {
-    const look = set.eyes[eye.side === 1 ? 1 : 0];
+  for (const open of eyesIn(view)) {
+    const look = set.eyes[open.side === 1 ? 1 : 0],
+      shut =
+        look === "asleep" || look === "hurt"
+          ? shutEyesIn(view, look).find(({ side }) => side === open.side)
+          : undefined,
+      eye = shut ?? open;
     ctx.save();
     ctx.translate(eye.at.x, eye.at.y);
     ctx.rotate(eye.lean);
     ctx.translate(-eye.at.x, -eye.at.y);
-    if (look === "asleep") sewnEye(ctx, eye, m.line);
+    if (shut) (look === "hurt" ? squeezedEye : sewnEye)(ctx, shut, m.line);
     else if (look === "dizzy") {
       dot(ctx, eye.at.x, eye.at.y, eye.w * 0.86, eye.h * 0.84, colors.dark);
       dizzyEye(ctx, { ...eye, w: eye.w * 0.8, h: eye.h * 0.8 }, colors);
-    } else if (look === "hurt") squeezedEye(ctx, eye, m.line, 5);
-    else {
+    } else if (typeof look === "object") {
       const lashes = eye.lashes?.slice(0, set.lashes);
       openEye(ctx, { ...eye, lashes }, look, colors);
     }

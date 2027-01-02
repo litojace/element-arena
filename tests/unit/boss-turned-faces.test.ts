@@ -16,6 +16,7 @@ import { EYEBALL } from "../../apps/client/src/boss-redesign/prismell-disco/soli
 import {
   browLine,
   eyesIn as moonEyes,
+  shutEyesIn as moonLids,
 } from "../../apps/client/src/boss-redesign/snoozaku-moon/features";
 import * as crab from "../../apps/client/src/boss-redesign/tidelotl-castle/face";
 
@@ -63,6 +64,21 @@ describe("the bosses' turned faces", () => {
         (side) => browLine(view, side, { down: 13, up: 0 })[1].y,
       );
       expect(nearBrow - farBrow, `view ${view}, brows`).toBeGreaterThan(8);
+    }
+  });
+
+  // The owner, 2 Jan 2027: shut, the two pointed corners by his nose sit at
+  // the same height.
+  it("levels the inner corners of Snoozaku's shut eyes half turned", () => {
+    for (const shut of ["asleep", "hurt"] as const) {
+      const [far, near] = moonLids(HALF, shut),
+        [farOpen, nearOpen] = moonEyes(HALF);
+      expect(far.tip.y, shut).toBeCloseTo(near.tip.y, 5);
+      expect(far.tip.x, shut).toBeGreaterThan(near.tip.x);
+      // Shutting, neither eye leaves its place.
+      expect(far.at, shut).toEqual(farOpen.at);
+      expect(near.at, shut).toEqual(nearOpen.at);
+      expect(far.at.y, shut).toBeLessThan(near.at.y - 8);
     }
   });
 
