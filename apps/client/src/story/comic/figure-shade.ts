@@ -16,16 +16,23 @@
  *
  * Where it lies and its shape are worked out here; shade-node.ts paints it.
  */
-import type { GroundEnds, GroundPoint } from "./backdrops/backdrop";
+import {
+  type Surface,
+  type GroundEnds,
+  type GroundPoint,
+} from "./backdrops/backdrop";
 import type { PaintedPose } from "./comic-actors";
 import type { ComicActor, PanelSpot } from "./comic-types";
 import { FRAME } from "./scenery/vale-frame";
+import { topUnder } from "./tops";
 
 /** How flat a circle on the floor looks, its height over its width. */
 const FLAT = 0.28;
 /** Flatter up on a thing: a bench's seat or a step is a narrow strip. */
 const FLAT_UP = 0.15;
-/** A page's shape, wide over tall (story.css: 2.4 to 2.6 on every screen). */
+/** The shape of a page, wide over tall, that a shadow's place on the picture
+ *  is worked out with. The page's own goes from 2.4 (1440 x 900) to 3 (852 x
+ *  393): there somebody at the side stands farther out than this says. */
 export const PAGE_SHAPE = 2.5;
 /** From what stands there to its rim, where it is nothing: so many times as
  *  far from its middle. Up on a thing only its faint rim is past the body. */
@@ -54,12 +61,19 @@ export interface Stand {
   onWide?: number;
   /** That top is as deep as a floor, not a narrow strip. */
   onDeep?: boolean;
+  /** That top's back edge, in percent of the panel: no shadow lies past it. */
+  onBack?: number;
   /** It sits: its body is on the ground, whichever foot hangs lower. */
   sits: boolean;
 }
 
-/** Where `a` stands, in a panel with `share` of its page's width. */
-export const standOf = (a: ComicActor, share: number): Stand => ({
+/** Where `a` stands, in a panel with `share` of its page's width, where what
+ *  it is up on has these tops (tops.ts). */
+export const standOf = (
+  a: ComicActor,
+  share: number,
+  tops: readonly Surface[] = [],
+): Stand => ({
   spot: a.spot,
   share,
   inPicture: !!a.layer,
@@ -67,6 +81,7 @@ export const standOf = (a: ComicActor, share: number): Stand => ({
   up: !!a.on && !a.floats,
   onWide: a.onWide,
   onDeep: a.onDeep,
+  onBack: topUnder(tops, a.spot.bottom)?.back,
   sits: a.pose === "sit",
 });
 
@@ -135,6 +150,14 @@ function cutAlong(
   };
   const edge = [...side(right, "999%"), ...side(left, "-999%").reverse()];
   return `polygon(${edge.join(", ")})`;
+}
+
+/** The box of a shadow up on a thing, cut at the back edge of that thing's top:
+ *  past it the dark lay on the ground far behind. */
+function cutAtBack({ spot, onBack }: Stand, below: number, high: number) {
+  if (onBack === undefined) return undefined;
+  const behind = (onBack - spot.bottom) / spot.height / high;
+  return `inset(${percent(Math.max(0, 1 - below - behind))} 0 0)`;
 }
 
 /** What the shadow lies under, in rig units: its middle, and how far what
@@ -234,10 +257,9 @@ export function shadeStyle(
   /** Its box's middle from the figure's. */
   const at = aside + (right - left) / 2;
   // (What it is up on has ends of its own: ComicActor.onWide.)
-  const cut =
-    groundEnds && !stand.up
-      ? cutAlong(groundEnds, stand, floor, { at, wide, high })
-      : undefined;
+  const cut = stand.up
+    ? cutAtBack(stand, below, high)
+    : groundEnds && cutAlong(groundEnds, stand, floor, { at, wide, high });
   return {
     left: `${spot.x}%`,
     bottom: `${floor}%`,
