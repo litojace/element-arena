@@ -1,12 +1,13 @@
 /**
  * Night on the crab king's beach: what the Spire's floor 20 paints once over
- * the raid's sand (spire-court-art.ts, paintLagoonSummitGrade). The sand keeps
- * its ripples, shells and damp rim and turns blue-silver, violet in its shade;
- * the moon stands at the upper right; and the floor ends in an uneven shore
- * with foam, where the night sea round it comes in. Warnings are drawn live on
- * top, so they keep their colors.
+ * the raid's sand (spire-court-art.ts, paintLagoonSummitGrade). The sand turns
+ * a dusky mauve, far from the sea's blue, for the floor is dry until the tide
+ * comes and must look it; the moon stands at the upper right; and the floor
+ * ends in an uneven shore with foam, where the night sea round it comes in.
+ * Warnings are drawn live on top, so they keep their colors.
  */
 import { RULES } from "@arena/shared";
+import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { rng } from "../lagoon/brush";
 import { seaStar, shell } from "../lagoon/shells";
 
@@ -15,9 +16,9 @@ const { width: W, height: H } = RULES;
 const TAU = Math.PI * 2;
 
 /** Moonlight on sand, and how much of the day's color it takes away. */
-const MOON = "rgba(130,148,190,0.86)";
+const MOON = "rgba(154,116,132,0.9)";
 /** How dark the night is: a little more blue than red gets through. */
-const NIGHT = "#949ec4";
+const NIGHT = "#bcaeb4";
 /** The sea beyond the sand, as the Spire's second zone has it at night. */
 const SEA = "#123f75";
 /** The shore, px in from the court's edge, how far it wanders, its corners. */
@@ -72,43 +73,90 @@ function shore(c: Ctx, inset: number, wander = SHORE.wander) {
   c.closePath();
 }
 
+/** A low ridge of sand from (x, y), `long` px: fat in its middle, its ends thin. */
+function ridge(
+  c: Ctx,
+  x: number,
+  y: number,
+  long: number,
+  fat: number,
+  bow: number,
+) {
+  const up = (side: number) =>
+    [
+      x + long * 0.3,
+      y + bow - fat * side,
+      x + long * 0.7,
+      y - bow - fat * side,
+      x + long,
+      y,
+    ] as const;
+  const body = (top: number, foot: number, color: string) => {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.bezierCurveTo(...up(top));
+    const [x1, y1, x2, y2] = up(-foot);
+    c.bezierCurveTo(x2, y2, x1, y1, x, y);
+    c.fillStyle = color;
+    c.fill();
+  };
+  // Shaded on the far side of the moon, lit on its own.
+  body(0, 1.5, "rgba(48,26,44,0.3)");
+  body(1, 0, "rgba(255,226,214,0.24)");
+}
+
 /**
- * What the moon finds on the sand: ripples with a lit crest and a shade below,
- * that run on for a while and die out in flat patches, and its bright grains.
+ * What makes it sand, and not water, at a glance: ridges the wind left, in
+ * broken patches with bare floor between them, shallow dips, and its grain.
  */
 function relief(c: Ctx) {
-  const lie = (x: number, row: number) =>
-      row * 22 +
-      11 * Math.sin(x * 0.009 + row * 0.7) +
-      5 * Math.sin(x * 0.023 + row * 1.9),
-    step = 16;
+  const rnd = rng(2001);
   c.globalCompositeOperation = "source-over";
-  c.lineCap = "butt";
-  for (let row = 0; row < 42; row++)
-    for (let x = 0; x < W; x += step) {
-      const deep = Math.min(
-        1,
-        0.35 +
-          0.6 * Math.sin(x * 0.0061 + row * 0.53) +
-          0.5 * Math.sin(x * 0.0127 - row * 0.31 + 2),
-      );
-      if (deep < 0.06) continue;
-      for (const [dy, width, color] of [
-        [4, 6, `rgba(40,34,84,${0.26 * deep})`],
-        [0, 3.6, `rgba(232,232,250,${0.26 * deep})`],
-      ] as const) {
-        c.strokeStyle = color;
-        c.lineWidth = width * (0.5 + 0.5 * deep);
-        c.beginPath();
-        c.moveTo(x, lie(x, row) + dy);
-        c.lineTo(x + step, lie(x + step, row) + dy);
-        c.stroke();
+  for (let i = 0; i < 14; i++) {
+    const x = 90 + rnd() * (W - 180),
+      y = 80 + rnd() * (H - 160),
+      size = 46 + rnd() * 54;
+    for (const [dx, dy, color, deep] of [
+      [-9, 7, "255,224,214", 0.1],
+      [5, -4, "44,24,42", 0.2],
+    ] as const) {
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, size);
+      g.addColorStop(0, `rgba(${color},${deep})`);
+      g.addColorStop(0.6, `rgba(${color},${0.6 * deep})`);
+      g.addColorStop(1, `rgba(${color},0)`);
+      c.save();
+      c.translate(x + dx, y + dy);
+      c.scale(1, WORLD_ART.groundY);
+      c.fillStyle = g;
+      c.fillRect(-size, -size, 2 * size, 2 * size);
+      c.restore();
+    }
+  }
+  // One patch to a place on a loose grid: now and then none.
+  for (let col = 0; col < 7; col++)
+    for (let row = 0; row < 6; row++) {
+      const at = {
+          x: (col + 0.5 * (row % 2) + 0.1 + 0.35 * rnd()) * 232,
+          y: (row + 0.25 + 0.4 * rnd()) * 150,
+        },
+        ridges = Math.floor(rnd() * 5) + 2;
+      if (rnd() < 0.22) continue;
+      for (let k = 0; k < ridges; k++) {
+        const long = 70 + rnd() * 90;
+        ridge(
+          c,
+          at.x + (rnd() - 0.5) * 60 - long / 2,
+          at.y + k * 17 + rnd() * 5,
+          long,
+          7 + rnd() * 4,
+          4 + rnd() * 9,
+        );
       }
     }
-  const rnd = rng(2001);
-  for (let i = 0; i < 2600; i++) {
-    c.fillStyle = rnd() < 0.5 ? "rgba(36,30,78,0.3)" : "rgba(240,240,255,0.34)";
-    const size = 1.2 + rnd() * 1.8;
+  for (let i = 0; i < 4200; i++) {
+    c.fillStyle =
+      rnd() < 0.55 ? "rgba(50,28,44,0.3)" : "rgba(255,232,222,0.32)";
+    const size = 1.2 + rnd() * 2;
     c.fillRect(rnd() * W, rnd() * H, size, size);
   }
 }
@@ -139,14 +187,14 @@ function night(c: Ctx) {
   c.fillRect(0, 0, W, H);
   c.globalCompositeOperation = "source-over";
   const shade = c.createRadialGradient(W, 0, 500, W, 0, 1850);
-  shade.addColorStop(0, "rgba(62,44,120,0)");
-  shade.addColorStop(1, "rgba(62,44,120,0.3)");
+  shade.addColorStop(0, "rgba(58,30,78,0)");
+  shade.addColorStop(1, "rgba(58,30,78,0.24)");
   c.fillStyle = shade;
   c.fillRect(0, 0, W, H);
   c.globalCompositeOperation = "screen";
   const moon = c.createRadialGradient(W, 0, 40, W, 0, 1050);
-  moon.addColorStop(0, "rgba(168,200,255,0.2)");
-  moon.addColorStop(1, "rgba(168,200,255,0)");
+  moon.addColorStop(0, "rgba(214,206,236,0.13)");
+  moon.addColorStop(1, "rgba(214,206,236,0)");
   c.fillStyle = moon;
   c.fillRect(0, 0, W, H);
 }
@@ -157,8 +205,8 @@ function sea(c: Ctx) {
   c.lineJoin = "round";
   // Damp from the last wave, darker toward the water: many thin coats, so
   // that none shows an edge.
-  c.strokeStyle = "rgba(24,32,92,0.045)";
-  for (let width = 10; width <= 120; width += 10) {
+  c.strokeStyle = "rgba(44,26,60,0.07)";
+  for (let width = 10; width <= 90; width += 10) {
     shore(c, SHORE.in);
     c.lineWidth = width;
     c.stroke();
