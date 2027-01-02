@@ -89,6 +89,9 @@ const SITTING: ComicActor[] = [
     facing: "right",
     mood: "normal",
     on: "the ice boulder",
+    // (The block slides a little to the right of it on a wide screen: no
+    // shadow past the left end of its top.)
+    onWide: 0.36,
     beats: [{ at: 1900, pose: "blink" }],
     spot: { x: 43.5, bottom: 28.6, height: 34 },
   },
