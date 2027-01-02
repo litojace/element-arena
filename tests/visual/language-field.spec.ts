@@ -88,6 +88,8 @@ const fieldProblems = (page: Page, inset: typeof NO_INSETS) =>
     const field = document.querySelector<HTMLElement>("#gate-language")!;
     const f = field.getBoundingClientRect();
     if (f.height < 44 || f.width < 44) out.push(`small ${f.width}x${f.height}`);
+    // Wider, it meets the lookout's antenna at 844 px.
+    if (f.width > 132.5) out.push(`wide ${f.width}`);
     // The sign hangs clear of the screen's edge, on a spar that reaches it.
     if (Math.min(f.left, innerWidth - f.right) < 8) out.push("at the edge");
     const spar = getComputedStyle(field, "::after");

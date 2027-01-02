@@ -13,12 +13,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 5px;
   box-sizing: border-box;
-  min-inline-size: 136px;
+  /* No wider: at 844 px the lookout's antenna ends just beside it. */
+  min-inline-size: 128px;
   block-size: 44px;
   /* The words on the wood: the top 10 px are rope. */
-  padding: 10px 10px 0;
+  padding: 10px 8px 0;
   border: 0;
   border-radius: 0;
   background: none;
