@@ -362,10 +362,14 @@ The whole clip at 3 pictures a second; the door (6.27 to 7.43) and the rise in 1
 3. **12.0 to 12.3: Mossloth is out of the elevator before it opens.** The glass doors are still shut, and it stands before them, feet and claws over the sill. Behind the glass and the sill until they have slid open; then the step the sheet asks for, over the sill, in sight.
 4. **15.2 to 15.5: Pyranda's flame licks Voltkit's nose** (pictures 456 to 462), and Voltkit doesn't mind. A finger of air between them, or the flame straight up.
 
+5. **5.73 and 14.50: Pyranda's arms vanish in one picture.** In 7, between pictures 171 and 172, the arm at the picture's left, cuff and paw, is gone behind the coat; in 11, between 434 and 435, both are. The paws lay on the feet, and the next picture shows bare feet. The arms travel there over a few pictures, in front of the body until they pass its edge. (Found on a second look, after the first list had called 7 right.)
+
 **Could**
 
 - 8 to 9: Pyranda leads to the right, and after the cut Voltkit is there and Pyranda behind, at the left. If Voltkit starts past Pyranda in the last pictures of 8, nobody wonders.
 
-**Right:** 6, 7, 9, 12. 11 from the seat up, the rise in six pictures and the doubled flame. 10: the staging stays as approved; the two stand mirrored to 9, as they must from behind. **Question 14:** tails over the back from behind and behind the body from the front, Voltkit's wings, the box on its head and Mossloth's moss: right in scenes 1 and 2; only the elevator's sill (3) is wrong.
+**Right:** 6, 9, 12, and 7 but for the arm (5). 11: the rise in six pictures and the doubled flame. 10: the staging stays as approved; the two stand mirrored to 9, as they must from behind. **Question 14:** tails over the back from behind and behind the body from the front, Voltkit's wings, the box on its head and Mossloth's moss: right in scenes 1 and 2; only the elevator's sill (3) is wrong.
 
-**Scene 1:** shot 4's arms are smooth now. The three musts above still stand.
+**Scene 1:** shot 4's arms are smooth now. The three musts above still stand, looked at again in this version: the tip cut and the wire off it in pictures 3 to 6, the tip cut again in 38 to 48, the look along the wall in 5.
+
+**Measured:** in 9 and 11 the door's lintel, lamp and button keep still (under 0.4 px of 540 from picture to picture). `tremble.py` names 18 places; the ones at the door are the box and the rain, the others the figures and flames. `one_picture.py`: single specks only, no thing that flashes up; it did not see the arms, so pose changes still need the eye.
