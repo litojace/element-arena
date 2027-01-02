@@ -144,6 +144,23 @@ on conflict (name) do nothing;
 -- gives them. One drawn later gets its row in a migration of its own, which
 -- then calls arena_achievement_open_item.
 -- items:begin (written by the same script)
+insert into public.arena_shop_items(id, kind, slot, name, rarity, collection, price, active) values
+  ('trophy-shelf-frame', 'look', 'frame', 'Trophy Shelf frame', 'rare', null, 0, false),
+  ('stickers-medal-moods', 'look', null, 'Medal Moods', 'rare', null, 0, false),
+  ('winners-podium-entrance', 'look', 'entrance', 'Winners'' Podium', 'epic', null, 0, false),
+  ('champions-belt-aura', 'look', 'aura', 'Champion''s Belt aura', 'legendary', null, 0, false),
+  ('museum-piece-frame', 'look', 'frame', 'Museum Piece frame', 'legendary', null, 0, false),
+  ('hall-of-fame-victory', 'look', 'victory', 'Hall of Fame', 'mythical', null, 0, false),
+  ('packed-bag-frame', 'look', 'frame', 'Packed Bag frame', 'epic', null, 0, false),
+  ('undisputed-frame', 'look', 'frame', 'Ringside frame', 'legendary', null, 0, false),
+  ('eight-courts-frame', 'look', 'frame', 'Eight Courts frame', 'epic', null, 0, false),
+  ('whole-crew-frame', 'look', 'frame', 'Whole Crew frame', 'legendary', null, 0, false),
+  ('seven-bosses-frame', 'look', 'frame', 'Seven Bosses frame', 'legendary', null, 0, false),
+  ('above-the-clouds-frame', 'look', 'frame', 'Cloud Nine frame', 'legendary', null, 0, false),
+  ('storybook-frame', 'look', 'frame', 'Storybook frame', 'legendary', null, 0, false),
+  ('plaza-mayor-frame', 'look', 'frame', 'Mayor''s Chain frame', 'legendary', null, 0, false),
+  ('heart-of-the-party-frame', 'look', 'frame', 'Party Time frame', 'legendary', null, 0, false)
+on conflict (id) do nothing;
 -- items:end
 -- It always asked for 8 champions; its words said "every fighter".
 update public.arena_titles set description = 'Won against people with 8 different champions.'

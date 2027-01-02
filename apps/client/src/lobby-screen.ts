@@ -306,14 +306,13 @@ export const RAIL: [LobbyAction, string, Parameters<typeof menuIcon>[0]][] = [
   ["friends", t("hub.rail.friends"), "friends"],
 ];
 
-/** The rail buttons and modes that open by level (feature-unlocks.ts). */
+/** The buttons that open by level (feature-unlocks.ts). */
 export const ACTION_FEATURE: Partial<Record<LobbyAction, Feature>> = {
-  raids: "raids",
+  spire: "spire",
   missions: "missions",
   shop: "shop",
   ranks: "ranks",
 };
-const MODE_FEATURE: Partial<Record<LobbyMode, Feature>> = { raid: "raids" };
 /**
  * A bot mode's hint for a new player's short first matches (INTRO_ROUNDS):
  * "one round", then "best of three", in "best of five"'s place.
@@ -614,10 +613,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   let level: number | undefined;
   const lockedAction = (action: LobbyAction | undefined) => {
     const feature = action && ACTION_FEATURE[action];
-    return feature && featureLocked(feature, level) ? feature : undefined;
-  };
-  const lockedMode = (m: LobbyMode | undefined) => {
-    const feature = m && MODE_FEATURE[m];
     return feature && featureLocked(feature, level) ? feature : undefined;
   };
   /** Fighter + worn skin + stage now drawn on the stage. */
@@ -981,12 +976,7 @@ ${goldenTagMarkup()}
     // The live rig plays the move; the still artwork (Low graphics, or
     // before the rig is ready) hops.
     if (rig?.play(quip.move, ms, framing?.size)) {
-      const down = landing(
-        quip.move,
-        champion,
-        centreWears?.victory,
-        ms / 1000,
-      );
+      const down = landing(quip.move, champion, centreWears, ms / 1000);
       speech.leap({
         // A scene of its skin's own plays to its end before the line comes:
         // the bubble hung over its best moment.
@@ -1062,10 +1052,7 @@ ${goldenTagMarkup()}
     disarm();
     if (target.closest("#lobby-fighter-tap")) return poke();
     if (step) return options.onStep(step === "-1" ? -1 : 1);
-    if (target.closest("#lobby-play")) {
-      const locked = lockedMode(mode);
-      return locked ? options.onLocked?.(locked) : options.onPlay(mode);
-    }
+    if (target.closest("#lobby-play")) return options.onPlay(mode);
     const lockedBy = lockedAction(action);
     if (lockedBy) return options.onLocked?.(lockedBy);
     // The rail button of the screen that is open (lit, aria-current) closes

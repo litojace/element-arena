@@ -241,7 +241,16 @@ the Shop's stage:
   tiết kiệm space"; option C of four): a following pet is 85% of its old
   size (`PET_FOLLOW_SCALE`): 44 px in the Plaza (was 52) and 37 px in a match
   (was 44). Its shadow, flight and steps scale with it. The Shop's stage
-  keeps its own size.
+  keeps its own size (next).
+- **Size on the Shop's and My Pets stage** (owner, 1 Jan 2027: "t thấy trên
+  mobile size hơi to"): one rule for every pet and skin, no number per pet.
+  The pet's box is 0.42 of the width a fighter is drawn in on the same stage
+  (0.37 on a phone, whose camera stands further back; `--fit-host-w` in
+  `screens/fitting-room.css`, `.pet-stage-pet` in `themes/poster/pets.css`), so a pet's body is about 60% of a champion's
+  height and the tallest (the World Seed with its tree) stays shorter than
+  one. Its ring shrinks with it and lies where the fighter's does.
+  `tests/visual/pet-stage-size.spec.ts` measures every pet and skin on three
+  phones.
 - **Shellkin's shadow** is its shell's on the floor, the same everywhere
   a pet stands (owner, 5 Dec: the Lobby's "B4", then "dùng chung cho
   tiện" for the Plaza, the Shop and matches). It is a little wider than the

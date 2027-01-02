@@ -78,6 +78,13 @@ since. The kit they share (`paint_scene.py`, `panel_camera.py`,
 default and never change a default, so one chapter's work never asks another's
 places to render again.
 
+A picture's near side can lie over whoever is in the thing it shows: the coil
+of rope on the airship's deck (`heights-coil-rim`) is cut from the shipped
+`heights-deck` along an outline in its place's scripts (`TRACED` in
+`heights_airship/pictures.py`), so the two are one picture, point for point.
+`ship.py` cuts it each time; after only the outline changed,
+`python traced.py heights_airship` does, and prints the spot it lies at.
+
 Chapter 1's rock, Terradon asleep in its stone (`scripts/comic-blender/sleeping_rock`),
 is modeled round its rig as it sits: `sleeping-stone`, its grass and its
 rubble (800 × 600 each, one frame: `cast/stone-coat/frame.ts`). Its grass is
@@ -127,7 +134,7 @@ file of its own they both read.
 | `camp-far`, `camp-mid`           | 2880 × 720             | the canyon's mouth; the Gladiators' Camp and its ring                               |
 | `camp-dummy`, `camp-whistle`     | 336 × 496, 160²        | the practice dummy; Coach Cocoa's whistle                                           |
 | `columns-mid`                    | 2880 × 720, half       | the Old Columns (over `vale-far`)                                                   |
-| `hollow-far`, `-mid`, `-glow`    | 2880 × 720, half       | the Crystal Hollow: rock, crystals, their light                                     |
+| `hollow-far`, `-mid`, `-glow`    | 2880 × 720, half       | the Crystal Hollow, as its court: slate, crystals, their light                      |
 | `square-far`, `square-mid`       | 2880 × 720             | Pillarfoot's square with the Coliseum's gate open behind                            |
 | `square-door`, `square-pillar`   | 416 × 720, 240×608     | the door it is seen from; the Humming Pillar                                        |
 | `well-dry`, `well-full` (`-lip`) | 2880 × 720             | the well from above, dry and brimming; the well apart, over who leans on its rim    |
@@ -318,6 +325,16 @@ sheet like the waters': its head runs up the wet street in 0.64 s, then it
 crackles on in a loop of six drawings that melt into each other, so that
 nothing flashes. `scripts/comic-blender/street_surge` draws it and
 `drawn_sheet.py` packs it, as it does the waters.
+
+**A tide that only creeps needs no sheet.** In `ch2.ending/nobody-left` the
+sea comes back over the court's floor in steps (`TIDE_IN` in
+`backdrops/shallows.ts`): six soft pictures of wet sand, dark brown and never
+gray, then the water in two. Each holds what it adds to the ones before it,
+so that fading in one after the other they move inward, and all together they
+are the whole water. The pages after it lay down the same pictures, still.
+`lagoon_court/tide_in.py` cuts them from the rendered water and the island's
+picture: **draw them again whenever either changes** (the docstring says how;
+render `tide`, paint `return`, run it, then `ship.py`).
 
 | Sheet                   | Drawings | Size        | On disk | Decoded |
 | ----------------------- | -------- | ----------- | ------- | ------- |

@@ -72,6 +72,8 @@ import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
 import { createPlazaWater } from "./plaza-water";
 import { photoCamera } from "./plaza-photo-camera";
+import { PHOTO_CAMERA_SHADOW } from "./plaza-still-shadows";
+import { liftShadow } from "./lift-shadow";
 import { gantryFrame, leaderboardFrame } from "./plaza-sign-frames";
 import { flowerArch, signWords } from "./plaza-props-art";
 import {
@@ -258,6 +260,7 @@ import {
   PLAZA_SPRITE_TOP,
   cheerWearer,
   drawWornBehind,
+  raisedByWorn,
   drawWornFront,
   wearerSeen,
   wearsHalo,
@@ -4114,6 +4117,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     const { bob, hop, rot, sq, stride } = bodyPose(b, time),
       gait = sp && !move && !rot && !sq ? gaitMove(b, time, stride) : null;
     b.bob = bob;
+    b.raised = raisedByWorn(b, time * 1000);
     b.gait = !!gait;
     // The view and way this frame really shows (effects follow them).
     b.shown = shownView(b.view, !!gait || sp !== b.img?.sprite);
@@ -4163,7 +4167,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         ? { rig: b.rig as PlazaRig, pose: move.pose }
         : gait && { rig: gait.rig, pose: gait.pose },
       x: b.x + step,
-      feet: b.y - b.z - bob,
+      feet: b.y - b.z - bob - b.raised,
       face,
       rot,
       sq,
@@ -4720,8 +4724,10 @@ export function openPlaza(options: PlazaScreenOptions) {
           by1 - by0,
         );
       if (bx1 > bx0 && by1 > by0)
-        if (photo) ground(g);
-        else kept.ground.draw(g, ground);
+        if (photo) {
+          ground(g);
+          liftShadow(g, PHOTO_CAMERA_SHADOW);
+        } else kept.ground.draw(g, ground);
       drawFieldLife(g, time, reduced, vx0, vy1, vx1);
     }
     // Where a click sent you, on the ground under everyone.
@@ -5042,20 +5048,26 @@ export function openPlaza(options: PlazaScreenOptions) {
           GFX.blit(g, GFX.bush("rose", 32, 70), PHOTO.x - 235, PHOTO.y - 30),
         { sw: 43, name: "bush" },
       ),
-      spot(
-        PLAZA_PHOTO_CAMERA.x,
-        PLAZA_PHOTO_CAMERA.y,
-        14,
-        80,
-        () =>
-          GFX.blit(
-            g,
-            photoCamera(),
-            PLAZA_PHOTO_CAMERA.x,
-            PLAZA_PHOTO_CAMERA.y,
-          ),
-        { name: "camera" },
-      ),
+      // The camera is never in the picture it takes (nor is its shadow: see
+      // the ground above).
+      ...(photo
+        ? []
+        : [
+            spot(
+              PLAZA_PHOTO_CAMERA.x,
+              PLAZA_PHOTO_CAMERA.y,
+              14,
+              80,
+              () =>
+                GFX.blit(
+                  g,
+                  photoCamera(),
+                  PLAZA_PHOTO_CAMERA.x,
+                  PLAZA_PHOTO_CAMERA.y,
+                ),
+              { name: "camera" },
+            ),
+          ]),
       // The food truck is long: its footprint runs its whole length.
       {
         x0: CAFE.x - 130,

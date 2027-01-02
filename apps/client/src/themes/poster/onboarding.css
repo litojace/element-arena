@@ -8,8 +8,6 @@
   border-radius: 0;
   background: var(--ink);
   box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.45);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 :root[data-ui="poster"] .welcome-gate .auth-head p {
   color: var(--ui-dim);
@@ -183,15 +181,16 @@
   padding: 0 var(--safe-right, 0px) max(5.5dvh, var(--safe-bottom, 0px))
     var(--safe-left, 0px);
 }
-/* The server's state (and the version) under MENU: the crew has the foot. */
+/* The server's state (and the version) under the account card: the crew has
+   the foot, and the lookout the sky under the language field. */
 :root[data-ui="poster"] .welcome-gate :is(.title-status, .title-build) {
   bottom: auto;
-  left: auto;
-  right: calc(var(--t-r) + 14px);
-  top: calc(var(--t-t) + 50px);
+  left: calc(var(--t-l) + 4px);
+  right: auto;
+  top: calc(var(--t-t) + 74px);
 }
 :root[data-ui="poster"] .welcome-gate .title-build {
-  top: calc(var(--t-t) + 70px);
+  top: calc(var(--t-t) + 94px);
 }
 
 /* ── Log in and create account: the form in the middle, the name at its
@@ -236,8 +235,8 @@
 }
 :root[data-ui="poster"] .welcome-gate .gate-build {
   position: absolute;
-  top: calc(max(12px, var(--safe-top, 0px)) + 50px);
-  right: calc(max(14px, var(--safe-right, 0px)) + 14px);
+  top: calc(max(12px, var(--safe-top, 0px)) + 102px);
+  right: max(14px, var(--safe-right, 0px));
 }
 
 @media (max-width: 640px) and (orientation: portrait) {
@@ -254,6 +253,7 @@
   /* Under MENU, which stands under the account card. */
   :root[data-ui="poster"] .welcome-gate :is(.title-status, .title-build) {
     top: 132px;
+    left: auto;
     right: 24px;
   }
   /* The form under the name, and room for the crew under the form. */
@@ -296,7 +296,7 @@
   }
 }
 
-/* A compact disclosure retains all four original actions. */
+/* A compact disclosure retains the four tools. */
 
 :root[data-ui="poster"] .welcome-gate .title-quick-btn {
   display: grid;
@@ -370,6 +370,9 @@
    The tools it opens stay on their ink panel (a menu stays a block). */
 :root[data-ui="poster"] .welcome-gate .quick-menu-trigger {
   gap: 8px;
+  /* The word ends where the language field under it does. */
+  justify-content: flex-end;
+  padding-inline: 0 2px;
   border: 0;
   background: none;
   box-shadow: none;

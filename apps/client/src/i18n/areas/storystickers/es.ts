@@ -44,6 +44,10 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.finale-hug": "Cragmuff y Fawnfare: Abrazo gigante",
   "storystickers.face.finale-hic": "Fawnfare: Hip",
   "storystickers.face.finale-bump": "Fawnfare: Ven aquí",
+  "storystickers.face.medal-smug": "Medalla de oro: Ya lo sé",
+  "storystickers.face.medal-tears": "Medalla de acero: No lloro, lloras tú",
+  "storystickers.face.medal-wow": "Medalla estrella: ¡Hala!",
+  "storystickers.face.medal-tried": "Medalla de madera: Bueno, lo intenté",
   "storystickers.pack.stickers-c1": "Stickers de Lanapiedra",
   "storystickers.pack.stickers-c1.text":
     "Cuatro caras del cómic del capítulo 1, para el chat, los combates y la Plaza. El hmpf va de regalo",
@@ -68,5 +72,8 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.pack.stickers-finale": "Stickers de nota alta",
   "storystickers.pack.stickers-finale.text":
     "Cuatro caras del cómic del final, para el chat, los combates y la Plaza. Ya sabes quién. Sin spoilers",
+  "storystickers.pack.stickers-medal-moods": "Medallas con humor",
+  "storystickers.pack.stickers-medal-moods.text":
+    "Cuatro medallas con mucho que decir, para el chat, los combates y la Plaza. La de madera hizo lo que pudo. Consigue 55 medallas y son tuyas",
 };
 export default lines;

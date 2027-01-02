@@ -10,8 +10,13 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { clothFill, fabric } from "../../fabric";
 import { fold } from "../../folds";
 import { softGlow } from "../../grand-prix/props/soft-glow";
-import type { Kit, Piece, TailoredCostume } from "../../types";
-import { WRAITH_SLEEVE, wraithRobe, wraithSleeves } from "../../wraith";
+import type { Kit, TailoredCostume } from "../../types";
+import {
+  WRAITH_CUFF,
+  wraithRobe,
+  wraithSleeves,
+  type WraithSleeve,
+} from "../../wraith";
 import { lampTurnedLow } from "./lamp";
 
 const INK = "#5a4a3a";
@@ -192,9 +197,9 @@ const robe = (k: Kit, dir: RedesignView) =>
       132,
     ),
   );
-const sleeve: Piece = (k) =>
+const sleeve: WraithSleeve = (k, cut) =>
   k.form(
-    `${WRAITH_SLEEVE.edge}Z`,
+    cut.cloth,
     clothFill(k, "sleeve", LINEN, [116, 120, 150, 156]),
     fold(
       k,
@@ -207,9 +212,9 @@ const sleeve: Piece = (k) =>
       9,
       LINEN,
     ) +
-      flat(WRAITH_SLEEVE.cuff, BRASS.base) +
+      flat(WRAITH_CUFF, BRASS.base) +
       line("M126 148.6Q140 153.6 152 145.8", BRASS.lit, 1.6),
-    { outline: WRAITH_SLEEVE.edge },
+    { outline: cut.edge },
   );
 
 /** Duskveil "Candlelight": it stays up late so that nobody else has to be in the dark. */
@@ -220,7 +225,7 @@ export const CANDLELIGHT: TailoredCostume = {
   dress: (view) => {
     const { dir } = view;
     return {
-      ...wraithSleeves(view, sleeve),
+      ...wraithSleeves(view, sleeve, INK),
       ...(dir === "up"
         ? { body: { over: (k: Kit) => robe(k, dir) + dish(k, dir) } }
         : {

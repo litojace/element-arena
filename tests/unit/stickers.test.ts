@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { creatureLayers } from "../../apps/client/src/creature-design";
 import {
   STICKER_PACKS,
   keptQuick,
@@ -26,6 +27,8 @@ import {
   keeperHashes,
   keeperPages,
 } from "../../scripts/sticker-paint/keeper-art";
+import { ACHIEVEMENT_MILESTONES } from "../../packages/shared/src/achievements/catalogue";
+import { ACHIEVEMENT_ITEMS } from "../../packages/shared/src/achievements/items";
 import {
   BOSSES_2_0,
   designNamesInUse,
@@ -73,6 +76,18 @@ describe("the catalogue", () => {
     }
     for (const { item } of STICKER_PACKS)
       expect(cosmeticTier(item), item).toBe("rare");
+  });
+
+  it("gives a pack that has no chapter at an achievement milestone", () => {
+    const given = ACHIEVEMENT_MILESTONES.flatMap((m) =>
+      m.item?.slot === "stickers" ? [m.item.id] : [],
+    );
+    const apart = STICKER_PACKS.filter((p) => !p.chapter);
+    expect(apart.map((p) => p.item)).toEqual(given);
+    for (const { item, name } of apart) {
+      const row = ACHIEVEMENT_ITEMS.find((i) => i.id === item);
+      expect(row, item).toMatchObject({ slot: "stickers", name, drawn: true });
+    }
   });
 
   it("names every pack in English as its data does", () => {
@@ -125,6 +140,23 @@ describe("the pictures", () => {
       noted.inputs,
       "A sticker's drawing changed: paint again with `npx playwright test --config scripts/sticker-paint/playwright.config.ts` and commit story/stickers/painted/",
     ).toBe(inputsHash());
+  });
+
+  // Duskveil waves on one: its raised sleeve was drawn anew, and the sticker
+  // kept the old one unnoticed.
+  it("remember a champion's raised arms too", () => {
+    const raised = creatureLayers(
+      "duskveil",
+      "down",
+      "happy",
+      null,
+      false,
+      "raised",
+    ).layers.armR;
+    const sleeve = /<path d="([^"]+)"/.exec(raised)![1]!,
+      resting = creatureLayers("duskveil", "down", "happy").layers.armR;
+    expect(resting).not.toContain(sleeve);
+    expect(championDrawings().duskveil).toContain(sleeve);
   });
 
   it("show every champion as it is drawn now", () => {

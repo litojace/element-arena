@@ -538,7 +538,7 @@
   --rr: var(--r-legendary);
 }
 :root[data-ui="poster"] .pr-pet[data-rarity="mythical"] {
-  --rr: var(--r-mythical);
+  --rr: var(--r-mythic);
 }
 :root[data-ui="poster"] .pr-pet-face {
   display: block;
@@ -1636,8 +1636,6 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--bare-ink);
 }
 :root[data-ui="poster"] .chat-button[data-place="room"] > svg,

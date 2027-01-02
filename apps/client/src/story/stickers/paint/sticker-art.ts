@@ -1,12 +1,13 @@
 /**
  * What each sticker shows (docs/story-stickers.md): one face from its
- * chapter's comic, close enough to read in a chat bubble, with the comic's
+ * chapter's comic (or an achievements' medal, art-medal-moods.ts), close enough to read in a chat bubble, with the comic's
  * marks round it. Drawn in a STICKER_SIZE square; die-cut.ts adds the rim.
  * A new chapter's stickers are entries here and in the shared catalogue.
  */
 import type { CharacterId } from "@arena/shared";
 import { creatureSvgRenderer, type Mood } from "../../../creature-design";
 import { LATER_STICKER_ART } from "./art-chapters-5-7";
+import { MEDAL_STICKER_ART } from "./art-medal-moods";
 import {
   championFigures,
   figureWithout,
@@ -133,7 +134,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "c3-boo": {
     poses: [{ champion: "duskveil", pose: "wave", at: 0.6, mood: "happy" }],
     draw(c, [ghost]) {
-      champion(c, ghost, { x: 130, top: 14, w: 168 });
+      champion(c, ghost, { x: 130, top: 14, w: 164 });
     },
   },
   "c3-which": {
@@ -204,6 +205,9 @@ export const STICKER_ART: Record<string, StickerArt> = {
   },
 
   ...LATER_STICKER_ART,
+
+  /* ---- The achievements' medals ---- */
+  ...MEDAL_STICKER_ART,
 
   /* ---- The finale: Fawnfare (only for who finished it: `secret`) ---- */
   "finale-note": {
@@ -333,14 +337,22 @@ export function championsShown() {
   return shown;
 }
 
-/** Each of those champions' drawing in those moods, as the game has it now. */
+/**
+ * Each of those champions' drawing in those moods, as the game has it now: as
+ * it stands, and with its arms raised, which some of them wave with.
+ */
 export const championDrawings = (): Record<string, string> =>
   Object.fromEntries(
     [...championsShown()].map(([id, { moods }]) => [
       id,
       [...moods]
         .sort()
-        .map((m) => `${m}\0${creatureSvgRenderer(id, "down", m)()}\0`)
+        .flatMap((m) =>
+          (["rest", "raised"] as const).map(
+            (arms) =>
+              `${m}\0${creatureSvgRenderer(id, "down", m, undefined, false, arms)()}\0`,
+          ),
+        )
         .join(""),
     ]),
   );

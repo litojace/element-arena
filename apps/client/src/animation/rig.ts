@@ -106,6 +106,7 @@ import {
   raisedArt,
   wornLayers,
   hungOverTail,
+  onlyRaised,
   holdsUp,
   earsOverHat,
   putAwayKey,
@@ -130,6 +131,7 @@ import {
   paletteFor,
   type SkinLook,
 } from "../creature-design";
+import { chinOverScarf, raisedOverTorso } from "../art/creature-part-order";
 import { fadeWhole } from "./whole-fade";
 import { rigGroundDrop } from "../ground";
 import {
@@ -197,13 +199,15 @@ import {
 import { faceOf, type Box } from "../skins/face-guard";
 import { strokeGroundRing } from "../skins/fx-ground";
 import { SIGNATURE_VICTORIES } from "../skins/signature";
-import { pileHeight } from "../skins/signature/rockslide";
 import { riseThenThin } from "./fade-curves";
 import {
   drawCollectionEntrance,
   drawCollectionVictory,
+  entranceLift,
   hasOwnFinale,
   playCollectionEntrance,
+  victoryLift,
+  victoryPlate,
 } from "../skins/collection-fx";
 
 /** Skinned texture sets already requested, per scene (loaded on first sight). */
@@ -350,6 +354,21 @@ const nextBlink = (now: number) => now + 3000 + Math.random() * 4000;
 const BLINKS_APART = 1500;
 /** When one just come on screen first tilts its head. */
 const firstTilt = (now: number) => now + 4000 + Math.random() * 3000;
+/** Carries a part with the torso as it leans and breathes; `still` leaves the
+ *  breath out. */
+function rideOn(
+  body: Phaser.GameObjects.Image,
+  part: Phaser.GameObjects.Image,
+  still = false,
+) {
+  const cos = Math.cos(body.rotation),
+    sin = Math.sin(body.rotation),
+    dx = ((part.x - body.x) * (still ? 0.5 : body.scaleX)) / 0.5,
+    dy = ((part.y - body.y) * (still ? 0.5 : body.scaleY)) / 0.5;
+  part.setPosition(body.x + dx * cos - dy * sin, body.y + dx * sin + dy * cos);
+  part.rotation += body.rotation;
+}
+
 /** A fighter not drawn for this long comes on screen anew. */
 const UNSEEN_MS = 1000;
 
@@ -372,9 +391,12 @@ export class FighterRig {
   private images = new Map<Part, Phaser.GameObjects.Image>();
   private effects: Phaser.GameObjects.Graphics;
   private dir: Facing = "down";
-  /** The chin lies over the scarf (frontPartOrder). */
+  /** The head hangs or has fallen: its chin lies over the scarf
+   *  (chinOverScarf). */
   private chinOver = false;
   private previousRotations = new Map<Part, number>();
+  /** Its arms were turned over in the last frame (REAR_ARMS_MIRRORED). */
+  private armsTurnedOver = false;
   private carriedRotation = 0;
   /** How far a part is turned past its pose: a raised arm to start from its
    *  resting paw, one that hangs (armsLow), a flap its tail nudged, what a
@@ -399,8 +421,10 @@ export class FighterRig {
   private velocityX = 0;
   private velocityY = 0;
   private lastState: AnimationState = "idle";
-  /** Rockslide Flex: pile height this frame (rig units) and the last time seen. */
+  /** How high what it stands on is this frame (rig units): Rockslide's pile,
+   *  a winners' podium. */
   private pile = 0;
+  /** How far into Rockslide Flex it was in the last frame. */
   private pileT = 0;
   /** Drawn under the fighter. */
   private under: Phaser.GameObjects.Graphics;
@@ -409,6 +433,11 @@ export class FighterRig {
    * on a 2D canvas: rig-rings.ts). A fight draws its rings live.
    */
   private rings?: RigRings;
+  /** How far what it stands on raises it this frame (world px): its name goes
+   *  up with it. */
+  get propped() {
+    return this.pile * this.baseY;
+  }
   /** Its long cloth is tucked away under it: it sits (seat-cloth.ts). */
   private tucked = false;
   /** How far down it was when it last sat, and when that was (`now`). */
@@ -595,7 +624,9 @@ export class FighterRig {
   }
   /** Give each arm of a redesigned champion the drawing for its angle. */
   private showArms(dir: Facing, raised: RaisedArms) {
+    const was = this.raised;
     this.raised = raised;
+    if (was.armL !== raised.armL || was.armR !== raised.armR) this.stack(dir);
     for (const arm of ["armL", "armR"] as const) {
       const image = this.images.get(arm)!;
       const own = rigKey(this.character, dir, arm, this.suffix);
@@ -620,6 +651,13 @@ export class FighterRig {
   private meets(part: Part, by: number) {
     this.met.set(part, (this.met.get(part) ?? 0) + by);
   }
+  /** The turn its pose gave a part that was drawn at `shown`: that alone is
+   *  carried on from, not what the frame put on top of it. */
+  private posedTurn(part: Part, shown: number) {
+    const turn = shown - (part === "body" ? 0 : this.carriedRotation),
+      over = this.armsTurnedOver && (part === "armL" || part === "armR");
+    return (over ? -turn : turn) - (this.met.get(part) ?? 0);
+  }
   /** What its bent arms are made from (bent-arms.ts). */
   private armsNow(
     dir: Facing,
@@ -637,6 +675,7 @@ export class FighterRig {
     return {
       id: this.character,
       dir,
+      skin: skinOfSuffix(this.suffix),
       posed,
       carried: this.carriedRotation + (acting ? leanOf(acting, dir) : 0),
       shoulder: (arm) => this.layer(dir, arm)!,
@@ -776,6 +815,18 @@ export class FighterRig {
       origin = lent ? undefined : artOrigins.get(own);
     showTexture(image, lent?.key ?? own, origin ?? [originX, originY], !!lent);
   }
+  /** Whether its shoulder layer is the torso's own strap or stone again. */
+  private strapAgain(dir: Facing) {
+    return (
+      this.images.has("shoulder") &&
+      onlyRaised.has(rigKey(this.character, dir, "shoulder", this.suffix))
+    );
+  }
+  /** That layer, while neither arm is raised. */
+  private unneeded(dir: Facing, part: Part) {
+    const { armL, armR } = this.raised;
+    return part === "shoulder" && !armL && !armR && this.strapAgain(dir);
+  }
   /** A face's eyes, and the head with its mouth. */
   private showFace(
     dir: Facing,
@@ -806,11 +857,20 @@ export class FighterRig {
   }
   /** Its parts from back to front; a weapon in the paw lies under that arm. */
   private stack(dir: Facing) {
-    const order = (
-      dir === "down"
-        ? frontPartOrder(this.character, this.chinOver ? "beaten" : "normal")
-        : profilePartOrder(dir, this.character)
-    ).filter((part) => this.images.has(part));
+    const upright =
+        dir === "down"
+          ? frontPartOrder(this.character)
+          : profilePartOrder(dir, this.character),
+      // From behind the neck's back is the nearer, however the head hangs.
+      atRest = this.chinOver && dir !== "up" ? chinOverScarf(upright) : upright,
+      order = (
+        dir === "left" || dir === "right"
+          ? atRest
+          : raisedOverTorso(atRest, this.raised, (part) => part, dir, {
+              skin: skinOfSuffix(this.suffix),
+              strapAgain: this.strapAgain(dir),
+            })
+      ).filter((part) => this.images.has(part));
     if (this.weapon.inPaw) moveUnder(order, BACK_WEAPON_LAYER, "armR");
     order.forEach((part, index) =>
       this.root.moveTo(this.images.get(part)!, index),
@@ -1017,12 +1077,7 @@ export class FighterRig {
     groundY?: number,
   ) {
     for (const [part, image] of this.images)
-      this.previousRotations.set(
-        part,
-        image.rotation -
-          (part === "body" ? 0 : this.carriedRotation) -
-          (this.met.get(part) ?? 0),
-      );
+      this.previousRotations.set(part, this.posedTurn(part, image.rotation));
     this.wear(pose.skin);
     this.noSparks = !!pose.noSparks;
     const dt = this.lastRender
@@ -1067,7 +1122,7 @@ export class FighterRig {
     const state = this.controller.update(pose, now, speed * 0.65);
     const dir = facing(pose.angle);
     const turned = dir !== this.dir,
-      chinOver = state === "beaten";
+      chinOver = state === "beaten" || state === "defeat";
     if (turned || chinOver !== this.chinOver) {
       this.dir = dir;
       this.chinOver = chinOver;
@@ -1383,10 +1438,10 @@ export class FighterRig {
           armR.rotation = -armL.rotation;
         }
       } else if (this.character === "auralynx") {
-        // Side on, a redesigned champion's near arm reaches by itself
-        // (strikeOutOf): moving its shoulder too would take it off the body,
-        // and paws brought together would pull it back from the target.
-        const reaches = !!redesignOf(this.character) && isLateral(dir);
+        // A redesigned champion's arms reach by themselves (reachLimbs,
+        // strikeOutOf): moving a shoulder too would take it off the body, and
+        // paws brought together would pull it back from the target.
+        const reaches = !!redesignOf(this.character);
         if (state === "basic") {
           legR.rotation = punch * 0.8;
           if (!reaches) armR.x += punch * 5;
@@ -1642,15 +1697,15 @@ export class FighterRig {
       state === "victory" && pose.look?.victory === "rockslide-flex";
     const lastPileT = this.pileT;
     this.pileT = flexing ? t : 0;
-    this.pile = 0;
+    // What it wears may raise it: that pile, a winners' podium. Still, that
+    // stands at its scene's own moment, and the fighter comes up onto it as it
+    // fades in.
+    this.pile = asked
+      ? asked.piece.lift * this.moment.lit
+      : raisedBy(state, pose, t);
+    offsetY -= this.pile;
     if (flexing) {
-      // Still, the pile stands at its scene's own moment, and the fighter
-      // comes up onto it as it fades in.
-      this.pile = reduced
-        ? stillPiece("victory", "rockslide-flex").lift * this.moment.lit
-        : pileHeight(t);
       offsetX = 0;
-      offsetY -= this.pile;
       if (reduced ? this.pile > 0 : t > 0.4 && t < 2.6) {
         const pump = reduced ? 0 : Math.sin((t - 0.4) * 7);
         armL.rotation = 2.45 + pump * 0.18;
@@ -1769,14 +1824,14 @@ export class FighterRig {
           still: prop === undefined ? undefined : "armR",
         }),
       );
-      if (dir === "down")
+      if (!isLateral(dir))
         for (const [name, arm, out] of [
           ["armL", armL, -1],
           ["armR", armR, 1],
         ] as const)
           if (this.raised[name])
-            this.met.set(name, meetRestingPaw(redesign, arm, out, 0.5));
-      lieOnShoulder(redesign, this.images.get("shoulder"), armR);
+            this.met.set(name, meetRestingPaw(redesign, arm, dir, out, 0.5));
+      lieOnShoulder(redesign, this.images.get("shoulder"), armR, dir);
     }
     // Held out side on, the arm keeps its length and its shoulder goes along.
     if (pose.reach && profile) {
@@ -1829,7 +1884,7 @@ export class FighterRig {
       }
     } else if (reduced) this.springs.clear();
     if (redesign) settleTail(redesign, tail, dir);
-    if (this.wears(dir, "scarf")) sewOn(scarf);
+    if (redesign) sewOn(scarf);
     const flap = this.images.get("shoulder");
     if (
       flap &&
@@ -1929,7 +1984,9 @@ export class FighterRig {
     // Seen from behind, a champion whose near paw holds something has its
     // arms mirrored (REAR_ARMS_MIRRORED): mirror their poses too, so a swing
     // or a held prop moves the same way it does from the front.
-    if (dir === "up" && REAR_ARMS_MIRRORED.has(this.character))
+    this.armsTurnedOver =
+      dir === "up" && REAR_ARMS_MIRRORED.has(this.character);
+    if (this.armsTurnedOver)
       for (const part of ["armL", "armR"] as const) {
         const image = this.images.get(part);
         const asset = this.layer(dir, part);
@@ -1940,21 +1997,17 @@ export class FighterRig {
     // Carry complete side/rear parts with the torso. Their own shoulder/hip
     // pivots remain independent, including the hidden overlap at each joint.
     if (dir !== "down") {
-      const cos = Math.cos(body.rotation),
-        sin = Math.sin(body.rotation),
-        // Standing or walking, a breath fills the chest: the feet stay put.
-        stands = !floats && (state === "idle" || moving);
-      for (const [part, image] of this.images) {
-        if (part === "body") continue;
-        const still = stands && (part === "legL" || part === "legR"),
-          dx = ((image.x - body.x) * (still ? 0.5 : body.scaleX)) / 0.5,
-          dy = ((image.y - body.y) * (still ? 0.5 : body.scaleY)) / 0.5;
-        image.setPosition(
-          body.x + dx * cos - dy * sin,
-          body.y + dx * sin + dy * cos,
-        );
-        image.rotation += body.rotation;
-      }
+      // Standing or walking, a breath fills the chest: the feet stay put.
+      const stands = !floats && (state === "idle" || moving);
+      for (const [part, image] of this.images)
+        if (part !== "body")
+          rideOn(body, image, stands && (part === "legL" || part === "legR"));
+    }
+    if (this.strapAgain(dir)) {
+      // Over the strap on the torso, to the pixel.
+      const strap = this.images.get("shoulder")!;
+      if (dir === "down") rideOn(body, strap);
+      strap.setScale(body.scaleX, body.scaleY).setRotation(body.rotation);
     }
     this.carriedRotation = dir === "down" ? 0 : body.rotation;
     if (pose.acting)
@@ -2027,7 +2080,7 @@ export class FighterRig {
         sy,
       );
     for (const [part, image] of this.images)
-      image.setVisible(!this.empty.has(part));
+      image.setVisible(!this.empty.has(part) && !this.unneeded(dir, part));
     if (onSeat || this.seatedLegs.shown)
       this.seatedLegs.show(
         dir,
@@ -2080,6 +2133,7 @@ export class FighterRig {
         view = {
           flat: this.groundFlat,
           plain: pose.plain,
+          who: this.character,
           wearer: this.heldWearer,
         };
       this.skinMoment.show(x, floor, this.baseX, !!askedSkin, view);
@@ -2626,9 +2680,11 @@ export class FighterRig {
     }
     // ---- Shop skin extras (trails, details, Mythical Awakening effects).
     // A still scene past the name fades it by as much as it shows itself.
-    this.plateSeen = this.skinMoment.piece?.piece.overPlate
-      ? 1 - this.skinMoment.lit
-      : 1;
+    this.plateSeen = Math.min(
+      ...[this.skinMoment, this.moment].map((m) =>
+        m.piece?.piece.overPlate ? 1 - m.lit : 1,
+      ),
+    );
     this.fightingFor = pose.fighting ? this.fightingFor + dt : 0;
     if (art && !pose.noEffects) {
       const top = at("head", 100, HEAD_TOP_ART);
@@ -2740,7 +2796,11 @@ export class FighterRig {
         this.groundFlat,
         pose.plain,
       );
-    if (state === "victory" && pose.look?.victory && !pose.noEffects)
+    if (state === "victory" && pose.look?.victory && !pose.noEffects) {
+      this.plateSeen = Math.min(
+        this.plateSeen,
+        victoryPlate(pose.look.victory, t),
+      );
       drawCollectionVictory(
         behind,
         pose.look.victory,
@@ -2751,7 +2811,9 @@ export class FighterRig {
         this.groundFlat,
         pose.plain,
         pose.noBackRow,
+        this.character,
       );
+    }
     this.fxState = state;
     // ---- Update and draw particles.
     for (const p of this.particles) stepParticle(p, dt);
@@ -2916,6 +2978,12 @@ const wornIn = (state: AnimationState, { look }: AnimationPose) => {
   const slot = MOMENT_OF[state];
   return slot && look?.[slot];
 };
+/** How high what it wears for that move raises its feet, `t` seconds in. */
+function raisedBy(state: AnimationState, pose: AnimationPose, t: number) {
+  const id = pose.noEffects ? undefined : wornIn(state, pose);
+  if (!id) return 0;
+  return state === "wave" ? entranceLift(id, t) : victoryLift(id, t);
+}
 /** The Entrance or Victory a fighter plays now, if it owns one. */
 function momentAsked(
   state: AnimationState,

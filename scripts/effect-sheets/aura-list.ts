@@ -1,6 +1,7 @@
 /** Every aura a player can wear: the Shop's, those earned in raids, by
- *  level, in seasons, in Story mode and in the Spire, and the Founder pack's
- *  (README.md, "Auras"). ONLY=<id,id> picks some. */
+ *  level, in seasons, in Story mode, in the Spire and from achievements, and
+ *  the Founder pack's (README.md, "Auras"). ONLY=<id,id> picks some. */
+import { ACHIEVEMENT_LOOK_ITEMS } from "../../packages/shared/src/achievements/look-items";
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
 import { JOURNEY_ITEMS, STORY_ITEMS } from "../../packages/shared/src/journey";
@@ -18,6 +19,9 @@ export const EARNED = [
   ...auraIds(SPIRE_LOOK_ITEMS),
 ];
 
+/** From achievements, whose card is theirs (not the Journey's or a raid's). */
+const AWARDED = auraIds(ACHIEVEMENT_LOOK_ITEMS);
+
 export interface WornAura {
   id: string;
   rarity: string;
@@ -25,7 +29,7 @@ export interface WornAura {
 }
 /** Those of `ids`; all of them when none are named. */
 export const wornAuras = (ids: readonly string[]): WornAura[] =>
-  [...SOLD, ...EARNED, FOUNDER_PACK.auraId]
+  [...SOLD, ...EARNED, ...AWARDED, FOUNDER_PACK.auraId]
     .filter((id) => !ids.length || ids.includes(id))
     .map((id) => ({ id, rarity: cosmeticTier(id), sold: SOLD.includes(id) }));
 export const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);

@@ -56,7 +56,14 @@ export const FLOOR = {
   pool: floor(34, [
     { what: "the reeds", from: 555, to: 745, foot: 18.5 },
     { what: "the reeds", from: 850, to: 975, foot: 25.5 },
-    { what: "the ice boulder", from: 1505, to: 1768, foot: 13.5 },
+    // (Its top's edges slope up to the right: where somebody sits on it.)
+    {
+      what: "the ice boulder",
+      from: 1505,
+      to: 1768,
+      foot: 13.5,
+      tops: [{ back: 29, front: 27.8 }],
+    },
     { what: "the reeds", from: 2655, to: 2760, foot: 24.5 },
     { what: "the reeds", from: 2860, to: 3080, foot: 16.5 },
   ]),
@@ -70,7 +77,7 @@ export const FLOOR = {
     { what: "the reeds", from: 2760, to: 2910, foot: 27 },
     { what: "the reeds", from: 3060, to: 3200, foot: 17 },
   ]),
-  /** Water after the paving. */
+  /** Water after the paving, or the sandbank by the idol. */
   road: floor(20.5),
   throne: floor(20.5),
   court: floor(33.5, [
@@ -79,9 +86,10 @@ export const FLOOR = {
     { what: "a heap of sand", from: 2370, to: 2600, foot: 29.5 },
     { what: "a heap of sand", from: 2635, to: 3200, foot: 15.5 },
   ]),
+  /** (Its reeds are behind the bank, so whoever is on it is nearer.) */
   island: floor(26, [
-    { what: "the reeds", from: 950, to: 1045, foot: 14.5 },
-    { what: "the reeds", from: 2555, to: 2635, foot: 16 },
+    { what: "the reeds", from: 725, to: 855, foot: 26.5 },
+    { what: "the reeds", from: 2730, to: 2840, foot: 27 },
   ]),
   landing: floor(35, [
     { what: "the idol's steps", from: 1870, to: 2845, foot: 22 },

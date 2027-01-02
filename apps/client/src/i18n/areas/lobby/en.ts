@@ -64,10 +64,12 @@ export const lobby = {
   "lobby.ui.closeDialog": "Close dialog",
   "lobby.ui.menuContent": "Menu content",
   "lobby.ui.screenActions": "Screen actions",
-  "lobby.unlock.raids.name": "Boss Raids",
-  "lobby.unlock.raids.text":
-    "Take on a boss solo or with friends. Each boss drops a reward to wear. Find them under PLAY.",
-  "lobby.unlock.raids.locked": "Boss Raids open at Lv {level}",
+  "lobby.unlock.boss.text":
+    "The raid is open. Go alone or bring friends, and win something to wear.",
+  "lobby.unlock.spire.name": "The Spire",
+  "lobby.unlock.spire.text":
+    "A tower that gets tougher floor by floor. Climb it alone or with friends.",
+  "lobby.unlock.spire.locked": "The Spire opens at Lv {level}",
   "lobby.unlock.missions.name": "Daily Missions",
   "lobby.unlock.missions.text": "Six small goals a day. Each one pays coins.",
   "lobby.unlock.missions.locked": "Daily Missions open at Lv {level}",

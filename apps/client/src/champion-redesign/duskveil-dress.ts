@@ -1,7 +1,8 @@
 import { mirroredPath, type Pt } from "./kit";
 import { sleeved, type SleeveCut } from "./plush/sleeve";
 import type { Kit } from "./plush/soft";
-import type { Layers, RedesignView, Sleeve } from "./registry";
+import { openShoulder, outOfRobe } from "./duskveil-raised";
+import type { ArmPose, Layers, RedesignView, Sleeve } from "./registry";
 
 /**
  * Duskveil's near sleeve in profile is the front's right one turned round, so
@@ -50,19 +51,46 @@ const NEAR: SleeveCut = {
   cuff: nearSleeve(FRONT.cuff),
   folds: nearSleeve(FRONT.folds),
 };
-/** Those two cuts, for a costume that draws its own sleeves on them. */
-export const DRESS_SLEEVES = { front: FRONT, side: NEAR } as const;
+/** The same raised (duskveil-raised.ts). */
+const RAISED: SleeveCut = {
+  ...FRONT,
+  ...openShoulder({
+    from: [129.7, 121.7],
+    edge: "Q140.8 126.4 147.2 137.4Q151.6 146 151.6 153Q142 159.6 127.8 155.4Q126.6 147.6 122.8 142Q119 137.4",
+    armpit: [113.8, 134.4],
+  }),
+  armhole: undefined,
+};
+/** Those cuts, for a costume that draws its own sleeves on them. */
+export const dressCuts = (arms: ArmPose) => ({
+  front: arms === "raised" ? RAISED : FRONT,
+  side: NEAR,
+});
 
-/** Duskveil's resting arms in a costume's sleeves, by layer. */
+/** Duskveil's arms in a costume's sleeves, by layer. */
 export const duskveilSleeves = (
   k: Kit,
   dir: RedesignView,
   sleeve: Sleeve,
+  arms: ArmPose,
   { armL = "", armR = "" }: Pick<Layers, "armL" | "armR">,
-): Layers =>
-  dir === "left"
-    ? { armL, armR: sleeved(k, armR, sleeve, NEAR, "dressN") }
-    : {
-        armL: sleeved(k, armL, sleeve, FRONT, "dressL", true),
-        armR: sleeved(k, armR, sleeve, FRONT, "dressR"),
-      };
+): Layers => {
+  if (dir === "left")
+    return { armL, armR: sleeved(k, armR, sleeve, NEAR, "dressN") };
+  const { front } = dressCuts(arms);
+  return {
+    armL: outOfRobe(
+      k,
+      "dressL",
+      arms,
+      sleeved(k, armL, sleeve, front, "dressL", true),
+      true,
+    ),
+    armR: outOfRobe(
+      k,
+      "dressR",
+      arms,
+      sleeved(k, armR, sleeve, front, "dressR"),
+    ),
+  };
+};

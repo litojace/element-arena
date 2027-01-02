@@ -1,8 +1,10 @@
 /** Spanish: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { shop } from "./en";
+import achievementLooks from "./achievements-es";
 
 const lines: Lines<typeof shop> = {
+  ...achievementLooks,
   "shop.bundle.lookSet": "Set {collection}",
   "shop.bundle.skinSet": "Skins {collection}",
   "shop.preview.kind.skin": "Skin",
@@ -1474,13 +1476,12 @@ const lines: Lines<typeof shop> = {
   "shop.founder.giftLine":
     "El Pack Fundador ahora trae {total} monedas. El tuyo trajo {before}, así que aquí va el resto. ¡Gracias por apoyar el juego desde tan pronto!",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
-  "shop.coins.tab": "Monedas",
+  "shop.coins.title": "Conseguir monedas",
   "shop.license":
     "Al comprar obtienes una licencia para usar esto en el juego, no su propiedad.",
   "shop.coins.what":
     "Con monedas compras skins, efectos y mascotas. Todo eso también se consigue jugando.",
   "shop.coins.sum": "{base} monedas más {bonus} de regalo, {total} en total",
-  "shop.coins.back": "Volver",
   "shop.coins.get": "Comprar monedas",
   "shop.coins.landed":
     "¡Acaban de llegar [coins]{coins} monedas[/coins]! ¡Clin, clin!",

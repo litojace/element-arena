@@ -1,9 +1,10 @@
 /**
  * Comic stickers: Story mode's emotes (docs/story-stickers.md). Each chapter
- * gives one pack, four faces from its comic, in its first star chest. A pack
- * is a reward-only item (arena_shop_items: never sold, worn in no slot);
- * owning it is owning its stickers. Shared by the server (which checks the
- * sender owns one) and the client (which draws it).
+ * gives one pack, four faces from its comic, in its first star chest, and an
+ * achievement milestone gives one of medals (Medal Moods). A pack is a
+ * reward-only item (arena_shop_items: never sold, worn in no slot); owning it
+ * is owning its stickers. Shared by the server (which checks the sender owns
+ * one) and the client (which draws it).
  *
  * On the wire a sticker is a quick line with one more field: `quick` is its
  * stand-in emote, `sticker` its id. An app from before stickers reads the
@@ -24,8 +25,9 @@ export interface Sticker {
 export interface StickerPack {
   /** Its item (arena_shop_items). */
   item: string;
-  /** The Story chapter that gives it (story/chapters). */
-  chapter: string;
+  /** The Story chapter that gives it (story/chapters); none for a pack that
+   *  an achievement milestone gives (achievements/catalogue.ts). */
+  chapter?: string;
   name: string;
   description: string;
   /** The Keeper's colour (its roster colour), for its reward window. */
@@ -39,7 +41,7 @@ export interface StickerPack {
   stickers: readonly Sticker[];
 }
 
-/** One pack a chapter, in the story's order. */
+/** One pack a chapter, in the story's order, then the achievements' pack. */
 export const STICKER_PACKS: readonly StickerPack[] = [
   {
     item: "stickers-c1",
@@ -152,6 +154,19 @@ export const STICKER_PACKS: readonly StickerPack[] = [
       { id: "finale-hug", standIn: "heart" },
       { id: "finale-hic", standIn: "laugh" },
       { id: "finale-bump", standIn: "fire" },
+    ],
+  },
+  {
+    item: "stickers-medal-moods",
+    name: "Medal Moods",
+    description:
+      "Four medals with a lot to say, for chat, battles and the Plaza. The wooden one tried its best. Earn 55 medals and they're yours",
+    color: "#ffc93f",
+    stickers: [
+      { id: "medal-smug", standIn: "cool" },
+      { id: "medal-tears", standIn: "heart" },
+      { id: "medal-wow", standIn: "clap" },
+      { id: "medal-tried", standIn: "laugh" },
     ],
   },
 ];

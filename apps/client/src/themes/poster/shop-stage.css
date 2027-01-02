@@ -8,9 +8,8 @@
    - The stage takes 30% of the screen's width, from 210 px up to 290 px.
    - Its buttons keep the right edge as a rail and the fighter stands in the
      room left of it, so nothing sits over the fighter.
-   - Entrance and Victory are bare icons (cream, an ink outline, a
-     hard shadow; gold when chosen), one size, as the game's other icons in
-     the world.
+   - Entrance and Victory are bare icons, as the game's other icons in the
+     world (stage-buttons.css, every size).
    - Three cards a row, each a little shorter, so a whole row shows above
      the action bar with its name and price.
    - One left and right edge for the tabs, the portraits, the filters, the
@@ -38,48 +37,6 @@
   }
   :root[data-ui="poster"] .fit-room .fit-stage.has-tall-rail {
     --fit-clear-right: var(--fit-rail);
-  }
-
-  /* Bare icons. The three values are the game's bare-icon tokens (the top
-     bar's chat and gear, the battle's corner icons); they are set here on
-     the stage's own buttons until those tokens are on every screen. */
-  :root[data-ui="poster"] .fit-plays {
-    --bare-ink: var(--paper);
-    --bare-hot: var(--gold);
-    --bare-icon-edge: drop-shadow(1px 0 0 var(--ink))
-      drop-shadow(-1px 0 0 var(--ink)) drop-shadow(0 1px 0 var(--ink))
-      drop-shadow(0 -1px 0 var(--ink))
-      drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.55));
-  }
-  :root[data-ui="poster"] .fit-plays .ui-btn.is-s {
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    color: var(--bare-ink);
-  }
-  :root[data-ui="poster"] .fit-plays .ui-btn.is-s > svg {
-    width: 26px;
-    height: 26px;
-    color: inherit;
-    filter: var(--bare-icon-edge);
-  }
-  :root[data-ui="poster"]
-    .fit-plays
-    .ui-btn.is-s:is([aria-pressed="true"], :hover, :focus-visible, :active) {
-    background: none;
-    color: var(--bare-hot);
-  }
-
-  /* Revert (it shows once something is tried on) stands in the stage's
-     other top corner. As a fourth icon in the rail it ran into the
-     III / II / I bars on every phone under 400 px tall. */
-  :root[data-ui="poster"] .fit-plays > [data-fit-revert] {
-    position: absolute;
-    top: 0;
-    left: 0;
   }
 
   /* The chosen card: its cream frame goes around the card, not inside it,
@@ -264,63 +221,6 @@
   }
 }
 
-/* Hold to compare, on the stage: a bare icon and word, no block
-   (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: option B). The stage is
-   dark art, where cream with the ink outline reads; the button keeps its
-   box. Gold while held, under a finger or with focus. */
-:root[data-ui="poster"] .fit-stage .fit-stage-tools [data-preview-compare] {
-  border-color: transparent;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  color: var(--bare-ink);
-  text-shadow: var(--bare-word-edge);
-}
-:root[data-ui="poster"]
-  .fit-stage
-  .fit-stage-tools
-  [data-preview-compare]
-  > svg {
-  width: 22px;
-  height: 22px;
-  color: inherit;
-  filter: var(--bare-icon-edge);
-}
-:root[data-ui="poster"]
-  .fit-stage
-  .fit-stage-tools
-  [data-preview-compare]:is(
-    [aria-pressed="true"],
-    :hover,
-    :focus-visible,
-    :active
-  ) {
-  background: none;
-  color: var(--bare-hot);
-}
-
-/* Phones: with the stage's right-hand rail up (a Mythical's awakening
-   stages), Hold to compare keeps clear of it, and a label longer than the
-   room left breaks onto a second line instead of running under the
-   rail: "MANTÉN PARA COMPARAR" went under the I button to read "COMPARA"
-   (667×375, 10 Dec). The rail is 40 px wide, 8 px in. */
-@media (max-height: 500px) {
-  :root[data-ui="poster"]
-    .fit-stage.has-tall-rail
-    .fit-stage-tools
-    [data-preview-compare] {
-    max-width: calc(100% - 48px);
-    height: auto;
-    min-height: var(--h);
-    padding-block: 2px;
-    white-space: normal;
-    text-align: left;
-    line-height: 1.1;
-  }
-}
-
 /* Void Shards (MYTHIC_SHARDS; components.ts shardPrice): what a Mythical
    costs instead of coins. A violet gem where coins have a gold disc, the
    same size, so a price reads the same either way. */
@@ -389,14 +289,14 @@
   @container (max-width: 200px) {
     :root[data-ui="poster"]
       .fit-room:not([data-fit-mode="wardrobe"])
-      .ui-panel-foot:not([data-cart])
+      .ui-panel-foot:not([data-cart-bar])
       .fit-foot-text
       > .ui-rarity {
       display: none;
     }
     :root[data-ui="poster"]
       .fit-room:not([data-fit-mode="wardrobe"])
-      .ui-panel-foot:not([data-cart])
+      .ui-panel-foot:not([data-cart-bar])
       .fit-foot-text
       .ui-h {
       display: -webkit-box;
@@ -413,7 +313,7 @@
   @container (max-width: 140px) {
     :root[data-ui="poster"]
       .fit-room:not([data-fit-mode="wardrobe"])
-      .ui-panel-foot:not([data-cart])
+      .ui-panel-foot:not([data-cart-bar])
       .fit-foot-art {
       display: none;
     }
@@ -574,8 +474,9 @@
     inset: 0 4px;
   }
 }
-/* On a small tablet two buttons leave the words no room: they share the bar. */
-@media (min-height: 501px) and (max-width: 1100px) {
+/* On a small tablet two buttons and the cart's leave the words no room: they
+   share the bar (an iPad mini, 1133 px, too). */
+@media (min-height: 501px) and (max-width: 1140px) {
   :root[data-ui="poster"]
     .fit-room:not([data-fit-mode="wardrobe"])
     .ui-panel-foot:has(> .ui-actions > .ui-btn + .ui-btn)

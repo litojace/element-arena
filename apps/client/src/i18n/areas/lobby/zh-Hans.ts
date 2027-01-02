@@ -59,10 +59,11 @@ const lines: Lines<typeof lobby> = {
   "lobby.ui.closeDialog": "关闭对话框",
   "lobby.ui.menuContent": "菜单内容",
   "lobby.ui.screenActions": "页面操作",
-  "lobby.unlock.raids.name": "首领团本",
-  "lobby.unlock.raids.text":
-    "单刷或和好友一起打首领。每个首领都送一件能穿戴的奖励。在「开打」里找到它们。",
-  "lobby.unlock.raids.locked": "首领团本 Lv {level} 解锁",
+  "lobby.unlock.boss.text":
+    "团本开放啦。单人或和好友一起挑战，赢取能穿戴的奖励。",
+  "lobby.unlock.spire.name": "尖塔",
+  "lobby.unlock.spire.text": "一层比一层难的高塔。一个人爬，或和好友一起爬。",
+  "lobby.unlock.spire.locked": "尖塔 Lv {level} 解锁",
   "lobby.unlock.missions.name": "每日任务",
   "lobby.unlock.missions.text": "每天六个小目标，每完成一个都给金币。",
   "lobby.unlock.missions.locked": "每日任务 Lv {level} 解锁",
