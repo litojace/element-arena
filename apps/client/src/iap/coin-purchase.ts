@@ -106,6 +106,10 @@ export function coinOffers(
     .map((p) => ({ ...p, price: s.prices[p.productId] }));
 }
 
+/** Is anything sold here? Then the balance has its "+" (balance-button.ts),
+ *  and the ways to the coin page are there. */
+export const sellsCoins = () => coinOffers().length > 0;
+
 /** Ask the server (and the store, for its prices) what to show. */
 export async function loadCoinPacks(deps: Pick<CoinDeps, "api">) {
   const plugin = await storePlugin();

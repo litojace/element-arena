@@ -1,0 +1,44 @@
+/* The balance's "+" (iap/balance-button.ts): where coin packs are sold, the
+   coin, the count and a round plus are one button to the coin page. Gold, as
+   coins are, in the coin's own ink ring; still, with no badge and no pulse.
+   The box keeps a fixed width (lobby.css), so the LOBBY/PLAZA switch and
+   Golden Hour's tag beside it stay put as the balance changes. */
+:root[data-ui="poster"] .balance-plus {
+  flex: none;
+  overflow: visible;
+  width: 24px;
+  height: 24px;
+  fill: var(--tx-coin);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+:root[data-ui="poster"] .balance-plus > path {
+  fill: none;
+  stroke-width: 3.2;
+}
+:root[data-ui="poster"] body.hub-active #account-coins.has-plus > .coin-chip {
+  position: relative;
+  justify-content: flex-end;
+  width: 168px;
+}
+/* A finger's 44 px, the whole of it one button. */
+:root[data-ui="poster"]
+  body.hub-active
+  #account-coins.has-plus
+  > .coin-chip::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 44px;
+  transform: translateY(-50%);
+}
+@media (max-height: 500px), (max-width: 760px) {
+  :root[data-ui="poster"] body.hub-active #account-coins.has-plus > .coin-chip {
+    gap: 6px;
+    width: 136px;
+  }
+  :root[data-ui="poster"] .balance-plus {
+    width: 22px;
+    height: 22px;
+  }
+}

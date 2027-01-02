@@ -1412,7 +1412,8 @@ export const shop = {
   "shop.founder.giftLine":
     "The Founder pack now gives {total} coins. Yours gave {before}, so here's the rest. Thanks for backing the game this early!",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
-  "shop.coins.tab": "Coins",
+  "shop.coins.title": "Get coins",
+  "shop.coins.addTo": "Get coins. You have {coins}",
   "shop.license":
     "Buying gives you a license to use this in the game, not ownership.",
   "shop.coins.what":

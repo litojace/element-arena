@@ -1,8 +1,9 @@
 /**
- * The Shop's Coins tab, the last one: the coin packs, apart from everything
- * bought with coins (owner, 25 Dec 2026; docs/coin-packs.md, "The screen").
- * Drawn from the purchase state (coin-purchase.ts), read live. With no pack
- * to sell (the server's switch, no store, no price from it) there is no tab.
+ * The coin page: the coin packs, apart from everything bought with coins
+ * (docs/coin-packs.md, "The screen"). It opens from the balance's "+" in the
+ * top bar and from a price too high to pay, takes the Shop's whole panel and
+ * has no tabs: its × leads back to where the player was (owner, 1 Jan 2027).
+ * Drawn from the purchase state (coin-purchase.ts), read live.
  *
  * Colors (docs/ui-themes.md): each pack's coins read in gold, as every coin
  * amount does, the bonus on top is a chip of its own, and its one button is gold and says the store's own price.
@@ -11,13 +12,15 @@ import { t } from "../i18n";
 import { licenseLine } from "../legal/terms-page";
 import { coinIcon } from "../menu-icons";
 import { coins } from "../shop-ui";
-import { actions, button, esc } from "../ui/components";
-import { coinOffers, coinPacksState, type CoinOffer } from "./coin-purchase";
+import { actions, button, esc, iconButton } from "../ui/components";
+import {
+  coinOffers,
+  coinPacksState,
+  sellsCoins,
+  type CoinOffer,
+} from "./coin-purchase";
 import { packPicture } from "./pack-art";
 import { saveAccountButton } from "./save-account";
-
-/** Is anything sold here? Then the tab, and the ways to it, are there. */
-export const sellsCoins = () => coinOffers().length > 0;
 
 function packTile(pack: CoinOffer, canBuy: boolean) {
   const { busy } = coinPacksState();
@@ -46,27 +49,30 @@ function packTile(pack: CoinOffer, canBuy: boolean) {
   )}</li>`;
 }
 
-/** The tab's two parts: its corner beside the tabs, and the packs.
- * `fromItem`: it was opened from a price too high to pay. */
-export function coinTab(fromItem: boolean) {
+/** The page's two parts: its masthead, and the packs.
+ * `back`: it was opened over another place of this screen, which its ×
+ * brings back; else the × closes the screen, as every × does. */
+export function coinPage(back: boolean) {
   const { status, busy, note } = coinPacksState();
   const canBuy = !!status?.canBuy;
   const offers = coinOffers();
-  // The longest price sets the type of all five, one size (coin-tab.css).
+  // The longest price sets the type of all five, one size (coin-page.css).
   const longest = Math.max(...offers.map((p) => p.price.length));
   const news = canBuy ? note : t("shop.coins.guest");
   // A guest's prices can't be pressed: the one thing to press is this.
   const save = canBuy ? "" : saveAccountButton("coins");
-  const corner = fromItem
-    ? button(t("shop.coins.back"), {
-        icon: "back",
-        size: "s",
-        attrs: { "data-fit-coins-back": true },
+  const close = back
+    ? iconButton("cancel", t("shop.coins.back"), {
+        class: "ui-close",
+        "data-fit-coins-back": true,
       })
-    : `<h3 class="coin-tab-title">${esc(t("shop.coins.tab"))}</h3>`;
+    : iconButton("cancel", t("fighters.back"), {
+        class: "ui-close",
+        "data-ui-close": true,
+      });
   return {
-    corner: `<div class="coin-tab-corner">${corner}</div>`,
-    packs: `<section class="coin-tab" aria-label="${esc(t("shop.coins.tab"))}" aria-busy="${!!busy}"><div class="coin-tab-top"><p class="ui-note coin-tab-line" role="status">${esc(news || t("shop.coins.what"))}</p>${save}</div><ul class="coin-packs" style="--price-length:${longest}">${offers
+    head: `<h3 class="coin-page-title">${esc(t("shop.coins.title"))}</h3>${close}`,
+    packs: `<section class="coin-page" aria-label="${esc(t("shop.coins.title"))}" aria-busy="${!!busy}"><div class="coin-page-top"><p class="ui-note coin-page-line" role="status">${esc(news || t("shop.coins.what"))}</p>${save}</div><ul class="coin-packs" style="--price-length:${longest}">${offers
       .map((p) => packTile(p, canBuy))
       .join("")}</ul>${canBuy ? licenseLine() : ""}</section>`,
   };

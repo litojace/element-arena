@@ -1,6 +1,7 @@
 /**
- * From a price too high to pay to the Shop's Coins tab, and back to the very
- * item, its place in the list included (docs/coin-packs.md, "The screen").
+ * From the balance's "+" or a price too high to pay to the coin page, and back
+ * to the very place: the tab, the item tried on, the cart, how far its list was
+ * scrolled (docs/coin-packs.md, "The screen").
  */
 import type { FitView } from "./fitting-room-view";
 
@@ -33,9 +34,13 @@ export function visitCoins(view: FitView, scroll: number) {
   view.cart = false;
 }
 
-/** Back to the item; returns how far its list was scrolled. */
+/** Back to that place, or to Today when the page was opened on its own;
+ *  returns how far its list was scrolled. */
 export function leaveCoins(view: FitView): number {
-  if (!view.coinsFrom) return 0;
+  if (!view.coinsFrom) {
+    view.section = "today";
+    return 0;
+  }
   const { scroll, ...place } = view.coinsFrom;
   Object.assign(view, place, { coinsFrom: undefined });
   return scroll;

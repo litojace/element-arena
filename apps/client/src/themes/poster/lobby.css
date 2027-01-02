@@ -239,6 +239,11 @@
 :root[data-ui="poster"]:lang(ko) .hub-scenes > button {
   letter-spacing: 0;
 }
+:root[data-ui="poster"]:lang(ja) .hub-scenes.is-tight > button {
+  /* Narrow tabs (beside Golden Hour's tag and the balance's "+"): three kana
+     keep clear of the next tab. */
+  font-size: calc(12px * var(--text-scale, 1));
+}
 :root[data-ui="poster"] .hub-scenes > button[aria-pressed="true"] {
   background: var(--el);
   color: var(--ink);

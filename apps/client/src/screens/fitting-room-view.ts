@@ -101,7 +101,7 @@ import {
   type RarityName,
 } from "../ui/components";
 import { t, translated } from "../i18n";
-import { coinTab, sellsCoins, shortActions } from "../iap/coin-tab";
+import { coinPage, shortActions } from "../iap/coin-page";
 import { founderCard, founderRestoreRow } from "../iap/founder-card";
 import { fitPlacesMarkup } from "./fit-places";
 import { cartName, isPetSkin, sellable } from "./cart/cart-bill";
@@ -167,11 +167,7 @@ export const SHOP_SECTIONS: [ShopSection, string][] = [
   ["mythic", t("fighters.section.mythic")],
   ["collections", t("fighters.section.collections")],
   ["pets", t("fighters.section.pets")],
-  // Only where coin packs are sold (shopSections).
-  ["coins", t("shop.coins.tab")],
 ];
-const shopSections = () =>
-  SHOP_SECTIONS.filter(([id]) => id !== "coins" || sellsCoins());
 
 /* ---------------------------------------------------------------- art */
 
@@ -491,16 +487,11 @@ function headMarkup(view: FitView, d: FitData) {
   const sections =
     view.mode === "shop"
       ? tabs(
-          shopSections().map(([id, label]) => ({
+          SHOP_SECTIONS.map(([id, label]) => ({
             id,
             label,
-            lead: id === "coins" ? coinIcon("fit-tab-coin") : undefined,
             selected: id === view.section && !view.cart,
-            attrs: {
-              "data-new": id === "today" && !!fresh,
-              // Where the row is short its coin stands alone.
-              title: id === "coins" ? label : undefined,
-            },
+            attrs: id === "today" && fresh ? { "data-new": true } : undefined,
           })),
           t("fighters.sections"),
           "section",
@@ -513,7 +504,7 @@ function headMarkup(view: FitView, d: FitData) {
           // Wardrobe at 667 px (themes/poster/shop-stage.css).
           .replace(`>${esc(MYTHIC_HALL)}<`, `>${MYTHIC_TAB}<`)
       : `<span class="ui-note fit-hint">${t(view.mode === "pets" ? "fighters.myPets.hint" : "fighters.wardrobe.hint")}</span>`;
-  return `<header class="ui-panel-head fit-head${view.mode === "shop" && sellsCoins() ? " has-coins" : ""}" data-fit-region="head">${mode}${sections}${view.mode === "shop" ? cartButton(view, d) : ""}${iconButton("cancel", t("fighters.back"), { class: "ui-close", "data-ui-close": true })}</header>`;
+  return `<header class="ui-panel-head fit-head" data-fit-region="head">${mode}${sections}${view.mode === "shop" ? cartButton(view, d) : ""}${iconButton("cancel", t("fighters.back"), { class: "ui-close", "data-ui-close": true })}</header>`;
 }
 
 /* ------------------------------------------------------------- tiles */
@@ -1487,7 +1478,8 @@ export interface FitParts {
   body: string;
   foot: string;
 }
-const onCoins = (view: FitView) =>
+/** The coin page is up (iap/coin-page.ts), in the Shop's panel. */
+export const onCoins = (view: FitView) =>
   view.mode === "shop" && view.section === "coins" && !view.cart;
 /** The cart's stage: the line chosen, a pet or the fighter wearing it. With
  *  none chosen, the fighter as it stands (never a frame large on its own). */
@@ -1532,12 +1524,12 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
     };
   }
   if (onCoins(view)) {
-    // No fighter to try anything on, and no item to buy: the packs take the
-    // whole width, the tabs stay where they are.
-    const { corner, packs } = coinTab(!!view.coinsFrom);
+    // No fighter to try anything on, no item to buy, and no tabs: the packs
+    // take the whole panel.
+    const { head, packs } = coinPage(!!view.coinsFrom);
     return {
-      stage: `<div class="ui-split-stage" data-fit-region="stage">${corner}</div>`,
-      head: headMarkup(view, d),
+      stage: `<div class="ui-split-stage" data-fit-region="stage"></div>`,
+      head: `<header class="ui-panel-head fit-head" data-fit-region="head">${head}</header>`,
       body: `<div class="ui-panel-body fit-body" data-fit-region="body" data-mode="shop" data-section="coins">${packs}</div>`,
       foot: "",
     };
@@ -1591,11 +1583,18 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
 /** The screen's name, as the Lobby rail says it: the Shop or the Wardrobe. */
 export const fitTitle = (mode: FitMode) =>
   t(fitPlace(mode) === "shop" ? "fighters.shop" : "fighters.wardrobe");
+/** The place to light, on the rail or over the Plaza: none for the coin page,
+ *  so both lead from it. */
+export const placeLit = (view: FitView) =>
+  onCoins(view) ? null : fitPlace(view.mode);
+/** What the open screen is called: the coin page has its own name. */
+export const fitLabel = (view: FitView) =>
+  onCoins(view) ? t("shop.coins.title") : fitTitle(view.mode);
 /** The whole screen: the stage beside the catalogue, in one panel. */
 export function fittingRoomMarkup(view: FitView, d: FitData) {
   const p = fittingRoomParts(view, d);
   const places = view.places
-    ? fitPlacesMarkup(fitPlace(view.mode), quietMark(d, inWardrobe))
+    ? fitPlacesMarkup(placeLit(view), quietMark(d, inWardrobe))
     : "";
-  return `<section class="ui-panel is-split fit-room${places ? " has-places" : ""}${onCoins(view) ? " is-coins" : ""}" role="dialog" aria-label="${fitTitle(view.mode)}" data-fit-mode="${view.mode}">${places}${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
+  return `<section class="ui-panel is-split fit-room${places ? " has-places" : ""}${onCoins(view) ? " is-coins" : ""}" role="dialog" aria-label="${esc(fitLabel(view))}" data-fit-mode="${view.mode}">${places}${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
 }

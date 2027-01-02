@@ -74,22 +74,22 @@ next thing done in the cart. Emptying the whole cart asks first (danger).
 - **Another device** doesn't have the list: `cart-store.ts` is the one place to
   change if it is to follow the account.
 
-## Beside the coin tab
+## Where coin packs are sold
 
-Where coin packs are sold the head has a sixth tab (docs/coin-packs.md). The
-cart keeps its one place on every tab, that one included, and every tab, the
-cart with a two-digit count and the × stand in one row with no sideways scroll,
-in six languages from 667 px up (`tests/visual/shop-head.spec.ts`, packs on and
-off). Where the row is short the coin tab shows its coin alone; Japanese calls
-Collections 「セット」, as Vietnamese says "Set".
+The packs have a page of their own, opened from the "+" beside the balance in
+the top bar (docs/coin-packs.md, "The screen"), so the Shop's head is the same
+with packs or without: five tabs, the cart with its count and the × in one row
+with no sideways scroll, in six languages from 667 px up
+(`tests/visual/shop-head.spec.ts`). Japanese calls Collections 「セット」, as
+Vietnamese says "Set".
 
 - Packs have no cart button: nothing for real money goes in the cart.
 - Too few coins: the cart follows the rule every item has
-  (`iap/coin-tab.ts`, `shortActions`). Nothing chosen: _Earn coins_, and _Buy
+  (`iap/coin-page.ts`, `shortActions`). Nothing chosen: _Earn coins_, and _Buy
   coins_ with what is missing in the place of the Buy all that can't be
   pressed. A line the coins reach keeps its gold Buy. Where packs aren't sold,
   Buy all stays and says what is missing.
-- Back from the coin tab, the cart is as it was: its lines, the one chosen, how
+- Back from the coin page, the cart is as it was: its lines, the one chosen, how
   far it was scrolled.
 
 ## Prices that change

@@ -1351,7 +1351,8 @@ const lines: Lines<typeof shop> = {
   "shop.founder.giftLine":
     "創設パックのコインが{total}に増えました。{before}コインのときに買ってくれたあなたへ、残りの分をお届けします。早くからの応援、本当にありがとう！",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
-  "shop.coins.tab": "コイン",
+  "shop.coins.title": "コインをゲット",
+  "shop.coins.addTo": "コインをゲット。いま{coins}コイン",
   "shop.license":
     "購入で得られるのは、ゲーム内で使うためのライセンスです。所有権ではありません。",
   "shop.coins.what":

@@ -1,5 +1,5 @@
 /* The cart in the Shop's head (screens/cart/cart-view.ts cartButton), and the
-   room it takes: after coin-tab.css, whose tabs it stands beside. */
+   room it takes: after shop-stage.css, whose tabs it stands beside. */
 
 /* Bare, and no wider than its cart, so the tabs keep their room (44 px to a finger all the same). */
 :root[data-ui="poster"] .ui-panel-head .ui-icon-btn.fit-cart-btn {
@@ -66,28 +66,12 @@
     /* Its 44 px and the ×'s stand side by side. */
     margin-right: 6px;
   }
-  /* (What that takes, the stage gives: the tabs keep their words.) */
-  :root[data-ui="poster"] .ui-panel.is-split.fit-room {
-    --stage-w: 204px;
-  }
   :root[data-ui="poster"] .fit-room .fit-head .ui-tabs {
     gap: 0;
   }
-  :root[data-ui="poster"]
-    .fit-room
-    .fit-head
-    .ui-tabs
-    > button[role="tab"]:not([data-ui-section="coins"]) {
+  :root[data-ui="poster"] .fit-room .fit-head .ui-tabs > button[role="tab"] {
     letter-spacing: 0;
     padding-inline: 4px;
-  }
-  :root[data-ui="poster"]
-    .fit-room
-    .fit-head.has-coins
-    .ui-tabs
-    > button[role="tab"]:not([data-ui-section="coins"]) {
-    padding-inline: 3px;
-    font-size: calc(11.8px * var(--text-scale, 1));
   }
 }
 @media (min-height: 501px) and (max-width: 1100px) {
@@ -97,77 +81,9 @@
   :root[data-ui="poster"] .fit-room .fit-head .ui-tabs {
     gap: 0;
   }
-  :root[data-ui="poster"]
-    .fit-room
-    .fit-head
-    .ui-tabs
-    > button[role="tab"]:not([data-ui-section="coins"]) {
+  :root[data-ui="poster"] .fit-room .fit-head .ui-tabs > button[role="tab"] {
     letter-spacing: 0;
     padding-inline: 5px;
     font-size: calc(14px * var(--text-scale, 1));
-  }
-  :root[data-ui="poster"]
-    .fit-room
-    .fit-head.has-coins
-    .ui-tabs
-    > button[role="tab"]:not([data-ui-section="coins"]) {
-    padding-inline: 3.5px;
-  }
-}
-/* On the coin tab the tabs take what the corner leaves, so the cart stands
-   where it stands on every other tab. */
-@media (max-height: 500px), (max-width: 1100px) {
-  :root[data-ui="poster"] .fit-room.is-coins .fit-head.has-coins > .ui-tabs {
-    flex: 1 0 auto;
-    justify-content: flex-end;
-  }
-}
-/* The coin alone, where the row is short: a finger's 44 px and no more, all of
-   it past the last word, the coin midway between that word and the cart. */
-@media (max-height: 500px) and (max-width: 700px),
-  (min-height: 501px) and (max-width: 1100px) {
-  :root[data-ui="poster"]
-    .fit-room:not(.is-coins)
-    .fit-head.has-coins
-    .ui-tabs
-    > button[data-ui-section="coins"] {
-    position: relative;
-    min-width: 44px;
-    padding-inline: 3px 0;
-  }
-  /* (Up to that word: its tab's own 3 px of air are the coin's.) */
-  :root[data-ui="poster"]
-    .fit-room:not(.is-coins)
-    .fit-head.has-coins
-    .ui-tabs
-    > button[data-ui-section="coins"]::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 0 -3px;
-  }
-}
-@media (min-height: 501px) and (max-width: 1100px) {
-  :root[data-ui="poster"] .fit-head.has-coins > .ui-icon-btn.fit-cart-btn {
-    margin-left: -4px;
-  }
-  :root[data-ui="poster"]
-    .fit-room:not(.is-coins)
-    .fit-head.has-coins
-    .ui-tabs
-    > button[data-ui-section="coins"] {
-    padding-inline: 8px 0;
-  }
-}
-/* On the coin tab itself the corner has room to give. */
-@media (max-height: 500px), (max-width: 1100px) {
-  :root[data-ui="poster"] .fit-room.is-coins .fit-head.has-coins > .ui-tabs {
-    padding-right: 12px;
-  }
-  :root[data-ui="poster"]
-    .fit-room.is-coins
-    .fit-head.has-coins
-    > .ui-tabs
-    > button[role="tab"]:not([data-ui-section="coins"]) {
-    padding-inline: 5px;
   }
 }

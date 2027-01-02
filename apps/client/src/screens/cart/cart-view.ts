@@ -11,7 +11,8 @@ import {
   isSkinBundle,
 } from "../../../../../packages/shared/src/shop";
 import { t } from "../../i18n";
-import { packsOr, sellsCoins, shortActions } from "../../iap/coin-tab";
+import { packsOr, shortActions } from "../../iap/coin-page";
+import { sellsCoins } from "../../iap/coin-purchase";
 import { menuIcon } from "../../menu-icons";
 import {
   actionBar,

@@ -174,41 +174,43 @@ The products in App Store Connect:
 
 ### The screen
 
-A tab of their own in the Shop, **Coins**, the last one (owner, 25 Dec 2026),
-apart from everything bought with coins. `coin-tab.ts`, styled in
-`themes/poster/coin-tab.css`:
+A page of their own, **Get coins** ("Nạp xu" in Vietnamese, the owner's word),
+apart from everything bought with coins. `iap/coin-page.ts`, styled in
+`themes/poster/coin-page.css`. It had been the Shop's last tab; the owner moved
+its way in to a round "+" beside the coins (1 Jan 2027: "dời chỗ nạp lên thành 1
+icon hình dấu cộng tròn kế bên chỗ coin"), so the Shop's head keeps its room.
 
+- **The way in:** the balance in the top bar (`iap/balance-button.ts`,
+  `themes/poster/balance-button.css`). The coin, the count and a gold "+" are
+  one button, a finger tall, on the Lobby and over every screen under that bar.
+  It is quiet: no badge, no pulse, no dot. Where no pack is sold to this player
+  there is no "+", and the balance opens the Shop, as it always did. So the game
+  asks for the packs at sign-in, not only when the Shop opens.
+- **The way back:** the ×, Escape or the balance again lead to where the player
+  was: the Lobby, or the Shop's or the Wardrobe's tab with its scroll and what
+  is tried on, or the cart (`screens/coins-visit.ts`). The page has no tabs, and
+  the rail lights nothing while it is open.
 - Five tiles in one row, all in sight at once on every phone: the picture, the
   base in gold, the bonus on top of it as a green chip ("+500", no words;
   owner, 25 Dec 2026), and one gold button with **the store's
   own price**, written as the store writes it. No price in the client, no
   "best value", no crossed-out price, no countdown.
-- There is no fighter to dress there, so the panel takes the stage's column
-  too; the tabs stay where they are.
+- There is no fighter to dress there, so the packs take the whole panel.
 - The line over the packs says what coins are for, and that all they buy can be
   earned by playing. (True of what **coins** buy: Mythical skins take Void
   Shards, and the Founder pack's looks come with it alone.) What became of a
   purchase takes its place.
 - **A guest** reads there that the account is saved first, beside the one gold
-  button of the tab, "Save account": it opens the player card on its email box,
-  and closing the card leads back to the tab (going on to another screen
+  button of the page, "Save account": it opens the player card on its email box,
+  and closing the card leads back to the page (going on to another screen
   doesn't). The prices stay gray, since they can't be pressed yet.
 - A pack the store gives no price for isn't there; with none at all, neither
-  is the tab. So the website and Android show nothing.
-- **Six tabs** are more than some rows hold: measured on Today, Vietnamese,
-  Spanish and Japanese are 18, 21 and 29 px short at 667 px, and all three are
-  short on a 1024 px tablet. The coin's tab alone gives way there: its word
-  goes out of sight and the coin stays. No letter is squeezed, and its name is
-  still read aloud. English, Chinese and Korean say the word at 667 too, and
-  every language does at 812 and 844 px (without a notch). Once it is open it
-  says its word on every screen: the corner beside the tabs gives it the room.
-  The corner and the tab carry one name (`shop.coins.tab`; "Nạp xu" in
-  Vietnamese, the owner's word).
+  is the page nor its "+". So the website and Android show nothing.
 - On a tablet or a desktop the row grows with the panel, picture, number and
   button together, and sits a little above the middle.
 - **Too few coins:** the bar of an item, the cart and a pet's skin offers "Buy
   coins" beside "Earn coins", in the place of the Buy that can't be pressed.
-  It opens the tab, whose corner then holds the way back to that very item
+  It opens the page, whose × leads back to that very item
   (`screens/coins-visit.ts`). Without packs on sale the bar is as it was.
 - The Founder pack stays on Today, and isn't repeated here.
 

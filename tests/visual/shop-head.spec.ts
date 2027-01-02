@@ -4,8 +4,7 @@ import { ISLAND, setInsets } from "./ui-measure";
 import { shopServer } from "./shop-server";
 import { sellCoins } from "./coin-fakes";
 
-// The Shop's head (owner, 1 Jan 2027: "vị trí giỏ hàng mới nhớ account for
-// chỗ nạp xu"): every tab, the cart with its count and the × in one row, in
+// The Shop's head: every tab, the cart with its count and the × in one row, in
 // every language and size, where coin packs are sold and where they are not.
 const LANGS = ["en", "vi", "es", "zh-Hans", "ja", "ko"];
 const SIZES = [
@@ -47,8 +46,8 @@ const headProblems = (page: Page) =>
       const name = el.getAttribute("data-ui-section") ?? el.className;
       if (i && ink(el).left - ink(row[i - 1]).right < -0.5)
         out.push(`${name} lies over its neighbor`);
-      // Every word whole in its tab. (The coin's own word may give way.)
-      const tab = el.getAttribute("role") === "tab" && name !== "coins";
+      // Every word whole in its tab.
+      const tab = el.getAttribute("role") === "tab";
       if (
         tab &&
         (ink(el).left < box(el).left - 0.5 ||
@@ -56,47 +55,15 @@ const headProblems = (page: Page) =>
       )
         out.push(`${name} is cut`);
     });
-    const coin = head.querySelector(".fit-tab-coin");
-    if (coin && (box(coin).width < 10 || box(coin).right > box(tabs).right))
-      out.push("the coin is cut");
-    // The coin alone (its word gives way where the row is short): a finger's
-    // room that leaves the last word its own, the coin midway to the cart, and
-    // its name still said.
-    const coins = coin?.closest<HTMLElement>('[role="tab"]');
-    if (coin && coins?.getAttribute("aria-selected") === "false") {
-      const word = coins.querySelector(".ui-tab-lead > span")!;
-      const pets = coins.previousElementSibling!;
-      const presses = (el: Element, from: number, to: number) => {
-        const y = box(coin).top + box(coin).height / 2;
-        let px = 0;
-        for (let x = from; x < to; x += 0.5) {
-          const hit = document.elementFromPoint(x, y);
-          if (hit && el.contains(hit)) px += 0.5;
-        }
-        return px;
-      };
-      const wide = presses(coins, box(coins).left - 30, box(coins).right + 30);
-      if (wide < 43) out.push(`the coin takes a finger on ${wide} px`);
-      const words = ink(pets);
-      if (presses(pets, words.left, words.right) < words.width - 1.5)
-        out.push("the coin's press area covers the last word");
-      if (!coins.title || !coins.textContent!.includes(coins.title))
-        out.push("the coin has no name");
-      if (
-        box(word).top >= box(coins).bottom - 4 ||
-        box(word).top > box(coin).bottom
-      ) {
-        const before = box(coin).left - words.right;
-        const after =
-          box(head.querySelector(".fit-cart-btn > svg")!).left -
-          box(coin).right;
-        if (innerWidth <= 700 && Math.abs(before - after) > 6)
-          out.push(`the coin is off the middle: ${before}, ${after}`);
-      }
-      const cart = head.querySelector(".fit-cart-btn")!;
-      const cartWide = presses(cart, box(cart).left - 20, box(cart).right + 20);
-      if (cartWide < 43) out.push(`the cart takes a finger on ${cartWide} px`);
+    // The cart takes a finger, and the word before it keeps its own.
+    const cart = head.querySelector(".fit-cart-btn")!;
+    const y = box(cart).top + box(cart).height / 2;
+    let px = 0;
+    for (let x = box(cart).left - 20; x < box(cart).right + 20; x += 0.5) {
+      const hit = document.elementFromPoint(x, y);
+      if (hit && cart.contains(hit)) px += 0.5;
     }
+    if (px < 43) out.push(`the cart takes a finger on ${px} px`);
     const count = head.querySelector(".fit-cart-count")!;
     if (box(count).right > box(row[row.length - 1]).left)
       out.push("the count lies over the ×");
@@ -130,9 +97,9 @@ for (const coins of [true, false])
       await openLobby(page);
       await page.click('.lobby-rail [data-lobby-action="shop"]');
       await expect(page.locator(".fit-cart-count")).toHaveText("12");
-      await expect(page.locator('[data-ui-section="coins"]')).toHaveCount(
-        coins ? 1 : 0,
-      );
+      // Where packs are sold, the way to them is the balance's "+" in the top
+      // bar (coin-plus.spec.ts): the head is the same five tabs either way.
+      await expect(page.locator(".fit-head [role=tab]")).toHaveCount(5);
       await settle(page);
       const wrong: string[] = [];
       for (const { island, ...size } of SIZES) {
@@ -142,8 +109,7 @@ for (const coins of [true, false])
           island ? ISLAND : { top: 0, right: 0, bottom: 0, left: 0 },
         );
         const spots: number[] = [];
-        for (const section of ["today", "collections", coins && "coins"]) {
-          if (!section) continue;
+        for (const section of ["today", "collections", "pets"]) {
           await page.click(`[data-ui-section="${section}"]`);
           // Two frames: the row laid out at this size, on this tab.
           await page.evaluate(

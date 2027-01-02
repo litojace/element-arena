@@ -133,7 +133,7 @@ export interface FitView extends PetsView {
    * stands beside it, over the Plaza (fit-places.ts).
    */
   places?: boolean;
-  /** The Coins tab was opened from an item: where to go back to. */
+  /** The coin page was opened over another place: where to go back to. */
   coinsFrom?: CoinsFrom;
 }
 export interface FitData extends NewMarks {

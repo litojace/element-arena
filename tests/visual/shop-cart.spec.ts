@@ -307,7 +307,7 @@ test("with too few coins one line can still be bought; the cart is there after a
 });
 
 // The cart takes 32 to 36 px of the head: every tab still shows whole beside
-// it. With the app's coin tab too, the longest languages scroll as before.
+// it, in the longest languages too.
 for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
   test(`every tab shows whole beside the cart (${lang})`, async ({ page }) => {
     await page.addInitScript((l) => localStorage.setItem("ea-locale", l), lang);
@@ -332,21 +332,10 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
     }
   });
 
-test("the coin tab and the cart stand side by side", async ({ page }) => {
-  await page.setViewportSize({ width: 667, height: 375 });
-  await sellCoins(page);
-  await openShop(page, {});
-  const tabs = await box(page, ".fit-head .ui-tabs");
-  const cart = await box(page, "[data-fit-cart]");
-  const close = await box(page, ".fit-head [data-ui-close]");
-  expect(tabs.x + tabs.width).toBeLessThanOrEqual(cart.x + 0.5);
-  expect(cart.x + cart.width).toBeLessThanOrEqual(close.x + 0.5);
-});
-
 // Too few coins where packs are sold: the cart offers the way to them by the
-// rule every item has (iap/coin-tab.ts shortActions), and is as it was after.
+// rule every item has (iap/coin-page.ts shortActions), and is as it was after.
 for (const size of SIZES.slice(0, 4))
-  test(`short of coins, packs on sale: to the coin tab and back (${size.name})`, async ({
+  test(`short of coins, packs on sale: to the coin page and back (${size.name})`, async ({
     page,
   }, info) => {
     await page.setViewportSize({ width: size.width, height: size.height });
@@ -385,9 +374,9 @@ for (const size of SIZES.slice(0, 4))
     const before = await at();
     await packs.click();
     await expect(page.locator(".coin-packs")).toBeVisible();
-    await expect(page.locator(".coin-tab .fit-cart-toggle")).toHaveCount(0);
-    await laidOut(page, size, "the coin tab, from the cart");
-    await snap(page, info, `shop-cart-packs-tab-${size.name}`);
+    await expect(page.locator(".coin-page .fit-cart-toggle")).toHaveCount(0);
+    await laidOut(page, size, "the coin page, from the cart");
+    await snap(page, info, `shop-cart-packs-page-${size.name}`);
     await page.click("[data-fit-coins-back]");
     await expect(packs).toBeVisible();
     expect(await at()).toEqual(before);

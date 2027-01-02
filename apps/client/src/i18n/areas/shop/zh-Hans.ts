@@ -1287,7 +1287,8 @@ const lines: Lines<typeof shop> = {
   "shop.founder.giftLine":
     "创始礼包现在有 {total} 金币。你买的时候是 {before} 金币，剩下的这就补给你。谢谢你这么早就来支持游戏！",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
-  "shop.coins.tab": "金币",
+  "shop.coins.title": "获取金币",
+  "shop.coins.addTo": "获取金币，当前有 {coins} 金币",
   "shop.license": "购买后，你获得的是在游戏内使用的许可，而不是所有权。",
   "shop.coins.what":
     "金币可以购买皮肤、特效和宠物。用玩游戏赚到的金币，也都能买到。",

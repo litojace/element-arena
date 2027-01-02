@@ -23,9 +23,9 @@ const PLACES: [FitPlace, Parameters<typeof menuIcon>[0], string][] = [
   ["wardrobe", "wardrobe", t("fighters.wardrobe")],
 ];
 
-/** The two tabs, the one for `here` lit (aria-current); `news`: the
+/** The two tabs, the one for `here` lit (aria-current; none: null); `news`: the
  * Wardrobe's quiet NEW mark (new-marks/marks.ts), on its icon. */
-export function fitPlacesMarkup(here: FitPlace, news = "") {
+export function fitPlacesMarkup(here: FitPlace | null, news = "") {
   return `<nav class="fit-places" aria-label="${esc(t("fighters.places.label"))}">${PLACES.map(
     ([id, icon, label]) =>
       `<button type="button" data-fit-place="${id}"${id === here ? ' aria-current="page"' : ""}><i class="fit-place-icon">${menuIcon(icon)}${id === "wardrobe" ? news : ""}</i><span>${esc(label)}</span></button>`,

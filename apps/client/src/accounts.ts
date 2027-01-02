@@ -35,9 +35,12 @@ import {
   resetFounder,
   type FounderDeps,
 } from "./iap/founder-purchase";
+import { balanceButton, onCoinSale } from "./iap/balance-button";
 import {
+  loadCoinPacks,
   recoverCoins,
   resetCoinPacks,
+  sellsCoins,
   type CoinDeps,
 } from "./iap/coin-purchase";
 import { agreeToTerms, askTermsStanding } from "./legal/terms-agreement";
@@ -62,7 +65,6 @@ import type { SpireWeeklyProgress } from "../../../packages/shared/src/spire-wee
 import { weekendCupSchema } from "../../../packages/shared/src/weekend-cup";
 import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
-import { coinChip, coins } from "./shop-ui";
 import { storyResultsUp } from "./story/results-up";
 import { openMissions, type MissionsScreen } from "./screens/missions";
 import { loadPartyProgress, partyProgressOf } from "./party/party-progress";
@@ -639,6 +641,7 @@ export class AccountUI {
   );
   constructor(private hooks: Hooks) {
     this.renderNav();
+    onCoinSale(() => this.renderNav());
     if (!this.client) {
       this.checked = true;
       hooks.onSession(null);
@@ -840,6 +843,8 @@ export class AccountUI {
           void recoverFounder(this.founderDeps());
           void recoverCoins(this.coinDeps());
         }
+        // Are coin packs sold to this player? The balance's "+" says so.
+        if (!samePlayer) void loadCoinPacks(this.coinDeps());
         // Raids, the Spire and the Shop are separate records: asked for
         // together, the profile (and the skins it wears) arrives in one
         // round trip instead of three in a row.
@@ -1383,7 +1388,7 @@ export class AccountUI {
     const marked = hasWayMark(document.getElementById("account-profile")),
       worn = root.querySelector<HTMLElement>(".account-avatar");
     root.innerHTML = this.account
-      ? `<button class="quiet coin-button" id="account-coins" aria-label="${this.economy?.unlimitedCoins ? t("welcome.nav.shopUnlimited") : this.economy ? t("welcome.nav.shopCoins", { coins: coins(this.economy.balance) }) : t("welcome.nav.shopYour")}">${coinChip(this.economy?.balance, "", this.economy?.unlimitedCoins, true)}</button><button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
+      ? `${balanceButton(this.economy)}<button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
       : `<button class="quiet" id="account-login">${iconLabel("enter", t("welcome.auth.login"))}</button><button class="secondary" id="account-signup">${iconLabel("add-friend", t("welcome.nav.signup"))}</button>`;
     keepAvatar(root, worn);
     this.syncAvatar();
@@ -1397,8 +1402,12 @@ export class AccountUI {
         else void this.showProfile();
       };
       element("account-coins").onclick = () => {
-        if (this.fittingRoom?.isOpen && this.fittingRoom.view.mode === "shop")
-          this.fittingRoom.close();
+        // With packs on sale it is the "+": the coin page, and back from it.
+        const room = this.fittingRoom;
+        if (sellsCoins())
+          if (room?.isOpen) room.toggleCoins();
+          else void this.showShop("coins");
+        else if (room?.isOpen && room.view.mode === "shop") room.close();
         else void this.showShop();
       };
       element("account-logout").onclick = () => void this.logOut();
