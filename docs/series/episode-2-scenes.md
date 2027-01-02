@@ -104,6 +104,16 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
    Next time, draw one picture of each such shot first and compare: a name in
    the code is not yet somebody in the picture.
 
+7. Shot 16's line (the owner, 1 January, 8:50 PM PT): Cindrake points to its own
+   right, so "Last one on the left!" became "Last one, that way! Gimme!". One
+   call, three takes, 162 credits; the chosen one is fitted to the old line's
+   length, so nothing else moves. Only 16 is filmed again, about 15 minutes, one
+   round. The other 5,300 pictures are the locked film's to the bit: 16 begins
+   and ends on a key picture of the film's video, so its stretch was swapped and
+   the rest copied, and so were the 144 sound packets round the line. Film such a
+   shot with `draw-cut.mts --fps 30`: without it every second picture is drawn.
+   Waits for the yes: `again/do-not-open-ep02-the-wrong-door-that-way-draft.mp4`.
+
 Scene 1's 4, 5 and 6 take today's ears for Pyranda (each folds about its own
 root, `engine/side-ears.ts`), as scenes 3 to 6 and 11 have them: in 5 the near
 ear stands a little lower than in the approved take, in 6 the corner at the
