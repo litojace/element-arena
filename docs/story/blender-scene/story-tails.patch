@@ -1,17 +1,23 @@
-From 9978ccc21669b8204184021c5d6ef484420e687e Mon Sep 17 00:00:00 2001
+From e42ea4d07a17f85a9d971e7795cfcaf935edce0e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 07:41:13 +0000
 Subject: [PATCH] A comic's tail ends at its speaker's edge, never on them
 
+For a figure with a marked face only the mark's squares stopped the tail, so
+its tip lay on a turtle's brow or hat and a crab's castle: 76 pages. Its own
+drawn edge stops it now, as everybody else's. What stands over and beside the
+face counts as its head, so that bubbles that were right stay where they were.
+comic-bubble-problems.ts fails on a tip that lies on its own speaker.
+
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01DkYiJqaQGcAxNvN8drZ2eC
 ---
- .../src/story/comic/bubbles/panel-map.ts      | 41 +++++------
- tests/visual/comic-bubble-problems.ts         | 69 ++++++++++++++++---
- 2 files changed, 80 insertions(+), 30 deletions(-)
+ .../src/story/comic/bubbles/panel-map.ts      | 42 +++++-----
+ tests/visual/comic-bubble-problems.ts         | 82 ++++++++++++++++---
+ 2 files changed, 93 insertions(+), 31 deletions(-)
 
 diff --git a/apps/client/src/story/comic/bubbles/panel-map.ts b/apps/client/src/story/comic/bubbles/panel-map.ts
-index 5d81262ea..49de3ad62 100644
+index 5d81262ea..355a33dcb 100644
 --- a/apps/client/src/story/comic/bubbles/panel-map.ts
 +++ b/apps/client/src/story/comic/bubbles/panel-map.ts
 @@ -56,9 +56,10 @@ export interface Figure {
@@ -19,27 +25,28 @@ index 5d81262ea..49de3ad62 100644
    /** A thing: covering it, or crossing it with a tail, hides nobody. */
    faceless: boolean;
 -  /** Its head's squares, by their middles. */
-+  /** Its head's squares, by their middles, and those of what stands over a
-+   *  face low on it: a turtle's hat and shell, a crab's castle. */
++  /** Its head's squares, by their middles, and those of what stands over and
++   *  beside a marked face: a turtle's hat and shell, a crab's castle. */
    head: readonly Point[];
 -  /** The box its head is in, px. */
 +  /** The box that is in, px. */
    headBox: FaceSpot;
    /** Its head to the tips of its antennae and ears, too thin to fill a
     *  square: what every bubble, and another's tail, keeps off, */
-@@ -368,7 +369,10 @@ function figureOf(
+@@ -368,7 +369,11 @@ function figureOf(
    const [left, right] = [share(0.04), share(0.96)];
    const head = cells.filter(([x]) => x >= left && x <= right);
    const headIsIn = { left, right, top: box.top, bottom: box.bottom };
 -  const headBox = inPx(headIsIn);
-+  const overFace =
-+    canvas.dataset.face && !crown
-+      ? filled.filter(([x, y]) => x >= left && x <= right && y < box.top)
-+      : [];
++  // A tail may end by what stands over and beside a marked face too, a third
++  // of its width out: a turtle's hat and shell, a crab's towers and claws.
++  const out = (right - left) / 3;
++  const aroundFace: Solid = (x, y) =>
++    solid(x, y) && x >= left - out && x <= right + out && y <= box.bottom;
    const rim = rimOf(
      canvas,
      painted.touched,
-@@ -376,17 +380,15 @@ function figureOf(
+@@ -376,17 +381,15 @@ function figureOf(
      crown ? markedIn(crown, whole) : undefined,
      grid,
    );
@@ -65,17 +72,17 @@ index 5d81262ea..49de3ad62 100644
    if (!faceless) {
      for (const [x, y] of rim.squares) grid.mark(x, y, WEIGHT.tips);
      for (const [x, y] of head) grid.mark(x, y, WEIGHT.face);
-@@ -406,15 +408,14 @@ function figureOf(
+@@ -406,15 +409,14 @@ function figureOf(
      faceless,
      mouth: middleOf(share(0.5), box.mouth),
      brow: middleOf(share(0.5), box.top + (box.mouth - box.top) * 0.45),
 -    head: head.map(([x, y]) => middleOf(x, y)),
 -    headBox,
-+    head: [...overFace, ...head].map(([x, y]) => middleOf(x, y)),
-+    headBox: inPx({
-+      ...headIsIn,
-+      top: overFace.length ? Math.min(...overFace.map(([, y]) => y)) : box.top,
-+    }),
++    head: (canvas.dataset.face
++      ? filled.filter(([x, y]) => aroundFace(x, y))
++      : head
++    ).map(([x, y]) => middleOf(x, y)),
++    headBox: inPx(canvas.dataset.face ? boxRound(aroundFace, grid) : headIsIn),
      rim: rim.squares.map(([x, y]) => middleOf(x, y)),
      rimBox: inPx(rim.box),
 -    coversIn: canvas.dataset.face
@@ -88,10 +95,10 @@ index 5d81262ea..49de3ad62 100644
    };
  }
 diff --git a/tests/visual/comic-bubble-problems.ts b/tests/visual/comic-bubble-problems.ts
-index 3a17f4c33..b9bf425eb 100644
+index 3a17f4c33..3df5fc675 100644
 --- a/tests/visual/comic-bubble-problems.ts
 +++ b/tests/visual/comic-bubble-problems.ts
-@@ -1,9 +1,15 @@
+@@ -1,9 +1,20 @@
  import type { Page } from "@playwright/test";
  
 -/** Clear px, at 12 px letters, between a tail and anyone but its speaker: a
@@ -107,47 +114,58 @@ index 3a17f4c33..b9bf425eb 100644
 +   *  no deeper than their drawn outline. (At 10 to 20 it lay on a turtle's
 +   *  brow: owner, 1 Jan.) */
 +  tipIn: 2,
++  /** How far, px at 12 px letters, a tail may end from its speaker's head, */
++  tipFrom: 24,
++  /** and from a face marked inside a bigger figure: it stops at the edge of
++   *  a crab's claw or a snail's shell. */
++  tipFromMarked: 32,
 +};
  
  /**
   * What is wrong with the speech bubbles on the comic's current page, read
-@@ -17,7 +23,7 @@ const TAIL_ROOM = 1.5;
+@@ -17,7 +28,7 @@ const TAIL_ROOM = 1.5;
   * (ScenePiece.keepClear: the lantern somebody hung up).
   */
  export function bubbleProblems(page: Page) {
 -  return page.evaluate((tailRoom) => {
-+  return page.evaluate(({ tailRoom, tipIn }) => {
++  return page.evaluate(({ tailRoom, tipIn, tipFrom, tipFromMarked }) => {
      const out: string[] = [];
      type Point = { x: number; y: number };
      /** All lengths below grow with the letters: 12 px on a phone. */
-@@ -133,6 +139,14 @@ export function bubbleProblems(page: Page) {
+@@ -133,6 +144,18 @@ export function bubbleProblems(page: Page) {
        const middle = (left + right) / 2,
          half = ((right - left) / 2) * 0.6;
        const points = all.filter((p) => p.x >= left && p.x <= right);
-+      // What stands over a face marked low on it: a turtle's hat and shell.
-+      const overFace = face
++      // What stands over and beside a marked face: a turtle's hat and shell,
++      // a crab's towers.
++      const out = (right - left) / 3;
++      const aroundFace = face
 +        ? rows.flatMap((r, y) =>
-+            y < from
-+              ? r.filter((x) => x >= left && x <= right).map((x) => ({ x, y }))
++            y <= to
++              ? r
++                  .filter((x) => x >= left - out && x <= right + out)
++                  .map((x) => ({ x, y }))
 +              : [],
 +          )
 +        : [];
        // The tips of its ears, antennae or crest, or a Keeper's crown.
        const tips = worn
          ? inSpot(JSON.parse(worn))
-@@ -144,10 +158,22 @@ export function bubbleProblems(page: Page) {
+@@ -143,11 +166,24 @@ export function bubbleProblems(page: Page) {
+         who: figure.dataset.who!,
          actor: figure.dataset.actor,
          echo: figure.dataset.echo !== undefined,
++        marked: !!face,
          points,
 -        // Where a tail to it stops (panel-map.ts): at a Keeper's marked face,
 -        // to its very edge, or its crown. (Measured to the points alone, a
 -        // tail beside a lantern's lid was already at the limit: 29 Dec 2026.)
 -        meets: face ? [...all, ...tips] : points,
 +        // What a tail to it may end by (panel-map.ts): a marked face, to its
-+        // very edge, what stands over it, or its crown. (Measured to the
++        // very edge, what stands round it, or its crown. (Measured to the
 +        // points alone, a tail beside a lantern's lid was already at the
 +        // limit: 29 Dec 2026.)
-+        meets: face ? [...all, ...overFace, ...tips] : points,
++        meets: face ? [...all, ...aroundFace, ...tips] : points,
 +        /** Whether all of it within `px` of a point is this figure. */
 +        holds: (p: Point, px: number) => {
 +          for (let y = Math.floor(p.y - px); y <= p.y + px; y++)
@@ -162,7 +180,7 @@ index 3a17f4c33..b9bf425eb 100644
          // Those of it, without a spark beside it.
          solid: points.filter(bodyIn(data, width, height)),
          tips,
-@@ -171,6 +197,23 @@ export function bubbleProblems(page: Page) {
+@@ -171,6 +207,23 @@ export function bubbleProblems(page: Page) {
          ),
        );
  
@@ -186,7 +204,7 @@ index 3a17f4c33..b9bf425eb 100644
      /** How near a tail's edge comes to a head, px. */
      const gapTo = (tail: SVGPathElement, { solid }: { solid: Point[] }) => {
        let gap = Infinity;
-@@ -418,6 +461,12 @@ export function bubbleProblems(page: Page) {
+@@ -418,6 +471,12 @@ export function bubbleProblems(page: Page) {
              const near = speakers.includes(h) ? undefined : tooNear(tail, h);
              if (near) problem(`has its first tail ${near} ${h.who}`);
            }
@@ -199,7 +217,17 @@ index 3a17f4c33..b9bf425eb 100644
          if (tails.length !== (last ? speakers.length : 0))
            problem(`has ${tails.length} tails`);
          for (const [t, tail] of tails.entries()) {
-@@ -506,5 +555,5 @@ export function bubbleProblems(page: Page) {
+@@ -478,7 +537,8 @@ export function bubbleProblems(page: Page) {
+           // both their names.
+           const points =
+             !!other && !!b.name && near < awayFrom(b.middle, own.points);
+-          if (near > 24 * b.unit && !points)
++          const most = own.marked ? tipFromMarked : tipFrom;
++          if (near > most * b.unit && !points)
+             problem(`has its tail end ${Math.round(near)} px from ${own.who}`);
+           if (own.face.some((p) => tail.isPointInFill(new DOMPoint(p.x, p.y))))
+             problem(`has its tail in ${own.who}'s face`);
+@@ -506,5 +566,5 @@ export function bubbleProblems(page: Page) {
        }
      }
      return out;
