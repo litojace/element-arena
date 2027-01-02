@@ -1,3 +1,4 @@
+import { edgeOn, roundShape } from "../../props/edge-on";
 import { dot, group, line, path } from "../../../../champion-redesign/kit";
 import {
   FAR_REACH,
@@ -83,10 +84,18 @@ const cap = (k: Kit, dir: RedesignView) =>
   helmet(k, dir, CAP) +
   (dir === "up"
     ? ""
-    : group(
-        light(k),
-        dir === "left" ? "translate(77 47) scale(.76 1)" : "translate(100 47)",
-      ));
+    : dir === "left"
+      ? edgeOn(
+          { at: [67.6, 48], turn: 34 },
+          {
+            shape: roundShape(5.1),
+            wall: CHROME.deep,
+            face: light(k),
+            deep: 2.4,
+            wide: 0.54,
+          },
+        )
+      : group(light(k), "translate(100 47)"));
 /** The panel it mends itself by: four screws and a cable in a loop. */
 const PANEL =
   path("M-15 -12Q0 -14 15 -12V11Q0 13.6 -15 11Z", LILAC.base) +
