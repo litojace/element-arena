@@ -396,7 +396,7 @@
     ]
   },
   "court_from_above": {
-    "inputs": "e36c0ebe24969a57df9864c919f94c7d1b3f4d871aee7709bae82a2ec7e182a3",
+    "inputs": "5bd5e7d9e68af0162f4c779f2ffc83d79dc3a1f07d23ffc200d35fe6155c3a61",
     "scripts": [
       "scripts/comic-blender/court_from_above/__init__.py",
       "scripts/comic-blender/court_from_above/air.py",
@@ -405,7 +405,8 @@
       "scripts/comic-blender/court_from_above/rim.py",
       "scripts/comic-blender/court_from_above/views.py",
       "scripts/comic-blender/lagoon_court/court.py",
-      "scripts/comic-blender/lagoon_court/medallion.py",
+      "scripts/comic-blender/lagoon_court/floor.py",
+      "scripts/comic-blender/lagoon_court/kingdom.py",
       "scripts/comic-blender/lagoon_court/views.py",
       "scripts/comic-blender/lagoon_court/wall.py",
       "scripts/comic-blender/shallows_marsh/plants.py",
@@ -418,13 +419,14 @@
     ]
   },
   "court_rim": {
-    "inputs": "b8230c4ba120520ee56603820a87a91ed9f82f6100be34c6e1d125acb7599ef4",
+    "inputs": "22b1aaa78739f4030c16adeceb57f66511d53202b4d1ddff97e18a44912cc1bb",
     "scripts": [
       "scripts/comic-blender/court_rim/__init__.py",
       "scripts/comic-blender/court_rim/air.py",
       "scripts/comic-blender/court_rim/front.py",
       "scripts/comic-blender/court_rim/pictures.py",
-      "scripts/comic-blender/court_rim/views.py"
+      "scripts/comic-blender/court_rim/views.py",
+      "scripts/comic-blender/lagoon_court/kingdom.py"
     ],
     "pictures": [
       "shallows-rim-front"
@@ -1059,13 +1061,15 @@
     ]
   },
   "idol_foot": {
-    "inputs": "c9b933717e931a7c71741dd80e2314c52682d72c710a81ce6dc83a369a8d6408",
+    "inputs": "8b9d2d1161e34b22b9141180b0a5ecdf4deecc03975e75e6f380154d3ee845fe",
     "scripts": [
       "scripts/comic-blender/idol_foot/__init__.py",
       "scripts/comic-blender/idol_foot/air.py",
       "scripts/comic-blender/idol_foot/pictures.py",
       "scripts/comic-blender/idol_foot/throne.py",
-      "scripts/comic-blender/idol_foot/views.py"
+      "scripts/comic-blender/idol_foot/views.py",
+      "scripts/comic-blender/lagoon_court/kingdom.py",
+      "scripts/comic-blender/shallows_sky/views.py"
     ],
     "pictures": [
       "shallows-throne"
@@ -1099,13 +1103,14 @@
     ]
   },
   "lagoon_court": {
-    "inputs": "3fddc094e83311f5ef6a3544da60345dc3b711e4680934fa082b6b80f7317f3b",
+    "inputs": "4f56a28b68bbfafdd6b5634212168dc2053fce01f68d2fd9634ae1179614b514",
     "scripts": [
       "scripts/comic-blender/lagoon_court/__init__.py",
       "scripts/comic-blender/lagoon_court/air.py",
       "scripts/comic-blender/lagoon_court/court.py",
+      "scripts/comic-blender/lagoon_court/floor.py",
       "scripts/comic-blender/lagoon_court/island.py",
-      "scripts/comic-blender/lagoon_court/medallion.py",
+      "scripts/comic-blender/lagoon_court/kingdom.py",
       "scripts/comic-blender/lagoon_court/pictures.py",
       "scripts/comic-blender/lagoon_court/tide.py",
       "scripts/comic-blender/lagoon_court/views.py",
@@ -1543,7 +1548,7 @@
     ]
   },
   "shallows_court_sky": {
-    "inputs": "07e6d680d11f9703cb911aefcd74959d81905cb987a551ead178b55b46c76444",
+    "inputs": "8c695888da482c05eb2ece7b26ec67a0084ddf2fe0a082e9c5e0c5b8ba56629c",
     "scripts": [
       "scripts/comic-blender/shallows_court_sky/__init__.py",
       "scripts/comic-blender/shallows_court_sky/air.py",
