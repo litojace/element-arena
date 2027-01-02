@@ -55,6 +55,8 @@ test("what the list costs", async ({ browser }) => {
   test.setTimeout(300_000);
   const page = await browser.newPage({
     viewport: { width: 667, height: 375 },
+    // A phone's: at 1, Chrome repaints the whole list for every frame.
+    deviceScaleFactor: 2,
     hasTouch: true,
   });
   await titlesPlayer(page);
@@ -76,7 +78,9 @@ test("what the list costs", async ({ browser }) => {
     const first = await frames(page, true);
     note("fling at once, fps", first.fps);
     note("fling at once, longest ms", first.worst);
-    await page.waitForTimeout(3000);
+    await page.waitForFunction(
+      () => !document.querySelector(".tl-block:not(.is-drawn)"),
+    );
     const settled = await frames(page, true);
     note("fling settled, fps", settled.fps);
     note("fling settled, longest ms", settled.worst);

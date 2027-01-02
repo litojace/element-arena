@@ -156,6 +156,11 @@
 :root[data-ui="poster"] [data-owned="false"] .title-tag {
   filter: saturate(0.6) brightness(0.92);
 }
+:root[data-ui="poster"] .tl-row[aria-pressed="false"] .title-tag::before {
+  /* The dark edge can't be seen on a row as dark: only the letters' depth is
+     drawn, a title being some twenty copies of its words otherwise. */
+  text-shadow: 0 0.09em 0 var(--depth);
+}
 :root[data-ui="poster"] .tl-note {
   display: flex;
   align-items: center;

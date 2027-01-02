@@ -87,6 +87,13 @@ five rounds, in the cloud container, not a real phone):
 The machine was noisy in that run: a quieter one gave 59 to 61 fps settled. The
 draft's first fling ran at 22 to 25 fps with a 250 ms frame.
 
+What a title costs is painting. Each new stretch of a fling paints its titles,
+and an SVG picture is drawn from its vectors each time: with an icon at both
+ends of every title, two seconds of fling painted for about 600 to 700 ms on a
+phone six times slower than the build machine, against about 200 before icons.
+With icons from Legendary up only it is about 215 to 250. The dark edge (some
+eighteen copies of the words) is left out on dark rows, where it can't be seen.
+
 ## Checks
 
 `tests/visual/titles-page.spec.ts`: the kinds at 667×375 (English, Vietnamese,
