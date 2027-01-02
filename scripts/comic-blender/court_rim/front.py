@@ -22,6 +22,6 @@ def build(camera, look_only=False):
     for k, (x, up, wide) in enumerate(SHELLS):
         castle.shell(s, x, front + 1, up, wide, castle.SHELLS[k % 3])
     s.done().visible_shadow = False
-    kingdom.at_sundown("wall-front")
+    kingdom.at_sundown("wall-front", kingdom.SHADED)
     dusk()
     return camera

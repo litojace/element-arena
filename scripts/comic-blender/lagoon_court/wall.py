@@ -38,4 +38,4 @@ def build():
         if all(abs(x - at[0]) > wide / 2 + 9 for at, wide, *_ in towers):
             castle.shell(s, x, front + 1, 11, 15 + 3 * (k % 2), castle.SHELLS[k % 3])
     s.done().visible_shadow = False  # pressed into the wall, they throw none
-    kingdom.at_sundown("court-")
+    kingdom.at_sundown("court-", kingdom.SHADED)
