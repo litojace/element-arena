@@ -11,7 +11,7 @@ export const BEAMS = 5;
 const MIRRORS = 2;
 
 const COLORS = /* glsl */ `
-const vec3 MARBLE = vec3(1.0, 0.93, 0.83), GOLD = vec3(0.90, 0.69, 0.35), IRON = vec3(0.25, 0.62, 0.43);
+const vec3 MARBLE = vec3(1.0, 0.95, 0.87), GOLD = vec3(0.90, 0.69, 0.35), IRON = vec3(0.25, 0.62, 0.43);
 const vec3 CLAY = vec3(0.76, 0.46, 0.29), LEAF = vec3(0.30, 0.50, 0.22), ORANGE = vec3(0.98, 0.58, 0.20);
 const vec3 HAZE = vec3(0.97, 0.89, 0.76), SKY_HIGH = vec3(0.20, 0.55, 0.94), SKY_LOW = vec3(0.62, 0.84, 1.0), TREES = vec3(0.40, 0.68, 0.34);
 /** To the sun, over the dome's left. */
@@ -174,7 +174,7 @@ vec3 beams(vec3 from, vec3 way, float far) {
     float k = clamp((uw - uv_ * vw) / max(under, 1e-4), 0.0, 1.0), t = max(0.0, k * uv_ - vw);
     if (t > far) continue;
     float wide = mix(uBeams[i].w, uEnds[i].w, k), d = length(from + way * t - (a + u * k));
-    float is = smoothstep(wide, wide * 0.80, d) * 0.55 + smoothstep(wide * 0.62, 0.0, d) * 0.45;
+    float is = smoothstep(wide, wide * 0.86, d) * 0.72 + smoothstep(wide * 0.62, 0.0, d) * 0.28;
     // Dust turns over slowly in it.
     float dust = 0.72 + 0.56 * fbm3((from + way * t) * vec3(0.7, 0.35, 0.7) + float(i) * 9.0);
     c += uTints[i] * is * dust * mix(1.05, 0.70, k);
@@ -197,7 +197,7 @@ vec3 pools(vec3 p) {
 vec3 fall(vec3 p, vec3 n) {
   vec3 to = uBall.xyz - p; float far = length(to);
   // The sun down through the dome, the sky all round, the warm floor from below, and the ball's own glow.
-  vec3 c = vec3(0.66, 0.59, 0.57) * (0.74 + 0.28 * stepped(n.y * 0.5 + 0.5, 4.0));
+  vec3 c = vec3(0.72, 0.64, 0.60) * (0.74 + 0.28 * stepped(n.y * 0.5 + 0.5, 4.0));
   c += vec3(0.70, 0.56, 0.34) * stepped(dot(n, SUN), 5.0);
   c += vec3(0.20, 0.13, 0.07) * clamp(-n.y, 0.0, 1.0);
   c += vec3(1.0, 0.86, 0.62) * stepped(clamp(dot(n, to / far) * 0.7 + 0.3, 0.0, 1.0) * 46.0 / (52.0 + far * far), 5.0) * 0.55;

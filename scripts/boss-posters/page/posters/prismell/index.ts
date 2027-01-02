@@ -32,10 +32,10 @@ const ballOf = ({ at: [x, y, z], tall }: Stood): Vec => [
 ];
 /** A beam: where from, where to, how wide at each end, and its color. */
 type Beam = [from: Vec, to: Vec, wide: [number, number], color: Vec];
-const SUNLIGHT: Vec = [0.92, 0.66, 0.26],
+const SUNLIGHT: Vec = [0.84, 0.62, 0.26],
   GOLD: Vec = [1.0, 0.78, 0.34];
 /** From anything in the hall back along the sun's rays, out through the dome. */
-const SUNWARD: Vec = [-11.5, 13.5, 9.5];
+const SUNWARD: Vec = [-6.5, 14, 7];
 /** The sun's rays all fall one way. */
 const shaft = (to: Vec, wide: number): Beam => [
   [to[0] + SUNWARD[0], to[1] + SUNWARD[1], to[2] + SUNWARD[2]],
@@ -48,9 +48,9 @@ const beamsOf = ({ bosses: [boss], places: p }: Picture): Beam[] => {
   const ball = ballOf(boss),
     reach = boss.tall * BALL.reach;
   return [
-    shaft(ball, reach * 0.6),
-    shaft(p.sunLeft, 0.9),
-    shaft(p.sunRight, 1.1),
+    shaft(ball, reach * 0.5),
+    shaft(p.sunLeft, 0.75),
+    shaft(p.sunRight, 0.85),
     [mirrorAt(p.mirror0), ball, [0.34, reach * 0.72], GOLD],
     [mirrorAt(p.mirror1), ball, [0.34, reach * 0.72], GOLD],
   ];
@@ -63,8 +63,8 @@ const HERO: Picture = {
   eye: { from: EYE, to: [0, 3.5, 0], tall: 42 },
   bosses: [prismell([0.05, 3.61, -1.8], 7.35)],
   places: {
-    sunLeft: [-4.6, 0, 6.5],
-    sunRight: [6.1, 0, 1.2],
+    sunLeft: [-4.9, 0, 3.2],
+    sunRight: [6.6, 0, 1.6],
     mirror0: [-7.4, 0, 5],
     mirror1: [7.0, 0, 4.4],
     doors: [4.75, 0, 0],
@@ -99,8 +99,8 @@ export const PRISMELL: Poster = {
       bosses: [prismell([0.05, 3.28, -1.8], 6.55)],
       places: {
         ...HERO.places,
-        sunLeft: [-3.4, 0, 6.5],
-        sunRight: [3.6, 0, 5],
+        sunLeft: [-3.1, 0, 4],
+        sunRight: [4.0, 0, 2.6],
         mirror0: [-5.5, 0, 6.5],
         mirror1: [5.2, 0, 5],
         doors: [2.65, 0, 0],
