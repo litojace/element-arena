@@ -68,7 +68,7 @@ export const STORY_CARDS: readonly AchievementCard[] = [
     id: "friend-hearts",
     section: "story",
     metric: "fullHearts",
-    steps: [small(1, "common"), small(18, "legendary", "Everybody's Bestie")],
+    steps: [small(1, "common"), small(18, "epic", "Everybody's Bestie")],
   },
   {
     id: "story-crew",

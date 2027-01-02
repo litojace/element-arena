@@ -1,4 +1,7 @@
 import type { CosmeticTier } from "../../packages/shared/src/cosmetic-tier";
+import { titleName } from "../../apps/client/src/cosmetic-names";
+import { PATTERNS, TITLE_DESIGNS, type TitleDesign } from "./title-designs";
+import { ORNAMENTS } from "./title-ornaments";
 
 /**
  * The titles by tier, drafted twice. Both take the markup of a title tag and
@@ -98,6 +101,18 @@ const BOX: Record<CosmeticTier, [number, number]> = {
   mythic: [36, 28],
 };
 
+/** A design's letters as a CSS background: its marks over its paint. */
+function paintOf(d: TitleDesign) {
+  const paint = `linear-gradient(180deg, ${d.paint.map(([c, at]) => `${c} ${at}%`).join(", ")})`;
+  return d.pattern
+    ? `url("data:image/svg+xml,${encodeURIComponent(PATTERNS[d.pattern])}"), ${paint}`
+    : paint;
+}
+/** The design of the title that reads `words` in the player's language. */
+const designOf = (words: string) =>
+  Object.entries(TITLE_DESIGNS).find(
+    ([name]) => titleName(name) === words,
+  )?.[1];
 /** Dresses a title tag the game already drew. Returns whether it did. */
 export function dressTitle(tag: HTMLElement, wanted: TitleDirection) {
   // A badge can't take two lines, and four cards share a phone's width.
@@ -113,7 +128,15 @@ export function dressTitle(tag: HTMLElement, wanted: TitleDirection) {
     left = "",
     right = "",
     crest = "";
-  if (direction === 1) {
+  const design = direction === 1 ? designOf(words) : undefined;
+  if (design) {
+    [left, right] = pair(28, 26, ORNAMENTS[design.left]);
+    if (design.right)
+      right = svg("tt-end is-right", "0 0 28 26", ORNAMENTS[design.right]);
+    if (tier === "mythic") crest = svg("tt-crest", "0 0 24 17", CROWN);
+    tag.dataset.design = "";
+    tag.style.setProperty("--paint", paintOf(design));
+  } else if (direction === 1) {
     if (tier === "epic") [left, right] = pair(20, 20, GEM);
     if (tier === "legendary") [left, right] = pair(25, 27, LAUREL);
     if (tier === "mythic") {

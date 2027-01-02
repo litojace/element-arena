@@ -102,12 +102,6 @@ export const PLAZA_CARDS: readonly AchievementCard[] = [
     steps: [small(30, "common")],
   },
   {
-    id: "fountain-scale",
-    section: "plaza",
-    metric: "fountain-scales",
-    steps: [small(1, "common")],
-  },
-  {
     id: "day-fish",
     section: "plaza",
     metric: "dayFishAll",

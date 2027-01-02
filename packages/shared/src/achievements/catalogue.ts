@@ -35,7 +35,9 @@ export const ACHIEVEMENTS: readonly AchievementCard[] = [
  * Gifts for a number of medals. The five approved on 2 January keep their
  * coins and things to wear; the three between them give no coins. The last is
  * Mythical because its count can't be reached by time alone: it also asks
- * for the Spire's summit and every boss beaten solo without going down.
+ * for the Spire's summit and every boss beaten solo without going down. It
+ * leaves 20 medals over, so nobody needs the ones that want many players
+ * (a cup, the top ranks); secrets count toward it, never against it.
  */
 export const ACHIEVEMENT_MILESTONES: readonly AchievementMilestone[] = [
   { medals: 10, tier: "common", title: "Shelf Starter", coins: 200 },
@@ -65,7 +67,7 @@ export const ACHIEVEMENT_MILESTONES: readonly AchievementMilestone[] = [
     tier: "epic",
     title: "Certified Show-Off",
     coins: 0,
-    item: { slot: "pet-look", id: "parade-day-look" },
+    item: { slot: "pet-look", id: "pet-quillpup-parade-day" },
   },
   {
     medals: 150,
@@ -82,7 +84,7 @@ export const ACHIEVEMENT_MILESTONES: readonly AchievementMilestone[] = [
     item: { slot: "frame", id: "museum-piece-frame" },
   },
   {
-    medals: 210,
+    medals: 205,
     tier: "mythic",
     title: "Nothing Left to Prove",
     coins: 2000,
@@ -93,8 +95,8 @@ export const ACHIEVEMENT_MILESTONES: readonly AchievementMilestone[] = [
 
 /**
  * A whole section finished: a title with a design of its own and a frame in
- * the section's theme. Battle asks for the top of the rank road and the Spire
- * for its summit, so those two are Mythical.
+ * the section's theme. None is Mythical, whatever its hardest medal is: of the
+ * new titles only the last milestone's is (owner, 2 Jan 2027).
  */
 export const ACHIEVEMENT_SECTION_GIFTS: readonly AchievementSectionGift[] = [
   {
@@ -106,7 +108,7 @@ export const ACHIEVEMENT_SECTION_GIFTS: readonly AchievementSectionGift[] = [
   },
   {
     section: "battle",
-    tier: "mythic",
+    tier: "legendary",
     coins: 0,
     titles: ["Undisputed"],
     items: ["undisputed-frame"],
@@ -134,7 +136,7 @@ export const ACHIEVEMENT_SECTION_GIFTS: readonly AchievementSectionGift[] = [
   },
   {
     section: "spire",
-    tier: "mythic",
+    tier: "legendary",
     coins: 0,
     titles: ["Above the Clouds"],
     items: ["above-the-clouds-frame"],

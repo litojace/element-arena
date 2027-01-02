@@ -18,7 +18,7 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
     await skipTour(page);
     await page.addInitScript((l) => localStorage.setItem("ea-locale", l), lang);
     await openLobby(page);
-    const widths = await page.evaluate(async (here) => {
+    const { widths, titles } = await page.evaluate(async (here) => {
       const load = (p: string) => import(/* @vite-ignore */ p);
       const root = here.replace("/scripts/achievement-drafts", "");
       const { dressTitle, fitTitle } = await load(`${here}/titles.ts`);
@@ -53,7 +53,7 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
             width: Math.round(tag.getBoundingClientRect().width),
           });
         }
-      return out;
+      return { widths: out, titles: TITLE_TIER_ROWS.length };
     }, HERE);
     for (const d of [0, 1, 2]) {
       const widest = widths
@@ -69,6 +69,6 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
       within: "#title-words",
     } as never);
     console.log(`FALLBACK ${lang}: ${JSON.stringify(wrong).slice(0, 300)}`);
-    expect(widths.length).toBe(148 * 3);
+    expect(widths.length).toBe(titles * 3);
     await page.close();
   });

@@ -41,6 +41,9 @@ export const UI = {
     "Thêm: lên đỉnh tháp, và một mình hạ cả 7 boss không gục",
     "Además: la cima de la Torre y los 7 jefes en solitario sin caer",
   ),
+  titles: line("Titles", "Danh hiệu", "Títulos"),
+  tier: line("By tier", "Theo bậc", "Por rareza"),
+  kind: line("By kind", "Theo loại", "Por tipo"),
   secrets: line("Secrets", "Bí mật", "Secretos"),
   secretNote: line(
     "Found by playing, never by trying too hard. Each one tells only a hint",
@@ -437,7 +440,7 @@ export const GIFT_ITEMS: Record<string, Line> = {
     "Nhãn dán Tâm Trạng Huy Chương",
     "Stickers Medallas con humor",
   ),
-  "parade-day-look": line(
+  "pet-quillpup-parade-day": line(
     "Parade Day pet look",
     "Đồ thú cưng Ngày Diễu Hành",
     "Look de mascota Día de desfile",
