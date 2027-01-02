@@ -241,9 +241,11 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             pose: "idle",
             facing: "right",
             mood: "dizzy",
-            turned: 180,
+            // On the crown of its head, its crest spread on the sand.
+            tilt: 163,
             begins: { x: -34 },
             legs: [{ at: 100, ms: 1200, to: { x: 0 } }],
+            rocks: { at: 1250, by: 5, every: 800, times: 3 },
             has: ORDER_ON_CHEST,
             spot: { x: 38, bottom: ROW.wreck, height: 34 },
           },
