@@ -8,6 +8,8 @@ import { expect, test } from "@playwright/test";
 import { openComic, openOver } from "./comic-reading";
 
 test("a closed comic's drawings leave the page", async ({ browser }) => {
+  // (Four comics opened: 50 to 85 s in the cloud container beside other runs.)
+  test.setTimeout(240_000);
   // (One before it, for what the first comic of all leaves: the game itself.)
   const { page, context } = await openComic(browser, "ch1.opening", "en", {
     width: 667,
@@ -57,8 +59,10 @@ test("a closed comic's drawings leave the page", async ({ browser }) => {
   // look every 30 ms can miss a sheet, and one reading alone showed 3 more in
   // 1 of 12, 31 Dec; the three together, 12 more each time.)
   expect(most, "documents while they open").toBeGreaterThan(before + 3);
-  // Now and then one is still there, and gone after the next reading (95 or
-  // 96 over eight readings, 23 Dec). One held each time would make three.
-  expect(await documents()).toBeLessThanOrEqual(before + 1);
+  // Two come with the first reading and stay, the same two over ten readings
+  // (92, then 94 each time, 2 Jan 2027), and now and then one more is still
+  // there, gone after the next. Sheets held on to make 16 more, all with the
+  // first reading: Chromium keeps one document for images of the same address.
+  expect(await documents()).toBeLessThanOrEqual(before + 3);
   await context.close();
 });
