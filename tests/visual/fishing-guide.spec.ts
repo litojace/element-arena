@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectClearance } from "./clearance";
 import { openPlaza, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { PARTY_OF_THREE, sayParty } from "./plaza-party-fake";
 import { ISLAND, setInsets } from "./ui-measure";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
 
@@ -284,6 +285,44 @@ for (const [name, langs] of [
         await context.close();
       }
     });
+
+for (const [width, height, inset] of [
+  [667, 375, null],
+  [844, 390, null],
+  [852, 393, ISLAND],
+] as const)
+  test(`no party button over the guide, nor while fishing, at ${width}x${height}`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width, height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await atPond(page, {}, { width, height, inset, phone: true });
+      const invite = page.locator("#plaza-party-invite"),
+        bar = page.locator("#plaza-party-bar");
+      await expect(invite).toBeVisible();
+      await goFish(page);
+      await expect(popup(page)).toBeVisible();
+      await expect(invite).toBeHidden();
+      await inPopup(page, "next").click();
+      await settle(page);
+      await snap(page, info, `fishing-guide-no-invite-${width}x${height}`);
+      // A friend's party comes while it is open: its bar waits too.
+      await sayParty(page, PARTY_OF_THREE);
+      await expect(bar).toBeHidden();
+      await popup(page).locator("[data-guide-close]").click();
+      await expect(popup(page)).toBeHidden();
+      await expect(bar).toBeHidden();
+      await page.locator("#pz-fish-exit").click();
+      await expect(bar).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  });
 
 test("it closes at any card, and never opens by itself again", async ({
   page,
