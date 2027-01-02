@@ -54,7 +54,9 @@ const BEHIND_ITS_BACK: TailPose = { bends: [70, 106, 136, 156, 168] };
  *  the last to get there. */
 const TAIL = { goes: 0.34, comes: 0.5 } as const,
   /** Its flame is out once it is so far round. */
-  FLAME_OUT = 0.3;
+  FLAME_OUT = 0.18,
+  /** And its root and its feet are hidden from here on. */
+  HIDDEN = 0.25;
 /** One that grows on the picture's other side after the turn sweeps round
  *  behind: `before` and `after` are how it is held. Its flame, `fire` high, is
  *  drawn in as it goes and is out behind the back, and comes up again. */
@@ -68,6 +70,7 @@ export function tailRound(
   return {
     ...tailBetween(t < at ? before : after, BEHIND_ITS_BACK, behind),
     fire: fire * Math.max(0, 1 - behind / FLAME_OUT),
+    behindBack: behind > HIDDEN,
   };
 }
 /** All a turn takes, from its first dip to its last ear. */

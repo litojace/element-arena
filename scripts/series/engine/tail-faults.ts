@@ -14,6 +14,8 @@ export interface Thing {
 const PRESSES = 1.2;
 /** How far to the other side of its root it may show: its own feet are there. */
 const OWN_FEET = 12;
+/** How far there its body and head hide it while it is rolled up behind them. */
+const BACK_HIDES = 60;
 /** So much thicker or thinner than the drawing a tail may be, in art units. */
 const AS_DRAWN = 0.01;
 /** A flame or a bead nearer to its body than this is behind its head or its wing. */
@@ -33,6 +35,8 @@ export function tailFaults(
   things: readonly Thing[] = [],
   /** Its light, a flame or a bead, could be hidden: its body is before it. */
   lit = false,
+  /** Rolled up behind its back (TailPose.behindBack). */
+  behindBack = false,
 ): string[] {
   // Of a body laid over, what is down is down on its floor; its feet lie along
   // its tail, and its coat is over the root.
@@ -40,7 +44,11 @@ export function tailFaults(
     level = ground?.turn ? turned(chain, ground.turn) : chain;
   const faults: string[] = [],
     step = Math.hypot(chain[1].x - chain[0].x, chain[1].y - chain[0].y);
-  if (!laidOver && Math.abs(chain[0].heading - rest[0].heading) > ROOT_TURNS)
+  if (
+    !laidOver &&
+    !behindBack &&
+    Math.abs(chain[0].heading - rest[0].heading) > ROOT_TURNS
+  )
     faults.push("its cut root shows");
   const off = Math.max(
     ...chain.map(({ half }, i) => Math.abs(half - rest[i].half)),
@@ -69,8 +77,9 @@ export function tailFaults(
     );
   if (!laidOver)
     over(
-      "over its own feet",
-      Math.max(...seen.map(({ x, half }) => half - x - OWN_FEET)),
+      behindBack ? "out on the other side of its back" : "over its own feet",
+      Math.max(...seen.map(({ x, half }) => half - x)) -
+        (behindBack ? BACK_HIDES : OWN_FEET),
     );
   for (const { name, x, y, w, h } of things)
     over(
@@ -101,10 +110,18 @@ export function tailFaults(
 
 /** One tail in a frame of a film. A flame must be clear of its own body; a bead
  *  may go behind it. */
-export function tailSeen({ who, facing, rest, chain, ground, lit }: DrawnTail) {
+export function tailSeen(tail: DrawnTail) {
+  const { who, facing, rest, chain, ground, lit, behindBack } = tail;
   const { x, y } = chain[chain.length - 1];
   return {
     ...{ who, facing, tip: { x, y } },
-    faults: tailFaults(rest, chain, ground, [], lit && who !== "voltkit"),
+    faults: tailFaults(
+      rest,
+      chain,
+      ground,
+      [],
+      lit && who !== "voltkit",
+      behindBack,
+    ),
   };
 }

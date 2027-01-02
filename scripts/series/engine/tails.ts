@@ -39,6 +39,8 @@ export interface DrawnTail {
   /** Its light, a flame or a bead, could be hidden: its body is before it, and
    *  it burns. */
   lit: boolean;
+  /** Rolled up behind its back. */
+  behindBack: boolean;
 }
 /** A tail's fire as it burnt last, on its canvas: where it grows from, and its
  *  top. */
@@ -365,6 +367,7 @@ export async function createTails(
     drawn.push({
       ...{ who: on.id, facing, rest, chain, ground },
       lit: facing !== "up" && pose.fire !== 0,
+      behindBack: !!pose.behindBack,
     });
   }
   function tipOfRooted(studio: Studio, on: Rooted, pose: TailPose): Tip {

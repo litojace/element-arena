@@ -23,3 +23,23 @@ describe("the faults of a tail whose body is laid over", () => {
     expect(tailFaults(REST, down, FLAT).join()).toContain("through the ground");
   });
 });
+
+describe("the faults of a tail rolled up behind its back", () => {
+  const faultsOf = (bends: number[], behindBack: boolean) =>
+    tailFaults(
+      REST,
+      posed(REST, { bends }, { under: 200 }),
+      { under: 200 },
+      [],
+      false,
+      behindBack,
+    ).join();
+  it("finds its root and its feet's side hidden there", () => {
+    const ROLLED = [70, 106, 136, 156, 168];
+    expect(faultsOf(ROLLED, false)).toContain("its cut root shows");
+    expect(faultsOf(ROLLED, true)).toBe("");
+  });
+  it("still finds one that comes out on the other side", () => {
+    expect(faultsOf([170, 180, 180], true)).toContain("out on the other side");
+  });
+});

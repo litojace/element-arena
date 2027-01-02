@@ -38,6 +38,9 @@ export interface TailPose {
   /** Its figure is laid over, by so many degrees to the picture's right, on a
    *  floor so many rig units under its foot, which its tail lies on. */
   laidOver?: { turn: number; under: number };
+  /** Rolled up behind its back, as its figure turns from one view to another:
+   *  its root and its feet's side are hidden there. */
+  behindBack?: boolean;
 }
 /** What it lies on, in the chain's own units: how far under the root, and
  *  how far out that ends. */
