@@ -158,7 +158,8 @@ Now (`apps/client/src/court-paint/`):
   holds both. `court-slow-network.spec.ts` plays both on a throttled line.
 - **And they are fetched before they are needed** (`courts/court-ahead.ts`):
   a raid's ground as soon as its room is known, the duel courts quietly from
-  the Lobby or a private room, one at a time, in no special order (the server
+  the Lobby or a private room, one at a time, last in the line of all that is
+  downloaded ahead (`art/ahead-line.ts`), in no special order (the server
   draws a match's court at random as it begins). Everything stops, a download
   under way too, the moment a match is found or begins, and nothing is fetched
   for a player who saves data. The service worker keeps them in a cache of their own

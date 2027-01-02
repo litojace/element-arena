@@ -1,9 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS, type Snapshot } from "@arena/shared";
-import {
-  AT_ONCE,
-  createPicturesAtHand,
-} from "../../apps/client/src/art/pictures-at-hand";
+import { AHEAD_AT_ONCE as AT_ONCE } from "../../apps/client/src/art/ahead-line";
+import { createPicturesAtHand } from "../../apps/client/src/art/pictures-at-hand";
 import { setState } from "../../apps/client/src/app/app-state";
 import { resultsComeIn } from "../../apps/client/src/results/screen/entrance";
 import { fetchSkillTiles } from "../../apps/client/src/skill-tiles";
@@ -49,13 +47,18 @@ describe("pictures at hand", () => {
     FakeImage.all = [];
     vi.stubGlobal("Image", FakeImage);
   });
-  afterEach(() => {
+  afterEach(async () => {
+    // The line is the whole game's: none of a test's is left in it.
+    while (coming().length) {
+      coming().forEach((i) => i.load());
+      await quiet();
+    }
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
   it("downloads a few at a time, in order, and decodes none", async () => {
-    createPicturesAtHand().stock("tiles", urls);
+    createPicturesAtHand().stock("skill tiles", urls);
     const seen: number[] = [];
     while (FakeImage.all.length < urls.length || coming().length) {
       await quiet();
@@ -69,7 +72,7 @@ describe("pictures at hand", () => {
 
   it("brings what a fight needs now, decoded, ahead of the rest", async () => {
     const atHand = createPicturesAtHand();
-    atHand.stock("tiles", urls);
+    atHand.stock("skill tiles", urls);
     await quiet();
     expect(atHand.ready("tile-39.webp")).toBe(false);
     const wanted = FakeImage.all.at(-1)!;
@@ -80,16 +83,17 @@ describe("pictures at hand", () => {
     expect(atHand.ready("tile-39.webp")).toBe(true);
     // One already downloaded is decoded, not fetched again.
     FakeImage.all[0].load();
-    const fetched = FakeImage.all.length;
     expect(atHand.ready("tile-0.webp")).toBe(false);
     await quiet();
     expect(atHand.ready("tile-0.webp")).toBe(true);
-    expect(FakeImage.all).toHaveLength(fetched);
+    expect(FakeImage.all.filter((i) => i.src === "tile-0.webp")).toHaveLength(
+      1,
+    );
   });
 
   it("holds no match back for one that can't be had, and tries it again", async () => {
     const atHand = createPicturesAtHand();
-    atHand.stock("tiles", ["a.webp"]);
+    atHand.stock("skill tiles", ["a.webp"]);
     await quiet();
     FakeImage.all[0].fail();
     await quiet();
