@@ -15,7 +15,7 @@ import { facing } from "../roof/views";
 import { FIRST, FORTY_FLOORS, SWAPPED } from "../shots/forty-floors";
 import { shotOf, type Clip } from "./clip";
 import { lineIn, saying } from "./lines";
-import { turnsRound } from "./turns-round";
+import { tailRound, turnsRound } from "./turns-round";
 
 const WE_DID = lineIn(7, "ep3-n3-pyranda-we-did");
 /** At the stairs behind it, up at Voltkit, down at its own legs, at us. */
@@ -68,7 +68,10 @@ function stepsAside(pyranda: Actor, t: number): Actor {
     ...{ mood: "worried", gaze: undefined, mouth: "small", legs: gait.legs },
     at: { x, y: mix(FIRST.pyranda.y, SWAPPED.pyranda.y, k), up: 0 },
     arms: strides("pyranda", ARMS * gait.swing),
-    tail: { ...swung(TAILS.low, 8 * gait.swing), fire: 0.7 },
+    tail: {
+      ...tailRound(t, UP_AT, TAILS.low, swung(TAILS.low, 8 * gait.swing)),
+      fire: 0.7,
+    },
     act(s) {
       alive(s, t, 7, 0.5);
       bows(s, 7);
@@ -117,7 +120,12 @@ export const KNEES_STILL_SHAKE: Clip = {
                 ),
               ),
               tail: {
-                ...swung(swaying(TAILS.low, t, 4), 7 * knees.free),
+                ...tailRound(
+                  t,
+                  UP_AT,
+                  swung(swaying(TAILS.low, t, 4), 7 * knees.free),
+                  TAILS.low,
+                ),
                 fire: 0.6 + 0.9 * bump(t, ...PUFFS),
               },
               act(s) {

@@ -3,6 +3,8 @@
  *  new side is there at the lowest, and head, body and ears come up after one
  *  another (the owner, 1 Jan: her turn jerked). */
 import type { MoveStage } from "../../../../../apps/client/src/animation/champion-moves";
+import type { TailPose } from "../../../engine/tail-chain";
+import { tailBetween } from "../../../engine/tail-moves";
 import { ease } from "../../../engine/time";
 
 /** So long before its new side shows, and so long after it, in seconds. */
@@ -41,6 +43,24 @@ export function turnsRound(t: number, at: number, goes: 1 | -1) {
       s.shut(Math.min(1, 1.4 * head));
     },
   };
+}
+/** Rolled up behind its back: in front and from the side it is the same there,
+ *  so the side it grows out on can change. */
+const BEHIND_ITS_BACK: TailPose = { bends: [70, 112, 150, 178, 196] };
+/** So long a tail goes in behind the back, and out on the other side: it is
+ *  the last to get there. */
+const TAIL = { goes: 0.34, comes: 0.5 } as const;
+/** One that grows on the picture's other side after the turn sweeps round
+ *  behind: `before` and `after` are how it is held. */
+export function tailRound(
+  t: number,
+  at: number,
+  before: TailPose,
+  after: TailPose,
+): TailPose {
+  return t < at
+    ? tailBetween(before, BEHIND_ITS_BACK, ease(t, at - TAIL.goes, at))
+    : tailBetween(BEHIND_ITS_BACK, after, ease(t, at, at + TAIL.comes));
 }
 /** All a turn takes, from its first dip to its last ear. */
 export const TURN_LASTS = DIPS + COMES_UP + LATE.ears;

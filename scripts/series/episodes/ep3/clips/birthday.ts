@@ -86,17 +86,19 @@ const A_HAT: Clip = {
           at: {
             ...voltkit.at,
             x: voltkit.at.x + late.x,
-            // (It hangs on it too, a moment late.)
-            up: voltkit.at.up + late.up + dipsAt(t - 0.06),
+            // (It stands by it, and comes down a moment late.)
+            up: late.up,
           },
-          tilt: 5 * swings(t, LANDS, 12, 4),
           before:
             t > COMES ? [left > 0 ? handedOver(hat, left) : hatOn(hat)] : [],
           act(s) {
             alive(s, t, 3.2, 0.9);
             tilts(s, -4);
             s.shut(blinks(t, [LOOKS_UP - 0.08, LOOKS_DOWN - 0.06], 0.18));
-            s.squash(1 + 0.03 * snaps, 1 - 0.05 * snaps);
+            s.squash(
+              1 + 0.03 * snaps + 0.05 * lands,
+              1 - 0.05 * snaps - 0.07 * lands,
+            );
           },
         },
       ],

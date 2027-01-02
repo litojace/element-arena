@@ -52,7 +52,7 @@ export const VISITORS: readonly RoofShot[] = [
         {
           ...{ id: "voltkit", facing: "left" },
           ...{ at: { x: 8.24, y: Y - 0.4, up: 0 }, tail: TAILS.rests },
-          ...{ mood: "surprised", mouth: "small", plain: true, box: ON_HEAD },
+          ...{ mood: "surprised", mouth: "small", box: ON_HEAD },
           arms: both(SIDE.farHangs, SIDE.hangs),
         },
         {

@@ -29,8 +29,8 @@ export const HELD_OUT = {
 } as const;
 /** Its two arms then, side by side, past the bell on Coilemur's tail. */
 export const HOLDS_OUT = {
-  far: { upper: 66, fore: 84 },
-  near: { upper: 66, fore: 78 },
+  far: { upper: 80, fore: 94 },
+  near: { upper: 82, fore: 88 },
 } as const;
 export const NUT_HELD_OUT: Actor["arms"] = [
   arm("armL", HOLDS_OUT.far),

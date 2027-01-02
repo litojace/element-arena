@@ -70,7 +70,8 @@ const puffball = (look: Partial<Actor>): Actor => ({
   ...look,
 });
 
-/** And from shot 33 on, hung on the tail's tip by its back, before its box. */
+/** And from shot 33 on: on its own feet, its back at the tail's tip, before its
+ *  box. */
 const onTheTail = (look: Partial<Actor>): Actor => ({
   ...{ id: "voltkit", facing: "down", at: BY_THE_DOOR.voltkit },
   ...{ mood: "normal", mouth: "flat", layer: 3 },
@@ -223,7 +224,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
           ...{ mood: "happy", mouth: "open", arms: both(FRONT.up) },
         }),
         onTheTail({
-          ...{ at: { ...BY_THE_DOOR.voltkit, up: 0.16 }, mouth: "flat" },
+          ...{ at: BY_THE_DOOR.voltkit, mouth: "flat" },
           before: [hatOn(hat)],
           act: (s) => tilts(s, -4),
         }),
