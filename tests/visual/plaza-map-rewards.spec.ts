@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PLAZA_QUESTS } from "../../packages/shared/src/plaza";
 import { openPlaza, settle } from "./helpers";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
 
@@ -37,6 +38,18 @@ for (const lang of LANGS)
           (lang) => localStorage.setItem("ea-locale", lang),
           lang,
         );
+        // The harness's player has used the Photo Spot: here every task is
+        // still to do, so each one's line shows.
+        await page.addInitScript(() => {
+          let held: { quests: Record<string, { done: boolean }> };
+          Object.defineProperty(window, "__plazaProgress", {
+            get: () => held,
+            set: (progress) => {
+              held = progress;
+              for (const q of Object.values(held.quests)) q.done = false;
+            },
+          });
+        });
         await openPlaza(page);
         if (size.inset) await setInsets(page, size.inset);
         await page.click("#pz-map-btn");
@@ -75,7 +88,7 @@ for (const lang of LANGS)
         });
         const at = `${size.width}x${size.height}`;
         expect.soft(seen.cut, at).toEqual([]);
-        expect(seen.rewards, at).toBeGreaterThan(3);
+        expect(seen.rewards, at).toBe(PLAZA_QUESTS.length);
         expect(seen.first, at).toBe("story");
         expect(seen.firstWhole, at).toBe(true);
       } finally {
