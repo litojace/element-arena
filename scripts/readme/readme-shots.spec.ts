@@ -386,8 +386,8 @@ const FRAMING: Record<
       [-90, 210],
       [100, 210],
     ],
-    // Until the ring is on its way out.
-    more: 14,
+    // Until the ring is on its way out, and Lumiwick looks our way.
+    more: 30,
   },
   teams: {
     places: [
