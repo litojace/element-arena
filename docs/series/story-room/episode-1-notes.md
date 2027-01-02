@@ -388,3 +388,12 @@ Looked at in single pictures, several from every shot, the places of the marks e
 **LOCKED.** The owner approved the whole film (`0c85b808c`) on January 1, 2027, after 4 AM PT: "Duyệt tập 1" (passed on by the LEAD). New wishes go to the notes for the next episode.
 
 **Open again for the goggles only** (the owner's yes to the new pair for every episode, told by the LEAD, January 1, 2027): 49 shots are filmed again after episode 2. To check then: the goggles are all that differs, in every shot with Voltkit, and the sound is the same.
+
+## The film with Voltkit's new goggles: yes (`bc4bfc3c9`, sha256 `1d3a4b0b…`, January 1, 2027, PT)
+
+Measured against the approved film (sha256 `be0c0993…`): 5250 pictures each, 175.0 s, the sound byte for byte the same. In every picture the one large difference lies on the goggles and the strap; what is left is specks at the edges of rain, words and the moving background.
+
+- **Looked at:** Voltkit's head every half second, 0 to 175. Picture by picture: 2.8 to 3.07 (the flight), 101.67 to 102.27 and 104.5 to 105.1 (the turns), 105.93 to 106.93 (the somersault), 115 to 116 (behind Mossloth), 127.3 to 127.7, 145.5 to 146.3 (to the front). At 3x: 2.9, 64.5, 73, 101.9, 142.8, 151 to 154.3, 156.
+- Cups, bridge and strap stay joined, sit on the brow in every pose and turn with the head; the strap ends at the head's edge. They go dark with the room and stay behind Mossloth's leaf and moss.
+- **From 152 on, the lower cup touches the top of Voltkit's right-hand brow.** The brow reads whole, so does the worry. Could, not must: left as it is.
+- Nothing else moved. Not heard: the sound was compared, not listened to.
