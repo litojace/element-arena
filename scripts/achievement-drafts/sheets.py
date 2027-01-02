@@ -108,3 +108,14 @@ sheet("8-gifts", "Bốn món quà để đeo: phác thảo, chưa phải bản c
     ("Mốc 70, Huyền thoại: hào quang Đai Vô Địch", ["gift-belt"]),
     ("Mốc 90, Thần thoại: màn ăn mừng Tượng Vàng, tượng của chính tướng bạn đang chơi", ["gift-hall"]),
 ])
+sheet("9-party", "Sảnh 4 người: title để trên đầu có rối không?", [
+    ("Hôm nay, chưa có title", ["party-852-vi-4-none"]),
+    ("Để trên đầu: rối. Chữ đè lên nhau, che tai và râu, không biết của ai", ["party-852-vi-4-head"]),
+    ("Cách 1 (đề xuất): dưới tên, mỗi người một cột, chật thì chỉ còn chữ, tối đa hai dòng", ["party-852-vi-4-feet"]),
+    ("Cách 2: chỉ hiện title đầy đủ của một người, lúc vừa vào hoặc được chạm", ["party-852-vi-4-moment"]),
+    ("Cách 1, điện thoại nhỏ nhất: 4 người, rồi 3 người", ["party-667-vi-4-feet", "party-667-vi-3-feet"]),
+    ("Cách 1, 2 người: đủ chỗ thì có lại cánh và nguyệt quế", ["party-667-vi-2-feet", "party-852-vi-2-feet"]),
+    ("Cách 1, tiếng Tây Ban Nha, những title dài nhất", ["party-667-es-4-feet", "party-852-es-4-feet"]),
+    ("Cách 1 trên iPad", ["party-ipad-vi-4-feet"]),
+    ("Cùng luật ở thẻ trước trận và màn kết quả 2v2", ["place-cards-1-852", "party-results"]),
+])

@@ -326,6 +326,27 @@ The suite's own checks run on direction A at 667×375 in Vietnamese, Spanish and
 English (`checks.spec.ts`): no two words touch and every word keeps AA
 contrast.
 
+### In a party
+
+Over four heads the titles run into each other, into ears and antennae, and
+nobody can tell whose is whose: on phones with three or four people every case
+drawn overlapped ([the sheet](achievements-2-0/9-party.webp)). So with two to
+four people in the Lobby, a title stands under its player's name, in that
+player's own column, on two lines at most and never under 10 px. The row is
+drawn one way: with the ornaments where everybody's fit, in letters alone where
+one doesn't. Alone, the title keeps its place over the head, in full.
+
+`party.spec.ts` draws two, three and four people at 667×375, 852×393, iPad and
+desktop in Vietnamese and Spanish with the widest titles: none touches a title,
+a name, INVITE, PLAY, the party bar or the star. All 148 titles in six
+languages keep to two lines of a phone's column of four; one Japanese title
+takes 3 px of the air between columns. The names' line needs 30 px more under
+the feet: fighters keep their size at 667×375 with four, and are up to 15%
+smaller at 852×393 with two.
+
+The cards before a fight already follow the rule. On the results, two lines need
+the stage's figures about 16 px higher, which is for the results' owner.
+
 ## The four things to wear
 
 Sketches, not final drawings, and nothing moves yet:
