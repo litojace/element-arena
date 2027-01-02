@@ -449,7 +449,7 @@ export async function preparePet(
     seen?: readonly PoseOrder[];
     rest?: () => Promise<void>;
     rim?: string;
-    /** Px an art unit it fills at its biggest (Guest.prepare). */
+    /** Px an art unit, if more than PAINT (Guest.prepare). */
     sharp?: number;
   } = {},
 ): Promise<RigMaker> {

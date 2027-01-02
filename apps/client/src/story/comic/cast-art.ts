@@ -65,13 +65,13 @@ export class CastArt {
   private readonly things = new Map<string, HTMLCanvasElement>();
 
   /** `orders`: all of the comic's; figures are painted at most `zoom` px a
-   *  rig unit; `sharpGuests`: sharpness.ts. */
+   *  rig unit; `guestShare`: Sharpness.guests. */
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly pixels: RigPixels,
     orders: readonly PoseOrder[],
     zoom: number,
-    private readonly sharpGuests = false,
+    private readonly guestShare: number,
   ) {
     this.poses = uniquePoses(orders);
     this.sizes = paintedSizes(orders, zoom);
@@ -98,7 +98,7 @@ export class CastArt {
 
   /** (With all the comic shows of each: a guest is painted once.) */
   private async loadGuests(seen: readonly PoseOrder[], pace: Pace) {
-    const { makers, poses, sizes, sharpGuests } = this;
+    const { makers, poses, sizes, guestShare } = this;
     const guests = new Set(seen.map((o) => o.who));
     await Promise.all(
       [...guests].filter(isGuest).map(async (id) => {
@@ -110,7 +110,7 @@ export class CastArt {
           await GUESTS[id].prepare(
             shown,
             pace.rest,
-            sharpGuests ? sizes.get(id) : undefined,
+            sizes.get(id)! * guestShare,
           ),
         );
       }),
