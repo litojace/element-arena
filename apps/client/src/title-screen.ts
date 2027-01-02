@@ -18,6 +18,7 @@
 import { buildId } from "./build-id";
 import { menuIcon } from "./menu-icons";
 import { wordmark } from "./wordmark";
+import { languageField } from "./language/field";
 import { welcomeTools } from "./welcome-tools";
 import { welcomeDeck } from "./welcome-deck/deck";
 import { t, type MessageKey } from "./i18n";
@@ -66,12 +67,9 @@ export interface TitleAccount {
   ready: boolean;
 }
 
-export type QuickAction =
-  "settings" | "language" | "help" | "support" | "repair";
+export type QuickAction = "settings" | "help" | "support" | "repair";
 const QUICK: [QuickAction, Parameters<typeof menuIcon>[0], MessageKey][] = [
   ["settings", "settings", "settings.title"],
-  // Before signing in too, in one tap (owner, 4 Dec 2026).
-  ["language", "language", "front.quick.language"],
   ["help", "help", "settings.tab.help"],
   ["support", "chat", "front.quick.support"],
   ["repair", "again", "front.quick.repair"],
@@ -80,7 +78,7 @@ const QUICK: [QuickAction, Parameters<typeof menuIcon>[0], MessageKey][] = [
  * The title screen (owner's pick, 22 Nov: layout B, "tap anywhere"): the
  * scene fills the screen (welcome-deck/) with the name in the middle; a tap
  * anywhere starts. Who you play as sits top left and opens Switch account; the quick
- * buttons sit top right, the server's state under them. The tap target is one screen-sized button under the other
+ * buttons and the language field sit top right, the server's state under them. The tap target is one screen-sized button under the other
  * controls, so tapping those never starts the game.
  */
 export function titleScreen(a: TitleAccount, build = "") {
@@ -93,7 +91,7 @@ export function titleScreen(a: TitleAccount, build = "") {
       ? t("front.whoNew", { name: a.name, how })
       : t("front.who", { name: a.name, level: a.level, how });
   const quick = quickButtons();
-  return `<section class="welcome-gate is-title" data-title-card aria-labelledby="title-heading">${welcomeDeck("title")}<button type="button" class="title-tap" id="title-start" ${a.ready ? "" : "disabled"} aria-describedby="title-status"><span class="title-prompt">${a.ready ? `<span class="for-touch">${t("front.tap")}</span><span class="for-mouse">${t("front.click")}</span>` : `<span class="gate-spinner" aria-hidden="true"></span>${t("front.connecting")}`}</span>${a.ready ? `<small class="title-hint"><span class="for-touch">${t("front.tapHint")}</span><span class="for-mouse">${t("front.clickHint")}</span></small>` : ""}</button><div class="title-brand"><h1 id="title-heading">${wordmark()}</h1></div><button type="button" class="title-who" id="title-switch" aria-label="${esc(who)}"><span class="title-avatar" aria-hidden="true">${a.picture}</span><span class="title-id"><b class="title-name">${esc(a.name)}</b><small>${a.level !== null ? `<span class="title-level">${t("welcome.nav.level", { level: a.level })}</span> · ` : ""}${menuIcon("swap")}${t("front.switch")}</small></span></button>${welcomeTools("title-quick", quick)}${build ? `<p class="title-build">${t("front.version", { build: esc(build) })}</p>` : ""}<p class="title-status" id="title-status" role="status"><i class="title-dot${a.ready ? " is-on" : ""}" aria-hidden="true"></i>${a.ready ? t("front.online") : t("front.reaching")}</p></section>`;
+  return `<section class="welcome-gate is-title" data-title-card aria-labelledby="title-heading">${welcomeDeck("title")}<button type="button" class="title-tap" id="title-start" ${a.ready ? "" : "disabled"} aria-describedby="title-status"><span class="title-prompt">${a.ready ? `<span class="for-touch">${t("front.tap")}</span><span class="for-mouse">${t("front.click")}</span>` : `<span class="gate-spinner" aria-hidden="true"></span>${t("front.connecting")}`}</span>${a.ready ? `<small class="title-hint"><span class="for-touch">${t("front.tapHint")}</span><span class="for-mouse">${t("front.clickHint")}</span></small>` : ""}</button><div class="title-brand"><h1 id="title-heading">${wordmark()}</h1></div><button type="button" class="title-who" id="title-switch" aria-label="${esc(who)}"><span class="title-avatar" aria-hidden="true">${a.picture}</span><span class="title-id"><b class="title-name">${esc(a.name)}</b><small>${a.level !== null ? `<span class="title-level">${t("welcome.nav.level", { level: a.level })}</span> · ` : ""}${menuIcon("swap")}${t("front.switch")}</small></span></button>${welcomeTools("title-quick", quick)}${languageField()}${build ? `<p class="title-build">${t("front.version", { build: esc(build) })}</p>` : ""}<p class="title-status" id="title-status" role="status"><i class="title-dot${a.ready ? " is-on" : ""}" aria-hidden="true"></i>${a.ready ? t("front.online") : t("front.reaching")}</p></section>`;
 }
 
 /**
@@ -103,7 +101,7 @@ export function titleScreen(a: TitleAccount, build = "") {
  * downloaded files and reloads, without touching the account.
  */
 export function quickBar(build?: string) {
-  return `${welcomeTools("gate-quick", quickButtons())}${build ? `<p class="gate-build">${t("front.version", { build: esc(build) })}</p>` : ""}`;
+  return `${welcomeTools("gate-quick", quickButtons())}${languageField()}${build ? `<p class="gate-build">${t("front.version", { build: esc(build) })}</p>` : ""}`;
 }
 /**
  * The actions share their markup across the title and sign-in screens.

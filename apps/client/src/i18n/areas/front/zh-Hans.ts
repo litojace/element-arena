@@ -60,7 +60,7 @@ const lines: Lines<typeof front> = {
   "front.link.emailExpired":
     "这个邮件链接已过期或已被使用。如果你已经验证过邮箱，直接登录就好。",
   "front.link.emailFailed": "这个邮件链接没生效，请再试一次。",
-  "front.quick.language": "语言",
+  "front.language": "语言：{name}",
   "front.curtain.title": "竞技场开门中…",
   "front.curtain.paused": "连接暂停了",
   "front.curtain.offline": "你离线了",
