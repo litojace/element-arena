@@ -540,6 +540,47 @@ index 843bfa9af..731f20961 100644
  /**
   * Whether two bubbles in a row by one speaker run into each other as one
   * outline. A burst's spikes beside a smooth curve would leave a ragged
+diff --git a/apps/client/src/story/comic/cast-art.ts b/apps/client/src/story/comic/cast-art.ts
+index 88d936210..a10a8c635 100644
+--- a/apps/client/src/story/comic/cast-art.ts
++++ b/apps/client/src/story/comic/cast-art.ts
+@@ -7,7 +7,7 @@
+  */
+ import type Phaser from "phaser";
+ import type { RigPixels } from "../../animation/rig-raster";
+-import { uniquePoses, type PoseOrder } from "./comic-actors";
++import { poseKey, uniquePoses, type PoseOrder } from "./comic-actors";
+ import { GUESTS, isGuest } from "./cast";
+ import { championRig } from "./cast/champion";
+ import { ART_PER_RIG_UNIT, type ComicRig, type RigMaker } from "./cast/guest";
+@@ -35,6 +35,8 @@ export class CastArt {
+   /** The champions' parts painted so far. */
+   readonly parts: PartsHeld;
+   private readonly makers = new Map<string, RigMaker>();
++  /** The poses somebody speaks in, by their keys. */
++  private readonly speaking: ReadonlySet<string>;
+   /** What they wear, by its picture's name. */
+   private readonly worn = new Map<string, HTMLImageElement>();
+   /** What they have in hand and what covers them, by its picture's name. */
+@@ -54,6 +56,7 @@ export class CastArt {
+   ) {
+     const poses = (this.poses = uniquePoses(orders));
+     const sizes = (this.sizes = paintedSizes(orders, zoom));
++    this.speaking = new Set(poses.filter((o) => o.speaks).map(poseKey));
+     this.parts = new PartsHeld(pixels, {
+       orders,
+       poses,
+@@ -64,6 +67,10 @@ export class CastArt {
+     });
+   }
+ 
++  /** Whether somebody speaks in this pose on any page: painted once, its sway
++   *  (sway.ts) is there for all of them. */
++  speaks = (order: PoseOrder) => this.speaking.has(poseKey(order));
++
+   /** The poses `seen`, some at a time, each time with what they are drawn
+    *  with here (cast/parts-held.ts). */
+   async *loaded(seen: readonly PoseOrder[], pace: Pace) {
 diff --git a/apps/client/src/story/comic/chapters/finale-name.ts b/apps/client/src/story/comic/chapters/finale-name.ts
 index 0ca0ffe23..7b476a39e 100644
 --- a/apps/client/src/story/comic/chapters/finale-name.ts
@@ -553,7 +594,7 @@ index 0ca0ffe23..7b476a39e 100644
              right: 60,
              top: 6,
 diff --git a/apps/client/src/story/comic/comic-actors.ts b/apps/client/src/story/comic/comic-actors.ts
-index 03daef719..d9c05965b 100644
+index b1c39963c..3decb3d71 100644
 --- a/apps/client/src/story/comic/comic-actors.ts
 +++ b/apps/client/src/story/comic/comic-actors.ts
 @@ -26,6 +26,7 @@ import type {
@@ -564,7 +605,7 @@ index 03daef719..d9c05965b 100644
  
  /** One pose to paint: who, in which look, how far into which move. */
  export interface PoseOrder {
-@@ -100,6 +101,9 @@ export interface PoseOrder {
+@@ -103,6 +104,9 @@ export interface PoseOrder {
    /** Its feet are on a floor we see (a guest's: cast/foot-shades.ts, and a
     *  Keeper's own shadow). */
    onFloor?: boolean;
@@ -574,7 +615,7 @@ index 03daef719..d9c05965b 100644
  }
  
  /** Whether it draws its own shadow, which is no part of its body. */
-@@ -180,7 +184,8 @@ export const poseKey = (p: PoseOrder) =>
+@@ -183,7 +187,8 @@ export const poseKey = (p: PoseOrder) =>
  /**
   * Each pose of `orders` once. Panels that end in the same pose may come to it
   * from other ways of looking (turnsFrom): it keeps them all, or the art of a
@@ -584,7 +625,7 @@ index 03daef719..d9c05965b 100644
   */
  export function uniquePoses(orders: readonly PoseOrder[]): PoseOrder[] {
    const poses = new Map<string, PoseOrder>();
-@@ -193,6 +198,7 @@ export function uniquePoses(orders: readonly PoseOrder[]): PoseOrder[] {
+@@ -196,6 +201,7 @@ export function uniquePoses(orders: readonly PoseOrder[]): PoseOrder[] {
          ...new Set([...(before?.turnsFrom ?? []), ...(order.turnsFrom ?? [])]),
        ],
        faces: facesOnce([...(before?.faces ?? []), ...(order.faces ?? [])]),
@@ -592,7 +633,7 @@ index 03daef719..d9c05965b 100644
      });
    }
    return [...poses.values()];
-@@ -244,6 +250,8 @@ export interface PaintedPose {
+@@ -247,6 +253,8 @@ export interface PaintedPose {
    figure: PoseBox;
    /** How the figure stands, for its shadow (figure-shade.ts), likewise. */
    stance: Stance;
@@ -601,7 +642,7 @@ index 03daef719..d9c05965b 100644
  }
  
  /** Whether the rig plays this move from its pose flags, not trigger(). */
-@@ -367,7 +375,8 @@ export const inItsStone = (a: ComicActor): ComicActor | undefined =>
+@@ -370,7 +378,8 @@ export const inItsStone = (a: ComicActor): ComicActor | undefined =>
    a.stone?.wakes === undefined ? undefined : { ...a, stone: {} };
  
  /**
@@ -611,7 +652,7 @@ index 03daef719..d9c05965b 100644
   * its own look, the one a figure is measured by (inOwnLook), nothing flies
   * off it: a spark that touched the tail counted as body, and that champion
   * was painted small and off its shadow, now and then (Voltkit, 23 Dec).
-@@ -380,7 +389,7 @@ export function holdStill(
+@@ -383,7 +392,7 @@ export function holdStill(
  ) {
    const { start, end } = heldFor(order);
    if (!heldMove(order.pose)) rig.trigger(order.pose, start, TRIGGER_MS);
@@ -620,7 +661,7 @@ index 03daef719..d9c05965b 100644
      rig.render(
        {
          order,
-@@ -406,6 +415,12 @@ export function holdStill(
+@@ -409,6 +418,12 @@ export function holdStill(
        1,
        1,
      );
@@ -636,7 +677,7 @@ index 03daef719..d9c05965b 100644
 +  return (ms: number) => goOnTo(end + ms, 1000 / 30);
  }
 diff --git a/apps/client/src/story/comic/comic-bubbles.ts b/apps/client/src/story/comic/comic-bubbles.ts
-index b517c8bba..8aca4fc43 100644
+index f012b2053..31628f7cd 100644
 --- a/apps/client/src/story/comic/comic-bubbles.ts
 +++ b/apps/client/src/story/comic/comic-bubbles.ts
 @@ -10,6 +10,8 @@
@@ -649,10 +690,10 @@ index b517c8bba..8aca4fc43 100644
   *
   * A page's bubbles are placed once, before it shows, for its size and its
 diff --git a/apps/client/src/story/comic/comic-panel.ts b/apps/client/src/story/comic/comic-panel.ts
-index 709791e03..5c5c86f9f 100644
+index 54b50044b..67ad37cb7 100644
 --- a/apps/client/src/story/comic/comic-panel.ts
 +++ b/apps/client/src/story/comic/comic-panel.ts
-@@ -55,6 +55,7 @@ import { lampNode, lampVars } from "./panel-lamp";
+@@ -56,6 +56,7 @@ import { lampNode, lampVars } from "./panel-lamp";
  import { restShade, shadeNode } from "./shade-node";
  import { ringsNode } from "./panel-rings";
  import { topsOf } from "./tops";
@@ -660,7 +701,7 @@ index 709791e03..5c5c86f9f 100644
  import { waterNodes } from "./water/water-nodes";
  import type { WaterName, WaterSheet } from "./water/water-sheets";
  import type {
-@@ -175,6 +176,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
+@@ -208,6 +209,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
      const crown = crownOf(a);
      if (crown) figure.dataset.crown = JSON.stringify(crown);
      if (isFaceless(a.who)) figure.dataset.faceless = "";
@@ -668,35 +709,15 @@ index 709791e03..5c5c86f9f 100644
 +    if (!a.layer && !a.turned) keepSway(figure, painted);
      // (Not the real one: a bubble's tail goes to that one first.)
      if (a.echo || a.copy) figure.dataset.echo = "";
-     if (a.echo) layWash(figure, a);
-diff --git a/apps/client/src/story/comic/comic-rig-game.ts b/apps/client/src/story/comic/comic-rig-game.ts
-index 0049992bd..fad1f372b 100644
---- a/apps/client/src/story/comic/comic-rig-game.ts
-+++ b/apps/client/src/story/comic/comic-rig-game.ts
-@@ -270,7 +270,11 @@ export class ComicRigGame {
-   ): Promise<Map<string, PaintedPose>> {
-     const unique = uniquePoses(orders);
-     await this.art.load(unique, pace);
--    const missing = unique.filter((o) => !painted.has(poseKey(o)));
-+    // (One painted for a page where it says nothing has no sway yet.)
-+    const missing = unique.filter((o) => {
-+      const still = painted.get(poseKey(o));
-+      return !still || (o.speaks && !still.sway);
-+    });
-     return this.painter.paint(missing, pace);
-   }
- 
+     figure.dataset.pose = a.pose;
 diff --git a/apps/client/src/story/comic/comic-stage.ts b/apps/client/src/story/comic/comic-stage.ts
-index e85b7fd66..eaf44be5a 100644
+index f6ce32501..db2ac1c5c 100644
 --- a/apps/client/src/story/comic/comic-stage.ts
 +++ b/apps/client/src/story/comic/comic-stage.ts
-@@ -80,6 +80,14 @@ const posesOf = (panel: ComicPanel) => [
-   ...[striking(panel) ?? []].flat(),
- ];
+@@ -88,6 +88,11 @@ const posesOf = (panel: ComicPanel) => [
+ /** Whether a panel is its stills: nobody in a memory or a photo breathes. */
+ const isStill = ({ memory, photo }: ComicPanel) => !!memory || !!photo;
  
-+/** Whether nobody in `panel` ever moves: a memory and a photo are their stills. */
-+const isStill = ({ memory, photo }: ComicPanel) => !!memory || !!photo;
-+
 +/** Whether `a` says something in `panel`, alone or with another, as it lives. */
 +const speaksIn = (panel: ComicPanel, { who }: ComicActor) =>
 +  !isStill(panel) &&
@@ -705,25 +726,16 @@ index e85b7fd66..eaf44be5a 100644
  /** Every pose some pages' panels show, for the player `you`. */
  export const ordersOf = ({ pages }: Pick<Comic, "pages">, you: ComicYou) =>
    pages.flatMap((p) =>
-@@ -87,6 +95,7 @@ export const ordersOf = ({ pages }: Pick<Comic, "pages">, you: ComicYou) =>
-       posesOf(panel).map((a) => ({
+@@ -96,6 +101,7 @@ export const ordersOf = ({ pages }: Pick<Comic, "pages">, you: ComicYou) =>
          ...orderFor(a, you),
          tall: closestIn(panel, a),
+         plays: !a.layer && !isStill(panel),
 +        speaks: speaksIn(panel, a),
        })),
      ),
    );
-@@ -408,7 +417,7 @@ export class ComicStage {
-   /** Whether a panel's cast is live: not on Low graphics, nor in a memory or
-    *  a photo. */
-   private plays = (panel: ComicPanel) =>
--    this.castLive && !panel.memory && !panel.photo && !this.castless.has(panel);
-+    this.castLive && !isStill(panel) && !this.castless.has(panel);
- 
-   /** How far into `panel` it opens, ms (comic-timing.ts). */
-   opensAt = (panel: ComicPanel, carried: boolean) =>
 diff --git a/apps/client/src/story/comic/still-painter.ts b/apps/client/src/story/comic/still-painter.ts
-index 0f0e2f823..0aecf9768 100644
+index 102b4a0a6..7b7e2d96b 100644
 --- a/apps/client/src/story/comic/still-painter.ts
 +++ b/apps/client/src/story/comic/still-painter.ts
 @@ -18,8 +18,10 @@ import { roomOf } from "./cast";
@@ -758,12 +770,21 @@ index 0f0e2f823..0aecf9768 100644
  
    /** The stills of `orders` (their art is loaded), by their keys; throws
     *  PoseUnpainted. */
-@@ -98,30 +105,64 @@ export class StillPainter {
+@@ -92,37 +99,71 @@ export class StillPainter {
+     pace: Pace,
+   ): Promise<PaintedPose> {
+     await pace.pause();
+-    const { canvas } = this;
++    const { art, canvas } = this;
+     const room = roomOf(order);
+     // (Setting a canvas's size also clears it.)
+     canvas.width = (room.left + room.right) * zoom;
      canvas.height = (room.top + room.bottom) * zoom;
      // Its rig comes and goes before the panel that plays draws again.
      const playing = new Set(this.scene.children.list);
+-    const rig = this.art.rig(order, 0);
 +    const isIts = (thing: unknown) => !playing.has(thing as never);
-     const rig = this.art.rig(order, 0);
++    const rig = art.rig(order, 0);
 +    let sway: Sway | undefined;
      try {
        this.atFullSize(rig.parts ?? [], !!order.edged, () => {
@@ -771,7 +792,7 @@ index 0f0e2f823..0aecf9768 100644
 -        this.draw((thing) => !playing.has(thing), zoom);
 +        const holdOn = holdStill(rig, order, room.left, room.top);
 +        this.draw(canvas, isIts, zoom);
-+        if (order.speaks) sway = this.swayOf(room, holdOn, isIts);
++        if (art.speaks(order)) sway = this.swayOf(room, holdOn, isIts);
        });
      } finally {
        rig.destroy();
@@ -829,7 +850,7 @@ index 0f0e2f823..0aecf9768 100644
      const renderer = this.game
        .renderer as PhaserLib.Renderer.Canvas.CanvasRenderer;
      const context = canvas.getContext("2d");
-@@ -131,9 +172,9 @@ export class StillPainter {
+@@ -132,9 +173,9 @@ export class StillPainter {
        );
      const camera = new Phaser.Cameras.Scene2D.Camera(
        0,
@@ -930,7 +951,7 @@ index 000000000..5890b11c4
 +  };
 +}
 diff --git a/docs/story-comics.md b/docs/story-comics.md
-index b082e81dc..07bd7562c 100644
+index c65cfc367..7d43ea339 100644
 --- a/docs/story-comics.md
 +++ b/docs/story-comics.md
 @@ -270,6 +270,17 @@ with a line it says on its way in (Voltkit's first), or once the wave is under
