@@ -37,6 +37,65 @@ export const reaching =
     return drawn;
   };
 
+/** Where a body leans from, and where its head sits on it. */
+const HIP = { x: 100, y: 165 };
+const NECK = { x: 100, y: 119 };
+/** What stays on the floor when the body leans; and what stays level. */
+const PLANTED = ["tail", "legL", "legR"];
+const LEVEL = ["face", "earFar", "head", "ears", "eyes", "flame", "hat"];
+/** The groups right inside the champion's own: [name, art], or ["", what is between]. */
+function layersOf(svg: string) {
+  const whole = groupSpan(svg, "fighter-character");
+  const from = svg.indexOf(">", whole.start) + 1;
+  const to = whole.end - "</g>".length;
+  const found: [string, string][] = [];
+  let at = from;
+  while (at < to) {
+    const next = svg.indexOf('<g class="fighter-', at);
+    if (next < 0 || next >= to) break;
+    const name = /^<g class="fighter-(\w+)/.exec(
+      svg.slice(next, next + 60),
+    )![1]!;
+    const { end } = groupSpan(svg.slice(next), `fighter-${name}`);
+    found.push(["", svg.slice(at, next)], [name, svg.slice(next, next + end)]);
+    at = next + end;
+  }
+  found.push(["", svg.slice(at, to)]);
+  return { before: svg.slice(0, from), layers: found, after: svg.slice(to) };
+}
+/** A group moved as a whole, in its own tag, so it stays moved when it is taken out alone (armsAlone). */
+function movedGroup(art: string, how: string) {
+  const end = art.indexOf(">");
+  const tag = art.slice(0, end);
+  const now = / transform="/.test(tag)
+    ? tag.replace(' transform="', ` transform="${how} `)
+    : `${tag} transform="${how}"`;
+  return now + art.slice(end);
+}
+/**
+ * The body leaning over its feet (degrees, clockwise in the picture): they
+ * stay flat on the floor, the head goes along and stays level, its eyes
+ * `glance` to the side (art units).
+ */
+export const leaning =
+  (lean: number, glance = 0) =>
+  (svg: string) => {
+    const { before, layers, after } = layersOf(svg);
+    const a = (lean * Math.PI) / 180;
+    const high = HIP.y - NECK.y;
+    const along = `translate(${(high * Math.sin(a)).toFixed(2)} ${(high * (1 - Math.cos(a))).toFixed(2)})`;
+    const moved = layers.map(([name, art]) => {
+      if (!name || PLANTED.includes(name)) return art;
+      const how = !LEVEL.includes(name)
+        ? `rotate(${lean} ${HIP.x} ${HIP.y})`
+        : name === "eyes"
+          ? `${along} translate(${glance} 0)`
+          : along;
+      return movedGroup(art, how);
+    });
+    return before + moved.join("") + after;
+  };
+
 export type Arm = "armL" | "armR";
 /** The drawing with nothing left of it but those arms. */
 export const armsAlone = (kept: readonly Arm[]) => (svg: string) => {

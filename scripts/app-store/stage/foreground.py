@@ -119,7 +119,8 @@ def play(v, f, cuts, work, shape, data):
     where, size, _ = plane(away + BEHIND * wide)
     body = props.figure(path, work, where, size, OWN_LIGHT)
     where, size, k = plane(front)
-    edges = [(x - wide / 2) * k, (x + wide / 2) * k, 0, v.eye + (tall - v.eye) * k]
+    # Over the top only the paws come forward; at the side the whole arm does, over what it wears.
+    edges = [(x - wide / 2) * k, (x + wide / 2) * k, 0, v.eye + (tall - v.eye) * k] if "low" in f else None
     props.figure(path, work, where, size, OWN_LIGHT, grip=cutout(cuts, f["cut"] + "-grip"), within=edges)
     return body
 

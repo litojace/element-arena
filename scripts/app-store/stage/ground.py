@@ -9,6 +9,7 @@ from PIL import Image
 
 INK = (22, 16, 38)
 DEEP = .8        # how dark it is right at the feet
+AIRY = 1.2       # how fast that thins with the height of who is in the air
 ROUND = .6       # its depth to its width, on the floor
 THIN = .13       # its least depth to its width in the picture: on a floor level with our eyes it still shows
 SOLES = (.24, .7, .02)   # right under who stands: how wide and how dark, and how far behind the toes
@@ -37,7 +38,7 @@ def touched(picture, v, shot):
         away, air = v.away(f["foot"]), f.get("high", f.get("air", 0))
         on = f.get("on", 0)
         x, tall = v.across(f["x"], away), f["tall"]
-        light *= 1 - _patch(v, x, away + BEHIND * tall, tall * .38, on, DEEP / (1 + 4 * air))
+        light *= 1 - _patch(v, x, away + BEHIND * tall, tall * .38, on, DEEP / (1 + AIRY * air))
         if not air:
             wide, dark, behind = SOLES
             light *= 1 - _patch(v, x, away + behind * tall, tall * wide, on, dark)

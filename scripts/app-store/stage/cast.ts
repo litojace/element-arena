@@ -2,7 +2,8 @@
  * names them by these keys). */
 import type { CharacterId } from "../../../packages/shared/src/index";
 import { ACTS, mirrored, type actor } from "../figures";
-import { reaching, seated, type Arm } from "./holds";
+import { both } from "../../store-art/v8/perform";
+import { leaning, reaching, seated, type Arm } from "./holds";
 
 type Act = Omit<Partial<Parameters<typeof actor>[2]>, "x" | "y" | "h">;
 const worn = (skin: string) => ({ skin, stage: 3 });
@@ -258,16 +259,31 @@ const PLAYING: Record<string, [CharacterId, Act]> = {
     "cindrake",
     {
       look: worn("cindrake-sunforged"),
-      pose: { armL: { r: 10 }, legL: { dx: -6 }, legR: { dx: 6 } },
+      pose: {
+        armL: { r: 2 },
+        // The back foot pushes off, the front one is nearer to us.
+        legL: { dx: -11, dy: -3 },
+        legR: { dx: 7, dy: 2 },
+      },
       mood: "determined",
-      tweak: reaching({ right: { turn: 62, out: 12 } }),
+      tweak: both(
+        reaching({ right: { turn: 80, out: 14, up: -3 } }),
+        leaning(14, 5),
+      ),
     },
   ],
   "frostglaze-peek": [
     "glacelle",
     {
       look: worn("glacelle-goldmend"),
-      tweak: reaching({ left: { turn: 15, out: 20, up: 2 } }),
+      mood: "determined",
+      tweak: both(
+        reaching({
+          left: { turn: 34, out: 15, up: 6 },
+          right: { turn: 42, out: 12, up: -6 },
+        }),
+        leaning(-12, -5),
+      ),
     },
   ],
   // The climb: one comes over the top, one is up there already, one holds the
@@ -295,7 +311,10 @@ const PLAYING: Record<string, [CharacterId, Act]> = {
     {
       look: worn("terradon-wa-no-kokoro"),
       mood: "determined",
-      tweak: reaching({ left: { turn: 20 }, right: { turn: 50, out: 8 } }),
+      tweak: reaching({
+        left: { turn: 20 },
+        right: { turn: 55, out: 12, up: -5 },
+      }),
     },
   ],
   // The beach: a sloth hangs over the top with its cocoa.

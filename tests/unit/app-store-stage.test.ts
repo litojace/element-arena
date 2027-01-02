@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { SPIRE_FLOORS } from "../../packages/shared/src/spire";
+import { armsAlone, leaning } from "../../scripts/app-store/stage/holds";
 import { GRIPS, PETS, POSED } from "../../scripts/app-store/stage/cast";
 import places from "../../scripts/app-store/stage/places.json";
 import shots from "../../scripts/app-store/stage/shots.json";
@@ -196,5 +197,20 @@ describe("the App Store pictures", () => {
         const [, act] = POSED[cut] ?? [];
         expect(act?.dir ?? "down", `${at}: ${cut} faces us`).toBe("down");
       }
+  });
+
+  // Glacelle showed two sleeves: the paw drawn in front of the device had not
+  // leaned with the body behind it.
+  it("lean with every part moved once, in its own tag", () => {
+    const part = (name: string, own = "") =>
+      `<g class="fighter-${name}"${own}><path d="M0 0"/></g>`;
+    const body = `<svg><g class="fighter-character">${part("legL")}${part("armL", ' transform="rotate(5)"')}${part("head")}</g></svg>`;
+    const leaned = leaning(10)(body);
+    expect(leaned).toContain(part("legL"));
+    expect(leaned).toContain(
+      part("armL", ' transform="rotate(10 100 165) rotate(5)"'),
+    );
+    expect(armsAlone(["armL"])(leaned)).toContain("rotate(10 100 165)");
+    expect(leaned).toMatch(/fighter-head" transform="translate\([^r]*\)">/);
   });
 });
