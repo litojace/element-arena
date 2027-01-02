@@ -167,6 +167,11 @@ What cost it rounds, and what to do from the first day instead:
   touches it. Scenes 4 and 6 took 12 and 13 rounds, most of them for faults of
   one kind found one shot after the other. Find a fault once: sweep the whole
   film for its kind the same day.
+- **One test picture of each shot before a mend is filmed.** For Voltkit's new
+  goggles and the oven, 38 shots were picked by the film's code and filmed. In
+  8 of them nothing of it showed: outside the picture, in the dark, or behind
+  somebody. Draw one picture of each such shot first, hold it against the
+  approved film, and film only those that changed.
 - **A mark stays until the story takes it away** (the owner, 1 January: the
   track the box scraped in the flour was gone from the oven's blast on, and
   nobody else had seen it). Every mark (track, print, dent, spill, stain, hole)
