@@ -68,12 +68,17 @@ export function setDialogContent(dialog: HTMLDialogElement, html: string) {
   // "m" on any element in it): a short dialog sizes to what it holds instead
   // of spanning a phone held sideways. On the dialog itself, so a look's CSS
   // needs no :has() on a dialog (CLAUDE.md, battle style).
-  const size = (
-    content.querySelector<HTMLElement>("[data-dialog-size]") ??
-    toolbar.querySelector<HTMLElement>("[data-dialog-size]")
-  )?.dataset.dialogSize;
-  if (size) dialog.dataset.size = size;
-  else delete dialog.dataset.size;
+  // What it is made of (data-dialog-look="sign": the front door's language
+  // list, language-sign.css) goes the same way.
+  const asked = (name: string) =>
+    (
+      content.querySelector(`[${name}]`) ?? toolbar.querySelector(`[${name}]`)
+    )?.getAttribute(name);
+  for (const what of ["size", "look"] as const) {
+    const value = asked(`data-dialog-${what}`);
+    if (value) dialog.dataset[what] = value;
+    else delete dialog.dataset[what];
+  }
   dialog.replaceChildren(
     toolbar,
     ...(tabs && !inlineTabs ? [tabs] : []),

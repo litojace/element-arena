@@ -1,4 +1,4 @@
-import { group, line, mirrored } from "../../../champion-redesign/kit";
+import { line } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import type { Kit, TailoredCostume } from "../types";
 import { heldUp } from "../../free-paw";
@@ -13,7 +13,12 @@ import type {
   TailoredLayers,
   TailorView,
 } from "../types";
-import { WRAITH_SLEEVE, wraithSleeves } from "../wraith";
+import {
+  WRAITH_CUFF,
+  farWraithSleeve,
+  wraithSleeves,
+  type WraithSleeve,
+} from "../wraith";
 import { button } from "./props/closures";
 import { OWN_FURS } from "./props/own-furs";
 import { cape, capeCut, coatCut, raincoat } from "./props/raincoat";
@@ -30,15 +35,16 @@ const COAT = coatCut({ hem: 154, flare: 37 }),
   CAPE = capeCut({ hem: 132, flare: 40 });
 
 /** Its wide sleeve in the coat's cloth, with a thick cuff. */
-const sleeve: Piece = (k) =>
+const sleeve: WraithSleeve = (k, cut) =>
   k.form(
-    `${WRAITH_SLEEVE.edge}Z`,
+    cut.cloth,
     clothFill(k, "sleeve", GRAY, [114, 120, 150, 156]),
     line("M116 126Q124 136 128 150", GRAY.deep, 2, 0.6) +
       headShade(k, GRAY, [114, 132]),
+    { outline: cut.allRound },
   ) +
   k.form(
-    WRAITH_SLEEVE.cuff,
+    WRAITH_CUFF,
     CHARCOAL.base,
     line("M127 150Q140 154.6 151 147.6", CHARCOAL.light, 1.2, 0.8),
   );
@@ -82,7 +88,7 @@ const HAND = {
   left: "M100 146H20V200H100Z",
 };
 const arms = (view: TailorView): TailoredLayers => {
-  const { armL, armR } = wraithSleeves(view, sleeve);
+  const { armL, armR } = wraithSleeves(view, sleeve, INK);
   if (view.dir === "left") return { armR: { ...armR, keep: HAND.near } };
   return view.dir === "up"
     ? {
@@ -95,8 +101,9 @@ const arms = (view: TailorView): TailoredLayers => {
       };
 };
 /** In profile the far sleeve shows past its front, under the robe. */
-const farArm = holdingUmbrella({ dir: "left", arm: "armL" }, (k) =>
-  group(mirrored(sleeve(k)), "translate(8 0)"),
+const farArm = holdingUmbrella(
+  { dir: "left", arm: "armL" },
+  farWraithSleeve(sleeve),
 ).over!;
 const coat = (k: Kit, dir: RedesignView) =>
   raincoat(k, dir, {
