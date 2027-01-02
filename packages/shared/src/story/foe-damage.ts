@@ -32,9 +32,9 @@ export const STORY_FOE_DAMAGE: Record<StoryChapterId, ChapterFoeDamage> = {
   c4: { share: 0.7, stages: { "c4-t7": 0.6 } },
   c5: {
     share: 0.7,
-    stages: { "c5-t1": 0.6, "c5-t5": 0.9, "c5-t6": 0.55, "c5-s2": 0.6 },
+    stages: { "c5-t1": 0.6, "c5-t5": 0.9, "c5-t6": 0.5, "c5-s2": 0.6 },
   },
-  c6: { share: 0.72, stages: { "c6-t1": 0.5, "c6-s2": 0.6 } },
+  c6: { share: 0.72, stages: { "c6-t1": 0.5, "c6-s1": 0.65, "c6-s2": 0.6 } },
   c7: {
     share: 0.78,
     stages: {
