@@ -12,6 +12,10 @@ from rock import Beds, Cut, Stone, block, chipped
 from .crystal import cluster, crystal
 from .stairs import stairs
 
+# A body fills its solid area exactly; only what stands on it, a crystal's point or a
+# moon, may reach that far over the area's far edge (px).
+TIP = 12
+
 
 def wall(p):
     return kit.hue(p.wall, second=p.wall_dark, grain=15, mottle=0.10, bump=0.35, worn=0.42, vary=0)
@@ -106,8 +110,9 @@ def rock_of(p):
 CUT = Cut(profile=((0, 0.02), (0.3, 0.0), (0.8, 0.015), (1, 0.03)), lumps=0.02, beds=0.014, cracks=0.025, apart=0.32, chips=0.012, dust=0.04, round=0.014, fine=0.009, lip=0.7, broken=0.02)
 
 
-def outcrop(p, name, x, y, w, h, seed):
-    """Rock the crystals broke through: a low step in front, a higher one behind."""
+def outcrop(p, name, x, y, w, h, seed, tip=0, wide=0.62):
+    """Rock the crystals broke through: a low step in front, a higher one behind.
+    The crystals stand `tip` px over the solid area, `wide` of it across."""
     stone = rock_of(p)
     beds, front, turned = Beds(stone), y + h - 1, seed % 2
     a, b = (0.0, 0.70) if turned else (0.30, 1.0)
@@ -115,7 +120,7 @@ def outcrop(p, name, x, y, w, h, seed):
     tall = block(name + "-b", chipped(x + a * w + 1.5, front - 34, x + b * w - 1.5, front - 9, 8, seed + 1), 31, stone, beds, CUT, seed=seed + 1)
     s = Built(name + "-c")
     middle = x + w * (a + b) / 2
-    cluster(s, p, middle, front - 23, 26, w * 0.62, h - 26 - 31, seed, 5)
+    cluster(s, p, middle, front - 23, 26, w * wide, h + tip - 26 - 31, seed, 5)
     side = x + w * (0.83 if turned else 0.17)
     crystal(s, p, side, front - 14, 12, 5.5, 27, 0.12 if turned else -0.12, lit=True)
     crystal(s, p, side + (-9 if turned else 9), front - 9, 11, 4, 16, 0.05)
@@ -144,6 +149,30 @@ def pylon(p, name, x, y, w, h, seed):
 
 
 KINDS = dict(gates=gate, walls=long_wall, crystals=outcrop, captain=outcrop, pylons=pylon)
+
+
+def column(s, p, x, axis, low, high, r, band):
+    """A round shaft between a foot and a head, a ring of `band` under its head."""
+    s.use(cap(p)).round(x, axis, [(0, low), (r + 2.6, low), (r + 2.6, low + 3), (r + 0.6, low + 5.5)], n=20, close=False)
+    s.use(lit_wall(p)).round(x, axis, [(r, low + 5), (r * 0.90, high - 6)], n=20, close=False)
+    s.use(band).round(x, axis, [(r * 0.9, high - 7.5), (r + 0.9, high - 6.8), (r + 0.9, high - 5.6), (r * 0.9, high - 5)], n=20, close=False)
+    s.use(cap(p)).round(x, axis, [(r * 0.9, high - 5), (r + 2.6, high - 2), (r + 2.6, high), (0, high)], n=20, close=False)
+
+
+def open_wall(s, p, x, y, w, h, seed, band, sides=14, ends=12):
+    """A low wall that runs away from us, its top open in a rim of `band`, which
+    also runs round it; `sides` and `ends`: how wide the coping is left. Gives the
+    opening (left, right, back, front) and how high the coping stands."""
+    front, high = y + h - 1, 40
+    back = y + high + 1
+    courses(s, p, x + 2, x + w - 2, back, front - 2, 0, high - 9, 2, 34, seed)
+    s.use(band).block(x + 1.4, x + w - 1.4, back + 4, front - 1.2, high - 16.5, high - 12.5, 0.004)
+    a, b, c, d = x + sides, x + w - sides, back + ends, front - ends
+    for left, right, top, low in ((x + 0.5, a, back, front), (b, x + w - 0.5, back, front), (a - 1, b + 1, back, c), (a - 1, b + 1, d, front)):
+        s.use(cap(p)).block(left, right, top, low, high - 9, high, 0.02)
+    for left, right, top, low in ((a - 2.8, a + 0.8, c - 2.8, d + 2.8), (b - 0.8, b + 2.8, c - 2.8, d + 2.8), (a + 0.8, b - 0.8, c - 2.8, c + 0.8), (a + 0.8, b - 0.8, d - 0.8, d + 2.8)):
+        s.use(band).block(left, right, top, low, high - 5, high + 0.6, 0.002)
+    return a, b, c, d, high
 
 
 def joined(parts):
