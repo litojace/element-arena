@@ -49,6 +49,8 @@ where an animal is:
 - **Nobody can pin it or push it off open ground.** Trodden on, it steps out at
   a dash; cornered, it slips by. Somebody who dashes at the corgi over and over
   can overlap it at moments, never hold it.
+- **Resting, it makes room** for somebody who takes its place: the corgi shifts
+  a step, the cat slips off further (`shy`).
 - **Its own places are ground to it** though a player can't stand there: each
   has a way in from the nearest open ground (`animal-life.ts`).
 
@@ -95,6 +97,9 @@ back, so nothing jumps.
 - **Dragonflies** (`dragonflies.ts`) do the same over the pond, east of the
   anglers' water.
 
+Whoever comes waits where the person doesn't hide them (`hides` in
+`round-them.ts`).
+
 Nobody on the dock draws the ducks or the koi: that water is the anglers'. The
 ball can't leave its pitch, which ends 180 px short of the pond.
 
@@ -118,8 +123,15 @@ on Low. On the emulated slow phone (`LOOK=perf`, standing in the square, four
 pairs, 1 Jan) the Plaza drew 9.75 frames a second on High against 9.85 before
 this work, and 27.6 against 28.1 on Low, where the corgi used to be left out.
 Without the pictures (seven pairs) it
-lost about 5% on High and 6% on Low; single runs differ by more than that. The baked parts of all the
-Plaza's animals take 1.63 MB, against 1.28.
+lost about 5% on High and 6% on Low; single runs differ by more than that.
+
+Giving way and the small ones' manners (2 Jan) take about 0.04 ms of a frame
+with thirteen people near. In the square (six pairs) the slow phone drew 26.3
+frames a second on Low against 26.9 before, and 9.5 on High, the same as
+before. At the pond among twelve people (seven pairs) it drew 32.3 on Low
+against 32.6, and 11.0 on High against 11.6: the ducks and the koi now gather
+where they are seen. Single runs differ by more than any of these. The baked
+parts of all the Plaza's animals take 1.66 MB.
 
 While the camera moves the picture is painted every frame: held over, it
 would fall between two pixels and its edges go soft 24 times a second. And
