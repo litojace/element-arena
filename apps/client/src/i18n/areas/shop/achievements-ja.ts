@@ -9,7 +9,7 @@ const lines: Lines<typeof achievementWords> = {
   "shop.reward.winners-podium-entrance": "表彰台登場",
   "shop.reward.winners-podium-entrance.text":
     "三段の表彰台が床からせり上がり、もう一番上に立ってる。試合はまだなのに。メダル85個でもらえるよ",
-  "shop.reward.champions-belt-aura": "チャンピオンベルトのオーラ",
+  "shop.reward.champions-belt-aura": "チャンピオン・ベルトのオーラ",
   "shop.reward.champions-belt-aura.text":
     "チャンピオンベルトが足元をぐるり。大きすぎて巻けないけど、しまうのはもったいない。メダル150個でもらえるよ",
   "shop.reward.museum-piece-frame": "美術館フレーム",
@@ -21,7 +21,7 @@ const lines: Lines<typeof achievementWords> = {
   "shop.reward.packed-bag-frame": "旅じたくフレーム",
   "shop.reward.packed-bag-frame.text":
     "毛布はくるくる、水筒よし、地図は横ポケット。いちばん大きいとこにはきみのアイコン。「はじめの一歩」の実績を全部達成するともらえるよ",
-  "shop.reward.undisputed-frame": "リングサイドフレーム",
+  "shop.reward.undisputed-frame": "リングサイド・フレーム",
   "shop.reward.undisputed-frame.text":
     "ロープ3本にコーナー4つ。グローブはもう掛けちゃった、だって相手がいないもん。カンカン。「バトル」の実績を全部達成するともらえるよ",
   "shop.reward.eight-courts-frame": "8つのコートフレーム",
@@ -42,7 +42,7 @@ const lines: Lines<typeof achievementWords> = {
   "shop.reward.plaza-mayor-frame": "市長のくさりフレーム",
   "shop.reward.plaza-mayor-frame.text":
     "金のくさりに、プラザの鍵とシルクハット。最初の法律は「カモを増やす」。「プラザ」の実績を全部達成するともらえるよ",
-  "shop.reward.heart-of-the-party-frame": "パーティータイムフレーム",
+  "shop.reward.heart-of-the-party-frame": "パーティー・フレーム",
   "shop.reward.heart-of-the-party-frame.text":
     "風船ふわふわ、クラッカーぱーん、紙テープだらけ。きみが来なきゃ始まらない。「フレンド」の実績を全部達成するともらえるよ",
   "shop.title.shelf-starter": "メダル棚デビュー",
