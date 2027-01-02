@@ -1397,10 +1397,7 @@ for (const size of [
         expect(bright).toBeGreaterThan(0.25);
         expect(inlay).toBeGreaterThan(200);
         expect(rings.inlay).toBeGreaterThan(6);
-        // (3.95 on floor 39. The floor painted by code gave 4.08; the modeled
-        // one is a little darker, so the warnings on it read first. The number
-        // itself is the bright inlay in that groove, 14 to 1.)
-        expect(rings.groove).toBeGreaterThan(3.8);
+        expect(rings.groove).toBeGreaterThan(4);
         // Pale marble, never white (light fighters keep a floor to stand
         // out from), deeper higher up.
         expect(groundLum).toBeGreaterThan(110);
@@ -2092,9 +2089,7 @@ for (const size of [
         expect(bright).toBeGreaterThan(0.25);
         expect(inlay).toBeGreaterThan(200);
         expect(rings.inlay).toBeGreaterThan(6);
-        // (3.95 on floor 49, 4.42 on the floor painted by code: darker for the
-        // warnings, as in zone 4. The inlay in that groove reads 16 to 1.)
-        expect(rings.groove).toBeGreaterThan(3.8);
+        expect(rings.groove).toBeGreaterThan(4);
         // Champagne stone, never white (white and yellow fighters and pale
         // gold cues keep a floor to stand out from), warmer higher up.
         expect(groundLum).toBeGreaterThan(110);

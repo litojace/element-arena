@@ -48,6 +48,8 @@ export interface SpireZoneTheme {
   grout: string;
   rim: [string, string];
   carve: string;
+  /** The floor number's groove, where it has to be deeper than `carve`. */
+  groove?: string;
   /** Block stone: top face and front courses. */
   top: [string, string];
   front: [string, string];
@@ -289,6 +291,7 @@ export const SPIRE_ZONE_THEMES: Record<number, SpireZoneTheme> = {
     grout: "#5e66a8",
     rim: ["#eff1ff", "#a4aade"],
     carve: "#1c1642",
+    groove: "#110d28",
     top: ["#f4f5ff", "#cdd1f2"],
     front: ["#868fcf", "#525a9c"],
     crystal: ["#fff3fb", "#ff9fd4", "#7c2a78"],
@@ -327,6 +330,7 @@ export const SPIRE_ZONE_THEMES: Record<number, SpireZoneTheme> = {
     grout: "#76552e",
     rim: ["#fbf1da", "#c9ac7c"],
     carve: "#2a1608",
+    groove: "#120903",
     top: ["#fdf6e6", "#e4cfa6"],
     front: ["#c29466", "#85603a"],
     crystal: ["#ffffff", "#e2f4ff", "#7f9ad2"],
@@ -4097,10 +4101,11 @@ function paintNumber(c: Ctx, t: SpireZoneTheme, floor: number, k: number) {
   c.fillText(text, 3.5, 4);
   // The groove itself: deep and dark, a little wider than the number, so
   // it reads on every floor (whatever the light).
-  c.strokeStyle = t.carve;
+  const groove = t.groove ?? t.carve;
+  c.strokeStyle = groove;
   c.lineWidth = 9;
   c.strokeText(text, -1, -1);
-  c.fillStyle = t.carve;
+  c.fillStyle = groove;
   c.fillText(text, -2, -2);
   // The inlay at the bottom of the groove.
   const g = c.createLinearGradient(0, -50, 0, 50);
