@@ -92,9 +92,11 @@ export type JetColour =
   | "green"
   | "plain";
 
-/** The pool's middle and the box its tiers stand in, in the painting's units. */
-const POOL = { x: 1800, y: 692, rx: 332, ry: 36 } as const;
-const TIERS = { foot: POOL.y + 52, h: 560 } as const;
+/** The pool, and the boxes its tiers and what falls over them stand in, in
+ *  the painting's units (measured on the model: plaza_square/fountain.py). */
+const POOL = { x: 1800, y: 711, rx: 332, ry: 61 } as const;
+const TIERS = { foot: 744, h: 560 } as const;
+const FALLS = { foot: 774, h: 590 } as const;
 /** The jet out of the top bowl springs here. */
 const TOP_FOOT = TIERS.foot - 313;
 /**
@@ -150,17 +152,18 @@ export function fountain({ jets, top, high = 1, dipAt }: Water): PictureProp[] {
     };
   });
   ring.sort((a, b) => a.y - b.y);
-  const box = {
-    layer: "mid",
-    spot: {
-      x: across(POOL.x),
-      bottom: share(TIERS.foot),
-      height: (100 * TIERS.h) / FRAME.h,
-    },
-  } as const;
+  const box = ({ foot, h }: { foot: number; h: number }) =>
+    ({
+      layer: "mid",
+      spot: {
+        x: across(POOL.x),
+        bottom: share(foot),
+        height: (100 * h) / FRAME.h,
+      },
+    }) as const;
   return [
     ...ring.filter((j) => !j.near).map((j) => j.prop),
-    { ...box, picture: "fountain-tiers" },
+    { ...box(TIERS), picture: "fountain-tiers" },
     jet(
       top?.colour ?? "plain",
       POOL.x,
@@ -169,7 +172,7 @@ export function fountain({ jets, top, high = 1, dipAt }: Water): PictureProp[] {
       7,
     ),
     {
-      ...box,
+      ...box(FALLS),
       picture: "fountain-falls-a",
       runs: { picture: "fountain-falls-b", beat: 0 },
       ...(dipAt === undefined ? {} : { motion: { kind: "falter", at: dipAt } }),

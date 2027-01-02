@@ -1,5 +1,5 @@
 """The square, all that stands on it and round it, at either hour."""
-from . import borrowed, fountain, ground, lights, town
+from . import borrowed, fountain, ground, lights, town, water
 
 
 def stand(evening, look_only=False, but=(), hollow=None):
@@ -11,7 +11,9 @@ def stand(evening, look_only=False, but=(), hollow=None):
     town.green()
     town.wood()
     lights.strings(evening)
-    fountain.basin()
-    fountain.shade_of_the_tiers()
+    fountain.basin(evening)
+    fountain.shade_of_the_tiers(evening)
     lights.lamps(**(dict(power=16.0) if evening else dict(power=22.0)))
-    borrowed.calm(0.7 if evening else 0.3, but=(*lights.burning(evening), *but))
+    if not evening:
+        lights.pools()
+    borrowed.calm(0.7 if evening else 0.3, but=(*lights.burning(evening), water.blue(evening), *but))

@@ -8,14 +8,14 @@ import { blob, css, pen, rng, type Ctx, type RGB } from "./brush";
 const TAU = Math.PI * 2;
 const FOAM: RGB = [236, 251, 255];
 
-/** The box the bowls stand in (backdrops/plaza-fountain.ts TIERS). */
-export const FALLS_BOX = { w: 560, h: 560 } as const;
+/** The box it falls in, from over the bowls down to the pool (backdrops/plaza-fountain.ts FALLS). */
+export const FALLS_BOX = { w: 560, h: 590 } as const;
 const MID = FALLS_BOX.w / 2;
-/** The bowls' lips as they are seen in it, the lower first: from a champion's
- *  eye level, all but edge on. */
+/** The bowls' lips as they are seen in it, the lower first (measured on the
+ *  model, as is where their water lands). */
 const BOWLS = [
-  { y: 397, rx: 183, ry: 7.5 },
-  { y: 245, rx: 97, ry: 4 },
+  { y: 398, rx: 182, ry: 28.5 },
+  { y: 245, rx: 95, ry: 15 },
 ] as const;
 
 /**
@@ -26,8 +26,8 @@ const BOWLS = [
 export function falls(c: Ctx, beat: 0 | 1) {
   const r = rng(41 + beat);
   const lands = [
-    { y: 508, rx: 222, ry: 27 },
-    { y: BOWLS[0].y + 1, rx: 134, ry: 5 },
+    { y: 519, rx: 222, ry: 41 },
+    { y: 400, rx: 131, ry: 19 },
   ] as const;
   BOWLS.forEach((b, i) => {
     const land = lands[i],

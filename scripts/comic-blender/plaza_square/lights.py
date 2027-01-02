@@ -2,6 +2,7 @@
 of bulbs from lamp to lamp. By night the windows and the bulbs are out."""
 import math
 
+import bpy
 import kit
 from kinds import LAMP, THING
 from lantern_yard.lamps import glow
@@ -28,6 +29,17 @@ def lamps(power=34.0, colour="#ffb765"):
             o.pass_index, o.visible_shadow = LAMP, False   # its light comes from inside it
         glow((x, y, FLAME), power, colour, 0.10)
     hide(one)
+
+
+def pools(power=80.0, colour="#ff9a3e"):
+    """The warm round each lamp lays on the paving, and only there: its shade
+    keeps the rest off the walls."""
+    for at in LAMPS:
+        light = bpy.data.lights.new("pool", "SPOT")
+        light.energy, light.color, light.spot_size, light.spot_blend, light.shadow_soft_size = power, kit.linear(colour)[:3], math.radians(118), 0.9, 0.05
+        o = bpy.data.objects.new("pool", light)
+        o.location = (*spot(*at), FLAME)
+        bpy.context.scene.collection.objects.link(o)
 
 
 def hide(things):

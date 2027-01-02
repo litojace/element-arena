@@ -5,10 +5,9 @@ import math
 import kit
 import numpy as np
 from kinds import THING, WATER
-from noise import mix, rgb, smooth, to_linear
 from plaza_hours import EVENING
 
-from . import borrowed, square
+from . import borrowed, square, water as still
 from .borrowed import SIZE
 from .views import PANEL
 
@@ -38,11 +37,11 @@ def water():
     middle = rim[:-1].mean(0)
     k = np.linspace(0.001, 1.04, 50)[:, None, None]
     at = middle + (rim - middle) * k
-    deep = mix(rgb(P.POND_SHALLOW), rgb(P.POND_DEEP), smooth(1.0, 0.55, np.broadcast_to(k[..., 0], at.shape[:2])))
     i = np.arange(at.shape[0] * at.shape[1]).reshape(at.shape[:2])
     faces = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)[:, ::-1]
     points = np.concatenate([at, np.full((*at.shape[:2], 1), WET)], -1).reshape(-1, 3)
-    kit.stand(kit.raw_mesh("pond", points, faces, kit.tinted("pond", rough=0.18), to_linear(deep).reshape(-1, 3)), (0, 0, 0), index=WATER)
+    sheet = kit.stand(kit.raw_mesh("pond", points, faces, still.blue(True), np.ones((len(points), 4))), (0, 0, 0), index=WATER)
+    still.fill(sheet, True, np.broadcast_to(k[..., 0], at.shape[:2]).ravel())
 
 
 def bank(count=54):
