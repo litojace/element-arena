@@ -11,6 +11,11 @@ import type {
 import type { AchievementCard } from "../../../../packages/shared/src/achievements/types.js";
 
 export interface SecretCard extends Omit<AchievementCard, "section"> {
+  /**
+   * The key of its hint, whose words the app holds. It is sent before the
+   * secret is found, so it says nothing by itself ("h4").
+   */
+  hint: string;
   /** Its name and what it took, in every language. */
   words: Record<AchievementLanguage, FoundSecret["words"]["en"]>;
 }

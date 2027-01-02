@@ -27,7 +27,7 @@ begin;
 
 create table if not exists public.arena_player_counters (
   player_id uuid not null references public.arena_profiles(id) on delete cascade,
-  name text not null check (name ~ '^[a-z0-9-]{1,40}(:[a-z0-9-]{1,40})?$'),
+  name text not null check (name ~ '^[a-z0-9-]{1,40}(:[a-z0-9-]{1,40}){0,2}$'),
   value bigint not null check (value >= 0),
   -- The last Pacific day that added to it (counts of days).
   day date not null,
@@ -40,6 +40,8 @@ create table if not exists public.arena_match_pairs (
   -- Wins over the rival on `day`.
   day date not null,
   wins integer not null default 0 check (wins >= 0),
+  -- Counted wins on the rival's side, for as long as they play.
+  together integer not null default 0 check (together >= 0),
   primary key (player_id, rival)
 );
 create index if not exists arena_match_pairs_rival on public.arena_match_pairs(rival);
@@ -55,6 +57,8 @@ create table if not exists public.arena_achievement_claims (
   coins integer not null check (coins between 0 and 2000),
   titles jsonb not null default '[]'::jsonb,
   items jsonb not null default '[]'::jsonb,
+  -- Items it promised that weren't in the game yet: arena_achievement_open_item.
+  owed jsonb not null default '[]'::jsonb,
   claimed_at timestamptz not null default now(),
   primary key (player_id, card, step)
 );
@@ -71,15 +75,76 @@ create index if not exists arena_cup_results_player on public.arena_cup_results(
 
 -- ------------------------------------------------------------------ titles
 
+-- titles:begin (scripts/achievements/gift-rows.mts writes these from the catalogue)
 insert into public.arena_titles(name, description, color, active, tier) values
-  ('Shelf Starter', 'Earn 10 achievement medals.', '#c9d3c0', true, 'common'),
-  ('Medal Magnet', 'Earn 25 achievement medals.', '#7fc4ff', true, 'rare'),
-  ('Overachiever', 'Earn 45 achievement medals.', '#c68bff', true, 'epic'),
-  ('Main Character', 'Earn 70 achievement medals.', '#ffd65b', true, 'legendary'),
-  ('Nothing Left to Prove',
-   'Earn 90 achievement medals, reach the Spire''s summit and beat every raid boss solo without going down.',
-   '#ff9ad5', true, 'mythic')
+  ('Part of the Furniture', 'Play on 50 days.', '#4fa8ff', true, 'rare'),
+  ('Title Deed', 'Hold 5 titles.', '#a7b3c6', true, 'common'),
+  ('Four Seasons', 'Finish four ranked seasons.', '#b56bff', true, 'epic'),
+  ('Walk It Off', 'Win back 5,000 health in fights.', '#4fa8ff', true, 'rare'),
+  ('By a Whisker', 'Win 10 matches with under 10% health left.', '#b56bff', true, 'epic'),
+  ('Saving It for Later', 'Win 3 matches without your ultimate.', '#4fa8ff', true, 'rare'),
+  ('Can''t Sit Still', 'Dash 300 times in fights.', '#a7b3c6', true, 'common'),
+  ('Court Hopper', 'Win on all 8 courts.', '#4fa8ff', true, 'rare'),
+  ('Last One Standing', 'Win 10 free-for-alls.', '#4fa8ff', true, 'rare'),
+  ('Random Is My Main', 'Win 5 Roulette matches.', '#4fa8ff', true, 'rare'),
+  ('Golden Hour Glow', 'Win 10 matches in Golden Hour.', '#4fa8ff', true, 'rare'),
+  ('Walking Outlet', 'Land Voltkit''s Charged combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Extra Crispy', 'Land Cindrake''s Scorched combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Splash Zone', 'Land Tidefin''s Soaked combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Glass Act', 'Land Auralynx''s Primed combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Mood Lighting', 'Land Lumoth''s Kindled combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Quiet, Please', 'Land Mystowl''s Dazed combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Shell Shocker', 'Land Terradon''s Shaken combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Spooky on Purpose', 'Land Duskveil''s Lit combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Clingy by Nature', 'Land Coilemur''s Magnetised combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Chestnut Chef', 'Land Pyranda''s Toasted combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Ice to Meet You', 'Land Glacelle''s Chilled combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Straight to the Point', 'Land Halcyra''s Pinned combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Freshly Squeezed', 'Land Sunbara''s Zested combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Mochi Menace', 'Land Astrabun''s Moonlit combo 50 times.', '#4fa8ff', true, 'rare'),
+  ('Right Back at You', 'Land Wombolder''s Pelted combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Sign Here', 'Land Shadopus''s Inked combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Tongue-Tied', 'Land Pangrove''s Latched combo 250 times.', '#4fa8ff', true, 'rare'),
+  ('Fashionably Late', 'Land Mossloth''s Timelocked combo 75 times.', '#4fa8ff', true, 'rare'),
+  ('Up You Get', 'Help friends up 10 times in raids.', '#4fa8ff', true, 'rare'),
+  ('Blessed and Stressed', 'Pick all 15 Spire blessings.', '#4fa8ff', true, 'rare'),
+  ('Glutton for Floors', 'Finish 4 weekly Spire challenges on Hard.', '#b56bff', true, 'epic'),
+  ('Scenic Route', 'Clear every side stage of the story.', '#4fa8ff', true, 'rare'),
+  ('One More Time', 'Win 20 Encores.', '#b56bff', true, 'epic'),
+  ('Everybody''s Bestie', 'Fill every champion''s friendship hearts.', '#b56bff', true, 'epic'),
+  ('Say Cheese', 'Take a photo at the Plaza''s photo spot.', '#a7b3c6', true, 'common'),
+  ('Goal Machine', 'Score at Orb Ball on 15 days.', '#4fa8ff', true, 'rare'),
+  ('Zoomies', 'Run three fast laps in a row on 3 days.', '#a7b3c6', true, 'common'),
+  ('Shiny Thing Spotter', 'Pick up 50 Plaza orbs.', '#a7b3c6', true, 'common'),
+  ('Box Buddy', 'Throw 60 gift boxes.', '#4fa8ff', true, 'rare'),
+  ('Early Bird', 'Catch every daytime fish.', '#4fa8ff', true, 'rare'),
+  ('Thank-You Machine', 'Honor other players 5 times.', '#a7b3c6', true, 'common'),
+  ('Salt', 'Win 25 times with the same teammate.', '#b56bff', true, 'epic'),
+  ('Pepper', 'Win 25 times with the same teammate.', '#b56bff', true, 'epic'),
+  ('Ready for Anything', 'Finish the First steps section.', '#b56bff', true, 'epic'),
+  ('Undisputed', 'Finish the Battle section.', '#ffbf3c', true, 'legendary'),
+  ('Home Everywhere', 'Finish the Courts section.', '#b56bff', true, 'epic'),
+  ('The Whole Crew', 'Finish the Champions section.', '#ffbf3c', true, 'legendary'),
+  ('The Bosses'' Boss', 'Finish the Raids section.', '#ffbf3c', true, 'legendary'),
+  ('Above the Clouds', 'Finish the Spire section.', '#ffbf3c', true, 'legendary'),
+  ('Knows It by Heart', 'Finish the Story section.', '#ffbf3c', true, 'legendary'),
+  ('Mayor of the Plaza', 'Finish the Plaza section.', '#ffbf3c', true, 'legendary'),
+  ('Heart of the Party', 'Finish the Friends section.', '#ffbf3c', true, 'legendary'),
+  ('Shelf Starter', 'Earn 10 achievement medals.', '#a7b3c6', true, 'common'),
+  ('Medal Magnet', 'Earn 30 achievement medals.', '#4fa8ff', true, 'rare'),
+  ('Running Out of Shelf', 'Earn 55 achievement medals.', '#4fa8ff', true, 'rare'),
+  ('Overachiever', 'Earn 85 achievement medals.', '#b56bff', true, 'epic'),
+  ('Certified Show-Off', 'Earn 115 achievement medals.', '#b56bff', true, 'epic'),
+  ('Main Character', 'Earn 150 achievement medals.', '#ffbf3c', true, 'legendary'),
+  ('Museum Piece', 'Earn 180 achievement medals.', '#ffbf3c', true, 'legendary'),
+  ('Nothing Left to Prove', 'Earn 205 achievement medals, clear the Spire''s floor 70 and beat all seven bosses solo without going down.', '#ff9be0', true, 'mythic')
 on conflict (name) do nothing;
+-- titles:end
+-- The things to wear whose art is in the game. Never for sale: only a claim
+-- gives them. One drawn later gets its row in a migration of its own, which
+-- then calls arena_achievement_open_item.
+-- items:begin (written by the same script)
+-- items:end
 -- It always asked for 8 champions; its words said "every fighter".
 update public.arena_titles set description = 'Won against people with 8 different champions.'
  where name = 'Elemental Master' and description = 'Won a match with every fighter.';
@@ -114,9 +179,15 @@ end; $$;
 create or replace function public.arena_match_counts(
   mp public.arena_match_players, m public.arena_matches, people boolean, fair boolean
 ) returns table(way text, name text, n bigint)
-language sql immutable set search_path = '' as $$
-  with said as (
+language sql stable set search_path = '' as $$
+  with seats as (
+    select x.v, coalesce((x.v->>'team')::integer, 0) = mp.team as mine,
+      x.v->>'account' = mp.player_id::text as me
+      from jsonb_array_elements(m.summary->'players') x(v)
+  ), said as (
     select jsonb_array_length(m.summary->'rounds') as rounds,
+      exists (select 1 from seats where not mine and v->>'account' is not null
+               and v->>'character' = mp.character) as mirror,
       not exists (select 1 from jsonb_array_elements(m.summary->'rounds') r(v)
                    where r.v <> to_jsonb(mp.team)) as kept_all,
       jsonb_typeof(m.summary->'rounds'->0) = 'number'
@@ -125,13 +196,18 @@ language sql immutable set search_path = '' as $$
         and m.summary->'rounds'->1 <> to_jsonb(mp.team) as lost_two
   ), won as (
     select mp.won and rounds > 0 and kept_all as flawless,
-      mp.won and rounds >= 2 and coalesce(lost_two, false) as comeback from said
+      mp.won and rounds >= 2 and coalesce(lost_two, false) as comeback, mirror from said
   )
   select c.way, c.name, c.n::bigint from won, lateral (values
     ('add', 'matches', 1, true),
     ('add', 'matches:' || m.mode, 1, true),
+    ('add', 'matches-as:' || mp.character, 1, true),
     ('day', 'play-days', 1, true),
     ('add', 'wins', 1, mp.won),
+    ('add', 'wins:' || m.mode, 1, mp.won),
+    ('add', 'wins-on:' || m.arena, 1, mp.won),
+    ('add', 'wins-as-on:' || mp.character || ':' || m.arena, 1, mp.won),
+    ('add', 'ffa-wins-no-kos', 1, mp.won and m.mode = 'ffa' and mp.kos = 0),
     ('add', 'flawless', 1, flawless),
     ('add', 'comebacks', 1, comeback),
     ('add', 'bot-wins:' || (m.summary->>'bot'), 1, mp.won and not people),
@@ -139,6 +215,7 @@ language sql immutable set search_path = '' as $$
     ('most', 'kos-most', mp.kos, true),
     ('add', 'combos', mp.combos, true),
     ('most', 'combos-most', mp.combos, true),
+    ('add', 'combos-as:' || mp.character, mp.combos, true),
     ('add', 'damage', mp.dealt, true),
     ('add', 'pvp-matches', 1, people),
     ('add', 'pvp-matches:' || m.mode, 1, people),
@@ -147,9 +224,17 @@ language sql immutable set search_path = '' as $$
     ('add', 'pvp-wins-as:' || mp.character, 1, fair),
     ('add', 'pvp-wins-on:' || m.arena, 1, fair),
     ('add', 'pvp-flawless', 1, fair and flawless),
-    ('add', 'pvp-comebacks', 1, fair and comeback)
+    ('add', 'pvp-comebacks', 1, fair and comeback),
+    ('add', 'mirror-wins', 1, fair and mirror),
+    ('add', 'golden-wins', 1, fair and public.arena_golden_hour(m.played_at))
   ) c(way, name, n, counts)
-  where c.counts and c.n > 0 and c.name ~ '^[a-z0-9-]{1,40}(:[a-z0-9-]{1,40})?$'
+  where c.counts and c.n > 0 and c.name ~ '^[a-z0-9-]{1,40}(:[a-z0-9-]{1,40}){0,2}$'
+  -- How it was won, as the game server saw it (achievements/win-feats.ts):
+  -- over people or a Hard bot.
+  union all select 'add', 'wins-with:' || f.name, 1::bigint
+    from seats, lateral jsonb_array_elements_text(coalesce(seats.v->'feats', '[]'::jsonb)) f(name)
+   where seats.me and mp.won and (fair or (not people and m.summary->>'bot' = 'hard'))
+     and f.name ~ '^[a-z0-9-]{1,40}$'
 $$;
 
 -- Counts one player's finished match. Called once for each row of
@@ -187,6 +272,13 @@ begin
       from met_now w join others o on o.id = w.rival;
     -- Somebody who has left the game since can't be told from a new rival.
     fair = mp.won and (fresh > 0 or foes > known);
+    if fair then
+      update public.arena_match_pairs p set together = p.together + 1
+        from jsonb_array_elements(m.summary->'players') x(v)
+       where p.player_id = mp.player_id and p.rival <> mp.player_id
+         and p.rival = (x.v->>'account')::uuid
+         and coalesce((x.v->>'team')::integer, 0) = mp.team;
+    end if;
   end if;
 
   if people then
@@ -210,6 +302,13 @@ language plpgsql security definer set search_path = '' as $$
 declare m public.arena_matches;
 begin
   select * into m from public.arena_matches where id = new.match_id;
+  -- Two matches saved at once can share players in another order. Each takes
+  -- its turn for all of them first, in one order, so neither waits for the
+  -- other halfway. (A turn ends with the match's own transaction.)
+  perform pg_advisory_xact_lock(t.turn) from (
+    select distinct hashtextextended('achievements:' || (x.v->>'account'), 0) as turn
+      from jsonb_array_elements(m.summary->'players') x(v)
+     where x.v->>'account' is not null order by 1) t;
   perform public.arena_count_match(new, m);
   return new;
 exception when others then
@@ -312,8 +411,12 @@ create or replace function public.arena_player_facts(pid uuid)
 returns table(name text, value bigint)
 language sql stable security definer set search_path = '' as $$
   with raids as materialized (
-    select r.boss, r.result = 'victory' as won, p.character, p.revives, p.pillars
+    select r.id, r.boss, r.result = 'victory' as won, p.character, p.revives, p.pillars
       from public.arena_raid_players p join public.arena_raid_runs r on r.id = p.run_id
+     where p.player_id = pid
+  ), climbs as materialized (
+    select r.id, p.character, r.blessings->pid::text as held
+      from public.arena_spire_players p join public.arena_spire_runs r on r.id = p.run_id
      where p.player_id = pid
   ), party as materialized (
     select w.day, w.boss, w.floor, w.friends from public.arena_party_wins w where w.player_id = pid
@@ -332,6 +435,14 @@ language sql stable security definer set search_path = '' as $$
   union all select 'raid-pillars', sum(pillars) from raids
   union all select 'raid-wins:' || boss, count(*) from raids where won group by boss
   union all select 'raid-wins-as:' || character, count(*) from raids where won group by character
+  union all select 'raid-wins-of:' || boss || ':' || character, count(*)
+    from raids where won group by boss, character
+  union all select 'raid-trick:' || boss, sum(pillars) from raids group by boss
+  union all select 'raid-one-champion', count(*) from raids where won
+    and exists (select 1 from public.arena_raid_players o
+                 where o.run_id = raids.id and o.player_id is distinct from pid)
+    and not exists (select 1 from public.arena_raid_players o
+                     where o.run_id = raids.id and o.character <> raids.character)
   union all select k.name || ':' || w.boss, 1
     from public.arena_raid_earned(pid) e
     join public.arena_raid_rewards w on w.id = e
@@ -346,16 +457,25 @@ language sql stable security definer set search_path = '' as $$
   union all select 'spire-weeks', public.arena_spire_weekly_weeks(pid)
   union all select 'spire-hard-weeks', count(*)
     from public.arena_spire_weekly_marks where player_id = pid
+  union all select 'spire-champions', count(distinct character) from climbs
+  union all select 'blessing:' || b.key, count(*)
+    from climbs, lateral jsonb_each(climbs.held) b where b.value <> '0' group by b.key
+  union all select 'blessing-pair:' || a.key || ':' || b.key, count(*)
+    from climbs, lateral jsonb_each(climbs.held) a, lateral jsonb_each(climbs.held) b
+   where a.key < b.key and a.value <> '0' and b.value <> '0' group by a.key, b.key
   -- the story
   union all select 'story-stages', count(*) from public.arena_story_stages where player_id = pid
   union all select 'story-stars', sum(length(replace(s.stars::integer::bit(8)::text, '0', '')))
     from public.arena_story_stages s where s.player_id = pid
   union all select 'story-encores', count(*)
     from public.arena_story_stages where player_id = pid and encore_at is not null
+  union all select 'story-champions', count(distinct w.champion)
+    from public.arena_story_stages s, unnest(s.won_as) w(champion) where s.player_id = pid
   union all select 'story:' || ref, 1 from public.arena_story_claims where player_id = pid
   -- the Plaza
   union all select 'fish-kinds', count(*) from public.arena_plaza_fish_book where player_id = pid
   union all select 'fish-caught', sum(caught) from public.arena_plaza_fish_book where player_id = pid
+  union all select 'fish-most', max(caught) from public.arena_plaza_fish_book where player_id = pid
   -- Past the day's 30 a new fish enters the book uncounted: it was caught.
   union all select 'fish:' || fish, greatest(caught, 1)
     from public.arena_plaza_fish_book where player_id = pid
@@ -364,12 +484,25 @@ language sql stable security definer set search_path = '' as $$
   union all select 'plaza-gifts', sum(gifts_thrown) from plaza
   union all select 'plaza-thanks', sum(gift_thanks) from plaza
   union all select 'orbs', sum(orbs) from plaza
+  union all select 'lucky-orbs', sum(lucky) from plaza
   union all select 'photo-days', count(*) from plaza where photo > 0
   union all select 'lap-days', count(*) from plaza where lap > 0
   union all select 'goal-days', count(*) from plaza where goal > 0
   union all select 'perfect-catches', count(*) from held where held.name = 'Steady Paws'
   -- with friends
   union all select 'honors', received from public.arena_honor_counts where player_id = pid
+  union all select 'honors-given', count(*) from public.arena_honors where from_player = pid
+  -- the same teammate: counted match wins, raids won and Spire climbs
+  union all select 'wins-with-one', max(w.n) from (
+    select t.mate, sum(t.n) as n from (
+      select rival as mate, together as n from public.arena_match_pairs where player_id = pid
+      union all select o.player_id, count(*) from raids
+        join public.arena_raid_players o on o.run_id = raids.id
+       where raids.won and o.player_id <> pid group by o.player_id
+      union all select o.player_id, count(*) from climbs
+        join public.arena_spire_players o on o.run_id = climbs.id
+       where o.player_id <> pid group by o.player_id) t
+     group by t.mate) w
   union all select 'party-days', count(distinct day) from party
   union all select 'party-friends', max(friends) from party
   union all select 'party-floor', max(floor) from party
@@ -391,6 +524,8 @@ language sql stable security definer set search_path = '' as $$
     from public.arena_coin_ledger where player_id = pid and reason = 'rank-tier' and ref ~ '^[0-9]$'
   union all select 'rank-tier', max(l.tier) - 1
     from held join public.arena_rank_ladder l on l.title_id = held.id
+  union all select 'season-badges', count(*)
+    from public.arena_season_badges where player_id = pid
   union all select 'cup-nights', count(*) from public.arena_cup_results where player_id = pid
   union all select 'cup-podiums', count(*)
     from public.arena_cup_results where player_id = pid and place <= 3
@@ -481,11 +616,11 @@ begin
   return public.arena_achievement_standing(p_player, p_catalogue);
 end; $$;
 
--- Gives titles by name and items by id, pets' looks included. Something the
--- database doesn't have, or no longer gives, is refused.
+-- Gives a claim's titles, and its items that are in the game. Returns the
+-- items that aren't yet: the claim keeps those as owed.
 create or replace function public.arena_achievement_give(pid uuid, p_titles jsonb, p_items jsonb)
-returns void language plpgsql security definer set search_path = '' as $$
-declare thing text;
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare thing text; owed jsonb = '[]'::jsonb;
 begin
   for thing in select jsonb_array_elements_text(p_titles) loop
     if not exists (select 1 from public.arena_titles t where t.name = thing and t.active) then
@@ -495,40 +630,79 @@ begin
     select pid, t.id from public.arena_titles t where t.name = thing on conflict do nothing;
   end loop;
   for thing in select jsonb_array_elements_text(p_items) loop
-    if exists (select 1 from public.arena_pet_skins s where s.id = thing) then
-      insert into public.arena_pet_skins_owned(player_id, skin_id) values (pid, thing)
-      on conflict do nothing;
-    elsif exists (select 1 from public.arena_shop_items i where i.id = thing) then
-      insert into public.arena_owned_items(player_id, item_id) values (pid, thing)
-      on conflict do nothing;
-    else
-      raise exception 'no item %', thing;
-    end if;
+    if not public.arena_achievement_own(pid, thing) then owed = owed || to_jsonb(thing); end if;
   end loop;
+  return owed;
 end; $$;
 
--- Claims refs in the order asked, each once in a player's life:
--- {claims: [{ref, outcome, coins, titles, items}], coins, balance, state}.
+-- The item is the player's from now on; false when the game doesn't have it.
+create or replace function public.arena_achievement_own(pid uuid, p_item text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if exists (select 1 from public.arena_pet_skins s where s.id = p_item) then
+    insert into public.arena_pet_skins_owned(player_id, skin_id) values (pid, p_item)
+    on conflict do nothing;
+  elsif exists (select 1 from public.arena_shop_items i where i.id = p_item) then
+    insert into public.arena_owned_items(player_id, item_id) values (pid, p_item)
+    on conflict do nothing;
+  else
+    return false;
+  end if;
+  return true;
+end; $$;
+
+-- An item's art is in the game now: gives it to everyone whose claim is owed
+-- it, and returns how many. Called by the migration that adds its row, in the
+-- same transaction; safe to call again. The lock waits for claims under way,
+-- and claims after it find the row.
+create or replace function public.arena_achievement_open_item(p_item text)
+returns integer language plpgsql security definer set search_path = '' as $$
+declare k record; players integer = 0;
+begin
+  lock table public.arena_achievement_claims in share row exclusive mode;
+  for k in update public.arena_achievement_claims
+              set owed = owed - p_item, items = items || to_jsonb(p_item)
+            where owed ? p_item returning player_id loop
+    if not public.arena_achievement_own(k.player_id, p_item) then
+      raise exception 'Achievements: % has no row yet', p_item;
+    end if;
+    players = players + 1;
+  end loop;
+  return players;
+end; $$;
+
+-- Claims refs in the order asked (null: everything that waits for the player,
+-- found under the same lock), each once in a player's life:
+-- {claims: [{ref, outcome, coins, titles, items, owed}], coins, balance, state}.
+-- An item that isn't in the game yet is owed: in `owed`, not in `items`.
 -- 'paid' now, 'already' (with what it gave then), 'not-yet', 'unknown' (not
--- in this catalogue) or 'unavailable' (its title or item isn't there: nothing
--- is recorded, so it can be claimed once it is).
+-- in this catalogue) or 'unavailable' (its title isn't there: nothing is
+-- recorded, so it can be claimed once it is).
 create or replace function public.arena_claim_achievements(
   p_player uuid, p_refs text[], p_catalogue jsonb
 ) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   state jsonb; r record; had public.arena_achievement_claims;
+  owes jsonb; recorded boolean;
   outcome text; claims jsonb = '[]'::jsonb; total integer = 0;
   d date = public.arena_today();
 begin
-  if coalesce(cardinality(p_refs), 0) not between 1 and 400 then
+  if p_refs is not null and cardinality(p_refs) not between 1 and 400 then
     raise exception 'Achievements: 1 to 400 refs a claim';
   end if;
+  -- Before any item is looked up: see arena_achievement_open_item.
+  lock table public.arena_achievement_claims in row exclusive mode;
   -- One claim at a time a player: a second one waits here, then finds the
   -- first one's rows.
   perform 1 from public.arena_profiles
     where id = p_player and not suspended for no key update;
   if not found then raise exception 'Login required' using errcode = '42501'; end if;
   state = public.arena_achievement_standing(p_player, p_catalogue);
+  if p_refs is null then
+    select coalesce(array_agg(w.ref), '{}') into p_refs
+      from jsonb_array_elements_text(state->'done') w(ref)
+     where not state->'claimed' ? w.ref;
+  end if;
 
   for r in
     select a.ref, split_part(a.ref, ':', 1) as card, split_part(a.ref, ':', 2) as step,
@@ -549,9 +723,12 @@ begin
     elsif not (state->'done' ? r.ref) then outcome = 'not-yet';
     else
       begin
-        perform public.arena_achievement_give(p_player, r.titles, r.items);
-        insert into public.arena_achievement_claims(player_id, card, step, coins, titles, items)
-        values (p_player, r.card, r.step, r.coins, r.titles, r.items);
+        owes = public.arena_achievement_give(p_player, r.titles, r.items);
+        insert into public.arena_achievement_claims(player_id, card, step, coins, titles, items, owed)
+        values (p_player, r.card, r.step, r.coins, r.titles,
+          (select coalesce(jsonb_agg(i), '[]'::jsonb) from jsonb_array_elements(r.items) i
+            where not owes @> i), owes)
+        returning * into had;
         if r.coins > 0 and not public.arena_grant(p_player, r.coins, 'achievement', r.ref, d) then
           raise exception 'its coins were paid before';
         end if;
@@ -562,10 +739,13 @@ begin
         outcome = 'unavailable';
       end;
     end if;
+    -- Paid now or before: `had` is what the claim's row says it gave.
+    recorded = outcome in ('paid', 'already');
     claims = claims || jsonb_build_object('ref', r.ref, 'outcome', outcome,
-      'coins', case outcome when 'paid' then r.coins when 'already' then had.coins else 0 end,
-      'titles', case outcome when 'paid' then r.titles when 'already' then had.titles else '[]'::jsonb end,
-      'items', case outcome when 'paid' then r.items when 'already' then had.items else '[]'::jsonb end);
+      'coins', case when recorded then had.coins else 0 end,
+      'titles', case when recorded then had.titles else '[]'::jsonb end,
+      'items', case when recorded then had.items else '[]'::jsonb end,
+      'owed', case when recorded then had.owed else '[]'::jsonb end);
     if outcome = 'paid' then
       state = jsonb_set(state, '{claimed}', (state->'claimed') || to_jsonb(r.ref));
     end if;
@@ -587,7 +767,8 @@ revoke all on function
   public.arena_count_after_friend(), public.arena_count_after_rival(),
   public.arena_player_facts(uuid), public.arena_achievement_counts(uuid, jsonb),
   public.arena_achievement_standing(uuid, jsonb),
-  public.arena_achievement_give(uuid, jsonb, jsonb)
+  public.arena_achievement_give(uuid, jsonb, jsonb),
+  public.arena_achievement_own(uuid, text), public.arena_achievement_open_item(text)
   from public, anon, authenticated, service_role;
 revoke all on function
   public.arena_count_deeds(jsonb), public.arena_achievements(uuid, jsonb),
