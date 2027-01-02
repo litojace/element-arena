@@ -1,5 +1,5 @@
 {
-  "ground": {"file":"plaza-ground.webp","w":3300,"h":2300,"places":"48de134e30cb0f9f"},
+  "ground": {"file":"plaza-ground.webp","w":3300,"h":2300,"places":"e04343559fbcb531"},
   "maps": {"264":"plaza-map-264.webp","900":"plaza-map-900.webp"},
   "sprites": {
     "bench": {"file":"plaza-bench.webp","w":92,"h":56,"ax":46,"ay":50,"ink":[4.0,0.0,85.0,56.0]},
