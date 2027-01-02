@@ -64,8 +64,9 @@ const AT_THE_BOX: readonly Actor[] = [
   },
   {
     ...{ id: "voltkit", facing: "up", mood: "happy", mouth: "shut" },
-    // (A little toward us, so that its customer's face is seen past it.)
-    at: { ...HANDS_OVER_FROM, y: HANDS_OVER_FROM.y + 0.06 },
+    // (At the box's front end, so that the box, its customer's face and the
+    //  fire are all seen past it, in its bow too.)
+    at: { ...HANDS_OVER_FROM, y: HANDS_OVER_FROM.y + 0.3 },
     arms: both(FRONT.belly),
   },
 ];
