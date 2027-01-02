@@ -11,6 +11,10 @@ export interface Sharpness {
   /** Whether villagers and sheep are painted for the size they stand at too,
    *  or as they always are (small ones: cast/pet-guest-rig.ts). */
   guests: boolean;
+  /** A part is drawn from this many times the pixels it fills: crisp as it
+   *  turns and stretches, and under the 2 past which a canvas skips pixels
+   *  (shrunk-texture.ts). The finer the canvas, the less it needs. */
+  room: number;
   /** Canvas px a CSS px, at most, for a panel that plays. */
   density: number;
   /** Most pixels the playing panel's canvas has: all are cleared and drawn
@@ -27,15 +31,20 @@ export interface Sharpness {
 export const COMIC_SHARPNESS: Sharpness = {
   zoom: 6,
   guests: false,
+  room: 1.7,
   density: 2,
   pixels: 2_000_000,
 };
 
 /** A film, the whole screen big: every pixel of a 3× phone (about 3.3
- *  million). Not on Low graphics, which has a comic's. */
+ *  million). Not on Low graphics, which has a comic's. Its parts come from 1.2
+ *  times what they fill: from 1.7 two figures seen close were 12 million
+ *  pixels to read a frame, 74 ms of script with the CPU slowed 4×; from 1.2
+ *  it is 4 ms, and they look the same. */
 export const FILM_SHARPNESS: Sharpness = {
   zoom: 12,
   guests: true,
+  room: 1.2,
   density: 3,
   pixels: 3_600_000,
 };

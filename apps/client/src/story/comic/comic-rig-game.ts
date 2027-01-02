@@ -421,7 +421,7 @@ export class ComicRigGame {
       for (const part of c.rig.parts ?? []) {
         if (only && !only.has(part.key)) continue;
         const scale = this.scaleOf(c, p.height) * this.density;
-        const share = partShare(scale, part.painted);
+        const share = partShare(scale, part.painted, this.sharpness.room);
         // Two figures of one look in a panel share its art: the bigger's.
         if (share > (shares.get(part.key)?.share ?? 0))
           shares.set(part.key, { share, part });

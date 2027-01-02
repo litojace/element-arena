@@ -211,17 +211,13 @@ const HELD: readonly AnimationState[] = [
   "run",
 ];
 
-/** A part is drawn from this many times the pixels it fills: crisp as it
- *  turns and stretches, and under the 2 past which a canvas skips pixels
- *  (shrunk-texture.ts). */
-const PART_ROOM = 1.7;
-
 /**
  * How much of its size a texture painted at `painted` px a rig unit is
- * drawn from, for a figure `scale` canvas px a rig unit.
+ * drawn from, for a figure `scale` canvas px a rig unit (`room`:
+ * sharpness.ts).
  */
-export const partShare = (scale: number, painted: number) =>
-  Math.min(1, (scale * PART_ROOM) / painted);
+export const partShare = (scale: number, painted: number, room: number) =>
+  Math.min(1, (scale * room) / painted);
 
 /** A box round the rig's anchor (the point render() was given), rig units. */
 export interface PoseBox {
