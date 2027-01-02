@@ -209,7 +209,13 @@ const sashClasp = (k: Kit, t: Tones, x: number, rx: number) =>
     rx < 5 ? 152.6 : 157.4,
     rx,
     5,
-    metal(k, "clasp", [x - rx, 152, x + rx, 162], "#f3c15a", t.p.dark),
+    metal(
+      k,
+      "clasp",
+      [x - Math.min(rx, 5), 152, x + Math.min(rx, 5), 162],
+      "#f3c15a",
+      t.p.dark,
+    ),
     ' stroke-width="1.7"',
   );
 const sash = (k: Kit, t: Tones, dir: RedesignView) => {
