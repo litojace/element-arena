@@ -35,6 +35,8 @@ export interface BentCopy {
   h: number;
 }
 let sheet: HTMLCanvasElement | undefined;
+/** How much of the sheet the last copy may have painted (pixels). */
+let covered = { wide: 0, h: 0 };
 
 /** `cut` with its top leaning `lean` over (radians). `mirrored`: turned over
  *  first. Undefined if the browser gives no more canvases: then it is drawn
@@ -59,9 +61,11 @@ export function bentCopy(
   const g = sheet.getContext("2d");
   if (!g) return undefined;
   g.setTransform(1, 0, 0, 1, 0, 0);
-  // (And one pixel past it: the browser blends that in along the copy's edge,
-  // and a bigger tail before this one would show there as a thin line.)
-  g.clearRect(0, 0, wide + 1, h + 1);
+  // (All of the last tail, and the soft edge past it: where the copy is then
+  // drawn smaller, the browser blends in several pixels from beyond its edge,
+  // and what a bigger tail left there would show as a thin line.)
+  g.clearRect(0, 0, covered.wide + 1, covered.h + 1);
+  covered = { wide, h };
   const strips = Math.min(STRIPS, Math.ceil(h / ROWS));
   let top = 0;
   for (let i = 1; i <= strips; i++) {
