@@ -160,7 +160,8 @@ describe("spireZoneTheme", () => {
   it("zone 4's painting is exactly what it was (recipe recorded before zone 5)", () => {
     const log = paintZone(4, [31, 32, 35, 39]);
     paintDreamSummitGrade(recordingContext(log));
-    expect(fingerprint(log)).toBe("43802:9663b940");
+    // (Renewed for the number's deeper groove; nothing else changed.)
+    expect(fingerprint(log)).toBe("43802:93b795d4");
   });
   // A results picture shows the floor's far edge: the ends of a water channel
   // and of a copper trace were cut there into a stray bar and rings.
@@ -462,7 +463,8 @@ describe("spireZoneTheme", () => {
   it("zone 5's painting is exactly what it was (recipe recorded before zone 6)", () => {
     const log = paintZone(5, [41, 42, 45, 49]);
     paintRadiantSummitGrade(recordingContext(log));
-    expect(fingerprint(log)).toBe("46514:3cbab52c");
+    // (Renewed for the number's deeper groove; nothing else changed.)
+    expect(fingerprint(log)).toBe("46514:345ee9a0");
   });
   it("zone 6 is dusky basalt with fire-opal crystal, an ember-gold inlay and a volcanic dusk sky", () => {
     const six = spireZoneTheme(6);

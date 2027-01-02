@@ -6,18 +6,14 @@
 import { PROMENADE_BOXES } from "../promenade-places";
 import { FRAME } from "../vale-frame";
 import {
-  blob,
-  clamp01,
-  css,
-  fbm,
-  hash01,
-  ink,
-  mix,
-  texture,
-  tone,
-  trace,
-  type Ctx,
-  type RGB,
+blob,
+clamp01,
+fbm,
+mix,
+texture,
+tone,
+type Ctx,
+type RGB,
 } from "./brush";
 import { PROM } from "./promenade-palette";
 import { TAU } from "./promenade-props";
@@ -134,64 +130,4 @@ export function highLight(c: Ctx) {
   c.arc(m, m, 5.5, 0, TAU);
   c.fillStyle = "#fffdf0";
   c.fill();
-}
-
-export const ROOF = { foot: 640, ridge: 432, rib: 150, lean: 62 } as const;
-/** A point on the long roof's near side: along it, and up its curve (0–1). */
-const onRoof = (x: number, t: number): [number, number] => [
-  x + ROOF.lean * Math.sin((Math.PI / 2) * t),
-  ROOF.foot - (ROOF.foot - ROOF.ridge) * Math.sin((Math.PI / 2) * t) ** 0.86,
-];
-const COURSES = [0, 0.2, 0.42, 0.66, 1] as const;
-
-/** The Promenade's glass vault from outside, running across the picture. */
-export function longRoof(c: Ctx, glow: (panes: [number, number][][]) => void) {
-  const panes: [number, number][][] = [];
-  for (let x = -ROOF.rib * 1.5, i = 0; x < FRAME.w + 20; x += ROOF.rib, i++)
-    for (let k = 0; k < COURSES.length - 1; k++) {
-      const pane = [
-        onRoof(x, COURSES[k]),
-        onRoof(x + ROOF.rib, COURSES[k]),
-        onRoof(x + ROOF.rib, COURSES[k + 1]),
-        onRoof(x, COURSES[k + 1]),
-      ];
-      panes.push(pane);
-      trace(c, pane);
-      c.fillStyle = css(
-        mix(PROM.glassDeep, PROM.glass, 0.25 + hash01(i, k + 3) * 0.4),
-      );
-      c.fill();
-    }
-  glow(panes);
-  for (let x = -ROOF.rib * 1.5; x < FRAME.w + 20; x += ROOF.rib) {
-    const wide = 11;
-    const side = (off: number) =>
-      COURSES.flatMap((t, i) => {
-        const next = COURSES[i + 1];
-        return next === undefined
-          ? [onRoof(x + off, t)]
-          : [onRoof(x + off, t), onRoof(x + off, (t + next) / 2)];
-      });
-    trace(c, [...side(-wide / 2), ...side(wide / 2).reverse()]);
-    c.fillStyle = css(PROM.gold);
-    c.fill();
-    ink(c, 1.5, 0.7);
-  }
-  for (const t of COURSES) {
-    const [, y] = onRoof(0, t);
-    const thick = t === 1 ? 16 : t === 0 ? 20 : 6;
-    c.beginPath();
-    c.rect(-10, y - thick / 2, FRAME.w + 20, thick);
-    c.fillStyle = css(t === 0 ? PROM.marble : PROM.gold);
-    c.fill();
-    ink(c, 1.6, 0.7);
-  }
-  // A crest of small gilt suns along the ridge.
-  for (let x = -40; x < FRAME.w; x += ROOF.rib) {
-    c.beginPath();
-    c.arc(x, ROOF.ridge - 17, 9, 0, TAU);
-    c.fillStyle = css(PROM.goldLit);
-    c.fill();
-    ink(c, 1.6, 0.75);
-  }
 }
