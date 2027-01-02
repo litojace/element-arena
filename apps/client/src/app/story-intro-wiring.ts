@@ -10,6 +10,7 @@ import { refreshLobby } from "../lobby/hub";
 import { openStoryFromLobby } from "../lobby/menu";
 import { noteStoryVisit, premiereDue } from "../story/intro/my-moment";
 import type { ComicAudio } from "../story/comic/comic-sounds";
+import { PANEL_EVENT } from "../ui/hub-panel";
 import { onMyStory, onStoryVisit } from "../story/my-story";
 import { accountsUI } from "./app-state";
 import { lobbyFree } from "./lobby-free";
@@ -50,7 +51,11 @@ export function maybeShowPremiere(): boolean {
     .catch((error: unknown) =>
       console.error("story premiere: could not play", error),
     )
-    .finally(() => (premiere = "none"));
+    .finally(() => (premiere = "none"))
+    .then((choice) => {
+      // Back on the Lobby: today's gift or a thank-you waited behind it.
+      if (choice === "back") document.dispatchEvent(new Event(PANEL_EVENT));
+    });
   return true;
 }
 
@@ -92,9 +97,12 @@ async function playPremiere() {
   const note = premiereDue();
   // Kept before it shows: what can't be remembered would come every time.
   // (Put off: they said Later while it was being made.)
-  if (isPutOff() || !note || !lobbyFree() || !film.fits() || !note())
-    return film.close();
+  if (isPutOff() || !note || !lobbyFree() || !film.fits() || !note()) {
+    film.close();
+    return undefined;
+  }
   premiere = "up";
   const choice = await film.show();
   if (choice === "start") openStoryFromLobby(STORY_CHAPTERS[0].stages[0].id);
+  return choice;
 }

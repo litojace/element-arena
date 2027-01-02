@@ -9,6 +9,7 @@ const game = vi.hoisted(() => ({
   scene: "lobby",
   fighter: "voltkit",
   story: undefined as (() => void) | undefined,
+  told: [] as string[],
   made: [] as { star: string; shown: boolean; closed: boolean }[],
 }));
 vi.mock("../../apps/client/src/lobby/hub", () => ({
@@ -69,7 +70,11 @@ vi.mock("../../apps/client/src/story/premiere/premiere", () => ({
     };
   },
 }));
-vi.stubGlobal("document", { querySelector: () => null });
+vi.stubGlobal("document", {
+  querySelector: () => null,
+  dispatchEvent: (event: Event) => game.told.push(event.type),
+});
+import { PANEL_EVENT } from "../../apps/client/src/ui/hub-panel";
 import { FEATURE_UNLOCKS } from "../../apps/client/src/feature-unlocks";
 import {
   bindStoryIntro,
@@ -87,6 +92,7 @@ beforeEach(() => {
   game.account = `player-${++players}`;
   Object.assign(game, { due: true, scene: "lobby", fighter: "voltkit" });
   game.made = [];
+  game.told = [];
   bindStoryIntro({ audio: {} as never });
 });
 
@@ -141,6 +147,12 @@ describe("the premiere comes up", () => {
     maybeShowPremiere();
     await settled();
     expect(game.made).toMatchObject([{ shown: true }]);
+  });
+  it("and tells the Lobby as it closes, for what waited behind it", async () => {
+    maybeShowPremiere();
+    expect(game.told).toEqual([]);
+    await settled();
+    expect(game.told).toEqual([PANEL_EVENT]);
   });
   it("from level 7", () => {
     // (That below it nothing is due: story-told.test.ts.)
