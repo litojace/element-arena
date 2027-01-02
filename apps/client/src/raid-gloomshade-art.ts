@@ -56,6 +56,7 @@ import {
   smokePuffs,
   snuffBlend,
   yardPieces,
+  type YardStone,
 } from "./raid-yard-pieces";
 import { keeperHolding } from "./story/keeper-phase";
 import { drawStoryLantern } from "./story/keepers/inkpurr-lantern-art";
@@ -222,7 +223,7 @@ export function drawLanternYard(
   // Chapter 3's Keeper stage: the empty posts, and the lantern to carry.
   if (r.story && g.scene?.sys?.isActive?.()) {
     const reach = lanternRadius(r.trait);
-    const yard = { atlas: yardAtlas(g.scene, reach), reach, low };
+    const yard = { atlas: yardAtlas(g.scene, r), reach, low };
     drawStoryLantern(g, state, reduced, clock, yard, at, drawnAt);
   }
   // Curses: ink wisps circle the raider, one per stack; Haunted glows.
@@ -283,16 +284,24 @@ interface YardMemory {
 }
 const yards = new WeakMap<G, YardMemory>();
 
-/** The yard's atlas for a light reach (drawn once per look). */
-const yardAtlasKey = (reach: number) => `yard-atlas-${reach}`;
-export function yardAtlas(scene: Phaser.Scene, reach: number) {
-  for (const other of [GLOOMSHADE.lightRadius, GLOOMSHADE.moonlitLightRadius])
-    if (other !== reach) dropAtlas(scene, yardAtlasKey(other));
-  return pieceAtlas(scene, yardAtlasKey(reach), () => yardPieces(reach));
-}
-/** Draw the yard's atlas now (when the arena scene is created). */
-export function prewarmYard(scene: Phaser.Scene, trait?: string) {
-  yardAtlas(scene, lanternRadius(trait ?? ""));
+/** Floor 30 of the Spire paints the yard violet (courts/violet-yard.ts). */
+const stoneOf = (raid: { spire?: unknown }): YardStone =>
+  raid.spire ? "violet" : "slate";
+/** The yard's atlas for a light reach on its stone (drawn once per look). */
+const yardAtlasKey = (reach: number, stone: YardStone) =>
+  `yard-atlas-${reach}${stone === "violet" ? "-violet" : ""}`;
+export function yardAtlas(
+  scene: Phaser.Scene,
+  raid: { trait?: string; spire?: unknown },
+) {
+  const reach = lanternRadius(raid.trait ?? ""),
+    stone = stoneOf(raid),
+    key = yardAtlasKey(reach, stone);
+  for (const r of [GLOOMSHADE.lightRadius, GLOOMSHADE.moonlitLightRadius])
+    for (const other of ["slate", "violet"] as const)
+      if (yardAtlasKey(r, other) !== key)
+        dropAtlas(scene, yardAtlasKey(r, other));
+  return pieceAtlas(scene, key, () => yardPieces(reach, undefined, stone));
 }
 
 /**
@@ -318,7 +327,7 @@ function paintYard(
   const layers = lanterns.map((_, i) => layer(i));
   if (!floor) return;
   const reach = lanternRadius(r.trait);
-  const A = yardAtlas(g.scene, reach);
+  const A = yardAtlas(g.scene, r);
   const fx = fxFor(g.scene);
   // Low quality: no mist or halos, fewer sparks.
   const low = fx.density < 0.5;

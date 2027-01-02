@@ -155,7 +155,7 @@ describe("spireZoneTheme", () => {
   it("zone 3's painting is exactly what it was (recipe recorded with its violet summit)", () => {
     const log = paintZone(3, [21, 22, 25, 29]);
     paintLanternSummitGrade(recordingContext(log));
-    expect(fingerprint(log)).toBe("54419:a0185e77");
+    expect(fingerprint(log)).toBe("59105:fac40cb5");
   });
   it("zone 4's painting is exactly what it was (recipe recorded before zone 5)", () => {
     const log = paintZone(4, [31, 32, 35, 39]);
@@ -1196,12 +1196,14 @@ describe("summit courts", () => {
   it("the yard's summit grade is a soft violet midnight that keeps the middle lit and bakes no lantern light", () => {
     const log: string[] = [];
     paintLanternSummitGrade(recordingContext(log));
-    const multiply = log.indexOf("globalCompositeOperation=multiply");
-    expect(multiply).toBeGreaterThanOrEqual(0);
-    const fill = lum(log[multiply + 1].replace("fillStyle=", ""));
-    // Violet, and lighter than the lagoon's (the yard is dark already).
-    expect(fill.b).toBeGreaterThan(fill.g + 20);
-    expect(fill.l).toBeGreaterThan(190);
+    // The violet recolors the yard and leaves its light as it is: a dark
+    // wash over an already dark yard made the floor flat and gray.
+    const recolor = log.indexOf("globalCompositeOperation=color");
+    expect(recolor).toBeGreaterThanOrEqual(0);
+    const [r, g, blue] = log[recolor + 1].match(/\d+/g)!.map(Number);
+    expect(blue).toBeGreaterThan(r + 40);
+    expect(r).toBeGreaterThan(g);
+    expect(log).not.toContain("globalCompositeOperation=multiply");
     // The edge's night starts half way out (the lanterns' pools stay clear).
     const vignette = log.find((l) => /^Radial\d+\(800,450,450,/.test(l));
     expect(vignette).toBeDefined();

@@ -38,8 +38,9 @@ function seam(
       ] as const;
     });
   for (const [shift, width, color] of [
-    [2.5, 2, "rgba(190,178,236,0.16)"],
-    [0, 4, "rgba(22,14,52,0.4)"],
+    [1, 15, "rgba(20,12,48,0.16)"],
+    [4, 2.5, "rgba(190,178,240,0.28)"],
+    [0, 6, "rgba(18,10,44,0.58)"],
   ] as const) {
     c.strokeStyle = color;
     c.lineWidth = width;
@@ -48,6 +49,27 @@ function seam(
       if (i) c.lineTo(px + shift, py + shift);
       else c.moveTo(px + shift, py + shift);
     c.stroke();
+  }
+}
+
+/** Moss where the slabs meet, in small round tufts lit from above. */
+function moss(c: Ctx, rnd: () => number, x: number, y: number) {
+  const across = rnd() < 0.5;
+  for (let i = 0; i < 16; i++) {
+    const out = (rnd() - 0.5) * 64,
+      off = (rnd() - 0.5) * 9,
+      px = x + (across ? out : off),
+      py = y + (across ? off : out),
+      r = 2 + rnd() * 3.4;
+    for (const [lift, size, color] of [
+      [0, r, "rgba(34,46,62,0.6)"],
+      [1.2, r * 0.62, "rgba(104,134,126,0.55)"],
+    ] as const) {
+      c.fillStyle = color;
+      c.beginPath();
+      c.arc(px, py - lift, size, 0, Math.PI * 2);
+      c.fill();
+    }
   }
 }
 
@@ -66,6 +88,12 @@ function wear(c: Ctx) {
     c.fillStyle = g;
     c.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
+  // Each slab a tone of its own, only ever darker: who stands on it still shows.
+  for (let x = 0; x < W; x += SLAB.wide)
+    for (let y = 0; y < H; y += SLAB.tall) {
+      c.fillStyle = `rgba(20,12,52,${0.28 * rnd()})`;
+      c.fillRect(x, y, SLAB.wide, SLAB.tall);
+    }
   for (let x = 0; x <= W; x += SLAB.wide)
     for (let y = 0; y <= H; y += SLAB.tall) {
       if (x < W) seam(c, rnd, [x, y], [SLAB.wide, 0]);
@@ -82,7 +110,7 @@ function wear(c: Ctx) {
         c.lineTo(x + right * size * 0.55, y + down * size * 0.4);
         c.lineTo(x, y + down * size * 0.9);
         c.fill();
-      }
+      } else moss(c, rnd, x, y);
     }
   for (let i = 0; i < 5200; i++) {
     c.fillStyle =
@@ -95,9 +123,6 @@ function wear(c: Ctx) {
 export function violetNight(c: Ctx) {
   c.globalCompositeOperation = "color";
   c.fillStyle = "rgba(100,84,166,0.74)";
-  c.fillRect(0, 0, W, H);
-  c.globalCompositeOperation = "multiply";
-  c.fillStyle = "#d9d1f0";
   c.fillRect(0, 0, W, H);
   wear(c);
 }
