@@ -51,11 +51,34 @@ interface SkyFrame {
   opacity: number;
 }
 
-/** Notes every frame from the page's start in `__skies`. */
+/** How the curtain went: when its fade began, which, and when it was gone. */
+interface Lift {
+  fade: string;
+  leftAt: number;
+  goneAt: number;
+}
+
+/** Notes every frame from the page's start in `__skies`, the lift in
+ *  `__lift`. */
 function watchSkies(page: Page) {
   return page.addInitScript(() => {
     const w = window as any;
     w.__skies = [];
+    w.__lift = {};
+    new MutationObserver(() => {
+      const curtain = document.querySelector("#server-startup");
+      if (curtain?.classList.contains("is-leaving") && !w.__lift.leftAt) {
+        const style = getComputedStyle(curtain);
+        w.__lift.leftAt = performance.now();
+        w.__lift.fade = `${style.transitionDuration} after ${style.transitionDelay}`;
+      }
+      if (!curtain && w.__lift.leftAt) w.__lift.goneAt ??= performance.now();
+    }).observe(document, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["class"],
+    });
     const drawn = (selector: string) => {
       const el = document.querySelector(selector);
       return !!el?.checkVisibility({ visibilityProperty: true });
@@ -108,10 +131,12 @@ for (const healthMs of [0, 2500])
       (f) => Number(f.boot) + Number(f.curtain) + Number(f.ship) > 1,
     );
     expect(twice.filter((f) => !f.leaving)).toEqual([]);
-    // The curtain fades away over the ship, however late the server was.
-    expect(
-      frames.some((f) => f.leaving && f.opacity > 0 && f.opacity < 1),
-    ).toBe(true);
+    // The curtain fades away over the ship, however late the server was, and
+    // is on the page until it has (its own times: a busy page may draw no
+    // frame of it).
+    const lift = (await page.evaluate(() => (window as any).__lift)) as Lift;
+    expect(lift.fade).toBe("0.45s after 0.15s");
+    expect(lift.goneAt - lift.leftAt).toBeGreaterThanOrEqual(600);
     // Its name is gone before the ship's, in another place, shows through.
     expect(
       frames.filter((f) => f.leaving && f.opacity < 0.99 && f.name > 0.02),
