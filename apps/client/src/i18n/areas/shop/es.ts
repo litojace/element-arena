@@ -1,8 +1,10 @@
 /** Spanish: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { shop } from "./en";
+import achievementWords from "./achievements-es";
 
 const lines: Lines<typeof shop> = {
+  ...achievementWords,
   "shop.bundle.lookSet": "Set {collection}",
   "shop.bundle.skinSet": "Skins {collection}",
   "shop.preview.kind.skin": "Skin",

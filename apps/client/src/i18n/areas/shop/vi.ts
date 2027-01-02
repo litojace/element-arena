@@ -1,8 +1,10 @@
 /** Vietnamese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { shop } from "./en";
+import achievementWords from "./achievements-vi";
 
 const lines: Lines<typeof shop> = {
+  ...achievementWords,
   "shop.bundle.lookSet": "Bộ {collection}",
   "shop.bundle.skinSet": "Skin {collection}",
   "shop.preview.kind.skin": "Skin",

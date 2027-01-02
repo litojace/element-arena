@@ -1,0 +1,110 @@
+/**
+ * What achievements give, a part of the shop area: a name and a description
+ * of each thing to wear (packages/shared/src/achievements/look-items.ts), then
+ * the titles (titles.ts there).
+ */
+export const achievementWords = {
+  "shop.reward.trophy-shelf-frame": "Trophy Shelf frame",
+  "shop.reward.trophy-shelf-frame.text":
+    "A round oak window over a plank shelf, with a cup, a star and a medal already on it. Room for more. Earn 30 medals and it's yours",
+  "shop.reward.winners-podium-entrance": "Winners' Podium",
+  "shop.reward.winners-podium-entrance.text":
+    "Three steps roll up out of the floor and you're already standing on the top one. The match hasn't even started. Earn 85 medals and it's yours",
+  "shop.reward.champions-belt-aura": "Champion's Belt aura",
+  "shop.reward.champions-belt-aura.text":
+    "A champion's belt lies round your feet, gold plates and all. Too big to wear, too good to put away. Earn 150 medals and it's yours",
+  "shop.reward.museum-piece-frame": "Museum Piece frame",
+  "shop.reward.museum-piece-frame.text":
+    "A carved gold frame, a velvet mat and a little lamp on, just for you. Please don't touch the art. Earn 180 medals and it's yours",
+  "shop.reward.hall-of-fame-victory": "Hall of Fame",
+  "shop.reward.hall-of-fame-victory.text":
+    "Curtains part on a gold statue of the champion you just won with. Yes, it's bigger than you. Yes, it's you. Earn 205 medals, reach the Spire's summit, beat all 7 bosses solo, and it's yours",
+  "shop.reward.packed-bag-frame": "Packed Bag frame",
+  "shop.reward.packed-bag-frame.text":
+    "Blanket rolled, water in, map in the side pocket. Your picture goes in the big one. Finish every First steps achievement and it's yours",
+  "shop.reward.undisputed-frame": "Ringside frame",
+  "shop.reward.undisputed-frame.text":
+    "Three ropes, four padded corners and the gloves hung up, because who's left to fight? Ding ding. Finish every Battle achievement and it's yours",
+  "shop.reward.eight-courts-frame": "Eight Courts frame",
+  "shop.reward.eight-courts-frame.text":
+    "A tiny planet with all eight courts on it, bamboo to neon. You've made a mess on every one. Finish every Courts achievement and it's yours",
+  "shop.reward.whole-crew-frame": "Whole Crew frame",
+  "shop.reward.whole-crew-frame.text":
+    "All eighteen champions squeezed round your picture. Nobody wanted to miss the photo. Finish every Champions achievement and it's yours",
+  "shop.reward.seven-bosses-frame": "Seven Bosses frame",
+  "shop.reward.seven-bosses-frame.text":
+    "Seven gold shields, one for every boss you've bonked, and two swords to hang them on. Finish every Raids achievement and it's yours",
+  "shop.reward.above-the-clouds-frame": "Cloud Nine frame",
+  "shop.reward.above-the-clouds-frame.text":
+    "The sun comes up behind nine fluffy clouds, and the Spire just barely pokes through. Great view, no stairs left. Finish every Spire achievement and it's yours",
+  "shop.reward.storybook-frame": "Storybook frame",
+  "shop.reward.storybook-frame.text":
+    "An open book with every chapter flying out of it, one panel each. You know how it ends. Finish every Story achievement and it's yours",
+  "shop.reward.plaza-mayor-frame": "Mayor's Chain frame",
+  "shop.reward.plaza-mayor-frame.text":
+    "A gold chain of office, the key to the Plaza and a top hat. Your first law: more ducks. Finish every Plaza achievement and it's yours",
+  "shop.reward.heart-of-the-party-frame": "Party Time frame",
+  "shop.reward.heart-of-the-party-frame.text":
+    "Balloons up, poppers popped, crepe paper everywhere. It's not a party till you show up. Finish every Friends achievement and it's yours",
+  "shop.title.shelf-starter": "Shelf Starter",
+  "shop.title.medal-magnet": "Medal Magnet",
+  "shop.title.overachiever": "Overachiever",
+  "shop.title.main-character": "Main Character",
+  "shop.title.nothing-left-to-prove": "Nothing Left to Prove",
+  "shop.title.part-of-the-furniture": "Part of the Furniture",
+  "shop.title.title-deed": "Title Deed",
+  "shop.title.four-seasons": "Four Seasons",
+  "shop.title.walk-it-off": "Walk It Off",
+  "shop.title.by-a-whisker": "By a Whisker",
+  "shop.title.saving-it-for-later": "Saving It for Later",
+  "shop.title.can-t-sit-still": "Can't Sit Still",
+  "shop.title.walking-outlet": "Walking Outlet",
+  "shop.title.extra-crispy": "Extra Crispy",
+  "shop.title.splash-zone": "Splash Zone",
+  "shop.title.glass-act": "Glass Act",
+  "shop.title.mood-lighting": "Mood Lighting",
+  "shop.title.quiet-please": "Quiet, Please",
+  "shop.title.shell-shocker": "Shell Shocker",
+  "shop.title.spooky-on-purpose": "Spooky on Purpose",
+  "shop.title.clingy-by-nature": "Clingy by Nature",
+  "shop.title.chestnut-chef": "Chestnut Chef",
+  "shop.title.ice-to-meet-you": "Ice to Meet You",
+  "shop.title.straight-to-the-point": "Straight to the Point",
+  "shop.title.freshly-squeezed": "Freshly Squeezed",
+  "shop.title.mochi-menace": "Mochi Menace",
+  "shop.title.right-back-at-you": "Right Back at You",
+  "shop.title.sign-here": "Sign Here",
+  "shop.title.tongue-tied": "Tongue-Tied",
+  "shop.title.fashionably-late": "Fashionably Late",
+  "shop.title.court-hopper": "Court Hopper",
+  "shop.title.last-one-standing": "Last One Standing",
+  "shop.title.random-is-my-main": "Random Is My Main",
+  "shop.title.golden-hour-glow": "Golden Hour Glow",
+  "shop.title.up-you-get": "Up You Get",
+  "shop.title.blessed-and-stressed": "Blessed and Stressed",
+  "shop.title.glutton-for-floors": "Glutton for Floors",
+  "shop.title.scenic-route": "Scenic Route",
+  "shop.title.one-more-time": "One More Time",
+  "shop.title.everybody-s-bestie": "Everybody's Bestie",
+  "shop.title.say-cheese": "Say Cheese",
+  "shop.title.goal-machine": "Goal Machine",
+  "shop.title.zoomies": "Zoomies",
+  "shop.title.shiny-thing-spotter": "Shiny Thing Spotter",
+  "shop.title.box-buddy": "Box Buddy",
+  "shop.title.early-bird": "Early Bird",
+  "shop.title.thank-you-machine": "Thank-You Machine",
+  "shop.title.salt": "Salt",
+  "shop.title.pepper": "Pepper",
+  "shop.title.ready-for-anything": "Ready for Anything",
+  "shop.title.undisputed": "Undisputed",
+  "shop.title.home-everywhere": "Home Everywhere",
+  "shop.title.the-whole-crew": "The Whole Crew",
+  "shop.title.the-bosses-boss": "The Bosses' Boss",
+  "shop.title.above-the-clouds": "Above the Clouds",
+  "shop.title.knows-it-by-heart": "Knows It by Heart",
+  "shop.title.mayor-of-the-plaza": "Mayor of the Plaza",
+  "shop.title.heart-of-the-party": "Heart of the Party",
+  "shop.title.running-out-of-shelf": "Running Out of Shelf",
+  "shop.title.certified-show-off": "Certified Show-Off",
+  "shop.title.museum-piece": "Museum Piece",
+};

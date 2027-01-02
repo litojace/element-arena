@@ -850,6 +850,10 @@ export function installAccountRoutes(
     AnnouncementPush,
     "available" | "reach" | "send"
   > | null = null,
+  /** Medals waiting to be claimed (achievements/); undefined: not known. */
+  achievementsWaiting: (
+    accountId: string,
+  ) => Promise<number | undefined> = async () => undefined,
 ) {
   // Who may ask how often: limits/api-limits.ts.
   const limits: ApiLimits = (app.locals.apiLimits ??= new ApiLimits());
@@ -1392,9 +1396,16 @@ export function installAccountRoutes(
   logPriceStart(log);
   app.get(
     "/api/economy",
-    route(false, async (_req, res, token) => {
+    route(false, async (_req, res, token, account) => {
       res.setHeader("Cache-Control", "no-store");
-      res.json(withPriceStart(await provider.rpc(token, "arena_economy", {})));
+      const [economy, waiting] = await Promise.all([
+        provider.rpc(token, "arena_economy", {}),
+        achievementsWaiting(account.id),
+      ]);
+      res.json({
+        ...withPriceStart(economy),
+        ...(waiting === undefined ? {} : { achievementsWaiting: waiting }),
+      });
     }),
   );
   app.post(

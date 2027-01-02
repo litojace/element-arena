@@ -1,8 +1,10 @@
 /** Simplified Chinese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { shop } from "./en";
+import achievementWords from "./achievements-zh-Hans";
 
 const lines: Lines<typeof shop> = {
+  ...achievementWords,
   "shop.bundle.lookSet": "{collection}套装",
   "shop.bundle.skinSet": "{collection}皮肤",
   "shop.preview.kind.skin": "皮肤",

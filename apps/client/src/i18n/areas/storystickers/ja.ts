@@ -45,6 +45,10 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.finale-hug": "CragmuffとFawnfare：ぎゅーっ",
   "storystickers.face.finale-hic": "Fawnfare：ひっく",
   "storystickers.face.finale-bump": "Fawnfare：かかってこい",
+  "storystickers.face.medal-smug": "金メダル：知ってる",
+  "storystickers.face.medal-tears": "鉄のメダル：泣いてないし",
+  "storystickers.face.medal-wow": "星のメダル：わあ！",
+  "storystickers.face.medal-tried": "木のメダル：がんばったんだけどね",
   "storystickers.pack.stickers-c1": "もこもこステッカー",
   "storystickers.pack.stickers-c1.text":
     "第1章のコミックから4つの顔。チャット、バトル、プラザで使える。「フン」は無料サービス",
@@ -69,5 +73,8 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.pack.stickers-finale": "高音ステッカー",
   "storystickers.pack.stickers-finale.text":
     "最終章のコミックから4つの顔。チャット、バトル、プラザで使える。誰かはもう知ってるよね。ネタバレ禁止",
+  "storystickers.pack.stickers-medal-moods": "メダルのきもち",
+  "storystickers.pack.stickers-medal-moods.text":
+    "言いたいことがいっぱいの4つのメダル。チャット、バトル、プラザで使える。木の子もがんばったよ。メダル55個でもらえるよ",
 };
 export default lines;

@@ -1,0 +1,313 @@
+/* The titles' two drafts (titles.ts). Sizes are in em, so a title keeps its
+   place's size: 11 px on a nameplate, 12 in a line, larger on the Profile. */
+:root[data-ui="poster"] .title-tag[data-dressed] {
+  font-size: 1em;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0;
+  max-width: none;
+  min-height: 0;
+  overflow: visible;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+:root[data-ui="poster"] .title-tag[data-dressed] > span.tt-mid {
+  position: relative;
+  display: inline-grid;
+  overflow: visible;
+  background: none;
+  animation: none;
+  -webkit-text-fill-color: currentColor;
+}
+.tt-mid > * {
+  grid-area: 1 / 1;
+  font-weight: 900;
+}
+.tt-end {
+  flex: none;
+  overflow: visible;
+}
+.tt-words {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-repeat: no-repeat;
+}
+/* The cast: the same words under them, an ink rim and the letters' depth. */
+.tt-cast {
+  color: var(--ink);
+  -webkit-text-stroke: 0.26em var(--ink);
+  paint-order: stroke fill;
+}
+.tt-mid > .tt-crest {
+  grid-area: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ── 1: cast letters ── */
+[data-dressed="1"] .tt-words {
+  letter-spacing: inherit;
+}
+[data-dressed="1"] .tt-end {
+  height: 1.75em;
+  width: auto;
+}
+[data-dressed="1"] .tt-end.is-left {
+  margin-right: 0.32em;
+}
+[data-dressed="1"] .tt-end.is-right {
+  margin-left: 0.32em;
+}
+[data-dressed="1"][data-tier="common"] .tt-words {
+  -webkit-text-fill-color: var(--title);
+}
+/* Blue steel: a bright upper bevel, a dark seam, a lit lower half. */
+[data-dressed="1"][data-tier="rare"] .tt-words {
+  background-image: linear-gradient(
+    180deg,
+    #fff 18%,
+    #a9d6ff 46%,
+    #2f80d8 52%,
+    #86c4ff 84%
+  );
+}
+[data-dressed="1"][data-tier="rare"] .tt-cast {
+  text-shadow: 0 0.13em 0 #16477f;
+}
+/* Violet enamel under a silver lip. */
+[data-dressed="1"][data-tier="epic"] {
+  font-size: 1.04em;
+}
+[data-dressed="1"][data-tier="epic"] .tt-words {
+  background-image:
+    linear-gradient(100deg, transparent 43%, #fff 50%, transparent 57%),
+    linear-gradient(180deg, #fff 20%, #e3c2ff 40%, #a653f5 60%, #d3a4ff 86%);
+  background-size:
+    300% 100%,
+    100% 100%;
+  background-position:
+    100% 0,
+    0 0;
+  animation: title-tag-glint 2.6s ease-in-out 0.4s 2 both;
+}
+[data-dressed="1"][data-tier="epic"] .tt-cast {
+  text-shadow: 0 0.15em 0 #4b1590;
+}
+[data-dressed="1"][data-tier="epic"] .tt-end {
+  height: 1.15em;
+}
+/* Cast gold: a white top edge, a dark horizon, a warm reflected foot. */
+[data-dressed="1"][data-tier="legendary"] {
+  font-size: 1.1em;
+}
+[data-dressed="1"][data-tier="legendary"] .tt-words {
+  background-image:
+    linear-gradient(100deg, transparent 43%, #fff 50%, transparent 57%),
+    linear-gradient(
+      180deg,
+      #fffbe6 18%,
+      #ffdf72 44%,
+      #d98a0c 54%,
+      #ffc73d 70%,
+      #fff0b0 88%
+    );
+  background-size:
+    300% 100%,
+    100% 100%;
+  background-position:
+    100% 0,
+    0 0;
+  animation: title-tag-glint 2.6s ease-in-out 0.4s 2 both;
+}
+[data-dressed="1"][data-tier="legendary"] .tt-cast {
+  text-shadow:
+    0 0.1em 0 #7a4203,
+    0 0.2em 0 #7a4203;
+}
+/* Crystal: facets across the letters, pink to pale blue, drifting. */
+[data-dressed="1"][data-tier="mythic"] {
+  font-size: 1.14em;
+}
+[data-dressed="1"][data-tier="mythic"] .tt-words {
+  background-image: linear-gradient(
+    105deg,
+    #fff 0%,
+    #ffb0e8 9%,
+    #ff8bdc 14%,
+    #fff 15%,
+    #b7d6ff 24%,
+    #e2a6ff 33%,
+    #fff 34%,
+    #ffb0e8 43%,
+    #ff8bdc 48%,
+    #fff 50%,
+    #ffb0e8 59%,
+    #ff8bdc 64%,
+    #fff 65%,
+    #b7d6ff 74%,
+    #e2a6ff 83%,
+    #fff 84%,
+    #ffb0e8 93%,
+    #ff8bdc 98%,
+    #fff 100%
+  );
+  background-size: 300% 100%;
+  animation: title-tag-drift 5s linear 2;
+}
+[data-dressed="1"][data-tier="mythic"] .tt-cast {
+  text-shadow:
+    0 0.1em 0 #8a2b73,
+    0 0.2em 0 #5d1f79;
+}
+[data-dressed="1"] .tt-crest {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 0.12em);
+  width: 1.35em;
+  height: 0.96em;
+  transform: translateX(-50%);
+}
+
+/* A design of its own (title-designs.ts): its paint, over a lip of the
+   same hue, dark (depthOf). */
+[data-dressed="1"][data-design] .tt-words {
+  background-image: var(--paint) !important;
+  background-size: auto !important;
+  background-position: 0 0 !important;
+  background-repeat: repeat !important;
+  animation: none !important;
+}
+[data-dressed="1"][data-design] .tt-cast {
+  text-shadow: 0 0.14em 0 var(--lip) !important;
+}
+[data-dressed="1"][data-design] .tt-end {
+  height: 1.75em !important;
+}
+.is-scene[data-dressed="1"][data-design] .tt-end {
+  height: 1.55em !important;
+}
+.is-scene[data-dressed="1"][data-design][data-tight="2"] .tt-end {
+  height: 1.3em !important;
+}
+/* Vietnamese capitals stack two marks (Ầ, Ữ): the crown sits above them. */
+:root[lang="vi"] [data-dressed="1"] .tt-crest {
+  bottom: calc(100% + 0.06em);
+}
+
+/* ── 2: a badge you wear ── */
+[data-dressed="2"] {
+  letter-spacing: 0.04em;
+}
+[data-dressed="2"] .tt-end {
+  height: 2.4em;
+  width: auto;
+}
+[data-dressed="2"] .tt-mid {
+  height: 2.4em;
+  align-items: center;
+  padding: 0 0.3em;
+}
+[data-dressed="2"] .tt-end.is-left {
+  margin-right: -1.5px;
+}
+[data-dressed="2"] .tt-end.is-right {
+  margin-left: -1.5px;
+}
+[data-dressed="2"] .tt-words {
+  top: 0.06em;
+}
+[data-dressed="2"] .tt-cast {
+  display: none;
+}
+:root[data-ui="poster"] .title-tag[data-dressed="2"] .tt-words {
+  -webkit-text-fill-color: var(--paper);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+}
+:root[data-ui="poster"]
+  .title-tag[data-dressed="2"][data-tier="common"]
+  .tt-words {
+  -webkit-text-fill-color: var(--ink);
+  text-shadow: none;
+}
+[data-dressed="2"][data-tier="epic"] .tt-words {
+  top: -0.12em;
+  font-size: 0.94em;
+}
+:root[data-ui="poster"]
+  .title-tag[data-dressed="2"][data-tier="legendary"]
+  .tt-words {
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(180deg, #fff6cf 25%, #ffcb45 75%);
+  text-shadow: none;
+}
+:root[data-ui="poster"]
+  .title-tag[data-dressed="2"][data-tier="mythic"]
+  .tt-words {
+  -webkit-text-fill-color: #fff;
+  text-shadow: 0 1px 0 #3f1066;
+}
+[data-dressed="2"] .tt-crest {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 0.55em);
+  width: 1.5em;
+  height: 1.06em;
+  transform: translateX(-50%);
+}
+[data-dressed="2"][data-tier="legendary"] .tt-crest {
+  height: 1.5em;
+  bottom: calc(100% - 0.55em);
+}
+
+.tt-end.is-plate {
+  overflow: hidden;
+}
+.tt-mid > .tt-plate {
+  grid-area: auto;
+  position: absolute;
+  inset: 0 -0.5px;
+  width: calc(100% + 1px);
+  height: 100%;
+}
+/* Over a fighter the title keeps today's size: six of them share a court. */
+:root[data-ui="poster"] .title-tag.is-scene[data-dressed] {
+  font-size: 1em;
+}
+:root[data-ui="poster"] .battle-nameplate .title-tag[data-dressed][data-tier] {
+  font-size: 11px;
+}
+/* The longest titles on a nameplate (fitTitle). */
+:root[data-ui="poster"] .title-tag.is-scene[data-dressed][data-tight] {
+  letter-spacing: 0;
+}
+.is-scene[data-dressed="1"][data-tight] .tt-end {
+  height: 1.15em;
+}
+.is-scene[data-dressed="1"][data-tight] .tt-end.is-left {
+  margin-right: 0.14em;
+}
+.is-scene[data-dressed="1"][data-tight] .tt-end.is-right {
+  margin-left: 0.14em;
+}
+:root[data-ui="poster"]
+  .battle-nameplate
+  .title-tag[data-dressed][data-tier][data-tight="2"] {
+  font-size: 10px;
+}
+.is-scene[data-dressed="1"] .tt-end {
+  height: 1.5em;
+}
+.is-scene[data-dressed="1"][data-tier="epic"] .tt-end {
+  height: 1.05em;
+}
+
+/* Held still: over a fighter at every level, with Reduce motion, and
+   wherever the game asks for it. */
+.title-tag.is-still[data-dressed] .tt-words,
+.title-tag.is-scene[data-dressed] .tt-words,
+:root:where([data-motion="reduced"]) .title-tag[data-dressed] .tt-words {
+  animation: none !important;
+}

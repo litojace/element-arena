@@ -48,6 +48,8 @@ const STRICT: readonly { name: string; perMinute: number; paths: string[] }[] =
       perMinute: 10,
       paths: ["/account/delete", "/account/apple", "/account/name"],
     },
+    // A tap claims one medal, or all of them: nobody needs more.
+    { name: "claim", perMinute: 60, paths: ["/achievements/claim"] },
     { name: "photo", perMinute: 10, paths: ["/account/avatar-photo"] },
   ];
 const strictOf = (req: Request) =>

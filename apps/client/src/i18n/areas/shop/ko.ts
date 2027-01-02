@@ -1,8 +1,10 @@
 /** Korean: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { shop } from "./en";
+import achievementWords from "./achievements-ko";
 
 const lines: Lines<typeof shop> = {
+  ...achievementWords,
   "shop.bundle.lookSet": "{collection} 세트",
   "shop.bundle.skinSet": "{collection} 스킨",
   "shop.preview.kind.skin": "스킨",

@@ -1,4 +1,5 @@
 import { RANK_TIERS } from "./accounts.js";
+import { ACHIEVEMENT_TITLES } from "./achievements/titles.js";
 import { CHARACTERS, FIGHTER_IDS } from "./index.js";
 import {
   COSMETIC_TIERS,
@@ -141,7 +142,7 @@ export const NAMED_TITLE_TIERS: readonly [
   ["Dynamic Duo", "rare", "achievement", "Win 10 team matches"],
   ["Bot Breaker", "rare", "achievement", "Beat a Hard bot"],
   ["Sworn Rivals", "rare", "achievement", "10 matches against one player"],
-  ["Elemental Master", "epic", "achievement", "Win with every fighter"],
+  ["Elemental Master", "epic", "achievement", "Win with 8 different fighters"],
   // Honored 50 times after matches against players (migration 20261202130000).
   ["Good Sport", "rare", "achievement", "Honored 50 times after matches"],
   // Beat a rival: someone who had beaten you 3 times (migration 20261202150000).
@@ -261,6 +262,11 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
     source: "story",
     goal: "Finish the story",
   },
+  // The achievements' own (docs/achievements-2-0.md).
+  ...ACHIEVEMENT_TITLES.map((t): TitleTierRow => ({
+    ...t,
+    source: "achievement",
+  })),
   // Fighter mastery's Crystal titles (migration 20261202093000): time
   // earns them, so Epic.
   ...FIGHTER_IDS.map((id): TitleTierRow => ({

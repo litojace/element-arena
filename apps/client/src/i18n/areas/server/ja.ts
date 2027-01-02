@@ -172,6 +172,7 @@ const lines: Lines<typeof server> = {
   "server.story.unchecked":
     "今はストーリーを確認できなかったよ。もう一度試してね。",
   "server.story.notReady": "このストーリーステージはまだ遊べないよ。",
+  "server.achievements.notReady": "実績はまだ準備中だよ。",
 
   "server.friends.choose": "フレンドを選んでね。",
   "server.friends.chooseInvite": "招待するフレンドを選んでね。",

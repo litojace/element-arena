@@ -2519,6 +2519,11 @@ export interface ActivityPlayer {
   knockedOut: boolean;
   skillUses: number;
   ults: number;
+  /** Health won back, whoever healed it (the achievements count it). */
+  healed?: number;
+  /** Dashes, and orbs picked up in the fight (the achievements count them). */
+  dashes?: number;
+  orbs?: number;
   activeSeconds: number;
   participated?: boolean;
   abandoned?: boolean;
@@ -2580,6 +2585,12 @@ export interface Economy {
   shardsToday?: { raid: number; pvp: number; golden?: number };
   /** Golden Hour is on (golden-hour.ts): matches against people pay twice. */
   goldenHour?: boolean;
+  /**
+   * Medals and gifts reached and not claimed yet (docs/achievements-server.md),
+   * added by the game server: missing from an older one, or when it couldn't
+   * count them just now.
+   */
+  achievementsWaiting?: number;
   /** Wins in a row against people, and your best (BOUNTY). */
   pvpStreak?: { now: number; best: number };
   /** Bounty coins collected today. */

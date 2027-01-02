@@ -1,0 +1,110 @@
+/** Vietnamese: every line of achievements-en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { achievementWords } from "./achievements-en";
+
+const lines: Lines<typeof achievementWords> = {
+  "shop.reward.trophy-shelf-frame": "Khung Kệ Cúp",
+  "shop.reward.trophy-shelf-frame.text":
+    "Khung gỗ sồi tròn đặt trên kệ, sẵn một cái cúp, một ngôi sao và một huy chương. Còn chỗ cho món nữa đó. Đủ 30 huy chương là của bạn",
+  "shop.reward.winners-podium-entrance": "Bục Nhất Nhì Ba",
+  "shop.reward.winners-podium-entrance.text":
+    "Bục ba bậc trồi lên khỏi sàn, bạn đứng sẵn ở bậc cao nhất. Trận còn chưa bắt đầu nữa. Đủ 85 huy chương là của bạn",
+  "shop.reward.champions-belt-aura": "Hào quang Đai Vô Địch",
+  "shop.reward.champions-belt-aura.text":
+    "Chiếc đai vô địch nằm vòng quanh chân, mặt vàng sáng choang. To quá đeo không vừa, mà cất thì tiếc. Đủ 150 huy chương là của bạn",
+  "shop.reward.museum-piece-frame": "Khung Viện Bảo Tàng",
+  "shop.reward.museum-piece-frame.text":
+    "Khung vàng chạm trổ, nền nhung, thêm ngọn đèn nhỏ rọi riêng bạn. Xin đừng sờ vào hiện vật. Đủ 180 huy chương là của bạn",
+  "shop.reward.hall-of-fame-victory": "Đại Sảnh Danh Vọng",
+  "shop.reward.hall-of-fame-victory.text":
+    "Màn kéo ra, hiện bức tượng vàng của chính tướng vừa thắng. Ừ, to hơn cả bạn. Ừ, là bạn đó. Đủ 205 huy chương, lên đỉnh Spire, một mình hạ cả 7 boss là của bạn",
+  "shop.reward.packed-bag-frame": "Khung Ba Lô",
+  "shop.reward.packed-bag-frame.text":
+    "Chăn cuộn gọn, nước đầy bình, bản đồ nhét túi hông. Ngăn to nhất để dành cho ảnh của bạn. Xong hết thành tựu mục Khởi động là của bạn",
+  "shop.reward.undisputed-frame": "Khung Võ Đài",
+  "shop.reward.undisputed-frame.text":
+    "Ba sợi dây, bốn góc đệm, găng treo lên rồi vì còn ai để đấu nữa đâu. Keng keng. Xong hết thành tựu mục Đấu trường là của bạn",
+  "shop.reward.eight-courts-frame": "Khung Tám Sân",
+  "shop.reward.eight-courts-frame.text":
+    "Hành tinh tí hon có đủ tám sân, từ tre xanh tới đèn neon. Sân nào bạn cũng quậy rồi. Xong hết thành tựu mục Sân đấu là của bạn",
+  "shop.reward.whole-crew-frame": "Khung Cả Hội",
+  "shop.reward.whole-crew-frame.text":
+    "Đủ mười tám tướng chen quanh ảnh của bạn. Chụp hình mà, ai chịu vắng mặt. Xong hết thành tựu mục Tướng là của bạn",
+  "shop.reward.seven-bosses-frame": "Khung Bảy Boss",
+  "shop.reward.seven-bosses-frame.text":
+    "Bảy tấm khiên vàng, mỗi boss bị bạn cốc đầu một tấm, treo chung với hai thanh kiếm. Xong hết thành tựu mục Raid là của bạn",
+  "shop.reward.above-the-clouds-frame": "Khung Chín Tầng Mây",
+  "shop.reward.above-the-clouds-frame.text":
+    "Mặt trời ló sau chín đám mây bông, Spire chỉ kịp thò cái chóp lên. Cảnh đẹp, mà hết cầu thang rồi. Xong hết thành tựu mục Spire là của bạn",
+  "shop.reward.storybook-frame": "Khung Truyện Tranh",
+  "shop.reward.storybook-frame.text":
+    "Cuốn sách mở toang, chương nào cũng bay ra thành một ô tranh. Kết sao thì bạn biết rồi. Xong hết thành tựu mục Cốt truyện là của bạn",
+  "shop.reward.plaza-mayor-frame": "Khung Thị Trưởng",
+  "shop.reward.plaza-mayor-frame.text":
+    "Dây chuyền chức sắc bằng vàng, chìa khóa Plaza và cái mũ chóp cao. Luật đầu tiên: thêm vịt. Xong hết thành tựu mục Plaza là của bạn",
+  "shop.reward.heart-of-the-party-frame": "Khung Mở Tiệc",
+  "shop.reward.heart-of-the-party-frame.text":
+    "Bóng bay lên, pháo giấy nổ, ruy băng khắp nơi. Chưa có bạn thì chưa gọi là tiệc. Xong hết thành tựu mục Bạn bè là của bạn",
+  "shop.title.shelf-starter": "Mới Mở Hàng",
+  "shop.title.medal-magnet": "Nam Châm Huy Chương",
+  "shop.title.overachiever": "Con Nhà Người Ta",
+  "shop.title.main-character": "Nhân Vật Chính",
+  "shop.title.nothing-left-to-prove": "Hết Gì Để Chứng Minh",
+  "shop.title.part-of-the-furniture": "Dân Cố Cựu",
+  "shop.title.title-deed": "Giàu Danh Hiệu",
+  "shop.title.four-seasons": "Bốn Mùa",
+  "shop.title.walk-it-off": "Phủi Bụi Là Xong",
+  "shop.title.by-a-whisker": "Suýt Nữa Thì",
+  "shop.title.saving-it-for-later": "Để Dành Đó",
+  "shop.title.can-t-sit-still": "Ngồi Không Yên",
+  "shop.title.walking-outlet": "Ổ Điện Biết Đi",
+  "shop.title.extra-crispy": "Giòn Rụm",
+  "shop.title.splash-zone": "Coi Chừng Ướt",
+  "shop.title.glass-act": "Sang Như Pha Lê",
+  "shop.title.mood-lighting": "Đèn Tạo Không Khí",
+  "shop.title.quiet-please": "Trật Tự Nào",
+  "shop.title.shell-shocker": "Mai Cứng Hơn Đầu",
+  "shop.title.spooky-on-purpose": "Cố Tình Hù Đó",
+  "shop.title.clingy-by-nature": "Dính Như Nam Châm",
+  "shop.title.chestnut-chef": "Bếp Trưởng Hạt Dẻ",
+  "shop.title.ice-to-meet-you": "Lạnh Mà Quen",
+  "shop.title.straight-to-the-point": "Thẳng Vào Vấn Đề",
+  "shop.title.freshly-squeezed": "Vắt Tươi Tại Chỗ",
+  "shop.title.mochi-menace": "Trùm Giã Bánh",
+  "shop.title.right-back-at-you": "Quay Lại Liền",
+  "shop.title.sign-here": "Ký Tên Vô Đây",
+  "shop.title.tongue-tied": "Líu Cả Lưỡi",
+  "shop.title.fashionably-late": "Trễ Cho Sang",
+  "shop.title.court-hopper": "Sân Nào Cũng Tới",
+  "shop.title.last-one-standing": "Người Trụ Cuối",
+  "shop.title.random-is-my-main": "Chuyên Gia Hên Xui",
+  "shop.title.golden-hour-glow": "Rạng Rỡ Giờ Vàng",
+  "shop.title.up-you-get": "Đứng Dậy Nào",
+  "shop.title.blessed-and-stressed": "Phước Nhiều Lo Cũng Nhiều",
+  "shop.title.glutton-for-floors": "Ghiền Leo Tầng",
+  "shop.title.scenic-route": "Đi Đường Vòng",
+  "shop.title.one-more-time": "Thêm Lần Nữa",
+  "shop.title.everybody-s-bestie": "Bạn Thân Cả Làng",
+  "shop.title.say-cheese": "Cười Lên Nào",
+  "shop.title.goal-machine": "Máy Ghi Bàn",
+  "shop.title.zoomies": "Chạy Cuống Cuồng",
+  "shop.title.shiny-thing-spotter": "Thấy Lấp Lánh Là Nhặt",
+  "shop.title.box-buddy": "Bạn Của Hộp Quà",
+  "shop.title.early-bird": "Dậy Sớm Câu Cá",
+  "shop.title.thank-you-machine": "Máy Nói Cảm Ơn",
+  "shop.title.salt": "Muối",
+  "shop.title.pepper": "Tiêu",
+  "shop.title.ready-for-anything": "Sẵn Sàng Hết",
+  "shop.title.undisputed": "Khỏi Bàn Cãi",
+  "shop.title.home-everywhere": "Đâu Cũng Là Nhà",
+  "shop.title.the-whole-crew": "Đủ Mặt Anh Em",
+  "shop.title.the-bosses-boss": "Trùm Của Các Trùm",
+  "shop.title.above-the-clouds": "Trên Cả Tầng Mây",
+  "shop.title.knows-it-by-heart": "Thuộc Nằm Lòng",
+  "shop.title.mayor-of-the-plaza": "Thị Trưởng Plaza",
+  "shop.title.heart-of-the-party": "Linh Hồn Bữa Tiệc",
+  "shop.title.running-out-of-shelf": "Hết Chỗ Trưng",
+  "shop.title.certified-show-off": "Khoe Có Giấy Phép",
+  "shop.title.museum-piece": "Hiện Vật Bảo Tàng",
+};
+export default lines;

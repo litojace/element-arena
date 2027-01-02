@@ -10,9 +10,13 @@
  * (tests/unit/i18n-shop.test.ts). Names stay names inside a name: fighters
  * (Pyranda Master), pet species (Sproutling) and the Hồn Việt skins, whose
  * names are Vietnamese in every language. Raid rewards and raid titles are
- * the raid area's.
+ * the raid area's. What achievements give is in achievements-en.ts, and each
+ * other language's beside it.
  */
+import { achievementWords } from "./achievements-en";
+
 export const shop = {
+  ...achievementWords,
   // Sets' names, the item preview's words and the pet badge (the Plaza's card).
   "shop.bundle.lookSet": "{collection} set",
   "shop.bundle.skinSet": "{collection} skins",

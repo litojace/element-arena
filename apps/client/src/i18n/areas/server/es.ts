@@ -178,6 +178,7 @@ const lines: Lines<typeof server> = {
   "server.story.unchecked":
     "Ahora no se pudo comprobar la historia. Inténtalo de nuevo.",
   "server.story.notReady": "Esta etapa de la historia aún no se puede jugar.",
+  "server.achievements.notReady": "Los logros aún no están listos.",
 
   "server.friends.choose": "Elige a un amigo.",
   "server.friends.chooseInvite": "Elige a un amigo para invitar.",

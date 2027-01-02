@@ -186,6 +186,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.partyReward": "和好友获胜的奖励",
   "fighters.item.storyReward": "剧情模式奖励",
   "fighters.item.spireReward": "尖塔奖励",
+  "fighters.item.achievementReward": "成就奖励",
 
   "fighters.stage.label": "试穿舞台",
   "fighters.stage.yourPortrait": "你的头像",

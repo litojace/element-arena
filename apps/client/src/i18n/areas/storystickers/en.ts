@@ -51,6 +51,10 @@ export const storystickers = {
   "storystickers.face.finale-hug": "Cragmuff and Fawnfare: Big hug",
   "storystickers.face.finale-hic": "Fawnfare: Hic",
   "storystickers.face.finale-bump": "Fawnfare: Bring it on",
+  "storystickers.face.medal-smug": "Gold medal: I know",
+  "storystickers.face.medal-tears": "Steel medal: I'm not crying, you are",
+  "storystickers.face.medal-wow": "Star medal: Whoa!",
+  "storystickers.face.medal-tried": "Wooden medal: Well, I tried",
   // The packs as prizes (STICKER_PACKS, by item id; English is the data's).
   "storystickers.pack.stickers-c1": "Stonewool stickers",
   "storystickers.pack.stickers-c1.text":
@@ -76,4 +80,7 @@ export const storystickers = {
   "storystickers.pack.stickers-finale": "High Note stickers",
   "storystickers.pack.stickers-finale.text":
     "Four faces from the finale's comic, for chat, battles and the Plaza. You know who. No spoilers",
+  "storystickers.pack.stickers-medal-moods": "Medal Moods",
+  "storystickers.pack.stickers-medal-moods.text":
+    "Four medals with a lot to say, for chat, battles and the Plaza. The wooden one tried its best. Earn 55 medals and they're yours",
 };

@@ -186,6 +186,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.partyReward": "친구와 이긴 보상",
   "fighters.item.storyReward": "스토리 모드 보상",
   "fighters.item.spireReward": "Spire 보상",
+  "fighters.item.achievementReward": "업적 보상",
 
   "fighters.stage.label": "피팅 무대",
   "fighters.stage.yourPortrait": "내 초상화",

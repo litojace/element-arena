@@ -1,0 +1,97 @@
+/* What moves on a title's badge (title-badges.ts). A round of 12 s is four
+   turns of 3 s, one seat's each (--turn), so one badge moves at a time. */
+.title-badge :is(.tb-glint, .tb-shine, .tb-tint, .tb-spark) {
+  opacity: 0;
+  animation: 12s linear calc(var(--turn, 0) * 3s) infinite both;
+}
+.title-badge .tb-glint {
+  transform-origin: 12.5px 11px;
+  animation-name: tb-glint;
+}
+.title-badge .tb-shine {
+  animation-name: tb-shine;
+}
+.title-badge .tb-tint {
+  animation-name: tb-tint;
+}
+.title-badge .tb-spark {
+  animation-name: tb-spark-1;
+}
+.title-badge .tb-spark.is-2 {
+  animation-name: tb-spark-2;
+}
+.title-badge .tb-spark.is-3 {
+  animation-name: tb-spark-3;
+}
+@keyframes tb-glint {
+  0%,
+  16%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(1) rotate(30deg);
+  }
+}
+@keyframes tb-shine {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  6%,
+  12% {
+    opacity: 0.75;
+  }
+  18%,
+  100% {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+@keyframes tb-tint {
+  0%,
+  24%,
+  100% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.45;
+  }
+}
+@keyframes tb-spark-1 {
+  0%,
+  12%,
+  100% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+}
+@keyframes tb-spark-2 {
+  0%,
+  6%,
+  18%,
+  100% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+}
+@keyframes tb-spark-3 {
+  0%,
+  12%,
+  24%,
+  100% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+}
+:where(:root[data-motion="reduced"]) .title-badge [class^="tb-"] {
+  animation: none;
+}

@@ -222,6 +222,8 @@ export const ARENA_PRIVATE_LIFETIME: Record<string, Lifetime> = {
   lastCourt: "room",
   botPetGiven: "seat",
   inputTally: "match",
+  /** Dashes and orbs, for the achievements (simulation.ts movesOf). */
+  moves: "match",
   courtSent: "match",
   practiceCourt: "match",
   bufferedSkills: "round",

@@ -27,6 +27,8 @@ import {
   keeperHashes,
   keeperPages,
 } from "../../scripts/sticker-paint/keeper-art";
+import { ACHIEVEMENT_MILESTONES } from "../../packages/shared/src/achievements/catalogue";
+import { ACHIEVEMENT_ITEMS } from "../../packages/shared/src/achievements/items";
 import {
   BOSSES_2_0,
   designNamesInUse,
@@ -74,6 +76,18 @@ describe("the catalogue", () => {
     }
     for (const { item } of STICKER_PACKS)
       expect(cosmeticTier(item), item).toBe("rare");
+  });
+
+  it("gives a pack that has no chapter at an achievement milestone", () => {
+    const given = ACHIEVEMENT_MILESTONES.flatMap((m) =>
+      m.item?.slot === "stickers" ? [m.item.id] : [],
+    );
+    const apart = STICKER_PACKS.filter((p) => !p.chapter);
+    expect(apart.map((p) => p.item)).toEqual(given);
+    for (const { item, name } of apart) {
+      const row = ACHIEVEMENT_ITEMS.find((i) => i.id === item);
+      expect(row, item).toMatchObject({ slot: "stickers", name, drawn: true });
+    }
   });
 
   it("names every pack in English as its data does", () => {

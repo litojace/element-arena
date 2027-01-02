@@ -43,6 +43,7 @@ import {
   JOURNEY_ITEM_BY_ID,
   REWARD_ITEMS,
 } from "../../../../packages/shared/src/journey";
+import { ACHIEVEMENT_ITEMS } from "../../../../packages/shared/src/achievements/items";
 import { SPIRE_ITEMS } from "../../../../packages/shared/src/spire-items";
 import {
   bundleName,
@@ -62,7 +63,7 @@ import { pricesNow } from "./price-list";
 import { type PetsView } from "./pets-view";
 import type { PetState } from "../../../../packages/shared/src/pets";
 import { shardPrice, type RarityName } from "../ui/components";
-import { t } from "../i18n";
+import { t, type MessageKey } from "../i18n";
 import { type NewMarks } from "../new-marks/marks";
 
 /* ------------------------------------------------------------- the model */
@@ -189,6 +190,18 @@ export function fitView(
   };
 }
 
+/** The prizes that say where they were won; any other is the Journey's. */
+const WON_BY: readonly {
+  items: readonly { id: string }[];
+  words: MessageKey;
+}[] = [
+  { items: [CUP_FRAME], words: "fighters.item.cupReward" },
+  { items: FOUNDER_ITEMS, words: "fighters.item.founderReward" },
+  { items: STORY_ITEMS, words: "fighters.item.storyReward" },
+  { items: PARTY_ITEMS, words: "fighters.item.partyReward" },
+  { items: SPIRE_ITEMS, words: "fighters.item.spireReward" },
+  { items: ACHIEVEMENT_ITEMS, words: "fighters.item.achievementReward" },
+];
 /** Anything you can own or wear, with where it comes from. */
 export interface FitItem {
   id: string;
@@ -244,17 +257,10 @@ export function fitItem(id: string): FitItem | undefined {
         ? t("fighters.item.collectionReward", {
             collection: collectionName(set.collection),
           })
-        : id === CUP_FRAME.id
-          ? t("fighters.item.cupReward")
-          : FOUNDER_ITEMS.some((i) => i.id === id)
-            ? t("fighters.item.founderReward")
-            : STORY_ITEMS.some((i) => i.id === id)
-              ? t("fighters.item.storyReward")
-              : PARTY_ITEMS.some((i) => i.id === id)
-                ? t("fighters.item.partyReward")
-                : SPIRE_ITEMS.some((i) => i.id === id)
-                  ? t("fighters.item.spireReward")
-                  : t("fighters.item.journeyReward"),
+        : t(
+            WON_BY.find(({ items }) => items.some((i) => i.id === id))?.words ??
+              "fighters.item.journeyReward",
+          ),
     };
   }
 }

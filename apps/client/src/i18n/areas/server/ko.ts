@@ -166,6 +166,7 @@ const lines: Lines<typeof server> = {
   "server.story.unchecked":
     "지금은 스토리를 확인할 수 없어요. 다시 시도해 주세요.",
   "server.story.notReady": "이 스토리 스테이지는 아직 플레이할 수 없어요.",
+  "server.achievements.notReady": "업적은 아직 준비 중이에요.",
 
   "server.friends.choose": "친구를 골라 주세요.",
   "server.friends.chooseInvite": "초대할 친구를 골라 주세요.",

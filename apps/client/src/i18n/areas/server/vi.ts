@@ -159,6 +159,7 @@ const lines: Lines<typeof server> = {
   "server.story.choose": "Chọn màn cốt truyện, tướng và tên hiển thị nha.",
   "server.story.unchecked": "Giờ chưa kiểm tra được cốt truyện. Thử lại nha.",
   "server.story.notReady": "Màn cốt truyện này chưa chơi được đâu nha.",
+  "server.achievements.notReady": "Thành tựu chưa sẵn sàng đâu nha.",
 
   "server.friends.choose": "Chọn một người bạn nha.",
   "server.friends.chooseInvite": "Chọn một người bạn để mời nha.",

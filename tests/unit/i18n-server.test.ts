@@ -167,6 +167,8 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   "APPLE_APP_APPLE_ID is needed for Production receipts",
   /^Google token: /,
   /^Play (7|purchase|voided purchases): HTTP /,
+  // A developer's mistake, at the server's start (achievements/metrics.ts).
+  /^Achievements: the pond title 7 names no fish$/,
   // A developer's mistake: a Keeper's phase given another boss's room.
   /^Tidelotl's story needs its own raid room/,
   // Only an app out of step with the server sends these.

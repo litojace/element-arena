@@ -145,6 +145,7 @@ const lines: Lines<typeof server> = {
   "server.story.choose": "请选择剧情关卡、英雄和昵称。",
   "server.story.unchecked": "暂时无法检查剧情进度，请再试一次。",
   "server.story.notReady": "这个剧情关卡还不能玩哦。",
+  "server.achievements.notReady": "成就功能还没准备好哦。",
 
   "server.friends.choose": "请选择一位好友。",
   "server.friends.chooseInvite": "请选择要邀请的好友。",

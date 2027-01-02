@@ -26,9 +26,10 @@ const MEANT: Record<string, number> = {
   "collection-besties-ring.svg": 45,
 };
 
-/** A ring's canvas is centered on the portrait; an ornament has its own. */
+/** A ring's canvas is centered on the portrait; an ornament has its own, and
+    may cross the portrait's edge. */
 const RINGS = readdirSync(FRAMES_DIR)
-  .filter((file) => file.endsWith(".svg"))
+  .filter((file) => file.endsWith(".svg") && !file.endsWith("-crest.svg"))
   .map((file) => ({
     file,
     svg: readFileSync(new URL(file, FRAMES_DIR), "utf8"),

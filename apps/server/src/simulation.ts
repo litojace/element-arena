@@ -363,6 +363,8 @@ export class Arena {
    * fighter, so snapshots don't carry it.
    */
   skillLog = new Map<string, Record<string, [number, number]>>();
+  /** Each fighter's dashes and orbs this match (kept off the fighter too). */
+  private moves = new Map<string, { dashes: number; orbs: number }>();
   /** Seconds spent in active play this match (for "mostly idle" checks). */
   playTime = 0;
   /** Id of the last finished real match (players report it for records). */
@@ -720,6 +722,7 @@ export class Arena {
     this.roundWinnerTeam = null;
     this.roundLog = [];
     this.skillLog.clear();
+    this.moves.clear();
     this.matchId = null;
     this.matchTag = Math.random().toString(36).slice(2, 8);
     this.playTime = 0;
@@ -1064,6 +1067,7 @@ export class Arena {
     p.dashUntil = time + RULES.dashDuration;
     p.dashAt = free ? 0 : time + dashCooldownOf(p);
     this.event("dash", p, CHARACTERS[p.character].color, undefined, p.id);
+    this.logMove(p.id, "dashes");
   }
   submit(p: Fighter, input: Input) {
     if (this.phase !== "playing" || input.seq <= p.ack) return;
@@ -1817,6 +1821,24 @@ export class Arena {
           zone.radius + this.hitRadius(enemy)
       )
         this.damage(enemy, hit.damage, zone.owner, hit);
+  }
+  /** How often this fighter dashed and picked up an orb this match. */
+  movesOf(id: string) {
+    return this.moves.get(id) ?? { dashes: 0, orbs: 0 };
+  }
+  /** What this fighter did this match, as an activity receipt tells it. */
+  deedsOf(p: Fighter) {
+    return {
+      skillUses: p.stats.skills,
+      ults: p.stats.ults ?? 0,
+      healed: p.stats.healed ?? 0,
+      ...this.movesOf(p.id),
+    };
+  }
+  private logMove(id: string, move: "dashes" | "orbs") {
+    const made = { ...this.movesOf(id) };
+    made[move]++;
+    this.moves.set(id, made);
   }
   /** Count a cast (0) or a hit (1) in skillLog. */
   private logSkill(id: string, ability: string, k: 0 | 1) {
@@ -4749,6 +4771,7 @@ export class Arena {
         )[0];
       if (!taker) return true;
       this.orbTaken(taker);
+      this.logMove(taker.id, "orbs");
       if (orb.kind === "energy") {
         const before = taker.ult ?? 0;
         this.chargeUlt(taker, RULES.orbEnergy);

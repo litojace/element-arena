@@ -185,6 +185,7 @@ export const server = {
   "server.story.unchecked":
     "The story couldn't be checked right now. Try again.",
   "server.story.notReady": "This story stage isn't ready to play yet.",
+  "server.achievements.notReady": "Achievements aren't ready yet.",
 
   // Friends, invitations and the party.
   "server.friends.choose": "Choose a friend.",
