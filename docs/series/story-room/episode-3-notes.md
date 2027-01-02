@@ -330,3 +330,23 @@ The stills at 3x and enlarged again, `soft-clothes-8s.mp4` at 3 pictures a secon
 Mossloth's moss in profile ends in one round lobe behind the sleeve, standing, sitting and running; the notch above it is gone. Looked at in the new stills, enlarged; compared with round 2, nothing changed on the sheet outside that row. The coats of Voltkit and Mossloth and the towel are ready for the owner's look. Not heard.
 
 The owner said yes to the coats and the towel (the LEAD's word, December 30, 2026, PT). Locked.
+
+## Scene 1, filmed (shots 1 to 5, `f26c0b6459`, 18.9 s), January 2, 2027 (UTC)
+
+The whole clip at 3 pictures a second; shots 1 and 3 and the turns in 5 picture by picture, enlarged; the rest every 3 to 6 pictures. Silent, so no sound judged. Times are the clip's.
+
+**Musts**
+
+1. **Shot 1: the tip of Coilemur's tail is cut off by a straight upright line** whenever it bends far to the left: 0.10 to 0.20 (pictures 3 to 6) and about 1.27 to 1.57 (38 to 47). The round tip becomes a blade without an outline. It looks as if the tail's picture ends there: give it more room on that side.
+2. **Shot 1: the blue wire lets go of the tail** at 0.13 and 0.17 (pictures 4 and 5): a gap of sky between wire and tip, the same spot as 1. The wire ends on the tip in every picture.
+3. **Shot 5: "Did it… follow us?" is said to the wall.** The doorway stands behind Pyranda and it looks left, along the wall, past its bag. The question needs the black doorway in its eyes: let the doorway stand to the left of its face (camera or seat about one body over), or turn it from us toward the stairs, as the table says for 5.
+
+**Could**
+
+- Shot 1, 1.5 to 3.6: the gray tip bobs in and out above Voltkit's ears like a bun. Clearly above the head, or behind it.
+- From 4 to 5 Voltkit's face jumps from worried (14.0 to 15.0) to blissful. Let the worry last into 5 and the smile come back in sight.
+- Shot 5: the bag is cut in half by the left edge. Whole, or only a corner.
+
+**Right:** 2b, the steps, the box that leans the other way on each floor, the lights that go on and off with it. 3, the leap, its shadow, the turn to the door; the air under the box for 4 pictures reads as its hop. 4, Voltkit backs away with its eyes on Pyranda; the crawl as approved. The goggles are one pair in all shots. The places the trembling check flagged: in 1 a smooth swing, in 4 the box and goggles stand still (measured, 0 to 1 px): no fault. The neon signs stand in the same order in 1, 3, 4 and 5.
+
+**Scene 2, shot 11:** the change is right. Pyranda stood in 10, so its knees give at the end of 10, in sight, and it starts 11 sitting folded over. The second sheet's "from the belly" no longer holds.
