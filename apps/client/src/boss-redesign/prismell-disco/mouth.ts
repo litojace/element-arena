@@ -46,8 +46,14 @@ export type MouthName = keyof typeof MOUTHS;
 export const MOUTH_NAMES = Object.keys(MOUTHS) as MouthName[];
 /** In profile it is brought round to us, this far from straight ahead: where it
  *  really is, half of it would be over the edge. `round`: how round the head is
- *  there; `tips`: how much lower what is nearer to us shows. */
-const ASIDE = { turned: 42 * DEG, round: 33, tips: Math.sin(14 * DEG) };
+ *  there; `tips`: how much lower what is nearer to us shows; `deep`: how much
+ *  of its depth is left, as the chin curves in under a roar. */
+const ASIDE = {
+  turned: 38 * DEG,
+  round: 33,
+  tips: Math.sin(14 * DEG),
+  deep: 0.7,
+};
 function onCheek(along: number, up: number): Placed {
   const { turned, round, tips } = ASIDE,
     a = turned + Math.asin(along / round);
@@ -61,7 +67,7 @@ function onCheek(along: number, up: number): Placed {
 }
 const lipAt = (view: number, u: number, up: number): Placed =>
   view === 2
-    ? onCheek(u * HALF, LEVEL + up)
+    ? onCheek(u * HALF, LEVEL + (up < 0 ? up * ASIDE.deep : up))
     : onHead(view, u * HALF, LEVEL + up);
 export const mouthAt = (view: number) => lipAt(view, 0, -4);
 

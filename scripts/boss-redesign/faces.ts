@@ -3,6 +3,7 @@
 //   npx tsx scripts/boss-redesign/faces.ts <out.png> <boss[:twin]> <today|new> [states=all] [turns=0,45,90,270,315] [zoom=4]
 // `today`: the page that shipped on BEFORE (origin/claude/game-2-0). `new`: the
 // same page, its faces painted from the drawings as they are now.
+// WIDE=2 shows twice as much round the face (a cell twice as large).
 // SHIPPED=1 with `new` takes the page in this checkout as it is.
 // Needs the visual harness on VISUAL_PORT (4291).
 import { execFileSync } from "node:child_process";
@@ -24,6 +25,7 @@ const [
   turns = "0,45,90,270,315",
   zoom = "4",
 ] = process.argv;
+const { WIDE = "1" } = process.env;
 const BEFORE = process.env.BEFORE ?? "origin/claude/game-2-0";
 const face = FACED[who];
 if (!face) throw Error(`no face "${who}": one of ${Object.keys(FACED)}`);
@@ -59,8 +61,8 @@ const facing = turns.split(",").map(Number),
     twin: twin === undefined ? undefined : (Number(twin) as 0 | 1),
     cells: rows.flatMap((state) => facing.map((turn) => ({ turn, ...state }))),
     columns: facing.length,
-    width: Math.round(face.span.x * Number(zoom)),
-    height: Math.round(face.span.y * Number(zoom)),
+    width: Math.round(face.span.x * Number(WIDE) * Number(zoom)),
+    height: Math.round(face.span.y * Number(WIDE) * Number(zoom)),
     zoom: Number(zoom),
     middle: face.middle,
     background: process.env.BACKGROUND ?? "#a9bacb",
