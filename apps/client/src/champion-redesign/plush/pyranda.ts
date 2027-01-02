@@ -511,6 +511,7 @@ const pyrandaIn = (b: Build): Redesign => ({
   longCut: PLUSH_ROBE,
   armSeat: IN_PAWS,
   pivots: jointsOf({
+    arm: UNDER_SHOULDER,
     tail: [106, 158],
     side: { tail: [112, 158] },
     backTail: [106, 165],

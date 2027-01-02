@@ -5,6 +5,7 @@ import {
   frontPartOrder,
 } from "../../apps/client/src/art/creature-part-order";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import { creatureLayers } from "../../apps/client/src/creature-design";
 import { sunbaraRedesign } from "../../apps/client/src/champion-redesign/sunbara";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import {
@@ -26,6 +27,8 @@ import {
  * tests/visual/raised-shoulders.spec.ts.
  */
 const BOTH = { armL: true, armR: true };
+/** Whose raised arms are their own drawing, and not plush/raised-arm.ts. */
+const OWN_ARMS = { sunbara: "approved as they are", halcyra: "a wing" };
 const IDS = Object.keys(POLISHED) as CharacterId[];
 afterEach(() => IDS.forEach((id) => useRedesign(id, null)));
 
@@ -134,6 +137,29 @@ describe("a raised drawing that is the resting one", () => {
     expect(wings).toEqual(closed);
     expect(meetRestingPaw(halcyra, wings.armR, "down", 1, 1)).toBeCloseTo(0);
   });
+});
+
+describe("a raised arm's joint", () => {
+  /** Where a raised arm of the shared build starts, in its own drawing. */
+  const start = (id: CharacterId, dir: "down" | "left" | "up") =>
+    creatureLayers(id, dir, "normal", null, false, "raised")
+      .layers.armR?.match(
+        /translate\(([\d.]+) ([\d.]+)\)(?: rotate\(\d+\))? scale/,
+      )
+      ?.slice(1)
+      .map(Number);
+
+  // Pyranda's turned about a point further in: its raised shoulder went up
+  // under the chin (owner, 1 Jan).
+  it.each(IDS.filter((id) => POLISHED[id]!.raisedArms && !(id in OWN_ARMS)))(
+    "is where %s's arm is drawn from",
+    (id) => {
+      const champion = POLISHED[id]!;
+      useRedesign(id, champion);
+      for (const dir of champion.raisedArms!)
+        expect(start(id, dir), dir).toEqual(champion.pivots![dir]!.armR);
+    },
+  );
 });
 
 describe("a raised arm's length", () => {

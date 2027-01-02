@@ -58,6 +58,11 @@ const ALONG = [-4, 6] as const,
 const ROUND_JOINT = 11,
   SEE_THROUGH = 0.5;
 
+/** How near the silhouette its ink is (rig units), and the lightest that ink
+ *  gets (0 to 255). */
+const OUTLINE_WITHIN = 0.6,
+  INK_LIGHT = 105;
+
 /** What is told of each arm in one frame. */
 export interface ArmFrame {
   t: number;
@@ -163,6 +168,36 @@ export function raisedArms(
   };
   const apart = (a: Uint8ClampedArray, b: Uint8ClampedArray, i: number) =>
     Math.hypot(...[0, 1, 2].map((c) => a[i * 4 + c] - b[i * 4 + c]));
+  /** The stage over black and over white: how much of it shows through, and
+   *  how light it is over black. */
+  const seeThroughs = () => {
+    const { main } = game.scene.scenes[0].cameras,
+      on = (color: string) => {
+        main.setBackgroundColor(color);
+        return pixels();
+      },
+      [black, white] = [on("#000000"), on("#ffffff")];
+    main.setBackgroundColor(background);
+    return {
+      through: (x: number, y: number) =>
+        apart(black, white, y * cell.width + x) / FAR_APART,
+      light: (x: number, y: number) => {
+        const at = (y * cell.width + x) * 4;
+        return 0.3 * black[at] + 0.59 * black[at + 1] + 0.11 * black[at + 2];
+      },
+    };
+  };
+  /** Whether a pixel is round the joint of an arm that is raised. */
+  const roundJoint = (rig: FighterRig) => {
+    const { raised } = rig as unknown as Pick<ArmFrame, "raised">,
+      joints = ARMS.filter((arm) => raised[arm]).map((arm) =>
+        rig["images"].get(arm)!.getWorldTransformMatrix(),
+      );
+    return (x: number, y: number) =>
+      joints.some(
+        ({ tx, ty }) => Math.hypot(x - tx, y - ty) < ROUND_JOINT * scale,
+      );
+  };
   return {
     loaded,
     /** Plays every scene to its moment, and tells of each how its arms went. */
@@ -281,32 +316,19 @@ export function raisedArms(
      * scene (square rig units): a root that fades out past the torso.
      */
     seeThrough() {
-      const { main } = game.scene.scenes[0].cameras;
-      const on = (color: string) => {
-        main.setBackgroundColor(color);
-        return pixels();
-      };
-      const told = scenes.map((_, i) => {
+      return scenes.map((_, i) => {
         rigs.forEach((rig, j) => rig.setVisible(i === j));
-        const [black, white] = [on("#000000"), on("#ffffff")],
+        const { through } = seeThroughs(),
+          near = roundJoint(rigs[i]),
           { width, height } = cell,
           r = Math.max(2, Math.round(SEE_THROUGH * scale));
-        const shows = (x: number, y: number) => {
-          const through = apart(black, white, y * width + x) / FAR_APART;
-          return through > 0.1 && through < 0.9;
-        };
-        const { raised } = rigs[i] as unknown as Pick<ArmFrame, "raised">,
-          joints = ARMS.filter((arm) => raised[arm]).map((arm) =>
-            rigs[i]["images"].get(arm)!.getWorldTransformMatrix(),
-          );
+        const shows = (x: number, y: number) =>
+          through(x, y) > 0.1 && through(x, y) < 0.9;
         let count = 0;
         for (let y = r; y < height - r; y++)
           for (let x = r; x < width - r; x++)
             if (
-              joints.some(
-                ({ tx, ty }) =>
-                  Math.hypot(x - tx, y - ty) < ROUND_JOINT * scale,
-              ) &&
+              near(x, y) &&
               shows(x, y) &&
               shows(x - r, y) &&
               shows(x + r, y) &&
@@ -316,8 +338,47 @@ export function raisedArms(
               count++;
         return +(count / scale ** 2).toFixed(1);
       });
-      main.setBackgroundColor(background);
-      return told;
+    },
+    /**
+     * How much of the silhouette round its raised shoulders has no ink on it,
+     * for each scene (rig units): a line that begins past the torso's edge.
+     */
+    bareEdge() {
+      return scenes.map((_, i) => {
+        rigs.forEach((rig, j) => rig.setVisible(i === j));
+        const { through, light } = seeThroughs(),
+          near = roundJoint(rigs[i]),
+          { width, height } = cell,
+          r = Math.ceil(OUTLINE_WITHIN * scale);
+        const solid = (x: number, y: number) => through(x, y) < 0.5;
+        const inked = (x: number, y: number) => {
+          for (let dy = -r; dy <= r; dy++)
+            for (let dx = -r; dx <= r; dx++)
+              if (
+                Math.hypot(dx, dy) <= r &&
+                through(x + dx, y + dy) < 0.1 &&
+                light(x + dx, y + dy) < INK_LIGHT
+              )
+                return true;
+          return false;
+        };
+        let count = 0;
+        for (let y = r; y < height - r; y++)
+          for (let x = r; x < width - r; x++)
+            if (
+              near(x, y) &&
+              solid(x, y) &&
+              !(
+                solid(x - 1, y) &&
+                solid(x + 1, y) &&
+                solid(x, y - 1) &&
+                solid(x, y + 1)
+              ) &&
+              !inked(x, y)
+            )
+              count++;
+        return +(count / scale).toFixed(1);
+      });
     },
     /** A picture of each in turn, side by side. */
     picture() {

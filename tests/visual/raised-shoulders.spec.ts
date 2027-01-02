@@ -33,6 +33,13 @@ const LIES_OVER =
 const THROUGH = 0.5;
 /** What is see-through beside a raised shoulder, and is no hole in it. */
 const GLOWS = /^(auralynx-|coilemur-tesla-coil$|tidefin-nova-vanguard$)/;
+/** How much of the outline round a shoulder may have no ink (rig units). */
+const BARE = 0.5;
+/** What has no ink there, and is no open line of its arm. */
+const BARE_BY: Partial<Record<CharacterId, string>> = {
+  auralynx: "its see-through orbit",
+  pangrove: "its neck, when the chin lifts off it",
+};
 const SHEET = {
   cell: { width: 340, height: 330 },
   columns: 1,
@@ -61,6 +68,7 @@ async function measure(page: Page, scenes: ArmScene[]) {
         ink: arms.inkAcross(),
         hidden: arms.hidden(),
         through: arms.seeThrough(),
+        bare: arms.bareEdge(),
       };
     },
     { scenes, sheet: SHEET },
@@ -76,11 +84,11 @@ const scenesOf = (
   );
 
 for (const id of FIGHTER_IDS)
-  test(`${id}: no line across a raised shoulder, nothing of its own cut`, async ({
+  test(`${id}: no line across a raised shoulder, nothing of its own cut, no edge without ink`, async ({
     page,
   }) => {
     const scenes = scenesOf(id, null),
-      { ink, hidden } = await measure(page, scenes);
+      { ink, hidden, bare } = await measure(page, scenes);
     const wrong = scenes.flatMap(({ dir, move }, i) => [
       ...(id in CROSSED_BY
         ? []
@@ -89,6 +97,9 @@ for (const id of FIGHTER_IDS)
             .map(([arm, dark]) => `${move} ${dir}: ink ${dark} across ${arm}`)),
       ...(hidden[i] > HIDES && !LIES_OVER.test(id)
         ? [`${move} ${dir}: hides ${hidden[i]}`]
+        : []),
+      ...(bare[i] > BARE && !(id in BARE_BY)
+        ? [`${move} ${dir}: no ink along ${bare[i]}`]
         : []),
     ]);
     expect(wrong).toEqual([]);
