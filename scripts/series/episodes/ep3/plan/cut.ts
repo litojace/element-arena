@@ -34,16 +34,15 @@ const CUT = [
   ["21", shot(6, { "ep3-11-coilemur": 0.45 })],
   ["22", shot(2.5, { "ep3-12-pyranda": 0.35 })],
   ["23", shot(4.4, { "ep3-13-coilemur": 1.45 })],
-  ["24", shot(1.1)],
+  ["24", shot(1.6, { "ep3-n5-voltkit-run-1": 0.6 })],
   ["25", shot(1.7)],
   ["26", shot(1.2)],
+  ["26b", shot(0.9)],
   ["27", shot(2.6, { "ep3-01-coilemur": 0.95 })],
-  ["28", shot(1.2)],
-  ["29", shot(3, { "ep3-14-coilemur": 1.05 })],
   ["30", shot(6.2, { "ep3-15-coilemur": 0.25 })],
   ["31", shot(1.3)],
   ["32", shot(1.1)],
-  ["33", shot(1.4)],
+  ["33", shot(2.8, { "ep3-14-coilemur": 0.85 })],
   ["34", shot(1.5)],
   ["35", shot(2.9)],
   ["36", shot(2, { "ep3-16-voltkit": 0.5 })],
@@ -110,7 +109,10 @@ export const SCENERY_OF: Readonly<Record<string, string>> = {
   "47b": "the-night-passes",
 };
 /** Clips put between two others: their own number, so that those keep theirs. */
-const BETWEEN: Readonly<Record<string, number>> = { "18a": 17.5 };
+const BETWEEN: Readonly<Record<string, number>> = {
+  "18a": 17.5,
+  "26b": 26.5,
+};
 /** What film-clip.mts films it as. */
 export const filmedAs = (name: string) =>
   SCENERY_OF[name] ?? String(BETWEEN[name] ?? name);

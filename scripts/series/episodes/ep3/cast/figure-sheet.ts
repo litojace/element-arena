@@ -12,3 +12,7 @@ export const FIGURE_MIDDLE = 0.5;
 /** How far under a figure's own line its soles and its seat are drawn, in rig
  *  units: there is the floor that is seen, for whoever lies on it too. */
 export const FLOOR_UNDER = 3;
+/** A spot on a figure's own sheet, in heights from its feet: for a paw that is
+ *  sent there. */
+export const onSheet = ({ x, up }: { x: number; up: number }) =>
+  [FOOT.x + x * SHEET.dense, FOOT.y - up * SHEET.dense] as const;

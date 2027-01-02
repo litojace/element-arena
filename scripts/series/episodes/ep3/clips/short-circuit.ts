@@ -301,9 +301,10 @@ const tossed = (hat: Hat, left: number) =>
         turn: 150 * left,
       })
     : hatOn(hat);
+const YOU_CAME_BACK = lineIn(33, "ep3-14-coilemur");
 const A_HAT: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 33),
-  seconds: 1.4,
+  seconds: 2.8,
   moves(t, { who: [coilemur, puffball], box }, { hat }) {
     const comes = 1 - ease(t, 0, BOX_CLUNKS),
       ball = 1 - ease(t, ...BALL_COMES),
@@ -314,6 +315,7 @@ const A_HAT: Clip = {
       who: [
         {
           ...coilemur,
+          mouth: saying(YOU_CAME_BACK, t, "shut" as const),
           arms: turning(both(FRONT.hangs), both(FRONT.up), ease(t, 0.6, 0.85)),
           act(s) {
             alive(s, t, 2.1, 0.8);

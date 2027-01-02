@@ -63,6 +63,21 @@ export const FIRST_PULL = {
 /** Shot 19: it pushes off, lets go at "GO!", and is back. */
 export const PUSHES_OFF = { from: 0.42, until: 1.28, back: 1.42 } as const;
 
+/** Shot 24: their eyes meet; Pyranda nods; both look at the stairs. */
+export const SAYS_RUN = { looks: 0.3, nods: 1, turns: 1.24 } as const;
+/** Shot 25: it pops off the tail. */
+export const POPS_OFF = 0.2;
+/** And its feet are on the roof, running. */
+export const LANDS_RUNNING = 0.52;
+/** Shot 26b: the tip begins to turn, the stripes run; its owner smiles. */
+export const WINDS_IN = { turns: 0.15, runs: 0.3, smiles: 0.7 } as const;
+/** Shot 27: on the tail again; the towel comes down; each rub with it; the first
+ *  hop home. */
+export const BACK_AGAIN = {
+  ...{ thunk: 0.35, towel: 0.74, hops: 2.4 },
+  rubs: [0.92, 1.3, 1.62, 1.94],
+} as const;
+
 /** Shot 2b: tired feet up the stairs. When it comes in on each landing, from the
  *  lowest to the top one. */
 export const LANDINGS_AT = [0, 0.82, 1.64] as const;
@@ -81,8 +96,6 @@ export const BREATHS = [{ in: 2.24, from: 2.52, until: 3.1 }] as const;
 export const BOX_SET_DOWN = [0.1, 0.5] as const;
 /** Shot 36: after "...Oops." the hat slips, and nothing else moves. */
 export const HAT_SLIPS = [1.52, 1.86] as const;
-/** Shot 29: the box comes to rest at Voltkit's side. */
-export const BOX_LEFT_BEHIND = 0.4;
 /** Shot 30: on the hot coals, from foot to foot, so many hops a second. */
 export const HOT_HOPS = { from: 0.36, pace: 1.7 } as const;
 /** When it comes down from each of them, up to `until`. */
@@ -94,8 +107,6 @@ export function hotHopLands(until: number): number[] {
 /** Shot 30: its coals are out: Pyranda runs on to the stairs, out of the
  *  picture. */
 export const RUNS_OFF = { from: 5.2, until: 5.8 } as const;
-/** Shot 28: Coilemur is out of the picture by then. */
-export const TROTS_UNTIL = 0.5;
 /** Shot 30: the mug, let go of, meets the roof. */
 export const MUG_CLINKS_AT = 6;
 

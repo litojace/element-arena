@@ -122,8 +122,9 @@ export interface Actor
   /** Laid over on the floor itself, not falling or hung: its tail lies there
    *  too. */
   lies?: boolean;
-  /** Before other things too, up to `layer`: a tail round the box. */
-  nearer?: { layer: number; draws: readonly DrawsOn[] };
+  /** Before other things too, up to `layer`: a tail round the box; or all of it
+   *  but its tail, which goes round behind them. */
+  nearer?: { layer: number; draws?: readonly DrawsOn[]; itself?: boolean };
   layer?: number;
   /** Where what lies over its feet meets the floor (roof/placed-art.ts). */
   foot?: number;
@@ -499,7 +500,9 @@ export async function createRoofActors(
         }
         if (it.nearer)
           keep(nearer, () => {
-            for (const draw of it.nearer!.draws) draw({ c, studio, arms, p });
+            const { itself, draws = [] } = it.nearer!;
+            if (itself) drawFigureOf(itselfAlone(it), p, t);
+            for (const draw of draws) draw({ c, studio, arms, p });
           });
         const burns = firesOf(it.id).length > 0;
         if (burns) keep(flame, () => drawFlameOf(p));

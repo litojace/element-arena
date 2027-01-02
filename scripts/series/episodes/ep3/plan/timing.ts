@@ -38,6 +38,7 @@ export function timedShots(): TimedShot[] {
   let at = 0,
     count = 0;
   return SHOTS.map((shot, i) => {
+    count += shot.skips ?? 0;
     const says = (shot.lines ?? []).map((id) => {
       const line = lines.get(id);
       if (!line) throw new Error(`Shot ${i + 1}: no recorded line "${id}"`);
@@ -45,11 +46,12 @@ export function timedShots(): TimedShot[] {
     });
     const starts = at;
     at += shot.quiet + says.reduce((sum, it) => sum + it.seconds, 0);
-    const number = shot.scenery
-      ? `${count}b`
-      : shot.before
-        ? `${count + 1}a`
-        : `${++count}`;
+    const number =
+      shot.scenery || shot.after
+        ? `${count}b`
+        : shot.before
+          ? `${count + 1}a`
+          : `${++count}`;
     return { ...shot, number, starts, ends: at, says };
   });
 }

@@ -15,7 +15,7 @@ import { slippedGoggles } from "../props/slipped-goggles";
 import { FACING_EYE } from "../roof-map";
 import { facing } from "../roof/views";
 import { BEFORE_COILEMUR, COILEMUR_AT, STUCK_AT } from "./before-coilemur";
-import { HUGGED, TRAILING, UNDER_THE_WORDS } from "./flies-backward";
+import { COILEMUR, HUGGED, lensAt, TRAILING } from "./flies-backward";
 import type { RoofShot } from "./shot";
 
 export const Y = -0.9;
@@ -165,8 +165,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
   },
   {
     shot: 23,
-    // Of Voltkit only its tail, over the bucket: its face is for shot 24.
-    lens: facing(9.05, 1.42, { y: Y, horizon: 320 }),
+    lens: standsAt(8.42, 2.25, 1200),
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [
@@ -183,13 +182,13 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
   },
   {
     shot: 24,
-    lens: facing(7.7, 3.6, { y: Y, horizon: 610 }),
+    lens: standsAt(7.72, 3.25, 1170),
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [
         coilemurPulls(metal, { mood: "happy", gaze: undefined }),
         voltkitStuck({
-          mouth: "small",
+          says: "round",
           gaze: "left",
           act: (s) => tilts(s, -6),
         }),
@@ -207,24 +206,18 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
   },
   {
     shot: 27,
-    // The cold open's own end: before the tank, under the cat.
-    lens: facing(-0.2, 3.5, UNDER_THE_WORDS),
+    // The cold open's camera and place; the guest is turned to us, and dried.
+    lens: lensAt(1),
     staged: ({ metal }) => ({
       who: [
         coilemurPulls(metal, {
-          ...{ facing: "left", at: { x: 0.62, y: 0.4, up: 0 } },
-          ...{ gaze: undefined, says: "wide" },
-          arms: [
-            arm("armL", SIDE.farReaches),
-            arm("armR", { upper: 88, fore: 112 }),
-          ],
+          ...{ facing: "left", at: COILEMUR, gaze: undefined, says: "wide" },
+          ...{ mood: "happy", arms: both(SIDE.farReaches, SIDE.reaches) },
         }),
         voltkitStuck({
-          ...{ at: { x: -0.2, y: 0.4, up: 0.32 }, mood: "normal" },
-          ...{ mouth: "flat", gaze: undefined, plain: true },
+          at: { ...COILEMUR, x: COILEMUR.x + STUCK_AT - COILEMUR_AT, up: 0.2 },
+          ...{ mood: "normal", mouth: "flat", gaze: undefined, plain: true },
           before: [slippedGoggles(0.34), towelOnHead()],
-          // Up, clear of Coilemur's eye.
-          tail: { bends: [34, 44, 40, 20, -10] },
         }),
       ],
     }),

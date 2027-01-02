@@ -10,10 +10,10 @@ import { KNEES_STILL_SHAKE } from "./knees-still-shake";
 import { LAST_DOOR_CLIPS } from "./last-door";
 import { UP_THE_STAIRS } from "./up-the-stairs";
 import { WHY_NOBODY_STAYS } from "./why-nobody-stays";
-import { BACK_AS_A_GHOST } from "./back-as-a-ghost";
 import { RUNS_CLIPS } from "./runs";
 import { SHORT_CIRCUIT_CLIPS } from "./short-circuit";
-import { TWANG_CLIPS } from "./twang";
+import { BACK_AGAIN_CLIP } from "./back-again";
+import { WINDS_IN_CLIP } from "./winds-in";
 import { LIGHTS_OUT } from "./lights-out";
 import { IT_SAID_HI } from "./it-said-hi";
 import { LONG_BLINK_CLIPS } from "./long-blink";
@@ -28,6 +28,7 @@ import { BLINKS_ONCE } from "./nobody";
 import { VISITORS_COME } from "./visitors-come";
 import { PALM_UP } from "./palm-up";
 import { FIRST_PULL_CLIP } from "./first-pull";
+import { SAYS_RUN_CLIP } from "./says-run";
 import { STUCK } from "./stuck";
 import { WEARS_IRON } from "./wears-iron";
 
@@ -46,9 +47,10 @@ export const CLIPS: readonly Clip[] = [
   FIRST_PULL_CLIP,
   ...STUCK,
   STAYS_FOREVER,
-  ...TWANG_CLIPS,
+  SAYS_RUN_CLIP,
   ...RUNS_CLIPS,
-  BACK_AS_A_GHOST,
+  WINDS_IN_CLIP,
+  BACK_AGAIN_CLIP,
   ...SHORT_CIRCUIT_CLIPS,
   ...LIGHTS_OUT,
   ...BY_THE_FLAME_CLIPS,

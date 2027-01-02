@@ -15,7 +15,6 @@ export type Pose =
   | "keyhole"
   | "hangs-on-tail"
   | "run-on-the-spot"
-  | "ghost-cocoa"
   | "huddle"
   | "sits-box-between"
   | "asleep-on-tail"
@@ -30,8 +29,12 @@ export interface Shot {
   /** A breath between two shots (../scenery/), numbered after the one before
    *  it (2b), so that the others keep their numbers. */
   scenery?: boolean;
-  /** Put in before the next one (18a), for the same reason. */
+  /** Put in before the next one (18a) or after the last (26b), for the same
+   *  reason. */
   before?: boolean;
+  after?: boolean;
+  /** So many before it are out of the film, for the same reason. */
+  skips?: number;
   /** What it stands before: the middle of the picture, along the roof. */
   at: number;
   /** How many units of the roof the picture is wide, at the subject. */
@@ -327,11 +330,13 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       ...{ from: "close", at: 7.76, wide: 3.3 },
-      shows: "Voltkit and Pyranda look at each other; Voltkit mouths: Run.",
+      shows:
+        "Voltkit and Pyranda look at each other; Voltkit whispers: Run. Pyranda nods, and both look at the stairs",
       frame: "Pyranda left, Voltkit right, on the tail",
       subject: "Voltkit's mouth",
       sound: "The two notes stop dead on: Run.",
-      quiet: 1.1,
+      lines: ["ep3-n5-voltkit-run-1"],
+      quiet: 0.92,
     },
   ]),
   ...inPart("Run, back. Run, back.", "neon", [
@@ -355,6 +360,17 @@ export const SHOTS: readonly Shot[] = [
       quiet: 1.2,
     },
     {
+      ...{ key: "winds-in", from: "close", at: -0.24, wide: 1.35 },
+      after: true,
+      shows:
+        "The tail alone, the taut wire at its tip: it turns, the stripes run, it winds the wire in. Its owner is surprised, and then smiles",
+      frame:
+        "The tail in the middle; half of Coilemur's face at the right edge",
+      subject: "The tip of the tail",
+      sound: "The tail spins, higher and higher",
+      quiet: 0.9,
+    },
+    {
       ...{ key: "back-1", from: "facing", at: -0.23, wide: 2.8 },
       shows:
         "TWANG: backward past the cat; THUNK; Coilemur pats its head dry (the cold open's own end)",
@@ -366,30 +382,10 @@ export const SHOTS: readonly Shot[] = [
       again: true,
       quiet: 1.1,
     },
-    {
-      ...{ key: "run-2", from: "facing", at: 1.7, wide: 3.6 },
-      shows:
-        "The other way: a skid past the vent pipe, round the tank and under the wet washing",
-      frame:
-        "Low, along with the runner; the tank passes very near before us, for a second of depth. The tank in the middle, the pipe at its right, washing behind; Voltkit whole before the pipe, then left of the tank, then behind",
-      subject: "Voltkit, the box on its head",
-      sound: "Theme; a wet flap",
-      quiet: 1.2,
-    },
-    {
-      ...{ key: "ghost", from: "close", at: 7.3, wide: 2.1 },
-      shows:
-        "TWANG: back as a small ghost in a sheet; one mitt sticks out and gets a steaming cocoa",
-      frame: "The ghost left, Coilemur right, both whole",
-      subject: "The cocoa in the one mitt",
-      sound: "TWANG kills the theme; the cup in the mitt",
-      pose: "ghost-cocoa",
-      lines: ["ep3-14-coilemur"],
-      quiet: 1.1,
-    },
   ]),
   ...inPart("Short circuit", "neon", [
     {
+      skips: 2,
       ...{ from: "close", at: 7, wide: 2.6 },
       shows:
         "Pyranda strews Hot Coals; Coilemur hops from foot to foot in tears of joy, still tied to Voltkit",
@@ -425,7 +421,8 @@ export const SHOTS: readonly Shot[] = [
       frame: "Coilemur right, the puffball left, the box between on the tail",
       subject: "The striped hat",
       sound: "Clunk; TWANG; hat elastic",
-      quiet: 1.4,
+      lines: ["ep3-14-coilemur"],
+      quiet: 0.92,
     },
     {
       ...{ key: "lance", from: "facing", at: 3.2, wide: 6.6 },

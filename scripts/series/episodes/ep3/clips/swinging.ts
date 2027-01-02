@@ -33,6 +33,19 @@ export const swungTail = (
     return [x + (right * k) / UNIT, y - (up * k) / UNIT, half] as const;
   }),
 });
+/** The same tail, its owner so much nearer to what it holds, in heights: what
+ *  lies on the floor is drawn together. */
+export function comesUp(tail: CoilTail, by: number): CoilTail {
+  const { spine, lies = 0 } = tail,
+    long = spine[lies - 1][0];
+  return {
+    ...tail,
+    spine: spine.map(([x, y, half], i) => {
+      const k = i < lies ? x / long : 1;
+      return [x + (k * by) / UNIT, y, half] as const;
+    }),
+  };
+}
 export const swungAlong = (
   it: Actor,
   { right, up, turn }: Swing,

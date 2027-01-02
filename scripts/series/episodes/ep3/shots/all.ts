@@ -3,7 +3,6 @@ import { ASLEEP_ON_TAIL } from "./asleep-on-tail";
 import { AROUND_THE_FLAME } from "./by-the-flame";
 import { FLIES_BACKWARD } from "./flies-backward";
 import { FORTY_FLOORS } from "./forty-floors";
-import { GHOST_COCOA } from "./ghost-cocoa";
 import { HANGS_ON_TAIL } from "./hangs-on-tail";
 import { KEYHOLE } from "./keyhole";
 import { RUNS_FOR_IT } from "./runs-for-it";
@@ -12,6 +11,7 @@ import type { RoofShot } from "./shot";
 import { SECOND_VISITOR } from "./second-visitor";
 import { SHORT_CIRCUIT } from "./short-circuit";
 import { TOO_FRIENDLY } from "./too-friendly";
+import { WINDS_IN_SHOT } from "./winds-in";
 import { WEARS_IRON } from "./wears-iron";
 import { VISITORS } from "./visitors";
 
@@ -24,7 +24,7 @@ const ROOF_SHOTS_BY_SCENE: readonly RoofShot[] = [
   ...HANGS_ON_TAIL,
   ...TOO_FRIENDLY,
   ...RUNS_FOR_IT,
-  GHOST_COCOA,
+  WINDS_IN_SHOT,
   ...SHORT_CIRCUIT,
   ...AROUND_THE_FLAME,
   ASLEEP_ON_TAIL,

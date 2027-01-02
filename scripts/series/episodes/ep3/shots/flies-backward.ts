@@ -5,15 +5,9 @@ import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { FRAME } from "../../../engine/camera";
 import { HIPS, type LegPose } from "../../../engine/legs";
 import { mix } from "../../../engine/time";
-import {
-  coilTail,
-  POST,
-  stuckOn,
-  type CoilTail,
-  type Stuck,
-} from "../props/coil-tail";
+import { coilTail, POST, stuckOn, type CoilTail } from "../props/coil-tail";
 import type { HeldBox } from "../cast/the-box";
-import type { RoofThings } from "../props/roof-things";
+import { heldOn } from "../props/pulling-tail";
 import { spotOnTail } from "../props/spot-on-tail";
 import { facing } from "../roof/views";
 import type { RoofShot } from "./shot";
@@ -29,12 +23,6 @@ export const TRAILING: readonly LegPose[] = [true, false].map((near) => ({
   toes: -1,
   near,
 }));
-/** What it has caught already, near its root: its stripes stay in the clear. */
-export const onIt = (metal: RoofThings["metal"]): Stuck[] => [
-  { art: metal.umbrella, along: 0.3, off: [0, -3], turn: 93 },
-  { art: metal.spoon, along: 0.53, off: [2, 0], turn: -18 },
-];
-
 /** From lower and further off than elsewhere: the cat and OPEN 24H stand under
  *  the words "You're back!", in both shots that say them (1 and 27). */
 export const UNDER_THE_WORDS = { y: Y, horizon: 1147, eyeUp: 0.75 } as const;
@@ -73,7 +61,8 @@ export const FLIES_BACKWARD: RoofShot = {
       {
         ...{ id: "coilemur", facing: "down", at: COILEMUR },
         ...{ says: "wide", gaze: "left", without: ["tail"] },
-        behind: [coilTail(POST), stuckOn(POST, onIt(metal))],
+        // (The same things in the same places as in shot 27, the tail before them.)
+        behind: [stuckOn(POST, heldOn(metal)), coilTail(POST)],
         arms: both(FRONT.up),
       },
     ],

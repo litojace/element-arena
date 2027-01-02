@@ -15,7 +15,12 @@ export interface Rubbed {
   pressed: number;
   aside: number;
   ends: number;
+  /** How far the end on the picture's right is drawn out, by who holds it or by
+   *  its own weight, in rig units to the right and down. */
+  drawn?: At;
 }
+/** That end when nobody holds it any more: longer than the other. */
+export const LONG_END: At = [0, 13];
 const LIES: Rubbed = { pressed: 0, aside: 0, ends: 0 };
 
 interface TowelShape {
@@ -129,14 +134,26 @@ const CROWN = -26,
   END = 3,
   /** Pressed, it is so much lower on the crown and wider at the sides. */
   FLATTER = 2.4,
-  WIDER = 0.05;
+  WIDER = 0.05,
+  /** The long end: right of here, and all drawn out below the second. */
+  LONG = { from: 15, rows: [-17, 0] } as const;
 /** The towel as hands have it. */
-export function towelShape({ pressed, aside, ends }: Rubbed): TowelShape {
+export function towelShape({
+  pressed,
+  aside,
+  ends,
+  drawn = [0, 0],
+}: Rubbed): TowelShape {
   const at = ([x, y]: At): At => {
-      const hangs = clamp((y - CROWN) / (END - CROWN));
+      const hangs = clamp((y - CROWN) / (END - CROWN)),
+        [from, to] = LONG.rows,
+        out = x > LONG.from ? clamp((y - from) / (to - from)) : 0;
       return [
-        x * (1 + WIDER * pressed) + aside * (1 - hangs) + ends * hangs ** 1.3,
-        y + FLATTER * pressed * (1 - hangs),
+        x * (1 + WIDER * pressed) +
+          aside * (1 - hangs) +
+          ends * hangs ** 1.3 +
+          drawn[0] * out,
+        y + FLATTER * pressed * (1 - hangs) + drawn[1] * out,
       ];
     },
     all = (points: readonly At[]) => points.map(at);
@@ -148,9 +165,12 @@ export function towelShape({ pressed, aside, ends }: Rubbed): TowelShape {
   };
 }
 
-const CLOTH = { base: "#fff0d6", light: "#fffdf6", deep: "#a98a7c" } as const,
-  STRIPE = "#4cc3c9",
-  INK = "#46301f",
+/** What it is made of, on a head or in somebody's mitts. */
+export const TOWEL = {
+  cloth: { base: "#fff0d6", light: "#fffdf6", deep: "#a98a7c" },
+  ...{ stripe: "#4cc3c9", ink: "#46301f" },
+} as const;
+const { cloth: CLOTH, stripe: STRIPE, ink: INK } = TOWEL,
   /** Its line, a stripe and a fold, in rig units. */
   WIDE = { line: 0.84, stripe: 1.9, shade: 3 } as const,
   FOLD_SIZE = 0.46;

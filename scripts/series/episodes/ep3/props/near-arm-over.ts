@@ -51,3 +51,8 @@ export const nearArmOver: DrawsOn = ({ c, studio, arms, p }) => {
     layArm(studio, arms, p, pose, { inked: true });
   }
 };
+/** Both forearms, over what they hold on somebody else. */
+export const forearmsOver: DrawsOn = ({ studio, arms, p }) => {
+  for (const pose of p.arms ?? [])
+    layArm(studio, arms, p, pose, { inked: true, only: "forearm" });
+};

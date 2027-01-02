@@ -7,12 +7,12 @@ export interface Run {
   from?: number;
 }
 export const RUNS = {
-  /** Shots 25 and 28: along the roof, and round the tank. */
-  along: { pace: 2.6 },
-  roundTank: { pace: 2.6, from: 0.26 },
+  /** Shot 25: along the roof, from where it comes down; Pyranda before it. */
+  along: { pace: 2.8 },
+  hurries: { pace: 2.4, from: 0.3 },
   /** Shot 26: on the spot. */
   onTheSpot: { pace: 4.2 },
-  /** Shots 26 and 28: Coilemur, on its way to the tank, and then to its door. */
+  /** Shot 26: Coilemur, on its way to the tank. */
   coilemurTrots: { pace: 2 },
   /** Shot 30: Pyranda, once its coals are out. */
   offTheCoals: { pace: 2.8 },

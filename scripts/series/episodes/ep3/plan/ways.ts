@@ -1,6 +1,6 @@
 /** What everybody in episode 3 means by the way it is turned: whoever faces,
  *  looks, reaches or goes to a side has a row (film/check-ways.mts). Scenes 1
- *  to 4 so far; each scene's rows come with its drawing. */
+ *  to 5 so far; each scene's rows come with its drawing. */
 import type { Does, MeantWay } from "../../../continuity/ways";
 import type { Place } from "../../ep2/kitchen/lens";
 import { DOORBELL, ELEVATOR, HOUSE, HOUSE_DOOR, STAIRS } from "../roof-map";
@@ -83,4 +83,25 @@ export const WAYS: readonly MeantWay[] = [
   way("22", "voltkit", "looks", "pyranda"),
   way("22", "pyranda", "looks", "voltkit"),
   way("22", "mossloth", "faces", "voltkit"),
+  way("23", "voltkit", "looks", "coilemur"),
+  way("23", "coilemur", "looks", "voltkit"),
+  // (To its own door, and back.)
+  way("23", "coilemur", "looks", "iron door"),
+  way("24", "voltkit", "looks", "coilemur"),
+  way("24", "voltkit", "looks", "pyranda"),
+  way("24", "pyranda", "faces", "voltkit"),
+  way("24", "pyranda", "faces", "stairs"),
+  way("25", "voltkit", "faces", "stairs"),
+  way("25", "pyranda", "faces", "stairs"),
+  way("25", "coilemur", "looks", "voltkit"),
+  way("25", "mossloth", "faces", "voltkit"),
+  // (It looks after them.)
+  way("25", "mossloth", "faces", "stairs"),
+  // (The wire has it: it strains on toward the handle, and goes back.)
+  way("26", "voltkit", "faces", "stairs", { backs: true }),
+  way("26b", "coilemur", "faces", "stairs"),
+  // (As in shot 1.)
+  way("27", "voltkit", "faces", "stairs", { backs: true }),
+  way("27", "coilemur", "faces", "voltkit"),
+  way("27", "coilemur", "faces", "iron door"),
 ];

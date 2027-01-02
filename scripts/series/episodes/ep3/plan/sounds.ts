@@ -17,7 +17,10 @@ import {
   TO_THE_TAIL,
   THICK_DROP,
   BOX_SET_DOWN,
-  BOX_LEFT_BEHIND,
+  BACK_AGAIN,
+  LANDS_RUNNING,
+  POPS_OFF,
+  WINDS_IN,
   hotHopLands,
   MUG_CLINKS_AT,
   KEYS_FLY,
@@ -28,7 +31,6 @@ import {
   KNOCKS,
   LANDINGS,
   RUNS_OFF,
-  TROTS_UNTIL,
   ROWS_COME_BACK,
   BREATHS,
   STAIR_STEPS,
@@ -157,9 +159,11 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "21": [one("slow-creak", 0.05, "under", { for: 0.5 })],
   "24": [one("rustle", 0.15, "far", { for: 0.4 })],
   "25": [
-    one("tiny-pop", 0, "beside"),
-    one("steps", 0, "under", { lands: gallopLands(RUNS.along, 1.66) }),
-    one("wire-pays-out", 0.1, "under", { for: 1.6 }),
+    one("tiny-pop", POPS_OFF, "beside"),
+    one("steps", LANDS_RUNNING, "under", {
+      lands: gallopLands(RUNS.along, 1.66 - LANDS_RUNNING),
+    }),
+    one("wire-pays-out", POPS_OFF, "under", { for: 1.5 }),
   ],
   "26": [
     one("wire-climbs", 0, "beside", { for: 1.18 }),
@@ -169,25 +173,13 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
       lands: gallopLands(RUNS.coilemurTrots, 0.55),
     }),
   ],
+  "26b": [one("tail-spins", WINDS_IN.turns, "beside", { for: 0.74 })],
   "27": [
-    one("twang", 0, "front"),
-    one("thunk-in-fur", 0.3, "front"),
-    ...all("pats", [0.68, 1.36, 1.68, 2], "under"),
-  ],
-  "28": [
-    one("tiny-pop", 0, "beside"),
-    one("steps", 0, "far", {
-      lands: gallopLands(RUNS.coilemurTrots, TROTS_UNTIL),
-    }),
-    one("steps", 0, "under", { lands: gallopLands(RUNS.roundTank, 0.8) }),
-    one("squeak", 0.08, "under", { for: 0.18 }),
-    one("wet-flap", 0.82, "beside"),
-  ],
-  "29": [
-    one("twang", 0, "front"),
-    one("soft-thud", 0.16, "beside"),
-    one("box-down", BOX_LEFT_BEHIND, "under"),
-    one("cup", 0.86, "under"),
+    one("tail-spins", 0, "under", { for: BACK_AGAIN.thunk }),
+    one("thunk-in-fur", BACK_AGAIN.thunk, "front"),
+    one("bucket-clinks", BACK_AGAIN.thunk + 0.1, "far"),
+    one("rustle", BACK_AGAIN.towel - 0.08, "under", { for: 0.3 }),
+    ...all("pats", BACK_AGAIN.rubs, "under"),
   ],
   "30": [
     one("hot-coals", 0, "far", { for: 6.1 }),
@@ -357,10 +349,6 @@ export const MUSIC: readonly Played[] = [
   // On FOREVER, until "Run."
   { piece: "toy-stuck", starts: ["23", 3.26], ends: ["24", 0.82], level: -13 },
   { piece: "kitchen-chase", starts: ["25", 0], ends: ["26", 0], level: -8 },
-  {
-    piece: "kitchen-chase",
-    ...{ starts: ["28", 0], ends: ["29", 0], level: -8 },
-  },
   {
     piece: "kitchen-chase-high",
     ...{ starts: ["31", 0], ends: ["32", 0.08], level: -8 },

@@ -115,11 +115,10 @@
   "seconds": 3.24
  },
  {
-  "file": "ep3-14-coilemur.mp3",
-  "who": "Coilemur",
-  "text": "You came BACK!",
-  "prompt": "[even happier, touched, squealing] You came BACK!",
-  "seconds": 1.88
+  "file": "added-30-dec/ep3-n5-voltkit-run-1.mp3",
+  "who": "Voltkit",
+  "text": "…Run.",
+  "seconds": 0.68
  },
  {
   "file": "ep3-15-coilemur.mp3",
@@ -127,6 +126,13 @@
   "text": "Ow! Ow! Best night ever! Ow!",
   "prompt": "[yelping, hopping] Ow! Ow! [laughing with joy] Best night ever! [yelps] Ow!",
   "seconds": 6.03
+ },
+ {
+  "file": "ep3-14-coilemur.mp3",
+  "who": "Coilemur",
+  "text": "You came BACK!",
+  "prompt": "[even happier, touched, squealing] You came BACK!",
+  "seconds": 1.88
  },
  {
   "file": "ep3-16-voltkit.mp3",

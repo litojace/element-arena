@@ -1,13 +1,15 @@
-/** Shots 19 to 22 and 24: stuck to the tail. Voltkit kicks and swings on it,
+/** Shots 19 to 22: stuck to the tail. Voltkit kicks and swings on it,
  *  the box in its arms; what is said is said over that. */
 import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
 import { bump, ease, mix, swings } from "../../../engine/time";
-import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
+import { bows, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
+import type { CoilTail } from "../props/coil-tail";
 import type { RoofThings } from "../props/roof-things";
+import { spotOnTail } from "../props/spot-on-tail";
 import {
   coilemurPulls,
   HANGS_ON_TAIL,
@@ -28,7 +30,6 @@ import { PUSHES_OFF } from "../plan/moments";
 import { HOLDS, UPRIGHT } from "../props/pulling-tail";
 import { lineIn, saying } from "./lines";
 import { GETS, pushesOff } from "./pushes-off";
-import { namedMouth, type MouthMark } from "./named-mouth";
 import {
   swungAlong,
   swungTail,
@@ -47,6 +48,8 @@ interface Hanging {
   voltkit?: Partial<Actor>;
   /** How far one foot feels for the floor, 0 to 1. */
   seeks?: number;
+  /** What the tail does by itself: whoever hangs on it goes along. */
+  tailAt?: (t: number) => CoilTail;
 }
 /** How much later than Voltkit, in seconds, and how much further. */
 const BOX_SWINGS = { late: 0.12, far: 1.5 } as const;
@@ -58,19 +61,37 @@ const seeking = (t: number, from: number, seconds: number) =>
   t < from || t > from + seconds
     ? 0
     : Math.sin(((t - from) / seconds) * TURN) ** 2;
+/** So far along the tail Voltkit is stuck to it. */
+const STUCK_ALONG = 0.55;
+/** How far that spot is from where it is at rest. */
+function carriedBy(tail: CoilTail): Swing {
+  const is = spotOnTail(NOWHERE, tail, STUCK_ALONG),
+    was = spotOnTail(NOWHERE, HOLDS, STUCK_ALONG);
+  return { right: is.x - was.x, up: is.up - was.up, turn: 0 };
+}
+const NOWHERE = { x: 0, y: 0, up: 0 } as const;
 export function stuck(
   metal: RoofThings["metal"],
   t: number,
-  { swingAt, kicks, seeks = 0, coilemur, voltkit }: Hanging,
+  {
+    swingAt: swungAt,
+    kicks,
+    seeks = 0,
+    coilemur,
+    voltkit,
+    tailAt = () => HOLDS,
+  }: Hanging,
 ): Actor[] {
-  const swing = swingAt(t),
+  const tail = tailAt(t),
+    swingAt = (at: number) => together(swungAt(at), carriedBy(tailAt(at))),
+    swing = swingAt(t),
     // The box swings after the body, and a little further.
     box = hungBox(
       BOX_SWINGS.far * swingAt(t - BOX_SWINGS.late).turn - swing.turn,
     ),
     it = voltkitStuck({ box, ...voltkit });
   return [
-    coilemurPulls(metal, coilemur, swungTail(HOLDS, swing)),
+    coilemurPulls(metal, coilemur, swungTail(tail, swungAt(t))),
     {
       ...it,
       ...swungAlong(it, swing),
@@ -377,56 +398,9 @@ const IT_SAYS: Clip = {
   },
 };
 
-/** Without a sound: "Run." */
-const RUN: readonly MouthMark[] = [
-  { at: 0.36, shape: "pucker" },
-  { at: 0.48, shape: "wide" },
-  { at: 0.68, shape: "teeth" },
-  { at: 0.84, shape: "closed" },
-];
-const SAID = 0.88;
-const STEPS_BACK = [0.82, 1.02] as const;
-const MOUTHS_RUN: Clip = {
-  shot: shotOf(HANGS_ON_TAIL, 24),
-  seconds: 1.1,
-  moves(t, { who }, { metal }) {
-    return {
-      who: [
-        ...stuck(metal, t, {
-          ...idles(t),
-          coilemur: {
-            ...{ mood: "happy", gaze: undefined },
-            act: (s) => alive(s, t, 2.1, 0.8),
-          },
-          voltkit: {
-            ...{
-              gaze: "left",
-              mouth: (t < SAID ? namedMouth(RUN, t) : undefined) ?? "eek",
-            },
-            act: (s) => tilts(s, -6 + 3 * bump(t, 0.4, 0.85)),
-          },
-        }),
-        ...who
-          .filter(({ id }) => id === "pyranda")
-          .map((it): Actor => ({
-            ...it,
-            act(s) {
-              alive(s, t, 3, 1);
-              // It has understood: one foot back.
-              s.move(0, -1.6 * bump(t, ...STEPS_BACK));
-              leansBack(s, 5 * ease(t, ...STEPS_BACK));
-            },
-            at: { ...it.at, x: it.at.x - 0.1 * ease(t, ...STEPS_BACK) },
-          })),
-      ],
-    };
-  },
-};
-
 export const STUCK: readonly Clip[] = [
   KICKING,
   EMPTY_MITTS,
   READS_THE_TAG,
   IT_SAYS,
-  MOUTHS_RUN,
 ];
