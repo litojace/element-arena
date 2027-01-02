@@ -409,3 +409,29 @@ Silent: nothing heard. Scene 5 is not looked at yet, as asked.
 **Shot 1's bucket, mended (`3e69bbe3ce`): scene 1 is a yes, and with it scenes 1 and 2.** Only pictures 0 to 110 differ from the last version, and in them only the bucket and its reflection. Its bottom ends at the tail's upper edge; nothing of it shows under the tail or under Coilemur's feet. Silent: nothing heard.
 
 Scene 8, asked before it came: shot 46 may take 5.8 s for the recorded line, if the whole film stays within 179.0 s. Voltkit's orb may stay dark in 47, since its tail lies under the blanket; the picture before and after must agree.
+
+## Scenes 3, 4 and 5, filmed (`6507393096`), January 2, 2027 (UTC): not yet
+
+All three seen at 2 pictures a second or more, every shot enlarged, each change of pose picture by picture, and `one_picture.py` over each file. Silent: no sound judged. Times and pictures are each scene file's own.
+
+**Must, scene 3 (13 to 17):**
+
+1. **13, 1.13 (33 to 34): Coilemur is there in one picture,** whole, in mid-air before the shelves. For four pictures before it only its shadow lies on the empty sill. It stands behind the door as the door swings, and bounces out from there; or it comes over the sill from below and behind. Shadow and body together.
+2. **15: each thing changes its light in one picture as it lands:** the spoon (187 to 188), the umbrella (206 to 207), the bucket (223 to 224), from bright white to night lilac. Let the light fade along the flight, out of the shop and into the night.
+3. **17, 2.07 s into the shot (403 to 404): both elbows jump** from round and close to long and pointed, past the body's edge. Over four or five pictures, or keep the round ones.
+
+**Must, scene 4 (18a to 22):**
+
+4. **18a: the bell is missing.** In 16 and 17 the red button sits on its gray plate; in 18a the plate is bare, beside the box; in 18 the tail only then pulls the bell off (from 55). The button belongs on the plate in 18a.
+5. **17 to 18: the spoon and the umbrella change sides.** It reads as a jump. The cheapest mend is in 18 alone: it starts with them at picture left, as 17 left them, and the tail's spin carries them round to the right in its first pictures. Then 19 to 27 stay as they are.
+6. **18, 1.43 to 1.67 (43 to 50): nobody holds the box.** It flies from the head to the left and down, away from the tail that pulls it, with both mitts at Voltkit's chin and chest. Its mitts are on the box from the first picture of the turn.
+7. **Voltkit's stars are out** in profile in 18 from 1.43 on, in all of 19 until it turns to us (4.83), in scene 5 at the start of 27 (9.80 to 10.53), **and in shot 1 of scene 1, where we said yes and missed it.** In the same shots they shine from the front, and in 25 and 26 in profile too: so it is the drawing of the hanging pose, one mend for all four.
+
+**Must, scene 5 (23 to 27):**
+
+8. **24 to 25 (180 to 181): the box is on Voltkit's head after the cut,** and hung from its paw before. 25 begins with the swing up, both mitts on it, four or five pictures; then it shoots off.
+9. **27, 10.47 to 10.57 (314 to 316): the towel flies alone.** Coilemur's paws are at its own mouth, the sheet hangs in the air between the two. Two corners stay in its paws until the towel lies on the head.
+
+**Could:** 27: Voltkit's eyes open and shut five times in 1.6 s; shut while it is patted, then open and flat, is calmer and funnier. 26b: the wire ends in a loop round the tip, in 25 and 27 on the tip without one.
+
+**Right, leave it:** the order before and behind of tail, metal and figures in 13 to 17 and from both sides in 15; the three friends' order in 15 and 16; the tail's dips, each deeper; Pyranda's step back; 20 to 23 whole; 25's run with Pyranda and Mossloth passed, flames and wire; 26; 26b's tail; the nails in 18a. 26b is long enough at 0.9 s, and the towel pulled by its long end is fine.
