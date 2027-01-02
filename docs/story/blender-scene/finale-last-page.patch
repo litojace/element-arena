@@ -34,7 +34,7 @@ index 3a7d9cad5..16afa2612 100644
    ): Promise<RigMaker>;
  }
 diff --git a/apps/client/src/story/comic/cast/pet-guest-rig.ts b/apps/client/src/story/comic/cast/pet-guest-rig.ts
-index bb4985b5a..be3c6c31a 100644
+index bb4985b5a..e4462156b 100644
 --- a/apps/client/src/story/comic/cast/pet-guest-rig.ts
 +++ b/apps/client/src/story/comic/cast/pet-guest-rig.ts
 @@ -14,6 +14,7 @@ import { addCanvasTexture } from "../../../canvas-texture";
@@ -45,7 +45,7 @@ index bb4985b5a..be3c6c31a 100644
    paintPetViewParts,
    type PetPart,
    type PetParts,
-@@ -59,8 +60,8 @@ import {
+@@ -59,8 +60,11 @@ import {
  } from "./pet-stance";
  import { TriggeredMove } from "./triggered-move";
  
@@ -53,10 +53,13 @@ index bb4985b5a..be3c6c31a 100644
 -const PAINT = PET_PAINT_RES[2];
 +/** The least px an art unit is painted at, for one that stands small. */
 +const LEAST_PAINT = PET_PAINT_RES[2];
++/** The share of the px it fills that is enough for one to look sharp: all of
++ *  them would take four times the memory, which a page keeps (docs/story-comics.md). */
++const SHARP_FROM = 0.8;
  /** The art's feet: the middle of its 100 units, 92 down. */
  const FEET = { x: 50, y: 92 };
  /** How far (art units) and how slowly one in a bubble bobs. */
-@@ -430,7 +431,8 @@ async function withCarried(
+@@ -430,7 +434,8 @@ async function withCarried(
   * Paint a look's parts, in its own colours but for `colors`, and load what
   * it carries, then make villagers of it. Only the views the poses `seen`
   * need are painted (all, if none are named): each is a picture of its own,
@@ -66,7 +69,7 @@ index bb4985b5a..be3c6c31a 100644
   */
  export async function preparePet(
    skinId: string,
-@@ -439,12 +441,14 @@ export async function preparePet(
+@@ -439,12 +444,14 @@ export async function preparePet(
      colors,
      seen,
      rest,
@@ -81,7 +84,7 @@ index bb4985b5a..be3c6c31a 100644
      rim?: string;
    } = {},
  ): Promise<RigMaker> {
-@@ -459,7 +463,12 @@ export async function preparePet(
+@@ -459,7 +466,12 @@ export async function preparePet(
        }
      : own;
    const views = seen ? viewsToPaint(seen) : PET_VIEWS;
@@ -89,7 +92,7 @@ index bb4985b5a..be3c6c31a 100644
 +  const parts = await paintPetViewParts(
 +    skin,
 +    views,
-+    petPaintRes(Math.max(LEAST_PAINT, size)),
++    petPaintRes(Math.max(LEAST_PAINT, size * SHARP_FROM)),
 +    rest,
 +  );
    if (!parts)
@@ -115,7 +118,7 @@ index 217fa5606..c2fb20254 100644
      }),
  });
 diff --git a/apps/client/src/story/comic/chapters/finale-last-page.ts b/apps/client/src/story/comic/chapters/finale-last-page.ts
-index 07282adcd..47e8e3770 100644
+index 07282adcd..31c9a6568 100644
 --- a/apps/client/src/story/comic/chapters/finale-last-page.ts
 +++ b/apps/client/src/story/comic/chapters/finale-last-page.ts
 @@ -11,7 +11,7 @@ import { BOW_MS } from "../cast/fawnfare-moves";
@@ -127,7 +130,35 @@ index 07282adcd..47e8e3770 100644
  const BONK = 3600;
  const SUNG = 4200;
  
-@@ -57,13 +57,19 @@ const CROWD = BY_THE_FOUNTAIN.map(watching).sort(
+@@ -36,16 +36,26 @@ const BY_THE_FOUNTAIN: readonly CharacterId[] = [
+   "pangrove",
+   "mystowl",
+ ];
++/** They stand in three knots, each this much further on than a row without
++ *  gaps: where the camera rests, every shape's edge falls between two knots
++ *  and cuts nobody's face (a narrow panel's after the first, a wide one's
++ *  after the second). */
++const KNOTS = [
++  { from: 0, on: 0 },
++  { from: 8, on: 5 },
++  { from: 10, on: 9 },
++];
+ /** Two rows past the fountain, the near one in the far one's gaps. */
+ const watching = (who: CharacterId, i: number): ComicActor => {
+   const row = i % 2;
++  const knot = KNOTS.filter(({ from }) => i >= from).at(-1)!;
+   return {
+     who,
+     pose: "idle",
+     facing: "left",
+     layer: "mid",
+     spot: {
+-      x: 63.5 + i * 1.5,
++      x: 63.5 + i * 1.5 + knot.on,
+       bottom: row ? 17 : 25.5,
+       height: row ? 21 : 15.5,
+     },
+@@ -57,13 +67,19 @@ const CROWD = BY_THE_FOUNTAIN.map(watching).sort(
    (a, b) => b.spot.bottom - a.spot.bottom,
  );
  
@@ -149,7 +180,16 @@ index 07282adcd..47e8e3770 100644
  };
  
  const GATE_SHOT = {
-@@ -83,9 +89,16 @@ const itsManners: ComicPanel = {
+@@ -71,7 +87,7 @@ const GATE_SHOT = {
+   width: 1,
+   props: fountain({
+     jets: ["amber", "teal", "violet", "lilac", "yellow", "orange", "spark"],
+-    top: { colour: "green", height: 190 },
++    top: { colour: "green", height: 115 },
+   }),
+ } satisfies Partial<ComicPanel>;
+ 
+@@ -83,9 +99,16 @@ const itsManners: ComicPanel = {
    ...GATE_SHOT,
    props: [
      ...GATE_SHOT.props,
@@ -160,14 +200,14 @@ index 07282adcd..47e8e3770 100644
 +  // The whole square, and then the two who are small in it.
 +  camera: {
 +    from: { x: 0, y: 0, zoom: 1 },
-+    to: { x: 7, y: -20, zoom: 1.42 },
++    to: { x: -1.8, y: -3, zoom: 1.17 },
 +    at: 900,
 +    ms: 2500,
 +  },
    cues: [
      { at: BONK, cue: "softBump" },
      { at: SUNG, cue: "eighthNote", volume: 0.6 },
-@@ -95,7 +108,7 @@ const itsManners: ComicPanel = {
+@@ -95,7 +118,7 @@ const itsManners: ComicPanel = {
      at: BONK,
      from: "fawnfare",
      on: "newcomer",
@@ -176,7 +216,7 @@ index 07282adcd..47e8e3770 100644
      reach: [0.6, 0.8],
    },
    actors: [
-@@ -107,8 +120,8 @@ const itsManners: ComicPanel = {
+@@ -107,8 +130,8 @@ const itsManners: ComicPanel = {
        facing: "right",
        mood: "normal",
        // Brow to brow, both mouths free.
@@ -187,7 +227,7 @@ index 07282adcd..47e8e3770 100644
      },
      {
        who: "fawnfare",
-@@ -126,7 +139,7 @@ const itsManners: ComicPanel = {
+@@ -126,14 +149,14 @@ const itsManners: ComicPanel = {
          { ...TROT, to: { x: 5 }, gait: "walk" },
          { at: BONK - 220, ms: 220, to: { x: 0 } },
        ],
@@ -196,7 +236,38 @@ index 07282adcd..47e8e3770 100644
      },
    ],
    sounds: [
-@@ -168,7 +181,7 @@ const itsManners: ComicPanel = {
+     {
+       text: "bonk.",
+-      x: MEET - 3,
+-      bottom: 50,
++      x: MEET - 5,
++      bottom: 38,
+       tilt: -4,
+       size: "soft",
+       at: BONK,
+@@ -142,8 +165,8 @@ const itsManners: ComicPanel = {
+     {
+       text: { line: "story.finale.sung" },
+       note: 7,
+-      x: MEET + 1,
+-      bottom: 56,
++      x: MEET - 1,
++      bottom: 45,
+       tilt: -4,
+       size: "loud",
+       at: SUNG,
+@@ -152,8 +175,8 @@ const itsManners: ComicPanel = {
+       // Its own note, whichever it is: its first.
+       text: { line: "story.note.sol" },
+       note: 4,
+-      x: MEET - 11,
+-      bottom: 47,
++      x: MEET - 13,
++      bottom: 37,
+       tilt: 5,
+       size: "soft",
+       at: SUNG + 500,
+@@ -168,7 +191,7 @@ const itsManners: ComicPanel = {
  /** The ring of stars, over its brow. */
  const STARS = {
    motion: { kind: "bob", at: 0 },
@@ -205,7 +276,7 @@ index 07282adcd..47e8e3770 100644
  } as const;
  
  /** F12 · close: dizzy, its suitcase burst open. */
-@@ -177,15 +190,15 @@ const hm: ComicPanel = {
+@@ -177,15 +200,15 @@ const hm: ComicPanel = {
    ms: 4600,
    cues: [{ at: 1500, cue: "fawnTipsItsHead", volume: 0.5 }],
    camera: {
@@ -224,7 +295,7 @@ index 07282adcd..47e8e3770 100644
      },
      // Round its head, the far ones behind it: a pet's eyes can't go dizzy.
      { ...STARS, picture: "dizzy-stars-far" },
-@@ -199,7 +212,7 @@ const hm: ComicPanel = {
+@@ -199,7 +222,7 @@ const hm: ComicPanel = {
        facing: "right",
        mood: "normal",
        // (Sat down, its shell on the ground: as big as it stood.)
@@ -233,7 +304,7 @@ index 07282adcd..47e8e3770 100644
      },
      {
        who: "fawnfare",
-@@ -208,7 +221,7 @@ const hm: ComicPanel = {
+@@ -208,7 +231,7 @@ const hm: ComicPanel = {
        mood: "happy",
        ...TUNED,
        // (A step back: on a tall panel too, its nose is clear of the face.)
@@ -242,3 +313,107 @@ index 07282adcd..47e8e3770 100644
      },
    ],
    sounds: [
+diff --git a/docs/story-comics.md b/docs/story-comics.md
+index f971d1b22..6d4ea97c4 100644
+--- a/docs/story-comics.md
++++ b/docs/story-comics.md
+@@ -812,6 +812,10 @@ and a chapter gets them for free:
+   Never load a comic's art as one SVG image a part.
+ - **A figure is painted as big as its panels show it** (`painted-size.ts`),
+   and a view of it nobody sees at its smallest.
++  A villager too, on the pets' own steps (`petPaintRes`): from four fifths
++  of the px it fills, never under 3.2 a unit. By the size of one villager's
++  parts, all the comics' come to about 49 MB so (25 MB when all were painted
++  at 3.2, and a close one was soft; 94 MB with none blown up at all).
+   `story-comic-rig-game.spec.ts` checks that none is blurred.
+ - **Few pixels are read back** (`cut-out.ts`, `figure-box.ts`): a pose is
+   found on a half-size copy of its cell, and measured only about there.
+@@ -942,9 +946,10 @@ decoded pictures (`scenery/pictures.ts` keeps every one) and the songs.
+   same readings then came to 317, 496 and 534 MB, and memory seemed to climb
+   with every reading. Drive Chromium over its own debugging port, without
+   `Network.enable`, and read `private_footprint_bytes` from a memory dump.
+-- **About 27 MB is villagers.** They are pets, and the pet painter
+-  (`parting` in `pets/pet-paint.ts`) keeps every pet it has painted until the
+-  page closes. It grows with new villagers, not with readings.
++- **About 27 MB is villagers** (about twice that since those seen close are
++  painted finer, once every comic has been read). They are pets, and the pet
++  painter (`parting` in `pets/pet-paint.ts`) keeps every pet it has painted
++  until the page closes. It grows with new villagers, not with readings.
+ - **About 18 MB is the pictures' files,** as downloaded.
+ - **No closed comic was found kept:** after 48 readings of chapter 1 one
+   Phaser game was left, and each picture was held once.
+diff --git a/tests/unit/story-comic-sizes.test.ts b/tests/unit/story-comic-sizes.test.ts
+index be41ea297..8ca888cbd 100644
+--- a/tests/unit/story-comic-sizes.test.ts
++++ b/tests/unit/story-comic-sizes.test.ts
+@@ -3,6 +3,8 @@
+ // thể thu nhỏ size chữ tí xíu để nhỏ lại nhưng thay đổi size nhân vật như vậy
+ // là messed up".
+ import { describe, expect, it } from "vitest";
++import { LAST_PAGE } from "../../apps/client/src/story/comic/chapters/finale-last-page";
++import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
+ import { COMICS } from "../../apps/client/src/story/comic/comics";
+ import { CHARACTERS } from "@arena/shared";
+ 
+@@ -77,4 +79,19 @@ describe("a champion's size in the comics", () => {
+       [],
+     );
+   });
++
++  // Owner, 1 Jan, on the last two pages: "đoạn này rùa và nai lớn quá". The
++  // newcomer stood taller than you, and Fawnfare as tall.
++  it("has the newcomer and Fawnfare small beside you on the last pages", () => {
++    const [meets, ...close] = LAST_PAGE.map(({ panels: [panel] }) => panel);
++    const tall = (panel: ComicPanel, who: string) =>
++      panel.actors.find((a) => a.who === who)!.spot.height;
++    const you = tall(meets, "you");
++    expect(tall(meets, "newcomer") / you).toBeCloseTo(0.62);
++    expect(tall(meets, "fawnfare") / you).toBeCloseTo(0.7);
++    for (const panel of close) {
++      expect(tall(panel, "newcomer")).toBeLessThan(tall(meets, "newcomer"));
++      expect(tall(panel, "fawnfare")).toBe(tall(meets, "fawnfare"));
++    }
++  });
+ });
+diff --git a/tests/visual/story-comic-rig-game.spec.ts b/tests/visual/story-comic-rig-game.spec.ts
+index 48a517bcd..fc74ad79b 100644
+--- a/tests/visual/story-comic-rig-game.spec.ts
++++ b/tests/visual/story-comic-rig-game.spec.ts
+@@ -111,6 +111,37 @@ for (const comic of COMICS)
+     expect(blurred).toEqual([]);
+   });
+ 
++// The newcomer of the last page, seen close, was blown up from a villager's
++// one fixed paint: soft, its outline too (owner, 1 Jan: "nét vẽ của rùa hơi
++// mờ"). Here at a phone's own fineness: this file's FULL is under that paint.
++test("a villager seen close is painted for it", async ({ page }) => {
++  const evening = COMICS.find((c) => c.id === "c8.evening")!;
++  await page.goto("/");
++  const { painted, size } = await page.evaluate(
++    async ({ src, comic, you }) => {
++      const [{ ordersOf }, { ComicRigGame }, { MAX_ZOOM }, { Pace }] =
++        await Promise.all(
++          ["comic-stage", "comic-rig-game", "comic-actors", "pace"].map(
++            (file) => import(/* @vite-ignore */ `/@fs${src}${file}.ts`),
++          ),
++        );
++      const orders: PoseOrder[] = ordersOf(comic, you).filter(
++        (o: PoseOrder) => o.who === "newcomer",
++      );
++      const { art } = await ComicRigGame.boot(orders, MAX_ZOOM);
++      await art.load(orders, Pace.hurried());
++      const rig = art.rig(orders[0], 0);
++      return {
++        painted: rig.parts.map((p: { painted: number }) => p.painted),
++        size: art.sizes.get("newcomer"),
++      };
++    },
++    { src: SRC, comic: evening, you: YOU },
++  );
++  expect(size).toBeGreaterThan(3.2);
++  expect(Math.min(...painted)).toBeGreaterThan(size * 0.75);
++});
++
+ // A figure whose art was never asked for is drawn in Phaser's placeholder,
+ // black with green lines, and nothing else says so (chapter 6: Pyranda's
+ // back, on the page before one she faces us in). So each comic is opened
