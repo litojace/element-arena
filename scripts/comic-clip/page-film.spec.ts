@@ -9,6 +9,7 @@
  * Options: SIZE=852x393; LANGS=en (the first is filmed); SCALE=2;
  * MOTION=reduced; LOW=1 for Low graphics; STILLS=3.1,3.4 also keeps those
  * seconds as PNGs; CLIP=0 takes the stills alone; SOUND=0 leaves it silent;
+ * REPLY=<id> answers a page on the way that asks (else its first answer);
  * FFMPEG=<path>.
  */
 import { expect, test } from "@playwright/test";
@@ -37,16 +38,27 @@ const STILLS = (process.env.STILLS ?? "")
   .split(",")
   .filter(Boolean)
   .map(Number);
+const REPLY = process.env.REPLY;
 const CLIP = process.env.CLIP !== "0";
 
-/** Turns pages until `PAGE` is the one on show. */
+/**
+ * Turns pages until `PAGE` is the one on show. Where a page waits for an
+ * answer, it gives `REPLY`, else the first one.
+ */
 async function turnTo(page: import("@playwright/test").Page) {
   const comic = page.locator(".story-comic");
   for (let turns = 0; turns < 40; turns++) {
     if ((await comic.getAttribute("data-page")) === PAGE) return;
-    await page
-      .locator('.story-comic [data-comic="next"]')
-      .evaluate((b: HTMLButtonElement) => b.click());
+    await comic.evaluate((layer, reply) => {
+      const replies = [
+        ...layer.querySelectorAll<HTMLButtonElement>('[data-comic="reply"]'),
+      ];
+      const press =
+        replies.find((b) => b.dataset.reply === reply) ??
+        replies[0] ??
+        layer.querySelector<HTMLButtonElement>('[data-comic="next"]');
+      press?.click();
+    }, REPLY);
     // (Sooner, the next press would count as the same one.)
     await page.clock.runFor(DOUBLE_TAP_MS);
   }

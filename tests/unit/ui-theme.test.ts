@@ -99,7 +99,7 @@ describe("the look as shipped", () => {
         // reference's rules for both looks). `none` is allowed: a look
         // turns off the blurs the look underneath writes by value.
         expect(css, file).not.toMatch(BLURS);
-        // Five sheets loop, by the owner's leave, each in one rule. The front
+        // Seven sheets loop, by the owner's leave, each in one rule. The front
         // door's airship, crew and clouds (29 Dec 2026, docs/welcome-deck.md)
         // move on the title; it leaves the page before the Lobby and stops
         // with Reduce motion and on Low graphics.
@@ -130,10 +130,14 @@ describe("the look as shipped", () => {
         // comics ("có làm chuyển động thật thay vì hình tĩnh được ko?",
         // 1 Jan 2027, docs/story-scenery.md): a wave that stands goes on
         // while its page is read; one still drawing with Reduce motion.
+        // The sixth and seventh, from the same ask: the rain over Coilworks
+        // and the Sky Terrace's great fires.
         const loops = [
           "welcome-deck.css",
           "lobby-dens.css",
           "story-trail.css",
+          "story-loops.css",
+          "story-rain.css",
           "story-water.css",
           "story-world.css",
         ].some((name) => file.endsWith(name));
