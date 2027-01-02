@@ -10,7 +10,7 @@ server's half (claims, counting, the migration) waits on its own branch
 ## In short
 
 - **126 cards, 225 medals, 9 sections.** A ladder (1, 10, 50, 100 wins) is one
-  card with steps; each step done is one medal. Ten secrets come on top.
+  card with steps; each step done is one medal. Nine secrets come on top.
 - By difficulty: 73 Common, 78 Rare, 46 Epic, 26 Legendary, 2 Mythical.
 - **Nothing is paid twice and nothing is taken away.** Where a raid, the Spire,
   the rank road or the pond already gives a title or coins for a deed, the tab

@@ -153,7 +153,12 @@ async function playTogether() {
     );
 }
 
-const raidReceipt = (boss: string, id: string, i: number) => ({
+const raidReceipt = (
+  boss: string,
+  id: string,
+  i: number,
+  character = "voltkit",
+) => ({
   id,
   boss,
   peril: 3,
@@ -172,7 +177,7 @@ const raidReceipt = (boss: string, id: string, i: number) => ({
   players: [
     {
       accountId: hero,
-      character: "voltkit",
+      character,
       damage: 1000,
       revives: 20,
       pillars: 300,
@@ -181,11 +186,12 @@ const raidReceipt = (boss: string, id: string, i: number) => ({
   ],
 });
 
+/** Every boss beaten alone as every champion. */
 async function playRaids() {
   for (const boss of BOSSES)
-    for (let i = 0; i < 15; i++)
+    for (const [i, character] of FIGHTER_IDS.entries())
       await db.service("arena_record_raid", {
-        p_receipt: raidReceipt(boss, randomUUID(), i),
+        p_receipt: raidReceipt(boss, randomUUID(), i, character),
       });
 }
 
