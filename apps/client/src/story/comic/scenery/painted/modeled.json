@@ -1,19 +1,28 @@
 {
   "arena": {
-    "inputs": "2d8750f856e47677ad771ba67d13201c36d5b234c19fd1508521e5408c9d7df1",
+    "inputs": "2050bd99ff145271db715c43c682f19c93448d4854e4cd1be1025a122e320a48",
     "scripts": [
       "scripts/comic-blender/arena/__init__.py",
       "scripts/comic-blender/arena/air.py",
+      "scripts/comic-blender/arena/beyond.py",
       "scripts/comic-blender/arena/bowl.py",
       "scripts/comic-blender/arena/crowd.py",
       "scripts/comic-blender/arena/day.py",
+      "scripts/comic-blender/arena/gate.py",
       "scripts/comic-blender/arena/ground.py",
       "scripts/comic-blender/arena/late.py",
       "scripts/comic-blender/arena/night.py",
       "scripts/comic-blender/arena/pictures.py",
       "scripts/comic-blender/arena/plan.py",
+      "scripts/comic-blender/arena/ring.py",
       "scripts/comic-blender/arena/views.py",
-      "scripts/comic-blender/trails_end/air.py"
+      "scripts/comic-blender/trails_end/air.py",
+      "scripts/court-blender/raid_coliseum/flank_plan.py",
+      "scripts/court-blender/raid_coliseum/ground.py",
+      "scripts/court-blender/raid_coliseum/mosaic.py",
+      "scripts/court-blender/raid_coliseum/palette.py",
+      "scripts/court-blender/raid_coliseum/paving.py",
+      "scripts/court-blender/raid_coliseum/veins.py"
     ],
     "pictures": [
       "arena-crowd",
@@ -697,8 +706,9 @@
     ]
   },
   "gate": {
-    "inputs": "61d26f93fa449e68b38276784f1dd3a4700fce18ee969f3b47308e1b77e8bb5c",
+    "inputs": "c256b8592091f3fbb68d2d79c06b24a01c9eb96899ef701cc071e5186df82ea0",
     "scripts": [
+      "scripts/comic-blender/arena/ring.py",
       "scripts/comic-blender/gate/__init__.py",
       "scripts/comic-blender/gate/air.py",
       "scripts/comic-blender/gate/ground.py",
