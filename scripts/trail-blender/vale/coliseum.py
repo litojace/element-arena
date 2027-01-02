@@ -10,7 +10,7 @@ import math
 import numpy as np
 from kit import TAU, Shape, painted
 
-from . import palette as P
+from . import palette as P, ram_horn
 from .props import iron, stone, wood
 
 # The gate faces us, a little to the right, toward the road.
@@ -26,7 +26,7 @@ POLE = 0.36  # its flags stand this far over the rim
 DOWN = ((2.5, 6.5), (11.5, 14.5), (-8.5, -5.5))
 LOST_ROWS = 4
 # The raid's own: gilt horns, amber, teal cloth with a line of gold.
-GILT, GILT_DARK, TEAL, TEAL_DARK, TEAL_LINE = "#e0a236", "#8d5a18", "#3f8a80", "#2c645f", "#e2bd6a"
+GILT, GILT_DARK, TEAL, TEAL_DARK, TEAL_LINE = "#f2b740", "#b87a22", "#3f8a80", "#2c645f", "#e2bd6a"
 
 
 def angle(bay):
@@ -125,7 +125,12 @@ def half_column(s, a, storey):
 
 
 def cornice(s, r, z, out, tall, a0=0.0, a1=TAU):
-    swept(s.use(trim()), [(r - 0.05, z), (r + out * 0.45, z), (r + out * 0.5, z + tall * 0.3), (r + out, z + tall * 0.55), (r + out, z + tall), (r - 0.06, z + tall + 0.012)], a0, a1, True)
+    """A rim of pale stone; where it is broken off, its two ends are closed."""
+    profile = [(r - 0.05, z), (r + out * 0.45, z), (r + out * 0.5, z + tall * 0.3), (r + out, z + tall * 0.55), (r + out, z + tall), (r - 0.06, z + tall + 0.012)]
+    swept(s.use(trim()), profile, a0, a1, True)
+    if a1 - a0 < TAU - 1e-6:
+        for a in (a0, a1):
+            s.add([on(q, a, h) for q, h in profile], [tuple(range(len(profile)))])
 
 
 def rows_of_seats(r, z, first):
@@ -227,14 +232,8 @@ def banner(s, a, r, top, wide, drop):
     s.use(teal()).sheet(rows[::-1])
     s.use(gold_line())
     s.sheet([[p(-wide / 2, top - 0.055, 0.136), p(wide / 2, top - 0.055, 0.136)], [p(-wide / 2, top - 0.02, 0.136), p(wide / 2, top - 0.02, 0.136)]])
-    s.tube([p(u, top - drop * 0.42 + v, 0.140) for u, v in curl(wide * 0.30, 22)], 0.011, 6)
+    s.tube([p(u, top - drop * 0.42 + v, 0.140) for u, _, v in ram_horn.curl(0, 0, 0, wide * 0.30, n=22)[0]], 0.011, 6)
     s.use(wood(2)).tube([p(-wide * 0.62, top + 0.005, 0.112), p(wide * 0.62, top + 0.005, 0.112)], 0.015, 7)
-
-
-def curl(r, n):
-    """A ram's horn, a curl and a half drawn in toward its heart: (across, up)."""
-    t = np.linspace(0, 1, n)
-    return [(o * math.cos(q), o * math.sin(q)) for o, q in zip(r * (1 - 0.74 * t), 0.35 + 9.0 * t)]
 
 
 def gate(s):
@@ -276,9 +275,7 @@ def gate(s):
     # the ram's two horns, big enough to read on the map, amber between them
     s.use(gilt())
     for sg in (-1, 1):
-        t = np.linspace(0, 1, 40)
-        path = [(sg * (0.43 + u), front - 0.10 - 0.08 * q, H + 0.20 + v) for (u, v), q in zip(curl(0.34, 40), t)]
-        s.tube(path, (0.115 * (1 - 0.70 * t) * (1 + 0.08 * np.sin(t * 60))).tolist(), 10)
+        ram_horn.horn(s, sg * 0.43, front - 0.10, H + 0.20, 0.34, sg, ridges=17, n=320)
     s.use(painted("coliseum-amber", P.AMBER, second="#ffcf6b", rough=0.25, glow=0.2, mottle=0.1, worn=0.6))
     for x, tall, lean in ((0, 0.34, 0.0), (-0.11, 0.22, -0.4), (0.11, 0.22, 0.4)):
         s.crystal((x, front + 0.10, H + 0.37), tall * 0.25, tall, (0.1, lean, 0.3), 6)

@@ -1,7 +1,7 @@
 /**
- * Inside the Raid Coliseum, by the north wall (scripts/comic-blender/arena): in
- * the fight's dust, in the late sun after it, and at night; and the day it
- * is open again, its seats full.
+ * Inside the Raid Coliseum, the ring Cragmuff is fought in, before its ram
+ * gate (scripts/comic-blender/arena): in the fight's dust, in the late sun
+ * after it, and at night; and the day it is open again, its seats full.
  *
  * The cast stands at 9 to 18, a second row nearer the reader at 4.5.
  */

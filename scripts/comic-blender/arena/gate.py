@@ -30,6 +30,8 @@ def front(s, y):
     s.use(ring.joint())
     for side in (-1, 1):
         s.box((side * (WAY + GATE_HALF + 0.06) / 2, y + 0.34, TOP / 2), (GATE_HALF - WAY - 0.06, 0.5, TOP), 0.0)
+    for side in (-1, 1):  # the arch's shoulders
+        s.box((side * 0.72, y + 0.34, (TOP + 1.20) / 2), (0.72, 0.5, TOP - 1.20), 0.0)
     s.box((0, y + 0.34, (SPRING + WAY + TOP) / 2 + 0.06), (2 * GATE_HALF - 0.1, 0.5, TOP - SPRING - WAY), 0.0)
 
 

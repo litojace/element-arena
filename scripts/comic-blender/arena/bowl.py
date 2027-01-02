@@ -130,15 +130,17 @@ def ruins(p):
 
 
 def tufts():
-    """Grass that has taken root along the wall's top and in the fallen seats."""
+    """Grass that has taken root in the stands: at the back of a seat, so
+    whoever sits there covers it, and on the wall where nobody sits behind."""
     r = np.random.default_rng(64)
-    for i in range(54):
+    for i in range(70):
         row = int(r.integers(-1, ROWS))
         x = float(r.uniform(WEST, EAST))
-        if abs(x) < GATE_HALF + 0.2 or (row >= 0 and not (seated(row, x, 0.12) and all(abs(x - a) > AISLE for a in AISLES))):
+        clear = all(abs(x - a) > AISLE for a in AISLES)
+        if abs(x) < GATE_HALF + 0.2 or not (seated(row, x, 0.12) and clear if row >= 0 else not seated(0, x, -0.1)):
             continue
-        back, top = (0.05, TOP) if row < 0 else seat(row)
-        kit.stand(props.bush(i % 3 + 1) if i < 3 else ring.tuft(i % 4), (x, bend(x) + back + 0.02, top - 0.01), 0.35 if i < 3 else float(r.uniform(0.7, 1.3)), float(r.uniform(0, 6)), GRASS)
+        back, top = (0.05, TOP) if row < 0 else (seat(row)[0] + DEEP * 0.72, seat(row)[1])
+        kit.stand(props.bush(i % 3 + 1) if i < 3 else ring.tuft(i % 4), (x, bend(x) + back, top - 0.01), 0.35 if i < 3 else float(r.uniform(0.7, 1.3)), float(r.uniform(0, 6)), GRASS)
 
 
 def grit(many=520):

@@ -9,6 +9,7 @@ import trailkit  # noqa: F401  (first: it opens the trail kit)
 import kit
 import numpy as np
 from kit import painted
+from vale import ram_horn
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "court-blender"))  # last: names here win
 from raid_coliseum import palette as R  # noqa: E402
@@ -53,21 +54,9 @@ def any_block(s, old):
     return honey(3 + s.rnd.randrange(3)) if s.rnd.random() < old else honey(s.rnd.randrange(3))
 
 
-def curl(x, y, z, r, side=1, turns=9.0, start=0.35, n=46):
-    """The ram's horn, a curl and a half drawn in toward its heart."""
-    t = np.linspace(0, 1, n)
-    out, a = r * (1 - 0.74 * t), start + turns * t
-    return [(x + side * o * math.cos(q), y - 0.20 * float(v), z + o * math.sin(q)) for o, q, v in zip(out, a, t)], t
-
-
 def horn(s, x, y, z, r, side):
-    """One of the gate's two great horns: thick where it grows, drawn in to a
-    point, and ridged all the way, each ridge steep toward the root."""
-    path, t = curl(x, y, z, r, side, n=560)
-    ridge = (31 * t ** 0.82) % 1.0
-    swell = np.where(ridge < 0.16, ridge / 0.16, 1 - 0.55 * (ridge - 0.16) / 0.84)
-    root = np.sqrt(np.clip(t / 0.012, 0.05, 1))
-    s.use(gilt()).tube(path, (r * 0.34 * (1 - 0.90 * t ** 0.85) * (0.86 + 0.17 * swell) * root).tolist(), 24)
+    """One of the gate's two great horns."""
+    ram_horn.horn(s.use(gilt()), x, y, z, r, side)
 
 
 def banner(s, x, y, top, wide, long):
@@ -78,7 +67,7 @@ def banner(s, x, y, top, wide, long):
     s.use(painted("ring-cloth", R.CLOTH, second=R.CLOTH_DARK, grain=20, worn=0, vary=0, mottle=0.12)).sheet(rows, both=True)
     for a, b in ((0, 2), (10, 12)):
         s.use(line).sheet([[(p[0], p[1] - 0.008, p[2]) for p in row[a:b + 1]] for row in rows])
-    coil, _ = curl(x, 0, top - long * 0.42, wide * 0.27, 1, 8.6, 2.4, 24)
+    coil, _ = ram_horn.curl(x, 0, top - long * 0.42, wide * 0.27, 1, 8.6, 2.4, 24)
     s.tube([(a, y - 0.045, c) for a, _, c in coil], np.linspace(wide * 0.08, wide * 0.036, 24).tolist(), 6)
     s.use(timber()).tube([(x - wide * 0.62, y, top + 0.01), (x + wide * 0.62, y, top + 0.01)], 0.026, 8)
 
