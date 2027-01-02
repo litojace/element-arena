@@ -28,6 +28,15 @@ async function keep(info: TestInfo, name: string, body: Buffer) {
   }
 }
 
+/**
+ * How long a rig may take to be painted (ms). It is painted in the page's
+ * quiet moments (plaza-paint-queue.ts), and a software renderer at 1440×900
+ * leaves none: each step then waits out its patience, 1.7 s a look, behind the
+ * bare fighter's three views and the townsfolk who emote. 10 to over 20 s in
+ * the cloud container, where a phone's screen takes 1 to 3.
+ */
+const PAINTED_MS = 60_000;
+
 /** Wait until body `who`'s rig is painted ("me", or a name). */
 async function ready(page: Page, who = "me") {
   await expect
@@ -41,9 +50,7 @@ async function ready(page: Page, who = "me") {
               : [...p.others.values()].find((o: any) => o.name === who),
           );
         }, who),
-      {
-        timeout: 20_000,
-      },
+      { timeout: PAINTED_MS, message: `the rig of "${who}" is painted` },
     )
     .toBe(true);
 }
@@ -379,6 +386,7 @@ for (const viewport of [
   test(`emoting on the Plaza at ${viewport.width}x${viewport.height}${viewport.inset ? " with a Dynamic Island" : ""}`, async ({
     browser,
   }, info) => {
+    test.setTimeout(180_000);
     const phone = viewport.width < 1000;
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },

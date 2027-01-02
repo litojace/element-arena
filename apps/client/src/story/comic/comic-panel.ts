@@ -55,6 +55,7 @@ import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import { lampNode, lampVars } from "./panel-lamp";
 import { restShade, shadeNode } from "./shade-node";
 import { ringsNode } from "./panel-rings";
+import { topsOf } from "./tops";
 import { waterNodes } from "./water/water-nodes";
 import type { WaterName, WaterSheet } from "./water/water-sheets";
 import type {
@@ -111,7 +112,7 @@ function shadow(
   const painted = cast.pose(a);
   if (!painted) return [];
   if (ground === "none" || a.noShadow) return [];
-  const stand = standOf(a, panel.width);
+  const stand = standOf(a, panel.width, topsOf(a.on, place.floor, panel.props));
   const floats = a.floats ?? 0;
   const lies = shadeOf(painted, stand, floats);
   const shade = shadeNode(
