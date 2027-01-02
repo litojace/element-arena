@@ -68,6 +68,32 @@ follow us?", since that is the box's sign and there is no room for it beside the
 words; the stuck note comes after FOREVER, not under it; "Come back, okay?" gets
 Coilemur's tune, not the plucks; 2b gets music, and the toy piano goes on into 60.
 
+### Episode 3 from the library (1 Jan 2027)
+
+What plays now: [library-cues.ts](../../scripts/series/episodes/ep3/sound/library-cues.ts).
+Times are the second sheet's. Where the table above says otherwise, this holds.
+Nothing new was bought, and nobody has heard it yet.
+
+**One theme tells the film:** the everyday one, the friends' own. It is worn out on
+the stairs, much too fast at Coilemur's, who can't let it end, and has its own pace
+for the first time when they part.
+
+| Shots             | What                                        | Long   | Why there                                                                        |
+| ----------------- | ------------------------------------------- | ------ | -------------------------------------------------------------------------------- |
+| 2b 0.1 – 4 0.8    | everyday, 1.7 half steps down               | 6.0 s  | Voltkit's feet fall on its eighths; after "We made it!" it runs down like a tape |
+| 8 0 – 10 0.12     | sneaking, 1.1 down                          | 5.3 s  | from the grin on, two bars; the third would begin on the DING                    |
+| 13 0.92 – 18 1.45 | everyday, 3.6 up                            | 16.2 s | ten bars, from the open door to the THUNK                                        |
+| 24 0.22 – 27 0.35 | chase, strings                              | 5.5 s  | from their look at each other until the tail has it back                         |
+| 37 – 39 0.55      | our ink, and the dread's one violin over it | 4.8 s  | dark from here on; it holds still over the five shadows                          |
+| 45, 47–49, 52     | ours: warm plucks, music box                |        | the one in 52 has to end with its shot                                           |
+| 53 – 56 0.27      | everyday, at its own pace                   | 8.1 s  | the whole band comes in as the tail shoots up; the badge's clink ends it         |
+| 56 0.5 – 58 2.1   | dread, and our ink tune                     | 4.5 s  | it falls as the eye opens, and is gone before the palm                           |
+| 59 1.15 – 60 2.3  | everyday, 3.4 up, loud                      | 5.8 s  | "A VISITOR!" It has learned nothing; the heap's slide ends it                    |
+| 62                | ours: the dark note, the signature          |        |                                                                                  |
+
+**Left out:** the run on the pipe (31, 32). From its start to the ZAP there are
+1.4 s, which is no music: the wire sings, and the ZAP is the hit.
+
 ## Episode 4: the note the box was missing
 
 The lake is this film's music. The script's two silences, before the knock and under
