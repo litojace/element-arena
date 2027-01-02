@@ -11,6 +11,7 @@ import { openStoryFromLobby } from "../lobby/menu";
 import { noteStoryVisit, premiereDue } from "../story/intro/my-moment";
 import type { ComicAudio } from "../story/comic/comic-sounds";
 import { onMyStory, onStoryVisit } from "../story/my-story";
+import { accountsUI } from "./app-state";
 import { lobbyFree } from "./lobby-free";
 
 let audio: ComicAudio | undefined;
@@ -27,6 +28,14 @@ export function bindStoryIntro(deps: { audio: ComicAudio }) {
 let premiere: "none" | "making" | "up" = "none";
 export const premiereUp = () => premiere === "up";
 
+/** The account that said Later to the story, till the game opens again. */
+let putOff: string | undefined;
+/** They would rather not now: no film comes up by itself this visit. */
+export function putOffPremiere() {
+  putOff = accountsUI?.account?.id;
+  dropReadyPremiere();
+}
+
 /**
  * The story's premiere, once per account: at the first free Lobby after the
  * story opens to them. Not free any more once it is ready: it waits for the
@@ -34,6 +43,7 @@ export const premiereUp = () => premiere === "up";
  */
 export function maybeShowPremiere(): boolean {
   if (premiere !== "none") return true;
+  if (putOff && putOff === accountsUI?.account?.id) return false;
   if (!premiereDue() || !lobbyFree()) return false;
   premiere = "making";
   void playPremiere()

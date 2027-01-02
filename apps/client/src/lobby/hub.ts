@@ -1,7 +1,13 @@
 import { songOf } from "../music/song-turns";
 import { dismissToast, toastBox } from "../app/toast";
 import { maybeShowQuietNews } from "../app/founder-gift-wiring";
-import { maybeShowPremiere, premiereUp } from "../app/story-intro-wiring";
+import {
+  dropReadyPremiere,
+  makePremiereReady,
+  maybeShowPremiere,
+  premiereUp,
+  putOffPremiere,
+} from "../app/story-intro-wiring";
 import { myStoryNow, takeStoryQuip } from "../story/intro/my-moment";
 import {
   askFriendsAgain,
@@ -1099,14 +1105,20 @@ export function maybeShowUnlocks() {
   saveSeenLevel(account, due.seen);
   unlockShowing = true;
   const first = due.show[0].id;
+  // Its film is made while they read, to start as they press Open.
+  const tellsStory = due.show.some(({ id }) => id === "story");
+  if (tellsStory) makePremiereReady();
   void askConfirm(unlockDialog(level, due.show)).then((open) => {
     unlockShowing = false;
     // Still on the hub (a room invite may have been taken meanwhile).
     if (open && !myId && hubOpen()) openFeature(first);
     else {
+      if (tellsStory && !open) putOffPremiere();
       maybeShowGift();
       maybeShowQuietNews();
     }
+    // Opened something else, or went to a room: it is made again when due.
+    dropReadyPremiere();
   });
 }
 /**

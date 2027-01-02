@@ -22,7 +22,8 @@ the server has sent the story's state. Until then nothing is drawn or
 fetched (`tests/unit/story-intro-off.test.ts`).
 
 At level 7 the "Unlocked" sheet comes first. Its Open begins with the
-premiere; Later does too, as the next thing on a free Lobby.
+premiere, made while the sheet is read. Later means later: it then comes the
+next time the game is opened, at the first free Lobby (`putOffPremiere()`).
 
 ## The Lobby's card: the chapter's poster
 

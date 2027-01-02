@@ -1,10 +1,10 @@
-import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // When the story's premiere comes up (apps/client/src/app/
 // story-intro-wiring.ts): on a free Lobby, once it is due to the account,
 // whatever brought them there; and made ahead or not, it stars who they are.
 const game = vi.hoisted(() => ({
+  account: "",
   due: true,
   scene: "lobby",
   fighter: "voltkit",
@@ -29,6 +29,9 @@ vi.mock("../../apps/client/src/play-modes", () => ({
 }));
 vi.mock("../../apps/client/src/party/party", () => ({ party: undefined }));
 vi.mock("../../apps/client/src/app/app-state", () => ({
+  get accountsUI() {
+    return { account: { id: game.account } };
+  },
   friendToOpen: null,
   myId: "",
   quickSearch: undefined,
@@ -64,16 +67,21 @@ vi.mock("../../apps/client/src/story/premiere/premiere", () => ({
   },
 }));
 vi.stubGlobal("document", { querySelector: () => null });
+import { FEATURE_UNLOCKS } from "../../apps/client/src/feature-unlocks";
 import {
   bindStoryIntro,
   dropReadyPremiere,
   makePremiereReady,
   maybeShowPremiere,
+  putOffPremiere,
 } from "../../apps/client/src/app/story-intro-wiring";
 
 const settled = () => new Promise((resolve) => setTimeout(resolve, 20));
+let players = 0;
 beforeEach(() => {
   dropReadyPremiere();
+  // (Later is kept for the visit: each test is another player.)
+  game.account = `player-${++players}`;
   Object.assign(game, { due: true, scene: "lobby", fighter: "voltkit" });
   game.made = [];
   bindStoryIntro({ audio: {} as never });
@@ -106,12 +114,27 @@ describe("the premiere comes up", () => {
     expect(game.made[0]).toMatchObject({ shown: false, closed: true });
     expect(game.due).toBe(true);
   });
+  it("not this visit once they said Later, and its pictures are let go", async () => {
+    makePremiereReady();
+    await settled();
+    putOffPremiere();
+    game.story!();
+    expect(maybeShowPremiere()).toBe(false);
+    await settled();
+    expect(game.made).toMatchObject([{ shown: false, closed: true }]);
+    // Still due: another visit tells them.
+    expect(game.due).toBe(true);
+  });
+  it("to whoever signs in after one who said Later", async () => {
+    putOffPremiere();
+    game.account = "somebody else";
+    maybeShowPremiere();
+    await settled();
+    expect(game.made).toMatchObject([{ shown: true }]);
+  });
   it("from level 7", () => {
-    // (Read, not imported: that module brings the whole app along. That
-    // below it nothing is due: story-told.test.ts.)
-    expect(
-      readFileSync("apps/client/src/story/world/story-entry.ts", "utf8"),
-    ).toContain("export const STORY_OPENS_AT_LEVEL = 7;");
+    // (That below it nothing is due: story-told.test.ts.)
+    expect(FEATURE_UNLOCKS.find(({ id }) => id === "story")?.level).toBe(7);
   });
 });
 

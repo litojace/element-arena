@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openHub, openPlaza, settle, snap } from "./helpers";
+import { hubMenu, openHub, openPlaza, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { playerAt } from "./player-level";
 import { alreadyTold, storyAfter, storyIs } from "./story-told";
@@ -82,6 +82,31 @@ for (const { size, lang } of RUNS)
       expect(errors).toEqual([]);
     });
   });
+
+test("Later on the story's sheet means later: its film comes the next time the game opens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: SMALL.width, height: SMALL.height });
+  await playerAt(page, 7, { matches: 12, seen: 6 });
+  await alreadyTold(page, {});
+  await storyIs(page, storyAfter(0));
+  const errors = await openHub(page);
+  const sheet = page.locator("[data-ui-confirm] .ui-modal"),
+    film = page.locator(".story-comic.is-premiere");
+  await sheet.locator("[data-ui-cancel]").click();
+  await expect(sheet).toHaveCount(0);
+  // As a match or a screen would bring them back to a free Lobby.
+  await hubMenu(page, "fighters");
+  await expect(page.locator(".roster-room")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(8000);
+  await expect(film).toHaveCount(0);
+
+  await openHub(page);
+  await expect(film).toBeVisible({ timeout: 30_000 });
+  await expect(sheet).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
 
 test.describe("the Plaza's gate", () => {
   test.use({
