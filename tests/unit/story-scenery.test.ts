@@ -107,11 +107,6 @@ describe("the story comic's painted scenery", () => {
     expect(inputFiles("vale")).toContain(
       "apps/client/src/story/comic/scenery/paint/vale-sky.ts",
     );
-    // The night map goes stale with the world map it copies, a data file:
-    // it shipped the lands of an older map for ten days.
-    expect(inputFiles("map-night")).toContain(
-      "apps/client/src/story/world/painted/world.json",
-    );
   });
 
   it("ships a picture for every one that is made, and nothing else", () => {

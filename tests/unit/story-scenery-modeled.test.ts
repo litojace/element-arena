@@ -1,4 +1,4 @@
-import { statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   hashNow,
@@ -27,6 +27,16 @@ describe("the comic's places modeled in Blender", () => {
       NOTES[id].inputs,
       `A script of scripts/comic-blender/${id}, or one it borrows, changed: render, paint and ship "${id}" again (docs/story/blender-scene/HANDOVER.md); if it draws the same, \`python3 scripts/comic-blender/made_from.py ${id}\``,
     ).toBe(hashNow(id));
+  });
+
+  // The night map is the world map itself: it once shipped the lands of an
+  // older map for ten days.
+  it("the night map goes stale with every script of the world map", () => {
+    const scripts = readdirSync("scripts/world-map-paint")
+      .filter((file) => file.endsWith(".py"))
+      .map((file) => `scripts/world-map-paint/${file}`);
+    expect(scripts).toContain("scripts/world-map-paint/layout.py");
+    expect(NOTES.world_night.scripts).toEqual(expect.arrayContaining(scripts));
   });
 
   it("are not painted as well", () => {

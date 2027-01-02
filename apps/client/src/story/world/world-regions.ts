@@ -13,7 +13,7 @@
  * Prismell and the Storm Twins).
  *
  * Where each stands is the painting's to say (world-pictures.ts PLACES), on
- * the world map and on the comic's night map (comic/scenery/map-places.ts).
+ * the world map, by day and on the comic's night map.
  */
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 

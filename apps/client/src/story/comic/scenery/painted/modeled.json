@@ -1190,27 +1190,6 @@
       "gardens-yard-posts"
     ]
   },
-  "map_spire": {
-    "inputs": "54e31bca714b7e04a764a170a24407d31af5e510bc8dbd817fc8c3b6d3c06a6c",
-    "scripts": [
-      "scripts/comic-blender/arena/air.py",
-      "scripts/comic-blender/map_spire/__init__.py",
-      "scripts/comic-blender/map_spire/air.py",
-      "scripts/comic-blender/map_spire/lit.py",
-      "scripts/comic-blender/map_spire/night.py",
-      "scripts/comic-blender/map_spire/pictures.py",
-      "scripts/comic-blender/map_spire/views.py",
-      "scripts/comic-blender/spire_view/tower.py",
-      "scripts/comic-blender/trails_end/air.py",
-      "scripts/comic-blender/vale_night/air.py",
-      "scripts/comic-blender/vale_night/light.py",
-      "scripts/spire-poster/model.py"
-    ],
-    "pictures": [
-      "map-spire",
-      "map-spire-light"
-    ]
-  },
   "maze_lane": {
     "inputs": "3fe0847dd717c35be23e4a4514c5740d951e841d1424d1f3fc77ec3603f6d5df",
     "scripts": [
@@ -2211,6 +2190,33 @@
       "wish-wall-dawn-far",
       "wish-wall-night",
       "wish-wall-night-far"
+    ]
+  },
+  "world_night": {
+    "inputs": "4e414cb295a22f5ce34cbf2170669384c0112fa323c1e7cc088af93eb544a725",
+    "scripts": [
+      "scripts/comic-blender/world_night/pictures.py",
+      "scripts/spire-poster/model.py",
+      "scripts/world-map-paint/brush.py",
+      "scripts/world-map-paint/comic_night.py",
+      "scripts/world-map-paint/flight.py",
+      "scripts/world-map-paint/houses.py",
+      "scripts/world-map-paint/kit.py",
+      "scripts/world-map-paint/land.py",
+      "scripts/world-map-paint/layout.py",
+      "scripts/world-map-paint/looks.py",
+      "scripts/world-map-paint/paint.py",
+      "scripts/world-map-paint/plaza.py",
+      "scripts/world-map-paint/props.py",
+      "scripts/world-map-paint/puffs.py",
+      "scripts/world-map-paint/roots.py",
+      "scripts/world-map-paint/scene.py"
+    ],
+    "pictures": [
+      "map-night",
+      "map-spire-light",
+      "map-vale-light",
+      "map-way-back"
     ]
   }
 }

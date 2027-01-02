@@ -1,7 +1,7 @@
 """The story's world, modeled and rendered in Blender (step 1 of 2).
 
 An island in the sea in warm afternoon light, seen from high up at a slant.
-Run it from a work folder:  python <repo>/scripts/world-map-paint/scene.py [scale 1.0] [samples 24]
+Run it from a work folder:  python <repo>/scripts/world-map-paint/scene.py [scale 1.0] [samples 24] [night]
 Writes beauty.png, mist.png, spots.json and, as .npy, the
 normals, object ids and places paint.py's pen reads there.
 """
@@ -17,18 +17,21 @@ import numpy as np
 from bpy_extras.object_utils import world_to_camera_view as seen
 from mathutils import Vector
 
+import comic_night
 import kit
+import looks
 import props
 from puffs import puff_mesh
 from land import HALF, Land, fbm, hexc, smooth
 from layout import CORE_H, CORE_W, PLAZA, REGIONS, SPIRE, SPIRE_SCALE
 
 T0 = time.time()
+LOOK = looks.asked()
 SCALE = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
 SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 24
 # The picture, in ground units: the core plus what bleeds past it (the
 # detail panel lies over the right side, the masthead over the top).
-LEFT, TOP, PIC_W, PIC_H, PX = 5.0, 3.7, 44.0, 22.4, 60
+LEFT, TOP, PIC_W, PIC_H, PX = LOOK.left, LOOK.top, LOOK.width, LOOK.height, 60
 D = bpy.data
 sc = kit.start()
 
@@ -108,8 +111,9 @@ water = kit.solid([(-HALF, -HALF, 0), (HALF, -HALF, 0), (HALF, HALF, 0), (-HALF,
 
 def water_picture():
     """The lagoon, the river and, round an island, the sea with its surf."""
-    N = 2400
-    size, c = 60.0, (8.0, 0.0)
+    size, c = LOOK.water, (LOOK.water_x, 0.0)
+    wide = size / looks.DAY.water
+    N = 2400 if wide == 1 else 3600
     ax = np.linspace(-size / 2, size / 2, N, dtype=np.float32)
     x, y = np.meshgrid(ax + c[0], ax + c[1])
     inside = (np.abs(x) < HALF) & (np.abs(y) < HALF)
@@ -117,14 +121,14 @@ def water_picture():
     near = smooth(HALF, HALF - 2.5, np.maximum(np.abs(x), np.abs(y)))
     out = out * (1 - near) + land.at(land.inland, x, y) * near
     bay = np.where(inside, land.at(land.bay, x, y), 0)
-    fine, mid, wide = fbm(N, 190, 21, 4), fbm(N, 40, 22, 4), fbm(N, 9, 23, 4)
+    fine, mid, broad = fbm(N, 190 * wide, 21, 4), fbm(N, 40 * wide, 22, 4), fbm(N, 9 * wide, 23, 4)
     deep = smooth(0.2, 4.5, -out + (mid - 0.5) * 2.4) * (1 - smooth(0, 0.5, bay) * 0.8)
     deep = np.maximum(deep, smooth(0.75, 1.3, bay) * 0.55)[..., None]
     col = hexc("#6fe0d2") * (1 - deep) + hexc("#2f8fc0") * deep
     far = smooth(4, 15, -out)[..., None]
     col = col * (1 - far) + hexc("#3a6fb8") * far
-    col = col * (0.90 + 0.22 * wide[..., None])
-    streak = fbm(N, 26, 24, 5)
+    col = col * (0.90 + 0.22 * broad[..., None])
+    streak = fbm(N, 26 * wide, 24, 5)
     streak = np.abs(streak + (fine - 0.5) * 0.25 - 0.5)
     glint = smooth(0.016, 0.004, streak)[..., None] * 0.08
     col = col * (1 - glint) + glint
@@ -146,8 +150,8 @@ wm = draped("water", rgb, size, centre, rough=0.16, bump=0.12)
 water.data.materials.clear()
 water.data.materials.append(wm)
 water.pass_index = 2
-for v, (x, y) in zip(water.data.vertices, ((-22, -30), (38, -30), (38, 30), (-22, 30))):
-    v.co = (x, y, 0)
+for v, (x, y) in zip(water.data.vertices, ((-1, -1), (1, -1), (1, 1), (-1, 1))):
+    v.co = (centre[0] + x * size / 2, centre[1] + y * size / 2, 0)
 print("land", round(time.time() - T0), flush=True)
 
 # ------------------------------------------------------------ the tower
@@ -222,15 +226,15 @@ off = (PIC_W / 2 - LEFT - CORE_W / 2, (TOP - (PIC_H - TOP - CORE_H)) / 2 + 0.5)
 cam.type, cam.ortho_scale = "ORTHO", PIC_W
 cam.shift_x, cam.shift_y = off[0] / PIC_W, off[1] / PIC_W
 sun = D.lights.new("sun", "SUN")
-sun.energy, sun.angle, sun.color = 4.3, 0.07, kit.NS["hexc"]("#ffe6b8")[:3]
+sun.energy, sun.angle, sun.color = LOOK.sun[1], 0.07, kit.NS["hexc"](LOOK.sun[0])[:3]
 so = D.objects.new("sun", sun)
 sc.collection.objects.link(so)
 so.rotation_euler = Vector((0.72, -0.30, -0.70)).to_track_quat("-Z", "Y").to_euler()  # from the upper left
 w = D.worlds.new("w")
 sc.world, w.use_nodes = w, True
 bg = w.node_tree.nodes["Background"]
-bg.inputs[0].default_value = kit.NS["hexc"]("#a9c4f0")
-bg.inputs[1].default_value = 0.60
+bg.inputs[0].default_value = kit.NS["hexc"](LOOK.sky[0])
+bg.inputs[1].default_value = LOOK.sky[1]
 
 R = sc.render
 R.engine = "CYCLES"
@@ -258,9 +262,17 @@ spots["plaza"], spots["spire"] = spot(PLAZA[0], PLAZA[1] - 0.9), spot(SPIRE[0], 
 json.dump(spots, open(HERE + "/spots.json", "w"), indent=1)
 print(spots, flush=True)
 np.savez_compressed(HERE + "/land.npz", w=land.w[:, ::3, ::3].astype(np.float16), water=land.water[::3, ::3].astype(np.float16), half=HALF)
+if LOOK is looks.NIGHT:
+    comic_night.light_up(land, LOOK.lamps)
+    json.dump([[(LEFT + x / 100 * CORE_W) / PIC_W, (TOP + y / 100 * CORE_H) / PIC_H] for x, y in (spot(*p) for p in comic_night.way_back())], open(HERE + "/way-back.json", "w"))
 R.filepath = HERE + "/beauty.png"
 bpy.ops.render.render(write_still=True)
 print("beauty", round(time.time() - T0), flush=True)
+if LOOK is looks.NIGHT:  # once more, with the lights the comic brings in
+    comic_night.kindle(land)
+    R.filepath = HERE + "/kindled.png"
+    bpy.ops.render.render(write_still=True)
+    print("kindled", round(time.time() - T0), flush=True)
 
 solids = [o for o in sc.objects if o.type in ("MESH", "CURVE") and o not in mist]
 for o in solids:
