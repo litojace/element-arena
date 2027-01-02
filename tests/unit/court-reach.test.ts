@@ -7,19 +7,19 @@ import {
   COURT_BEYOND,
   STANDS,
   SURROUND_DENSITY,
+  SURROUND_RECT,
 } from "../../apps/client/src/court-frame";
 import { COURT_ART } from "../../apps/client/src/courts/index";
-import { surroundRect, type CourtId } from "../../apps/client/src/arena-courts";
+import { type CourtId } from "../../apps/client/src/arena-courts";
 import { FollowCamera } from "../../apps/client/src/follow-camera";
 import { SCREENS, withSpare } from "../../scripts/court-blender/camera-room";
-import { PAINTED_DIR, isModeled } from "../../scripts/court-blender/inputs";
+import { PAINTED_DIR } from "../../scripts/court-blender/inputs";
 
 /*
  * Room for the camera above a court (owner, 31 Dec 2026: "mở rộng khúc phía
  * trên bản đồ xíu phòng hờ camera"; docs/modeled-courts.md, "Room for the
- * camera"). A modeled court is painted past the highest a view can see, with
- * room to spare; the courts still painted by code reach that height exactly
- * and get the room when they are modeled.
+ * camera"). A court is painted past the highest a view can see, with room to
+ * spare.
  */
 const COURTS = Object.keys(COURT_ART) as CourtId[];
 
@@ -75,14 +75,8 @@ describe("the world above a court", () => {
     );
   });
 
-  it.each(COURTS)("%s is painted as far as a view goes", (court) => {
-    expect(-surroundRect(court).y).toBeGreaterThanOrEqual(
-      STANDS + COURT_BEYOND,
-    );
-  });
-
-  it.each(COURTS.filter(isModeled))("%s has room to spare", (court) => {
-    const r = surroundRect(court);
+  it.each(COURTS)("%s has room to spare", (court) => {
+    const r = SURROUND_RECT;
     expect(-r.y).toBeGreaterThanOrEqual(NEEDED);
     // The picture is of all of it, not a smaller one stretched over it.
     expect(webpSize(`${PAINTED_DIR}${court}-around.webp`)).toEqual([
