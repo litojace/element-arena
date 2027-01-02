@@ -19,7 +19,7 @@ describe("a raised sleeve", () => {
   it("rounds over the shoulder, and is not cut across", () => {
     const { cut, ends } = armhole(
       { upper: side(70), lower: side(90) },
-      sewnBeside("down", true),
+      sewnBeside("raised"),
       "#000000",
     );
     const { upper, lower } = cut;
@@ -33,9 +33,8 @@ describe("a raised sleeve", () => {
     expect(widths.at(-1)).toBe(20);
   });
 
-  it("stays tucked under its bodice at rest and from behind", () => {
-    expect(sewnBeside("down", false)).toBe("under");
-    expect(sewnBeside("up", true)).toBe("under");
+  it("stays tucked under its bodice at rest", () => {
+    expect(sewnBeside("rest")).toBe("under");
   });
 
   it("is sewn round the arm Pyranda raises, paw in the middle", () => {

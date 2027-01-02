@@ -19,6 +19,8 @@ import type { OverTail } from "./over-tail";
 export interface Kit extends SoftKit {
   /** Who wears it: what is drawn of its hands takes its size (hand-size.ts). */
   wearer: Wearer;
+  /** The view it is drawn in (TailorView.dir). */
+  view: RedesignView;
   /** For what a paw holds: where its sleeve ends (TailoredLayer.cuffEnds). */
   cuffEnds?: Pt;
 }
@@ -39,6 +41,9 @@ export interface TailorView {
   armsDir: RedesignView;
   /** Only an arm's own layer may differ by this (wear.ts). */
   arms: ArmPose;
+  /** How much longer its raised arms are than the shared build's
+   *  (Redesign.raisedLonger). */
+  raisedLonger?: number;
   /** The Awakening stage of a Mythical, 1 to 3; 1 for every other costume. */
   stage: number;
   /**
@@ -93,6 +98,9 @@ export interface TailoredCostume {
   heldTouch?: HeldTouch;
   /** Leaves the champion its own bare arms, and the way they hold things. */
   bareArms?: boolean;
+  /** Its raised arms come bare out of armholes in this cloth
+   *  (RedesignContext.sleeveless). */
+  armholes?: string;
   /** Takes off what it wears on its wrists, under long sleeves (older-look.ts). */
   bareWrists?: boolean;
   /**

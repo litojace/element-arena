@@ -1,3 +1,4 @@
+import { raisedWingSleeves, UNDERSIDE } from "../../raised-wing-sleeves";
 import { mirrored } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { cutTo } from "../../nova-vanguard/kit/cuts";
@@ -67,16 +68,19 @@ const wings = (dir: RedesignView): TailoredLayers =>
 
 /** Halcyra "Celestial Falconer": a short waistcoat with caps over its wings. */
 export const HALCYRA: TailoredCostume = {
-  dress: ({ dir }) => ({
-    ...wings(dir),
-    body: {
-      over: (k) =>
-        velvet(k, dir, {
-          cut: WAISTCOAT,
-          edges: WAISTCOAT.on[dir === "left" ? "side" : "front"].level(149.4),
-          sign: { of: GLIDER, at: [0, 138] },
-        }) + collar(k, dir),
-    },
-    head: { over: (k) => diadem(k, dir, DIADEM) },
-  }),
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...raisedWingSleeves(view, wings(dir), UNDERSIDE.short),
+      body: {
+        over: (k) =>
+          velvet(k, dir, {
+            cut: WAISTCOAT,
+            edges: WAISTCOAT.on[dir === "left" ? "side" : "front"].level(149.4),
+            sign: { of: GLIDER, at: [0, 138] },
+          }) + collar(k, dir),
+      },
+      head: { over: (k) => diadem(k, dir, DIADEM) },
+    };
+  },
 };

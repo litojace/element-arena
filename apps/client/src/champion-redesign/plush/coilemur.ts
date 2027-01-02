@@ -218,7 +218,7 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
           COILEMUR_TAIL_BEHIND,
           { fur: t.steel, ink: t.fur.ink, dark: t.p.dark, covered: t.covered },
           () => copper + roundedBehind(COILEMUR_TAIL_BEHIND, half, t.p.dark),
-          13,
+          { opens: 13 },
         )
       : k.form(
           ribbon(spine),

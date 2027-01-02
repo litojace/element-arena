@@ -16,13 +16,14 @@ import {
 import { flower, leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
 import { ARM_POSES } from "./arm-poses";
-import { shouldersOf, wristsOf } from "./arm-rest";
+import { ownPalmOf, seatsOf, shouldersOf, wristsOf } from "./arm-rest";
 import { bodyOf, claws, furOf, glossyNose, headOf } from "./base";
 import { moss } from "./garden";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { matte, spiral } from "./materials";
 import { blush, type Kit } from "./soft";
 import { jointsOf, UNDER_SHOULDER } from "./joints";
+import { raisedArms } from "./raised-arm";
 import { HANGING } from "./limb-motion";
 
 /**
@@ -258,6 +259,12 @@ const HOOKS = {
     "M127.6 167.6q-.8 5 2.6 7.4M133.4 168.4q0 5 3.4 7.2M139 165.6q1 5 4.4 6.8",
   side: "M84.4 165.6q-3 4.6-6.8 5M89.6 168.6q-1.8 5-5.6 6.4M95.6 167.8q-.8 5-4 7.4",
 };
+/** The same on a raised arm (raised-arm.ts), which is as long as at rest. */
+const RAISED_LONGER = 5;
+const RAISED = {
+  shag: "M5 9q2.4 3.6 1.8 7.4M-4.6 15q-2 3-1.6 6.4M3.4 20q2 3 1.6 6",
+  hooks: "M-7 37.4q-.4 5 2.8 7M0 39.6q.4 5 3.6 6.8M7 37.4q1.2 4.8 4.4 6.2",
+};
 
 export const mosslothPolished: Redesign = {
   palette: {
@@ -268,23 +275,38 @@ export const mosslothPolished: Redesign = {
     accent: "#ff9cc2",
   },
   ...HANGING,
-  // Its long arms serve for every pose: none is drawn again for being raised.
-  raisedArms: undefined,
+  // Side on its long near arm serves for every pose.
+  raisedArms: ["down", "up"],
+  raisedLonger: RAISED_LONGER,
   armsUnder: true,
+  armSeat: seatsOf(ARM_POSES.mossloth, RAISED_LONGER),
   wrists: wristsOf(ARM_POSES.mossloth),
   shoulders: shouldersOf(ARM_POSES.mossloth),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  // A sloth's arms are long already.
-  armReach: { slide: 4, length: 1.1 },
   pivots: jointsOf({ arm: UNDER_SHOULDER }),
   castHand: {
-    down: { part: "armR", at: [135, 168] },
+    down: { part: "armR", at: [135, 168], raised: ownPalmOf(RAISED_LONGER) },
     left: { part: "armR", at: [94, 168] },
-    up: { part: "armR", at: [135, 168], out: 19 },
+    up: {
+      part: "armR",
+      at: [135, 168],
+      out: 19,
+      raised: ownPalmOf(RAISED_LONGER),
+    },
   },
   groundDrop: 5.6,
-  draw({ dir, eye, prefix, palette, replaced, skin, sleeve, sleeveless }) {
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    skin,
+    sleeve,
+    sleeveless,
+    arms,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -311,6 +333,15 @@ export const mosslothPolished: Redesign = {
             side: hairs(ARM_SHAG.side),
           },
         }),
+        ...(arms === "raised" &&
+          raisedArms(k, dir, {
+            fur: t.fur,
+            longer: RAISED_LONGER,
+            sleeve,
+            sleeveless,
+            under: hooks(RAISED.hooks),
+            worn: hairs(RAISED.shag),
+          })),
         wings: garden(k, t, dir, skin),
         ears: side ? ear(t, 124) : ear(t, 57) + ear(t, 143),
         earFar: "",

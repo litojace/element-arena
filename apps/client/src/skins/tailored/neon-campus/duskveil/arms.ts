@@ -1,10 +1,4 @@
-import {
-  flat,
-  group,
-  line,
-  mirrored,
-  type Pt,
-} from "../../../../champion-redesign/kit";
+import { flat, group, line, type Pt } from "../../../../champion-redesign/kit";
 import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
 import { leanOf, stood, type HeldStick } from "../../alma-mexicana/held";
@@ -12,13 +6,18 @@ import { closedOn, type HandOf } from "../../closed-paw";
 import { clothFill } from "../../fabric";
 import { headShade } from "../../folds";
 import type { Kit, Piece, TailoredLayers, TailorView } from "../../types";
-import { WRAITH_SLEEVE, wraithSleeves } from "../../wraith";
+import {
+  WRAITH_CUFF,
+  farWraithSleeve,
+  wraithSleeves,
+  type WraithSleeve,
+} from "../../wraith";
 import { FUR, GOLD, INK, MASK, PLUM } from "./cloth";
 import { softLight } from "../props/soft-light";
 
-const sleeve: Piece = (k) =>
+const sleeve: WraithSleeve = (k, cut) =>
   k.form(
-    `${WRAITH_SLEEVE.edge}Z`,
+    cut.cloth,
     clothFill(k, "sleeve", PLUM, [114, 120, 150, 156]),
     line(
       "M124 128Q134 138 137 152M116 126Q124 136 128 150",
@@ -26,9 +25,10 @@ const sleeve: Piece = (k) =>
       2,
       0.6,
     ) + headShade(k, PLUM, [114, 132]),
+    { outline: cut.allRound },
   ) +
   k.form(
-    WRAITH_SLEEVE.cuff,
+    WRAITH_CUFF,
     GOLD.mid,
     line("M126 156Q141 160 153 152.6", GOLD.deep, 2.4) +
       line("M127 150Q140 154.6 151 147.6", GOLD.lit, 1.2),
@@ -144,7 +144,7 @@ const HAND = {
   left: "M100 146H20V200H100Z",
 };
 export const arms = (view: TailorView): TailoredLayers => {
-  const { armL, armR } = wraithSleeves(view, sleeve);
+  const { armL, armR } = wraithSleeves(view, sleeve, INK);
   if (view.dir === "left") return { armR: { ...armR, keep: HAND.near } };
   return view.dir === "up"
     ? {
@@ -160,5 +160,5 @@ export const arms = (view: TailorView): TailoredLayers => {
 export const farArm: Piece = holdingMask(
   { dir: "left", arm: "armL" },
   FAR,
-  (k) => group(mirrored(sleeve(k)), "translate(8 0)"),
+  farWraithSleeve(sleeve),
 ).over;
