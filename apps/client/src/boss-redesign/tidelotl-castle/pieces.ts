@@ -77,8 +77,10 @@ import {
   STUCK_AT,
   TOWER_AT,
   TOWER_HIDDEN,
+  footOf,
   onSide,
   signOf,
+  standsLower,
   type Side,
 } from "./shape";
 
@@ -346,12 +348,13 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
       pieces.push(
         scene(
           `${name}_${f}`,
-          [-104, -56, 104, 70],
+          [-104, -66, 104, 104],
           Q.crab,
           view,
           // Its right one, but for what its shell and its castle hide of it.
           () => {
-            const part = leg(m, name);
+            const lower = standsLower(view, onSide(footOf(name), "R")),
+              part = leg(m, name, lower);
             return [{ ...part, field: mirrored(part.field) }];
           },
           { behind: from(onSide(LEGS[name].hip, "R"), ITS_TRUNK) },

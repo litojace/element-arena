@@ -395,6 +395,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * never waits on it for good.
    */
   groundReady(s: Snapshot) {
+    if (!kit.lagoonReady(this, s)) return false;
     const wanted = this.groundOfSnapshot(s).id;
     if (wanted === this.floorArena && this.floorPending.size === 0) return true;
     return !!this.ground?.stalled(
@@ -1500,7 +1501,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     );
     // So are the arena's painted pieces (islands, rune pads and the rest).
     if (state?.raid) {
-      kit.prewarmLagoon(this, state);
+      // Its picture may still be on its way: groundReady asks again.
+      kit.lagoonReady(this, state);
       kit.prewarmCloudDeck(this, state);
     }
     battleQuality.restart();
