@@ -4,12 +4,23 @@
 import type { Ctx } from "../kit/brush";
 import { clamp } from "../kit/color";
 import type { Look } from "../kit/eye";
-import { vec, type Pt } from "../kit/view";
+import { viewAt, type Pt } from "../kit/view";
+import { bendOn } from "../sculpt/laid";
 import type { Pre } from "../twins/shape";
-import { EYES, eyesIn, eyesSpan, paintEye, spotOn, type Shut } from "./eyes";
+import {
+  EYES,
+  eyesIn,
+  eyesSpan,
+  faceAt,
+  onCanopy,
+  paintEye,
+  roomOn,
+  spotOn,
+  type Shut,
+} from "./eyes";
 import { lips, openMouth, type Lips, type OpenMouth } from "./mouth";
 import { COLORS, eyeColors, type Mood } from "./palette";
-import { CANOPIES, onCloth, reach, standing, VIEWS, type Hold } from "./shape";
+import { CANOPIES, onCloth, standing, type Hold } from "./shape";
 
 /** The views a face shows in: front, three-quarter and side. */
 export const FACE_VIEWS = [0, 1, 2];
@@ -84,17 +95,14 @@ export const EXPRESSIONS = {
 export type EyesName = keyof (typeof EXPRESSIONS)["fz"];
 export const EYES_NAMES = Object.keys(EXPRESSIONS.fz) as EyesName[];
 
-/** How much of its own width something that far round shows. */
-const thinAt = (view: number, a: number) =>
-  clamp(Math.cos(a + VIEWS[view].yaw) * 1.08, 0.3, 1);
 export function paintEyes(ctx: Ctx, pre: Pre, view: number, name: EyesName) {
   const { eye, brow, mood = "calm" }: Expression = EXPRESSIONS[pre][name],
     { pen, blush } = COLORS[pre],
     y = PLANS[pre].own.eyes,
     paints = { colors: eyeColors(pre, mood), blush, pen };
-  standing(ctx, spotOn(pre, view, 0, y));
+  standing(ctx, faceAt(pre, view, y));
   for (const placed of eyesIn(pre, view, y))
-    paintEye(ctx, placed, eye, paints, { view, cheek: EYES[pre].cheek, brow });
+    paintEye(ctx, placed, eye, paints, brow);
 }
 
 type Mouth = OpenMouth | Lips;
@@ -133,22 +141,19 @@ export const MOUTH_NAMES = Object.keys(MOUTHS.fz) as MouthName[];
 
 export function paintMouth(ctx: Ctx, pre: Pre, view: number, name: MouthName) {
   const mouth = MOUTHS[pre][name],
-    at = spotOn(pre, view, 0, PLANS[pre].own.mouth),
-    thin = thinAt(view, 0);
+    { mouth: y } = PLANS[pre].own,
+    at = faceAt(pre, view, y),
+    bend = view ? bendOn(onCanopy[pre], view, spotOn(pre, 0, 0, y)) : undefined;
   standing(ctx, at);
-  if ("half" in mouth) lips(ctx, at, mouth, thin, COLORS[pre].pen);
-  else openMouth(ctx, at, mouth, thin, COLORS[pre].mouth);
+  if ("half" in mouth) lips(ctx, at, mouth, COLORS[pre].pen, bend);
+  else openMouth(ctx, at, mouth, COLORS[pre].mouth, bend);
 }
 /** Where the middle of its face is at a height, turned by `yaw`: on the sheet's screen. */
 export function faceSpot(pre: Pre, hold: Hold, yaw: number, y: number): Pt {
-  const p = onCloth(CANOPIES[pre][hold], 0, y),
-    front = VIEWS[0].at(vec(0, y, p.z));
-  // Its height is its own in every view, so the face keeps its lines.
-  return { x: Math.sin(yaw) * p.z, y: front.y };
+  const { x, y: up } = viewAt(yaw).at(onCloth(CANOPIES[pre][hold], 0, y));
+  return { x, y: up };
 }
 
-/** Kept this far inside the cloth's edge. */
-const CLEAR = 2.5;
 /**
  * Where its eyes' middle is on the sheet's screen, brought in from `x` so all
  * of them is on the cloth it holds, and how much narrower they are to fit.
@@ -164,11 +169,11 @@ export function eyesOnCloth(
   const { eyes: y, size } = PLANS[pre][hold],
     // They keep their width while the cloth gives.
     across = size / squash,
-    up = EYES[pre].h * size,
-    c = CANOPIES[pre][hold],
-    room =
-      Math.min(...[-up, 0, up].map((dy) => reach(c, y + dy, Math.PI / 2))) -
-      CLEAR,
+    room = roomOn(pre, hold, {
+      y,
+      up: EYES[pre].h * size,
+      turned: view > 0,
+    }),
     { left, right } = eyesSpan(pre, view, PLANS[pre].own.eyes),
     thin = Math.min(1, (2 * room) / ((left + right) * across)),
     [low, high] = (way > 0 ? [left, right] : [right, left]).map(

@@ -5,7 +5,8 @@ import { alpha } from "../kit/color";
 import { closedEye, dizzyEye, squeezedEye, type Eye } from "../kit/eye";
 import type { Pt } from "../kit/view";
 import { EYES, EYE_INK, LINE } from "./palette";
-import { EYEBALL, type Side } from "./solids";
+import { layOn, lieOn, type Lying } from "../sculpt/laid";
+import { onBall, type Side } from "./solids";
 
 interface Look {
   /** How far the lid has come down: 0 open, 1 shut. */
@@ -35,42 +36,45 @@ export type EyeLook = (typeof EYE_LOOKS)[number];
 
 const W = 14.5,
   H = 14.5;
-/**
- * How far round its ball an eye has turned from us, by view and side: in
- * profile the near one glances our way, and the far one looks ahead.
- */
-const TURNED: Partial<Record<Side, number>>[] = [
-  { 1: 0, [-1]: 0 },
-  { 1: 40, [-1]: 20 },
-  { [-1]: 36 },
-];
-const DEG = Math.PI / 180;
+export interface SnailEye {
+  /** As it is from the front, and how that lies on its ball now. */
+  eye: Eye;
+  on: Lying;
+}
 /** An eye on its ball, where the view shows one. */
-export function eyeOn(view: number, side: Side): Eye | undefined {
-  const turned = TURNED[view]?.[side];
-  if (turned === undefined) return undefined;
-  const a = turned * DEG;
+export function eyeOn(view: number, side: Side): SnailEye | undefined {
+  if (view > 2) return undefined;
+  const at = { x: 0, y: 0 };
   return {
-    at: { x: Math.sin(a) * Math.sqrt(EYEBALL.x ** 2 - W * W), y: 1 },
-    w: W * Math.cos(a),
-    h: H,
-    out: side,
-    fine: 0.8,
-    bare: true,
+    eye: {
+      at,
+      w: W,
+      h: H,
+      out: side,
+      fine: 0.8,
+      bare: true,
+      // The far one's lashes are round the edge.
+      lashes: view && side === 1 ? [] : undefined,
+    },
+    on: lieOn(onBall, view, { x: 0, y: 1 }, { w: W, h: H }),
   };
 }
 
 export function paintEye(ctx: Ctx, view: number, side: Side, name: EyeLook) {
-  const eye = eyeOn(view, side);
-  if (!eye) return;
+  const placed = eyeOn(view, side);
+  if (!placed) return;
+  const { eye, on } = placed;
+  ctx.save();
+  layOn(ctx, on);
   if (name === "closed") closedEye(ctx, eye, EYE_INK);
   else if (name === "dizzy") dizzyEye(ctx, eye, EYE_INK);
   else if (name === "hurt") squeezedEye(ctx, eye, LINE, 3.2);
   else openEye(ctx, eye, LOOKS[name]);
+  ctx.restore();
 }
 function openEye(
   ctx: Ctx,
-  { at, w, h, out }: Eye,
+  { at, w, h, out, lashes }: Eye,
   { lid, slant = 0, look = { x: 0, y: 0 }, pupil = 0.58, hot }: Look,
 ) {
   const iris = hot ? EYES.hot : EYES.iris;
@@ -153,7 +157,7 @@ function openEye(
     line(ctx, edge(), EYES.line, 3.4);
   });
   // Lashes sweep out from the lid's outer end.
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < (lashes?.length ?? 3); i++) {
     const x = w * Math.sin((1 - i * 0.3) * 1.35),
       onBall = -h * Math.sqrt(Math.max(0, 1 - (x / w) ** 2)),
       y = Math.max(onBall, lidAt(x)),

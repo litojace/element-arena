@@ -1,7 +1,7 @@
 // The moon's measures, in the units it was modeled in: a crescent on its back
 // in a cloud, its two horns up. Its left horn (x above zero: screen right from
 // ahead) wears the nightcap, its right one holds the lamp.
-import { DEG, faceViewAt, vec, viewAt } from "../kit/view";
+import { DEG, vec, viewAt } from "../kit/view";
 import { curve, type Bead } from "../sculpt/field";
 
 /** How large it lies in the raid, of the model's own size. */
@@ -14,8 +14,6 @@ export const SIZE = 0.97;
  */
 const TURNS = [0, 36, 64, 155, 180];
 export const MOON_VIEWS = TURNS.map((deg, i) => viewAt(deg * DEG, i));
-/** The face keeps its eyes on one line as it turns. */
-export const FACE_VIEWS = TURNS.map((deg, i) => faceViewAt(deg * DEG, i));
 export const VIEW_COUNT = TURNS.length;
 export const fromBehind = (view: number) => view > 2;
 

@@ -37,6 +37,10 @@ champions' final drawings are 607a13b5d on `claude/champions-2-0`.
 | Website favicons, `favicon*`, `icon-192`, `apple-touch-icon` | 4                             | The site's tab                                             | `make-images.py`, from the app icon                                                                     | No               | With the icons                   |
 | Boss pages, `boss-redesign/painted`                          | 9                             | The game                                                   | `scripts/boss-redesign/pictures.ts`                                                                     | No               | Done by the bosses' session      |
 
+**After the boss faces:** the seven bosses' turned faces were drawn again on
+2 January ([the sheets](bosses-turned-faces/README.md)). Take the website's raid
+fights and the App Store's raid picture and film after that is in.
+
 `img/pets` shows pets alone, `img/skills` icons, `img/cup` a trophy, the
 wordmarks letters, `painted/` in the dens and the story trail scenery: no
 champion or boss in them.

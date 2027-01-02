@@ -2,28 +2,33 @@
 // over them at you, and pushed up when even it can't bear its own shine.
 import { inside, line, linear, through, type Ctx } from "../kit/brush";
 import { fromBehind } from "./views";
-import { add, vec, type Pt } from "../kit/view";
+import { add, DEG, vec, type Pt } from "../kit/view";
 import { HEAD_VIEWS } from "../prismell/shape";
 import { heartOf } from "./heart";
 import { LINE, SHADES } from "./palette";
-import { eyeOf, type Side } from "./solids";
+import { eyeOf, SLID, type Side } from "./solids";
 
 const FRAME = 22,
   LENS = 17;
 /** How far before the eye's middle a lens is worn, and how far below or above. */
 const WORN = { ahead: 20, low: -21, up: 0 };
-/** How much of a lens's width shows, by view, for each side. */
-const WIDE: Record<Side, number>[] = [
-  { 1: 1.1, [-1]: 1.1 },
-  { 1: 0.86, [-1]: 1 },
-  { 1: 0.52, [-1]: 0.7 },
-  { 1: 0.86, [-1]: 0.86 },
-  { 1: 1.1, [-1]: 1.1 },
-];
-const HIGH = 0.92;
+/** A lens's size, and how much of its width shows from behind, by view. */
+const SIZED = { wide: 1.1, high: 0.92 },
+  BEHIND: Record<number, number> = { 3: 0.86, 4: 1.1 };
 
+/** How far round its glasses are, as its eyes: back toward us by this much. */
+const backBy = (view: number) => (SLID[view] ?? 0) * DEG;
 const lensAt = (view: number, side: Side, up: number): Pt =>
-  HEAD_VIEWS[view].at(add(eyeOf(side), vec(0, up, WORN.ahead)));
+  HEAD_VIEWS[view].at(
+    add(
+      eyeOf(side),
+      vec(
+        -Math.sin(backBy(view)) * WORN.ahead,
+        up,
+        Math.cos(backBy(view)) * WORN.ahead,
+      ),
+    ),
+  );
 const between = (a: Pt, b: Pt): Pt => ({
   x: (a.x + b.x) / 2,
   y: (a.y + b.y) / 2,
@@ -85,8 +90,22 @@ function place(ctx: Ctx, view: number, side: Side, paint: () => void) {
   const { x, y } = lensFrom(view, side);
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(0.08 * Math.sign(x || 1));
-  ctx.scale(WIDE[view][side], HIGH);
+  if (fromBehind(view)) {
+    ctx.rotate(0.08 * Math.sign(x || 1));
+    ctx.scale(BEHIND[view], SIZED.high);
+  } else {
+    // Flat, and as far round as its eyes.
+    const a = backBy(view),
+      { turn } = HEAD_VIEWS[view],
+      // Upright on the screen from the front, on the head.
+      tall = HEAD_VIEWS[0].turn(vec(0, 1, 0)).y,
+      back = HEAD_VIEWS[0].turn(vec(0, 0, 1)).y,
+      across = turn(vec(Math.cos(a), 0, Math.sin(a))),
+      up = turn(vec(-Math.sin(a) * back, tall, Math.cos(a) * back));
+    ctx.transform(across.x, -across.y, -up.x, up.y, 0, 0);
+    ctx.rotate(0.08 * side);
+    ctx.scale(SIZED.wide, SIZED.high);
+  }
   paint();
   ctx.restore();
 }

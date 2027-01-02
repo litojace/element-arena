@@ -186,7 +186,7 @@ describe("the balloon Lumiwick's anatomy", () => {
           ...joints.held.map((at): [Spot, number] => [at, 9.6]),
         ];
       for (const side of [-1, 1]) {
-        const eye = put(face, seated(onFace(0, side * EYE.x, EYE.y)));
+        const eye = put(face, seated(onFace(side * EYE.x, EYE.y)));
         for (const [at, room] of held) {
           const far = Math.hypot(
             (at.x - eye.x) / ((EYE_ROOM.w + room) * SIZE),

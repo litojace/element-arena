@@ -15,6 +15,7 @@ import {
   startTraining,
   untilStop,
 } from "./training-play";
+import { uncountClicks } from "./uncounted-clicks";
 
 /*
  * A new player's way in (docs/onboarding.md, training/first-battle.ts): one
@@ -73,8 +74,17 @@ const watchScreens = (page: Page) =>
     };
     look();
   });
+/**
+ * The screens shown so far. (Two frames first: the watcher looks once a
+ * frame, and on a slow renderer the read came before it saw the last one.)
+ */
 const screens = (page: Page) =>
-  page.evaluate(() => (window as any).__screens as string[]);
+  page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    await frame();
+    await frame();
+    return (window as any).__screens as string[];
+  });
 
 /** Nothing of `what` now, nor in the next moment. */
 async function none(page: Page, what: ReturnType<typeof tour>) {
@@ -219,6 +229,26 @@ for (const how of ["skipped", "done"] as const)
     ).toEqual([[how], 1]);
     await page.context().close();
   });
+
+test("the finger that won the match presses nothing as it lifts, where the browser counts no click for it", async ({
+  browser,
+}) => {
+  const page = await phone(browser);
+  await newPlayer(page, { tour: true, from: LAST });
+  await startTraining(page);
+  await uncountClicks(page);
+  const hand = await fingers(page);
+  await hand.down(await middle(page, controlOf(1)));
+  await finished(page);
+  const gold = page.locator(".rx-foot .is-primary");
+  await expect(gold).toBeVisible();
+  await hand.up();
+  await none(page, roster(page));
+  // A press made for the button does press it.
+  await gold.tap();
+  await expect(roster(page)).toBeVisible();
+  await page.context().close();
+});
 
 test("what comes up on the Lobby by itself waits for the training and the fighter after it", async ({
   browser,

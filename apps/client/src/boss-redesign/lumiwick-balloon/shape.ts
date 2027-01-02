@@ -4,6 +4,7 @@
 import { clamp } from "../kit/color";
 import { DEG, vec, viewAt, type Pt, type Vec, type View } from "../kit/view";
 import type { Field } from "../own-kit/field";
+import { laidOn } from "../sculpt/laid";
 
 /** The battle's units to one of these, and the floor's height in them on screen. */
 export const SIZE = 0.837;
@@ -116,22 +117,20 @@ export const angleOf = (fill: Fill, { x, y, z }: Vec) =>
 /** The hoop at its foot: `dips`, how far its near side shows lower. */
 export const HOOP = { y: FOOT + 2, r: 49, thick: 6, tall: 7, dips: 8 };
 
-/** Where a feature of the face shows, how squarely, and how wide it looks. */
-export interface OnFace extends Pt {
-  facing: number;
-  wide: number;
-}
-/** `x`: along the paper from the middle of its face, `y`: its height. */
-export function onFace(view: number, x: number, y: number): OnFace {
-  const r = ridgeAt("full", y),
-    turn = Math.asin(clamp(x / r, -1, 1)) + VIEWS[view].yaw;
-  return {
-    x: Math.sin(turn) * r,
-    y: -y,
-    facing: Math.cos(turn),
-    wide: Math.max(0.5, Math.cos(turn)) / Math.cos(Math.asin(x / r)),
-  };
-}
+/** `x`: along the paper from the middle of its face, `y`: its height; from the front. */
+export const onFace = (x: number, y: number): Pt => ({
+  x: clamp(x, -ridgeAt("full", y), ridgeAt("full", y)),
+  y: -y,
+});
+/** Degrees its face slides back toward us in each view: from the side its mouth
+ *  would be edge-on. */
+export const SLID = [0, 0, 16];
+/** Where a place of its front picture shows in each view of its face. */
+export const onPaper = laidOn({
+  skin: balloonIn("full"),
+  views: VIEWS.slice(0, 3),
+  slid: SLID,
+});
 export const EYE = { x: 35, y: 166, w: 21, h: 24.5 };
 export const MOUTH = { x: 1, y: 133 };
 export const CHEEK = { x: 58, y: 138 };

@@ -519,6 +519,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
           pad: BLUSH,
           sleeve,
           sleeveless: ctx.sleeveless,
+          across: ctx.across,
           worn: cuff(t, 0, RAISED_WRIST - 5, 7.6, 0),
         }),
       );

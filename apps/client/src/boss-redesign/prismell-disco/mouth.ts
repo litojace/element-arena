@@ -4,7 +4,7 @@ import type { Ctx } from "../kit/brush";
 import { bow, drawMouth, type MouthShape } from "../kit/mouth";
 import { MOUTH } from "./palette";
 import type { Placed } from "../kit/on-skin";
-import { onHead } from "./solids";
+import { onFront, onHead } from "./solids";
 
 const HALF = 18,
   LEVEL = -7;
@@ -43,19 +43,12 @@ const MOUTHS = {
 } satisfies Record<string, MouthShape>;
 export type MouthName = keyof typeof MOUTHS;
 export const MOUTH_NAMES = Object.keys(MOUTHS) as MouthName[];
-/** In profile it is drawn on the near cheek, whole: the front of it would be a dot. */
-const ASIDE = { x: 19, half: 11.5, up: LEVEL };
-const lipAt = (view: number, u: number, up: number): Placed =>
-  view === 2
-    ? {
-        x: ASIDE.x + u * ASIDE.half,
-        // The head's round side carries its far end up a little.
-        y: -(ASIDE.up + up * 0.92),
-        facing: 1,
-        wide: 0.7,
-        tilt: 0,
-      }
-    : onHead(view, u * HALF, LEVEL + up);
+function lipAt(view: number, u: number, up: number): Placed {
+  const there = onHead(0, u * HALF, LEVEL + up);
+  if (!view) return there;
+  const { x, y, facing } = onFront(view, there);
+  return { x, y, facing, wide: Math.max(0, facing), tilt: 0 };
+}
 export const mouthAt = (view: number) => lipAt(view, 0, -4);
 
 export const paintMouth = (ctx: Ctx, view: number, name: MouthName) =>

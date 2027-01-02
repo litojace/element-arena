@@ -5,7 +5,8 @@
 import type { Mass } from "../kit/mass";
 import { smooth } from "../kit/color";
 import { onSkin } from "../kit/on-skin";
-import { add, vec, type Vec } from "../kit/view";
+import { add, DEG, vec, type Vec } from "../kit/view";
+import { laidOn } from "../sculpt/laid";
 import { HEAD_VIEWS, JOINTS } from "../prismell/shape";
 import {
   ball,
@@ -75,11 +76,25 @@ const HEAD_MASSES: Mass[] = [
   { ...CHEEK, at: vec(-CHEEK.at.x, CHEEK.at.y, CHEEK.at.z) },
 ];
 /** Where a feature of its face shows in each view. */
-export const { onHead } = onSkin(HEAD_MASSES, HEAD_VIEWS);
+export const { onHead, skinAlong } = onSkin(HEAD_MASSES, HEAD_VIEWS);
+/** A place on the head slid round it, back toward us. */
+function slidOn({ x, y, z }: Vec, deg: number): Vec {
+  const round = Math.atan2(x, z) - deg * DEG,
+    d = vec(Math.sin(round), y / Math.hypot(x, z), Math.cos(round)),
+    long = Math.hypot(d.x, d.y, d.z);
+  return skinAlong(vec(d.x / long, d.y / long, d.z / long)).p;
+}
 /** The rosy places on its cheeks. */
 export const ROSY = [1, -1].map((side) => vec(27 * side, -8, 24));
-/** In profile it lies further back, clear of the mouth drawn on that cheek. */
-export const ROSY_ASIDE = [vec(-34, -7, 9)];
+/** Degrees its face slides back toward us in each view: from the side its mouth
+ *  and both eyes would be edge-on, and its glasses with them. */
+export const SLID = [0, 0, 24];
+/** The same, on the cheek turned to us in profile. */
+export const ROSY_ASIDE = [slidOn(ROSY[1], SLID[2])];
+/** Where a place of the front picture shows on its head, and on one of its
+ *  eyeballs from that ball's middle. */
+const FACED = HEAD_VIEWS.slice(0, 3);
+export const onFront = laidOn({ skin: HEAD, views: FACED, slid: SLID });
 
 /** 1 its left stalk, on the viewer's right from the front; -1 the other. */
 export type Side = 1 | -1;
@@ -96,6 +111,11 @@ const onSide = (p: Vec, side: Side): Vec => vec(p.x * side, p.y, p.z);
 export const ROOT = vec(21, 13, 0);
 export const EYE = vec(30, 137, -1);
 export const EYEBALL = vec(21.5, 21, 19);
+export const onBall = laidOn({
+  skin: ball(vec(0, 0, 0), EYEBALL),
+  views: FACED,
+  slid: SLID,
+});
 export const rootOf = (side: Side) => onSide(ROOT, side);
 export const eyeOf = (side: Side) => onSide(EYE, side);
 export const stalkOf = (side: Side): Field =>

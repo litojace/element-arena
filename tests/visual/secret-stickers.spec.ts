@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { STICKER_PACKS } from "../../packages/shared/src/stickers";
 import type { StoryState } from "../../packages/shared/src/story/progress";
 import { allowBrowse, openHub, openPlaza, settle, snap } from "./helpers";
 import {
@@ -65,12 +66,23 @@ const storyKnown = async (page: Page) => {
     .toBeGreaterThan(0);
   await page.waitForTimeout(100);
 };
-/** Whether the page holds anything of the pack: a picture, a name, an id.
- *  ("Finale" alone is only the stop it is won at, named on everybody's map.) */
-const holdsIt = (page: Page) =>
-  page.evaluate(() =>
-    /Fawnfare|High Note|finale-|-finale/i.test(document.body.innerHTML),
-  );
+/** What tells of a secret pack: who is on it, its item and name, and each
+ *  sticker's id, which its picture's file is named by. ("Finale" alone is only
+ *  the stop it is won at: everybody's map names it and shows its place.) */
+const TELLTALE = new RegExp(
+  [
+    "Fawnfare",
+    ...STICKER_PACKS.filter((pack) => pack.secret).flatMap((pack) => [
+      pack.item,
+      pack.name.replace(/ stickers$/, ""),
+      ...pack.stickers.map((sticker) => sticker.id),
+    ]),
+  ].join("|"),
+  "i",
+);
+/** Whether the page holds anything of the pack: a picture, a name, an id. */
+const holdsIt = async (page: Page) =>
+  TELLTALE.test(await page.evaluate(() => document.body.innerHTML));
 
 for (const viewer of VIEWERS) {
   const sees = viewer === "finished";

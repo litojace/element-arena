@@ -136,7 +136,7 @@ export const CROWNED_BUILD: CragmuffBuild = {
   },
   // Clear over the crown's teeth.
   dizzy: { up: 166, wide: 42 },
-  eyes: [0, 1, 2].map((v) => eyesIn(v).map(({ at }) => big(at))),
+  eyes: [0, 1, 2].map((v) => eyesIn(v).map(({ on }) => big(on))),
   joints: [
     {
       key: "tail",

@@ -112,7 +112,7 @@ describe("Snoozaku, the moon that dozed off", () => {
               2 * u * (1 - u) * over[axis] +
               u ** 2 * to[axis];
           for (let u = 0; u <= 1; u += 0.1) {
-            const wide = BROW_WIDE * Math.min(1, u / 0.4, (1 - u) / 0.6);
+            const wide = BROW_WIDE[view] * Math.min(1, u / 0.4, (1 - u) / 0.6);
             if (!isOnMoon(view, { x: on("x", u), y: on("y", u) }, wide))
               cut.push(`${mood}, view ${view}, ${side}, at ${u.toFixed(1)}`);
           }

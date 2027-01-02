@@ -167,7 +167,7 @@ export const BUILD: PrismellBuild = {
   eyes: FACES.map((view) =>
     SIDES.flatMap((side) => {
       const eye = eyeOn(view, side);
-      return eye ? [plus(eyeIn(view, side), eye.at)] : [];
+      return eye ? [plus(eyeIn(view, side), eye.on)] : [];
     }),
   ),
   mouth: FACES.map((view) => {

@@ -112,10 +112,12 @@ export const LEG_NAMES = Object.keys(LEGS) as LegName[];
  */
 export const STANCE = 0.42;
 const TILT = FACED[0].at(vec(0, 0, 1)).y;
+/** That much of a foot's depth; a poster, seen from the floor itself, sets it to 0. */
+export const FEET_DROP = { by: STANCE - TILT };
 /** How far below the body's own floor a foot stands in a view, in units. */
 export function standsLower(view: View, foot: Vec) {
   const depth = foot.z * Math.cos(view.yaw) - foot.x * Math.sin(view.yaw);
-  return depth * (STANCE - TILT);
+  return depth * FEET_DROP.by;
 }
 /** Where a leg stands on the floor, on its left. */
 export function footOf(name: LegName): Vec {

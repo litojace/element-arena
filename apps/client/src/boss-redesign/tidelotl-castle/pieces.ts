@@ -324,7 +324,7 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
               const at = view.at(
                 vec(s * 26 - BROW.x, 64 - BROW.y, 88 - BROW.z),
               );
-              dizzyEye(ctx, at, v ? 0.8 : 1, m);
+              dizzyEye(ctx, at, m, v ? 0.8 : 1);
             }
           },
         },
