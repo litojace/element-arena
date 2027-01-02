@@ -1,5 +1,6 @@
 import type { CosmeticTier } from "../../../../packages/shared/src/cosmetic-tier";
-import { INK, MATERIAL, type Material } from "../art/rarity-materials";
+import { MATERIAL, type Material } from "../art/rarity-materials";
+import { bothSides, line, rim, shape, star } from "./pen";
 
 /**
  * The icons at the two ends of Legendary, Mythical and Limited titles, in a
@@ -9,25 +10,6 @@ import { INK, MATERIAL, type Material } from "../art/rarity-materials";
  * none. A title had for a time and not for skill (the Founder pack's, an
  * event's) has a wax seal.
  */
-
-/** The names' own edge (--name-edge, rank-badge.css): a picture can't read the
- *  page's tokens (tests/unit/title-look.test.ts holds them equal). */
-export const ICON_EDGE_PX = 1.2;
-/** The dark line round a solid: as wide on screen at every size. */
-const rim = (px = ICON_EDGE_PX) =>
-  `stroke="${INK}" stroke-width="${px}" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"`;
-const shape = (d: string, fill: string, more = "") =>
-  `<path d="${d}" fill="${fill}" ${more}/>`;
-const line = (d: string, color: string, width: number) =>
-  `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const bothSides = (left: string) =>
-  `${left}<g transform="matrix(-1 0 0 1 40 0)">${left}</g>`;
-const star = (x: number, y: number, r: number, inner = 0.5) =>
-  `M${Array.from({ length: 10 }, (_, i) => {
-    const a = (i * Math.PI) / 5 - Math.PI / 2,
-      k = i % 2 ? r * inner : r;
-    return `${(x + k * Math.cos(a)).toFixed(1)} ${(y + k * Math.sin(a)).toFixed(1)}`;
-  }).join("L")}Z`;
 
 /** Two big laurel leaves up each side. */
 const laurel = (m: Material) =>

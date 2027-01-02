@@ -21,7 +21,8 @@ draws it, never a screen's own markup (`tests/unit/title-look.test.ts`).
   capitals, so the two, in one font, are told apart without their colors.
 - **Legendary, Mythical and Limited stand between two icons,** never one
   alone, each title with a pair of its own: its own thing, silhouette and hue
-  (`titles/designs.ts`). Until a title has its own, it borrows its tier's: a
+  (`titles/designs.ts`, drawn in
+  `titles/design-icons.ts`). Until a title has its own, it borrows its tier's: a
   medal in laurel, a winged star (`titles/badge-bodies.ts`). A title sold or
   given for a time has a wax seal.
 - **One drawing an icon, at every size and place:** one clear thing in two or
