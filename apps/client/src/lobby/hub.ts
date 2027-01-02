@@ -158,6 +158,8 @@ import {
   titleScreen,
 } from "../title-screen";
 import { boardWelcomeDeck } from "../welcome-deck/deck";
+import { tintPage } from "../app/page-tint";
+import { keepSkyTime } from "../curtain/dawn-sky";
 import { askConfirm, openHubPanelNow, PARKED } from "../ui/hub-panel";
 import { syncUiEffects } from "../ui/ui-effects";
 import { newItems } from "../app/new-marks-wiring";
@@ -399,6 +401,8 @@ export function renderGate() {
   $("menu").innerHTML =
     title ?? welcomeGate(status, invite, { quick: quickBar(BUILD_ID) });
   boardWelcomeDeck($("menu"));
+  keepSkyTime($("menu"));
+  tintPage("sky");
   document
     .querySelectorAll<HTMLElement>("[data-gate-quick]")
     .forEach((button) => {
