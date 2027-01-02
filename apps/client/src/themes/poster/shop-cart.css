@@ -221,14 +221,20 @@
 :root[data-ui="poster"] .fit-cart-name {
   max-width: 100%;
   overflow: hidden;
+  /* A long name takes a second row, its marks clear of the first's. */
   font: 400 17px/1.15 var(--font-display);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--paper);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-wrap: balance;
   padding-block: 0.14em 0.12em;
   margin-block: -0.14em -0.12em;
+}
+:root[data-ui="poster"]:lang(vi) .fit-cart-name {
+  line-height: 1.38;
 }
 :root[data-ui="poster"] .fit-cart-text .ui-note {
   max-width: 100%;
@@ -311,7 +317,18 @@
    between the head and the bar on a 375 px-tall phone. The bar's two
    buttons share it; the words that say the same give way. */
 @media (max-height: 500px) {
-  /* On the price's line; its finger room reaches into the gap below. */
+  /* On the price's line, no taller than it, so it keeps off the name; its
+     finger room reaches into the gap below. */
+  :root[data-ui="poster"] .fit-grid > .fit-cell > .fit-cart-toggle {
+    bottom: -9px;
+  }
+  :root[data-ui="poster"] .fit-grid > .fit-cell > .fit-cart-toggle::before {
+    inset: 10px;
+  }
+  :root[data-ui="poster"] .fit-grid > .fit-cell > .fit-cart-toggle > svg {
+    width: 18px;
+    height: 18px;
+  }
   :root[data-ui="poster"] .fit-cell > .fit-cart-toggle {
     bottom: -5px;
   }

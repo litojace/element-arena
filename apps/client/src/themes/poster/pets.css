@@ -124,7 +124,7 @@
      restCamera): the pet goes with it, and its floor too. */
   :root[data-ui="poster"] .pet-stage-pet {
     width: calc(var(--fit-host-w) * 0.37);
-    margin: 0 0 16px;
+    margin: 0 0 12px;
   }
 }
 
