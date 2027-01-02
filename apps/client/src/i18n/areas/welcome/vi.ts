@@ -268,7 +268,7 @@ const lines: Lines<typeof welcome> = {
     "Khối đá chặn đạn, của bạn lẫn của đối thủ. Đánh vòng quanh chúng.",
   "welcome.help.orbs.title": "Nhặt ngọc",
   "welcome.help.orbs.text":
-    "Ngọc xuất hiện ở trên và dưới sân. Ngọc xanh hồi {heal}% máu; ngọc vàng nạp {energy} tuyệt chiêu.",
+    "Ngọc xuất hiện ở trên và dưới sân. Ngọc xanh hồi {heal}% máu; ngọc vàng nạp {energy} tuyệt chiêu. 1v1 mỗi lần chỉ ra một ngọc; 2v2 và hỗn chiến thì chỗ nào cũng có.",
   "welcome.help.ring.title": "Ở trong vòng an toàn",
   "welcome.help.ring.text":
     "Trong {seconds} giây cuối mỗi hiệp, vòng an toàn thu nhỏ về giữa. Ra ngoài là mất máu.",

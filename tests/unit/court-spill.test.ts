@@ -22,7 +22,7 @@ import type { CourtId } from "../../apps/client/src/arena-courts";
 const KIT = "scripts/court-blender";
 const TODAY = JSON.parse(readFileSync(`${KIT}/today_spill.json`, "utf8"));
 const COURTS = Object.keys(COURT_ART) as CourtId[];
-/** The Spire's zones, by the cover of each one's model (look/spire-spill.spec.ts). */
+/** The Spire's zones, by the cover of each one's model, as code painted it. */
 const SPIRE = JSON.parse(readFileSync(`${KIT}/today_spill_spire.json`, "utf8"));
 
 it("every court's cover was measured before its remake", () => {

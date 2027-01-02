@@ -19,7 +19,7 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Connecting and loading screens (the server waking up, the startup steps)                                                      | translated |
 | Lobby, top bar, mode menu, Play drawer, rooms, Rooms list, Quick Match, party                                                 | translated |
 | Lobby fighter lines (quips), unlocks by level, Solo test's panel                                                              | translated |
-| Results, rewards, level-up, daily gift, match recap, coach                                                                    | translated |
+| Results, rewards, level-up, daily gift, match recap, training                                                                 | translated |
 | Roster, Shop, Wardrobe, skills window chrome, elements and rarities                                                           | translated |
 | Missions, Journey, pets, player card, friends, ranks, match history                                                           | translated |
 | Shop items: skins, Looks, sets, pet skins, rewards, titles (not raid ones)                                                    | translated |

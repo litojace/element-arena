@@ -1,8 +1,7 @@
 /**
- * A Spire zone modeled in Blender (scripts/court-blender, `spire-zone-<n>`;
- * docs/modeled-courts.md): its pictures made into the textures the Spire's
- * rig places (spire-court-rig.ts). A zone with no row here is painted by code
- * (spire-court-art.ts).
+ * The Spire's zones, each modeled in Blender (scripts/court-blender,
+ * `spire-zone-<n>`; docs/modeled-courts.md): their pictures made into the
+ * textures the Spire's rig places (spire-court-rig.ts).
  *
  * One platform, one sky and every stone of the zone's five sets of cover, made
  * once behind the loading screen for the whole climb: going up a floor paints
@@ -67,8 +66,7 @@ export interface ModeledZone extends ModeledPieces {
   };
 }
 
-/** The zones modeled so far. */
-export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
+export const MODELED_ZONES: Record<number, ModeledZone> = {
   1: {
     name: spireModelId(1),
     cover: coverOf1,
@@ -324,10 +322,8 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
 const SKY_SHEETS = ["rows", "sides", "near"] as const;
 const SHEETS = ["cover", "shade", ...SKY_SHEETS] as const;
 type SheetId = (typeof SHEETS)[number];
-/**
- * Texture px per world px: together no more px than a painted zone's
- * (tests/unit/modeled-spire.test.ts).
- */
+/** Texture px per world px: together within what a phone can spare
+ * (tests/unit/modeled-spire.test.ts). */
 const DENSITY: Record<SheetId, number> = {
   ...PIECE_DENSITY,
   // Any less and its two strips lie side by side in the sheet, half of one empty.
@@ -352,10 +348,10 @@ export interface SpireSheetJob {
 }
 type View = Pick<SpireCourtView, "zone" | "kind" | "look">;
 
-/** The model a view of the Spire shows, unless it is painted by code or a
- * story court's own. */
-export const modeledZoneOf = (v: View) =>
-  v.look ? undefined : MODELED_ZONES[v.zone];
+/** A zone's model; a zone this app doesn't know yet takes the first one's (the
+ * climb's cover is the same in every zone). */
+export const modeledZone = (zone: number): ModeledZone =>
+  MODELED_ZONES[zone] ?? MODELED_ZONES[1];
 
 const FLOOR = { x: 0, y: 0, w: RULES.width, h: RULES.height };
 /** How far the sky's pictures reach in under the platform: no seam. */
@@ -399,7 +395,7 @@ function piecesOf(zone: ModeledZone, sheet: SheetId): SpirePiece[] {
 export const spireSheet = ({ zone, sheet }: SpireSheetJob): PieceSheet => ({
   key: `${spireModelId(zone)}-${sheet}`,
   k: DENSITY[sheet],
-  pieces: piecesOf(MODELED_ZONES[zone]!, sheet),
+  pieces: piecesOf(modeledZone(zone), sheet),
   tuck: sheet === "near",
 });
 
@@ -412,25 +408,28 @@ export const paintModeledSky = (c: Ctx, { name, plain }: ModeledZone) =>
   });
 
 /** What a view needs painted: a boss floor keeps its raid's court, and shows
- * the zone's sky alone. */
+ * the zone's sky alone; a story court brings its own (story/court/). */
 export function spireSheetJobs(v: View | undefined): SpireSheetJob[] {
-  if (!v || !modeledZoneOf(v)) return [];
+  if (!v || v.look) return [];
   const sheets = v.kind === "boss" ? SKY_SHEETS : SHEETS;
   return sheets.map((sheet) => ({ kind: "spire-sheet", zone: v.zone, sheet }));
 }
 /** The pictures a view is painted from. */
-const picturesFor = (v: View, { name }: ModeledZone) => [
-  ...new Set([
-    ...(v.kind === "boss" ? [] : [`${name}-floor`]),
-    ...spireSheetJobs(v).map(({ sheet }) => `${name}-${PICTURE[sheet]}`),
-  ]),
-];
+const picturesFor = (v: View) => {
+  const { name } = modeledZone(v.zone);
+  return [
+    ...new Set([
+      ...(v.kind === "boss" ? [] : [`${name}-floor`]),
+      ...spireSheetJobs(v).map(({ sheet }) => `${name}-${PICTURE[sheet]}`),
+    ]),
+  ];
+};
 /** They are loaded first and let go once painted (GroundTextures.ready);
- * undefined where code paints the zone. */
+ * undefined where the view needs none. */
 export function spirePaintedFrom(v: View | undefined, owner: string) {
-  const zone = v && modeledZoneOf(v);
-  if (!zone) return undefined;
-  return paintedFromPictures(picturesFor(v, zone), `${owner} "${zone.name}"`);
+  if (!v || v.look) return undefined;
+  const { name } = modeledZone(v.zone);
+  return paintedFromPictures(picturesFor(v), `${owner} "${name}"`);
 }
 
 /** What the results' stage is painted from: the zone itself, without its cover. */

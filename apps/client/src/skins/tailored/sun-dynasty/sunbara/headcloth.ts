@@ -1,3 +1,4 @@
+import { edgeOn, roundShape } from "../../props/edge-on";
 import {
   dot,
   group,
@@ -74,6 +75,8 @@ const band = (dir: "down" | "left") => {
     `<g transform="translate(0 -2.2)">${line(d, GOLD.lit, 1.2, 0.95)}</g>`
   );
 };
+/** Its disc, with the foot of its rays. */
+const SUN_RIM = roundShape(10.4);
 /** The sun on the brow: a red stone, short rays of gold all round it. */
 const sun = ([x, y]: Pt, across = 1) => {
   const ray = (i: number, color: string, wide: number) =>
@@ -130,7 +133,16 @@ export const headcloth = ({ dir }: { dir: RedesignView }): TailoredLayers => {
             "M78 50L82 72M94 48L98 74M112 48L106 82M128 56L108 92M142 76L110 103M150 94L108 113M154 108L110 122",
           ) +
           band("left") +
-          sun([68, 65], 0.72),
+          edgeOn(
+            { at: [61.4, 66], turn: 30 },
+            {
+              shape: SUN_RIM,
+              wall: GOLD.deep,
+              face: sun([0, 0]),
+              deep: 2.6,
+              wide: 0.5,
+            },
+          ),
       },
     };
   return {
