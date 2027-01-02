@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { coverWithFront } from "./cover-at";
 import { CHARACTERS, ULT_SLOT } from "@arena/shared";
 import { fighterDepth } from "../../apps/client/src/battle/scene-draw";
 import { inBackOf } from "../../apps/client/src/fx-bits/around";
@@ -35,7 +36,7 @@ describe("two Chestnut Storms past a block's front edge", () => {
         fx = fxFor(scene),
         picture = vi.spyOn(fx, "picture"),
         soft = vi.spyOn(fx, "soft");
-      fx.setOccluders([edge], fighterDepth);
+      fx.setOccluders([coverWithFront(edge)], fighterDepth);
       /** Where a burr lies, and its fire and smoke. */
       const drawn = (id: number, y: number) => {
         picture.mockClear();

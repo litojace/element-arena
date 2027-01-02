@@ -36,6 +36,9 @@ export interface Going {
   onFeet: boolean;
   /** Where its two feet stand at rest, from the body's middle. */
   stands: readonly [number, number];
+  /** How long it takes over a step (s), where somebody has timed them: its
+   *  steps are then as long as that makes them. Unset, its legs say. */
+  every?: number;
   /** Drawn from its side: both feet then keep to one line under the body. */
   lateral: boolean;
 }
@@ -88,6 +91,8 @@ const STILL = 5;
 /** How long a foot takes home once it stops (s), and from how far off. */
 const HOME = 0.17;
 const NEAR_HOME = 0.7;
+/** A timed step is at most so many reaches long. */
+const LONGEST = 1.25;
 /** A foot can trail no further than so many reaches: then it slips. */
 const TRAILS = 1.45;
 
@@ -185,13 +190,15 @@ export class Walk {
     const { gait, feet } = this,
       run = this.run,
       longest = mix(gait.reach.walk, gait.reach.run, run),
-      reach =
-        longest *
-        mix(SHORT, 1, clamp(speed / FULL_BY)) *
-        mix(0.75, 1, this.going),
+      { every } = now,
+      reach = every
+        ? Math.min(longest * LONGEST, WALK_DOWN * speed * every)
+        : longest *
+          mix(SHORT, 1, clamp(speed / FULL_BY)) *
+          mix(0.75, 1, this.going),
       // The pace its legs would need to walk it, if they are that quick.
       quick = mix(gait.quick.walk, gait.quick.run, run),
-      pace = Math.min(quick, (WALK_DOWN * speed) / reach),
+      pace = every ? 1 / every : Math.min(quick, (WALK_DOWN * speed) / reach),
       down = clamp((reach * pace) / speed, LEAST_DOWN, WALK_DOWN),
       // Too fast even for that, a foot slips under it.
       grip = Math.min(1, (reach * pace) / (down * speed)),

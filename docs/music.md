@@ -1,6 +1,6 @@
 # Music
 
-The soundtrack is recorded (owner, 8 Dec 2026): thirteen tracks: two songs each for the Lobby, raids and the Spire, four for PvP, and three endings; eight the owner made with Gemini and five made with ElevenLabs Music, cut to loop and levelled here ("The recordings" below). It is the only music in the game. Until a scene's recording is decoded, the music is quiet; there is no stand-in.
+The soundtrack is recorded (owner, 8 Dec 2026): thirteen tracks, and the premiere film's own: two songs each for the Lobby, raids and the Spire, four for PvP, and three endings; eight the owner made with Gemini and five made with ElevenLabs Music, cut to loop and levelled here ("The recordings" below). It is the only music in the game. Until a scene's recording is decoded, the music is quiet; there is no stand-in.
 
 The synthesized tunes that came before (the retro set of 26 Nov 2026: Pocket Parade, Hopscotch Heroes, Big Friendly Trouble, Skyward Steps and the result jingles, in `adventure-score.ts`, `pro-score.ts`, `music-score.ts` and `pro-synth.ts`) stood in while a recording loaded, and for good once a decode failed. On 9 Dec the owner, on the newest TestFlight build, still heard them on their iPhone, so they were taken out of the game completely ("Why the iPhone played the old tunes" below). The Lobby's song plays across the hub, the Plaza included, so going between them doesn't restart it (owner, 26 Nov 2026). Spire floors play the Spire's song (`battle-music.ts`).
 
@@ -92,9 +92,19 @@ A skill's loudest 50 ms at the default sliders is −21 dB and an ultimate's −
 
 A recorded background starts at full level at its first note: its own soft intro brings it in (owner, 8 Dec; `pvp-alt`, `pvp-funk`, `lobby-stroll` and `raid-charge` start with the band, their intros cut), at the first start (once the first tap unlocks the audio on an iPhone), as a match starts and back in the Lobby after a result. The theme being left fades out (a time constant of 0.25 s, 0.08 s into a result), so nothing cuts off. A result comes in within 0.12 s.
 
-### The story has no music of its own
+### The story's comics have no music
 
-A story comic holds the scene's song down (`audio.holdMusic`, the scene's own bus) and plays its sounds over its place instead: the sea, wind, rain ([audio/story-soundscapes.md](audio/story-soundscapes.md)). Only a comic does; no court and no story stage. It has no music (owner, 31 Dec: the sounds matter more, and a tap on Next would cut it about; [story-audio/direction.md](story-audio/direction.md)). The map has the Lobby's song, a story stage a fight's.
+A story comic holds the scene's song down (`audio.holdMusic`, the scene's own bus) and plays its sounds over its place instead: the sea, wind, rain ([audio/story-soundscapes.md](audio/story-soundscapes.md)). Only a comic does; no court and no story stage. It has no music (owner, 31 Dec: the sounds matter more, and a tap on Next would cut it about; [story-audio/direction.md](story-audio/direction.md)). The map has the Lobby's song, a story stage a fight's. Only the premiere has a song:
+
+### The premiere's
+
+The story's film ([story-introduction.md](story-introduction.md)) has one song of its own, `music/premiere.m4a` (42.0 s, AAC 128 kbps, 48 kHz, peak −3 dBFS). It is no theme: it is made for one film, plays once and never in turn with another. `music/film-song.ts` plays it through the music's bus and keeps it with the pictures; `story/premiere/song.ts` has its gain.
+
+`scripts/music/cut-premiere.py` makes it in one step from an ElevenLabs Music piece (76.0 s, MP3; the source isn't in the repo, and the script checks its sha256) and prints the gain. The piece runs at 120 BPM, as the film does, so its bars fall on the film's pictures. Two stretches of it are used, each from a bar line: bars 6 to 16 from the first picture to the wrong note (22 s), and bar 32 to its end from the song's return (26 s), so that its own last chord lands on the title.
+
+**Its loudness is led along one curve** (owner: "làm những lúc chuyển to nhỏ mượt hơn", "m check coi là nhạc nền âm lượng đều chưa"). By itself the piece swells and thins. The script measures that over 3 s (BS.1770), takes it out, and lays one slow curve on: even from the start, a little softer under the seven Keepers, and 3.7 LU up as you walk off. It comes in over 2.5 s, goes in 1.5 s before the wrong note and comes back over 2.5 s. Measured in the film: −51 to −46 LUFS over 1.5 s, with the voices and notes 8 to 19 dB over it.
+
+The film's times stand in the script (`WRONG`, `BACK`, `LENGTH`), and `tests/unit/premiere-song.test.ts` holds them to `premiere/timing.ts` and to the file's length. License: as the five ElevenLabs songs', above (the same account and Starter plan). It is for this game only and isn't licensed for reuse.
 
 ### Before the first tap
 

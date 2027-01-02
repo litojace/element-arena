@@ -6,7 +6,7 @@ interrupts a fight, repeats or blocks play:
 
 | What                                          | Where                                                                                | How often                                       |
 | --------------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------- |
-| The premiere: 9 s of film, then its title     | `story/premiere/`, played by `app/story-intro-wiring.ts`                             | once an account                                 |
+| The premiere: 36 s of film, then 6 s of title | `story/premiere/`, played by `app/story-intro-wiring.ts`                             | once an account                                 |
 | The poster over the Journey's star            | `story/intro/lobby-card.ts`, `lobby-poster.ts`, `themes/poster/story-lobby-card.css` | always                                          |
 | The story's card on PLAY, first of five equal | `story/intro/play-card.ts`                                                           | always                                          |
 | The fighter's line, the results' line         | `story/intro/my-moment.ts`                                                           | once each, only before the first stage or visit |
@@ -54,50 +54,135 @@ opened since the player last opened the world map.
 
 ## The premiere
 
-The owner approved the film as it stands (27 Dec 2026: "Duyệt phim mở màn";
-#1954, #1956). Show them a change to its pictures or sound before it goes in.
+The owner asked for a new one, slower (31 Dec 2026: "làm lại mới luôn đi, cho
+nhịp phim đừng rush quá nha"). Show them a change to its pictures or sound
+before it goes in.
 
-It is a comic with three panels (`story/premiere/film.ts`) played by the
-comic's own engine; `film-player.ts` only turns the panels by itself. Its
-sound goes through the comics' (`ComicCues`), so the player's sliders and
-the song's pause hold. A tap, Space, Enter or Esc goes to the title.
+It is a comic with seven pictures (`story/premiere/film.ts`, 36 s)
+played by the comic's own engine; `film-player.ts` only turns them by itself:
 
-It opens when all three panels are painted, unlike a comic, which opens at its
+With Reduce motion and on Low graphics nobody walks, and faces and poses still
+change in their time (`castActs` in `comic/comic-stage.ts`). A comic on Low
+shows each panel as it ends; in a film that had you startled before the wrong
+note came.
+
+Making it takes a few seconds (its pictures, rigs and sounds). Where
+something else is read just before, `makePremiereReady()`
+(`app/story-intro-wiring.ts`) makes it then, `maybeShowPremiere()` shows it at
+once, and `dropReadyPremiere()` lets it go when they'd rather not. One made
+ahead is made again if the fighter, the outfit or the language has changed
+since (`tests/unit/premiere-gate.test.ts`).
+
+| #   | Picture                                                                       | What a new player learns               |
+| --- | ----------------------------------------------------------------------------- | -------------------------------------- |
+| 1   | You come along the meadow humming; a sheep joins in with all its heart        | this world is yours, and hums one song |
+| 2   | Four low swells break on the song's notes, the last up to two villagers' feet | the sea hums it                        |
+| 3   | A pot over Hearthhollow's fire toots it, a puff of steam a note               | so does the soup                       |
+| 4   | Seven lights catch, each with its note and the faint shape of its Keeper      | seven Keepers hold a note each         |
+| 5   | The same hum again; then one note, far off, comes out wrong                   | something is wrong                     |
+| 6   | You look at the sheep. It looks at you                                        | (it wasn't the sheep)                  |
+| 7   | You go off through the open gate, your snack on a stick, to the mountains     | you set out to see                     |
+
+**Its time** is in one place, `premiere/timing.ts`: a beat every half second,
+with every sung note on one and every change of picture too. The waves and the
+pot's puffs are drawn to the same notes (`song_wash/stage.py`,
+`soup_hearth/steam.py`), so after moving one there, pack its sheet again.
+
+One thing happens at a time. Each line stands long enough to read twice, and
+the camera makes one slow move a picture at most.
+
+The sheep is of the cast, drawn in code at a champion's finish and line (owner,
+1 Jan 2027: "t thấy nó còn đơn giản hơn cả tướng", then "Chọn cừu A"): cream
+curls, a honey face, hazel eyes and a brass bell. Its colours are in
+`comic/cast/sheep/look.ts`, each part in a file beside it, its pieces and their
+boxes in `sheep-art.ts`, and how it holds its head in `sheep-pose.ts`. The
+turtles are the game's own pets, as players know them.
+
+The places are modeled in Blender (`scripts/comic-blender/`: `sheep_gate`,
+`sheep_road`, `soup_hearth`, `shallows_song`, and `song_wash` for the sea that
+moves, as the hearth's fire and steam do: [story-scenery.md](story-scenery.md), "Water that moves"; backdrops in
+`comic/backdrops/premiere-places.ts` and `sheep-gate.ts`).
+
+Its sound goes through the comics' (`ComicCues`), so the player's sliders and
+the Lobby song's pause hold.
+
+**It has a song of its own** (owner, 1 Jan 2027: "chọn A cũng được, nhưng t
+cần m làm những lúc chuyển to nhỏ mượt hơn", then "nhạc nền to hơn 1 tí xíu
+nữa"), the only music in the story: a comic has none, as a tap on Next would
+cut it about, and a film turns its pictures by itself. It lies 8 to 19 dB
+under the voices and notes, is gone at the wrong note, comes back as you look
+at the sheep and lands on its last chord with the title. One recording, cut to
+the film's times (`premiere/song.ts`, `music/film-song.ts`), so move a picture
+and it has to be cut again: [music.md](music.md), "The premiere's". To the
+Settings it is music; skipped, it fades within a second. The film's two
+gestures make no sound, unlike a comic's.
+
+**The story's own places are behind it** (`ComicSoundscape`, at the comics'
+level: [audio/story-soundscapes.md](audio/story-soundscapes.md)): the meadow's
+leaves, the shore, the fire. A bobwhite, far off, answers your hum once. In
+the fifth picture the wrong note comes where its "WHITE" would, and takes the
+meadow with it: for a good second after it nothing is heard at all. Then a
+little wind goes through the leaves, alone (`leavesPass` at `WRONG.windAgain`),
+or the silence would sound like a fault; the bird is back as you walk off. Put
+nothing else there. (It is a cue, not the place's bed: that is single stirs with
+ten seconds between them, and the film would often fall in a rest.)
+
+**Your walk is the road's** (owner, 1 Jan 2027: "bước đi chưa match với đường
+và vận tốc"). One pace in `OFF_YOU_GO` (`goesFar`: your own heights a second,
+and how long a step takes) says how far you have gone over the ground; your
+size, your place on the lane, your feet and the sound of each step
+(`FOOTFALLS`) all follow from it. `tests/unit/story-premiere-walk.test.ts`
+walks it with every champion's own gait.
+
+**Your snack is seen from behind**, so it is nearer than you: the stick lies
+over your head's side, gills and ears too, from the shoulder out to the bundle,
+and swings with your steps (`swings`, in `comic/cast/thing-in-hand.ts`). You go
+through the gate without touching either post: its leaf stands open past a
+right angle (`ajar` in `scripts/comic-blender/sheep_road/mid.py`), or it would
+stand nearer than you and be drawn under you. Look at all 18 after moving any
+of it.
+
+**Only buttons answer** (owner, 31 Dec: "chỉ bấm nút được thôi"). A tap on
+the film does nothing. Skip, held until its ring is full (`hold-skip.ts`, the
+comics' own), goes to the title, and so does Esc.
+
+It opens when all its pictures are painted, unlike a comic, which opens at its
 first page ([story-comics.md](story-comics.md), "It opens at its first page"):
-its panels turn by themselves, so nobody could wait for one. `story-intro.spec.ts`
-checks, as it begins, that whoever stands in a panel is in it.
+they turn by themselves, so nobody could wait for one. `story-intro.spec.ts`
+checks, as it begins, that whoever stands in a picture is in it.
 
-**Your champion reacts.** In the last panel the champion you play, in the
-costume they wear, hears the wrong note: "surprised", facing you, then
-"worried" as they turn to where it came from. The turn falls while their
-eyes are shut on the change of face (`animation/face-change.ts`), and
-`armsLow` keeps what they hold pointing at the ground
-([story-comics.md](story-comics.md)). Seated for the tallest costumes: at
-667 and 852 px wide, a crest, halo or chimney stays under the words.
+**You are in four of them**: the champion you play, in the costume they wear
+(no aura, no skin effect).
+
+**Everybody is as sharp as the screen** (owner, 1 Jan 2027: "make sure là các
+nhân vật được vẽ rõ nét"). A film's figures are few and near, so each is
+painted for the size it stands at, villagers and sheep too, and the picture
+that plays has every pixel of a 3× phone (`FILM_SHARPNESS` in
+`comic/sharpness.ts`). Low graphics keeps a comic's. A phone that draws the
+first picture at under 26 frames a second gets two pixels to a CSS pixel from
+the next cut to the end, never within a picture (`premiere/film-ease.ts`).
 
 **The words** stand in the middle at the top, on one line in every
 language, cream with an even black outline. Skip is at the foot on the
 right, so it never meets them (`tests/visual/story-intro.spec.ts`).
 
-**How loud.** It plays once, alone, often from a phone's speaker, so its
-sounds are louder than a comic's (`LOUD` in `film.ts`). Measured on a film
-of the real game with the sliders where they start:
+**How loud.** As loud as the comics: each cue stands on their rungs
+(`comic/cues/rungs.ts`), and `LOUD` in `film.ts` moves it a little from there.
+The hums are louder than a comic's, as here they are the story. They, the
+sheep's and the one that comes out wrong are made for it, exactly on the song's
+notes (`scripts/sounds/voices/song.py`; cues in `comic/cues/song.ts`), and the
+pot has a small whistle of steam on them (`make-pot-toot.py`).
+The seven Keepers' notes, and the title's three, are each in its own Keeper's
+voice (`comic/cues/keepers.ts`). They fade by their picture's end (`RINGS_TO`),
+or TI would grate on the DO you hum in the next.
 
-| Part                | Loudest 0.4 s |
-| ------------------- | ------------- |
-| The hum             | -34 LUFS      |
-| The seven notes     | -30 LUFS      |
-| The wrong note      | -26 LUFS      |
-| The title's last DO | -32 LUFS      |
-| The film as a whole | -33 LUFS      |
-
-The seven notes fall silent as their lights dull, so the wrong one is left
-alone. It is the hum's own voice gone sour, twice, the second a little
-sharp and a moment late: the two grate on each other. It is never a Keeper's
-note, which would say whose it is. Under the title the hum is back in tune
-and SOL, MI, DO come to rest (`TITLE_CUES`); they play after a skip too, and
-a button pressed drops what has not rung yet. Never the DO above the seven:
-the eighth note is the story's to ring.
+Before the wrong note everything falls silent, so it is left alone. It is the
+hum's own voice gone sour, twice, the second a little sharp and a moment late:
+the two grate on each other. It is never a Keeper's note, which would say
+whose it is. Under the title the hum is back in tune and SOL, MI, DO come to
+rest (`TITLE_CUES`); they play after a skip too, and a button pressed drops
+what has not rung yet. Never the DO above the seven: the eighth note is the
+story's to ring.
 
 It waits its turn: after the unlock sheet and the gift, on a Lobby with
 nothing over it, never in a party, a queue or a room, nor on a visit that
@@ -105,6 +190,12 @@ began on a link. It asks again right before it shows, as its pictures take a
 moment. The game remembers what it told in the browser's storage, per account
 (`story/intro/told.ts`); another phone may play it again, unless the player
 has begun the story.
+
+**To see it again** there is a small button on the world map's masthead
+(`filmButton` in `world/world-map-view.ts`, `premiere/replay.ts`). It plays the
+same film and comes back to the map as it was: its title has one button, back
+to the map. Without the net a toast says it didn't work, and the map stays
+(`tests/visual/story-film-again.spec.ts`).
 
 It gives nothing away: never who the wrong note is, or why.
 

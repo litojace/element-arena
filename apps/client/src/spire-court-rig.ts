@@ -28,6 +28,7 @@ import {
   spireCourtLayout,
   type SpireCourtFloor,
 } from "../../../packages/shared/src/spire-court";
+import { coverOf } from "./battle/block-covers";
 import { addCanvasTexture } from "./canvas-texture";
 import {
   packSpirePieces,
@@ -57,9 +58,11 @@ import {
   standingOn,
   MODELED_ZONES,
 } from "./courts/modeled-spire";
+import { spireModelId } from "./courts/model-ids";
 import { BOLT_PIECES, SkyBolts } from "./courts/modeled-bolts";
 import { LAMP_PIECE, lampLight, lampScale } from "./courts/modeled-lamps";
 import type { PieceSheet } from "./courts/modeled-pieces";
+import { frontOf, type Cover } from "./battle/cover-order";
 import type { Fx } from "./fx-engine";
 import { dropLights, placeLights } from "./story/court/court-lights";
 import { dropSheet } from "./story/court/court-sheet";
@@ -188,8 +191,8 @@ export class SpireCourtRig {
   private key = "";
   private lit = false;
   private painted = new Map<string, SpireCourtView>();
-  /** Front edges of what stands on the court (for the effects' occlusion). */
-  fronts: number[] = [];
+  /** What stands on the court, for the effects to pass behind (Fx.at). */
+  covers: Cover[] = [];
   constructor(
     private scene: Phaser.Scene,
     private depth: (groundY: number) => number,
@@ -214,7 +217,7 @@ export class SpireCourtRig {
     if (v.look) {
       const feet = spireCourtLayout(v.floor, v.kind, v.open)?.blocks ?? [];
       this.blocks = placeStones(this.scene, v.look, feet, this.depth);
-      this.fronts = this.blocks.map((b) => b.front);
+      this.covers = feet.map((o) => coverOf(undefined, o));
       this.lights = placeLights(this.scene, v.look);
       return;
     }
@@ -317,10 +320,12 @@ export class SpireCourtRig {
     });
     this.stairsLooks = stairs;
     this.stairsShadow = place(stairs.shadow, -9.5);
-    const sf = 372 + 156;
+    const sf = frontOf(SPIRE_STAIRS);
     this.stairs = place(stairs.stone, this.depth(sf));
     this.lit = false;
-    this.fronts = [...this.blocks.map((b) => b.front), sf];
+    this.covers = [...layout.blocks, SPIRE_STAIRS].map((o) =>
+      coverOf(zone ? spireModelId(v.zone) : undefined, o),
+    );
   }
   /** Paint the next floor ahead of time (the stairs are open: no fight on). */
   prepare(v: SpireCourtView) {
@@ -347,7 +352,7 @@ export class SpireCourtRig {
     if (this.stairs && cleared) {
       const g = modeledZoneOf(this.view)?.glow ?? spireStairsGlow();
       const pulse = reduced ? 1 : 0.8 + 0.2 * Math.sin(now / 260);
-      fx.at(372 + 156);
+      fx.at(frontOf(SPIRE_STAIRS));
       fx.glow(g.x, g.y, 46, spireZoneTheme(this.view.zone).glow, 0.55 * pulse);
       fx.at(null);
     }
@@ -377,7 +382,7 @@ export class SpireCourtRig {
     this.stars = [];
     this.lights = [];
     this.stairs = this.stairsShadow = this.number = undefined;
-    this.fronts = [];
+    this.covers = [];
   }
   /** These sheets show now: the ones that no longer do give their memory back. */
   private keepSheets(now: PieceSheet[]) {

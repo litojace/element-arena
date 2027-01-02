@@ -381,6 +381,8 @@ export class FighterRig {
   /** AnimationPose.noSparks, of the pose it draws. */
   private noSparks = false;
   private lastX = NaN;
+  /** How far it had gone in depth (AnimationPose.treads). */
+  private trod = 0;
   private lastY = NaN;
   private velocityX = 0;
   private velocityY = 0;
@@ -1046,6 +1048,8 @@ export class FighterRig {
         };
     this.lastX = x;
     this.lastY = y;
+    if (pose.treads) went.dy = this.trod - pose.treads.gone;
+    this.trod = pose.treads?.gone ?? 0;
     const speed = CHARACTERS[this.character].speed;
     const state = this.controller.update(pose, now, speed * 0.65);
     const dir = facing(pose.angle);
@@ -1138,7 +1142,9 @@ export class FighterRig {
     this.beat ??= tailBeat(this.character, x);
     tail.rotation = reduced ? 0 : tailSway(now, this.beat);
     wings.setScale(0.5 + (reduced ? 0 : Math.sin(now / 360) * 0.025), 0.5);
+    const browGearSet = !!redesignOf(this.character)?.browGearSet;
     const rigidHeadwear =
+      browGearSet ||
       this.character === "voltkit" ||
       this.character === "tidefin" ||
       this.character === "auralynx" ||
@@ -1220,6 +1226,7 @@ export class FighterRig {
       ? undefined
       : this.walk.step(dt, {
           ...went,
+          every: pose.treads?.every,
           walks: pose.speed > 12,
           // (Up off its seat first: two hands on one leg would jerk it.)
           onFeet: !seated && (ON_FEET.has(state) || attack),
@@ -1846,7 +1853,9 @@ export class FighterRig {
       .setRotation(ears.rotation)
       .setScale(ears.scaleX, ears.scaleY);
     flame.setPosition(ears.x, ears.y);
-    if (this.wears(dir, "flame")) flame.setScale(0.5);
+    // Side on, what swells would leave the brow it is set in.
+    if (this.wears(dir, "flame") || (browGearSet && isLateral(dir)))
+      flame.setScale(0.5);
     if (pose.crest) {
       // Bent at its root, not at its layer's pivot under it.
       const root = (CREST_ROOT[this.character] ?? 0) * flame.scaleY;

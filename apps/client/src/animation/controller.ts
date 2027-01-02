@@ -83,6 +83,12 @@ export interface AnimationPose {
   hp: number;
   speed: number;
   angle: number;
+  /**
+   * It walks away from us, in depth (a story comic's road), which its place on
+   * the picture can't tell: how far it has gone over the ground, rig units,
+   * and how long it takes over a step, s.
+   */
+  treads?: { gone: number; every: number };
   /** The way it goes, where that isn't the way it faces: it walks backwards
    *  in a fight. Its trail lies behind this (skins/trail-back.ts). */
   moveAngle?: number;
