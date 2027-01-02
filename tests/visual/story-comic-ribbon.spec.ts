@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
+import { openEmptyPage } from "./empty-page";
 
 // The Storm Twins' ribbon is tied to the wires at their hems
 // (chapters/chapter-7-twins.ts). A comic fits what a figure draws to its
@@ -26,7 +27,7 @@ for (const comic of tied)
   test(`the ribbon of ${comic.id} ends at the twins' wires`, async ({
     page,
   }) => {
-    await page.goto("/");
+    await openEmptyPage(page);
     const ends = await page.evaluate(
       async ({ src, comic, shapes }) => {
         const [stage, rigGame, actors, width, ribbon, pose, twins] =

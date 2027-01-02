@@ -36,6 +36,7 @@ const sword =
  * jade tassel on its back.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: [159, 165] },
   ownRight: true,
   headdress: true,
   dress: (view) => {

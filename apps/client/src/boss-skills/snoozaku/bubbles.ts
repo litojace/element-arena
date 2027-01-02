@@ -7,6 +7,7 @@ import {
 import { drawTornFilm } from "../kit/film";
 import type { Landing } from "../kit/landings";
 import { easeOut, hash, smooth } from "../kit/motion";
+import { STAND_STEP } from "../../fx-engine";
 import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
 import { drawPoof, netOf, type OnBody } from "./clouds";
@@ -18,6 +19,11 @@ export const BLOW_LIFE = 0.6,
 const PAINTED = 24;
 /** How high it floats (px). */
 const FLOATS = 14;
+/**
+ * Its night is as dark as a night-blue floor: a pale rim keeps its round shape.
+ * It runs `inside` its dark edge (px), which still parts it from a pale floor.
+ */
+const RIM = { width: 2.4, alpha: 0.9, inside: 2.8 };
 
 function bubble(
   stage: Stage,
@@ -41,6 +47,7 @@ function bubble(
       body,
     },
   );
+  rim(stage, { x, ground, up, body }, radius, swing, alpha);
   // It leaps from one side of its bubble to the other, and back.
   const leap = (stage.sway * 0.9 + hash(seed + 2)) % 2,
     u = leap % 1,
@@ -51,6 +58,23 @@ function bubble(
     ground + 0.4,
     up - 6 * size + 12 * size * Math.sin(Math.min(1, u / 0.7) * Math.PI),
     { scale: 0.86 * size, flip: back, alpha, clear: true, body },
+  );
+}
+/** The pale line round one, swinging with it: a row nearer, so over its night. */
+function rim(
+  stage: Stage,
+  { x, ground, up, body }: Parameters<typeof bubble>[1],
+  radius: number,
+  swing: number,
+  alpha: number,
+) {
+  if (body === "behind") return;
+  const wide = 2 * (radius - RIM.inside) * (1 + 0.025 * Math.sin(swing)),
+    tall = wide * (1 - 0.05 * Math.sin(swing));
+  stage.stand(body ? stage.beforeBossGround : ground + STAND_STEP, (g) =>
+    g
+      .lineStyle(RIM.width, DREAM.cloud[2], RIM.alpha * alpha)
+      .strokeEllipse(x, ground - up, wide, tall),
   );
 }
 /** One swells over its net. */

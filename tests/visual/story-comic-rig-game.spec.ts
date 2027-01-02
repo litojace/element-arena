@@ -7,6 +7,7 @@ import type {
 } from "../../apps/client/src/story/comic/comic-types";
 import type { ComicYou } from "../../apps/client/src/story/comic/comic-stage";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { openEmptyPage } from "./empty-page";
 
 // The comic's rig game (comic-rig-game.ts) on its own, with no comic open.
 const SRC = new URL("../../apps/client/src/story/comic/", import.meta.url)
@@ -43,7 +44,7 @@ const FULL = 3;
 
 /** Load the comic's cast into a rig game, left at `window.rigGame`. */
 async function bootRigs(page: Page, comic: Comic) {
-  await page.goto("/");
+  await openEmptyPage(page);
   await page.evaluate(
     async ({ src, comic, you, full }) => {
       const [{ ordersOf }, { ComicRigGame }] = await Promise.all([
@@ -116,7 +117,7 @@ for (const comic of COMICS)
 // mờ"). Here at a phone's own fineness: this file's FULL is under that paint.
 test("a villager seen close is painted for it", async ({ page }) => {
   const evening = COMICS.find((c) => c.id === "c8.evening")!;
-  await page.goto("/");
+  await openEmptyPage(page);
   const { painted, size } = await page.evaluate(
     async ({ src, comic, you }) => {
       const [{ ordersOf }, { ComicRigGame }, { COMIC_SHARPNESS }, { Pace }] =
@@ -129,7 +130,8 @@ test("a villager seen close is painted for it", async ({ page }) => {
         (o: PoseOrder) => o.who === "newcomer",
       );
       const { art } = await ComicRigGame.boot(orders, COMIC_SHARPNESS.zoom);
-      await art.load(orders, Pace.hurried());
+      const loading = art.loaded(orders, Pace.hurried());
+      while (!(await loading.next()).done);
       const rig = art.rig(orders[0], 0);
       return {
         painted: rig.parts.map((p: { painted: number }) => p.painted),
@@ -154,7 +156,7 @@ for (const { id } of COMICS)
     page.on("console", (m) => {
       if (m.type() === "error") console.error(`${id}: ${m.text()}`);
     });
-    await page.goto("/");
+    await openEmptyPage(page);
     const missing = await page.evaluate(
       async ({ src, id, you }) => {
         const [{ COMICS }, { ComicStage }, { motionEnds }] = await Promise.all([
@@ -207,7 +209,7 @@ for (const { id } of COMICS)
   test(`the figures of ${id} stand where they stood when a panel plays again`, async ({
     page,
   }) => {
-    await page.goto("/");
+    await openEmptyPage(page);
     const moved = await page.evaluate(
       async ({ src, id, you }) => {
         const [{ COMICS }, { ComicStage }, { motionEnds }] = await Promise.all([
@@ -289,7 +291,7 @@ for (const you of LIT)
   test(`nothing of ${you.skin ? `${you.skin.skin}, stage ${you.skin.stage}` : you.champion} is drawn away from it`, async ({
     page,
   }) => {
-    await page.goto("/");
+    await openEmptyPage(page);
     const strays = await page.evaluate(
       async ({ src, you }) => {
         const [{ CHAPTER_1_OPENING }, { ComicStage }] = await Promise.all([
@@ -378,7 +380,7 @@ for (const you of LIT)
 // (ComicPanel.touch, `strikes`; chapter 1's opening).
 for (const champion of ["tidefin", "halcyra", "lumoth", "voltkit"] as const)
   test(`${champion}'s poke lands on the sleeping stone`, async ({ page }) => {
-    await page.goto("/");
+    await openEmptyPage(page);
     const seen = await page.evaluate(
       async ({ src, champion }) => {
         const [{ CHAPTER_1_OPENING }, { ComicStage }] = await Promise.all([
@@ -463,7 +465,7 @@ test("a frame stamped before the last one leaves every figure whole", async ({
     game: { step(now: number, delta: number): void };
     scene: { children: { list: Drawn[] } };
   }
-  await page.goto("/");
+  await openEmptyPage(page);
   const lost = await page.evaluate(
     async ({ src, you }) => {
       const [{ CHAPTER_1_OPENING }, { ComicStage }] = await Promise.all([
@@ -511,7 +513,7 @@ test("a frame stamped before the last one leaves every figure whole", async ({
 // is made. A still is drawn at second 5 of its clock: once a cast loaded in
 // under a second, some of its stills were caught mid-tilt (23 Dec).
 test("no still is caught in a head tilt", async ({ page }) => {
-  await page.goto("/");
+  await openEmptyPage(page);
   const [soon, late] = await page.evaluate(async () => {
     const path = "/comic-figures.ts";
     const { comicFigures } = (await import(
@@ -579,7 +581,7 @@ test("a cast that comes out empty is painted once more", async ({ page }) => {
   page.on("console", (m) => {
     if (m.text().startsWith("comic ")) said.push(`${m.type()} ${m.text()}`);
   });
-  await page.goto("/");
+  await openEmptyPage(page);
   /** Open the comic, its first `empty` paintings coming out blank. */
   const open = (empty: number) =>
     page.evaluate(

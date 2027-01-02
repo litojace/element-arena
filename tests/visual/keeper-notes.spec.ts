@@ -107,6 +107,28 @@ const sounds = async (page: Page, id: KeeperNoteId) => {
     .poll(async () => (await notes(page)).ringing, { message: `${id} rings` })
     .toContain(id);
 };
+/**
+ * Sounds as many of yours as the Plaza lets through in its window, by the
+ * page's own clock: the orbs rest only if all of them lie within 8 s, and a
+ * press that crosses from here to the page, on CI's slow renderer, took over a
+ * second. Whether the orbs then rest, as the page sees it.
+ */
+const soundsAllYouMay = (page: Page, id: KeeperNoteId) =>
+  page.evaluate(
+    async ({ id, gapMs, most, withinMs }) => {
+      const orb = document.querySelector(`[data-note="${id}"]`)!;
+      const began = performance.now();
+      for (let i = 0; i < most; i++) {
+        if (i) await new Promise((next) => setTimeout(next, gapMs + 20));
+        orb.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      }
+      const resting = () => !!orb.closest(".pz-notes.is-resting");
+      while (!resting() && performance.now() < began + withinMs)
+        await new Promise(requestAnimationFrame);
+      return resting();
+    },
+    { id, ...NOTE_PACE.plaza },
+  );
 /** Once the fountain answers, the whole scale or a part of it. Ask before the
  * note that wakes it: a short answer can end between two looks. */
 const answered = (page: Page, whole: boolean) =>
@@ -614,6 +636,7 @@ for (const look of ["high", "low", "reduced"] as const)
 
       // Yours throws rays; a friend's has the ring, even on a locked orb.
       await sounds(page, "do");
+      const rang = Date.now();
       await expect(part("do", ".or-rays")).toHaveCSS("opacity", "1");
       await expect(part("do", ".or-orbit")).toHaveCSS("opacity", "0");
       await friendPlays(page, ["re", "sol"]);
@@ -631,12 +654,13 @@ for (const look of ["high", "low", "reduced"] as const)
         new Set([look === "high" ? "sky-twinkle" : "none"]),
       );
 
-      // As many as the Plaza lets through: the orbs rest, then wake.
-      for (let i = 1; i < NOTE_PACE.plaza.most; i++) {
-        await page.waitForTimeout(NOTE_PACE.plaza.gapMs + 60);
-        await press(page, "do");
-      }
-      await expect(bar).toHaveClass(/is-resting/);
+      // As many as the Plaza lets through, once the first no longer counts:
+      // the orbs rest, then wake.
+      await page.waitForTimeout(
+        Math.max(0, rang + NOTE_PACE.plaza.withinMs - Date.now()),
+      );
+      await expect(bar).not.toHaveClass(/is-resting/);
+      expect(await soundsAllYouMay(page, "do"), "the orbs rest").toBe(true);
       await settle(page);
       await snap(page, info, `notes-keys-rest-${look}-${label(size)}`);
       await expect(bar).not.toHaveClass(/is-resting/, { timeout: 12_000 });

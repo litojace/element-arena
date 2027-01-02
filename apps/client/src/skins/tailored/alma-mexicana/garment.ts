@@ -43,6 +43,8 @@ export const SHIRT: Cut = {
   },
   hem: 157,
 };
+/** Where its hem hangs behind (`overTail`): at the sides, in the middle. */
+export const SHIRT_HEM = [SHIRT.hem, 162.4] as const;
 /** Down to the ankles: a smock, a gown. */
 export const GOWN: Cut = {
   shape: {

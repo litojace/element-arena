@@ -208,6 +208,17 @@ describe("where a shadow lies", () => {
     expect(cut(40, { left: [{ x: 1800, up: 14 }] })).toBeUndefined();
     expect(cut(50, { front: 16 })).toBeUndefined();
   });
+  it("ends at the back edge of the thing it is up on", () => {
+    // Cindrake on the rock: the dark lay on the sand far behind it too.
+    const cut = (onBack?: number) =>
+      style(FEET, at(50, { up: true, onBack }))["clip-path"];
+    expect(cut()).toBeUndefined();
+    const from = (onBack: number) => parseFloat(cut(onBack).slice(6));
+    // (At the feet's line, 82% down; higher up, more of it shows.)
+    expect(from(14)).toBeCloseTo(82);
+    expect(from(15)).toBeLessThan(from(14));
+    expect(from(40)).toBe(0);
+  });
   it("is no wider than the post it sits on", () => {
     // Mystowl: its wings hang out past the post on both sides.
     const perched = { left: -40, right: 40, middle: 0, breadth: 60 };

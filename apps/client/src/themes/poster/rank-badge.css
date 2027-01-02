@@ -1,0 +1,55 @@
+/* A PvP rank's badge (art/rank-badge.ts): as wide as its place makes it. Its
+   dark edge is the Lobby names' own (--name-edge), at every size. */
+:root[data-ui="poster"] {
+  --name-edge: 1.2px;
+}
+:root[data-ui="poster"] .rank-badge {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+:root[data-ui="poster"] .rank-badge.is-name {
+  width: 18px;
+  height: 18px;
+}
+/* (The stroke lies half inside the sign, so it is drawn twice as wide.) */
+:root[data-ui="poster"] .rank-badge [vector-effect] {
+  stroke-width: calc(2 * var(--name-edge));
+}
+/* In a place of a set size (a road's row, a card, a tile) it fills it. */
+:root[data-ui="poster"] :is(.rk-gem, .rk-badge) > .rank-badge {
+  width: 100%;
+  height: 100%;
+}
+/* A rank in words with its badge before it. */
+:root[data-ui="poster"] .rank-words {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding-inline-start: 1px;
+  vertical-align: middle;
+}
+:root[data-ui="poster"] .rank-words > .rank-badge {
+  width: 16px;
+  height: 16px;
+}
+:root[data-ui="poster"] .rank-words > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-block: 0.2em;
+  margin-block: -0.2em;
+}
+/* Before a name that may take two lines: on its first, held to its first
+   letter, no taller than the line. */
+:root[data-ui="poster"] .rank-held {
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .rank-held > .rank-badge {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin: -2px 4px -2px 1px;
+  vertical-align: -3px;
+}

@@ -127,8 +127,6 @@
   border: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   /* Ink: what it holds inherits this, its screen reader's "coins" too
      (on the light field). The number sets its own gold. */
   color: var(--ink);
@@ -191,8 +189,6 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--bare-ink);
 }
 :root[data-ui="poster"]
@@ -238,6 +234,11 @@
 :root[data-ui="poster"]:lang(ja) .hub-scenes > button,
 :root[data-ui="poster"]:lang(ko) .hub-scenes > button {
   letter-spacing: 0;
+}
+:root[data-ui="poster"] .hub-scenes.is-tight > button {
+  /* Narrow tabs (beside Golden Hour's tag and the balance's "+"): PLAZA and
+     three kana keep clear of the tab's ends. */
+  font-size: calc(12px * var(--text-scale, 1));
 }
 :root[data-ui="poster"] .hub-scenes > button[aria-pressed="true"] {
   background: var(--el);
@@ -475,6 +476,16 @@
   border-radius: 0;
   box-shadow: none;
 }
+:root[data-ui="poster"] .lobby-rank-chip .rank-badge {
+  width: 16px;
+  height: 16px;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .lobby-rank-chip .rank-badge {
+    width: 14px;
+    height: 14px;
+  }
+}
 /* The arrows either side of the fighter's name: bare chevrons on the
    field (docs/ui-themes.md, "Bare icons"), drawn (--bare-chevron) in the
    button's 44 px box (32 px on a short phone, with phone-fit.css's hit
@@ -486,8 +497,6 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--bare-ink);
   font-size: 0;
   filter: var(--bare-icon-edge);

@@ -13,6 +13,7 @@
  * so what is drawn keeps its size and place.
  */
 import type Phaser from "phaser";
+import { setResolution } from "./rig-textures";
 
 /** What Phaser's canvas renderer draws a texture from (TextureSource). */
 export interface DrawnSource {
@@ -64,11 +65,12 @@ const copies = new WeakSet<object>();
 function drawFrom(texture: Phaser.Textures.Texture, p: FullPicture) {
   const source = texture.source[0] as unknown as DrawnSource;
   const old = source.image;
-  source.resolution *= p.width / source.width;
+  const resolution = (source.resolution * p.width) / source.width;
   source.image = p.image;
   source.width = p.width;
   source.height = p.height;
   texture.get().setSize(p.width, p.height);
+  setResolution(texture, resolution);
   if (copies.has(old)) {
     const copy = old as HTMLCanvasElement;
     copy.width = copy.height = 0;

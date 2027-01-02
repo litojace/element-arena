@@ -661,6 +661,9 @@ softly past the tail's end. You say two things:
   balcony's rim, as a few points along it, and the height of its front edge.
   Shadows are cut there, but not those of who stands past it, on the sand. The cut
   goes along with a figure that walks, so nobody walks up to such an end.
+  (Still open: the cut is worked out for a page 2.5 times as wide as it is
+  tall, `PAGE_SHAPE`, and on a long phone it is 3. Who stands beside such an
+  end: look at their shadow at 852×393 too.)
 - **What a figure is on,** `on: "the bench"`: it is flatter and smaller
   then, so nothing hangs over the thing's front. It is as wide as the body near the
   ground, so set the figure on the thing's top, not in front of it, and give
@@ -668,6 +671,15 @@ softly past the tail's end. You say two things:
   `onDeep` where it is as deep as a floor (a crate's lid, grass far off):
   a bench's narrow strip is hidden behind a round body. That shadow comes
   nearer to us, so stand the figure back from the thing's front edge.
+  Both its feet go on that top, with some of it behind the far one: on its
+  back edge it looks as if it hovered. Note the top's two edges, once: in the
+  backdrop's list of things (`tops`, backdrops/backdrop.ts; a stair has one a
+  tread), or, for a prop (a rock, a log), down its picture in `PROP_TOPS`
+  (tops.ts). The shadow ends at the back edge, and the visual tests measure
+  both soles against the two (tests/visual/comic-feet.ts). Too thin a top for
+  two feet is painted deeper; the figure isn't set lower, over its front.
+  No test measures who is on a thing that has no top noted (a chair, a boat,
+  a hammock): look at those at 3x.
 
 The widths, and how far a tail lies out, are read from the painted figure: a
 new skin or a new body needs nothing here.
@@ -997,6 +1009,39 @@ LEAD left this as it is (23 Dec): the owner's phone, tried before story mode
 is turned on, decides whether it matters. If it does, start with the
 villagers: when a comic closes, let go of the pets it painted, except those
 the Lobby or the Plaza shows. A real phone and Safari have not been measured.
+
+## What a comic holds while it is open
+
+A phone lets a page go that takes too much memory. On a phone with a sharp
+screen (852 × 393 at 3×) the finale's reveal held 650 MB of pictures, its
+evening 566 and the premiere about 460, the Lobby's 35 among them (2 Jan
+2027). They hold about 300 each now:
+
+- **A still or a prop is held once** (`pictures-to-place.ts`). The first page
+  that shows it takes the picture itself, every later one a copy. A copy has
+  pixels on the page being read and the two beside it, and while its bubbles
+  are placed round it (`ComicStage.lend`). Those further off go once a page
+  has been read for half a second: never in the turn itself, which it held up.
+- **A champion's parts shrink once they are done with** (`cast/parts-held.ts`,
+  `cast/parts-room.ts`). Stills need them whole; the panels, which draw them
+  smaller, need less. Over 140 MB with the stills painted so far, the parts
+  painted from again last keep only what their biggest panel draws.
+  A panel that grows (an iPad turned, a window made wider) shows its stills
+  for the moment its cast is painted finer (`is-sharpening`).
+- **The sheets parts are cut from are let go** (`animation/rig-raster.ts`).
+- **The film lets go of the scenes behind it** (`ComicStage.doneWith`).
+
+"You" in the heaviest Mythical (Tidefin's Moontide, last stage) is more: 399 MB
+at most for the film, 560 before; 353 and 627 for the reveal.
+
+The stills are what they were. A live figure is too, to the pixel, unless its
+champion has a close-up in the same comic that needs over half of its parts'
+size: its smaller panels then draw from parts shrunk once already, and edges
+differ by a shade nobody sees at 3×. Keeping those parts whole costs 137 MB in
+the film and 73 in the reveal.
+
+`tests/visual/story-comic-memory.spec.ts` counts every canvas and bitmap of
+the page (`pictures-held.ts`) while the three are made and read.
 
 ## The buttons, and Skip that is held
 

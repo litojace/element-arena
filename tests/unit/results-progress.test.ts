@@ -169,7 +169,7 @@ describe("medals", () => {
   });
   it("a step up, a new tier with its coins, the first rank, the shield", () => {
     expect(rank({ rating: 1142, rank: "Flare II" })).toMatchObject([
-      { title: "Flare II!", mark: { text: "II" } },
+      { title: "Flare II!", mark: { rank: "Flare II" } },
     ]);
     expect(rank({ previousRank: "Spark I" })).toMatchObject([
       { title: "Flare III!", note: "[coins]+150 coins[/coins]", inCoins: true },

@@ -22,6 +22,7 @@ import {
   bubbleProblemsAtOtherWidths,
 } from "./comic-bubble-widths";
 import { feetProblems } from "./comic-feet";
+import { pictureProblems } from "./comic-pictures";
 
 export type Size = {
   width: number;
@@ -626,6 +627,7 @@ async function restingShadows(page: Page) {
 
 /** All that is wrong with the page as shown, its words' marks apart. */
 export const pageProblems = async (page: Page, size: Size) => [
+  ...(await pictureProblems(page)),
   ...(await comicProblems(page, size.inset)),
   ...(await bubblePlaceProblems(page)),
   ...(await restingShadows(page)),

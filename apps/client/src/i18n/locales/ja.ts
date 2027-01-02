@@ -31,6 +31,7 @@ import storyintro from "../areas/storyintro/ja";
 import storynotes from "../areas/storynotes/ja";
 import training from "../areas/training/ja";
 import weekly from "../areas/weekly/ja";
+import rankings from "../areas/rankings/ja";
 import storyquips from "../areas/storyquips/ja";
 import storystickers from "../areas/storystickers/ja";
 
@@ -62,6 +63,7 @@ const lines: Messages = {
   ...storynotes,
   ...training,
   ...weekly,
+  ...rankings,
   ...storyquips,
   ...storystickers,
 };
