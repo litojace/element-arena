@@ -22,7 +22,6 @@ let panel: HTMLElement | undefined;
 let reveal: ReturnType<typeof setTimeout> | undefined;
 let currentStatus: StartupStatus = "connecting";
 let progressTimer: ReturnType<typeof setInterval> | undefined;
-let dismiss: ReturnType<typeof setTimeout> | undefined;
 let activeMs = 0;
 let lastTick = performance.now();
 /**
@@ -183,29 +182,14 @@ function showStatus(status: StartupStatus) {
   )
     activeMs = 0;
   currentStatus = status;
-  clearTimeout(dismiss);
-  dismiss = undefined;
   if (status === "ready") {
     clearTimeout(reveal);
     reveal = undefined;
     syncProgressTimer();
     // Held for startup: the game's own steps continue on the same bar.
     if (held) return renderStatus();
-    if (panel) {
-      panel.dataset.status = status;
-      setStatusText(
-        panel.querySelector("p")!,
-        t("front.curtain.connected"),
-        true,
-      );
-      updateProgress();
-      // Let the fill reach the end before revealing the already-ready game.
-      dismiss = setTimeout(() => {
-        panel?.remove();
-        panel = undefined;
-        dismiss = undefined;
-      }, 500);
-    }
+    // Let go before the server answered (signed out, on a slow server).
+    if (panel) liftPanel(panel, t("front.curtain.connected"));
     return;
   }
   // Warm servers should enter directly, without a flash of a loading screen.
@@ -346,10 +330,14 @@ export function releaseStartupCurtain(now = false) {
   }
   held = undefined;
   if (currentStatus !== "ready" || !panel) return void syncProgressTimer();
-  const leavingPanel = panel;
-  panel.dataset.status = "ready";
-  panel.removeAttribute("aria-busy");
-  setStatusText(panel.querySelector("p")!, t("front.curtain.entering"), true);
+  liftPanel(panel, t("front.curtain.entering"));
+}
+
+/** Fill the bar under `message`, then fade the panel out over the game. */
+function liftPanel(leavingPanel: HTMLElement, message: string) {
+  leavingPanel.dataset.status = "ready";
+  leavingPanel.removeAttribute("aria-busy");
+  setStatusText(leavingPanel.querySelector("p")!, message, true);
   updateProgress();
   syncProgressTimer();
   // A later wait for the server (after an hour asleep, say) gets a panel

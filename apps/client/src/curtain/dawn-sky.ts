@@ -13,14 +13,14 @@ import { syncUiEffects } from "../ui/ui-effects";
 
 /** index.html's own (none on a page without the boot screen). */
 let bootSky: HTMLElement | undefined;
-/** Settles once its pictures are in; false if one is missing. */
-let pictures: Promise<boolean> | undefined;
-/** When they began to fade in, on the page's clock. */
+/** When its pictures began to fade in, on the page's clock. */
 let shownAt: number | undefined;
 
 /**
  * As the page starts (boot.ts): fade index.html's pictures in over its colors
- * once all three are there. A missing one leaves the colors alone.
+ * once all three are there. A missing one leaves the colors alone. (They are
+ * lazy there: fetched once the page has its first layout, they never hold up
+ * the styles its first paint waits for, nor load under a painting.)
  */
 export function openDawnSky() {
   const sky = document.querySelector<HTMLElement>("#app-boot .dawn-sky");
@@ -28,15 +28,6 @@ export function openDawnSky() {
   // (At Low graphics the airship's sky is still, and so is this one.)
   syncUiEffects();
   bootSky = sky.cloneNode(true) as HTMLElement;
-  pictures = Promise.all(
-    Array.from(sky.querySelectorAll("img"), pictureReady),
-  ).then(
-    () => true,
-    () => {
-      console.warn("dawn-sky: a picture did not load; its colors stay alone");
-      return false;
-    },
-  );
   void show(sky);
 }
 
@@ -47,6 +38,7 @@ export function raiseDawnSky(panel: HTMLElement) {
   // Drawn with the panel's first frame, not a moment after it.
   sky.querySelectorAll("img").forEach((image) => {
     image.decoding = "sync";
+    image.loading = "eager";
   });
   panel.prepend(sky);
   void show(sky);
@@ -55,7 +47,12 @@ export function raiseDawnSky(panel: HTMLElement) {
 async function show(sky: HTMLElement) {
   // Already in: no wait, so that the copy is never seen without them.
   if (shownAt === undefined) {
-    if (!(await pictures)) return;
+    try {
+      await Promise.all(Array.from(sky.querySelectorAll("img"), pictureReady));
+    } catch {
+      console.warn("dawn-sky: a picture did not load; its colors stay alone");
+      return;
+    }
     shownAt ??= now();
   }
   sky.classList.add("is-in");

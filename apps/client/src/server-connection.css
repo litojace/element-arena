@@ -297,7 +297,7 @@
     [data-status="failed"],
     [data-status="offline"]
   )::after {
-  content: none;
+  opacity: 0.45;
 }
 .server-startup:not(.has-art):is(
     [data-status="failed"],

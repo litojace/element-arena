@@ -319,8 +319,9 @@
           max(28px, env(safe-area-inset-left));
         color: #0d0d0f;
       }
+      /* A lighter shade: the words stand above it, in ink. */
       #app-boot.is-failed::after {
-        display: none;
+        opacity: 0.45;
       }
       #app-boot.is-failed .dawn-air {
         opacity: 1;
@@ -519,17 +520,20 @@
           <img
             class="dawn-heavens"
             src="/src/welcome-deck/painted/sky.webp"
+            loading="lazy"
             alt=""
             draggable="false"
           />
           <div class="dawn-sea">
             <img
               src="/src/welcome-deck/painted/sea.webp"
+              loading="lazy"
               alt=""
               draggable="false"
             />
             <img
               src="/src/welcome-deck/painted/sea.webp"
+              loading="lazy"
               alt=""
               draggable="false"
             />
@@ -537,11 +541,13 @@
           <div class="dawn-clouds">
             <img
               src="/src/welcome-deck/painted/clouds.webp"
+              loading="lazy"
               alt=""
               draggable="false"
             />
             <img
               src="/src/welcome-deck/painted/clouds.webp"
+              loading="lazy"
               alt=""
               draggable="false"
             />
