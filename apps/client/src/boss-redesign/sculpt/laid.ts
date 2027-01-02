@@ -3,6 +3,7 @@
 // screen. What Blender renders (scripts/boss-redesign/face-blender), point by
 // point, so a place never has to be read off a render and typed in.
 import type { Bend } from "../kit/bent";
+import type { Ctx } from "../kit/brush";
 import { add, DEG, vec, type Pt, type Vec, type View } from "../kit/view";
 import { outOf, type Field } from "./field";
 
@@ -104,6 +105,11 @@ export function lieOn(
     down: { x: (b.x - t.x) / (2 * h), y: (b.y - t.y) / (2 * h) },
   };
 }
+/** From here on, draw about the origin as it is from the front: it shows as it lies. */
+export const layOn = (ctx: Ctx, { x, y, across, down }: Lying) =>
+  ctx.transform(across.x, across.y, down.x, down.y, x, y);
+/** A feature with less than this of its width in sight is round the corner. */
+export const SLIVER = 0.2;
 /**
  * Bends a drawing made about `middle` of the front as the body turns it. What
  * would go round behind the outline stays on it.

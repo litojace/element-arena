@@ -3,6 +3,7 @@
 import type { Placed } from "../kit/on-skin";
 import { vec, type Vec } from "../kit/view";
 import { outOf } from "../sculpt/field";
+import { laidOn } from "../sculpt/laid";
 import { HEAD_VIEWS } from "./measures";
 import { skull } from "./ram";
 import { RAID } from "./palette";
@@ -11,6 +12,9 @@ const SKIN = skull(RAID).field,
   /** Clear in front of it, and as far back as a face goes. */
   FRONT = 70,
   EDGE = 8;
+
+/** Where a place of its front picture shows in each view of its face. */
+export const onFace = laidOn({ skin: SKIN, views: HEAD_VIEWS.slice(0, 3) });
 
 /** The skin straight behind a place on its face (x its left, y up). */
 function skinAt(x: number, y: number): { p: Vec; n: Vec } {

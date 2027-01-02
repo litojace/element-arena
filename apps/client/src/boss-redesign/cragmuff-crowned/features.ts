@@ -14,10 +14,11 @@ import {
 } from "../kit/eye";
 import { drawMouth, type MouthColors } from "../kit/mouth";
 import type { Pt } from "../kit/view";
-import { paintBrow, type Lift } from "./brows";
+import { paintBrow, type Round } from "./brows";
 import { paintClosedMouth } from "./closed-mouth";
 import type { EyeSet, RamMouth } from "./moods";
-import { onSkull } from "./on-skull";
+import { layOn, lieOn, SLIVER, type Lying } from "../sculpt/laid";
+import { onFace, onSkull } from "./on-skull";
 import type { Stuff } from "./palette";
 
 const EYE = { x: 22.5, y: 0.5, w: 17, h: 15.5, iris: 13.2 },
@@ -28,40 +29,39 @@ const EYE = { x: 22.5, y: 0.5, w: 17, h: 15.5, iris: 13.2 },
   CHEEK = { x: 33, y: -17 },
   FINE = 0.9,
   FINE_MOUTH = 0.85,
-  /** Turned three-quarters: how much of the far brow is on his face. */
-  FAR_BROW = 0.56,
-  /** From the side its eye sits this much further back, clear of its nose. */
-  SIDE_BACK = 4,
-  /** Three-quarters round, his far eye and cheek close up sooner than the near
-   *  ones (scripts/boss-redesign/face-blender): of an eye's width, and how far
-   *  in from the skin's own place, so nothing of them leaves his head. */
-  FAR = { eye: 0.88, eyeIn: 1.6, cheek: 0.55, cheekIn: 5 };
+  /** Its nose, half its size. */
+  SNOUT = { w: 8.4, h: 4.6 };
 type Side = 1 | -1;
+type Size = { w: number; h: number };
 
-const isFar = (view: number, side: Side) => view === 1 && side === 1;
-/** The eyes a view shows, the far one first. */
-export function eyesIn(view: number): (Eye & { side: Side })[] {
-  return ([1, -1] as const)
-    .map((side) => ({
-      side,
-      on: onSkull(view, (EYE.x + (view === 2 ? SIDE_BACK : 0)) * side, EYE.y),
-    }))
-    .filter(({ on }) => on.facing > 0.2)
-    .map(({ side, on }) => {
-      const far = isFar(view, side);
-      return {
-        side,
-        at: { x: on.x - (far ? FAR.eyeIn : 0), y: on.y },
-        w: EYE.w * (0.25 + 0.75 * on.wide) * (far ? FAR.eye : 1),
-        h: EYE.h,
-        out: side,
-        iris: EYE.iris,
-        fine: FINE,
-        // The far one's lash is round the corner.
-        lashes: far ? [] : [[0, 0.3, -0.24, 1.8]],
-      };
-    });
+/** Where a feature of the front lies in a view, `w` and `h` half its size. */
+const lies = (view: number, x: number, y: number, size: Size): Lying =>
+  lieOn(onFace, view, onSkull(0, x, y), size);
+/** An eye from the front, about its own middle. */
+const frontEye = (side: Side, far: boolean): Eye => ({
+  at: { x: 0, y: 0 },
+  w: EYE.w * (0.25 + 0.75 * onSkull(0, EYE.x * side, EYE.y).wide),
+  h: EYE.h,
+  out: side,
+  iris: EYE.iris,
+  fine: FINE,
+  // The far one's lash is round the corner.
+  lashes: far ? [] : [[0, 0.3, -0.24, 1.8]],
+});
+export interface RamEye {
+  side: Side;
+  /** As it is from the front, and how that lies on the head now. */
+  eye: Eye;
+  on: Lying;
 }
+/** The eyes a view shows, the far one first. */
+export const eyesIn = (view: number): RamEye[] =>
+  ([1, -1] as const)
+    .map((side) => {
+      const eye = frontEye(side, view > 0 && side === 1);
+      return { side, eye, on: lies(view, EYE.x * side, EYE.y, eye) };
+    })
+    .filter(({ on }) => on.across.x > SLIVER);
 const eyeColors = (m: Stuff): EyeColors => ({
   skin: m.face,
   iris: m.iris,
@@ -73,51 +73,39 @@ const eyeColors = (m: Stuff): EyeColors => ({
 /** Red with the cold, or with temper: how `red`. */
 function cheeks(ctx: Ctx, view: number, red: number, m: Stuff) {
   for (const side of [-1, 1] as const) {
-    const { x, y, wide, facing } = onSkull(view, CHEEK.x * side, CHEEK.y);
-    if (facing < 0.1) continue;
-    const far = isFar(view, side);
-    wash(
-      ctx,
-      x - (far ? FAR.cheekIn : 0),
-      y,
-      (5 + 11 * wide) * (far ? FAR.cheek : 1),
-      11,
-      alpha(m.blush, red),
-      alpha(m.blush, 0),
-    );
-    // The light on the near one.
-    if (side < 0 || view === 0)
-      for (const [u, v] of [
-        [-4, -3],
-        [0.5, -4],
-        [5, -3],
-      ])
-        line(
-          ctx,
-          through([
-            { x: x + u, y: y + v },
-            { x: x + u - 1.6, y: y + v + 3.4 },
-          ]),
-          alpha(m.face[5], 0.75),
-          1.1,
-        );
+    const size = {
+        w: 5 + 11 * onSkull(0, CHEEK.x * side, CHEEK.y).wide,
+        h: 11,
+      },
+      on = lies(view, CHEEK.x * side, CHEEK.y, size);
+    if (on.across.x < SLIVER) continue;
+    ctx.save();
+    layOn(ctx, on);
+    wash(ctx, 0, 0, size.w, size.h, alpha(m.blush, red), alpha(m.blush, 0));
+    // The light on it.
+    for (const [x, y] of [
+      [-4, -3],
+      [0.5, -4],
+      [5, -3],
+    ])
+      line(
+        ctx,
+        through([
+          { x, y },
+          { x: x - 1.6, y: y + 3.4 },
+        ]),
+        alpha(m.face[5], 0.75),
+        1.1,
+      );
+    ctx.restore();
   }
 }
-/** How much of an eye's brow a view shows. */
-export const browReach = (view: number, side: Side) =>
-  isFar(view, side) ? FAR_BROW : 1;
-/** From the side a brow lies along his temple: longer, flatter, and clear of
- *  his profile. */
-const SIDE_BROW = { long: 1.3, back: 4.5, lower: 8 };
-/** The eye a brow is drawn to, and how it is lifted there. */
-function browOn(view: number, eye: Eye, [nose, outer]: Lift): [Eye, Lift] {
-  if (view !== 2) return [eye, [nose, outer]];
-  const { long, back, lower } = SIDE_BROW;
-  return [
-    { ...eye, w: eye.w * long, at: { x: eye.at.x - back, y: eye.at.y } },
-    [nose, outer - lower],
-  ];
-}
+/** Where a place beside an eye's middle goes, for what lies round the head there. */
+export const roundHead = (view: number, side: Side): Round | undefined => {
+  if (!view) return undefined;
+  const { x, y } = onSkull(0, EYE.x * side, EYE.y);
+  return (by) => onFace(view, { x: x + by.x, y: y + by.y });
+};
 /** `aside`: how far its eyes look across the screen and down, of their size. */
 export function paintEyes(
   ctx: Ctx,
@@ -129,7 +117,9 @@ export function paintEyes(
   const colors = eyeColors(m),
     eyes = eyesIn(view);
   cheeks(ctx, view, red ?? 0.55, m);
-  for (const eye of eyes) {
+  for (const { side, eye, on } of eyes) {
+    ctx.save();
+    layOn(ctx, on);
     if (look === "closed") closedEye(ctx, eye, colors);
     else if (look === "dizzy") dizzyEye(ctx, eye, colors);
     else if (look === "hurt") squeezedEye(ctx, eye, colors.dark, 3);
@@ -144,18 +134,19 @@ export function paintEyes(
         },
         colors,
       );
-    const [at, lift] = browOn(view, eye, brows[eye.side === -1 ? 0 : 1]);
-    paintBrow(ctx, at, lift, browReach(view, eye.side), m);
+    ctx.restore();
+    const round = roundHead(view, side),
+      lift = brows[side === -1 ? 0 : 1];
+    if (round) paintBrow(ctx, eye, lift, m, round);
+    else paintBrow(ctx, { ...eye, at: on }, lift, m);
   }
 }
 
 /** Painted on the head itself: it never changes. */
 export function paintNose(ctx: Ctx, view: number, m: Stuff) {
-  const { x, y, wide, facing } = onSkull(view, 0, NOSE);
-  if (facing < 0.05) return;
+  if (onSkull(view, 0, NOSE).facing < 0.05) return;
   ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(0.3 + 0.7 * wide, 1);
+  layOn(ctx, lies(view, 0, NOSE, SNOUT));
   const nose = new Path2D();
   nose.moveTo(0, 4.6);
   nose.bezierCurveTo(-3.4, 3.8, -9.6, 0.8, -8.4, -2.4);
@@ -169,11 +160,9 @@ export function paintNose(ctx: Ctx, view: number, m: Stuff) {
   dot(ctx, 4.6, 0.6, 1.5, 0.95, "#5a231d", -0.45);
   ctx.restore();
 }
-/** From the side its mouth is on the near cheek: at the muzzle's tip it would be edge-on. */
-const cheekward = (view: number) => (view === 2 ? -8.5 : 0);
 /** Its lip's place `up` off its own line at u, −1 to 1. */
 export const onLip = (view: number) => (u: number, up: number) =>
-  onSkull(view, u * MOUTH.half + cheekward(view), MOUTH.y + up);
+  onSkull(view, u * MOUTH.half, MOUTH.y + up);
 /** From the nose down to the lip. */
 function cleft(ctx: Ctx, view: number, down: number, m: Stuff) {
   const a = onSkull(view, 0, CLEFT),
@@ -218,20 +207,19 @@ export function paintStoryMouth(
   mouth: StoryMouth,
   m: Stuff,
 ) {
-  const lip = onLip(view),
-    middle = lip(0, -3),
-    // Turned away, its far half is shorter: its middle is nearer to us.
-    near = lip(-0.35 * (1 - middle.wide), -3),
-    { d, filled } = storyMouthPath(mouth, {
-      x: near.x,
-      y: near.y,
-      half: MOUTH.half * 0.8 * (0.35 + 0.65 * middle.wide),
+  const { d, filled } = storyMouthPath(mouth, {
+      x: 0,
+      y: 0,
+      half: MOUTH.half * 0.8,
     }),
     mark = new Path2D(d);
   cleft(ctx, view, 0, m);
+  ctx.save();
+  layOn(ctx, lies(view, 0, MOUTH.y - 3, { w: MOUTH.half * 0.8, h: 3 }));
   if (filled) {
     ctx.fillStyle = alpha("#5a1f1c", 1);
     ctx.fill(mark);
   }
   line(ctx, mark, m.ink, 2.2);
+  ctx.restore();
 }

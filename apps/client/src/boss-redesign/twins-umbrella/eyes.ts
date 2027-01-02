@@ -12,7 +12,7 @@ import {
   type Look,
 } from "../kit/eye";
 import { DEG, type Pt } from "../kit/view";
-import { laidOn, lieOn, type Lying, type OnFront } from "../sculpt/laid";
+import { laidOn, layOn, lieOn, type Lying, type OnFront } from "../sculpt/laid";
 import { stroke } from "../sculpt/marks";
 import type { Pre } from "../twins/shape";
 import {
@@ -160,7 +160,7 @@ export function paintEye(
       0.25,
     );
   ctx.save();
-  ctx.transform(on.across.x, on.across.y, on.down.x, on.down.y, on.x, on.y);
+  layOn(ctx, on);
   if (look === "closed") shutEye(ctx, it, pen);
   else if (look === "dizzy")
     dizzyEye(ctx, { ...it, w: w * 0.86, h: h * 0.84 }, colors);

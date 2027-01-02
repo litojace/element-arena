@@ -45,37 +45,45 @@ const BROW: Tuft[] = [
 /** How high its end by the nose and its outer end are over their place on the lid. */
 export type Lift = [nose: number, outer: number];
 const STEPS = 22;
-/** The middle of a tuft and how thick it is, from its root to its tip.
- *  `reach`: how much of its length shows before the face turns away. */
+/** Where a place beside the eye shows round the head, and how squarely. */
+export type Round = (by: Pt) => Pt & { facing: number };
+/** Hair this square to us or less is going round the head's edge. */
+const EDGE = 0.16;
+/** The middle of a tuft and how thick it is, from its root to its tip: as from
+ *  the front, or `round` the head as far as we see it. */
 function spineOf(
   { at, w, h, out }: Eye,
   { from, bend, to, thick }: Tuft,
   [nose, outer]: Lift,
-  reach: number,
+  round?: Round,
 ) {
   const raised = (x: number) => nose + (outer - nose) * clamp((x + 1) / 2.2),
     mix = (a: number, b: number, c: number, t: number) =>
-      a * (1 - t) ** 2 + 2 * b * t * (1 - t) + c * t * t;
-  return Array.from({ length: STEPS + 1 }, (_, i) => {
-    const t = i / STEPS,
-      x = mix(from.x, bend.x, to.x, t * reach);
-    return {
-      x: at.x + x * w * out,
-      y: at.y - mix(from.y, bend.y, to.y, t * reach) * h - raised(x),
-      r: mix(thick[0], thick[1] * 1.3, thick[2], t) * h,
-    };
+      a * (1 - t) ** 2 + 2 * b * t * (1 - t) + c * t * t,
+    flat = (t: number): Pt => {
+      const x = mix(from.x, bend.x, to.x, t);
+      return {
+        x: at.x + x * w * out,
+        y: at.y - mix(from.y, bend.y, to.y, t) * h - raised(x),
+      };
+    },
+    steps = Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS),
+    gone = round ? steps.findIndex((t) => round(flat(t)).facing < EDGE) : -1,
+    reach = gone < 0 ? 1 : steps[Math.max(0, gone - 1)];
+  return steps.map((t) => {
+    const { x, y } = round ? round(flat(t * reach)) : flat(t);
+    return { x, y, r: mix(thick[0], thick[1] * 1.3, thick[2], t) * h };
   });
 }
-/** How far across the screen, to the eye's outer side, a brow goes. */
-export const browEnds = (eye: Eye, reach: number) =>
-  eye.out *
+/** How far across the screen to our right a brow goes. */
+export const browEnds = (eye: Eye, round?: Round) =>
   Math.max(
     ...BROW.flatMap((tuft) =>
-      spineOf(eye, tuft, [0, 0], reach).map(({ x }) => x * eye.out),
+      spineOf(eye, tuft, [0, 0], round).map(({ x }) => x),
     ),
   );
-function tuftShape(eye: Eye, tuft: Tuft, lift: Lift, reach: number) {
-  const spine = spineOf(eye, tuft, lift, reach),
+function tuftShape(eye: Eye, tuft: Tuft, lift: Lift, round?: Round) {
+  const spine = spineOf(eye, tuft, lift, round),
     edge = (side: 1 | -1) =>
       spine.map(({ x, y, r }, i) => {
         const a = spine[Math.max(0, i - 1)],
@@ -105,10 +113,10 @@ export function paintBrow(
   ctx: Ctx,
   eye: Eye,
   lift: Lift,
-  reach: number,
   m: Stuff,
+  round?: Round,
 ) {
-  const tufts = BROW.map((tuft) => tuftShape(eye, tuft, lift, reach));
+  const tufts = BROW.map((tuft) => tuftShape(eye, tuft, lift, round));
   ctx.lineJoin = "round";
   for (const { shape } of tufts) line(ctx, shape, m.line, 3.4);
   for (const { shape, spine } of tufts) {

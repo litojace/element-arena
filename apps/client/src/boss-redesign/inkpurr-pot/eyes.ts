@@ -13,7 +13,7 @@ import {
 import { alpha } from "../kit/color";
 import { VIEWS, vec, type Pt } from "../kit/view";
 import type { Expression } from "../inkpurr/face";
-import { laidOn, lieOn, type Lying } from "../sculpt/laid";
+import { laidOn, layOn, lieOn, SLIVER, type Lying } from "../sculpt/laid";
 import { LINE } from "./palette";
 import { TRUNK } from "./solids";
 
@@ -241,9 +241,6 @@ export const onInk = laidOn({
   slid: INK_SLID,
   axis: 12,
 });
-/** Under this share of its width an eye is a sliver, and not drawn. */
-const SLIVER = 0.2;
-
 export interface InkEye extends Lying {
   /** −1 the one on our left, 1 on our right. */
   side: number;
@@ -278,7 +275,7 @@ export function paintEyes(ctx: Ctx, view: number, expression: Expression) {
   for (const { side, x, y, across, down } of eyesAt(view)) {
     paintBlush(ctx, view, side);
     ctx.save();
-    ctx.transform(across.x, across.y, down.x, down.y, x, y);
+    layOn(ctx, { x, y, across, down });
     const at = { x: 0, y: 0 },
       { w, h } = SIZE_OF,
       open = LOOKS[expression];

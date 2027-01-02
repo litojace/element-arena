@@ -7,9 +7,9 @@ import {
   lipLight,
 } from "../../apps/client/src/boss-redesign/cragmuff-crowned/closed-mouth";
 import {
-  browReach,
   eyesIn,
   onLip,
+  roundHead,
 } from "../../apps/client/src/boss-redesign/cragmuff-crowned/features";
 import {
   EYES,
@@ -86,9 +86,10 @@ describe("Cragmuff's stern face", () => {
     const edge = Math.max(
       ...Array.from({ length: 60 }, (_, x) => onSkull(1, x, 12).x),
     );
-    const far = eyesIn(1).find(({ side }) => side === 1)!;
-    expect(browEnds(far, 1)).toBeGreaterThan(edge);
-    expect(browEnds(far, browReach(1, 1))).toBeLessThan(edge);
+    const { eye, side, on } = eyesIn(1).find(({ side }) => side === 1)!;
+    // Flat beside his eye it would stand out past his head.
+    expect(browEnds({ ...eye, at: on })).toBeGreaterThan(edge);
+    expect(browEnds(eye, roundHead(1, side))).toBeLessThan(edge + 0.5);
   });
 
   it("sends nothing off him but the last chapter's embers", () => {

@@ -5,7 +5,8 @@ import { alpha } from "../kit/color";
 import { closedEye, dizzyEye, squeezedEye, type Eye } from "../kit/eye";
 import type { Pt } from "../kit/view";
 import { EYES, EYE_INK, LINE } from "./palette";
-import { EYEBALL, type Side } from "./solids";
+import { layOn, lieOn, type Lying } from "../sculpt/laid";
+import { onBall, type Side } from "./solids";
 
 interface Look {
   /** How far the lid has come down: 0 open, 1 shut. */
@@ -35,49 +36,41 @@ export type EyeLook = (typeof EYE_LOOKS)[number];
 
 const W = 14.5,
   H = 14.5;
-/**
- * How far round its ball an eye has turned from us, by view and side: both look
- * one way, and in profile both are still seen, a little turned to us
- * (scripts/boss-redesign/face-blender).
- */
-const TURNED: Partial<Record<Side, number>>[] = [
-  { 1: 0, [-1]: 0 },
-  { 1: 31, [-1]: 27 },
-  { 1: 57, [-1]: 50 },
-];
-/** Shut, how much higher it is drawn by view: clear of its glasses, which from
- *  the side would leave only its lashes to see. */
-const SHUT_UP = [0, 0, 8];
-const DEG = Math.PI / 180;
+export interface SnailEye {
+  /** As it is from the front, and how that lies on its ball now. */
+  eye: Eye;
+  on: Lying;
+}
 /** An eye on its ball, where the view shows one. */
-export function eyeOn(view: number, side: Side): Eye | undefined {
-  const turned = TURNED[view]?.[side];
-  if (turned === undefined) return undefined;
-  const a = turned * DEG;
+export function eyeOn(view: number, side: Side): SnailEye | undefined {
+  if (view > 2) return undefined;
+  const at = { x: 0, y: 0 };
   return {
-    at: { x: Math.sin(a) * Math.sqrt(EYEBALL.x ** 2 - W * W), y: 1 },
-    w: W * Math.cos(a),
-    h: H,
-    out: side,
-    fine: 0.8,
-    bare: true,
-    // From the side the far one's lashes are round the corner.
-    lashes: view === 2 && side === 1 ? [] : undefined,
+    eye: {
+      at,
+      w: W,
+      h: H,
+      out: side,
+      fine: 0.8,
+      bare: true,
+      // The far one's lashes are round the edge.
+      lashes: view && side === 1 ? [] : undefined,
+    },
+    on: lieOn(onBall, view, { x: 0, y: 1 }, { w: W, h: H }),
   };
 }
 
 export function paintEye(ctx: Ctx, view: number, side: Side, name: EyeLook) {
-  const eye = eyeOn(view, side);
-  if (!eye) return;
-  if (name === "closed")
-    closedEye(
-      ctx,
-      { ...eye, at: { x: eye.at.x, y: eye.at.y - SHUT_UP[view] } },
-      EYE_INK,
-    );
+  const placed = eyeOn(view, side);
+  if (!placed) return;
+  const { eye, on } = placed;
+  ctx.save();
+  layOn(ctx, on);
+  if (name === "closed") closedEye(ctx, eye, EYE_INK);
   else if (name === "dizzy") dizzyEye(ctx, eye, EYE_INK);
   else if (name === "hurt") squeezedEye(ctx, eye, LINE, 3.2);
   else openEye(ctx, eye, LOOKS[name]);
+  ctx.restore();
 }
 function openEye(
   ctx: Ctx,

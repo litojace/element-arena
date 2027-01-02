@@ -14,7 +14,10 @@ import { paintMuzzle } from "../../../apps/client/src/boss-redesign/inkpurr-pot/
 import { TRUNK } from "../../../apps/client/src/boss-redesign/inkpurr-pot/solids";
 import * as Lantern from "../../../apps/client/src/boss-redesign/lumiwick-balloon/eyes";
 import { paintMouth as lanternMouth } from "../../../apps/client/src/boss-redesign/lumiwick-balloon/mouth";
-import { balloonIn } from "../../../apps/client/src/boss-redesign/lumiwick-balloon/shape";
+import {
+  balloonIn,
+  SLID as balloonSlid,
+} from "../../../apps/client/src/boss-redesign/lumiwick-balloon/shape";
 import { eyeIn } from "../../../apps/client/src/boss-redesign/prismell-disco/build";
 import { paintEye as snailEye } from "../../../apps/client/src/boss-redesign/prismell-disco/eyes";
 import { paintMouth as snailMouth } from "../../../apps/client/src/boss-redesign/prismell-disco/mouth";
@@ -66,6 +69,9 @@ interface HeadForm {
   views: Turned[];
   /** How far ahead the upright line lies that its face slides round. */
   axis?: number;
+  /** Each eye is on a ball of its own, this far to either side and ahead: above
+   *  this height a face slides round those instead. */
+  balls?: { apart: number; ahead: number; above: number };
   /** What is on it, in a view's own units on screen. */
   eyes(ctx: Ctx, view: number): void;
   mouth(ctx: Ctx, view: number): void;
@@ -90,6 +96,9 @@ const slidRound = (turns: [yaw: number, slid?: number][]): Turned[] =>
     tilt: PITCH,
     slid,
   }));
+/** The same, its face slid round it. */
+const slidBy = (turns: Turned[], slid: number[]): Turned[] =>
+  turns.map((turn, v) => ({ ...turn, slid: slid[v] }));
 /** Held up in profile, as `headViews(…, "up")` does. */
 const heldUp = (yaws: number[]): Turned[] => [
   ...bowed(yaws.slice(0, 2)),
@@ -176,7 +185,8 @@ export const HEAD_FORMS: Record<string, HeadForm> = {
     field: snail,
     from: { x: -58, y: -40, z: -46 },
     size: { x: 116, y: 204, z: 92 },
-    views: heldUp([0, 34, 74]),
+    views: slidBy(heldUp([0, 34, 74]), Snail.SLID),
+    balls: { apart: Snail.EYE.x, ahead: Snail.EYE.z, above: 100 },
     eyes(ctx, v) {
       for (const side of Snail.SIDES) {
         const { x, y } = eyeIn(v, side);
@@ -198,7 +208,7 @@ export const HEAD_FORMS: Record<string, HeadForm> = {
     field: balloonIn("full"),
     from: { x: -114, y: 92, z: -114 },
     size: { x: 228, y: 154, z: 228 },
-    views: level([0, 36, 78]),
+    views: slidBy(level([0, 36, 78]), balloonSlid),
     eyes: (ctx, v) => Lantern.paintEyes(ctx, v, "idle"),
     mouth: (ctx, v) => lanternMouth(ctx, v, "smirk"),
     box: [-116, -250, 116, -90],
@@ -207,7 +217,8 @@ export const HEAD_FORMS: Record<string, HeadForm> = {
     field: crabEye,
     from: { x: -66, y: -4, z: -16 },
     size: { x: 132, y: 62, z: 52 },
-    views: level([0, 45, 90]),
+    views: slidBy(level([0, 45, 90]), Crab.SLIPPED),
+    balls: { apart: CRAB_EYE.x, ahead: CRAB_EYE.z, above: -100 },
     eyes: (ctx, v) => Crab.paintEyes(ctx, v, "idle", LAGOON),
     mouth: () => {},
     box: [-70, -66, 70, 6],
@@ -216,7 +227,7 @@ export const HEAD_FORMS: Record<string, HeadForm> = {
     field: CRAB_BODY,
     from: { x: -80, y: 4, z: 0 },
     size: { x: 160, y: 90, z: 106 },
-    views: [0, 12, 56].map((slid, i) => ({
+    views: Crab.SLIPPED.map((slid, i) => ({
       bow: 0,
       yaw: i * 45,
       tilt: PITCH,
@@ -281,6 +292,7 @@ export function headForm(name: string) {
     box: form.box,
     views: form.views,
     axis: form.axis ?? 0,
+    balls: form.balls,
     ahead: form.worn?.ahead,
     solid: sampled(form),
     drawn: form.views.map((_, v) => drawn(v)),

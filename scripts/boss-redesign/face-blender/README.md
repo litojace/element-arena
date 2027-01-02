@@ -23,8 +23,9 @@ python3 scripts/boss-redesign/face-blender/compare.py <out.png> <models> somnara
   outlines in cyan over the drawing.
 
 Three things of the game's own are in the model, or it would measure another
-head: a face keeps its front heights while the body tilts (`held`), some faces
-are slid back toward us round a body that has turned further (`slid`), and
-Prismell's glasses are a flat plate in front of its eyes (`worn`).
+head: each view's camera (`kit/view.ts`, which looks down on most of them), the
+slide that brings some faces back toward us round a body turned further
+(`slid`; eyes on balls of their own go round those, `balls`), and Prismell's
+glasses, a flat plate in front of its eyes (`worn`).
 
 `../faces.ts` lays out the real bosses' faces in every state and view.

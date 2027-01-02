@@ -11,11 +11,13 @@ import {
 import { eyesAt as balloonEyes } from "../../apps/client/src/boss-redesign/lumiwick-balloon/eyes";
 import { mouthAt as balloonMouth } from "../../apps/client/src/boss-redesign/lumiwick-balloon/mouth";
 import { eyeOn } from "../../apps/client/src/boss-redesign/prismell-disco/eyes";
+import { mouthAt as snailMouth } from "../../apps/client/src/boss-redesign/prismell-disco/mouth";
 import { EYEBALL } from "../../apps/client/src/boss-redesign/prismell-disco/solids";
 import {
   browLine,
   eyesIn as moonEyes,
 } from "../../apps/client/src/boss-redesign/snoozaku-moon/features";
+import * as crab from "../../apps/client/src/boss-redesign/tidelotl-castle/face";
 
 const HALF = 1,
   SIDE = 2;
@@ -64,19 +66,59 @@ describe("the bosses' turned faces", () => {
     }
   });
 
-  it("draws an eye on both of Prismell's balls, whole, looking one way", () => {
+  it("draws both of Prismell's eyes, each whole on its ball, looking one way", () => {
     for (const view of [HALF, SIDE]) {
-      const eyes = ([-1, 1] as const).map((side) => eyeOn(view, side)!);
-      for (const eye of eyes) {
-        expect(eye, `view ${view}`).toBeDefined();
-        expect(eye.at.x).toBeGreaterThan(0);
-        expect(eye.at.x + eye.w, `view ${view}`).toBeLessThanOrEqual(
-          EYEBALL.x + 1,
-        );
-      }
+      const [left, right] = ([-1, 1] as const).map((side) =>
+        eyeOn(view, side)!,
+      );
       // As far round on their balls as each other, or they squint.
-      expect(Math.abs(eyes[0].at.x - eyes[1].at.x)).toBeLessThan(2);
+      expect(left.on, `view ${view}`).toEqual(right.on);
+      const { x, across } = left.on;
+      expect(x).toBeGreaterThan(0);
+      expect(x + left.eye.w * across.x, `view ${view}`).toBeLessThanOrEqual(
+        EYEBALL.x + 1,
+      );
     }
+  });
+
+  // The owner, 2 Jan 2027: the far eye's socket lines up with the near one's.
+  it("keeps both eyes of a level head on one line", () => {
+    const line = (eyes: { y: number }[], name: string) => {
+      expect(eyes, name).toHaveLength(2);
+      expect(eyes[0].y, name).toBeCloseTo(eyes[1].y, 1);
+    };
+    line(
+      ram.eyesIn(HALF).map(({ on }) => on),
+      "Cragmuff",
+    );
+    line(balloonEyes(HALF), "Lumiwick");
+    line(
+      crab.eyesIn(HALF).map(({ on }) => on),
+      "Crabalot",
+    );
+  });
+
+  // Middles in the Blender render of each head (face-blender), its face as far
+  // round as the view takes it.
+  it("sets each mouth where the head carries it", () => {
+    const MODEL = {
+      Lumiwick: { at: balloonMouth, half: 53.2, side: 76 },
+      Prismell: { at: snailMouth, half: 16, side: 22.2 },
+    };
+    for (const [name, { at, half, side }] of Object.entries(MODEL)) {
+      // Its lip's middle is nearer the far corner than its shape's middle is.
+      expect(Math.abs(at(HALF).x - half), name).toBeLessThan(2);
+      expect(Math.abs(at(SIDE).x - side), name).toBeLessThan(4);
+    }
+  });
+
+  it("turns Crabalot's eyes with his mouth, and no wider than their balls", () => {
+    for (const view of [HALF, SIDE])
+      for (const { ball, on } of crab.eyesIn(view)) {
+        expect(on.x, `view ${view}`).toBeGreaterThan(ball.x);
+        expect(on.across.x, `view ${view}`).toBeLessThan(0.9);
+      }
+    expect(crab.eyesIn(SIDE)).toHaveLength(1);
   });
 
   it("carries Inkpurr's and Lumiwick's mouths round with their eyes", () => {
@@ -107,9 +149,11 @@ describe("the bosses' turned faces", () => {
   it("keeps Cragmuff's far eye on his head", () => {
     const [far, near] = ram.eyesIn(HALF);
     expect(far.side).toBe(1);
-    expect(far.w).toBeLessThan(near.w * 0.8);
+    expect(far.on.across.x).toBeLessThan(near.on.across.x * 0.8);
     // Its lash would stand out past his cheek.
-    expect(far.lashes).toEqual([]);
+    expect(far.eye.lashes).toEqual([]);
+    // From the side only a sliver of it would show.
+    expect(ram.eyesIn(SIDE).map(({ side }) => side)).toEqual([-1]);
   });
 });
 

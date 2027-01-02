@@ -1,11 +1,11 @@
 // Its eyes and brows: big honey eyes under lids of its own paper, that follow
 // its marshmallow about.
 import { line, through, ribbon, type Ctx } from "../kit/brush";
-import { clamp } from "../kit/color";
 import type { Pt } from "../kit/view";
 import { blush, paintEye, type EyeColors, type EyeLook } from "../own-kit/face";
 import { LINE } from "./palette";
-import { CHEEK, EYE, onFace, ridgeAt, type OnFace } from "./shape";
+import { layOn, lieOn, SLIVER } from "../sculpt/laid";
+import { CHEEK, EYE, onFace, onPaper } from "./shape";
 
 const HONEY: EyeColors = {
   line: LINE,
@@ -36,8 +36,6 @@ interface Expression {
 const DRAWN = 17,
   GROWN = EYE.w / DRAWN;
 const WIDE = { w: EYE.w * 1.06, h: EYE.h * 1.07 };
-/** A cheek turned further away than this would blush past its edge. */
-const BLUSHES = 0.45;
 const both = (look: Partial<EyeLook>): [EyeLook, EyeLook] => {
   const eye = { w: EYE.w, h: EYE.h, lashes: 2, ...look };
   return [eye, eye];
@@ -165,56 +163,48 @@ export type ExprName = keyof typeof EXPRESSIONS;
 export const EXPR_NAMES = Object.keys(EXPRESSIONS) as ExprName[];
 
 const SIDES = [-1, 1] as const;
-/** What is kept clear beside an eye: its lashes outside it, or a little air. */
-const CLEAR = { lashes: 12, air: 7 };
-/** Turned away, an eye shows no narrower than this of its front width. */
-const NARROWEST = 0.64;
+/** Half its blush. */
+const ROSY = { w: 15, h: 9 };
 /** The eyes a view shows, on the page of its design. */
 const eyesIn = (view: number) =>
-  SIDES.map((side, i) => {
-    const at = onFace(view, side * EYE.x, EYE.y),
-      wide = Math.max(NARROWEST, at.wide),
-      // Whole inside the line of its cheek, with its lashes where that is the
-      // side they are on.
-      roomOn = (edge: number) =>
-        ridgeAt("full", EYE.y) -
-        (edge === side ? CLEAR.lashes : CLEAR.air) -
-        EYE.w * wide;
-    return {
-      i,
-      side,
-      at: { ...at, wide, x: clamp(at.x, -roomOn(-1), roomOn(1)) },
-    };
-  }).filter(({ at }) => at.facing > 0.16);
+  SIDES.map((side, i) => ({
+    i,
+    side,
+    on: lieOn(onPaper, view, onFace(side * EYE.x, EYE.y), EYE),
+  })).filter(({ on }) => on.across.x > SLIVER);
 export const eyesAt = (view: number): Pt[] =>
-  eyesIn(view).map(({ at: { x, y } }) => ({ x, y }));
+  eyesIn(view).map(({ on: { x, y } }) => ({ x, y }));
 
+/** A brow goes no further round than where the paper is this square to us. */
+const EDGE = 0.1;
 function paintBrow(
   ctx: Ctx,
-  at: OnFace,
+  view: number,
   side: number,
   [inner, middle, outer]: Brow,
   thick: number,
 ) {
-  const y = at.y - EYE.h * 1.34,
-    // Its outer end stays on the paper as the face turns away.
-    edge = ridgeAt("full", -y) - 10,
-    x = (u: number) => clamp(at.x + side * u * GROWN * at.wide, -edge, edge),
+  const at = onFace(side * EYE.x, EYE.y),
+    y = at.y - EYE.h * 1.34,
     [a, b, c] = [
-      { x: x(-14), y: y - inner * GROWN },
-      { x: x(1), y: y - middle * GROWN },
-      { x: x(18), y: y - outer * GROWN },
+      { x: at.x - side * 14 * GROWN, y: y - inner * GROWN },
+      { x: at.x + side * GROWN, y: y - middle * GROWN },
+      { x: at.x + side * 18 * GROWN, y: y - outer * GROWN },
     ],
     nodes = Array.from({ length: 13 }, (_, i) => {
       const t = i / 12,
         u = 1 - t;
       return {
-        x: u * u * a.x + 2 * u * t * b.x + t * t * c.x,
-        y: u * u * a.y + 2 * u * t * b.y + t * t * c.y,
+        ...onPaper(view, {
+          x: u * u * a.x + 2 * u * t * b.x + t * t * c.x,
+          y: u * u * a.y + 2 * u * t * b.y + t * t * c.y,
+        }),
         w: thick * GROWN * (1 - t * 0.75) * Math.min(1, 0.55 + t * 4),
       };
-    }),
-    brow = ribbon(nodes);
+    }).filter(({ facing }) => !view || facing > EDGE);
+  // Round the corner of its face it would only be a speck.
+  if (nodes.length < 5) return;
+  const brow = ribbon(nodes);
   ctx.fillStyle = LINE;
   ctx.fill(brow);
   line(ctx, brow, LINE, 1.2);
@@ -279,17 +269,19 @@ export function paintEyes(ctx: Ctx, view: number, name: ExprName) {
     thick = 3.4,
     colors = HONEY,
   }: Expression = EXPRESSIONS[name];
-  for (const { i, side, at } of eyesIn(view)) {
-    const cheek = onFace(view, side * CHEEK.x, CHEEK.y);
-    if (cheek.facing > BLUSHES)
-      blush(ctx, cheek, 15 * cheek.wide, 9, "#ff5a3a", 0.5);
+  for (const { i, side, on } of eyesIn(view)) {
+    const cheek = lieOn(onPaper, view, onFace(side * CHEEK.x, CHEEK.y), ROSY);
+    if (cheek.across.x > SLIVER) {
+      ctx.save();
+      layOn(ctx, cheek);
+      blush(ctx, { x: 0, y: 0 }, ROSY.w, ROSY.h, "#ff5a3a", 0.5);
+      ctx.restore();
+    }
     ctx.save();
-    ctx.translate(at.x, at.y);
-    ctx.scale(at.wide, 1);
+    layOn(ctx, on);
     if (typeof eyes === "string") paintShut(ctx, eyes, side);
     else paintEye(ctx, { x: 0, y: 0 }, side, colors, eyes[i]);
     ctx.restore();
-    // Round the corner of its face it would only be a speck.
-    if (at.facing > 0.3) paintBrow(ctx, at, side, brows[i], thick);
+    paintBrow(ctx, view, side, brows[i], thick);
   }
 }

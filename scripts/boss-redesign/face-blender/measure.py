@@ -101,10 +101,16 @@ def before_sliding(points, slid):
     """The places on its skin whose features a slide brings to these points."""
     if not slid:
         return points
-    line = head["axis"]
-    around = np.arctan2(points[:, 0], points[:, 2] - line) + math.radians(slid)
+    line = np.full(len(points), float(head["axis"]))
+    side = np.zeros(len(points))
+    balls = head.get("balls")
+    if balls:
+        on_ball = points[:, 1] > balls["above"]
+        line[on_ball] = balls["ahead"]
+        side[on_ball] = np.sign(points[on_ball, 0]) * balls["apart"]
+    around = np.arctan2(points[:, 0] - side, points[:, 2] - line) + math.radians(slid)
     way = np.stack([np.sin(around), np.zeros_like(around), np.cos(around)], axis=1)
-    foot = np.stack([np.zeros_like(around), points[:, 1], np.full_like(around, line)], axis=1)
+    foot = np.stack([side, points[:, 1], line], axis=1)
     out_ = np.zeros_like(around)
     for _ in range(60):
         out_ = np.maximum(0, out_ - solid_at(foot + way * out_[:, None]) * 0.8)
@@ -225,18 +231,32 @@ if head.get("ahead"):
     worn = picture(front["worn"])
     # Flat and upright before the eyes as the front shows them.
     near = head["ahead"] + (np.array([0, 137, -1]) @ AHEAD.T)[2]
+    halves = ((LEFT, 0), (0, RIGHT))
     corners = np.array(
-        [[x, -y, near] for x, y in ((LEFT, TOP), (RIGHT, TOP), (RIGHT, BOTTOM), (LEFT, BOTTOM))]
+        [
+            [x, -y, near]
+            for l, r in halves
+            for x, y in ((l, TOP), (r, TOP), (r, BOTTOM), (l, BOTTOM))
+        ]
     )
     plate = corners @ AHEAD
     glasses = mesh_of(
         "glasses",
         plate,
-        np.array([[0, 1, 2], [0, 2, 3]]),
+        np.array([[0, 1, 2], [0, 2, 3], [4, 5, 6], [4, 6, 7]]),
         material("glasses", blender_image("glasses", worn), CLAY, see_through=True),
     )
     shown = glasses.data.attributes.new("ahead", "FLOAT", "POINT")
-    shown.data.foreach_set("value", [1.0] * 4)
+    shown.data.foreach_set("value", [1.0] * 8)
+
+
+def worn_at(slid):
+    """The glasses, each half slid round the ball it is before."""
+    balls, a = head["balls"], math.radians(-slid)
+    middle = np.array([[s * balls["apart"], 0, balls["ahead"]] for s in (-1,) * 4 + (1,) * 4])
+    x, y, z = (plate - middle).T
+    c, s = math.cos(a), math.sin(a)
+    return np.stack([x * c + z * s, y, z * c - x * s], axis=1) + middle
 
 
 def put(thing, points, view):
@@ -276,7 +296,7 @@ report = []
 for v, view in enumerate(head["views"]):
     dress(view)
     if glasses:
-        put(glasses, plate, view)
+        put(glasses, worn_at(view.get("slid") or 0), view)
     for what in ("form", "model", "marks"):
         solid.data.materials[0] = SKINS[what]
         put(solid, body, view)
