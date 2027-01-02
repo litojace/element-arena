@@ -71,10 +71,11 @@
   border-color: color-mix(in srgb, var(--ink) 20%, transparent);
   border-top-color: var(--ink);
 }
-/* Its clouds lie round the words and drift on a little, back and forth. */
+/* Its clouds lie round the words and drift on a little, back and forth, for
+   nearly two minutes: longer than the wait, and no loop without an end. */
 :root[data-ui="poster"] .wm-cover .wm-banks > img {
   opacity: 1;
-  animation: wm-cover-drift 14s ease-in-out infinite alternate;
+  animation: wm-cover-drift 14s ease-in-out 8 alternate;
 }
 :root[data-ui="poster"] .wm-cover .wm-banks > :nth-child(1) {
   left: 6%;

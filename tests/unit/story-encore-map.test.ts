@@ -7,6 +7,9 @@ vi.mock("../../apps/client/src/story/story-start", () => ({
 vi.mock("../../apps/client/src/story/comic/read-comic", () => ({
   readComic: vi.fn(),
 }));
+vi.mock("../../apps/client/src/story/world/map-cover", () => ({
+  coverTheMap: () => ({ left: new Promise(() => {}), lift: vi.fn() }),
+}));
 vi.mock("../../apps/client/src/story/world/world-map", () => ({
   openWorldMap: vi.fn(),
 }));

@@ -172,7 +172,7 @@ describe("a match", () => {
     expect(v.details.lines).toContain("XP: Match 75 · Missions 50 · Spark 125");
     // The medal has room for one gain: Details names them all.
     expect(v.details.lines[0]).toMatch(
-      /^Level 3! · \[coins\]\+60 coins\[\/coins\] · Unlocked: Daily Missions, The Spire$/,
+      /^Level 3! · \[coins\]\+60 coins\[\/coins\] · Unlocked: Story Mode, Daily Missions, The Spire$/,
     );
     expect(v.details.buttons.map((b) => b.id)).toEqual([
       "add-friend-p2",
