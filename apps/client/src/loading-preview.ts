@@ -15,6 +15,7 @@ import "./loading-preview.css";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { fighterStageArt } from "./fighter-selection";
 import { LOADING_ART } from "./loading-art";
+import { openDawnSky } from "./curtain/dawn-sky";
 import { CHAMPION_SKINS } from "../../../packages/shared/src/shop";
 import {
   curtainStep,
@@ -54,6 +55,7 @@ if (style === "roster") {
 if (styles[style])
   document.querySelector("#loading-preview")!.innerHTML = styles[style];
 else {
+  await borrowDawnSky();
   holdStartupCurtain();
   setCurtainArt(LOADING_ART.find((a) => a.id === query.get("art")) ?? null);
   setCurtainRunner(
@@ -61,4 +63,18 @@ else {
     skin ? { skin, stage: Number(query.get("stage") ?? 1) } : null,
   );
   curtainStep(progress, "Loading your profile…");
+}
+
+/** The game page's own sky (index.html draws it, the curtain wears a copy). */
+async function borrowDawnSky() {
+  const page = await (await fetch("/index.html")).text();
+  const game = new DOMParser().parseFromString(page, "text/html");
+  const style = game.querySelector("#arena-boot-style");
+  const boot = game.querySelector("#app-boot");
+  if (!style || !boot) throw new Error("loading-preview: no boot screen");
+  document.head.append(document.adoptNode(style));
+  document.body.append(document.adoptNode(boot));
+  openDawnSky();
+  // It would cover the curtain, which has its own copy by now.
+  boot.remove();
 }

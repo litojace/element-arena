@@ -194,7 +194,7 @@ export const HEARD_MS: Readonly<Record<ComicCue, number>> = {
   strum: 1230,
   surge: 1600,
   swallow: 340,
-  tailSlide: 1760,
+  tailSlide: 1700,
   teaBell: 1230,
   thunder: 2480,
   tinyBump: 190,

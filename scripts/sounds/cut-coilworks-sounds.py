@@ -22,6 +22,22 @@ def peak(y):
     return y / np.max(np.abs(y))
 
 
+def steady(y, over=0.12):
+    """As loud all along, its rustle kept."""
+    window = int(over * SR)
+    loud = np.sqrt(np.convolve(y * y, np.ones(window) / window, "same"))
+    return y / (loud + 0.15 * loud.max())
+
+
+def quickens(y, slow, fast, seconds):
+    """`seconds` of a recording run from `slow` up to `fast`, louder as it goes."""
+    gone = np.linspace(0, 1, int(seconds * SR)) ** 1.4
+    at = np.cumsum(slow + (fast - slow) * gone)
+    if at[-1] >= len(y):
+        raise ValueError(f"{seconds} s need {at[-1] / SR:.2f} s of it, not {len(y) / SR:.2f}")
+    return np.interp(at, np.arange(len(y)), y) * (0.25 + 0.75 * gone)
+
+
 def loop(y, times, cross=0.06):
     """A short loop run on, each turn crossfaded into the next."""
     step = len(y) / SR - cross
@@ -70,9 +86,17 @@ swish = peak(highpass(speed(load("x-swishes/swishes/swish-9.wav"), 0.55), 250))
 crackling = peak(fade(lowpass(load("continuousspark.wav"), 6000), 0.03, 0.12))
 save("story-spark-throw", mix((swish, 0.0, 1.0), (crackling, 0.06, 0.35)))
 save("story-spark-catch", mix((peak(load("bung_01.mp3", 0.0, 0.25)), 0.0, 1.0), (peak(near_spark), 0.02, 0.4)))
-# A long tail reeled in over a roof, paw over paw.
-pull = lowpass(load("x-sfx_loops/saw.ogg", 0.49, 0.74), 2400)
-save("story-tail-slide", mix(*[(fade(speed(pull, f), 0.12, 0.22), at, g) for at, f, g in ((0.0, 0.5, 0.8), (0.62, 0.55, 1.0), (1.2, 0.45, 0.7))]))
+# Somebody sat down, pulled over a wet roof by the tail: a tug, then seat and
+# heels slide, faster and louder up to the bump.
+CLOTH = "x-MoreSounds/Cloth"
+seat = steady(highpass(load(f"{CLOTH}/Cloth_02.wav", 0.1, 1.3), 320))
+roof = steady(highpass(load("x-scrapes/scrape-1.ogg", 0.1, 1.05), 260))
+tug = fade(speed(seat[: int(0.3 * SR)], 0.9), 0.06, 0.18)
+pulled = mix(
+    (peak(quickens(seat, 0.65, 1.25, 1.12)), 0.0, 1.0),
+    (peak(lowpass(quickens(roof, 0.5, 1.0, 1.12), 1700)), 0.0, 0.45),
+)
+save("story-tail-slide", lowpass(mix((peak(tug), 0.0, 0.3), (peak(fade(pulled, 0.15, 0.08)), 0.58, 1.0)), 3200))
 # Rain stopping.
 save("story-rain-ends", fade(load("x-Rain OGG/1.ogg", 8.0, 11.6), 0.1, 3.2))
 # Amp tries a chord. The stage gives it back a second late (the panel's cue).
