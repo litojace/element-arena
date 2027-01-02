@@ -1,10 +1,11 @@
 /**
  * The crystal ball of a Keepers' note, with its Keeper's element in it
  * (orb-magic.ts), round its middle at 0, 0: in a note on its stem
- * (note-mark.ts), or on its own. Lit from above and a little from the left.
+ * (note-mark.ts), and on its own in a fight's row of notes
+ * (story/floor/note-row.ts). Lit from above and a little from the left.
  */
 import type { KeeperNoteId } from "../../../../../packages/shared/src/keeper-notes";
-import { crystalTones, MIST, NOTE_PEN } from "./note-tones";
+import { crystalTones, MIST, NOTE_PEN, PAPER } from "./note-tones";
 import { ORB_MAGIC, type MagicKind } from "./orb-magic";
 import { disc, type Part } from "./picture-parts";
 
@@ -110,3 +111,68 @@ export function mistyOrb(id: KeeperNoteId): Part[] {
     { d: ball, ink: MIST.edge, width: 1.1 },
   ];
 }
+
+/** Clouded all through: whose it is doesn't show yet, or only its element. */
+const frost = (inside: Part[]): Part[] => [
+  {
+    d: ball,
+    fill: {
+      round: [BALL * -0.08, BALL * 0.32, BALL * 1.36],
+      stops: [
+        [0, "#ffffff"],
+        [0.5, MIST.lit],
+        [1, MIST.deep],
+      ],
+    },
+  },
+  ...inside,
+  { d: shine, ink: "#fff", width: 1.6 },
+  { d: ball, ink: MIST.edge, width: 1.1 },
+];
+/** A note nobody has played yet, in a fight's row. */
+export const frostedOrb = () =>
+  frost([
+    {
+      d: `M${at(-0.8, 0.1)}Q${at(-0.3, -0.24)} ${at(0, 0.12)}T${at(0.8, 0.02)}M${at(-0.66, 0.52)}Q${at(-0.1, 0.24)} ${at(0.66, 0.48)}`,
+      ink: "#fff",
+      width: 2.2,
+      alpha: 0.85,
+    },
+  ]);
+/** The note being played there: its element wakes in the clouded ball. */
+export function wakingOrb(id: KeeperNoteId) {
+  const c = crystalTones(id);
+  return frost(
+    element(id, (kind) => {
+      if (isLine(kind)) return { ink: c.deep, width: LINES[kind] };
+      if (kind === "b" || id === "mi")
+        return { fill: c.own, ink: c.dark, width: 1.3 };
+      return { fill: c.lit };
+    }),
+  );
+}
+/** The eighth, while nobody knows it: a pearl with a soft question mark. */
+export const pearlOrb = (): Part[] => [
+  {
+    d: ball,
+    fill: {
+      round: [BALL * -0.3, BALL * -0.34, BALL * 1.5],
+      stops: [
+        [0, "#ffffff"],
+        [0.38, PAPER],
+        [0.62, "#f3dff0"],
+        [0.82, "#cfe0f6"],
+        [1, "#a99bd6"],
+      ],
+    },
+  },
+  { d: bounce, ink: "#ffe9c9", width: 1.6, alpha: 0.9 },
+  { d: shine, ink: "#fff", width: 1.8 },
+  {
+    d: "M-3.7 -3.2C-3.7 -8 3.9 -8 3.9 -3.2C3.9 -.2 0 -.2 0 3M0 6.9h.01",
+    ink: MIST.edge,
+    width: 2.5,
+    alpha: 0.82,
+  },
+  { d: ball, ink: NOTE_PEN, width: 1.2 },
+];
