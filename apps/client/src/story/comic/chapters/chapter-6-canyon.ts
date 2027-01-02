@@ -224,9 +224,8 @@ export const CHAPTER_6_CANYON: Comic = {
               beats: [{ at: 2700, pose: "basic" }],
               spot: { x: 86, bottom: 53, height: 12 },
             },
-            // (Then it is Lumiwick who shouts, from up there.)
-            { ...PYRANDA_LISTENING, gazes: [{ at: 2800, gaze: "up-right" }] },
-            { ...YOU_LISTENING, gazes: [{ at: 2800, gaze: "up-right" }] },
+            PYRANDA_LISTENING,
+            YOU_LISTENING,
             {
               who: "cindrake",
               pose: "idle",
