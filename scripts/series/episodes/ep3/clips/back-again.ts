@@ -2,7 +2,7 @@
  *  it sticks. Coilemur is there with a towel, and rubs its head dry with both
  *  mitts; then it turns to its door and hops off, its guest on its tail. */
 import { alive } from "../../../engine/acting";
-import { both, SIDE, turning } from "../../../engine/arm-poses";
+import { both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
 import type { ArmPose } from "../../../engine/arms";
 import { bump, clamp, ease, mix, swings } from "../../../engine/time";
 import { bows, earsBack, leansBack } from "../../ep2/cast/leaning";
@@ -26,6 +26,7 @@ import { onThePost } from "./hangs-by-the-coat";
 import { lineIn, saying } from "./lines";
 import { backOf, flownAt, gives, jolted, trailingLegs } from "./pulled-home";
 import { stuck, stuckBeside } from "./stuck";
+import { turnsThrough } from "./turns-round";
 import {
   comesUp,
   swungTail,
@@ -191,16 +192,24 @@ const towelAt = (t: number) => {
     spread: mix(1, THROWS.spread, k),
   });
 };
+/** It goes off through its front, not from its one side to its other. */
+const ARMS = {
+  before: undefined,
+  front: both(FRONT.hangs),
+  after: both(SIDE.farReaches, SIDE.hangs),
+};
 function coilemur(t: number): Partial<Actor> {
   const rub = sentAt(t),
     press = pressedAt(t),
-    goes = t > HOPS + 0.03,
+    turn = turnsThrough(t, HOPS + 0.03, 1),
+    goes = turn.shows !== "before",
     on = t >= TOWEL;
   return {
-    ...{ facing: goes ? "right" : "left", at: ownerAt(t) },
+    facing: turn.facing,
+    ...{ at: ownerAt(t), before: turn.before },
     ...{ gaze: undefined, mood: "happy" },
     mouth: saying(YOURE_BACK, t, "open" as const),
-    arms: goes ? both(SIDE.farReaches, SIDE.hangs) : pulling(t),
+    arms: ARMS[turn.shows] ?? pulling(t),
     ...(on
       ? goes
         ? {}
@@ -219,6 +228,7 @@ function coilemur(t: number): Partial<Actor> {
         1 + 0.04 * lands - 0.02 * Math.abs(rub),
         1 - 0.05 * lands + 0.03 * Math.abs(rub),
       );
+      turn.act(s);
     },
   };
 }

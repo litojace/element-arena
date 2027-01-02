@@ -21,6 +21,7 @@ import { gallop } from "./gallop";
 import { letsGoOfIt, swingsUp } from "./box-goes-up";
 import { poppedTo, pushing, streaming, type PopsOff } from "./pops-off";
 import { swungTail } from "./swinging";
+import { turnsThrough } from "./turns-round";
 
 const OFF: PopsOff = {
     ...{ x: 7.62, from: 0.11, pops: POPS_OFF, far: 0.16, pace: 3.9 },
@@ -66,12 +67,15 @@ function hurries(still: Actor, t: number): Actor {
     ],
   };
 }
+/** When Mossloth looks after them. */
+const LOOKS_AFTER = 0.9;
 const ALONG_THE_ROOF: Clip = {
   shot: shotOf(RUNS_FOR_IT, 25),
   seconds: 1.74,
   faces: { coilemur: [{ from: 0, mood: "happy", gaze: "left" }] },
   moves(t, { who: [voltkit, , pyranda, mossloth] }, { metal }) {
     const runner = getsOff(voltkit, t),
+      after = turnsThrough(t, LOOKS_AFTER, -1),
       free = t >= POPS_OFF,
       // (Bent after it, and back when it lets go.)
       tail = swungTail(HOLDS, {
@@ -104,8 +108,12 @@ const ALONG_THE_ROOF: Clip = {
         {
           ...mossloth,
           // (It looks after them; no more.)
-          ...{ facing: t < 0.9 ? "right" : "left" },
-          act: (s) => alive(s, t, 1.1, 1),
+          facing: after.facing,
+          before: after.before,
+          act(s) {
+            alive(s, t, 1.1, 1);
+            after.act(s);
+          },
         },
       ],
     };

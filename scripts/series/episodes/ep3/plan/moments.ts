@@ -143,8 +143,10 @@ export const THICK_DROP = { falls: 0.82, lands: 1.24 } as const;
 export const ROWS_COME_BACK = [1.68, 1.46, 1.24] as const,
   CAT_COMES_BACK = 1.88;
 
-/** Shot 49: its bubble pops; it counts in the air, twice. */
+/** Shot 49: its bubble pops; over to the box on its toes, bent low, and up
+ *  behind the lid; it counts in the air, twice. */
 export const BUBBLE_POPS = 0.48,
+  SCURRIES = [2.22, 2.54] as const,
   COUNTS = [2.62, 2.78] as const;
 
 /** Shot 51: the tail shakes; what it let go of comes down, and Voltkit, on its

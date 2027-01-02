@@ -31,6 +31,7 @@ import {
   ROWS_COME_BACK,
   CAT_COMES_BACK,
   BUBBLE_POPS,
+  SCURRIES,
   ALL_HOLD,
   ARMS_CLOSE,
   HEAP_SLIDES,
@@ -236,7 +237,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   ],
   "49": [
     one("tiny-pop", BUBBLE_POPS, "beside"),
-    one("rustle", 2.08, "under", { for: 0.4 }),
+    one("rustle", SCURRIES[0], "under", { for: 0.4 }),
   ],
   "50": [
     one("drip", 3.1, "far"),

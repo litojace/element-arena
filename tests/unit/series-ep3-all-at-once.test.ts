@@ -1,6 +1,11 @@
 /** What once changed from one picture to the next while everybody was looking
  *  (the council, 2 Jan). */
 import { describe, expect, it, vi } from "vitest";
+import { CLIPS } from "../../scripts/series/episodes/ep3/clips/all";
+import {
+  CUT_SHOTS,
+  filmedAs,
+} from "../../scripts/series/episodes/ep3/plan/cut";
 import { LAST_DOOR_CLIPS } from "../../scripts/series/episodes/ep3/clips/last-door";
 import { FIRST_PULL_CLIP } from "../../scripts/series/episodes/ep3/clips/first-pull";
 import { GIVES_IT_BACK } from "../../scripts/series/episodes/ep3/clips/gives-it-back";
@@ -21,22 +26,41 @@ import {
   BOX_UP,
 } from "../../scripts/series/episodes/ep3/plan/moments";
 import { SAYS_RUN_CLIP } from "../../scripts/series/episodes/ep3/clips/says-run";
+import type { Clip } from "../../scripts/series/episodes/ep3/clips/clip";
 import type { RoofThings } from "../../scripts/series/episodes/ep3/props/roof-things";
 import { liesFlat } from "../../scripts/series/episodes/ep3/props/metal-things";
 import { MORNING_SHOTS } from "../../scripts/series/episodes/ep3/shots/morning";
 import { sleeping } from "../../scripts/series/episodes/ep3/shots/asleep-on-tail";
 
 /** (No rig is drawn here: what draws one is only a name.) */
-vi.hoisted(() => vi.stubGlobal("Path2D", class {}));
+vi.hoisted(() => {
+  // Whatever is asked of it, or done with it, is this again.
+  const blank: unknown = new Proxy(() => {}, {
+    get: (_, name) => (name === Symbol.toPrimitive ? () => 0 : blank),
+    apply: () => blank,
+    set: () => true,
+  });
+  vi.stubGlobal(
+    "Path2D",
+    class {
+      constructor() {
+        return blank as object;
+      }
+    },
+  );
+  vi.stubGlobal("document", { createElement: () => blank });
+});
 vi.mock("phaser", () => ({ default: {} }));
 
 const FPS = 30;
-const ready = {
-  ...{ hat: {}, metal: {} },
-  bagOnFloor: () => () => [],
-} as unknown as RoofThings;
+const CAST = ["voltkit", "pyranda", "coilemur", "mossloth"];
+/** (Whatever stands on the roof draws nothing.) */
+const ready = new Proxy(
+  { hat: {}, metal: {} },
+  { get: (it, name) => Reflect.get(it, name) ?? (() => () => []) },
+) as unknown as RoofThings;
 /** Of one of a shot's cast, all the pictures of it. */
-function pictures(clips: typeof LAST_DOOR_CLIPS, shot: number, who: string) {
+function pictures(clips: readonly Clip[], shot: number, who: string) {
   const clip = clips.find((it) => it.shot.shot === shot)!,
     still = clip.shot.staged(ready);
   return Array.from({ length: Math.round(clip.seconds * FPS) }, (_, i) => {
@@ -53,14 +77,35 @@ function shutIn({ act }: ReturnType<typeof pictures>[number]) {
     p: new Proxy({} as Record<string, ReturnType<typeof part>>, {
       get: (parts, name: string) => (parts[name] ??= part()),
     }),
-    move: () => {},
-    squash: () => {},
     // (Whoever says it last says it for good.)
     shut: (k: number) => (shut = k),
   };
-  act!(stage as never);
+  // (What else it does to itself is nothing to its eyes.)
+  act!(
+    new Proxy(stage, {
+      get: (it, name) => Reflect.get(it, name) ?? (() => {}),
+    }) as never,
+  );
   return shut;
 }
+/** Shots whose moves measure real drawings, which there are none of here. */
+const NEEDS_ART: readonly number[] = [51, 60, 62];
+/** Who may: Voltkit whirled round by the tail's pull (18, 19), and under its
+ *  towel (27). Shot, who, and the first picture of the new side. */
+const SPUN = [
+  "18 voltkit 16",
+  "18 voltkit 21",
+  "19 voltkit 43",
+  "27 voltkit 23",
+];
+/** The pictures where it faces another way than just before, eyes open. */
+const opensEyesIn = (seen: ReturnType<typeof pictures>) =>
+  seen.flatMap((it, i) => {
+    const was = seen[i - 1];
+    if (!it || !was || it.facing === was.facing) return [];
+    const shut = [was, it].map((at) => (at.act ? shutIn(at) : 0));
+    return Math.min(...shut) < 0.85 ? [i] : [];
+  });
 
 describe("episode 3: nothing changes all at once", () => {
   it("shot 10: Mossloth comes out of the cab's haze bit by bit", () => {
@@ -128,6 +173,22 @@ describe("episode 3: nothing changes all at once", () => {
     expect(ways.filter((way) => way === "down").length).toBeGreaterThan(2);
     expect(ways.indexOf("down")).toBeGreaterThan(ways.indexOf("right"));
     expect(ways.indexOf("left")).toBeGreaterThan(ways.lastIndexOf("down"));
+  });
+  it("nobody turns with its eyes open, anywhere in the film", () => {
+    const filmed = CLIPS.map(({ shot }) => shot.shot).filter(
+      (shot) =>
+        !NEEDS_ART.includes(shot) &&
+        CUT_SHOTS.some(({ name }) => filmedAs(name) === String(shot)),
+    );
+    expect(filmed.length).toBeGreaterThan(40);
+    const open = filmed.flatMap((shot) =>
+      CAST.flatMap((id) =>
+        opensEyesIn(pictures(CLIPS, shot, id)).map(
+          (picture) => `${shot} ${id} ${picture}`,
+        ),
+      ),
+    );
+    expect(open).toEqual(SPUN);
   });
   it("shots 18 and 25: Voltkit's ears go by degrees as the box comes and goes", () => {
     const off = pictures([FIRST_PULL_CLIP], 18, "voltkit").map((it) =>

@@ -31,6 +31,8 @@ interface Dip {
 }
 /** What a turn to `goes` does to it at that moment. */
 const dips = (goes: 1 | -1, { head, body, ears, slid, leans }: Dip) => ({
+  /** How shut its eyes are, for one whose eyes have more to do just then. */
+  shut: Math.min(1, 1.4 * head),
   /** Last of all drawn before it: what is on its head has turned so far. */
   before: [faceSlides(slid)],
   act(s: MoveStage) {
@@ -64,6 +66,7 @@ export function turnsRound(t: number, at: number, goes: 1 | -1) {
     }),
   };
 }
+const SIDES = ["right", "left"] as const;
 /** From one side to the other the front shows between, so long. */
 const FRONT_SHOWS = 4 / 30;
 /** Its turn from its one side to its other, to the picture's left (-1) or right
@@ -85,8 +88,10 @@ export function turnsThrough(t: number, at: number, goes: 1 | -1) {
       front: goes * mix(-1, 1, (t - from) / FRONT_SHOWS),
       after: -goes,
     }[shows];
+  const [was, is] = goes < 0 ? SIDES : ([SIDES[1], SIDES[0]] as const);
   return {
     shows,
+    facing: { before: was, front: "down" as const, after: is }[shows],
     ...dips(goes, {
       ...{ head, body, ears: shows === "after" ? dipped(LATE.ears) : 0 },
       ...{ slid: way * head, leans: way * body },

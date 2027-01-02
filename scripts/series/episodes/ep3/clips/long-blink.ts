@@ -13,7 +13,7 @@ import { tilts } from "../../ep2/cast/leaning";
 import { stridesClear } from "../cast/clawed";
 import type { Actor } from "../cast/roof-actors";
 import { BY_THE_FLAME } from "../roof/night";
-import { BUBBLE_POPS, COUNTS } from "../plan/moments";
+import { BUBBLE_POPS, COUNTS, SCURRIES } from "../plan/moments";
 import { AT_ITS_NOSE, burstBubble, sleepBubble } from "../props/sleep-bubble";
 import {
   ASLEEP_ON_TAIL,
@@ -33,6 +33,7 @@ import { shotOf, type Clip } from "./clip";
 import { flickers } from "./flickers";
 import { hop } from "./hop";
 import { lineIn, saying } from "./lines";
+import { turnsRound } from "./turns-round";
 
 /** Out with its breath, and in again: never gone. */
 const bubbleAt = (t: number) => 0.8 + 0.3 * Math.sin(t * 2.6 - 0.6);
@@ -64,16 +65,14 @@ const WAKES_AT = 1.06,
     { from: 1.06, mood: "gentle", gaze: "left" },
     { from: 1.36, mood: "gentle", gaze: "up" },
     { from: 1.74, mood: "normal", gaze: "down-left" },
-    { from: 1.98, mood: "surprised", gaze: "left" },
-    { from: 2.44, mood: "worried", gaze: "down" },
+    { from: 1.9, mood: "surprised", gaze: "left" },
+    { from: 2.55, mood: "worried", gaze: "down" },
     { from: 2.9, mood: "worried", gaze: "left" },
     { from: 3.1, mood: "worried", gaze: "right" },
     { from: 3.34, mood: "worried" },
   ],
   /** What it has seen gets to it. */
-  STARTS = 1.98,
-  /** Over there on its toes, bent low, and up behind the lid. */
-  SCURRIES = [2.08, 2.46] as const;
+  STARTS = 1.9;
 const SEVEN: Clip = {
   shot: shotOf(MORNING_SHOTS, 49),
   seconds: 3.6,
@@ -85,6 +84,7 @@ const SEVEN: Clip = {
       runs = clamp((t - SCURRIES[0]) / (SCURRIES[1] - SCURRIES[0])),
       there = ease(t, ...SCURRIES),
       running = runs > 0 && runs < 1,
+      turn = turnsRound(t, SCURRIES[0], -1),
       x = mix(at.x, BEHIND_LID.x, there),
       way = stepsOver({ from: at.x, to: BEHIND_LID.x, size: 1 / RIG_TALL }),
       gait = gaitAt(way, { x, y: 0, size: 1 / RIG_TALL }, "left"),
@@ -153,7 +153,9 @@ const SEVEN: Clip = {
                       (t - BUBBLE_POPS) / BURSTS,
                     ),
                   ]
-                : [],
+                : runs < 1
+                  ? turn.before
+                  : [],
           act(s) {
             alive(s, t, mix(1.6, 4, starts), 0.8);
             // (A yawn lifts its chin.)
@@ -165,7 +167,9 @@ const SEVEN: Clip = {
             s.move(0, 3 * bends);
             s.squash(1, 1 + 0.04 * starts - 0.05 * bends);
             tilts(s, -5 * bends);
-            s.shut(lids);
+            const turns = runs < 1 && t > STARTS;
+            if (turns) turn.act(s);
+            s.shut(Math.max(lids, turns ? turn.shut : 0));
           },
         },
       }),
