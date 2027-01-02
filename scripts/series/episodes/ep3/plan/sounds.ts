@@ -9,6 +9,9 @@ import {
   STUCK,
   BADGE_CLINKS_AT,
   DOOR_OPENS,
+  FIRST_PULL,
+  IRON_TELLS,
+  PUSHES_OFF,
   SWALLOWS_AT,
   TIP_TURNS,
   TO_THE_TAIL,
@@ -132,15 +135,25 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "17": [
     one("tail-hums", TIP_TURNS.from, "under", { for: 3.1 - TIP_TURNS.from }),
   ],
-  "18": [
-    one("tail-spins", 0, "beside", { for: 1.05 }),
-    one("nails-rattle", 0.05, "far", { for: 0.6 }),
-    one("bell-clinks", 0.3, "beside"),
-    one("swish", 0.45, "under", { for: 0.6 }),
-    one("bucket-clinks", 1.06, "beside"),
-    one("thunk-in-fur", 1.12, "front"),
+  "18a": [
+    one("tail-spins", 0, "under", { for: 1.2 }),
+    one("nails-rattle", IRON_TELLS.nails[0], "beside", { for: 0.5 }),
   ],
-  "19": [one("bucket-clinks", 1.5, "far"), one("spoon-clinks", 1.62, "far")],
+  "18": [
+    one("tail-spins", 0, "beside", { for: FIRST_PULL.thunk }),
+    one("bell-clinks", FIRST_PULL.bell.clinks, "beside"),
+    one("cloth-drags", FIRST_PULL.slides, "under", {
+      for: FIRST_PULL.lifts - FIRST_PULL.slides,
+    }),
+    one("swish", FIRST_PULL.lifts, "under", { for: 0.3 }),
+    one("thunk-in-fur", FIRST_PULL.thunk, "front"),
+    one("bucket-clinks", FIRST_PULL.thunk + 0.08, "far"),
+  ],
+  "19": [
+    one("thunk-in-fur", PUSHES_OFF.back, "under"),
+    one("bucket-clinks", PUSHES_OFF.back + 0.1, "far"),
+    one("spoon-clinks", PUSHES_OFF.back + 0.22, "far"),
+  ],
   "21": [one("slow-creak", 0.05, "under", { for: 0.5 })],
   "24": [one("rustle", 0.15, "far", { for: 0.4 })],
   "25": [
@@ -339,7 +352,7 @@ export const MUSIC: readonly Played[] = [
   // From the open door until the box hits the tail.
   {
     piece: "toy-piano",
-    ...{ starts: ["13", 0.92], ends: ["18", 1.12], level: -13 },
+    ...{ starts: ["13", 0.92], ends: ["18", 1.45], level: -13 },
   },
   // On FOREVER, until "Run."
   { piece: "toy-stuck", starts: ["23", 3.26], ends: ["24", 0.82], level: -13 },

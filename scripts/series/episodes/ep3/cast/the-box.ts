@@ -29,6 +29,8 @@ export interface BoxOnHead extends Seen {
   tip?: number;
   /** It hops on its head: so high over the crown, in cm. */
   hops?: number;
+  /** It has slid so far over its crown, in cm, to the picture's right. */
+  slides?: number;
 }
 export interface HeldBox extends Seen {
   onHead?: false;
@@ -83,28 +85,44 @@ function drawTheBox(
 ) {
   drawBoxFrom(c, box, viewOf(turn, seen), { lid: 0, plank: seen.plank, roll });
 }
-/** A load on the skull: wherever the crown is in this frame, there it stands. */
-export function putOnCrown(
+/** The pen in the box's own units where it stands on the skull: wherever the
+ *  crown is in this frame, there it is. `draw` is told how far it is rolled. */
+export function onTheCrown(
+  c: CanvasRenderingContext2D,
+  studio: Studio,
+  p: Placed,
+  held: BoxOnHead,
+  draw: (roll: number) => void,
+) {
+  const { figures } = studio,
+    head = figures.joint(p.id, "head"),
+    { high } = figures.stretched(p.id, "head"),
+    at = placeOf(studio, p, crownOf(head, figures.facing(p.id), high)),
+    roll = head.turn * RIDES + (p.turn ?? 0) + radians(held.tip ?? 0),
+    size = (UNIT * p.tall) / CM;
+  c.save();
+  c.translate(
+    at.x + ((held.slides ?? 0) * p.tall) / CM,
+    at.y - ((held.hops ?? 0) * p.tall) / CM,
+  );
+  c.rotate(roll);
+  c.scale(size, size);
+  draw(roll);
+  c.restore();
+}
+export const putOnCrown = (
   c: CanvasRenderingContext2D,
   studio: Studio,
   box: Box,
   p: Placed,
   held: BoxOnHead,
-) {
-  const { figures } = studio,
-    head = figures.joint(p.id, "head"),
-    facing = figures.facing(p.id),
-    { high } = figures.stretched(p.id, "head"),
-    at = placeOf(studio, p, crownOf(head, facing, high)),
-    roll = head.turn * RIDES + (p.turn ?? 0) + radians(held.tip ?? 0),
-    size = (UNIT * p.tall) / CM;
-  c.save();
-  c.translate(at.x, at.y - ((held.hops ?? 0) * p.tall) / CM);
-  c.rotate(roll);
-  c.scale(size, size);
-  drawTheBox(c, box, HEAD_TURNS[facing], held, roll);
-  c.restore();
-}
+) =>
+  onTheCrown(c, studio, p, held, (roll) =>
+    drawTheBox(c, box, HEAD_TURNS[studio.figures.facing(p.id)], held, roll),
+  );
+/** Any spot of a box on somebody's head, in the units of `onTheCrown`. */
+export const spotOnCrowned = (facing: keyof typeof HEAD_TURNS, held: Seen) =>
+  seenBox({ ...FRONT, ...viewOf(HEAD_TURNS[facing], held) }).at;
 export const drawsHeldBox =
   (box: Box, p: Placed, held: HeldBox): Draw =>
   (c) => {

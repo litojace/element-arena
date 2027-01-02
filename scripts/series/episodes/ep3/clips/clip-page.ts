@@ -47,7 +47,7 @@ async function openScenery(fonts: FontUrls, name: string) {
 }
 /** A shot by its number, or scenery by its name. */
 export const openMoving = (fonts: FontUrls, which: string) =>
-  /^\d+$/.test(which)
+  /^\d+(\.\d+)?$/.test(which)
     ? openClip(fonts, Number(which))
     : openScenery(fonts, which);
 

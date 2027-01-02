@@ -5,7 +5,7 @@
  * would tear it.) For one whose own goggles are left out of its rig.
  */
 import { placeOf } from "../../../engine/arms";
-import { lay, turnAbout } from "../../../engine/lay-parts";
+import { lay } from "../../../engine/lay-parts";
 import type { Studio } from "../../../engine/studio";
 import { drawWithin } from "../../../engine/within";
 import type { DrawsOn } from "../cast/roof-actors";
@@ -45,17 +45,15 @@ function layBand(c: CanvasRenderingContext2D, side: 1 | -1, slip: DOMMatrix) {
   }
 }
 
-export const slippedGoggles =
-  (askew: number): DrawsOn =>
+/** The rig's own two glasses where `movedBy` takes them from their place, in rig
+ *  units from the neck, and the band from there. */
+const movedGoggles =
+  (movedBy: () => DOMMatrix): DrawsOn =>
   ({ c, studio, p }) => {
     const neck = studio.figures.joint(p.id, "head"),
       at = placeOf(studio, p, neck),
       size = studio.sizeOf(p),
-      upper = askew > 0 ? -GLASS.x : GLASS.x,
-      slip = new DOMMatrix()
-        .translate(upper, GLASS.y)
-        .rotate((askew * 180) / Math.PI)
-        .translate(-upper, -GLASS.y);
+      slip = movedBy();
     /** With the pen at its neck, turned as its head is. */
     const atNeck = (
       on: CanvasRenderingContext2D,
@@ -77,9 +75,28 @@ export const slippedGoggles =
       (on) => atNeck(on, (its) => lay(its, p, ["head"], "head")),
     );
     atNeck(c, (its) => {
-      turnAbout(c, { x: upper * size, y: GLASS.y * size }, askew);
+      const { a, b, c: across, d, e, f } = slip;
+      c.transform(a, b, across, d, e * size, f * size);
       c.clip(gogglesOutline("front", size));
       lay(its, p, ["flame"], "head");
     });
     studio.figures.drawAgain();
   };
+/** Turned about the upper glass, in radians: the other hangs. */
+export const slippedGoggles = (askew: number) =>
+  movedGoggles(() => {
+    const upper = askew > 0 ? -GLASS.x : GLASS.x;
+    return new DOMMatrix()
+      .translate(upper, GLASS.y)
+      .rotate((askew * 180) / Math.PI)
+      .translate(-upper, -GLASS.y);
+  });
+/** Still on its brow, drawn so far to the picture's right, in rig units, and
+ *  turned in degrees. */
+export const creepingGoggles = (right: number, turn = 0) =>
+  movedGoggles(() =>
+    new DOMMatrix()
+      .translate(right, GLASS.y)
+      .rotate(turn)
+      .translate(0, -GLASS.y),
+  );

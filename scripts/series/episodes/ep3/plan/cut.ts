@@ -27,9 +27,10 @@ const CUT = [
   ["15", shot(2.4)],
   ["16", shot(3.5, { "ep3-07-pyranda": 0.4 })],
   ["17", shot(3.1, { "ep3-08-coilemur": 0.25 })],
-  ["18", shot(1.8)],
+  ["18a", shot(1.2)],
+  ["18", shot(2.2)],
   ["19", shot(2, { "ep3-09-voltkit": 0.3 })],
-  ["20", shot(3.7, { "ep3-10-coilemur": 0.25 })],
+  ["20", shot(3.6, { "ep3-10-coilemur": 0.25 })],
   ["21", shot(6, { "ep3-11-coilemur": 0.45 })],
   ["22", shot(2.5, { "ep3-12-pyranda": 0.35 })],
   ["23", shot(4.4, { "ep3-13-coilemur": 1.45 })],
@@ -108,8 +109,15 @@ export const SCENERY_OF: Readonly<Record<string, string>> = {
   "38": "five-shadows",
   "47b": "the-night-passes",
 };
+/** Clips put between two others: their own number, so that those keep theirs. */
+const BETWEEN: Readonly<Record<string, number>> = { "18a": 17.5 };
 /** What film-clip.mts films it as. */
-export const filmedAs = (name: string) => SCENERY_OF[name] ?? name;
+export const filmedAs = (name: string) =>
+  SCENERY_OF[name] ?? String(BETWEEN[name] ?? name);
+/** The name in the plan of the clip with this number. */
+export const nameOfClip = (number: number) =>
+  Object.keys(BETWEEN).find((name) => BETWEEN[name] === number) ??
+  String(number);
 /** When a shot's line starts, in seconds of the shot. */
 export function startOfLine(name: string, line: string) {
   const at = cutShot(name).lines[line];

@@ -58,8 +58,9 @@ export const toAndFro = (
   up: high * Math.sin(TURN * 2 * pace * t - 0.8),
   turn: turn * Math.sin(TURN * pace * t - 0.6),
 });
-export const together = (a: Swing, b: Swing): Swing => ({
-  right: a.right + b.right,
-  up: a.up + b.up,
-  turn: a.turn + b.turn,
-});
+export const together = (...all: readonly Swing[]): Swing =>
+  all.reduce((a, b) => ({
+    right: a.right + b.right,
+    up: a.up + b.up,
+    turn: a.turn + b.turn,
+  }));

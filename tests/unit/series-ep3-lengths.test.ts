@@ -6,6 +6,7 @@ import { SCENERY } from "../../scripts/series/episodes/ep3/scenery/all";
 import {
   CUT_SHOTS,
   cutShot,
+  nameOfClip,
   SCENERY_OF,
 } from "../../scripts/series/episodes/ep3/plan/cut";
 import { timedShots } from "../../scripts/series/episodes/ep3/plan/timing";
@@ -29,7 +30,7 @@ test("every clip is as long as the plan has it", () => {
   const off = CLIPS.map(({ shot, seconds }) => ({
     shot: shot.shot,
     clip: seconds,
-    plan: Number(planned.get(String(shot.shot))?.toFixed(2)),
+    plan: Number(planned.get(nameOfClip(shot.shot))?.toFixed(2)),
   })).filter(({ clip, plan }) => !(Math.abs(clip - plan) < 0.1));
   expect(off).toEqual([]);
 });
@@ -41,7 +42,9 @@ test("the cut has every shot of the plan once, in its order", () => {
 });
 test("sound and picture have the same lengths", () => {
   const cut = [
-    ...CLIPS.map(({ shot, seconds }) => [String(shot.shot), seconds] as const),
+    ...CLIPS.map(
+      ({ shot, seconds }) => [nameOfClip(shot.shot), seconds] as const,
+    ),
     ...Object.entries(SCENERY_OF).map(
       ([name, key]) =>
         [name, SCENERY.find((it) => it.key === key)!.seconds] as const,

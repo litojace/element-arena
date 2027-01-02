@@ -48,6 +48,21 @@ export const SWALLOWS_AT = 1.2;
 /** Shot 17: the tip begins to turn, and is as fast as it gets. */
 export const TIP_TURNS = { from: 1.6, full: 2.9 } as const;
 
+/** Shot 18a: its goggles tremble, and creep; each nail of the lid ticks as it
+ *  comes out; the box moves. */
+export const IRON_TELLS = {
+  ...{ trembles: 0, creeps: 0.3, looks: 0.6, moves: 1 },
+  nails: [0.4, 0.52, 0.62, 0.74],
+} as const;
+/** Shot 18: it grabs the box; the bell leaves the wall and is on the tail; its
+ *  heels slide; its feet leave the floor; THUNK. */
+export const FIRST_PULL = {
+  ...{ grabs: 0.1, slides: 0.45, lifts: 1.1, thunk: 1.45 },
+  bell: { leaves: 0.56, clinks: 0.78 },
+} as const;
+/** Shot 19: it pushes off, lets go at "GO!", and is back. */
+export const PUSHES_OFF = { from: 0.42, until: 1.28, back: 1.42 } as const;
+
 /** Shot 2b: tired feet up the stairs. When it comes in on each landing, from the
  *  lowest to the top one. */
 export const LANDINGS_AT = [0, 0.82, 1.64] as const;

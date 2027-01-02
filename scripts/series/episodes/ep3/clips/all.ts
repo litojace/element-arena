@@ -27,7 +27,9 @@ import { HIDES_BEHIND_PIPE } from "./hides-behind-pipe";
 import { BLINKS_ONCE } from "./nobody";
 import { VISITORS_COME } from "./visitors-come";
 import { PALM_UP } from "./palm-up";
+import { FIRST_PULL_CLIP } from "./first-pull";
 import { STUCK } from "./stuck";
+import { WEARS_IRON } from "./wears-iron";
 
 export const CLIPS: readonly Clip[] = [
   COLD_OPEN,
@@ -40,6 +42,8 @@ export const CLIPS: readonly Clip[] = [
   ...VISITORS_COME,
   THREE_CLINKS,
   COME_CLOSER,
+  WEARS_IRON,
+  FIRST_PULL_CLIP,
   ...STUCK,
   STAYS_FOREVER,
   ...TWANG_CLIPS,

@@ -30,6 +30,8 @@ export interface Shot {
   /** A breath between two shots (../scenery/), numbered after the one before
    *  it (2b), so that the others keep their numbers. */
   scenery?: boolean;
+  /** Put in before the next one (18a), for the same reason. */
+  before?: boolean;
   /** What it stands before: the middle of the picture, along the roof. */
   at: number;
   /** How many units of the roof the picture is wide, at the subject. */
@@ -245,20 +247,37 @@ export const SHOTS: readonly Shot[] = [
       quiet: 0.25,
     },
     {
-      ...{ key: "electromagnet", from: "facing", at: 7.75, wide: 3.7 },
+      ...{
+        key: "iron-tells",
+        from: "close",
+        at: 7.5,
+        wide: 1.05,
+        before: true,
+      },
       shows:
-        "The tail spins: the bell clunks on; the box leaves Voltkit's head, Voltkit grabs it and sails along: THUNK",
-      frame:
-        "Coilemur right, Voltkit crossing from the left, Pyranda and Mossloth left, watching",
-      subject: "The flying box",
-      sound: "Spin rising, nails rattle, four clunks, each lower; tune stops",
-      pose: "hangs-on-tail",
-      quiet: 1.8,
+        "Voltkit is wearing iron: its goggles tremble and creep to the right, the nails of the box come up one after the other and lean out, its eyes go after them, and the box moves too",
+      frame: "Voltkit's forehead and the box on it, nothing else",
+      subject: "The goggles, then the nails",
+      sound: "The spin goes on; the goggles rattle, four nails tick",
+      quiet: 1.2,
     },
     {
-      ...{ from: "close", at: 7.71, wide: 1.58 },
-      shows: "Feet kicking, one mitt clapped on its goggles",
-      frame: "Voltkit on the tail in the middle, the tail and its bucket right",
+      ...{ key: "electromagnet", from: "facing", at: 7.62, wide: 3.4 },
+      shows:
+        "The tail stands straight and spins: the box slides off Voltkit's head, Voltkit grabs it, turns away and digs its heels in; it slides all the same, two bright lines in the wet; the bell comes off the wall, clink; its feet leave the floor: THUNK",
+      frame:
+        "Coilemur right, its tail whole, Voltkit left of it, Pyranda at the left edge, watching",
+      subject: "Voltkit, who loses",
+      sound: "Spin, the bell's clunk, heels in the wet, THUNK; tune stops",
+      pose: "hangs-on-tail",
+      quiet: 2.2,
+    },
+    {
+      ...{ from: "close", at: 7.9, wide: 2 },
+      shows:
+        "It pushes off with both feet, gets a mitt's length away, the tail bends after it, and it is back",
+      frame:
+        "From Voltkit to the right, until all of the tail behind it is in the picture, and whose it is",
       subject: "Voltkit's face",
       sound: "Rain",
       pose: "hangs-on-tail",
@@ -272,7 +291,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Two empty mitts",
       sound: "Half a second of nothing after the line",
       lines: ["ep3-10-coilemur"],
-      quiet: 0.3,
+      quiet: 0.13,
     },
   ]),
   ...inPart("Stay forever", "neon", [

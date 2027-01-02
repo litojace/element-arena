@@ -5,6 +5,7 @@ import { CLIPS } from "../clips/all";
 import { createRoofThings, type RoofThings } from "../props/roof-things";
 import { isWornHat } from "../props/hat-on";
 import type { Shown } from "../roof-stage";
+import { filmedAs } from "../plan/cut";
 import { ROOF_SHOTS } from "../shots/all";
 import { ALL_SHUT } from "../shots/shot";
 
@@ -28,7 +29,7 @@ export async function drawnAt(
   name: string,
   times: readonly number[],
 ): Promise<DrawnAt[]> {
-  const shot = ROOF_SHOTS.find((it) => String(it.shot) === name);
+  const shot = ROOF_SHOTS.find((it) => String(it.shot) === filmedAs(name));
   if (!shot) return [];
   const things = await (ready ??= makeReady()),
     still = shot.staged(things),

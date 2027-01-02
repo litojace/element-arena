@@ -23,6 +23,7 @@ import {
 import type { Clip } from "./clip";
 import { BOX, HITCHED, hangingBy, onThePost } from "./hangs-by-the-coat";
 import { lineIn, saying } from "./lines";
+import { GETS, pushesOff } from "./pushes-off";
 import { swungTail, together, weighs, type Swing } from "./swinging";
 
 const YOU_ARE_BACK = lineIn(1, "ep3-01-coilemur");
@@ -34,16 +35,12 @@ const { thunk: THUNK, back: BACK } = STUCK,
 /** Where it comes from, in heights from its place on the tail, and how high it
  *  goes on the way. */
 const COMES = { from: -1, over: 0.13, turn: 16 } as const;
-/** How far it gets, in heights: a mitt's length; and how the tail goes along. */
-const GETS = { off: 0.16, bends: 0.07 } as const;
 /** Coilemur comes up to it by so much, on one hop. */
 const COMES_UP = { from: 1.66, to: 1.96, far: 0.34, high: 0.1 } as const;
 /** Both bounce with the words, each time a little less. */
 const BOUNCES = [1.98, 2.32, 2.66] as const,
   BOUNCE = { lasts: 0.3, high: 0.075, late: 0.07 } as const;
-const SPINS_A_SECOND = 3.4,
-  FEET_A_SECOND = 3;
-const TURN = Math.PI * 2;
+const SPINS_A_SECOND = 3.4;
 /** Heights in one of the tail's own units. */
 const HEIGHTS = BODY_ART_IN_RIG / RIG_TALL;
 
@@ -52,14 +49,13 @@ const bounceAt = (t: number) =>
     (sum, at, i) => sum + bump(t, at, at + BOUNCE.lasts) * (1 - 0.25 * i),
     0,
   );
-/** 0 on the tail, 1 as far off as it gets; it gains a little with each step. */
-const offAt = (t: number) =>
-  (ease(t, PUSHES[0], PUSHES[0] + 0.45) -
-    0.12 * Math.max(0, Math.sin(TURN * 3.1 * (t - PUSHES[0]))) * pushing(t)) *
-  (1 - ease(t, PUSHES[1], BACK));
-const pushing = (t: number) =>
-  ease(t, PUSHES[0], PUSHES[0] + 0.15) *
-  (1 - ease(t, PUSHES[1] - 0.04, PUSHES[1] + 0.03));
+const {
+  offAt,
+  pushing,
+  runs: runsAt,
+} = pushesOff({
+  ...{ from: PUSHES[0], until: PUSHES[1], back: BACK },
+});
 /** How the tail gives under it. */
 function tailAt(t: number): Swing {
   const hit = swings(t, THUNK, 11, 2.9),
@@ -90,21 +86,15 @@ function flownAt(t: number): Swing {
 const voltkitAt = (t: number) => (t < THUNK ? flownAt(t) : tailAt(t));
 /** Its feet run on the air; before that they come last, out ahead of it. */
 function legsAt(t: number): LegPose[] {
-  const runs = pushing(t),
-    trails = t < THUNK ? 1 : Math.max(0, 1 - (t - THUNK) / 0.14);
-  return hangingBy(voltkitAt, t, bump(t, THUNK, THUNK + 0.25)).map(
-    (leg, i): LegPose => {
-      const at = TURN * (FEET_A_SECOND * (t - PUSHES[0]) + i / 2);
-      return {
-        ...leg,
-        foot: {
-          x: leg.foot.x - 8 * trails + runs * 7.5 * Math.cos(at),
-          y: leg.foot.y - 4.5 * trails - runs * (2 + 3.2 * Math.sin(at)),
-        },
-        sole: (leg.sole ?? 0) + 0.9 * trails + runs * 0.55 * Math.cos(at),
-      };
-    },
+  const trails = t < THUNK ? 1 : Math.max(0, 1 - (t - THUNK) / 0.14);
+  const hangs = hangingBy(voltkitAt, t, bump(t, THUNK, THUNK + 0.25)).map(
+    (leg): LegPose => ({
+      ...leg,
+      foot: { x: leg.foot.x - 8 * trails, y: leg.foot.y - 4.5 * trails },
+      sole: (leg.sole ?? 0) + 0.9 * trails,
+    }),
   );
+  return runsAt(hangs, t);
 }
 const boxAt = (t: number): HeldBox => ({
   ...BOX,

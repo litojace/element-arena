@@ -1,6 +1,6 @@
 /** What everybody in episode 3 means by the way it is turned: whoever faces,
  *  looks, reaches or goes to a side has a row (film/check-ways.mts). Scenes 1
- *  to 3 so far; each scene's rows come with its drawing. */
+ *  to 4 so far; each scene's rows come with its drawing. */
 import type { Does, MeantWay } from "../../../continuity/ways";
 import type { Place } from "../../ep2/kitchen/lens";
 import { DOORBELL, ELEVATOR, HOUSE, HOUSE_DOOR, STAIRS } from "../roof-map";
@@ -65,4 +65,22 @@ export const WAYS: readonly MeantWay[] = [
   way("15", "mossloth", "looks", "coilemur"),
   way("16", "pyranda", "looks", "iron door"),
   way("16", "mossloth", "faces", "pyranda"),
+  // (Its eyes go after its goggles.)
+  way("18a", "voltkit", "looks", "iron door"),
+  way("18", "voltkit", "faces", "coilemur"),
+  // (It hauls the box away from the tail, and slides back to it.)
+  way("18", "voltkit", "faces", "pyranda", { backs: true }),
+  // (Out of the way, its eyes on them.)
+  way("18", "pyranda", "faces", "voltkit", { backs: true }),
+  // (Away from the tail, which has it by the back.)
+  way("19", "voltkit", "faces", "stairs", { backs: true }),
+  way("19", "voltkit", "looks", "coilemur"),
+  way("19", "coilemur", "looks", "voltkit"),
+  way("20", "voltkit", "looks", "coilemur"),
+  way("21", "voltkit", "looks", "coilemur"),
+  way("21", "coilemur", "faces", "voltkit"),
+  way("22", "coilemur", "faces", "voltkit"),
+  way("22", "voltkit", "looks", "pyranda"),
+  way("22", "pyranda", "looks", "voltkit"),
+  way("22", "mossloth", "faces", "voltkit"),
 ];

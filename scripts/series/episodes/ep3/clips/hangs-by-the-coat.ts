@@ -18,9 +18,13 @@ import { pulledCloth, type PulledCloth } from "../props/pulled-cloth";
 import { slidingGoggles } from "../props/sliding-goggles";
 import { toAndFro, together, weighs, type Swing } from "./swinging";
 
-const HEIGHTS = BODY_ART_IN_RIG / RIG_TALL;
+export const HEIGHTS = BODY_ART_IN_RIG / RIG_TALL;
 /** Its middle from Coilemur's, in heights to the right; and off the floor. */
-export const ON_THE_POST = { x: -207 * HEIGHTS - 0.21, up: 0.36 } as const;
+const POST_IS = 207 * HEIGHTS;
+export const ON_THE_POST = {
+  /** So far the post itself is from its owner. */
+  ...{ beside: POST_IS, x: -POST_IS - 0.21, up: 0.36 },
+} as const;
 
 /** The back of its coat, drawn out to the tail. */
 const COAT: PulledCloth = {
@@ -36,7 +40,7 @@ export const BOX = { x: -32.5, view: { turn: 4, above: 5 } } as const,
   SUNK = { up: -4, tip: -12 } as const,
   HITCHED = { up: -1, tip: -7 } as const;
 /** The near arm round the box's edge, its mitt on the side below the lid. */
-const GRIPS = { upper: 58, fore: 70 } as const;
+export const GRIPS = { upper: 58, fore: 70 } as const;
 
 /** When it hangs still again after it has stuck there; when it gathers itself;
  *  when it hitches the box up; and how long that takes. */
