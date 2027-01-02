@@ -59,6 +59,8 @@ export interface RaidHooks {
   /** Friends (to invite from somewhere else), the Wardrobe (to wear rewards). */
   friends(): void;
   wardrobe(): void;
+  /** To the story's stage that opens a locked boss. */
+  story?(stage: string): void;
   /** The Spire's page is showing (the Lobby's Spire card is then seen). */
   onSpire?(): void;
   /** Back out of the screen: to PLAY's mode screen, or the Lobby. */
@@ -89,6 +91,7 @@ const FOCUS_KEYS = [
   "data-raid-attack",
   "data-raid-back",
   "data-raid-start",
+  "data-raid-story",
 ];
 
 /**
@@ -380,7 +383,10 @@ export function openRaids(
       view.attack = d.raidAttack as RaidAttack;
       render();
     } else if (d.raidStart) void start(d.raidStart === "solo");
-    else if (d.raidFriends !== undefined) {
+    else if (d.raidStory && hooks.story) {
+      panel.close();
+      hooks.story(d.raidStory);
+    } else if (d.raidFriends !== undefined) {
       panel.close();
       hooks.friends();
     } else if (d.raidWardrobe !== undefined) {

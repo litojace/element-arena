@@ -147,6 +147,7 @@ const lines: Lines<typeof server> = {
   "server.raid.challenge": "有効なレイドの挑戦を選んでね。",
   "server.raid.pings": "チームサインはレイド専用だよ。",
   "server.raid.pingWait": "少し待ってから、またチームサインを送ってね。",
+  "server.raid.notOpen": "そのボスはまだ開いていないよ。",
   "server.raid.rune":
     "ルーンを伝えられるのは起きているドリーマーだけ。次に伝えるまで少し待ってね。",
   "server.raid.practice":

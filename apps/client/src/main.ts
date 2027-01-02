@@ -25,7 +25,11 @@ import { setupHomeNavigation } from "./home-navigation";
 // functions moved to room/rooms-list.ts, step D2).
 import "./lobby-screen";
 import "./daily-gift";
-import { featureLocked } from "./feature-unlocks";
+import {
+  firstBossBeaten,
+  firstBossLock,
+  goToFirstBoss,
+} from "./raid-doors/first-boss";
 import "./play-modes";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
@@ -1083,7 +1087,7 @@ const guide = createGuide({
     const journey = accountsUI.economy?.journey;
     return {
       level: journey ? playerLevel(journey.xp).level : undefined,
-      cragmuffClears: accountsUI.raidClears.grumblecrag ?? 0,
+      cragmuffBeaten: firstBossBeaten(),
       wearing:
         Object.values(accountsUI.raidLook ?? {}).some(Boolean) ||
         !!accountsUI.account?.title,
@@ -1091,14 +1095,12 @@ const guide = createGuide({
   },
   go: (step) => {
     if (step === "bot") playModes("bot-easy");
-    else if (step === "raid") {
-      if (!tellLocked("raids"))
-        void accountsUI.showRaids("grumblecrag", "party");
-    } else void accountsUI.showWardrobe();
+    else if (step === "raid") goToFirstBoss();
+    else void accountsUI.showWardrobe();
   },
   changed: () => syncLobby(!!lobby),
   toast: (text) => toast(text),
-  locks: () => (featureLocked("raids", levelNow()) ? { raid: "raids" } : {}),
+  locks: () => ({ raid: firstBossLock() }),
 });
 /**
  * What the hub (lobby/hub.ts) uses of main.ts, handed over once, here:

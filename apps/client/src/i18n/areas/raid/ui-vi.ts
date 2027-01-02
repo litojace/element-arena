@@ -18,12 +18,12 @@ const lines: Lines<typeof raidUi> = {
   "raid.stars.one": "{n} sao",
   "raid.stars.other": "{n} sao",
   "raid.card.soon": "Sắp ra mắt",
-  "raid.card.locked": "Hạ Cragmuff trước",
+  "raid.card.locked": "Đang khóa",
   "raid.card.clears.one": "Hạ {n} lần",
   "raid.card.clears.other": "Hạ {n} lần",
   "raid.card.new": "Mới",
   "raid.card.label": "{boss}, {stars}, {element}, {state}",
-  "raid.card.state.locked": "đang khóa: hạ Cragmuff trước",
+  "raid.card.state.locked": "đang khóa: {door}",
   "raid.card.state.soon": "sắp ra mắt",
   "raid.card.state.new": "mới",
   "raid.card.tricks": "Tướng có mẹo ở đây",
@@ -45,7 +45,12 @@ const lines: Lines<typeof raidUi> = {
 
   "raid.start": "Vào raid",
   "raid.start.soon": "{boss} sắp ra mắt.",
-  "raid.start.locked": "Hạ Cragmuff một lần để mở khóa {boss}.",
+  "raid.door.story.level": "Hạ {boss} trong cốt truyện hoặc lên Lv {level}",
+  "raid.door.story.raid":
+    "Hạ {boss} trong cốt truyện hoặc phá đảo raid {before}",
+  "raid.door.level": "Lên Lv {level} để mở",
+  "raid.door.raid": "Phá đảo raid {before} để mở",
+  "raid.door.go": "Đến cốt truyện",
   "raid.start.inRoom": "Rời phòng hiện tại trước nha.",
   "raid.start.notLeader": "Trưởng nhóm sẽ bắt đầu raid.",
   "raid.start.soloRevive":

@@ -74,6 +74,7 @@ import {
   unlockDialog,
   unlocksDue,
 } from "../feature-unlocks";
+import { bossesDue, loadToldBosses, saveToldBosses } from "../raid-doors/news";
 import { fighterArt } from "../fighter-art";
 import { masteryMatches } from "../fighter-selection";
 import { watchGlint } from "../glint";
@@ -1085,6 +1086,8 @@ export const lobbyBusy = () =>
     tourTimer !== undefined ||
     $<HTMLDialogElement>("dialog").open ||
     screenInFront() ||
+    // The story's map, or a comic over it.
+    document.querySelector(".wm-screen:not(.is-leaving), .story-comic") ||
     document.querySelector("[data-ui-confirm]") ||
     document.getElementById("reward-reveal") ||
     accountsUI()?.guestWarningPending ||
@@ -1099,8 +1102,8 @@ export const lobbyNewsUp = () =>
 /** The "Unlocked" dialog is up (one at a time). */
 let unlockShowing = false;
 /**
- * A level that opened something since this browser last looked: the
- * "Unlocked" dialog, once, on the Lobby, when nothing else is in front (the
+ * A level that opened something, or a raid boss that opened by either of its
+ * doors (raid-doors/), since this browser last looked: the "Unlocked" dialog, once, on the Lobby, when nothing else is in front (the
  * tour, a dialog, another screen, a reward being revealed). Otherwise it
  * waits for the next time the Lobby is free.
  */
@@ -1111,19 +1114,27 @@ export function maybeShowUnlocks() {
     return;
   const seen = loadSeenLevel(account);
   const due = unlocksDue(seen, level);
-  if (!due.show.length) {
+  const openNow = accountsUI().openBosses;
+  const told = loadToldBosses(account);
+  const bosses = openNow && bossesDue(told, openNow);
+  const remember = () => {
     if (seen !== due.seen) saveSeenLevel(account, due.seen);
-    return;
-  }
+    if (bosses && (!told || bosses.show.length))
+      saveToldBosses(account, bosses.told);
+  };
+  const opened = bosses?.show ?? [];
+  if (!due.show.length && !opened.length) return remember();
   if (lobbyBusy()) return;
-  saveSeenLevel(account, due.seen);
+  remember();
   unlockShowing = true;
-  const first = due.show[0].id;
-  void askConfirm(unlockDialog(level, due.show)).then((open) => {
+  const first = due.show[0]?.id;
+  void askConfirm(unlockDialog(level, due.show, opened)).then((open) => {
     unlockShowing = false;
     // Still on the hub (a room invite may have been taken meanwhile).
-    if (open && !myId && hubOpen()) openFeature(first);
-    else {
+    if (open && !myId && hubOpen()) {
+      if (first) openFeature(first);
+      else void accountsUI().showRaids(opened[0]);
+    } else {
       maybeShowGift();
       maybeShowQuietNews();
     }

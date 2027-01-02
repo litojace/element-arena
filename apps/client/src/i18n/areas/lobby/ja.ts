@@ -60,10 +60,12 @@ const lines: Lines<typeof lobby> = {
   "lobby.ui.closeDialog": "ダイアログを閉じる",
   "lobby.ui.menuContent": "メニューの内容",
   "lobby.ui.screenActions": "画面の操作",
-  "lobby.unlock.raids.name": "ボスレイド",
-  "lobby.unlock.raids.text":
-    "ひとりでもフレンドとでもボスに挑もう。ボスごとに身につけられるごほうびがあるよ。「対戦」から遊べるよ。",
-  "lobby.unlock.raids.locked": "ボスレイドはLv {level}で解放",
+  "lobby.unlock.boss.text":
+    "レイドが開いたよ。ひとりでもフレンドとでも挑んで、身につけられるごほうびをもらおう。",
+  "lobby.unlock.spire.name": "Spire",
+  "lobby.unlock.spire.text":
+    "登るほど手ごわくなる塔。ひとりでもフレンドとでも登れるよ。",
+  "lobby.unlock.spire.locked": "SpireはLv {level}で解放",
   "lobby.unlock.missions.name": "デイリーミッション",
   "lobby.unlock.missions.text":
     "1日6つの小さな目標。ひとつごとにコインがもらえる。",

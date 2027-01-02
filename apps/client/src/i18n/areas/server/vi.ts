@@ -136,6 +136,7 @@ const lines: Lines<typeof server> = {
   "server.raid.challenge": "Chọn một thử thách raid hợp lệ nha.",
   "server.raid.pings": "Đánh dấu chỉ dùng trong raid thôi.",
   "server.raid.pingWait": "Đợi xíu rồi hãy đánh dấu tiếp nha.",
+  "server.raid.notOpen": "Boss này chưa mở cho bạn.",
   "server.raid.rune":
     "Chỉ Người Mơ đang tỉnh mới báo rune được. Báo chậm lại xíu nha.",
   "server.raid.practice": "Tập đánh boss không còn nữa. Tải lại game nha.",

@@ -16,3 +16,27 @@
 :root[data-ui="poster"] .rh-card .rh-card-name {
   text-shadow: var(--bare-word-edge);
 }
+/* A locked card says what opens it, whole, under its name: words on the
+   card's ink foot, on a phone too. The foot reaches higher to hold them. */
+:root[data-ui="poster"] .rh-card-door {
+  color: var(--paper);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: pretty;
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .rh-card.is-locked::after {
+  background: linear-gradient(
+    180deg,
+    #0d0d0f99 0%,
+    transparent 22%,
+    transparent 36%,
+    #0d0d0ff2 74%
+  );
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .rh-card-door {
+    font-size: var(--fs-micro);
+  }
+}

@@ -139,6 +139,7 @@ const lines: Lines<typeof server> = {
   "server.raid.challenge": "올바른 레이드 도전을 골라 주세요.",
   "server.raid.pings": "핑은 레이드에서만 쓸 수 있어요.",
   "server.raid.pingWait": "잠시 후에 다시 핑해 주세요.",
+  "server.raid.notOpen": "그 보스는 아직 열리지 않았어요.",
   "server.raid.rune":
     "룬은 깨어 있는 꿈꾸는 자만 불러 줄 수 있어요. 한 번 부른 뒤엔 잠깐 쉬어 주세요.",
   "server.raid.practice":

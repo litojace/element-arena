@@ -43,7 +43,7 @@ const lines: Lines<typeof spire> = {
   "spire.start.climbFrom": "{floor}층부터 등반",
   "spire.start.party": "파티 등반 시작",
   "spire.start.gate":
-    "1~{top}층은 누구나 가능 · {boss} 레이드를 클리어하면 {next}층이 열려요",
+    "1~{top}층은 누구나 가능 · {boss}를 이기면 {next}층이 열려요",
   "spire.start.inRoom": "먼저 지금 방에서 나가요.",
   "spire.start.notLeader": "등반은 파티장이 시작해요.",
   "spire.start.whereElite":
@@ -65,7 +65,7 @@ const lines: Lines<typeof spire> = {
   "spire.state.cleared": "클리어",
   "spire.state.conquerFirst": "먼저 {zone}구역 정복",
   "spire.state.raidFirst": "먼저 이 보스의 레이드 클리어",
-  "spire.state.gate": "먼저 {boss} 클리어",
+  "spire.state.gate": "먼저 {boss} 이기기",
   "spire.state.next": "다음",
   "spire.state.floorFirst": "먼저 {floor}층 클리어",
   "spire.state.nextToClimb": "다음에 오를 층",
@@ -239,8 +239,7 @@ const lines: Lines<typeof spire> = {
   "spire.end.summit": "{zone}구역 정복 — Spire는 이제 내 거!",
   "spire.end.conquered": "{zone}구역 정복!",
   "spire.end.cleared": "{floor}층 클리어!",
-  "spire.end.gate":
-    "함께 오르는 모두가 {boss} 레이드를 클리어하면 {next}층이 열려요.",
+  "spire.end.gate": "함께 오르는 모두가 {boss}를 이기면 {next}층이 열려요.",
   "spire.end.gateButton": "{boss} 도전",
   "spire.end.bossHeld": "{floor}층에서 {boss}에게 막혔어요",
   "spire.end.echoesHeld": "{floor}층에서 에코에게 막혔어요",

@@ -6,7 +6,7 @@
  *
  * It shows on the Lobby (in the Journey card's place) for a new account,
  * until every step is done or the player hides it; Settings → Help brings it back.
- * Steps the server already knows about (a Cragmuff clear, something worn)
+ * Steps the server already knows about (Cragmuff beaten, something worn)
  * come from the account; the rest (a bot match finished)
  * are remembered per account in this browser, like seen rewards.
  *
@@ -14,7 +14,7 @@
  */
 import { esc, panel, button, tag, actionBar, actions } from "./ui/components";
 import { menuIcon, type IconName } from "./menu-icons";
-import { lockBadge, unlockOf, type Feature } from "./feature-unlocks";
+import { levelBadge } from "./feature-unlocks";
 import { t } from "./i18n";
 import "./getting-started.css";
 
@@ -58,7 +58,8 @@ export interface GuideSave {
 export interface GuideFacts {
   /** Player level, or undefined while the account loads. */
   level: number | undefined;
-  cragmuffClears: number;
+  /** Beaten in its raid or in the story. */
+  cragmuffBeaten: boolean;
   /** Something worn in an appearance slot, or a title. */
   wearing: boolean;
 }
@@ -112,7 +113,7 @@ export function saveGuide(account: string | undefined, save: GuideSave) {
 /** The account's facts fold into the save, so a step never comes undone. */
 export function settleGuide(save: GuideSave, facts: GuideFacts): GuideSave {
   const done = { ...save.done };
-  if (facts.cragmuffClears > 0) done.raid = true;
+  if (facts.cragmuffBeaten) done.raid = true;
   if (facts.wearing) done.wear = true;
   const all = GUIDE_STEPS.every((s) => done[s.id]);
   // A new account starts it; one that was shown keeps it.
@@ -169,12 +170,12 @@ export function guideCard(v: GuideView) {
 
 /**
  * The sheet: every step, the next one first to act on, and Hide. A step
- * whose feature is still locked at the player's level (`locks`: the boss,
- * until the first win's level) shows the padlock in Go's place.
+ * the player has no way to yet (`locks`: the boss, by the level its raid
+ * opens at) shows the padlock in Go's place.
  */
 export function guideMarkup(
   v: GuideView,
-  locks: Partial<Record<GuideStep, Feature>> = {},
+  locks: Partial<Record<GuideStep, number>> = {},
 ) {
   const rows = GUIDE_STEPS.map((s, i) => {
     const done = v.done[s.id],
@@ -183,7 +184,7 @@ export function guideMarkup(
     const action = done
       ? tag(t("welcome.guide.done"), "ok")
       : lock
-        ? `<span role="img" aria-label="${t("welcome.guide.opensAt", { level: unlockOf(lock).level })}">${lockBadge(lock)}</span>`
+        ? `<span role="img" aria-label="${t("welcome.guide.opensAt", { level: lock })}">${levelBadge(lock)}</span>`
         : button(t("welcome.guide.go"), {
             icon: "enter",
             size: "s",

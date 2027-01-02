@@ -49,9 +49,9 @@ export function keepOldAppRaids(accounts: Doors, socket: Socket) {
   const id = accountOf(socket);
   if (!id || !isOldApp(socket) || !accounts.keepRaids) return;
   const keep = () =>
-    void accounts
-      .keepRaids!(id)
-      .catch((error: unknown) => failed("keep an old app's bosses", error));
+    void accounts.keepRaids!(id).catch((error: unknown) =>
+      failed("keep an old app's bosses", error),
+    );
   keep();
   socket.on("disconnect", keep);
 }

@@ -160,6 +160,7 @@ export const server = {
   "server.raid.challenge": "Choose a valid raid challenge.",
   "server.raid.pings": "Pings are for raids.",
   "server.raid.pingWait": "Wait a moment before pinging again.",
+  "server.raid.notOpen": "That boss isn't open for you yet.",
   "server.raid.rune":
     "Only the awake Dreamer can call a rune. Wait a moment between calls.",
   "server.raid.practice":

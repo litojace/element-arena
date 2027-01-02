@@ -60,10 +60,12 @@ const lines: Lines<typeof lobby> = {
   "lobby.ui.closeDialog": "대화 상자 닫기",
   "lobby.ui.menuContent": "메뉴 내용",
   "lobby.ui.screenActions": "화면 동작",
-  "lobby.unlock.raids.name": "보스 레이드",
-  "lobby.unlock.raids.text":
-    "혼자 또는 친구와 보스를 잡아요. 보스마다 착용할 보상을 줘요. “시작” 버튼에서 찾을 수 있어요.",
-  "lobby.unlock.raids.locked": "보스 레이드는 Lv {level}에 열림",
+  "lobby.unlock.boss.text":
+    "레이드가 열렸어요. 혼자서도 친구와도 도전하고, 착용할 보상을 받아요.",
+  "lobby.unlock.spire.name": "Spire",
+  "lobby.unlock.spire.text":
+    "오를수록 어려워지는 탑이에요. 혼자서도 친구와도 올라요.",
+  "lobby.unlock.spire.locked": "Spire는 Lv {level}에 열림",
   "lobby.unlock.missions.name": "일일 미션",
   "lobby.unlock.missions.text":
     "하루 여섯 개의 작은 목표. 하나마다 코인을 줘요.",

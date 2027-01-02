@@ -18,12 +18,12 @@ const lines: Lines<typeof raidUi> = {
   "raid.stars.one": "{n} estrella",
   "raid.stars.other": "{n} estrellas",
   "raid.card.soon": "Muy pronto",
-  "raid.card.locked": "Supera a Cragmuff antes",
+  "raid.card.locked": "Bloqueado",
   "raid.card.clears.one": "{n} victoria",
   "raid.card.clears.other": "{n} victorias",
   "raid.card.new": "Nuevo",
   "raid.card.label": "{boss}, {stars}, {element}, {state}",
-  "raid.card.state.locked": "bloqueado: supera a Cragmuff antes",
+  "raid.card.state.locked": "bloqueado: {door}",
   "raid.card.state.soon": "muy pronto",
   "raid.card.state.new": "nuevo",
   "raid.card.tricks": "Luchadores con truco aquí",
@@ -45,7 +45,12 @@ const lines: Lines<typeof raidUi> = {
 
   "raid.start": "Empezar raid",
   "raid.start.soon": "{boss} llega muy pronto.",
-  "raid.start.locked": "Supera a Cragmuff una vez para desbloquear a {boss}.",
+  "raid.door.story.level": "Vence a {boss} en la historia o llega a Nv {level}",
+  "raid.door.story.raid":
+    "Vence a {boss} en la historia o supera el raid de {before}",
+  "raid.door.level": "Llega a Nv {level} para abrirlo",
+  "raid.door.raid": "Supera el raid de {before} para abrirlo",
+  "raid.door.go": "Ir a la historia",
   "raid.start.inRoom": "Primero sal de tu sala actual.",
   "raid.start.notLeader": "Quien lidera el grupo empieza el raid.",
   "raid.start.soloRevive":

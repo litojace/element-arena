@@ -71,7 +71,7 @@ export const spire = {
   "spire.start.climbFrom": "Climb from floor {floor}",
   "spire.start.party": "Start party climb",
   "spire.start.gate":
-    "Floors 1–{top} are open to everyone · clear {boss} to open floor {next}",
+    "Floors 1–{top} are open to everyone · beat {boss} to open floor {next}",
   "spire.start.inRoom": "Leave your current room first.",
   "spire.start.notLeader": "Your party leader starts the climb.",
   "spire.start.whereElite":
@@ -97,7 +97,7 @@ export const spire = {
   "spire.state.cleared": "Cleared",
   "spire.state.conquerFirst": "Conquer zone {zone} first",
   "spire.state.raidFirst": "Clear its raid first",
-  "spire.state.gate": "Clear {boss} first",
+  "spire.state.gate": "Beat {boss} first",
   "spire.state.next": "Next",
   "spire.state.floorFirst": "Clear floor {floor} first",
   "spire.state.nextToClimb": "Next to climb",
@@ -291,7 +291,7 @@ export const spire = {
   "spire.end.summit": "Zone {zone} conquered — the Spire is yours!",
   "spire.end.conquered": "Zone {zone} conquered!",
   "spire.end.cleared": "Floor {floor} cleared!",
-  "spire.end.gate": "Floor {next} opens once every climber has cleared {boss}.",
+  "spire.end.gate": "Floor {next} opens once every climber has beaten {boss}.",
   "spire.end.gateButton": "Fight {boss}",
   "spire.end.bossHeld": "{boss} held floor {floor}",
   "spire.end.echoesHeld": "The Echoes held floor {floor}",

@@ -17,7 +17,6 @@ import {
   type GuideStep,
   type GuideView,
 } from "./getting-started";
-import type { Feature } from "./feature-unlocks";
 import { t } from "./i18n";
 
 export interface GuideHooks {
@@ -28,8 +27,8 @@ export interface GuideHooks {
   /** The Lobby card follows. */
   changed(): void;
   toast(text: string): void;
-  /** Steps whose feature is still locked at the player's level. */
-  locks?(): Partial<Record<GuideStep, Feature>>;
+  /** Steps the player has no way to yet, with the level that opens them. */
+  locks?(): Partial<Record<GuideStep, number>>;
 }
 
 export function createGuide(hooks: GuideHooks) {
