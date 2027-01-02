@@ -5,7 +5,7 @@ from kit import Shape, hue
 from . import palette as P
 from .inkpurr import inkpurr
 from .masonry import stone, stone_lantern, swept_roof, trim, wood
-from .yard_lantern import yard_lantern
+from .yard_lantern import BURNING, OUT, yard_lantern
 
 WALL = 0.66
 
@@ -31,7 +31,7 @@ def gate(lit):
         inkpurr(s, (x, 0.05, z), k, flip, up)
     inkpurr(s, (0, 0.0, 1.885), 0.86, 1)
     for side in (-1, 1):
-        yard_lantern(s, (side * 0.98, -0.36, 0.0), 1.16, lit)
+        yard_lantern(s, (side * 0.98, -0.36, 0.0), 1.16, BURNING if lit else OUT)
         stone_lantern(s, (side * 1.80, -0.38, 0.0), 0.95, lit)
     return s.mesh()
 

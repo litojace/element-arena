@@ -7,9 +7,9 @@ from gardens.yard_lantern import yard_lantern
 from kinds import THING
 from kit import Shape
 
+from .posts_at import POSTS
 from .views import PANEL
 
-POSTS = ((1330, 664, 236), (2270, 664, 236), (850, 790, 348), (2750, 790, 348))
 TALL = 1.14  # the kit's, at size 1
 
 
@@ -19,10 +19,11 @@ def spots():
         yield (*PANEL.spot(u, away), tall * away / PANEL.focal / TALL)
 
 
-def stand(lit):
+def stand(states):
+    """`states`: one for each post (gardens/yard_lantern.py)."""
     for i, (x, y, k) in enumerate(spots()):
         s = Shape(f"yard-lantern-{i}", i)
-        yard_lantern(s, (0, 0, 0), 1.0, lit)
+        yard_lantern(s, (0, 0, 0), 1.0, states[i])
         kit.stand(s.mesh(), (x, y, 0), k, index=THING)
 
 

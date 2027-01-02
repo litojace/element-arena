@@ -3,6 +3,8 @@ colors are drawPost's (apps/client/src/raid-yard-pieces.ts), in the fight's
 pixels from the floor up, so the map and the comic show the same one."""
 import math
 
+import bpy
+import kit
 from kit import TAU, hue
 
 PX = 1.14 / 101  # 1.14 tall at k 1
@@ -29,28 +31,61 @@ def foot():
     return hue("#aeabbd", second="#8a87a0", mottle=0.18, grain=30, worn=0.35, vary=0.02)
 
 
-def glass(lit):
-    if lit:
-        return hue("#ff9f30", second="#ffbb58", rough=0.9, glow=0.70, mottle=0.06, worn=0, vary=0)
-    return hue("#5c629a", second="#454a7c", rough=0.35, mottle=0.10, worn=0, vary=0)
+OUT, GLOWING, BURNING = range(3)  # cold; another lamp's light caught in its glass; its own flame
+# The lit glass and its flame are light alone, drawPost's and drawFlame's
+# gradients: (how far out, color), read at the lamp's own (x, z). Yellower than
+# theirs, for the night turns every color a little to violet.
+PANE = ((0, "#fff094"), (0.3, "#ffda5c"), (0.7, "#ffb02c"), (1, "#dc7414"))
+HOT = ((0, "#fffff0"), (0.5, "#fffbc4"), (1, "#ffe67c"))
+PANE_MIDDLE, PANE_REACH = 62.0, 20.0
+FLAME_FOOT, FLAME_TALL, FLAME_HALF = 53.5, 18.0, 5.2
 
 
-def _tear(size, low):
-    """A flame's outline, drawFlame's: (x, z) from its foot at `low`."""
-    half = [(0, 0), (2.6, 0.7), (4.2, 2.4), (4.3, 5.0), (3.3, 8.2), (1.6, 11.8), (0, 15)]
-    return [(x * size, low + z * size) for x, z in half] + [(-x * size, low + z * size) for x, z in half[-2:0:-1]]
+def shining_glass(burning, foot, px):
+    """One material, so no line is ever drawn round the flame; `foot` and `px`:
+    where the lantern stands in its thing, and how large."""
+    name = f"yard lantern glass {burning} {foot} {px}"
+    if name in kit.MATERIALS:
+        return kit.MATERIALS[name]
+    m = bpy.data.materials.new(name)
+    n = kit.Nodes(m)
+    at = n.add("SeparateXYZ", {0: n.add("TexCoord").outputs["Object"]}).outputs
+    x = n.math("ABSOLUTE", n.math("DIVIDE", n.math("SUBTRACT", at[0], foot[0]), px))
+    z = n.math("DIVIDE", n.math("SUBTRACT", at[2], foot[2]), px)
+    up = n.math("SUBTRACT", z, PANE_MIDDLE)
+    far = n.math("DIVIDE", n.math("SQRT", n.math("ADD", n.math("MULTIPLY", x, x), n.math("MULTIPLY", up, up))), PANE_REACH)
+    colour = _gradient(n, far, PANE)
+    if burning:  # a drop: widest a third of the way up, closing to a point
+        v = n.math("DIVIDE", n.math("SUBTRACT", z, FLAME_FOOT), FLAME_TALL)
+        held = n.math("MINIMUM", n.math("MAXIMUM", v, 0.0001), 0.9999)
+        half = n.math("MULTIPLY", n.math("MULTIPLY", n.math("POWER", held, 0.5), n.math("SUBTRACT", 1, held)), FLAME_HALF * 2.6)
+        edge = n.math("DIVIDE", x, n.math("MAXIMUM", half, 0.05))
+        there = n.math("MULTIPLY", n.ramp(v, 0, 0.06, 0, 1), n.ramp(v, 0.90, 1, 1, 0))
+        colour = n.blend(colour, _gradient(n, edge, HOT), n.math("MULTIPLY", n.ramp(edge, 0.55, 1.15, 1, 0), there))
+    n.set("Base Color", (0, 0, 0, 1))
+    n.set("Specular IOR Level", 0.0)
+    n.set("Emission Color", colour)
+    n.set("Emission Strength", 1.0)
+    kit.MATERIALS[name] = m
+    return m
 
 
-def _flame(s, at, px, front):
-    """Behind the glass, so drawn on it: the front pane leans out upward."""
-    for size, low, near, tone, glow in ((1.15, 54, 0.3, "#ff3206", 0.8), (0.62, 55, 0.6, "#fff3c4", 2.2)):
-        s.use(hue(tone, glow=glow, worn=0, vary=0))
-        y = at(0, front - near, 0)[1]
-        s.slab([at(x, 0, z)[::2] for x, z in _tear(size, low)], y, y + 3 * px)
+def _gradient(n, t, stops):
+    colour = kit.linear(stops[0][1])
+    for (a, _), (b, tone) in zip(stops, stops[1:]):
+        colour = n.blend(colour, kit.linear(tone), n.ramp(t, a, b, 0, 1))
+    return colour
 
 
-def yard_lantern(s, at, k, lit):
-    """It stands at `at`; the two stone steps' front is toward us."""
+def glass(state, foot, px):
+    if state == OUT:
+        return hue("#5c629a", second="#454a7c", rough=0.35, mottle=0.10, worn=0, vary=0)
+    return shining_glass(state == BURNING, foot, px)
+
+
+def yard_lantern(s, at, k, state):
+    """It stands at `at`, its two stone steps' front toward us. `state`: OUT,
+    GLOWING or BURNING."""
     px = PX * k
     to = lambda x, y, z: (at[0] + x * px, at[1] + y * px, at[2] + z * px)
     turned = lambda profile, n=16: s.lathe([(r * px, z * px) for r, z in profile], n, at, n > 6)
@@ -68,10 +103,8 @@ def yard_lantern(s, at, k, lit):
     band(5.0, 33, 35.6, 16)
     band(16.4, 48, 52)
     band(18.6, 77, 81.5)
-    s.use(glass(lit))
+    s.use(glass(state, at, px))
     turned([(13, 51.5), (16, 77.5)], 6)
-    if lit:
-        _flame(s, to, px, -15 * math.cos(math.pi / 6))
     s.use(frame())
     for i in range(6):
         c, q = math.cos(i * TAU / 6), math.sin(i * TAU / 6)
