@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -43,6 +44,8 @@ interface SkyFrame {
   curtain: boolean;
   ship: boolean;
   leaving: boolean;
+  /** How strongly the curtain's name shows, its own fade and the curtain's. */
+  name: number;
   opacity: number;
 }
 
@@ -63,6 +66,12 @@ function watchSkies(page: Page) {
         ship: drawn(".deck-sky"),
         leaving: !!curtain?.classList.contains("is-leaving"),
         opacity: curtain ? Number(getComputedStyle(curtain).opacity) : 0,
+        name: curtain
+          ? Number(
+              getComputedStyle(curtain.querySelector(".server-startup-brand")!)
+                .opacity,
+            )
+          : 0,
       });
       requestAnimationFrame(sample);
     };
@@ -97,6 +106,10 @@ for (const healthMs of [0, 2500])
     expect(
       frames.some((f) => f.leaving && f.opacity > 0 && f.opacity < 1),
     ).toBe(true);
+    // Its name is gone before the ship's, in another place, shows through.
+    expect(
+      frames.filter((f) => f.leaving && f.opacity < 1 && f.name > 0.02),
+    ).toEqual([]);
     // Lifted: the airship's sky alone, and no picture of the curtain's left.
     await expect(page.locator(".deck-sky")).toBeVisible();
     await expect(page.locator(".dawn-sky")).toHaveCount(0);
@@ -110,19 +123,244 @@ for (const healthMs of [0, 2500])
 test("the boot page shows its English line only when loading is slow", async ({
   page,
 }) => {
+  await holdGame(page);
+  const opacityAt = (ms: number) =>
+    page.locator("#app-boot p").evaluate((el, at) => {
+      const fade = el.getAnimations()[0]!;
+      fade.pause();
+      fade.currentTime = at;
+      return Number(getComputedStyle(el).opacity);
+    }, ms);
+  expect(await opacityAt(0)).toBe(0);
+  expect(await opacityAt(1900)).toBe(0);
+  expect(await opacityAt(2500)).toBe(1);
+});
+
+/** The page with the game's code held back: the boot screen alone. */
+async function holdGame(page: Page) {
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, () => {});
   void page.goto("/").catch(() => {});
-  const line = page.locator("#app-boot p");
-  await line.waitFor({ state: "attached" });
-  const words = () =>
-    line.evaluate((el) => ({
-      opacity: Number(getComputedStyle(el).opacity),
-      at: Number(el.getAnimations()[0]?.currentTime ?? Infinity),
-    }));
-  const first = await words();
-  expect(first.at).toBeLessThan(4000);
-  expect(first.opacity).toBe(0);
-  await expect
-    .poll(async () => (await words()).opacity, { timeout: 10_000 })
-    .toBe(1);
+  await page.locator("#app-boot .dawn-sky.is-in").waitFor();
+}
+
+/** Where a sky's layers are, each picture's box on the screen. */
+const layers = (page: Page, parts: readonly string[]) =>
+  page.evaluate(
+    (selectors) =>
+      selectors.map((selector) => {
+        const el = document.querySelector(selector)!;
+        // The drift aside: where the layer is at the start of its clock.
+        for (const animation of el.getAnimations()) {
+          animation.pause();
+          animation.currentTime = 0;
+        }
+        const r = (
+          el.querySelector("img") ?? (el as HTMLElement)
+        ).getBoundingClientRect();
+        return [r.x, r.y, r.width, r.height].map((v) => Math.round(v * 2) / 2);
+      }),
+    parts,
+  );
+
+for (const size of [
+  { width: 667, height: 375 },
+  { width: 852, height: 393 },
+  { width: 1180, height: 820 },
+  { width: 1440, height: 900 },
+])
+  test(`the curtain's sky is the airship's, place for place, ${size.width}x${size.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await signedOut(page, 1500);
+    await page.goto("/");
+    await page.locator("#server-startup .dawn-sky.is-in").waitFor();
+    const curtain = await layers(page, [
+      "#server-startup .dawn-heavens",
+      "#server-startup .dawn-sea",
+      "#server-startup .dawn-clouds",
+    ]);
+    await frontDoorOpen(page);
+    expect(
+      await layers(page, [".deck-sky", ".deck-sea", ".deck-clouds"]),
+    ).toEqual(curtain);
+  });
+
+test("the clouds are where they were when one sky takes over from another", async ({
+  page,
+}) => {
+  await signedOut(page);
+  await page.goto("/");
+  await frontDoorOpen(page);
+  // One clock: every layer's drift began with the page, whoever draws it.
+  expect(
+    await page.evaluate(() =>
+      [".deck-sky", ".deck-sea", ".deck-clouds"].map(
+        (layer) => document.querySelector(layer)!.getAnimations()[0]?.startTime,
+      ),
+    ),
+  ).toEqual([0, 0, 0]);
 });
+
+test("with Reduce motion the sky is there, and still", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await holdGame(page);
+  const drifting = () =>
+    page.evaluate(
+      () =>
+        [...document.querySelectorAll(".dawn-air > *")].filter(
+          (layer) => layer.getAnimations().length,
+        ).length,
+    );
+  expect(await drifting()).toBe(0);
+  await expect(page.locator("#app-boot .dawn-heavens")).toBeVisible();
+});
+
+test("without the pictures the sky keeps its own colors", async ({ page }) => {
+  await page.route(/painted\/(sky|sea|clouds)\.webp$/, (route) =>
+    route.abort("failed"),
+  );
+  await signedOut(page);
+  await page.goto("/");
+  const sky = page.locator("#server-startup .dawn-sky");
+  await expect(sky).toBeVisible();
+  await expect(sky).not.toHaveClass(/is-in/);
+  expect(
+    await sky.evaluate((el) => getComputedStyle(el).backgroundImage),
+  ).toContain("rgb(168, 187, 226)");
+  await frontDoorOpen(page);
+});
+
+test("the runner wears this device's last costume from the first", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as any;
+    w.__runners = [];
+    new MutationObserver(() => {
+      const key = document.querySelector<HTMLElement>(".server-startup-runner")
+        ?.dataset.runner;
+      if (key && w.__runners.at(-1) !== key) w.__runners.push(key);
+    }).observe(document, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-runner"],
+    });
+    localStorage.setItem("arena-featured-fighter", "voltkit");
+  });
+  const enter = async () => {
+    await page.goto("/");
+    await expect
+      .poll(
+        async () => {
+          await page.evaluate(() => (window as any).__sock?.fire("connect"));
+          return page.locator("#server-startup, #app-boot").count();
+        },
+        { timeout: 40_000 },
+      )
+      .toBe(0);
+    return page.evaluate(() => (window as any).__runners as string[]);
+  };
+  // The first visit learns it once the profile is in; the next one knows.
+  const costume = (await enter()).at(-1)!;
+  expect(costume).toMatch(/^voltkit:voltkit-stormcrown/);
+  await page.waitForFunction(() => !!localStorage.getItem("ea-profile-copy"));
+  expect(await enter()).toEqual([costume]);
+});
+
+for (const size of [
+  { width: 667, height: 375 },
+  { width: 568, height: 320 },
+  { width: 1440, height: 900 },
+])
+  test(`a failed load keeps the name, over its words and button, ${size.width}x${size.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.addInitScript(() =>
+      sessionStorage.setItem("arena-boot-retry", String(Date.now())),
+    );
+    let fail!: () => void;
+    const failing = new Promise<void>((resolve) => (fail = resolve));
+    await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
+      await failing;
+      await route.abort("failed");
+    });
+    void page.goto("/").catch(() => {});
+    const name = await page.locator("#app-boot .wordmark").boundingBox();
+    fail();
+    await page.locator("#app-boot.is-failed").waitFor();
+    // Drawn by the page's styles now, in the same place.
+    const after = await page.locator("#app-boot .boot-card").evaluate((el) => {
+      const mark = getComputedStyle(el, "::before");
+      return {
+        picture: mark.backgroundImage,
+        top: parseFloat(mark.top),
+        width: parseFloat(mark.width),
+        height: parseFloat(mark.height),
+      };
+    });
+    expect(after.picture).toContain("/assets/wordmark-small.svg");
+    expect(after.top).toBeCloseTo(name!.y, 0);
+    expect(after.width).toBeCloseTo(name!.width, 0);
+    const boxOf = async (selector: string) =>
+      (await page.locator(selector).boundingBox())!;
+    const words = [
+      await boxOf("#app-boot h1"),
+      await boxOf("#app-boot p"),
+      await boxOf("#app-boot button"),
+    ];
+    let above = after.top + after.height;
+    for (const box of words) {
+      expect(box.y).toBeGreaterThanOrEqual(above - 0.5);
+      expect(Math.abs(box.x + box.width / 2 - size.width / 2)).toBeLessThan(1);
+      above = box.y + box.height;
+    }
+    expect(above).toBeLessThanOrEqual(size.height);
+    expect(words[2]!.height).toBeGreaterThanOrEqual(44);
+  });
+
+// The apps' launch pictures (scripts/native-splash.mjs) are the page's first
+// colors: run that script again when this fails.
+for (const path of [
+  "apps/client/ios/App/App/Assets.xcassets/Splash.imageset/dawn.png",
+  "apps/client/android/app/src/main/res/drawable-nodpi/splash.png",
+])
+  test(`the launch picture is the sky's colors: ${path.split("/")[2]}`, async ({
+    page,
+  }) => {
+    const dawn = readFileSync("apps/client/index.html", "utf8").match(
+      /--dawn: (linear-gradient\([\s\S]*?\));/,
+    )![1]!;
+    const picture = `data:image/png;base64,${readFileSync(path).toString("base64")}`;
+    const stripes = async (background: string) => {
+      await page.setViewportSize({ width: 16, height: 400 });
+      await page.setContent(
+        `<body style="margin:0;height:100vh;--horizon:50%;background:${background}">`,
+      );
+      const shot = (await page.screenshot()).toString("base64");
+      return page.evaluate(async (png) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${png}`;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = 16;
+        canvas.height = 400;
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(image, 0, 0);
+        return Array.from({ length: 20 }, (_, i) => [
+          ...ctx.getImageData(8, i * 20 + 5, 1, 1).data,
+        ]);
+      }, shot);
+    };
+    const sky = await stripes(dawn.replace(/\s+/g, " "));
+    const launch = await stripes(`url(${picture}) 0 0 / 100% 100%`);
+    sky.forEach((color, row) =>
+      color.forEach((level, i) =>
+        expect(Math.abs(level - launch[row]![i]!), `row ${row}`).toBeLessThan(
+          4,
+        ),
+      ),
+    );
+  });

@@ -10,7 +10,7 @@
 // shape of screen. Android 12 and later show no picture, only the app's icon
 // on one color (values/styles.xml).
 //
-// Run it after changing `--dawn` (tests/unit/dawn-sky.test.ts tells).
+// Run it after changing `--dawn` (tests/visual/dawn-sky.spec.ts tells).
 // PW_CHROMIUM: another Chromium than Playwright's.
 import { chromium } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
