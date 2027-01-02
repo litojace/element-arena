@@ -1,7 +1,6 @@
 /**
  * A court modeled in Blender (scripts/court-blender, docs/modeled-courts.md):
- * its pictures drawn into the same canvases, at the same sizes, as a court
- * painted by code. The pictures are cut from one render of one scene, so
+ * its pictures drawn into the canvases the battle shows. They are cut from one render of one scene, so
  * they meet without a seam.
  */
 import {
@@ -9,7 +8,7 @@ import {
   COURT_APRON,
   COURT_BEYOND,
   STANDS,
-  MODELED_SURROUND_RECT,
+  SURROUND_RECT,
 } from "../court-frame";
 import { RULES, type Rect } from "@arena/shared";
 import { modeledPictures } from "./modeled-pictures";
@@ -107,12 +106,11 @@ export function modeledCourt(
         { x: 0, y: 0, w: RULES.width, h: COURT_APRON },
         { plain: plain.wall },
       ),
-    surroundRect: MODELED_SURROUND_RECT,
     surround: (c) =>
       draw(
         c,
         "around",
-        { ...MODELED_SURROUND_RECT, x: 0, y: 0 },
+        { ...SURROUND_RECT, x: 0, y: 0 },
         { plain: plain.wall },
       ),
   };

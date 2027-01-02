@@ -9,6 +9,7 @@ import {
   settle,
   skipTour,
   snap,
+  resultsTakePresses,
 } from "./helpers";
 import { ALL_READ, comicsRead } from "./story-comics-read";
 import { pickStop } from "./story-trail-open";
@@ -199,6 +200,7 @@ for (const size of SIZES)
     await expect(page.locator("#story-leave")).toHaveCount(0);
     await snap(page, info, `story-leave-results-${size.name}`);
 
+    await resultsTakePresses(page);
     await page.locator("#story-continue").click();
     const map = page.locator(".wm-screen");
     // Still saving: Continue waits on the sheet, so the map can't read the
@@ -264,6 +266,7 @@ test("after a loss, Leave goes to the map with the same stage picked", async ({
   const [r, g, b] = await fillOf(page, "#story-leave");
   expect(r).toBeGreaterThan(150);
   expect(r! - Math.max(g!, b!)).toBeGreaterThan(60);
+  await resultsTakePresses(page);
   await page.locator("#story-leave").click();
   const map = page.locator(".wm-screen");
   await expect(map.locator('[data-wm-place="trail"]')).toBeVisible();
@@ -295,6 +298,7 @@ for (const { name, won, button } of [
     await page.evaluate(() => (window as any).__storyStage.start("c1-t2"));
     await pushUntilBattle(page);
     await finish(page, won);
+    await resultsTakePresses(page);
     await page.locator(button).click();
     await expect(page.locator("#lobby-play")).toBeVisible();
     await page.waitForTimeout(300);
@@ -315,6 +319,7 @@ test("Continue goes on when the stars couldn't be saved", async ({
   await tell(page, won("c1-t4", "saving"));
   await tell(page, won("c1-t4", "unavailable"));
   await expect(page.locator(".rx-status.is-error")).toBeVisible();
+  await resultsTakePresses(page);
   await page.locator("#story-continue").click();
   // Long before SAVE_WAIT_MS, which a save that never answers takes.
   await expect(page.locator('.wm-screen [data-wm-place="trail"]')).toBeVisible({
@@ -380,6 +385,7 @@ for (const end of ENDS)
       end.after,
     );
     await tell(page, won(end.stage, "saved", end.button === "encore"));
+    await resultsTakePresses(page);
     await page.locator("#story-continue").click();
     const map = page.locator(".wm-screen");
     await expect(map.locator('[data-wm-place="trail"]')).toBeVisible();

@@ -132,7 +132,10 @@ const GOGGLES: RoundGoggles = {
   y: 59,
   apart: 12,
   size: 0.88,
-  near: "translate(75 61) rotate(-8) scale(.7 .9)",
+  side: {
+    near: { at: [77, 61], size: [6.8, 9], out: [-5, -2.2], lean: 22 },
+    far: { at: [66.4, 62.4], size: [4.8, 8], out: [-4.2, -2], lean: 24 },
+  },
 };
 
 /** Mystowl "Rally Navigator": it knows every road, and the way is drawn on the map in its wing. */
