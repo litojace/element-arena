@@ -10,6 +10,14 @@
   /* What an entrance's or a victory's scene keeps clear of, beside the name
      under it (shop-stage/camera.ts): the Entrance and Victory buttons. */
   --fit-clear-top: 90px;
+  /* How wide the fighter's canvas host is, and so how large it is drawn: a pet
+     on the same stage takes its size from it (themes/poster/pets.css). Up to
+     500 px on a narrow stage; a wider stage gets a host as wide as itself. */
+  --fit-host-w: clamp(
+    100cqw,
+    (100cqh - var(--fit-info-h)) * 1.25,
+    max(100cqw, 500px)
+  );
   isolation: isolate;
   container-type: size;
 }
@@ -104,11 +112,10 @@
   top: 0;
   bottom: var(--fit-info-h);
   left: 50%;
-  /* Up to 500 px on a narrow stage; a wider stage gets a host as wide as
-     itself. The preview draws at the size it is shown times the screen's
+  /* The preview draws at the size it is shown times the screen's
      density, with textures to match (shop-preview.ts), so a big stage
      shows a big, sharp fighter. */
-  width: clamp(100cqw, (100cqh - var(--fit-info-h)) * 1.25, max(100cqw, 500px));
+  width: var(--fit-host-w);
   height: auto;
   transform: translateX(-50%);
   aspect-ratio: auto;
