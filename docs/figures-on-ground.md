@@ -23,6 +23,12 @@ story's friends, in fights, the Lobby, the Plaza, results and comics.
   little to the side, never by turning in. Terradon's is short and cut blunt, so
   its root goes further into the body. After a change run
   `redesign-motion.spec.ts` and `champion-animation.spec.ts` (`tests/visual/`).
+- A soft tail bends as it sways, its tip a moment after its root (owner,
+  1 Jan 2027). How much goes by what it is made of: fur softly, a fin slowly, a
+  thin one most at the tip, one with a ball or a charm at its end only a little.
+  Stiff and very short ones turn whole. Its rows only slide sideways, so its
+  line on the floor stays where it is, and its outline is one unbroken curve.
+  Its tip goes no further behind the head than a stiff one's would.
 - A tail that is held up (Shadopus, Astrabun, Halcyra) may be anywhere over the
   floor, never under it.
 
@@ -106,6 +112,10 @@ who floats still has no tail under its own feet.
 | `animation/champion-sits.ts`               | Each seat: how far down, on which legs, and what comes up clear of it      |
 | `animation/seat-lifts.ts`                  | What a costume holds or wears low, lifted while it sits                    |
 | `animation/tail-sway.ts`                   | Each figure's own beat                                                     |
+| `animation/tail-bend.ts`                   | Which tails bend, and how                                                  |
+| `animation/bent-picture.ts`                | Draws one in a fight (strips in the same batch) and on a stage             |
+| `animation/bent-sheet.ts`                  | The bent copy a 2D canvas draws                                            |
+| `plaza/plaza-tail.ts`                      | The same bend in the Plaza                                                 |
 | `animation/rig.ts`                         | Does it last, after everything else that moved the body                    |
 | `plaza/plaza-stand.ts`                     | The same for the Plaza, which poses its own fighters                       |
 | `creature-profile.ts` (`profilePartOrder`) | Near leg, tail, far leg                                                    |
