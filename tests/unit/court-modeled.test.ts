@@ -4,10 +4,7 @@ import { ARENAS } from "@arena/shared";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { coverOf } from "../../apps/client/src/battle/block-covers";
 import { COURT_ART } from "../../apps/client/src/courts/index";
-import {
-  BLOCK_PAD,
-  MODELED_SURROUND_RECT,
-} from "../../apps/client/src/court-frame";
+import { BLOCK_PAD, SURROUND_RECT } from "../../apps/client/src/court-frame";
 import {
   PAINTED_DIR,
   isModeled,
@@ -103,7 +100,7 @@ describe.each(COURTS)("%s's court", (court) => {
 it("a court's parts cover what the game shows of it", () => {
   const { windows } = layoutOf("sandstorm-canyon");
   const [x0, x1, y0, y1] = windows.around;
-  const r = MODELED_SURROUND_RECT;
+  const r = SURROUND_RECT;
   expect([x0, x1, y0, y1]).toEqual([r.x, r.x + r.w, r.y, r.y + r.h]);
   expect(partsOf(layoutOf("sandstorm-canyon"))).toHaveLength(
     3 + ARENAS["sandstorm-canyon"].obstacles.length,

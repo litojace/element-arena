@@ -65,8 +65,11 @@ export const FILL_BOT_LEVEL: BotDifficulty = "hard";
  * "expert", which only the balance scripts use (scripts/balance). Players
  * can never pick it: rooms take a BotDifficulty (BOT_DIFFICULTIES, checked
  * by the server's schema), and an expert brain reports itself as Hard.
+ * "rookie" is Easy's gentler self for a new player (levelFor) and reports
+ * itself as Easy; "newcomer" is a stand-in new player, for balance only.
  */
-export type BotLevel = BotDifficulty | "expert" | "human";
+export type BotLevel =
+  BotDifficulty | "rookie" | "expert" | "human" | "newcomer";
 /**
  * Counterplay a decent player knows, each switchable for measuring what it
  * changes (docs/balance-overhaul.md, "An expert bot for measuring").
@@ -488,20 +491,22 @@ export const RAID_BOT_PROFILES: Record<BotDifficulty, Profile> = {
  * 76%), and the gaps between the levels stay as wide (docs/smarter-bots.md).
  */
 export const BOT_PROFILES: Record<BotDifficulty, Profile> = {
-  // Easy is still a beginner, a slightly quicker one: it reacts and decides
-  // sooner, rests less and dodges a little more often.
+  // Easy is a beginner that leaves room to act. Of all it does, its pace was
+  // what a newcomer couldn't answer (2.0, scripts/balance/first-match.ts):
+  // easing its aim, skills, dodging or opening hardly helped them, longer
+  // thought and more pauses did (docs/smarter-bots.md, "Easy lets you breathe").
   easy: {
     ...RAID_BOT_PROFILES.easy,
-    reaction: 0.47,
+    reaction: 0.58,
     aimError: 0.26,
     lead: 0.05,
     dodge: 0.18,
-    think: 0.38,
+    think: 0.5,
     skillUse: 0.38,
-    hesitate: 0.22,
+    hesitate: 0.27,
     fooledByClone: 0.78,
     engage: 0.012,
-    rest: 0.36,
+    rest: 0.45,
     kite: 0.3,
     retreat: 0.22,
     markReaction: 0.88,
@@ -611,9 +616,73 @@ export const HUMAN_PROFILE: Profile = {
   expert: { ...EXPERT_PROFILE.expert!, lookAhead: false },
   perceive: HUMAN_PERCEIVE,
 };
+/**
+ * The bot a new player meets at Easy until their first win (levelFor;
+ * docs/onboarding.md, "The first real match"). It fights with the same kit
+ * and no less health, but late, loosely and with long pauses, so a newcomer
+ * has time to find their buttons. Measured with scripts/balance/first-match.ts.
+ */
+export const ROOKIE_PROFILE: Profile = {
+  ...BOT_PROFILES.easy,
+  reaction: 0.85,
+  aimError: 0.45,
+  lead: 0,
+  dodge: 0.03,
+  think: 0.7,
+  skillUse: 0.16,
+  hesitate: 0.37,
+  rest: 0.55,
+  opening: [1.8, 2.6],
+};
+/**
+ * A stand-in newcomer, for balance only (never offered to players): the
+ * weaker half of first-time players. It sees late, aims loosely, hardly
+ * dodges and mostly forgets its skills. Of 32 real accounts whose first match
+ * was against a bot 20 won it (1 Jan 2027), but those count people who have
+ * played such games before; this one wins about one in four against Easy.
+ */
+export const NEWCOMER_PROFILE: Profile = {
+  ...BOT_PROFILES.easy,
+  reaction: 0.7,
+  aimError: 0.35,
+  lead: 0,
+  dodge: 0.05,
+  think: 0.6,
+  skillUse: 0.25,
+  hesitate: 0.3,
+  rest: 0.3,
+  kite: 0.1,
+  retreat: 0.05,
+  healingZones: 0.05,
+  markReaction: 1.2,
+  dazeBy: undefined,
+  opening: [0.8, 2],
+};
+/** The level a bot match's bot plays at: gentler until the first win. */
+export const levelFor = (
+  asked: BotDifficulty,
+  wins: number | undefined,
+): BotLevel => (asked === "easy" && wins === 0 ? "rookie" : asked);
+/** After a new player's first win their bots play Easy as everyone's do. */
+export function retireRookies(bots: Map<string, BotBrain>, seed: number) {
+  for (const [id, brain] of bots)
+    if (brain.level === "rookie") bots.set(id, new BotBrain(id, "easy", seed));
+}
+/** The difficulty each level says it is. */
+const SHOWN_LEVEL: Record<BotLevel, BotDifficulty> = {
+  easy: "easy",
+  normal: "normal",
+  hard: "hard",
+  rookie: "easy",
+  newcomer: "easy",
+  expert: "hard",
+  human: "hard",
+};
 /** Every profile a BotBrain can use, the expert's included (balance scripts). */
 export const BALANCE_PROFILES: Record<BotLevel, Profile> = {
   ...BOT_PROFILES,
+  rookie: ROOKIE_PROFILE,
+  newcomer: NEWCOMER_PROFILE,
   expert: EXPERT_PROFILE,
   human: HUMAN_PROFILE,
 };
@@ -967,7 +1036,7 @@ export class BotBrain {
     seed = 1,
   ) {
     this.profile = BALANCE_PROFILES[level];
-    this.difficulty = level === "expert" || level === "human" ? "hard" : level;
+    this.difficulty = SHOWN_LEVEL[level];
     this.random = rng(seed);
   }
   /**
@@ -1249,7 +1318,7 @@ export class BotBrain {
       this.level !== "expert" &&
       this.level !== "human"
     )
-      this.profile = RAID_BOT_PROFILES[this.level];
+      this.profile = RAID_BOT_PROFILES[this.difficulty];
     const input = this.rules(arena, me);
     // The opening holds its skills: no look-ahead to cast one either.
     if (!this.profile.expert?.lookAhead || this.holding) return input;

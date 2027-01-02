@@ -1,3 +1,5 @@
+import { roundShape } from "../../props/edge-on";
+import { lensesAside, type LensAside } from "../../props/lenses-aside";
 import {
   dot,
   flat,
@@ -133,13 +135,23 @@ const lens = (k: Kit, name: string) =>
     ),
   ) +
   flat("M-6.4 1.6L.6 -7H4.4L-4.6 4.6Z", "#ffffff", 0.75);
+/** From the side they lean back with the brow. */
+const SHADES_ASIDE = {
+  far: { at: [65, 62], turn: 30, wide: 0.32 },
+  near: { at: [75, 60.6], turn: 22, wide: 0.56 },
+} satisfies Record<string, LensAside>;
 const shades = (k: Kit, dir: RedesignView) => {
   if (dir === "up") return "";
   if (dir === "left")
     return (
       line("M82 58Q104 52.6 122 61", INK, 4.4) +
       line("M82 57.4Q104 52.2 121 60.4", MAGENTA, 1.6) +
-      group(lens(k, "near"), "translate(74 61) rotate(-8) scale(.78 1)")
+      lensesAside(SHADES_ASIDE, {
+        shape: roundShape(9.6),
+        wall: INK,
+        face: lens(k, "near"),
+        deep: 1.8,
+      })
     );
   return (
     path("M93 57.6Q100 53.4 107 57.6", "none", ' stroke-width="3.6"') +

@@ -232,6 +232,16 @@ of the surround's picture, which never shows. The memory stays the same, the
 file grows a little. `stand_round` must build for `side` what it builds for
 `around`.
 
+Look at the foot of such a court at 3x. The crisp pieces fill that hidden
+middle to its last row, and the row under it is the first one shown below the
+court. WebP keeps color at half size, so a little of a piece's color runs into
+that row. Lily Marsh and the Bamboo Dojo show about 2 levels of 255 there,
+which nobody sees; oak above pink cupboards in Sweet Kitchen showed a thin
+yellow line across the whole foot, so it goes without crisp sides. A court that
+shows one leaves the surround's own picture in the outermost rows: pieces a
+little less `tall` (`SHARP_SIDE`), for that court only, since another number
+there means rendering every court that has crisp sides again.
+
 **What floats is one table.** Lily Marsh's water moves in the client, and a
 swell passes round each pad. So the pads' places are the client's own
 (`courts/lily-marsh-afloat.ts`); `layout.ts` hands them to the model as
@@ -279,7 +289,6 @@ a duel court's too, reaches 470 (`MODELED_TOP`):
 | Picture                                   | Sides | Top | Bottom |
 | ----------------------------------------- | ----- | --- | ------ |
 | Raid world painted by code                | 1000  | 450 | 450    |
-| Spire's sky painted by code               | 520   | 340 | 340    |
 | Modeled raid arena (`MODELED_RAID_RECT`)  | 1000  | 470 | 430    |
 | Modeled Spire zone (`MODELED_SPIRE_RECT`) | 1000  | 470 | 340    |
 
@@ -497,7 +506,7 @@ moves it 14 more. Zooms only come closer. A modeled court is painted 470 px up
 higher): at least 150 px, and a quarter, more than any view reaches (owner,
 31 Dec 2026). The far part is in the
 half-sharp surround picture, which kept its size and moved up
-(`MODELED_SURROUND_RECT`), so it costs no memory. The setting is one for all
+(`SURROUND_RECT`), so it costs no memory. The setting is one for all
 modeled courts, and `tests/unit/court-reach.test.ts` fails when a court's
 picture ends sooner. Fill the room with the same scene, further and further
 off, ending in haze or sky: never a stretched or mirrored picture.
@@ -530,7 +539,7 @@ watching):
   `spill.py` may ask for as much, piece by piece
   (`SPILL = {2: dict(above=5, left=3, right=3)}`), and never for more:
   `today_spill.json` has what each piece had (a Spire zone's are in
-  `today_spill_spire.json`, written by `look/spire-spill.spec.ts`),
+  `today_spill_spire.json`, both measured while code still painted them),
   `court-spill.test.ts` holds the two together. Let a body fill its footprint
   whole and only its ornament rise: a moon or a crystal's point drawn inside the
   footprint leaves the stone small, and at phone size the cover then looks
