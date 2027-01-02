@@ -7,8 +7,8 @@
 // - how far it goes down under a place that sounds now and then, the surf,
 //   for how much of the time, and how long its shortest way down and back
 //   takes (give-way.ts).
-//
-// (Its level is cut.py's: scripts/music/story-reading/.)
+// - how much louder the music bus's limiter makes it, its make-up gain: what
+//   scripts/music/story-reading/cut.py counts on for its level (BUS).
 //
 //   npx playwright test --config scripts/sounds/playwright.config.ts measure-reading
 //
@@ -43,18 +43,21 @@ test("measure the reading music", async ({ page }) => {
       ).arrayBuffer(),
     );
     /** `seconds` of a piece from `at` s into it, past its rise; with a place
-     *  that sounds (not itself heard), if asked. */
+     *  that sounds (not itself heard), or without the bus's limiter, if
+     *  asked. */
     const play = async (
       track: { loop: { from: number; to: number } },
       at: number,
       seconds: number,
-      place = false,
+      { place = false, limited = true } = {},
     ) => {
       const RISEN = 6;
       const ctx = new OfflineAudioContext(2, RATE * (seconds + RISEN), RATE);
       const bus = ctx.createGain();
       bus.gain.value = audio.musicLevel(audio.MUSIC_DEFAULT);
-      bus.connect(ctx.destination);
+      bus.connect(
+        limited ? audio.limiter(ctx, audio.MUSIC_LIMIT) : ctx.destination,
+      );
       const beds = new SoundBeds(
         () => ({ ctx, bus: ctx.createGain() }),
         () => surf,
@@ -109,6 +112,7 @@ test("measure the reading music", async ({ page }) => {
         for (const v of pcm.subarray(i * step, (i + 1) * step)) sum += v * v;
         return db(Math.sqrt(sum / step));
       });
+    const whole = (pcm: Float32Array) => levels(pcm, pcm.length)[0];
     const at = (values: number[], share: number) =>
       +[...values]
         .sort((a, b) => a - b)
@@ -137,6 +141,7 @@ test("measure the reading music", async ({ page }) => {
     ][]) {
       const long = track.loop.to - track.loop.from;
       const joint = await play(track, long - 8, 16);
+      const bare = await play(track, long - 8, 16, { limited: false });
       const bands = await Promise.all(
         BANDS.slice(1).map(async (high, b) =>
           levels(await band(joint, BANDS[b], high), RATE / 100),
@@ -155,12 +160,13 @@ test("measure the reading music", async ({ page }) => {
         RATE / 20,
       );
       const under = levels(
-        await band(await play(track, 0, long, true), 300, 9000),
+        await band(await play(track, 0, long, { place: true }), 300, 9000),
         RATE / 20,
       );
       const dips = alone.map((v, i) => v - under[i]);
       out[chapter] = {
         joint: +Math.max(...change.slice(797, 802)).toFixed(1),
+        makeUp: +(whole(joint) - whole(bare)).toFixed(2),
         elsewhere: { median: at(change, 0.5), most: at(change, 1) },
         // (Waves come and go: it is down for them, and back between.)
         underSurf: {

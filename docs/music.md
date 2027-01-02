@@ -98,18 +98,18 @@ Each chapter's comics are read to one quiet piece (owner, 2 Jan 2027: "mỗi ch�
 
 | Piece  | File (`story/music/`) | Loop    | Gain   | Size   |
 | ------ | --------------------- | ------- | ------ | ------ |
-| 1      | `reading-ch1.m4a`     | 160.0 s | 0.1158 | 820 KB |
-| 2      | `reading-c2.m4a`      | 153.6 s | 0.1513 | 790 KB |
-| 3      | `reading-c3.m4a`      | 151.5 s | 0.1399 | 791 KB |
-| 4      | `reading-c4.m4a`      | 152.6 s | 0.1557 | 783 KB |
-| 5      | `reading-c5.m4a`      | 160.0 s | 0.1682 | 822 KB |
-| 6      | `reading-c6.m4a`      | 164.6 s | 0.1784 | 846 KB |
-| 7      | `reading-c7.m4a`      | 169.5 s | 0.152  | 868 KB |
-| finale | `reading-finale.m4a`  | 174.6 s | 0.1443 | 893 KB |
+| 1      | `reading-ch1.m4a`     | 160.0 s | 0.0546 | 820 KB |
+| 2      | `reading-c2.m4a`      | 153.6 s | 0.0714 | 790 KB |
+| 3      | `reading-c3.m4a`      | 151.5 s | 0.066  | 791 KB |
+| 4      | `reading-c4.m4a`      | 152.6 s | 0.0734 | 783 KB |
+| 5      | `reading-c5.m4a`      | 160.0 s | 0.0793 | 822 KB |
+| 6      | `reading-c6.m4a`      | 164.6 s | 0.0841 | 846 KB |
+| 7      | `reading-c7.m4a`      | 169.5 s | 0.0717 | 868 KB |
+| finale | `reading-finale.m4a`  | 174.6 s | 0.0681 | 893 KB |
 
 - **Made by us,** as notes, in `scripts/music/story-reading/`: `compose.py` writes chapter 1's, `engine.py` plays the other seven from the score in `pieces.py` (run it second: it brings each to chapter 1's loudness). Instruments and their license: `story/music/CREDITS.md`.
 - **Cut by `cut.py`** there, which prints the loop and the gain. An AAC file has silence at both ends, so each holds half a second of its loop again at each end, and the game loops between them.
-- **Level:** the loudest 1% of 50 ms at −44 dB in a phone's range (300 Hz to 9 kHz) at the default Music slider, as the owner heard it.
+- **Level:** the loudest 1% of 50 ms at −44 dB in a phone's range (300 Hz to 9 kHz) at the default Music slider, as the owner heard it. That counts the 6.5 dB that the music bus's limiter adds to all it plays (its make-up gain).
 - **The joint,** measured in Chromium through the game's own player (`scripts/sounds/measure-reading.spec.ts`): no gap, its step smaller than the music's own quickest, its change of sound within what each piece's notes do elsewhere.
 - **The last thing a comic asks for:** downloaded once every page is drawn, at low priority, and not at all with the music off.
 - **One piece decoded at a time, at 16 kHz:** 19 to 22 MB, let go as the comic closes, before a fight loads. None holds anything to hear over 8 kHz (−53 dB and less of its energy).

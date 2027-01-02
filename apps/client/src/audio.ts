@@ -97,6 +97,9 @@ const AUTO_RESUMES = 3;
 const AUTO_RESUME_GAP_MS = 2000;
 /** The effects bus: a recipe peaking near 1 plays at this times the volume. */
 const SFX_GAIN = 0.52;
+/** Where the music bus's limiter begins (dB). Under it, a compressor's
+ *  make-up gain still raises all the music, by 6.5 dB in Chromium. */
+export const MUSIC_LIMIT = -14;
 /**
  * Raid boss cues go through the effects bus (its level and limiter): this
  * makes them 2.5 times what they were, as the other effects (26 Nov).
@@ -106,7 +109,7 @@ const RAID_CUE = 2.5 / SFX_GAIN;
  * A safety limiter at `threshold` dB: a full slider or many sounds at once
  * stay clean. Absent where a browser (or a test) has no compressor.
  */
-function limiter(ctx: AudioContext, threshold: number) {
+export function limiter(ctx: BaseAudioContext, threshold: number) {
   const node = ctx.createDynamicsCompressor?.();
   if (!node) return undefined;
   node.threshold.value = threshold;
@@ -672,7 +675,7 @@ export class AudioManager {
       this.musicBus = this.context.createGain();
       this.musicBus.gain.value = musicLevel(this.music) * MIX;
       this.musicBus.connect(
-        limiter(this.context, -14) ?? this.context.destination,
+        limiter(this.context, MUSIC_LIMIT) ?? this.context.destination,
       );
       this.sceneBus = this.context.createGain();
       this.sceneBus.gain.value = this.musicHeld.size ? 0 : 1;

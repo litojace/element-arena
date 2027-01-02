@@ -29,7 +29,12 @@ import {
   type Behind,
 } from "../../tests/visual/sfx-measure";
 
-import { MUSIC_DEFAULT, musicLevel } from "../../apps/client/src/audio";
+import {
+  MUSIC_DEFAULT,
+  MUSIC_LIMIT,
+  limiter,
+  musicLevel,
+} from "../../apps/client/src/audio";
 import {
   ReadingSong,
   type ReadingPlayer,
@@ -174,7 +179,7 @@ async function underIt(from: number): Promise<Behind> {
     );
     const music = ctx.createGain();
     music.gain.value = musicLevel(MUSIC_DEFAULT);
-    music.connect(ctx.destination);
+    music.connect(limiter(ctx, MUSIC_LIMIT)!);
     const reading = new ReadingSong(
       () => ctx,
       () => music,

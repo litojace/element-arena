@@ -36,14 +36,14 @@ const piece = (url: string, seconds: number, gain: number): ReadingTrack => ({
 
 /** By what a comic's id begins with. */
 export const READING_MUSIC: Readonly<Record<string, ReadingTrack>> = {
-  ch1: piece(chapter1, 160, 0.1158),
-  ch2: piece(chapter2, 153.6, 0.1513),
-  ch3: piece(chapter3, 151.5189375, 0.1399),
-  ch4: piece(chapter4, 152.6276875, 0.1557),
-  ch5: piece(chapter5, 160, 0.1682),
-  ch6: piece(chapter6, 164.587375, 0.1784),
-  ch7: piece(chapter7, 169.492625, 0.152),
-  c8: piece(finale, 174.5589375, 0.1443),
+  ch1: piece(chapter1, 160, 0.0546),
+  ch2: piece(chapter2, 153.6, 0.0714),
+  ch3: piece(chapter3, 151.5189375, 0.066),
+  ch4: piece(chapter4, 152.6276875, 0.0734),
+  ch5: piece(chapter5, 160, 0.0793),
+  ch6: piece(chapter6, 164.587375, 0.0841),
+  ch7: piece(chapter7, 169.492625, 0.0717),
+  c8: piece(finale, 174.5589375, 0.0681),
 };
 
 /** The piece a comic is read to, if its chapter has one and the comic a page

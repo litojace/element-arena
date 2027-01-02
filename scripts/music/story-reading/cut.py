@@ -25,8 +25,10 @@ BITS = "40k"
 # the loop is taken from inside (s).
 SPARE = 0.5
 LOUDEST = -44.0
-# The Music slider at its default, 50%, as it is heard (audio.ts musicLevel).
-SLIDER = 0.25
+# What the music's bus does to it: the slider at its default, 50%, as it is
+# heard (audio.ts musicLevel), and its limiter's make-up, measured in Chromium
+# (scripts/sounds/measure-reading.spec.ts prints the level that comes out).
+BUS = 0.25 * 10 ** (6.53 / 20)
 PHONE = (300, 9000)
 OUT = Path(__file__).parents[3] / "apps/client/src/story/music"
 
@@ -83,7 +85,7 @@ def cut(piece):
     )
     pcm = np.frombuffer(ffmpeg("-i", str(out), *RAW, "-"), "<f4").reshape(-1, 2)
     inside = pcm[spare : spare + len(loop)]
-    gain = 10 ** ((LOUDEST - loudest(inside)) / 20) / SLIDER
+    gain = 10 ** ((LOUDEST - loudest(inside)) / 20) / BUS
     size = out.stat().st_size / 1000
     print(f"{piece}: {len(loop) / RATE} s, gain {gain:.4f}, {size:.0f} KB")
 
