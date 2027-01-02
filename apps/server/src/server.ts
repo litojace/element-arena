@@ -147,6 +147,8 @@ import { installIapRoutes, type IapOptions } from "./iap/routes.js";
 import { installTermsRoutes } from "./legal/terms-routes.js";
 import { installMailRoutes } from "./mail/routes.js";
 import { installNewMarksRoutes } from "./new-marks/routes.js";
+import { installRankingRoutes } from "./rankings/routes.js";
+import type { RankingStore } from "./rankings/store.js";
 import { storyConfig, type StoryConfig } from "./story/config.js";
 import { logEarlyAccounts } from "./story/early-accounts.js";
 import { installStoryRoutes } from "./story/routes.js";
@@ -246,6 +248,8 @@ export function createArenaServer(
     iap?: IapOptions;
     /** The Terms in force (terms.ts), for tests to set. */
     termsVersion?: string | null;
+    /** Undefined: Supabase's. Null: none (tests). */
+    rankingStore?: RankingStore | null;
     /** Collect tick/broadcast/CPU/memory/byte measurements (see diagnostics.ts). */
     diagnostics?: boolean;
     /**
@@ -1411,6 +1415,8 @@ export function createArenaServer(
   });
   // The NEW marks (new-marks/routes.ts).
   installNewMarksRoutes(app, accounts);
+  // Ranks: your counts and your friends' (rankings/).
+  installRankingRoutes(app, accounts, options.rankingStore);
   // Story mode (story/): off unless STORY_ENABLED=on; stage rooms save through it.
   const story = createStoryService(
     storyConfig(options.story),

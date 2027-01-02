@@ -49,6 +49,7 @@ const overShoulders = (k: Kit, dir: RedesignView) =>
  * gold umbrella for a hat: every arm stays free.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: [156, 162] },
   onShoulders: true,
   dress: (view) => {
     const { dir } = view,

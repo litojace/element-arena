@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { hubMenu, openHub, skipTour } from "./helpers";
+import { openHub, skipTour, openPvpRanks } from "./helpers";
 
 // Numbers in Poster line up. Anton has no tabular figures (its 1 is about a
 // third narrower than its other digits, with or without tabular-nums), so
@@ -26,7 +26,7 @@ test("Poster: numbers in columns line up", async ({ page }) => {
     });
   expect(coin[0]).toBe("Anton");
 
-  await hubMenu(page, "ranks");
+  await openPvpRanks(page);
   const from = page.locator(".rk-road .rk-from.ui-num");
   await expect(from.first()).toBeVisible();
   const cells = await from.evaluateAll((els) =>
@@ -38,7 +38,6 @@ test("Poster: numbers in columns line up", async ({ page }) => {
       return {
         text: el.textContent!.trim(),
         width: r.width,
-        right: el.getBoundingClientRect().right,
         font: cs.fontFamily.split(",")[0].replace(/"/g, ""),
       };
     }),
@@ -51,8 +50,18 @@ test("Poster: numbers in columns line up", async ({ page }) => {
   for (const c of cells) expect(c.font, c.text).toBe("Archivo");
   const widths = four.map((c) => c.width);
   expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(0.5);
-  // A right-aligned column: every number ends on the same line.
-  const rights = cells.map((c) => c.right);
+  // A right-aligned column: every number ends on the same line. (On a phone
+  // the road's ratings stand side by side, so the board's are measured.)
+  await page.click('.ranks-panel [data-ui-scope="everyone"]');
+  const ratings = page.locator(".rk-list .rk-rating-cell.ui-num");
+  await expect(ratings.nth(5)).toBeVisible();
+  const rights = await ratings.evaluateAll((els) =>
+    els.map((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().right;
+    }),
+  );
   expect(Math.max(...rights) - Math.min(...rights)).toBeLessThan(0.5);
   expect(errors).toEqual([]);
 });

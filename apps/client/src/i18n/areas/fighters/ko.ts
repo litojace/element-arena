@@ -226,7 +226,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.myPets.hint": "내 펫 · 연장하고, 꾸미고, 데려가요",
   "fighters.new": "NEW",
   "fighters.notForSale": "판매 안 함",
-  "fighters.deal.off": "오늘만 20% 할인",
+  "fighters.deal.off": "오늘만 {n}% 할인",
   "fighters.deal.ends": "{time} 후 종료",
   "fighters.earn": "코인 벌기",
   "fighters.earn.pvp": "플레이어 매치 승리 {win} · 패배 {loss}",

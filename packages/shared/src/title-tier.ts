@@ -12,6 +12,7 @@ import { RAID_BOSSES } from "./raid-roster.js";
 import { TWICE_MYTHIC_TITLE } from "./shop.js";
 import { FOUNDER_PACK } from "./founder-pack.js";
 import { PARTY_WIN_REWARDS } from "./party-wins.js";
+import { KINDNESS_RANKS } from "./rankings/kindness.js";
 import { SPIRE_REWARDS } from "./spire.js";
 import { SPIRE_WEEKLY_PRIZES } from "./spire-weekly.js";
 import { KEEPER_TITLES } from "./story/keeper-titles.js";
@@ -242,6 +243,19 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
   ...PARTY_WIN_REWARDS.flatMap((r): TitleTierRow[] =>
     r.kind === "title"
       ? [{ name: r.name, tier: r.tier, source: "party", goal: r.goal }]
+      : [],
+  ),
+  // Honored by different people after matches (docs/rankings-2-0.md).
+  ...KINDNESS_RANKS.flatMap((r): TitleTierRow[] =>
+    r.title
+      ? [
+          {
+            name: r.name,
+            tier: r.tier,
+            source: "achievement",
+            goal: `Honored by ${r.at} different people after matches`,
+          },
+        ]
       : [],
   ),
   // The whole story, once: Legendary (docs/story-rewards.md).

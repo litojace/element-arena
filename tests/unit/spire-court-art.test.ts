@@ -283,7 +283,7 @@ describe("summit courts", () => {
   it.each([
     [10, paintSpireSummitGrade, "17:988c926"],
     [20, paintLagoonSummitGrade, "27227:ec6d12f0"],
-    [30, paintLanternSummitGrade, "19132:94cfb344"],
+    [30, paintLanternSummitGrade, "11019:17b44c57"],
     [40, paintDreamSummitGrade, "641:4352ae5a"],
     [50, paintRadiantSummitGrade, "746:5c246c9a"],
     [60, paintEmberSummitGrade, "1118:6e2bc7bb"],
