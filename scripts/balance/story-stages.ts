@@ -15,7 +15,7 @@
  * one that takes a full bar. And how low the player's health went, in a
  * middling game (0: they went down), and in how many games they went down.
  *
- *   npx tsx scripts/balance/story-stages.ts <easy|normal|hard|human|expert> <games> [stage,stage…|-] [encore]
+ *   npx tsx scripts/balance/story-stages.ts <easy|normal|hard|human|expert|rookie|newcomer> <games> [stage,stage…|-] [encore]
  *
  * STORY_SEED (default 9000) picks another set of seeded games;
  * STORY_ALLY_OVERRIDE (JSON, e.g. {"targetWeight":0.2}) tries other numbers
@@ -27,7 +27,15 @@
  * {"c1-t3":{"foes":[…]}}) tries other rows for a stage; and
  * STORY_DREAM_ERRORS (JSON, {"errs":0.1,"reads":2.5}) has the player's bot
  * read Snoozaku's dreams (c4-t8) as a person might (dream-errors.ts).
+ * STORY_FOE_DAMAGE tries other shares of the foes' damage (foe-damage.ts): one
+ * number for every stage, or JSON by chapter or stage id ({"c1":0.5});
+ * STORY_LOST_GOES plays every stage as after that many lost goes; and
+ * STORY_HEEDS (0 to 1, default 1) has the player's bot heed the raid's own
+ * hints, which know every warning's answer, that share of the time
+ * (heeds-hints.ts). STORY_ROWS (a file) also gets each stage as one line of
+ * JSON, to pool runs with story-table.ts.
  */
+import { appendFileSync } from "node:fs";
 import { FIGHTER_IDS, fullHealthOf } from "../../packages/shared/src/index.ts";
 import { rng } from "../../apps/client/src/world-art/kit.ts";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog.ts";
@@ -36,6 +44,7 @@ import {
   STORY_KEEPER,
 } from "../../packages/shared/src/story/allies.ts";
 import { STORY_KEEPERS } from "../../apps/server/src/story/keepers/keepers.ts";
+import { ALL_STARS } from "../../packages/shared/src/story/star-goals.ts";
 import { storyRoomPlan } from "../../packages/shared/src/story/room-plan.ts";
 import { BotBrain, type BotLevel } from "../../apps/server/src/bot.ts";
 import type { RaidArena } from "../../apps/server/src/raid.ts";
@@ -46,6 +55,8 @@ import {
   type StoryRoom,
 } from "../../apps/server/src/story/story-room.ts";
 import { erringDreamer, type DreamErrors } from "./dream-errors.ts";
+import { heedsHints } from "./heeds-hints.ts";
+import type { StoryStageRow } from "./story-rows.ts";
 
 const level = process.argv[2] as BotLevel;
 const games = +(process.argv[3] ?? 40);
@@ -84,6 +95,15 @@ for (const chapter of STORY_CHAPTERS)
   for (const stage of chapter.stages)
     if (rows[stage.id]) Object.assign(stage, rows[stage.id]);
 
+const heeds = +(process.env.STORY_HEEDS ?? 1);
+const lostGoes = +(process.env.STORY_LOST_GOES ?? 0);
+const rowsFile = process.env.STORY_ROWS;
+const tried = JSON.parse(process.env.STORY_FOE_DAMAGE ?? "{}") as
+  number | Record<string, number>;
+/** The share tried for a stage in this run, if any. */
+const triedShare = (chapterId: string, stageId: string) =>
+  typeof tried === "number" ? tried : (tried[stageId] ?? tried[chapterId]);
+
 /** The hardest hit so far on the player, a share of their full health. */
 interface HardestHit {
   share: number;
@@ -118,11 +138,28 @@ for (const chapter of STORY_CHAPTERS)
     const bursts: number[] = [];
     /** The player's lowest health each game, a share of the full bar. */
     const lowest: number[] = [];
+    const row: StoryStageRow = {
+      stage: stage.id,
+      kind: stage.kind,
+      level,
+      encore,
+      games,
+      seed: base,
+      foeDamage: 1,
+      wins: 0,
+      seconds: [],
+      left: [],
+      low: [],
+      stars: [0, 0, 0],
+      allStars: 0,
+    };
     const hardest: HardestHit = { share: 0, by: "" };
     for (let g = 0; g < games; g++) {
       const seed = base + g * 131;
       const champion = FIGHTER_IDS[g % FIGHTER_IDS.length];
-      const plan = storyRoomPlan(stage, encore, seed, champion);
+      const plan = storyRoomPlan(stage, encore, seed, champion, lostGoes);
+      plan.foeDamage = triedShare(chapter.id, stage.id) ?? plan.foeDamage;
+      row.foeDamage = plan.foeDamage;
       const arena = createStoryRoom(`story${seed}`, plan);
       arena.add("P", "P", champion);
       const run = seatStory(
@@ -132,6 +169,7 @@ for (const chapter of STORY_CHAPTERS)
       );
       arena.bots.set("P", new BotBrain("P", level, seed * 7 + 3));
       if (dreamErrors) erringDreamer(arena, "P", dreamErrors, rng(seed));
+      if (heeds < 1) heedsHints(arena, "P", heeds, rng(seed * 3 + 1));
       countHitsWhole(arena);
       arena.start();
       arena.acknowledgeInstructions("P");
@@ -213,9 +251,16 @@ for (const chapter of STORY_CHAPTERS)
       if (run.facts.won) {
         wins++;
         winSeconds += run.facts.seconds;
+        row.wins++;
+        row.seconds.push(Math.round(run.facts.seconds));
+        row.left.push(Math.round((100 * Math.max(0, me.hp)) / full));
+        row.low.push(Math.round(100 * low));
+        if (run.stars === ALL_STARS) row.allStars++;
         for (let s = 0; s < 3; s++) if (run.stars & (1 << s)) stars[s]++;
       }
     }
+    row.stars = stars;
+    if (rowsFile) appendFileSync(rowsFile, `${JSON.stringify(row)}\n`);
     lowest.sort((a, b) => a - b);
     const pct = (n: number) => `${Math.round((100 * n) / games)}%`;
     console.log(

@@ -4,6 +4,7 @@ import {
   PROFILE_COPY_MAX_AGE_MS,
   forgetProfileCopy,
   keepProfileCopy,
+  lastWornSkins,
   readProfileCopy,
   type ProfileCopy,
 } from "../../apps/client/src/profile-copy";
@@ -53,6 +54,21 @@ describe("profile copy", () => {
     expect(read.economy?.looks.voltkit?.skin).toBe("voltkit-stormcrown");
     expect(read.raidClears).toEqual({ cragmuff: 2 });
     expect(read.fighter).toBe("cindrake");
+  });
+  it("says what the fighters last wore here before the account is known", () => {
+    expect(lastWornSkins()).toEqual({});
+    keepProfileCopy(copy(), 1_000);
+    expect(lastWornSkins().voltkit).toEqual({
+      skin: "voltkit-stormcrown",
+      stage: 2,
+    });
+    store.set(PROFILE_COPY_KEY, "{not json");
+    expect(lastWornSkins()).toEqual({});
+    store.set(PROFILE_COPY_KEY, JSON.stringify({ v: 0, economy: {} }));
+    expect(lastWornSkins()).toEqual({});
+    keepProfileCopy(copy(), 1_000);
+    forgetProfileCopy();
+    expect(lastWornSkins()).toEqual({});
   });
   it("is only for the same account, while fresh, in this version", () => {
     keepProfileCopy(copy(), 1_000);
