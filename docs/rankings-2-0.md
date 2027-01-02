@@ -252,6 +252,8 @@ Part 1, the screen and every ladder counted from rows that already exist:
   `themes/poster/rankings.css`. It opens on My ranks. PvP keeps its page and
   its five tabs; champions, the Spire, fishing and together have Ranks and
   Friends; kindness has no board.
+- **The PvP road on a phone** lies on its side: seven tiles from Sprout to
+  Legend, no scrolling, each at least 44 px wide. Larger screens keep the rows.
 - **A place** shows only in a board's upper half, and ties share it.
 - **Titles:** Ray of Sunshine and Everybody's Favorite. A rank that gives a
   title says "Title"; no badge is worn.
@@ -269,6 +271,8 @@ Part 1, the screen and every ladder counted from rows that already exist:
 Sheets:
 
 - `7-real-667-vi.webp`: the built Ranks screen at 667×375 in Vietnamese (the harness player).
+- `9-road-phones.webp`: the PvP road on phones, 667×375 and 852×393: seven
+  tiles side by side, all in sight (the sheets before it never showed this page).
 - `8-rank-badges.webp`: the seven PvP rank badges (owner, 2 Jan: direction A),
   drawn by the game's own component: `apps/client/src/art/rank-badge.ts`, the
   signs in `rank-signs.ts`, the sheet by

@@ -259,8 +259,8 @@ for (const size of SIZES)
       ).toContainText("Legend");
       await checkPreview(page, size);
       await snap(page, info, `item-preview-rank-${size.name}`);
-      // ‹ › step down the road (a row is 30 px on a small phone, so a tap
-      // that lands on a neighbour is one step from the tier meant).
+      // ‹ › step down the road (seven tiles stand side by side on a
+      // phone, so a tap on a neighbour is one step from the tier meant).
       await expect(page.locator(`${PREVIEW} .ip-count`)).toHaveText("1 / 7");
       await page.locator(`${PREVIEW} [data-ip-step="1"]`).click();
       await expect(page.locator(`${PREVIEW} .ip-name`)).toHaveText(

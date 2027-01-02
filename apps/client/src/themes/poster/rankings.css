@@ -383,6 +383,11 @@
   :root[data-ui="poster"] .is-pvp > .rk-card > .rk-line {
     margin: 0;
   }
+  /* A shield in hand lies under the words, never widening the badge's column. */
+  :root[data-ui="poster"] .is-pvp > .rk-card > .rk-shield {
+    grid-column: 2 / span 2;
+    justify-self: start;
+  }
   :root[data-ui="poster"] .is-pvp > .rk-card > .rk-rules {
     grid-column: 4;
     grid-row: 1 / span 3;
