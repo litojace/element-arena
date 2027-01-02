@@ -88,6 +88,15 @@ export const RAID_VIEWS: Record<string, RaidView> = {
     ticks: 40,
     still: true,
   },
+  west: {
+    raiders: [
+      [100, 450],
+      [200, 560],
+    ],
+    boss: [310, 420],
+    ticks: 40,
+    still: true,
+  },
   // Behind a piece of cover and in front of it, two of the others broken.
   cover: {
     raiders: [

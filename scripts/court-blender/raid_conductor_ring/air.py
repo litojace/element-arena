@@ -27,7 +27,7 @@ GRAIN = 0.020
 # Plates, stands and stone are built: the brush holds still.
 WANDER = 0
 # Rain over the clouds: its color, how much at most, how far it leans (px per px down).
-RAIN = "#a9b7cf", 0.24, -0.22
+RAIN = "#b4c0d6", 0.50, -0.22
 # What the windows lend the cloud before them: color, how much at most.
 WINDOW, WINDOW_GLOW = "#c99a78", 0.48
 # What the rain washed off the copper gutter, down the hall's stone: color, how much.
@@ -46,10 +46,13 @@ def deep(layer, clear):
     return mix(low, rgb(P.DEEP_CLEAR), 0.7 * clear)
 
 
-def foot(layer):
-    """1 on the bank the hall's foot sinks into. It lies in the hall's shadow."""
-    cols = layer.cols()
-    return smooth(1010, 1110, layer.rows()) * smooth(-420, -240, cols) * smooth(2020, 1840, cols)
+def shadowed(layer):
+    """1 on the clouds in the hall's own shadow: at its foot, and all along the
+    side the moon is not on."""
+    cols, rows = layer.cols(), layer.rows()
+    foot = smooth(1010, 1110, rows) * smooth(-420, -240, cols) * smooth(2020, 1840, cols)
+    beside = smooth(-860, -560, cols) * smooth(-180, -260, cols) * smooth(-360, -160, rows)
+    return np.maximum(foot, beside)
 
 
 def window_light(layer, img):
@@ -69,15 +72,28 @@ def in_the_open(layer, clouds):
     return (high & (layer.kind == THING)).astype(np.float32)
 
 
+def streaks(layer, apart, long, wide, seed):
+    """Thin slanting drops, each with its own place and length, gone at both ends."""
+    rows = layer.rows()
+    at = (layer.cols() - RAIN[2] * rows) / apart
+    lane = np.floor(at)
+    own = lambda n, k=0: np.modf(np.abs(np.sin(lane * 127.1 + k * 311.7 + (seed + n) * 74.7) * 43758.5453))[0]
+    down = rows / long + 7 * own(1)
+    drop = np.floor(down)
+    length = 0.35 + 0.55 * own(2, drop)
+    along = (down - drop) / length
+    off = (at - lane - 0.2 - 0.6 * own(3, drop)) * apart
+    body = np.maximum(np.sin(np.pi * np.minimum(along, 1)), 0) ** 1.5
+    return (body * np.exp(-(off / wide) ** 2) * (own(4, drop) < 0.7) * (0.5 + 0.5 * own(5, drop))).astype(np.float32)
+
+
 def rain(layer, clear):
-    """Soft streaks in broad curtains over the rain clouds, never over the hall."""
-    cols, rows = layer.cols(), layer.rows()
-    lean = cols - RAIN[2] * rows
-    curtains = 0.5 + 0.25 * np.sin(lean / 37 + 2 * np.sin(lean / 113)) + 0.25 * np.sin(lean / 83 + 1.3)
-    streaks = smooth(0.15, 0.95, 0.5 + 0.3 * np.sin(lean / 4.1 + 3 * np.sin(lean / 29)) + 0.2 * np.sin(lean / 2.6 + 1.7 * np.sin(rows / 90)))
-    curtains = curtains * (0.45 + 0.55 * streaks)
-    off = smooth(0, 190, -plan.LEDGE["side"] - 30 - cols)
-    return (RAIN[1] * curtains * off * (1 - clear)).astype(np.float32)
+    """Rain in two depths over the rain clouds, thinning out toward the hall and
+    the clearing; never over the hall."""
+    fall = np.maximum(RAIN[1] * streaks(layer, 30, 210, 1.9, 1), RAIN[1] * 0.55 * streaks(layer, 15, 110, 1.4, 2))
+    heavy = 0.45 + 0.55 * smooth(0.35, 0.65, layer.cloudy(420, 3, 9))
+    off = smooth(0, 190, -plan.LEDGE["side"] - 20 - layer.cols())
+    return (fall * heavy * off * (1 - clear)).astype(np.float32)
 
 
 def runs(layer):
@@ -100,8 +116,8 @@ def air(layer, img):
         glow = window_light(layer, img)
         open_ = 1 - clouds.cover
         weathers = lambda fog: mix(fog.over(STORM, img, open_, TONES)[0], fog.over(AIR, img, open_, TONES)[0], clear)
-        # In the hall's shadow its tops need light too.
-        seen = mix(weathers(clouds), weathers(evened(layer, clouds)[0]), 0.8 * foot(layer))
+        # In the hall's shadow the tops need light too.
+        seen = mix(weathers(clouds), weathers(evened(layer, clouds)[0]), 0.8 * shadowed(layer))
         seen = mix(seen, rgb(WINDOW), WINDOW_GLOW * glow * clouds.cover)
         img = mix(seen, img, stands)
         layer.hidden = under = smooth(0.05, 0.6, clouds.cover) * (1 - stands)

@@ -1,12 +1,13 @@
-"""The roof's colors by night: copper gone green and worn back to brown under
-everyone's feet, dark and dull enough to stay clear of both pads (gold and pale
+"""The roof's colors by night: copper gone green, with an umbrella of plates that
+have not, dark and dull enough to stay clear of both pads (gold and pale
 blue) and of every warning; brass, slate and warm stone round it."""
 import courtkit  # noqa: F401
 import kit
 
-FLOOR, SEAM = ("#395048", "#354b44", "#3e564d"), "#182522"
+FLOOR, SEAM = ("#395048", "#364c44", "#3d554c", "#3a4f49", "#3c5147"), "#182522"
+PANELS = "#504334", "#4b3f32", "#554837"    # the umbrella's eight: copper, muted
 VERDIGRIS = "#6aa890"                       # old runs along the seams
-BARE, WORN = "#755434", 0.58                # where feet have kept the copper brown, how much at most
+BARE, WORN = "#82603f", 0.60                # copper where metal rubs on metal, how much at most
 EDGE = "#b8935c"                            # the polished edge of a fold, a rivet, a rib
 DEEP, DEEP_LOW, DEEP_CLEAR = "#161e38", "#202b4c", "#1c2452"
 SKY_RAIN, SKY_CLEAR = "#2c3956", "#2e3a78"

@@ -1,7 +1,7 @@
 """The floor people fight on: long strips of copper plate with folded seams, laid
-flat and straight. Rain has turned it green, feet have worn it back to warm brown
-in broad soft patches. In its middle the plates are cut like an open umbrella
-seen from above. Nothing on it stands up."""
+flat and straight. Rain has turned it green; copper shows where metal wears, along
+the folds and round the rivets. In its middle lies an open umbrella seen from
+above, cut from plates that are still copper. Nothing on it stands up."""
 import functools
 
 import courtkit  # noqa: F401
@@ -68,26 +68,35 @@ def rivets(a, b):
     return np.hypot(np.abs(a) - plan.RIVET["in"], b - plan.RIVET["in"])
 
 
+def sheet(tones, which):
+    """A sheet's own tone: `which` runs from 0 to 1 over the tones there are."""
+    return np.stack([rgb(c) for c in tones]).astype(F)[(which * (len(tones) - 1e-3)).astype(int)]
+
+
 def tops(x, y):
     fold, joint, i, j, across, down = plates(x, y)
     inside, rib, k, out = canopy(x, y)
     mid = smooth(-0.5, 0.5, inside)
-    # Each plate's own green, and each panel's.
+    # Whole sheets, each with a tone of its own: green plates, and the umbrella's
+    # panels in copper. Nothing soft runs on from one sheet to the next.
     which = np.where(inside > 0, 40 + k, i)
     row = np.where(inside > 0, 7, j)
-    colour = np.stack([rgb(c) for c in P.FLOOR]).astype(F)[(roll(which, row, 5) * 2.999).astype(int)]
-    broad, patch, fine, grain = noise(x, y, 420, 1), noise(x, y, 130, 2), noise(x, y, 22, 6), noise(x, y, 7, 3)
+    tone = roll(which, row, 5)
+    colour = mix(sheet(P.FLOOR, tone), sheet(P.PANELS, (k * 3 % 8) / 8), mid)
+    own = 1000 * roll(which, row, 9)
+    broad, patch, grain = noise(x + own, y, 420, 1), noise(x, y + own, 130, 2), noise(x, y, 7, 3)
     # Metal: a soft sheen over each sheet, the long way it was rolled.
     sheen = np.where(inside > 0, 0.5 - np.abs(out - 0.55), 0.5 - np.abs(across + 0.35 * down - 0.55))
-    shade = 1 + 0.11 * (broad - 0.5) + 0.10 * (patch - 0.5) + 0.05 * (grain - 0.5) + 0.07 * (roll(which, row, 7) - 0.5) + 0.13 * sheen
+    shade = 1 + 0.07 * (broad - 0.5) + 0.06 * (patch - 0.5) + 0.05 * (grain - 0.5) + 0.08 * (roll(which, row, 7) - 0.5) + 0.13 * sheen
     colour = colour * shade[..., None]
-    # Worn back to copper: broad, soft, more on some plates, most amid the floor.
-    amid = smooth(820, 260, np.hypot(x - 800, (y - 450) * 1.5))
-    worn = smooth(0.38, 0.78, 0.62 * broad + 0.38 * patch + 0.10 * (roll(which, row, 9) - 0.5) + 0.15 * (fine - 0.5))
-    colour = mix(colour, rgb(P.BARE) * (shade * 1.02)[..., None], P.WORN * worn * (0.55 + 0.45 * amid))
-    # Brighter where feet polish it: on the folds and along the ribs.
     edge = np.where(inside > 0, rib, fold)
     flat = np.where(inside > 0, 99.0, joint)
+    far = rivets(fold, joint) + 99 * mid
+    # Copper shows where metal wears: beside the folds, at the joints, round the rivets.
+    rubbed = np.maximum.reduce([smooth(13, 3, np.abs(edge)), 0.8 * smooth(9, 2, flat), smooth(9, 3, far)])
+    rubbed = rubbed * smooth(0.25, 0.70, noise(x, y, 34, 6)) * (1 - mid)
+    colour = mix(colour, rgb(P.BARE) * shade[..., None], P.WORN * rubbed)
+    # Brighter where feet polish it: on the folds and along the ribs.
     lit = smooth(4.6, 2.6, np.abs(edge + 1.2)) * smooth(0.2, 1.4, np.abs(edge + 1.2))
     dark = smooth(3.4, 0.8, np.abs(edge - 3.0))
     hem = np.abs(inside)
@@ -95,16 +104,15 @@ def tops(x, y):
     colour = mix(colour, rgb(P.SEAM), np.maximum.reduce([0.62 * dark, 0.60 * smooth(2.2, 0.5, flat), 0.60 * smooth(2.8, 0.8, hem)]))
     colour = mix(colour, rgb(P.EDGE), 0.26 * np.maximum(smooth(2.2, 0.6, np.abs(flat - 3.6)), smooth(2.2, 0.6, np.abs(inside - 4.4))))
     # Rivets along the plates' ends.
-    far = rivets(fold, joint) + 99 * mid
     colour = mix(colour, rgb(P.SEAM), 0.55 * smooth(4.8, 3.2, far))
     colour = mix(colour, rgb(P.EDGE), 0.50 * smooth(3.0, 1.6, far))
     # Old green has crept out of the folds, most toward the floor's rim.
     rim = smooth(260, 40, np.minimum.reduce([x, 1600 - x, y, 900 - y]))
     crept = smooth(20, 3, np.minimum(np.abs(edge), flat)) * smooth(0.42, 0.72, noise(x, y, 60, 4)) * (0.35 + 0.65 * rim)
-    colour = mix(colour, rgb(P.VERDIGRIS), 0.20 * crept)
+    colour = mix(colour, rgb(P.VERDIGRIS), 0.20 * crept * (1 - mid))
     # Notes pressed into a few plates, as quiet as the seams.
     sunk, high = signs()(x, y)
-    colour = mix(mix(colour, rgb(P.SEAM), 0.42 * sunk), rgb(P.EDGE), 0.30 * high)
+    colour = mix(mix(colour, rgb(P.SEAM), 0.55 * sunk), rgb(P.EDGE), 0.42 * high)
     up = 2.2 * smooth(4.0, 2.0, np.abs(edge)) - 0.9 * smooth(2.0, 0.4, np.minimum(flat, hem)) + 1.2 * smooth(3.4, 1.6, far) - 0.8 * sunk
     return up, colour
 
