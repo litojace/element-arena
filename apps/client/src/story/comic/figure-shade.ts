@@ -247,6 +247,16 @@ export function shadeStyle(
     "--down": percent(below),
     // (It grows and shrinks about its darkest spot.)
     "--feet": percent(left / wide),
+    // (From there to the middle of its figure's line, and back: farther.)
+    "--stands": `${percent(-aside / wide)}, ${percent(0.5 - below)}`,
+    "--back": `${percent(aside / wide)}, ${percent(below - 0.5)}`,
     ...(cut && { "clip-path": cut }),
   };
 }
+
+/** As its figure is `size` times as big, farther down a road: smaller about
+ *  the spot its figure is, or it slid off sideways. For its transform. */
+export const farther = (size: number) =>
+  size === 1
+    ? ""
+    : ` translate(var(--stands)) scale(${size.toFixed(3)}) translate(var(--back))`;

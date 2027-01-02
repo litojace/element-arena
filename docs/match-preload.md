@@ -16,20 +16,21 @@ seconds (`ARENA_WAIT_MAX_MS` in `arena-wait.ts`: art that never loads must
 not hold a match for good), and for a minute at most
 (`ARENA_WAIT_TOTAL_MAX_MS`). See "A slow device" below.
 
-| What                                                             | Made where                                               | Waited for by                                     |
-| ---------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------- |
-| The engine and the battle kit                                    | warmed from the hub (`warmPhaser`)                       | `phaserWaitStarted`                               |
-| Every fighter's rig, in its Shop skin                            | `preload()`, or painted ahead (`fighter-prepaint.ts`)    | `scene.fightersReady`                             |
-| A Spire climb's Echoes                                           | the same (they are in `sceneLooks`)                      | `scene.fightersReady`                             |
-| The boss's atlas, the arena's pieces                             | `create()` (`prewarmBossAtlas`, `prewarmRaidArena`, ...) | the scene existing (it is set in `create`)        |
-| **The court, its ground and its water's swells**                 | one picture a frame (`court-paint/`)                     | `scene.groundReady()` (since 17 Dec)              |
-| Effect sprites, the additive blend, surface marks                | `create()` (`fxFor`, `prepareSurfaceTextures`)           | the same                                          |
-| **Each pet's picture and parts**                                 | `PetFollower.load`, off the frame loop                   | `matchWarm`: `scene.petsReady`                    |
-| **A story floor game's own art**                                 | `prepareFloor` (the Octave: a Keeper a frame)            | `matchWarm`: `scene.floorWaitsFor`                |
-| **First Tussle's last page**                                     | `lastPage.readyFor` (`story/finale/last-page.ts`)        | `matchWarm`: until it is made or failed           |
-| **Your move tiles, and a raid's rites or the Spire's blessings** | `skill-tiles.ts` (kept, so none is fetched twice)        | `matchWarm`: `skillTilesReady`, `dealtTilesReady` |
-| **The match's music, decoded**                                   | `audio.prepare(matchMusic(state))`                       | `matchWarm`: `audio.prepared`, 4 s at most        |
-| **Every effect, played once**                                    | `rehearsal/`, a slice a frame                            | `matchWarm`: `scene.effectsReady`                 |
+| What                                                             | Made where                                                               | Waited for by                                     |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------- |
+| The engine and the battle kit                                    | warmed from the hub (`warmPhaser`)                                       | `phaserWaitStarted`                               |
+| Every fighter's rig, in its Shop skin                            | `preload()`, or painted ahead (`fighter-prepaint.ts`)                    | `scene.fightersReady`                             |
+| A Spire climb's Echoes                                           | the same (they are in `sceneLooks`)                                      | `scene.fightersReady`                             |
+| The boss's atlas, the arena's pieces                             | `create()` (`prewarmBossAtlas`, `prewarmRaidArena`, ...)                 | the scene existing (it is set in `create`)        |
+| **The court, its ground and its water's swells**                 | one picture a frame (`court-paint/`)                                     | `scene.groundReady()` (since 17 Dec)              |
+| **The lagoon's hills and what lies on them**                     | `lagoonReady` (`raid-tidewyrm-art.ts`): drawn once their picture is here | `scene.groundReady()`                             |
+| Effect sprites, the additive blend, surface marks                | `create()` (`fxFor`, `prepareSurfaceTextures`)                           | the same                                          |
+| **Each pet's picture and parts**                                 | `PetFollower.load`, off the frame loop                                   | `matchWarm`: `scene.petsReady`                    |
+| **A story floor game's own art**                                 | `prepareFloor` (the Octave: a Keeper a frame)                            | `matchWarm`: `scene.floorWaitsFor`                |
+| **First Tussle's last page**                                     | `lastPage.readyFor` (`story/finale/last-page.ts`)                        | `matchWarm`: until it is made or failed           |
+| **Your move tiles, and a raid's rites or the Spire's blessings** | `skill-tiles.ts` (kept, so none is fetched twice)                        | `matchWarm`: `skillTilesReady`, `dealtTilesReady` |
+| **The match's music, decoded**                                   | `audio.prepare(matchMusic(state))`                                       | `matchWarm`: `audio.prepared`, 4 s at most        |
+| **Every effect, played once**                                    | `rehearsal/`, a slice a frame                                            | `matchWarm`: `scene.effectsReady`                 |
 
 The pets and the music were added on 8 Dec 2026, with a third, all-fighter Skins,
 that left the game with Colors (owner, 16 Dec 2026):

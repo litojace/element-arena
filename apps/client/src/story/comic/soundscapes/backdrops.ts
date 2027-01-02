@@ -12,6 +12,10 @@ const at = (place: PlaceId, ...backdrops: string[]) =>
   Object.fromEntries(backdrops.map((b) => [b, place]));
 
 export const BACKDROP_PLACES: Readonly<Partial<Record<string, PlaceId>>> = {
+  // The premiere: the sheep's meadow, the beach, and the soup on its fire.
+  ...at("vale-day", "sheep-gate", "sheep-gate-close", "sheep-road"),
+  ...at("shore-tide-in", "song-beach"),
+  ...at("peaks-hearth", "soup-hearth"),
   // Chapter 1, Stonewool Vale.
   ...at(
     "vale-day",
@@ -238,6 +242,7 @@ export const BACKDROP_SILENCES: Readonly<Partial<Record<string, string>>> = {
     "The tally of the notes: only the Keeper's note is heard.",
     ...[1, 2, 3, 4, 5, 6, 7].map((n) => `hum-${n}`),
     "hum-cards",
+    "hum-catches",
   ),
   ...nowhere(
     "In the dark there is only the small hum, for whoever listens.",

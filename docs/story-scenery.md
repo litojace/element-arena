@@ -64,9 +64,8 @@ how to make or change one, and
 [CHAPTER-3.md](story/blender-scene/CHAPTER-3.md),
 [CHAPTER-4.md](story/blender-scene/CHAPTER-4.md) and
 [CHAPTER-5.md](story/blender-scene/CHAPTER-5.md) what is particular to
-Pearlwater Shallows, Inkwell Gardens, Dozy Heights and Prism Promenade (whose
-Mirror Garden, dojo and Plaza by night are still painters' work). So are the
-finale's hall, tunnel, ridge and hollow
+Pearlwater Shallows, Inkwell Gardens, Dozy Heights and Prism Promenade
+(whose Plaza by night is the Plaza's own square). So are the finale's hall, tunnel, ridge and hollow
 ([FINALE.md](story/blender-scene/FINALE.md)). They ship under the names and sizes the
 painters used, so the backdrops, panels and foot lines read them the same way.
 
@@ -144,6 +143,7 @@ file of its own they both read.
 | `memory-haze`                    | 720 × 180              | the pale edge round something told                                                  |
 | `rubble-*`, `pebbles-*`          | up to 1360 × 368       | the crack, the fall, the heap and single stones; pebbles left on the road           |
 | `vale-hole`                      | 960 × 304              | the hole Wombolder comes out of                                                     |
+| `snack-on-stick`                 | 510 × 390              | the same bundle on a stick, seen from behind as you walk off (the premiere)         |
 | `snack-bundle`, `prickle-spear`  | 360 × 330, 90 × 640    | your snacks; Sir Prickle's spear                                                    |
 | `tidelotl-shape`                 | 640 × 456              | Crabalot as one dark, solid figure, from the 2.0 raid drawing                       |
 
@@ -273,12 +273,18 @@ slides (`ComicPanel.waters`, `story/comic/water/`). Chapter 2 has four:
 - `shallows-tide`, the long wave behind the town, in the far scenery
   (`layer: "far"`).
 
-`chapters/chapter-2-waters.ts` places them. One sheet serves several panels: a
+The premiere has three, in `premiere/film.ts`: `song-wash`, four small waves
+that run up to the villagers' feet, one on each note, and come down on nobody;
+and in the kitchen `hearth-fire` and `hearth-steam`, which are no water but are
+drawn by moments too, and go on for as long as they are looked at.
+
+`chapters/chapter-2-waters.ts` places chapter 2's. One sheet serves several panels: a
 water has its own spot and `size`, may stand in `front`, and
 takes the hour's color (`wash`), since every sheet is in daylight.
 
 - **The drawings** are made before the game is built, by
-  `scripts/comic-blender/shallows_water` (its README), and lie on one sheet
+  `scripts/comic-blender/shallows_water`, `song_wash` and `soup_hearth` (their
+  READMEs; all three pack with `shallows_water/sheet.py`), and lie on one sheet
   in `scenery/drawn/`, cut in tiles of 32 px so that the air between drops
   costs nothing. A sheet is at most 4096 px a side.
 - **Nothing is fetched or decoded while it plays.** The sheet is loaded with
@@ -320,6 +326,12 @@ nothing flashes. `scripts/comic-blender/street_surge` draws it and
 | `shallows-swell-low`    | 9        | 2048 × 418  | 91 KB   | 3.4 MB  |
 | `shallows-tide`         | 8        | 2048 × 1400 | 343 KB  | 11.5 MB |
 | `shallows-tide-low`     | 4        | 2048 × 480  | 124 KB  | 3.9 MB  |
+| `song-wash`             | 48       | 2048 × 1720 | 1098 KB | 14.1 MB |
+| `song-wash-low`         | 24       | 2048 × 600  | 347 KB  | 4.9 MB  |
+| `hearth-fire`           | 25       | 2048 × 520  | 217 KB  | 4.3 MB  |
+| `hearth-fire-low`       | 25       | 2048 × 200  | 102 KB  | 1.6 MB  |
+| `hearth-steam`          | 75       | 2048 × 600  | 309 KB  | 4.9 MB  |
+| `hearth-steam-low`      | 75       | 2048 × 280  | 144 KB  | 2.3 MB  |
 
 ## Fires
 

@@ -104,6 +104,19 @@ export const LEGS: Record<"leg" | "hind", LegShape> = {
 };
 export type LegName = keyof typeof LEGS;
 export const LEG_NAMES = Object.keys(LEGS) as LegName[];
+/**
+ * Its body is drawn from nearer the floor than the battle sees the floor from
+ * (kit/view.ts), and its feet stand on the battle's floor: the nearer a foot,
+ * the lower it reaches, by this much of its depth. Some, not all of the floor's
+ * own 0.65, so its legs keep their length.
+ */
+export const STANCE = 0.42;
+const TILT = FACED[0].at(vec(0, 0, 1)).y;
+/** How far below the body's own floor a foot stands in a view, in units. */
+export function standsLower(view: View, foot: Vec) {
+  const depth = foot.z * Math.cos(view.yaw) - foot.x * Math.sin(view.yaw);
+  return depth * (STANCE - TILT);
+}
 /** Where a leg stands on the floor, on its left. */
 export function footOf(name: LegName): Vec {
   const { hip, bends } = LEGS[name],

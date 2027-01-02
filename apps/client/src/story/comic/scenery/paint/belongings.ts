@@ -1,7 +1,8 @@
 /**
  * Small things people carry in chapter 1: `snack-bundle`, the cloth your
  * snacks are tied up in for the Coliseum, a cookie and a berry bun looking
- * out of it; `prickle-spear`, the gate guard's spear, a cork on its point.
+ * out of it; `snack-on-stick`, the same one on the stick you set off with
+ * (the premiere); `prickle-spear`, the gate guard's spear, a cork on its point.
  */
 import {
   castShade,
@@ -20,15 +21,24 @@ import type { ScenerySet } from "./scene-picture";
 const BUNDLE = { w: 360, h: 330 } as const;
 const CLOTH: RGB = [196, 84, 72];
 
+/** Its middle, and where it stands. */
+const MIDDLE = BUNDLE.w / 2,
+  FOOT = BUNDLE.h - 26;
+
 function bundle(c: Ctx) {
-  const { w, h } = BUNDLE;
-  const x = w / 2,
-    foot = h - 26;
   castShade(c, (g) => {
     g.beginPath();
-    g.ellipse(x + 14, foot - 4, 118, 12, 0, 0, Math.PI * 2);
+    g.ellipse(MIDDLE + 14, FOOT - 4, 118, 12, 0, 0, Math.PI * 2);
     g.fill();
   });
+  snacksInBag(c);
+  knot(c);
+}
+
+function snacksInBag(c: Ctx) {
+  const { w, h } = BUNDLE;
+  const x = MIDDLE,
+    foot = FOOT;
   // What's inside, looking out behind the knot.
   c.beginPath();
   c.arc(x - 52, 132, 50, 0, Math.PI * 2);
@@ -83,7 +93,11 @@ function bundle(c: Ctx) {
   });
   bag();
   ink(c, 3.6, 0.9);
-  // The knot and its two ears.
+}
+
+/** The knot and its two ears. */
+function knot(c: Ctx) {
+  const x = MIDDLE;
   for (const d of [-1, 1]) {
     c.beginPath();
     c.moveTo(x, 168);
@@ -99,6 +113,52 @@ function bundle(c: Ctx) {
   c.fillStyle = css(tone(CLOTH, 0.08));
   c.fill();
   ink(c, 3.4, 0.9);
+}
+
+const ON_STICK = { w: 510, h: 390 } as const;
+/** The stick's two ends, and where on it the bundle is tied. */
+const STICK = { from: [14, 354], to: [448, 90], tied: [404, 117] } as const;
+/** The bundle's size on it, of its own, and what of it is at the stick. */
+const TIED = { size: 0.68, y: 112 } as const;
+
+function bundleOnStick(c: Ctx) {
+  const inBundle = (paint: (c: Ctx) => void) => {
+    c.save();
+    c.translate(STICK.tied[0], STICK.tied[1]);
+    c.scale(TIED.size, TIED.size);
+    c.translate(-MIDDLE, -TIED.y);
+    paint(c);
+    c.restore();
+  };
+  inBundle(snacksInBag);
+  // A plain branch, a little crooked, thicker where it is held.
+  const [x0, y0] = STICK.from,
+    [x1, y1] = STICK.to;
+  const branch = () => {
+    c.beginPath();
+    c.moveTo(x0 - 4, y0 - 7);
+    c.quadraticCurveTo(x0 + 206, y0 - 144, x1 - 3, y1 - 5);
+    c.quadraticCurveTo(x1 + 7, y1 - 3, x1 + 3, y1 + 5);
+    c.quadraticCurveTo(x0 + 218, y0 - 122, x0 + 5, y0 + 8);
+    c.quadraticCurveTo(x0 - 9, y0 + 5, x0 - 4, y0 - 7);
+    c.closePath();
+  };
+  branch();
+  const along = Math.atan2(y1 - y0, x1 - x0);
+  grain(c, { x: 0, y: y1 - 20, w: x1 + 20, h: y0 - y1 + 50 }, 1.2, (tx, ty) => {
+    const across =
+      (ty - y0) * Math.cos(along) - (tx - x0) * Math.sin(along) + 8;
+    const fibre = fbm((tx + ty) / 30, across / 3, 3, 3) - 0.5;
+    return [...tone(VALE.wood, 0.16 - across / 34 + fibre * 0.4), 255];
+  });
+  branch();
+  ink(c, 3.2, 0.9);
+  // Where a twig was.
+  c.beginPath();
+  c.ellipse(x0 + 262, y0 - 165, 5, 3.5, along, 0, Math.PI * 2);
+  c.fillStyle = css(tone(VALE.wood, -0.3));
+  c.fill();
+  inBundle(knot);
 }
 
 const SPEAR = { w: 90, h: 640 } as const;
@@ -158,6 +218,7 @@ export const BELONGINGS_SET = {
   id: "belongings",
   pictures: {
     "snack-bundle": { ...BUNDLE, paint: bundle },
+    "snack-on-stick": { ...ON_STICK, paint: bundleOnStick },
     "prickle-spear": { ...SPEAR, paint: spear },
   },
 } satisfies ScenerySet;
