@@ -91,7 +91,7 @@ const DOORWAY: Floor = {
       from: 1470,
       to: 2130,
       foot: 16,
-      surface: { back: 24.1, front: 21.8 },
+      surface: { back: 24.4, front: 21.8 },
     },
   ],
 };

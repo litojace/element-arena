@@ -62,7 +62,7 @@ export const FLOOR = {
       from: 1505,
       to: 1768,
       foot: 13.5,
-      surface: { back: 29.2, front: 27.8 },
+      surface: { back: 29, front: 27.8 },
     },
     { what: "the reeds", from: 2655, to: 2760, foot: 24.5 },
     { what: "the reeds", from: 2860, to: 3080, foot: 16.5 },
