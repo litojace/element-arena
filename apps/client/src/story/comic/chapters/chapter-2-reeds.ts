@@ -6,7 +6,8 @@ import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 /** Between the front pots and the back ones. */
 const BEHIND = 22;
 /** What came for Mossloth: two of the Vale's, in the reeds at the back (S1).
- *  They got tired of waiting. */
+ *  They got tired of waiting. (They appear on this side of the near
+ *  clump at the right edge: it would cover them.) */
 const CAME_FOR_IT: ComicActor[] = [
   {
     // Its eyes shut: it does this too in its sleep.
@@ -16,10 +17,11 @@ const CAME_FOR_IT: ComicActor[] = [
     mood: "happy",
     echo: true,
     comes: { at: 300, ms: 900 },
-    begins: { x: 9 },
-    legs: [{ at: 300, ms: 1500, to: { x: 0 }, gait: "walk" }],
+    begins: { x: 5 },
+    legs: [{ at: 300, ms: 850, to: { x: 0 }, gait: "walk" }],
     spot: {
-      x: 85.5,
+      x: 77,
+      aside: 0.88,
       bottom: BEHIND,
       height: fartherBack(33, ROW.marsh, BEHIND),
     },
@@ -30,9 +32,12 @@ const CAME_FOR_IT: ComicActor[] = [
     facing: "left",
     echo: true,
     comes: { at: 700, ms: 900 },
-    begins: { x: 8 },
-    legs: [{ at: 700, ms: 1500, to: { x: 0 }, gait: "walk" }],
-    spot: { x: 94, bottom: BEHIND, height: fartherBack(33, ROW.marsh, BEHIND) },
+    spot: {
+      x: 77,
+      aside: 1.72,
+      bottom: BEHIND,
+      height: fartherBack(33, ROW.marsh, BEHIND),
+    },
   },
 ];
 const YOU: ComicActor = {
