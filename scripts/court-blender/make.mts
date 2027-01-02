@@ -82,8 +82,9 @@ for (const [part, scale] of partsOf(model.layout)) {
     );
   python("paint_court.py", work, part);
 }
-python("cut.py", work, pictures, id);
+python(model.layout.cut ?? "cut.py", work, pictures, id);
 if (model.layout.sides) python("sides.py", work, pictures, id);
+if (model.layout.strips) python("raid_strips.py", work, pictures, id);
 
 if (modelHash(model) !== hash)
   throw new Error(`make.mts: ${id}'s scripts changed while they ran`);

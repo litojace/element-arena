@@ -1,3 +1,4 @@
+import { bandFrontEnd, onEdge } from "../../props/edge-on";
 import { dot, group, line } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { standingRound } from "../../alma-mexicana/props/round-crown";
@@ -38,11 +39,14 @@ export const wingTiara = (k: Kit, dir: RedesignView) => {
     dot(0, 0.4, 2.8, 2.8, CREAM.base);
   return (
     headband(k, dir, RING, GOLD) +
-    standingRound(
-      dir,
-      RING,
-      dir === "up" ? [] : [{ art: pair, u: dir === "left" ? -0.6 : 0 }],
-      dir === "left" ? 18 : 0,
-    )
+    (dir === "left"
+      ? onEdge(
+          bandFrontEnd(RING),
+          group(wing(k, "wingl"), "scale(-.42 1)") +
+            group(wing(k, "wingr"), "scale(.72 1)") +
+            dot(0, 0.4, 2.6, 4, INK) +
+            dot(0, 0.4, 1.6, 2.8, CREAM.base),
+        )
+      : standingRound(dir, RING, dir === "up" ? [] : [{ art: pair, u: 0 }], 0))
   );
 };

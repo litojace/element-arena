@@ -328,6 +328,15 @@ window.fetch = async (input, init) => {
     // 20261121090000): window.__tour is what the account has; each ending
     // the client sends is pushed to window.__tourEnds.
     if (url.pathname === "/api/account/terms") return termsAnswer(init);
+    // Whether the first battle is the training match (training-room.ts):
+    // window.__training is what the account has. Nobody's, unless a spec asks.
+    if (url.pathname === "/api/account/training")
+      return Response.json(
+        (window as unknown as { __training?: unknown }).__training ?? {
+          result: null,
+          due: false,
+        },
+      );
     if (url.pathname === "/api/account/tour") {
       const f = window as unknown as {
         __tour?: string | null;

@@ -31,7 +31,7 @@ The owner asked for these on 5 Dec 2026 (in Vietnamese) and approved them after 
 
 **What still skips it.**
 
-- A new player's first PLAY still goes straight to the coached Easy bot.
+- A new player's first PLAY goes straight to the training match, then, until they have a match behind them, to an Easy bot ([onboarding.md](onboarding.md)).
 - A party member who isn't the leader still follows the party's room.
 
 **The backdrop.** A Poster burst of colour rays over the halftone, which hides the Lobby. The owner chose it over a blur of the Lobby (5 Dec 2026): Poster still blurs nothing (`tests/unit/ui-theme.test.ts`), and there is nothing to draw behind it. While the screen is open the Lobby rests (its rigs, the den and PLAY's glint), as under a dialog (`lobby-screen.ts`).

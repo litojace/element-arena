@@ -111,7 +111,7 @@ export const CHAPTER_7_ANSWER: Comic = {
       id: "heard-you",
       panels: [
         {
-          backdrop: "ring-clear-close",
+          backdrop: "ring-clearing-close",
           width: 1,
           ms: 5200,
           cues: [{ at: 200, cue: "rainEnds" }],

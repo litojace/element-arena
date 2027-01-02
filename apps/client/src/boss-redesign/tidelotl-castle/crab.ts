@@ -61,8 +61,17 @@ const bent = (joints: readonly Bend[]) =>
       6,
     ),
   ).field;
-export function leg(m: Materials, name: LegName): Part {
-  const { hip, bends } = LEGS[name],
+/** How much of the way down to its foot each joint goes with it. */
+const REACHES = [0, 0.3, 0.72, 1];
+/** `lower`: how far below the body's floor its foot stands (shape.ts). */
+export function leg(m: Materials, name: LegName, lower = 0): Part {
+  const { hip } = LEGS[name],
+    bends = LEGS[name].bends.map(([x, y, z, r], i): Bend => [
+      x,
+      y - lower * REACHES[i],
+      z,
+      r,
+    ]),
     [shell, cream] = [shellOf(m), creamOf(m)];
   return {
     name: "leg",

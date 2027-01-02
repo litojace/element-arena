@@ -184,9 +184,6 @@ payout. Only a story stage pays them, so no other match has the row.
 - A move that goes aside takes its shadow, aura and skin rings along
   (`FighterRig.groundFollows`), on this stage only: the Lobby's shadow
   stays on its line.
-- A Spire zone's ground has no inlay: the picture shows the floor's far
-  edge and would cut a channel or a trace into a stray piece
-  (`paintSpireFloor` without its `runeRing`).
 - A title is always read through `titleName`, as in the Wardrobe.
 
 ## Celebrate once, then wave

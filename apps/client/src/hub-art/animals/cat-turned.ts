@@ -16,7 +16,7 @@ import { mirrored } from "./mirrored";
  */
 export function makeCatTurned(K: AnimalKit, B: Brushes) {
   const { memo, lt, dk, rgba } = K;
-  const { bake, ell, dot, fillLine, soft, within, fur, shut } = B;
+  const { bake, ell, dot, fillLine, soft, within, fur, melt, shut } = B;
 
   /** A body: the coat lit from above, its fur lying as `lie` says, then
    *  its marks. */
@@ -248,6 +248,46 @@ export function makeCatTurned(K: AnimalKit, B: Brushes) {
         );
       }),
     );
+  /** The neck from behind: the coat all round it, going into the back at
+   *  (0, 0) and under the head at (0, 10). `melted` lies on the back,
+   *  the other under it, where it passes the shoulder. */
+  const scruff = (melted: boolean) =>
+    memo(`cat-scruff:${melted}`, () =>
+      bake(20, 19, 10, 5, (g) => {
+        within(
+          g,
+          outline(
+            mirrored([
+              [0, -4],
+              [6.8, -3],
+              [5.8, 5],
+              [5.4, 13],
+              [0, 13.6],
+            ]),
+          ),
+          LINE,
+          () => {
+            const gr = g.createLinearGradient(0, 12, 0, -4);
+            gr.addColorStop(0, dk(COAT, 0.1));
+            gr.addColorStop(0.5, COAT);
+            gr.addColorStop(1, lt(COAT, 0.1));
+            g.fillStyle = gr;
+            g.fillRect(-20, -12, 40, 40);
+            for (const s of [-1, 1]) soft(g, s * 5.8, 4, 3, 9, STRIPE, 0.3);
+            soft(g, 0, 3, 3, 8, LIGHT, 0.45);
+            fur(g, {
+              n: 90,
+              seed: 241,
+              box: [-9, -4, 9, 12],
+              lie: (x) => -Math.PI * 0.5 + x * 0.05,
+              ink: (_x, _y, r) =>
+                r < 0.5 ? rgba(STRIPE, 0.34) : rgba(LIGHT, 0.5),
+            });
+          },
+        );
+        if (melted) melt(g, 0, 4.4, 0, -1.6);
+      }),
+    );
   const backSide = () =>
     memo("cat-back-side", () =>
       bake(36, 27, 18, 14, (g) => {
@@ -259,9 +299,9 @@ export function makeCatTurned(K: AnimalKit, B: Brushes) {
           [5, -11.6],
           [10.4, -11.8],
           [13.6, -7.8],
-          [13.2, -1.4],
-          [9, 3.4],
-          [3, 4.6],
+          [13.8, -0.6],
+          [11.2, 5.6],
+          [4, 6.4],
           [-2, 7.6],
           [-7.4, 8.8],
           [-12.2, 5.8],
@@ -460,6 +500,8 @@ export function makeCatTurned(K: AnimalKit, B: Brushes) {
   const napeSide = () =>
     memo("cat-nape-side", () =>
       bake(32, 22, 12.5, 11, (g) => {
+        g.save();
+        g.translate(-0.6, -3.4);
         g.strokeStyle = "rgba(255,255,255,.95)";
         g.lineWidth = 0.5;
         g.beginPath();
@@ -491,6 +533,7 @@ export function makeCatTurned(K: AnimalKit, B: Brushes) {
           [11.2, 2.3],
         ])(g);
         fillLine(g, "#ff8f98", "#a8434f", 0.35);
+        g.restore();
         headBase(g, () => {
           crownLines(g, -1.6);
           soft(g, 9.4, 4.4, 3.6, 3.8, WHITE, 1);
@@ -556,6 +599,7 @@ export function makeCatTurned(K: AnimalKit, B: Brushes) {
       }),
     );
   return {
+    scruff,
     chest,
     behind,
     seat,

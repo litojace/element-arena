@@ -9,7 +9,7 @@ import { mirrored } from "./mirrored";
  */
 export function makeCorgiTurned(K: AnimalKit, B: Brushes) {
   const { memo, lt, dk, rgba } = K;
-  const { bake, dot, fillLine, soft, within, fur, eye, shut } = B;
+  const { bake, dot, fillLine, soft, within, fur, melt, eye, shut } = B;
 
   /* ------------------------------------------------------------- bodies */
 
@@ -201,6 +201,47 @@ export function makeCorgiTurned(K: AnimalKit, B: Brushes) {
       }),
     );
 
+  /** The neck from behind: the coat all round it, going into the back at
+   *  (0, 0) and under the head at (0, 10). `melted` lies on the back,
+   *  the other under it, where it passes the shoulder. */
+  const scruff = (melted: boolean) =>
+    memo(`corgi-scruff:${melted}`, () =>
+      bake(24, 20, 12, 5, (g) => {
+        within(
+          g,
+          outline(
+            mirrored([
+              [0, -4],
+              [8.6, -3],
+              [7.4, 5],
+              [7, 13],
+              [0, 13.6],
+            ]),
+          ),
+          LINE,
+          () => {
+            const gr = g.createLinearGradient(0, 12, 0, -4);
+            gr.addColorStop(0, dk(COAT, 0.1));
+            gr.addColorStop(0.5, COAT);
+            gr.addColorStop(1, lt(COAT, 0.1));
+            g.fillStyle = gr;
+            g.fillRect(-20, -12, 40, 40);
+            for (const s of [-1, 1]) soft(g, s * 7.4, 4, 3, 9, DEEP, 0.3);
+            soft(g, 0, 3, 3, 8, LIGHT, 0.45);
+            fur(g, {
+              n: 90,
+              seed: 141,
+              box: [-9, -4, 9, 12],
+              lie: (x) => -Math.PI * 0.5 + x * 0.05,
+              ink: (_x, _y, r) =>
+                r < 0.5 ? rgba(DEEP, 0.34) : rgba(LIGHT, 0.5),
+            });
+          },
+        );
+        if (melted) melt(g, 0, 4.4, 0, -1.6);
+      }),
+    );
+
   /** Coat, light and fur over a body seen from a corner. */
   const coated = (
     g: CanvasRenderingContext2D,
@@ -282,9 +323,9 @@ export function makeCorgiTurned(K: AnimalKit, B: Brushes) {
           [6, -14.6],
           [13, -15],
           [17.6, -10],
-          [17.4, -2],
-          [12, 4.4],
-          [4, 6, 0.8, 2],
+          [18, -1],
+          [14.6, 7.4],
+          [5, 8.4, 0.8, 2],
           [-2, 9.4, 1, 2],
           [-9, 11, 1, 3],
           [-15.6, 7.4, 1.1, 3],
@@ -481,7 +522,10 @@ export function makeCorgiTurned(K: AnimalKit, B: Brushes) {
   const napeSide = () =>
     memo("corgi-nape-side", () =>
       bake(32, 26, 14, 13, (g) => {
-        // The muzzle comes out from behind the cheek.
+        // The muzzle comes out from behind the cheek, high up: it is further
+        // off than the crown.
+        g.save();
+        g.translate(-1, -4);
         within(
           g,
           outline([
@@ -508,6 +552,7 @@ export function makeCorgiTurned(K: AnimalKit, B: Brushes) {
           [13.8, 1.8],
         ])(g);
         fillLine(g, "#251c26", "#130e16", 0.4);
+        g.restore();
         const shape = outline([
           [-10.8, 1],
           [-9.6, -6],
@@ -616,6 +661,7 @@ export function makeCorgiTurned(K: AnimalKit, B: Brushes) {
     );
 
   return {
+    scruff,
     chest,
     behind,
     seat,

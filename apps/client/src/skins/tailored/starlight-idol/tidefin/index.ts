@@ -1,3 +1,4 @@
+import { bandFrontEnd, edgeOn, onEdge } from "../../props/edge-on";
 import {
   dot,
   group,
@@ -89,6 +90,10 @@ const RING: TiltedRing = {
   tall: 5,
   thick: 0.5,
 };
+/** In profile the front shell stands up off the brow, not along its slope. */
+const UPRIGHT = 4;
+/** The outline of a shell 22 tall, for its thickness. */
+const FAN = "M0 2L-19 -8Q-19 -20 -8 -22Q0 -27 8 -22Q19 -20 19 -8Z";
 /** Five shells on a band of pearl, the largest over the brow. */
 const tiara = (k: Kit, dir: RedesignView) => {
   // In profile the brow is ahead; from behind only the band shows.
@@ -97,8 +102,8 @@ const tiara = (k: Kit, dir: RedesignView) => {
       ? []
       : dir === "left"
         ? [
-            [-0.3, 13],
-            [-0.62, 20],
+            [-0.16, 12],
+            [-0.6, 16],
           ]
         : [
             [-0.62, 12],
@@ -126,7 +131,23 @@ const tiara = (k: Kit, dir: RedesignView) => {
         u,
       })),
       0,
-    )
+    ) +
+    (dir === "left"
+      ? edgeOn(
+          { ...bandFrontEnd(RING), turn: UPRIGHT },
+          {
+            shape: FAN,
+            wall: SHELL.deep,
+            face: scallop(k, "front", 22),
+            deep: 2.6,
+            wide: 0.44,
+          },
+        ) +
+        onEdge(
+          bandFrontEnd(RING),
+          softGlow(k, { r: 13, color: "#fffbe6" }, pearl(0, 0, 4)),
+        )
+      : "")
   }</g>`;
 };
 /** Overlapping scales of cloth along a hem, each one a small scallop. */

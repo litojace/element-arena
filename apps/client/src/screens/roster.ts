@@ -78,6 +78,8 @@ interface Parked {
 }
 let parked: Parked | undefined;
 export const ROSTER_PARKED_MS = 60_000;
+/** A second tap meant for the screen before the first choice (ms). */
+const HURRIED_MS = 600;
 /**
  * Rosters open now. One closed and opened again before it had finished
  * leaving gets a new screen; the old one must not then be parked as well.
@@ -243,7 +245,11 @@ export function openRoster(
     const shown = rosterOrder(view, data());
     if (shown.length && !shown.includes(view.focus)) view.focus = shown[0];
   };
+  const openedAt = performance.now();
   const select = (c: CharacterId) => {
+    // The results' gold button was in the same place a moment ago.
+    if (hooks.data().firstPick && performance.now() - openedAt < HURRIED_MS)
+      return;
     hooks.choose(c);
     if (o.room) render();
     else panel.close();
