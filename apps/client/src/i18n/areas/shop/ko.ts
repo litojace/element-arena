@@ -1369,7 +1369,7 @@ const lines: Lines<typeof shop> = {
     "조각한 금빛 액자에 벨벳, 나만 비추는 작은 조명까지. 작품은 만지지 마세요. 메달 180개를 모으면 받아요",
   "shop.reward.hall-of-fame-victory": "명예의 전당",
   "shop.reward.hall-of-fame-victory.text":
-    "막이 열리면 방금 이긴 캐릭터의 황금 동상이 짠. 네, 실물 크기예요. 네, 바로 당신이에요. 메달 205개, Spire 정상, 보스 7명 솔로 격파까지 해내면 받아요",
+    "막이 열리면 방금 이긴 캐릭터의 황금 동상이 짠. 네, 본인보다 커요. 네, 바로 당신이에요. 메달 205개, Spire 정상, 보스 7명 솔로 격파까지 해내면 받아요",
   "shop.reward.packed-bag-frame": "꽉 찬 배낭 프레임",
   "shop.reward.packed-bag-frame.text":
     "담요는 돌돌, 물통은 가득, 지도는 옆 주머니에. 제일 큰 칸엔 내 사진이 들어가요. 「첫걸음」 업적을 모두 끝내면 받아요",

@@ -15,10 +15,11 @@ const TITLE_UP = 16,
   TAIL = 4;
 
 /** The line a name is written on. */
-export const nameLine = (b: Pick<Figure, "y" | "z">) =>
-  b.y - b.z - PLAZA_SPRITE_PX * 0.92 - 6;
+export const nameLine = (b: Pick<Figure, "y" | "z" | "raised">) =>
+  b.y - b.z - (b.raised ?? 0) - PLAZA_SPRITE_PX * 0.92 - 6;
 /** Where the middle of its title sits. */
-export const titleLine = (b: Pick<Figure, "y" | "z">) => nameLine(b) - TITLE_UP;
+export const titleLine = (b: Pick<Figure, "y" | "z" | "raised">) =>
+  nameLine(b) - TITLE_UP;
 
 /** Remember a plate's size: its name's width and the title shown, if any. */
 export function layPlate(

@@ -36,7 +36,7 @@ const LOOKS: Readonly<
   },
   "hall-of-fame-victory": {
     description:
-      "Curtains part on a gold statue of the champion you just won with. Yes, it's life size. Yes, it's you. Earn 205 medals, reach the Spire's summit, beat all 7 bosses solo, and it's yours",
+      "Curtains part on a gold statue of the champion you just won with. Yes, it's bigger than you. Yes, it's you. Earn 205 medals, reach the Spire's summit, beat all 7 bosses solo, and it's yours",
     color: "#ffcf4a",
     accent: "#fff3c4",
   },

@@ -8,6 +8,7 @@ import {
 } from "../shop-stage/held-box";
 import { MOTIF_BOXES } from "../skins/effect-boxes";
 import { MOTIF_MS } from "../skins/motif-cue";
+import { entranceLift, sceneSeconds } from "../skins/collection-fx";
 import { SIGNATURE_VICTORIES } from "../skins/signature/index";
 import { skinSuffix } from "./assets";
 import { ENTRANCES, VICTORIES, type Move } from "./champion-moves";
@@ -60,6 +61,16 @@ function carried(motif: StageBox, move: Move | undefined): SceneBox {
   return sceneBoxOf(frames, STEP);
 }
 
+/** The fighter's box on top of what the entrance it wears stands it on (a
+ *  podium), which comes and goes: it may still be on the floor as it leaps. */
+function raisedOn(entrance: string | null | undefined, box: SceneBox) {
+  let high = 0;
+  for (let t = 0; entrance && t < sceneSeconds(entrance); t += STEP)
+    high = Math.max(high, entranceLift(entrance, t));
+  const over = (b: StageBox) => ({ ...b, up: Math.ceil(b.up + high) });
+  return { ...over(box), held: over(box.held) };
+}
+
 export function fighterBox(
   champion: CharacterId,
   skin: SkinLook | null | undefined,
@@ -70,7 +81,10 @@ export function fighterBox(
   // champion's own (rig.ts).
   const lift =
       action === "victory" ? SIGNATURE_VICTORIES[worn ?? ""]?.lift : undefined,
-    fighter = measured(champion, skin, lift ? worn! : action),
+    fighter = raisedOn(
+      action === "entrance" ? worn : undefined,
+      measured(champion, skin, lift ? worn! : action),
+    ),
     motif = MOTIF_BOXES[skin?.skin ?? ""];
   if (!motif) return fighter;
   const move: Move | undefined = lift

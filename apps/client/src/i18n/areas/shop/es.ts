@@ -1438,7 +1438,7 @@ const lines: Lines<typeof shop> = {
     "Marco de oro tallado, fondo de terciopelo y una lamparita solo para ti. Por favor, no tocar la obra. Consigue 180 medallas y es tuyo",
   "shop.reward.hall-of-fame-victory": "Salón de la Fama",
   "shop.reward.hall-of-fame-victory.text":
-    "Se abre el telón y aparece una estatua de oro del luchador con el que acabas de ganar. Sí, a tamaño real. Sí, eres tú. Consigue 205 medallas, llega a la cima de la Spire, vence en solitario a los 7 jefes y es tuyo",
+    "Se abre el telón y aparece una estatua de oro del luchador con el que acabas de ganar. Sí, es más grande que tú. Sí, eres tú. Consigue 205 medallas, llega a la cima de la Spire, vence en solitario a los 7 jefes y es tuyo",
   "shop.reward.packed-bag-frame": "Marco Mochila Lista",
   "shop.reward.packed-bag-frame.text":
     "Manta enrollada, agua lista y el mapa en el bolsillo. En el grande va tu retrato. Completa todos los logros de Primeros pasos y es tuyo",

@@ -47,6 +47,8 @@ import {
   DRAWN_ENTRANCES,
   drawCollectionEntrance,
   drawCollectionVictory,
+  entranceLift,
+  victoryLift,
   playCollectionEntrance,
 } from "../skins/collection-fx";
 import { wornArt, type SkinArt } from "../skins/skin-art";
@@ -58,7 +60,11 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CREATURE_VIEWBOX, type CreaturePart } from "../creature-design";
 import { plazaFxAngle, type PlazaView } from "./plaza-view";
 import { STILL_AT_MS, type Chance } from "../skins/still-skin";
-import { type PieceSlot, type StillWearer } from "../skins/still-piece";
+import {
+  stillPieceAlpha,
+  type PieceSlot,
+  type StillWearer,
+} from "../skins/still-piece";
 import { playedPieces } from "../skins/still-skin-piece";
 import type { SceneOut } from "../skins/own-scene";
 import {
@@ -159,6 +165,9 @@ export interface Wearer {
   stun?: number;
   /** How far the walk lifts the picture this frame (px). */
   bob?: number;
+  /** How far what it wears raises it this frame (px): a winners' podium under
+   *  its feet (`raisedByWorn`). */
+  raised?: number;
   /** The view the fighter turns to: front, back or side (plaza-view.ts). */
   view?: PlazaView;
   /**
@@ -296,7 +305,7 @@ export interface SkinFxState {
   /** How much of the wearer its skin's moment lets show (showWearer). */
   seen?: number;
   /** Reduce motion: the still moment showing, and who it hangs round. */
-  moment?: PlazaMoment & { wearer: StillWearer };
+  moment?: PlazaMoment & { who?: CharacterId; wearer: StillWearer };
 }
 const state = (g: Ctx, b: Wearer, now: number) => {
   let s = b.sfx;
@@ -355,7 +364,7 @@ export function cheerWearer(b: Wearer, now: number) {
 /** Where the Plaza draws an art point of this fighter (its picture is the
  *  front art, mirrored to face right). */
 function artPoint(b: Wearer, ax: number, ay: number) {
-  const feet = b.y - b.z - (b.bob ?? 0);
+  const feet = b.y - b.z - (b.bob ?? 0) - (b.raised ?? 0);
   const k = PLAZA_SPRITE_PX / ART_W,
     ky = (PLAZA_SPRITE_PX * PLAZA_SPRITE_TALL) / ART_H;
   return {
@@ -366,9 +375,28 @@ function artPoint(b: Wearer, ax: number, ay: number) {
 /** The head top in art units, where skin effects take the head's place. */
 const HEAD_TOP_ART = 55;
 /** How tall the wearer stands: its ground to its head top at rest, the
- *  step's bob and the jump taken back out, which artPoint adds. */
+ *  step's bob, the jump and a podium taken back out, which artPoint adds. */
 const standing = (b: Wearer) =>
-  plazaGroundY(b) - (artPoint(b, 100, HEAD_TOP_ART).y + (b.bob ?? 0) + b.z);
+  plazaGroundY(b) -
+  (artPoint(b, 100, HEAD_TOP_ART).y + (b.bob ?? 0) + (b.raised ?? 0) + b.z);
+/** How far the Entrance or Victory under way raises its fighter (px): what
+ *  this frame's `raised` is to be, asked before anything of it is drawn. */
+export function raisedByWorn(b: Wearer, now: number) {
+  const s = b.sfx;
+  if (!s) return 0;
+  const since = (at: number) => (now - at) / 1000;
+  const up = s.moment
+    ? Math.max(0, ...s.moment.pieces.map((piece) => piece.lift)) *
+      stillPieceAlpha(s.moment.slot, s.moment.t)
+    : s.cheerAt != null
+      ? s.cheerOut === "worn" && b.victory
+        ? victoryLift(b.victory, since(s.cheerAt))
+        : 0
+      : s.greetAt != null && s.greetOut === "worn" && b.entrance
+        ? entranceLift(b.entrance, since(s.greetAt))
+        : 0;
+  return up * PLAZA_RIG_SCALE;
+}
 /**
  * Settles, as an entrance or a victory starts, whether it plays whole, and
  * leaves that be until it is over: people walking by change nothing under way.
@@ -462,7 +490,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         headBack: champion ? headBack(champion) : 0,
         standing: standing(b),
         sc,
-        hop: b.z / sc,
+        hop: (b.z + (b.raised ?? 0)) / sc,
         now,
         dt,
         angle,
@@ -566,7 +594,18 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   // Plaza's frame rate (a CPU-drawn canvas, 20 Nov 2026), so only you and
   // the nearest few play it; the rest keep their skin's celebration.
   if (s.cheerAt != null && b.victory && s.cheerOut === "worn")
-    drawCollectionVictory(s.back, b.victory, x, floor, sc, t);
+    drawCollectionVictory(
+      s.back,
+      b.victory,
+      x,
+      floor,
+      sc,
+      t,
+      undefined,
+      false,
+      false,
+      champion,
+    );
   for (const p of s.particles) stepParticle(p, dt);
   for (let i = s.particles.length - 1; i >= 0; i--)
     if (s.particles[i].age >= s.particles[i].life) s.particles.splice(i, 1);
@@ -597,7 +636,14 @@ function stepHeldMoment(
   const begun = s.moment?.slot === slot ? s.moment : undefined;
   s.moment = begun
     ? { ...begun, t }
-    : { slot, pieces: momentPieces(b, slot, s.near), at, wearer, t };
+    : {
+        slot,
+        pieces: momentPieces(b, slot, s.near),
+        at,
+        who: knownCharacter(b.character),
+        wearer,
+        t,
+      };
 }
 /** Draws one side of the still moment under way, if any. */
 function heldMomentSide(
@@ -610,6 +656,7 @@ function heldMomentSide(
     drawPlazaMoment(g, gfx(g), moment, side, {
       flat: PLAZA_AURA_FLAT,
       plain: o.low,
+      who: moment.who,
       wearer: moment.wearer,
     });
 }

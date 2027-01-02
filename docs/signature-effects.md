@@ -75,9 +75,15 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 | Ultimates redrawn as scenes, a file each      | `apps/client/src/ultimate-fx/`     |
 | Basics and skills redrawn, a folder each      | `apps/client/src/skill-fx/`        |
 
-Rockslide Flex is the one scene that moves the fighter: the rig lifts the body
-by the pile's own height (`pileHeight` in `signature/rockslide.ts`), so the feet
-stay on its top slab.
+Two scenes move the fighter, Rockslide Flex and Winners' Podium: a scene's
+`lift` says how high its feet stand, and the rig (and the Plaza) lifts the body
+by that much, so they stay on the pile's top slab or the podium's top step.
+
+Hall of Fame shows the champion that won: a scene's `draw` is told `who`. The
+18 statues are flat patches cast from the champions' own art by
+`scripts/statue-art/make.ts` (`signature/gold-statue.ts`). Redraw a champion and
+`tests/unit/gold-statue.test.ts` asks for a new cast. The statue's face stands
+where the winner's name is, so the name makes way (`plate`).
 
 Shared pieces are tools, never the finished look. A new entrance is a
 `DrawnEntrance` (`length`, `still` for its thumbnail, `reach`, `draw`), a new
@@ -342,6 +348,8 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Going Up (`spire-going-up-entrance`)             | entrance | a brass cage lift comes up on its cable, dings and folds its gate open                           |
 | Guard of Honor (`spire-honor-guard-victory`)     | victory  | three pairs of empty armor salute along a runner; one helmet falls off                           |
 | The Summit (`spire-summit-victory`)              | victory  | an evening sky over clouds; a seven-story lighthouse lights up and turns its beam                |
+| Winners' Podium (`winners-podium-entrance`)      | entrance | marble steps roll up, you on the top one; medals on their fronts, two poppers go off             |
+| Hall of Fame (`hall-of-fame-victory`)            | victory  | a curtain parts in a marble hall on a gold statue of the champion that won                       |
 | Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings                               |
 | Thunderstorm (Voltkit)                           | ultimate | one real thundercloud follows its prey; each bolt burns a lightning flower into the floor        |
 | Sunfire Pillar (Cindrake)                        | ultimate | a sun on the floor lights up ray by ray; a tornado of fire drills down and melts it              |

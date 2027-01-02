@@ -18,6 +18,7 @@ import { FLOWER_BUD } from "./flower-bud";
 import { FLOWER_SHOWER } from "./flower-shower";
 import { GIFT_BOX } from "./gift-box";
 import { GOING_UP } from "./going-up";
+import { HALL_OF_FAME } from "./hall-of-fame";
 import { HIGH_FIVE } from "./high-five";
 import { HONOR_GUARD } from "./honor-guard";
 import { LEVEL_UP } from "./level-up";
@@ -56,6 +57,7 @@ import { TROPHY } from "./trophy";
 import { TWIN_SPARK } from "./twin-spark";
 import { WATER_CROWN } from "./water-crown";
 import { WIND_UP_KEY } from "./wind-up-key";
+import { WINNERS_PODIUM } from "./winners-podium";
 
 /**
  * The signature effects (docs/signature-effects.md): each a scene of its
@@ -90,6 +92,8 @@ export const SIGNATURE_ENTRANCES: Record<string, DrawnEntrance> = {
   "lightning-strike": THUNDER_ROPE,
   dreamdrift: SLEEPY_CLOUD,
   "spire-going-up-entrance": GOING_UP,
+  // Achievements (packages/shared/src/achievements/items.ts).
+  "winners-podium-entrance": WINNERS_PODIUM,
 };
 export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {
   "eclipse-finale": ECLIPSE,
@@ -121,4 +125,6 @@ export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {
   "seaside-victory": SEA_SUNSET,
   "spire-honor-guard-victory": HONOR_GUARD,
   "spire-summit-victory": SUMMIT,
+  // Achievements.
+  "hall-of-fame-victory": HALL_OF_FAME,
 };

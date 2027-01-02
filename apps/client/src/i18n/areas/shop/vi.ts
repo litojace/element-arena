@@ -1408,7 +1408,7 @@ const lines: Lines<typeof shop> = {
     "Khung vàng chạm trổ, nền nhung, thêm ngọn đèn nhỏ rọi riêng bạn. Xin đừng sờ vào hiện vật. Đủ 180 huy chương là của bạn",
   "shop.reward.hall-of-fame-victory": "Đại Sảnh Danh Vọng",
   "shop.reward.hall-of-fame-victory.text":
-    "Màn kéo ra, hiện bức tượng vàng của chính tướng vừa thắng. Ừ, to như thật. Ừ, là bạn đó. Đủ 205 huy chương, lên đỉnh Spire, một mình hạ cả 7 boss là của bạn",
+    "Màn kéo ra, hiện bức tượng vàng của chính tướng vừa thắng. Ừ, to hơn cả bạn. Ừ, là bạn đó. Đủ 205 huy chương, lên đỉnh Spire, một mình hạ cả 7 boss là của bạn",
   "shop.reward.packed-bag-frame": "Khung Ba Lô",
   "shop.reward.packed-bag-frame.text":
     "Chăn cuộn gọn, nước đầy bình, bản đồ nhét túi hông. Ngăn to nhất để dành cho ảnh của bạn. Xong hết thành tựu mục Khởi động là của bạn",

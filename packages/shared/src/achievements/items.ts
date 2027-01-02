@@ -32,15 +32,21 @@ export const ACHIEVEMENT_ITEMS: readonly AchievementItem[] = [
     drawn: true,
   }),
   item("stickers-medal-moods", "stickers", "rare", "Medal Moods"),
-  item("winners-podium-entrance", "entrance", "epic", "Winners' Podium"),
+  item("winners-podium-entrance", "entrance", "epic", "Winners' Podium", {
+    drawn: true,
+  }),
   item("pet-quillpup-parade-day", "pet-look", "epic", "Parade Day", {
     species: "quillpup",
   }),
-  item("champions-belt-aura", "aura", "legendary", "Champion's Belt aura"),
+  item("champions-belt-aura", "aura", "legendary", "Champion's Belt aura", {
+    drawn: true,
+  }),
   item("museum-piece-frame", "frame", "legendary", "Museum Piece frame", {
     drawn: true,
   }),
-  item("hall-of-fame-victory", "victory", "mythic", "Hall of Fame"),
+  item("hall-of-fame-victory", "victory", "mythic", "Hall of Fame", {
+    drawn: true,
+  }),
   // Finished sections
   item("packed-bag-frame", "frame", "epic", "Packed Bag frame", {
     drawn: true,

@@ -1438,7 +1438,7 @@ export const shop = {
     "A carved gold frame, a velvet mat and a little lamp on, just for you. Please don't touch the art. Earn 180 medals and it's yours",
   "shop.reward.hall-of-fame-victory": "Hall of Fame",
   "shop.reward.hall-of-fame-victory.text":
-    "Curtains part on a gold statue of the champion you just won with. Yes, it's life size. Yes, it's you. Earn 205 medals, reach the Spire's summit, beat all 7 bosses solo, and it's yours",
+    "Curtains part on a gold statue of the champion you just won with. Yes, it's bigger than you. Yes, it's you. Earn 205 medals, reach the Spire's summit, beat all 7 bosses solo, and it's yours",
   "shop.reward.packed-bag-frame": "Packed Bag frame",
   "shop.reward.packed-bag-frame.text":
     "Blanket rolled, water in, map in the side pocket. Your picture goes in the big one. Finish every First steps achievement and it's yours",

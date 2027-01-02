@@ -32,6 +32,8 @@ export interface DrawnEntrance {
   reach: { w: number; h: number; feet: number };
   /** The moment a catalogue tile shows. */
   still: number;
+  /** How high it raises the fighter's feet, in effect units (none: it doesn't). */
+  lift?: (t: number) => number;
   /**
    * Draw it `t` seconds in. `front`: a layer over the fighter, for what
    * lies on the near half of the ground (a match passes it; elsewhere it is

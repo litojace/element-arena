@@ -211,6 +211,13 @@ export const EFFECT_BOXES: Record<string, SceneBox> = {
     down: 28,
     held: { left: 0, right: 159, up: 100, down: 28 },
   },
+  "winners-podium-entrance": {
+    left: 123,
+    right: 122,
+    up: 92,
+    down: 32,
+    held: { left: 122, right: 121, up: 91, down: 32 },
+  },
   "nova-vanguard-own-entrance": {
     left: 122,
     right: 132,
@@ -490,6 +497,13 @@ export const EFFECT_BOXES: Record<string, SceneBox> = {
     up: 185,
     down: 41,
     held: { left: 174, right: 176, up: 184, down: 41 },
+  },
+  "hall-of-fame-victory": {
+    left: 156,
+    right: 156,
+    up: 178,
+    down: 34,
+    held: { left: 156, right: 156, up: 178, down: 34 },
   },
   "nova-vanguard-own-victory": {
     left: 141,

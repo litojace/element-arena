@@ -197,13 +197,15 @@ import {
 import { faceOf, type Box } from "../skins/face-guard";
 import { strokeGroundRing } from "../skins/fx-ground";
 import { SIGNATURE_VICTORIES } from "../skins/signature";
-import { pileHeight } from "../skins/signature/rockslide";
 import { riseThenThin } from "./fade-curves";
 import {
   drawCollectionEntrance,
   drawCollectionVictory,
+  entranceLift,
   hasOwnFinale,
   playCollectionEntrance,
+  victoryLift,
+  victoryPlate,
 } from "../skins/collection-fx";
 
 /** Skinned texture sets already requested, per scene (loaded on first sight). */
@@ -1642,15 +1644,15 @@ export class FighterRig {
       state === "victory" && pose.look?.victory === "rockslide-flex";
     const lastPileT = this.pileT;
     this.pileT = flexing ? t : 0;
-    this.pile = 0;
+    // What it wears may raise it: that pile, a winners' podium. Still, that
+    // stands at its scene's own moment, and the fighter comes up onto it as it
+    // fades in.
+    this.pile = asked
+      ? asked.piece.lift * this.moment.lit
+      : raisedBy(state, pose, t);
+    offsetY -= this.pile;
     if (flexing) {
-      // Still, the pile stands at its scene's own moment, and the fighter
-      // comes up onto it as it fades in.
-      this.pile = reduced
-        ? stillPiece("victory", "rockslide-flex").lift * this.moment.lit
-        : pileHeight(t);
       offsetX = 0;
-      offsetY -= this.pile;
       if (reduced ? this.pile > 0 : t > 0.4 && t < 2.6) {
         const pump = reduced ? 0 : Math.sin((t - 0.4) * 7);
         armL.rotation = 2.45 + pump * 0.18;
@@ -2080,6 +2082,7 @@ export class FighterRig {
         view = {
           flat: this.groundFlat,
           plain: pose.plain,
+          who: this.character,
           wearer: this.heldWearer,
         };
       this.skinMoment.show(x, floor, this.baseX, !!askedSkin, view);
@@ -2626,9 +2629,11 @@ export class FighterRig {
     }
     // ---- Shop skin extras (trails, details, Mythical Awakening effects).
     // A still scene past the name fades it by as much as it shows itself.
-    this.plateSeen = this.skinMoment.piece?.piece.overPlate
-      ? 1 - this.skinMoment.lit
-      : 1;
+    this.plateSeen = Math.min(
+      ...[this.skinMoment, this.moment].map((m) =>
+        m.piece?.piece.overPlate ? 1 - m.lit : 1,
+      ),
+    );
     this.fightingFor = pose.fighting ? this.fightingFor + dt : 0;
     if (art && !pose.noEffects) {
       const top = at("head", 100, HEAD_TOP_ART);
@@ -2740,7 +2745,11 @@ export class FighterRig {
         this.groundFlat,
         pose.plain,
       );
-    if (state === "victory" && pose.look?.victory && !pose.noEffects)
+    if (state === "victory" && pose.look?.victory && !pose.noEffects) {
+      this.plateSeen = Math.min(
+        this.plateSeen,
+        victoryPlate(pose.look.victory, t),
+      );
       drawCollectionVictory(
         behind,
         pose.look.victory,
@@ -2751,7 +2760,9 @@ export class FighterRig {
         this.groundFlat,
         pose.plain,
         pose.noBackRow,
+        this.character,
       );
+    }
     this.fxState = state;
     // ---- Update and draw particles.
     for (const p of this.particles) stepParticle(p, dt);
@@ -2916,6 +2927,12 @@ const wornIn = (state: AnimationState, { look }: AnimationPose) => {
   const slot = MOMENT_OF[state];
   return slot && look?.[slot];
 };
+/** How high what it wears for that move raises its feet, `t` seconds in. */
+function raisedBy(state: AnimationState, pose: AnimationPose, t: number) {
+  const id = pose.noEffects ? undefined : wornIn(state, pose);
+  if (!id) return 0;
+  return state === "wave" ? entranceLift(id, t) : victoryLift(id, t);
+}
 /** The Entrance or Victory a fighter plays now, if it owns one. */
 function momentAsked(
   state: AnimationState,

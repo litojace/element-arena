@@ -1,10 +1,13 @@
 import type Phaser from "phaser";
+import type { CharacterId } from "@arena/shared";
 import {
   DRAWN_ENTRANCES,
   drawCollectionEntrance,
   drawCollectionVictory,
+  entranceLift,
   playCollectionEntrance,
   victoryLift,
+  victoryPlate,
   victoryStill,
 } from "./collection-fx";
 import type { HeldMoment } from "./effect-spread";
@@ -27,6 +30,8 @@ export interface StillView {
   flat?: number;
   /** Low graphics: the object itself, without its extras. */
   plain?: boolean;
+  /** The champion that wears it, for a piece that shows it. */
+  who?: CharacterId;
   /** Who wears it, for a piece that hangs round its head (a Nova's motif). */
   wearer?: StillWearer;
 }
@@ -127,7 +132,7 @@ function stillEntrance(id: string): StillPiece {
     if (t === 0) playCollectionEntrance(emit, id, 0, 0, 1);
   });
   return {
-    lift: 0,
+    lift: entranceLift(id, at),
     draw(under, front, { flat, plain }) {
       drawCollectionEntrance(under, id, 0, 0, 1, at, front, flat, plain);
       drawShed(shed, under, front);
@@ -139,8 +144,9 @@ function stillVictory(id: string): StillPiece {
   const at = heldAt("victory", id);
   return {
     lift: victoryLift(id, at),
-    draw(under, _front, { flat, plain }) {
-      drawCollectionVictory(under, id, 0, 0, 1, at, flat, plain);
+    ...(victoryPlate(id, at) < 1 && { overPlate: true as const }),
+    draw(under, _front, { flat, plain, who }) {
+      drawCollectionVictory(under, id, 0, 0, 1, at, flat, plain, false, who);
     },
   };
 }

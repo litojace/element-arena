@@ -1318,7 +1318,7 @@ const lines: Lines<typeof shop> = {
     "雕花金框、天鹅绒衬底，还有一盏小灯专门照着你。请勿触摸展品。集齐 180 枚奖牌就归你",
   "shop.reward.hall-of-fame-victory": "名人堂",
   "shop.reward.hall-of-fame-victory.text":
-    "幕布拉开，露出你刚刚获胜的那位英雄的金像。对，真人大小。对，就是你。集齐 205 枚奖牌、登顶尖塔、单人击败全部 7 个首领就归你",
+    "幕布拉开，露出你刚刚获胜的那位英雄的金像。对，比你还大。对，就是你。集齐 205 枚奖牌、登顶尖塔、单人击败全部 7 个首领就归你",
   "shop.reward.packed-bag-frame": "整装待发头像框",
   "shop.reward.packed-bag-frame.text":
     "毯子卷好，水壶装满，地图塞进侧袋。最大的那格留给你的头像。完成「新手起步」的全部成就就归你",
