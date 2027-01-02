@@ -99,7 +99,9 @@ const BOX: Record<CosmeticTier, [number, number]> = {
 };
 
 /** Dresses a title tag the game already drew. Returns whether it did. */
-export function dressTitle(tag: HTMLElement, direction: TitleDirection) {
+export function dressTitle(tag: HTMLElement, wanted: TitleDirection) {
+  // A badge can't take two lines, and four cards share a phone's width.
+  const direction = tag.closest(".tp-card") ? 1 : wanted;
   const tier = tag.dataset.tier as CosmeticTier;
   if (tag.dataset.look || tag.dataset.dressed) return false;
   const words = tag.querySelector(":scope > span")!.textContent ?? "";

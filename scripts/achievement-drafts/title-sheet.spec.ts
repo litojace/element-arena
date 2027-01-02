@@ -47,7 +47,7 @@ test("titles", async ({ browser }) => {
             cell.style.fontSize = tag.style.fontSize = `${scale}px`;
             tag.style.lineHeight = "1.6";
             if (d) {
-              tag.style.lineHeight = "";
+              if (!tag.dataset.look) tag.style.lineHeight = "";
               dressTitle(tag, d);
               tag.style.fontSize = tag.dataset.look ? `${scale}px` : "";
             }

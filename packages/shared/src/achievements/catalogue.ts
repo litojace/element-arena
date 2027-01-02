@@ -497,7 +497,7 @@ export const ACHIEVEMENT_MILESTONES: readonly AchievementMilestone[] = [
     tier: "epic",
     title: "Overachiever",
     coins: 500,
-    item: { slot: "entrance", id: "grand-opening-entrance" },
+    item: { slot: "entrance", id: "winners-podium-entrance" },
   },
   {
     medals: 70,

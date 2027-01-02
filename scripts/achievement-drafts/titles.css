@@ -176,19 +176,22 @@
   letter-spacing: 0.04em;
 }
 [data-dressed="2"] .tt-end {
-  height: 2em;
+  height: 2.4em;
   width: auto;
 }
 [data-dressed="2"] .tt-mid {
-  height: 2em;
+  height: 2.4em;
   align-items: center;
   padding: 0 0.3em;
 }
 [data-dressed="2"] .tt-end.is-left {
-  margin-right: -1px;
+  margin-right: -1.5px;
 }
 [data-dressed="2"] .tt-end.is-right {
-  margin-left: -1px;
+  margin-left: -1.5px;
+}
+[data-dressed="2"] .tt-words {
+  top: 0.06em;
 }
 [data-dressed="2"] .tt-cast {
   display: none;
@@ -204,7 +207,7 @@
   text-shadow: none;
 }
 [data-dressed="2"][data-tier="epic"] .tt-words {
-  top: -0.14em;
+  top: -0.12em;
   font-size: 0.94em;
 }
 :root[data-ui="poster"]
@@ -223,14 +226,14 @@
 [data-dressed="2"] .tt-crest {
   position: absolute;
   left: 50%;
-  bottom: calc(100% - 0.36em);
+  bottom: calc(100% - 0.55em);
   width: 1.5em;
   height: 1.06em;
   transform: translateX(-50%);
 }
 [data-dressed="2"][data-tier="legendary"] .tt-crest {
   height: 1.5em;
-  bottom: calc(100% - 0.36em);
+  bottom: calc(100% - 0.55em);
 }
 
 .tt-end.is-plate {
@@ -247,6 +250,9 @@
 :root[data-ui="poster"] .title-tag.is-scene[data-dressed] {
   font-size: 1em;
 }
+:root[data-ui="poster"] .battle-nameplate .title-tag[data-dressed][data-tier] {
+  font-size: 10px;
+}
 .is-scene[data-dressed="1"] .tt-end {
   height: 1.5em;
 }
@@ -254,8 +260,10 @@
   height: 1.05em;
 }
 
-/* Held still: Reduce motion, and wherever the game asks for it. */
+/* Held still: over a fighter at every level, with Reduce motion, and
+   wherever the game asks for it. */
 .title-tag.is-still[data-dressed] .tt-words,
+.title-tag.is-scene[data-dressed] .tt-words,
 :root:where([data-motion="reduced"]) .title-tag[data-dressed] .tt-words {
   animation: none !important;
 }

@@ -311,3 +311,8 @@ export const countTag = (v: DraftView) => {
   const n = waitingLines(v).length;
   return n ? tag(String(n), "new") : "";
 };
+/** What the Profile keeps of its list: the count, and the way to the tab. */
+export function profileLink(lang: DraftLang) {
+  const v: DraftView = { lang, section: "all", sort: "near", faces: [] };
+  return `<div class="ac-link">${menuIcon("leaderboard")}<b>${tabWord(v)}</b><span class="ui-num">${medalsNow(v)}/${MEDALS_IN_ALL}</span>${button(UI.open[lang])}</div>`;
+}

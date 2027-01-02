@@ -6,7 +6,7 @@ export default defineConfig({
   ...visual,
   testDir: ".",
   testMatch: "*.spec.ts",
-  timeout: 300_000,
+  timeout: 120_000,
   workers: Number(process.env.WORKERS) || 2,
   retries: 0,
   reporter: "line",

@@ -481,3 +481,20 @@
   letter-spacing: 0.03em;
   line-height: 15px;
 }
+.ac-link {
+  display: grid;
+  grid-template-columns: 24px auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: var(--ink-1);
+}
+.ac-link > svg {
+  color: var(--paper);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  width: 24px;
+  height: 24px;
+}

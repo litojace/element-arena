@@ -30,6 +30,7 @@ export const UI = {
   ),
   medals: line("medals", "huy chương", "medallas"),
   gift: line("Gift shelf", "Kệ quà theo mốc", "Estante de regalos"),
+  open: line("See all", "Xem hết", "Ver todo"),
   gifts: line("Gift shelf", "Kệ quà", "Regalos"),
   lastNeeds: line(
     "Also: the Spire's summit, and all 7 bosses solo without going down",
@@ -443,7 +444,7 @@ export const GIFT_ITEMS: Record<string, Line> = {
     "Khung Kệ Cúp",
     "Marco Vitrina",
   ),
-  "grand-opening-entrance": line(
+  "winners-podium-entrance": line(
     "Winners' Podium entrance",
     "Màn ra sân Bục Vinh Quang",
     "Entrada Podio",

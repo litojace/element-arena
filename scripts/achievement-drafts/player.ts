@@ -1,4 +1,3 @@
-import { ACHIEVEMENTS } from "../../packages/shared/src/achievements/catalogue";
 import type { AchievementCounts } from "../../packages/shared/src/achievements/tally";
 
 /** A made-up player in the middle of it all, for the drafts. */
@@ -57,7 +56,3 @@ export const WAITING = new Set([
   "fish-kinds 10",
   "squad 2",
 ]);
-/** Nothing waiting: the same player after Claim all. */
-export const everyStep = ACHIEVEMENTS.flatMap((c) =>
-  c.steps.map((s) => `${c.id} ${s.at}`),
-);
