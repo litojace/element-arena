@@ -303,3 +303,42 @@ which is episode 1's to renew.
 Wait for the LEAD. Then, by the way that worked in episode 2: a moving draft of
 the whole film from the code as it is, then scene by scene. Film with two pages at
 most (a third makes them crash), from a checkout nobody edits.
+
+## State on January 1, 2027 (evening, PT)
+
+- Scenes 1 (1–5) and 2 (6–12) are filmed at 30 a second and with the council
+  (`proofs/pictures/scene-1.mp4`, `scene-2.mp4`, silent). Scene 3 (13–17) is
+  drawn. Scenes 4–12 still follow the council's second sheet.
+- Still to run on scene 2: the checks `rests`, `ground` and `rings`.
+- The film is called `do-not-open-ep03-stuck-on-you.mp4` only once the owner has
+  said yes to it; every file before that ends in `-draft`.
+
+## Before and behind
+
+The owner's rule (January 1): what is behind somebody seen from one side is
+before them seen from the other. Coilemur's tail grows out of its back:
+
+- From the front all of it is behind the ears, the head and the body, and what
+  flew to it in shot 15 hangs on its far side, the last thing farthest away
+  (`withLongTail` in `props/long-tail.ts`, `series-ep3-long-tail.test.ts`).
+- From behind (15, 55) the tail is before the body, and the things before it.
+- Only a tail that is meant to come round lies before somebody: 47 round
+  Voltkit, 33–36 round the box.
+- From 18 on the caught things are still drawn over the tail. Look at each of
+  these shots when its scene is drawn again.
+
+## Who turns where, and marks that stay
+
+- `plan/ways.ts` has a row for whoever faces, looks, reaches or goes to a side;
+  `film/check-ways.mts <scene>` holds the pictures to it. Scenes 1–3 have theirs.
+- Nobody leaves a mark in scenes 1 and 2 (the puddles are part of the floor). The
+  list of traces starts with the first scene that leaves one.
+
+## Notes from the Blender desk, not yet drawn
+
+- 62: the cab stays sunk out of sight; the code is right, `plan/shots.md` is not.
+- 12: Mossloth may stand right of the cab's middle; keep a sliver of the cab's
+  left post if a small move of the camera gives it.
+- `roof/pictures/stairs-down.jpg` is old: paint it again with the next roof.
+- Stairs and iron doors: the models of d37792234 or later. Chestnuts are one size
+  everywhere, 10 cm wide and 9 high.
