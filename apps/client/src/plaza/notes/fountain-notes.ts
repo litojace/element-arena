@@ -39,7 +39,6 @@ import { drawFountainNotes } from "./fountain-picture";
 import { JET_S, SPLASH_S } from "./note-jets";
 import { jetsTop } from "./note-riders";
 import {
-  NOTE_FOOT,
   notesLift,
   notesZoom,
   rimFront,
@@ -58,6 +57,7 @@ import { notesBar } from "./notes-bar";
 import { othersHeard } from "./others-heard";
 import { rimNames } from "./rim-names";
 import { restLeft, stillCounted } from "./press-pace";
+import { nightLights } from "./night-shine";
 import { songRest } from "./song-rest";
 
 type At = { x: number; y: number };
@@ -81,6 +81,8 @@ export interface FountainNotesOptions {
   plates: () => readonly CoverRect[];
   onScreen: () => boolean;
   low: () => boolean;
+  /** How dark it is (0..1). */
+  night: () => number;
   reduced: boolean;
   toast: (message: string) => void;
 }
@@ -156,8 +158,14 @@ export function createFountainNotes(o: FountainNotesOptions) {
   /** The fountain's ringing notes in the frame being drawn, once they are:
    * those in plain sight. */
   let inSight: readonly NoteMark[] = [];
+  /** All of them, whoever stands before them. */
+  let drawn: readonly NoteMark[] = [];
   let steppedAt = clock();
-  const look = () => ({ low: o.low(), reduced: o.reduced });
+  const look = () => ({
+    low: o.low(),
+    reduced: o.reduced,
+    night: o.night(),
+  });
   const loudness = () => {
     const me = o.me();
     return heardAt(
@@ -356,7 +364,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
     const { y } = o.me();
     return {
       you: { head: y - YOU.head, feet: y + YOU.feet },
-      rim: bar.open ? rimFront(FOUNT) + NOTE_FOOT : undefined,
+      rim: bar.open ? rimFront(FOUNT) : undefined,
       jets: answers ? jetsTop(FOUNT, jetHeight()) : undefined,
     };
   }
@@ -462,17 +470,19 @@ export function createFountainNotes(o: FountainNotesOptions) {
     /** How far (0..1) ringing notes lift the night round the fountain, so
      * their colours read after dark; it comes and goes as the marks do. */
     light: () => 0.85 * marks,
+    /** The ringing notes' own lights in the night's map (night-shine.ts). */
+    nightLights: () => nightLights(drawn),
     /** On the ground, under everyone. */
     drawGround(g: CanvasRenderingContext2D) {
       const now = clock();
-      inSight = [];
+      inSight = drawn = [];
       for (const s of sounded)
         drawNoteRing(g, s.note, s.x, s.y, now - s.at, look());
     },
     /** With the fountain, in its place among the bodies. */
     drawFountain(g: CanvasRenderingContext2D) {
       const now = clock();
-      inSight = drawFountainNotes(
+      inSight = drawn = drawFountainNotes(
         g,
         FOUNT,
         {
