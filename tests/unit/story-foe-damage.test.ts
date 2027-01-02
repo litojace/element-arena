@@ -263,6 +263,17 @@ describe("a player's lost goes of a stage", () => {
     expect(goes.of("ana", "c1-t1")).toBe(0);
   });
 
+  it("are forgotten some hours after the last one", () => {
+    let now = 0;
+    const goes = new LostGoes(10, () => now);
+    goes.add("ana", "c1-t1");
+    now += 3_600_000;
+    expect(goes.add("ana", "c1-t1")).toBe(2);
+    now += 24 * 3_600_000;
+    expect(goes.of("ana", "c1-t1")).toBe(0);
+    expect(goes.add("ana", "c1-t1")).toBe(1);
+  });
+
   it("are forgotten longest-ago first past the number it remembers", () => {
     const goes = new LostGoes(2);
     goes.add("ana", "c1-t1");
