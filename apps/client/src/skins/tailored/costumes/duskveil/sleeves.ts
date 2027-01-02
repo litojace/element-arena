@@ -1,10 +1,10 @@
-import { group, line, mirrored } from "../../../../champion-redesign/kit";
-import { DRESS_SLEEVES } from "../../../../champion-redesign/duskveil-dress";
+import { group, line } from "../../../../champion-redesign/kit";
 import { fadedOut } from "../../armhole";
 import { shoulderCloth } from "../../bodice";
 import { clothFill } from "../../fabric";
 import { headShade } from "../../folds";
-import type { Kit, TailoredLayers, TailorView } from "../../types";
+import type { Kit, TailorView } from "../../types";
+import { dressSleeves, type DressCut } from "../../wraith";
 import { GAUZE, INK, SHADE, WHITE } from "./cloth";
 import { showsThrough } from "./gauze";
 
@@ -12,7 +12,6 @@ import { showsThrough } from "./gauze";
  * The gown's sleeves, cut on the wraith's own wide ones (duskveil-dress.ts):
  * the gauze, and the white tunic's longer sleeve coming out of its end.
  */
-type Cut = (typeof DRESS_SLEEVES)[keyof typeof DRESS_SLEEVES];
 /** Drawn up, clear of the pale hands that come out of them. */
 const DRAWN_UP = "matrix(1 0 0 .87 0 15.3)",
   LONGER = { front: "translate(1.3 5.4)", side: "translate(-1.3 5.4)" },
@@ -27,10 +26,10 @@ const DRAWN_UP = "matrix(1 0 0 .87 0 15.3)",
 const sleeve = (
   k: Kit,
   name: string,
-  view: "front" | "side",
-  { cloth, edge, ends, cuff, folds, light }: Cut,
-) =>
-  group(
+  { cloth, edge, ends, cuff, folds, light }: DressCut,
+) => {
+  const view = name === "near" ? "side" : "front";
+  return group(
     k.cut(
       group(
         k.form(cloth, clothFill(k, `${name}w`, WHITE, light), "", {
@@ -54,24 +53,6 @@ const sleeve = (
       (ends?.map((run) => fadedOut(run, INK)).join("") ?? ""),
     DRAWN_UP,
   );
-
-export const sleeves = ({ dir }: TailorView): TailoredLayers => {
-  const { front, side } = DRESS_SLEEVES;
-  if (dir === "left")
-    return {
-      armR: {
-        keep: "M40 146H122V200H40Z",
-        over: (k) => sleeve(k, "near", "side", side),
-      },
-    };
-  return {
-    armR: {
-      keep: "M100 146H180V200H100Z",
-      over: (k) => sleeve(k, "r", "front", front),
-    },
-    armL: {
-      keep: "M100 146L20 146L20 200L100 200Z",
-      over: (k) => mirrored(sleeve(k, "l", "front", front)),
-    },
-  };
 };
+
+export const sleeves = (view: TailorView) => dressSleeves(view, sleeve, 146);

@@ -36,7 +36,7 @@ describe("a comic in the calmer settings", () => {
       ),
     ).toEqual([
       "ch1.planA/this-week: rubble-fall",
-      "ch1.planB/roof: rubble-fall",
+      "ch1.planB/roof: rubble-fall-slate",
       "ch1.goAway/alone: rubble-fall-day",
       "ch1.goAway/alone: rubble-fall-day",
       "ch1.oneNight/slipped: rubble-fall-late",

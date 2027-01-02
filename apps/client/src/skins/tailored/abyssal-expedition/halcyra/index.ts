@@ -1,3 +1,4 @@
+import { raisedWingSleeves, UNDERSIDE } from "../../raised-wing-sleeves";
 import {
   dot,
   line,
@@ -115,9 +116,16 @@ export const HALCYRA: TailoredCostume = {
   // Its sighting lens would lie over the ear flap.
   takesOff: ["flame"],
   headdress: true,
-  dress: ({ dir }) => ({
-    ...wingSleeves(dir, (k) => scarf(k, dir)),
-    body: { over: (k) => jacket(k, dir) },
-    head: { over: (k) => flyingCap(k, dir) },
-  }),
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...raisedWingSleeves(
+        view,
+        wingSleeves(dir, (k) => scarf(k, dir)),
+        UNDERSIDE.short,
+      ),
+      body: { over: (k) => jacket(k, dir) },
+      head: { over: (k) => flyingCap(k, dir) },
+    };
+  },
 };
