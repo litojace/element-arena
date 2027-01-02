@@ -8,6 +8,10 @@ import {
   PLAZA_FISH_TITLES,
   type PlazaFishTitle,
 } from "../../../../packages/shared/src/plaza-fish-titles.js";
+import { PLAZA_FISH } from "../../../../packages/shared/src/plaza-fish.js";
+import { SPIRE_PAIRS } from "../../../../packages/shared/src/spire-rares.js";
+import { FIGHTER_IDS } from "../../../../packages/shared/src/index.js";
+import { friendRef } from "../../../../packages/shared/src/story/friendship.js";
 import { STORY_CHAPTERS } from "../../../../packages/shared/src/story/catalog.js";
 import {
   chestRef,
@@ -38,9 +42,15 @@ const goldOf = (c: StoryChapter) =>
 function fishOf(id: PlazaFishTitle["id"]): string[] {
   const goal = PLAZA_FISH_TITLES.find((t) => t.id === id)?.goal;
   if (!goal || !("fish" in goal))
-    throw new Error(`The pond title ${id} names no fish`);
+    throw new Error(`Achievements: the pond title ${id} names no fish`);
   return goal.fish.map((fish) => `fish:${fish}`);
 }
+
+const sideStages = STORY_CHAPTERS.flatMap((c) =>
+  c.stages.filter((s) => s.trail === "side"),
+);
+const pairFact = ({ common, rare }: (typeof SPIRE_PAIRS)[number]) =>
+  ["blessing-pair", ...[common, rare].sort()].join(":");
 
 export const METRICS: Readonly<Record<string, MetricSpec>> = {
   // First steps
@@ -59,7 +69,10 @@ export const METRICS: Readonly<Record<string, MetricSpec>> = {
   bestStreak: { name: "streak-best" },
   cupWins: { name: "cup-wins" },
   rankTier: { name: "rank-tier" },
+  courtsWon: { kinds: "wins-on:" },
+  arcadeTwists: { kinds: "arcade-won:" },
   // Champions
+  championsPlayed: { kinds: "matches-as:" },
   championsWon: { kinds: "pvp-wins-as:" },
   bronzeChampions: { name: "mastery:bronze" },
   crystalChampions: { name: "mastery:crystal" },
@@ -74,13 +87,18 @@ export const METRICS: Readonly<Record<string, MetricSpec>> = {
   bossesNoDowns: { kinds: "raid-no-downs:" },
   bossesFast: { kinds: "raid-fast:" },
   bossesSolo: { kinds: "raid-solo:" },
+  raidChampions: { kinds: "raid-wins-as:" },
   // The Spire
   spireFloor: { name: "spire-floor" },
   spireWeeks: { name: "spire-weeks" },
+  blessingKinds: { kinds: "blessing:" },
+  blessingPairs: { of: SPIRE_PAIRS.map(pairFact) },
   // The story
   keepers: { of: KEEPER_CHAPTERS.map(stampOf) },
   goldChapters: { of: STORY_CHAPTERS.map(goldOf) },
   finale: { name: stampOf(FINALE) },
+  sideStages: { of: sideStages.map((s) => storyFact(stageRef(s.id))) },
+  fullHearts: { of: FIGHTER_IDS.map((id) => storyFact(friendRef(id, 3))) },
   // The Plaza
   fishKinds: { name: "fish-kinds" },
   fishCaught: { name: "fish-caught" },
@@ -88,6 +106,11 @@ export const METRICS: Readonly<Record<string, MetricSpec>> = {
   perfectCatches: { name: "perfect-catches" },
   legendaryFish: { of: fishOf("legend") },
   nightFishAll: { every: fishOf("night") },
+  dayFishAll: {
+    every: PLAZA_FISH.filter((f) => f.time === "day").map(
+      (f) => `fish:${f.id}`,
+    ),
+  },
   rareFishAll: { every: fishOf("rares") },
   firstPondFish: { of: fishOf("first-pond") },
   // Friends

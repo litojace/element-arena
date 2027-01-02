@@ -45,10 +45,13 @@ export async function openShopDb(players: Record<string, string>) {
           [id],
         )
       )[0].b,
+    /** Everything to wear they own, pets' looks (their own table) too. */
     owned: async (id: string) =>
       (
         await rows<{ i: string }>(
-          "select item_id i from public.arena_owned_items where player_id=$1",
+          `select item_id i from public.arena_owned_items where player_id=$1
+            union all
+           select skin_id from public.arena_pet_skins_owned where player_id=$1`,
           [id],
         )
       ).map((r) => r.i),

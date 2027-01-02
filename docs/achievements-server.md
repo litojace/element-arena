@@ -49,7 +49,7 @@ Answers an `AchievementState`:
   "done": ["first-win:1"],
   "claimed": [],
   "medals": 1,
-  "secrets": { "total": 12, "found": [] }
+  "secrets": { "total": 9, "found": [], "hidden": ["h1", "h2"] }
 }
 ```
 
@@ -58,17 +58,17 @@ Answers an `AchievementState`:
 
 ### `POST /api/achievements/claim`
 
-`{ "refs": ["first-win:1"] }`; CLAIM ALL sends every ready ref in one request
-(up to 400). Answers an `AchievementClaimed`: one receipt for each ref asked,
+`{ "refs": ["first-win:1"] }`, up to 400 of them. Answers an `AchievementClaimed`: one receipt for each ref asked,
 in order, the coins paid now, the wallet after it, and the whole state again,
 so no second GET is needed.
 
-| `outcome` | Means                                        | Show              |
-| --------- | -------------------------------------------- | ----------------- |
-| `paid`    | paid now: `coins`, `titles`, `items`         | the reward        |
-| `already` | paid before, with what it gave then          | claimed, no error |
-| `not-yet` | not reached                                  | the card as it is |
-| `unknown` | no such ref here (an app and a server apart) | nothing           |
+| `outcome`     | Means                                                           | Show              |
+| ------------- | --------------------------------------------------------------- | ----------------- |
+| `paid`        | paid now: `coins`, `titles`, `items`, and what is `owed`        | the reward        |
+| `already`     | paid before, with what it gave then                             | claimed, no error |
+| `not-yet`     | not reached                                                     | the card as it is |
+| `unknown`     | no such ref here (an app and a server apart)                    | nothing           |
+| `unavailable` | its gift can't be given right now; nothing was paid or recorded | try again later   |
 
 One ref that can't be paid doesn't stop the others. A lost answer is safe to
 ask again: the same refs come back as `already`.
@@ -76,17 +76,32 @@ ask again: the same refs come back as `already`.
 Refs are paid in the order asked and the state is read first, so a milestone
 counts medals **reached**, not medals claimed: it can go in the same request.
 
+### Claim all
+
+`{all: true}` instead of `refs` pays everything that waits, as the server sees
+it under the claim's own lock: one call, one transaction. `claims` then lists
+what it found waiting, and is empty when nothing did.
+
+### How many wait, for the Lobby
+
+`GET /api/economy`, which the app loads at start and after every match, carries
+`achievementsWaiting`. It is missing from an older server, from the other
+answers that hold an economy (buying, missions), and when the count failed: keep
+the number you had. After a claim, take `done` less `claimed` from the answer.
+It costs one reading of the tab, beside the economy's own query.
+
 ### Errors
 
-`{ "error": "…", "code": "…" }`, the sentence in English like every route's.
+`{ "error": "…" }`, the sentence in English like every route's. Only the
+suspended answer has a `code`, the same as everywhere.
 
-| Status | `code`        | When                                                    |
-| -----: | ------------- | ------------------------------------------------------- |
-|    400 | `bad-request` | not a list of refs                                      |
-|    401 | none          | not signed in                                           |
-|    403 | the usual     | suspended (the same answer as everywhere)               |
-|    429 | none          | too many requests; `Retry-After` says when              |
-|    503 | `unavailable` | the database didn't answer: nothing was lost, try again |
+| Status | When                                                                    |
+| -----: | ----------------------------------------------------------------------- |
+|    400 | not a list of 1 to 400 refs                                             |
+|    401 | not signed in                                                           |
+|    403 | suspended                                                               |
+|    429 | too many requests: `Retry-After` says when to ask again                 |
+|    503 | the database didn't answer. Nothing was lost: a claim can be sent again |
 
 An older server has no such route and answers 404: show the tab as "not open
 yet", not as an error.
@@ -145,26 +160,39 @@ what they did.
 | `friends-most`                                                    | the most friends at once                                                             |
 | `party-days`, `party-friends`, `party-floor`, `party-boss:<boss>` | wins with a friend: days; most friends at once; Spire floor; bosses                  |
 | `rivals-beaten`                                                   | rivals of the day beaten                                                             |
-| `rank-tier`, `cup-wins`, `cup-podiums`, `cup-nights`              | highest rank tier (1 Sprout); Weekend Cups won, top three, played                    |
+| `rank-tier`, `cup-wins`, `cup-podiums`, `cup-nights`              | highest rank tier (1 is Spark); Weekend Cups won, top three, played                  |
 | `mastery:<tier>`                                                  | champions at that mastery (`bronze` … `crystal`)                                     |
 | `twice-mythic`                                                    | both Mythicals of one champion                                                       |
 | `level`, `titles`                                                 | Journey level; titles held                                                           |
+| `wins:<mode>`, `wins-on:<court>`, `wins-as-on:<champion>:<court>` | wins by mode, court, champion on a court; bots count                                 |
+| `matches-as:<champion>`, `combos-as:<champion>`                   | matches played, signature combos made as a champion                                  |
+| `golden-wins`, `mirror-wins`                                      | wins against people in Golden Hour; over somebody playing your champion              |
+| `ffa-wins-no-kos`                                                 | free-for-alls won without a knockout of your own                                     |
+| `raid-trick:<boss>`, `raid-wins-of:<boss>:<champion>`             | pillars by boss; wins over a boss as a champion                                      |
+| `raid-one-champion`                                               | raids won by a party of two or more all playing one champion                         |
+| `spire-champions`                                                 | champions a floor was cleared with                                                   |
+| `blessing:<blessing>`, `blessing-pair:<a>:<b>`                    | climbs that held it; that held both (names in A to Z order)                          |
+| `story-champions`                                                 | champions a stage was cleared with                                                   |
+| `fish-most`, `lucky-orbs`                                         | the most caught of one kind; lucky orbs (3 a day count)                              |
+| `honors-given`, `season-badges`                                   | honors given (30 a day at most); season badges                                       |
+| `wins-with-one`                                                   | most wins beside the same teammate: matches, raids, Spire climbs                     |
+| `mode:<match, raid, spire, story, plaza>`                         | 1 once played                                                                        |
 
 ### Counted from 2.0 on
 
 The server knows these when a fight ends but kept no row of them, so everybody
 starts at 0 the day 2.0 opens. Say so on the card, or keep the numbers modest.
 
-| Counter                                   | What                                                      |
-| ----------------------------------------- | --------------------------------------------------------- |
-| `ultimates`, `ultimates-most`             | ultimates used against people, bots or bosses             |
-| `skills`                                  | skills used                                               |
-| `healed`                                  | health given back                                         |
-| `minutes`                                 | minutes of real play in matches, raids and the Spire      |
-| `untouched-wins`                          | matches against people won without being knocked out once |
-| `skin-wins`                               | matches against people won in a skin                      |
-| `perfect-catches`                         | perfect catches (the title Steady Paws counts as 1)       |
-| `mode:<match, raid, spire, story, plaza>` | 1 once played                                             |
+| Counter                       | What                                                                                                                                    |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `ultimates`, `ultimates-most` | ultimates used against people, bots or bosses                                                                                           |
+| `skills`                      | skills used                                                                                                                             |
+| `healed`                      | health won back, whoever healed it                                                                                                      |
+| `minutes`                     | minutes of real play in matches and raids                                                                                               |
+| `wins-with:<feat>`            | a win with `roulette`, `low-health` (under a tenth left), `no-ultimate` or `no-skill`: over people (three a day a person) or a Hard bot |
+| `arcade-won:<twist>`          | 1 once an Arcade match with that twist is won                                                                                           |
+| `dashes`, `fight-orbs`        | dashes (40 a fight count), orbs picked up (20 a fight)                                                                                  |
+| `perfect-catches`             | perfect catches (the title Steady Paws counts as 1)                                                                                     |
 
 ### Known at the end, not counted yet
 
@@ -193,21 +221,74 @@ Ask, and it becomes a counter with one line in
 
 `coins` up to 2,000 a ref, `gift.titles` by English name, `gift.items` by id.
 
-- **A new title** needs a row: name, description, color, tier. Send me the
-  list; the rows ship in the migration.
-- **A frame, aura, entrance, victory, skin or sticker pack** needs a row: id,
-  slot, name, rarity. It is never for sale. It ships only once its art is in
-  the game: a claim that would give an item the database doesn't have is
-  refused as a whole, and the tests fail before that.
+- **A new title** is a line in the catalogue and its goal in `titles.ts`.
+- **A frame, aura, entrance, victory, pet look or sticker pack** is a line in
+  `packages/shared/src/achievements/items.ts`. It is never for sale. Until its
+  art is in the game (`drawn`), a claim pays the rest and owes it: the answer
+  lists it in `owed`, not in `items`.
 - **An avatar** has no row of ownership today: any player can pick any of the
   game's avatars. A gift avatar needs its art and its lock. Tell me before you
   promise one.
 
+## The gifts' rows
+
+`scripts/achievements/gift-rows.mts` writes the rows from the catalogue: every
+title, and every item that is `drawn`. Which migration they go in depends on
+whether the achievements' own, `20270102180000_achievements_2_0.sql`, is merged
+into `claude/game-2-0` yet:
+
+- **Not merged:** `npx tsx scripts/achievements/gift-rows.mts` writes them into it.
+- **Merged:** never edit it again. The 2.0 test database, like production, runs a
+  file once, by its name, so a row added to it later would not arrive. Write a new
+  migration instead, with the next free number:
+  `npx tsx scripts/achievements/gift-rows.mts supabase/migrations/<number>_<name>.sql`.
+  It adds what no migration has yet, and calls
+  `public.arena_achievement_open_item('<id>')` for each item: everyone who is owed
+  it gets it at once, and later claims give it.
+
+`drawn` flips in the same pull request as the row.
+`tests/unit/achievements-gift-rows.test.ts` fails when the rows and the catalogue
+differ.
+
 ## Secrets
 
 The app holds nothing about them. `secrets.total` says how many there are;
-`secrets.found` carries each found one whole, with its words in six languages.
+`secrets.found` carries each found one whole, with its words in six languages;
+`secrets.hidden` the hint keys of the others, in the list's order. A hint's words
+are the app's own (`t()`), under a key that says nothing: never its name, goal or
+gift. Show "???" for a key this build has no words for.
 A claim of a secret not found yet answers `unknown`, as if there were none.
 They live in `apps/server/src/achievements/secrets.ts`, which the app's build
 never includes (a test holds this). The repository is public, so somebody who
 reads code can still read them. Each counts as a medal once found.
+
+## What it costs, and how it holds under load
+
+`npx tsx scripts/achievements/race-and-cost.mts` starts an empty Postgres of its
+own, fills it with made-up players and prints this (40 seconds). On the cloud
+container, 2 Jan 2027, with 60,000 matches in the tables and one account of
+3,000 matches, 2,000 raids and 10,000 coin rows:
+
+| What                                    | Middle | Slowest |
+| --------------------------------------- | -----: | ------: |
+| The tab, heaviest account               |  17 ms |   19 ms |
+| The tab, an account with matches only   |   6 ms |    7 ms |
+| A claim of everything, heaviest account |  30 ms |   34 ms |
+| A match saved, counting included        | 129 ms |  172 ms |
+| A match saved, counting turned off      | 126 ms |  128 ms |
+
+The catalogue goes to the database with each call: 32 KB.
+
+Matches are never read again when the tab opens: each adds to the player's
+counters as it is saved. It also checks that twelve claims of everything at
+once pay each ref once, that 90 matches, their receipts and 60 claims at the
+same time all go through, that two people's matches saved in both orders never
+wait for each other halfway, and that an item opening while 200 players claim
+reaches every one of them. Run it after a change to the counting or the
+claim.
+
+## What it pays
+
+`npx tsx scripts/achievements/coin-sums.mts` adds up what a newcomer's first
+week, the strongest veteran on day one and the whole catalogue pay, beside a
+Legendary skin. Run it after a change to the catalogue's coins.

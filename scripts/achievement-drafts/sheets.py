@@ -1,12 +1,15 @@
 """The drafts' pictures on captioned sheets, one column, readable on a phone.
 
-python3 scripts/achievement-drafts/sheets.py <folder of shots> docs/achievements-2-0
+python3 scripts/achievement-drafts/sheets.py <folder of shots> docs/achievements-2-0 [name]
+
+With a name, only the sheets whose name starts with it.
 """
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 SHOTS, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+ONLY = sys.argv[3] if len(sys.argv) > 3 else ""
 WIDTH, GAP, INK, CREAM = 1200, 18, "#141417", "#f6ecd9"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
@@ -50,11 +53,14 @@ def row(names, crop=None):
 
 
 def sheet(name, title, parts):
+    if not name.startswith(ONLY):
+        return
     blocks = [words(title, 40, "#ffd45c")]
     for caption, names, *crop in parts:
         if caption:
             blocks.append(words(caption, 28))
-        blocks.append(row(names, *crop))
+        if names:
+            blocks.append(row(names, *crop))
     image = Image.new("RGB", (WIDTH, sum(b.height + GAP for b in blocks)), INK)
     y = 0
     for block in blocks:
@@ -107,4 +113,28 @@ sheet("8-gifts", "Bốn món quà để đeo: phác thảo, chưa phải bản c
     ("Mốc 45, Sử thi: màn ra sân Bục Vinh Quang", ["gift-podium"]),
     ("Mốc 70, Huyền thoại: hào quang Đai Vô Địch", ["gift-belt"]),
     ("Mốc 90, Thần thoại: màn ăn mừng Tượng Vàng, tượng của chính tướng bạn đang chơi", ["gift-hall"]),
+])
+# The names and titles under the four fighters, at 3x of a 667 px screen.
+ROW, ROW_TODAY = (210, 560, 1770, 950), (210, 620, 1770, 1010)
+PLATE = (420, 780, 2001, 1125)
+sheet("10-lobby-titles", "Title trong Sảnh: dưới tên, huy hiệu ở hai đầu, chữ đẹp dần theo bậc", [
+    ("HÔM NAY, từng bậc (trên xuống): Thường, Hiếm, Sử thi, Huyền thoại, Thần thoại. Cột trái phóng to, ba cột phải là cỡ thật trên nền sáng, tối, xanh", ["tf-vi-tiers-0"]),
+    ("BỘ CHỮ 1: Sử thi Coiny, Huyền thoại Alfa Slab, Thần thoại Fraunces", ["tf-vi-tiers-1"]),
+    ("BỘ CHỮ 2 (đề xuất): Sử thi Bungee, Huyền thoại Calistoga, Thần thoại Sansita", ["tf-vi-tiers-2"]),
+    ("TRONG SẢNH, điện thoại nhỏ 667. Hôm nay: không có title, viền dày", ["lt-667-vi-tiers-today"], ROW_TODAY),
+    ("Bộ 1. Khiên màu trước tên chỉ giữ chỗ cho huy hiệu xếp hạng", ["lt-667-vi-tiers-f1"], ROW),
+    ("Bộ 2", ["lt-667-vi-tiers-f2"], ROW),
+    ("Bộ 2, cả màn hình", ["lt-667-vi-ordinary-f2"]),
+    ("Khó nhất: bốn title dài nhất, tên 20 chữ. Bộ 1 phải thu chữ còn 8,6 px; bộ 2 giữ đủ 10 px. Chỉ tên được rút gọn", ["lt-667-vi-long-f1"], ROW),
+    ("", ["lt-667-vi-long-f2"], ROW),
+    ("Tiếng Tây Ban Nha, bộ 2. Bộ 1 quá rộng ở cỡ này, bốn title dài nhất không đủ chỗ", ["lt-667-es-long-f2"], ROW),
+    ("Chơi một mình, HÔM NAY", ["lt-667-vi-alone-today"], PLATE),
+    ("Chơi một mình, MỚI: biểu tượng hệ lên bảng tên tướng, title ở dưới, huy hiệu xếp hạng lên thẻ của bạn", ["lt-667-vi-alone-f2-ordinary"]),
+    ("Điện thoại 852", ["lt-852-vi-tiers-f2"]),
+    ("Máy tính, phóng to hàng bốn người", ["lt-desktop-vi-tiers-f2"], (400, 1900, 3100, 2560)),
+    ("21 title có thiết kế riêng, mỗi title một tông màu từ nhạt tới đậm. Bộ 1, rồi bộ 2", ["tf-vi-designs-1"]),
+    ("", ["tf-vi-designs-2"]),
+])
+sheet("11-frames", "Mười một khung mới: mốc huy chương và quà hoàn thành từng khu", [
+    ("Cỡ lớn và cỡ thật. Đã vẽ xong nhưng chưa ở trong game", ["frames"]),
 ])

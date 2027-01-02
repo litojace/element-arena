@@ -2,7 +2,7 @@
  * The achievements' routes (docs/achievements-server.md):
  *
  * - GET  /api/achievements        how far the player is;
- * - POST /api/achievements/claim  {refs}: checks and pays each, once.
+ * - POST /api/achievements/claim  {refs} or {all: true}: checks and pays each, once.
  *
  * The database counts, checks and pays. These check shapes, keep the secrets
  * a player hasn't found, log, and tell the player's open games what changed.
@@ -70,7 +70,8 @@ export function installAchievementRoutes(
   app.post(
     "/api/achievements/claim",
     route(async (req, res, account, db) => {
-      const { refs } = achievementClaimSchema.parse(req.body);
+      const asked = achievementClaimSchema.parse(req.body);
+      const refs = "refs" in asked ? asked.refs : null;
       const answer = await db.claim(account.id, refs, plan);
       const paid = answer.claims.filter((c) => c.outcome === "paid");
       const stuck = answer.claims.filter((c) => c.outcome === "unavailable");
