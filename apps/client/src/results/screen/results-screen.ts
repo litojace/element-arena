@@ -13,10 +13,16 @@ import type { EndView } from "../end/view";
 import { MatchThumb } from "./match-thumb";
 import { detailsMarkup, hasDetails } from "./details-markup";
 import { pressEndButton } from "./end-actions";
+import { resultsComeIn } from "./entrance";
 import { fitFoot, fitWords } from "./fit-words";
 import { medalMetal } from "./medal";
 import { finishStory, playStory } from "./story-show";
-import { finishStage, refitStage, showStage } from "./stage-keeper";
+import {
+  finishStage,
+  refitStage,
+  showStage,
+  stageRestsAt,
+} from "./stage-keeper";
 import { endOnWholeRow } from "./whole-rows";
 import {
   DETAILS_BUTTON,
@@ -79,6 +85,10 @@ function drawWords(words: HTMLElement) {
   );
   settleSeen(words);
   if (view.story) playStory(words, key, view.story, open.wait);
+  resultsComeIn(words.closest(".rx")!, {
+    saving: view.status?.tone === "busy",
+    stageRestsAt: stageRestsAt(),
+  });
 }
 
 /** The buttons; Details only when there is something in it. */

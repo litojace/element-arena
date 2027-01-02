@@ -199,8 +199,10 @@
   color: var(--paper);
 }
 :root[data-ui="poster"] .note-chip svg {
+  /* (Taller than its row: the element in it is read at this size.) */
+  flex: none;
   width: 20px;
-  height: 20px;
+  height: 28px;
 }
 :root[data-ui="poster"] .wm-reward.is-paid .wm-prizes-more > .note-chip {
   opacity: 0.55;
@@ -216,6 +218,6 @@
 }
 :root[data-ui="poster"] .note-prize svg {
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 29px;
+  height: 40px;
 }
