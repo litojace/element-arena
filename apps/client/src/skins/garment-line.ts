@@ -45,14 +45,17 @@ const between = (a: Pt, b: Pt, t: number): Pt => [
   a[1] + (b[1] - a[1]) * t,
 ];
 /** A piece in two, where it crosses the armpit's height. */
-export function parted({ from, by, to }: Piece): [Piece, Piece] {
+export function parted(
+  { from, by, to }: Piece,
+  armpit = ARMPIT,
+): [Piece, Piece] {
   const mid = by ?? between(from, to, 0.5);
   const at = (t: number) =>
     between(between(from, mid, t), between(mid, to, t), t);
   let [low, high] = [0, 1];
   for (let i = 0; i < 20; i++) {
     const t = (low + high) / 2;
-    if (at(t)[1] < ARMPIT === from[1] < ARMPIT) low = t;
+    if (at(t)[1] < armpit === from[1] < armpit) low = t;
     else high = t;
   }
   const middle = at(low);

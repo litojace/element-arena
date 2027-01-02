@@ -13,10 +13,10 @@
  * FFMPEG=<path>.
  */
 import { expect, test } from "@playwright/test";
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { encodeClip } from "./encode";
 import {
   call,
   FPS,
@@ -33,7 +33,6 @@ const SECONDS = Number(process.env.SECONDS ?? 5);
 const LANG = (process.env.LANGS ?? "en").split(",")[0];
 const OUT = resolve(process.env.OUT ?? "page-film");
 const NAME = process.env.NAME ?? PAGE;
-const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 const STILLS = (process.env.STILLS ?? "")
   .split(",")
   .filter(Boolean)
@@ -87,19 +86,7 @@ test(`${COMIC}/${PAGE}`, async ({ browser }) => {
       process.env.SOUND === "0"
         ? undefined
         : await call(page, "soundtrack", from);
-    const raw = join(frames, "sound.pcm");
-    if (sound) writeFileSync(raw, Buffer.from(sound.pcm, "base64"));
-    execFileSync(FFMPEG, [
-      ...["-y", "-loglevel", "error", "-framerate", String(FPS)],
-      ...["-i", join(frames, "%04d.jpg")],
-      ...(sound
-        ? ["-f", "s16le", "-ar", String(sound.rate), "-ac", "1", "-i", raw]
-        : []),
-      ...["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18"],
-      ...["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"],
-      ...(sound ? ["-c:a", "aac", "-b:a", "160k"] : []),
-      ...["-movflags", "+faststart", join(OUT, `${NAME}.mp4`)],
-    ]);
+    encodeClip(frames, join(OUT, `${NAME}.mp4`), sound);
   }
   await context.close();
 });

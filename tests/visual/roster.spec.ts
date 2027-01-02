@@ -879,15 +879,15 @@ test("a kept Fighters screen holds nothing back: a new level's unlock shows on t
   await page.locator(`${SHOWN} [data-ui-close]`).click();
   await expect(page.locator(KEPT)).toHaveCount(1);
   await expect(sheet).toHaveCount(0);
-  // Level 2 while it is kept (a match's XP, as the server reports it).
+  // Level 3 while it is kept (a match's XP, as the server reports it).
   await page.evaluate(async () => {
     const w = window as any;
-    w.__economyPatch.journey.xp = 100;
+    w.__economyPatch.journey.xp = 225;
     w.__account.forgetCopies();
     await w.__account.loadEconomy();
   });
   await expect(sheet).toBeVisible();
-  await expect(sheet.locator(".ui-kicker")).toHaveText("Level 2");
+  await expect(sheet.locator(".ui-kicker")).toHaveText("Level 3");
   // Still kept, behind it.
   await expect(page.locator(KEPT)).toHaveCount(1);
   expect(errors).toEqual([]);

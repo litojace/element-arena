@@ -189,13 +189,13 @@ for (const lang of LANGS)
         const page = await ctx.newPage();
         await skipTour(page);
         await keep(page, lang);
-        // Lv 2 now, last seen at Lv 1: the sheet for Boss Raids shows
+        // Lv 3 now, last seen at Lv 2: the sheet names all it opened
         // (feature-unlocks.spec's set-up).
         await page.addInitScript((account) => {
           const w = window as any;
           w.__economyPatch = {
             journey: {
-              xp: 100,
+              xp: 225,
               recent: [],
               season: {
                 id: "2026-10",
@@ -216,21 +216,20 @@ for (const lang of LANGS)
             season: { id: "2026-10", matches: 0, wins: 0 },
           };
           if (localStorage.getItem(`arena-unlocks:${account}`) === null)
-            localStorage.setItem(`arena-unlocks:${account}`, "1");
+            localStorage.setItem(`arena-unlocks:${account}`, "2");
         }, ACCOUNT);
         const errors = await openHub(page);
         if (size.island) await setInsets(page, ISLAND);
         const sheet = page.locator("[data-ui-confirm] .ui-modal");
         await expect(sheet).toBeVisible();
         await expect(sheet.locator(".ui-title")).toHaveText(
-          m["lobby.unlock.titleOne"].replace(
-            "{name}",
-            m["lobby.unlock.raids.name"],
-          ),
+          m["lobby.unlock.title"],
         );
-        await expect(sheet.locator(".unlock-sub")).toHaveText(
-          m["lobby.unlock.raids.text"],
-        );
+        await expect(sheet.locator(".ui-ledger dt")).toHaveText([
+          m["lobby.unlock.missions.name"],
+          m["lobby.unlock.spire.name"],
+          m["lobby.unlock.next"],
+        ]);
         await settle(page);
         expect(
           await cut(
