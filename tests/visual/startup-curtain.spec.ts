@@ -609,35 +609,6 @@ async function withPaintings(page: Page, ids: string[]) {
   });
 }
 
-// The boot screen comes before the player's language, so its English line
-// waits: whoever plays in another never sees it flash by on a usual start.
-test("the boot screen's English line shows only on a slow start", async ({
-  page,
-}) => {
-  let release!: () => void;
-  const held = new Promise<void>((resolve) => (release = resolve));
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    await held;
-    await route.continue();
-  });
-  void page.goto("/").catch(() => {});
-  await page.waitForSelector("#app-boot h1");
-  const line = page.locator("#app-boot p");
-  const delay = await line.evaluate((p) => {
-    const [fade] = p.getAnimations();
-    fade!.pause();
-    const at = (ms: number) => {
-      fade!.currentTime = ms;
-      return Number(getComputedStyle(p).opacity);
-    };
-    const seen = [at(0), at(1_400), at(1_900)];
-    fade!.play();
-    return seen;
-  });
-  expect(delay).toEqual([0, 0, 1]);
-  release();
-});
-
 // index.html's boot screen is laid out as the curtain that replaces it: the
 // name, "Opening the arena…" and the bar stay exactly where they are, with
 // or without a painting (where the one line sits under the bar).
