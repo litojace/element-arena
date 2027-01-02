@@ -57,6 +57,10 @@ const SECOND_BOUT_MS = 6000;
 /** What may stand on the stage after a bout that didn't before the first: the
  *  effects' layers behind each row of cover, made at the first effect there. */
 const KEPT_AFTER_A_BOUT = 40;
+/** How much bigger the page may be after a bout than before anyone cast. Not
+ *  counted during one: an ultimate's name over its caster is about 28 elements
+ *  for the moment it shows, and two may show at once. */
+const PAGE_KEPT = 40;
 /** What a second bout may add to what the first left. */
 const ADDED_BY_ANOTHER = 8;
 /** The most sprites the effects engine may keep. It keeps as many as its
@@ -261,14 +265,16 @@ for (const quality of ["high", "low"] as const)
           };
         }, process.cwd());
       /** Nobody casts for a while: what still stands once the effects end. */
-      const settle = async (atMost: number) => {
+      const settle = async (atMost: number, pageAtMost: number) => {
         await page.evaluate(() => ((window as any).__casting = false));
         let left = await counts();
         await expect
           .poll(
             async () => {
               left = await counts();
-              return left.unpooled <= atMost && !left.inUse;
+              return (
+                left.unpooled <= atMost && left.dom <= pageAtMost && !left.inUse
+              );
             },
             { timeout: 40_000, intervals: [500] },
           )
@@ -292,7 +298,7 @@ for (const quality of ["high", "low"] as const)
             p.y = [200, 200, 750, 750][i];
           });
           let tick = 0;
-          w.__casting = true;
+          w.__casting = false;
           const step = () => {
             tick++;
             a.players.forEach((p: any, i: number) => {
@@ -340,6 +346,11 @@ for (const quality of ["high", "low"] as const)
         { tickHz: RULES.tick, snapshotHz: RULES.snapshot },
       );
       // A moment for the round to start (the countdown, the camera).
+      await page.waitForTimeout(2000);
+      // The briefing is gone and nothing has been cast: the page at rest.
+      const started = await counts();
+      const pageAtMost = started.dom + PAGE_KEPT;
+      await page.evaluate(() => ((window as any).__casting = true));
       await page.waitForTimeout(2000);
       const before = await counts();
       await page.evaluate(() => {
@@ -390,10 +401,16 @@ for (const quality of ["high", "low"] as const)
         game.loop._min = Infinity;
         game.scene.getScene("arena").tweens.setLagSmooth(Infinity, Infinity);
       });
-      const settled = await settle(quiet.unpooled + KEPT_AFTER_A_BOUT);
+      const settled = await settle(
+        quiet.unpooled + KEPT_AFTER_A_BOUT,
+        pageAtMost,
+      );
       await page.evaluate(() => ((window as any).__casting = true));
       await page.waitForTimeout(SECOND_BOUT_MS);
-      const settledAgain = await settle(settled.unpooled + ADDED_BY_ANOTHER);
+      const settledAgain = await settle(
+        settled.unpooled + ADDED_BY_ANOTHER,
+        pageAtMost,
+      );
       // The match ends: the report goes out once.
       await page.evaluate(() => {
         const w = window as any;
@@ -422,7 +439,7 @@ for (const quality of ["high", "low"] as const)
         "MATCH_FLOW",
         JSON.stringify({
           look,
-          ...{ quiet, before, after, settled, settledAgain },
+          ...{ quiet, started, before, after, settled, settledAgain },
           ...{ layout, glow, report },
         }),
       );
@@ -434,10 +451,8 @@ for (const quality of ["high", "low"] as const)
         layout.reads / layout.frames,
         `layout reads per frame (${JSON.stringify(layout.by)})`,
       ).toBeLessThanOrEqual(MAX_LAYOUT_READS_PER_FRAME);
-      expect(
-        after.dom - before.dom,
-        "the page does not keep growing",
-      ).toBeLessThan(40);
+      for (const { dom } of [settled, settledAgain])
+        expect(dom, "the page does not keep growing").toBeLessThan(pageAtMost);
       // Nothing leaks: once a bout's effects have played out, the scene is
       // back to where the fight started (pooled effect sprites aside), and
       // another bout adds nothing. Judged after the casting, not during it: on
