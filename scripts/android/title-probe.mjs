@@ -7,10 +7,11 @@
 import { spawn } from "node:child_process";
 import { openSync, readFileSync } from "node:fs";
 import { _android } from "@playwright/test";
+import { readCores } from "./core-stack.mjs";
 import { readDump } from "./crash-stack.mjs";
 import {
+  PROGRAM,
   abort,
-  abortWhenStill,
   adbAnswers,
   emulatorRuns,
   itsLastWords,
@@ -26,7 +27,7 @@ const [apk, variant, rounds = "20"] = process.argv.slice(2);
 const APP = "com.litojace.elementarena";
 const VARIANTS = {
   plain: "",
-  // As it is, until two deaths have left their crash files.
+  // As it is, until two deaths have left their core files.
   stack: "",
   // The cover goes and the scene comes at once, with no fade.
   "no-fade":
@@ -190,6 +191,8 @@ async function launch(round) {
 /** Whatever a dead emulator left to say. */
 async function sayWhy() {
   sayPhoneLog();
+  if (variant === "stack")
+    for (const line of readCores(PROGRAM)) say(`CORE ${line.slice(0, 600)}`);
   for (const line of itsLastWords()) say(`EMULATOR ${line.slice(0, 260)}`);
   const dumps = await newDumps();
   if (!dumps.length) say("CRASH FILE: none");
@@ -218,7 +221,6 @@ const unmeasured = [];
 let done = 0;
 for (let round = 1; round <= total; round++) {
   done = round;
-  const endWatch = variant === "stack" ? abortWhenStill(say) : () => {};
   try {
     await launch(round);
     continue;
@@ -234,8 +236,6 @@ for (let round = 1; round <= total; round++) {
     }
     deaths.push(round);
     say(`LAUNCH ${variant} ${round}: THE EMULATOR WENT (${went}; ${why})`);
-  } finally {
-    endWatch();
   }
   await sayWhy();
   if (round === total || (variant === "stack" && deaths.length === 2)) break;

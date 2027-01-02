@@ -1,11 +1,13 @@
 // Throwaway: the emulator as the probe needs it: is it there, its memory, its
 // crash files, and a fresh one after a death. Started the way the CI action
 // starts it, so every launch is measured on the same phone.
-import { execFile, execFileSync, spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync, openSync, readFileSync } from "node:fs";
 import { dumpsIn } from "./crash-stack.mjs";
 
 const SDK = process.env.ANDROID_HOME ?? "/usr/local/lib/android/sdk";
+/** The program itself: what emulator/emulator starts for -no-window. */
+export const PROGRAM = `${SDK}/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless`;
 const OPTIONS =
   "-port 5554 -avd test -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim";
 const CRASHES = "/tmp/android-runner";
@@ -80,33 +82,10 @@ export const itsLastWords = () =>
     ? readFileSync(LOG, "utf8").trimEnd().split("\n").slice(-40)
     : [];
 
-const answersIn = (ms) =>
-  new Promise((done) =>
-    execFile("adb", ["shell", "echo", "alive"], { timeout: ms }, (_, out) =>
-      done(out?.trim() === "alive"),
-    ),
-  );
-/** Watch for an emulator that stands still, and stop it at once with an abort.
- *  It quits by itself some 15 to 40 s after its last sign of life and leaves
- *  no crash file; an aborted one's file says where each thread stood.
- *  Returns what ends the watch. */
-export function abortWhenStill(say) {
-  let over = false;
-  void (async () => {
-    for (let missed = 0; !over && missed < 3; await sleep(1000))
-      missed = (await answersIn(4000)) ? 0 : missed + 1;
-    if (over || !emulatorRuns()) return;
-    say("STANDS STILL: no answer three times; aborted for its crash file");
-    abort();
-  })();
-  return () => {
-    over = true;
-  };
-}
-
 /** Runs a command and puts the time (UTC) before each line it writes; ends as
  *  the command does. */
 const TIMED = `set -o pipefail
+ulimit -c unlimited
 "$@" 2>&1 | while IFS= read -r line; do
   printf '%(%H:%M:%S)T %s\\n' -1 "$line"
 done`;

@@ -75,6 +75,14 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Keep the core file of an emulator that crashes
+        if: matrix.variant == 'stack'
+        run: |
+          sudo apt-get install -y --no-install-recommends gdb >/dev/null
+          sudo mkdir -p /mnt/cores && sudo chmod 1777 /mnt/cores
+          sudo sysctl -w kernel.core_pattern=/mnt/cores/core.%p
+          df -h /mnt
+          ls "$ANDROID_HOME"/emulator/qemu/linux-x86_64 || true
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL || 'https://element-arena-np34.onrender.com' }}
