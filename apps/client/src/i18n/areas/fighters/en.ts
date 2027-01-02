@@ -370,8 +370,8 @@ export const fighters = {
   "fighters.scene.nova-vanguard-own-victory": "Hero-crest victory",
   "fighters.scene.arirang-own-victory": "Silk-knot victory",
 
-  "fighters.cart.aria.one": "Cart: {n} item, {coins} coins",
-  "fighters.cart.aria.other": "Cart: {n} items, {coins} coins",
+  "fighters.cart.aria.one": "Cart: {n} item",
+  "fighters.cart.aria.other": "Cart: {n} items",
   "fighters.cart.title": "Your cart",
   "fighters.cart.heading.one": "Your cart · {n} item",
   "fighters.cart.heading.other": "Your cart · {n} items",
@@ -380,17 +380,31 @@ export const fighters = {
   "fighters.cart.setSkins": "{n} skins · {pct}% off",
   "fighters.cart.setPieces": "{n} pieces · {pct}% off",
   "fighters.cart.slotEveryone": "{slot} · for every fighter",
-  "fighters.cart.takeOff": "Take {name} off",
-  "fighters.cart.shards": "{name}: Void Shards, in the Mythic Hall",
-  "fighters.cart.notCoins": "{name}: not sold for coins",
-  "fighters.cart.keep": "Keep shopping",
   "fighters.cart.empty": "Your cart is empty",
+  "fighters.cart.aria.none": "Cart: empty",
+  "fighters.cart.add": "Put {name} in the cart",
+  "fighters.cart.out": "Take {name} out of the cart",
+  "fighters.cart.added": "{name} is in your cart",
+  "fighters.cart.removed": "{name} is out of the cart",
+  "fighters.cart.full": "Your cart is full ({n}). Take something out first.",
+  "fighters.cart.undo": "Undo",
+  "fighters.cart.clear": "Empty",
+  "fighters.cart.clearTitle": "Empty your cart?",
+  "fighters.cart.clearText":
+    "Takes out everything: {n}. You can put things back from the Shop.",
+  "fighters.cart.clearYes": "Empty the cart",
+  "fighters.cart.gone": "Not for sale right now",
+  "fighters.cart.inSet": "Comes with {set}",
+  "fighters.cart.saving": "Full set with Buy all: {set}",
+  "fighters.cart.short": "{n} short",
+  "fighters.cart.allCost": "All of it: {total} · you have {balance}",
+  "fighters.cart.kept":
+    "Prices are today's. Your cart keeps things as long as you like.",
   "fighters.cart.emptyText":
-    "Tap items to try them on: each one you don't own goes in the cart.",
-  "fighters.cart.also": "Also tried on, not in the cart: {list}.",
-  "fighters.cart.free":
-    "Try-ons are free. Take one off here and it leaves your fighter too.",
+    "Try on anything you like. Tap the cart on a card to save it here.",
   "fighters.cart.buyAll": "Buy all",
+  // Beside Buy, in half a phone's bar: a label that fits with the total.
+  "fighters.cart.buyAllPair": "Buy all",
 
   "fighters.foot.try": "Try anything on",
   "fighters.foot.tryNote":
@@ -446,9 +460,9 @@ export const fighters = {
   "fighters.toast.tryAgain": "try again.",
   "fighters.toast.and": "{list} and {last}",
   "fighters.toast.partial.one":
-    "{list} is yours, but {name} wasn't bought: {why}",
+    "{list} is yours. {name} wasn't bought, so the rest stays in your cart: {why}",
   "fighters.toast.partial.other":
-    "{list} are yours, but {name} wasn't bought: {why}",
+    "{list} are yours. {name} wasn't bought, so the rest stays in your cart: {why}",
   "fighters.toast.saved.one": "{fighter}: {n} change saved.",
   "fighters.toast.saved.other": "{fighter}: {n} changes saved.",
   "fighters.toast.equippedOn": "{name} equipped on {fighter}.",

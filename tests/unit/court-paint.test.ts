@@ -3,6 +3,7 @@ import type Phaser from "phaser";
 import { describe, expect, it, vi } from "vitest";
 import { ARENAS, RULES } from "@arena/shared";
 import { isCourt } from "../../apps/client/src/arena-courts";
+import { MODELED_ARENAS } from "../../apps/client/src/courts/modeled-raid";
 import {
   GROUND_STALL_MS,
   GroundTextures,
@@ -15,6 +16,7 @@ import {
   paintJobDensity,
   paintJobKey,
   paintJobSize,
+  summitFrom,
   worldRound,
   type PaintJob,
   type ShownGround,
@@ -22,6 +24,8 @@ import {
 import {
   SPIRE_LAGOON_SUMMIT_FLOOR,
   SPIRE_SUMMIT_FLOOR,
+  spireSummitArt,
+  spireSummitFloorId,
 } from "../../apps/client/src/spire-court-rig";
 import { isIllustratedRaidFloor } from "../../apps/client/src/raid-arena-art";
 import { recordingContext } from "./canvas-recorder";
@@ -208,10 +212,13 @@ describe("court-paint jobs", () => {
 describe("a ground that stops moving", () => {
   const floor: PaintJob = { kind: "floor", id: "lagoon", bake: 1 };
   const world: PaintJob = { kind: "raid-world", world: "lagoon" };
+  /** The textures there are, by key. */
+  const made = new Set<string>();
   const setUp = () => {
+    made.clear();
     let now = 1000;
     const textures = {
-      exists: () => false,
+      exists: (key: string) => made.has(key),
     } as unknown as Phaser.Textures.TextureManager;
     const pending = new Set<string>();
     const ground = new GroundTextures(textures, new Map(), pending, () => now);
@@ -275,6 +282,32 @@ describe("a ground that stops moving", () => {
     } finally {
       warn.mockRestore();
     }
+  });
+
+  // 2 Jan 2027: the Spire's next boss floor was painted before its model's
+  // pictures came, and stayed one plain color for its whole fight.
+  it("paints a coming floor ahead only once its pictures are here", () => {
+    const { ground, pending } = setUp();
+    const ask = vi.spyOn(ground, "ask");
+    let here = false;
+    const from = { here: () => here, drop: vi.fn() };
+    expect(ground.ahead(floor, from)).toBe(false);
+    expect(ask).not.toHaveBeenCalled();
+    here = true;
+    expect(ground.ahead(floor, from)).toBe(false);
+    expect(ask).toHaveBeenCalledWith(floor);
+    expect(from.drop).not.toHaveBeenCalled();
+    expect(pending.size, "the floor on show waits for nothing").toBe(0);
+    made.add("arena-floor-lagoon");
+    expect(ground.ahead(floor, from)).toBe(true);
+    expect(from.drop).toHaveBeenCalledTimes(1);
+  });
+  it("knows what every modeled boss floor of the Spire is painted from", () => {
+    const modeled = [1, 2, 3, 4, 5, 6, 7]
+      .map(spireSummitFloorId)
+      .filter((floor) => spireSummitArt(floor)!.picture in MODELED_ARENAS);
+    expect(modeled.length).toBeGreaterThan(3);
+    for (const floor of modeled) expect(summitFrom(floor), floor).toBeTruthy();
   });
 
   it("isn't stalled while a story court's pictures are still coming", () => {

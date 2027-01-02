@@ -17,7 +17,7 @@ import {
   type FitData,
   type FitView,
 } from "../fitting-room-view";
-import { PET_POWER_CSS, petStageShow } from "../pets-view";
+import { PET_POWER_CSS, petPicture, petStageShow } from "../pets-view";
 import type { BoughtMoment } from "./bought-view";
 
 /** What wearing a purchase does: one item, a look on one champion, or a skin
@@ -130,21 +130,38 @@ export function shopMoment(
   };
 }
 
-/** A pet's new skin. A pet not adopted yet can't come along: it says so. */
-export function petMoment(skin: PetSkin, adopted: boolean): BoughtMoment {
-  const pet = PETS[skin.species];
+/** A pet's new skin. A pet not adopted yet can't come along: it says so.
+ *  `also`: the others a cart held, in view beside it. */
+export function petMoment(
+  skin: PetSkin,
+  adopted: boolean,
+  also: readonly PetSkin[] = [],
+): BoughtMoment {
+  const pet = PETS[skin.species],
+    all = [skin, ...also],
+    many = all.length > 1;
   return {
-    name: petSkinName(skin),
-    note: adopted
-      ? t("fighters.item.skinOf", { name: pet.name })
-      : t("fighters.bought.wakePet", { pet: pet.name }),
-    rarity: skin.rarity,
+    name: many
+      ? t("fighters.bought.count", { n: all.length })
+      : petSkinName(skin),
+    note: !adopted
+      ? t("fighters.bought.wakePet", { pet: pet.name })
+      : many
+        ? all.map(petSkinName).join(" · ")
+        : t("fighters.item.skinOf", { name: pet.name }),
+    rarity: many ? undefined : skin.rarity,
     stage: {
       cls: "pet-stage",
       style: `--pet-power:${PET_POWER_CSS[pet.power]}`,
       art: petStageShow(skin, "bought"),
     },
-    pieces: [],
+    pieces: many
+      ? all.map((s) => ({
+          name: petSkinName(s),
+          kind: PETS[s.species].name,
+          art: petPicture(s, `bought-${s.id}`),
+        }))
+      : [],
     wear: adopted ? t("progress.pets.takeAlong") : undefined,
     failed: () => t("fighters.bought.failed"),
   };
