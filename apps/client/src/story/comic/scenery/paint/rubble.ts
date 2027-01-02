@@ -4,7 +4,8 @@
  * come up out of; `rubble-stone`, the one left on Wombolder's head;
  * `rubble-fall`, stones in the air; `rubble-crack`, the crack that runs
  * along the roof first. And what comes off the arena's own walls: stones of
- * its sandstone, by day and in its evening light (`-day`, `-late`).
+ * its sandstone, by day and in its evening light (`-day`, `-late`), and off
+ * the Crystal Hollow's roof, where the crack runs: its violet slate (`-slate`).
  */
 import {
   bloom,
@@ -12,6 +13,7 @@ import {
   clamp01,
   css,
   fbm,
+  hex,
   ink,
   rng,
   tone,
@@ -31,6 +33,8 @@ interface Rock {
   mid: RGB;
   deep: RGB;
   shade: RGB;
+  /** How wide its outline is, where the wall behind it is nearly its tone. */
+  rim?: number;
 }
 const RED_ROCK: Rock = {
   lit: VALE.rockLit,
@@ -43,6 +47,16 @@ const SANDSTONE: Rock = {
   mid: tone(VALE.stone, -0.14),
   deep: VALE.stoneShade,
   shade: VALE.stoneShade,
+};
+
+/** The Crystal Hollow's roof: its court's stone (court-blender/crystal_hollow/
+ * palette.py), deeper and more violet, so it shows against the lit wall. */
+const SLATE: Rock = {
+  lit: hex("#8f78c8"),
+  mid: hex("#604c98"),
+  deep: hex("#40326e"),
+  shade: hex("#2e2454"),
+  rim: 3.4,
 };
 
 const HEAP = { w: 1500, h: 460 } as const;
@@ -145,9 +159,11 @@ function lump(
   c.fill();
   c.restore();
   trace(c, pts);
-  ink(c, 2, 0.8);
+  ink(c, rock.rim ?? 2, rock.rim ? 1 : 0.8);
 }
 
+/** The court's stone where the crystals light it, along the crack. */
+const LIP = hex("#857da6");
 const CRACK = { w: 1700, h: 260 } as const;
 
 /** The crack: it runs from the east, forks, thins to nothing at its ends. */
@@ -173,7 +189,7 @@ function crack(c: Ctx) {
       ...mid.map(([x, y], i): [number, number] => [x, y - half(i)]),
       ...mid.map(([x, y], i): [number, number] => [x, y + half(i)]).reverse(),
     ]);
-    c.fillStyle = css([22, 12, 16], 0.95);
+    c.fillStyle = css([16, 12, 24], 0.95);
     c.fill();
     ink(c, 1.8, 0.8);
     // Its lower lip catches the crystals' light.
@@ -182,11 +198,11 @@ function crack(c: Ctx) {
       i ? c.lineTo(x, y + half(i) + 3) : c.moveTo(x, y + half(i) + 3),
     );
     c.lineWidth = pen(2.7);
-    c.strokeStyle = css(VALE.rockLit, 0.6);
+    c.strokeStyle = css(LIP, 0.6);
     c.stroke();
     return mid;
   };
-  bloom(c, CRACK.w / 2, CRACK.h / 2, CRACK.w * 0.4, 90, [30, 14, 20], 0.4);
+  bloom(c, CRACK.w / 2, CRACK.h / 2, CRACK.w * 0.4, 90, [20, 15, 32], 0.4);
   const main = run(CRACK.w - 90, CRACK.h * 0.42, -1, CRACK.w - 260, 13);
   const at = (k: number) => main[Math.floor(main.length * k)];
   run(at(0.3)[0], at(0.3)[1] + 8, -1, 240, 6);
@@ -211,6 +227,11 @@ export const RUBBLE_SET = {
         fall(c, SANDSTONE);
         washThing(c, LATE_WASH, 0.4);
       },
+    },
+    "rubble-fall-slate": {
+      ...FALL,
+      scale: DEN_SCALE,
+      paint: (c: Ctx) => fall(c, SLATE),
     },
     "rubble-crack": { ...CRACK, scale: DEN_SCALE, paint: crack },
   },

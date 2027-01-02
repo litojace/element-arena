@@ -1,3 +1,4 @@
+import { raisedWingSleeves } from "../../raised-wing-sleeves";
 import { dot, group, line, path } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { sewn } from "../../drape";
@@ -85,12 +86,15 @@ export const HALCYRA: TailoredCostume = {
   whole: true,
   // Its sighting lens is on the helmet.
   takesOff: ["flame"],
-  dress: ({ dir }) => ({
-    ...plated(dir),
-    body: {
-      ...(dir !== "up" && { under: () => rotors(dir) }),
-      over: (k) => body(k, dir),
-    },
-    head: { over: (k) => headset(k, dir) },
-  }),
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...raisedWingSleeves(view, plated(dir)),
+      body: {
+        ...(dir !== "up" && { under: () => rotors(dir) }),
+        over: (k) => body(k, dir),
+      },
+      head: { over: (k) => headset(k, dir) },
+    };
+  },
 };

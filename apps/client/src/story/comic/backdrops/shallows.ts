@@ -21,7 +21,7 @@ import {
   LANTERN_SIZE,
 } from "../scenery/shallows-lanterns";
 import { FRAME, HORIZON } from "../scenery/vale-frame";
-import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import type { Backdrop, Floor, SceneBox, ScenePiece } from "./backdrop";
 import { ENDS, FLOOR } from "./shallows-ground";
 
 const CLOUDS: ScenePiece = {
@@ -44,6 +44,24 @@ const TIDE_COVERS: ScenePiece = {
   at: 1100,
   over: 900,
 };
+/** The tide comes back over the court's floor in steps, from the wall, round
+ *  the sides and up to the island's foot; ahead of the water the sand turns
+ *  dark (scripts/comic-blender/lagoon_court/tide_in.py draws them). */
+const COURT_FLOOR: SceneBox = { x: 0, y: 590, w: FRAME.w, h: 310 };
+const WET_SAND: readonly ScenePiece[] = [1, 2, 3, 4, 5, 6].map((n) => ({
+  picture: `shallows-wet-${n}`,
+  box: COURT_FLOOR,
+}));
+const COURT_WATER: readonly ScenePiece[] = [1, 2].map((n) => ({
+  picture: `shallows-return-${n}`,
+  box: COURT_FLOOR,
+}));
+const TIDE_IN = [
+  ...WET_SAND.map((step, n) => ({ ...step, at: 300 + 600 * n, over: 1100 })),
+  { ...COURT_WATER[0], at: 1500, over: 2800 },
+  { ...COURT_WATER[1], at: 3500, over: 3100 },
+];
+
 /** Over the idol, Tidelotl's column of water and the bubble it swells into,
  *  which pops. */
 const KINGS_COLUMN: ScenePiece = {
@@ -267,10 +285,7 @@ export const SHALLOWS_BACKDROPS = {
   "shallows-island-rising": {
     layers: {
       far: EVENING_AT_COURT,
-      mid: [
-        { picture: "shallows-island" },
-        { picture: "shallows-return", at: 600, over: 6000 },
-      ],
+      mid: [{ picture: "shallows-island" }, ...TIDE_IN],
     },
     ground: "painted",
     floor: FLOOR.island,
@@ -279,7 +294,7 @@ export const SHALLOWS_BACKDROPS = {
   "shallows-island-tide": {
     layers: {
       far: EVENING_AT_COURT,
-      mid: [{ picture: "shallows-island" }, { picture: "shallows-return" }],
+      mid: [{ picture: "shallows-island" }, ...WET_SAND, ...COURT_WATER],
     },
     ground: "painted",
     floor: FLOOR.island,
