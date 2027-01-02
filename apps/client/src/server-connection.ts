@@ -63,8 +63,8 @@ export function setCurtainRunner(id: CharacterId, look?: SkinLook | null) {
 }
 
 /**
- * The status line: each new status replaces the last with a short
- * cross-fade (the old one fades up and out, server-connection.css), and
+ * The status line: each new status comes in once the last has gone (the old
+ * one fades up and out, then the new one in, server-connection.css), and
  * stays at least STATUS_HOLD_MS, long enough to read, so quick steps never
  * flicker past (the owner, 20 Nov: "a little less fast"); the curtain lifts
  * only once the status on screen has had its time (statusSettleMs).
@@ -89,7 +89,7 @@ function setStatusText(line: HTMLElement, text: string, now = false) {
   if (old) {
     old.setAttribute("aria-hidden", "true");
     old.classList.add("is-out");
-    setTimeout(() => old.remove(), 300);
+    setTimeout(() => old.remove(), 150);
   }
   const span = document.createElement("span");
   span.textContent = text;

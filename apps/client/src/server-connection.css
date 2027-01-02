@@ -117,18 +117,20 @@
   text-shadow: 0 1px 0 var(--startup-ink);
   white-space: nowrap;
 }
-/* One status at a time: each new one replaces the last with a short
-   cross-fade (server-connection.ts setStatusText). */
+/* One status at a time: the last fades out, then the new one in
+   (server-connection.ts setStatusText). */
 .server-startup-loading p > span {
   grid-area: 1 / 1;
-  animation: server-status-in 300ms ease-out;
+  /* Once the last one has gone: two never lie over each other. */
+  animation: server-status-in 200ms 120ms ease-out backwards;
 }
 .server-startup-loading p > span.is-out {
   opacity: 0;
   transform: translateY(-6px);
+  animation: none;
   transition:
-    opacity 300ms ease-out,
-    transform 300ms ease-out;
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
 }
 @keyframes server-status-in {
   from {

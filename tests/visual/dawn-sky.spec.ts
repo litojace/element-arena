@@ -46,6 +46,8 @@ interface SkyFrame {
   leaving: boolean;
   /** How strongly the curtain's name shows, its own fade and the curtain's. */
   name: number;
+  /** How many status lines show at once. */
+  lines: number;
   opacity: number;
 }
 
@@ -66,6 +68,10 @@ function watchSkies(page: Page) {
         ship: drawn(".deck-sky"),
         leaving: !!curtain?.classList.contains("is-leaving"),
         opacity: curtain ? Number(getComputedStyle(curtain).opacity) : 0,
+        lines: [
+          ...document.querySelectorAll(".server-startup-loading p > span"),
+        ].filter((line) => Number(getComputedStyle(line).opacity) > 0.05)
+          .length,
         name: curtain
           ? Number(
               getComputedStyle(curtain.querySelector(".server-startup-brand")!)
@@ -110,6 +116,8 @@ for (const healthMs of [0, 2500])
     expect(
       frames.filter((f) => f.leaving && f.opacity < 1 && f.name > 0.02),
     ).toEqual([]);
+    // One status line at a time, too.
+    expect(Math.max(...frames.map((f) => f.lines))).toBe(1);
     // Lifted: the airship's sky alone, and no picture of the curtain's left.
     await expect(page.locator(".deck-sky")).toBeVisible();
     await expect(page.locator(".dawn-sky")).toHaveCount(0);
