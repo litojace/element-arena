@@ -1432,9 +1432,10 @@ export function creatureSvgRenderer(
     ]),
   ) as typeof drawn;
   const stroke = paletteFor(id, lookFor(id, look)).dark;
+  // In the order the front draws them.
   const FACE_PARTS: CreaturePart[] = [
-    "head",
     "earFar",
+    "head",
     "ears",
     "eyes",
     "flame",
@@ -1484,16 +1485,7 @@ export function creatureSvgRenderer(
       : `<ellipse class="fighter-shadow" cx="${ground.cx}" cy="${ground.cy}" rx="${ground.rx}" ry="${ground.ry}" fill="#060d24" opacity=".25"${redesigned ? ' stroke="none"' : ""}/><g class="fighter-character">${lowerParts
           .filter((p) => !omit.includes(p))
           .map(group)
-          .join("")}<g class="fighter-face">${(
-          (faceParts ?? [
-            "earFar",
-            "head",
-            "ears",
-            "eyes",
-            "flame",
-            "hat",
-          ]) as CreaturePart[]
-        )
+          .join("")}<g class="fighter-face">${(faceParts ?? FACE_PARTS)
           .filter((p) => !omit.includes(p))
           .map(group)
           .join("")}</g>${topParts
