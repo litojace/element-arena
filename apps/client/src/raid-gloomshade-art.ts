@@ -56,12 +56,11 @@ import {
   smokePuffs,
   snuffBlend,
   yardPieces,
+  type YardStone,
 } from "./raid-yard-pieces";
 import { keeperHolding } from "./story/keeper-phase";
-import {
-  drawStoryLantern,
-  nightOver,
-} from "./story/keepers/inkpurr-lantern-art";
+import { drawStoryLantern } from "./story/keepers/inkpurr-lantern-art";
+import { nightOver } from "./story/keepers/inkpurr-night";
 import {
   hidingLooks,
   meltingCopies,
@@ -224,7 +223,7 @@ export function drawLanternYard(
   // Chapter 3's Keeper stage: the empty posts, and the lantern to carry.
   if (r.story && g.scene?.sys?.isActive?.()) {
     const reach = lanternRadius(r.trait);
-    const yard = { atlas: yardAtlas(g.scene, reach), reach, low };
+    const yard = { atlas: yardAtlas(g.scene, r), reach, low };
     drawStoryLantern(g, state, reduced, clock, yard, at, drawnAt);
   }
   // Curses: ink wisps circle the raider, one per stack; Haunted glows.
@@ -285,16 +284,24 @@ interface YardMemory {
 }
 const yards = new WeakMap<G, YardMemory>();
 
-/** The yard's atlas for a light reach (drawn once per look). */
-const yardAtlasKey = (reach: number) => `yard-atlas-${reach}`;
-export function yardAtlas(scene: Phaser.Scene, reach: number) {
-  for (const other of [GLOOMSHADE.lightRadius, GLOOMSHADE.moonlitLightRadius])
-    if (other !== reach) dropAtlas(scene, yardAtlasKey(other));
-  return pieceAtlas(scene, yardAtlasKey(reach), () => yardPieces(reach));
-}
-/** Draw the yard's atlas now (when the arena scene is created). */
-export function prewarmYard(scene: Phaser.Scene, trait?: string) {
-  yardAtlas(scene, lanternRadius(trait ?? ""));
+/** Floor 30 of the Spire paints the yard violet (courts/violet-yard.ts). */
+const stoneOf = (raid: { spire?: unknown }): YardStone =>
+  raid.spire ? "violet" : "slate";
+/** The yard's atlas for a light reach on its stone (drawn once per look). */
+const yardAtlasKey = (reach: number, stone: YardStone) =>
+  `yard-atlas-${reach}${stone === "violet" ? "-violet" : ""}`;
+export function yardAtlas(
+  scene: Phaser.Scene,
+  raid: { trait?: string; spire?: unknown },
+) {
+  const reach = lanternRadius(raid.trait ?? ""),
+    stone = stoneOf(raid),
+    key = yardAtlasKey(reach, stone);
+  for (const r of [GLOOMSHADE.lightRadius, GLOOMSHADE.moonlitLightRadius])
+    for (const other of ["slate", "violet"] as const)
+      if (yardAtlasKey(r, other) !== key)
+        dropAtlas(scene, yardAtlasKey(r, other));
+  return pieceAtlas(scene, key, () => yardPieces(reach, undefined, stone));
 }
 
 /**
@@ -320,7 +327,7 @@ function paintYard(
   const layers = lanterns.map((_, i) => layer(i));
   if (!floor) return;
   const reach = lanternRadius(r.trait);
-  const A = yardAtlas(g.scene, reach);
+  const A = yardAtlas(g.scene, r);
   const fx = fxFor(g.scene);
   // Low quality: no mist or halos, fewer sparks.
   const low = fx.density < 0.5;
@@ -357,7 +364,7 @@ function paintYard(
 
   // A story's own night covers the whole yard: on Low it is the only one, a
   // flat layer in place of this one's (docs/network-performance.md).
-  const own = low ? 1 - nightOver(g, clock) : 1;
+  const own = low ? 1 - nightOver(g) : 1;
   if (own > 0) {
     // Out lanterns leave a pool of dark where their light was.
     for (const l of lanterns)
@@ -375,14 +382,13 @@ function paintYard(
         sy: 1,
         rot: b.rot,
       });
-  // Light pools (additive), the snuff's shade, then the exact edges.
+  // Light pools, the snuff's shade, then the exact edges.
   for (const [i, l] of lanterns.entries()) {
     if (!l.lit) continue;
     const look = poolLook(i, flickerT, reduced, snuffs.get(i), relightAge(i));
     floor.put(A, `pool${reach}`, l.x, l.y, {
       alpha: look.alpha,
       sx: look.scale,
-      add: true,
     });
   }
   for (const [i, p] of snuffs) {
