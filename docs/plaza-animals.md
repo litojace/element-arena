@@ -128,9 +128,12 @@ lost about 5% on High and 6% on Low; single runs differ by more than that.
 Giving way and the small ones' manners (2 Jan) take about 0.04 ms of a frame
 with thirteen people near. In the square (six pairs) the slow phone drew 26.3
 frames a second on Low against 26.9 before, and 9.5 on High, the same as
-before. At the pond among twelve people (seven pairs) it drew 32.3 on Low
-against 32.6, and 11.0 on High against 11.6: the ducks and the koi now gather
-where they are seen. Single runs differ by more than any of these. The baked
+before. At the pond among twelve people it drew 32.3 on
+Low against 32.6 (seven pairs). On High there, each frame draws the same animals
+with as many strokes and pictures as before (three counted runs each), and the
+frame rate came out 9% lower, level and 1% higher in three batches (26 runs
+against 20): no cost found, a few percent not ruled out. Two earlier batches, 4
+and 5% lower, had pigeons set down by the pond, which now fly off from people. The baked
 parts of all the Plaza's animals take 1.66 MB.
 
 While the camera moves the picture is painted every frame: held over, it
