@@ -34,6 +34,22 @@ describe("the tops somebody is up on", () => {
         for (const { back, front } of tops ?? [])
           expect(back, `${what}, ${name}`).toBeGreaterThan(front);
   });
+  // A rock 4% of its figure's height deep had both feet on it, and still it
+  // looked as if it hovered (1 Jan): paint such a top deeper.
+  it("has props deep enough for two feet", () => {
+    const thin = COMICS.flatMap((c) =>
+      c.pages.flatMap((p) =>
+        p.panels.flatMap(({ actors = [], props }) =>
+          actors.flatMap((a) =>
+            topsOf(a.on, undefined, props)
+              .filter((t) => t.back - t.front < a.spot.height * 0.06)
+              .map(() => `${a.who} on ${a.on}, ${c.id} ${p.id}`),
+          ),
+        ),
+      ),
+    );
+    expect(thin).toEqual([]);
+  });
   // A name that no list has is no check at all: the boulder of ice was one.
   it("knows the top of everybody up on a thing its place lists", () => {
     const unknown = COMICS.flatMap((c) =>
