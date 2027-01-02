@@ -14,6 +14,7 @@ const SIZES = [
 ];
 const SHOTS: [name: string, way: "A" | "wall" | "podium", view: object][] = [
   ["A1-mine", "A", { page: "mine", scope: "ladder" }],
+  ["A1-mine-end", "A", { page: "mine", scope: "ladder", end: true }],
   ["A2-week", "A", { page: "week", scope: "ladder" }],
   ["A3-week-friends", "A", { page: "week", scope: "friends" }],
   ["A4-week-everyone", "A", { page: "week", scope: "everyone" }],
@@ -65,6 +66,7 @@ const draft = (page: Page, way: string, view: object) =>
       body
         .querySelector(".rd-rank.is-now")
         ?.scrollIntoView({ block: "center" });
+      if ("end" in view) body.querySelector("[data-list]")!.scrollTop = 9999;
       // What is cut, spills out of the panel, or is too small to tap.
       const room = body.getBoundingClientRect();
       const out: string[] = [];

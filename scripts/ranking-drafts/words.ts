@@ -121,6 +121,24 @@ export const NEW_NAMES: Record<string, Six> = {
     "時計じかけの肉球",
     "칼같은 발바닥",
   ),
+  // The game names these two already, as a frame and a victory
+  // (shop.reward.besties-frame, high-five-finale); a rank drops the "frame".
+  Besties: six(
+    "Besties",
+    "Đôi Bạn Thân",
+    "Mejores Amigos",
+    "死党",
+    "親友",
+    "단짝",
+  ),
+  "High Five": six(
+    "High Five",
+    "Đập Tay Ăn Mừng",
+    "Choca Esos Cinco",
+    "击掌庆祝",
+    "ハイタッチ",
+    "하이파이브",
+  ),
   // The achievements' milestones (docs/achievements-2-0.md), as they are there.
   "Shelf Starter": six(
     "Shelf Starter",

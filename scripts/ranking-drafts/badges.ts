@@ -75,6 +75,29 @@ const RAYS = Array.from({ length: 24 }, (_, i) => {
 });
 
 /** Each ranking's thing, standing on y = 70. */
+/** Cragmuff's left horn: a thick ram's curl, its tip in the middle. */
+const horn = (m: Material, face: string) =>
+  solid(
+    "M27 29C23 20 14 18 7 23-1 29-2 42 4 49c6 7 18 6 22-2 1-3 2-6 1-9Z",
+    face,
+    at(
+      "M-1 38c0 4 2 8 5 11 6 7 18 6 22-2 1-3 2-6 1-9-2 6-7 9-13 9-7 0-13-3-15-9Z",
+      m.dark,
+      0.6,
+    ) +
+      // The groove that winds in to the tip.
+      line(
+        "M26 41c-1 5-7 7-12 5-6-3-7-11-2-15 4-3 10-1 11 4 0 4-4 6-7 4",
+        INK,
+        2.2,
+      ) +
+      line(
+        "M17 20l-1 8M8 23l3 8M1 31l7 4M1 42l7-2M8 51l2-6M19 52l-2-6",
+        m.deep,
+        1.4,
+      ) +
+      at("M5 28c4-5 9-7 14-5-5 0-9 2-12 6Z", m.hi, 0.85),
+  );
 const THING: Record<BadgeKind, (p: Pen) => string> = {
   // A week's page off the wall calendar, its star stamped on.
   week: ({ m, face }) =>
@@ -144,36 +167,49 @@ const THING: Record<BadgeKind, (p: Pen) => string> = {
   // A ring for the champion's own portrait, put on top by the screen.
   champions: ({ m, face }) =>
     `<circle cx="40" cy="39" r="32" fill="${INK}"/><circle cx="40" cy="39" r="29.700" fill="${face}"/><path d="M40 9.300a29.700 29.700 0 0 0-29 23l4.500 1A25 25 0 0 1 40 14Z" fill="${m.hi}" fill-opacity=".8"/><path d="M69.700 39A29.700 29.700 0 0 1 40 68.700V64a25 25 0 0 0 25-25Z" fill="${m.deep}" fill-opacity=".55"/><circle cx="40" cy="39" r="24.600" fill="${INK}"/>`,
-  // A boss's horned mask with a plaster on its brow: beaten, still cute.
+  // Cragmuff, the first raid boss: stone crown, ram's curls, a plaster on
+  // the brow. Beaten, still cute.
   raids: ({ m, face }) =>
+    // His stone crown, behind the wool.
     solid(
-      "M22 30C9 28 5 16 9 6c5 8 13 9 21 13Z",
-      "#f4ead5",
-      at("M22 30C12 27 7 18 9 6c-5 10-1 22 13 24Z", "#b9a987"),
+      "M24 21 21 3l7 5 4-9 7 7 6-8 4 9 8-5-2 19Z",
+      "#d8ccb0",
+      at("M46 21 49 7l8-5-2 19Z", "#8f8266", 0.75) +
+        line("M29 8l2 12M39 6l1 14M48 8l-1 12", "#8f8266", 1.4) +
+        at("M24 21l-1-6 5 2 4-2 5 3 5-3 5 2 5-3 2 1-1 6Z", "#6fa64b"),
     ) +
+    solid("M21 46C12 44 8 50 7 57c7 1 13-2 17-6Z", m.dark) +
+    solid("M59 46c9-2 13 4 14 11-7 1-13-2-17-6Z", m.deep) +
+    // The face: broad cheeks, a soft chin.
     solid(
-      "M58 30c13-2 17-14 13-24-5 8-13 9-21 13Z",
-      "#e2d5b9",
-      at("M58 30c10-3 15-12 13-24 5 10 1 22-13 24Z", "#a08f6c"),
-    ) +
-    solid(
-      "M40 16c17 0 28 8 28 23 0 6-3 10-7 13-1 11-9 18-21 18S20 63 19 52c-4-3-7-7-7-13 0-15 11-23 28-23Z",
+      "M40 20c14 0 22 9 22 22 0 5 1 8 1 13 0 10-10 16-23 16S17 65 17 55c0-5 1-8 1-13 0-13 8-22 22-22Z",
       face,
       at(
-        "M54 19c9 4 14 11 14 20 0 6-3 10-7 13-1 11-9 18-21 18 9-7 15-17 16-28 1-9 0-16-2-23Z",
+        "M52 20c8 4 10 13 10 22 0 5 1 8 1 13 0 10-10 16-23 16 10-5 13-12 13-24Z",
         m.dark,
-        0.6,
-      ) + at("M17 37c0-9 6-15 15-17-6 5-10 10-11 18Z", m.hi, 0.85),
+        0.5,
+      ),
     ) +
-    `<ellipse cx="40" cy="57" rx="14" ry="10" fill="${m.light}" stroke="${INK}" stroke-width="1.800"/>` +
-    at("M34 51.500h12c0 3.500-3 5.500-6 5.500s-6-2-6-5.500Z", INK) +
-    line("M34 62c4-2.500 8-2.500 12 0", INK, 2.3) +
-    at(
-      "M17 33c7-4 14-3 18 3l-1.500 3.500C29 35.500 23 35 17.500 37.500Zm46 0c-7-4-14-3-18 3l1.500 3.500C51 35.500 57 35 62.500 37.500Z",
-      m.deep,
+    horn(m, face) +
+    `<g transform="matrix(-1 0 0 1 80 0)">${horn(m, face)}</g>` +
+    // The curl of wool on his brow.
+    solid(
+      "M25 32c-4-4-1-11 5-10 2-6 10-7 13-3 6-3 13 1 12 7 4 3 1 9-4 8-3 4-9 3-11 0-4 4-11 3-15-2Z",
+      "#f4ead5",
+      at(
+        "M51 34c-3 4-9 3-11 0-4 4-11 3-15-2 6 1 11 0 14-4 4 4 11 4 16-2 2 4 0 8-4 8Z",
+        "#c9bb9a",
+      ),
     ) +
-    line("M21 43c3 3.200 8 3.200 11 0M48 43c3 3.200 8 3.200 11 0", INK, 2.6) +
-    `<g transform="rotate(-24 45 26)"><rect x="35" y="22.500" width="20" height="7" rx="3.500" fill="#ffd9bd" stroke="${INK}" stroke-width="1.500"/><rect x="41.500" y="22.500" width="7" height="7" fill="#f2b28f"/></g>`,
+    line("M24 46c3 3.400 8 3.400 11 0M45 46c3 3.400 8 3.400 11 0", INK, 2.6) +
+    `<ellipse cx="24" cy="55" rx="4.500" ry="3" fill="#ff8f86" opacity=".6"/><ellipse cx="56" cy="55" rx="4.500" ry="3" fill="#ff8f86" opacity=".6"/>` +
+    at("M36 53.500h8c0 2.700-2 4.500-4 4.500s-4-1.800-4-4.500Z", "#ffb3ad") +
+    line(
+      "M36 53.500h8c0 2.700-2 4.500-4 4.500s-4-1.800-4-4.500ZM40 58v2.500M35.500 63.500c3-2.600 6-2.600 9 0",
+      INK,
+      1.8,
+    ) +
+    `<g transform="rotate(-24 49 37)"><rect x="40" y="34" width="18" height="6.500" rx="3.200" fill="#ffd9bd" stroke="${INK}" stroke-width="1.500"/><rect x="46" y="34" width="6" height="6.500" fill="#f2b28f"/></g>`,
   // The Spire: three storeys, lit windows, a flag (the
   // summit's wears the crown there).
   spire: ({ m, face }) =>

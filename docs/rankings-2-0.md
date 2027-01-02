@@ -60,7 +60,9 @@ no number.
   nothing, and playing all night adds nothing: a day gives 5 stars at most.
   Rows: `arena_match_players`, `arena_raid_runs`, Spire and story clears,
   `arena_plaza_days`. A match counts against people, or a Normal or Hard bot.
-- **Medals** follow the Achievements rules, farming limits included.
+- **Medals** follow the Achievements rules, farming limits included. Their
+  ranks are read from that catalogue's own milestones: it is growing to 200 to
+  250 medals, so the numbers here and in the drawings will move with it.
 - **Champions** reads `pvp-wins-as:<champion>`, which the achievements server
   already counts: only three wins a day against the same person.
 - **Raids** reads `arena_raid_runs` and `arena_raid_players`. Solo and party
@@ -139,10 +141,12 @@ in the rail with its five views unchanged.
 A opens on "My ranks", which already gives most of B's pleasure. B's podium
 looks sad with fewer than three friends.
 
-**Badges:** nine things (calendar, shield, cup, champion's ring, a boss's mask
-with a plaster, tower, fish, hearts, sun) in five materials: wood, riveted
+**Badges:** nine things (calendar, shield, cup, champion's ring, Cragmuff
+with a plaster on the brow, tower, fish, hearts, sun) in five materials: wood, riveted
 steel, violet enamel with gems, gold with laurel, crystal with wings and a
-crown. A rank not reached yet is gray. PvP keeps each rank's own color.
+crown. A rank not reached yet is gray. PvP keeps each rank's own color. The same
+five materials are proposed for the titles' small badges, so one look means one
+tier everywhere.
 
 ### Design check
 
@@ -213,7 +217,10 @@ week, when that player earns a star.
 
 ## New names
 
-The other ranks use titles the game or the Achievements proposal already has.
+The other ranks use names the game or the Achievements proposal already has, in
+all six languages. Besties and High Five are a frame and a victory today; as
+ranks they take those names without the word "frame" (Đôi Bạn Thân, Đập Tay Ăn
+Mừng).
 
 | English              | Vietnamese           | Spanish                 | Chinese      | Japanese         | Korean           |
 | -------------------- | -------------------- | ----------------------- | ------------ | ---------------- | ---------------- |

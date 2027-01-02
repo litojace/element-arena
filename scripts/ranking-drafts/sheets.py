@@ -73,6 +73,7 @@ sheet("3-b", "Hướng B: bức tường huy hiệu", [
 ])
 sheet("4-a-sizes", "Hướng A trên các cỡ màn hình", [
     ("Điện thoại nhỏ 667, tiếng Việt", "667-A1-mine"),
+    ("Kéo xuống cuối: hàng cuối hiện trọn vẹn", "667-A1-mine-end"),
     ("Điện thoại nhỏ 667, tiếng Việt", "667-A2-week"),
     ("Điện thoại nhỏ 667, tiếng Tây Ban Nha", "667es-A9-spire"),
     ("iPad", "ipad-A6-raids"),
@@ -80,7 +81,7 @@ sheet("4-a-sizes", "Hướng A trên các cỡ màn hình", [
 ])
 sheet("5-badges", "Huy hiệu mới: 9 món, mỗi bậc một chất liệu", [
     ("Từ trên xuống: Thường bằng gỗ, Hiếm bằng thép, Sử thi men tím đính đá, Huyền thoại vàng có vòng nguyệt quế, Thần thoại pha lê có cánh và vương miện. Thần thoại chỉ dùng cho Huy chương và Spire", "badges", (0, 0, 2130, 1370)),
-    ("Trái sang phải: Tuần, Đấu hạng, Huy chương, Tướng (vòng để gắn mặt tướng), Raid, Spire, Câu cá, Bạn bè, Tử tế. Dưới đây là cỡ thật trên điện thoại", "badges", (0, 1380, 940, 1868)),
+    ("Trái sang phải: Tuần, Đấu hạng, Huy chương, Tướng (vòng để gắn mặt tướng), Raid (Cragmuff bị dán băng trên trán), Spire, Câu cá, Bạn bè, Tử tế. Dưới đây là cỡ thật trên điện thoại", "badges", (0, 1380, 940, 1868)),
 ])
 sheet("6-today", "Xếp hạng hiện tại, để so sánh", [
     ("Chỉ có đấu hạng", "today-667-road"),
