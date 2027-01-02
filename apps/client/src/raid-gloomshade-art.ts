@@ -41,6 +41,7 @@ import type { LayerAt } from "./raid-layers";
 import { fxFor } from "./fx-engine";
 import { drawDawn } from "./boss-skills/inkpurr/dawn";
 import { smoothstep } from "./animation/fade-curves";
+import { handsBoardShown } from "./boss-skills/inkpurr/hands";
 import { dropAtlas, pieceAtlas, stageOn } from "./raid-piece-stage";
 import {
   BALL_RADIUS,
@@ -584,6 +585,7 @@ export function drawGloomshadeWarning(
     const parity = before || !shifting ? (w.parity ?? 0) : 1 - (w.parity ?? 0);
     const preview = before ? smoothstep(0.3, 0.05, (w.shiftAt ?? 0) - t) : 0;
     const showing = parity;
+    const shown = handsBoardShown(w, t);
     const cols = GLOOMSHADE.hands.cols,
       rows = GLOOMSHADE.hands.rows;
     const tw = 1600 / cols,
@@ -615,13 +617,11 @@ export function drawGloomshadeWarning(
           );
           continue;
         }
-        g.fillStyle(0x2a0d3d, (0.35 + progress * 0.25) * pulse).fillRect(
-          x + 3,
-          y + 3,
-          w - 6,
-          h - 6,
-        );
-        g.lineStyle(3, before ? 0xffd982 : DANGER, 0.85).strokeRect(
+        g.fillStyle(
+          0x2a0d3d,
+          (0.35 + progress * 0.25) * pulse * shown,
+        ).fillRect(x + 3, y + 3, w - 6, h - 6);
+        g.lineStyle(3, before ? 0xffd982 : DANGER, 0.85 * shown).strokeRect(
           x + 3,
           y + 3,
           w - 6,

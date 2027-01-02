@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { TITLE_TIER_ROWS } from "../../packages/shared/src/title-tier";
 import { titleTag } from "../../apps/client/src/title-tag";
-import { ICON_EDGE_PX } from "../../apps/client/src/titles/badge-bodies";
+import { ICON_EDGE_PX } from "../../apps/client/src/titles/pen";
 
 /**
  * A player's title looks the same everywhere it shows (owner, 5 Dec 2026:

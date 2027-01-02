@@ -1,10 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { rankBadge, tierBadge } from "../../apps/client/src/art/rank-badge";
+import {
+  badgedName,
+  rankBadge,
+  tierBadge,
+} from "../../apps/client/src/art/rank-badge";
 import { RANK_SIGNS } from "../../apps/client/src/art/rank-signs";
 import { RANKS, RANK_TIERS } from "../../packages/shared/src/accounts";
 
 /** The PvP rank badges: one sign a tier, the step only on a full one. */
 describe("a PvP rank's badge", () => {
+  it("stands before a name, held to its first letter", () => {
+    const badge = rankBadge("Flare III");
+    expect(badgedName("Flare III", "Kai")).toBe(
+      `<span class="rank-held">${badge}K</span>ai`,
+    );
+    expect(badgedName(undefined, "<Kai>")).toBe("&lt;Kai&gt;");
+    expect(badgedName("Flare III", "<i>")).toContain(`${badge}&lt;</span>`);
+  });
   it("has a sign of its own for every tier", () => {
     expect(RANK_SIGNS).toHaveLength(RANK_TIERS.length);
     const drawn = RANK_TIERS.map((_, tier) => tierBadge(tier));

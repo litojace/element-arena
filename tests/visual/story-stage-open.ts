@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { ARENA_WAIT_TOTAL_MAX_MS } from "../../apps/client/src/arena-wait";
+import { PICTURE_TOTAL_MS } from "../../apps/client/src/art/picture-download";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import { openHub, pushUntilBattle } from "./helpers";
 
@@ -38,16 +39,39 @@ export async function openStageRoom(
   return errors;
 }
 
+/** The module that holds "I'm ready" back: the same one the page runs. */
+const RENDERER = new URL(
+  "../../apps/client/src/battle/battle-renderer.ts",
+  import.meta.url,
+).pathname;
+
 /**
  * The briefing is done loading: "I'm ready" can be pressed, and a Reveal's
  * cards have turned over (it draws itself again until then). Waits as long as
- * the game itself may hold the button, and a little over: 20 s was less than
- * four fighters' art takes on CI's renderer (27 Dec).
+ * the game itself may hold the button: until there is a court, whose pictures
+ * may take PICTURE_TOTAL_MS, and ARENA_WAIT_TOTAL_MAX_MS for the rest
+ * (arena-wait.ts). 20 s was less than four fighters' art takes on CI's
+ * renderer (27 Dec), and 70 s less than chapter 2's whole load (2 Jan 2027).
+ * When it stays shut, the failure says how far the load was.
  */
 export async function briefingReady(page: Page) {
-  await expect(
-    page.locator("#instructions-ready, #raid-instructions"),
-  ).toHaveAttribute("data-ready-state", "ready", {
-    timeout: ARENA_WAIT_TOTAL_MAX_MS + 10_000,
-  });
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async (renderer) => {
+          const button = document.querySelector<HTMLElement>(
+            "#instructions-ready, #raid-instructions",
+          );
+          const state = button?.dataset.readyState ?? "no button";
+          if (state === "ready") return state;
+          const { arenaWait } = await import(/* @vite-ignore */ renderer);
+          const court = document.getElementById("game")?.dataset.ground;
+          return `${state}, court: ${court ?? "none yet"}, ${JSON.stringify(arenaWait)}`;
+        }, `/@fs${RENDERER}`),
+      {
+        message: "the briefing's button opens",
+        timeout: PICTURE_TOTAL_MS + ARENA_WAIT_TOTAL_MAX_MS,
+      },
+    )
+    .toBe("ready");
 }

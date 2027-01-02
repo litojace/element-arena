@@ -1,5 +1,13 @@
 import { FOUNDER_PACK } from "../../../../packages/shared/src/founder-pack";
 import { seal } from "./badge-bodies";
+import {
+  BURNING_FEATHER,
+  LEAPING_FISH,
+  LONE_PEAK,
+  MOON_AND_STAR,
+  STORM_TOWER,
+  WINGED_CROWN,
+} from "./design-icons";
 
 /**
  * Titles with a design of their own: data only, one row each, by English
@@ -22,6 +30,30 @@ const DESIGNS: Readonly<Record<string, TitleDesign>> = {
   [FOUNDER_PACK.title]: {
     paint: ["#f4f6ff", "#bcc6ff", "#8c9bff"],
     icon: seal({ wax: "#5b74f0", light: "#cdd8ff", field: "#3b4fc0" }, HEART),
+  },
+  "Stormbreaker of the Spire": {
+    paint: ["#f2ffff", "#9becff", "#45c4f2"],
+    icon: STORM_TOWER,
+  },
+  "Legendary Grandmaster": {
+    paint: ["#fff4fb", "#ffb9e7", "#f27fce"],
+    icon: WINGED_CROWN,
+  },
+  Cinderplume: {
+    paint: ["#fff4d9", "#ffbf66", "#ff8a3d"],
+    icon: BURNING_FEATHER,
+  },
+  "Master Angler": {
+    paint: ["#f0fff9", "#93f0d7", "#3fd0b1"],
+    icon: LEAPING_FISH,
+  },
+  "Moonlit Wanderer": {
+    paint: ["#ffffff", "#d3e1ff", "#9dbaf5"],
+    icon: MOON_AND_STAR,
+  },
+  "Lone Mountain": {
+    paint: ["#fffaf0", "#efd3a6", "#d2a266"],
+    icon: LONE_PEAK,
   },
 };
 export const titleDesign = (name: string): TitleDesign | undefined =>

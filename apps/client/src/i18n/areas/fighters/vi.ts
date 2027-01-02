@@ -228,7 +228,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.myPets.hint": "Thú cưng của bạn · gia hạn, thay skin, dẫn theo",
   "fighters.new": "Mới",
   "fighters.notForSale": "Không bán",
-  "fighters.deal.off": "Giảm 20% hôm nay",
+  "fighters.deal.off": "Giảm {n}% hôm nay",
   "fighters.deal.ends": "Hết sau {time}",
   "fighters.earn": "Kiếm xu",
   "fighters.earn.pvp": "Thắng người chơi {win} · thua {loss}",

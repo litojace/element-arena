@@ -14,13 +14,15 @@ import {
   rankNamed,
   type Rating,
 } from "../../../packages/shared/src/accounts";
-import { rankBadge } from "./art/rank-badge";
 import { esc } from "./ui/components";
 import { t } from "./i18n";
+import { rankBadge } from "./art/rank-badge";
 
 export interface RankChip {
   /** "Spark II", "Placing 2/5" or "Unranked". */
   text: string;
+  /** The rank its badge shows; unset while there is no rank yet. */
+  rank?: string;
   /** The tier's colour; unset while there is no rank yet. */
   color?: string;
   /** A shield is in hand: the next loss out of the tier is held. */
@@ -58,6 +60,7 @@ export function rankChip(
   }
   return {
     text: r.rank,
+    rank: r.rank,
     color: rankColor(r.rank),
     shield: !!r.shield,
     label: t(r.shield ? "misc.rank.labelShield" : "misc.rank.label", {
@@ -66,9 +69,9 @@ export function rankChip(
   };
 }
 const SHIELD = `<svg class="rank-chip-shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.6v6.1c0 5-3.4 8.4-8 9.8-4.6-1.4-8-4.8-8-9.8V5.6Z" fill="currentColor"/></svg>`;
-/** The chip's inside: the rank's badge, its name, and a shield in hand. */
+/** The chip's inside: the rank's badge, the rank, and a shield in hand. */
 export const rankChipMarkup = (chip: RankChip) =>
-  `${rankBadge(chip.text)}<span>${esc(chip.text)}</span>${chip.shield ? SHIELD : ""}`;
+  `${rankBadge(chip.rank)}<span>${esc(chip.text)}</span>${chip.shield ? SHIELD : ""}`;
 /** A key that changes when the chip must be drawn again. */
 export const rankChipKey = (chip: RankChip | null) =>
   chip ? `${chip.text}|${chip.color ?? ""}|${chip.shield ? 1 : 0}` : "";

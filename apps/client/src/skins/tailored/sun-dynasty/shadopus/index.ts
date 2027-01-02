@@ -70,7 +70,13 @@ const robe = (dir: RedesignView) => (k: Kit) => {
   });
   return (
     worn +
-    sash(k, cloth!, dir, { cloth: BLUE, from: 136, to: 144, tip: GOLD.base })
+    sash(k, cloth!, dir, {
+      cloth: BLUE,
+      from: 136,
+      to: 144,
+      tip: GOLD.base,
+      behind: 0.45,
+    })
   );
 };
 /** Palette and scroll case, crossed on its back; from the front they peek out. */
@@ -169,6 +175,7 @@ const pen = (dir: RedesignView) => {
  * and scroll case on the back.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: [159, 165] },
   headdress: true,
   onShoulders: true,
   dress: ({ dir }) => {

@@ -1,8 +1,9 @@
 /**
- * Ranks and the leaderboard (UI remodel step 6, docs/ui-remodel/PLAN.md).
- * Markup and rules only (no DOM); screens/ranks.ts wires it up.
+ * Ranks, PvP's page and the leaderboard (UI remodel step 6,
+ * docs/ui-remodel/PLAN.md). Markup and rules only (no DOM); the panel round
+ * it is rankings/shell.ts, and screens/ranks.ts wires it up.
  *
- * A panel: your rank card on the left (tier badge, rating, best rating,
+ * Your rank card on the left (tier badge, rating, best rating,
  * progress to the next rank, your shield), and on the right the rank road
  * (docs/rank-road.md: seven tiers of three steps, each tier's reward, where
  * you stand) or the leaderboard, with medals for the top three and your own
@@ -30,6 +31,8 @@ import {
   weekendCup,
   type WeekendCupBoard,
 } from "../../../../packages/shared/src/weekend-cup";
+import { badge } from "./rankings/badges";
+import type { Rankings } from "../../../../packages/shared/src/rankings/api";
 import { serverNow } from "../server-clock";
 import { countdownText } from "../ui/countdown";
 import {
@@ -37,7 +40,6 @@ import {
   button,
   emptyState,
   esc,
-  panel,
   price,
   segmented,
   shardPrice,
@@ -49,6 +51,7 @@ import { titleTag } from "../title-tag";
 import { titleName } from "../cosmetic-names";
 import { titleColorOf } from "../title-colors";
 import { locale, t, t as tr } from "../i18n";
+import { rankBadge, rankWords, tierBadge } from "../art/rank-badge";
 
 /** Dates in the player's language (English as before). */
 const dateLocale = () => locale();
@@ -78,6 +81,9 @@ export interface RanksData {
   /** The Weekend Cup's table: null until loaded (when Cup is picked). */
   cup?: WeekendCupBoard | null;
   cupProblem?: string;
+  /** Your counts and your friends' (GET /api/rankings): null until loaded. */
+  rankings?: Rankings | null;
+  rankingsProblem?: string;
   /**
    * Your name and avatar, for your row (pinned when not in the top 20), and
    * the titles you own: a tier reached once stays ticked on the road.
@@ -94,7 +100,6 @@ export interface RanksData {
 export interface RanksView {
   scope: RanksScope;
 }
-export const ranksView = (): RanksView => ({ scope: "road" });
 
 const num = (n: number) => n.toLocaleString("en-US");
 
@@ -138,9 +143,21 @@ export function rankProgress(r: Rating) {
   };
 }
 
-/** The tier badge: a shield in the rank's colour with a star. */
-const badge = () =>
-  `<svg class="rk-badge" viewBox="0 0 100 110" aria-hidden="true"><path d="M50 4 94 26v38c0 24-20 38-44 44C26 102 6 88 6 64V26Z" fill="color-mix(in srgb, var(--rank) 30%, #121a33)" stroke="var(--rank)" stroke-width="5"/><path d="M50 30 58 46 76 48 63 60 66 78 50 69 34 78 37 60 24 48 42 46Z" fill="var(--rank)"/></svg>`;
+/** Your rank's badge, its step below; before the first rank a gray shield. */
+const shield = (rank?: string) =>
+  `<span class="rk-badge">${pvpBadge(rank, "card", "full")}</span>`;
+/** PvP's picture: a rank's badge, or the crossed swords before the first. */
+export const pvpBadge = (
+  rank: string | undefined,
+  at: string,
+  size: "sign" | "full",
+) =>
+  rankBadge(rank, size) ||
+  badge("pvp", "rare", {
+    id: `${at}-pvp`,
+    color: rankColor(undefined),
+    state: "open",
+  });
 
 function rules() {
   const lines = [
@@ -377,14 +394,14 @@ export function cupPanel(
 /** Your rank card: badge, rating, best, progress, your shield, the rules. */
 export function rankCard(r: Rating | undefined) {
   if (!r)
-    return `<aside class="rk-card" aria-label="${t("players.ranks.yours")}" style="--rank:${rankColor(undefined)}">${badge()}<b class="rk-rank">${t("players.rank.unranked")}</b><p class="ui-note rk-line">${t("players.ranks.unrated")}</p>${rules()}</aside>`;
+    return `<aside class="rk-card" aria-label="${t("players.ranks.yours")}" style="--rank:${rankColor(undefined)}">${shield()}<b class="rk-rank">${t("players.rank.unranked")}</b><p class="ui-note rk-line">${t("players.ranks.unrated")}</p>${rules()}</aside>`;
   const placing = (r.placementLeft ?? 0) > 0;
   const p = rankProgress(r);
   const best =
     r.peak !== undefined && r.peak > r.rating
       ? ` ${t("players.ranks.best", { rating: num(r.peak) })}`
       : "";
-  return `<aside class="rk-card${placing ? " is-placing" : ""}" aria-label="${t("players.ranks.yours")}" style="--rank:${rankColor(r.rank)}">${badge()}<b class="rk-rank">${esc(rankText(r.rank))}</b><span class="rk-rating"><b class="ui-num">${num(r.rating)}</b><small>${t("players.ranks.rating")}</small></span>${bar(p.value, p.max, { label: placing ? t("players.ranks.placementPlayed") : t("players.rank.progress"), color: "var(--rank)", thick: true })}<p class="ui-note rk-line">${esc(p.text)}${esc(best)}</p>${placing ? "" : shieldLine(r)}${rules()}</aside>`;
+  return `<aside class="rk-card${placing ? " is-placing" : ""}" aria-label="${t("players.ranks.yours")}" style="--rank:${rankColor(r.rank)}">${shield(placing ? undefined : r.rank)}<b class="rk-rank">${esc(rankText(r.rank))}</b><span class="rk-rating"><b class="ui-num">${num(r.rating)}</b><small>${t("players.ranks.rating")}</small></span>${bar(p.value, p.max, { label: placing ? t("players.ranks.placementPlayed") : t("players.rank.progress"), color: "var(--rank)", thick: true })}<p class="ui-note rk-line">${esc(p.text)}${esc(best)}</p>${placing ? "" : shieldLine(r)}${rules()}</aside>`;
 }
 
 /** One tier of the road, as the screen draws it. */
@@ -448,7 +465,7 @@ function roadRow(t: RoadTier, tier: number, passed: boolean) {
   const label = t.current
     ? tr("players.ranks.road.labelYou", { tier: t.name, step, rating: from })
     : tr("players.ranks.road.label", { tier: t.name, rating: from });
-  return `<li class="rk-tier-item"><button type="button" class="rk-tier${t.current ? " is-cur" : ""}${t.earned ? " is-earned" : ""}" style="--rank:${t.color}"${t.current ? ' aria-current="true"' : ""} data-rank-tier="${tier}" aria-haspopup="dialog" aria-label="${esc(label)}"><i class="rk-gem" aria-hidden="true"></i><span class="rk-tier-name"><b>${esc(t.name)}</b>${t.current ? tag(tr("players.ranks.you"), "mark") : ""}<span class="sr-only"> ${sr}</span></span><small class="rk-from ui-num" aria-hidden="true">${num(t.from)}</small>${steps(t, tier, passed)}${reward}${state}</button></li>`;
+  return `<li class="rk-tier-item"><button type="button" class="rk-tier${t.current ? " is-cur" : ""}${t.earned ? " is-earned" : ""}" style="--rank:${t.color}"${t.current ? ' aria-current="true"' : ""} data-rank-tier="${tier}" aria-haspopup="dialog" aria-label="${esc(label)}"><span class="rk-gem" aria-hidden="true">${tierBadge(tier)}</span><span class="rk-tier-name"><b>${esc(t.name)}</b>${t.current ? tag(tr("players.ranks.you"), "mark") : ""}<span class="sr-only"> ${sr}</span></span><small class="rk-from ui-num" aria-hidden="true">${num(t.from)}</small>${steps(t, tier, passed)}${reward}${state}</button></li>`;
 }
 /**
  * A rank tier's reward in the large preview (item-preview.ts): its title
@@ -547,13 +564,16 @@ export interface BoardRow {
  * A row's player: their avatar in a ring of their rank's colour. Another
  * player's own picture is a button: a tap reports it (it asks first).
  */
-function rowAvatar(r: BoardRow, color: string) {
+export function rowAvatar(
+  r: Pick<BoardRow, "name" | "avatar" | "me">,
+  color: string,
+) {
   const photo = r.me ? null : photoIdOf(r.avatar);
   return photo
     ? `<button type="button" class="rk-avatar is-reportable" style="--rank:${color}" data-ranks-report-photo="${photo}" data-ranks-report-name="${esc(r.name)}" aria-label="${esc(t("players.ranks.reportPhoto", { name: r.name }))}" title="${t("players.ranks.reportThis")}">${avatarImage(r.avatar)}</button>`
     : `<span class="rk-avatar" style="--rank:${color}" aria-hidden="true">${avatarImage(r.avatar)}</span>`;
 }
-function placeCell(place: number | null) {
+export function placeCell(place: number | null) {
   if (place === null) return `<span class="rk-place ui-num">—</span>`;
   if (place <= 3)
     return `<span class="rk-place"><i class="rk-medal is-${place}" aria-label="#${place}">${place}</i></span>`;
@@ -568,7 +588,7 @@ function wl(wins: number, losses: number) {
 export function boardRow(r: BoardRow, pinned = false) {
   const color = rankColor(r.rankName);
   const sub = r.sub ?? rankText(r.rankName);
-  return `<li class="rk-row${r.me ? " is-me" : ""}${pinned ? " is-pinned" : ""}${r.place !== null && r.place <= 3 ? ` is-top` : ""}"${pinned ? ` aria-label="${t("players.ranks.yourRow")}" style="--rank:${color}"` : ""}>${placeCell(r.place)}${rowAvatar(r, color)}<span class="rk-name"><span class="rk-name-top"><b>${esc(r.name)}</b>${r.me ? tag(t("players.ranks.you"), "mark") : ""}</span><small style="color:${color}">${esc(sub)}</small></span><span class="rk-rating-cell ui-num">${r.rating === null ? "—" : num(r.rating)}</span>${wl(r.wins, r.matches - r.wins)}</li>`;
+  return `<li class="rk-row${r.me ? " is-me" : ""}${pinned ? " is-pinned" : ""}${r.place !== null && r.place <= 3 ? ` is-top` : ""}"${pinned ? ` aria-label="${t("players.ranks.yourRow")}" style="--rank:${color}"` : ""}>${placeCell(r.place)}${rowAvatar(r, color)}<span class="rk-name"><span class="rk-name-top"><b>${esc(r.name)}</b>${r.me ? tag(t("players.ranks.you"), "mark") : ""}</span><small style="color:${color}">${rankWords(r.sub === undefined ? r.rankName : undefined, sub)}</small></span><span class="rk-rating-cell ui-num">${r.rating === null ? "—" : num(r.rating)}</span>${wl(r.wins, r.matches - r.wins)}</li>`;
 }
 
 /** Everyone: the top 20 by rating, the players placing, and you, pinned. */
@@ -656,7 +676,8 @@ function boardMarkup(
   return `<div class="rk-board">${head}<ol class="rk-list" data-ranks-list aria-label="${t("players.ranks.board")}">${list}${o.foot ? `<li class="rk-foot ui-note">${esc(o.foot)}</li>` : ""}</ol><ol class="rk-pin">${boardRow(me, true)}</ol></div>`;
 }
 
-export function ranksMarkup(view: RanksView, d: RanksData) {
+/** PvP's page in the Ranks panel (rankings/shell.ts): its five tabs. */
+export function pvpPage(view: RanksView, d: RanksData) {
   const board = d.board;
   const season =
     board?.season ?? new Date(serverNow()).toISOString().slice(0, 7);
@@ -745,11 +766,9 @@ export function ranksMarkup(view: RanksView, d: RanksData) {
           )
         : emptyState(t("players.ranks.friendsLoading"), t("players.moment"));
   }
-  return panel({
+  return {
     kicker,
-    title: t("players.ranks"),
     tools: seg,
     body: `${side}<div class="rk-main" data-ranks-main>${main}</div>`,
-    attrs: { "data-ranks": true },
-  }).replace('class="ui-panel"', 'class="ui-panel ranks-panel"');
+  };
 }

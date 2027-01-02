@@ -164,6 +164,11 @@
   letter-spacing: 0;
 }
 
+/* A title parted in two (titles/lines.ts) whose place has room for one: the
+   break is a space again. */
+:root[data-ui="poster"] .title-tag.is-one-line {
+  white-space: nowrap;
+}
 /* The size of the line it sits in: the Profile's card, a tile's name. */
 :root[data-ui="poster"] .title-tag.is-fit {
   font-size: inherit;

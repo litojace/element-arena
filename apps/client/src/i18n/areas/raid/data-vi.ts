@@ -652,13 +652,13 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.twin-spark.goal":
     "Kỳ tích: hạ cả hai đứa cách nhau không quá 2 giây",
   "raid.reward.flashpoint": "Điểm Bùng Nổ",
-  "raid.reward.lone-conductor": "Cột Thu Lôi Cô Độc",
+  "raid.reward.lone-conductor": "Thu Lôi Cô Độc",
   "raid.reward.perfect-pair": "Cặp Đôi Hoàn Hảo",
   "raid.reward.perfect-pair.goal":
     "Triệt tiêu 40 dấu phân cực bằng dấu ngược (thắng hay thua đều tính)",
   "raid.reward.skyfeller": "Kẻ Hạ Trời",
   "raid.reward.ember-colors": "Sinh Từ Tàn Lửa",
-  "raid.reward.cinderplume": "Lông Vũ Tro Than",
+  "raid.reward.cinderplume": "Lông Vũ Tro",
   "raid.reward.firefall": "Màn ra sân Lửa Rơi",
   "raid.reward.firefall.description":
     "Xuất hiện giữa cơn mưa lông vũ phát sáng",
@@ -679,7 +679,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.torchbearer.goal": "Thắp 60 lư lửa (thắng hay thua đều tính)",
   "raid.reward.prismbreaker": "Kẻ Phá Lăng Kính",
   "raid.reward.dawn-colors": "Kẻ Đuổi Bình Minh",
-  "raid.reward.prismatic-skin": "Trái Tim Lăng Kính",
+  "raid.reward.prismatic-skin": "Tim Lăng Kính",
   "raid.reward.sunburst": "Màn ra sân Nắng Bừng",
   "raid.reward.sunburst.description":
     "Lăng kính biến tia nắng thành cầu vồng dưới chân bạn",
@@ -695,7 +695,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.rainbow-fan.goal":
     "Kỳ tích: trong một trận, ba lần phá khiên trong vòng 8 giây từ lúc tia nắng chiếu xuống",
   "raid.reward.sunbeam-sprint": "Nước Rút Tia Nắng",
-  "raid.reward.lone-sun": "Mặt Trời Cô Độc",
+  "raid.reward.lone-sun": "Nắng Cô Độc",
   "raid.reward.lightkeeper": "Người Giữ Sáng",
   "raid.reward.lightkeeper.goal":
     "Chuyền sáng 80 lần (thắng hay thua đều tính)",
@@ -705,7 +705,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.mountainborn": "Màn ra sân Con Của Núi",
   "raid.reward.mountainborn.description":
     "Bàn tay đá khổng lồ trồi lên vẫy chào mỗi hiệp",
-  "raid.reward.mountain-conqueror": "Kẻ Chinh Phục Núi",
+  "raid.reward.mountain-conqueror": "Chinh Phục Núi",
   "raid.reward.conqueror": "Khung Chinh Phục",
   "raid.reward.conqueror.description":
     "Khung avatar đá chạm khắc với lõi phát sáng",
@@ -718,8 +718,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.rockslide-flex.goal":
     "Kỳ tích: mọi cú húc trong trận đều trúng cột (3+ cú)",
   "raid.reward.avalanche": "Lở Đá",
-  "raid.reward.lone-mountain": "Ngọn Núi Cô Độc",
-  "raid.reward.gilded-cragbreaker": "Kẻ Phá Núi Hoàng Kim",
+  "raid.reward.lone-mountain": "Núi Cô Độc",
+  "raid.reward.gilded-cragbreaker": "Phá Núi Vàng",
   "raid.reward.gilded-cragbreaker.goal": "Hạ một Cragmuff Hoàng Kim hiếm",
   "raid.reward.pillar-breaker": "Kẻ Phá Cột",
   "raid.reward.pillar-breaker.goal":
@@ -729,10 +729,10 @@ const lines: Lines<typeof raidData> = {
     "Giúp hồi sinh đồng đội 20 lần (thắng hay thua đều tính)",
   "raid.reward.tidebreaker": "Kẻ Phá Sóng",
   "raid.reward.seafoam": "Kẻ Lướt Bọt Biển",
-  "raid.reward.pearlscale": "Thợ Lặn Vảy Ngọc",
+  "raid.reward.pearlscale": "Thợ Lặn Ngọc",
   "raid.reward.riptide": "Màn ra sân Sóng Dữ",
   "raid.reward.riptide.description": "Vọt lên từ làn nước bắn tung mỗi hiệp",
-  "raid.reward.leviathans-bane": "Khắc Tinh Thủy Quái",
+  "raid.reward.leviathans-bane": "Kẻ Trị Thủy Quái",
   "raid.reward.reef": "Khung Rạn San Hô",
   "raid.reward.reef.description": "Khung avatar san hô có viên ngọc trai",
   "raid.reward.tidal-aura": "Hào quang Thủy Triều",
@@ -744,13 +744,13 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.splashdown.goal":
     "Kỳ tích: cho Crabalot mắc cạn 4 lần trong một trận",
   "raid.reward.flash-flood": "Lũ Quét",
-  "raid.reward.lone-current": "Dòng Chảy Cô Độc",
+  "raid.reward.lone-current": "Hải Lưu Cô Độc",
   "raid.reward.shipwright": "Thợ Đóng Tàu",
   "raid.reward.shipwright.goal":
     "Cho Crabalot mắc cạn 30 lần (thắng hay thua đều tính)",
-  "raid.reward.lightbringer": "Người Mang Ánh Sáng",
+  "raid.reward.lightbringer": "Kẻ Mang Ánh Sáng",
   "raid.reward.dusk-colors": "Kẻ Dạo Hoàng Hôn",
-  "raid.reward.moonlit-skin": "Lữ Khách Ánh Trăng",
+  "raid.reward.moonlit-skin": "Lữ Khách Trăng",
   "raid.reward.shadowstep": "Màn ra sân Bước Bóng",
   "raid.reward.shadowstep.description": "Trồi lên từ vũng bóng tối mỗi hiệp",
   "raid.reward.nights-end": "Đêm Tàn",
@@ -766,19 +766,19 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.crescent-bow.goal":
     "Kỳ tích: cả trận không ai đánh trúng bản sao",
   "raid.reward.moonrunner": "Kẻ Chạy Trăng",
-  "raid.reward.lone-lantern": "Đèn Lồng Cô Độc",
+  "raid.reward.lone-lantern": "Đèn Cô Độc",
   "raid.reward.lamplighter-title": "Người Thắp Đèn",
   "raid.reward.lamplighter-title.goal":
     "Thắp lại 50 đèn lồng (thắng hay thua đều tính)",
   "raid.reward.boss-hunter": "Thợ Săn Boss",
   "raid.reward.boss-hunter.goal": "Hạ 100 lần, cộng mọi boss",
-  "raid.reward.dreamwaker": "Kẻ Đánh Thức Giấc Mơ",
+  "raid.reward.dreamwaker": "Kẻ Lay Giấc Mơ",
   "raid.reward.twilight-colors": "Ngủ Gật Chạng Vạng",
   "raid.reward.starlit-skin": "Kẻ Mơ Dưới Sao",
   "raid.reward.dreamdrift": "Màn ra sân Mộng Trôi",
   "raid.reward.dreamdrift.description":
     "Xuất hiện trên đám mây bong bóng mơ lấp lánh",
-  "raid.reward.lucid-legend": "Huyền Thoại Tỉnh Mộng",
+  "raid.reward.lucid-legend": "Trùm Tỉnh Mộng",
   "raid.reward.moonglass": "Khung Kính Trăng",
   "raid.reward.moonglass.description":
     "Khung oải hương trong như kính với trăng khuyết bạc",
@@ -791,7 +791,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.sweet-dreams.goal":
     "Kỳ tích: giải một giấc mơ và hạ boss mà không sai rune hay hết giờ",
   "raid.reward.daydream-dash": "Nước Rút Mơ Màng",
-  "raid.reward.lone-dreamer": "Người Mơ Cô Độc",
+  "raid.reward.lone-dreamer": "Kẻ Mơ Cô Độc",
   "raid.reward.dream-weaver": "Thợ Dệt Giấc Mơ",
   "raid.reward.dream-weaver.goal":
     "Bước đúng 60 rune (thắng hay thua đều tính)",
