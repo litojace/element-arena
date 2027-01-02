@@ -11,12 +11,12 @@ const HAT: Record<RedesignView, IronHatFit> = {
   down: {
     crown: { y: 49, left: 69, right: 131, bow: 4.2 },
     rim: { y: 72, left: 41, right: 159, bow: 7.4 },
-    star: 0,
+    star: "facing",
   },
   left: {
     crown: { y: 48.6, left: 70, right: 129, bow: 4 },
     rim: { y: 72, left: 42, right: 153, bow: 6.4 },
-    star: -0.5,
+    star: "edge-on",
   },
   up: {
     crown: { y: 49, left: 69, right: 131, bow: 4.2 },

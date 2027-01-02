@@ -1,3 +1,4 @@
+import { bandFrontEnd, edgeOn } from "../../props/edge-on";
 import {
   dot,
   flat,
@@ -73,19 +74,27 @@ const BAND: TiltedRing = {
 /** A fighter's brow band, one small crystal set in it. */
 const browBand = (k: Kit, dir: RedesignView) =>
   headband(k, dir, BAND, NAVY, (run) => line(run(0.86), SASH.base, 1.6)) +
-  standingRound(
-    dir,
-    BAND,
-    dir === "up"
-      ? []
-      : [
-          {
-            art: group(shard(k, 5.4, 14, GLASS, 1.8), "translate(0 5)"),
-            u: dir === "left" ? -0.6 : 0,
-          },
-        ],
-    0,
-  );
+  (dir === "left"
+    ? edgeOn(bandFrontEnd(BAND), {
+        shape: "M-5.4 1Q-4 -6 0 -9Q4 -6 5.4 1Q3 5 0 5Q-3 5 -5.4 1Z",
+        wall: NAVY.deep,
+        face: group(shard(k, 5.4, 14, GLASS, 1.8), "translate(0 5)"),
+        deep: 1.4,
+        wide: 0.6,
+      })
+    : standingRound(
+        dir,
+        BAND,
+        dir === "up"
+          ? []
+          : [
+              {
+                art: group(shard(k, 5.4, 14, GLASS, 1.8), "translate(0 5)"),
+                u: 0,
+              },
+            ],
+        0,
+      ));
 
 /**
  * Auralynx "Prism Fist": a fighter in a navy wrap jacket and a rose sash,

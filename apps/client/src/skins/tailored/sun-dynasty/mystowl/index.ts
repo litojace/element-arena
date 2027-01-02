@@ -1,9 +1,10 @@
+import { edgeOn } from "../../props/edge-on";
 import { flat, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { lit } from "../../glow";
 import type { TailoredCostume } from "../../types";
 import { wingCaps } from "../../wing-caps";
-import { crescent } from "../crescent";
+import { CRESCENT, crescent } from "../crescent";
 import { GILT, GOLD } from "../metal";
 import { starPath } from "../star";
 import { tallCap } from "../tall-cap";
@@ -29,7 +30,7 @@ const SKY: Record<RedesignView, readonly (readonly [Pt, number])[]> = {
     [[109, 43], 3.4],
     [[134, 56], 3.2],
     [[108, 59], 2.8],
-    [[70, 57], 2.4],
+    [[87, 49], 2.4],
   ],
   up: [
     [[81, 31], 3.2],
@@ -41,12 +42,26 @@ const SKY: Record<RedesignView, readonly (readonly [Pt, number])[]> = {
     [[100, 68], 3],
   ],
 };
-const MOON: Partial<Record<RedesignView, readonly [Pt, number]>> = {
-  down: [[100, 43], 0.95],
-  left: [[82, 48], 0.76],
-};
-const moon = ([[x, y], across]: readonly [Pt, number]) =>
-  `<g transform="translate(${x} ${y}) scale(${across} 1)">${lit(crescent(INK, { lit: "#fff3c4", base: GOLD.base }), STARLIGHT, "pulse")}</g>`;
+const MOON = lit(
+  crescent(INK, { lit: "#fff3c4", base: GOLD.base }),
+  STARLIGHT,
+  "pulse",
+);
+const moon = (dir: RedesignView) =>
+  dir === "up"
+    ? ""
+    : dir === "left"
+      ? edgeOn(
+          { at: [66.4, 48], turn: 30 },
+          {
+            shape: CRESCENT,
+            wall: GOLD.deep,
+            face: MOON,
+            deep: 2.2,
+            wide: 0.5,
+          },
+        )
+      : `<g transform="translate(100 43) scale(0.95 1)">${MOON}</g>`;
 /**
  * Mystowl "Royal Astronomer": it reads the hours of the night by the stars, in
  * a night-blue robe and a tall cap with the young moon, a plumb line at the
@@ -56,7 +71,6 @@ export const MYSTOWL: TailoredCostume = {
   onShoulders: true,
   headdress: true,
   dress: ({ dir }) => {
-    const at = MOON[dir];
     return {
       wings: { over: wingCaps(dir, SLEEVES) },
       ...collared(dir, robe(dir), COLLAR),
@@ -78,7 +92,7 @@ export const MYSTOWL: TailoredCostume = {
                       ),
                 )
                 .join(""),
-          }) + (at ? moon(at) : ""),
+          }) + moon(dir),
       },
     };
   },

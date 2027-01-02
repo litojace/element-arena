@@ -267,7 +267,7 @@ const lines: Lines<typeof welcome> = {
     "돌 블록은 탄을 막아요. 내 것도 상대 것도요. 블록을 끼고 싸워요.",
   "welcome.help.orbs.title": "오브 줍기",
   "welcome.help.orbs.text":
-    "오브는 아레나 위쪽과 아래쪽에 나와요. 초록은 체력 {heal}% 회복, 금색은 궁극기 충전 {energy}.",
+    "오브는 아레나 위쪽과 아래쪽에 나와요. 초록은 체력 {heal}% 회복, 금색은 궁극기 충전 {energy}. 1v1에선 한 번에 하나만, 2v2와 개인전에선 자리마다 하나씩 나와요.",
   "welcome.help.ring.title": "링 안에 있기",
   "welcome.help.ring.text":
     "라운드 마지막 {seconds}초에는 안전 구역이 가운데로 줄어요. 밖에 있으면 체력이 깎여요.",

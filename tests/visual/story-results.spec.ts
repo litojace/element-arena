@@ -26,6 +26,7 @@ import {
   pushUntilBattle,
   settle,
   snap,
+  resultsTakePresses,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { resultsProblems } from "./results-check";
@@ -235,6 +236,7 @@ test("no toast lies on a stage's results", async ({ browser }, info) => {
   expect(await page.evaluate(() => (window as any).__saidOverSheet)).toEqual(
     [],
   );
+  await resultsTakePresses(page);
   await page.locator("#story-continue").click();
   const toast = page.locator("#toast");
   await expect(toast).toHaveClass(/\bshow\b/);
@@ -446,6 +448,7 @@ test("Play again asks for the same stage, after leaving its room", async ({
       before?.(ev, data);
     };
   });
+  await resultsTakePresses(page);
   await page.locator("#story-again").click();
   await expect
     .poll(() =>

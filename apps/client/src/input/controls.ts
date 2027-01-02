@@ -23,6 +23,7 @@ import { firstPad, PAD_LABELS, type PadAction, readPad } from "../gamepad";
 import { t } from "../i18n";
 import { showSettings } from "../settings/settings";
 import { TargetLock } from "../target-lock";
+import { holding } from "../training/clock";
 import type { InputDeps as Deps } from "../main";
 
 /*
@@ -161,7 +162,9 @@ export function releaseAction(
   }
 }
 export const matchKeys = () =>
-  state?.phase === "playing" && !$<HTMLDialogElement>("dialog").open;
+  state?.phase === "playing" &&
+  !$<HTMLDialogElement>("dialog").open &&
+  !holding("ask");
 // Raid team signals on Z / X / C (when those keys aren't bound to anything).
 export const PING_KEYS: Record<string, "stack" | "revive" | "bait"> = {
   KeyZ: "stack",
@@ -213,6 +216,8 @@ export function pollPad() {
   padHeld = frame.held;
   if (frame.active) setUsingPad(true);
   for (const action of frame.pressed) {
+    // The training's skip question has the controller (training/skip.ts).
+    if (holding("ask")) continue;
     if (action === "menu") {
       const open = $<HTMLDialogElement>("dialog");
       if (open.open) $("close-dialog")?.click();
