@@ -47,8 +47,10 @@ export async function pictureProblems(page: Page): Promise<string[]> {
       );
       return [...panels].flatMap((panel, i) => {
         const out: string[] = [];
+        // (The live cast's own is another thing, and moving water is drawn
+        // moment by moment: there is none before its wave comes.)
         for (const canvas of panel.querySelectorAll("canvas"))
-          if (!canvas.closest(".sc-live") && !shows(canvas))
+          if (!canvas.matches(".sc-live, .sc-water-art") && !shows(canvas))
             out.push(
               `panel ${i}: nothing on ${canvas.dataset.who ?? canvas.dataset.picture ?? ""} .${canvas.className}`,
             );
