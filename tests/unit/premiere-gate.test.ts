@@ -57,6 +57,7 @@ vi.mock("../../apps/client/src/story/my-story", () => ({
   onStoryVisit: () => {},
 }));
 vi.mock("../../apps/client/src/story/story-ahead", () => ({
+  TOO_LONG_MS: 1_000,
   storyAtHand: () => game.atHand,
   onStoryAtHand: (told: () => void) => (game.cameIn = told),
 }));

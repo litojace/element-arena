@@ -55,6 +55,15 @@ export function waterMap(water: WaterName): WaterMap {
   return map;
 }
 
+/** The waters `page` plays, once each. */
+const watersOf = (page: ComicPage) =>
+  new Set(page.panels.flatMap(({ waters = [] }) => waters.map(({ of }) => of)));
+/** The files of the waters those pages play, to download ahead. */
+export const waterFiles = (pages: readonly ComicPage[]) =>
+  [...new Set(pages.flatMap((page) => [...watersOf(page)]))].map(
+    (water) => URLS[`${fileOf(water)}.webp`],
+  );
+
 async function load(water: WaterName): Promise<WaterSheet> {
   const map = waterMap(water);
   const answer = await fetch(URLS[`${fileOf(water)}.webp`]);
@@ -71,10 +80,7 @@ export async function loadWater(
   held: Map<WaterName, WaterSheet>,
   inTurn: Pace["fetch"],
 ): Promise<void> {
-  const wanted = new Set(
-    page.panels.flatMap(({ waters = [] }) => waters.map(({ of }) => of)),
-  );
-  for (const water of wanted) {
+  for (const water of watersOf(page)) {
     if (held.has(water)) continue;
     try {
       held.set(water, await inTurn(() => load(water)));

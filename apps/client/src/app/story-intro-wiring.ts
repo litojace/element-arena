@@ -11,12 +11,13 @@ import { openStoryFromLobby } from "../lobby/menu";
 import { noteStoryVisit, premiereDue } from "../story/intro/my-moment";
 import type { ComicAudio } from "../story/comic/comic-sounds";
 import { onMyStory, onStoryVisit } from "../story/my-story";
-import { onStoryAtHand, storyAtHand } from "../story/story-ahead";
-import { storyLeft } from "../story/story-in-front";
+import { onStoryAtHand, storyAtHand, TOO_LONG_MS } from "../story/story-ahead";
+import { firstOnTheLine, storyLeft } from "../story/story-in-front";
 import { lobbyJustFree, watchLobbyMoment } from "./lobby-moment";
 import { taughtThisVisit } from "./lobby-visit";
 import { clearPlainToast } from "./toast";
 
+const noop = () => {};
 let audio: ComicAudio | undefined;
 export function bindStoryIntro(deps: { audio: ComicAudio }) {
   audio = deps.audio;
@@ -64,7 +65,10 @@ export function maybeShowPremiere() {
 
 async function playPremiere() {
   const { makePremiere } = await import("../story/premiere/premiere");
-  const film = await makePremiere(audio);
+  const making = makePremiere(audio);
+  // (What is left of it, its song above all, comes before a duel's.)
+  void firstOnTheLine(() => making.then(noop, noop), TOO_LONG_MS);
+  const film = await making;
   const due = premiereDue();
   // Kept before it shows: what can't be remembered would come every time.
   if (!due || !lobbyJustFree() || !film.fits() || !due.begins()) {

@@ -23,6 +23,9 @@ const asked = vi.hoisted(() => ({
   loadStoryScreens: vi.fn(),
 }));
 vi.mock("../../apps/client/src/story/load-screens", () => asked);
+vi.mock("../../apps/client/src/story/premiere/premiere", () => ({
+  premierePictures: () => ["film"],
+}));
 vi.mock("../../apps/client/src/story/world/story-entry", () => ({
   storyShown: () => true,
   storyLockedAt: (level: number) => level < 2,
@@ -38,6 +41,7 @@ import {
   storyAtHand,
   TOO_LONG_MS,
 } from "../../apps/client/src/story/story-ahead";
+import { storyOutOfTheWay } from "../../apps/client/src/story/story-in-front";
 
 const STATE: StoryState = {
   content: 1,
@@ -51,6 +55,7 @@ const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 
 beforeEach(() => {
   vi.useFakeTimers();
+  vi.stubGlobal("document", { querySelector: () => null });
   Object.assign(hub, { level: 2, filmDue: false, saves: false });
   asked.pictures = [];
   asked.loadStoryScreens.mockReset().mockResolvedValue({
@@ -64,6 +69,7 @@ beforeEach(() => {
 afterEach(() => {
   storyAhead(false);
   forgetMyStory();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -120,17 +126,64 @@ describe("the story's pictures, from the Lobby", () => {
     setMyStory(STATE);
     await wait(0);
     expect(storyAtHand()).toBe(false);
-    for (const _ of ["a", "b"]) {
+    for (const _ of ["a", "b", "c"]) {
       arrive();
       await wait(0);
     }
     expect([storyAtHand(), told]).toEqual([false, 0]);
+    expect(asked.pictures).toEqual(["a", "b", "c", "film"]);
     arrive();
     await wait(0);
     expect([storyAtHand(), told]).toEqual([true, 1]);
     // Another account: its own.
     forgetMyStory();
     expect(storyAtHand()).toBe(false);
+  });
+
+  /** A download nobody waits for (a duel's song, a court, the raids). */
+  const another = () => {
+    const begun = vi.fn();
+    void storyOutOfTheWay().then(begun);
+    return begun;
+  };
+  it("have the line to themselves while the film waits for them", async () => {
+    hub.filmDue = true;
+    setMyStory(STATE);
+    storyAhead(true);
+    const begun = another();
+    await wait(60_000);
+    expect(begun).not.toHaveBeenCalled();
+    for (const _ of ["a", "b", "c", "film"]) {
+      arrive();
+      await wait(0);
+    }
+    await wait(1_000);
+    expect(begun).toHaveBeenCalledOnce();
+  });
+  it("but not once the player is off to a match, nor for ever", async () => {
+    hub.filmDue = true;
+    setMyStory(STATE);
+    storyAhead(true);
+    const match = another();
+    storyAhead(false);
+    arrive();
+    await wait(1_000);
+    expect(match).toHaveBeenCalledOnce();
+    storyAhead(true);
+    const late = another();
+    await wait(TOO_LONG_MS - 1_000);
+    expect(late).not.toHaveBeenCalled();
+    await wait(2_000);
+    expect(late).toHaveBeenCalledOnce();
+  });
+  it("and leave it to the others when no film waits", async () => {
+    setMyStory(STATE);
+    storyAhead(true);
+    await wait(STORY_AHEAD_MS);
+    const begun = another();
+    await wait(0);
+    expect(asked.pictures).toEqual(["a"]);
+    expect(begun).toHaveBeenCalledOnce();
   });
 
   it("are waited for no longer than so long, nor by who saves data", async () => {

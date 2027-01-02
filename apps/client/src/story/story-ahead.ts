@@ -9,6 +9,7 @@ import { levelNow } from "../lobby/hub";
 import { savesData } from "../net/save-data";
 import { premiereDue } from "./intro/my-moment";
 import { loadStoryScreens } from "./load-screens";
+import { firstOnTheLine } from "./story-in-front";
 import { myStory, onMyStory } from "./my-story";
 import { storyLockedAt, storyShown } from "./world/story-entry";
 
@@ -55,16 +56,29 @@ async function download() {
     askedAt = undefined;
   }
   if (!wanted() || !myStory()) return;
-  // (Its film waits for them: at once then.)
-  if (!premiereDue())
-    await new Promise((done) => setTimeout(done, STORY_AHEAD_MS));
-  if (!wanted()) return;
+  // Its film waits for them: at once then, and before what nobody waits for
+  // (on 1.6 Mbps it came 198 s after the Lobby, behind a duel's song, the
+  // Plaza and the raids: 2 Jan 2027).
+  if (premiereDue())
+    return firstOnTheLine(() => fetchFirst(wanted), TOO_LONG_MS);
+  await new Promise((done) => setTimeout(done, STORY_AHEAD_MS));
+  if (wanted()) await fetchFirst(wanted);
+}
+
+async function fetchFirst(wanted: () => boolean) {
   askedAt ??= performance.now();
   try {
     const { firstPictures, downloadPicture } = await loadStoryScreens();
     const story = myStory();
     if (!story) return;
-    for (const picture of firstPictures(story)) {
+    const pictures = firstPictures(story);
+    // (The film's own are 3 MB and more: fetched only as it is made, it
+    // missed the moment it may come, and waited for the next.)
+    if (premiereDue())
+      pictures.push(
+        ...(await import("./premiere/premiere")).premierePictures(),
+      );
+    for (const picture of pictures) {
       if (!wanted()) return;
       await downloadPicture(picture);
     }
