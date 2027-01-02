@@ -98,8 +98,9 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
    47, 49, 55 to 57 and 63. In 7, 12, 51, 52, 54, 58, 59 and 64 nothing of it
    shows: they keep their approved takes. Besides what was asked, the
    feet's shadows reach a little toward the tail, by the rule of 1 January for
-   every shot filmed anew. The new scenes are in the vault's `again/` until the
-   owner's yes to the film.
+   every shot filmed anew. Locked (the owner's yes to the whole film, 1 January,
+   7:05 PM PT). The film and scenes before are kept in the vault:
+   `film/do-not-open-ep02-the-wrong-door-before-goggles.mp4`, `before-goggles/`.
    Next time, draw one picture of each such shot first and compare: a name in
    the code is not yet somebody in the picture.
 
@@ -180,8 +181,8 @@ The rules, and where the engine keeps them (paths under
 | A box in the air has the shadow it has when it stands | `cast/box-alone.ts`, `cast/box-foot.ts`                       |
 | On a floor seen from above the far foot is the higher | `engine/feet-apart.ts`, `film/check-feet.mts` (not by itself) |
 
-All twelve scenes are locked (1 January 2027; 1, 2 and 5 at 1:27 AM PT, 1 with
-today's ears). The film is joined from them: `film/do-not-open-ep02-the-wrong-door.mp4` in the vault.
+All twelve scenes are locked (1 January 2027; all but 11 anew in the evening,
+with the goggles and the oven). The film is joined from them: `film/do-not-open-ep02-the-wrong-door.mp4` in the vault.
 Its sound comes from `sound/with-library.mts`, which has the approved music;
 `render-sound.mts` alone makes the old draft's.
 `check-vault.mts <vault> <vault>/again` tells whether each video has as many
