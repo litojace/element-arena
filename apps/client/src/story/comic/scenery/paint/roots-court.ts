@@ -1,7 +1,7 @@
 /**
  * The ground under the Coliseum the finale's last three stages are fought on
  * (docs/story/finale.md: "the same floor"), painted whole by
- * scripts/story-paint: the Roots' hall (roots.ts) looked down on. Trodden
+ * scripts/story-paint: the Roots' hall looked down on. Trodden
  * earth, the paving of the Coliseum's first floor worn through it, and the
  * hall's roots all round for a wall.
  *

@@ -1,11 +1,8 @@
 /**
- * The end of Pangrove's tunnel (the finale, docs/story/finale.md section 2):
- * a low round room dug in the earth, its roof an arch of clods and stones,
- * the heap of fresh earth under the hole they came down by, and the moss
- * where two old Echoes sit. Its floor and its back wall are the hall's
- * (roots-hall.ts), and so is its light.
+ * What is heaped and grown on the Roots' floor (the finale, docs/story/finale.md
+ * section 2): fresh earth dug out of a wall, and beds and cushions of moss. In
+ * the hall's light (roots-light.ts).
  */
-import { FRAME } from "../vale-frame";
 import { HALL } from "../roots-frame";
 import { ROOTS } from "./roots-palette";
 import { lit } from "./roots-light";
@@ -22,56 +19,6 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-
-const { w: W, h: H } = FRAME;
-
-/** Where the roof's near edge hangs: an arch, low at the sides. */
-export const roofEdge = (x: number) => {
-  const across = Math.abs(x - W * 0.52) / (W / 2);
-  return (
-    H * (0.2 + 0.3 * Math.min(1, across) ** 2.6) +
-    (fbm(x / 60, 3, 91, 3) - 0.5) * 34
-  );
-};
-
-/** The roof: earth over our heads, darker the nearer it comes. */
-export function vault(c: Ctx) {
-  const edge = () => {
-    c.beginPath();
-    c.moveTo(0, 0);
-    for (let x = 0; x <= W; x += 10) c.lineTo(x, roofEdge(x));
-    c.lineTo(W, 0);
-    c.closePath();
-  };
-  edge();
-  grain(c, { x: 0, y: 0, w: W, h: H * 0.56 }, 2, (x, y) => {
-    const up = clamp01((roofEdge(x) - y) / 190);
-    const beds = fbm(x / 300, y / 46 + fbm(x / 170, y / 90, 93, 3) * 2, 95, 4);
-    const clods = fbm(x / 30, y / 24, 97, 4) - 0.5;
-    const k = (beds - 0.5) * 1.3 + clods * 1.1 - up * 0.55 + 0.05;
-    const col = lit(
-      ROOTS.earth,
-      ROOTS.earthLit,
-      ROOTS.earthDeep,
-      Math.max(-1, Math.min(1, k)),
-      x,
-      y,
-    );
-    return mix(col, ROOTS.earthDeep, up * 0.62);
-  });
-  edge();
-  ink(c, 2.4, 0.7);
-  // The dark it hangs in front of.
-  c.save();
-  c.beginPath();
-  c.moveTo(0, H);
-  for (let x = 0; x <= W; x += 10) c.lineTo(x, roofEdge(x) + 1);
-  c.lineTo(W, H);
-  c.clip();
-  for (let x = -60; x <= W + 60; x += 90)
-    bloom(c, x, roofEdge(x) - 6, 150, 74, ROOTS.earthDeep, 0.5);
-  c.restore();
-}
 
 /** Loose earth they brought down with them: a heap, its foot at (x, y). */
 export function freshHeap(c: Ctx, x: number, y: number, w: number, h: number) {
