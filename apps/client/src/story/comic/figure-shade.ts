@@ -54,6 +54,8 @@ export interface Stand {
   onWide?: number;
   /** That top is as deep as a floor, not a narrow strip. */
   onDeep?: boolean;
+  /** That top's back edge, in percent of the panel: no shadow lies past it. */
+  onBack?: number;
   /** It sits: its body is on the ground, whichever foot hangs lower. */
   sits: boolean;
 }
@@ -67,6 +69,7 @@ export const standOf = (a: ComicActor, share: number): Stand => ({
   up: !!a.on && !a.floats,
   onWide: a.onWide,
   onDeep: a.onDeep,
+  onBack: a.onBack,
   sits: a.pose === "sit",
 });
 
@@ -135,6 +138,14 @@ function cutAlong(
   };
   const edge = [...side(right, "999%"), ...side(left, "-999%").reverse()];
   return `polygon(${edge.join(", ")})`;
+}
+
+/** The box of a shadow up on a thing, cut at the back edge of that thing's top:
+ *  past it the dark lay on the ground far behind. */
+function cutAtBack({ spot, onBack }: Stand, below: number, high: number) {
+  if (onBack === undefined) return undefined;
+  const behind = (onBack - spot.bottom) / spot.height / high;
+  return `inset(${percent(Math.max(0, 1 - below - behind))} 0 0)`;
 }
 
 /** What the shadow lies under, in rig units: its middle, and how far what
@@ -234,10 +245,9 @@ export function shadeStyle(
   /** Its box's middle from the figure's. */
   const at = aside + (right - left) / 2;
   // (What it is up on has ends of its own: ComicActor.onWide.)
-  const cut =
-    groundEnds && !stand.up
-      ? cutAlong(groundEnds, stand, floor, { at, wide, high })
-      : undefined;
+  const cut = stand.up
+    ? cutAtBack(stand, below, high)
+    : groundEnds && cutAlong(groundEnds, stand, floor, { at, wide, high });
   return {
     left: `${spot.x}%`,
     bottom: `${floor}%`,
