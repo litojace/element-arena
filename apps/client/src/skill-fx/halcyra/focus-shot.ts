@@ -179,7 +179,10 @@ const beam: MoveFx["beam"] = (scene, a, x, y, tx, ty, color, shot) => {
           falls = Math.min(LIFT + FEET - 3, 26 * age + 260 * age * age),
           p = at(d, (own - 0.5) * 60 * age);
         shard(
-          fx.stand(p.y + LIFT + FEET - 8),
+          fx.stand(p.y + LIFT + FEET - 8, {
+            x: p.x,
+            up: LIFT + FEET - 8 - falls,
+          }),
           { x: p.x, y: p.y + falls },
           angle + (own - 0.5) * 9 * age,
           Math.min(42, ((tip - start) / pieces) * 0.8) * (1 - 0.3 * k),
@@ -191,7 +194,7 @@ const beam: MoveFx["beam"] = (scene, a, x, y, tx, ty, color, shot) => {
       }
     // Splinters thrown on past whoever it hit.
     chips(
-      (footY) => fx.stand(footY),
+      (footY, aloft) => fx.stand(footY, aloft),
       { x: tx + cos * 24, y: ty + 6 + sin * 24 },
       12,
       Math.round((fx.lavish ? 5 : 3) + 4 * far),

@@ -201,10 +201,21 @@ function lip(
 const stillTime = (fx: Fx, time: number) => (fx.reduced ? 0 : time);
 /** How much of it is out of the floor as it is let go. */
 const HALF_OUT = 0.42;
+/**
+ * Where the wraith of whoever is at `at` is drawn, laid at `depth`: it hangs in
+ * the air behind them, over a block that is there.
+ */
+function hauntedStand(fx: Fx, at: Pt, depth: number) {
+  const ground = at.y - 17;
+  return fx.from(
+    () => ({ x: at.x, y: ground }),
+    () => fx.stand(depth, { x: at.x, up: 0, ground }),
+  );
+}
 /** It comes up behind Duskveil, `up` 0 to 1 of the way to there. */
 const climbing = (fx: Fx, at: Pt, up: number, time: number, alpha: number) =>
   wraithFigure(
-    fx.stand(at.y - 17),
+    hauntedStand(fx, at, at.y - 17),
     pose(at, up * HALF_OUT, { x: 0, y: 0 }, 1, time, 0),
     [at, at],
     up,
@@ -369,7 +380,10 @@ function zone(g: G, z: Zone, progress: number, now: number) {
   });
   // Its light comes on once the hood has climbed clear of Duskveil's head.
   const clear = smoothstep(0.65, 1, up);
-  hoodLight(fx, rear, p, { ...bow, light: bow.light * clear });
+  fx.from(
+    () => ({ x: z.x, y: rear }),
+    () => hoodLight(fx, rear, p, { ...bow, light: bow.light * clear }),
+  );
   if (fx.lavish)
     fx.trail(`wr${z.id}`, 0.09, () =>
       fx.burst({
@@ -419,8 +433,8 @@ function armed(fx: Fx, a: Armed) {
     hold = scytheHeld(p, a.turn, a.ring, z.radius - 4, blow),
     pen = (depth: number): Pen =>
       floor === undefined
-        ? fx.stand(depth)
-        : cutAtFloor(fx.stand(depth), floor),
+        ? hauntedStand(fx, z, depth)
+        : cutAtFloor(hauntedStand(fx, z, depth), floor),
     angle = blow && sweepAngle(blow.side, sweepGone(blow.t)),
     front =
       angle !== undefined && blow!.t < SWEEP && Math.sin(angle) > 0
@@ -472,7 +486,9 @@ function cutAir(fx: Fx, z: Zone, blow: Blow, rear: number) {
     }
     // Only its near half is in front of them, and low.
     for (let i = 0; i < n; i++)
-      fx.stand(
+      hauntedStand(
+        fx,
+        z,
         out[i].y + 16 > z.y
           ? sweptAt(z, r, sweepAngle(blow.side, back + ((go - back) * i) / n))
           : rear,
@@ -522,7 +538,7 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
       // As deep as the tear is open, behind its near lip.
       floor: floor + TEAR.hollow * open,
     });
-    lip(fx.stand(rear), z.x, floor, 50, open, lit);
+    lip(hauntedStand(fx, z, rear), z.x, floor, 50, open, lit);
     fx.glow(z.x, floor - 6, 26, WRAITH.cold, 0.3 * lit * Math.sin(Math.PI * k));
   });
 }
