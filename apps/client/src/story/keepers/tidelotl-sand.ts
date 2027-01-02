@@ -1,8 +1,9 @@
 /**
  * Chapter 2's sea and sand on the court (the phase "Nobody Leaves": docs/
  * story/chapter-2.md on claude/story-design, section 8): the seabed the
- * tide leaves dry (tidelotl-seabed.ts), the water's edge the king must not
- * cross (tidelotl-shore.ts), and the fifth island the mosaic becomes.
+ * tide leaves (tidelotl-seabed.ts), the water's edge the king must not
+ * cross (tidelotl-shore.ts), and the sand hill that rises in
+ * its middle, the fifth.
  * Painted once with the lagoon's other pieces when the arena is made
  * (raid-tidewyrm-art.ts, lagoonAtlas), in a story room only; each frame
  * only places and fades them.
@@ -22,6 +23,8 @@ const { island, mosaic, reefY } = NOBODY_LEAVES;
 const SEABED = "seabed";
 const duneFoot = (R: number) => `duneFoot${R}`;
 
+/** Which of the lagoon's hills the fifth island is: the low, broad one. */
+const FIFTH = 2;
 /** What chapter 2 adds to the lagoon's atlas, its islands of radius R. */
 export const seabedPieces = (R: number): MapPiece[] => [
   {
@@ -41,7 +44,7 @@ export const seabedPieces = (R: number): MapPiece[] => [
     draw: (c: Ctx) => drawDuneFoot(c, r),
     res: 0.5,
   })),
-  ...islandPieces(island.radius),
+  ...islandPieces(island.radius, [FIFTH]),
 ];
 
 /** An island standing as a dune: its foot on the sand, `a` of the way dry. */
@@ -122,7 +125,7 @@ export function drawReefLine(L: PiecePool, state: Snapshot, reduced: boolean) {
   L.put(SHORE.danger, x, edge, { a: shown * near * pulse });
 }
 
-/** The mosaic rising as a fifth island, growing till everyone fits. */
+/** The fifth island rising where the sea star lies, growing till everyone fits. */
 export function drawFifthIsland(
   L: PiecePool,
   state: Snapshot,
@@ -139,12 +142,7 @@ export function drawFifthIsland(
     level = seaLevel(state.raid!.story!.rescue, state.time);
   L.put(duneFoot(R), x, y, { s, a: p * (1 - level) });
   L.put(lagoonName.base(R), x, y, { s, a: p * level });
-  L.put(lagoonName.body(R), x, y, { s, a: Math.min(1, p * 2) });
   const lap = reduced ? 0 : Math.sin(state.time * 1.4) * 0.01;
-  L.put(lagoonName.foamA(R), x, y, { s: s * (1 + lap), a: level });
-  L.put(lagoonName.foamB(R), x, y, {
-    s: s * (1 - lap),
-    rot: 0.4,
-    a: 0.6 * level,
-  });
+  L.put(lagoonName.shallows(R, FIFTH), x, y, { s: s * (1 + lap), a: level });
+  L.put(lagoonName.body(R, FIFTH), x, y, { s, a: Math.min(1, p * 2) });
 }

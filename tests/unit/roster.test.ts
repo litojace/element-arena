@@ -160,6 +160,27 @@ describe("what a card says", () => {
     expect(html).toContain("Lock in");
     expect(html).not.toMatch(/disabled[^>]*data-roster-select/);
   });
+  it("is a new player's first choice: one gold button, for whoever is shown", () => {
+    for (const mode of ["grid", "detail"] as const)
+      for (const [id, name] of [
+        ["voltkit", "Voltkit"],
+        ["tidefin", "Tidefin"],
+      ] as const) {
+        const html = rosterMarkup(
+          rosterView(id, { mode }),
+          data({ firstPick: true }),
+        );
+        expect(html, id).toContain(`Play as ${name}`);
+        expect(html, id).not.toMatch(/disabled[^>]*data-roster-select/);
+        // Nobody is played yet, and nothing else leads away.
+        expect(html, id).not.toContain("Playing");
+        expect(html, id).not.toMatch(/data-roster-(skins|try)=/);
+        expect(html.includes("Choose your fighter")).toBe(mode === "grid");
+        expect(html, id).not.toContain("roster-tools");
+        if (mode === "grid")
+          expect(html.match(/data-roster-card="(\w+)"/)![1]).toBe("voltkit");
+      }
+  });
 });
 
 describe("the fighter detail", () => {

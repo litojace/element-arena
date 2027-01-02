@@ -44,6 +44,11 @@ import {
   type CourtWater,
 } from "../courts/court-water";
 import {
+  CRISP_RAIDS,
+  crispPieces,
+  type CrispPiece,
+} from "../courts/raid-crisp";
+import {
   isIllustratedRaidFloor,
   paintIllustratedRaidFloor,
   paintIllustratedRaidWorld,
@@ -199,6 +204,10 @@ export const worldRect = (job: WorldJob): Rect =>
   job.kind === "raid-world"
     ? raidWorldRect(job.world)
     : { x: WORLD.x, y: WORLD.y, w: WORLD.width, h: WORLD.height };
+
+/** The crisp strips in a world's picture, and where each shows. */
+export const worldCrisp = (job: WorldJob): CrispPiece[] =>
+  job.kind === "raid-world" && CRISP_RAIDS.has(job.world) ? crispPieces() : [];
 
 /** A court's moving water, painted once per layout (courts/court-water.ts);
  * undefined for a court without any. */

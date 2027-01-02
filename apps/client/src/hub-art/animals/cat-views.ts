@@ -33,9 +33,11 @@ const BUILD: Build = {
   sat: { hip: [4, -6], shoulder: [-3, 5], head: [-6, 5.4] },
   apart: { hind: 3.9, front: 3.3 },
   thick: { hind: [3.9, 2.8, 1.9, 1.8], front: [3.4, 2.5, 1.8, 1.8] },
-  settle: { front: -1, frontSide: 0, backSide: 6, back: 7 },
+  settle: { front: -1, frontSide: 0, backSide: 0.6, back: 0.6 },
   stoop: 11,
-  steep: 0.56,
+  steep: { frontSide: 0.74, backSide: 0.68 },
+  climb: 0.12,
+  nape: 9.4,
 };
 
 /** What cat.ts lends: the parts that look the same from every side. */
@@ -78,7 +80,8 @@ export function makeCatViews(K: AnimalKit, T: CatTurned, P: CatParts) {
     stamp(K, g, T.earBack(), [side ? -5.4 : -5.6, -5.8], -0.28 - p.flick);
     stamp(K, g, side ? T.napeSide() : T.nape(), [0, 0]);
   }
-  /** Up when it stands or walks; sitting, round its feet. */
+  /** Up when it stands or walks; sitting, round its feet on its left, the
+   *  far side from the side view. */
   function tail(g: Ctx, [x, base]: Pt, h: Turned, p: BodyPose) {
     // From behind it grows out of the top of the seat.
     const y = base - (h === "back" || h === "backSide" ? 3.4 * (1 - p.sit) : 0);
@@ -86,31 +89,38 @@ export function makeCatViews(K: AnimalKit, T: CatTurned, P: CatParts) {
       s = h === "backSide" || h === "frontSide" ? -1 : 1,
       up: Pt[] = [
         [x, y + 2],
-        [x + s * 5, y - 6],
-        [x - s * 1 + sway * 0.5, y - 14],
-        [x + s * 4 + sway, y - 21],
+        [x + s * 4.4, y - 3.6],
+        [x - s * 0.6 + sway * 0.5, y - 10.4],
+        [x + s * 2.4 + sway, y - 16.4],
       ],
       low: Pt[] =
         h === "back"
           ? [
               [x, y + 3],
-              [x + 3, -1],
-              [x + 15, -0.6],
-              [x + 17, -4 + sway * 0.5],
+              [x - 3, 2.6],
+              [x - 11, 1.8],
+              [x - 11.6, -3.4 + sway * 0.3],
             ]
           : h === "front"
             ? [
                 [x + 6, -3],
-                [x + 17, -3],
-                [x + 17, 1.6],
-                [x + 5, 0.2 + sway * 0.3],
+                [x + 12, -2.6],
+                [x + 12.6, 1.4],
+                [x + 4, 0.4 + sway * 0.3],
               ]
-            : [
-                [x, y + 2],
-                [x - 8, -2],
-                [x - 14, 0],
-                [x - 21, -3.4 + sway * 0.3],
-              ];
+            : h === "frontSide"
+              ? [
+                  [x, y + 2],
+                  [x - 9, y + 7],
+                  [x - 5, -1],
+                  [x + 8, -2 + sway * 0.2],
+                ]
+              : [
+                  [x, y + 2],
+                  [x - 3, 2.4],
+                  [x - 8.6, 1],
+                  [x - 7.4, -4.4 + sway * 0.3],
+                ];
     P.rope(
       g,
       up.map(([ux, uy], i): Pt => [
@@ -130,10 +140,11 @@ export function makeCatViews(K: AnimalKit, T: CatTurned, P: CatParts) {
   const draw = (g: Ctx, h: Turned, feet: Foot[], p: BodyPose) =>
     drawTurned(K, parts, BUILD, g, h, feet, p);
   function warm() {
-    const { eyes, paw, ...rest } = T;
+    const { eyes, paw, scruff, ...rest } = T;
     for (const part of Object.values(rest)) part();
     for (const v of [true, false]) {
       eyes(v);
+      scruff(v);
       paw(v);
     }
   }

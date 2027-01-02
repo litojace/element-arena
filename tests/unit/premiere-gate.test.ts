@@ -37,7 +37,10 @@ vi.mock("../../apps/client/src/app/app-state", () => ({
   quickSearch: undefined,
   watching: null,
 }));
-vi.mock("../../apps/client/src/invite", () => ({ pendingInvite: () => null }));
+vi.mock("../../apps/client/src/invite", () => ({
+  cameByLink: false,
+  pendingInvite: () => null,
+}));
 vi.mock("../../apps/client/src/story/my-story", () => ({
   onMyStory: (heard: () => void) => (game.story = heard),
   onStoryVisit: () => {},

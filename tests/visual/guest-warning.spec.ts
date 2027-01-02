@@ -1,6 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
-import { playAsGuest, signedOut } from "./guest-pass";
+import { expect, test } from "@playwright/test";
 import { snap } from "./helpers";
+import { newGuest } from "./new-guest";
 import { layoutProblems } from "./ui-measure";
 
 // A new guest pass is said plainly once, when it's made (accounts.ts,
@@ -11,52 +11,6 @@ const SIZES = [
   { name: "667x375", width: 667, height: 375, phone: true },
   { name: "1280x800", width: 1280, height: 800, phone: false },
 ];
-
-async function newGuest(page: Page, fresh = false) {
-  const errors: string[] = [];
-  // A brand-new pass (level 1): the Lobby tour is due for it.
-  if (fresh)
-    await page.addInitScript(() => {
-      (window as any).__economyPatch = {
-        journey: {
-          xp: 0,
-          recent: [],
-          season: {
-            id: "2026-10",
-            xp: 0,
-            week: "2026-W43",
-            goals: {},
-            completed: [],
-          },
-          unlocked: [],
-        },
-      };
-    });
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.addInitScript(() => {
-    (window as any).__accountPatch = { guest: true, displayName: "Guest 7F3A" };
-  });
-  await signedOut(page);
-  await page.goto("/");
-  await playAsGuest(page);
-  const modal = page.locator(".ui-modal", {
-    hasText: "You're playing as a guest",
-  });
-  // The warning waits for the Lobby, after the log-in's loading curtain
-  // (docs/loading-screens.md): connect, as the game server would.
-  await expect
-    .poll(
-      async () => {
-        await page.evaluate(() => (window as any).__sock.fire("connect"));
-        return modal.isVisible();
-      },
-      { timeout: 30_000, intervals: [500, 1000] },
-    )
-    .toBe(true);
-  // The moment it shows, no curtain is left over or under it.
-  expect(await page.locator("#server-startup").count()).toBe(0);
-  return { errors, modal };
-}
 
 for (const size of SIZES)
   test(`a new guest is warned once, clearly, at ${size.name}`, async ({
@@ -70,6 +24,7 @@ for (const size of SIZES)
     try {
       const page = await context.newPage();
       const { errors, modal } = await newGuest(page);
+      await expect(modal).toContainText("You're playing as a guest");
       await expect(modal).toContainText("Saved on this device only");
       await expect(modal).toContainText("Nobody can bring it back");
       await expect(modal.locator("[data-ui-confirm-ok]")).toHaveText(

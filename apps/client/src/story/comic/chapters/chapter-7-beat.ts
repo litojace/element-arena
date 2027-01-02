@@ -145,8 +145,11 @@ export const CHAPTER_7_BEAT: Comic = {
           backdrop: "ring-climb",
           width: 1,
           ms: 6200,
-          // One for each flight of lamps.
-          cues: CLIMB_LIGHTS.map((at) => ({ at, cue: "breaker" })),
+          // One for each flight of lamps; then the two shout, and it shakes.
+          cues: [
+            ...CLIMB_LIGHTS.map((at) => ({ at, cue: "breaker" as const })),
+            { at: 2050, cue: "grumble" },
+          ],
           shake: { at: 2100, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
