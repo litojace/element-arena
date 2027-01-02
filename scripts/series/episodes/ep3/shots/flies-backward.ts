@@ -4,9 +4,7 @@
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { FRAME } from "../../../engine/camera";
 import { HIPS, type LegPose } from "../../../engine/legs";
-import { BODY_ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import { mix } from "../../../engine/time";
-import type { Place } from "../../ep2/kitchen/lens";
 import {
   coilTail,
   POST,
@@ -16,6 +14,7 @@ import {
 } from "../props/coil-tail";
 import type { HeldBox } from "../cast/the-box";
 import type { RoofThings } from "../props/roof-things";
+import { spotOnTail } from "../props/spot-on-tail";
 import { facing } from "../roof/views";
 import type { RoofShot } from "./shot";
 
@@ -56,17 +55,7 @@ export function lensAt(k: number) {
   });
 }
 /** Where the tail's tip is on the roof. */
-export function tipOf({ spine }: CoilTail): Place {
-  const [x, y] = spine[spine.length - 1],
-    unit = BODY_ART_IN_RIG / RIG_TALL;
-  return {
-    ...COILEMUR,
-    x: COILEMUR.x + ROOT.x + x * unit,
-    up: ROOT.up - y * unit,
-  };
-}
-/** The root of its tail from its feet, in heights. */
-const ROOT = { x: 0, up: 0.1 } as const;
+export const tipOf = (tail: CoilTail) => spotOnTail(COILEMUR, tail, 1);
 export const FLIES_BACKWARD: RoofShot = {
   shot: 1,
   lens: lensAt(0),

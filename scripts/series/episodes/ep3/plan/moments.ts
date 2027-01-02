@@ -32,6 +32,22 @@ export const MOSSLOTH_STEPS = {
 /** Shot 5: something drips, far below. */
 export const DRIPS_AT = 3.42;
 
+/** Shot 13: the bell, the door, and Coilemur's leap out of it. */
+export const DOOR_OPENS = {
+  ...{ bell: 0.2, crash: 0.3, opens: 0.8, leaps: 0.9, lands: 1.3 },
+} as const;
+/** Shot 15: small, larger, largest. When each begins to tremble on the shelf,
+ *  leaves it, and meets the tail. */
+export const TO_THE_TAIL = {
+  spoon: { trembles: 0.3, leaves: 0.5, clinks: 0.76 },
+  umbrella: { trembles: 0.92, leaves: 1.1, clinks: 1.38 },
+  bucket: { trembles: 1.46, leaves: 1.68, clinks: 1.94 },
+} as const;
+/** Shot 16: it has understood, and swallows. */
+export const SWALLOWS_AT = 1.2;
+/** Shot 17: the tip begins to turn, and is as fast as it gets. */
+export const TIP_TURNS = { from: 1.6, full: 2.9 } as const;
+
 /** Shot 2b: tired feet up the stairs. When it comes in on each landing, from the
  *  lowest to the top one. */
 export const LANDINGS_AT = [0, 0.82, 1.64] as const;
@@ -67,8 +83,6 @@ export const RUNS_OFF = { from: 5.2, until: 5.8 } as const;
 export const TROTS_UNTIL = 0.5;
 /** Shot 30: the mug, let go of, meets the roof. */
 export const MUG_CLINKS_AT = 6;
-/** Shot 15: the bucket, the umbrella and the spoon meet the tail. */
-export const CLINKS = { bucket: 0.42, umbrella: 0.86, spoon: 1.28 } as const;
 
 /** Shot 35: when each light goes out: near us first, and the further the
  *  longer it takes. */

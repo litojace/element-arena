@@ -195,51 +195,54 @@ export const SHOTS: readonly Shot[] = [
     {
       ...{ from: "close", at: 7.84, wide: 3.5 },
       shows:
-        "Voltkit taps the bell; crash, scurry; the iron door swings open, Coilemur bounces out",
+        "Voltkit taps the bell; crash, scurry; the iron door swings open, Coilemur bounces out, and its very long tail after it",
       frame:
         "Door right, Voltkit and Pyranda before it, Mossloth just arriving left",
       subject: "Coilemur in the warm doorway",
       sound:
         "Doorbell; clatter; feet; Coilemur's toy piano: too fast, too happy, a hair out of tune",
-      quiet: 2,
+      quiet: 1.9,
     },
     {
       ...{ from: "close", at: 8.75, wide: 1.6 },
-      shows: "Coilemur beams, tail wagging",
+      shows:
+        "Coilemur beams from foot to foot, its tail over its head wagging in long waves; one still beat on stays",
       frame: "Coilemur in the middle, its tail beside it",
       subject: "The huge shining eyes",
       sound: "The toy piano",
       lines: ["ep3-06-coilemur"],
-      quiet: 0.15,
+      quiet: 0.05,
     },
     {
       ...{ key: "three-clinks", from: "close", at: 8.6, wide: 2.2 },
       shows:
-        "Indoors, a bucket slides by itself and clinks onto the tail; an umbrella; a spoon",
+        "Indoors, a spoon trembles, flies off the shelf by itself and clinks onto the tail; an umbrella; a bucket. The tail dips under each, more every time",
       frame:
-        "From inside, behind the shelf: bucket, umbrella and spoon slide past us toward the tail; outside in the rain, three worried faces",
-      subject: "What slides to the tail",
-      sound: "Three clinks, three pitches",
-      quiet: 1.7,
+        "From inside, over the shelf: Coilemur's back at the left, its tail in the middle; outside in the rain, three faces that follow each thing",
+      subject: "What flies to the tail",
+      sound:
+        "Three clinks, each lower and louder: a spoon, an umbrella, a bucket",
+      quiet: 2.4,
     },
     {
       ...{ from: "close", at: 7.5, wide: 2.5 },
-      shows: "Pyranda has followed each one, and swallows",
-      frame: "Pyranda in the middle, Voltkit's side at the left, whole",
+      shows:
+        "Pyranda looks at the bucket, at Coilemur, at the bucket, takes a step back into Mossloth, and swallows",
+      frame: "Pyranda in the middle, Mossloth left, Voltkit right, all whole",
       subject: "Pyranda's worried eyes",
       sound: "The tune goes on, alone",
       lines: ["ep3-07-pyranda"],
-      quiet: 0.5,
+      quiet: 0.39,
     },
     {
       ...{ from: "close", at: 8.75, wide: 1.8 },
       shows:
-        "Coilemur tilts its head; the camera goes slowly in, 1.8 to 1.3 wide, a little too near, and rests; then the tail starts to turn",
-      frame: "Coilemur in the middle",
+        "Coilemur tilts its head; the camera goes slowly in, 1.9 to 1.5 wide, and rests; the tip of its tail starts to turn, faster and faster",
+      frame: "Coilemur right of the middle, all of its tail left of it",
       subject: "The sweet, blank smile",
       sound: "The tail begins to hum",
       lines: ["ep3-08-coilemur"],
-      quiet: 0.35,
+      quiet: 0.25,
     },
     {
       ...{ key: "electromagnet", from: "facing", at: 7.75, wide: 3.7 },

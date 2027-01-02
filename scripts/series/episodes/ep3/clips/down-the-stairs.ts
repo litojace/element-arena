@@ -11,6 +11,7 @@ import type { Actor } from "../cast/roof-actors";
 import { DRIPS_AT } from "../plan/moments";
 import { FORTY_FLOORS } from "../shots/forty-floors";
 import { shotOf, type Clip } from "./clip";
+import { DRAWN_IN } from "./drawn-in";
 import { lineIn, saying } from "./lines";
 
 const TURN = Math.PI * 2;
@@ -25,13 +26,11 @@ const BACKS = [DRIPS_AT + 0.08, DRIPS_AT + 0.4] as const,
 const EARS = { tired: 0.4, listen: -0.1, folded: 0.5 } as const;
 /** How high its flame burns, against the game's own. */
 const FIRE = { tired: 0.55, afraid: 0.36 } as const;
-/** Drawn in: curled close to its own leg. */
-const DRAWN_IN: TailPose["bends"] = [-20, 0, 28, 62, 86];
 
 function tailAt(t: number, afraid: number): TailPose {
   const { bends } = swaying(TAILS.low, t, 4 * (1 - afraid));
   return {
-    bends: bends.map((it, i) => mix(it, DRAWN_IN[i], afraid)),
+    bends: bends.map((it, i) => mix(it, DRAWN_IN.bends[i], afraid)),
     fire: mix(FIRE.tired, FIRE.afraid, ease(t, DRIPS_AT, DRIPS_AT + 0.12)),
   };
 }

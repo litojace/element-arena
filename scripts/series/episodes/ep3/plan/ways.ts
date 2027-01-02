@@ -1,6 +1,6 @@
 /** What everybody in episode 3 means by the way it is turned: whoever faces,
  *  looks, reaches or goes to a side has a row (film/check-ways.mts). Scenes 1
- *  and 2 so far; each scene's rows come with its drawing. */
+ *  to 3 so far; each scene's rows come with its drawing. */
 import type { Does, MeantWay } from "../../../continuity/ways";
 import type { Place } from "../../ep2/kitchen/lens";
 import { DOORBELL, ELEVATOR, HOUSE, HOUSE_DOOR, STAIRS } from "../roof-map";
@@ -53,4 +53,14 @@ export const WAYS: readonly MeantWay[] = [
   way("9", "voltkit", "faces", "keyhole", { backs: true }),
   way("9", "voltkit", "reaches", "keyhole", { arm: "armL" }),
   way("11", "voltkit", "faces", "pyranda"),
+  // (It hops back to let Coilemur out.)
+  way("13", "voltkit", "faces", "iron door", { backs: true }),
+  way("13", "pyranda", "faces", "iron door"),
+  way("13", "mossloth", "faces", "iron door"),
+  // (Seen from inside the door: Coilemur's tail is beside it.)
+  way("15", "voltkit", "looks", "coilemur"),
+  way("15", "pyranda", "looks", "coilemur"),
+  way("15", "mossloth", "looks", "coilemur"),
+  way("16", "pyranda", "looks", "iron door"),
+  way("16", "mossloth", "faces", "pyranda"),
 ];

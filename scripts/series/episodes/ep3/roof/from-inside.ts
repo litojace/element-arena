@@ -26,8 +26,8 @@ export interface Flying {
   /** Pixels a cm, and degrees clockwise. */
   size: number;
   turn: number;
-  /** Where it comes from, against its way: short streaks. */
-  from: readonly [number, number];
+  /** Where it comes from, against its way: short streaks. None at rest. */
+  from?: readonly [number, number];
 }
 
 /** The iron of the frame goes on through the wall, away from us: its two sides
@@ -187,9 +187,13 @@ function paintShelf() {
   return canvas;
 }
 
-function drawFlying(c: CanvasRenderingContext2D, it: Flying) {
-  const [dx, dy] = it.from,
-    long = Math.hypot(dx, dy),
+/** Behind it in the air. */
+function drawStreaks(
+  c: CanvasRenderingContext2D,
+  { x, y }: Flying,
+  [dx, dy]: NonNullable<Flying["from"]>,
+) {
+  const long = Math.hypot(dx, dy),
     side = [-dy / long, dx / long] as const;
   c.save();
   c.lineCap = "round";
@@ -199,7 +203,7 @@ function drawFlying(c: CanvasRenderingContext2D, it: Flying) {
     [44, 0.5, 0.9],
   ] as const) {
     const at = (k: number) =>
-        [it.x + dx * k + side[0] * off, it.y + dy * k + side[1] * off] as const,
+        [x + dx * k + side[0] * off, y + dy * k + side[1] * off] as const,
       g = c.createLinearGradient(...at(start), ...at(start + share * 0.7));
     g.addColorStop(0, "rgba(235, 240, 255, .75)");
     g.addColorStop(1, "rgba(235, 240, 255, 0)");
@@ -210,6 +214,11 @@ function drawFlying(c: CanvasRenderingContext2D, it: Flying) {
     c.lineTo(...at(start + share * 0.7));
     c.stroke();
   }
+  c.restore();
+}
+function drawFlying(c: CanvasRenderingContext2D, it: Flying) {
+  if (it.from) drawStreaks(c, it, it.from);
+  c.save();
   c.translate(it.x, it.y);
   c.rotate((it.turn * Math.PI) / 180);
   c.scale(it.size, it.size);

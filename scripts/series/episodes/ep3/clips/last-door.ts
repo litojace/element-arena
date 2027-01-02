@@ -1,4 +1,4 @@
-/** Shots 9 to 11 and 13: the last door, the elevator, and who lives there. */
+/** Shots 9 to 11: the last door, and the elevator there was all along. */
 import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
@@ -251,79 +251,8 @@ const THERE_WAS_ONE: Clip = {
   },
 };
 
-const TAPS_AT = 0.2,
-  OPENS = [0.82, 1.02] as const,
-  OUT = [0.92, 1.36] as const,
-  /** Voltkit makes room for it. */
-  AT_THE_BELL = 8.1,
-  HOPS_BACK = [0.98, 1.4] as const;
-/** Out of the door in one leap, and one more for joy. */
-const leapsOut = (coilemur: Actor, t: number): Actor => {
-  const up =
-    0.24 * bump(t, ...OUT) + 0.13 * bump(t, OUT[1] + 0.08, OUT[1] + 0.42);
-  return {
-    ...coilemur,
-    at: { ...coilemur.at, y: mix(-2.1, coilemur.at.y, ease(t, ...OUT)), up },
-    legs: up > 0.015 ? coilemur.legs : undefined,
-    act(s) {
-      alive(s, t, 4, 0.8);
-      tilts(s, 5 * Math.sin(t * 9));
-    },
-  };
-};
-const VISITORS_CALL: Clip = {
-  shot: shotOf(VISITORS, 13),
-  seconds: 2,
-  moves(t, { who: [coilemur, voltkit, pyranda, mossloth] }) {
-    const back = ease(t, ...HOPS_BACK),
-      taps = bump(t, TAPS_AT - 0.16, TAPS_AT + 0.24),
-      startled = bump(t, OPENS[0], OPENS[0] + 0.5);
-    return {
-      state: {
-        houseDoor: ease(t, ...OPENS) - 0.1 * bump(t, OPENS[1], OPENS[1] + 0.26),
-      },
-      who: [
-        ...(t > OPENS[0] + 0.05 ? [leapsOut(coilemur, t)] : []),
-        {
-          ...voltkit,
-          at: {
-            ...voltkit.at,
-            x: mix(AT_THE_BELL, voltkit.at.x, back),
-            up: 0.13 * bump(t, ...HOPS_BACK),
-          },
-          arms: turning(
-            both(SIDE.farHangs, SIDE.hangs),
-            both(SIDE.farReaches, SIDE.points),
-            Math.max(taps, 0.6 * ease(t, 1, 1.4)),
-          ),
-          act(s) {
-            alive(s, t, 3.2, 0.8);
-            leansBack(s, -5 * taps + 5 * startled);
-          },
-        },
-        {
-          ...pyranda,
-          act(s) {
-            alive(s, t, 6, 0.8);
-            bows(s, 4);
-            // The crash behind the door, and then the door.
-            s.move(0, -3 * bump(t, 0.5, 0.72) - 4 * startled);
-            leansBack(s, 7 * startled);
-            s.shut(blinks(t, [0.5]));
-          },
-        },
-        {
-          ...mossloth,
-          act: (s) => alive(s, t, 1.1, 1),
-        },
-      ],
-    };
-  },
-};
-
 export const LAST_DOOR_CLIPS: readonly Clip[] = [
   AT_THE_KEYHOLE,
   DING,
   THERE_WAS_ONE,
-  VISITORS_CALL,
 ];

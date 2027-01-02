@@ -24,7 +24,8 @@ import { SINKS_WITH_THE_7, THE_FREEZE } from "./count-again";
 import { INK_CREEPS } from "./ink-creeps";
 import { A_VISITOR } from "./a-visitor";
 import { HIDES_BEHIND_PIPE } from "./hides-behind-pipe";
-import { BEAMS, BLINKS_ONCE } from "./nobody";
+import { BLINKS_ONCE } from "./nobody";
+import { VISITORS_COME } from "./visitors-come";
 import { PALM_UP } from "./palm-up";
 import { STUCK } from "./stuck";
 
@@ -36,7 +37,7 @@ export const CLIPS: readonly Clip[] = [
   ...LAST_DOOR_CLIPS,
   WHY_NOBODY_STAYS,
   BLINKS_ONCE,
-  BEAMS,
+  ...VISITORS_COME,
   THREE_CLINKS,
   COME_CLOSER,
   ...STUCK,

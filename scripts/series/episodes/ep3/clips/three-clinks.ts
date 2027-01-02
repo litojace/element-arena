@@ -1,132 +1,177 @@
-/** Shot 15: a bucket, an umbrella and a spoon leave the room by themselves and
- *  clink on to the tail, one after another. */
+/** Shot 15: a spoon, an umbrella and a bucket leave their shelf by themselves and
+ *  clink on to the tail: small, larger, largest. It knows nothing of it. */
 import { alive } from "../../../engine/acting";
-import type { Picture } from "../../../engine/paint";
-import { bump, clamp, mix, swings } from "../../../engine/time";
+import { faceAt, type FaceMark, type FaceTable } from "../../../engine/faces";
+import { swung } from "../../../engine/tail-moves";
+import { TAILS } from "../../../engine/tail-poses";
+import { bump, clamp, ease, mix, swings } from "../../../engine/time";
+import { lands } from "../../ep2/kitchen/lens";
+import { CM } from "../../ep2/kitchen/surfaces";
+import { TO_THE_TAIL } from "../plan/moments";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
+import { steadily, wagging } from "../props/coil-moves";
+import { caughtBehind, caughtOn, type Caught } from "../props/long-tail";
 import type { RoofThings } from "../props/roof-things";
+import { spotOnTail } from "../props/spot-on-tail";
+import { spinning } from "../props/tail-spin";
 import { fromInside, type Flying } from "../roof/from-inside";
-import { FROM_THE_SHELF, WAITS } from "../shots/from-the-shelf";
+import {
+  COILEMUR_OUTSIDE,
+  FROM_THE_SHELF,
+  ON_THE_SHELF,
+  SEEN_FROM_BEHIND,
+  type ShelfPlace,
+} from "../shots/from-the-shelf";
 import { changed } from "./changed";
 import type { Clip } from "./clip";
-import { CLINKS } from "../plan/moments";
+import { swungTail } from "./swinging";
 
-/** How it lies in the air, in pixels of the frame, a cm, and degrees. */
-type Place = Pick<Flying, "x" | "y" | "size" | "turn">;
-interface Flight {
-  thing: "bucket" | "umbrella" | "spoon";
-  /** When it leaves its place, and when it clinks. */
-  leaves: number;
-  lands: number;
-  from: Place;
-  to: Place;
-  /** Where that is on the tail. */
-  along: number;
-  off?: readonly [number, number];
-}
-/** (Every `to` is where `along` is in the picture.) */
-const FLIGHTS: readonly Flight[] = [
-  {
-    ...{ thing: "bucket", leaves: -0.12, lands: CLINKS.bucket },
-    from: { x: 800, y: 1330, size: 8.6, turn: -30 },
-    to: { x: 480, y: 960, size: 4.4, turn: 14 },
-    ...{ along: 0.3, off: [4, -20] },
-  },
-  {
-    ...{ thing: "umbrella", leaves: 0.36, lands: CLINKS.umbrella },
-    from: { x: 1240, y: 1160, size: 7.4, turn: -66 },
-    to: { x: 536, y: 930, size: 4.4, turn: -40 },
-    along: 0.6,
-  },
-  {
-    ...{ thing: "spoon", leaves: 0.84, lands: CLINKS.spoon },
-    from: { x: 1200, y: 1260, size: 7, turn: -10 },
-    to: { x: 598, y: 890, size: 4.4, turn: -58 },
-    along: 0.86,
-  },
-];
+/** How heavy each is: how far the tail dips under it, in heights. */
+const DIPS: Readonly<Record<Caught, number>> = {
+  ...{ spoon: 0.05, umbrella: 0.09, bucket: 0.17 },
+};
+const THINGS = Object.keys(TO_THE_TAIL) as Caught[];
+/** What of each dip stays: it hangs on it from then on. */
+const STAYS_LOW = 0.18;
 
-/** Behind it in the air: streaks as long as it is fast. */
-const STREAKS = 0.4;
-function inTheAir(
-  { leaves, lands, from, to }: Flight,
-  art: Picture,
-  t: number,
-): Flying[] {
-  if (t <= leaves || t >= lands) return [];
-  const k = clamp((t - leaves) / (lands - leaves)) ** 1.8,
-    at = (key: keyof Place) => mix(from[key], to[key], k);
-  return [
-    {
-      art,
-      ...{ x: at("x"), y: at("y"), size: at("size"), turn: at("turn") },
-      from: [(from.x - to.x) * STREAKS, (from.y - to.y) * STREAKS],
-    },
-  ];
-}
-/** Each clink runs through the tail, the most at its tip. */
-function jolted(t: number): CoilTail {
-  const jolt = FLIGHTS.reduce(
-      (sum, { lands }) => sum + swings(t, lands, 24, 7),
-      0,
+/** Its tip goes lazily round; each thing that comes pulls it down, and it rises
+ *  again. */
+function tailAt(t: number): CoilTail {
+  const dip = THINGS.reduce((sum, thing) => {
+    const { clinks } = TO_THE_TAIL[thing],
+      by = DIPS[thing];
+    return (
+      sum +
+      by * 1.5 * swings(t, clinks, 11, 4.2) +
+      by * STAYS_LOW * ease(t, clinks, clinks + 0.3)
+    );
+  }, 0);
+  return swungTail(
+    spinning(
+      wagging(SEEN_FROM_BEHIND, steadily({ far: 7, pace: 0.5 }), t),
+      0.75 * t,
+      0.55,
     ),
-    last = WAITS.spine.length - 1;
+    { right: 0.5 * dip, up: -dip },
+  );
+}
+
+/** It trembles on the shelf, faster than one can count; the bucket scrapes along
+ *  it too. */
+const TREMBLES = { turn: 3.2, up: 5, pace: 9, scrapes: 46 } as const;
+function onTheShelf(thing: Caught, t: number): ShelfPlace {
+  const place = ON_THE_SHELF[thing],
+    { trembles, leaves } = TO_THE_TAIL[thing],
+    k = ease(t, trembles, leaves),
+    at = 2 * Math.PI * TREMBLES.pace * (t - trembles);
   return {
-    ...WAITS,
-    spine: WAITS.spine.map(([x, y, half], i) => {
-      const k = (i / last) ** 1.5;
-      return [x - 6 * jolt * k, y + 4 * jolt * k, half] as const;
-    }),
+    ...place,
+    x: place.x - (thing === "bucket" ? TREMBLES.scrapes * k : 0),
+    y: place.y - TREMBLES.up * k * Math.abs(Math.sin(at / 2)),
+    turn: place.turn + TREMBLES.turn * k * Math.sin(at),
   };
 }
-const artOf = (metal: RoofThings["metal"], { thing }: Flight) => metal[thing];
+/** Behind it in the air: streaks as long as it is fast. */
+const STREAKS = 0.4;
+/** On the shelf, or on its way to where the tail has it from then on. */
+function notCaughtYet(
+  metal: RoofThings["metal"],
+  tail: CoilTail,
+  t: number,
+): Flying[] {
+  return THINGS.filter((thing) => t < TO_THE_TAIL[thing].clinks).map(
+    (thing) => {
+      const { leaves, clinks } = TO_THE_TAIL[thing],
+        art = metal[thing],
+        from = onTheShelf(thing, Math.min(t, leaves));
+      if (t <= leaves) return { art, ...from };
+      const [{ along, off, turn }] = caughtBehind(
+          caughtOn(metal, (it) => it === thing),
+        ),
+        spot = lands(
+          FROM_THE_SHELF.lens,
+          spotOnTail(COILEMUR_OUTSIDE, tail, along, off),
+        ),
+        to: ShelfPlace = { x: spot.x, y: spot.y, size: spot.size / CM, turn },
+        // (Slowly off the shelf, and ever faster.)
+        k = clamp((t - leaves) / (clinks - leaves)) ** 1.9,
+        at = (key: keyof ShelfPlace) => mix(from[key], to[key], k);
+      return {
+        art,
+        ...{ x: at("x"), y: at("y"), size: at("size"), turn: at("turn") },
+        from: [
+          (from.x - to.x) * STREAKS * k,
+          (from.y - to.y) * STREAKS * k,
+        ] as const,
+      };
+    },
+  );
+}
+
+/** Their eyes go down to what moves, and with it to the tail. */
+const follows = (mood: FaceMark["mood"], late: number): FaceMark[] => [
+  { from: 0, mood, gaze: "left" },
+  ...THINGS.flatMap((thing): FaceMark[] => [
+    {
+      ...{ from: TO_THE_TAIL[thing].trembles + 0.1 + late, mood },
+      ...{ gaze: "down-left", sudden: true },
+    },
+    {
+      ...{ from: TO_THE_TAIL[thing].clinks + late, mood, gaze: "left" },
+      sudden: true,
+    },
+  ]),
+];
+const FACES = {
+  voltkit: follows("normal", 0.06),
+  pyranda: follows("worried", 0),
+} as const satisfies FaceTable;
+const gazeOf = (who: keyof typeof FACES, t: number) =>
+  faceAt(t, FACES[who]).face.gaze;
+/** They start at each clink. */
+const startAt = (t: number, late: number) =>
+  THINGS.reduce((sum, thing, i) => {
+    const at = TO_THE_TAIL[thing].clinks + late;
+    return sum + (0.6 + 0.2 * i) * bump(t, at, at + 0.22);
+  }, 0);
 
 export const THREE_CLINKS: Clip = {
   shot: FROM_THE_SHELF,
-  seconds: 1.7,
+  seconds: 2.4,
+  faces: FACES,
   moves(t, { who }, { metal }) {
-    const tail = jolted(t),
-      on = FLIGHTS.filter(({ lands }) => t >= lands),
-      start = (after: number) =>
-        FLIGHTS.reduce(
-          (sum, { lands }) => sum + bump(t, lands + after, lands + after + 0.2),
-          0,
-        );
+    const tail = tailAt(t),
+      on = caughtOn(metal, (thing) => t >= TO_THE_TAIL[thing].clinks);
     return {
       who: changed(who, {
         coilemur: {
-          before: [
-            coilTail(tail),
-            stuckOn(
-              tail,
-              on.map((it) => ({
-                ...{ art: artOf(metal, it), along: it.along, off: it.off },
-                turn: it.to.turn,
-              })),
-            ),
-          ],
+          before: [coilTail(tail), stuckOn(tail, caughtBehind(on))],
           act(s) {
             alive(s, t, 2.1, 1);
-            s.move(0, -2 * start(0));
+            s.p.head.rotation += 0.07 * Math.sin(t * 5.2);
           },
         },
         pyranda: {
+          gaze: gazeOf("pyranda", t),
+          tail: {
+            ...swung(TAILS.low, 24 * startAt(t, 0.03)),
+            fire: 0.4 + 0.7 * startAt(t, 0),
+          },
           act(s) {
             alive(s, t, 1.6, 1);
-            s.move(0, -2.6 * start(0.05));
+            s.move(0, -3 * startAt(t, 0.03));
           },
         },
         voltkit: {
+          gaze: gazeOf("voltkit", t),
           act(s) {
             alive(s, t, 1.9, 0.6);
-            s.squash(1 + 0.02 * start(0.03), 1 - 0.03 * start(0.03));
+            s.squash(1 + 0.02 * startAt(t, 0.08), 1 - 0.03 * startAt(t, 0.08));
           },
         },
         mossloth: { act: (s) => alive(s, t, 3, 1) },
       }),
-      before: fromInside(
-        FLIGHTS.flatMap((it) => inTheAir(it, artOf(metal, it), t)),
-      ),
+      before: fromInside(notCaughtYet(metal, tail, t)),
     };
   },
 };

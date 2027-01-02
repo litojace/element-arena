@@ -1,10 +1,13 @@
-/** Shot 15: from inside its room, over the shelf: what is of metal leaves it,
- *  and out in the rain three friends see it come. */
+/** Shot 15: from inside its room, over the shelf: Coilemur's back, its long tail
+ *  in the middle of the picture, and out in the rain three friends who see what
+ *  comes to it. */
 import { both, FRONT } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/roof-actors";
-import { coilTail, type CoilTail } from "../props/coil-tail";
-import { DOORWAY, fromInside } from "../roof/from-inside";
+import { coilTail } from "../props/coil-tail";
+import { CURIOUS, mirrored } from "../props/long-tail";
+import type { MetalThing } from "../props/metal-things";
+import { DOORWAY, fromInside, type Flying } from "../roof/from-inside";
 import { lowBy } from "../roof/views";
 import type { RoofShot } from "./shot";
 
@@ -15,26 +18,30 @@ const SILL = 0.8,
   EYE = { x: X, y: 2.5, up: 1.28 } as const,
   UNIT = (DOORWAY.x1 - DOORWAY.x0) / 1.1;
 const LENS = lowBy(EYE, 1080 / UNIT, SILL, DOORWAY.foot - EYE.up * UNIT);
-/** Toward us and up, open: here they come. */
-export const WAITS: CoilTail = {
-  spine: [
-    [0, 0, 8],
-    [20, 8, 9],
-    [44, 8, 9.6],
-    [64, -6, 10],
-    [70, -32, 10],
-    [84, -50, 10],
-    [102, -44, 9.8],
-    [106, -22, 9.6],
-  ],
-  turns: 10,
-};
-const FRIENDS_Y = -1.7;
-const worried = (id: Actor["id"], x: number, look: Partial<Actor>): Actor => ({
-  ...{ id, facing: "down", at: { x: X + x, y: FRIENDS_Y, up: 0 } },
-  ...{ mood: "worried", gaze: "left", arms: both(FRONT.belly) },
+
+/** From behind, its tail goes to the right. */
+export const SEEN_FROM_BEHIND = mirrored(CURIOUS);
+/** Right outside the door: its back is at the picture's left third. */
+export const COILEMUR_OUTSIDE = { x: 0.2, y: 0.55, up: 0 } as const;
+const friend = (
+  id: Actor["id"],
+  [x, y]: readonly [number, number],
+  look: Partial<Actor>,
+): Actor => ({
+  ...{ id, facing: "down", at: { x, y, up: 0 } },
+  gaze: "left",
   ...look,
 });
+
+/** On the shelf before us, in pixels of the frame, a cm, and degrees. */
+export type ShelfPlace = Pick<Flying, "x" | "y" | "size" | "turn">;
+export const ON_THE_SHELF: Readonly<
+  Record<Exclude<MetalThing, "bell">, ShelfPlace>
+> = {
+  spoon: { x: 380, y: 1478, size: 8, turn: 82 },
+  umbrella: { x: 860, y: 1330, size: 8, turn: 14 },
+  bucket: { x: 640, y: 1300, size: 8, turn: 0 },
+};
 
 export const FROM_THE_SHELF: RoofShot = {
   shot: 15,
@@ -42,45 +49,31 @@ export const FROM_THE_SHELF: RoofShot = {
   state: { openSide: true },
   staged: ({ metal }) => ({
     who: [
-      worried("pyranda", 0.73, {
-        ...{ tail: TAILS.low, turned: { ears: -0.1 }, layer: 2 },
+      friend("voltkit", [1.27, -3.3], {
+        tail: TAILS.rests,
+        ...{ arms: both(FRONT.balances), box: { onHead: true }, layer: -2 },
+        mouth: "small",
       }),
-      worried("voltkit", 0.13, {
-        ...{ tail: TAILS.low, arms: both(FRONT.balances) },
-        ...{ box: { onHead: true }, layer: 1 },
+      friend("pyranda", [1.68, -3.1], {
+        ...{ mood: "worried", arms: both(FRONT.belly), layer: -1 },
+        tail: TAILS.low,
       }),
-      worried("mossloth", 1.14, { leaves: true }),
+      friend("mossloth", [2.1, -3.2], {
+        leaves: true,
+        mood: "gentle",
+        layer: -3,
+      }),
       {
         ...{ id: "coilemur", facing: "up", without: ["tail"] },
-        ...{ at: { x: X - 0.4, y: -0.15, up: 0 }, arms: both(FRONT.hangs) },
-        before: [coilTail(WAITS)],
+        ...{ at: COILEMUR_OUTSIDE, arms: both(FRONT.hangs) },
+        before: [coilTail(SEEN_FROM_BEHIND)],
       },
     ],
-    before: fromInside([
-      {
-        art: metal.spoon,
-        x: 590,
-        y: 868,
-        size: 4.6,
-        turn: -58,
-        from: [230, 60],
-      },
-      {
-        art: metal.umbrella,
-        x: 770,
-        y: 985,
-        size: 5.2,
-        turn: -66,
-        from: [260, 60],
-      },
-      {
-        art: metal.bucket,
-        x: 640,
-        y: 1170,
-        size: 7,
-        turn: -24,
-        from: [330, 120],
-      },
-    ]),
+    before: fromInside(
+      (["umbrella", "bucket", "spoon"] as const).map((thing) => ({
+        ...ON_THE_SHELF[thing],
+        art: metal[thing],
+      })),
+    ),
   }),
 };
