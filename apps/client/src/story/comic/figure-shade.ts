@@ -30,7 +30,9 @@ import { topUnder } from "./tops";
 const FLAT = 0.28;
 /** Flatter up on a thing: a bench's seat or a step is a narrow strip. */
 const FLAT_UP = 0.15;
-/** A page's shape, wide over tall (story.css: 2.4 to 2.6 on every screen). */
+/** The shape of a page, wide over tall, that a shadow's place on the picture
+ *  is worked out with. The page's own goes from 2.4 (1440 x 900) to 3 (852 x
+ *  393): there somebody at the side stands farther out than this says. */
 export const PAGE_SHAPE = 2.5;
 /** From what stands there to its rim, where it is nothing: so many times as
  *  far from its middle. Up on a thing only its faint rim is past the body. */
