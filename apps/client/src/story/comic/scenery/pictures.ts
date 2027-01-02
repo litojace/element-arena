@@ -37,7 +37,9 @@ function load(name: string): Promise<HTMLImageElement> {
   let job = decoded.get(name);
   if (!job) {
     const img = new Image();
-    img.decoding = "async";
+    // (Its copies on the page too. "async" lets a browser that has dropped
+    // the decoded picture show the page before it, on bare paper.)
+    img.decoding = "sync";
     // Somebody is waiting for this comic: before what the Lobby fetches ahead.
     img.fetchPriority = "high";
     img.src = pictureUrl(name);

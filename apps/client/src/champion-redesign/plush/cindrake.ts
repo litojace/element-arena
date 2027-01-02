@@ -429,6 +429,7 @@ export const cindrakePolished: Redesign = {
     arms,
     sleeve,
     sleeveless,
+    across,
     skin,
   }) {
     const k = definitions(prefix),
@@ -470,6 +471,7 @@ export const cindrakePolished: Redesign = {
             pad: t.belly,
             sleeve,
             sleeveless,
+            across,
             worn: bracer(k, t, 0, RAISED_WRIST, 0),
           })),
         tail: tail(k, t, back, skin),

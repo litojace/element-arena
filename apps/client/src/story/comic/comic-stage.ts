@@ -32,6 +32,7 @@ import {
   layersOf,
   loadScenery,
 } from "./comic-backdrops";
+import { onlyUpTo, PicturesToPlace } from "./pictures-to-place";
 import { canvasOf } from "./scenery/picture-canvas";
 import {
   loadWater,
@@ -66,6 +67,10 @@ import type {
   ComicProp,
 } from "./comic-types";
 
+/** How long a page is read before the pictures round it are seen to, ms:
+ *  longer than somebody takes who turns page after page. */
+const READ_A_MOMENT_MS = 500;
+
 /** Who "you" is in the panels: your champion, in the skin it wears. */
 export interface ComicYou {
   champion: CharacterId;
@@ -80,6 +85,9 @@ const posesOf = (panel: ComicPanel) => [
   ...[striking(panel) ?? []].flat(),
 ];
 
+/** Whether a panel is its stills: nobody in a memory or a photo breathes. */
+const isStill = ({ memory, photo }: ComicPanel) => !!memory || !!photo;
+
 /** Every pose some pages' panels show, for the player `you`. */
 export const ordersOf = ({ pages }: Pick<Comic, "pages">, you: ComicYou) =>
   pages.flatMap((p) =>
@@ -87,8 +95,15 @@ export const ordersOf = ({ pages }: Pick<Comic, "pages">, you: ComicYou) =>
       posesOf(panel).map((a) => ({
         ...orderFor(a, you),
         tall: closestIn(panel, a),
+        plays: !a.layer && !isStill(panel),
       })),
     ),
+  );
+
+/** Every picture a panel's props are put there as, each as often as it is. */
+const propsOf = ({ props = [] }: ComicPanel) =>
+  props.flatMap(({ picture, struck, runs }) =>
+    [picture, struck?.picture, runs?.picture].flatMap((name) => name ?? []),
   );
 
 const why = (error: unknown) =>
@@ -167,7 +182,9 @@ export class ComicStage {
   private readonly stills = new Map<string, PaintedPose>();
   private readonly scenery = new Map<string, HTMLImageElement>();
   /** Painted props drawn as canvases for the panels, by picture (prop()). */
-  private readonly props = new Map<HTMLImageElement, HTMLCanvasElement>();
+  private readonly props = new Map<string, HTMLCanvasElement>();
+  /** Which of those stills and props a panel still wants. */
+  private readonly toPlace = new PicturesToPlace();
   /** The sheets of moving water, one of each for the whole comic. */
   private readonly water = new Map<WaterName, WaterSheet>();
   /** The panels whose cast didn't paint or couldn't be put in: they have
@@ -183,6 +200,8 @@ export class ComicStage {
   ) {
     this.live = castActs || !lowGraphics();
     const pages = [...script.pages];
+    for (const key of pages.flatMap((page) => this.picturesOf(page)))
+      this.toPlace.want(key);
     this.comic = { ...script, pages };
     const make = async (page: number) => {
       pages[page] = await this.make(pages[page]);
@@ -344,13 +363,18 @@ export class ComicStage {
       throw new Error(
         `comic ${this.comic.id}, page ${page.id}: built before it was painted`,
       );
-    return page.panels.map((panel, p) => {
+    // (Met as they strike when the page was made, and never shown so.)
+    for (const a of page.panels.flatMap((panel) => striking(panel) ?? []))
+      this.toPlace.lookedAt(this.keyOf(a));
+    const nodes = page.panels.map((panel, p) => {
       const built = () =>
         buildPanel(
           panel,
           {
             pose: (a) => this.still(a, panel),
-            prop: (thing) => this.prop(thing, panel),
+            figure: (a, { canvas }, finish) =>
+              this.toPlace.take(this.keyOf(a), canvas, i, finish),
+            prop: (thing) => this.prop(thing, panel, i),
             water: (water) => this.water.get(water),
           },
           p,
@@ -363,30 +387,71 @@ export class ComicStage {
         return built();
       }
     });
+    this.toPlace.emptyFar();
+    return nodes;
   }
+
+  /**
+   * Page `i` is the one being read: its pictures are there, and soon those of
+   * the pages beside it; the others' copies have no pixels meanwhile. (Till
+   * this is first told, all have theirs: a film's.)
+   */
+  reading(i: number) {
+    this.toPlace.reading(i);
+    this.toPlace
+      .settle(
+        () => new Promise((go) => setTimeout(go, READ_A_MOMENT_MS)),
+        () => this.pace.pause(),
+      )
+      .catch((error: unknown) => {
+        if (!(error instanceof ComicDropped))
+          this.trouble(this.comic.pages[i], error);
+      });
+  }
+
+  /** Nobody comes back to page `i` or those before it (a film's): the stills
+   *  and props that no later page has go. */
+  doneWith(i: number) {
+    for (const key of onlyUpTo(i, this.comic.pages.map(this.picturesOf))) {
+      const picture = this.stills.get(key)?.canvas ?? this.props.get(key);
+      if (picture) picture.width = picture.height = 0;
+    }
+  }
+
+  /** The pictures in a panel's element `node` are there to be looked at, on
+   *  whichever page, until what this returns is called. */
+  lend = (node: HTMLElement) => this.toPlace.lend(node);
 
   /** An actor's still picture, if it painted (and with it all its `panel`'s). */
   private still(a: ComicActor, panel?: ComicPanel) {
     if (panel && this.castless.has(panel)) return undefined;
-    return this.stills.get(poseKey(orderFor(a, this.you)));
+    return this.stills.get(this.keyOf(a));
   }
+  private keyOf = (a: ComicActor) => poseKey(orderFor(a, this.you));
+
+  /** The keys of all the stills and props a page wants, each as often as it
+   *  does. */
+  private picturesOf = ({ panels }: ComicPage) =>
+    panels.flatMap((panel) => [
+      ...posesOf(panel).map(this.keyOf),
+      ...propsOf(panel),
+    ]);
 
   /**
-   * A panel prop's painted picture as a canvas, if it loaded: a panel
-   * copies it where the prop stands (comic-panel.ts placed). Drawn from the decoded picture once, when first asked.
+   * A panel prop's painted picture as a canvas to put there, if it loaded.
+   * Drawn from the decoded picture once, when first asked.
    */
   private prop(
-    prop: ComicProp,
+    { picture: name }: ComicProp,
     panel: ComicPanel,
+    page: number,
   ): HTMLCanvasElement | undefined {
     if (this.castless.has(panel)) return undefined;
-    const picture = this.scenery.get(prop.picture);
+    const picture = this.scenery.get(name);
     if (!picture) return undefined;
-    const known = this.props.get(picture);
-    if (known) return known;
-    const canvas = canvasOf(picture);
-    this.props.set(picture, canvas);
-    return canvas;
+    const canvas = this.props.get(name) ?? canvasOf(picture);
+    this.props.set(name, canvas);
+    return this.toPlace.take(name, canvas, page);
   }
 
   /**
@@ -405,10 +470,9 @@ export class ComicStage {
     });
   }
 
-  /** Whether a panel's cast is live: not on Low graphics, nor in a memory or
-   *  a photo. */
+  /** Whether a panel's cast is live: not on Low graphics either. */
   private plays = (panel: ComicPanel) =>
-    this.castLive && !panel.memory && !panel.photo && !this.castless.has(panel);
+    this.castLive && !isStill(panel) && !this.castless.has(panel);
 
   /** How far into `panel` it opens, ms (comic-timing.ts). */
   opensAt = (panel: ComicPanel, carried: boolean) =>
@@ -424,7 +488,6 @@ export class ComicStage {
     node: HTMLElement,
     how: { still: boolean; from: number },
   ): boolean {
-    // (A memory and a photo are their stills: nobody in them breathes.)
     if (!this.plays(panel)) return false;
     const shot = node.querySelector<HTMLElement>(".sc-shot");
     if (!shot) return false;
@@ -441,13 +504,16 @@ export class ComicStage {
         shape = shadow("sc-cast", i);
       return [{ actor, order, painted, shade, shape }];
     });
-    node.classList.remove("is-live", "is-resting");
+    node.classList.remove("is-live", "is-resting", "is-sharpening");
     const { from, to } = cameraOf(panel);
     this.rigs!.play(
       shot,
       cast,
       how.still ? to.zoom : Math.max(from.zoom, to.zoom),
-      () => node.classList.add("is-live"),
+      (live) => {
+        node.classList.toggle("is-live", live);
+        node.classList.toggle("is-sharpening", !live);
+      },
       {
         ...how,
         lanterns: BACKDROPS[panel.backdrop].light === "lanterns",
@@ -494,10 +560,11 @@ export class ComicStage {
     this.rigs?.stop();
   }
 
-  /** Let the pictures and the rig game go. */
+  /** Let the pictures go, those in the panels too, and the rig game. */
   close() {
     this.enough();
     this.letRigsGo();
+    this.toPlace.close();
     for (const p of this.stills.values()) p.canvas.width = p.canvas.height = 0;
     this.stills.clear();
     for (const c of this.props.values()) c.width = c.height = 0;

@@ -185,7 +185,7 @@ test("the step that waited is taken by itself, once, when the page is there", as
 });
 
 // Turned as fast as it goes: each page is looked at in the very moment it
-// comes up, and again when all are there.
+// comes up, and again, all there, on the way back.
 test("no page shows with a figure missing, however fast it is read", async ({
   browser,
 }) => {
@@ -227,19 +227,24 @@ test("no page shows with a figure missing, however fast it is read", async ({
     await onward(page);
     expect(await comic(page).getAttribute("data-page")).toBe(pages.at(-1)!.id);
   }).toPass({ timeout: 80_000, intervals: [50] });
-  const { seen, now } = await page.evaluate(() => {
-    const w = window as unknown as {
-      __seen: Record<string, string>;
-      __made(node: Element): string;
-    };
-    const all = document.querySelectorAll<HTMLElement>(".sc-page");
-    return {
-      seen: w.__seen,
-      now: Object.fromEntries(
-        Array.from(all, (node) => [node.dataset.page, w.__made(node)]),
-      ),
-    };
-  });
+  type Looked = {
+    __seen: Record<string, string>;
+    __made(node: Element): string;
+  };
+  const seen = await page.evaluate(() => (window as unknown as Looked).__seen);
+  await allPagesIn(page);
+  // (Read back: a page further off lets its copies' pixels go.)
+  const now: Record<string, string> = {};
+  for (const { id } of pages.toReversed()) {
+    await expect(async () => {
+      if ((await comic(page).getAttribute("data-page")) !== id)
+        await page.keyboard.press("ArrowLeft");
+      expect(await comic(page).getAttribute("data-page")).toBe(id);
+    }).toPass({ timeout: 20_000, intervals: [100] });
+    now[id] = await page
+      .locator(".sc-page.is-current")
+      .evaluate((node) => (window as unknown as Looked).__made(node));
+  }
   expect(Object.keys(seen)).toEqual(pages.map((p) => p.id));
   expect(seen).toEqual(now);
   expect(errors).toEqual([]);

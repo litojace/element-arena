@@ -441,7 +441,18 @@ export const halcyraPolished: Redesign = {
     up: { part: "wings", at: [131, 163] },
   },
   groundDrop: 5.7,
-  draw({ dir, arms, eye, prefix, palette, replaced, crowned, leftNear, skin }) {
+  draw({
+    dir,
+    arms,
+    across,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    crowned,
+    leftNear,
+    skin,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -480,7 +491,7 @@ export const halcyraPolished: Redesign = {
     const swung = (art: string, turn: string) =>
       dressed ? group(art, turn) : art;
     const inFront = (name: string, mirror = false) =>
-      arms === "raised" && !dressed
+      arms === "raised" && !dressed && !across
         ? spread(k, t, name, mirror)
         : wing(k, t, "front", name, mirror);
     return {

@@ -1239,18 +1239,20 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 }
 .plaza-layer :where(.pz) .polaroid .acts > * {
   box-sizing: border-box;
-  display: block;
+  /* An icon and its label, or a label alone: the kit's gap (.ui-btn). */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-width: 0;
   min-height: 0;
   margin: 0;
   padding: 0 8px;
   border: 0;
   font-size: calc(14px * var(--text-scale, 1));
-  text-align: center;
   text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
   cursor: pointer;
 }
 .plaza-layer :where(.pz) .polaroid .acts > :disabled {

@@ -305,6 +305,7 @@ export const mosslothPolished: Redesign = {
     skin,
     sleeve,
     sleeveless,
+    across,
     arms,
   }) {
     const k = definitions(prefix),
@@ -339,6 +340,7 @@ export const mosslothPolished: Redesign = {
             longer: RAISED_LONGER,
             sleeve,
             sleeveless,
+            across,
             under: hooks(RAISED.hooks),
             worn: hairs(RAISED.shag),
           })),

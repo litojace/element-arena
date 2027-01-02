@@ -7,6 +7,7 @@ import {
 } from "../../../packages/shared/src/raid-prismatail";
 import { setHudStyle } from "./hud-dom";
 import { t } from "./i18n";
+import { byPointer } from "./input/click-origin";
 import { turnMirrorTaps } from "./battle/turn-mirror-taps";
 
 /**
@@ -103,12 +104,12 @@ export function renderPrismatailControls(
       `<button type="button" data-prism-away aria-label="${t("battle.prism.away")}" aria-pressed="false" title="${t("battle.prism.away.title")}"><span class="prism-icon">${ICON.away}</span> ${t("battle.prism.away")}</button>`;
     const turn = panel.querySelector<HTMLButtonElement>("[data-prism-turn]")!;
     // On the touch, not the release. Its click then says nothing new; one
-    // without a pointer (detail 0) is the keyboard's or a screen reader's.
+    // without a pointer is the keyboard's or a screen reader's.
     turn.onpointerdown = (e) => {
       if (e.button === 0) tapTurnMirror();
     };
     turn.onclick = (e) => {
-      if (e.detail === 0) tapTurnMirror();
+      if (!byPointer(e)) tapTurnMirror();
     };
     const away = panel.querySelector<HTMLButtonElement>("[data-prism-away]")!;
     let hold: AbortController | undefined;

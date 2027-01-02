@@ -9,6 +9,7 @@ import {
 } from "./helpers";
 import { pauseClock } from "./paused-clock";
 import { ISLAND, setInsets } from "./ui-measure";
+import { uncountClicks } from "./uncounted-clicks";
 
 /*
  * A round or match that ends on a knockout stays on the court for 1.1 s,
@@ -316,47 +317,49 @@ test("a round that ends on time shows its break at once", async ({
   }
 });
 
-test("a finger or key still fighting never picks an upgrade", async ({
-  browser,
-}) => {
-  test.setTimeout(180_000);
-  const context = await browser.newContext({
-    viewport: { width: 1440, height: 900 },
+for (const counted of [true, false])
+  test(`a finger or key still fighting never picks an upgrade (${counted ? "clicks counted" : "clicks the browser counts 0"})`, async ({
+    browser,
+  }) => {
+    test.setTimeout(180_000);
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+    });
+    try {
+      const page = await context.newPage();
+      await openDuel(page, SIZES[3]);
+      if (!counted) await uncountClicks(page);
+      const picked = () => page.evaluate(() => (window as any).__rites);
+      await end(page, "intermission");
+      // The skill keys pick a rite in a break: not during the wait…
+      await run(page, 500);
+      await page.keyboard.press("KeyQ");
+      await run(page, 560);
+      // …nor with the button down since before the cards…
+      await page.mouse.move(720, 60);
+      await page.mouse.down();
+      await run(page, 150);
+      const card = page.locator(".choice-card").first();
+      await expect(card).toHaveCount(1);
+      const at = (await card.boundingBox())!;
+      await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+      await page.mouse.up();
+      // …nor as they fade in.
+      await page.mouse.down();
+      await page.mouse.up();
+      await page.keyboard.press("KeyQ");
+      expect(await picked()).toEqual([]);
+      // …nor with a press begun as they fade in and let go once they are in:
+      // what counts is when the finger went down (main.ts, notePointerDown).
+      await page.mouse.down();
+      await run(page, 400);
+      await page.mouse.up();
+      expect(await picked()).toEqual([]);
+      // Once they are in, a click picks.
+      await page.mouse.down();
+      await page.mouse.up();
+      expect(await picked()).toEqual([RITES[0]]);
+    } finally {
+      await context.close();
+    }
   });
-  try {
-    const page = await context.newPage();
-    await openDuel(page, SIZES[3]);
-    const picked = () => page.evaluate(() => (window as any).__rites);
-    await end(page, "intermission");
-    // The skill keys pick a rite in a break: not during the wait…
-    await run(page, 500);
-    await page.keyboard.press("KeyQ");
-    await run(page, 560);
-    // …nor with the button down since before the cards…
-    await page.mouse.move(720, 60);
-    await page.mouse.down();
-    await run(page, 150);
-    const card = page.locator(".choice-card").first();
-    await expect(card).toHaveCount(1);
-    const at = (await card.boundingBox())!;
-    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
-    await page.mouse.up();
-    // …nor as they fade in.
-    await page.mouse.down();
-    await page.mouse.up();
-    await page.keyboard.press("KeyQ");
-    expect(await picked()).toEqual([]);
-    // …nor with a press begun as they fade in and let go once they are in:
-    // what counts is when the finger went down (main.ts, notePointerDown).
-    await page.mouse.down();
-    await run(page, 400);
-    await page.mouse.up();
-    expect(await picked()).toEqual([]);
-    // Once they are in, a click picks.
-    await page.mouse.down();
-    await page.mouse.up();
-    expect(await picked()).toEqual([RITES[0]]);
-  } finally {
-    await context.close();
-  }
-});

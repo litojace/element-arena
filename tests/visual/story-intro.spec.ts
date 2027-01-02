@@ -37,6 +37,9 @@ const rect = (page: Page, selector: string) =>
 
 /** How many pictures the film has. */
 const PICTURES = PREMIERE_FILM.pages.flatMap((p) => p.panels).length;
+/** For a test that lets the film play in its own time, 43 s, or opens the game
+ *  twice: over 90 s in the cloud container beside other runs, 2 Jan 2027. */
+const FILM_BUDGET = 240_000;
 /** The film's words, picture by picture (all are laid out from the start): how
  *  far the caption is off the middle (px), its lines, and what Skip lies over. */
 const filmWords = (page: Page) =>
@@ -148,6 +151,7 @@ for (const size of SIZES)
       test("the premiere plays once, then its title", async ({
         page,
       }, info) => {
+        test.setTimeout(FILM_BUDGET);
         const errors = await lobby(page, BEFORE, { told: {}, lang });
         if (size.inset) await setInsets(page, size.inset);
         const film = page.locator(".story-comic.is-premiere");
@@ -351,6 +355,14 @@ test.describe("a phone", () => {
         page.locator(`.sc-page:nth-child(${n}).is-current`),
       ).toBeVisible({ timeout: 15_000 });
       await page.waitForTimeout(700);
+      // (The film lets go of its pictures behind it: never of these.)
+      const figures = page.locator(".sc-page.is-current canvas.sc-actor");
+      expect(
+        await figures.evaluateAll(
+          (all: HTMLCanvasElement[]) => all.filter((c) => !c.width).length,
+        ),
+        `figures without a picture, in picture ${n}`,
+      ).toBe(0);
       await snap(page, info, `premiere-still-${n}`);
     }
     // It ends on its title by itself.
@@ -396,6 +408,7 @@ test.describe("a phone", () => {
   test("the film moves through its pictures to its title", async ({
     page,
   }, info) => {
+    test.setTimeout(FILM_BUDGET);
     await lobby(page, BEFORE, { told: {} });
     await filmComes(page);
     // Whoever stands in a panel is in it as the film begins: every one is
