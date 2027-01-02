@@ -318,6 +318,16 @@ crackles on in a loop of six drawings that melt into each other, so that
 nothing flashes. `scripts/comic-blender/street_surge` draws it and
 `drawn_sheet.py` packs it, as it does the waters.
 
+**A tide that only creeps needs no sheet.** In `ch2.ending/nobody-left` the
+sea comes back over the court's floor in steps (`TIDE_IN` in
+`backdrops/shallows.ts`): six soft pictures of wet sand, dark brown and never
+gray, then the water in two. Each holds what it adds to the ones before it,
+so that fading in one after the other they move inward, and all together they
+are the whole water. The pages after it lay down the same pictures, still.
+`lagoon_court/tide_in.py` cuts them from the rendered water and the island's
+picture: **draw them again whenever either changes** (the docstring says how;
+render `tide`, paint `return`, run it, then `ship.py`).
+
 | Sheet                   | Drawings | Size        | On disk | Decoded |
 | ----------------------- | -------- | ----------- | ------- | ------- |
 | `shallows-breaker`      | 29       | 2048 × 2529 | 821 KB  | 20.7 MB |
