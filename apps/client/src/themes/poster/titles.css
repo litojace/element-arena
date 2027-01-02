@@ -70,7 +70,8 @@
   grid-row: 1;
   grid-column: 1;
   display: block;
-  width: var(--badge);
+  /* As wide as its drawing: title-tag.ts writes the ratio. */
+  width: auto;
   height: var(--badge);
   max-width: none;
 }

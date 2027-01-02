@@ -5,6 +5,11 @@ import { INK } from "../art/rarity-materials";
 /** The names' own edge (--name-edge, rank-badge.css): a picture can't read the
  *  page's tokens (tests/unit/title-look.test.ts holds them equal). */
 export const ICON_EDGE_PX = 1.2;
+/** A drawing's left side and width, with room for its edge at 14 px. */
+export type IconBox = readonly [left: number, width: number];
+/** The same for every icon: its height with that room above and below. */
+export const ICON_TOP = -1;
+export const ICON_HEIGHT = 42;
 /** The dark line round a solid: as wide on screen at every size. */
 export const rim = (px = ICON_EDGE_PX) =>
   `stroke="${INK}" stroke-width="${px}" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"`;

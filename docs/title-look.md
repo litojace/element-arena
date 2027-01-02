@@ -28,6 +28,13 @@ draws it, never a screen's own markup (`tests/unit/title-look.test.ts`).
 - **One drawing an icon, at every size and place:** one clear thing in two or
   three tones with one light, no mark under 1.5 px in the Lobby. Rich means a
   good idea and shape, not many small lines.
+- **An icon's box is as wide as its drawing** (`box` in `titles/designs.ts`),
+  with room for the edge at 14 px, so a narrow icon leaves the words their
+  room. In the Lobby no icon is under 1.6 letters' heights (14 px): keep the
+  drawing simple and narrow rather than shrink it.
+- **Icons stay vectors, not ready-made pictures:** the 1.2 px edge is the same
+  at every size, and a picture's would grow with it. Painting a long list of
+  titles measured 13% faster with pictures (2 Jan 2027), too little.
 - **One edge,** `--name-edge` (1.2 px, `themes/poster/rank-badge.css`), for
   the letters, the icons (`ICON_EDGE_PX`, held equal by a test), the name, the
   crown and the rank's badge. The letters' edge is their shadow moved twelve
@@ -46,9 +53,10 @@ still.
 
 - **In a party** each caption is two lines: the leader's crown, the rank's
   badge and the name, then the title (`lobby/seat-caption.ts`). A long name
-  ends in "…"; a title never does: it takes two lines, and the row's icons,
-  then its letters, shrink together until the widest fits
-  (`lobby/title-fit.ts`, never under 9 px).
+  ends in "…"; a title never does: the row's icons, then its letters,
+  shrink together until the widest fits (`lobby/title-fit.ts`, never under
+  9 px), a long title reaches into the room its neighbors leave, and only then
+  does it take two lines.
 - **Alone,** your title stands under your fighter's name; without one, your
   Spire floor and win streak stand there. Your rank's badge is at the corner
   of your picture on your player card (`lobby/card-rank.ts`), its words on
