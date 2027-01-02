@@ -1218,6 +1218,8 @@ const lines: Lines<typeof shop> = {
   "shop.title.partners-in-climb": "登塔搭档",
   "shop.title.dream-team": "梦之队",
   "shop.title.inseparable": "形影不离",
+  "shop.title.ray-of-sunshine": "小太阳",
+  "shop.title.everybody-s-favorite": "人见人爱",
   "shop.title.eighth-note": "第八个音",
   "shop.reward.eighth-note-aura": "第八个音光环",
   "shop.reward.eighth-note-aura.text":
