@@ -102,10 +102,7 @@ export class GroundTextures {
   ready(jobs: readonly PaintJob[], from?: PaintedFrom) {
     const waited = this.pending.size > 0;
     this.pending.clear();
-    const lacking = jobs.filter((job) => {
-      const key = paintJobKey(job);
-      return !this.textures.exists(key) && !this.failed.has(key);
-    });
+    const lacking = jobs.filter((job) => this.lacks(job));
     for (const job of lacking) this.pending.add(paintJobKey(job));
     if (!lacking.length) {
       from?.drop();
@@ -118,13 +115,33 @@ export class GroundTextures {
     return false;
   }
 
+  private lacks(job: PaintJob) {
+    const key = paintJobKey(job);
+    return !this.textures.exists(key) && !this.failed.has(key);
+  }
+
+  /**
+   * Paint a coming ground's picture ahead (the Spire's next boss floor, while
+   * its stairs are open): asked again each frame until it says it is done.
+   * Nothing on show waits for it, but it waits for what it is painted `from`:
+   * painted sooner, it would keep its model's plain color for the whole fight.
+   */
+  ahead(job: PaintJob, from?: PaintedFrom) {
+    if (!this.lacks(job)) {
+      from?.drop();
+      return true;
+    }
+    if (!from || from.here()) this.ask(job);
+    return false;
+  }
+
   /** What the ground is made from is still coming, and gives up by itself:
    * the loading screen goes on waiting (stalled). */
   waits() {
     this.movedAt = this.clock();
   }
 
-  /** Paint this picture in a coming frame (the Spire's next floor), waiting for nothing. */
+  /** Paint this picture in a coming frame, waiting for nothing. */
   ask(job: PaintJob) {
     const key = paintJobKey(job);
     if (this.textures.exists(key)) return;

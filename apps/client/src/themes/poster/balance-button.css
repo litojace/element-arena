@@ -1,0 +1,51 @@
+/* The round "+" beside the balance (iap/balance-button.ts): where coin packs
+   are sold, a button of its own, in the coins' gold and the coin's ink ring,
+   still, with no badge and no pulse. Its press area is a finger's 44 px and
+   starts where the balance's ends; the disc is drawn smaller in the middle
+   of it, so there is a clear gap to the number and to the gear. */
+:root[data-ui="poster"] body.hub-active #account-coins-add {
+  order: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  /* The bar's own gap is inside the press area. */
+  margin: -2px 1px 0 -8px;
+  padding: 0;
+  border: 0;
+  /* Its corners press too. */
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-ui="poster"] .balance-plus {
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+  filter: drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.45));
+}
+/* Pressed, it sinks the height of its side. */
+:root[data-ui="poster"] #account-coins-add:active > .balance-plus {
+  transform: translateY(1px);
+  filter: none;
+}
+:root[data-ui="poster"] #account-coins-add:is(:hover, :focus-visible) {
+  filter: brightness(1.08);
+}
+@media (max-height: 500px), (max-width: 760px) {
+  /* Level with the balance, and 8 px clear of the gear's own 44 px, so a
+     thumb at the screen's edge means one of them. */
+  :root[data-ui="poster"] body.hub-active #account-coins-add {
+    margin: -5px 4px 0 -8px;
+  }
+  :root[data-ui="poster"] .balance-plus {
+    width: 24px;
+    height: 24px;
+  }
+  /* "99,999" beside its coin, and no slack: the "+" needs the room. */
+  :root[data-ui="poster"] body.hub-active #account-coins.has-plus > .coin-chip {
+    width: 104px;
+  }
+}

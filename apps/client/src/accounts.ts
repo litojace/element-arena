@@ -35,8 +35,12 @@ import {
   resetFounder,
   type FounderDeps,
 } from "./iap/founder-purchase";
+import { balanceButtons } from "./iap/balance-button";
+import { openCoinPanel } from "./iap/coin-panel";
 import {
+  loadCoinPacks,
   recoverCoins,
+  onCoinSale,
   resetCoinPacks,
   type CoinDeps,
 } from "./iap/coin-purchase";
@@ -63,7 +67,6 @@ import type { SpireProgress } from "../../../packages/shared/src/spire";
 import type { SpireWeeklyProgress } from "../../../packages/shared/src/spire-weekly";
 import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
-import { coinChip, coins } from "./shop-ui";
 import { storyResultsUp } from "./story/results-up";
 import { openMissions, type MissionsScreen } from "./screens/missions";
 import { loadPartyProgress, partyProgressOf } from "./party/party-progress";
@@ -643,6 +646,7 @@ export class AccountUI {
   );
   constructor(private hooks: Hooks) {
     this.renderNav();
+    onCoinSale(() => this.renderNav());
     if (!this.client) {
       this.checked = true;
       hooks.onSession(null);
@@ -842,6 +846,8 @@ export class AccountUI {
           void recoverFounder(this.founderDeps());
           void recoverCoins(this.coinDeps());
         }
+        // Are coin packs sold to this player? The balance's "+" says so.
+        if (!samePlayer) void loadCoinPacks(this.coinDeps());
         // Raids, the Spire and the Shop are separate records: asked for
         // together, the profile (and the skins it wears) arrives in one
         // round trip instead of three in a row.
@@ -1385,7 +1391,7 @@ export class AccountUI {
     const marked = hasWayMark(document.getElementById("account-profile")),
       worn = root.querySelector<HTMLElement>(".account-avatar");
     root.innerHTML = this.account
-      ? `<button class="quiet coin-button" id="account-coins" aria-label="${this.economy?.unlimitedCoins ? t("welcome.nav.shopUnlimited") : this.economy ? t("welcome.nav.shopCoins", { coins: coins(this.economy.balance) }) : t("welcome.nav.shopYour")}">${coinChip(this.economy?.balance, "", this.economy?.unlimitedCoins, true)}</button><button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
+      ? `${balanceButtons(this.economy)}<button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
       : `<button class="quiet" id="account-login">${iconLabel("enter", t("welcome.auth.login"))}</button><button class="secondary" id="account-signup">${iconLabel("add-friend", t("welcome.nav.signup"))}</button>`;
     keepAvatar(root, worn);
     this.syncAvatar();
@@ -1403,6 +1409,8 @@ export class AccountUI {
           this.fittingRoom.close();
         else void this.showShop();
       };
+      const add = document.getElementById("account-coins-add");
+      if (add) add.onclick = () => this.openCoins();
       element("account-logout").onclick = () => void this.logOut();
       if (this.account.isAdmin)
         element("account-admin").onclick = () => void this.showAdmin();
@@ -2411,6 +2419,7 @@ export class AccountUI {
       }
     };
     return {
+      account: accountId ?? "guest",
       data: () => ({
         economy: this.economy ?? null,
         progress: this.raidProgress,
@@ -2492,9 +2501,25 @@ export class AccountUI {
         this.hooks.notify(message, kind),
       founder: this.founderDeps(),
       coinPacks: this.coinDeps(),
-      saveAccount: (from: ShopSection) =>
-        void this.saveAccount(() => void this.showShop(from)),
+      getCoins: () => this.openCoins(),
+      saveAccount: () =>
+        void this.saveAccount(() => void this.showShop("today")),
     };
+  }
+  /** The coin packs, over wherever the player is. A guest who saves the
+   * account comes back to them, over the same tab of the Shop if it was up. */
+  private openCoins() {
+    const room = this.fittingRoom;
+    openCoinPanel({
+      coinPacks: this.coinDeps(),
+      saveAccount: () => {
+        const from = room?.isOpen ? { ...room.view } : undefined;
+        void this.saveAccount(async () => {
+          if (from) await this.showFittingRoom(from.mode, from.section);
+          this.openCoins();
+        });
+      },
+    });
   }
   /** Coin packs, bought as this player (iap/coin-purchase.ts). */
   private coinDeps(): CoinDeps {
@@ -2863,7 +2888,7 @@ export class AccountUI {
           this.profileScreen = undefined;
           const back = this.afterSaveAccount;
           this.afterSaveAccount = undefined;
-          if (byPlayer && this.account?.id === accountId) back?.();
+          if (byPlayer && this.account?.id === accountId) void back?.();
         },
       });
       // Which players in your matches are friends (their names open cards).
@@ -3154,10 +3179,10 @@ export class AccountUI {
   }
   /** Where saving the account was asked from: back there once the player
    * closes the card, not when they go on to another screen. */
-  private afterSaveAccount?: () => void;
+  private afterSaveAccount?: () => void | Promise<void>;
   /** The player card, straight on the email box that saves a guest's account
    * (its form is the card's first block). */
-  private async saveAccount(back?: () => void) {
+  private async saveAccount(back?: () => void | Promise<void>) {
     const shown = this.showProfile();
     this.afterSaveAccount = back;
     // In the tap itself, or an iPhone keeps its keyboard down.

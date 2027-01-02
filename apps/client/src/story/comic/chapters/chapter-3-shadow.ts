@@ -442,8 +442,9 @@ export const CHAPTER_3_SHADOW: Comic = {
               facing: "down",
               // (No `light`: that shadow lies on a floor, and would run down
               // the wall's face.)
+              // (Its cup on the wall's top, its ink run down the tiles.)
               on: "the garden's wall",
-              spot: { x: 21.5, bottom: 72, height: 14 },
+              spot: { x: 21.5, bottom: 69.6, height: 14 },
             },
           ],
           sounds: [

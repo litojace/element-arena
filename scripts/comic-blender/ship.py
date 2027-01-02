@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 import made_from
+import traced
 
 SOFT_SIZE = (1440, 360)
 # How finely the see-through part is kept: at 60 a lamp's glow on the sky goes
@@ -221,6 +222,7 @@ def main():
         lit = place.PICTURES.get(name, ("",))[0] in getattr(place, "LIT", {}) and name not in getattr(place, "SMOOTH", ())  # (a glow on the air itself)
         im.save(file, quality=quality, method=6, alpha_quality=LIT_CLEAR if lit else CLEAR)
         print(f"{name}.webp  {im.size[0]}x{im.size[1]}  {os.path.getsize(file) / 1024:.0f} KB")
+    traced.trace(o.place, o.out)
     made_from.note(o.place, o.out)
 
 
