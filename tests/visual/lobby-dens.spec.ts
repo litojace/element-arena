@@ -137,7 +137,7 @@ for (const size of SIZES) {
   }, info) => {
     // Coins for the Rooftop (2,500) but 160 short of the Space Deck.
     const { context, page, errors } = await openAt(browser, size, undefined, {
-      balance: 3340,
+      balance: 4340,
     });
     try {
       await expect.poll(() => shownDen(page)).toBe("club");
@@ -217,7 +217,7 @@ for (const size of SIZES) {
         ["dojo", "is-open"],
         ["beach", "is-level"],
         ["cabin", "is-level"],
-        ["roof", "is-coins"],
+        ["roof", "is-level"],
         ["space", "is-coins"],
       ]);
       // Each tile's foot reads in full and its touch target is big enough.
@@ -284,17 +284,17 @@ for (const size of SIZES) {
       await expect
         .poll(() => page.evaluate(() => (window as any).__denCalls))
         .toEqual(["/api/account/den:tree"]);
-      // A level ahead says which; coins short says how many.
+      // A level ahead says which (coins short: the level 15 test below).
       await sheet.locator('[data-den="beach"]').click();
       await expect(page.locator("#toast")).toContainText("15");
-      await sheet.locator('[data-den="space"]').click();
-      await expect(page.locator("#toast")).toContainText("160");
+      await sheet.locator('[data-den="roof"]').click();
+      await expect(page.locator("#toast")).toContainText("40");
       expect(
         await page.evaluate(() => (window as any).__denCalls),
       ).toHaveLength(1);
 
       // Buying: the confirm with the den's picture, price and what's left.
-      await sheet.locator('[data-den="roof"]').click();
+      await sheet.locator('[data-den="space"]').click();
       const confirm = page.locator("[data-ui-confirm] .ui-modal");
       await expect(confirm).toBeVisible();
       await settle(page);
@@ -304,7 +304,7 @@ for (const size of SIZES) {
           .locator(".den-thumb > img")
           .evaluate((img: HTMLImageElement) => img.naturalWidth),
       ).toBe(640);
-      await expect(confirm).toContainText("2,500");
+      await expect(confirm).toContainText("3,500");
       await expect(confirm).toContainText("840");
       await snap(page, info, `lobby-den-buy-${name}`);
       await confirm.locator("[data-ui-confirm-ok]").click();
@@ -312,12 +312,12 @@ for (const size of SIZES) {
       await expect(page.locator(".bought")).toBeVisible();
       expect(await shownDen(page)).toBe("tree");
       await wearBought(page);
-      await expect.poll(() => shownDen(page)).toBe("roof");
-      await expect(sheet.locator('[data-den="roof"]')).toHaveClass(/is-use/);
+      await expect.poll(() => shownDen(page)).toBe("space");
+      await expect(sheet.locator('[data-den="space"]')).toHaveClass(/is-use/);
       expect(await page.evaluate(() => (window as any).__denCalls)).toEqual([
         "/api/account/den:tree",
-        "/api/account/den/buy:roof",
-        "/api/account/den:roof",
+        "/api/account/den/buy:space",
+        "/api/account/den:space",
       ]);
       expect(errors).toEqual([]);
     } finally {
@@ -550,7 +550,7 @@ test("in a friend's party you stand in the leader's den, and the den icon says s
       await expect.poll(() => shownDen(page)).toBe("beach");
       // Not yours to change: the icon stays (the tabs never move) and says
       // whose den it is; no picker opens.
-      await expect(page.locator("#lobby-host-name")).toContainText("Leader");
+      await expect(page.locator("#lobby-fighter-tag")).toContainText("Leader");
       await page.locator("#hub-den").click();
       await expect(page.locator("#toast")).toContainText("leader's den");
       await expect(page.locator("#den-picker")).toHaveCount(0);
@@ -705,6 +705,12 @@ for (const [size, lang] of [
           words["hub.den.free"],
         );
       }
+      // Coins short: the tap says how many, and nothing is asked.
+      await sheet.locator('[data-den="space"]').click();
+      await expect(page.locator("#toast")).toContainText(
+        words["hub.den.needCoins"].replace("{n}", "3500"),
+      );
+      await expect(page.locator("[data-ui-confirm]")).toHaveCount(0);
       await sheet.locator('[data-den="cabin"]').scrollIntoViewIfNeeded();
       await snap(page, info, `lobby-den-cabin-open-${name}`);
       await sheet.locator('[data-den="cabin"]').click();

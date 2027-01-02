@@ -307,7 +307,7 @@ export function cupFramePreview(me: RanksData["me"]): ItemPreview {
       {
         label: t("players.cup.preview.reward"),
         text: " ",
-        html: `<span class="ip-reward-row">${price(prize.coins)}${shardPrice(prize.shards)}${titleTag(WEEKEND_CUP.title, titleColorOf(WEEKEND_CUP.title) ?? "#ffc83d")}</span>`,
+        html: `<span class="ip-reward-row">${price(prize.coins)}${shardPrice(prize.shards)}${titleTag(WEEKEND_CUP.title, titleColorOf(WEEKEND_CUP.title) ?? "#ffc83d", { wrap: true })}</span>`,
       },
       {
         label: t("players.cup.preview.how"),
@@ -462,7 +462,7 @@ export function rankTierPreview(
 ): ItemPreview | null {
   const t = roadTiers(r, me.titles)[tier];
   if (!t) return null;
-  const reward = `<span class="ip-reward-row">${titleTag(t.name, titleColorOf(t.name) ?? t.color)}${t.coins ? price(t.coins) : ""}</span>`;
+  const reward = `<span class="ip-reward-row">${titleTag(t.name, titleColorOf(t.name) ?? t.color, { wrap: true })}${t.coins ? price(t.coins) : ""}</span>`;
   return {
     art: {
       title: t.name,

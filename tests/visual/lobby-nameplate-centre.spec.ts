@@ -34,13 +34,13 @@ for (const lang of ["en", "es", "vi"])
         await skipTour(page);
         await page.addInitScript((lang) => {
           localStorage.setItem("ea-locale", lang);
-          // A win streak: the third tag, beside the element and the rank.
+          // No title worn: the Spire's floor and the win streak stand there.
+          (window as any).__accountPatch = { title: null, titleColor: null };
           (window as any).__economyPatch = { pvpStreak: { now: 3, best: 3 } };
         }, lang);
         const errors = await openHub(page);
         if (size.island) await setInsets(page, ISLAND);
         await expect(page.locator("#lobby-streak-chip")).toBeVisible();
-        await expect(page.locator("#lobby-rank-chip")).toBeVisible();
         await settle(page);
         const m = await page.evaluate(() => {
           const r = (s: string) =>

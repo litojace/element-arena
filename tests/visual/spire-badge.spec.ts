@@ -31,7 +31,8 @@ async function open(
         claimed: [],
         clears: {},
       };
-      // The longest tag row: a win streak too.
+      // No title worn, so the floor and a win streak stand under the name.
+      w.__accountPatch = { title: null, titleColor: null };
       w.__economyPatch = { pvpStreak: { now: 3, best: 3 } };
       w.__history = { me, [KAI]: kai };
       w.__friends = {
@@ -133,7 +134,7 @@ for (const lang of ["en", "es", "vi"])
 
 test("no mark before a first floor", async ({ page }) => {
   await open(page, { floor: 0 });
-  await expect(page.locator("#lobby-rank-chip")).toBeVisible();
+  await expect(page.locator("#lobby-fighter-element")).toBeVisible();
   await expect(page.locator("#lobby-spire-badge")).toBeHidden();
   await page.click("#account-profile");
   await expect(page.locator(".profile-panel .pf-card")).toBeVisible();

@@ -311,7 +311,7 @@ its eyes on long stalks, heart sunglasses. Searched on 27 December, on
 | Picture                                                                    | What it needs                                                                                 |
 | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | The game's page, the briefing's and the results' (`boss-redesign/painted`) | Done                                                                                          |
-| Raid poster, `prismatail` in 4 pictures                                    | Done: `scripts/boss-posters`, from the rig                                                    |
+| Raid poster, `prismatail` in 4 pictures                                    | Done: `scripts/boss-posters`, from the rig; in the Sun Atrium by morning since 2 January      |
 | Avatars 23, 49 and 75                                                      | Done: `scripts/prismell-art/avatars.py`; the ids stay                                         |
 | Website boss card, `img/bosses/prismatail`                                 | Done                                                                                          |
 | Website raid stage, `img/raids/prismatail-fight-*`                         | Done, with its words in the six languages                                                     |

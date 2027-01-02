@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { TIMES } from "../../apps/client/src/story/premiere/timing";
+import { fileSeconds } from "../../scripts/sounds/m4a-seconds";
 
 const script = readFileSync("scripts/music/cut-premiere.py", "utf8");
 const [wrong, back, length] = script
@@ -25,13 +26,6 @@ const comes = (picture: keyof typeof TIMES) => {
   return at / 1000;
 };
 
-/** How long an .m4a plays, s: what its header (mvhd) says. */
-function playsFor(file: string) {
-  const bytes = readFileSync(file),
-    at = bytes.indexOf("mvhd") + 4;
-  return bytes.readUInt32BE(at + 16) / bytes.readUInt32BE(at + 12);
-}
-
 describe("the premiere's song", () => {
   it("stops at the wrong note and is back as you look at the sheep", () => {
     expect(wrong).toBe(comes("wrong") + TIMES.wrong.at / 1000);
@@ -41,7 +35,7 @@ describe("the premiere's song", () => {
   it("is home with the title's last note, and rings on past it", () => {
     const home = comes("title") + TIMES.title.do / 1000;
     expect(length).toBeGreaterThan(home + 3);
-    expect(playsFor("apps/client/src/music/premiere.m4a")).toBeCloseTo(
+    expect(fileSeconds("apps/client/src/music/premiere.m4a")).toBeCloseTo(
       length,
       1,
     );

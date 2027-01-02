@@ -13,6 +13,7 @@ import {
   type CreaturePart,
   creatureSvgRenderer,
 } from "../creature-design";
+import { liesOverShoulders } from "../skins/tailored/over-shoulders";
 import { FEET, FIGURE_BOX } from "./figure-box";
 import { type MarkName, markSvg } from "./marks";
 import { type ToolName, toolSvg } from "./tools";
@@ -87,17 +88,24 @@ export function crewPicture(id: CharacterId, pose: Pose): string {
   };
   const isArm = (part: CreaturePart) => part === "armL" || part === "armR";
   const { lean = 0, lying = 0 } = pose;
+  // From the front a raised arm lies over the torso, if what it wears there
+  // does not cover the shoulder (raisedOverTorso).
+  const covered = facing === "down" && liesOverShoulders(look.skin, "down"),
+    farOver = facing === "down" && farLift !== 0 && !covered,
+    nearUnder = covered && nearLift !== 0;
   const drawn = [
-    arm("armL", farLift),
+    farOver ? "" : arm("armL", farLift),
+    nearUnder ? arm("armR", nearLift) : "",
     layer(
       false,
       (part) => !isArm(part) && !FACE.includes(part) && !(lean && isLeg(part)),
     ),
+    farOver ? arm("armL", farLift) : "",
     nearLift ? "" : arm("armR", 0),
     layer(false, (part) => FACE.includes(part) && !(asleep && part === "eyes")),
     asleep ? closedEye(id, facing) : "",
     // Raised, the near arm comes before the chin.
-    nearLift ? arm("armR", nearLift) : "",
+    nearLift && !nearUnder ? arm("armR", nearLift) : "",
     pose.mark ? markSvg(pose.mark, facing) : "",
   ];
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * SHARP}" height="${h * SHARP}" viewBox="${view}">${lean ? layer(false, isLeg) : ""}${turned(lean || lying, lean ? hips(id, facing) : FEET, drawn.join(""))}</svg>`;

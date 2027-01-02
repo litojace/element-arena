@@ -1,3 +1,4 @@
+import { raisedWingSleeves } from "../../raised-wing-sleeves";
 import {
   dot,
   flat,
@@ -102,6 +103,8 @@ const SLEEVE = {
     band: "M134 134.4Q126 140.4 115 137.6Q104.4 137 97.6 131.6",
   },
 } as const;
+/** Its open side: what it has no line on at rest. */
+const UNDERSIDE_OF_BAND = "M117.6 130Q115.8 118 112 110";
 const sleeve = (k: Kit, name: string, seen: keyof typeof SLEEVE) => {
   const { shape, outline, band } = SLEEVE[seen];
   return k.form(
@@ -199,9 +202,12 @@ const helmet = (k: Kit, dir: RedesignView) =>
  */
 export const HALCYRA: TailoredCostume = {
   headdress: true,
-  dress: ({ dir }) => ({
-    ...wings(dir),
-    body: { over: (k) => suit(k, dir) },
-    head: { over: (k) => helmet(k, dir) },
-  }),
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...raisedWingSleeves(view, wings(dir), UNDERSIDE_OF_BAND),
+      body: { over: (k) => suit(k, dir) },
+      head: { over: (k) => helmet(k, dir) },
+    };
+  },
 };

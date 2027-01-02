@@ -225,6 +225,7 @@ import {
   inviteWithdrawnSchema,
   inviteDeclinedSchema,
   partyKickedSchema,
+  shownRank,
 } from "../../../packages/shared/src/accounts";
 import "./share-card";
 import "./plaza/plaza-screen";
@@ -263,6 +264,7 @@ import {
   markMatchStart,
   matchCoins,
   matchRecords,
+  myRating,
   reportMatch,
   revealWon,
 } from "./results/match-results";
@@ -1041,6 +1043,7 @@ const partyDeps = {
   leave,
   dialog,
   accountsUI: () => accountsUI,
+  rankNow: () => shownRank(myRating),
 };
 export type PartyDeps = typeof partyDeps;
 bindParty(partyDeps);

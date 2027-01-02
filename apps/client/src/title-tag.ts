@@ -1,6 +1,7 @@
 import { botTitleLevel } from "../../../packages/shared/src/bot-title";
 import {
   TITLE_LOOK_COLORS,
+  titleLimited,
   titleLook,
   titleTier,
 } from "../../../packages/shared/src/title-tier";
@@ -69,5 +70,5 @@ export function titleTag(
       : "";
   // data-words: the same words again under the painted ones, as their dark
   // edge (an edge on painted letters would be painted too).
-  return `<span class="${cls}" data-tier="${tier}"${look ? ` data-look="${look}"` : ""} data-words="${words}" style="--title:${c};color:${c}${paint}" title="${esc(t("shop.title.tier", { tier: rarityName(tier) }))}">${icon}<span>${words}</span>${icon}</span>`;
+  return `<span class="${cls}" data-tier="${tier}"${look ? ` data-look="${look}"` : ""} ${titleLimited(title) ? "data-limited " : ""}data-words="${words}" style="--title:${c};color:${c}${paint}" title="${esc(t("shop.title.tier", { tier: rarityName(tier) }))}">${icon}<span>${words}</span>${icon}</span>`;
 }

@@ -402,6 +402,14 @@ game was yellow):
   design, docs/localization.md, "Fonts"), emoji, and symbols (`NO_POSTER_GLYPH`:
   arrows, checks, shapes, maths, fractions; never a letter, mark, digit or
   punctuation).
+  - **One exception: a high title's letters** (owner, 2 Jan 2027: "độ hiếm
+    càng cao thì m có quyền đổi font, xài font chữ fancy và xịn có tính mỹ
+    thuật hơn nha, đừng lố quá thôi"). Epic, Legendary and Mythical titles
+    have a display font each ("Title Epic", "Title Legendary", "Title
+    Mythic": `themes/poster/title-fonts.css`), under the Open Font License,
+    hosted by the game in both halves and loaded when it starts. Titles
+    only; the same checks hold for them
+    ([docs/title-look.md](title-look.md)).
   - **The check:** `tests/visual/font-fallback.ts` asks Chromium which
     fonts drew each element's words (CDP `CSS.getPlatformFontsForNode`)
     and, where a system font drew some, measures each character in the

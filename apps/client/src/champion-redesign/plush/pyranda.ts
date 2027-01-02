@@ -20,6 +20,7 @@ import {
 } from "../kit";
 import { sided } from "../limbs";
 import { earsInProfile } from "../near-ear";
+import { overArms, overShoulder } from "../over-clothes";
 import type { Layers, Redesign, RedesignContext } from "../registry";
 import {
   ball,
@@ -40,7 +41,7 @@ import {
   type Kit,
 } from "./soft";
 import { EAR_ROOT } from "./base";
-import { jointsOf } from "./joints";
+import { jointsOf, UNDER_SHOULDER } from "./joints";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { LOW_PAWS } from "./limb-motion";
 import { IN_PAWS, raisedArms } from "./raised-arm";
@@ -210,7 +211,7 @@ function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
           (shape) =>
             flat(shape, coat([0.79, fur.mid, 0])) +
             line(rings, fur.deep, 8, 0.3),
-          9,
+          { opens: 9 },
         )
       : k.form(
           ribbon(spine),
@@ -374,6 +375,13 @@ const worry = ({ skin, palette }: RedesignContext, x: number, y: number) =>
 // ----------------------------------------------------------------------- Body
 const strap = (t: Tones, d: string) =>
   line(d, t.p.dark, 7) + line(d, LEATHER, 4.2);
+/** From the front: its top crosses a raised arm, its foot goes under both. */
+const frontStrap = (k: Kit, t: Tones) =>
+  overShoulder(k, strap(t, "M90 112Q98 133 130 146"), 129);
+/** From behind: it runs on round the side, where no arm is raised. */
+const BACK_STRAP = "M136 118Q106 140 62 148";
+/** A raised arm grows out of there: then it goes up over the shoulder. */
+const BACK_STRAP_UP = "M113.3 131.7C122 127.4 128.4 125.6 127.6 102";
 /** The one chestnut it carries, still warm. */
 const chestnut = (t: Tones, x: number, y: number) =>
   path(
@@ -503,6 +511,7 @@ const pyrandaIn = (b: Build): Redesign => ({
   longCut: PLUSH_ROBE,
   armSeat: IN_PAWS,
   pivots: jointsOf({
+    arm: UNDER_SHOULDER,
     tail: [106, 158],
     side: { tail: [112, 158] },
     backTail: [106, 165],
@@ -564,7 +573,8 @@ const pyrandaIn = (b: Build): Redesign => ({
               figure.body,
               lampLight(k, "warmth", LAMP, [152, 150, 44], 0.6) +
                 (b.strap
-                  ? strap(t, "M136 118Q106 140 62 148") +
+                  ? strap(t, BACK_STRAP) +
+                    overArms(strap(t, BACK_STRAP_UP) + chestnut(t, 116, 137)) +
                     chestnut(t, 116, 137) +
                     chestnut(t, 92, 146)
                   : backTicks(fur.deep)) +
@@ -575,7 +585,7 @@ const pyrandaIn = (b: Build): Redesign => ({
               bodyCoat(k, fur, dir),
               dot(100, 151, 22, 21, t.belly, 0.95) +
                 underHead(k, fur.deep) +
-                (b.strap ? strap(t, "M90 112Q98 133 130 146") : ""),
+                (b.strap ? frontStrap(k, t) : ""),
             ) + inPaws(t, ctx, 100, 148),
         ...inSleeves({
           armL: hugging(k, t, "front", ctx.sleeveless, -1),
@@ -591,11 +601,10 @@ const pyrandaIn = (b: Build): Redesign => ({
     if (ctx.arms === "raised") {
       const up = raisedArms(k, dir, {
         fur: sock,
-        root: fur.coat,
+        body: fur,
         pad: t.belly,
         sleeve: ctx.sleeve,
         sleeveless: ctx.sleeveless,
-        shoulder: { front: [116, 126], side: [105, 126] },
       });
       // On the body from the front; hugged.ts lays either on the open palm.
       if (dir === "left") up.armR = inPaws(t, ctx, ...NUT_SIDE) + up.armR;

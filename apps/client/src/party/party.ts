@@ -1,6 +1,5 @@
 import {
   partyStateSchema,
-  shownRank,
   type PartyState,
 } from "../../../../packages/shared/src/accounts";
 import {
@@ -18,7 +17,6 @@ import { t } from "../i18n";
 import { iconLabel } from "../menu-icons";
 import { partySheetMarkup } from "../party-sheet";
 import { partyInviteRow } from "../screens/friends-view";
-import { myRating } from "../results/match-results";
 import { serverNow } from "../server-clock";
 import { askConfirm } from "../ui/hub-panel";
 import type { PartyDeps as Deps } from "../main";
@@ -48,7 +46,8 @@ let socket!: Deps["socket"],
   renderMenu!: Deps["renderMenu"],
   leave!: Deps["leave"],
   dialog!: Deps["dialog"],
-  accountsUI!: Deps["accountsUI"];
+  accountsUI!: Deps["accountsUI"],
+  rankNow!: Deps["rankNow"];
 export function bindParty(deps: Deps) {
   ({
     socket,
@@ -64,6 +63,7 @@ export function bindParty(deps: Deps) {
     leave,
     dialog,
     accountsUI,
+    rankNow,
   } = deps);
   socket.on("party", onPartyEvent);
 }
@@ -445,7 +445,7 @@ export function syncParty() {
     economy.saved?.looks ?? null,
     worn.saved ?? null,
     dens.saved?.den ?? null,
-    shownRank(myRating) ?? null,
+    rankNow() ?? null,
   ]);
   if (partyLookSeen !== undefined && partyLookSeen !== look)
     socket.emit("party-look");

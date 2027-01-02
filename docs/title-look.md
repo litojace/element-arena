@@ -1,0 +1,52 @@
+# How a title looks
+
+A player's title is shown in full wherever it is worn: under the name in the
+Lobby, on the Profile and the cards before a fight, over the fighter and in
+the Plaza (owner, 2 Jan 2027). `titleTag()` (`apps/client/src/title-tag.ts`)
+draws it, never a screen's own markup (`tests/unit/title-look.test.ts`).
+
+## Its parts
+
+- **Letters by tier, no plate behind them.** Common and Rare keep the game's
+  Archivo. Epic, Legendary and Mythical have a display font each, named for
+  its job in `themes/poster/title-fonts.css` ("Title Epic", "Title
+  Legendary", "Title Mythic"): another choice is another file there and
+  nothing else. Owner, 2 Jan 2027: "màu sắc của dàn title độ hiếm càng cao
+  thì m có quyền đổi font, xài font chữ fancy và xịn có tính mỹ thuật hơn
+  nha, đừng lố quá thôi, còn màu sắc thì đừng mix nó rối quá, vẫn cho m dùng
+  gradient cho đẹp nhưng dễ đọc và thuận mắt xíu nha".
+- **One hue a title,** light to deep, over its own dark side.
+- **An icon at both ends,** never one alone: a button (Common), a nut (Rare),
+  a gem (Epic), a medal in laurel (Legendary), a winged star (Mythical). A
+  title sold or given for a time has a wax seal. Drawn in
+  `titles/badge-bodies.ts`; a title with a design of its own has a row in
+  `titles/designs.ts`.
+- **One edge,** `--name-edge` (1.4 px), for the letters, the icons, the name,
+  the crown and the rank's badge. The letters' edge is their shadow moved
+  twelve ways round: a text stroke has pointed corners in Chrome.
+- **About 3 px of air** between an icon and the letters at real size.
+
+## What moves
+
+Epic and Legendary have a band of light cross the letters, Mythical also two
+sparks by its icons. Each plays a few times as the title shows, then rests. In
+the Lobby four titles take turns, one light at a time (`--title-wait`,
+`--title-plays`). Low graphics and Reduce motion keep every title whole and
+still.
+
+## The Lobby
+
+- **In a party** each caption is two lines: the leader's crown, the rank's
+  badge and the name, then the title (`lobby/seat-caption.ts`). A long name
+  ends in "…"; a title never does: it takes two lines, and the row's icons,
+  then its letters, shrink together until the widest fits
+  (`lobby/title-fit.ts`, never under 9 px).
+- **Alone,** your title stands under your fighter's name; without one, your
+  Spire floor and win streak stand there. Your rank's badge is at the corner
+  of your picture on your player card (`lobby/card-rank.ts`), its words on
+  PLAY's Quick Match with the streak (`play-modes.ts`), and the element's sign
+  is inside the fighter's name plate.
+
+`tests/visual/lobby-titles.spec.ts` holds this at three sizes in English,
+Vietnamese and Spanish, with the longest names and titles;
+`tests/visual/title-look.spec.ts` holds the tiers themselves.

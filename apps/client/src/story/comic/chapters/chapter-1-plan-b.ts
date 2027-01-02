@@ -35,7 +35,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
             },
             {
               // Past the eye and out of the frame: rocks never stop in the air.
-              picture: "rubble-fall",
+              picture: "rubble-fall-slate",
               spot: { x: 47, bottom: -80, height: 74 },
               front: true,
               at: 1350,

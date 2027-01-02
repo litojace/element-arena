@@ -79,10 +79,12 @@
   color: var(--ink);
   /* The edge is the words themselves in ink, moved twelve ways round: a text
      stroke has pointed corners in Chrome, which stood out of a script M as a
-     spike. The last five are the depth under it. */
+     spike. The letters' depth is on top of it, joined to them; the last
+     five take the edge round that too. */
   --edge: max(var(--name-edge, 1.4px), 0.1em);
   --depth: color-mix(in srgb, var(--deep) 45%, var(--ink));
   text-shadow:
+    0 0.09em 0 var(--depth),
     var(--edge) 0 0 var(--ink),
     calc(var(--edge) * 0.87) calc(var(--edge) * 0.5) 0 var(--ink),
     calc(var(--edge) * 0.5) calc(var(--edge) * 0.87) 0 var(--ink),
@@ -95,11 +97,11 @@
     0 calc(var(--edge) * -1) 0 var(--ink),
     calc(var(--edge) * 0.5) calc(var(--edge) * -0.87) 0 var(--ink),
     calc(var(--edge) * 0.87) calc(var(--edge) * -0.5) 0 var(--ink),
-    calc(var(--edge) * 0.87) calc(var(--edge) * 0.5 + 0.1em) 0 var(--depth),
-    calc(var(--edge) * 0.5) calc(var(--edge) * 0.87 + 0.1em) 0 var(--depth),
-    0 calc(var(--edge) * 1 + 0.1em) 0 var(--depth),
-    calc(var(--edge) * -0.5) calc(var(--edge) * 0.87 + 0.1em) 0 var(--depth),
-    calc(var(--edge) * -0.87) calc(var(--edge) * 0.5 + 0.1em) 0 var(--depth);
+    calc(var(--edge) * 0.87) calc(var(--edge) * 0.5 + 0.09em) 0 var(--ink),
+    calc(var(--edge) * 0.5) calc(var(--edge) * 0.87 + 0.09em) 0 var(--ink),
+    0 calc(var(--edge) * 1 + 0.09em) 0 var(--ink),
+    calc(var(--edge) * -0.5) calc(var(--edge) * 0.87 + 0.09em) 0 var(--ink),
+    calc(var(--edge) * -0.87) calc(var(--edge) * 0.5 + 0.09em) 0 var(--ink);
   pointer-events: none;
 }
 /* The text keeps the title's color under a transparent fill, so contrast

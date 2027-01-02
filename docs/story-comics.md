@@ -140,6 +140,17 @@ The cold limiter explains part of that, not all: it doesn't change the
 hum's. The comic's are measured again; the stars' saved ones
 (`files/stars.levels.json`) are not.
 
+## The music it is read to
+
+Each chapter's comics are read to one quiet piece of the chapter's own (owner, 2 Jan 2027, in place of no music at all). It starts by itself: a new comic of a chapter needs nothing.
+
+- **The piece** is the chapter's row in `comic/reading-music.ts`, by what the comic's id begins with. A chapter with no row is silent.
+- **The pages without it** come from `comic/music-rests.ts`: a written silence, a place with a `noMusic` of its own (crickets, a dark well), and a page alone among those. To keep one more page quiet, write why in its `sound.noMusic`.
+- **It gives way by itself** to every sound of the page, and far down for a note of the plot: a new sound needs no line for it.
+- **It is the last thing a comic loads,** after every page's pictures. Only the piece being read is kept, 19 to 22 MB, until the comic closes.
+
+Why, and the owner's words: [story-audio/direction.md](story-audio/direction.md), "The music while reading". How a piece is made and levelled: [music.md](music.md), "The music the story is read to". Held by `tests/unit/comic-music.test.ts` and `tests/visual/story-reading-music.spec.ts`.
+
 ## Bubbles, and what reads every comic
 
 A panel gives each line its speaker, its words, a place and a time:
@@ -840,6 +851,9 @@ and a chapter gets them for free:
   Never load a comic's art as one SVG image a part.
 - **A figure is painted as big as its panels show it** (`painted-size.ts`),
   and a view of it nobody sees at its smallest.
+  A villager too, from four fifths of the pixels it fills
+  (`Sharpness.guests`), and never under 3.2 px a unit: 1.8 MB more in the
+  comic it costs most.
   `story-comic-rig-game.spec.ts` checks that none is blurred.
 - **Few pixels are read back** (`cut-out.ts`, `figure-box.ts`): a pose is
   found on a half-size copy of its cell, and measured only about there.
@@ -972,7 +986,9 @@ decoded pictures (`scenery/pictures.ts` keeps every one) and the songs.
   `Network.enable`, and read `private_footprint_bytes` from a memory dump.
 - **About 27 MB is villagers.** They are pets, and the pet painter
   (`parting` in `pets/pet-paint.ts`) keeps every pet it has painted until the
-  page closes. It grows with new villagers, not with readings.
+  page closes. It grows with new villagers, not with readings. One painted
+  finer than 3.2 px a unit, for a close panel, is kept for the last four pets
+  only.
 - **About 18 MB is the pictures' files,** as downloaded.
 - **No closed comic was found kept:** after 48 readings of chapter 1 one
   Phaser game was left, and each picture was held once.
