@@ -12,7 +12,7 @@
   height: 44px;
   min-height: 0;
   /* The bar's own gap is inside the press area. */
-  margin: -2px 0 0 -8px;
+  margin: -2px 1px 0 -8px;
   padding: 0;
   border: 0;
   /* Its corners press too. */

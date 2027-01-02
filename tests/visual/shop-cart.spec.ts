@@ -336,9 +336,15 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
 // rule every item has (iap/short-of-coins.ts), and is as it was after.
 for (const size of SIZES.slice(0, 4))
   test(`short of coins, packs on sale: to the packs and back (${size.name})`, async ({
-    page,
+    browser,
   }, info) => {
-    await page.setViewportSize({ width: size.width, height: size.height });
+    // A finger's device: with a mouse the iPad's stage buttons are smaller.
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
     await sellCoins(page);
     await openShop(page, { balance: 2400 }, [
       "borealis-entrance",
@@ -380,6 +386,7 @@ for (const size of SIZES.slice(0, 4))
     await page.click(".coin-panel [data-modal-close]");
     await expect(packs).toBeVisible();
     expect(await at()).toEqual(before);
+    await context.close();
   });
 
 test("the end of a long cart comes clear of the bar", async ({ page }) => {

@@ -89,9 +89,11 @@ const barProblems = (page: Page) =>
       const button = document.querySelector(id)!;
       const seen = box(id === "#account-coins" ? "#account-coins > *" : id);
       const middle = (seen.top + seen.bottom) / 2;
+      // A phone's balance takes presses past its drawing (ui/phone-fit.css).
+      const reach = innerHeight <= 500 ? 21 : seen.height / 2 - 1;
       if (seen.width < 44) out.push(`${id} is ${seen.width} px wide`);
       for (let x = seen.left + 1; x < seen.right; x += 4)
-        for (const y of [middle - 21, middle, middle + 21]) {
+        for (const y of [middle - reach, middle, middle + reach]) {
           const hit = document.elementFromPoint(x, y);
           if (!hit || !button.contains(hit))
             out.push(
