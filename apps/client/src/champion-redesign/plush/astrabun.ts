@@ -98,18 +98,17 @@ const moonlight = (k: Kit, t: Tones, x: number, y: number) =>
  * The crescent on its brow, one path with its own placing: Goldmend copies it
  * for its glow (skins/goldmend-heads.ts).
  */
-const moon = (k: Kit, t: Tones, x: number, place = "") =>
+const moon = (k: Kit, side: boolean) =>
   path(
-    `M${x + 4} 58Q${x - 9.6} 60 ${x - 9} 71Q${x - 7.6} 82.4 ${x + 6.6} 82.6Q${x + 0.4} 77 ${x + 0.8} 70Q${x + 1} 62 ${x + 4} 58Z`,
-    k.linear(
-      "moon",
-      [x - 6, 58, x + 4, 82],
-      [
-        [0, "#fffdf0"],
-        [1, GOLD],
-      ],
-    ),
-    ` stroke-width="1.7"${place && ` transform="${place}"`}`,
+    side
+      ? // It lies on the fur, so it bends with the brow and ends at the edge.
+        "M90.6 60.6Q84 56.4 78 58.6Q69.6 62.6 64.8 70Q60.4 75.6 58 82Q61.4 86.2 67.4 84Q64.6 78.6 68.6 72.4Q74.6 63.6 90.6 60.6Z"
+      : "M104 58Q90.4 60 91 71Q92.4 82.4 106.6 82.6Q100.4 77 100.8 70Q101 62 104 58Z",
+    k.linear("moon", side ? [68, 58, 66, 84] : [94, 58, 104, 82], [
+      [0, "#fffdf0"],
+      [1, GOLD],
+    ]),
+    ' stroke-width="1.7"',
   );
 /** Pink nose, and two small teeth. */
 const face = (t: Tones, x: number, tip = x) =>
@@ -140,7 +139,7 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
         k,
         t.fur,
         "round",
-        moonlight(k, t, 84, 67) +
+        moonlight(k, t, 70, 67) +
           cheek(68) +
           blush(k, [[99, 107]], BLUSH, [10, 6.4]),
       ) + face(t, 63, 58.6)
@@ -242,6 +241,7 @@ const cotton = (k: Kit, t: Tones, x: number, y: number) =>
 
 export const astrabunPolished: Redesign = {
   overBrow: "side",
+  browGearSet: true,
   palette: {
     light: "#ffffff",
     mid: "#d2aeff",
@@ -334,12 +334,7 @@ export const astrabunPolished: Redesign = {
               ? eye(78, palette.accent, 9, 11)
               : eye(79, palette.accent, 9, 11) +
                 eye(121, palette.accent, 9, 11),
-        flame:
-          dir === "up" || replaced.includes("flame")
-            ? ""
-            : side
-              ? moon(k, t, 0, "translate(85 9) scale(.82)")
-              : moon(k, t, 100),
+        flame: dir === "up" || replaced.includes("flame") ? "" : moon(k, side),
       },
       defs: k.take(),
     };

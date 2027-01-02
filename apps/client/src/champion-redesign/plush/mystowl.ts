@@ -5,6 +5,7 @@ import { commonMarks } from "../../skins/common-marks";
 import { definitions, flat, group, line, mirrored, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
+import { onBrowEdge } from "./brow-edge";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { feather, talons } from "./feathers";
 import { crystal, star } from "./materials";
@@ -132,12 +133,24 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
   );
 };
 /** The brow gem, held in a crescent moon. */
-const diadem = (t: Tones) =>
-  path(
-    "M85 57Q86 73 100 74Q114 73 115 57Q109 66 100 66Q91 66 85 57Z",
-    mixHex(t.p.glow, "#ffffff", 0.35),
-    ' stroke-width="1.8"',
-  ) + crystal([100, 57], [6.6, 10.6], t.gem);
+const diadem = (t: Tones, side: boolean) => {
+  const moon = (d: string) =>
+    path(d, mixHex(t.p.glow, "#ffffff", 0.35), ' stroke-width="1.8"');
+  // In profile: the moon's near horn, lying back along the brow, and the gem
+  // standing before it.
+  if (side)
+    return (
+      onBrowEdge(
+        moon(
+          "M8 -17Q-3.4 -11 -4.4 0Q-4.6 7 0.4 10.6Q5 6.4 4.2 -1Q4 -9.6 8 -17Z",
+        ),
+      ) + crystal([69.6, 57.6], [4.6, 10.6], t.gem, 18)
+    );
+  return (
+    moon("M85 57Q86 73 100 74Q114 73 115 57Q109 66 100 66Q91 66 85 57Z") +
+    crystal([100, 57], [6.6, 10.6], t.gem)
+  );
+};
 
 /** Skins whose cap or hat comes down over the diadem: it would poke through. */
 const UNDER_A_BRIM: ReadonlySet<string> = new Set([
@@ -261,6 +274,7 @@ const tail = (t: Tones, x: number, turn: number) =>
 
 export const mystowlPolished: Redesign = {
   overBrow: "side",
+  browGearSet: true,
   palette: {
     light: "#ffe9f7",
     mid: "#ff85d3",
@@ -326,11 +340,7 @@ export const mystowlPolished: Redesign = {
         ears: "",
         head: head(k, t, dir),
         eyes: back ? "" : side ? look(77) : look(79) + look(121),
-        flame: crest
-          ? ""
-          : side
-            ? group(diadem(t), "translate(12 9) scale(.68 .9)")
-            : diadem(t),
+        flame: crest ? "" : diadem(t, side),
       },
       defs: k.take(),
     };
