@@ -53,6 +53,7 @@ import { claspingArm, liftedArm } from "./plaza-paw";
 import { gaitPose, type GaitInput } from "./plaza-gait";
 import { paintRig } from "./plaza-rig-paint";
 import { standOnGround } from "./plaza-stand";
+import { bendTail, drawBentTail } from "./plaza-tail";
 import type { PlazaView } from "./plaza-view";
 
 /** A painted picture, trimmed, and where it sits in its part's crop (art
@@ -300,10 +301,10 @@ export const rigGait = (
   out?: EmotePose,
 ) => {
   const { id, view, prop } = rig;
-  return standOnGround(
+  return bendTail(
     rig,
-    gaitPose({ ...gait, id, view, prop }, out),
-    gait.ground,
+    standOnGround(rig, gaitPose({ ...gait, id, view, prop }, out), gait.ground),
+    gait,
   );
 };
 
@@ -491,7 +492,10 @@ export function drawPlazaRig(
       held = pose.angler?.fish;
     if (held && p.arm && p.arm !== pose.angler!.rod)
       clipShoulder(g, left, up, wide, tall, (held * wide) / 2);
-    g.drawImage(im, left, up, wide, tall);
+    if (!(
+      p.part === "tail" && drawBentTail(g, rig, p, pose, [left, up, wide, tall])
+    ))
+      g.drawImage(im, left, up, wide, tall);
     if (hugs && joint) {
       g.setTransform(joint);
       drawHugged(g, p, hugs, A, Ay);

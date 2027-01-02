@@ -148,6 +148,7 @@ import { EMOTE_MOVES, PAIR_STEP, emotePose } from "./plaza-emote-moves";
 import { standsTurned } from "./plaza-arms";
 import { pairMeet } from "./plaza-clap";
 import { artSide, oneWayViews } from "./plaza-one-way";
+import { bendTail } from "./plaza-tail";
 import { riseOf, stepsOf, walkedFor } from "./plaza-steps";
 import type { Stride } from "../animation/walk";
 import { fitPlazaToScreen } from "./plaza-screen-size";
@@ -4198,7 +4199,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   ) {
     const s = PLAZA_SPRITE_PX;
     const sp = spriteOf(b),
-      move = sp && rigMove(b);
+      move = sp && rigMove(b, time);
     b.rigged = !!move;
     const { bob, hop, rot, sq, stride } = bodyPose(b, time),
       gait = sp && !move && !rot && !sq ? gaitMove(b, time, stride) : null;
@@ -4372,7 +4373,7 @@ export function openPlaza(options: PlazaScreenOptions) {
    * parts painted, seen from the front. On Low graphics only you and the
    * nearest few get it (the others bob as before).
    */
-  function rigMove(b: Figure) {
+  function rigMove(b: Figure, time: number) {
     const rig = b.rig;
     if (!rig?.ready || b.view !== "down" || (low && !fullFx.has(b)))
       return null;
@@ -4386,11 +4387,11 @@ export function openPlaza(options: PlazaScreenOptions) {
       age = PLAZA.emoteSeconds - b.emoteT;
       left = b.emoteT;
     } else return null;
-    b.pose = rigEmote(rig, m, age, left, {
-      calm: reduced,
-      out: b.pose,
-      face: b.face,
-    });
+    b.pose = bendTail(
+      rig,
+      rigEmote(rig, m, age, left, { calm: reduced, out: b.pose, face: b.face }),
+      { time, phase: b.breathPh as number, calm: reduced },
+    );
     let step = 0;
     if (m.meet && (b.pairT as number) > 0) {
       // The partner: the nearest body playing the same pair emote.

@@ -43,8 +43,10 @@ import {
   layTail,
   type Stance,
 } from "./on-ground";
+import { bendLike, bendPicture, bentAside } from "./bent-picture";
+import { bendOf, tailLean } from "./tail-bend";
 import { tailShade } from "./tail-shade";
-import { tailBeat, tailSway } from "./tail-sway";
+import { beatNow, tailBeat, tailSway } from "./tail-sway";
 import { AuralynxFloat } from "./auralynx-float";
 import {
   clothTucked,
@@ -1968,6 +1970,20 @@ export class FighterRig {
       seated: onSeat,
     };
     this.meets("tail", layTail(tail, this.stance));
+    const bend = bendOf(this.character);
+    if (bend)
+      bendPicture(
+        tail,
+        bend,
+        reduced
+          ? 0
+          : // (Seen from its left it swings the other way round.)
+            tailLean(
+              bend,
+              dir,
+              beatNow(now, this.beat) + (dir === "left" ? Math.PI : 0),
+            ) * (state === "defeat" ? stillAloft(t) : 1),
+      );
     if (redesign?.backWeapon)
       this.carryWeapon(redesign, redesign.backWeapon, attack, dt * 1000);
     // A champion's own move never flattens the face: the squash or stretch
@@ -2140,6 +2156,7 @@ export class FighterRig {
         .setVisible(image.visible)
         .setAlpha(image.alpha * wash.alpha)
         .setTintFill(wash.color);
+      bendLike(twin, image);
     }
   }
 
@@ -2186,6 +2203,7 @@ export class FighterRig {
               ((part && this.bentArms.lights(part)) ?? image.alpha) *
                 (reduced ? 0.5 : lumeStrength(l.kind, l.phase, now / 1000)),
             );
+          bendLike(twin, image);
         }
       }
     if (this.glows)
@@ -2215,7 +2233,8 @@ export class FighterRig {
     const drawn = this.images.get(part)!;
     const image =
       part === BACK_WEAPON_LAYER ? this.weapon.poseOf(drawn) : drawn;
-    const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
+    const aside = bentAside(drawn, (p.y - asset.y) / 0.5),
+      dx = ((p.x - asset.x) / 0.5 + aside) * image.scaleX,
       dy = ((p.y - asset.y) * image.scaleY) / 0.5;
     const cos = Math.cos(image.rotation),
       sin = Math.sin(image.rotation);
