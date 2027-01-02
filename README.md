@@ -53,7 +53,7 @@ Three or four fighters, last one standing takes the round. Or Roulette: a random
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/raid.webp" alt="A four-player raid against Lumiwick on the basalt Sky Terrace: the boss's health bar and phase at the top, Lumiwick the lantern among the four climbers, pouring fire down a burning lane over the bronze ritual ring, and the warning 'Flame Ring: jump as the expanding edge reaches you!'.">
+<img src="docs/readme/raid.webp" alt="A four-player raid against Lumiwick at the campsite on the crater's rim: the boss's health bar and phase at the top, Lumiwick the hot-air balloon smiling above an opening ring of fire, a burning lane running down to one of the four climbers, braziers on the dark stone floor, and the warning 'Flame Ring: jump as the expanding edge reaches you!'.">
 <br><b>Co-op raids</b><br>
 1 to 4 players against seven giant bosses, each in its own hand-painted arena (beat one in the story and its raid opens, or raid your way down the list from level 6), with attacks to read and dodge (on a phone, a green arrow points the way to safety when it's off screen) and cosmetics to win.
 </td>

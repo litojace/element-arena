@@ -5,6 +5,7 @@
  * the training, behind the loading, and only shown in the fight.
  */
 import { t } from "../i18n";
+import { byPointer } from "../input/click-origin";
 import { pressOnLift } from "../input/press-on-lift";
 import { MatchThumb } from "../results/screen/match-thumb";
 import { button, esc } from "../ui/components";
@@ -61,8 +62,8 @@ export class OrbFacts {
       };
       const down = () => thumb.down(performance.now());
       const click = (event: MouseEvent) => {
-        // (Without a pointer, detail is 0: a screen reader.)
-        const meant = !event.detail || thumb.takeClick() === "meant";
+        // (A screen reader always means it.)
+        const meant = !byPointer(event) || thumb.takeClick() === "meant";
         if (meant && this.next.contains(event.target as Node)) turn();
       };
       const key = (event: KeyboardEvent) => {
