@@ -8,11 +8,12 @@ import bpy
 import numpy as np
 
 import still_water
+from kinds import LITTLE
 from lagoon_court.court import heaps, on_the_heaps
 from lagoon_court.floor import MIDDLE
 from lagoon_court.views import PANEL
 from shallows_dusk import IN_WATER, IN_WATER_STRONG, dusk
-from shallows_wreck.things import strewn
+from shallows_wreck.things import little
 from standing import Place, pebbles
 
 from . import sand
@@ -24,6 +25,11 @@ from .views import ABOVE, OUT, SEEN
 # far one; the climbs we see there (tangents of how steeply we look down).
 SKY = replace(IN_WATER, colours=("#7d78c4", "#a585c6", "#d98fb4", "#f3a896", "#fccf9c"))
 CLIMBS = (0.70, 1.16)
+
+# What the tide left: across, away, how large. A scallop lies aslant, its far
+# edge up: so far into the sand, or its shadow starts clear of it.
+LEFT = ((1420, 5.32, 0.75), (2300, 5.6, 0.7), (900, 6.2, 0.8), (2700, 7.0, 0.7), (1130, 9.0, 0.7), (2330, 10.2, 0.7), (1440, 11.2, 0.6))
+SHELL_IN = 0.036
 
 
 def pool(ground):
@@ -42,7 +48,9 @@ def build(camera, look_only=False, seen=SEEN["panel"]):
     on_the_heaps(p)
     r = np.random.default_rng(64)
     pebbles(p, [(float(r.uniform(-200, 3800)), float(r.uniform(4.6, 12))) for _ in range(150)], colour="#8f7f78", light="#dccab2", size=1.5)
-    strewn(p, [(1420, 5.32, 0.75), (2300, 5.6, 0.7), (900, 6.2, 0.8), (2700, 7.0, 0.7), (1130, 9.0, 0.7), (2330, 10.2, 0.7), (1440, 11.2, 0.6)])
+    for i, (unit, away, size) in enumerate(LEFT):
+        pressed = SHELL_IN * size if little(i).name.startswith("scallop") else 0.0
+        p.stand(little, i, unit, away, size, float(p.r.uniform(-1.2, 1.2)), LITTLE, sink=pressed)
     for thing in bpy.context.scene.objects:
         thing.location.y += OUT
     dusk()
