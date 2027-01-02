@@ -313,6 +313,9 @@ export function curtainHeld() {
 let releasing = false;
 /** The beat at full before the curtain fades. */
 const CURTAIN_BEAT_MS = 400;
+/** Then, over the sky, its words' own fade (server-connection.css), a little
+ *  over. */
+const CURTAIN_CLEAR_MS = 170;
 export function releaseStartupCurtain(now = false) {
   if (!held || (releasing && !now)) return;
   // The status on screen (and one waiting for its turn) has its time first,
@@ -352,14 +355,20 @@ function liftPanel(leavingPanel: HTMLElement, message: string) {
   const leavingMeter = leavingPanel.querySelector<HTMLElement>(
     ".server-startup-progress",
   );
-  leaving = setTimeout(() => {
-    if (leavingMeter) runnerArrive(leavingMeter);
+  const fade = () => {
     uncoverShipSky();
     leavingPanel.classList.add("is-leaving");
     leaving = setTimeout(() => {
       leavingPanel.remove();
       leaving = undefined;
     }, 470);
+  };
+  leaving = setTimeout(() => {
+    if (leavingMeter) runnerArrive(leavingMeter);
+    // A painting fades with its words on it, as ever.
+    if (leavingPanel.classList.contains("has-art")) return fade();
+    leavingPanel.classList.add("is-clearing");
+    leaving = setTimeout(fade, CURTAIN_CLEAR_MS);
   }, CURTAIN_BEAT_MS);
 }
 

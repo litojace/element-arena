@@ -368,9 +368,18 @@
 :root[data-sky-covered] :is(.deck-sky, .deck-clouds, .deck-sea) {
   visibility: hidden;
 }
+/* Lifting off the sky, its words go first (server-connection.ts): the front
+   door has the same name in another place, and two never show at once. */
+.server-startup:is(.is-clearing, .is-leaving) {
+  pointer-events: none;
+}
+.server-startup.is-clearing
+  :is(.server-startup-brand, .server-startup-loading) {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
 .server-startup.is-leaving {
   opacity: 0;
-  pointer-events: none;
 }
 /* Held again later (a log-in, a dropped connection): it fades in over the
    screen that was showing rather than popping in. */

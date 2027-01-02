@@ -11,7 +11,8 @@ import { artForThisStart, prepareNextArt } from "./loading-art";
 import { fetchSkillTiles } from "./skill-tiles";
 import { lowGraphics } from "./graphics-quality";
 import { lastHomeFighter } from "./home-screen";
-import { wornSkin } from "./fighter-selection";
+import { wornSkin, wornSkinsKnown } from "./fighter-selection";
+import { lastWornSkins } from "./profile-copy";
 import { stillCosmeticsReady } from "./art/still-cosmetics";
 import { pictureReady } from "./art/picture-ready";
 import { tintPage } from "./app/page-tint";
@@ -173,11 +174,13 @@ export function startStartupCurtain(
   // whose Start is the one tap; the curtain itself still never waits.)
   const art = artForThisStart();
   setCurtainArt(art ?? null);
-  // The runner on the bar: the fighter this device showed last, and its
-  // skin as soon as the profile (or this device's copy of it) names one.
+  // The runner on the bar: the fighter this device showed last, in the skin
+  // it last wore here until the profile says what it wears now.
+  const lastWorn = lastWornSkins();
   const runner = () => {
     const id = lastHomeFighter();
-    setCurtainRunner(id, wornSkin(id) ?? null);
+    const skin = wornSkinsKnown() ? wornSkin(id) : lastWorn[id];
+    setCurtainRunner(id, skin ?? null);
   };
   runner();
   /** When the scene was first drawn, and what its settling was for. */
