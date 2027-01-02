@@ -220,6 +220,7 @@ export function fought(ink: string, draw: (g: G, fx: Fx) => void) {
       resting: ({ x, y }: Vec) => ({ x, y, ground: y, up: 0 }),
       restLayer: () => g,
       shadeLayer: () => g,
+      hidesShots: () => {},
       essential: (art: () => void) => art(),
     } as unknown as Fx;
   draw(g, fx);

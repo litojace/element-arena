@@ -467,7 +467,11 @@ export class Fx {
 
   /** A new layer holds its default styles, and is drawn for them each frame
    * until it is first cleared: most rows never stand anything. */
-  private newLayer = () => battleCurves(this.scene.add.graphics()).clear();
+  private newLayer = () => {
+    const layer = battleCurves(this.scene.add.graphics());
+    layer.clear();
+    return layer;
+  };
 
   /** Where each fighter is drawn, by id: the scene's own map, read live. */
   private drawnAt: ReadonlyMap<string, Drawn> = new Map();
