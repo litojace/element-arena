@@ -19,6 +19,7 @@ CLEAR = {"night_far": (FIRE,)}
 SETTLE = {}
 _LAMPS = Halo("#ffd08a", 2.2, 0.40, moon=None, kinds=(LAMP,))
 _GEM = Halo("#9fe4ff", 1.1, 0.34, moon=None, kinds=(), spots=((1800, 284, 36),))
+_FAILING = replace(_GEM, colour="#4f86d8", strong=0.10)
 HALOS = {"evening": _LAMPS, "gate": Halo("#ffd08a", 1.7, 0.50, moon=None, kinds=(), spots=((516, 518, 20), (884, 518, 20))), "night": Halo("#ffcf88", 2.8, 0.50, moon=None, kinds=(LAMP,)),
-         "tiers": _GEM, "night_tiers": _GEM,
+         "tiers": _GEM, "night_tiers": _FAILING,
          "night_far": Halo("#ffd9a0", 2.6, 0.40)}
