@@ -236,7 +236,6 @@
 }
 .ac-rail-item small {
   font-size: 11px;
-  opacity: 0.85;
 }
 .ac-rail-item[aria-pressed="true"] {
   background: var(--paper);
@@ -293,6 +292,7 @@
 }
 .ac-what {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   min-width: 0;
 }
@@ -524,31 +524,48 @@
   height: 24px;
 }
 
+/* Beside a long word ("Luchadores") a phone has no room for both numbers. */
+@media (max-height: 500px) {
+  .ac-rail-item small {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+  }
+  :root[data-ui="poster"] .ac-rail-item .lobby-badge.ac-count {
+    margin-right: 0;
+  }
+}
+/* It waits until it is claimed, and never pings. */
+:root[data-ui="poster"] .lobby-badge.ac-count::after {
+  content: none;
+}
+
 /* A family of cards: one row of faces, or open, a tile for each. */
 .ac-family {
   --r: var(--paper);
 }
 .ac-faces {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(22px, 1fr));
   gap: 3px;
+  width: 100%;
+  max-width: calc(var(--faces) * 31px);
 }
-:is(.ac-faces, .ac-tiles) i {
+:is(.ac-faces, .ac-tiles li) > i {
   display: grid;
   place-items: center;
   overflow: hidden;
   background: var(--ink-3);
 }
 .ac-faces i {
-  width: 24px;
-  height: 24px;
+  aspect-ratio: 1;
   filter: grayscale(1) brightness(0.55);
 }
 .ac-faces i.is-on {
   filter: none;
   outline: 1.5px solid var(--tx-ok);
 }
-:is(.ac-faces, .ac-tiles) i > :is(img, svg) {
+:is(.ac-faces, .ac-tiles li) > i > :is(img, svg) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -651,4 +668,60 @@
   align-self: start;
   font-size: 12px;
   line-height: 1.25;
+}
+
+/* The Titles page */
+.ac-titles {
+  display: grid;
+  gap: 6px;
+}
+.ac-titles h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 0;
+  font: 400 16px/1.35 var(--font-display);
+  text-transform: uppercase;
+}
+.ac-titles h3 small {
+  color: var(--paper);
+  font: 700 12px/1 var(--font-body);
+}
+.ac-titles ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ac-titles li {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  min-height: 74px;
+  padding: 17px 8px 7px;
+  background: var(--ink);
+  box-shadow: inset 0 2px 0 var(--r);
+  text-align: center;
+}
+.ac-titles li[data-held="true"] {
+  background: var(--ink-3);
+}
+.ac-titles li > small {
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+.ac-titles li > .ac-check {
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  width: 15px;
+  height: 15px;
+}
+:root[data-ui="poster"] .ac-titles .title-tag[data-dressed] {
+  justify-content: center;
+  font-size: 11px;
 }
