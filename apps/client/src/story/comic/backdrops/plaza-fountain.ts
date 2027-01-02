@@ -92,9 +92,10 @@ export type JetColour =
   | "green"
   | "plain";
 
-/** The pool, and the boxes its tiers and what falls over them stand in, in
- *  the painting's units (measured on the model: plaza_square/fountain.py). */
-const POOL = { x: 1800, y: 711, rx: 332, ry: 61 } as const;
+/** The water as it is seen over the near rim, and the boxes its tiers and what
+ *  falls over them stand in, in the painting's units (measured on the model:
+ *  plaza_square/fountain.py). */
+const POOL = { x: 1800, y: 706, rx: 332, ry: 50 } as const;
 const TIERS = { foot: 744, h: 560 } as const;
 const FALLS = { foot: 774, h: 590 } as const;
 /** The jet out of the top bowl springs here. */
