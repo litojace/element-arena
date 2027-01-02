@@ -6,10 +6,11 @@ import {
   REACH,
 } from "../../../../champion-redesign/plush/shadopus";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { rivets } from "../../armor/steel";
+import { rivets, steelFill } from "../../armor/steel";
 import { sewn } from "../../drape";
 import { holding } from "../../holding";
 import { softLight } from "../../neon-campus/props/soft-light";
+import { flapOverTail } from "../../over-tail/flap";
 import { endingAt, type SleevedArm } from "../../pair-of-sleeves";
 import { otherArm, sleeved } from "../../sleeve";
 import { frontOf } from "../../stars-stripes/props/open-vest";
@@ -116,14 +117,55 @@ const body = (k: Kit, dir: RedesignView) =>
   robotBody(k, dir, {
     paint: INDIGO,
     hips: LILAC,
-    worked: (_, on) => sewn(PANEL, on.spot(frontOf(dir), 134)),
+    // Higher and smaller behind, clear of the hatch.
+    worked: (_, on) =>
+      dir === "up"
+        ? sewn(PANEL, on.spot(0, 130.6), 0.84)
+        : sewn(PANEL, on.spot(frontOf(dir), 134)),
   });
+
+/** The hatch its ink goes in by, over the tail's root: a round cap, two hinges. */
+const INK_HATCH = flapOverTail({
+  top: 150,
+  foot: 166.4,
+  wide: [17.6, 18.6],
+  cut: "round",
+  fill: (k) => steelFill(k, "hatch", LILAC, [84, 150, 116, 168]),
+  worn: (_, on, edge) =>
+    line(edge, INDIGO.deep, 7) +
+    line(edge, INDIGO.base, 5) +
+    sewn(
+      dot(0, 0, 5.6, 5.6, INK) +
+        dot(0, 0, 4.2, 4.2, CHROME.base) +
+        line("M-2.6 -2.2Q0 -3.8 2.6 -2.2", CHROME.edge, 1) +
+        line("M-2.4 0H2.4", INK, 1.5),
+      on.spot(0, 158.4),
+    ) +
+    rivets(
+      CHROME,
+      [-0.66, 0.66].map((u) => {
+        const { x, y } = on.spot(u, 163);
+        return [x, y];
+      }),
+      1.2,
+    ),
+  hungBy: () =>
+    [89, 111]
+      .map(
+        (x) =>
+          line(`M${x} 149V154`, INK, 6.4) +
+          line(`M${x} 149V154`, CHROME.base, 4) +
+          line(`M${x - 1} 149V153.6`, CHROME.edge, 1.1),
+      )
+      .join(""),
+});
 
 /**
  * Shadopus "Stealth Mk": a repair robot nobody hears coming, a tool in the
  * curl of each arm.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: INK_HATCH,
   whole: true,
   dress: (view) => {
     const { dir } = view;

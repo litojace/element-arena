@@ -9,6 +9,7 @@ import { porthole, robe, robeArms } from "./robe";
  * what is coming, a sonar globe in the curl of an arm.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: [156, 162] },
   dress: (view) => {
     const { dir } = view;
     return {

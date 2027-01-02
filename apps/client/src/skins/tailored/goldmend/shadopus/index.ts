@@ -15,6 +15,7 @@ import { onBack } from "./screen";
  * - Stage III: that work stood open behind it: a screen with the sea on it.
  */
 export const INKGLAZE: TailoredCostume = {
+  overTail: { hem: [162, 169] },
   whole: true,
   headdress: true,
   dress(view) {

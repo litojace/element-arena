@@ -65,6 +65,8 @@ const suckersOn = (t: Tones, spine: Spine, side: 1 | -1, count: number) =>
 interface Grows {
   root?: Root;
   armhole?: string;
+  /** Where its suckers sit, if its root is led another way than its own. */
+  own?: Spine;
 }
 /** An arm of the octopus along its spine, suckers on one side of it. */
 const tentacle = (
@@ -74,7 +76,7 @@ const tentacle = (
   spine: Spine,
   side: 1 | -1,
   suckers = 4,
-  { root, armhole }: Grows = {},
+  { root, armhole, own = spine }: Grows = {},
 ) => {
   if (root)
     return grownTentacle(
@@ -101,8 +103,8 @@ const tentacle = (
       ],
     ),
     dress =
-      rounded(spine, spine[0][2], t.p.dark, side) +
-      suckersOn(t, spine, side, suckers);
+      rounded(spine, own[0][2], t.p.dark, side) +
+      suckersOn(t, own, side, suckers);
   return (
     (armhole
       ? outOfArmhole(k, spine, coat, dress, armhole)
@@ -192,6 +194,13 @@ export const CURL_BEHIND: Spine = [
   [103, 149, 5],
   [109, 150, 6.2],
   [118, 151.8, 7.6],
+  ...CURL.slice(1),
+];
+/** Out of a costume: lower at its root, so the hem lies over it. */
+export const CURL_UNDER_CLOTH: Spine = [
+  [97, 146, 5],
+  [108, 151.4, 6.6],
+  [121, 156, 8.2],
   ...CURL.slice(1),
 ];
 /** That one on its bare back: its skin is the back's, with no line between. */
@@ -434,6 +443,7 @@ export const shadopusPolished: Redesign = {
     leg: [110, 152],
     tail: [114, 146],
     side: { arm: [108, 126], farArm: [94, 126] },
+    backTail: [106, 161],
   }),
   castHand: {
     down: { part: "armR", at: [151, 126] },
@@ -489,7 +499,11 @@ export const shadopusPolished: Redesign = {
         legR: leg("legR", same, -1),
         armL: arm("armL", side ? FAR_REACH : flip(REACH), 1),
         armR: arm("armR", side ? NEAR_REACH : REACH, side ? 1 : -1),
-        tail: bareBack ? curlBehind(k, t) : tentacle(k, t, "curl", CURL, -1, 6),
+        tail: bareBack
+          ? curlBehind(k, t)
+          : tentacle(k, t, "curl", back ? CURL_UNDER_CLOTH : CURL, -1, 6, {
+              own: CURL,
+            }),
         head: head(k, t, dir),
         ears: "",
         eyes: back ? "" : side ? look(79) : look(81) + look(119),
