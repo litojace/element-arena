@@ -35,8 +35,8 @@ OUT, GLOWING, BURNING = range(3)  # cold; another lamp's light caught in its gla
 # The lit glass and its flame are light alone, drawPost's and drawFlame's
 # gradients: (how far out, color), read at the lamp's own (x, z). Yellower than
 # theirs, for the night turns every color a little to violet.
-PANE = ((0, "#fff094"), (0.3, "#ffda5c"), (0.7, "#ffb02c"), (1, "#dc7414"))
-HOT = ((0, "#fffff0"), (0.5, "#fffbc4"), (1, "#ffe67c"))
+PANE = ((0, "#fffb84"), (0.5, "#fff478"), (0.8, "#ffd048"), (1, "#e69628"))
+HOT = ((0, "#fffff4"), (0.5, "#ffffdc"), (1, "#fffcb0"))
 PANE_MIDDLE, PANE_REACH = 62.0, 20.0
 FLAME_FOOT, FLAME_TALL, FLAME_HALF = 53.5, 18.0, 5.2
 
