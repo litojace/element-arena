@@ -69,7 +69,7 @@ export async function turnTo(page: Page, id: string, reply?: string) {
       { timeout: 60_000, intervals: [10] },
     )
     .not.toBeNull();
-  for (let turns = 0; turns < 40; turns++) {
+  for (let turns = 0; turns < 120; turns++) {
     if ((await comic.getAttribute("data-page")) === id) return;
     // Next finishes what plays, then steps on; a page that asks waits for
     // the player's reply instead.
