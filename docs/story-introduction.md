@@ -29,6 +29,16 @@ a player wants to play (`app/lobby-visit.ts`). It is kept as seen at its end,
 or when it is skipped to there, so a game closed in the middle shows it
 again, three times at most (`PREMIERE_TRIES`).
 
+**It never jumps in front of somebody.** It starts only as the Lobby comes
+free (they come in, or close a screen of it), within 10 s and before they have
+pressed anything there (`app/lobby-moment.ts`). "Start chapter 1" stands at its
+end, so it also waits until what that leads to is on the device
+(`story/story-ahead.ts`). On a slow line that can come while they play about in
+the Lobby: then the film waits for the next time the Lobby comes free. After
+five minutes it waits for the downloads no longer. The story's card never
+waits for any of this: it opens the map at once, and who went there first finds
+the film behind the map's INTRO button.
+
 While the player is in the story, on its map, in a comic or between two
 stages, nothing of the Lobby's comes up by itself
 (`story/story-in-front.ts`). What the story's XP opened meanwhile stands on

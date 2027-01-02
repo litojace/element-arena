@@ -4,7 +4,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StoryState } from "../../packages/shared/src/story/progress";
 
-const hub = vi.hoisted(() => ({ level: 2 as number | undefined }));
+const hub = vi.hoisted(() => ({
+  level: 2 as number | undefined,
+  filmDue: false,
+  saves: false,
+}));
+vi.mock("../../apps/client/src/story/intro/my-moment", () => ({
+  premiereDue: () => (hub.filmDue ? {} : undefined),
+}));
+vi.mock("../../apps/client/src/net/save-data", () => ({
+  savesData: () => hub.saves,
+}));
 vi.mock("../../apps/client/src/lobby/hub", () => ({
   levelNow: () => hub.level,
 }));
@@ -22,8 +32,11 @@ import {
   setMyStory,
 } from "../../apps/client/src/story/my-story";
 import {
+  onStoryAtHand,
   STORY_AHEAD_MS,
   storyAhead,
+  storyAtHand,
+  TOO_LONG_MS,
 } from "../../apps/client/src/story/story-ahead";
 
 const STATE: StoryState = {
@@ -38,7 +51,7 @@ const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 
 beforeEach(() => {
   vi.useFakeTimers();
-  hub.level = 2;
+  Object.assign(hub, { level: 2, filmDue: false, saves: false });
   asked.pictures = [];
   asked.loadStoryScreens.mockReset().mockResolvedValue({
     firstPictures: () => ["a", "b", "c"],
@@ -80,14 +93,56 @@ describe("the story's pictures, from the Lobby", () => {
     expect(asked.pictures).toEqual(["a", "a"]);
   });
 
-  it("wait for the level the story opens at, and for the server", async () => {
+  it("wait for the level before the story's, and for the server", async () => {
     storyAhead(true);
     await wait(STORY_AHEAD_MS);
-    for (const level of [undefined, 1]) {
+    for (const level of [undefined, 0]) {
       hub.level = level;
       setMyStory(STATE);
       await wait(STORY_AHEAD_MS);
     }
     expect(asked.loadStoryScreens).not.toHaveBeenCalled();
+  });
+
+  it("come before the first win that opens the story", async () => {
+    hub.level = 1;
+    storyAhead(true);
+    setMyStory(STATE);
+    await wait(STORY_AHEAD_MS);
+    expect(asked.pictures).toEqual(["a"]);
+  });
+
+  it("at once when its film waits for them; told when the last has come", async () => {
+    hub.filmDue = true;
+    let told = 0;
+    onStoryAtHand(() => told++);
+    storyAhead(true);
+    setMyStory(STATE);
+    await wait(0);
+    expect(storyAtHand()).toBe(false);
+    for (const _ of ["a", "b"]) {
+      arrive();
+      await wait(0);
+    }
+    expect([storyAtHand(), told]).toEqual([false, 0]);
+    arrive();
+    await wait(0);
+    expect([storyAtHand(), told]).toEqual([true, 1]);
+    // Another account: its own.
+    forgetMyStory();
+    expect(storyAtHand()).toBe(false);
+  });
+
+  it("are waited for no longer than so long, nor by who saves data", async () => {
+    hub.saves = true;
+    expect(storyAtHand()).toBe(true);
+    hub.saves = false;
+    hub.filmDue = true;
+    storyAhead(true);
+    setMyStory(STATE);
+    await wait(TOO_LONG_MS);
+    expect(storyAtHand()).toBe(false);
+    await wait(1);
+    expect(storyAtHand()).toBe(true);
   });
 });

@@ -97,6 +97,12 @@ export function picturesIn(markup: string): PictureSource[] {
   return [...found.values()];
 }
 
+/** `markup` for a page that shows now: its `<img>`s ask before everything else.
+ *  Loaded already, one still waits its turn in the browser's queue: behind the
+ *  Lobby's own downloads that was 15 s of clouds (1.6 Mbps, 2 Jan 2027). */
+export const askedFirst = (markup: string) =>
+  markup.replaceAll("<img ", '<img fetchpriority="high" ');
+
 /** Resolves once every picture on `page` can be drawn, or has failed: the
  *  browser may have dropped what was decoded ahead. */
 export const picturesShow = (page: ParentNode) =>

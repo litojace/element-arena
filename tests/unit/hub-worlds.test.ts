@@ -15,7 +15,7 @@ function deferred() {
   return { promise, resolve, reject };
 }
 const flush = () => new Promise((r) => setTimeout(r, 0));
-function setup() {
+function setup(options: { clear?: () => Promise<void> } = {}) {
   const calls: Record<World, ReturnType<typeof deferred>[]> = {
     plaza: [],
   };
@@ -38,6 +38,7 @@ function setup() {
   const onFail = vi.fn();
   let online = true;
   const loader = worldLoader({
+    ...options,
     importers: {
       plaza: importer("plaza"),
     },
@@ -137,6 +138,24 @@ describe("hub world loader", () => {
     loader.warm(["plaza"]);
     expect(delays).toHaveLength(0);
     expect(calls.plaza).toHaveLength(1);
+  });
+
+  it("leaves the line to what goes before it, and a match ends that wait", async () => {
+    const before = deferred();
+    const clear = () => before.promise as Promise<void>;
+    const [stays, leaves] = [setup({ clear }), setup({ clear })];
+    for (const { loader, delays, idle } of [stays, leaves]) {
+      loader.warm(["plaza"]);
+      delays[0]();
+      idle[0]();
+    }
+    await flush();
+    expect(stays.calls.plaza).toHaveLength(0);
+    leaves.loader.stopWarming();
+    before.resolve(undefined as never);
+    await flush();
+    expect(stays.calls.plaza).toHaveLength(1);
+    expect(leaves.calls.plaza).toHaveLength(0);
   });
 
   it("opens a world wanted while its warm-up is loading it (once, when it arrives)", async () => {

@@ -45,6 +45,7 @@ import {
 } from "./world-flight";
 import { downloadChapters } from "./map-ahead";
 import {
+  askedFirst,
   loadPictures,
   picturesIn,
   picturesLoaded,
@@ -179,15 +180,17 @@ export function openWorldMap(
     return key ? `[${key}="${CSS.escape(target.getAttribute(key)!)}"]` : "";
   };
   const pageMarkup = (story: StoryState) =>
-    worldMarkup(view, cards, {
-      leave,
-      offline,
-      film: !!hooks.film,
-      state: story,
-      catalog,
-      champion: hooks.champion?.(),
-      read: comicsRead(),
-    });
+    askedFirst(
+      worldMarkup(view, cards, {
+        leave,
+        offline,
+        film: !!hooks.film,
+        state: story,
+        catalog,
+        champion: hooks.champion?.(),
+        read: comicsRead(),
+      }),
+    );
   function render() {
     if (!isOpen || !state) return;
     const key = focusKey();

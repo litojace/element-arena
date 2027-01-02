@@ -63,6 +63,8 @@ export function worldLoader(
     importers?: Partial<Importers>;
     onFail?(world: World, error: unknown): void;
     online?(): boolean;
+    /** Resolves once a warm-up may have the line. */
+    clear?(): Promise<void>;
     idle?(run: () => void): () => void;
     delay?(run: () => void, ms: number): () => void;
   } = {},
@@ -150,11 +152,16 @@ export function worldLoader(
           warming = false;
           return;
         }
-        cancelWarmStep = idle(() => {
+        cancelWarmStep = idle(async () => {
           cancelWarmStep = undefined;
+          if (options.clear) {
+            await options.clear();
+            if (run !== warmRun) return;
+          }
           // Loaded or failed meanwhile; offline, a failure would stick.
           if (modules[world] || failures.has(world) || !online()) return next();
-          void fetchWorld(world).then(next);
+          await fetchWorld(world);
+          next();
         });
       };
       cancelWarmStep = delay(next, WARM_DELAY_MS);

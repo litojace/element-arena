@@ -5,7 +5,7 @@ import { pushUntilBattle, resultsTakePresses, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { toTheGuestDoor } from "./new-guest";
 import { ACCOUNT, XP } from "./player-level";
-import { skipComic, skipFilm } from "./premiere-skip";
+import { filmComes, skipComic, skipFilm } from "./premiere-skip";
 import { finish, tell, won } from "./story-from-map";
 import { alreadyTold, storyAfter, storyIs } from "./story-told";
 import {
@@ -228,6 +228,7 @@ for (const { who, lang, guest, from } of [
         ),
       );
       await sheet(page).locator("[data-ui-cancel]").click();
+      await filmComes(page);
       const start = page.locator('[data-premiere="start"]');
       await expect(start).toBeVisible({ timeout: 120_000 });
       await snap(page, info, `newcomer-${lang}-film-end`);
@@ -338,6 +339,7 @@ test("an unlock, today's gift and a thank-you, all due behind the training, come
         { timeout: 30_000 },
       );
     }
+    await filmComes(page);
     await expectAlone(page, "film");
     await skipFilm(page);
     await page.locator('[data-premiere="back"]').click();

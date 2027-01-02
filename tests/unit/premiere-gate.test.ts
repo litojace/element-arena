@@ -13,7 +13,8 @@ const game = vi.hoisted(() => ({
   told: [] as string[],
   whileMade: () => {},
   /** What "Start chapter 1" leads to is on the device. */
-  atHand: async () => {},
+  atHand: true,
+  cameIn: () => {},
   made: [] as { star: string; shown: boolean; closed: boolean }[],
 }));
 vi.mock("../../apps/client/src/lobby/hub", () => ({
@@ -51,7 +52,8 @@ vi.mock("../../apps/client/src/story/my-story", () => ({
   onStoryVisit: () => {},
 }));
 vi.mock("../../apps/client/src/story/story-ahead", () => ({
-  storyAtHand: () => game.atHand(),
+  storyAtHand: () => game.atHand,
+  onStoryAtHand: (told: () => void) => (game.cameIn = told),
 }));
 vi.mock("../../apps/client/src/story/intro/my-moment", () => ({
   noteStoryVisit: () => {},
@@ -80,13 +82,19 @@ vi.mock("../../apps/client/src/story/premiere/premiere", () => ({
     };
   },
 }));
+/** The player presses something, wherever they are. */
+let press = () => {};
 vi.stubGlobal("document", {
   querySelector: () => null,
+  addEventListener: (type: string, heard: () => void) => {
+    if (type === "pointerdown") press = heard;
+  },
   dispatchEvent: (event: Event) => game.told.push(event.type),
 });
 import { PANEL_EVENT } from "../../apps/client/src/ui/panel-event";
 import {
   lobbyVisitBegins,
+  MOMENT_MS,
   noteTourShown,
 } from "../../apps/client/src/app/lobby-visit";
 import {
@@ -106,7 +114,7 @@ beforeEach(() => {
   game.made = [];
   game.told = [];
   game.whileMade = () => {};
-  game.atHand = async () => {};
+  game.atHand = true;
   lobbyVisitBegins(false);
   bindStoryIntro({ audio: {} as never });
 });
@@ -137,25 +145,47 @@ describe("the premiere comes up", () => {
     expect(game.made[0]).toMatchObject({ shown: false, closed: true });
     expect(game.due).toBe(true);
   });
-  it("only once what its button leads to is here; nothing is made before", async () => {
-    let here = () => {};
-    game.atHand = () => new Promise((come) => (here = come));
+  it("once what its button leads to is here, if the Lobby has just come up", async () => {
+    game.atHand = false;
     maybeShowPremiere();
     await settled();
     expect(game.made).toEqual([]);
-    here();
+    game.atHand = true;
+    game.cameIn();
     await settled();
     expect(game.made).toMatchObject([{ shown: true }]);
   });
-  it("not made for somebody who left for a match while that came", async () => {
-    let here = () => {};
-    game.atHand = () => new Promise((come) => (here = come));
+  it("never over somebody who has begun something: when the Lobby next comes free", async () => {
+    game.atHand = false;
     maybeShowPremiere();
-    game.scene = "plaza";
-    here();
+    press();
+    game.atHand = true;
+    game.cameIn();
     await settled();
     expect(game.made).toEqual([]);
+    // A screen of the Lobby's, closed by its ×.
+    game.scene = "a screen";
+    press();
+    game.scene = "lobby";
+    maybeShowPremiere();
+    await settled();
+    expect(game.made).toMatchObject([{ shown: true }]);
+  });
+  it("nor when they press something while it is being made", async () => {
+    game.whileMade = () => press();
+    maybeShowPremiere();
+    await settled();
+    expect(game.made).toMatchObject([{ shown: false, closed: true }]);
     expect(game.due).toBe(true);
+  });
+  it("nor long after the Lobby came up, though they only looked at it", async () => {
+    vi.spyOn(performance, "now").mockReturnValue(
+      performance.now() + MOMENT_MS + 1,
+    );
+    game.cameIn();
+    await settled();
+    vi.restoreAllMocks();
+    expect(game.made).toEqual([]);
   });
   it("not where it can't be kept that it showed: it would come every time", async () => {
     game.canKeep = false;

@@ -9,6 +9,7 @@ vi.mock("../../apps/client/src/story/story-start", () => ({
   askStoryStage: vi.fn(),
 }));
 vi.mock("../../apps/client/src/story/load-screens", () => ({
+  storyScreensHere: () => true,
   loadStoryScreens: async () => ({ openWorldMap: said.openWorldMap }),
 }));
 import { myStory } from "../../apps/client/src/story/my-story";

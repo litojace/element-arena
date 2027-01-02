@@ -11,9 +11,9 @@ import { openStoryFromLobby } from "../lobby/menu";
 import { noteStoryVisit, premiereDue } from "../story/intro/my-moment";
 import type { ComicAudio } from "../story/comic/comic-sounds";
 import { onMyStory, onStoryVisit } from "../story/my-story";
-import { storyAtHand } from "../story/story-ahead";
+import { onStoryAtHand, storyAtHand } from "../story/story-ahead";
 import { storyLeft } from "../story/story-in-front";
-import { lobbyFree } from "./lobby-free";
+import { lobbyJustFree, watchLobbyMoment } from "./lobby-moment";
 import { taughtThisVisit } from "./lobby-visit";
 
 let audio: ComicAudio | undefined;
@@ -24,22 +24,31 @@ export function bindStoryIntro(deps: { audio: ComicAudio }) {
     maybeShowPremiere();
   });
   onStoryVisit(noteStoryVisit);
+  onStoryAtHand(maybeShowPremiere);
+  watchLobbyMoment();
 }
 
 /** The premiere is up, or its pictures are being made. */
 let premiere: "none" | "making" | "up" = "none";
 export const premiereUp = () => premiere === "up";
-/** It is up, or about to be. */
-export const premiereAhead = () => premiere !== "none";
+/** It is up, being made, or may be a moment from now. */
+export const premiereAhead = () =>
+  premiere !== "none" || (!!premiereDue() && lobbyJustFree());
 
 /**
- * The story's premiere, once per account: at the first free Lobby after the
- * story opens to them, on a visit without the training or the tour. Not free
- * any more once it is ready: it waits for the next one.
+ * The story's premiere, once per account: as the Lobby comes free after the
+ * story opens to them, on a visit without the training or the tour. Never
+ * over somebody who has begun something there (lobby-moment.ts): not ready by
+ * then, it waits for the next time the Lobby comes free.
+ *
+ * "Start chapter 1" stands at its end, a few seconds in for who skips it: on
+ * a slow line the clouds then stood for half a minute (2 Jan 2027). So what
+ * comes behind it is on the device first (story-ahead.ts). The Lobby's card
+ * opens the map at any time, and the film can be played from there.
  */
 export function maybeShowPremiere() {
   if (premiere !== "none" || taughtThisVisit() || !premiereDue()) return;
-  if (!lobbyFree()) return;
+  if (!storyAtHand() || !lobbyJustFree()) return;
   premiere = "making";
   void playPremiere()
     .catch((error: unknown) =>
@@ -52,20 +61,12 @@ export function maybeShowPremiere() {
     });
 }
 
-/**
- * "Start chapter 1" stands at its end, a few seconds in for who skips it: on
- * a slow line the clouds then stood for half a minute (2 Jan 2027). So what
- * comes behind it is on the device before the film is made. They play on
- * meanwhile; the downloads stop with the free Lobby and go on with the next.
- */
 async function playPremiere() {
-  await storyAtHand(lobbyFree);
-  if (!premiereDue() || !lobbyFree()) return undefined;
   const { makePremiere } = await import("../story/premiere/premiere");
   const film = await makePremiere(audio);
   const due = premiereDue();
   // Kept before it shows: what can't be remembered would come every time.
-  if (!due || !lobbyFree() || !film.fits() || !due.begins()) {
+  if (!due || !lobbyJustFree() || !film.fits() || !due.begins()) {
     film.close();
     return undefined;
   }

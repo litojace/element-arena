@@ -9,7 +9,7 @@ import {
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { ACCOUNT, playerAt, XP } from "./player-level";
-import { skipFilm } from "./premiere-skip";
+import { filmComes, skipFilm } from "./premiere-skip";
 import {
   finish,
   playFromMap,
@@ -153,12 +153,12 @@ test.describe("the story's film", () => {
     await alreadyTold(page, {});
     await storyIs(page, storyAfter(0));
     const errors = await openHub(page);
-    await expect(film(page)).toBeVisible({ timeout: 30_000 });
+    await filmComes(page);
     await expect(sheetOf(page)).toHaveCount(0);
 
     // Closed in the middle: nothing of it is lost.
     await openHub(page);
-    await expect(film(page)).toBeVisible({ timeout: 30_000 });
+    await filmComes(page);
     await skipFilm(page);
     await page.locator('[data-premiere="back"]').click();
     await expect(film(page)).toHaveCount(0);

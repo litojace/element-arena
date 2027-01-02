@@ -199,6 +199,7 @@ import { watchCosmeticPreviews } from "./cosmetic-fx-preview";
 import { PANEL_EVENT } from "./ui/panel-event";
 import { createGuide } from "./getting-started-screen";
 import { storyBegun } from "./story/my-story";
+import { storyOutOfTheWay } from "./story/story-in-front";
 import "./quick-match";
 import "./bot-ladder";
 import { playerLevel } from "../../../packages/shared/src/journey";
@@ -1077,7 +1078,8 @@ const WORLD_NAMES: Record<World, string> = {
 };
 // Light or full menus from the first screen on (ui/ui-effects.ts).
 syncUiEffects();
-const worlds = worldLoader();
+// (The Plaza's paintings leave the line to a story that is opening.)
+const worlds = worldLoader({ clear: storyOutOfTheWay });
 loadHubScene();
 /** Getting started (getting-started.ts): a new player's first steps. */
 const guide = createGuide({

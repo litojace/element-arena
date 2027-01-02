@@ -13,12 +13,13 @@ import { toast } from "../../app/toast";
 import { featureLocked } from "../../feature-unlocks";
 import { t } from "../../i18n";
 import { askStoryStage } from "../story-start";
-import { loadStoryScreens } from "../load-screens";
+import { loadStoryScreens, storyScreensHere } from "../load-screens";
 import type { FilmAudio } from "../premiere/film-player";
 import { replayPremiere } from "../premiere/replay";
 import { storyClosed } from "../server-word";
 import { storyScreensAllowed } from "../story-flag";
 import { storyLeft, toTheNextScreen } from "../story-in-front";
+import { coverTheMap } from "./map-cover";
 import { clearMapOrigin, setMapOrigin } from "./map-return";
 import type { WorldLeave } from "./world-map-view";
 import type { StoryApi } from "./story-state";
@@ -49,18 +50,24 @@ export interface StoryMapOptions {
  */
 export async function openStoryMap(o: StoryMapOptions): Promise<void> {
   if (!storyShown()) return;
-  const screens = await toTheNextScreen(loadStoryScreens).catch(
-    (error: unknown) =>
-      console.error("story: its screens didn't load", { from: o.from, error }),
-  );
-  if (!screens) {
-    // Offline, or a new version is out: back to where the map was opened.
+  // Their tap is answered at once: clouds with a way out, until the code is in.
+  const cover = storyScreensHere() ? undefined : coverTheMap(o.leave);
+  const screens = await toTheNextScreen(() =>
+    cover ? Promise.race([loadStoryScreens(), cover.left]) : loadStoryScreens(),
+  ).catch((error: unknown) => {
+    console.error("story: its screens didn't load", { from: o.from, error });
+    // Offline, or a new version is out.
     toast(t("hub.toast.didntWork"), "error");
+  });
+  if (!screens) {
+    // Back to where the map was opened.
+    cover?.lift();
     clearMapOrigin();
     o.onLeave?.(o.leave);
     storyLeft();
     return;
   }
+  cover?.lift();
   const { openWorldMap, readComic, prepareComic, dropPrepared, ComicDropped } =
     screens;
   openWorldMap(

@@ -37,8 +37,9 @@ const WORLD_NEAR = 2.6;
 /** How far the land comes to the middle of the screen, of the whole way. */
 const TO_THE_MIDDLE = 0.8;
 /** What is new may take this long behind the clouds; it shows as it is then.
- *  A wait longer than `words` says so. */
-const WAIT = { longest: 12_000, words: 900 };
+ *  (A trail without its ground is a dark page: on 1.6 Mbps it stood so for 14 s
+ *  after 12, 2 Jan 2027.) A wait longer than `words` says so. */
+const WAIT = { longest: 30_000, words: 900 };
 /** How far the camera drifts on while it waits: all of it whole haze. */
 const DRIFT = 0.03;
 /** Pins and stops land one after another, all within this much of a leg. */

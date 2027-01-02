@@ -3,8 +3,9 @@
 How hard each stage is for two bots in the player's seat
 (`scripts/balance/story-stages.ts`), before the story opens with every
 chapter at once (the owner, 1 Jan 2027). The Normal bot stands for somebody
-who began not long ago: the story opens at level 7. The human-like one stands
-for a skilled player.
+who began not long ago (the story opened at level 7 when this was measured; at
+level 2 now). The human-like one stands for a skilled player. The fights were
+made easier after this: newer numbers in [story-easier.md](story-easier.md).
 
 **Goal for the main road:** Normal wins about a quarter of its tries or more,
 so that no stage is a wall; the human-like bot stays near where it was.
