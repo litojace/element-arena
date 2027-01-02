@@ -221,32 +221,3 @@ export function lightPool(
   bloom(c, x, y, w, w * 0.2, col, a);
   bloom(c, x, y + w * 0.16, w * 0.22, w * 0.4, col, a * 0.6);
 }
-
-/** A puddle `w` wide: a flat wet shape holding the light of its half. */
-export function puddle(c: Ctx, x: number, y: number, w: number, col: RGB) {
-  const path = () => {
-    c.beginPath();
-    for (let k = 0; k <= 40; k++) {
-      const a = (k / 40) * Math.PI * 2;
-      const r =
-        0.25 + 1.3 * fbm(Math.cos(a) * 1.9 + x, Math.sin(a) * 1.9, 4, 2);
-      const px = x + Math.cos(a) * w * r,
-        py = y + Math.sin(a) * w * 0.15 * r;
-      if (k) c.lineTo(px, py);
-      else c.moveTo(px, py);
-    }
-    c.closePath();
-  };
-  c.save();
-  path();
-  c.clip();
-  const g = c.createLinearGradient(0, y - w * 0.16, 0, y + w * 0.16);
-  g.addColorStop(0, css(mix(COIL.night, col, 0.42)));
-  g.addColorStop(1, css(mix(COIL.night, COIL.haze, 0.4)));
-  c.fillStyle = g;
-  c.fillRect(x - w * 1.2, y - w * 0.2, w * 2.4, w * 0.4);
-  bloom(c, x - w * 0.2, y - w * 0.05, w * 0.5, w * 0.05, COIL.steelLit, 0.6);
-  c.restore();
-  path();
-  ink(c, 1.4, 0.4);
-}

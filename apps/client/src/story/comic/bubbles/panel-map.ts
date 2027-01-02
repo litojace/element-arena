@@ -469,6 +469,7 @@ export function mapPanel(panel: HTMLElement): PanelMap {
   const figures: Figure[] = [];
   solidsOf(pictures, grid).forEach((painted, i) => {
     const { canvas, at } = pictures[i];
+    if (canvas.classList.contains("is-background")) return;
     // Someone's shadow on a wall has no face, but it is what is looked at. A
     // dark crowd in the scenery's own layer is scenery.
     const shape = canvas.classList.contains("is-silhouette");

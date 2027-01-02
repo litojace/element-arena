@@ -39,7 +39,7 @@ import {
   PLAZA_PHOTO_CAMERA,
   PLAZA_DOCK,
   PLAZA_QUESTS,
-  PLAZA_PLACES,
+  plazaPlaces,
   plazaPlaceOf,
   PLAZA_ROCKS,
   PLAZA_FISH,
@@ -2175,6 +2175,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
   }
 
+  /** The map's places; the story's only while its gate is open. */
+  const places = plazaPlaces({ story: !!options.openStory });
   /* interactables */
   const SPOTS: Spot[] = [
     {
@@ -2457,7 +2459,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     mapDotsAt = 0;
   const mapOpen = () => !need("pz-map").hidden;
   /** Today's unfinished quests done at a place. */
-  const questsAt = (place: (typeof PLAZA_PLACES)[number]) =>
+  const questsAt = (place: (typeof places)[number]) =>
     PLAZA_QUESTS.filter(
       (x) => place.quests.includes(x.id) && !progress?.quests?.[x.id]?.done,
     );
@@ -2471,17 +2473,19 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     setInner(
       need("pz-map-pins"),
-      mapPinsHtml(PLAZA_PLACES, I, (p) => questsAt(p).length > 0),
+      mapPinsHtml(places, I, (p) => questsAt(p).length > 0),
     );
     setInner(
       need("pz-map-list"),
-      PLAZA_PLACES.map((p) => {
-        const q = questsAt(p)[0];
-        const line = q
-          ? `<small class="q">${esc(questText(q))} · +${q.coins} ${I("coin", "coin")}</small>`
-          : `<small>${esc(placeBlurb(p))}</small>`;
-        return `<li><button type="button" data-place="${p.id}"${q ? ' class="quest"' : ""}>${I(p.icon)}<span><b>${esc(placeName(p))}</b>${line}</span><i aria-hidden="true">${t("plaza.map.go")}</i></button></li>`;
-      }).join(""),
+      places
+        .map((p) => {
+          const q = questsAt(p)[0];
+          const line = q
+            ? `<small class="q"><u>${esc(questText(q))}</u><em>· +${q.coins} ${I("coin", "coin")}</em></small>`
+            : `<small>${esc(placeBlurb(p))}</small>`;
+          return `<li><button type="button" data-place="${p.id}"${q ? ' class="quest"' : ""}>${I(p.icon)}<span><b>${esc(placeName(p))}</b>${line}</span><i aria-hidden="true">${t("plaza.map.go")}</i></button></li>`;
+        })
+        .join(""),
     );
     renderMapDots();
   }
@@ -2510,7 +2514,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** Walk to a place on the map (round whatever is in the way). */
   function goToPlace(id: string | undefined) {
-    const p = PLAZA_PLACES.find((x) => x.id === id);
+    const p = places.find((x) => x.id === id);
     if (!p) return;
     start();
     if (mapOpen()) hideMap();
@@ -4078,7 +4082,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.lineWidth = 1.5;
     g.strokeRect(mx, my, mw, mh);
     // The places' icons, small, and the red "you are here" pin.
-    for (const p of PLAZA_PLACES) {
+    for (const p of places) {
       const im = ICON_IMG(p.icon);
       const px = mx + (p.x / W) * mw,
         py = my + (p.y / H) * mh;
@@ -4122,7 +4126,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     // Kept once its icons have drawn (data pictures, a moment after load;
     // until then it is put together again at most twice a second, from the
     // map picture made once in prep, never from the whole ground).
-    const done = PLAZA_PLACES.every((p) => ICON_IMG(p.icon)?.complete);
+    const done = places.every((p) => ICON_IMG(p.icon)?.complete);
     const spr = { c, w, h, ax, ay };
     if (done) boardSpr = spr;
     return (boardTry = spr);
