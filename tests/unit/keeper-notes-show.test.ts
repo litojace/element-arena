@@ -106,9 +106,11 @@ describe("a note's sound", () => {
   };
 
   it("rings over the Plaza's song as loud as the owner approved, every note", () => {
-    // The clip's own gain (22 Dec); in a comic the same file plays at 0.112.
-    for (const id of NOTE_IDS)
-      expect(sounded(id, 1)[0]!.level, id).toBeCloseTo(0.28, 2);
+    // The clip's own gains (2 Jan), each file's set for a phone's speaker.
+    const clip = [0.282, 0.291, 0.278, 0.265, 0.29, 0.276, 0.273, 0.273];
+    NOTE_IDS.forEach((id, i) =>
+      expect(sounded(id, 1)[0]!.level, id).toBeCloseTo(clip[i]!, 3),
+    );
   });
 
   it("never holds another note back, and is silent out of hearing", () => {

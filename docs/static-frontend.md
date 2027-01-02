@@ -156,10 +156,9 @@ servers. Offline status recovers automatically during the wait. The motion is
 disabled under `prefers-reduced-motion`. Profiles and socket connections wait for
 readiness; authenticated mutations are never automatically replayed.
 
-The loading screen has no artwork of its own since 27 Nov 2026 (it was
-concept H, "Starforged Sigil": a starfield and a floating crest): the gold
-Poster cover, the stacked ELEMENT / ARENA name in an ink block, a square bar
-and the player's fighter running on it
+The loading screen shows the dawn sky of the front door (since 1 Jan 2027;
+before it a gold Poster cover) or, from the second start on, a painting; the
+wordmark, a square bar and the player's fighter running on it
 ([loading-screens.md](loading-screens.md), "How the startup screens look").
 Short phones also have a compact retry row. Missing fonts do not block the
 connection or hide the retry controls.
