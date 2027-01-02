@@ -37,7 +37,12 @@ for (const size of REVIEW_SIZES)
       await player(page);
       await publishTerms(page);
       await sellCoins(page);
-      await shopServer(page, { balance: 2340 });
+      // Today's deal is owned already: the Shop's "−20%" mark, half under the
+      // window, would read as a discount on the packs.
+      await shopServer(page, {
+        balance: 2340,
+        owned: ["cindrake-blue-flame"],
+      });
       await openLobby(page);
       await setReviewInsets(page, size);
       await page.click("#account-coins-add");
@@ -46,6 +51,7 @@ for (const size of REVIEW_SIZES)
       await expect(packs).toHaveCount(COIN_PACKS.length);
       for (const [i, price] of US_PRICES.entries())
         await expect(packs.nth(i)).toContainText(price);
+      await expect(page.locator(".lobby-rail .is-sale")).toHaveCount(0);
       await saveReviewPicture(
         page,
         size,
