@@ -63,6 +63,9 @@ describe("the story's small moving things", () => {
       ["c8.seed", "was-kicking"],
       ["c8.seed", "small-light"],
       ["c8.seed", "one-each"],
+      ["c8.bump", "nobody-move"],
+      ["c8.bump", "two-notes-meet"],
+      ["c8.bump", "since-hello"],
     ] as const) {
       const you = panelOf(comic, page).actors!.find((a) => a.who === "you")!;
       expect(you.armsLow, page).toBe(true);

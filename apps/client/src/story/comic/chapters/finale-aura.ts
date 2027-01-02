@@ -50,6 +50,8 @@ const HEAP: readonly ComicActor[] = [
   },
   {
     who: "you",
+    // (What it holds, clear of the sleeper\'s nose.)
+    armsLow: true,
     pose: "sit",
     facing: "right",
     mood: "happy",
