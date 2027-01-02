@@ -1,7 +1,7 @@
 /**
  * The rank chip (rank road, docs/rank-road.md): your rank under your
  * fighter in the Lobby, beside the element pill, always there once you have
- * one. A shield in hand shows in the gem's place. It only says: the rail's
+ * one: its badge, its name, and a shield while one is in hand. It only says: the rail's
  * Ranks button opens the road.
  *
  * Rules and markup only; lobby-screen.ts places it, main.ts gives it the
@@ -16,10 +16,13 @@ import {
 } from "../../../packages/shared/src/accounts";
 import { esc } from "./ui/components";
 import { t } from "./i18n";
+import { rankBadge } from "./art/rank-badge";
 
 export interface RankChip {
   /** "Spark II", "Placing 2/5" or "Unranked". */
   text: string;
+  /** The rank its badge shows; unset while there is no rank yet. */
+  rank?: string;
   /** The tier's colour; unset while there is no rank yet. */
   color?: string;
   /** A shield is in hand: the next loss out of the tier is held. */
@@ -57,6 +60,7 @@ export function rankChip(
   }
   return {
     text: r.rank,
+    rank: r.rank,
     color: rankColor(r.rank),
     shield: !!r.shield,
     label: t(r.shield ? "misc.rank.labelShield" : "misc.rank.label", {
@@ -65,9 +69,9 @@ export function rankChip(
   };
 }
 const SHIELD = `<svg class="rank-chip-shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.6v6.1c0 5-3.4 8.4-8 9.8-4.6-1.4-8-4.8-8-9.8V5.6Z" fill="currentColor"/></svg>`;
-/** The chip's inside: a gem (or the shield) and the rank. */
+/** The chip's inside: the rank's badge, the rank, and a shield in hand. */
 export const rankChipMarkup = (chip: RankChip) =>
-  `${chip.shield ? SHIELD : '<i class="rank-chip-gem" aria-hidden="true"></i>'}<span>${esc(chip.text)}</span>`;
+  `${rankBadge(chip.rank)}<span>${esc(chip.text)}</span>${chip.shield ? SHIELD : ""}`;
 /** A key that changes when the chip must be drawn again. */
 export const rankChipKey = (chip: RankChip | null) =>
   chip ? `${chip.text}|${chip.color ?? ""}|${chip.shield ? 1 : 0}` : "";

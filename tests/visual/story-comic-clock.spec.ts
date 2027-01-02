@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openEmptyPage } from "./empty-page";
 
 /*
  * The clock of a comic's playing panel (comic-rig-game.ts). Waking the game
@@ -28,7 +29,7 @@ interface LiveGame {
 test("a frame stamped before the last one leaves every figure whole", async ({
   page,
 }) => {
-  await page.goto("/");
+  await openEmptyPage(page);
   const lost = await page.evaluate(async (src) => {
     const [{ CHAPTER_1_OPENING }, { ComicStage }] = await Promise.all([
       import(/* @vite-ignore */ `/@fs${src}chapters/chapter-1-opening.ts`),

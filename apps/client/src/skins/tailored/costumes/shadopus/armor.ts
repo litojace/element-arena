@@ -1,6 +1,7 @@
 import {
   flat,
   group,
+  inTheAir,
   line,
   mirrored,
   path,
@@ -10,6 +11,8 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { drape, sewn, type Drape } from "../../drape";
 import { clothFill, fabric } from "../../fabric";
 import { fading, fold, headShade } from "../../folds";
+import type { FlapOverTail } from "../../over-tail";
+import { cutWhole } from "../../over-tail/cut-whole";
 import {
   crystal,
   phoenix,
@@ -218,11 +221,25 @@ export const armor =
       ) +
       yoke(k, cut, back) +
       hips.map((flap, i) => hip(k, `hip${i}`, flap)).join("") +
-      gourd(k, cut, back, small) +
+      // From behind it hangs over the tail (`PANEL_OVER_TAIL`).
+      (back ? "" : gourd(k, cut, back, small)) +
       sash(k, on) +
       emblem
     );
   };
+
+/**
+ * From behind the gourd panel and the sash it hangs from lie over the tail: it
+ * comes out from under them, over the hip's flap.
+ */
+export const PANEL_OVER_TAIL: FlapOverTail = {
+  // Its root ends under the sash.
+  clear: "M500 -300H118V149H-300V500H500Z",
+  flap: (k) =>
+    inTheAir(group(flat(GOURD, "#1c1020", 0.2), "translate(98.4 1.6)")) +
+    gourd(k, FRONT, true, false) +
+    cutWhole(k, sash(k, FRONT.on), "M60 143H140V160H60Z"),
+};
 
 /**
  * A half-round flap over an arm's root, with a plain satin cloud: a guardian's

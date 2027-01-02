@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import type { PoseOrder } from "../../apps/client/src/story/comic/comic-actors";
+import { openEmptyPage } from "./empty-page";
 
 const SRC = new URL("../../apps/client/src/story/comic/", import.meta.url)
   .pathname;
@@ -16,7 +17,7 @@ const VIEWS = ["right", "down", "up"] as const;
 test("a champion is as big sitting as standing, from every side", async ({
   page,
 }) => {
-  await page.goto("/");
+  await openEmptyPage(page);
   const orders = FIGHTER_IDS.flatMap((who) =>
     VIEWS.flatMap((facing) =>
       (["idle", "sit"] as const).map((pose): PoseOrder => ({
