@@ -171,9 +171,11 @@ test("Inkpurr turns through eight facings; each eye drawing is moved, never sque
     ).toBe(true);
     // A dozen images or so for one body. 2.0 adds ears of their own, large
     // pieces cut in cells (fewer empty pixels) and three or four drips: 17 to
-    // 20 here, about 0.01 ms each (docs/bosses-2-0-notes.md, "Cost").
+    // 23 here, about 0.01 ms each (docs/bosses-2-0-notes.md, "Cost"). The
+    // three-quarter view has the most: its eyes stand where the head's model
+    // puts them, far enough apart to be cut in two cells.
     expect(Object.keys(real.parts).length).toBeLessThanOrEqual(
-      CLASSIC ? 14 : 22,
+      CLASSIC ? 14 : 23,
     );
   }
   // nothing painted is loaded for it
