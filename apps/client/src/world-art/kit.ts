@@ -527,32 +527,6 @@ export function tiers(
 
 // ───────────────────────────── light ─────────────────────────────
 
-/** The wall's shadow on the court: strongest at the top and left (light from the top left). */
-export function courtEdgeShadow(
-  c: Ctx,
-  strength = 1,
-  tint: RGB = [30, 18, 10],
-) {
-  c.save();
-  c.beginPath();
-  c.rect(0, 0, W, H);
-  c.clip();
-  const top = c.createLinearGradient(0, 0, 0, 80);
-  top.addColorStop(0, css(tint, 0.5 * strength));
-  top.addColorStop(1, css(tint, 0));
-  c.fillStyle = top;
-  c.fillRect(0, 0, W, 80);
-  const left = c.createLinearGradient(0, 0, 60, 0);
-  left.addColorStop(0, css(tint, 0.42 * strength));
-  left.addColorStop(1, css(tint, 0));
-  c.fillStyle = left;
-  c.fillRect(0, 0, 60, H);
-  c.strokeStyle = css(tint, 0.35 * strength);
-  c.lineWidth = 12;
-  c.strokeRect(0, 0, W, H);
-  c.restore();
-}
-
 /** Additive glows (torches, lanterns, crystals, coils). */
 export function glows(
   c: Ctx,

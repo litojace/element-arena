@@ -97,15 +97,16 @@ export function paintIllustratedRaidFloor(
     ring(800, 450, 150, "#c2f6ec55");
     ring(800, 450, 230, "#c2f6ec33");
   } else if (id === "lantern-yard") {
+    // His board, quiet until Grasping Hands draws its own tiles over it.
     const { cols, rows } = GLOOMSHADE.hands;
     const tw = W / cols,
       th = H / rows;
     for (let col = 0; col < cols; col++)
       for (let row = 0; row < rows; row++) {
-        c.fillStyle = (col + row) % 2 === 0 ? "#c3b9f31c" : "#05061920";
+        c.fillStyle = (col + row) % 2 === 0 ? "#c3b9f30e" : "#05061910";
         c.fillRect(col * tw, row * th, tw, th);
       }
-    c.strokeStyle = "#bcb0db5c";
+    c.strokeStyle = "#bcb0db2e";
     c.lineWidth = 2;
     c.beginPath();
     for (let col = 1; col < cols; col++) {
