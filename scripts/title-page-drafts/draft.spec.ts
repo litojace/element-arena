@@ -1,12 +1,10 @@
-import { test, type Page } from "@playwright/test";
-import { openLobby, skipTour } from "../../tests/visual/helpers";
-import { ISLAND, setInsets } from "../../tests/visual/ui-measure";
+import { test } from "@playwright/test";
+import { HERE, openTitles } from "./open-titles";
 
 /** The two drafts in the real Profile panel. `OUT` takes the pictures,
  *  `ONLY=A1,B2` some of them. */
 const OUT = process.env.OUT || "test-results/title-page-drafts";
 const ONLY = process.env.ONLY?.split(",");
-const HERE = `/@fs${process.cwd()}/scripts/title-page-drafts`;
 const SIZES = [
   { name: "667", width: 667, height: 375, lang: "vi" },
   { name: "667es", width: 667, height: 375, lang: "es" },
@@ -34,15 +32,6 @@ const SHOTS: Record<string, ["A" | "B", object]> = {
   "B2-raid": ["B", { kind: "raid", picked: "Living Cragstone" }],
   "B3-near": ["B", { kind: "near", picked: "Arena Legend" }],
 };
-export async function openTitles(page: Page, lang: string, island = false) {
-  await skipTour(page);
-  await page.addInitScript((l) => localStorage.setItem("ea-locale", l), lang);
-  await openLobby(page);
-  if (island) await setInsets(page, ISLAND);
-  await page.click("#account-profile");
-  await page.locator('[data-ui-profile-tab="titles"]').click();
-  await page.waitForTimeout(800);
-}
 for (const s of SIZES)
   test(`draft ${s.name}`, async ({ browser }) => {
     const context = await browser.newContext({

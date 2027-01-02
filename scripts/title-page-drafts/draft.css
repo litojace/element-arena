@@ -147,7 +147,9 @@
 }
 .tl-row .tl-badge {
   width: 34px;
-  height: 40px;
+  height: 37px;
+  /* Clear of the row's own progress, along its lower edge. */
+  margin-bottom: 5px;
 }
 .tl-what {
   display: grid;
@@ -184,7 +186,7 @@
 }
 .tl-row[data-owned="false"] .tl-name,
 :is(.tl-stage, .tl-pick, .tl-try)[data-owned="false"] .tl-big {
-  filter: saturate(0.55) brightness(0.72);
+  filter: saturate(0.6) brightness(0.92);
 }
 .tl-progress {
   display: flex;
@@ -232,6 +234,7 @@
   gap: 4px;
   color: var(--paper);
   font: 700 11px/1.2 var(--font-body);
+  white-space: nowrap;
 }
 .tl-own svg {
   width: 11px;
@@ -264,6 +267,11 @@
   right: -2px;
   margin: 0;
 }
+/* In a row it takes the lower corner, clear of a long title. */
+:root[data-ui="poster"] .tl-row > .item-new {
+  top: auto;
+  bottom: -2px;
+}
 
 /* ── the chosen one, worn ── */
 .tl-stage {
@@ -276,10 +284,21 @@
 .tl-scenes {
   display: grid;
   gap: 8px;
+  min-height: 0;
+}
+/* Three places one over the other share what the words and button leave. */
+.tl-stage > .tl-scenes {
+  flex: 0 1 400px;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.tl-stage > .tl-scenes > .tl-scene {
+  height: 100%;
 }
 .tl-scene {
   position: relative;
   display: grid;
+  /* Never wider than the place: a long title would push the fighter off. */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-items: end;
   width: 100%;
@@ -609,6 +628,12 @@
   justify-items: start;
   --big: 16px;
 }
+:root[data-ui="poster"]
+  :is(.tl-pick, .tl-try)
+  .tl-big
+  .title-tag[data-dressed][data-tier] {
+  justify-self: start;
+}
 .tl-try-what {
   display: grid;
   gap: 4px;
@@ -619,7 +644,8 @@
 }
 .tl-try {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto 260px auto;
+  align-content: start;
   gap: 6px;
   height: 100%;
 }
@@ -654,18 +680,18 @@
 /* ── phones, held sideways ── */
 @media (max-height: 500px) {
   .tl-a {
-    grid-template-columns: 116px minmax(0, 1fr) 196px;
+    grid-template-columns: 118px minmax(0, 1fr) 190px;
     gap: 8px;
   }
   .tl-b {
-    grid-template-columns: 116px minmax(0, 1fr);
+    grid-template-columns: 118px minmax(0, 1fr);
     gap: 8px;
   }
   .tl-rail-item {
     grid-template-columns: 16px minmax(0, 1fr) auto;
-    gap: 6px;
-    padding: 0 6px;
-    font-size: 12px;
+    gap: 3px;
+    padding: 0 4px;
+    font-size: 11.5px;
   }
   .tl-rail-item > svg {
     width: 16px;
@@ -685,11 +711,23 @@
   }
   /* The sign after the tier's word, on its line where both fit. */
   .tl-tier {
-    gap: 2px 7px;
+    gap: 1px 5px;
+    font-size: 11px;
+  }
+  .tl-tier .tl-own {
+    gap: 3px;
+    font-size: 10.5px;
   }
   .tl-tier .tl-own svg {
     width: 10px;
     height: 10px;
+  }
+  .tl-note {
+    gap: 2px 5px;
+  }
+  .tl-note .tl-own {
+    gap: 3px;
+    font-size: 10.5px;
   }
   .tl-row {
     gap: 6px;
@@ -699,18 +737,18 @@
     --zoom: 1;
   }
   .tl-figure {
-    margin-bottom: 9px;
+    margin-bottom: 5px;
   }
   .tl-big {
     --big: 15px;
   }
   .tl-about {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 8px;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 6px;
   }
   .tl-about .tl-badge {
-    width: 44px;
-    height: 52px;
+    width: 42px;
+    height: 50px;
   }
   .tl-tier {
     font-size: 11px;
@@ -751,6 +789,7 @@
     --big: 13px;
   }
   .tl-try {
+    grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 2px;
   }
 }
@@ -774,4 +813,20 @@
 .tl-tile .tl-own {
   font-size: 10px;
   opacity: 0.85;
+}
+
+/* The smallest phones: the picture a little smaller, so a crest is whole;
+   the tile above already says the badge is its own. */
+@media (max-height: 380px) {
+  .tl-stage > .tl-scene {
+    --zoom: 0.88;
+  }
+  :root[data-ui="poster"] .tl-stage .player-nameplate.tl-plate {
+    margin-bottom: -5px;
+  }
+}
+@media (max-height: 500px) {
+  .tl-pick-note .tl-own {
+    display: none;
+  }
 }

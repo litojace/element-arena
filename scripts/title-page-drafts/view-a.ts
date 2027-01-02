@@ -36,13 +36,15 @@ export const listPieces = (v: PageView) =>
   ]);
 
 /** A phone has room for the fight (a tap on it opens the try-on page) and a
- *  strip of the Lobby's corner; a bigger screen shows every place. */
+ *  strip of the Lobby's corner; a bigger screen shows the Plaza too. */
 export function stage(v: PageView) {
   const x = pickedOf(v);
   const places = v.roomy
-    ? `<div class="tl-scenes">${PLACES.map((p) => scene(x, p, v)).join("")}</div><div class="tl-big">${letters(x)}</div>`
+    ? `<div class="tl-scenes">${PLACES.filter((p) => p !== "lobby")
+        .map((p) => scene(x, p, v))
+        .join("")}</div><div class="tl-big">${letters(x)}</div>`
     : `${scene(x, "fight", v, "button").replace("</button>", `<span class="tl-open">${menuIcon("fullscreen")}</span></button>`)}`;
-  return `<aside class="tl-stage" data-owned="${x.owned}">${places}<div class="tl-about">${badgeBox(x)}<div><small class="tl-tier"${x.secret ? "" : ` style="--r:var(--r-${x.tier})"`}>${x.secret ? UI.hidden[v.lang] : rarityName(x.tier)}${signs(x, v)}</small><p>${sentence(x, v)}</p>${bar(x)}</div></div>${v.roomy || x.secret ? "" : `<div class="tl-strip"><small>${UI.lobby[v.lang]}</small>${lobbyPlate(x)}</div>`}${actions(x, v)}</aside>`;
+  return `<aside class="tl-stage" data-owned="${x.owned}">${places}<div class="tl-about">${badgeBox(x)}<div><small class="tl-tier"${x.secret ? "" : ` style="--r:var(--r-${x.tier})"`}>${x.secret ? UI.hidden[v.lang] : rarityName(x.tier)}${signs(x, v)}</small><p>${sentence(x, v)}</p>${bar(x)}</div></div>${x.secret ? "" : `<div class="tl-strip"><small>${UI.lobby[v.lang]}</small>${lobbyPlate(x)}</div>`}${actions(x, v)}</aside>`;
 }
 export function pageA(v: PageView) {
   if (v.trying) return tryPage(v);

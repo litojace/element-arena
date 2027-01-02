@@ -54,7 +54,7 @@ export const KINDS = {
   spire: line("Spire", "Spire", "Spire"),
   story: line("Story", "Cốt truyện", "Historia"),
   plaza: line("Plaza & pond", "Plaza, hồ cá", "Plaza y pesca"),
-  champions: line("Champions", "Tướng", "Luchadores"),
+  champions: line("Champions", "Tướng", "Por luchador"),
   friends: line("Friends", "Bạn bè", "Amigos"),
   collection: line("Levels & sets", "Cấp, sưu tầm", "Nivel y colección"),
   events: line("Events", "Mùa, sự kiện", "Eventos"),
