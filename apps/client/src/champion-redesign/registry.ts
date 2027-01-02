@@ -210,6 +210,11 @@ export interface Redesign {
   propHead?: Record<RedesignView, readonly [number, number]>;
   /** The other end of it: the foot of its handle. */
   propFoot?: Record<RedesignView, readonly [number, number]>;
+  /**
+   * What it wears on its brow is set in the head: it turns with the head, never
+   * on a spring of its own, which would lift it off the brow's edge in profile.
+   */
+  browGearSet?: true;
   /** Its arms come out from under its torso: from behind only, or in front too. */
   armsUnder?: true | "behind";
   /** Both its ears stand behind the head: side on, the near one may cross a hat. */

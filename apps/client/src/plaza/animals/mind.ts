@@ -1,11 +1,16 @@
 import type { Heading } from "../../hub-art/animals/heading";
 import { Turner } from "./facing";
+import { GivingWay, type Body, type Gait, type Ground } from "./giving-way";
 import type { Plan, Spot } from "./timetable";
 
 /** Somebody in the Plaza, as an animal sees them. */
 export interface Person extends Spot {
-  /** Speed now (px/s). */
+  /** Speed now (px/s), and which way. */
   sp: number;
+  vx: number;
+  vy: number;
+  /** How long it has stood where it is (s). */
+  still: number;
   /** An emote's seconds left. */
   emoteT: number;
 }
@@ -21,6 +26,8 @@ export interface World {
   /** The other animal. */
   other: Spot | null;
   calm: boolean;
+  /** All it has to walk round: people, the ball, the other animal. */
+  bodies: readonly Body[];
 }
 /** How an animal is drawn now. */
 export interface Mood extends Spot {
@@ -96,6 +103,8 @@ export const gone = (p: Person, me: Spot) =>
  */
 export class Mind {
   readonly turner = new Turner();
+  /** How it gets by other people (giving-way.ts). */
+  readonly way: GivingWay;
   private whim: Whim | null = null;
   private whimS = 0;
   /** Since it last looked where to face (s). */
@@ -123,8 +132,11 @@ export class Mind {
       world: World,
       ready: (kind: string) => boolean,
     ) => Whim | null,
-    private readonly clear: (from: Spot, to: Spot) => boolean,
-  ) {}
+    gait: Gait,
+    private readonly ground: Ground,
+  ) {
+    this.way = new GivingWay(gait, ground);
+  }
 
   get whimKind() {
     return this.whim?.kind ?? null;
@@ -155,8 +167,13 @@ export class Mind {
       }
     }
     this.stray(dt, plan);
-    const x = plan.x + this.off.x,
-      y = plan.y + this.off.y,
+    const { x, y } = this.way.go(
+        dt,
+        { x: plan.x + this.off.x, y: plan.y + this.off.y },
+        world.bodies,
+        // In the air, or up on a seat, nobody is in its way.
+        plan.seated > 0,
+      ),
       vx = this.was && dt ? (x - this.was.x) / dt : 0,
       vy = this.was && dt ? (y - this.was.y) / dt : 0,
       speed = Math.hypot(vx, vy);
@@ -239,7 +256,7 @@ export class Mind {
       speed = after.speed;
       // Something in the way: it lets it go.
       if (
-        !this.clear(
+        !this.ground.clear(
           { x: plan.x + this.off.x, y: plan.y + this.off.y },
           { x: plan.x + tx, y: plan.y + ty },
         )

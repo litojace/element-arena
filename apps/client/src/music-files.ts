@@ -258,7 +258,7 @@ function decoder(context: BaseAudioContext): BaseAudioContext {
  * Decode at 32 kHz; where that fails, at the context's own rate (a copy of
  * the bytes is kept for it, since a decode detaches them).
  */
-async function decodeSong(context: BaseAudioContext, data: ArrayBuffer) {
+export async function decodeSong(context: BaseAudioContext, data: ArrayBuffer) {
   const small = decoder(context);
   if (small === context) return decode(context, data);
   const spare = data.slice(0);

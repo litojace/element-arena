@@ -6,6 +6,7 @@ import {
   skinSuffix,
   type Part,
 } from "../../apps/client/src/animation/assets";
+import { bentAside } from "../../apps/client/src/animation/bent-picture";
 import type {
   FighterBoxes,
   FighterRow,
@@ -29,6 +30,8 @@ import type { RigImage } from "../../tests/unit/rig-stage";
  * it (a crest that flares, arms thrown up), by what the part was measured to
  * draw (animation/rig-bounds.ts). What it throws loose (embers) doesn't.
  */
+
+type PhaserImage = Parameters<typeof bentAside>[0];
 
 /** How long a stage holds the move (s), as shop-preview.ts plays it. */
 const PLAYED = 3.5;
@@ -81,6 +84,8 @@ function shownBox(
     } = partLayout(champion, part, "down", look);
     const [, , w, h] = crop;
     if (w <= 2 * CROP_MARGIN || h <= 2 * CROP_MARGIN) continue;
+    const bent = (ay: number) =>
+      bentAside(image as unknown as PhaserImage, ay, { height: h, originY });
     for (const ax of [
       CROP_MARGIN - originX * w,
       w * (1 - originX) - CROP_MARGIN,
@@ -96,7 +101,7 @@ function shownBox(
             s = Math.sin(by.rotation);
           return [by.x + sx * c - sy * s, by.y + sx * s + sy * c] as const;
         };
-        const [x, y] = turned(...turned(ax, ay, image), root);
+        const [x, y] = turned(...turned(ax + bent(ay), ay, image), root);
         box.left = Math.max(box.left, -x);
         box.right = Math.max(box.right, x);
         box.up = Math.max(box.up, -y);

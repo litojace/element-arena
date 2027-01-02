@@ -43,8 +43,10 @@ import {
   layTail,
   type Stance,
 } from "./on-ground";
+import { bendLike, bendPicture, bentAside } from "./bent-picture";
+import { bendOf, tailLean } from "./tail-bend";
 import { tailShade } from "./tail-shade";
-import { tailBeat, tailSway } from "./tail-sway";
+import { beatNow, tailBeat, tailSway } from "./tail-sway";
 import { AuralynxFloat } from "./auralynx-float";
 import {
   clothTucked,
@@ -381,6 +383,8 @@ export class FighterRig {
   /** AnimationPose.noSparks, of the pose it draws. */
   private noSparks = false;
   private lastX = NaN;
+  /** How far it had gone in depth (AnimationPose.treads). */
+  private trod = 0;
   private lastY = NaN;
   private velocityX = 0;
   private velocityY = 0;
@@ -1046,6 +1050,8 @@ export class FighterRig {
         };
     this.lastX = x;
     this.lastY = y;
+    if (pose.treads) went.dy = this.trod - pose.treads.gone;
+    this.trod = pose.treads?.gone ?? 0;
     const speed = CHARACTERS[this.character].speed;
     const state = this.controller.update(pose, now, speed * 0.65);
     const dir = facing(pose.angle);
@@ -1138,7 +1144,9 @@ export class FighterRig {
     this.beat ??= tailBeat(this.character, x);
     tail.rotation = reduced ? 0 : tailSway(now, this.beat);
     wings.setScale(0.5 + (reduced ? 0 : Math.sin(now / 360) * 0.025), 0.5);
+    const browGearSet = !!redesignOf(this.character)?.browGearSet;
     const rigidHeadwear =
+      browGearSet ||
       this.character === "voltkit" ||
       this.character === "tidefin" ||
       this.character === "auralynx" ||
@@ -1220,6 +1228,7 @@ export class FighterRig {
       ? undefined
       : this.walk.step(dt, {
           ...went,
+          every: pose.treads?.every,
           walks: pose.speed > 12,
           // (Up off its seat first: two hands on one leg would jerk it.)
           onFeet: !seated && (ON_FEET.has(state) || attack),
@@ -1846,7 +1855,9 @@ export class FighterRig {
       .setRotation(ears.rotation)
       .setScale(ears.scaleX, ears.scaleY);
     flame.setPosition(ears.x, ears.y);
-    if (this.wears(dir, "flame")) flame.setScale(0.5);
+    // Side on, what swells would leave the brow it is set in.
+    if (this.wears(dir, "flame") || (browGearSet && isLateral(dir)))
+      flame.setScale(0.5);
     if (pose.crest) {
       // Bent at its root, not at its layer's pivot under it.
       const root = (CREST_ROOT[this.character] ?? 0) * flame.scaleY;
@@ -1968,6 +1979,20 @@ export class FighterRig {
       seated: onSeat,
     };
     this.meets("tail", layTail(tail, this.stance));
+    const bend = bendOf(this.character);
+    if (bend)
+      bendPicture(
+        tail,
+        bend,
+        reduced
+          ? 0
+          : // (Seen from its left it swings the other way round.)
+            tailLean(
+              bend,
+              dir,
+              beatNow(now, this.beat) + (dir === "left" ? Math.PI : 0),
+            ) * (state === "defeat" ? stillAloft(t) : 1),
+      );
     if (redesign?.backWeapon)
       this.carryWeapon(redesign, redesign.backWeapon, attack, dt * 1000);
     // A champion's own move never flattens the face: the squash or stretch
@@ -2140,6 +2165,7 @@ export class FighterRig {
         .setVisible(image.visible)
         .setAlpha(image.alpha * wash.alpha)
         .setTintFill(wash.color);
+      bendLike(twin, image);
     }
   }
 
@@ -2186,6 +2212,7 @@ export class FighterRig {
               ((part && this.bentArms.lights(part)) ?? image.alpha) *
                 (reduced ? 0.5 : lumeStrength(l.kind, l.phase, now / 1000)),
             );
+          bendLike(twin, image);
         }
       }
     if (this.glows)
@@ -2215,7 +2242,8 @@ export class FighterRig {
     const drawn = this.images.get(part)!;
     const image =
       part === BACK_WEAPON_LAYER ? this.weapon.poseOf(drawn) : drawn;
-    const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
+    const aside = bentAside(drawn, (p.y - asset.y) / 0.5),
+      dx = ((p.x - asset.x) / 0.5 + aside) * image.scaleX,
       dy = ((p.y - asset.y) * image.scaleY) / 0.5;
     const cos = Math.cos(image.rotation),
       sin = Math.sin(image.rotation);

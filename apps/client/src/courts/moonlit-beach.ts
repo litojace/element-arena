@@ -1,10 +1,10 @@
 /**
  * Night on the crab king's beach: what the Spire's floor 20 paints once over
  * the raid's sand (spire-court-art.ts, paintLagoonSummitGrade). The sand is
- * the islands' own in the dark, a taupe far from the sea's blue, for the floor is dry until the tide
- * comes and must look it; the moon stands at the upper right; and the floor
- * ends in an uneven shore with foam, where the night sea round it comes in.
- * Warnings are drawn live on top, so they keep their colors.
+ * the islands' own in the dark, a taupe far from the sea's blue, for the floor
+ * is dry until the tide comes and must look it; the moon stands at the upper
+ * right; and the floor ends in an uneven shore with foam, where the night sea
+ * round it comes in. Warnings are drawn live on top, so they keep their colors.
  */
 import { RULES } from "@arena/shared";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
@@ -17,7 +17,7 @@ const TAU = Math.PI * 2;
 
 /** Moonlight on sand, and how much of the day's color it takes away. */
 const MOON = "rgba(150,132,112,0.9)";
-/** How dark the night is: a little more blue than red gets through. */
+/** How dark the night is, a warm gray: the sand stays sand. */
 const NIGHT = "#a39f9a";
 /** The sea beyond the sand, as the Spire's second zone has it at night. */
 const SEA = "#123f75";
