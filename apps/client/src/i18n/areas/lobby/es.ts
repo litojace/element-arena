@@ -92,9 +92,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.unlock.titleOne": "Desbloqueado: {name}",
   "lobby.unlock.next": "Lo próximo",
   "lobby.unlock.nextLine": "{name} · Nv {level}",
-  "lobby.unlock.allOpen": "Todo está abierto",
   "lobby.unlock.later": "Luego",
   "lobby.unlock.open": "Abrir",
-  "lobby.unlock.openName": "Abrir {name}",
+  "lobby.unlock.ok": "¡Genial!",
 };
 export default lines;

@@ -55,13 +55,16 @@
   animation: celebrate-turn 6s cubic-bezier(0.2, 0.6, 0.3, 1) 0.2s both;
   pointer-events: none;
 }
+/* (A phone's art column is narrow: whole rays, not cut at its edge.) */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .unlock-art::before {
+    inset: -42%;
+  }
+}
 :root[data-ui="poster"] .unlock-art svg {
   color: var(--ink);
   opacity: 1;
   animation: celebrate-wiggle 0.7s ease-in-out 0.6s both;
-}
-:root[data-ui="poster"] .ui-ledger .unlock-next {
-  color: var(--tx-time);
 }
 
 /* ── the reward reveal ── */

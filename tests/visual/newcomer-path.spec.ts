@@ -260,11 +260,11 @@ for (const { who, lang, guest, from } of [
       await page.waitForTimeout(2000);
       await map.locator("[data-wm-back]").click();
       await map.locator("[data-wm-leave]").click();
-      await expect(sheet(page).locator(".ui-ledger dt")).toHaveCount(5);
+      await expect(sheet(page).locator(".unlock-list li")).toHaveCount(4);
       await settle(page);
       await expectMarksWhole(page, `the first evening's sheet ${lang}`);
       await snap(page, info, `newcomer-${lang}-opened`);
-      await sheet(page).locator("[data-ui-cancel]").click();
+      await sheet(page).locator("[data-ui-confirm-ok]").click();
       await expect(sheet(page)).toHaveCount(0);
       // And Getting started points at what is left.
       await page.locator("#lobby-guide").click();
@@ -326,7 +326,7 @@ test("an unlock, today's gift and a thank-you, all due behind the training, come
     await expectAlone(page, "fighters");
     await pickFighter(page);
     await expectAlone(page, "sheet");
-    await sheet(page).locator("[data-ui-cancel]").click();
+    await sheet(page).locator("[data-ui-confirm-ok]").click();
     await expectAlone(page, "gift");
     await page.locator(`${IN_FRONT.gift} [data-gift-close]`).last().click();
     await expectAlone(page, "thanks");

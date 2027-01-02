@@ -22,7 +22,7 @@ export interface Opening {
   text: string;
   /** The short word on its row when there are several ("Lv 4"). */
   badge: string;
-  /** Where the sheet's main button leads, when it stands first. */
+  /** Where the sheet's main button leads, when it is the only one. */
   go(): void;
 }
 export interface OpeningsDue {
@@ -51,39 +51,68 @@ export function openingsDue(account: string): OpeningsDue {
   };
 }
 
+const nextWords = (level: number) => {
+  const next = nextUnlock(level);
+  return (
+    next &&
+    t("lobby.unlock.nextLine", { name: unlockName(next), level: next.level })
+  );
+};
+/** A row each, and under a rule what comes next. */
+const list = (openings: readonly Opening[], next: string | undefined) =>
+  `<ul class="unlock-list">${openings
+    .map(
+      ({ icon, name, badge }) =>
+        `<li>${menuIcon(icon)}<span>${esc(name)}</span><b>${esc(badge)}</b></li>`,
+    )
+    .join(
+      "",
+    )}${next ? `<li class="is-next"><span>${esc(t("lobby.unlock.next"))}</span><b>${esc(next)}</b></li>` : ""}</ul>`;
+
 /**
  * The "Unlocked" sheet (ui/components.ts confirmModal, shown by askConfirm):
- * the player's level, what opened and what comes next. Its main button goes
- * to the first of them; Later closes it.
+ * the player's level, what opened, and what comes next while something does.
+ * One thing: its main button goes there, and Later closes the sheet. Several:
+ * there is nothing to choose, so one button closes it (`leadsTo`).
  */
 export function openingsSheet(
   level: number,
   openings: readonly Opening[],
 ): ConfirmOptions {
-  const first = openings[0];
-  const next = nextUnlock(level);
-  const one = openings.length === 1;
-  const coming = `<span class="unlock-next">${esc(next ? t("lobby.unlock.nextLine", { name: unlockName(next), level: next.level }) : t("lobby.unlock.allOpen"))}</span>`;
-  const nextWord = t("lobby.unlock.next");
+  const [first] = openings;
+  const next = nextWords(level);
+  const kicker = t("lobby.unlock.kicker", { level });
+  const art = (icon: IconName) =>
+    `<span class="unlock-art">${menuIcon(icon)}</span>`;
+  if (openings.length > 1)
+    return {
+      kicker,
+      title: t("lobby.unlock.title"),
+      art: art("unlock"),
+      lines: [],
+      extra: list(openings, next),
+      onlyRead: true,
+      confirm: t("lobby.unlock.ok"),
+      confirmIcon: "check",
+    };
   return {
-    kicker: t("lobby.unlock.kicker", { level }),
-    title: one
-      ? t("lobby.unlock.titleOne", { name: first.name })
-      : t("lobby.unlock.title"),
-    sub: one ? `<span class="unlock-sub">${esc(first.text)}</span>` : undefined,
-    art: `<span class="unlock-art">${menuIcon(first.icon)}</span>`,
-    // One thing: its name is the title, and the ledger says what's next.
-    lines: one
-      ? [[nextWord, coming]]
-      : openings.map(({ name, badge }): [string, string] => [
-          name,
-          `<span class="unlock-next">${esc(badge)}</span>`,
-        ]),
-    total: one ? undefined : [nextWord, coming],
+    kicker,
+    title: t("lobby.unlock.titleOne", { name: first.name }),
+    sub: `<span class="unlock-sub">${esc(first.text)}</span>`,
+    art: art(first.icon),
+    lines: next
+      ? [
+          [
+            t("lobby.unlock.next"),
+            `<span class="unlock-next">${esc(next)}</span>`,
+          ],
+        ]
+      : [],
     cancel: t("lobby.unlock.later"),
-    confirm: one
-      ? t("lobby.unlock.open")
-      : t("lobby.unlock.openName", { name: first.name }),
+    confirm: t("lobby.unlock.open"),
     confirmIcon: "enter",
   };
 }
+/** Where the sheet's main button leads, if anywhere. */
+export const leadsTo = (openings: readonly Opening[]) =>
+  openings.length === 1 ? openings[0].go : undefined;

@@ -440,19 +440,20 @@ test("levels gained together show in one sheet, and an account seen for the firs
   const sheet = page.locator("[data-ui-confirm] .ui-modal");
   await expect(sheet).toBeVisible();
   await expect(sheet.locator(".ui-title")).toHaveText("Unlocked");
-  await expect(sheet.locator(".ui-ledger dt")).toHaveText([
+  await expect(sheet.locator(".unlock-list li > span")).toHaveText([
     "Boss Raids",
     "Daily Missions",
     "The Plaza",
     "Next",
   ]);
-  await expect(sheet.locator(".ui-ledger dd").last()).toHaveText(
+  await expect(sheet.locator(".unlock-list .is-next b")).toHaveText(
     "The Shop · Lv 5",
   );
   await snap(page, info, "unlock-sheet-three");
-  await sheet.locator("[data-ui-cancel]").click();
+  // Nothing to choose: its one button stays on the Lobby.
+  await expect(sheet.locator("button")).toHaveCount(1);
+  await sheet.locator("[data-ui-confirm-ok]").click();
   await expect(page.locator("[data-ui-confirm]")).toHaveCount(0);
-  // Later stays on the Lobby.
   await expect(page.locator(".ui-panel")).toHaveCount(0);
   // The Plaza opens now; the Shop and Ranks are still to come.
   await expect(

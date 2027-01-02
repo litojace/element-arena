@@ -352,9 +352,11 @@ card lists it ("75 First Win bonus").
 - A locked button stays where it is with a pill, "Lv 3"; a tap says "Daily
   Missions open at Lv 3". A level that opens something shows the
   **Unlocked** dialog once on the Lobby (level, the feature in one line,
-  what opens next, Open / Later). However much opened, one dialog names it
-  all, its rows from a list of sources (`lobby/openings.ts`: a new kind of
-  thing that opens is a source there, never a dialog of its own).
+  what opens next while something does, Open / Later). However much opened,
+  one dialog names it all: a row each with its own icon, an open padlock on
+  the block, and one button that only closes it, since none of them is the one
+  to go to. Its rows come from a list of sources (`lobby/openings.ts`: a new
+  kind of thing that opens is a source there, never a dialog of its own).
 - That dialog waits while something else is in front: the tour and the
   answer on it, another screen, PLAY's modes, and the story, from its map
   through a stage and back. So a chapter played in one go ends in one dialog,

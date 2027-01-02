@@ -69,7 +69,7 @@ import {
   tomorrowGift,
 } from "../daily-gift";
 import { type Feature, featureLocked, lockedMessage } from "../feature-unlocks";
-import { openingsDue, openingsSheet } from "./openings";
+import { leadsTo, openingsDue, openingsSheet } from "./openings";
 import { tourAsking } from "../settings/help";
 import { fighterArt } from "../fighter-art";
 import { masteryMatches } from "../fighter-selection";
@@ -1127,7 +1127,8 @@ export function maybeShowUnlocks() {
   void askConfirm(openingsSheet(level, openings)).then((open) => {
     unlockShowing = false;
     // Still on the hub (a room invite may have been taken meanwhile).
-    if (open && !myId && hubOpen()) openings[0].go();
+    const go = open ? leadsTo(openings) : undefined;
+    if (go && !myId && hubOpen()) go();
     else {
       maybeShowGift();
       maybeShowQuietNews();

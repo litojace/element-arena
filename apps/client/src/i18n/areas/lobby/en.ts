@@ -93,8 +93,7 @@ export const lobby = {
   "lobby.unlock.titleOne": "Unlocked: {name}",
   "lobby.unlock.next": "Next",
   "lobby.unlock.nextLine": "{name} · Lv {level}",
-  "lobby.unlock.allOpen": "All unlocked!",
   "lobby.unlock.later": "Later",
   "lobby.unlock.open": "Open",
-  "lobby.unlock.openName": "Open {name}",
+  "lobby.unlock.ok": "Nice!",
 };

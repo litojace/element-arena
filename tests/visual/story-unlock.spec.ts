@@ -62,6 +62,8 @@ const firstMatchBehind = (page: Page) =>
     );
   }, ACCOUNT);
 const sheetOf = (page: Page) => page.locator("[data-ui-confirm] .ui-modal");
+/** What several things opened at once stand in. */
+const rowsOf = (page: Page) => sheetOf(page).locator(".unlock-list li");
 
 for (const { size, lang } of RUNS)
   test.describe(`${size.name} in ${lang}`, () => {
@@ -81,11 +83,27 @@ for (const { size, lang } of RUNS)
       if (size.inset) await setInsets(page, size.inset);
       await expect(sheetOf(page)).toBeVisible({ timeout: 20_000 });
       await settle(page);
-      // Missions, the Plaza, the Shop, Ranks, and what comes next.
-      await expect(sheetOf(page).locator(".ui-ledger dt")).toHaveCount(5);
+      // Missions, the Plaza, the Shop and Ranks: nothing comes next.
+      await expect(rowsOf(page)).toHaveCount(4);
+      await expect(sheetOf(page).locator("button")).toHaveCount(1);
       expect(await layoutProblems(page, size)).toEqual([]);
       await expectMarksWhole(page, `the unlock sheet ${size.name} ${lang}`);
       await snap(page, info, `unlock-sheet-four-${size.name}-${lang}`);
+      expect(errors).toEqual([]);
+    });
+
+    test("one thing opened has the sheet to itself", async ({ page }, info) => {
+      await playerAt(page, 3, { matches: 3, seen: 2 });
+      await page.addInitScript((l) => {
+        localStorage.setItem("ea-locale", l);
+      }, lang);
+      const errors = await openHub(page);
+      if (size.inset) await setInsets(page, size.inset);
+      await expect(sheetOf(page).locator("button")).toHaveCount(2);
+      await settle(page);
+      expect(await layoutProblems(page, size)).toEqual([]);
+      await expectMarksWhole(page, `the one-thing sheet ${size.name} ${lang}`);
+      await snap(page, info, `unlock-sheet-one-${size.name}-${lang}`);
       expect(errors).toEqual([]);
     });
 
@@ -216,8 +234,8 @@ test("levels gained in the story wait until the player leaves it", async ({
   await page.waitForTimeout(600);
   expect(await sheets()).toBe(0);
   await page.keyboard.press("Escape");
-  await expect(sheetOf(page).locator(".ui-ledger dt")).toHaveCount(5);
-  await sheetOf(page).locator("[data-ui-cancel]").click();
+  await expect(rowsOf(page)).toHaveCount(4);
+  await sheetOf(page).locator("[data-ui-confirm-ok]").click();
   await expect(sheetOf(page)).toHaveCount(0);
   await page.waitForTimeout(1500);
   await expect(sheetOf(page)).toHaveCount(0);

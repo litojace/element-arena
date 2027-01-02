@@ -88,9 +88,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.unlock.titleOne": "Mở khoá: {name}",
   "lobby.unlock.next": "Tiếp theo",
   "lobby.unlock.nextLine": "{name} · Lv {level}",
-  "lobby.unlock.allOpen": "Mở khoá hết rồi",
   "lobby.unlock.later": "Để sau",
   "lobby.unlock.open": "Mở",
-  "lobby.unlock.openName": "Mở {name}",
+  "lobby.unlock.ok": "Tuyệt!",
 };
 export default lines;

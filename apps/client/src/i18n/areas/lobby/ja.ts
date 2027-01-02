@@ -89,9 +89,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.unlock.titleOne": "解放：{name}",
   "lobby.unlock.next": "次は",
   "lobby.unlock.nextLine": "{name} · Lv {level}",
-  "lobby.unlock.allOpen": "全部解放済み",
   "lobby.unlock.later": "あとで",
   "lobby.unlock.open": "開く",
-  "lobby.unlock.openName": "{name}を開く",
+  "lobby.unlock.ok": "やったね！",
 };
 export default lines;

@@ -276,6 +276,8 @@ export interface ConfirmOptions {
   /** Extra markup under the lines (a checkbox). */
   extra?: string;
   cancel?: string;
+  /** Nothing to decide, only to read: one button, and no Cancel beside it. */
+  onlyRead?: boolean;
   /** The cancel button's icon (default: a cross). */
   cancelIcon?: IconName;
   confirm: string;
@@ -316,5 +318,5 @@ export function confirmModal(o: ConfirmOptions) {
     disabled: o.blocked,
     attrs: { "data-ui-confirm-ok": true },
   });
-  return `<div class="ui-scrim" data-ui-confirm><div class="ui-modal${o.art ? " has-art" : ""}${o.confirmAfter ? " is-priced" : ""}" role="alertdialog" aria-modal="true" aria-label="${esc(o.title)}">${o.art ? `<div class="ui-modal-art">${o.art}</div>` : ""}<div class="ui-modal-body"><span class="ui-kicker">${esc(o.kicker)}</span><b class="ui-title">${esc(o.title)}</b>${o.sub ? `<span class="ui-modal-sub">${o.sub}</span>` : ""}<dl class="ui-ledger">${lines}</dl>${o.extra ?? ""}</div>${actions(...(o.stay ? [yes, no] : [no, yes]))}</div></div>`;
+  return `<div class="ui-scrim" data-ui-confirm><div class="ui-modal${o.art ? " has-art" : ""}${o.confirmAfter ? " is-priced" : ""}" role="alertdialog" aria-modal="true" aria-label="${esc(o.title)}">${o.art ? `<div class="ui-modal-art">${o.art}</div>` : ""}<div class="ui-modal-body"><span class="ui-kicker">${esc(o.kicker)}</span><b class="ui-title">${esc(o.title)}</b>${o.sub ? `<span class="ui-modal-sub">${o.sub}</span>` : ""}<dl class="ui-ledger">${lines}</dl>${o.extra ?? ""}</div>${actions(...(o.onlyRead ? [yes] : o.stay ? [yes, no] : [no, yes]))}</div></div>`;
 }

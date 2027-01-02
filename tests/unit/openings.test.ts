@@ -15,6 +15,7 @@ import {
   saveSeenLevel,
 } from "../../apps/client/src/feature-unlocks";
 import {
+  leadsTo,
   openingsDue,
   openingsSheet,
   type Opening,
@@ -80,22 +81,35 @@ describe("the sheet", () => {
       confirm: "Open",
     });
     expect(confirmModal(sheet)).toContain("The Plaza · Lv 4");
-  });
-  it("of several names them all, once, and opens the first", () => {
-    const { openings } = reached(2, 5);
-    const sheet = openingsSheet(5, openings);
-    expect(sheet.title).toBe("Unlocked");
-    expect(sheet.confirm).toBe("Open Daily Missions");
-    expect(sheet.lines.map(([name]) => name)).toEqual([
-      "Daily Missions",
-      "The Plaza",
-      "The Shop",
-    ]);
-    openings[0].go();
+    leadsTo(openings)?.();
     expect(hub.went).toEqual(["missions"]);
   });
-  it("says so when nothing is left to open", () => {
-    const { openings } = reached(5, 6);
-    expect(confirmModal(openingsSheet(6, openings))).toContain("All unlocked!");
+  it("of several names each once with its own icon, and leads nowhere", () => {
+    const { openings } = reached(2, 5);
+    const html = confirmModal(openingsSheet(5, openings));
+    const rows = html.match(/<li>.*?<\/li>/g) ?? [];
+    expect(
+      rows.map((row) => [
+        /data-icon="([^"]+)"/.exec(row)?.[1],
+        row
+          .replace(/<[^>]+>/g, " ")
+          .trim()
+          .split(/\s{2,}/),
+      ]),
+    ).toEqual([
+      ["missions", ["Daily Missions", "Lv 3"]],
+      ["home", ["The Plaza", "Lv 4"]],
+      ["shop", ["The Shop", "Lv 5"]],
+    ]);
+    expect(html).toContain("Ranks · Lv 6");
+    expect(html).toContain('data-icon="unlock"');
+    expect(html).not.toContain("data-ui-cancel");
+    expect(leadsTo(openings)).toBeUndefined();
+  });
+  it("speaks of nothing next once every level has opened its own", () => {
+    for (const seen of [4, 5])
+      expect(
+        confirmModal(openingsSheet(6, reached(seen, 6).openings)),
+      ).not.toContain("Next");
   });
 });

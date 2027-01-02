@@ -89,9 +89,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.unlock.titleOne": "해금: {name}",
   "lobby.unlock.next": "다음",
   "lobby.unlock.nextLine": "{name} · Lv {level}",
-  "lobby.unlock.allOpen": "전부 열렸어요",
   "lobby.unlock.later": "나중에",
   "lobby.unlock.open": "열기",
-  "lobby.unlock.openName": "{name} 열기",
+  "lobby.unlock.ok": "좋아요!",
 };
 export default lines;
