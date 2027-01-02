@@ -4,13 +4,22 @@
  */
 import { t } from "../i18n";
 import { button } from "../ui/components";
+import { overlap, type Rect } from "../ui/spotlight";
 import { PAD_SKIP } from "./skip";
+
+const rectOf = (r: DOMRect): Rect => ({
+  x: r.x,
+  y: r.y,
+  w: r.width,
+  h: r.height,
+});
 
 export class LessonBar {
   private readonly root = document.createElement("div");
   private step = -1;
   private on = true;
   private pad = false;
+  private faded = false;
 
   constructor(
     host: HTMLElement,
@@ -41,6 +50,15 @@ export class LessonBar {
     Array.from(pips.children).forEach((pip, i) => {
       pip.className = i < step ? "is-done" : i === step ? "is-now" : "";
     });
+  }
+  /** An orb lying under the pips shows through them. */
+  makeWayFor(lights: Rect[]) {
+    const pips = this.root.querySelector(".training-pips")!,
+      over =
+        lights.length > 0 &&
+        lights.some((r) => overlap(r, rectOf(pips.getBoundingClientRect())));
+    if (over !== this.faded)
+      pips.classList.toggle("is-faded", (this.faded = over));
   }
   private nameSkip(pad: boolean) {
     const skip = this.root.querySelector("[data-training-skip]")!;

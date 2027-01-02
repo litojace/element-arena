@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { firstBattleBar } from "../../apps/client/src/curtain/first-battle-bar";
+import {
+  firstBattleBar,
+  goesOn,
+} from "../../apps/client/src/curtain/first-battle-bar";
+import {
+  advanceRunner,
+  standingAt,
+} from "../../apps/client/src/curtain/runner-gait";
 
 /** A new player's one loading (owner, 1 Jan 2027): its bar moves on steadily. */
 describe("the bar while the first battle loads", () => {
@@ -22,4 +29,35 @@ describe("the bar while the first battle loads", () => {
       before = at;
     }
   });
+
+  // On main's model the runner, and the fill with it, stood until the bar was
+  // half a stride ahead: for seconds, on a slow start (owner, 1 Jan 2027).
+  for (const legs of [true, false])
+    it(`never stands still for more than 0.7 s on a slow start (${legs ? "its legs going" : "Low: a glide"})`, () => {
+      const phone = { bar: 426, leg: 10 };
+      // The account takes 6 s, the room 6 more, the arena's pieces 8 more.
+      const bar = (ms: number) =>
+        ms < 6_000
+          ? goesOn(0.5, 0.7, ms)
+          : firstBattleBar(
+              ms < 12_000 ? 0 : ms < 16_000 ? 0.3 : 0.6,
+              ms - 6_000,
+              goesOn(0.5, 0.7, 6_000),
+            );
+      let gait = standingAt(0.5),
+        value = 0.5,
+        moved = { at: gait.at, since: 0 },
+        longest = 0;
+      for (let ms = 0; ms < 20_000; ms += 1000 / 60) {
+        // The curtain asks every 100 ms.
+        value = Math.max(value, bar(Math.floor(ms / 100) * 100));
+        gait = advanceRunner(gait, value, 1 / 60, phone, legs, 1, true);
+        expect(gait.at).toBeLessThanOrEqual(value);
+        if ((gait.at - moved.at) * phone.bar < 0.5) continue;
+        longest = Math.max(longest, ms - moved.since);
+        moved = { at: gait.at, since: ms };
+      }
+      expect(longest).toBeLessThan(700);
+      expect(20_000 - moved.since).toBeLessThan(700);
+    });
 });

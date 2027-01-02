@@ -10,9 +10,12 @@ import {
   middle,
   newAccount,
   newPlayer,
+  orbStep,
   pressStep,
   startTraining,
+  untilOrb,
   untilStop,
+  walkToTheOrb,
   walkToTheSpot,
   wayShown,
 } from "../../tests/visual/training-play";
@@ -122,17 +125,20 @@ test("a new player's whole way in, by touch", async ({ page }) => {
   const hand = await fingers(page);
   await walkToTheSpot(page, hand);
   for (let step = 1; step < LAST; step++) {
-    await untilStop(page, step);
+    if (orbStep(step)) await untilOrb(page, step);
+    else await untilStop(page, step);
     const { id } = TRAINING_STEPS[step];
     console.log(`${id} at ${((Date.now() - began) / 1000).toFixed(1)} s`);
     // (Long enough to see the paw slide the joystick.)
     await page.waitForTimeout(step === DASH ? READS * 2 : READS);
     if (step === DASH) await slideAndDash(page, hand);
+    else if (orbStep(step)) await walkToTheOrb(page, hand);
     else await pressStep(page, hand, step);
   }
   // Everything she has just learned, then the basic attack to the end.
   for (const step of [2, 3, 4, 1]) {
-    await page.waitForTimeout(900);
+    // (Slow enough to see the match's own first orb come.)
+    await page.waitForTimeout(step === 1 ? 900 : 2200);
     if ((await lesson(page))?.phase !== "playing") break;
     await hand.down(await middle(page, controlOf(step)));
     if (step === 1) await finished(page);
@@ -143,7 +149,9 @@ test("a new player's whole way in, by touch", async ({ page }) => {
   await page.locator(".rx-foot .is-primary").tap();
   await expect(page.locator(".roster-room")).not.toHaveCount(0);
   await page.waitForTimeout(2500);
-  await page.locator(".roster-room .ui-close").first().tap();
+  await page.locator('[data-roster-card="tidefin"]').tap();
+  await page.waitForTimeout(2000);
+  await page.locator("[data-roster-select]").tap();
   const gotIt = page.locator(".ui-modal [data-ui-cancel]");
   await expect(gotIt).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(READS);

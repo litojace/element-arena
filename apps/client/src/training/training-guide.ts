@@ -13,10 +13,12 @@ import { usingPad } from "../battle/battle-state";
 import { request } from "../net/request";
 import { curtainCovers } from "../server-connection";
 import { holding, resetClock, setHold, timeStopped } from "./clock";
+import { lightBox } from "./guide-places";
 import { sceneOf, type Progress } from "./guide-scene";
 import { GuideView } from "./guide-view";
 import { listenToGate } from "./input-gate";
 import { LessonBar } from "./lesson-bar";
+import { resetPush } from "./push";
 import { askToSkip, padAsksToSkip } from "./skip";
 import { SpotLight } from "./spot-light";
 import { holdPicture, redrawPicture, runPicture } from "./still-picture";
@@ -72,6 +74,7 @@ function open(room: string) {
   close();
   resetClock();
   resetWayOut();
+  resetPush();
   const host = $("battle");
   now = {
     room,
@@ -106,6 +109,7 @@ function close() {
   runPicture();
   resetClock();
   resetWayOut();
+  resetPush();
   document.body.classList.remove("in-training");
   window.removeEventListener("resize", resized);
 }
@@ -127,6 +131,7 @@ function draw() {
   else runPicture();
   now.light.show(scene, state.training.spot);
   now.bar.show(state.training.step, !holding("loading"), usingPad);
+  now.bar.makeWayFor(state.training.spot?.orb ? lightBox() : []);
   if (padAsksToSkip()) void skip();
   // Behind the question, and while it loads, there is nothing to press.
   const covered = holding("loading") || holding("ask");

@@ -2,6 +2,7 @@ import {
   blankInput,
   CHARACTERS,
   DISABLING_STATUSES,
+  fullHealthOf,
   TRAINING_RIVAL,
   TRAINING_STEPS,
   trainingAction,
@@ -12,8 +13,10 @@ import {
   type TrainingStepId,
   type Vec,
   type WayOut,
+  RULES,
 } from "../../../../packages/shared/src/index.js";
-import type { Arena } from "../simulation.js";
+import type { TrainingArena } from "./training-arena.js";
+import { chargeStep, healStep, LessonOrb, type OrbKind } from "./orb-steps.js";
 import { findWayOut } from "./way-out.js";
 
 /*
@@ -30,6 +33,13 @@ import { findWayOut } from "./way-out.js";
 export const TRAINING_SPOT = { x: 800, y: 450, r: 70 };
 export const TRAINING_START: Vec = { x: 1020, y: 450 };
 const RIVAL_START: Vec = { x: 150, y: 450 };
+/** How far off an orb of the player's she keeps: her name stays off it. */
+const RIVAL_CLEAR = 210;
+/** Between the two orbs, this far to the side of the walk. */
+const RIVAL_ASIDE = 145;
+/** In the last fight she keeps to this band below the player: higher up her
+ *  name would be under the line at the top. */
+const RIVAL_BAND = { from: 10, to: 80 };
 /** How far off the rival stands. */
 const RIVAL_GAP = 250;
 /** Closer than this (the player dashed up to her), she steps back. */
@@ -47,7 +57,7 @@ const BLOOM = RIVAL.skills.find((a) => a.id === "frost-bloom")!;
 const SLOW_SHARD: Ability = { ...RIVAL.basic, speed: 380, duration: 2 };
 
 /** One step's rules. Times are seconds of the room's clock. */
-interface StepRules {
+export interface StepRules {
   /** Once, as the step begins (again after a lost connection). */
   begin?(l: Lesson): void;
   /** Every tick until the press: sets the scene. */
@@ -124,9 +134,15 @@ const RULES_OF: Record<TrainingStepId, StepRules> = {
     done: (l) =>
       l.blooms.dodged || (l.blooms.cast > 2 && l.blooms.zone === undefined),
   },
+  heal: healStep,
+  charge: chargeStep,
   ultimate: {
     begin: (l) => l.ready(ULT_SLOT),
-    stop: (l) => l.age > 0.9 && l.rivalNear(),
+    // Full since the orb: pressed before time stopped for it counts.
+    before: (l) => {
+      if (l.me.ult! < RULES.ultMax / 2) l.pressed();
+    },
+    stop: (l) => l.age > 1.1 && l.rivalNear(),
     done: (l) => l.pressedFor > 3,
     known: (l) => l.hits(CHARACTERS.pyranda.skills[ULT_SLOT].id) > 0,
   },
@@ -134,6 +150,10 @@ const RULES_OF: Record<TrainingStepId, StepRules> = {
     begin: (l) => {
       for (let slot = 0; slot < ULT_SLOT; slot++) l.ready(slot);
       l.ready("dash");
+      // Her second wind: a whole fight, long enough to see an orb come.
+      l.rival.hp = fullHealthOf(l.rival, l.arena.mode, 2);
+      // From here on orbs come as in a duel, the first as soon.
+      l.arena.nextOrb = l.arena.time + RULES.orbFirstPvp;
     },
     before: (l) => {
       if (l.age > 2) l.throwShard(2.6);
@@ -159,6 +179,8 @@ export class Lesson {
     over: number;
     dodged: boolean;
   } = { cast: 0, over: 0, dodged: false };
+  /** The orb to walk to, in the two steps about them. */
+  readonly orb = new LessonOrb();
   private startedAt = 0;
   private pressedAt?: number;
   private blockedAt = -Infinity;
@@ -167,7 +189,7 @@ export class Lesson {
   private last: Vec;
 
   constructor(
-    private arena: Arena,
+    readonly arena: TrainingArena,
     from: number,
   ) {
     this.last = { ...TRAINING_START };
@@ -218,6 +240,8 @@ export class Lesson {
     this.waiting = false;
     this.blockedShots = 0;
     this.way = undefined;
+    this.orb.clear();
+    this.arena.orbs = [];
     if (this.id === "dash")
       this.blooms = { cast: 0, over: this.arena.time, dodged: false };
     this.rules(to)?.begin?.(this);
@@ -280,6 +304,29 @@ export class Lesson {
       if (what === ULT_SLOT) this.me.ult = 100;
     }
   }
+  /** The ultimate's meter up to `charge`, if it isn't there yet. */
+  chargeTo(charge: number) {
+    this.me.ult = Math.max(this.me.ult ?? 0, charge);
+  }
+  /** May the player's meter fill up? Only the gold orb does that. */
+  get mayFill() {
+    return (
+      this.id === "ultimate" ||
+      this.id === "finish" ||
+      (this.id === "charge" && this.orb.taken)
+    );
+  }
+  /** Where the next orb will be; one the player can walk straight to. */
+  placeOrb() {
+    const { arena, me } = this,
+      spots = arena.orbSpots(),
+      open = spots.filter((spot) => arena.lineClear(me, spot));
+    this.orb.choose(open.length ? open : spots, me);
+  }
+  putOrb(kind: OrbKind) {
+    if (!this.orb.place) this.placeOrb();
+    this.arena.putOrb(this.orb.put(kind, this.arena.time), kind);
+  }
   private disabled = () =>
     this.me.statuses.some(
       (s) => s.until > this.arena.time && DISABLING_STATUSES.includes(s.kind),
@@ -300,13 +347,14 @@ export class Lesson {
         (z.born ?? 0) >= this.startedAt &&
         z.until > this.arena.time,
     );
+  seesPlayer = () => this.arena.lineClear(this.rival, this.me);
   /** A slow shard at the player (or `at`), at most one every `every`
    *  seconds. */
-  throwShard(every: number, at: Vec = this.me) {
+  throwShard(every: number, at: Vec = this.me, shard = SLOW_SHARD) {
     if (this.arena.time < this.threwAt + every || !this.canAct()) return;
     this.threwAt = this.arena.time;
     this.face(at);
-    this.arena.cast(this.rival, SLOW_SHARD);
+    this.arena.cast(this.rival, shard);
   }
   private canAct = () =>
     this.rival.hp > 0 &&
@@ -363,12 +411,42 @@ export class Lesson {
     const fire = this.id === "curtain" && this.curtain();
     // Behind the fire she stands and shoots at it, never walks into it.
     if (fire) return { ...input, aimX: fire.x, aimY: fire.y };
+    // An orb is the player's: she watches, and stands clear of it.
+    const { place, taken } = this.orb;
+    if (taken || this.id === "charge")
+      return { ...input, ...this.aside(place ?? me) };
+    if (place && Math.hypot(place.x - rival.x, place.y - rival.y) < RIVAL_CLEAR)
+      return { ...input, ...this.backFrom(place) };
+    if (place) return input;
     const away = Math.hypot(me.x - rival.x, me.y - rival.y);
     if (away > RIVAL_GAP) return { ...input, ...this.toward(me) };
-    if (this.id === "finish")
-      return { ...input, dy: Math.cos(this.age * 1.4) > 0 ? 0.25 : -0.25 };
+    if (this.id === "finish") return { ...input, ...this.spar() };
     if (away < RIVAL_CLOSE) return { ...input, ...this.backFrom(me) };
     return input;
+  }
+  /** Out of the way from one orb's place to the other's. */
+  private aside(walk: Vec) {
+    const { rival } = this,
+      side = rival.x < walk.x - RIVAL_ASIDE ? -1 : 1,
+      to = { x: walk.x + side * RIVAL_ASIDE, y: RULES.height / 2 };
+    return Math.hypot(to.x - rival.x, to.y - rival.y) > 12
+      ? this.toward(to)
+      : {};
+  }
+  /** Up and down beside the player, never above or on top of them. */
+  private spar() {
+    const { me, rival } = this,
+      below = rival.y - me.y,
+      beside = Math.abs(rival.x - me.x) > 100;
+    const dy =
+      below < RIVAL_BAND.from
+        ? 0.8
+        : below > RIVAL_BAND.to
+          ? -0.5
+          : Math.cos(this.age * 1.4) > 0
+            ? 0.25
+            : -0.25;
+    return { dx: beside ? 0 : Math.sign(rival.x - me.x) || 1, dy };
   }
   /** Away from `from`, while the way is clear. */
   private backFrom(from: Vec) {

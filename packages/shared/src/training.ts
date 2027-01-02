@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Input, Vec } from "./index.js";
+import type { Input, Orb, Vec } from "./index.js";
 
 /*
  * The training match (docs/onboarding.md): a new player's first battle. What
@@ -14,16 +14,17 @@ export const TRAINING_RIVAL = "glacelle";
 /** Coins for a training played to its end, once per account. */
 export const TRAINING_REWARD = 100;
 
-/** A press a step can wait for. */
+/** A press a step can wait for; `move` is a push of the stick or the keys. */
 export type TrainingAction =
-  "basic" | "dash" | "skill0" | "skill1" | "skill2" | "skill3";
+  "basic" | "dash" | "move" | "skill0" | "skill1" | "skill2" | "skill3";
 
 export interface TrainingStep {
   id: string;
   /** What the step teaches; absent where nothing has to be pressed. */
   action?: TrainingAction;
 }
-/** In the order they are played. Hot Coals before the Mortar: her combo. */
+/** In the order they are played. Hot Coals before the Mortar: her combo; the
+ *  gold orb before the ultimate, which it fills. */
 export const TRAINING_STEPS = [
   { id: "move" },
   { id: "attack", action: "basic" },
@@ -31,6 +32,8 @@ export const TRAINING_STEPS = [
   { id: "mortar", action: "skill0" },
   { id: "curtain", action: "skill2" },
   { id: "dash", action: "dash" },
+  { id: "heal", action: "move" },
+  { id: "charge" },
   { id: "ultimate", action: "skill3" },
   { id: "finish" },
 ] as const satisfies readonly TrainingStep[];
@@ -40,11 +43,14 @@ export type TrainingStepId = (typeof TRAINING_STEPS)[number]["id"];
 export const trainingAction = (index: number): TrainingAction | undefined =>
   (TRAINING_STEPS[index] as TrainingStep | undefined)?.action;
 
+/** A push this far (of a full one) is meant to walk. */
+const PUSH = 0.3;
 /** Does this input press `action`? */
 export function pressesAction(
-  input: Pick<Input, "basic" | "dash" | "skill">,
+  input: Pick<Input, "basic" | "dash" | "skill" | "dx" | "dy">,
   action: TrainingAction,
 ): boolean {
+  if (action === "move") return Math.hypot(input.dx, input.dy) > PUSH;
   if (action === "basic") return input.basic;
   if (action === "dash") return input.dash;
   return input.skill === Number(action.slice("skill".length));
@@ -81,6 +87,12 @@ export const leadsOut = (out: WayOut, move: Move): boolean => {
   return way >= 0 && (out.open & (1 << way)) !== 0;
 };
 
+/** A place to walk to, and the orb that lies there (if one does). */
+export interface TrainingSpot extends Vec {
+  r: number;
+  orb?: Orb["kind"];
+}
+
 /** What every snapshot of a training room says. */
 export interface TrainingSnapshot {
   /** Index in TRAINING_STEPS; its length once the lesson is over. */
@@ -89,8 +101,10 @@ export interface TrainingSnapshot {
   waiting: boolean;
   /** Time is stopped by the player (the skip question, Settings). */
   held: boolean;
-  /** Where to walk (the `move` step). */
-  spot?: Vec & { r: number };
+  /** Where to walk: the light of the `move` step, or the orb that is out. */
+  spot?: TrainingSpot;
+  /** The green orb has just been taken (the `heal` step). */
+  healed?: boolean;
   /** Which way to dash (the `dash` step, while time stands still). */
   way?: WayOut;
   /** Played again from How to play: no reward, nothing saved. */

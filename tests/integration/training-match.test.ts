@@ -79,7 +79,7 @@ it("played to its end it is saved and paid once, and is no match", async () => {
   server.step();
   await expect.poll(() => room.coins).toBe(100);
   expect(saved).toEqual([
-    expect.objectContaining({ result: "done", reached: 8 }),
+    expect.objectContaining({ result: "done", reached: 10 }),
   ]);
   expect(room.snapshot().training!.coins).toBe(100);
   expect(matches).toEqual([]);

@@ -34,12 +34,23 @@ const lines: Lines<typeof training> = {
   "training.dash.idle.touch":
     "Toca el lado izquierdo y desliza hacia donde va la flecha.",
   "training.dash.idle.keys": "Mantén {dir} para seguir la flecha.",
+  "training.heal.touch": "¡Ay! ¡Corre al orbe verde!",
+  "training.heal.keys": "¡Ay! ¡{keys} hasta el orbe verde!",
+  "training.heal.after":
+    "¡{heal}% de vida de vuelta! En 1v1 solo sale {one} orbe: ¡gana el más rápido!",
+  "training.charge": "¡El orbe dorado carga tu definitiva! ¡Agárralo!",
+  "training.orb.keys.idle": "Mantén {keys} y entra en la luz.",
   "training.ultimate.touch":
     "¡Tu definitiva está llena! ¡Toca y suelta la tormenta!",
   "training.ultimate.keys":
     "¡Tu definitiva está llena! ¡{key} y suelta la tormenta!",
   "training.finish": "¡Te toca! ¡Usa todo lo que sabes!",
   "training.finish.idle": "Mantén el botón de ataque: apunta por ti.",
+  "training.finish.orbs":
+    "El primer orbe sale a los {first} s y luego uno cada {every} s.",
+  "training.finish.spots":
+    "Verde y luego dorado, arriba y luego abajo. ¡Llega primero!",
+  "training.one": "UN",
   "training.idle.touch": "Toca el botón del aro dorado.",
   "training.idle.keys": "Presiona {key} para seguir.",
   "training.letGo": "¡Ahora suelta!",

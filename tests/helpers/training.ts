@@ -1,3 +1,5 @@
+import { expect } from "vitest";
+import { roomAlong, waypoint } from "../../apps/server/src/bot";
 import {
   blankInput,
   pressesAction,
@@ -5,6 +7,7 @@ import {
   trainingAction,
   type Input,
   type TrainingAction,
+  type Vec,
 } from "../../packages/shared/src/index";
 import {
   TrainingArena,
@@ -30,6 +33,7 @@ export function trainingRoom(from = 0, replay = false) {
 export function press(action: TrainingAction): Partial<Input> {
   if (action === "basic") return { basic: true };
   if (action === "dash") return { dash: true };
+  if (action === "move") return { dx: 1 };
   return { skill: Number(action.slice(5)) };
 }
 
@@ -38,17 +42,62 @@ export type Player = (
   ticks: number,
 ) => Partial<Input> | undefined;
 
+/** The stick pushed from `me` to `to`. */
+export function towards(me: Vec, to: Vec): Partial<Input> {
+  const far = Math.hypot(to.x - me.x, to.y - me.y) || 1;
+  return { dx: (to.x - me.x) / far, dy: (to.y - me.y) / far };
+}
+
 /** Walk towards the light; press what is lit; hold the attack at the end. */
 export const newcomer: Player = (room) => {
   const { training } = room.snapshot();
   const [me, rival] = room.players;
   const aim = { aimX: rival.x, aimY: rival.y };
-  if (training!.spot) return { ...aim, dx: Math.sign(training!.spot.x - me.x) };
+  const { spot } = training!;
+  // (Round what stands in the way, as anybody would.)
+  if (spot?.orb) {
+    room.lineClear(me, spot);
+    return {
+      ...aim,
+      ...towards(me, waypoint(roomAlong, me, spot, true) ?? spot),
+    };
+  }
+  if (spot) return { ...aim, ...towards(me, spot) };
   const action = trainingAction(room.step);
   if (training!.waiting && action) return { ...aim, ...press(action) };
   const id = TRAINING_STEPS[room.step]?.id;
   return { ...aim, basic: id === "attack" || id === "finish" };
 };
+
+/** Runs the room with `player` until the step called `id` stops time. */
+export function stopAt(id: string, player: Player = () => undefined) {
+  const { room } = trainingRoom(TRAINING_STEPS.findIndex((s) => s.id === id));
+  let seq = 0;
+  for (let i = 0; i < 600 && !room.snapshot().training!.waiting; i++) {
+    const input = player(room, i);
+    if (input)
+      room.enqueue(room.players[0], {
+        ...blankInput(),
+        ...input,
+        seq: ++seq,
+      });
+    room.drainInputs();
+    room.tick();
+  }
+  expect(room.snapshot().training!.waiting, `${id} stops time`).toBe(true);
+  const [me, rival] = room.players;
+  const send = (input: object) =>
+    room.enqueue(me, { ...blankInput(), ...input, seq: ++seq });
+  // A phone sends an input every tick, pressed or not.
+  const run = (ticks: number) => {
+    for (let i = 0; i < ticks; i++) {
+      if (!room.stopped) send({});
+      room.drainInputs();
+      room.tick();
+    }
+  };
+  return { room, me, rival, send, run };
+}
 
 /**
  * Play the room at 30 ticks a second, one input a tick, until it ends or

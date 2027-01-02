@@ -1,6 +1,7 @@
 /** Playing the training match in the page, as a new player would. */
 import { expect, type Page } from "@playwright/test";
 import {
+  TRAINING_STEPS,
   trainingAction,
   wayMove,
   type WayOut,
@@ -106,12 +107,19 @@ export const coveredUp = (page: Page) =>
         problems.push(`the line covers ${p.name}`);
     const spot = room.training.spot;
     if (spot) {
-      const light = around(spot.x, spot.y, Array(4).fill(spot.r * 1.3));
+      // (Its marks reach past the ring; an orb's may be cut by the edge.)
+      const reach = spot.orb ? 1 : 1.3,
+        light = around(spot.x, spot.y, Array(4).fill(spot.r * reach));
       if (meet(words, light)) problems.push("the line covers the light");
-      if (light.left < 0 || light.top < 0)
+      if (
+        light.left < 0 ||
+        light.top < 0 ||
+        light.right > innerWidth ||
+        light.bottom > innerHeight
+      )
         problems.push("the light is off the screen");
       for (const el of document.querySelectorAll(
-        ".touch-buttons > button, .joystick, .training-bar > *",
+        ".touch-buttons > button, .joystick, .training-bar > :not(.is-faded)",
       ))
         if (
           shown(el) &&
@@ -230,6 +238,14 @@ export const lesson = (page: Page) =>
         }
       : undefined;
   });
+/** The room's clock stopped for a look (a slow machine takes its time to
+ *  check a line that is soon followed by another), and on again. */
+export const pauseRoom = (page: Page, on: boolean) =>
+  page.evaluate((on) => {
+    const room = (window as any).__rooms.arena;
+    if (on) room.tick = () => {};
+    else delete room.tick;
+  }, on);
 /** Until step `index` waits for its press, with the picture still. */
 export async function untilStop(page: Page, index: number) {
   await expect
@@ -263,6 +279,7 @@ export async function startTraining(page: Page) {
 /** The touch control a step waits for. */
 export function controlOf(step: number): string {
   const action = trainingAction(step);
+  if (orbStep(step)) return STICK;
   const which =
     action === "basic"
       ? 'data-action="attack"'
@@ -300,7 +317,7 @@ type Hand = Awaited<ReturnType<typeof fingers>>;
 
 /** The joystick, slid until the spot is reached. */
 export async function walkToTheSpot(page: Page, hand: Hand) {
-  const stick = await middle(page, "#mobile-controls .joystick");
+  const stick = await middle(page, STICK);
   await hand.down(stick);
   // (The light is on the left: the skill buttons cover the court's right.)
   await hand.move({ x: stick.x - 45, y: stick.y });
@@ -315,11 +332,12 @@ export const blocked = (page: Page) =>
     () => (window as any).__rooms.arena.lesson.blockedShots as number,
   );
 
+const STICK = "#mobile-controls .joystick";
 /** The stick's finger beside the one that presses. */
 const STICK_FINGER = 2;
 /** The stick pushed a way of the lesson's and held there. */
 export async function pushStick(page: Page, hand: Hand, way: number) {
-  const stick = await middle(page, "#mobile-controls .joystick"),
+  const stick = await middle(page, STICK),
     { dx, dy } = wayMove(way);
   await hand.down(stick, STICK_FINGER);
   await hand.move({ x: stick.x + dx * 45, y: stick.y + dy * 45 }, STICK_FINGER);
@@ -328,6 +346,61 @@ export const letStickGo = (hand: Hand) => hand.up(STICK_FINGER);
 /** The way the lesson shows out of the ice. */
 export const wayShown = async (page: Page): Promise<WayOut> =>
   (await lesson(page))!.way;
+
+/** Is this step a walk to an orb? */
+export const orbStep = (step: number) =>
+  ["heal", "charge"].includes(TRAINING_STEPS[step]?.id);
+/** The orb of a walk lies on the court (and time stands still for the
+ *  first). */
+export async function untilOrb(page: Page, step: number) {
+  if (trainingAction(step)) await untilStop(page, step);
+  await expect
+    .poll(
+      async () => {
+        const now = await lesson(page);
+        return now?.step === step && !!now.spot?.orb;
+      },
+      { timeout: 30_000, intervals: [60] },
+    )
+    .toBe(true);
+}
+/** The stick held towards the orb until it is taken. */
+export async function walkToTheOrb(page: Page, hand: Hand) {
+  const stick = await middle(page, STICK),
+    wayThere = () =>
+      page.evaluate(() => {
+        const room = (window as any).__rooms.arena,
+          spot = room.snapshot().training?.spot,
+          [me] = room.players;
+        const far = spot && Math.hypot(spot.x - me.x, spot.y - me.y);
+        return spot && { dx: (spot.x - me.x) / far, dy: (spot.y - me.y) / far };
+      });
+  await hand.down(stick, STICK_FINGER);
+  await expect
+    .poll(
+      async () => {
+        const way = await wayThere();
+        if (way)
+          await hand.move(
+            { x: stick.x + way.dx * 45, y: stick.y + way.dy * 45 },
+            STICK_FINGER,
+          );
+        return !way;
+      },
+      { timeout: 30_000, intervals: [60] },
+    )
+    .toBe(true);
+  await hand.up(STICK_FINGER);
+}
+/** What a step wants of the player, once it wants it. */
+export async function playStep(page: Page, hand: Hand, step: number) {
+  if (!orbStep(step)) {
+    await untilStop(page, step);
+    return pressStep(page, hand, step);
+  }
+  await untilOrb(page, step);
+  await walkToTheOrb(page, hand);
+}
 
 /** The lit control of `step`, pressed until the next step comes: the basic
  *  attack is held, the rest are tapped. */

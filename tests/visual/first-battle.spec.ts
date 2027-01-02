@@ -85,6 +85,9 @@ async function skip(page: Page) {
   await page.locator("[data-training-skip]").tap();
   await page.locator("[data-ui-confirm-ok]").tap();
 }
+/** The fighter this device starts with. */
+const homeFighter = (page: Page) =>
+  page.evaluate(() => localStorage.getItem("arena-featured-fighter"));
 const closeFighters = (page: Page) =>
   page.locator(".roster-room .ui-close").first().tap();
 
@@ -110,7 +113,24 @@ test("a new guest: one loading, the training, a fighter, the Lobby, then the war
   await page.locator(".rx-foot .is-primary").tap();
   await expect(roster(page)).toBeVisible();
   await none(page, warning(page));
-  await closeFighters(page);
+  // The choice says so, and its one gold button follows the card picked.
+  const choice = roster(page),
+    gold = choice.locator("[data-roster-select]");
+  await expect(choice.locator(".ui-title")).toHaveText("Chọn tướng của bạn");
+  await expect(gold).toHaveText("Chơi với Pyranda");
+  await expect(gold).toBeEnabled();
+  await snap(page, info, "first-battle-choice");
+  await choice.locator('[data-roster-card="tidefin"]').tap();
+  await expect(gold).toHaveText("Chơi với Tidefin");
+  // (The heading whole beside its ×; the Lobby behind is its own screen's.)
+  expect(
+    await choice
+      .locator(".ui-title")
+      .evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(0);
+  await gold.tap();
+  await expect(choice).toBeHidden();
+  expect(await homeFighter(page)).toBe("tidefin");
 
   await expect(warning(page)).toBeVisible();
   await snap(page, info, "first-battle-warning");

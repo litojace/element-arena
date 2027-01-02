@@ -33,11 +33,21 @@ export const training = {
   "training.dash.idle.touch":
     "Touch the left side, then slide along the arrow.",
   "training.dash.idle.keys": "Hold {dir} to follow the arrow.",
+  "training.heal.touch": "Ouch! Run to the green orb!",
+  "training.heal.keys": "Ouch! {keys} to the green orb!",
+  "training.heal.after":
+    "{heal}% health back! In 1v1 only {one} orb comes: be first!",
+  "training.charge": "Gold charges your ultimate! Go grab it!",
+  "training.orb.keys.idle": "Hold {keys} and walk into the light.",
   "training.ultimate.touch": "Your ultimate is full! Tap for a chestnut storm!",
   "training.ultimate.keys":
     "Your ultimate is full! {key} for a chestnut storm!",
   "training.finish": "Your turn! Use everything you know!",
   "training.finish.idle": "Hold the attack button. It always aims for you.",
+  "training.finish.orbs":
+    "The first orb comes at {first} s, then one every {every} s.",
+  "training.finish.spots": "Green, then gold. Up, then down. Get there first!",
+  "training.one": "ONE",
   "training.idle.touch": "Tap the button in the gold ring.",
   "training.idle.keys": "Press {key} to go on.",
   "training.letGo": "Now let go!",

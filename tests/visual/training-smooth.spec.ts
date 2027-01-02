@@ -3,6 +3,7 @@ import { CHARACTERS } from "../../packages/shared/src/index";
 import {
   TRAINING_FIGHTER,
   TRAINING_STEPS,
+  trainingAction,
 } from "../../packages/shared/src/training";
 import {
   artLooksOver,
@@ -20,7 +21,8 @@ import {
   lesson,
   middle,
   newPlayer,
-  pressStep,
+  orbStep,
+  playStep,
   startTraining,
   untilStop,
   walkToTheSpot,
@@ -102,6 +104,11 @@ test("nothing is made or fetched during the training, and a stopped step rests",
   const hand = await fingers(page);
   await walkToTheSpot(page, hand);
   for (let step = 1; step < LAST; step++) {
+    // (The second orb stops nothing: a walk moves what the guide points at.)
+    if (orbStep(step) && !trainingAction(step)) {
+      await playStep(page, hand, step);
+      continue;
+    }
     await untilStop(page, step);
     const reads = await page.evaluate(async (ms) => {
       const w = window as any;
@@ -112,7 +119,7 @@ test("nothing is made or fetched during the training, and a stopped step rests",
     }, STILL_MS);
     expect(reads[0], "the guide does measure its control").toBeGreaterThan(0);
     expect(reads[1], `layout reads while step ${step} waits`).toBe(0);
-    await pressStep(page, hand, step);
+    await playStep(page, hand, step);
   }
   await hand.down(await middle(page, controlOf(1)));
   await finished(page);

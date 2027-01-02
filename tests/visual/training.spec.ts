@@ -1,5 +1,9 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { leadsOut, TRAINING_STEPS } from "../../packages/shared/src/training";
+import {
+  leadsOut,
+  TRAINING_STEPS,
+  trainingAction,
+} from "../../packages/shared/src/training";
 import { exposeBattleGame, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import {
@@ -17,7 +21,11 @@ import {
   pressStep,
   pushStick,
   startTraining,
+  orbStep,
+  pauseRoom,
+  untilOrb,
   untilStop,
+  walkToTheOrb,
   walkToTheSpot,
   watchWraps,
   wayShown,
@@ -118,7 +126,10 @@ for (const size of PHONES)
     await expect(page.locator(".tg-ring").first()).toBeVisible();
     await expect.poll(() => coveredUp(page)).toBe("");
     for (let step = 1; step < LAST; step++) {
-      await untilStop(page, step);
+      const walk = orbStep(step),
+        stops = !!trainingAction(step);
+      if (walk) await untilOrb(page, step);
+      else await untilStop(page, step);
       const control = controlOf(step);
       await expectGuideOn(page, step === DASH ? STICK : control);
       await expect.poll(() => coveredUp(page)).toBe("");
@@ -127,7 +138,18 @@ for (const size of PHONES)
       // Time stands still: the room's clock, and everyone in it.
       const before = await lesson(page);
       await page.waitForTimeout(400);
-      expect((await lesson(page))!.time).toBe(before!.time);
+      if (stops) expect((await lesson(page))!.time).toBe(before!.time);
+      if (walk) {
+        await walkToTheOrb(page, hand);
+        if (!stops) continue;
+        // What it gave back is said with nothing lit, over nobody.
+        await expect(page.locator(".tg-words b")).toBeVisible();
+        await expect(page.locator(".tg-ring.is-on")).toHaveCount(0);
+        await expect.poll(() => coveredUp(page)).toBe("");
+        await expectMarksWhole(page, `training-${size.lang}-healed`);
+        await snap(page, info, `training-${size.width}-${size.lang}-healed`);
+        continue;
+      }
       if (step === DASH) {
         // Both are lit: the stick first, then, once it is held, the dash.
         await expect(page.locator(".tg-ring.is-on")).toHaveCount(2);
@@ -157,6 +179,23 @@ for (const size of PHONES)
     await expect(page.locator(".training-guide.is-on")).toBeVisible();
     await expect.poll(() => coveredUp(page)).toBe("");
     await snap(page, info, `training-${size.width}-${size.lang}-${LAST}`);
+    // How the match's own orbs come, line by line, and the first is seen to.
+    const line = page.locator(".tg-words p");
+    for (const key of ["orbs", "spots"]) {
+      const before = (await line.textContent())!;
+      await expect(line).not.toHaveText(before, { timeout: 20_000 });
+      await pauseRoom(page, true);
+      await expect(line).toHaveCSS("opacity", "1");
+      await expect.poll(() => coveredUp(page)).toBe("");
+      await expectMarksWhole(page, `training-${size.lang}-${key}`);
+      await snap(page, info, `training-${size.width}-${size.lang}-${key}`);
+      await pauseRoom(page, false);
+    }
+    await expect
+      .poll(() =>
+        page.evaluate(() => (window as any).__rooms.arena.orbs.length),
+      )
+      .toBe(1);
     const attack = await middle(page, controlOf(1));
     // Nor do the taps of a player who has not seen it end yet.
     await hammerWhenItShows(page, ".rx-foot .is-primary");
@@ -181,6 +220,27 @@ for (const size of PHONES)
     expect(errors).toEqual([]);
     await page.context().close();
   });
+
+test("an orb under the step's marks shows through them, whole and off the line", async ({
+  browser,
+}, info) => {
+  const page = await phone(browser, { width: 852, height: 393, lang: "vi" });
+  await exposeBattleGame(page, GAME);
+  const heal = TRAINING_STEPS.findIndex(({ id }) => id === "heal");
+  await newPlayer(page, { from: heal });
+  // Low on the court: the orb lies at the top of the picture.
+  await page.evaluate(() => {
+    Object.assign((window as any).__rooms.arena.players[0], {
+      x: 1000,
+      y: 560,
+    });
+  });
+  await startTraining(page);
+  await untilOrb(page, heal);
+  await expect(page.locator(".training-pips")).toHaveClass(/is-faded/);
+  await expect.poll(() => coveredUp(page)).toBe("");
+  await snap(page, info, "training-orb-under-marks");
+});
 
 test("Skip asks first, and its main button goes back to the training", async ({
   browser,

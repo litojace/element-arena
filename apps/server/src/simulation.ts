@@ -4686,6 +4686,15 @@ export class Arena {
   }
   /** Spawn healing orbs on schedule; the first fighter to touch one heals. */
   stepOrbs() {
+    this.spawnDueOrbs();
+    this.takeOrbs();
+  }
+  /** An orb appears at `spot`. */
+  putOrb({ x, y }: Vec, kind: Orb["kind"]) {
+    this.orbs.push({ id: ++this.serial, x, y, kind });
+    this.event("orb", { x, y }, kind === "heal" ? 0x7dffb0 : 0xffd166);
+  }
+  private spawnDueOrbs() {
     if (this.time >= this.nextOrb) {
       this.nextOrb += this.orbInterval;
       // Duel: one orb, alternating spots. 2v2: one at each spot.
@@ -4695,11 +4704,12 @@ export class Arena {
       // Healing and energy orbs take turns (first one heals).
       const kind = this.orbWave++ % 2 === 0 ? "heal" : "energy";
       for (const spot of spots)
-        if (!this.orbs.some((o) => o.x === spot.x && o.y === spot.y)) {
-          this.orbs.push({ id: ++this.serial, x: spot.x, y: spot.y, kind });
-          this.event("orb", spot, kind === "heal" ? 0x7dffb0 : 0xffd166);
-        }
+        if (!this.orbs.some((o) => o.x === spot.x && o.y === spot.y))
+          this.putOrb(spot, kind);
     }
+  }
+  /** Whoever touches an orb takes it. */
+  protected takeOrbs() {
     this.orbs = this.orbs.filter((orb) => {
       // Closest living fighter in reach takes it.
       const taker = this.players
@@ -4707,6 +4717,7 @@ export class Arena {
           (p) =>
             p.hp > 0 &&
             !p.out &&
+            this.mayTakeOrb(p) &&
             // Full health (or a full meter) walks straight through it.
             (orb.kind === "energy"
               ? (p.ult ?? 0) < RULES.ultMax
@@ -4745,6 +4756,10 @@ export class Arena {
       this.event("heal", taker, 0x7dffb0, Math.round(healed), taker.id);
       return false;
     });
+  }
+  /** Are the orbs for this fighter too? (A training's are the player's.) */
+  protected mayTakeOrb(_p: Fighter) {
+    return true;
   }
   /** A fighter has just picked up an orb (a story room counts them). */
   orbTaken(_p: Fighter) {}

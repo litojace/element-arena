@@ -20,6 +20,8 @@ import {
   iceLook,
   lightBox,
   lookAt,
+  orbLook,
+  orbWay,
   wayToTheLight,
 } from "./guide-places";
 import type { GuideScene } from "./guide-view";
@@ -37,8 +39,9 @@ export interface Progress {
   /** The step whose press was made, and the one time has stopped for. */
   pressed: number;
   stoppedFor: number;
-  /** Where the player first stood: the paw rests once they walk. */
-  from?: { x: number; y: number };
+  /** The step that runs, when it began (the match's clock) and where the
+   *  player stood: the paw rests once they walk. */
+  begun?: { step: number; time: number; x: number; y: number };
   /** The rival's health, and when it last fell. */
   rivalHp: number;
   hitAt: number;
@@ -58,13 +61,17 @@ export function sceneOf(run: Progress, stopped: boolean): Shown | undefined {
   const { step: index, waiting, way } = state!.training!;
   const step = guideStep(index);
   if (!step) return undefined;
+  begin(run, index);
   const waits = waiting && stopped;
   if (waits) run.stoppedFor = index;
   if (waits && step.way && way) return wayScene(run, index, step, way);
   const at = performance.now(),
     on = hands(),
     went = run.pressed === index && !waiting;
-  if (went && step.after) return lineAlone(index, step, step.after);
+  const orbLies = !!state!.training!.spot?.orb;
+  if (step.after && (step.orb ? state!.training!.healed : went))
+    return lineAlone(index, step, step.after);
+  if (step.orb && !orbLies) return undefined;
   const goesOn = !!step.stays && went;
   const comes = !!step.before && run.stoppedFor !== index && !waiting;
   if (!waits && !step.runs && !goesOn && !comes) return undefined;
@@ -76,8 +83,8 @@ export function sceneOf(run: Progress, stopped: boolean): Shown | undefined {
     : idle && !comes && !goesOn
       ? step.idle[on]
       : undefined;
-  const walked = step.runs && hasWalked(run);
-  const lineKey = comes ? step.before! : step.line[on];
+  const walked = step.runs && !waits && hasWalked(run);
+  const lineKey = comes ? step.before! : (lineThen(step, run) ?? step.line[on]);
   const lit = !comes && !(walked && !idle),
     where = step.control?.[shownControls()];
   return {
@@ -97,7 +104,8 @@ export function sceneOf(run: Progress, stopped: boolean): Shown | undefined {
               ? "hold"
               : "tap",
       slide: step.runs ? wayToTheLight() : undefined,
-      look: waits ? lookAt(step) : undefined,
+      look: waits ? (orbLies ? orbLook() : lookAt(step)) : undefined,
+      way: waits && orbLies ? orbWay() : undefined,
       avoid: [...fighterBoxes(), ...lightBox()],
     }),
   };
@@ -161,8 +169,12 @@ function idleSince(run: Progress, index: number) {
   run.rivalHp = hp;
   return Math.max(run.hitAt, run.since);
 }
-function hasWalked(run: Progress) {
-  if (!local) return false;
-  run.from ??= { x: local.x, y: local.y };
-  return Math.hypot(local.x - run.from.x, local.y - run.from.y) > 60;
+function begin(run: Progress, step: number) {
+  if (run.begun?.step === step || !local) return;
+  run.begun = { step, time: state!.time, x: local.x, y: local.y };
 }
+const hasWalked = ({ begun }: Progress) =>
+  !!local && !!begun && Math.hypot(local.x - begun.x, local.y - begun.y) > 60;
+/** Which of the step's later lines it has come to. */
+const lineThen = ({ then = [] }: GuideStep, { begun }: Progress) =>
+  begun && then.filter((t) => state!.time - begun.time >= t.from).at(-1)?.line;

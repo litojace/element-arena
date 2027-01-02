@@ -336,6 +336,7 @@ import {
   syncHub,
   syncLobby,
   tellLocked,
+  openRosterScreen,
 } from "./lobby/hub";
 import { bindPickRig, dropPickRig, pickRigHost } from "./room/pick-rig";
 import { bindPickRoom } from "./room/pick-room";
@@ -1177,7 +1178,7 @@ bindTraining({
     if (!myId) renderMenu();
     syncHub();
   },
-  openFighters: () => lobbyAction("fighters"),
+  chooseFighter: () => openRosterScreen(undefined, true),
 });
 /**
  * What the match's watch overlay and spectator bar (battle/) use of

@@ -1,7 +1,8 @@
 /**
  * The gold light a new player walks to, on the training match's court: a
- * marked ring with a paw print, and the light that falls on it. Two pictures
- * painted once, behind the loading cover; only their own slow motion after.
+ * marked ring with a paw print (bare round an orb), and the light that falls
+ * on it. Painted once, behind the loading cover; only their own slow motion
+ * after.
  */
 import type Phaser from "phaser";
 import { addCanvasTexture } from "../canvas-texture";
@@ -11,8 +12,11 @@ interface Spot {
   x: number;
   y: number;
   r: number;
+  /** What lies there: the ring round it has no paw print then. */
+  orb?: string;
 }
 const MARK = "training-mark",
+  RING_MARK = "training-ring",
   LIGHT = "training-light";
 /** The mark's picture: its size, and its ring's radius in it (px). */
 const SIZE = 360,
@@ -91,7 +95,7 @@ function arrows(g: CanvasRenderingContext2D) {
     g.restore();
   }
 }
-export function paintMark() {
+export function paintMark(print = true) {
   const { c, g } = canvas(SIZE, SIZE);
   g.translate(SIZE / 2, SIZE / 2);
   const glow = g.createRadialGradient(0, 0, 0, 0, 0, RING);
@@ -118,7 +122,7 @@ export function paintMark() {
   g.beginPath();
   g.arc(0, 0, RING - 1, Math.PI * 1.12, Math.PI * 1.88);
   g.stroke();
-  pawPrint(g);
+  if (print) pawPrint(g);
   arrows(g);
   return c;
 }
@@ -153,21 +157,31 @@ function paintLight() {
 export class SpotLight {
   private parts: Phaser.GameObjects.Image[] = [];
   private scene?: Phaser.Scene;
+  private lit?: { x: number; y: number };
 
-  /** Lit at `spot`, or fading away once there is none. */
+  /** Lit at `spot`, or fading away once it is gone. */
   show(scene: Phaser.Scene | undefined, spot: Spot | undefined) {
-    if (spot && scene && !this.parts.length) this.light(scene, spot);
-    else if (!spot && this.parts.length) this.fade();
+    if (scene && scene !== this.scene) this.paint(scene);
+    const { lit } = this;
+    if (lit && (lit.x !== spot?.x || lit.y !== spot.y)) this.fade();
+    if (spot && scene && !this.lit) this.light(scene, spot);
   }
-  private light(scene: Phaser.Scene, { x, y, r }: Spot) {
+  /** All of them at once, before the fight: nothing is made in it. */
+  private paint(scene: Phaser.Scene) {
     this.scene = scene;
     for (const [key, paint] of [
       [MARK, paintMark],
+      [RING_MARK, () => paintMark(false)],
       [LIGHT, paintLight],
     ] as const)
       if (!scene.textures.exists(key))
         addCanvasTexture(scene.textures, key, paint());
-    const mark = scene.add.image(x, y, MARK).setScale(r / RING),
+  }
+  private light(scene: Phaser.Scene, { x, y, r, orb }: Spot) {
+    this.lit = { x, y };
+    const mark = scene.add
+        .image(x, y, orb ? RING_MARK : MARK)
+        .setScale(r / RING),
       light = scene.add
         .image(x, y + r, LIGHT)
         .setOrigin(0.5, 1)
@@ -194,6 +208,7 @@ export class SpotLight {
       [mark] = parts,
       tweens = this.scene!.tweens;
     this.parts = [];
+    this.lit = undefined;
     tweens.killTweensOf(parts);
     if (!reducedMotion())
       tweens.add({ targets: mark, scale: mark.scale * 1.3, duration: FADE_MS });
@@ -208,5 +223,6 @@ export class SpotLight {
     this.scene?.tweens.killTweensOf(this.parts);
     this.parts.forEach((part) => part.destroy());
     this.parts = [];
+    this.lit = undefined;
   }
 }

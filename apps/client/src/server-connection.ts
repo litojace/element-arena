@@ -31,7 +31,7 @@ let lastTick = performance.now();
  * watches the hub fill in. While held, a healthy server no longer removes it:
  * the game's own steps advance the bar and releaseStartupCurtain() ends it.
  */
-let held: { floor: number; message: string } | undefined;
+let held: { floor: number; message: string; goesOn: boolean } | undefined;
 /** The bar never moves backwards while the curtain is held. */
 let shownProgress = 0;
 let leaving: ReturnType<typeof setTimeout> | undefined;
@@ -134,7 +134,7 @@ function updateProgress() {
       );
   if (held) shownProgress = amount;
   meter.style.setProperty("--startup-progress", String(amount));
-  runnerTo(amount);
+  runnerTo(amount, held?.goesOn);
   showPercent(
     panel?.querySelector<HTMLElement>(".server-startup-percent"),
     runnerShown(),
@@ -281,17 +281,20 @@ export function holdStartupCurtain(
   again = false,
 ) {
   entering = again;
-  held = { floor: 0.04, message };
+  held = { floor: 0.04, message, goesOn: false };
   shownProgress = 0;
   clearTimeout(reveal);
   reveal = undefined;
   renderStatus();
   panel?.setAttribute("aria-busy", "true");
 }
-/** A startup step is done: the bar moves to at least `floor` (0–1). */
-export function curtainStep(floor: number, message: string) {
+/**
+ * A startup step is done: the bar moves to at least `floor` (0–1). `goesOn`:
+ * it is told again and again as the floor rises, and is to move all the while.
+ */
+export function curtainStep(floor: number, message: string, goesOn = false) {
   if (!held) return;
-  held = { floor: Math.max(held.floor, floor), message };
+  held = { floor: Math.max(held.floor, floor), message, goesOn };
   if (currentStatus === "ready") renderStatus();
   else updateProgress();
 }
@@ -325,6 +328,8 @@ export function setCurtainArt(art: LoadingArt | null) {
 export function serverReady() {
   return currentStatus === "ready";
 }
+/** How far the startup curtain's bar is (0–1). */
+export const curtainProgress = () => shownProgress;
 /** Whether the startup curtain still covers the game. */
 export function curtainHeld() {
   return !!held;

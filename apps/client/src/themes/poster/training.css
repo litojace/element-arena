@@ -264,6 +264,12 @@
   font-weight: 800;
   line-height: 1.25;
 }
+/* The one word a line hangs on stands out by its size. */
+:root[data-ui="poster"] .tg-words p b {
+  font-size: 1.35em;
+  font-weight: 900;
+  line-height: 1;
+}
 :root[data-ui="poster"] .tg-words small {
   display: block;
   margin-top: 6px;
@@ -308,6 +314,11 @@
 :root[data-ui="poster"] .training-pips {
   display: flex;
   gap: 5px;
+  transition: opacity 0.18s ease-out;
+}
+/* An orb to walk to lies under them. */
+:root[data-ui="poster"] .training-pips.is-faded {
+  opacity: 0.2;
 }
 :root[data-ui="poster"] .training-pips > i {
   box-sizing: border-box;

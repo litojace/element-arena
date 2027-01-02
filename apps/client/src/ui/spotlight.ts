@@ -16,7 +16,7 @@ export interface Insets {
   bottom: number;
   left: number;
 }
-const overlap = (a: Rect, b: Rect) =>
+export const overlap = (a: Rect, b: Rect) =>
   Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
   Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 export type Side = "below" | "above" | "left" | "right" | "center";

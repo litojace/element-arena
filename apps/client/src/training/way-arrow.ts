@@ -12,6 +12,8 @@ export interface GroundWay {
   /** The mark's radius, and the clear room round the fighter (page px). */
   r: number;
   clear: number;
+  /** Something lies there already: no mark of ours on it. */
+  unmarked?: boolean;
 }
 /** The arrow's drawing: this long and wide, its tail fading in. */
 const ARROW = { w: 100, h: 60 };
@@ -41,6 +43,7 @@ export class WayArrow {
       far = Math.hypot(dx, dy) || 1,
       long = Math.max(12, far - clear - r),
       wide = Math.min(long * 0.8, r * 1.3);
+    this.mark.style.visibility = way.unmarked ? "hidden" : "";
     // (The mark's picture is wider than its ring.)
     const size = (r * 2 * this.mark.width) / MARK_RING;
     Object.assign(this.mark.style, {

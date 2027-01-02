@@ -35,8 +35,8 @@ interface TrainingDeps {
   accountsUI: () => AccountUI | undefined;
   /** The account's answer changed what the Lobby shows. */
   changed: () => void;
-  /** Every fighter, to choose one. */
-  openFighters: () => void;
+  /** The first choice of a fighter, of them all. */
+  chooseFighter: () => void;
 }
 let deps: TrainingDeps | undefined;
 export function bindTraining(given: TrainingDeps) {
@@ -175,7 +175,7 @@ async function leaveTraining(learned = false) {
   if (learned && !replay) rememberHomeFighter(TRAINING_FIGHTER);
   choosing = !replay;
   try {
-    if ((await leave(false)) && !replay) deps?.openFighters();
+    if ((await leave(false)) && !replay) deps?.chooseFighter();
   } finally {
     choosing = false;
   }

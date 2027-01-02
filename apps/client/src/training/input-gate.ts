@@ -9,6 +9,7 @@ import {
 } from "../../../../packages/shared/src/training";
 import { myId, state } from "../app/app-state";
 import { holding, releaseStep, timeStopped } from "./clock";
+import { pushStarts } from "./push";
 import { carry, dashMove, holdMove, steered } from "./way-out";
 
 /** What is pressed this input, before the battle makes anything of it. */
@@ -41,7 +42,9 @@ export function gateInput(pressed: Presses): boolean {
   const action = trainingAction(lesson.step);
   if (lesson.way) holdMove(lesson.way, pressed);
   if (holding() || lesson.held || !action) return false;
-  if (pressesAction(pressed, action) && goesOut(pressed)) {
+  const pressing = pressesAction(pressed, action),
+    presses = action === "move" ? pushStarts(lesson.step, pressing) : pressing;
+  if (presses && goesOut(pressed)) {
     releaseStep(lesson.step);
     listener?.started();
     return true;
@@ -71,7 +74,12 @@ export function lessonAim(
 ): { x: number; y: number } | undefined {
   const lesson = state?.training;
   const action = lesson?.waiting ? trainingAction(lesson.step) : undefined;
-  if (!action || action === "dash" || !pressesAction(pressed, action))
+  if (
+    !action ||
+    action === "dash" ||
+    action === "move" ||
+    !pressesAction(pressed, action)
+  )
     return undefined;
   const rival = state!.players.find((p) => p.id !== myId);
   return rival && { x: rival.x, y: rival.y };

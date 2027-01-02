@@ -23,6 +23,11 @@ const LOOK = 150;
  *  round the fighter (world). */
 const LANDING = 40;
 const CLEAR = 34;
+/** Room the arrow leaves round an orb, and the court lit past it (world). */
+const ORB_CLEAR = 30,
+  ORB_LOOK = 130;
+/** The way to an orb out of sight stops this short of the edge (px). */
+const EDGE = 24;
 /** Court kept lit past the ice, towards the landing (world). */
 const ICE_LOOK = 95;
 /** A fighter with the name over it, round its place on the court (world). */
@@ -48,12 +53,62 @@ export function lookAt(step: GuideStep): GuideScene["look"] {
   const at = step.watch && who && onPage(who.x, who.y);
   return at ? { x: at.x, y: at.y, r: LOOK * at.unit } : undefined;
 }
-/** Which way the joystick goes for the light, in the paw's easy arc. */
+/** Which way the joystick goes: for the light in the paw's easy arc, for an
+ *  orb straight at it. */
 export function wayToTheLight(): GuideScene["slide"] {
   const me = state!.players.find((p) => p.id === myId),
-    spot = state!.training!.spot,
-    dx = me && spot && spot.x < me.x ? -1 : 1;
+    spot = state!.training!.spot;
+  if (me && spot?.orb) {
+    const far = Math.hypot(spot.x - me.x, spot.y - me.y) || 1;
+    return { dx: (spot.x - me.x) / far, dy: (spot.y - me.y) / far };
+  }
+  const dx = me && spot && spot.x < me.x ? -1 : 1;
   return { dx, dy: dx * -0.15 };
+}
+/** The player and the orb to walk to, on the page. */
+function toTheOrb() {
+  const me = state!.players.find((p) => p.id === myId),
+    spot = state!.training!.spot,
+    from = me && onPage(me.x, me.y),
+    to = spot && onPage(spot.x, spot.y);
+  if (!from || !to) return undefined;
+  // Further off than the screen shows: the way there ends at its edge.
+  const reach = (d: number, room: number) => (d ? room / Math.abs(d) : 1),
+    dx = to.x - from.x,
+    dy = to.y - from.y,
+    seen = Math.min(
+      1,
+      reach(dx, (dx > 0 ? innerWidth - from.x : from.x) - EDGE),
+      reach(dy, (dy > 0 ? innerHeight - from.y : from.y) - EDGE),
+    );
+  return {
+    from,
+    to: { ...to, x: from.x + dx * seen, y: from.y + dy * seen },
+  };
+}
+/** From the player to the orb: its own light is the mark. */
+export function orbWay(): GroundWay | undefined {
+  const at = toTheOrb();
+  return (
+    at && {
+      ...at,
+      r: ORB_CLEAR * at.to.unit,
+      clear: CLEAR * at.from.unit,
+      unmarked: true,
+    }
+  );
+}
+/** The player, the orb and the ground between them stay lit. */
+export function orbLook(): GuideScene["look"] {
+  const at = toTheOrb();
+  if (!at) return undefined;
+  const { from, to } = at,
+    half = Math.hypot(to.x - from.x, to.y - from.y) / 2;
+  return {
+    x: (from.x + to.x) / 2,
+    y: (from.y + to.y) / 2,
+    r: half + ORB_LOOK * to.unit,
+  };
 }
 /** The light to walk to, its arrows too, on the page (if it is lit). */
 export function lightBox(): Rect[] {

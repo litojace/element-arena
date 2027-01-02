@@ -1,5 +1,6 @@
 import {
   curtainHeld,
+  curtainProgress,
   curtainStep,
   holdStartupCurtain,
   releaseStartupCurtain,
@@ -15,7 +16,7 @@ import { wornSkin } from "./fighter-selection";
 import { stillCosmeticsReady } from "./art/still-cosmetics";
 import { pictureReady } from "./art/picture-ready";
 import { t, type MessageKey } from "./i18n";
-import { firstBattleBar } from "./curtain/first-battle-bar";
+import { firstBattleBar, goesOn } from "./curtain/first-battle-bar";
 import type { FirstBattleStage } from "./training/first-battle";
 
 /**
@@ -121,6 +122,9 @@ const STEPS: Record<
   connecting: [0.72, "front.curtain.plaza"],
 };
 
+/** The bar goes on this far while the profile is asked for. */
+const PROFILE_TO = 0.7;
+
 /** The startup curtain has been started (later ones are covers again). */
 let startedOnce = false;
 
@@ -207,7 +211,9 @@ export function startStartupCurtain(
   let settledFor: StartupStage | undefined;
   let settling: StartupStage | undefined;
   let readySince: number | undefined;
-  let firstBattleSince: number | undefined;
+  let profileSince: number | undefined;
+  /** Since when the first battle opens, and where the bar was then. */
+  let firstBattle: { since: number; from: number } | undefined;
   /** When the scene was first complete (LOBBY_WAIT_MS counts from it). */
   let settledAt: number | undefined;
   /** Everything is in: lift the curtain. */
@@ -222,9 +228,10 @@ export function startStartupCurtain(
   };
   /** The first battle is this far: the bar goes on, and keeps going. */
   const firstBattleStep = (arena: number) => {
-    firstBattleSince ??= performance.now();
-    const waited = performance.now() - firstBattleSince;
-    curtainStep(firstBattleBar(arena, waited), t("front.curtain.fighter"));
+    firstBattle ??= { since: performance.now(), from: curtainProgress() };
+    const waited = performance.now() - firstBattle.since,
+      at = firstBattleBar(arena, waited, firstBattle.from);
+    curtainStep(at, t("front.curtain.fighter"), true);
   };
   const tick = () => {
     if (!curtainHeld()) return clearInterval(poll);
@@ -292,7 +299,12 @@ export function startStartupCurtain(
         finish();
       return;
     }
-    curtainStep(STEPS[now][0], t(STEPS[now][1]));
+    const [at, message] = STEPS[now];
+    if (now !== "profile") return curtainStep(at, t(message));
+    // (A new account is made meanwhile: the bar goes on.)
+    profileSince ??= performance.now();
+    const waited = performance.now() - profileSince;
+    curtainStep(goesOn(at, PROFILE_TO, waited), t(message), true);
   };
   const poll = setInterval(tick, 100);
   tick();

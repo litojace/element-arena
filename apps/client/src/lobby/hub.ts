@@ -1334,13 +1334,15 @@ export function syncLobby(want: boolean, park = false) {
 /** The roster (UI remodel step 3): every fighter, and a fighter's detail. */
 // Live binding: written only here (hub.ts); main.ts reads it live.
 export let rosterScreen: RosterScreen | undefined;
-/** On the list, or straight on one fighter's page. */
-export function openRosterScreen(fighter?: CharacterId) {
+/** On the list, or straight on one fighter's page; `firstPick`: the choice
+ *  that follows the training. */
+export function openRosterScreen(fighter?: CharacterId, firstPick = false) {
   const hooks: RosterHooks = {
     data: () => {
       const bindings = controlPrefs().bindings;
       return {
         playing: selected,
+        firstPick,
         matches: masteryMatches,
         owned: accountsUI().economy?.owned ?? [],
         prices: pricesNow(accountsUI().economy),
@@ -1355,9 +1357,10 @@ export function openRosterScreen(fighter?: CharacterId) {
       };
     },
     choose: (id) => {
-      if (id === selected || tellFighterLater()) return;
-      setSelected(id);
+      if (tellFighterLater()) return;
       rememberHomeFighter(id);
+      if (id === selected) return;
+      setSelected(id);
       renderMenu();
       syncHub();
     },

@@ -28,7 +28,7 @@ export interface GuideScene {
   paw?: PawMove;
   /** Which way it slides the joystick, of a full push. */
   slide?: { dx: number; dy: number };
-  /** The way out of the ice, on the ground. */
+  /** The way out of the ice, or to an orb, on the ground. */
   way?: GroundWay;
   /** What of the court stays lit: a circle on the page. */
   look?: { x: number; y: number; r: number };
@@ -111,8 +111,11 @@ export class GuideView {
     words.querySelector("small")!.innerHTML = scene.hint ?? "";
     this.moving = undefined;
     // (Not by the dimming: a line that fades out would wrap anew.)
-    this.root.classList.toggle("is-slide", scene.paw === "slide" && !scene.way);
-    this.root.classList.toggle("is-way", !!scene.way);
+    this.root.classList.toggle(
+      "is-slide",
+      scene.paw === "slide" && !scene.beside,
+    );
+    this.root.classList.toggle("is-way", !!scene.beside);
     this.place();
   }
 

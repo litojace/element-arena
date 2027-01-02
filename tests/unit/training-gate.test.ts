@@ -17,6 +17,12 @@ import {
 } from "../../apps/client/src/training/input-gate";
 
 import {
+  HELD_MS,
+  pushStarts,
+  resetPush,
+  SEEN_MS,
+} from "../../apps/client/src/training/push";
+import {
   CARRY_MS,
   heldWayOut,
   LATELY_MS,
@@ -61,6 +67,7 @@ beforeEach(() => {
   setMyId("me");
   resetClock();
   resetWayOut();
+  resetPush();
   started.mockClear();
   refused.mockClear();
   listenToGate({ started, refused });
@@ -126,6 +133,35 @@ describe("the gate", () => {
     expect(lessonAim(press({ dash: true }))).toBeUndefined();
     room({ step: at("coals") });
     expect(lessonAim(press({ skill: 1 }))).toBeUndefined();
+  });
+});
+
+describe("the walk to the orb", () => {
+  it("a fresh push starts time; nothing else does", () => {
+    vi.useFakeTimers({ toFake: ["performance"] });
+    try {
+      room({ step: at("heal"), waiting: true });
+      expect(gateInput(press())).toBe(false);
+      vi.advanceTimersByTime(SEEN_MS);
+      expect(gateInput(press({ dx: 0.1 }))).toBe(false);
+      expect(refused).not.toHaveBeenCalled();
+      expect(gateInput(press({ dash: true, dx: 0.1 }))).toBe(false);
+      expect(refused).toHaveBeenCalledOnce();
+      expect(gateInput(press({ dx: -0.6, dy: -0.6 }))).toBe(true);
+      expect(started).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("a push from before the stop has to be let go, or held on a while", () => {
+    expect(pushStarts(6, true, 0)).toBe(false);
+    expect(pushStarts(6, true, SEEN_MS)).toBe(false);
+    expect(pushStarts(6, true, HELD_MS)).toBe(true);
+    // Let go meanwhile: the next push is meant.
+    expect(pushStarts(7, true, 0)).toBe(false);
+    expect(pushStarts(7, false, 100)).toBe(false);
+    expect(pushStarts(7, true, SEEN_MS - 1)).toBe(false);
+    expect(pushStarts(7, true, SEEN_MS)).toBe(true);
   });
 });
 
