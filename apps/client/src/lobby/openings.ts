@@ -18,7 +18,7 @@ export interface Opening {
   /** Its own among all the sources' ("plaza", "boss:grumblecrag"). */
   id: string;
   icon: IconName;
-  /** A picture of it, on the sheet's block in the icon's place. */
+  /** A picture of it, on the sheet's block or its row, in the icon's place. */
   picture?: string;
   /** Its name and its one line, in the player's language. */
   name: string;
@@ -72,8 +72,8 @@ const nextWords = (level: number) => {
 const list = (openings: readonly Opening[], next: string | undefined) =>
   `<ul class="unlock-list">${openings
     .map(
-      ({ icon, name, badge }) =>
-        `<li>${menuIcon(icon)}<span>${esc(name)}</span><b>${esc(badge)}</b></li>`,
+      ({ icon, picture, name, badge }) =>
+        `<li>${picture ? `<img src="${esc(picture)}" alt="" decoding="async" />` : menuIcon(icon)}<span>${esc(name)}</span><b>${esc(badge)}</b></li>`,
     )
     .join(
       "",

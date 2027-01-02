@@ -170,6 +170,8 @@ describe("a raid boss that opened", () => {
     expect(
       [...html.matchAll(/<li>.*?<span>(.*?)<\/span>/g)].map((row) => row[1]),
     ).toEqual(["The Shop", "Ranks", "Cragmuff"]);
+    // The boss by its face: the raids' book reads as the story in a list.
+    expect(html.match(/<li><img /g)).toHaveLength(1);
   });
   it("is no news to an account this browser meets for the first time", () => {
     hub.level = 30;

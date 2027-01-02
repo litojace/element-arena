@@ -154,6 +154,15 @@
   width: 20px;
   height: 20px;
 }
+/* A boss's face, centered in the icons' column. */
+.unlock-list img {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 -2px;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
 .unlock-list span {
   flex: 1;
   min-width: 0;
