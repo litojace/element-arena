@@ -3,7 +3,8 @@ screen, for the comic: the poster's own model (scripts/spire-poster/model.py),
 read and never copied, so the tower is one thing wherever it shows. Without
 the rock the poster floats it on: here it stands on land, as on the world map.
 
-It faces us (-y), its foot on z = 0. TALL and HALF are its size at 1.
+It faces us (-y), its foot on z = 0. At scale 1 it is 13.05 tall and 4.3
+from its middle to its side.
 """
 import os
 import random
@@ -16,7 +17,6 @@ from kinds import LITTLE, THING
 
 MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "spire-poster", "model.py")
 FLOATING_ROCK = ("crag(0,0", "for a,R,H in((-.5")  # the poster's lines that build it
-TALL, HALF = 13.05, 4.3
 # The poster's own numbers for what its pen leaves alone: fire, water, glass
 # (1) and the stair's rail (2). Here these are little things.
 UNLINED = (1, 2)
