@@ -51,6 +51,9 @@ const SIZE = 1 / RIG_TALL,
   ASIDE = stepsOver({
     ...{ from: FIRST.pyranda.x, to: SWAPPED.pyranda.x, size: SIZE, lifts: 3 },
   });
+/** Quick small steps: its arms hardly swing with them, or a paw would be half a
+ *  body further in every picture. */
+const ARMS = 0.35;
 /** On its feet, the knees still soft, to the right. */
 function stepsAside(pyranda: Actor, t: number): Actor {
   const k = ease(t, ...CHANGE),
@@ -61,7 +64,7 @@ function stepsAside(pyranda: Actor, t: number): Actor {
     ...{ facing: "right", sits: undefined, says: undefined, turned: undefined },
     ...{ mood: "worried", gaze: undefined, mouth: "small", legs: gait.legs },
     at: { x, y: mix(FIRST.pyranda.y, SWAPPED.pyranda.y, k), up: 0 },
-    arms: strides("pyranda", gait.swing),
+    arms: strides("pyranda", ARMS * gait.swing),
     tail: { ...swung(TAILS.low, 8 * gait.swing), fire: 0.7 },
     act(s) {
       alive(s, t, 7, 0.5);
