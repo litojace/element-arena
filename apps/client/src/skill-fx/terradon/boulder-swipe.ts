@@ -118,7 +118,7 @@ function pieces(
       z = Math.sin(fall * Math.PI) * p.up;
     footShade(fx, x, y, p.r * 1.7, 0.7 * alpha);
     roughStone(
-      fx.stand(y),
+      fx.stand(y, { x, up: z }),
       x,
       y - z - p.r * 0.7,
       p.r,

@@ -220,11 +220,12 @@ function bank(
     }
     const t = clamp01((k * BANK) / 300);
     clods.forEach((c, i) => {
-      const p = onRing(x, foot, 24 + c.out * ease(t), c.a);
+      const p = onRing(x, foot, 24 + c.out * ease(t), c.a),
+        up = Math.sin(t * Math.PI) * c.up;
       roughStone(
-        fx.stand(p.y),
+        fx.stand(p.y, { x: p.x, up }),
         p.x,
-        p.y - c.r * 0.6 - Math.sin(t * Math.PI) * c.up,
+        p.y - c.r * 0.6 - up,
         c.r,
         (i + ease(t) * 1.2) * TAU * 0.4,
         tones,

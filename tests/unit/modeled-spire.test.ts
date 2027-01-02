@@ -387,7 +387,7 @@ describe("the rig on a modeled zone", () => {
     }
     const stones = [...placed].filter((p) => /^spire-cover-/.test(`${p.name}`));
     expect(stones).toHaveLength(blocks.length + 1);
-    expect(rig.fronts).toEqual([...blocks, SPIRE_STAIRS].map((o) => o.y + o.h));
+    expect(rig.covers).toMatchObject([...blocks, SPIRE_STAIRS]);
     // The sky darkens with the climb; the stones keep their crystals' light.
     const sky = [...placed].filter((p) => /^spire-sky-/.test(`${p.name}`));
     expect(sky).toHaveLength(4 + zone.near.length);
