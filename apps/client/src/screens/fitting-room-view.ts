@@ -494,7 +494,11 @@ function headMarkup(view: FitView, d: FitData) {
             label,
             lead: id === "coins" ? coinIcon("fit-tab-coin") : undefined,
             selected: id === view.section && !view.cart,
-            attrs: id === "today" && fresh ? { "data-new": true } : undefined,
+            attrs: {
+              "data-new": id === "today" && !!fresh,
+              // Where the row is short its coin stands alone.
+              title: id === "coins" ? label : undefined,
+            },
           })),
           t("fighters.sections"),
           "section",

@@ -59,6 +59,44 @@ const headProblems = (page: Page) =>
     const coin = head.querySelector(".fit-tab-coin");
     if (coin && (box(coin).width < 10 || box(coin).right > box(tabs).right))
       out.push("the coin is cut");
+    // The coin alone (its word gives way where the row is short): a finger's
+    // room that leaves the last word its own, the coin midway to the cart, and
+    // its name still said.
+    const coins = coin?.closest<HTMLElement>('[role="tab"]');
+    if (coin && coins?.getAttribute("aria-selected") === "false") {
+      const word = coins.querySelector(".ui-tab-lead > span")!;
+      const pets = coins.previousElementSibling!;
+      const presses = (el: Element, from: number, to: number) => {
+        const y = box(coin).top + box(coin).height / 2;
+        let px = 0;
+        for (let x = from; x < to; x += 0.5) {
+          const hit = document.elementFromPoint(x, y);
+          if (hit && el.contains(hit)) px += 0.5;
+        }
+        return px;
+      };
+      const wide = presses(coins, box(coins).left - 30, box(coins).right + 30);
+      if (wide < 43) out.push(`the coin takes a finger on ${wide} px`);
+      const words = ink(pets);
+      if (presses(pets, words.left, words.right) < words.width - 1.5)
+        out.push("the coin's press area covers the last word");
+      if (!coins.title || !coins.textContent!.includes(coins.title))
+        out.push("the coin has no name");
+      if (
+        box(word).top >= box(coins).bottom - 4 ||
+        box(word).top > box(coin).bottom
+      ) {
+        const before = box(coin).left - words.right;
+        const after =
+          box(head.querySelector(".fit-cart-btn > svg")!).left -
+          box(coin).right;
+        if (innerWidth <= 700 && Math.abs(before - after) > 6)
+          out.push(`the coin is off the middle: ${before}, ${after}`);
+      }
+      const cart = head.querySelector(".fit-cart-btn")!;
+      const cartWide = presses(cart, box(cart).left - 20, box(cart).right + 20);
+      if (cartWide < 43) out.push(`the cart takes a finger on ${cartWide} px`);
+    }
     const count = head.querySelector(".fit-cart-count")!;
     if (box(count).right > box(row[row.length - 1]).left)
       out.push("the count lies over the ×");
