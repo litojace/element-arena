@@ -192,6 +192,14 @@ export function groundFrom(on: ShownGround, spire?: SpireCourtView) {
     drop: () => all.forEach((from) => from.drop()),
   };
 }
+/** What the Spire's next boss floor is painted from, ahead of the climb to it
+ * (GroundTextures.ahead): its arena's floor alone. */
+export function summitFrom(floor: string) {
+  const arena = raidUnder(floor);
+  return (
+    arena && raidPaintedFrom(arena, { world: false, pillars: false }, "battle")
+  );
+}
 /** The colour a world ends in: the camera's background past it. */
 export const worldEdge = (job: WorldJob) =>
   job.kind === "raid-world"

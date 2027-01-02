@@ -39,6 +39,8 @@ const DIADEM: Diadem = {
 
 /** Shadopus "Nebula Illusionist": a high-collared cape, a loose spiral sewn on it. */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: [153, 160.6], longer: 2, out: [57, 144.6] },
+  armholes: VELVET.base,
   ownCrest: true,
   dress: ({ dir }) => ({
     body: {

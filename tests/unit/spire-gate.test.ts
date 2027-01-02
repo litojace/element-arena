@@ -8,7 +8,8 @@ import {
 } from "../../packages/shared/src/spire-gate";
 import { spireStartFrom } from "../../packages/shared/src/spire";
 
-// Floors 1 to 4 are open to everyone; the rest needs a Cragmuff clear.
+// Floors 1 to 4 are open to everyone; the rest needs Cragmuff beaten, in its raid or
+// in the story.
 describe("the Spire's gate", () => {
   const member = (clears: Record<string, number>, highestFloor = 0) => ({
     checkpoint: Math.max(1, highestFloor - 1),
@@ -18,10 +19,16 @@ describe("the Spire's gate", () => {
   const past = { [SPIRE_GATE_BOSS]: 1 };
   it("is Cragmuff, after floor 4", () => {
     expect([SPIRE_GATE_BOSS, SPIRE_FREE_TOP]).toEqual(["grumblecrag", 4]);
-    expect(pastSpireGate(past)).toBe(true);
+    expect(pastSpireGate({ clears: past })).toBe(true);
     // Another raid's clear is not this one.
-    expect(pastSpireGate({ tidewyrm: 3 })).toBe(false);
-    expect(pastSpireGate(undefined)).toBe(false);
+    expect(pastSpireGate({ clears: { tidewyrm: 3 } })).toBe(false);
+    expect(pastSpireGate({})).toBe(false);
+  });
+  it("opens to a story win too, which stays no clear", () => {
+    expect(pastSpireGate({ story: [SPIRE_GATE_BOSS] })).toBe(true);
+    expect(pastSpireGate({ story: ["tidewyrm"] })).toBe(false);
+    const reader = { ...member({}, 12), story: [SPIRE_GATE_BOSS] };
+    expect(spireStartFrom([reader], 2)).toMatchObject({ ok: true });
   });
   it("stops the whole party at floor 4 while one of them hasn't cleared it", () => {
     expect(spireGateCeiling([{ clears: past }, { clears: {} }])).toBe(4);

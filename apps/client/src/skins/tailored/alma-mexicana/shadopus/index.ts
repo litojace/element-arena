@@ -11,7 +11,7 @@ import { slungProp } from "../../../modern-designs";
 import { fabric } from "../../fabric";
 import { seam } from "../../folds";
 import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
-import { downAt, garment, SHIRT } from "../garment";
+import { downAt, garment, SHIRT, SHIRT_HEM } from "../garment";
 import { neckKerchief } from "../props/paliacate";
 import { STRAW, strawHat, type StrawHat } from "../props/straw-hat";
 
@@ -198,6 +198,8 @@ const HAT: StrawHat = {
  * for the bars of rosewood.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: SHIRT_HEM },
+  armholes: LINEN.base,
   dress: ({ dir }) => ({
     ...mallets(dir),
     body: {

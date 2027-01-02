@@ -102,6 +102,25 @@ joints while drawing, not after (22 Dec, learned on all 18 champions; bosses too
   rig changes over at 36° going up and 26° coming down (`reachLimbs`), when both
   drawings have the paw in the same place, so nothing pops. Arms that are long and
   straight at rest (Mossloth, wings) need no second drawing.
+- **A raised arm grows out of the shoulder** (owner, 1 Jan: "khớp vai bị sai"; the films had it
+  right first). From the front and from behind it lies over the torso, open where it meets it:
+  one line runs from the neck over the shoulder into the arm, the underside starts at the
+  armpit, and the coat's color runs on with no ink across. The root sits on the body's outer
+  corner, the same on both sides. In profile the near arm is open on the body and the far one
+  stays behind it.
+- **What lies over a shoulder stays over a raised arm.** The torso's own strap or stone is drawn
+  once more over the arm, only while an arm is up (`overShoulder`, `overRaisedArms` in
+  `champion-redesign/over-clothes.ts`), and rides on the torso to the pixel. A costume with a
+  cape, a collar or armor over the shoulder is in a table in `skins/tailored/over-shoulders.ts`:
+  its raised arm goes under the torso's clothes instead, in both views (`COVERED`) or from behind
+  alone (`COVERED_BEHIND`). A new costume of that kind is added there. Look at a wave as well as
+  a victory: they raise different arms. From behind, a strap's end goes under the head, which
+  hangs over it. `tests/visual/raised-shoulders.spec.ts` measures every shoulder in both moves,
+  and `tests/unit/raised-arm-change.test.ts` the change from one drawing to the other.
+- **A bare arm comes out of an armhole.** Out of a garment with no sleeve a raised arm doesn't
+  melt into the cloth: it is whole up to a seam in the cloth's color. A tailored costume names
+  that cloth (`armholes` in `skins/tailored/types.ts`). Shadopus's arms, one drawing for every
+  pose, follow the same two rules (`plush/grown-tentacle.ts`).
 - **Paws cross the belly half as far** as long arms did, and rise to about 86° at
   full strength, softly after that (`PAWS` in `plush/limb-motion.ts`). In profile
   a raised paw reaches forward, level, never up behind the chin; under a ruff, a

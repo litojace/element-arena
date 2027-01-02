@@ -150,6 +150,7 @@ const lines: Lines<typeof server> = {
   "server.raid.challenge": "Elige un reto de raid válido.",
   "server.raid.pings": "Las marcas son para los raids.",
   "server.raid.pingWait": "Espera un momento antes de marcar otra vez.",
+  "server.raid.notOpen": "Ese jefe todavía no está abierto para ti.",
   "server.raid.rune":
     "Solo el Soñador despierto puede anunciar una runa. Espera un poco antes de anunciar otra.",
   "server.raid.practice":

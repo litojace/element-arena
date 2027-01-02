@@ -30,30 +30,46 @@ const run = (pieces: readonly Piece[]) =>
     Array.from({ length: STEPS + 1 }, (_, i) => placed(piece, i / STEPS)),
   );
 
+/** Where a garment's side line begins. */
+interface SideLine {
+  /** The height it has its full width from. */
+  armpit: number;
+  /** How long it takes to swell to that; left out, as any line's soft end. */
+  swells?: number;
+}
+const SOFTLY: SideLine = { armpit: ARMPIT };
+/** Under Halcyra's wings, but for a profile: at rest they cover it, and raised
+ *  their sleeve's line runs into it higher up, where it has to be whole
+ *  (raised-wing-sleeves.ts). */
+const UNDER_WINGS: SideLine = { armpit: 129.5, swells: 3.5 };
+
 /** A cut's outline as it is inked, the ends of that line, and its armholes. */
 export function openShoulders(
   cut: string,
   ink: string,
   shoulders: Shoulders = "both",
+  { armpit, swells }: SideLine = SOFTLY,
 ) {
   const pieces = piecesOf(cut),
-    crosses = ({ from, to }: Piece) => from[1] < ARMPIT !== to[1] < ARMPIT,
+    crosses = ({ from, to }: Piece) => from[1] < armpit !== to[1] < armpit,
     first = pieces.findIndex(crosses);
   if (first < 0) throw new Error(`bodice.ts: no armpit in the cut ${cut}`);
-  const [above, below] = parted(pieces[first]),
+  const [above, below] = parted(pieces[first], armpit),
     left = [...pieces.slice(0, first), above];
   if (shoulders === "first")
     return {
       outline: drawn([below, ...pieces.slice(first + 1)]),
-      ends: fadedOut(run(left).reverse(), ink),
+      ends: fadedOut(run(left).reverse(), ink, swells),
       armholes: drawn(left),
     };
   const last = pieces.map(crosses).lastIndexOf(true),
-    [under, over] = parted(pieces[last]),
+    [under, over] = parted(pieces[last], armpit),
     right = [over, ...pieces.slice(last + 1)];
   return {
     outline: drawn([below, ...pieces.slice(first + 1, last), under]),
-    ends: fadedOut(run(left).reverse(), ink) + fadedOut(run(right), ink),
+    ends:
+      fadedOut(run(left).reverse(), ink, swells) +
+      fadedOut(run(right), ink, swells),
     armholes: drawn(left) + drawn(right),
   };
 }
@@ -117,7 +133,12 @@ export function bodice(
     shadeOn = fabric,
   }: BodiceCut,
 ) {
-  const { outline, ends, armholes } = openShoulders(cut, ink, shoulders);
+  const { outline, ends, armholes } = openShoulders(
+    cut,
+    ink,
+    shoulders,
+    k.wearer.id === "halcyra" && k.view !== "left" ? UNDER_WINGS : SOFTLY,
+  );
   return (
     k.form(
       cut,

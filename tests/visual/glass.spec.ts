@@ -192,7 +192,7 @@ test.describe("phone: less scrolling", () => {
     // Desktop keeps the grid of all of them.
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(body.locator(".fit-mythic-one")).toHaveCount(0);
-    await expect(body.locator(".fit-grid > .ui-tile")).not.toHaveCount(0);
+    await expect(body.locator(".fit-grid .ui-tile")).not.toHaveCount(0);
   });
 
   test("the raid Guide's chapters share one row", async ({ page }, info) => {
