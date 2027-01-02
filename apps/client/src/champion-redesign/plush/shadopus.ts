@@ -19,7 +19,14 @@ import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { pastHem, spineSleeve } from "./sleeve";
 import { bodyOf, furOf, headFrom } from "./base";
 import { rounded, type Spine } from "./materials";
-import { backTicks, blush, lampLight, shoulderTone, type Kit } from "./soft";
+import {
+  backTicks,
+  blush,
+  lampLight,
+  litShoulderTone,
+  shoulderTone,
+  type Kit,
+} from "./soft";
 import { jointsOf } from "./joints";
 import {
   flipRoot,
@@ -471,7 +478,10 @@ export const shadopusPolished: Redesign = {
     const same = (s: Spine) => s;
     const arm = (name: "armL" | "armR", spine: Spine, out: 1 | -1) => {
       const grows = back ? ARM_ROOT_BEHIND : ARM_ROOT,
-        root = name === "armR" ? grows : flipRoot(grows);
+        [root, tone] =
+          name === "armR"
+            ? [grows, shoulderTone]
+            : [flipRoot(grows), litShoulderTone];
       const bare = tentacle(
         k,
         t,
@@ -483,7 +493,7 @@ export const shadopusPolished: Redesign = {
           ? {}
           : sleeveless
             ? { armhole: sleeveless }
-            : { root: { ...root, tone: shoulderTone(t.fur) } },
+            : { root: { ...root, tone: tone(t.fur) } },
       );
       if (!sleeve) return bare;
       const lies = !side ? "grown" : name === "armL" ? "behind" : "across";
