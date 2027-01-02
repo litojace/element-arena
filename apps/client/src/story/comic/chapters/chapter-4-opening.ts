@@ -35,15 +35,6 @@ const WRITING_ITSELF: PictureProp[] = [
   },
 ];
 
-/** The near turn of the coil of rope you sleep in, over what of you lies down
- *  in it. Its place is told from the picture's middle, in its own heights
- *  (`aside`), so it lies on the painted coil at every panel shape. */
-const COIL_RIM: PictureProp = {
-  picture: "heights-coil-rim",
-  front: true,
-  spot: { x: 50, aside: -0.814, bottom: 14.167, height: 10.833 },
-};
-
 export const CHAPTER_4_OPENING: Comic = {
   id: "ch4.opening",
   place: { before: "c4-t1" },
@@ -192,7 +183,7 @@ export const CHAPTER_4_OPENING: Comic = {
           // the way there, so its bubble points at it.
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 2, y: -18, zoom: 1.85 },
+            to: { x: -2, y: 1, zoom: 1.36 },
             at: 2000,
             ms: 1500,
           },
@@ -213,13 +204,11 @@ export const CHAPTER_4_OPENING: Comic = {
               // On the coil of rope; awake, once someone lands on it.
               who: "you",
               pose: "idle",
-              facing: "left",
               mood: "happy",
               moods: [{ at: 3200, mood: "normal" }],
-              tilt: 88,
-              rocks: { at: 1600, by: 5, every: 520, times: 2 },
+              tilt: 90,
               on: "the coil of rope",
-              spot: { x: 50, aside: -0.346, bottom: 19.6, height: 18.5 },
+              spot: { x: 47.2, bottom: 21.5, height: 21 },
             },
             {
               who: "astrabun",
@@ -227,14 +216,14 @@ export const CHAPTER_4_OPENING: Comic = {
               mood: "happy",
               moods: [{ at: 1700, mood: "normal" }],
               tilt: 180,
+              // Its mallet away from its bubble's tail.
+              mirrored: true,
               noShadow: "in the air",
               fall: { at: 1150, ms: 450 },
-              rocks: { at: 1600, by: 3, every: 900, times: 3 },
               on: "you",
-              spot: { x: 50, aside: -0.715, bottom: 29, height: 22.5 },
+              spot: { x: 46.5, bottom: 32, height: 44 },
             },
           ],
-          props: [COIL_RIM],
           sounds: [
             {
               text: "Zzz",
@@ -315,7 +304,7 @@ export const CHAPTER_4_OPENING: Comic = {
               spot: { x: 47.6, bottom: 21.5, height: 21 },
             },
           ],
-          props: [...WRITING_ITSELF, COIL_RIM],
+          props: WRITING_ITSELF,
           bubbles: [
             {
               who: "astrabun",
