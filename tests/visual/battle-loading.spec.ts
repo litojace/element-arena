@@ -109,14 +109,12 @@ test("a briefing that comes before Phaser has loaded holds I'm ready too, and co
   let release!: () => void;
   const held = new Promise<void>((r) => (release = r));
   let asked = 0;
-  await page.route(
-    /\/node_modules\/\.vite\/deps\/phaser\.js/,
-    async (route) => {
-      asked++;
-      await held;
-      await route.continue();
-    },
-  );
+  // (Each harness keeps its own pre-bundled packages: vite.config.ts.)
+  await page.route(/\/deps\/phaser\.js/, async (route) => {
+    asked++;
+    await held;
+    await route.continue();
+  });
   const errors = await openHub(page);
   await page.evaluate(() => {
     const w = window as any;
