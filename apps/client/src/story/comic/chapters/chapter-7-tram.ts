@@ -274,7 +274,7 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 5600,
-          // The storm, from under a roof.
+          // The storm, far over the stop.
           cues: [farThunder(1100)],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
