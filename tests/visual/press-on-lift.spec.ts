@@ -129,3 +129,55 @@ test("a finger that slides off the gear, or drags over it, presses nothing", asy
   await expect(page.locator("#dialog")).toBeHidden();
   await page.context().close();
 });
+
+test("where the phone makes its click as well, a press still counts once", async ({
+  browser,
+}) => {
+  const { page, hand } = await teamBattle(browser);
+  // The lift says it can't be called off, yet its click comes: Chromium makes
+  // one for a lone finger.
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__own = 0;
+    Object.defineProperty(TouchEvent.prototype, "cancelable", {
+      get: () => false,
+    });
+    // (Before the one that drops it: it was there first.)
+    addEventListener("click", (e) => void (w.__own += +e.isTrusted), true);
+  });
+  const grid = page.locator("#battle-chat-grid");
+  await press(page, hand, CHAT);
+  await expect.poll(() => page.evaluate(() => (window as any).__own)).toBe(1);
+  // Open: a second click would have closed it again.
+  await expect(grid).toBeVisible();
+  await press(page, hand, CHAT);
+  await expect.poll(() => page.evaluate(() => (window as any).__own)).toBe(2);
+  await expect(grid).toBeHidden();
+  await page.context().close();
+});
+
+test("keys and a screen reader press them too, also right after a finger", async ({
+  browser,
+}) => {
+  const { page, hand } = await teamBattle(browser);
+  const grid = page.locator("#battle-chat-grid");
+  // A lift that waits for a click to drop must not take a key's.
+  await page.evaluate(() =>
+    Object.defineProperty(TouchEvent.prototype, "cancelable", {
+      get: () => false,
+    }),
+  );
+  await pushStick(page, hand, 0);
+  await press(page, hand, CHAT);
+  await expect(grid).toBeVisible();
+  await page.locator(CHAT).focus();
+  await page.keyboard.press("Enter");
+  await expect(grid).toBeHidden();
+  // A screen reader's press: a click with no pointer.
+  await page.locator(CHAT).evaluate((chat: HTMLElement) => chat.click());
+  await expect(grid).toBeVisible();
+  await letStickGo(hand);
+  await page.locator(GEAR).evaluate((gear: HTMLElement) => gear.click());
+  await expect(page.locator("#dialog")).toBeVisible();
+  await page.context().close();
+});
