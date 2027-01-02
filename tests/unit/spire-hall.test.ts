@@ -110,6 +110,17 @@ describe("the Spire tile", () => {
         data({ progress: null, spire: climb({ clears: { grumblecrag: 1 } }) }),
       ),
     ).toBe(true);
+    // So does Cragmuff beaten in the story, told by either record.
+    const story = ["grumblecrag" as const];
+    const doors = { level: 2, clears: {}, story, kept: [] };
+    for (const d of [
+      data({ progress: progress(0), spire: { ...climb({}), story } }),
+      data({
+        progress: { ...progress(0), doors },
+        spire: climb({ clears: {} }),
+      }),
+    ])
+      expect(pastGate(d)).toBe(true);
   });
   it("only shows with every boss (not under a filter)", () => {
     expect(hall(data(), "open")).not.toContain("data-raid-spire");
@@ -126,11 +137,11 @@ describe("the Spire page", () => {
     });
     const html = page("climb", d);
     expect(html).toMatch(/data-raid-start="solo"(?![^>]*disabled)/);
-    expect(html).toContain("clear Cragmuff to open floor 5");
+    expect(html).toContain("beat Cragmuff to open floor 5");
     const floors = page("floors", d);
     expect(floors).toMatch(/sp-floor is-done" data-spire-floor="4"/);
     expect(floors).toMatch(
-      /sp-floor is-locked" data-spire-floor="5"[^>]*Clear Cragmuff first/,
+      /sp-floor is-locked" data-spire-floor="5"[^>]*Beat Cragmuff first/,
     );
   });
   it("has Climb, Floors and Blessings tabs, and starts a climb", () => {

@@ -16,6 +16,7 @@ import { huggedGrip, type HuggedGrip } from "../animation/hugged-pose";
 import { isMirrorOf } from "../animation/mirrored-art";
 import { frontPartOrder } from "../art/creature-part-order";
 import { huggedLayers, liftOfHugged, withoutHugged } from "../art/hugged-piece";
+import { isOnlyRaised } from "../champion-redesign/over-clothes";
 import type { Redesign } from "../champion-redesign/registry";
 import {
   creatureSvgRenderer,
@@ -129,6 +130,8 @@ export function paintPart(
 export const svgUrl = (svg: string) =>
   "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 
+const jointOf = ({ box, originX, originY }: ReturnType<typeof partLayout>) =>
+  [box[0] + originX * box[2], box[1] + originY * box[3]] as const;
 /** A part's boxes and joints, not painted yet: one, or a wing that moves as
  *  an arm for each side (`wingArms`). */
 export function emptyParts(
@@ -141,10 +144,7 @@ export function emptyParts(
       {
         arm: isArm(part) ? part : undefined,
         box: l.box,
-        joint: [
-          l.box[0] + l.originX * l.box[2],
-          l.box[1] + l.originY * l.box[3],
-        ] as const,
+        joint: jointOf(l),
       },
     ];
   return pieces.map(({ arm, box: [bx, by, bw, bh], joint: [jx, jy] }) => ({
@@ -163,7 +163,7 @@ export function emptyParts(
     jy,
   }));
 }
-/** Where a raised arm starts from the front (plaza-arms.ts, `restingPaw`). */
+/** Where the paw that hugs a thing rests, from the front. */
 const restsAt = ({ castHand, armSeat }: Redesign) =>
   castHand?.down.at ?? armSeat?.down?.rest;
 /** A part's box, as an SVG's viewBox. */
@@ -250,6 +250,10 @@ export async function* paintRig(
         svg = withoutHugged(whole),
         lift = liftOfHugged(whole);
       if (part.arm && isHeldUp(svg)) rig.low[part.arm] = true;
+      if (isOnlyRaised(svg)) {
+        part.strapAgain = true;
+        [part.jx, part.jy] = jointOf(partLayout(id, "body", view, look));
+      }
       const one: PaintedPart | null = await paint(part, svg);
       if (rig.dropped) return;
       yield;
@@ -293,6 +297,7 @@ export async function* paintRig(
         yield;
       }
       if (!raisedSvg || !isArm(name) || !rising.includes(name)) continue;
+      if (rig.low[name]) continue;
       const up = withoutHugged(raisedSvg(name, boxOf(part)));
       if (!raisedArmFits(id, view, name, up)) continue;
       one.raised = (await paint(part, up))?.trimmed;

@@ -4,10 +4,10 @@
 
   `node scripts/generate-icons.mjs` renders it to the iPhone app icon, the
   launch screen and the PWA icons. Each empty <svg data-fighter="name"> is
-  filled at render time with that fighter's art
-  (apps/client/public/assets/fighters/<name>/portrait.svg), so the icon
-  follows any redraw of the fighters. The launch screen shows the same
-  fighters whole, facing each other.
+  filled at render time with that fighter's approved art
+  (scripts/app-icons/fighters/<name>.svg), so a redraw of the fighters in the
+  game leaves the icon as it is. The launch screen shows the same fighters
+  whole, facing each other.
 
   No text, square and opaque: iOS rounds the corners itself.
 -->

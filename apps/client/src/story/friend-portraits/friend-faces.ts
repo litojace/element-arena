@@ -31,7 +31,8 @@ export interface Moved {
   /** One of its parts, or what a selector finds in it. */
   piece: { part: CreaturePart } | { all: string };
   by: string;
-  /** In front of the face. */
+  /** In front of the face; else a raised arm is over the torso, and over what
+   *  it holds (`prop`), under the head. */
   front?: boolean;
 }
 
@@ -71,20 +72,20 @@ const SHOULDER = { armL: [82, 130.7], armR: [118, 130.7] } as const;
 const paw = (
   part: keyof typeof SHOULDER,
   turn: number,
-  { x = 0, y = 0, size = 1 } = {},
+  { x = 0, y = 0, size = 1, front = true } = {},
 ): Moved => {
   const [sx, sy] = SHOULDER[part];
   const way = part === "armL" ? 1 : -1;
   return {
     piece: { part },
     by: `translate(${sx + x} ${sy + y}) rotate(${turn * way}) scale(${size}) translate(${-sx} ${-sy})`,
-    front: true,
+    front,
   };
 };
 /** Both paws, one the other's mirror. */
-const paws = (turn: number, { x = 0, y = 0, size = 1 } = {}) => [
-  paw("armL", turn, { x: -x, y, size }),
-  paw("armR", turn, { x, y, size }),
+const paws = (turn: number, { x = 0, y = 0, size = 1, front = true } = {}) => [
+  paw("armL", turn, { x: -x, y, size, front }),
+  paw("armR", turn, { x, y, size, front }),
 ];
 /** A part shrunk toward a point, so its tips stay inside the circle. */
 const shrunk = (part: CreaturePart, y: number, wide: number, tall = wide) => ({
@@ -98,7 +99,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     tilt: -7,
     face: { mood: "gentle", gaze: "up-left" },
     pawsUp: true,
-    moved: [paw("armR", 168, { x: 14, y: -2 })],
+    moved: [paw("armR", 142, { x: 0, y: 0.5 })],
   },
   // Brave for once: no sweat drop, a fist up.
   pyranda: {
@@ -110,7 +111,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     moved: [
       shrunk("ears", 60, 0.9),
       shrunk("earFar", 60, 0.9),
-      paw("armL", 158, { x: -22, y: 2 }),
+      paw("armL", 126, { x: -1, y: 0 }),
     ],
   },
   // The ink mask pushed up: its real eyes, and a shy smile.
@@ -133,7 +134,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     moved: [
       shrunk("ears", 84, 0.84, 0.86),
       shrunk("earFar", 84, 0.84, 0.86),
-      paw("armL", 150, { x: -20, y: 0, size: 1.15 }),
+      paw("armL", 126, { x: -1.5, y: -1, size: 1.2 }),
     ],
   },
   // A static hug: arms wide, a wink, the gentle setting.
@@ -146,7 +147,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     moved: [
       shrunk("ears", 66, 0.88),
       shrunk("earFar", 66, 0.88),
-      ...paws(112, { x: 4, size: 1.1 }),
+      ...paws(112, { x: 1, size: 1.2, front: false }),
     ],
   },
   // It toasted you a marshmallow. Only one fire.
@@ -160,7 +161,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
       shrunk("flame", 50, 0.84, 0.62),
       shrunk("ears", 70, 0.86),
       shrunk("earFar", 70, 0.86),
-      paw("armL", 128, { x: -8, y: 4 }),
+      paw("armL", 128, { x: -3, y: 2 }),
     ],
   },
   // It heard your steps, and kept you a cushion.
@@ -169,11 +170,12 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     face: { mood: "gentle", gaze: "right" },
     pawsUp: true,
     prop: cushion(100, 135),
-    omit: ["wings"],
+    // The cushion hides its ruff.
+    omit: ["wings", "scarf"],
     moved: [
       shrunk("ears", 62, 0.86, 0.7),
       shrunk("earFar", 62, 0.86, 0.7),
-      ...paws(-26, { x: 24, y: -12 }),
+      ...paws(-26, { x: 24, y: -12, front: false }),
     ],
   },
   // You're its favorite light: both paws on its cheeks.
@@ -198,7 +200,10 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     face: { mood: "happy" },
     pawsUp: true,
     prop: flower(45, 90, -20),
-    moved: [shrunk("flame", 56, 0.84, 0.7), paw("armL", 122, { x: -4 })],
+    moved: [
+      shrunk("flame", 56, 0.84, 0.7),
+      paw("armL", 122, { x: -4, front: false }),
+    ],
   },
   // The lantern is lit for you. Not haunted. Much.
   duskveil: {
@@ -224,7 +229,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     moved: [
       shrunk("ears", 62, 0.86, 0.8),
       shrunk("earFar", 62, 0.86, 0.8),
-      ...paws(-14, { x: 2, y: -8 }),
+      ...paws(-14, { x: 2, y: -8, front: false }),
     ],
   },
   // A snowflake for you, and only slightly melting.
@@ -246,7 +251,6 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     view: { x: 98, y: 79, side: 160 },
     tilt: 6,
     face: { mood: "gentle", gaze: "up-right" },
-    pawsUp: true,
     prop: feather(42, 106, -14),
     moved: [
       shrunk("ears", 56, 0.95, 0.8),
@@ -288,7 +292,6 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     view: { x: 107, y: 83, side: 160 },
     tilt: -8,
     eyes: { left: { mood: "happy" }, right: { mood: "surprised" } },
-    pawsUp: true,
     prop: sprout(158, 119),
     moved: [shrunk("flame", 60, 0.9, 0.75), paw("armR", 62, { x: 2, y: 0 })],
   },

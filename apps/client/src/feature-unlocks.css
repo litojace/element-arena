@@ -108,6 +108,26 @@
   width: 44px;
   height: 44px;
 }
+/* As tall as the sunburst round the block (2.1 times it, themes/poster/
+   celebrate.css), so its rays stay off the buttons and two sheets in a row
+   keep one height, with a "Next" row or without. */
+.ui-modal-art:has(> .unlock-art) {
+  min-height: 178px;
+}
+.ui-modal-art:has(> .unlock-art) + .ui-modal-body {
+  align-content: center;
+}
+/* A raid boss that opened: its picture fills the block, and no more, cut
+   where all seven bosses are whole, crowns and all. */
+.unlock-art.is-picture {
+  grid-template: 100% / 100%;
+}
+.unlock-art.is-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
 .unlock-sub {
   color: var(--ui-dim);
   line-height: 1.35;
@@ -124,5 +144,8 @@
   .unlock-art svg {
     width: 34px;
     height: 34px;
+  }
+  .ui-modal-art:has(> .unlock-art) {
+    min-height: 136px;
   }
 }

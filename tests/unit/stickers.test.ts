@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { creatureLayers } from "../../apps/client/src/creature-design";
 import {
   STICKER_PACKS,
   keptQuick,
@@ -125,6 +126,23 @@ describe("the pictures", () => {
       noted.inputs,
       "A sticker's drawing changed: paint again with `npx playwright test --config scripts/sticker-paint/playwright.config.ts` and commit story/stickers/painted/",
     ).toBe(inputsHash());
+  });
+
+  // Duskveil waves on one: its raised sleeve was drawn anew, and the sticker
+  // kept the old one unnoticed.
+  it("remember a champion's raised arms too", () => {
+    const raised = creatureLayers(
+      "duskveil",
+      "down",
+      "happy",
+      null,
+      false,
+      "raised",
+    ).layers.armR;
+    const sleeve = /<path d="([^"]+)"/.exec(raised)![1]!,
+      resting = creatureLayers("duskveil", "down", "happy").layers.armR;
+    expect(resting).not.toContain(sleeve);
+    expect(championDrawings().duskveil).toContain(sleeve);
   });
 
   it("show every champion as it is drawn now", () => {

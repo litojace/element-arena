@@ -1,14 +1,21 @@
-# The direction: no music, and what happens is heard
+# The direction: what happens is heard, over quiet music
 
-**In one line:** the sounds matter more than music, so let each be heard.
+**In one line:** the sounds matter more than the music, so let each be heard.
 
-## No music in the story
+## The music while reading
 
-The owner, 31 Dec 2026, after hearing chapter 1 with a tune of its own: "t nghĩ là bỏ nhạc nền đi như m đề xuất từ ngay ban đầu viết truyện. tại vì vừa có nhạc nền vừa có âm thanh thì khó mà nghe được âm thanh vì nó quan trọng hơn. với lại nếu người chơi bấm next thì sao đúng ko? nhạc nó sẽ ko được mạch lạc."
+The owner, 2 Jan 2027: "1 bài nhạc nền chill chill có thể nối lại và chạy liên tục cho những lúc đọc truyện của cốt truyện đi, mỗi chương có 1 bài khác nhau. ... nhạc nền sẽ ko có những âm thanh làm chìm đi hiệu ứng âm thanh nhỏ riêng của truyện". Then, of the pieces themselves: "Duyệt nhạc chương 1" and, of chapters 2 to 7 and the finale, "Duyệt A & bảy bài". And of a clip of the game playing them, quiet pages included: "Duyệt nhạc truyện".
 
-- **A comic has no music:** none from the start and none at the KRUMP (one of the fight songs came in there from 21 Dec). The scene's song fades out as a comic opens and comes back as it closes.
-- **The map keeps the Lobby's song,** and a story fight its fight song. Courts still have no background sound.
-- **Don't write or buy any for it.** `tests/unit/no-comic-music.test.ts` fails if a comic reaches for a song.
+It replaces "no music in the story" of 31 Dec 2026, which was for two reasons: "vừa có nhạc nền vừa có âm thanh thì khó mà nghe được âm thanh vì nó quan trọng hơn", and "nếu người chơi bấm next ... nhạc nó sẽ ko được mạch lạc". Both are answered by how it plays:
+
+- **One quiet piece a chapter, going round without a joint.** Next, Back and a fight don't start it again: it goes on from where it was.
+- **The sounds lead.** It goes down with the page's place: 8 dB under every sound of the page, 24 dB under the Hum, the "mm" and a Keeper's note, all the way for a written hush. While the place itself sounds (a wave, a gust) it is 6 dB down: about a second to go, two to come back, and it doesn't climb between two close together (`music/give-way.ts`).
+- **None where a page is meant to be quiet:** the written silences; where crickets sing; a dark well, a maze; and a page alone among such pages, where it would come only to go again.
+- **None from the finale's eighth note on.** Its piece climbs the Keepers' seven notes and never plays the eighth.
+- **Never with another song.** The Lobby's is held until it is gone, it is gone before a fight's begins, and the premiere keeps its own.
+- **The player's Music slider is its slider.** With the music off it isn't even downloaded.
+
+Which piece is whose: `story/comic/reading-music.ts`; the pages without: `story/comic/music-rests.ts`. `tests/unit/comic-music.test.ts` and `tests/visual/story-reading-music.spec.ts` hold it. How the pieces are made, cut and measured: [docs/music.md](../music.md), "The music the story is read to".
 
 ## What is cut
 

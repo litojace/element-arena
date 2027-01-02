@@ -162,6 +162,27 @@ export interface Redesign {
    */
   raisedArms?: readonly RedesignView[];
   /**
+   * That drawing is the resting one, only open at the shoulder: it lies and
+   * grows as the resting one does, with all it has on. "bare": a costume's
+   * sleeve covers the shoulder, so there the resting one serves. "worn": its
+   * costumes' sleeves open at the shoulder too.
+   */
+  raisedAsResting?: "bare" | "worn";
+  /** The turn that drawing takes over at (radians), for limbs that never swing
+   *  as far as the others' (rig-limbs.ts, RAISED_AT). */
+  raisedAt?: number;
+  /**
+   * How much longer that drawing is than the shared build's, from the shoulder
+   * to the wrist, for one with long arms (art units): a costume's sleeve on it
+   * is cut as much longer (skins/tailored, `TailorView`).
+   */
+  raisedLonger?: number;
+  /**
+   * How long that drawing grows from the front, times itself, where not as the
+   * others' (rig-limbs.ts, RAISED_TO).
+   */
+  raisedGrows?: number;
+  /**
    * The most a tail turns down toward the floor (radians), for a fat tail that
    * lies low and would sink into it.
    */
