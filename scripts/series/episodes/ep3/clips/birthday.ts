@@ -14,12 +14,8 @@ import { furBall, furSnaps } from "../props/puffball";
 import { spotOnTail } from "../props/spot-on-tail";
 import { spinning } from "../props/tail-spin";
 import { NEON_NIGHT } from "../roof/night";
-import {
-  BOLT_ENDS,
-  HOLDS_BOX,
-  SHORT_CIRCUIT,
-  withBox,
-} from "../shots/short-circuit";
+import { BOLT_ENDS, SHORT_CIRCUIT, withBox } from "../shots/short-circuit";
+import { HOLDS_BOX } from "../shots/tail-at-rest";
 import { shotOf, type Clip } from "./clip";
 import { lineIn, saying } from "./lines";
 import { swungTail } from "./swinging";

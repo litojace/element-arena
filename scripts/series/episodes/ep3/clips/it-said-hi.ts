@@ -53,6 +53,8 @@ const SCRATCHES = { until: 0.62, pace: 24 } as const,
   WADDLES = { from: 0.84, until: 1.5, steps: 3 } as const;
 /** Mossloth goes by before it, turns to us and sits. */
 const WALKS = { from: 0.5, until: 1.3 } as const,
+  /** By then it is on Voltkit's other side. */
+  PASSED = 1.05,
   SITS = [1.42, 1.86] as const;
 /** Only then does Coilemur lift its chin from the lid. It pushes the box aside,
  *  for that one to sit by, and moves up with its quilt; and its tail's tip goes
@@ -93,7 +95,8 @@ const SITS_DOWN: Clip = {
   faces: {
     voltkit: [
       { from: 0, mood: "ashamed", gaze: "down" },
-      { from: 0.8, mood: "ashamed", gaze: "left" },
+      // (After it, as it goes by.)
+      { from: PASSED, mood: "ashamed", gaze: "right" },
     ],
     coilemur: [
       { from: 0, mood: "sad", gaze: "down" },
@@ -159,7 +162,7 @@ const SITS_DOWN: Clip = {
           legs: t < UP_AGAIN[1] ? sittingLegsToUs() : undefined,
           layer: t < WALKS.from ? 0 : -1,
           ...{ mood: "ashamed", mouth: "flat" },
-          gaze: t < 0.8 ? "down" : "left",
+          gaze: t < PASSED ? "down" : "right",
           arms: offTheLap([
             arm("armL", between(FRONT.lap, FRONT.hangs, ease(t, ...UP_AGAIN))),
             arm(

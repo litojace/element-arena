@@ -198,9 +198,12 @@ function sidesChanged(before: WaysShot, after: WaysShot): WayFound[] {
     }),
   );
 }
+/** `later`: the shots before which so much time has gone by that everybody has
+ *  moved, each with why. */
 export function wrongWays(
   rows: readonly MeantWay[],
   shots: readonly WaysShot[],
+  later: Readonly<Record<string, string>> = {},
 ): WayFound[] {
   return shots.flatMap((it, i) => [
     ...rows
@@ -211,6 +214,6 @@ export function wrongWays(
       }),
     ...unsaid(rows, it),
     ...goesBackward(rows, it),
-    ...(i ? sidesChanged(shots[i - 1], it) : []),
+    ...(i && !(it.shot in later) ? sidesChanged(shots[i - 1], it) : []),
   ]);
 }

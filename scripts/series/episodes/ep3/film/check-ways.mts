@@ -10,7 +10,7 @@ import { wrongWays } from "../../../continuity/ways";
 import { FPS } from "../../../engine/scene";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import { theScene } from "../plan/scenes";
-import { WAYS } from "../plan/ways";
+import { LATER, WAYS } from "../plan/ways";
 
 const EVERY = 0.1;
 const numbers = process.argv.slice(2).map(Number);
@@ -44,7 +44,7 @@ const told = await withServer(() =>
 const shots = asked.flatMap(({ name }, i) =>
   told[i].length ? [{ shot: name, frames: told[i] }] : [],
 );
-const found = wrongWays(WAYS, shots);
+const found = wrongWays(WAYS, shots, LATER);
 for (const { shot, who, what } of found)
   console.log(`WRONG ${shot}: ${who} ${what}`);
 console.log(`${shots.length} shots, ${found.length} ways wrong`);

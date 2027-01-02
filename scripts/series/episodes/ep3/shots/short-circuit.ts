@@ -24,6 +24,7 @@ import { COILEMUR_AT, STUCK_AT } from "./before-coilemur";
 import { coilemurPulls, voltkitStuck } from "./hangs-on-tail";
 import { wireOn } from "./runs-for-it";
 import type { RoofShot } from "./shot";
+import { BUCKET_BY_BOX, HOLDS_BOX } from "./tail-at-rest";
 
 /** Where the two are from shot 33 until the lights are out. */
 const BY_THE_DOOR = {
@@ -32,24 +33,6 @@ const BY_THE_DOOR = {
 } as const;
 const HOUSE_OPEN = { houseDoor: 1 } as const;
 type Metal = RoofThings["metal"];
-/** From shot 33 on it has the box too: out from behind Coilemur, under the
- *  box's lower edge and up round its far corner, clear of the 8 and the tag. Neither moves, so they always touch. */
-export const HOLDS_BOX: CoilTail = {
-  // (Not on its joint: that turns with every breath, and the box would come off.)
-  root: { x: 0, up: 7.2 },
-  spine: [
-    [0, 0, 8],
-    [-34, 6, 9],
-    [-64, -10, 9.6],
-    [-90, -31, 10],
-    [-124, -40, 10],
-    [-158, -47, 10],
-    [-184, -57, 10],
-    [-193, -76, 9.6],
-    [-182, -91, 9],
-  ],
-  turns: 16,
-};
 /** Past Coilemur's arm at rest, from its tail's root. */
 const FLANK = 46;
 /** The box is before both, and the tail before the box. */
@@ -59,7 +42,7 @@ const coilemur = (look: Partial<Actor>): Actor => ({
   at: { x: 7.7, y: -0.9, up: 0 },
   ...look,
 });
-/** From shot 33 on: the metal hangs under the tail, the box lies in it. */
+/** From shot 33 on: the other metal hangs under the tail, the box lies in it. */
 export const withBox = (
   metal: Metal,
   tail: CoilTail = HOLDS_BOX,
@@ -68,7 +51,7 @@ export const withBox = (
     { art: metal.umbrella, along: 0.68, off: [0, 30], turn: 62 },
     { art: metal.spoon, along: 0.6, off: [0, 16], turn: 38 },
     { art: metal.bell, along: 0.5, off: [0, 18], turn: -8 },
-    { art: metal.bucket, along: 0.3, off: [-4, 4], turn: 14 },
+    { art: metal.bucket, ...BUCKET_BY_BOX },
   ]),
   nearer: { layer: LAYERS.tail, draws: [coilPast(tail, FLANK)] },
 });

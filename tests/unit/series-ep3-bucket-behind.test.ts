@@ -17,7 +17,9 @@ import {
   HOLDS,
 } from "../../scripts/series/episodes/ep3/props/pulling-tail";
 import {
+  BUCKET_BY_BOX,
   BUCKET_ON_IT,
+  HOLDS_BOX,
   LOOP,
 } from "../../scripts/series/episodes/ep3/shots/tail-at-rest";
 
@@ -45,6 +47,7 @@ describe("episode 3: the bucket behind Coilemur's tail", () => {
     ["long and curious", CURIOUS, caught],
     ["as it calls", CALLS, HELD.bucket],
     ["as it holds somebody", HOLDS, HELD.bucket],
+    ["with the box in it", HOLDS_BOX, BUCKET_BY_BOX],
     ["limp behind its back", LOOP, BUCKET_ON_IT],
   ] as const)("ends above the tail's lower edge, %s", (_, tail, hung) => {
     expect(under(tail, hung)).toBeLessThanOrEqual(-1);
