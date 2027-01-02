@@ -237,3 +237,9 @@ Mừng).
 | Everybody's Favorite | Ai Cũng Quý          | Te quiere todo el mundo | 人见人爱     | みんなの推し     | 모두의 최애      |
 | Creature of Habit    | Chăm Thấy Ghét       | Animal de costumbres    | 打卡达人     | 皆勤の生き物     | 출석 요정        |
 | Clockwork Paws       | Đều Như Đồng Hồ      | Patitas de reloj        | 准点小爪     | 時計じかけの肉球 | 칼같은 발바닥    |
+
+## Built
+
+- `7-real-667-vi.webp`: the built Ranks screen at 667×375 in Vietnamese (the harness player).
+- `8-rank-badges.webp`: drafts of the seven PvP rank badges, two directions
+  (`scripts/ranking-drafts/rank-badges.ts`), waiting for a choice.
