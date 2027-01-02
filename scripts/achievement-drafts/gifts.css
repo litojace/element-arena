@@ -1,0 +1,42 @@
+/* The gifts' sketches (gifts.ts), in the champion's own units. */
+.gf {
+  position: absolute;
+  /* The rig's tight frame: 0 -12 200 202 over the figure's box. */
+  left: 0;
+  top: 5.94%;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+.gf.is-back {
+  z-index: 0;
+}
+.gf.is-front {
+  z-index: 2;
+}
+#lobby-fighter[data-gift] {
+  transform: translateY(calc(var(--gf-lift) * -0.5%));
+}
+/* The Lobby draws a scene this tall a little smaller (scene-framing.ts). */
+#lobby-fighter[data-gift="hall"] {
+  transform: scale(0.72);
+  transform-origin: 50% 100%;
+}
+.gf-frame-at {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+}
+.gf-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The name plate would cover what lies at the feet. */
+.lobby-layer:has(#lobby-fighter[data-gift]) .lobby-nameplate {
+  visibility: hidden;
+}

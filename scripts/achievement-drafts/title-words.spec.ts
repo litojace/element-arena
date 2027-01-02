@@ -21,7 +21,7 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
     const widths = await page.evaluate(async (here) => {
       const load = (p: string) => import(/* @vite-ignore */ p);
       const root = here.replace("/scripts/achievement-drafts", "");
-      const { dressTitle } = await load(`${here}/titles.ts`);
+      const { dressTitle, fitTitle } = await load(`${here}/titles.ts`);
       await load(`${here}/titles.css`);
       await load(`${here}/places.css`);
       const { titleTag } = await load(`${root}/apps/client/src/title-tag.ts`);
@@ -30,8 +30,9 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
       );
       const host = document.createElement("div");
       host.id = "title-words";
+      host.className = "battle-nameplate";
       host.style.cssText =
-        "position:fixed;inset:0;z-index:99999;overflow:auto;background:#b9c98f;display:flex;flex-wrap:wrap;gap:12px 14px;align-content:flex-start;padding:16px;font-size:10px";
+        "position:fixed;inset:0;z-index:99999;overflow:auto;background:#b9c98f;display:flex;flex-wrap:wrap;gap:12px 14px;align-content:flex-start;padding:16px;font-size:11px;transform:none;max-width:none;white-space:nowrap";
       document.body.append(host);
       const out = [];
       for (const d of [0, 1, 2])
@@ -42,12 +43,12 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
             still: true,
           });
           const tag = cell.firstElementChild as HTMLElement;
-          tag.style.fontSize = "10px";
           host.append(cell);
-          if (d) dressTitle(tag, d);
+          if (d && dressTitle(tag, d)) fitTitle(tag);
           out.push({
             d,
             tier: tag.dataset.tier,
+            tight: tag.dataset.tight ?? "",
             words: tag.innerText.split("\n").pop(),
             width: Math.round(tag.getBoundingClientRect().width),
           });
@@ -59,7 +60,7 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
         .filter((w) => w.d === d)
         .sort((a, b) => b.width - a.width)[0];
       console.log(
-        `WIDE ${lang} ${d}: ${widest.width}px ${widest.tier} "${widest.words}"`,
+        `WIDE ${lang} ${d}: ${widest.width}px ${widest.tier} "${widest.words}", over 220: ${widths.filter((w) => w.d === d && w.width > 220).length}, tighter: ${widths.filter((w) => w.d === d && w.tight === "1").length}, smaller letters: ${widths.filter((w) => w.d === d && w.tight === "2").length}`,
       );
     }
     await page.waitForTimeout(400);

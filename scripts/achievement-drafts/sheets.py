@@ -102,3 +102,9 @@ for d, name in [(1, "chữ đúc (đề xuất)"), (2, "huy hiệu")]:
 sheet("7-medals", "Huy chương: năm bậc, năm hình khác nhau", [
     ("Trên: Thường, Hiếm, Sử thi, Huyền thoại, Thần thoại. Dưới: cỡ thật, tám khu", ["medals"], (0, 0, 1100, 540)),
 ])
+sheet("8-gifts", "Bốn món quà để đeo: phác thảo, chưa phải bản cuối", [
+    ("Mốc 25, Hiếm: khung Kệ Cúp", ["gift-frame"]),
+    ("Mốc 45, Sử thi: màn ra sân Bục Vinh Quang", ["gift-podium"]),
+    ("Mốc 70, Huyền thoại: hào quang Đai Vô Địch", ["gift-belt"]),
+    ("Mốc 90, Thần thoại: màn ăn mừng Tượng Vàng, tượng của chính tướng bạn đang chơi", ["gift-hall"]),
+])

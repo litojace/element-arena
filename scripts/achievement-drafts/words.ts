@@ -164,7 +164,7 @@ export const CARDS: Record<string, [Line, Line]> = {
       "Gano con cualquiera",
     ),
     line(
-      "Win with {n} different champions",
+      "Win with {n} different fighters",
       "Thắng với {n} tướng khác nhau",
       "Gana con {n} luchadores distintos",
     ),

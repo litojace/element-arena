@@ -242,13 +242,12 @@
   background: var(--paper);
   color: var(--ink);
 }
-/* Something to claim inside: a gold square on the corner. */
+/* Something to claim inside: a gold square before the count. */
 .ac-dot {
-  position: absolute;
-  left: 2px;
-  top: 4px;
+  display: inline-block;
   width: 8px;
   height: 8px;
+  margin-right: 6px;
   background: var(--gold);
   outline: 2px solid var(--ink);
 }
@@ -469,8 +468,27 @@
 .ac-row .title-tag {
   font-size: 13px;
 }
-/* A phone's height: the list comes first; the gifts have their own page. */
+/* A phone's height: the list comes first; the gifts have their own page, and
+   one low line at the foot holds what waits, the sort and Claim all. */
 @media (max-height: 500px) {
+  :root[data-ui="poster"] .ac-foot {
+    min-height: 0;
+    padding-top: 2px;
+    padding-bottom: 4px;
+  }
+  /* Its few words stay, however narrow (phone-fit.css hides a foot's words
+     under 96 px). */
+  :root body .ui-panel-foot.ac-foot > .ui-foot-info {
+    container-type: normal;
+  }
+  .ac-foot .ac-foot-gift {
+    width: 30px;
+    height: 30px;
+  }
+  .ac-foot .ui-h {
+    font-size: 14px;
+  }
+
   .ac-main[data-list] > .ac-track,
   .ac-b > .ac-track {
     display: none;

@@ -60,7 +60,12 @@ for (const s of SIZES)
     await page.waitForTimeout(900);
     const shot = (n: string) =>
       page.screenshot({ path: `${OUT}/tab-${s.name}-${n}.png` });
-    const base = { lang: s.lang, section: "all", sort: "near" };
+    const base = {
+      lang: s.lang,
+      section: "all",
+      sort: "near",
+      phone: s.height < 500,
+    };
     await draft(page, "A", base);
     await shot("A1-all");
     await draft(page, "A", { ...base, section: "raids", sort: "easy" });
