@@ -254,8 +254,10 @@ export function drawLagoon(
     // Water over the whole floor; islands stay dry above it.
     // A clearly visible tint: the flood piece one and a half times over.
     // The first of them was there already (tideSeeps).
-    L.put("flood", FLOOD.x, FLOOD.y, { a: left });
-    L.put("flood", FLOOD.x, FLOOD.y, { a: 0.5 * rise * left });
+    // All of it under what the skills lay on the floor: its own foam running
+    // in, and a whirlpool, are seen whole on it.
+    layers.bed.put("flood", FLOOD.x, FLOOD.y, { a: left });
+    layers.bed.put("flood", FLOOD.x, FLOOD.y, { a: 0.5 * rise * left });
     // Rolling swell rows across the flood (the same 180 px drift as before).
     // Drawn anew its little waves are scattered (boss-skills/tidelotl/tide.ts).
     const off = (m * t * 50) % 180;
@@ -267,7 +269,7 @@ export function drawLagoon(
   // Before it comes the floor is already wet, and wetter by the moment: wall to
   // wall round the dry islands, so it is plain that all of it will hurt.
   const seeps = tideSeeps(r.warnings, t);
-  if (seeps) L.put("flood", FLOOD.x, FLOOD.y, { a: seeps });
+  if (seeps) layers.bed.put("flood", FLOOD.x, FLOOD.y, { a: seeps });
   drawSeabedFrame(L, state, reduced);
   // The shallows, ripples and foam round an island go out with the sea.
   const sea = seaLevel(r.story?.rescue, t);
@@ -730,8 +732,8 @@ function tideSeeps(warnings: readonly RaidWarning[], time: number) {
   const w = warnings.find((w) => w.kind === "hightide");
   if (!w) return 0;
   const u = progressOf(w, time);
-  // Plain to see within a fifth of a second or so, then deeper to the end.
-  return Math.min(1, u / 0.12) * (0.8 + 0.2 * u);
+  // Blue at once (half way there the sand turns it gray), then deeper to the end.
+  return Math.min(1, u / 0.05) * (0.8 + 0.2 * u);
 }
 
 /** Live attacks: waves, bubbles, the whirlpool and prisons. */

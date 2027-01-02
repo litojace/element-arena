@@ -122,7 +122,9 @@ const pieces = (page: Page) =>
     let lines = 0;
     for (const root of scene.children.list)
       if (
-        (root.name === "raid-map-floor" || root.name === "raid-map-top") &&
+        ["raid-map-bed", "raid-map-floor", "raid-map-top"].includes(
+          root.name,
+        ) &&
         root.visible
       )
         for (const c of root.list) {
