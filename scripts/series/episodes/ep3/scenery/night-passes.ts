@@ -21,7 +21,7 @@ interface Moon {
   r: number;
 }
 /** From beyond one edge of the picture to beyond the other, over the cat. */
-const CROSSES = [0, 1.1] as const;
+const CROSSES = [-0.24, 0.86] as const;
 const moonAt = (t: number): Moon => {
   const k = (t - CROSSES[0]) / (CROSSES[1] - CROSSES[0]);
   return {
@@ -30,8 +30,8 @@ const moonAt = (t: number): Moon => {
   };
 };
 /** Gray first, and then pink. */
-const GRAYS = [0.95, 1.45] as const,
-  PINKS = [1.35, 2] as const;
+const GRAYS = [0.69, 1.19] as const,
+  PINKS = [1.09, 1.74] as const;
 /** Its round panel, middle and half its width; seen from below, less tall. */
 const CAT = { x: 452, y: 880, r: 385, flat: 0.95 } as const;
 /** How far the banks slide, pixels a second: the nearer the faster. */

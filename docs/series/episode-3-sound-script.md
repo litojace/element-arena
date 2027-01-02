@@ -65,7 +65,7 @@ The three words at the end have the series' own hits, and the tune's last note.
 | 45 | 1:57.5–1:59.5 |  | 1:57.6 rustle (far) | trace-of-air (barely)<br>rain (-20 dB) |  |
 | 46 | 1:59.5–2:05.3 | 1:59.9 coilemur: Stay? Just a little?<br>2:02.1 voltkit: …Fine. Five minutes. | 1:59.7 pats (under)<br>2:00.0 pats (under)<br>2:00.3 pats (under)<br>2:00.7 pats (under)<br>2:01.0 pats (under)<br>2:01.4 pats (under)<br>2:01.7 pats (under) | trace-of-air (barely)<br>rain (-20 dB) |  |
 | 47 | 2:05.3–2:07.4 |  | 2:05.3 sleep-breath (under)<br>2:05.8 drip (far)<br>2:07.0 drip (far) | trace-of-air (barely)<br>rain (-23 dB) |  |
-| 47b | 2:07.4–2:09.8 |  | 2:09.3 clack-2 (-12 dB)<br>2:09.1 clack-3 (-14.5 dB)<br>2:08.9 clack-4 (-17 dB)<br>2:09.5 bulb-tick (under) | trace-of-air (barely)<br>rain (-30 dB) |  |
+| 47b | 2:07.4–2:09.8 |  | 2:09.1 clack-2 (-12 dB)<br>2:08.9 clack-3 (-14.5 dB)<br>2:08.6 clack-4 (-17 dB)<br>2:09.3 bulb-tick (under) | trace-of-air (barely)<br>rain (-30 dB) |  |
 | 49 | 2:09.8–2:13.8 |  | 2:10.3 tiny-pop (beside)<br>2:11.9 rustle (under) | trace-of-air (barely) |  |
 | 50 | 2:13.8–2:19.4 | 2:13.9 pyranda: I watched it ALL night. I blinked once!<br>2:17.2 mossloth: ...Long blink. | 2:16.9 drip (far)<br>2:17.1 wood-ticks (far)<br>2:19.3 wet-flap (beside) | trace-of-air (barely) |  |
 | 51 | 2:19.4–2:23.3 | 2:21.2 voltkit: Is it… five minutes yet? | 2:19.4 sniff (far)<br>2:19.8 rustle (under)<br>2:20.1 spoon-clinks (beside)<br>2:20.4 umbrella-clinks (beside)<br>2:20.6 bucket-clinks (beside)<br>2:20.8 bell-clinks (beside)<br>2:21.1 thunk-in-fur (beside) | trace-of-air (barely) |  |

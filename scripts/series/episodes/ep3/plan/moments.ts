@@ -138,9 +138,10 @@ export const FOOT_TAPS = [0.16, 0.5, 0.84, 1.18, 1.52, 1.86, 2.2] as const;
 export const THICK_DROP = { falls: 0.82, lands: 1.24 } as const;
 
 /** Shot 47b, from the far end of the city to us, a clack a row: when each comes
- *  back, the nearest first in the list; and the neon cat after them. */
-export const ROWS_COME_BACK = [1.94, 1.72, 1.5] as const,
-  CAT_COMES_BACK = 2.14;
+ *  back, the nearest first in the list; and the neon cat after them, 0.4 s all
+ *  lit before the cut. */
+export const ROWS_COME_BACK = [1.68, 1.46, 1.24] as const,
+  CAT_COMES_BACK = 1.88;
 
 /** Shot 49: its bubble pops; it counts in the air, twice. */
 export const BUBBLE_POPS = 0.48,
