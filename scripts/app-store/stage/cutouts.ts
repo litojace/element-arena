@@ -28,7 +28,10 @@ const CANVAS = {
   index: 3,
   count: 10,
 } as Ctx;
+/** One scale for all: a champion's whole drawing (sizes.py's DRAWING), and a
+ * pet's box, which in the game too is about three fifths of its champion's. */
 const HIGH = 68;
+const PET_HIGH = HIGH * 0.6;
 
 /** The logo of the first picture, in its own fonts. */
 const WORDMARK = new URL("../wordmark.svg", import.meta.url);
@@ -57,7 +60,7 @@ function drawn(key: string): string {
     return petActor(CANVAS, pet, {
       x: 0.5,
       y: 0.77,
-      h: HIGH,
+      h: PET_HIGH,
       air: 0,
       glow: false,
     });

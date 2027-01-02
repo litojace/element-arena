@@ -15,6 +15,7 @@ import numpy as np  # noqa: E402
 import rim  # noqa: E402
 import screen  # noqa: E402
 import shots  # noqa: E402
+import sizes  # noqa: E402
 import words  # noqa: E402
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter  # noqa: E402
 from view import view  # noqa: E402
@@ -117,7 +118,7 @@ def main():
     a.add_argument("--places", required=True)
     a.add_argument("--cuts", required=True)
     o = a.parse_args()
-    shot = shots.shot(o.shot, o.device)
+    shot = sizes.sized(shots.shot(o.shot, o.device), o.cuts)
     place = shots.place(shot["place"])
     v = view(place, o.device)
     headline, box = words.laid(shot["headline"], v.size, **shot["words"])

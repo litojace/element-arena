@@ -122,6 +122,10 @@ export function inThisBody(
   return {
     pose,
     arms: arms.left || arms.right ? arms : undefined,
-    tweaks: hasCloak(id) ? [openCloak(open(lift.left), open(lift.right))] : [],
+    // (A cloak nobody lifts stays as drawn: some skins sew it in one piece.)
+    tweaks:
+      hasCloak(id) && (lift.left || lift.right)
+        ? [openCloak(open(lift.left), open(lift.right))]
+        : [],
   };
 }

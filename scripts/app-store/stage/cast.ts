@@ -15,31 +15,22 @@ const worn = (skin: string) => ({ skin, stage: 3 });
  */
 const TIPPED: Record<string, number> = {
   "wombolder-shrug": 5,
-  "hellforge-hammer": 4,
   "r-terradon": 5,
 };
-/** Who walks, in profile: how far each flat foot is from where it stands. */
-const STRIDES: Record<string, number> = {
-  "bake-club": 6,
-  "deck-hand": 6,
-  "malibu-surfer": 4,
-};
 /**
- * An act as these pictures show it: the body straight, both feet flat on the
+ * An act of who does not play with the device (PLAYING): the body straight, both feet flat on the
  * floor (owner, 1 Jan 2027, of two drawn mid-leap: "m đang cho 2 tướng này
  * bay lơ lửng hả"), and the head upright but for TIPPED.
  */
 function grounded(key: string, act: Act): Act {
   const { legL: _l, legR: _r, head: was, ...pose } = act.pose ?? {};
   const head = TIPPED[key] ?? 0;
-  const stride = STRIDES[key];
   return {
     ...act,
     rot: 0,
     pose: {
       ...pose,
       head: typeof was === "object" ? { ...was, r: head } : head,
-      ...(stride && { legL: { dx: -stride }, legR: { dx: stride } }),
     },
   };
 }
@@ -64,123 +55,29 @@ const PHOTO: Record<CharacterId, Act> = {
   shadopus: { pose: ACTS.chill, mood: "focus" },
   sunbara: { pose: mirrored(ACTS.wave) },
   // On top of the device.
-  auralynx: { pose: ACTS.wave },
+  auralynx: { pose: ACTS.wave, tweak: seated("auralynx", null) },
   duskveil: { pose: ACTS.chill },
-  lumoth: { pose: ACTS.stretch, mood: "listening" },
+  lumoth: {
+    pose: ACTS.stretch,
+    mood: "listening",
+    tweak: seated("lumoth", null),
+  },
 };
 
 /** What each does, by key, before grounded(). */
 const CAST: Record<string, [CharacterId, Act]> = {
   // The raid: the squad as players first meet them.
-  "cindrake-ready": ["cindrake", { pose: ACTS.stomp, mood: "determined" }],
-  "tidefin-point": ["tidefin", { pose: ACTS.point, mood: "focus" }],
   "lumoth-cheer": ["lumoth", { pose: ACTS.leap }],
   "mystowl-salute": ["mystowl", { pose: ACTS.salute }],
   // The story: its own four, as chapter 1 draws them.
-  "pyranda-listen": [
-    "pyranda",
-    { pose: mirrored(ACTS.wave), mood: "listening" },
-  ],
-  "pangrove-wave": ["pangrove", { pose: ACTS.wave }],
   "terradon-chill": ["terradon", { pose: ACTS.chill }],
   "wombolder-shrug": ["wombolder", { pose: ACTS.shrug, mood: "focus" }],
-  // The duel: one stands ready with its hammer, the other floats and giggles.
-  "hellforge-hammer": [
-    "cindrake",
-    {
-      look: worn("cindrake-sunforged"),
-      pose: {
-        armL: { r: 40 },
-        armR: { r: -95 },
-      },
-      mood: "focus",
-    },
-  ],
-  "frostglaze-giggle": [
-    "glacelle",
-    {
-      look: worn("glacelle-goldmend"),
-      pose: { armL: { r: -60 }, armR: { r: 60 } },
-    },
-  ],
-  // The 2v2 in the dojo.
-  raiju: [
-    "voltkit",
-    {
-      look: worn("voltkit-wa-no-kokoro"),
-      pose: { armL: 95, armR: 20, tail: -20 },
-      mood: "focus",
-    },
-  ],
-  "matcha-sensei": [
-    "mossloth",
-    { look: worn("mossloth-wa-no-kokoro"), pose: ACTS.bow },
-  ],
-  kyudoka: [
-    "halcyra",
-    { look: worn("halcyra-wa-no-kokoro"), pose: ACTS.guard, mood: "focus" },
-  ],
-  taekwondo: [
-    "auralynx",
-    {
-      look: worn("auralynx-arirang"),
-      pose: { armL: 65, armR: -30 },
-      mood: "determined",
-    },
-  ],
   // The free-for-all in the kitchen.
-  "bake-club": [
-    "pyranda",
-    {
-      look: worn("pyranda-neon-campus"),
-      dir: "left",
-      pose: { armL: -20 },
-      mood: "determined",
-    },
-  ],
-  luchador: [
-    "coilemur",
-    {
-      look: worn("coilemur-alma-mexicana"),
-      pose: mirrored(ACTS.dare),
-      mood: "determined",
-    },
-  ],
-  shinobi: [
-    "shadopus",
-    { look: worn("shadopus-wa-no-kokoro"), pose: ACTS.sneak, mood: "focus" },
-  ],
   panadero: [
     "sunbara",
     { look: worn("sunbara-alma-mexicana"), pose: ACTS.sway },
   ],
-  // The climb: one strides in with its compass, one holds the floor.
-  "deck-hand": [
-    "voltkit",
-    {
-      look: worn("voltkit-sky-pirates"),
-      dir: "left",
-      pose: { armL: -45, armR: 35 },
-      mood: "focus",
-    },
-  ],
-  "yoroi-musha": [
-    "terradon",
-    {
-      look: worn("terradon-wa-no-kokoro"),
-      pose: { armL: 62, armR: -20 },
-      mood: "determined",
-    },
-  ],
   // The Plaza on a day off.
-  "malibu-surfer": [
-    "tidefin",
-    {
-      look: worn("tidefin-stars-stripes"),
-      dir: "left",
-      pose: { armL: -35, armR: 40 },
-    },
-  ],
   monarca: [
     "lumoth",
     {
@@ -188,37 +85,7 @@ const CAST: Record<string, [CharacterId, Act]> = {
       pose: ACTS.cheer,
     },
   ],
-  cuju: [
-    "wombolder",
-    {
-      look: worn("wombolder-hua-yun"),
-      pose: { armL: 50, armR: -62 },
-    },
-  ],
-  "chochin-obake": [
-    "duskveil",
-    {
-      look: worn("duskveil-wa-no-kokoro"),
-      dir: "left",
-    },
-  ],
   // The Mythicals drawn anew for 2.0 (docs/mythicals-2-0.md).
-  "oracle-porcelain": [
-    "mystowl",
-    {
-      look: worn("mystowl-goldmend"),
-      dir: "left",
-      pose: { armL: 12 },
-    },
-  ],
-  "thorn-warden": [
-    "pangrove",
-    {
-      look: worn("pangrove-evergrove"),
-      pose: { armL: 62, armR: 0 },
-      mood: "focus",
-    },
-  ],
   nightfeather: [
     "halcyra",
     {
@@ -227,19 +94,6 @@ const CAST: Record<string, [CharacterId, Act]> = {
       mood: "focus",
     },
   ],
-  "starlit-relic": [
-    "astrabun",
-    { look: worn("astrabun-goldmend"), pose: ACTS.hop },
-  ],
-  // On the beach with the pets.
-  "hammock-pirate": [
-    "mossloth",
-    { look: worn("mossloth-sky-pirates"), pose: ACTS.highFive },
-  ],
-  paletero: [
-    "glacelle",
-    { look: worn("glacelle-alma-mexicana"), dir: "left", pose: { armR: 20 } },
-  ],
   // Everybody, for the class photo.
   ...Object.fromEntries(
     Object.entries(PHOTO).map(([id, act]) => [
@@ -247,6 +101,15 @@ const CAST: Record<string, [CharacterId, Act]> = {
       [id, act] as [CharacterId, Act],
     ]),
   ),
+};
+/** Legs of somebody in the air, apart and bent, in two measures. */
+const LEAP = {
+  legL: { r: 38, dx: -12, dy: -3 },
+  legR: { r: -26, dx: 11, dy: 4 },
+};
+const DIVE = {
+  legL: { r: 22, dx: -9, dy: 5 },
+  legR: { r: -44, dx: 13, dy: -4 },
 };
 /**
  * Who plays with the device's frame (owner, 1 Jan 2027: "m cho bọn nó tương
@@ -328,6 +191,196 @@ const PLAYING: Record<string, [CharacterId, Act]> = {
       }),
     },
   ],
+  // The raid: one takes cover behind the device, one is already in the air.
+  "cindrake-shield": [
+    "cindrake",
+    {
+      mood: "determined",
+      tweak: both(
+        reaching({ right: { turn: 38, out: 14, up: 5 } }),
+        leaning(9, 5),
+      ),
+    },
+  ],
+  "tidefin-leap": [
+    "tidefin",
+    {
+      pose: LEAP,
+      mood: "determined",
+      tweak: both(
+        reaching({
+          left: { turn: 120, out: 16, up: 4 },
+          right: { turn: 60, out: 12 },
+        }),
+        leaning(12, 4),
+      ),
+    },
+  ],
+  // The story: one puts its ear to the device, one sits on it and waves.
+  "pyranda-ear": [
+    "pyranda",
+    {
+      mood: "listening",
+      tweak: both(reaching({ right: { turn: 62, out: 10 } }), leaning(10, 4)),
+    },
+  ],
+  "pangrove-sit": [
+    "pangrove",
+    { pose: { armL: 125, armR: -15 }, tweak: seated("pangrove", null) },
+  ],
+  // The 2v2: a duo looks round both sides, a sensei sits on top with
+  // its tea and one comes in with a flying kick.
+  "kyudoka-peek": [
+    "halcyra",
+    {
+      look: worn("halcyra-wa-no-kokoro"),
+      mood: "focus",
+      tweak: both(
+        reaching({ left: { turn: 40, out: 14, up: 3 } }),
+        leaning(-8, -5),
+      ),
+    },
+  ],
+  "raiju-peek": [
+    "voltkit",
+    {
+      look: worn("voltkit-wa-no-kokoro"),
+      tweak: both(
+        reaching({ right: { turn: 40, out: 14, up: 3 } }),
+        leaning(10, 5),
+      ),
+    },
+  ],
+  "matcha-sit": [
+    "mossloth",
+    {
+      look: worn("mossloth-wa-no-kokoro"),
+      tweak: seated("mossloth", worn("mossloth-wa-no-kokoro")),
+    },
+  ],
+  "taekwondo-kick": [
+    "auralynx",
+    {
+      look: worn("auralynx-arirang"),
+      pose: {
+        legL: { r: 84, dx: -30, dy: -16 },
+        legR: { r: -16, dx: 6, dy: 2 },
+      },
+      mood: "determined",
+      tweak: both(
+        reaching({
+          left: { turn: 30, out: 6 },
+          right: { turn: 105, out: 14, up: 4 },
+        }),
+        leaning(14, -5),
+      ),
+    },
+  ],
+  // The free-for-all: one dives off the top, one climbs the side, one runs.
+  "luchador-dive": [
+    "coilemur",
+    {
+      look: worn("coilemur-alma-mexicana"),
+      pose: DIVE,
+      mood: "determined",
+      tweak: both(
+        reaching({
+          left: { turn: 125, out: 20, up: 6 },
+          right: { turn: 125, out: 20, up: 6 },
+        }),
+        leaning(-9, -4),
+      ),
+    },
+  ],
+  "shinobi-climb": [
+    "shadopus",
+    {
+      look: worn("shadopus-wa-no-kokoro"),
+      mood: "focus",
+      tweak: both(
+        reaching({
+          left: { turn: 45, out: 14, up: 5 },
+          right: { turn: 20 },
+        }),
+        leaning(-8, -5),
+      ),
+    },
+  ],
+  "bake-club-run": [
+    "pyranda",
+    {
+      look: worn("pyranda-neon-campus"),
+      pose: {
+        legL: { r: 20, dx: -14, dy: -2 },
+        legR: { r: -24, dx: 14, dy: -6 },
+      },
+      mood: "determined",
+      tweak: leaning(12, 5),
+    },
+  ],
+  // The Plaza: one sits in the sun, one looks round the side, one has the ball.
+  "malibu-sit": [
+    "tidefin",
+    {
+      look: worn("tidefin-stars-stripes"),
+      pose: { armL: 20, armR: -110 },
+      tweak: seated("tidefin", worn("tidefin-stars-stripes")),
+    },
+  ],
+  "chochin-peek": [
+    "duskveil",
+    {
+      look: worn("duskveil-wa-no-kokoro"),
+      tweak: both(
+        reaching({ left: { turn: 42, out: 15, up: 4 } }),
+        leaning(-9, -5),
+      ),
+    },
+  ],
+  "cuju-kick": [
+    "wombolder",
+    {
+      look: worn("wombolder-hua-yun"),
+      pose: {
+        legL: { r: 62, dx: -24, dy: -12 },
+        legR: { dx: 2 },
+      },
+      tweak: both(reaching({ right: { turn: 70, out: 12 } }), leaning(10, -5)),
+    },
+  ],
+  // The Shop: one perches on top, one holds on to the side, one hops for joy.
+  "oracle-perch": [
+    "mystowl",
+    {
+      look: worn("mystowl-goldmend"),
+      tweak: seated("mystowl", worn("mystowl-goldmend")),
+    },
+  ],
+  "thorn-hold": [
+    "pangrove",
+    {
+      look: worn("pangrove-evergrove"),
+      mood: "focus",
+      tweak: both(
+        reaching({ right: { turn: 44, out: 15, up: 5 } }),
+        leaning(7, 5),
+      ),
+    },
+  ],
+  "starlit-hop": [
+    "astrabun",
+    {
+      look: worn("astrabun-goldmend"),
+      pose: LEAP,
+      tweak: both(
+        reaching({
+          left: { turn: 20, out: 4 },
+          right: { turn: 20, out: 4 },
+        }),
+        leaning(-8, 3),
+      ),
+    },
+  ],
   "paletero-front": [
     "glacelle",
     {
@@ -356,11 +409,16 @@ export const GRIPS: Record<string, readonly Arm[]> = {
   "frostglaze-peek": ["armL"],
   "wayfarer-climb": ["armL", "armR"],
   "hammock-lean": ["armR"],
+  "cindrake-shield": ["armR"],
+  "kyudoka-peek": ["armL"],
+  "raiju-peek": ["armR"],
+  "shinobi-climb": ["armL"],
+  "chochin-peek": ["armL"],
+  "thorn-hold": ["armR"],
 };
 /** A pet, by its skin's id. */
 export const PETS: Record<string, string> = {
   quillpup: "pet-quillpup-cometking",
-  shellkin: "pet-shellkin-nebula",
   sproutling: "pet-sproutling-honeybee",
   dragonling: "pet-quillpup-dragonling",
   captain: "pet-shellkin-captain",

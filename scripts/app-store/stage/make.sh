@@ -35,6 +35,7 @@ mkdir -p "$cuts" "$fronts"
   cp "$here/../art/cragmuff.png" "$cuts/"
 }
 "$python" "$here/cutbox_test.py"
+"$python" "$here/sizes_test.py"
 for device in "${devices[@]}"; do
   mkdir -p "$out/$device"
   for shot in "${shots[@]}"; do

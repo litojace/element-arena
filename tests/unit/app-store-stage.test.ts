@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { SPIRE_FLOORS } from "../../packages/shared/src/spire";
+import { inThisBody } from "../../scripts/app-store/arms";
 import { armsAlone, leaning } from "../../scripts/app-store/stage/holds";
 import { GRIPS, PETS, POSED } from "../../scripts/app-store/stage/cast";
 import places from "../../scripts/app-store/stage/places.json";
@@ -12,6 +13,8 @@ import shots from "../../scripts/app-store/stage/shots.json";
 
 type Figure = {
   cut: string;
+  /** Only a boss brings its own: `size` and where they stand size the others. */
+  tall?: number;
   x: number;
   /** None for who is on the device's frame, `low` of it under the edge. */
   foot?: number;
@@ -21,7 +24,7 @@ type Figure = {
   low?: number;
   high?: number;
 };
-type Layout = { figures: Figure[]; device: { foot: number } };
+type Layout = { size: number; figures: Figure[]; device: { foot: number } };
 type Shot = Layout & {
   place: string;
   capture: string;
@@ -158,22 +161,53 @@ describe("the App Store pictures", () => {
   });
 
   // The owner, 1 Jan 2027, of two drawn mid-leap: "m đang cho 2 tướng này bay
-  // lơ lửng hả". Glacelle has a tail's tip where the others have feet.
-  it("stand everybody who has feet flat on the ground", () => {
+  // lơ lửng hả", then "đứng yên toàn bộ thì cũng chán": only who is clearly
+  // in action leaves the ground. Glacelle has a tail's tip where the others
+  // have feet.
+  it("keep everybody on the ground who is not running, kicking or leaping", () => {
+    const turned = (leg: unknown) =>
+      typeof leg === "number" ? leg : ((leg as { r?: number })?.r ?? 0);
     for (const { at, figures } of LAID)
-      for (const { cut, air = 0 } of figures) {
+      for (const { cut, air = 0, low = 0 } of figures) {
         const [id, act] = POSED[cut] ?? [];
         if (id === "glacelle") continue;
-        expect(air, `${at}: ${cut}'s lift`).toBe(0);
-        if (!act) continue;
-        expect(act.air ?? 0, `${cut}'s lift in its cut-out`).toBe(0);
-        expect(act.rot ?? 0, `${cut}'s body`).toBe(0);
-        for (const leg of [act.pose?.legL, act.pose?.legR])
-          expect(
-            typeof leg === "number" ? leg : (leg?.r ?? 0),
-            `${cut}'s foot turned off the floor`,
-          ).toBe(0);
+        const legs = [act?.pose?.legL, act?.pose?.legR].map(turned);
+        if (legs.some((r) => Math.abs(r) >= 20)) continue;
+        expect(Math.max(air, -low), `${at}: ${cut}'s lift`).toBe(0);
+        expect(act?.air ?? 0, `${cut}'s lift in its cut-out`).toBe(0);
+        expect(act?.rot ?? 0, `${cut}'s body`).toBe(0);
+        expect(legs, `${cut}'s feet turned off the floor`).toEqual([0, 0]);
       }
+  });
+
+  // The owner, 1 Jan 2027: "đo tỉ lệ body từng nhân vật trong ảnh hợp lý theo
+  // perspective theo vị trí trong khung hình".
+  it("have one size a picture: only a boss brings its own", () => {
+    for (const { at, size, figures } of LAID) {
+      expect(size, at).toBeGreaterThan(0);
+      for (const { cut, tall } of figures)
+        expect(tall !== undefined, `${at}: ${cut}`).toBe(BOSSES.includes(cut));
+    }
+  });
+
+  // The owner, 1 Jan 2027: "với lại cho quay mặt lại front nha".
+  it("show everybody from the front", () => {
+    for (const [cut, [, act]] of Object.entries(POSED))
+      expect(act.dir ?? "down", cut).toBe("down");
+  });
+
+  it("draw nobody who is in no picture", () => {
+    const shown = new Set(LAID.flatMap((l) => l.figures).map((f) => f.cut));
+    expect(
+      [...Object.keys(POSED), ...Object.keys(PETS)].filter(
+        (cut) => !shown.has(cut),
+      ),
+    ).toEqual([]);
+  });
+
+  // Mystowl's Mythical sews its cloak in one piece: opening it threw.
+  it("leave a cloak as it is drawn while no wing is lifted", () => {
+    expect(inThisBody("mystowl", {}, "down").tweaks).toEqual([]);
   });
 
   it("stand nobody's feet off the picture", () => {

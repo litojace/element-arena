@@ -1,5 +1,6 @@
 {
   "raid": {
+    "size": 0.66,
     "place": "arena",
     "capture": "1-raid.png",
     "headline": "Squad up.\nBoss down.",
@@ -22,28 +23,27 @@
         "tall": 2.35
       },
       {
-        "cut": "cindrake-ready",
-        "x": 0.07,
-        "foot": 0.87,
-        "tall": 0.86
+        "cut": "cindrake-shield",
+        "x": 0.18,
+        "hold": "behind",
+        "high": 0.03,
+        "foot": 0.9
       },
       {
-        "cut": "tidefin-point",
-        "x": 0.2,
-        "foot": 0.962,
-        "tall": 0.68
+        "cut": "tidefin-leap",
+        "x": 0.069,
+        "foot": 0.955,
+        "air": 0.15
       },
       {
         "cut": "lumoth-cheer",
-        "x": 0.925,
-        "foot": 0.962,
-        "tall": 0.66
+        "x": 0.93,
+        "foot": 0.962
       },
       {
         "cut": "mystowl-salute",
         "x": 0.79,
         "foot": 0.962,
-        "tall": 0.68,
         "flip": true
       }
     ],
@@ -55,6 +55,7 @@
     "air": "embers",
     "on": {
       "ipad-13": {
+        "size": 0.44,
         "words": {
           "x": 0.045,
           "top": 0.04,
@@ -62,9 +63,9 @@
           "align": "left"
         },
         "device": {
-          "x": 0.44,
-          "foot": 0.905,
-          "wide": 0.6
+          "x": 0.485,
+          "foot": 0.915,
+          "wide": 0.55
         },
         "figures": [
           {
@@ -74,28 +75,27 @@
             "tall": 2.05
           },
           {
-            "cut": "cindrake-ready",
-            "x": 0.075,
-            "foot": 0.87,
-            "tall": 0.68
+            "cut": "cindrake-shield",
+            "x": 0.18,
+            "hold": "behind",
+            "high": 0.03,
+            "foot": 0.9
           },
           {
-            "cut": "tidefin-point",
-            "x": 0.235,
-            "foot": 0.965,
-            "tall": 0.6
+            "cut": "tidefin-leap",
+            "x": 0.07,
+            "foot": 0.96,
+            "air": 0.16
           },
           {
             "cut": "lumoth-cheer",
-            "x": 0.912,
-            "foot": 0.962,
-            "tall": 0.54
+            "x": 0.93,
+            "foot": 0.965
           },
           {
             "cut": "mystowl-salute",
-            "x": 0.785,
+            "x": 0.79,
             "foot": 0.965,
-            "tall": 0.56,
             "flip": true
           }
         ],
@@ -108,90 +108,87 @@
     }
   },
   "story": {
+    "size": 0.72,
     "place": "vale",
     "capture": "2-story.png",
-    "headline": "The world's off-key.",
+    "headline": "The world's\noff-key.",
     "words": {
-      "x": 0.5,
-      "top": 0.055,
-      "tall": 0.15,
-      "align": "center"
+      "x": 0.045,
+      "top": 0.05,
+      "tall": 0.14,
+      "align": "left"
     },
     "device": {
-      "x": 0.5,
-      "foot": 0.91,
+      "x": 0.6,
+      "foot": 0.93,
       "wide": 0.54
     },
     "figures": [
       {
-        "cut": "pyranda-listen",
-        "x": 0.2,
-        "foot": 0.962,
-        "tall": 0.64
-      },
-      {
-        "cut": "pangrove-wave",
-        "x": 0.065,
-        "foot": 0.87,
-        "tall": 0.7
+        "cut": "pyranda-ear",
+        "x": 0.27,
+        "foot": 0.965
       },
       {
         "cut": "terradon-chill",
-        "x": 0.815,
-        "foot": 0.962,
-        "tall": 0.72
+        "x": 0.1,
+        "foot": 0.93
+      },
+      {
+        "cut": "pangrove-sit",
+        "x": 0.64,
+        "hold": "sits",
+        "low": 0.03
       },
       {
         "cut": "wombolder-shrug",
-        "x": 0.925,
-        "foot": 0.87,
-        "tall": 0.74
+        "x": 0.928,
+        "foot": 0.962
       }
     ],
     "air": "pollen",
     "on": {
       "ipad-13": {
+        "size": 0.46,
         "words": {
-          "x": 0.5,
-          "top": 0.05,
-          "tall": 0.115,
-          "align": "center"
+          "x": 0.045,
+          "top": 0.045,
+          "tall": 0.1,
+          "align": "left"
         },
         "device": {
           "x": 0.5,
-          "foot": 0.905,
-          "wide": 0.63
+          "foot": 0.925,
+          "wide": 0.55
         },
         "figures": [
           {
-            "cut": "pyranda-listen",
-            "x": 0.15,
-            "foot": 0.98,
-            "tall": 0.32
+            "cut": "pyranda-ear",
+            "x": 0.16,
+            "foot": 0.965
           },
           {
-            "cut": "pangrove-wave",
-            "x": 0.066,
-            "foot": 0.87,
-            "tall": 0.45
+            "cut": "pangrove-sit",
+            "x": 0.64,
+            "hold": "sits",
+            "low": 0.03
           },
           {
             "cut": "terradon-chill",
-            "x": 0.845,
-            "foot": 0.98,
-            "tall": 0.4
+            "x": 0.838,
+            "foot": 0.965
           },
           {
             "cut": "wombolder-shrug",
-            "x": 0.924,
-            "foot": 0.87,
-            "tall": 0.48
+            "x": 0.945,
+            "foot": 0.85
           }
         ]
       }
     }
   },
   "duel": {
+    "size": 0.73,
     "place": "roof",
     "capture": "3-duel.png",
     "headline": "1v1 me, bestie",
@@ -210,13 +207,11 @@
       {
         "cut": "hellforge-shove",
         "x": 0.148,
-        "foot": 0.962,
-        "tall": 0.72
+        "foot": 0.962
       },
       {
         "cut": "frostglaze-peek",
         "x": 0.836,
-        "tall": 0.72,
         "hold": "behind",
         "high": 0.13,
         "foot": 0.9
@@ -225,36 +220,37 @@
     "air": "fire-and-ice",
     "on": {
       "ipad-13": {
+        "size": 0.57,
         "words": {
           "x": 0.5,
-          "top": 0.05,
-          "tall": 0.12,
+          "top": 0.04,
+          "tall": 0.115,
           "align": "center"
         },
         "device": {
-          "x": 0.45,
-          "foot": 0.905,
-          "wide": 0.61
+          "x": 0.5,
+          "foot": 0.925,
+          "wide": 0.55
         },
         "figures": [
           {
-            "cut": "hellforge-hammer",
-            "x": 0.149,
-            "foot": 0.965,
-            "tall": 0.6
+            "cut": "hellforge-shove",
+            "x": 0.15,
+            "foot": 0.965
           },
           {
-            "cut": "frostglaze-giggle",
-            "x": 0.848,
-            "foot": 0.95,
-            "tall": 0.58,
-            "air": 0.05
+            "cut": "frostglaze-peek",
+            "x": 0.838,
+            "hold": "behind",
+            "high": 0.16,
+            "foot": 0.9
           }
         ]
       }
     }
   },
   "roster": {
+    "size": 0.68,
     "place": "ship",
     "capture": "4-roster.png",
     "headline": "18 fighters.\n9 elements.",
@@ -274,123 +270,106 @@
         "cut": "r-halcyra",
         "x": 0.04,
         "foot": 0.779,
-        "tall": 0.65,
         "on": 0.86
       },
       {
         "cut": "r-mossloth",
         "x": 0.106,
         "foot": 0.779,
-        "tall": 0.65,
         "on": 0.86
       },
       {
         "cut": "r-terradon",
         "x": 0.172,
         "foot": 0.779,
-        "tall": 0.65,
         "on": 0.86
       },
       {
         "cut": "r-shadopus",
         "x": 0.238,
         "foot": 0.779,
-        "tall": 0.65,
         "on": 0.86
       },
       {
         "cut": "r-sunbara",
         "x": 0.304,
         "foot": 0.779,
-        "tall": 0.65,
         "on": 0.86
       },
       {
         "cut": "r-auralynx",
         "x": 0.545,
-        "foot": 0.735,
-        "tall": 0.66,
-        "on": "device"
+        "hold": "sits",
+        "low": 0.03
       },
       {
         "cut": "r-duskveil",
         "x": 0.645,
-        "foot": 0.735,
-        "tall": 0.66,
-        "on": "device"
+        "hold": "sits",
+        "low": 0.03
       },
       {
         "cut": "r-lumoth",
         "x": 0.745,
-        "foot": 0.735,
-        "tall": 0.66,
-        "on": "device"
+        "hold": "sits",
+        "low": 0.03
       },
       {
         "cut": "r-tidefin",
-        "x": 0.065,
-        "foot": 0.965,
-        "tall": 0.61
+        "x": 0.057,
+        "foot": 0.965
       },
       {
         "cut": "r-pangrove",
         "x": 0.154,
-        "foot": 0.965,
-        "tall": 0.61
+        "foot": 0.965
       },
       {
         "cut": "r-cindrake",
         "x": 0.253,
-        "foot": 0.965,
-        "tall": 0.61
+        "foot": 0.965
       },
       {
         "cut": "r-coilemur",
         "x": 0.352,
-        "foot": 0.965,
-        "tall": 0.61
+        "foot": 0.965
       },
       {
         "cut": "r-pyranda",
         "x": 0.451,
-        "foot": 0.965,
-        "tall": 0.61
+        "foot": 0.965
       },
       {
         "cut": "r-voltkit",
         "x": 0.549,
-        "foot": 0.965,
-        "tall": 0.61
+        "foot": 0.965
       },
       {
         "cut": "r-astrabun",
         "x": 0.648,
-        "foot": 0.965,
-        "tall": 0.61
+        "foot": 0.965
       },
       {
         "cut": "r-wombolder",
         "x": 0.747,
-        "foot": 0.965,
-        "tall": 0.61
+        "foot": 0.965
       },
       {
         "cut": "r-mystowl",
         "x": 0.846,
-        "foot": 0.965,
-        "tall": 0.61
+        "foot": 0.965
       },
       {
         "cut": "r-glacelle",
         "x": 0.945,
         "foot": 0.965,
-        "tall": 0.61,
         "air": 0.04
       }
     ],
     "air": "gold-dust",
     "on": {
       "ipad-13": {
+        "size": 0.56,
         "words": {
           "x": 0.5,
           "top": 0.03,
@@ -407,115 +386,97 @@
             "cut": "r-halcyra",
             "x": 0.045,
             "foot": 0.769,
-            "tall": 0.62,
             "on": 0.86
           },
           {
             "cut": "r-mossloth",
             "x": 0.125,
             "foot": 0.769,
-            "tall": 0.62,
             "on": 0.86
           },
           {
             "cut": "r-terradon",
             "x": 0.205,
             "foot": 0.769,
-            "tall": 0.62,
             "on": 0.86
           },
           {
             "cut": "r-shadopus",
             "x": 0.82,
-            "foot": 0.765,
-            "tall": 0.6
+            "foot": 0.765
           },
           {
             "cut": "r-sunbara",
             "x": 0.925,
-            "foot": 0.765,
-            "tall": 0.6
+            "foot": 0.765
           },
           {
             "cut": "r-auralynx",
             "x": 0.38,
-            "foot": 0.76,
-            "tall": 0.6,
-            "on": "device"
+            "hold": "sits",
+            "low": 0.03
           },
           {
             "cut": "r-duskveil",
             "x": 0.5,
-            "foot": 0.76,
-            "tall": 0.6,
-            "on": "device"
+            "hold": "sits",
+            "low": 0.03
           },
           {
             "cut": "r-lumoth",
             "x": 0.62,
-            "foot": 0.76,
-            "tall": 0.6,
-            "on": "device"
+            "hold": "sits",
+            "low": 0.03
           },
           {
             "cut": "r-tidefin",
             "x": 0.082,
-            "foot": 0.965,
-            "tall": 0.48
+            "foot": 0.965
           },
           {
             "cut": "r-pangrove",
             "x": 0.189,
-            "foot": 0.965,
-            "tall": 0.48
+            "foot": 0.965
           },
           {
             "cut": "r-cindrake",
             "x": 0.271,
-            "foot": 0.965,
-            "tall": 0.48
+            "foot": 0.965
           },
           {
             "cut": "r-coilemur",
             "x": 0.365,
-            "foot": 0.965,
-            "tall": 0.48
+            "foot": 0.965
           },
           {
             "cut": "r-pyranda",
             "x": 0.46,
-            "foot": 0.965,
-            "tall": 0.48
+            "foot": 0.965
           },
           {
             "cut": "r-voltkit",
             "x": 0.554,
-            "foot": 0.965,
-            "tall": 0.48
+            "foot": 0.965
           },
           {
             "cut": "r-astrabun",
             "x": 0.649,
-            "foot": 0.965,
-            "tall": 0.48
+            "foot": 0.965
           },
           {
             "cut": "r-wombolder",
             "x": 0.743,
-            "foot": 0.965,
-            "tall": 0.48
+            "foot": 0.965
           },
           {
             "cut": "r-mystowl",
             "x": 0.838,
-            "foot": 0.965,
-            "tall": 0.48
+            "foot": 0.965
           },
           {
             "cut": "r-glacelle",
             "x": 0.932,
             "foot": 0.965,
-            "tall": 0.48,
             "air": 0.04
           }
         ]
@@ -523,178 +484,181 @@
     }
   },
   "teams": {
+    "size": 0.5,
     "place": "dojo",
     "capture": "5-teams.png",
-    "headline": "Bring your duo",
+    "headline": "Bring\nyour duo",
     "words": {
-      "x": 0.5,
-      "top": 0.055,
-      "tall": 0.16,
-      "align": "center"
+      "x": 0.045,
+      "top": 0.05,
+      "tall": 0.14,
+      "align": "left"
     },
     "device": {
-      "x": 0.5,
-      "foot": 0.91,
-      "wide": 0.54
+      "x": 0.55,
+      "foot": 0.93,
+      "wide": 0.52
     },
     "figures": [
       {
-        "cut": "kyudoka",
-        "x": 0.085,
-        "foot": 0.87,
-        "tall": 0.68
+        "cut": "raiju-peek",
+        "x": 0.245,
+        "hold": "behind",
+        "high": 0.03,
+        "foot": 0.9
       },
       {
-        "cut": "matcha-sensei",
-        "x": 0.215,
-        "foot": 0.962,
-        "tall": 0.54
+        "cut": "kyudoka-peek",
+        "x": 0.858,
+        "hold": "behind",
+        "high": 0.03,
+        "foot": 0.9
       },
       {
-        "cut": "raiju",
-        "x": 0.899,
-        "foot": 0.87,
-        "tall": 0.66,
-        "flip": true
+        "cut": "matcha-sit",
+        "x": 0.53,
+        "hold": "sits",
+        "low": 0.03
       },
       {
-        "cut": "taekwondo",
-        "x": 0.8,
-        "foot": 0.962,
-        "tall": 0.52
+        "cut": "taekwondo-kick",
+        "x": 0.71,
+        "hold": "sits",
+        "low": -0.06
       }
     ],
     "air": "petals",
     "on": {
       "ipad-13": {
+        "size": 0.55,
         "words": {
-          "x": 0.5,
-          "top": 0.05,
-          "tall": 0.12,
-          "align": "center"
+          "x": 0.045,
+          "top": 0.045,
+          "tall": 0.1,
+          "align": "left"
         },
         "device": {
-          "x": 0.45,
-          "foot": 0.905,
-          "wide": 0.61
+          "x": 0.5,
+          "foot": 0.925,
+          "wide": 0.55
         },
         "figures": [
           {
-            "cut": "kyudoka",
-            "x": 0.077,
-            "foot": 0.83,
-            "tall": 0.48
+            "cut": "raiju-peek",
+            "x": 0.16,
+            "hold": "behind",
+            "high": 0.035,
+            "foot": 0.9
           },
           {
-            "cut": "matcha-sensei",
-            "x": 0.215,
-            "foot": 0.965,
-            "tall": 0.441
+            "cut": "kyudoka-peek",
+            "x": 0.85,
+            "hold": "behind",
+            "high": 0.035,
+            "foot": 0.9
           },
           {
-            "cut": "raiju",
-            "x": 0.921,
-            "foot": 0.785,
-            "tall": 0.465,
-            "flip": true
+            "cut": "matcha-sit",
+            "x": 0.5,
+            "hold": "sits",
+            "low": 0.03
           },
           {
-            "cut": "taekwondo",
-            "x": 0.828,
-            "foot": 0.965,
-            "tall": 0.425
+            "cut": "taekwondo-kick",
+            "x": 0.69,
+            "hold": "sits",
+            "low": -0.1
           }
         ]
       }
     }
   },
   "ffa": {
+    "size": 0.76,
     "place": "kitchen",
     "capture": "6-ffa.png",
-    "headline": "Everyone vs. everyone",
+    "headline": "Everyone\nvs. everyone",
     "words": {
-      "x": 0.5,
-      "top": 0.055,
-      "tall": 0.15,
-      "align": "center"
+      "x": 0.045,
+      "top": 0.05,
+      "tall": 0.13,
+      "align": "left"
     },
     "device": {
-      "x": 0.5,
-      "foot": 0.91,
-      "wide": 0.54
+      "x": 0.6,
+      "foot": 0.93,
+      "wide": 0.52
     },
     "figures": [
       {
-        "cut": "bake-club",
-        "x": 0.19,
-        "foot": 0.962,
-        "tall": 0.84,
-        "flip": true
+        "cut": "luchador-dive",
+        "x": 0.62,
+        "hold": "sits",
+        "low": -0.09
+      },
+      {
+        "cut": "shinobi-climb",
+        "x": 0.912,
+        "hold": "behind",
+        "high": 0.03,
+        "foot": 0.9
+      },
+      {
+        "cut": "bake-club-run",
+        "x": 0.245,
+        "foot": 0.962
       },
       {
         "cut": "panadero",
-        "x": 0.066,
-        "foot": 0.87,
-        "tall": 0.9
-      },
-      {
-        "cut": "shinobi",
-        "x": 0.805,
-        "foot": 0.962,
-        "tall": 0.64
-      },
-      {
-        "cut": "luchador",
-        "x": 0.923,
-        "foot": 0.87,
-        "tall": 0.85
+        "x": 0.085,
+        "foot": 0.93
       }
     ],
     "air": "confetti",
     "on": {
       "ipad-13": {
+        "size": 0.55,
         "words": {
-          "x": 0.5,
-          "top": 0.05,
+          "x": 0.045,
+          "top": 0.045,
           "tall": 0.1,
-          "align": "center"
+          "align": "left"
         },
         "device": {
-          "x": 0.45,
-          "foot": 0.905,
-          "wide": 0.61
+          "x": 0.5,
+          "foot": 0.935,
+          "wide": 0.53
         },
         "figures": [
           {
-            "cut": "bake-club",
-            "x": 0.215,
-            "foot": 0.965,
-            "tall": 0.718,
-            "flip": true
+            "cut": "luchador-dive",
+            "x": 0.64,
+            "hold": "sits",
+            "low": -0.1
+          },
+          {
+            "cut": "shinobi-climb",
+            "x": 0.835,
+            "hold": "behind",
+            "high": 0.02,
+            "foot": 0.9
+          },
+          {
+            "cut": "bake-club-run",
+            "x": 0.17,
+            "foot": 0.97
           },
           {
             "cut": "panadero",
-            "x": 0.071,
-            "foot": 0.885,
-            "tall": 0.664
-          },
-          {
-            "cut": "shinobi",
-            "x": 0.828,
-            "foot": 0.965,
-            "tall": 0.547
-          },
-          {
-            "cut": "luchador",
-            "x": 0.936,
-            "foot": 0.825,
-            "tall": 0.627
+            "x": 0.052,
+            "foot": 0.85
           }
         ]
       }
     }
   },
   "spire": {
+    "size": 0.74,
     "place": "spire",
     "capture": "7-spire.png",
     "headline": "Climb\n70 floors",
@@ -713,20 +677,17 @@
       {
         "cut": "yoroi-brace",
         "x": 0.285,
-        "foot": 0.965,
-        "tall": 0.85
+        "foot": 0.965
       },
       {
         "cut": "wayfarer-climb",
         "x": 0.497,
-        "tall": 0.76,
         "hold": "behind",
         "low": 0.25
       },
       {
         "cut": "deck-hand-sit",
         "x": 0.735,
-        "tall": 0.65,
         "hold": "sits",
         "low": 0.03
       }
@@ -734,37 +695,42 @@
     "air": "pollen",
     "on": {
       "ipad-13": {
+        "size": 0.62,
         "words": {
-          "x": 0.5,
-          "top": 0.05,
-          "tall": 0.12,
-          "align": "center"
+          "x": 0.045,
+          "top": 0.045,
+          "tall": 0.1,
+          "align": "left"
         },
         "device": {
-          "x": 0.415,
-          "foot": 0.905,
-          "wide": 0.65
+          "x": 0.5,
+          "foot": 0.925,
+          "wide": 0.55
         },
         "figures": [
           {
-            "cut": "deck-hand",
-            "x": 0.12,
-            "foot": 0.962,
-            "tall": 0.72,
-            "flip": true
+            "cut": "deck-hand-sit",
+            "x": 0.5,
+            "hold": "sits",
+            "low": 0.03
           },
           {
-            "cut": "yoroi-musha",
-            "x": 0.87,
-            "foot": 0.962,
-            "tall": 0.74
+            "cut": "wayfarer-climb",
+            "x": 0.67,
+            "hold": "behind",
+            "low": 0.27
+          },
+          {
+            "cut": "yoroi-brace",
+            "x": 0.145,
+            "foot": 0.965
           }
-        ],
-        "headline": "Climb 70 floors"
+        ]
       }
     }
   },
   "plaza": {
+    "size": 0.95,
     "place": "plaza",
     "capture": "8-plaza.png",
     "headline": "The Plaza\nis the vibe",
@@ -775,166 +741,166 @@
       "align": "left"
     },
     "device": {
-      "x": 0.5,
-      "foot": 0.91,
-      "wide": 0.54
+      "x": 0.53,
+      "foot": 0.93,
+      "wide": 0.52
     },
     "figures": [
       {
-        "cut": "malibu-surfer",
-        "x": 0.185,
-        "foot": 0.962,
-        "tall": 0.85,
-        "flip": true
+        "cut": "malibu-sit",
+        "x": 0.64,
+        "hold": "sits",
+        "low": 0.03
+      },
+      {
+        "cut": "chochin-peek",
+        "x": 0.832,
+        "hold": "behind",
+        "high": 0.1,
+        "foot": 0.9
+      },
+      {
+        "cut": "cuju-kick",
+        "x": 0.2,
+        "foot": 0.962
       },
       {
         "cut": "monarca",
-        "x": 0.075,
-        "foot": 0.87,
-        "tall": 1.1
-      },
-      {
-        "cut": "cuju",
-        "x": 0.815,
-        "foot": 0.962,
-        "tall": 0.85
-      },
-      {
-        "cut": "chochin-obake",
-        "x": 0.931,
-        "foot": 0.87,
-        "tall": 1.1
+        "x": 0.07,
+        "foot": 0.9
       }
     ],
     "air": "petals",
     "on": {
       "ipad-13": {
+        "size": 0.74,
         "words": {
-          "x": 0.5,
-          "top": 0.035,
-          "tall": 0.082,
-          "align": "center"
+          "x": 0.045,
+          "top": 0.045,
+          "tall": 0.1,
+          "align": "left"
         },
         "device": {
-          "x": 0.435,
-          "foot": 0.9,
-          "wide": 0.66
+          "x": 0.5,
+          "foot": 0.925,
+          "wide": 0.55
         },
         "figures": [
           {
-            "cut": "malibu-surfer",
-            "x": 0.215,
-            "foot": 0.965,
-            "tall": 0.686,
-            "flip": true
+            "cut": "malibu-sit",
+            "x": 0.64,
+            "hold": "sits",
+            "low": 0.03
+          },
+          {
+            "cut": "chochin-peek",
+            "x": 0.84,
+            "hold": "behind",
+            "high": 0.1,
+            "foot": 0.9
+          },
+          {
+            "cut": "cuju-kick",
+            "x": 0.165,
+            "foot": 0.97
           },
           {
             "cut": "monarca",
-            "x": 0.06,
-            "foot": 0.85,
-            "tall": 0.767
-          },
-          {
-            "cut": "cuju",
-            "x": 0.828,
-            "foot": 0.965,
-            "tall": 0.686
-          },
-          {
-            "cut": "chochin-obake",
-            "x": 0.938,
-            "foot": 0.85,
-            "tall": 0.767
+            "x": 0.057,
+            "foot": 0.86
           }
         ]
       }
     }
   },
   "shop": {
+    "size": 0.52,
     "place": "space",
     "capture": "9-shop.png",
-    "headline": "Fits for days",
+    "headline": "Fits\nfor days",
     "words": {
-      "x": 0.5,
-      "top": 0.055,
-      "tall": 0.16,
-      "align": "center"
+      "x": 0.045,
+      "top": 0.05,
+      "tall": 0.14,
+      "align": "left"
     },
     "device": {
-      "x": 0.5,
-      "foot": 0.91,
-      "wide": 0.54
+      "x": 0.56,
+      "foot": 0.93,
+      "wide": 0.52
     },
     "figures": [
       {
-        "cut": "thorn-warden",
-        "x": 0.096,
-        "foot": 0.865,
-        "tall": 0.55
+        "cut": "oracle-perch",
+        "x": 0.66,
+        "hold": "sits",
+        "low": 0.03
       },
       {
-        "cut": "starlit-relic",
-        "x": 0.2,
-        "foot": 0.962,
-        "tall": 0.42
+        "cut": "thorn-hold",
+        "x": 0.262,
+        "hold": "behind",
+        "high": 0.02,
+        "foot": 0.9
       },
       {
-        "cut": "oracle-porcelain",
-        "x": 0.806,
+        "cut": "starlit-hop",
+        "x": 0.103,
         "foot": 0.962,
-        "tall": 0.44
+        "air": 0.12
       },
       {
         "cut": "nightfeather",
-        "x": 0.907,
-        "foot": 0.87,
-        "tall": 0.56
+        "x": 0.899,
+        "foot": 0.965
       }
     ],
     "air": "gold-dust",
     "on": {
       "ipad-13": {
+        "size": 0.47,
         "words": {
-          "x": 0.5,
-          "top": 0.05,
-          "tall": 0.12,
-          "align": "center"
+          "x": 0.045,
+          "top": 0.045,
+          "tall": 0.1,
+          "align": "left"
         },
         "device": {
-          "x": 0.45,
-          "foot": 0.905,
-          "wide": 0.61
+          "x": 0.5,
+          "foot": 0.925,
+          "wide": 0.55
         },
         "figures": [
           {
-            "cut": "thorn-warden",
-            "x": 0.093,
-            "foot": 0.8,
-            "tall": 0.46
+            "cut": "oracle-perch",
+            "x": 0.69,
+            "hold": "sits",
+            "low": 0.03
           },
           {
-            "cut": "starlit-relic",
-            "x": 0.14,
-            "foot": 0.965,
-            "tall": 0.35
+            "cut": "thorn-hold",
+            "x": 0.165,
+            "hold": "behind",
+            "high": 0.03,
+            "foot": 0.9
           },
           {
-            "cut": "oracle-porcelain",
-            "x": 0.832,
-            "foot": 0.965,
-            "tall": 0.34
+            "cut": "starlit-hop",
+            "x": 0.485,
+            "hold": "sits",
+            "low": -0.1
           },
           {
             "cut": "nightfeather",
-            "x": 0.919,
-            "foot": 0.785,
-            "tall": 0.44
+            "x": 0.871,
+            "foot": 0.965
           }
         ]
       }
     }
   },
   "pets": {
+    "size": 0.64,
     "place": "beach",
     "capture": "10-pets.png",
     "headline": "Pets that\ntag along",
@@ -953,98 +919,89 @@
       {
         "cut": "hammock-lean",
         "x": 0.461,
-        "tall": 0.56,
         "hold": "behind",
         "low": 0.215
       },
       {
         "cut": "quillpup",
-        "x": 0.66,
-        "tall": 0.3,
+        "x": 0.62,
         "hold": "sits",
         "low": 0.03
       },
       {
         "cut": "sproutling",
-        "x": 0.765,
-        "tall": 0.28,
+        "x": 0.755,
         "hold": "sits",
         "low": 0.03
       },
       {
         "cut": "dragonling",
-        "x": 0.1,
-        "foot": 0.965,
-        "tall": 0.32
+        "x": 0.09,
+        "foot": 0.965
       },
       {
         "cut": "captain",
-        "x": 0.24,
-        "foot": 0.965,
-        "tall": 0.28
+        "x": 0.235,
+        "foot": 0.965
       },
       {
         "cut": "paletero-front",
         "x": 0.915,
         "foot": 0.955,
-        "tall": 0.58,
         "air": 0.07
       }
     ],
     "air": "bubbles",
     "on": {
       "ipad-13": {
+        "size": 0.46,
         "words": {
-          "x": 0.5,
-          "top": 0.05,
-          "tall": 0.11,
-          "align": "center"
+          "x": 0.045,
+          "top": 0.045,
+          "tall": 0.092,
+          "align": "left"
         },
         "device": {
           "x": 0.5,
-          "foot": 0.905,
-          "wide": 0.66
+          "foot": 0.925,
+          "wide": 0.55
         },
         "figures": [
           {
-            "cut": "hammock-pirate",
-            "x": 0.118,
-            "foot": 0.87,
-            "tall": 0.62
-          },
-          {
-            "cut": "sproutling",
-            "x": 0.098,
-            "foot": 0.98,
-            "tall": 0.28
-          },
-          {
-            "cut": "dragonling",
-            "x": 0.2,
-            "foot": 0.98,
-            "tall": 0.25
-          },
-          {
-            "cut": "paletero",
-            "x": 0.917,
-            "foot": 0.85,
-            "tall": 0.5,
-            "air": 0.1
+            "cut": "hammock-lean",
+            "x": 0.435,
+            "hold": "behind",
+            "low": 0.215
           },
           {
             "cut": "quillpup",
-            "x": 0.927,
-            "foot": 0.98,
-            "tall": 0.25
+            "x": 0.57,
+            "hold": "sits",
+            "low": 0.03
+          },
+          {
+            "cut": "sproutling",
+            "x": 0.69,
+            "hold": "sits",
+            "low": 0.03
+          },
+          {
+            "cut": "dragonling",
+            "x": 0.081,
+            "foot": 0.925
           },
           {
             "cut": "captain",
-            "x": 0.662,
-            "foot": 0.98,
-            "tall": 0.23
+            "x": 0.17,
+            "foot": 0.975
+          },
+          {
+            "cut": "paletero-front",
+            "x": 0.9,
+            "foot": 0.96,
+            "air": 0.07
           }
-        ],
-        "headline": "Pets that tag along"
+        ]
       }
     }
   }
