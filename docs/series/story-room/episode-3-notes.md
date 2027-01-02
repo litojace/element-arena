@@ -373,3 +373,19 @@ The whole clip at 3 pictures a second; the door (6.27 to 7.43) and the rise in 1
 **Scene 1:** shot 4's arms are smooth now. The three musts above still stand, looked at again in this version: the tip cut and the wire off it in pictures 3 to 6, the tip cut again in 38 to 48, the look along the wall in 5.
 
 **Measured:** in 9 and 11 the door's lintel, lamp and button keep still (under 0.4 px of 540 from picture to picture). `tremble.py` names 18 places; the ones at the door are the box and the rain, the others the figures and flames. `one_picture.py`: single specks only, no thing that flashes up; it did not see the arms, so pose changes still need the eye.
+
+## Scenes 1 and 2, mended (`9e65374b3b`), January 2, 2027 (UTC)
+
+Looked at: every shot that changed, picture by picture where a pose, the door or the flame changes; the unchanged shots are the same to the pixel as in `71e43b304`.
+
+**All eight musts are gone:** the tail's tip whole and the wire on it (pictures 0 to 23); the look to the black doorway; Pyranda on its feet while Voltkit passes; Voltkit outside the leaf, walking it shut; Mossloth behind glass and sill until the panes have slid; the flame clear of Voltkit's nose; the arms in sight all the way in 7 and 11.
+
+**Three musts left.** The first two came with the mends; the third stood in the version before too, and we had missed it.
+
+1. **Scene 2, 6.23 (186 to 187): Pyranda is up in one picture.** Seated to us, then standing in profile. The rise takes five or six pictures, as in 11, and the turn comes after it.
+2. **Scene 2, 13.70 (410 to 411): Mossloth is over the sill in one picture.** Cut off by the sill, then whole in front of it. One foot over, then the other, the sill between them, as slow as it likes.
+3. **The bag of chestnuts stands on one corner** (shots 5 to 8, plainest in 5): its bottom slopes, the right corner is off the floor with the shadow under it, and nothing holds it. Flat on its bottom, or leaning on the door frame.
+
+**Could:** in 5 the door's handle shows right behind Pyranda's hat and reads as part of it; a little to the side. In 7 the tail's flame passes over Voltkit's coat (200 to 203); a little lower or farther off.
+
+Shot 1 is filmed once more (what is caught goes behind the tail): judged then.
