@@ -115,13 +115,16 @@ def wall(name, line, tall, thick=0.17, size=0.15, seed=1):
     return s.mesh()
 
 
-def field_gate(wide, tall=0.46, seed=1):
-    """A five-barred gate, shut, hung on one of its two posts."""
+def field_gate(wide, tall=0.46, seed=1, posts=True, leaf=True):
+    """A five-barred gate, shut, hung on the left one of its two posts; or only
+    its posts, or only its leaf, to stand it open."""
     s = Shape("field-gate", seed)
     h = wide / 2
-    for sx in (-1, 1):
+    for sx in (-1, 1) if posts else ():
         s.use(wood()).tube([(sx * h, 0, -0.1), (sx * h, 0, tall + 0.13)], [0.058, 0.050], 10)
         s.lathe([(0.050, 0), (0.004, 0.05)], 10, (sx * h, 0, tall + 0.13))
+    if not leaf:
+        return s.mesh()
     for i in range(5):
         z = 0.08 + i * (tall - 0.10) / 4
         s.use(wood(1)).box((0, -0.01, z + s.rnd.uniform(-0.004, 0.004)), (wide - 0.13, 0.026, 0.046), 0.007)

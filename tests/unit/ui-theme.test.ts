@@ -130,11 +130,16 @@ describe("the look as shipped", () => {
         // comics ("có làm chuyển động thật thay vì hình tĩnh được ko?",
         // 1 Jan 2027, docs/story-scenery.md): a wave that stands goes on
         // while its page is read; one still drawing with Reduce motion.
-        // The sixth and seventh, from the same ask: the rain over Coilworks
+        // A sixth, by the owner's ask for a fire that burns ("lửa ko có
+        // animation thích hợp", 1 Jan 2027, docs/story-introduction.md): the
+        // light a comic's hearth throws, as long as its panel shows; steady
+        // with Reduce motion.
+        // The seventh and eighth, from the fifth's ask: the rain over Coilworks
         // and the Sky Terrace's great fires.
         const loops = [
           "welcome-deck.css",
           "lobby-dens.css",
+          "story-scenery.css",
           "story-trail.css",
           "story-loops.css",
           "story-rain.css",

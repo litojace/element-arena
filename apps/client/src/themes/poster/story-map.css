@@ -39,14 +39,40 @@
   margin: 0;
 }
 
+/* The film again: in the masthead's own row, over the card on a desktop, so
+   it lies on no region. A dark block as the card's Stages: gold is Continue. */
+:root[data-ui="poster"] .wm-screen .wm-film {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: calc(15px * var(--text-scale, 1));
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .wm-film svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
 /* A tablet: the switch goes to the right, over the card, as on a phone; in
    the middle it touched a long title (Spanish at 1024 px). */
 @media (max-width: 1099px) {
   :root[data-ui="poster"] .wm-screen .rs-head {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
   :root[data-ui="poster"] .wm-screen .rs-switch {
-    justify-content: flex-end;
+    grid-column: 3;
+  }
+  /* (Beside it: past its lean.) */
+  :root[data-ui="poster"] .wm-screen .wm-film {
+    grid-column: 2;
+    margin-right: 6px;
   }
 }
 

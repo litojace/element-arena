@@ -188,6 +188,8 @@ def painted(layer, name, place, other=None, fogged=None, bank=None):
         return see_through(layer, sky)
     layer.for_the_pen()
     away = trail.haze(layer, air, None)
+    if name in getattr(place, "CLEAR", {}):  # kinds the haze leaves alone: a moon far behind hazy hills
+        away = away * ~np.isin(layer.kind, place.CLEAR[name])
     img = trail.light(layer, air)
     if air.sea:
         img, _ = trail.paint_sea(layer, air, img)

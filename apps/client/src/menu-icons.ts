@@ -16,6 +16,8 @@ export const COIN_ART =
   '<circle cx="12" cy="12" r="7.9" fill="none" stroke="#d9a12a" stroke-width="1.4"/>' +
   `<path d="${COIN_MARK}" transform="translate(12 12) scale(.875) translate(-12 -12)" fill="none" stroke="#7a4a05" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
 const paths = {
+  // A picture that plays: the story's film again.
+  film: '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m10 8.8 5.4 3.2-5.4 3.2Z"/>',
   chat: '<path d="M4 5h16v11H10l-5 4v-4H4Z"/><path d="M8 9.5h8M8 12.5h5"/>',
   shield:
     '<path d="M12 2.5 20 5.6v6.1c0 5-3.4 8.4-8 9.8-4.6-1.4-8-4.8-8-9.8V5.6Z"/>',
