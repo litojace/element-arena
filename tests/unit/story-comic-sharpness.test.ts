@@ -27,7 +27,7 @@ describe("a film on a 3x phone", () => {
     expect(
       paintedSizes([order], zoomOn(FILM_SHARPNESS)).get("ladle"),
     ).toBeGreaterThanOrEqual(fills);
-    expect(FILM_SHARPNESS.guests).toBe(true);
+    expect(FILM_SHARPNESS.guests).toBe(1);
   });
 
   it("plays at the screen's own pixels, the camera as near as it comes", () => {
