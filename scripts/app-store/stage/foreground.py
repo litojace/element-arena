@@ -24,6 +24,8 @@ OWN_LIGHT = .7    # how much of a figure's color shows whatever the light;
                   # the place's light adds the rest, and never more
 APART = .004      # how far one figure of a row stands behind the last: two in
                   # one plane would show through each other
+NEAR = .006       # how far before the device's face what lies on it is, and
+BEHIND = .06      # how far behind it who holds on stands, of its width
 SQUASH = .004     # how far a figure's shape may be off its drawing's
 
 
@@ -82,17 +84,44 @@ def floor():
     bpy.context.object.is_shadow_catcher = True
 
 
+def cutout(cuts, name):
+    path = os.path.join(cuts, name + ".png")
+    if not os.path.exists(path):
+        raise SystemExit(f"no cut-out {path} (cutouts.ts makes them)")
+    return path
+
+
 def stand(v, f, cuts, work, top):
     """A figure of the shot's list, where it says: on the floor, on a thing
     of the place so many units high (`on`), or on top of the device."""
     away = v.away(f["foot"])
     x, high = v.across(f["x"], away), f.get("air", 0)
     on = top if f.get("on") == "device" else f.get("on", 0)
-    path = os.path.join(cuts, f["cut"] + ".png")
-    if not os.path.exists(path):
-        raise SystemExit(f"no cut-out {path} (cutouts.ts makes them)")
-    o = props.figure(path, work, (x, away, on + high), f["tall"], OWN_LIGHT, f.get("flip", False))
-    return o
+    return props.figure(cutout(cuts, f["cut"]), work, (x, away, on + high), f["tall"], OWN_LIGHT, f.get("flip", False))
+
+
+def play(v, f, cuts, work, shape, data):
+    """A figure on the device's frame (`hold`): `low` of its height is below
+    the top edge (or `high` its feet are, on the floor's side of it). One that
+    "sits" is in front of it; one "behind" it has its paws round the edge."""
+    x, away, wide = screen.stands(v, data)
+    tall, at = wide * shape.tall, v.across(f["x"], away)
+    feet = tall - f["low"] * f["tall"] if "low" in f else f["high"]
+
+    def plane(near):
+        """That figure so far off, showing just where it would at the device's face."""
+        k = near / away
+        return (at * k, near, v.eye + (feet - v.eye) * k), f["tall"] * k, k
+    path, front = cutout(cuts, f["cut"]), away - NEAR * wide
+    if f["hold"] == "sits":
+        where, size, _ = plane(front)
+        return props.figure(path, work, where, size, OWN_LIGHT)
+    where, size, _ = plane(away + BEHIND * wide)
+    body = props.figure(path, work, where, size, OWN_LIGHT)
+    where, size, k = plane(front)
+    edges = [(x - wide / 2) * k, (x + wide / 2) * k, 0, v.eye + (tall - v.eye) * k]
+    props.figure(path, work, where, size, OWN_LIGHT, grip=cutout(cuts, f["cut"] + "-grip"), within=edges)
+    return body
 
 
 def upright(v, figures):
@@ -135,9 +164,10 @@ def main():
         floor()
         x, away, wide = screen.stands(v, shot["device"])
         top = screen.top(v, o.device, shot["device"])
-        figures = [stand(v, f, o.cuts, work, top) for f in shot["figures"]]
-        for i, one in enumerate(figures):
+        standing = [stand(v, f, o.cuts, work, top) for f in shot["figures"] if "hold" not in f]
+        for i, one in enumerate(standing):
             one.location.y += i * APART
+        figures = standing + [play(v, f, o.cuts, work, screen.SHAPES[o.device], shot["device"]) for f in shot["figures"] if "hold" in f]
         props.device(screen.SHAPES[o.device], wide, (x, away, 0))
         upright(v, figures)
         lights(place["light"])

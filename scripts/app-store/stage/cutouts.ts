@@ -9,10 +9,13 @@
  */
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
+import type { CharacterId } from "../../../packages/shared/src/index";
 import type { Ctx } from "../compose";
 import { FONT_FACES } from "../fonts";
 import { actor, petActor, startShot } from "../figures";
-import { PETS, POSED } from "./cast";
+import { GRIPS, PETS, POSED } from "./cast";
+import { armsAlone } from "./holds";
+import { both } from "../../store-art/v8/perform";
 
 const SIDE = 2400;
 /** A canvas of one figure: no seams beside it, no strip floor under it. */
@@ -30,7 +33,21 @@ const HIGH = 68;
 /** The logo of the first picture, in its own fonts. */
 const WORDMARK = new URL("../wordmark.svg", import.meta.url);
 
-function drawn(key: string) {
+const placed = (id: CharacterId, act: (typeof POSED)[string][1]) =>
+  actor(CANVAS, id, { x: 0.5, y: 0.9, h: HIGH, floor: 2, ...act });
+/** The cut-out of a figure's gripping paws (GRIPS) is its own and this. */
+const GRIP = "-grip";
+
+function drawn(key: string): string {
+  if (key.endsWith(GRIP)) {
+    const own = key.slice(0, -GRIP.length);
+    const [id, act] = POSED[own]!;
+    startShot(CANVAS);
+    return placed(id, {
+      ...act,
+      tweak: both(act.tweak ?? ((svg) => svg), armsAlone(GRIPS[own]!)),
+    });
+  }
   if (key === "wordmark")
     return `<style>${FONT_FACES}</style>${readFileSync(WORDMARK, "utf8").replace("<svg ", '<svg style="margin:10%;overflow:visible" width="80%" ')}`;
   startShot(CANVAS);
@@ -45,12 +62,17 @@ function drawn(key: string) {
       glow: false,
     });
   const [id, act] = POSED[key]!;
-  return actor(CANVAS, id, { x: 0.5, y: 0.9, h: HIGH, floor: 2, ...act });
+  return placed(id, act);
 }
 
 const [folder, ...only] = process.argv.slice(2);
 if (!folder) throw new Error("usage: cutouts.ts <folder> [keys…]");
-const all = [...Object.keys(POSED), ...Object.keys(PETS), "wordmark"];
+const all = [
+  ...Object.keys(POSED),
+  ...Object.keys(GRIPS).map((key) => key + GRIP),
+  ...Object.keys(PETS),
+  "wordmark",
+];
 const unknown = only.filter((key) => !all.includes(key));
 if (unknown.length)
   throw new Error(`no cut-out ${unknown.join(", ")}; it has ${all.join(", ")}`);

@@ -20,6 +20,8 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter  # noqa: E402
 from view import view  # noqa: E402
 
 FAR = .0009      # how soft the place is, of the picture's height: the eye stays on the champions
+SHADE = .5       # how dark the screen is under a paw that lies on it
+SHADE_REACH = .009   # how far that shade falls, of the screen's height
 DIM = .18        # how much darker the sky is right behind the headline
 
 
@@ -56,14 +58,24 @@ def faces(v, shot, device):
     """Where each figure's head is, more or less: nothing drifts over it."""
     top = screen.top(v, device, shot["device"])
     for f in shot["figures"]:
-        away = v.away(f["foot"])
-        on = top if f.get("on") == "device" else f.get("on", 0)
+        away = v.away(f.get("foot", shot["device"]["foot"]))
+        on = top if f.get("on") == "device" else top - f["low"] * f["tall"] if "low" in f else f.get("high", f.get("on", 0))
         tall = f["tall"] * v.focal / away * v.unit
         x, feet = v.seen(v.across(f["x"], away), away, on + f.get("air", 0))
         yield x - tall * .34, feet - tall * .95, x + tall * .34, feet - tall * .3
 
 
-def played(picture, box, path, device):
+def under(capture, over):
+    """The screen with the shade of what lies on it, and of nothing else: in
+    the device's opening the foreground holds only figures."""
+    reach = round(SHADE_REACH * capture.height)
+    shade = Image.new("L", capture.size)
+    shade.paste(over.getchannel("A"), (reach // 2, reach))
+    shade = shade.filter(ImageFilter.GaussianBlur(reach)).point(lambda a: round(a * SHADE))
+    return Image.composite(Image.new("RGBA", capture.size, (*ground.INK, 255)), capture, shade)
+
+
+def played(picture, box, path, device, front):
     """The game's own screen in the device, straight and in its own colors:
     the foreground's opening rounds its corners."""
     capture = Image.open(path).convert("RGBA")
@@ -74,7 +86,12 @@ def played(picture, box, path, device):
     shape = screen.SHAPES[device]
     mask = Image.new("L", size)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), shape.corner * (r - l), 255)
-    picture.paste(capture.resize(size, Image.LANCZOS), (round(l), round(t)), mask)
+    # The rim is round the box: inside it, past the rounded corners, are only figures.
+    opening = Image.new("L", size)
+    ImageDraw.Draw(opening).rounded_rectangle((2, 2, size[0] - 3, size[1] - 3), shape.corner * (r - l), 255)
+    over = Image.new("RGBA", size)
+    over.paste(front.crop((round(l), round(t), round(r), round(b))), (0, 0), opening)
+    picture.paste(under(capture.resize(size, Image.LANCZOS), over), (round(l), round(t)), mask)
 
 
 def signed(picture, logo, folder):
@@ -108,8 +125,8 @@ def main():
     picture = ground.touched(picture, v, shot)
     picture.alpha_composite(headline)
     front = Image.open(o.front).convert("RGBA")
-    played(picture, screen.box(v, o.device, shot["device"]), os.path.join(o.captures, o.device, shot["capture"]), o.device)
     front = front if front.size == v.size else front.resize(v.size, Image.LANCZOS)
+    played(picture, screen.box(v, o.device, shot["device"]), os.path.join(o.captures, o.device, shot["capture"]), o.device, front)
     picture.alpha_composite(rim.lit(front, v, shot, o.device))
     clear = [box, screen.box(v, o.device, shot["device"]), *faces(v, shot, o.device)]
     if "logo" in shot:

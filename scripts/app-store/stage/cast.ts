@@ -2,6 +2,7 @@
  * names them by these keys). */
 import type { CharacterId } from "../../../packages/shared/src/index";
 import { ACTS, mirrored, type actor } from "../figures";
+import { reaching, seated, type Arm } from "./holds";
 
 type Act = Omit<Partial<Parameters<typeof actor>[2]>, "x" | "y" | "h">;
 const worn = (skin: string) => ({ skin, stage: 3 });
@@ -247,16 +248,96 @@ const CAST: Record<string, [CharacterId, Act]> = {
   ),
 };
 /**
+ * Who plays with the device's frame (owner, 1 Jan 2027: "m cho bọn nó tương
+ * tác với khung điện thoại/ipad luôn càng tốt"): from the front, heads level.
+ */
+const PLAYING: Record<string, [CharacterId, Act]> = {
+  // The duel: one shoves the device, its hammer up; the other pops out from
+  // behind it.
+  "hellforge-shove": [
+    "cindrake",
+    {
+      look: worn("cindrake-sunforged"),
+      pose: { armL: { r: 10 }, legL: { dx: -6 }, legR: { dx: 6 } },
+      mood: "determined",
+      tweak: reaching({ right: { turn: 62, out: 12 } }),
+    },
+  ],
+  "frostglaze-peek": [
+    "glacelle",
+    {
+      look: worn("glacelle-goldmend"),
+      tweak: reaching({ left: { turn: 15, out: 20, up: 2 } }),
+    },
+  ],
+  // The climb: one comes over the top, one is up there already, one holds the
+  // device steady.
+  "wayfarer-climb": [
+    "coilemur",
+    {
+      look: worn("coilemur-wayfarer"),
+      tweak: reaching({
+        left: { turn: 0, out: 3, up: 14 },
+        right: { turn: 0, out: 3, up: 14 },
+      }),
+    },
+  ],
+  "deck-hand-sit": [
+    "voltkit",
+    {
+      look: worn("voltkit-sky-pirates"),
+      mood: "focus",
+      tweak: seated("voltkit", worn("voltkit-sky-pirates")),
+    },
+  ],
+  "yoroi-brace": [
+    "terradon",
+    {
+      look: worn("terradon-wa-no-kokoro"),
+      mood: "determined",
+      tweak: reaching({ left: { turn: 20 }, right: { turn: 50, out: 8 } }),
+    },
+  ],
+  // The beach: a sloth hangs over the top with its cocoa.
+  "hammock-lean": [
+    "mossloth",
+    {
+      look: worn("mossloth-sky-pirates"),
+      tweak: reaching({
+        left: { turn: 0, out: 4, up: 22 },
+        right: { turn: 0, out: 6, up: 22 },
+      }),
+    },
+  ],
+  "paletero-front": [
+    "glacelle",
+    {
+      look: worn("glacelle-alma-mexicana"),
+      tweak: reaching({ right: { turn: 50 } }),
+    },
+  ],
+};
+/**
  * The champions, by key: who, and how. Nobody is in more than two pictures
  * besides the class photo, nobody wears one look twice, and no act comes back
  * (owner, 1 Jan 2027; tests/unit/app-store-stage.test.ts).
  */
-export const POSED: Record<string, [CharacterId, Act]> = Object.fromEntries(
-  Object.entries(CAST).map(([key, [id, act]]) => [
+export const POSED: Record<string, [CharacterId, Act]> = Object.fromEntries([
+  ...Object.entries(CAST).map(([key, [id, act]]) => [
     key,
     [id, grounded(key, act)],
   ]),
-);
+  ...Object.entries(PLAYING),
+] as [string, [CharacterId, Act]][]);
+/**
+ * Who holds on to the device from behind it, and with which paws: cutouts.ts
+ * draws those once more alone, to lie in front of its edge.
+ */
+export const GRIPS: Record<string, readonly Arm[]> = {
+  "frostglaze-peek": ["armL"],
+  "wayfarer-climb": ["armL", "armR"],
+  "hammock-lean": ["armR"],
+};
 /** A pet, by its skin's id. */
 export const PETS: Record<string, string> = {
   quillpup: "pet-quillpup-cometking",

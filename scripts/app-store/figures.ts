@@ -476,6 +476,8 @@ export type Actor = {
   /** Its shadows (LIGHT unless given; [] for none). */
   casts?: Cast[];
   z?: number;
+  /** A last change to its drawing. */
+  tweak?: (svg: string) => string;
 };
 
 /** A champion acting: its own art, posed, with its shadow on the floor under it. */
@@ -527,7 +529,7 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
     arms: body.arms,
     look: o.look,
     rot: o.rot,
-    tweak: both(noGroundShadow, ...body.tweaks),
+    tweak: both(noGroundShadow, ...body.tweaks, ...(o.tweak ? [o.tweak] : [])),
     edge: "none" as const,
     whole: true,
     shadow: false,

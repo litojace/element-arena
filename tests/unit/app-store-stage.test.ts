@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { SPIRE_FLOORS } from "../../packages/shared/src/spire";
-import { PETS, POSED } from "../../scripts/app-store/stage/cast";
+import { GRIPS, PETS, POSED } from "../../scripts/app-store/stage/cast";
 import places from "../../scripts/app-store/stage/places.json";
 import shots from "../../scripts/app-store/stage/shots.json";
 
@@ -12,9 +12,13 @@ import shots from "../../scripts/app-store/stage/shots.json";
 type Figure = {
   cut: string;
   x: number;
-  foot: number;
+  /** None for who is on the device's frame, `low` of it under the edge. */
+  foot?: number;
   on?: number | string;
   air?: number;
+  hold?: "behind" | "sits";
+  low?: number;
+  high?: number;
 };
 type Layout = { figures: Figure[]; device: { foot: number } };
 type Shot = Layout & {
@@ -47,7 +51,7 @@ describe("the App Store pictures", () => {
       `${all.length} fighters.\n${elements} elements.`,
     );
     const top = Math.max(...Object.keys(SPIRE_FLOORS).map(Number));
-    expect(shots.spire.headline).toBe(`Climb ${top} floors`);
+    expect(shots.spire.headline.replace("\n", " ")).toBe(`Climb ${top} floors`);
   });
 
   it("say no price and no coins", () => {
@@ -98,8 +102,8 @@ describe("the App Store pictures", () => {
       ).toEqual([]);
       expect(
         repeats(
-          cast.map(({ posed: [, act] }) =>
-            JSON.stringify([act.dir, act.pose, act.rot]),
+          cast.map(({ cut, posed: [, act] }) =>
+            JSON.stringify([act.dir, act.pose, act.rot, act.tweak && cut]),
           ),
         ),
         `${device}: acts`,
@@ -120,8 +124,8 @@ describe("the App Store pictures", () => {
       const acts = figures
         .filter((f) => POSED[f.cut])
         .map((f) => {
-          const [, { pose, mood }] = POSED[f.cut]!;
-          return JSON.stringify([pose, mood ?? "happy"]);
+          const [, { pose, mood, tweak }] = POSED[f.cut]!;
+          return JSON.stringify([pose, mood ?? "happy", tweak && f.cut]);
         });
       expect(new Set(acts).size, at).toBe(acts.length);
     }
@@ -162,7 +166,7 @@ describe("the App Store pictures", () => {
         expect(air, `${at}: ${cut}'s lift`).toBe(0);
         if (!act) continue;
         expect(act.air ?? 0, `${cut}'s lift in its cut-out`).toBe(0);
-        expect(act.rot, `${cut}'s body`).toBe(0);
+        expect(act.rot ?? 0, `${cut}'s body`).toBe(0);
         for (const leg of [act.pose?.legL, act.pose?.legR])
           expect(
             typeof leg === "number" ? leg : (leg?.r ?? 0),
@@ -174,9 +178,23 @@ describe("the App Store pictures", () => {
   it("stand nobody's feet off the picture", () => {
     for (const { at, figures } of LAID)
       for (const f of figures) {
-        expect(f.foot, `${at}: ${f.cut}`).toBeLessThan(0.995);
+        if (!f.hold || f.high !== undefined)
+          expect(f.foot, `${at}: ${f.cut}`).toBeLessThan(0.995);
         expect(f.x, `${at}: ${f.cut}`).toBeGreaterThan(0.03);
         expect(f.x, `${at}: ${f.cut}`).toBeLessThan(0.97);
+      }
+  });
+
+  // The owner, 1 Jan 2027: "m cho bọn nó tương tác với khung điện thoại/ipad
+  // luôn càng tốt".
+  it("hold on to the device from behind it with paws that are drawn", () => {
+    for (const { at, figures } of LAID)
+      for (const { cut, hold, low, high } of figures) {
+        expect(cut in GRIPS, `${at}: ${cut}'s paws`).toBe(hold === "behind");
+        if (!hold) continue;
+        expect(low ?? high, `${at}: ${cut}'s height on it`).toBeDefined();
+        const [, act] = POSED[cut] ?? [];
+        expect(act?.dir ?? "down", `${at}: ${cut} faces us`).toBe("down");
       }
   });
 });

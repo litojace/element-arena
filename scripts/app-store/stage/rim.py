@@ -23,8 +23,8 @@ def lit(front, v, shot, device):
     bend = shape.corner * wide * 1.1
     along = np.clip(np.minimum(xs - left - bend, left + wide - bend - xs) / (.3 * bend), 0, 1)
     for f in shot["figures"]:
-        if f.get("on") == "device":
-            tall = f["tall"] * v.focal / v.away(f["foot"]) * v.unit
+        if f.get("on") == "device" or "low" in f:
+            tall = f["tall"] * v.focal / v.away(f.get("foot", data["foot"])) * v.unit
             along *= np.clip(np.abs(xs - f["x"] * w) / (TOUCH * tall) - .35, 0, 1)
     down = (np.arange(h) - top) / (THICK * h)
     edge = np.clip(1 - np.abs(down - 1), 0, 1)[:, None] * along[None]

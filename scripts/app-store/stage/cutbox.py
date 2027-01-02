@@ -13,6 +13,7 @@ AIR = 60         # px round the body that count as its size
 class Cut:
     art: Image.Image                     # cropped to everything that is painted
     body: tuple[int, int, int, int]      # left, top, right, bottom of its size in art
+    of: tuple[int, int, int, int]        # where that crop is in the picture it came from
 
 
 def _box(mask):
@@ -38,4 +39,5 @@ def measured(im, name):
     gl, gt, gr, gb = _box(a > 0)
     # One empty px past the last painted one: the picture ends in nothing.
     left, top, right, bottom = min(l, gl - 1), min(t, gt - 1), max(r, gr + 1), max(b, gb + 1)
-    return Cut(im.crop((left, top, right, bottom)), (l - left, t - top, r - left, b - top))
+    of = left, top, right, bottom
+    return Cut(im.crop(of), (l - left, t - top, r - left, b - top), of)

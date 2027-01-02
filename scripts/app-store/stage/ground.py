@@ -31,9 +31,10 @@ def touched(picture, v, shot):
     """The picture with the ground dark under its figures and its device."""
     light = np.ones((v.size[1], v.size[0]))
     for f in shot["figures"]:
-        if f.get("on") == "device":
+        if f.get("on") == "device" or "low" in f:
             continue
-        away, air = v.away(f["foot"]), f.get("air", 0)
+        # Behind the device, a little further off than it stands.
+        away, air = v.away(f["foot"]), f.get("high", f.get("air", 0))
         on = f.get("on", 0)
         x, tall = v.across(f["x"], away), f["tall"]
         light *= 1 - _patch(v, x, away + BEHIND * tall, tall * .38, on, DEEP / (1 + 4 * air))

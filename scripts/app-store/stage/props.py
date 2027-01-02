@@ -26,12 +26,15 @@ def _mesh(name, points, faces, material, uv=None):
     return o
 
 
-def _soft_toy(path, work):
+def _soft_toy(path, work, grip=None):
     """The cut-out, and the directions its surface would face if it were a
     soft toy: (art, normals, its body's box in parts of its body's height,
-    from the middle of its feet: left, right, bottom, top, body's half width)."""
+    from the middle of its feet: left, right, bottom, top, body's half width).
+    With `grip`, the art is that cut-out's instead, in the same place."""
     cut = measured(Image.open(path).convert("RGBA"), path)
     im, (l, t, r, b) = cut.art, cut.body
+    if grip:
+        im = Image.open(grip).convert("RGBA").crop(cut.of)
     wide, tall = r - l, b - t
     middle = (l + r) / 2
     box = [(0 - middle) / tall, (im.width - middle) / tall, (b - im.height) / tall, b / tall, wide / tall / 2]
@@ -39,7 +42,7 @@ def _soft_toy(path, work):
         k = TALLEST / tall
         im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
         wide, tall = wide * k, TALLEST
-    name = os.path.splitext(os.path.basename(path))[0]
+    name = os.path.splitext(os.path.basename(grip or path))[0]
     art, normals = (os.path.join(work, f"{name}{end}.png") for end in ("", "-normals"))
     im.save(art)
     reach = min(wide, tall) * ROUND
@@ -52,17 +55,26 @@ def _soft_toy(path, work):
     return art, normals, box
 
 
-def figure(path, work, at, tall, own, flip=False):
+def figure(path, work, at, tall, own, flip=False, grip=None, within=None):
     """A cut-out standing upright at `at`, facing us: parallel to the picture.
-    Its body is `tall`; its glow reaches past that (`body`: half width, height)."""
-    art, normals, box = _soft_toy(path, work)
+    Its body is `tall`; its glow reaches past that (`body`: half width, height).
+    `grip` stands another drawing of it there (_soft_toy), and `within` keeps
+    only what is between that left, right, bottom and top of the world."""
+    art, normals, box = _soft_toy(path, work, grip)
     left, right, low, high, half = (side * tall for side in box)
     l, r = (1, 0) if flip else (0, 1)
     if flip:
         left, right = -right, -left
     name = "figure:" + os.path.basename(art)[:-4]
-    points = [(left, 0, low), (right, 0, low), (right, 0, high), (left, 0, high)]
-    o = _mesh(name, points, [(0, 1, 2, 3)], shaders.drawn(name, art, normals, own), [(l, 0), (r, 0), (r, 1), (l, 1)])
+    a, b, c, d = left, right, low, high
+    if within:
+        a, b = max(a, within[0] - at[0]), min(b, within[1] - at[0])
+        c, d = max(c, within[2] - at[2]), min(d, within[3] - at[2])
+        if a >= b or c >= d:
+            raise SystemExit(f"{name}: nothing of it is over the device")
+    points = [(a, 0, c), (b, 0, c), (b, 0, d), (a, 0, d)]
+    uv = [(l + (r - l) * (x - left) / (right - left), (z - low) / (high - low)) for x, _, z in points]
+    o = _mesh(name, points, [(0, 1, 2, 3)], shaders.drawn(name, art, normals, own), uv)
     o.location = at
     o["body"] = (half, tall)
     return o
