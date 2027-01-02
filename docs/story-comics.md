@@ -986,12 +986,14 @@ the Lobby or the Plaza shows. A real phone and Safari have not been measured.
 
 A phone lets a page go that takes too much memory. On a phone with a sharp
 screen (852 × 393 at 3×) the finale's reveal held 650 MB of pictures, its
-evening 566 and the premiere about 460, the Lobby's 35 among them (2 Jan 2027). They hold about 300, 300 and 270 now:
+evening 566 and the premiere about 460, the Lobby's 35 among them (2 Jan
+2027). They hold about 300 each now:
 
 - **A still or a prop is held once** (`pictures-to-place.ts`). The first page
   that shows it takes the picture itself, every later one a copy. A copy has
   pixels on the page being read and the two beside it, and while its bubbles
-  are placed round it (`ComicStage.lend`).
+  are placed round it (`ComicStage.lend`). Those further off go once a page
+  has been read for half a second: never in the turn itself, which it held up.
 - **A champion's parts shrink once they are done with** (`cast/parts-held.ts`,
   `cast/parts-room.ts`). Stills need them whole; the panels, which draw them
   smaller, need less. Over 140 MB with the stills painted so far, the parts

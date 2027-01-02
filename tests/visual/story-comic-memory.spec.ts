@@ -15,7 +15,7 @@ test.use({
   isMobile: true,
   deviceScaleFactor: 3,
 });
-/** MB, for a champion in its own look. They hold 267 to 325, by what is
+/** MB, for a champion in its own look. They hold 296 to 325, by what is
  *  handed over (canvas to bitmap) at the moment that is looked at. */
 const MOST = 350;
 test.afterEach(({ browser }) => closeContexts(browser));
