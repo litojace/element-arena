@@ -25,11 +25,6 @@ import { setupHomeNavigation } from "./home-navigation";
 // functions moved to room/rooms-list.ts, step D2).
 import "./lobby-screen";
 import "./daily-gift";
-import {
-  firstBossBeaten,
-  firstBossLock,
-  goToFirstBoss,
-} from "./raid-doors/first-boss";
 import "./play-modes";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
@@ -429,6 +424,11 @@ import { listenStoryResults } from "./story/story-result-events";
 import { askStoryStage } from "./story/story-start";
 import { maybeShowQuietNews } from "./app/founder-gift-wiring";
 import { bindStoryIntro } from "./app/story-intro-wiring";
+import {
+  firstBossBeaten,
+  firstBossLock,
+  goToFirstBoss,
+} from "./raid-doors/first-boss";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
