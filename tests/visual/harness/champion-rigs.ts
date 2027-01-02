@@ -5,6 +5,7 @@ import { CHAMPION_SKINS } from "../../../packages/shared/src/shop";
 import { FighterRig } from "../../../apps/client/src/animation/rig";
 import { rigAssets, rigKey } from "../../../apps/client/src/animation/assets";
 import { drawsNothing } from "../../../apps/client/src/animation/empty-art";
+import { isOnlyRaised } from "../../../apps/client/src/champion-redesign/over-clothes";
 import { limbOverlaps } from "./rig-seams";
 import {
   creatureLayers,
@@ -38,15 +39,23 @@ export function reviewChampions(canvas = false, group?: number) {
     string,
     ReturnType<typeof creatureLayers>["layers"]
   >();
-  /** Whether a champion, as it is dressed now, has anything on a layer. */
-  const drawn = (id: CharacterId, dir: Facing, part: CreaturePart) => {
+  /** Whether a champion, as it is dressed now, has anything on a layer: a
+   *  strap's end that is drawn again over a raised arm only while one is up. */
+  const drawn = (
+    id: CharacterId,
+    dir: Facing,
+    part: CreaturePart,
+    isRaised: boolean,
+  ) => {
     const look = looks.get(id),
       key = JSON.stringify([id, dir, look]);
     if (!layersOf.has(key))
       layersOf.set(key, creatureLayers(id, dir, "normal", look).layers);
     // A costume that takes a champion's own weapon off leaves its frames, with
     // nothing in them.
-    return !drawsNothing(`<svg>${layersOf.get(key)![part]}</svg>`);
+    const svg = layersOf.get(key)![part];
+    if (!isRaised && isOnlyRaised(svg)) return false;
+    return !drawsNothing(`<svg>${svg}</svg>`);
   };
   let scene: Phaser.Scene;
   let ready!: () => void;
@@ -194,7 +203,13 @@ export function reviewChampions(canvas = false, group?: number) {
           misdrawn: images
             .filter(
               ([part, v]) =>
-                v.visible !== drawn(r.id, (r.rig as any).dir, part),
+                v.visible !==
+                drawn(
+                  r.id,
+                  (r.rig as any).dir,
+                  part,
+                  Object.values((r.rig as any).raised).some(Boolean),
+                ),
             )
             .map(([part, v]) => `${part} ${v.visible ? "shows" : "is hidden"}`),
           key: images.find(([p]) => p === "body")![1].texture.key,

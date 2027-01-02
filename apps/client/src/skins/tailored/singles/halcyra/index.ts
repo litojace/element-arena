@@ -1,3 +1,4 @@
+import { raisedWingSleeves } from "../../raised-wing-sleeves";
 import {
   flat,
   group,
@@ -187,9 +188,12 @@ const headband = (k: Kit, dir: RedesignView) => {
 export const PAPER_CRANE: TailoredCostume = {
   whole: true,
   takesOff: ["flame"],
-  dress: ({ dir }) => ({
-    ...wings(dir),
-    body: { over: (k) => coat(k, dir) },
-    head: { over: (k) => headband(k, dir) },
-  }),
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...raisedWingSleeves(view, wings(dir)),
+      body: { over: (k) => coat(k, dir) },
+      head: { over: (k) => headband(k, dir) },
+    };
+  },
 };

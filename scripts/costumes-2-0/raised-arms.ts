@@ -3,7 +3,10 @@
 //   npx tsx scripts/costumes-2-0/raised-arms.ts <out.png> <champion> [viewBox]
 // COLLECTION=<id> another collection than Hồn Việt.
 import type { CharacterId } from "@arena/shared";
-import { frontPartOrder } from "../../apps/client/src/art/creature-part-order";
+import {
+  frontPartOrder,
+  raisedOverTorso,
+} from "../../apps/client/src/art/creature-part-order";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
@@ -18,6 +21,7 @@ const [, , out, name, viewBox = "40 90 120 102"] = process.argv;
 const id = name as CharacterId;
 useRedesign(id, POLISHED[id]!);
 
+const BOTH = { armL: true, armR: true };
 const view = (dir: "down" | "left" | "up") => {
   const draw = creatureSvgRenderer(
     id,
@@ -27,7 +31,13 @@ const view = (dir: "down" | "left" | "up") => {
     false,
     "raised",
   )!;
-  const order = dir === "down" ? frontPartOrder(id) : profilePartOrder(dir, id);
+  const lies = dir === "down" ? frontPartOrder(id) : profilePartOrder(dir, id),
+    order =
+      dir === "left"
+        ? lies
+        : raisedOverTorso(lies, BOTH, (part) => part, dir, {
+            skin: costumeOf(id),
+          });
   return `<figure>${order
     .map(
       (part, i) =>
