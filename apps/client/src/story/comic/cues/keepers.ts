@@ -4,8 +4,8 @@
  * mới", 1 Jan; scripts/sounds/voices/keepers.py). Each is made at its own
  * pitch, so a panel gives no `semitones`.
  *
- * The Plaza's fountain and the newcomer's SOL keep `keeperNote` (notes.ts):
- * nobody in particular sings there.
+ * The Plaza's fountain rings the same seven (plaza/notes/note-sounds.ts).
+ * The newcomer's SOL keeps `keeperNote` (notes.ts): no Keeper sings there.
  */
 import type { SoundId } from "../../../sounds/sound-files";
 import { keeperNoteRecipe } from "./notes";
@@ -26,6 +26,4 @@ export const KEEPER_CUES = {
   givesSol: gives("story-gives-sol", 783.99),
   givesLa: gives("story-gives-la", 880),
   givesTi: gives("story-gives-ti", 987.77),
-  // The player's own, with none of the seven under it: the Plaza's fountain.
-  givesHighDo: gives("story-gives-high-do", 1046.5),
 } satisfies Record<string, CueSpec>;

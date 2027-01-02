@@ -8,7 +8,6 @@ import givesFaUrl from "../story-gives-fa.m4a";
 import givesSolUrl from "../story-gives-sol.m4a";
 import givesLaUrl from "../story-gives-la.m4a";
 import givesTiUrl from "../story-gives-ti.m4a";
-import givesHighDoUrl from "../story-gives-high-do.m4a";
 
 export const STORY_KEEPER_SOUNDS = {
   "story-gives-do": { url: givesDoUrl, gain: 0.119 },
@@ -18,5 +17,4 @@ export const STORY_KEEPER_SOUNDS = {
   "story-gives-sol": { url: givesSolUrl, gain: 0.145 },
   "story-gives-la": { url: givesLaUrl, gain: 0.143 },
   "story-gives-ti": { url: givesTiUrl, gain: 0.145 },
-  "story-gives-high-do": { url: givesHighDoUrl, gain: 0.145 },
 } satisfies Record<string, SoundFile>;
