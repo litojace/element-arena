@@ -189,7 +189,9 @@ icon hình dấu cộng tròn kế bên chỗ coin"), so the Shop's head keeps i
 - **The way back:** the ×, Escape or the balance again lead to where the player
   was: the Lobby, or the Shop's or the Wardrobe's tab with its scroll and what
   is tried on, or the cart (`screens/coins-visit.ts`). The page has no tabs, and
-  the rail lights nothing while it is open.
+  the rail lights nothing while it is open. Over the Plaza, where the balance
+  was the one way to the Shop, the Shop | Wardrobe column stands beside the
+  page, so both are one tap further.
 - Five tiles in one row, all in sight at once on every phone: the picture, the
   base in gold, the bonus on top of it as a green chip ("+500", no words;
   owner, 25 Dec 2026), and one gold button with **the store's

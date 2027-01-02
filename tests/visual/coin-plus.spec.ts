@@ -51,7 +51,7 @@ const barProblems = (page: Page) =>
       "#account-profile",
       "#hub-scenes",
       "#lobby-golden",
-      "#account-coins .button-icon svg",
+      "#account-coins .button-icon",
       "#account-coins b",
       "#account-coins .balance-plus",
       "#home-settings",
