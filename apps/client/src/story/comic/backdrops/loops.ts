@@ -15,6 +15,8 @@ export interface LoopSheet {
   h: number;
   root: number;
   tall: number;
+  /** Where its root is across, if it isn't in the middle. */
+  rootX?: number;
 }
 
 export const LOOPS = {
@@ -22,8 +24,15 @@ export const LOOPS = {
   "fire-loop": { drawings: 16, w: 187.5, h: 460, root: 450, tall: 370 },
   /** One flame off a log or its coals: a hearth's fire is two or three. */
   "log-flame": { drawings: 16, w: 110, h: 250, root: 242, tall: 175 },
-  /** Two soft wisps out of a spout, by turns. */
-  "teapot-steam": { drawings: 40, w: 160, h: 360, root: 345, tall: 290 },
+  /** Two soft wisps out of a spout, by turns, which the air carries right. */
+  "teapot-steam": {
+    drawings: 40,
+    w: 220,
+    h: 360,
+    root: 345,
+    rootX: 66,
+    tall: 290,
+  },
 } satisfies Record<string, LoopSheet>;
 export type LoopName = keyof typeof LOOPS;
 

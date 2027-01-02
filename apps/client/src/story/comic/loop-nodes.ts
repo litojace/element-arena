@@ -17,10 +17,13 @@ const lasts = ({ drawings }: LoopSheet, { pace = 1 }: LoopPlay) =>
 function playing(play: LoopPlay, sheet: LoopSheet, picture: HTMLImageElement) {
   const { drawings } = sheet;
   const size = play.tall / sheet.tall;
+  // From its root to the drawing's middle, where the element hangs.
+  const aside = (sheet.w / 2 - (sheet.rootX ?? sheet.w / 2)) * size;
+  const middle = play.x + (play.mirrored ? -aside : aside);
   const from = play.from ?? 0;
   const ms = lasts(sheet, play);
   const node = el("div", `sc-loop${play.mirrored ? " is-mirrored" : ""}`, {
-    left: percent(play.x, FRAME.w),
+    left: percent(middle, FRAME.w),
     top: percent(play.y - sheet.root * size, FRAME.h),
     height: percent(sheet.h * size, FRAME.h),
     "aspect-ratio": `${sheet.w} / ${sheet.h}`,

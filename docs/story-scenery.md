@@ -167,7 +167,7 @@ the painters: `hearthhollow-kitchen`, `hearthhollow-woodpile`,
 | `hearthhollow-lanterns`, `-lights`                | 2880 × 720            | the festival's lanterns; every hearth's light                                                          |
 | `hearthhollow-kitchen`                            | 2880 × 720            | the soup kitchen, inside                                                                               |
 | `hearthhollow-teapot`                             | 496 × 720             | the big near teapot                                                                                    |
-| `teapot-steam`                                    | 2880 × 162            | its steam: two wisps by turns, in 40 drawings (`scripts/comic-blender/teapot_steam`)                   |
+| `teapot-steam`                                    | 3520 × 144            | its steam: two wisps by turns, in 40 drawings (`scripts/comic-blender/teapot_steam`)                   |
 | `hearthhollow-dusk`, `-woodpile`, `-grove`        | 2880 × 720            | the sky behind both; the woodpile; the Chestnut Grove                                                  |
 | `hearthhollow-logs`, `-chestnuts`                 | 570 × 200, 700 × 220  | the pile's front row, over who hides in it; the counted chestnuts                                      |
 | `hearthhollow-sky-up`, `-sky-roofs`               | 2880 × 720            | the sky between the chimneys, looked up at                                                             |

@@ -1,5 +1,6 @@
 // A place's fires (story/comic/loop-nodes.ts): one picture of drawings side
 // by side, and every fire in its own bowl.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
 import type {
@@ -96,6 +97,18 @@ describe("the near teapot's steam", () => {
     const MOUTH = { from: 465, to: 528, top: 672, foot: 701 };
     expect(steam).toBeGreaterThanOrEqual(0);
     expect(steam).toBeLessThan(pot);
+    // (As the script has it: teapot_steam/steam.py MOUTH, ROOM.)
+    const script = readFileSync(
+      "scripts/comic-blender/teapot_steam/steam.py",
+      "utf8",
+    );
+    const pair = (name: string) =>
+      new RegExp(`^${name} = \\((\\d+), (\\d+)\\)`, "m")
+        .exec(script)!
+        .slice(1)
+        .map(Number);
+    expect(pair("MOUTH")).toEqual([STEAM.rootX, STEAM.root]);
+    expect(pair("ROOM")).toEqual([STEAM.w, STEAM.h]);
     expect(near[steam].anchor).toBe(near[pot].anchor);
     for (const { x, y } of near[steam].loops!.plays) {
       expect(x).toBeGreaterThan(MOUTH.from);

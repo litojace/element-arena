@@ -1908,7 +1908,7 @@
     ]
   },
   "teapot_steam": {
-    "inputs": "eb66db776f94ea7ac54bb6dfdd60280765fc00c32a20e7e2c4a1de1e28ade4d7",
+    "inputs": "91aa4e049182af34b27ef6d57eefb1e8968cd97817035be129ac7544b7c6907d",
     "scripts": [
       "scripts/comic-blender/teapot_steam/__init__.py",
       "scripts/comic-blender/teapot_steam/pictures.py",
