@@ -1170,7 +1170,7 @@
     ]
   },
   "map_spire": {
-    "inputs": "42797297a84f75e8139d6c379588351f81809b22ba382ac1728859b4f85d9db5",
+    "inputs": "54e31bca714b7e04a764a170a24407d31af5e510bc8dbd817fc8c3b6d3c06a6c",
     "scripts": [
       "scripts/comic-blender/arena/air.py",
       "scripts/comic-blender/map_spire/__init__.py",
@@ -1898,7 +1898,7 @@
     ]
   },
   "spire_view": {
-    "inputs": "27e7dd1afd055d46725d0d9e4aa390fbe69341fd1ec7bf6082c84390583568b0",
+    "inputs": "ce37a0a207aa21c9c2e064f8373e658dee33409a5ddee8d0448fb11b0e9bfa2a",
     "scripts": [
       "scripts/comic-blender/camp/things.py",
       "scripts/comic-blender/spire_view/__init__.py",

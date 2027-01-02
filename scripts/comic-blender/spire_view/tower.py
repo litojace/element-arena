@@ -17,13 +17,23 @@ from kinds import LITTLE, THING
 
 MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "spire-poster", "model.py")
 FLOATING_ROCK = ("crag(0,0", "for a,R,H in((-.5")  # the poster's lines that build it
+TETHER = "tube([tuple(Vector(bk)"  # its line that ties Lumiwick's balloon to its terrace
+TETHER_GOLD, TETHER_OURS = ",.02,goldM)", ",.027,tether)"  # ours is thicker: it has to be seen small
 # The poster's own numbers for what its pen leaves alone: fire, water, glass
 # (1) and the stair's rail (2). Here these are little things.
 UNLINED = (1, 2)
 
 
-def source():
-    """The poster's script without its start (ours has begun) and its rock."""
+def retied(line):
+    """The balloon's rope, made of what the script finds as `tether`."""
+    if not (line.startswith(TETHER) and line.endswith(TETHER_GOLD)):
+        return line
+    return line.removesuffix(TETHER_GOLD) + TETHER_OURS
+
+
+def source(tethered=False):
+    """The poster's script without its start (ours has begun) and its rock;
+    `tethered` if the balloon's rope is of a material of ours."""
     with open(MODEL, encoding="utf8") as f:
         text = f.read()
     helpers, rest = text.split("# ---- materials\n", 1)
@@ -32,6 +42,10 @@ def source():
     if fresh not in helpers:
         raise SystemExit(f"spire_view: {MODEL} no longer starts as it did; look at source()")
     lines = [line for line in tower.split("\n") if not line.startswith(FLOATING_ROCK)]
+    if tethered:
+        before, lines = lines, [retied(line) for line in lines]
+        if before == lines:
+            raise SystemExit(f"spire_view: {MODEL} no longer ties the balloon as it did; look at retied()")
     return helpers.replace(fresh, "") + "\n".join(lines)
 
 
@@ -64,17 +78,19 @@ def joined(parts, name):
     return whole
 
 
-def stand_tower(at, size):
-    """Stands it at `at`. What is of one material is one thing to the pen."""
+def stand_tower(at, size, tether=None):
+    """Stands it at `at`. What is of one material is one thing to the pen.
+    `tether` is what the balloon's rope is made of, if not the poster's gold."""
     before = set(bpy.data.objects)
     dice, asked = random.getstate(), sys.argv
     sys.argv = [MODEL]  # it reads its own options there
-    exec(compile(source(), MODEL, "exec"), {"__name__": "poster"})
+    exec(compile(source(tether is not None), MODEL, "exec"), {"__name__": "poster", "tether": tether})
     random.setstate(dice)
     sys.argv = asked
     groups = {}
     for part in [o for o in bpy.data.objects if o not in before]:
-        kind = LITTLE if part.pass_index in UNLINED else THING
+        ours = tether is not None and part.data.materials[0] == tether
+        kind = LITTLE if ours or part.pass_index in UNLINED else THING
         groups.setdefault((part.data.materials[0].name, kind), []).append(part)
     for material in {name for name, _ in groups}:
         rest_on_itself(bpy.data.materials[material], size)
