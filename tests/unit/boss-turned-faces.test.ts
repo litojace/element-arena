@@ -12,7 +12,10 @@ import { eyesAt as balloonEyes } from "../../apps/client/src/boss-redesign/lumiw
 import { mouthAt as balloonMouth } from "../../apps/client/src/boss-redesign/lumiwick-balloon/mouth";
 import { eyeOn } from "../../apps/client/src/boss-redesign/prismell-disco/eyes";
 import { EYEBALL } from "../../apps/client/src/boss-redesign/prismell-disco/solids";
-import { eyesIn as moonEyes } from "../../apps/client/src/boss-redesign/snoozaku-moon/features";
+import {
+  browLine,
+  eyesIn as moonEyes,
+} from "../../apps/client/src/boss-redesign/snoozaku-moon/features";
 
 const HALF = 1,
   SIDE = 2;
@@ -30,6 +33,15 @@ describe("the bosses' turned faces", () => {
         near.at.x + near.w,
       );
       for (const eye of eyes) expect(eye.w).toBeLessThan(front[0].w);
+      // His body curves away from us (the owner, 2 Jan): the far eye and brow
+      // lie a little higher, by less than half an eye.
+      const brows = ([-1, 1] as const).map(
+        (side) => browLine(view, side, { down: 0, up: 0 })[1].y,
+      );
+      for (const higher of [near.at.y - far.at.y, brows[0] - brows[1]]) {
+        expect(higher, `view ${view}`).toBeGreaterThan(4);
+        expect(higher, `view ${view}`).toBeLessThan(near.h / 2);
+      }
     }
   });
 

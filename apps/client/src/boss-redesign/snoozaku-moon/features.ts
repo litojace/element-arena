@@ -39,8 +39,29 @@ const SHOWS: Record<"near" | "far", number>[] = [
   { near: 0.84, far: 0.82 },
   { near: 0.54, far: 0.45 },
 ];
-const onCheek = (view: number, x: number, y: number) =>
-  onMoon(view, x + CHEEKWARD[view], y);
+/** The same skin as the camera sees it, from a little above. */
+const onTilted = onFace({
+  skin: crescent,
+  views: MOON_VIEWS,
+  front: 90,
+  edge: 4,
+});
+/** How far his features climb with the curve of his body as he turns: 0, as
+ *  level as in front; 1, all the camera's tilt gives the far side. */
+const CLIMBS = 0.5;
+/** His body curves away from us, and we look down on it: what is further round
+ *  it lies higher, his far eye and brow above the near ones. */
+function onCheek(view: number, x: number, y: number) {
+  const along = x + CHEEKWARD[view],
+    level = onMoon(view, along, y);
+  if (!view) return level;
+  const seen = onTilted(view, along, y);
+  return {
+    ...level,
+    y: level.y + (seen.y - level.y) * CLIMBS,
+    tilt: level.tilt + (seen.tilt - level.tilt) * CLIMBS,
+  };
+}
 /** The eyes a view shows, the far one first: turned, the moon is so flat that
  *  both of them stay in sight (scripts/boss-redesign/face-blender). */
 export function eyesIn(view: number): (Eye & { side: Side; wide: number })[] {
@@ -55,10 +76,14 @@ export function eyesIn(view: number): (Eye & { side: Side; wide: number })[] {
       h: EYE.h,
       out: side,
       plump: true,
-      lashes: [
-        [0, 0.3, 0.02, 2.4],
-        [2, 0.24, -0.16, 2],
-      ],
+      // From the side the far one's outer lashes are round the corner.
+      lashes:
+        view === 2 && side === 1
+          ? []
+          : [
+              [0, 0.3, 0.02, 2.4],
+              [2, 0.24, -0.16, 2],
+            ],
     }));
 }
 /** How a shut eye is sewn: how deep its arc hangs, its thread, its lashes. */
@@ -100,7 +125,8 @@ function sewnEye(ctx: Ctx, eye: Eye & { wide: number }, color: string) {
     }),
     sewn = eye.wide < NARROW ? TURNED_AWAY : FACING_US;
   stroke(ctx, [on(-17, -5), on(0, sewn.deep), on(18, -6)], sewn.thread, color);
-  for (const [x, y, dx, dy] of sewn.lashes)
+  // The first lash is the outermost: gone where the open eye has none there.
+  for (const [x, y, dx, dy] of sewn.lashes.slice(eye.lashes?.length ? 0 : 1))
     stroke(
       ctx,
       [on(x, y), on(x + dx * 0.55, y + dy * 0.5), on(x + dx, y + dy)],
