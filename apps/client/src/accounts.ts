@@ -59,7 +59,9 @@ import {
 } from "../../../packages/shared/src/journey";
 import { formSubmitButton } from "./dialog";
 import type { RaidScreen } from "./screens/raid-hall";
-import type { RaidSeat, RaidTab } from "./screens/raid-hall-view";
+import type { RaidData, RaidSeat, RaidTab } from "./screens/raid-hall-view";
+import { opensAt } from "./feature-unlocks";
+import { openBosses } from "./raid-doors/doors";
 import type { SpireTab } from "./screens/spire-view";
 import type { SpireProgress } from "../../../packages/shared/src/spire";
 import type { SpireWeeklyProgress } from "../../../packages/shared/src/spire-weekly";
@@ -82,6 +84,7 @@ import {
   bossClears,
   frameStars,
   isWornSlot,
+  RAID_BOSS_ORDER,
   raidLookOf,
   type RaidBossId,
   type RaidLoadout,
@@ -181,7 +184,6 @@ import type { NewItems } from "./new-marks/new-items";
 import { denItem, itemPlace, titleItem } from "./new-marks/item-place";
 import { hasWayMark, showWayMark } from "./new-marks/live-marks";
 import { ServerCopies } from "./server-copies";
-import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
 import { preloadDens } from "./lobby-dens";
 import { warmFonts } from "./font-warm";
@@ -369,6 +371,9 @@ type Hooks = {
   startSpire?: (options: { solo?: boolean; returnTab?: SpireTab }) => void;
   /** PLAY's mode screen on a tab: Back from Raids opened from there. */
   playModes?: (tab: "solo" | "party") => void;
+  /** The story's door to a boss, and the way through it (raid-doors/). */
+  storyDoor?: RaidData["storyDoor"];
+  toStory?: (stage: string) => void;
   /** Your Lobby party for the raid seats, and whether you can start. */
   raidParty?: () => {
     party: RaidSeat[];
@@ -1030,10 +1035,9 @@ export class AccountUI {
       ),
     ]);
     // Every picture Raids shows (downloaded, not decoded:
-    // warmRaidPictures), once the player has Raids. Behind the data and
+    // warmRaidPictures): its bosses can be looked at from level 1. Behind the data and
     // code, and the curtain doesn't wait for them.
-    if (fresh() && this.raidHall && !featureLocked("raids", this.level ?? 0))
-      void this.raidHall.warmRaidPictures();
+    if (fresh() && this.raidHall) void this.raidHall.warmRaidPictures();
   }
   async refresh() {
     await this.setSession(this.session, true);
@@ -1984,6 +1988,28 @@ export class AccountUI {
     this.raidLook = raidLookOf(progress);
     this.raidClears = bossClears(progress);
   }
+  /** The bosses open to you, or undefined while that isn't known. */
+  get openBosses() {
+    return openBosses(this.raidProgress);
+  }
+  /** Your bosses beaten as the story's Keepers (empty until known). */
+  get storyBosses() {
+    return this.raidProgress?.doors?.story ?? [];
+  }
+  /** What just changed may have opened a boss: ask, while any is shut. */
+  private async loadDoors() {
+    const open = this.openBosses;
+    if (!open || open.length === RAID_BOSS_ORDER.length) return;
+    const version = this.generation;
+    try {
+      const progress = (await this.fetchCopy("/api/raids")) as RaidProgress;
+      if (version !== this.generation) return;
+      this.raidRecordsAre(progress);
+      this.hooks.onChange();
+    } catch {
+      /* Offline: the next change asks again. */
+    }
+  }
   private raidProblem = "";
   private raidLoading = false;
   private raidFriends: Friend[] | null = null;
@@ -2080,8 +2106,11 @@ export class AccountUI {
               inRoom: room.inRoom,
               friends: this.raidFriends,
               invited: [...(this.hooks.invitedFriends?.() ?? [])],
+              storyDoor: this.hooks.storyDoor,
+              spireOpensAt: opensAt("spire", this.level ?? undefined),
             };
           },
+          story: (stage) => this.hooks.toStory?.(stage),
           start: (id, options) => this.hooks.startRaid?.(id, options),
           startSpire: (options) => this.hooks.startSpire?.(options),
           friends: () => void this.showFriends(),
@@ -2172,6 +2201,7 @@ export class AccountUI {
     // A match, a raid or a purchase changed records, ranks and raids too.
     this.forgetCopies();
     void this.hooks.newItems?.reload();
+    void this.loadDoors();
     try {
       const economy = (await this.fetchCopy("/api/economy")) as Economy;
       if (version !== this.generation || ask !== this.economyAsk) return;

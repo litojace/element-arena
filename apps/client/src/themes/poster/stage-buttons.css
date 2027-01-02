@@ -34,8 +34,6 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--bare-ink);
 }
 :root[data-ui="poster"] .fit-plays .ui-btn.is-s > svg {
@@ -97,8 +95,6 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--bare-ink);
   text-shadow: var(--bare-word-edge);
 }

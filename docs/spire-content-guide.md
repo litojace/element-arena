@@ -37,8 +37,9 @@ Do not publish unfinished floors merely to preview their UI.
 ## Who may climb, and the second try
 
 - **The gate** (`packages/shared/src/spire-gate.ts`): floors 1 to 4 are open
-  to everyone. Floor 5 and up needs a clear of the Cragmuff raid from every
-  climber; a boss floor needs its own raid's clear, as before. The server
+  to everyone (PLAY opens the Spire at level 3). Floor 5 and up needs every
+  climber to have beaten Cragmuff, in its raid or in the story; a boss floor
+  needs its own raid's clear, as before. The server
   works out how high a party may go when the climb starts (the climb's
   `ceiling`), so a climb the gate stops ends as a win on its last floor, with
   a button to the raid that opens the next one.

@@ -1,6 +1,6 @@
 # Music
 
-The soundtrack is recorded (owner, 8 Dec 2026): thirteen tracks, and the premiere film's own: two songs each for the Lobby, raids and the Spire, four for PvP, and three endings; eight the owner made with Gemini and five made with ElevenLabs Music, cut to loop and levelled here ("The recordings" below). It is the only music in the game. Until a scene's recording is decoded, the music is quiet; there is no stand-in.
+The soundtrack is recorded (owner, 8 Dec 2026): thirteen tracks, the premiere film's own, and eight quiet pieces the story is read to: two songs each for the Lobby, raids and the Spire, four for PvP, and three endings; eight the owner made with Gemini and five made with ElevenLabs Music, cut to loop and levelled here ("The recordings" below). It is the only music in the game: nothing is synthesized. Until a scene's recording is decoded, the music is quiet; there is no stand-in.
 
 The synthesized tunes that came before (the retro set of 26 Nov 2026: Pocket Parade, Hopscotch Heroes, Big Friendly Trouble, Skyward Steps and the result jingles, in `adventure-score.ts`, `pro-score.ts`, `music-score.ts` and `pro-synth.ts`) stood in while a recording loaded, and for good once a decode failed. On 9 Dec the owner, on the newest TestFlight build, still heard them on their iPhone, so they were taken out of the game completely ("Why the iPhone played the old tunes" below). The Lobby's song plays across the hub, the Plaza included, so going between them doesn't restart it (owner, 26 Nov 2026). Spire floors play the Spire's song (`battle-music.ts`).
 
@@ -92,9 +92,28 @@ A skill's loudest 50 ms at the default sliders is −21 dB and an ultimate's −
 
 A recorded background starts at full level at its first note: its own soft intro brings it in (owner, 8 Dec; `pvp-alt`, `pvp-funk`, `lobby-stroll` and `raid-charge` start with the band, their intros cut), at the first start (once the first tap unlocks the audio on an iPhone), as a match starts and back in the Lobby after a result. The theme being left fades out (a time constant of 0.25 s, 0.08 s into a result), so nothing cuts off. A result comes in within 0.12 s.
 
-### The story's comics have no music
+### The music the story is read to
 
-A story comic holds the scene's song down (`audio.holdMusic`, the scene's own bus) and plays its sounds over its place instead: the sea, wind, rain ([audio/story-soundscapes.md](audio/story-soundscapes.md)). Only a comic does; no court and no story stage. It has no music (owner, 31 Dec: the sounds matter more, and a tap on Next would cut it about; [story-audio/direction.md](story-audio/direction.md)). The map has the Lobby's song, a story stage a fight's. Only the premiere has a song:
+Each chapter's comics are read to one quiet piece (owner, 2 Jan 2027: "mỗi chương có 1 bài khác nhau"; what it must never cover, and the owner's words: [story-audio/direction.md](story-audio/direction.md)). A story comic holds the scene's song down (`audio.holdMusic`) and plays its piece instead, under its own sounds and its place's ([audio/story-soundscapes.md](audio/story-soundscapes.md)). The map has the Lobby's song, a story stage a fight's.
+
+| Piece  | File (`story/music/`) | Loop    | Gain   | Size   |
+| ------ | --------------------- | ------- | ------ | ------ |
+| 1      | `reading-ch1.m4a`     | 160.0 s | 0.0546 | 820 KB |
+| 2      | `reading-c2.m4a`      | 153.6 s | 0.0714 | 790 KB |
+| 3      | `reading-c3.m4a`      | 151.5 s | 0.066  | 791 KB |
+| 4      | `reading-c4.m4a`      | 152.6 s | 0.0734 | 783 KB |
+| 5      | `reading-c5.m4a`      | 160.0 s | 0.0793 | 822 KB |
+| 6      | `reading-c6.m4a`      | 164.6 s | 0.0841 | 846 KB |
+| 7      | `reading-c7.m4a`      | 169.5 s | 0.0717 | 868 KB |
+| finale | `reading-finale.m4a`  | 174.6 s | 0.0681 | 893 KB |
+
+- **Written as notes, in code,** in `scripts/music/story-reading/`: `compose.py` writes chapter 1's, `engine.py` plays the other seven from the score in `pieces.py` (run it second: it brings each to chapter 1's loudness). Instruments and their license: `story/music/CREDITS.md`.
+- **Cut by `cut.py`** there, which prints the loop and the gain. An AAC file has silence at both ends, so each holds half a second of its loop again at each end, and the game loops between them.
+- **Level:** the loudest 1% of 50 ms at −44 dB in a phone's range (300 Hz to 9 kHz) at the default Music slider, as the owner heard it. That counts the 6.5 dB that the music bus's limiter adds to all it plays (its make-up gain).
+- **The joint,** measured in Chromium through the game's own player (`scripts/sounds/measure-reading.spec.ts`): no gap, its step smaller than the music's own quickest, its change of sound within what each piece's notes do elsewhere.
+- **The last thing a comic asks for:** downloaded once every page is drawn, at low priority, and not at all with the music off.
+- **One piece decoded at a time, at 16 kHz:** 19 to 22 MB, let go as the comic closes, before a fight loads. None holds anything to hear over 8 kHz (−53 dB and less of its energy).
+- **It remembers where it was** for as long as the game is open (`music/reading-song.ts`).
 
 ### The premiere's
 

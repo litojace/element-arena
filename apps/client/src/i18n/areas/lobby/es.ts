@@ -61,10 +61,12 @@ const lines: Lines<typeof lobby> = {
   "lobby.ui.closeDialog": "Cerrar ventana",
   "lobby.ui.menuContent": "Contenido del menú",
   "lobby.ui.screenActions": "Acciones de pantalla",
-  "lobby.unlock.raids.name": "Raids de jefe",
-  "lobby.unlock.raids.text":
-    "Pelea contra un jefe solo o con amigos. Cada jefe da un premio para lucir. Están en JUGAR.",
-  "lobby.unlock.raids.locked": "Raids de jefe desde Nv {level}",
+  "lobby.unlock.boss.text":
+    "El raid está abierto. Ve por tu cuenta o con amigos y gana algo para lucir.",
+  "lobby.unlock.spire.name": "La Spire",
+  "lobby.unlock.spire.text":
+    "Una torre más difícil en cada piso. Súbela por tu cuenta o con amigos.",
+  "lobby.unlock.spire.locked": "La Spire se abre en Nv {level}",
   "lobby.unlock.missions.name": "Misiones diarias",
   "lobby.unlock.missions.text":
     "Seis metas pequeñas al día. Cada una paga monedas.",

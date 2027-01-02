@@ -10,6 +10,7 @@
  * in, faded, as soon as it is, and all of them start again on a fresh audio
  * context (audio.ts `rebuild`), which `keep` looks after while any is wanted.
  */
+import { glide } from "./glide";
 import { SOUND_FILES, type BedId } from "./sound-files";
 
 /** One bed of a scene, and how loud. */
@@ -37,16 +38,6 @@ interface Voice {
   gain: GainNode;
 }
 
-/**
- * Move `param` to `to`, there (95%) in `seconds`, from wherever it is: a
- * curve that starts at the value of the moment, so a change that comes
- * before the last one ended never jumps.
- */
-function glide(param: AudioParam, to: number, now: number, seconds: number) {
-  param.cancelScheduledValues(now);
-  param.setTargetAtTime(to, now, Math.max(0.01, seconds / 3));
-}
-
 export class SoundBeds implements BedPlayer {
   private wanted: readonly BedLayer[] = [];
   private loudness = 1;
@@ -68,6 +59,12 @@ export class SoundBeds implements BedPlayer {
   /** The beds playing now (for the tests). */
   playing() {
     return [...this.voices.keys()];
+  }
+
+  /** What all of them go through, once any has played: what gives way to
+   *  them listens there. */
+  get heardThrough(): AudioNode | undefined {
+    return this.on?.all;
   }
 
   play(layers: readonly BedLayer[], seconds: number) {
