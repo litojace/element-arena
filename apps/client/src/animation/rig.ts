@@ -413,12 +413,12 @@ export class FighterRig {
    * on a 2D canvas: rig-rings.ts). A fight draws its rings live.
    */
   private rings?: RigRings;
-  /** Its long cloth is tucked away under it: it sits (seat-cloth.ts). */
   /** How far what it stands on raises it this frame (world px): its name goes
    *  up with it. */
   get propped() {
     return this.pile * this.baseY;
   }
+  /** Its long cloth is tucked away under it: it sits (seat-cloth.ts). */
   private tucked = false;
   /** How far down it was when it last sat, and when that was (`now`). */
   private seat = { depth: 0, at: 0, inAir: false };

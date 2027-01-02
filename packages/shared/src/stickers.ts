@@ -1,9 +1,10 @@
 /**
  * Comic stickers: Story mode's emotes (docs/story-stickers.md). Each chapter
  * gives one pack, four faces from its comic, in its first star chest, and an
- * achievement milestone gives one of medals (Medal Moods). A pack is a reward-only item (arena_shop_items: never sold, worn in no slot);
- * owning it is owning its stickers. Shared by the server (which checks the
- * sender owns one) and the client (which draws it).
+ * achievement milestone gives one of medals (Medal Moods). A pack is a
+ * reward-only item (arena_shop_items: never sold, worn in no slot); owning it
+ * is owning its stickers. Shared by the server (which checks the sender owns
+ * one) and the client (which draws it).
  *
  * On the wire a sticker is a quick line with one more field: `quick` is its
  * stand-in emote, `sticker` its id. An app from before stickers reads the
