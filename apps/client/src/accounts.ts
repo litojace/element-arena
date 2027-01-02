@@ -56,7 +56,7 @@ import {
 import { formSubmitButton } from "./dialog";
 import type { RaidScreen } from "./screens/raid-hall";
 import type { RaidData, RaidSeat, RaidTab } from "./screens/raid-hall-view";
-import { featureLocked } from "./feature-unlocks";
+import { opensAt } from "./feature-unlocks";
 import { openBosses } from "./raid-doors/doors";
 import type { SpireTab } from "./screens/spire-view";
 import type { SpireProgress } from "../../../packages/shared/src/spire";
@@ -2094,7 +2094,7 @@ export class AccountUI {
               friends: this.raidFriends,
               invited: [...(this.hooks.invitedFriends?.() ?? [])],
               storyDoor: this.hooks.storyDoor,
-              spireWaits: featureLocked("spire", this.level ?? undefined),
+              spireOpensAt: opensAt("spire", this.level ?? undefined),
             };
           },
           story: (stage) => this.hooks.toStory?.(stage),

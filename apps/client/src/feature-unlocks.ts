@@ -74,6 +74,9 @@ export const unlockText = (u: FeatureUnlock) => t(`lobby.unlock.${u.id}.text`);
 export function featureLocked(feature: Feature, level: number | undefined) {
   return level !== undefined && level < BY_ID[feature].level;
 }
+/** The level a feature still locked at this level opens at. */
+export const opensAt = (feature: Feature, level: number | undefined) =>
+  featureLocked(feature, level) ? BY_ID[feature].level : undefined;
 /** The features still locked at this level. */
 export function lockedFeatures(level: number | undefined): Feature[] {
   return FEATURE_UNLOCKS.filter((u) => featureLocked(u.id, level)).map(

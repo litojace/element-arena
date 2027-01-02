@@ -92,17 +92,29 @@ const floorName = (f: SpireFloor, zone: SpireZone) => spireFloorName(f, zone);
 const lockIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`;
 const chip = (c: CharacterId, size = 26) =>
   avatar(fighterPortrait(c), { element: CHARACTERS[c].element, size });
-/** The Spire's tile: the last card of the boss list. */
-export function spireCard(d: SpireData) {
+/**
+ * The Spire's tile: the last card of the boss list. With `opensAt`, the
+ * level it waits for, it is locked in the bosses' way and says PLAY's words.
+ */
+export function spireCard(d: SpireData, opensAt?: number) {
   const { highest, checkpoint } = spireStanding(d);
-  const corner = highest
-    ? tag(t("spire.card.floor", { floor: highest }), "ok")
-    : tag(t("spire.card.new"), "new");
+  const shut =
+    opensAt === undefined ? "" : t("hub.modes.blocked.level", { n: opensAt });
+  const corner = shut
+    ? `<span class="ui-tag is-lock">${lockIcon}${esc(t("raid.card.locked"))}</span>`
+    : highest
+      ? tag(t("spire.card.floor", { floor: highest }), "ok")
+      : tag(t("spire.card.new"), "new");
   const line = pastGate(d)
     ? t("spire.card.line", { floor: highest, checkpoint })
     : t("spire.card.lineGate", gateWords());
-  const label = t("spire.card.label", { floor: highest, checkpoint });
-  return `<button type="button" class="rh-card rh-spire-card" style="--boss:${SPIRE_COLOR}" data-raid-spire aria-label="${esc(label)}"><span class="rh-card-art spire-card-art"><img src="${spirePoster}" alt="" width="900" height="1350" decoding="async" /></span><span class="rh-card-top">${corner}<span class="rh-stars spire-floors" aria-hidden="true">${t("spire.card.floors", { n: SPIRE_BUILT_TOP })}</span></span><span class="rh-card-text"><b class="rh-card-name">${t("spire.name")}</b><small class="ui-note rh-card-line">${esc(line)}</small><span class="rh-card-foot"><span class="ui-note">${t("spire.card.foot")}</span></span></span></button>`;
+  const label = shut
+    ? `${t("spire.name")}, ${t("raid.card.state.locked", { door: shut })}`
+    : t("spire.card.label", { floor: highest, checkpoint });
+  const about = shut
+    ? `<small class="rh-card-door">${esc(shut)}</small>`
+    : `<small class="ui-note rh-card-line">${esc(line)}</small><span class="rh-card-foot"><span class="ui-note">${t("spire.card.foot")}</span></span>`;
+  return `<button type="button" class="rh-card rh-spire-card${shut ? " is-locked" : ""}" style="--boss:${SPIRE_COLOR}" data-raid-spire${shut ? '="locked"' : ""} aria-label="${esc(label)}"><span class="rh-card-art spire-card-art"><img src="${spirePoster}" alt="" width="900" height="1350" decoding="async" /></span><span class="rh-card-top">${corner}<span class="rh-stars spire-floors" aria-hidden="true">${t("spire.card.floors", { n: SPIRE_BUILT_TOP })}</span></span><span class="rh-card-text"><b class="rh-card-name">${t("spire.name")}</b>${about}</span></button>`;
 }
 
 /** The Spire's own prize on a floor, beside its coins and title. */

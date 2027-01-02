@@ -300,6 +300,18 @@ test("a player without the story sees the raids' door alone", async ({
       );
     }
     await expect(page.locator(".rh-room")).not.toContainText(/story/i);
+    // The Spire is shut until Lv 3, as on PLAY: its tile says so, and a tap
+    // stays in the list.
+    const spire = page.locator("[data-raid-spire]");
+    await expect(spire.locator(".rh-card-door")).toHaveText(
+      fill(m["hub.modes.blocked.level"], { n: 3 }),
+    );
+    await spire.click();
+    await expect(spire).toHaveClass(/is-nope/);
+    await expect(page.locator(".rh-grid")).toBeVisible();
+    await settle(page);
+    expect(await spilled(page)).toEqual([]);
+    expect(await nameLines(page)).toEqual([]);
     await card(page, "grumblecrag").click();
     await expect(page.locator("[data-raid-story]")).toHaveCount(0);
     await expect(page.locator("[data-raid-start]")).toBeDisabled();

@@ -12,6 +12,7 @@ import {
 import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
 import { weeklyModel } from "../spire/weekly/tab";
 import { parse, patch } from "../ui/patch";
+import { sayNo } from "../ui/say-no";
 import { enter, markTabs, playTabSwitch, whenSettled } from "../ui/motion";
 import {
   raidMarkup,
@@ -306,6 +307,7 @@ export function openRaids(
     if (!t || !root().contains(t) || t.disabled) return;
     const d = t.dataset;
     if (d.raidCard) openBoss(d.raidCard as RaidBossId);
+    else if (d.raidSpire === "locked") sayNo(t);
     else if (d.raidSpire !== undefined) openSpire();
     else if (d.spirePreview) {
       // The page's preview follows the floor, and its large preview opens.
