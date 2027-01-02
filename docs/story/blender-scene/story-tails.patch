@@ -1,99 +1,1297 @@
-From e42ea4d07a17f85a9d971e7795cfcaf935edce0e Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Sat, 2 Jan 2027 07:41:13 +0000
-Subject: [PATCH] A comic's tail ends at its speaker's edge, never on them
-
-For a figure with a marked face only the mark's squares stopped the tail, so
-its tip lay on a turtle's brow or hat and a crab's castle: 76 pages. Its own
-drawn edge stops it now, as everybody else's. What stands over and beside the
-face counts as its head, so that bubbles that were right stay where they were.
-comic-bubble-problems.ts fails on a tip that lies on its own speaker.
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01DkYiJqaQGcAxNvN8drZ2eC
----
- .../src/story/comic/bubbles/panel-map.ts      | 42 +++++-----
- tests/visual/comic-bubble-problems.ts         | 82 ++++++++++++++++---
- 2 files changed, 93 insertions(+), 31 deletions(-)
-
+diff --git a/apps/client/src/story/comic/bubbles/living-edge.ts b/apps/client/src/story/comic/bubbles/living-edge.ts
+new file mode 100644
+index 000000000..4aa8abc94
+--- /dev/null
++++ b/apps/client/src/story/comic/bubbles/living-edge.ts
+@@ -0,0 +1,137 @@
++/**
++ * The edge of all a speaker covers as it sways (sway.ts), hats, hoods and
++ * antennae too thin to fill a square counted. A bubble is placed by the still
++ * (place-costs.ts); its ink keeps CLEAR of this edge, so that it never lies on
++ * who it belongs to (owner, 1 Jan, on a tail's tip in a turtle's face).
++ */
++import type { FaceSpot } from "../cast/guest";
++import type { Solid } from "./figure-body";
++import { holds, type Oval, type Point } from "./oval";
++import { inShare, lengthOf, type TailCurve } from "./outline";
++import { alongTail, toBox } from "./tail";
++
++/** Clear px, at 12 px letters, between a bubble's ink and its own speaker. */
++const CLEAR = 3;
++/** And what one that is cut short for it gets: a speaker's little moves, now
++ *  and then (an ear that perks up), go further than its sway. */
++const CUT_CLEAR = 5;
++/** The shortest a tail is cut to for it: shorter, it points nowhere. */
++const STUB = 7;
++/** Points looked at along a tail's two sides and its middle. */
++const LOOKS = 12;
++
++export interface LivingEdge {
++  /** The middles of the squares along it. */
++  points: readonly Point[];
++  /** The box they are in, px. */
++  box: FaceSpot;
++  /** Whether a point is on the figure. */
++  holds(p: Point): boolean;
++  /** Half a square, px. */
++  half: number;
++}
++
++/** The edge of a figure that fills the squares `body`, each `cell` px. */
++export function livingEdge(
++  body: Solid,
++  { across, down }: { across: number; down: number },
++  cell: number,
++): LivingEdge {
++  const points: Point[] = [];
++  for (let y = 0; y < down; y++)
++    for (let x = 0; x < across; x++) {
++      if (!body(x, y)) continue;
++      const inside =
++        body(x - 1, y) && body(x + 1, y) && body(x, y - 1) && body(x, y + 1);
++      if (inside) continue;
++      points.push({ x: (x + 0.5) * cell, y: (y + 0.5) * cell });
++    }
++  const [xs, ys] = [points.map((p) => p.x), points.map((p) => p.y)];
++  const half = cell / 2;
++  const least = (of: number[]) => of.reduce((a, b) => Math.min(a, b), Infinity);
++  const most = (of: number[]) => of.reduce((a, b) => Math.max(a, b), -Infinity);
++  return {
++    points,
++    box: {
++      left: least(xs) - half,
++      right: most(xs) + half,
++      top: least(ys) - half,
++      bottom: most(ys) + half,
++    },
++    holds: ({ x, y }) => body(Math.floor(x / cell), Math.floor(y / cell)),
++    half,
++  };
++}
++
++/** How far a point is from the edge, px: 0 on the figure, `most` at most. */
++function toEdge(p: Point, edge: LivingEdge, most: number) {
++  if (toBox(p, edge.box) >= most) return most;
++  if (edge.holds(p)) return 0;
++  let least = most ** 2;
++  for (const q of edge.points) {
++    const dx = Math.max(0, Math.abs(q.x - p.x) - edge.half),
++      dy = Math.max(0, Math.abs(q.y - p.y) - edge.half);
++    least = Math.min(least, dx * dx + dy * dy);
++  }
++  return Math.sqrt(least);
++}
++
++/** How many px of its clear `room` a tail lacks, where it lacks most. */
++function lacks(tail: TailCurve, edge: LivingEdge, room: number) {
++  let most = 0;
++  for (const p of alongTail(tail, LOOKS)) {
++    const need = room + p.half;
++    most = Math.max(most, need - toEdge(p, edge, need));
++  }
++  return most;
++}
++
++/** A tail cut short where its ink, `past` px round it, would come on its
++ *  speaker. One that is clear stays as it is. */
++export function cutShort(
++  tail: TailCurve,
++  edge: LivingEdge,
++  past: number,
++  unit: number,
++): TailCurve {
++  if (!lacks(tail, edge, past + CLEAR * unit)) return tail;
++  const room = past + CUT_CLEAR * unit;
++  let [best, least] = [tail, lacks(tail, edge, room)];
++  const length = lengthOf(tail);
++  for (let left = length - 1; least > 0 && left >= STUB * unit; left--) {
++    const shorter = inShare(tail, left / length);
++    const lack = lacks(shorter, edge, room);
++    if (lack < least - 0.01) [best, least] = [shorter, lack];
++  }
++  return best;
++}
++
++/** How many px even the shortest tail from there lacks of its clear room. */
++export function noRoomFor(
++  tail: TailCurve,
++  edge: LivingEdge,
++  past: number,
++  unit: number,
++) {
++  const share = Math.min(1, (STUB * unit) / (lengthOf(tail) || 1));
++  const need = past + CLEAR * unit;
++  return need - toEdge(inShare(tail, share).tip, edge, need);
++}
++
++/** At how many points of its speaker's edge a body, its ink `reach` px round
++ *  it, comes too near. */
++export function leansOn(
++  body: Oval,
++  { points, box, half }: LivingEdge,
++  reach: number,
++  unit: number,
++) {
++  const more = reach + CLEAR * unit;
++  const near =
++    body.x + body.a + more > box.left &&
++    body.x - body.a - more < box.right &&
++    body.y + body.b + more > box.top &&
++    body.y - body.b - more < box.bottom;
++  if (!near) return 0;
++  return points.filter((p) => holds(body, p, more + half)).length;
++}
+diff --git a/apps/client/src/story/comic/bubbles/outline.ts b/apps/client/src/story/comic/bubbles/outline.ts
+index fa547bdd9..f216a4142 100644
+--- a/apps/client/src/story/comic/bubbles/outline.ts
++++ b/apps/client/src/story/comic/bubbles/outline.ts
+@@ -112,17 +112,20 @@ export interface TailCurve {
+   half: number;
+ }
+ 
++/** How far a tail's tip is from its root, px. */
++export const lengthOf = ({ root, tip }: TailCurve) =>
++  Math.hypot(tip.x - root.x, tip.y - root.y);
++
++/** The same tail, `share` as long. */
++export const inShare = (tail: TailCurve, share: number): TailCurve => ({
++  ...tail,
++  tip: mix(tail.root, tail.tip, share),
++  bend: mix(tail.root, tail.bend, share),
++});
++
+ /** The same tail `by` px longer at its tip (under 0: shorter). */
+-export function longer(tail: TailCurve, by: number): TailCurve {
+-  const { root, tip, bend } = tail;
+-  const length = Math.hypot(tip.x - root.x, tip.y - root.y) || 1;
+-  const share = Math.max(0.4, 1 + by / length);
+-  return {
+-    ...tail,
+-    tip: mix(root, tip, share),
+-    bend: mix(root, bend, share),
+-  };
+-}
++export const longer = (tail: TailCurve, by: number) =>
++  inShare(tail, Math.max(0.4, 1 + by / (lengthOf(tail) || 1)));
+ 
+ /** How wide a tail still is at its bend, of its root. */
+ export const BEND_HALF = 0.42;
 diff --git a/apps/client/src/story/comic/bubbles/panel-map.ts b/apps/client/src/story/comic/bubbles/panel-map.ts
-index 5d81262ea..355a33dcb 100644
+index 5d81262ea..b1d3e1c6c 100644
 --- a/apps/client/src/story/comic/bubbles/panel-map.ts
 +++ b/apps/client/src/story/comic/bubbles/panel-map.ts
-@@ -56,9 +56,10 @@ export interface Figure {
-   stands: Point & { width: number };
-   /** A thing: covering it, or crossing it with a tail, hides nobody. */
-   faceless: boolean;
--  /** Its head's squares, by their middles. */
-+  /** Its head's squares, by their middles, and those of what stands over and
-+   *  beside a marked face: a turtle's hat and shell, a crab's castle. */
-   head: readonly Point[];
--  /** The box its head is in, px. */
-+  /** The box that is in, px. */
-   headBox: FaceSpot;
-   /** Its head to the tips of its antennae and ears, too thin to fill a
-    *  square: what every bubble, and another's tail, keeps off, */
-@@ -368,7 +369,11 @@ function figureOf(
-   const [left, right] = [share(0.04), share(0.96)];
-   const head = cells.filter(([x]) => x >= left && x <= right);
-   const headIsIn = { left, right, top: box.top, bottom: box.bottom };
--  const headBox = inPx(headIsIn);
-+  // A tail may end by what stands over and beside a marked face too, a third
-+  // of its width out: a turtle's hat and shell, a crab's towers and claws.
-+  const out = (right - left) / 3;
-+  const aroundFace: Solid = (x, y) =>
-+    solid(x, y) && x >= left - out && x <= right + out && y <= box.bottom;
-   const rim = rimOf(
-     canvas,
-     painted.touched,
-@@ -376,17 +381,15 @@ function figureOf(
-     crown ? markedIn(crown, whole) : undefined,
-     grid,
-   );
--  // A face low on a figure is pointed at over the rest of it (a turtle's,
--  // under its shell), but never over its crown (a snail's eyes on their
--  // stalks); any other tail stops at the figure's edge.
--  const facesAndCrown = new Set(
--    [...head, ...(crown ? rim.squares : [])].map(
--      ([x, y]) => y * grid.across + x,
--    ),
-+  // A tail stops at the figure's edge, wherever its face is: over a turtle's
-+  // hat or brow its tip lay on the head it points at (owner, 1 Jan). A marked
-+  // crown stops it too where it is too thin to fill a square (a snail's
-+  // stalks).
-+  const thin = new Set(
-+    (crown ? rim.squares : []).map(([x, y]) => y * grid.across + x),
-   );
--  const reached: Solid = canvas.dataset.face
--    ? (x, y) => facesAndCrown.has(y * grid.across + x)
--    : solid;
-+  const reached: Solid = (x, y) => solid(x, y) || thin.has(y * grid.across + x);
-+  const edge = inPx(boxRound(solid, grid));
-   if (!faceless) {
-     for (const [x, y] of rim.squares) grid.mark(x, y, WEIGHT.tips);
-     for (const [x, y] of head) grid.mark(x, y, WEIGHT.face);
-@@ -406,15 +409,14 @@ function figureOf(
-     faceless,
-     mouth: middleOf(share(0.5), box.mouth),
-     brow: middleOf(share(0.5), box.top + (box.mouth - box.top) * 0.45),
--    head: head.map(([x, y]) => middleOf(x, y)),
--    headBox,
-+    head: (canvas.dataset.face
-+      ? filled.filter(([x, y]) => aroundFace(x, y))
-+      : head
-+    ).map(([x, y]) => middleOf(x, y)),
-+    headBox: inPx(canvas.dataset.face ? boxRound(aroundFace, grid) : headIsIn),
-     rim: rim.squares.map(([x, y]) => middleOf(x, y)),
-     rimBox: inPx(rim.box),
--    coversIn: canvas.dataset.face
--      ? crown
--        ? inPx(rim.box)
--        : headBox
--      : inPx(boxRound(solid, grid)),
-+    coversIn: crown ? roundBoth(edge, inPx(rim.box)) : edge,
+@@ -7,7 +7,9 @@
+ import type { FaceSpot } from "../cast/guest";
+ import { SOLID_ALPHA } from "../figure-box";
+ import { bodyOf, type Solid } from "./figure-body";
++import { livingEdge, type LivingEdge } from "./living-edge";
+ import type { Point } from "./oval";
++import { swayOf } from "../sway";
+ 
+ /** The grid's squares, px. */
+ const CELL = 4;
+@@ -69,6 +71,8 @@ export interface Figure {
+   covers(p: Point): boolean;
+   /** and the box, px, outside which it never has. */
+   coversIn: FaceSpot;
++  /** Where its own bubbles' ink stops: all of it, as it sways. */
++  edge: LivingEdge;
+ }
+ 
+ /**
+@@ -89,6 +93,9 @@ export interface PanelMap {
+   width: number;
+   height: number;
+   figures: readonly Figure[];
++  /** Whether what lies on its own speaker as it bobs costs (placement.ts
++   *  places by the stills first). */
++  living?: boolean;
+   /** What a strip at height `y` from `x0` to `x1` would cover, px² × weight. */
+   strip(y: number, x0: number, x1: number): number;
+ }
+@@ -330,6 +337,7 @@ function figureOf(
+   canvas: HTMLCanvasElement,
+   at: Rect,
+   painted: Painted,
++  sways: Solid,
+   grid: Grid,
+ ): Figure | undefined {
+   const solid = bodyOf(painted.solid, grid);
+@@ -416,6 +424,7 @@ function figureOf(
+         : headBox
+       : inPx(boxRound(solid, grid)),
      covers: (p) => reached(Math.floor(p.x / CELL), Math.floor(p.y / CELL)),
++    edge: livingEdge(bodyOf(sways, grid), grid, CELL),
    };
  }
+ 
+@@ -466,9 +475,18 @@ export function mapPanel(panel: HTMLElement): PanelMap {
+     canvas,
+     at: rectOf(canvas),
+   }));
++  // A speaker that lives is there once more, in all it covers as it does.
++  const swaying = pictures.map(({ canvas, at }) => swayOf(canvas, at));
++  const painted = solidsOf(
++    [...pictures, ...swaying.flatMap((sway) => sway ?? [])],
++    grid,
++  );
++  const ofSways = painted.slice(pictures.length);
++  const sways = swaying.map((sway, i) =>
++    sway ? ofSways.shift()!.touched : painted[i].touched,
++  );
+   const figures: Figure[] = [];
+-  solidsOf(pictures, grid).forEach((painted, i) => {
+-    const { canvas, at } = pictures[i];
++  pictures.forEach(({ canvas, at }, i) => {
+     if (canvas.classList.contains("is-background")) return;
+     // Someone's shadow on a wall has no face, but it is what is looked at. A
+     // dark crowd in the scenery's own layer is scenery.
+@@ -476,10 +494,10 @@ export function mapPanel(panel: HTMLElement): PanelMap {
+     if (shape && canvas.closest(".sc-layer")) return;
+     for (let y = 0; y < grid.down; y++)
+       for (let x = 0; x < grid.across; x++)
+-        if (painted.solid(x, y))
++        if (painted[i].solid(x, y))
+           grid.mark(x, y, shape ? WEIGHT.body : WEIGHT.thing);
+     if (shape || !canvas.classList.contains("sc-actor")) return;
+-    const figure = figureOf(canvas, at, painted, grid);
++    const figure = figureOf(canvas, at, painted[i], sways[i], grid);
+     if (figure) figures.push(figure);
+   });
+   for (const e of all(panel, "[data-keep-clear]"))
+diff --git a/apps/client/src/story/comic/bubbles/place-costs.ts b/apps/client/src/story/comic/bubbles/place-costs.ts
+index 0a0b8bfc0..f81212d04 100644
+--- a/apps/client/src/story/comic/bubbles/place-costs.ts
++++ b/apps/client/src/story/comic/bubbles/place-costs.ts
+@@ -6,7 +6,9 @@
+  */
+ import { fitsOf, type Fit } from "./body-fit";
+ import { hangsOverAnother } from "./hangs-over";
++import { cutShort, leansOn, noRoomFor } from "./living-edge";
+ import { apart, holds, spanAt, type Oval } from "./oval";
++import { lengthOf } from "./outline";
+ import type { PanelMap } from "./panel-map";
+ import { tailTimeOf, type Bubble, type Speech, type TailTime } from "./speech";
+ import {
+@@ -20,7 +22,7 @@ import {
+   toHead,
+   type Tail,
+ } from "./tail";
+-import { VOICE_LOOKS } from "./voices";
++import { pastTip, VOICE_LOOKS } from "./voices";
+ 
+ /** Clear px, at 12 px letters: from the panel's edge, */
+ export const EDGE = 5;
+@@ -98,8 +100,8 @@ function tailCost(
+   { unit, voice }: Speech,
+   map: PanelMap,
+ ) {
+-  const { root, tip, clear } = tail;
+-  const length = Math.hypot(tip.x - root.x, tip.y - root.y) / unit;
++  const { tip, clear } = tail;
++  const length = lengthOf(tail) / unit;
+   // (Among a shout's spikes a short tail is one more spike.)
+   const shortest = 13 + VOICE_LOOKS[voice].reach;
+   let cost = 0;
+@@ -131,6 +133,28 @@ const BRUSHED = 90;
+  *  Wick's and Duskveil's words in chapter 3 went back over you.) */
+ const NOT_THEIRS = 60;
+ 
++/** What coming on its own speaker costs a bubble, in a living map: each px
++ *  that even its shortest tail lacks of its clear room, and each square of
++ *  them its body is too near. */
++const ON_ITS_OWN = { tail: 12, body: 12 };
++function onItsOwn(
++  body: Oval,
++  tails: readonly Tail[],
++  { goals, unit, voice }: Speech,
++  reach: number,
++): number {
++  let cost = 0;
++  goals.forEach((goal, i) => {
++    if (!("figure" in goal)) return;
++    const { edge } = goal.figure;
++    cost += leansOn(body, edge, reach, unit) * ON_ITS_OWN.body;
++    if (!tails[i]) return;
++    const lacks = noRoomFor(tails[i], edge, pastTip(voice) * unit, unit);
++    cost += (lacks / unit) * ON_ITS_OWN.tail;
++  });
++  return cost;
++}
++
+ /** The cost of a body by itself, whatever else is said. */
+ export function aloneCost(
+   body: Oval,
+@@ -166,9 +190,12 @@ export function aloneCost(
+   cost += (past * 0.3) / unit;
+   if (!speech.follows) cost += (Math.abs(y - b - wish.top) * 0.16) / unit;
+   if (hangsOverAnother(body, speech, tailTime, map)) cost += NOT_THEIRS;
+-  if (tailTime === "none") return cost;
++  if (tailTime === "none")
++    return cost + (map.living ? onItsOwn(body, [], speech, reach) : 0);
+   if (cost > HOPELESS) return cost + TAIL_UNSEEN;
+-  tailsOf(body, speech, map).forEach((tail, i) => {
++  const tails = tailsOf(body, speech, map);
++  if (map.living) cost += onItsOwn(body, tails, speech, reach);
++  tails.forEach((tail, i) => {
+     const goal = speech.goals[i];
+     // (Seen a moment only: it may be long, but on nobody.)
+     if (tailTime === "first") {
+@@ -314,6 +341,8 @@ function tailTrouble(
+ export interface Placement {
+   /** How bad the whole of it is: the least is taken. */
+   cost: number;
++  /** The ways it was made of. */
++  start: Start;
+   bubbles: Bubble[];
+   /** By line: its name must show, since its tail, or that of the ones
+    *  joined after it, doesn't say who speaks. */
+@@ -377,5 +406,17 @@ export function judge(
+   for (let i = unsure.length - 1; i > 0; i--)
+     if (unsure[i] && speeches[i].follows)
+       [unsure[i - 1], unsure[i]] = [true, false];
+-  return { cost, bubbles, unsure };
++  return { cost, start, bubbles: bubbles.map(offItsOwn), unsure };
++}
++
++/** The bubble as it is drawn: its tails end clear of who they point at. */
++function offItsOwn(bubble: Bubble): Bubble {
++  const { unit, voice, goals } = bubble.speech;
++  const tails = bubble.tails.map((tail, i) => {
++    const goal = goals[i];
++    if (!("figure" in goal)) return tail;
++    const past = pastTip(voice) * unit;
++    return { ...tail, ...cutShort(tail, goal.figure.edge, past, unit) };
++  });
++  return { ...bubble, tails };
+ }
+diff --git a/apps/client/src/story/comic/bubbles/placement.ts b/apps/client/src/story/comic/bubbles/placement.ts
+index 868b0a745..35965ccde 100644
+--- a/apps/client/src/story/comic/bubbles/placement.ts
++++ b/apps/client/src/story/comic/bubbles/placement.ts
+@@ -66,6 +66,8 @@ const WIDE: Width = { free: 400, carried: 1200, fromOne: 60 };
+ /** What the whole of a good panel costs at most, by the line. */
+ const GOOD = 60;
+ 
++/** Sums of the same costs differ by less than this. */
++const HAIR = 0.01;
+ /** Of the starts at the end, how many get the last touch (nudge.ts). */
+ const FINISHED = 6;
+ 
+@@ -263,8 +265,47 @@ function keepBest(starts: Start[], joining: number | undefined, width: Width) {
+   return [...fair, ...more].slice(0, most);
+ }
+ 
+-/** Give every line its bubble. */
++/**
++ * Give every line its bubble. First by how everyone stands; only if one of
++ * them then lies on its own speaker as they bob (living-edge.ts) is it moved,
++ * as little as will do, or, with no room near by, is a place looked for again.
++ */
+ export function* placing(speeches: Speech[], map: PanelMap): Sliced<Placement> {
++  const standing = yield* bestOf(speeches, map);
++  const living = { ...map, living: true };
++  const start = weighedIn(living, standing.start, speeches, map);
++  if (start.cost <= standing.start.cost + HAIR) return standing;
++  const moved = yield* nudged(start, speeches, living);
++  const again = weighedIn(map, moved.start, speeches, living);
++  if (moved.start.cost <= again.cost + HAIR) return moved;
++  const anew = yield* bestOf(speeches, living);
++  return anew.cost < moved.cost ? anew : moved;
++}
++
++/** A start made in the map `from`, with what its places cost in `map`. */
++function weighedIn(
++  map: PanelMap,
++  { ways, cost }: Start,
++  speeches: readonly Speech[],
++  from: PanelMap,
++): Start {
++  const weighed = ways.map((way, i) => {
++    const alone = (on: PanelMap) =>
++      aloneCost(
++        way.body,
++        way.fit,
++        speeches[i],
++        tailTimeOf(speeches[i], speeches[i + 1]),
++        on,
++      );
++    return { ...way, cost: way.cost - alone(from) + alone(map) };
++  });
++  const more = weighed.reduce((sum, w, i) => sum + w.cost - ways[i].cost, 0);
++  return { ways: weighed, cost: cost + more };
++}
++
++/** The best places in one map. */
++function* bestOf(speeches: Speech[], map: PanelMap): Sliced<Placement> {
+   const quick = yield* searched(speeches, map, QUICK);
+   if (quick.cost <= GOOD * speeches.length) return quick;
+   const wide = yield* searched(speeches, map, WIDE);
+diff --git a/apps/client/src/story/comic/bubbles/voices.ts b/apps/client/src/story/comic/bubbles/voices.ts
+index 843bfa9af..731f20961 100644
+--- a/apps/client/src/story/comic/bubbles/voices.ts
++++ b/apps/client/src/story/comic/bubbles/voices.ts
+@@ -99,6 +99,14 @@ export const VOICE_LOOKS: Readonly<Record<BubbleVoice, VoiceLook>> = {
+   },
+ };
+ 
++/** How far a voice's ink goes on past its tail's tip, px at 12 px letters. */
++export const pastTip = (voice: BubbleVoice) =>
++  Math.max(
++    ...VOICE_LOOKS[voice].layers.map(({ fill, grow, tail }) =>
++      fill === "ink" ? (tail ? tail.long + tail.grow : grow) : 0,
++    ),
++  );
++
+ /**
+  * Whether two bubbles in a row by one speaker run into each other as one
+  * outline. A burst's spikes beside a smooth curve would leave a ragged
+diff --git a/apps/client/src/story/comic/comic-actors.ts b/apps/client/src/story/comic/comic-actors.ts
+index 03daef719..d9c05965b 100644
+--- a/apps/client/src/story/comic/comic-actors.ts
++++ b/apps/client/src/story/comic/comic-actors.ts
+@@ -26,6 +26,7 @@ import type {
+ } from "./comic-types";
+ import { TRIGGER_MS } from "./move-ms";
+ import type { Stance } from "./figure-box";
++import type { Sway } from "./sway";
+ 
+ /** One pose to paint: who, in which look, how far into which move. */
+ export interface PoseOrder {
+@@ -100,6 +101,9 @@ export interface PoseOrder {
+   /** Its feet are on a floor we see (a guest's: cast/foot-shades.ts, and a
+    *  Keeper's own shadow). */
+   onFloor?: boolean;
++  /** It says something in a panel where it is live: what it covers as it sways
++   *  is painted too (PaintedPose.sway). */
++  speaks?: boolean;
+ }
+ 
+ /** Whether it draws its own shadow, which is no part of its body. */
+@@ -180,7 +184,8 @@ export const poseKey = (p: PoseOrder) =>
+ /**
+  * Each pose of `orders` once. Panels that end in the same pose may come to it
+  * from other ways of looking (turnsFrom): it keeps them all, or the art of a
+- * way only one of them looks would never load. Their faces likewise.
++ * way only one of them looks would never load. Their faces likewise, and that
++ * one of them speaks.
+  */
+ export function uniquePoses(orders: readonly PoseOrder[]): PoseOrder[] {
+   const poses = new Map<string, PoseOrder>();
+@@ -193,6 +198,7 @@ export function uniquePoses(orders: readonly PoseOrder[]): PoseOrder[] {
+         ...new Set([...(before?.turnsFrom ?? []), ...(order.turnsFrom ?? [])]),
+       ],
+       faces: facesOnce([...(before?.faces ?? []), ...(order.faces ?? [])]),
++      speaks: order.speaks || before?.speaks,
+     });
+   }
+   return [...poses.values()];
+@@ -244,6 +250,8 @@ export interface PaintedPose {
+   figure: PoseBox;
+   /** How the figure stands, for its shadow (figure-shade.ts), likewise. */
+   stance: Stance;
++  /** A speaker's: all it covers as it sways in the pose. */
++  sway?: Sway;
+ }
+ 
+ /** Whether the rig plays this move from its pose flags, not trigger(). */
+@@ -367,7 +375,8 @@ export const inItsStone = (a: ComicActor): ComicActor | undefined =>
+   a.stone?.wakes === undefined ? undefined : { ...a, stone: {} };
+ 
+ /**
+- * Hold each rig still `at` seconds into its pose, as its own frames would. In
++ * Hold each rig still `at` seconds into its pose, as its own frames would, and
++ * give back how it goes on holding it (to `ms` after its still). In
+  * its own look, the one a figure is measured by (inOwnLook), nothing flies
+  * off it: a spark that touched the tail counted as body, and that champion
+  * was painted small and off its shadow, now and then (Voltkit, 23 Dec).
+@@ -380,7 +389,7 @@ export function holdStill(
+ ) {
+   const { start, end } = heldFor(order);
+   if (!heldMove(order.pose)) rig.trigger(order.pose, start, TRIGGER_MS);
+-  for (let now = start; ; now = Math.min(end, now + 1000 / 60)) {
++  const renderAt = (now: number) =>
+     rig.render(
+       {
+         order,
+@@ -406,6 +415,12 @@ export function holdStill(
+       1,
+       1,
+     );
+-    if (now >= end) return end;
+-  }
++  let now = start;
++  /** Frame after frame, to `till`: its ears and leaves swing by them. */
++  const goOnTo = (till: number, frame: number) => {
++    for (; now < till; now += frame) renderAt(now);
++    renderAt((now = till));
++  };
++  goOnTo(end, 1000 / 60);
++  return (ms: number) => goOnTo(end + ms, 1000 / 30);
+ }
+diff --git a/apps/client/src/story/comic/comic-bubbles.ts b/apps/client/src/story/comic/comic-bubbles.ts
+index b517c8bba..8aca4fc43 100644
+--- a/apps/client/src/story/comic/comic-bubbles.ts
++++ b/apps/client/src/story/comic/comic-bubbles.ts
+@@ -10,6 +10,8 @@
+  * - line-breaks.ts, body-fit.ts: the words' lines and the oval round them;
+  * - placement.ts, place-costs.ts, nudge.ts, in-slices.ts: where each goes;
+  * - tail.ts: how its tail reaches who speaks;
++ * - living-edge.ts: how near it may come to who speaks, as that one sways
++ *   (../sway.ts);
+  * - voices.ts, outline.ts, draw-bubbles.ts: the drawing.
+  *
+  * A page's bubbles are placed once, before it shows, for its size and its
+diff --git a/apps/client/src/story/comic/comic-panel.ts b/apps/client/src/story/comic/comic-panel.ts
+index 6935ac671..c8db468e6 100644
+--- a/apps/client/src/story/comic/comic-panel.ts
++++ b/apps/client/src/story/comic/comic-panel.ts
+@@ -54,6 +54,7 @@ import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
+ import { lampNode, lampVars } from "./panel-lamp";
+ import { restShade, shadeNode } from "./shade-node";
+ import { ringsNode } from "./panel-rings";
++import { keepSway } from "./sway";
+ import { waterNodes } from "./water/water-nodes";
+ import type { WaterName, WaterSheet } from "./water/water-sheets";
+ import type {
+@@ -174,6 +175,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
+     const crown = crownOf(a);
+     if (crown) figure.dataset.crown = JSON.stringify(crown);
+     if (isFaceless(a.who)) figure.dataset.faceless = "";
++    // (A turned one's is not turned with it.)
++    if (!a.layer && !a.turned) keepSway(figure, painted);
+     // (Not the real one: a bubble's tail goes to that one first.)
+     if (a.echo || a.copy) figure.dataset.echo = "";
+     if (a.echo) layWash(figure, a);
+diff --git a/apps/client/src/story/comic/comic-rig-game.ts b/apps/client/src/story/comic/comic-rig-game.ts
+index 0049992bd..fad1f372b 100644
+--- a/apps/client/src/story/comic/comic-rig-game.ts
++++ b/apps/client/src/story/comic/comic-rig-game.ts
+@@ -270,7 +270,11 @@ export class ComicRigGame {
+   ): Promise<Map<string, PaintedPose>> {
+     const unique = uniquePoses(orders);
+     await this.art.load(unique, pace);
+-    const missing = unique.filter((o) => !painted.has(poseKey(o)));
++    // (One painted for a page where it says nothing has no sway yet.)
++    const missing = unique.filter((o) => {
++      const still = painted.get(poseKey(o));
++      return !still || (o.speaks && !still.sway);
++    });
+     return this.painter.paint(missing, pace);
+   }
+ 
+diff --git a/apps/client/src/story/comic/comic-stage.ts b/apps/client/src/story/comic/comic-stage.ts
+index e85b7fd66..eaf44be5a 100644
+--- a/apps/client/src/story/comic/comic-stage.ts
++++ b/apps/client/src/story/comic/comic-stage.ts
+@@ -80,6 +80,14 @@ const posesOf = (panel: ComicPanel) => [
+   ...[striking(panel) ?? []].flat(),
+ ];
+ 
++/** Whether nobody in `panel` ever moves: a memory and a photo are their stills. */
++const isStill = ({ memory, photo }: ComicPanel) => !!memory || !!photo;
++
++/** Whether `a` says something in `panel`, alone or with another, as it lives. */
++const speaksIn = (panel: ComicPanel, { who }: ComicActor) =>
++  !isStill(panel) &&
++  (panel.bubbles ?? []).some((b) => b.who === who || b.with === who);
++
+ /** Every pose some pages' panels show, for the player `you`. */
+ export const ordersOf = ({ pages }: Pick<Comic, "pages">, you: ComicYou) =>
+   pages.flatMap((p) =>
+@@ -87,6 +95,7 @@ export const ordersOf = ({ pages }: Pick<Comic, "pages">, you: ComicYou) =>
+       posesOf(panel).map((a) => ({
+         ...orderFor(a, you),
+         tall: closestIn(panel, a),
++        speaks: speaksIn(panel, a),
+       })),
+     ),
+   );
+@@ -408,7 +417,7 @@ export class ComicStage {
+   /** Whether a panel's cast is live: not on Low graphics, nor in a memory or
+    *  a photo. */
+   private plays = (panel: ComicPanel) =>
+-    this.castLive && !panel.memory && !panel.photo && !this.castless.has(panel);
++    this.castLive && !isStill(panel) && !this.castless.has(panel);
+ 
+   /** How far into `panel` it opens, ms (comic-timing.ts). */
+   opensAt = (panel: ComicPanel, carried: boolean) =>
+diff --git a/apps/client/src/story/comic/still-painter.ts b/apps/client/src/story/comic/still-painter.ts
+index 0f0e2f823..0aecf9768 100644
+--- a/apps/client/src/story/comic/still-painter.ts
++++ b/apps/client/src/story/comic/still-painter.ts
+@@ -18,8 +18,10 @@ import { roomOf } from "./cast";
+ import { OWN_LOOK_ZOOM, type CastArt } from "./cast-art";
+ import type { RigPart } from "./cast/guest";
+ import { cutOut } from "./cut-out";
++import type { Room } from "./figure-room";
+ import { sizedBox } from "./figure-size";
+ import type { Pace } from "./pace";
++import { SWAY_MOMENTS, SWAY_ZOOM, swayIn, type Sway } from "./sway";
+ 
+ /** A pose whose still didn't come out, by its key (poseKey). */
+ export class PoseUnpainted extends Error {
+@@ -50,6 +52,8 @@ export type AtFullSize = (
+ 
+ export class StillPainter {
+   private readonly canvas = document.createElement("canvas");
++  /** A speaker's moments, each under the one before (sway.ts). */
++  private readonly film = document.createElement("canvas");
+   /** The own looks figures are measured by, painted so far. */
+   private readonly own = new Map<string, PaintedPose>();
+ 
+@@ -59,7 +63,10 @@ export class StillPainter {
+     private readonly scene: PhaserLib.Scene,
+     private readonly art: CastArt,
+     private readonly atFullSize: AtFullSize,
+-  ) {}
++  ) {
++    // (Read back whole each time: kept out of the GPU.)
++    this.film.getContext("2d", { willReadFrequently: true });
++  }
+ 
+   /** The stills of `orders` (their art is loaded), by their keys; throws
+    *  PoseUnpainted. */
+@@ -98,30 +105,64 @@ export class StillPainter {
+     canvas.height = (room.top + room.bottom) * zoom;
+     // Its rig comes and goes before the panel that plays draws again.
+     const playing = new Set(this.scene.children.list);
++    const isIts = (thing: unknown) => !playing.has(thing as never);
+     const rig = this.art.rig(order, 0);
++    let sway: Sway | undefined;
+     try {
+       this.atFullSize(rig.parts ?? [], !!order.edged, () => {
+-        holdStill(rig, order, room.left, room.top);
+-        this.draw((thing) => !playing.has(thing), zoom);
++        const holdOn = holdStill(rig, order, room.left, room.top);
++        this.draw(canvas, isIts, zoom);
++        if (order.speaks) sway = this.swayOf(room, holdOn, isIts);
+       });
+     } finally {
+       rig.destroy();
+     }
+     try {
+       const cut = cutOut(canvas, room, zoom);
+-      return { ...cut, figure: sizedBox(cut.figure, order) };
++      return { ...cut, figure: sizedBox(cut.figure, order), sway };
+     } catch (error) {
+       throw new PoseUnpainted(poseKey(order), error);
+     }
+   }
+ 
+-  /** Draw what is in the scene and `wanted` on the canvas, as the game draws
+-   *  a frame (Phaser.Scenes.Systems.render). */
++  /** All that the one in `room` covers as it holds its pose on (`holdOn`). */
++  private swayOf(
++    { left, top, right, bottom }: Room,
++    holdOn: (ms: number) => void,
++    isIts: (thing: unknown) => boolean,
++  ): Sway {
++    const { film } = this;
++    const wide = Math.ceil((left + right) * SWAY_ZOOM),
++      tall = Math.ceil((top + bottom) * SWAY_ZOOM);
++    film.width = wide;
++    film.height = tall * SWAY_MOMENTS.length;
++    SWAY_MOMENTS.forEach((ms, i) => {
++      holdOn(ms);
++      this.draw(film, isIts, SWAY_ZOOM, { at: i * tall, tall });
++    });
++    const canvas = swayIn(film, wide, tall);
++    film.width = film.height = 0;
++    return {
++      canvas,
++      box: {
++        left: -left,
++        top: -top,
++        right: wide / SWAY_ZOOM - left,
++        bottom: tall / SWAY_ZOOM - top,
++      },
++    };
++  }
++
++  /** Draw what is in the scene and `wanted` on `canvas`, over what is there,
++   *  as the game draws a frame (Phaser.Scenes.Systems.render): all over it,
++   *  or the strip of it `at` px down, `tall` px high. */
+   private draw(
++    canvas: HTMLCanvasElement,
+     wanted: (thing: PhaserLib.GameObjects.GameObject) => boolean,
+     zoom: number,
++    { at = 0, tall = canvas.height } = {},
+   ) {
+-    const { canvas, scene, Phaser } = this;
++    const { scene, Phaser } = this;
+     const renderer = this.game
+       .renderer as PhaserLib.Renderer.Canvas.CanvasRenderer;
+     const context = canvas.getContext("2d");
+@@ -131,9 +172,9 @@ export class StillPainter {
+       );
+     const camera = new Phaser.Cameras.Scene2D.Camera(
+       0,
+-      0,
++      at,
+       canvas.width,
+-      canvas.height,
++      tall,
+     ) as OffScreenCamera;
+     camera.setScene(scene, false);
+     camera.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
+diff --git a/apps/client/src/story/comic/sway.ts b/apps/client/src/story/comic/sway.ts
+new file mode 100644
+index 000000000..5890b11c4
+--- /dev/null
++++ b/apps/client/src/story/comic/sway.ts
+@@ -0,0 +1,82 @@
++/**
++ * All that a speaker's live figure covers while it stands in its pose: its
++ * still, its breath, its bob, its ears and flames as they move. Painted small
++ * beside the still (still-painter.ts), for its bubbles to keep off
++ * (bubbles/living-edge.ts): by the still alone, a tail that ended clear lay
++ * on Duskveil's hood each time it came up (chapter 3's tea house, 1 Jan).
++ */
++import type { PaintedPose, PoseBox } from "./comic-actors";
++
++/** All it covers, on a canvas of its own. */
++export interface Sway {
++  canvas: HTMLCanvasElement;
++  /** Where the canvas lies, as the still's own (PaintedPose.picture). */
++  box: PoseBox;
++}
++
++/** The moments it is painted at, ms from its still's: one slow bob of a
++ *  hovering champion or Keeper (animation/hover.ts), close enough together to
++ *  meet a flicker's or a breath's highest (Cindrake's flame, a villager). Over
++ *  before Mystowl first tilts its head at random (animation/rig.ts, 4 s): a
++ *  page's bubbles are in the same places each time. */
++export const SWAY_MOMENTS = Array.from({ length: 25 }, (_, i) => i * 137);
++/** Px a rig unit: a square of the bubbles' grid is several units. */
++export const SWAY_ZOOM = 0.5;
++
++/**
++ * The moments of a figure, each `wide` by `tall` px and under the one before on
++ * `film`, as one picture: every pixel as opaque as it ever is. (Drawn over
++ * each other, a faint glow would add up to a body.)
++ */
++export function swayIn(film: HTMLCanvasElement, wide: number, tall: number) {
++  const canvas = document.createElement("canvas");
++  canvas.width = wide;
++  canvas.height = tall;
++  const g = canvas.getContext("2d"),
++    from = film.getContext("2d");
++  if (!g || !from)
++    throw new Error(`sway: no 2D context for ${wide}×${tall} px`);
++  const { data } = from.getImageData(0, 0, wide, film.height);
++  const all = g.createImageData(wide, tall);
++  for (let i = 3; i < data.length; i += 4) {
++    const at = i % all.data.length;
++    if (data[i] > all.data[at]) all.data[at] = data[i];
++  }
++  g.putImageData(all, 0, 0);
++  return canvas;
++}
++
++/** By a speaker's still in a panel, where its picture lies and its sway. */
++const swaying = new WeakMap<HTMLCanvasElement, Required<Swaying>>();
++type Swaying = Pick<PaintedPose, "picture" | "sway">;
++
++/** `figure`, a still placed in a panel, is of a pose that sways so. */
++export function keepSway(
++  figure: HTMLCanvasElement,
++  { picture, sway }: Swaying,
++) {
++  if (sway) swaying.set(figure, { picture, sway });
++}
++
++type Rect = Pick<DOMRect, "left" | "top" | "width" | "height">;
++/** What a still covers as it sways, and where that is with the still `at`. */
++export function swayOf(
++  figure: HTMLCanvasElement,
++  at: Rect,
++): { canvas: HTMLCanvasElement; at: Rect } | undefined {
++  const known = swaying.get(figure);
++  if (!known) return undefined;
++  const { picture, sway } = known;
++  const { box, canvas } = sway;
++  const across = at.width / (picture.right - picture.left),
++    down = at.height / (picture.bottom - picture.top);
++  return {
++    canvas,
++    at: {
++      left: at.left + (box.left - picture.left) * across,
++      top: at.top + (box.top - picture.top) * down,
++      width: (box.right - box.left) * across,
++      height: (box.bottom - box.top) * down,
++    },
++  };
++}
+diff --git a/docs/story-comics.md b/docs/story-comics.md
+index c82640fd4..410ec44b1 100644
+--- a/docs/story-comics.md
++++ b/docs/story-comics.md
+@@ -270,6 +270,17 @@ with a line it says on its way in (Voltkit's first), or once the wave is under
+ it. Add `lowOnly` if what brings it moves on Low graphics but is at rest with
+ Reduce motion (a boat, the camera).
+ 
++**A bubble never lies on who says it** (owner, 1 Jan, on a turtle with its own
++tail's tip in its face). The still is how a speaker stands; on the page it
++breathes, bobs, hovers and flickers, up to a tenth of its height over it. So
++the painter also keeps all that a speaker covers in one slow bob
++(`comic/sway.ts`), its hat, horns and knobs too. Bubbles are placed by the
++stills; only one that would then come within 3 px of its living speaker is
++moved, as little as will do, and its tail is cut short of them
++(`bubbles/living-edge.ts`). A move (a leap, a wave) may still pass under one
++for a moment. `tests/visual/story-comic-living.spec.ts` watches the live
++figures of the pages where it was worst.
++
+ **Every comic in the list is read by a test**, in six languages at 667×375,
+ in Vietnamese and Spanish at 844×390, and on an island phone and a desktop
+ (`tests/visual/story-comics-every.spec.ts`):
+diff --git a/tests/unit/comic-bubbles.test.ts b/tests/unit/comic-bubbles.test.ts
+index b5f43e83f..ee5e5df7e 100644
+--- a/tests/unit/comic-bubbles.test.ts
++++ b/tests/unit/comic-bubbles.test.ts
+@@ -26,6 +26,11 @@ import type {
+   PanelMap,
+ } from "../../apps/client/src/story/comic/bubbles/panel-map";
+ import { finish } from "../../apps/client/src/story/comic/bubbles/in-slices";
++import {
++  cutShort,
++  leansOn,
++  livingEdge,
++} from "../../apps/client/src/story/comic/bubbles/living-edge";
+ import { nudged } from "../../apps/client/src/story/comic/bubbles/nudge";
+ import {
+   aloneCost,
+@@ -46,12 +51,14 @@ import {
+ } from "../../apps/client/src/story/comic/bubbles/tail";
+ import {
+   melts,
++  pastTip,
+   VOICE_LOOKS,
+ } from "../../apps/client/src/story/comic/bubbles/voices";
+ import { GUESTS, isKeeper } from "../../apps/client/src/story/comic/cast";
+ import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
+ import { COMICS } from "../../apps/client/src/story/comic/comics";
+ import type {
++  BubbleVoice,
+   Comic,
+   ComicBubble,
+ } from "../../apps/client/src/story/comic/comic-types";
+@@ -410,38 +417,60 @@ describe("whose name is lettered", () => {
+   });
+ });
+ 
+-/** A panel 640 by 250 px with heads in it, discs `r` px round. */
++const VOICES = ["speech", "shout", "whisper", "small", "grand"] as const;
++/** One voice's tail, its bubble nobody else's. */
++const lookOf = (voice: BubbleVoice) => ({
++  ...VOICE_LOOKS[voice].tail,
++  shared: false,
++});
++
++/** One that nobody's bubble minds. */
++const NO_EDGE = livingEdge(() => false, { across: 0, down: 0 }, 4);
++
++/** A panel 640 by 250 px with heads in it, discs `r` px round, that come up
++ *  `rise` px as they bob. */
+ function panelWith(
+-  heads: readonly (Point & { who: string; r?: number })[],
++  heads: readonly (Point & { who: string; r?: number; rise?: number })[],
+ ): PanelMap {
+-  const figures = heads.map(({ who, x, y, r = 34 }, actor): Figure => {
+-    const inHead = (p: Point) => Math.hypot(p.x - x, p.y - y) < r;
+-    const head: Point[] = [];
+-    for (let py = y - r; py < y + r; py += 4)
+-      for (let px = x - r; px < x + r; px += 4)
+-        if (inHead({ x: px, y: py })) head.push({ x: px, y: py });
+-    return {
+-      who,
+-      actor,
+-      echo: false,
+-      stands: { x, y: y + 18, width: r * 2 },
+-      faceless: false,
+-      mouth: { x, y: y + r * 0.4 },
+-      brow: { x, y: y - r * 0.5 },
+-      head,
+-      headBox: { left: x - r, right: x + r, top: y - r, bottom: y + r },
+-      rim: head,
+-      rimBox: { left: x - r, right: x + r, top: y - r, bottom: y + r },
+-      covers: (p) =>
+-        inHead(p) || (Math.abs(p.x - x) < r * 0.8 && p.y > y && p.y < y + 70),
+-      coversIn: {
+-        left: x - r,
+-        right: x + r,
+-        top: y - r,
+-        bottom: y + Math.max(r, 70),
+-      },
+-    };
+-  });
++  const figures = heads.map(
++    ({ who, x, y, r = 34, rise = 0 }, actor): Figure => {
++      const inHead = (p: Point) => Math.hypot(p.x - x, p.y - y) < r;
++      const covers = (p: Point) =>
++        inHead(p) || (Math.abs(p.x - x) < r * 0.8 && p.y > y && p.y < y + 70);
++      const head: Point[] = [];
++      for (let py = y - r; py < y + r; py += 4)
++        for (let px = x - r; px < x + r; px += 4)
++          if (inHead({ x: px, y: py })) head.push({ x: px, y: py });
++      return {
++        who,
++        actor,
++        echo: false,
++        stands: { x, y: y + 18, width: r * 2 },
++        faceless: false,
++        mouth: { x, y: y + r * 0.4 },
++        brow: { x, y: y - r * 0.5 },
++        head,
++        headBox: { left: x - r, right: x + r, top: y - r, bottom: y + r },
++        rim: head,
++        rimBox: { left: x - r, right: x + r, top: y - r, bottom: y + r },
++        covers,
++        coversIn: {
++          left: x - r,
++          right: x + r,
++          top: y - r,
++          bottom: y + Math.max(r, 70),
++        },
++        edge: livingEdge(
++          (column, row) =>
++            [0, rise / 2, rise].some((up) =>
++              covers({ x: column * 4 + 2, y: row * 4 + 2 + up }),
++            ),
++          { across: 160, down: 63 },
++          4,
++        ),
++      };
++    },
++  );
+   const width = 640;
+   /** By row: how many px of it are somebody's, up to each. */
+   const rows = new Map<number, number[]>();
+@@ -861,6 +890,8 @@ describe("where bubbles go", () => {
+         { who: "voltkit's echo", x: 470, y: 165, r: 21 },
+         { who: "auralynx's echo", x: 567, y: 165, r: 20 },
+       ]);
++      // (What it can't help, on a street this full, is not the search's.)
++      for (const figure of street.figures) figure.edge = NO_EDGE;
+       const says = (who: number, text: string, more: Partial<Speech>) =>
+         speech(street, who, text, {
+           pieces: piecesOf(text, "ja"),
+@@ -994,7 +1025,7 @@ describe("where bubbles go", () => {
+     ]);
+     const goal = { figure: behind.figures[0] };
+     const body = { x: 430, y: 92, a: 60, b: 30 };
+-    const look = { ...VOICE_LOOKS.speech.tail, shared: false };
++    const look = lookOf("speech");
+     const tail = tailTo(body, goal, look, 1, behind);
+     expect(crossings(tail, goal, behind)).toBe(0);
+   });
+@@ -1008,7 +1039,7 @@ describe("where bubbles go", () => {
+     ]);
+     const goal = { figure: court.figures[0] };
+     const body = { x: 337, y: 66, a: 100, b: 43 };
+-    const look = { ...VOICE_LOOKS.speech.tail, shared: false };
++    const look = lookOf("speech");
+     const tail = tailTo(body, goal, look, 1, court);
+     expect(brushes(tail, goal, court, 1)).toBe(0);
+     // (With nobody there it swings.)
+@@ -1024,17 +1055,52 @@ describe("where bubbles go", () => {
+     const map = panelWith([{ who: "a", x: 200, y: 130 }]);
+     const figure = { ...map.figures[0], mouth: { x: 150, y: 95 } };
+     const body = { x: 320, y: 95, a: 60, b: 30 };
+-    const look = { ...VOICE_LOOKS.speech.tail, shared: false };
++    const look = lookOf("speech");
+     const tail = tailTo(body, { figure }, look, 1, map);
+     const near = alongTail(tail).map((p) => toHead(p, figure));
+     expect(Math.min(...near)).toBeGreaterThan(10);
+   });
+ 
++  // Duskveil hovers, chapter 3's tea house, 1 Jan: its tail ended clear of its
++  // still, and lay on its hood each time it came up.
++  // And a Keeper's double line goes on past the tip everybody's ink ends at.
++  it("ends every voice's ink clear of a speaker as high as it bobs", () => {
++    const rise = 11;
++    const map = panelWith([{ who: "a", x: 200, y: 170, rise }]);
++    const [figure] = map.figures;
++    const body = { x: 230, y: 60, a: 60, b: 25 };
++    for (const voice of VOICES) {
++      const tail = tailTo(body, { figure }, lookOf(voice), 1, map);
++      const { tip } = cutShort(tail, figure.edge, pastTip(voice), 1);
++      const up = Math.hypot(tip.x - 200, tip.y + rise - 170) - 34;
++      expect(up - pastTip(voice), voice).toBeGreaterThan(2);
++    }
++  });
++
++  it("leaves a tail alone that is clear", () => {
++    const [figure] = panelWith([{ who: "a", x: 200, y: 170 }]).figures;
++    const tail = {
++      root: { x: 200, y: 80 },
++      bend: { x: 200, y: 90 },
++      tip: { x: 200, y: 110 },
++      half: 4,
++    };
++    expect(cutShort(tail, figure.edge, 1.5, 1)).toBe(tail);
++  });
++
++  it("sees a body lean on its own speaker as it comes up", () => {
++    const body = { x: 200, y: 100, a: 60, b: 25 };
++    const edgeOf = (rise: number) =>
++      panelWith([{ who: "a", x: 200, y: 170, rise }]).figures[0].edge;
++    expect(leansOn(body, edgeOf(0), 1.5, 1)).toBe(0);
++    expect(leansOn(body, edgeOf(11), 1.5, 1)).toBeGreaterThan(0);
++  });
++
+   // Fizz's shout, chapter 7, 22 Dec: from its foot the tail hooked back up.
+   it("starts from its side for a speaker beside it", () => {
+     const beside = panelWith([{ who: "a", x: 120, y: 130 }]);
+     const body = { x: 320, y: 100, a: 90, b: 40 };
+-    const look = { ...VOICE_LOOKS.shout.tail, shared: false };
++    const look = lookOf("shout");
+     const goal = { figure: beside.figures[0] };
+     const { root } = tailTo(body, goal, look, 1, beside);
+     expect(root.x).toBeLessThan(body.x - body.a * 0.8);
+diff --git a/tests/unit/story-comic-sway.test.ts b/tests/unit/story-comic-sway.test.ts
+new file mode 100644
+index 000000000..8b52b098a
+--- /dev/null
++++ b/tests/unit/story-comic-sway.test.ts
+@@ -0,0 +1,67 @@
++import { describe, expect, it } from "vitest";
++import {
++  orderFor,
++  ordersOf,
++} from "../../apps/client/src/story/comic/comic-stage";
++import { uniquePoses } from "../../apps/client/src/story/comic/comic-actors";
++import { COMICS } from "../../apps/client/src/story/comic/comics";
++import { keepSway, swayOf } from "../../apps/client/src/story/comic/sway";
++
++const YOU = { champion: "wombolder", skin: null } as const;
++const canvas = () => ({}) as HTMLCanvasElement;
++
++describe("what a speaker covers as it sways", () => {
++  it("lies where its still does, at the still's own size", () => {
++    const [still, all] = [canvas(), canvas()];
++    keepSway(still, {
++      // 40 by 50 units, shown 80 by 100 px: 2 px a unit.
++      picture: { left: -20, right: 20, top: -45, bottom: 5 },
++      sway: {
++        canvas: all,
++        box: { left: -100, right: 100, top: -150, bottom: 50 },
++      },
++    });
++    const at = { left: 300, top: 200, width: 80, height: 100 };
++    expect(swayOf(still, at)).toEqual({
++      canvas: all,
++      at: { left: 140, top: -10, width: 400, height: 400 },
++    });
++  });
++
++  it("is known of nobody who says nothing", () => {
++    const still = canvas();
++    keepSway(still, { picture: { left: 0, right: 1, top: 0, bottom: 1 } });
++    expect(swayOf(still, { left: 0, top: 0, width: 1, height: 1 })).toBe(
++      undefined,
++    );
++  });
++
++  it("is asked for of all who speak in a panel, and of nobody else", () => {
++    const { pages } = COMICS.find((c) => c.id === "ch3.teahouse")!;
++    const page = pages.find((p) => p.id === "lost-ones")!;
++    const speaking = ordersOf({ pages: [page] }, YOU)
++      .filter((o) => o.speaks)
++      .map((o) => o.who);
++    expect(new Set(speaking)).toEqual(new Set(["wickLit", "duskveil"]));
++  });
++
++  // (Else one that first stood by in the same pose would have none.)
++  it("is asked for if one of a pose's panels has it speak", () => {
++    const order = orderFor(
++      {
++        who: "duskveil",
++        pose: "idle",
++        facing: "left",
++        spot: { x: 50, bottom: 10, height: 50 },
++      },
++      YOU,
++    );
++    const [pose, ...more] = uniquePoses([
++      order,
++      { ...order, speaks: true },
++      order,
++    ]);
++    expect(more).toEqual([]);
++    expect(pose.speaks).toBe(true);
++  });
++});
+diff --git a/tests/visual/comic-bubble-living.ts b/tests/visual/comic-bubble-living.ts
+new file mode 100644
+index 000000000..454f8dd6e
+--- /dev/null
++++ b/tests/visual/comic-bubble-living.ts
+@@ -0,0 +1,164 @@
++/**
++ * How near a page's speech bubbles come to the one who says them while that
++ * one breathes, bobs and hovers. Everything else about a bubble is measured
++ * by the stills (comic-bubble-problems.ts); a speaker who comes up on the
++ * live canvas came up into its own tail (chapter 3's tea house, 1 Jan).
++ */
++import type { Page } from "@playwright/test";
++
++const LIVES = {
++  /** One slow bob of a champion, and a bit, ms; */
++  ms: 3600,
++  /** looked at this often. */
++  every: 90,
++  /** The least clear px, at 12 px letters, between ink and its speaker. */
++  clear: 1.5,
++  /** How far over and beside its still a speaker may come as it bobs, px. */
++  reach: 24,
++};
++
++/** What lies on, or all but on, its own speaker on the page shown whole. */
++export function livingBubbleProblems(page: Page) {
++  return page.evaluate(async ({ ms, every, clear, reach }) => {
++    type Point = { x: number; y: number };
++    const panels = [
++      ...document.querySelectorAll<HTMLElement>(
++        ".story-comic .sc-page.is-current .sc-panel",
++      ),
++    ];
++
++    /** A picture's solid pixels where it is on the panel, px by px. */
++    const pixelsOf = (picture: HTMLCanvasElement, panel: HTMLElement) => {
++      const { clientWidth: width, clientHeight: height } = panel;
++      const small = document.createElement("canvas");
++      small.width = width;
++      small.height = height;
++      const pen = small.getContext("2d", { willReadFrequently: true })!;
++      const frame = panel.getBoundingClientRect(),
++        at = picture.getBoundingClientRect();
++      pen.drawImage(
++        picture,
++        at.left - frame.left - panel.clientLeft,
++        at.top - frame.top - panel.clientTop,
++        at.width,
++        at.height,
++      );
++      const { data } = pen.getImageData(0, 0, width, height);
++      return Uint8Array.from({ length: width * height }, (_, i) =>
++        data[i * 4 + 3] >= 128 ? 1 : 0,
++      );
++    };
++    /** The points `here` within `by` px of one of `mask`, across and down. */
++    const grown = (mask: Uint8Array, width: number, by: number) => {
++      const out = new Uint8Array(mask.length);
++      mask.forEach((on, i) => {
++        if (!on) return;
++        for (let y = -by; y <= by; y += by)
++          for (let x = -by; x <= by; x += by) out[i + y * width + x] = 1;
++      });
++      return out;
++    };
++
++    const watched = panels.map((panel) => {
++      const width = panel.clientWidth;
++      const stills = [
++        ...panel.querySelectorAll<HTMLCanvasElement>("canvas.sc-actor"),
++      ].map((still) => ({ still, mask: pixelsOf(still, panel) }));
++      const speaks = ({ dataset }: HTMLElement) =>
++        panel.querySelector(
++          dataset.actor === undefined
++            ? ".none"
++            : `.sc-bubble[data-who="${dataset.who}"]`,
++        ) !== null;
++      return {
++        panel,
++        live: panel.querySelector<HTMLCanvasElement>(".sc-live"),
++        speakers: stills
++          .filter(({ still }) => speaks(still))
++          .map(({ still, mask }) => {
++            const on: Point[] = [];
++            mask.forEach((m, i) => {
++              if (m) on.push({ x: i % width, y: Math.floor(i / width) });
++            });
++            const xs = on.map((p) => p.x),
++              ys = on.map((p) => p.y);
++            const most = (of: number[], way: 1 | -1) =>
++              of.reduce((a, b) => (way * b > way * a ? b : a), of[0] ?? 0);
++            return {
++              who: still.dataset.who!,
++              box: {
++                left: most(xs, -1) - reach,
++                right: most(xs, 1) + reach,
++                top: most(ys, -1) - reach,
++                bottom: most(ys, 1),
++              },
++              /** Where somebody else is, or nearly. */
++              others: stills
++                .filter((s) => s.still !== still)
++                .map((s) => grown(s.mask, width, 4)),
++              /** All it has covered so far. */
++              seen: new Uint8Array(mask.length),
++            };
++          }),
++      };
++    });
++
++    const end = performance.now() + ms;
++    while (performance.now() < end) {
++      for (const { panel, live, speakers } of watched) {
++        if (!live) continue;
++        const now = pixelsOf(live, panel),
++          width = panel.clientWidth;
++        for (const { box, others, seen } of speakers)
++          for (let y = Math.max(0, box.top); y <= box.bottom; y++)
++            for (
++              let x = Math.max(0, box.left);
++              x <= Math.min(width - 1, box.right);
++              x++
++            ) {
++              const i = y * width + x;
++              if (now[i] && !others.some((o) => o[i])) seen[i] = 1;
++            }
++      }
++      await new Promise((r) => setTimeout(r, every));
++    }
++
++    const out: string[] = [];
++    for (const { panel, live, speakers } of watched) {
++      const width = panel.clientWidth;
++      for (const node of panel.querySelectorAll<HTMLElement>(".sc-bubble")) {
++        const { who, index, offstage } = node.dataset;
++        const speaker = speakers.find((s) => s.who === who);
++        if (!live || !speaker || offstage !== undefined) continue;
++        const words = node.querySelector(".sc-words")!;
++        const unit = parseFloat(getComputedStyle(words).fontSize) / 12;
++        const ink = [
++          ...panel.querySelectorAll<SVGPathElement>(
++            `.sc-part.is-paper[data-index="${index}"] path`,
++          ),
++        ].filter((p) => Number(getComputedStyle(p).opacity) > 0.05);
++        /** How near the edge of its ink is to all it covered, px. */
++        let near = Infinity;
++        const look = Math.ceil(clear * unit) + 3;
++        for (const path of ink) {
++          const half = parseFloat(getComputedStyle(path).strokeWidth) / 2 || 0;
++          for (let d = 0; d <= path.getTotalLength(); d++) {
++            const p = path.getPointAtLength(d);
++            for (let y = Math.floor(p.y) - look; y <= p.y + look; y++)
++              for (let x = Math.floor(p.x) - look; x <= p.x + look; x++)
++                if (speaker.seen[y * width + x])
++                  near = Math.min(
++                    near,
++                    Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y) - 0.5 - half,
++                  );
++          }
++        }
++        if (near < clear * unit)
++          out.push(
++            `bubble comes ${near.toFixed(1)} px from ${who} as it bobs: ${words.textContent!.slice(0, 40)}`,
++          );
++      }
++    }
++    return out;
++  }, LIVES);
++}
 diff --git a/tests/visual/comic-bubble-problems.ts b/tests/visual/comic-bubble-problems.ts
 index 3a17f4c33..3df5fc675 100644
 --- a/tests/visual/comic-bubble-problems.ts
@@ -234,6 +1432,84 @@ index 3a17f4c33..3df5fc675 100644
 -  }, TAIL_ROOM);
 +  }, LIMITS);
  }
--- 
-2.43.0
-
+diff --git a/tests/visual/story-comic-living.spec.ts b/tests/visual/story-comic-living.spec.ts
+new file mode 100644
+index 000000000..9b60a4071
+--- /dev/null
++++ b/tests/visual/story-comic-living.spec.ts
+@@ -0,0 +1,75 @@
++import { expect, test } from "@playwright/test";
++import type { Comic } from "../../apps/client/src/story/comic/comic-types";
++import { COMICS } from "../../apps/client/src/story/comic/comics";
++import { livingBubbleProblems } from "./comic-bubble-living";
++import {
++  COMIC_RUNS,
++  label,
++  openComic,
++  openOver,
++  showWholePage,
++  stepOnce,
++  type Size,
++} from "./comic-reading";
++
++// Owner, 1 Jan: a turtle's own bubble had its tail's tip in the turtle's face.
++// By the stills most ended clear; then the speaker came up as it hovered,
++// breathed or flickered, and lay under its own tail. Some who go up the most:
++// Duskveil hovers, Cindrake's flame flickers, Maple's leaves stand over its
++// head, and Fizz bobs under its umbrella's gold knob.
++const PAGES: Readonly<Record<string, readonly string[]>> = {
++  "ch3.teahouse": ["lost-ones"],
++  "ch6.terrace": ["make-you"],
++  "ch6.festival": ["forty-eight"],
++  "c8.bump": ["fan-fawn-fawnfare"],
++};
++const SIZES: readonly Size[] = [
++  { width: 667, height: 375, phone: true },
++  { width: 844, height: 390, phone: true },
++  { width: 852, height: 393, phone: true },
++];
++/** Every language on the smallest phone, the owner's on the others. */
++const RUNS = COMIC_RUNS.filter((run) => label(run.size) === label(SIZES[0]))
++  .map(({ lang, size }) => ({ lang, size }))
++  .concat(SIZES.slice(1).map((size) => ({ lang: "vi" as const, size })));
++
++/** Only its `pages`, and no more to press on them. */
++function cutTo(id: string, pages: readonly string[]): Comic {
++  const comic = COMICS.find((c) => c.id === id);
++  if (!comic) throw new Error(`no comic ${id}`);
++  return {
++    ...comic,
++    pages: comic.pages
++      .filter((p) => pages.includes(p.id))
++      .map((p) => ({ ...p, after: undefined, replies: undefined })),
++  };
++}
++
++for (const { lang, size } of RUNS)
++  test(`no bubble lies on its speaker as it bobs, ${lang} ${label(size)}`, async ({
++    browser,
++  }) => {
++    const comics = Object.entries(PAGES).map(([id, pages]) => cutTo(id, pages));
++    const { context, page } = await openComic(browser, comics[0], lang, size);
++    try {
++      const problems: string[] = [];
++      for (const [i, comic] of comics.entries()) {
++        if (i) {
++          await page.keyboard.press("Escape");
++          await openOver(page, comic);
++        }
++        for (const [n, { id }] of comic.pages.entries()) {
++          if (n)
++            await stepOnce(page, () =>
++              page.locator(".story-comic .sc-next").click(),
++            );
++          await showWholePage(page);
++          for (const problem of await livingBubbleProblems(page))
++            problems.push(`${comic.id}, ${id}: ${problem}`);
++        }
++      }
++      expect(problems).toEqual([]);
++    } finally {
++      await context.close();
++    }
++  });
