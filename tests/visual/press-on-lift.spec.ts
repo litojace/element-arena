@@ -145,14 +145,15 @@ test("where the phone makes its click as well, a press still counts once", async
     // (Before the one that drops it: it was there first.)
     addEventListener("click", (e) => void (w.__own += +e.isTrusted), true);
   });
-  const grid = page.locator("#battle-chat-grid");
+  // (Said at once; the grid itself takes a moment to fade.)
+  const chat = page.locator(CHAT);
   await press(page, hand, CHAT);
   await expect.poll(() => page.evaluate(() => (window as any).__own)).toBe(1);
   // Open: a second click would have closed it again.
-  await expect(grid).toBeVisible();
+  await expect(chat).toHaveAttribute("aria-expanded", "true");
   await press(page, hand, CHAT);
   await expect.poll(() => page.evaluate(() => (window as any).__own)).toBe(2);
-  await expect(grid).toBeHidden();
+  await expect(chat).toHaveAttribute("aria-expanded", "false");
   await page.context().close();
 });
 
@@ -160,7 +161,7 @@ test("keys and a screen reader press them too, also right after a finger", async
   browser,
 }) => {
   const { page, hand } = await teamBattle(browser);
-  const grid = page.locator("#battle-chat-grid");
+  const chat = page.locator(CHAT);
   // A lift that waits for a click to drop must not take a key's.
   await page.evaluate(() =>
     Object.defineProperty(TouchEvent.prototype, "cancelable", {
@@ -169,13 +170,13 @@ test("keys and a screen reader press them too, also right after a finger", async
   );
   await pushStick(page, hand, 0);
   await press(page, hand, CHAT);
-  await expect(grid).toBeVisible();
-  await page.locator(CHAT).focus();
+  await expect(chat).toHaveAttribute("aria-expanded", "true");
+  await chat.focus();
   await page.keyboard.press("Enter");
-  await expect(grid).toBeHidden();
+  await expect(chat).toHaveAttribute("aria-expanded", "false");
   // A screen reader's press: a click with no pointer.
-  await page.locator(CHAT).evaluate((chat: HTMLElement) => chat.click());
-  await expect(grid).toBeVisible();
+  await chat.evaluate((button: HTMLElement) => button.click());
+  await expect(chat).toHaveAttribute("aria-expanded", "true");
   await letStickGo(hand);
   await page.locator(GEAR).evaluate((gear: HTMLElement) => gear.click());
   await expect(page.locator("#dialog")).toBeVisible();
