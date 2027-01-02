@@ -16,7 +16,7 @@ export interface Place {
   hour: "morning" | "day" | "evening" | "night";
   /** At most two (docs/audio/story-soundscapes.md, "The rules"). */
   beds: readonly BedLayer[];
-  /** Nobody reads to music here (reading-music.ts), and why: it would hide
+  /** Nobody reads to music here (music-rests.ts), and why: it would hide
    *  what little is heard, or what the place is for. */
   noMusic?: string;
 }
@@ -42,7 +42,7 @@ export interface PanelSound {
    *  what is light elsewhere is meant tenderly here. */
   plain?: string;
   /** No music under it though its place has some, and why: because of the
-   *  panels round it (reading-music.ts writes it). */
+   *  panels round it (music-rests.ts writes it). */
   noMusic?: string;
 }
 

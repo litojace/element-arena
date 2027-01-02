@@ -5,16 +5,15 @@
  * chapter, and a chapter without one is silent. What it must never do is
  * hide a sound of the page, so it goes down with the page's place
  * (comic-soundscape.ts), further while the place sounds (music/give-way.ts),
- * and is gone where a page is meant to be quiet (`withoutMusic`).
+ * and is gone where a page is meant to be quiet (music-rests.ts).
  *
  * scripts/music/story-reading/ writes each piece and cuts its file; its loop
  * and gain here are what cut.py prints. docs/story-audio/direction.md, "The
  * music while reading".
  */
 import type { ReadingTrack } from "../../music/reading-song";
-import type { Comic, ComicPanel } from "./comic-types";
-import { placeOf, silenceOf } from "./soundscapes";
-import { PLACES } from "./soundscapes/places";
+import type { Comic } from "./comic-types";
+import { withoutMusic } from "./music-rests";
 import chapter1 from "../music/reading-ch1.m4a";
 import chapter2 from "../music/reading-c2.m4a";
 import chapter3 from "../music/reading-c3.m4a";
@@ -53,46 +52,4 @@ export function musicOf({ id, pages }: Comic): ReadingTrack | undefined {
     page.panels.some((p) => !withoutMusic(p)),
   );
   return musical ? READING_MUSIC[id.split(".")[0]] : undefined;
-}
-
-/** Why no music is under a panel, if none is on purpose. */
-export function withoutMusic(panel: ComicPanel): string | undefined {
-  const place = placeOf(panel);
-  return (
-    silenceOf(panel) ?? panel.sound?.noMusic ?? (place && PLACES[place].noMusic)
-  );
-}
-
-const AFTER_THE_NOTE =
-  "The eighth note is the one its piece never plays: none from there on.";
-const ALONE = "Alone among panels without: it would come only to go again.";
-
-/**
- * The comic with why there is no music written on the panels that have none
- * because of others. (On the panel itself: the stage shows copies of them.)
- */
-export function withMusicRests(comic: Comic): Comic {
-  const panels = comic.pages.flatMap((page) => page.panels);
-  const note = panels.findIndex(({ cues }) =>
-    cues?.some(({ cue }) => cue === "eighthNote"),
-  );
-  const end = note < 0 ? panels.length : note;
-  const has = panels.map((p, i) => i < end && !withoutMusic(p));
-  const why = (i: number) => {
-    if (i >= end) return AFTER_THE_NOTE;
-    if (panels.length > 1 && has[i] && !has[i - 1] && !has[i + 1]) return ALONE;
-  };
-  let i = 0;
-  return {
-    ...comic,
-    pages: comic.pages.map((page) => ({
-      ...page,
-      panels: page.panels.map((panel) => {
-        const noMusic = why(i++);
-        return noMusic
-          ? { ...panel, sound: { ...panel.sound, noMusic } }
-          : panel;
-      }),
-    })),
-  };
 }

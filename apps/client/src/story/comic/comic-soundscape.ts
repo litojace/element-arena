@@ -17,7 +17,7 @@ import type { ComicPanel } from "./comic-types";
 import { COMIC_CUES } from "./cues";
 import { stopsAfter } from "./cues/cue";
 import { HEARD_MS } from "./cues/heard-for";
-import { withoutMusic } from "./reading-music";
+import { withoutMusic } from "./music-rests";
 import { placeOf } from "./soundscapes";
 import { PLACES, type PlaceId } from "./soundscapes/places";
 

@@ -14,10 +14,10 @@ import {
   quietStretches,
 } from "../../apps/client/src/story/comic/comic-soundscape";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
+import { withoutMusic } from "../../apps/client/src/story/comic/music-rests";
 import {
   READING_MUSIC,
   musicOf,
-  withoutMusic,
 } from "../../apps/client/src/story/comic/reading-music";
 import { silenceOf } from "../../apps/client/src/story/comic/soundscapes";
 import { PLACES } from "../../apps/client/src/story/comic/soundscapes/places";

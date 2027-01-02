@@ -15,7 +15,7 @@ It replaces "no music in the story" of 31 Dec 2026, which was for two reasons: "
 - **Never with another song.** The Lobby's is held until it is gone, it is gone before a fight's begins, and the premiere keeps its own.
 - **The player's Music slider is its slider.** With the music off it isn't even downloaded.
 
-Which piece is whose, and on which panels: `story/comic/reading-music.ts`. `tests/unit/comic-music.test.ts` holds it. How the pieces are made, cut and measured: [docs/music.md](../music.md), "The music the story is read to".
+Which piece is whose: `story/comic/reading-music.ts`; the pages without: `story/comic/music-rests.ts`. `tests/unit/comic-music.test.ts` holds it. How the pieces are made, cut and measured: [docs/music.md](../music.md), "The music the story is read to".
 
 ## What is cut
 

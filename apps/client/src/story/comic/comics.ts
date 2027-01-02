@@ -2,7 +2,7 @@
 import type { MessageKey } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { withActing } from "./acting/sheets";
-import { withMusicRests } from "./reading-music";
+import { withMusicRests } from "./music-rests";
 import { withSounds } from "./soundscapes";
 import { CHAPTER_1_OPENING } from "./chapters/chapter-1-opening";
 import { CHAPTER_3_BOAT } from "./chapters/chapter-3-boat";
@@ -227,7 +227,7 @@ const CHAPTERS: readonly Comic[] = [
 ];
 
 /** Each with its sheets in it: its sounds (soundscapes/), where it is read
- *  without music (reading-music.ts), and what everybody does as they talk
+ *  without music (music-rests.ts), and what everybody does as they talk
  *  (acting/sheets/). */
 export const COMICS: readonly Comic[] = CHAPTERS.map(withActing)
   .map(withSounds)
