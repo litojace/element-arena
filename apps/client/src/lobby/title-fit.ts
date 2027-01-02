@@ -67,7 +67,9 @@ export function fitRowTitles(layer: HTMLElement) {
     : layer.querySelector<HTMLElement>(".lobby-party")!;
   const titles = Array.from(row.querySelectorAll<HTMLElement>(".title-tag"));
   if (titles.length)
-    fit(row, titles, titles[0].parentElement!.getBoundingClientRect().width);
+    // (Laid out, not as drawn: the row may still be sliding into place,
+    // smaller than it will stand.)
+    fit(row, titles, titles[0].parentElement!.offsetWidth - 1);
 }
 /** Alone: under your fighter's name, clear of the menu and of PLAY. */
 export function fitWornTitle(layer: HTMLElement) {

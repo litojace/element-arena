@@ -34,9 +34,9 @@ describe("the Lobby's rank chip", () => {
     expect(held.shield).toBe(true);
     expect(held.label).toBe("Your rank: Tempest III. Shield ready");
     expect(rankChipMarkup(held)).toContain("rank-chip-shield");
-    expect(rankChipMarkup(held)).not.toContain("rank-chip-gem");
-    expect(rankChipMarkup(rankChip(ranked, false)!)).toContain(
-      '<i class="rank-chip-gem" aria-hidden="true"></i><span>Tempest III</span>',
+    const plain = rankChipMarkup(rankChip(ranked, false)!);
+    expect(plain).toMatch(
+      /^<svg class="rank-badge is-name".*<\/svg><span>Tempest III<\/span>$/,
     );
     // A ranked player sees it even while Ranks is locked at their level.
     expect(rankChip(ranked, true)?.text).toBe("Tempest III");

@@ -180,7 +180,7 @@ export function spireFloorPreview(
   // The reward as you get it: the coins, and the title as it is worn.
   const reward = [
     coins ? price(coins) : "",
-    title ? titleTag(title, titleColorOf(title)) : "",
+    title ? titleTag(title, titleColorOf(title), { wrap: true }) : "",
     prizeTag(prize),
   ]
     .filter(Boolean)

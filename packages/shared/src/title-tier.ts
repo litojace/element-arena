@@ -74,6 +74,9 @@ export interface TitleTierRow {
   source: TitleSource;
   /** What earns it, in a few words. */
   goal: string;
+  /** Given for a time only, or never again (a pack, an event): "Limited"
+   *  beside its tier, and a wax seal at its ends. Its tier stays its own. */
+  limited?: true;
 }
 
 const raidTier = (rule: RaidRule): TitleTier => {
@@ -223,6 +226,7 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
     tier: "legendary",
     source: "supporter",
     goal: "Support the game with the Founder pack",
+    limited: true,
   },
   // Story mode (docs/story-rewards.md): beating a chapter's Keeper once.
   ...Object.entries(KEEPER_TITLES).map(
@@ -307,6 +311,13 @@ export function titleTier(name: string | null | undefined): TitleTier {
     (name && (BY_NAME.get(currentTitle(name)) ?? stored.get(name))) || "common"
   );
 }
+
+const LIMITED = new Set(
+  TITLE_TIER_ROWS.filter((r) => r.limited).map((r) => r.name),
+);
+/** Whether a title was only given for a time (TitleTierRow.limited). */
+export const titleLimited = (name: string | null | undefined) =>
+  !!name && LIMITED.has(currentTitle(name));
 
 /**
  * A title with a look of its own on top of its tier: "supporter" for the

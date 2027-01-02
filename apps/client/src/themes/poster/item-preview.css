@@ -61,7 +61,7 @@
   object-fit: contain;
 }
 /* A title as worn: your portrait, a name, and the title under it in its
-   tier's lettering and effect (title-tag.ts), a size up from the Lobby's. */
+   tier's lettering and effect (title-tag.ts), the longest inside the plate. */
 :root[data-ui="poster"] .item-preview .ip-title-art {
   display: grid;
   justify-items: center;
@@ -87,7 +87,7 @@
   gap: 4px;
   min-width: 0;
   max-width: 100%;
-  padding: 8px 12px;
+  padding: 8px;
   background: var(--ink);
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
 }
@@ -101,8 +101,9 @@
   text-transform: uppercase;
 }
 :root[data-ui="poster"] .item-preview .ip-title-plate .title-tag {
+  --badge: 1.7em;
   justify-self: center;
-  font-size: calc(15px * var(--text-scale, 1));
+  font-size: calc(13px * var(--text-scale, 1));
 }
 :root[data-ui="poster"] .item-preview .ip-title-art small {
   color: var(--ui-dim);

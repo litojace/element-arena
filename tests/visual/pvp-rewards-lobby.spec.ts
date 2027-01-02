@@ -258,6 +258,10 @@ window.fetch = async (input, init) => {
 };`,
       });
     });
+    // (A title worn takes the row under the name; PLAY says the streak too.)
+    await page.addInitScript(() => {
+      (window as any).__accountPatch = { title: null, titleColor: null };
+    });
     const errors = await open(page, "2026-12-08T12:00:00-08:00", size);
     const chip = page.locator("#lobby-streak-chip");
     await expect(chip).toBeVisible();
@@ -266,7 +270,7 @@ window.fetch = async (input, init) => {
     await expect(chip).toHaveAttribute("title", /Bounty on you: 40 coins/);
     // On the nameplate's row, inside the screen, over nothing else.
     const c = await box(page, "#lobby-streak-chip");
-    for (const other of ["#lobby-fighter-element", "#lobby-rank-chip"]) {
+    for (const other of ["#lobby-fighter-element", "#lobby-play"]) {
       if (!(await page.locator(other).isVisible())) continue;
       expect(overlaps(c, await box(page, other)), other).toBe(false);
     }

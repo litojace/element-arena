@@ -559,7 +559,9 @@ test("a party shows friends beside you, and a party invitation joins it", async 
     await expect
       .poll(order)
       .toEqual(["lobby-invite", "lobby-fighter", "lobby-slot-0"]);
-    await expect(page.locator("#lobby-fighter-tag")).toHaveText("♛You");
+    await expect(page.locator("#lobby-fighter-tag .seat-name")).toHaveText(
+      "♛You",
+    );
     await expect(page.locator(".lobby-nameplate")).toBeHidden();
     await expect(page.locator(".lobby-layer")).toHaveClass(/is-folded/);
     // The Journey's star keeps its corner (no cards to fold any more).
@@ -830,7 +832,7 @@ test("in a friend's party the leader stands in the middle, you beside them, and 
         [me, lead, pal, room] as const,
       );
     await fire(null);
-    // The leader's fighter in the middle, with their name in the pill's place.
+    // The leader's fighter in the middle, with their name under it.
     await expect(page.locator("#lobby-fighter-art")).toHaveAttribute(
       "data-preview-champion",
       "tidefin",
@@ -838,7 +840,9 @@ test("in a friend's party the leader stands in the middle, you beside them, and 
     // In one row (owner, 4 Dec): Pal on the left, the leader in the
     // middle with the crown under them, you on the right, then the INVITE
     // (a member may invite too). The nameplate and its arrows fold away.
-    await expect(page.locator("#lobby-fighter-tag")).toHaveText("♛Leader");
+    await expect(page.locator("#lobby-fighter-tag .seat-name")).toHaveText(
+      "♛Leader",
+    );
     // The leader's crown is the bare gold one from host-crown.ts (badges.css),
     // with no block behind it, whatever the Lobby's own sheets say.
     const crownLook = await page
@@ -857,7 +861,7 @@ test("in a friend's party the leader stands in the middle, you beside them, and 
     await expect(page.locator(".lobby-nameplate")).toBeHidden();
     const mine = page.locator("#lobby-slot-0 .lobby-member");
     await expect(mine).toHaveClass(/is-you/);
-    await expect(mine.locator("figcaption")).toHaveText("You");
+    await expect(mine.locator(".seat-name")).toHaveText("You");
     await expect(page.locator("#lobby-slot-1 .lobby-member")).toContainText(
       "Pal",
     );
@@ -1017,7 +1021,8 @@ for (const [width, height] of [
           expect(Math.abs(seat.w - fighter.w)).toBeLessThanOrEqual(1);
         // The row grew into the room the folded panels gave: wider than the
         // seats beside a big fighter used to be (a seat was 36-45% of it).
-        expect(fighter.w).toBeGreaterThan(width > 568 ? 120 : 90);
+        // (Your title under you takes a little of it back: owner, 2 Jan 2027.)
+        expect(fighter.w).toBeGreaterThan(width > 568 ? 112 : 84);
         // Left to right: Bo, the leader, you, Rae; each one's middle clear of
         // the next one's frame.
         const line = [s1, fighter, s0, s2];
@@ -1065,28 +1070,26 @@ for (const [width, height] of [
             const [r, g, b] = rgb(c);
             return 0.2126 * r + 0.7152 * g + 0.0722 * b;
           };
-          return [...document.querySelectorAll(".lobby-member figcaption")].map(
-            (f) => {
-              const cs = getComputedStyle(f);
-              // A bare name (owner, 5 Dec) wears a 2 px ink outline, eight
-              // opaque ink drop-shadows: its letters' backdrop is the ink
-              // (as poster-contrast.spec reads it). With no outline, the pill.
-              const ink = (
-                cs.filter.match(/drop-shadow\((rgba?\([^)]*\)|#[0-9a-f]+)/gi) ??
-                []
-              ).filter((d) => {
-                const c = rgba(d.slice("drop-shadow(".length));
-                return c[3] === 1 && c[0] < 24 && c[1] < 24 && c[2] < 24;
-              }).length;
-              const back = ink >= 8 ? "rgb(13, 13, 15)" : cs.backgroundColor;
-              const [a, b] = [lum(cs.color), lum(back)].sort((x, y) => y - x);
-              return {
-                name: f.textContent!.trim(),
-                outlined: ink >= 8,
-                contrast: Math.round(((a + 0.05) / (b + 0.05)) * 10) / 10,
-              };
-            },
-          );
+          return [
+            ...document.querySelectorAll(".lobby-member .seat-name-words"),
+          ].map((f) => {
+            const cs = getComputedStyle(f);
+            // A bare name wears an ink edge (owner, 2 Jan 2027): a stroke
+            // under the letters, 1.4 px past them. It is their backdrop.
+            const edge = rgba(cs.webkitTextStrokeColor),
+              outlined =
+                parseFloat(cs.webkitTextStrokeWidth) >= 2.8 &&
+                cs.paintOrder.startsWith("stroke") &&
+                edge[3] === 1 &&
+                Math.max(edge[0], edge[1], edge[2]) < 24;
+            const back = outlined ? cs.webkitTextStrokeColor : "#fff";
+            const [a, b] = [lum(cs.color), lum(back)].sort((x, y) => y - x);
+            return {
+              name: f.textContent!.trim(),
+              outlined,
+              contrast: Math.round(((a + 0.05) / (b + 0.05)) * 10) / 10,
+            };
+          });
         });
         expect(names.length).toBe(3);
         for (const n of names) {

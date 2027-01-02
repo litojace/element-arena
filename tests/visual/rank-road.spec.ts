@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, skipTour, snap } from "./helpers";
+import { openLobby, openPlayModes, settle, skipTour, snap } from "./helpers";
 import { centred, rowsEven, settled, spills } from "./ui-checks";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 // The rank road (docs/rank-road.md): Ranks opens on the road (seven tiers
-// of three steps, each tier's reward, yours lit), and your rank is always
-// on the Lobby, a chip beside your fighter's element. Looked at on the
+// of three steps, each tier's reward, yours lit). Your rank's badge is
+// on your player card, its words on PLAY's Quick Match. Looked at on the
 // small phones first, box by box.
 const ME = "11111111-1111-4111-8111-111111111111";
 const LEAD = "44444444-4444-4444-8444-444444444444";
@@ -362,83 +362,88 @@ test("the road before a rank: nobody stands on it while placing", async ({
   }
 });
 
+/** A card of PLAY, and its words about your rank. */
+const quick = '.play-modes [data-play="quick"]';
 for (const size of SIZES)
-  test(`the Lobby's rank chip sits beside the element pill at ${size.name}`, async ({
-    browser,
-  }, info) => {
-    const { context, page } = await page0(browser, size);
-    try {
-      await player(page);
-      const errors = await openLobby(page);
-      if (size.island) await setInsets(page, ISLAND);
-      const chip = page.locator("#lobby-rank-chip");
-      await expect(chip).toBeVisible();
-      await expect(chip).toHaveText("Tempest III");
-      await expect(chip).toHaveAttribute(
-        "aria-label",
-        "Your rank: Tempest III. Shield ready",
-      );
-      // The shield in hand takes the gem's place.
-      await expect(chip.locator(".rank-chip-shield")).toHaveCount(1);
-      await expect(chip.locator(".rank-chip-gem")).toHaveCount(0);
-      expect(
-        await chip.evaluate((e) => getComputedStyle(e).color),
-        "the tier's colour",
-      ).toBe("rgb(80, 219, 233)");
-      await page.evaluate(() => document.fonts.ready);
-      const g = await page.evaluate(() => {
-        const r = (s: string) => {
-          const b = document.querySelector(s)!.getBoundingClientRect();
-          return { l: b.left, r: b.right, t: b.top, b: b.bottom };
-        };
-        const chip = document.querySelector<HTMLElement>("#lobby-rank-chip")!;
-        const steps = Array.from(document.querySelectorAll(".lobby-step")).map(
-          (e) => e.getBoundingClientRect(),
+  for (const lang of ["en", "vi", "es"])
+    test(`your rank on your player card, its words on PLAY's Quick Match, ${lang} at ${size.name}`, async ({
+      browser,
+    }, info) => {
+      const { context, page } = await page0(browser, size);
+      try {
+        await page.addInitScript(
+          (lang) => localStorage.setItem("ea-locale", lang),
+          lang,
         );
-        return {
-          chip: r("#lobby-rank-chip"),
-          pill: r("#lobby-fighter-element"),
-          tags: r(".lobby-name-tags"),
-          name: r("#lobby-fighter-name"),
-          fighter: r("#lobby-fighter"),
-          left: steps[0].right,
-          right: steps[1].left,
-          clipped: chip.scrollWidth - chip.clientWidth,
-          play: r("#lobby-play"),
-        };
-      });
-      // One row, one height, a gap between them.
-      expect(Math.abs(g.chip.t - g.pill.t)).toBeLessThanOrEqual(0.5);
-      expect(Math.abs(g.chip.b - g.pill.b)).toBeLessThanOrEqual(0.5);
-      expect(g.chip.l - g.pill.r).toBeGreaterThanOrEqual(3);
-      // The pair is centred under the name, on the fighter's axis.
-      const mid = (b: { l: number; r: number }) => (b.l + b.r) / 2;
-      expect(Math.abs(mid(g.tags) - mid(g.name))).toBeLessThanOrEqual(1);
-      expect(Math.abs(mid(g.tags) - mid(g.fighter))).toBeLessThanOrEqual(1.5);
-      // Clear of the ‹ › arrows, and nothing cut off.
-      expect(g.tags.l).toBeGreaterThanOrEqual(g.left);
-      expect(g.tags.r).toBeLessThanOrEqual(g.right);
-      expect(g.clipped).toBeLessThanOrEqual(0);
-      expect(g.tags.b).toBeLessThanOrEqual(size.height);
-      await centred(page, "#lobby-rank-chip", "rank chip", 1.5);
-      expect(
-        await layoutProblems(page, {
-          inset: size.island ? ISLAND : undefined,
-          phone: size.phone,
-        }),
-      ).toEqual([]);
-      await snap(page, info, `rank-chip-${size.name}`);
-      expect(errors).toEqual([]);
-    } finally {
-      await context.close();
-    }
-  });
+        await player(page);
+        const errors = await openLobby(page);
+        if (size.island) await setInsets(page, ISLAND);
+        // The badge at your picture's corner: whole, off the name, in the card.
+        const badge = page.locator("#account-profile .card-rank");
+        await expect(badge.locator("svg")).toBeVisible();
+        await expect(badge).toHaveAttribute("aria-label", /Tempest III/);
+        await settle(page);
+        const g = await page.evaluate(() => {
+          const r = (s: string) =>
+            document.querySelector(s)!.getBoundingClientRect();
+          return {
+            badge: r("#account-profile .card-rank svg"),
+            name: r("#account-profile .account-name"),
+            art: r("#account-profile .account-avatar"),
+            card: r("#account-profile"),
+          };
+        });
+        expect(g.badge.width).toBeGreaterThanOrEqual(14);
+        expect(g.badge.right).toBeLessThanOrEqual(g.name.left);
+        expect(g.badge.bottom).toBeLessThanOrEqual(g.card.bottom - 1);
+        expect(g.badge.left).toBeGreaterThan(g.art.left + g.art.width / 2);
+        expect(
+          await layoutProblems(page, {
+            inset: size.island ? ISLAND : undefined,
+            phone: size.phone,
+          }),
+        ).toEqual([]);
+        await snap(page, info, `rank-card-${lang}-${size.name}`);
+        // PLAY: the rank in its tier's color, the shield beside it.
+        await openPlayModes(page);
+        await settle(page);
+        const rank = page.locator(`${quick} .pm-rank`);
+        await expect(rank).toHaveText("Tempest III");
+        await expect(rank).toHaveAttribute("aria-label", /Tempest III/);
+        await expect(rank.locator(".rank-badge")).toBeVisible();
+        await expect(rank.locator(".rank-chip-shield")).toBeVisible();
+        expect(
+          await rank.evaluate((e) => getComputedStyle(e).color),
+          "the tier's color",
+        ).toBe("rgb(80, 219, 233)");
+        // On the card whose matches count for it, and no other.
+        await expect(page.locator(".play-modes .pm-rank")).toHaveCount(1);
+        expect(
+          await page.locator(quick).evaluate((card) => {
+            const c = card.getBoundingClientRect();
+            return [...card.querySelectorAll(".pm-tags > i")]
+              .map((e) => e.getBoundingClientRect())
+              .every(
+                (r) =>
+                  r.left >= c.left - 0.5 &&
+                  r.right <= c.right + 0.5 &&
+                  r.top >= c.top - 0.5 &&
+                  r.bottom <= c.bottom + 0.5,
+              );
+          }),
+          "the words stay on their card",
+        ).toBe(true);
+        await snap(page, info, `rank-play-${lang}-${size.name}`);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
 
-test("the chip while placing, before a first match, and under a leader", async ({
+test("while placing, before a first match, and for a new player", async ({
   browser,
 }, info) => {
   test.setTimeout(120_000);
-  const size = SIZES[0];
   const rating = (matches: number) => ({
     rating: 1000 + matches * 6,
     matches,
@@ -448,116 +453,95 @@ test("the chip while placing, before a first match, and under a leader", async (
     next: { name: "Spark II", at: 1035 },
     shield: false,
   });
-  // Placing: how many of the five are played, in the pill's quiet colour.
-  {
-    const { context, page } = await page0(browser, size);
+  // Nobody here has a rank: no badge on the card, and PLAY says how far.
+  for (const [o, words] of [
+    [{ rating: rating(2) }, "Placing 2/5"],
+    [{ rating: rating(0), level: 6 }, "Unranked"],
+    [{ rating: rating(0), level: 1 }, null],
+  ] as const) {
+    const { context, page } = await page0(browser, SIZES[0]);
     try {
-      await player(page, { rating: rating(2) });
-      await openLobby(page);
-      const chip = page.locator("#lobby-rank-chip");
-      await expect(chip).toHaveText("Placing 2/5");
-      await expect(chip.locator(".rank-chip-gem")).toHaveCount(1);
-      await snap(page, info, "rank-chip-placing-667x375");
-    } finally {
-      await context.close();
-    }
-  }
-  // Never met a player: "Unranked" once Ranks is open (Lv 6)...
-  {
-    const { context, page } = await page0(browser, size);
-    try {
-      await player(page, { rating: rating(0), level: 6 });
-      await openLobby(page);
-      await expect(page.locator("#lobby-rank-chip")).toHaveText("Unranked");
-    } finally {
-      await context.close();
-    }
-  }
-  // ...and nothing for a new player, whose Lobby is about the first matches.
-  {
-    const { context, page } = await page0(browser, size);
-    try {
-      await player(page, { rating: rating(0), level: 1 });
+      await player(page, o);
       await openLobby(page);
       await expect(page.locator("#lobby-fighter-element")).toBeVisible();
-      await expect(page.locator("#lobby-rank-chip")).toBeHidden();
-      // The pill alone stays centred under the name.
-      const mids = await page.evaluate(() =>
-        ["#lobby-fighter-element", "#lobby-fighter-name"].map((s) => {
-          const b = document.querySelector(s)!.getBoundingClientRect();
-          return (b.left + b.right) / 2;
-        }),
-      );
-      expect(Math.abs(mids[0] - mids[1])).toBeLessThanOrEqual(1);
-      await snap(page, info, "rank-chip-new-player-667x375");
-    } finally {
-      await context.close();
-    }
-  }
-  // In a party, the leader's fighter stands in the middle: your rank under
-  // it would read as theirs, so the chip waits; leading, it stays.
-  {
-    const { context, page } = await page0(browser, size);
-    try {
-      await player(page);
-      await openLobby(page);
-      const chip = page.locator("#lobby-rank-chip");
-      await expect(chip).toBeVisible();
-      const party = (leader: string) =>
-        page.evaluate(
-          ([me, leader, lead]) =>
-            (window as any).__sock.fire("party", {
-              code: "PARTY3",
-              leader,
-              members: [
-                { id: lead, name: "Leader", character: "tidefin" },
-                { id: me, name: "tester", character: "voltkit" },
-              ],
-              room: null,
-              invites: [],
-            }),
-          [ME, leader, LEAD] as const,
-        );
-      await party(LEAD);
-      await expect(page.locator("#lobby-host-name")).toHaveText("♛Leader");
-      await expect(chip).toBeHidden();
-      await snap(page, info, "rank-chip-under-leader-667x375");
-      // Leading, the nameplate folds away with the party on the stage
-      // (owner, 4 Dec: one row): the crown stands under your fighter, and
-      // the chip comes back with the nameplate once the party ends.
-      await party(ME);
-      await expect(page.locator("#lobby-host-name")).toHaveText("♛You");
-      await expect(page.locator("#lobby-fighter-tag")).toHaveText("♛You");
-      await expect(chip).toBeHidden();
-      await snap(page, info, "rank-chip-leading-667x375");
-      await page.evaluate(() => (window as any).__sock.fire("party", null));
-      await expect(chip).toBeVisible();
+      await expect(page.locator("#account-profile .card-rank")).toBeHidden();
+      await openPlayModes(page);
+      const rank = page.locator(`${quick} .pm-rank`);
+      if (words) await expect(rank).toHaveText(words);
+      else await expect(rank).toHaveCount(0);
+      await expect(rank.locator("svg")).toHaveCount(0);
+      await snap(page, info, `rank-play-${words ?? "new-player"}-667x375`);
     } finally {
       await context.close();
     }
   }
 });
 
-test("under an open sheet the nameplate rests in place; the chip comes back", async ({
+test("in a party each rank stands before its own name", async ({
   browser,
-}) => {
-  // A sheet opens over a stage that doesn't move (owner, 5 Dec); the
-  // nameplate, chip included, hides where it stands, since the sheet's
-  // edge would cut it (ui/components.css).
+}, info) => {
   const { context, page } = await page0(browser, SIZES[0]);
   try {
     await player(page);
     const errors = await openLobby(page);
-    const chip = page.locator("#lobby-rank-chip");
-    await expect(chip).toBeVisible();
-    const before = await chip.boundingBox();
+    const party = (leader: string) =>
+      page.evaluate(
+        ([me, leader, lead]) =>
+          (window as any).__sock.fire("party", {
+            code: "PARTY3",
+            leader,
+            members: [
+              {
+                id: lead,
+                name: "Leader",
+                character: "tidefin",
+                rank: "Flare II",
+              },
+              { id: me, name: "tester", character: "voltkit" },
+            ],
+            room: null,
+            invites: [],
+          }),
+        [ME, leader, LEAD] as const,
+      );
+    const badges = page.locator(".seat-name .rank-badge");
+    // Their rank, in the middle; yours beside them, from your own rating.
+    await party(LEAD);
+    await expect(page.locator("#lobby-fighter-tag")).toHaveText("♛Leader");
+    await expect(badges).toHaveCount(2);
+    await snap(page, info, "rank-under-leader-667x375");
+    await party(ME);
+    await expect(page.locator("#lobby-fighter-tag")).toHaveText("♛You");
+    await expect(badges).toHaveCount(2);
+    await snap(page, info, "rank-leading-667x375");
+    await page.evaluate(() => (window as any).__sock.fire("party", null));
+    await expect(page.locator(".lobby-nameplate")).toBeVisible();
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("under an open sheet the nameplate rests in place and comes back", async ({
+  browser,
+}) => {
+  // A sheet opens over a stage that doesn't move (owner, 5 Dec); the
+  // nameplate hides where it stands, since the sheet's edge would cut it
+  // (ui/components.css).
+  const { context, page } = await page0(browser, SIZES[0]);
+  try {
+    await player(page);
+    const errors = await openLobby(page);
+    const sign = page.locator("#lobby-fighter-element");
+    await expect(sign).toBeVisible();
+    const before = await sign.boundingBox();
     await page.click('.lobby-rail [data-lobby-action="friends"]');
     await expect(page.locator(".friends-sheet")).toBeVisible();
-    await expect(chip).toBeHidden();
-    expect(await chip.boundingBox()).toEqual(before);
+    await expect(sign).toBeHidden();
+    expect(await sign.boundingBox()).toEqual(before);
     await page.keyboard.press("Escape");
     await expect(page.locator(".friends-sheet")).toHaveCount(0);
-    await expect(chip).toBeVisible();
+    await expect(sign).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
     await context.close();

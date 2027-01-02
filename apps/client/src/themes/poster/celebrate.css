@@ -299,6 +299,8 @@
   text-wrap: balance;
 }
 :root[data-ui="poster"] #reward-reveal.is-pack .reveal-title-art .title-tag {
+  /* A card is narrow: "Miembro fundador" keeps its padding. */
+  --badge: 1.5em;
   font-size: calc(14px * var(--k) * var(--text-scale, 1));
 }
 /* The pieces as worn (iap/founder-celebration.ts). The frame round your

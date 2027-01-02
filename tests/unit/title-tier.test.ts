@@ -12,6 +12,7 @@ import {
   setStoredTitleTiers,
   currentTitle,
   titleKnown,
+  titleLimited,
   titleTier,
   titleTierRank,
 } from "../../packages/shared/src/title-tier";
@@ -123,6 +124,13 @@ it("Mythical is the top of a ladder of skill only: no level, count or lucky drop
   // Nothing the Journey gives (levels are time played) is Mythical.
   for (const r of TITLE_TIER_ROWS.filter((r) => r.source === "journey"))
     expect(r.tier, r.name).not.toBe("mythic");
+});
+
+it("Limited is a mark beside the tier, for what was only given for a time", () => {
+  expect(titleLimited("Founder")).toBe(true);
+  expect(titleTier("Founder")).toBe("legendary");
+  for (const name of ["Cragbreaker", "Element Master", "", null, undefined])
+    expect(titleLimited(name), String(name)).toBe(false);
 });
 
 it("a renamed title is one title, by either name", () => {

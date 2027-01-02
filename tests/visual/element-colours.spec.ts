@@ -104,22 +104,15 @@ test("the Fighters filter wears each element's colour; a pressed chip is filled 
   expect(await rgb(page, `${tag} svg`, "color")).toEqual(ink);
 });
 
-test("the Lobby's element tag puts its icon on a square of the element", async ({
+test("the Lobby's element sign is the color of the fighter's name, and says its element", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await openLobby(page);
   await skipTour(page).catch(() => {});
-  const pill = "#lobby-fighter-element";
-  await expect(page.locator(pill)).toContainText("Electric");
-  expect(await rgb(page, `${pill} svg`, "background-color")).toEqual(
-    await token(page, "--el-electric"),
-  );
-  // The words stay ink on cream.
-  expect(
-    ratio(
-      await rgb(page, pill, "color"),
-      await rgb(page, pill, "background-color"),
-    ),
-  ).toBeGreaterThanOrEqual(4.5);
+  const sign = "#lobby-fighter-element";
+  await expect(page.locator(sign)).toHaveAttribute("aria-label", "Electric");
+  await expect(page.locator(`${sign} svg`)).toBeVisible();
+  const color = await rgb(page, `${sign} svg`, "color");
+  expect(color).toEqual(await rgb(page, "#lobby-fighter-name", "color"));
 });

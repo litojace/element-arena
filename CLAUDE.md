@@ -60,7 +60,10 @@ call it done:
    `expectMarksWhole`, the Instagram, Reel, README, App Store and og.jpg
    generators before they write a file; `tests/unit/font-subsets.test.ts`
    for a Latin-only font); a bake that fails it is fixed, never posted
-   ([docs/ui-themes.md](docs/ui-themes.md), "Fonts: no fallback").
+   ([docs/ui-themes.md](docs/ui-themes.md), "Fonts: no fallback"). One
+   exception: Epic, Legendary and Mythical titles have display fonts of
+   their own (owner, 2 Jan 2027: "độ hiếm càng cao thì m có quyền đổi font
+   ... đừng lố quá thôi"; [docs/title-look.md](docs/title-look.md)).
 10. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
     box by box.
 11. **Zoom in on every small mark before a picture goes out** (owner,

@@ -36,6 +36,8 @@ const PLACES: [file: string, what: string][] = [
 const PLUMBING = new Set([
   "apps/client/src/accounts.ts",
   "apps/client/src/main.ts",
+  // Hands the stage its titles (lobby/seat-caption.ts, lobby-screen.ts).
+  "apps/client/src/lobby/hub.ts",
   // ArenaScene, moved out of main.ts: hands it to the nameplate (player-nameplate.ts).
   "apps/client/src/battle/arena-scene.ts",
   // The Plaza scene's types (T3): a body's title colour, drawn by plazaTitleArt in plaza-scene.ts.

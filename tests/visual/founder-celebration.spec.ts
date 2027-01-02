@@ -358,11 +358,11 @@ for (const [lang, size] of RUNS)
       const hearts = await heartFit(cards.nth(3));
       expect(hearts).toHaveLength(2);
       for (const h of hearts) {
-        expect(h.size, "heart size (em)").toBeGreaterThanOrEqual(0.5);
-        expect(h.size, "heart size (em)").toBeLessThanOrEqual(0.75);
+        expect(h.size, "seal size (em)").toBeGreaterThanOrEqual(1.2);
+        expect(h.size, "seal size (em)").toBeLessThanOrEqual(2.6);
         expect(
           Math.abs(h.offset),
-          "heart off the letters' middle (em)",
+          "seal off the letters' middle (em)",
         ).toBeLessThanOrEqual(0.15);
       }
       // On a large screen it grows (LEAD's review: 8 px words at 1440).
