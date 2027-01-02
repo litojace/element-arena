@@ -16,6 +16,8 @@ export interface Sash {
   to: number;
   /** The fringe. */
   tip: string;
+  /** How much of its ends' length hangs behind, over a tail close under it. */
+  behind?: number;
 }
 /** The knot: how far round, and which way its ends spread. */
 const KNOT: Record<RedesignView, number> = { down: 0.42, left: -0.2, up: -0.5 };
@@ -56,7 +58,8 @@ const end = (
 export const sash = (k: Kit, on: Drape, dir: RedesignView, made: Sash) => {
   const { cloth, from, to } = made,
     mid = (from + to) / 2,
-    { x, y } = on.spot(KNOT[dir], mid);
+    { x, y } = on.spot(KNOT[dir], mid),
+    share = dir === "up" ? (made.behind ?? 1) : 1;
   return (
     k.form(
       on.band(from, to),
@@ -74,8 +77,8 @@ export const sash = (k: Kit, on: Drape, dir: RedesignView, made: Sash) => {
         ),
       { outline: on.level(from) + on.level(to) },
     ) +
-    end(k, "endA", [x - 1.4, y], [-3.4, 18], made) +
-    end(k, "endB", [x + 1.4, y], [4, 14.6], made) +
+    end(k, "endA", [x - 1.4, y], [-3.4 * share, 18 * share], made) +
+    end(k, "endB", [x + 1.4, y], [4 * share, 14.6 * share], made) +
     k.form(
       `M${x - 5} ${y - 4.4}Q${x} ${y - 6.4} ${x + 5} ${y - 4.4}Q${x + 6.4} ${y} ${x + 5} ${y + 4.4}Q${x} ${y + 6.4} ${x - 5} ${y + 4.4}Q${x - 6.4} ${y} ${x - 5} ${y - 4.4}Z`,
       clothFill(k, "sashknot", cloth, [x - 6, y - 5, x + 6, y + 5]),

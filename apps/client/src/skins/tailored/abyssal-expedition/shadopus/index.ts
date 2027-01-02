@@ -5,7 +5,7 @@ import {
   REACH,
 } from "../../../../champion-redesign/plush/shadopus";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { garment, SHIRT } from "../../alma-mexicana/garment";
+import { garment, SHIRT, SHIRT_HEM } from "../../alma-mexicana/garment";
 import { sewn } from "../../drape";
 import { clothFill } from "../../fabric";
 import { seam } from "../../folds";
@@ -116,6 +116,7 @@ const shoulders = (k: Kit, dir: RedesignView) =>
  * buttons, the lookout's glass dome for a hat and the ship's wheel in its arm.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: SHIRT_HEM },
   heldOff: true,
   dress: ({ dir }) => ({
     ...arms(dir),
