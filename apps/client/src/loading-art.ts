@@ -19,7 +19,10 @@ export type LoadingScene = {
    * the loading tips went (27 Nov 2026); kept as the paintings' record.
    */
   mode?: PvpMode;
-  /** Who is in it, each in a Legendary or Mythical skin from the Shop. */
+  /**
+   * Who is in it, each in a Legendary or Mythical skin from the Shop; nobody
+   * in a picture of a place.
+   */
   fighters: { champion: CharacterId; skin: string }[];
   /** Where the fight is (object-position), clear of the title's corner. */
   focus?: string;
@@ -203,6 +206,10 @@ export const LOADING_SCENES: LoadingScene[] = [
       { champion: "coilemur", skin: "coilemur-sky-pirates" },
     ],
   },
+  // The way to the Spire (the owner, 1 Jan): a place, with nobody in it but
+  // the player's own fighter running along the bar. Modeled in Blender from
+  // the story comic's view (scripts/comic-blender/spire_loading).
+  { id: "calm-spire-road", fighters: [] },
 ];
 
 const pictures = import.meta.glob<string>(

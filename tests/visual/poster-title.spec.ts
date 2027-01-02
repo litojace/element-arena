@@ -130,13 +130,13 @@ for (const size of SIZES)
       // inset was lost with it.
       if (size.island) await setInsets(page, ISLAND);
 
-      // Five tools live behind one compact, finger-sized disclosure.
+      // Four tools live behind one compact, finger-sized disclosure.
       const menu = page.locator(".quick-menu-trigger");
       await expect(menu).toHaveAttribute("aria-expanded", "false");
       await expectBareMenu(menu);
       await expect(page.locator(".title-quick")).toBeHidden();
       await menu.click();
-      await expect(page.locator("[data-gate-quick]")).toHaveCount(5);
+      await expect(page.locator("[data-gate-quick]")).toHaveCount(4);
       for (const tool of await page.locator("[data-gate-quick]").all()) {
         const r = (await tool.boundingBox())!;
         expect(r.width).toBeGreaterThanOrEqual(44);

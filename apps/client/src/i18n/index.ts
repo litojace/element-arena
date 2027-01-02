@@ -16,7 +16,8 @@
  * - Kept on this device (`ea-locale`), like Vibration and Reduce motion.
  *
  * Every player gets the picker (owner, 4 Dec 2026): Settings → Display →
- * Language, and Language in the title screen's MENU, before signing in.
+ * Language, and the field on the title and sign-in screens
+ * (language/field.ts), before signing in.
  * The first visit follows the device's own language; `?lang=vi` (or es,
  * zh-Hans, ja, ko, en) picks one and keeps it (docs/localization.md,
  * "Rollout").
@@ -152,20 +153,22 @@ apply();
 export const locale = () => current;
 
 /**
- * Switch language, for the next visits and, once its lines have loaded,
- * now. Settings' Language list then loads the game again, so every screen
- * shows it; `ea-locale-change` tells anything that wants to know sooner.
+ * Switch language, once its lines have loaded: now and for the next visits.
+ * False, and nothing changed or kept, when they can't load (offline). The
+ * game then loads again (language/change.ts), so every screen shows it;
+ * `ea-locale-change` tells anything that wants to know sooner.
  */
-export async function setLocale(value: Locale) {
+export async function setLocale(value: Locale): Promise<boolean> {
+  const next = value === current ? lines : await loadLines(value);
+  if (!next) return false;
   write(value);
-  if (value === current) return;
-  const next = await loadLines(value);
-  if (!next) return;
+  if (value === current) return true;
   current = value;
   lines = next;
   apply();
   if (typeof document !== "undefined")
     document.dispatchEvent(new Event("ea-locale-change"));
+  return true;
 }
 
 /** A line in the player's language, its `{name}`s filled from `params`. */
