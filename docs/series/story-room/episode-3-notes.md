@@ -524,3 +524,13 @@ Pyranda's arm is 14 units and its head 45, so "only the ear tips, then one paw o
 3. **Keys 9 and 10:** out toward us, to the right **and** down the picture, until the whole body lies in front of sill and wall.
 
 Could: in 4 the chin on the mitts; the bag tips over the edge before it plops.
+
+### The drawn climb, 12.5 s (`1b2bb6f` in the private repo): the staging is a yes, three musts
+
+Seen in full, the slip, the heave, the tail and the bag picture by picture. Not heard. The draft moves at ten pictures a second.
+
+1. **The tail, 10.40 to 10.73,** lies over the wall and is cut straight on the sill's line. Until 10.6 only inside the opening; then up over the sill in one arc, tip and flame last, down on the floor.
+2. **The bag, 11.73 to 11.77,** changes from behind the tail to before it in one picture, and the strap appears with it. It stays behind the tail; the strap is tight from the start, and the chin coming down pulls it over the sill.
+3. **Voltkit's turn in 3, 2.07 to 2.10,** is one step. Head, then shoulders and box, then the tail, three or four pictures.
+
+The steps, "Forty", the slip, the 0.7 s of nothing and the heave are right. The empty doorway: 1.0 s instead of about 1.7. The film is 182.8 s; what else goes is chosen on the moving draft. To judge at full speed: the door's bang and the leap in the first half second.
