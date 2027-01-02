@@ -17,6 +17,7 @@
 @import "./party-bar.css";
 @import "./plaza-party.css";
 @import "./shop-stage.css";
+@import "./stage-buttons.css";
 @import "./own-scene-mark.css";
 @import "./wide-stage.css";
 @import "./fit-places.css";
@@ -85,7 +86,9 @@
 @import "./pick-room.css";
 @import "./hub-cover.css";
 @import "./founder.css";
-@import "./coin-tab.css";
+@import "./coin-panel.css";
+@import "./balance-button.css";
+@import "./shop-cart-head.css";
 @import "./license-line.css";
 @import "./mail.css";
 @import "./admin-mail.css";

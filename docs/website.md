@@ -451,9 +451,9 @@ spotlight, three numbers.
 
 The raid section is a stage with one boss at a time and a picker of all
 seven, in the Raid Hub's order (`RAID_BOSS_ORDER`). It says what the game
-does: every boss can be raided any day, Cragmuff first, and one Cragmuff
-clear opens the other six (`raidUnlocked` in
-`apps/client/src/screens/raid-hall-view.ts`). There is no boss of the day:
+does: every boss can be raided any day, once the story or the raid before
+it has opened it (`packages/shared/src/raid-doors.ts`; the page itself names
+no door). There is no boss of the day:
 `RaidBossInfo.day` in `raid-roster.ts` is left over from an older design and
 nothing reads it, so the page must not use it (`site.test.ts` fails on a
 weekday name). From 600 px wide the splash and its words sit side by side, never on top

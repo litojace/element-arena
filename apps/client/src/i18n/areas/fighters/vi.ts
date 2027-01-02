@@ -362,8 +362,8 @@ const lines: Lines<typeof fighters> = {
   "fighters.scene.nova-vanguard-own-victory": "Kết màn Huy Hiệu Anh Hùng",
   "fighters.scene.arirang-own-victory": "Kết màn Nút Thắt Lụa",
 
-  "fighters.cart.aria.one": "Giỏ: {n} món, {coins} xu",
-  "fighters.cart.aria.other": "Giỏ: {n} món, {coins} xu",
+  "fighters.cart.aria.one": "Giỏ: {n} món",
+  "fighters.cart.aria.other": "Giỏ: {n} món",
   "fighters.cart.title": "Giỏ của bạn",
   "fighters.cart.heading.one": "Giỏ · {n} món",
   "fighters.cart.heading.other": "Giỏ · {n} món",
@@ -372,16 +372,30 @@ const lines: Lines<typeof fighters> = {
   "fighters.cart.setSkins": "{n} skin · giảm {pct}%",
   "fighters.cart.setPieces": "{n} món · giảm {pct}%",
   "fighters.cart.slotEveryone": "{slot} · cho mọi tướng",
-  "fighters.cart.takeOff": "Bỏ {name} ra",
-  "fighters.cart.shards": "{name}: Mảnh Hư Không, ở Điện Thần thoại",
-  "fighters.cart.notCoins": "{name}: không bán bằng xu",
-  "fighters.cart.keep": "Mua tiếp",
   "fighters.cart.empty": "Giỏ trống trơn",
-  "fighters.cart.emptyText": "Chạm món đồ để thử: món nào chưa có sẽ vô giỏ.",
-  "fighters.cart.also": "Cũng đang thử, không nằm trong giỏ: {list}.",
-  "fighters.cart.free":
-    "Thử đồ miễn phí. Bỏ món nào ở đây là tướng cũng cởi luôn.",
+  "fighters.cart.aria.none": "Giỏ: đang trống",
+  "fighters.cart.add": "Cho {name} vô giỏ",
+  "fighters.cart.out": "Bỏ {name} ra khỏi giỏ",
+  "fighters.cart.added": "{name} đã vô giỏ",
+  "fighters.cart.removed": "Đã bỏ {name} ra",
+  "fighters.cart.full": "Giỏ đầy rồi ({n} món). Bỏ bớt món nào ra trước nha.",
+  "fighters.cart.undo": "Hoàn tác",
+  "fighters.cart.clear": "Dọn giỏ",
+  "fighters.cart.clearTitle": "Dọn sạch giỏ?",
+  "fighters.cart.clearText":
+    "Bỏ hết mọi món ra: {n}. Muốn lấy lại thì vô Shop thêm lại nha.",
+  "fighters.cart.clearYes": "Dọn giỏ",
+  "fighters.cart.gone": "Hiện không bán",
+  "fighters.cart.inSet": "Có sẵn trong {set}",
+  "fighters.cart.saving": "Mua hết là đủ bộ: {set}",
+  "fighters.cart.short": "thiếu {n}",
+  "fighters.cart.allCost": "Tổng: {total} · bạn có {balance}",
+  "fighters.cart.kept":
+    "Giá tính theo hôm nay. Để trong giỏ bao lâu cũng được.",
+  "fighters.cart.emptyText":
+    "Cứ thử thoải mái. Ưng món nào thì bấm hình giỏ trên thẻ để cất vô đây.",
   "fighters.cart.buyAll": "Mua hết",
+  "fighters.cart.buyAllPair": "Mua hết",
 
   "fighters.foot.try": "Thử gì cũng được",
   "fighters.foot.tryNote":
@@ -437,9 +451,9 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.tryAgain": "thử lại nha.",
   "fighters.toast.and": "{list} và {last}",
   "fighters.toast.partial.one":
-    "{list} là của bạn, nhưng chưa mua được {name}: {why}",
+    "{list} là của bạn rồi. Chưa mua được {name} nên phần còn lại vẫn nằm trong giỏ: {why}",
   "fighters.toast.partial.other":
-    "{list} là của bạn, nhưng chưa mua được {name}: {why}",
+    "{list} là của bạn rồi. Chưa mua được {name} nên phần còn lại vẫn nằm trong giỏ: {why}",
   "fighters.toast.saved.one": "{fighter}: đã lưu {n} thay đổi.",
   "fighters.toast.saved.other": "{fighter}: đã lưu {n} thay đổi.",
   "fighters.toast.equippedOn": "Đã mặc {name} cho {fighter}.",

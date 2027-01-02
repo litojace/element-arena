@@ -42,6 +42,8 @@ says "CUT AT ITS BOX" when a thing runs off its box: move it, never the box.
   on the line, and what would be underground is cut away.
 - **Shadows are neutral black at 0.28**, laid by `ground_cut.py` under what stands
   still, from the game's own list (`stillShadows`). Nothing that moves has one in the picture.
+  A picture that leaves a still thing out takes its shadow off the ground with
+  `lift-shadow.ts` (the Photo Spot's camera is never in its own photo).
 - **What lives stays live**: water, jets, bulbs, lamp light, flags, people,
   animals, the map on its board, every word.
 - **The ground is calmer than the champions**: no pen on it, few flowers, and

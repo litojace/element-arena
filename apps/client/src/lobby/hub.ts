@@ -68,16 +68,9 @@ import {
   openGiftDialog,
   tomorrowGift,
 } from "../daily-gift";
-import {
-  type Feature,
-  featureLocked,
-  loadSeenLevel,
-  lockedMessage,
-  saveSeenLevel,
-  unlockDialog,
-  unlocksDue,
-} from "../feature-unlocks";
+import { type Feature, featureLocked, lockedMessage } from "../feature-unlocks";
 import { fighterArt } from "../fighter-art";
+import { openingsDue, openingsSheet } from "./openings";
 import { masteryMatches } from "../fighter-selection";
 import { watchGlint } from "../glint";
 import { lowGraphics } from "../graphics-quality";
@@ -1083,7 +1076,7 @@ export function tellLocked(feature: Feature | undefined) {
   return true;
 }
 /** Where a feature lives, for the "Unlocked" sheet's Open. */
-function openFeature(feature: Feature) {
+export function openFeature(feature: Feature) {
   if (feature === "plaza") return setHubScene("plaza");
   if (hubScene !== "lobby") setHubScene("lobby");
   lobbyAction(feature);
@@ -1109,6 +1102,8 @@ export const lobbyBusy = () =>
     tourTimer !== undefined ||
     $<HTMLDialogElement>("dialog").open ||
     screenInFront() ||
+    // The story's map, or a comic over it.
+    document.querySelector(".wm-screen:not(.is-leaving), .story-comic") ||
     document.querySelector("[data-ui-confirm]") ||
     document.getElementById("reward-reveal") ||
     accountsUI()?.guestWarningPending ||
@@ -1123,30 +1118,25 @@ export const lobbyNewsUp = () =>
 /** The "Unlocked" dialog is up (one at a time). */
 let unlockShowing = false;
 /**
- * A level that opened something since this browser last looked: the
- * "Unlocked" dialog, once, on the Lobby, when nothing else is in front (the
- * tour, a dialog, another screen, a reward being revealed). Otherwise it
- * waits for the next time the Lobby is free.
+ * Something opened since this browser last looked (openings.ts: a level's
+ * feature, a raid boss): the "Unlocked" dialog, once, on the Lobby, when
+ * nothing else is in front (the tour, a dialog, another screen, a reward
+ * being revealed). Otherwise it waits for the next time the Lobby is free.
  */
 export function maybeShowUnlocks() {
   const account = accountsUI()?.account?.id,
     level = levelNow();
   if (!account || level === undefined || !lobby || myId || unlockShowing)
     return;
-  const seen = loadSeenLevel(account);
-  const due = unlocksDue(seen, level);
-  if (!due.show.length) {
-    if (seen !== due.seen) saveSeenLevel(account, due.seen);
-    return;
-  }
+  const { openings, told } = openingsDue(account);
+  if (!openings.length) return told();
   if (lobbyBusy()) return;
-  saveSeenLevel(account, due.seen);
+  told();
   unlockShowing = true;
-  const first = due.show[0].id;
-  void askConfirm(unlockDialog(level, due.show)).then((open) => {
+  void askConfirm(openingsSheet(level, openings)).then((open) => {
     unlockShowing = false;
     // Still on the hub (a room invite may have been taken meanwhile).
-    if (open && !myId && hubOpen()) openFeature(first);
+    if (open && !myId && hubOpen()) openings[0].go();
     else {
       maybeShowGift();
       maybeShowQuietNews();

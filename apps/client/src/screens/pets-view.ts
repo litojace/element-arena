@@ -54,7 +54,7 @@ import {
   rarityTag,
   tag,
 } from "../ui/components";
-import { shortActions } from "../iap/coin-tab";
+import { shortActions } from "../iap/short-of-coins";
 import { retryButton } from "../ui/retry-button";
 import { menuIcon } from "../menu-icons";
 import { t, translated } from "../i18n";
@@ -67,6 +67,12 @@ import {
   type NewMarks,
 } from "../new-marks/marks";
 import type { ItemPlace } from "../new-marks/item-place";
+import {
+  cartCell,
+  cartToggle,
+  footWithToggle,
+  inCart,
+} from "./cart/cart-toggle";
 
 export interface PetsData extends NewMarks {
   /** The player's pets (null: not loaded, or the database has no pets yet). */
@@ -76,6 +82,8 @@ export interface PetsData extends NewMarks {
   economy: Economy | null;
   loading?: boolean;
   problem?: string;
+  /** What is in the Shop's cart (cart/cart-store.ts). */
+  cart?: readonly string[];
 }
 export interface PetsView {
   /** The pet picked in the row (else the one following you). */
@@ -379,7 +387,7 @@ function skinTile(
   const worn = petWorn(skin.species, d) === skin.id;
   const following = d.pets?.active === skin.species;
   const cost = costOf(skin);
-  return itemTile({
+  const tile = itemTile({
     id: skin.id,
     // The free Classic is the pet itself: its card has the mark.
     corner: place === "mine" && cost ? itemMark(d, skin.id) : "",
@@ -398,7 +406,13 @@ function skinTile(
     pressed: petSkinOf(view, d).id === skin.id,
     attrs: { "data-pet-skin": skin.id },
   });
+  return place === "shop" && !owns
+    ? cartCell(tile, skinCartToggle(skin, d))
+    : tile;
 }
+/** A skin for sale, in the cart or out of it. */
+const skinCartToggle = (skin: PetSkin, d: PetsData) =>
+  cartToggle(skin.id, petSkinName(skin), inCart(skin.id, d));
 
 /** A pet's 21 skins, the free Classic, then rarest first, and those only
  *  Story mode or the Spire gives, once you have them (never sold, so never offered). */
@@ -522,10 +536,11 @@ export function petsFoot(
         title: c.short ? need : undefined,
       },
     });
-    return actionBar(
+    const bar = actionBar(
       `${art}${footText(petSkinName(skin), c.unlimited ? t("progress.pets.testing") : c.short ? need : t("progress.pets.skinForGood", { pet: esc(info.name) }), top)}${status}`,
       c.short ? shortActions(t("progress.pets.earnCoins"), buy) : actions(buy),
     );
+    return footWithToggle(bar, skinCartToggle(skin, d));
   }
   // Not adopted yet: the power panel above wakes it (its free day or a
   // plan); one button for that, not a second one here.

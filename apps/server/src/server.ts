@@ -12,6 +12,7 @@ import { isSpireArena, type SpireRoom } from "./spire.js";
 import { clientReads, seatReads } from "./client-reads.js";
 import { roomClaims } from "./spire-claims.js";
 import { prepareSpire } from "./spire-start.js";
+import { recordOldRaids } from "./raid-doors.js";
 import { saveWeeklyFloors } from "./spire-weekly-save.js";
 import { type SpireMember } from "../../../packages/shared/src/spire.js";
 import {
@@ -2487,6 +2488,7 @@ export function createArenaServer(
     // The number is the court data it knows (client-caps.ts); 0 for none.
     Object.assign(socket.data, clientReads(socket.handshake.auth));
     claimAccount(socket);
+    recordOldRaids(accounts, socket);
     if (draining || superseded) socket.emit("server-update", updateNotice());
     void loadChatBlocks(socket);
     // Whether typed lines are on, so the chat box shows the right state.
