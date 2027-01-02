@@ -114,24 +114,23 @@ sheet("8-gifts", "Bốn món quà để đeo: phác thảo, chưa phải bản c
     ("Mốc 70, Huyền thoại: hào quang Đai Vô Địch", ["gift-belt"]),
     ("Mốc 90, Thần thoại: màn ăn mừng Tượng Vàng, tượng của chính tướng bạn đang chơi", ["gift-hall"]),
 ])
-# The names' strip under the four fighters, at 3x of each screen size.
-STRIP = {"667": (240, 660, 1800, 950), "852": (300, 600, 2380, 1000)}
-BIG = 2400  # badges.png is 1200 px wide at 2x
-sheet("10-badges", "Huy hiệu title trước tên, chỉ ở Sảnh: hai hướng", [
-    ("HƯỚNG 1 (đề xuất): mỗi bậc một hình riêng. Cúc gỗ, ốc thép, đá quý, huy chương vàng có nguyệt quế, sao pha lê có cánh. Cuối hàng: dấu sáp Giới hạn (Sáng lập)", ["badges"], (20, 20, BIG, 245)),
-    ("Title có thiết kế riêng thì có huy hiệu riêng: viền vẫn nói bậc, hình nói chiến công", ["badges"], (20, 435, BIG, 855)),
-    ("Sảnh thật, điện thoại nhỏ 667: Thường, trưởng nhóm đeo Thần thoại, Huyền thoại, Hiếm", ["badge-667-1-ordinary-tiers"]),
-    ("Huy hiệu riêng: Huyền thoại, Thần thoại, Sáng lập, Sử thi", ["badge-667-1-ordinary-own"], STRIP["667"]),
-    ("HƯỚNG 2: một chiếc khiên lớn dần. Đồng bộ hơn, nhưng ở cỡ thật các bậc khó phân biệt hơn", ["badges"], (20, 1040, BIG, 1270)),
-    ("", ["badge-667-2-ordinary-tiers"], STRIP["667"]),
-    ("", ["badge-667-2-ordinary-own"], STRIP["667"]),
-    ("Tên dài 20 chữ hôm nay: bị cắt cụt và dính vào nhau", ["badge-667-today"], STRIP["667"]),
-    ("Sau khi sửa: chỉ tên rút gọn bằng dấu …, huy hiệu và vương miện luôn còn nguyên (667, rồi 852)", ["badge-667-1-long-own"], STRIP["667"]),
-    ("", ["badge-852-1-long-tiers"], STRIP["852"]),
-    ("iPad và máy tính, cùng những tên dài đó", ["badge-ipad-1-long-own", "badge-desktop-1-long-own"]),
-    ("Chơi một mình: dưới tướng không có tên người chơi, nên huy hiệu nằm ở góc ảnh trên thẻ của bạn", ["badge-667-1-alone"], (0, 0, 1000, 480)),
-    ("Số title mỗi bậc (Thường, Hiếm, Sử thi, Huyền thoại, Thần thoại):", []),
-    ("Hôm nay 148 title: 7, 36, 69, 33, 3 (5%, 24%, 47%, 22%, 2%)", []),
-    ("Sau đợt này 215 title, tính cả 6 title xếp hạng: 14, 71, 83, 43, 4 (7%, 33%, 39%, 20%, 2%)", []),
-    ("Nên hướng tới: 25%, 35%, 25%, 13%, 2%. Không hạ bậc title nào; title mới sau này chủ yếu là Thường và Hiếm", []),
+# The names and titles under the four fighters, at 3x of a 667 px screen.
+ROW, ROW_TODAY = (210, 560, 1770, 950), (210, 620, 1770, 1010)
+PLATE = (420, 780, 2001, 1125)
+sheet("10-lobby-titles", "Title trong Sảnh: dưới tên, huy hiệu ở hai đầu", [
+    ("HÔM NAY, bốn người, điện thoại nhỏ 667: viền dày, tên dài bị cắt cụt và dính nhau", ["lt-667-vi-long-today"], ROW_TODAY),
+    ("HƯỚNG B (đề xuất): huy hiệu lớn như hai đầu tấm biển, viền 1,4 px. Khiên màu trước tên chỉ giữ chỗ cho huy hiệu xếp hạng", ["lt-667-vi-ordinary-b-1.4"]),
+    ("Phóng to. Từ trái: Huyền thoại, Thần thoại (trưởng nhóm), Sáng lập, Hiếm", ["lt-667-vi-ordinary-b-1.4"], ROW),
+    ("HƯỚNG A: huy hiệu nhỏ đứng cạnh chữ", ["lt-667-vi-ordinary-a-1.4"], ROW),
+    ("Trường hợp khó nhất: bốn title dài nhất, tên 20 chữ, tiếng Việt rồi tiếng Tây Ban Nha. Chữ thu nhỏ, không chữ nào bị cắt", ["lt-667-vi-long-b-1.4"], ROW),
+    ("", ["lt-667-es-long-b-1.4"], ROW),
+    ("Viền của tên, vương miện, huy hiệu và title dùng chung một cỡ. Trên: 1 px. Dưới: 1,4 px (đề xuất, dễ đọc ở mọi chỗ trên nền sáng nhất là bãi biển)", ["edge-1"], ROW),
+    ("", ["edge-1.4"], ROW),
+    ("Chơi một mình, HÔM NAY", ["lt-667-vi-alone-today"], PLATE),
+    ("Chơi một mình, MỚI: title thay hàng nhãn, hệ chỉ còn biểu tượng, huy hiệu xếp hạng lên thẻ của bạn ở góc trái trên", ["lt-667-vi-alone-b-ordinary"]),
+    ("Điện thoại 852: bốn người, rồi một mình", ["lt-852-vi-long-b-1.4"]),
+    ("", ["lt-852-vi-alone-b-long"]),
+    ("Máy tính", ["lt-desktop-vi-long-b-1.4", "lt-desktop-vi-alone-b-long"]),
+    ("Các huy hiệu đã vẽ: năm bậc và Sáng lập, rồi 21 title có thiết kế riêng", ["badges"], (20, 20, 2400, 245)),
+    ("", ["badges"], (20, 435, 2400, 855)),
 ])

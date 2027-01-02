@@ -649,26 +649,36 @@ as they do today, and direction 2's wider badges make that more likely.
 - **Raids and the Shop:** nothing changes there. The tab only reads what they
   grant.
 
-## Title badges in the Lobby
+## Titles in the Lobby
 
-Sheet: [10-badges](achievements-2-0/10-badges.webp); the three that move:
-[10-badges-moving.mp4](achievements-2-0/10-badges-moving.mp4). A draft in two
+Sheet: [10-lobby-titles](achievements-2-0/10-lobby-titles.webp). A draft in two
 directions, waiting for the owner's pick; nothing here is in the game yet.
 
-- The worn title's badge stands before the name in the Lobby's row: the
-  leader's crown, the badge, then the name. No title, no badge.
-- Direction 1 (recommended) gives each tier its own shape: wooden button,
-  steel nut, cut gem, gold medal in laurel, winged crystal star. Founder, and
-  later limited titles, wear a wax seal. Direction 2 is one shield that grows.
-- A title with a design of its own has a badge of its own: the rim tells the
-  tier, the sign tells the deed.
-- Only the name shortens, with "…". Today a long name is cut without one and
-  meets its neighbor.
-- Alone, no player's name stands under the fighter, so the badge sits on the
-  corner of your picture on your card.
-- Epic glints, Legendary has a slow shine, Mythical turns its color and sparks.
-  One badge moves at a time. Reduce motion holds them still; Low still has to
-  be wired, and the cost of four has not been measured.
+- The worn title stands under the name, alone and in a party, on two lines at
+  most. Its icon is at both ends, the right one mirrored
+  (`title-badges.ts`). Direction B (recommended) draws the icon large, like a
+  plaque's ends; direction A small, beside the words.
+- The icon's body tells the tier by its shape: wooden button, steel nut, cut
+  gem, gold medal in laurel, winged crystal star. Founder, and later limited
+  titles, have a wax seal. A title with a design of its own has its own sign.
+  Mythicals lose the crown over their words: a crown means who leads.
+- Before the name: the leader's crown, then the PvP rank badge (a plain shield
+  holds its place until the ranking session's seven are in).
+- Only the name shortens, with "…". Today it is cut without one and meets its
+  neighbor.
+- A row takes one size. The icons shrink first, then the letters; no word is
+  cut. The four longest at 667x375: letters 8.5 px in Vietnamese, 7.8 px in
+  Spanish. Ordinary titles keep 10 px. Four stand a little further apart
+  (`--place` 1.02, from 0.92).
+- One ink edge for the name, the crown, the rank badge, the letters and the
+  icons, with a soft shadow: 1.4 px (recommended) in place of 2 px and more.
+  On the lightest floor (the beach) cream against what touches it is 16.6:1;
+  the lightest tenth is 16.6 at 1.4 px and 4.3 at 1 px, under AA's 4.5
+  (`edge.py`).
+- Alone, the title takes the chips' row, the element keeps its sign alone, and
+  the rank badge goes on your card. Still open: where "Placing 2/5" is said
+  when a title is worn.
+- Still to do: one icon glinting at a time, Low, and the cost of four.
 
 | Titles                                     | Common | Rare | Epic | Legendary | Mythical | All |
 | ------------------------------------------ | -----: | ---: | ---: | --------: | -------: | --: |

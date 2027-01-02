@@ -4,11 +4,10 @@ import { TITLE_DESIGNS } from "./title-designs";
 import { ORNAMENTS, type OrnamentId } from "./title-ornaments";
 
 /**
- * The badge a worn title shows before the player's name in the Lobby, where
- * its words don't fit: 40 x 40 units, read at 18 to 22 px. The body says the
- * tier by its shape and its material; a title with a design of its own puts
- * its main sign on it. Two directions: 1 a thing of its own for each tier,
- * 2 one shield that grows.
+ * A title's icon, at both ends of its words: 40 x 40 units, read from 13 px.
+ * The body says the tier by its shape and its material; a title with a design
+ * of its own puts its main sign on it. Two directions: 1 (taken) a thing of
+ * its own for each tier, 2 one shield that grows.
  */
 export type BadgeDirection = 1 | 2;
 const INK = "#0d0d0f";
