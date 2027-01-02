@@ -1,17 +1,17 @@
-"""Where we lie on the wall of the court, looking down at its star: high over
+"""Where we lie on the wall of the court, looking down at its shell: high over
 the near side, the far wall out of the picture (`shallows-below`)."""
 import math
 from dataclasses import dataclass
 
-from lagoon_court.medallion import MIDDLE
+from lagoon_court.floor import MIDDLE
 from well.views import OverTheRim
 
-AWAY = 15.9  # from the middle of the star
+AWAY = 15.9  # from the middle of the shell
 
 
 @dataclass(frozen=True)
 class OverTheCourt(OverTheRim):
-    """The well's own camera, not pressed flat, the star's middle on `row`."""
+    """The well's own camera, not pressed flat, the shell's middle on `row`."""
     down: float = math.radians(41)
     squash: float = 1.0
     row: float = 408.0
@@ -22,7 +22,7 @@ class OverTheCourt(OverTheRim):
 
     def ray(self, unit, row, ahead):
         """The point that shows at a place of the picture, so far ahead: from
-        the star's middle."""
+        the shell's middle."""
         c, s = math.cos(self.down), math.sin(self.down)
         up, on = -(row - self.row) / self.focal * ahead, ahead - self.away
         return (unit - 1800) / self.focal * ahead, on * c + up * s, -on * s + up * c
@@ -30,4 +30,4 @@ class OverTheCourt(OverTheRim):
 
 ABOVE = OverTheCourt()
 VIEWS = {"panel": ABOVE}
-OUT = -MIDDLE[1]  # the court is built round its star here: moved so that its middle is the origin
+OUT = -MIDDLE[1]  # the court is built round its shell here: moved so that its middle is the origin

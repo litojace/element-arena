@@ -5,9 +5,10 @@ from shallows_dusk import dusk
 from shallows_marsh import plants
 from standing import Place
 
-from drifts import Drifts, rounded
+from drifts import rounded
 
-from .court import floor
+from . import court
+from .floor import Floor
 from .views import PANEL
 
 # Its edge: across, the row it shows on.
@@ -23,11 +24,11 @@ def bank():
 
 
 def ground():
-    return Drifts(bank=bank(), seed=4)
+    return Floor(bank=bank(), seed=4)
 
 
 def stand(p):
-    floor(p, [(u, PANEL.away_at(row, 0.09), k) for u, row, k in ON_IT], 63)
+    court.stand(p, [(u, PANEL.away_at(row, 0.09), k) for u, row, k in ON_IT], 63)
     for u, row, tall, seed in REEDS:
         p.stand(plants.reeds, seed, u, PANEL.away_at(row, 0.08), tall, 0.5 * seed, sink=0.02)
 
