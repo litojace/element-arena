@@ -24,72 +24,16 @@
     "paws": { "L": [-17, 39, -17], "R": [17, 39, -17] }
   },
   {
-    "name": "4-chin",
-    "says": "Both mitts over, its chin on the sill: Forty...",
-    "hips": [0, 24, -4.5],
-    "body": { "bow": 50 },
+    "name": "4-hangs",
+    "says": "It hangs on the edge: upper arms up behind it, elbows over it, forearms flat toward us, the chin between them: Forty...",
+    "hips": [0, 21.5, -9.5],
+    "body": { "bow": 42 },
     "steps": [1, 1],
     "stretch": 1.1,
-    "paws": { "L": { "toward": -36, "on": 0 }, "R": { "toward": 36, "on": 0 } },
-    "head": { "lifted": 3 }
-  },
-  {
-    "name": "5-slips",
-    "says": "The mitts slide off, it goes back down",
-    "hips": [0, 52, -26],
-    "body": { "bow": 36 },
-    "steps": [2, 2],
-    "stretch": 1.1,
-    "head": { "bow": -14, "lifted": 4 },
-    "paws": { "L": [-17, 33, -10], "R": [17, 33, -10] }
-  },
-  {
-    "name": "6-gone",
-    "says": "Nothing at all: even the ears are gone; down there it turns",
-    "hips": [-4, 121, -92],
-    "body": { "bow": 15, "faces": 60 },
-    "steps": [6, 6],
-    "paws": { "L": [-6, 107, -79], "R": [13, 122, -82] }
-  },
-  {
-    "name": "7-paw",
-    "says": "One paw slaps over the edge",
-    "hips": [-12, 24, -6.5],
-    "body": { "bow": 45, "faces": 60 },
-    "steps": [1, 1],
-    "head": { "lifted": 3 },
-    "stretch": 1.05,
-    "paws": { "L": { "toward": 20, "on": 0 }, "R": [11, 20, -4] }
-  },
-  {
-    "name": "8-belly",
-    "says": "Across the sill on its belly: the forearms bear it, the head drops forward, the hind half is lower",
-    "hips": [-20, 13, 6],
-    "body": { "bow": 72, "faces": 48 },
-    "steps": ["hangs", "hangs"],
-    "headAhead": 7,
-    "head": { "bow": 14, "lifted": 3 },
-    "paws": { "L": { "toward": 62, "on": 0 }, "R": { "toward": 30, "on": 0 } }
-  },
-  {
-    "name": "9-crawls",
-    "says": "The hind half slides up behind it, flat",
-    "hips": [-15, -12, 13],
-    "body": { "bow": 84, "faces": 66 },
-    "steps": ["drags", "drags"],
-    "headAhead": 8,
-    "head": { "bow": 4, "lifted": 5 },
-    "paws": { "L": { "toward": 85, "on": 0 }, "R": { "toward": 62, "on": 0 } }
-  },
-  {
-    "name": "10-bag",
-    "says": "The approved crawl's first picture, clear before the sill and the wall; the bag tips over the edge behind its tail",
-    "hips": [-8, -42, 13],
-    "body": { "bow": 84, "faces": 84 },
-    "steps": ["drags", "drags"],
-    "headAhead": 9,
-    "head": { "bow": 0, "lifted": 6 },
-    "paws": { "L": { "toward": 95, "on": 0 }, "R": { "toward": 80, "on": 0 } },
-    "bag": [-40, -3, 12]
+    "head": { "lifted": 6 },
+    "paws": {
+      "L": { "room": [-13, 1, 3.1], "elbow": [-2, 0.67, 0.74] },
+      "R": { "room": [13, 1, 3.1], "elbow": [2, 0.67, 0.74] }
+    }
   }
 ]

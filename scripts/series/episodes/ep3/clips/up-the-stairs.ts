@@ -1,4 +1,4 @@
-/** Shot 6, at the stairs; 3 is in bursts-out.ts, 4 in crawls-out.ts, 8 in
+/** Shot 6, at the stairs; 3 is in bursts-out.ts, 8 in
  *  hip-shuts-it.ts. */
 import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, turning } from "../../../engine/arm-poses";
@@ -11,9 +11,6 @@ import { ROCKS } from "../plan/moments";
 import { FORTY_FLOORS } from "../shots/forty-floors";
 import { BURSTS_OUT } from "./bursts-out";
 import { shotOf, type Clip } from "./clip";
-import { BY_THE_TOWER } from "../plan/climb";
-import { CRAWLS_ALREADY } from "./crawls-already";
-import { crawlsOut } from "./crawls-out";
 import { HIP_SHUTS_IT } from "./hip-shuts-it";
 import { lineIn, saying } from "./lines";
 
@@ -97,7 +94,6 @@ const NEVER_LOOKS_ROUND: Clip = {
 
 export const UP_THE_STAIRS: readonly Clip[] = [
   BURSTS_OUT,
-  BY_THE_TOWER ? CRAWLS_ALREADY : crawlsOut(),
   NEVER_LOOKS_ROUND,
   HIP_SHUTS_IT,
 ];

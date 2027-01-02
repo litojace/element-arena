@@ -5,7 +5,7 @@
 import { FRAME } from "../../../engine/camera";
 import { newCanvas } from "../../../engine/paint";
 import { ease, mix } from "../../../engine/time";
-import { TOWER_LASTS } from "../plan/climb";
+import { TOWER_LASTS } from "../plan/moments";
 import {
   paintRow,
   paintSky,

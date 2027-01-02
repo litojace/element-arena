@@ -139,6 +139,9 @@ export interface Actor
   /** How much of it lies on the floor and shades it, 1 if not told: the rest is
    *  behind a sill yet. */
   shades?: number;
+  /** It hangs on a floor's edge, which is so high over its feet: no line of its
+   *  body is on that floor, and its mirror begins there. */
+  hangsOn?: number;
   /** In the elevator's cab, on its floor (`at.up`), not on the roof. */
   rides?: boolean;
   /** The height of what is under it, if that isn't the roof: a sill it steps
@@ -234,6 +237,9 @@ function streamsBack(
     },
   };
 }
+/** Where its mirror begins, if not at its own lowest edge. */
+const footOf = ({ foot, hangsOn, at }: Actor) =>
+  hangsOn === undefined ? foot : at.up + hangsOn;
 /** What is on its sheet and stands or lies on the floor by itself, maybe nearer
  *  to us than its feet: its tail, and a box that isn't on its head. */
 const trailOf = ({ behind = [], before = [] }: Actor) =>
@@ -400,6 +406,10 @@ export async function createRoofActors(
           it.at.up + FIGURE_MIDDLE + FLOOR_UNDER / RIG_TALL,
         ),
       };
+    if (it.hangsOn !== undefined)
+      return {
+        contact: contactNow(asArt(sheets.get(it.id)!.figure.canvas), 0, 0),
+      };
     if (!hasMore(it)) return {};
     const { feet, more } = sheets.get(it.id)!,
       turn = it.tilt ?? 0,
@@ -427,7 +437,7 @@ export async function createRoofActors(
         lens,
         asArt(figure.canvas),
         {
-          ...{ ...placedAs, who: it.id, foot: it.foot, spared: SPARED },
+          ...{ ...placedAs, who: it.id, foot: footOf(it), spared: SPARED },
           ...{ aside: it.aside },
           ...{ floor, lifted, shadow: shadowOf(it) },
         },

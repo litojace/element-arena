@@ -1,11 +1,10 @@
 /** Words stand on the picture when they are said, not with the breath before. */
 import { expect, test } from "vitest";
 import { wordsOn } from "../../scripts/series/episodes/ep3/film/words";
-import { BY_THE_TOWER } from "../../scripts/series/episodes/ep3/plan/climb";
 import { cutShot } from "../../scripts/series/episodes/ep3/plan/cut";
 import { linesIn } from "../../scripts/series/episodes/ep3/film/lines";
 
-test.each(["3b", BY_THE_TOWER ? "3c" : "4"])(
+test.each(["3b", "3c", "5"])(
   "shot %s: its word waits for the breath",
   (name) => {
     const shot = cutShot(name),

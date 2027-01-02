@@ -1,8 +1,6 @@
 /** When something happens in a shot that is seen and heard: the clips and the
  *  sound both read it here. In seconds of its shot. */
 
-import { BY_THE_TOWER } from "./climb";
-
 /** Shot 1: its back hits the tail, its goggles click on it, and after it has
  *  pushed off it is back. */
 export const STUCK = { thunk: 0.45, clicks: 0.74, back: 2.5 } as const;
@@ -10,45 +8,16 @@ export const STUCK = { thunk: 0.45, clicks: 0.74, back: 2.5 } as const;
 /** Shot 3: the door bangs open, it leaps, and comes down. */
 export const ARRIVES = { bangs: 0.06, leaps: 0.15, lands: 0.45 } as const;
 /** Shot 3b: Voltkit blinks at the empty doorway, leans in, and sees somebody;
- *  who comes up step by step, hangs on the sill by its mitts, slides off, is
- *  gone, and comes back in one heave. */
-const OVER_THE_SILL = {
-  blinks: [0.45],
-  ...{ leans: 0.6, sees: 1.82 },
-  steps: [1.37, 1.72, 2.17, 2.67],
-  // Both mitts over the sill; they slide off it again; nobody there.
-  ...{ paws: [2.81, 2.93], slips: 3.82, gone: 4.62 },
-  // Head and paw in one heave; the paw slaps first.
-  ...{ heaves: 4.92, slaps: 5.09, seconds: 5.42 },
-} as const;
-/** (With the tower after it the doorway is empty for 1 s; the mitts slip, it
- *  sinks, and the picture is gone as it is.) */
-const TO_THE_TOWER = {
+ *  who comes up step by step, and hangs on the edge by its forearms. */
+export const COMES_UP = {
   ...{ blinks: [0.35], leans: 0.45, sees: 1.42 },
-  ...{ steps: [0.97, 1.32, 1.77, 2.27], paws: [2.41, 2.53] },
-  ...{ slips: 3.3, gone: 3.84, heaves: 9, slaps: 9.17, seconds: 3.9 },
+  ...{ steps: [0.97, 1.32, 1.77, 2.27], paws: [2.41, 2.53], seconds: 3.7 },
 } as const;
-export const COMES_UP = BY_THE_TOWER ? TO_THE_TOWER : OVER_THE_SILL;
-/** Shot 4: each pull brings Pyranda so much further, in heights; the last mitt
- *  slips. */
-export const PULLS = [
-  { at: 0.12, long: 0.55, brings: 0.12 },
-  { at: 0.98, long: 0.5, brings: 0.14 },
-  { at: 1.62, long: 0.22, brings: 0.015 },
-] as const;
-/** The other shot 4: in the middle of a pull, one more that slips, and it lies. */
-export const CRAWLS_ON = {
-  pulls: [
-    { at: -0.22, long: 0.55, brings: 0.3 },
-    { at: 0.5, long: 0.2, brings: 0.04 },
-  ],
-  givesWay: [0.58, 0.9],
-  bagLate: 0.14,
-  seconds: 1.27,
-} as const;
-/** Its arms give way; and last of all the bag comes over the sill, and lies. */
-export const GIVES_WAY = [1.84, 2.2] as const,
-  BAG_COMES = { tips: 2.05, plops: 2.38 } as const;
+/** Shot 3c: the tower from outside, in seconds. */
+export const TOWER_LASTS = 1.8;
+/** Shot 5: Pyranda only pants, until it hears something. Its line is from here
+ *  on: 1.45 s of breath, and then its first word. */
+export const GETS_ITS_BREATH = { line: 0.35, hears: 1.1 } as const;
 /** Shot 6: with each "forty floors" it rocks back on its heels, and comes down
  *  on its whole feet. */
 export const ROCKS = [
@@ -69,7 +38,7 @@ export const MOSSLOTH_STEPS = {
   second: [1.95, 2.5],
 } as const;
 /** Shot 5: something drips, far below. */
-export const DRIPS_AT = 3.42;
+export const DRIPS_AT = 3.62;
 
 /** Shot 13: the bell, the door, and Coilemur's leap out of it. */
 export const DOOR_OPENS = {

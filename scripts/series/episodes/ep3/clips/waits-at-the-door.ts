@@ -16,15 +16,11 @@ export const BEAMS = 0.6;
 
 /** `t`: of shot 3b; before it, in shot 3, less than 0. */
 export function waitsAtTheDoor(voltkit: Actor, t: number): Actor {
-  const { leans, sees, slips, slaps } = COMES_UP,
+  const { leans, sees } = COMES_UP,
     beams = t >= sees && t < sees + BEAMS,
-    // Glad; then it is gone again, and Voltkit leans over to see where.
-    lost = t >= slips + 0.3 && t < slaps + 0.1,
-    saw = t >= sees && !lost,
-    bends =
-      ease(t, leans, leans + 0.4) * (1 - ease(t, sees, sees + 0.2)) +
-      ease(t, slips + 0.3, slips + 0.7) * (1 - ease(t, slaps, slaps + 0.16)),
-    backs = bump(t, sees, sees + 0.5) + bump(t, slaps, slaps + 0.4),
+    saw = t >= sees,
+    bends = ease(t, leans, leans + 0.4) * (1 - ease(t, sees, sees + 0.2)),
+    backs = bump(t, sees, sees + 0.5),
     down = ease(t, ...LOOKS_DOWN.at);
   return {
     ...voltkit,

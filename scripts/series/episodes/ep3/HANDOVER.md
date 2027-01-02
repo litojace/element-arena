@@ -193,7 +193,7 @@ Open, in the LEAD's order:
 1. **Keys** (`props/under-the-tank.ts`, shot 58): the small arm grows out of the
    corner of the eye and lies over it. Root it lower right in the dark body, a
    clear gap from the eye all through, and uncurl it from there.
-2. **Crawl** (`clips/crawls-out.ts`, shot 4): in the rests the near paw lies flat
+2. **Crawl** (`clips/crawl.ts`; out of the film since 2 Jan, with shot 4): in the rests the near paw lies flat
    on the floor in front of the chin, and each pull starts from that paw planted,
    the body coming up to it; the bag leans toward the pull and scrapes after.
    (The sleeve's cut top is mended with the coat.)

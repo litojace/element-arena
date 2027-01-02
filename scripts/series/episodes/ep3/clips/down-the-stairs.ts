@@ -9,24 +9,27 @@ import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, ease, mix } from "../../../engine/time";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
-import { DRIPS_AT } from "../plan/moments";
+import { DRIPS_AT, GETS_ITS_BREATH } from "../plan/moments";
 import { FORTY_FLOORS } from "../shots/forty-floors";
+import { cutShot } from "../plan/cut";
 import { shotOf, type Clip } from "./clip";
 import { DRAWN_IN } from "./drawn-in";
 import { lineIn, saying } from "./lines";
 import { turnsRound } from "./turns-round";
 
 const TURN = Math.PI * 2;
-/** Its take begins with 1.4 s of panting. */
 const DID_IT_FOLLOW_US = lineIn(5, "ep3-n1-pyranda-follow");
-/** What goes to the stairs, one after the other. */
-const LOOKS = { eyes: 0.5, head: 0.78, body: 1.34 } as const;
+/** First it only gets its breath, three times; then something: what goes to the
+ *  stairs, one after the other. */
+const { hears: HEARS } = GETS_ITS_BREATH,
+  LOOKS = { eyes: HEARS, head: HEARS + 0.2, body: HEARS + 0.52 } as const,
+  PANTS = 2.8;
 /** Voltkit: glad, when it sees that Pyranda only pants; and then its eyes are on
  *  that one's face, and on the stairs when something drips there. */
 const VOLTKIT_LOOKS: readonly FaceMark[] = [
   { from: 0, mood: "worried" },
-  { from: 0.75, mood: "happy" },
-  { from: 1.45, mood: "normal", gaze: "left" },
+  { from: 0.8, mood: "happy" },
+  { from: HEARS + 0.6, mood: "normal", gaze: "left" },
   { from: DRIPS_AT + 0.16, mood: "normal", gaze: "down-left" },
 ];
 const BACKS = [DRIPS_AT + 0.08, DRIPS_AT + 0.4] as const,
@@ -48,17 +51,17 @@ function tailAt(t: number, afraid: number): TailPose {
 function listening(pyranda: Actor, t: number): Actor {
   const hears = ease(t, LOOKS.eyes - 0.1, LOOKS.eyes + 0.15),
     head = ease(t, LOOKS.head, LOOKS.head + 0.28),
-    pants = (1 - 0.8 * hears) * Math.sin(TURN * 1.8 * t);
+    pants = (1 - 0.8 * hears) * Math.sin(TURN * PANTS * t);
   return {
     ...{ ...pyranda, facing: "down", mood: "worried" },
     gaze: t < LOOKS.eyes ? undefined : "left",
     mouth: t < LOOKS.eyes ? "open" : "small",
     arms: both(FRONT.lap),
     tail: tailAt(t, 0),
-    turned: { ears: mix(EARS.tired, EARS.listen, hears) },
+    turned: { ears: mix(EARS.tired + 0.05 * pants, EARS.listen, hears) },
     act(s) {
-      s.p.head.y += 1.4 * pants;
-      s.squash(1 - 0.014 * pants, 1 + 0.022 * pants);
+      s.p.head.y += 1.9 * pants;
+      s.squash(1 - 0.018 * pants, 1 + 0.03 * pants);
       tilts(s, -9 * head);
       s.shut(blinks(t, [LOOKS.head + 0.04]));
       turnsRound(t, LOOKS.body, -1).act(s);
@@ -69,7 +72,7 @@ function listening(pyranda: Actor, t: number): Actor {
 function asking(pyranda: Actor, t: number): Actor {
   const afraid = ease(t, DRIPS_AT + 0.05, DRIPS_AT + 0.3),
     back = ease(t, ...BACKS),
-    looks = ease(t, 1.7, 2.4) * (1 - afraid);
+    looks = ease(t, HEARS + 1, HEARS + 1.7) * (1 - afraid);
   return {
     ...pyranda,
     at: { ...pyranda.at, x: pyranda.at.x + BACK_BY * back },
@@ -83,7 +86,7 @@ function asking(pyranda: Actor, t: number): Actor {
       s.p.ears.rotation += EARS.folded * afraid;
       leansBack(s, -7 * looks + 7 * afraid);
       bows(s, 6 * looks - 5 * afraid);
-      s.shut(blinks(t, [3.1]));
+      s.shut(blinks(t, [3.3]));
       turnsRound(t, LOOKS.body, -1).act(s);
     },
   };
@@ -91,7 +94,7 @@ function asking(pyranda: Actor, t: number): Actor {
 
 export const DOWN_THE_STAIRS: Clip = {
   shot: shotOf(FORTY_FLOORS, 5),
-  seconds: 4.5,
+  seconds: cutShot("5").lasts,
   faces: {
     voltkit: VOLTKIT_LOOKS,
     pyranda: [
@@ -111,7 +114,7 @@ export const DOWN_THE_STAIRS: Clip = {
           ...{ mood: face.mood, gaze: face.gaze },
           act(s) {
             alive(s, t, 3.2, 0.8);
-            s.shut(Math.max(shut, blinks(t, [3])));
+            s.shut(Math.max(shut, blinks(t, [3.2])));
           },
         },
       ],

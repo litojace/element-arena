@@ -23,21 +23,21 @@ test("every row is about a shot of the cut, and something that is there", () => 
   ).toEqual([]);
 });
 
-/** Shot 4: Pyranda comes out of the door, left of Voltkit. */
-const shot4 = (voltkit: "left" | "right"): WaysFrame[] =>
-  [0, 1].map((i) => {
-    const x = { stairs: 300, pyranda: 300 + 90 * i, voltkit: 640 };
+/** Shot 6: Pyranda sits left of Voltkit, and looks up at it. */
+const shot6 = (pyranda: "left" | "right"): WaysFrame[] =>
+  [0, 1].map(() => {
+    const x = { stairs: 300, pyranda: 390, voltkit: 640 };
     return {
       ...{ camera: "wall", x, stillX: x },
       who: [
-        { who: "pyranda", facing: "right", arms: {} },
-        { who: "voltkit", facing: voltkit, arms: {} },
+        { who: "pyranda", facing: pyranda, arms: {} },
+        { who: "voltkit", facing: "down", arms: {} },
       ],
     };
   });
-test("in shot 4 Voltkit doesn't turn its back on Pyranda", () => {
-  const found = (voltkit: "left" | "right") =>
-    wrongWays(WAYS, [{ shot: "4", frames: shot4(voltkit) }]);
-  expect(found("left")).toEqual([]);
-  expect(found("right").map(({ who }) => who)).toContain("voltkit");
+test("in shot 6 Pyranda doesn't turn its back on Voltkit", () => {
+  const found = (pyranda: "left" | "right") =>
+    wrongWays(WAYS, [{ shot: "6", frames: shot6(pyranda) }]);
+  expect(found("right")).toEqual([]);
+  expect(found("left").map(({ who }) => who)).toContain("pyranda");
 });

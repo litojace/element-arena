@@ -2,7 +2,7 @@
  *  The clips take their lines' starts from here and are held to these lengths
  *  (series-ep3-lengths.test.ts); the sound and the joined film read both. */
 
-import { BY_THE_TOWER, TOWER_LASTS } from "./climb";
+import { COMES_UP, GETS_ITS_BREATH, TOWER_LASTS } from "./moments";
 
 /** Line files of episode-3/order-final.json, and when each one's first word
  *  is said, in seconds of its shot. */
@@ -14,18 +14,10 @@ const CUT = [
   ["1", shot(3.4, { "ep3-01-coilemur": 0.66 })],
   ["2", shot(1)],
   ["3", shot(3.7, { "ep3-n4-voltkit-made-it-1": 0.52 })],
-  ...(BY_THE_TOWER
-    ? ([
-        ["3b", shot(3.9, { "ep3-02-pyranda-forty": 0.77 })],
-        // (Its breath before the word is over the cut.)
-        ["3c", shot(TOWER_LASTS, { "ep3-02-pyranda-floors": -0.35 })],
-        ["4", shot(1.27)],
-      ] as const)
-    : ([
-        ["3b", shot(5.42, { "ep3-02-pyranda-forty": 1.17 })],
-        ["4", shot(3.1, { "ep3-02-pyranda-floors": 0.05 })],
-      ] as const)),
-  ["5", shot(4.5, { "ep3-n1-pyranda-follow": 0.15 })],
+  ["3b", shot(COMES_UP.seconds, { "ep3-02-pyranda-forty": 0.77 })],
+  // (Its breath before the word is over the cut.)
+  ["3c", shot(TOWER_LASTS, { "ep3-02-pyranda-floors": -0.35 })],
+  ["5", shot(4.7, { "ep3-n1-pyranda-follow": GETS_ITS_BREATH.line })],
   ["6", shot(4.5, { "ep3-n2-voltkit-forty": 0.15 })],
   ["7", shot(3.2, { "ep3-n3-pyranda-we-did": 0.62 })],
   ["8", shot(2.8)],
@@ -119,7 +111,7 @@ export function cutShot(name: string): CutShot {
 /** Shots with nobody in them, by the name of their scenery (scenery/). */
 export const SCENERY_OF: Readonly<Record<string, string>> = {
   "2": "name-card",
-  ...(BY_THE_TOWER ? { "3c": "the-whole-tower" } : {}),
+  "3c": "the-whole-tower",
   "38": "five-shadows",
   "47b": "the-night-passes",
 };

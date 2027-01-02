@@ -52,11 +52,7 @@ export const WAYS: readonly MeantWay[] = [
   way("1", "voltkit", "looks", "coilemur"),
   way("1", "coilemur", "looks", "voltkit"),
   way("3", "voltkit", "faces", "stairs"),
-  // (Out of Pyranda's way, its eyes on it.)
-  way("4", "voltkit", "faces", "pyranda", { backs: true }),
   way("3b", "voltkit", "faces", "stairs"),
-  way("4", "pyranda", "faces", "voltkit"),
-  way("4", "pyranda", "goes", "voltkit"),
   way("5", "pyranda", "looks", "stairs"),
   way("5", "pyranda", "faces", "stairs"),
   way("5", "voltkit", "faces", "stairs"),

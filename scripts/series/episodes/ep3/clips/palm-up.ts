@@ -1,8 +1,9 @@
 /** Shot 58: a pink eye opens under the tank, one long arm slides out to us,
  *  turns its palm up, and waits. */
 import { alive, blinks } from "../../../engine/acting";
+import { faceAt, type FaceMark } from "../../../engine/faces";
 import { bump, clamp, ease } from "../../../engine/time";
-import { leansBack } from "../../ep2/cast/leaning";
+import { leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { underTheTank } from "../props/under-the-tank";
 import { SECOND_VISITOR } from "../shots/second-visitor";
@@ -22,15 +23,34 @@ const EYE = [0.05, 0.6] as const,
   PLEASE = { from: 4.1, until: 4.9, shuts: 0.4 } as const,
   /** The keys come free as the arm leaves, and swing out. */
   KEYS = { from: 0.9, swings: 26, fast: 9, dies: 1.1 } as const;
+/** Its eyes go with the arm as that comes; at "That's mine." to the badge on its
+ *  own tail; at "And so is the box." over to the elevator, where that is; and
+ *  back to the palm. */
+const LOOKS: readonly FaceMark[] = [
+  { from: 0, mood: "surprised" },
+  { from: 0.95, mood: "surprised", gaze: "down-left" },
+  { from: 2.3, mood: "surprised", gaze: "down-right" },
+  { from: 3.35, mood: "surprised", gaze: "left" },
+  { from: 4.25, mood: "surprised", gaze: "down" },
+];
+/** Its head goes a little with them, by so many degrees: over to the badge, and
+ *  to the elevator; and sinks toward the palm. */
+const HEAD_TURNS = [
+    { out: [2.25, 2.55], back: [3.2, 3.45], tilts: 6 },
+    { out: [3.3, 3.55], back: [4.2, 4.5], tilts: -8 },
+  ] as const,
+  TO_PALM = { from: 4.2, until: 4.6, sinks: 2.4 } as const;
 const WIDE = 0.85,
   TURNS_TO_IT = 0.7;
 
 export const PALM_UP: Clip = {
   shot: shotOf(SECOND_VISITOR, 58),
   seconds: 5.67,
+  faces: { coilemur: LOOKS },
   moves(t, { who }, { staff }) {
     // (It breathes: the pad is never quite still.)
     const breath = 0.02 * Math.sin(t * 2.4),
+      { face, shut: blink } = faceAt(t, LOOKS),
       slid = SLIDES.reduce(
         (at, { from, until, to }) => at + (to - at) * ease(t, from, until),
         0,
@@ -40,6 +60,12 @@ export const PALM_UP: Clip = {
       please = PLEASE.shuts * bump(t, PLEASE.from, PLEASE.until),
       turned = clamp(ease(t, ...TURNS) * (0.98 + breath) * (1 - please), 0, 1),
       shut = blinks(t, [3.3, 5.45], 0.3),
+      turnsHead = HEAD_TURNS.reduce(
+        (by, { out, back, tilts }) =>
+          by + tilts * (ease(t, out[0], out[1]) - ease(t, back[0], back[1])),
+        0,
+      ),
+      toPalm = ease(t, TO_PALM.from, TO_PALM.until),
       startled = bump(t, SLIDES[0].from, SLIDES[0].from + 0.5),
       free = Math.max(0, t - KEYS.from);
     return {
@@ -59,10 +85,14 @@ export const PALM_UP: Clip = {
         ...it,
         // As shot 57 leaves it, until the arm comes.
         facing: t < TURNS_TO_IT ? "left" : it.facing,
+        ...{ mood: face.mood, gaze: face.gaze },
         act(s) {
           alive(s, t, 3, 0.8);
           leansBack(s, t < TURNS_TO_IT ? 4 : 4 * out);
           s.move(0, -3 * startled);
+          tilts(s, turnsHead);
+          s.p.head.y += TO_PALM.sinks * toPalm;
+          s.shut(blink);
         },
       })),
     };

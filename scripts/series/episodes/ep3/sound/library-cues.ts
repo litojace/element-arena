@@ -9,7 +9,6 @@
 import { semitones } from "../../../sound/dsp";
 import { THEMES, type LibraryCue } from "../../../sound/library";
 import { cutShot } from "../plan/cut";
-import { BY_THE_TOWER } from "../plan/climb";
 import { ARRIVES, BADGE_CLINKS_AT, COMES_UP, SHUTS } from "../plan/moments";
 import { filmedAt } from "../plan/pace";
 import type { Moment } from "../plan/sounds";
@@ -56,7 +55,7 @@ export const ARRIVING: readonly ShotCue[] = [
     ...{ theme: "everyday", starts: 16, tuned: WORN_OUT },
     ...{
       opens: ["3", ARRIVES.bangs],
-      stops: ["3b", COMES_UP.steps[BY_THE_TOWER ? 2 : 1]],
+      stops: ["3b", COMES_UP.steps[2]],
     },
     ...{ sinks: 2.1, levels: [[0, -7.5]] },
     swells: [

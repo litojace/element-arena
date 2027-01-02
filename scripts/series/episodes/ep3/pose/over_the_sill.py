@@ -1,7 +1,7 @@
 """Pyranda up the last steps and over the sill of the stairs' door, seen by the
-film's own camera, before it is drawn (shots 3b and 4):
+film's own camera, before it is drawn (shot 3b):
 
-    <venv>/bin/python scripts/series/episodes/ep3/pose/over_the_sill.py <folder>
+    <venv>/bin/python scripts/series/episodes/ep3/pose/over_the_sill.py <folder> [other keys]
 
 The keys are in over-the-sill-keys.json, in the puppet's rig units (a champion
 is 85 high): to our right of the doorway's middle, behind the door's line, and up
@@ -150,8 +150,11 @@ def figure_of(key: dict) -> Figure:
     paws = {}
     for side, it in key["paws"].items():
         long = (arm["upper"] + arm["fore"]) * stretch
-        at = laid(joint("shoulder", sides[side]), it, long, arm["half"]) if "toward" in it else it
-        paws[side] = {"room": at}
+        # (A spot, or one with the way its elbow goes, as its body is turned.)
+        at = it["room"] if "room" in it else it
+        if "toward" in it:
+            at = laid(joint("shoulder", sides[side]), it, long, arm["half"])
+        paws[side] = {**{k: it[k] for k in ("elbow",) if k in it}, "room": at}
     feet = {}
     for (side, k), step in zip(sides.items(), key["steps"]):
         hip = joint("hip", k)
@@ -223,11 +226,12 @@ def numbers(figure: Figure, camera, seen: np.ndarray, parts: list[Part]) -> dict
 
 def main() -> int:
     out = Path(sys.argv[1])
+    keys = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "over-the-sill-keys.json"
     out.mkdir(parents=True, exist_ok=True)
     places, scratch = roof_map(), out / "seen.exr"
     stands = Figure(AtTheSill(), {}, STANDS)
     steps, all_numbers, wrong = stairs(places), {}, 0
-    for key in json.loads((HERE / "over-the-sill-keys.json").read_text()):
+    for key in json.loads(keys.read_text()):
         figure = figure_of(key)
         figure.parts = [limp_tail(figure) if it.name == "tail" else it for it in figure.parts]
         parts = steps + figure.parts + clothes(figure, key)

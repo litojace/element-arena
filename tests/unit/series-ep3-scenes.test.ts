@@ -1,5 +1,4 @@
 import { expect, test } from "vitest";
-import { BY_THE_TOWER } from "../../scripts/series/episodes/ep3/plan/climb";
 import {
   CUT_SHOTS,
   FILM_SECONDS,
@@ -22,8 +21,7 @@ test("a scene is named by its number, and another is refused", () => {
     "2",
     "3",
     "3b",
-    ...(BY_THE_TOWER ? ["3c"] : []),
-    "4",
+    "3c",
     "5",
   ]);
   expect(() => theScene(13)).toThrow("no scene 13");

@@ -1,11 +1,10 @@
-/** Shots 3 to 8: up from the fortieth floor, and what may have come after
+/** Shots 3 and 5 to 8: up from the fortieth floor, and what may have come after
  *  them. Voltkit bounces; Pyranda can't stand. */
-import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
+import { both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { FRAME } from "../../../engine/camera";
 import { TAILS } from "../../../engine/tail-poses";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Lens } from "../../ep2/kitchen/lens";
-import { HEAD_PARTS, raisedHead } from "../props/raised-head";
 import { facing, goesOver, lowBy } from "../roof/views";
 import { hipToTheDoor } from "./hip-to-the-door";
 import type { RoofShot } from "./shot";
@@ -13,11 +12,10 @@ import type { RoofShot } from "./shot";
 /** The row they stand in, before the stairs' door. */
 const Y = -1.7;
 const OPEN = { stairsDoor: 1 } as const;
-/** Where Pyranda lets go of it at the end of its crawl; there it stays until the
- *  door is shut. */
+/** Where Pyranda has put it down; there it stays until the door is shut. */
 export const BAG = { x: -5.38, y: Y + 0.42, up: 0 } as const;
 const ON_HEAD = { onHead: true } as const;
-/** Where the two are from shot 4 until they change places at the end of 7, and
+/** Where the two are from shot 5 until they change places at the end of 7, and
  *  where they are then. */
 export const FIRST = {
   // (Past the open door's edge: nearer to the wall it would be in the leaf.)
@@ -33,8 +31,8 @@ export const BOTH_AT_THE_DOOR = facing(-4.24, 2.9, { y: Y, horizon: 560 });
 /** Shot 5's camera. From above, or the landing's edge hides the steps; and from
  *  the left, so that the black doorway is before Pyranda's eyes, not behind its
  *  head. */
-const FROM_THE_LEFT = { x: -7.6, y: 3.4, up: 3.4 } as const,
-  SHOT_5 = { middle: -4.52, wide: 2.75, horizon: -180 } as const;
+const FROM_THE_LEFT = { x: -7.9, y: 5, up: 2.7 } as const,
+  SHOT_5 = { middle: -4.52, wide: 2.75, horizon: 110 } as const;
 const PAST_ITS_FACE: Lens = {
   ...lowBy(FROM_THE_LEFT, SHOT_5.wide, Y, SHOT_5.horizon),
   middle: {
@@ -46,7 +44,7 @@ const PAST_ITS_FACE: Lens = {
 const EARS_LOW = { ears: 0.4 } as const;
 
 /** Shot 3: where it leaps from, and where it comes down: past the open door,
- *  where shot 4 finds it. */
+ *  where shot 5 finds it. */
 export const IN_THE_DOOR = { x: -5.02, y: -2.28 } as const;
 const COMES_DOWN = { x: -4.12, y: -1.5, up: 0 } as const;
 /** The whole roof as the door bangs; then nearer, with Voltkit. */
@@ -68,32 +66,6 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
           ...{ arms: both(FRONT.up), box: ON_HEAD },
         },
       ],
-    }),
-  },
-  {
-    shot: 4,
-    lens: facing(-4.42, 2.8, { y: Y, horizon: 560 }),
-    state: OPEN,
-    staged: ({ bagOnFloor }) => ({
-      who: [
-        {
-          ...{ id: "pyranda", facing: "right", tilt: 78 },
-          ...{ at: { x: -4.75, y: Y + 0.2, up: -0.32 } },
-          ...{ mood: "hurt", says: "round", tail: TAILS.low },
-          arms: [
-            arm("armL", { upper: 96, fore: 128 }),
-            arm("armR", { upper: 60, fore: 100 }),
-          ],
-          ...{ without: HEAD_PARTS, before: [raisedHead(-62)] },
-        },
-        {
-          ...{ id: "voltkit", facing: "left" },
-          ...{ at: FIRST.voltkit },
-          ...{ mood: "happy", mouth: "open", tail: TAILS.pleased },
-          ...{ arms: both(SIDE.farReaches, SIDE.reaches), box: ON_HEAD },
-        },
-      ],
-      things: [bagOnFloor({ x: -5.42, y: Y + 0.3, up: 0 })],
     }),
   },
   {

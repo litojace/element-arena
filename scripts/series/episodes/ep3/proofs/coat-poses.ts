@@ -15,7 +15,6 @@ import { bows } from "../../ep2/cast/leaning";
 import { stridesClear } from "../cast/clawed";
 import type { Actor } from "../cast/roof-actors";
 import { comeBy, crawling, type Pull } from "../clips/crawl";
-import { DRAGS } from "../clips/over-the-sill";
 import { NUT_HELD_OUT } from "../shots/it-said-hi";
 import type { Move, Wearer } from "./coat-wearers";
 
@@ -42,6 +41,8 @@ const breathing =
   (t: number): Required<Actor>["act"] =>
   (s) =>
     alive(s, t, 4, 0.8);
+/** A limp tail behind one who crawls. */
+const DRAGS = [-104, -104, -84, -64, -40];
 const PULLS: readonly Pull[] = [
   { at: 0.6, long: 0.5, brings: 0.08 },
   { at: 1.6, long: 0.5, brings: 0.08 },
