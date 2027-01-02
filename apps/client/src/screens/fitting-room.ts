@@ -1,4 +1,5 @@
 import { watchRowEdges } from "../new-marks/row-edges";
+import { saleSeen, saleToday } from "../new-marks/sale-mark";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   BUNDLE_BY_ID,
@@ -125,9 +126,11 @@ const syncPlazaShop = () =>
  */
 export interface FittingRoomHooks extends StoreHooks {
   /** The player's current state (economy, raid progress, equipped looks). */
-  data(): Omit<FitData, "low" | "seenDay" | "cart">;
+  data(): Omit<FitData, "low" | "seenDay" | "cart" | "saleTab" | "saleShop">;
   /** Whose Shop it is: the cart kept on this device is theirs. */
   account: string;
+  /** The Shop's sale was seen: its mark on the way in goes. */
+  saleSeen?(): void;
   /** The player looked at these (tapped, or put on): their NEW marks go.
    * `sure`: theirs, even if not known to be new yet (just bought). */
   looked?(ids: string[], sure?: boolean): void;
@@ -262,12 +265,24 @@ export function openFittingRoom(
     known: knownToCart,
     storage: deviceStorage(),
   });
-  const data = (): FitData => ({
-    ...withLed(hooks.data()),
+  /** The sale's mark has stood on its tab on this visit. */
+  let saleLed = false;
+  const data = (known = hooks.data()): FitData => ({
+    ...withLed(known),
     low,
     seenDay: seen,
     watched,
     cart: cartStore.ids(),
+    saleShop: !!saleSeen.waiting(
+      hooks.account,
+      "shop",
+      saleToday(known.economy),
+    ),
+    saleTab: saleSeen.waiting(hooks.account, "tab", saleToday(known.economy))
+      ? "on"
+      : saleLed
+        ? "gone"
+        : undefined,
     compact: compactQuery.matches,
   });
   function withLed(d: ReturnType<FittingRoomHooks["data"]>) {
@@ -306,6 +321,15 @@ export function openFittingRoom(
   const body = () => q<HTMLElement>("[data-fit-region=body]");
 
   /* ------------------------------------------------------------ render */
+  /** The trail of a sale (new-marks/sale-mark.ts): the Shop is open, and
+   * then the tab that has it is. */
+  const markSale = () => {
+    if (view.mode !== "shop") return;
+    const sale = saleToday(data().economy);
+    if (view.section === "today") saleSeen.saw(hooks.account, "tab", sale);
+    else if (saleSeen.waiting(hooks.account, "tab", sale)) saleLed = true;
+    if (saleSeen.saw(hooks.account, "shop", sale)) hooks.saleSeen?.();
+  };
   const markSeen = () => {
     const day = data().economy?.picks.day;
     if (view.mode !== "shop" || view.section !== "today" || !day) return;
@@ -449,6 +473,7 @@ export function openFittingRoom(
     petStill.sync();
     rowEdges.sync(root());
     markSeen();
+    markSale();
     syncRail();
     fitStage.frame();
     const stage = stageEl();

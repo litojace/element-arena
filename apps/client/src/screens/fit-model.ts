@@ -156,6 +156,10 @@ export interface FitData extends NewMarks {
   low?: boolean;
   /** Today's picks seen already (the NEW tag on Today goes). */
   seenDay?: string;
+  /** The sale's mark on the tab that has it: waiting, or fading out. */
+  saleTab?: "on" | "gone";
+  /** The Shop itself hasn't been opened for it yet. */
+  saleShop?: boolean;
   /** Skins' own scenes played already (own-scene-mark.ts). */
   watched?: ReadonlySet<string>;
   /** A phone held sideways (max-height 500 px): Mythic Hall picks one
