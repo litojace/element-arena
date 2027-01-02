@@ -3,8 +3,10 @@ import {
   ACHIEVEMENT_SECTION_GIFTS,
   ACHIEVEMENTS,
 } from "../../packages/shared/src/achievements/catalogue";
-import { stepRef } from "../../packages/shared/src/achievements/refs";
-import { TITLE_TIER_ROWS } from "../../packages/shared/src/title-tier";
+import {
+  TITLE_TIER_ROWS,
+  titleKnown,
+} from "../../packages/shared/src/title-tier";
 import { LOCALES, useLanguage } from "../../apps/client/src/i18n";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import {
@@ -28,6 +30,14 @@ const title = (name: string, n = 1) => ({
   createdAt: null,
 });
 const none = { total: 12, found: [], hidden: [] };
+const nightOwl = (ref: string) => ({
+  ref,
+  tier: "rare",
+  coins: 50,
+  titles: ["Night Owl"],
+  items: [],
+  words: { en: { name: "Night Owl", goal: "Play at midnight" } },
+});
 const player = (extra: Partial<TitlesSource> = {}): TitlesSource => ({
   titles: [],
   title: null,
@@ -71,11 +81,19 @@ describe("every title", () => {
 });
 
 describe("how far", () => {
+  // A title its deed gives by itself: one every server grants.
   const step = ACHIEVEMENTS.flatMap((card) =>
     card.steps.flatMap((s) =>
-      (s.gift?.titles ?? []).map((name) => ({ card, step: s, at: s.at, name })),
+      (s.today?.titles ?? []).map((name) => ({ card, at: s.at, name })),
     ),
   ).find((x) => x.at > 1)!;
+  it("says only what wins it while the server has no counts", () => {
+    const x = find(player(), step.name);
+    expect(x).toMatchObject({ have: 0, need: 1 });
+    expect(x.goal).toBe(find(counted({}), step.name).goal);
+    // What the player's own record tells is still counted.
+    expect(find(player({ level: 3 }), "Rising Spark").have).toBe(3);
+  });
   it("counts what the server counted", () => {
     const x = find(counted({ [step.card.metric]: step.at - 1 }), step.name);
     expect(x).toMatchObject({ have: step.at - 1, need: step.at });
@@ -85,23 +103,30 @@ describe("how far", () => {
     const x = find(counted({ [step.card.metric]: step.at + 9 }), step.name);
     expect(x).toMatchObject({ have: step.at, need: step.at });
   });
-  const ref = stepRef(step.card, step.step);
+  // What is claimed: a secret found is, and no table lists it.
+  const ref = "secret:night";
+  const reached = (claimed: string[] = []) => {
+    const d = counted({ [step.card.metric]: step.at - 1 });
+    Object.assign(d.achievements!, {
+      done: [ref],
+      claimed,
+      secrets: { ...none, found: [nightOwl(ref)] },
+    });
+    return d;
+  };
   it("is claimed when the server says it is reached, never by its count", () => {
-    const d = counted({ [step.card.metric]: step.at });
-    expect(find(d, step.name).claim).toBeUndefined();
-    d.achievements!.done = [ref];
-    expect(find(d, step.name).claim).toBe(ref);
-    d.achievements!.claimed = [ref];
-    expect(find(d, step.name).claim).toBeUndefined();
+    const full = counted({ [step.card.metric]: step.at });
+    expect(find(full, step.name).claim).toBeUndefined();
+    expect(find(reached(), "Night Owl").claim).toBe(ref);
+    expect(find(reached([ref]), "Night Owl")).toBeUndefined();
   });
   it("lists what waits to be claimed first, and apart from what is near", () => {
-    const d = counted({ [step.card.metric]: step.at });
-    d.achievements!.done = [ref];
-    d.achievements!.medals = 1;
-    const groups = groupsOf(pageTitles(d), "near");
+    const groups = groupsOf(pageTitles(reached()), "near");
     expect(groups.map((g) => g.head)).toEqual(["ready", "near"]);
-    expect(groups[0]!.titles.map((x) => x.name)).toEqual([step.name]);
-    expect(groups[1]!.titles.map((x) => x.name)).not.toContain(step.name);
+    expect(groups[0]!.titles.map((x) => x.name)).toEqual(["Night Owl"]);
+    const near = groups[1]!.titles.map((x) => x.name);
+    expect(near).toContain(step.name);
+    expect(near).not.toContain("Night Owl");
   });
   it("keeps the title just claimed shown, though it left the list", () => {
     const all = pageTitles(player({ titles: [title(step.name)] }));
@@ -109,7 +134,8 @@ describe("how far", () => {
     expect(pickedOf(all, near, step.name, step.name)!.name).toBe(step.name);
   });
   it("is done for one owned, whatever the counts say", () => {
-    const x = find(player({ titles: [title(step.name)] }), step.name);
+    const d = { ...counted({}), titles: [title(step.name)] };
+    const x = find(d, step.name);
     expect(x).toMatchObject({ have: step.at, owned: true });
     expect(x.claim).toBeUndefined();
   });
@@ -122,8 +148,8 @@ describe("how far", () => {
   });
   it("knows a whole section's title", () => {
     for (const g of ACHIEVEMENT_SECTION_GIFTS)
-      for (const name of g.titles ?? [])
-        expect(find(player(), name).need, name).toBeGreaterThan(1);
+      for (const name of (g.titles ?? []).filter(titleKnown))
+        expect(find(counted({}), name).need, name).toBeGreaterThan(1);
   });
 });
 
@@ -188,16 +214,7 @@ describe("the list", () => {
         secrets: {
           total: 12,
           hidden: [],
-          found: [
-            {
-              ref: "secret:night",
-              tier: "rare",
-              coins: 50,
-              titles: ["Night Owl"],
-              items: [],
-              words: { en: { name: "Night Owl", goal: "Play at midnight" } },
-            },
-          ],
+          found: [nightOwl("secret:night")],
         },
       } as TitlesSource["achievements"],
     });

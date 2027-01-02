@@ -42,6 +42,22 @@ const COUNTS: Record<string, number> = {
   "combos-as:cindrake": 19,
   "raid-clears:grumblecrag": 12,
 };
+/** Secrets found, made up for the tests: the last two wait to be claimed. */
+const secret = (ref: string, name: string, goal: string) => ({
+  ref,
+  tier: "rare" as const,
+  coins: 50,
+  titles: [name],
+  items: [],
+  words: Object.fromEntries(
+    ["en", "vi", "es", "zh-Hans", "ja", "ko"].map((l) => [l, { name, goal }]),
+  ) as AchievementState["secrets"]["found"][number]["words"],
+});
+const SECRETS = [
+  secret("secret:night-owl", "Night Owl", "Play a match after midnight"),
+  secret("secret:test-one", "Test Secret One", "Found in a test"),
+  secret("secret:test-two", "Test Secret Two", "Found in a test too"),
+];
 const MEDALS = 61;
 export const STATE: AchievementState = {
   counts: COUNTS,
@@ -54,28 +70,14 @@ export const STATE: AchievementState = {
     ...ACHIEVEMENT_MILESTONES.filter((m) => m.medals <= MEDALS).map(
       milestoneRef,
     ),
-    "secret:night-owl",
+    ...SECRETS.map((x) => x.ref),
   ],
   claimed: ["secret:night-owl"],
   medals: MEDALS,
   secrets: {
     total: 12,
     hidden: [],
-    found: [
-      {
-        ref: "secret:night-owl",
-        tier: "rare",
-        coins: 50,
-        titles: ["Night Owl"],
-        items: [],
-        words: Object.fromEntries(
-          ["en", "vi", "es", "zh-Hans", "ja", "ko"].map((l) => [
-            l,
-            { name: "Night Owl", goal: "Play a match after midnight" },
-          ]),
-        ) as AchievementState["secrets"]["found"][number]["words"],
-      },
-    ],
+    found: SECRETS,
   },
 };
 const WON = [
@@ -121,6 +123,7 @@ const CLAIM_GIVES = Object.fromEntries(
         (x.gift?.titles ?? []).map((name) => [stepRef(c, x), name] as const),
       ),
     ),
+    ...SECRETS.map((x) => [x.ref, x.titles[0]!] as const),
   ].map(([ref, name], i) => [
     ref,
     {

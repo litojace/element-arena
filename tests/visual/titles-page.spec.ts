@@ -105,7 +105,7 @@ for (const size of SIZES)
       };
       await show("mine");
       await show("near");
-      await show("all", "Nothing Left to Prove");
+      await show("all", "Stormbreaker of the Spire");
       await show("raid", "Mountain Guardian");
       await show("champions");
       await show("events");

@@ -122,9 +122,17 @@ const counted = (text: string, have: number, need: number): TitleGoal => ({
   have,
   need,
 });
+/** One the server counts: with no count from it (an older server, no answer
+ *  yet), the words alone, never "0 of 25" for who has done 20. */
+const serverCounted = (
+  r: TitleRecords,
+  text: string,
+  have: number,
+  need: number,
+) => (r.achievements ? counted(text, have, need) : once(text));
 
 const counts = (r: TitleRecords) => r.achievements?.counts ?? {};
-/** How far a medal's count is: 0 until the server's counts are here. */
+/** How far a medal's count is. */
 const medalHave = (name: string, r: TitleRecords) => {
   const medal = MEDALS.get(name);
   return medal ? (counts(r)[medal.card.metric] ?? 0) : 0;
@@ -134,7 +142,8 @@ const medalNeed = (name: string) => MEDALS.get(name)?.at ?? 1;
 
 function raidGoal(r: RaidReward, records: TitleRecords) {
   const goal = rewardGoal(r);
-  return counted(
+  return serverCounted(
+    records,
     r.boss ? `${bossName(r.boss)}: ${goal}` : goal,
     medalHave(r.name, records),
     medalNeed(r.name),
@@ -144,7 +153,8 @@ function fishGoal(name: string, records: TitleRecords) {
   const fish = FISH.get(name)!,
     g = fish.goal,
     n = g.kind === "all" ? g.fish.length : "n" in g ? g.n : 1;
-  return counted(
+  return serverCounted(
+    records,
     translated(`plaza.fish.goal.${fish.id}`, fish.description, { n: num(n) }),
     medalHave(name, records),
     medalNeed(name),
@@ -152,7 +162,8 @@ function fishGoal(name: string, records: TitleRecords) {
 }
 function sectionGoal(section: AchievementSection, r: TitleRecords) {
   const cards = ACHIEVEMENTS.filter((c) => c.section === section);
-  return counted(
+  return serverCounted(
+    r,
     t("titles.rule.section", { section: t(`titles.section.${section}`) }),
     cards.reduce((sum, c) => sum + stepsDone(c, counts(r)), 0),
     cards.reduce((sum, c) => sum + c.steps.length, 0),
@@ -213,7 +224,8 @@ export function titleGoal(
   }
   const milestone = MILESTONES.get(name);
   if (milestone)
-    return counted(
+    return serverCounted(
+      records,
       t(milestone.needs ? "titles.rule.medalsLast" : "titles.rule.medals", {
         n: milestone.medals,
       }),
@@ -224,7 +236,8 @@ export function titleGoal(
   if (section) return sectionGoal(section.section, records);
   const medal = MEDALS.get(name);
   if (medal)
-    return counted(
+    return serverCounted(
+      records,
       medalGoal(medal, name, row.goal),
       medalHave(name, records),
       medal.at,
