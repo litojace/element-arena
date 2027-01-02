@@ -404,7 +404,6 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "sit",
             facing: "right",
             mood: "listening",
-            // (Beside the reeds, not in them, on a long phone too.)
             spot: { x: 28.5, bottom: ROW.island, height: 46 },
           },
           {
@@ -486,7 +485,6 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "idle",
             facing: "right",
             holds: HOORAY,
-            // (Clear of the tuft at the island's end.)
             spot: { x: 26.4, bottom: ROW.island, height: 17 },
           },
           {

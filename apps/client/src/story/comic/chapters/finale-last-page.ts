@@ -11,7 +11,7 @@ import { BOW_MS } from "../cast/fawnfare-moves";
 import { TUNED } from "./finale-name";
 
 /** It trots the whole way, stops, wobbles, aims; and lands. */
-const TROT = { at: 1400, ms: 1600 };
+const TROT = { at: 1000, ms: 2000 };
 const BONK = 3600;
 const SUNG = 4200;
 
@@ -36,16 +36,26 @@ const BY_THE_FOUNTAIN: readonly CharacterId[] = [
   "pangrove",
   "mystowl",
 ];
+/** They stand in three knots, each this much further on than a row without
+ *  gaps: where the camera rests, every shape's edge falls between two knots
+ *  and cuts nobody's face (a narrow panel's after the first, a wide one's
+ *  after the second). */
+const KNOTS = [
+  { from: 0, on: 0 },
+  { from: 8, on: 5 },
+  { from: 10, on: 9 },
+];
 /** Two rows past the fountain, the near one in the far one's gaps. */
 const watching = (who: CharacterId, i: number): ComicActor => {
   const row = i % 2;
+  const knot = KNOTS.filter(({ from }) => i >= from).at(-1)!;
   return {
     who,
     pose: "idle",
     facing: "left",
     layer: "mid",
     spot: {
-      x: 63.5 + i * 1.5,
+      x: 63.5 + i * 1.5 + knot.on,
       bottom: row ? 17 : 25.5,
       height: row ? 21 : 15.5,
     },
@@ -57,13 +67,19 @@ const CROWD = BY_THE_FOUNTAIN.map(watching).sort(
   (a, b) => b.spot.bottom - a.spot.bottom,
 );
 
-/** And you, before them all, on the ground the two of them meet on. */
+/** How tall you stand on the ground the two of them meet on, and they beside
+ *  you: somebody small, and the little one, as on the pages before. */
+const YOU = 31;
+const NEWCOMER = YOU * 0.62;
+const FAWNFARE = YOU * 0.7;
+
+/** And you, before them all. */
 const YOU_BEFORE_THEM: ComicActor = {
   who: "you",
   pose: "idle",
   facing: "left",
   mood: "happy",
-  spot: { x: 65, bottom: 8, height: 31 },
+  spot: { x: 65, bottom: 8, height: YOU },
 };
 
 const GATE_SHOT = {
@@ -71,7 +87,7 @@ const GATE_SHOT = {
   width: 1,
   props: fountain({
     jets: ["amber", "teal", "violet", "lilac", "yellow", "orange", "spark"],
-    top: { colour: "green", height: 190 },
+    top: { colour: "green", height: 115 },
   }),
 } satisfies Partial<ComicPanel>;
 
@@ -83,9 +99,16 @@ const itsManners: ComicPanel = {
   ...GATE_SHOT,
   props: [
     ...GATE_SHOT.props,
-    { picture: "suitcase", spot: { x: 11, bottom: 7, height: 12 } },
+    { picture: "suitcase", spot: { x: 19.5, bottom: 7.4, height: 7.4 } },
   ],
   ms: 7000,
+  // The whole square, and then the two who are small in it.
+  camera: {
+    from: { x: 0, y: 0, zoom: 1 },
+    to: { x: -1.8, y: -3, zoom: 1.17 },
+    at: 900,
+    ms: 2500,
+  },
   cues: [
     { at: BONK, cue: "softBump" },
     { at: SUNG, cue: "eighthNote", volume: 0.6 },
@@ -95,7 +118,7 @@ const itsManners: ComicPanel = {
     at: BONK,
     from: "fawnfare",
     on: "newcomer",
-    deep: 1.5,
+    deep: 0.7,
     reach: [0.6, 0.8],
   },
   actors: [
@@ -107,8 +130,8 @@ const itsManners: ComicPanel = {
       facing: "right",
       mood: "normal",
       // Brow to brow, both mouths free.
-      nod: 34,
-      spot: { x: MEET, bottom: 8, height: 33 },
+      nod: 50,
+      spot: { x: MEET, bottom: 8, height: NEWCOMER },
     },
     {
       who: "fawnfare",
@@ -126,14 +149,14 @@ const itsManners: ComicPanel = {
         { ...TROT, to: { x: 5 }, gait: "walk" },
         { at: BONK - 220, ms: 220, to: { x: 0 } },
       ],
-      spot: { x: MEET, bottom: 8, height: 32 },
+      spot: { x: MEET, bottom: 8, height: FAWNFARE },
     },
   ],
   sounds: [
     {
       text: "bonk.",
-      x: MEET - 3,
-      bottom: 50,
+      x: MEET - 5,
+      bottom: 38,
       tilt: -4,
       size: "soft",
       at: BONK,
@@ -142,8 +165,8 @@ const itsManners: ComicPanel = {
     {
       text: { line: "story.finale.sung" },
       note: 7,
-      x: MEET + 1,
-      bottom: 56,
+      x: MEET - 1,
+      bottom: 45,
       tilt: -4,
       size: "loud",
       at: SUNG,
@@ -152,8 +175,8 @@ const itsManners: ComicPanel = {
       // Its own note, whichever it is: its first.
       text: { line: "story.note.sol" },
       note: 4,
-      x: MEET - 11,
-      bottom: 47,
+      x: MEET - 13,
+      bottom: 37,
       tilt: 5,
       size: "soft",
       at: SUNG + 500,
@@ -168,7 +191,7 @@ const itsManners: ComicPanel = {
 /** The ring of stars, over its brow. */
 const STARS = {
   motion: { kind: "bob", at: 0 },
-  spot: { x: 40.6, bottom: 28.4, height: 9 },
+  spot: { x: 38.3, bottom: 20.2, height: 5.8 },
 } as const;
 
 /** F12 · close: dizzy, its suitcase burst open. */
@@ -177,15 +200,15 @@ const hm: ComicPanel = {
   ms: 4600,
   cues: [{ at: 1500, cue: "fawnTipsItsHead", volume: 0.5 }],
   camera: {
-    from: { x: 20, y: -26, zoom: 1.6 },
-    to: { x: 22, y: -29, zoom: 1.7 },
+    from: { x: 20, y: -49, zoom: 2.1 },
+    to: { x: 22, y: -55, zoom: 2.25 },
     ms: 4600,
   },
   props: [
     ...GATE_SHOT.props,
     {
       picture: "suitcase-open",
-      spot: { x: 18, bottom: 10, height: 15 },
+      spot: { x: 24.6, bottom: 9.2, height: 8.8 },
     },
     // Round its head, the far ones behind it: a pet's eyes can't go dizzy.
     { ...STARS, picture: "dizzy-stars-far" },
@@ -199,7 +222,7 @@ const hm: ComicPanel = {
       facing: "right",
       mood: "normal",
       // (Sat down, its shell on the ground: as big as it stood.)
-      spot: { x: 34, bottom: 8, height: 27.8 },
+      spot: { x: 34, bottom: 8, height: NEWCOMER * 0.84 },
     },
     {
       who: "fawnfare",
@@ -208,7 +231,7 @@ const hm: ComicPanel = {
       mood: "happy",
       ...TUNED,
       // (A step back: on a tall panel too, its nose is clear of the face.)
-      spot: { x: 52.6, bottom: 8, height: 32 },
+      spot: { x: 45.8, bottom: 8, height: FAWNFARE },
     },
   ],
   sounds: [
