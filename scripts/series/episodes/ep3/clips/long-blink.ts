@@ -176,12 +176,12 @@ const headUp = (s: MoveStage, k: number) => {
   s.p.ears.rotation -= 0.07 * k;
 };
 /** One eye, slowly, and only one. */
-const OPENS = [3.1, 3.5] as const,
-  SHUTS = [5.5, 5.75] as const,
+const OPENS = [2.9, 3.25] as const,
+  SHUTS = [5.24, 5.46] as const,
   /** Pyranda hears it, and looks. */
-  HEARS = 3.75,
+  HEARS = 3.5,
   /** "...blinked ONCE." Its mitts, held out all along, come together. */
-  AT_ONCE = [2.62, 2.82] as const;
+  AT_ONCE = [2.47, 2.67] as const;
 /** One step back to the right, from where shot 49 left it. */
 function stepsBack(who: readonly Actor[], t: number): Actor["at"] {
   const { at } = who.find(({ id }) => id === "pyranda")!,
@@ -194,7 +194,7 @@ function stepsBack(who: readonly Actor[], t: number): Actor["at"] {
 }
 const BLINKED_ONCE: Clip = {
   shot: shotOf(MORNING_SHOTS, 50),
-  seconds: 5.9,
+  seconds: 5.6,
   faces: {
     mossloth: [{ from: 0, mood: "normal" }],
     pyranda: [{ from: 0, mood: "worried", gaze: "left" }],
@@ -240,9 +240,12 @@ const BLINKED_ONCE: Clip = {
               act(s) {
                 alive(s, t, 4, 0.8);
                 // (A shake of its head at "all night", a nod at "once".)
-                tilts(s, mix(3 * Math.sin(t * 9) * bump(t, 0.9, 2), -4, hears));
-                s.move(0, -1.8 * bump(t, 2.7, 3));
-                s.shut(blinks(t, [2.7, 4.9], 0.2));
+                tilts(
+                  s,
+                  mix(3 * Math.sin(t * 9) * bump(t, 0.75, 1.85), -4, hears),
+                );
+                s.move(0, -1.8 * bump(t, 2.55, 2.85));
+                s.shut(blinks(t, [2.55, 4.65], 0.2));
               },
             },
           },

@@ -199,7 +199,7 @@ export const SHOTS: readonly Shot[] = [
       frame: "Voltkit ahead, Pyranda after it; at the end the iron door, right",
       subject: "The door they walk to",
       sound: "Small steps in the wet",
-      quiet: 1.6,
+      quiet: 1.9,
     },
     {
       ...{ key: "keyhole", from: "close", at: 8.42, wide: 2.4 },
@@ -616,7 +616,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Pyranda's face, then the one eye",
       sound: "Dawn",
       lines: ["ep3-21-pyranda", "ep3-22-mossloth"],
-      quiet: 0.05,
+      quiet: -0.25,
     },
     {
       ...{ from: "facing", at: 7, wide: 3 },

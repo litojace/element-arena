@@ -60,7 +60,7 @@ export const CRAWLS_ALREADY: Clip = {
   seconds,
   faces: {
     voltkit: [
-      { from: 0, mood: "happy" },
+      { from: 0, mood: "normal" },
       { from: SORRY_AT, mood: "worried", plain: true, dims: 0.2 },
     ],
   },

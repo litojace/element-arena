@@ -12,7 +12,7 @@ import type { Actor } from "../cast/roof-actors";
 import { GOES, goesAlong, OVER_TO_THE_DOOR } from "../shots/over-to-the-door";
 import type { Clip } from "./clip";
 
-const SECONDS = 1.6,
+const SECONDS = 1.9,
   SIZE = 1 / RIG_TALL;
 /** How each of them walks, and how far its arms swing. */
 const WALKS = {
@@ -38,7 +38,7 @@ const goes = (who: keyof typeof WALKS) => {
         alive(s, t, 4, 0.4);
         bows(s, who === "pyranda" ? 6 + 2 * gait.swing : -2);
         s.move(0, -gait.rise);
-        s.shut(blinks(t, who === "pyranda" ? [0.5, 1.5] : [0.9]));
+        s.shut(blinks(t, who === "pyranda" ? [0.6, 1.7] : [1.05]));
       },
     };
   };

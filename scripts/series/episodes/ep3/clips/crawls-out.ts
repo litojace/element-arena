@@ -49,7 +49,7 @@ export function crawlsOut(): Clip {
     seconds: 3.1,
     faces: {
       voltkit: [
-        { from: 0, mood: "happy" },
+        { from: 0, mood: "normal" },
         { from: SORRY_AT, mood: "worried", plain: true, dims: 0.2 },
       ],
     },

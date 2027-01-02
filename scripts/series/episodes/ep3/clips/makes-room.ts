@@ -1,6 +1,7 @@
-/** Voltkit, from where shot 3 left it, still looking at the door: it backs two
+/** Voltkit, from where shot 3 left it, still looking at the door: its eyes on
+ *  Pyranda all the while, it backs two
  *  steps out of Pyranda's way, waits, and taps a foot. */
-import { alive } from "../../../engine/acting";
+import { alive, blinks } from "../../../engine/acting";
 import { both, SIDE, strides, turning } from "../../../engine/arm-poses";
 import { gaitAt, stepsOver } from "../../../engine/gait";
 import { RIG_TALL } from "../../../engine/studio";
@@ -45,7 +46,7 @@ export function makesRoom(voltkit: Actor, t: number, sorryAt: number): Actor {
     at: { x, y, up: 0 },
     tail: tapping(t, taps, sorryAt),
     plain: sorry,
-    mood: sorry ? "worried" : "happy",
+    mood: sorry ? "worried" : "normal",
     mouth: sorry ? "small" : "open",
     legs: walks ? gait.legs : undefined,
     arms: turning(
@@ -57,6 +58,7 @@ export function makesRoom(voltkit: Actor, t: number, sorryAt: number): Actor {
       alive(s, t, 3.4, 0.8);
       if (walks) s.move(0, -gait.rise);
       bows(s, 8 * rests + 3 * ease(t, sorryAt, sorryAt + 0.3));
+      s.shut(blinks(t, [1.5, sorryAt]));
       s.p.legR.rotation -= 0.16 * taps * s.side;
     },
   };

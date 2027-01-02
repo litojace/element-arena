@@ -137,7 +137,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("door-clicks", SHUTS.slams, "beside"),
     one("tired-breath", SHUTS.slams + 0.45, "under", { for: 0.6 }),
   ],
-  "8b": all("pats", [0.1, 0.45, 0.8, 1.15, 1.5], "far"),
+  "8b": all("pats", [0.12, 0.53, 0.95, 1.37, 1.78], "far"),
   "9": [one("squeak", 0.12, "far", { for: 0.16 })],
   "10": [
     one("elevator-bell", 0.12, "beside"),
@@ -263,10 +263,10 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("rustle", 2.08, "under", { for: 0.4 }),
   ],
   "50": [
-    one("drip", 3.3, "far"),
-    one("wood-ticks", 3.5, "far"),
+    one("drip", 3.1, "far"),
+    one("wood-ticks", 3.25, "far"),
     // The quilt is shaken out, over the cut.
-    one("wet-flap", 5.75, "beside"),
+    one("wet-flap", 5.45, "beside"),
   ],
   "51": [
     one("sniff", 0.02, "far", { for: 0.36 }),

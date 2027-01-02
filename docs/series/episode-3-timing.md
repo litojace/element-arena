@@ -15,7 +15,7 @@ only needed stretching keeps its own clock (`plan/pace.ts`).
 | 5        | 3.9 | 4.5 | Pyranda's turn from us to the stairs was one step: now head, shoulders, tail   |
 | 7        | 2.3 | 3.2 | The look at its own knees after the line                                       |
 | 8        | 1.1 | 2.8 | Scooting aside, the walk to the leaf, the push, the swing, the click           |
-| 8b (new) | –   | 1.6 | The way from the one door to the other, both doors in one picture              |
+| 8b (new) | –   | 1.9 | The way from the one door to the other, both doors in one picture              |
 | 10       | 2.1 | 3.0 | Mossloth's hop: crouch, lift, land, settle; its shadow stays on the floor      |
 | 13       | 1.9 | 2.6 | Bell, crash, door, Coilemur's hop and its tail: five things                    |
 | 15       | 2.4 | 3.0 | Three things fly; each wants its clink and a look from the three outside       |
@@ -40,7 +40,18 @@ look). The others have their time.
 2b, 30, 31, 32 and 54; 33 stays without its line. Their drawings and their
 recordings are kept.
 
-## Too long still
+## The climb decides the length
 
-The film may take 179.9 s and takes 182.5: 2.6 s too long. No action was shaved
-for it. What goes is chosen when the moving draft has been watched.
+`plan/climb.ts` holds two ways up the stairs; the owner chooses.
+
+| Way             | 3b + 4 | The film | Left to pay |
+| --------------- | ------ | -------- | ----------- |
+| `over-the-sill` | 8.5    | 182.5    | 2.6         |
+| `by-the-tower`  | 5.9    | 179.9    | nothing     |
+
+Shot 8b got its 0.3 s from 50, where that lay between the lines.
+
+What `over-the-sill` would cost: 46 and 50 have nothing more to give (words or
+Coilemur's tail fill them to the end), and no place the owner called rushed
+pays. So whole shots go, not pieces of actions: 26b (0.9 s) and 18a (1.5 s),
+and 0.2 s of 47, where all sleep.

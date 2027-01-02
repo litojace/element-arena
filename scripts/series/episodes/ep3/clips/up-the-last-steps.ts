@@ -18,7 +18,7 @@ import {
 import type { Clip } from "./clip";
 import { lineIn, saying } from "./lines";
 import { onTheSill } from "./over-the-sill";
-import { waitsAtTheDoor } from "./waits-at-the-door";
+import { BEAMS, waitsAtTheDoor } from "./waits-at-the-door";
 
 const { steps: STEPS, paws: PAWS, slips: SLIPS, gone: GONE } = COMES_UP,
   { heaves: HEAVES, seconds: SECONDS } = COMES_UP;
@@ -115,7 +115,12 @@ export const UP_THE_LAST_STEPS_CLIP: Clip = {
   shot: UP_THE_LAST_STEPS,
   seconds: SECONDS,
   goesOnAfter: cutShot("3").lasts,
-  faces: { voltkit: [{ from: COMES_UP.sees, mood: "happy" }] },
+  faces: {
+    voltkit: [
+      { from: COMES_UP.sees, mood: "happy" },
+      { from: COMES_UP.sees + BEAMS, mood: "normal" },
+    ],
+  },
   moves: (t, { who: [pyranda, voltkit] }) => ({
     who: [
       ...(t >= STEPS[0] && t < GONE ? [climber(pyranda, t)] : []),

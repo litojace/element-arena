@@ -3,6 +3,7 @@
  *  black, and it asks. Far below something drips, and it draws itself in. */
 import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT } from "../../../engine/arm-poses";
+import { faceAt, type FaceMark } from "../../../engine/faces";
 import type { TailPose } from "../../../engine/tail-chain";
 import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, ease, mix } from "../../../engine/time";
@@ -20,8 +21,14 @@ const TURN = Math.PI * 2;
 const DID_IT_FOLLOW_US = lineIn(5, "ep3-n1-pyranda-follow");
 /** What goes to the stairs, one after the other. */
 const LOOKS = { eyes: 0.5, head: 0.78, body: 1.34 } as const;
-/** Voltkit, when it sees that Pyranda only pants. */
-const GLAD_AGAIN = 0.75;
+/** Voltkit: glad, when it sees that Pyranda only pants; and then its eyes are on
+ *  that one's face, and on the stairs when something drips there. */
+const VOLTKIT_LOOKS: readonly FaceMark[] = [
+  { from: 0, mood: "worried" },
+  { from: 0.75, mood: "happy" },
+  { from: 1.45, mood: "normal", gaze: "left" },
+  { from: DRIPS_AT + 0.16, mood: "normal", gaze: "down-left" },
+];
 const BACKS = [DRIPS_AT + 0.08, DRIPS_AT + 0.4] as const,
   BACK_BY = 0.07;
 /** Ears, in radians: from the front each to its own side, tired and up to hear;
@@ -86,29 +93,28 @@ export const DOWN_THE_STAIRS: Clip = {
   shot: shotOf(FORTY_FLOORS, 5),
   seconds: 4.5,
   faces: {
-    voltkit: [
-      { from: 0, mood: "worried" },
-      { from: GLAD_AGAIN, mood: "happy" },
-    ],
+    voltkit: VOLTKIT_LOOKS,
     pyranda: [
       { from: 0, mood: "worried" },
       { from: LOOKS.eyes, mood: "worried", gaze: "left" },
       { from: DRIPS_AT, mood: "surprised", gaze: "left" },
     ],
   },
-  moves: (t, { who: [pyranda, voltkit] }) => ({
-    who: [
-      t < LOOKS.body ? listening(pyranda, t) : asking(pyranda, t),
-      {
-        ...voltkit,
-        tail: swaying(TAILS.pleased, t * 1.6, 6),
-        // (Still worried for it, out of shot 4; then it is all right.)
-        mood: t < GLAD_AGAIN ? "worried" : "happy",
-        act(s) {
-          alive(s, t, 3.2, 0.8);
-          s.shut(blinks(t, [GLAD_AGAIN - 0.08, 3]));
+  moves(t, { who: [pyranda, voltkit] }) {
+    const { face, shut } = faceAt(t, VOLTKIT_LOOKS);
+    return {
+      who: [
+        t < LOOKS.body ? listening(pyranda, t) : asking(pyranda, t),
+        {
+          ...voltkit,
+          tail: swaying(TAILS.pleased, t * 1.6, 6),
+          ...{ mood: face.mood, gaze: face.gaze },
+          act(s) {
+            alive(s, t, 3.2, 0.8);
+            s.shut(Math.max(shut, blinks(t, [3])));
+          },
         },
-      },
-    ],
-  }),
+      ],
+    };
+  },
 };

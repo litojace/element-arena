@@ -11,9 +11,13 @@ import { COMES_UP } from "../plan/moments";
 /** After its turn its head goes down to the steps. */
 const LOOKS_DOWN = { at: [-1.4, -1], by: 5 } as const;
 
+/** So long it is all smiles; then its eyes are open again, on Pyranda. */
+export const BEAMS = 0.6;
+
 /** `t`: of shot 3b; before it, in shot 3, less than 0. */
 export function waitsAtTheDoor(voltkit: Actor, t: number): Actor {
   const { leans, sees, slips, slaps } = COMES_UP,
+    beams = t >= sees && t < sees + BEAMS,
     // Glad; then it is gone again, and Voltkit leans over to see where.
     lost = t >= slips + 0.3 && t < slaps + 0.1,
     saw = t >= sees && !lost,
@@ -25,7 +29,7 @@ export function waitsAtTheDoor(voltkit: Actor, t: number): Actor {
   return {
     ...voltkit,
     facing: "left",
-    mood: saw ? "happy" : "normal",
+    mood: beams ? "happy" : "normal",
     mouth: saw ? "open" : "small",
     tail: swaying(TAILS.pleased, t, saw ? 8 : 3),
     arms: both(SIDE.farHangs, SIDE.hangs),
@@ -33,7 +37,7 @@ export function waitsAtTheDoor(voltkit: Actor, t: number): Actor {
       alive(s, t, 3.4, 0.8);
       bows(s, LOOKS_DOWN.by * down * (1 - bends) + 9 * bends);
       leansBack(s, 5 * backs);
-      s.shut(blinks(t, COMES_UP.blinks));
+      s.shut(blinks(t, [...COMES_UP.blinks, sees + BEAMS]));
     },
   };
 }
