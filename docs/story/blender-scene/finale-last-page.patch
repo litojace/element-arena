@@ -1,0 +1,244 @@
+diff --git a/apps/client/src/story/comic/cast-art.ts b/apps/client/src/story/comic/cast-art.ts
+index 5c627b716..9874abcfd 100644
+--- a/apps/client/src/story/comic/cast-art.ts
++++ b/apps/client/src/story/comic/cast-art.ts
+@@ -104,7 +104,10 @@ export class CastArt {
+         if (makers.has(id)) return;
+         await pace.pause();
+         const shown = poses.filter((o) => o.who === id);
+-        makers.set(id, await GUESTS[id].prepare(shown, pace.rest));
++        makers.set(
++          id,
++          await GUESTS[id].prepare(shown, pace.rest, this.sizes.get(id)),
++        );
+       }),
+     );
+   }
+diff --git a/apps/client/src/story/comic/cast/guest.ts b/apps/client/src/story/comic/cast/guest.ts
+index 3a7d9cad5..16afa2612 100644
+--- a/apps/client/src/story/comic/cast/guest.ts
++++ b/apps/client/src/story/comic/cast/guest.ts
+@@ -188,10 +188,13 @@ export interface Guest {
+   /**
+    * Fetch and paint its art, before the comic opens: what the poses `seen`
+    * show of it (all of it, if none are named). `rest` is asked before each
+-   * small piece of work (pace.ts).
++   * small piece of work (pace.ts). `size`: the px a rig unit it fills at its
++   * biggest (painted-size.ts): one painted here is painted that finely (a
++   * Keeper comes painted).
+    */
+   prepare(
+     seen?: readonly PoseOrder[],
+     rest?: () => Promise<void>,
++    size?: number,
+   ): Promise<RigMaker>;
+ }
+diff --git a/apps/client/src/story/comic/cast/pet-guest-rig.ts b/apps/client/src/story/comic/cast/pet-guest-rig.ts
+index bb4985b5a..be3c6c31a 100644
+--- a/apps/client/src/story/comic/cast/pet-guest-rig.ts
++++ b/apps/client/src/story/comic/cast/pet-guest-rig.ts
+@@ -14,6 +14,7 @@ import { addCanvasTexture } from "../../../canvas-texture";
+ import { PET_VIEWS, type PetView } from "../../../pets/pet-art";
+ import {
+   PET_PAINT_RES,
++  petPaintRes,
+   paintPetViewParts,
+   type PetPart,
+   type PetParts,
+@@ -59,8 +60,8 @@ import {
+ } from "./pet-stance";
+ import { TriggeredMove } from "./triggered-move";
+ 
+-/** Px an art unit is painted at: a villager stands small in its panel. */
+-const PAINT = PET_PAINT_RES[2];
++/** The least px an art unit is painted at, for one that stands small. */
++const LEAST_PAINT = PET_PAINT_RES[2];
+ /** The art's feet: the middle of its 100 units, 92 down. */
+ const FEET = { x: 50, y: 92 };
+ /** How far (art units) and how slowly one in a bubble bobs. */
+@@ -430,7 +431,8 @@ async function withCarried(
+  * Paint a look's parts, in its own colours but for `colors`, and load what
+  * it carries, then make villagers of it. Only the views the poses `seen`
+  * need are painted (all, if none are named): each is a picture of its own,
+- * and most villagers never turn round. `rim`: villagers.ts.
++ * and most villagers never turn round. `size`: the px an art unit it fills
++ * (Guest.prepare). `rim`: villagers.ts.
+  */
+ export async function preparePet(
+   skinId: string,
+@@ -439,12 +441,14 @@ export async function preparePet(
+     colors,
+     seen,
+     rest,
++    size = LEAST_PAINT,
+     rim,
+   }: {
+     carries?: readonly Carried[];
+     colors?: Partial<PetColors>;
+     seen?: readonly PoseOrder[];
+     rest?: () => Promise<void>;
++    size?: number;
+     rim?: string;
+   } = {},
+ ): Promise<RigMaker> {
+@@ -459,7 +463,12 @@ export async function preparePet(
+       }
+     : own;
+   const views = seen ? viewsToPaint(seen) : PET_VIEWS;
+-  const parts = await paintPetViewParts(skin, views, PAINT, rest);
++  const parts = await paintPetViewParts(
++    skin,
++    views,
++    petPaintRes(Math.max(LEAST_PAINT, size)),
++    rest,
++  );
+   if (!parts)
+     throw new Error(
+       `pet-guest-rig: ${skinId} didn't paint (${[...views].join(", ")})`,
+diff --git a/apps/client/src/story/comic/cast/villagers.ts b/apps/client/src/story/comic/cast/villagers.ts
+index 217fa5606..c2fb20254 100644
+--- a/apps/client/src/story/comic/cast/villagers.ts
++++ b/apps/client/src/story/comic/cast/villagers.ts
+@@ -26,12 +26,13 @@ export const villager = (
+   face: petFace(skin),
+   pictures: carries.map(({ picture }) => picture),
+   carries,
+-  prepare: async (seen, rest) =>
++  prepare: async (seen, rest, size) =>
+     (await import("./pet-guest-rig")).preparePet(skin, {
+       carries,
+       colors,
+       seen,
+       rest,
++      size,
+       rim,
+     }),
+ });
+diff --git a/apps/client/src/story/comic/chapters/finale-last-page.ts b/apps/client/src/story/comic/chapters/finale-last-page.ts
+index 07282adcd..47e8e3770 100644
+--- a/apps/client/src/story/comic/chapters/finale-last-page.ts
++++ b/apps/client/src/story/comic/chapters/finale-last-page.ts
+@@ -11,7 +11,7 @@ import { BOW_MS } from "../cast/fawnfare-moves";
+ import { TUNED } from "./finale-name";
+ 
+ /** It trots the whole way, stops, wobbles, aims; and lands. */
+-const TROT = { at: 1400, ms: 1600 };
++const TROT = { at: 1000, ms: 2000 };
+ const BONK = 3600;
+ const SUNG = 4200;
+ 
+@@ -57,13 +57,19 @@ const CROWD = BY_THE_FOUNTAIN.map(watching).sort(
+   (a, b) => b.spot.bottom - a.spot.bottom,
+ );
+ 
+-/** And you, before them all, on the ground the two of them meet on. */
++/** How tall you stand on the ground the two of them meet on, and they beside
++ *  you: somebody small, and the little one, as on the pages before. */
++const YOU = 31;
++const NEWCOMER = YOU * 0.62;
++const FAWNFARE = YOU * 0.7;
++
++/** And you, before them all. */
+ const YOU_BEFORE_THEM: ComicActor = {
+   who: "you",
+   pose: "idle",
+   facing: "left",
+   mood: "happy",
+-  spot: { x: 65, bottom: 8, height: 31 },
++  spot: { x: 65, bottom: 8, height: YOU },
+ };
+ 
+ const GATE_SHOT = {
+@@ -83,9 +89,16 @@ const itsManners: ComicPanel = {
+   ...GATE_SHOT,
+   props: [
+     ...GATE_SHOT.props,
+-    { picture: "suitcase", spot: { x: 11, bottom: 7, height: 12 } },
++    { picture: "suitcase", spot: { x: 19.5, bottom: 7.4, height: 7.4 } },
+   ],
+   ms: 7000,
++  // The whole square, and then the two who are small in it.
++  camera: {
++    from: { x: 0, y: 0, zoom: 1 },
++    to: { x: 7, y: -20, zoom: 1.42 },
++    at: 900,
++    ms: 2500,
++  },
+   cues: [
+     { at: BONK, cue: "softBump" },
+     { at: SUNG, cue: "eighthNote", volume: 0.6 },
+@@ -95,7 +108,7 @@ const itsManners: ComicPanel = {
+     at: BONK,
+     from: "fawnfare",
+     on: "newcomer",
+-    deep: 1.5,
++    deep: 0.7,
+     reach: [0.6, 0.8],
+   },
+   actors: [
+@@ -107,8 +120,8 @@ const itsManners: ComicPanel = {
+       facing: "right",
+       mood: "normal",
+       // Brow to brow, both mouths free.
+-      nod: 34,
+-      spot: { x: MEET, bottom: 8, height: 33 },
++      nod: 50,
++      spot: { x: MEET, bottom: 8, height: NEWCOMER },
+     },
+     {
+       who: "fawnfare",
+@@ -126,7 +139,7 @@ const itsManners: ComicPanel = {
+         { ...TROT, to: { x: 5 }, gait: "walk" },
+         { at: BONK - 220, ms: 220, to: { x: 0 } },
+       ],
+-      spot: { x: MEET, bottom: 8, height: 32 },
++      spot: { x: MEET, bottom: 8, height: FAWNFARE },
+     },
+   ],
+   sounds: [
+@@ -168,7 +181,7 @@ const itsManners: ComicPanel = {
+ /** The ring of stars, over its brow. */
+ const STARS = {
+   motion: { kind: "bob", at: 0 },
+-  spot: { x: 40.6, bottom: 28.4, height: 9 },
++  spot: { x: 38.3, bottom: 20.2, height: 5.8 },
+ } as const;
+ 
+ /** F12 · close: dizzy, its suitcase burst open. */
+@@ -177,15 +190,15 @@ const hm: ComicPanel = {
+   ms: 4600,
+   cues: [{ at: 1500, cue: "fawnTipsItsHead", volume: 0.5 }],
+   camera: {
+-    from: { x: 20, y: -26, zoom: 1.6 },
+-    to: { x: 22, y: -29, zoom: 1.7 },
++    from: { x: 20, y: -49, zoom: 2.1 },
++    to: { x: 22, y: -55, zoom: 2.25 },
+     ms: 4600,
+   },
+   props: [
+     ...GATE_SHOT.props,
+     {
+       picture: "suitcase-open",
+-      spot: { x: 18, bottom: 10, height: 15 },
++      spot: { x: 24.6, bottom: 9.2, height: 8.8 },
+     },
+     // Round its head, the far ones behind it: a pet's eyes can't go dizzy.
+     { ...STARS, picture: "dizzy-stars-far" },
+@@ -199,7 +212,7 @@ const hm: ComicPanel = {
+       facing: "right",
+       mood: "normal",
+       // (Sat down, its shell on the ground: as big as it stood.)
+-      spot: { x: 34, bottom: 8, height: 27.8 },
++      spot: { x: 34, bottom: 8, height: NEWCOMER * 0.84 },
+     },
+     {
+       who: "fawnfare",
+@@ -208,7 +221,7 @@ const hm: ComicPanel = {
+       mood: "happy",
+       ...TUNED,
+       // (A step back: on a tall panel too, its nose is clear of the face.)
+-      spot: { x: 52.6, bottom: 8, height: 32 },
++      spot: { x: 45.8, bottom: 8, height: FAWNFARE },
+     },
+   ],
+   sounds: [
