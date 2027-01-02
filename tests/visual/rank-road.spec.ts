@@ -25,7 +25,7 @@ type Size = (typeof SIZES)[number];
 const TEMPEST = {
   rating: 1218,
   matches: 62,
-  peak: 1240,
+  peak: 1340,
   rank: "Tempest III",
   placementLeft: 0,
   next: { name: "Tempest II", at: 1250 },
@@ -204,16 +204,17 @@ async function tilesEven(page: Page) {
         const t = tile.getBoundingClientRect();
         return Array.from(
           tile.querySelectorAll(
-            ".rk-gem, .rk-got, b, .ui-tag, .rk-from, .rk-steps, .rk-reward",
+            ".rk-gem, .rk-got, b, .ui-tag, .rk-from, .rk-steps, .rk-reward, .rk-reward-title",
           ),
         )
           .map((e) => ({ e, r: e.getBoundingClientRect() }))
           .filter(
             ({ r }) =>
-              r.left < t.left - 0.5 ||
-              r.right > t.right + 0.5 ||
-              r.top < t.top - 0.5 ||
-              r.bottom > t.bottom + 0.5,
+              r.width > 0 &&
+              (r.left < t.left - 0.5 ||
+                r.right > t.right + 0.5 ||
+                r.top < t.top - 0.5 ||
+                r.bottom > t.bottom + 0.5),
           )
           .map(({ e }) => `${tile.textContent}: ${e.className || e.tagName}`);
       },
@@ -322,7 +323,7 @@ for (const size of SIZES)
       // Your card: the rank, the way to the next, the shield in hand.
       await expect(panel.locator(".rk-rank")).toHaveText("Tempest III");
       await expect(panel.locator(".rk-line")).toHaveText(
-        "32 more for Tempest II · best 1,240",
+        "32 more for Tempest II · best 1,340",
       );
       // The shield in hand; a wide card also says what it does.
       await expect(panel.locator(".rk-shield")).toContainText("Shield ready");

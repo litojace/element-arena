@@ -580,7 +580,8 @@
   }
   /* A phone's road lies on its side: seven tiles, Sprout on the left,
      Legend on the right, so a new player sees every badge ahead without
-     scrolling. In each: the YOU tag, the badge (ticked once it is yours),
+     scrolling. In each: a tick once it is yours (on your own tier the YOU
+     tag says it), the badge,
      the name, the rating it starts at, its three steps and its coins (every
      tier gives its title; the first, which pays no coins, says so). */
   .rk-road {
@@ -600,7 +601,7 @@
     min-width: 0;
   }
   .rk-tier {
-    grid-template: 15px 30px auto auto auto 24px / minmax(0, 1fr);
+    grid-template: 15px 30px auto auto auto 16px / minmax(0, 1fr);
     align-content: center;
     justify-items: center;
     gap: 3px;
@@ -637,12 +638,12 @@
     width: 30px;
   }
   .rk-got {
-    grid-area: 2 / 1;
-    z-index: 1;
-    align-self: end;
+    grid-area: 1 / 1;
     width: 14px;
     height: 14px;
-    margin-left: 32px;
+  }
+  .rk-tier.is-cur > .rk-got {
+    opacity: 0;
   }
   .rk-got > svg {
     width: 10px;
@@ -688,11 +689,10 @@
   .rk-reward.has-coins > .rk-reward-title {
     display: none;
   }
-  /* A longer word than TITLE (Vietnamese DANH HIỆU) takes two lines. */
+  /* One line in every language (Vietnamese DANH HIỆU is the longest). */
   .rk-reward-title {
-    white-space: normal;
-    text-align: center;
-    line-height: 1.05;
+    font-size: calc(9px * var(--text-scale, 1));
+    letter-spacing: 0;
   }
   .rk-reward > .ui-price {
     min-width: 0;
