@@ -69,9 +69,20 @@ const barProblems = (page: Page) =>
       if (gap < 2) out.push(`${s} is ${gap} px from ${row[i]}`);
     });
     // Every tab of the switch holds its word.
-    for (const tab of document.querySelectorAll("[data-hub-scene]"))
+    for (const tab of document.querySelectorAll(
+      "#hub-scenes button[data-hub-scene]",
+    ))
       if (tab.scrollWidth > tab.clientWidth + 1)
         out.push(`${tab.textContent} is wider than its tab`);
+      else {
+        // ... and ends inside it (both lean alike, so their boxes compare).
+        const word = document.createRange();
+        word.selectNodeContents(tab);
+        const spare =
+          tab.getBoundingClientRect().width -
+          word.getBoundingClientRect().width;
+        if (spare < 3) out.push(`${tab.textContent} fills its tab: ${spare}`);
+      }
     // Two press areas a finger wide and tall, side by side: each point of
     // either is its own button's, and none of it the gear's.
     for (const id of ["#account-coins-add", "#account-coins"]) {
@@ -88,6 +99,11 @@ const barProblems = (page: Page) =>
             );
         }
     }
+    // The gear's press area (44 px round its middle) keeps 8 px to the plus's.
+    const gear = box("#home-settings");
+    const from = (gear.left + gear.right - Math.max(44, gear.width)) / 2;
+    const clear = from - box("#account-coins-add").right;
+    if (clear < 7.5) out.push(`the plus is ${clear} px from the gear's press`);
     return out;
   });
 
