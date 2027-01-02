@@ -99,6 +99,12 @@ def hanging(hip: Vector, back: Vector) -> dict:
     return {"room": hip + (Vector((0, 0, -1)) + back * 0.5).normalized() * 7.4, "hangs": True}
 
 
+def dragged(hip: Vector, back: Vector, on: float) -> dict:
+    """A leg that lies behind its body, along the floor."""
+    far = Vector((back.x, back.y, 0)).normalized() * 7
+    return {"room": Vector((hip.x, hip.y, max(on + 4, hip.z - 4))) + far, "hangs": True}
+
+
 def laid(shoulder: Vector, it: dict, long: float, half: float) -> Vector:
     """A mitt flat on a floor that is `on` high, `toward` so many degrees (0 is to
     us, 90 to our right), as far as its arm goes."""
@@ -107,13 +113,33 @@ def laid(shoulder: Vector, it: dict, long: float, half: float) -> Vector:
     return Vector((shoulder.x + far * np.sin(turn), shoulder.y - far * np.cos(turn), it["on"] + half))
 
 
+def floor_at(y: float) -> float:
+    """How high what bears a thing is there: roof and landing, or a tread."""
+    near = y - LANDING * TALL
+    return 0 if near <= 0 else -(1 + int(near // (TREAD["deep"] * TALL))) * TREAD["down"] * TALL
+
+
+def limp_tail(figure: Figure) -> Part:
+    """By its own weight: out behind the body, down, and along what is there."""
+    it, piece, bones = figure.build["tail"], 4.6, 11
+    away = figure.turned @ Vector((0, 0.35, -1))
+    way, at = Vector((away.x, away.y, 0)).normalized(), figure.at(it["root"])
+    line = [at]
+    for n in range(bones):
+        falls = piece * min(1, 0.25 + 0.3 * n)
+        low = floor_at(at.y) + it["half"]
+        down = min(falls, max(0, at.z - low))
+        at = at + way * np.sqrt(max(0, piece**2 - down**2)) - Vector((0, 0, down))
+        line.append(at)
+    return Part("tail", "pyranda", figure.build["colors"]["tail"], *tube(line, it["half"]), soft=True)
+
+
 def figure_of(key: dict) -> Figure:
     """Its limbs want its shoulders and hips, so it is posed twice."""
     view, build, sides = AtTheSill(), BUILDS["pyranda"], {"L": -1, "R": 1}
     stretch, head = key.get("stretch", 1), dict(key.get("head", {}))
     lifted = head.pop("lifted", 0)
     bare = {"who": "pyranda", "hips": key["hips"], "body": key["body"], "head": head}
-    bare |= {"tail": key["tail"]} if "tail" in key else {}
     limp = {
         "paws": {s: {"body": [k * 13, 0, -31]} for s, k in sides.items()},
         "feet": {s: {"body": [k * 7.3, 0, -35.4]} for s, k in sides.items()},
@@ -129,8 +155,16 @@ def figure_of(key: dict) -> Figure:
     feet = {}
     for (side, k), step in zip(sides.items(), key["steps"]):
         hip = joint("hip", k)
-        feet[side] = hanging(hip, back) if step == "hangs" else under(step, hip)
-    up = {"at": {"room": first.neck + Vector((0, 0, lifted))}} if lifted else {}
+        if step == "hangs":
+            feet[side] = hanging(hip, back)
+        elif step == "drags":
+            feet[side] = dragged(hip, first.turned @ Vector((0, 0, -1)), 0)
+        else:
+            feet[side] = under(step, hip)
+    # (A neck is soft: the head comes off its joint a little, up or ahead.)
+    ahead = first.turned @ Vector((0, 0, 1)) * key.get("headAhead", 0)
+    off = Vector((0, 0, lifted)) + ahead
+    up = {"at": {"room": first.neck + off}} if off.length else {}
     squash = {} if stretch == 1 else {"armL": stretch, "armR": stretch}
     return Figure(
         view, {}, {**bare, "head": {**head, **up}, "paws": paws, "feet": feet, "squash": squash}
@@ -154,7 +188,7 @@ def clothes(figure: Figure, key: dict) -> list[Part]:
     if "bag" in key:
         flat = Matrix.Identity(3)
         made.append(("bag", BAG, ellipsoid(Vector(key["bag"]), (10, 8, 12), flat)))
-        made.append(("strap", BEAK, tube([Vector(key["bag"]) + Vector((0, 0, 10)), figure.at((4, 9, -16))], 0.9)))
+        made.append(("strap", BEAK, tube([Vector(key["bag"]) + Vector((6, -5, 3)), figure.at((9, 8, -27))], 0.9)))
     return [Part(name, "pyranda", color, *mesh, soft=True) for name, color, mesh in made]
 
 
@@ -195,6 +229,7 @@ def main() -> int:
     steps, all_numbers, wrong = stairs(places), {}, 0
     for key in json.loads((HERE / "over-the-sill-keys.json").read_text()):
         figure = figure_of(key)
+        figure.parts = [limp_tail(figure) if it.name == "tail" else it for it in figure.parts]
         parts = steps + figure.parts + clothes(figure, key)
         film_view.open_scene(parts)
         camera = film_camera(places)
