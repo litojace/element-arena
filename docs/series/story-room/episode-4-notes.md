@@ -89,3 +89,19 @@ December 30, 2026. Looked at the changed shots 21, 23, 25, 27, 28, 35 to 37, 39,
 **One new, should: 47.** The box is turned there, and straight in 46 and 48: it turns and turns back while Pyranda leans over it. Straight, as its neighbors.
 
 **In the moving cut I look first at:** Voltkit's tail leaving in 28; flame and fin leaving in 31; Voltkit coming round in 57; the hat's way from the box to the head in 57, 57c, 57b.
+
+## Directions in the spoken lines (the owner's rule, January 1, 2027, PT)
+
+Every line read against the map in [episode-4-timing.md](episode-4-timing.md): script-rules.md, question 15. **No left or right is spoken. No line has to change.** Those with a place or a way in them:
+
+| Shot  | Line                                                | True for the speaker?                                                                                                                    | What the picture must show                                                                  |
+| ----- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 4     | Last door on the lake! Easy!                        | Yes: there is one door, out in the fog, picture right, ahead of Voltkit                                                                  | The door's small shape at the picture's right, or Voltkit's eyes going there                |
+| 7, 8  | Voltkit… something's walking with us.               | Yes: under them, the same way, the same speed                                                                                            | Pyranda's eyes down                                                                         |
+| 17    | It sank.                                            | Yes: down, under the door                                                                                                                | -                                                                                           |
+| 19    | Every night, that number goes down.                 | Yes: 7 after 8; the number, not the box. But Voltkit lifts the box while it says "down"                                                  | The box stays up until "STOP"; Voltkit's eyes on the 7 at "number"                          |
+| 42,43 | …I was still the fastest. / In the wrong direction. | Yes, for the first "Got it!" (29): the box went picture right, Voltkit picture left into the snowbank. In 31 and 33 it only went too far | The fin points **picture left**, to the snowbank, never picture right, where the box stands |
+| 46    | And whatever's under us.                            | Yes: the arms are there in 52                                                                                                            | Pyranda's eyes down                                                                         |
+| 51    | You keep it warm. I'll keep the floor.              | Yes: the ice they all sit on                                                                                                             | Glacelle low, near the ice                                                                  |
+
+Sides on the timing page are the picture's, as its own note says; a figure's mitt is its own.

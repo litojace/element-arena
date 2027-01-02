@@ -135,7 +135,7 @@ The owner's rule (December 29, 2026, PT): Voltkit's scarf hid arms that grew out
 
 **The script, from episode 5 on:**
 
-- Each shot has a line **Arms:** for every figure in it, what each arm does and what each paw rests on, holds or pushes. "Left" and "right" are the figure's own. "Hang" is an answer; silence isn't.
+- Each shot has a line **Arms:** for every figure in it, what each arm does and what each paw rests on, holds or pushes. Say whose side: "its own right paw", "picture left". "Hang" is an answer; silence isn't.
 - **Reach is counted.** The box is deeper than Voltkit's arm is long. Whoever stands **behind** the box lays its paws on the **back half** of the lid, each under its own shoulder. Nobody reaches the front edge, the number or the rim in front from there. To lift, push or carry the box, a figure stands at its **end**.
 - **The costume is chosen after the actions.** Read the shots first: if a coat, a mitten or a bag hides the one gesture that tells the story, the costume changes, not the gesture.
 
@@ -463,6 +463,11 @@ Seconds not looked at closely are not checked. Before a yes there are none left.
 
 13. **Does everything that lies or leans plainly rest on something, from every camera?** (The owner on episode 2's oven, January 1, 2027, PT: the logs seemed to hang in the air.) Each log on the floor or on two others, its ends whole, the same pile from every side; flames begin on logs and embers. Fire, smoke, dust or foam in front is no excuse: look at 4x with it drawn **and with it hidden**.
 14. **What is behind somebody from one side is in front of them from the other.** (The owner on episode 3, January 1, 2027, PT: from behind, Coilemur's tail stood behind it, rightly; from the front, in some pictures, it lay over its ear.) At every cut that changes sides, and through every turn, list what each figure has behind and before it: tail, cape, bag, what it has caught or carries, the thing it stands by, the pane or sill it stands behind. Then hold the order to that list in every picture. From the front no tail lies over an ear or a face. Only where the script has it come round, and then we see it come round.
+15. **Is every direction in a spoken line true for the one who speaks?** (The owner on episode 2, shot 16, January 1, 2027, PT: Cindrake faces us, points to the picture's left, its own right, and says "Last one on the left!". The council had passed it. "Tính hướng của chính nhân vật trong phim": the character's own direction counts.) Asked of every script before a voice is made, and of every shot with such a line before it is locked:
+    - **Left and right** count from where the speaker stands and faces in that shot, never from the picture. Hold them against the place's map, the body and the pointing paw.
+    - **It may not look wrong to the viewer either.** Who faces us and says "right" points to our left. So lines carry **no left or right**: "that way", "over there", "behind you", "the last door", with a paw or a look that shows it. Only where the plot needs the word is it spoken, and then from behind the speaker or over its shoulder, where both agree.
+    - **Here, there, up, down, in, out, under, behind, ahead, next door, floor N, first and last, "wrong direction":** each held against the map too, and against what the viewer saw last.
+    - **Stage directions say whose side it is:** "picture left" or "Cindrake's right", never a bare "left". (Older pages say once at the top whose sides they mean.)
 
 ## The voice of every new line (the owner, December 31)
 
