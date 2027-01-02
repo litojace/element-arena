@@ -969,7 +969,7 @@
     ]
   },
   "plaza_square": {
-    "inputs": "7c0206dcbd1c61718400e7d84119b62a852517632e80d08ea2da308ce480f4f4",
+    "inputs": "2b85875b4d3a34ed824b92f3bcf2251ecb677a16ba4cfefed09bc17d226ca4c4",
     "scripts": [
       "scripts/comic-blender/hearth_skies/cumulus.py",
       "scripts/comic-blender/heights_sky/moon.py",
@@ -1000,6 +1000,7 @@
       "scripts/comic-blender/plaza_square/tiers.py",
       "scripts/comic-blender/plaza_square/town.py",
       "scripts/comic-blender/plaza_square/views.py",
+      "scripts/comic-blender/plaza_square/water.py",
       "scripts/comic-blender/trails_end/clouds.py",
       "scripts/comic-blender/trails_end/cumulus.py"
     ],
