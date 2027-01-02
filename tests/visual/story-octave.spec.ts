@@ -146,6 +146,18 @@ const coveredKeeper = (page: Page, note: number) =>
     return { problems, lines: lines.map((line) => line.textContent) };
   }, note);
 
+/** How far the ring round a note, seen while it is played, is from its name. */
+const ringToName = (page: Page, index: number) =>
+  page.evaluate((index) => {
+    const note = document.querySelectorAll(".story-note")[index];
+    const words = document.createRange();
+    words.selectNodeContents(note.querySelector("b")!);
+    return (
+      words.getBoundingClientRect().left -
+      note.querySelector(".nr-ring circle")!.getBoundingClientRect().right
+    );
+  }, index);
+
 /** The HUD: its line, the row of notes and the gear, as boxes. */
 const hud = (page: Page) =>
   page.evaluate(() => {
@@ -179,6 +191,8 @@ for (const size of SIZES)
       const before = await onceQuiet(page);
       const asked = new Set<string>(),
         said = new Set<string>();
+      // The row keeps one place and width however many of its names show.
+      const rowAtFirst = (await hud(page)).notes;
       for (let note = 0; note < NOTES; note++) {
         // Three say theirs once you moved; the rest while you still watch.
         const stops: Stop[] = SPEAKS_LATE.includes(note)
@@ -199,6 +213,11 @@ for (const size of SIZES)
           notes.b,
         );
         expect(notes.r, "the notes clear the gear").toBeLessThan(gear.x);
+        expect(notes, `the row at note ${note}`).toEqual(rowAtFirst);
+        expect(
+          await ringToName(page, note),
+          `note ${note}'s ring`,
+        ).toBeGreaterThan(3);
       }
       expect(asked.size).toBe(NOTES);
       expect(said.size, "a line from every Keeper").toBe(NOTES);
