@@ -61,8 +61,8 @@ export function overRaisedArms(layers: Layers, dir: "down" | "up") {
   if (!pieces.length) return;
   const worn = layers.shoulder ?? "",
     stays = !drawsSomething(worn),
-    only = stays ? `${ONLY_RAISED} ` : "";
+    only = stays ? ` ${ONLY_RAISED}` : "";
   // (A layer with a garment on it is always shown: the stones are on it alone.)
   if (!stays) layers.body = without(layers.body ?? "", pieces);
-  layers.shoulder = `<g ${only}transform="${proportion("body")}">${pieces.join("")}</g>${worn}`;
+  layers.shoulder = `<g transform="${proportion("body")}"${only}>${pieces.join("")}</g>${worn}`;
 }

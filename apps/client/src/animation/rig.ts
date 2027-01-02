@@ -792,7 +792,10 @@ export class FighterRig {
   }
   /** Whether its shoulder layer is the torso's own strap or stone again. */
   private strapAgain(dir: Facing) {
-    return onlyRaised.has(rigKey(this.character, dir, "shoulder", this.suffix));
+    return (
+      this.images.has("shoulder") &&
+      onlyRaised.has(rigKey(this.character, dir, "shoulder", this.suffix))
+    );
   }
   /** That layer, while neither arm is raised. */
   private unneeded(dir: Facing, part: Part) {
