@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from shallows_water.sheet import OUT  # noqa: E402
+from drawn_sheet import OUT  # noqa: E402
 
 BEHIND = (196, 220, 236, 255)  # a plain sky: white foam shows on it
 

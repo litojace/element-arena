@@ -9,7 +9,14 @@
  * plain, where a storm comes up with its two forks (panel 18).
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import { loop } from "./loops";
 import { DUSK_CLOUDS, NIGHT_CLOUDS } from "./peaks-clouds";
+
+/** The first hearth's fire, on its coals, under its little arch. */
+const HEARTH_FIRE = loop("log-flame", [
+  { x: 1060, y: 629, tall: 42, from: 0.45, pace: 1.13 },
+  { x: 1078, y: 630, tall: 56, mirrored: true },
+]);
 
 const SKY = [{ picture: "hearthhollow-far" }, DUSK_CLOUDS] as const;
 const DUSK = [{ picture: "hearthhollow-dusk" }, DUSK_CLOUDS] as const;
@@ -68,6 +75,7 @@ const FESTIVAL: Backdrop = {
       { picture: "hearthhollow-night-mid" },
       { picture: "hearthhollow-lanterns" },
       { picture: "hearthhollow-lights", motion: "burn" },
+      HEARTH_FIRE,
     ],
   },
   ground: "painted",
@@ -100,6 +108,7 @@ export const HEARTHHOLLOW_BACKDROPS = {
           at: 300,
           over: 900,
         },
+        { ...HEARTH_FIRE, at: 500, over: 700 },
       ],
     },
     ground: "painted",
@@ -112,6 +121,7 @@ export const HEARTHHOLLOW_BACKDROPS = {
       mid: [
         { picture: "hearthhollow-mid" },
         { picture: "hearthhollow-hearth", motion: "burn" },
+        HEARTH_FIRE,
       ],
     },
     ground: "painted",

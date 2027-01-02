@@ -7,7 +7,6 @@ PICTURES = {
     "sky-terrace-mid": ("mid", FULL, 74),
     "sky-terrace-night-far": ("night_far", FULL, 74),
     "sky-terrace-night": ("night", FULL, 74),
-    "sky-terrace-fires": ("fires", FULL, 76),
     "sky-terrace-glow": ("glow", FULL, 72),
     "sky-terrace-edge": ("edge", FULL, 74),
     "sky-terrace-pier": ("pier", (560, 900), 78),
