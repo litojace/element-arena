@@ -23,7 +23,7 @@ picture's units, 3600 by 900. The eye line is row 504 unless said.
 | The Lancers' Court    | `lancers_court/`                     | Wall 33.5; steps 1455–2145/32.5; light from (1720, up 26).                                                                                         | ready |
 | The Mirror Garden     | `mirror_garden/`                     | Wall 21.5; topiary's pot 1250–1328/20.5; big mirror 2555–2715/17.5. Bank: wall 14. Gate: wall 24; pot 1520–1600/20; posts 1838–1978, 2602–2742/24. | ready |
 | The dojo              | `dojo/`                              | Wall 25; the screen 1030–1410/21.5.                                                                                                                | ready |
-| The Plaza by night    | to make                              |                                                                                                                                                    | open  |
+| The Plaza by night    | `plaza_square/`                      | Wall 28; the fountain 1430–2170/8.5; lamps 1010, 1475, 2125, 2590. The same square in the evening: chapter 4, the finale.                          | ready |
 
 What is only light (glares, rainbows, lanes, shines, the haze, the lamps' glow)
 stays the game's own. Its stone, glass and pillars are `glass_town/`'s.
