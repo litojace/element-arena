@@ -11,9 +11,9 @@ import type {
 } from "../../apps/client/src/story/comic/comic-types";
 import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
 
-/** A page's shape, wide over tall: the squarest and the longest it is on a
- *  phone or a desktop (story.css). */
-export const SHAPES = [2.4, 2.5, 2.6];
+/** A page's shape, wide over tall: 2.42 on a desktop, 2.52 at 667x375, 3.03 at
+ *  852x393, up to 3.27 on the longest phones. */
+export const SHAPES = [2.4, 2.55, 2.7, 2.85, 3, 3.15, 3.3];
 /** From a figure's middle to the side of its body, in its own heights: feet,
  *  belly, a tail or a cape on the ground. */
 const HALF = 0.42;
