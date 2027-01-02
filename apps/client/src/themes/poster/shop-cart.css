@@ -320,14 +320,18 @@
   /* On the price's line, no taller than it, so it keeps off the name
      and the rarity's line; its finger room reaches into the gap below. */
   :root[data-ui="poster"] .fit-grid > .fit-cell > .fit-cart-toggle {
-    bottom: -7px;
+    bottom: -9px;
   }
   :root[data-ui="poster"] .fit-grid > .fit-cell > .fit-cart-toggle::before {
-    inset: 11px;
+    inset: 12px 11px;
   }
   :root[data-ui="poster"] .fit-grid > .fit-cell > .fit-cart-toggle > svg {
     width: 18px;
     height: 18px;
+  }
+  :root[data-ui="poster"] .fit-grid > .fit-cell > .fit-cart-toggle.is-in > svg {
+    width: 16px;
+    height: 16px;
   }
   :root[data-ui="poster"] .fit-cell > .fit-cart-toggle {
     bottom: -5px;
