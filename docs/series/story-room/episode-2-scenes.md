@@ -1033,3 +1033,5 @@ Looked at before filming; the owner hasn't said yes yet. Only stills seen, no mo
 - **The goggles, enlarged, in every shot that shows Voltkit's head:** the new pair from the front, the side and behind (band and buckle); also in flight and landing (91 to 94), white with flour and wiped clean. No old pair is left. Where only an ear shows (14 to 16, 31 to 33) there is no band to see.
 - **Things that exist for one picture:** the tool finds nothing new; what it reports at 67 and 92 is the bang, the same as in the approved film.
 - **Could, not asked for:** in 17, from 42.27 to about 42.7, the blue tip of Voltkit's tail looks out from behind Mossloth's forehead before the head covers it. It is right in space, only small and odd in a single picture.
+
+**Locked (January 1, 2027, PT):** the owner approved this film (`b5cdd28e1e`): "Duyệt tập 2 bản mới". Passed on by the LEAD. Nothing in episode 2 is looked at again; new wishes go to the notes for the next episodes.
