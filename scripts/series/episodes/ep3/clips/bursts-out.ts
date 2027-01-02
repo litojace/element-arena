@@ -5,8 +5,10 @@
 import { alive } from "../../../engine/acting";
 import { both, FRONT, turning } from "../../../engine/arm-poses";
 import { hangingLegs, legsBetween, type LegPose } from "../../../engine/legs";
+import { swung } from "../../../engine/tail-moves";
 import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix, swings } from "../../../engine/time";
+import { HEAD_TURNS } from "../../../props/on-crown";
 import type { Actor } from "../cast/roof-actors";
 import type { BoxOnHead } from "../cast/the-box";
 import { ARRIVES } from "../plan/moments";
@@ -53,8 +55,16 @@ function legsAt(up: number): readonly LegPose[] | undefined {
 const doorAt = (t: number) =>
   mix(0.1, 1, ease(t, 0, BANGS + 0.09)) -
   0.1 * bump(t, BANGS + 0.09, BANGS + 0.4);
+/** As it looks round its box goes with its head, by degrees, and its tail comes
+ *  last: the rig itself has no picture between front and side. */
+const GOES_ROUND = {
+  box: [LOOKS - 0.16, LOOKS + 0.22],
+  tail: 0.45,
+  by: 26,
+} as const;
 const boxAt = (t: number): BoxOnHead => ({
   onHead: true,
+  view: { turn: HEAD_TURNS.left * ease(t, ...GOES_ROUND.box) },
   hops: BOX_HOPS.high * bump(t, BOX_HOPS.at, BOX_HOPS.at + BOX_HOPS.long),
   tip: 5 * swings(t, LANDS, 12, 5),
 });
@@ -121,7 +131,12 @@ export const BURSTS_OUT: Clip = {
             ? [
                 {
                   ...waits,
-                  says: undefined,
+                  ...{ says: undefined, box: boxAt(t) },
+                  tail: swung(
+                    waits.tail!,
+                    GOES_ROUND.by *
+                      (1 - ease(t, LOOKS, LOOKS + GOES_ROUND.tail)),
+                  ),
                   act(s) {
                     waits.act?.(s);
                     turns.act(s);
