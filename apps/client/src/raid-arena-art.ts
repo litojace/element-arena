@@ -1,7 +1,6 @@
 import { RULES, type Rect } from "@arena/shared";
 import { paintKit } from "./arena-courts";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
-import { GLOOMSHADE } from "../../../packages/shared/src/raid";
 import { paintRingInlay } from "./raid-ring-pieces";
 import { engravedRing } from "./raid-emberwing-terrace";
 import { paintConstellationInlay } from "./raid-cloud-deck-pieces";
@@ -97,27 +96,8 @@ export function paintIllustratedRaidFloor(
     ring(800, 450, 150, "#c2f6ec55");
     ring(800, 450, 230, "#c2f6ec33");
   } else if (id === "lantern-yard") {
-    // His board, quiet until Grasping Hands draws its own tiles over it.
-    const { cols, rows } = GLOOMSHADE.hands;
-    const tw = W / cols,
-      th = H / rows;
-    for (let col = 0; col < cols; col++)
-      for (let row = 0; row < rows; row++) {
-        c.fillStyle = (col + row) % 2 === 0 ? "#c3b9f30e" : "#05061910";
-        c.fillRect(col * tw, row * th, tw, th);
-      }
-    c.strokeStyle = "#bcb0db2e";
-    c.lineWidth = 2;
-    c.beginPath();
-    for (let col = 1; col < cols; col++) {
-      c.moveTo(col * tw, 0);
-      c.lineTo(col * tw, H);
-    }
-    for (let row = 1; row < rows; row++) {
-      c.moveTo(0, row * th);
-      c.lineTo(W, row * th);
-    }
-    c.stroke();
+    // No board of Grasping Hands here: its straight tiles cut through the
+    // slabs as seams. The attack brings its own (raid-gloomshade-art.ts).
     ring(800, 430, 120, "#c8b7ec55");
     ring(800, 430, 150, "#c8b7ec33");
   } else if (id === "sky-terrace") {
