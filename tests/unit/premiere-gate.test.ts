@@ -15,6 +15,8 @@ const game = vi.hoisted(() => ({
   /** What "Start chapter 1" leads to is on the device. */
   atHand: true,
   cameIn: () => {},
+  /** A plain note lies on the Lobby. */
+  note: false,
   made: [] as { star: string; shown: boolean; closed: boolean }[],
 }));
 vi.mock("../../apps/client/src/lobby/hub", () => ({
@@ -29,6 +31,9 @@ vi.mock("../../apps/client/src/lobby/hub", () => ({
 }));
 vi.mock("../../apps/client/src/lobby/menu", () => ({
   openStoryFromLobby: () => {},
+}));
+vi.mock("../../apps/client/src/app/toast", () => ({
+  clearPlainToast: () => (game.note = false),
 }));
 vi.mock("../../apps/client/src/play-modes", () => ({
   playModesOpen: () => undefined,
@@ -130,6 +135,18 @@ describe("the premiere comes up", () => {
     maybeShowPremiere();
     await settled();
     expect(game.made).toHaveLength(1);
+  });
+  it("takes down a plain note that would lie over it", async () => {
+    game.note = true;
+    game.due = false;
+    maybeShowPremiere();
+    await settled();
+    expect(game.note).toBe(true);
+    game.due = true;
+    maybeShowPremiere();
+    await settled();
+    expect(game.made).toMatchObject([{ shown: true }]);
+    expect(game.note).toBe(false);
   });
   it("never before it is due, by any way in", async () => {
     game.due = false;

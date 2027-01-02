@@ -8,6 +8,7 @@ import {
   snap,
 } from "./helpers";
 import { ACCOUNT, gainLevel, playerAt, XP } from "./player-level";
+import { storyAfter, storyIs } from "./story-told";
 
 // Features that open by level (feature-unlocks.ts): a new player's Lobby
 // shows every button, the side systems with a padlock and the level that
@@ -44,6 +45,7 @@ for (const size of SIZES) {
     try {
       const page = await context.newPage();
       await playerAt(page, 1);
+      await storyIs(page, storyAfter(0));
       const errors = await openHub(page);
       if (size.inset) {
         await page.evaluate((inset) => {
@@ -162,14 +164,16 @@ for (const size of SIZES) {
         page.locator('#hub-scenes [data-hub-scene="lobby"]'),
       ).toHaveAttribute("aria-pressed", "true");
 
-      // Getting started: the boss step shows the padlock where Go was.
+      // Getting started: the story's step and the boss's, which it leads to,
+      // show the padlock where Go was.
       await page.locator("#lobby-guide").click();
       const sheet = page.locator("[data-guide]");
       await expect(sheet.locator('[data-guide-go="bot"]')).toBeVisible();
       await expect(sheet.locator('[data-guide-go="raid"]')).toHaveCount(0);
-      await expect(
-        sheet.locator(".guide-step").nth(1).locator(".feature-lock"),
-      ).toHaveText("Lv 6");
+      await expect(sheet.locator(".guide-step .feature-lock")).toHaveText([
+        "Lv 2",
+        "Lv 2",
+      ]);
       // The sheet's title reads whole: with no tabs beside it, it has the
       // masthead to itself ("GETTING STAR…" at 1440 x 900: UI audit, 27 Nov).
       const title = await sheet

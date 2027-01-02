@@ -15,6 +15,7 @@ import { onStoryAtHand, storyAtHand } from "../story/story-ahead";
 import { storyLeft } from "../story/story-in-front";
 import { lobbyJustFree, watchLobbyMoment } from "./lobby-moment";
 import { taughtThisVisit } from "./lobby-visit";
+import { clearPlainToast } from "./toast";
 
 let audio: ComicAudio | undefined;
 export function bindStoryIntro(deps: { audio: ComicAudio }) {
@@ -70,6 +71,8 @@ async function playPremiere() {
     film.close();
     return undefined;
   }
+  // (A line said on the way back to the Lobby would lie over its first words.)
+  clearPlainToast();
   premiere = "up";
   const choice = await film.show();
   due.ended();

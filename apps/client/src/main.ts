@@ -428,7 +428,7 @@ import { onFinishedChapters } from "./story/finished-chapters";
 import { listenStoryResults } from "./story/story-result-events";
 import { askStoryStage } from "./story/story-start";
 import { maybeShowQuietNews } from "./app/founder-gift-wiring";
-import { bindStoryIntro } from "./app/story-intro-wiring";
+import { bindStoryIntro, premiereAhead } from "./app/story-intro-wiring";
 import {
   firstBossBeaten,
   firstBossLock,
@@ -1108,8 +1108,9 @@ const guide = createGuide({
     else void accountsUI.showWardrobe();
   },
   changed: () => syncLobby(!!lobby),
-  // (Its Lobby card has the count: no toast on top of the "Unlocked" sheet.)
-  toast: (text) => void (openingsAhead() || toast(text)),
+  // (Its Lobby card has the count: no toast on top of the "Unlocked" sheet or
+  // the story's film.)
+  toast: (text) => void (openingsAhead() || premiereAhead() || toast(text)),
   locks: () => ({
     story: opensAt("story", levelNow()),
     raid: firstBossLock(),
