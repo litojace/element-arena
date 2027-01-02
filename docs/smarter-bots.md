@@ -536,3 +536,34 @@ duels without a Sunbara play tick for tick as on main.
   stand-in clears the Spire floors where that champion is an Echo.
 - `RAID_SIM_WITH=<id>` (`scripts/balance/raid-sim.ts`): that champion in
   every raid party.
+
+## Easy lets you breathe (2.0, 1 Jan 2027)
+
+Of 32 accounts whose first finished match was against a bot, 12 lost it. What
+does Easy do that a beginner can't answer? A stand-in newcomer (`newcomer` in
+`apps/server/src/bot.ts`: late, loose, few skills) played one-round matches
+against Easy, every champion against every other, 306 matches a row
+(`scripts/balance/first-match.ts`), with one habit of Easy's eased at a time:
+
+| Easy with                            | Newcomer wins |
+| ------------------------------------ | ------------- |
+| nothing changed                      | 23.2%         |
+| a longer opening                     | 23.9%         |
+| fewer dodges                         | 26.8%         |
+| looser aim, no leading               | 27.8%         |
+| fewer skills                         | 29.4%         |
+| slower reactions and decisions       | 37.3%         |
+| more pauses                          | 38.2%         |
+| **the last two, smaller (as built)** | **41.2%**     |
+
+So it was the pace, not the aim or the skills. Easy now reacts in 0.58 s (was
+0.47), decides every 0.5 s (0.38), stands still on 27% of decisions (22%) and
+holds fire in 45% of seconds (36%). Its worst pairing for the newcomer's
+champion went from 6% to 18%. Only bot matches from the menu play this Easy:
+raids, the Spire and the story have their own levels.
+
+The price: the step up to Normal is wider. Normal beat Easy in 92.8% of 153
+duels before and 98.7% after (Easy's share of rounds 18.9%, then 9.2%).
+
+Until a new player's first win the bot is gentler still, the "rookie"
+([onboarding.md](onboarding.md), "The first real match").

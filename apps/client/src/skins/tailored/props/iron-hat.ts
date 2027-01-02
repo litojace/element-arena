@@ -1,3 +1,4 @@
+import { clothFront, edgeOn, roundShape } from "./edge-on";
 import {
   dot,
   flat,
@@ -21,8 +22,8 @@ export interface IronHatFit {
   /** The open crown: its height, its two ends, how far it bows down in front. */
   crown: HatEdge;
   rim: HatEdge;
-  /** Where the star sits round the hat (drape.ts), if it is seen. */
-  star?: number;
+  /** The star in the middle of its front, if it is seen: edge on in profile. */
+  star?: "facing" | "edge-on";
 }
 interface HatEdge {
   y: number;
@@ -32,6 +33,8 @@ interface HatEdge {
 }
 /** How deep the bronze band round the rim is. */
 const BAND = 9;
+/** How much lower the star sits in profile, so that it lies on the scales. */
+const EDGE_ON_DROP = 3;
 
 const coneOf = ({ crown, rim }: IronHatFit): Drape =>
   drape([
@@ -96,7 +99,8 @@ export function ironHatInside(k: Kit, { crown }: IronHatFit) {
 export function ironHat(k: Kit, fit: IronHatFit) {
   const on = coneOf(fit),
     { crown, rim } = fit,
-    turn = rim.y - BAND;
+    turn = rim.y - BAND,
+    starAt = (crown.y + turn) / 2 + 2;
   const shape = `${edge(on.along(crown.y))}L${rim.right} ${rim.y}${edge([...on.along(rim.y)].reverse()).replace("M", "L")}Z`;
   const round = (v: number, width: number) =>
     line(on.level(v), BRONZE.deep, width + 1.6) +
@@ -143,6 +147,14 @@ export function ironHat(k: Kit, fit: IronHatFit) {
     ) +
     (fit.star === undefined
       ? ""
-      : sewn(drumStar(k, 8.6), on.spot(fit.star, (crown.y + turn) / 2 + 2)))
+      : fit.star === "edge-on"
+        ? edgeOn(clothFront(on, starAt + EDGE_ON_DROP), {
+            shape: roundShape(8.6),
+            wall: BRONZE.deep,
+            face: drumStar(k, 8.6),
+            deep: 2,
+            wide: 0.44,
+          })
+        : sewn(drumStar(k, 8.6), on.spot(0, starAt)))
   );
 }

@@ -56,6 +56,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.title": "Luchadores",
   "fighters.kicker": "Tu plantel · {n} luchadores",
   "fighters.choose": "Elige tu luchador",
+  "fighters.first.play": "Jugar con {name}",
   "fighters.back": "Volver al Lobby",
   "fighters.card.label": "{name}, {element}, {range}, {role}",
   "fighters.card.playing": "{label}, jugando",

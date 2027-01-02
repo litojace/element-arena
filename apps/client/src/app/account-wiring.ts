@@ -41,6 +41,7 @@ import {
 } from "../party/party";
 import { dialog } from "./dialog";
 import { joinByCode } from "../room/rooms-list";
+import { lobbyClear } from "../settings/help";
 import { loadMastery } from "../results/match-results";
 import {
   lobbyPlay,
@@ -132,6 +133,7 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
       syncHub();
     },
     toLobby: () => setHubScene("lobby"),
+    lobbyClear,
     // On the Plaza your card opens over it, not back in the Lobby.
     profileHost: () =>
       hubScene === "plaza" && document.body.dataset.hubScene === "plaza"
