@@ -61,21 +61,41 @@ export const HEIGHTS_FLOORS = {
     wall: 17,
     things: [
       { what: "the telescope's pillar", from: 1555, to: 1845, foot: 6 },
-      { what: "the stand", from: 1950, to: 2290, foot: 7 },
+      {
+        what: "the telescope's stand",
+        from: 1950,
+        to: 2290,
+        foot: 7,
+        tops: [{ back: 43.05, front: 41.5 }],
+      },
     ],
   },
   bridge: {
     eye: EYE,
     wall: 30,
     things: [
-      { what: "the bridge's post", from: 1765, to: 1830, foot: 20 },
+      {
+        what: "the bridge's post",
+        from: 1765,
+        to: 1830,
+        foot: 20,
+        tops: [{ back: 39.6, front: 38 }],
+      },
       air("the air under the bridge", 1830, 2240),
     ],
   },
   nest: {
     eye: EYE,
     wall: 40,
-    things: [{ what: "the bed", from: 1525, to: 2075, foot: 27 }],
+    things: [
+      {
+        what: "the bed",
+        from: 1525,
+        to: 2075,
+        foot: 27,
+        tops: [{ back: 37.7, front: 33.5 }],
+      },
+    ],
   },
   balcony: {
     eye: EYE,

@@ -41,10 +41,12 @@ import {
 } from "../party/party";
 import { dialog } from "./dialog";
 import { joinByCode } from "../room/rooms-list";
+import { storyDoorOf } from "../raid-doors/story-door";
 import { lobbyClear } from "../settings/help";
 import { loadMastery } from "../results/match-results";
 import {
   lobbyPlay,
+  openStoryFromLobby,
   playModes,
   renderMenu,
   startAdventure,
@@ -150,6 +152,8 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
       if ((g.active && !g.done.bot) || (size > 1 && !partyLeader())) return;
       playModes("quick", tab);
     },
+    storyDoor: storyDoorOf,
+    toStory: openStoryFromLobby,
     raidParty: () => {
       const me = accountsUI.account?.id;
       return {

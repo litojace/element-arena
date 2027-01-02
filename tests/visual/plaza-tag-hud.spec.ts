@@ -5,7 +5,9 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import { sellCoins } from "./coin-fakes";
 import { openPlaza, settle, snap } from "./helpers";
+import { shopServer } from "./shop-server";
 import { ISLAND, setInsets } from "./ui-measure";
 import { PLAZA_SPRITE_PX } from "../../apps/client/src/plaza/plaza-cosmetics";
 import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
@@ -43,6 +45,7 @@ async function open(
   browser: Browser,
   size: Size,
   lang?: string,
+  coins?: number,
 ): Promise<{ page: Page; errors: string[]; close: () => Promise<void> }> {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -55,6 +58,11 @@ async function open(
       (id) => localStorage.setItem("ea-locale", id),
       lang,
     );
+  if (coins !== undefined) {
+    // Coin packs are sold: the "+" stands beside the balance.
+    await sellCoins(page);
+    await shopServer(page, { balance: coins });
+  }
   const errors = await openPlaza(page);
   if (size.island) await setInsets(page, ISLAND);
   expect(
@@ -302,6 +310,39 @@ test("on a touch phone the joystick's see-through area hides no tag; its ring do
   await expect(page.locator("#pz-ring")).toBeHidden();
   await expect.poll(covers).toBe(idle);
   await holdTags(page, [{ who: STROLLER, spot: stick, alpha: 1 }]);
+  expect(errors).toEqual([]);
+  await close();
+});
+
+// The "+" beside the balance is a piece of its own (iap/balance-button.ts).
+test("the longest tag fades under the coins' plus, beside a long balance (667x375)", async ({
+  browser,
+}, info) => {
+  const { page, errors, close } = await open(
+    browser,
+    { width: 667, height: 375, touch: true },
+    "es",
+    1_234_567,
+  );
+  const plus = (await page.locator("#account-coins-add").boundingBox())!;
+  const middle = {
+    x: plus.x + plus.width / 2,
+    y: plus.y + plus.height / 2,
+  };
+  const inOpen = await openSpot(page);
+  await holdTags(page, [{ who: REGULAR, spot: inOpen, alpha: 1 }]);
+  await holdTags(page, [{ who: REGULAR, spot: middle, alpha: 0 }]);
+  await snap(page, info, "plaza-tag-hud-under-plus");
+  // By the plus itself, not only by what stands either side of it.
+  expect(
+    await page.evaluate(
+      (width) =>
+        (window as any).__plaza
+          .hudCovers()
+          .rects.some((r: any) => Math.abs(r.x1 - r.x0 - width) < 1),
+      plus.width,
+    ),
+  ).toBe(true);
   expect(errors).toEqual([]);
   await close();
 });

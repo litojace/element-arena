@@ -359,7 +359,7 @@ test("the Spire's first floors are open without a Cragmuff clear", async ({
     await card.click();
     await expect(page.locator(".rh-room [data-raid-start]")).toBeEnabled();
     await expect(page.locator(".rh-room .rh-foot-note")).toHaveText(
-      "Floors 1–4 are open to everyone · clear Cragmuff to open floor 5",
+      "Floors 1–4 are open to everyone · beat Cragmuff to open floor 5",
     );
     await snap(page, info, "spire-page-gate-phone");
     expect(errors).toEqual([]);

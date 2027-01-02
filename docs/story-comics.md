@@ -140,6 +140,17 @@ The cold limiter explains part of that, not all: it doesn't change the
 hum's. The comic's are measured again; the stars' saved ones
 (`files/stars.levels.json`) are not.
 
+## The music it is read to
+
+Each chapter's comics are read to one quiet piece of the chapter's own (owner, 2 Jan 2027, in place of no music at all). It starts by itself: a new comic of a chapter needs nothing.
+
+- **The piece** is the chapter's row in `comic/reading-music.ts`, by what the comic's id begins with. A chapter with no row is silent.
+- **The pages without it** come from `comic/music-rests.ts`: a written silence, a place with a `noMusic` of its own (crickets, a dark well), and a page alone among those. To keep one more page quiet, write why in its `sound.noMusic`.
+- **It gives way by itself** to every sound of the page, and far down for a note of the plot: a new sound needs no line for it.
+- **It is the last thing a comic loads,** after every page's pictures. Only the piece being read is kept, 19 to 22 MB, until the comic closes.
+
+Why, and the owner's words: [story-audio/direction.md](story-audio/direction.md), "The music while reading". How a piece is made and levelled: [music.md](music.md), "The music the story is read to". Held by `tests/unit/comic-music.test.ts` and `tests/visual/story-reading-music.spec.ts`.
+
 ## Bubbles, and what reads every comic
 
 A panel gives each line its speaker, its words, a place and a time:
@@ -650,6 +661,9 @@ softly past the tail's end. You say two things:
   balcony's rim, as a few points along it, and the height of its front edge.
   Shadows are cut there, but not those of who stands past it, on the sand. The cut
   goes along with a figure that walks, so nobody walks up to such an end.
+  (Still open: the cut is worked out for a page 2.5 times as wide as it is
+  tall, `PAGE_SHAPE`, and on a long phone it is 3. Who stands beside such an
+  end: look at their shadow at 852×393 too.)
 - **What a figure is on,** `on: "the bench"`: it is flatter and smaller
   then, so nothing hangs over the thing's front. It is as wide as the body near the
   ground, so set the figure on the thing's top, not in front of it, and give
@@ -657,6 +671,15 @@ softly past the tail's end. You say two things:
   `onDeep` where it is as deep as a floor (a crate's lid, grass far off):
   a bench's narrow strip is hidden behind a round body. That shadow comes
   nearer to us, so stand the figure back from the thing's front edge.
+  Both its feet go on that top, with some of it behind the far one: on its
+  back edge it looks as if it hovered. Note the top's two edges, once: in the
+  backdrop's list of things (`tops`, backdrops/backdrop.ts; a stair has one a
+  tread), or, for a prop (a rock, a log), down its picture in `PROP_TOPS`
+  (tops.ts). The shadow ends at the back edge, and the visual tests measure
+  both soles against the two (tests/visual/comic-feet.ts). Too thin a top for
+  two feet is painted deeper; the figure isn't set lower, over its front.
+  No test measures who is on a thing that has no top noted (a chair, a boat,
+  a hammock): look at those at 3x.
 
 The widths, and how far a tail lies out, are read from the painted figure: a
 new skin or a new body needs nothing here.

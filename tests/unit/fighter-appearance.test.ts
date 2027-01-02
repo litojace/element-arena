@@ -131,3 +131,26 @@ it("serializes rapid portrait choices and continues after a failed save", async 
   await latest;
   expect(calls).toEqual(["tidefin", "terradon"]);
 });
+it("tells a seat's PvP rank, and none while its player is placing", async () => {
+  const p = player();
+  const seated = (rating: object) =>
+    new FighterAppearance({
+      rpc: async (_token, name) => (name === "arena_my_rating" ? rating : {}),
+    }).refresh(
+      p,
+      "verified",
+      () => true,
+      () => {},
+    );
+  const rating = {
+    rating: 1110,
+    matches: 9,
+    peak: 1110,
+    rank: "Flare III",
+    placementLeft: 0,
+  };
+  await seated(rating);
+  expect(p.rank).toBe("Flare III");
+  await seated({ ...rating, matches: 2, rank: "Unranked", placementLeft: 3 });
+  expect(p.rank).toBeUndefined();
+});

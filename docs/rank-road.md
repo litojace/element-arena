@@ -65,7 +65,7 @@ migration ran, not at their next match.
 ## Where players see it
 
 - **The Lobby:** a chip beside the fighter's element, in the tier's colour
-  ("Tempest III"); a shield in hand shows in the gem's place. While placing
+  ("Tempest III"), the rank's badge before it and a shield in hand after it. While placing
   it counts the matches ("Placing 2/5"). A player who has never met another
   player sees nothing until Ranks opens at level 6, then "Unranked". In a
   friend's party the leader's fighter stands in the middle, so the chip

@@ -126,6 +126,7 @@ const lines: Lines<typeof server> = {
   "server.raid.challenge": "请选择有效的团本挑战。",
   "server.raid.pings": "标记只能在团本里用哦。",
   "server.raid.pingWait": "稍等一下再标记吧。",
+  "server.raid.notOpen": "这个首领还没对你开放。",
   "server.raid.rune": "只有清醒的梦主才能喊符文。喊完一个，稍等再喊下一个。",
   "server.raid.practice": "首领练习已下线，请刷新游戏。",
   "server.raid.spireSaved": "要从更高的区开始，得先读到你保存的进度。",

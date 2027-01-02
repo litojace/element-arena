@@ -16,22 +16,23 @@ const ffmpeg = (...args: string[]) =>
 
 export interface Sound {
   rate: number;
+  /** 16-bit samples of two channels in turn, in base64. */
   pcm: string;
 }
 /** ffmpeg's arguments to read a soundtrack, kept in `folder`. */
 function readsSound(folder: string, { rate, pcm }: Sound) {
   const raw = join(folder, "sound.pcm");
   writeFileSync(raw, Buffer.from(pcm, "base64"));
-  const how = ["-f", "s16le", "-ar", String(rate), "-ac", "1"];
+  const how = ["-f", "s16le", "-ar", String(rate), "-ac", "2"];
   return [...how, "-i", raw];
 }
 const AAC = ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"];
 
-/** The frames in folder `frames` (0000.jpg on), with their sound. */
-export const encodeClip = (frames: string, file: string, sound: Sound) =>
+/** The frames in folder `frames` (0000.jpg on), with their sound if any. */
+export const encodeClip = (frames: string, file: string, sound?: Sound) =>
   ffmpeg(
     ...["-framerate", String(FPS), "-i", join(frames, "%04d.jpg")],
-    ...readsSound(frames, sound),
+    ...(sound ? readsSound(frames, sound) : []),
     ...["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20"],
     ...["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"],
     ...[...AAC, file],

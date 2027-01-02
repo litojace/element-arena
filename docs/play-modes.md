@@ -19,7 +19,7 @@ The owner asked for these on 5 Dec 2026 (in Vietnamese) and approved them after 
 - Each card has its own field colour, the game's fighters drawn on it and short tags. The tiles share one ink style, with each mode's colour (tokens.css `--mode-*`, docs/ui-themes.md "Mode colours") on its icon and a thin top edge. The Spire's tile says **New** while a Spire zone is new to you (spire-nudge.ts; opening the Spire's page puts it out).
 - The Rooms tile opens the list of rooms players opened for anyone ([rooms.md](rooms.md)); its Code button opens the play drawer, which has Join / Watch by code and the unlisted private room with Create.
 - The Plaza is not on it (owner, 5 Dec 2026: "why is Plaza a mode?"): it is a place to hang out, reached by the hub's Plaza tab.
-- A choice that can't be played now stays on the screen and says why ("Opens at Lv 2", "Needs a party of 4").
+- A choice that can't be played now stays on the screen and says why ("Opens at Lv 3", "Needs a party of 4").
 
 **Raids and the Spire start here** (6 Dec 2026). The Lobby lost its Raids rail button and its Spire card: PLAY's Raids and Spire tiles are the way in. The page they open starts its Solo | With party switch on the PLAY tab you came from. Getting started's raid step and How to play's "Open Raids" / "Open the Spire" still open them directly.
 

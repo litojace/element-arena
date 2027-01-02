@@ -13,7 +13,7 @@ import {
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
-import { garment, SHIRT, sideOf } from "../../alma-mexicana/garment";
+import { garment, SHIRT, SHIRT_HEM, sideOf } from "../../alma-mexicana/garment";
 import { fabric } from "../../fabric";
 import { holding } from "../../holding";
 import { endingAt, type SleevedArm } from "../../pair-of-sleeves";
@@ -192,6 +192,7 @@ const headset = (dir: RedesignView) => {
  * has arms left for the timing.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: SHIRT_HEM },
   dress: (view) => {
     const { dir } = view;
     return {

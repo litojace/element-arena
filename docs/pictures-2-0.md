@@ -33,7 +33,7 @@ champions' final drawings are 607a13b5d on `claude/champions-2-0`.
 | Website dens, `img/dens`                                     | 40 (8 dens)                   | The Shop's Dens tab: Voltkit stands in each                | `scripts/site-clips/extras.spec.ts`, then `make-scenes.py extras`                                       | In part          | Again, in the final Stormcrown   |
 | README, `docs/readme`                                        | 15                            | README.md; three also feed the website's phone             | `scripts/readme/playwright.config.ts`, then `to-webp.py`                                                | Yes, but `ranks` | Next, from the collecting branch |
 | Website phone, `img/shots`                                   | 8                             | The Mobile section                                         | `make-images.py`, from the README's pictures and Instagram's duel (`scripts/instagram/battles.spec.ts`) | Yes              | After README                     |
-| App icons (web, iPhone, Android), launch pictures            | 8 web, 15 iOS, 26 Android     | The installed game, the stores, Settings → App icon        | `scripts/generate-icons.mjs`, from the portraits                                                        | No               | Made, final drawings             |
+| App icons (web, iPhone, Android), launch pictures            | 8 web, 15 iOS, 26 Android     | The installed game, the stores, Settings → App icon        | `scripts/generate-icons.mjs`, from its own drawings                                                     | No               | Made, final drawings             |
 | Website favicons, `favicon*`, `icon-192`, `apple-touch-icon` | 4                             | The site's tab                                             | `make-images.py`, from the app icon                                                                     | No               | With the icons                   |
 | Boss pages, `boss-redesign/painted`                          | 9                             | The game                                                   | `scripts/boss-redesign/pictures.ts`                                                                     | No               | Done by the bosses' session      |
 
@@ -44,14 +44,13 @@ champion or boss in them.
 The README and phone pictures also show the game's screens, so they are taken
 last, on the branch that collects 2.0 with all of main.
 
-**To renew (found 2 January):** all 18 `portrait.svg` and `selection.svg` are
-behind today's drawings again. Three scripts read them:
-`apps/site/tools/make-images.py` (the website's creatures),
-`scripts/instagram/make-posts.mjs` (posts) and `scripts/generate-icons.mjs` (app
-icons). Renew all 18 in one pull request of its own, once what the champions wear,
-their shoulders and their bending tails are in. The app icons are the owner's
-approved pictures and must not change by it: pin the drawings their script uses
-first.
+**Renewed on 2 January:** all 18 `portrait.svg` and `selection.svg`, once what
+the champions wear, their shoulders and their bending tails were in. Two scripts
+read them: `apps/site/tools/make-images.py` (the website's creatures, copies of
+the portraits) and `scripts/instagram/make-posts.mjs` (posts). The app icons no
+longer do: they are the owner's approved pictures, so `scripts/generate-icons.mjs`
+reads its own copies of Pyranda and Glacelle in `scripts/app-icons/fighters`.
+Before and after: [the sheet](pictures-2-0/portraits.webp).
 
 ## Painted by hand
 
@@ -283,8 +282,8 @@ the website). It ships with 2.0 only: main and `release/ios-1.1` keep today's.
 - **Themed icon (Android 13):** a stencil of its own,
   `scripts/app-icon-stencil.svg`: one color, no shades, so it reads dark on
   light and light on dark.
-- **The other three icons in Settings** follow the portraits with the same
-  layouts; the snowflakes on Glacelle's cheeks are left out of all icons.
+- **The other three icons in Settings** use the same drawings
+  (`scripts/app-icons/fighters`); the snowflakes on Glacelle's cheeks are left out of all icons.
 - **Emails** show `arena-192.png` from the live game, so they follow by
   themselves.
 
@@ -311,7 +310,7 @@ its eyes on long stalks, heart sunglasses. Searched on 27 December, on
 | Picture                                                                    | What it needs                                                                                 |
 | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | The game's page, the briefing's and the results' (`boss-redesign/painted`) | Done                                                                                          |
-| Raid poster, `prismatail` in 4 pictures                                    | Done: `scripts/boss-posters`, from the rig                                                    |
+| Raid poster, `prismatail` in 4 pictures                                    | Done: `scripts/boss-posters`, from the rig; in the Sun Atrium by morning since 2 January      |
 | Avatars 23, 49 and 75                                                      | Done: `scripts/prismell-art/avatars.py`; the ids stay                                         |
 | Website boss card, `img/bosses/prismatail`                                 | Done                                                                                          |
 | Website raid stage, `img/raids/prismatail-fight-*`                         | Done, with its words in the six languages                                                     |
@@ -322,3 +321,10 @@ the Ascendant Prismell on floor 50) and its words there.
 
 Not touched: the README's raid and the website's phone show Lumiwick, and
 `boss-skills/sheets/prismell` holds only crystals.
+
+## The Shop's cart
+
+2.0's Shop has a cart in its header and a cart button on every card sold for
+coins ([shop-cart.md](shop-cart.md)). The README's Shop and pets pictures
+(`docs/readme/shop.webp`, `pets.webp`) are retaken with it. Still without it:
+the App Store's Shop picture, to be retaken with the others for 2.0.

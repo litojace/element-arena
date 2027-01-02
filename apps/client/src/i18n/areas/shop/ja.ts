@@ -1279,6 +1279,8 @@ const lines: Lines<typeof shop> = {
   "shop.title.partners-in-climb": "登頂パートナー",
   "shop.title.dream-team": "ドリームチーム",
   "shop.title.inseparable": "いつもいっしょ",
+  "shop.title.ray-of-sunshine": "ひだまり",
+  "shop.title.everybody-s-favorite": "みんなの推し",
   "shop.title.eighth-note": "八つ目の音",
   "shop.reward.eighth-note-aura": "八つ目の音オーラ",
   "shop.reward.eighth-note-aura.text":
@@ -1351,13 +1353,12 @@ const lines: Lines<typeof shop> = {
   "shop.founder.giftLine":
     "創設パックのコインが{total}に増えました。{before}コインのときに買ってくれたあなたへ、残りの分をお届けします。早くからの応援、本当にありがとう！",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
-  "shop.coins.tab": "コイン",
+  "shop.coins.title": "コインをゲット",
   "shop.license":
     "購入で得られるのは、ゲーム内で使うためのライセンスです。所有権ではありません。",
   "shop.coins.what":
     "コインでスキン、エフェクト、ペットが買えるよ。どれも、遊んでためたコインでも買えるよ。",
   "shop.coins.sum": "{base}コインに{bonus}コインのおまけ、合計{total}コイン",
-  "shop.coins.back": "もどる",
   "shop.coins.get": "コインを買う",
   "shop.coins.landed": "[coins]{coins}コイン[/coins]が届いたよ。チャリーン！",
   "shop.coins.guest":

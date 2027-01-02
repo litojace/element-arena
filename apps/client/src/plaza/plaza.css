@@ -1218,8 +1218,9 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 .plaza-layer :where(.pz) .polaroid p {
   margin: 10px 2px 0;
   height: 26px;
-  font-family: "Caveat", "Comic Sans MS", cursive;
-  font-size: calc(22px * var(--text-scale, 1));
+  font-family: var(--font-body);
+  font-size: calc(18px * var(--text-scale, 1));
+  font-weight: 700;
   line-height: 26px;
   color: #2a2a2a;
 }
@@ -1288,7 +1289,7 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 .plaza-layer.phone :where(.pz) .polaroid p {
   margin: 6px 2px 0;
   height: 18px;
-  font-size: calc(16px * var(--text-scale, 1));
+  font-size: calc(14px * var(--text-scale, 1));
   line-height: 18px;
 }
 .plaza-layer.phone :where(.pz) .polaroid small {
