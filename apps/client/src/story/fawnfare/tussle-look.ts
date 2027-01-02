@@ -25,8 +25,8 @@ const LOOKS: Record<TussleStep, StepLook> = {
   trot: { move: "walk", expression: "determined" },
   wobble: { move: "stand", expression: "blink" },
   headbutt: { move: "headbutt", expression: "determined" },
-  miss: { move: "sit", expression: "curious" },
-  dizzy: { move: "sit", expression: "happy" },
+  miss: { move: "rest", expression: "curious" },
+  dizzy: { move: "rest", expression: "happy" },
   bonk: { move: "headbutt", expression: "curious", held: contact },
   note: { move: "headbutt", expression: "happy", held: contact },
 };

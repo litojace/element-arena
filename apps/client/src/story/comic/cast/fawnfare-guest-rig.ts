@@ -19,13 +19,13 @@ const PAINT = 2;
 const MOVES: Partial<Record<AnimationState, FawnMove>> = {
   walk: "walk",
   run: "walk",
-  sit: "sit",
+  sit: "rest",
   basic: "headbutt",
-  hurt: "hush",
-  // One hoof off its mouth, to see.
+  hurt: "hide",
+  // Its head up again, to see.
   wave: "peek",
-  // That hoof, held out to whoever sits with it.
-  victory: "offer",
+  // Its nose held out to whoever sits with it.
+  victory: "sniff",
 };
 const FACES: Record<EverydayMood, Expression> = {
   normal: "calm",

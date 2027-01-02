@@ -12,8 +12,8 @@ import { EIGHTH_COLOUR } from "../octave/note-colours";
 import type { StepLook } from "./step-line";
 
 export const SHY_LOOKS: Record<ShyStep, StepLook> = {
-  hush: { move: "hush", expression: "scared" },
-  back: { move: "scoot", expression: "scared" },
+  hush: { move: "hide", expression: "scared" },
+  back: { move: "skitter", expression: "scared" },
   peek: { move: "peek", expression: "curious" },
   come: { move: "walk", expression: "curious" },
   look: { move: "stand", expression: "calm" },

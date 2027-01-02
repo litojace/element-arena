@@ -199,18 +199,19 @@ export const chime: Dress = {
       let out = "";
       for (let i = 0; i < 5; i++) {
         out += dot(
-          cx - g.Bx * 0.45 + i * g.Bx * 0.27,
-          cy - g.B * 0.55 + (i % 2) * 1.5,
+          cx - g.Bx * 0.16 + i * g.Bx * 0.235,
+          cy - g.B * 0.66 + (i % 2) * 1.5,
         );
         if (i < 4)
-          out += dot(cx - g.Bx * 0.3 + i * g.Bx * 0.27, cy - g.B * 0.18, 2.2);
+          out += dot(cx - g.Bx * 0.06 + i * g.Bx * 0.235, cy - g.B * 0.14, 2.2);
       }
       return out;
     }
     let out = "";
     for (let i = 0; i < 3; i++) {
-      out += dot(100 - g.Bf * 0.36, cy - g.B * 0.62 + i * g.B * 0.36, 2.4);
-      out += dot(100 + g.Bf * 0.36, cy - g.B * 0.62 + i * g.B * 0.36, 2.4);
+      const apart = g.Bf * (0.5 + i * 0.05),
+        y = cy - g.B * 0.5 + i * g.B * 0.46;
+      out += dot(100 - apart, y, 2.3) + dot(100 + apart, y, 2.3);
     }
     return out;
   },

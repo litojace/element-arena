@@ -1,66 +1,61 @@
-// Fawnfare's poses (DESIGN.md, "The four poses") and its standing
-// rest, as numbers: how far each joint turns, lifts or swells at a moment.
-// Nothing is drawn here; placement.ts turns a pose into where each piece
-// goes, and the rig shows them.
+// Fawnfare's moves, as numbers: how far each joint turns, lifts or swells at
+// a moment, worked out on its skeleton (body-plan.ts), so a pose is the same
+// pose from every side. Nothing is drawn here; placement.ts turns a pose into
+// where each piece goes, and the rig shows them.
 //
-// - walk: the wobble-walk. Legs step in diagonal pairs with a short stride;
-//   the newborn's knees dip in and its body sways side to side (2–3°).
-//   The fork bobs a beat behind the head; the bell tail swings. After "DO!"
-//   (the tuned stage) the same walk, steady: a trot.
-// - hum: sitting back, both forelegs raised to its mouth, eyes shut, its
-//   body rising and falling with the hum.
+// It moves as a fawn does, never as a person: it has no hands.
+//
+// - stand: its weight over four long legs; the newborn's tremble a little.
+// - walk: a four-beat walk (gait.ts).
+// - hum: standing, its head raised, its eyes shut, its throat swelling with
+//   each note, its ears eased out to the sides.
+// - rest: lying folded, its head up: how a fawn sits down. sleep: the same,
+//   its chin on the ground before it.
+// - hide: what a frightened fawn does: down flat where it is, neck out,
+//   ears back, still. peek: its head comes up again and one ear turns.
+// - sniff: its neck reaching out to somebody, one foreleg off the ground.
+// - skitter: backing off in short hops.
 // - headbutt: a crouch, then a lunge leading with the fork, a small squash
-//   on contact, and back.
-// - bump: a headbutt landed, and stayed in: its head bowed, its brow
+//   on contact, and back. bump: a headbutt landed, and stayed in: its brow
 //   resting on whoever took it, the buds up ("DO!").
-// - hush: sitting, both hooves over its mouth, small; scoot: the same,
-//   backing off in short hops; peek: one hoof comes down ("Shh"); offer:
-//   that hoof, held out to whoever is there.
-// - sit: hind legs folded under the haunches, forelegs straight, the tail
-//   curled forward. Its rest in the Plaza and the comic.
 //
 // Breathing and blinking run under every pose. Reduce motion keeps the
-// pose but stills both (DESIGN.md: no breathing, no blink).
+// pose but stills both.
 import { SHY_START } from "../../../../../packages/shared/src/story/shy-start";
-import { STAGES, type Stage, type View } from "./anatomy";
+import type { Stage, View } from "./anatomy";
+import { BODY_PLANS } from "./body-plan";
 import { FACES, type Expression } from "./face";
+import { bodyAt, GAITS, hoofAt } from "./gait";
+import { LEG_NAMES, STANDS, type LegName, type LegPose } from "./legs";
 
-export type FawnMove =
-  | "stand"
-  | "walk"
-  | "hum"
-  | "headbutt"
-  | "bump"
-  | "sit"
-  | "hush"
-  | "scoot"
-  | "peek"
-  | "offer";
-export const FAWN_MOVES: readonly FawnMove[] = [
+export const FAWN_MOVES = [
   "stand",
   "walk",
   "hum",
+  "rest",
+  "sleep",
+  "hide",
+  "peek",
+  "sniff",
+  "skitter",
   "headbutt",
   "bump",
-  "sit",
-  "hush",
-  "scoot",
-  "peek",
-  "offer",
-];
+] as const;
+export type FawnMove = (typeof FAWN_MOVES)[number];
 
 /** The expression each move wears unless it is given one. */
 export const MOVE_FACE: Record<FawnMove, Expression> = {
   stand: "calm",
   walk: "calm",
   hum: "humming",
+  rest: "calm",
+  sleep: "blink",
+  hide: "scared",
+  peek: "curious",
+  sniff: "curious",
+  skitter: "scared",
   headbutt: "determined",
   bump: "happy",
-  sit: "calm",
-  hush: "scared",
-  scoot: "scared",
-  peek: "curious",
-  offer: "curious",
 };
 
 /** How long a headbutt takes, crouch to recovery (seconds). */
@@ -74,6 +69,8 @@ export interface FawnPoseInput {
   t: number;
   /** The scene's clock in seconds (breathing, blinking). */
   time: number;
+  /** How far it has walked, art units; its own pace where nobody says. */
+  walked?: number;
   expression?: Expression;
   /** It presses its eyes shut, whatever the rest of its face does. */
   eyesShut?: boolean;
@@ -83,49 +80,43 @@ export interface FawnPoseInput {
   seed?: number;
 }
 
-type Pt = [number, number];
-/** A leg in a pose. */
-export type LegPose =
-  /** Its hoof stays on the ground, moved by (dx, -lift). */
-  | { kind: "plant"; dx: number; lift: number }
-  /** Turned about its top by `rot` (radians) and stretched by `sy`. */
-  | { kind: "turn"; rot: number; sy: number }
-  /**
-   * Folded under the haunch (side view): its folded piece, upright, its
-   * hoof flat on the ground wherever the body sits.
-   */
-  | { kind: "fold" }
-  /**
-   * Raised, its hoof reaching the mouth (moved by `by`); drawn in front of
-   * the head with its round shoulder.
-   */
-  | { kind: "reach"; by: Pt }
-  /** Out of sight (a raised leg behind the head, from behind). */
-  | { kind: "hidden" };
-
 /** A pose: every joint's move at one moment. Angles in radians. */
 export interface Pose {
   /** The face's parts, and the eyes on their own (a blink swaps only them). */
   expression: Expression;
   eyes: Expression;
-  /** The whole creature, turning about the ground under its middle. */
-  root: { dx: number; dy: number; rot: number };
-  /** The body, turning about its seat, and its breath (sx, sy). */
-  body: { dx: number; dy: number; rot: number; sx: number; sy: number };
-  /** The head and all on it, about the top of the neck. */
-  head: { dx: number; dy: number; rot: number };
+  /** The whole creature off the ground (a hop), and forward. */
+  root: { f: number; h: number };
   /**
-   * The neck reaching out (side view), 0 to 1: it fills out as it goes, and
-   * the ruff sits round its middle instead of under the head.
+   * The body: forward, up, its nose up (`pitch`), over to a side of the
+   * picture (`side`, `roll`: front and back views), and its breath (sx, sy).
    */
-  reach: number;
+  body: {
+    f: number;
+    h: number;
+    pitch: number;
+    side: number;
+    roll: number;
+    sx: number;
+    sy: number;
+  };
+  /** The neck turned forward and down (+) or back, and drawn out (1: not). */
+  neck: { turn: number; long: number };
+  /** Its throat swelling with a note, 0 to 1. */
+  throat: { full: number };
+  /** The head on the neck: its own turn (side view: + its nose up; else + to
+   *  the picture's right), and a move in the picture. */
+  head: { dx: number; dy: number; rot: number };
+  /** Its ears over the expression's: lifted (+) or eased down (−). */
+  ears: { left: number; right: number };
   /** The fork's own bob on the head, and the tail's swing. */
   fork: number;
   tail: number;
-  legs: Record<string, LegPose>;
+  legs: Record<LegName, LegPose>;
 }
 
 const deg = (d: number) => (d * Math.PI) / 180;
+const TAU = 2 * Math.PI;
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => {
   const x = clamp01(v);
@@ -140,7 +131,7 @@ const hash = (k: number) => {
 /** One breath, 0 (out) to 1 (in): a newborn breathes a little faster. */
 export function breath(stage: Stage, time: number) {
   const period = stage === "newborn" ? 2.1 : 2.5;
-  return (1 - Math.cos((2 * Math.PI * time) / period)) / 2;
+  return (1 - Math.cos((TAU * time) / period)) / 2;
 }
 
 /** How long a blink shuts the eyes (seconds). */
@@ -156,51 +147,35 @@ export function blinking(time: number, seed = 0) {
   return time >= at && time < at + BLINK_SECONDS;
 }
 
-/** The legs as they stand, every hoof on the ground. */
-function planted(view: View): Record<string, LegPose> {
-  const parts =
-    view === "left"
-      ? ["legFarHind", "legFarFore", "legNearFore", "legNearHind"]
-      : ["legHindL", "legHindR", "legForeL", "legForeR"];
-  return Object.fromEntries(
-    parts.map((p) => [p, { kind: "plant", dx: 0, lift: 0 } as LegPose]),
-  );
-}
-
 /** A pose at rest: standing, every joint as drawn. */
-function rest(expression: Expression, view: View): Pose {
+function standing(expression: Expression): Pose {
   return {
     expression,
     eyes: expression,
-    root: { dx: 0, dy: 0, rot: 0 },
-    body: { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1 },
+    root: { f: 0, h: 0 },
+    body: { f: 0, h: 0, pitch: 0, side: 0, roll: 0, sx: 1, sy: 1 },
+    neck: { turn: 0, long: 1 },
+    throat: { full: 0 },
     head: { dx: 0, dy: 0, rot: 0 },
-    reach: 0,
+    ears: { left: 0, right: 0 },
     fork: 0,
     tail: 0,
-    legs: planted(view),
+    // The far pair a little off the near one: four legs to see, never two.
+    legs: {
+      hindL: { ...STANDS },
+      hindR: { ...STANDS, f: 7 },
+      foreL: { ...STANDS },
+      foreR: { ...STANDS, f: -6 },
+    },
   };
 }
 
 /** The pose at a moment. */
 export function fawnPose(input: FawnPoseInput): Pose {
-  const { move, stage, view, t, time, reduced } = input;
+  const { move, stage, time, reduced } = input;
   const expression = input.expression ?? MOVE_FACE[move];
-  const pose = rest(expression, view);
-  if (move === "walk") walk(pose, stage, view, t);
-  else if (move === "sit" || move === "hum") sit(pose, stage, view);
-  if (move === "hum") hum(pose, view, t, reduced);
-  if (move === "headbutt") headbutt(pose, view, t);
-  if (move === "bump") bump(pose, view);
-  if (move === "hush" || move === "scoot" || move === "peek") {
-    sit(pose, stage, view);
-    hush(pose, view, move === "peek");
-    if (move === "scoot" && !reduced) scoot(pose, view, t);
-  }
-  if (move === "offer") {
-    sit(pose, stage, view);
-    offer(pose, view);
-  }
+  const pose = standing(expression);
+  MOVES[move](pose, input);
   if (!reduced) {
     const b = breath(stage, time);
     pose.body.sx *= 1 + 0.008 * b;
@@ -213,208 +188,165 @@ export function fawnPose(input: FawnPoseInput): Pose {
   return pose;
 }
 
-/** The diagonal pairs: the first steps while the second plants. */
-const PAIRS: Record<View, [string[], string[]]> = {
-  down: [
-    ["legForeL", "legHindR"],
-    ["legForeR", "legHindL"],
-  ],
-  left: [
-    ["legNearFore", "legFarHind"],
-    ["legFarFore", "legNearHind"],
-  ],
-  up: [
-    ["legForeL", "legHindR"],
-    ["legForeR", "legHindL"],
-  ],
+type Move = (pose: Pose, input: FawnPoseInput) => void;
+const MOVES: Record<FawnMove, Move> = {
+  stand(pose, { stage, time, reduced }) {
+    if (reduced) return;
+    // A newborn on its legs: they tremble, and it finds its balance.
+    const shaky = BODY_PLANS[stage].wobbly;
+    pose.body.side += 0.5 * shaky * Math.sin(TAU * 0.55 * time);
+    pose.body.roll += deg(0.7) * shaky * Math.sin(TAU * 0.55 * time);
+    pose.ears.right += earFlick(time);
+  },
+  walk,
+  hum,
+  rest(pose, { stage, time, reduced }) {
+    lie(pose, stage);
+    if (!reduced) pose.ears.left += earFlick(time + 1.3);
+  },
+  sleep(pose, { stage }) {
+    lie(pose, stage);
+    chinDown(pose, 0.62);
+    pose.ears.left -= deg(14);
+    pose.ears.right -= deg(14);
+  },
+  hide(pose, { stage }) {
+    lie(pose, stage);
+    chinDown(pose, 1);
+    pose.tail -= deg(20);
+  },
+  peek(pose, { stage }) {
+    lie(pose, stage);
+    pose.neck.turn += deg(30);
+    pose.neck.long = 0.86;
+    pose.ears.right += deg(26);
+  },
+  sniff(pose) {
+    pose.neck.turn += deg(44);
+    pose.head.rot += deg(6);
+    pose.body.f += 2;
+    pose.body.pitch -= deg(3);
+    pose.legs.foreL = { f: 3, h: 7, out: 0, toe: deg(50) };
+    pose.tail += deg(8);
+  },
+  skitter(pose, { t, reduced }) {
+    if (reduced) return;
+    const u = (t % HOP.seconds) / HOP.seconds;
+    const up = Math.sin(Math.PI * u);
+    pose.root.h += HOP.height * up;
+    pose.body.sy *= 0.97 + 0.05 * up;
+    pose.body.pitch += deg(5 * up);
+    pose.fork += deg(5 * Math.cos(TAU * u));
+    pose.tail += deg(14 * up);
+    for (const leg of LEG_NAMES) {
+      pose.legs[leg].h += 2.5 * up;
+      pose.legs[leg].toe += deg(30 * up);
+    }
+  },
+  headbutt,
+  bump(pose) {
+    leanIn(pose, 1);
+    pose.fork += deg(BUMP.buds);
+  },
 };
 
-function walk(pose: Pose, stage: Stage, view: View, t: number) {
-  const { wob } = STAGES[stage];
-  const period = stage === "newborn" ? 0.64 : 0.5;
-  const p = (2 * Math.PI * t) / period;
-  const s = Math.sin(p),
-    c = Math.cos(p);
-  const [a, b] = PAIRS[view];
-  for (const [group, sign] of [
-    [a, 1],
-    [b, -1],
-  ] as const)
-    for (const leg of group) {
-      // Lifted while it swings forward.
-      const up = Math.max(0, sign * c);
-      if (view === "left")
-        pose.legs[leg] = { kind: "plant", dx: -sign * 4 * s, lift: 2.6 * up };
-      else {
-        // The newborn's knees dip in on each step.
-        const inward = leg.endsWith("L") ? 1 : -1;
-        const dip = leg.startsWith("legFore") ? inward * wob * 0.9 * up : 0;
-        pose.legs[leg] = { kind: "plant", dx: dip, lift: 2.2 * up };
-      }
-    }
-  const bob = (1 - Math.cos(2 * p)) / 2;
-  pose.body.dy -= 0.9 * bob;
-  if (view === "left") {
-    pose.root.rot += deg(0.8 * wob * s);
-    pose.head.rot += deg(2 * Math.sin(2 * p - 0.6));
-  } else {
-    // The sway: 2–3° for the newborn, a little for the steady trot.
-    pose.root.rot += deg(2.6 * s * (0.25 + 0.75 * wob));
-    pose.head.rot -= deg(1.2 * s);
-  }
-  pose.head.dy -= 0.5 * bob;
-  pose.fork += deg(4 * Math.sin(2 * p - 1.2));
-  pose.tail += deg(14 * s);
-}
-
-function sit(pose: Pose, stage: Stage, view: View) {
-  const { wob } = STAGES[stage];
-  if (view === "left") {
-    // The rump down on the ground and the chest up, about the hip; the
-    // hind legs folded under the haunch, hooves flat on the ground; the
-    // forelegs straight; the head upright.
-    pose.body.rot += deg(14);
-    pose.body.dy += 10;
-    pose.legs.legNearHind = { kind: "fold" };
-    pose.legs.legFarHind = { kind: "fold" };
-    pose.head.rot -= deg(12);
-    pose.tail -= deg(28);
-    return;
-  }
-  // From behind it sits a little higher, so its folded legs show.
-  pose.body.dy += view === "down" ? 7 : 5;
-  pose.body.sx *= 1.03;
-  pose.body.sy *= 0.97;
-  // The folded hind legs show as hooves set out at the sides, on the
-  // ground: a little forward (toward us) from the front, under the rump
-  // from behind.
-  for (const [leg, s] of [
-    ["legHindL", -1],
-    ["legHindR", 1],
-  ] as const)
-    pose.legs[leg] = {
-      kind: "plant",
-      // Behind, only the steady stance splays a little: the newborn's
-      // hooves already stand apart, and further would tip them.
-      dx: s * (view === "down" ? 6 : 3 * (1 - wob)),
-      lift: view === "down" ? -4 : 0,
-    };
-  if (view === "up") pose.tail -= deg(12);
-}
-
-function hum(pose: Pose, view: View, t: number, reduced?: boolean) {
-  // Its body rises and falls with the hum; the head sways with it.
-  const beat = reduced ? 0 : (1 - Math.cos((2 * Math.PI * t) / 0.8)) / 2;
-  pose.body.dy -= 0.7 * beat;
-  pose.head.rot += reduced ? 0 : deg(2 * Math.sin((2 * Math.PI * t) / 1.6));
-  if (view === "down") {
-    // Crossed in front of the mouth.
-    pose.legs.legForeL = { kind: "reach", by: [4, 1] };
-    pose.legs.legForeR = { kind: "reach", by: [-4, 3] };
-  } else if (view === "left") {
-    // The head bows and draws in to meet them.
-    pose.head.rot -= deg(16);
-    pose.head.dx += 10;
-    pose.head.dy += 6;
-    pose.legs.legNearFore = { kind: "reach", by: [3, 4] };
-    pose.legs.legFarFore = { kind: "reach", by: [7, 1] };
-  } else {
-    // From behind, the raised forelegs are in front of its face.
-    pose.legs.legForeL = { kind: "hidden" };
-    pose.legs.legForeR = { kind: "hidden" };
-  }
-}
-
-/** Both hooves over its mouth, small; `peeks`: one of them comes down. */
-function hush(pose: Pose, view: View, peeks: boolean) {
-  const straight = { ...pose.legs };
-  hum(pose, view, 0, true);
-  if (peeks) {
-    const down = view === "left" ? "legNearFore" : "legForeL";
-    pose.legs[down] = straight[down];
-  } else pose.head.dy += 2.5;
-  // In profile its muzzle draws in to them: hooves on the mouth, not the chin.
-  if (view === "left") {
-    pose.head.dx += 7;
-    pose.head.dy += 2;
-    for (const leg of ["legNearFore", "legFarFore"]) {
-      const l = pose.legs[leg];
-      if (l?.kind === "reach") l.by = [l.by[0] - 3, l.by[1] - 3];
-    }
-  }
-}
-
-/** Where its hooves are as it holds one out in profile, from its mouth. */
-const OFFER = { out: [-12, 31], kept: [4, 0] } as const;
-/** One hoof still at its mouth, the other held out, low, to a friend. */
-function offer(pose: Pose, view: View) {
-  hush(pose, view, true);
-  if (view !== "left") return;
-  pose.legs.legFarFore = { kind: "reach", by: [...OFFER.kept] };
-  pose.legs.legNearFore = { kind: "reach", by: [...OFFER.out] };
-}
-
-/** One hop back on its haunches (s), and how high (art units). */
+/** One hop back (s), and how high (art units). */
 export const HOP = { seconds: SHY_START.hop.seconds, height: 9 };
-/** Backing off in short hops: hooves at its mouth, it has no others free. */
-function scoot(pose: Pose, view: View, t: number) {
-  const u = (t % HOP.seconds) / HOP.seconds;
-  const up = Math.sin(Math.PI * u);
-  pose.root.dy -= HOP.height * up;
-  pose.body.sy *= 0.96 + 0.07 * up;
-  pose.fork += deg(5 * Math.cos(2 * Math.PI * u));
-  pose.tail += deg(12 * up);
-  if (view === "left") pose.root.rot += deg(4 * up);
+
+/** An ear turned to a sound, now and then (radians). */
+function earFlick(time: number) {
+  const u = (time % 3.7) / 0.34;
+  return u < 1 ? deg(13) * Math.sin(Math.PI * u) : 0;
+}
+
+function walk(pose: Pose, { stage, view, t, walked }: FawnPoseInput) {
+  const gait = GAITS[stage];
+  const rounds = (walked ?? t * gait.speed) / gait.stride;
+  for (const leg of LEG_NAMES) pose.legs[leg] = hoofAt(gait, leg, rounds);
+  const b = bodyAt(gait, rounds);
+  pose.body.h -= b.drop;
+  pose.body.pitch += b.pitch;
+  pose.body.roll += b.roll;
+  pose.body.side += b.side;
+  pose.neck.turn += b.nod;
+  pose.head.rot += view === "left" ? -b.nod * 0.7 : -b.roll * 0.6;
+  pose.fork += b.nod * 1.6;
+  pose.tail += deg(13) * b.swing;
+}
+
+/** Head up, eyes shut, singing through its throat. */
+function hum(pose: Pose, { view, t, reduced }: FawnPoseInput) {
+  const beat = reduced ? 0.5 : (1 - Math.cos((TAU * t) / 0.8)) / 2;
+  const sway = reduced ? 0 : Math.sin((TAU * t) / 1.6);
+  pose.neck.turn -= deg(7);
+  pose.throat.full = beat;
+  pose.body.h += 0.6 * beat;
+  pose.body.pitch += deg(2);
+  if (view === "left") pose.head.rot += deg(15 + 2.5 * sway);
+  else {
+    pose.head.dy -= 2.5;
+    pose.head.rot += deg(2.5 * sway);
+  }
+  for (const side of ["left", "right"] as const)
+    pose.ears[side] -= deg(9 - 4 * beat);
+  pose.fork += deg(2.5) * sway;
+  pose.tail += deg(5) * sway;
+}
+
+/** How far down it lies: its haunch and its chest on the ground. */
+const LIES_AT = 22.5;
+/** Down on the ground, its legs folded under it. */
+function lie(pose: Pose, stage: Stage) {
+  const { fore } = BODY_PLANS[stage];
+  // A longer leg stands it higher, and it lies down as low.
+  const down = LIES_AT + (fore.top.h - BODY_PLANS.newborn.fore.top.h);
+  pose.body.h -= down;
+  pose.body.sx *= 1.03;
+  // The knees forward on the ground, the hooves back under the chest; the
+  // hocks back, the hind hooves forward under the belly.
+  pose.legs.foreL = { f: -1, h: -1, out: 0, toe: deg(85) };
+  pose.legs.foreR = { f: 3, h: -1, out: 0, toe: deg(85) };
+  pose.legs.hindL = { f: 5.5, h: -1.2, out: 3, toe: -deg(50) };
+  pose.legs.hindR = { f: 9, h: -0.6, out: 3, toe: -deg(50) };
+  pose.tail -= deg(24);
+}
+
+/** Its chin on the ground before it, its neck drawn out by `long`. */
+function chinDown(pose: Pose, long: number) {
+  pose.neck.turn += deg(84);
+  pose.neck.long = long;
+  pose.head.rot -= deg(2);
 }
 
 /**
- * The bump, seen from the side: its head laid on a friend. The head bows
- * and tucks its chin, so the brow leads and the muzzle points down at the
+ * The bump, seen from the side: its head laid on a friend. The neck reaches
+ * out and the head bows, so the brow leads and the muzzle points down at the
  * other's feet; the buds turn back up, past the brow. All four hooves stay
- * on the ground, the forelegs a little ahead: it leans, it doesn't push.
+ * on the ground: it leans, it doesn't push.
  */
-const BUMP = {
-  head: { turn: 34, out: 21, down: 16 },
-  chest: 6,
-  buds: 42,
-  forelegs: 4,
-} as const;
-function bump(pose: Pose, view: View) {
-  if (view !== "left") {
-    pose.head.dy += 9;
-    return;
-  }
-  pose.body.rot -= deg(BUMP.chest);
-  pose.head.rot -= deg(BUMP.head.turn);
-  pose.head.dx -= BUMP.head.out;
-  pose.head.dy += BUMP.head.down;
-  pose.reach = 1;
-  pose.fork += deg(BUMP.buds);
-  for (const leg of ["legNearFore", "legFarFore"])
-    pose.legs[leg] = { kind: "plant", dx: -BUMP.forelegs, lift: 0 };
+const BUMP = { neck: 42, bow: 36, lean: 4, buds: 42 } as const;
+function leanIn(pose: Pose, k: number) {
+  pose.neck.turn += deg(BUMP.neck) * k;
+  pose.head.rot -= deg(BUMP.bow) * k;
+  pose.body.f += BUMP.lean * k;
+  pose.body.pitch -= deg(3) * k;
 }
 
-function headbutt(pose: Pose, view: View, t: number) {
+function headbutt(pose: Pose, { t }: FawnPoseInput) {
   const u = t / HEADBUTT_SECONDS;
   const back = smooth((u - 0.72) / 0.28);
   const crouch = smooth(u / 0.4) * (1 - back);
   const lunge = smooth((u - 0.4) / 0.2) * (1 - back);
   // The squash on contact, in and out.
   const hit = Math.max(0, 1 - Math.abs(u - 0.64) / 0.08);
-  pose.body.dy += 3 * crouch;
-  pose.body.sx *= 1 + 0.06 * hit;
-  pose.body.sy *= 1 - 0.06 * hit;
-  if (view === "left") {
-    // Forward is to the left: the head down, leading with the fork.
-    pose.root.dx -= 12 * lunge;
-    pose.head.rot -= deg(10 * crouch + 8 * lunge);
-    pose.head.dx -= 2 * lunge + 1.5 * hit;
-    for (const leg of ["legNearHind", "legFarHind"])
-      // The hind legs push off: they stay behind as it lunges.
-      pose.legs[leg] = { kind: "plant", dx: 12 * lunge, lift: 0 };
-  } else {
-    const toward = view === "down" ? 1 : -1;
-    pose.root.dy += toward * 5 * lunge;
-    pose.head.dy += 3 * crouch + 2 * lunge + 1.5 * hit;
-  }
+  pose.body.h -= 4 * crouch;
+  pose.body.sx *= 1 + 0.05 * hit;
+  pose.body.sy *= 1 - 0.05 * hit;
+  // It draws back on its haunches, then goes in over its forelegs.
+  pose.body.f += 9 * lunge - 4 * crouch * (1 - lunge);
+  pose.neck.turn += deg(16 * crouch + 26 * lunge);
+  pose.head.rot -= deg(12 * crouch + 20 * lunge);
+  pose.ears.left -= deg(14 * crouch);
+  pose.ears.right -= deg(14 * crouch);
+  for (const leg of ["foreL", "foreR"] as const) pose.legs[leg].f += 9 * lunge;
 }

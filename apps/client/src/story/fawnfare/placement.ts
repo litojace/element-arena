@@ -1,12 +1,15 @@
 // Where each of Fawnfare's pieces goes for a pose: a pure function, so the
-// rig only copies its numbers onto images. Every piece is drawn in the
-// 200-unit art box and placed by its pivot (the joint it turns about):
-// at rest, each piece sits exactly where the approved drawing has it.
+// rig only copies its numbers onto images. Every part is drawn in the
+// 200-unit art box where it is at rest and placed by its pivot (the joint it
+// turns about); a leg's bones are laid from joint to joint.
 import type { Stage, View } from "./anatomy";
+import { seen, type Sagittal } from "./body-plan";
 import { FACES } from "./face";
 import { joints, jointOf, type Joints } from "./joints";
-import { folded, raised, stageArt } from "./pieces";
-import type { LegPose, Pose } from "./poses";
+import { isFar, isFore, LEG_NAMES, legJoints, legPart } from "./legs";
+import { boneLength, type Bone } from "./limb-art";
+import { boneFrame, hoofFrame, stageArt } from "./pieces";
+import type { Pose } from "./poses";
 
 type Pt = [number, number];
 
@@ -39,38 +42,82 @@ const turn = (p: Pt, about: Pt, a: number): Pt => {
   return [about[0] + dx * c - dy * s, about[1] + dx * s + dy * c];
 };
 const add = (p: Pt, d: Pt): Pt => [p[0] + d[0], p[1] + d[1]];
-const angle = (v: Pt) => Math.atan2(v[1], v[0]);
-const sub = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]];
 const between = (a: Pt, b: Pt, k: number): Pt => [
   a[0] + (b[0] - a[0]) * k,
   a[1] + (b[1] - a[1]) * k,
 ];
-const length = (v: Pt) => Math.hypot(v[0], v[1]) || 1;
+const RAD = Math.PI / 180;
 
 /** Its brow, this far from the root of the buds to the mouth. */
 const BROW = 0.4;
-/**
- * A neck reaching all the way out: this much thicker; the ruff this far up
- * it, over its middle by this much (art units) and as much wider.
- */
-const NECK = { thicker: 1.2, ruff: { along: 0.92, over: 5, wider: 1.25 } };
-/** How far a raised leg may stretch or shrink to reach. */
-const REACH: [number, number] = [0.8, 1.2];
+/** How much wider its throat swells with a note. */
+const SWELLS = 0.09;
+/** Its chest this near the ground (art units): its knees lie before it. */
+const KNEES_BEFORE = 18;
+
+/** A pose's body and neck as moves of the skeleton, seen from the side. */
+function carriers(j: Joints, { root, body, neck }: Pose) {
+  const { body: middle, neckRoot, head } = j.inside;
+  const c = Math.cos(body.pitch),
+    s = Math.sin(body.pitch);
+  const withBody = ({ f, h }: Sagittal): Sagittal => {
+    const df = f - middle.f,
+      dh = h - middle.h;
+    return {
+      f: middle.f + df * c - dh * s + body.f + root.f,
+      h: middle.h + df * s + dh * c + body.h + root.h,
+    };
+  };
+  // The top of the neck, from its root: forward and down is a turn of `turn`.
+  const nf = (head.f - neckRoot.f) * neck.long,
+    nh = (head.h - neckRoot.h) * neck.long;
+  const nc = Math.cos(neck.turn),
+    ns = Math.sin(neck.turn);
+  const from = withBody(neckRoot);
+  const a = body.pitch;
+  const tf = nf * nc + nh * ns,
+    th = nh * nc - nf * ns;
+  const top = {
+    f: from.f + tf * Math.cos(a) - th * Math.sin(a),
+    h: from.h + tf * Math.sin(a) + th * Math.cos(a),
+  };
+  return { withBody, headBy: { f: top.f - head.f, h: top.h - head.h } };
+}
 
 /** Each piece of a view placed for a pose, back to front, and its anchors. */
 export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
   const view = drawnView(facing);
+  const side = view === "left";
   const art = stageArt(stage);
   const j = joints(stage, view);
-  const { root, body, head } = pose;
+  const { body, head } = pose;
+  const { withBody, headBy } = carriers(j, pose);
+  /** A move of the skeleton in this view's picture. */
+  const shown = (d: Sagittal): Pt => {
+    const at = seen(view, { ...d, s: 0 }, j.plan),
+      zero = seen(view, { f: 0, h: 0, s: 0 }, j.plan);
+    return [at[0] - zero[0], at[1] - zero[1]];
+  };
+  const middle = withBody(j.inside.body);
+  const bodyBy = add(
+    shown({ f: middle.f - j.inside.body.f, h: middle.h - j.inside.body.h }),
+    [side ? 0 : body.side, 0],
+  );
+  const bodyRot = side ? body.pitch : body.roll;
+  const B = (p: Pt) => add(turn(p, j.body, bodyRot), bodyBy);
   // The face's own tilt turns the head in the front view (face.ts).
   const headRot =
     head.rot +
-    (view === "down" ? (FACES[pose.expression].tilt * Math.PI) / 180 : 0);
-  const B = (p: Pt) => add(turn(p, j.seat, body.rot), [body.dx, body.dy]);
-  const H = (p: Pt) => B(add(turn(p, j.head, headRot), [head.dx, head.dy]));
+    (side ? body.pitch : body.roll) +
+    (view === "down" ? FACES[pose.expression].tilt * RAD : 0);
+  const headAt = add(add(j.head, shown(headBy)), [
+    head.dx + (side ? 0 : body.side * 1.3),
+    head.dy,
+  ]);
+  const H = (p: Pt) =>
+    add(turn(p, j.head, headRot), [headAt[0] - j.head[0], headAt[1] - j.head[1]]);
+
   const placements: Placement[] = [];
-  const raisedLast: Placement[] = [];
   const put = (
     part: string,
     pivot: Pt,
@@ -83,126 +130,142 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
       part,
       part === "eyes" ? pose.eyes : pose.expression,
     ),
-    list = placements,
   ) => {
     if (frame)
-      list.push({ part, frame, pivot, x: at[0], y: at[1], rot, sx, sy });
+      placements.push({ part, frame, pivot, x: at[0], y: at[1], rot, sx, sy });
   };
-  // The neck, from its root in the body to the head, wherever that has gone.
-  const neckFrom = B(j.neckRoot),
-    neckNow = sub(H(j.head), neckFrom),
-    neckWas = sub(j.head, j.neckRoot);
-  const neckTurn = angle(neckNow) - angle(neckWas);
-  for (const part of art.order[view]) {
+
+  /** A bone's piece laid from one joint to the next. */
+  const bone = (part: string, which: Bone, a: Pt, b: Pt, far?: boolean) => {
+    const dx = b[0] - a[0],
+      dy = b[1] - a[1];
+    const long = Math.hypot(dx, dy) / boneLength(j.plan, which);
+    put(
+      `${part}-${which}${far === undefined ? "-edge" : ""}`,
+      [0, 0],
+      a,
+      Math.atan2(dy, dx) - Math.PI / 2,
+      1,
+      long,
+      boneFrame(stage, which, far),
+    );
+  };
+  const leg = (part: string) => {
+    const name = LEG_NAMES.find((l) => legPart(l) === part);
+    if (!name) throw Error(`fawnfare placement: no leg "${part}"`);
+    const asked = pose.legs[name];
+    const at = legJoints(
+      j.plan,
+      name,
+      view,
+      { ...asked, f: asked.f + pose.root.f, h: asked.h + pose.root.h },
+      withBody,
+    );
+    const [top, joint, fetlock] = [at.top, at.joint, at.fetlock].map((p) =>
+      seen(view, p, j.plan),
+    );
+    // Its tops go with the body as it sways; its hooves stay.
+    if (!side) {
+      top[0] += body.side;
+      joint[0] += body.side * 0.5;
+    }
+    const far = isFar(name, view);
+    const [upper, cannon]: [Bone, Bone] = isFore(name)
+      ? ["foreUpper", "foreCannon"]
+      : ["hindUpper", "hindCannon"];
+    bone(part, cannon, joint, fetlock);
+    bone(part, upper, top, joint);
+    put(
+      `${part}-hoof`,
+      [0, 0],
+      fetlock,
+      side ? -pose.legs[name].toe : 0,
+      1,
+      // From in front a tipped hoof shows less of itself.
+      side ? 1 : Math.max(0.55, Math.cos(pose.legs[name].toe * 0.8)),
+      hoofFrame(stage, view),
+    );
+    bone(part, cannon, joint, fetlock, far);
+    bone(part, upper, top, joint, far);
+  };
+
+  const neckFrom = B(j.neckRoot);
+  const neckWas = Math.atan2(
+      j.head[1] - j.neckRoot[1],
+      j.head[0] - j.neckRoot[0],
+    ),
+    neckNow = Math.atan2(headAt[1] - neckFrom[1], headAt[0] - neckFrom[0]);
+  const neckRot = neckNow - neckWas;
+  const neckLong =
+    Math.hypot(headAt[0] - neckFrom[0], headAt[1] - neckFrom[1]) /
+    (Math.hypot(j.head[0] - j.neckRoot[0], j.head[1] - j.neckRoot[1]) || 1);
+
+  // Lying down, its knees are before its chest: nearer you, seen from in front.
+  const kneesBefore =
+    view === "down" && withBody(j.plan.fore.top).h < KNEES_BEFORE;
+  const order = laidOrder(art.order[view], view, pose);
+  const forelegs = order.filter((p) => p.startsWith("legFore"));
+  for (const part of order) {
     switch (jointOf(part)) {
       case "ground":
-        put(part, j.ground, add(j.ground, [root.dx, root.dy]), 0);
+        put(part, j.ground, add(j.ground, shown({ f: pose.root.f, h: 0 })), 0);
         break;
       case "body":
-        put(part, j.body, B(j.body), body.rot, body.sx, body.sy);
+        put(part, j.body, B(j.body), bodyRot, body.sx, body.sy);
+        if (kneesBefore) forelegs.forEach(leg);
         break;
       case "head":
-        put(part, j.head, H(j.head), body.rot + headRot);
+        put(part, j.head, H(j.head), headRot);
         break;
+      case "ear": {
+        const { ears, earSplit = 0 } = FACES[pose.expression];
+        // On your left from in front it is its right ear; from behind, its left.
+        const left = part === "earNear" || part === (view === "up" ? "earL" : "earR");
+        const onLeft = part === "earL";
+        const lift =
+          (ears + (left ? 0 : earSplit)) * RAD +
+          (left ? pose.ears.left : pose.ears.right);
+        put(part, j.ears[part], H(j.ears[part]), headRot + (onLeft ? lift : -lift));
+        break;
+      }
       case "fork":
-        put(part, j.fork, H(j.fork), body.rot + headRot + pose.fork);
+        put(part, j.fork, H(j.fork), headRot + pose.fork);
         break;
-      case "ruff": {
-        // Between the body and the head: it follows the head half way, or
-        // sits round a neck that reaches out.
-        const under = B(add(j.head, [head.dx * 0.8, head.dy * 0.8]));
-        const up = length(neckNow);
-        const round = add(between(neckFrom, H(j.head), NECK.ruff.along), [
-          (-neckNow[1] / up) * NECK.ruff.over,
-          (neckNow[0] / up) * NECK.ruff.over,
-        ]);
-        const rot = body.rot + headRot * 0.5;
-        const wide = 1 + (NECK.ruff.wider - 1) * pose.reach;
+      case "ruff":
+        // Round the top of the neck, half turned with the head.
         put(
           part,
           j.head,
-          between(under, round, pose.reach),
-          rot + (neckTurn - rot) * pose.reach,
-          wide,
-          wide,
+          between(headAt, side ? neckFrom : headAt, side ? 0.06 : 0),
+          side ? neckRot * 0.85 + headRot * 0.15 : headRot * 0.5,
         );
         break;
-      }
       case "tail":
-        put(part, j.tail, B(j.tail), body.rot + pose.tail);
+        put(part, j.tail, B(j.tail), bodyRot + pose.tail);
         break;
-      case "neck": {
-        const long = length(neckNow) / length(neckWas);
-        // (Its drawing leans: about square, so one scale fits both ways.)
-        const thick = 1 + (NECK.thicker - 1) * pose.reach;
-        put(part, j.neckRoot, neckFrom, neckTurn, long * thick, long * thick);
+      case "neck":
+        put(
+          part,
+          j.neckRoot,
+          neckFrom,
+          neckRot,
+          1 + SWELLS * pose.throat.full,
+          neckLong,
+        );
         break;
-      }
-      case "leg": {
-        const legPose: LegPose = pose.legs[part] ?? {
-          kind: "plant",
-          dx: 0,
-          lift: 0,
-        };
-        placeLeg(part, legPose);
+      case "leg":
+        if (!(kneesBefore && forelegs.includes(part))) leg(part);
         break;
-      }
     }
   }
-  function placeLeg(part: string, l: LegPose) {
-    const spec = j.legs[part];
-    const top = B(spec.top);
-    const hoof: Pt = [spec.hoofX, spec.hoofY];
-    const was = sub(hoof, spec.top);
-    if (l.kind === "hidden") return;
-    if (l.kind === "fold") {
-      // Upright whatever the body's lean, stretched so the hoof rests on
-      // the ground: its top stays under the thigh.
-      const sy = (spec.hoofY - top[1]) / (spec.hoofY - spec.top[1]);
-      put(
-        part,
-        spec.top,
-        top,
-        0,
-        1,
-        sy,
-        art.frameOf(view, folded(part), pose.expression),
-      );
-      return;
-    }
-    if (l.kind === "turn") {
-      put(part, spec.top, top, body.rot + l.rot, 1, l.sy);
-      return;
-    }
-    const target =
-      l.kind === "plant" ? add(hoof, [l.dx, -l.lift]) : add(H(j.mouth), l.by);
-    const now = sub(target, top);
-    let s = length(now) / length(was);
-    if (l.kind === "reach") s = Math.min(REACH[1], Math.max(REACH[0], s));
-    const rot = angle(now) - angle(was);
-    if (l.kind === "plant") put(part, spec.top, top, rot, 1, s);
-    else
-      put(
-        part,
-        spec.top,
-        top,
-        rot,
-        1,
-        s,
-        art.frameOf(view, raised(part), pose.expression),
-        raisedLast,
-      );
-  }
-  // Raised legs are in front of everything, the far one first.
   const mirror = facing === "right";
-  const all = [...placements, ...raisedLast];
   const anchor = (p: Pt) => {
-    const a = rooted({ ...ANCHOR, x: p[0], y: p[1] }, j, root, mirror);
+    const a = fromGround({ ...ANCHOR, x: p[0], y: p[1] }, j, mirror);
     return { x: a.x, y: a.y };
   };
   const tip = turn(j.forkTip, j.fork, pose.fork);
   return {
-    pieces: all.map((p) => rooted(p, j, root, mirror)),
+    pieces: placements.map((p) => fromGround(p, j, mirror)),
     /** Where its rings and notes start, its head, its mouth and the brow it bumps with. */
     anchors: {
       forkTip: anchor(H(tip)),
@@ -212,6 +275,16 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
     },
   };
 }
+/** Its neck turned this far forward, its head is down before its body. */
+const HEAD_DOWN = 50 * RAD;
+/** From behind, a ruff round a neck that is down before it is beyond the body. */
+function laidOrder(order: readonly string[], view: View, { neck }: Pose) {
+  if (view !== "up" || neck.turn < HEAD_DOWN) return order;
+  const rest = order.filter((part) => part !== "coat");
+  rest.splice(rest.indexOf("body"), 0, "coat");
+  return rest;
+}
+
 const ANCHOR: Placement = {
   part: "anchor",
   frame: "",
@@ -223,22 +296,11 @@ const ANCHOR: Placement = {
   sy: 1,
 };
 
-/** The whole creature's move, and the mirror for the right view. */
-function rooted(
-  p: Placement,
-  j: Joints,
-  root: Pose["root"],
-  mirror: boolean,
-): Placement {
-  // The shadow stays flat on the ground (its move is in its place already).
-  const at: Pt =
-    p.part === "shadow"
-      ? [p.x, p.y]
-      : add(turn([p.x, p.y], j.ground, root.rot), [root.dx, root.dy]);
-  const x = at[0] - j.ground[0],
-    y = at[1] - j.ground[1];
-  const rot = p.part === "shadow" ? 0 : p.rot + root.rot;
+/** From the art box to the ground under it, mirrored for the right view. */
+function fromGround(p: Placement, j: Joints, mirror: boolean): Placement {
+  const x = p.x - j.ground[0],
+    y = p.y - j.ground[1];
   return mirror
-    ? { ...p, x: -x, y, rot: -rot, sx: -p.sx }
-    : { ...p, x, y, rot };
+    ? { ...p, x: -x, y, rot: -p.rot, sx: -p.sx }
+    : { ...p, x, y };
 }

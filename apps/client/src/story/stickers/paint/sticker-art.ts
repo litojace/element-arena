@@ -209,7 +209,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "finale-note": {
     fawn: {
       stage: "tuned",
-      move: "sit",
+      move: "rest",
       facing: "down",
       expression: "happy",
     },
@@ -221,7 +221,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "finale-hug": {
     fawn: {
       stage: "tuned",
-      move: "sit",
+      move: "rest",
       facing: "down",
       expression: "happy",
       eyes: "humming",
@@ -268,7 +268,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "finale-hic": {
     fawn: {
       stage: "newborn",
-      move: "sit",
+      move: "rest",
       facing: "down",
       expression: "scared",
       without: ["mouth", "cheeks"],

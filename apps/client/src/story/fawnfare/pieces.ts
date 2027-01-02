@@ -1,12 +1,8 @@
-// Fawnfare's rig pieces: every layer of every view, one picture each, at
-// the game's line weight. They are the approved drawing's own layers
-// (drawing.ts), cut apart: put back at rest they make the whole picture.
-// The expression parts (eyes, brows, mouth, cheeks, ears) have one piece per
-// expression, so a face changes by swapping pieces, never by drawing; the
-// head's tilt is left out of the pieces and turned by the rig. Two pieces
-// pieces exist only for poses: the forelegs with a round shoulder, which
-// the hum raises in front of the body, where a leg's top shows; and the
-// hind legs folded under the haunch, for sitting seen from the side.
+// Fawnfare's rig pieces: every part of every view, one picture each, at the
+// game's line weight. The expression parts (eyes, brows, mouth, cheeks) have
+// one piece per expression, so a face changes by swapping pieces, never by
+// drawing; the head's tilt and the ears are turned by the rig. A leg is two
+// bones and a hoof (limb-art.ts), and every view uses the same bones.
 //
 // Nothing here paints: atlas.ts paints these once when the scene loads.
 import {
@@ -14,48 +10,38 @@ import {
   CHAMPION_OUTLINE,
   outlined,
 } from "../../art-outline";
-import {
-  drawLeg,
-  fawnLayers,
-  foldedLeg,
-  legSpecs,
-  type Stage,
-  type View,
-} from "./anatomy";
+import { fawnLayers, type Stage, type View } from "./anatomy";
+import { BODY_PLANS } from "./body-plan";
 import { drawingPrefix, groundShadow } from "./drawing";
 import { chime } from "./dress";
 import { EXPRESSIONS, type Expression } from "./face";
+import { gradients } from "./kit";
+import {
+  boneColor,
+  boneEdge,
+  boneLength,
+  BONES,
+  frontHoof,
+  sideHoof,
+  type Bone,
+} from "./limb-art";
 
 export const VIEWS: readonly View[] = ["down", "left", "up"];
 export const STAGES_DRAWN: readonly Stage[] = ["newborn", "tuned"];
 
 /** The parts that change with the expression, in each view. */
 export const FACE_PARTS: Record<View, readonly string[]> = {
-  down: ["ears", "cheeks", "mouth", "eyes", "brows"],
-  left: ["earFar", "cheeks", "mouth", "ear", "eyes", "brows"],
-  up: ["ears"],
-};
-
-/** The forelegs a pose raises, drawn with a round shoulder. */
-export const RAISED_LEGS: Record<View, readonly string[]> = {
-  down: ["legForeL", "legForeR"],
-  left: ["legFarFore", "legNearFore"],
+  down: ["cheeks", "mouth", "eyes", "brows"],
+  left: ["cheeks", "mouth", "eyes", "brows"],
   up: [],
 };
-/** A raised leg's piece name. */
-export const raised = (part: string) => `${part}Raised`;
 
-/**
- * The hind legs a sitting pose folds (side view), and how far forward of
- * its top each hoof rests (art units).
- */
-export const FOLDED_LEGS: Record<View, Readonly<Record<string, number>>> = {
-  down: {},
-  left: { legNearHind: 20, legFarHind: 16 },
-  up: {},
-};
-/** A folded leg's piece name. */
-export const folded = (part: string) => `${part}Folded`;
+/** A bone's piece: its dark edge, or its color, near or far. */
+export const boneFrame = (stage: Stage, bone: Bone, far?: boolean) =>
+  `${stage}/leg/${bone}/${far === undefined ? "edge" : far ? "far" : "near"}`;
+/** A hoof's piece, seen from the side or from in front and behind. */
+export const hoofFrame = (stage: Stage, view: View) =>
+  `${stage}/leg/hoof/${view === "left" ? "side" : "front"}`;
 
 /**
  * One piece: its frame name and its drawing in art units (the 200-unit box),
@@ -73,11 +59,11 @@ export interface StageArt {
   defs: string;
   /** Each distinct drawing once (identical pieces share a frame). */
   pieces: Piece[];
-  /** The parts of a view, back to front, as the approved drawing orders them. */
+  /** The parts of a view, back to front. */
   order: Record<View, readonly string[]>;
   /**
    * The frame a part shows in a view and an expression; undefined when it
-   * draws nothing there (the tail from the front, brows on a calm face).
+   * draws nothing there (brows on a calm face).
    */
   frameOf(view: View, part: string, expression: Expression): string | undefined;
 }
@@ -86,13 +72,39 @@ export interface StageArt {
 const wrap = (svg: string) =>
   `<g stroke="${chime.palette.dark}" stroke-width="${CHAMPION_OUTLINE}" stroke-linejoin="round" stroke-linecap="round">${outlined(svg, CHAMPION_LINE_MAX)}</g>`;
 
+/** The bones and hooves of a stage. */
+function legPieces(stage: Stage) {
+  const p = chime.palette;
+  const fills = gradients(`fawn-chime-${stage}-leg`, p);
+  const plan = BODY_PLANS[stage];
+  const pieces: Piece[] = BONES.flatMap((bone) => {
+    const long = boneLength(plan, bone);
+    return [
+      { frame: boneFrame(stage, bone), svg: boneEdge(bone, long, p) },
+      ...[false, true].map((far) => ({
+        frame: boneFrame(stage, bone, far),
+        svg: boneColor(bone, long, fills, far),
+      })),
+    ];
+  });
+  pieces.push(
+    { frame: hoofFrame(stage, "left"), svg: sideHoof(p) },
+    { frame: hoofFrame(stage, "down"), svg: frontHoof(p) },
+  );
+  return {
+    defs: fills.defs,
+    pieces: pieces.map(({ frame, svg }) => ({ frame, svg: wrap(svg) })),
+  };
+}
+
 const built = new Map<Stage, StageArt>();
 
 /** Every piece of a stage (built once, then kept). */
 export function stageArt(stage: Stage): StageArt {
   const known = built.get(stage);
   if (known) return known;
-  const pieces: Piece[] = [];
+  const legs = legPieces(stage);
+  const pieces: Piece[] = [...legs.pieces];
   const bySvg = new Map<string, string>();
   const frames = new Map<string, string>();
   const add = (key: string, layer: string) => {
@@ -106,7 +118,7 @@ export function stageArt(stage: Stage): StageArt {
     }
     frames.set(key, frame);
   };
-  let defs = "";
+  let { defs } = legs;
   const order = {} as Record<View, readonly string[]>;
   for (const view of VIEWS) {
     const prefix = drawingPrefix(stage, view);
@@ -116,16 +128,10 @@ export function stageArt(stage: Stage): StageArt {
         layers,
         defs: d,
         ctx,
-      } = fawnLayers(chime, stage, view, prefix, expression, { tilt: false });
+      } = fawnLayers(chime, stage, view, prefix, expression);
       if (expression === "calm") {
         defs += d;
-        // A part drawn in no expression (the tail from the front) is left out.
-        order[view] = [
-          "shadow",
-          ...layers
-            .filter(([part, svg]) => svg || face.has(part))
-            .map(([part]) => part),
-        ];
+        order[view] = ["shadow", ...layers.map(([part]) => part)];
         add(`${view}/shadow`, groundShadow(ctx, view));
         for (const [part, svg] of layers)
           if (!face.has(part)) add(`${view}/${part}`, svg);
@@ -133,21 +139,6 @@ export function stageArt(stage: Stage): StageArt {
       for (const [part, svg] of layers)
         if (face.has(part)) add(`${view}/${part}/${expression}`, svg);
     }
-    const rest = fawnLayers(chime, stage, view, prefix).ctx;
-    const legs = legSpecs(rest);
-    for (const [part, forward] of Object.entries(FOLDED_LEGS[view]))
-      add(
-        `${view}/${folded(part)}`,
-        drawLeg(rest, foldedLeg(legs[part], forward)),
-      );
-    const round = fawnLayers(chime, stage, view, prefix, "calm", {
-      roundShoulders: true,
-    }).layers;
-    for (const part of RAISED_LEGS[view])
-      add(
-        `${view}/${raised(part)}`,
-        round.find(([name]) => name === part)?.[1] ?? "",
-      );
   }
   const art: StageArt = {
     stage,
