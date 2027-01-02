@@ -46,6 +46,18 @@ export function rankBadge(
     ? drawn(r.tier, size, size === "full" ? stepPlate(r.step, r.color) : "")
     : "";
 }
+/**
+ * A player's name that may take two lines, their rank's badge on its first:
+ * held to the name's first letter, so a long name never leaves it alone on
+ * a line.
+ */
+export function badgedName(rank: string | undefined, name: string) {
+  const badge = rankBadge(rank),
+    [first = "", ...rest] = name;
+  return badge
+    ? `<span class="rank-held">${badge}${esc(first)}</span>${esc(rest.join(""))}`
+    : esc(name);
+}
 /** A rank said in words, its badge before them (no badge without a rank). */
 export const rankWords = (rank: string | undefined, text: string) =>
   `<span class="rank-words">${rankBadge(rank)}<span>${esc(text)}</span></span>`;

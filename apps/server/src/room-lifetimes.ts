@@ -48,6 +48,7 @@ export const FIGHTER_LIFETIME: Record<keyof Fighter, Lifetime> = {
   connected: "seat",
   title: "seat",
   titleColor: "seat",
+  rank: "seat",
   avatar: "seat",
   pet: "seat",
   raidLook: "seat",

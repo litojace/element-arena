@@ -14,9 +14,9 @@ import {
   rankNamed,
   type Rating,
 } from "../../../packages/shared/src/accounts";
-import { rankBadge } from "./art/rank-badge";
 import { esc } from "./ui/components";
 import { t } from "./i18n";
+import { rankBadge } from "./art/rank-badge";
 
 export interface RankChip {
   /** "Spark II", "Placing 2/5" or "Unranked". */

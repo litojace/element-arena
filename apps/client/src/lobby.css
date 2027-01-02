@@ -1288,7 +1288,7 @@
   .lobby-rank-chip {
     gap: 3px;
     height: 18px;
-    padding: 0 5px;
+    padding: 0 4px;
     font-size: calc(9px * var(--text-scale, 1));
   }
   .rank-chip-shield {

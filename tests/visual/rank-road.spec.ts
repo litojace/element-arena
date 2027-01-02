@@ -306,7 +306,8 @@ for (const size of SIZES)
       if (!size.phone)
         await centred(page, ".rk-rules > summary", "How ranks work");
       // Your rank's card: a flat ink block with a thick top edge in the
-      // tier's colour, not a wash of it (themes/poster/ranks-card.css).
+      // tier's colour, not a wash of it (themes/poster/ranks-card.css). On a
+      // phone it lies over the road with no block (rankings.css).
       expect(
         await page.locator(".rk-card").evaluate((card) => {
           const c = getComputedStyle(card);
@@ -321,7 +322,11 @@ for (const size of SIZES)
             edge: c.borderTopColor === tier && c.borderTopWidth === "6px",
           };
         }),
-      ).toEqual({ wash: "none", fill: "rgb(30, 30, 34)", edge: true });
+      ).toEqual(
+        size.phone
+          ? { wash: "none", fill: "rgba(0, 0, 0, 0)", edge: false }
+          : { wash: "none", fill: "rgb(30, 30, 34)", edge: true },
+      );
       await snap(page, info, `rank-road-${size.name}`);
 
       // The boards are one tap away, and the road comes back.

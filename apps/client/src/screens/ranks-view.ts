@@ -11,7 +11,6 @@
  * board comes from its own read-only endpoint. The server owns every
  * number; the season's countdown uses the server's clock.
  */
-import { rankBadge, rankWords, tierBadge } from "../art/rank-badge";
 import type { CharacterId } from "@arena/shared";
 import { avatarImage, framePortrait } from "../portraits";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
@@ -52,6 +51,7 @@ import { titleTag } from "../title-tag";
 import { titleName } from "../cosmetic-names";
 import { titleColorOf } from "../title-colors";
 import { locale, t, t as tr } from "../i18n";
+import { rankBadge, rankWords, tierBadge } from "../art/rank-badge";
 
 /** Dates in the player's language (English as before). */
 const dateLocale = () => locale();

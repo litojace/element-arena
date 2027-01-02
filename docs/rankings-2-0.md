@@ -246,7 +246,7 @@ Part 1, the screen and every ladder counted from rows that already exist:
 - **Counts:** `arena_rankings` (migration `20270102200000_rankings.sql`) for the
   service role only, served by `GET /api/rankings`
   (`apps/server/src/rankings/`): yours, and your friends' with their name,
-  avatar and counts alone. The ladders are data in
+  avatar, PvP rank and counts alone. The ladders are data in
   `packages/shared/src/rankings/`.
 - **Screen:** `apps/client/src/screens/rankings/`, styled in
   `themes/poster/rankings.css`. It opens on My ranks. PvP keeps its page and
@@ -255,6 +255,14 @@ Part 1, the screen and every ladder counted from rows that already exist:
 - **A place** shows only in a board's upper half, and ties share it.
 - **Titles:** Ray of Sunshine and Everybody's Favorite. A rank that gives a
   title says "Title"; no badge is worn.
+- **Rank badges:** one drawing per PvP rank (`art/rank-badge.ts`), wherever a
+  rank shows: the Lobby's chip, the PvP card, road and boards, the friends'
+  rows, the profile, the card before a fight and the result's rank medal.
+  The step (I, II, III) shows only on the large ones. Its black edge is
+  1.2 px on screen at every size (`--name-edge`; owner, 2 Jan). No badge
+  while a player is placing. A friend's rank is the one the Friends board
+  already tells; a seat's and a party member's is an optional field the
+  server fills, so older apps never see a difference.
 - **Not yet:** medals, raids and this week (part 2); the Everyone boards and
   the Spire's weekly race (part 3).
 

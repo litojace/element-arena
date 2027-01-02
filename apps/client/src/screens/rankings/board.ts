@@ -7,13 +7,13 @@ import {
   standingOn,
   type LadderId,
 } from "../../../../../packages/shared/src/rankings/ladders";
-import { rankBadge } from "../../art/rank-badge";
 import { button, emptyState, esc, tag } from "../../ui/components";
 import { t } from "../../i18n";
 import { placeCell, rowAvatar } from "../ranks-view";
 import { badge } from "./badges";
 import { scrolls } from "./parts";
 import { countText, rankLabel } from "./words";
+import { rankBadge } from "../../art/rank-badge";
 
 /** One player on a board of friends. */
 export interface BoardPlayer {

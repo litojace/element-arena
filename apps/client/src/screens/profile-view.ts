@@ -10,7 +10,6 @@
  * and raid rewards. A guest saves their account here. Share card draws the
  * card as a picture (screens/profile.ts). Every number is the server's.
  */
-import { rankWords } from "../art/rank-badge";
 import { bossName } from "../raid-words";
 import { shownBossWords } from "../../../../packages/shared/src/boss-shown-names";
 import {
@@ -75,6 +74,7 @@ import { titleItem } from "../new-marks/item-place";
 import { spireBadge } from "../spire/badge";
 import { cardStamps } from "../story/chapter-stamp";
 import type { ChapterStamp } from "../../../../packages/shared/src/story/stamps";
+import { rankWords } from "../art/rank-badge";
 
 /** `fresh` and `led`: the titles' NEW marks (docs/new-marks.md). */
 export interface ProfileData extends NewMarks {

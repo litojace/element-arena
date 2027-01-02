@@ -3,10 +3,10 @@
  * number (or its picture) on the stone. One drawing for a level, a rank, a
  * tier; a PvP rank wears its own badge instead. Its metal is the one gradient `medalMetal` puts on the page.
  */
-import { rankBadge } from "../../art/rank-badge";
 import { menuIcon } from "../../menu-icons";
 import { esc } from "../../ui/components";
 import type { Moment } from "../end/view";
+import { rankBadge } from "../../art/rank-badge";
 
 const RIM = "M32 2 58 16 58 46 32 62 6 46 6 16Z",
   STONE = "M32 9 52 20 52 43 32 55 12 43 12 20Z";

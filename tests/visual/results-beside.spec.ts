@@ -174,10 +174,14 @@ test("the screen gets another size: words and ground fit it", async ({
   await page.context().close();
 });
 
-test("a medal says it: no toast says it again", async ({ browser }) => {
+test("a medal says it: no toast says it again", async ({ browser }, info) => {
   const page = await ended(browser, "duel-busy", SIZES[1]);
   await expect(page.locator(".rx-moments li").first()).toBeVisible();
-  await expect(page.locator(".is-rank").first()).toBeVisible();
+  // A new rank's medal is the rank's own badge.
+  await expect(
+    page.locator(".rx-medal.is-rank .rank-badge").first(),
+  ).toBeVisible();
+  await snap(page, info, "results-rank-medal-844");
   // (The harness has a toast of its own.)
   await expect(page.locator("#toast")).not.toContainText("Flare");
   await page.context().close();
