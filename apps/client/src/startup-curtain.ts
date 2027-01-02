@@ -1,5 +1,6 @@
 import {
   curtainHeld,
+  curtainProgress,
   curtainStep,
   holdStartupCurtain,
   releaseStartupCurtain,
@@ -11,10 +12,15 @@ import { artForThisStart, prepareNextArt } from "./loading-art";
 import { fetchSkillTiles } from "./skill-tiles";
 import { lowGraphics } from "./graphics-quality";
 import { lastHomeFighter } from "./home-screen";
-import { wornSkin } from "./fighter-selection";
+import { wornSkin, wornSkinsKnown } from "./fighter-selection";
+import { lastWornSkins } from "./profile-copy";
 import { stillCosmeticsReady } from "./art/still-cosmetics";
 import { pictureReady } from "./art/picture-ready";
+import { tintPage } from "./app/page-tint";
 import { t, type MessageKey } from "./i18n";
+import { betweenMatches } from "./app/between-matches";
+import { firstBattleBar, goesOn } from "./curtain/first-battle-bar";
+import type { FirstBattleStage } from "./training/first-battle";
 
 /**
  * Where startup has got to, as main.ts sees it:
@@ -25,10 +31,19 @@ import { t, type MessageKey } from "./i18n";
  *   try again, another device);
  * - "provisional": the hub is drawn from this device's copy of the profile
  *   (profile-copy.ts) while the fresh one loads;
- * - "scene": the first real screen is drawn underneath (hub, room, battle).
+ * - "scene": the first real screen is drawn underneath (hub, room, battle);
+ * - a new player's first battle (training/first-battle.ts) opens under this
+ *   one loading: its "room" is asked for, its arena loads ({ arena }, 0 to
+ *   1), and it is "ready" to play.
  */
 export type StartupStage =
-  "account" | "profile" | "connecting" | "gate" | "provisional" | "scene";
+  | "account"
+  | "profile"
+  | "connecting"
+  | "gate"
+  | "provisional"
+  | "scene"
+  | FirstBattleStage;
 
 /**
  * Once the server has answered, the longest the curtain waits for the rest.
@@ -72,6 +87,18 @@ export function curtainWaitsForMusic(ready: () => boolean) {
   musicReady = ready;
 }
 
+/**
+ * Once the scene is complete, the longest the curtain waits for a new
+ * player's account to say whether their first battle is the training
+ * (training/first-battle.ts). It was asked when the Lobby was first drawn,
+ * so the answer is usually in before the scene is complete.
+ */
+export const FIRST_BATTLE_WAIT_MS = 1_500;
+let firstBattleAsked: (() => boolean) | undefined;
+/** The curtain over a new player's Lobby also waits for that answer. */
+export function curtainWaitsForFirstBattle(asked: () => boolean) {
+  firstBattleAsked = asked;
+}
 /** What the Lobby's panels still wait for (the latest sign-in's). */
 let lobbyJob: { done: boolean } | undefined;
 /**
@@ -89,7 +116,7 @@ export function curtainWaitsFor(job: Promise<unknown>) {
 }
 
 const STEPS: Record<
-  Exclude<StartupStage, "gate" | "scene" | "provisional">,
+  "account" | "profile" | "connecting",
   [number, MessageKey]
 > = {
   // No floor: until the server answers, its own estimate paces the bar.
@@ -97,6 +124,9 @@ const STEPS: Record<
   profile: [0.5, "front.curtain.profile"],
   connecting: [0.72, "front.curtain.plaza"],
 };
+
+/** The bar goes on this far while the profile is asked for. */
+const PROFILE_TO = 0.7;
 
 /** The startup curtain has been started (later ones are covers again). */
 let startedOnce = false;
@@ -164,7 +194,7 @@ export function startStartupCurtain(
   startedOnce = true;
   holdStartupCurtain(undefined, again);
   // The painting the last start chose and downloaded (none on a first start:
-  // the plain cover). The curtain waits for nothing but the game: it opens
+  // the dawn sky). The curtain waits for nothing but the game: it opens
   // as soon as the first screen is complete (the owner, 20 Nov: no "Tap to
   // enter", no reading time). No gameplay tips on it since 27 Nov (the
   // owner: they and the status line covered the painting).
@@ -172,11 +202,13 @@ export function startStartupCurtain(
   // whose Start is the one tap; the curtain itself still never waits.)
   const art = artForThisStart();
   setCurtainArt(art ?? null);
-  // The runner on the bar: the fighter this device showed last, and its
-  // skin as soon as the profile (or this device's copy of it) names one.
+  // The runner on the bar: the fighter this device showed last, in the skin
+  // it last wore here until the profile says what it wears now.
+  const lastWorn = lastWornSkins();
   const runner = () => {
     const id = lastHomeFighter();
-    setCurtainRunner(id, wornSkin(id) ?? null);
+    const skin = wornSkinsKnown() ? wornSkin(id) : lastWorn[id];
+    setCurtainRunner(id, skin ?? null);
   };
   runner();
   /** When the scene was first drawn, and what its settling was for. */
@@ -184,35 +216,66 @@ export function startStartupCurtain(
   let settledFor: StartupStage | undefined;
   let settling: StartupStage | undefined;
   let readySince: number | undefined;
+  let profileSince: number | undefined;
+  /** Where the bar was as the first battle began to open, and when it was
+   *  last moved on. */
+  let firstBattle: { from: number; at: number } | undefined;
   /** When the scene was first complete (LOBBY_WAIT_MS counts from it). */
   let settledAt: number | undefined;
   /** Everything is in: lift the curtain. */
   const finish = (now = false) => {
     clearInterval(poll);
+    // (Lifted at once: onto the front door, under the same sky.)
+    tintPage(now ? "sky" : "game");
     releaseStartupCurtain(now);
     // The game is up: fetch the skill tiles, a few at a time as it idles, and
     // in a quiet moment choose the next start's painting, so it is here before
-    // that curtain needs it.
+    // that curtain needs it. (Never during a match: a new player's first one
+    // follows this curtain.)
     setTimeout(fetchSkillTiles, TILES_AFTER_MS);
-    setTimeout(() => prepareNextArt(art?.id), NEXT_ART_AFTER_MS);
+    setTimeout(async () => {
+      await betweenMatches();
+      prepareNextArt(art?.id);
+    }, NEXT_ART_AFTER_MS);
+  };
+  /** The first battle is this far: the bar goes on, and keeps going. */
+  const firstBattleStep = (arena: number) => {
+    const now = performance.now(),
+      value = curtainProgress();
+    firstBattle ??= { from: value, at: now };
+    const ms = now - firstBattle.at,
+      next = firstBattleBar(value, ms, arena, firstBattle.from);
+    firstBattle.at = now;
+    curtainStep(next, t("front.curtain.fighter"), true);
   };
   const tick = () => {
     if (!curtainHeld()) return clearInterval(poll);
     runner();
     if (serverReady()) readySince ??= performance.now();
     else readySince = undefined;
+    const now = stage();
+    // The first battle's arena: its own wait ends by itself (arena-wait.ts).
+    if (typeof now === "object") {
+      return firstBattleStep(now.arena);
+    }
     if (
       readySince !== undefined &&
       performance.now() - readySince > CURTAIN_CAP_MS
     )
       return finish();
-    const now = stage();
     // A front-door screen waits for the player: lift without the reading
     // pause (the status needn't be read to sign in).
     if (now === "gate") return finish(true);
+    if (now === "ready") return finish();
+    // (Asked for while the connection opens, or not known yet.)
+    const first = firstBattleAsked?.();
+    if (now === "room" || (now === "connecting" && first))
+      return firstBattleStep(0);
     if (now === "scene" || now === "provisional") {
       sceneSince ??= performance.now();
-      curtainStep(0.88, t("front.curtain.fighter"));
+      // (The bar keeps room for the first battle, if that comes next.)
+      if (first) firstBattleStep(0);
+      else curtainStep(0.88, t("front.curtain.fighter"));
       // Settle the scene, and again once if the fresh profile redrew it
       // (another fighter or skin from another device).
       if (!settling && settledFor !== now && settledFor !== "scene") {
@@ -225,6 +288,7 @@ export function startStartupCurtain(
       }
       if (settling || !settledFor) return;
       settledAt ??= performance.now();
+      if (first && performance.now() - settledAt < FIRST_BATTLE_WAIT_MS) return;
       // The Lobby's panels, a moment more (not under a battle: a room
       // rejoined at startup has no Lobby to tap).
       if (
@@ -250,7 +314,12 @@ export function startStartupCurtain(
         finish();
       return;
     }
-    curtainStep(STEPS[now][0], t(STEPS[now][1]));
+    const [at, message] = STEPS[now];
+    if (now !== "profile") return curtainStep(at, t(message));
+    // (A new account is made meanwhile: the bar goes on.)
+    profileSince ??= performance.now();
+    const waited = performance.now() - profileSince;
+    curtainStep(goesOn(at, PROFILE_TO, waited), t(message), true);
   };
   const poll = setInterval(tick, 100);
   tick();

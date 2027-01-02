@@ -33,6 +33,14 @@ const leg =
   };
 const prop = (panel: ComicPanel, picture: string) =>
   panel.props!.find((p) => p.picture === picture)!;
+/** When each drawing of moving water shows. */
+const waterMap = (of: string): WaterMap =>
+  JSON.parse(
+    readFileSync(
+      `apps/client/src/story/comic/scenery/drawn/${of}.json`,
+      "utf8",
+    ),
+  );
 const puff =
   (nth: number) =>
   (panel: ComicPanel): Motion => [panel.puffs![nth].at];
@@ -247,6 +255,14 @@ const EVENTS: {
     motion: (p) => {
       const { at, ms } = actor(p, "voltkit").walkIn!;
       return [at!, at! + ms];
+    },
+  },
+  {
+    page: ["ch7.roof", "good-tussle"],
+    cue: "softBump",
+    motion: (p) => {
+      const { at, ms } = actor(p, "voltkit").walkIn!;
+      return [at! + ms];
     },
   },
   { page: ["ch7.listen", "out"], cue: "powerDown", motion: shake },

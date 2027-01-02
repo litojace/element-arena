@@ -2,12 +2,14 @@
 import { dot, inside, line, wash, type Ctx } from "../kit/brush";
 import { alpha } from "../kit/color";
 import type { Pt, View } from "../kit/view";
-import { LEG_NAMES, SIDES, UNIT, footOf, onSide } from "./shape";
+import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { LEG_NAMES, SIDES, UNIT, footOf, onSide, standsLower } from "./shape";
 
-const RX = 126,
-  RY = 33;
+/** As wide as it stands and a little more, lying as every ring on the floor. */
+export const MOAT = { rx: 108, ry: 108 * WORLD_ART.groundY };
+const { rx: RX, ry: RY } = MOAT;
 const WATER = ["#0b5a70", "#157f92", "#35b4b8", "#8fe9dd"];
-export const MOAT_BOX: [number, number, number, number] = [-140, -46, 140, 46];
+export const MOAT_BOX: [number, number, number, number] = [-126, -86, 126, 86];
 /** Its rim is never a plain oval, and alike on both sides: it is mirrored. */
 function shore(k: number) {
   const p = new Path2D();
@@ -21,13 +23,13 @@ function shore(k: number) {
 }
 /** Where a leg stands in it: a ring of ripples, and the leg's shade. */
 function ripple(ctx: Ctx, { x, y }: Pt) {
-  dot(ctx, x, y, 7, 2.6, alpha("#06303c", 0.5));
+  dot(ctx, x, y, 7, 7 * WORLD_ART.groundY, alpha("#06303c", 0.5));
   for (const [r, a] of [
     [9, 0.95],
     [15, 0.5],
   ]) {
     const ring = new Path2D();
-    ring.ellipse(x, y, r, r * 0.36, 0, 0, Math.PI * 2);
+    ring.ellipse(x, y, r, r * WORLD_ART.groundY, 0, 0, Math.PI * 2);
     line(ctx, ring, alpha("#f2fffb", a), 1.5);
   }
 }
@@ -47,8 +49,8 @@ export function paintMoat(ctx: Ctx, view: View) {
       ctx,
       0,
       -3,
-      88,
-      21,
+      84,
+      84 * WORLD_ART.groundY,
       alpha("#06303c", 0.62),
       alpha("#06303c", 0),
       0,
@@ -56,8 +58,9 @@ export function paintMoat(ctx: Ctx, view: View) {
     );
     for (const side of SIDES)
       for (const name of LEG_NAMES) {
-        const { x, y } = view.at(onSide(footOf(name), side));
-        ripple(ctx, { x: x * UNIT, y: y * UNIT });
+        const foot = onSide(footOf(name), side),
+          { x, y } = view.at(foot);
+        ripple(ctx, { x: x * UNIT, y: (y + standsLower(view, foot)) * UNIT });
       }
   });
   line(ctx, edge, "#f2fffb", 2.6);

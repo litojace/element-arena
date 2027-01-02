@@ -37,6 +37,22 @@ export interface BodyAngles {
   tuck?: number;
   /** The ears droop, 1 all the way; under 0 they prick up. */
   ears?: number;
+  /** From the side, the ears stream ahead, over the brow: what it is dragged
+   *  through blows them that way. */
+  streams?: number;
+  /** On its seat its torso leans this far ahead all the same, tipping on its
+   *  bottom: something drags it. */
+  tips?: number;
+  /** Rig units, on its seat from the side: its feet dig in further ahead; and
+   *  the near one goes ahead as the far one comes back. */
+  digs?: number;
+  kicks?: number;
+  /** From the side its tail is drawn out straight behind it, from the front
+   *  away from its body: something has it by the tail, and does not let it
+   *  ease back. */
+  trails?: number;
+  /** All of it is pressed together from behind, by this share. */
+  squeeze?: number;
   /** The tail lifts: a little, or its tip (Pyranda's flame, Voltkit's orb)
    *  goes behind the head. */
   tail?: number;
@@ -64,11 +80,18 @@ export interface Gesture {
     far?: ArmAngles;
     reach?: ArmAngles;
     swings?: ArmAngles;
+    /** Where its two paws go with each beat of its pulse, and back. */
+    scrapes?: { near: ArmAngles; far: ArmAngles };
     body?: BodyAngles;
   };
   pulse?: Pulse;
   /** How soon it is there, ms, if not at the usual pace. */
   ms?: number;
+  /** It strains all the while it lasts: it eases into no softer pose. */
+  strains?: true;
+  /** It is in the middle of going somewhere: with Reduce motion, which has it
+   *  there from the start, its body is already as the next act has it. */
+  passing?: true;
   /** Once it was there its arms ease back to this much of their way (rest.ts);
    *  none: they stay, as paws on a belly or hips do. */
   eases?: number;
@@ -228,6 +251,73 @@ export const GESTURES = {
     face: "sad",
     body: { ahead: 5, nod: 12, sink: 1.8, tuck: 0.8, ears: 1, tail: -20 },
     ms: 900,
+  },
+  /** Dragged backward on its seat (ComicActor.walkIn, `pulled`): it leans
+   *  away from what pulls, its heels dug in, and its paws scrabble at the
+   *  ground one after the other. */
+  dragged: {
+    face: "surprised",
+    body: {
+      ahead: 12,
+      tips: 20,
+      nod: -16,
+      shoulders: 1.2,
+      digs: 4.5,
+      streams: 18,
+      trails: 48,
+    },
+    side: {
+      near: { ...arm(66, 96), stretched: true },
+      far: { ...arm(30, 40), stretched: true },
+      scrapes: { near: arm(14, 34), far: arm(100, 112) },
+    },
+    pulse: { adds: { kicks: 3, nod: 5 }, every: 270, times: 6 },
+    ms: 260,
+    strains: true,
+    passing: true,
+  },
+  /** Bumped into from behind, or backward into a thing: its body goes ahead,
+   *  and its head comes after. */
+  bumped: {
+    face: "surprised",
+    body: {
+      ahead: 5,
+      tips: 4,
+      nod: -15,
+      shoulders: 2,
+      tuck: 1,
+      ears: 0.5,
+      streams: -14,
+      digs: 2,
+      trails: 40,
+    },
+    side: { near: arm(44, 62), far: arm(66, 84) },
+    pulse: { adds: { squeeze: 0.12, nod: 12 }, every: 300, times: 1 },
+    ms: 150,
+    passing: true,
+  },
+  /** Held fast by the tail, it gives in: a small shrug. */
+  stuck: {
+    face: "gentle",
+    body: {
+      nod: -4,
+      cock: 8,
+      tuck: 0.9,
+      shoulders: 2.4,
+      ears: 0.4,
+      trails: 40,
+    },
+    side: { near: arm(40, 88), far: arm(52, 100) },
+    ms: 420,
+    eases: 0.8,
+  },
+  /** Upside down on its head (ComicActor.tilt): its arms fall toward the
+   *  ground, past its cheeks, and its ears lie on it. */
+  upended: {
+    body: { ears: 0.7, trails: 11 },
+    front: { lead: palm(72, 112), other: palm(72, 112) },
+    side: { near: arm(70, 100), far: arm(92, 118) },
+    strains: true,
   },
   /** Yes. */
   nod: {

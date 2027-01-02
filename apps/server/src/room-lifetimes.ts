@@ -140,7 +140,7 @@ export const ARENA_LIFETIME: Record<DataKeys<Arena>, Lifetime> = {
   fixedCourt: "room",
   botPets: "room",
   arcade: "room",
-  introPlayed: "room",
+  introWins: "room",
   petSeed: "room",
   /** The seats themselves. */
   players: "room",

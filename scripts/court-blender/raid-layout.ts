@@ -18,6 +18,7 @@ import {
   type RaidBossId,
 } from "../../packages/shared/src/raid";
 import { MODELED_RAID_RECT } from "../../apps/client/src/court-frame";
+import { CRISP_RAIDS } from "../../apps/client/src/courts/raid-crisp";
 import { raidModelId } from "../../apps/client/src/courts/model-ids";
 import {
   FIGHTS,
@@ -34,6 +35,7 @@ import {
   COURT,
   coverWindows,
   shadeWindows,
+  stripsOf,
   windowOf,
   type ModelLayout,
   type Spot,
@@ -168,6 +170,9 @@ export { raidModelId };
 export function raidModelOf(arena: RaidArenaId): RaidModel {
   const boss = BOSS_OF[arena],
     cover = wallsOf(boss);
+  const { windows: stripWindows, ...strips } = CRISP_RAIDS.has(arena)
+    ? stripsOf()
+    : { windows: {} };
   return {
     folder: raidModelId(arena).replaceAll("-", "_"),
     cover,
@@ -177,7 +182,9 @@ export function raidModelOf(arena: RaidArenaId): RaidModel {
       around: windowOf(MODELED_RAID_RECT),
       ...coverWindows(cover),
       ...shadeWindows(cover),
+      ...stripWindows,
     },
+    ...strips,
     ...(cover.length && { alone: true }),
     ...(boss === "gloomshade" && { board: boardOf(GLOOMSHADE.hands) }),
   };

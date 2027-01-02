@@ -17,12 +17,11 @@ import {
   paintCourtApron,
   paintCourtBeyond,
   paintCourtBlock,
-  prepareCourtFloor,
-  prepareCourtSurround,
+  paintCourtFloor,
   paintCourtStands,
+  paintCourtSurround,
   type CourtId,
 } from "../arena-courts";
-import { finish } from "../courts/kit";
 import { paintSheet, sheetSize } from "../courts/modeled-pieces";
 import {
   raidPaintedFrom,
@@ -36,13 +35,17 @@ import {
   spireSheetJobs,
   type SpireSheetJob,
 } from "../courts/modeled-spire";
-import type { Prepare } from "../courts/types";
 import { COURT_ART } from "../courts";
 import {
   swellFrameAt,
   waterPictureSize,
   type CourtWater,
 } from "../courts/court-water";
+import {
+  CRISP_RAIDS,
+  crispPieces,
+  type CrispPiece,
+} from "../courts/raid-crisp";
 import {
   isIllustratedRaidFloor,
   paintIllustratedRaidFloor,
@@ -104,7 +107,7 @@ export type PaintJob =
       water: CourtWater;
     }
   | { kind: "raid-world"; world: RaidWorldId }
-  /** A Spire zone modeled in Blender: its stones, their shade, its sky. */
+  /** A Spire zone's modeled pieces: its stones, their shade, its sky. */
   | SpireSheetJob
   /** A raid arena's modeled pillars, or their shade. */
   | RaidSheetJob
@@ -199,6 +202,10 @@ export const worldRect = (job: WorldJob): Rect =>
   job.kind === "raid-world"
     ? raidWorldRect(job.world)
     : { x: WORLD.x, y: WORLD.y, w: WORLD.width, h: WORLD.height };
+
+/** The crisp strips in a world's picture, and where each shows. */
+export const worldCrisp = (job: WorldJob): CrispPiece[] =>
+  job.kind === "raid-world" && CRISP_RAIDS.has(job.world) ? crispPieces() : [];
 
 /** A court's moving water, painted once per layout (courts/court-water.ts);
  * undefined for a court without any. */
@@ -301,42 +308,13 @@ export function courtOfFloor(id: string): CourtId | "" {
   return isCourt(court) ? court : "";
 }
 
-/**
- * Can this floor be painted here (a court, a Spire floor, a raid's or a
- * summit's picture)? Any other id is an old Graphics floor, which only the
- * scene can bake.
- */
-export function isPaintedFloor(id: string) {
-  return (
-    !!courtOfFloor(id) ||
-    isSpireFloorId(id) ||
-    isIllustratedRaidFloor(id) ||
-    isSpireSummitFloorId(id) ||
-    !!storyCourtOfFloor(id)
-  );
-}
-
 /** A raid's picture as a floor (a raid court, or the Spire's summit over one). */
 export function isRaidArtwork(id: string) {
   return isIllustratedRaidFloor(id) || isSpireSummitFloorId(id);
 }
 
-/** Paint a job into a 2D context already sized by paintJobSize: all of it, now. */
+/** Paint a job into a 2D context already sized by paintJobSize. */
 export function paintJob(ctx: CanvasRenderingContext2D, job: PaintJob) {
-  finish(paintJobStages(ctx, job));
-}
-
-/**
- * The same picture over frames: its pure work a part a step (Prepare,
- * courts/types.ts), then, in the last step, every canvas call in the order
- * painting it in one go makes them. Only a court's big floor or surround
- * has parts; every other picture is one step.
- */
-export function* paintJobStages(
-  ctx: CanvasRenderingContext2D,
-  job: PaintJob,
-): Generator<void, void, undefined> {
-  const draw = yield* prepareJob(job);
   const d = paintJobDensity(job);
   if (job.kind === "raid-world" || job.kind === "story-world") {
     const { x, y } = worldRect(job);
@@ -345,41 +323,39 @@ export function* paintJobStages(
   // A sheet sets each piece at its own place and scale (paintSpireAtlas).
   else if (job.kind !== "spire-sheet" && job.kind !== "raid-sheet")
     ctx.scale(d, d);
-  draw(ctx);
+  paintPicture(ctx, job);
 }
 
-/** A job's pure work over frames, then its drawing (Prepare). */
-function* prepareJob(job: PaintJob): Prepare {
+/** A job's picture, its context set to its place and scale. */
+function paintPicture(c: CanvasRenderingContext2D, job: PaintJob) {
   switch (job.kind) {
     case "raid-world":
-      return (c) => paintIllustratedRaidWorld(c, job.world);
+      return paintIllustratedRaidWorld(c, job.world);
     case "spire-sheet":
     case "raid-sheet":
-      return (c) => paintSheet(c, sheetOf(job));
+      return paintSheet(c, sheetOf(job));
     case "story-world": {
       const { world, edge } = STORY_COURTS[job.court];
-      const all = worldRect(job);
-      return (c) => drawCourtPicture(c, world, all, edge);
+      return drawCourtPicture(c, world, worldRect(job), edge);
     }
     case "stands":
-      return (c) => paintCourtStands(c, job.court);
+      return paintCourtStands(c, job.court);
     case "apron":
-      return (c) => paintCourtApron(c, job.court);
+      return paintCourtApron(c, job.court);
     case "beyond":
-      return (c) => paintCourtBeyond(c, job.court);
+      return paintCourtBeyond(c, job.court);
     case "surround":
-      return yield* prepareCourtSurround(job.court);
+      return paintCourtSurround(c, job.court);
     case "water":
-      return (c) => paintWater(c, job.water);
+      return paintWater(c, job.water);
     case "floor": {
       const court = courtOfFloor(job.id);
-      if (court)
-        return yield* prepareCourtFloor(court, job.layout ?? ARENAS[court]);
-      return (c) => paintFloor(c, job.id);
+      return court
+        ? paintCourtFloor(c, court, job.layout ?? ARENAS[court])
+        : paintFloor(c, job.id);
     }
     case "block":
-      return (c) =>
-        paintCourtBlock(c, job.foot, job.index, job.court, job.shifting);
+      return paintCourtBlock(c, job.foot, job.index, job.court, job.shifting);
   }
 }
 
@@ -394,7 +370,8 @@ function paintWater(c: CanvasRenderingContext2D, water: CourtWater) {
   }
 }
 
-/** Any floor but a court's (prepareCourtFloor). */
+const PLAIN_GROUND = "#4b5a72";
+/** Any floor but a court's (paintCourtFloor). */
 function paintFloor(ctx: CanvasRenderingContext2D, id: string) {
   if (isSpireFloorId(id)) return paintSpireFloorId(ctx, id);
   const story = storyCourtOfFloor(id);
@@ -411,5 +388,8 @@ function paintFloor(ctx: CanvasRenderingContext2D, id: string) {
     return;
   }
   if (isIllustratedRaidFloor(id)) return paintIllustratedRaidFloor(ctx, id);
-  throw new Error(`court-paint: no painter for floor "${id}"`);
+  // An arena of a newer server than this app: plain ground to stand on.
+  console.warn(`court-paint: no picture for floor "${id}"; it stays plain`);
+  ctx.fillStyle = PLAIN_GROUND;
+  ctx.fillRect(0, 0, RULES.width, RULES.height);
 }

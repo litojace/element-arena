@@ -243,7 +243,7 @@ const lines: Lines<typeof welcome> = {
     "石块会挡住飞来的攻击，你的和对手的都挡。利用它们来打。",
   "welcome.help.orbs.title": "抢能量球",
   "welcome.help.orbs.text":
-    "能量球出现在场地上下两端。绿球回复 {heal}% 生命；金球提供 {energy} 大招能量。",
+    "能量球出现在场地上下两端。绿球回复 {heal}% 生命；金球提供 {energy} 大招能量。1v1 每次只出一个；2v2 和混战时每个位置都有一个。",
   "welcome.help.ring.title": "待在圈里",
   "welcome.help.ring.text":
     "每局最后 {seconds} 秒，安全圈会向中间缩小。在圈外会掉血。",

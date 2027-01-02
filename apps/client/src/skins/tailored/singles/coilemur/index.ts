@@ -160,17 +160,23 @@ const PACK: Record<RedesignView, string> = {
 };
 const pack = (k: Kit, dir: RedesignView) => group(beltCoil(k), PACK[dir]);
 
+/** Like the coil: copper, not brass. */
+const COPPER = { lit: "#ffe0b4", mid: "#d8823a", deep: "#7c3d18" };
 const GOGGLES: RoundGoggles = {
   ring: { head: "coilemur", brow: 65, nape: 76, tall: 5.4, thick: 0.6 },
   keeps: { front: [100, 0.97], side: [100, 0.94] },
   strap: BELT,
-  rim: { lit: "#ffe0b4", mid: "#d8823a", deep: "#7c3d18" },
+  rim: COPPER,
   glass: ["#2c4a5c", "#a9d6de"],
   ink: INK,
   y: 59,
   apart: 13,
   size: 0.92,
-  near: "translate(72 61) rotate(-8) scale(.72 .92)",
+  side: {
+    near: { at: [77.4, 62], size: [6.8, 9.2], out: [-5, -2.2], lean: 22 },
+    far: { at: [67, 63.4], size: [4.8, 8.2], out: [-4.2, -2], lean: 24 },
+    metal: COPPER.mid,
+  },
 };
 
 /** Coilemur "Tesla Coil": it only wanted a brighter reading lamp. */

@@ -1,17 +1,14 @@
 /**
  * What the finale's last pages need beside the places they are in:
  * `vale-gates-lit`, the far Coliseum's gates open, very bright, laid over
- * the Vale's own (vale.ts, where they are shut); `plaza-gate`, the way into
- * the Plaza, its lamps lit; `suitcase-open`, somebody's first day; and
- * `cream`, what the last page fades to.
+ * the Vale's own (vale.ts, where they are shut); `suitcase-open`, somebody's
+ * first day; and `cream`, what the last page fades to.
  */
 import { FRAME } from "../vale-frame";
 import {
-  blob,
   bloom,
   castShade,
   css,
-  grain,
   hex,
   ink,
   mix,
@@ -21,7 +18,6 @@ import {
   type RGB,
 } from "./brush";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
-import { masonryAt } from "./stonework";
 
 /** The great gate's part of the frame, its light round it (backdrops/vale.ts
  *  lays it there). */
@@ -75,117 +71,6 @@ function gatesLit(c: Ctx) {
   bloom(c, middle - 2, DOOR.foot - 26, 30, 62, [255, 250, 222], 1);
   c.restore();
   c.restore();
-}
-
-/** Its arch, and room on the east for the posts' long shadows. */
-const GATE = { w: 620, h: 600, arch: 520 } as const;
-const POST = { half: 34, top: 196, foot: 566, left: 76, right: 444 } as const;
-const STONE: RGB = hex("#b9a6b4"),
-  IRON: RGB = hex("#3d3358"),
-  LAMP: RGB = [255, 214, 138],
-  LEAF: RGB = hex("#5f8f6a");
-
-/** A stone post with its cap and its lamp. */
-function post(c: Ctx, x: number) {
-  const { half, top, foot } = POST;
-  c.beginPath();
-  c.rect(x - half, top, half * 2, foot - top);
-  grain(
-    c,
-    { x: x - half, y: top, w: half * 2, h: foot - top },
-    1.5,
-    (px, py) => [
-      ...tone(
-        masonryAt(px, py, { course: 44, block: 74, seed: x, base: STONE }),
-        (x - px) / 130,
-      ),
-      255,
-    ],
-  );
-  c.beginPath();
-  c.rect(x - half, top, half * 2, foot - top);
-  ink(c, 2.8, 0.8);
-  for (const [w, y, h] of [
-    [half + 11, top - 18, 22],
-    [half + 9, foot - 20, 24],
-  ] as const) {
-    c.beginPath();
-    c.roundRect(x - w, y, w * 2, h, 5);
-    c.fillStyle = css(tone(STONE, y < top ? 0.16 : -0.1));
-    c.fill();
-    ink(c, 2.6, 0.8);
-  }
-  // Its lamp: a globe on a short neck, lit.
-  const ly = top - 52;
-  c.beginPath();
-  c.rect(x - 6, ly + 22, 12, 14);
-  c.fillStyle = css(IRON);
-  c.fill();
-  bloom(c, x, ly, 92, 92, LAMP, 0.55);
-  blob(c, x, ly, 27, 27, LAMP, 1);
-  c.beginPath();
-  c.arc(x, ly, 26, 0, Math.PI * 2);
-  c.fillStyle = css(mix(LAMP, [255, 255, 255], 0.45));
-  c.fill();
-  ink(c, 2.6, 0.75);
-}
-
-/** Its arch's height over the ground there, `x` across. */
-const archAt = (x: number, lift: number) => {
-  const u = (x - GATE.arch / 2) / ((POST.right - POST.left) / 2);
-  return POST.top - lift - 118 * (1 - u * u);
-};
-function plazaGate(c: Ctx) {
-  castShade(c, (s) => {
-    s.beginPath();
-    for (const x of [POST.left, POST.right])
-      s.ellipse(x + 34, POST.foot + 4, 82, 12, 0, 0, Math.PI * 2);
-    s.fill();
-  });
-  // Two hoops of iron, and rungs between them.
-  const xs = Array.from({ length: 41 }, (_, i) => {
-    return POST.left + ((POST.right - POST.left) * i) / 40;
-  });
-  const hoop = (lift: number) => {
-    c.beginPath();
-    xs.forEach((x, i) =>
-      i ? c.lineTo(x, archAt(x, lift)) : c.moveTo(x, archAt(x, lift)),
-    );
-  };
-  c.lineCap = "round";
-  c.strokeStyle = css(IRON);
-  c.lineWidth = pen(9);
-  for (const x of xs.filter((_, i) => i % 4 === 2)) {
-    c.beginPath();
-    c.moveTo(x, archAt(x, -14));
-    c.lineTo(x, archAt(x, 26));
-    c.stroke();
-  }
-  c.lineWidth = pen(15);
-  for (const lift of [-14, 26]) {
-    hoop(lift);
-    c.stroke();
-  }
-  // Leaves grown along it, and small lights among them.
-  for (let i = 0; i < 58; i++) {
-    const x = POST.left + 8 + ((POST.right - POST.left - 16) * i) / 57;
-    const y = archAt(x, 26) + Math.sin(i * 2.4) * 9;
-    c.save();
-    c.translate(x, y);
-    c.rotate(Math.sin(i * 1.7) * 1.2);
-    c.beginPath();
-    c.ellipse(0, 0, 13, 7, 0, 0, Math.PI * 2);
-    c.fillStyle = css(tone(LEAF, ((i % 5) - 2) * 0.09));
-    c.fill();
-    ink(c, 1.6, 0.55);
-    c.restore();
-  }
-  for (let i = 0; i < 9; i++) {
-    const x = POST.left + 40 + ((POST.right - POST.left - 80) * i) / 8;
-    bloom(c, x, archAt(x, 8), 26, 26, LAMP, 0.6);
-    blob(c, x, archAt(x, 8), 7, 8, [255, 244, 206], 1);
-  }
-  for (const x of [POST.left, POST.right]) post(c, x);
 }
 
 const CASE = { w: 300, h: 210 } as const;
@@ -331,7 +216,6 @@ export const FINALE_GOODBYES_SET = {
   id: "finale-goodbyes",
   pictures: {
     "vale-gates-lit": { w: LIT.w, h: LIT.h, paint: gatesLit },
-    "plaza-gate": { w: GATE.w, h: GATE.h, scale: 1.2, paint: plazaGate },
     "dizzy-stars": { ...STARS, paint: stars(NEAR_STARS) },
     "dizzy-stars-far": { ...STARS, paint: stars(FAR_STARS) },
     suitcase: { w: 240, h: 176, paint: suitcaseShut },

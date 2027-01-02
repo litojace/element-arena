@@ -83,6 +83,12 @@ export interface AnimationPose {
   hp: number;
   speed: number;
   angle: number;
+  /**
+   * It walks away from us, in depth (a story comic's road), which its place on
+   * the picture can't tell: how far it has gone over the ground, rig units,
+   * and how long it takes over a step, s.
+   */
+  treads?: { gone: number; every: number };
   /** The way it goes, where that isn't the way it faces: it walks backwards
    *  in a fight. Its trail lies behind this (skins/trail-back.ts). */
   moveAngle?: number;
@@ -144,6 +150,12 @@ export interface AnimationPose {
    * the viewer's right over 0 (a story comic).
    */
   crest?: number;
+  /** Its tail is held by something and doesn't sway: this many radians over
+   *  where it rests (a story comic's two stuck by their tails). */
+  tailHeld?: number;
+  /** How strongly its tail glows, 0 to 1: a magnet at work (a story comic's
+   *  Coilemur; tail-charge.ts). */
+  tailCharge?: number;
   /** How far all of it leans, radians: its tail stays on the ground (a story
    *  comic; the First Tussle's bump). */
   lean?: number;

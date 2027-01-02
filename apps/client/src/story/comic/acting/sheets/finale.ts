@@ -105,7 +105,7 @@ export const FINALE_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     everybody: {
       pyranda: [["open", "listen", { mood: "gentle" }]],
-      cindrake: { still: "It stands in the scenery, and its face falls." },
+      cindrake: [["open", "shy", { paw: "left" }]],
     },
     "scared-of-me": { duskveil: [["b0", "shy", { mood: "sad" }]] },
     "wrong-note": { auralynx: [["b0", "nod", { mood: "gentle" }]] },

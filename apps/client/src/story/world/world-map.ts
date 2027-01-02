@@ -58,7 +58,7 @@ import { prizePreview, prizeSource } from "./reward-view";
 import { openItemPreview, openItemPreviewNow } from "../../item-preview";
 import { mountTrail, type TrailMount } from "./trail/trail-mount";
 import { mountBookList, type BookList } from "./book-list";
-import { comicWait } from "./comic-wait";
+import { comicWait, type ShowFilm } from "./comic-wait";
 import type { ComicOpening } from "../comic/comic-screen";
 
 export interface WorldMapHooks {
@@ -72,6 +72,9 @@ export interface WorldMapHooks {
   /** The comic the player comes to next, to get ready while the page is
    *  idle (null: none; let go of the one before). */
   comesNext?(comicId: string | null): void;
+  /** The story's film again, over the map; without it the map has no way to
+   *  it. Resolves once it is closed, or called off. */
+  film?: ShowFilm;
   /** Back out of the map: to PLAY when it was opened from there. */
   onLeave?(to: WorldLeave): void;
   /** The champion whose token walks the trail (else the chapter's lead). */
@@ -89,6 +92,7 @@ export interface WorldMapHandle {
 /** The elements whose focus survives a redraw, by their data hook. */
 const FOCUS_KEYS = [
   "data-wm-tab",
+  "data-wm-film",
   "data-wm-region",
   "data-wm-sofar",
   "data-wm-stop",
@@ -161,7 +165,7 @@ export function openWorldMap(
   let arriving = true;
   /** The open chapters' pictures are in, before any comic's. */
   let chaptersIn: Promise<void> | undefined;
-  /** A comic is open over the map. */
+  /** A comic, or the film, is open over the map. */
   let reading = false;
 
   const focusKey = () => {
@@ -175,6 +179,7 @@ export function openWorldMap(
     worldMarkup(view, cards, {
       leave,
       offline,
+      film: !!hooks.film,
       state: story,
       catalog,
       champion: hooks.champion?.(),
@@ -345,6 +350,13 @@ export function openWorldMap(
     }
     render();
   };
+  /** The film again; the map stays as it was under it. */
+  const watch = async () => {
+    if (reading || !hooks.film) return;
+    reading = true;
+    await wait.openFilm(hooks.film).finally(() => (reading = false));
+    void readyNext();
+  };
   const fly = (plan: Omit<FlightPlan, "layer" | "pin">) => {
     const mine = (flight = flyThroughClouds({
       layer,
@@ -473,6 +485,7 @@ export function openWorldMap(
     }
     // Nothing under the clouds can be meant.
     if (flight?.blind) return;
+    if (hit("data-wm-film") !== null) return void watch();
     if (hit("data-wm-sofar") !== null) {
       view.book = "sofar";
       return render();

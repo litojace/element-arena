@@ -9,6 +9,7 @@
  * Options: SIZE=852x393; LANGS=en (the first is filmed); SCALE=2;
  * MOTION=reduced; LOW=1 for Low graphics; STILLS=3.1,3.4 also keeps those
  * seconds as PNGs; CLIP=0 takes the stills alone; SOUND=0 leaves it silent;
+ * REPLY=<id> answers a page on the way that asks (else its first answer);
  * FFMPEG=<path>.
  */
 import { expect, test } from "@playwright/test";
@@ -37,6 +38,7 @@ const STILLS = (process.env.STILLS ?? "")
   .split(",")
   .filter(Boolean)
   .map(Number);
+const REPLY = process.env.REPLY;
 const CLIP = process.env.CLIP !== "0";
 
 test(`${COMIC}/${PAGE}`, async ({ browser }) => {
@@ -53,7 +55,7 @@ test(`${COMIC}/${PAGE}`, async ({ browser }) => {
     await page.evaluate(() => localStorage.setItem("ea-graphics", "low"));
   await openStepped(page, COMIC);
   await pressAuto(page); // off: it stays on the page it is turned to.
-  await turnTo(page, PAGE);
+  await turnTo(page, PAGE, REPLY);
 
   mkdirSync(OUT, { recursive: true });
   const from = await page.evaluate(() => performance.now());
