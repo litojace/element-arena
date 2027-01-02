@@ -40,13 +40,15 @@ jobs:
           ./gradlew --no-daemon assembleDebug
           mkdir -p ../../../after
           cp app/build/outputs/apk/debug/app-debug.apk ../../../after/app.apk
-      - uses: actions/download-artifact@v4
-        with:
-          name: tussletails-test-apk
-          path: before
-          # 2.0 at d40f4d6792, without it.
-          run-id: 53207171493
-          github-token: ${{ github.token }}
+      - name: The same app without it
+        run: |
+          git fetch -q --depth 1 origin 9aa4a6b817dfad953ef436a1aed9d1232753f106
+          git checkout -q FETCH_HEAD -- apps/client/android/app/src/main/res/values/styles.xml apps/client/capacitor.config.ts
+          npm exec -w apps/client -- cap sync android | tail -3
+          cd apps/client/android
+          ./gradlew --no-daemon assembleDebug
+          mkdir -p ../../../before
+          cp app/build/outputs/apk/debug/app-debug.apk ../../../before/app.apk
       - name: Let the emulator use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -54,26 +56,14 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           sudo apt-get install -y --no-install-recommends webp >/dev/null
           df -h / | tail -1
-      # Android 15, whose web view is older than 140, then the newest Android
-      # there is an emulator for.
-      - name: Both phones
+      # The newest Android there is an emulator for (Android 15 is measured).
+      - name: The newest phone
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" && mkdir -p "$ANDROID_AVD_HOME"
-          sdkmanager --list > images.txt 2>/dev/null || true
-          grep -oE 'system-images;android-[0-9.]+;google_apis[a-z0-9_]*;x86_64' images.txt | sort -uV | tail -12
-          OLD='system-images;android-35;google_apis;x86_64'
-          NEW=$(grep -oE 'system-images;android-[0-9.]+;google_apis[a-z0-9_]*;x86_64' images.txt | sort -uV | tail -1)
+          IMAGE='system-images;android-37.2;google_apis;x86_64'
           (yes || true) | sdkmanager --licenses >/dev/null 2>&1 || true
-          for image in "$OLD" "$NEW"; do
-            echo "::group::$image"
-            (yes || true) | sdkmanager --install emulator platform-tools "$image" | tail -1
-            echo no | avdmanager create avd --force -n test --package "$image" --device pixel_6 >/dev/null
-            printf 'hw.cpu.ncore=4\nhw.ramSize=4096M\n' >> "$ANDROID_AVD_HOME/test.avd/config.ini"
-            timeout 1500 node scripts/android/strip-probe.mjs before/*.apk after/app.apk || echo "the probe ended with $?"
-            adb emu kill || true
-            sleep 15
-            pkill -9 qemu-system || true
-            sdkmanager --uninstall "$image" >/dev/null 2>&1 || true
-            echo "::endgroup::"
-          done
+          (yes || true) | sdkmanager --install emulator platform-tools "$IMAGE" | tail -1
+          echo no | avdmanager create avd --force -n test --package "$IMAGE" --device pixel_6 >/dev/null
+          printf 'hw.cpu.ncore=4\nhw.ramSize=4096M\n' >> "$ANDROID_AVD_HOME/test.avd/config.ini"
+          timeout 2400 node scripts/android/strip-probe.mjs before/app.apk after/app.apk

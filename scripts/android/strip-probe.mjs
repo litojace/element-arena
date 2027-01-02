@@ -61,7 +61,14 @@ async function startEmulator() {
   ).unref();
   for (let i = 0; i < 120; i++) {
     await sleep(5000);
-    if (tryAdb("shell", "getprop", "sys.boot_completed") === "1") return;
+    // (Said before every service is there on a slow start.)
+    if (
+      tryAdb("shell", "getprop", "sys.boot_completed") === "1" &&
+      /^\d+$/.test(
+        tryAdb("shell", "settings", "get", "global", "device_provisioned"),
+      )
+    )
+      return;
   }
   say(readFileSync(LOG, "utf8").split("\n").slice(-20).join("\n"));
   throw new Error("no boot in 10 minutes");
