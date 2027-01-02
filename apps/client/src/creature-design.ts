@@ -1182,7 +1182,9 @@ export function creatureLayers(
     arms,
     // A tailored costume sews its own.
     sleeve: costume ? null : sleeveOf(id, art, p),
-    sleeveless: costume ? null : sleevelessCloth(id, art, p),
+    sleeveless: costume
+      ? (costume.armholes ?? null)
+      : sleevelessCloth(id, art, p),
     tailoredArms: !!costume && !costume.bareArms,
     heldTouch: costume?.heldTouch,
     nearEarInFront: nearEarInFront(id, art, look?.skin),

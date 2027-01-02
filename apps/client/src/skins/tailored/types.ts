@@ -19,6 +19,8 @@ import type { OverTail } from "./over-tail";
 export interface Kit extends SoftKit {
   /** Who wears it: what is drawn of its hands takes its size (hand-size.ts). */
   wearer: Wearer;
+  /** The view it is drawn in (TailorView.dir). */
+  view: RedesignView;
   /** For what a paw holds: where its sleeve ends (TailoredLayer.cuffEnds). */
   cuffEnds?: Pt;
 }
@@ -96,6 +98,9 @@ export interface TailoredCostume {
   heldTouch?: HeldTouch;
   /** Leaves the champion its own bare arms, and the way they hold things. */
   bareArms?: boolean;
+  /** Its raised arms come bare out of armholes in this cloth
+   *  (RedesignContext.sleeveless). */
+  armholes?: string;
   /** Takes off what it wears on its wrists, under long sleeves (older-look.ts). */
   bareWrists?: boolean;
   /**

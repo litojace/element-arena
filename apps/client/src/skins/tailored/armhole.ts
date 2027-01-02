@@ -60,17 +60,17 @@ function eased(side: readonly Pt[]): Pt[] {
 
 /** How long a line takes to swell from nothing (art units). */
 const SWELLS = 9;
-/** The first `SWELLS` of a run of points, for a line's soft end. */
-export function softEnd(run: readonly Pt[]): Pt[] {
+/** The first `swells` of a run of points, for a line's soft end. */
+export function softEnd(run: readonly Pt[], swells = SWELLS): Pt[] {
   const end = [run[0]];
-  for (let i = 1, long = 0; i < run.length && long < SWELLS; i++) {
+  for (let i = 1, long = 0; i < run.length && long < swells; i++) {
     long += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
     end.push(run[i]);
   }
   return end;
 }
-export const fadedOut = (run: readonly Pt[], ink: string) =>
-  flat(swelling(softEnd(run), CHAMPION_OUTLINE), ink);
+export const fadedOut = (run: readonly Pt[], ink: string, swells?: number) =>
+  flat(swelling(softEnd(run, swells), CHAMPION_OUTLINE), ink);
 
 /** How far a round shoulder rises past the sleeve's root (art units). */
 const SHOULDER_RISE = 4;

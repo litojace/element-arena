@@ -19,8 +19,15 @@ import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { pastHem, spineSleeve } from "./sleeve";
 import { bodyOf, furOf, headFrom } from "./base";
 import { rounded, type Spine } from "./materials";
-import { blush, lampLight, type Kit } from "./soft";
+import { backTicks, blush, lampLight, shoulderTone, type Kit } from "./soft";
 import { jointsOf } from "./joints";
+import {
+  flipRoot,
+  grownTentacle,
+  outOfArmhole,
+  type Root,
+  type RootPlace,
+} from "./grown-tentacle";
 import { coversRoot } from "./open-backs";
 import { grownBehind, roundedBehind } from "./tail-behind";
 import { FLIPPERS } from "./limb-motion";
@@ -53,6 +60,12 @@ const suckersOn = (t: Tones, spine: Spine, side: 1 | -1, count: number) =>
       ),
     )
     .join("");
+/** How one starts that is not whole from its root: out of the skin it lies on, or
+ *  out of an armhole in this cloth. */
+interface Grows {
+  root?: Root;
+  armhole?: string;
+}
 /** An arm of the octopus along its spine, suckers on one side of it. */
 const tentacle = (
   k: Kit,
@@ -61,27 +74,64 @@ const tentacle = (
   spine: Spine,
   side: 1 | -1,
   suckers = 4,
+  { root, armhole }: Grows = {},
 ) => {
-  const ys = spine.map(([, y]) => y),
-    [x, y, r] = spine[spine.length - 1];
-  return (
-    k.form(
-      ribbon(spine),
-      k.linear(
+  if (root)
+    return grownTentacle(
+      k,
+      {
         name,
-        [0, Math.min(...ys) - 6, 0, Math.max(...ys) + 8],
-        [
-          [0, t.fur.coat],
-          [0.45, t.p.mid],
-          [1, t.fur.deep],
-        ],
-      ),
+        spine,
+        side,
+        suckers: suckersOn(t, spine, side, suckers),
+        color: t.p.mid,
+        ink: t.p.dark,
+      },
+      root,
+    );
+  const ys = spine.map(([, y]) => y),
+    [x, y, r] = spine[spine.length - 1],
+    coat = k.linear(
+      name,
+      [0, Math.min(...ys) - 6, 0, Math.max(...ys) + 8],
+      [
+        [0, t.fur.coat],
+        [0.45, t.p.mid],
+        [1, t.fur.deep],
+      ],
+    ),
+    dress =
       rounded(spine, spine[0][2], t.p.dark, side) +
-        suckersOn(t, spine, side, suckers),
-    ) +
+      suckersOn(t, spine, side, suckers);
+  return (
+    (armhole
+      ? outOfArmhole(k, spine, coat, dress, armhole)
+      : k.form(ribbon(spine), coat, dress)) +
     // Its tip, unseen: Goldmend dips it in gold ink.
     mark(dot(x, y, r, r, "none"), "tip")
   );
+};
+/** Its arms' (the viewer's right one's): over the shoulder from the neck, and
+ *  out of the armpit. */
+const ARM_ROOT: RootPlace = {
+  lines: { upper: 0.2, lower: 0.34 },
+  over: [
+    [111.5, 107.4],
+    [118.6, 113.6],
+    [125, 121.4],
+  ],
+  lit: 0.24,
+  fades: [111.4, 122, 129, 122],
+};
+/** From behind the torso lies over it: its line goes in under that one. */
+const ARM_ROOT_BEHIND: RootPlace = {
+  ...ARM_ROOT,
+  lit: 0.02,
+  over: [
+    [106, 112],
+    [114, 117],
+    [121.6, 122.4],
+  ],
 };
 const flip = (spine: Spine): Spine => spine.map(([x, y, r]) => [200 - x, y, r]);
 const moved = (spine: Spine, by: number): Spine =>
@@ -173,6 +223,7 @@ const curlBehind = (k: Kit, t: Tones) => {
         flat(shape, deep) +
         roundedBehind(CURL_BEHIND, CURL[0][2], t.p.dark) +
         suckersOn(t, CURL, -1, 6),
+      { soft: 5 },
     ) + mark(dot(x, y, r, r, "none"), "tip")
   );
 };
@@ -391,12 +442,17 @@ export const shadopusPolished: Redesign = {
   },
   groundDrop: 11.6,
   draw(ctx) {
-    const { dir, prefix, palette, sleeve, skin } = ctx,
+    const { dir, prefix, palette, sleeve, sleeveless, skin } = ctx,
       k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
-    const { body } = bodyOf(k, dir, { fur: t.fur, belly: t.belly });
+    const bareBack = back && !coversRoot("shadopus", skin);
+    const { body } = bodyOf(k, dir, {
+      fur: t.fur,
+      belly: t.belly,
+      marks: bareBack ? { up: backTicks(t.fur.deep, true) } : {},
+    });
     const look = (x: number) => slyEye(k, t, ctx, x);
     const at = side ? (s: Spine) => moved(s, 2) : (s: Spine) => s;
     const leg = (name: string, turn: (s: Spine) => Spine, out: 1 | -1) =>
@@ -404,7 +460,21 @@ export const shadopusPolished: Redesign = {
       tentacle(k, t, `${name}i`, at(turn(INNER)), out, 3);
     const same = (s: Spine) => s;
     const arm = (name: "armL" | "armR", spine: Spine, out: 1 | -1) => {
-      const bare = tentacle(k, t, name, spine, out);
+      const grows = back ? ARM_ROOT_BEHIND : ARM_ROOT,
+        root = name === "armR" ? grows : flipRoot(grows);
+      const bare = tentacle(
+        k,
+        t,
+        name,
+        spine,
+        out,
+        4,
+        side
+          ? {}
+          : sleeveless
+            ? { armhole: sleeveless }
+            : { root: { ...root, tone: shoulderTone(t.fur) } },
+      );
       if (!sleeve) return bare;
       const lies = !side ? "grown" : name === "armL" ? "behind" : "across";
       return (
@@ -419,10 +489,7 @@ export const shadopusPolished: Redesign = {
         legR: leg("legR", same, -1),
         armL: arm("armL", side ? FAR_REACH : flip(REACH), 1),
         armR: arm("armR", side ? NEAR_REACH : REACH, side ? 1 : -1),
-        tail:
-          back && !coversRoot("shadopus", skin)
-            ? curlBehind(k, t)
-            : tentacle(k, t, "curl", CURL, -1, 6),
+        tail: bareBack ? curlBehind(k, t) : tentacle(k, t, "curl", CURL, -1, 6),
         head: head(k, t, dir),
         ears: "",
         eyes: back ? "" : side ? look(79) : look(81) + look(119),

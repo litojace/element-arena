@@ -17,7 +17,14 @@ import {
 import { ARM_POSES } from "../../apps/client/src/champion-redesign/plush/arm-poses";
 import { armsIn } from "../../apps/client/src/skins/tailored/arms-in";
 import { PYRANDA_ARMS } from "../../apps/client/src/skins/tailored/folded-arms";
-import type { TailorView } from "../../apps/client/src/skins/tailored/types";
+import type {
+  Kit,
+  TailorView,
+} from "../../apps/client/src/skins/tailored/types";
+import { definitions } from "../../apps/client/src/champion-redesign/kit";
+import { ARMPIT } from "../../apps/client/src/skins/garment-line";
+import { bodice } from "../../apps/client/src/skins/tailored/bodice";
+import { fabric } from "../../apps/client/src/skins/tailored/fabric";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import {
   COVERED,
@@ -211,6 +218,63 @@ describe("what lies on a shoulder", () => {
       expect(end).not.toContain("clip-path");
     },
   );
+});
+
+// Each tentacle was whole from its root, so a raised one lay on the chest like a
+// sausage, with a line across the shoulder.
+describe("Shadopus's raised arms", () => {
+  const armR = (skin?: string) => {
+    useRedesign("shadopus", POLISHED.shadopus!);
+    return creatureLayers(
+      "shadopus",
+      "down",
+      "normal",
+      skin ? { skin } : null,
+      false,
+      "raised",
+    ).layers.armR;
+  };
+  /** Filled with a color that comes out of the body's from nothing. */
+  const MELTS = /fill="url\(#[^)]*armRRoot/;
+  it("grow out of its skin", () => {
+    expect(armR()).toMatch(MELTS);
+  });
+  it.each(["alma-mexicana", "astral-court"])(
+    "come whole out of a garment with no sleeve (%s)",
+    (collection) => {
+      const arm = armR(`shadopus-${collection}`);
+      expect(arm).toContain("armR");
+      expect(arm).not.toMatch(MELTS);
+    },
+  );
+});
+
+// Under a raised sleeve the side's line was still coming in from nothing: thin,
+// with a nick where the two met.
+describe("the side of Halcyra's coats", () => {
+  /** How high the line round its cloth begins. */
+  const begins = (view: "down" | "left") => {
+    const k = {
+      ...definitions("t"),
+      wearer: { id: "halcyra", arms: "rest" },
+      view,
+    } as Kit;
+    const art = bodice(k, "M80 110L74 160L126 160L120 110Z", "#fff", "", {
+      fabric: fabric("cotton", "#ffffff"),
+      ink: "#000000",
+    });
+    return Math.min(
+      ...[...art.matchAll(/<path d="M[\d.]+ ([\d.]+)[^"]*"[^>]*fill="none"/g)]
+        .map(([, y]) => +y)
+        .filter((y) => y > 120),
+    );
+  };
+  it("is whole up to where a raised wing's sleeve meets it", () => {
+    expect(begins("down")).toBeLessThan(130);
+  });
+  it("stays as it was in profile, where no wing covers it at rest", () => {
+    expect(begins("left")).toBe(ARMPIT);
+  });
 });
 
 // Pyranda's cuffs stood where its shoulder had been, so the cut end of each
