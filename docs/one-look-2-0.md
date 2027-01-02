@@ -40,8 +40,11 @@ about
   fisher.
 - **Files:** `plaza/fishing-guide/painted/*.webp` (4).
 - **Whose:** account 2 (the Plaza).
-- **Mend:** small: run `scripts/fishing-guide/paint.spec.ts` again and look at
-  the four. Its framing may need a nudge; not tried yet.
+- **Mended here:** taken again with `scripts/fishing-guide/paint.spec.ts`, which
+  now also keeps the koi out from under the day's count. Tidefin is today's
+  drawing too.
+
+![Old and new guide pictures](one-look-2-0/a2-guide-old-new.webp)
 
 ## Kept by the owner: the start screen's paintings
 
@@ -83,10 +86,11 @@ Cragmuff, Inkpurr and the Storm Twins agree with their arenas.
 
 ![Comic places](one-look-2-0/b2-comic-places.webp)
 
-Chapter 5's "dojo" is an outdoor tatami garden, the Bamboo Dojo court a wooden
-hall. Chapter 1's "hollow" is a brown cave with amber crystals, the Crystal
-Hollow court violet with teal ones. They may be meant as other places. Account
-1's.
+Chapter 5's "dojo" IS the Bamboo Dojo: the comic follows a duel on that court
+(`c5-t1`) and the script says "the Dojo's floor". It is drawn outdoors, on tatami
+mats; the court is a wooden hall. Account 2's. Chapter 1's "hollow" is a brown cave with amber crystals, the Crystal
+Hollow court violet with teal ones. It may be meant as another
+place. Account 1's.
 
 ### B3. The Spire's small icon
 
