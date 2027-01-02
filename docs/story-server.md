@@ -65,7 +65,7 @@ Every account asks once, as it signs in: `GET /api/story`, on the website and
 in both apps (`app/story-finished-wiring.ts`).
 
 - **Yes** (its state): the story's cards, map and comics may show, from level
-  7 on (`feature-unlocks.ts`), or at any level where the answer says
+  2 on (`feature-unlocks.ts`), or at any level where the answer says
   `anyLevel`, which opens everything else that waits for a level too. One
   module puts the answer to work (`story/server-word.ts`).
 - **No** (404): nothing of the story shows, and nobody asks again until the

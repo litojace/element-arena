@@ -21,9 +21,19 @@ show to this player, below its level (`feature-unlocks.ts`), and until
 the server has sent the story's state. Until then nothing is drawn or
 fetched (`tests/unit/story-intro-off.test.ts`).
 
-At level 7 the "Unlocked" sheet comes first. Its Open begins with the
-premiere, made while the sheet is read. Later means later: it then comes the
-next time the game is opened, at the first free Lobby (`putOffPremiere()`).
+The story opens at level 2, with the first win (owner, 1 Jan 2027: "Mở ở cấp
+2"). The premiere says so, in place of the "Unlocked" sheet (`ownFilm` in
+`feature-unlocks.ts`): one of them, never both. It comes at the next free
+Lobby, and waits for a visit without a lesson: after the training or the tour
+a player wants to play (`app/lobby-visit.ts`). It is kept as seen at its end,
+or when it is skipped to there, so a game closed in the middle shows it
+again, three times at most (`PREMIERE_TRIES`).
+
+While the player is in the story, on its map, in a comic or between two
+stages, nothing of the Lobby's comes up by itself
+(`story/story-in-front.ts`). What the story's XP opened meanwhile stands on
+one sheet when they are back on the Lobby ([onboarding.md](onboarding.md),
+"Side systems open by level").
 
 ## The Lobby's card: the chapter's poster
 
@@ -70,12 +80,8 @@ change in their time (`castActs` in `comic/comic-stage.ts`). A comic on Low
 shows each panel as it ends; in a film that had you startled before the wrong
 note came.
 
-Making it takes a few seconds (its pictures, rigs and sounds). Where
-something else is read just before, `makePremiereReady()`
-(`app/story-intro-wiring.ts`) makes it then, `maybeShowPremiere()` shows it at
-once, and `dropReadyPremiere()` lets it go when they'd rather not. One made
-ahead is made again if the fighter, the outfit or the language has changed
-since (`tests/unit/premiere-gate.test.ts`).
+Making it takes a few seconds (its pictures, rigs and sounds): that is done
+behind the Lobby, which stays the player's own until the film is ready.
 
 | #   | Picture                                                                       | What a new player learns               |
 | --- | ----------------------------------------------------------------------------- | -------------------------------------- |

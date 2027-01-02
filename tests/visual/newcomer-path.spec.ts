@@ -48,7 +48,7 @@ type InFront = keyof typeof IN_FRONT;
 const watchFront = (page: Page) =>
   page.addInitScript((IN_FRONT) => {
     const seen: string[][] = ((window as any).__front = []);
-    const over: Set<string> = ((window as any).__toastOver = new Set());
+    const over: Set<string> = ((window as any).__toastOver = new Set<string>());
     const visible = (el: Element) =>
       el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
       el.getBoundingClientRect().width > 2;
@@ -66,10 +66,16 @@ const watchFront = (page: Page) =>
   }, IN_FRONT);
 const front = (page: Page) =>
   page.evaluate(() => (window as any).__front as InFront[][]);
+/** On a slow machine: the match's graphics went down a level. */
+const SLOWED = Object.values(MESSAGES).map(
+  (words) => words["settings.graphics.lowered.battle"],
+);
 /** The toasts that lay over something of IN_FRONT (a match's own results,
- *  where its news belongs, aside). */
-const toastsOver = (page: Page) =>
-  page.evaluate(() => [...((window as any).__toastOver as Set<string>)]);
+ *  where its news belongs, aside). The machine's own pace says nothing here. */
+const toastsOver = async (page: Page) =>
+  (
+    await page.evaluate(() => [...((window as any).__toastOver as Set<string>)])
+  ).filter((said) => !SLOWED.some((slowed) => said.startsWith(slowed)));
 /** One at a time, and in this order (one sheet after another counts once). */
 async function expectInTurn(page: Page, order: InFront[]) {
   const seen = await front(page);

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import {
   openHub,
   openPlaza,
@@ -26,8 +27,8 @@ import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 // until the player leaves it, on one sheet (lobby/openings.ts).
 type Size = Screen & { phone: boolean };
 const SMALL: Size = { name: "667x375", width: 667, height: 375, phone: true };
-const RUNS: { size: Size; lang: string }[] = [
-  ...["en", "es", "vi", "zh-Hans", "ja", "ko"].map((lang) => ({
+const RUNS: { size: Size; lang: Locale }[] = [
+  ...(["en", "es", "vi", "zh-Hans", "ja", "ko"] as const).map((lang) => ({
     size: SMALL,
     lang,
   })),
@@ -51,6 +52,15 @@ const RUNS: { size: Size; lang: string }[] = [
   },
 ];
 
+/** Their first match is behind them: PLAY shows the modes, and Getting started
+ *  its second step. */
+const firstMatchBehind = (page: Page) =>
+  page.addInitScript((account) => {
+    localStorage.setItem(
+      `arena-guide:${account}`,
+      JSON.stringify({ done: { bot: true }, started: true, steps: 4 }),
+    );
+  }, ACCOUNT);
 const sheetOf = (page: Page) => page.locator("[data-ui-confirm] .ui-modal");
 
 for (const { size, lang } of RUNS)
@@ -76,6 +86,36 @@ for (const { size, lang } of RUNS)
       expect(await layoutProblems(page, size)).toEqual([]);
       await expectMarksWhole(page, `the unlock sheet ${size.name} ${lang}`);
       await snap(page, info, `unlock-sheet-four-${size.name}-${lang}`);
+      expect(errors).toEqual([]);
+    });
+
+    test("Getting started points at the story's first stage", async ({
+      page,
+    }, info) => {
+      await playerAt(page, 2, { matches: 2, seen: 2 });
+      await storyIs(page, storyAfter(0));
+      await firstMatchBehind(page);
+      await page.addInitScript((l) => {
+        localStorage.setItem("ea-locale", l);
+      }, lang);
+      const errors = await openHub(page);
+      if (size.inset) await setInsets(page, size.inset);
+      const title = MESSAGES[lang]["welcome.guide.story.title"];
+      const card = page.locator("#lobby-guide");
+      await expect(card).toContainText(title);
+      await settle(page);
+      expect(await layoutProblems(page, size)).toEqual([]);
+      await expectMarksWhole(page, `the guide's card ${size.name} ${lang}`);
+      await snap(page, info, `guide-story-card-${size.name}-${lang}`);
+      await card.click();
+      const step = page.locator("[data-guide] .guide-step.is-next");
+      await expect(step).toContainText(title);
+      await settle(page);
+      expect(await layoutProblems(page, size)).toEqual([]);
+      await expectMarksWhole(page, `the guide's sheet ${size.name} ${lang}`);
+      await snap(page, info, `guide-story-sheet-${size.name}-${lang}`);
+      await step.locator("[data-guide-go]").click();
+      await expect(page.locator(".wm-screen")).toBeVisible({ timeout: 30_000 });
       expect(errors).toEqual([]);
     });
   });
@@ -140,13 +180,7 @@ test("levels gained in the story wait until the player leaves it", async ({
   page,
 }) => {
   await playerAt(page, 2, { matches: 2, seen: 2 });
-  // (Their first match is behind them: PLAY shows the modes.)
-  await page.addInitScript((account) => {
-    localStorage.setItem(
-      `arena-guide:${account}`,
-      JSON.stringify({ done: { bot: true }, started: true }),
-    );
-  }, ACCOUNT);
+  await firstMatchBehind(page);
   const errors = await start(page, SMALL);
   await playFromMap(page);
   // The stage's XP, and as good as a chapter's with it.

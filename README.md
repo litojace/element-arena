@@ -31,7 +31,7 @@ Player cards on each side (pick, state and pet; theirs hidden), your fighter big
 <td colspan="2" valign="top">
 <img src="docs/readme/story.webp" alt="The story's world map, The Eighth Note: a painted island in a blue sea with the Spire in the middle and eight places around it. Two chapters are done with 24 of 24 stars, the third, Inkwell Gardens, is picked, and clouds still cover the rest; on the right, chapter 3's card, The One with the Shadow, with its two friends, its stars, Stages and a gold Continue.">
 <br><b>A story: The Eighth Note</b><br>
-Something in the world is off-key, and it is up to you and a few new friends to find out why. Seven chapters and a finale: 61 stages, comics in between that move and talk, seven Keepers with a note each, and stars, chests and friendships to collect. It opens at level 7.
+Something in the world is off-key, and it is up to you and a few new friends to find out why. Seven chapters and a finale: 61 stages, comics in between that move and talk, seven Keepers with a note each, and stars, chests and friendships to collect. It opens at level 2, with your first win.
 </td>
 </tr>
 <tr>
