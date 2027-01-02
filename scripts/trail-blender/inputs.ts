@@ -11,6 +11,9 @@ import { reachedScripts } from "../python-inputs";
 import { layoutOf } from "./layout";
 
 const HERE = "scripts/trail-blender/";
+/** Where a land's scripts find what they import, the first that has it: a
+ *  land may borrow from a court's kit (sandcastle.py). */
+const KITS = [HERE, "scripts/comic-blender/", "scripts/court-blender/"];
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 export const PAINTED_DIR = ROOT + "apps/client/src/story/world/trail/painted/";
 
@@ -52,7 +55,7 @@ export function layersOf(chapter: string): string[] {
 const reached = (from: readonly string[]) =>
   reachedScripts(
     from.map((f) => HERE + f),
-    [HERE],
+    KITS,
   );
 
 /** The scripts a chapter is modeled by, relative to the repository: its own

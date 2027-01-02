@@ -10,7 +10,6 @@ from camera import GROUND, UNIT
 from decking import PLANK, boardwalk
 from kinds import LITTLE, THING
 from kit import stand
-from paving import landing
 from placing import place
 from terrain import Terrain, stand_landmark
 from things import rowboat
@@ -21,7 +20,8 @@ from . import props
 from .idol import WIDE, idol
 from .land import Flats
 from .light import SKYLIGHT, SUN
-from .stonework import causeway, ruin
+from .sandbank import sandbank
+from .stonework import causeway
 
 TOP = 110
 TURNS = {"reeds": 1.2, "reedBed": 0.5, "reef": 0.5, "crate": 0.25, "crabPot": 0.3, "seaStar": math.pi, "scallop": 0.7, "weed": math.pi, "rowboat": 0.16,
@@ -134,7 +134,7 @@ def build(layout):
     lair = next(p for p in layout["placements"] if p["kind"] == "idolSteps")
     x, k = lair["x"] / UNIT, lair["k"]
     front = GROUND.y_at(lair["y"])
-    landing(terrain, x, front, WIDE * k + 0.75, ruin, steps=4)
+    sandbank(terrain, x, front + 0.4, WIDE * k + 0.75)
     stand_landmark(idol(), (x, front + 1.40 * k, 0.05), k * 0.96, layout)
 
     before = layout["before"]
