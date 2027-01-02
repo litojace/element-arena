@@ -38,7 +38,11 @@ import type { BakedSprite } from "../plaza/plaza-sprite";
 import { addCanvasTexture } from "../canvas-texture";
 import { artWidths, type RigAsset } from "./assets";
 import type { SheetCell } from "./part-sheet";
-import { sizedRigSvg } from "./rig-textures";
+import {
+  keepMirroredInPlace,
+  setResolution,
+  sizedRigSvg,
+} from "./rig-textures";
 import { drawAtShare, shrink, type DrawnSource } from "./shrunk-texture";
 
 /** A part kept as pixels: its pixels, and its drawing. */
@@ -242,11 +246,13 @@ export function keepRigPartsAsPixels(scene: Phaser.Scene): RigPixels {
   };
   scene.textures.on("addtexture", added);
   scene.textures.on("removetexture", removed);
-  const stopShown = onShown(repaint);
+  const stopShown = onShown(repaint),
+    stopMirrors = keepMirroredInPlace(scene);
   scene.events.once("destroy", () => {
     scene.textures.off("addtexture", added);
     scene.textures.off("removetexture", removed);
     stopShown();
+    stopMirrors();
     for (const key of [...parts.keys()]) removed(key);
   });
   let run = 0;
@@ -311,8 +317,8 @@ export function keepRigPartsAsPixels(scene: Phaser.Scene): RigPixels {
         part.svg = svg;
         part.width = part.source.width = w;
         part.height = part.source.height = h;
-        part.source.resolution = w / width;
         part.texture.get().setSize(w, h);
+        setResolution(part.texture, w / width);
         paint(part);
       }
     },

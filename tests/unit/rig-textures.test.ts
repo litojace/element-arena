@@ -3,6 +3,8 @@ import { artWidths, rigAssets } from "../../apps/client/src/animation/assets";
 import {
   loadRigTextures,
   setRigTextureScale,
+  keepMirroredInPlace,
+  setResolution,
   showTexture,
   turnLike,
   textureResolution,
@@ -164,4 +166,39 @@ describe("a mirrored part (a raised left arm is the right one mirrored)", () => 
       expect(edgesOf(light)[1]).toBeCloseTo(right);
     },
   );
+
+  // 2 Jan 2027: ears lay beside the head once the window had grown.
+  it("stays where it is as its texture is swapped for a finer or a coarser one", () => {
+    type Heard = (...told: unknown[]) => void;
+    const heard = new Map<string, Heard>();
+    const manager = {
+      on: (event: string, fn: Heard) => void heard.set(event, fn),
+      off: (event: string) => void heard.delete(event),
+      emit: (event: string, ...told: unknown[]) => heard.get(event)?.(...told),
+    };
+    const [mirrored, plain, other] = [true, false, true].map((flipX) => {
+      const image = imageAt(3);
+      showTexture(image as never, "arm", [0.44, 0.7], flipX);
+      const source = image.frame.source;
+      return Object.assign(image, { texture: { source: [source], manager } });
+    });
+    plain.frame = mirrored.frame;
+    plain.texture = mirrored.texture;
+    const before = [mirrored, plain, other].map(edgesOf);
+    const list = [{ list: [mirrored, plain] }, other];
+    const stop = keepMirroredInPlace({
+      textures: manager,
+      children: { list },
+    } as never);
+    for (const resolution of [1.3, 6]) {
+      mirrored.frame.realWidth = ART * resolution;
+      setResolution(mirrored.texture as never, resolution);
+      [mirrored, plain, other].forEach((image, i) => {
+        expect(edgesOf(image)[0]).toBeCloseTo(before[i][0]);
+        expect(edgesOf(image)[1]).toBeCloseTo(before[i][1]);
+      });
+    }
+    stop();
+    expect(heard.size).toBe(0);
+  });
 });
