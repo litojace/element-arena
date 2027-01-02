@@ -4,13 +4,12 @@ blue) and of every warning; brass, slate and warm stone round it."""
 import courtkit  # noqa: F401
 import kit
 
-FLOOR, SEAM = ("#35523f", "#314d3c", "#3a5845"), "#16241f"
+FLOOR, SEAM = ("#395048", "#354b44", "#3e564d"), "#182522"
 VERDIGRIS = "#6aa890"                       # old runs along the seams
 BARE, WORN = "#755434", 0.58                # where feet have kept the copper brown, how much at most
 EDGE = "#b8935c"                            # the polished edge of a fold, a rivet, a rib
 DEEP, DEEP_LOW, DEEP_CLEAR = "#161e38", "#202b4c", "#1c2452"
 SKY_RAIN, SKY_CLEAR = "#2c3956", "#2e3a78"
-TOWN = "#ffc873"                            # the town's lights, seen down through the clear side's gaps
 
 
 def copper(n=0):

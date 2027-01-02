@@ -1,8 +1,7 @@
 """How the concert hall's roof is painted over: night, and two weathers that meet
 over the hall. On the left (Crackle's) slate rain clouds with curtains of rain; on
-the right (Fizz's) it has cleared: moonlit banks, and the town's gold lights far
-below between them. The floor gets neither: nothing soft and no color of the sky
-lies on it."""
+the right (Fizz's) it has cleared and the banks lie in moonlight. The floor gets neither:
+nothing soft and no color of the sky lies on it."""
 import courtkit  # noqa: F401
 import os
 from dataclasses import replace
@@ -13,6 +12,7 @@ import numpy as np
 from kinds import THING
 from noise import mix, rgb, smooth
 from paint import Air
+from spire.cloudsea import evened
 
 from . import palette as P
 from . import plan
@@ -22,12 +22,14 @@ AIR = Air(haze="#b9c0d6", near=0, far=1, least=0, most=0, lift="#060a10", warm="
           sea=("#303c7a", "#4c5a9c", "#8794cf"))
 STORM = replace(AIR, sea=("#27314c", "#414f6e", "#71809e"))
 # How much of the clouds lies in the shade, the body's own color and the light.
-TONES = 5, 50, 96
+TONES = 6, 56, 98
 GRAIN = 0.020
 # Plates, stands and stone are built: the brush holds still.
 WANDER = 0
 # Rain over the clouds: its color, how much at most, how far it leans (px per px down).
 RAIN = "#a9b7cf", 0.24, -0.22
+# What the windows lend the cloud before them: color, how much at most.
+WINDOW, WINDOW_GLOW = "#c99a78", 0.48
 # What the rain washed off the copper gutter, down the hall's stone: color, how much.
 RUNS = "#6f9f8c", 0.42
 
@@ -39,23 +41,21 @@ def clearing(layer):
 
 
 def deep(layer, clear):
-    """What shows between the clouds: the city's air far below."""
+    """What shows between the clouds: the night far below."""
     low = mix(rgb(P.DEEP), rgb(P.DEEP_LOW), smooth(0.35, 0.75, layer.cloudy(210, 3, 3)) * 0.8)
-    low = mix(low, rgb(P.DEEP_CLEAR), 0.7 * clear)
-    lamps, glow = town(layer)
-    return mix(low, rgb(P.TOWN), np.maximum(lamps, glow) * clear)
+    return mix(low, rgb(P.DEEP_CLEAR), 0.7 * clear)
 
 
-def town(layer):
-    """The town's lights, far below: small warm points, thick in a few quarters."""
-    step = 9.0
-    cols, rows = (np.broadcast_to(v, layer.shape) for v in (layer.cols(), layer.rows()))
-    i, j = np.floor(cols / step), np.floor(rows / (step * 0.7))
-    roll = lambda k: np.modf(np.abs(np.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453))[0]
-    off = np.hypot(cols - (i + 0.25 + 0.5 * roll(1)) * step, (rows - (j + 0.3 + 0.4 * roll(2)) * step * 0.7) / 0.8)
-    quarters = smooth(0.50, 0.68, layer.cloudy(240, 3, 9))
-    there = (roll(3) < 0.10 + 0.55 * quarters) * (0.45 + 0.55 * roll(4))
-    return (there * smooth(2.0, 0.7, off)).astype(np.float32), (0.20 * quarters).astype(np.float32)
+def foot(layer):
+    """1 on the bank the hall's foot sinks into. It lies in the hall's shadow."""
+    cols = layer.cols()
+    return smooth(1010, 1110, layer.rows()) * smooth(-420, -240, cols) * smooth(2020, 1840, cols)
+
+
+def window_light(layer, img):
+    """The hall's lit windows on the cloud in front of them."""
+    warm = np.clip((img[..., 0] - img[..., 2] - 0.25) * 4, 0, 1) * (layer.rows() > 1000) * (layer.kind == THING)
+    return np.clip(layer.blur(warm.astype(np.float32), 52) * 1.5, 0, 1)
 
 
 def in_the_open(layer, clouds):
@@ -97,8 +97,12 @@ def air(layer, img):
     if os.path.exists(fog_brush.path(layer.stem)):
         clouds = fog_brush.read(layer, layer.stem, None)
         stands = in_the_open(layer, clouds)
+        glow = window_light(layer, img)
         open_ = 1 - clouds.cover
-        seen = mix(clouds.over(STORM, img, open_, TONES)[0], clouds.over(AIR, img, open_, TONES)[0], clear)
+        weathers = lambda fog: mix(fog.over(STORM, img, open_, TONES)[0], fog.over(AIR, img, open_, TONES)[0], clear)
+        # In the hall's shadow its tops need light too.
+        seen = mix(weathers(clouds), weathers(evened(layer, clouds)[0]), 0.8 * foot(layer))
+        seen = mix(seen, rgb(WINDOW), WINDOW_GLOW * glow * clouds.cover)
         img = mix(seen, img, stands)
         layer.hidden = under = smooth(0.05, 0.6, clouds.cover) * (1 - stands)
     # Far off the clouds sink into the sky of their own side.
