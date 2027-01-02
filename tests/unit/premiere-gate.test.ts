@@ -12,6 +12,8 @@ const game = vi.hoisted(() => ({
   story: undefined as (() => void) | undefined,
   told: [] as string[],
   whileMade: () => {},
+  /** What "Start chapter 1" leads to is on the device. */
+  atHand: async () => {},
   made: [] as { star: string; shown: boolean; closed: boolean }[],
 }));
 vi.mock("../../apps/client/src/lobby/hub", () => ({
@@ -47,6 +49,9 @@ vi.mock("../../apps/client/src/invite", () => ({
 vi.mock("../../apps/client/src/story/my-story", () => ({
   onMyStory: (heard: () => void) => (game.story = heard),
   onStoryVisit: () => {},
+}));
+vi.mock("../../apps/client/src/story/story-ahead", () => ({
+  storyAtHand: () => game.atHand(),
 }));
 vi.mock("../../apps/client/src/story/intro/my-moment", () => ({
   noteStoryVisit: () => {},
@@ -101,6 +106,7 @@ beforeEach(() => {
   game.made = [];
   game.told = [];
   game.whileMade = () => {};
+  game.atHand = async () => {};
   lobbyVisitBegins(false);
   bindStoryIntro({ audio: {} as never });
 });
@@ -125,10 +131,30 @@ describe("the premiere comes up", () => {
     expect(game.made).toEqual([]);
   });
   it("not when they went elsewhere while it was made: later", async () => {
+    game.whileMade = () => (game.scene = "plaza");
     maybeShowPremiere();
-    game.scene = "plaza";
     await settled();
     expect(game.made[0]).toMatchObject({ shown: false, closed: true });
+    expect(game.due).toBe(true);
+  });
+  it("only once what its button leads to is here; nothing is made before", async () => {
+    let here = () => {};
+    game.atHand = () => new Promise((come) => (here = come));
+    maybeShowPremiere();
+    await settled();
+    expect(game.made).toEqual([]);
+    here();
+    await settled();
+    expect(game.made).toMatchObject([{ shown: true }]);
+  });
+  it("not made for somebody who left for a match while that came", async () => {
+    let here = () => {};
+    game.atHand = () => new Promise((come) => (here = come));
+    maybeShowPremiere();
+    game.scene = "plaza";
+    here();
+    await settled();
+    expect(game.made).toEqual([]);
     expect(game.due).toBe(true);
   });
   it("not where it can't be kept that it showed: it would come every time", async () => {

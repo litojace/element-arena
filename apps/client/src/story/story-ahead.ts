@@ -24,6 +24,17 @@ const openToThem = () => {
   return level !== undefined && storyShown() && !storyLockedAt(level);
 };
 
+/** All they see first in the story, on this device, one picture after another
+ *  for as long as it is `wanted`. Rejects if the story's screens don't load. */
+export async function storyAtHand(wanted: () => boolean = () => true) {
+  const { firstPictures, downloadPicture } = await loadStoryScreens();
+  const story = myStory();
+  for (const picture of story ? firstPictures(story) : []) {
+    if (!wanted()) return;
+    await downloadPicture(picture);
+  }
+}
+
 async function download() {
   const mine = ++run;
   const wanted = () => mine === run && inHub && openToThem();
@@ -31,12 +42,7 @@ async function download() {
   await new Promise((done) => setTimeout(done, STORY_AHEAD_MS));
   if (!wanted()) return;
   try {
-    const { firstPictures, downloadPicture } = await loadStoryScreens();
-    const story = myStory();
-    for (const picture of story ? firstPictures(story) : []) {
-      if (!wanted()) return;
-      await downloadPicture(picture);
-    }
+    await storyAtHand(wanted);
   } catch (error) {
     // Offline or a new version: opening the story asks again, and says so.
     console.warn("story-ahead: the story's screens didn't load", error);

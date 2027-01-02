@@ -21,6 +21,7 @@ import {
   onWindowFocus,
 } from "./app/lifecycle";
 import { playRecipe } from "./sfx";
+import { storyOutOfTheWay } from "./story/story-in-front";
 import {
   isHubSong,
   placeOf,
@@ -269,6 +270,8 @@ export class AudioManager {
     void this.tracks
       .load(ctx, songOf("lobby"))
       .then(() => this.warmGame())
+      // (A story's page on a slow line comes before the next duel's song.)
+      .then(() => storyOutOfTheWay())
       .then(() => {
         // (A Lobby's song that failed is asked for again by begin.)
         for (const theme of warmOrder())

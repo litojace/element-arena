@@ -16,6 +16,11 @@ import {
 } from "../../apps/client/src/music/song-turns";
 import type { MusicTheme } from "../../apps/client/src/music-files";
 import type { Snapshot } from "@arena/shared";
+/** Resolves once no story is in front (story-in-front.ts). */
+const story = vi.hoisted(() => ({ away: async () => {} }));
+vi.mock("../../apps/client/src/story/story-in-front", () => ({
+  storyOutOfTheWay: () => story.away(),
+}));
 
 const BACKGROUNDS = Object.values(SONGS).flat();
 const RESULTS = ["victory", "defeat", "draw"] as const;
@@ -152,6 +157,7 @@ async function flush() {
 }
 let page: EventTarget & { hidden: boolean };
 beforeEach(() => {
+  story.away = async () => {};
   forgetTurns();
   vi.useFakeTimers();
   contexts = [];
@@ -389,6 +395,20 @@ describe("playing the recordings", () => {
     expect(library.ready("pvp")).toBe(undefined);
     expect(library.settled("raid")).toBe(true);
   });
+  it("leaves the line to the story while that is in front; a match's own song never waits", async () => {
+    let leave = () => {};
+    story.away = () => new Promise((done) => (leave = done));
+    const { audio, net } = manager();
+    await net.finish("lobby");
+    for (const theme of warmOrder().slice(1))
+      expect(net.fetched(theme), theme).toBe(0);
+    audio.prepare(matchMusic({} as Snapshot));
+    expect(net.fetched("pvp")).toBe(1);
+    leave();
+    await net.finish("pvp");
+    for (const theme of warmOrder()) expect(net.fetched(theme), theme).toBe(1);
+  });
+
   it("decodes the Lobby's song at launch, then a duel's and the endings, one at a time", async () => {
     const { audio, net, ctx } = manager();
     const order: string[] = [];

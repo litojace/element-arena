@@ -22,5 +22,14 @@ export async function toTheNextScreen<T>(work: () => Promise<T>): Promise<T> {
 export const storyInFront = () =>
   onTheWay > 0 || !!document.querySelector(".wm-screen, .story-comic");
 
+/** Between two looks at whether the story is out of the way (ms). */
+const LOOK_AGAIN_MS = 1_000;
+/** For a download nobody waits for yet: it leaves the line to the story while
+ *  that is in front. Resolves once it isn't, or `signal` ends the wait. */
+export async function storyOutOfTheWay(signal?: AbortSignal) {
+  while (storyInFront() && !signal?.aborted)
+    await new Promise((done) => setTimeout(done, LOOK_AGAIN_MS));
+}
+
 /** They left the story and are on the Lobby again: what waited may come. */
 export const storyLeft = () => document.dispatchEvent(new Event(PANEL_EVENT));

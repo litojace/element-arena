@@ -11,6 +11,7 @@ import { openStoryFromLobby } from "../lobby/menu";
 import { noteStoryVisit, premiereDue } from "../story/intro/my-moment";
 import type { ComicAudio } from "../story/comic/comic-sounds";
 import { onMyStory, onStoryVisit } from "../story/my-story";
+import { storyAtHand } from "../story/story-ahead";
 import { storyLeft } from "../story/story-in-front";
 import { lobbyFree } from "./lobby-free";
 import { taughtThisVisit } from "./lobby-visit";
@@ -51,7 +52,15 @@ export function maybeShowPremiere() {
     });
 }
 
+/**
+ * "Start chapter 1" stands at its end, a few seconds in for who skips it: on
+ * a slow line the clouds then stood for half a minute (2 Jan 2027). So what
+ * comes behind it is on the device before the film is made. They play on
+ * meanwhile; the downloads stop with the free Lobby and go on with the next.
+ */
 async function playPremiere() {
+  await storyAtHand(lobbyFree);
+  if (!premiereDue() || !lobbyFree()) return undefined;
   const { makePremiere } = await import("../story/premiere/premiere");
   const film = await makePremiere(audio);
   const due = premiereDue();
