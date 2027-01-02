@@ -478,3 +478,29 @@ That is 8.5 s, 7.7 after the bridge. If the scenes with their new times still go
 **Stays, whatever it costs:** the elevator; "I'm not holding you. We're just close."; the five shadows and the drop; the three knocks; "Five minutes" and "TEN minutes!"; the night over the city; the last eight seconds.
 
 **Where the time goes first:** 3, 4, 8 (about 4 s), then 25, 31 to 33 (about 2 s), then 51 and 60.
+
+### The climb as a sketch, and the new seconds (`91fc340e29`): what goes, this time counted
+
+**The climb (sketch, 12.1 to 15.1 s): yes, it reads at once as coming up from below.** The dark that lets go of it step by step is better than a lamp on the wall; ours goes. For the filming:
+
+- **Must:** the mitts lie **on** the sill, flat, when the chin does. Now they stand upright beside the cheeks the whole time and hold nothing.
+- **Must:** 4 doesn't begin with Pyranda whole on the roof and the bag already out (15.2). Between the two comes the slip back down, and then the paw over the edge, as above.
+- **Could:** the first bob (12.2 to 12.5) is nearly black on black; a little more light on the ear tips. The empty doorway may be 1.0 s instead of 1.8.
+
+**The arithmetic.** The film stands at 184.2 s with 3b; with all the new seconds of the timing table it is 197.3. So 18.3 s have to come out, not the 8 we counted on this morning. Joining what tells one thing gives 3.6: 3b and 4 together 7.5; 8 and 8b together 4.4. That leaves 193.7.
+
+|               | **A, our advice**                                                               | B                                                                              |
+| ------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Goes          | 30, 31, 32, 54, 2b                                                              | 30, 54, 2b, 45, 26b, 39                                                        |
+| Changes       | 33 without its line, 2.0 s: only the hat. 27 half a second longer: the way home | 27 half a second longer                                                        |
+| Film          | 179.0 s                                                                         | 178.7 s                                                                        |
+| Lines that go | "Ow! Ow! Best night ever! Ow!" and "You came BACK!"                             | "Ow! Ow! Best night ever! Ow!"                                                 |
+| What it costs | The run on the rail and the ball of fur                                         | The chestnut, the drop that answers the still shadow, and who it is that pulls |
+
+**Why A.** The owner says it is rushed, and nowhere do more things happen than from 1:15 to 1:37. In A there is **one** escape and it is played out: run, a hair from the handle, the pull, "You're back!", the towel; Coilemur hops home with its guest on its tail; the hat on top; that is one kindness too many, and Voltkit fires. "You came BACK!" five seconds after "You're back!" is the same joke twice. And the quiet half keeps everything: shadow, drop, chestnut. This replaces what we wrote above about three pulls.
+
+In 33 the box hangs by its nails on the tail between the two: from there it comes under Coilemur's chin in 37. Voltkit has no round fur from 33 on.
+
+**Not to touch:** 62 (the owner wants endings less rushed), 59b, 39, 26b in A.
+
+**Too quick, and not in the table:** 16 and 24 each have five things in them. Take one out instead of adding time: in 16 the second look at the bucket, in 24 Pyranda's nod.
