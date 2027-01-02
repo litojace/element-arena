@@ -211,14 +211,7 @@ export const inMyMouth: ComicPanel = {
     to: { x: 0, y: 4, zoom: 1.24 },
     ms: 3000,
   },
-  actors: [
-    { ...awake, moods: [{ at: 1200, mood: "hurt" }] },
-    // Right under it: they look up.
-    ...round(undefined, {
-      tidefin: { gaze: "up-right", headLean: -8 },
-      astrabun: { gaze: "up-left", headLean: 8 },
-    }),
-  ],
+  actors: [{ ...awake, moods: [{ at: 1200, mood: "hurt" }] }, ...round()],
   props: [...onTheTable, ...clues(4, 2600)],
   bubbles: [
     {

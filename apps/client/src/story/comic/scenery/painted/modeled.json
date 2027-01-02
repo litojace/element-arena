@@ -519,12 +519,11 @@
     ]
   },
   "heights_airship": {
-    "inputs": "9d0ef1e4562802bd82b9b2b24f702871fe3f47327263bf561fe56f3abd82e8d4",
+    "inputs": "80d571a48787ac74d77ba272ef0c2046b6d493dc6fb5ea340a253f11eace8376",
     "scripts": [
       "scripts/comic-blender/heights_airship/__init__.py",
       "scripts/comic-blender/heights_airship/air.py",
       "scripts/comic-blender/heights_airship/cargo.py",
-      "scripts/comic-blender/heights_airship/coil_rim.py",
       "scripts/comic-blender/heights_airship/corner.py",
       "scripts/comic-blender/heights_airship/deck.py",
       "scripts/comic-blender/heights_airship/joinery.py",
@@ -534,7 +533,6 @@
       "scripts/comic-blender/lantern_yard/views.py"
     ],
     "pictures": [
-      "heights-coil-rim",
       "heights-deck",
       "heights-rail"
     ]

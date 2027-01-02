@@ -36,23 +36,18 @@ const leaningOut: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "normal",
-  gaze: "down-right",
-  headLean: 7,
   layer: "mid",
   tilt: 13,
   // (It stops where the turf does.)
   noShadow: "painted",
   spot: { x: 48.2, bottom: 43.6, height: 22.5 },
 };
-/** You, a step back from the edge on the grass, beside Astrabun: what you look
- *  at (the dreams out over the edge, Dew in front of you) is lower than you. */
-const youBeside = (facing: "left" | "right"): ComicActor => ({
+/** You, a step back from the edge on the grass, beside Astrabun. */
+const youBeside = (facing: ComicActor["facing"]): ComicActor => ({
   who: "you",
   pose: "idle",
   facing,
   mood: "normal",
-  gaze: `down-${facing}`,
-  headLean: facing === "left" ? -8 : 8,
   layer: "mid",
   spot: { x: 42.6, bottom: leaningOut.spot.bottom, height: 22.5 },
 });
@@ -153,12 +148,7 @@ export const CHAPTER_4_EDGE: Comic = {
             ...afterThem,
             dew,
             youBeside("left"),
-            {
-              ...leaningOut,
-              facing: "left",
-              gaze: "down-left",
-              headLean: -7,
-            },
+            { ...leaningOut, facing: "left" },
           ],
           props: [
             whirl,
@@ -228,14 +218,7 @@ export const CHAPTER_4_BACK_AGAIN: Comic = {
           actors: [
             dew,
             youBeside("left"),
-            {
-              ...leaningOut,
-              facing: "left",
-              gaze: "down-left",
-              headLean: -7,
-              tilt: 0,
-              mood: "happy",
-            },
+            { ...leaningOut, facing: "left", tilt: 0, mood: "happy" },
           ],
           props: [
             whirl,

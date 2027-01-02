@@ -55,8 +55,6 @@ export const CHAPTER_7_ANSWER: Comic = {
               mood: "focus",
               at: 0.3,
               beats: [{ at: 60, pose: "basic" }],
-              gaze: "up-right",
-              headLean: -9,
               spot: { x: 11, bottom: -6, height: 62 },
             },
             {
@@ -76,8 +74,6 @@ export const CHAPTER_7_ANSWER: Comic = {
               at: 0.3,
               noShadow: "cut off",
               beats: [{ at: 60, pose: "basic" }],
-              gaze: "up-right",
-              headLean: -9,
               spot: { x: 50, bottom: -6, height: 54 },
             },
             {

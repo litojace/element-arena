@@ -241,11 +241,9 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             pose: "idle",
             facing: "right",
             mood: "dizzy",
-            // On the crown of its head, its crest spread on the sand.
-            tilt: 163,
+            turned: 180,
             begins: { x: -34 },
             legs: [{ at: 100, ms: 1200, to: { x: 0 } }],
-            rocks: { at: 1250, by: 5, every: 800, times: 3 },
             has: ORDER_ON_CHEST,
             spot: { x: 38, bottom: ROW.wreck, height: 34 },
           },
@@ -378,8 +376,6 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             mood: "gentle",
             moods: [{ at: 2900, mood: "worried" }],
             turns: [{ at: 2900, facing: "right" }],
-            // Up at the riders on the crest.
-            gazes: [{ at: 3050, gaze: "up-right" }],
             spot: { x: 47, bottom: ROW.wreck, height: 32 },
           },
           {
@@ -387,8 +383,6 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             pose: "idle",
             facing: "left",
             turns: [{ at: 2300, facing: "right" }],
-            // Up at the riders on the crest.
-            gazes: [{ at: 2450, gaze: "up-right" }],
             moods: [{ at: 2300, mood: "worried" }],
             spot: { x: 64, bottom: ROW.wreck, height: 38 },
           },
