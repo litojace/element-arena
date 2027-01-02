@@ -18,9 +18,9 @@ const HOLDING: readonly (readonly [CharacterId, x: number])[] = [
   ["glacelle", 35],
   ["cindrake", 31],
   ["sunbara", 58.5],
-  ["duskveil", 62.5],
-  ["tidefin", 67.5],
-  ["astrabun", 74],
+  ["duskveil", 63],
+  ["astrabun", 67.5],
+  ["tidefin", 72],
 ];
 /** Where Fawnfare goes once it finds no breath: behind you. */
 const HIDES_AT = 59;
@@ -118,7 +118,7 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             pose: "idle",
             facing: "left",
             floats: JUST_OFF,
-            spot: { x: 77, bottom: HALL_ROW.near, height: 28 },
+            spot: { x: 79.5, bottom: HALL_ROW.near, height: 28 },
           },
           {
             // A huge breath; nothing; and round behind you.
@@ -143,9 +143,9 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
           {
             who: "crackle",
             line: "story.finale.itsShy",
-            left: 66,
-            right: 22,
-            top: 40,
+            left: 75,
+            right: 11,
+            top: 34,
             at: 5400,
           },
         ],
