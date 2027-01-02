@@ -609,3 +609,8 @@ Musts elsewhere:
 Could: a shorter cap bill in the first pictures of the side view (5, 7); a contact shadow under the bucket in 51.
 
 Open: all shots still at 10 pictures a second, and the sound.
+
+Added after `one_picture.py` had finished, both in 51:
+
+- Must 4: 140.133 to 140.167, Coilemur's tail jumps back to its first place in one picture, after sliding out under the box's corner.
+- Must 5: from 140.6, the umbrella's shadow lies apart from it, and the bucket has none where it touches the floor.
