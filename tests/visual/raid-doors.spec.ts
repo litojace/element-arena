@@ -134,6 +134,34 @@ const fill = (line: string, words: Record<string, string | number>) =>
 const card = (page: Page, boss: RaidBossId) =>
   page.locator(`[data-raid-card="${boss}"]`);
 
+/** Locked cards whose name stands off the line of the others in their row. */
+const nameLines = (page: Page) =>
+  page.evaluate(() => {
+    const rows = new Map<number, number>();
+    return Array.from(
+      document.querySelectorAll<HTMLElement>(".rh-card.is-locked"),
+    ).flatMap((card) => {
+      const row = Math.round(card.getBoundingClientRect().top);
+      const name = card.querySelector(".rh-card-name")!;
+      const top = name.getBoundingClientRect().top;
+      const line = rows.get(row) ?? top;
+      rows.set(row, line);
+      return Math.abs(top - line) > 1 ? [name.textContent] : [];
+    });
+  });
+/** How far the sunburst round the sheet's block runs past its panel (px). */
+const raysOut = (page: Page) =>
+  page.evaluate(() => {
+    const block = document.querySelector<HTMLElement>(".unlock-art")!;
+    const inset = parseFloat(getComputedStyle(block, "::before").top);
+    const b = block.getBoundingClientRect();
+    const panel = block.parentElement!.getBoundingClientRect();
+    return Math.max(
+      panel.top - (b.top + inset),
+      b.bottom - inset - panel.bottom,
+    );
+  });
+
 /** Words of a locked card that don't fit their card whole. */
 const spilled = (page: Page) =>
   page.evaluate(async () => {
@@ -183,6 +211,9 @@ for (const lang of LANGS)
           );
           await settle(page);
           expect(await spilled(page)).toEqual([]);
+          expect(await nameLines(page), "names of a row on one line").toEqual(
+            [],
+          );
           expect(
             await layoutProblems(page, {
               inset: size.inset,
@@ -238,6 +269,10 @@ for (const lang of LANGS)
               phone: size.phone,
             }),
           ).toEqual([]);
+          expect(
+            await raysOut(page),
+            "rays over the buttons",
+          ).toBeLessThanOrEqual(1);
           const shot = `raid-doors-opened-${lang}-${label(size)}`;
           await expectMarksWhole(page, shot);
           await snap(page, info, shot);
@@ -264,7 +299,7 @@ test("a player without the story sees the raids' door alone", async ({
           : /^Clear .+'s raid to open$/,
       );
     }
-    await expect(page.locator(".rh-hall")).not.toContainText(/story/i);
+    await expect(page.locator(".rh-room")).not.toContainText(/story/i);
     await card(page, "grumblecrag").click();
     await expect(page.locator("[data-raid-story]")).toHaveCount(0);
     await expect(page.locator("[data-raid-start]")).toBeDisabled();
