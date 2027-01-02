@@ -82,7 +82,7 @@ const guarded = (turn: number) => {
  */
 export const HANGING_UNDER: Motion = {
   ...HANGING,
-  strikeOut: [7, 4.5],
+  strikeOut: [5.5, 4.5],
   limbSwing(turn, pose) {
     const swung = HANGING.limbSwing!(turn, pose);
     if (pose.raise === undefined) return swung;

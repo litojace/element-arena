@@ -60,17 +60,19 @@ const OPEN: Shoulder = {
 };
 /**
  * The same for an arm that strikes out from under a ruff or a scarf
- * (Redesign.strikeOut): its shoulder is over the body's front edge by then, so
- * the line along its underside begins there, not on the belly.
+ * (Redesign.strikeOut). The cloth hides its upper side; the line along its
+ * underside runs back under that to the middle of the body, where the shoulder
+ * is at rest, or the paw would seem to grow out of the chest.
  */
 const TUCKED: Shoulder = {
-  edge: { ...OPEN.edge, from: "M8.4 11.7", bows: ["8.6 14.5", "-7.8 12"] },
+  edge: { ...OPEN.edge, from: "M8.4 7", bows: ["8.4 12", "-7.8 12"] },
   swells: [
     [
-      [8.6, 14.2],
-      [8.4, 11.7],
-      [8.4, 10.6],
-      [8.4, 9.4],
+      [8.5, 9.6],
+      [8.4, 7],
+      [7.8, 2.6],
+      [6.6, -2],
+      [4.6, -6.4],
     ],
     OPEN.swells[1],
   ],
