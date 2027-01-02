@@ -231,6 +231,16 @@ of the surround's picture, which never shows. The memory stays the same, the
 file grows a little. `stand_round` must build for `side` what it builds for
 `around`.
 
+Look at the foot of such a court at 3x. The crisp pieces fill that hidden
+middle to its last row, and the row under it is the first one shown below the
+court. WebP keeps color at half size, so a little of a piece's color runs into
+that row. Lily Marsh and the Bamboo Dojo show about 2 levels of 255 there,
+which nobody sees; oak above pink cupboards in Sweet Kitchen showed a thin
+yellow line across the whole foot, so it goes without crisp sides. A court that
+shows one leaves the surround's own picture in the outermost rows: pieces a
+little less `tall` (`SHARP_SIDE`), for that court only, since another number
+there means rendering every court that has crisp sides again.
+
 **What floats is one table.** Lily Marsh's water moves in the client, and a
 swell passes round each pad. So the pads' places are the client's own
 (`courts/lily-marsh-afloat.ts`); `layout.ts` hands them to the model as
