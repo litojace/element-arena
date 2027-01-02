@@ -1,5 +1,6 @@
-"""The festival's lights with only coals in the open hearth, for the comic's own
-moving fire (festival.py is what hearthhollow-lights shows)."""
+"""Every hearth, window and lantern alight: only what they add is shipped
+(hearthhollow-lights; lamplight.py). The open hearth has only its coals: the
+flames are the comic's own, which move (backdrops/hearthhollow.ts)."""
 from peaks_hours import NIGHT
 
 from . import square

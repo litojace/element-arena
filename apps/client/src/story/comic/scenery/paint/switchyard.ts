@@ -1,16 +1,14 @@
 /**
  * The Switchyard's big transformer, whose flat lid Auralynx sits on, for the
- * world trail; and the rain over Coilworks' open places in the comic. (The
- * comic's yards are modeled: scripts/comic-blender/coil_switch, coil_magnets.)
+ * world trail. (The comic's yards are modeled: scripts/comic-blender/
+ * coil_switch, coil_magnets.)
  */
 
 import { FRAME, ROAD_TOP } from "../vale-frame";
-import { bloom, css, mix, pen, rng, type Ctx } from "./brush";
+import { bloom, css, mix, type Ctx } from "./brush";
 import { footprint, plate, slab, stormShade } from "./coilworks-form";
-import { layer } from "./coilworks-frame";
 import { hazardBand, insulators } from "./coilworks-machines";
 import { COIL } from "./coilworks-palette";
-import type { ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
 
@@ -97,30 +95,3 @@ export function bigTransformer(c: Ctx) {
   c.fill();
   bloom(c, x, y + 10, w * 0.5, 60, COIL.west, 0.2);
 }
-
-/** Rain close to the eye, thin and leaning, over any storm scene. */
-function rain(c: Ctx) {
-  const r = rng(417);
-  c.lineCap = "round";
-  for (let i = 0; i < 620; i++) {
-    const x = r() * (W + 200) - 100,
-      y = r() * H,
-      l = 26 + r() * 62;
-    c.beginPath();
-    c.moveTo(x, y);
-    c.lineTo(x - l * 0.2, y + l);
-    c.lineWidth = pen(1.6 + r() * 2.1);
-    c.strokeStyle = css(
-      x < W / 2 ? COIL.westCore : COIL.steelLit,
-      0.14 + r() * 0.22,
-    );
-    c.stroke();
-  }
-}
-
-export const SWITCHYARD_SET = {
-  id: "switchyard",
-  pictures: {
-    "coilworks-rain": layer(rain),
-  },
-} satisfies ScenerySet;

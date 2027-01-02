@@ -21,6 +21,7 @@ import {
   STREET_STORM_OUT,
 } from "./split-storm";
 import { SCREEN_BARS } from "../scenery/coilworks-places";
+import { RAIN_FAR, rainLands, rainNear } from "./rain";
 
 /**
  * The town from above, with one of its powers on, under one of its skies;
@@ -177,13 +178,14 @@ export const COILWORKS_BACKDROPS = {
   /** On the tram's roof, by its trolley pole; its power comes on. */
   "coilworks-tram-roof": {
     layers: {
-      far: STREET_STORM,
+      far: [...STREET_STORM, RAIN_FAR],
       mid: [
         { picture: "coilworks-stop" },
         { picture: "tram-roof" },
         { picture: "tram-roof-power", at: 1200, over: 160 },
+        rainLands({ floor: TRAM_ROOF, across: [660, 2940] }),
       ],
-      near: [{ picture: "coilworks-rain" }],
+      near: [rainNear()],
     },
     ground: "painted",
     floor: TRAM_ROOF,
