@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { openEmptyPage } from "./empty-page";
 
 /*
  * Nobody hangs in the air on a page that has played out (owner, 25 Dec 2026:
@@ -120,7 +121,7 @@ for (const chapter of CHAPTERS)
     page,
   }) => {
     test.setTimeout(300_000);
-    await page.goto("/");
+    await openEmptyPage(page);
     const found: string[] = [];
     let played = 0;
     for (const { id } of COMICS.filter((c) => c.id.split(".")[0] === chapter)) {

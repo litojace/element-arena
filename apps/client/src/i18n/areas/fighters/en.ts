@@ -232,7 +232,7 @@ export const fighters = {
   "fighters.myPets.hint": "Your pets · renew, dress up, take along",
   "fighters.new": "New",
   "fighters.notForSale": "Not for sale",
-  "fighters.deal.off": "20% off today",
+  "fighters.deal.off": "{n}% off today",
   "fighters.deal.ends": "Ends in {time}",
   "fighters.earn": "Earn coins",
   "fighters.earn.pvp": "Win against players {win} · loss {loss}",

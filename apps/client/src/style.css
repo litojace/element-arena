@@ -12067,16 +12067,19 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
-/* The player: just their name (two lines rather than cut). */
+/* The player: their rank's badge and their name (two lines rather than
+   cut). */
 .rv-player {
-  display: -webkit-box;
   justify-self: stretch;
   margin-top: 8px;
   padding: 7px 2px 9px;
-  overflow: hidden;
   font-size: calc(13px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1.25;
+}
+.rv-player > span {
+  display: -webkit-box;
+  overflow: hidden;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;

@@ -21,6 +21,8 @@ const DOWN = 30;
 const SPREADS = 1.03;
 /** How fast mitts go down and up when the board turns over (s). */
 const TURNS = 0.22;
+/** How fast the board comes up when the hands are called (s). */
+const BOARD_COMES = 0.18;
 
 const { cols, rows } = GLOOMSHADE.hands,
   WIDE = 1600 / cols,
@@ -57,8 +59,17 @@ function mitt(
       alpha,
     });
 }
+const callAt = (w: RaidWarning) => w.startedAt ?? w.at - GLOOMSHADE.hands.delay;
+/**
+ * How much of the board's marked tiles shows, 0..1: the calm yard has no
+ * board, so it fades in as the hands are called, quickly, as it says where
+ * to stand.
+ */
+export const handsBoardShown = (w: RaidWarning, time: number) =>
+  smooth((time - callAt(w)) / BOARD_COMES);
+
 export function handsWarning(stage: Stage, w: RaidWarning) {
-  const start = w.startedAt ?? w.at - GLOOMSHADE.hands.delay,
+  const start = callAt(w),
     shift = w.shiftAt ?? Infinity,
     up = (from: number) =>
       clamp((stage.time - from) / Math.max(0.1, (w.at - from) * 0.8)),
