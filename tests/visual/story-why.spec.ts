@@ -262,12 +262,10 @@ for (const size of SIZES)
         const words = document.createRange();
         words.selectNodeContents(row.parentElement!.firstElementChild!);
         const label = words.getBoundingClientRect().left,
-          icon = row
-            .querySelector(".title-tag > .title-badge")!
-            .getBoundingClientRect().left;
+          title = row.querySelector(".title-tag")!.getBoundingClientRect().left;
         return {
-          // The title's first icon starts under its label.
-          off: Math.round(Math.abs(icon - label)),
+          // The title starts under its label.
+          off: Math.round(Math.abs(title - label)),
           // The last picture (a frame's ring reaches past it) stays whole.
           room:
             row.closest(".wm-card")!.getBoundingClientRect().right -

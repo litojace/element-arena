@@ -1,5 +1,5 @@
-/* A player's title (title-tag.ts): its letters between two icons, no plate
-   or frame (owner, 28 Nov; 1 and 2 Jan). Sizes are in em, so a title keeps
+/* A player's title (title-tag.ts): its letters, no plate or frame (owner, 28
+   Nov; 1 and 2 Jan); Legendary, Mythical and Limited ones between two icons. Sizes are in em, so a title keeps
    the size of its place: 11 px over a fighter, 12 in a line, larger on the
    Profile. What a place may set:
      --badge  an icon's height, in letters' heights
@@ -32,6 +32,19 @@
   text-transform: uppercase;
   vertical-align: middle;
   white-space: pre;
+}
+/* The three lower tiers: the words alone (owner, 2 Jan: "3 bậc đó ko cần icon
+   2 đầu đâu"). */
+:root[data-ui="poster"] .title-tag.is-bare {
+  --badge: 0em;
+  --air: 0px;
+}
+/* Common is written as it is spelled, Rare in capitals: told apart without
+   their colors. */
+:root[data-ui="poster"] .title-tag[data-tier="common"] {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 :root[data-ui="poster"] .title-tag[data-tier="rare"] {
   --light: #f2f9ff;
@@ -81,7 +94,7 @@
      stroke has pointed corners in Chrome, which stood out of a script M as a
      spike. The letters' depth is on top of it, joined to them; the last
      five take the edge round that too. */
-  --edge: max(var(--name-edge, 1.4px), 0.1em);
+  --edge: max(var(--name-edge), 0.09em);
   --depth: color-mix(in srgb, var(--deep) 45%, var(--ink));
   text-shadow:
     0 0.09em 0 var(--depth),

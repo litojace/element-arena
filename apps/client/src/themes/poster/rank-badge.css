@@ -1,7 +1,7 @@
 /* A PvP rank's badge (art/rank-badge.ts): as wide as its place makes it. Its
    dark edge is the Lobby names' own (--name-edge), at every size. */
 :root[data-ui="poster"] {
-  --name-edge: 1.4px;
+  --name-edge: 1.2px;
 }
 :root[data-ui="poster"] .rank-badge {
   display: block;

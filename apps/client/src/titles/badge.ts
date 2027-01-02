@@ -2,9 +2,18 @@ import { titleTier } from "../../../../packages/shared/src/title-tier";
 import { TIER_BODY } from "./badge-bodies";
 import { titleDesign } from "./designs";
 
-/** A title's icon as an SVG: its own, or its tier's. */
-export const titleBadgeSvg = (title: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">${titleDesign(title)?.icon ?? TIER_BODY[titleTier(title)]}</svg>`;
+/** What stands at a title's two ends: its own icon, its tier's until it has
+ *  one, or nothing (Common, Rare and Epic). */
+const titleIcon = (title: string) =>
+  titleDesign(title)?.icon ?? TIER_BODY[titleTier(title)];
+/** A title's icon as an SVG, or none. */
+export function titleBadgeSvg(title: string) {
+  const icon = titleIcon(title);
+  return (
+    icon &&
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">${icon}</svg>`
+  );
+}
 
 /** The same few pictures again and again: encoded once each. */
 const addresses = new Map<string, string>();
@@ -15,6 +24,7 @@ const addresses = new Map<string, string>();
  */
 export function titleBadgeSrc(title: string) {
   const svg = titleBadgeSvg(title);
+  if (!svg) return undefined;
   let src = addresses.get(svg);
   if (!src) {
     src = `data:image/svg+xml,${encodeURIComponent(svg)}`;

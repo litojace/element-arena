@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
+import { TITLE_TIER_ROWS } from "../../packages/shared/src/title-tier";
+import { titleTag } from "../../apps/client/src/title-tag";
+import { ICON_EDGE_PX } from "../../apps/client/src/titles/badge-bodies";
 
 /**
  * A player's title looks the same everywhere it shows (owner, 5 Dec 2026:
@@ -130,5 +133,19 @@ describe("a title's look, everywhere", () => {
       /:root\[data-ui="poster"\]:where\(\[data-motion="reduced"\]\)\s+\.title-tag\[data-tier\]\s+> span/,
     );
     expect(css).not.toMatch(/prefers-reduced-motion/);
+  });
+
+  it("only Legendary, Mythical and Limited titles stand between two icons", () => {
+    for (const { name, tier, limited } of TITLE_TIER_ROWS)
+      expect(titleTag(name, null).split("title-badge").length - 1, name).toBe(
+        limited || tier === "legendary" || tier === "mythic" ? 2 : 0,
+      );
+  });
+
+  it("the icons' edge is the names' edge", () => {
+    const edge = read("apps/client/src/themes/poster/rank-badge.css").match(
+      /--name-edge: ([\d.]+)px/,
+    )!;
+    expect(ICON_EDGE_PX).toBe(Number(edge[1]));
   });
 });

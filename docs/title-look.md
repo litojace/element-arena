@@ -16,14 +16,21 @@ draws it, never a screen's own markup (`tests/unit/title-look.test.ts`).
   nha, đừng lố quá thôi, còn màu sắc thì đừng mix nó rối quá, vẫn cho m dùng
   gradient cho đẹp nhưng dễ đọc và thuận mắt xíu nha".
 - **One hue a title,** light to deep, over its own dark side.
-- **An icon at both ends,** never one alone: a button (Common), a nut (Rare),
-  a gem (Epic), a medal in laurel (Legendary), a winged star (Mythical). A
-  title sold or given for a time has a wax seal. Drawn in
-  `titles/badge-bodies.ts`; a title with a design of its own has a row in
-  `titles/designs.ts`.
-- **One edge,** `--name-edge` (1.4 px), for the letters, the icons, the name,
-  the crown and the rank's badge. The letters' edge is their shadow moved
-  twelve ways round: a text stroke has pointed corners in Chrome.
+- **Common, Rare and Epic are the words alone** (owner, 2 Jan 2027: "3 bậc đó
+  ko cần icon 2 đầu đâu"). Common is written as it is spelled and Rare in
+  capitals, so the two, in one font, are told apart without their colors.
+- **Legendary, Mythical and Limited stand between two icons,** never one
+  alone, each title with a pair of its own: its own thing, silhouette and hue
+  (`titles/designs.ts`). Until a title has its own, it borrows its tier's: a
+  medal in laurel, a winged star (`titles/badge-bodies.ts`). A title sold or
+  given for a time has a wax seal.
+- **One drawing an icon, at every size and place:** one clear thing in two or
+  three tones with one light, no mark under 1.5 px in the Lobby. Rich means a
+  good idea and shape, not many small lines.
+- **One edge,** `--name-edge` (1.2 px, `themes/poster/rank-badge.css`), for
+  the letters, the icons (`ICON_EDGE_PX`, held equal by a test), the name, the
+  crown and the rank's badge. The letters' edge is their shadow moved twelve
+  ways round: a text stroke has pointed corners in Chrome.
 - **About 3 px of air** between an icon and the letters at real size.
 
 ## What moves

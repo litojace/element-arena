@@ -36,6 +36,9 @@ const wear = (page: Page, [title, titleColor]: [string, string]) =>
     },
     { title, titleColor, ownedTitles: owned },
   );
+/** Only Legendary and Mythical stand between two icons (and Limited ones). */
+const iconsOf = (tier: string) =>
+  tier === "legendary" || tier === "mythic" ? 2 : 0;
 /** What a title tag is: its tier, its icons, whether anything in it moves,
  *  and whether a plate is painted behind it. */
 const tag = (page: Page, selector: string) =>
@@ -68,7 +71,7 @@ for (const title of TITLES) {
     const card = await tag(page, ".pf-card-title .title-tag");
     expect(card).toMatchObject({
       tier,
-      icons: 2,
+      icons: iconsOf(tier),
       plate: false,
       title: title[0],
     });
@@ -281,7 +284,7 @@ for (const [mine, theirs] of [
         });
         expect(look).toEqual({
           scene: true,
-          icons: 2,
+          icons: iconsOf(tier),
           edge: title,
           words: title,
           painted: tier !== "common",
