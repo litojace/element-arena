@@ -457,7 +457,15 @@ function drawMagnet(fx: Fx, m: Moment<Zone>) {
     sunk = BEDDED + (TALL - BEDDED) * Math.max(1 - up, under),
     // Reduce motion: it stands there, and fades in.
     come = fx.reduced ? comesIn(m.age) : 1,
-    g = (come < 1 ? faded(fx, come) : fx).stand(z.y - z.radius),
+    // Behind everyone in its ring; on a block, it is planted on top.
+    g = fx.from(
+      () => at,
+      () =>
+        (come < 1 ? faded(fx, come) : fx).stand(z.y - z.radius, {
+          ...{ x: at.x, up: 0, r: SPAN },
+          ground: at.y,
+        }),
+    ),
     shown = (1 - smoothstep(0, 0.4, m.gone)) * Math.min(1, m.age / 0.12);
   if (shown > 0) {
     fx.essential(() => {

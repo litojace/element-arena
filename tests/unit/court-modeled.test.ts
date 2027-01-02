@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ARENAS } from "@arena/shared";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
+import { coverOf } from "../../apps/client/src/battle/block-covers";
 import { COURT_ART } from "../../apps/client/src/courts/index";
 import { BLOCK_PAD, SURROUND_RECT } from "../../apps/client/src/court-frame";
 import {
@@ -149,4 +150,15 @@ it("the grey stand-in is a whole model: what render.py and paint_court.py ask of
   expect(files).toEqual(
     expect.arrayContaining([`${KIT}/grey/court.py`, `${KIT}/grey/air.py`]),
   );
+});
+
+it("says how high each block stands, for the effects round it", () => {
+  for (const id of MODELED) {
+    const { cover } = modelOf(id).layout;
+    for (const block of cover)
+      expect(
+        coverOf(id, block, 0).high,
+        `${id}: run scripts/block-heights/measure.mts ${id}`,
+      ).toBeGreaterThan(0);
+  }
 });

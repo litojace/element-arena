@@ -10,7 +10,7 @@ import { INK, currentLine } from "../../fx-bits/current";
 import { liveContact, liveCurrent } from "../../fx-bits/live-current";
 import { under } from "../../skill-light/lamp";
 import { litLine } from "../../skill-light/line";
-import { ROD_TOP } from "./rod";
+import { rodBall } from "./rod";
 
 /**
  * Lightning Rod's line from Voltkit to a rod. Live, a current runs along it
@@ -60,7 +60,7 @@ export function holdRodLine(scene: Phaser.Scene, line: RodLine) {
         "voltkit",
         Math.atan2(held.rod.y - held.y, held.rod.x - held.x),
       ) ?? { x: held.x, y: held.y },
-      to = { x: held.rod.x, y: held.rod.y - ROD_TOP };
+      to = rodBall(fx, held.rod);
     limp(fx, from, to, held.color, shows * (1 - k));
     current(fx, held, from, to, shows * k);
     litLine(scene, "lightning", held.color, under(held), held.rod, shows * k);
@@ -92,8 +92,10 @@ function current(fx: Fx, l: RodLine, from: Pt, to: Pt, alpha: number) {
   );
   const seed = l.rod.id * 5.1,
     main = currentLine(from, to, { now, seed, step: 21, stray: 9 }),
-    // Behind whoever crosses it, clear of every face.
-    g = fx.stand(Math.min(l.y, l.rod.y) - 2);
+    // Behind whoever crosses it, clear of every face; up to a rod on a block
+    // it runs over that block.
+    foot = fx.resting(l.rod),
+    g = foot.up ? fx.restLayer(foot) : fx.stand(Math.min(l.y, l.rod.y) - 2);
   liveCurrent(
     g,
     main,

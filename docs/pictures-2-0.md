@@ -44,6 +44,15 @@ champion or boss in them.
 The README and phone pictures also show the game's screens, so they are taken
 last, on the branch that collects 2.0 with all of main.
 
+**To renew (found 2 January):** all 18 `portrait.svg` and `selection.svg` are
+behind today's drawings again. Three scripts read them:
+`apps/site/tools/make-images.py` (the website's creatures),
+`scripts/instagram/make-posts.mjs` (posts) and `scripts/generate-icons.mjs` (app
+icons). Renew all 18 in one pull request of its own, once what the champions wear,
+their shoulders and their bending tails are in. The app icons are the owner's
+approved pictures and must not change by it: pin the drawings their script uses
+first.
+
 ## Painted by hand
 
 A script can't make these again.
