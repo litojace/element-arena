@@ -474,8 +474,9 @@
     inset: 0 4px;
   }
 }
-/* On a small tablet two buttons leave the words no room: they share the bar. */
-@media (min-height: 501px) and (max-width: 1100px) {
+/* On a small tablet two buttons and the cart's leave the words no room: they
+   share the bar (an iPad mini, 1133 px, too). */
+@media (min-height: 501px) and (max-width: 1140px) {
   :root[data-ui="poster"]
     .fit-room:not([data-fit-mode="wardrobe"])
     .ui-panel-foot:has(> .ui-actions > .ui-btn + .ui-btn)

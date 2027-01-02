@@ -93,7 +93,7 @@ const twoButtons = (page: Page) =>
         };
       });
     const cart = bar.querySelector(".fit-cart-toggle"),
-      gap = parseFloat(getComputedStyle(bar.querySelector(".ui-actions")!).gap);
+      gap = parseFloat(getComputedStyle(bar).columnGap);
     return {
       count: drawn.length,
       sameSize:
