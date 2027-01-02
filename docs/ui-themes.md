@@ -92,8 +92,9 @@ battle canvas, which no look touches) and the frame-rate profiles
   (`import css from "./theme.css?inline"`). More files: `@import` them from
   `theme.css`.
 - Every selector sits under `:root[data-ui="poster"]`; no `backdrop-filter`
-  but `none` and no animation that runs for ever (`tests/unit/ui-theme.test.ts`
-  checks all three).
+  (`tests/unit/no-glass.test.ts`, for every sheet of the client: only a raid's
+  prism glare blurs) and no animation that runs for ever
+  (`tests/unit/ui-theme.test.ts`).
   - **The front door's airship, by the owner's ask (29 Dec 2026):** the
     clouds and the ship behind the title and the forms loop in one rule
     (`welcome-deck.css`, [welcome-deck.md](welcome-deck.md)). It took the

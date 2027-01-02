@@ -715,8 +715,6 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--bare-ink);
   gap: 2px;
 }
@@ -835,8 +833,6 @@
   border: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--bare-ink);
 }
 :root[data-ui="poster"] .plaza-layer #pz-clock::before {

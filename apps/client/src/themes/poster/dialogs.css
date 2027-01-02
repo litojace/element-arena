@@ -14,14 +14,6 @@
   width: min(560px, calc(100vw - var(--safe-left) - var(--safe-right) - 24px));
 }
 
-/* No frosted glass behind a dialog or a sheet: Poster's dim is flat (audit
-   C01). The old look blurred the Lobby behind it by 2–5 px. */
-:root[data-ui="poster"] dialog::backdrop,
-:root[data-ui="poster"] .ui-scrim {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
 /* A short dialog rarely scrolls: no empty gutter on its right, so what it
    holds has the same room on both sides. */
 :root[data-ui="poster"] dialog#dialog[data-size="s"] > .dialog-content {

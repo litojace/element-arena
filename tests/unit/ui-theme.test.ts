@@ -74,14 +74,6 @@ describe("the look as shipped", () => {
     expect(depth).toBe(0);
     return out;
   };
-  /** A blur behind a surface: any backdrop-filter but `none`. */
-  const BLURS = /backdrop-filter\s*:(?!\s*none\b)/;
-  it("a look may switch a blur off, never on", () => {
-    expect("backdrop-filter: none;").not.toMatch(BLURS);
-    expect("-webkit-backdrop-filter:none").not.toMatch(BLURS);
-    expect("backdrop-filter: blur(2px)").toMatch(BLURS);
-    expect("backdrop-filter:var(--x)").toMatch(BLURS);
-  });
   it("the selector reader finds rules inside and outside media queries", () => {
     expect(
       selectors(
@@ -95,10 +87,8 @@ describe("the look as shipped", () => {
       const scope = `:root[data-ui="${t.id}"]`;
       for (const file of cssFiles(t.id)) {
         const css = readFileSync(new URL(file, dir(t.id)), "utf8");
-        // No rule that runs for ever or blurs what is behind it (the
-        // reference's rules for both looks). `none` is allowed: a look
-        // turns off the blurs the look underneath writes by value.
-        expect(css, file).not.toMatch(BLURS);
+        // No rule that runs for ever (nor one that blurs what is behind it:
+        // tests/unit/no-glass.test.ts, for every sheet of the client).
         // Seven sheets loop, by the owner's leave, each in one rule. The front
         // door's airship, crew and clouds (29 Dec 2026, docs/welcome-deck.md)
         // move on the title; it leaves the page before the Lobby and stops

@@ -113,8 +113,6 @@
   border: 1px solid var(--glass-rim);
   border-radius: var(--rad-xl);
   box-shadow: none;
-  -webkit-backdrop-filter: var(--glass-blur-panel);
-  backdrop-filter: var(--glass-blur-panel);
   overflow: hidden;
   font-family: var(--font-body);
   font-size: var(--fs-body);
@@ -243,7 +241,6 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  backdrop-filter: none;
   overflow: visible;
 }
 .ui-split-stage,
@@ -265,8 +262,6 @@
 .ui-split-main {
   display: flex;
   flex-direction: column;
-  -webkit-backdrop-filter: var(--glass-blur-panel);
-  backdrop-filter: var(--glass-blur-panel);
 }
 /* Desktop: the main column (tabs, lists, catalogue) reads best at a set
    width; the stage grows with the screen instead (never below --stage-w).
@@ -360,17 +355,15 @@
   }
 }
 
-/* Low graphics (Settings → Graphics, as in the Plaza): no blur
-   behind panels and no motion inside them. ui/hub-panel.ts sets the
+/* Low graphics (Settings → Graphics, as in the Plaza): no motion
+   inside panels. ui/hub-panel.ts sets the
    attribute. Screens appear at once in every setting: nothing waits on an
    animation to become visible. */
 .ui-panel[data-graphics="low"],
 .ui-panel[data-graphics="low"] * {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
   animation: none !important;
 }
-/* Without blur the scene would show through sharp: a deeper tint. */
+/* And a deeper tint. */
 .ui-panel[data-graphics="low"]:not(.is-split),
 .ui-panel[data-graphics="low"] > .ui-split-main {
   background: var(--glass-solid);
