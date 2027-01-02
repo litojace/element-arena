@@ -614,3 +614,14 @@ Added after `one_picture.py` had finished, both in 51:
 
 - Must 4: 140.133 to 140.167, Coilemur's tail jumps back to its first place in one picture, after sliding out under the box's corner.
 - Must 5: from 140.6, the umbrella's shadow lies apart from it, and the bucket has none where it touches the floor.
+
+### The mended draft (`c5e738a`)
+
+The five musts are mended. Four left before it may be shown as a draft:
+
+1. 49, 130.367: Pyranda's eyes half open for one picture in its sleep.
+2. 8, 26.367: Pyranda from right to left in one picture; the front view goes between.
+3. 53, 148.367 to 148.433: the hat leaves by itself, the arms hang down; paws go up with it.
+4. 45, 118.400: one broken picture of the sleeve.
+
+`one_picture.py` found 1 and 4: wait for it to end before writing to anybody. Not heard; the final yes waits for every shot at 30 pictures a second.
