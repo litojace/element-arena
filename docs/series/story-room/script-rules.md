@@ -468,6 +468,7 @@ Seconds not looked at closely are not checked. Before a yes there are none left.
     - **It may not look wrong to the viewer either.** Who faces us and says "right" points to our left. So lines carry **no left or right**: "that way", "over there", "behind you", "the last door", with a paw or a look that shows it. Only where the plot needs the word is it spoken, and then from behind the speaker or over its shoulder, where both agree.
     - **Here, there, up, down, in, out, under, behind, ahead, next door, floor N, first and last, "wrong direction":** each held against the map too, and against what the viewer saw last.
     - **Stage directions say whose side it is:** "picture left" or "Cindrake's right", never a bare "left". (Older pages say once at the top whose sides they mean.)
+16. **Does every eye keep its light in every pose and every view?** (Episode 3, January 1, 2027, PT: Voltkit's stars shone from the front and were out in profile whenever it hung on the tail; the council had passed scene 1 with it.) Each figure's eyes are held, enlarged, against its approved look in **every pose and from every side it is seen**, front, profile and turned, not only in the close shots. Voltkit's stars go out only where it has no answer, at most once an episode.
 
 ## The voice of every new line (the owner, December 31)
 
