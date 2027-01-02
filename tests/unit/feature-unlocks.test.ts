@@ -8,7 +8,6 @@ import {
   lockedLabel,
   lockedMessage,
   saveSeenLevel,
-  unlockDialog,
   unlocksBetween,
   unlocksDue,
 } from "../../apps/client/src/feature-unlocks";
@@ -149,44 +148,6 @@ describe("the Unlocked dialog", () => {
     expect(loadSeenLevel("b")).toBeNull();
     store.set("arena-unlocks:c", "junk");
     expect(loadSeenLevel("c")).toBeNull();
-  });
-  it("names the level, the feature and what comes next", () => {
-    const one = unlockDialog(4, unlocksBetween(3, 4));
-    expect(one).toMatchObject({
-      kicker: "Level 4",
-      title: "Unlocked: The Plaza",
-      cancel: "Later",
-      confirm: "Open",
-    });
-    const html = confirmModal(one);
-    expect(html).toContain("The Shop · Lv 5");
-    const three = unlockDialog(4, unlocksBetween(1, 4));
-    expect(three.title).toBe("Unlocked");
-    expect(three.confirm).toBe("Open Daily Missions");
-    expect(three.lines.map(([name]) => name)).toEqual([
-      "Daily Missions",
-      "The Spire",
-      "The Plaza",
-    ]);
-    expect(confirmModal(three)).toContain("The Shop · Lv 5");
-    // The last one: nothing left to open.
-    expect(confirmModal(unlockDialog(6, unlocksBetween(5, 6)))).toContain(
-      "All unlocked!",
-    );
-  });
-  it("tells of a raid boss that opened, alone or beside a level's", () => {
-    const boss = unlockDialog(4, [], ["tidewyrm"]);
-    expect(boss).toMatchObject({
-      kicker: "Boss raid",
-      title: "Unlocked: Crabalot",
-      confirm: "Open",
-      // What a later level brings belongs to a level's sheet.
-      lines: [],
-    });
-    expect(confirmModal(boss)).not.toContain("Lv 5");
-    const both = unlockDialog(6, unlocksBetween(5, 6), ["grumblecrag"]);
-    expect(both.kicker).toBe("Level 6");
-    expect(both.lines.map(([name]) => name)).toEqual(["Ranks", "Cragmuff"]);
   });
 });
 

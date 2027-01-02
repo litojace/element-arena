@@ -11,16 +11,12 @@
  * Apple's onboarding guide for games: let people play at once, teach in
  * steps, introduce side features afterwards (docs/onboarding.md).
  *
- * Rules and markup only; lobby-screen.ts draws the padlocks and main.ts
- * decides when the sheet shows. To move a feature, change its level here.
+ * Rules and markup only; lobby-screen.ts draws the padlocks, and the sheet is
+ * lobby/openings.ts. To move a feature, change its level here.
  */
-import { esc, type ConfirmOptions } from "./ui/components";
 import { menuIcon, type IconName } from "./menu-icons";
 import "./feature-unlocks.css";
 import { t } from "./i18n";
-import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
-import { RAID_PORTRAIT } from "./raid-splash-art";
-import { bossName } from "./raid-words";
 
 export type Feature = "missions" | "spire" | "plaza" | "shop" | "ranks";
 export interface FeatureUnlock {
@@ -96,6 +92,10 @@ export function unlocksBetween(from: number, to: number) {
   return FEATURE_UNLOCKS.filter((u) => u.level > from && u.level <= to);
 }
 
+/** The next feature above this level, if there is one. */
+export const nextUnlock = (level: number) =>
+  FEATURE_UNLOCKS.find((u) => u.level > level);
+
 const KEY = (account: string) => `arena-unlocks:${account}`;
 /** The level this browser last showed this account its unlocks for. */
 export function loadSeenLevel(account: string): number | null {
@@ -133,78 +133,3 @@ export const lockBadge = (feature: Feature) => levelBadge(BY_ID[feature].level);
 /** A locked button's name for a screen reader. */
 export const lockedLabel = (label: string, feature: Feature) =>
   t("lobby.unlock.label", { label, level: BY_ID[feature].level });
-
-/** One thing the "Unlocked" dialog tells of. */
-interface Unlocked {
-  name: string;
-  text: string;
-  /** Its picture, on the dialog's block. */
-  art: string;
-  /** What opened it, beside its name in a list. */
-  by: string;
-}
-const featureOpened = (u: FeatureUnlock): Unlocked => ({
-  name: unlockName(u),
-  text: unlockText(u),
-  art: `<span class="unlock-art">${menuIcon(u.icon)}</span>`,
-  by: t("lobby.unlock.badge", { level: u.level }),
-});
-const bossOpened = (boss: RaidBossId): Unlocked => ({
-  name: bossName(boss),
-  text: t("lobby.unlock.boss.text"),
-  art: `<span class="unlock-art is-boss"><img src="${RAID_PORTRAIT[boss]}" alt="" decoding="async" /></span>`,
-  by: t("hub.room.mode.raid"),
-});
-
-/**
- * The "Unlocked" dialog (ui/components.ts confirmModal, shown by askConfirm):
- * what a level opened, the raid bosses that opened (raid-doors/), and what
- * the levels bring next. Its main button goes to the first of them; Later
- * closes it.
- */
-export function unlockDialog(
-  level: number,
-  unlocks: readonly FeatureUnlock[],
-  bosses: readonly RaidBossId[] = [],
-): ConfirmOptions {
-  const opened = [...unlocks.map(featureOpened), ...bosses.map(bossOpened)];
-  const [first] = opened;
-  const one = opened.length === 1;
-  const small = (words: string) =>
-    `<span class="unlock-next">${esc(words)}</span>`;
-  // What comes at a later level belongs to a sheet about a level.
-  const next = FEATURE_UNLOCKS.find((u) => u.level > level);
-  const coming: [string, string][] = unlocks.length
-    ? [
-        [
-          t("lobby.unlock.next"),
-          small(
-            next
-              ? t("lobby.unlock.nextLine", {
-                  name: unlockName(next),
-                  level: next.level,
-                })
-              : t("lobby.unlock.allOpen"),
-          ),
-        ],
-      ]
-    : [];
-  return {
-    kicker: unlocks.length
-      ? t("lobby.unlock.kicker", { level })
-      : t("hub.room.mode.raid"),
-    title: one
-      ? t("lobby.unlock.titleOne", { name: first.name })
-      : t("lobby.unlock.title"),
-    sub: one ? `<span class="unlock-sub">${esc(first.text)}</span>` : undefined,
-    art: first.art,
-    // One thing: its line is the title, and the ledger says what's next.
-    lines: one ? coming : opened.map((o) => [o.name, small(o.by)]),
-    total: one ? undefined : coming[0],
-    cancel: t("lobby.unlock.later"),
-    confirm: one
-      ? t("lobby.unlock.open")
-      : t("lobby.unlock.openName", { name: first.name }),
-    confirmIcon: "enter",
-  };
-}

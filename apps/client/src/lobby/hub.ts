@@ -65,17 +65,9 @@ import {
   openGiftDialog,
   tomorrowGift,
 } from "../daily-gift";
-import {
-  type Feature,
-  featureLocked,
-  loadSeenLevel,
-  lockedMessage,
-  saveSeenLevel,
-  unlockDialog,
-  unlocksDue,
-} from "../feature-unlocks";
-import { bossesDue, loadToldBosses, saveToldBosses } from "../raid-doors/news";
+import { type Feature, featureLocked, lockedMessage } from "../feature-unlocks";
 import { fighterArt } from "../fighter-art";
+import { openingsDue, openingsSheet } from "./openings";
 import { masteryMatches } from "../fighter-selection";
 import { watchGlint } from "../glint";
 import { lowGraphics } from "../graphics-quality";
@@ -1060,7 +1052,7 @@ export function tellLocked(feature: Feature | undefined) {
   return true;
 }
 /** Where a feature lives, for the "Unlocked" sheet's Open. */
-function openFeature(feature: Feature) {
+export function openFeature(feature: Feature) {
   if (feature === "plaza") return setHubScene("plaza");
   if (hubScene !== "lobby") setHubScene("lobby");
   lobbyAction(feature);
@@ -1102,39 +1094,26 @@ export const lobbyNewsUp = () =>
 /** The "Unlocked" dialog is up (one at a time). */
 let unlockShowing = false;
 /**
- * A level that opened something, or a raid boss that opened by either of its
- * doors (raid-doors/), since this browser last looked: the "Unlocked" dialog, once, on the Lobby, when nothing else is in front (the
- * tour, a dialog, another screen, a reward being revealed). Otherwise it
- * waits for the next time the Lobby is free.
+ * Something opened since this browser last looked (openings.ts: a level's
+ * feature, a raid boss): the "Unlocked" dialog, once, on the Lobby, when
+ * nothing else is in front (the tour, a dialog, another screen, a reward
+ * being revealed). Otherwise it waits for the next time the Lobby is free.
  */
 export function maybeShowUnlocks() {
   const account = accountsUI()?.account?.id,
     level = levelNow();
   if (!account || level === undefined || !lobby || myId || unlockShowing)
     return;
-  const seen = loadSeenLevel(account);
-  const due = unlocksDue(seen, level);
-  const openNow = accountsUI().openBosses;
-  const told = loadToldBosses(account);
-  const bosses = openNow && bossesDue(told, openNow);
-  const remember = () => {
-    if (seen !== due.seen) saveSeenLevel(account, due.seen);
-    if (bosses && (!told || bosses.show.length))
-      saveToldBosses(account, bosses.told);
-  };
-  const opened = bosses?.show ?? [];
-  if (!due.show.length && !opened.length) return remember();
+  const { openings, told } = openingsDue(account);
+  if (!openings.length) return told();
   if (lobbyBusy()) return;
-  remember();
+  told();
   unlockShowing = true;
-  const first = due.show[0]?.id;
-  void askConfirm(unlockDialog(level, due.show, opened)).then((open) => {
+  void askConfirm(openingsSheet(level, openings)).then((open) => {
     unlockShowing = false;
     // Still on the hub (a room invite may have been taken meanwhile).
-    if (open && !myId && hubOpen()) {
-      if (first) openFeature(first);
-      else void accountsUI().showRaids(opened[0]);
-    } else {
+    if (open && !myId && hubOpen()) openings[0].go();
+    else {
       maybeShowGift();
       maybeShowQuietNews();
     }
