@@ -220,6 +220,40 @@ for (const how of ["skipped", "done"] as const)
     await page.context().close();
   });
 
+test("the finger that won the match presses nothing as it lifts, where the browser counts no click for it", async ({
+  browser,
+}) => {
+  const page = await phone(browser);
+  // `detail` is 0 for a key's click, and may be for a finger's held that long
+  // (input/click-origin.ts). Here it is for every finger's.
+  await page.addInitScript(() => {
+    const counted = Object.getOwnPropertyDescriptor(
+      UIEvent.prototype,
+      "detail",
+    )!;
+    Object.defineProperty(UIEvent.prototype, "detail", {
+      ...counted,
+      get(this: PointerEvent) {
+        const finger = this.type === "click" && this.pointerType === "touch";
+        return finger ? 0 : counted.get!.call(this);
+      },
+    });
+  });
+  await newPlayer(page, { tour: true, from: LAST });
+  await startTraining(page);
+  const hand = await fingers(page);
+  await hand.down(await middle(page, controlOf(1)));
+  await finished(page);
+  const gold = page.locator(".rx-foot .is-primary");
+  await expect(gold).toBeVisible();
+  await hand.up();
+  await none(page, roster(page));
+  // A press made for the button does press it.
+  await gold.tap();
+  await expect(roster(page)).toBeVisible();
+  await page.context().close();
+});
+
 test("what comes up on the Lobby by itself waits for the training and the fighter after it", async ({
   browser,
 }) => {
