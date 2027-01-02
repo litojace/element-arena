@@ -317,13 +317,13 @@
    between the head and the bar on a 375 px-tall phone. The bar's two
    buttons share it; the words that say the same give way. */
 @media (max-height: 500px) {
-  /* On the price's line, no taller than it, so it keeps off the name; its
-     finger room reaches into the gap below. */
+  /* On the price's line, no taller than it, so it keeps off the name
+     and the rarity's line; its finger room reaches into the gap below. */
   :root[data-ui="poster"] .fit-grid > .fit-cell > .fit-cart-toggle {
-    bottom: -9px;
+    bottom: -7px;
   }
   :root[data-ui="poster"] .fit-grid > .fit-cell > .fit-cart-toggle::before {
-    inset: 10px;
+    inset: 11px;
   }
   :root[data-ui="poster"] .fit-grid > .fit-cell > .fit-cart-toggle > svg {
     width: 18px;
