@@ -1008,8 +1008,8 @@ evening 566 and the premiere about 460, the Lobby's 35 among them (2 Jan
 - **The sheets parts are cut from are let go** (`animation/rig-raster.ts`).
 - **The film lets go of the scenes behind it** (`ComicStage.doneWith`).
 
-"You" in the heaviest Mythical (Tidefin's Moontide, last stage) is more: 387 MB
-for the film, 560 before; 362 and 627 for the reveal.
+"You" in the heaviest Mythical (Tidefin's Moontide, last stage) is more: 399 MB
+at most for the film, 560 before; 353 and 627 for the reveal.
 
 The stills are what they were. A live figure is too, to the pixel, unless its
 champion has a close-up in the same comic that needs over half of its parts'
