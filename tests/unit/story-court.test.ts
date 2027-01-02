@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  isPaintedFloor,
   paintJob,
   paintJobKey,
   paintJobSize,
@@ -63,7 +62,6 @@ describe("a story stage's own court", () => {
     for (const name of [floor, world, stones.sheet])
       expect(PICTURE_NAMES).toContain(name);
     expect(storyCourtOfFloor(storyFloorId(court))).toBe(court);
-    expect(isPaintedFloor(storyFloorId(court))).toBe(true);
   });
   it("no other floor is taken for one", () => {
     for (const id of ["story-", "story-toString", "spire-z1", "classic"])

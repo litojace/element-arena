@@ -1,13 +1,19 @@
 // A place's fires (story/comic/loop-nodes.ts): one picture of drawings side
 // by side, and every fire in its own bowl.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
-import type { Backdrop } from "../../apps/client/src/story/comic/backdrops/backdrop";
+import type {
+  Backdrop,
+  ScenePiece,
+} from "../../apps/client/src/story/comic/backdrops/backdrop";
 import { LOOPS } from "../../apps/client/src/story/comic/backdrops/loops";
 import { FIRE_LOOP_SET } from "../../apps/client/src/story/comic/scenery/paint/fire-loop";
+import { webpSize } from "./webp-size";
 
 const FIRE = LOOPS["fire-loop"];
 const FLAME = LOOPS["log-flame"];
+const STEAM = LOOPS["teapot-steam"];
 /** The widest picture every phone takes, px. */
 const WIDEST = 4096;
 
@@ -66,5 +72,75 @@ describe("fires", () => {
       expect(y).toBeLessThanOrEqual(OPENING.floor);
       expect(y - tall).toBeGreaterThanOrEqual(OPENING.arch);
     }
+  });
+});
+
+describe("the near teapot's steam", () => {
+  const near = BACKDROPS["hearthhollow-kitchen"].layers.near as ScenePiece[];
+  const steam = near.findIndex(({ loops }) => loops?.of === STEAM);
+  const pot = near.findIndex(
+    ({ picture }) => picture === "hearthhollow-teapot",
+  );
+
+  it("is drawn side by side, in whole pixels, in a picture every phone takes", () => {
+    const { width, height } = webpSize(
+      "apps/client/src/story/comic/scenery/painted/teapot-steam.webp",
+    );
+    expect(width).toBeLessThanOrEqual(WIDEST);
+    expect(width % STEAM.drawings).toBe(0);
+    expect(width / STEAM.drawings / height).toBeCloseTo(STEAM.w / STEAM.h, 3);
+    expect(STEAM.drawings % 2).toBe(0);
+  });
+
+  it("comes up from behind the mouth of its spout, and keeps to the pot", () => {
+    // The mouth, from its upper lip to its tip (paint/teapot.ts).
+    const MOUTH = { from: 465, to: 528, top: 672, foot: 701 };
+    expect(steam).toBeGreaterThanOrEqual(0);
+    expect(steam).toBeLessThan(pot);
+    // (As the script has it: teapot_steam/steam.py MOUTH, ROOM.)
+    const script = readFileSync(
+      "scripts/comic-blender/teapot_steam/steam.py",
+      "utf8",
+    );
+    const pair = (name: string) =>
+      new RegExp(`^${name} = \\((\\d+), (\\d+)\\)`, "m")
+        .exec(script)!
+        .slice(1)
+        .map(Number);
+    expect(pair("MOUTH")).toEqual([STEAM.rootX, STEAM.root]);
+    expect(pair("ROOM")).toEqual([STEAM.w, STEAM.h]);
+    expect(near[steam].anchor).toBe(near[pot].anchor);
+    for (const { x, y } of near[steam].loops!.plays) {
+      expect(x).toBeGreaterThan(MOUTH.from);
+      expect(x).toBeLessThan(MOUTH.to);
+      expect(y).toBeGreaterThan(MOUTH.top);
+      expect(y).toBeLessThan(MOUTH.foot);
+    }
+  });
+});
+
+describe("the storm in the north", () => {
+  const { far } = BACKDROPS["hearthhollow-storm"].layers as {
+    far: ScenePiece[];
+  };
+  const [back, front] = ["back", "front"].map((which) =>
+    far.findIndex(({ picture }) => picture === `hearthhollow-storm-${which}`),
+  );
+
+  it("comes in two banks, the nearer before the other and faster", () => {
+    expect(back).toBeGreaterThan(0);
+    expect(front).toBeGreaterThan(back);
+    const speed = (i: number) => far[i].slide!.from.x / far[i].slide!.ms;
+    expect(speed(front)).toBeGreaterThan(1.5 * speed(back));
+    // (A wind, not a wave: under 5% of the panel a second.)
+    expect(1000 * speed(front)).toBeLessThan(5);
+  });
+
+  it("is still coming when its bolts strike", () => {
+    const struck = far.filter(({ picture }) => picture.includes("-fork-"));
+    expect(struck).toHaveLength(2);
+    for (const { until } of struck)
+      for (const i of [back, front])
+        expect(far[i].slide!.at + far[i].slide!.ms).toBeGreaterThan(until!);
   });
 });
