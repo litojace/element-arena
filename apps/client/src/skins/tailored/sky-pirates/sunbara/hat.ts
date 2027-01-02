@@ -1,3 +1,4 @@
+import { clothFront, edgeOn, roundShape } from "../../props/edge-on";
 import { dot, group, line, path } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Kit } from "../../types";
@@ -34,12 +35,16 @@ const HAT: BroadHat = {
   trim: (d) => braid(d, 2.8),
   worn: (_, { round }, dir) => {
     if (dir === "up") return "";
-    const side = dir === "left",
-      { x, y } = round.spot(side ? -0.36 : 0, 52);
-    return group(
-      sunPin,
-      `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${side ? ".78 .94" : 1})`,
-    );
+    if (dir === "left")
+      return edgeOn(clothFront(round, 52), {
+        shape: roundShape(8.4),
+        wall: GOLD.deep,
+        face: sunPin,
+        deep: 2.4,
+        wide: 0.5,
+      });
+    const { x, y } = round.spot(0, 52);
+    return group(sunPin, `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1)`);
   },
 };
 export const skippersHat = (k: Kit, dir: RedesignView) => broadHat(k, dir, HAT);

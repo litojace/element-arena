@@ -170,7 +170,7 @@ const GOGGLES: RoundGoggles = {
   y: 59,
   apart: 13,
   size: 0.92,
-  near: "translate(72 61) rotate(-8) scale(.72 .92)",
+  side: "translate(72 61) rotate(-8) scale(.72 .92)",
 };
 
 /** Coilemur "Tesla Coil": it only wanted a brighter reading lamp. */

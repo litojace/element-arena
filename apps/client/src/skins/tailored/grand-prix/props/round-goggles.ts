@@ -31,7 +31,7 @@ export interface RoundGoggles {
   apart: number;
   size: number;
   /** In profile: the near lens as drawn, or two cups that stand off the brow. */
-  near: string | { near: Cup; far: Cup };
+  side: string | { near: Cup; far: Cup };
 }
 const lens = (
   k: Kit,
@@ -75,7 +75,7 @@ export const roundGoggles = (
   dir: RedesignView,
   goggles: RoundGoggles,
 ) => {
-  const { ring, keeps, strap, glass, ink, y, apart, size, near } = goggles;
+  const { ring, keeps, strap, glass, ink, y, apart, size, side } = goggles;
   const edges = ringEdges(ring, dir),
     [middle, share] = keeps[dir === "left" ? "side" : "front"];
   const at = (t: number) =>
@@ -92,14 +92,14 @@ export const roundGoggles = (
       placed,
     );
   if (dir === "left") {
-    if (typeof near === "string") return band + lit("gl", near);
+    if (typeof side === "string") return band + lit("gl", side);
     const colors = { dark: ink, glow: glass[1], accent: glass[0] };
-    const { at, out } = near.near;
+    const { at, out } = side.near;
     return (
-      goggle(k, colors, "gf", near.far) +
+      goggle(k, colors, "gf", side.far) +
       band +
       softGlow(k, "gl", glass[1], [at[0] + out[0], at[1] + out[1], 17]) +
-      goggle(k, colors, "gl", near.near)
+      goggle(k, colors, "gl", side.near)
     );
   }
   const bridge = `M94 ${y - 1.6}Q100 ${y - 4.6} 106 ${y - 1.6}`;

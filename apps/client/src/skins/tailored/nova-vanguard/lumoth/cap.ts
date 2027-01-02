@@ -1,3 +1,4 @@
+import { edgeOn, leanOf, roundShape } from "../../props/edge-on";
 import {
   dot,
   flat,
@@ -13,6 +14,10 @@ import type { Kit } from "../../types";
 import { corpsStar } from "../kit/light";
 import { BRASS, CREAM, INK, LAMP, TEAL } from "./cloth";
 
+const badge =
+  dot(0, 0, 7.6, 7.6, INK) +
+  dot(0, 0, 6.2, 6.2, BRASS.mid) +
+  corpsStar(4.8, LAMP, TEAL.deep);
 /** A keeper's round cap: an upright band, a soft flat top a little wider, a short bill. */
 export const keepersCap = (k: Kit, dir: RedesignView) => {
   const edge = ringEdges(
@@ -75,13 +80,20 @@ export const keepersCap = (k: Kit, dir: RedesignView) => {
           ),
           "",
         ) +
-        group(
-          dot(0, 0, 7.6, 7.6, INK) +
-            dot(0, 0, 6.2, 6.2, BRASS.mid) +
-            corpsStar(4.8, LAMP, TEAL.deep),
-          side
-            ? `translate(${(ax + 13).toFixed(1)} 55) scale(.7 1)`
-            : `translate(${mid} 58)`,
-        ))
+        (side
+          ? edgeOn(
+              {
+                at: [ax + 0.6, ay - 5.4],
+                turn: leanOf(up(-0.95, 11), edge[0]),
+              },
+              {
+                shape: roundShape(6.9),
+                wall: BRASS.deep,
+                face: badge,
+                deep: 2.2,
+                wide: 0.5,
+              },
+            )
+          : group(badge, `translate(${mid} 58)`)))
   }</g>`;
 };

@@ -1,7 +1,9 @@
 import type { CharacterId } from "@arena/shared";
 import { group, path, type Pt } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
+import type { Drape } from "../drape";
 import { widened } from "../widened";
+import { swept } from "./swept";
 import { ringEdges, sides, type TiltedRing } from "./tilted-ring";
 
 /**
@@ -29,32 +31,25 @@ export interface EdgePlace {
 }
 /** The face still looks at us a little, as the whole head does in profile. */
 const WIDE = 0.42;
-/** Steps of the thickness: close enough that a corner leaves no notch. */
-const STEP = 0.4;
 
 export const edgeOn = (
   place: EdgePlace,
   { shape, wall, face, deep, wide = WIDE }: EdgeOn,
 ) => {
-  const narrow = widened(shape, wide),
-    steps = Math.ceil(deep / STEP);
-  const swept = (extra: string) =>
-    Array.from({ length: steps }, (_, i) =>
-      group(
-        path(narrow, wall, extra),
-        `translate(${(deep * (steps - i)) / steps} 0)`,
-      ),
-    ).join("");
+  const thickness = swept(widened(shape, wide), deep);
   return onEdge(
     place,
     // The outline of the whole thickness first, then its own color inside it.
-    swept("") + swept(' stroke="none"') + group(face, `scale(${wide} 1)`),
+    path(thickness, wall, ' stroke-linejoin="round"') +
+      path(thickness, wall, ' stroke="none"') +
+      group(face, `scale(${wide} 1)`),
   );
 };
 
 /** A piece with a side view of its own, placed like the others. */
 export const onEdge = ({ at, turn }: EdgePlace, art: string) =>
-  group(art, `translate(${at.join(" ")}) rotate(${turn})`);
+  // Named, so that a test can tell which costumes have a side view of their own.
+  `<g data-worn="edge-on" transform="translate(${at.map((v) => +v.toFixed(2)).join(" ")}) rotate(${+turn.toFixed(1)})">${art}</g>`;
 
 /** A circle as a path `edgeOn` can narrow. */
 export const roundShape = (r: number) => {
@@ -69,9 +64,21 @@ export const browPlace = (head: CharacterId, y: number, out = 0): EdgePlace => {
   const x = (at: number) => sides(head, "left", at)[0]!;
   return {
     at: [x(y) - out, y],
-    turn: (Math.atan2(x(y - REACH) - x(y + REACH), REACH * 2) * 180) / Math.PI,
+    turn: leanOf([x(y - REACH), y - REACH], [x(y + REACH), y + REACH]),
   };
 };
+
+/** The front edge of a cloth seen in profile (a hat's crown), at a height. */
+export const clothFront = (on: Pick<Drape, "spot">, y: number): EdgePlace => {
+  const end = (v: number): Pt => {
+    const { x, y: down } = on.spot(-1, v);
+    return [x, down];
+  };
+  return { at: end(y), turn: leanOf(end(y - REACH), end(y + REACH)) };
+};
+/** The lean of an edge that runs from one point down to another. */
+export const leanOf = ([x, y]: Readonly<Pt>, [lowX, lowY]: Readonly<Pt>) =>
+  (Math.atan2(x - lowX, lowY - y) * 180) / Math.PI;
 
 /** The front end of a band worn round the head, in profile. */
 export const bandFrontEnd = (band: TiltedRing): EdgePlace => {
@@ -81,6 +88,6 @@ export const bandFrontEnd = (band: TiltedRing): EdgePlace => {
     [middle] = at(0.5);
   return {
     at: middle!,
-    turn: (Math.atan2(top![0] - low![0], low![1] - top![1]) * 180) / Math.PI,
+    turn: leanOf(top!, low!),
   };
 };
