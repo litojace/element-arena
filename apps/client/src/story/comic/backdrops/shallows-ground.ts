@@ -70,7 +70,7 @@ export const FLOOR = {
     { what: "the reeds", from: 2760, to: 2910, foot: 27 },
     { what: "the reeds", from: 3060, to: 3200, foot: 17 },
   ]),
-  /** Water after the paving. */
+  /** Water after the paving, or the sandbank by the idol. */
   road: floor(20.5),
   throne: floor(20.5),
   court: floor(33.5, [
