@@ -1,7 +1,7 @@
 /** Shot 4: Pyranda comes out of the stairs on mitts and knees: three pulls, a
  *  fourth that slips, and it lies down for good. Voltkit makes room, and waits. */
 import { alive } from "../../../engine/acting";
-import { both, SIDE, strides } from "../../../engine/arm-poses";
+import { both, SIDE, strides, turning } from "../../../engine/arm-poses";
 import { gaitAt, stepsOver } from "../../../engine/gait";
 import { RIG_TALL } from "../../../engine/studio";
 import type { TailPose } from "../../../engine/tail-chain";
@@ -97,6 +97,8 @@ function waiting(voltkit: Actor, t: number): Actor {
     x = mix(STEPS.from.x, voltkit.at.x, k),
     y = mix(STEPS.from.y, voltkit.at.y, k),
     walks = k < 1,
+    // (Its arms come to rest as its last step does.)
+    rests = ease(t, STEPS.until - 0.15, STEPS.until + 0.3),
     way = stepsOver({ from: STEPS.from.x, to: voltkit.at.x, size }),
     gait = gaitAt(way, { x, y: 0, size }, "left"),
     taps =
@@ -111,13 +113,15 @@ function waiting(voltkit: Actor, t: number): Actor {
     mood: sorry ? "worried" : sees ? "happy" : "normal",
     mouth: sorry ? "small" : "open",
     legs: walks ? gait.legs : undefined,
-    arms: walks
-      ? strides("voltkit", gait.swing)
-      : both(SIDE.farHangs, SIDE.hangs),
+    arms: turning(
+      strides("voltkit", gait.swing),
+      both(SIDE.farHangs, SIDE.hangs),
+      rests,
+    ),
     act(s) {
       alive(s, t, 3.4, 0.8);
       if (walks) s.move(0, -gait.rise);
-      else bows(s, 8 + 3 * ease(t, SORRY_AT, SORRY_AT + 0.3));
+      bows(s, 8 * rests + 3 * ease(t, SORRY_AT, SORRY_AT + 0.3));
       s.p.legR.rotation -= 0.16 * taps * s.side;
     },
   };
