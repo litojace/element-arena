@@ -389,3 +389,19 @@ Looked at: every shot that changed, picture by picture where a pose, the door or
 **Could:** in 5 the door's handle shows right behind Pyranda's hat and reads as part of it; a little to the side. In 7 the tail's flame passes over Voltkit's coat (200 to 203); a little lower or farther off.
 
 Shot 1 is filmed once more (what is caught goes behind the tail): judged then.
+
+## Scenes 1 and 2, a third time (`1651460065`), January 2, 2027 (UTC)
+
+Measured against `9e65374b3b`, then looked at only where it differs: shot 1 (the flight picture by picture), 4 and 5 (the bag), 7 (the rise picture by picture), 10 (the sill picture by picture).
+
+**Scene 2: yes.** The three musts are gone. In 7 Pyranda rises over several pictures and then turns; in 10 Mossloth is cut off by the sill, stands on it, and comes down before it; the bag stands flat on its bottom from 4 to 8.
+
+**Scene 1: one must left, and it came with the mend.**
+
+- **Shot 1, all of it: the bucket stands nearer to us than the tail that hides it.** Its bottom is on the floor below the tail and below Coilemur's feet, so its place is before them, but it is drawn behind. Once Coilemur has come over (from about 1.7), it looks as if it stood on the bucket. What hangs behind the tail has its bottom above the tail's lower edge, and above the soles: higher up, smaller, or farther along where the tail rises. Umbrella, spoon and bell are right.
+
+**Right in shot 1:** no tail over an ear or a face, the tip whole, the wire on it until the THUNK.
+
+**For scene 3's list, not for shot 1:** here Voltkit hangs before the tail, its coat's button on the near side. Every shot from the front in which it hangs (18, 19, 30) keeps one order; the note to shot 30 says "the tail is before what it holds". One of the two, for all.
+
+Silent: nothing heard. Scene 5 is not looked at yet, as asked.
