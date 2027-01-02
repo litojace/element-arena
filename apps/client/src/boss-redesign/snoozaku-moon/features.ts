@@ -90,16 +90,16 @@ const FACING_US: Stitches = {
   },
   /** Narrow, the front's thick thread would close up into a blot. */
   TURNED_AWAY: Stitches = {
-    deep: 13,
+    deep: 9.5,
     thread: 3.6,
     lash: 2.3,
     lashes: [
-      [14.5, -2.6, 11.5, 3.4],
-      [8, 1.8, 7, 8.5],
+      [14.5, -3.2, 11.5, 3.4],
+      [8, 0.4, 7, 8.5],
     ],
   },
   /** Its outer end on his outline: one lash, straight down, clear of it. */
-  ON_THE_EDGE: Stitches["lashes"] = [[1, 3.6, 1.5, 8.5]],
+  ON_THE_EDGE: Stitches["lashes"] = [[1, 2, 1.5, 8.5]],
   NARROW = 0.7;
 /** Shut by thread, or squeezed tight when he is hurt. */
 type Shut = "asleep" | "hurt";
@@ -120,18 +120,22 @@ export interface ShutEye extends MoonEye {
   /** That corner as the camera sees it. */
   tip: Pt;
 }
-/** The view half turned, where both lids show nearly whole, side by side. */
-const HALF_TURNED = 1;
+/** How each view levels the two lids: how much more than an open eye a lid
+ *  leans with the body, and how far up or down it may move for it. */
+const LIDS: Record<number, { leans: number; moves: number }> = {
+  1: { leans: 2, moves: 0 },
+  2: { leans: 1, moves: 6 },
+};
 /**
- * The same eyes shut. Half turned, a lid is one line, so it leans all the way
- * with the body, where an open eye's round leans by half; and its corner by
- * the nose is level with the other lid's, though the far eye as a whole lies
- * higher. From the side they are too narrow for that: it would hook them.
+ * The same eyes shut. A lid is one line, so it leans further with the body than
+ * an open eye's round does, and its corner by the nose is level with the other
+ * lid's, though the far eye as a whole lies higher. What the lean leaves, the
+ * lid moves, and past that its corner bends.
  */
 export function shutEyesIn(view: number, shut: Shut): ShutEye[] {
-  const half = view === HALF_TURNED,
+  const { leans, moves } = LIDS[view] ?? { leans: 1, moves: 0 },
     eyes = eyesIn(view).map((eye) => {
-      const lean = half ? eye.lean / LEANS : eye.lean,
+      const lean = eye.lean * leans,
         inner = innerCorner(eye, shut),
         [c, s] = [Math.cos(lean), Math.sin(lean)],
         y = eye.at.y + inner.x * s + inner.y * c;
@@ -139,12 +143,15 @@ export function shutEyesIn(view: number, shut: Shut): ShutEye[] {
     }),
     level = eyes.reduce((sum, { y }) => sum + y, 0) / eyes.length;
   return eyes.map(({ eye, inner: { x, y: own }, c, s, y }) => {
-    const off = half ? level - y : 0,
-      inner = { x, y: own + off / c };
+    const off = level - y,
+      moved = Math.max(-moves, Math.min(moves, off)),
+      at = { x: eye.at.x, y: eye.at.y + moved },
+      inner = { x, y: own + (off - moved) / c };
     return {
       ...eye,
+      at,
       inner,
-      tip: { x: eye.at.x + inner.x * c - inner.y * s, y: y + off },
+      tip: { x: at.x + inner.x * c - inner.y * s, y: level },
     };
   });
 }

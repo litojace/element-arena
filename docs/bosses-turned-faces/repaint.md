@@ -37,8 +37,8 @@ pictures (champions only).
 ## Painted as a draft (2 Jan)
 
 Everything above is painted on this branch and looked at, old beside new. The
-owner approved all seven faces on 2 Jan, except Snoozaku's shut eyes half
-turned; his page, briefing, results, poster and card were painted again with
+owner approved all seven faces on 2 Jan, except Snoozaku's shut
+eyes; his page, briefing, results, poster and card were painted again with
 those mended. If one boss changes, paint that boss's pictures again.
 
 - Crabalot's poster was cut from a rig whose feet had since been set lower for

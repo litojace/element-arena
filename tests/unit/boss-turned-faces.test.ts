@@ -69,17 +69,24 @@ describe("the bosses' turned faces", () => {
 
   // The owner, 2 Jan 2027: shut, the two pointed corners by his nose sit at
   // the same height.
-  it("levels the inner corners of Snoozaku's shut eyes half turned", () => {
-    for (const shut of ["asleep", "hurt"] as const) {
-      const [far, near] = moonLids(HALF, shut),
-        [farOpen, nearOpen] = moonEyes(HALF);
-      expect(far.tip.y, shut).toBeCloseTo(near.tip.y, 5);
-      expect(far.tip.x, shut).toBeGreaterThan(near.tip.x);
-      // Shutting, neither eye leaves its place.
-      expect(far.at, shut).toEqual(farOpen.at);
-      expect(near.at, shut).toEqual(nearOpen.at);
-      expect(far.at.y, shut).toBeLessThan(near.at.y - 8);
-    }
+  it("levels the inner corners of Snoozaku's shut eyes", () => {
+    // How far a lid may be from its open eye: shutting, neither eye jumps.
+    const NEAR = { [HALF]: 0, [SIDE]: 6 };
+    for (const view of [HALF, SIDE] as const)
+      for (const shut of ["asleep", "hurt"] as const) {
+        const what = `view ${view}, ${shut}`,
+          lids = moonLids(view, shut),
+          [far, near] = lids;
+        expect(far.tip.y, what).toBeCloseTo(near.tip.y, 5);
+        expect(far.tip.x, what).toBeGreaterThan(near.tip.x);
+        expect(far.at.y, what).toBeLessThan(near.at.y);
+        for (const [i, open] of moonEyes(view).entries()) {
+          expect(lids[i].at.x, what).toBe(open.at.x);
+          expect(Math.abs(lids[i].at.y - open.at.y), what).toBeLessThanOrEqual(
+            NEAR[view] + 1e-9,
+          );
+        }
+      }
   });
 
   it("draws both of Prismell's eyes, each whole on its ball, looking one way", () => {
