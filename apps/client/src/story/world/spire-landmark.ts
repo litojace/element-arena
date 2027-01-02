@@ -2,9 +2,8 @@
  * The plan of the Spire as the owner first picked it ("C", 21 Dec 2026): one
  * tapered tower on a rock, a switchback stair to a flag at the top, a lit
  * window in each bend. PLAY's tile and the rooms list draw it small
- * (menu-icons.ts, "spire") and the comic's night map builds its tower on it
- * (comic/scenery/paint/map-spire.ts). The story's world map has the
- * seven-tier tower instead (scripts/world-map-paint).
+ * (menu-icons.ts, "spire"). The story's world map (scripts/world-map-paint)
+ * and its comic (scripts/comic-blender) have the seven-tier tower instead.
  */
 
 /** The picture's box, in its own units. */
