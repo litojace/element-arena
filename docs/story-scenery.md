@@ -87,7 +87,7 @@ What stays with the painters: things that move or glow over a place (chapter
 `shallows-column`, `-glow`, `-lantern`; chapter 3's copies
 and ink squares; chapter 4's dreams and glare; chapter 5's
 glares, lanes of light, rainbows and the lamp's glow; chapter 6's forks of
-lightning, steam and the ring's warm spot; chapter 7's `coilworks-rain`,
+lightning and the ring's warm spot; chapter 7's `coilworks-rain`,
 `tram-roof-power` and the Twins' two shades; the finale's `roots-seven-lights`,
 `roots-far-light`, `roots-ice-rail` and the moss on the two old Echoes,
 `old-moss-*`) and small things people handle. The finale's `roots-above` stays
@@ -166,11 +166,13 @@ the painters: `hearthhollow-kitchen`, `hearthhollow-woodpile`,
 | `hearthhollow-night-far`, `-night-mid`            | 2880 × 720            | the square by night                                                                                    |
 | `hearthhollow-lanterns`, `-lights`                | 2880 × 720            | the festival's lanterns; every hearth's light                                                          |
 | `hearthhollow-kitchen`                            | 2880 × 720            | the soup kitchen, inside                                                                               |
-| `hearthhollow-teapot`, `-steam`                   | 496 × 720             | the big near teapot; its steam                                                                         |
+| `hearthhollow-teapot`                             | 496 × 720             | the big near teapot                                                                                    |
+| `teapot-steam`                                    | 3520 × 144            | its steam: two wisps by turns, in 40 drawings (`scripts/comic-blender/teapot_steam`)                   |
 | `hearthhollow-dusk`, `-woodpile`, `-grove`        | 2880 × 720            | the sky behind both; the woodpile; the Chestnut Grove                                                  |
 | `hearthhollow-logs`, `-chestnuts`                 | 570 × 200, 700 × 220  | the pile's front row, over who hides in it; the counted chestnuts                                      |
 | `hearthhollow-sky-up`, `-sky-roofs`               | 2880 × 720            | the sky between the chimneys, looked up at                                                             |
-| `hearthhollow-storm`, `-fork-gold`, `-fork-blue`  | 2880 × 720            | the storm on the horizon; its two forks apart, each struck when the panel says                         |
+| `hearthhollow-storm-back`, `-storm-front`         | 2880 × 400            | the storm on the horizon in two banks, the nearer one faster                                           |
+| `hearthhollow-fork-gold`, `-fork-blue`            | 2880 × 720            | its two forks, each struck when the panel says                                                         |
 | `sandstorm-far`, `-mid`; `sandstorm-rock`         | 2880 × 720; 620 × 250 | Sandstorm Canyon at dusk; a near rock                                                                  |
 | `wish-wall-dawn`, `-night` (`-far` each)          | 2880 × 720            | the Wish Wall in two lights                                                                            |
 | `wish-wall-chair`, `-chair-near`                  | 446 × 460             | Granny Maple's chair in two, so she sits between them                                                  |
@@ -376,6 +378,13 @@ while it plays: the compositor moves it (`themes/poster/story-rain.css`).
   the sky; `rainNear(lights)`, long and fast, in the near layer, over everyone.
   Both lean left by a fifth of their fall. The streaks are strong against a dark
   wall and clouds, and few enough that no face is hidden.
+- **Lighter about faces:** a page close on somebody, and the town from above,
+  have `RAIN_BEHIND` only: fine rain at the end of the middle layer, behind
+  everyone.
+- **Everywhere under that sky:** a place heard with rain in the open is seen with
+  it (`tests/unit/story-rain.test.ts`). The works floor is under a roof and dry.
+  After the Ring's one note the last of it falls (`ring-clearing-close`), then
+  none.
 - **Lamps light it:** a place lists its lamps and signs (`RainLight`: where, how
   far, which color). Before them the streaks are there twice, and a splash takes
   the color of the nearest.
