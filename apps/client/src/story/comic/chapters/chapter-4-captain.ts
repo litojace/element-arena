@@ -13,6 +13,8 @@ const lookingUp = (who: ComicActor["who"], x: number): ComicActor => ({
   pose: "idle",
   facing: "right",
   mood: "normal",
+  gaze: "up-right",
+  headLean: -9,
   spot: { x, bottom: HEIGHTS_GROUND.observatory, height: 26 },
 });
 /** The Echo of it, reading its chart up on the stand. */
@@ -49,6 +51,7 @@ const inTheDome = (astrabun: Partial<ComicActor> = {}) =>
         ...lookingUp("mystowl", 8.4),
         spot: { x: 8.4, bottom: HEIGHTS_GROUND.observatory - 0.4, height: 26 },
         asleep: true,
+        headLean: 0,
         tilt: 13,
       },
     ],
