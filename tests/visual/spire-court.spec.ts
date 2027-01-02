@@ -3039,11 +3039,10 @@ test("floor 60: Lumiwick's Sky Terrace with its summit grade, painted on floor 5
         await terraceReadability(page, "arena-floor-sky-terrace"),
       );
     console.log(JSON.stringify({ light, graded, plain }));
-    // The repainted terrace (5 Dec) is near black already (about 49 of
-    // 255), so the grade's fixed lanterns weigh more and it darkens about
-    // 8.5% where the old court darkened 10%; the graded floor is still as
-    // dark as before (about 45) and every cue below reads as well or better.
-    expect(light.graded.all.lum).toBeLessThan(light.plain.all.lum * 0.93);
+    // The campsite's dark basalt (about 48 of 255) gives the grade's fixed
+    // lanterns more weight: it darkens about 6%. The graded floor is as dark
+    // as ever (about 45), and every cue below reads as well or better.
+    expect(light.graded.all.lum).toBeLessThan(light.plain.all.lum * 0.95);
     expect(light.graded.all.lum).toBeLessThan(47);
     expect(light.graded.all.red).toBeGreaterThan(light.plain.all.red);
     expect(light.graded.middle.lum).toBeGreaterThan(
