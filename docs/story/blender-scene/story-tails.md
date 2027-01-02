@@ -1,0 +1,87 @@
+# Bubble tails whose tip lies on their own speaker
+
+Measured at 73df3a471 (2.0 at 7e576137f and the finale's looks), on the 139 pages where somebody with a marked
+face speaks, at 667x375, 844x390 and 852x393 in six languages: the tip more than 2 px inside the speaker's own
+drawing. 76 pages.
+
+| Comic | Page | Speaker | Deepest, px | In how many of 18 |
+| --- | --- | --- | --- | --- |
+| c8.bump | fan-fawn-fawnfare | crackle | 2 | 1 |
+| c8.evening | everybody-visits | lumiwick | 3 | 2 |
+| c8.evening | everybody-visits | tidelotl | 7 | 16 |
+| c8.evening | i-exit | prismell | 7 | 3 |
+| c8.seed | small-light | lumiwick | 10 | 17 |
+| ch1.acorn | card | plod | 9 | 16 |
+| ch1.acorn | for-them | plod | 11 | 18 |
+| ch1.acorn | headbutts | plod | 19 | 18 |
+| ch1.goodWhile | holding-it | cragmuff | 5 | 1 |
+| ch1.oneNight | bonk | plod | 17 | 18 |
+| ch1.oneNight | royal-order | plod | 23 | 18 |
+| ch1.planA | softly | plod | 10 | 17 |
+| ch1.planB | three-heads | plod | 10 | 18 |
+| ch2.ending | come-back | tidelotl | 15 | 18 |
+| ch2.ending | everybody-leaves | tidelotl | 12 | 18 |
+| ch2.ending | not-the-sea | tidelotl | 26 | 18 |
+| ch2.ending | one-more-go | tidelotl | 14 | 18 |
+| ch2.ending | send-them-away | tidelotl | 15 | 18 |
+| ch2.ending | sorry | tidelotl | 12 | 18 |
+| ch2.idol | familiar | tidelotl | 15 | 18 |
+| ch2.idol | halt | tidelotl | 15 | 18 |
+| ch2.idol | my-waves | tidelotl | 16 | 18 |
+| ch2.opening | flats | barnacleAdrift | 3 | 2 |
+| ch2.opening | wobbling | barnacleAdrift | 2 | 1 |
+| ch2.practice | deeper | tidelotl | 8 | 15 |
+| ch2.roof | crew-list | barnacle | 22 | 18 |
+| ch2.roof | fleet | barnacle | 22 | 18 |
+| ch2.roof | fleet | bosun | 13 | 18 |
+| ch2.roof-clear | clear | barnacle | 20 | 18 |
+| ch2.roof-clear | clear | bosun | 12 | 18 |
+| ch2.rules | one-more-in-line | puddle | 3 | 1 |
+| ch2.wreck | all-of-them | coral | 9 | 17 |
+| ch3.teahouse | hush | oldPlum | 16 | 18 |
+| ch3.teahouse | lost-ones | wickLit | 15 | 18 |
+| ch3.wick | lamplighter | wick | 10 | 13 |
+| ch3.wick-lit | catches | wickLit | 11 | 15 |
+| ch4.evening | in-my-mouth | snoozaku | 6 | 14 |
+| ch4.morning | cant-shake | snoozaku | 12 | 18 |
+| ch4.morning | got-out | snoozaku | 4 | 2 |
+| ch4.morning | it-hid | snoozaku | 21 | 8 |
+| ch4.nest | get-out | snoozaku | 4 | 12 |
+| ch4.nest | one-more | snoozaku | 8 | 14 |
+| ch5.atrium | see-what | prismell | 4 | 4 |
+| ch5.atrium | turn-it-down | prismell | 2 | 1 |
+| ch5.doorstep | a-show | trinket | 17 | 18 |
+| ch5.doorstep | how-many | trinket | 5 | 18 |
+| ch5.doorstep | my-lens | trinket | 7 | 12 |
+| ch5.dusk | one-photo-please | prismell | 2 | 1 |
+| ch5.dusk | thank-you | prismell | 4 | 13 |
+| ch5.dusk | we-saw | prismell | 4 | 3 |
+| ch5.gray | dont-look | prismell | 3 | 5 |
+| ch5.gray | no-refunds | prismell | 4 | 2 |
+| ch5.gray | something-sang | prismell | 8 | 1 |
+| ch5.gray | still-here | prismell | 6 | 7 |
+| ch5.gray | turned-it-up | prismell | 11 | 2 |
+| ch5.gray | up-to-no-good | prismell | 5 | 1 |
+| ch5.gray | you-hid-too | prismell | 3 | 1 |
+| ch5.night | go-to-bed | prismell | 2 | 2 |
+| ch5.photo | autograph | gilt | 2 | 1 |
+| ch5.photo | one-photo | gilt | 4 | 3 |
+| ch5.picture | all-white | gilt | 6 | 11 |
+| ch5.window | a-deal | trinket | 6 | 18 |
+| ch6.canyon | ember-rain | lumiwick | 5 | 4 |
+| ch6.landing | only-for-you | lumiwick | 10 | 14 |
+| ch6.opening | keeper-person | ladle | 10 | 18 |
+| ch6.opening | our-keeper | ladle | 11 | 16 |
+| ch6.opening | soup-kitchen | ladle | 12 | 18 |
+| ch6.opening | waxed-shut | ladle | 11 | 2 |
+| ch6.promise | dont-let-them | lumiwick | 6 | 9 |
+| ch6.terrace | all-the-way-up | lumiwick | 3 | 1 |
+| ch6.terrace | somewhere-warm | lumiwick | 2 | 2 |
+| ch6.terrace | your-flame | lumiwick | 8 | 4 |
+| ch7.answer | a-pair | rinse | 12 | 8 |
+| ch7.marks | end-of-the-line | ampere | 2 | 1 |
+| ch7.opening | laundry | rinse | 14 | 17 |
+| ch7.opening | off-key | rinse | 18 | 18 |
+| ch7.opening | on-everything | rinse | 21 | 18 |
+| ch7.opening | rinse-hello | rinse | 13 | 14 |
+| ch7.opening | way-up | rinse | 17 | 13 |
