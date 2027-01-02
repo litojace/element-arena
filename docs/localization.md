@@ -101,9 +101,16 @@ six languages in the same change, as the rules below say.
   word order differs. One line with params: `"Skill {n} · {seconds}s cooldown"`.
 - **Names stay names**: fighters, bosses, Element Arena, Instagram's handle,
   app icon names. Game words follow the glossary below.
-- **Changing language** (only in the hub) keeps the choice and loads the
-  game again, so every screen, the Lobby behind Settings included, comes
-  back in the new language; no screen has to redraw itself.
+- **Changing language** (`language-change.ts`; only in the hub and at the
+  front door, never in a match) fetches the language first, then keeps the
+  choice and loads the game again, so every screen, the Lobby behind
+  Settings included, comes back in the new language. Words can't change in
+  place: some 275 lines are read once, as their scripts load. The player
+  comes back to the screen they picked on, with the sign-in form's name,
+  email and nickname as typed (`auth/form-kept.ts`); passwords are never
+  written down, so they are typed again. Offline, nothing changes and a
+  toast says so. A `?lang=` leaves the address, or it would win over the
+  pick.
 - **Line breaks**: Japanese breaks between phrases (`word-break:
 auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
   (`themes/poster/fonts.css`).

@@ -157,6 +157,14 @@
           sans-serif;
         letter-spacing: 0.06em;
         text-transform: uppercase;
+        /* English, before the player's language is in: it fades in only on
+           a slow start, and the curtain's own line has taken over on most. */
+        animation: boot-line 0.3s ease-out 1.5s both;
+      }
+      @keyframes boot-line {
+        from {
+          opacity: 0;
+        }
       }
       #app-boot .boot-progress {
         display: block;
@@ -311,6 +319,7 @@
         text-transform: none;
       }
       #app-boot.is-failed p {
+        animation: none;
         order: 0;
         margin: 0;
         height: auto;

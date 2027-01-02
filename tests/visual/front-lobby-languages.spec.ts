@@ -161,12 +161,12 @@ for (const lang of LANGS)
         );
         await settle(page);
         const words =
-          ".title-prompt > span, .title-hint > span, .title-who small, .title-name, .title-status, .title-build, .title-quick-btn > span:last-child";
+          ".title-prompt > span, .title-hint > span, .title-who small, .title-name, .title-status, .title-build, .gate-language-name, .title-quick-btn > span:last-child";
         expect(await cut(page, words), "title words cut").toEqual([]);
         expect(
           await outside(
             page,
-            ".title-prompt, .title-hint, .title-brand, .title-who, .title-status, .title-build, .title-quick-btn",
+            ".title-prompt, .title-hint, .title-brand, .title-who, .title-status, .title-build, .gate-language, .title-quick-btn",
             size,
           ),
           "title outside the screen",

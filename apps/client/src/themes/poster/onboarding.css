@@ -455,6 +455,9 @@
   white-space: nowrap;
   cursor: pointer;
 }
+:root[data-ui="poster"] .welcome-gate .gate-language[hidden] {
+  display: none;
+}
 :root[data-ui="poster"] .welcome-gate .gate-language:hover {
   background: var(--ink-3);
 }
@@ -494,7 +497,7 @@
   }
   :root[data-ui="poster"] .welcome-gate.is-title .gate-language {
     top: 82px;
-    left: 24px;
+    left: 14px;
   }
 }
 /* Cream on the panel's ink. */

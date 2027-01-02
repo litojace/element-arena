@@ -42,7 +42,8 @@ after another and the saved fighter and avatar were not waited for at all.
 
 ## How TussleTails does it
 
-1. `index.html`'s boot shell shows the same title and line as the curtain
+1. `index.html`'s boot shell shows the same title and line (in English, so it
+   fades in only after 1.5 s: most starts never show it) as the curtain
    while the code downloads (it remains the retry page when code fails).
 2. `startStartupCurtain` (`startup-curtain.ts`) holds the curtain
    (`server-connection.ts`) from the first frame. A healthy server no

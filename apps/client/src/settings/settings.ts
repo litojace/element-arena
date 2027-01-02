@@ -28,7 +28,8 @@ import {
   lowGraphics,
   setGraphicsSetting,
 } from "../graphics-quality";
-import { locale, type Locale, LOCALES, setLocale, t } from "../i18n";
+import { changeLanguage } from "../language-change";
+import { locale, type Locale, LOCALES, t } from "../i18n";
 import { plaza, plazaLow, syncHub } from "../lobby/hub";
 import { iconLabel, type IconName, menuIcon } from "../menu-icons";
 import { INSTAGRAM_URL, isNativeApp, PRIVACY_URL } from "../native";
@@ -366,17 +367,20 @@ export function showLanguages(from: "settings" | "front-door" = "settings") {
   const back = () =>
     from === "settings" ? showSettings() : $("close-dialog").click();
   if (from === "settings") $("language-back").onclick = back;
-  for (const b of Array.from(
+  const choices = Array.from(
     document.querySelectorAll<HTMLButtonElement>("[data-locale]"),
-  ))
-    b.onclick = () => {
+  );
+  for (const b of choices)
+    b.onclick = async () => {
       const id = b.dataset.locale as Locale;
       if (id === locale()) return back();
-      void setLocale(id); // Kept at once; the reload loads its lines.
-      // Every screen in the new language at once, the Lobby behind this
-      // one too: the game loads again (offered in the hub and at the front
+      // One pick at a time, while its words are fetched.
+      for (const choice of choices) choice.disabled = true;
+      // The game loads again in it (offered in the hub and at the front
       // door, never in a match, so nothing is lost).
-      location.reload();
+      if (await changeLanguage(id)) return;
+      for (const choice of choices) choice.disabled = false;
+      toast(t("hub.toast.noResponse"), "warn");
     };
 }
 /**

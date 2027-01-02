@@ -152,6 +152,7 @@ import {
 import { pricesNow } from "../screens/price-list";
 import { showTermsGate } from "../screens/terms-gate";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
+import { fillAuthForm, takeAuthForm } from "../auth/form-kept";
 import { LANGUAGE_FIELD_ID } from "../language-field";
 import { startStartupCurtain } from "../startup-curtain";
 import {
@@ -432,7 +433,12 @@ export function renderGate() {
     } catch {
       /* optional */
     }
-    accountsUI().showAuth(invite || returning ? "login" : "signup");
+    // Back from a language change: the same form, as it was.
+    const kept = takeAuthForm();
+    accountsUI().showAuth(
+      kept?.mode ?? (invite || returning ? "login" : "signup"),
+    );
+    if (kept) fillAuthForm(kept);
   }
   // Signed in from the front door (or as another account), or the hub's
   // connection dropped (the app back from the background, say): the
