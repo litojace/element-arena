@@ -88,7 +88,9 @@ Cragmuff, Inkpurr and the Storm Twins agree with their arenas.
 
 Chapter 5's "dojo" IS the Bamboo Dojo: the comic follows a duel on that court
 (`c5-t1`) and the script says "the Dojo's floor". It is drawn outdoors, on tatami
-mats; the court is a wooden hall. Account 2's. Chapter 1's "hollow" is a brown cave with amber crystals, the Crystal
+mats; the court is a wooden hall. Account 2's.
+
+Chapter 1's "hollow" is a brown cave with amber crystals, the Crystal
 Hollow court violet with teal ones. It may be meant as another
 place. Account 1's.
 
@@ -187,10 +189,22 @@ classic files.
   the old drawing (read in the code for courts, arenas, Spire and bosses).
 - No old boss name in the game's words. "Elemental Plaza" is kept on purpose.
 
+## Also looked at (second pass)
+
+Nothing old found in any of these:
+
+- The seven boss pages' Attacks and Guide tabs, and the pictures on their
+  Rewards tab (28 pieces; the crab boss's aura has crabs with sandcastles).
+- The share card (player card and a 2v2 result) and match history.
+- The comic's large painted pictures (249 files, on contact sheets) and the six
+  boss silhouettes. Besides A1 and B2, they are one style.
+- The Shop (Today, Skins, Sets), all 50 auras, entrances, victories and frames
+  on sale, and the level, season, story, party and Spire pieces.
+
 ## Not checked
 
-- The boss pages' other tabs, the share card, match history.
-- Shop pictures of skins, pets, auras, entrances and victories one by one. They
-  are drawn live from today's art by the code; not looked at on screen.
-- The comic's other backdrops, and the README, website and store pictures
-  (outside the game; [pictures-2-0.md](pictures-2-0.md) lists those).
+- Skins and pets in the Shop one by one. They are drawn live from today's
+  champions and pets by the code, so they can't keep an older drawing.
+- The comic's small pictures (props), and its pages one by one.
+- README, website and store pictures (outside the game;
+  [pictures-2-0.md](pictures-2-0.md) lists those).
