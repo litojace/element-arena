@@ -13,6 +13,7 @@ import {
   stepRef,
 } from "../../packages/shared/src/index";
 import { PLAZA_FISH } from "../../packages/shared/src/plaza-fish";
+import { ACHIEVEMENT_ITEMS } from "../../packages/shared/src/achievements/items";
 import { ARCADE_IDS } from "../../packages/shared/src/arcade";
 import { RAID_BOSSES } from "../../packages/shared/src/raid";
 import { SPIRE_BLESSING_IDS } from "../../packages/shared/src/spire";
@@ -421,8 +422,11 @@ describe("somebody who has done it all", () => {
     const owned = await db.owned(hero);
     for (const m of ACHIEVEMENT_MILESTONES) {
       expect(titles).toContain(m.title);
-      if (m.item) expect(owned).toContain(m.item.id);
     }
+    // What is drawn is theirs; what isn't is owed, and nothing is lost.
+    const owed = answer.claims.flatMap((c) => c.owed);
+    for (const item of ACHIEVEMENT_ITEMS)
+      expect(item.drawn ? owned : owed, item.id).toContain(item.id);
   }, 30_000);
 
   it("is paid once for a deed the rest of the game pays coins for", async () => {

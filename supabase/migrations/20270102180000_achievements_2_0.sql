@@ -57,6 +57,8 @@ create table if not exists public.arena_achievement_claims (
   coins integer not null check (coins between 0 and 2000),
   titles jsonb not null default '[]'::jsonb,
   items jsonb not null default '[]'::jsonb,
+  -- Items it promised that weren't in the game yet: arena_achievement_open_item.
+  owed jsonb not null default '[]'::jsonb,
   claimed_at timestamptz not null default now(),
   primary key (player_id, card, step)
 );
@@ -73,12 +75,12 @@ create index if not exists arena_cup_results_player on public.arena_cup_results(
 
 -- ------------------------------------------------------------------ titles
 
--- titles:begin (scripts/achievements/title-rows.mts writes these from the catalogue)
+-- titles:begin (scripts/achievements/gift-rows.mts writes these from the catalogue)
 insert into public.arena_titles(name, description, color, active, tier) values
   ('Part of the Furniture', 'Play on 50 days.', '#4fa8ff', true, 'rare'),
   ('Title Deed', 'Hold 5 titles.', '#a7b3c6', true, 'common'),
   ('Four Seasons', 'Finish four ranked seasons.', '#b56bff', true, 'epic'),
-  ('Team Medic', 'Heal teammates for 5,000.', '#4fa8ff', true, 'rare'),
+  ('Walk It Off', 'Win back 5,000 health in fights.', '#4fa8ff', true, 'rare'),
   ('By a Whisker', 'Win 10 matches with under 10% health left.', '#b56bff', true, 'epic'),
   ('Saving It for Later', 'Win 3 matches without your ultimate.', '#4fa8ff', true, 'rare'),
   ('Can''t Sit Still', 'Dash 300 times in fights.', '#a7b3c6', true, 'common'),
@@ -106,10 +108,10 @@ insert into public.arena_titles(name, description, color, active, tier) values
   ('Fashionably Late', 'Land Mossloth''s Timelocked combo 75 times.', '#4fa8ff', true, 'rare'),
   ('Up You Get', 'Help friends up 10 times in raids.', '#4fa8ff', true, 'rare'),
   ('Blessed and Stressed', 'Pick all 15 Spire blessings.', '#4fa8ff', true, 'rare'),
-  ('Glutton for Floors', 'Finish 4 weekly Spire challenges on Hard.', '#ffbf3c', true, 'legendary'),
+  ('Glutton for Floors', 'Finish 4 weekly Spire challenges on Hard.', '#b56bff', true, 'epic'),
   ('Scenic Route', 'Clear every side stage of the story.', '#4fa8ff', true, 'rare'),
   ('One More Time', 'Win 20 Encores.', '#b56bff', true, 'epic'),
-  ('Everybody''s Bestie', 'Fill every champion''s friendship hearts.', '#ffbf3c', true, 'legendary'),
+  ('Everybody''s Bestie', 'Fill every champion''s friendship hearts.', '#b56bff', true, 'epic'),
   ('Say Cheese', 'Take a photo at the Plaza''s photo spot.', '#a7b3c6', true, 'common'),
   ('Goal Machine', 'Score at Orb Ball on 15 days.', '#4fa8ff', true, 'rare'),
   ('Zoomies', 'Run three fast laps in a row on 3 days.', '#a7b3c6', true, 'common'),
@@ -117,16 +119,14 @@ insert into public.arena_titles(name, description, color, active, tier) values
   ('Box Buddy', 'Throw 60 gift boxes.', '#4fa8ff', true, 'rare'),
   ('Early Bird', 'Catch every daytime fish.', '#4fa8ff', true, 'rare'),
   ('Thank-You Machine', 'Honor other players 5 times.', '#a7b3c6', true, 'common'),
-  ('Duet Partner', 'Play the fountain''s whole scale with somebody.', '#4fa8ff', true, 'rare'),
-  ('Salt', 'Win 25 times with the same friend.', '#b56bff', true, 'epic'),
-  ('Pepper', 'Win 25 times with the same friend.', '#b56bff', true, 'epic'),
-  ('Tour Guide', 'Win with 5 different newcomers.', '#4fa8ff', true, 'rare'),
+  ('Salt', 'Win 25 times with the same teammate.', '#b56bff', true, 'epic'),
+  ('Pepper', 'Win 25 times with the same teammate.', '#b56bff', true, 'epic'),
   ('Ready for Anything', 'Finish the First steps section.', '#b56bff', true, 'epic'),
-  ('Undisputed', 'Finish the Battle section.', '#ff9be0', true, 'mythic'),
+  ('Undisputed', 'Finish the Battle section.', '#ffbf3c', true, 'legendary'),
   ('Home Everywhere', 'Finish the Courts section.', '#b56bff', true, 'epic'),
   ('The Whole Crew', 'Finish the Champions section.', '#ffbf3c', true, 'legendary'),
   ('The Bosses'' Boss', 'Finish the Raids section.', '#ffbf3c', true, 'legendary'),
-  ('Above the Clouds', 'Finish the Spire section.', '#ff9be0', true, 'mythic'),
+  ('Above the Clouds', 'Finish the Spire section.', '#ffbf3c', true, 'legendary'),
   ('Knows It by Heart', 'Finish the Story section.', '#ffbf3c', true, 'legendary'),
   ('Mayor of the Plaza', 'Finish the Plaza section.', '#ffbf3c', true, 'legendary'),
   ('Heart of the Party', 'Finish the Friends section.', '#ffbf3c', true, 'legendary'),
@@ -137,17 +137,14 @@ insert into public.arena_titles(name, description, color, active, tier) values
   ('Certified Show-Off', 'Earn 115 achievement medals.', '#b56bff', true, 'epic'),
   ('Main Character', 'Earn 150 achievement medals.', '#ffbf3c', true, 'legendary'),
   ('Museum Piece', 'Earn 180 achievement medals.', '#ffbf3c', true, 'legendary'),
-  ('Nothing Left to Prove', 'Earn 210 achievement medals.', '#ff9be0', true, 'mythic')
+  ('Nothing Left to Prove', 'Earn 205 achievement medals, clear the Spire''s floor 70 and beat all seven bosses solo without going down.', '#ff9be0', true, 'mythic')
 on conflict (name) do nothing;
 -- titles:end
--- The milestones' things to wear. Never for sale: only a claim gives them.
-insert into public.arena_shop_items(id, kind, slot, name, rarity, collection, price, active) values
-  ('trophy-shelf-frame', 'look', 'frame', 'Trophy Shelf frame', 'rare', null, 0, false),
-  ('winners-podium-entrance', 'look', 'entrance', 'Winners'' Podium entrance', 'epic', null, 0, false),
-  ('champions-belt-aura', 'look', 'aura', 'Champion''s Belt aura', 'legendary', null, 0, false),
-  ('hall-of-fame-victory', 'look', 'victory', 'Hall of Fame victory', 'mythical', null, 0, false)
-on conflict (id) do update set kind = excluded.kind, slot = excluded.slot, name = excluded.name,
-  rarity = excluded.rarity, collection = null, price = 0, active = false;
+-- The things to wear whose art is in the game. Never for sale: only a claim
+-- gives them. One drawn later gets its row in a migration of its own, which
+-- then calls arena_achievement_open_item.
+-- items:begin (written by the same script)
+-- items:end
 -- It always asked for 8 champions; its words said "every fighter".
 update public.arena_titles set description = 'Won against people with 8 different champions.'
  where name = 'Elemental Master' and description = 'Won a match with every fighter.';
@@ -619,11 +616,11 @@ begin
   return public.arena_achievement_standing(p_player, p_catalogue);
 end; $$;
 
--- Gives titles by name and items by id, pets' looks included. Something the
--- database doesn't have, or no longer gives, is refused.
+-- Gives a claim's titles, and its items that are in the game. Returns the
+-- items that aren't yet: the claim keeps those as owed.
 create or replace function public.arena_achievement_give(pid uuid, p_titles jsonb, p_items jsonb)
-returns void language plpgsql security definer set search_path = '' as $$
-declare thing text;
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare thing text; owed jsonb = '[]'::jsonb;
 begin
   for thing in select jsonb_array_elements_text(p_titles) loop
     if not exists (select 1 from public.arena_titles t where t.name = thing and t.active) then
@@ -633,35 +630,68 @@ begin
     select pid, t.id from public.arena_titles t where t.name = thing on conflict do nothing;
   end loop;
   for thing in select jsonb_array_elements_text(p_items) loop
-    if exists (select 1 from public.arena_pet_skins s where s.id = thing) then
-      insert into public.arena_pet_skins_owned(player_id, skin_id) values (pid, thing)
-      on conflict do nothing;
-    elsif exists (select 1 from public.arena_shop_items i where i.id = thing) then
-      insert into public.arena_owned_items(player_id, item_id) values (pid, thing)
-      on conflict do nothing;
-    else
-      raise exception 'no item %', thing;
-    end if;
+    if not public.arena_achievement_own(pid, thing) then owed = owed || to_jsonb(thing); end if;
   end loop;
+  return owed;
+end; $$;
+
+-- The item is the player's from now on; false when the game doesn't have it.
+create or replace function public.arena_achievement_own(pid uuid, p_item text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if exists (select 1 from public.arena_pet_skins s where s.id = p_item) then
+    insert into public.arena_pet_skins_owned(player_id, skin_id) values (pid, p_item)
+    on conflict do nothing;
+  elsif exists (select 1 from public.arena_shop_items i where i.id = p_item) then
+    insert into public.arena_owned_items(player_id, item_id) values (pid, p_item)
+    on conflict do nothing;
+  else
+    return false;
+  end if;
+  return true;
+end; $$;
+
+-- An item's art is in the game now: gives it to everyone whose claim is owed
+-- it, and returns how many. Called by the migration that adds its row, in the
+-- same transaction; safe to call again. The lock waits for claims under way,
+-- and claims after it find the row.
+create or replace function public.arena_achievement_open_item(p_item text)
+returns integer language plpgsql security definer set search_path = '' as $$
+declare k record; players integer = 0;
+begin
+  lock table public.arena_achievement_claims in share row exclusive mode;
+  for k in update public.arena_achievement_claims
+              set owed = owed - p_item, items = items || to_jsonb(p_item)
+            where owed ? p_item returning player_id loop
+    if not public.arena_achievement_own(k.player_id, p_item) then
+      raise exception 'Achievements: % has no row yet', p_item;
+    end if;
+    players = players + 1;
+  end loop;
+  return players;
 end; $$;
 
 -- Claims refs in the order asked (null: everything that waits for the player,
 -- found under the same lock), each once in a player's life:
--- {claims: [{ref, outcome, coins, titles, items}], coins, balance, state}.
+-- {claims: [{ref, outcome, coins, titles, items, owed}], coins, balance, state}.
+-- An item that isn't in the game yet is owed: in `owed`, not in `items`.
 -- 'paid' now, 'already' (with what it gave then), 'not-yet', 'unknown' (not
--- in this catalogue) or 'unavailable' (its title or item isn't there: nothing
--- is recorded, so it can be claimed once it is).
+-- in this catalogue) or 'unavailable' (its title isn't there: nothing is
+-- recorded, so it can be claimed once it is).
 create or replace function public.arena_claim_achievements(
   p_player uuid, p_refs text[], p_catalogue jsonb
 ) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   state jsonb; r record; had public.arena_achievement_claims;
+  owes jsonb; recorded boolean;
   outcome text; claims jsonb = '[]'::jsonb; total integer = 0;
   d date = public.arena_today();
 begin
   if p_refs is not null and cardinality(p_refs) not between 1 and 400 then
     raise exception 'Achievements: 1 to 400 refs a claim';
   end if;
+  -- Before any item is looked up: see arena_achievement_open_item.
+  lock table public.arena_achievement_claims in row exclusive mode;
   -- One claim at a time a player: a second one waits here, then finds the
   -- first one's rows.
   perform 1 from public.arena_profiles
@@ -693,9 +723,12 @@ begin
     elsif not (state->'done' ? r.ref) then outcome = 'not-yet';
     else
       begin
-        perform public.arena_achievement_give(p_player, r.titles, r.items);
-        insert into public.arena_achievement_claims(player_id, card, step, coins, titles, items)
-        values (p_player, r.card, r.step, r.coins, r.titles, r.items);
+        owes = public.arena_achievement_give(p_player, r.titles, r.items);
+        insert into public.arena_achievement_claims(player_id, card, step, coins, titles, items, owed)
+        values (p_player, r.card, r.step, r.coins, r.titles,
+          (select coalesce(jsonb_agg(i), '[]'::jsonb) from jsonb_array_elements(r.items) i
+            where not owes @> i), owes)
+        returning * into had;
         if r.coins > 0 and not public.arena_grant(p_player, r.coins, 'achievement', r.ref, d) then
           raise exception 'its coins were paid before';
         end if;
@@ -706,10 +739,13 @@ begin
         outcome = 'unavailable';
       end;
     end if;
+    -- Paid now or before: `had` is what the claim's row says it gave.
+    recorded = outcome in ('paid', 'already');
     claims = claims || jsonb_build_object('ref', r.ref, 'outcome', outcome,
-      'coins', case outcome when 'paid' then r.coins when 'already' then had.coins else 0 end,
-      'titles', case outcome when 'paid' then r.titles when 'already' then had.titles else '[]'::jsonb end,
-      'items', case outcome when 'paid' then r.items when 'already' then had.items else '[]'::jsonb end);
+      'coins', case when recorded then had.coins else 0 end,
+      'titles', case when recorded then had.titles else '[]'::jsonb end,
+      'items', case when recorded then had.items else '[]'::jsonb end,
+      'owed', case when recorded then had.owed else '[]'::jsonb end);
     if outcome = 'paid' then
       state = jsonb_set(state, '{claimed}', (state->'claimed') || to_jsonb(r.ref));
     end if;
@@ -731,7 +767,8 @@ revoke all on function
   public.arena_count_after_friend(), public.arena_count_after_rival(),
   public.arena_player_facts(uuid), public.arena_achievement_counts(uuid, jsonb),
   public.arena_achievement_standing(uuid, jsonb),
-  public.arena_achievement_give(uuid, jsonb, jsonb)
+  public.arena_achievement_give(uuid, jsonb, jsonb),
+  public.arena_achievement_own(uuid, text), public.arena_achievement_open_item(text)
   from public, anon, authenticated, service_role;
 revoke all on function
   public.arena_count_deeds(jsonb), public.arena_achievements(uuid, jsonb),

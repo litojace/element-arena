@@ -158,7 +158,7 @@ it("sends a secret whole once it is found", async () => {
 });
 
 it("a secret not found yet answers a claim as if there were none", async () => {
-  const none = { coins: 0, titles: [], items: [] };
+  const none = { coins: 0, titles: [], items: [], owed: [] };
   answer.claims = [
     { ref: "owl:2", outcome: "not-yet", ...none },
     { ref: "first:1", outcome: "not-yet", ...none },
@@ -176,7 +176,14 @@ it("a secret not found yet answers a claim as if there were none", async () => {
 it("tells the player's games after a payment, and logs no account", async () => {
   answer = {
     claims: [
-      { ref: "first:1", outcome: "paid", coins: 50, titles: [], items: [] },
+      {
+        ref: "first:1",
+        outcome: "paid",
+        coins: 50,
+        titles: [],
+        items: [],
+        owed: [],
+      },
     ],
     coins: 50,
   };

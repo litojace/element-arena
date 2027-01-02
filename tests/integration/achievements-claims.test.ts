@@ -91,13 +91,21 @@ describe("a claim", () => {
       WINS,
     );
     expect(answer.claims).toEqual([
-      { ref: "test-wins:1", outcome: "paid", coins: 50, titles: [], items: [] },
+      {
+        ref: "test-wins:1",
+        outcome: "paid",
+        coins: 50,
+        titles: [],
+        items: [],
+        owed: [],
+      },
       {
         ref: "test-wins:2",
         outcome: "paid",
         coins: 150,
         titles: ["Shelf Starter"],
         items: [],
+        owed: [],
       },
       {
         ref: "test-wins:50",
@@ -105,8 +113,16 @@ describe("a claim", () => {
         coins: 0,
         titles: [],
         items: [],
+        owed: [],
       },
-      { ref: "nothing:1", outcome: "unknown", coins: 0, titles: [], items: [] },
+      {
+        ref: "nothing:1",
+        outcome: "unknown",
+        coins: 0,
+        titles: [],
+        items: [],
+        owed: [],
+      },
     ]);
     expect(answer.coins).toBe(200);
     expect(answer.balance).toBe(before + 200);
@@ -140,6 +156,7 @@ describe("a claim", () => {
         coins: 150,
         titles: ["Shelf Starter"],
         items: [],
+        owed: [],
       },
     ]);
     expect(again.coins).toBe(0);
@@ -258,7 +275,7 @@ describe("milestones and sections", () => {
 
 describe("a gift the database can't give", () => {
   const plan = planOf([
-    card("odd", "wins", [{ at: 1, gift: { items: ["no-such-frame"] } }]),
+    card("odd", "wins", [{ at: 1, gift: { titles: ["No Such Title"] } }]),
     card("fine", "wins", [{ at: 1 }]),
   ]);
   it("pays and records nothing, and stops no other claim", async () => {
@@ -283,6 +300,56 @@ describe("a gift the database can't give", () => {
     );
     expect(outcomes(a)).toEqual(["unavailable"]);
     expect(await db.paid(ana, "achievement")).toBe(0);
+  });
+});
+
+describe("an item that isn't in the game yet", () => {
+  const plan = planOf([
+    card("shelf", "wins", [
+      {
+        at: 1,
+        gift: { titles: ["Shelf Starter"], items: ["later-frame", "aura-old"] },
+      },
+    ]),
+  ]);
+  const addItem = (id: string) =>
+    db.rows(
+      `insert into public.arena_shop_items(id, kind, slot, name, rarity, price, active)
+       values ($1, 'look', 'frame', 'Test', 'rare', 0, false)`,
+      [id],
+    );
+  const open = async (id: string) =>
+    (
+      await db.rows<{ n: number }>(
+        "select public.arena_achievement_open_item($1) as n",
+        [id],
+      )
+    )[0].n;
+  it("is owed, and given to whoever claimed once it is, one time", async () => {
+    await addItem("aura-old");
+    await win();
+    const a = await db.claim(ana, ["shelf:1"], plan);
+    expect(a.claims).toMatchObject([
+      {
+        outcome: "paid",
+        coins: 50,
+        items: ["aura-old"],
+        owed: ["later-frame"],
+      },
+    ]);
+    expect(await db.titles(ana)).toContain("Shelf Starter");
+    await expect(open("later-frame")).rejects.toThrow(/no row yet/);
+    await addItem("later-frame");
+    expect(await open("later-frame")).toBe(1);
+    expect(await db.owned(ana)).toEqual(
+      expect.arrayContaining(["aura-old", "later-frame"]),
+    );
+    expect(await db.owned(bo)).not.toContain("later-frame");
+    expect(await open("later-frame")).toBe(0);
+    const again = await db.claim(ana, ["shelf:1"], plan);
+    expect(again.claims).toMatchObject([
+      { outcome: "already", items: ["aura-old", "later-frame"], owed: [] },
+    ]);
   });
 });
 

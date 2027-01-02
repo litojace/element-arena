@@ -58,14 +58,13 @@ Answers an `AchievementState`:
 
 ### `POST /api/achievements/claim`
 
-`{ "refs": ["first-win:1"] }`; CLAIM ALL sends every ready ref in one request
-(up to 400). Answers an `AchievementClaimed`: one receipt for each ref asked,
+`{ "refs": ["first-win:1"] }`, up to 400 of them. Answers an `AchievementClaimed`: one receipt for each ref asked,
 in order, the coins paid now, the wallet after it, and the whole state again,
 so no second GET is needed.
 
 | `outcome`     | Means                                                           | Show              |
 | ------------- | --------------------------------------------------------------- | ----------------- |
-| `paid`        | paid now: `coins`, `titles`, `items`                            | the reward        |
+| `paid`        | paid now: `coins`, `titles`, `items`, and what is `owed`        | the reward        |
 | `already`     | paid before, with what it gave then                             | claimed, no error |
 | `not-yet`     | not reached                                                     | the card as it is |
 | `unknown`     | no such ref here (an app and a server apart)                    | nothing           |
@@ -222,22 +221,25 @@ Ask, and it becomes a counter with one line in
 
 `coins` up to 2,000 a ref, `gift.titles` by English name, `gift.items` by id.
 
-- **A new title** needs a row: name, description, color, tier. Send me the
-  list; the rows ship in the migration.
-- **A frame, aura, entrance, victory, skin or sticker pack** needs a row: id,
-  slot, name, rarity. It is never for sale. It ships only once its art is in
-  the game: a claim whose item the database doesn't have is `unavailable`, and the
-  tests fail before that.
+- **A new title** is a line in the catalogue and its goal in `titles.ts`.
+- **A frame, aura, entrance, victory, pet look or sticker pack** is a line in
+  `packages/shared/src/achievements/items.ts`. It is never for sale. Until its
+  art is in the game (`drawn`), a claim pays the rest and owes it: the answer
+  lists it in `owed`, not in `items`.
 - **An avatar** has no row of ownership today: any player can pick any of the
   game's avatars. A gift avatar needs its art and its lock. Tell me before you
   promise one.
 
-## The titles' rows
+## The gifts' rows
 
-`npx tsx scripts/achievements/title-rows.mts` writes every title the catalogue
-gives into the migration; `tests/unit/achievements-titles.test.ts` fails when the
-two differ. Once the migration has run in production it is never edited: a later
-title goes in a new one.
+`npx tsx scripts/achievements/gift-rows.mts` writes every title the catalogue
+gives, and every item that is `drawn`, into the migration.
+`tests/unit/achievements-gift-rows.test.ts` fails when the two differ.
+
+Once that migration has run in production it is never edited. An item drawn
+after that gets its row in a migration of its own, which then calls
+`public.arena_achievement_open_item('<id>')`: everyone who is owed it gets it at
+once, and later claims give it. `drawn` flips in the same pull request.
 
 ## Secrets
 
@@ -260,15 +262,18 @@ container, 2 Jan 2027, with 60,000 matches in the tables and one account of
 
 | What                                    | Middle | Slowest |
 | --------------------------------------- | -----: | ------: |
-| The tab, heaviest account               |  12 ms |   14 ms |
-| The tab, an account with matches only   |   3 ms |    3 ms |
-| A claim of everything, heaviest account |  15 ms |   15 ms |
-| A match saved, counting included        | 125 ms |  170 ms |
-| A match saved, counting turned off      | 126 ms |  131 ms |
+| The tab, heaviest account               |  17 ms |   19 ms |
+| The tab, an account with matches only   |   6 ms |    7 ms |
+| A claim of everything, heaviest account |  30 ms |   34 ms |
+| A match saved, counting included        | 129 ms |  172 ms |
+| A match saved, counting turned off      | 126 ms |  128 ms |
+
+The catalogue goes to the database with each call: 32 KB.
 
 Matches are never read again when the tab opens: each adds to the player's
 counters as it is saved. It also checks that twelve claims of everything at
 once pay each ref once, that 90 matches, their receipts and 60 claims at the
-same time all go through, and that two people's matches saved in both orders
-never wait for each other halfway. Run it after a change to the counting or the
+same time all go through, that two people's matches saved in both orders never
+wait for each other halfway, and that an item opening while 200 players claim
+reaches every one of them. Run it after a change to the counting or the
 claim.

@@ -93,7 +93,10 @@ export const achievementReceiptSchema = z.object({
   outcome: achievementOutcomeSchema,
   coins: z.number().int().nonnegative(),
   titles: z.array(z.string()),
+  /** Things to wear it gave, in the Wardrobe now. */
   items: z.array(z.string()),
+  /** Promised, but not in the game yet: given by itself the day they are. */
+  owed: z.array(z.string()),
 });
 export type AchievementReceipt = z.infer<typeof achievementReceiptSchema>;
 

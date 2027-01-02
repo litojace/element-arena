@@ -119,6 +119,7 @@ const OWN_ROW = [
   "auth.users.id",
   "auth.users.raw_user_meta_data",
   "public.arena_achievement_claims.items",
+  "public.arena_achievement_claims.owed",
   "public.arena_achievement_claims.titles",
   "public.arena_iap_accounts.account_token",
   "public.arena_mail_state.given",

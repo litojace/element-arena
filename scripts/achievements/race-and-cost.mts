@@ -258,6 +258,7 @@ async function races(pool: pg.Pool) {
   if (!fair) process.exitCode = 1;
   await evening(pool);
   await pileUp(pool);
+  await opening(pool);
 }
 
 const counting = (pool: pg.Pool, on: boolean) =>
@@ -322,6 +323,63 @@ async function pileUp(pool: pg.Pool) {
   );
   for (const f of failed.slice(0, 3)) console.log(" ", f.reason.message);
   if (failed.length || counted !== 24) process.exitCode = 1;
+}
+
+/** An item's art lands (its row, then arena_achievement_open_item, in one
+ * transaction) while 200 claims that give it come in: nobody misses it. */
+async function opening(pool: pg.Pool) {
+  const item = "race-frame";
+  const gift = JSON.stringify({
+    metrics: { matches: { name: "matches" } },
+    medals: [],
+    gifts: [
+      {
+        ref: "race:1",
+        coins: 0,
+        titles: [],
+        items: [item],
+        medals: 0,
+        cards: [],
+      },
+    ],
+  });
+  const players = Array.from({ length: 200 }, (_, i) => id(1 + i));
+  // Its own connection first, or it would wait behind every claim.
+  const c = await pool.connect();
+  let landed = 0;
+  const claimed = Promise.allSettled(
+    players.map((who) =>
+      pool
+        .query("select public.arena_claim_achievements($1, null, $2) v", [
+          who,
+          gift,
+        ])
+        .finally(() => landed++),
+    ),
+  );
+  while (landed < 60) await new Promise((r) => setTimeout(r, 1));
+  await c.query("begin");
+  await c.query(
+    `insert into public.arena_shop_items(id, kind, slot, name, rarity, price, active)
+     values ($1, 'look', 'frame', 'Race', 'rare', 0, false)`,
+    [item],
+  );
+  const owed = (
+    await c.query("select public.arena_achievement_open_item($1) n", [item])
+  ).rows[0].n as number;
+  await c.query("commit");
+  c.release();
+  const failed = (await claimed).filter((d) => d.status === "rejected");
+  const own = (
+    await pool.query(
+      "select count(*)::int n from public.arena_owned_items where item_id = $1",
+      [item],
+    )
+  ).rows[0].n as number;
+  console.log(
+    `an item opens during 200 claims: ${failed.length} failed, ${owed} were owed it, ${own} of 200 have it`,
+  );
+  if (failed.length || own !== 200) process.exitCode = 1;
 }
 
 async function cost(pool: pg.Pool) {
