@@ -178,6 +178,26 @@ Episode 2 has the tool: `film/traces.ts` (the list), `film/traces-of-shot.ts` an
 and its code are for episode 2's kitchen: share the check, and give the lake a list
 of its own. Run it before the first scene goes to the council.
 
+## Directions in the spoken lines
+
+The owner's rule (1 Jan PT): a direction in a line is true for the one who speaks
+and doesn't look wrong to the viewer (`script-rules.md`, question 15; shot by shot
+in `episode-4-notes.md`, "Directions in the spoken lines"). No line or voice
+changes. Held against our code and stills on 1 Jan PT:
+
+- **4, to mend:** on "Last door on the lake!" (from 1.9 s) Voltkit faces us and no
+  door is seen. Its eyes go to picture right, or the door's small shape stands
+  there in the fog.
+- **19, half right:** the box goes up at the start and comes down only at 3.62 s,
+  which is meant for "STOP"; check it against the voice. To mend: on "number"
+  Voltkit's eyes go to the 7; now they stay on Glacelle.
+- **43, right in the still:** the fin points picture left, to the snowbank of 29.
+  Look at the clip again for it.
+- **7, 8 and 46:** Pyranda's eyes down; **51:** Glacelle low, near the ice. Not
+  looked at for this yet.
+
+In every stage direction write whose side: "picture left" or "Voltkit's right".
+
 ## Take first: this episode's things as solid models
 
 From the Blender desk (30 Dec), on `claude/series-ep1-arms-1798453`; how to use
