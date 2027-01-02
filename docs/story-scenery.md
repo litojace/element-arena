@@ -178,6 +178,7 @@ the painters: `hearthhollow-kitchen`, `hearthhollow-woodpile`,
 | `sky-terrace-far`, `-mid`, `-night-far`, `-night` | 2880 × 720            | the Terrace, every brazier cold                                                                        |
 | `sky-terrace-glow`, `-edge`; `-pier`              | 2880 × 720; 560 × 900 | its three fires' glow, its edge; a pier                                                                |
 | `fire-loop`                                       | 2400 × 368            | one great fire in 16 drawings, side by side, for every fire that burns                                 |
+| `log-flame`                                       | 1408 × 200            | one small flame in 16 drawings, for a hearth                                                           |
 | `festival-*`                                      | 96 to 520 wide        | what people handle: the warmed teapot, an ember, a lit lantern, the red string (rising, slack, coiled) |
 | `storm-twins-shape`                               | 900 × 560             | the Storm Twins' shape, from the raid's own drawing                                                    |
 
@@ -326,6 +327,10 @@ A great fire (`backdrops/loops.ts`, `loop-nodes.ts`) is one picture of 16
 drawings side by side (`scenery/paint/fire-loop.ts`), 12 a second, for every
 fire in a place. A window one drawing wide steps along it
 (`themes/poster/story-loops.css`): only the compositor moves it.
+
+A hearth's fire is the same, small: `log-flame` (`scenery/paint/log-flame.ts`),
+one flame that licks up from its log. The first hearth burns two of them on its
+coals. Both are painted with one brush (`scenery/paint/flames.ts`).
 
 - A place says where each burns: `loop("fire-loop", [{ x, y, tall }])`, `y`
   the row of its coals. Give two fires another `from` (where in the loop it
