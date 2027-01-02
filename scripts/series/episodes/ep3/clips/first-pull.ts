@@ -33,6 +33,8 @@ const { slides: SLIDES, lifts: LIFTS, thunk: THUNK } = FIRST_PULL,
 /** The box topples off its head toward the tail, into its arms; it turns its back
  *  to the tail, past us, and hauls the box with it. */
 const TOPPLES = 0.08,
+  /** Its ears are up again, the box gone from between them. */
+  EARS_UP = 0.2,
   TURNS = 0.24,
   TURNED = 0.31,
   HAULED = 0.5;
@@ -152,6 +154,7 @@ function losesTheBox(still: Actor, t: number): Actor {
           ...{ onHead: true, tip: SLID.tip * slides },
           slides: SLID.slides * slides,
         },
+    earsAside: falls ? 1 - ease(t, TOPPLES, EARS_UP) : undefined,
     arms: falls
       ? turning(both(REACHES_UP), gripping(), caught).map((it) => ({
           ...it,

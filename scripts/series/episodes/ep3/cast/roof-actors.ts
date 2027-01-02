@@ -108,6 +108,9 @@ export interface Actor
   /** The arms it bends; the others are at rest. */
   arms?: readonly ArmPose[];
   box?: HeldBox | HungBox | BoxOnHead;
+  /** A box has just left its head: so far, 1 to 0, its ears are still aside
+   *  from it. */
+  earsAside?: number;
   /** All of it turned about its middle, in degrees, clockwise: in the air. */
   tilt?: number;
   /** Without the parts of its rig that a scene draws itself: Coilemur's tail
@@ -209,6 +212,7 @@ function tailOf({
   };
 }
 const placed = (it: Actor): Placed => {
+  const aside = it.box?.onHead ? 1 : (it.earsAside ?? 0);
   const p: Placed = {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense, arms: armsClear(it) },
     ...{ legs: it.legs, turned: it.turned, tail: tailOf(it) },
@@ -217,8 +221,8 @@ const placed = (it: Actor): Placed => {
       coatOverLegs: hasSoftCoat(it.id),
       rise: isLaidOver(it) ? NO_FLOOR : it.rise,
     },
-    crowned: it.box?.onHead && {
-      ...{ by: 1, tip: it.box.tip ?? 0, turn: it.box.view?.turn },
+    crowned: aside > 0 && {
+      ...{ by: aside, tip: it.box?.tip ?? 0, turn: it.box?.view?.turn },
     },
   };
   return { ...p, arms: everyArm(p, poseOf(it)) };

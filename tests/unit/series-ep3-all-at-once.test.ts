@@ -2,6 +2,7 @@
  *  (the council, 2 Jan). */
 import { describe, expect, it, vi } from "vitest";
 import { LAST_DOOR_CLIPS } from "../../scripts/series/episodes/ep3/clips/last-door";
+import { FIRST_PULL_CLIP } from "../../scripts/series/episodes/ep3/clips/first-pull";
 import { GIVES_IT_BACK } from "../../scripts/series/episodes/ep3/clips/gives-it-back";
 import { HIP_SHUTS_IT } from "../../scripts/series/episodes/ep3/clips/hip-shuts-it";
 import {
@@ -83,6 +84,15 @@ describe("episode 3: nothing changes all at once", () => {
     expect(ways.filter((way) => way === "down").length).toBeGreaterThan(2);
     expect(ways.indexOf("down")).toBeGreaterThan(ways.indexOf("right"));
     expect(ways.indexOf("left")).toBeGreaterThan(ways.lastIndexOf("down"));
+  });
+  it("shot 18: Voltkit's ears come up bit by bit as the box leaves them", () => {
+    const aside = pictures([FIRST_PULL_CLIP], 18, "voltkit").map((it) =>
+        it.box && "onHead" in it.box && it.box.onHead ? 1 : (it.earsAside ?? 0),
+      ),
+      steps = aside.slice(1).map((k, i) => Math.abs(k - aside[i]));
+    expect(aside[0]).toBe(1);
+    expect(aside.at(-1)).toBe(0);
+    expect(Math.max(...steps)).toBeLessThan(0.45);
   });
   it("shot 49: Pyranda's eyes stay shut until it wakes", () => {
     const shut = pictures(LONG_BLINK_CLIPS, 49, "pyranda").map(shutIn);
