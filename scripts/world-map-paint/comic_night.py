@@ -106,7 +106,8 @@ def dots(name):
 def ship(night, lit, mist, thick):
     """`mist`, `thick`: the eighth land's, which no one has seen into yet."""
     moonlit = mist * np.array([0.42, 0.43, 0.66], F)
-    save(mix(night, moonlit, thick), None, "painted/map-night.webp", 84, SIZE)
+    # (Under 92 the open sea breaks into squares.)
+    save(mix(night, moonlit, thick), None, "painted/map-night.webp", 92, SIZE)
     veiled = mix(lit, moonlit, thick)
     added(veiled, VALE, "map-vale-light")
     added(veiled, CRYSTAL, "map-spire-light")

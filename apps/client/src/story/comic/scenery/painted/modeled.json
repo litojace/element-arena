@@ -2180,7 +2180,7 @@
     ]
   },
   "world_night": {
-    "inputs": "33c660562d957f837225fb5ebc263c8afce68c1fa01d5d2c24bff5065e28d004",
+    "inputs": "4e414cb295a22f5ce34cbf2170669384c0112fa323c1e7cc088af93eb544a725",
     "scripts": [
       "scripts/comic-blender/world_night/pictures.py",
       "scripts/spire-poster/model.py",
