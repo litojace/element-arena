@@ -668,6 +668,13 @@ softly past the tail's end. You say two things:
   `onDeep` where it is as deep as a floor (a crate's lid, grass far off):
   a bench's narrow strip is hidden behind a round body. That shadow comes
   nearer to us, so stand the figure back from the thing's front edge.
+  Both its feet go on that top, with some of it behind the far one: on its
+  back edge it looks as if it hovered. Note the top's two edges, once: in the
+  backdrop's list of things (`tops`, backdrops/backdrop.ts; a stair has one a
+  tread), or, for a prop (a rock, a log), down its picture in `PROP_TOPS`
+  (tops.ts). The shadow ends at the back edge, and the visual tests measure
+  both soles against the two (tests/visual/comic-feet.ts). Too thin a top for
+  two feet is painted deeper; the figure isn't set lower, over its front.
 
 The widths, and how far a tail lies out, are read from the painted figure: a
 new skin or a new body needs nothing here.
