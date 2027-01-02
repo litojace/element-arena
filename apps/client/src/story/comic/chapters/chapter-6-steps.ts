@@ -106,7 +106,7 @@ export const CHAPTER_6_STEPS: Comic = {
               noShadow: "in the air",
               spot: { x: 92, bottom: 70, height: 10 },
             },
-            CINDRAKE,
+            { ...CINDRAKE, gaze: "up-right", headLean: -9 },
             YOU,
             PYRANDA,
           ],

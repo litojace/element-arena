@@ -186,6 +186,8 @@ export const CHAPTER_6_RING: Comic = {
               facing: "right",
               mood: "focus",
               on: "the stair",
+              gaze: "up-right",
+              headLean: -9,
               spot: { x: 25, bottom: 15.3, height: 38 },
             },
             {
@@ -255,6 +257,8 @@ export const CHAPTER_6_RING: Comic = {
               facing: "right",
               mood: "focus",
               on: "the stair",
+              gaze: "up-right",
+              headLean: -9,
               spot: { x: 25, bottom: 15.3, height: 38 },
             },
             {
