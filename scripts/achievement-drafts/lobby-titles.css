@@ -141,17 +141,18 @@
   position: static;
   transform: none;
 }
+/* The element's sign, in the name's own color on the name's plate. */
 .lt-el {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  background: var(--paper);
-  color: var(--ink);
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.28em;
+  vertical-align: 0.05em;
 }
 .lt-el > svg {
-  width: 14px;
-  height: 14px;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .lt-card-rank {
   position: fixed;

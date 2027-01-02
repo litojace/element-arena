@@ -1,7 +1,8 @@
 import type { CosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 import { titleName } from "../../apps/client/src/cosmetic-names";
-import { PATTERNS, TITLE_DESIGNS, type TitleDesign } from "./title-designs";
+import { TITLE_DESIGNS, type TitleDesign } from "./title-designs";
 import { ORNAMENTS } from "./title-ornaments";
+import "./title-fonts.css";
 
 /**
  * The titles by tier, drafted twice. Both take the markup of a title tag and
@@ -101,13 +102,12 @@ const BOX: Record<CosmeticTier, [number, number]> = {
   mythic: [36, 28],
 };
 
-/** A design's letters as a CSS background: its marks over its paint. */
-function paintOf(d: TitleDesign) {
-  const paint = `linear-gradient(180deg, ${d.paint.map(([c, at]) => `${c} ${at}%`).join(", ")})`;
-  return d.pattern
-    ? `url("data:image/svg+xml,${encodeURIComponent(PATTERNS[d.pattern])}"), ${paint}`
-    : paint;
-}
+/** A design's letters as a CSS background. */
+const paintOf = ({ paint: [light, middle, deep] }: TitleDesign) =>
+  `linear-gradient(180deg, ${light} 20%, ${middle} 54%, ${deep} 88%)`;
+/** The depth under the letters: their own hue, dark. The font and the icon
+ *  say the tier. */
+const depthOf = (deep: string) => `color-mix(in srgb, ${deep} 45%, ${INK})`;
 /** The design of the title that reads `words` in the player's language. */
 const designOf = (words: string) =>
   Object.entries(TITLE_DESIGNS).find(
@@ -136,6 +136,7 @@ export function dressTitle(tag: HTMLElement, wanted: TitleDirection) {
     if (tier === "mythic") crest = svg("tt-crest", "0 0 24 17", CROWN);
     tag.dataset.design = "";
     tag.style.setProperty("--paint", paintOf(design));
+    tag.style.setProperty("--lip", depthOf(design.paint[2]));
   } else if (direction === 1) {
     if (tier === "epic") [left, right] = pair(20, 20, GEM);
     if (tier === "legendary") [left, right] = pair(25, 27, LAUREL);
@@ -179,3 +180,20 @@ export function dressAll(direction: TitleDirection) {
     subtree: true,
   });
 }
+const FINE = [
+  "Coiny",
+  "Alfa Slab One",
+  "Fraunces",
+  "Bungee",
+  "Calistoga",
+  "Sansita Swashed",
+];
+/** The letters' fonts (title-fonts.css): one of two sets, or the game's own. */
+export const pickFonts = (set: 1 | 2 | 0) => {
+  document.documentElement.dataset.titleFonts = String(set);
+  const faces: FontFace[] = [];
+  document.fonts.forEach((face) => {
+    if (FINE.includes(face.family.replace(/"/g, ""))) faces.push(face);
+  });
+  return Promise.all(faces.map((face) => face.load())).then(() => undefined);
+};

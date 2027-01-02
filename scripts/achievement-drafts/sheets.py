@@ -117,22 +117,23 @@ sheet("8-gifts", "Bốn món quà để đeo: phác thảo, chưa phải bản c
 # The names and titles under the four fighters, at 3x of a 667 px screen.
 ROW, ROW_TODAY = (210, 560, 1770, 950), (210, 620, 1770, 1010)
 PLATE = (420, 780, 2001, 1125)
-sheet("10-lobby-titles", "Title trong Sảnh: dưới tên, huy hiệu ở hai đầu", [
-    ("HÔM NAY, bốn người, điện thoại nhỏ 667: viền dày, tên dài bị cắt cụt và dính nhau", ["lt-667-vi-long-today"], ROW_TODAY),
-    ("HƯỚNG B (đề xuất): huy hiệu lớn như hai đầu tấm biển, viền 1,4 px. Khiên màu trước tên chỉ giữ chỗ cho huy hiệu xếp hạng", ["lt-667-vi-ordinary-b-1.4"]),
-    ("Phóng to. Từ trái: Huyền thoại, Thần thoại (trưởng nhóm), Sáng lập, Hiếm", ["lt-667-vi-ordinary-b-1.4"], ROW),
-    ("HƯỚNG A: huy hiệu nhỏ đứng cạnh chữ", ["lt-667-vi-ordinary-a-1.4"], ROW),
-    ("Trường hợp khó nhất: bốn title dài nhất, tên 20 chữ, tiếng Việt rồi tiếng Tây Ban Nha. Chữ thu nhỏ, không chữ nào bị cắt", ["lt-667-vi-long-b-1.4"], ROW),
-    ("", ["lt-667-es-long-b-1.4"], ROW),
-    ("Viền của tên, vương miện, huy hiệu và title dùng chung một cỡ. Trên: 1 px. Dưới: 1,4 px (đề xuất, dễ đọc ở mọi chỗ trên nền sáng nhất là bãi biển)", ["edge-1"], ROW),
-    ("", ["edge-1.4"], ROW),
+sheet("10-lobby-titles", "Title trong Sảnh: dưới tên, huy hiệu ở hai đầu, chữ đẹp dần theo bậc", [
+    ("HÔM NAY, từng bậc (trên xuống): Thường, Hiếm, Sử thi, Huyền thoại, Thần thoại. Cột trái phóng to, ba cột phải là cỡ thật trên nền sáng, tối, xanh", ["tf-vi-tiers-0"]),
+    ("BỘ CHỮ 1: Sử thi Coiny, Huyền thoại Alfa Slab, Thần thoại Fraunces", ["tf-vi-tiers-1"]),
+    ("BỘ CHỮ 2 (đề xuất): Sử thi Bungee, Huyền thoại Calistoga, Thần thoại Sansita", ["tf-vi-tiers-2"]),
+    ("TRONG SẢNH, điện thoại nhỏ 667. Hôm nay: không có title, viền dày", ["lt-667-vi-tiers-today"], ROW_TODAY),
+    ("Bộ 1. Khiên màu trước tên chỉ giữ chỗ cho huy hiệu xếp hạng", ["lt-667-vi-tiers-f1"], ROW),
+    ("Bộ 2", ["lt-667-vi-tiers-f2"], ROW),
+    ("Bộ 2, cả màn hình", ["lt-667-vi-ordinary-f2"]),
+    ("Khó nhất: bốn title dài nhất, tên 20 chữ. Bộ 1 phải thu chữ còn 8,6 px; bộ 2 giữ đủ 10 px. Chỉ tên được rút gọn", ["lt-667-vi-long-f1"], ROW),
+    ("", ["lt-667-vi-long-f2"], ROW),
+    ("Tiếng Tây Ban Nha, bộ 2. Bộ 1 quá rộng ở cỡ này, bốn title dài nhất không đủ chỗ", ["lt-667-es-long-f2"], ROW),
     ("Chơi một mình, HÔM NAY", ["lt-667-vi-alone-today"], PLATE),
-    ("Chơi một mình, MỚI: title thay hàng nhãn, hệ chỉ còn biểu tượng, huy hiệu xếp hạng lên thẻ của bạn ở góc trái trên", ["lt-667-vi-alone-b-ordinary"]),
-    ("Điện thoại 852: bốn người, rồi một mình", ["lt-852-vi-long-b-1.4"]),
-    ("", ["lt-852-vi-alone-b-long"]),
-    ("Máy tính", ["lt-desktop-vi-long-b-1.4", "lt-desktop-vi-alone-b-long"]),
-    ("Các huy hiệu đã vẽ: năm bậc và Sáng lập, rồi 21 title có thiết kế riêng", ["badges"], (20, 20, 2400, 245)),
-    ("", ["badges"], (20, 435, 2400, 855)),
+    ("Chơi một mình, MỚI: biểu tượng hệ lên bảng tên tướng, title ở dưới, huy hiệu xếp hạng lên thẻ của bạn", ["lt-667-vi-alone-f2-ordinary"]),
+    ("Điện thoại 852", ["lt-852-vi-tiers-f2"]),
+    ("Máy tính, phóng to hàng bốn người", ["lt-desktop-vi-tiers-f2"], (400, 1900, 3100, 2560)),
+    ("21 title có thiết kế riêng, mỗi title một tông màu từ nhạt tới đậm. Bộ 1, rồi bộ 2", ["tf-vi-designs-1"]),
+    ("", ["tf-vi-designs-2"]),
 ])
 sheet("11-frames", "Mười một khung mới: mốc huy chương và quà hoàn thành từng khu", [
     ("Cỡ lớn và cỡ thật. Đã vẽ xong nhưng chưa ở trong game", ["frames"]),
