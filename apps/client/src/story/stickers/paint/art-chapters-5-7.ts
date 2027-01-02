@@ -64,7 +64,7 @@ export const LATER_STICKER_ART: Record<string, StickerArt> = {
   "c6-sorry": {
     poses: [{ champion: "pyranda", pose: "idle", at: 0.3, mood: "hurt" }],
     draw(c, [panda]) {
-      champion(c, panda, { x: 134, top: 22, w: 172, rot: 0.08 });
+      champion(c, panda, { x: 143, top: 20, w: 190, rot: 0.08 });
       marks.drop(c, 38, 96, 20, -0.35);
     },
   },

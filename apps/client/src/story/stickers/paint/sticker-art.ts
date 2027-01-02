@@ -133,7 +133,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "c3-boo": {
     poses: [{ champion: "duskveil", pose: "wave", at: 0.6, mood: "happy" }],
     draw(c, [ghost]) {
-      champion(c, ghost, { x: 130, top: 14, w: 168 });
+      champion(c, ghost, { x: 130, top: 14, w: 164 });
     },
   },
   "c3-which": {
@@ -333,14 +333,22 @@ export function championsShown() {
   return shown;
 }
 
-/** Each of those champions' drawing in those moods, as the game has it now. */
+/**
+ * Each of those champions' drawing in those moods, as the game has it now: as
+ * it stands, and with its arms raised, which some of them wave with.
+ */
 export const championDrawings = (): Record<string, string> =>
   Object.fromEntries(
     [...championsShown()].map(([id, { moods }]) => [
       id,
       [...moods]
         .sort()
-        .map((m) => `${m}\0${creatureSvgRenderer(id, "down", m)()}\0`)
+        .flatMap((m) =>
+          (["rest", "raised"] as const).map(
+            (arms) =>
+              `${m}\0${creatureSvgRenderer(id, "down", m, undefined, false, arms)()}\0`,
+          ),
+        )
         .join(""),
     ]),
   );
