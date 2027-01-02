@@ -245,8 +245,8 @@ the Shop's stage:
 - **Size on the Shop's and My Pets stage** (owner, 1 Jan 2027: "t thấy trên
   mobile size hơi to"): one rule for every pet and skin, no number per pet.
   The pet's box is 0.42 of the width a fighter is drawn in on the same stage
-  (`--fit-host-w` in `screens/fitting-room.css`, `.pet-stage-pet` in
-  `themes/poster/pets.css`), so a pet's body is about 60% of a champion's
+  (0.37 on a phone, whose camera stands further back; `--fit-host-w` in
+  `screens/fitting-room.css`, `.pet-stage-pet` in `themes/poster/pets.css`), so a pet's body is about 60% of a champion's
   height and the tallest (the World Seed with its tree) stays shorter than
   one. Its ring shrinks with it and lies where the fighter's does.
   `tests/visual/pet-stage-size.spec.ts` measures every pet and skin on three
