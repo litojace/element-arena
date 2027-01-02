@@ -1,4 +1,4 @@
-import { edgeOn } from "../../props/edge-on";
+import { lensesAside, type LensAside } from "../../props/lenses-aside";
 import {
   flat,
   group,
@@ -66,25 +66,21 @@ export const strap = (dir: RedesignView) => {
     line(`M${x} ${y - 3}V${y + 3}`, INK, 1.8)
   );
 };
-/** From the side: the far lens ahead, past the brow, the near one over it. */
-const asideOf = (k: Kit) =>
-  (
-    [
-      [{ at: [65.4, 68.4], turn: 30 }, 0.34],
-      [{ at: [73.4, 67.4], turn: 24 }, 0.6],
-    ] as const
-  )
-    .map(([{ at, turn }, wide]) =>
-      edgeOn(
-        { at: [...at], turn },
-        { shape: LENS, wall: "#7f8399", face: lens(k), deep: 2.6, wide },
-      ),
-    )
-    .join("");
+/** From the side they lean back with the brow. */
+const ASIDE = {
+  far: { at: [65.4, 68.4], turn: 30, wide: 0.34 },
+  near: { at: [73.4, 67.4], turn: 24, wide: 0.6 },
+} satisfies Record<string, LensAside>;
 /** Before the flame, which rises behind them. */
 export const lenses = (k: Kit, dir: RedesignView) => {
   if (dir === "up") return "";
-  if (dir === "left") return asideOf(k);
+  if (dir === "left")
+    return lensesAside(ASIDE, {
+      shape: LENS,
+      wall: "#7f8399",
+      face: lens(k),
+      deep: 2.6,
+    });
   const bridge = "M96 65.4Q100 63 104 65.4";
   return (
     line(bridge, INK, 5) +

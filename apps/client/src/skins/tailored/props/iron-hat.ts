@@ -33,6 +33,8 @@ interface HatEdge {
 }
 /** How deep the bronze band round the rim is. */
 const BAND = 9;
+/** How much lower the star sits in profile, so that it lies on the scales. */
+const EDGE_ON_DROP = 3;
 
 const coneOf = ({ crown, rim }: IronHatFit): Drape =>
   drape([
@@ -146,7 +148,7 @@ export function ironHat(k: Kit, fit: IronHatFit) {
     (fit.star === undefined
       ? ""
       : fit.star === "edge-on"
-        ? edgeOn(clothFront(on, starAt), {
+        ? edgeOn(clothFront(on, starAt + EDGE_ON_DROP), {
             shape: roundShape(8.6),
             wall: BRONZE.deep,
             face: drumStar(k, 8.6),

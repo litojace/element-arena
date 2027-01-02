@@ -18,7 +18,9 @@ const EDGE_ON = [
   "cindrake-hon-viet",
   "cindrake-stars-stripes",
   "cindrake-sun-dynasty",
+  "coilemur-alma-mexicana",
   "coilemur-neon-campus",
+  "coilemur-nova-vanguard",
   "duskveil-sky-pirates",
   "glacelle-alma-mexicana",
   "glacelle-nova-vanguard",
@@ -31,6 +33,7 @@ const EDGE_ON = [
   "lumoth-aurora",
   "lumoth-hero-squad",
   "lumoth-nova-vanguard",
+  "mossloth-hua-yun",
   "mossloth-nova-vanguard",
   "mystowl-hero-squad",
   "mystowl-sun-dynasty",
@@ -49,7 +52,10 @@ const EDGE_ON = [
   "sunbara-sun-dynasty",
   "terradon-sky-pirates",
   "tidefin-abyssal-expedition",
+  "tidefin-neon-campus",
   "tidefin-starlight-idol",
+  "tidefin-stars-stripes",
+  "voltkit-neon-arcade",
   "voltkit-sun-dynasty",
   "voltkit-wa-no-kokoro",
 ];
@@ -80,6 +86,26 @@ describe("a costume's front ornament in profile", () => {
       expect(turn, champion).toBeGreaterThan(10);
       expect(turn, champion).toBeLessThan(60);
     }
+  });
+});
+
+/** Round goggles: in profile two cups stand off the brow, the near over the far. */
+const CUPS = [
+  "coilemur-tesla-coil",
+  "duskveil-grand-prix",
+  "halcyra-sky-pirates",
+  "halcyra-stars-stripes",
+  "mystowl-grand-prix",
+  "pyranda-hero-squad",
+];
+describe("a costume's round goggles", () => {
+  const cups = (svg: string) =>
+    new Set([...svg.matchAll(/id="([^"]*cup-[^"]*)"/g)].map(([, id]) => id))
+      .size;
+  it.each(CUPS)("%s has two cups from the side, lenses in front", (skin) => {
+    expect(cups(drawn(skin, "left"))).toBe(2);
+    expect(cups(drawn(skin, "down"))).toBe(0);
+    expect(cups(drawn(skin, "up"))).toBe(0);
   });
 });
 

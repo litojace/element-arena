@@ -28,6 +28,8 @@ export interface EdgeOn {
 export interface EdgePlace {
   at: Pt;
   turn: number;
+  /** Drawn larger or smaller than its own units. */
+  size?: number;
 }
 /** The face still looks at us a little, as the whole head does in profile. */
 const WIDE = 0.42;
@@ -47,9 +49,9 @@ export const edgeOn = (
 };
 
 /** A piece with a side view of its own, placed like the others. */
-export const onEdge = ({ at, turn }: EdgePlace, art: string) =>
+export const onEdge = ({ at, turn, size = 1 }: EdgePlace, art: string) =>
   // Named, so that a test can tell which costumes have a side view of their own.
-  `<g data-worn="edge-on" transform="translate(${at.map((v) => +v.toFixed(2)).join(" ")}) rotate(${+turn.toFixed(1)})">${art}</g>`;
+  `<g data-worn="edge-on" transform="translate(${at.map((v) => +v.toFixed(2)).join(" ")}) rotate(${+turn.toFixed(1)})${size === 1 ? "" : ` scale(${size})`}">${art}</g>`;
 
 /** A circle as a path `edgeOn` can narrow. */
 export const roundShape = (r: number) => {

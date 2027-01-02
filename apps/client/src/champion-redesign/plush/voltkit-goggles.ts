@@ -59,8 +59,14 @@ function wallOf({ at: [x, y], size: [rx, ry], out: [ox, oy], lean }: Cup) {
   );
 }
 
-/** One goggle: the cup's wall, its brass rim, and the glass with its glint. */
-export function goggle(k: Kit, colors: Colors, name: string, cup: Cup) {
+/** One goggle: the cup's wall, its metal rim, and the glass with its glint. */
+export function goggle(
+  k: Kit,
+  colors: Colors,
+  name: string,
+  cup: Cup,
+  rimMetal: string = BRASS,
+) {
   const {
       at: [x, y],
       size: [rx, ry],
@@ -78,7 +84,7 @@ export function goggle(k: Kit, colors: Colors, name: string, cup: Cup) {
       k,
       `cup-${name}`,
       [x + ox - rx, y + oy - ry, x + rx, y + ry],
-      mixHex(BRASS, dark, 0.42),
+      mixHex(rimMetal, dark, 0.42),
       dark,
     ),
   );
@@ -87,7 +93,7 @@ export function goggle(k: Kit, colors: Colors, name: string, cup: Cup) {
     0,
     rx,
     ry,
-    metal(k, `rim-${name}`, [-rx, -ry, rx, ry], BRASS, dark),
+    metal(k, `rim-${name}`, [-rx, -ry, rx, ry], rimMetal, dark),
   );
   const pane = oval(
     0,
