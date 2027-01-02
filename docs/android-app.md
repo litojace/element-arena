@@ -229,9 +229,10 @@ Android SDK), with Node 22 and Java 21:
    "android" mode, copies it into the Android project (`cap sync android`).
 3. `./gradlew assembleDebug`: the test APK (artifact
    `tussletails-test-apk`). Gradle makes its debug key anew in each run, so
-   one test APK never updates another ("Install the test APK", above). The
-   key isn't kept on purpose: the repository is public, and other runs can
-   read a cache.
+   one test APK never updates another ("Install the test APK", above). Don't
+   make CI keep the key: the repository is public, and other runs can read a
+   cache. (The workflow still has a cache step for it; it finds nothing to
+   keep.)
 4. With the upload key in the secrets (below): `./gradlew bundleRelease
 assembleRelease`, the signed AAB for Play and a release APK (artifact
    `tussletails-release-aab`, kept 90 days). Without them: a notice, and no
