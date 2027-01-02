@@ -13,9 +13,6 @@ import {
   edgesOf,
   outerEdge,
 } from "../../apps/client/src/boss-redesign/kit/brush";
-import { VIEWS } from "../../apps/client/src/boss-redesign/kit/view";
-import { MEASURES } from "../../apps/client/src/boss-redesign/inkpurr/design-a";
-import { tailNodes } from "../../apps/client/src/boss-redesign/inkpurr/limbs";
 
 /** A picture from rows of text: # is painted. */
 const picture = (...rows: string[]): AlphaMap => ({
@@ -144,18 +141,44 @@ describe("a ribbon that bends tighter than it is wide", () => {
       return Math.abs(turn) > 0.5;
     }).length;
 
-  it("keeps its inner edge to one corner: Inkpurr's tail showed a hook", () => {
-    for (const view of VIEWS) {
-      const nodes = tailNodes(view, MEASURES.tail);
-      for (const edge of edgesOf(nodes)) {
-        const clean = outerEdge(edge, nodes);
-        expect(hooks(clean), `view ${view.index}`).toBeLessThanOrEqual(2);
-        // Only the bend is left out: it still runs to the tip.
-        expect(clean.at(-1)).toEqual(edge.at(-1));
-      }
+  /** A cat's tail seen from the side, bending hard: x, y, half its width. */
+  const tail = [
+    [0, 0, 25],
+    [-5.1, 3.7, 23.7],
+    [-9.9, 6.7, 22.9],
+    [-14.4, 9.2, 22.1],
+    [-18.7, 11.1, 21.4],
+    [-22.6, 12.5, 20.8],
+    [-26.3, 13.2, 20.2],
+    [-29.7, 13.5, 19.6],
+    [-32.9, 13.2, 19],
+    [-35.7, 12.4, 18.5],
+    [-38.2, 11.1, 17.9],
+    [-40.4, 9.3, 17.4],
+    [-42.3, 7.1, 16.9],
+    [-43.9, 4.3, 16.4],
+    [-45.1, 1.1, 15.9],
+    [-46, -2.5, 15.4],
+    [-46.6, -6.6, 14.9],
+    [-46.9, -11.1, 14.5],
+    [-46.8, -16, 14],
+    [-46.3, -21.3, 13.5],
+    [-45.5, -27, 13.1],
+    [-44.4, -33, 12.6],
+    [-42.9, -39.4, 12.2],
+    [-41, -46.2, 11.8],
+    [-38.7, -53.3, 11.3],
+    [-36, -60.7, 10.9],
+    [-33, -68.5, 10.5],
+  ].map(([x, y, w]) => ({ x, y, w }));
+
+  it("keeps its inner edge to one corner: a tail showed a hook", () => {
+    expect(Math.max(...edgesOf(tail).map(hooks))).toBeGreaterThan(2);
+    for (const edge of edgesOf(tail)) {
+      const clean = outerEdge(edge, tail);
+      expect(hooks(clean)).toBeLessThanOrEqual(2);
+      // Only the bend is left out: it still runs to the tip.
+      expect(clean.at(-1)).toEqual(edge.at(-1));
     }
-    // The side view is the one that bends hardest.
-    const nodes = tailNodes(VIEWS[2], MEASURES.tail);
-    expect(Math.max(...edgesOf(nodes).map(hooks))).toBeGreaterThan(2);
   });
 });

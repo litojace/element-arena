@@ -520,23 +520,43 @@ export function drawHalo(c: Ctx) {
     [1, "rgba(255,140,60,0)"],
   ]);
 }
+/** What the light falls on: the raid's slate, or the Spire's floor 30. */
+export type YardStone = "slate" | "violet";
+/** The light pool from half way out to its rim, on each. */
+const POOL_EDGE: Record<YardStone, [number, string][]> = {
+  slate: [
+    [0.5, "rgba(232,196,160,.17)"],
+    [0.75, "rgba(176,214,200,.14)"],
+    [0.975, "rgba(176,214,200,.13)"],
+    [1, "rgba(176,214,200,0)"],
+  ],
+  violet: [
+    [0.5, "rgba(255,178,126,.24)"],
+    [0.75, "rgba(255,168,132,.15)"],
+    [0.975, "rgba(255,168,132,.11)"],
+    [1, "rgba(255,168,132,0)"],
+  ],
+};
+
 /**
  * Lantern light on the floor, out to the exact reach R. Faint shadows of the
  * four cage bars and leaf dapple break it up like the painting's own light.
  */
-export function drawPool(c: Ctx, k: number, R: number) {
+export function drawPool(c: Ctx, k: number, R: number, stone: YardStone) {
+  // Laid over the slate, never added to it: amber added to teal turns olive.
+  // Pale honey at the lamp's foot; from half way out only a lighter slate, so
+  // that whoever stands there reads as on the open floor (the rim marks R).
+  // On violet that lighter slate is gray, so there the honey runs on, faint.
   radial(c, R, [
-    [0, "rgba(255,204,118,.62)"],
-    [0.16, "rgba(255,188,100,.42)"],
-    [0.45, "rgba(255,170,90,.21)"],
-    [0.8, "rgba(255,160,85,.11)"],
-    [0.975, "rgba(255,160,85,.085)"],
-    [1, "rgba(255,160,85,0)"],
+    [0, "rgba(255,226,160,.74)"],
+    [0.14, "rgba(255,212,142,.56)"],
+    [0.3, "rgba(255,186,124,.33)"],
+    ...POOL_EDGE[stone],
   ]);
   c.globalCompositeOperation = "destination-out";
   const g = c.createRadialGradient(0, 0, 18, 0, 0, R);
-  g.addColorStop(0, "rgba(0,0,0,.4)");
-  g.addColorStop(1, "rgba(0,0,0,.14)");
+  g.addColorStop(0, "rgba(0,0,0,.2)");
+  g.addColorStop(0.7, "rgba(0,0,0,0)");
   c.fillStyle = g;
   for (let i = 0; i < 4; i++) {
     const a = Math.PI / 4 + (i * Math.PI) / 2;
@@ -904,7 +924,11 @@ export const piece = (
  * The big light pools, darks and shades are drawn at low texture density
  * (soft gradients); exact edges (rims) at about one texel per pixel.
  */
-export function yardPieces(R: number, ball = BALL_RADIUS): PieceDef[] {
+export function yardPieces(
+  R: number,
+  ball = BALL_RADIUS,
+  stone: YardStone = "slate",
+): PieceDef[] {
   const list: PieceDef[] = [
     piece("postLit", 46, 112, 23, 76, 2, (c, k) => drawPost(c, k, true)),
     piece("postOut", 46, 112, 23, 76, 2, (c, k) => drawPost(c, k, false)),
@@ -912,7 +936,9 @@ export function yardPieces(R: number, ball = BALL_RADIUS): PieceDef[] {
     piece("moonShadow", 110, 50, 6, 18, 0.6, drawMoonShadow),
     piece("flame", 12, 20, 6, 16, 3, drawFlame),
     piece("halo", 92, 92, 46, 46, 0.8, drawHalo),
-    piece(`pool${R}`, R * 2, R * 2, R, R, 0.5, (c, k) => drawPool(c, k, R)),
+    piece(`pool${R}`, R * 2, R * 2, R, R, 0.5, (c, k) =>
+      drawPool(c, k, R, stone),
+    ),
     piece(`rim${R}`, R * 2 + 8, R * 2 + 8, R + 4, R + 4, 1.25, (c) =>
       drawRim(c, R, "255,216,140", 0.72, 0.16),
     ),

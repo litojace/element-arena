@@ -5,7 +5,7 @@
  * sinks or sulks.
  */
 import type { CharacterId } from "@arena/shared";
-import type { Facing } from "./controller";
+import type { AnimationPose, Facing } from "./controller";
 
 /** Which way a tail turns to go up: it grows to the viewer's right from the
  *  front and facing left, to the left from behind and facing right. */
@@ -39,3 +39,17 @@ export function tailTurn(
  *  behind it: no lower than it hangs at rest. */
 export const backTurn = (dir: Facing, turned: number) =>
   UP[dir] * Math.max(0, UP[dir] * turned);
+
+/** Drawn out behind it so far (radians), a tail is taut. */
+const TAUT = 0.35;
+/** How much of its own bending (tail-bend.ts) a tail keeps, 1 to 0: none where
+ *  something holds it, draws it out or has it at work as a magnet. */
+export function ownSway({
+  tailHeld,
+  tailCharge = 0,
+  acting,
+}: Pick<AnimationPose, "tailHeld" | "tailCharge" | "acting">) {
+  if (tailHeld !== undefined) return 0;
+  const drawn = Math.min(1, Math.abs(acting?.trails ?? 0) / TAUT);
+  return (1 - drawn) * (1 - tailCharge);
+}

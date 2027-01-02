@@ -35,6 +35,7 @@ import {
   type ChatQuick,
 } from "../../../../packages/shared/src/chat";
 import { t } from "../i18n";
+import { pressOnLift } from "../input/press-on-lift";
 import type {
   QuickSaid,
   Sticker,
@@ -148,6 +149,8 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
   feed.className = "battle-chat-feed";
   feed.setAttribute("aria-live", "polite");
   document.body.append(button, grid, feed);
+  pressOnLift(button);
+  pressOnLift(grid);
 
   let raid = false;
   let watching = false;

@@ -5,16 +5,16 @@
  */
 import type Phaser from "phaser";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
-import { prewarmYard } from "./raid-gloomshade-art";
+import { yardAtlas } from "./raid-gloomshade-art";
 import { prewarmLantern } from "./story/keepers/inkpurr-lantern-art";
 import { prewarmRing } from "./raid-storm-twins-art";
 
 export function prewarmRaidArena(
   scene: Phaser.Scene,
-  raid: { boss: RaidBossId; trait?: string; story?: unknown },
+  raid: { boss: RaidBossId; trait?: string; story?: unknown; spire?: unknown },
 ) {
   if (raid.boss === "gloomshade") {
-    prewarmYard(scene, raid.trait);
+    yardAtlas(scene, raid);
     if (raid.story) prewarmLantern(scene);
   } else if (raid.boss === "storm-twins") prewarmRing(scene);
 }

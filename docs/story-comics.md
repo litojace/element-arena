@@ -677,6 +677,13 @@ panel to its side, starting at `at`: on foot, at a `run`, or `pulled` along in
 the pose it holds (dragged by its tail). A thing that rolls in takes
 `motion: { kind: "arrive", at }` (the tram, from the right).
 
+**Dragged by the tail** (ch7.roof "good-tussle") is one story told by four
+things at the same times: the one dragged digs in and scrapes (its act, and
+`how: "pulled"`); water goes up at its feet (a puff `of: "spray"`); who pulls
+has a tail that glows (`charged: { at, until }`, soft, in the champion's own
+glow: `animation/tail-charge.ts`); and the sound. Low graphics draws the cast as
+stills, so it gets its glow from a puff `of: "charge"` behind the tail.
+
 ## Held between two figures
 
 A figure's size follows the panel's height, but two figures stand apart by its
@@ -740,6 +747,25 @@ effects (a halo, sparks) turn with it (`FighterRig.turn`). Its spot is the
 turned figure's: its lowest point, and its height as it lies. Give one in
 the air or on a thing `noShadow`. A bubble points at an upside-down
 speaker's cheek, on the bubble's own side.
+
+**A turned figure needs a reason to stay up**, or it reads as a cut-out put in
+upside down. Ask what holds it: its feet on a bar (Mystowl asleep), its head or
+ears on the floor (Voltkit, Astrabun), water (Sunbara). Then:
+
+- It keeps its own size: a turned figure's `height` is what it measures as it
+  lies, in step with whoever stands beside it.
+- What hangs, falls toward the ground, not toward its feet: the act `upended`
+  lets the arms and tail go. A glider's wings are stiff and stay spread.
+- It is never quite still: `rocks: { at, by, every, times }` rocks it on the
+  point it stands on, less each time, until it rests. A few degrees do.
+- It has its shadow where it touches the ground.
+
+Two **stuck by their tails** (ch7.opening "let-go", "stuck") show it where the
+tails meet: what is held lies in the open on the magnet's tip, over it, so its
+owner comes later in the list of `actors`, and leans the way it is pulled.
+`tailHeld: <degrees up>` keeps both tails from swaying, so they don't drift
+apart. The magnet glows, weaker than in a pull: `charged: "holds"`, and a puff
+`of: "hold"` for Low graphics.
 
 `fall: { at, ms }` drops an actor in from over the panel, faster and
 faster, landing at `at + ms`: put the landing's sound, lettering and shake
@@ -814,6 +840,9 @@ and a chapter gets them for free:
   Never load a comic's art as one SVG image a part.
 - **A figure is painted as big as its panels show it** (`painted-size.ts`),
   and a view of it nobody sees at its smallest.
+  A villager too, from four fifths of the pixels it fills
+  (`Sharpness.guests`), and never under 3.2 px a unit: 1.8 MB more in the
+  comic it costs most.
   `story-comic-rig-game.spec.ts` checks that none is blurred.
 - **Few pixels are read back** (`cut-out.ts`, `figure-box.ts`): a pose is
   found on a half-size copy of its cell, and measured only about there.
@@ -946,7 +975,9 @@ decoded pictures (`scenery/pictures.ts` keeps every one) and the songs.
   `Network.enable`, and read `private_footprint_bytes` from a memory dump.
 - **About 27 MB is villagers.** They are pets, and the pet painter
   (`parting` in `pets/pet-paint.ts`) keeps every pet it has painted until the
-  page closes. It grows with new villagers, not with readings.
+  page closes. It grows with new villagers, not with readings. One painted
+  finer than 3.2 px a unit, for a close panel, is kept for the last four pets
+  only.
 - **About 18 MB is the pictures' files,** as downloaded.
 - **No closed comic was found kept:** after 48 readings of chapter 1 one
   Phaser game was left, and each picture was held once.

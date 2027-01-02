@@ -45,6 +45,11 @@ export interface RigFrame {
   lean?: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** How strongly its tail glows, 0 to 1 (champions). */
+  tailCharge?: number;
+  /** It rocks `by` radians about the ground, `foot` rig units under its anchor
+   *  (champions). */
+  rocks?: { by: number; foot: number };
   /** How far its arms are held out (champions). */
   arms?: Arms;
   /** What its gestures have its body do (champions). */
@@ -193,8 +198,8 @@ export interface Guest {
   /**
    * Fetch and paint its art, before the comic opens: what the poses `seen`
    * show of it (all of it, if none are named). `rest` is asked before each
-   * small piece of work (pace.ts). `sharp`: px a unit it fills at its
-   * biggest, if it is to be painted for that and not as usual (sharpness.ts).
+   * small piece of work (pace.ts). `sharp`: px a unit it is to be
+   * painted from, if that is more than usual (Sharpness.guests).
    */
   prepare(
     seen?: readonly PoseOrder[],

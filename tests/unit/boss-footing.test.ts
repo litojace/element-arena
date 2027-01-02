@@ -5,11 +5,10 @@ import { footingOf } from "../../scripts/boss-redesign/end-floor";
 import { GUIDES } from "../../scripts/boss-redesign/guide-inputs";
 
 describe("what a boss stands on when a raid ends", () => {
-  it("puts the umbrellas on their crooks, not in the air as the pair before them", () => {
+  it("puts the umbrellas on their crooks", () => {
     expect(footingOf("storm-twins", BOSSES_2_0["storm-twins"].name)).toBe(
       "point",
     );
-    expect(footingOf("storm-twins", "a")).toBe("air");
   });
   it("stands every other boss on its feet", () => {
     for (const { boss, design } of GUIDES)

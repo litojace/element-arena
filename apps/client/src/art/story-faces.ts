@@ -31,7 +31,10 @@ export type Gaze =
   | "up-left"
   | "up-right"
   | "down-left"
-  | "down-right";
+  | "down-right"
+  // As far as the eyes go: who is small in the picture, so that it is seen.
+  | "far-down-left"
+  | "far-down-right";
 
 /** A face's mouth, in place of the champion's own smile. */
 export type StoryMouth =
@@ -131,6 +134,7 @@ export const isStoryMood = (mood: string): mood is ToldMood =>
 
 /** How far a look moves the iris, of the eye's half width and half height. */
 const LOOKS = { across: 0.26, up: 0.24, down: 0.18 };
+const LOOKS_FAR = { across: 0.44, up: 0.24, down: 0.3 };
 
 /**
  * How far the inside of an eye moves to look `gaze`, of its half width and
@@ -139,12 +143,18 @@ const LOOKS = { across: 0.26, up: 0.24, down: 0.18 };
 export function gazeShift(gaze: Gaze | undefined, mirrored = false) {
   if (!gaze) return undefined;
   const has = (way: string) => gaze.split("-").includes(way);
+  const looks = has("far") ? LOOKS_FAR : LOOKS;
   const across = has("left") ? -1 : has("right") ? 1 : 0;
   return {
-    x: across * LOOKS.across * (mirrored ? -1 : 1),
-    y: has("up") ? -LOOKS.up : has("down") ? LOOKS.down : 0,
+    x: across * looks.across * (mirrored ? -1 : 1),
+    y: has("up") ? -looks.up : has("down") ? looks.down : 0,
   };
 }
+
+/** A look left for right: what is drawn in a picture that is turned over. */
+export const turnedOver = (gaze: Gaze | undefined) =>
+  gaze?.replace(/left|right/, (way) => (way === "left" ? "right" : "left")) as
+    Gaze | undefined;
 
 /** A face a story comic asks for, and where its eyes look, if it says. */
 export interface ToldFace {
