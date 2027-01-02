@@ -21,6 +21,9 @@ const CANVAS: StillCanvas = { side: 2400, scale: (2 * 1632) / 202, floor: 0.9 };
  *  about 85 tall. No tail hangs under a seat (the owner, 2 Jan 2027, of
  *  Voltkit's: "phần đuôi t nói nhiều lần rồi nè vẫn còn bị"). */
 const FLOOR_GIVES = 1.25;
+/** How far a head may be from its own shape, either way: more reads as
+ *  flattened (the owner, 2 Jan 2027, of Pyranda's dash: "hơi bị dẹp"). */
+const SHAPE_GIVES = 0.03;
 
 /** Everybody in stills.ts, and the arms alone of who holds on to the top edge. */
 const cast = (): Record<string, RigStill> => ({
@@ -41,14 +44,16 @@ const stills = list
 mkdirSync(folder, { recursive: true });
 await withHarness(() =>
   withRigPage("polished", async (page) => {
-    const low: string[] = [];
+    const low: string[] = [],
+      flat: string[] = [];
     for (const [key, still] of Object.entries(stills)) {
-      const { picture, under } = await page.evaluate(
+      const { picture, under, shape } = await page.evaluate(
         async ([still, canvas]) => {
           const { rigStill } = await import("/rig-stills.ts" as string);
           return rigStill(still, canvas) as Promise<{
             picture: string;
             under?: number;
+            shape: Record<"body" | "head", { wide: number; high: number }>;
           }>;
         },
         [still, CANVAS] as const,
@@ -62,7 +67,12 @@ await withHarness(() =>
       );
       if (under !== undefined && under > FLOOR_GIVES)
         low.push(`${key} by ${under.toFixed(2)}`);
+      const { wide, high } = shape.head;
+      if (Math.max(Math.abs(wide - 1), Math.abs(high - 1)) > SHAPE_GIVES)
+        flat.push(`${key} ${wide.toFixed(3)} x ${high.toFixed(3)}`);
     }
+    if (flat.length)
+      throw new Error(`squeezed out of its shape: ${flat.join(", ")}`);
     if (low.length)
       throw new Error(`under its floor or seat, rig units: ${low.join(", ")}`);
   }),

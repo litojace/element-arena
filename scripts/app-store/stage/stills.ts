@@ -185,13 +185,10 @@ export const STILLS: Record<string, RigStill> = {
     gaze: "down-left",
     acting: body({ right: palm(70, 110) }),
   }),
-  "bake-club-run": still(
-    "pyranda",
-    "neon-campus",
-    { mood: "surprised", gaze: "left" },
-    "dash",
-    0.12,
-  ),
+  "bake-club-run": {
+    ...still("pyranda", "neon-campus", { mood: "surprised", gaze: "left" }),
+    strides: true,
+  },
   "panadero-laugh": still("sunbara", "alma-mexicana", { mood: "happy" }),
   // The Plaza on a day off.
   "malibu-sit": still(
