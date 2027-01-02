@@ -42,3 +42,32 @@ describe("afloat in the lily pond", () => {
     expect(under).toBeLessThan(0.4);
   });
 });
+
+describe("the water over an Echo's feet", () => {
+  it("comes with whoever wades, never ahead of them", () => {
+    const wading = COMICS.flatMap((comic) =>
+      comic.pages.flatMap((page) =>
+        page.panels.flatMap((panel) =>
+          panel.backdrop === "mirror-garden-bank"
+            ? panel.actors
+                .filter(({ begins }) => begins)
+                .map((actor) => ({ panel, actor }))
+            : [],
+        ),
+      ),
+    );
+    expect(wading.length).toBeGreaterThan(0);
+    for (const { panel, actor } of wading) {
+      const water = panel.props?.find(
+        ({ picture, spot }) =>
+          picture.endsWith("float-lap") && Math.abs(spot.x - actor.spot.x) < 1,
+      );
+      const { at, ms } = actor.legs![0];
+      expect(water?.slide).toMatchObject({
+        from: { x: actor.begins!.x },
+        at,
+        ms,
+      });
+    }
+  });
+});

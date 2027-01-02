@@ -30,6 +30,8 @@ export interface Act {
   /** From the front, the paw on this side of the reader's screen leads (the
    *  right one, if it isn't said). */
   paw?: "left" | "right";
+  /** It makes no sound here though the gesture has one (gesture-sounds.ts). */
+  sound?: false;
 }
 
 /** How long the body takes into a gesture, and out of one, ms. */
@@ -39,7 +41,7 @@ const OUT_MS = 620;
 export const FACE_MS = CLOSE_MS + OPEN_MS;
 /** What sets off when, ms after the face is there. */
 const AFTER = { head: 10, body: 60, upper: 100, fore: 170, tail: 210 } as const;
-type Limb = keyof typeof AFTER;
+export type Limb = keyof typeof AFTER;
 /** The start of one with no `at`: it has been so all along. */
 const ALWAYS = -1e6;
 
@@ -48,10 +50,11 @@ const rad = (degrees = 0) => (degrees * Math.PI) / 180;
 
 /** When `limb` sets off, ms after its gesture began: the face is there before
  *  anything moves, and shows what the gesture is about to mean. */
-const setsOff = (limb: Limb, { slow }: Manner) => FACE_MS + AFTER[limb] * slow;
+export const setsOff = (limb: Limb, { slow }: Manner) =>
+  FACE_MS + AFTER[limb] * slow;
 
 /** How long until every part is there, ms. */
-const wayIn = (gesture: Gesture, { slow }: Manner) =>
+export const wayIn = (gesture: Gesture, { slow }: Manner) =>
   (gesture.ms ?? INTO_MS) * slow;
 
 /** How long an act's `limb` has been there at `ms` (under 0: on its way): the
@@ -220,7 +223,7 @@ function swinging({ front, side, ...gesture }: Gesture, k: number): Gesture {
 }
 /** How long a gesture's paw swings once it is there, ms: it stays at its
  *  biggest until then. */
-const swingsFor = ({ front, side, pulse }: Gesture) =>
+export const swingsFor = ({ front, side, pulse }: Gesture) =>
   pulse && (front?.swings ?? side?.swings) ? pulse.every * pulse.times : 0;
 
 /** Who acts, and how it is seen just now. */
