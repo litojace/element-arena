@@ -4,7 +4,8 @@
  * come up out of; `rubble-stone`, the one left on Wombolder's head;
  * `rubble-fall`, stones in the air; `rubble-crack`, the crack that runs
  * along the roof first. And what comes off the arena's own walls: stones of
- * its sandstone, by day and in its evening light (`-day`, `-late`).
+ * its sandstone, by day and in its evening light (`-day`, `-late`), and off
+ * the Crystal Hollow's roof, where the crack runs: its violet slate (`-slate`).
  */
 import {
   bloom,
@@ -12,6 +13,7 @@ import {
   clamp01,
   css,
   fbm,
+  hex,
   ink,
   rng,
   tone,
@@ -43,6 +45,14 @@ const SANDSTONE: Rock = {
   mid: tone(VALE.stone, -0.14),
   deep: VALE.stoneShade,
   shade: VALE.stoneShade,
+};
+
+/** The Crystal Hollow court's stone (court-blender/crystal_hollow/palette.py). */
+const SLATE: Rock = {
+  lit: hex("#857da6"),
+  mid: hex("#67608a"),
+  deep: hex("#4e4868"),
+  shade: hex("#403e58"),
 };
 
 const HEAP = { w: 1500, h: 460 } as const;
@@ -173,7 +183,7 @@ function crack(c: Ctx) {
       ...mid.map(([x, y], i): [number, number] => [x, y - half(i)]),
       ...mid.map(([x, y], i): [number, number] => [x, y + half(i)]).reverse(),
     ]);
-    c.fillStyle = css([22, 12, 16], 0.95);
+    c.fillStyle = css([16, 12, 24], 0.95);
     c.fill();
     ink(c, 1.8, 0.8);
     // Its lower lip catches the crystals' light.
@@ -182,11 +192,11 @@ function crack(c: Ctx) {
       i ? c.lineTo(x, y + half(i) + 3) : c.moveTo(x, y + half(i) + 3),
     );
     c.lineWidth = pen(2.7);
-    c.strokeStyle = css(VALE.rockLit, 0.6);
+    c.strokeStyle = css(SLATE.lit, 0.6);
     c.stroke();
     return mid;
   };
-  bloom(c, CRACK.w / 2, CRACK.h / 2, CRACK.w * 0.4, 90, [30, 14, 20], 0.4);
+  bloom(c, CRACK.w / 2, CRACK.h / 2, CRACK.w * 0.4, 90, [20, 15, 32], 0.4);
   const main = run(CRACK.w - 90, CRACK.h * 0.42, -1, CRACK.w - 260, 13);
   const at = (k: number) => main[Math.floor(main.length * k)];
   run(at(0.3)[0], at(0.3)[1] + 8, -1, 240, 6);
@@ -211,6 +221,11 @@ export const RUBBLE_SET = {
         fall(c, SANDSTONE);
         washThing(c, LATE_WASH, 0.4);
       },
+    },
+    "rubble-fall-slate": {
+      ...FALL,
+      scale: DEN_SCALE,
+      paint: (c: Ctx) => fall(c, SLATE),
     },
     "rubble-crack": { ...CRACK, scale: DEN_SCALE, paint: crack },
   },

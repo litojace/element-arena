@@ -6,6 +6,7 @@
 import { expect, type Browser, type Page } from "@playwright/test";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { DOUBLE_TAP_MS } from "../../apps/client/src/story/press-guard";
 import { openLobby, skipTour } from "../../tests/visual/helpers";
 
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
@@ -50,6 +51,34 @@ export async function openStepped(page: Page, id: string, you?: string) {
     )
     .toBe(1);
   await pressAuto(page);
+}
+
+/** Turns the open comic's pages until `id` is the one on show. */
+export async function turnTo(page: Page, id: string) {
+  const comic = page.locator(".story-comic");
+  // (Its pages turn only once every one of them is ready.)
+  await expect
+    .poll(
+      async () => {
+        await page.clock.runFor(50);
+        return comic.getAttribute("data-whole");
+      },
+      { timeout: 60_000, intervals: [10] },
+    )
+    .not.toBeNull();
+  for (let turns = 0; turns < 40; turns++) {
+    if ((await comic.getAttribute("data-page")) === id) return;
+    // Next finishes what plays, then steps on; a page that asks waits for
+    // the player's reply instead: the first one is given.
+    await comic.evaluate((layer) => {
+      const press = (what: string) =>
+        layer.querySelector<HTMLElement>(`[data-comic="${what}"]`);
+      (press("reply") ?? press("next"))!.click();
+    });
+    // (Sooner, the next press would count as the same one.)
+    await page.clock.runFor(DOUBLE_TAP_MS);
+  }
+  throw new Error(`the comic never came to the page "${id}"`);
 }
 
 /** The Lobby, its clock stopped, ready for a comic to open over it. */
