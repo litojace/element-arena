@@ -18,7 +18,7 @@ const say = (...a) =>
 const adb = (...args) =>
   execFileSync("adb", args, {
     encoding: "utf8",
-    timeout: 120_000,
+    timeout: 400_000,
     maxBuffer: 64 << 20,
   });
 const tryAdb = (...args) => {
@@ -164,7 +164,16 @@ say(
     .join(" ")}`,
 );
 say(`PHONE ${tryAdb("shell", "df", "-h", "/data").split("\n").at(-1)}`);
-await sleep(60_000);
+// Android's first minutes of work over: three quick answers in a row from the
+// service that installs apps.
+for (let quick = 0, i = 0; quick < 3 && i < 60; i++) {
+  const from = Date.now();
+  const answer = tryAdb("shell", "pm", "path", "android");
+  const ms = Date.now() - from;
+  quick = answer.startsWith("package:") && ms < 2000 ? quick + 1 : 0;
+  say(`READY? ${ms} ms, ${tryAdb("shell", "cat", "/proc/loadavg")}`);
+  await sleep(15_000);
+}
 for (const [label, apk] of [
   ["before", before],
   ["after", after],
