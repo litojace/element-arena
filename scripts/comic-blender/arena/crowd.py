@@ -11,8 +11,7 @@ from kinds import THING
 from vale import palette as P
 from vale import props
 
-from .bowl import AISLES
-from .plan import DEEP, ROWS, WAY, WORDS, bend, seat
+from .plan import AISLES, DEEP, ROWS, WAY, WORDS, bend, seat, seated
 
 SHELLS = ("#7f9d5a", "#5f9a98", "#b08e54", "#8a7fb4", "#c07f62")
 SKINS = ("#b9cf8c", "#9cc9bd", "#d9c48c", "#b9afd6")
@@ -146,6 +145,8 @@ def build(camera, look_only=False):
             stairs = min(AISLES, key=lambda a: abs(x - a))
             if row < ROWS - 1 and abs(x - stairs) < BESIDE:  # clear, but for those who stand at their top
                 x = stairs + BESIDE
+            if not seated(row, x, 0.16):
+                continue
             y = bend(x) + back + DEEP * 0.36
             size, turn = float(r.uniform(0.80, 1.02 if row == ROWS - 1 and abs(x) < WORDS else 1.12)), float(r.uniform(-0.25, 0.25)) - 0.05 * x
             kit.stand(fans[int(r.random() < 0.5)][int(r.integers(KINDS))], (x, y, top), size, turn, THING)

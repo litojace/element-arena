@@ -1,11 +1,12 @@
 """The bowl's own measures, for everyone who builds in it: the wall round the
-sand, four rows of seats climbing behind it, its rim against the sky. Heights
-are read off the old picture (scenery/paint/arena-plan.ts)."""
+sand, three rows of seats climbing behind it, what is left of its arches
+against the sky. Heights are read off the old picture
+(scenery/paint/arena-plan.ts)."""
 from .views import PANEL
 
 FOOT_ROW, TOP_ROW, RIM_ROW = 630, 333, 225
 WALL = PANEL.away_at(FOOT_ROW)
-ROWS, DEEP, FIRST = 4, 0.62, 0.42   # how many rows, how deep each is, how thick the wall's top
+ROWS, DEEP, FIRST = 3, 0.80, 0.50   # how many rows, how deep each is, how thick the wall's top
 
 
 # A caption's words run across the sky, over the middle: nothing that sticks up
@@ -23,6 +24,17 @@ def bend(x):
 
 
 TOP = up(TOP_ROW, WALL)
+
+
+# Stairs climb between the blocks of seats; the gate stands in the middle.
+AISLES = (-9.1, -6.1, -3.1, 3.1, 6.1, 9.1)
+# Seats that have fallen out of a row: from where to where.
+GONE = ((-8.5, -7.5), (4.9, 5.6)), ((-10.6, -9.5), (1.5, 2.3), (7.2, 8.6)), ((-8.3, -6.6), (-2.3, -1.2), (4.2, 5.7), (8.3, 10.8))
+
+
+def seated(row, x, room=0.0):
+    """Whether a row still has its seat here, `room` to each side."""
+    return not any(a - room < x < b + room for a, b in GONE[row])
 
 
 def seat(row):

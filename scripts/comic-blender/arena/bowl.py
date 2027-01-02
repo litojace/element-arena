@@ -1,75 +1,111 @@
-"""Inside the Raid Coliseum, by the long plain north wall Cragmuff braced
-against: single stones, seats climbing over it to an open sky, and what the
-fight knocked over on the sand."""
+"""Inside Cragmuff's ring, by the long north wall it braced against: squared
+honey blocks, worn seats climbing over it with gaps in every row, the ram's
+gate in the middle, what is left of the arches against an open sky, and what
+the fight knocked over on the sand."""
 import math
 
 import trailkit  # noqa: F401
 import kit
 import numpy as np
-from kinds import THING
-from vale import palette as P
+from kinds import GRASS, THING
 from vale import props
 
 from standing import Place, lay_ground, pebbles
-from stonework import column, coping, courses, mortar, trim
+from stonework import column
 
+from . import ring
+from .beyond import beyond
+from .gate import GATE_HALF, gate
 from .ground import FOREGROUND, GROUND
-from .plan import DEEP, ROWS, TOP, WORDS, bend, seat
+from .plan import AISLES, DEEP, GONE, ROWS, TOP, bend, seat, seated
 from .views import PANEL
 
 WEST, EAST = -11.6, 11.6
-AISLES = tuple(np.linspace(-9.6, 9.6, 7) + 0.35)  # the stairs up between the seats
-SPAN = np.linspace(WEST, EAST, 60)
+AISLE = 0.62          # how wide the stairs are
+CAP, TREAD = 0.15, 0.085
 
 
-def backing(s, z0, z1, back):
-    """What shows between a wall's stones."""
-    s.use(mortar()).sheet([[(x, bend(x) + back, z) for x in SPAN] for z in (z0, z1)], smooth=False)
+def backing(s, z0, z1, back, a=WEST, b=EAST):
+    """What shows between the blocks."""
+    s.use(ring.joint()).sheet([[(x, bend(x) + back, z) for x in np.linspace(a, b, 40)] for z in (z0, z1)], smooth=False)
+
+
+def pieces(s, a, b, long, rough=0.3):
+    """A stretch cut into stones of about `long`, each its own."""
+    x = a
+    while x < b - 0.01:
+        wide = long * s.rnd.uniform(1 - rough, 1 + rough)
+        if b - x - wide < long * 0.45:
+            wide = b - x
+        yield x + wide / 2, wide
+        x += wide
+
+
+def leaning(x):
+    return math.atan2(bend(x + 0.1) - bend(x - 0.1), 0.2)
 
 
 def wall():
+    """Five courses of big squared blocks, chipped, grayer toward the sand."""
     s = kit.Shape("north-wall", 21)
-    backing(s, 0.0, TOP, 0.0)
-    courses(s, WEST, EAST, -0.02, TOP - 0.06, bend, block=(0.56, 0.255), old=lambda x, z: 0.15 + 0.4 * max(0.0, 1 - z / 0.6))
-    coping(s, WEST, EAST, TOP - 0.06, bend, tall=0.15, out=0.09, long=1.05, deep=0.55)
+    for a, b in ((WEST, -GATE_HALF), (GATE_HALF, EAST)):
+        backing(s, 0.0, TOP, 0.0, a, b)
+    n = 5
+    high = (TOP - CAP) / n
+    for j in range(n):
+        for a, b in ((WEST, -GATE_HALF), (GATE_HALF, EAST)):
+            for x, wide in pieces(s, a, b, 0.78):
+                old = 0.06 + 0.42 * max(0.0, 1 - j / 2)
+                proud = s.rnd.uniform(0.02, 0.06)
+                s.use(ring.any_block(s, old)).box((x, bend(x) + 0.13 - proud, (j + 0.5) * high), (wide - 0.022, 0.26, high - 0.022), 0.034, (0, s.rnd.uniform(-0.006, 0.006), leaning(x)))
+    for a, b in ((WEST, -GATE_HALF), (GATE_HALF, EAST)):
+        for x, wide in pieces(s, a, b, 1.05, 0.2):
+            s.use(ring.tread(s.rnd.randrange(3))).box((x, bend(x) + 0.24, TOP - CAP / 2 + s.rnd.uniform(-0.012, 0.012)), (wide - 0.018, 0.68, CAP), 0.032, (0, s.rnd.uniform(-0.008, 0.008), leaning(x)))
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
+def blocks_of_seats(row):
+    """Where a row runs, from stairs to stairs and round what has fallen out."""
+    edges = [WEST, *(a + side * AISLE / 2 for a in AISLES for side in (-1, 1)), EAST]
+    for a, b in zip(edges[::2], edges[1::2], strict=True):
+        cuts = sorted(v for p in GONE[row] for v in p if a < v < b)
+        stops = [a, *cuts, b]
+        for u, v in zip(stops, stops[1:]):
+            if seated(row, (u + v) / 2) and v - u > 0.3:
+                yield u, v
+
+
 def seats():
+    """A dark riser under a pale tread that juts out over it; where seats are
+    gone, the rubble they lay on."""
     s = kit.Shape("seats", 40)
-    low = TOP - 0.06
+    low = TOP - 0.02
     for row in range(ROWS):
         back, top = seat(row)
-        at = lambda x, b=back: bend(x) + b
-        rim = row == ROWS - 1
-        backing(s, low, top, back)
-        courses(s, WEST, EAST, low, top - 0.075, at, block=(0.62, 0.30), old=lambda x, z: 0.3, deep=0.2)
-        coping(s, WEST, EAST, top - 0.075, at, tall=0.075, out=0.05, long=0.9, deep=DEEP + 0.1)
-        if rim:  # a parapet round the top
-            backing(s, top, top + 0.17, back + 0.34)
-            courses(s, WEST, EAST, top, top + 0.13, lambda x: at(x) + 0.34, block=(0.5, 0.13), old=lambda x, z: 0.3)
-            coping(s, WEST, EAST, top + 0.13, lambda x: at(x) + 0.34, tall=0.07, out=0.06, deep=0.4)
-        s.use(trim())
-        for x in AISLES:  # two steps to a row
-            turn = math.atan2(bend(x + 0.1) - bend(x - 0.1), 0.2)
+        backing(s, low - 0.1, top - TREAD - 0.03, back + 0.10)
+        for a, b in blocks_of_seats(row):
+            for x, wide in pieces(s, a, b, 0.9):
+                s.use(ring.riser()).box((x, bend(x) + back + 0.14, (low + top - TREAD) / 2), (wide - 0.02, 0.28, top - TREAD - low), 0.02, (0, 0, leaning(x)))
+            for x, wide in pieces(s, a, b, 1.15):
+                s.use(ring.tread(s.rnd.randrange(3))).box((x, bend(x) + back + DEEP / 2 - 0.06, top - TREAD / 2 + s.rnd.uniform(-0.010, 0.010)), (wide - 0.02, DEEP + 0.10, TREAD), 0.026, (0, s.rnd.uniform(-0.012, 0.012), leaning(x)))
+        for a, b in GONE[row]:
+            for _ in range(int((b - a) * 9)):
+                x, q = s.rnd.uniform(a, b), s.rnd.uniform(0.07, 0.15)
+                s.use(ring.any_block(s, 0.5)).box((x, bend(x) + back + s.rnd.uniform(0.0, 0.3), low + q * 0.5), (q * 1.7, q * 1.3, q), 0.02, [s.rnd.uniform(-0.4, 0.4) for _ in range(3)])
+        for x in AISLES:
             high = (top - low) / 2
-            s.box((x, at(x) - 0.10, low + high / 2), (0.46, 0.22, high), 0.012, (0, 0, turn))
-            s.box((x, at(x) - 0.02, low + high), (0.46, 0.16, high * 2 + 0.02), 0.012, (0, 0, turn))
+            for k, (out, tall) in enumerate(((-0.14, high), (0.14, high * 2))):
+                s.use(ring.tread(k)).box((x, bend(x) + back + out + 0.1, low + tall / 2), (AISLE - 0.12, 0.40, tall), 0.02, (0, 0, leaning(x)))
+            for side in (-1, 1):  # low cheeks of stone beside them
+                s.use(ring.riser()).box((x + side * (AISLE / 2 - 0.02), bend(x) + back + 0.15, low + (top - low) / 2 + 0.02), (0.07, 0.55, top - low + 0.05), 0.014, (0, 0, leaning(x)))
         low = top
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def flags():
-    """Pennants on the rim, all blown one way, clear of a caption's words."""
-    s = kit.Shape("rim-flags", 3)
-    back, top = seat(ROWS - 1)
-    for i, x in enumerate((-8.4, -WORDS - 0.5, WORDS, 8.0)):
-        y, z0 = bend(x) + back + 0.42, top + 0.18
-        s.use(props.wood(2)).tube([(x, y, z0), (x, y, z0 + 0.62)], 0.020, 7)
-        s.use(kit.painted("vale-gold", "#f2c14a", rough=0.35, metal=0.5, worn=0.4)).ball((x, y, z0 + 0.64), 0.036, n=2)
-        us = [k / 8 for k in range(9)]
-        line = lambda v: [(x + 0.015 + 0.50 * u, y - 0.045 * math.sin(u * 6 + i), z0 + 0.59 - 0.04 * u - (0.26 * v if u < 1 else 0.13) * (1 - 0.45 * u) - 0.016 * math.sin(u * 6 + i)) for u in us]
-        s.use(props.cloth((P.GOLD_CLOTH, P.BLUE_CLOTH)[i % 2])).sheet([line(1), line(0.5), line(0)])
+def cloths():
+    s = kit.Shape("cloths", 3)
+    for x in (-7.6, -4.6, 4.6, 7.6):
+        ring.banner(s, x, bend(abs(x) + 0.35) - 0.13, TOP - CAP - 0.03, 0.62, 1.0)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
@@ -93,6 +129,33 @@ def ruins(p):
         p.stand(props.rock, i % 5 + 1, u, away(row), k, i * 0.9)
 
 
+def tufts():
+    """Grass that has taken root along the wall's top and in the fallen seats."""
+    r = np.random.default_rng(64)
+    for i in range(54):
+        row = int(r.integers(-1, ROWS))
+        x = float(r.uniform(WEST, EAST))
+        if abs(x) < GATE_HALF + 0.2:
+            continue
+        back, top = (0.05, TOP) if row < 0 else seat(row)
+        kit.stand(props.bush(i % 3 + 1) if i < 3 else _blades(i % 4), (x, bend(x) + back + 0.02, top - 0.01), 0.35 if i < 3 else float(r.uniform(0.7, 1.3)), float(r.uniform(0, 6)), GRASS)
+
+
+_made = {}
+
+
+def _blades(seed):
+    """A tuft of dry grass, thick blades for the pen."""
+    if seed not in _made:
+        s = kit.Shape("tuft", seed)
+        for k in range(13):
+            a, lean, tall = s.rnd.uniform(0, math.tau), s.rnd.uniform(0.02, 0.10), s.rnd.uniform(0.10, 0.21)
+            s.use(kit.painted(f"ring-grass{k % 3}", (ring.R.GRASS, ring.R.GRASS_LIT, ring.R.LEAF[1])[k % 3], worn=0, mottle=0.1))
+            s.tube([(0.03 * math.cos(a), 0.03 * math.sin(a), 0), (0.03 * math.cos(a) + lean * 0.4 * math.cos(a), lean * 0.4 * math.sin(a), tall * 0.6), (0.03 * math.cos(a) + lean * 1.3 * math.cos(a), lean * 1.3 * math.sin(a), tall)], [0.011, 0.009, 0.002], 5)
+        _made[seed] = s.mesh()
+    return _made[seed]
+
+
 def grit(many=520):
     r = np.random.default_rng(39)
     for _ in range(many):
@@ -104,9 +167,10 @@ def build(camera):
     lay_ground(camera, FOREGROUND, GROUND)
     wall()
     seats()
-    flags()
+    gate()
+    cloths()
+    tufts()
+    beyond()
     ruins(p)
     pebbles(p, grit())
     return camera
-
-
