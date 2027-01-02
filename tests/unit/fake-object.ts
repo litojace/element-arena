@@ -3,7 +3,8 @@
  * itself. `own` gives it calls and values of its own.
  */
 export function fakeObject(own: Record<string, unknown> = {}) {
-  Object.assign(own, { x: 0, y: 0, scaleX: 1, scaleY: 1, alpha: 1 });
+  Object.assign(own, { x: 0, y: 0, rotation: 0 });
+  Object.assign(own, { scaleX: 1, scaleY: 1, alpha: 1 });
   own.visible = true;
   own.texture ??= { key: "" };
   own.frame = { source: { resolution: 1 } };

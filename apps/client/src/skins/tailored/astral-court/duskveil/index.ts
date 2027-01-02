@@ -5,7 +5,12 @@ import { clothFill } from "../../fabric";
 import { fold, headShade } from "../../folds";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit, TailoredCostume } from "../../types";
-import { WRAITH_SLEEVE, wraithRobe, wraithSleeves } from "../../wraith";
+import {
+  WRAITH_CUFF,
+  wraithRobe,
+  wraithSleeves,
+  type WraithSleeve,
+} from "../../wraith";
 import { EDGE, VELVET } from "../kit/cloth";
 import { constellation, type Constellation } from "../kit/constellation";
 import { diadem, type Diadem } from "../kit/diadem";
@@ -63,9 +68,9 @@ const robe = (k: Kit, dir: RedesignView) =>
             1.15,
           )),
   );
-const sleeve = (k: Kit) =>
+const sleeve: WraithSleeve = (k, cut) =>
   k.form(
-    `${WRAITH_SLEEVE.edge}Z`,
+    cut.cloth,
     clothFill(k, "sleeve", VELVET, [118, 122, 150, 152]),
     fold(
       k,
@@ -79,17 +84,17 @@ const sleeve = (k: Kit) =>
       VELVET,
       { depth: 0.7 },
     ) +
-      line(WRAITH_SLEEVE.cuff, VELVET.deep, 5.6, 0.7) +
+      line(WRAITH_CUFF, VELVET.deep, 5.6, 0.7) +
       line("M126.4 154Q142 158.6 153 151.8", EDGE.base, 2.8) +
       line("M126.6 153.4Q142 157.8 152.6 151.2", EDGE.light, 0.9, 0.9) +
       headShade(k, VELVET, [112, 128]),
-    { outline: WRAITH_SLEEVE.edge },
+    { outline: cut.edge },
   );
 
 /** Duskveil "Eclipse Magister": a magister's wide-sleeved robe, a diadem on its hood. */
 export const DUSKVEIL: TailoredCostume = {
   dress: (view) => ({
-    ...wraithSleeves(view, sleeve),
+    ...wraithSleeves(view, sleeve, "#0d0d27"),
     body: { over: (k) => robe(k, view.dir) },
     head: { over: (k) => diadem(k, view.dir, DIADEM) },
   }),

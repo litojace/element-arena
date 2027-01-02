@@ -3,8 +3,9 @@ import type { RedesignView } from "../../champion-redesign/registry";
 import { fadedOut, outOfBodice } from "./armhole";
 import { plainCloth } from "./bodice";
 import { clothFill, type Fabric } from "./fabric";
+import { SUNBARA_ARMS } from "./folded-arms";
 import { fold, headShade } from "./folds";
-import { endingAt, pairOfSleeves, type SleevedArm } from "./pair-of-sleeves";
+import { endingAt, pairOfSleeves } from "./pair-of-sleeves";
 import { raisedArm, type SleeveCut } from "./sleeve";
 import type { Kit, TailoredLayer, TailoredLayers, TailorView } from "./types";
 
@@ -107,10 +108,13 @@ const folded = (dir: RedesignView, made: BagSleeves): TailoredLayers => {
       armR: {
         keep: near.paw,
         over: (k) =>
-          outOfBodice(k, "near", bag(k, "near", dir, near, made), (t) => [
-            112,
-            122 + t * 42,
-          ]) + inked(near, made.raised.ink),
+          outOfBodice(
+            k,
+            "near",
+            bag(k, "near", dir, near, made),
+            "across",
+            (t) => [112, 122 + t * 42],
+          ) + inked(near, made.raised.ink),
       },
       armL: worn("far", dir, far, made),
     };
@@ -119,28 +123,14 @@ const folded = (dir: RedesignView, made: BagSleeves): TailoredLayers => {
   return { armR: right, armL: other(worn("l", dir, cut, made)) };
 };
 
-/** Its raised arm is the build's, half again as long (sunbara.ts, `size`). */
-const RAISED_SIZE = 1.12;
-const longer = (arm: SleevedArm, [x, y]: Pt): SleevedArm => ({
-  ...arm,
-  spine: arm.spine.map(([px, py, half]) => [
-    x + (px - x) * RAISED_SIZE,
-    y + (py - y) * RAISED_SIZE,
-    half * RAISED_SIZE,
-  ]),
-});
-const SHOULDER: Record<"front" | "side", Pt> = {
-  front: [134, 124],
-  side: [109, 127],
-};
+const { front: FRONT, side: SIDE, size, reach } = SUNBARA_ARMS.raised;
 /** Both arms raised, down to the toes, for what is worn on them. */
-export const UP = longer(raisedArm(SHOULDER.front, 0, 1, 4), SHOULDER.front),
-  UP_NEAR = longer(raisedArm(SHOULDER.side, 38), SHOULDER.side);
+export const UP = raisedArm(FRONT, 0, 1, reach, size),
+  UP_NEAR = raisedArm(SIDE, 38, 1, 0, size);
 export const bagSleeves = (made: BagSleeves) => {
   const raised = pairOfSleeves(made.raised, {
     front: UP,
     near: UP_NEAR,
-    overTorso: true,
     raised: {
       front: endingAt(UP, made.raisedWrist),
       near: endingAt(UP_NEAR, made.raisedWrist),

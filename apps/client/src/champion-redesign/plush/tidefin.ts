@@ -14,6 +14,7 @@ import {
 import type { Redesign, RedesignView } from "../registry";
 import { laidAlong } from "../back-weapon";
 import { unframed } from "../frame";
+import { overShoulder } from "../over-clothes";
 import { TIDEFIN_WEAPON } from "./back-weapons";
 import { belted, bodyOf, furOf, headOf } from "./base";
 import { onBrowEdge } from "./brow-edge";
@@ -435,6 +436,8 @@ const STRAP = {
   left: "M100 108Q93 131 68 144",
   up: "M74 108Q100 134 138 150",
 } satisfies Record<RedesignView, string>;
+/** Where its end over the shoulder begins, from the front. */
+const STRAP_FOOT = 133;
 const buckle = (k: Kit, t: Tones) =>
   path(
     "M94.7 131.3L102.2 126.6L107.3 134.7L99.8 139.4Z",
@@ -442,12 +445,14 @@ const buckle = (k: Kit, t: Tones) =>
     ' stroke-width="1.8"',
   ) + line("M99.7 131L102.3 135", t.p.dark, 1.8);
 /** It goes with the blade when a skin takes that off. */
-const strap = (k: Kit, t: Tones, dir: RedesignView) =>
-  `<g data-held="1">${
+const strap = (k: Kit, t: Tones, dir: RedesignView) => {
+  const whole = `<g data-held="1">${
     line(STRAP[dir], t.p.dark, 8.6) +
     line(STRAP[dir], t.p.accent, 5) +
     (dir === "down" ? buckle(k, t) : "")
   }</g>`;
+  return dir === "down" ? overShoulder(k, whole, STRAP_FOOT) : whole;
+};
 /**
  * The blade on the back, in the body's own units, its handle rising. From
  * behind it is the front's picture mirrored, which the rig then shows for
