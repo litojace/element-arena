@@ -446,14 +446,22 @@ test("Reduce motion: a calmer emote, feet on the ground", async ({
   const errors = await openPlaza(page);
   await ready(page);
   for (const key of ["🔥", "💃", "👋"]) {
-    const [full, calm] = await page.evaluate((key) => {
-      const p = (window as any).__plaza,
-        ages = [0.3, 0.6, 0.9, 1.2];
-      return [
-        p.rigStrip("voltkit", key, ages, 2),
-        p.rigStrip("voltkit", key, ages, 2, true),
-      ];
-    }, key);
+    const strip = (calm: boolean) =>
+      page.evaluate(
+        ({ key, calm }) =>
+          (window as any).__plaza.rigStrip(
+            "voltkit",
+            key,
+            [0.3, 0.6, 0.9, 1.2],
+            2,
+            calm,
+          ) as string | null,
+        { key, calm },
+      );
+    // Nobody here wears the bare look, so it is painted once asked for.
+    await expect.poll(() => strip(false), { timeout: 60_000 }).not.toBeNull();
+    const full = (await strip(false))!,
+      calm = (await strip(true))!;
     await keep(
       info,
       `calm-${PLAZA_EMOTES.indexOf(key)}-full`,

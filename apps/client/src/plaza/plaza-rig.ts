@@ -47,7 +47,7 @@ import {
   PLAZA_SPRITE_TALL,
   PLAZA_SPRITE_TOP,
 } from "./plaza-cosmetics";
-import { PaintQueue, type Lane } from "./plaza-paint-queue";
+import { PaintQueue, type Turn } from "./plaza-paint-queue";
 import { oneWayViews } from "./plaza-one-way";
 import { freeHands, paintHands, type Hands } from "./plaza-hands-paint";
 import { claspingArm, liftedArm } from "./plaza-paw";
@@ -152,16 +152,22 @@ function free(r: PlazaRig) {
 const painting = new PaintQueue<PlazaRig>();
 /**
  * What the Plaza paints first. Until the scene is whole (its ground and
- * your sprite: `scene`), no rig paints. After that, yours and those an
- * emote waits on go ahead, while the nearest few's walking rigs also wait
+ * your sprite: `scene`), no rig paints. After that, yours go first, then
+ * those an emote waits on, while the nearest few's walking rigs also wait
  * for the side and back views still to paint (`views`). A rig only adds
  * motion to a picture already there; those pictures are the scene, and on a
  * slow phone (or CI) the two fought for the same quiet moments: the views
  * and the townsfolk's sprites landed seconds late.
  */
 export function plazaRigsWait(scene: () => boolean, views: () => boolean) {
-  painting.hold((lane) => scene() || (lane !== "now" && views()));
+  painting.hold(
+    (lane) => scene() || ((lane === "near" || lane === "ahead") && views()),
+  );
 }
+/** Yours; somebody's who shows near you; what may be needed later. */
+export const YOURS: Turn = { lane: "yours", away: 0 };
+const NEARBY: Turn = { lane: "near", away: 0 },
+  AHEAD: Turn = { lane: "ahead", away: 0 };
 /** Every view a fighter is drawn in. */
 const VIEWS: readonly PlazaView[] = ["down", "left", "up"];
 
@@ -179,21 +185,39 @@ export function plazaRig(
   character: string,
   look: SkinLook | null,
   view: PlazaView = "down",
-  /** An emote waits on it (or you'll emote soon): paint it first. */
-  soon = false,
+  /** When it is its turn to be painted. Yours: `yourRigs`. */
+  turn: Turn = NEARBY,
 ): PlazaRig {
   const id = idOf(character),
     key = keyOf(id, look, view),
-    lane: Lane = soon ? "now" : "near",
     known = rigs.get(key);
   if (known) {
     // Most recently asked last.
     rigs.delete(key);
     rigs.set(key, known);
-    if (!known.ready) painting.hurry(known, lane);
+    if (!known.ready) painting.hurry(known, turn);
     return known;
   }
-  return newRig(id, look, view, lane);
+  return newRig(id, look, view, turn);
+}
+/** Your own look's rigs not painted yet, in every view. */
+let yours: PlazaRig[] = [];
+/**
+ * Your own fighter's rigs in every view, before everyone else's; returns the
+ * front one. What was still to paint of the look you had before is let go:
+ * nobody sees it any more, and it would only keep this one waiting.
+ */
+export function yourRigs(character: string, look: SkinLook | null): PlazaRig {
+  const now = VIEWS.map((view) => plazaRig(character, look, view, YOURS));
+  for (const old of yours) if (!old.ready && !now.includes(old)) forget(old);
+  yours = now;
+  return now[0]!;
+}
+/** A rig nobody waits for: not painted any further. */
+function forget(rig: PlazaRig) {
+  painting.drop(rig);
+  for (const [key, r] of rigs) if (r === rig) rigs.delete(key);
+  free(rig);
 }
 /**
  * Paint these looks' rigs in every view ahead of need, in time the frames
@@ -207,14 +231,14 @@ export function paintRigsAhead(
     for (const view of VIEWS) {
       const id = idOf(character);
       if (rigs.size >= KEEP) return;
-      if (!rigs.has(keyOf(id, skin, view))) newRig(id, skin, view, "ahead");
+      if (!rigs.has(keyOf(id, skin, view))) newRig(id, skin, view, AHEAD);
     }
 }
 function newRig(
   id: CharacterId,
   look: SkinLook | null,
   view: PlazaView,
-  lane: Lane,
+  turn: Turn,
 ) {
   const redesign = plazaDesign(id);
   const rig: PlazaRig = {
@@ -238,7 +262,7 @@ function newRig(
   }
   painting.add(
     rig,
-    lane,
+    turn,
     paintRig(rig, look, (parts) => {
       rig.parts = parts;
       for (const p of parts)
@@ -256,7 +280,7 @@ export function askHands(rig: PlazaRig, look: SkinLook | null) {
   rig.handsAsked = true;
   painting.add(
     rig,
-    "now",
+    YOURS,
     paintHands(rig, look, (hands) => (rig.hands = hands)),
   );
 }

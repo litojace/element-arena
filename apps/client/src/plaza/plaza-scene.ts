@@ -147,6 +147,8 @@ import {
   plazaRig,
   plazaRigsRunning,
   plazaRigsWait,
+  yourRigs,
+  YOURS,
   poseOffGround,
   rigEmote,
   rigGait,
@@ -162,6 +164,7 @@ import { fitPlazaToScreen } from "./plaza-screen-size";
 import { drawnFace, shownView, stepBotView, stepPlazaView } from "./plaza-view";
 import type { PlazaView } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
+import type { Turn } from "./plaza-paint-queue";
 import type { Drawable } from "./plaza-depth";
 import type { EmoteMove } from "./plaza-emote-moves";
 import type { PlazaConfetti, PlazaFlash, PlazaFx } from "./plaza-gifts";
@@ -610,8 +613,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       me: true,
       name: options.playerName(),
       character: options.character,
-      skin: null,
-      img: imageFor(options.character, null),
+      skin: options.skin,
+      img: imageFor(options.character, options.skin),
       emote: null,
       emoteT: 0,
       sp: 0,
@@ -1942,6 +1945,27 @@ export function openPlaza(options: PlazaScreenOptions) {
     if ((me || sticker) && freshEmote(b, text)) b.sticker = sticker ?? null;
     else showEmote(b, text, sticker);
   }
+  /** When a body's rig is painted (plaza-rig.ts): yours first, then those on
+   *  your screen whose emote waits on it, then whoever is nearest you. */
+  const turnOf = (b: Figure, emotes = false): Turn =>
+    b === P
+      ? YOURS
+      : {
+          lane: emotes && onScreen(b) ? "now" : "near",
+          away: Math.hypot(b.x - P.x, b.y - P.y),
+        };
+  const onScreen = (b: Figure) =>
+    inSeen(
+      {
+        x0: cam.x - NW / 2 / Z,
+        y0: cam.y - NH / 2 / Z,
+        x1: cam.x + NW / 2 / Z,
+        y1: cam.y + NH / 2 / Z,
+      },
+      b.x,
+      b.y,
+      REACH.fighter,
+    );
   const freshEmote = (b: Figure, e: string) =>
     b.emote === e && b.emoteT > PLAZA.emoteSeconds - 1.5;
   function showEmote(b: Figure, e: string, sticker?: string) {
@@ -1950,7 +1974,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     b.emoteT = PLAZA.emoteSeconds;
     // An emote with a move plays on the fighter's parts (plaza-rig.ts),
     // painted the first time this look emotes.
-    if (EMOTE_MOVES[e]) b.rig = plazaRig(b.character, b.skin, "down", true);
+    if (EMOTE_MOVES[e])
+      b.rig = plazaRig(b.character, b.skin, "down", turnOf(b, true));
     // Their pet joins in (plaza-pets.ts): a hop for a wave, hearts for a
     // heart, a giggle, a dance as long as theirs, a cheer for the rest.
     b.pet?.play(petTrickFor(e), e === "💃" ? PLAZA.emoteSeconds : undefined);
@@ -1969,7 +1994,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     b.pairT = PLAZA_PAIR.playSeconds;
     b.partner = null;
     if (EMOTE_MOVES[pair.id])
-      b.rig = plazaRig(b.character, b.skin, "down", true);
+      b.rig = plazaRig(b.character, b.skin, "down", turnOf(b, true));
     b.emote = pair.icon;
     b.sticker = null;
     b.emoteT = PLAZA_PAIR.playSeconds;
@@ -4340,8 +4365,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   function gaitMove(b: Figure, time: number, stride?: Stride) {
     if (!gaitSet.has(b)) return null;
     const view = b.view ?? "down",
-      // (Yours first: others' parts wait their turn.)
-      rig = plazaRig(b.character, b.skin, view, b === P);
+      rig = plazaRig(b.character, b.skin, view, turnOf(b));
     if (!rig.ready) return null;
     b.gaitPose = rigGait(
       rig,
@@ -5988,10 +6012,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     () => running && (viewBusy || viewQueue.length > 0),
   );
   plazaRigsRunning(true);
-  P.rig = plazaRig(P.character, P.skin, "down", true);
-  // ... and the side and back it walks in (plaza-gait.ts).
-  plazaRig(P.character, P.skin, "left", true);
-  plazaRig(P.character, P.skin, "up", true);
+  // ... with the side and back it walks in (plaza-gait.ts).
+  P.rig = yourRigs(P.character, P.skin);
   // ... and the Plaza's own people, before you walk up to them (not where
   // memory is short, or on Low, which walks the nearest two).
   if (!low && !memoryConstrained())
@@ -6083,9 +6105,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       P.entrance = entrance ?? null;
       P.victory = victory ?? null;
       P.img = imageFor(character, skin ?? null);
-      P.rig = plazaRig(character, skin ?? null, "down", true);
-      for (const view of ["left", "up"] as const)
-        plazaRig(character, skin ?? null, view, true);
+      P.rig = yourRigs(character, skin ?? null);
       // Arriving, or changing fighter or outfit: your entrance plays.
       greetWearer(P);
     },

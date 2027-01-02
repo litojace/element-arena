@@ -2791,8 +2791,9 @@ lap, worst on the track's upper and lower bends, while the read-out said
 What changed, the picture the same:
 
 - **Painted one picture a task** (`plaza-paint-queue.ts`): a job does one small
-  step in a quiet moment, 8 ms at most, then lets the page draw. What somebody
-  waits for goes first, then who is near. The Plaza's own people
+  step in a quiet moment, 8 ms at most, then lets the page draw. Your own
+  fighter goes first, in the look you wear (what was left of your last look is
+  dropped: `yourRigs`), then an emote on your screen, then who is nearest you. The Plaza's own people
   (`packages/shared/src/plaza-cast.ts`) are painted ahead, only in time the
   frames leave over, never on Low or where memory is short. Until then they
   are the still sprite they were before. Sprites are painted in 12 bands.

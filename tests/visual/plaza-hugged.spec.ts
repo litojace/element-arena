@@ -89,7 +89,7 @@ test("what is hugged stands on its paw in every picture of a dance", async ({
         for (const view of ["down", "left"])
           for (const kind of ["💃", "👏"]) {
             const look = { skin, stage: 1 },
-              rig = plazaRig(skin.split("-")[0], look, view, true),
+              rig = plazaRig(skin.split("-")[0], look, view),
               until = Date.now() + 60_000;
             while (!rig.ready) {
               if (Date.now() > until) throw new Error(`not painted: ${skin}`);

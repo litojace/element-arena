@@ -11,13 +11,24 @@
  */
 
 /**
- * Who goes first: what somebody waits for now, then what shows nearby, then
- * what may be needed later. "ahead" work only ever takes time the frames
+ * Who goes first: you, then what somebody waits for now, then what shows
+ * nearby, then what may be needed later. "ahead" work only ever takes time the frames
  * leave over: on a phone with none to spare it isn't done.
  */
-export const LANES = ["now", "near", "ahead"] as const;
+export const LANES = ["yours", "now", "near", "ahead"] as const;
 export type Lane = (typeof LANES)[number];
 export type PaintJob = AsyncGenerator<void, void>;
+/** When a job's turn comes: its lane, and in that lane the least `away`
+ *  (how far from you it shows, Plaza px). */
+export interface Turn {
+  lane: Lane;
+  away: number;
+}
+interface Queued<Owner> extends Turn {
+  owner: Owner;
+  job: PaintJob;
+  started: boolean;
+}
 
 /** One quiet moment: whether it came by itself, and what is left of it. */
 export interface QuietMoment {
@@ -38,6 +49,7 @@ export type WaitForQuiet = (
  * 3 s where it only adds motion, at a step of a few ms each time.
  */
 const PATIENCE_MS: Record<Lane, number | undefined> = {
+  yours: 60,
   now: 60,
   near: 120,
   ahead: undefined,
@@ -80,7 +92,7 @@ export const waitForQuiet: WaitForQuiet = (run, patience) => {
 };
 
 export class PaintQueue<Owner extends object> {
-  private jobs: { owner: Owner; lane: Lane; job: PaintJob }[] = [];
+  private jobs: Queued<Owner>[] = [];
   private asked: { cancel(): void; lane: Lane } | null = null;
   private recheck: ReturnType<typeof setTimeout> | undefined;
   private busy = false;
@@ -96,16 +108,23 @@ export class PaintQueue<Owner extends object> {
   hold(held: (lane: Lane) => boolean) {
     this.held = held;
   }
-  add(owner: Owner, lane: Lane, job: PaintJob) {
-    this.jobs.push({ owner, lane, job });
+  add(owner: Owner, { lane, away }: Turn, job: PaintJob) {
+    this.jobs.push({ owner, lane, away, job, started: false });
     this.go();
   }
-  /** Move an owner's work up to `lane`, if it waits in a later one. */
-  hurry(owner: Owner, lane: Lane) {
-    for (const j of this.jobs)
-      if (j.owner === owner && LANES.indexOf(lane) < LANES.indexOf(j.lane))
-        j.lane = lane;
+  /** Asked for again: an owner's work moves up to `lane`, if it waits in a
+   *  later one, and is as far `away` as it is now. */
+  hurry(owner: Owner, { lane, away }: Turn) {
+    for (const j of this.jobs) {
+      if (j.owner !== owner) continue;
+      if (LANES.indexOf(lane) < LANES.indexOf(j.lane)) j.lane = lane;
+      j.away = away;
+    }
     this.go();
+  }
+  /** Nobody wants an owner's work any more. */
+  drop(owner: Owner) {
+    this.jobs = this.jobs.filter((j) => j.owner !== owner);
   }
   /** Work left to do (tests, and the waits above). */
   get length() {
@@ -125,11 +144,16 @@ export class PaintQueue<Owner extends object> {
     this.recheck = undefined;
   }
 
-  /** The job to go on with: the first of the first lane that may go. */
+  /** The job to go on with, of the first lane that may go: the one begun
+   *  there, or else the nearest (of two as near, the one asked for first). */
   private first() {
     for (const lane of LANES) {
-      const j = this.jobs.find((j) => j.lane === lane);
-      if (j && !this.held(lane)) return j;
+      const mine = this.jobs.filter((j) => j.lane === lane);
+      if (!mine.length || this.held(lane)) continue;
+      return (
+        mine.find((j) => j.started) ??
+        mine.reduce((best, j) => (j.away < best.away ? j : best))
+      );
     }
     return undefined;
   }
@@ -171,6 +195,7 @@ export class PaintQueue<Owner extends object> {
       const j = this.first();
       if (!j || this.stopped) return;
       if (j.lane === "ahead" && moment.left() < AHEAD_LEAST_MS) return;
+      j.started = true;
       let done = true;
       try {
         done = !!(await j.job.next()).done;

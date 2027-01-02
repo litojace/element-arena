@@ -48,6 +48,8 @@ export const inSeen = (seen: SeenBox, x: number, y: number, r: Reach) =>
 
 /** How far each of the Plaza's small live things goes from its spot. */
 export const REACH = {
+  /** Somebody standing there, their name included. */
+  fighter: { side: 50, up: 110, down: 12 },
   /** A jump pad's glow (46 × 29). */
   pad: { side: 48, up: 31, down: 31 },
   /** A butterfly at 1.3 times its size, its shadow under it. */
