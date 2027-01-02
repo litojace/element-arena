@@ -41,7 +41,9 @@ changed, `npm run ios:build` runs as before, and `capacitor.config.ts`'s
   draws beside the camera hole and keeps its buttons clear of it with the
   same safe-area insets as on iPhone (Capacitor hands the cutout to the web
   view; on Android System WebView 140 and later through `env()`, before that
-  by padding the view).
+  by padding the view). Where the view is padded, the app's window shows
+  beside the camera: the game's own dark (`game_backdrop` in
+  `values/colors.xml`), in the phone's light and dark mode alike.
 - **The screen never locks while the game is open**, as on iPhone.
 - **Low-latency Wi-Fi during a match** (below).
 - **Back** is the game's Escape key: it closes the top confirmation, sheet,
@@ -234,8 +236,10 @@ assembleRelease`, the signed AAB for Play and a release APK (artifact
 5. The **emulator** job installs the APK on an Android 15 emulator and
    checks, through the web view's DevTools, that the game runs as the
    Android app at `https://localhost`, has no store plugin, is landscape,
-   and that Back doesn't leave the app. Screenshots, `facts.json` and the
-   log are in the `android-smoke` artifact.
+   that the strip beside the camera is the game's dark in light and dark
+   mode (`scripts/android/camera-strip.mjs`), and that Back doesn't leave
+   the app. Screenshots, `facts.json` and the log are in the
+   `android-smoke` artifact.
 6. On `main`: the APK replaces the `android-test` pre-release.
 
 `versionCode` is the workflow's run number, so each upload to Play is
