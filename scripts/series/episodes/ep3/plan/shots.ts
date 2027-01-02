@@ -74,7 +74,7 @@ export const SHOTS: readonly Shot[] = [
         "Rain; the neon hums, very faint, on the tune's last note, from here until it dies; the tail spins, the wire sings; THUNK in fur; the goggles click onto it; a smaller thunk as it is back",
       pose: "flies-backward",
       lines: ["ep3-01-coilemur"],
-      quiet: 2.21,
+      quiet: 1.91,
     },
     {
       ...{ key: "name-card", from: "card", at: 0, wide: 0, light: "card" },

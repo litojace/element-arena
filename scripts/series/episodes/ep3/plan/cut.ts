@@ -9,7 +9,7 @@ const shot = (lasts: number, lines: Lines = {}) => ({ lasts, lines });
 
 /** In the film's order, by the shots' names in plan/shots.md. */
 const CUT = [
-  ["1", shot(3.7, { "ep3-01-coilemur": 1.9 })],
+  ["1", shot(3.4, { "ep3-01-coilemur": 0.66 })],
   ["2", shot(1)],
   ["2b", shot(3.3)],
   ["3", shot(2.3, { "ep3-n4-voltkit-made-it-1": 0.52 })],

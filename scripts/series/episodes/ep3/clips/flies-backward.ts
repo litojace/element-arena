@@ -1,5 +1,5 @@
 /** Shot 1, the cold open: the tail spins, the wire winds in, and Voltkit sticks
- *  to it by its back. It pushes off, and is back. "You're back!" (The council's
+ *  to it by its back. "You're back!", at once. It pushes off, and is back. (The council's
  *  second sheet, "1 · Stuck".) */
 import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, turning } from "../../../engine/arm-poses";
@@ -30,11 +30,12 @@ const YOU_ARE_BACK = lineIn(1, "ep3-01-coilemur");
  *  it pushes off; and when it is back on it. */
 const { thunk: THUNK, back: BACK } = STUCK,
   CLICK = [0.52, STUCK.clicks] as const,
-  PUSHES = [0.82, 1.6] as const;
-/** Coilemur comes up to it by so much, on one hop. */
-const COMES_UP = { from: 1.66, to: 1.96, far: 0.34, high: 0.1 } as const;
+  PUSHES = [1.68, 2.4] as const;
+/** Glad the moment it is there, Coilemur comes up to it by so much, on one
+ *  hop, its words already on the way. */
+const COMES_UP = { from: THUNK + 0.03, to: 0.8, far: 0.34, high: 0.1 } as const;
 /** Both bounce with the words, each time a little less. */
-const BOUNCES = [1.98, 2.32, 2.66] as const,
+const BOUNCES = [0.82, 1.16, 1.5] as const,
   BOUNCE = { lasts: 0.3, high: 0.075, late: 0.07 } as const;
 const SPINS_A_SECOND = 3.4;
 
@@ -86,7 +87,7 @@ function voltkit(t: number): Actor {
     }),
     mood: runs > 0.5 ? "determined" : flat ? "normal" : "worried",
     mouth: t < CLICK[1] ? "agape" : runs > 0.5 ? "strained" : "flat",
-    gaze: !flat ? undefined : t < 2.75 ? "right" : "down-left",
+    gaze: !flat ? undefined : t < 2.95 ? "right" : "down-left",
     act(s) {
       bows(s, 5 * runs - 7 * hit + 4);
       earsBack(s, -0.5 * hit);
@@ -98,7 +99,7 @@ function voltkit(t: number): Actor {
       s.shut(
         Math.max(
           ease(t, THUNK - 0.03, THUNK + 0.02) * (1 - ease(t, 0.64, 0.76)),
-          flat ? blinks(t, [1.72, 3.05], 0.2) : 0,
+          flat ? blinks(t, [2.52], 0.2) : 0,
         ),
       );
     },
@@ -107,7 +108,7 @@ function voltkit(t: number): Actor {
 
 export const COLD_OPEN: Clip = {
   shot: FLIES_BACKWARD,
-  seconds: 3.7,
+  seconds: 3.4,
   faces: {
     coilemur: [
       { from: 0, mood: "happy", gaze: "left" },
@@ -135,7 +136,7 @@ export const COLD_OPEN: Clip = {
       wire = [tipOf(tail), backOf(it)] as const,
       pulls = t < THUNK;
     return {
-      lens: lensAt(ease(t, 1.15, 2)),
+      lens: lensAt(ease(t, 0.75, 1.7)),
       things: pulls ? [liveWire(...wire, 1, t)] : [],
       lights: pulls ? [wireLight(...wire)] : [],
       who: [
@@ -153,14 +154,14 @@ export const COLD_OPEN: Clip = {
           arms: turning(
             both(FRONT.shows),
             both(FRONT.up),
-            ease(t, THUNK, THUNK + 0.25) * (1 - 0.3 * ease(t, 3, 3.4)),
+            ease(t, THUNK, THUNK + 0.25) * (1 - 0.3 * ease(t, 2.5, 2.9)),
           ),
           act(s) {
             alive(s, t, 2.4, 0.8);
             tilts(s, -7 * ease(t, COMES_UP.from, COMES_UP.to));
             const lands = bump(t, COMES_UP.to - 0.02, COMES_UP.to + 0.14);
             s.squash(1 + 0.05 * lands, 1 - 0.07 * lands);
-            s.shut(blinks(t, [3.35]));
+            s.shut(blinks(t, [2.9]));
           },
         },
       ],

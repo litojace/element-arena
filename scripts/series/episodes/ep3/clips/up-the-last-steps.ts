@@ -1,12 +1,12 @@
 /** Shot 3b: nobody comes. Voltkit looks at the black doorway, blinks, leans in;
  *  and only then something moves down there: a hat's beak and two ears, up a
  *  step and down a little, higher; one mitt on the sill, the other; the face
- *  comes into the lamp's light, hangs there, and falls out over the sill. */
+ *  comes into the lamp's light, hangs there, and heaves itself over the sill. */
 import { alive, blinks } from "../../../engine/acting";
 import { both, SIDE } from "../../../engine/arm-poses";
 import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, ease, mix } from "../../../engine/time";
-import { bows, leansBack } from "../../ep2/cast/leaning";
+import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { COMES_UP } from "../plan/moments";
 import { behindSill, mittsOnSill, type MittAt } from "../props/behind-sill";
@@ -20,7 +20,9 @@ const HIDDEN = [1.25, 0.86, 0.7, 0.5, 0.33] as const,
   STEP = 0.34;
 const { steps: STEPS, paws: PAWS, falls: FALLS, seconds: SECONDS } = COMES_UP;
 
-const hiddenAt = (t: number) =>
+/** One last heave, and it tips over the sill the way it lies in shot 4. */
+const HEAVES = { hidden: 0.08, tips: 20 } as const;
+const climbedTo = (t: number) =>
   STEPS.reduce<number>(
     (all, at, i) =>
       all +
@@ -28,6 +30,8 @@ const hiddenAt = (t: number) =>
       SINKS * ease(t, at + STEP, at + STEP + 0.3),
     HIDDEN[0],
   );
+const hiddenAt = (t: number) =>
+  mix(climbedTo(t), HEAVES.hidden, ease(t, FALLS, SECONDS - 0.06));
 /** Each mitt comes up beside its head, and slaps down on the sill. */
 function mitt(arm: "armL" | "armR", t: number, hidden: number): MittAt {
   const at = PAWS[arm === "armL" ? 0 : 1],
@@ -59,7 +63,8 @@ function climber(pyranda: Actor, t: number): Actor {
       alive(s, t, 7, 1);
       // (From one foot to the other, and its head hangs more with each.)
       s.p.head.rotation += 0.06 * Math.sin(t * 5) * (1 - falls);
-      s.squash(1 + 0.05 * steps + 0.16 * falls, 1 - 0.06 * steps - 0.3 * falls);
+      tilts(s, HEAVES.tips * falls);
+      s.squash(1 + 0.05 * steps, 1 - 0.06 * steps);
     },
   };
 }

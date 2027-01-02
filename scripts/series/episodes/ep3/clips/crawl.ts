@@ -197,7 +197,7 @@ const carriedBy = (body: Carried, [first, second]: Pairs) => ({
   farLegHidden: true,
   without: HEAD_PARTS,
 });
-type OnFours = Partial<Actor> & { up: number };
+type OnFours = Partial<Actor> & { up: number; tilt: number };
 /** `lies`: how far its limbs have given way under it. */
 export function crawling(t: number, pulls: readonly Pull[], lies = 0): OnFours {
   const pulling = pulls.reduce(
