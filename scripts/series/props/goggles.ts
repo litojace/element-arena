@@ -10,16 +10,17 @@ import { ease } from "../engine/time";
 import type { Placed } from "../engine/stage";
 import type { Studio } from "../engine/studio";
 
-/** From the brow's middle, in rig units: as far as the glasses go, and where
- *  the band's end begins, which is cut aslant along the head's edge. */
-const GLASSES = 17.6,
+/** From the brow's middle, in rig units: as far as the glasses go with the
+ *  brass loops on them, and where the band's end begins, which is cut aslant
+ *  along the head's edge. */
+const GLASSES = 18.6,
   EDGE = 23.8;
 /** How wide a sliver of the band is, and how far it goes on under the next. */
 const SLIVER = 0.25,
   UNDER = 0.12;
 /** They slip about one glass, so far from the brow's middle: the other one
  *  hangs, and this one hardly rises off the head. */
-const HANGS_FROM = 9;
+const HANGS_FROM = 9.8;
 /** Beyond all of it, up, down and to the side. */
 const FAR = 60;
 

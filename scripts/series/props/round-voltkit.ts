@@ -17,7 +17,6 @@ import {
   along,
   ball,
   drawInk,
-  inItsHead,
   leaning,
   ovalOf,
   pathOf,
@@ -33,35 +32,17 @@ import {
   SKULL,
   type PlushFur,
 } from "./round-plush";
+import { drawGoggles } from "./round-goggles";
+import { BLUE, CLOTH, INK, SPARK } from "./voltkits-tones";
 
-const INK = "#64431b",
-  DARK = "#1b1636",
+const DARK = "#1b1636",
   PALE = "#fff9e4",
-  DEEP = "#d7a83c",
-  SPARK = "#7ff3ff",
-  CLOTH = "#27a5c9";
+  DEEP = "#d7a83c";
 const COAT: Stops = [
     [0, "#ffefbd"],
     [0.3, "#ffd871"],
     [0.66, "#ffcb47"],
     [1, DEEP],
-  ],
-  BLUE: Stops = [
-    [0, "#7dc5d3"],
-    [0.45, CLOTH],
-    [1, "#42797b"],
-  ],
-  BRASS: Stops = [
-    [0, "#eeca87"],
-    [0.22, "#f7e2b9"],
-    [0.42, "#e0a63c"],
-    [0.82, "#a2752c"],
-    [1, "#e6b65d"],
-  ],
-  GLASS: Stops = [
-    [0, "#e9fdff"],
-    [0.45, SPARK],
-    [1, CLOTH],
   ],
   GOLD: Stops = [
     [0, "#ffe28e"],
@@ -97,10 +78,6 @@ export const VOLTKITS_SHAPES = {
     round: SKULL,
   },
   farEye: { front: "M67.885 96Q79 78.909 90.115 96", round: SKULL },
-  strap: {
-    front: "M62 72Q100 56 138 72L141 81Q100 65 59 81Z",
-    side: "M61 74Q98 62 138 79L139.5 89Q98 72 58 84Z",
-  },
   scarf: {
     front:
       "M73 116Q100 128 127 116L127 125Q116 130 110 130.6L100 145L90 130.6Q84 130 73 125Z",
@@ -125,16 +102,6 @@ export const VOLTKITS_OVALS = {
     round: SKULL,
   },
   farCheek: { front: [67, 108, 10, 6.4], round: SKULL },
-  nearLens: {
-    front: [116, 67, 11.4, 9.4],
-    side: [88, 69, 8.4, 9.4],
-    round: SKULL,
-  },
-  farLens: {
-    front: [84, 67, 11.4, 9.4],
-    side: [69, 71, 9.4, 9.4],
-    round: SKULL,
-  },
 } as const satisfies Record<string, TurnedOval>;
 
 const inked = (c: Pen, path: Path2D, wide?: number, ink = INK) =>
@@ -191,49 +158,6 @@ function drawFace(c: Pen, { k }: Look) {
   c.fillStyle = INK;
   c.fill(nose);
   inked(c, nose);
-}
-function drawLens(c: Pen, look: Look, lens: TurnedOval) {
-  const { x, y, rx, ry, path } = ovalOf(lens, look.k),
-    out = leaning(look, 1, 1);
-  c.fillStyle = along(c, [x - rx * out, y - ry, x + rx * out, y + ry], BRASS);
-  c.fill(path);
-  inked(c, path);
-  const glass = new Path2D();
-  glass.ellipse(x, y, rx * 0.68, ry * 0.68, 0, 0, 7);
-  c.fillStyle = along(c, [x - 4 * out, y - 7, x + 4 * out, y + 7], GLASS);
-  c.fill(glass);
-  inked(c, glass, 1.2);
-  c.globalAlpha = 0.9;
-  inked(
-    c,
-    new Path2D(
-      `M${x - 0.36 * rx * out} ${y + 1}L${x + 0.06 * rx * out} ${y - 4}`,
-    ),
-    1.76,
-    "#fff",
-  );
-  c.globalAlpha = 1;
-}
-function drawGoggles(c: Pen, look: Look) {
-  const { k } = look;
-  inItsHead(c, look, () => {
-    const strap = pathOf(VOLTKITS_SHAPES.strap, k),
-      near = ovalOf(VOLTKITS_OVALS.nearLens, k),
-      far = ovalOf(VOLTKITS_OVALS.farLens, k);
-    c.fillStyle = along(c, [0, 60, 0, 84], BLUE);
-    c.fill(strap);
-    inked(c, strap);
-    inked(
-      c,
-      new Path2D(
-        `M${far.x + far.rx} ${far.y - 2}L${near.x - near.rx} ${near.y - 2}`,
-      ),
-      4,
-      "#ae7e2f",
-    );
-    drawLens(c, look, VOLTKITS_OVALS.nearLens);
-    drawLens(c, look, VOLTKITS_OVALS.farLens);
-  });
 }
 /** About its own middle, in the head's shapes' units. */
 function drawEar(c: Pen, look: Look) {
