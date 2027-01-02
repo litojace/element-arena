@@ -471,11 +471,13 @@ game. Secrets and limited medals don't count against it.
 
 ### Left out on purpose
 
-| Title              | Why                           |
-| ------------------ | ----------------------------- |
-| Founder            | bought                        |
-| Gilded Cragbreaker | pure luck, one raid in twenty |
-| Sprout             | the rank everybody starts at  |
+| Title                | Why                                                         |
+| -------------------- | ----------------------------------------------------------- |
+| Founder              | bought                                                      |
+| Gilded Cragbreaker   | pure luck, one raid in twenty                               |
+| Sprout               | the rank everybody starts at                                |
+| Ray of Sunshine      | a kindness rank (the rankings): honors have their own cards |
+| Everybody's Favorite | a kindness rank (the rankings): honors have their own cards |
 
 Everyone keeps these, and every old title nobody can earn any more. The seven
 titles for levels and each champion's own "Master" title count no medal of
