@@ -605,6 +605,7 @@ const pyrandaIn = (b: Build): Redesign => ({
         pad: t.belly,
         sleeve: ctx.sleeve,
         sleeveless: ctx.sleeveless,
+        across: ctx.across,
       });
       // On the body from the front; hugged.ts lays either on the open palm.
       if (dir === "left") up.armR = inPaws(t, ctx, ...NUT_SIDE) + up.armR;

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { HELD_S } from "../../apps/client/src/shop-stage/held-box";
 import { COMING_IN } from "../../scripts/effect-spread/measure";
 
@@ -35,15 +35,51 @@ export interface StageInk {
   wide: boolean;
 }
 
+/** What shows at one moment of a scene: `t` ms in, by the scene's own clock. */
+interface Shot {
+  t: number;
+  ink: Box;
+}
+
+/** The most of a scene one frame may pass over (ms). */
+const STEP_MS = 50;
+/** What a slow machine changes of a stage, and what the watch has instead. */
+const PACE = [
+  // It skips ahead, up to a quarter of a second a frame.
+  ["frame-time", "FRAME_MS_MAX = 250", `FRAME_MS_MAX = ${STEP_MS}`],
+  // It ends a scene that has taken twice its time.
+  ["lobby/stage-aside", "SLOWEST = 2", "SLOWEST = 100"],
+] as const;
+
+/**
+ * Has the stage play every scene whole, each moment of it drawn: in slow motion
+ * where the machine is slow. Skipping ahead, what a scene holds could come and
+ * go unseen by `watchInk`. Call it before the page opens.
+ */
+export async function drawEveryMoment(page: Page) {
+  for (const [file, was, now] of PACE)
+    await page.route(
+      (url) => url.pathname.endsWith(`/src/${file}.ts`),
+      async (route) => {
+        const response = await route.fetch(),
+          body = await response.text();
+        expect(body, `${file}.ts`).toContain(was);
+        await route.fulfill({ response, body: body.replace(was, now) });
+      },
+    );
+}
+
 /** Watches from here on, whichever scene plays; `readInk` tells and starts
- *  anew. The first moments count only for the edges: the camera is on its way. */
+ *  anew. A scene counts from where the game's own measure of it does
+ *  (COMING_IN): the camera stands still by then, and what falls in from over
+ *  the edge is there. */
 export const watchInk = (page: Page) =>
   page.evaluate(
     ({ seen, comingIn }) => {
       const w = window as any,
         fresh = () => ({
           ink: { left: 1e9, right: -1e9, top: 1e9, bottom: -1e9 },
-          shots: [] as { at: number; ink: Box }[],
+          shots: [] as Shot[],
           free: undefined as any,
           cut: { left: 0, right: 0, top: 0, bottom: 0 } as any,
           unit: [1e9, -1e9],
@@ -80,7 +116,12 @@ export const watchInk = (page: Page) =>
         return room;
       };
       /** Notes what shows on the stage now, and the room and size it has. */
-      const note = (live: HTMLElement, phase: string | undefined, ink: Box) => {
+      const note = (
+        live: HTMLElement,
+        phase: string | undefined,
+        ink: Box,
+        t: number,
+      ) => {
         const now = w.__stageInk,
           light = live.querySelector(".stage-light")!,
           unit =
@@ -92,7 +133,9 @@ export const watchInk = (page: Page) =>
           light.querySelector(".stage-light-outer")!.getBoundingClientRect(),
         );
         grow(now.ink, shot);
-        now.shots.push({ at: performance.now(), ink: shot });
+        // (Its clock went back: that was the end of the scene before it.)
+        if (t < now.shots.at(-1)?.t) now.shots = [];
+        now.shots.push({ t, ink: shot });
         now.free = freeRoom(live.closest<HTMLElement>(".fit-stage")!);
         now.unit = [Math.min(now.unit[0], unit), Math.max(now.unit[1], unit)];
         now.wide = phase === "open";
@@ -180,7 +223,7 @@ export const watchInk = (page: Page) =>
         }
         const { box, cut } = inkOf(context);
         noteCut(cut);
-        note(live, phase, onScreen(box, at, canvas.width));
+        note(live, phase, onScreen(box, at, canvas.width), comingIn);
       };
       const watch = () => {
         requestAnimationFrame(watch);
@@ -197,36 +240,31 @@ export const watchInk = (page: Page) =>
         if (live.classList.contains("is-still"))
           return void noteStill(live, phase);
         if (!canvas?.width || !(t < 3400)) return;
-        // In its own stage the camera is on its way to a scene at first, and on
-        // any stage a thing that falls in comes over the edge.
-        if (t < (phase === "open" ? comingIn : 350)) return;
+        if (t < comingIn) return;
         const { box, cut } = inkOf(canvas.getContext("2d")!);
         if (box.right <= 0) return;
         noteCut(cut);
-        if (t >= 350)
-          note(
-            live,
-            phase,
-            onScreen(box, canvas.getBoundingClientRect(), canvas.width),
-          );
+        note(
+          live,
+          phase,
+          onScreen(box, canvas.getBoundingClientRect(), canvas.width),
+          t,
+        );
       };
       watch();
     },
     { seen: SEEN, comingIn: COMING_IN * 1000 },
   );
 
-/** How far `shots` go to a side for `HELD_S` in all. */
-function heldTo(
-  shots: readonly { at: number; ink: Box }[],
-  side: keyof Box,
-  out: 1 | -1,
-) {
-  const last = shots.length - 1,
-    shown = shots.map(({ at, ink }, n) => ({
-      to: ink[side] * out,
-      // (A frame that came late doesn't count for the wait.)
-      ms: n < last ? Math.min(50, shots[n + 1].at - at) : 0,
-    }));
+/** How far `shots` go to a side for longer than `HELD_S` in all, as the game
+ *  reckons it (sceneBoxOf): by the scene's own time, however few frames a slow
+ *  machine draws. A shot stands for the time since the one before it, the first
+ *  for the time since the scene came in. */
+function heldTo(shots: readonly Shot[], side: keyof Box, out: 1 | -1) {
+  const shown = shots.map(({ t, ink }, n) => ({
+    to: ink[side] * out,
+    ms: t - (shots[n - 1]?.t ?? COMING_IN * 1000),
+  }));
   shown.sort((a, b) => b.to - a.to);
   let ms = 0;
   const held = shown.find((s) => (ms += s.ms) > HELD_S * 1000);

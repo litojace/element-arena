@@ -7,6 +7,8 @@
  * lift.
  */
 
+import { byPointer } from "./click-origin";
+
 /** A finger that went further than this is no tap (px). */
 const TAP_SLOP = 15;
 
@@ -83,8 +85,7 @@ function dropPhoneClick() {
   window.addEventListener(
     "click",
     (event) => {
-      // (Without a pointer, detail is 0: a key, or a screen reader.)
-      if (!event.isTrusted || !event.detail) return;
+      if (!event.isTrusted || !byPointer(event)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       press.abort();

@@ -24,6 +24,7 @@ import { t } from "../i18n";
 import { showSettings } from "../settings/settings";
 import { TargetLock } from "../target-lock";
 import { holding } from "../training/clock";
+import { byPointer } from "./click-origin";
 import type { InputDeps as Deps } from "../main";
 
 /*
@@ -177,9 +178,9 @@ let pointerDownAt: number | undefined;
 export const notePointerDown = () => {
   pointerDownAt = performance.now();
 };
-/** When this click's press began; a click from a key (detail 0) is its own press. */
+/** When this click's press began; a click from a key is its own press. */
 export const pressBegan = (click: MouseEvent) =>
-  click.detail === 0 ? undefined : pointerDownAt;
+  byPointer(click) ? pointerDownAt : undefined;
 /** `pressedAt`: when the finger or key went down (performance.now()). */
 export function chooseRite(id: string, pressedAt?: number) {
   if (ritePending === id || !riteChoiceOpen(pressedAt)) return;

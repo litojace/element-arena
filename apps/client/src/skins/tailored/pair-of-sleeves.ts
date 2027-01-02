@@ -35,7 +35,7 @@ export const pairOfSleeves =
     cut: SleeveCut,
     { front, left = front, near, far, raised: ownRaised }: SleevedArms,
   ) =>
-  ({ dir, arms, raisedLonger }: TailorView): TailoredLayers => {
+  ({ dir, arms, across, raisedLonger }: TailorView): TailoredLayers => {
     const up = arms === "raised",
       raised = ownRaised ?? raisedPair(raisedLonger);
     if (dir === "left")
@@ -43,7 +43,7 @@ export const pairOfSleeves =
         armR: sleeved("near", up ? raised.near : near, cut, "across"),
         ...(far && !up && { armL: sleeved("far", far, cut, "under") }),
       };
-    const sewn = sewnBeside(arms);
+    const sewn = sewnBeside(arms, across);
     return {
       armR: sleeved("r", up ? raised.front : front, cut, sewn),
       armL: sleeved("l", otherArm(up ? raised.front : left), cut, sewn),

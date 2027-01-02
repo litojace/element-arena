@@ -18,12 +18,22 @@ const MADE_FACING: readonly Facing[] = ["down"];
 /** For a view nobody sees: as big as the art. */
 const UNSEEN = 1;
 
+/** The drawings of each look asked about so far, by lookOf: making them is
+ *  most of the work here. */
+export type LookDrawings = Map<string, readonly RigAsset[]>;
+
 /** All a comic shows, and at what sizes. */
-interface WholeCast {
+export interface WholeCast {
   poses: readonly PoseOrder[];
   sizes: ReadonlyMap<string, number>;
   /** For the poses others are measured by (inOwnLook). */
   ownLookSize: number;
+  looks: LookDrawings;
+}
+
+/** A part, and the champion it is of. */
+export interface ChampionPart extends SizedPart {
+  who: CharacterId;
 }
 
 type ChampionPose = PoseOrder & { who: CharacterId };
@@ -53,10 +63,9 @@ const lookOf = (o: PoseOrder) =>
  */
 export async function championParts(
   seen: readonly PoseOrder[],
-  { poses, sizes, ownLookSize }: WholeCast,
+  { poses, sizes, ownLookSize, looks }: WholeCast,
   pace: Pace,
-): Promise<SizedPart[]> {
-  const looks = new Map<string, readonly RigAsset[]>();
+): Promise<ChampionPart[]> {
   const drawnWith = async (o: ChampionPose, facings: readonly Facing[]) => {
     const look = lookOf(o);
     let assets = looks.get(look);
@@ -76,7 +85,7 @@ export async function championParts(
     for (const { key } of await drawnWith(o, [...facingsOf(o), ...MADE_FACING]))
       wanted.add(key);
 
-  const parts = new Map<string, SizedPart>();
+  const parts = new Map<string, ChampionPart>();
   const add = async (
     o: ChampionPose,
     facings: readonly Facing[],
@@ -84,7 +93,7 @@ export async function championParts(
   ) => {
     for (const asset of await drawnWith(o, facings))
       if (wanted.has(asset.key) && !parts.has(asset.key))
-        parts.set(asset.key, { asset, scale });
+        parts.set(asset.key, { asset, scale, who: o.who });
   };
   const here = new Set(champions.map((o) => o.who));
   const cast = poses.filter(isChampion).filter((o) => here.has(o.who));

@@ -18,7 +18,6 @@ import {
 } from "../kit";
 import { earsInProfile } from "../near-ear";
 import type {
-  ArmPose,
   Layers,
   Redesign,
   RedesignContext,
@@ -327,12 +326,9 @@ const liftedFin = (k: Kit, t: Tones, name: string) =>
 /** Where a fin comes out of a garment: from its lower line up to its upper. */
 const FIN_HOLE = "M127 145.6Q122.6 133 127.6 120.4";
 const FIN_OUT = `${FIN}${FIN_HOLE.replace("M", "L")}Z`;
-/**
- * A fin out of a garment that has no sleeve for it: it ends at the armhole in
- * a seam, as solid there as the ice it is of. Melting into the body it laid
- * a pale film and two loose lines on the cloth.
- */
-const wornFin = (k: Kit, t: Tones, name: string, cloth: string) =>
+/** A fin that ends where a garment's armhole would be, closed there by `edge`:
+ *  as solid at its root as the ice it is of. */
+const wholeFin = (k: Kit, t: Tones, name: string, edge: string) =>
   path(
     FIN_OUT,
     k.linear(
@@ -347,16 +343,25 @@ const wornFin = (k: Kit, t: Tones, name: string, cloth: string) =>
     ' stroke="none"',
   ) +
   finFan(k, t, name, FIN_OUT) +
-  stitched(cloth, FIN_HOLE);
+  edge;
+/**
+ * A fin out of a garment that has no sleeve for it: it ends at the armhole in
+ * a seam. Melting into the body it laid a pale film and two loose lines on the
+ * cloth.
+ */
+const wornFin = (k: Kit, t: Tones, name: string, cloth: string) =>
+  wholeFin(k, t, name, stitched(cloth, FIN_HOLE));
 /** A fin whose root is at the body's edge: all but the near one in profile. */
 const edgeFin = (
   k: Kit,
   t: Tones,
   name: string,
   cloth: string | null,
-  arms: ArmPose = "rest",
+  { arms, across }: Pick<RedesignContext, "arms" | "across">,
 ) => {
   if (cloth) return wornFin(k, t, name, cloth);
+  if (across)
+    return wholeFin(k, t, name, line(FIN_HOLE, t.p.dark, CHAMPION_OUTLINE));
   if (arms === "raised") return liftedFin(k, t, name);
   return finRoot(k, t, name) + fin(k, t, name);
 };
@@ -406,13 +411,13 @@ export const glacellePolished: Redesign = {
         body: body(k, t, dir, ctx.skin),
         armL: side
           ? group(
-              edgeFin(k, t, "far", cloth),
+              edgeFin(k, t, "far", cloth, { ...ctx, arms: "rest" }),
               "translate(-12 -9) rotate(-12 121 134)",
             )
-          : mirrored(edgeFin(k, t, "finL", cloth, ctx.arms)),
+          : mirrored(edgeFin(k, t, "finL", cloth, ctx)),
         armR: side
           ? group(nearFin(k, t, cloth), "translate(-15 2)")
-          : edgeFin(k, t, "finR", cloth, ctx.arms),
+          : edgeFin(k, t, "finR", cloth, ctx),
         wings: inTheAir(
           flake(side ? 46 : 40, side ? 134 : 98, 7) +
             flake(163, 84, 6) +
