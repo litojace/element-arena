@@ -11,8 +11,9 @@ from raid_lantern_yard import ground, palette
 
 
 def unlit_paper():
-    """Oiled paper by moonlight, nobody's lamp behind it."""
-    return kit.hue("#eadcff", second="#d2c2f4", mottle=0.10, worn=0, vary=0.02)
+    """Oiled paper by moonlight, nobody's lamp behind it: the night shines
+    through it a little, for it stands in its eave's shade."""
+    return kit.hue("#eadcff", second="#d2c2f4", mottle=0.10, glow=0.06, worn=0, vary=0.02)
 
 
 def unlit_lamp():
@@ -24,7 +25,11 @@ def moonlit_wood(pale=False):
     return kit.timber("#b0857c" if pale else "#80606f", dark="#4d3a4f")
 
 
-palette.paper, palette.lamp, palette.wood = unlit_paper, unlit_lamp, moonlit_wood
+def moonlit_plaster(shaded=False):
+    return kit.hue("#8d88a6" if shaded else "#d3ccdf", second="#7b7696" if shaded else "#bbb4cd", mottle=0.08, worn=0.25, vary=0.02)
+
+
+palette.paper, palette.lamp, palette.wood, palette.plaster = unlit_paper, unlit_lamp, moonlit_wood, moonlit_plaster
 palette.JOINT, palette.JOINT_MOSS = "#0c2c33", "#2f6157"  # seen low over the floor its joints are thin
 ground.from_the_house = lambda x, y, colour: colour
 ground.washes = lambda x, y: np.zeros(np.shape(x), np.float32)  # by night old ink would pass for a shadow

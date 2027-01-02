@@ -3,7 +3,7 @@ foot, how tall it shows), unlit and lit, and Duskveil's hung on one of them."""
 import trailkit  # noqa: F401
 import bpy
 import kit
-from gardens.masonry import lantern_post
+from gardens.yard_lantern import yard_lantern
 from kinds import THING
 from kit import Shape
 
@@ -22,7 +22,7 @@ def spots():
 def stand(lit):
     for i, (x, y, k) in enumerate(spots()):
         s = Shape(f"yard-lantern-{i}", i)
-        lantern_post(s, (0, 0, 0), 1.0, lit)
+        yard_lantern(s, (0, 0, 0), 1.0, lit)
         kit.stand(s.mesh(), (x, y, 0), k, index=THING)
 
 

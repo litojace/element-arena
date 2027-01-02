@@ -3,7 +3,6 @@ stone, paper and glass."""
 import math
 
 from kit import TAU, hue, timber
-from things import iron
 
 from . import palette as P
 
@@ -85,30 +84,6 @@ def stone_lantern(s, at, k, lit):
         a = i * TAU / 6
         s.ball((x + 0.188 * k * math.cos(a), y + 0.188 * k * math.sin(a), z + 0.492 * k), 0.022 * k, n=1)
     p([(0.030, 0.57), (0.047, 0.60), (0.030, 0.64), (0.004, 0.665)], 12, True)
-
-
-def lantern_post(s, at, k, lit):
-    """One of the Yard's great lanterns: a stone foot, an iron post, a glass
-    house under a tiled hat. 1.14 tall at k 1."""
-    x, y, z = at
-    p = lambda prof, n=6, smooth=False: s.lathe([(r * k, h * k) for r, h in prof], n, at, smooth)
-    s.use(stone(1)).box((x, y, z + 0.02 * k), (0.40 * k, 0.34 * k, 0.09 * k), 0.012)
-    s.use(stone(0)).box((x, y, z + 0.10 * k), (0.28 * k, 0.24 * k, 0.09 * k), 0.012)
-    s.use(iron())
-    p([(0.060, 0.14), (0.042, 0.19), (0.040, 0.42), (0.060, 0.46), (0.12, 0.485), (0.15, 0.50), (0.15, 0.525)], 16, True)
-    s.use(trim())
-    p([(0.044, 0.30), (0.058, 0.315), (0.044, 0.33)], 16, True)
-    s.use(flame(lit, power=2.2))
-    p([(0.118, 0.525), (0.150, 0.84)])
-    s.use(iron())
-    for i in range(6):
-        a = i * TAU / 6
-        c, q = math.cos(a), math.sin(a)
-        s.tube([(x + 0.126 * k * c, y + 0.126 * k * q, z + 0.52 * k), (x + 0.158 * k * c, y + 0.158 * k * q, z + 0.85 * k)], 0.011 * k, 6)
-    s.use(tile(0))
-    p([(0.16, 0.84), (0.235, 0.845), (0.225, 0.87), (0.12, 0.96), (0.03, 1.03)])
-    s.use(trim())
-    p([(0.022, 1.02), (0.038, 1.055), (0.022, 1.09), (0.003, 1.12)], 12, True)
 
 
 def paper_lanterns(s, a, b, sag, many, r, lit):

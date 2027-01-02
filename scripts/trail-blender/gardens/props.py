@@ -12,7 +12,8 @@ from nature import hedge, leafy, leaves
 from . import palette as P
 from . import yard
 from .inkpurr import inkpurr
-from .masonry import (flame, lantern_post, paper_lanterns, stone, stone_lantern, swept_roof, trim, wood)
+from .masonry import (flame, paper_lanterns, stone, stone_lantern, swept_roof, trim, wood)
+from .yard_lantern import yard_lantern
 
 
 # ---- the quay's houses
@@ -207,7 +208,7 @@ def lantern_line(lit, seed):
 
 def yard_post(lit, seed):
     s = Shape("yardPost", seed)
-    lantern_post(s, (0, 0, 0), 1.0, lit)
+    yard_lantern(s, (0, 0, 0), 1.0, lit)
     return s.mesh()
 
 
