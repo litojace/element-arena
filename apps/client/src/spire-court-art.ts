@@ -17,6 +17,7 @@
  * courts' camera and sun (arena-courts.ts), and every block's stone fills
  * its solid footprint exactly (stoneBase, BLOCK_H).
  */
+import { violetNight } from "./courts/violet-yard";
 import { RULES, type Rect } from "@arena/shared";
 import {
   SPIRE_RING,
@@ -4349,9 +4350,7 @@ export function paintLagoonSummitGrade(c: Ctx) {
  */
 export function paintLanternSummitGrade(c: Ctx) {
   c.save();
-  c.globalCompositeOperation = "multiply";
-  c.fillStyle = "#d8d0f4";
-  c.fillRect(0, 0, W, H);
+  violetNight(c);
   c.globalCompositeOperation = "source-over";
   const v = c.createRadialGradient(
     W / 2,

@@ -152,10 +152,10 @@ describe("spireZoneTheme", () => {
     paintLagoonSummitGrade(recordingContext(log));
     expect(fingerprint(log)).toBe("45089:a485dcb");
   });
-  it("zone 3's painting is exactly what it was (recipe recorded before zone 4)", () => {
+  it("zone 3's painting is exactly what it was (recipe recorded with its violet summit)", () => {
     const log = paintZone(3, [21, 22, 25, 29]);
     paintLanternSummitGrade(recordingContext(log));
-    expect(fingerprint(log)).toBe("40964:a6c31d31");
+    expect(fingerprint(log)).toBe("54419:a0185e77");
   });
   it("zone 4's painting is exactly what it was (recipe recorded before zone 5)", () => {
     const log = paintZone(4, [31, 32, 35, 39]);
