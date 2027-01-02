@@ -155,16 +155,13 @@ test("the lesson waits for the pictures on its own buttons", async ({
   const page = await context.newPage();
   const { basic, skills } = CHARACTERS[TRAINING_FIGHTER],
     own = [basic, ...skills].map(({ id }) => `/tile-${id}.webp`);
-  // None is here as PLAY is pressed (the early download failed), and the
-  // match's own request takes as long as the test likes.
-  let playing = false,
-    come = () => {};
+  // None is here as the training opens: they take as long as the test likes.
+  let come = () => {};
   const allowed = new Promise<void>((resolve) => (come = resolve));
   await page.route(
     // (The picture itself, not the dev server's module of its address.)
     (url) => own.some((tile) => url.href.endsWith(tile)),
     async (route) => {
-      if (!playing) return route.abort();
       await allowed;
       await route.continue();
     },
@@ -184,15 +181,21 @@ test("the lesson waits for the pictures on its own buttons", async ({
         ),
       own,
     );
-  await newPlayer(page);
-  playing = true;
-  const held = async () => (await lesson(page))?.held;
+  // (The loading curtain stays up meanwhile, and so does this.)
+  const opened = newPlayer(page);
+  // (Nobody answers while the page itself is on its way.)
+  const held = () =>
+    lesson(page).then(
+      (now) => now?.held,
+      () => undefined,
+    );
   await expect.poll(held, { timeout: 60_000 }).toBe(true);
   // Longer than all else takes to load: still waiting, for these alone.
   await page.waitForTimeout(8_000);
   expect(await held()).toBe(true);
   expect(await here()).toEqual([]);
   come();
+  await opened;
   await startTraining(page);
   expect(await here()).toEqual(own);
   await context.close();

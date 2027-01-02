@@ -164,8 +164,13 @@ hazards). Of the 18, Glacelle's Frost Bloom teaches dodging best:
 |     | the curtain burns                           | runs                | The wall of fire stops every shot!                                | Tường lửa chặn hết đạn băng luôn!                      |
 | 6   | `dash`: Frost Bloom under you, 0.3 s left   | stops               | The ice is about to freeze you! Slide along the arrow, then dash! | Băng sắp đóng cứng bạn rồi! Kéo theo mũi tên rồi lướt! |
 |     | the joystick is held that way               | stops               | Keep holding! Now tap Dash!                                       | Giữ nguyên nha! Giờ chạm Lướt!                         |
-| 7   | `ultimate`: the meter is filled for you     | stops               | Your ultimate is full! Tap for a chestnut storm!                  | Tuyệt chiêu đầy rồi! Chạm để gọi bão hạt dẻ!           |
-| 8   | `finish`: nothing lit                       | runs                | Your turn! Use everything you know!                               | Tới lượt bạn! Xài hết chiêu vừa học nha!               |
+| 7   | `heal`: one hit, then the green orb         | stops               | Ouch! Run to the green orb!                                       | Ui, mất máu rồi! Chạy tới ngọc xanh!                   |
+|     | it is taken                                 | runs                | 25% health back! In 1v1 only ONE orb comes: be first!             | Hồi 25% máu! 1v1 chỉ có MỘT ngọc, ai nhanh thì được!   |
+| 8   | `charge`: the gold orb at the other spot    | runs                | Gold charges your ultimate! Go grab it!                           | Ngọc vàng nạp tuyệt chiêu! Lấy luôn đi!                |
+| 9   | `ultimate`: the gold orb has filled it      | stops               | Your ultimate is full! Tap for a chestnut storm!                  | Tuyệt chiêu đầy rồi! Chạm để gọi bão hạt dẻ!           |
+| 10  | `finish`: nothing lit                       | runs                | Your turn! Use everything you know!                               | Tới lượt bạn! Xài hết chiêu vừa học nha!               |
+|     | 2.8 s later                                 | runs                | The first orb comes at 8 s, then one every 18 s.                  | Ngọc đầu tiên ra ở giây 8, rồi cứ 18 giây một ngọc.    |
+|     | 6.6 s: then back to "Your turn!"            | runs                | Green, then gold. Up, then down. Get there first!                 | Xanh rồi vàng, lúc trên lúc dưới: canh chỗ mà giành!   |
 
 Coals come before the Mortar because that is her combo: toast, then chestnut.
 On keys and controllers the line names the player's own key ("Press E!").
@@ -189,8 +194,24 @@ How to play has it.
   With the joystick at rest the game's dash goes where the fighter faces, so
   a dash with no way out held is told once more; the next one is carried out
   the way shown. On keys the line names the key to hold (D for the right, two keys for a slant) and the dash's.
+- **The two orbs are the match's own** (owner, 1 Jan 2027: teach health and
+  energy too; `orb-steps.ts`): at the court's own spots, taken by the match's
+  own rule, with its heal and charge. Only when and where they come is the
+  lesson's. One throw of Glacelle's takes the player to 60% of their health,
+  nothing else in the training takes any before `finish`. The ultimate's meter
+  stands one gold orb short of full, so the orb fills it and its step follows.
+  An orb waits as long as it takes: it never fades, Glacelle neither takes it
+  nor shoots, and she keeps clear of the walk. The green one comes at the
+  first spot a duel uses, the gold one at the other, or whichever is in sight.
+  The step's marks fade where an orb lies under them.
+- **One orb at a time in a duel** is said in so many words (the owner: a 1v1
+  has just one). In `finish` the orbs come by the real rule, the first at
+  `RULES.orbFirstPvp`, so the line is seen to be true. Every number in the
+  lines is read from `RULES`. How to play says the same, and what 2v2 and
+  free-for-all do.
 - **Nobody loses.** The player's health has a floor; Glacelle can't be beaten
-  before `finish`, and has her own script, not a bot level.
+  before `finish`, where she starts with full health again, and has her own
+  script, not a bot level.
 - **Nobody is stuck.** After a few seconds without the press the line's second
   hint comes. A Bloom that catches the player anyway comes again, three at
   most, then the lesson goes on. `move` waits for the player's first walk
@@ -233,7 +254,11 @@ A controller on a phone lights the same touch buttons and names its own.
 ### After it
 
 - Done: Pyranda celebrates, the reward, and **PICK YOUR FIGHTER** opens the
-  Fighters screen. Skipped: the same screen, without the reward. Until then
+  Fighters screen, for this one visit as a first choice
+  (`RosterData.firstPick`): the heading says CHOOSE YOUR FIGHTER, Pyranda comes
+  first, and the gold button, live from the start, follows the card tapped
+  ("PLAY AS VOLTKIT"). One press keeps the fighter and goes to the Lobby; the ×
+  keeps Pyranda. Skipped: the same screen, without the reward. Until then
   Fighters can be looked at, and the Lobby shows Pyranda without the arrows.
 - The first real match is gentler and one round long until the first win
   (below).

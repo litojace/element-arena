@@ -5,6 +5,7 @@ import {
   RULES,
   TRAINING_STEPS,
 } from "../../packages/shared/src/index";
+import { LessonOrb } from "../../apps/server/src/training/orb-steps";
 import type { TrainingArena } from "../../apps/server/src/training/training-arena";
 import {
   newcomer,
@@ -101,6 +102,53 @@ describe("the green orb", () => {
     send({ dx: 1 });
     run(1);
     expect(room.stopped).toBe(false);
+  });
+});
+
+describe("where the orbs come", () => {
+  /** The spots chosen for a player who stands at `me`, the second at `then`. */
+  const chosen = (me: { x: number; y: number }, then = me) => {
+    const orb = new LessonOrb(),
+      free = () => false;
+    orb.choose(SPOTS, me, free);
+    const first = orb.put("heal", 0);
+    orb.take(1);
+    orb.choose(SPOTS, then, free);
+    return [first.y, orb.put("energy", 2).y];
+  };
+  const [top, bottom] = SPOTS.map(({ y }) => y);
+  it("the green one as in a duel, the gold one at the other spot", () => {
+    expect(chosen({ x: 950, y: 430 }, SPOTS[0])).toEqual([top, bottom]);
+  });
+  it("never where a phone's joystick or buttons lie", () => {
+    // Where the dash often ends: the lower spot is down by the left thumb.
+    expect(chosen({ x: 1060, y: 440 })).toEqual([top, top]);
+    expect(chosen({ x: 560, y: 440 })).toEqual([top, top]);
+  });
+  it("in sight where it can be, and never under the player", () => {
+    expect(chosen({ x: 900, y: 640 })[0]).toBe(bottom);
+    expect(chosen(SPOTS[0])[0]).toBe(bottom);
+  });
+  it("Glacelle's name is clear of the arrow when time stops for it", () => {
+    const { room } = trainingRoom(at("heal")),
+      [me, rival] = room.players;
+    Object.assign(me, { x: 1120, y: 430 });
+    Object.assign(rival, { x: 930, y: 450 });
+    while (!room.stopped) room.tick();
+    const [orb] = room.orbs,
+      name = { x: rival.x - me.x, y: rival.y - 75 - me.y },
+      way = { x: orb.x - me.x, y: orb.y - me.y };
+    const off =
+      Math.abs(name.x * way.y - name.y * way.x) / Math.hypot(way.x, way.y);
+    expect(off).toBeGreaterThan(40);
+  });
+  it("Glacelle stands beside the walk, not above it under the line", () => {
+    const { room, me, rival, run } = toTheOrb();
+    Object.assign(me, place(SPOTS[1]));
+    run(60);
+    expect(rival.y).toBeGreaterThan(me.y - 40);
+    expect(Math.abs(rival.x - me.x)).toBeGreaterThan(100);
+    expect(stepOf(room)).toBe("heal");
   });
 });
 

@@ -27,6 +27,8 @@ const LIGHT = 42;
 const IN_SIGHT = 270;
 /** An orb this near would be taken as it comes. */
 const STOOD_ON = 90;
+/** Down here the joystick and the buttons cover a phone's picture. */
+const THUMBS = { across: 200, down: 0 };
 /** What the orb did, and its line, are read this long. */
 const HEALED_FOR = 3;
 /** Shots that miss: after this long the hit lands all the same. */
@@ -47,6 +49,15 @@ const HURTING_SHARD: Ability = {
 };
 
 export type OrbKind = NonNullable<Orb["kind"]>;
+
+/** How badly a spot would do for a player at `me`. */
+function trouble(spot: Vec, me: Vec) {
+  const dx = Math.abs(spot.x - me.x),
+    dy = spot.y - me.y;
+  if (Math.hypot(dx, dy) < STOOD_ON) return 20;
+  if (dx > THUMBS.across && dy > THUMBS.down) return 10;
+  return Math.abs(dy) > IN_SIGHT ? 5 : 0;
+}
 
 /** The orb of a step: where it is, and when it came and went. */
 export class LessonOrb {
@@ -89,19 +100,18 @@ export class LessonOrb {
     const { place, kind } = this;
     return place && kind && { x: place.x, y: place.y, r: LIGHT, orb: kind };
   }
-  /** Of a court's spots the first, as in a duel, then the other one; where
-   *  that is out of sight the nearest (but never under the player). */
-  choose(spots: readonly Vec[], me: Vec) {
-    const far = (s: Vec) => Math.hypot(s.x - me.x, s.y - me.y),
-      near = [...spots].sort((a, b) => far(a) - far(b)),
-      { last } = this;
-    const wanted = last
-      ? near.find((s) => Math.hypot(s.x - last.x, s.y - last.y) > 1)
-      : spots[0];
-    const fits =
-      wanted &&
-      (Math.abs(wanted.y - me.y) <= IN_SIGHT || far(near[0]) < STOOD_ON);
-    const { x, y } = fits ? wanted : near[0];
+  /** Of a court's spots the easiest to see and walk to (`trouble`); the gold
+   *  orb takes the other one than the green where both will do. */
+  choose(spots: readonly Vec[], me: Vec, blocked: (spot: Vec) => boolean) {
+    const again = (s: Vec) =>
+      !!this.last && Math.hypot(s.x - this.last.x, s.y - this.last.y) < 1;
+    const { x, y } = [...spots]
+      .map((spot) => ({
+        ...spot,
+        cost:
+          trouble(spot, me) + (blocked(spot) ? 2 : 0) + (again(spot) ? 1 : 0),
+      }))
+      .sort((a, b) => a.cost - b.cost)[0];
     this.place = { x, y };
   }
 }

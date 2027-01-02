@@ -26,6 +26,8 @@ import { resetWayOut } from "./way-out";
 
 /** A hold is told again this often until the server has it (ms). */
 const RETELL_MS = 500;
+/** The bar looks for an orb under it this often while the player walks (ms). */
+const LOOK_MS = 250;
 /** One training on the screen. */
 interface Running extends Progress {
   room: string;
@@ -34,6 +36,8 @@ interface Running extends Progress {
   /** The light to walk to. */
   light: SpotLight;
   toldAt: number;
+  /** When the bar last looked for an orb under it. */
+  lookedAt: number;
 }
 let now: Running | undefined;
 
@@ -88,6 +92,7 @@ function open(room: string) {
     rivalHp: Infinity,
     hitAt: performance.now(),
     toldAt: -Infinity,
+    lookedAt: -Infinity,
   };
   document.body.classList.add("in-training");
   window.addEventListener("resize", resized);
@@ -131,12 +136,17 @@ function draw() {
   else runPicture();
   now.light.show(scene, state.training.spot);
   now.bar.show(state.training.step, !holding("loading"), usingPad);
-  now.bar.makeWayFor(state.training.spot?.orb ? lightBox() : []);
   if (padAsksToSkip()) void skip();
   // Behind the question, and while it loads, there is nothing to press.
   const covered = holding("loading") || holding("ask");
   const next = covered ? undefined : sceneOf(now, stopped);
   const key = next ? next.key : "";
+  // (A still picture is looked at once: the page is measured for it.)
+  const at = performance.now();
+  if (key !== now.key || (!stopped && at - now.lookedAt > LOOK_MS)) {
+    now.lookedAt = at;
+    now.bar.makeWayFor(state.training.spot?.orb ? lightBox() : []);
+  }
   if (key === now.key) return;
   // The second line joins the first: the wait goes on.
   if (!next?.hinted) now.since = performance.now();

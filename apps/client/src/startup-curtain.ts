@@ -16,6 +16,7 @@ import { wornSkin } from "./fighter-selection";
 import { stillCosmeticsReady } from "./art/still-cosmetics";
 import { pictureReady } from "./art/picture-ready";
 import { t, type MessageKey } from "./i18n";
+import { betweenMatches } from "./app/between-matches";
 import { firstBattleBar, goesOn } from "./curtain/first-battle-bar";
 import type { FirstBattleStage } from "./training/first-battle";
 
@@ -222,9 +223,13 @@ export function startStartupCurtain(
     releaseStartupCurtain(now);
     // The game is up: fetch the skill tiles, a few at a time as it idles, and
     // in a quiet moment choose the next start's painting, so it is here before
-    // that curtain needs it.
+    // that curtain needs it. (Never during a match: a new player's first one
+    // follows this curtain.)
     setTimeout(fetchSkillTiles, TILES_AFTER_MS);
-    setTimeout(() => prepareNextArt(art?.id), NEXT_ART_AFTER_MS);
+    setTimeout(async () => {
+      await betweenMatches();
+      prepareNextArt(art?.id);
+    }, NEXT_ART_AFTER_MS);
   };
   /** The first battle is this far: the bar goes on, and keeps going. */
   const firstBattleStep = (arena: number) => {

@@ -35,6 +35,8 @@ export const TRAINING_START: Vec = { x: 1020, y: 450 };
 const RIVAL_START: Vec = { x: 150, y: 450 };
 /** How far off an orb of the player's she keeps: her name stays off it. */
 const RIVAL_CLEAR = 210;
+/** Her name and health, above her feet, and the room they want. */
+const RIVAL_NAME = { up: 75, clear: 75 };
 /** Between the two orbs, this far to the side of the walk. */
 const RIVAL_ASIDE = 145;
 /** In the last fight she keeps to this band below the player: higher up her
@@ -318,10 +320,8 @@ export class Lesson {
   }
   /** Where the next orb will be; one the player can walk straight to. */
   placeOrb() {
-    const { arena, me } = this,
-      spots = arena.orbSpots(),
-      open = spots.filter((spot) => arena.lineClear(me, spot));
-    this.orb.choose(open.length ? open : spots, me);
+    const { arena, me } = this;
+    this.orb.choose(arena.orbSpots(), me, (s) => !arena.lineClear(me, s));
   }
   putOrb(kind: OrbKind) {
     if (!this.orb.place) this.placeOrb();
@@ -417,6 +417,7 @@ export class Lesson {
       return { ...input, ...this.aside(place ?? me) };
     if (place && Math.hypot(place.x - rival.x, place.y - rival.y) < RIVAL_CLEAR)
       return { ...input, ...this.backFrom(place) };
+    if (place && this.nameOnTheWay(place)) return { ...input, dy: 1 };
     if (place) return input;
     const away = Math.hypot(me.x - rival.x, me.y - rival.y);
     if (away > RIVAL_GAP) return { ...input, ...this.toward(me) };
@@ -424,11 +425,27 @@ export class Lesson {
     if (away < RIVAL_CLOSE) return { ...input, ...this.backFrom(me) };
     return input;
   }
-  /** Out of the way from one orb's place to the other's. */
+  /** Her name would lie under the arrow from the player to `place`. */
+  private nameOnTheWay(place: Vec) {
+    const { me, rival } = this,
+      name = { x: rival.x - me.x, y: rival.y - RIVAL_NAME.up - me.y },
+      way = { x: place.x - me.x, y: place.y - me.y },
+      far = way.x ** 2 + way.y ** 2 || 1,
+      along = Math.min(1, Math.max(0, (name.x * way.x + name.y * way.y) / far));
+    return (
+      Math.hypot(name.x - way.x * along, name.y - way.y * along) <
+      RIVAL_NAME.clear
+    );
+  }
+  /** Out of the way from one orb's place to the other's, and never above the
+   *  player, where the line is. */
   private aside(walk: Vec) {
-    const { rival } = this,
+    const { me, rival } = this,
       side = rival.x < walk.x - RIVAL_ASIDE ? -1 : 1,
-      to = { x: walk.x + side * RIVAL_ASIDE, y: RULES.height / 2 };
+      to = {
+        x: walk.x + side * RIVAL_ASIDE,
+        y: Math.max(RULES.height / 2, me.y),
+      };
     return Math.hypot(to.x - rival.x, to.y - rival.y) > 12
       ? this.toward(to)
       : {};
