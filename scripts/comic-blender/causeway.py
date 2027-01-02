@@ -96,8 +96,9 @@ def stand_idol(at, level):
     kit.stand(idol(), (x, y + IDOL_DEEP / 2 * k, level - 0.02), k, index=THING)
 
 
-def build_causeway(camera, place):
-    paving(place)
+def build_causeway(camera, place, underfoot=paving):
+    """`underfoot`: lays what the cast stands on."""
+    underfoot(place)
     stand_idol(place.idol, LEVEL)
     columns(camera, place.columns, LEVEL)
     still_water.lay(camera, (FAR - 0.4 if not place.gaps else 4.6, 60.0), LEVEL, lambda x, y: 1.0, lines=ripples(place), body=BODY, name="idol-water", waves=0.22, most=0.66)

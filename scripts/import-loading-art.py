@@ -32,7 +32,7 @@ NAME = re.compile(r"^([a-z0-9-]+)\.(png|jpe?g|webp)$", re.I)
 def scene_ids() -> list[str]:
     source = SCENES.read_text(encoding="utf-8")
     block = source.split("export const LOADING_SCENES", 1)[1].split("\n];", 1)[0]
-    return re.findall(r'^    id: "([a-z0-9-]+)"', block, re.M)
+    return re.findall(r'^ +(?:\{ )?id: "([a-z0-9-]+)"', block, re.M)
 
 
 def webp(img: Image.Image) -> bytes:
