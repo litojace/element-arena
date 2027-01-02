@@ -137,12 +137,24 @@ describe("choosing a language", () => {
   it("switches now, keeps it and tells open screens", async () => {
     search = "?lang=en";
     const m = await load();
-    await m.setLocale("ja");
+    expect(await m.setLocale("ja")).toBe(true);
     expect(m.locale()).toBe("ja");
     expect(root.lang).toBe("ja");
     expect(store.get("ea-locale")).toBe("ja");
     expect(events).toEqual(["ea-locale-change"]);
     expect(m.t("settings.title")).toBe("設定");
+  });
+
+  it("changes and keeps nothing when a picked language can't load", async () => {
+    vi.doMock("../../apps/client/src/i18n/locales/vi", () => {
+      throw new Error("offline");
+    });
+    const m = await load();
+    expect(await m.setLocale("vi")).toBe(false);
+    expect(m.locale()).toBe("ko");
+    expect(store.has("ea-locale")).toBe(false);
+    expect(events).toEqual([]);
+    vi.doUnmock("../../apps/client/src/i18n/locales/vi");
   });
 
   it("plays in English this visit when a language's script can't load", async () => {

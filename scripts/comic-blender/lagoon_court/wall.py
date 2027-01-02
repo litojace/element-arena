@@ -1,33 +1,41 @@
-"""The low wall round the court: blocks, a coping, and the waves set into it,
-some of them long gone."""
-import trailkit  # noqa: F401
-import kit
-from kinds import THING
-from kit import hue
-from shallows.stonework import ruin
-
-from ruins import wall
-
+"""The low wall round Crabalot's court, as he built it: patted up out of wet
+sand, battlements on it, and a tower out of the bucket now and then."""
+from . import kingdom
 from .views import PANEL
 
-FOOT = PANEL.away_at(598)          # how far away it stands
-HIGH, COPING = 0.30, 0.085
-# One wave, its foot a unit wide.
-WAVE = ((0.0, 0.0), (0.22, 0.10), (0.38, 0.32), (0.50, 0.68), (0.68, 0.94), (0.90, 0.98), (1.04, 0.80), (1.03, 0.58), (0.92, 0.46),
-        (0.90, 0.62), (0.80, 0.70), (0.70, 0.60), (0.68, 0.38), (0.78, 0.16), (1.0, 0.0))
-GONE = ((8, 11), (31, 32), (52, 55), (68, 68))  # by number, from the left
+from raid_lagoon import castle, molded
+from built import Built
+
+FOOT = PANEL.away_at(598)                  # how far away its foot is
+WIDE, HIGH = 60, 42                        # px, as its plans are
+MERLON, GAP, TOOTH = 40, 27, 17
+# Across the picture, how wide, how high, how many battlements (px).
+TOWERS = ((150, 96, 88, 8), (905, 120, 104, 9), (1330, 84, 74, 7), (2330, 84, 74, 7), (2810, 120, 104, 9), (3480, 96, 88, 8))
+
+
+def stands():
+    """Each tower's middle and front, in px."""
+    for unit, wide, high, teeth in TOWERS:
+        yield kingdom.px(*PANEL.spot(unit, FOOT - 0.04)), wide, high, teeth
 
 
 def build():
-    x0, x1 = PANEL.spot(-450, FOOT)[0], PANEL.spot(4050, FOOT)[0]
-    s = kit.Shape("court-wall")
-    wall(s, x0, x1, FOOT + 0.16, -0.06, 1, HIGH + 0.06, 0.30, 1.25, (ruin(0), ruin(1)))
-    wall(s, x0, x1, FOOT + 0.15, HIGH, 1, COPING, 0.40, 1.6, (ruin(0),))
-    s.use(hue("#2f8f92", second="#4aa9a4", mottle=0.15, worn=0.35, vary=0))
-    size, apart = 0.185, 0.262
-    for i in range(int((x1 - x0) / apart)):
-        if any(a <= i <= b for a, b in GONE) or s.rnd.random() < 0.05:
-            continue
-        x = x0 + i * apart
-        s.slab([(x + u * size * 1.15, 0.058 + v * size) for u, v in WAVE][::-1], FOOT + 0.004, FOOT + 0.05)
-    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+    (x0, front), (x1, _) = (kingdom.px(*PANEL.spot(u, FOOT)) for u in (-450, 4050))
+    middle = front - WIDE / 2 * 0.65
+    molded.bank("court-wall", (x0, middle), (x1, middle), WIDE, HIGH, 11, bricked=True)
+    towers = tuple(stands())
+    for k, ((x, y), wide, high, teeth) in enumerate(towers):
+        castle.tower(f"court-tower-{k}", x, y, wide, high, teeth, 40 + k)
+    for k in range(int((x1 - x0) / (MERLON + GAP))):
+        x = x0 + k * (MERLON + GAP) + MERLON / 2
+        if all(abs(x - at[0]) > wide / 2 + MERLON / 2 + 2 for at, wide, *_ in towers):
+            molded.tooth(f"court-merlon-{k}", x, front - 11, 0, MERLON, 17, HIGH - 1, HIGH + TOOTH, 300 + k)
+    s = Built("court-shells")
+    for (x, y), wide, high, _ in towers:
+        castle.window(s, x, y, high * 0.34, wide * 0.19, high * 0.27)
+    for k in range(int((x1 - x0) / 134)):
+        x = x0 + 67 + k * 134
+        if all(abs(x - at[0]) > wide / 2 + 9 for at, wide, *_ in towers):
+            castle.shell(s, x, front + 1, 11, 15 + 3 * (k % 2), castle.SHELLS[k % 3])
+    s.done().visible_shadow = False  # pressed into the wall, they throw none
+    kingdom.at_sundown("court-", kingdom.SHADED)
