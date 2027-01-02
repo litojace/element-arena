@@ -59,6 +59,7 @@ jobs:
       - name: Both phones
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" && mkdir -p "$ANDROID_AVD_HOME"
           sdkmanager --list > images.txt 2>/dev/null || true
           grep -oE 'system-images;android-[0-9.]+;google_apis[a-z0-9_]*;x86_64' images.txt | sort -uV | tail -12
           OLD='system-images;android-35;google_apis;x86_64'
@@ -68,7 +69,7 @@ jobs:
             echo "::group::$image"
             (yes || true) | sdkmanager --install emulator platform-tools "$image" | tail -1
             echo no | avdmanager create avd --force -n test --package "$image" --device pixel_6 >/dev/null
-            printf 'hw.cpu.ncore=4\nhw.ramSize=4096M\n' >> "$HOME/.android/avd/test.avd/config.ini"
+            printf 'hw.cpu.ncore=4\nhw.ramSize=4096M\n' >> "$ANDROID_AVD_HOME/test.avd/config.ini"
             timeout 1500 node scripts/android/strip-probe.mjs before/*.apk after/app.apk || echo "the probe ended with $?"
             adb emu kill || true
             sleep 15
