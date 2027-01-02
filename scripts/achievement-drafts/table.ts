@@ -64,8 +64,11 @@ function table() {
   for (const [id, words] of Object.entries(SECTIONS)) {
     const cards = ACHIEVEMENTS.filter((c) => c.section === id);
     const medals = cards.reduce((sum, c) => sum + c.steps.length, 0);
+    const coins = cards
+      .flatMap((c) => c.steps)
+      .reduce((a, x) => a + x.coins, 0);
     out.push(
-      `### ${words.en} (${cards.length} cards, ${medals} medals)`,
+      `### ${words.en} (${cards.length} cards, ${medals} medals, ${n(coins)} coins)`,
       "",
       "| Card | Goal | Difficulty | Today | New title | New coins |",
       "| --- | --- | --- | --- | --- | ---: |",
@@ -97,6 +100,14 @@ function table() {
     ...ACHIEVEMENT_SECTION_GIFTS.map(
       (g) =>
         `| ${SECTIONS[g.section].en} | ${TIER[g.tier]} | ${g.titles?.join(", ")} | ${g.items?.map((i) => GIFT_ITEMS[i].en).join(", ")} |`,
+    ),
+    "",
+    "### Each new title, its tier and what it asks",
+    "",
+    "| Title | Tier | Given for |",
+    "| --- | --- | --- |",
+    ...ACHIEVEMENT_TITLES.map(
+      (t) => `| ${t.name} | ${TIER[t.tier]} | ${t.goal} |`,
     ),
     "",
     "### The new titles in six languages",
