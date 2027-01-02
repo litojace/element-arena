@@ -91,9 +91,15 @@ export function storyRoom<TBase extends ArenaClass>(Base: TBase) {
       const { start, allyIds } = this.story;
       return id === start.playerId || allyIds.includes(id);
     }
-    /** A foe's hit on the player's side; the court's own (no owner) is whole. */
+    /**
+     * A foe's hit on the player's side. The court's own (no owner) and
+     * overtime's drain, which ends a round for everybody alike, are whole.
+     */
     protected override hitShare(target: Fighter, owner: string) {
-      return owner && !this.ours(owner) && (this.ours(target.id) || target.body)
+      return owner &&
+        !this.draining &&
+        !this.ours(owner) &&
+        (this.ours(target.id) || target.body)
         ? this.story.start.plan.foeDamage
         : 1;
     }

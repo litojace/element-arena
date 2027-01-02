@@ -341,6 +341,8 @@ export class Arena {
   winnerTeam: Team | null = null;
   roundWinnerTeam: Team | null = null;
   overtime = false;
+  /** Inside overtime's drain: the clock's, though a foe is credited with it. */
+  protected draining = false;
   /** Crown Hill: seconds each side has held the circle this round. */
   crown: number[] = [];
   /** Orb Rush: gems on the court, gems banked per side, next spawn time. */
@@ -4567,8 +4569,11 @@ export class Arena {
       this.nextDrain = this.time + DRAIN_INTERVAL;
       for (const p of this.players) {
         if (p.hp <= 0 || p.out) continue;
-        if (this.overtime)
+        if (this.overtime) {
+          this.draining = true;
           this.damage(p, 12 * DRAIN_INTERVAL, this.enemiesOf(p)[0]?.id ?? "");
+          this.draining = false;
+        }
         // Outside the ring everyone loses health, and nobody's credited.
         if (
           ring !== null &&

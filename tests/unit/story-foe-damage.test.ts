@@ -235,6 +235,19 @@ describe("what stays whole", () => {
     );
   });
 
+  it("is overtime's drain: it ends a round for both alike", () => {
+    whole(
+      both({}, (arena, me, foe) => {
+        arena.overtime = true;
+        Object.assign(me, { x: 700, y: 450, hp: 100 });
+        Object.assign(foe, { x: 900, y: 450, hp: 100 });
+        for (let i = 0; i < 90; i++) arena.tick();
+        expect(me.hp).toBeCloseTo(foe.hp);
+        return 100 - me.hp;
+      }),
+    );
+  });
+
   it("is every hit outside the story", () => {
     const duel = new Arena("D");
     const raid = createRaidArena("R", "grumblecrag");
