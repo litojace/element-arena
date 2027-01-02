@@ -104,7 +104,7 @@ function bursts(
         high = fx.reduced ? 0 : 40 * Math.sin(Math.PI * Math.min(1, k / 0.6));
       yuzuWedge(
         // Those behind the fighters there stay behind them.
-        fx.stand(ground),
+        fx.stand(ground, { x: px, up: high }),
         px,
         ground - high,
         15,

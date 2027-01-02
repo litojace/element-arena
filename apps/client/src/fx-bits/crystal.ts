@@ -1,5 +1,6 @@
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
+import type { Aloft } from "../battle/cover-order";
 import { TAU, hash, type G } from "../fx-kits";
 import type { CrystalTones } from "../ultimate-fx/crystal";
 import type { Pt } from "../ultimate-fx/solids";
@@ -103,7 +104,7 @@ export function spike(
  * spot it lands on, so one that lands behind a fighter passes behind it.
  */
 export function chips(
-  layer: (footY: number) => G,
+  layer: (footY: number, aloft: Aloft) => G,
   at: Pt,
   under: number,
   count: number,
@@ -135,10 +136,11 @@ export function chips(
             ? 4 * Math.sin((Math.PI * (t - lands)) / hop)
             : 0,
       spun = (4 + 9 * own) * Math.min(t, lands + hop) * (i % 2 ? 1 : -1);
-    const foot = at.y + under + Math.sin(way) * far * 0.5;
+    const x = at.x + Math.cos(way) * far,
+      foot = at.y + under + Math.sin(way) * far * 0.5;
     shard(
-      layer(at.y + under + Math.sin(way) * power * 0.5),
-      { x: at.x + Math.cos(way) * far, y: foot - z },
+      layer(at.y + under + Math.sin(way) * power * 0.5, { x, up: z }),
+      { x, y: foot - z },
       way + spun,
       size * (0.7 + 0.6 * own),
       size * 0.36,

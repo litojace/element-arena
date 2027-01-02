@@ -37,9 +37,10 @@ export interface ScenePiece extends PictureTiming {
   across?: number;
   /**
    * Clouds drift, birds glide across, a near tuft sways, crystals' light
-   * rises and falls, firelight dips and burns up again (story-scenery.css).
+   * rises and falls, firelight dips and burns up again, or flickers as the
+   * flames drawn over it do (story-scenery.css).
    */
-  motion?: "drift" | "glide" | "sway" | "breathe" | "burn";
+  motion?: "drift" | "glide" | "sway" | "breathe" | "burn" | "flicker";
   /** The picture is a tile of rain that falls over the whole layer. */
   falls?: RainFall;
   /** The picture holds the splashes rain makes where it lands. */
