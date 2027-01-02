@@ -22,9 +22,6 @@ const MB = 1024 * 1024;
  * What the champions' parts take at once, at most, bytes: more only if all
  * are as small as their panels draw them, or one champion alone is more.
  * `painting`: with the stills painted so far, while some are still to come.
- * (The fewer parts stay whole between two pages, the more are painted again:
- * with room for 64 MB and not what the stills leave, the finale's evening
- * took 177 s to make behind its reader, not 124, the CPU slowed 4×.)
  * `least`: whatever the stills take, and once all are painted.
  */
 const ROOM = { painting: 140 * MB, least: 64 * MB };
