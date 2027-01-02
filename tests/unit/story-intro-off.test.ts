@@ -11,6 +11,7 @@ const app = vi.hoisted(() => ({
 }));
 vi.mock("../../apps/client/src/app/app-state", () => ({
   accountsUI: { account: { id: "one" }, api: app.api },
+  onStateChange: () => () => undefined,
 }));
 import { refreshFinishedChapters } from "../../apps/client/src/app/story-finished-wiring";
 import {
