@@ -221,6 +221,11 @@ for (const screen of SCREENS)
         await expect(row).toHaveAttribute("aria-pressed", String(id === "ko"));
         expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       }
+      // The × fills the masthead's corner: no strip is left beside it.
+      const panel = (await dialog.boundingBox())!;
+      const close = (await dialog.locator("#close-dialog").boundingBox())!;
+      expect(close.x + close.width).toBeCloseTo(panel.x + panel.width, 0);
+      expect(close.y).toBeCloseTo(panel.y, 0);
       await expectMarksWhole(page, `language-list-${screen}`);
       await snap(page, info, `language-list-${screen}`);
       // Chinese, Japanese and Korean are drawn in the phone's own fonts: no
