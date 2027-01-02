@@ -10,6 +10,7 @@
  * in, faded, as soon as it is, and all of them start again on a fresh audio
  * context (audio.ts `rebuild`), which `keep` looks after while any is wanted.
  */
+import { glide } from "./glide";
 import { SOUND_FILES, type BedId } from "./sound-files";
 
 /** One bed of a scene, and how loud. */
@@ -35,16 +36,6 @@ const LATE_RISE = 1.2;
 interface Voice {
   source: AudioBufferSourceNode;
   gain: GainNode;
-}
-
-/**
- * Move `param` to `to`, there (95%) in `seconds`, from wherever it is: a
- * curve that starts at the value of the moment, so a change that comes
- * before the last one ended never jumps.
- */
-function glide(param: AudioParam, to: number, now: number, seconds: number) {
-  param.cancelScheduledValues(now);
-  param.setTargetAtTime(to, now, Math.max(0.01, seconds / 3));
 }
 
 export class SoundBeds implements BedPlayer {
