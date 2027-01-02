@@ -2369,6 +2369,7 @@ export class AccountUI {
       }
     };
     return {
+      account: accountId ?? "guest",
       data: () => ({
         economy: this.economy ?? null,
         progress: this.raidProgress,

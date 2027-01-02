@@ -106,8 +106,13 @@ const paths = {
   swap: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
   // A shop awning over a counter.
   shop: '<path d="M3 9 5 4h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8M10 20v-5h4v5"/>',
-  // A shopping cart: the Shop's cart (fitting-room-view.ts).
+  // A shopping cart: the Shop's cart (screens/cart/cart-view.ts).
   cart: '<path d="M2.5 4h2.6l2.3 10.6a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.1"/><circle cx="9.5" cy="19.6" r="1.4"/><circle cx="17.5" cy="19.6" r="1.4"/>',
+  /** The same cart with a plus (put it in) and with a check (it is in). */
+  "cart-add":
+    '<path d="M2.5 4h2.6l2.3 10.6a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.4 9"/><path d="M13.6 2.6v8.4M9.4 6.8h8.4"/><circle cx="9.5" cy="19.6" r="1.4"/><circle cx="17.5" cy="19.6" r="1.4"/>',
+  "cart-in":
+    '<path d="M2.5 4h2.6l2.3 10.6a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.4 9"/><path d="m9.4 6.9 3.3 3.3 6-7"/><circle cx="9.5" cy="19.6" r="1.4"/><circle cx="17.5" cy="19.6" r="1.4"/>',
   // The coin: drawn in its own colours, not the button's, so it reads the
   // same everywhere (owner, 4 Dec 2026: "P1"). See COIN_ART above.
   coin: COIN_ART,

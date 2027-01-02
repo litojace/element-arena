@@ -7,15 +7,22 @@ import type { FitView } from "./fitting-room-view";
 /** Where the player was, to put back as it was. */
 export type CoinsFrom = Pick<
   FitView,
-  "mode" | "section" | "cart" | "selected" | "petSpecies" | "petSkin"
+  | "mode"
+  | "section"
+  | "cart"
+  | "cartPick"
+  | "selected"
+  | "petSpecies"
+  | "petSkin"
 > & { scroll: number };
 
 export function visitCoins(view: FitView, scroll: number) {
-  const { mode, section, cart, selected, petSpecies, petSkin } = view;
+  const { mode, section, cart, cartPick, selected, petSpecies, petSkin } = view;
   view.coinsFrom = {
     mode,
     section,
     cart,
+    cartPick,
     selected,
     petSpecies,
     petSkin,

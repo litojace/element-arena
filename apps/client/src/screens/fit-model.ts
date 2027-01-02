@@ -16,6 +16,7 @@ import {
   MYTHIC_TRIAL_WINS,
   SHOP_BUNDLES,
   BUNDLE_BY_ID,
+  isSkinBundle,
   itemListPrice,
   shopPrice,
   type Collection,
@@ -123,6 +124,10 @@ export interface FitView extends PetsView {
   collection: Collection;
   /** The Shop shows the cart in place of its catalogue. */
   cart?: boolean;
+  /** The cart's line chosen: on the stage, and what the bar's Buy buys. */
+  cartPick?: string;
+  /** What was just taken out of the cart, and where it stood: Undo. */
+  cartUndo?: { id: string; at: number };
   /**
    * Its own Shop | Wardrobe tabs down the left side: where no Lobby rail
    * stands beside it, over the Plaza (fit-places.ts).
@@ -149,6 +154,8 @@ export interface FitData extends NewMarks {
   petsAt?: number;
   petsLoading?: boolean;
   petsProblem?: string;
+  /** What is in the cart, newest first: ids (cart/cart-store.ts). */
+  cart?: readonly string[];
   /** Low graphics: a still fighter instead of the live rig. */
   low?: boolean;
   /** Today's picks seen already (the NEW tag on Today goes). */
@@ -547,6 +554,20 @@ export function rarityOf(id: string, stars = 0): RarityName {
   const shop = CHAMPION_SKIN_BY_ID[id]?.rarity ?? LOOK_ITEM_BY_ID[id]?.rarity;
   return RARITY_OF[shop ?? cosmeticTier(id, stars)] ?? "common";
 }
+/** Rarest first: what a Shop leads with. */
+export const RARITY_RANK: Record<RarityName, number> = {
+  mythical: 0,
+  mythic: 0,
+  legendary: 1,
+  epic: 2,
+  rare: 3,
+  common: 4,
+};
+/** A set is as rare as its rarest piece (Look sets were all "epic"). */
+export const setRarity = (id: string) =>
+  BUNDLE_BY_ID[id].items
+    .map((i) => rarityOf(i))
+    .reduce((a, b) => (RARITY_RANK[b] < RARITY_RANK[a] ? b : a));
 export const starsOf = (id: string, d: FitData) =>
   frameStars(id, bossClears(d.progress));
 export function pictureOf(
@@ -573,4 +594,25 @@ export function pictureOf(
     skin ? stageOf(id, { ...view, stage: undefined }, d) : 1,
     starsOf(id, d),
   );
+}
+
+/** What a set holds, in a few words. */
+export function setNote(id: string) {
+  const set = BUNDLE_BY_ID[id];
+  return isSkinBundle(id)
+    ? t("fighters.set.skins", { n: set.items.length })
+    : t("fighters.set.pieces", { n: set.items.length });
+}
+/**
+ * The pieces a set's row and confirmation show: a Look set's five pieces;
+ * a skin set's skin for the fighter you're looking at (the other seventeen
+ * are the same design), so a row never draws eighteen fighters.
+ */
+export function setPreview(id: string, champion: CharacterId) {
+  const set = BUNDLE_BY_ID[id];
+  if (!isSkinBundle(id)) return set.items;
+  const mine = set.items.find(
+    (i) => CHAMPION_SKIN_BY_ID[i]?.champion === champion,
+  );
+  return mine ? [mine] : set.items.slice(0, 1);
 }

@@ -389,14 +389,14 @@
   @container (max-width: 200px) {
     :root[data-ui="poster"]
       .fit-room:not([data-fit-mode="wardrobe"])
-      .ui-panel-foot:not([data-cart])
+      .ui-panel-foot:not([data-cart-bar])
       .fit-foot-text
       > .ui-rarity {
       display: none;
     }
     :root[data-ui="poster"]
       .fit-room:not([data-fit-mode="wardrobe"])
-      .ui-panel-foot:not([data-cart])
+      .ui-panel-foot:not([data-cart-bar])
       .fit-foot-text
       .ui-h {
       display: -webkit-box;
@@ -413,7 +413,7 @@
   @container (max-width: 140px) {
     :root[data-ui="poster"]
       .fit-room:not([data-fit-mode="wardrobe"])
-      .ui-panel-foot:not([data-cart])
+      .ui-panel-foot:not([data-cart-bar])
       .fit-foot-art {
       display: none;
     }
