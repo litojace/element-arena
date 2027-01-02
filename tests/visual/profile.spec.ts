@@ -421,7 +421,7 @@ for (const size of SIZES)
           };
         });
       const places: Record<string, unknown> = {};
-      for (const t of ["overview", "matches", "avatar", "titles", "trophies"]) {
+      for (const t of ["overview", "matches", "avatar", "trophies"]) {
         await tab(t);
         places[t] = await cardPlace();
       }
@@ -433,9 +433,11 @@ for (const size of SIZES)
         ).toBeLessThanOrEqual(1);
       for (const [t, p] of Object.entries(places))
         expect(p, `the card on the ${t} tab`).toEqual(first);
-      // Mastery takes the whole panel, without the card.
-      await tab("mastery");
-      await expect(card).toHaveCount(0);
+      // Titles and Mastery take the whole panel, without the card.
+      for (const t of ["titles", "mastery"]) {
+        await tab(t);
+        await expect(card).toHaveCount(0);
+      }
       // Every tab fits its column, nothing cut off or spilling.
       for (const t of ["overview", "matches", "titles", "mastery"]) {
         await tab(t);

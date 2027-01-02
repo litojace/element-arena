@@ -1,89 +1,89 @@
-# The Titles page, 2.0: two directions (phase 1)
+# The Titles page (2.0)
 
-The Profile's TITLES tab, redrawn so the 209 titles of 2.0 stay easy to wear,
-enjoy and chase. This is a proposal: nothing here is in the game. The drafts
-run in the real Profile panel (`scripts/title-page-drafts/`); the pictures are
-in [titles-page-2-0/](titles-page-2-0/).
+The Profile's TITLES tab: some 200 titles, easy to wear, enjoy and chase. Built
+from direction A, which the owner approved on 2 Jan 2027. The drafts of both
+directions are in this file's git history (`scripts/title-page-drafts/`).
 
-**Recommended: direction A, and Titles stays in the Profile.**
+## What is on it
 
-## Direction A: kinds, list, and your fighter wearing it
+- **The kinds, on the left:** Mine, Almost there, All, Own design, then by
+  place: Arena, Raid, Spire, Story, Plaza and pond, Champions, Friends, Level
+  and collection, Events, Secret. Each says how many you own of how many.
+- **The list, in the middle:** the highest tier first, under tier headings.
+  Inside a tier: what is new, what is yours, then the nearest to being won.
+  Every title is written exactly as it is worn, its icon at both ends. There
+  is no title badge.
+- **The chosen title, on the right,** worn by your own fighter in a fight, in
+  the Lobby and in the Plaza. A phone has room for one of the three: tapping
+  the picture shows the next. Under it: its tier, what wins it, how far you
+  are, one button.
 
-| Left                                                                                                                                                                                    | Middle                                             | Right                                                                                                                                            |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Mine, Nearly there, All, Own badge, then by place: Arena, Raid, Spire, Story, Plaza and pond, Champions, Friends, Level and collection, Seasons and events, Secret. Owned/total on each | The titles, highest tier first, with tier headings | The chosen title over your own fighter in a fight, its badge, one sentence, how far you are, the badge before your name in the Lobby, one button |
+What it does:
 
-- **Wear another title:** one tap on it, one on WEAR. The page opens on Mine,
-  with what is new first, because changing title is what people come for.
-- **What next:** one tap on Nearly there: the twelve closest to being won.
-  That replaces a sort control.
-- **Enjoy it:** a tap on the fight picture opens it large in a fight, in the
-  Plaza and in the Lobby.
-- **Badges are always shown**, before every title. A Legendary or Mythical
-  says "Own badge" with a star, also before it is owned, and has its own
-  filter. A secret's badge is a closed box.
-- Not owned: dimmed, with a progress line and a button to the place it is won.
-  A story title not yet won says only that it waits in Story mode.
-- Secret: "???", a hint and no button. Limited and over: last, under a heading
-  that says so, with a kind sentence and no button. Those you don't own don't
-  count in the totals, so every kind can be finished.
-- New: the game's NEW mark. No gift is claimed here.
-- A new player sees the three easiest titles instead of an empty list.
+- **Wearing a title takes two taps:** the title, then WEAR. The tab opens on
+  Mine with the title you wear chosen.
+- **Almost there** lists the twelve nearest to being won.
+- **Not owned:** dimmed, with its progress and a button to the screen where it
+  is won (raids, Spire, Ranks, levels), where one screen is that place.
+- **A medal's gift** already won says so; it is claimed in Achievements, never
+  here.
+- **Limited, no longer given out:** last, under a heading of their own, with a
+  kind sentence and no button. They count in the totals only for who has them,
+  so every kind can be finished.
+- **Secret:** the ones you found, then "???" and a hint.
+- **A new player** sees three first titles to win, never an empty list.
 
-## Direction B: a wall of badges
+## Where things are
 
-Big badges, the chosen title in a bar below, and a page to try it on. Prettier
-at a glance on an iPad. On a phone the bar leaves under two rows in sight, the
-letters' own looks are hidden until a tap, and all Epic titles share one badge,
-so the tiles look alike.
+| File (`apps/client/src/`)          | Its job                                                    |
+| ---------------------------------- | ---------------------------------------------------------- |
+| `screens/titles/titles-model.ts`   | Every title, its kind, the groups, what is chosen (no DOM) |
+| `screens/titles/title-goals.ts`    | What wins each title and how far you are, from shared data |
+| `screens/titles/titles-tab.ts`     | The markup                                                 |
+| `screens/titles/titles-control.ts` | Taps and keys                                              |
+| `screens/titles/titles-window.ts`  | Which rows are drawn                                       |
+| `screens/titles/title-fit.ts`      | How wide a title is, so CSS can shrink a long one to fit   |
+| `themes/poster/titles.css`         | The look                                                   |
+| `i18n/areas/titles/`               | The words, in six languages                                |
 
-## Beside Achievements
+A new title needs nothing here: its row in `packages/shared/src/title-tier.ts`
+and the data that grants it (an achievement, a raid reward, a rank) give its
+kind and its goal. `tests/unit/titles-model.test.ts` fails on a title with no
+goal line in one of the six languages.
 
-Titles stays in the Profile, with what else you wear. Achievements is where
-you claim. A title won by a medal has SEE THE MEDAL, and the medal's card names
-its title and opens it here. Neither page lists the other's things.
+The counts come from `GET /api/achievements`. A server without it leaves the
+progress out; the rest of the page works.
 
-## Measured
+## Kept light
 
-`list-cost.spec.ts`, 220 rows, 667×375, CPU slowed six times, middle of two
-rounds, in the cloud container (not a real phone):
+Every row is in the page from the start, in blocks of three with a known
+height, and a block draws nothing until the list is near it
+(`titles-window.ts`). The rest are drawn one at a time while the list is at
+rest. During a fling one block is drawn a frame, and those it has passed are
+bare rows for a moment.
 
-|                                     | Opens in | Scroll through all in 2 s    |
-| ----------------------------------- | -------- | ---------------------------- |
-| Every row drawn at once             | 843 ms   | 53 fps, longest frame 517 ms |
-| In sight first, scrolled at once    | 153 ms   | 25 fps, longest frame 183 ms |
-| In sight first, after a few seconds | 158 ms   | 61 fps, longest frame 33 ms  |
+Long titles are sized with `cqw`, and the size container is the block, never
+the whole list: with the list as the container, drawing one row restyled every
+row (about 75 ms a block instead of 10).
 
-A first version drew and removed rows one by one and ran at 6 fps: each
-insertion restyles the whole page. Rows now go in by twenties, the rest while
-the list is at rest, and stay.
+Measured by `scripts/titles-page/` (667×375, CPU slowed six times, middle of
+five rounds, in the cloud container, not a real phone):
 
-`checks.spec.ts` is clean in Vietnamese, Spanish and English at 667×375:
-contrast, room round stacked words, 44 px taps, no cut word, no title past its
-picture. Words on a picture stand in ink and are left out of its contrast
-measure, and it doesn't see the dimming of a title not owned.
+|                           | Result                      |
+| ------------------------- | --------------------------- |
+| Opening the tab           | 166 ms (first time 384 ms)  |
+| Listing every title       | 227 ms                      |
+| Fling right after that    | 51 fps, longest frame 83 ms |
+| Fling once settled        | 47 fps, longest frame 83 ms |
+| The same page, not moving | 51 fps, longest frame 67 ms |
+| Tapping a title           | 74 ms                       |
 
-## Design check
+The machine was noisy in that run: a quieter one gave 59 to 61 fps settled. The
+draft's first fling ran at 22 to 25 fps with a 250 ms frame.
 
-- Gold: WEAR only. Cream: the chosen kind, WORN. No red: nothing leaves here.
-- Color: tiers (`--r-*`) on headings, badges, letters and progress lines.
-- Taking a title off is underlined words beside WORN.
-- No ink box behind words that are only read, except the Lobby picture, which
-  is the Lobby's own name card.
-- Looked at: 667×375 (Vietnamese, Spanish), 852×393 with the island, iPad
-  1180×820, desktop 1440×900; at 3–4×: badges, crown, wings, laurels, the NEW
-  square and tag, check, star, expand mark, secret box, label ends.
+## Checks
 
-## Stand-ins
-
-- **Badges:** the Rankings drafts' badges by tier and place. The Achievements
-  session draws the real ones; only `badge.ts` changes.
-- 21 titles have their own letters (the Achievements branch); other Legendary
-  and Mythical ones wear their tier's look.
-- The player and the secrets' hints are made up.
-
-## Phase 2, once a direction is chosen
-
-Build it in the client with words in six languages, the real badges, the
-server's found secrets, and both links with Achievements. Check on a real weak
-phone.
+`tests/visual/titles-page.spec.ts`: the kinds at 667×375 (English, Vietnamese,
+Spanish; Chinese, Japanese and Korean for four kinds), 844×390, 852×393 with
+the island, iPad 1180×820 and desktop 1440×900; wearing, taking off, a refusal,
+NEW marks, the ways to win one, the three pictures, a new player.

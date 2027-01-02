@@ -269,7 +269,7 @@
   left: 0;
   bottom: 0;
   z-index: 2;
-  padding: 4px 7px;
+  padding: 4px 5px;
   color: var(--paper);
   text-shadow: var(--bare-word-halo);
   font: 700 var(--fs-micro) / 1.2 var(--font-body);
