@@ -28,6 +28,7 @@ const SHOWS_YOU = new Set([
   "bot-match",
   "practice",
   "story-stage",
+  "training",
   "ready",
   "instructions-ready",
   "party-ready",

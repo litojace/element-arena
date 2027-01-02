@@ -170,31 +170,32 @@ court's pictures as they were. Pictures too heavy? `quality.py` in the court's
 folder (`QUALITY = dict(floor=78, back=78)`) sets the WebP quality of those it
 names; look at them at 3x before and after.
 
-| File                | Its one job                                                        |
-| ------------------- | ------------------------------------------------------------------ |
-| `make.mts`          | layout, renders, painting, cutting, the hash, for any model        |
-| `models.ts`         | every model by its id, its layout, its parts and their sharpness   |
-| `layout.ts`         | a duel court's numbers and each part's window, read from the game  |
-| `raid-layout.ts`    | the same for a raid arena; its zones and its boss's places apart   |
-| `spire-layout.ts`   | the same for a Spire zone, and for each of its courts              |
-| `boss-places.ts`    | where a boss starts and rests, watched in the server's own room    |
-| `camera-room.ts`    | the screens to look at, what a raid's camera shows, the spare room |
-| `windows.ts`        | what every layout has: cover, hazards, the parts' windows          |
-| `grey.mts`, `grey/` | any model as plain grey solids                                     |
-| `inputs.ts`         | which scripts a model's pictures are made by, and their hash       |
-| `game_view.py`      | the game's camera and sun: `place(x, y, up)` takes the game's px   |
-| `sand.py`           | ground as one sheet; wind ripples, cracked clay                    |
-| `rock.py`           | banded stone: blocks, cliffs, arches                               |
-| `built.py`          | building in the game's px: boxes, rounds, rods, outlines           |
-| `fogsea.py`         | a sea of the story's soft clouds under a court that stands high up |
-| `light.py`          | how strong sun, sky and the painter's light are                    |
-| `render.py`         | one part of one court                                              |
-| `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
-| `cut.py`            | the painted parts into the game's pictures                         |
-| `sides.py`          | crisp strips beside a court, packed into its surround's picture    |
-| `sky_clouds.py`     | a court's clouds of fog (its `clouds.py`), for its `air.py`        |
-| `spill.ts`          | how far a court may ask its cover to reach, and today's most       |
-| `look/`             | the court in the real client: screenshots, textures, contrast      |
+| File                              | Its one job                                                                                                                |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `make.mts`                        | layout, renders, painting, cutting, the hash, for any model                                                                |
+| `models.ts`                       | every model by its id, its layout, its parts and their sharpness                                                           |
+| `layout.ts`                       | a duel court's numbers and each part's window, read from the game                                                          |
+| `raid-layout.ts`                  | the same for a raid arena; its zones and its boss's places apart                                                           |
+| `spire-layout.ts`                 | the same for a Spire zone, and for each of its courts                                                                      |
+| `boss-places.ts`                  | where a boss starts and rests, watched in the server's own room                                                            |
+| `camera-room.ts`                  | the screens to look at, what a raid's camera shows, the spare room                                                         |
+| `windows.ts`                      | what every layout has: cover, hazards, the parts' windows                                                                  |
+| `grey.mts`, `grey/`               | any model as plain grey solids                                                                                             |
+| `inputs.ts`                       | which scripts a model's pictures are made by, and their hash                                                               |
+| `game_view.py`                    | the game's camera and sun: `place(x, y, up)` takes the game's px                                                           |
+| `sand.py`                         | ground as one sheet; wind ripples, cracked clay                                                                            |
+| `rock.py`                         | banded stone: blocks, cliffs, arches                                                                                       |
+| `built.py`                        | building in the game's px: boxes, rounds, rods, outlines                                                                   |
+| `fogsea.py`                       | a sea of the story's soft clouds under a court that stands high up                                                         |
+| `light.py`                        | how strong sun, sky and the painter's light are                                                                            |
+| `render.py`                       | one part of one court                                                                                                      |
+| `paint_court.py`                  | the painter's light, haze, the warm pen, brush and paper                                                                   |
+| `cut.py`                          | the painted parts into the game's pictures                                                                                 |
+| `finds-layout.ts`, `finds_cut.py` | what lies on the lagoon's sand hills (`lagoon_finds/`): its rooms, and one picture with each thing's heaped sand and shade |
+| `sides.py`                        | crisp strips beside a court, packed into its surround's picture                                                            |
+| `sky_clouds.py`                   | a court's clouds of fog (its `clouds.py`), for its `air.py`                                                                |
+| `spill.ts`                        | how far a court may ask its cover to reach, and today's most                                                               |
+| `look/`                           | the court in the real client: screenshots, textures, contrast                                                              |
 
 A court's folder holds `court.py` (`LIGHT`, `lie(x, y, layout, dressed)` for
 the ground's height and color, `stand_round(layout, part)` for all that stands

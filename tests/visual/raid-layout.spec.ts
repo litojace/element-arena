@@ -150,26 +150,48 @@ async function wholeCourtZoom(page: Page) {
   });
 }
 
-/** The client's file the page asks an arena's reach of. */
-const ARENA_ART = `/@fs${fileURLToPath(new URL("../../apps/client/src/raid-arena-art.ts", import.meta.url))}`;
+/** The client's files the page asks an arena's reach and its strips of. */
+const clientFile = (path: string) =>
+  `/@fs${fileURLToPath(new URL(`../../apps/client/src/${path}`, import.meta.url))}`;
+const ARENA_ART = clientFile("raid-arena-art.ts");
+const CRISP = clientFile("courts/raid-crisp.ts");
 /**
- * The four bands round the court that cover a boss's world, "x,y,w,h" each:
- * an arena modeled in Blender reaches further up than one painted in code.
+ * What covers a boss's world, "x,y,w,h" each: the four bands round the court
+ * (an arena modeled in Blender reaches further up than one painted in code),
+ * and the crisp strips along its walls where it has them. None lies under the
+ * court.
  */
 async function bandsRound(page: Page, boss: RaidBossId): Promise<string[]> {
-  const { x, y, w, h } = await page.evaluate<Rect, [string, RaidBossId]>(
-      async ([file, boss]) => {
-        const art = await import(file);
-        return art.raidWorldRect(art.RAID_BOSS_ARENA[boss]);
+  const { world, strips } = await page.evaluate<
+      { world: Rect; strips: Rect[] },
+      [string, string, RaidBossId]
+    >(
+      async ([artFile, crispFile, boss]) => {
+        const art = await import(artFile);
+        const crisp = await import(crispFile);
+        const arena = art.RAID_BOSS_ARENA[boss];
+        return {
+          world: art.raidWorldRect(arena),
+          strips: crisp.CRISP_RAIDS.has(arena)
+            ? crisp.crispPieces().map((piece: { at: Rect }) => piece.at)
+            : [],
+        };
       },
-      [ARENA_ART, boss],
+      [ARENA_ART, CRISP, boss],
     ),
+    { x, y, w, h } = world,
     { width: W, height: H } = RULES;
+  for (const { x, y, w, h } of strips)
+    expect(
+      x + w <= 0 || x >= W || y + h <= 0 || y >= H,
+      `${boss}: the strip at ${x},${y} lies outside the court`,
+    ).toBe(true);
   return [
     [x, y, w, -y],
     [x, H, w, y + h - H],
     [x, 0, -x, H],
     [W, 0, x + w - W, H],
+    ...strips.map(({ x, y, w, h }) => [x, y, w, h]),
   ]
     .map((band) => band.join(","))
     .sort();

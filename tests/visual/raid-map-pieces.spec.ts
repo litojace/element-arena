@@ -122,7 +122,9 @@ const pieces = (page: Page) =>
     let lines = 0;
     for (const root of scene.children.list)
       if (
-        (root.name === "raid-map-floor" || root.name === "raid-map-top") &&
+        ["raid-map-bed", "raid-map-floor", "raid-map-top"].includes(
+          root.name,
+        ) &&
         root.visible
       )
         for (const c of root.list) {
@@ -145,6 +147,8 @@ const pieces = (page: Page) =>
     ).length;
     return { frames, at, lines, plainRings };
   });
+/** A piece each hill has its own of: any of the four. */
+const hill = (piece: string) => new RegExp(`^${piece}\\d+_\\d$`);
 const count = (frames: string[], name: string | RegExp) =>
   frames.filter((f) => (typeof name === "string" ? f === name : name.test(f)))
     .length;
@@ -205,11 +209,18 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
     "tidewyrm",
     "r.trait = undefined; r.islands.forEach((i) => (i.radius = 78));",
   );
-  // The atlas was drawn while the scene was created (CREATING = 4), not mid-fight.
+  // The atlas is drawn once the picture of what lies on the hills has come: the
+  // loading screen waits for it (lagoonReady; match-nothing-loads.spec.ts with
+  // MNL_BOSS=tidewyrm checks that no fight draws it). This page shows the
+  // battle without that wait.
   await drawAttacksAnew(page, "tidewyrm", false);
+  await expect
+    .poll(async () => (await atlases(page, "lagoon-atlas-")).length, {
+      timeout: 30_000,
+    })
+    .toBe(1);
   const built = await atlases(page, "lagoon-atlas-");
-  expect(built).toHaveLength(1);
-  expect(built[0]).toMatchObject({ key: "lagoon-atlas-78", builtWhile: 4 });
+  expect(built[0]).toMatchObject({ key: "lagoon-atlas-78" });
   // At most about 7 MB of GPU memory (older phones).
   expect(built[0].width * built[0].height * 4).toBeLessThan(7.5 * 2 ** 20);
   console.log("lagoon atlas", JSON.stringify(built));
@@ -234,18 +245,22 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
   let p = await settled(
     page,
     "mix",
-    (f) => count(f, `body${R}`) === 3 && count(f, `sunk${R}`) === 1,
+    (f) => count(f, hill("body")) === 3 && count(f, hill("sunk")) === 1,
   );
   report.mix = p.frames.length;
-  expect(count(p.frames, `body${R}`)).toBe(3);
+  expect(count(p.frames, hill("body"))).toBe(3);
   expect(count(p.frames, `base${R}`)).toBe(3);
-  expect(count(p.frames, `foamA${R}`)).toBe(3);
+  expect(count(p.frames, hill("shallows"))).toBe(3);
   expect(count(p.frames, `crack${R}_1_0`)).toBe(1);
   expect(count(p.frames, new RegExp(`^crack${R}_2_[01]$`))).toBe(2);
-  expect(count(p.frames, `soggy${R}`)).toBe(1);
-  expect(count(p.frames, `sunk${R}`)).toBe(1);
+  expect(count(p.frames, hill("soggy"))).toBe(1);
+  expect(count(p.frames, hill("sunk"))).toBe(1);
   // Every island's sand is centred on the server's island, at scale 1.
-  for (const a of p.at[`body${R}`]) expect(a.sx).toBeCloseTo(1 / 1.5, 3);
+  const hills = Object.entries(p.at).filter(([name]) =>
+    hill("body").test(name),
+  );
+  for (const a of hills.flatMap(([, at]) => at))
+    expect(a.sx).toBeCloseTo(1 / 1.5, 3);
   await shot(page, info, "tide-mix");
 
   // The sunk island comes back up first: wait until it has.
@@ -253,10 +268,11 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
   p = await settled(
     page,
     "dry",
-    (f) => count(f, `body${R}`) === 4 && count(f, /^crack|^sunk|^soggy/) === 0,
+    (f) =>
+      count(f, hill("body")) === 4 && count(f, /^crack|^sunk|^soggy/) === 0,
   );
   report.dry = p.frames.length;
-  expect(count(p.frames, `body${R}`)).toBe(4);
+  expect(count(p.frames, hill("body"))).toBe(4);
   expect(count(p.frames, /^crack|^sunk|^soggy/)).toBe(0);
   await shot(page, info, "tide-dry");
 
@@ -270,7 +286,7 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
   p = await pieces(page);
   report.crack2 = p.frames.length;
   expect(count(p.frames, new RegExp(`^crack${R}_\\d_1$`))).toBe(4);
-  expect(count(p.frames, `soggy${R}`)).toBe(4);
+  expect(count(p.frames, hill("soggy"))).toBe(4);
   await shot(page, info, "tide-crack2");
 
   // Going under: for a moment the sand and the sandbank show together, with spray.
@@ -283,23 +299,23 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
   );
   p = await pieces(page);
   report.sinking = p.frames.length;
-  expect(count(p.frames, `body${R}`)).toBe(4);
-  expect(count(p.frames, `sunk${R}`)).toBe(4);
+  expect(count(p.frames, hill("body"))).toBe(4);
+  expect(count(p.frames, hill("sunk"))).toBe(4);
   expect(count(p.frames, "ripple")).toBeGreaterThanOrEqual(8);
   await heldShot(page, info, "tide-sinking");
   await page.waitForTimeout(1000);
   p = await pieces(page);
   report.sunk = p.frames.length;
-  expect(count(p.frames, `sunk${R}`)).toBe(4);
-  expect(count(p.frames, `body${R}`)).toBe(0);
+  expect(count(p.frames, hill("sunk"))).toBe(4);
+  expect(count(p.frames, hill("body"))).toBe(0);
   await shot(page, info, "tide-sunk");
 
   // Coming back up next chapter.
   await showHeld(page, isl("[{}, {}, {}, {}]"), 350);
   p = await pieces(page);
   report.rising = p.frames.length;
-  expect(count(p.frames, `body${R}`)).toBe(4);
-  expect(count(p.frames, `sunk${R}`)).toBe(4);
+  expect(count(p.frames, hill("body"))).toBe(4);
+  expect(count(p.frames, hill("sunk"))).toBe(4);
   expect(count(p.frames, "ripple")).toBeGreaterThanOrEqual(8);
   await heldShot(page, info, "tide-rising");
   await page.waitForTimeout(1000);
@@ -312,8 +328,8 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
   await page.waitForTimeout(900);
   p = await pieces(page);
   report.gone = p.frames.length;
-  expect(count(p.frames, `gone${R}`)).toBe(2);
-  expect(count(p.frames, `body${R}`)).toBe(2);
+  expect(count(p.frames, hill("gone"))).toBe(2);
+  expect(count(p.frames, hill("body"))).toBe(2);
   await shot(page, info, "tide-gone");
 
   // The High Tide warning: the rim glows, a gold ring at R + 10 and an arrow on each dry island.
@@ -328,6 +344,8 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
   expect(count(p.frames, "rimGlow")).toBe(4);
   expect(count(p.frames, "rimLine")).toBe(4);
   expect(count(p.frames, "rimCorner")).toBe(4);
+  // A corner glows as the walls it joins do, or a square patch shows in it.
+  expect(count(p.frames, "rimCornerGlow")).toBe(4);
   expect(count(p.frames, `gold${R}`)).toBe(3);
   expect(count(p.frames, `goldGlow${R}`)).toBe(3);
   expect(count(p.frames, "chevron")).toBe(3);
@@ -347,8 +365,8 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
   );
   p = await pieces(page);
   report.flood = p.frames.length;
-  // (the flood piece three times over: a clearly visible tint)
-  expect(count(p.frames, "flood")).toBe(3);
+  // (the flood piece twice, the second at half: a clearly visible tint)
+  expect(count(p.frames, "flood")).toBe(2);
   expect(count(p.frames, "swell")).toBe(7);
   expect(count(p.frames, `surf${R}`)).toBe(4);
   expect(count(p.frames, "pipOn") + count(p.frames, "pipOff")).toBe(8);
@@ -368,7 +386,7 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
   );
   p = await pieces(page);
   report.spring = p.frames.length;
-  expect(count(p.frames, `body${other}`)).toBe(4);
+  expect(count(p.frames, new RegExp(`^body${other}_\\d$`))).toBe(4);
   expect(count(p.frames, new RegExp(`^crack${other}_\\d_1$`))).toBe(4);
   await shot(page, info, `tide-crack2-r${other}`);
   console.log("tidewyrm images per frame", JSON.stringify(report));

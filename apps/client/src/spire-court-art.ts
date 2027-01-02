@@ -17,6 +17,7 @@
  * courts' camera and sun (arena-courts.ts), and every block's stone fills
  * its solid footprint exactly (stoneBase, BLOCK_H).
  */
+import { paintMoonlitBeach } from "./courts/moonlit-beach";
 import { RULES, type Rect, type Vec } from "@arena/shared";
 import {
   SPIRE_RING,
@@ -4310,53 +4311,10 @@ export function paintSpireSummitGrade(c: Ctx) {
 // ──────────────────────── The summit (floor 20) ────────────────────────
 
 /**
- * Floor 20 keeps Tidelotl's lagoon court; painted over it once, a summit
- * grade of its own: a deep night sea (cool and dim, abyssal blue pressing
- * in from the edges) under a moon at the upper right, its light rippling
- * across the water. Warnings are drawn live on top, so they keep their
- * colours.
+ * Floor 20 keeps the crab king's beach; painted over it once, a moonlit night
+ * of its own (courts/moonlit-beach.ts).
  */
-export function paintLagoonSummitGrade(c: Ctx) {
-  c.save();
-  c.globalCompositeOperation = "multiply";
-  c.fillStyle = "#6a86b4";
-  c.fillRect(0, 0, W, H);
-  c.globalCompositeOperation = "source-over";
-  const v = c.createRadialGradient(
-    W / 2,
-    H / 2,
-    H * 0.32,
-    W / 2,
-    H / 2,
-    H * 1.02,
-  );
-  v.addColorStop(0, "rgba(2,12,34,0)");
-  v.addColorStop(1, "rgba(2,12,34,0.58)");
-  c.fillStyle = v;
-  c.fillRect(0, 0, W, H);
-  // Moonlight from the upper right, and its path rippling across the court.
-  c.globalCompositeOperation = "screen";
-  const m = c.createRadialGradient(W, 0, 40, W, 0, 950);
-  m.addColorStop(0, "rgba(160,205,255,0.26)");
-  m.addColorStop(1, "rgba(160,205,255,0)");
-  c.fillStyle = m;
-  c.fillRect(0, 0, W, H);
-  reseed(20801);
-  c.strokeStyle = "rgba(190,225,255,0.10)";
-  c.lineCap = "round";
-  for (let k = 0; k < 46; k++) {
-    // Along the diagonal from the moon toward the lower left.
-    const d = R(),
-      x = W - d * W * 0.9 + (R() - 0.5) * 260,
-      y = d * H * 0.9 + (R() - 0.5) * 120;
-    c.lineWidth = 2 + R() * 2;
-    c.beginPath();
-    c.moveTo(x, y);
-    c.lineTo(x + 26 + R() * 40, y + (R() - 0.5) * 3);
-    c.stroke();
-  }
-  c.restore();
-}
+export const paintLagoonSummitGrade = (c: Ctx) => paintMoonlitBeach(c);
 
 // ──────────────────────── The summit (floor 30) ────────────────────────
 
