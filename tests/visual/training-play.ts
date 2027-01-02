@@ -342,12 +342,25 @@ const STICK = "#mobile-controls .joystick";
 const STICK_FINGER = 2;
 /** The stick pushed a way of the lesson's and held there. */
 export async function pushStick(page: Page, hand: Hand, way: number) {
-  const stick = await middle(page, STICK),
-    { dx, dy } = wayMove(way);
-  await hand.down(stick, STICK_FINGER);
-  await hand.move({ x: stick.x + dx * 45, y: stick.y + dy * 45 }, STICK_FINGER);
+  const { from, to } = pushAt(await middle(page, STICK), way);
+  await hand.down(from, STICK_FINGER);
+  await hand.move(to, STICK_FINGER);
 }
+const pushAt = (from: Point, way: number) => {
+  const { dx, dy } = wayMove(way);
+  return { from, to: { x: from.x + dx * 45, y: from.y + dy * 45 } };
+};
 export const letStickGo = (hand: Hand) => hand.up(STICK_FINGER);
+/** The stick pushed and left at a thumb's own speed: nothing waits for the
+ *  page between (a slow frame would tame the flick). */
+export async function flickStick(page: Page, hand: Hand, way: number) {
+  const pushed = pushAt(await middle(page, STICK), way);
+  await Promise.all([
+    hand.down(pushed.from, STICK_FINGER),
+    hand.move(pushed.to, STICK_FINGER),
+    letStickGo(hand),
+  ]);
+}
 /** The way the lesson shows out of the ice. */
 export const wayShown = async (page: Page): Promise<WayOut> =>
   (await lesson(page))!.way;

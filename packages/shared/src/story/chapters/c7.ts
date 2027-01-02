@@ -50,7 +50,14 @@ export const CHAPTER_7: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "neon-rooftop" },
-      foes: [{ champion: "voltkit", level: "normal", encoreHealth: 0.75 }],
+      foes: [
+        {
+          champion: "voltkit",
+          level: "normal",
+          health: 0.6,
+          encoreHealth: 0.75,
+        },
+      ],
       rounds: 2,
       goals: [
         { kind: "clear" },
@@ -69,9 +76,21 @@ export const CHAPTER_7: StoryChapter = {
       kind: "ffa",
       place: { court: "conductor-ring" },
       foes: [
-        { champion: "voltkit", level: "normal", echo: true },
-        { champion: "coilemur", level: "normal", encore: "normal", echo: true },
-        { champion: "auralynx", level: "normal", encore: "normal", echo: true },
+        { champion: "voltkit", level: "normal", health: 0.6, echo: true },
+        {
+          champion: "coilemur",
+          level: "normal",
+          health: 0.6,
+          encore: "normal",
+          echo: true,
+        },
+        {
+          champion: "auralynx",
+          level: "normal",
+          health: 0.6,
+          encore: "normal",
+          echo: true,
+        },
       ],
       rounds: 2,
       rules: [
@@ -271,18 +290,21 @@ export const CHAPTER_7: StoryChapter = {
         {
           champion: "coilemur",
           level: "normal",
+          health: 0.6,
           encoreHealth: 0.7,
           echo: true,
         },
         {
           champion: "cindrake",
           level: "normal",
+          health: 0.6,
           encoreHealth: 0.7,
           echo: true,
         },
         {
           champion: "wombolder",
           level: "normal",
+          health: 0.6,
           encoreHealth: 0.7,
           echo: true,
         },

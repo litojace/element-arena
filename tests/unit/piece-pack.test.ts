@@ -49,7 +49,7 @@ describe("a modeled sheet's pieces", () => {
     expect(inside(sheet)).toBe(true);
   });
 
-  it("lays them in the painted zones' shelves where nothing fits under", () => {
+  it("lays them in shelves where nothing fits under", () => {
     const even = pieces([900, 300], [900, 290], [900, 280], [400, 270]);
     expect(tucked(even, 1)).toEqual(inShelves(even, 1));
   });

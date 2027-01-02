@@ -235,7 +235,6 @@
   "court-apron.spec.ts › phone camera shows painted world above the stands at 568×320": 96,
   "court-apron.spec.ts › phone camera shows painted world above the stands at 667×375": 138,
   "court-apron.spec.ts › phone camera shows painted world above the stands at 852×393": 108,
-  "court-paint-pixels.spec.ts › a picture worked out over frames draws only in its last step": 11.8,
   "court-paint-pixels.spec.ts › a raid's floor and world are the same to the bit as painted in one frame": 16.7,
   "court-paint-pixels.spec.ts › every court's pictures are the same to the bit as painted in one frame": 25.8,
   "court-paint-pixels.spec.ts › with the smallest budget on a slow CPU, each picture is still whole": 43.6,

@@ -12,7 +12,6 @@
 export { battleCurves } from "./battle-curves";
 export { groundKey } from "./results/stage/ground";
 export { ResultsStage } from "./results/stage/stage";
-export { generateGraphicsTexture } from "./graphics-bake";
 export { queueBossSkillSheet } from "./boss-skills/kit/sheets";
 export { queueFireSheets } from "./fire/fire-sheet";
 export { prepareFightFire } from "./fire/fight-fire";
@@ -46,7 +45,6 @@ export { setRaidMapLow } from "./raid-map-atlas";
 export { lagoonReady } from "./raid-tidewyrm-art";
 export { noteCloudDeckEvent, prewarmCloudDeck } from "./raid-somnara-art";
 export { isMirrorTurnImpact } from "./raid-prismatail-atrium";
-export { paintArenaFloor, scaledPainter } from "./arena-floor";
 export {
   drawChannel,
   drawProjectile,
@@ -136,7 +134,6 @@ export {
   release as releasePicture,
 } from "./court-paint/ground-textures";
 export {
-  isPaintedFloor,
   paintJobDensity,
   paintJobKey,
   worldEdge,

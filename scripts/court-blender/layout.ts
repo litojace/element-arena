@@ -7,7 +7,7 @@ import {
   COURT_APRON,
   COURT_BEYOND,
   STANDS,
-  MODELED_SURROUND_RECT,
+  SURROUND_RECT,
   SHARP_SIDED,
 } from "../../apps/client/src/court-frame";
 import { POND_LIFE } from "../../apps/client/src/courts/lily-marsh-afloat";
@@ -44,7 +44,7 @@ export function layoutOf(court: CourtId): ModelLayout {
     windows: {
       court: [left, right, top - (STANDS + COURT_BEYOND), bottom + COURT_APRON],
       dress: COURT,
-      around: windowOf(MODELED_SURROUND_RECT),
+      around: windowOf(SURROUND_RECT),
       ...coverWindows(cover),
       ...(comes !== undefined && {
         [`shade-${comes}`]: shadeWindows(cover)[`shade-${comes}`],

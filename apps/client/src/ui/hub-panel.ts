@@ -1,5 +1,6 @@
 import { scanRows } from "./scroll-rows";
 import { lowGraphics } from "../graphics-quality";
+import { pressOnLift } from "../input/press-on-lift";
 import { confirmModal, type ConfirmOptions } from "./components";
 import {
   enter,
@@ -462,6 +463,8 @@ export function askConfirm(
       if (t === scrim || t.closest("[data-ui-cancel]")) done(false);
       else if (t.closest("[data-ui-confirm-ok]")) done(true);
     });
+    // (Asked in a fight, the other thumb may hold the joystick, or just have left it.)
+    pressOnLift(scrim);
     document.addEventListener("keydown", onKey, true);
     host.append(scrim);
     // The backdrop fades in and the dialog pops up from just below.

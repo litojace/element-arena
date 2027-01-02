@@ -1,3 +1,4 @@
+import { bandFrontEnd, edgeOn } from "../../props/edge-on";
 import {
   dot,
   flat,
@@ -59,12 +60,14 @@ const jewel =
   dot(0, 0, 3.5, 3.5, "#3fd9e0") +
   dot(-1, -1.2, 1.2, 1.2, "#ffffff");
 /** The peak of the tiara, a scroll of gold on either side of its jewel. */
+/** In profile the tiara stands up off the brow, not along its slope. */
+const UPRIGHT = 6;
+const PEAK = "M-15 1Q-13 -6 -7 -5Q-5 -12 0 -15Q5 -12 7 -5Q13 -6 15 1Z";
 const peak =
-  path("M-15 1Q-13 -6 -7 -5Q-5 -12 0 -15Q5 -12 7 -5Q13 -6 15 1Z", GOLD.base) +
+  path(PEAK, GOLD.base) +
   line("M-10 -1Q-8 -3 -5 -1.6M10 -1Q8 -3 5 -1.6", GOLD.deep, 1.3);
 const tiara = (k: Kit, dir: RedesignView) => {
-  const { u, way } = PINNED[dir],
-    brow = dir === "left" ? -0.6 : 0;
+  const { u, way } = PINNED[dir];
   const over = (art: string, at: number, lean = 0) =>
     standingRound(dir, RING, [{ art, u: at }], lean);
   const pin = dot(0, 0, 3.6, 3.6, INK) + dot(0, 0, 2.4, 2.4, GOLD.light);
@@ -72,8 +75,19 @@ const tiara = (k: Kit, dir: RedesignView) => {
   const front =
     dir === "up"
       ? ""
-      : over(peak, brow) +
-        over(softGlow(k, { r: 13, color: "#a8fbff" }, jewel), brow);
+      : dir === "left"
+        ? edgeOn(
+            { ...bandFrontEnd(RING), turn: UPRIGHT },
+            {
+              shape: PEAK,
+              wall: GOLD.deep,
+              face: peak + softGlow(k, { r: 13, color: "#a8fbff" }, jewel),
+              deep: 1.8,
+              wide: 0.44,
+            },
+          )
+        : over(peak, 0) +
+          over(softGlow(k, { r: 13, color: "#a8fbff" }, jewel), 0);
   return plumes + headband(k, dir, RING, GOLD) + front + over(pin, u);
 };
 

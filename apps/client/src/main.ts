@@ -320,6 +320,7 @@ import {
   targetLock,
   typingIn,
 } from "./input/controls";
+import { pressOnLift } from "./input/press-on-lift";
 import {
   bindHub,
   giftNote,
@@ -1356,6 +1357,9 @@ bindHelp(helpDeps);
 document.addEventListener("fullscreenchange", syncDisplayCard);
 $("mobile-settings").onclick = showSettings;
 $("battle-menu").onclick = showSettings;
+// Settings and its way out of a match, under a thumb that just ran.
+pressOnLift($("battle-menu"));
+pressOnLift($("dialog"));
 /** Details attached to problem reports so admins can reproduce them. */
 function reportContext(): Record<string, string> {
   const me = state?.players.find((p) => p.id === myId);
