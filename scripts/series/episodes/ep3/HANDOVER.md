@@ -6,7 +6,7 @@ approved and locked). Episode 2 tries it first. The LEAD wakes this session.
 There is no joined cut of this version; `shots/pictures/whole-cut/episode-3.mp4`
 is an older one, before these mends.
 
-## Resting since 30 Dec 2026, 5:35 AM PT: read this first
+## As of 30 Dec 2026 (older: read "State on January 1, 2027" first)
 
 The LEAD asked this session to rest (usage) until it writes. Everything is
 pushed. What stands below this part is from 29 Dec: where the two differ, this
