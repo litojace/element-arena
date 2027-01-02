@@ -1,0 +1,681 @@
+{
+  "spire-zone-1": [
+    {
+      "above": 0,
+      "left": 0,
+      "right": 0
+    },
+    {
+      "above": 17,
+      "left": 8.5,
+      "right": 9
+    },
+    {
+      "above": 25,
+      "left": 8.5,
+      "right": 9
+    },
+    {
+      "above": 22,
+      "left": 12.5,
+      "right": 12.5
+    },
+    {
+      "above": 29.5,
+      "left": 12.5,
+      "right": 12.5
+    },
+    {
+      "above": 0,
+      "left": 3.5,
+      "right": 3.5
+    },
+    {
+      "above": 0,
+      "left": 3.5,
+      "right": 3.5
+    },
+    {
+      "above": 35,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 28,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 30.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 37.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 30.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 32.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 24.5,
+      "left": 11.5,
+      "right": 12
+    },
+    {
+      "above": 18,
+      "left": 11.5,
+      "right": 12
+    },
+    {
+      "above": 15,
+      "left": 11.5,
+      "right": 12
+    },
+    {
+      "above": 24.5,
+      "left": 12,
+      "right": 12
+    },
+    {
+      "above": 38,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 45,
+      "left": 14,
+      "right": 14
+    }
+  ],
+  "spire-zone-2": [
+    {
+      "above": 0,
+      "left": 0,
+      "right": 0
+    },
+    {
+      "above": 18.5,
+      "left": 8.5,
+      "right": 9
+    },
+    {
+      "above": 19.5,
+      "left": 8.5,
+      "right": 9
+    },
+    {
+      "above": 22,
+      "left": 12.5,
+      "right": 12.5
+    },
+    {
+      "above": 19.5,
+      "left": 12.5,
+      "right": 12.5
+    },
+    {
+      "above": 0,
+      "left": 3.5,
+      "right": 3.5
+    },
+    {
+      "above": 0,
+      "left": 3.5,
+      "right": 3.5
+    },
+    {
+      "above": 30,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 29,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 44,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 32.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 39.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 27.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 15,
+      "left": 12,
+      "right": 12
+    },
+    {
+      "above": 14,
+      "left": 12,
+      "right": 12
+    },
+    {
+      "above": 16.5,
+      "left": 11.5,
+      "right": 11.5
+    },
+    {
+      "above": 17.5,
+      "left": 11.5,
+      "right": 11.5
+    },
+    {
+      "above": 46,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 30,
+      "left": 14,
+      "right": 14
+    }
+  ],
+  "spire-zone-3": [
+    {
+      "above": 0,
+      "left": 0,
+      "right": 0
+    },
+    {
+      "above": 23,
+      "left": 8.5,
+      "right": 8.5
+    },
+    {
+      "above": 21,
+      "left": 8.5,
+      "right": 9
+    },
+    {
+      "above": 20.5,
+      "left": 12.5,
+      "right": 12.5
+    },
+    {
+      "above": 27.5,
+      "left": 12.5,
+      "right": 12.5
+    },
+    {
+      "above": 0,
+      "left": 3.5,
+      "right": 3.5
+    },
+    {
+      "above": 0,
+      "left": 3.5,
+      "right": 3.5
+    },
+    {
+      "above": 31,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 30,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 29,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 28,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 41,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 45,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 22,
+      "left": 11.5,
+      "right": 11.5
+    },
+    {
+      "above": 26,
+      "left": 11.5,
+      "right": 11.5
+    },
+    {
+      "above": 15.5,
+      "left": 11.5,
+      "right": 12
+    },
+    {
+      "above": 15,
+      "left": 11.5,
+      "right": 12
+    },
+    {
+      "above": 29.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 41.5,
+      "left": 14,
+      "right": 14
+    }
+  ],
+  "spire-zone-4": [
+    {
+      "above": 0,
+      "left": 0,
+      "right": 0
+    },
+    {
+      "above": 26,
+      "left": 9,
+      "right": 10.5
+    },
+    {
+      "above": 21,
+      "left": 9,
+      "right": 10.5
+    },
+    {
+      "above": 26,
+      "left": 14,
+      "right": 12.5
+    },
+    {
+      "above": 23.5,
+      "left": 12.5,
+      "right": 14
+    },
+    {
+      "above": 0,
+      "left": 8,
+      "right": 5.5
+    },
+    {
+      "above": 0,
+      "left": 8,
+      "right": 8
+    },
+    {
+      "above": 33,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 35.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 42,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 35.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 37.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 44.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 28.5,
+      "left": 11.5,
+      "right": 12
+    },
+    {
+      "above": 23,
+      "left": 11.5,
+      "right": 13.5
+    },
+    {
+      "above": 20,
+      "left": 12,
+      "right": 12
+    },
+    {
+      "above": 29,
+      "left": 12,
+      "right": 12
+    },
+    {
+      "above": 48,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 38,
+      "left": 14,
+      "right": 14
+    }
+  ],
+  "spire-zone-5": [
+    {
+      "above": 0,
+      "left": 0,
+      "right": 0
+    },
+    {
+      "above": 17,
+      "left": 8.5,
+      "right": 9
+    },
+    {
+      "above": 20,
+      "left": 8.5,
+      "right": 9
+    },
+    {
+      "above": 29,
+      "left": 12.5,
+      "right": 12.5
+    },
+    {
+      "above": 23,
+      "left": 12.5,
+      "right": 12.5
+    },
+    {
+      "above": 0,
+      "left": 3.5,
+      "right": 3.5
+    },
+    {
+      "above": 0,
+      "left": 3.5,
+      "right": 3.5
+    },
+    {
+      "above": 33,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 40,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 28.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 35.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 28.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 30.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 16,
+      "left": 11.5,
+      "right": 12
+    },
+    {
+      "above": 25.5,
+      "left": 12,
+      "right": 12
+    },
+    {
+      "above": 19.5,
+      "left": 12,
+      "right": 12
+    },
+    {
+      "above": 16.5,
+      "left": 11.5,
+      "right": 11.5
+    },
+    {
+      "above": 36,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 43,
+      "left": 14,
+      "right": 14
+    }
+  ],
+  "spire-zone-6": [
+    {
+      "above": 0,
+      "left": 0,
+      "right": 0
+    },
+    {
+      "above": 20,
+      "left": 8.5,
+      "right": 9
+    },
+    {
+      "above": 14.5,
+      "left": 8.5,
+      "right": 8.5
+    },
+    {
+      "above": 22,
+      "left": 12.5,
+      "right": 12.5
+    },
+    {
+      "above": 29.5,
+      "left": 12.5,
+      "right": 12.5
+    },
+    {
+      "above": 0,
+      "left": 3.5,
+      "right": 3.5
+    },
+    {
+      "above": 0,
+      "left": 3.5,
+      "right": 3.5
+    },
+    {
+      "above": 28,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 30.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 37.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 30.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 32.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 39.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 19,
+      "left": 11.5,
+      "right": 12
+    },
+    {
+      "above": 16.5,
+      "left": 11.5,
+      "right": 12
+    },
+    {
+      "above": 26,
+      "left": 12,
+      "right": 12
+    },
+    {
+      "above": 19.5,
+      "left": 11.5,
+      "right": 11.5
+    },
+    {
+      "above": 45,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 33.5,
+      "left": 14,
+      "right": 14
+    }
+  ],
+  "spire-zone-7": [
+    {
+      "above": 0,
+      "left": 0,
+      "right": 0
+    },
+    {
+      "above": 14.5,
+      "left": 8.5,
+      "right": 9
+    },
+    {
+      "above": 17,
+      "left": 9,
+      "right": 8.5
+    },
+    {
+      "above": 25.5,
+      "left": 12.5,
+      "right": 12.5
+    },
+    {
+      "above": 19.5,
+      "left": 12.5,
+      "right": 12.5
+    },
+    {
+      "above": 0,
+      "left": 3.5,
+      "right": 3.5
+    },
+    {
+      "above": 0,
+      "left": 3.5,
+      "right": 3.5
+    },
+    {
+      "above": 32.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 39.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 32.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 34.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 27.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 30,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 25.5,
+      "left": 11.5,
+      "right": 12
+    },
+    {
+      "above": 19.5,
+      "left": 11.5,
+      "right": 12
+    },
+    {
+      "above": 16.5,
+      "left": 11.5,
+      "right": 12
+    },
+    {
+      "above": 26.5,
+      "left": 11.5,
+      "right": 11.5
+    },
+    {
+      "above": 35.5,
+      "left": 14,
+      "right": 14
+    },
+    {
+      "above": 42.5,
+      "left": 14,
+      "right": 14
+    }
+  ]
+}

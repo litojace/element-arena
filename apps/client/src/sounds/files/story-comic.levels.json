@@ -41,21 +41,21 @@
     "recipePhone": -36.8,
     "recipeFull": -39.5
   },
-  "story-bubble-tok-1": {
-    "phone": -16,
-    "full": -17.5,
+  "story-bubble-pop-1": {
+    "phone": -12,
+    "full": -14.6,
     "recipePhone": -33.9,
     "recipeFull": -36.6
   },
-  "story-bubble-tok-2": {
-    "phone": -16.3,
-    "full": -17.7,
+  "story-bubble-pop-2": {
+    "phone": -12.1,
+    "full": -14.8,
     "recipePhone": -33.9,
     "recipeFull": -36.6
   },
-  "story-bubble-tok-3": {
-    "phone": -16.1,
-    "full": -17.8,
+  "story-bubble-pop-3": {
+    "phone": -13.5,
+    "full": -15.9,
     "recipePhone": -33.9,
     "recipeFull": -36.6
   }

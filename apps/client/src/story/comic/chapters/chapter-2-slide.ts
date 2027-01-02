@@ -51,7 +51,11 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 4400,
-        cues: [{ at: FREEZES_AT, cue: "iceCrack" }],
+        // It rushes in, and is caught at its loudest.
+        cues: [
+          { at: 0, cue: "wave", cutAfter: FREEZES_AT, fadeOut: 60 },
+          { at: FREEZES_AT, cue: "iceCrack" },
+        ],
         // Up along the slide.
         camera: {
           from: { x: 0, y: -4, zoom: 1.1 },

@@ -30,6 +30,15 @@ def copper(dark=False):
     return hue("#a05c38" if dark else "#dc8c52", second="#eda86e", rough=0.34, metal=0.45, mottle=0.12, worn=0.45, vary=0.02)
 
 
+def chrome():
+    """Steel kept bright: it takes the light around it."""
+    return hue("#c4cfdf", second="#dbe4ef", rough=0.24, metal=0.62, mottle=0.04, grain=30, bump=0.04, worn=0.10, vary=0)
+
+
+def copper_wire():
+    return hue("#e08a4c", second="#f2ab6c", rough=0.22, metal=0.55, mottle=0.06, bump=0.06, worn=0.15, vary=0)
+
+
 def porcelain():
     return hue("#ece8f2", second="#c8c6dc", rough=0.2, mottle=0.06, worn=0.05, vary=0)
 

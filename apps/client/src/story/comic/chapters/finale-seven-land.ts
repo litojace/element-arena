@@ -4,6 +4,7 @@
  * hall (docs/story/finale.md on claude/story-design, panel 13, with F6, F7
  * and F13 of docs/story/read-through/finale.md on claude/story-read-through).
  */
+import { splashAt } from "./chapter-2-waters";
 import { arrived } from "./arrived";
 import { CLOUD_COMES } from "../backdrops/roots";
 import type {
@@ -314,6 +315,8 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             },
           },
         ],
+        // (Behind who lands in it, so that it goes up round them.)
+        waters: [splashAt({ x: 36.5, bottom: 7, size: 0.5 }, lands(1), {})],
         puffs: [
           { of: "dust", x: 17, bottom: 8, size: 26, at: lands(0), ms: 1300 },
           { of: "dust", x: 89, bottom: 26, size: 16, at: lands(6), ms: 1000 },
