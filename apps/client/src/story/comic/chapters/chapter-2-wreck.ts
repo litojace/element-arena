@@ -376,6 +376,8 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             mood: "gentle",
             moods: [{ at: 2900, mood: "worried" }],
             turns: [{ at: 2900, facing: "right" }],
+            // Up at the riders on the crest.
+            gazes: [{ at: 3050, gaze: "up-right" }],
             spot: { x: 47, bottom: ROW.wreck, height: 32 },
           },
           {
@@ -383,6 +385,8 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             pose: "idle",
             facing: "left",
             turns: [{ at: 2300, facing: "right" }],
+            // Up at the riders on the crest.
+            gazes: [{ at: 2450, gaze: "up-right" }],
             moods: [{ at: 2300, mood: "worried" }],
             spot: { x: 64, bottom: ROW.wreck, height: 38 },
           },

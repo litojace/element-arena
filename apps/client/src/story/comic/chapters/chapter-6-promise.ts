@@ -87,6 +87,8 @@ export const CHAPTER_6_PROMISE: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
+              gaze: "up-left",
+              headLean: 14,
               spot: { x: 66, bottom: 13, height: 32 },
             },
           ],
