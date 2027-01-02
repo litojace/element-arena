@@ -288,6 +288,7 @@ export const astrabunPolished: Redesign = {
     arms,
     sleeve,
     sleeveless,
+    across,
     tailoredArms,
     nearEarInFront,
   }) {
@@ -318,7 +319,13 @@ export const astrabunPolished: Redesign = {
           marks: { up: backMark("constellation", stars(t), skin) },
         }),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.white, sleeve, sleeveless })),
+          raisedArms(k, dir, {
+            fur: t.fur,
+            pad: t.white,
+            sleeve,
+            sleeveless,
+            across,
+          })),
         tail: cotton(
           k,
           t,

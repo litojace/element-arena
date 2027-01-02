@@ -336,6 +336,7 @@ export const terradonPolished: Redesign = {
     arms,
     sleeve,
     sleeveless,
+    across,
   }) {
     const k = definitions(prefix),
       t = tonesOf(palette, skin),
@@ -369,6 +370,7 @@ export const terradonPolished: Redesign = {
             pad: t.belly,
             sleeve,
             sleeveless,
+            across,
             under: roundClaws(RAISED_NAILS, t.fur, "horn"),
           })),
         shoulder: side

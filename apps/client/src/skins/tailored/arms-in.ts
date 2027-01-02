@@ -7,7 +7,7 @@ import {
 import { RAISED_FROM } from "../../champion-redesign/plush/joints";
 import type { FoldedArms } from "./folded-arms";
 import type { Sewn } from "./armhole";
-import { raisedArm } from "./sleeve";
+import { ON_SHOULDER, raisedArm } from "./sleeve";
 import type { TailorView } from "./types";
 
 export type Arm = Pick<RestingArm, "spine" | "wrist">;
@@ -28,7 +28,7 @@ export interface PlacedArm {
  * profile, where the other doesn't show. The rig turns it and never raises it.
  */
 export function armsIn(
-  { armsDir: dir, arms, raisedLonger }: TailorView,
+  { armsDir: dir, arms, across, raisedLonger }: TailorView,
   poses: ArmRest | FoldedArms,
 ): { free?: PlacedArm; holding?: PlacedArm } {
   const { hold, holdSide }: Pick<ArmRest, "hold" | "holdSide"> =
@@ -39,7 +39,7 @@ export function armsIn(
         ? { size: 1, ...poses.raised }
         : {
             ...RAISED_FROM,
-            reach: 4,
+            reach: ON_SHOULDER,
             size: 1,
           };
   if (dir === "left" && holdSide)
@@ -63,7 +63,7 @@ export function armsIn(
       [100 + way * (front[0] - 100), front[1]],
       0,
       way,
-      reach,
+      across ? ON_SHOULDER : reach,
       size,
       raisedLonger,
     );
@@ -71,13 +71,13 @@ export function armsIn(
       part: "armR",
       name: "r",
       arm: hold ?? (isRaised ? raised(1) : armIn(poses, dir)),
-      sewn: sewnBeside(hold ? "rest" : arms),
+      sewn: sewnBeside(hold ? "rest" : arms, across),
     },
     left: PlacedArm = {
       part: "armL",
       name: "l",
       arm: isRaised ? raised(-1) : armIn(poses, dir, true),
-      sewn: sewnBeside(arms),
+      sewn: sewnBeside(arms, across),
     };
   // From behind, the paw that holds is on the other side of the picture.
   return dir === "up" || hold

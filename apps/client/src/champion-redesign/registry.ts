@@ -75,6 +75,9 @@ export interface RedesignContext {
    * costume that hides what tells the two apart (TailoredCostume.sidesAlike). */
   leftNear: boolean;
   arms: ArmPose;
+  /** Its arms lie across its own body, over what a paw holds: whole at the
+   *  shoulder, line and all, where one that reaches out grows from the torso. */
+  across: boolean;
   /** What the costume worn puts on the arms (skins/sleeves.ts). */
   sleeve: Sleeve | null;
   /** The cloth its bare arms come out of: a jersey's. Null on the bare body. */
