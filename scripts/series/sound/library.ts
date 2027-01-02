@@ -77,6 +77,8 @@ function placeIn(cue: LibraryCue, t: number) {
     starts + (steady + sinking - sinking ** 2 / (2 * sinks)) * speedOf(cue)
   );
 }
+/** Where in the theme it stops. */
+export const endsIn = (cue: LibraryCue) => placeIn(cue, cue.to - cue.from);
 const levelAt = ({ levels }: LibraryCue, second: number) =>
   levels.reduce((now, [from, db]) => (second >= from ? db : now), levels[0][1]);
 
