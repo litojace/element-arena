@@ -26,6 +26,8 @@ import {
   restOn,
   type Rest,
 } from "./battle/cover-order";
+import { bandOf, putBand, ShotBands, type Band } from "./battle/fx-bands";
+import { shotHiddenBy, type Standing } from "./battle/shot-order";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import type { Drawn, Follow, PartPoint } from "./fx-kits";
 import type Phaser from "phaser";
@@ -224,16 +226,6 @@ const MIN_SHRINK = 0.5;
  * (time constant); shrinking is immediate. */
 const GLOW_RELEASE = 0.3;
 
-/** One depth band's layers (see Fx.at). */
-type Band = {
-  g: Phaser.GameObjects.Graphics;
-  solid: Phaser.GameObjects.Graphics;
-  sparks: Phaser.GameObjects.Graphics;
-  /** Depths for this band's pooled sprites. */
-  glowDepth: number;
-  softDepth: number;
-};
-
 /** Things standing this close together (ground px) share one layer. */
 export const STAND_STEP = 16;
 /**
@@ -275,6 +267,10 @@ export class Fx {
    * so an effect behind a stone block is hidden by it. See setOccluders.
    */
   private readonly bands = new Map<number, Band>();
+  private readonly shotBands: ShotBands;
+  /** What skills stand on the floor, last frame's and this one's (stands). */
+  private stood: Standing[] = [];
+  private nowStanding: Standing[] = [];
   private edges: number[] = [];
   private covers: readonly Cover[] = [];
   /** Where on the ground what is drawn now happens, if it told (see from). */
@@ -387,6 +383,7 @@ export class Fx {
       glowDepth: 4.4,
       softDepth: 3.55,
     };
+    this.shotBands = new ShotBands(scene);
     this.current = this.top;
     const ev = scene.events;
     ev.on(PRE_UPDATE, this.begin, this);
@@ -447,7 +444,10 @@ export class Fx {
     // is where one who hides now was last seen, asked about before or not.
     for (const id of this.drawnAt.keys()) this.follow(id)();
     this.current = this.top;
-    for (const band of [this.top, ...this.bands.values()]) {
+    this.stood = this.nowStanding;
+    this.nowStanding = [];
+    this.shotBands.clear();
+    for (const band of this.allBands) {
       band.g.clear();
       band.solid.clear();
     }
@@ -542,24 +542,31 @@ export class Fx {
     let band = this.bands.get(edge);
     if (!band) {
       // Above every fighter in the band, below the block that closes it.
-      const base = this.depthOf(edge),
-        tick = 1e-6;
-      band = {
-        solid: battleCurves(this.scene.add.graphics()).setDepth(
-          base - 4 * tick,
-        ),
-        g: battleCurves(this.scene.add.graphics())
-          .setDepth(base - 2 * tick)
-          .setBlendMode(ADD),
-        sparks: battleCurves(this.scene.add.graphics())
-          .setDepth(base - tick)
-          .setBlendMode(ADD),
-        glowDepth: base - 3 * tick,
-        softDepth: base - 5 * tick,
-      };
+      band = putBand(bandOf(this.scene), this.depthOf(edge), 1e-6);
       this.bands.set(edge, band);
     }
     this.current = band;
+  }
+
+  /** Call it as a skill draws something that stands on the floor: a shot
+   * further off passes behind it (battle/shot-order.ts). */
+  hidesShots(standing: Standing) {
+    this.nowStanding.push(standing);
+  }
+  /**
+   * What is drawn next is a shot at `at`, `r` in radius: over everyone, but
+   * behind a block or a standing skill that is nearer and hides it.
+   */
+  atShot(at: Vec, r: number) {
+    const line = shotHiddenBy(this.stood, at, r),
+      edge = this.edges.find((e) => e > at.y);
+    if (line === undefined || (edge !== undefined && edge <= line))
+      return this.at(at.y);
+    this.current = this.shotBands.behind(
+      standRow(line),
+      (row) => this.rowDepth(row * STAND_STEP),
+      UNDER_STAND,
+    );
   }
 
   /**
@@ -758,15 +765,15 @@ export class Fx {
     this.publishStats(this.elapsed);
   }
 
+  private get allBands(): Band[] {
+    return [this.top, ...this.bands.values(), ...this.shotBands.all];
+  }
+
   /** Every layer effects are drawn on. */
   private get layers(): Phaser.GameObjects.Graphics[] {
     return [
       ...[this.markLayer, this.ground, this.floor, this.floorSolid],
-      ...[this.top, ...this.bands.values()].flatMap((band) => [
-        band.g,
-        band.solid,
-        band.sparks,
-      ]),
+      ...this.allBands.flatMap((band) => [band.g, band.solid, band.sparks]),
       ...this.stands,
     ];
   }
@@ -1101,7 +1108,7 @@ export class Fx {
   }
 
   private drawParticles() {
-    for (const band of [this.top, ...this.bands.values()]) band.sparks.clear();
+    for (const band of this.allBands) band.sparks.clear();
     for (const p of this.particles) {
       // Each particle sorts by where it is over the ground, and how high.
       this.at(p.y, { x: p.x, up: p.z + p.base });

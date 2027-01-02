@@ -82,6 +82,11 @@ function standAt(
         : fx.resting(spot, rooted),
     g = fx.restLayer(foot);
   if (share <= 0.02 || alpha <= 0) return;
+  if (rooted !== undefined)
+    fx.hidesShots({
+      ...{ x: foot.x, y: foot.ground, half: rooted * wider },
+      high: 2 * rooted * share * height,
+    });
   if (height === 1 && alpha === 1) {
     if (fx.lavish && share !== 1) return draw(g, foot, share, alpha);
     if (stormPictures.fits(g)) return put(g, foot, share);

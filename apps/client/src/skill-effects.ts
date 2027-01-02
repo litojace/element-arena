@@ -173,10 +173,10 @@ export function drawProjectile(
 ) {
   const kit = KIT.projectile[pr.ability.id];
   if (kit && g.scene) {
-    // The shot sorts by where it is over the ground, so stone cover in front
-    // of it hides it (see Fx.at).
+    // The shot sorts by where it is over the ground, so a block or a skill's
+    // wall in front of it hides it.
     const fx = fxFor(g.scene);
-    fx.at(pr.y);
+    fx.atShot(pr, pr.ability.radius);
     try {
       kit(g, pr, now);
       if (!reduced) physicalTrail(g.scene, pr);

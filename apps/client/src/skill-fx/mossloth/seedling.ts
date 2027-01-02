@@ -84,6 +84,10 @@ function grows(g: G, z: Zone, progress: number, now: number) {
   // A bud first; then it opens, and yawns now and then.
   const yawn = fx.reduced ? 0.7 : 0.62 + 0.3 * Math.sin(now / 780 + z.id),
     size = stage === 1 ? 10 * grown : 10 + 7 * grown;
+  fx.hidesShots({
+    ...{ x: foot.x, y: foot.ground, half: size / 2 },
+    high: foot.y - top.y + size,
+  });
   snapper(
     stand,
     top,

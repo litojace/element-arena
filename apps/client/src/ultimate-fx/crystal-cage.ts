@@ -178,6 +178,7 @@ function grow(fx: Fx, s: Standing, alpha: number) {
     alpha * Math.min(1, s.high / 10),
   );
   const g = fx.stand(s.y);
+  fx.hidesShots({ x: s.x, y: s.y, half: s.wide, high: s.high });
   if (!fx.lavish) return stretched(g, s, alpha);
   cluster(g, s, s, s.wide, s.high, s.lean, alpha);
 }

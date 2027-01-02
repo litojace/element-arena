@@ -131,3 +131,14 @@ MOVES=ember-forge:pyranda:0:onto:1.6 WIDTH=852 HEIGHT=393 OUT=/tmp/film \
 
 How high each block is comes from `scripts/block-heights/`, measured from the
 courts' models. Measure again when a court's model changes.
+
+## Skill over skill
+
+`order-film.spec.ts` films what one skill is over another, in the order
+[docs/skill-order.md](../../docs/skill-order.md) gives them: a nut in the air
+over ice cast after it, a shot over a puddle, and shots behind and before a
+wall of fire. `SCENES=low-shot-over-puddle` films some of them.
+
+```bash
+WIDTH=852 HEIGHT=393 DSF=2 OUT=/tmp/order $RUN order-film.spec
+```

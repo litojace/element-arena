@@ -207,6 +207,7 @@ function hangs(fx: Fx, z: Zone, progress: number, gone: number) {
     solid = alpha * (1 - 0.6 * covers(fx, x, y)),
     line = post(foot.x, foot.y, up),
     hook = line[line.length - 1];
+  fx.hidesShots({ x: foot.x, y: foot.ground, half: 4, high: HIGH * up });
   at.fillStyle(IRON.ink, solid).fillPoints(ribbon(line, 3.7), true);
   at.fillStyle(IRON.dark, solid).fillPoints(ribbon(line, 2), true);
   at.lineStyle(1.5, IRON.lit, solid).strokePoints(

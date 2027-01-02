@@ -27,6 +27,7 @@ export function drawRod(fx: Fx, at: Vec, up: number, alpha: number) {
     { x, y } = foot,
     g = fx.restLayer(foot),
     top = y - KNEE - SHAFT * up;
+  fx.hidesShots({ x, y: foot.ground, half: 4, high: y - top });
   footShade(fx, x, y, 30, alpha, fx.shadeLayer(foot));
   legs(g, x, y, alpha);
   g.lineStyle(8, INK, alpha).lineBetween(x, y - KNEE + 2, x, top);
