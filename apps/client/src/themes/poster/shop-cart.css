@@ -341,9 +341,14 @@
     grid-row: 4;
     min-height: 0;
   }
-  /* Only a sale's row is taller, by its old price; the rest stay short. */
-  :root[data-ui="poster"] .fit-room .fit-grid {
-    grid-auto-rows: auto;
+  /* No row for a sale's old price: the card's tag says how much is off, and
+     a screen reader still reads it. Every row stays one height. */
+  :root[data-ui="poster"] .fit-grid > .fit-cell > .ui-tile .ui-price s {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   :root[data-ui="poster"] .fit-cart {
     gap: 4px;

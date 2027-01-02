@@ -10,7 +10,7 @@ import { expectMarksWhole } from "./marks-cut";
 import { shopServer, type ShopServer } from "./shop-server";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
-// The coin page (docs/coin-packs.md, "The screen"):
+// The coins' window (docs/coin-packs.md, "The screen"):
 // the store's own prices, the way to them when coins are short, and what a
 // purchase, a guest or a store without prices shows. The store and the
 // server are stand-ins (coin-fakes.ts).
