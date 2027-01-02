@@ -42,8 +42,7 @@ const lines: Lines<typeof spire> = {
   "spire.start.leaveParty": "ソロで登るにはパーティーを抜けてね",
   "spire.start.climbFrom": "{floor}階から登る",
   "spire.start.party": "パーティーで挑戦",
-  "spire.start.gate":
-    "1〜{top}階は誰でもOK · {boss}をクリアすると{next}階が開くよ",
+  "spire.start.gate": "1〜{top}階は誰でもOK · {boss}を倒すと{next}階が開くよ",
   "spire.start.inRoom": "まず今の部屋を出てね。",
   "spire.start.notLeader": "挑戦はパーティーリーダーが始めるよ。",
   "spire.start.whereElite":
@@ -65,7 +64,7 @@ const lines: Lines<typeof spire> = {
   "spire.state.cleared": "クリア済み",
   "spire.state.conquerFirst": "まずゾーン{zone}を制覇",
   "spire.state.raidFirst": "まずそのレイドをクリア",
-  "spire.state.gate": "まず{boss}をクリア",
+  "spire.state.gate": "まず{boss}を倒そう",
   "spire.state.next": "次",
   "spire.state.floorFirst": "まず{floor}階をクリア",
   "spire.state.nextToClimb": "次に登る階",
@@ -238,7 +237,7 @@ const lines: Lines<typeof spire> = {
   "spire.end.summit": "ゾーン{zone}制覇 — Spireはあなたのもの！",
   "spire.end.conquered": "ゾーン{zone}制覇！",
   "spire.end.cleared": "{floor}階クリア！",
-  "spire.end.gate": "{next}階は、登る全員が{boss}をクリアすると開くよ。",
+  "spire.end.gate": "{next}階は、登る全員が{boss}を倒すと開くよ。",
   "spire.end.gateButton": "{boss}へ",
   "spire.end.bossHeld": "{boss}が{floor}階を守り抜いた",
   "spire.end.echoesHeld": "エコーが{floor}階を守り抜いた",

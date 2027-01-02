@@ -23,15 +23,19 @@ const CINDRAKE_ON_THE_ROCK: ComicActor = {
   who: "cindrake",
   pose: "idle",
   facing: "right",
+  gaze: "up-right",
   mood: "focus",
   on: "the rock",
-  spot: { x: 30, bottom: 29, height: 36 },
+  // Both feet on the rock's top, stone behind them: on its back edge it hovered.
+  spot: { x: 30, bottom: 28.05, height: 36 },
 };
 const YOU_BY_THE_ROCK: ComicActor = {
   who: "you",
   pose: "idle",
   facing: "right",
   tag: true,
+  gaze: "up-right",
+  headLean: -10,
   // Beside Lumiwick, not under it: its bubble hung over YOU like your own.
   spot: { x: 67.5, bottom: 13, height: 34 },
 };
@@ -64,6 +68,8 @@ export const CHAPTER_6_WALL: Comic = {
               pose: "idle",
               facing: "right",
               mood: "hurt",
+              gaze: "up-right",
+              headLean: -9,
               spot: { x: 53, bottom: 13, height: 34 },
             },
             {
@@ -179,6 +185,8 @@ export const CHAPTER_6_WALL: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
+              gaze: "up-right",
+              headLean: -9,
               spot: { x: 53, bottom: 13, height: 34 },
             },
             CINDRAKE_ON_THE_ROCK,

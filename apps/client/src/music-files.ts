@@ -245,28 +245,32 @@ const UNWANTED = new Error("Another battle track is wanted");
  * the phone's 48 kHz, and sounds the same. A buffer plays in any context.
  */
 export const DECODE_RATE = 32000;
-function decoder(context: BaseAudioContext): BaseAudioContext {
+function decoder(context: BaseAudioContext, rate: number): BaseAudioContext {
   try {
     if (typeof OfflineAudioContext === "function")
-      return new OfflineAudioContext(2, 1, DECODE_RATE);
+      return new OfflineAudioContext(2, 1, rate);
   } catch {
     /* A browser without that rate decodes at its own. */
   }
   return context;
 }
 /**
- * Decode at 32 kHz; where that fails, at the context's own rate (a copy of
+ * Decode at `rate`; where that fails, at the context's own rate (a copy of
  * the bytes is kept for it, since a decode detaches them).
  */
-export async function decodeSong(context: BaseAudioContext, data: ArrayBuffer) {
-  const small = decoder(context);
+export async function decodeSong(
+  context: BaseAudioContext,
+  data: ArrayBuffer,
+  rate = DECODE_RATE,
+) {
+  const small = decoder(context, rate);
   if (small === context) return decode(context, data);
   const spare = data.slice(0);
   try {
     return await decode(small, data);
   } catch (error) {
     console.warn(
-      "Music: no decode at 32 kHz, trying the context's rate",
+      `Music: no decode at ${rate} Hz, trying the context's rate`,
       error,
     );
     return decode(context, spare);

@@ -188,11 +188,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.bot.hint":
     "Một trận ngắn với bot Dễ. Di chuyển, né và tung chiêu thôi.",
   "welcome.guide.raid.title": "Hạ Cragmuff",
-  "welcome.guide.raid.hint":
-    "Boss đầu tiên của bạn. Đi solo cũng được: có một lần tự hồi sinh.",
+  "welcome.guide.raid.hint": "Boss đầu tiên của bạn. Đi một mình cũng được.",
   "welcome.guide.wear.title": "Trang bị phần thưởng đầu tiên",
   "welcome.guide.wear.hint":
-    "Cragmuff tặng bạn một màn ra sân. Vào Tủ đồ trang bị nha.",
+    "Raid Cragmuff tặng bạn một màn ra sân. Vào Tủ đồ trang bị nha.",
   "welcome.guide.lead":
     "Vài phút để xem game có gì. Làm theo thứ tự nào cũng được, bỏ qua tuỳ bạn.",
   "welcome.guide.leadDone":

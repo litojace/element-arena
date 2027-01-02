@@ -39,11 +39,23 @@ const STAND: Floor = {
   ...ROAD,
   things: [
     ...ROAD.things!,
-    { what: "the stand", from: 1550, to: 2410, foot: 11 },
+    {
+      what: "the stand",
+      from: 1550,
+      to: 2410,
+      foot: 11,
+      tops: [{ back: 21, front: 20 }],
+    },
   ],
 };
 /** A glasshouse's front, head on: its paving is a narrow strip. */
-const STEP: FloorThing = { what: "the step", from: 1375, to: 2005, foot: 10 };
+const STEP: FloorThing = {
+  what: "the step",
+  from: 1375,
+  to: 2005,
+  foot: 10,
+  tops: [{ back: 17, front: 13.5 }],
+};
 const DOORSTEP: Floor = { eye: 44, wall: 17, things: [STEP] };
 
 export const PROMENADE_BACKDROPS = {

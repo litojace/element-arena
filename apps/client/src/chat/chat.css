@@ -1,6 +1,6 @@
 /* In-game chat (chat/chat-ui.ts, docs/chat-plan.md): the button and the
-   drawer. The button matches the hub's top-bar pills (its glass, rim and
-   blur come from ui/aero.css, like theirs); the drawer slides in
+   drawer. The button matches the hub's top-bar pills (its tint and
+   rim come from ui/aero.css, like theirs); the drawer slides in
    over the screen's left side, so PLAY, Ready and the right-hand rails
    stay in reach. */
 .chat-button {
@@ -15,7 +15,6 @@
   border: 1px solid rgba(139, 174, 229, 0.25);
   border-radius: 50%;
   background: rgba(14, 26, 49, 0.84);
-  backdrop-filter: blur(6px);
   color: var(--ui-text);
   cursor: pointer;
   touch-action: manipulation;
@@ -153,9 +152,7 @@ body.chat-open:not([data-hub-scene="lobby"]) #toast {
   padding: max(8px, calc(var(--safe-top, 0px) + 6px)) 10px
     max(8px, calc(var(--safe-bottom, 0px) + 4px))
     calc(var(--safe-left, 0px) + 10px);
-  /* Thick glass (ui/tokens.css), blurred outside battles (ui/aero.css);
-     over a match it is near solid instead: a blur there is redrawn every
-     frame (CLAUDE.md, older phones). */
+  /* Thick glass (ui/tokens.css), solid over a match (ui/aero.css). */
   color: var(--ui-text);
   animation: chat-in 0.18s ease-out;
 }
