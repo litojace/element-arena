@@ -317,7 +317,13 @@ const thrownOn = (hat: RoofThings["hat"], t: number, winds: number) => {
 const HAT_BACK_ON: Clip = {
   shot: shotOf(MORNING_SHOTS, 53),
   seconds: 4,
-  faces: { voltkit: [{ from: 0, mood: "gentle", gaze: "down" }] },
+  faces: {
+    voltkit: [
+      { from: 0, mood: "gentle", gaze: "down" },
+      { from: PUTS_ON[0], mood: "gentle", gaze: "up" },
+      { from: PUTS_ON[1], mood: "gentle" },
+    ],
+  },
   moves(t, { who }, { hat }) {
     const winds = bump(t, ...WINDS_UP),
       throws = ease(t, PUTS_ON[0], LETS_GO),
