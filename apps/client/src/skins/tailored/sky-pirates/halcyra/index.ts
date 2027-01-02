@@ -14,7 +14,7 @@ export const HALCYRA: TailoredCostume = {
   dress: (view) => {
     const { dir } = view;
     return {
-      ...raisedWingSleeves(view, flyersWings(dir), UNDERSIDE.long),
+      ...raisedWingSleeves(view, flyersWings(dir), UNDERSIDE.furred),
       body: {
         ...(dir !== "up" && { under: (k: Kit) => propellerPack(k, dir) }),
         over: (k) => flyingJacket(k, dir),

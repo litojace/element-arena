@@ -55,7 +55,7 @@ const ENDS_BY: Partial<Record<CharacterId, string>> = {
 /** The same on costumes, each looked at: Auralynx's orbit and crystals, a
  *  zither's string and a shield that lie on the line, and a cuff's corner. */
 const TRIM_ENDS =
-  /^(auralynx-|(coilemur-hon-viet|halcyra-paper-crane|pangrove-wa-no-kokoro|tidefin-(hero-squad|neon-campus))$)/;
+  /^(auralynx-|(coilemur-hon-viet|halcyra-paper-crane|pangrove-wa-no-kokoro|pyranda-(astral-court|street-vendor|wa-no-kokoro)|tidefin-(hero-squad|neon-campus))$)/;
 const SHEET = {
   cell: { width: 340, height: 330 },
   columns: 1,

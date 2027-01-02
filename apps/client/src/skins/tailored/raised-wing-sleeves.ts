@@ -20,6 +20,8 @@ export const UNDERSIDE = {
   short: "M118.4 134Q117 120 112 110",
   /** One that goes on past the bend. */
   long: "M119 142Q118 124 112 110",
+  /** That one with fur at its hem: the line ends at the fur, not across it. */
+  furred: "M118.7 136.5Q117.4 122 112 110",
 } as const;
 
 /** `underside`: none for a sleeve that has its line all round at rest too, and
