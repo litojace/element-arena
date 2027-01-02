@@ -1,3 +1,4 @@
+import { raisedWingSleeves, UNDERSIDE } from "../../raised-wing-sleeves";
 import { bandFrontEnd, edgeOn, onEdge, roundShape } from "../../props/edge-on";
 import {
   dot,
@@ -162,9 +163,12 @@ const sweatband = (k: Kit, dir: RedesignView) => {
  */
 export const HALCYRA: TailoredCostume = {
   heldOff: true,
-  dress: ({ dir }) => ({
-    ...wings(dir),
-    body: { over: (k) => shirt(k, dir) },
-    head: { over: (k) => sweatband(k, dir) },
-  }),
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...raisedWingSleeves(view, wings(dir), UNDERSIDE.short),
+      body: { over: (k) => shirt(k, dir) },
+      head: { over: (k) => sweatband(k, dir) },
+    };
+  },
 };

@@ -5,8 +5,8 @@ import { clothFill } from "../../fabric";
 import { fold, headShade } from "../../folds";
 import { lit } from "../../glow";
 import { sideOf, type Side } from "../../hua-yun/middle-jacket";
-import type { Kit, Piece } from "../../types";
-import { WRAITH_SLEEVE, wraithRobe } from "../../wraith";
+import type { Kit } from "../../types";
+import { WRAITH_CUFF, wraithRobe, type WraithSleeve } from "../../wraith";
 import { crescent } from "../crescent";
 import { starPath } from "../star";
 import { DUSK, INK, MOONLIGHT, SILVER } from "./cloth";
@@ -65,9 +65,9 @@ export const robe = (dir: RedesignView) => (k: Kit) => {
   return wraithRobe(k, dir, DUSK, night(on) + cord(on, dir));
 };
 /** Its wide sleeve, a silver band round the end. */
-export const sleeve: Piece = (k: Kit) =>
+export const sleeve: WraithSleeve = (k, cut) =>
   k.form(
-    `${WRAITH_SLEEVE.edge}Z`,
+    cut.cloth,
     clothFill(k, "sleeve", DUSK, [116, 120, 150, 156]),
     fold(
       k,
@@ -82,10 +82,10 @@ export const sleeve: Piece = (k: Kit) =>
     ) +
       headShade(k, DUSK, [116, 140]) +
       k.form(
-        WRAITH_SLEEVE.cuff,
+        WRAITH_CUFF,
         clothFill(k, "cuff", SILVER, [126, 150, 152, 154]),
         line("M127 154.4Q141 158.6 152.6 151.6", SILVER.deep, 1, 0.8),
         { kind: "seam" },
       ),
-    { outline: WRAITH_SLEEVE.edge },
+    { outline: cut.edge },
   );

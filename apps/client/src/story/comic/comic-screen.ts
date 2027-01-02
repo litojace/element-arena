@@ -30,6 +30,7 @@ import { ComicDropped } from "./pace";
 import { bubblesUp, motionEnds, panelMs } from "./comic-timing";
 import { ComicCues, withRecordings } from "./comic-cues";
 import { ComicSoundscape } from "./comic-soundscape";
+import { musicOf } from "./reading-music";
 import { pageWait } from "./page-wait";
 import { footTurn } from "./foot-turn";
 import { holdSkip } from "../hold-skip";
@@ -207,7 +208,7 @@ function showComic(
   { carried = false, turned }: ShowingHow,
 ): Promise<ComicResult> {
   const cues = new ComicCues(audio);
-  const soundscape = new ComicSoundscape(audio);
+  const soundscape = new ComicSoundscape(audio, musicOf(comic));
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
   const back = layer.querySelector<HTMLButtonElement>(".sc-back")!;
   const next = layer.querySelector<HTMLButtonElement>(".sc-next")!;
@@ -435,8 +436,14 @@ function showComic(
     bubbles.refit(why);
   });
   draw();
+  /** The music is the last thing a comic asks for: after every picture. */
+  const musicIfWhole = () => {
+    if (stage.ready(comic.pages.length - 1)) soundscape.startMusic();
+  };
+  musicIfWhole();
   stage.onPage((i) => {
     if (closing) return;
+    musicIfWhole();
     build(i);
     stage.paintBackdrops(pages[i]);
     fitLettering(pages[i]);

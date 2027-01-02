@@ -20,7 +20,8 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { CHARACTERS } from "@arena/shared";
-import { skinSuffix } from "../animation/assets";
+import { skinOfSuffix, skinSuffix } from "../animation/assets";
+import { raisedOverTorso } from "../art/creature-part-order";
 import { huggedPose, type HuggedGrip } from "../animation/hugged-pose";
 import type { Redesign } from "../champion-redesign/registry";
 import type { CreaturePart, Mood, SkinLook } from "../creature-design";
@@ -77,6 +78,9 @@ export interface RigPart extends RigArt {
   bh: number;
   jx: number;
   jy: number;
+  /** The torso's own strap or stone again, over a raised arm: shown with one,
+   *  on the torso's joint. */
+  strapAgain?: boolean;
   /** A part the head carries: the head's joint (art units), which it
    *  turns and sinks about. */
   hx?: number;
@@ -405,6 +409,27 @@ export function poseOffGround(pose: EmotePose, face: number) {
   };
 }
 
+/** What turns with the body, on the body's joint. */
+const onTorso = ({ part, strapAgain }: RigPart) =>
+  part === "backpiece" || strapAgain;
+/** Its parts from back to front, a raised arm over the torso as in battle. */
+const partsInOrder = (
+  { parts, view, suffix }: PlazaRig,
+  { armL, armR }: ReturnType<typeof rigArms>,
+) =>
+  view === "left"
+    ? parts
+    : raisedOverTorso(
+        parts,
+        { armL: armL.raised, armR: armR.raised },
+        ({ part }) => part,
+        view,
+        {
+          skin: skinOfSuffix(suffix),
+          strapAgain: parts.some((part) => part.strapAgain),
+        },
+      );
+
 /**
  * Draw `rig` in `pose` with its feet at (x, feet): `s` Plaza px for the
  * art's 200-unit width, `top` the sprite frame's top above the feet in
@@ -439,9 +464,10 @@ export function drawPlazaRig(
     g.translate(0, -mid);
   }
   const arms = rigArms(rig, pose);
-  for (const p of rig.parts) {
+  for (const p of partsInOrder(rig, arms)) {
     if (only && p.arm !== only) continue;
     if (putAway(rig, pose, p)) continue;
+    if (p.strapAgain && !arms.armL.raised && !arms.armR.raised) continue;
     const arm = p.arm ? arms[p.arm] : null,
       art = artOf(rig, pose, p, !!arm?.raised, face);
     const im = p.faces ? (p.faces.get(pose.mood) ?? p.image) : art.image;
@@ -479,7 +505,7 @@ export function drawPlazaRig(
         p.part === "scarf"
           ? 0
           : (arm?.rotation ??
-            pose[(p.part === "backpiece" ? "body" : p.part) as EmoteJoint] ??
+            pose[(onTorso(p) ? "body" : p.part) as EmoteJoint] ??
             0);
       if (turn) g.rotate(turn);
       if (arm && arm.scaleY !== 1) g.scale(1, arm.scaleY);

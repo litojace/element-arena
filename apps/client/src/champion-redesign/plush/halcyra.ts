@@ -1,3 +1,4 @@
+import { CHAMPION_OUTLINE } from "../../art-outline";
 import { mixHex } from "../../champion-markings";
 import {
   definitions,
@@ -8,13 +9,15 @@ import {
   mirroredPath,
   mirroredStrokes,
   path,
+  swelling,
+  type Pt,
 } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { onBrowEdge } from "./brow-edge";
 import { feather, talons } from "./feathers";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { blush, type Kit } from "./soft";
+import { comingOut, blush, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { WINGS } from "./limb-motion";
 
@@ -287,9 +290,12 @@ export const wing = (
   view: keyof typeof WING,
   name: string,
   mirror = false,
+  cut: { shape: string; outline?: string } = {
+    shape: mirror ? mirroredPath(WING[view]) : WING[view],
+  },
 ) =>
   k.form(
-    mirror ? mirroredPath(WING[view]) : WING[view],
+    cut.shape,
     plumage(k, t, name),
     line(
       mirror ? mirroredStrokes(coverts[view]) : coverts[view],
@@ -322,8 +328,62 @@ export const wing = (
           } as const
         )[view].map(([x, y, r]) => [mirror ? 200 - x : x, y, r]),
       ),
-    { kind: "lobe" },
+    { kind: "lobe", outline: cut.outline },
   );
+/**
+ * A spread wing leaves the body as the others' raised arms do
+ * (plush/raised-arm.ts): its root runs on into the coat, and its two lines
+ * begin there from nothing (on the viewer's right).
+ */
+const SPREAD = {
+  shape:
+    "M115 106H126Q131 122 133 124.5Q139.5 128.5 143 137Q148 152 141 168Q134 167 132 160Q128 165 123 160Q123 154 118 152Q115.5 144 115.25 136.25Z",
+  edge: "M133 124.5Q139.5 128.5 143 137Q148 152 141 168Q134 167 132 160Q128 165 123 160Q123 154 118 152Q115.5 144 115.25 136.25L115.2 130",
+  ends: [
+    [
+      [134.4, 125.4],
+      [133, 124.5],
+      [130, 122.6],
+      [127, 119.6],
+      [125, 116],
+    ],
+    [
+      [115.2, 131.8],
+      [115.2, 130],
+      [115, 126.6],
+      [114.8, 123],
+      [114.8, 119.4],
+    ],
+  ],
+  /** Where its coat comes out of the body's, and is all there. */
+  root: [
+    [119, 116],
+    [120, 122.5],
+  ],
+} as const;
+const spread = (
+  k: Kit,
+  t: Pick<Tones, "p" | "fur" | "azure">,
+  name: string,
+  mirror = false,
+) => {
+  const at = ([x, y]: Pt): Pt => [mirror ? 200 - x : x, y],
+    turn = (d: string) => (mirror ? mirroredPath(d) : d),
+    [from, to] = SPREAD.root;
+  return comingOut(
+    k,
+    `${name}root`,
+    wing(k, t, "front", name, mirror, {
+      shape: turn(SPREAD.shape),
+      outline: turn(SPREAD.edge),
+    }) +
+      SPREAD.ends
+        .map((end) => flat(swelling(end.map(at), CHAMPION_OUTLINE), t.fur.ink))
+        .join(""),
+    at(from),
+    at(to),
+  );
+};
 /** Over a costume: swung out from the shoulder, and back in profile. */
 const OPEN = {
   left: "translate(-8 0) rotate(12 82 124)",
@@ -360,6 +420,8 @@ export const halcyraPolished: Redesign = {
     accent: "#ff9a4a",
   },
   ...WINGS,
+  raisedArms: ["down"],
+  raisedAsResting: "bare",
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf({
@@ -379,7 +441,7 @@ export const halcyraPolished: Redesign = {
     up: { part: "wings", at: [131, 163] },
   },
   groundDrop: 5.7,
-  draw({ dir, eye, prefix, palette, replaced, crowned, leftNear, skin }) {
+  draw({ dir, arms, eye, prefix, palette, replaced, crowned, leftNear, skin }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -417,20 +479,21 @@ export const halcyraPolished: Redesign = {
     const apart = dressed ? 9 : 0;
     const swung = (art: string, turn: string) =>
       dressed ? group(art, turn) : art;
+    const inFront = (name: string, mirror = false) =>
+      arms === "raised" && !dressed
+        ? spread(k, t, name, mirror)
+        : wing(k, t, "front", name, mirror);
     return {
       layers: {
         body,
         legL: talons(toe, side ? 90 : 87),
         legR: talons(toe, side ? 109 : 113),
-        armL:
-          back || side
-            ? ""
-            : swung(wing(k, t, "front", "wingL", true), OPEN.left),
+        armL: back || side ? "" : swung(inFront("wingL", true), OPEN.left),
         armR: back
           ? ""
           : side
             ? swung(wing(k, t, "side", "wingR"), OPEN.side)
-            : swung(wing(k, t, "front", "wingR"), OPEN.right),
+            : swung(inFront("wingR"), OPEN.right),
         wings: back
           ? group(wing(k, t, "back", "wingL", true), `translate(${-apart} 0)`) +
             group(wing(k, t, "back", "wingR"), `translate(${apart} 0)`)
