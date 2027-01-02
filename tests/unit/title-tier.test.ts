@@ -120,12 +120,15 @@ it("Mythical is the top of a ladder of skill only: no level, count or lucky drop
       .map((r) => r.name)
       .sort(),
     // The last milestone counts medals, but also asks for the Spire's summit
-    // and every boss solo: no count alone reaches it.
+    // and every boss solo: no count alone reaches it. A finished Battle
+    // section holds the top rank, a finished Spire section its summit.
   ).toEqual([
+    "Above the Clouds",
     "Legend",
     "Legendary Grandmaster",
     "Nothing Left to Prove",
     "Stormbreaker of the Spire",
+    "Undisputed",
   ]);
   // Nothing the Journey gives (levels are time played) is Mythical.
   for (const r of TITLE_TIER_ROWS.filter((r) => r.source === "journey"))

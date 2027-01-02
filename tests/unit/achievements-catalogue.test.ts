@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import {
   ACHIEVEMENT_MILESTONES,
+  ACHIEVEMENT_SECTION_GIFTS,
   ACHIEVEMENTS,
   TITLES_NOT_COUNTED,
 } from "../../packages/shared/src/achievements/catalogue";
@@ -8,8 +9,11 @@ import {
   MEDALS_IN_ALL,
   medalsDone,
   milestoneReached,
+  NEW_COINS_IN_ALL,
   risesInOrder,
 } from "../../packages/shared/src/achievements/tally";
+import { SMALL_COINS } from "../../packages/shared/src/achievements/steps";
+import { ACHIEVEMENT_TITLES } from "../../packages/shared/src/achievements/titles";
 import { tierRank } from "../../packages/shared/src/cosmetic-tier";
 import {
   TITLE_TIER_ROWS,
@@ -22,11 +26,46 @@ const steps = ACHIEVEMENTS.flatMap((card) =>
 );
 const shown = steps.flatMap((s) => s.today?.titles ?? []);
 
-test("46 cards, 100 medals, each card's steps harder as they go", () => {
-  expect(ACHIEVEMENTS).toHaveLength(46);
-  expect(MEDALS_IN_ALL).toBe(100);
-  expect(new Set(ACHIEVEMENTS.map((c) => c.id)).size).toBe(46);
+test("130 cards, 230 medals, each card's steps harder as they go", () => {
+  expect(ACHIEVEMENTS).toHaveLength(130);
+  expect(MEDALS_IN_ALL).toBe(230);
+  expect(new Set(ACHIEVEMENTS.map((c) => c.id)).size).toBe(130);
   expect(ACHIEVEMENTS.filter((c) => !risesInOrder(c))).toEqual([]);
+});
+
+test("the whole catalogue leaves room for the secrets under 35,000 coins", () => {
+  // Owner, 2 Jan 2027: the Shop's prices stay, so the gifts carry it.
+  const all = NEW_COINS_IN_ALL.steps + NEW_COINS_IN_ALL.milestones;
+  expect(all).toBe(33_270);
+  // 46 cards were approved with their coins; the rest pay a small sum.
+  const big = steps.filter((s) => s.coins === SMALL_COINS[s.tier]);
+  expect(big).toHaveLength(130);
+});
+
+test("a step gives today's reward or a new gift, never both", () => {
+  expect(steps.filter((s) => s.today && s.gift)).toEqual([]);
+});
+
+test("each new title is given once, in every language, at its step's tier", () => {
+  const names = ACHIEVEMENT_TITLES.map((t) => t.name);
+  expect(new Set(names).size).toBe(names.length);
+  expect(names.filter((n) => shown.includes(n))).toEqual([]);
+  for (const t of ACHIEVEMENT_TITLES) expect(titleTier(t.name)).toBe(t.tier);
+});
+
+test("each section has one gift, as hard as its hardest medal allows", () => {
+  const sections = [...new Set(ACHIEVEMENTS.map((c) => c.section))];
+  expect(ACHIEVEMENT_SECTION_GIFTS.map((g) => g.section).sort()).toEqual(
+    sections.sort(),
+  );
+  for (const g of ACHIEVEMENT_SECTION_GIFTS) {
+    const hardest = Math.max(
+      ...ACHIEVEMENTS.filter((c) => c.section === g.section)
+        .flatMap((c) => c.steps)
+        .map((s) => tierRank(s.tier)),
+    );
+    expect(tierRank(g.tier), g.section).toBe(hardest);
+  }
 });
 
 test("a title shown is one the game grants, once, at its own tier", () => {
@@ -47,7 +86,7 @@ test("every title players earn is in the catalogue or left out on purpose", () =
   const missing = TITLE_TIER_ROWS.filter(
     (r) =>
       !elsewhere.has(r.source) &&
-      !ACHIEVEMENT_MILESTONES.some((m) => m.title === r.name) &&
+      !ACHIEVEMENT_TITLES.some((t) => t.name === r.name) &&
       !shown.includes(r.name) &&
       !(r.name in TITLES_NOT_COUNTED),
   );

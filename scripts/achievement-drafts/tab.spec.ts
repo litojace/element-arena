@@ -74,6 +74,19 @@ for (const s of SIZES)
     await shot("A3-claimed");
     await draft(page, "A", { ...base, section: "gifts" });
     await shot("A4-gifts");
+    await draft(page, "A", { ...base, section: "champions" });
+    await shot("A5-champions");
+    await draft(page, "A", {
+      ...base,
+      section: "champions",
+      family: "signature",
+      claimed: true,
+    });
+    await shot("A6-signature");
+    await draft(page, "A", { ...base, section: "courts" });
+    await shot("A7-courts");
+    await draft(page, "A", { ...base, section: "secrets" });
+    await shot("A8-secrets");
     await draft(page, "B", base);
     await shot("B1-all");
     await draft(page, "B", { ...base, picked: "keepers", section: "story" });

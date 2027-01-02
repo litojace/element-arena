@@ -11,6 +11,8 @@ const ICON: Record<AchievementSection, string> = {
     '<ellipse cx="0" cy="3.6" rx="5.4" ry="4.4"/><ellipse cx="-6.6" cy="-1.6" rx="2" ry="2.7"/><ellipse cx="-2.5" cy="-5.4" rx="2.1" ry="2.9"/><ellipse cx="2.5" cy="-5.4" rx="2.1" ry="2.9"/><ellipse cx="6.6" cy="-1.6" rx="2" ry="2.7"/>',
   battle:
     '<g transform="rotate(42)"><path d="M-1.5 4V-8.400L0-11l1.500 2.600V4ZM-3.800 4.300h7.600v1.800h-7.600ZM-1 6.100h2v4h-2Z"/></g><g transform="rotate(-42)"><path d="M-1.5 4V-8.400L0-11l1.500 2.600V4ZM-3.800 4.300h7.600v1.800h-7.600ZM-1 6.100h2v4h-2Z"/></g>',
+  courts:
+    '<path d="M0-10c-4 0-7 3-7 6.800C-7 1.500 0 9.500 0 9.500S7 1.500 7-3.200C7-7 4-10 0-10Zm0 4.200a2.700 2.700 0 1 1 0 5.400 2.700 2.700 0 0 1 0-5.400Z" fill-rule="evenodd"/>',
   champions:
     '<path d="m0-9.500 2.800 5.900 6.400.9-4.700 4.500 1.200 6.500L0 5.200l-5.700 3.100 1.200-6.500-4.700-4.500 6.400-.9Z"/>',
   raids:
