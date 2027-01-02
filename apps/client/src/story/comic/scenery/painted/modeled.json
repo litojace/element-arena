@@ -430,6 +430,27 @@
       "shallows-rim-front"
     ]
   },
+  "dojo": {
+    "inputs": "8064254ad07770466e9452ba7a6c7346055959f6ba7401f86502ffe0336b21fa",
+    "scripts": [
+      "scripts/comic-blender/dojo/__init__.py",
+      "scripts/comic-blender/dojo/air.py",
+      "scripts/comic-blender/dojo/bamboo.py",
+      "scripts/comic-blender/dojo/deck.py",
+      "scripts/comic-blender/dojo/far.py",
+      "scripts/comic-blender/dojo/floor.py",
+      "scripts/comic-blender/dojo/pictures.py",
+      "scripts/comic-blender/dojo/planting.py",
+      "scripts/comic-blender/dojo/screen.py",
+      "scripts/comic-blender/dojo/views.py",
+      "scripts/comic-blender/mirror_garden/far.py",
+      "scripts/comic-blender/mirror_garden/views.py"
+    ],
+    "pictures": [
+      "dojo",
+      "dojo-far"
+    ]
+  },
   "driftdock": {
     "inputs": "4f9d008effec3d98d15aa654bf2904c89490f95f210904a9780b47edeca08b9a",
     "scripts": [
@@ -1164,6 +1185,38 @@
     ],
     "pictures": [
       "gardens-lane"
+    ]
+  },
+  "mirror_garden": {
+    "inputs": "85f769e545ac1032d08162f583f2687ba05b98b7af4f2ae5077db9ba9936bedd",
+    "scripts": [
+      "scripts/comic-blender/mirror_garden/__init__.py",
+      "scripts/comic-blender/mirror_garden/above.py",
+      "scripts/comic-blender/mirror_garden/air.py",
+      "scripts/comic-blender/mirror_garden/bank.py",
+      "scripts/comic-blender/mirror_garden/far.py",
+      "scripts/comic-blender/mirror_garden/gate.py",
+      "scripts/comic-blender/mirror_garden/ground.py",
+      "scripts/comic-blender/mirror_garden/hedges.py",
+      "scripts/comic-blender/mirror_garden/lantern.py",
+      "scripts/comic-blender/mirror_garden/lilies.py",
+      "scripts/comic-blender/mirror_garden/mirrors.py",
+      "scripts/comic-blender/mirror_garden/pads.py",
+      "scripts/comic-blender/mirror_garden/pictures.py",
+      "scripts/comic-blender/mirror_garden/pool.py",
+      "scripts/comic-blender/mirror_garden/views.py",
+      "scripts/comic-blender/mirror_garden/walk.py"
+    ],
+    "pictures": [
+      "mirror-garden",
+      "mirror-garden-bank",
+      "mirror-garden-far",
+      "mirror-garden-far-soft",
+      "mirror-garden-gate",
+      "mirror-garden-lantern",
+      "mirror-garden-lilies",
+      "mirror-garden-pond",
+      "mirror-garden-soft"
     ]
   },
   "peaks_wide": {
