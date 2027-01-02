@@ -117,6 +117,9 @@ export interface MapAtlas {
   spots: Map<string, PackedPiece>;
 }
 const atlases = new Map<string, MapAtlas>();
+/** The atlas `key`, if this scene's game has it already. */
+export const madeAtlas = (scene: Phaser.Scene, key: string) =>
+  scene.textures.exists(key) ? atlases.get(key) : undefined;
 /** The atlas `key`, drawn now if it is not there yet (never per frame). */
 export function mapAtlas(
   scene: Phaser.Scene,
@@ -124,8 +127,8 @@ export function mapAtlas(
   pieces: () => MapPiece[],
   k: number,
 ): MapAtlas | undefined {
-  const known = atlases.get(key);
-  if (known && scene.textures.exists(key)) return known;
+  const known = madeAtlas(scene, key);
+  if (known) return known;
   if (typeof document === "undefined") return undefined;
   const packed = packMapPieces(pieces(), k);
   const canvas = document.createElement("canvas");

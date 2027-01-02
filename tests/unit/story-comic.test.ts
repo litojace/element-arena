@@ -1,3 +1,4 @@
+import { GESTURE_CUES } from "../../apps/client/src/story/comic/cues/gestures";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -470,8 +471,9 @@ describe("a panel playing (motion comic)", () => {
     expect(second).toBeGreaterThan(first * 2);
     expect(at(1400).dy).toBeCloseTo(0);
     expect(at(5000).dy).toBeCloseTo(0);
-    // Reduce motion: it is there from its landing on, never on its way.
-    expect(at(1399, true)).toMatchObject({ alpha: 0, dy: 0 });
+    // Reduce motion: it fades in where it lands, never on its way.
+    expect(at(1200, true)).toMatchObject({ alpha: 0, dy: 0 });
+    expect(at(1300, true)).toMatchObject({ alpha: 0.5, dy: 0 });
     expect(at(1400, true)).toMatchObject({ alpha: 1, dy: 0 });
   });
 
@@ -695,7 +697,9 @@ describe("the comic's sounds", () => {
     const oars = panel.cues!.filter((c) => c.ofMotion).map((c) => c.cue);
     expect(oars).toHaveLength(1);
     expect(names(true)).toContain(oars[0]);
-    expect(names(false)).toEqual(names(true).filter((c) => c !== oars[0]));
+    expect(names(false)).toEqual(
+      names(true).filter((c) => c !== oars[0] && !(c in GESTURE_CUES)),
+    );
   });
   it("a cue can be tuned and stopped: a Keeper's FA, a hum cut off", async () => {
     const { panelCues } =

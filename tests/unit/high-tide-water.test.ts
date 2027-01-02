@@ -15,6 +15,7 @@ vi.mock("../../apps/client/src/raid-map-atlas", async (original) => {
     drawn.push({ piece, a: how?.a ?? 1 });
   return {
     ...(await original<object>()),
+    madeAtlas: () => ({}),
     mapAtlas: () => ({}),
     raidMapLow: () => low.on,
     beginMapFrame: () => ({ under: { put }, over: { put } }),

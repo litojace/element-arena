@@ -10,8 +10,8 @@ const text = (file: string) => readFileSync(file, "utf8").replace(/\s+/g, " ");
 it.each([
   ["apps/client/public/terms.html", "once per account: {n} coins"],
   ["apps/site/terms/index.html", "once per account: {n} coins"],
-  ["apps/client/public/support.html", "It has {n} coins plus the Founder"],
-  ["apps/site/support/index.html", "It has {n} coins plus the Founder"],
+  ["apps/client/public/support.html", "{n} coins plus the Founder"],
+  ["apps/site/support/index.html", "{n} coins plus the Founder"],
   ["docs/founder-pack.md", "`{n} coins, a Founder frame, aura and title`"],
 ])("%s", (file, words) => {
   expect(text(file)).toContain(words.replace("{n}", said(FOUNDER_PACK.coins)));

@@ -18,7 +18,14 @@ import {
   SAFE_RING,
 } from "../../../packages/shared/src/raid-safe-place";
 import { circ, rad, rng, wob } from "./lagoon/brush";
-import { drawHill, HILLS, shorePath, type Hill } from "./lagoon/hills";
+import {
+  CRACK_BENDS,
+  drawFinds,
+  drawHill,
+  HILLS,
+  shorePath,
+  type Hill,
+} from "./lagoon/hills";
 import { drawShallows } from "./lagoon/shallows";
 import type { Ctx, MapPiece } from "./raid-map-atlas";
 
@@ -225,18 +232,18 @@ function drawGlint(c: Ctx) {
   c.fill();
 }
 
-/** The crack's main line for island i, crack ci, along the flat drawing's own lines. */
-function crackLine(R: number, i: number, ci: number) {
+/** The crack's main line for island i, crack ci, the way its hill says. */
+export function crackLine(R: number, i: number, ci: number) {
   const rnd = rng(i * 31 + ci * 7 + R);
-  const a = ci * 2.2 + i;
+  const a = HILLS[i].cracks[ci];
   const p0: Pt = [Math.cos(a) * R * 0.2, Math.sin(a) * R * 0.2];
   const p1: Pt = [
     p0[0] + Math.cos(a) * R * 0.45,
     p0[1] + Math.sin(a) * R * 0.45,
   ];
   const p2: Pt = [
-    p0[0] + Math.cos(a + 0.6) * R * 0.8,
-    p0[1] + Math.sin(a + 0.6) * R * 0.8,
+    p0[0] + Math.cos(a + CRACK_BENDS) * R * 0.8,
+    p0[1] + Math.sin(a + CRACK_BENDS) * R * 0.8,
   ];
   return { rnd, pts: jag([p0, p1, p2], 4.5, 1.6, rnd) };
 }
@@ -794,7 +801,12 @@ export function lagoonPieces(R: number): MapPiece[] {
         N.crack(R, i, ci),
         box.w,
         box.h,
-        (c) => drawCrack(c, R, ci, crackLine(R, i, ci)),
+        (c) => {
+          drawCrack(c, R, ci, crackLine(R, i, ci));
+          // It is in the sand: whatever stands there hides it.
+          c.globalCompositeOperation = "destination-out";
+          drawFinds(c, HILLS[i], R);
+        },
         {
           ax: -box.x0,
           ay: -box.y0,

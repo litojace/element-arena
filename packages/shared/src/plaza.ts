@@ -1508,6 +1508,9 @@ export interface PlazaPlace {
   /** A shorter name for its pin, where the full one has no room on the map
    * (the list beside the map keeps the full name). */
   pin?: string;
+  /** No other pin near it: its touch target can be a finger wide on a phone
+   * without taking a neighbour's taps. */
+  roomy?: true;
 }
 export const PLAZA_PLACES: readonly PlazaPlace[] = [
   {
@@ -1593,6 +1596,29 @@ export const PLAZA_PLACES: readonly PlazaPlace[] = [
     quests: ["fish"],
   },
 ];
+/**
+ * The story's place: the south gate, just inside its arch, within reach of
+ * the gate's Story button. It is on a map only while that gate leads
+ * somewhere (`plazaPlaces`), and not in PLAZA_PLACES, which the website and
+ * its pictures read too.
+ */
+export const PLAZA_STORY_PLACE: PlazaPlace = {
+  id: "story",
+  name: "Story",
+  blurb: "Go see who's off-key out there",
+  icon: "signpost",
+  x: PLAZA_GATE.x,
+  y: PLAZA_GATE.y - 90,
+  quests: [],
+  roomy: true,
+};
+/**
+ * The places a player's map shows, in its list's order: the story's first
+ * while its gate is open, since a phone's pins have no words and its list
+ * opens on the first rows.
+ */
+export const plazaPlaces = (open: { story: boolean }): readonly PlazaPlace[] =>
+  open.story ? [PLAZA_STORY_PLACE, ...PLAZA_PLACES] : PLAZA_PLACES;
 /** The place where a daily quest is done. */
 export const plazaPlaceOf = (quest: string) =>
   PLAZA_PLACES.find((p) => p.quests.includes(quest));

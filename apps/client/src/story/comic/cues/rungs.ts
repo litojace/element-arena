@@ -10,6 +10,7 @@
  * pop has a level of its own (bubble-pops.ts).
  */
 import type { ComicCue } from "./index";
+import { GESTURE_CUES } from "./gestures";
 
 /** A rung's level: the loudest 50 ms in a phone's range, at the default
  *  sliders, as sounds/files/*.levels.json measures it (dB; the Lobby's song
@@ -25,6 +26,9 @@ export const RUNG_DB = {
   shake: -28.9,
   /** Everything else that happens. */
   effect: -31.4,
+  /** A gesture's cartoon sound: low notes, which a phone plays softer than
+   *  this says; in a comic it is well under the bubbles' pop. */
+  light: -31.5,
   /** What goes on and on (rain, a fountain): it is heard for longer. */
   steady: -37.4,
 } as const;
@@ -56,11 +60,16 @@ const STEADY: readonly ComicCue[] = [
   ...(["surge", "trickle"] as const),
 ];
 
+const LIGHT: readonly ComicCue[] = Object.keys(
+  GESTURE_CUES,
+) as (keyof typeof GESTURE_CUES)[];
+
 /** The rung a cue stands on in a comic. */
 export function rungOf(cue: ComicCue): Rung {
   if (NOTES.includes(cue)) return "note";
   if (SHAKES.includes(cue)) return "shake";
   if (HITS.includes(cue)) return "hit";
+  if (LIGHT.includes(cue)) return "light";
   return STEADY.includes(cue) ? "steady" : "effect";
 }
 

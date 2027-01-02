@@ -1,0 +1,52 @@
+/* The one shadow under a fighter on the menus' stages: the Lobby's floors
+   and podiums, and the results' (art/stage-shade.ts). It is two halves of an
+   ellipse in one shape: `--rim` from its middle on the near side, and longer
+   by --tail-reach (shares of the rim) on the side of a tail near the floor,
+   where it pales to nothing. At 0 it is round and even. */
+:root[data-ui="poster"]
+  :is(.lobby-layer :is(.lobby-floor, .lobby-podium), .rx-actor)::before {
+  --halves: calc(2 + var(--tail-reach, 0));
+  /* How much of the paling there is: none when it is round. */
+  --pales: min(1, var(--tail-reach, 0) * 6);
+  content: "";
+  position: absolute;
+  border-radius: calc(100% / var(--halves)) calc(100% - 100% / var(--halves))
+    calc(100% - 100% / var(--halves)) calc(100% / var(--halves)) / 50%;
+  /* As dark as it is round up to near the old rim, then an easing to 0. */
+  --from: calc(180% / var(--halves));
+  --rest: calc(100% - var(--from));
+  background: linear-gradient(
+    90deg,
+    rgb(var(--shade-rgb) / var(--shade-alpha)) var(--from),
+    rgb(var(--shade-rgb) / calc(var(--shade-alpha) * (1 - 0.16 * var(--pales))))
+      calc(var(--from) + var(--rest) * 0.25),
+    rgb(var(--shade-rgb) / calc(var(--shade-alpha) * (1 - 0.5 * var(--pales))))
+      calc(var(--from) + var(--rest) * 0.5),
+    rgb(var(--shade-rgb) / calc(var(--shade-alpha) * (1 - 0.84 * var(--pales))))
+      calc(var(--from) + var(--rest) * 0.75),
+    rgb(var(--shade-rgb) / calc(var(--shade-alpha) * (1 - var(--pales)))) 100%
+  );
+}
+/* The Lobby's: the crisp core in the middle of the floor's box (owner, 5 Dec:
+   "kiểu C"; 7 Dec: no lighter ellipse round it), in the Lobby's ink. */
+:root[data-ui="poster"] .lobby-layer :is(.lobby-floor, .lobby-podium)::before {
+  --shade-rgb: var(--lobby-shadow-rgb);
+  --shade-alpha: var(--lobby-shadow-alpha);
+  left: 22%;
+  top: 22%;
+  width: calc(28% * var(--halves));
+  height: 56%;
+}
+/* The results': the court's light, the fighter's own footprint. */
+:root[data-ui="poster"] .rx-actor::before {
+  --shade-rgb: 8 6 12;
+  --shade-alpha: 0.42;
+  left: 50%;
+  top: calc(var(--ground) * 100%);
+  width: calc(var(--shade-wide) * 50% * var(--halves));
+  height: calc(var(--shade-deep) * 100%);
+  transform: translate(
+    calc((-100% + var(--aside, 0) / var(--shade-wide) * 200%) / var(--halves)),
+    -50%
+  );
+}

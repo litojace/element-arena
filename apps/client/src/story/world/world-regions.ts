@@ -12,9 +12,8 @@
  * since two pairs of roster colours are close (Inkpurr and Snoozaku;
  * Prismell and the Storm Twins).
  *
- * The places here (`at`, WORLD_START, WORLD_SPIRE) are the comic's night
- * map's (comic/scenery/paint/map-night.ts). On the world map itself the pins
- * stand where its painting says (world-pictures.ts).
+ * Where each stands is the painting's to say (world-pictures.ts PLACES), on
+ * the world map and on the comic's night map (comic/scenery/map-places.ts).
  */
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 
@@ -23,22 +22,15 @@ export interface WorldRegion {
   order: number;
   /** Its Keeper; null for the finale's region, which stays a "?". */
   keeper: RaidBossId | null;
-  /** Its place on the comic's map, in percent of it. */
-  at: readonly [x: number, y: number];
 }
 
 export const WORLD_REGIONS: readonly WorldRegion[] = [
-  { order: 1, keeper: "grumblecrag", at: [17, 58] },
-  { order: 2, keeper: "tidewyrm", at: [3, 26] },
-  { order: 3, keeper: "gloomshade", at: [29.3, 8] },
-  { order: 4, keeper: "somnara", at: [56, 9] },
-  { order: 5, keeper: "prismatail", at: [81.2, 7] },
-  { order: 6, keeper: "emberwing", at: [86.5, 34] },
-  { order: 7, keeper: "storm-twins", at: [90.5, 68] },
-  { order: 8, keeper: null, at: [66, 84] },
+  { order: 1, keeper: "grumblecrag" },
+  { order: 2, keeper: "tidewyrm" },
+  { order: 3, keeper: "gloomshade" },
+  { order: 4, keeper: "somnara" },
+  { order: 5, keeper: "prismatail" },
+  { order: 6, keeper: "emberwing" },
+  { order: 7, keeper: "storm-twins" },
+  { order: 8, keeper: null },
 ];
-
-/** Where the trail starts on the comic's map: the Plaza. */
-export const WORLD_START: readonly [number, number] = [46, 94];
-/** The Spire's foot and tip on the comic's map. */
-export const WORLD_SPIRE = { x: 50, foot: 70, top: 25 } as const;

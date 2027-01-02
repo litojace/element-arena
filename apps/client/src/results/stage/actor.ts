@@ -15,6 +15,7 @@ import { previewLook, RIG_FRAME } from "../../fighter-selection";
 import { lowGraphics } from "../../graphics-quality";
 import { LOBBY_FLOOR_Y, lobbyGround } from "../../ground";
 import { reducedMotion } from "../../reduced-motion";
+import { setStillShade } from "../../art/stage-shade";
 import { mountShopPreview, type ShopPreviewHandle } from "../../shop-preview";
 import { SELECTION_PREVIEW } from "../../shop-preview-layout";
 import { SIGNATURE_VICTORIES } from "../../skins/signature";
@@ -79,16 +80,22 @@ export function sceneSize(actor: Actor, room: number) {
   return scene ? (AIR * room * width) / (scene.reach.w * scale) : Infinity;
 }
 
-/** Its victory brings a scene: the one it wears, or its skin's own. */
-const bringsScene = ({ look, skin }: Actor) =>
-  !!(look.victory || ownScene("victory", skin?.skin, look.victory));
+/** The scene its victory brings: the one it wears, or its skin's own. */
+const broughtScene = ({ look, skin }: Actor) =>
+  look.victory
+    ? SIGNATURE_VICTORIES[look.victory]
+    : ownScene("victory", skin?.skin);
+/** Its victory brings a scene (a victory it wears may be a pose alone). */
+const bringsScene = (actor: Actor) =>
+  !!(actor.look.victory || broughtScene(actor));
 
 /** One ground point for the feet, the shadow and the aura: the Lobby's. */
-function standOnGround(element: HTMLElement, { champion }: Actor) {
+function standOnGround(element: HTMLElement, { champion, skin }: Actor) {
   const { line, wide, deep } = lobbyGround(champion);
   element.style.setProperty("--ground", line.toFixed(4));
   element.style.setProperty("--shade-wide", wide.toFixed(4));
   element.style.setProperty("--shade-deep", deep.toFixed(4));
+  setStillShade(element, "results", champion, skin);
 }
 
 /** Nothing moves: its stills stand there, not its rig. */
@@ -174,6 +181,7 @@ export class StageActor {
    * With `over`, that is called instead as the scene's time is up.
    * After a boss's fall it has celebrated in the fight already: a winner
    * without a scene comes on standing, and waves.
+   * Returns how long until it has celebrated, in ms.
    */
   play(
     mood: Mood,
@@ -188,7 +196,7 @@ export class StageActor {
       place?: number;
       over?: () => void;
     } = {},
-  ) {
+  ): number {
     clearTimeout(this.waiting);
     this.element.dataset.mood = mood;
     this.turn = place * TURN_S;
@@ -197,13 +205,11 @@ export class StageActor {
       scene ? sceneSize(this.actor, room) / this.element.offsetWidth : 1,
     );
     this.rig?.suspend(false);
+    const from =
+      after && mood === "win" && !bringsScene(this.actor) ? standsAt() : 0;
     const start = () => {
       this.showStill(mood);
-      this.rig?.hold(HELD[mood], {
-        from:
-          after && mood === "win" && !bringsScene(this.actor) ? standsAt() : 0,
-        turn: this.turn,
-      });
+      this.rig?.hold(HELD[mood], { from, turn: this.turn });
       if (scene && (over || !this.isStill()))
         this.waiting = setTimeout(
           over ?? (() => this.fit(1)),
@@ -213,6 +219,14 @@ export class StageActor {
     if (!this.rig && !this.stills) this.missed = start;
     else if (after) this.waiting = setTimeout(start, after);
     else start();
+    return after + 1000 * Math.max(0, this.celebrates(mood, !!over) - from);
+  }
+  /** How long its victory lasts (s), until it only stands and waves; a still
+   *  has its moment at once, held for its scene's time if that is `timed`. */
+  private celebrates(mood: Mood, timed: boolean) {
+    if (mood !== "win") return 0;
+    if (this.isStill()) return timed ? (sceneOf(this.actor)?.length ?? 0) : 0;
+    return standsAt(broughtScene(this.actor)?.length);
   }
   /** It owns a victory scene, which needs room of its own. */
   hasScene() {

@@ -12,7 +12,7 @@ from kinds import THING
 from noise import mix, rgb, smooth
 from paint import Air
 
-from . import palette as P
+from .platform import DEEP, DEEP_LOW
 
 AIR = Air(haze="#f3e3cc", near=0, far=1, least=0, most=0, lift="#080402", warm="#fff6e6",
           pen=0.95, sun=(0.05, 0.045, 0.02), shade=(0.03, 0.01, 0.05), rich=1.0, under=0.28,
@@ -41,7 +41,7 @@ WANDER = 0
 def depth(layer):
     """What shows between the clouds: the land, far down and blue."""
     hills = layer.cloudy(210, 3, 3)
-    return mix(rgb(P.DEEP), rgb(P.DEEP_LOW), smooth(0.35, 0.75, hills) * 0.8)
+    return mix(rgb(DEEP), rgb(DEEP_LOW), smooth(0.35, 0.75, hills) * 0.8)
 
 
 def widened(layer, shape, px):

@@ -3,10 +3,11 @@ import { wearing } from "./wearing";
 import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
+import { iceAt, swellAt, type SwellSpot } from "./chapter-2-waters";
 
-/** Its foot is behind everybody's (it is painted a little above its box's).
- *  Where the wave stands when Glacelle stops it, and the slide it leaves. */
-export const WAVE_AT = { x: 73, bottom: 13, height: 64 } as const;
+/** Where the wave stands when Glacelle stops it, and the slide it leaves:
+ *  its foot is behind everybody's. */
+export const WAVE_AT: SwellSpot = { x: 73, bottom: 16, size: 1.1 };
 const FREEZES_AT = 1100;
 /** Where the camera rests on the slide: the next page starts there. */
 const AT_THE_SLIDE = { x: -3, y: 1, zoom: 1.08 } as const;
@@ -50,7 +51,11 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 4400,
-        cues: [{ at: FREEZES_AT, cue: "iceCrack" }],
+        // It rushes in, and is caught at its loudest.
+        cues: [
+          { at: 0, cue: "wave", cutAfter: FREEZES_AT, fadeOut: 60 },
+          { at: FREEZES_AT, cue: "iceCrack" },
+        ],
         // Up along the slide.
         camera: {
           from: { x: 0, y: -4, zoom: 1.1 },
@@ -58,25 +63,19 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
           ms: 3000,
         },
         shake: { at: FREEZES_AT, strength: "light" },
-        props: [
-          {
-            picture: "shallows-wave",
-            spot: WAVE_AT,
+        waters: [
+          swellAt(WAVE_AT, {
+            lands: FREEZES_AT,
+            stops: FREEZES_AT,
             slide: { from: { x: 60, y: 0 }, at: 0, ms: FREEZES_AT },
             until: FREEZES_AT + 500,
             over: 500,
             // Water first, then a slide: with Reduce motion too.
             always: true,
-          },
-          // The same wave, gone to ice where it stands.
-          {
-            picture: "shallows-slide",
-            spot: WAVE_AT,
-            at: FREEZES_AT,
-            over: 800,
-            always: true,
-          },
+          }),
         ],
+        // The same wave, gone to ice where it stands.
+        props: [{ ...iceAt(WAVE_AT), at: FREEZES_AT, over: 800, always: true }],
         actors: [
           ...WATCHING,
           FLURRY,
@@ -127,7 +126,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
           to: { x: 4, y: 1, zoom: 1.16 },
           ms: 2600,
         },
-        props: [{ picture: "shallows-slide", spot: WAVE_AT }],
+        props: [iceAt(WAVE_AT)],
         actors: [
           ...WATCHING,
           {
@@ -227,7 +226,7 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
           to: AT_THE_QUEUE,
           ms: 2400,
         },
-        props: [{ picture: "shallows-slide", spot: WAVE_AT }],
+        props: [iceAt(WAVE_AT)],
         actors: [
           ...IN_THE_QUEUE,
           PUDDLE,
@@ -255,7 +254,7 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
         width: 1,
         ms: 4200,
         camera: { from: AT_THE_QUEUE, to: AT_THE_QUEUE, ms: 1000 },
-        props: [{ picture: "shallows-slide", spot: WAVE_AT }],
+        props: [iceAt(WAVE_AT)],
         actors: [
           ...wearing(IN_THE_QUEUE, {
             you: { mood: "normal", moods: [{ at: 2700, mood: "gentle" }] },
@@ -311,7 +310,7 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
           to: { x: 4, y: 0, zoom: 1.1 },
           ms: 3600,
         },
-        props: [{ picture: "shallows-slide", spot: WAVE_AT }],
+        props: [iceAt(WAVE_AT)],
         actors: [
           {
             who: "pangrove",

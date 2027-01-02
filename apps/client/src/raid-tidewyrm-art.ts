@@ -40,10 +40,12 @@ import {
 import type { RaidBossCue } from "./raid-boss-motion";
 import {
   beginMapFrame,
+  madeAtlas,
   mapAtlas,
   mapLayers,
   raidMapLow,
 } from "./raid-map-atlas";
+import { dropFinds, findsReady } from "./lagoon/finds";
 import { FLOOD, lagoonName, lagoonPieces } from "./raid-lagoon-pieces";
 import {
   drawAscendantTideWarning,
@@ -131,17 +133,23 @@ const progressOf = (w: RaidWarning, now: number) =>
  * the battle's density and the atlas near 7 MB of GPU memory (2 cost 13-15).
  */
 const LAGOON_K = 1.5;
-/** The islands' pieces for this raid; a story room's have its dry seabed too. */
+/**
+ * The islands' pieces for this raid; a story room's have its dry seabed too.
+ * None until the picture of what lies on the hills has come (lagoon/finds.ts):
+ * the loading screen waits for it (lagoonReady).
+ */
 function lagoonAtlas(scene: Phaser.Scene, state: Snapshot) {
-  const R = islandRadius(state);
-  return state.story
-    ? mapAtlas(
-        scene,
-        `lagoon-atlas-${R}-story`,
-        () => [...lagoonPieces(R), ...seabedPieces(R)],
-        LAGOON_K,
-      )
-    : mapAtlas(scene, `lagoon-atlas-${R}`, () => lagoonPieces(R), LAGOON_K);
+  const R = islandRadius(state),
+    key = `lagoon-atlas-${R}${state.story ? "-story" : ""}`,
+    made = madeAtlas(scene, key);
+  if (made || !findsReady()) return made;
+  const pieces = () => [
+    ...lagoonPieces(R),
+    ...(state.story ? seabedPieces(R) : []),
+  ];
+  const atlas = mapAtlas(scene, key, pieces, LAGOON_K);
+  dropFinds();
+  return atlas;
 }
 /** The islands' radius in this raid (Spring Tide makes them bigger). */
 const islandRadius = (state: Snapshot) =>
@@ -149,10 +157,10 @@ const islandRadius = (state: Snapshot) =>
   (state.raid?.trait === "spring-tide"
     ? TIDEWYRM.springIslandRadius
     : TIDEWYRM.islandRadius);
-/** Draw the lagoon's atlas now (the arena scene is being created), not mid-fight. */
-export function prewarmLagoon(scene: Phaser.Scene, state: Snapshot) {
-  if (state.raid?.boss === "tidewyrm") lagoonAtlas(scene, state);
-}
+/** Whether the lagoon's atlas is drawn, or the raid needs none. Asked while
+ * the match loads, it is drawn then, not mid-fight. */
+export const lagoonReady = (scene: Phaser.Scene, state: Snapshot) =>
+  state.raid?.boss !== "tidewyrm" || !!lagoonAtlas(scene, state);
 
 /** How long Tidelotl is seen sinking when it dives, before only its shadow shows. */
 const DIVE_SECONDS = 0.5;

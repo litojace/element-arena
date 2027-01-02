@@ -10,13 +10,15 @@ own shadows take from a picture painted without them, as a dark veil the comic
 turns up and down with the light.
 GOLDEN = 1 there keeps a flame's light gold on stone so blue that it would
 show pink; between 0 and 1 is part of the way.
+BROAD = 9 there closes the gaps of up to 9 pixels the light leaves, as the dark
+joints between lit stones: it looks the same and packs a third smaller.
 """
 import argparse
 import importlib
 import os
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 LEAST, FULL = 3.0, 26.0  # of 255: a difference nobody sees, one that is all lamplight
 
@@ -35,14 +37,22 @@ def golden(off, on, much):
     return np.clip(on + much * (gold - added), 0, 255)
 
 
-def light_between(unlit, lit, much=0.0):
+def closed(a, gap):
+    """A light's strength (0 to 1) with its narrow gaps closed."""
+    im = Image.fromarray((a * 255).round().astype(np.uint8))
+    return np.asarray(im.filter(ImageFilter.MaxFilter(gap)).filter(ImageFilter.GaussianBlur(gap / 3)), float) / 255
+
+
+def light_between(unlit, lit, much=0.0, broad=0):
     """RGBA: the lit picture where the lamps reach, see-through elsewhere."""
     off, on = (np.asarray(im.convert("RGBA"), float) for im in (unlit, lit))
     if much:
-        on = np.dstack([golden(off[..., :3], on[..., :3], much), on[..., 3]])
+        solid = np.clip(on[..., 3:] / 25.5 - 9, 0, 1)  # (smoke in the open air keeps its own colour)
+        on = np.dstack([golden(off[..., :3], on[..., :3], much * solid), on[..., 3]])
     more = np.abs(on[..., :3] - off[..., :3]).max(-1)
     t = np.clip((smoothed(more) - LEAST) / (FULL - LEAST), 0, 1)
     alpha = t * t * (3 - 2 * t)
+    alpha = closed(alpha, broad) if broad else alpha
     out = np.dstack([on[..., :3], alpha * on[..., 3]])
     return Image.fromarray(out.round().astype(np.uint8), "RGBA")
 
@@ -65,7 +75,7 @@ def main():
     path = lambda layer: os.path.join(o.work, f"{o.camera}-{layer}.png")
     place = importlib.import_module(o.place + ".pictures")
     for name, (lit, unlit) in getattr(place, "LIT", {}).items():
-        light_between(Image.open(path(unlit)), Image.open(path(lit)), getattr(place, "GOLDEN", 0.0)).save(path(name))
+        light_between(Image.open(path(unlit)), Image.open(path(lit)), getattr(place, "GOLDEN", 0.0), getattr(place, "BROAD", 0)).save(path(name))
         print(f"light {name}")
     for name, (open_, shadowed) in getattr(place, "SHADE", {}).items():
         shade_between(Image.open(path(open_)), Image.open(path(shadowed))).save(path(name))

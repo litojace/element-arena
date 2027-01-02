@@ -48,6 +48,10 @@ kept as files, and the browser decodes one when it is first drawn, in the same
 frame as its panel (tried with 5, 12 and 60 at once). None is downloaded
 during a match, its breaks included (`app/between-matches.ts`): a player can
 open the game again in the middle of one, or start a climb before all are in.
+At its end they wait for the results to come in: the words, stars and bars,
+the winner's celebration, and the saving with what it brings
+(`results/screen/entrance.ts`, one signal for every kind of match;
+`tests/visual/results-loading.spec.ts`).
 A match asks for its own ahead of the rest, decoded, behind its loading screen.
 `tests/visual/tiles-early-fight.spec.ts` starts one before they are in.
 

@@ -87,6 +87,16 @@ Not known: how a real older phone takes it (`?perf=1`).
   `story/octave/note-colours.ts`) on the HUD, on the floor and in panel 17's
   rings, as it does in the Plaza; the eighth is `--el-nature`. Its picture is
   the Plaza's note (`plaza/notes/note-mark.ts`).
+- **The row of notes** (`story/floor/note-row.ts`, `themes/poster/note-row.css`)
+  is a strip of night sky in a brass edge, as the Plaza's keys are, with the
+  Plaza's crystal balls in it (`plaza/notes/note-orb.ts`). A note reads by its
+  shape: a clouded ball isn't played yet, a ring with a star over it is being
+  played, a ball that sags with its ring out was missed and comes again, a
+  clear ball with a spark holds. The eighth is a pearl with a "?" until it
+  rings. Each name has its room from the start (`data-room`), so the strip
+  keeps one place and width through the fight. Every look is made with the
+  HUD, behind the loading screen; in the fight only `data-lit` and the name
+  change, through `hud-dom.ts`, and CSS fades one look into the next.
 - **The camera** (`octave-camera.ts`) keeps you and the Keeper whose note it
   is in view, with the line over its head clear of the HUD and the touch
   controls, as it does a raid's boss. A line stands over the highest head
@@ -152,9 +162,6 @@ coat on the same frame.
 - **DO!'s level.** The recording was recut on 22 Dec and peaks higher in its
   file, so its gain went from 0.335 to 0.243: in the game it plays at -27.3
   LUFS (whole file, gain applied) where the one before played at -26.4.
-- **A thrown shadow** (`story/comic/panel-shades.ts`) starts under the feet,
-  darkest there, and leans away from the place's lamp. A pose whose feet
-  are not under its middle says so with `shade.aside`.
 
 ## A secret until the reveal
 
