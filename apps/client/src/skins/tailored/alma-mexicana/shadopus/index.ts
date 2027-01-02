@@ -198,6 +198,7 @@ const HAT: StrawHat = {
  * for the bars of rosewood.
  */
 export const SHADOPUS: TailoredCostume = {
+  armholes: LINEN.base,
   dress: ({ dir }) => ({
     ...mallets(dir),
     body: {

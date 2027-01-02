@@ -244,6 +244,11 @@ const ownKit = (k: Kit, name: string) => {
   const id = k.url(name).slice(5, -1);
   return {
     id,
-    own: { ...definitions(id), wearer: k.wearer, cuffEnds: k.cuffEnds } as Kit,
+    own: {
+      ...definitions(id),
+      wearer: k.wearer,
+      view: k.view,
+      cuffEnds: k.cuffEnds,
+    } as Kit,
   };
 };

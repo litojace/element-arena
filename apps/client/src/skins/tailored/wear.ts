@@ -68,6 +68,7 @@ function drawWorn(costume: TailoredCostume, wearing: Wearing): WornLayers {
       const k: Kit = {
           ...definitions(`${outfit}-${view}-${part}-${place}`),
           wearer: { id, arms },
+          view,
         },
         art = piece(k);
       return art && k.take() + art;

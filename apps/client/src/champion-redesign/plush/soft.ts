@@ -186,10 +186,11 @@ export const sheen = (
 export const crownTicks = (color: string) =>
   line("M92 59q.8 3.4 0 6M100 57.6v7M108 59q-.8 3.4 0 6", color, 1.8, 0.36);
 
-/** The same between the shoulders, from behind. */
-export const backTicks = (color: string) =>
+/** The same between the shoulders, from behind: without the one where a tail
+ *  grows out of a bare back, if it `hasTail`. */
+export const backTicks = (color: string, hasTail = false) =>
   line(
-    "M84 134q.8 3.6 0 6.4M100 131v7.4M116 134q-.8 3.6 0 6.4M92 148q.6 3.4 0 6M108 148q-.6 3.4 0 6",
+    `M84 134q.8 3.6 0 6.4M100 131v7.4M116 134q-.8 3.6 0 6.4${hasTail ? "" : "M92 148q.6 3.4 0 6"}M108 148q-.6 3.4 0 6`,
     color,
     2,
     0.36,

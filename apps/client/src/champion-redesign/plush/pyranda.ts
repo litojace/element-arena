@@ -211,7 +211,7 @@ function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
           (shape) =>
             flat(shape, coat([0.79, fur.mid, 0])) +
             line(rings, fur.deep, 8, 0.3),
-          9,
+          { opens: 9 },
         )
       : k.form(
           ribbon(spine),
