@@ -96,11 +96,6 @@ const lines: Lines<typeof players> = {
   "players.photo.making": "사진 준비 중…",
   "players.photo.on": "사진 장착! 이제 다들 볼 수 있어요.",
 
-  "players.titles.title": "칭호",
-  "players.titles.note": "탭해서 장착 · 바로 저장",
-  "players.titles.none": "칭호 없음",
-  "players.titles.empty":
-    "랭크, 레이드, 업적, 이벤트로 칭호를 모아요. 여기에 쭉 모여요.",
   "players.titles.on": "칭호 장착! 이제 다들 볼 수 있어요.",
   "players.titles.off": "칭호를 뺐어요.",
 

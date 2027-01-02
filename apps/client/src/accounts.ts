@@ -63,6 +63,7 @@ import type { RaidData, RaidSeat, RaidTab } from "./screens/raid-hall-view";
 import { opensAt } from "./feature-unlocks";
 import { openBosses } from "./raid-doors/doors";
 import type { SpireTab } from "./screens/spire-view";
+import { achievementStateSchema } from "../../../packages/shared/src/achievements/api";
 import type { SpireProgress } from "../../../packages/shared/src/spire";
 import type { SpireWeeklyProgress } from "../../../packages/shared/src/spire-weekly";
 import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
@@ -154,6 +155,7 @@ import { storyScreensAllowed } from "./story/story-flag";
 import { loadStamps } from "./story/load-stamps";
 import type { HistoryQuery } from "./screens/match-history";
 import type { ProfileData } from "./screens/profile-view";
+import { claimTitle } from "./screens/titles/title-claim";
 import { openRanks, type RanksScreen } from "./screens/ranks";
 import type { RanksScope } from "./screens/ranks-view";
 import { RanksStore } from "./screens/rankings/store";
@@ -2751,6 +2753,7 @@ export class AccountUI {
     | "nameStatus"
     | "stamps"
     | "purchases"
+    | "achievements"
   > = { progress: null, raids: null, nameStatus: null };
   /**
    * The player card and profile: a panel inside the Lobby (HUD → your
@@ -2817,6 +2820,21 @@ export class AccountUI {
             throw new Error(t("welcome.session.card"));
           await this.wearOne({ kind: "title", titleId: titleId || null });
         },
+        claimTitle: async (ref) => {
+          if (this.account?.id !== accountId)
+            throw new Error(t("welcome.session.card"));
+          const said = await claimTitle(ref, (path, body) =>
+            this.api(path, body),
+          );
+          this.copyStore.answer(this.copyKey("/api/achievements"), said.state);
+          this.profileData = { ...this.profileData, achievements: said.state };
+          // The coins in the top bar rise at once; the title comes with the
+          // account.
+          this.balanceIs(said.balance);
+          this.renderNav();
+          await this.refreshAccount();
+          return said.coins;
+        },
         nameTerms: () => this.loadNameTerms(accountId),
         rename: async (name, price) => {
           if (this.account?.id !== accountId)
@@ -2882,6 +2900,7 @@ export class AccountUI {
         journey: () => void this.showJourney(),
         raids: (boss) =>
           void this.showRaids(boss, boss ? "rewards" : undefined),
+        spire: () => void this.showRaids(undefined, undefined, "climb"),
         history: (q) => this.matchHistory(q),
         playBot: this.hooks.playBot,
         // The Fighters screen is the Lobby's: no way to it from the Plaza.
@@ -2920,7 +2939,22 @@ export class AccountUI {
       this.profileData = { ...this.profileData, stamps };
       if (stamps.length) this.profileScreen?.refresh();
     });
+    void this.loadTitleCounts(accountId);
     await this.loadProfile(accountId);
+  }
+  /** What the server counted: how far each title is (the Titles tab). */
+  private async loadTitleCounts(accountId: string) {
+    const said = await this.fetchCopy("/api/achievements").catch(() => null);
+    const parsed = achievementStateSchema.safeParse(said);
+    // Without it the page still has every title, with no numbers.
+    if (said && !parsed.success)
+      console.warn(
+        "GET /api/achievements: not the shape this app knows, at",
+        parsed.error.issues.map((i) => i.path.join(".")),
+      );
+    if (!parsed.success || this.account?.id !== accountId) return;
+    this.profileData = { ...this.profileData, achievements: parsed.data };
+    this.profileScreen?.refresh();
   }
   /** What a name change costs and the coins there are for it. */
   private async loadNameTerms(accountId: string) {

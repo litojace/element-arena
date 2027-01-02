@@ -4,8 +4,8 @@
  *
  * A panel: your card on the left (your Lobby fighter in the look you wear,
  * your title, name, level, rank and best mastery), and beside it your
- * matches, wins, win rate and raid clears as four tiles; your titles as
- * chips that equip on tap; mastery for every fighter; Journey and Ranked
+ * matches, wins, win rate and raid clears as four tiles; every title, worn
+ * from its own tab (titles/); mastery for every fighter; Journey and Ranked
  * summaries; raid trophies per boss; achievements; links to Ranks, Journey
  * and raid rewards. A guest saves their account here. Share card draws the
  * card as a picture (screens/profile.ts). Every number is the server's.
@@ -37,6 +37,7 @@ import {
   RAID_BOSS_ORDER,
   type RaidBossId,
 } from "../../../../packages/shared/src/raid-roster";
+import type { AchievementState } from "../../../../packages/shared/src/achievements/api";
 import type {
   RaidLoadout,
   RaidProgress,
@@ -44,7 +45,6 @@ import type {
 import type { AvatarStyle } from "../../../../packages/shared/src/avatars";
 import { avatarImage, identityPortrait } from "../portraits";
 import { avatarPicker } from "./avatar-picker";
-import { sortTitles } from "../player-nameplate";
 import { titleTag } from "../title-tag";
 import { raidSplashImage } from "../raid-splash-art";
 import { menuIcon } from "../menu-icons";
@@ -62,6 +62,7 @@ import { mastery } from "./roster-view";
 import { masteryEntries } from "./mastery/mastery-model";
 import { masteryName, type MasteryData } from "./mastery/mastery-parts";
 import { masteryTab } from "./mastery/mastery-tab";
+import { titlesTab, titlesView, type TitlesView } from "./titles/titles-tab";
 import { serverNow } from "../server-clock";
 import { countdownText } from "../ui/countdown";
 import { nameRule } from "./name-change";
@@ -69,8 +70,7 @@ import { seasonState } from "./journey-view";
 import { rankProgress, rankText } from "./ranks-view";
 import { historyMarkup, type HistoryState } from "./match-history-view";
 import { t } from "../i18n";
-import { itemMark, quietMark, type NewMarks } from "../new-marks/marks";
-import { titleItem } from "../new-marks/item-place";
+import { quietMark, type NewMarks } from "../new-marks/marks";
 import { spireBadge } from "../spire/badge";
 import { cardStamps } from "../story/chapter-stamp";
 import type { ChapterStamp } from "../../../../packages/shared/src/story/stamps";
@@ -106,6 +106,9 @@ export interface ProfileData extends NewMarks {
   progress: Progress | null;
   progressProblem?: string;
   raids: RaidProgress | null;
+  /** What the server counted for the achievements, once read: how far each
+   * title is. */
+  achievements?: AchievementState;
   /** Their highest Spire floor (spire/badge.ts); none or 0: no mark. */
   spireFloor?: number;
   /** Story mode's chapter stamps, once read (story/load-stamps.ts). */
@@ -128,8 +131,6 @@ export interface ProfileData extends NewMarks {
   fighterPages?: boolean;
 }
 export interface ProfileView {
-  /** The last answer ("Title on." or the server's reason). */
-  status: string;
   /** The guest's save-account answer. */
   saveStatus: string;
   /** The name form is open. */
@@ -146,6 +147,8 @@ export interface ProfileView {
   deleteMessage: string;
   /** The tab open (every screen size: one part at a time, no long scroll). */
   tab: ProfileTab;
+  /** The Titles tab: its kind, the title chosen, the place shown. */
+  titles: TitlesView;
   /** The Mastery tab's fighter whose road is open. */
   masteryOpen: CharacterId | null;
   /** Your photo is on its way to the server. */
@@ -164,7 +167,6 @@ const PROFILE_TABS: ProfileTab[] = [
   "trophies",
 ];
 export const profileView = (): ProfileView => ({
-  status: "",
   saveStatus: "",
   renaming: false,
   nameBusy: false,
@@ -173,6 +175,7 @@ export const profileView = (): ProfileView => ({
   deleteBusy: false,
   deleteMessage: "",
   tab: "overview",
+  titles: titlesView(),
   masteryOpen: null,
   photoBusy: false,
   avatarStatus: null,
@@ -190,8 +193,6 @@ export function nameLockedFor(s: NameStatus | null, now = serverNow()) {
 }
 
 const num = (n: number) => n.toLocaleString("en-US");
-const safeColor = (c: string | null | undefined, fallback = "#a9b4c9") =>
-  c && /^#[0-9a-f]{6}$/i.test(c) ? c : fallback;
 const elVar = (c: CharacterId) =>
   `var(--el-${CHARACTERS[c].element.toLowerCase()})`;
 
@@ -338,20 +339,6 @@ function tiles(d: ProfileData) {
 const section = (title: string, note: string, id: string) =>
   `<div class="pf-section"><h3 class="ui-h" id="${id}">${esc(title)}</h3><small class="ui-note">${esc(note)}</small></div>`;
 
-/** Titles as chips: a tap wears it, saved at once. */
-function titleChips(d: ProfileData, view: ProfileView) {
-  const sorted = sortTitles(d.titles);
-  const current = sorted.find((t) => t.name === d.title)?.id ?? "";
-  const noTitle = t("players.titles.none");
-  const chip = (t: Title | null) => {
-    const id = t?.id ?? "";
-    const on = id === current;
-    const color = t ? safeColor(t.color) : "var(--ui-dim)";
-    return `<button type="button" class="pf-title-chip${on ? " is-on" : ""}" style="--title:${color}" aria-pressed="${on}" data-profile-title="${esc(id)}"${t?.description ? ` title="${esc(t.description)}"` : ""}>${t ? titleTag(t.name, t.color, { fit: true, still: true }) : `<span>${noTitle}</span>`}${id ? itemMark(d, titleItem(id)) : ""}</button>`;
-  };
-  return `<div class="pf-titles" role="group" aria-labelledby="pf-titles-h">${chip(null)}${sorted.map(chip).join("")}</div>${sorted.length ? "" : `<p class="ui-note">${t("players.titles.empty")}</p>`}<p class="ui-note pf-status" role="status">${esc(view.status)}</p>`;
-}
-
 function summaries(d: ProfileData) {
   const lvl = d.journey ? playerLevel(d.journey.xp) : null;
   const s = d.journey ? seasonState(d.journey) : null;
@@ -425,30 +412,37 @@ const masteryData = (d: ProfileData, view: ProfileView): MasteryData => ({
   pages: !!d.fighterPages,
 });
 
+function overview(d: ProfileData, view: ProfileView) {
+  const who = `<p class="ui-note pf-who">${esc(d.role)}${d.email ? ` · ${esc(d.email)}` : ""}</p>`;
+  // Who you are and Delete account share one line.
+  return `${tiles(d)}${d.guest ? saveAccount(view) : ""}${nameRow(d, view)}${summaries(d)}${rivalsMarkup(d.progress)}<div class="pf-account">${who}${deleteRow(d, view)}</div>`;
+}
+
+/** These take the whole panel: the card is on the other tabs. */
+const WIDE_TABS: readonly ProfileTab[] = ["titles", "mastery"];
+
 function main(d: ProfileData, view: ProfileView) {
   if (!d.progress && d.progressProblem)
     return `${tiles(d)}${emptyState(t("players.records.problem"), d.progressProblem, button(t("players.retry"), { icon: "again", size: "s", attrs: { "data-profile-retry": true } }))}${deleteRow(d, view)}`;
-  const titles = `${section(t("players.titles.title"), t("players.titles.note"), "pf-titles-h")}${titleChips(d, view)}`;
-  const trophy = `${section(t("players.trophies"), t("players.trophies.note"), "pf-trophy-h")}${trophies(d)}${achievements(d)}`;
-  const who = `<p class="ui-note pf-who">${esc(d.role)}${d.email ? ` · ${esc(d.email)}` : ""}</p>`;
-  const overview = `${tiles(d)}${d.guest ? saveAccount(view) : ""}${nameRow(d, view)}`;
-  const matches = d.history
-    ? historyMarkup(d.history, {
-        canOpen: d.canOpen,
-        replay: d.replay,
-      })
-    : "";
   // One tab at a time on every screen (its tabs sit in the head): the
   // column used to hold everything on a desktop, a long scroll.
-  return {
-    // Who you are and Delete account share one line.
-    overview: `${overview}${summaries(d)}${rivalsMarkup(d.progress)}<div class="pf-account">${who}${deleteRow(d, view)}</div>`,
-    matches,
-    avatar: avatarPicker(d, view),
-    titles,
-    mastery: masteryTab(masteryData(d, view)),
-    trophies: trophy,
-  }[view.tab];
+  const draw: Record<ProfileTab, () => string> = {
+    overview: () => overview(d, view),
+    matches: () =>
+      d.history
+        ? historyMarkup(d.history, { canOpen: d.canOpen, replay: d.replay })
+        : "",
+    avatar: () => avatarPicker(d, view),
+    titles: () =>
+      titlesTab(
+        { ...d, level: d.journey ? playerLevel(d.journey.xp).level : 0 },
+        view.titles,
+      ),
+    mastery: () => masteryTab(masteryData(d, view)),
+    trophies: () =>
+      `${section(t("players.trophies"), t("players.trophies.note"), "pf-trophy-h")}${trophies(d)}${achievements(d)}`,
+  };
+  return draw[view.tab]();
 }
 
 export function profileMarkup(view: ProfileView, d: ProfileData) {
@@ -477,8 +471,7 @@ export function profileMarkup(view: ProfileView, d: ProfileData) {
         )
       : "";
   const body = main(d, view);
-  // The Mastery tab takes the whole panel: the card is on the other tabs.
-  const wide = !!d.progress && view.tab === "mastery";
+  const wide = !!d.progress && WIDE_TABS.includes(view.tab);
   // A class, not `.pf-main:has(> .pf-account)`: that rule (with its `> *`)
   // made Chrome re-check it on every style change anywhere in the page,
   // battles included, where the Profile screen sits closed. It cost about

@@ -97,11 +97,6 @@ const lines: Lines<typeof players> = {
   "players.photo.making": "Đang làm ảnh cho bạn…",
   "players.photo.on": "Đã đổi ảnh. Mọi người thấy liền nè.",
 
-  "players.titles.title": "Danh hiệu",
-  "players.titles.note": "Chạm để đeo · tự lưu",
-  "players.titles.none": "Không danh hiệu",
-  "players.titles.empty":
-    "Kiếm danh hiệu từ xếp hạng, raid, thành tựu và sự kiện. Có cái nào là hiện ở đây.",
   "players.titles.on": "Đã đeo danh hiệu. Mọi người thấy liền nè.",
   "players.titles.off": "Đã tháo danh hiệu.",
 

@@ -134,6 +134,8 @@ const PANELS: Panel[] = [
       "/api/raids",
       "/api/account/name",
       "/api/matches/history",
+      // How far each title is (the Titles tab).
+      "/api/achievements",
     ],
   },
   {

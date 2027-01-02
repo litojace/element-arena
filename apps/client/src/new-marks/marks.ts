@@ -28,16 +28,19 @@ const markFor = (d: NewMarks, under: (id: string) => boolean): Mark =>
       ? "gone"
       : null;
 
-/** The mark on the way to new items: on what holds one that `under` picks. */
-export function quietMark(d: NewMarks, under: (place: ItemPlace) => boolean) {
-  const mark = markFor(d, (id) => {
-    const place = itemPlace(id);
-    return !!place && under(place);
-  });
+/** The quiet mark on the way to new items, `under` picking them by id. */
+export function wayMark(d: NewMarks, under: (id: string) => boolean) {
+  const mark = markFor(d, under);
   return mark
     ? `<i class="lobby-badge is-new way-new${mark === "gone" ? " is-gone" : ""}"><span class="sr-only">${t("fighters.new")}</span></i>`
     : "";
 }
+/** The same, on what holds a place that `under` picks. */
+export const quietMark = (d: NewMarks, under: (place: ItemPlace) => boolean) =>
+  wayMark(d, (id) => {
+    const place = itemPlace(id);
+    return !!place && under(place);
+  });
 /** Is something new there? For a control whose spoken name is written out. */
 export const holdsNew = (d: NewMarks, under: (place: ItemPlace) => boolean) =>
   [...(d.fresh ?? [])].some((id) => {

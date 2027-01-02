@@ -19,7 +19,8 @@ const TITLES = [
 const WON = [`title-${id(3)}`, `title-${id(4)}`];
 const card = "#account-profile";
 const den = "#hub-den";
-const chip = (n: number) => `[data-profile-title="${id(n)}"]`;
+const row = (n: number) =>
+  `[data-title-pick="${TITLES.find((x) => x.id === id(n))!.name}"]`;
 const denTile = (name: string) => `[data-den="${name}"]`;
 const titlesTab = '[data-ui-profile-tab="titles"]';
 
@@ -36,7 +37,7 @@ async function start(page: Page, fresh: string[], lang: Locale = "en") {
   return openLobby(page);
 }
 
-test("a title is new until its chip is tapped", async ({ page }) => {
+test("a title is new until its row is tapped", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   const errors = await start(page, WON);
   await expect(mark(page, card)).toHaveCount(1);
@@ -49,20 +50,19 @@ test("a title is new until its chip is tapped", async ({ page }) => {
   await page.click(titlesTab);
   const order = () =>
     page
-      .locator("[data-profile-title]")
+      .locator("[data-title-pick]")
       .evaluateAll((all) =>
-        all.map((e) => (e as HTMLElement).dataset.profileTitle),
+        all.map((e) => (e as HTMLElement).dataset.titlePick),
       );
   const before = await order();
-  await expect(mark(page, ".pf-titles")).toHaveCount(2);
-  await expect(mark(page, chip(2))).toHaveCount(0);
+  await expect(mark(page, ".tl-list")).toHaveCount(2);
+  await expect(mark(page, row(2))).toHaveCount(0);
   await page.waitForTimeout(1800);
   expect(await seen(page)).toEqual([]);
-  await page.click(chip(3));
-  await expect(mark(page, chip(3))).toHaveCount(0);
+  await page.click(row(3));
+  await expect(mark(page, row(3))).toHaveCount(0);
   await expect(mark(page, titlesTab)).toHaveCount(1);
-  await expect(page.locator(chip(4))).toBeEnabled();
-  await page.click(chip(4));
+  await page.click(row(4));
   await expect(mark(page, titlesTab)).toHaveCount(0);
   await expect(mark(page, card)).toHaveCount(0);
   expect(await order()).toEqual(before);

@@ -582,6 +582,49 @@ window.fetch = async (input, init) => {
                                     w.__recent
                                   ? w.__recent
                                   : API[url.pathname];
+    // What the server counted for the achievements (window.__achievements);
+    // nothing yet without it.
+    if (url.pathname === "/api/achievements")
+      return Response.json(
+        (window as { __achievements?: unknown }).__achievements ?? {
+          counts: {},
+          done: [],
+          claimed: [],
+          medals: 0,
+          secrets: { total: 0, found: [], hidden: [] },
+        },
+      );
+    // A claim pays 150 coins and gives the title window.__claimGives names
+    // for it; window.__claimOutcome: another answer than `paid`.
+    if (url.pathname === "/api/achievements/claim") {
+      const win = window as any,
+        [ref] = JSON.parse(String(init?.body)).refs as string[],
+        outcome = win.__claimOutcome ?? "paid",
+        paid = outcome === "paid",
+        given = win.__claimGives?.[ref!];
+      if (paid) {
+        win.__achievements.claimed.push(ref);
+        win.__accountPatch.ownedTitles = [
+          ...win.__accountPatch.ownedTitles,
+          given,
+        ];
+      }
+      return Response.json({
+        claims: [
+          {
+            ref,
+            outcome,
+            coins: paid ? 150 : 0,
+            titles: paid ? [given.name] : [],
+            items: [],
+            owed: [],
+          },
+        ],
+        coins: paid ? 150 : 0,
+        balance: 2340 + (paid ? 150 : 0),
+        state: win.__achievements,
+      });
+    }
     // window.__serverTime: the server's clock, sent as the real server does
     // (X-Server-Time); otherwise no header, so the device clock is used.
     const headers: Record<string, string> = {

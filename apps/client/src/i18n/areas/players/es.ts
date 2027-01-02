@@ -98,11 +98,6 @@ const lines: Lines<typeof players> = {
   "players.photo.making": "Preparando tu foto…",
   "players.photo.on": "Foto puesta. Ya la ven los demás.",
 
-  "players.titles.title": "Título",
-  "players.titles.note": "Toca para ponértelo · se guarda al instante",
-  "players.titles.none": "Sin título",
-  "players.titles.empty":
-    "Gana títulos con rangos, raids, logros y eventos. Aparecen aquí.",
   "players.titles.on": "Título puesto. Ya lo ven los demás.",
   "players.titles.off": "Título quitado.",
 

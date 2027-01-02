@@ -96,11 +96,6 @@ const lines: Lines<typeof players> = {
   "players.photo.making": "写真を準備中…",
   "players.photo.on": "写真を設定したよ。みんなにもう見えてる。",
 
-  "players.titles.title": "称号",
-  "players.titles.note": "タップで装備 · すぐ保存",
-  "players.titles.none": "称号なし",
-  "players.titles.empty":
-    "称号はランク、レイド、実績、イベントでもらえるよ。ここに並ぶからね。",
   "players.titles.on": "称号を装備したよ。みんなにもう見えてる。",
   "players.titles.off": "称号を外したよ。",
 

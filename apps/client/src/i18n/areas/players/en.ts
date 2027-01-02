@@ -105,11 +105,6 @@ export const players = {
   "players.photo.making": "Making your picture…",
   "players.photo.on": "Picture on. Everyone sees it now.",
 
-  "players.titles.title": "Title",
-  "players.titles.note": "Tap to wear it · saved instantly",
-  "players.titles.none": "No title",
-  "players.titles.empty":
-    "Titles from ranks, raids, achievements and events land here.",
   "players.titles.on": "Title on. Everyone sees it now.",
   "players.titles.off": "Title off.",
 

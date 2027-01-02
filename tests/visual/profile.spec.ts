@@ -366,12 +366,10 @@ for (const size of SIZES)
         "5",
       ]);
       await tab("titles");
-      await expect(panel.locator(".pf-title-chip")).toHaveCount(
-        TITLES.length + 1,
-      );
-      await expect(panel.locator(".pf-title-chip.is-on")).toHaveText(
-        "Cragbreaker",
-      );
+      await expect(panel.locator(".tl-row")).toHaveCount(TITLES.length);
+      await expect(
+        panel.locator(".tl-row", { has: page.locator(".tl-worn") }),
+      ).toHaveAttribute("data-title-pick", "Cragbreaker");
       await tab("mastery");
       await expect(panel.locator(".ms-tile")).toHaveCount(18);
       // Every fighter is one shared picture, not inline art
@@ -423,7 +421,7 @@ for (const size of SIZES)
           };
         });
       const places: Record<string, unknown> = {};
-      for (const t of ["overview", "matches", "avatar", "titles", "trophies"]) {
+      for (const t of ["overview", "matches", "avatar", "trophies"]) {
         await tab(t);
         places[t] = await cardPlace();
       }
@@ -435,9 +433,11 @@ for (const size of SIZES)
         ).toBeLessThanOrEqual(1);
       for (const [t, p] of Object.entries(places))
         expect(p, `the card on the ${t} tab`).toEqual(first);
-      // Mastery takes the whole panel, without the card.
-      await tab("mastery");
-      await expect(card).toHaveCount(0);
+      // Titles and Mastery take the whole panel, without the card.
+      for (const t of ["titles", "mastery"]) {
+        await tab(t);
+        await expect(card).toHaveCount(0);
+      }
       // Every tab fits its column, nothing cut off or spilling.
       for (const t of ["overview", "matches", "titles", "mastery"]) {
         await tab(t);
@@ -481,12 +481,13 @@ for (const size of SIZES)
       await centred(page, "[data-profile-rename]", "Change name");
       await boxCentred(page, ".pf-name-now", ".pf-name-row", "name", "y");
       await tab("titles");
-      await centred(page, '.pf-title-chip[data-profile-title=""]', "No title");
-      await centred(page, ".pf-title-chip.is-on", "worn title");
+      // (Its underline is ink too, so across only.)
+      await centred(page, ".tl-off", "Take off", 1, { across: true });
+      await centred(page, ".tl-wearing", "the worn title's button");
       // No row of Ranks / Journey / Raid rewards links: the Journey and
       // Ranked tiles and the trophies above open those already.
       await expect(panel.locator(".pf-links")).toHaveCount(0);
-      // One size each: tiles, title chips' height, mastery tiles, trophies,
+      // One size each: tiles, title rows' height, mastery tiles, trophies,
       // the two summaries; the tiles share a top edge.
       await tab("mastery");
       // (A row where nobody has played has no line of wins.)
@@ -502,15 +503,15 @@ for (const size of SIZES)
       await tab("trophies");
       expect(await sizes(page, ".pf-trophy"), "trophies").toHaveLength(1);
       await tab("titles");
-      const chipHeights = await page.evaluate(
+      const rowHeights = await page.evaluate(
         () =>
           new Set(
-            Array.from(document.querySelectorAll(".pf-title-chip")).map((e) =>
+            Array.from(document.querySelectorAll(".tl-row")).map((e) =>
               Math.round(e.getBoundingClientRect().height),
             ),
           ).size,
       );
-      expect(chipHeights, "title chips' height").toBe(1);
+      expect(rowHeights, "title rows' height").toBe(1);
       await tab("overview");
       expect(await sizes(page, ".pf-tile"), "tiles").toHaveLength(1);
       expect(await sizes(page, ".pf-mini"), "summaries").toHaveLength(1);
@@ -581,7 +582,7 @@ for (const size of SIZES)
     }
   });
 
-test("titles wear on a tap, a refusal says why; a guest can save their account", async ({
+test("a title worn is on the card, a refusal says why; a guest can save their account", async ({
   browser,
 }) => {
   test.setTimeout(150_000);
@@ -593,37 +594,44 @@ test("titles wear on a tap, a refusal says why; a guest can save their account",
     const { errors, panel } = await open(page, SIZES[1]);
     // Titles have their own tab on a desktop too.
     await panel.locator('[data-ui-profile-tab="titles"]').click();
-    const expert = panel.locator(".pf-title-chip", { hasText: "Expert" });
-    await expert.click();
-    await expect(panel.locator(".pf-title-chip.is-on")).toHaveText("Expert");
-    await expect(panel.locator(".pf-status")).toHaveText(
-      "Title on. Everyone sees it now.",
-    );
+    // (titles-page.spec.ts has the page itself.)
+    const titlesTab = panel.locator('[data-ui-profile-tab="titles"]'),
+      overview = panel.locator('[data-ui-profile-tab="overview"]'),
+      worn = panel.locator(".tl-row", { has: page.locator(".tl-worn") }),
+      said = panel.locator(".tl-stage [role=status]"),
+      wear = panel.locator(".tl-acts .is-primary");
+    await panel.locator('.tl-row[data-title-pick="Expert"]').click();
+    await wear.click();
+    await expect(worn).toHaveAttribute("data-title-pick", "Expert");
+    await expect(said).toHaveText("Title on. Everyone sees it now.");
+    // The card, on the Overview, shows it.
+    await overview.click();
     await expect(panel.locator(".pf-card-title")).toHaveText("Expert");
+    await titlesTab.click();
     // The corner's card shows no title (owner, 4 Dec): the Profile does.
     await expect(page.locator("#account-profile .nav-title")).toHaveCount(0);
-    await expect(expert).toBeFocused();
-    await panel.locator('.pf-title-chip[data-profile-title=""]').click();
-    await expect(panel.locator(".pf-title-chip.is-on")).toHaveText("No title");
+    await panel.locator(".tl-off").click();
+    await expect(worn).toHaveCount(0);
+    await overview.click();
     await expect(panel.locator(".pf-card-title")).toHaveCount(0);
+    await titlesTab.click();
     // Saved, so it is what a refusal goes back to.
     await expect
       .poll(() => page.evaluate(() => (window as any).__titleCalls.at(-1)))
       .toBe("");
     await page.evaluate(() => ((window as any).__refuseTitle = true));
-    await panel.locator(".pf-title-chip", { hasText: "Pupil" }).click();
-    await expect(panel.locator(".pf-status")).toHaveText(
-      "That title is not yours.",
-    );
-    await expect(panel.locator(".pf-title-chip.is-on")).toHaveText("No title");
+    await panel.locator('.tl-row[data-title-pick="Pupil"]').click();
+    await wear.click();
+    await expect(said).toHaveText("That title is not yours.");
+    await expect(worn).toHaveCount(0);
     // Each saved a moment after its tap; tapped fast, only the last.
     const calls = await page.evaluate(() => (window as any).__titleCalls);
     expect(calls.at(-1)).toBe(TITLES[3].id);
     expect(calls.length).toBeLessThanOrEqual(3);
-    // Keyboard: arrows move along the chips.
-    await panel.locator('.pf-title-chip[data-profile-title=""]').focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(panel.locator(".pf-title-chip").nth(1)).toBeFocused();
+    // Keyboard: arrows move along the list.
+    await panel.locator(".tl-row").first().focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(panel.locator(".tl-row").nth(1)).toBeFocused();
     // Share card opens the picture (share-card.spec.ts has the rest); no
     // share sheet here, so Save image downloads it.
     await panel.locator("[data-profile-share]").click();

@@ -295,7 +295,7 @@ test.describe("phone: less scrolling", () => {
     expect(tabs.y + tabs.height).toBeLessThanOrEqual(head.y + head.height + 1);
     for (const [t, shows] of [
       ["overview", ".pf-tile"],
-      ["titles", ".pf-title-chip"],
+      ["titles", ".tl-row"],
       ["mastery", ".ms-tile"],
       ["trophies", ".pf-trophy"],
     ]) {

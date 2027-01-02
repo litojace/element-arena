@@ -10,6 +10,7 @@ import {
   type ProfileView,
 } from "./profile-view";
 import { friendAvatarLocked } from "./avatar-picker";
+import { currentTitle } from "../../../../packages/shared/src/title-tier";
 import { AVATAR_BY_ID } from "../../../../packages/shared/src/avatars";
 import { sharePlayerCard } from "./profile-card";
 import { historyController, type HistoryQuery } from "./match-history";
@@ -19,6 +20,8 @@ import { nameBill, nameConfirm } from "./name-change";
 import type { CharacterId } from "../../../../packages/shared/src/index";
 import { t } from "../i18n";
 import { showRoad } from "./mastery/mastery-tab";
+import { titlesController } from "./titles/titles-control";
+import { titlesWindow } from "./titles/titles-window";
 import { DELETE_WORD, saysDelete } from "./delete-account-form";
 import { untoldPurchases } from "../net/api-problem";
 import "./profile.css";
@@ -27,7 +30,7 @@ import "./match-history.css";
 /**
  * The player card's behaviour (UI remodel step 7). Markup comes from
  * profile-view.ts. It opens inside the Lobby as a panel from the HUD's
- * profile button. A title chip wears that title at once (the server's
+ * profile button. Wear puts a title on at once (the server's
  * answer, or its reason); Share card draws the card as a picture.
  */
 export interface ProfileHooks {
@@ -38,7 +41,8 @@ export interface ProfileHooks {
   photo(file: File): Promise<void>;
   /** Wear a library avatar: data() has it at once; rejects if refused. */
   avatar(id: string): Promise<void>;
-  /** An avatar or a title was refused after the card closed: say so. */
+  /** Say what went wrong over the screen: an avatar or a title refused
+   * after the card closed, a share card not drawn. */
   missed?(message: string): void;
   /** The player tapped this title: its NEW mark goes. */
   looked?(titleId: string): void;
@@ -53,11 +57,14 @@ export interface ProfileHooks {
   save(email: string): Promise<string>;
   /** Delete the account for good; resolves once it's gone (signed out). */
   deleteAccount(): Promise<void>;
+  /** Claim a title won, answering the coins it paid. */
+  claimTitle(ref: string): Promise<number>;
   /** Load the records again (after a problem). */
   retry(): Promise<void>;
   ranks(): void;
   journey(): void;
   raids(boss?: RaidBossId): void;
+  spire(): void;
   /** A page of your match history (docs/match-history.md). */
   history?(q: HistoryQuery): Promise<MatchHistory>;
   /** Play a bot of that level again (an opened bot match's button). */
@@ -117,6 +124,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     const next = parse(profileMarkup(view, data()));
     patch(root(), template, next);
     template = next;
+    titlesList.rendered(view.titles.kind);
   }
   const focusOn = (selector: string) =>
     root().querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
@@ -132,19 +140,19 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   let taps = 0;
   async function wearAtOnce(
     save: () => Promise<void>,
-    said: (text: string) => void,
+    said: (text: string, refused: boolean) => void,
     worn: string,
   ) {
     const tap = ++taps;
     const saving = save();
-    said(worn);
+    said(worn, false);
     render();
     try {
       await saving;
     } catch (error) {
       if (closed) hooks.missed?.(failure(error));
       else if (tap === taps) {
-        said(failure(error));
+        said(failure(error), true);
         render();
       }
     }
@@ -172,22 +180,37 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     view.photoBusy = false;
     render();
   }
-  function equip(id: string) {
-    if (id) hooks.looked?.(id);
-    void wearAtOnce(
-      () => hooks.equip(id),
-      (text) => (view.status = text),
-      id ? t("players.titles.on") : t("players.titles.off"),
-    );
-  }
+  const titlesList = titlesWindow(() =>
+    closed ? null : root().querySelector<HTMLElement>("[data-titles-list]"),
+  );
+  const titles = titlesController({
+    view: view.titles,
+    root,
+    render: () => render(),
+    idOf: (name) =>
+      hooks.data().titles.find((x) => currentTitle(x.name) === name)?.id,
+    looked: (id) => hooks.looked?.(id),
+    wear: (id, said) =>
+      void wearAtOnce(
+        () => hooks.equip(id),
+        said,
+        id ? t("players.titles.on") : t("players.titles.off"),
+      ),
+    claim: (ref) => hooks.claimTitle(ref),
+    go: (way, boss) => {
+      panel.close();
+      if (way === "raids") hooks.raids(boss);
+      else hooks[way]();
+    },
+  });
   async function share(button: HTMLButtonElement) {
     button.disabled = true;
     try {
       const result = await sharePlayerCard(hooks.data());
       // The picture opens large to share or save (share-preview.ts).
-      view.status = result === "failed" ? t("players.card.shareFailed") : "";
+      if (result === "failed") hooks.missed?.(t("players.card.shareFailed"));
     } catch {
-      view.status = t("players.card.shareFailed");
+      hooks.missed?.(t("players.card.shareFailed"));
     }
     button.disabled = false;
     render();
@@ -314,7 +337,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     const t = (event.target as Element).closest<HTMLButtonElement>("button");
     if (!t || !root().contains(t) || t.disabled) return;
     const d = t.dataset;
-    if (history?.click(t)) return;
+    if (history?.click(t) || titles.click(t)) return;
     if (d.uiProfileTab) {
       view.tab = d.uiProfileTab as ProfileTab;
       render();
@@ -342,7 +365,6 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       root()
         .querySelector<HTMLInputElement>("[data-profile-photo-input]")
         ?.click();
-    else if (d.profileTitle !== undefined) equip(d.profileTitle);
     else if (d.profileRename !== undefined) nameForm(true);
     else if (d.profileNameCancel !== undefined) nameForm(false);
     else if (d.profileDelete !== undefined) deleteForm(true);
@@ -397,9 +419,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
         render();
       });
   };
-  // Arrows move along the title chips (and wrap to the next row).
   const onKey = (event: KeyboardEvent) => {
-    const t = event.target as HTMLElement;
     // Escape closes the name form before the card.
     if (event.key === "Escape" && view.renaming && !view.nameBusy) {
       event.preventDefault();
@@ -413,17 +433,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       deleteForm(false);
       return;
     }
-    if (!/^Arrow(Left|Right|Up|Down)$/.test(event.key)) return;
-    if (!t.matches(".pf-titles > button")) return;
-    const items = Array.from(
-      t.parentElement!.querySelectorAll<HTMLButtonElement>(":scope > button"),
-    );
-    const step =
-      event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1;
-    const next = items[items.indexOf(t as HTMLButtonElement) + step];
-    if (!next) return;
-    event.preventDefault();
-    next.focus();
+    titles.key(event);
   };
 
   const html = profileMarkup(view, data());
@@ -438,6 +448,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       hooks.onClose?.(byPlayer);
     },
   });
+  titlesList.rendered(view.titles.kind);
   root().addEventListener("click", onClick);
   root().addEventListener("submit", onSubmit);
   root().addEventListener("keydown", onKey);
@@ -449,7 +460,6 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     input.value = "";
     if (file) void wearPhoto(file);
   });
-  focusOn('.pf-titles > [aria-pressed="true"]');
   history?.ensure();
   return {
     refresh: render,

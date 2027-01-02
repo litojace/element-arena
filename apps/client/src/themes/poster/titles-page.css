@@ -1,0 +1,625 @@
+/* The Profile's Titles tab (screens/titles/, docs/titles-page-2-0.md): the
+   kinds, the list, and the chosen title worn by your own fighter. */
+:root[data-ui="poster"] .pf-main[data-tab="titles"] {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+:root[data-ui="poster"] .tl {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr) 300px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px;
+  height: 100%;
+}
+
+/* ── the kinds ── */
+:root[data-ui="poster"] .tl-rail {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+:root[data-ui="poster"] .tl-kind {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: left;
+  font: 700 var(--fs-small) / 1.15 var(--font-body);
+}
+:root[data-ui="poster"] .tl-kind[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .tl-kind > svg {
+  width: 18px;
+  height: 18px;
+}
+:root[data-ui="poster"] :is(.tl-kind, .tl-worn, .tl-wearing) > svg {
+  color: inherit;
+  stroke: currentColor;
+  filter: none;
+}
+:root[data-ui="poster"] .tl-kind > small {
+  color: inherit;
+  font: 700 var(--fs-micro) / 1 var(--font-body);
+}
+/* Something new inside: in the corner, never past the edge of a list that
+   scrolls. */
+:root[data-ui="poster"] .tl-kind > .way-new {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  left: auto;
+  margin: 0;
+  transform: none;
+  scale: 0.72;
+  transform-origin: 100% 0;
+}
+
+/* ── the list ── */
+:root[data-ui="poster"] .tl-list {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+:root[data-ui="poster"] .tl-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 0 2px;
+  color: var(--r, var(--paper));
+  font: 400 var(--fs-body) / 30px var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .tl-head > small {
+  color: var(--paper);
+  font: 700 var(--fs-micro) / 1 var(--font-body);
+}
+/* A block of rows keeps its height and draws nothing until the list is near
+   it (titles-window.ts): two hundred rows cost what a screenful does. */
+:root[data-ui="poster"] .tl-block {
+  container-type: inline-size;
+  --row: 48px;
+  --row-gap: 4px;
+  height: calc(var(--rows) * (var(--row) + var(--row-gap)));
+}
+:root[data-ui="poster"] .tl-block:not(.is-drawn) {
+  background: repeating-linear-gradient(
+    var(--ink) 0 var(--row),
+    transparent 0 calc(var(--row) + var(--row-gap))
+  );
+}
+:root[data-ui="poster"] .tl-block:not(.is-drawn) > .tl-row {
+  display: none;
+}
+:root[data-ui="poster"] .tl-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--row);
+  margin: 0 0 var(--row-gap);
+  padding: 0 8px;
+  border: 2px solid transparent;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: left;
+}
+:root[data-ui="poster"] .tl-row[aria-pressed="true"] {
+  border-color: var(--paper);
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .tl-what {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .tl-name {
+  display: block;
+  line-height: 1.5;
+  /* Beside the words: the row's edges, and the worn mark. */
+  --room: 52px;
+  --size: 12px;
+}
+/* A title as worn, on one line: a long one is drawn smaller until it fits
+   (--em: its width in its own size, screens/titles/title-fit.ts). */
+:root[data-ui="poster"] .tl-title {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: min(
+    var(--size),
+    calc((100cqw - var(--room, 0px)) / var(--zoom, 1) / var(--em))
+  );
+}
+/* The pictures' name plate is the fight's own, which sets a size of its own
+   (battle-frame.css): here the title keeps the one that fits. */
+:root[data-ui="poster"] .tl-plate.battle-nameplate .tl-title .title-tag {
+  font-size: inherit;
+}
+/* Not won yet: paler. In the list the paler paint is mixed into the letters
+   (below), since a filter on every row is a layer of its own to scroll. */
+:root[data-ui="poster"]
+  [data-owned="false"]:not(.tl-row[aria-pressed="false"])
+  .title-tag,
+:root[data-ui="poster"]
+  .tl-row[data-owned="false"][aria-pressed="false"]
+  .title-badge {
+  filter: saturate(0.6) brightness(0.92);
+}
+:root[data-ui="poster"] .tl-row {
+  --won: 100%;
+}
+:root[data-ui="poster"] .tl-row[data-owned="false"] {
+  --won: 65%;
+}
+:root[data-ui="poster"] .tl-row[aria-pressed="false"] .title-tag::before {
+  /* The edge and the depth are the same words again, painted under them: the
+     chosen row and the picture have them; on a row this dark they hardly show
+     and every row would be painted twice while the list scrolls. */
+  display: none;
+}
+/* Only the chosen title shines, in its row and in the picture: a band of light
+   on every row is one more layer to paint while the list scrolls. */
+:root[data-ui="poster"]
+  .tl-row[aria-pressed="false"]
+  .title-tag[data-tier]:not([data-tier="common"])
+  > span {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--light) var(--won), var(--ui-dim)) 20%,
+    color-mix(in srgb, var(--middle) var(--won), var(--ui-dim)) 54%,
+    color-mix(in srgb, var(--deep) var(--won), var(--ui-dim)) 88%
+  );
+  background-size: 100% var(--line);
+  background-position: 0 0.4em;
+  background-repeat: repeat-y;
+  animation: none;
+}
+:root[data-ui="poster"]
+  .tl-row[aria-pressed="false"]
+  .title-tag[data-tier="mythic"]:not(.is-still)::after {
+  display: none;
+}
+:root[data-ui="poster"]
+  .tl-row[aria-pressed="false"]
+  .title-tag[data-tier="common"]
+  > span {
+  color: color-mix(in srgb, var(--title) var(--won), var(--ui-dim));
+}
+:root[data-ui="poster"] .tl-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  /* Clear of the row's own progress, along its foot. */
+  margin-bottom: 4px;
+  white-space: nowrap;
+  font: 700 var(--fs-micro) / 1.2 var(--font-body);
+}
+:root[data-ui="poster"] .tl-edge {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--r);
+}
+:root[data-ui="poster"] .tl-limited {
+  border-bottom: 1.5px dashed currentColor;
+}
+:root[data-ui="poster"] .tl-ready {
+  color: var(--tx-ok);
+}
+/* Something to claim: gold, as the button that claims it. */
+:root[data-ui="poster"] .tl-dot {
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--gold);
+}
+:root[data-ui="poster"] .tl-kind > .tl-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  margin: 0;
+}
+:root[data-ui="poster"] .tl-worn {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .tl-worn > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 3.2;
+}
+:root[data-ui="poster"] .tl-row > .item-new {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  margin: 0;
+}
+:root[data-ui="poster"] .tl-words {
+  display: grid;
+  gap: 2px;
+  padding: 4px 2px 8px;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .tl-words > h3 {
+  margin: 0;
+  font: 400 var(--fs-lead) / 1.35 var(--font-display);
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .tl-words > p {
+  margin: 0;
+  font: 500 var(--fs-small) / 1.35 var(--font-body);
+}
+
+/* ── the chosen one, worn ── */
+:root[data-ui="poster"] .tl-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+:root[data-ui="poster"] .tl-scenes {
+  position: relative;
+  flex: 0 1 480px;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px;
+  min-height: 0;
+}
+:root[data-ui="poster"] .tl-scene {
+  container-type: size;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* Never taller than the picture: the feet stay in it. */
+  grid-template-rows: minmax(0, 1fr);
+  justify-items: center;
+  align-items: end;
+  min-height: 0;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+  background: center / cover no-repeat;
+  --room: 14px;
+}
+:root[data-ui="poster"] .tl-scene[data-place="fight"] {
+  background-image: url("../../screens/titles/floors/fight.webp");
+}
+:root[data-ui="poster"] .tl-scene[data-place="lobby"] {
+  grid-template-rows: minmax(0, 1fr) auto;
+  background-image: url("../../screens/titles/floors/lobby.webp");
+}
+:root[data-ui="poster"] .tl-scene[data-place="plaza"] {
+  background-image: url("../../screens/titles/floors/plaza.webp");
+}
+:root[data-ui="poster"] .tl-scene-name {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 4px 5px;
+  color: var(--paper);
+  text-shadow: var(--bare-word-halo);
+  font: 700 var(--fs-micro) / 1.2 var(--font-body);
+}
+:root[data-ui="poster"] .tl-scene[data-place="lobby"] > .tl-scene-name {
+  top: 0;
+  bottom: auto;
+  /* Clear of the picture's edge, a Vietnamese hook above it included. */
+  padding-top: 7px;
+}
+:root[data-ui="poster"] .tl-figure {
+  --zoom: 1.25;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  transform: scale(var(--zoom));
+  transform-origin: 50% 100%;
+  margin-bottom: 14px;
+}
+/* The ring a fighter stands in, and the shadow under its feet. */
+:root[data-ui="poster"] .tl-figure::before {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  width: 46px;
+  height: 30px;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+}
+:root[data-ui="poster"] .tl-figure::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  width: 26px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(20, 12, 8, 0.34);
+}
+:root[data-ui="poster"] .tl-scene[data-place="plaza"] .tl-figure::before {
+  bottom: -5px;
+  width: 44px;
+  height: 16px;
+  border-color: var(--gold);
+}
+:root[data-ui="poster"] .tl-scene[data-place="lobby"] .tl-figure {
+  margin-bottom: 4px;
+}
+:root[data-ui="poster"] .tl-scene[data-place="lobby"] .tl-figure::before {
+  content: none;
+}
+:root[data-ui="poster"] .tl-body {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 46px;
+  height: 46px;
+}
+:root[data-ui="poster"] .tl-scene[data-place="lobby"] .tl-body {
+  width: 62px;
+  height: 62px;
+}
+:root[data-ui="poster"] .tl-scene[data-place="plaza"] .tl-body {
+  width: 72px;
+  height: 72px;
+  margin-top: -6px;
+}
+:root[data-ui="poster"] .tl-body > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+:root[data-ui="poster"] .tl-plate.player-nameplate {
+  --size: 11px;
+  position: relative;
+  inset: auto;
+  z-index: 2;
+  display: block;
+  max-width: none;
+  margin-bottom: 6px;
+  transform: none;
+  color: var(--paper);
+  font-size: 12px;
+}
+:root[data-ui="poster"] .tl-plate .player-name {
+  display: block;
+}
+:root[data-ui="poster"] .tl-plate .fighter-health > i {
+  transform: none;
+}
+:root[data-ui="poster"] .tl-plate.is-plaza .player-name {
+  color: var(--gold);
+  text-shadow: var(--bare-word-halo);
+  font: 800 11.5px/1.3 var(--font-body);
+}
+/* The Lobby: the title under the name, at the fighter's feet. */
+:root[data-ui="poster"] .tl-lobby {
+  --size: 11px;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  margin-bottom: 6px;
+}
+:root[data-ui="poster"] .tl-lobby-name {
+  color: var(--paper);
+  text-shadow: var(--bare-word-halo);
+  font: 400 15px/1.35 var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+/* Room for one place only: the picture itself is the way to the next. */
+:root[data-ui="poster"] .tl-switch {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  place-items: end;
+  align-content: end;
+  grid-auto-flow: column;
+  justify-content: end;
+  gap: 4px;
+  padding: 8px;
+  border: 0;
+  background: none;
+}
+:root[data-ui="poster"] .tl-switch > i {
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid var(--ink);
+  box-sizing: content-box;
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .tl-switch > i.is-on {
+  background: var(--paper);
+}
+:root[data-ui="poster"] .tl-about {
+  display: grid;
+  gap: 4px;
+  container-type: inline-size;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .tl-big {
+  --size: 17px;
+  line-height: 1.5;
+}
+:root[data-ui="poster"] .tl-tier {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font: 700 var(--fs-micro) / 1.25 var(--font-body);
+}
+:root[data-ui="poster"] .tl-tier > b {
+  color: var(--r);
+  font-weight: 800;
+}
+:root[data-ui="poster"] .tl-about > p {
+  margin: 0;
+  font: 500 var(--fs-small) / 1.3 var(--font-body);
+}
+:root[data-ui="poster"] .tl-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 var(--fs-micro) / 1.1 var(--font-body);
+}
+:root[data-ui="poster"] .tl-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .tl-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--r);
+}
+:root[data-ui="poster"] .tl-said {
+  margin: 0;
+  color: var(--tx-ok);
+  font: 700 var(--fs-small) / 1.3 var(--font-body);
+}
+:root[data-ui="poster"] .tl-said.is-refused {
+  color: var(--tx-hot);
+}
+:root[data-ui="poster"] .tl-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+:root[data-ui="poster"] .tl-acts > .ui-btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+}
+/* Worn is chosen, so cream; taking it off is words only. */
+:root[data-ui="poster"] .tl-wearing {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--fs-body) / 1.2 var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .tl-wearing > svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 3;
+}
+:root[data-ui="poster"] .tl-off {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font: 700 var(--fs-small) / 1.2 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+/* ── phones, held sideways ── */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .tl {
+    grid-template-columns: 124px minmax(0, 1fr) 190px;
+    gap: 8px;
+  }
+  :root[data-ui="poster"] .tl-kind {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 0 5px;
+  }
+  :root[data-ui="poster"] .tl-kind > svg {
+    width: 16px;
+    height: 16px;
+  }
+  :root[data-ui="poster"] .tl-head {
+    line-height: 26px;
+  }
+  :root[data-ui="poster"] .tl-row {
+    padding: 0 6px;
+  }
+  :root[data-ui="poster"] .tl-note {
+    gap: 5px;
+  }
+  :root[data-ui="poster"] .tl-stage {
+    gap: 6px;
+  }
+  :root[data-ui="poster"] .tl-scenes {
+    flex: 1 1 100px;
+    min-height: 100px;
+    max-height: 150px;
+  }
+  :root[data-ui="poster"] .tl-scene:not(.is-on) {
+    display: none;
+  }
+  :root[data-ui="poster"] .tl-switch {
+    display: grid;
+  }
+  :root[data-ui="poster"] .tl-figure {
+    --zoom: 1;
+    margin-bottom: 9px;
+  }
+  :root[data-ui="poster"] .tl-about {
+    gap: 2px;
+  }
+  :root[data-ui="poster"] .tl-big {
+    --size: 14px;
+  }
+  :root[data-ui="poster"] .tl-tier {
+    gap: 1px 6px;
+  }
+}
+/* Three lines of what wins it leave the picture low: a little smaller, so
+   the title over the head and the ring at the feet are both whole. */
+@container (max-height: 124px) {
+  :root[data-ui="poster"] .tl-figure {
+    --zoom: 0.86;
+  }
+}
+@media (max-height: 500px) and (min-width: 800px) {
+  :root[data-ui="poster"] .tl {
+    grid-template-columns: 136px minmax(0, 1fr) 224px;
+  }
+}
+@media (min-height: 501px) and (min-width: 1300px) {
+  :root[data-ui="poster"] .tl {
+    grid-template-columns: 196px minmax(0, 1fr) 380px;
+    gap: 18px;
+  }
+}

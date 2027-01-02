@@ -213,53 +213,6 @@
   display: none;
 }
 
-/* Titles: chips that wear the title at once. */
-.pf-titles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.pf-title-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--ctl-s);
-  max-width: 100%;
-  padding: 0 14px;
-  border-radius: var(--rad-pill);
-  border: 1px solid color-mix(in srgb, var(--title) 45%, var(--ui-line-2));
-  background: var(--fill-card);
-  color: var(--title);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--fs-body);
-  letter-spacing: 0.04em;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.pf-title-chip > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-right: -0.04em;
-}
-.pf-title-chip.is-on {
-  border-color: var(--title);
-  background: color-mix(in srgb, var(--title) 22%, var(--ui-bg-1));
-  box-shadow: inset 0 0 0 1px var(--title);
-}
-.pf-title-chip[disabled] {
-  cursor: wait;
-}
-.pf-title-chip[aria-busy="true"] {
-  opacity: 0.6;
-}
-.pf-title-chip:focus-visible {
-  outline: 2px solid var(--ui-accent);
-  outline-offset: 2px;
-}
-.pf-status:empty,
-
 /* Journey and Ranked: two equal cards that open their screens. */
 .pf-minis {
   display: grid;
@@ -514,9 +467,6 @@
   }
   .pf-section {
     margin-top: 0;
-  }
-  .pf-title-chip {
-    padding: 0 10px;
   }
   .pf-name-row,
   .pf-name-form {
