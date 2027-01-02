@@ -476,6 +476,8 @@ Seconds not looked at closely are not checked. Before a yes there are none left.
 21. **Has the hook a dead second?** From the first blow to the first word nothing waits.
 22. **Does whoever stands on a thing have its feet on the top of it?** Rock, step, sill, box: inside its edges, never on its back edge. (The owner, on the story pages, January 2027.)
 23. **Is the whole walk right, not only its end?** Nobody passes over a plant, a post or a step that is nearer than they are. (The same.)
+24. **Where a body goes through an opening, which edge hides it, and what lies over that edge?** Stairs, hatch, window, box: the near edge is drawn over the body in one unbroken line; only what lies on it (a forearm, a mitt) comes in front, with its own small shadow. (The owner, January 2, 2027, on Pyranda on the stairs: "pyranda đang bị lẹm vô mặt đất", it cuts into the ground. The council had passed it.)
+25. **Can each arm be traced from shoulder to paw, with an elbow, and in its sleeve?** Nothing begins in a face or fades in. (The same: "2 tay của nó chưa tự nhiên", its two arms aren't natural yet.)
 
 ## The voice of every new line (the owner, December 31)
 

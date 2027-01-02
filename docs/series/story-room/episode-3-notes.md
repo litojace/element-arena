@@ -569,3 +569,12 @@ The steps, "Forty", the slip, the 0.7 s of nothing and the heave are right. The 
 **Second look, at the LEAD's questions.** Of the owner's notes on scenes 1 and 2, answered: "You're back!", up from the stairs, the middle of the black, the door leaf, the way to the last door, the times (except 47b, 35 and 45). Mossloth's hop can't be judged at 10 pictures a second. **Not answered, so must 0:** shot 7, 25.80 to 25.83: Pyranda turns from front to profile in one picture and the tail jumps sides.
 
 46 and 50 are right as long as they are. 58 **could**: Coilemur looks at the badge, then toward the elevator, as it is spoken to.
+
+### The owner chose climb 2 (January 2, 2027, through the LEAD), without the crawl
+
+"nếu dùng bản 2 thì t thấy bỏ cảnh bò luôn, nhưng check lại đường cắt mặt đất chỗ cầu thang (pyranda đang bị lẹm vô mặt đất) và 2 tay của nó chưa tự nhiên". We had passed the edge and the arms.
+
+- The tower cuts straight to 5. About 179.7 s: PART 4, 47b and 35 keep their times.
+- The edge, 4.9 to 7.45: the body lies over the wooden strip and ends on the first tile with a shadow. Strip and tiles go over the body; only forearms and mitts lie in front.
+- The arms, 6.1 to 7.1: they fade in beside the muzzle, without shoulder, elbow or sleeve. Posed in Blender, with sleeve and gold cuff.
+- The new shot comes to us before the LEAD; questions 24 and 25.
