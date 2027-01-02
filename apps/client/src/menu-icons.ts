@@ -15,6 +15,18 @@ export const COIN_ART =
   '<circle cx="12" cy="12" r="10.5" fill="#ffd65b" stroke="none"/>' +
   '<circle cx="12" cy="12" r="7.9" fill="none" stroke="#d9a12a" stroke-width="1.4"/>' +
   `<path d="${COIN_MARK}" transform="translate(12 12) scale(.875) translate(-12 -12)" fill="none" stroke="#7a4a05" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+/**
+ * The round "+" beside the balance (iap/balance-button.ts): the coin's ink
+ * ring, gold and brown, raised like a button. Its side shows below the face,
+ * the light catches the upper edge, and the plus is cream on a brown edge.
+ */
+export const COIN_PLUS_ART =
+  '<circle cx="12" cy="12" r="12" fill="#0d0d0f"/>' +
+  '<circle cx="12" cy="12" r="10.5" fill="#d9a12a"/>' +
+  '<circle cx="12" cy="11" r="9.5" fill="#ffd65b"/>' +
+  '<path d="M4.6 9.2a7.8 7.8 0 0 1 14.8 0" fill="none" stroke="#ffe58f" stroke-width="1.6" stroke-linecap="round"/>' +
+  '<path d="M12 7v9M7.5 11.5h9" fill="none" stroke="#7a4a05" stroke-width="5.4" stroke-linecap="round"/>' +
+  '<path d="M12 6.8v8.4M7.8 11h8.4" fill="none" stroke="#fff6dd" stroke-width="2.9" stroke-linecap="round"/>';
 const paths = {
   // A picture that plays: the story's film again.
   film: '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m10 8.8 5.4 3.2-5.4 3.2Z"/>',

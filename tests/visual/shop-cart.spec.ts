@@ -333,9 +333,9 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
   });
 
 // Too few coins where packs are sold: the cart offers the way to them by the
-// rule every item has (iap/coin-page.ts shortActions), and is as it was after.
+// rule every item has (iap/short-of-coins.ts), and is as it was after.
 for (const size of SIZES.slice(0, 4))
-  test(`short of coins, packs on sale: to the coin page and back (${size.name})`, async ({
+  test(`short of coins, packs on sale: to the packs and back (${size.name})`, async ({
     page,
   }, info) => {
     await page.setViewportSize({ width: size.width, height: size.height });
@@ -374,10 +374,10 @@ for (const size of SIZES.slice(0, 4))
     const before = await at();
     await packs.click();
     await expect(page.locator(".coin-packs")).toBeVisible();
-    await expect(page.locator(".coin-page .fit-cart-toggle")).toHaveCount(0);
-    await laidOut(page, size, "the coin page, from the cart");
+    await expect(page.locator(".coin-panel .fit-cart-toggle")).toHaveCount(0);
+    await laidOut(page, size, "the packs, over the cart");
     await snap(page, info, `shop-cart-packs-page-${size.name}`);
-    await page.click("[data-fit-coins-back]");
+    await page.click(".coin-panel [data-modal-close]");
     await expect(packs).toBeVisible();
     expect(await at()).toEqual(before);
   });

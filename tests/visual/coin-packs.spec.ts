@@ -59,10 +59,15 @@ async function openShop(browser: Browser, o: Opened = {}) {
   await expect(page.locator(".founder-card")).toBeVisible();
   return { page, errors, done: () => context.close() };
 }
-/** The balance in the top bar, with its "+" (coin-plus.spec.ts). */
-const plus = (page: Page) => page.locator("#account-coins.has-plus");
-const packs = (page: Page) => page.locator(".coin-page");
-const line = (page: Page) => page.locator(".coin-page-line");
+/** The round "+" beside the balance (coin-plus.spec.ts). */
+const plus = (page: Page) => page.locator("#account-coins-add");
+const packs = (page: Page) => page.locator(".coin-panel");
+const line = (page: Page) => page.locator(".coin-panel-line");
+/** What is out of sight in the window, in px: nothing should be. */
+const hiddenBelow = (page: Page) =>
+  page
+    .locator(".coin-panel-body")
+    .evaluate((e) => e.scrollHeight - e.clientHeight);
 async function openCoins(browser: Browser, o: Opened = {}) {
   const opened = await openShop(browser, o);
   await plus(opened.page).click();
@@ -108,19 +113,14 @@ for (const lang of ["en", "es", "vi", "zh-Hans", "ja", "ko"] as Locale[])
       browser,
     }, info) => {
       const { page, errors, done } = await openShop(browser, { size, lang });
-      // Sold on a page of their own; Today keeps the Founder pack alone.
+      // Sold in a window of their own; Today keeps the Founder pack alone.
       await expect(page.locator(".coin-pack")).toHaveCount(0);
       await plus(page).click();
       await expect(page.locator(".coin-pack")).toHaveCount(COIN_PACKS.length);
-      await expect(page.locator(".founder-card")).toHaveCount(0);
-      await expect(page.locator(".fit-head [role=tab]")).toHaveCount(0);
+      await expect(packs(page).locator(".founder-card")).toHaveCount(0);
       await settle(page);
       // All five at once: nothing to scroll.
-      expect(
-        await page
-          .locator(".fit-body")
-          .evaluate((e) => e.scrollHeight - e.clientHeight),
-      ).toBeLessThanOrEqual(0);
+      expect(await hiddenBelow(page)).toBeLessThanOrEqual(0);
       for (const [n, pack] of COIN_PACKS.entries()) {
         const tile = page.locator(`[data-coin-pack="${pack.productId}"]`);
         await expect(tile).toBeInViewport({ ratio: 1 });
@@ -140,7 +140,7 @@ for (const lang of ["en", "es", "vi", "zh-Hans", "ja", "ko"] as Locale[])
         );
         await expect(buy(page, n)).toHaveText(US_PRICES[n]);
       }
-      await expectLicense(page.locator(".coin-page"), lang);
+      await expectLicense(packs(page), lang);
       expect(
         await layoutProblems(page, {
           inset: size.island ? ISLAND : undefined,
@@ -239,11 +239,7 @@ for (const [lang, size] of [
     for (const n of COIN_PACKS.keys())
       await expect(buy(page, n)).toBeDisabled();
     const save = packs(page).locator("[data-save-account]");
-    expect(
-      await page
-        .locator(".fit-body")
-        .evaluate((e) => e.scrollHeight - e.clientHeight),
-    ).toBeLessThanOrEqual(0);
+    expect(await hiddenBelow(page)).toBeLessThanOrEqual(0);
     expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
     expect(await tileProblems(page)).toEqual([]);
     await snap(page, info, `coin-packs-guest-${lang}-${label(size)}`);
@@ -358,7 +354,7 @@ for (const [lang, size] of [
     await settle(page);
     expect(await layoutProblems(page, { phone: true })).toEqual([]);
     await snap(page, info, `coin-packs-from-item-${lang}-${label(size)}`);
-    await page.locator("[data-fit-coins-back]").click();
+    await packs(page).locator("[data-modal-close]").click();
     await expect(offer).toBeVisible();
     // The press ends there: it doesn't close the Shop as well.
     await settle(page);

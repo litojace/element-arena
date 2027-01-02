@@ -54,7 +54,7 @@ import {
   rarityTag,
   tag,
 } from "../ui/components";
-import { shortActions } from "../iap/coin-page";
+import { shortActions } from "../iap/short-of-coins";
 import { retryButton } from "../ui/retry-button";
 import { menuIcon } from "../menu-icons";
 import { t, translated } from "../i18n";

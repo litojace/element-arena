@@ -63,7 +63,6 @@ import { type PetsView } from "./pets-view";
 import type { PetState } from "../../../../packages/shared/src/pets";
 import { shardPrice, type RarityName } from "../ui/components";
 import { t } from "../i18n";
-import type { CoinsFrom } from "./coins-visit";
 import { type NewMarks } from "../new-marks/marks";
 
 /* ------------------------------------------------------------- the model */
@@ -72,8 +71,7 @@ import { type NewMarks } from "../new-marks/marks";
 export type FitMode = "shop" | "wardrobe" | "pets";
 /** The Wardrobe's two tabs: the outfit, and My Pets. */
 export type WardrobeTab = Exclude<FitMode, "shop">;
-export type ShopSection =
-  "today" | "skins" | "mythic" | "collections" | "pets" | "coins";
+export type ShopSection = "today" | "skins" | "mythic" | "collections" | "pets";
 /** The five things a fighter wears. "champion" is the fighter's own skin. */
 export type FitSlot = "champion" | WornSlot;
 export const FIT_SLOTS: [FitSlot, string][] = [
@@ -133,8 +131,6 @@ export interface FitView extends PetsView {
    * stands beside it, over the Plaza (fit-places.ts).
    */
   places?: boolean;
-  /** The coin page was opened over another place: where to go back to. */
-  coinsFrom?: CoinsFrom;
 }
 export interface FitData extends NewMarks {
   /** null: not loaded (yet), or the Shop isn't available. */

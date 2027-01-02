@@ -25,9 +25,8 @@ export function coinChip(
   id = "",
   unlimited = false,
   compact = false,
-  after = "",
 ) {
-  return `<span class="coin-chip pill"${id ? ` id="${id}"` : ""}>${unlimited ? `<span class="sr-only">${t("progress.coinChip.unlimited")} </span>` : ""}${buttonIcon("coin")}<b${unlimited ? ` aria-hidden="true" title="${t("progress.coinChip.title")}"` : ""}>${unlimited ? "∞" : balance == null ? "—" : compact ? compactCoins(balance) : coins(balance)}</b><span class="sr-only"> ${t("progress.coinChip.coins")}</span>${after}</span>`;
+  return `<span class="coin-chip pill"${id ? ` id="${id}"` : ""}>${unlimited ? `<span class="sr-only">${t("progress.coinChip.unlimited")} </span>` : ""}${buttonIcon("coin")}<b${unlimited ? ` aria-hidden="true" title="${t("progress.coinChip.title")}"` : ""}>${unlimited ? "∞" : balance == null ? "—" : compact ? compactCoins(balance) : coins(balance)}</b><span class="sr-only"> ${t("progress.coinChip.coins")}</span></span>`;
 }
 /**
  * "7 h 24 min" until the next Pacific midnight, when Today's Picks (and

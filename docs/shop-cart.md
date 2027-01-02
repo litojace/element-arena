@@ -76,7 +76,7 @@ next thing done in the cart. Emptying the whole cart asks first (danger).
 
 ## Where coin packs are sold
 
-The packs have a page of their own, opened from the "+" beside the balance in
+The packs have a window of their own, opened from the "+" beside the balance in
 the top bar (docs/coin-packs.md, "The screen"), so the Shop's head is the same
 with packs or without: five tabs, the cart with its count and the × in one row
 with no sideways scroll, in six languages from 667 px up
@@ -85,12 +85,29 @@ Vietnamese says "Set".
 
 - Packs have no cart button: nothing for real money goes in the cart.
 - Too few coins: the cart follows the rule every item has
-  (`iap/coin-page.ts`, `shortActions`). Nothing chosen: _Earn coins_, and _Buy
+  (`iap/short-of-coins.ts`). Nothing chosen: _Earn coins_, and _Buy
   coins_ with what is missing in the place of the Buy all that can't be
   pressed. A line the coins reach keeps its gold Buy. Where packs aren't sold,
   Buy all stays and says what is missing.
-- Back from the coin page, the cart is as it was: its lines, the one chosen, how
-  far it was scrolled.
+- The window lies over the cart and changes nothing in it: closed, the cart
+  shows its lines, the one chosen and its scroll as they were.
+
+### Store texts to change with it (proposal, for the owner)
+
+These still say "Shop, then the last tab, Coins", which 2.0 no longer has. None
+of them is changed here: some are already in App Store Connect.
+
+| Where                                                                          | New wording                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [app-store-2-0.md](app-store-2-0.md), review notes, 1                          | In the Lobby, tap the round + beside the coin balance at the top right. A window opens with all five packs. (In place of "Shop > last tab, Coins (on a small phone in some languages the tab shows only its coin icon)."; the rest stays, with "the Shop shows only" as "the game shows only".) |
+| [app-store-2-0.md](app-store-2-0.md), What's New                               | You can now buy coins in the game (not in every country yet). (In place of "in the Shop"; the rest stays.)                                                                                                                                                                                      |
+| [coin-packs-owner-steps.md](coin-packs-owner-steps.md), each of the five packs | Where: log in with the demo account from this version's App Review notes, then in the Lobby tap the round + beside the coin balance at the top right. The screenshot shows all five packs.                                                                                                      |
+| [coin-packs-store-drafts.md](coin-packs-store-drafts.md), "To find them"       | To find them: log in with the demo account, then in the Lobby tap the round + beside the coin balance at the top right. When an item costs more coins than the player has, a "Buy coins" button opens the same window.                                                                          |
+| [coin-packs-store-drafts.md](coin-packs-store-drafts.md), countries            | At launch the coin packs are not on sale in every country; the game shows only what the App Store sells to the player, and no + where it sells none.                                                                                                                                            |
+
+The review picture in the new look is
+`docs/coin-packs/iap-review/coins-iap-plus-<width>x<height>.png`, beside the old
+one.
 
 ## Prices that change
 

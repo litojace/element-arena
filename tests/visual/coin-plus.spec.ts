@@ -4,8 +4,9 @@ import { openLobby, openPlaza, settle, skipTour, snap } from "./helpers";
 import { shopServer } from "./shop-server";
 import { ISLAND, setInsets } from "./ui-measure";
 
-// The balance's "+" in the top bar (iap/balance-button.ts; owner, 1 Jan 2027):
-// one button, the coin, the count and the plus, to the coin page and back.
+// The round "+" beside the balance in the top bar (iap/balance-button.ts;
+// owner, 1 Jan 2027): two buttons, the balance to the Shop, the "+" to the coin
+// packs, in a window over wherever the player is (iap/coin-panel.ts).
 /** Golden Hour is on: its tag hangs beside the balance. */
 const GOLDEN = "2026-12-04T20:00:00-08:00";
 const SIZES = [
@@ -17,7 +18,14 @@ const SIZES = [
 ];
 type Size = (typeof SIZES)[number];
 const balance = (page: Page) => page.locator("#account-coins");
-const coinPage = (page: Page) => page.locator(".coin-page");
+const plus = (page: Page) => page.locator("#account-coins-add");
+const panel = (page: Page) => page.locator(".coin-panel");
+const close = (page: Page) => panel(page).locator("[data-modal-close]");
+async function openPanel(page: Page) {
+  await plus(page).click();
+  await expect(panel(page)).toBeVisible();
+  await settle(page);
+}
 const sectionOpen = (page: Page, id: string) =>
   page.locator(`.fit-room [data-ui-section="${id}"][aria-selected="true"]`);
 
@@ -53,7 +61,7 @@ const barProblems = (page: Page) =>
       "#lobby-golden",
       "#account-coins .button-icon",
       "#account-coins b",
-      "#account-coins .balance-plus",
+      "#account-coins-add .balance-plus",
       "#home-settings",
     ];
     row.slice(1).forEach((s, i) => {
@@ -64,17 +72,22 @@ const barProblems = (page: Page) =>
     for (const tab of document.querySelectorAll("[data-hub-scene]"))
       if (tab.scrollWidth > tab.clientWidth + 1)
         out.push(`${tab.textContent} is wider than its tab`);
-    // The whole of it is one button, a finger tall, from coin to plus.
-    const button = document.querySelector("#account-coins")!;
-    const from = box(row[3]);
-    const to = box(row[5]);
-    const middle = (to.top + to.bottom) / 2;
-    for (let x = from.left + 1; x < to.right; x += 4)
-      for (const y of [middle - 21, middle, middle + 21]) {
-        const hit = document.elementFromPoint(x, y);
-        if (!hit || !button.contains(hit))
-          out.push(`no press at ${Math.round(x)}, ${Math.round(y)}`);
-      }
+    // Two press areas a finger wide and tall, side by side: each point of
+    // either is its own button's, and none of it the gear's.
+    for (const id of ["#account-coins-add", "#account-coins"]) {
+      const button = document.querySelector(id)!;
+      const seen = box(id === "#account-coins" ? "#account-coins > *" : id);
+      const middle = (seen.top + seen.bottom) / 2;
+      if (seen.width < 44) out.push(`${id} is ${seen.width} px wide`);
+      for (let x = seen.left + 1; x < seen.right; x += 4)
+        for (const y of [middle - 21, middle, middle + 21]) {
+          const hit = document.elementFromPoint(x, y);
+          if (!hit || !button.contains(hit))
+            out.push(
+              `${id}: ${Math.round(x)}, ${Math.round(y)} presses ${hit?.id || hit?.className}`,
+            );
+        }
+    }
     return out;
   });
 
@@ -83,9 +96,8 @@ for (const size of SIZES)
     page,
   }, info) => {
     const errors = await open(page, { size, coins: 99_999 });
-    await expect(balance(page)).toHaveAccessibleName(
-      "Get coins. You have 99,999",
-    );
+    await expect(balance(page)).toHaveAccessibleName("Shop: 99,999 coins");
+    await expect(plus(page)).toHaveAccessibleName("Get coins");
     expect(await barProblems(page)).toEqual([]);
     await snap(page, info, `coin-plus-lobby-${size.name}`);
     expect(errors).toEqual([]);
@@ -101,55 +113,83 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"])
       await snap(page, info, `coin-plus-${lang}-${coins}`);
     });
 
-test("from the Lobby: the coin page, and its × back to the Lobby", async ({
-  page,
-}) => {
-  await open(page);
-  await balance(page).click();
-  await expect(coinPage(page)).toBeVisible();
-  await expect(page.locator(".fit-room [role=tab]")).toHaveCount(0);
-  await expect(page.locator(".fit-room")).toHaveAttribute(
-    "aria-label",
-    "Get coins",
-  );
-  await settle(page);
-  await page.locator(".fit-head .ui-close").click();
-  await expect(page.locator(".fit-room")).toBeHidden();
-});
+/** The window in the middle of what is safe, with the scene in sight round it. */
+const windowMargins = (page: Page) =>
+  panel(page).evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return {
+      left: r.left,
+      right: innerWidth - r.right,
+      top: r.top,
+      bottom: innerHeight - r.bottom,
+      width: r.width,
+    };
+  });
 
-for (const way of ["×", "Escape", "the balance again"])
-  test(`from a Shop tab: back to it with ${way}`, async ({ page }) => {
+for (const size of SIZES)
+  test(`the packs in a window over the Lobby (${size.name})`, async ({
+    page,
+  }, info) => {
+    await open(page, { size });
+    await openPanel(page);
+    const m = await windowMargins(page);
+    expect(Math.min(m.left, m.right)).toBeGreaterThanOrEqual(32);
+    expect(Math.min(m.top, m.bottom)).toBeGreaterThanOrEqual(10);
+    expect(Math.abs(m.left - m.right)).toBeLessThanOrEqual(1);
+    expect(m.width).toBeLessThanOrEqual(880);
+    await snap(page, info, `coin-plus-window-${size.name}`);
+  });
+
+for (const way of ["×", "a tap outside", "Escape"])
+  test(`over a Shop tab: closed with ${way}, it is as it was`, async ({
+    page,
+  }) => {
     await open(page);
-    await page.click('.lobby-rail [data-lobby-action="shop"]');
+    await balance(page).click();
     await page.click('.fit-room [data-ui-section="collections"]');
     await settle(page);
     const body = page.locator(".fit-body");
-    await body.evaluate((e) => e.scrollTo(0, 180));
+    await body.evaluate((e) => {
+      e.scrollTo(0, 180);
+      (e.firstElementChild as HTMLElement).dataset.sameOne = "";
+    });
     const top = await body.evaluate((e) => e.scrollTop);
     expect(top).toBeGreaterThan(0);
-    await balance(page).click();
-    await expect(coinPage(page)).toBeVisible();
-    if (way === "×") await page.locator(".fit-head .ui-close").click();
+    await openPanel(page);
+    if (way === "×") await close(page).click();
     else if (way === "Escape") await page.keyboard.press("Escape");
-    else await balance(page).click();
-    await expect(sectionOpen(page, "collections")).toBeVisible();
-    // The press ends there: it doesn't close the Shop as well.
-    await settle(page);
+    else await page.mouse.click(8, 380);
+    await expect(panel(page)).toHaveCount(0);
+    // The press ends there: the Shop stays, not drawn again nor scrolled.
     await expect(page.locator(".fit-room")).toBeVisible();
+    await expect(sectionOpen(page, "collections")).toBeVisible();
+    await expect(body.locator("[data-same-one]")).toHaveCount(1);
     expect(await body.evaluate((e) => e.scrollTop)).toBe(top);
+    await expect(plus(page)).toBeFocused();
   });
 
-test("the rail's Shop leads from the coin page to the Shop", async ({
-  page,
-}) => {
+test("the keyboard stays in the window", async ({ page }) => {
   await open(page);
-  await balance(page).click();
-  await expect(coinPage(page)).toBeVisible();
-  const shop = page.locator('.lobby-rail [data-lobby-action="shop"]');
-  await expect(shop).not.toHaveAttribute("aria-current", /.+/);
-  await shop.click();
-  await expect(sectionOpen(page, "today")).toBeVisible();
-  await expect(shop).toHaveAttribute("aria-current", "page");
+  await openPanel(page);
+  for (let i = 0; i < 9; i++) {
+    await page.keyboard.press("Tab");
+    expect(
+      await page.evaluate(
+        () => !!document.activeElement?.closest(".coin-panel"),
+      ),
+    ).toBe(true);
+  }
+});
+
+test("over Missions: it lies on top and leaves them", async ({ page }) => {
+  await open(page);
+  await page.click('.lobby-rail [data-lobby-action="missions"]');
+  const missions = page.locator('.lobby-rail [data-lobby-action="missions"]');
+  await expect(missions).toHaveAttribute("aria-current", /.+/);
+  await openPanel(page);
+  await close(page).click();
+  await expect(panel(page)).toHaveCount(0);
+  await expect(missions).toHaveAttribute("aria-current", /.+/);
 });
 
 test("no packs here: the balance as it was, opening the Shop", async ({
@@ -164,10 +204,8 @@ test("no packs here: the balance as it was, opening the Shop", async ({
   await expect(page.locator(".fit-room")).toBeHidden();
 });
 
-// Over the Plaza the balance was the one way to the Shop (owner, 17 Dec): the
-// Shop | Wardrobe column beside the coin page keeps both a tap away.
 for (const size of SIZES.slice(0, 4))
-  test(`over the Plaza: the coin page beside Shop | Wardrobe (${size.name})`, async ({
+  test(`over the Plaza: the balance to the Shop, the plus to the packs (${size.name})`, async ({
     page,
   }, info) => {
     await page.setViewportSize(size);
@@ -175,21 +213,24 @@ for (const size of SIZES.slice(0, 4))
     await shopServer(page, { balance: 99_999 });
     await openPlaza(page);
     if (size.island) await setInsets(page, ISLAND);
-    await expect(page.locator(".balance-plus")).toBeVisible();
+    await expect(plus(page)).toBeVisible();
     await snap(page, info, `coin-plus-plaza-${size.name}`);
+    await openPanel(page);
+    await snap(page, info, `coin-plus-plaza-window-${size.name}`);
+    // The Plaza goes on behind it: its picture changes.
+    const canvas = page.locator(".plaza-layer #pz-cv");
+    const picture = () =>
+      canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL().length);
+    const first = await picture();
+    await expect.poll(picture).not.toBe(first);
+    await close(page).click();
+    await expect(panel(page)).toHaveCount(0);
+    await expect(canvas).toBeVisible();
     const room = page.locator(".plaza-layer .fit-room");
-    for (const place of ["shop", "wardrobe"]) {
-      await balance(page).click();
-      await expect(coinPage(page)).toBeVisible();
-      await expect(room.locator(".fit-places [aria-current]")).toHaveCount(0);
-      await settle(page);
-      await snap(page, info, `coin-plus-plaza-page-${size.name}`);
-      await room.locator(`[data-fit-place="${place}"]`).click();
-      await expect(room.locator(`[data-fit-place="${place}"]`)).toHaveAttribute(
-        "aria-current",
-        "page",
-      );
-      await expect(coinPage(page)).toHaveCount(0);
-      await expect(room).toBeVisible();
-    }
+    await balance(page).click();
+    await expect(room).toBeVisible();
+    await expect(room.locator('[data-fit-place="shop"]')).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });

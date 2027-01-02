@@ -26,8 +26,8 @@ import {
   fitItem,
   setNote,
   setPreview,
-  placeLit,
-  fitLabel,
+  fitPlace,
+  fitTitle,
   fitView,
   fittingRoomMarkup,
   ownedFor,
@@ -44,7 +44,6 @@ import {
   type FitSlot,
   type FitView,
   type ShopSection,
-  onCoins,
 } from "./fitting-room-view";
 import type { FitPlace } from "./fit-places";
 import { loadWatched, markWatched, pressPlaysOwn } from "./own-scene-mark";
@@ -79,9 +78,7 @@ import { reducedMotion } from "../reduced-motion";
 import { bundleName, petSkinName } from "../cosmetic-names";
 import { openShopStore, type StoreHooks } from "../iap/shop-store";
 import { founderPreview, type FounderPiece } from "../iap/founder-preview";
-import { sellsCoins } from "../iap/coin-purchase";
 import { founderState } from "../iap/founder-purchase";
-import { leaveCoins, visitCoins } from "./coins-visit";
 import { openItemPreview } from "../item-preview";
 import { t as tr, translated } from "../i18n";
 import { createCartControl } from "./cart/cart-control";
@@ -157,6 +154,8 @@ export interface FittingRoomHooks extends StoreHooks {
   ): Promise<void>;
   /** Make this fighter your Lobby fighter (it collects its Void Shards). */
   playAs(champion: CharacterId): void;
+  /** Open the coin packs over this screen (iap/coin-panel.ts). */
+  getCoins?(): void;
   /** Open daily missions (they pay coins). */
   missions(): void;
   /** Load the player's state again. */
@@ -186,8 +185,6 @@ export interface FittingRoom {
   /** Switch to the Shop or the Wardrobe (the stage and try-ons stay);
    * `focus`: the Wardrobe on that item. */
   show(mode: FitMode, section?: ShopSection, focus?: FitFocus): void;
-  /** The coin page, or back from it (the balance's "+" in the top bar). */
-  toggleCoins(): void;
   /** Re-render from fresh data (keeps the canvas, pictures, focus, scroll). */
   refresh(): void;
   close(): void;
@@ -328,23 +325,10 @@ export function openFittingRoom(
     const key = FOCUS_KEYS.find((k) => target.hasAttribute(k))!;
     return `[${key}="${CSS.escape(target.getAttribute(key)!)}"]`;
   };
-  /** The coin page, over the place you are in. */
-  const showCoins = () => {
-    if (onCoins(view)) return;
-    visitCoins(view, body()?.scrollTop ?? 0);
-    render(true);
-  };
-  /** Back to that place as it was; opened on its own, the screen closes. */
-  const closeCoins = () => {
-    if (!view.coinsFrom) return panel.close();
-    const top = leaveCoins(view);
-    render();
-    body()?.scrollTo({ top });
-  };
   /** The rail's button for where you are is lit: the Shop, or the
    * Wardrobe on either of its tabs (one screen, switched in place). */
   const syncRail = () => {
-    const here = closed ? null : placeLit(view);
+    const here = closed ? null : fitPlace(view.mode);
     for (const place of ["shop", "wardrobe"] as const) {
       const b = document.querySelector<HTMLElement>(
         `.lobby-rail [data-lobby-action="${place}"]`,
@@ -355,8 +339,6 @@ export function openFittingRoom(
   };
   function render(resetScroll = false) {
     if (closed) return;
-    // Nothing sold any more (signed out): no coin page to stand on.
-    if (onCoins(view) && !sellsCoins()) leaveCoins(view);
     const key = focusKey();
     cart.sync();
     const html = fittingRoomMarkup(view, data());
@@ -364,7 +346,7 @@ export function openFittingRoom(
     keepFrame(template, next);
     patch(root(), template, next);
     template = next;
-    root().setAttribute("aria-label", fitLabel(view));
+    root().setAttribute("aria-label", fitTitle(view.mode));
     if (resetScroll) body()?.scrollTo({ top: 0 });
     // Lost, or on a control that just became disabled (the browser blurs
     // it a moment later).
@@ -1062,8 +1044,7 @@ export function openFittingRoom(
     if (cart.tap(t) || petClick(t)) return;
     if (d.fitPlace) {
       // The place you are in (the Wardrobe on My Pets too) stays as it is.
-      if (d.fitPlace === placeLit(view)) return;
-      if (onCoins(view)) leaveCoins(view);
+      if (d.fitPlace === fitPlace(view.mode)) return;
       setMode(d.fitPlace as FitPlace);
       scroll = true;
     } else if (d.uiMode) {
@@ -1180,14 +1161,8 @@ export function openFittingRoom(
       return;
     } else if (d.fitSave !== undefined) return save();
     else if (d.fitMissions !== undefined) return hooks.missions();
-    else if (d.fitCoinPacks !== undefined) {
-      return showCoins();
-    } else if (d.fitCoinsBack !== undefined) {
-      // This press is done: drawn again, the same × is the Shop's own, and
-      // the panel (hub-panel.ts) would take the press as a close.
-      event.stopPropagation();
-      return closeCoins();
-    } else if (d.fitShardsHelp !== undefined) {
+    else if (d.fitCoinPacks !== undefined) return hooks.getCoins?.();
+    else if (d.fitShardsHelp !== undefined) {
       // How to earn Void Shards (shardsGuide): a dialog, so Mythic Hall
       // keeps one line (owner, 1 Dec). Its action: play the fighter shown.
       const e = data().economy;
@@ -1368,7 +1343,6 @@ export function openFittingRoom(
       syncRail();
       hooks.onClose?.();
     },
-    escape: () => (onCoins(view) ? closeCoins() : panel.close()),
     // Once it has left: the screen too, with what it was drawn from (the
     // fighter was parked above, at once). Not if what was parked has gone
     // since (a battle started), nor once the Lobby is leaving, nor when a
@@ -1404,11 +1378,7 @@ export function openFittingRoom(
   return {
     show(mode, section, focus) {
       if (closed) return;
-      if (section === "coins") return showCoins();
-      const fromCoins = onCoins(view);
-      if (fromCoins) leaveCoins(view);
       const changed =
-        fromCoins ||
         mode !== view.mode ||
         (!!section && section !== view.section) ||
         !!focus;
@@ -1418,7 +1388,6 @@ export function openFittingRoom(
       if (section) view.cart = false;
       render(changed);
     },
-    toggleCoins: () => (onCoins(view) ? closeCoins() : showCoins()),
     refresh: () => render(),
     close: () => panel.close(),
     get isOpen() {
