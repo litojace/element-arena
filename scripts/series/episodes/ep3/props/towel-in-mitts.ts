@@ -76,7 +76,8 @@ const KEPT: At = [14, 15];
 const PAWS: readonly ArmPart[] = ["armL", "armR"];
 
 /** `swings`: how far its ends are behind, in degrees, clockwise. `thrown`: how
- *  far the rest of it is flung ahead of the corner the mitts keep, 0 to 1;
+ *  far the rest of it is flung ahead of the corner the mitts keep, 0 to 1, and
+ *  past 1 once they have let go of that too;
  *  `spread`: so much larger, spread out. */
 export const towelInMitts =
   (swings = 0, { thrown = 0, spread = 1 } = {}): DrawsOn =>

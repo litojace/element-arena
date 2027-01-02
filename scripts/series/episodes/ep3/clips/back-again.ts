@@ -1,10 +1,10 @@
 /** Shot 27: as in the cold open, only shorter: the wire brings Voltkit home and
  *  it sticks. Coilemur is there with a towel, and rubs its head dry with both
  *  mitts; then it turns to its door and hops off, its guest on its tail. */
-import { alive, blinks } from "../../../engine/acting";
+import { alive } from "../../../engine/acting";
 import { both, SIDE, turning } from "../../../engine/arm-poses";
 import type { ArmPose } from "../../../engine/arms";
-import { bump, ease, mix, swings } from "../../../engine/time";
+import { bump, clamp, ease, mix, swings } from "../../../engine/time";
 import { bows, earsBack, leansBack } from "../../ep2/cast/leaning";
 import { onSheet } from "../cast/figure-sheet";
 import type { Actor } from "../cast/roof-actors";
@@ -74,11 +74,16 @@ const drawnAt = (t: number) => {
       END_DRAWN.pulls[i] * pull,
   ) as [number, number];
 };
-const rubbedAt = (t: number): Rubbed => ({
+export const rubbedAt = (t: number): Rubbed => ({
   pressed: pressedAt(t),
   aside: 2.4 * sentAt(t),
   ends: -1.5 * sentAt(t - ENDS_LATE),
   drawn: drawnAt(t),
+  // (Drawn back from the face; and down over it again as it slides off.)
+  overFace:
+    1 -
+    ease(t, TOWEL + 0.03, TOWEL + 0.2) +
+    ease(t, SLIPS_OFF - 0.14, SLIPS_OFF),
 });
 /** So many hops away from where it stood. */
 const hopsGone = (t: number) =>
@@ -147,7 +152,9 @@ const BRINGS = both({ upper: 84, fore: 118 }, { upper: 66, fore: 104 }),
   FLINGS = both({ upper: 104, fore: 132 }, { upper: 96, fore: 128 }),
   /** They keep two of its corners and fling the rest over the wet head, in
    *  this time, turned so far. */
-  THROWS = { at: [TOWEL - 0.17, TOWEL - 0.02] as const, turn: 30, spread: 2.1 },
+  THROWS = { at: [TOWEL - 0.24, TOWEL - 0.09] as const, turn: 30, spread: 2.1 },
+  /** Then it flies, flat again, and lands over the whole face. */
+  FLIES = { at: [TOWEL - 0.12, TOWEL] as const, far: 1 },
   /** And then they have its long end, in heights from its owner's feet. */
   ON_CLOTH = {
     armL: { left: 0.42, up: 0.36 },
@@ -176,9 +183,11 @@ const pulling = (t: number) =>
     };
   });
 const towelAt = (t: number) => {
-  const k = ease(t, ...THROWS.at);
-  return towelInMitts(mix(-16 * bump(t, ...COMES_UP.at), THROWS.turn, k), {
-    thrown: k,
+  const k = ease(t, ...THROWS.at),
+    flies = clamp((t - FLIES.at[0]) / (FLIES.at[1] - FLIES.at[0])),
+    turn = mix(THROWS.turn, 0, flies);
+  return towelInMitts(mix(-16 * bump(t, ...COMES_UP.at), turn, k), {
+    thrown: k + FLIES.far * flies,
     spread: mix(1, THROWS.spread, k),
   });
 };
@@ -210,12 +219,11 @@ function coilemur(t: number): Partial<Actor> {
         1 + 0.04 * lands - 0.02 * Math.abs(rub),
         1 - 0.05 * lands + 0.03 * Math.abs(rub),
       );
-      s.shut(blinks(t, [2.12]));
     },
   };
 }
 /** With the first hop the towel slides off its head, and stays there. */
-const SLIPS_OFF = HOMEWARD[0] + 0.1,
+export const SLIPS_OFF = HOMEWARD[0] + 0.1,
   TOWEL_LIES = -0.72;
 const guestAt = (t: number) => ownerAt(t).x + STUCK_AT - COILEMUR_AT;
 function dropsTowel(t: number) {

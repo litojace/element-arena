@@ -47,7 +47,7 @@ import { shotOf, type Clip } from "./clip";
 import { byFlame } from "./flickers";
 import { lineIn, saying } from "./lines";
 import { tailBetween } from "./tail-between";
-import { putBehind, UP_BEHIND } from "./turns-round";
+import { putBehind, turnsRound, UP_BEHIND } from "./turns-round";
 
 /** Voltkit scratches under its hat, and its tail's tip the floor. Then it makes
  *  room: up, and three small steps to the side, to us all the way. */
@@ -66,7 +66,7 @@ const WALKS = { from: 0.5, until: 1.5 } as const,
   /** Nearer than Voltkit from here on, as a share of its way: the two are clear
    *  of each other only then. */
   CLEAR = 0.88,
-  SITS = [1.52, 1.92] as const;
+  SITS = [1.62, 1.98] as const;
 /** Only then does Coilemur lift its chin from the lid. It pushes the box aside,
  *  for that one to sit by, and moves up with its quilt; and its tail's tip goes
  *  round behind it, and looks out at that side too. */
@@ -128,6 +128,7 @@ const SITS_DOWN: Clip = {
         y: mix(CAMP.mossloth.y, to.y, ease(gone, CLEAR, 1)),
       },
       gait = gaitAt(way, { x: at.x, y: 0, size }, "right"),
+      turn = turnsRound(t, WALKS.until, -1),
       down = ease(t, ...SITS);
     const scratch =
         Math.sin(t * SCRATCHES.pace) *
@@ -146,14 +147,16 @@ const SITS_DOWN: Clip = {
       lights: byFlame(lights, t),
       who: changed(who, {
         mossloth: {
-          ...{ facing: gone < 1 ? "right" : "down", at },
+          ...{ facing: turn.turned ? "down" : "right", at },
           ...(down < 0.35 && { sits: 0, legs: undefined }),
           layer: gone < CLEAR ? -1 : 2,
+          before: turn.before,
           ...(walking
             ? { legs: gait.legs, arms: stridesClear("mossloth", gait.swing) }
             : {}),
           act(s) {
             alive(s, t, 1.1, 0.9);
+            turn.act(s);
             if (walking) s.move(0, -gait.rise);
             // It gives in the knees before it goes, and where it sits.
             const gives =

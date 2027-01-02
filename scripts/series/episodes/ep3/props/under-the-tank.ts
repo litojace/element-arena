@@ -5,7 +5,7 @@ import { FRAME } from "../../../engine/camera";
 import { newCanvas, type Picture } from "../../../engine/paint";
 import { INK_COLORS } from "../../../props/ink-colors";
 import { drawEye } from "../../../props/ink-eye";
-import { mix } from "../../../engine/time";
+import { ease, mix } from "../../../engine/time";
 import { drawLump, type Lump } from "./ink-lump";
 import { bezier, evenly, TUBE_COLORS, tubePath } from "./ink-tube";
 import { drawPalmArm, type PalmArm, type PalmMoment } from "./open-palm";
@@ -88,7 +88,11 @@ const KEYS = {
   x: 418,
   y: 800,
   size: 12,
+  /** So far out they are wholly out of the black. */
+  clear: 0.7,
 } as const;
+/** How much of them shows, 0 to 1: they come up out of the ink by degrees. */
+export const keysShow = (out: number) => ease(out, 0, KEYS.clear);
 export interface HeldKeys {
   art: Picture;
   /** How far they swing, in degrees. */
@@ -115,11 +119,10 @@ function drawHook(c: CanvasRenderingContext2D, { way, half }: typeof HOOK) {
   c.fillStyle = skin;
   c.fill(tubePath(tube));
 }
-function drawKeys(
+function paintKeys(
   c: CanvasRenderingContext2D,
   { art, swings, out, pulled = 0 }: HeldKeys,
 ) {
-  if (out <= 0) return;
   const { x, y, size } = KEYS;
   c.save();
   c.translate(x - (1 - out) * 110 + pulled, y + (1 - out) * 30);
@@ -129,6 +132,18 @@ function drawKeys(
   c.drawImage(art.canvas, art.x, art.y, art.w, art.h);
   c.restore();
   drawHook(c, HOOK);
+  c.restore();
+}
+function drawKeys(c: CanvasRenderingContext2D, keys: HeldKeys) {
+  const shows = keysShow(keys.out);
+  if (shows <= 0) return;
+  if (shows === 1) return paintKeys(c, keys);
+  // (All as one: nothing of the ring shows through the arm.)
+  const layer = newCanvas(FRAME.width, FRAME.height);
+  paintKeys(layer.c, keys);
+  c.save();
+  c.globalAlpha = shows;
+  c.drawImage(layer.canvas, 0, 0);
   c.restore();
 }
 

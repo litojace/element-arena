@@ -8,6 +8,7 @@ import type { Actor } from "../cast/roof-actors";
 import { underTheTank } from "../props/under-the-tank";
 import { SECOND_VISITOR } from "../shots/second-visitor";
 import { shotOf, type Clip } from "./clip";
+import { turnsRound } from "./turns-round";
 
 /** The line (ep3-25-shadopus) is said over the open palm: "That's mine." as it
  *  opens, "And so is the box." with one more please; then it waits. */
@@ -22,7 +23,7 @@ const EYE = [0.05, 0.6] as const,
   /** The palm closes so much, and opens again. */
   PLEASE = { from: 4.1, until: 4.9, shuts: 0.4 } as const,
   /** The keys come free as the arm leaves, and swing out. */
-  KEYS = { from: 0.9, swings: 26, fast: 9, dies: 1.1 } as const;
+  KEYS = { from: 0.95, comes: 0.35, swings: 26, fast: 9, dies: 1.1 } as const;
 /** Its eyes go with the arm as that comes; at "That's mine." to the badge on its
  *  own tail; at "And so is the box." over to the elevator, where that is; and
  *  back to the palm. */
@@ -67,14 +68,15 @@ export const PALM_UP: Clip = {
       ),
       toPalm = ease(t, TO_PALM.from, TO_PALM.until),
       startled = bump(t, SLIDES[0].from, SLIDES[0].from + 0.5),
-      free = Math.max(0, t - KEYS.from);
+      free = Math.max(0, t - KEYS.from),
+      turn = turnsRound(t, TURNS_TO_IT, 1);
     return {
       before: underTheTank({
         open: WIDE * ease(t, ...EYE) * (1 - shut),
         palm: { out: out * (0.995 + breath * 0.25), turned },
         keys: {
           art: staff.keys,
-          out: ease(t, KEYS.from - 0.25, KEYS.from),
+          out: ease(t, KEYS.from - KEYS.comes, KEYS.from),
           swings:
             KEYS.swings *
             Math.exp(-free / KEYS.dies) *
@@ -84,15 +86,17 @@ export const PALM_UP: Clip = {
       who: who.map((it): Actor => ({
         ...it,
         // As shot 57 leaves it, until the arm comes.
-        facing: t < TURNS_TO_IT ? "left" : it.facing,
+        facing: turn.turned ? it.facing : "left",
+        before: [...(it.before ?? []), ...turn.before],
         ...{ mood: face.mood, gaze: face.gaze },
         act(s) {
           alive(s, t, 3, 0.8);
-          leansBack(s, t < TURNS_TO_IT ? 4 : 4 * out);
+          leansBack(s, turn.turned ? 4 * out : 4);
           s.move(0, -3 * startled);
           tilts(s, turnsHead);
           s.p.head.y += TO_PALM.sinks * toPalm;
           s.shut(blink);
+          turn.act(s);
         },
       })),
     };

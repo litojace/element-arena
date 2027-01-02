@@ -10,8 +10,16 @@ import {
   nutArm,
 } from "../../scripts/series/episodes/ep3/clips/it-said-hi";
 import { LONG_BLINK_CLIPS } from "../../scripts/series/episodes/ep3/clips/long-blink";
+import {
+  rubbedAt,
+  SLIPS_OFF,
+} from "../../scripts/series/episodes/ep3/clips/back-again";
 import { swingsUp } from "../../scripts/series/episodes/ep3/clips/box-goes-up";
-import { BOX_UP } from "../../scripts/series/episodes/ep3/plan/moments";
+import { keysShow } from "../../scripts/series/episodes/ep3/props/under-the-tank";
+import {
+  BACK_AGAIN,
+  BOX_UP,
+} from "../../scripts/series/episodes/ep3/plan/moments";
 import { SAYS_RUN_CLIP } from "../../scripts/series/episodes/ep3/clips/says-run";
 import type { RoofThings } from "../../scripts/series/episodes/ep3/props/roof-things";
 import { liesFlat } from "../../scripts/series/episodes/ep3/props/metal-things";
@@ -65,6 +73,19 @@ describe("episode 3: nothing changes all at once", () => {
     expect(Math.max(...steps)).toBeLessThan(0.3);
     expect(seen.filter((k) => k > 0 && k < 1).length).toBeGreaterThan(5);
   });
+  it("shot 27: the towel lands over the whole face, and slides off over it", () => {
+    const first = Math.ceil(BACK_AGAIN.towel * FPS),
+      last = Math.ceil(SLIPS_OFF * FPS) - 1,
+      over = Array.from(
+        { length: last - first + 1 },
+        (_, i) => rubbedAt((first + i) / FPS).overFace!,
+      ),
+      steps = over.slice(1).map((k, i) => Math.abs(k - over[i]));
+    expect(over[0]).toBeGreaterThan(0.95);
+    expect(over.at(-1)).toBeGreaterThan(0.8);
+    expect(Math.min(...over)).toBe(0);
+    expect(Math.max(...steps)).toBeLessThan(0.5);
+  });
   it("shot 42: Mossloth is the nearer one only once the two are clear", () => {
     const mossloth = pictures(IT_SAID_HI, 42, "mossloth"),
       voltkit = pictures(IT_SAID_HI, 42, "voltkit"),
@@ -75,6 +96,12 @@ describe("episode 3: nothing changes all at once", () => {
     // (A head with its ears is 0.75 wide, a bag on a back included.)
     expect(mossloth[turns].at.x - voltkit[turns].at.x).toBeGreaterThan(0.75);
     expect(nearer.slice(turns)).not.toContain(false);
+  });
+  it("shot 58: the ring of keys comes up out of the ink by degrees", () => {
+    const shown = Array.from({ length: 12 }, (_, i) => keysShow(i / 11));
+    expect(shown[0]).toBe(0);
+    expect(shown[1]).toBeLessThan(0.2);
+    expect(shown.at(-1)).toBe(1);
   });
   it("shot 45: the chestnut is under the coat before it is in the paw", () => {
     const withNut = pictures(IT_SAID_HI, 45, "pyranda").findIndex((it) =>

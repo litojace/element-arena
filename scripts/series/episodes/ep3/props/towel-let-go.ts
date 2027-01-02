@@ -33,7 +33,7 @@ function towelLetGo(at: Place, turn: number): Thing {
   return (lens) =>
     resting(lens, art, {
       ...{ who: "towel", spot: at, lifted: at.up, turn },
-      ...{ shadow: [56, 20], own: 0.7, layer: 4 },
+      ...{ shadow: [56, 20], own: 0.55, layer: 4 },
     });
 }
 /** From its wearer's feet to its lower edge, in heights. */

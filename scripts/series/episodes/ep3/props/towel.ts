@@ -4,7 +4,7 @@
  * rubbed about, and its ends come after. In rig units about the neck, y down.
  */
 import { mixHex } from "../../../../../apps/client/src/champion-markings";
-import { clamp } from "../../../engine/time";
+import { clamp, mix } from "../../../engine/time";
 import type { DrawsOn } from "../cast/roof-actors";
 import { drawFold, line, type At } from "./cloth-folds";
 import { penOnHead } from "./on-sheet";
@@ -18,6 +18,9 @@ export interface Rubbed {
   /** How far the end on the picture's right is drawn out, by who holds it or by
    *  its own weight, in rig units to the right and down. */
   drawn?: At;
+  /** How far its front edge is down over the face, 0 to 1: as it lands there,
+   *  and as it slides off. */
+  overFace?: number;
 }
 /** That end when nobody holds it any more: longer than the other. */
 export const LONG_END: At = [0, 13];
@@ -34,9 +37,11 @@ interface TowelShape {
   brow: readonly At[];
   left: readonly At[];
   stripes: readonly (readonly At[])[];
+  /** Its stripes across what hangs over the face. */
+  front: readonly (readonly At[])[];
   folds: readonly (readonly At[])[];
 }
-const AT_REST: TowelShape = {
+const AT_REST: Omit<TowelShape, "front"> = {
   outer: [
     [-29, -8.5],
     [-27.8, -17],
@@ -140,12 +145,28 @@ const CROWN = -26,
   WIDER = 0.05,
   /** The long end: right of here, and all drawn out below the second. */
   LONG = { from: 15, rows: [-17, 0] } as const;
+/** Where its front edge is, point by point, with the face all under it; and how
+ *  far its two stripes are from that edge. */
+const OVER_FACE: readonly At[] = [
+    [19.2, 4.4],
+    [16.6, 6.2],
+    [13, 6.8],
+    [8.6, 6],
+    [4, 7],
+    [-0.6, 7.6],
+    [-5.4, 6.4],
+    [-10, 6.6],
+    [-14.4, 4],
+    [-18.6, -3],
+  ],
+  FRONT_STRIPES = [5, 8.6] as const;
 /** The towel as hands have it. */
 export function towelShape({
   pressed,
   aside,
   ends,
   drawn = [0, 0],
+  overFace = 0,
 }: Rubbed): TowelShape {
   const at = ([x, y]: At): At => {
       const hangs = clamp((y - CROWN) / (END - CROWN)),
@@ -160,11 +181,18 @@ export function towelShape({
       ];
     },
     all = (points: readonly At[]) => points.map(at);
-  const { outer, right, brow, left, stripes, folds } = AT_REST;
+  const { outer, right, left, stripes, folds } = AT_REST,
+    brow = AT_REST.brow.map(([x, y], i): At => [
+      mix(x, OVER_FACE[i][0], overFace),
+      mix(y, OVER_FACE[i][1], overFace),
+    ]);
   return {
     ...{ outer: all(outer), right: all(right) },
     ...{ brow: all(brow), left: all(left) },
     ...{ stripes: stripes.map(all), folds: folds.map(all) },
+    front: FRONT_STRIPES.map((up) =>
+      all(brow.map(([x, y]): At => [x, y - up])),
+    ),
   };
 }
 
@@ -214,6 +242,10 @@ export const towelOnHead =
     c.globalAlpha = 1;
     for (const it of shape.stripes)
       stroke(new Path2D(line(it)), STRIPE, WIDE.stripe);
+    c.globalAlpha = rubbed.overFace ?? 0;
+    for (const it of shape.front)
+      stroke(new Path2D(line(it)), STRIPE, WIDE.stripe);
+    c.globalAlpha = 1;
     for (const it of shape.folds) drawFold(c, it, CLOTH, FOLD_SIZE);
     c.restore();
   };

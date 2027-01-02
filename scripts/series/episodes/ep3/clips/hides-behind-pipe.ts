@@ -86,7 +86,6 @@ export const HIDES_BEHIND_PIPE: Clip = {
             const hops = hop(t, 1.9, 2.2) + hop(t, 4.3, 4.6);
             s.move(0, -4 * hops);
             s.squash(1 - 0.03 * hops, 1 + 0.05 * hops);
-            s.shut(blinks(t, [0.9, 3.2]));
           },
         }),
       ],
