@@ -5,10 +5,11 @@ import courtkit  # noqa: F401
 from light import Light
 
 from spire import stairs, stones, tower
+from spire.paving import BELOW
 
 from . import far
 from .palette import P
-from .platform import BELOW, lie  # noqa: F401
+from .platform import lie  # noqa: F401
 
 LIGHT = Light(sun=2.2, sun_colour="#ffe6bb", sky=0.64, sky_colour="#b4c4ee", front=0.80, front_colour="#ffdcb4")
 
