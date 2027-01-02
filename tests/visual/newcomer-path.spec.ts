@@ -67,15 +67,10 @@ const watchFront = (page: Page) =>
 const front = (page: Page) =>
   page.evaluate(() => (window as any).__front as InFront[][]);
 /** On a slow machine: the match's graphics went down a level. */
-const SLOWED = Object.values(MESSAGES).map(
-  (words) => words["settings.graphics.lowered.battle"],
-);
 /** The toasts that lay over something of IN_FRONT (a match's own results,
- *  where its news belongs, aside). The machine's own pace says nothing here. */
-const toastsOver = async (page: Page) =>
-  (
-    await page.evaluate(() => [...((window as any).__toastOver as Set<string>)])
-  ).filter((said) => !SLOWED.some((slowed) => said.startsWith(slowed)));
+ *  where its news belongs, aside). */
+const toastsOver = (page: Page) =>
+  page.evaluate(() => [...((window as any).__toastOver as Set<string>)]);
 /** One at a time, and in this order (one sheet after another counts once). */
 async function expectInTurn(page: Page, order: InFront[]) {
   const seen = await front(page);

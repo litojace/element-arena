@@ -28,6 +28,8 @@ export function bindStoryIntro(deps: { audio: ComicAudio }) {
 /** The premiere is up, or its pictures are being made. */
 let premiere: "none" | "making" | "up" = "none";
 export const premiereUp = () => premiere === "up";
+/** It is up, or about to be. */
+export const premiereAhead = () => premiere !== "none";
 
 /**
  * The story's premiere, once per account: at the first free Lobby after the
