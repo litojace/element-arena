@@ -80,6 +80,7 @@ import {
   bossClears,
   frameStars,
   isWornSlot,
+  RAID_BOSS_ORDER,
   raidLookOf,
   type RaidBossId,
   type RaidLoadout,
@@ -1981,6 +1982,20 @@ export class AccountUI {
   get storyBosses() {
     return this.raidProgress?.doors?.story ?? [];
   }
+  /** What just changed may have opened a boss: ask, while any is shut. */
+  private async loadDoors() {
+    const open = this.openBosses;
+    if (!open || open.length === RAID_BOSS_ORDER.length) return;
+    const version = this.generation;
+    try {
+      const progress = (await this.fetchCopy("/api/raids")) as RaidProgress;
+      if (version !== this.generation) return;
+      this.raidRecordsAre(progress);
+      this.hooks.onChange();
+    } catch {
+      /* Offline: the next change asks again. */
+    }
+  }
   private raidProblem = "";
   private raidLoading = false;
   private raidFriends: Friend[] | null = null;
@@ -2171,6 +2186,7 @@ export class AccountUI {
     // A match, a raid or a purchase changed records, ranks and raids too.
     this.forgetCopies();
     void this.hooks.newItems?.reload();
+    void this.loadDoors();
     try {
       const economy = (await this.fetchCopy("/api/economy")) as Economy;
       if (version !== this.generation || ask !== this.economyAsk) return;

@@ -108,12 +108,15 @@
   width: 44px;
   height: 44px;
 }
-/* A raid boss that opened: its picture fills the block. */
+/* A raid boss that opened: its picture fills the block, and no more. */
+.unlock-art.is-boss {
+  grid-template: 100% / 100%;
+}
 .unlock-art.is-boss img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 20%;
+  object-position: 50% 60%;
 }
 .unlock-sub {
   color: var(--ui-dim);

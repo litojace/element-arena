@@ -116,12 +116,16 @@ export function pastGate({
   spire,
 }: Pick<SpireData, "progress" | "spire">) {
   const boss = SPIRE_GATE_BOSS;
-  return pastSpireGate({
-    clears: spire?.clears ?? {
-      [boss]: progress?.bosses?.[boss]?.clears ?? progress?.clears ?? 0,
-    },
-    story: spire?.story ?? progress?.doors?.story,
-  });
+  // Either record may be the fresher one: what one of them knows counts.
+  return (
+    pastSpireGate(spire ?? {}) ||
+    pastSpireGate({
+      clears: {
+        [boss]: progress?.bosses?.[boss]?.clears ?? progress?.clears ?? 0,
+      },
+      story: progress?.doors?.story,
+    })
+  );
 }
 /** What the gate's words need: its top floor, the next one and its raid. */
 export const gateWords = () => ({
