@@ -6,6 +6,8 @@ import { linesIn } from "./lines";
 import { LAST_SHOT, THE_END } from "./the-end";
 
 const PLACED: Readonly<Record<string, Placed>> = {
+  "ep3-02-pyranda-forty": { breathes: 1.75 },
+  "ep3-02-pyranda-floors": { breathes: 1.1 },
   "ep3-25-shadopus": { onePiece: true },
 };
 export const wordsOn = (shot: CutShot): Caption[] => [

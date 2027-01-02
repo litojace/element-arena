@@ -11,6 +11,8 @@ export interface Placed {
   y?: number;
   /** Each piece alone, on one line: two would reach down over a face. */
   onePiece?: true;
+  /** So many seconds of it are breath, before its first word. */
+  breathes?: number;
 }
 /** It starts over in another mood ("SO... ...ooh."): a caption of its own, this
  *  long after the one before it has gone. */
@@ -34,18 +36,20 @@ export const captionsOf = (
   placed: Readonly<Record<string, Placed>> = {},
 ): Caption[] =>
   lines.flatMap((line) => {
-    const { y = SAFE.top, onePiece } = placed[line.id] ?? {};
+    const { y = SAFE.top, onePiece, breathes = 0 } = placed[line.id] ?? {},
+      // (Only its first word waits for its breath.)
+      said = (at: number) => line.at + Math.max(at, breathes);
     return pagesOf(piecesOf(line), onePiece ? 0 : FITS).map(
       (page, i, pages): Caption => {
         const next = pages[i + 1];
         return {
           text: page.map(({ text }) => text).join(" "),
-          from: line.at + page[0].at,
+          from: said(page[0].at),
           to: next
             ? line.at + next[0].at - (turnsTo(next[0]) ? TURN : 0)
             : line.until,
           ...{ y, x: line.captionX },
-          pieces: page.map(({ text, at }) => ({ text, from: line.at + at })),
+          pieces: page.map(({ text, at }) => ({ text, from: said(at) })),
         };
       },
     );
