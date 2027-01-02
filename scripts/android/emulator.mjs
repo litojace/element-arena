@@ -8,8 +8,9 @@ import { dumpsIn } from "./crash-stack.mjs";
 const SDK = process.env.ANDROID_HOME ?? "/usr/local/lib/android/sdk";
 /** The program itself: what emulator/emulator starts for -no-window. */
 export const PROGRAM = `${SDK}/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless`;
-const OPTIONS =
-  "-port 5554 -avd test -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim";
+/** Which of the emulator's software renderers draws the phone. */
+const GPU = process.env.PROBE_GPU || "swiftshader_indirect";
+const OPTIONS = `-port 5554 -avd test -no-window -gpu ${GPU} -no-snapshot -noaudio -no-boot-anim`;
 const CRASHES = "/tmp/android-runner";
 const LOG = "/tmp/probe-emulator.log";
 
@@ -81,6 +82,25 @@ export const itsLastWords = () =>
   existsSync(LOG)
     ? readFileSync(LOG, "utf8").trimEnd().split("\n").slice(-40)
     : [];
+
+/** The renderer an emulator this script started says it uses, and the one the
+ *  phone sees. Throws when it isn't the one asked for. */
+export function renderer() {
+  const own = readFileSync(LOG, "utf8")
+    .split("\n")
+    .filter((line) =>
+      /gles_mode_selected|Graphics (Adapter|API Version)/.test(line),
+    );
+  const phone = run("adb", "shell", "dumpsys", "SurfaceFlinger")
+    .split("\n")
+    .filter((line) => /^\s*GLES: /.test(line));
+  const words = [...own, ...phone].map((line) => line.trim());
+  if (GPU === "swangle" && !/angle/i.test(words.join("\n")))
+    throw new Error(
+      `emulator: asked for swangle, nothing says so: ${words.join(" | ")}`,
+    );
+  return words;
+}
 
 /** Runs a command and puts the time (UTC) before each line it writes; ends as
  *  the command does. */

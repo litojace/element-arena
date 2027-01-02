@@ -9,6 +9,7 @@ import { openSync, readFileSync } from "node:fs";
 import { _android } from "@playwright/test";
 import { readCores } from "./core-stack.mjs";
 import { readDump } from "./crash-stack.mjs";
+import { phonePicture } from "./phone-picture.mjs";
 import {
   PROGRAM,
   abort,
@@ -17,6 +18,7 @@ import {
   itsLastWords,
   memory,
   newDumps,
+  renderer,
   restart,
   run,
   sleep,
@@ -29,6 +31,9 @@ const VARIANTS = {
   plain: "",
   // As it is, until two deaths have left their core files.
   stack: "",
+  // As it is, drawn by the emulator's newer renderer (PROBE_GPU, set by the
+  // workflow), with a picture of the phone's screen from every launch.
+  swangle: "",
   // The cover goes and the scene comes at once, with no fade.
   "no-fade":
     "#server-startup,#server-startup *,.welcome-deck>*{transition:none!important;animation:none!important}",
@@ -43,6 +48,9 @@ const VARIANTS = {
 };
 if (!(variant in VARIANTS))
   throw new Error(`title-probe: no variant "${variant}"`);
+/** The versions that run on an emulator this script started from the first
+ *  launch on: its own lines and its core file are read. */
+const ownEmulator = variant === "stack" || variant === "swangle";
 const t0 = Date.now();
 const say = (...a) =>
   console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}]`, ...a);
@@ -139,6 +147,15 @@ const sayPhoneLog = () => {
   for (const line of graphics.slice(-25)) say(`PHONE ${line.slice(0, 260)}`);
 };
 
+/** The phone's screen into the log. Without one the launch still counts. */
+function sayPicture(round) {
+  try {
+    for (const line of phonePicture()) say(`PICTURE ${round} ${line}`);
+  } catch (error) {
+    say(`PICTURE ${round}: none (${String(error.message).split("\n")[0]})`);
+  }
+}
+
 // --- a launch --------------------------------------------------------------
 async function launch(round) {
   run("adb", "shell", "am", "force-stop", APP);
@@ -175,7 +192,8 @@ async function launch(round) {
     if (quiet) break;
   }
   if (variant === "self-test" && round === 1) abort();
-  run("adb", "exec-out", "screencap", "-p");
+  if (variant === "swangle") sayPicture(round);
+  else run("adb", "exec-out", "screencap", "-p");
   await within(10_000, device.close()).catch(() => {});
   if (!adbAnswers()) throw new Error("adb is gone");
   const stalled = (seen?.gaps ?? []).reduce((n, [, ms]) => n + ms, 0);
@@ -186,12 +204,13 @@ async function launch(round) {
     error ?? "",
   );
   say(`MEMORY ${variant} ${round}: ${memory()}`);
+  return !!seen?.title && !seen.curtain;
 }
 
 /** Whatever a dead emulator left to say. */
 async function sayWhy() {
   sayPhoneLog();
-  if (variant === "stack")
+  if (ownEmulator)
     for (const line of readCores(PROGRAM)) say(`CORE ${line.slice(0, 600)}`);
   for (const line of itsLastWords()) say(`EMULATOR ${line.slice(0, 260)}`);
   const dumps = await newDumps();
@@ -209,20 +228,22 @@ async function sayWhy() {
 async function makeReady() {
   run("adb", "install", "-r", apk);
   await sleep(60_000);
+  if (ownEmulator) for (const line of renderer()) say(`RENDERER ${line}`);
   followPhone();
 }
 
 // (An emulator of this script's own: its lines are kept with their times.)
-if (variant === "stack") await restart();
+if (ownEmulator) await restart();
 await makeReady();
 const total = variant === "self-test" ? 2 : Number(rounds);
 const deaths = [];
 const unmeasured = [];
+const untitled = [];
 let done = 0;
 for (let round = 1; round <= total; round++) {
   done = round;
   try {
-    await launch(round);
+    if (!(await launch(round))) untitled.push(round);
     continue;
   } catch (error) {
     const why = String(error.message ?? error).split("\n")[0];
@@ -248,7 +269,7 @@ for (let round = 1; round <= total; round++) {
   }
 }
 say(
-  `RESULT ${variant}: the emulator went in ${deaths.length} of ${done} launches (${deaths.join(", ") || "none"}); not measured: ${unmeasured.join(", ") || "none"}`,
+  `RESULT ${variant}: the emulator went in ${deaths.length} of ${done} launches (${deaths.join(", ") || "none"}); not measured: ${unmeasured.join(", ") || "none"}; no title: ${untitled.join(", ") || "none"}`,
 );
 phoneLog?.kill();
 process.exit(0);

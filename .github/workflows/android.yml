@@ -76,9 +76,9 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Keep the core file of an emulator that crashes
-        if: matrix.variant == 'stack'
+        if: matrix.variant == 'stack' || matrix.variant == 'swangle'
         run: |
-          sudo apt-get install -y --no-install-recommends gdb >/dev/null
+          sudo apt-get install -y --no-install-recommends gdb webp >/dev/null
           sudo mkdir -p /mnt/cores && sudo chmod 1777 /mnt/cores
           sudo sysctl -w kernel.core_pattern=/mnt/cores/core.%p
           df -h /mnt
@@ -86,7 +86,9 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL || 'https://element-arena-np34.onrender.com' }}
+          PROBE_GPU: ${{ matrix.variant == 'swangle' && 'swangle' || 'swiftshader_indirect' }}
         with:
+          emulator-options: -no-window -gpu ${{ matrix.variant == 'swangle' && 'swangle' || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
           api-level: 35
           target: google_apis
           arch: x86_64
