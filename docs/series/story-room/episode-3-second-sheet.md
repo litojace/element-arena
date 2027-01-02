@@ -15,12 +15,15 @@ asked: "can one see what does it?"
 
 ## The tail, from now on
 
-1. **It lives on the side turned to us:** out from behind the hip, in front of the body, in
+1. **It lives on the side turned to us:** out from behind the hip, whole beside the body, in
    every shot with Coilemur from 13 on. Drawn on a line (`props/coil-tail.ts`), never the short one at its back.
 2. **Three lengths.** At rest: one champion's height, curled over at its tip. Curious: up beside the head,
    higher than the ears. Working: two and a half heights, straight, thicker toward its tip.
 3. **At most two things on it cover its stripes.** Spoon, umbrella and bucket hang near its root;
    the outer half stays free. That half is where somebody sticks.
+   **Before and behind** (the owner's rule, January 1, 2027, PT; it replaces "in front of the body" here): from the
+   front the tail is behind the body, and what it has caught behind the tail, but Voltkit, who hangs before it; from
+   Coilemur's back all of it is the other way round. Shot by shot: `docs/series/episode-3-tail.md` on the film's branch.
 4. **One sign, always the same: the tail spins, and you come.** First the tip turns, then the stripes run,
    then something moves. The blue wire comes out of the tip, and the spinning winds it in like a reel. No pull without the spin seen first.
 
@@ -134,7 +137,7 @@ One idea to each shot:
 
 | Shot      | The one idea            | What one sees                                                                                                                                                                                                                                                                                                                                                                                         |
 | --------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 13, 14    | It has a very long tail | It leaps into the door and the tail comes after it, up beside its head, over the ears, wagging. Nothing on it yet                                                                                                                                                                                                                                                                                     |
+| 13, 14    | It has a very long tail | It leaps into the door and the tail comes after it, up beside its head, never over an ear, wagging. Nothing on it yet                                                                                                                                                                                                                                                                                 |
 | 15 · 2.4  | Iron comes to it        | From inside, nearer: Coilemur's back at the left third, **the tail in the middle of the picture**, a third of its height. The tip turns lazily. 0.3 the spoon trembles on the shelf, 0.5 flies, clink; 0.95 the umbrella, 1.1, clink; 1.5 the bucket scrapes, 1.75, clang, and the tail dips under it. Small, larger, largest: the next one is the box. The three outside follow each with their eyes |
 | 16        | One of them has seen it | Pyranda's eyes go bucket, Coilemur, bucket                                                                                                                                                                                                                                                                                                                                                            |
 | 17 · 3.1  | It doesn't know         | "No idea." the tail stands. "Come closer!" the tip begins to turn above its shoulder, in the clear, faster and faster. **It doesn't look at it. We do**                                                                                                                                                                                                                                               |
