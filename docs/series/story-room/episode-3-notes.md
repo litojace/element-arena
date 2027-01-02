@@ -578,3 +578,10 @@ The steps, "Forty", the slip, the 0.7 s of nothing and the heave are right. The 
 - The edge, 4.9 to 7.45: the body lies over the wooden strip and ends on the first tile with a shadow. Strip and tiles go over the body; only forearms and mitts lie in front.
 - The arms, 6.1 to 7.1: they fade in beside the muzzle, without shoulder, elbow or sleeve. Posed in Blender, with sleeve and gold cuff.
 - The new shot comes to us before the LEAD; questions 24 and 25.
+
+**The owner's next words, the same day, go before the above:** "cắt cảnh bò thì đừng cho pyran tuột xuống lúc lộ mặt ra, xong chuyển cảnh tòa nhà, rồi qua cảnh nó ngồi trước cửa (fix cánh cửa bị dài nha), cho nó thở xíu rồi bắt đầu thoại".
+
+- No slip: the face stays up on the edge until the cut to the tower.
+- 5 begins with Pyranda sitting and panting, about 1 s, then the line.
+- The leaf in 5: the opening is about 372 high, the leaf 443 at its free edge. From a model, the same leaf in 3, 3b and 5.
+- Length: about 180.0 s; PART 4 gives the few tenths if needed.
