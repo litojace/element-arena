@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import type Phaser from "phaser";
 import { describe, expect, it, vi } from "vitest";
+import { ARENAS, RULES } from "@arena/shared";
+import { isCourt } from "../../apps/client/src/arena-courts";
 import {
   GROUND_STALL_MS,
   GroundTextures,
@@ -8,8 +10,8 @@ import {
 } from "../../apps/client/src/court-paint/ground-textures";
 import {
   floorIdOf,
-  isPaintedFloor,
   isRaidArtwork,
+  paintJob,
   paintJobDensity,
   paintJobKey,
   paintJobSize,
@@ -21,6 +23,8 @@ import {
   SPIRE_LAGOON_SUMMIT_FLOOR,
   SPIRE_SUMMIT_FLOOR,
 } from "../../apps/client/src/spire-court-rig";
+import { isIllustratedRaidFloor } from "../../apps/client/src/raid-arena-art";
+import { recordingContext } from "./canvas-recorder";
 
 /*
  * A match's ground is painted across frames (court-paint/,
@@ -140,17 +144,25 @@ describe("court-paint jobs", () => {
     });
   });
 
-  it("paint every court, raid, Spire and summit floor, and nothing else", () => {
-    for (const id of [
-      "court-classic",
-      "court-tide-pools~abc",
-      "spire-z3",
-      "raid-coliseum",
-      "lagoon",
-      "spire-summit-ring",
-    ])
-      expect(isPaintedFloor(id), id).toBe(true);
-    expect(isPaintedFloor("court-nowhere")).toBe(false);
+  it("are a court's own picture on every arena there is", () => {
+    for (const id of Object.keys(ARENAS))
+      expect(isCourt(id) || isIllustratedRaidFloor(id), id).toBe(true);
+  });
+
+  it("stay plain, and say so, on an arena this app doesn't know", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const log: string[] = [];
+    paintJob(recordingContext(log), { kind: "floor", id: "moonbase", bake: 1 });
+    expect(log).toEqual([
+      "scale(1,1)",
+      expect.stringMatching(/^fillStyle=#/),
+      `fillRect(0,0,${RULES.width},${RULES.height})`,
+    ]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"moonbase"'));
+    warn.mockRestore();
+  });
+
+  it("carry a raid's artwork by name", () => {
     // Only raid pictures carry their artwork's name (the tests read it).
     expect(isRaidArtwork("lagoon")).toBe(true);
     expect(isRaidArtwork("spire-summit")).toBe(true);
