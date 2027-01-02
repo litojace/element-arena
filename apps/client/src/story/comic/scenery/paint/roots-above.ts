@@ -2,7 +2,7 @@
  * The Roots' hall looked down on, for a comic's panel (docs/story-scenery.md;
  * the finale's panel 9): the painting the last three stages are fought on
  * (roots-court.ts), cut to the comic's frame with its light a little under
- * the middle. A pixel of it is as big as one of the hall's (roots.ts), so
+ * the middle. A pixel of it is as big as one of the hall's (roots-hall), so
  * whoever stands in both is as tall.
  *
  * `roots-ice-rail` is the low ring of ice Glacelle draws round the light, at
