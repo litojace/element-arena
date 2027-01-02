@@ -1,4 +1,5 @@
 /** Shot 7: what Pyranda says once it has heard how many floors they climbed. */
+import { offTheLap } from "../cast/off-the-lap";
 import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, strides, turning } from "../../../engine/arm-poses";
 import { faceAt, type FaceMark } from "../../../engine/faces";
@@ -99,10 +100,8 @@ export const KNEES_STILL_SHAKE: Clip = {
               ...pyranda,
               ...{ says: undefined, mood: face.mood, gaze: face.gaze },
               mouth: saying(WE_DID, t, "small" as const, "worried"),
-              arms: turning(
-                both(FRONT.lap),
-                both(ON_ITS_KNEE, FRONT.lap),
-                holds,
+              arms: offTheLap(
+                turning(both(FRONT.lap), both(ON_ITS_KNEE, FRONT.lap), holds),
               ),
               tail: {
                 ...swung(swaying(TAILS.low, t, 4), 7 * knees.free),

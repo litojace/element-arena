@@ -1,4 +1,5 @@
 /** Shots 9 to 11: the last door, and the elevator there was all along. */
+import { offTheLap } from "../cast/off-the-lap";
 import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
@@ -219,10 +220,12 @@ const THERE_WAS_ONE: Clip = {
           ...{ ...pyranda, says: undefined },
           sits: 1 - up,
           mouth: saying(AN_ELEVATOR, t, "small" as const, "hurt"),
-          arms: turning(
-            turning(both(FRONT.lap), both(FRONT.shows), rises / 3),
-            both(FRONT.startled),
-            flung,
+          arms: offTheLap(
+            turning(
+              turning(both(FRONT.lap), both(FRONT.shows), rises / 3),
+              both(FRONT.startled),
+              flung,
+            ),
           ),
           tail: {
             ...tailThrough(
