@@ -351,14 +351,14 @@ describe("a panel playing (motion comic)", () => {
     for (const how of [undefined, "run", "pulled"] as const) {
       expect(at(200, how).dx, `${how} before`).toBeCloseTo(-0.4);
       // (On its own feet it comes in walking and slows into its last step: it
-      // is past halfway by then.)
+      // is past halfway by then. A pull only then gets going: pulled.ts.)
       const half = at(1000, how).dx;
-      if (how === "pulled") expect(half).toBeCloseTo(-0.2);
+      if (how === "pulled") expect(half).toBeLessThan(-0.3);
       else {
         expect(half, `${how} halfway`).toBeGreaterThan(-0.2);
         expect(half, `${how} halfway`).toBeLessThan(-0.15);
       }
-      expect(at(1500, how).dx, `${how} there`).toBe(0);
+      expect(at(2000, how).dx, `${how} there`).toBe(0);
       expect(at(200, how).held, `${how} before`).toBe("idle");
       expect(at(1500, how).held, `${how} there`).toBe("idle");
     }

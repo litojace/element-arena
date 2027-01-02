@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
 import { bentAside } from "../../apps/client/src/animation/bent-picture";
+import { ownSway } from "../../apps/client/src/animation/tail-act";
 import { stackedRig, VIEWS } from "./stacked-rig";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -48,5 +49,22 @@ describe("a soft tail on its rig", () => {
   it("leaves a stiff one as it was", () => {
     for (const id of ["terradon", "mystowl", "astrabun", "duskveil"] as const)
       expect(most(swing(id, {}))).toBe(0);
+  });
+
+  // A story comic's two stuck by their tails, and the one dragged by its own.
+  it("holds straight where something has hold of it", () => {
+    const acting = {
+      ...{ lean: 0, shoulders: 0, sink: 0, nod: 0, tuck: 0, ears: 0, tail: 0 },
+      trails: 0.8,
+    };
+    expect(most(swing("voltkit", {}))).toBeGreaterThan(2);
+    expect(most(swing("voltkit", { tailHeld: 0 }))).toBe(0);
+    expect(most(swing("voltkit", { acting }))).toBe(0);
+  });
+
+  it("gives up its own swing as it lights up, a magnet at work", () => {
+    expect([0, 0.25, 1].map((tailCharge) => ownSway({ tailCharge }))).toEqual([
+      1, 0.75, 0,
+    ]);
   });
 });

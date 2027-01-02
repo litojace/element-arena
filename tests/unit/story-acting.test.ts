@@ -53,6 +53,45 @@ describe("an actor's gestures", () => {
         if (arm) expect(arm.came, does).toEqual({ upper: eases, fore: eases });
     }
   });
+  it("drag one who sits over the ground by its tail", () => {
+    const seat = { ...SEEN, facing: "right", sits: true } as const,
+      acts: Act[] = [
+        { does: "dragged", at: 0 },
+        { does: "stuck", at: 2000 },
+      ],
+      on = Array.from({ length: 24 }, (_, i) =>
+        actingAt(acts, seat, 500 + 50 * i, false)!,
+      );
+    for (const { lean, trails, streams, sink, feet } of on) {
+      // Away from what pulls, its bottom where it is, its tail drawn out.
+      expect(lean).toBeGreaterThan(0.2);
+      expect(trails).toBeGreaterThan(0.5);
+      expect(streams).toBeGreaterThan(0.2);
+      expect(sink).toBe(0);
+      // Neither heel comes back under it.
+      expect(Math.min(feet!.near, feet!.far)).toBeGreaterThan(0);
+    }
+    // Its paws scrabble one after the other: as one goes out, one comes back.
+    const near = on.map(({ lead }) => lead!.upper),
+      far = on.map(({ other }) => other!.upper);
+    expect(Math.max(...near) - Math.min(...near)).toBeGreaterThan(0.5);
+    for (let i = 1; i < on.length; i++)
+      expect(
+        (near[i] - near[i - 1]) * (far[i] - far[i - 1]),
+      ).toBeLessThanOrEqual(1e-9);
+  });
+  it("have nobody on the way where Reduce motion has it there", () => {
+    const seat = { ...SEEN, facing: "right", sits: true } as const,
+      acts: Act[] = [
+        { does: "start", at: 300 },
+        { does: "dragged", at: 800 },
+        { does: "bumped", at: 1900 },
+        { does: "stuck", at: 2800 },
+      ],
+      end = actingAt(acts, seat, 9000, true);
+    for (const ms of [0, 1000, 2000, 2900])
+      expect(actingAt(acts, seat, ms, true)).toEqual(end);
+  });
   it("wave the paw that leads from side to side, and no other", () => {
     const acts: Act[] = [{ does: "wave", at: 0 }],
       fore = Array.from({ length: 200 }, (_, i) =>
