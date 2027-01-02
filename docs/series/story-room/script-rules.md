@@ -469,6 +469,11 @@ Seconds not looked at closely are not checked. Before a yes there are none left.
     - **Here, there, up, down, in, out, under, behind, ahead, next door, floor N, first and last, "wrong direction":** each held against the map too, and against what the viewer saw last.
     - **Stage directions say whose side it is:** "picture left" or "Cindrake's right", never a bare "left". (Older pages say once at the top whose sides they mean.)
 16. **Does every eye keep its light in every pose and every view?** (Episode 3, January 1, 2027, PT: Voltkit's stars shone from the front and were out in profile whenever it hung on the tail; the council had passed scene 1 with it.) Each figure's eyes are held, enlarged, against its approved look in **every pose and from every side it is seen**, front, profile and turned, not only in the close shots. Voltkit's stars go out only where it has no answer, at most once an episode.
+17. **Does every action have its start, its doing and its settling, and has the eye time to see it before the cut?** (The owner, January 1, 2027, PT, on episode 3's scenes 1 and 2: "nói chung hành động của nhân vật bị làm khá là rush", the characters' actions are rather rushed. The council had passed them.) Write the seconds beside each action, one action after the other: after a look, what is looked at is seen for at least half a second; a door that shuts takes more than one. What doesn't fit goes out of the film, not faster. Every turn has its between, or is hidden behind something; never one step from front to profile.
+18. **Would somebody who hasn't read the script say where each one comes from and where it goes?** Who climbs stairs comes UP, from behind the top step, not sideways over the floor. Ask it with the sound off and the script closed.
+19. **Does a thing with hinges fit what it closes?** Leaf against hole, lid against box, measured open and shut.
+20. **How did we get here?** At every change of place: who set off, to which side, and what of the new place did we see before? If nothing, the shot before ends with them setting off.
+21. **Has the hook a dead second?** From the first blow to the first word nothing waits.
 
 ## The voice of every new line (the owner, December 31)
 

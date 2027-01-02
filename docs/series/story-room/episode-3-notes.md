@@ -435,3 +435,46 @@ All three seen at 2 pictures a second or more, every shot enlarged, each change 
 **Could:** 27: Voltkit's eyes open and shut five times in 1.6 s; shut while it is patted, then open and flat, is calmer and funnier. 26b: the wire ends in a loop round the tip, in 25 and 27 on the tip without one.
 
 **Right, leave it:** the order before and behind of tail, metal and figures in 13 to 17 and from both sides in 15; the three friends' order in 15 and 16; the tail's dips, each deeper; Pyranda's step back; 20 to 23 whole; 25's run with Pyranda and Mossloth passed, flames and wire; 26; 26b's tail; the nails in 18a. 26b is long enough at 0.9 s, and the towel pulled by its long end is fine.
+
+## The owner's no to scenes 1 and 2 (January 1, 2027, PT): what we missed, Pyranda on the stairs, and what goes
+
+The council had said yes to both. The seven points are in the LEAD's list; what they teach stands in [script-rules.md](script-rules.md), questions 17 to 21.
+
+### Pyranda comes up: shot 4, about 6.5 s instead of 5.0
+
+The idea: **it almost makes it, slips back down, and then comes over the edge.** One sees stairs, and it is funnier than arriving.
+
+What makes it stairs: behind the door's sill one sees the last two steps going down and the rail sloping down into the dark, with a weak lamp on the stairwell's wall. The foot stays black, for shot 5. Pyranda is drawn **behind the sill**, cut off by the sill's edge; no part of it over the edge until a mitt lies there.
+
+| Seconds    | What one sees                                                                                                                                                                                                                       |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 to 1.6   | From the front. Four steps, four bobs: ear tips; the hat's beak; the hat; the eyes. Each goes up quickly, sinks a little, and rests. The rests get longer                                                                           |
+| 1.6 to 2.4 | Both mitts over the sill, the chin on it: "Forty…" Voltkit bounces beside the door and beams down at it                                                                                                                             |
+| 2.4 to 3.0 | The mitts slide off. Down again, two steps, two bobs, until only the ear tips are left. Voltkit stops in mid-bounce and leans over                                                                                                  |
+| 3.0 to 3.4 | Nothing. The ear tips                                                                                                                                                                                                               |
+| 3.4 to 5.3 | One paw slaps over the sill, and the approved crawl brings it out: front half first, the back half still lower, behind the sill; toward us, so a little **down** the picture and a little larger, not only to the right. "…floors…" |
+| 5.3 to 6.5 | The chin comes down. The bag comes over the sill after it, and plops. It lies still, and we see that                                                                                                                                |
+
+- **The turn from front to profile happens out of sight,** below the sill, between 3.0 and 3.4. No new drawing of a turn is needed, and the crawl stays as approved.
+- The line stays whole; only the silence between its two words gets longer.
+- Shot 3: Voltkit, after its leap, looks back and **down**, and the empty steps are seen for at least half a second before the cut.
+- Shot 8: one thing at a time: hip, door shut, click. Then Voltkit sets off to picture right and Pyranda after it. That is the way to "Last door in the building."
+
+### What goes
+
+Nobody gets faster; whole things go. In this order:
+
+1. **Shot 30, the Hot Coals: 6.3 s.** After it Voltkit hangs where it hung before: nothing has changed. It is the fourth thing in the most crowded minute, and nothing later needs it. The line "Ow! Ow! Best night ever! Ow!" goes with it. _The bridge, about 0.8 s at the end of 27:_ Coilemur pats the towel, the towel sinks flat: nobody is under it. Cut to Voltkit on the rail (31), Coilemur hopping home to its door at the right edge with its tail up. The three pulls stay: box, towel, hat.
+2. **Shot 54, the tail as an exclamation point: 1.3 s.** The joke stays, in 55: there Coilemur stands with its back to us and waves, and its tail stands up straight beside it, tip trembling.
+3. **Shot 1: about 0.9 s.** "You're back!" comes half a second after the THUNK; the push-off and the second THUNK play after it. The same order in 27.
+
+That is 8.5 s, 7.7 after the bridge. If the scenes with their new times still go past 179.0 s:
+
+4. **Shot 59b, the keys alone: 1.5 s.** 60 then begins with them, already trembling by the eye.
+5. **Shot 45, the chestnut: 2.0 s.** Last, because it is Pyranda's one gift. Then Mossloth sits down, the box knocks, and Coilemur asks.
+
+All five: 12.0 s, 11.2 after the bridge.
+
+**Stays, whatever it costs:** the elevator; "I'm not holding you. We're just close."; the five shadows and the drop; the three knocks; "Five minutes" and "TEN minutes!"; the night over the city; the last eight seconds.
+
+**Where the time goes first:** 3, 4, 8 (about 4 s), then 25, 31 to 33 (about 2 s), then 51 and 60.
