@@ -504,3 +504,13 @@ In 33 the box hangs by its nails on the tail between the two: from there it come
 **Not to touch:** 62 (the owner wants endings less rushed), 59b, 39, 26b in A.
 
 **Too quick, and not in the table:** 16 and 24 each have five things in them. Take one out instead of adding time: in 16 the second look at the bucket, in 24 Pyranda's nod.
+
+### A is chosen (the LEAD, January 1, 2027, PT), and the joint from 27 to 34
+
+The owner hears which lines go and can keep them. Nothing is deleted. If an action comes out short in the moving draft, the whole file may have up to 179.9 s; no action is squeezed, and the end card never gets less than 1.7 s.
+
+**Why the hat, after the towel?** It is not a third pull but a third kindness, and each is harder to refuse: the tail holds it, the towel dries it, the hat makes it a birthday guest. Voltkit ran from the first, bore the second, and the third is one too many. So nobody has to escape between 27 and 33.
+
+- **27, 3.5 s.** The pull, THUNK, "You're back!", the towel, the flat face held for 0.4. Last 0.5: Coilemur turns to picture right and hops off home, Voltkit bobs along on the tail, the box on its nails beside it. The towel slides off at the first hop and stays lying under the cat, small, in 34 too.
+- **33, 2.0 s.** 0 to 0.3: the last hop lands at the door. 0.3 to 0.9: the hat comes from behind its back, slowly enough to see its stripes, and goes on. 0.9: the elastic snaps. To 1.6: Coilemur beams; only Voltkit's eyes go up, to the hat. To 2.0: they come down again, flat, and the bead on its tail begins to glow.
+- **34, 1.9 s.** It lifts one paw and aims at the wire: seen for half a second. Then the bolt.
