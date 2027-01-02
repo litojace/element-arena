@@ -91,7 +91,9 @@ export async function prepareFawnfare(): Promise<RigMaker> {
           eyesShut: blinks || asleep || shutToTurn({ lids }),
           facing: order.facing,
           noShadow: true,
-          ...(mood && { expression: FACES[everydayMood(mood)] }),
+          // (Humming has its own face: nobody sings with its mouth shut.)
+          ...(mood &&
+            own !== "hum" && { expression: FACES[everydayMood(mood)] }),
         });
         layer.clear();
         behind.clear();

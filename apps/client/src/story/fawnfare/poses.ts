@@ -279,17 +279,17 @@ function hum(pose: Pose, { view, t, reduced }: FawnPoseInput) {
   const beat = reduced ? 0.5 : (1 - Math.cos((TAU * t) / 0.8)) / 2;
   const sway = reduced ? 0 : Math.sin((TAU * t) / 1.6);
   pose.neck.turn -= deg(7);
-  pose.neck.long = 1.14;
+  pose.neck.long = 1.09 + 0.07 * beat;
   pose.throat.full = beat;
   pose.body.h += 0.6 * beat;
   pose.body.pitch += deg(2);
-  if (view === "left") pose.head.rot += deg(15 + 2.5 * sway);
+  if (view === "left") pose.head.rot += deg(14 + 4 * sway);
   else {
     pose.head.dy -= 2.5;
-    pose.head.rot += deg(2.5 * sway);
+    pose.head.rot += deg(4 * sway);
   }
   for (const side of ["left", "right"] as const)
-    pose.ears[side] -= deg(9 - 4 * beat);
+    pose.ears[side] -= deg(12 - 9 * beat);
   pose.fork += deg(2.5) * sway;
   pose.tail += deg(5) * sway;
 }
