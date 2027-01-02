@@ -439,6 +439,17 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       run again what it touches, and look before adding to a list
 - [x] Gate 3: the one render (30 Dec), `renders/ep1-do-not-open-1080.mp4`,
       175.0 s. Its last scene was filmed again after a seam in it was mended
+- [ ] Voltkit's new goggles (2 Jan): the whole film again,
+      `renders/ep1-do-not-open-1080-goggles-draft.mp4`, a draft until the owner
+      says yes; the approved file stays beside it. Beside each other, with the
+      shot's number: `renders/ep1-goggles-approved-new.mp4`. The drawing is the
+      game's (`props/goggles.ts`); `props/round-goggles.ts` is the same pair as
+      the head turns in space, and `props/bent-band.ts` bends the slipped strap
+      so that both ends stay on the head's edge. The sound is the approved
+      stream, copied. Every frame was held against the approved code's: compare
+      two films only when both were drawn in the same order, since a page that
+      comes to a frame from elsewhere draws a blurred ground or one edge a
+      hair differently (1:32.2, 2:15 to 2:16)
 
 ### Two scenes, one shot (30 Dec)
 
