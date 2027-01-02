@@ -27,7 +27,7 @@ champions' final drawings are 607a13b5d on `claude/champions-2-0`.
 | ------------------------------------------------------------ | ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------- |
 | Fighter portraits, `public/assets/fighters/*/portrait.svg`   | 18, and 18 `selection.svg`    | Source of the website's creatures, the app icons and posts | `npx tsx scripts/export-fighters.ts`                                                                    | No               | Made, final drawings             |
 | Website creatures, `apps/site/img/creatures`                 | 18                            | The champion cards and the Cup                             | `make-images.py` (copies the portraits)                                                                 | No               | Made, final drawings             |
-| Website skins, `img/skins` and `media/skins`                 | 97 posters, 97 thumbs, 97 mp4 | The champions' stage and the Shop spotlight                | `scripts/site-clips/skins.spec.ts`, then `apps/site/tools/make-skin-clips.py`                           | No               | All 97 made again, 26 December   |
+| Website skins, `img/skins` and `media/skins`                 | 97 posters, 97 thumbs, 97 mp4 | The champions' stage and the Shop spotlight                | `scripts/site-clips/skins.spec.ts`, then `apps/site/tools/make-skin-clips.py`                           | No               | Again, new Shop framing (#2242)  |
 | Website raids, `img/raids`                                   | 28 (7 fights)                 | The raid stage                                             | `scripts/site-clips/scenes.spec.ts`, then `make-scenes.py raids`; frames picked by eye                  | Yes              | Next, from the collecting branch |
 | Website modes, `img/modes`                                   | 24 (4 modes)                  | Ways to play                                               | The same, `make-scenes.py`; frames picked by eye                                                        | Yes              | Next, from the collecting branch |
 | Website dens, `img/dens`                                     | 40 (8 dens)                   | The Shop's Dens tab: Voltkit stands in each                | `scripts/site-clips/extras.spec.ts`, then `make-scenes.py extras`                                       | In part          | Again, in the final Stormcrown   |
@@ -43,6 +43,15 @@ champion or boss in them.
 
 The README and phone pictures also show the game's screens, so they are taken
 last, on the branch that collects 2.0 with all of main.
+
+**To renew (found 2 January):** all 18 `portrait.svg` and `selection.svg` are
+behind today's drawings again. Three scripts read them:
+`apps/site/tools/make-images.py` (the website's creatures),
+`scripts/instagram/make-posts.mjs` (posts) and `scripts/generate-icons.mjs` (app
+icons). Renew all 18 in one pull request of its own, once what the champions wear,
+their shoulders and their bending tails are in. The app icons are the owner's
+approved pictures and must not change by it: pin the drawings their script uses
+first.
 
 ## Painted by hand
 
@@ -247,8 +256,8 @@ Named only; nothing deleted.
 All 97 were filmed again on 26 December, on the final bodies, costumes and
 victories: a skin now plays its own victory (`skins/legend-moments/`, a
 Mythical its scene), and the page's words say so. Each picture is nearly the
-stage's whole width (`WIDE`, `scripts/site-clips/skin-clips.ts`);
-`tests/unit/site-thumb-cut.test.ts` fails if a victory grows past it.
+stage's whole width (`CUT`, `scripts/site-clips/skin-clips.ts`);
+`tests/unit/site-thumb-cut.test.ts` fails if a move or its scene grows past it.
 
 ## The order
 

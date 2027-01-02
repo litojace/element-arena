@@ -35,13 +35,22 @@ import {
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
 import { fainting, stillAloft } from "./fainting";
-import { FAR_SOLE, groundHolds, layTail, SOLES } from "./on-ground";
+import { Hover, HOVER_LIFT, hoverBob } from "./hover";
+import {
+  FAR_SOLE,
+  floorUnder,
+  groundHolds,
+  layTail,
+  type Stance,
+} from "./on-ground";
+import { tailShade } from "./tail-shade";
 import { tailBeat, tailSway } from "./tail-sway";
 import { AuralynxFloat } from "./auralynx-float";
 import {
   clothTucked,
   floatOf,
   rising,
+  backpieceUp,
   seatPose,
   sinking,
 } from "./champion-sits";
@@ -91,6 +100,7 @@ import {
   putAwayKey,
   raisedKey,
   partsFor,
+  HEAD_TOP_ART,
   rigAnchorsFor,
   rigKey,
   rigAssets,
@@ -223,10 +233,6 @@ const CREST_ROOT: Partial<Record<CharacterId, number>> = {
   pangrove: 13,
 };
 
-/** The head top in art units, where skin effects take the head's place. */
-const HEAD_TOP_ART = 55;
-/** How high a floating champion (HOVERING) hovers, rig units, at rest. */
-const HOVER_LIFT = 6;
 /** How much lower Duskveil's wisps circle while it is beaten, rig units. */
 const BEATEN_WISP_DROP = 9;
 /** When a held move is back on the ground (AnimationPose.landed), seconds. */
@@ -248,43 +254,6 @@ const LEANS = { walk: 0.06, more: 0.04 };
 const GUARDED = 0.13;
 /** How much of the body's rise the head doesn't go along with. */
 const HEAD_STAYS = 0.4;
-/** How many ms a floating champion's bob takes for one radian. */
-const BOB_PACE: Partial<Record<CharacterId, number>> = {
-  lumoth: 310,
-  duskveil: 260,
-};
-const bobPace = (character: CharacterId) => BOB_PACE[character] ?? 520;
-/** A floating champion's slow bob about its hover, rig units. */
-const hoverBob = (character: CharacterId, now: number) =>
-  Math.sin(now / bobPace(character)) * (character === "lumoth" ? 1.8 : 3);
-/** Whether it hovers in this state: a floating champion comes down to the
- *  ground to sit, and when it is out. */
-const hoversIn = (character: CharacterId, state: AnimationState) =>
-  HOVERING.includes(character) && state !== "defeat" && state !== "sit";
-/** How much of its hover it has (0–1), `t` seconds into this state: knocked
- *  out, it sinks as it falls. */
-const hoverLeft = (character: CharacterId, state: AnimationState, t: number) =>
-  hoversIn(character, state)
-    ? 1
-    : state === "defeat" && HOVERING.includes(character)
-      ? stillAloft(t)
-      : 0;
-/**
- * The first moment from `now` on when `character`'s bob brings it nearest the
- * ground: what a picture of it is stood by, so that it never sinks through
- * its line. `now` itself for one on the ground.
- */
-export function lowestBob(
-  character: CharacterId,
-  state: AnimationState,
-  now: number,
-) {
-  if (!hoversIn(character, state)) return now;
-  const turn = 2 * Math.PI,
-    lowest = 1.5 * Math.PI,
-    at = now / bobPace(character);
-  return (at + ((((lowest - at) % turn) + turn) % turn)) * bobPace(character);
-}
 /**
  * Near-paw props that stand upright from the paw, above the shoulder:
  * Astrabun's mallet (and each skin's re-forged mallet or wand). The prop is
@@ -412,6 +381,8 @@ export class FighterRig {
   /** AnimationPose.noSparks, of the pose it draws. */
   private noSparks = false;
   private lastX = NaN;
+  /** How far it had gone in depth (AnimationPose.treads). */
+  private trod = 0;
   private lastY = NaN;
   private velocityX = 0;
   private velocityY = 0;
@@ -432,6 +403,7 @@ export class FighterRig {
   private seat = { depth: 0, at: 0, inAir: false };
   /** A back halo in front of the fighter, under its pet (rig-depth.ts). */
   private halo: Phaser.GameObjects.Graphics;
+  private readonly hover: Hover;
   /** This frame's steady hover lift, rig units, its bob left out. */
   private restLift = 0;
   /** Where its tail's own beat starts (tail-sway.ts). */
@@ -586,6 +558,7 @@ export class FighterRig {
     }
     this.hugged = new HuggedThing(scene, this.twins);
     this.seatedLegs = new SeatedLegs(scene, this.twins);
+    this.hover = new Hover(character);
     this.huggingArms = new HuggingArms(scene, this.twins);
     this.bentArms = new BentArms(scene, this.twins);
     this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
@@ -1004,6 +977,14 @@ export class FighterRig {
     this.castLight?.prepare(this.skillColor(skinOfSuffix(this.suffix)));
     for (const [part, image] of this.images) this.show(image, this.dir, part);
   }
+  /** Its body over the floor as it was last drawn. */
+  private stance?: Stance;
+  /** How far past its rim, `rim` from its middle, its shadow goes on under its
+   *  tail (rig units), as it was last drawn, from the front. */
+  tailShade(rim: number) {
+    const tail = this.images.get("tail");
+    return tail && this.stance ? tailShade({ ...this.stance, tail }, rim) : 0;
+  }
   /**
    * Pose and draw the fighter standing at (x, y), its feet line's origin.
    * `groundY` is the screen y of its ground point (its shadow's centre)
@@ -1067,6 +1048,8 @@ export class FighterRig {
         };
     this.lastX = x;
     this.lastY = y;
+    if (pose.treads) went.dy = this.trod - pose.treads.gone;
+    this.trod = pose.treads?.gone ?? 0;
     const speed = CHARACTERS[this.character].speed;
     const state = this.controller.update(pose, now, speed * 0.65);
     const dir = facing(pose.angle);
@@ -1088,7 +1071,9 @@ export class FighterRig {
     // (It gets up from the seat it had: in the air, or on the ground.)
     if (state === "sit") this.seat.inAir = !!pose.meditates;
     const seated = this.seatDepth(state === "sit", t, now, reduced),
-      { inAir } = this.seat;
+      { inAir } = this.seat,
+      // (Its ground counts for it then.)
+      onSeat = inAir ? 0 : seated;
     if (seated || this.tucked) this.tuckCloth(clothTucked(seated));
     const moving = state === "walk" || state === "run";
     const heavy =
@@ -1157,7 +1142,9 @@ export class FighterRig {
     this.beat ??= tailBeat(this.character, x);
     tail.rotation = reduced ? 0 : tailSway(now, this.beat);
     wings.setScale(0.5 + (reduced ? 0 : Math.sin(now / 360) * 0.025), 0.5);
+    const browGearSet = !!redesignOf(this.character)?.browGearSet;
     const rigidHeadwear =
+      browGearSet ||
       this.character === "voltkit" ||
       this.character === "tidefin" ||
       this.character === "auralynx" ||
@@ -1221,7 +1208,12 @@ export class FighterRig {
     // Floating champions hover: a steady lift and a slow bob. The lift is
     // part of the head at rest too (headPointAtRest), the bob is not.
     const hovers =
-      reduced || pose.landed ? 0 : hoverLeft(this.character, state, t);
+      reduced || pose.landed
+        ? 0
+        : this.hover.share(now, {
+            seated,
+            out: state === "defeat" ? t : undefined,
+          });
     this.restLift = hovers * HOVER_LIFT;
     let hovered = 0;
     if (hovers) {
@@ -1234,6 +1226,7 @@ export class FighterRig {
       ? undefined
       : this.walk.step(dt, {
           ...went,
+          every: pose.treads?.every,
           walks: pose.speed > 12,
           // (Up off its seat first: two hands on one leg would jerk it.)
           onFeet: !seated && (ON_FEET.has(state) || attack),
@@ -1860,7 +1853,9 @@ export class FighterRig {
       .setRotation(ears.rotation)
       .setScale(ears.scaleX, ears.scaleY);
     flame.setPosition(ears.x, ears.y);
-    if (this.wears(dir, "flame")) flame.setScale(0.5);
+    // Side on, what swells would leave the brow it is set in.
+    if (this.wears(dir, "flame") || (browGearSet && isLateral(dir)))
+      flame.setScale(0.5);
     if (pose.crest) {
       // Bent at its root, not at its layer's pivot under it.
       const root = (CREST_ROOT[this.character] ?? 0) * flame.scaleY;
@@ -1901,7 +1896,13 @@ export class FighterRig {
     // with the torso, on the torso's joint, and never turns with a ring. (Side and rear views get the lean below.)
     this.images
       .get("backpiece")
-      ?.setPosition(body.x, body.y)
+      ?.setPosition(
+        body.x,
+        body.y -
+          (onSeat &&
+            backpieceUp(this.character, dir, skinOfSuffix(this.suffix)) *
+              onSeat),
+      )
       .setScale(body.scaleX, body.scaleY)
       .setRotation(dir === "down" ? body.rotation : 0);
     // Seen from behind, a champion whose near paw holds something has its
@@ -1961,20 +1962,21 @@ export class FighterRig {
     const lifted = Math.max(0, (ground - this.groundPointY(y)) / this.baseY),
       stands =
         (state === "defeat" ? stillAloft(t) : 1) *
-        (1 - seated) *
+        (inAir ? 1 - seated : 1) *
         groundHolds(lifted);
-    if (!floats && isLateral(dir)) legL.y -= FAR_SOLE * stands;
-    const laid = layTail(tail, {
+    if (!floats && isLateral(dir)) legL.y -= FAR_SOLE * stands * (1 - onSeat);
+    this.stance = {
       id: this.character,
       suffix: this.suffix,
       dir,
       // (Squashed about its feet, the line over its soles; who hovers has it
       // where its feet are.)
-      floor: SOLES - (offsetY + hovered) / sy,
+      floor: floorUnder(onSeat) - (offsetY + hovered) / sy,
       turn: this.root.rotation,
       stands,
-    });
-    this.meets("tail", laid);
+      seated: onSeat,
+    };
+    this.meets("tail", layTail(tail, this.stance));
     if (redesign?.backWeapon)
       this.carryWeapon(redesign, redesign.backWeapon, attack, dt * 1000);
     // A champion's own move never flattens the face: the squash or stretch
@@ -1989,11 +1991,10 @@ export class FighterRig {
       );
     for (const [part, image] of this.images)
       image.setVisible(!this.empty.has(part));
-    const onLegs = inAir ? 0 : seated;
-    if (onLegs || this.seatedLegs.shown)
+    if (onSeat || this.seatedLegs.shown)
       this.seatedLegs.show(
         dir,
-        onLegs,
+        onSeat,
         { legL, legR, body },
         { sx, sy, lowered: offsetY },
       );

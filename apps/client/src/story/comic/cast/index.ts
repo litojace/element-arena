@@ -14,6 +14,7 @@ import type { FaceSpot, Guest } from "./guest";
 import { INKPURR_GUESTS } from "./inkpurr";
 import { PRISMELL_GUEST } from "./prismell";
 import { PROMENADE_PEOPLE } from "./promenade-people";
+import { SHEEP } from "./sheep";
 import { SNOOZAKU_GUEST } from "./snoozaku";
 import { HEARTHHOLLOW_PEOPLE } from "./hearthhollow-people";
 import { LUMIWICK_GUEST } from "./lumiwick";
@@ -40,6 +41,7 @@ export const GUESTS = {
   ...COILWORKS_RESIDENTS,
   ...STORM_TWINS,
   ...FAWNFARE_GUEST,
+  ...SHEEP,
 };
 export type GuestId = keyof typeof GUESTS;
 /** Someone with a name of their own: who a bubble can belong to. */

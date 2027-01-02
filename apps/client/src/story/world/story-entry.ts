@@ -13,8 +13,9 @@ import { toast } from "../../app/toast";
 import { featureLocked } from "../../feature-unlocks";
 import { t } from "../../i18n";
 import { askStoryStage } from "../story-start";
-import type { ComicAudio } from "../comic/comic-sounds";
 import { loadStoryScreens } from "../load-screens";
+import type { FilmAudio } from "../premiere/film-player";
+import { replayPremiere } from "../premiere/replay";
 import { storyClosed } from "../server-word";
 import { storyScreensAllowed } from "../story-flag";
 import { clearMapOrigin, setMapOrigin } from "./map-return";
@@ -33,7 +34,7 @@ export const storyLockedAt = (level: number | undefined) =>
 
 export interface StoryMapOptions {
   api: StoryApi;
-  audio?: ComicAudio;
+  audio?: FilmAudio;
   leave: WorldLeave;
   onLeave?(to: WorldLeave): void;
   /** Back from this stage's results: open on its chapter's trail. */
@@ -77,6 +78,7 @@ export async function openStoryMap(o: StoryMapOptions): Promise<void> {
           if (error instanceof ComicDropped) return;
           console.error("story: could not open comic", { comic: id, error });
         }),
+      film: (opening) => replayPremiere(o.audio, opening),
       comesNext: (id) => (id ? prepareComic(id) : dropPrepared()),
       onLeave: (to) => {
         clearMapOrigin();

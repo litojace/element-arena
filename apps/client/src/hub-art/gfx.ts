@@ -2435,6 +2435,7 @@ const GFX = (() => {
     duck: ANIMALS.duck,
     bird: ANIMALS.bird,
     cat: ANIMALS.cat,
+    catShine: ANIMALS.catShine,
     butterfly: ANIMALS.butterfly,
     fish: ANIMALS.fish,
     dragonfly: ANIMALS.dragonfly,

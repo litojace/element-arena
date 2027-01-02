@@ -419,6 +419,11 @@ function figureOf(
   };
 }
 
+/** The pictures a panel's bubbles keep off: who and what is in it, and a wave
+ *  that stands there (one that only passes is gone by its end). */
+const PICTURES =
+  "canvas.sc-actor, canvas.sc-prop, .sc-figures > .sc-water.is-endless > canvas";
+
 const all = <E extends Element>(root: Element, selector: string) =>
   Array.from(root.querySelectorAll<E>(selector));
 
@@ -429,10 +434,9 @@ const all = <E extends Element>(root: Element, selector: string) =>
  */
 function shownIn(panel: HTMLElement): HTMLCanvasElement[] {
   // (Somebody at an old picture's back has no face to keep clear.)
-  const pictures = all<HTMLCanvasElement>(
-    panel,
-    "canvas.sc-actor, canvas.sc-prop",
-  ).filter(({ classList }) => !classList.contains("is-faded"));
+  const pictures = all<HTMLCanvasElement>(panel, PICTURES).filter(
+    ({ classList }) => !classList.contains("is-faded"),
+  );
   const stays = ({ style }: HTMLElement) => Number(style.opacity || 1) >= 0.1;
   const staying = new Set(pictures.filter(stays).map((c) => c.dataset.who));
   const speakers = new Set(
@@ -465,6 +469,7 @@ export function mapPanel(panel: HTMLElement): PanelMap {
   const figures: Figure[] = [];
   solidsOf(pictures, grid).forEach((painted, i) => {
     const { canvas, at } = pictures[i];
+    if (canvas.classList.contains("is-background")) return;
     // Someone's shadow on a wall has no face, but it is what is looked at. A
     // dark crowd in the scenery's own layer is scenery.
     const shape = canvas.classList.contains("is-silhouette");

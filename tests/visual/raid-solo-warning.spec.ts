@@ -85,7 +85,10 @@ test("the briefing warns that solo ★★★ has no revive", async ({
     }, boss);
   const warning = page.locator(".raid-solo-warning");
   await brief("tidewyrm");
-  await expect(page.locator("#raid-instructions")).toBeEnabled();
+  await expect(page.locator("#raid-instructions")).toHaveAttribute(
+    "data-ready-state",
+    "ready",
+  );
   await expect(warning).toHaveCount(0);
   await expect(page.locator(".rc-meta")).toContainText("one self-revive");
   for (const boss of ["prismatail", "emberwing", "storm-twins"]) {
@@ -102,7 +105,10 @@ test("the briefing warns that solo ★★★ has no revive", async ({
   await expect(warning).toBeVisible();
   // Until the arena has loaded, the button is drawn again at each percent
   // (briefing-ready.ts): one measured mid-swap has no box.
-  await expect(page.locator("#raid-instructions")).toBeEnabled();
+  await expect(page.locator("#raid-instructions")).toHaveAttribute(
+    "data-ready-state",
+    "ready",
+  );
   const w = (await warning.boundingBox())!,
     ready = (await page.locator("#raid-instructions").boundingBox())!;
   expect(w.x).toBeGreaterThanOrEqual(0);

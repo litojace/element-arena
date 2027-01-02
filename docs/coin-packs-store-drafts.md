@@ -367,9 +367,10 @@ deleted, for refunds, accounting and tax, without the account ID.
 
 **The whole page with these words in it:**
 [`apps/client/legal-drafts/privacy-2-0.html`](../apps/client/legal-drafts/privacy-2-0.html),
-every change marked. Nothing serves it (`tests/unit/legal-drafts.test.ts`), and
-that test fails if the live page gets a newer date than the one the draft
-started from. The owner approves it together with the Terms.
+today's live page with the five changes the owner approved on January 1, 2027
+([legal-2-0-changes.md](legal-2-0-changes.md), P1 to P5; point 4 above is live
+already). Nothing serves it (`tests/unit/legal-drafts.test.ts`), and that test
+fails if the live page's words change after the draft started from them.
 
 Nothing changes for a suspended player who deletes the account: we keep no
 trace of the login, as for everyone else.
@@ -400,7 +401,7 @@ And "What happens to my coins after a refund?":
 > the bought coins you still have. If you've spent some, we don't take earned
 > coins to make up the rest. You can go on playing and buying as usual.
 
-### Deleting the account (in the game, English only)
+### Deleting the account (in the game)
 
 The dialog already says that coins go with the account. For a player who ever
 bought a coin pack, one more line, shown the way the Founder pack's is:
@@ -409,17 +410,20 @@ bought a coin pack, one more line, shown the way the Founder pack's is:
 > to another one. Deleting your account doesn't refund a purchase: refunds go
 > through Apple.
 
-**Not in the game yet:** it waits for the owner's yes.
+Built for 2.0, in six languages ([coin-packs.md](coin-packs.md), "Deleting an
+account"). The owner approved the words on January 1, 2027.
 
-These go up before `COIN_PACKS_ENABLED` is switched on, and not before 2.0's
+The whole page with these three answers waits in
+[`apps/client/legal-drafts/support-coin-packs.html`](../apps/client/legal-drafts/support-coin-packs.html).
+They go up before `COIN_PACKS_ENABLED` is switched on, and not before 2.0's
 server ([coin-packs-launch-day.md](coin-packs-launch-day.md), step 2). Every
 legal change of 2.0 on one page: [legal-2-0-changes.md](legal-2-0-changes.md).
 
 ## 6. The Terms page (legal text, English only)
 
 **The draft:** [`apps/client/legal-drafts/terms.html`](../apps/client/legal-drafts/terms.html),
-in the privacy page's look (second draft, 25 Dec 2026). It ends with the open
-questions. Text marked "[Open: …]" waits for the owner. No lawyer has read it.
+today's live page with the changes the owner approved on January 1, 2027
+([legal-2-0-changes.md](legal-2-0-changes.md), T1 to T3). No lawyer has read it.
 
 It is not in the game's build or on the website, and nothing links to it:
 `tests/unit/legal-drafts.test.ts` checks the folders we serve, and
@@ -488,8 +492,9 @@ owner is asked again then, and the legal name is filled in at that moment.
 
 ### Left open on purpose
 
-- **The legal name.** Marked in the draft, filled in only at publishing. No
-  name, address or phone number of the owner goes into this repository.
+- **The legal name.** The pages hold `{{LEGAL_NAME}}`, and Render fills it in
+  ([terms-of-use.md](terms-of-use.md)). No name, address or phone number of the
+  owner goes into this repository.
 - **Copyright.** The paragraph is a fair rule. The protection of section 512 of
   the US copyright law also needs an agent registered with the
   [Copyright Office](https://www.copyright.gov/dmca-directory/), for a fee (6
@@ -500,29 +505,38 @@ Not read at the source, because neither site opens from our sessions: Apple's
 standard license (its 50 dollar limit) and section 17500.6 of California's
 Business and Professions Code (AB 2426).
 
-### To publish it, with 2.0 and once the owner says yes
+### To publish it, with 2.0
 
-On 2.0's branch, so that all of it goes up in the merge of 2.0, never before.
+[terms-of-use.md](terms-of-use.md), "To publish 2.0's words".
 
-The Terms and the privacy page are live since December 31, 2026
-([terms-of-use.md](terms-of-use.md)), without the coin packs. So 2.0 changes
-two live pages; it doesn't publish new ones.
+### Questions for a lawyer
 
-1. Bring the live pages' newer words into the two drafts (they say so in their
-   notice), and show the owner what then differs from the live pages. Put the
-   fingerprints the test prints in `tests/unit/legal-drafts.test.ts`.
-2. Move the words into `apps/client/public/terms.html` and `privacy.html`,
-   without the draft notice, the marks, the questions, `data-legal-draft` and
-   the `noindex` line. The name stays `{{LEGAL_NAME}}`, never written out.
-3. Put 2.0's day in both pages (twice in each).
-4. Run `node apps/site/tools/legal-pages.mjs` for the website's copies, and
-   delete the two drafts.
-5. Set `TERMS_VERSION` in `packages/shared/src/terms.ts` to that day: everyone
-   is asked again.
-6. Only then build the app that goes to Apple: it carries that date. An older
-   build would never ask, and would show no link to the page.
+They stood at the end of the draft; no answer is needed to publish.
 
-### How the game asks (built, off until step 5)
+- Players can be 13. The Terms ask for a parent's permission under 18; the game
+  doesn't check it. In California a minor can usually undo a contract, so a
+  parent may ask for money back. Is anything more needed before a 13 to 17 year
+  old buys coins?
+- Do US states' rules on gift cards, stored value or unclaimed property apply to
+  coins that are bought?
+- The player sees one balance. Bought coins (bonus included) and earned coins are
+  told apart in our records, with earned coins spent first. Is that enough for
+  refunds and for the laws we sell under?
+- A refund takes back bought coins only. If our records ever didn't add up for a
+  player, the balance alone would decide, and we would be told to look at it. Is
+  that fair and allowed as written?
+- In the United Kingdom, is Apple's own wording at the purchase enough for the 14
+  day right to cancel, or is anything asked of us? Does any rule like the
+  European ones reach Switzerland, on sale from the first day?
+- The Founder pack went off sale in the European Union on December 25, 2026, and
+  players there who bought it keep it. Is the developer a "trader" under the
+  Digital Services Act for those sales? The status is being verified by Apple:
+  see App Store Connect.
+- Is registering a copyright agent (section 512) worth it for player pictures?
+- May the pages be in English only, when the game has six languages and is played
+  in many countries?
+
+### How the game asks
 
 - Between sign-in and the Lobby: the panel with both pages, **Agree** and **Log
   out**. New and existing players, guests too. Once for each `TERMS_VERSION`; a

@@ -1,8 +1,9 @@
 # Version 2.0: every change to the legal pages
 
-For the owner to read once, before 2.0 is built. Left: the words live today
-(read on the website on January 1, 2027). Right: the words of 2.0. Nothing else
-on these pages changes, except their dates.
+**APPROVED by the owner on January 1, 2027 (PT), every word as written:** T1 to
+T3, P1 to P5, S1 to S5, G1 to G3 and D1. Any change of meaning from now on goes
+back to the owner first. Left: the words live that day, read on the website.
+Right: the words of 2.0. Nothing else on these pages changes, except their dates.
 
 **Nothing here is published yet.** Each part says when it goes up. The pages
 stay in English in every language of the game.
@@ -13,7 +14,7 @@ stay in English in every language of the game.
 | [Privacy policy](#privacy-policy)   |       5 | with the Terms                                           |
 | [Support](#support)                 |       5 | two with 2.0's server, three before coin packs switch on |
 | [Google sign-in](#google-sign-in)   |       3 | with the Google button of the Android app, its own day   |
-| [Deleting an account](#in-the-game) |       1 | in the game; not built, waits for a yes                  |
+| [Deleting an account](#in-the-game) |       1 | in the game with 2.0                                     |
 
 ## Terms of Use
 
@@ -183,20 +184,21 @@ Why: Google sign-in is back, so "was removed" would be wrong.
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | (nothing)  | Coins you bought are deleted with your account and can't be restored or moved to another one. Deleting your account doesn't refund a purchase: refunds go through Apple. |
 
-Why: a buyer should read it before typing DELETE, as a Founder does today. **It
-isn't built yet:** with a yes it has to be in the app before it goes to Apple.
+Why: a buyer should read it before typing DELETE, as a Founder does today. Only
+accounts that bought coins see it. It is built, in the game's six languages like
+the Founder's line beside it; a change to these words changes all six.
 
 ## For whoever publishes it
 
 - Publishing the Terms and the privacy policy, step by step:
-  [coin-packs-store-drafts.md](coin-packs-store-drafts.md), "To publish it". The
-  drafts in `apps/client/legal-drafts/` are older than the live pages in a few
-  words (iPad, the Android app); the right-hand column here already has the
-  newer ones.
+  [terms-of-use.md](terms-of-use.md), "To publish 2.0's words". T and P wait in
+  `terms.html` and `privacy-2-0.html` of `apps/client/legal-drafts/`, S3 to S5
+  in `support-coin-packs.html`: today's live pages with these changes and no
+  others. `tests/unit/legal-drafts.test.ts` holds them to this page.
 - P2 and S3 say "iPhone and iPad app" where the words approved on December 25,
   2026 said "iPhone app", because the live pages name the iPad since then.
-- T1's and S3's sentence on countries is new too (January 1, 2027): the Terms
-  draft and its fingerprint get it once the owner has approved this page.
-- On 2.0's branch T1's and S1's 12,000 and all of S2 are in the pages already.
-  The rest is not.
+- T1's and S3's sentence on countries is new since January 1, 2027.
+- On 2.0's branch T1's and S1's 12,000 and all of S2 are in the pages already,
+  so they go up with its server.
+- G1 to G3 stay in pull request #2121.
 - The legal name on the live pages is never written here.

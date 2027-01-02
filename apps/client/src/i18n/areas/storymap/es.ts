@@ -9,6 +9,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.tab.notebook": "Cuaderno",
   "storymap.tabs": "Mapa o Cuaderno",
   "storymap.toMap": "Volver al mapa",
+  "storymap.film": "Intro",
+  "storymap.film.again": "Ver la intro otra vez",
+  "storymap.film.opening": "Un segundo, empieza la película…",
 
   "storymap.region.1": "Valle Lanapiedra",
   "storymap.region.2": "Bajíos Aguaperla",

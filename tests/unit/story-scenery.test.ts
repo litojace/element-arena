@@ -27,6 +27,7 @@ import {
 import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { stonePictures } from "../../apps/client/src/story/comic/cast/stone-coat";
+import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
 import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
 import { glassesPictures } from "../../apps/client/src/story/comic/cast/sunglasses";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
@@ -106,6 +107,11 @@ describe("the story comic's painted scenery", () => {
     expect(inputFiles("vale")).toContain(
       "apps/client/src/story/comic/scenery/paint/vale-sky.ts",
     );
+    // The night map goes stale with the world map it copies, a data file:
+    // it shipped the lands of an older map for ten days.
+    expect(inputFiles("map-night")).toContain(
+      "apps/client/src/story/world/painted/world.json",
+    );
   });
 
   it("ships a picture for every one that is made, and nothing else", () => {
@@ -139,7 +145,7 @@ describe("the story comic's painted scenery", () => {
     // The well's bucket was painted, shipped and never hung (22 Dec): each
     // picture is in a backdrop, in a panel of some comic, in a hand, or
     // always with someone who is in one (the Captain's teacup).
-    const comics = COMICS;
+    const comics = [...COMICS, PREMIERE_FILM];
     const held = comics
       .flatMap(({ pages }) => pages)
       .flatMap(({ panels }) => panels)

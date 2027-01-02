@@ -9,6 +9,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.tab.notebook": "手帳",
   "storymap.tabs": "マップか手帳",
   "storymap.toMap": "マップに戻る",
+  "storymap.film": "オープニング",
+  "storymap.film.again": "オープニングをもう一度見る",
+  "storymap.film.opening": "ちょっと待って、ムービーがはじまるよ…",
 
   "storymap.region.1": "ストーンウール谷",
   "storymap.region.2": "パールウォーター浅瀬",
