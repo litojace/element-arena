@@ -12,6 +12,9 @@
 import { languageReady } from "./i18n";
 import { readEmailLink } from "./auth/email-link";
 import { wordRotateGate } from "./app/rotate-gate-words";
+import { openDawnSky } from "./curtain/dawn-sky";
+
+openDawnSky();
 
 const emailLink = readEmailLink(location.href);
 
