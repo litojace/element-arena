@@ -1,6 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
-import { redesignOf } from "../champion-redesign/registry";
+import { redesignOf, type Redesign } from "../champion-redesign/registry";
 import type { CreaturePart } from "../creature-design";
 import {
   PROFILE_FACE_PARTS,
@@ -53,14 +53,16 @@ export const MARK_VIEWS: readonly MarkView[] = ["down", "left", "up"];
  * Whether a part has marks at all. A leg is mostly toes. The arms of a
  * champion that raises one end in paws, are thin and drawn twice, with no
  * room for a whole mark in both; a wing, a sleeve or a tentacle in an arm's
- * place can carry some. A cotton puff for a tail stays plain.
+ * place can carry some, and so can a wing that is the same drawing raised. A cotton puff for a tail stays plain.
  */
 const PUFF_TAILS: ReadonlySet<CharacterId> = new Set(["astrabun"]);
+const drawnTwice = (design: Redesign | undefined) =>
+  !!design?.raisedArms?.length && !design.raisedAsResting;
 export const takesMarks = (id: CharacterId, part: CreaturePart) =>
   part !== "legL" &&
   part !== "legR" &&
   !(part === "tail" && redesignOf(id) && PUFF_TAILS.has(id)) &&
-  !((part === "armL" || part === "armR") && redesignOf(id)?.raisedArms?.length);
+  !((part === "armL" || part === "armR") && drawnTwice(redesignOf(id)));
 
 /** From behind these layers are turned over whole (creature-design.ts). */
 export const turnedWhole = (id: CharacterId, part: CreaturePart) =>

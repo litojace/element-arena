@@ -38,6 +38,17 @@ describe("Astrabun's paw on its mallet", () => {
     );
   });
 
+  // Its forearm was cut level over the paw: as the arm came up, the line of its
+  // underside ended in the air beside the fist (1 Jan).
+  it.each(BARE)("has the arm's lower line run into the fist, in %s", (skin) => {
+    const last = arm(skin, "down")
+      .split("data-held")[0]
+      .match(/ ([\d.]+) ([\d.]+)" fill="none"[^>]*\/>(?=<g[^>]*><g )/)!;
+    const [x, y] = GRIPS.down,
+      off = Math.hypot(Number(last[1]) - x, Number(last[2]) - y);
+    expect(off).toBeLessThan(7);
+  });
+
   it.each(BARE)("is one outline with its arm elsewhere, in %s", (skin) => {
     for (const dir of ["left", "up"] as const) {
       const drawn = arm(skin, dir);

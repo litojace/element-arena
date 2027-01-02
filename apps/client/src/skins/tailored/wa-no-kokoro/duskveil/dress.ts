@@ -11,8 +11,13 @@ import { drape, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { fading, fold, headShade } from "../../folds";
 import { lit } from "../../glow";
-import type { Kit, Piece, TailoredLayers, TailorView } from "../../types";
-import { WRAITH_SLEEVE, wraithRobe, wraithSleeves } from "../../wraith";
+import type { Kit, TailoredLayers, TailorView } from "../../types";
+import {
+  WRAITH_CUFF,
+  wraithRobe,
+  wraithSleeves,
+  type WraithSleeve,
+} from "../../wraith";
 import { haori, sideOf, underKimono, type HaoriFit } from "../haori";
 import { ASH, CREAM, INK, RED, SASH, SHADE, WISP } from "./cloth";
 
@@ -113,9 +118,9 @@ export const dress = (view: TailorView) => (k: Kit) => {
 };
 
 /** Its wide sleeves, the red lining turned back at their ends. */
-const sleeve: Piece = (k) =>
+const sleeve: WraithSleeve = (k, cut) =>
   k.form(
-    `${WRAITH_SLEEVE.edge}Z`,
+    cut.cloth,
     clothFill(k, "sleeve", ASH, [116, 120, 150, 156]),
     fold(
       k,
@@ -131,11 +136,11 @@ const sleeve: Piece = (k) =>
       shoulderCloth(k, ASH) +
       headShade(k, ASH, SHADE) +
       path(
-        WRAITH_SLEEVE.cuff,
+        WRAITH_CUFF,
         clothFill(k, "cuff", RED, [126, 150, 152, 154]),
         ' stroke-width="1.4"',
       ),
-    { outline: WRAITH_SLEEVE.edge },
+    { outline: cut.edge },
   );
 /** Of its own arms only the hands stay. */
 const HANDS = {
@@ -144,7 +149,7 @@ const HANDS = {
   left: "M100 146H20V200H100Z",
 };
 export const sleeves = (view: TailorView): TailoredLayers => {
-  const { armL, armR } = wraithSleeves(view, sleeve);
+  const { armL, armR } = wraithSleeves(view, sleeve, INK);
   return {
     ...(armL && { armL: { ...armL, keep: HANDS.left } }),
     armR: { ...armR, keep: view.dir === "left" ? HANDS.near : HANDS.right },

@@ -1,3 +1,4 @@
+import { recordingContext } from "./canvas-recorder";
 import { describe, expect, it } from "vitest";
 import { GLOOMSHADE, STORM_TWINS as S } from "../../packages/shared/src/raid";
 import {
@@ -19,6 +20,7 @@ import {
   relightSparks,
   smokePuffs,
   snuffBlend,
+  drawPool,
   yardPieces,
 } from "../../apps/client/src/raid-yard-pieces";
 import {
@@ -93,6 +95,18 @@ describe("piece atlases", () => {
     expect(cellSize(pool)).toEqual({ pw: 150, ph: 150 });
     const moon = yardPieces(185).find((d) => d.name === "pool185")!;
     expect(cellSize(moon)).toEqual({ pw: 185, ph: 185 });
+  });
+  it("keeps the lantern light warm to its rim on floor 30's violet", () => {
+    const rim = (stone: "slate" | "violet") => {
+      const log: string[] = [];
+      drawPool(recordingContext(log), 1, 150, stone);
+      const stop = log.join("\n").match(/stop\(0\.75,rgba\((\d+),\d+,(\d+)/)!;
+      return { red: Number(stop[1]), blue: Number(stop[2]) };
+    };
+    const slate = rim("slate"),
+      violet = rim("violet");
+    expect(slate.red).toBeLessThan(slate.blue);
+    expect(violet.red).toBeGreaterThan(violet.blue + 30);
   });
   it("paints every piece with paths and gradients only (no pixel read-back)", () => {
     for (const defs of [yardPieces(150), yardPieces(185), ringPieces()]) {

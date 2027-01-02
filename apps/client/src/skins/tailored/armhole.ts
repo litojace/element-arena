@@ -1,6 +1,7 @@
 import { CHAMPION_OUTLINE } from "../../art-outline";
 import { flat, smooth, swelling, type Pt } from "../../champion-redesign/kit";
-import type { RedesignView } from "../../champion-redesign/registry";
+import { comingOut } from "../../champion-redesign/plush/soft";
+import type { ArmPose } from "../../champion-redesign/registry";
 import type { Kit } from "./types";
 import { sampled } from "./folds";
 
@@ -19,18 +20,15 @@ export type Sewn =
    */
   | "across"
   /**
-   * A raised arm from the front, whose shoulder shows once the arm hangs low:
-   * the cloth rounds over it, its line running out on the inner side.
+   * A raised arm from the front or from behind, which lies over the torso
+   * (raisedOverTorso): the cloth rounds over its shoulder and comes out of the
+   * bodice's own there, its line running out on the inner side.
    */
   | "shoulder";
 
-/**
- * How the sleeves beside a body are sewn, from the front or behind. `shown`:
- * the arm is raised and lies over the torso, as those of the two who fold
- * their paws on the belly do (folded-arms.ts).
- */
-export const sewnBeside = (dir: RedesignView, shown: boolean): Sewn =>
-  shown && dir === "down" ? "shoulder" : "under";
+/** How the sleeves beside a body are sewn, from the front or behind. */
+export const sewnBeside = (arms: ArmPose): Sewn =>
+  arms === "raised" ? "shoulder" : "under";
 
 /** A sleeve's two sides, each from the shoulder down to the hem. */
 export interface Sides {
@@ -62,17 +60,17 @@ function eased(side: readonly Pt[]): Pt[] {
 
 /** How long a line takes to swell from nothing (art units). */
 const SWELLS = 9;
-/** The first `SWELLS` of a run of points, for a line's soft end. */
-export function softEnd(run: readonly Pt[]): Pt[] {
+/** The first `swells` of a run of points, for a line's soft end. */
+export function softEnd(run: readonly Pt[], swells = SWELLS): Pt[] {
   const end = [run[0]];
-  for (let i = 1, long = 0; i < run.length && long < SWELLS; i++) {
+  for (let i = 1, long = 0; i < run.length && long < swells; i++) {
     long += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
     end.push(run[i]);
   }
   return end;
 }
-export const fadedOut = (run: readonly Pt[], ink: string) =>
-  flat(swelling(softEnd(run), CHAMPION_OUTLINE), ink);
+export const fadedOut = (run: readonly Pt[], ink: string, swells?: number) =>
+  flat(swelling(softEnd(run, swells), CHAMPION_OUTLINE), ink);
 
 /** How far a round shoulder rises past the sleeve's root (art units). */
 const SHOULDER_RISE = 4;
@@ -107,7 +105,7 @@ function rounded({ upper, lower }: Sides): Sides {
 /** How far down the sleeve each line has its full weight (0 to 1). */
 const OPENS = {
   across: { upper: 0.48, lower: 0.54 },
-  shoulder: { upper: 0.22, lower: 0.6 },
+  shoulder: { upper: 0.44, lower: 0.62 },
 };
 
 export function armhole(
@@ -137,28 +135,18 @@ export function armhole(
   };
 }
 
-/** Where a sleeve that lies across begins to show, and is all there (0 to 1). */
-const COMES_OUT = [0.12, 0.44] as const;
+/** Where a sleeve over its bodice begins to show, and is all there (0 to 1). */
+const COMES_OUT = { across: [0.12, 0.44], shoulder: [0.24, 0.42] } as const;
 /** Its cloth, coming softly out of the bodice's between two heights of the arm. */
 export function outOfBodice(
   k: Kit,
   name: string,
   art: string,
+  sewn: Exclude<Sewn, "under">,
   along: (t: number) => Pt,
 ) {
-  const [[x1, y1], [x2, y2]] = COMES_OUT.map(along),
-    n = (v: number) => +v.toFixed(1),
-    id = `${name}root`;
-  const shown = k.linear(
-    `${id}s`,
-    [n(x1), n(y1), n(x2), n(y2)],
-    [
-      [0, "#ffffff", 0],
-      [1, "#ffffff", 1],
-    ],
-  );
-  const mask = k.url(id);
-  return `<mask id="${mask.slice(5, -1)}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="400" height="400">${flat("M-100 -100H300V300H-100Z", shown)}</mask><g mask="${mask}">${art}</g>`;
+  const [from, to] = COMES_OUT[sewn].map(along);
+  return comingOut(k, `${name}root`, art, from, to);
 }
 /** Runs a path on along more points, from where it stands. */
 export const along = (points: readonly Pt[]) =>

@@ -1,14 +1,9 @@
-import {
-  group,
-  line,
-  mirrored,
-  type Pt,
-} from "../../../../champion-redesign/kit";
+import { line, type Pt } from "../../../../champion-redesign/kit";
 import { slungProp } from "../../../modern-designs";
 import { heldUp } from "../../../free-paw";
 import { closedOn, type ClosedPaw, type HandOf } from "../../closed-paw";
-import type { Kit, Piece, TailoredLayers, TailorView } from "../../types";
-import { wraithCrook, wraithSleeves } from "../../wraith";
+import type { Piece, TailoredLayers, TailorView } from "../../types";
+import { wraithCrook, farWraithSleeve, wraithSleeves } from "../../wraith";
 import { oilLamp } from "../props/oil-lamp";
 import { shadowPuppet } from "../props/shadow-puppet";
 import { INK, PAW, WOOD } from "./cloth";
@@ -81,10 +76,8 @@ const HAND = {
   right: "M100 146H180V200H100Z",
   left: "M100 146H20V200H100Z",
 };
-/** In profile the far sleeve shows past its front, under the robe. */
-const farSleeve = (k: Kit) => group(mirrored(sleeve(k)), "translate(8 0)");
 export const arms = (view: TailorView): TailoredLayers => {
-  const { armL, armR } = wraithSleeves(view, sleeve);
+  const { armL, armR } = wraithSleeves(view, sleeve, INK);
   if (view.dir === "left") {
     return { armR: { ...armR, keep: HAND.near } };
   }
@@ -111,5 +104,5 @@ export const arms = (view: TailorView): TailoredLayers => {
 };
 export const farArm: Piece = underSleeve(
   heldPuppet(FAR, "left"),
-  farSleeve,
+  farWraithSleeve(sleeve),
 ).over;
