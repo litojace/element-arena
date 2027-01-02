@@ -41,15 +41,16 @@ const PYRANDA_LISTENING: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "hurt",
-  // Clear of the skull in the sand, which peeped out from behind its tail.
-  spot: { x: 16.8, bottom: 13, height: 37 },
+  // Clear of the skull in the sand, and of the dry grass that grows nearer to
+  // us than it stands: its tail covered the blades.
+  spot: { x: 23, bottom: 13, height: 37 },
 };
 const YOU_LISTENING: ComicActor = {
   who: "you",
   pose: "idle",
   facing: "right",
   tag: true,
-  spot: { x: 31, bottom: 13, height: 37 },
+  spot: { x: 36.5, bottom: 13, height: 37 },
 };
 
 export const CHAPTER_6_CANYON: Comic = {
