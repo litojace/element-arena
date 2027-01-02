@@ -92,8 +92,7 @@ after another and the saved fighter and avatar were not waited for at all.
    Then, without the curtain waiting, every picture Raids shows is
    downloaded, none decoded (owner, 5 Dec: the game is light, load what a
    tap would wait for; `warmRaidPictures`): first the hall's (the Spire's
-   poster and the seven cards, about 1 MB), then, once no battle is on, a
-   boss's painting, a room's banner and the trophies (about 2.3 MB). Raid
+   poster and the seven cards, about 1 MB), then a boss's painting, a room's banner and the trophies (about 2.3 MB). Raid
    art is not installed with the game, so this is what has it on the phone
    before the first tap; the service worker keeps it after. Once Raids is
    unlocked, never with Save-Data. The rest of what a tap shows is already
@@ -112,6 +111,30 @@ after another and the saved fighter and avatar were not waited for at all.
    fails on any loading state or a panel built again after its first frame;
    it also checks that every Raids picture and every font are in soon after
    the curtain lifts.
+
+   **What is open comes first.** Everything downloaded before it is needed
+   (the dens, Raids, the skill tiles, the next start's painting, the story,
+   the Plaza, the courts) waits in one line (`art/ahead-line.ts`): twelve
+   files at a time, the soonest a player can need in front (`ORDER`). Nothing
+   new starts while the screen shows a picture that hasn't come, while a
+   screen loads what it waits for (`playerWaitsFor`), or in a match. A new
+   warm-up goes through `downloadAhead` or `ahead`, never straight to `fetch`
+   or `new Image()`. What the player opens never waits in the line: it asks
+   for its own at once. The browser can't do this alone: it raises a shown
+   picture's priority, but doesn't take back what it already sent for, and
+   the Lobby sent for the Plaza's 158 pictures (6.9 MB) at once. The raids'
+   four posters, on a built game over HTTP/2 from a first visit, 844×390
+   (2 Jan 2027; one run each, from the tap on Raids to the last poster):
+
+   | Line     | Tap after the lift | Before | Now   |
+   | -------- | ------------------ | ------ | ----- |
+   | 400 KB/s | 0.3 s              | 14.1 s | 3.4 s |
+   | 400 KB/s | 1.5 s              | 10.8 s | 3.1 s |
+
+   With 6 at a time a slow line stood half idle and the Plaza came much
+   later; with 20 the posters took up to 0.7 s longer.
+   `tests/visual/open-screen-first.spec.ts` holds the posters back and fails
+   if anything for later is asked for meanwhile.
 
 7. **This device's copy of the profile** (`profile-copy.ts`): what the first
    screen shows (account, coins, worn skins, raid look, Journey and missions

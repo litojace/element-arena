@@ -448,6 +448,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** The Spire floor on show, and the next one already painted. */
   spireView?: SpireCourtView;
   spirePrepared = "";
+  /** The boss floor being painted ahead; "" once it is, or none is next. */
+  summitAhead = "";
   /** An arena's floor (2x on dense screens), painted across frames by `ground`
    * (court-paint/). */
   floorJob(id: string, layout?: CourtLayout): PaintJob {

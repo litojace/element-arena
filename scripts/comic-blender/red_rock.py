@@ -50,6 +50,17 @@ class Block:
     deep: float
     top: float
     seed: int
+    # Seen near: its points lie evenly round it. (Else they are few in the
+    # middle of a side, whose cracks and edge smear: not seen from afar.)
+    near: bool = False
+
+
+def evenly(x, y, *more):
+    """As many points round a closed line, as far from each other."""
+    close = lambda v: np.append(v, v[0])
+    along = np.concatenate([[0], np.cumsum(np.hypot(np.diff(close(x)), np.diff(close(y))))])
+    at = np.linspace(0, along[-1], len(x), endpoint=False)
+    return [np.interp(at, along, close(v)) for v in (x, y, *more)]
 
 
 def outline(b, n):
@@ -60,6 +71,8 @@ def outline(b, n):
     half, deep = (b.x1 - b.x0) / 2, b.deep / 2
     x, y = half * round_(c), deep * round_(s)
     nx, ny = c / half, s / deep
+    if b.near:
+        x, y, nx, ny = evenly(x, y, nx, ny)
     size = np.hypot(nx, ny)
     return (b.x0 + b.x1) / 2 + x, b.front + deep + y, nx / size, ny / size
 
@@ -80,13 +93,19 @@ def block(b, beds, fine):
     up = np.clip(h / b.top, 0, 1)
     skirt = np.clip(1 - h / (k * 2.0), 0, 1) ** 2
     worn = smooth(0.97, 1.0, up) * k * 0.25
-    out = k * ((big - 0.5) * 1.5 + proud * 0.20 - cut * 0.45 + (rough - 0.5) * 0.22 + skirt * 1.1 - up * 0.55) - worn
+    uneven = (big - 0.5) * 1.5 + proud * 0.20 - cut * 0.45 + (rough - 0.5) * 0.22
+    if b.near:
+        # Its rim is worn round: seen along its top, each crack in the two
+        # ends was a long splinter.
+        uneven = uneven * (1 - 0.85 * smooth(0.82, 0.98, up))
+    out = k * (uneven + skirt * 1.1 - up * 0.55) - worn
     px, py = x + out * nx, y + out * ny
     colour = colour * (0.86 + 0.30 * rough[..., None]) * (1 - 0.30 * cut[..., None])
     colour = mix(colour, rgb(P.SAND), smooth(0.35, 0.95, skirt + (rough - 0.5) * 0.5))
-    # its flat top, drawn in to the middle
+    # its flat top, drawn in to the middle: seen near, flat and closed
+    dome, chips, middle = (0, 0, 0) if b.near else (k * 0.05, k * 0.12, 0.01)
     mx, my = px[-1].mean(), py[-1].mean()
-    tops = [(mx + (px[-1] - mx) * q, my + (py[-1] - my) * q, b.top + k * 0.05 * (1 - q) + (rough[-1] - 0.5) * k * 0.12 * (q > 0.9)) for q in (0.97, 0.90, 0.45, 0.01)]
+    tops = [(mx + (px[-1] - mx) * q, my + (py[-1] - my) * q, b.top + dome * (1 - q) + (rough[-1] - 0.5) * chips * (q > 0.9)) for q in (0.97, 0.90, 0.45, middle)]
     points = np.concatenate([np.stack([px, py, h], -1)] + [np.stack(t, -1)[None] for t in tops])
     colour = np.concatenate([colour, np.repeat(rgb("#dc9a62")[None, None] * np.ones((1, n, 1)), len(tops), 0)])
     land_sheet.stand(f"red-rock-{b.seed}", points[..., 0], points[..., 1], points[..., 2], colour, THING, around=True)

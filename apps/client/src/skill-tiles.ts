@@ -13,7 +13,6 @@ import {
   SPIRE_BLESSING_IDS,
   type SpireBlessingId,
 } from "../../../packages/shared/src/spire";
-import { betweenMatches } from "./app/between-matches";
 import { createPicturesAtHand } from "./art/pictures-at-hand";
 
 const painted = import.meta.glob<string>("./skill-things/painted/*.webp", {
@@ -88,5 +87,4 @@ const inOrder = () => {
 };
 /** Downloads every tile once the first screen stands, none of them during a
  * match: none flashes in later. */
-export const fetchSkillTiles = () =>
-  atHand.stock("skill tiles", inOrder(), betweenMatches);
+export const fetchSkillTiles = () => atHand.stock("skill tiles", inOrder());

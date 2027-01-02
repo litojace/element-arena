@@ -1218,6 +1218,8 @@ const lines: Lines<typeof shop> = {
   "shop.title.partners-in-climb": "登塔搭档",
   "shop.title.dream-team": "梦之队",
   "shop.title.inseparable": "形影不离",
+  "shop.title.ray-of-sunshine": "小太阳",
+  "shop.title.everybody-s-favorite": "人见人爱",
   "shop.title.eighth-note": "第八个音",
   "shop.reward.eighth-note-aura": "第八个音光环",
   "shop.reward.eighth-note-aura.text":
@@ -1287,12 +1289,11 @@ const lines: Lines<typeof shop> = {
   "shop.founder.giftLine":
     "创始礼包现在有 {total} 金币。你买的时候是 {before} 金币，剩下的这就补给你。谢谢你这么早就来支持游戏！",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
-  "shop.coins.tab": "金币",
+  "shop.coins.title": "获取金币",
   "shop.license": "购买后，你获得的是在游戏内使用的许可，而不是所有权。",
   "shop.coins.what":
     "金币可以购买皮肤、特效和宠物。用玩游戏赚到的金币，也都能买到。",
   "shop.coins.sum": "{base} 金币，另赠 {bonus}，共 {total} 金币",
-  "shop.coins.back": "返回",
   "shop.coins.get": "购买金币",
   "shop.coins.landed": "[coins]{coins} 金币[/coins]已到账，叮！",
   "shop.coins.guest": "先保存你的账号，金币就永远不会丢。",

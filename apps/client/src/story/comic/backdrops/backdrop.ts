@@ -124,6 +124,17 @@ export interface FloorThing {
   /** How high it reaches, if it is low: whoever's feet are above that is
    *  behind it (a nest, a root lying on the floor). */
   top?: number;
+  /** Where somebody is up `on` it (ComicActor.on, by this name): the top they
+   *  stand on, or each of a stair's treads (tops.ts). */
+  tops?: readonly Surface[];
+}
+
+/** The painted top of a thing, where somebody is on it: the heights of its
+ *  back edge and its front edge. Seen edge on: how far down its face a foot
+ *  may come. */
+export interface Surface {
+  back: number;
+  front: number;
 }
 
 /** A place on the floor: `x` in the frame's units, `up` in percent of the

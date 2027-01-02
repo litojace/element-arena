@@ -1,15 +1,15 @@
 /**
  * The story's screens and first pictures (world/map-ahead.ts), downloaded
  * from the Lobby before the player opens it, so the way in is short even on a
- * first visit. Only for a player the story is open to, or is about to be, only while the Lobby or
- * the Plaza shows (never in a match), after what they need themselves, and one
- * picture at a time, last in the browser's queue.
+ * first visit. Only for a player the story is open to, or is about to be, only
+ * while the Lobby or the Plaza shows (never in a match), and in the line of all
+ * that is downloaded ahead (art/ahead-line.ts).
  */
-import { levelNow, screenInFront } from "../lobby/hub";
+import { ahead } from "../art/ahead-line";
+import { levelNow } from "../lobby/hub";
 import { savesData } from "../net/save-data";
 import { premiereDue } from "./intro/my-moment";
 import { loadStoryScreens } from "./load-screens";
-import { firstOnTheLine, heldWhile, storyInFront } from "./story-in-front";
 import { myStory, onMyStory } from "./my-story";
 import { storyLockedAt, storyShown } from "./world/story-entry";
 
@@ -56,18 +56,11 @@ async function download() {
     askedAt = undefined;
   }
   if (!wanted() || !myStory()) return;
-  // Its film waits for them: at once then, and before a Plaza they can't
-  // enter yet (on 1.6 Mbps it came 198 s after the Lobby, behind all the
-  // rest: 2 Jan 2027).
-  if (premiereDue())
-    return firstOnTheLine(() => fetchFirst(wanted), TOO_LONG_MS);
-  await new Promise((done) => setTimeout(done, STORY_AHEAD_MS));
+  // (Its film waits for them: they join the line at once.)
+  if (!premiereDue())
+    await new Promise((done) => setTimeout(done, STORY_AHEAD_MS));
   if (wanted()) await fetchFirst(wanted);
 }
-
-/** The player opened something else from the Lobby (PLAY, the raids, the
- *  Shop): its own pictures come first. */
-const elsewhere = () => screenInFront() && !storyInFront();
 
 async function fetchFirst(wanted: () => boolean) {
   askedAt ??= performance.now();
@@ -82,11 +75,17 @@ async function fetchFirst(wanted: () => boolean) {
       pictures.push(
         ...(await import("./premiere/premiere")).premierePictures(),
       );
-    for (const picture of pictures) {
-      await heldWhile(() => wanted() && elsewhere());
-      if (!wanted()) return;
-      await downloadPicture(picture);
-    }
+    const came = await Promise.all(
+      pictures.map((picture) =>
+        ahead("story", async () => {
+          // (It may have waited its turn for a while.)
+          if (!wanted()) return false;
+          await downloadPicture(picture);
+          return true;
+        }),
+      ),
+    );
+    if (!came.every(Boolean)) return;
     all = true;
     for (const told of watchers) told();
   } catch (error) {

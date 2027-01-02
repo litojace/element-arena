@@ -129,7 +129,7 @@ function actions() {
             attrs: { "data-founder-buy": true },
           },
         )
-      : saveAccountButton("today");
+      : saveAccountButton();
   const why =
     owned || canBuy
       ? ""

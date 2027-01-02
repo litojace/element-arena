@@ -11,6 +11,7 @@ import {
   isDenId,
   type DenId,
 } from "../../../../packages/shared/src/lobby-dens";
+import { ahead } from "../art/ahead-line";
 import { pictureReady } from "../art/picture-ready";
 import { handAngles } from "./hand-angles";
 import {
@@ -107,11 +108,24 @@ function pictureOf(url: string, whole: boolean): Promise<unknown> {
  * (offline, a den never visited): the den then keeps its ink drawing.
  */
 async function paintedOf(id: DenId, whole: boolean): Promise<string> {
-  const load = painted[`./painted/${id}.ts`];
-  if (!load) throw new Error(`No painted den ${id}`);
-  const art = (await load()).default;
+  const art = await markupOf(id);
   await Promise.all(picturesOf(art).map((url) => pictureOf(url, whole)));
   return art;
+}
+/** A den's painted markup, its pictures not asked for yet. */
+async function markupOf(id: DenId): Promise<string> {
+  const load = painted[`./painted/${id}.ts`];
+  if (!load) throw new Error(`No painted den ${id}`);
+  return (await load()).default;
+}
+/** A den downloaded before anyone asks for it, picture by picture in the
+ *  line (art/ahead-line.ts). One tapped meanwhile asks for its own at once. */
+async function denAhead(id: DenId) {
+  const urls = picturesOf(await markupOf(id));
+  await Promise.allSettled(
+    urls.map((url) => ahead("dens", () => pictureOf(url, false))),
+  );
+  return denArt(id, false);
 }
 
 /**
@@ -164,8 +178,10 @@ export async function preloadDens(first?: DenId): Promise<unknown> {
   const opens = first ?? DEFAULT_DEN;
   await denArt(opens).catch(() => "");
   return Promise.allSettled([
-    ...Object.values(thumbs).map((url) => pictureOf(url, true)),
-    ...DEN_IDS.filter((id) => id !== opens).map((id) => denArt(id, false)),
+    ...Object.values(thumbs).map((url) =>
+      ahead("dens", () => pictureOf(url, true)),
+    ),
+    ...DEN_IDS.filter((id) => id !== opens).map(denAhead),
   ]);
 }
 

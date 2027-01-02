@@ -149,6 +149,14 @@
   right: auto;
   left: calc(100% + 1px);
 }
+/* A desktop's word stands beside the icon: the mark keeps to the hanger's
+   free corner, clear of the word's first letter. */
+@media (min-width: 801px) and (min-height: 501px) {
+  :root[data-ui="poster"] .fit-room .fit-place-icon > .way-new,
+  :root[data-ui="poster"] .lobby-rail .lobby-badge.way-new {
+    left: calc(100% - 5px);
+  }
+}
 /* The Lobby's top bar: the player card's corner, and the den icon's. */
 :root[data-ui="poster"] #account-profile {
   position: relative;

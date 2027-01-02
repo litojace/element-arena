@@ -48,9 +48,6 @@ const SPINES = {
   auralynx: AURALYNX_TAIL_BEHIND,
   shadopus: CURL_BEHIND,
 };
-/** Whose costumes don't lie over its root yet: there it is drawn with its own
- *  end, whole on the cloth. Only the bare backs are open. */
-const ROOT_ON_THE_CLOTH = ["shadopus"];
 /** Where the soles are, in drawing units. */
 const FLOOR = 177.4;
 const skins = CHAMPION_SKINS.map(({ id }) => id as string);
@@ -90,7 +87,7 @@ describe("what lies over a tail's root", () => {
       const unlike = own.filter(
         (skin) => coversRoot(id, skin) !== !!tailoredFor(skin)?.overTail,
       );
-      if (!ROOT_ON_THE_CLOTH.includes(id)) expect(unlike).toEqual([]);
+      expect(unlike).toEqual([]);
       for (const look of OPEN_BACKS[id]!)
         expect(own).toContain(`${id}-${look}`);
     },

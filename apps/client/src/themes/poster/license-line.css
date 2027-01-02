@@ -17,7 +17,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-:root[data-ui="poster"] .coin-tab > .license-line {
+:root[data-ui="poster"] .coin-panel-body > .license-line {
   /* The link's reach stays off the buttons above. */
   margin-top: 4px;
   text-align: center;

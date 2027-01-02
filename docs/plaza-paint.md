@@ -60,8 +60,13 @@ The pond's moving water is the game's: [water.md](water.md).
   makes that key from the picture instead of drawing it. A picture that can't
   load leaves its sprite drawn from its old code, and the ground plain grass
   under its words.
-- `plaza/picture-loader.ts` fetches every file at once but decodes only six at
-  a time, since the Lobby warms the Plaza behind whatever screen is open. A
+- The Lobby's warm-up first downloads the files in the line of all that is
+  fetched ahead (`plazaFiles`, `art/ahead-line.ts`;
+  [loading-screens.md](loading-screens.md), "What is open comes first"), so
+  they never hold back the screen that is open.
+- `plaza/picture-loader.ts` then asks for every file at once (from the cache,
+  or from the server when the Plaza is opened before they are in) but decodes
+  only six at a time, since that too happens behind whatever screen is open. A
   picture that loaded is kept even if its `decode()` was refused (it is decoded
   when first drawn), and a file that can't be loaded is named in the console.
 - `tests/unit/plaza-painted.test.ts` holds the manifest to the files, and the

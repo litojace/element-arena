@@ -34,6 +34,8 @@ export interface HemOverTail {
   from?: number;
   /** How much of the cloth over its hem rides on the tail with it. */
   rides?: number;
+  /** Where the tail's upper side comes out, if the cloth hangs wider than the body. */
+  out?: Pt;
   /** Its lights stay on the garment's own layer: a costume lights three at most. */
   unlit?: boolean;
   /** The layer that hangs lowest, if it is not the body's: a cape. */
@@ -73,6 +75,7 @@ const COMES_OUT: Partial<
   auralynx: { from: 103, bend: [86, 163.4], out: [80, 160.2] },
   cindrake: { from: 109, bend: [87, 158], out: [72, 151.2] },
   tidefin: { from: 101, bend: [85, 157], out: [73, 150.4] },
+  shadopus: { from: 106, bend: [85, 156.6], out: [69, 148] },
 };
 const same = (art: string) => art;
 /** Far enough out to hold any tail. */
@@ -86,6 +89,7 @@ function hemOverTail(
     level = false,
     from = 142,
     rides = 9,
+    out: cameOut,
     unlit = false,
     on = "body",
   }: HemOverTail,
@@ -109,7 +113,8 @@ function hemOverTail(
           ? between(y, from, cutAt(x)) ** 1.4
           : 1 - between(y, cutAt(x), SOLES));
   const hangsAt = (x: number) => cutAt(x) + dropAt(x);
-  const { from: widest, bend, out } = comesOut,
+  const { from: widest, bend, out: usual } = comesOut,
+    out = cameOut ?? usual,
     // A level hem crosses the root nearer to the tail's side.
     start = level ? widest - 5 : widest,
     reach = start - bend[0];

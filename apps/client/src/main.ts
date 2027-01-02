@@ -25,7 +25,7 @@ import { setupHomeNavigation } from "./home-navigation";
 // functions moved to room/rooms-list.ts, step D2).
 import "./lobby-screen";
 import "./daily-gift";
-import { featureLocked, opensAt } from "./feature-unlocks";
+import { opensAt } from "./feature-unlocks";
 import "./play-modes";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
@@ -199,7 +199,6 @@ import { watchCosmeticPreviews } from "./cosmetic-fx-preview";
 import { PANEL_EVENT } from "./ui/panel-event";
 import { createGuide } from "./getting-started-screen";
 import { storyBegun } from "./story/my-story";
-import { filmOutOfTheWay } from "./story/story-in-front";
 import "./quick-match";
 import "./bot-ladder";
 import { playerLevel } from "../../../packages/shared/src/journey";
@@ -226,6 +225,7 @@ import {
   inviteWithdrawnSchema,
   inviteDeclinedSchema,
   partyKickedSchema,
+  shownRank,
 } from "../../../packages/shared/src/accounts";
 import "./share-card";
 import "./plaza/plaza-screen";
@@ -264,6 +264,7 @@ import {
   markMatchStart,
   matchCoins,
   matchRecords,
+  myRating,
   reportMatch,
   revealWon,
 } from "./results/match-results";
@@ -1047,6 +1048,7 @@ const partyDeps = {
   leave,
   dialog,
   accountsUI: () => accountsUI,
+  myRank: () => shownRank(myRating),
 };
 export type PartyDeps = typeof partyDeps;
 bindParty(partyDeps);
@@ -1083,10 +1085,7 @@ const WORLD_NAMES: Record<World, string> = {
 };
 // Light or full menus from the first screen on (ui/ui-effects.ts).
 syncUiEffects();
-// (The Plaza's paintings leave the line to a story that is opening.)
-const worlds = worldLoader({
-  clear: () => filmOutOfTheWay(() => featureLocked("plaza", levelNow())),
-});
+const worlds = worldLoader();
 loadHubScene();
 /** Getting started (getting-started.ts): a new player's first steps. */
 const guide = createGuide({

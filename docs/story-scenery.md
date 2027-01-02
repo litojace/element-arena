@@ -78,6 +78,13 @@ since. The kit they share (`paint_scene.py`, `panel_camera.py`,
 default and never change a default, so one chapter's work never asks another's
 places to render again.
 
+A picture's near side can lie over whoever is in the thing it shows: the coil
+of rope on the airship's deck (`heights-coil-rim`) is cut from the shipped
+`heights-deck` along an outline in its place's scripts (`TRACED` in
+`heights_airship/pictures.py`), so the two are one picture, point for point.
+`ship.py` cuts it each time; after only the outline changed,
+`python traced.py heights_airship` does, and prints the spot it lies at.
+
 Chapter 1's rock, Terradon asleep in its stone (`scripts/comic-blender/sleeping_rock`),
 is modeled round its rig as it sits: `sleeping-stone`, its grass and its
 rubble (800 × 600 each, one frame: `cast/stone-coat/frame.ts`). Its grass is

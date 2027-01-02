@@ -2,13 +2,13 @@
 // (story/story-ahead.ts): only for a player the story is open to, and never
 // on into a match.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ahead, AHEAD_AT_ONCE } from "../../apps/client/src/art/ahead-line";
 import type { StoryState } from "../../packages/shared/src/story/progress";
 
 const hub = vi.hoisted(() => ({
   level: 2 as number | undefined,
   filmDue: false,
   saves: false,
-  elsewhere: false,
 }));
 vi.mock("../../apps/client/src/story/intro/my-moment", () => ({
   premiereDue: () => (hub.filmDue ? {} : undefined),
@@ -18,7 +18,6 @@ vi.mock("../../apps/client/src/net/save-data", () => ({
 }));
 vi.mock("../../apps/client/src/lobby/hub", () => ({
   levelNow: () => hub.level,
-  screenInFront: () => hub.elsewhere,
 }));
 const asked = vi.hoisted(() => ({
   pictures: [] as string[],
@@ -43,10 +42,6 @@ import {
   storyAtHand,
   TOO_LONG_MS,
 } from "../../apps/client/src/story/story-ahead";
-import {
-  filmOutOfTheWay,
-  storyOutOfTheWay,
-} from "../../apps/client/src/story/story-in-front";
 
 const STATE: StoryState = {
   content: 1,
@@ -54,8 +49,10 @@ const STATE: StoryState = {
   needsUpdate: [],
   upcoming: [],
 };
-/** What ends the download under way. */
-let arrive: () => void = () => {};
+/** What ends the downloads under way, first asked first. */
+let ends: (() => void)[] = [];
+/** All of them come. */
+const arrive = () => ends.splice(0).forEach((end) => end());
 const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 
 beforeEach(() => {
@@ -65,21 +62,19 @@ beforeEach(() => {
     level: 2,
     filmDue: false,
     saves: false,
-    elsewhere: false,
   });
   asked.pictures = [];
   asked.loadStoryScreens.mockReset().mockResolvedValue({
     firstPictures: () => ["a", "b", "c"],
     downloadPicture: (picture: string) => {
       asked.pictures.push(picture);
-      return new Promise<void>((done) => (arrive = done));
+      return new Promise<void>((done) => void ends.push(done));
     },
   });
 });
 afterEach(async () => {
   storyAhead(false);
   // (What is under way ends, or the next test's line isn't free.)
-  hub.elsewhere = false;
   arrive();
   await wait(1_000);
   forgetMyStory();
@@ -88,29 +83,32 @@ afterEach(async () => {
 });
 
 describe("the story's pictures, from the Lobby", () => {
-  it("come one at a time, once the Lobby has had its own", async () => {
+  it("come once the Lobby has had its own, in the line", async () => {
     storyAhead(true);
     setMyStory(STATE);
     await wait(STORY_AHEAD_MS - 1);
     expect(asked.loadStoryScreens).not.toHaveBeenCalled();
     await wait(1);
-    expect(asked.pictures).toEqual(["a"]);
-    arrive();
-    await wait(0);
-    expect(asked.pictures).toEqual(["a", "b"]);
+    expect(asked.pictures).toEqual(["a", "b", "c"]);
   });
 
   it("stop where a match starts, and go on after it", async () => {
+    // (The line is full: theirs wait their turn in it.)
+    const others = Array.from({ length: AHEAD_AT_ONCE }, () =>
+      Promise.withResolvers<void>(),
+    );
+    for (const { promise } of others) void ahead("dens", () => promise);
     setMyStory(STATE);
     storyAhead(true);
     await wait(STORY_AHEAD_MS);
     storyAhead(false);
-    arrive();
+    for (const { resolve } of others) resolve();
     await wait(STORY_AHEAD_MS);
-    expect(asked.pictures).toEqual(["a"]);
+    expect(asked.pictures).toEqual([]);
+    expect(storyAtHand()).toBe(false);
     storyAhead(true);
     await wait(STORY_AHEAD_MS);
-    expect(asked.pictures).toEqual(["a", "a"]);
+    expect(asked.pictures).toEqual(["a", "b", "c"]);
   });
 
   it("wait for the level before the story's, and for the server", async () => {
@@ -129,7 +127,7 @@ describe("the story's pictures, from the Lobby", () => {
     storyAhead(true);
     setMyStory(STATE);
     await wait(STORY_AHEAD_MS);
-    expect(asked.pictures).toEqual(["a"]);
+    expect(asked.pictures).toEqual(["a", "b", "c"]);
   });
 
   it("at once when its film waits for them; told when the last has come", async () => {
@@ -140,90 +138,16 @@ describe("the story's pictures, from the Lobby", () => {
     setMyStory(STATE);
     await wait(0);
     expect(storyAtHand()).toBe(false);
-    for (const _ of ["a", "b", "c"]) {
-      arrive();
-      await wait(0);
-    }
-    expect([storyAtHand(), told]).toEqual([false, 0]);
     expect(asked.pictures).toEqual(["a", "b", "c", "film"]);
+    ends.pop()!();
+    await wait(0);
+    expect([storyAtHand(), told]).toEqual([false, 0]);
     arrive();
     await wait(0);
     expect([storyAtHand(), told]).toEqual([true, 1]);
     // Another account: its own.
     forgetMyStory();
     expect(storyAtHand()).toBe(false);
-  });
-
-  it("leave the line to a screen the player opened", async () => {
-    hub.filmDue = true;
-    storyAhead(true);
-    setMyStory(STATE);
-    await wait(0);
-    hub.elsewhere = true;
-    arrive();
-    await wait(30_000);
-    expect(asked.pictures).toEqual(["a"]);
-    hub.elsewhere = false;
-    await wait(1_000);
-    expect(asked.pictures).toEqual(["a", "b"]);
-  });
-
-  /** A download of something (the Plaza), locked to the player or not. */
-  const another = (locked = true) => {
-    const begun = vi.fn();
-    void filmOutOfTheWay(() => locked).then(begun);
-    return begun;
-  };
-  it("hold up nothing the player can open: a duel, the raids", async () => {
-    hub.filmDue = true;
-    setMyStory(STATE);
-    storyAhead(true);
-    const open = another(false),
-      duel = vi.fn();
-    void storyOutOfTheWay().then(duel);
-    await wait(0);
-    expect(asked.pictures).toEqual(["a"]);
-    expect(open).toHaveBeenCalledOnce();
-    expect(duel).toHaveBeenCalledOnce();
-  });
-  it("come before what is locked while the film waits for them", async () => {
-    hub.filmDue = true;
-    setMyStory(STATE);
-    storyAhead(true);
-    const begun = another();
-    await wait(60_000);
-    expect(begun).not.toHaveBeenCalled();
-    for (const _ of ["a", "b", "c", "film"]) {
-      arrive();
-      await wait(0);
-    }
-    await wait(1_000);
-    expect(begun).toHaveBeenCalledOnce();
-  });
-  it("but not once the player is off to a match, nor for ever", async () => {
-    hub.filmDue = true;
-    setMyStory(STATE);
-    storyAhead(true);
-    const match = another();
-    storyAhead(false);
-    arrive();
-    await wait(1_000);
-    expect(match).toHaveBeenCalledOnce();
-    storyAhead(true);
-    const late = another();
-    await wait(TOO_LONG_MS - 1_000);
-    expect(late).not.toHaveBeenCalled();
-    await wait(2_000);
-    expect(late).toHaveBeenCalledOnce();
-  });
-  it("and leave it to the others when no film waits", async () => {
-    setMyStory(STATE);
-    storyAhead(true);
-    await wait(STORY_AHEAD_MS);
-    const begun = another();
-    await wait(0);
-    expect(asked.pictures).toEqual(["a"]);
-    expect(begun).toHaveBeenCalledOnce();
   });
 
   it("are waited for no longer than so long, nor by who saves data", async () => {

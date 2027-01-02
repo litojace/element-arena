@@ -12,6 +12,7 @@
  * a world whose code failed to load stays failed until the page reloads,
  * which is also what a deploy needs (the new version's files).
  */
+import { downloadAhead, playerWaitsFor } from "./art/ahead-line";
 import * as PlazaModule from "./plaza/plaza-screen";
 
 export type World = "plaza";
@@ -27,6 +28,12 @@ type Importers = { [W in World]: () => Promise<WorldModules[W]> };
 // Plaza that opens is painted whole.
 const IMPORTERS: Importers = {
   plaza: () => PlazaModule.plazaPaintReady().then(() => PlazaModule),
+};
+/** A world's files, downloaded ahead of its load: behind what is on screen
+ *  (art/ahead-line.ts), where the load itself asks for them all at once. */
+type Ahead = Record<World, (signal: AbortSignal) => Promise<void>>;
+const AHEAD: Ahead = {
+  plaza: (signal) => downloadAhead("plaza", PlazaModule.plazaFiles(), signal),
 };
 /** How long the hub is open before the other worlds' code is fetched. */
 export const WARM_DELAY_MS = 5_000;
@@ -61,15 +68,15 @@ export interface WorldLoader {
 export function worldLoader(
   options: {
     importers?: Partial<Importers>;
+    ahead?: Partial<Ahead>;
     onFail?(world: World, error: unknown): void;
     online?(): boolean;
-    /** Resolves once a warm-up may have the line. */
-    clear?(): Promise<void>;
     idle?(run: () => void): () => void;
     delay?(run: () => void, ms: number): () => void;
   } = {},
 ): WorldLoader {
   const importers = { ...IMPORTERS, ...options.importers } as Importers;
+  const filesAhead = { ...AHEAD, ...options.ahead };
   const online =
     options.online ??
     (() => typeof navigator === "undefined" || navigator.onLine !== false);
@@ -95,8 +102,8 @@ export function worldLoader(
   const failures = new Set<World>();
   /** Worlds whose `want` callback is waiting for the load to settle. */
   const awaited = new Set<World>();
-  /** Bumped by stopWarming, so a warm-up in progress doesn't go on. */
-  let warmRun = 0;
+  /** Aborted by stopWarming, so a warm-up in progress doesn't go on. */
+  let warmRun = new AbortController();
   let cancelWarmStep: (() => void) | undefined;
   let warming = false;
 
@@ -131,7 +138,7 @@ export function worldLoader(
       if (done) return done;
       if (awaited.has(world) || failures.has(world)) return undefined;
       awaited.add(world);
-      void fetchWorld(world).then((module) => {
+      void playerWaitsFor(fetchWorld(world)).then((module) => {
         awaited.delete(world);
         arrived(module);
       });
@@ -143,31 +150,31 @@ export function worldLoader(
       const queue = worlds.filter((w) => !modules[w] && !failures.has(w));
       if (!queue.length) return;
       warming = true;
-      const run = warmRun;
+      const { signal } = warmRun;
       const next = () => {
         cancelWarmStep = undefined;
-        if (run !== warmRun) return;
+        if (signal.aborted) return;
         const world = queue.shift();
         if (!world) {
           warming = false;
           return;
         }
-        cancelWarmStep = idle(async () => {
+        cancelWarmStep = idle(() => {
           cancelWarmStep = undefined;
-          if (options.clear) {
-            await options.clear();
-            if (run !== warmRun) return;
-          }
           // Loaded or failed meanwhile; offline, a failure would stick.
           if (modules[world] || failures.has(world) || !online()) return next();
-          await fetchWorld(world);
-          next();
+          void filesAhead[world](signal).then(() => {
+            // (Wanted meanwhile, it may have loaded, or failed for good.)
+            if (signal.aborted || failures.has(world)) return next();
+            void fetchWorld(world).then(next);
+          });
         });
       };
       cancelWarmStep = delay(next, WARM_DELAY_MS);
     },
     stopWarming() {
-      warmRun++;
+      warmRun.abort();
+      warmRun = new AbortController();
       warming = false;
       cancelWarmStep?.();
       cancelWarmStep = undefined;

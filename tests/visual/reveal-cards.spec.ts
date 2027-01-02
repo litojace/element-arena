@@ -57,6 +57,9 @@ async function openReveal(
       const w = window as any;
       w.__room("pvp", { mode, seats, phase: "briefing" });
       w.__snap.players.at(-1).name = name;
+      // Two ranked players, the others still placing: no badge.
+      w.__snap.players[0].rank = "Tempest II";
+      w.__snap.players.at(-1).rank = "Legend I";
     },
     { ...match, name: LONG_NAME },
   );

@@ -77,9 +77,9 @@ A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and
 A hangout for up to 50 players: bounce pads, Orb Ball (four bots in soccer uniforms play two against two; jump in and score at either end), a dash track, a pond with 52 fish to catch (four picture cards show you how before your first cast, and now and then there is a Void Shard on the hook), a photo spot, emotes, gift boxes and daily quests. Your party comes along from the Lobby and always lands in the same Plaza, and the notes you win in the story play on the fountain: just for your party, or for the whole Plaza.
 </td>
 <td valign="top">
-<img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Emberkiln (new) and Ashen Warlord, at 750 Void Shards each, then Legendary skins at 6,000 coins each, and a Buy button.">
+<img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Ashen Warlord and Emberkiln, at 750 Void Shards each, then Legendary skins at 6,000 coins, each with its cart button, and a Buy button.">
 <br><b>Shop and Wardrobe</b><br>
-Hundreds of skins in five rarities, all for coins you can earn by playing. Try anything on for free; Mythicals unlock with Void Shards. Finish the look with an aura (one is a giant donut you stand in), an entrance and a victory scene: it all stays on, even at Low graphics. What you own waits in the Wardrobe, right under the Shop, with NEW on everything you haven't tapped yet.
+Hundreds of skins in five rarities, all for coins you can earn by playing. Try anything on for free, and put what you like in your cart: it waits there as long as you want. Mythicals unlock with Void Shards. Finish the look with an aura (one is a giant donut you stand in), an entrance and a victory scene: it all stays on, even at Low graphics. What you own waits in the Wardrobe, right under the Shop, with NEW on everything you haven't tapped yet.
 </td>
 </tr>
 <tr>
@@ -89,9 +89,9 @@ Hundreds of skins in five rarities, all for coins you can earn by playing. Try a
 A Sproutling, Quillpup or Shellkin follows you everywhere (adopt and buy skins in the Shop, then renew and dress it up in My Pets, the Wardrobe's second tab): the Sproutling hovers on fluttering leaves, the Quillpup scurries and curls into a spiky ball when you tap it, the Shellkin plods along and tucks into its shell, and in the Lobby it hangs out next to your fighter. Its power helps against bots, raids and the Spire; against people it's just company. In the pick room it has a row on your player card, with a green dot when its power works that match. Mythical skins grow parts of their own, wear a head piece that moves, and bring an aura: a comet circling Comet King, fish round Ancient Leviathan, a curtain of light behind Aurora Bloom. Legendary skins wear a piece of their own that moves, like Golden Fortress's castle of a shell with its waving flag or Sky Paladin's winged helm, and leave a trail as they run.
 </td>
 <td valign="top">
-<img src="docs/readme/ranks.webp" alt="Ranks: the rank road from Sprout to Legend, each tier's rating and coin reward, the player at Flare III with 1,110 rating, and the Road, Everyone, Friends, Season and Cup tabs.">
+<img src="docs/readme/ranks.webp" alt="Ranks, open on My ranks: six tiles, each with its badge, rank and progress bar, for PvP, fighters, the Spire, fishing, wins with friends and kindness, beside the list that opens each ranking.">
 <br><b>Ranks and rewards</b><br>
-A rank road that pays every month, levels 1 to 100, daily missions, titles and rivals. Golden Hour (Fri–Sun, 6–9 PM PT) doubles match pay and runs the Weekend Cup.
+A rank road that pays every month, and ranks for your best fighter, the Spire, fishing, winning with friends and being kind, each with a board of your friends except kindness. Levels 1 to 100, daily missions, titles and rivals. Golden Hour (Fri–Sun, 6–9 PM PT) doubles match pay and runs the Weekend Cup.
 </td>
 </tr>
 <tr>

@@ -8,6 +8,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
   startPractice,
+  openPvpRanks,
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 import { fingerWorks, scrollSweep } from "./scroll-sweep";
@@ -215,7 +216,7 @@ const HUB_SCREENS: Screen[] = [
     root: HUB,
     open: async (page: Page) => {
       await crowd(page);
-      await rail("ranks")(page);
+      await openPvpRanks(page);
       await expect(page.locator(".ranks-panel .rk-tier")).toHaveCount(7);
       if (scope === "road") return;
       await page.click(`[data-ui-scope="${scope}"]`);

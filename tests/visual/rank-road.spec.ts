@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, skipTour, snap } from "./helpers";
+import { openLobby, skipTour, snap, openPvpRanks } from "./helpers";
 import { centred, rowsEven, settled, spills } from "./ui-checks";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
@@ -25,7 +25,7 @@ type Size = (typeof SIZES)[number];
 const TEMPEST = {
   rating: 1218,
   matches: 62,
-  peak: 1240,
+  peak: 1340,
   rank: "Tempest III",
   placementLeft: 0,
   next: { name: "Tempest II", at: 1250 },
@@ -125,6 +125,134 @@ const box = (page: Page, selector: string) =>
       return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
     });
 
+/** A wide screen's road: rows of one height, each column on one line. */
+async function rowsInColumns(page: Page) {
+  // Rows: one height, one left edge; each column on one line.
+  const rows = await rowsEven(page, ".rk-tier");
+  expect(rows.lefts, "rows' left edges").toHaveLength(1);
+  expect(rows.heights, "rows' heights").toHaveLength(1);
+  const cols = await page.evaluate(() => {
+    const edges = (sel: string, side: "left" | "right") =>
+      new Set(
+        Array.from(document.querySelectorAll(sel))
+          .filter((e) => (e as HTMLElement).offsetParent)
+          .map((e) => Math.round(e.getBoundingClientRect()[side])),
+      ).size;
+    const mid = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return Math.round((r.left + r.right) / 2);
+    };
+    const right = (sel: string) =>
+      Math.round(document.querySelector(sel)!.getBoundingClientRect().right);
+    const rail = Array.from(document.querySelectorAll(".rk-tier")).map((li) =>
+      Math.round(
+        parseFloat(getComputedStyle(li, "::before").left) +
+          parseFloat(getComputedStyle(li, "::before").width) / 2 +
+          li.getBoundingClientRect().left,
+      ),
+    );
+    return {
+      gems: new Set(Array.from(document.querySelectorAll(".rk-gem")).map(mid))
+        .size,
+      gemOnRail: Math.abs(mid(document.querySelector(".rk-gem")!) - rail[0]),
+      names: edges(".rk-tier-name", "left"),
+      from: edges(".rk-tier > .rk-from", "right"),
+      stepsLeft: edges(".rk-steps", "left"),
+      stepsRight: edges(".rk-steps", "right"),
+      reward: edges(".rk-reward", "right"),
+      coins: edges(".rk-reward .ui-price", "right"),
+      ticks: edges(".rk-got", "left"),
+      headReward: right(".rk-head-reward"),
+      rowReward: right(".rk-reward"),
+    };
+  });
+  expect(cols).toMatchObject({
+    gems: 1,
+    names: 1,
+    stepsLeft: 1,
+    stepsRight: 1,
+    reward: 1,
+    coins: 1,
+    ticks: 1,
+  });
+  expect(cols.from).toBe(0);
+  expect(cols.gemOnRail, "gems sit on the rail").toBeLessThanOrEqual(1);
+  expect(cols.headReward).toBe(cols.rowReward);
+  // A name (with its You tag) keeps clear of the column after it.
+  const name = await box(page, ".rk-tier.is-cur .ui-tag");
+  const after = await box(page, ".rk-tier.is-cur > .rk-steps");
+  expect(name.right).toBeLessThanOrEqual(after.left);
+}
+/**
+ * A phone's road: seven tiles side by side, Sprout on the left, every one in
+ * sight and wide enough to tap, each thing in them on one line across.
+ */
+async function tilesEven(page: Page) {
+  const road = await page.evaluate(() => {
+    const boxes = (sel: string) =>
+      Array.from(document.querySelectorAll(sel)).map((e) =>
+        e.getBoundingClientRect(),
+      );
+    const list = boxes(".rk-road-list")[0];
+    const tiles = boxes(".rk-tier"),
+      gems = boxes(".rk-gem");
+    const levels = (all: DOMRect[]) =>
+      new Set(all.map((r) => Math.round(r.top + r.height / 2))).size;
+    // A tile's things, each inside its own tile.
+    const out = Array.from(document.querySelectorAll(".rk-tier")).flatMap(
+      (tile) => {
+        const t = tile.getBoundingClientRect();
+        return Array.from(
+          tile.querySelectorAll(
+            ".rk-gem, .rk-got, b, .ui-tag, .rk-from, .rk-steps, .rk-reward, .rk-reward-title",
+          ),
+        )
+          .map((e) => ({ e, r: e.getBoundingClientRect() }))
+          .filter(
+            ({ r }) =>
+              r.width > 0 &&
+              (r.left < t.left - 0.5 ||
+                r.right > t.right + 0.5 ||
+                r.top < t.top - 0.5 ||
+                r.bottom > t.bottom + 0.5),
+          )
+          .map(({ e }) => `${tile.textContent}: ${e.className || e.tagName}`);
+      },
+    );
+    return {
+      // (The markup runs from Legend down, so the last one stands first.)
+      leftToRight: tiles.every((r, i) => !i || r.left < tiles[i - 1].left),
+      inSight: tiles.every(
+        (r) => r.left >= list.left - 0.5 && r.right <= list.right + 0.5,
+      ),
+      narrowest: Math.min(...tiles.map((r) => r.width)),
+      shortest: Math.min(...tiles.map((r) => r.height)),
+      gemOffMiddle: Math.max(
+        ...gems.map((r, i) =>
+          Math.abs(r.left + r.width / 2 - (tiles[i].left + tiles[i].width / 2)),
+        ),
+      ),
+      levels: {
+        gems: levels(gems),
+        names: levels(boxes(".rk-tier-name > b")),
+        from: levels(boxes(".rk-tier > .rk-from")),
+        steps: levels(boxes(".rk-steps")),
+        rewards: levels(boxes(".rk-reward")),
+      },
+      out,
+    };
+  });
+  expect(road).toMatchObject({
+    leftToRight: true,
+    inSight: true,
+    levels: { gems: 1, names: 1, from: 1, steps: 1, rewards: 1 },
+    out: [],
+  });
+  expect(road.narrowest, "a tile's width").toBeGreaterThanOrEqual(44);
+  expect(road.shortest, "a tile's height").toBeGreaterThanOrEqual(44);
+  expect(road.gemOffMiddle).toBeLessThanOrEqual(1);
+}
+
 for (const size of SIZES)
   test(`the road: seven tiers, their rewards and where you stand at ${size.name}`, async ({
     browser,
@@ -138,7 +266,7 @@ for (const size of SIZES)
       });
       const errors = await openLobby(page);
       if (size.island) await setInsets(page, ISLAND);
-      await page.click('.lobby-rail [data-lobby-action="ranks"]');
+      await openPvpRanks(page);
       const panel = page.locator(".ranks-panel");
       await expect(panel).toBeVisible();
       await expect(panel.locator('[data-ui-scope="road"]')).toHaveAttribute(
@@ -161,7 +289,7 @@ for (const size of SIZES)
       await expect(mine.locator(".ui-tag")).toHaveText("You");
       await expect(mine.locator(".rk-steps > i.is-you > b")).toHaveText("III");
       // A wide screen writes each step's rating in it; a phone has the
-      // tier's first rating in its own column instead.
+      // tier's first rating on its own line instead.
       const stepRating = mine.locator(".rk-steps > i.is-you > small");
       if (size.phone) {
         await expect(stepRating).toBeHidden();
@@ -195,7 +323,7 @@ for (const size of SIZES)
       // Your card: the rank, the way to the next, the shield in hand.
       await expect(panel.locator(".rk-rank")).toHaveText("Tempest III");
       await expect(panel.locator(".rk-line")).toHaveText(
-        "32 more for Tempest II · best 1,240",
+        "32 more for Tempest II · best 1,340",
       );
       // The shield in hand; a wide card also says what it does.
       await expect(panel.locator(".rk-shield")).toContainText("Shield ready");
@@ -221,72 +349,8 @@ for (const size of SIZES)
       for (const [name, over] of fits)
         expect(over, `${name} scrolls by ${over} px`).toBeLessThanOrEqual(1);
 
-      // Rows: one height, one left edge; each column on one line.
-      const rows = await rowsEven(page, ".rk-tier");
-      expect(rows.lefts, "rows' left edges").toHaveLength(1);
-      expect(rows.heights, "rows' heights").toHaveLength(1);
-      const cols = await page.evaluate(() => {
-        const edges = (sel: string, side: "left" | "right") =>
-          new Set(
-            Array.from(document.querySelectorAll(sel))
-              .filter((e) => (e as HTMLElement).offsetParent)
-              .map((e) => Math.round(e.getBoundingClientRect()[side])),
-          ).size;
-        const mid = (e: Element) => {
-          const r = e.getBoundingClientRect();
-          return Math.round((r.left + r.right) / 2);
-        };
-        const right = (sel: string) =>
-          Math.round(
-            document.querySelector(sel)!.getBoundingClientRect().right,
-          );
-        const rail = Array.from(document.querySelectorAll(".rk-tier")).map(
-          (li) =>
-            Math.round(
-              parseFloat(getComputedStyle(li, "::before").left) +
-                parseFloat(getComputedStyle(li, "::before").width) / 2 +
-                li.getBoundingClientRect().left,
-            ),
-        );
-        return {
-          gems: new Set(
-            Array.from(document.querySelectorAll(".rk-gem")).map(mid),
-          ).size,
-          gemOnRail: Math.abs(
-            mid(document.querySelector(".rk-gem")!) - rail[0],
-          ),
-          names: edges(".rk-tier-name", "left"),
-          from: edges(".rk-tier > .rk-from", "right"),
-          stepsLeft: edges(".rk-steps", "left"),
-          stepsRight: edges(".rk-steps", "right"),
-          reward: edges(".rk-reward", "right"),
-          coins: edges(".rk-reward .ui-price", "right"),
-          ticks: edges(".rk-got", "left"),
-          headReward: right(".rk-head-reward"),
-          rowReward: right(".rk-reward"),
-        };
-      });
-      expect(cols).toMatchObject({
-        gems: 1,
-        names: 1,
-        stepsLeft: 1,
-        stepsRight: 1,
-        reward: 1,
-        coins: 1,
-        ticks: 1,
-      });
-      expect(cols.from).toBe(size.phone ? 1 : 0);
-      expect(cols.gemOnRail, "gems sit on the rail").toBeLessThanOrEqual(1);
-      expect(cols.headReward).toBe(cols.rowReward);
-      // A name (with its You tag) keeps clear of the column after it.
-      const name = await box(page, ".rk-tier.is-cur .ui-tag");
-      const after = await box(
-        page,
-        size.phone
-          ? ".rk-tier.is-cur > .rk-from"
-          : ".rk-tier.is-cur > .rk-steps",
-      );
-      expect(name.right).toBeLessThanOrEqual(after.left);
+      if (size.phone) await tilesEven(page);
+      else await rowsInColumns(page);
       // Centred in their boxes: a step's numeral, the You tag, a tick.
       await centred(page, '[data-ui-scope="road"]', "Road");
       await centred(page, ".rk-tier.is-cur .rk-steps > i.is-you", "your step");
@@ -295,7 +359,8 @@ for (const size of SIZES)
       if (!size.phone)
         await centred(page, ".rk-rules > summary", "How ranks work");
       // Your rank's card: a flat ink block with a thick top edge in the
-      // tier's colour, not a wash of it (themes/poster/ranks-card.css).
+      // tier's colour, not a wash of it (themes/poster/ranks-card.css). On a
+      // phone it lies over the road with no block (rankings.css).
       expect(
         await page.locator(".rk-card").evaluate((card) => {
           const c = getComputedStyle(card);
@@ -310,7 +375,11 @@ for (const size of SIZES)
             edge: c.borderTopColor === tier && c.borderTopWidth === "6px",
           };
         }),
-      ).toEqual({ wash: "none", fill: "rgb(30, 30, 34)", edge: true });
+      ).toEqual(
+        size.phone
+          ? { wash: "none", fill: "rgba(0, 0, 0, 0)", edge: false }
+          : { wash: "none", fill: "rgb(30, 30, 34)", edge: true },
+      );
       await snap(page, info, `rank-road-${size.name}`);
 
       // The boards are one tap away, and the road comes back.
@@ -342,7 +411,7 @@ test("the road before a rank: nobody stands on it while placing", async ({
       },
     });
     const errors = await openLobby(page);
-    await page.click('.lobby-rail [data-lobby-action="ranks"]');
+    await openPvpRanks(page);
     const panel = page.locator(".ranks-panel");
     await expect(panel.locator(".rk-tier")).toHaveCount(7);
     await expect(panel.locator(".rk-line")).toHaveText(
@@ -378,9 +447,9 @@ for (const size of SIZES)
         "aria-label",
         "Your rank: Tempest III. Shield ready",
       );
-      // The shield in hand takes the gem's place.
+      // The rank's badge before it, the shield in hand after it.
+      await expect(chip.locator(".rank-badge")).toHaveCount(1);
       await expect(chip.locator(".rank-chip-shield")).toHaveCount(1);
-      await expect(chip.locator(".rank-chip-gem")).toHaveCount(0);
       expect(
         await chip.evaluate((e) => getComputedStyle(e).color),
         "the tier's colour",
@@ -456,7 +525,7 @@ test("the chip while placing, before a first match, and under a leader", async (
       await openLobby(page);
       const chip = page.locator("#lobby-rank-chip");
       await expect(chip).toHaveText("Placing 2/5");
-      await expect(chip.locator(".rank-chip-gem")).toHaveCount(1);
+      await expect(chip.locator(".rank-badge")).toHaveCount(0);
       await snap(page, info, "rank-chip-placing-667x375");
     } finally {
       await context.close();
@@ -578,7 +647,7 @@ for (const size of SIZES)
       await player(page);
       const errors = await openLobby(page);
       if (size.island) await setInsets(page, ISLAND);
-      await page.click('.lobby-rail [data-lobby-action="ranks"]');
+      await openPvpRanks(page);
       const panel = page.locator(".ranks-panel");
       await expect(panel).toBeVisible();
       await panel.locator('[data-ui-scope="season"]').click();

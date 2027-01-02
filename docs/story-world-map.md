@@ -86,13 +86,14 @@ Notebook can be asked for.
   player is back where they were with a word about it, and can press again.
 - **What shows now asks first** (`askedFirst`, `scenery/pictures.ts`): the
   page's pictures and the comic's go before what the Lobby fetches ahead, and
-  the Plaza's paintings, the coming courts and songs stand back while the story
-  is in front (`storyOutOfTheWay`). On a cold 1.6 Mbps line, the card pressed
+  that whole line and the coming songs stand back while the story is in front. On a cold 1.6 Mbps line, the card pressed
   as soon as the Lobby shows, the comic's first page came after 84 s; now 35 s.
 - **From the Lobby** (`story/story-ahead.ts`): once the story is open to this
   player, or one level away, and the hub has been up for 4 s, the clouds, the world and the
-  trail Continue leads to are downloaded, one picture at a time and last in
-  the browser's queue. While the film waits for them and for its own pictures, the Plaza's leave the line to it if the Plaza is still locked (`filmOutOfTheWay`, `story-in-front.ts`); what the player can open, a duel or the raids, never does. They pause while the player has another screen open. Never during a match, nor when the browser asks to
+  trail Continue leads to are downloaded, in the line of all that is fetched
+  ahead (`art/ahead-line.ts`: behind the raids, before the Plaza and the
+  courts). Where the film waits for them, they join it at once, its own places
+  and waters with them. Never during a match, nor when the browser asks to
   save data. They are not decoded until their page is wanted.
 - **From the map** (`downloadChapters`, `map-ahead.ts`): once it shows, every
   open chapter's prizes (small pictures, all at once), then its trail, the

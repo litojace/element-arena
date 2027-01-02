@@ -95,6 +95,14 @@ export const HANGING_UNDER: Motion = {
     return swung + (-REACH - swung) * guarded(-pose.raise);
   },
 };
+/** How far an arm that holds something swings out from the front, and in: there
+ *  the body it hangs beside would cover its paw. */
+const HOLDS = { out: 0.16, in: 0.06 };
+/** That arm: a strike that draws the other in lifts this one out as far. */
+const holding = (out: number, casting: boolean) =>
+  out < 0 && !casting
+    ? softly(out, HOLDS.in)
+    : softly(Math.abs(out), HOLDS.out);
 /**
  * One arm hangs, on the viewer's left; the other holds something, and in
  * profile it is the one in front.
@@ -103,8 +111,13 @@ export const ONE_HANGS: Motion = {
   ...PAWS,
   armReach: FOLDED_REACH,
   raisedArms: ["down", "up"],
-  limbSwing: (turn, pose) =>
-    (pose.lateral || pose.up < 0 ? PAWS : HANGING).limbSwing!(turn, pose),
+  limbSwing(turn, pose) {
+    const { up, casting, lateral } = pose;
+    if (lateral) return PAWS.limbSwing!(turn, pose);
+    return up < 0
+      ? up * holding(up * turn, casting)
+      : HANGING.limbSwing!(turn, pose);
+  },
 };
 /** Paws under a head that sinks onto the chest in a cheer (LOW_FORWARD). */
 export const LOW_PAWS: Motion = {
