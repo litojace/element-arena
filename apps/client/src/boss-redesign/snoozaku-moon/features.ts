@@ -56,24 +56,52 @@ export function eyesIn(view: number): (Eye & { side: Side; wide: number })[] {
       }))
   );
 }
+/** How a shut eye is sewn: how deep its arc hangs, how thick its thread and
+ *  its lashes are, and where each lash starts and which way it runs. */
+interface Stitches {
+  deep: number;
+  thread: number;
+  lash: number;
+  lashes: [x: number, y: number, dx: number, dy: number][];
+}
+const FACING_US: Stitches = {
+  deep: 19,
+  thread: 5.6,
+  lash: 3.6,
+  lashes: [
+    [15, -1, 9, 4],
+    [8, 5, 6, 9],
+    [-2, 7.4, 0.5, 10],
+  ],
+};
+/** Turned away it is half as wide: a finer thread and lashes further apart, or
+ *  they run into one dark blot at the size players see. */
+const TURNED_AWAY: Stitches = {
+  deep: 13,
+  thread: 3.6,
+  lash: 2.3,
+  lashes: [
+    [14.5, -2.6, 11.5, 3.4],
+    [8, 1.8, 7, 8.5],
+  ],
+};
+/** An eye narrower than this is turned away. */
+const NARROW = 0.7;
 /** A shut eye with its lashes, sewn in thread. */
 function sewnEye(ctx: Ctx, eye: Eye & { wide: number }, color: string) {
-  const k = EYE.w / 20,
+  const sewn = eye.wide < NARROW ? TURNED_AWAY : FACING_US,
+    k = EYE.w / 20,
     across = k * (0.25 + 0.75 * eye.wide) * eye.out,
     on = (x: number, y: number): Pt => ({
       x: eye.at.x + x * across,
       y: eye.at.y + y * k,
     });
-  stroke(ctx, [on(-17, -5), on(0, 19), on(18, -6)], 5.6, color);
-  for (const [x, y, dx, dy] of [
-    [15, -1, 9, 4],
-    [8, 5, 6, 9],
-    [-2, 7.4, 0.5, 10],
-  ])
+  stroke(ctx, [on(-17, -5), on(0, sewn.deep), on(18, -6)], sewn.thread, color);
+  for (const [x, y, dx, dy] of sewn.lashes)
     stroke(
       ctx,
       [on(x, y), on(x + dx * 0.55, y + dy * 0.5), on(x + dx, y + dy)],
-      3.6,
+      sewn.lash,
       color,
       0.3,
     );
