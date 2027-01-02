@@ -12,6 +12,7 @@ import { WORLD_DENSITY, type RaidWorldId } from "../world-art";
 /** The arenas that have them: the game and their models read it here. */
 export const CRISP_RAIDS: ReadonlySet<RaidWorldId> = new Set([
   "lagoon",
+  "conductor-ring",
   "lantern-yard",
 ]);
 

@@ -18,6 +18,7 @@ import {
 } from "./modeled-pieces";
 import { modeledPictures } from "./modeled-pictures";
 import { RAID_COLISEUM } from "./raid-coliseum";
+import { RAID_CONDUCTOR_RING } from "./raid-conductor-ring";
 import { RAID_LAGOON } from "./raid-lagoon";
 import { RAID_LANTERN_YARD } from "./raid-lantern-yard";
 import { RAID_SUN_ATRIUM } from "./raid-sun-atrium";
@@ -27,6 +28,7 @@ type Ctx = CanvasRenderingContext2D;
 /** The arenas modeled so far. `cover` is empty but for the Coliseum's pillars. */
 export const MODELED_ARENAS: Partial<Record<RaidWorldId, ModeledPieces>> = {
   "raid-coliseum": RAID_COLISEUM,
+  "conductor-ring": RAID_CONDUCTOR_RING,
   lagoon: RAID_LAGOON,
   "lantern-yard": RAID_LANTERN_YARD,
   "sun-atrium": RAID_SUN_ATRIUM,

@@ -37,12 +37,19 @@ const BOSS = process.env.BOSS ?? "grumblecrag",
 /** Everybody put where the view wants them; in a still view the boss starts no attack. */
 const place = (view: RaidView) => {
   const a = (window as any).__arena,
-    boss = a.players.find((p: any) => p.raidBoss),
+    [boss, second] = a.players.filter((p: any) => p.raidBoss),
     raiders = a.players.filter((p: any) => !p.raidBoss);
   view.raiders.forEach(([x, y], i) => {
     if (raiders[i]) Object.assign(raiders[i], { x, y, vx: 0, vy: 0 });
   });
   Object.assign(boss, { x: view.boss[0], y: view.boss[1], vx: 0, vy: 0 });
+  if (second && view.second)
+    Object.assign(second, {
+      x: view.second[0],
+      y: view.second[1],
+      vx: 0,
+      vy: 0,
+    });
   for (const i of view.broken ?? []) a.raid.pillars[i].broken = true;
   if (view.still) a.nextAttack = a.time + 1e6;
   if (view.chapter) {

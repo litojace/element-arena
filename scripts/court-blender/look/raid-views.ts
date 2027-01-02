@@ -4,6 +4,8 @@ export interface RaidView {
   raiders: readonly (readonly [number, number])[];
   /** Where the boss stands. */
   boss: readonly [number, number];
+  /** Where a pair's second boss stands; left out, where the raid puts it. */
+  second?: readonly [number, number];
   /** Ticks played before the picture (30 a second). */
   ticks: number;
   /** Cover the boss has broken already. */
@@ -149,6 +151,35 @@ export const RAID_VIEWS: Record<string, RaidView> = {
         ],
         boss: [620, 560],
         ticks: 20,
+        still: true,
+        attack,
+      },
+    ]),
+  ),
+  // The Storm Twins' attacks, each as its warning runs or while it is live.
+  ...Object.fromEntries(
+    (
+      [
+        ["twins-calm", 40],
+        ["twin-rush", 24, "twin-rush"],
+        ["chain-lightning", 24, "chain-lightning"],
+        ["thunderclap", 22, "thunderclap"],
+        ["link-beam-warned", 22, "link-beam"],
+        ["link-beam-live", 60, "link-beam"],
+        ["static-field-warned", 22, "static-field"],
+        ["static-field-live", 80, "static-field"],
+        ["polarity", 40, "polarity"],
+      ] as const
+    ).map(([name, ticks, attack]) => [
+      name,
+      {
+        raiders: [
+          [740, 620],
+          [900, 690],
+        ],
+        boss: [640, 440],
+        second: [1010, 450],
+        ticks,
         still: true,
         attack,
       },
