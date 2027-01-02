@@ -7,11 +7,11 @@
  */
 import { FRAME, HORIZON } from "../vale-frame";
 import { bloom, css, ink, mix, trace, type Ctx, type RGB } from "./brush";
-import { form, plate, slab, stormShade } from "./coilworks-form";
-import { copperBarrier, hazardBand, standingCoil } from "./coilworks-machines";
+import { plate, slab, stormShade } from "./coilworks-form";
+import { hazardBand } from "./coilworks-machines";
 import { COIL } from "./coilworks-palette";
 
-const { w: W, h: H } = FRAME;
+const { h: H } = FRAME;
 const HY = H * HORIZON;
 type Pt = [number, number];
 
@@ -52,83 +52,6 @@ export const pointOf =
   };
 
 const STEEL_DARK = mix(COIL.steelDeep, COIL.night, 0.25);
-
-/** The terraces' plated faces, their seams, their lamps still out. */
-function terraces(c: Ctx, view: StairView) {
-  const at = pointOf(view);
-  for (const { at: step, from, to } of [...TERRACES].reverse()) {
-    const into = step * STEP.going;
-    const [, y0] = at(0, to, into),
-      [, y1] = at(0, from, into);
-    slab(
-      c,
-      -10,
-      y0,
-      W + 20,
-      y1 - y0 + 40,
-      mix(COIL.steelDeep, COIL.steel, 0.3),
-      {
-        line: 2,
-        grain: 0.7,
-        brushed: "upright",
-        foot: 0.5,
-        round: 0.35,
-        pattern: (p) => {
-          for (let m = -30; m <= 30; m += 1.7) {
-            const [px] = at(m, 0, into);
-            p.beginPath();
-            p.moveTo(px, y0);
-            p.lineTo(px, y1);
-            ink(p, 2.2, 0.55);
-            for (let up = to - 0.2; up > from; up -= 0.34) {
-              const [bx, by] = at(m + 0.12, up, into);
-              p.beginPath();
-              p.arc(bx, by, 2.5, 0, Math.PI * 2);
-              p.fillStyle = css(COIL.steelLit, 0.5);
-              p.fill();
-            }
-          }
-        },
-      },
-    );
-    const lip = y1 - y0;
-    slab(c, -10, y0 - 5, W + 20, 15, COIL.steelLit, {
-      line: 2.2,
-      brushed: "along",
-      foot: 0.4,
-      round: 0.6,
-    });
-    for (let m = -25.5; m <= 26; m += 5.1) {
-      if (Math.abs(m) < STEP.half + 3) continue;
-      const [lx] = at(m, 0, into);
-      caged(c, lx, y0 + lip * 0.34, 9);
-    }
-  }
-}
-
-/** A wall lamp in its cage, out. */
-function caged(c: Ctx, x: number, y: number, r: number) {
-  slab(c, x - r * 1.3, y - r * 2, r * 2.6, r * 1.2, COIL.iron, {
-    line: 1.8,
-    r: 3,
-  });
-  form(
-    c,
-    (p) => {
-      p.beginPath();
-      p.arc(x, y, r, 0, Math.PI * 2);
-    },
-    { x: x - r, y: y - r, w: r * 2, h: r * 2 },
-    COIL.glassDark,
-    { line: 1.8, grain: 0 },
-  );
-  for (const d of [-0.45, 0.45]) {
-    c.beginPath();
-    c.moveTo(x + r * d, y - r);
-    c.lineTo(x + r * d, y + r);
-    ink(c, 1.6, 0.8);
-  }
-}
 
 /** Step `i`: its riser, and the tread behind it if the eye is over it. */
 function step(c: Ctx, view: StairView, i: number) {
@@ -275,24 +198,6 @@ export function postLamp(
   c.fill();
   ink(c, 1.9);
 }
-
-/** What stands behind the stair: coils over the barrier, the terraces. */
-export function ringWall(c: Ctx, view: StairView, coils: number) {
-  const at = pointOf(view);
-  const depth = STEPS * STEP.going;
-  const [, deck] = at(0, TOP, depth);
-  for (const [m, seed] of [
-    [-9.5, 4],
-    [9.5, 9],
-  ] as const)
-    standingCoil(c, at(m, 0, depth)[0], deck - 34, coils, seed);
-  copperBarrier(c, -20, deck + 4, W + 40, 62, 23);
-  terraces(c, view);
-}
-
-/** Where the lowest terrace meets the ground beside the stair. */
-export const wallFoot = (view: StairView) =>
-  pointOf(view)(0, 0, TERRACES[0].at * STEP.going)[1];
 
 /** The stair, its lights still out, and its shade on the ground beside it. */
 export function darkStair(c: Ctx, view: StairView) {

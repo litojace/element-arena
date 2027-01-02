@@ -22,9 +22,11 @@ SOFT_SIZE = (1440, 360)
 CLEAR, LIT_CLEAR = 90, 60
 
 
-def soften(im, units):
-    """Blurred with its see-through part, so that no dark rim comes in."""
-    small = im.convert("RGBa").resize(SOFT_SIZE, Image.LANCZOS)
+def soften(im, units, box=None):
+    """Blurred with its see-through part, so that no dark rim comes in; `box`:
+    the part of the frame it is cut to, if not the whole."""
+    size = tuple(round(side * SOFT_SIZE[0] / 3600) for side in box[2:]) if box else SOFT_SIZE
+    small = im.convert("RGBa").resize(size, Image.LANCZOS)
     return small.filter(ImageFilter.GaussianBlur(units * SOFT_SIZE[0] / 3600)).convert("RGBA")
 
 
@@ -108,6 +110,16 @@ def faded_out(im, box, over=70):
     return out
 
 
+def burning(im, colours, denser):
+    """A light in other colors, by how dense it is: `colours` and `denser` (what
+    its density is taken times) at stops from 0 to 255, straight between them."""
+    a = np.asarray(im.getchannel("A"), float)
+    stops, tones = zip(*colours)
+    out = [np.interp(a, stops, [int(tone[i:i + 2], 16) for tone in tones]) for i in (1, 3, 5)]
+    thick = np.clip(a * np.interp(a, *zip(*denser)), 0, 255)
+    return Image.fromarray(np.stack([*out, thick], -1).round().astype(np.uint8))
+
+
 def stale(work, camera, parts):
     """The parts painted before their place's latest render of that layer
     (`dry-lip` is painted from `dry`'s)."""
@@ -139,6 +151,9 @@ def main():
     o = a.parse_args()
     os.makedirs(o.out, exist_ok=True)
     place = importlib.import_module(o.place + ".pictures")
+    for name, (source, _) in getattr(place, "SOFT", {}).items():
+        if source not in place.PICTURES:
+            raise SystemExit(f"{o.place}: {name} is blurred from {source}, which is no picture of its own: name one of PICTURES")
     made = {}
     for name, (layer, size, quality) in place.PICTURES.items():
         paths = [os.path.join(o.work, f"{o.camera}-{part}.png") for part in layer.split("+")]
@@ -160,6 +175,9 @@ def main():
         if abs(im.width / im.height * size[1] / size[0] - 1) > 0.03:
             raise SystemExit(f"{name}: its render is {im.width} x {im.height}, which {size[0]} x {size[1]} would squeeze: give it a CUT, or render its --window")
         made[name] = (im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA") if im.size != size else im), quality
+    for name, glow in getattr(place, "BURNING", {}).items():
+        if name in made:
+            made[name] = burning(made[name][0], *glow), made[name][1]
     for name, (inner, outer) in getattr(place, "ROUND", {}).items():
         if name in made:
             made[name] = rounded(made[name][0], inner, outer), made[name][1]
@@ -177,7 +195,7 @@ def main():
             made[name] = Image.alpha_composite(under(made[name][0].size), made[name][0]), made[name][1]
     for name, (source, units) in getattr(place, "SOFT", {}).items():
         if source in made:
-            made[name] = soften(made[source][0], units), 80
+            made[name] = soften(made[source][0], units, getattr(place, "CUT", {}).get(source)), 80
     for name, (im, quality) in made.items():
         file = os.path.join(o.out, name + ".webp")
         im = im.convert("RGB") if name in getattr(place, "OPAQUE", ()) else im
