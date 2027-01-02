@@ -10,7 +10,27 @@ export const goesOn = (from: number, to: number, waited: number) =>
 
 /** Where the bar ends before the curtain lifts. */
 const LAST = 0.97;
-/** The first battle opens: `from` is where the bar was, `arena` how far its
- *  arena is, 0 to 1. */
-export const firstBattleBar = (arena: number, waited: number, from = 0.5) =>
-  goesOn(from + (LAST - from) * arena, LAST, waited);
+/** How far the pieces alone take it: the rest it goes on by itself, so the
+ *  last second before the curtain lifts moves as well. */
+const PIECES = 0.8;
+/** It takes this long to make up most of a piece (ms), not a dash and a stop. */
+const CATCH_UP_MS = 1_200;
+/** Where a first battle's loading begins, and its pace there. */
+const START = 0.5;
+const PACE = 1 / ((LAST - START) * PACE_MS);
+
+/** The bar `ms` after it was at `value`. `from`: where it was as the first
+ *  battle began to open; `arena`: how far its arena is, 0 to 1. */
+export function firstBattleBar(
+  value: number,
+  ms: number,
+  arena: number,
+  from = START,
+) {
+  const left = LAST - value;
+  if (left <= 0) return value;
+  const byItself = LAST - left / (1 + left * PACE * ms),
+    piece = from + (PIECES - from) * arena,
+    toPiece = value + (piece - value) * (1 - Math.exp(-ms / CATCH_UP_MS));
+  return Math.max(byItself, toPiece);
+}

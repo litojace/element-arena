@@ -213,8 +213,9 @@ export function startStartupCurtain(
   let settling: StartupStage | undefined;
   let readySince: number | undefined;
   let profileSince: number | undefined;
-  /** Since when the first battle opens, and where the bar was then. */
-  let firstBattle: { since: number; from: number } | undefined;
+  /** Where the bar was as the first battle began to open, and when it was
+   *  last moved on. */
+  let firstBattle: { from: number; at: number } | undefined;
   /** When the scene was first complete (LOBBY_WAIT_MS counts from it). */
   let settledAt: number | undefined;
   /** Everything is in: lift the curtain. */
@@ -233,10 +234,13 @@ export function startStartupCurtain(
   };
   /** The first battle is this far: the bar goes on, and keeps going. */
   const firstBattleStep = (arena: number) => {
-    firstBattle ??= { since: performance.now(), from: curtainProgress() };
-    const waited = performance.now() - firstBattle.since,
-      at = firstBattleBar(arena, waited, firstBattle.from);
-    curtainStep(at, t("front.curtain.fighter"), true);
+    const now = performance.now(),
+      value = curtainProgress();
+    firstBattle ??= { from: value, at: now };
+    const ms = now - firstBattle.at,
+      next = firstBattleBar(value, ms, arena, firstBattle.from);
+    firstBattle.at = now;
+    curtainStep(next, t("front.curtain.fighter"), true);
   };
   const tick = () => {
     if (!curtainHeld()) return clearInterval(poll);
