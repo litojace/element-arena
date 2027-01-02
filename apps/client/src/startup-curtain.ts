@@ -8,7 +8,11 @@ import {
   setCurtainArt,
   setCurtainRunner,
 } from "./server-connection";
-import { artForThisStart, prepareNextArt } from "./loading-art";
+import {
+  artForThisStart,
+  prepareNextArt,
+  type LoadingArt,
+} from "./loading-art";
 import { fetchSkillTiles } from "./skill-tiles";
 import { lowGraphics } from "./graphics-quality";
 import { lastHomeFighter } from "./home-screen";
@@ -130,6 +134,12 @@ const PROFILE_TO = 0.7;
 
 /** The startup curtain has been started (later ones are covers again). */
 let startedOnce = false;
+/**
+ * This start's painting, if it has one: read as the page starts and kept for
+ * every later cover. By then the key holds the next start's (a new player
+ * went in from the dawn sky under a painting: 2 Jan 2027).
+ */
+let painting: LoadingArt | undefined;
 
 const sleep = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -191,6 +201,7 @@ export function startStartupCurtain(
   // Not before the startup one (the first screens are drawn before it is
   // started), and never twice at once.
   if (again && (!startedOnce || curtainHeld())) return;
+  if (!startedOnce) painting = artForThisStart();
   startedOnce = true;
   holdStartupCurtain(undefined, again);
   // The painting the last start chose and downloaded (none on a first start:
@@ -200,8 +211,7 @@ export function startStartupCurtain(
   // owner: they and the status line covered the painting).
   // (Since 22 Nov a launch lifts it onto the title screen, title-screen.ts,
   // whose Start is the one tap; the curtain itself still never waits.)
-  const art = artForThisStart();
-  setCurtainArt(art ?? null);
+  setCurtainArt(painting ?? null);
   // The runner on the bar: the fighter this device showed last, in the skin
   // it last wore here until the profile says what it wears now.
   const lastWorn = lastWornSkins();
@@ -229,13 +239,14 @@ export function startStartupCurtain(
     tintPage(now ? "sky" : "game");
     releaseStartupCurtain(now);
     // The game is up: fetch the skill tiles, a few at a time as it idles, and
-    // in a quiet moment choose the next start's painting, so it is here before
-    // that curtain needs it. (Never during a match: a new player's first one
-    // follows this curtain.)
+    // in a quiet moment choose the next start's painting, once, so it is here
+    // before that curtain needs it. (Never during a match: a new player's
+    // first one follows this curtain.)
     setTimeout(fetchSkillTiles, TILES_AFTER_MS);
+    if (again) return;
     setTimeout(async () => {
       await betweenMatches();
-      prepareNextArt(art?.id);
+      prepareNextArt(painting?.id);
     }, NEXT_ART_AFTER_MS);
   };
   /** The first battle is this far: the bar goes on, and keeps going. */

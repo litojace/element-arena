@@ -159,9 +159,11 @@ for (const healthMs of [0, 2500])
     ).toBe(false);
   });
 
-test("a new player sees the dawn from the sign-in to their training match", async ({
+test("a new player sees the dawn from the sign-in to their training match, however long they stay at the door", async ({
   page,
 }) => {
+  // (Two starts and the way into a match.)
+  test.setTimeout(180_000);
   await page.setViewportSize({ width: 844, height: 390 });
   await newAccount(page);
   await page.addInitScript(() => {
@@ -188,6 +190,11 @@ test("a new player sees the dawn from the sign-in to their training match", asyn
   const { enter } = await toTheGuestDoor(page);
   const curtain = page.locator("#server-startup");
   await expect(curtain).toHaveCount(0);
+  // Until the next start's painting is chosen: it is not for this one.
+  const nextArt = () =>
+    page.evaluate(() => localStorage.getItem("ea-next-art"));
+  await expect.poll(nextArt).not.toBeNull();
+  const next = await nextArt();
   await page.evaluate(() => ((window as any).__covers = []));
   await enter(async () => !!(await lesson(page)));
   await expect(curtain).toHaveCount(0, { timeout: 30_000 });
@@ -199,6 +206,14 @@ test("a new player sees the dawn from the sign-in to their training match", asyn
   const coming = covers.filter((c: any) => c.entering && c.opacity < 0.99);
   expect(coming.filter((c: any) => c.name > 0.02)).toEqual([]);
   expect(covers.some((c: any) => c.entering && c.name === 1)).toBe(true);
+  // The next start wears it.
+  expect(await nextArt()).toBe(next);
+  await page.reload();
+  await expect(curtain).toHaveClass(/has-art/);
+  await expect(curtain.locator(".server-startup-painting")).toHaveAttribute(
+    "src",
+    new RegExp(`startup-art-${next}`),
+  );
 });
 
 test("the boot page shows its English line only when loading is slow", async ({

@@ -153,7 +153,9 @@ after another and the saved fighter and avatar were not waited for at all.
    the line readable on any painting. Every painting has the same chance,
    never twice in a row. The next start's painting is chosen and downloaded
    once the game is up (`ea-next-art`), so it is on the device before that
-   curtain needs it; a first start shows the dawn sky. The painting
+   curtain needs it; a first start shows the dawn sky. Every curtain of one
+   start wears the same: the next start's painting never shows in this one,
+   however long a new player stays at the front door. The painting
    fades in once decoded; a missing one leaves ink behind the same layout.
    index.html's boot screen reads the same key and takes the same layout,
    so nothing moves at the hand-over either.
