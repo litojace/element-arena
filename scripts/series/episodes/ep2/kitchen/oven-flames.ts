@@ -5,7 +5,6 @@
 import type { Fire, Flame } from "../../../props/fire/flames";
 import { BENCH, OVEN } from "../kitchen-map";
 import type { Lens } from "./lens";
-import { coals } from "./oven-coals";
 import { PILE } from "./oven-logs";
 import { CM, facingDoor, facingUs, painted, type Surface } from "./surfaces";
 
@@ -38,11 +37,11 @@ export const FLAMES = {
         { at: 0.3, wide: 0.38, tall: 0.8 },
         { at: 0.56, wide: 0.4, tall: 0.76 },
         { at: 0.8, wide: 0.36, tall: 0.7 },
-        { at: 0.97, wide: 0.27, tall: 0.5 },
+        { at: 0.92, wide: 0.24, tall: 0.5 },
       ],
     },
     side: {
-      ...{ span: [face - 0.5, face], deep: mouth.back + 0.1 },
+      ...{ span: [face - 0.5, face], deep: mouth.back + 0.16 },
       flames: [
         { at: 0.3, wide: 0.22, tall: 0.94 },
         { at: 0.52, wide: 0.18, tall: 0.8 },
@@ -59,10 +58,10 @@ export const FLAMES = {
       // (Past the pile on both sides, or its outer flames are cut upright.)
       ...{ span: [PILE.back - 0.12, PILE.front + 0.12], deep: face - 0.45 },
       flames: [
-        { at: 0.2, wide: 0.16, tall: 0.4 },
-        { at: 0.37, wide: 0.24, tall: 0.62 },
-        { at: 0.57, wide: 0.22, tall: 0.5 },
-        { at: 0.77, wide: 0.18, tall: 0.56 },
+        { at: 0.31, wide: 0.16, tall: 0.4 },
+        { at: 0.42, wide: 0.24, tall: 0.62 },
+        { at: 0.56, wide: 0.22, tall: 0.5 },
+        { at: 0.68, wide: 0.18, tall: 0.56 },
       ],
     },
     side: {
@@ -98,21 +97,13 @@ export const FLAMES = {
 /** So high is the picture they are painted on: none is cut at its tip. */
 const HIGH = 1.1;
 
-const HEAP_HIGH = 0.085;
-const heaps = new Map<number, Surface["art"]>();
-/** (Painted once for each width.) */
-function heap(wide: number) {
-  const art = heaps.get(wide) ?? coals(wide, HEAP_HIGH);
-  heaps.set(wide, art);
-  return art;
-}
 /** A row of them, square to the lens. */
 export function flamesIn(
   { molten }: Fire,
   lens: Lens,
   t: number,
   row: keyof typeof FLAMES,
-): Surface[] {
+): Surface {
   const wall = lens.looks === "wall",
     { foot, seed, front, side }: Standing = FLAMES[row],
     { span, deep, flames } = wall ? side : front,
@@ -121,7 +112,7 @@ export function flamesIn(
     wall
       ? facingUs(span, deep, [foot, foot + high])
       : facingDoor(deep, span, [foot, foot + high]);
-  const fire: Surface = {
+  return {
     moves: true,
     art: painted(wide, HIGH * CM, DENSE, (c) =>
       molten.together(
@@ -135,8 +126,4 @@ export function flamesIn(
     ),
     corners: square(HIGH),
   };
-  // (Those behind the pile are the widest row: a heap of coals feeds it.)
-  return row === "behind"
-    ? [fire, { art: heap(span[1] - span[0]), corners: square(HEAP_HIGH) }]
-    : [fire];
 }

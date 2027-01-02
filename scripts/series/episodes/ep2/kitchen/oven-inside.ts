@@ -8,8 +8,10 @@ import { clamp } from "../../../engine/time";
 import { OVEN, BENCH } from "../kitchen-map";
 import { lands, type Lens, type Place } from "./lens";
 import type { Pen } from "./materials";
+import { createCoals } from "./oven-coals";
 import { flamesIn } from "./oven-flames";
-import { createLogs } from "./oven-logs";
+import { createLogs, PILE } from "./oven-logs";
+import { rng } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import {
   CM,
   facingDoor,
@@ -86,20 +88,50 @@ const bricks = (high: number, odd: boolean, up: number) =>
     c.fillRect(0, 0, w, high);
     layBricks(c, w, high, odd);
   });
+/** The floor: it glows round the pile, and a few crumbs of fire have rolled
+ *  off it, fewer and duller the further. */
 const embers = () =>
   painted(DEEP * CM, WIDE * CM, DENSE, (c) => {
     const w = DEEP * CM,
       h = WIDE * CM,
-      bed = c.createLinearGradient(w, 0, 0, 0);
-    bed.addColorStop(0, "#7a2213");
-    bed.addColorStop(0.2, "#e2622a");
-    bed.addColorStop(1, "#ffc45c");
+      next = rng(5),
+      pile = {
+        x: w * 0.42,
+        y: ((PILE.back + PILE.front) / 2 - mouth.back) * CM,
+        far: ((PILE.front - PILE.back) / 2) * CM,
+      },
+      bed = c.createRadialGradient(pile.x, pile.y, 8, pile.x, pile.y, w * 0.66);
+    bed.addColorStop(0, "#f08a34");
+    bed.addColorStop(0.45, "#c9501f");
+    bed.addColorStop(1, "#6a1c12");
     c.fillStyle = bed;
     c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 90; i++) {
-      c.fillStyle = i % 3 ? "rgba(70,16,10,.55)" : "rgba(255,226,130,.75)";
+    for (let i = 0; i < 26; i++) {
+      c.fillStyle = "rgba(58,14,10,.22)";
       c.beginPath();
-      c.ellipse((i * 37.7) % w, (i * 23.3) % h, 3.4, 2.2, i, 0, 7);
+      c.ellipse(
+        w * next(),
+        h * next(),
+        4 + 7 * next(),
+        2 + 3 * next(),
+        3 * next(),
+        0,
+        7,
+      );
+      c.fill();
+    }
+    for (let i = 0; i < 26; i++) {
+      const out = next() ** 1.8,
+        near = i % 2 ? 1 : -1,
+        x = w * (0.35 + 0.62 * next()),
+        y = pile.y + near * (pile.far + 2 + 26 * out),
+        size = 0.5 + 0.9 * (1 - out) * next();
+      c.fillStyle = `rgba(255,${176 - 60 * out},${84 - 50 * out},${0.9 - 0.6 * out})`;
+      c.beginPath();
+      for (let k = 0; k < 5; k++) {
+        const r = size * (0.6 + 0.7 * next());
+        c.lineTo(x + r * Math.cos(k * 1.26), y + r * Math.sin(k * 1.26));
+      }
       c.fill();
     }
   });
@@ -124,7 +156,8 @@ const OPENING = facingDoor(face, [mouth.back, mouth.front], [FLOOR, TOP]);
 
 export function createOvenInside(fire: Fire) {
   const art = { embers: embers(), wall: farWall() },
-    logs = createLogs();
+    logs = createLogs(),
+    coals = createCoals();
   const round = roundOfMouth(),
     lining = round.slice(1).map((end, i) => {
       const a = round[i],
@@ -170,17 +203,24 @@ export function createOvenInside(fire: Fire) {
       })),
     {
       art: art.embers,
-      corners: lying([BACK, face], [mouth.back, mouth.front], FLOOR + 0.004),
+      // (Up to the vault's own sides: the room shone in between them.)
+      corners: lying(
+        [BACK, face],
+        [mouth.back - PAST, mouth.front + PAST],
+        FLOOR + 0.004,
+      ),
     },
   ];
   /** The furthest first; `own` is how much it shines. */
   return (lens: Lens, t: number, own: number): Surface[] =>
     [
       ...vault(lens),
-      ...flamesIn(fire, lens, t, "behind"),
+      flamesIn(fire, lens, t, "behind"),
+      ...coals(lens, "beyond"),
       ...logs.lower(lens),
-      ...flamesIn(fire, lens, t, "between"),
+      ...coals(lens, "before"),
+      flamesIn(fire, lens, t, "between"),
       ...logs.upper(lens),
-      ...flamesIn(fire, lens, t, "before"),
+      flamesIn(fire, lens, t, "before"),
     ].map((it) => ({ ...it, own, through: OPENING }));
 }

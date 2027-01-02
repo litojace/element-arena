@@ -2,6 +2,7 @@
  *  oven (shot 37: its bricks stood in the room to the left of it). */
 import { describe, expect, it } from "vitest";
 import { BENCH, OVEN } from "../../scripts/series/episodes/ep2/kitchen-map";
+import { COALS } from "../../scripts/series/episodes/ep2/kitchen/oven-coals";
 import {
   type Log,
   LOWER,
@@ -72,5 +73,24 @@ describe("the logs in the oven", () => {
       expect(to.y - thick).toBeGreaterThan(mouth.back);
       expect(to.y + thick).toBeLessThan(mouth.front);
     }
+  });
+});
+
+describe("the coals in the oven", () => {
+  it("lie on its floor behind the mouth, none by the back wall", () => {
+    for (const { x, y } of COALS) {
+      expect(x).toBeLessThan(face);
+      expect(x).toBeGreaterThan(face - 0.8);
+      expect(y).toBeGreaterThan(mouth.back);
+      expect(y).toBeLessThan(mouth.front);
+    }
+  });
+  it("are of many sizes and in no row", () => {
+    const sizes = COALS.map(({ size }) => size);
+    expect(Math.max(...sizes) / Math.min(...sizes)).toBeGreaterThan(2.5);
+    for (const key of ["x", "y"] as const)
+      expect(
+        new Set(COALS.map((it) => it[key].toFixed(3))).size,
+      ).toBeGreaterThan(COALS.length * 0.8);
   });
 });
