@@ -26,6 +26,8 @@ export function lie(pose: Pose, stage: Stage) {
   pose.tail -= deg(24);
 }
 
+/** How much higher its head is on its knees, seen from in front. */
+const ON_ITS_KNEES = 9;
 /** Its chin on the ground before it, its neck drawn out by `long`. */
 export function chinDown(pose: Pose, view: View, long: number) {
   pose.neck.turn += deg(84);
@@ -33,6 +35,9 @@ export function chinDown(pose: Pose, view: View, long: number) {
   bow(pose, view, deg(2));
   // From the side, down till its chin rests: more with its neck stretched.
   if (view === "left") pose.head.dy += 0.8 + 5.2 * long;
+  // From in front its chin is on its knees, which show under it: flat on the
+  // ground its head hid all the rest, and looked like a head with no body.
+  if (view === "down") pose.head.dy -= ON_ITS_KNEES;
 }
 
 /** Its head bowed by `angle`: its nose down from the side, from in front and

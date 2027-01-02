@@ -304,7 +304,14 @@ export function placeFawn(
   );
   // The ruff lies a little up the neck, more so beyond a body it bows before.
   const headDown = pose.neck.turn >= HEAD_DOWN;
-  const ruffUp = side ? 0.06 : view === "up" && headDown ? 0.5 : 0;
+  // From the side it lies lower on a bowed neck, round its root, and tips
+  // less than the neck does: upright, it stood over the back like a stalk.
+  const low = side ? lowOnNeck(ruffRot) : 0;
+  const ruffUp = side
+    ? 0.06 + RUFF_LOW.along * low
+    : view === "up" && headDown
+      ? 0.5
+      : 0;
   const forelegs = order.filter((p) => p.startsWith("legFore"));
   for (const part of order) {
     switch (jointOf(part)) {
@@ -359,8 +366,10 @@ export function placeFawn(
         put(
           part,
           own.head,
-          between(headAt, neckFrom, ruffUp),
-          side ? ruffRot * 0.85 + headRot * 0.15 : headRot * 0.5,
+          add(between(headAt, neckFrom, ruffUp), [0, RUFF_LOW.down * low]),
+          side
+            ? ruffRot * (0.85 - RUFF_LOW.upright * low) + headRot * 0.15
+            : headRot * 0.5,
         );
         break;
       case "tail":
@@ -412,6 +421,16 @@ export function placeFawn(
 const SLIMS = 0.24;
 const slimmed = (turned: number) =>
   1 - SLIMS * smooth(clamp01((Math.abs(turned) - 0.5) / 0.8));
+/** Its ruff on a neck bowed before its chest, seen from the side: this much
+ *  further along to the neck's root, this much lower (art units), and its turn
+ *  this much less of the neck's. */
+const RUFF_LOW = { along: 0.07, down: 1.4, upright: 0.3 };
+/** How far a neck `turned` has let its ruff down (0–1): whole for a bow, none
+ *  lying down, where the neck lies along the ground and its ruff beside it. */
+const lowOnNeck = (turned: number) => {
+  const by = Math.abs(turned) / RAD;
+  return smooth(clamp01((by - 15) / 30)) * smooth(clamp01((80 - by) / 25));
+};
 /** Its neck turned this far forward, its head is down before its body. */
 const HEAD_DOWN = 50 * RAD;
 /** From behind, a ruff round a neck that is down before it is beyond the body. */

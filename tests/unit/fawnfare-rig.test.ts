@@ -320,6 +320,20 @@ describe("Fawnfare's poses", () => {
     expect(neck.sx).toBeLessThan(0.8);
   });
 
+  it("lays its ruff round a bowed neck, never upright over its back", () => {
+    for (const stage of STAGES_DRAWN)
+      for (const [move, t] of [
+        ["bump", 1],
+        ["headbutt", 0.42],
+        ["sniff", 0.3],
+      ] as const) {
+        const ruff = at(stage, "left", move, t).find((p) => p.part === "coat")!;
+        const slant = (-ruff.rot * 180) / Math.PI;
+        expect(slant, `${stage} ${move}`).toBeGreaterThan(8);
+        expect(slant, `${stage} ${move}`).toBeLessThan(36);
+      }
+  });
+
   it("lays its chin on the ground, hiding and asleep, its shadow under it", () => {
     // Its chin hung in the air, the head outside the shadow.
     for (const stage of STAGES_DRAWN)
@@ -341,11 +355,19 @@ describe("Fawnfare's poses", () => {
           const { pieces, shadow } = placeFawn(stage, view, pose);
           const head = pieces.find((p) => p.part === "head")!;
           const on = (p: [number, number]) => seenAt(head, p);
-          if (view !== "up")
-            // Within a line's width or two of the ground its hooves stand on.
-            expect(Math.abs(on(joints(stage, view).chin).y), said).toBeLessThan(
-              4,
-            );
+          const chinUp = -on(joints(stage, view).chin).y;
+          // Within a line's width or two of the ground its hooves stand on.
+          if (view === "left") expect(Math.abs(chinUp), said).toBeLessThan(4);
+          // From in front on its knees, which show under it: flat on the ground
+          // its head hid all the rest, a head with no body.
+          if (view === "down") {
+            expect(chinUp, said).toBeGreaterThan(8);
+            expect(chinUp, said).toBeLessThan(14);
+            expect(
+              pieces.filter((p) => p.part.endsWith("-knee")),
+              said,
+            ).toHaveLength(2);
+          }
           const chin = on(joints(stage, view).chin).x;
           expect(shadow.left, said).toBeLessThan(chin);
           expect(shadow.right, said).toBeGreaterThan(chin);

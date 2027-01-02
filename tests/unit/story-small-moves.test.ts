@@ -48,11 +48,19 @@ describe("the story's small moving things", () => {
 
   it("swings the loose leaf for as long as it falls", () => {
     const leaf = panelOf("c8.reveal", "baby").props!.find(
-      (p) => "picture" in p && p.picture === "roots-loose-leaf",
+      (p) => "picture" in p && p.picture === "roots-loose-leaf" && p.slide,
     )!;
     expect(leaf.slide?.drifts).toBe(true);
     expect(leaf.motion).toEqual({ kind: "flutter", at: leaf.slide!.at });
     expect(roundOf("flutter")).toBe(leaf.slide!.ms);
+  });
+
+  it("points what you hold at the ground where the fawn bows to you", () => {
+    // Held ahead, a spear came out behind its head, as if through it.
+    const you = panelOf("c8.bump", "note").actors!.find(
+      (a) => a.who === "you",
+    )!;
+    expect(you.armsLow).toBe(true);
   });
 
   it("throws the water up on the landing's own sound, over its puddle", () => {

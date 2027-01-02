@@ -464,6 +464,13 @@ export const FINALE_REVEAL: Comic = {
           shake: { at: 3700, strength: "light" },
           props: [
             {
+              // Over its knees, which it lies on.
+              picture: "roots-loose-leaf",
+              spot: { x: 52.4, bottom: 8.5, height: 13 },
+              tilt: 4,
+              front: true,
+            },
+            {
               picture: "roots-loose-leaf",
               spot: { x: 69, bottom: 30, height: 11 },
               tilt: -14,
@@ -485,7 +492,8 @@ export const FINALE_REVEAL: Comic = {
               mood: "hurt",
               facing: "down",
               noShadow: "behind a thing",
-              spot: { x: 50, bottom: 12, height: 46 },
+              // (Its ruff whole over the leaves, its knees under the one above.)
+              spot: { x: 50, bottom: 11, height: 51 },
               beats: [
                 // Pressing harder.
                 { at: 3900, pose: "blink" },
@@ -638,7 +646,8 @@ export const FINALE_REVEAL: Comic = {
               holds: [{ at: 800, pose: "hurt" }],
               moods: [{ at: 800, mood: "hurt" }],
               facing: "right",
-              spot: { x: 36, bottom: HALL_ROW.near, height: 32 },
+              // (Clear of the weed on the floor behind it.)
+              spot: { x: 43.5, bottom: HALL_ROW.near, height: 32 },
               beats: [{ at: 820, pose: "blink" }],
             },
             {
@@ -646,7 +655,7 @@ export const FINALE_REVEAL: Comic = {
               pose: "sit",
               meditates: true,
               facing: "left",
-              spot: { x: 59, bottom: HALL_ROW.near, height: 52 },
+              spot: { x: 65, bottom: HALL_ROW.near, height: 52 },
             },
           ],
           sounds: [
@@ -750,7 +759,8 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "right",
-              spot: { x: 36, bottom: HALL_ROW.near, height: 24.5 },
+              // (A weed grows out of the floor at 36: it stood on its buds.)
+              spot: { x: 39.5, bottom: HALL_ROW.near, height: 24.5 },
             },
             {
               who: "mystowl",

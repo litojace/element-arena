@@ -65,6 +65,8 @@ export const FINALE_BUMP: Comic = {
               facing: "right",
               lean: 8,
               leans: { at: TOUCH + 150, ms: 650 },
+              // (A spear held ahead came out behind its head.)
+              armsLow: true,
               spot: { x: 40, bottom: 15, height: 82 },
             },
             {
