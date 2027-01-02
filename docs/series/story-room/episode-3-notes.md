@@ -550,3 +550,18 @@ The steps, "Forty", the slip, the 0.7 s of nothing and the heave are right. The 
 **Must, only if 1:** the tail is cut upright in the middle of the door frame, 10.23 to 10.37.
 
 **Right:** Voltkit's turn with the box by degrees; Pyranda in the middle of the black that is seen; the bag behind the tail in 1.
+
+### Climb 2 again, and the whole moving draft (`6e83c7a` in the private repo)
+
+**Climb 2: yes,** no must left. Climb 1, only if chosen: at 10.40 the flame hangs alone over the door frame for one picture.
+
+**The last 1.1 s:** from 62, where "PART 4" stands about 3.5 s on a still picture (2.4 is still twice episode 2's). Not from 47b (the cat is back for only about 0.2 s) or 35 (the full dark lasts under half a second), and 26b stays.
+
+**The draft, 181.0 s.** Seen at 2 pictures a second, doubtful places closer; not heard, smoothness not judged. The story reads without sound. **Must:**
+
+1. 33 (92.2 to 94.2): Voltkit floats; the tail holds it visibly, or it stands.
+2. 50 to 51 (140.5): all change places in the cut, and the blanket is gone. Voltkit and Coilemur swap in 47, 49 and 50; 51 begins with the blanket sliding off. We missed this in the earlier cuts.
+3. 45 (118.8 to 120.8): the chestnut comes out of the coat and is held out before the cut.
+4. 10 (about 39.2 to 41): Voltkit's star is out in the surprised profile.
+
+**Could:** 47b: the cat shines 0.4 s before the cut.
