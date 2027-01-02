@@ -55,3 +55,12 @@ What `over-the-sill` would cost: 46 and 50 have nothing more to give (words or
 Coilemur's tail fill them to the end), and no place the owner called rushed
 pays. So whole shots go, not pieces of actions: 26b (0.9 s) and 18a (1.5 s),
 and 0.2 s of 47, where all sleep.
+
+With `by-the-tower` 1.1 s is left to pay. Three candidates, for after the whole
+draft has been watched:
+
+| What gives                    | Seconds | What the viewer loses                                               |
+| ----------------------------- | ------- | ------------------------------------------------------------------- |
+| 26b out, 47 shorter by 0.2    | 1.1     | The second reach for the handle; a breath of the sleepers           |
+| 62 shorter by 1.1             | 1.1     | Some of the time to count the arms under "Count again."             |
+| 47b shorter by 0.6, 35 by 0.5 | 1.1     | The moon passes and the city goes dark quicker; nobody is in either |
