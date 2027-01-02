@@ -170,9 +170,10 @@
   --won: 65%;
 }
 :root[data-ui="poster"] .tl-row[aria-pressed="false"] .title-tag::before {
-  /* The dark edge can't be seen on a row as dark: only the letters' depth is
-     drawn, a title being some twenty copies of its words otherwise. */
-  text-shadow: 0 0.09em 0 var(--depth);
+  /* The edge and the depth are the same words again, painted under them: the
+     chosen row and the picture have them; on a row this dark they hardly show
+     and every row would be painted twice while the list scrolls. */
+  display: none;
 }
 /* Only the chosen title shines, in its row and in the picture: a band of light
    on every row is one more layer to paint while the list scrolls. */
