@@ -20,7 +20,7 @@ export const stepRef = (
   card: Pick<AchievementCard, "id">,
   step: Pick<AchievementStep, "at" | "key">,
 ) => `${card.id}:${step.key ?? step.at}`;
-export const milestoneRef = (m: Pick<AchievementMilestone, "medals">) =>
-  `${GIFT_CARDS.milestone}:${m.medals}`;
+export const milestoneRef = (m: Pick<AchievementMilestone, "medals" | "key">) =>
+  `${GIFT_CARDS.milestone}:${m.key ?? m.medals}`;
 export const sectionRef = (g: Pick<AchievementSectionGift, "section">) =>
   `${GIFT_CARDS.section}:${g.section}`;

@@ -9,6 +9,7 @@ import { WEEKEND_CUP } from "../weekend-cup.js";
 import type {
   AchievementCard,
   AchievementMilestone,
+  AchievementSectionGift,
   AchievementStep,
   TodaysGrant,
 } from "./types.js";
@@ -515,6 +516,9 @@ export const ACHIEVEMENT_MILESTONES: readonly AchievementMilestone[] = [
     needs: ["spire-climb", "boss-solo"],
   },
 ];
+
+/** Gifts for finishing every card of a section. */
+export const ACHIEVEMENT_SECTION_GIFTS: readonly AchievementSectionGift[] = [];
 
 /** Titles that are no achievement, and why: kept by whoever has them. */
 export const TITLES_NOT_COUNTED: Readonly<Record<string, string>> = {

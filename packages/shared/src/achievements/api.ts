@@ -70,13 +70,16 @@ export const achievementClaimSchema = z
  * - `already`: paid before, with what it gave then (a retry after a lost
  *   answer lands here: show it as claimed, not as an error);
  * - `not-yet`: not reached;
- * - `unknown`: no such ref here (an app older or newer than the server).
+ * - `unknown`: no such ref here (an app older or newer than the server);
+ * - `unavailable`: its gift can't be given right now. Nothing was paid or
+ *   recorded: it can be claimed later.
  */
 export const achievementOutcomeSchema = z.enum([
   "paid",
   "already",
   "not-yet",
   "unknown",
+  "unavailable",
 ]);
 export type AchievementOutcome = z.infer<typeof achievementOutcomeSchema>;
 export const achievementReceiptSchema = z.object({

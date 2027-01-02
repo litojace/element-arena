@@ -144,6 +144,9 @@ import { iapBodies } from "./iap/route-kit.js";
 import { installIapRoutes, type IapOptions } from "./iap/routes.js";
 import { installTermsRoutes } from "./legal/terms-routes.js";
 import { installMailRoutes } from "./mail/routes.js";
+import { createAchievements } from "./achievements/service.js";
+import { catchDeeds, fightDeeds } from "./achievements/deeds.js";
+import type { AchievementStore } from "./achievements/store.js";
 import { installNewMarksRoutes } from "./new-marks/routes.js";
 import { storyConfig, type StoryConfig } from "./story/config.js";
 import { logEarlyAccounts } from "./story/early-accounts.js";
@@ -290,6 +293,8 @@ export function createArenaServer(
     appStoreVersion?: () => Promise<string | null>;
     /** Story mode's switch, release list and storage (story/config.ts); null: no storage. */
     story?: Partial<StoryConfig> & { store?: StoryStore | null };
+    /** Undefined: Supabase's. Null: none (tests). */
+    achievementStore?: AchievementStore | null;
   } = {},
 ) {
   const appStoreVersion =
@@ -1400,6 +1405,13 @@ export function createArenaServer(
   });
   // The NEW marks (new-marks/routes.ts).
   installNewMarksRoutes(app, accounts);
+  // Achievements (achievements/): their tab, and the counts of a fight's end.
+  const achievements = createAchievements(
+    app,
+    accounts,
+    options.achievementStore,
+    { onPlayerChanged: playerChanged, log: connectionLog },
+  );
   // Story mode (story/): off unless STORY_ENABLED=on; stage rooms save through it.
   const story = createStoryService(
     storyConfig(options.story),
@@ -1636,6 +1648,7 @@ export function createArenaServer(
         .filter((p) => eligible.has(owners?.get(p.id) ?? ""))
         .map((p) => p.id);
     }
+    achievements.count(fightDeeds(receipt));
     if (!accounts.recordActivity || !receipt.players.length) {
       done?.(false);
       return;
@@ -1906,6 +1919,7 @@ export function createArenaServer(
                 knockedOut: (c?.downs ?? 0) > 0,
                 skillUses: p.stats.skills,
                 ults: p.stats.ults ?? 0,
+                healed: p.stats.healed ?? 0,
                 activeSeconds: r.elapsed,
                 skin: lookFor(p),
                 raid: {
@@ -2019,6 +2033,7 @@ export function createArenaServer(
             knockedOut: (p.stats.knocked ?? 0) > 0,
             skillUses: p.stats.skills,
             ults: p.stats.ults ?? 0,
+            healed: p.stats.healed ?? 0,
             activeSeconds: arena.playTime,
             arcade: arena.arcade?.id,
             participated:
@@ -3226,6 +3241,7 @@ export function createArenaServer(
     player = plaza.accountOf(key),
   ) => {
     if (!player || !accounts.recordPlaza) return;
+    achievements.count(catchDeeds(player, event));
     const run = (plazaQueue.get(player) ?? Promise.resolve())
       .then(() => accounts.recordPlaza!({ player, ...event }))
       .then((progress) => {

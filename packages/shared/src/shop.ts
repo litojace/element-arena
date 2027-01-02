@@ -2519,6 +2519,8 @@ export interface ActivityPlayer {
   knockedOut: boolean;
   skillUses: number;
   ults: number;
+  /** Health given back, to anyone (the achievements count it). */
+  healed?: number;
   activeSeconds: number;
   participated?: boolean;
   abandoned?: boolean;

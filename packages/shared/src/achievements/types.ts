@@ -82,6 +82,8 @@ export interface AchievementCard {
 /** A gift for a number of medals: always a new title, and something to wear. */
 export interface AchievementMilestone {
   medals: number;
+  /** Its name in its ref, as a step's `key`. */
+  key?: string;
   tier: CosmeticTier;
   title: string;
   coins: number;

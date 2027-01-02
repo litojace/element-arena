@@ -122,7 +122,7 @@ what they did.
 | `pvp-wins-as:<champion>`, `pvp-wins-on:<court>`                   |                                                                                      |
 | `pvp-flawless`, `pvp-comebacks`                                   | no round dropped; won after losing the first two                                     |
 | `flawless`, `comebacks`                                           | the same, bots included                                                              |
-| `bot-wins:<easy, medium, hard>`                                   | against that bot                                                                     |
+| `bot-wins:<easy, normal, hard>`                                   | against that bot                                                                     |
 | `streak-best`                                                     | most wins in a row against people                                                    |
 | `same-person-most`                                                | most matches against one person                                                      |
 | `combos`, `combos-most`                                           | signature combos: in all, in one match                                               |
@@ -148,7 +148,7 @@ what they did.
 | `rank-tier`, `cup-wins`, `cup-podiums`, `cup-nights`              | highest rank tier (1 Sprout); Weekend Cups won, top three, played                    |
 | `mastery:<tier>`                                                  | champions at that mastery (`bronze` … `crystal`)                                     |
 | `twice-mythic`                                                    | both Mythicals of one champion                                                       |
-| `level`, `skins`, `pet-looks`, `dens`, `titles`                   | Journey level; what the player owns                                                  |
+| `level`, `titles`                                                 | Journey level; titles held                                                           |
 
 ### Counted from 2.0 on
 
@@ -185,7 +185,7 @@ Ask, and it becomes a counter with one line in
 - What only the phone knows: menus opened, comics read, settings, chats read.
 - Chat words, messages, sessions' length, how often a player is online.
 - Losing, leaving, or anything that asks a player to lose, wait or spend coins.
-- Coins earned or spent: it would make the Shop a goal.
+- Coins earned or spent, and things bought: it would make the Shop a goal.
 - Boba and the pair poses: the server sees them but keeps nothing. Possible, as
   its own small change.
 
