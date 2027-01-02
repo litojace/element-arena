@@ -825,9 +825,9 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           },
           props: [
             {
-              // Pinned up behind it, where it can see it.
+              // Pinned up behind it, on the plain wall beside the ram gate.
               picture: "acorn-card",
-              spot: { x: 40, bottom: 54, height: 15 },
+              spot: { x: 34, bottom: 41, height: 15 },
               tilt: -4,
             },
           ],
