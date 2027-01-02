@@ -7,8 +7,8 @@
 // for comparing two checkouts or two settings, not a phone's own.
 // PERF_CROWD=24: with so many other players walking in view.
 // PERF_AT=pond: by the pond instead of the square, with every animal that can
-// come there: the birds and the corgi round you, the koi, ducks and
-// dragonflies beside you.
+// come there: the corgi walking by, the koi, ducks and dragonflies beside you.
+// (The birds keep to their square.)
 import { test } from "@playwright/test";
 import { CHARACTERS } from "../../packages/shared/src/characters";
 import { openPlaza } from "../../tests/visual/helpers";
@@ -68,10 +68,6 @@ for (const graphics of ["low", "high"] as const)
     if (POND)
       await page.evaluate(({ x, y }) => {
         const p = (window as any).__plaza;
-        p.animals().pigeons.forEach((b: any, i: number) => {
-          Object.assign(b, { x: x - 240 + i * 60, y: y - 130, fly: 0, z: 0 });
-          Object.assign(b, { st: "walk", wait: 0, tx: x + 400, ty: y - 130 });
-        });
         p.sendPet(x - 300, y - 160, x + 1200, y - 160);
       }, AT);
     if (CROWD.length) {

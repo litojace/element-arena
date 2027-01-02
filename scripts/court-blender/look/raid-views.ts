@@ -48,6 +48,16 @@ export const RAID_VIEWS: Record<string, RaidView> = {
     ticks: 40,
     still: true,
   },
+  // The gate in the back wall, nobody in front of it.
+  gate: {
+    raiders: [
+      [620, 150],
+      [1000, 170],
+    ],
+    boss: [1330, 330],
+    ticks: 40,
+    still: true,
+  },
   // As high as the camera looks in play.
   top: {
     raiders: [
@@ -141,6 +151,35 @@ export const RAID_VIEWS: Record<string, RaidView> = {
         ticks: 20,
         still: true,
         attack,
+      },
+    ]),
+  ),
+  // The boss as close to the back wall as it gets.
+  "back-wall": {
+    raiders: [
+      [560, 150],
+      [1010, 190],
+    ],
+    boss: [800, 70],
+    ticks: 40,
+    still: true,
+  },
+  // Crabalot's High Tide: as its warning runs, and with the water up.
+  ...Object.fromEntries(
+    [
+      ["tide-warned", 45],
+      ["tide-up", 100],
+    ].map(([name, ticks]) => [
+      name,
+      {
+        raiders: [
+          [470, 645],
+          [640, 700],
+        ],
+        boss: [800, 520],
+        ticks,
+        still: true,
+        attack: "hightide",
       },
     ]),
   ),

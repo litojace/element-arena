@@ -95,6 +95,9 @@ export interface RosterData {
   low?: boolean;
   /** What the main button does: Select here, Lock in a room (step 5). */
   action?: "select" | "lock";
+  /** The first choice of all, after the training: one button plays as the
+   *  fighter shown, whoever it is, and nothing else is offered. */
+  firstPick?: boolean;
   /**
    * In a room (action "lock"): the room's name, and where your pick stands.
    * `playing` is then the fighter locked in for you.
@@ -169,11 +172,13 @@ export function rosterOrder(view: RosterView, d: RosterData) {
         ELEMENTS.indexOf(CHARACTERS[b].element) ||
       CHARACTERS[a].name.localeCompare(CHARACTERS[b].name),
   }[view.sort];
+  // A first choice starts with the one fighter they know.
+  const known = (c: CharacterId) => (d.firstPick && c === d.playing ? 0 : 1);
   return FIGHTERS.filter(
     (c) =>
       (view.element === "All" || CHARACTERS[c].element === view.element) &&
       (view.range === "any" || attackRange(c) === view.range),
-  ).sort(by);
+  ).sort((a, b) => known(a) - known(b) || by(a, b));
 }
 /** Mastery: the tier reached, progress to the next and what it needs. */
 export function mastery(matches: number) {
@@ -293,7 +298,7 @@ export const takenBy = (c: CharacterId, d: RosterData) => {
 function card(c: CharacterId, view: RosterView, d: RosterData) {
   const f = CHARACTERS[c];
   const looks = looksOwned(c, d.owned);
-  const playing = c === d.playing && d.room?.locked !== false;
+  const playing = !d.firstPick && c === d.playing && d.room?.locked !== false;
   const mate = d.room?.mates?.[c];
   const taken = takenBy(c, d);
   let label = t("fighters.card.label", {
@@ -396,14 +401,32 @@ const cornerButton = (d: RosterData) =>
         "data-ui-close": true,
       });
 
+/** The one gold button outside a room, for the fighter shown. */
+function selectButton(c: CharacterId, d: RosterData, none = false) {
+  const lock = d.action === "lock",
+    chosen = !d.firstPick && !lock && c === d.playing;
+  const label = d.firstPick
+    ? t("fighters.first.play", { name: CHARACTERS[c].name })
+    : lock
+      ? t("fighters.room.lockIn")
+      : chosen
+        ? t("fighters.playing")
+        : t("fighters.select");
+  return button(label, {
+    kind: "primary",
+    icon: lock ? "lock" : "check",
+    disabled: none || chosen,
+    attrs: { "data-roster-select": c },
+  });
+}
 function gridMarkup(view: RosterView, d: RosterData) {
   const cards = rosterOrder(view, d);
   const focus = CHARACTERS[view.focus];
   const body = cards.length
     ? `<div class="ui-grid roster-grid" role="group" aria-label="${t("fighters.title")}">${cards.map((c) => card(c, view, d)).join("")}</div>`
     : `<div class="ui-empty" role="status"><b>${t("fighters.empty.title")}</b><span>${t("fighters.empty.text")}</span>${button(t("fighters.empty.showAll"), { size: "s", attrs: { "data-roster-reset": true } })}</div>`;
-  const lock = d.action === "lock";
-  const chosen = view.focus === d.playing && d.room?.locked !== false;
+  const chosen =
+    !d.firstPick && view.focus === d.playing && d.room?.locked !== false;
   const taken = d.room && !chosen ? takenBy(view.focus, d) : undefined;
   // Nothing shown (a filter): nothing to act on either.
   const none = !cards.length;
@@ -430,27 +453,14 @@ function gridMarkup(view: RosterView, d: RosterData) {
       }),
       ...(d.room
         ? roomButtons(view.focus, d)
-        : [
-            button(
-              lock
-                ? t("fighters.room.lockIn")
-                : chosen
-                  ? t("fighters.playing")
-                  : t("fighters.select"),
-              {
-                kind: "primary",
-                icon: lock ? "lock" : "check",
-                disabled: none || (!lock && chosen),
-                attrs: { "data-roster-select": view.focus },
-              },
-            ),
-          ]),
+        : [selectButton(view.focus, d, none)]),
     ),
   );
+  const title = d.firstPick ? t("fighters.choose") : t("fighters.title");
   const heading = d.room
     ? `<span class="ui-kicker">${esc(d.room.kicker)}</span><h2 class="ui-title">${t("fighters.title")}</h2>`
-    : `<span class="ui-kicker">${t("fighters.kicker", { n: FIGHTERS.length })}</span><h2 class="ui-title">${t("fighters.title")}</h2>`;
-  return `<section class="ui-panel roster-room${d.room ? " is-room" : ""}" role="dialog" aria-label="${d.room ? t("fighters.choose") : t("fighters.title")}" data-roster-mode="grid"><header class="ui-panel-head roster-head"><div class="ui-heading">${heading}</div>${filters(view)}${cornerButton(d)}</header><div class="ui-panel-body roster-body" data-roster-region="body">${body}</div>${foot}</section>`;
+    : `<span class="ui-kicker">${t("fighters.kicker", { n: FIGHTERS.length })}</span><h2 class="ui-title">${title}</h2>`;
+  return `<section class="ui-panel roster-room${d.room ? " is-room" : ""}" role="dialog" aria-label="${d.room ? t("fighters.choose") : title}" data-roster-mode="grid"><header class="ui-panel-head roster-head"><div class="ui-heading">${heading}</div>${d.firstPick ? "" : filters(view)}${cornerButton(d)}</header><div class="ui-panel-body roster-body" data-roster-region="body">${body}</div>${foot}</section>`;
 }
 
 /* ---------------------------------------------------------- detail */
@@ -610,8 +620,6 @@ function detailMarkup(view: RosterView, d: RosterData) {
   const c = view.focus;
   const f = CHARACTERS[c];
   const looks = looksOwned(c, d.owned);
-  const lock = d.action === "lock";
-  const chosen = c === d.playing;
   const m = mastery(d.matches(c));
   const tabRow = tabs(
     [
@@ -642,29 +650,19 @@ function detailMarkup(view: RosterView, d: RosterData) {
     `<span class="roster-foot-text"><small class="ui-note">${esc(t("fighters.mastery.foot", { label: m.label }))}</small>${bar(m.progress, 100, { label: t("fighters.mastery.progress"), color: m.tier?.color })}</span>`,
     d.room
       ? actions(...roomButtons(c, d))
-      : actions(
-          button(t("fighters.trySkins"), {
-            icon: "wardrobe",
-            attrs: { "data-roster-skins": c },
-          }),
-          button(t("fighters.testSkills"), {
-            icon: "target",
-            attrs: { "data-roster-try": c },
-          }),
-          button(
-            lock
-              ? t("fighters.room.lockIn")
-              : chosen
-                ? t("fighters.playing")
-                : t("fighters.select"),
-            {
-              kind: "primary",
-              icon: lock ? "lock" : "check",
-              disabled: !lock && chosen,
-              attrs: { "data-roster-select": c },
-            },
+      : d.firstPick
+        ? actions(selectButton(c, d))
+        : actions(
+            button(t("fighters.trySkins"), {
+              icon: "wardrobe",
+              attrs: { "data-roster-skins": c },
+            }),
+            button(t("fighters.testSkills"), {
+              icon: "target",
+              attrs: { "data-roster-try": c },
+            }),
+            selectButton(c, d),
           ),
-        ),
   );
   return `<section class="ui-panel is-split roster-room${d.room ? " is-room" : ""}" role="dialog" aria-label="${esc(f.name)}" data-roster-mode="detail">${stage(view, d)}<div class="ui-split-main"><header class="ui-panel-head roster-head">${button(t("fighters.roster"), { size: "s", icon: "back", attrs: { "data-roster-back": true } })}${view.tab === "overview" ? "" : `<span class="ui-note roster-hint">${esc(fighterBio(f))}</span>`}${cornerButton(d)}</header>${tabRow}<div class="ui-panel-body roster-body" data-roster-region="body"${attrs({ "data-tab": view.tab })}>${body}</div>${foot}</div></section>`;
 }

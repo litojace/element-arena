@@ -97,7 +97,8 @@ What changed after this run:
   server knows (a Cragmuff clear, something worn) come from the account;
   the others are remembered per account in the browser.
 - The reward reveal offers **Equip now** for an appearance reward.
-- **The first match's coach** (`apps/client/src/battle-coach.ts`): while
+- **The first match's coach** (until 2.0, when the training match took its
+  place: [onboarding.md](onboarding.md)): while
   Getting started still has its bot match to do, that match shows one line
   at a time above the skill buttons (on a phone, under the scoreboard):
   move, basic attack, a skill, dash, then "Win 3 rounds". Each line goes
