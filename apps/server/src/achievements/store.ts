@@ -31,7 +31,8 @@ export interface AchievementStore {
   standing(accountId: string, plan: AchievementPlan): Promise<Standing>;
   claim(
     accountId: string,
-    refs: readonly string[],
+    /** Null: everything that waits. */
+    refs: readonly string[] | null,
     plan: AchievementPlan,
   ): Promise<ClaimAnswer>;
   count(receipt: DeedReceipt): Promise<void>;

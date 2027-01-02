@@ -18,6 +18,7 @@ export interface PlayedMatch {
     kos?: number;
     combos?: number;
     dealt?: number;
+    feats?: string[];
   }[];
   winner: number | null;
   rounds?: number[];
@@ -63,7 +64,8 @@ export async function openAchievementsDb(players: Record<string, string>) {
     /** The achievements' migration once more (as a second deploy would). */
     again: async () => db.exec(await readFile(MIGRATION, "utf8")),
     standing: (id: string, p = plan) => store.standing(id, p),
-    claim: (id: string, refs: string[], p = plan) => store.claim(id, refs, p),
+    claim: (id: string, refs: string[] | null, p = plan) =>
+      store.claim(id, refs, p),
     facts: async (id: string) =>
       Object.fromEntries(
         (
@@ -110,6 +112,7 @@ export async function openAchievementsDb(players: Record<string, string>) {
           dealt: p.dealt ?? 100,
           kos: p.kos ?? 0,
           combos: p.combos ?? 0,
+          ...(p.feats ? { feats: p.feats } : {}),
         })),
       };
       if (m.at) {

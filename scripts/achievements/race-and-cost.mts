@@ -183,7 +183,7 @@ async function seed(pool: pg.Pool) {
   await pool.query("analyze");
 }
 
-const claim = (pool: pg.Pool, who = hero, which = refs) =>
+const claim = (pool: pg.Pool, who = hero, which: string[] | null = refs) =>
   pool
     .query("select public.arena_claim_achievements($1, $2, $3) v", [
       who,
@@ -225,6 +225,9 @@ async function play(pool: pg.Pool, match: string, a: string, b: string) {
     ]);
 }
 
+/** CLAIM ALL, the same refs one by one in both orders, and a single tap. */
+const WAYS = [null, refs, [...refs].reverse(), refs.slice(0, 1)];
+
 async function races(pool: pg.Pool) {
   const ledger = async () =>
     (
@@ -234,10 +237,10 @@ async function races(pool: pg.Pool) {
         [hero],
       )
     ).rows[0];
-  // Twelve phones claim everything at once, half of them in reverse.
+  // Twelve phones claim at the same moment.
   const answers = await Promise.all(
     Array.from({ length: 12 }, (_, i) =>
-      claim(pool, hero, i % 2 ? refs : [...refs].reverse()),
+      claim(pool, hero, WAYS[i % WAYS.length]),
     ),
   );
   const paid = answers.flatMap((a) =>
@@ -250,7 +253,7 @@ async function races(pool: pg.Pool) {
     paid.length > 0 &&
     kept.coins === coins;
   console.log(
-    `12 claims of everything at once: ${paid.length} refs paid, ${coins} coins, ledger ${kept.coins}: ${fair ? "once each" : "WRONG"}`,
+    `12 claims at once (claim all, lists in both orders, one ref): ${paid.length} refs paid, ${coins} coins, ledger ${kept.coins}: ${fair ? "once each" : "WRONG"}`,
   );
   if (!fair) process.exitCode = 1;
   await evening(pool);

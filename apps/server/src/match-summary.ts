@@ -1,3 +1,4 @@
+import { winFeats } from "./achievements/win-feats.js";
 import type { MatchSummary } from "../../../packages/shared/src/accounts.js";
 import type { Arena } from "./simulation.js";
 
@@ -29,6 +30,7 @@ export function matchSummary(
       kos: p.stats.kos ?? 0,
       combos: p.stats.combos ?? 0,
       skills: { ...arena.skillLog.get(p.id) },
+      ...winFeats(arena, p),
     })),
   };
   // The database turns away a summary over 6,000 characters, and the match

@@ -78,43 +78,94 @@ async function playMatches() {
     });
   await db.play({
     mode: "ffa",
-    players: [hero, ...people.slice(0, 2)].map((p, team) => ({ id: p, team })),
+    players: [hero, ...people.slice(0, 2)].map((p, team) => ({
+      id: p,
+      team,
+      ...(team ? {} : { feats: ["roulette", "no-skill"] }),
+    })),
     winner: 0,
     at: `${day(60)}T20:00:00Z`,
   });
 }
 
+/** One raid and one climb beside a friend playing the same champion, and a
+ * match in Golden Hour (a Friday, 7 PM in Los Angeles). */
+async function playTogether() {
+  const [raid, climb] = [randomUUID(), randomUUID()];
+  const party = [hero, friends[0]].map((accountId) => ({
+    accountId,
+    character: "voltkit",
+  }));
+  await db.service("arena_record_raid", {
+    p_receipt: {
+      ...raidReceipt(BOSSES[0], raid, 0),
+      partySize: 2,
+      players: party.map((p) => ({ ...p, damage: 1, revives: 0, downs: 0 })),
+    },
+  });
+  await db.service("arena_record_spire_floor", {
+    p: {
+      runId: climb,
+      season: 0,
+      floor: 3,
+      partySize: 2,
+      seconds: 60,
+      blessings: { [hero]: { wake: 1, dancer: 1 } },
+      players: party,
+    },
+  });
+  await db.play({
+    players: [
+      { id: hero, team: 0 },
+      { id: people[0], team: 1 },
+    ],
+    winner: 0,
+    at: "2026-12-05T03:00:00Z",
+  });
+  await db.service("arena_give_honor", {
+    p_match: "match-given",
+    p_from: hero,
+    p_to: friends[0],
+  });
+  await db.rows(
+    "insert into public.arena_season_badges(player_id, season, tier, peak) values ($1, '2026-12', 3, 1500)",
+    [hero],
+  );
+}
+
+const raidReceipt = (boss: string, id: string, i: number) => ({
+  id,
+  boss,
+  peril: 3,
+  trait: "none",
+  gilded: false,
+  day: day(i),
+  feat: true,
+  seed: 1,
+  partySize: 1,
+  seconds: 60,
+  downs: 0,
+  revives: 20,
+  result: "victory",
+  phaseReached: 3,
+  downCauses: {},
+  players: [
+    {
+      accountId: hero,
+      character: "voltkit",
+      damage: 1000,
+      revives: 20,
+      pillars: 300,
+      downs: 0,
+    },
+  ],
+});
+
 async function playRaids() {
   for (const boss of BOSSES)
     for (let i = 0; i < 15; i++)
       await db.service("arena_record_raid", {
-        p_receipt: {
-          id: randomUUID(),
-          boss,
-          peril: 3,
-          trait: "none",
-          gilded: false,
-          day: day(i),
-          feat: true,
-          seed: 1,
-          partySize: 1,
-          seconds: 60,
-          downs: 0,
-          revives: 20,
-          result: "victory",
-          phaseReached: 3,
-          downCauses: {},
-          players: [
-            {
-              accountId: hero,
-              character: "voltkit",
-              damage: 1000,
-              revives: 20,
-              pillars: 300,
-              downs: 0,
-            },
-          ],
-        },
+        p_receipt: raidReceipt(boss, randomUUID(), i),
       });
 }
 
@@ -171,8 +222,8 @@ async function liveInThePlaza() {
     );
   for (let i = 0; i < 30; i++)
     await db.rows(
-      `insert into public.arena_plaza_days(player_id, day, goal, lap, cheers, orbs, photo, paid, gifts_thrown, gift_thanks)
-       values ($1, $2, 1, 1, 15, 10, 1, '{goal,lap}', 1, 5)`,
+      `insert into public.arena_plaza_days(player_id, day, goal, lap, cheers, orbs, photo, paid, gifts_thrown, gift_thanks, lucky)
+       values ($1, $2, 1, 1, 15, 10, 1, '{goal,lap}', 1, 5, 1)`,
       [hero, day(i)],
     );
   await db.store.count(
@@ -254,6 +305,9 @@ async function walkTheRoad() {
           skillUses: 20,
           ults: 3,
           healed: 120,
+          dashes: 9,
+          orbs: 2,
+          arcade: "crown-chase",
           activeSeconds: 90,
         },
       ],
@@ -285,6 +339,7 @@ beforeAll(async () => {
   await liveInThePlaza();
   await makeFriends();
   await walkTheRoad();
+  await playTogether();
 }, 120_000);
 
 describe("somebody who has done it all", () => {

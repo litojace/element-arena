@@ -77,6 +77,20 @@ ask again: the same refs come back as `already`.
 Refs are paid in the order asked and the state is read first, so a milestone
 counts medals **reached**, not medals claimed: it can go in the same request.
 
+### Claim all
+
+`{all: true}` instead of `refs` pays everything that waits, as the server sees
+it under the claim's own lock: one call, one transaction. `claims` then lists
+what it found waiting, and is empty when nothing did.
+
+### How many wait, for the Lobby
+
+`GET /api/economy`, which the app loads at start and after every match, carries
+`achievementsWaiting`. It is missing from an older server, from the other
+answers that hold an economy (buying, missions), and when the count failed: keep
+the number you had. After a claim, take `done` less `claimed` from the answer.
+It costs one reading of the tab, beside the economy's own query.
+
 ### Errors
 
 `{ "error": "…" }`, the sentence in English like every route's. Only the
@@ -151,6 +165,18 @@ what they did.
 | `mastery:<tier>`                                                  | champions at that mastery (`bronze` … `crystal`)                                     |
 | `twice-mythic`                                                    | both Mythicals of one champion                                                       |
 | `level`, `titles`                                                 | Journey level; titles held                                                           |
+| `wins:<mode>`, `wins-on:<court>`, `wins-as-on:<champion>:<court>` | wins by mode, court, champion on a court; bots count                                 |
+| `matches-as:<champion>`, `combos-as:<champion>`                   | matches played, signature combos made as a champion                                  |
+| `golden-wins`, `mirror-wins`                                      | wins against people in Golden Hour; over somebody playing your champion              |
+| `ffa-wins-no-kos`                                                 | free-for-alls won without a knockout of your own                                     |
+| `raid-trick:<boss>`, `raid-wins-of:<boss>:<champion>`             | pillars by boss; wins over a boss as a champion                                      |
+| `raid-one-champion`                                               | raids won by a party of two or more all playing one champion                         |
+| `spire-party-floor`, `spire-champions`                            | highest floor with somebody else; champions a floor was cleared with                 |
+| `blessing:<blessing>`, `blessing-pair:<a>:<b>`                    | climbs that held it; that held both (names in A to Z order)                          |
+| `story-champions`                                                 | champions a stage was cleared with                                                   |
+| `fish-most`, `lucky-orbs`                                         | the most caught of one kind; lucky orbs (3 a day count)                              |
+| `honors-given`, `season-badges`                                   | honors given (30 a day at most); season badges                                       |
+| `wins-with-one`                                                   | most wins beside the same teammate: matches, raids, Spire climbs                     |
 | `mode:<match, raid, spire, story, plaza>`                         | 1 once played                                                                        |
 
 ### Counted from 2.0 on
@@ -158,13 +184,16 @@ what they did.
 The server knows these when a fight ends but kept no row of them, so everybody
 starts at 0 the day 2.0 opens. Say so on the card, or keep the numbers modest.
 
-| Counter                       | What                                                |
-| ----------------------------- | --------------------------------------------------- |
-| `ultimates`, `ultimates-most` | ultimates used against people, bots or bosses       |
-| `skills`                      | skills used                                         |
-| `healed`                      | health given back                                   |
-| `minutes`                     | minutes of real play in matches and raids           |
-| `perfect-catches`             | perfect catches (the title Steady Paws counts as 1) |
+| Counter                       | What                                                                                                                                    |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `ultimates`, `ultimates-most` | ultimates used against people, bots or bosses                                                                                           |
+| `skills`                      | skills used                                                                                                                             |
+| `healed`                      | health won back, whoever healed it                                                                                                      |
+| `minutes`                     | minutes of real play in matches and raids                                                                                               |
+| `wins-with:<feat>`            | a win with `roulette`, `low-health` (under a tenth left), `no-ultimate` or `no-skill`: over people (three a day a person) or a Hard bot |
+| `arcade-won:<twist>`          | 1 once an Arcade match with that twist is won                                                                                           |
+| `dashes`, `fight-orbs`        | dashes (40 a fight count), orbs picked up (20 a fight)                                                                                  |
+| `perfect-catches`             | perfect catches (the title Steady Paws counts as 1)                                                                                     |
 
 ### Known at the end, not counted yet
 

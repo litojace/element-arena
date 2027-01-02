@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
@@ -58,13 +58,13 @@ let http: Server | undefined,
   accounts: ReturnType<typeof fakeAccounts>,
   standing: Standing,
   answer: Partial<ClaimAnswer>,
-  asked: string[][],
+  asked: (string[] | null)[],
   told: string[],
   logged: [string, Record<string, unknown>][];
 const store: AchievementStore = {
   standing: async () => standing,
   claim: async (_id, refs) => {
-    asked.push([...refs]);
+    asked.push(refs && [...refs]);
     return {
       claims: [],
       coins: 0,
@@ -190,6 +190,15 @@ it("tells the player's games after a payment, and logs no account", async () => 
   ]);
 });
 
+it("asks the database for everything that waits, never the phone", async () => {
+  const ask = await open();
+  const r = await ask("/api/achievements/claim", accounts.add().token, {
+    all: true,
+  });
+  expect(r.status).toBe(200);
+  expect(asked).toEqual([null]);
+});
+
 it("refuses a missing login, and anything that isn't a list of refs", async () => {
   const ask = await open();
   expect((await ask("/api/achievements")).status).toBe(401);
@@ -198,6 +207,8 @@ it("refuses a missing login, and anything that isn't a list of refs", async () =
     {},
     { refs: [] },
     { refs: ["first"] },
+    { all: false },
+    { all: true, refs: ["first:1"] },
     { refs: ["first:1"], counts: { wins: 999 } },
     { refs: Array.from({ length: 401 }, (_, i) => `first:${i}`) },
   ])
@@ -211,6 +222,38 @@ it("says it isn't ready without a database", async () => {
   const ask = await open(null);
   const token = accounts.add().token;
   expect((await ask("/api/achievements", token)).status).toBe(503);
+});
+
+it("tells the Lobby how many wait, and the economy comes without it when it can't", async () => {
+  const economy = { balance: 5 };
+  accounts.provider.rpc = async () => economy;
+  const quiet = vi.spyOn(console, "log").mockImplementation(() => {});
+  for (const [standing, waiting] of [
+    [async () => ({ ...STANDING, done: ["a:1", "b:1"], claimed: ["a:1"] }), 1],
+    [async () => Promise.reject(new Error("down")), undefined],
+  ] as const) {
+    const server = createArenaServer({
+      accounts: accounts.provider,
+      autoTick: false,
+      achievementStore: { ...store, standing },
+    });
+    await new Promise<void>((resolve) =>
+      server.http.listen(0, "127.0.0.1", resolve),
+    );
+    try {
+      const { port } = server.http.address() as AddressInfo;
+      const r = await fetch(`http://127.0.0.1:${port}/api/economy`, {
+        headers: { Authorization: `Bearer ${accounts.add().token}` },
+      });
+      expect(r.status).toBe(200);
+      const body = (await r.json()) as Record<string, unknown>;
+      expect(body).toMatchObject(economy);
+      expect(body.achievementsWaiting).toBe(waiting);
+    } finally {
+      await server.close();
+    }
+  }
+  quiet.mockRestore();
 });
 
 it("is there on the real server, with the game's own catalogue", async () => {

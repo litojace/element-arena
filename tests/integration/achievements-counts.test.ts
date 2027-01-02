@@ -180,6 +180,73 @@ describe("three wins a day against the same person", () => {
   });
 });
 
+describe("how a match was won", () => {
+  it("counts by mode, court and champion, and over one's own champion", async () => {
+    // Golden Hour: a Friday, 7 PM in Los Angeles.
+    await db.play({
+      players: [
+        { id: ana, team: 0, character: "glacelle", combos: 2 },
+        { id: bo, team: 1, character: "glacelle" },
+      ],
+      winner: 0,
+      arena: "frostbite-lake",
+      at: "2026-12-05T03:00:00Z",
+    });
+    await db.play({
+      mode: "ffa",
+      players: [
+        { id: ana, team: 0 },
+        { id: null, team: 1 },
+        { id: null, team: 2 },
+      ],
+      winner: 0,
+    });
+    expect(await db.facts(ana)).toMatchObject({
+      "wins:duel": 1,
+      "wins:ffa": 1,
+      "wins-on:frostbite-lake": 1,
+      "wins-as-on:glacelle:frostbite-lake": 1,
+      "matches-as:glacelle": 1,
+      "combos-as:glacelle": 2,
+      "mirror-wins": 1,
+      "golden-wins": 1,
+      "ffa-wins-no-kos": 1,
+    });
+  });
+  it("counts a feat over people or a Hard bot, three a day a person", async () => {
+    const won = (foe: string | null, bot?: "easy" | "hard") =>
+      db.play({
+        players: [
+          { id: ana, team: 0, feats: ["no-skill"] },
+          { id: foe, team: 1 },
+        ],
+        winner: 0,
+        bot,
+      });
+    await won(null, "easy");
+    expect((await db.facts(ana))["wins-with:no-skill"]).toBeUndefined();
+    await won(null, "hard");
+    for (let i = 0; i < 5; i++) await won(bo);
+    expect(await db.facts(ana)).toMatchObject({ "wins-with:no-skill": 4 });
+  });
+  it("counts a teammate for wins that count, and no opponent", async () => {
+    for (let i = 0; i < 5; i++)
+      await db.play({
+        mode: "teams",
+        players: [
+          { id: ana, team: 0 },
+          { id: bo, team: 0 },
+          { id: cy, team: 1 },
+          { id: dee, team: 1 },
+        ],
+        winner: 0,
+      });
+    await duel(ana, bo, 0);
+    expect(await db.facts(ana)).toMatchObject({ "wins-with-one": 3 });
+    expect((await db.facts(cy))["wins-with-one"]).toBeUndefined();
+  });
+});
+
 describe("the past", () => {
   it("is counted as it would have been live, once", async () => {
     for (let i = 0; i < 5; i++) await duel(ana, bo, 0, "2026-12-02T20:00:00Z");

@@ -1379,6 +1379,7 @@ export function createArenaServer(
     // An admin's announcement reaches every open game, signed in or not.
     (event, payload) => io.emit(event, payload),
     announcePush,
+    (accountId) => achievements.waiting(accountId),
   );
   // Purchases for real money (iap/routes.ts), after the account
   // routes' origin and rate checks.
@@ -1920,6 +1921,7 @@ export function createArenaServer(
                 skillUses: p.stats.skills,
                 ults: p.stats.ults ?? 0,
                 healed: p.stats.healed ?? 0,
+                ...arena.movesOf(p.id),
                 activeSeconds: r.elapsed,
                 skin: lookFor(p),
                 raid: {
@@ -2034,6 +2036,7 @@ export function createArenaServer(
             skillUses: p.stats.skills,
             ults: p.stats.ults ?? 0,
             healed: p.stats.healed ?? 0,
+            ...arena.movesOf(p.id),
             activeSeconds: arena.playTime,
             arcade: arena.arcade?.id,
             participated:

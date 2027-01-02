@@ -3,7 +3,7 @@
  * (docs/achievements-server.md):
  *
  * - GET  /api/achievements        -> AchievementState
- * - POST /api/achievements/claim  {refs} -> AchievementClaimed
+ * - POST /api/achievements/claim  {refs} or {all: true} -> AchievementClaimed
  *
  * The server alone counts and pays. The app shows `done` and `claimed` as
  * they come, and uses `counts` only for a card's progress.
@@ -59,10 +59,11 @@ export type AchievementState = z.infer<typeof achievementStateSchema>;
 
 /** The most refs one claim takes: more than the whole catalogue has. */
 export const ACHIEVEMENT_CLAIM_MOST = 400;
-/** One ref, or for CLAIM ALL every ref the app shows as ready. */
-export const achievementClaimSchema = z
-  .object({ refs: z.array(ref).min(1).max(ACHIEVEMENT_CLAIM_MOST) })
-  .strict();
+/** Some refs, or for CLAIM ALL everything that waits, as the server sees it. */
+export const achievementClaimSchema = z.union([
+  z.strictObject({ refs: z.array(ref).min(1).max(ACHIEVEMENT_CLAIM_MOST) }),
+  z.strictObject({ all: z.literal(true) }),
+]);
 
 /**
  * What became of one ref:
@@ -92,7 +93,7 @@ export const achievementReceiptSchema = z.object({
 export type AchievementReceipt = z.infer<typeof achievementReceiptSchema>;
 
 export const achievementClaimedSchema = z.object({
-  /** One for each ref asked, in the order asked. */
+  /** One for each ref asked, in the order asked (all: each that waited). */
   claims: z.array(achievementReceiptSchema),
   /** New coins paid by this call, in all. */
   coins: z.number().int().nonnegative(),

@@ -173,6 +173,33 @@ describe("a claim", () => {
   });
 });
 
+describe("claim all", () => {
+  it("pays everything that waits and nothing else, once", async () => {
+    await win();
+    await db.claim(ana, ["test-wins:1"], WINS);
+    await win();
+    const all = await db.claim(ana, null, WINS);
+    expect(all.claims.map((c) => [c.ref, c.outcome])).toEqual([
+      ["test-wins:2", "paid"],
+    ]);
+    const again = await db.claim(ana, null, WINS);
+    expect(again).toMatchObject({ claims: [], coins: 0 });
+    expect(again.state).toEqual(all.state);
+    expect(await db.paid(ana, "achievement")).toBe(200);
+  });
+  it("includes a milestone the same medals reach", async () => {
+    await win();
+    const plan = planOf([card("one", "wins", [{ at: 1 }])], {
+      milestones: [
+        { medals: 1, tier: "common", title: "Shelf Starter", coins: 200 },
+      ],
+    });
+    const all = await db.claim(ana, null, plan);
+    expect(all.coins).toBe(250);
+    expect(all.state.claimed.sort()).toEqual(["medals:1", "one:1"]);
+  });
+});
+
 describe("milestones and sections", () => {
   const plan = planOf(
     [

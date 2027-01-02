@@ -27,7 +27,7 @@ begin;
 
 create table if not exists public.arena_player_counters (
   player_id uuid not null references public.arena_profiles(id) on delete cascade,
-  name text not null check (name ~ '^[a-z0-9-]{1,40}(:[a-z0-9-]{1,40})?$'),
+  name text not null check (name ~ '^[a-z0-9-]{1,40}(:[a-z0-9-]{1,40}){0,2}$'),
   value bigint not null check (value >= 0),
   -- The last Pacific day that added to it (counts of days).
   day date not null,
@@ -40,6 +40,8 @@ create table if not exists public.arena_match_pairs (
   -- Wins over the rival on `day`.
   day date not null,
   wins integer not null default 0 check (wins >= 0),
+  -- Counted wins on the rival's side, for as long as they play.
+  together integer not null default 0 check (together >= 0),
   primary key (player_id, rival)
 );
 create index if not exists arena_match_pairs_rival on public.arena_match_pairs(rival);
@@ -122,9 +124,15 @@ end; $$;
 create or replace function public.arena_match_counts(
   mp public.arena_match_players, m public.arena_matches, people boolean, fair boolean
 ) returns table(way text, name text, n bigint)
-language sql immutable set search_path = '' as $$
-  with said as (
+language sql stable set search_path = '' as $$
+  with seats as (
+    select x.v, coalesce((x.v->>'team')::integer, 0) = mp.team as mine,
+      x.v->>'account' = mp.player_id::text as me
+      from jsonb_array_elements(m.summary->'players') x(v)
+  ), said as (
     select jsonb_array_length(m.summary->'rounds') as rounds,
+      exists (select 1 from seats where not mine and v->>'account' is not null
+               and v->>'character' = mp.character) as mirror,
       not exists (select 1 from jsonb_array_elements(m.summary->'rounds') r(v)
                    where r.v <> to_jsonb(mp.team)) as kept_all,
       jsonb_typeof(m.summary->'rounds'->0) = 'number'
@@ -133,13 +141,18 @@ language sql immutable set search_path = '' as $$
         and m.summary->'rounds'->1 <> to_jsonb(mp.team) as lost_two
   ), won as (
     select mp.won and rounds > 0 and kept_all as flawless,
-      mp.won and rounds >= 2 and coalesce(lost_two, false) as comeback from said
+      mp.won and rounds >= 2 and coalesce(lost_two, false) as comeback, mirror from said
   )
   select c.way, c.name, c.n::bigint from won, lateral (values
     ('add', 'matches', 1, true),
     ('add', 'matches:' || m.mode, 1, true),
+    ('add', 'matches-as:' || mp.character, 1, true),
     ('day', 'play-days', 1, true),
     ('add', 'wins', 1, mp.won),
+    ('add', 'wins:' || m.mode, 1, mp.won),
+    ('add', 'wins-on:' || m.arena, 1, mp.won),
+    ('add', 'wins-as-on:' || mp.character || ':' || m.arena, 1, mp.won),
+    ('add', 'ffa-wins-no-kos', 1, mp.won and m.mode = 'ffa' and mp.kos = 0),
     ('add', 'flawless', 1, flawless),
     ('add', 'comebacks', 1, comeback),
     ('add', 'bot-wins:' || (m.summary->>'bot'), 1, mp.won and not people),
@@ -147,6 +160,7 @@ language sql immutable set search_path = '' as $$
     ('most', 'kos-most', mp.kos, true),
     ('add', 'combos', mp.combos, true),
     ('most', 'combos-most', mp.combos, true),
+    ('add', 'combos-as:' || mp.character, mp.combos, true),
     ('add', 'damage', mp.dealt, true),
     ('add', 'pvp-matches', 1, people),
     ('add', 'pvp-matches:' || m.mode, 1, people),
@@ -155,9 +169,17 @@ language sql immutable set search_path = '' as $$
     ('add', 'pvp-wins-as:' || mp.character, 1, fair),
     ('add', 'pvp-wins-on:' || m.arena, 1, fair),
     ('add', 'pvp-flawless', 1, fair and flawless),
-    ('add', 'pvp-comebacks', 1, fair and comeback)
+    ('add', 'pvp-comebacks', 1, fair and comeback),
+    ('add', 'mirror-wins', 1, fair and mirror),
+    ('add', 'golden-wins', 1, fair and public.arena_golden_hour(m.played_at))
   ) c(way, name, n, counts)
-  where c.counts and c.n > 0 and c.name ~ '^[a-z0-9-]{1,40}(:[a-z0-9-]{1,40})?$'
+  where c.counts and c.n > 0 and c.name ~ '^[a-z0-9-]{1,40}(:[a-z0-9-]{1,40}){0,2}$'
+  -- How it was won, as the game server saw it (achievements/win-feats.ts):
+  -- over people or a Hard bot.
+  union all select 'add', 'wins-with:' || f.name, 1::bigint
+    from seats, lateral jsonb_array_elements_text(coalesce(seats.v->'feats', '[]'::jsonb)) f(name)
+   where seats.me and mp.won and (fair or (not people and m.summary->>'bot' = 'hard'))
+     and f.name ~ '^[a-z0-9-]{1,40}$'
 $$;
 
 -- Counts one player's finished match. Called once for each row of
@@ -195,6 +217,13 @@ begin
       from met_now w join others o on o.id = w.rival;
     -- Somebody who has left the game since can't be told from a new rival.
     fair = mp.won and (fresh > 0 or foes > known);
+    if fair then
+      update public.arena_match_pairs p set together = p.together + 1
+        from jsonb_array_elements(m.summary->'players') x(v)
+       where p.player_id = mp.player_id and p.rival <> mp.player_id
+         and p.rival = (x.v->>'account')::uuid
+         and coalesce((x.v->>'team')::integer, 0) = mp.team;
+    end if;
   end if;
 
   if people then
@@ -327,8 +356,12 @@ create or replace function public.arena_player_facts(pid uuid)
 returns table(name text, value bigint)
 language sql stable security definer set search_path = '' as $$
   with raids as materialized (
-    select r.boss, r.result = 'victory' as won, p.character, p.revives, p.pillars
+    select r.id, r.boss, r.result = 'victory' as won, p.character, p.revives, p.pillars
       from public.arena_raid_players p join public.arena_raid_runs r on r.id = p.run_id
+     where p.player_id = pid
+  ), climbs as materialized (
+    select r.id, r.floor_reached, p.character, r.blessings->pid::text as held
+      from public.arena_spire_players p join public.arena_spire_runs r on r.id = p.run_id
      where p.player_id = pid
   ), party as materialized (
     select w.day, w.boss, w.floor, w.friends from public.arena_party_wins w where w.player_id = pid
@@ -347,6 +380,14 @@ language sql stable security definer set search_path = '' as $$
   union all select 'raid-pillars', sum(pillars) from raids
   union all select 'raid-wins:' || boss, count(*) from raids where won group by boss
   union all select 'raid-wins-as:' || character, count(*) from raids where won group by character
+  union all select 'raid-wins-of:' || boss || ':' || character, count(*)
+    from raids where won group by boss, character
+  union all select 'raid-trick:' || boss, sum(pillars) from raids group by boss
+  union all select 'raid-one-champion', count(*) from raids where won
+    and exists (select 1 from public.arena_raid_players o
+                 where o.run_id = raids.id and o.player_id is distinct from pid)
+    and not exists (select 1 from public.arena_raid_players o
+                     where o.run_id = raids.id and o.character <> raids.character)
   union all select k.name || ':' || w.boss, 1
     from public.arena_raid_earned(pid) e
     join public.arena_raid_rewards w on w.id = e
@@ -361,16 +402,28 @@ language sql stable security definer set search_path = '' as $$
   union all select 'spire-weeks', public.arena_spire_weekly_weeks(pid)
   union all select 'spire-hard-weeks', count(*)
     from public.arena_spire_weekly_marks where player_id = pid
+  union all select 'spire-party-floor', max(floor_reached) from climbs
+   where exists (select 1 from public.arena_spire_players o
+                  where o.run_id = climbs.id and o.player_id is distinct from pid)
+  union all select 'spire-champions', count(distinct character) from climbs
+  union all select 'blessing:' || b.key, count(*)
+    from climbs, lateral jsonb_each(climbs.held) b where b.value <> '0' group by b.key
+  union all select 'blessing-pair:' || a.key || ':' || b.key, count(*)
+    from climbs, lateral jsonb_each(climbs.held) a, lateral jsonb_each(climbs.held) b
+   where a.key < b.key and a.value <> '0' and b.value <> '0' group by a.key, b.key
   -- the story
   union all select 'story-stages', count(*) from public.arena_story_stages where player_id = pid
   union all select 'story-stars', sum(length(replace(s.stars::integer::bit(8)::text, '0', '')))
     from public.arena_story_stages s where s.player_id = pid
   union all select 'story-encores', count(*)
     from public.arena_story_stages where player_id = pid and encore_at is not null
+  union all select 'story-champions', count(distinct w.champion)
+    from public.arena_story_stages s, unnest(s.won_as) w(champion) where s.player_id = pid
   union all select 'story:' || ref, 1 from public.arena_story_claims where player_id = pid
   -- the Plaza
   union all select 'fish-kinds', count(*) from public.arena_plaza_fish_book where player_id = pid
   union all select 'fish-caught', sum(caught) from public.arena_plaza_fish_book where player_id = pid
+  union all select 'fish-most', max(caught) from public.arena_plaza_fish_book where player_id = pid
   -- Past the day's 30 a new fish enters the book uncounted: it was caught.
   union all select 'fish:' || fish, greatest(caught, 1)
     from public.arena_plaza_fish_book where player_id = pid
@@ -379,12 +432,25 @@ language sql stable security definer set search_path = '' as $$
   union all select 'plaza-gifts', sum(gifts_thrown) from plaza
   union all select 'plaza-thanks', sum(gift_thanks) from plaza
   union all select 'orbs', sum(orbs) from plaza
+  union all select 'lucky-orbs', sum(lucky) from plaza
   union all select 'photo-days', count(*) from plaza where photo > 0
   union all select 'lap-days', count(*) from plaza where lap > 0
   union all select 'goal-days', count(*) from plaza where goal > 0
   union all select 'perfect-catches', count(*) from held where held.name = 'Steady Paws'
   -- with friends
   union all select 'honors', received from public.arena_honor_counts where player_id = pid
+  union all select 'honors-given', count(*) from public.arena_honors where from_player = pid
+  -- the same teammate: counted match wins, raids won and Spire climbs
+  union all select 'wins-with-one', max(w.n) from (
+    select t.mate, sum(t.n) as n from (
+      select rival as mate, together as n from public.arena_match_pairs where player_id = pid
+      union all select o.player_id, count(*) from raids
+        join public.arena_raid_players o on o.run_id = raids.id
+       where raids.won and o.player_id <> pid group by o.player_id
+      union all select o.player_id, count(*) from climbs
+        join public.arena_spire_players o on o.run_id = climbs.id
+       where o.player_id <> pid group by o.player_id) t
+     group by t.mate) w
   union all select 'party-days', count(distinct day) from party
   union all select 'party-friends', max(friends) from party
   union all select 'party-floor', max(floor) from party
@@ -406,6 +472,8 @@ language sql stable security definer set search_path = '' as $$
     from public.arena_coin_ledger where player_id = pid and reason = 'rank-tier' and ref ~ '^[0-9]$'
   union all select 'rank-tier', max(l.tier) - 1
     from held join public.arena_rank_ladder l on l.title_id = held.id
+  union all select 'season-badges', count(*)
+    from public.arena_season_badges where player_id = pid
   union all select 'cup-nights', count(*) from public.arena_cup_results where player_id = pid
   union all select 'cup-podiums', count(*)
     from public.arena_cup_results where player_id = pid and place <= 3
@@ -522,7 +590,8 @@ begin
   end loop;
 end; $$;
 
--- Claims refs in the order asked, each once in a player's life:
+-- Claims refs in the order asked (null: everything that waits for the player,
+-- found under the same lock), each once in a player's life:
 -- {claims: [{ref, outcome, coins, titles, items}], coins, balance, state}.
 -- 'paid' now, 'already' (with what it gave then), 'not-yet', 'unknown' (not
 -- in this catalogue) or 'unavailable' (its title or item isn't there: nothing
@@ -535,7 +604,7 @@ declare
   outcome text; claims jsonb = '[]'::jsonb; total integer = 0;
   d date = public.arena_today();
 begin
-  if coalesce(cardinality(p_refs), 0) not between 1 and 400 then
+  if p_refs is not null and cardinality(p_refs) not between 1 and 400 then
     raise exception 'Achievements: 1 to 400 refs a claim';
   end if;
   -- One claim at a time a player: a second one waits here, then finds the
@@ -544,6 +613,11 @@ begin
     where id = p_player and not suspended for no key update;
   if not found then raise exception 'Login required' using errcode = '42501'; end if;
   state = public.arena_achievement_standing(p_player, p_catalogue);
+  if p_refs is null then
+    select coalesce(array_agg(w.ref), '{}') into p_refs
+      from jsonb_array_elements_text(state->'done') w(ref)
+     where not state->'claimed' ? w.ref;
+  end if;
 
   for r in
     select a.ref, split_part(a.ref, ':', 1) as card, split_part(a.ref, ':', 2) as step,

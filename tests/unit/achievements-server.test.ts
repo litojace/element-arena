@@ -125,6 +125,8 @@ describe("what a fight's end adds", () => {
     skillUses: 9,
     ults: 2,
     healed: 40.6,
+    dashes: 300,
+    orbs: 3,
     activeSeconds: 100,
     ...more,
   });
@@ -136,11 +138,24 @@ describe("what a fight's end adds", () => {
       players: [
         {
           accountId: "a",
-          add: { ultimates: 2, skills: 9, healed: 41, minutes: 2 },
+          add: {
+            ultimates: 2,
+            skills: 9,
+            healed: 41,
+            minutes: 2,
+            dashes: 40,
+            "fight-orbs": 3,
+          },
           most: { "ultimates-most": 2 },
         },
       ],
     });
+  });
+  it("keeps an Arcade twist once won, and only then", () => {
+    const most = (won: boolean) =>
+      receipt([player({ arcade: "crown-chase", won })]).players[0].most;
+    expect(most(true)).toHaveProperty("arcade-won:crown-chase", 1);
+    expect(most(false)).not.toHaveProperty("arcade-won:crown-chase");
   });
   it("is nothing for who left or sat it out", () => {
     expect(
