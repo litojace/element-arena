@@ -821,10 +821,15 @@ export interface PlazaObstacle {
   y: number;
   r: number;
   sy?: number;
+  /** As near as any body's middle gets, however slim it is, where that is
+   *  not `r` and half the body's width. */
+  edge?: number;
 }
 export const PLAZA_OBSTACLES: readonly PlazaObstacle[] = [
   // The basin's rim and its foot (PLAZA_FOUNTAIN): an ellipse from the rim's
-  // far edge to the wall's near foot, a few px clear all round.
+  // far edge to the wall's near foot, a few px clear all round. Its `edge` is
+  // that for everyone: `r` alone let a body slimmer than a player's (the
+  // corgi, the cat) stand inside the rim.
   (() => {
     const F = PLAZA_FOUNTAIN,
       top = F.y - F.ry - 4,
@@ -836,6 +841,7 @@ export const PLAZA_OBSTACLES: readonly PlazaObstacle[] = [
       y: (top + bottom) / 2,
       r: rx - PLAZA.radius,
       sy: rx / ry,
+      edge: rx,
     };
   })(),
   ...PLAZA_TREES.map((t) => ({ x: t.x, y: t.y, r: 22 })),
@@ -890,7 +896,7 @@ export function plazaCollide(
   R: number = PLAZA.radius,
 ) {
   for (const o of obstaclesNear(b.x, b.y)) {
-    const m = o.r + R,
+    const m = o.edge ?? o.r + R,
       dx = b.x - o.x;
     if (dx >= m || dx <= -m) continue;
     const sy = o.sy || 1,

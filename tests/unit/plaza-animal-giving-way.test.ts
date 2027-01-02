@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   PLAZA,
   PLAZA_BENCHES,
+  PLAZA_FOUNTAIN,
   plazaCollide,
 } from "../../packages/shared/src/plaza";
 import type { Seen } from "../../apps/client/src/plaza/animals/people";
@@ -157,6 +158,8 @@ describe.each(WHO)("the %s among people", (who) => {
           () => {
             p.x -= Math.cos(from) * PLAZA.speed * DT;
             p.y -= Math.sin(from) * PLAZA.speed * DT;
+            // Round the basin and the trees, as anybody.
+            plazaCollide(p);
             return [p];
           },
           (_, a) => (near = Math.min(near, gap(a[who], p))),
@@ -338,4 +341,50 @@ it("the two go round each other", () => {
     },
   );
   expect(near).toBeGreaterThan(22);
+});
+
+describe("the fountain's basin", () => {
+  const F = PLAZA_FOUNTAIN;
+  /** 1 on the outline of the basin, rim to foot; less is in it. */
+  const fromMiddle = (p: { x: number; y: number }) =>
+    Math.hypot(
+      (p.x - F.x) / F.rx,
+      (p.y - F.y - F.wall / 2) / (F.ry + F.wall / 2),
+    );
+
+  // A slim body's half width let it stand inside the rim: about one walk past
+  // somebody at the fountain in five went through it.
+  it.each([PLAZA.radius, 11, 9])(
+    "is no ground for a body half %d wide",
+    (r) => {
+      let least = Infinity;
+      for (let x = F.x - F.rx; x <= F.x + F.rx; x += 2)
+        for (let y = F.y - F.ry; y <= F.y + F.wall + F.ry; y += 2)
+          if (standable(x, y, r)) least = Math.min(least, fromMiddle({ x, y }));
+      expect(least).toBeGreaterThan(1);
+    },
+  );
+
+  it("stays clear of the corgi on its way past somebody at the rim", () => {
+    for (let k = 0; k < 40; k++) {
+      const a = plaza(),
+        angle = k * 1.7,
+        at = {
+          x: F.x + Math.cos(angle) * 150,
+          y: F.y + F.wall / 2 + Math.sin(angle) * 114,
+          emoteT: 0,
+        };
+      a.send(F.x - F.rx - 40, F.y + 10, F.x + F.rx + 40, F.y + 10);
+      let least = Infinity;
+      run(
+        T0,
+        8,
+        () => [at],
+        (_, p) => (least = Math.min(least, fromMiddle(p.corgi))),
+        a,
+      );
+      expect(least, `somebody at angle ${angle}`).toBeGreaterThan(1);
+      expect(a.corgi.x, "it gets by").toBeGreaterThan(F.x);
+    }
+  });
 });
