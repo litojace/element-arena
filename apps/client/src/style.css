@@ -4644,7 +4644,7 @@ body.battle-raid:not(.touch-mode) #battle {
   display: block;
   width: 100%;
   height: 112px;
-  overflow: visible;
+  overflow: hidden;
 }
 .raid-guide-scene text {
   text-anchor: middle;

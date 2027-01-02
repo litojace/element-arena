@@ -224,7 +224,7 @@ export const NEXT_ART_KEY = "ea-next-art";
 /**
  * This start's painting: the one the last start chose and downloaded, so it
  * is on the device before the curtain needs it. None on a first start (the
- * plain cover shows; the boot screen in index.html reads the same key).
+ * dawn sky shows; the boot screen in index.html reads the same key).
  */
 export function artForThisStart(list = LOADING_ART): LoadingArt | undefined {
   try {
@@ -259,7 +259,7 @@ export function prepareNextArt(current: string | undefined) {
     if (next) localStorage.setItem(NEXT_ART_KEY, next.id);
     else localStorage.removeItem(NEXT_ART_KEY);
   } catch {
-    return; // No storage: every start shows the plain cover.
+    return; // No storage: every start shows the dawn sky.
   }
   if (!next) return;
   const picture = new Image();
