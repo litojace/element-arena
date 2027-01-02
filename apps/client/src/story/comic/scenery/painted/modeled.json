@@ -396,13 +396,15 @@
     ]
   },
   "court_from_above": {
-    "inputs": "5bd5e7d9e68af0162f4c779f2ffc83d79dc3a1f07d23ffc200d35fe6155c3a61",
+    "inputs": "ffe914104904b15504e0db45f15acfa688478d28df52af5a46960e94bfe1c3d0",
     "scripts": [
       "scripts/comic-blender/court_from_above/__init__.py",
       "scripts/comic-blender/court_from_above/air.py",
       "scripts/comic-blender/court_from_above/below.py",
+      "scripts/comic-blender/court_from_above/near.py",
       "scripts/comic-blender/court_from_above/pictures.py",
       "scripts/comic-blender/court_from_above/rim.py",
+      "scripts/comic-blender/court_from_above/sand.py",
       "scripts/comic-blender/court_from_above/views.py",
       "scripts/comic-blender/lagoon_court/court.py",
       "scripts/comic-blender/lagoon_court/floor.py",
@@ -415,6 +417,7 @@
     ],
     "pictures": [
       "shallows-below",
+      "shallows-below-near",
       "shallows-rim"
     ]
   },

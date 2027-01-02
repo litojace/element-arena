@@ -31,3 +31,7 @@ class OverTheCourt(OverTheRim):
 ABOVE = OverTheCourt()
 VIEWS = {"panel": ABOVE}
 OUT = -MIDDLE[1]  # the court is built round its shell here: moved so that its middle is the origin
+# What of its sand shows, across and away (the court's own numbers), and how
+# close together its points lie: as fine as its picture is.
+SEEN = {"panel": ((-12.6, 12.6), (MIDDLE[1] - 4.2, MIDDLE[1] + 4.9), 0.0085),
+        "near": ((-5.2, 5.2), (MIDDLE[1] - 0.3, MIDDLE[1] + 4.9), 0.0045)}
