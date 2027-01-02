@@ -1,116 +1,110 @@
-/** Shots 33 and 34: everything comes back to the tail, a hat goes on top, and
- *  one bolt goes off along it into the neon cat. */
+/** Shots 33 and 34: home on the tail; a birthday hat, which is one kindness too
+ *  many; and one bolt goes off along the tail into the neon cat. */
 import { FRAME } from "../../../engine/camera";
 import { alive, blinks } from "../../../engine/acting";
 import { arm, both, FRONT, turning } from "../../../engine/arm-poses";
-import { bump, ease, swings } from "../../../engine/time";
+import { bump, ease, mix, swings } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
-import type { CoilTail } from "../props/coil-tail";
+import { A_HAT as HAT, BOLT_OFF } from "../plan/moments";
 import { hatOn, hatOnItsWay, type Hat } from "../props/hat-on";
 import { lanceArc } from "../props/lance-arc";
-import { leftByTheDoor } from "../props/left-by-the-door";
-import { furBall, furSnaps } from "../props/puffball";
 import { spotOnTail } from "../props/spot-on-tail";
-import { spinning } from "../props/tail-spin";
 import { NEON_NIGHT } from "../roof/night";
 import { BOLT_ENDS, SHORT_CIRCUIT, withBox } from "../shots/short-circuit";
 import { HOLDS_BOX } from "../shots/tail-at-rest";
 import { shotOf, type Clip } from "./clip";
-import { lineIn, saying } from "./lines";
 import { swungTail } from "./swinging";
 
-const BOX_CLUNKS = 0.24,
-  BALL_COMES = [0.34, 0.66] as const,
-  HAT_ON = [0.84, 1.12] as const;
-/** The hat on its way, `left` of that still to go: tossed from Coilemur's paw,
- *  over the box, in rig units about where it sits. */
-const tossed = (hat: Hat, left: number) =>
+const { lands: LANDS, comes: COMES, on: ON } = HAT,
+  { looksUp: LOOKS_UP, looksDown: LOOKS_DOWN } = HAT;
+/** The last hop home: from the left, all of them in one piece. */
+const LAST_HOP = { from: -0.34, high: 0.13, began: -0.06 } as const;
+const hopsIn = (t: number) => ({
+  x: LAST_HOP.from * (1 - ease(t, LAST_HOP.began, LANDS)),
+  up: LAST_HOP.high * bump(t, LAST_HOP.began, LANDS),
+});
+/** The hat on its way, `left` of that still to go: held up from behind
+ *  Coilemur's back, over the box, in rig units about where it sits. */
+const handedOver = (hat: Hat, left: number) =>
   hatOnItsWay(hat, {
-    right: 72 * left,
-    over: 6 * left + 26 * Math.sin(Math.PI * left),
-    turn: 150 * left,
+    right: 84 * left,
+    over: 20 * Math.sin(Math.PI * left) - 8 * left,
+    turn: 20 * left,
   });
-/** How far the tail is off its place, in heights: it dips as the box and then
- *  the ball come, goes up with "BACK!", and breathes with its owner. */
+/** How far the tail is off its place, in heights: it dips as its owner lands
+ *  and as the elastic snaps, and breathes. */
 const dipsAt = (t: number) =>
-  -0.05 * swings(t, BOX_CLUNKS, 13, 4) -
-  0.07 * swings(t, BALL_COMES[1], 11, 3.2) +
-  0.07 * bump(t, 1.02, 1.5) +
+  -0.06 * swings(t, LANDS, 11, 3.4) -
+  0.03 * swings(t, ON, 13, 4) +
   0.008 * Math.sin(t * 3.4);
-/** Its tip turns and its stripes run until it has the box. */
-const SPINS = { pace: 3.4, until: [0.2, 0.34] } as const;
-const catching = (t: number): CoilTail => {
-  const spins = 1 - ease(t, ...SPINS.until);
-  return {
-    ...spinning(HOLDS_BOX, SPINS.pace * t, spins),
-    runs: SPINS.pace * Math.min(t, SPINS.until[1]),
-  };
-};
-/** At the end the hat slips a finger's width. */
-const HAT_MOVES = { at: [2.46, 2.62], by: 0.5 } as const;
-const YOU_CAME_BACK = lineIn(33, "ep3-14-coilemur");
+/** Its own light, as it gets an idea. */
+const IDEA = [LOOKS_DOWN + 0.1, 1.98] as const,
+  DULL = 0.35;
 const A_HAT: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 33),
-  seconds: 2.8,
-  moves(t, { who: [coilemur, puffball], box }, { hat, metal }) {
+  seconds: 2,
+  faces: {
+    voltkit: [
+      { from: 0, mood: "normal" },
+      { from: LOOKS_UP, mood: "normal", gaze: "up" },
+    ],
+  },
+  moves(t, { who: [coilemur, voltkit], box }, { hat, metal }) {
     const dips = dipsAt(t),
-      comes = 1 - ease(t, 0, BOX_CLUNKS),
-      ball = 1 - ease(t, ...BALL_COMES),
-      sways = swings(t, BALL_COMES[1], 13, 4),
-      down = 1 - ease(t, ...HAT_ON),
-      snaps = bump(t, HAT_ON[1] - 0.04, HAT_ON[1] + 0.2);
+      hops = hopsIn(t),
+      late = hopsIn(t - 0.05),
+      left = 1 - ease(t, COMES, ON),
+      reaches = ease(t, COMES - 0.1, COMES + 0.12),
+      // (It lets go of it, and beams.)
+      beams = ease(t, ON + 0.06, ON + 0.3),
+      lands = bump(t, LANDS - 0.03, LANDS + 0.24),
+      snaps = bump(t, ON - 0.04, ON + 0.2);
     return {
       who: [
         {
           ...coilemur,
-          ...withBox(metal, swungTail(catching(t), { right: 0, up: dips })),
-          mouth: saying(YOU_CAME_BACK, t, "shut" as const),
-          arms: turning(both(FRONT.hangs), both(FRONT.up), ease(t, 0.6, 0.85)),
+          ...withBox(metal, swungTail(HOLDS_BOX, { right: 0, up: dips })),
+          at: { ...coilemur.at, x: coilemur.at.x + hops.x, up: hops.up },
+          mouth: beams > 0.3 ? "open" : "shut",
+          arms: turning(
+            turning(both(FRONT.hangs), both(FRONT.shows), reaches),
+            both(FRONT.up),
+            beams,
+          ),
           act(s) {
             alive(s, t, 2.1, 0.8);
-            s.move(-3 * bump(t, 0.8, 1.25), 0);
-            tilts(s, -6 * bump(t, 0.8, 1.3));
+            s.squash(1 + 0.05 * lands, 1 - 0.07 * lands);
+            tilts(s, -5 * reaches * (1 - beams));
             s.shut(blinks(t, [0.5]));
           },
         },
-        ...(ball < 1
-          ? [
-              {
-                ...puffball,
-                at: {
-                  ...puffball.at,
-                  x: puffball.at.x - 1.5 * ball + 0.03 * sways,
-                  // (It hangs on it too, a moment late.)
-                  up: puffball.at.up + 0.25 * ball + dipsAt(t - 0.06),
-                },
-                tilt: 14 * ball + 6 * sways,
-                behind: [furBall(0.2 + t * 0.4)],
-                before: [
-                  furSnaps(0.2 + t),
-                  ...(t > HAT_ON[0]
-                    ? [
-                        down > 0
-                          ? tossed(hat, down)
-                          : hatOn(hat, HAT_MOVES.by * ease(t, ...HAT_MOVES.at)),
-                      ]
-                    : []),
-                ],
-                act(s) {
-                  alive(s, t, 3.2, 0.9);
-                  tilts(s, -4);
-                  s.shut(blinks(t, [1.5, 2.3], 0.2));
-                  s.squash(1 + 0.03 * snaps, 1 - 0.05 * snaps);
-                },
-              } satisfies Actor,
-            ]
-          : []),
+        {
+          ...voltkit,
+          gaze: t > LOOKS_UP && t < LOOKS_DOWN ? "up" : undefined,
+          glows: mix(DULL, 1, ease(t, ...IDEA)),
+          at: {
+            ...voltkit.at,
+            x: voltkit.at.x + late.x,
+            // (It hangs on it too, a moment late.)
+            up: voltkit.at.up + late.up + dipsAt(t - 0.06),
+          },
+          tilt: 5 * swings(t, LANDS, 12, 4),
+          before:
+            t > COMES ? [left > 0 ? handedOver(hat, left) : hatOn(hat)] : [],
+          act(s) {
+            alive(s, t, 3.2, 0.9);
+            tilts(s, -4);
+            s.shut(blinks(t, [LOOKS_UP - 0.08, LOOKS_DOWN - 0.06], 0.18));
+            s.squash(1 + 0.03 * snaps, 1 - 0.05 * snaps);
+          },
+        },
       ],
       box: box && {
         ...box,
-        x: box.x - 0.75 * comes,
-        up: box.up + 0.5 * comes + 0.9 * dips,
-        tilt: 8 - 40 * comes + 5 * swings(t, BOX_CLUNKS, 15, 5),
+        x: box.x + hops.x,
+        up: box.up + hops.up + 0.9 * dips,
+        tilt: 8 + 3 * swings(t, LANDS, 15, 5),
       },
     };
   },
@@ -119,7 +113,11 @@ const A_HAT: Clip = {
 /** The way it takes: off Voltkit's paw into the tail's tip, along the stripes
  *  to the root, and from there into the sign. */
 const ALONG = [1, 0.8, 0.6, 0.4, 0.2, 0] as const,
-  RUNS_ALONG = { from: 0.14, until: 0.44, lasts: 0.2 } as const;
+  RUNS_ALONG = {
+    from: BOLT_OFF - 0.26,
+    until: BOLT_OFF + 0.04,
+    lasts: 0.2,
+  } as const;
 function alongTheTail(owner: Actor["at"], paw: Actor["at"], t: number) {
   const { from, until, lasts } = RUNS_ALONG,
     spots = [paw, ...ALONG.map((k) => spotOnTail(owner, HOLDS_BOX, k))],
@@ -139,12 +137,19 @@ const THIN = { near: 0.5, far: 0.5 } as const,
 /** Voltkit's paw that is held out, from its feet. */
 const PAW = { right: 0.3, up: 0.34 } as const;
 /** The bolt grows and fades; the white light swells over it, once. */
-const BOLT = { comes: [0.4, 0.55], goes: [0.95, 1.2] } as const,
-  WHITE = { swells: [0.5, 0.95], fades: [0.95, 1.45], most: 0.72 } as const;
+const BOLT = {
+    comes: [BOLT_OFF, BOLT_OFF + 0.15],
+    goes: [BOLT_OFF + 0.55, BOLT_OFF + 0.8],
+  } as const,
+  WHITE = {
+    swells: [BOLT_OFF + 0.1, BOLT_OFF + 0.55],
+    fades: [BOLT_OFF + 0.55, BOLT_OFF + 1.05],
+    most: 0.72,
+  } as const;
 const ONE_BOLT: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 34),
-  seconds: 1.5,
-  moves(t, { who: [coilemur, puffball], lights = [] }) {
+  seconds: 1.9,
+  moves(t, { who: [coilemur, voltkit], lights = [] }) {
     const strong = ease(t, ...BOLT.comes) * (1 - ease(t, ...BOLT.goes)),
       white =
         WHITE.most * ease(t, ...WHITE.swells) * (1 - ease(t, ...WHITE.fades)),
@@ -152,13 +157,12 @@ const ONE_BOLT: Clip = {
     return {
       state: { night: { ...NEON_NIGHT, cat: 1 + 0.6 * strong } },
       things: [
-        ...leftByTheDoor(),
         ...alongTheTail(
           coilemur.at,
           {
-            ...puffball.at,
-            x: puffball.at.x + PAW.right,
-            up: puffball.at.up + PAW.up,
+            ...voltkit.at,
+            x: voltkit.at.x + PAW.right,
+            up: voltkit.at.up + PAW.up,
           },
           t,
         ),
@@ -181,10 +185,9 @@ const ONE_BOLT: Clip = {
           act: (s) => alive(s, t, 2.1, 0.8),
         },
         {
-          ...puffball,
-          behind: [furBall(0.2 + t * 0.4)],
-          // Down on its feet again, from where the tail had it.
-          at: { ...puffball.at, up: 0.16 * (1 - ease(t, 0, 0.2)) },
+          ...voltkit,
+          // Down on its feet, from where the tail had it.
+          at: { ...voltkit.at, up: 0.16 * (1 - ease(t, 0, 0.2)) },
           arms: turning(
             both(FRONT.hangs),
             [arm("armL", FRONT.hip), arm("armR", FRONT.out)],
@@ -192,7 +195,7 @@ const ONE_BOLT: Clip = {
           ),
           act(s) {
             alive(s, t, 3.2, 0.8);
-            tilts(s, 5 * aims - 6 * bump(t, 0.4, 0.75));
+            tilts(s, 5 * aims - 6 * bump(t, BOLT_OFF, BOLT_OFF + 0.35));
           },
         },
       ],

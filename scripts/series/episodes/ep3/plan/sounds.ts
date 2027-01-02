@@ -2,7 +2,10 @@
  *  played: ../sound/script.ts lays it on the film's clock. */
 import { gallopLands, RUNS } from "./gallop-lands";
 import {
+  A_HAT,
   ARRIVES,
+  BOLT_OFF,
+  BOLT_UP,
   COMES_UP,
   BAG_LATE,
   PULLS,
@@ -23,16 +26,12 @@ import {
   LANDS_RUNNING,
   POPS_OFF,
   WINDS_IN,
-  hotHopLands,
-  POPS_OFF_AGAIN,
   HAT_SLIPS,
   GOES_OUT,
   KNOCKS,
   LANDINGS,
-  RUNS_OFF,
   ROWS_COME_BACK,
   CAT_COMES_BACK,
-  BREATHS,
   BUBBLE_POPS,
   ALL_HOLD,
   ARMS_CLOSE,
@@ -42,7 +41,6 @@ import {
   JOY_SPINS,
   PLOPS,
   TAIL_SHAKES,
-  STAIR_STEPS,
   ROCKS,
   SHUTS,
   MOSSLOTH_STEPS,
@@ -97,18 +95,6 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("thunk-in-fur", STUCK.back, "under"),
   ],
   "2": [one("stamp", 0.1, "front")],
-  "2b": [
-    ...STAIR_STEPS.flatMap((steps, floor) =>
-      steps.map((at, n) =>
-        // (Heavier with every floor.)
-        one(n % 2 ? "stair-step-right" : "stair-step-left", at, floor * 2 - 9),
-      ),
-    ),
-    ...BREATHS.map(({ from, until }, n) =>
-      // (The second is only what was left.)
-      one("tired-breath", from, n ? "under" : "beside", { for: until - from }),
-    ),
-  ],
   "3": [
     one("door-bangs", ARRIVES.bangs, "front"),
     one("pats", ARRIVES.lands, "beside"),
@@ -133,7 +119,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("door-clicks", SHUTS.slams, "beside"),
     one("tired-breath", SHUTS.slams + 0.45, "under", { for: 0.6 }),
   ],
-  "8b": all("pats", [0.1, 0.45, 0.8, 1.15, 1.5, 1.85], "far"),
+  "8b": all("pats", [0.1, 0.45, 0.8, 1.15, 1.5], "far"),
   "9": [one("squeak", 0.12, "far", { for: 0.16 })],
   "10": [
     one("elevator-bell", 0.12, "beside"),
@@ -186,11 +172,11 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("wire-pays-out", POPS_OFF, "under", { for: 1.7 - POPS_OFF }),
   ],
   "26": [
-    one("wire-climbs", 0, "beside", { for: 1.18 }),
-    one("steps", 0, "under", { lands: gallopLands(RUNS.onTheSpot, 1.15) }),
+    one("wire-climbs", 0, "beside", { for: 1.48 }),
+    one("steps", 0, "under", { lands: gallopLands(RUNS.onTheSpot, 1.45) }),
     // (Coilemur, not yet seen.)
     one("steps", 0.6, "far", {
-      lands: gallopLands(RUNS.coilemurTrots, 0.55),
+      lands: gallopLands(RUNS.coilemurTrots, 0.85),
     }),
   ],
   "26b": [one("tail-spins", WINDS_IN.turns, "beside", { for: 0.74 })],
@@ -200,35 +186,17 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("bucket-clinks", BACK_AGAIN.thunk + 0.1, "far"),
     one("rustle", BACK_AGAIN.towel - 0.08, "under", { for: 0.3 }),
     ...all("pats", BACK_AGAIN.rubs, "under"),
-  ],
-  "30": [
-    one("hot-coals", 0, "far", { for: 6.1 }),
-    ...all("pats", hotHopLands(RUNS_OFF.from), "far"),
-    one("steps", RUNS_OFF.from, "under", {
-      lands: gallopLands(RUNS.offTheCoals, RUNS_OFF.until - RUNS_OFF.from),
-    }),
-    one("rustle", POPS_OFF_AGAIN.pops, "under", { for: 0.28 }),
-  ],
-  "31": [
-    one("steps", 0, "under", { lands: gallopLands(RUNS.rail, 0.48) }),
-    one("squeak", 0.5, "beside", { for: 0.4 }),
-    one("rail-hums", 0.1, "under", { for: 1.2 }),
-  ],
-  "32": [
-    one("sign-zap", 0.08, "front", { for: 0.45 }),
-    one("puff", 0.34, "beside", { for: 0.5 }),
+    ...all("pats", [BACK_AGAIN.hops + 0.28, BACK_AGAIN.hops + 0.6], "far"),
   ],
   "33": [
-    one("tail-spins", 0, "beside", { for: 0.3 }),
-    one("box-down", 0.24, "beside"),
-    one("twang", 0.36, "beside"),
-    one("soft-thud", 0.66, "beside"),
-    one("elastic", 1.1, "beside"),
+    one("soft-thud", A_HAT.lands, "under"),
+    one("rustle", A_HAT.comes, "far", { for: 0.3 }),
+    one("elastic", A_HAT.on, "beside"),
   ],
   "34": [
-    one("spark", 0.05, "under", { for: 0.45 }),
-    one("one-bolt", 0.4, "front", { for: 0.75 }),
-    one("hum-swells", 0.45, "beside", { for: 1.05 }),
+    one("spark", BOLT_OFF - 0.35, "under", { for: 0.45 }),
+    one("one-bolt", BOLT_OFF, "front", { for: 0.75 }),
+    one("hum-swells", BOLT_OFF + 0.05, "beside", { for: 1.05 }),
   ],
   "35": [
     one("hum-dies", GOES_OUT.cat, "beside", { for: 0.95 }),
@@ -291,17 +259,14 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("thunk-in-fur", PLOPS, "beside"),
   ],
   "53": [one("elastic", 2.4, "under")],
-  "54": [
-    one("zip", 0.1, "under"),
-    one("bright-note", 0.34, "beside"),
-    one("elevator-bell", 1, "beside"),
-  ],
   "55": [
+    one("zip", BOLT_UP.from, "under"),
+    one("bright-note", BOLT_UP.until, "beside"),
     one("elevator-doors", 0.05, "under", { for: 0.45 }),
     one("motor", 1.3, "under", { for: 1 }),
   ],
   "56": [one("spoon-clinks", BADGE_CLINKS_AT, "front")],
-  "57": [one("ink-creeps", 0, "under", { for: 1.5 })],
+  "57": [one("ink-creeps", 0, "under", { for: 2 })],
   "58": [
     one("eye-string", 0.1, "beside"),
     one("ink-creeps", 0.6, "far", { for: 0.7 }),
@@ -348,7 +313,7 @@ export const BEHIND: readonly Behind[] = [
   { kind: "rain", from: "47b", to: "47b", level: -30 },
   // The neon hums on the tune's last note, until it dies.
   { kind: "lamp-hum", from: "1", to: "1", level: "barely" },
-  { kind: "lamp-hum", from: "2b", to: "34", level: "barely" },
+  { kind: "lamp-hum", from: "3", to: "34", level: "barely" },
 ];
 
 /** A moment of the film: so many seconds into a shot. */

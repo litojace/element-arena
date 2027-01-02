@@ -4,7 +4,6 @@ import { alive, blinks } from "../../../engine/acting";
 import { clamp, ease, mix } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import { hatOn, SLIPPED } from "../props/hat-on";
-import { furBall } from "../props/puffball";
 import { BLACKOUT, NEON_NIGHT, type Night } from "../roof/night";
 import { SHINES_FROM_THE_DOOR, SHORT_CIRCUIT } from "../shots/short-circuit";
 import { shotOf, type Clip } from "./clip";
@@ -46,7 +45,7 @@ const OOPS = lineIn(36, "ep3-16-voltkit"),
 const OOPS_IN_THE_DARK: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 36),
   seconds: 1.9,
-  moves(t, { who: [coilemur, puffball], lights = [], box }, { hat }) {
+  moves(t, { who: [coilemur, voltkit], lights = [], box }, { hat }) {
     const slips = ease(t, ...HAT_SLIPS),
       // After the word nothing moves but the hat.
       stirs = 1 - ease(t, HAT_SLIPS[0] - 0.12, HAT_SLIPS[0]),
@@ -64,10 +63,9 @@ const OOPS_IN_THE_DARK: Clip = {
       who: [
         { ...coilemur, act: (s) => alive(s, t, 2.1, 0.7 * stirs) },
         {
-          ...{ ...puffball, says: undefined },
+          ...{ ...voltkit, says: undefined },
           glows: 0.5 * comes,
           mouth: saying(OOPS, t, "small" as const, "worried"),
-          behind: [furBall(0.2 + Math.min(t, HAT_SLIPS[0]) * 0.3)],
           before: [hatOn(hat, SLIPPED * slips)],
           act(s) {
             alive(s, t, 3.2, 0.7 * stirs);

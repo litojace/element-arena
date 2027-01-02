@@ -30,7 +30,7 @@ test("the plan has each scenery shot, in order and as long as it is", () => {
 });
 test("scenery takes no number from the other shots", () => {
   const numbers = timedShots().map((it) => it.number);
-  expect(numbers.slice(0, 4)).toEqual(["1", "2", "2b", "3"]);
+  expect(numbers.slice(0, 4)).toEqual(["1", "2", "3", "3b"]);
   expect(numbers.at(-1)).toBe("62");
   expect(numbers[numbers.indexOf("47b") + 1]).toBe("49");
 });

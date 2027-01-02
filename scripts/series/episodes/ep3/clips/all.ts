@@ -1,4 +1,6 @@
 /** Every shot that moves, in the film's order. */
+import { nameOfClip } from "../plan/cut";
+import { actedAt, filmedAt } from "../plan/pace";
 import type { Clip } from "./clip";
 import { BY_THE_FLAME_CLIPS } from "./by-the-flame";
 import { COME_CLOSER } from "./come-closer";
@@ -12,8 +14,6 @@ import { UP_THE_STAIRS } from "./up-the-stairs";
 import { WHY_NOBODY_STAYS } from "./why-nobody-stays";
 import { RUNS_CLIPS } from "./runs";
 import { BIRTHDAY } from "./birthday";
-import { HOT_FEET } from "./hot-feet";
-import { SHORT_CIRCUIT_CLIPS } from "./short-circuit";
 import { BACK_AGAIN_CLIP } from "./back-again";
 import { OVER_TO_THE_DOOR_CLIP } from "./over-to-the-door";
 import { UP_THE_LAST_STEPS_CLIP } from "./up-the-last-steps";
@@ -37,6 +37,16 @@ import { SAYS_RUN_CLIP } from "./says-run";
 import { STUCK } from "./stuck";
 import { WEARS_IRON } from "./wears-iron";
 
+/** A clip on the film's clock (plan/pace.ts). */
+function paced(clip: Clip): Clip {
+  const name = nameOfClip(clip.shot.shot);
+  return {
+    ...clip,
+    seconds: filmedAt(name, clip.seconds),
+    moves: (t, ...more) => clip.moves(actedAt(name, t), ...more),
+  };
+}
+
 export const CLIPS: readonly Clip[] = [
   COLD_OPEN,
   ...UP_THE_STAIRS,
@@ -58,8 +68,6 @@ export const CLIPS: readonly Clip[] = [
   OVER_TO_THE_DOOR_CLIP,
   WINDS_IN_CLIP,
   BACK_AGAIN_CLIP,
-  HOT_FEET,
-  ...SHORT_CIRCUIT_CLIPS,
   ...BIRTHDAY,
   ...LIGHTS_OUT,
   ...BY_THE_FLAME_CLIPS,
@@ -74,4 +82,6 @@ export const CLIPS: readonly Clip[] = [
   KEYS_LIFT,
   HIDES_BEHIND_PIPE,
   THE_FREEZE,
-].sort((a, b) => a.shot.shot - b.shot.shot);
+]
+  .map(paced)
+  .sort((a, b) => a.shot.shot - b.shot.shot);

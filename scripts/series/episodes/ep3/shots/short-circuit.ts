@@ -7,7 +7,7 @@ import { PLANTED } from "../../ep2/cast/strides";
 import type { Actor } from "../cast/roof-actors";
 import { coilPast, tailHolding, type CoilTail } from "../props/coil-tail";
 import { coalLight, hotCoals } from "../props/hot-coals";
-import { COALS, leftByTheDoor } from "../props/left-by-the-door";
+import { COALS } from "../props/left-by-the-door";
 import { lanceArc } from "../props/lance-arc";
 import { hatOn, SLIPPED } from "../props/hat-on";
 import { furBall, furSnaps } from "../props/puffball";
@@ -67,6 +67,14 @@ const puffball = (look: Partial<Actor>): Actor => ({
   arms: both(FRONT.startled),
   behind: [furBall()],
   before: [furSnaps()],
+  ...look,
+});
+
+/** And from shot 33 on, hung on the tail's tip by its back, before its box. */
+const onTheTail = (look: Partial<Actor>): Actor => ({
+  ...{ id: "voltkit", facing: "down", at: BY_THE_DOOR.voltkit },
+  ...{ mood: "normal", mouth: "flat", layer: 3 },
+  arms: both(FRONT.hangs),
   ...look,
 });
 
@@ -208,16 +216,15 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
     lens: facing(7.15, 2.5, { y: -0.9, horizon: 480 }),
     state: HOUSE_OPEN,
     staged: ({ metal, hat }) => ({
-      things: leftByTheDoor(),
       who: [
         coilemur({
           ...withBox(metal),
           at: BY_THE_DOOR.coilemur,
           ...{ mood: "happy", mouth: "open", arms: both(FRONT.up) },
         }),
-        puffball({
+        onTheTail({
           ...{ at: { ...BY_THE_DOOR.voltkit, up: 0.16 }, mouth: "flat" },
-          before: [furSnaps(), hatOn(hat)],
+          before: [hatOn(hat)],
           act: (s) => tilts(s, -4),
         }),
       ],
@@ -234,14 +241,14 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
           ...{ ...withBox(metal), at: BY_THE_DOOR.coilemur },
           ...{ mood: "surprised", mouth: "agape", arms: both(FRONT.startled) },
         }),
-        puffball({
+        onTheTail({
           ...{ at: BY_THE_DOOR.voltkit, mood: "determined" },
           before: [hatOn(hat)],
           arms: [arm("armL", FRONT.hip), arm("armR", FRONT.out)],
         }),
       ],
       box: boxOnTail(BY_THE_DOOR.coilemur),
-      things: [...leftByTheDoor(), lanceArc(...BOLT_ENDS, 0.7)],
+      things: [lanceArc(...BOLT_ENDS, 0.7)],
       lights: [
         {
           // On the floor before them, where the arc is near and thick.
@@ -277,7 +284,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
           ...{ at: BY_THE_DOOR.coilemur, mood: "surprised" },
           mouth: "small",
         }),
-        puffball({
+        onTheTail({
           ...{ at: BY_THE_DOOR.voltkit, mood: "worried" },
           ...{ says: "pucker", glows: 0.5, tail: TAILS.pleased },
           before: [hatOn(hat, SLIPPED)],
@@ -286,7 +293,6 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
         }),
       ],
       box: boxOnTail(BY_THE_DOOR.coilemur),
-      things: leftByTheDoor(),
       lights: [
         {
           at: { x: 6.9, y: -0.2, up: 0.8 },

@@ -12,7 +12,7 @@ import type { Actor } from "../cast/roof-actors";
 import { GOES, goesAlong, OVER_TO_THE_DOOR } from "../shots/over-to-the-door";
 import type { Clip } from "./clip";
 
-const SECONDS = 2.2,
+const SECONDS = 1.6,
   SIZE = 1 / RIG_TALL;
 /** How each of them walks, and how far its arms swing. */
 const WALKS = {

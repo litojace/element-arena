@@ -11,8 +11,8 @@ import type { RoofShot } from "./shot";
 const Y = -0.15;
 /** Where the two are from and to, in the shot's time; the camera is ahead of
  *  them by then, at the door. */
-export const GOES = { voltkit: [3.95, 5.8], pyranda: [3, 4.8] } as const;
-const CAMERA = { at: [3.6, 6.5], wide: 4.9, horizon: 640 } as const;
+export const GOES = { voltkit: [4.45, 5.8], pyranda: [3.49, 4.8] } as const;
+const CAMERA = { at: [4.4, 6.5], wide: 4.9, horizon: 640 } as const;
 export const goesAlong = (k: number) =>
   facing(mix(...CAMERA.at, k), CAMERA.wide, {
     ...{ y: Y, horizon: CAMERA.horizon },

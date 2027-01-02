@@ -14,7 +14,7 @@ import type { RoofThings } from "../props/roof-things";
 import { slippedGoggles } from "../props/slipped-goggles";
 import { spotOnTail } from "../props/spot-on-tail";
 import { HANGS_LONG, towelOnHead } from "../props/towel";
-import { towelLetGo } from "../props/towel-let-go";
+import { towelSlipsOff } from "../props/towel-let-go";
 import { HUGGED } from "../shots/flies-backward";
 import { coilemurPulls } from "../shots/hangs-on-tail";
 import { wireBetween } from "../shots/runs-for-it";
@@ -160,22 +160,17 @@ function away(t: number): Actor {
     at: { ...at, up: mix(at.up + 0.14 * Math.sin(Math.PI * k), up, k) },
   };
 }
-/** From its feet to the towel's lower edge. */
-const OVER_IT = 0.37,
-  /** In degrees, clockwise. */
-  FALLS_TURNED = 6;
+/** In degrees, clockwise. */
+const FALLS_TURNED = 6;
 /** Its head turns out from under the towel, which stays there for a moment, and
  *  falls. */
 function dropsTowel(t: number) {
-  const at = TOWEL_LIES,
-    { right, up } = shakenAt(PUSHES),
-    falls = Math.max(0, t - POPS + 0.04);
-  return towelLetGo(
-    {
-      x: mix(HOT.voltkit.x + right, at.x, clamp(falls / 0.36)),
-      y: HOT.voltkit.y,
-      up: Math.max(0, HOT.voltkit.up + up + OVER_IT - 4.9 * falls ** 2),
-    },
+  const { right, up } = shakenAt(PUSHES),
+    { x, y, up: over } = HOT.voltkit;
+  return towelSlipsOff(
+    { x: x + right, y, up: over + up },
+    TOWEL_LIES.x,
+    t - POPS + 0.04,
     FALLS_TURNED + 14 * swings(t, PUSHES, 9, 3),
   );
 }

@@ -11,11 +11,11 @@ export const ARRIVES = { bangs: 0.06, leaps: 0.15, lands: 0.45 } as const;
  *  who comes up step by step, puts one mitt on the sill, then the other, and
  *  falls out over it. */
 export const COMES_UP = {
-  blinks: [0.15, 0.8],
-  ...{ leans: 0.4, sees: 1.8 },
-  steps: [1.3, 1.95, 2.65, 3.4],
-  paws: [2.37, 3.1],
-  ...{ falls: 4.27, seconds: 4.55 },
+  blinks: [0.45, 1.1],
+  ...{ leans: 0.7, sees: 2.2 },
+  steps: [1.7, 2.35, 3.05, 3.8],
+  paws: [2.77, 3.5],
+  ...{ falls: 4.67, seconds: 4.95 },
 } as const;
 /** Shot 4: each pull brings Pyranda so much further, in heights; the last mitt
  *  slips. The bag comes after it by so many seconds. */
@@ -35,10 +35,10 @@ export const ROCKS = [
 /** Shot 8: both turn back to the stairs' door; Voltkit walks it round with its
  *  hip, one last bump, and it is shut; then it looks over to the other door. */
 export const SHUTS = {
-  turns: { voltkit: 0.3, pyranda: 0.42 },
-  sits: [0.75, 1.1],
-  pushes: [0.7, 1.75],
-  ...{ bumps: 1.95, slams: 2.1, looks: 3, seconds: 3.4 },
+  turns: { voltkit: 0.25, pyranda: 0.36 },
+  sits: [0.65, 1],
+  pushes: [0.6, 1.45],
+  ...{ bumps: 1.6, slams: 1.75, looks: 2.42, seconds: 2.8 },
 } as const;
 /** Shot 10: Mossloth's one step: the one foot, a rest, the other. */
 export const MOSSLOTH_STEPS = {
@@ -79,8 +79,9 @@ export const FIRST_PULL = {
 /** Shot 19: it pushes off, lets go at "GO!", and is back. */
 export const PUSHES_OFF = { from: 0.42, until: 1.28, back: 1.42 } as const;
 
-/** Shot 24: their eyes meet; Pyranda nods; both look at the stairs. */
-export const SAYS_RUN = { looks: 0.3, nods: 1, turns: 1.24 } as const;
+/** Shot 24: their eyes meet; Pyranda makes up its mind; both look at the
+ *  stairs. */
+export const SAYS_RUN = { looks: 0.3, dares: 0.9, turns: 1.1 } as const;
 /** Shot 25: the box is back on its head; it pops off the tail. */
 export const BOX_UP = 0.2,
   POPS_OFF = 0.27;
@@ -91,7 +92,7 @@ export const WINDS_IN = { turns: 0.15, runs: 0.3, smiles: 0.7 } as const;
 /** Shot 27: on the tail again; the towel comes down; each rub with it; the first
  *  hop home. */
 export const BACK_AGAIN = {
-  ...{ thunk: 0.35, towel: 0.74, hops: 2.4 },
+  ...{ thunk: 0.35, towel: 0.74, hops: 2.85 },
   rubs: [0.92, 1.3, 1.62, 1.94],
 } as const;
 
@@ -157,9 +158,23 @@ export const BUBBLE_POPS = 0.48,
  *  seat. */
 export const TAIL_SHAKES = 0.4,
   LANDINGS = {
-    ...{ spoon: 0.74, umbrella: 0.84, bucket: 0.94, bell: 1.04 },
+    ...{ spoon: 0.74, umbrella: 0.96, bucket: 1.2, bell: 1.38 },
   } as const,
-  PLOPS = 0.98;
+  PLOPS = 1.72;
+
+/** Shot 55: its tail shoots up beside it, once its friends are behind glass. */
+export const BOLT_UP = { from: 0.55, until: 0.8 } as const;
+
+/** Shot 34: its paw has aimed at the wire for half a second; then the bolt is
+ *  in the sign. */
+export const BOLT_OFF = 0.8;
+
+/** Shot 33: down from the last hop; the hat comes from behind its back; its
+ *  elastic snaps; Voltkit looks up at it, and down again. */
+export const A_HAT = {
+  ...{ lands: 0.28, comes: 0.34, on: 0.9 },
+  ...{ looksUp: 1.15, looksDown: 1.6 },
+} as const;
 
 /** Shot 56: the badge meets the tail's tip. */
 export const BADGE_CLINKS_AT = 0.27;

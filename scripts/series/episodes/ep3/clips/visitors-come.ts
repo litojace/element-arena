@@ -60,7 +60,7 @@ function leapsOut(coilemur: Actor, t: number): Actor {
 }
 const VISITORS_CALL: Clip = {
   shot: shotOf(VISITORS, 13),
-  seconds: 1.9,
+  seconds: 2.26,
   moves(t, { who: [coilemur, voltkit, pyranda, mossloth] }) {
     const back = ease(t, ...HOPS_BACK),
       taps = bump(t, TAPS_AT - 0.16, TAPS_AT + 0.24),

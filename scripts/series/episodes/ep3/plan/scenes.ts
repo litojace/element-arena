@@ -18,7 +18,7 @@ const STARTS: readonly (readonly [first: string, name: string])[] = [
   ["13", "The very long tail"],
   ["18a", "The first pull"],
   ["23", "Then you stay forever"],
-  ["30", "The second run"],
+  ["33", "A hat, and a bolt"],
   ["35", "The lights go out"],
   ["42", "Three knocks, and five minutes"],
   ["47b", "The morning"],

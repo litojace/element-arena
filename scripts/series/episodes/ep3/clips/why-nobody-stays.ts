@@ -1,5 +1,5 @@
-/** Shot 16: one of them has seen it. Pyranda looks at the bucket, at Coilemur, at
- *  the bucket, takes a step back into Mossloth, and swallows. */
+/** Shot 16: one of them has seen it. Pyranda looks at the bucket, at Coilemur,
+ *  takes a step back into Mossloth, and swallows. */
 import { alive, blinks } from "../../../engine/acting";
 import { faceAt, type FaceMark } from "../../../engine/faces";
 import { tailThrough } from "../../../engine/tail-moves";
@@ -16,8 +16,7 @@ import { lineIn, saying } from "./lines";
 const WHY = lineIn(16, "ep3-07-pyranda");
 const LOOKS: readonly FaceMark[] = [
   { from: 0, mood: "worried", gaze: "right" },
-  { from: 0.3, mood: "worried", gaze: "up-right" },
-  { from: 0.62, mood: "worried", gaze: "right" },
+  { from: 0.42, mood: "worried", gaze: "up-right" },
   { from: 2.5, mood: "worried" },
 ];
 /** One foot back, and the other after it, until it stands against Mossloth. */
@@ -26,7 +25,7 @@ const STEP = { far: 0.27, first: [0.8, 1], second: [1, 1.18] } as const,
 
 export const WHY_NOBODY_STAYS: Clip = {
   shot: shotOf(TOO_FRIENDLY, 16),
-  seconds: 3.5,
+  seconds: 3.2,
   faces: { pyranda: LOOKS },
   moves(t, { who: [pyranda, voltkit, mossloth] }) {
     const { face, shut } = faceAt(t, LOOKS),

@@ -2,6 +2,7 @@
  *  (On the floor: towel-heap.ts.) */
 import { newCanvas, type Picture } from "../../../engine/paint";
 import { RIG_TALL } from "../../../engine/studio";
+import { clamp, mix } from "../../../engine/time";
 import type { Place } from "../../ep2/kitchen/lens";
 import { CM } from "../../ep2/kitchen/surfaces";
 import { resting } from "../roof/on-ground";
@@ -27,7 +28,7 @@ function paintLoose(): Picture {
   };
 }
 /** Its lower edge `at.up` over the floor, turned by `turn` degrees. */
-export function towelLetGo(at: Place, turn: number): Thing {
+function towelLetGo(at: Place, turn: number): Thing {
   const art = paintLoose();
   return (lens) =>
     resting(lens, art, {
@@ -35,3 +36,22 @@ export function towelLetGo(at: Place, turn: number): Thing {
       ...{ shadow: [56, 20], own: 0.7, layer: 4 },
     });
 }
+/** From its wearer's feet to its lower edge, in heights. */
+const OVER_FEET = 0.37,
+  FALLS_FOR = 0.36;
+/** It slips off who wore it there, whose feet were at `from`, and has been
+ *  falling for so many seconds: to the floor at `to`. */
+export const towelSlipsOff = (
+  from: Place,
+  to: number,
+  falls: number,
+  turn: number,
+): Thing =>
+  towelLetGo(
+    {
+      x: mix(from.x, to, clamp(falls / FALLS_FOR)),
+      y: from.y,
+      up: Math.max(0, from.up + OVER_FEET - 4.9 * Math.max(0, falls) ** 2),
+    },
+    turn,
+  );

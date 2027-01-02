@@ -63,7 +63,7 @@ function hurries(still: Actor, t: number): Actor {
 }
 const ALONG_THE_ROOF: Clip = {
   shot: shotOf(RUNS_FOR_IT, 25),
-  seconds: 1.7,
+  seconds: 1.74,
   faces: { coilemur: [{ from: 0, mood: "happy", gaze: "left" }] },
   moves(t, { who: [voltkit, , pyranda, mossloth] }, { metal }) {
     const runner = getsOff(voltkit, t),
@@ -111,18 +111,18 @@ const TAUT = { gains: 0.05, loses: 0.09 } as const,
   /** From where shot 25 left it, up to the door. */
   COMES = { until: 0.3, x: 0.62, y: 0.35 } as const;
 /** Its tail whips until the wire has it. */
-const WHIPS_UNTIL = 0.62;
+const WHIPS_UNTIL = 0.92;
 const HAIR_FROM_THE_HANDLE: Clip = {
   shot: shotOf(RUNS_FOR_IT, 26),
-  seconds: 1.2,
+  seconds: 1.5,
   moves(t, { who: [voltkit] }) {
     // A little nearer, a little nearer; then the wire takes it back.
     const comes = 1 - ease(t, -0.1, COMES.until),
       x =
         voltkit.at.x +
         COMES.x * comes +
-        TAUT.gains * (1 - ease(t, 0, 0.75)) +
-        TAUT.loses * ease(t, 0.95, 1.2),
+        TAUT.gains * (1 - ease(t, 0, 1.05)) +
+        TAUT.loses * ease(t, 1.25, 1.5),
       at = { ...voltkit.at, x, y: voltkit.at.y + COMES.y * comes };
     return {
       ...wireOn({ at }, 1.6, -0.05),

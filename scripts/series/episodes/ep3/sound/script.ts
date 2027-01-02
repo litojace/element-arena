@@ -6,6 +6,7 @@ import { fromDb } from "../../../sound/dsp";
 import { linesIn } from "../film/lines";
 import { LAST_SHOT, THE_END } from "../film/the-end";
 import { CUT_SHOTS, cutShot, FILM_SECONDS } from "../plan/cut";
+import { filmedAt } from "../plan/pace";
 import {
   BEHIND,
   dbOf,
@@ -18,15 +19,26 @@ import {
 
 const startOf = (shot: string) => cutShot(shot).at,
   endOf = (shot: string) => startOf(shot) + cutShot(shot).lasts,
-  timeOf = ([shot, seconds]: Moment) => startOf(shot) + seconds;
+  timeOf = ([shot, seconds]: Moment) => startOf(shot) + filmedAt(shot, seconds);
 const leveled = (it: Sound, level: Level): Sound => ({
   ...it,
   loud: loudBeside(it, dbOf(level)),
 });
 const inShots = Object.entries(SOUNDS).flatMap(([shot, sounds]) =>
-  sounds.map(({ level, at, ...it }) =>
-    leveled({ ...it, at: startOf(shot) + at }, level),
-  ),
+  sounds.map(({ level, at, lands, ...it }) => {
+    // (Told on the clip's clock; heard on the film's.)
+    const starts = filmedAt(shot, at),
+      since = (seconds: number) => filmedAt(shot, at + seconds) - starts;
+    return leveled(
+      {
+        ...it,
+        at: startOf(shot) + starts,
+        ...(it.for && { for: since(it.for) }),
+        ...(lands && { lands: lands.map(since) }),
+      },
+      level,
+    );
+  }),
 );
 const behind = BEHIND.map(({ kind, from, to, level }) =>
   leveled({ kind, at: startOf(from), for: endOf(to) - startOf(from) }, level),

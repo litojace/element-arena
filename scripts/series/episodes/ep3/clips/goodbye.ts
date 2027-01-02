@@ -2,9 +2,10 @@
  *  to sink; the film cuts before it is 0.15 of a champion down. */
 import { alive } from "../../../engine/acting";
 import type { ArmPose } from "../../../engine/arms";
-import { bump, ease } from "../../../engine/time";
+import { bump, ease, swings } from "../../../engine/time";
 import { bows, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
+import { BOLT_UP } from "../plan/moments";
 import { coilTail } from "../props/coil-tail";
 import { CAB_SUNK } from "../shots/cab-sinks";
 import {
@@ -14,7 +15,9 @@ import {
   riders,
   SECOND_VISITOR,
 } from "../shots/second-visitor";
+import { BOLT_UPRIGHT } from "../shots/morning";
 import { shotOf, type Clip } from "./clip";
+import { tailBetween } from "./tail-between";
 
 const SECONDS = 2.3;
 /** The doors shut, the 7 is held, and the cab is off, slowly at first. */
@@ -69,16 +72,24 @@ const moving = (it: Actor, t: number): Actor => {
     },
   };
 };
-/** Its tail wags behind it: more toward its tip. */
+/** Its tail wags behind it, more toward its tip; then it shoots straight up
+ *  beside it, like an exclamation point. */
 const wagging = (t: number) => {
-  const last = FROM_BEHIND.spine.length - 1;
+  const up = ease(t, BOLT_UP.from, BOLT_UP.until),
+    over = 0.1 * swings(t, BOLT_UP.until, 13, 4),
+    tail = tailBetween(FROM_BEHIND, BOLT_UPRIGHT, up && up + over),
+    last = tail.spine.length - 1,
+    // Up there only its tip trembles.
+    wags = 1 - up;
   return coilTail({
-    ...FROM_BEHIND,
-    spine: FROM_BEHIND.spine.map(([x, y, half], i) => {
+    ...tail,
+    spine: tail.spine.map(([x, y, half], i) => {
       const k = (i / last) ** 2;
       return [
-        x + 3 * k * Math.sin(t * 6 - k),
-        y + 8 * k * Math.sin(t * 6 - k),
+        x +
+          3 * wags * k * Math.sin(t * 6 - k) +
+          1.4 * up * k ** 3 * Math.sin(t * 40),
+        y + 8 * wags * k * Math.sin(t * 6 - k),
         half,
       ] as const;
     }),

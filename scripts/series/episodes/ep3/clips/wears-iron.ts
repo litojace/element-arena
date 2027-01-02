@@ -43,7 +43,7 @@ const nailAt = (t: number, from: number) =>
 
 export const WEARS_IRON: Clip = {
   shot: STILL,
-  seconds: 1.2,
+  seconds: 1.35,
   faces: {
     voltkit: [
       { from: 0, mood: "normal" },

@@ -1,6 +1,7 @@
 /** The recorded lines and where each shot falls, for the plan's scripts. */
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
+import { LINES_LEFT_OUT } from "./left-out";
 import { SHOTS, type Shot } from "./shots";
 
 const ORDER =
@@ -19,7 +20,7 @@ export interface TimedShot extends Shot {
   says: readonly Line[];
 }
 
-/** Every recorded line is said once, in the script's order. */
+/** Every recorded line that is in the film is said once, in the script's order. */
 function checkOrder(recorded: readonly string[]) {
   const said = SHOTS.flatMap((it) => (it.again ? [] : (it.lines ?? [])));
   const wrong = recorded.findIndex((id, i) => id !== said[i]);
@@ -34,7 +35,7 @@ export function timedShots(): TimedShot[] {
     readFileSync(new URL(ORDER, import.meta.url), "utf8"),
   ) as Line[];
   const lines = new Map(order.map((it) => [basename(it.file, ".mp3"), it]));
-  checkOrder([...lines.keys()]);
+  checkOrder([...lines.keys()].filter((id) => !LINES_LEFT_OUT.includes(id)));
   let at = 0,
     count = 0;
   return SHOTS.map((shot, i) => {

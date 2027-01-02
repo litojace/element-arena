@@ -9,7 +9,8 @@
 import { semitones } from "../../../sound/dsp";
 import { THEMES, type LibraryCue } from "../../../sound/library";
 import { cutShot } from "../plan/cut";
-import { BADGE_CLINKS_AT, COMES_UP, SHUTS, STAIR_STEPS } from "../plan/moments";
+import { ARRIVES, BADGE_CLINKS_AT, COMES_UP, SHUTS } from "../plan/moments";
+import { filmedAt } from "../plan/pace";
 import type { Moment } from "../plan/sounds";
 
 export interface ShotCue extends Omit<LibraryCue, "from" | "to" | "tuned"> {
@@ -25,7 +26,8 @@ export interface ShotCue extends Omit<LibraryCue, "from" | "to" | "tuned"> {
 /** How far a theme may be bent to fit its shots, in semitones. */
 export const MOST_BENT = 4;
 
-const timeOf = ([shot, seconds]: Moment) => cutShot(shot).at + seconds;
+const timeOf = ([shot, seconds]: Moment) =>
+  cutShot(shot).at + filmedAt(shot, seconds);
 /** A cue on the film's clock. */
 export function onTheFilm({
   opens,
@@ -41,25 +43,23 @@ export function onTheFilm({
   return { ...cue, from, to, tuned: 12 * Math.log2(asWritten / (to - from)) };
 }
 
-/** Voltkit's feet come down 0.275 s apart on the stairs. */
-const STEP_S = (STAIR_STEPS[1][2] - STAIR_STEPS[0][0]) / 5;
-/** So slow that each foot falls on an eighth of the theme. */
-const AT_THEIR_STEP = 12 * Math.log2(60 / THEMES.everyday.bpm / 2 / STEP_S);
+/** A tired foot every 0.275 s, and each of them falls on an eighth of it. */
+const WORN_OUT = 12 * Math.log2(60 / THEMES.everyday.bpm / 2 / 0.275);
 
 /** Scenes 1 and 2. */
 export const ARRIVING: readonly ShotCue[] = [
-  // Up the stairs: the tune, worn out, from the first foot on. After "We made
-  // it!" it runs down like a tape over the empty doorway, for all to hear, and is
+  // Out of the door with Voltkit: the tune, worn out. After "We made it!" it
+  // runs down like a tape over the empty doorway, for all to hear, and is
   // gone just before something moves in there (3b).
   {
-    ...{ theme: "everyday", starts: 16, tuned: AT_THEIR_STEP },
-    ...{ opens: ["2b", STAIR_STEPS[0][0]], stops: ["3b", COMES_UP.steps[0]] },
+    ...{ theme: "everyday", starts: 16, tuned: WORN_OUT },
+    ...{ opens: ["3", ARRIVES.bangs], stops: ["3b", COMES_UP.steps[0]] },
     ...{ sinks: 2.1, levels: [[0, -7.5]] },
     swells: [
       [0, 1],
-      [5.3, 1],
-      [6.5, 0.6],
-      [7.1, 0],
+      [3.2, 1],
+      [4.7, 0.6],
+      [5.3, 0],
     ],
   },
   // On tiptoe from the click of the stairs' door, over to the other one: three
@@ -94,7 +94,7 @@ export const THE_REST: readonly ShotCue[] = [
     ],
   },
   // At its own pace at last: it has the tune when they have said goodbye, the
-  // whole band as the tail shoots up (54), and the badge's clink ends it.
+  // whole band as the tail shoots up (55), and the badge's clink ends it.
   {
     ...{ theme: "everyday", starts: 28, beats: 16 },
     ...{ opens: ["53", 0], stops: ["56", BADGE_CLINKS_AT] },

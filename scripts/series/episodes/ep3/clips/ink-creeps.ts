@@ -8,14 +8,14 @@ import { underTheTank } from "../props/under-the-tank";
 import { SECOND_VISITOR, SPILLS } from "../shots/second-visitor";
 import { shotOf, type Clip } from "./clip";
 
-const SECONDS = 1.5,
+const SECONDS = 2,
   /** One ear hears it, then the head, then the body. */
-  HEARS = [0.16, 0.34] as const,
-  HEAD_TURNS = [0.34, 0.52] as const,
-  TURNS_AT = 0.56;
+  HEARS = [0.24, 0.44] as const,
+  HEAD_TURNS = [0.55, 0.82] as const,
+  TURNS_AT = 1.02;
 /** The dark swells and its pool runs out with it; the fingers come after. */
-const SWELLS = [0, 1.05] as const,
-  FINGERS = [0.6, 1.45] as const;
+const SWELLS = [0, 1.35] as const,
+  FINGERS = [0.75, 1.95] as const;
 const SMALL = 0.5;
 /** Below 1 the pool is wider than the dark. */
 const POOL_AHEAD = 0.25;
@@ -77,7 +77,7 @@ export const INK_CREEPS: Clip = {
           // It turns on a small hop.
           s.move(0, -4 * bump(t, TURNS_AT - 0.1, TURNS_AT + 0.14));
           s.shut(blinks(t, [TURNS_AT - 0.08], 0.16));
-          if (turned) leansBack(s, 4 * ease(t, 0.65, 1.1));
+          if (turned) leansBack(s, 4 * ease(t, TURNS_AT + 0.1, TURNS_AT + 0.5));
         },
       })),
     };

@@ -140,7 +140,7 @@ const startAt = (t: number, late: number) =>
 
 export const THREE_CLINKS: Clip = {
   shot: FROM_THE_SHELF,
-  seconds: 2.4,
+  seconds: 2.64,
   faces: FACES,
   moves(t, { who }, { metal }) {
     const tail = tailAt(t),

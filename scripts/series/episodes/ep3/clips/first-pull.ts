@@ -258,7 +258,7 @@ function bellBefore(
 
 export const FIRST_PULL_CLIP: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 18),
-  seconds: 2.2,
+  seconds: 2.4,
   faces: {
     voltkit: [
       { from: 0, mood: "normal" },

@@ -1,8 +1,8 @@
-/** Shots 51 to 54: the tail lets go of everything, the box too; the hat goes
- *  back on; and the tail shoots straight up. */
+/** Shots 51 to 53: the tail lets go of everything, the box too; and the hat goes
+ *  back on. */
 import { alongSpine } from "../../../../../apps/client/src/champion-redesign/kit";
 import { alive, blinks } from "../../../engine/acting";
-import { arm, both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
+import { arm, FRONT, SIDE } from "../../../engine/arm-poses";
 import type { Picture } from "../../../engine/paint";
 import { between } from "../../../engine/skeleton";
 import { BODY_ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
@@ -11,7 +11,6 @@ import { bump, clamp, ease, mix, swings } from "../../../engine/time";
 import { bows, tilts } from "../../ep2/cast/leaning";
 import type { Place } from "../../ep2/kitchen/lens";
 import { LANDINGS, PLOPS, TAIL_SHAKES } from "../plan/moments";
-import { waved } from "../props/coil-moves";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
 import { asWorn, hatOn, hatOnItsWay } from "../props/hat-on";
 import { oneEyeShut } from "../props/one-eye-shut";
@@ -19,7 +18,6 @@ import type { RoofThings } from "../props/roof-things";
 import { resting, restsAt } from "../roof/on-ground";
 import { shadowUnder, upright, type Thing } from "../roof/placed-art";
 import {
-  BOLT_UPRIGHT,
   HAT_LIES,
   LET_GO,
   LET_GO_SHADOW,
@@ -41,7 +39,9 @@ import { tailBetween } from "./tail-between";
 /** It breathes in, and its tail shakes once: a wave runs out along the floor,
  *  and it is pulled out from under who sleeps on it. */
 const BREATHES = [0.02, 0.38] as const,
-  PULLS = [TAIL_SHAKES, 0.86] as const;
+  PULLS = [1.12, 1.6] as const,
+  /** A wave runs along it with the shake, and throws things off. */
+  WAVE = 0.1;
 /** Up off the floor on its way from one side to the other. */
 const WHIPS: CoilTail = {
   spine: [
@@ -111,9 +111,9 @@ function onTheTail({
 }
 const LEAVES = {
   spoon: 0.44,
-  umbrella: 0.47,
-  bucket: 0.5,
-  bell: 0.56,
+  umbrella: 0.6,
+  bucket: 0.78,
+  bell: 0.94,
 } as const;
 const flung = (metal: Metal, t: number): Thing[] =>
   LET_GO.filter(({ thing }) => t >= LEAVES[thing]).map(
@@ -133,8 +133,8 @@ const flung = (metal: Metal, t: number): Thing[] =>
       ),
   );
 /** Its hat goes up as it does, and comes down beside it. */
-const HAT_LEAVES = 0.56,
-  HAT_LANDS = 1.12,
+const HAT_LEAVES = 1.3,
+  HAT_LANDS = 1.86,
   HAT_ON_HEAD = 0.74;
 const hatFalls = (hat: RoofThings["hat"], t: number) =>
   tossed(
@@ -146,19 +146,21 @@ const hatFalls = (hat: RoofThings["hat"], t: number) =>
     },
     t,
   );
+/** Off the tail, last of all. */
+const VOLTKIT_FLIES = 1.2;
 const YET = lineIn(51, "ep3-n8-voltkit-minutes-yet-0"),
   /** One eye, and after its question that one again. */
-  PEEPS = [1.14, 1.34] as const,
+  PEEPS = [1.9, 2.1] as const,
   VOLTKIT_LEFT_SHUT = oneEyeShut({
     ...{ side: "left", aside: 12, up: 8, half: 5.8 },
   });
 const SHAKES_IT_OFF: Clip = {
   shot: shotOf(MORNING_SHOTS, 51),
-  seconds: 3.2,
+  seconds: 3.9,
   faces: {
     coilemur: [
       { from: 0, mood: "gentle" },
-      { from: 0.95, mood: "gentle", gaze: "left" },
+      { from: PLOPS, mood: "gentle", gaze: "left" },
     ],
   },
   moves(t, { who }, { hat, metal }) {
@@ -167,15 +169,15 @@ const SHAKES_IT_OFF: Clip = {
       pulls = ease(t, ...PULLS),
       // A wave out along it first.
       tail =
-        t < TAIL_SHAKES
-          ? SLEPT_ON
+        t < PULLS[0]
+          ? tailBetween(SLEPT_ON, WHIPS, WAVE * swings(t, TAIL_SHAKES, 9, 3.2))
           : pulls < 0.5
             ? tailBetween(SLEPT_ON, WHIPS, 2 * pulls)
             : tailBetween(WHIPS, SHAKEN, 2 * pulls - 1),
       things = (Object.keys(STILL_HELD) as (keyof Metal)[])
         .filter((thing) => t < LEAVES[thing])
         .map((thing) => ({ ...STILL_HELD[thing], art: metal[thing] }));
-    const flies = clamp((t - 0.46) / (PLOPS - 0.46)),
+    const flies = clamp((t - VOLTKIT_FLIES) / (PLOPS - VOLTKIT_FLIES)),
       lands = bump(t, PLOPS, PLOPS + 0.3),
       peeps = ease(t, ...PEEPS),
       tosses = t >= HAT_LEAVES;
@@ -190,7 +192,7 @@ const SHAKES_IT_OFF: Clip = {
           act(s) {
             alive(s, t, 1.1, 0.9);
             // It is asked, and blinks.
-            s.shut(blinks(t, [2.72], 0.34));
+            s.shut(blinks(t, [3.45], 0.34));
           },
         },
         voltkit: {
@@ -202,7 +204,7 @@ const SHAKES_IT_OFF: Clip = {
           mouth: saying(
             YET,
             t,
-            t > 0.5 && t < PLOPS ? "small" : ("shut" as const),
+            t > VOLTKIT_FLIES && t < PLOPS ? "small" : ("shut" as const),
           ),
           before: [
             ...(peeps > 0 ? [VOLTKIT_LEFT_SHUT] : []),
@@ -219,7 +221,7 @@ const SHAKES_IT_OFF: Clip = {
         },
         coilemur: {
           mood: "gentle",
-          gaze: t < 0.95 ? undefined : "left",
+          gaze: t < PLOPS ? undefined : "left",
           mouth: t < 0.42 ? "small" : "shut",
           behind: [
             ...(things.length ? [stuckOn(tail, things)] : []),
@@ -229,7 +231,7 @@ const SHAKES_IT_OFF: Clip = {
             s.squash(1 - 0.03 * breath, 1 + 0.06 * breath);
             tilts(s, 6 * shake);
             alive(s, t, 2, 0.5);
-            s.shut(blinks(t, [1.9]));
+            s.shut(blinks(t, [2.5]));
           },
         },
         pyranda: {
@@ -238,7 +240,7 @@ const SHAKES_IT_OFF: Clip = {
             alive(s, t, 4, 0.8);
             // It starts at the bucket.
             s.move(0, -2 * bump(t, LANDINGS.bucket, LANDINGS.bucket + 0.2));
-            s.shut(blinks(t, [LANDINGS.bucket, 2.2]));
+            s.shut(blinks(t, [LANDINGS.bucket, 2.8]));
           },
         },
       }),
@@ -351,64 +353,8 @@ const HAT_BACK_ON: Clip = {
   },
 };
 
-/** It lifts wave after wave from its root on, each higher than the last. */
-const WAVES = [
-    [0.1, 0.34, 0.36],
-    [0.38, 0.62, 0.74],
-    [0.66, 0.9, 1],
-  ] as const,
-  SEES_IT = 0.72;
-const liftedAt = (t: number) =>
-  WAVES.reduce(
-    (up, [from, until, to], i) =>
-      mix(up, to, ease(t, from, until)) -
-      (i < 2 ? 0.05 * bump(t, until, until + 0.14) : 0),
-    0,
-  );
-const BOLT_UP: Clip = {
-  shot: shotOf(MORNING_SHOTS, 54),
-  seconds: 1.3,
-  faces: {
-    coilemur: [
-      { from: 0, mood: "happy" },
-      { from: SEES_IT, mood: "surprised" },
-    ],
-  },
-  moves(t, { who }) {
-    const up = ease(t, SEES_IT - 0.1, SEES_IT + 0.14),
-      trembles = 5 * ease(t, 0.86, 0.96) * Math.sin(t * 34);
-    return {
-      who: changed(who, {
-        voltkit: { act: (s) => alive(s, t, 3.2, 0.7) },
-        coilemur: {
-          behind: [
-            coilTail(
-              waved(
-                tailBetween(SHAKEN, BOLT_UPRIGHT, liftedAt(t)),
-                (share) =>
-                  trembles * share ** 4 +
-                  16 * Math.sin(9 * share - 13 * t) * bump(t, 0.05, 1) * share,
-              ),
-            ),
-          ],
-          mood: t < SEES_IT ? "happy" : "surprised",
-          mouth: t < SEES_IT ? "shut" : "open",
-          arms: turning(both(FRONT.hangs), both(FRONT.startled), up),
-          act(s) {
-            alive(s, t, 2, 0.6);
-            const leaps = hop(t, SEES_IT, SEES_IT + 0.34);
-            s.move(0, -3 * leaps);
-            s.squash(1 - 0.02 * leaps, 1 + 0.03 * leaps);
-          },
-        },
-      }),
-    };
-  },
-};
-
 export const GIVES_IT_BACK: readonly Clip[] = [
   SHAKES_IT_OFF,
   HANDS_IT_BACK,
   HAT_BACK_ON,
-  BOLT_UP,
 ];

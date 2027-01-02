@@ -86,17 +86,6 @@ export const SHOTS: readonly Shot[] = [
   ]),
   ...inPart("Forty floors", "neon", [
     {
-      ...{ key: "forty-floors", from: "card", scenery: true, at: 0, wide: 0 },
-      shows:
-        "Up along the tower's stairwell in the rain: Voltkit climbs behind the lit windows with the box on its head, seen from the side, to the left, to the right, tired; on the third landing it stops, turns to the window, leans on the sill and breathes out for long",
-      frame:
-        "Three large stairwell windows, the top one under the neon's glow; Voltkit from the chest up, in profile while it climbs, a third of the picture wide; no glass elevator and no shaft",
-      subject: "Voltkit's tired face under the box",
-      sound:
-        "Rain on a street, far traffic; its wet steps, heavier each floor; one long tired breath; the bang is the next shot's",
-      quiet: 3.3,
-    },
-    {
       ...{ key: "whole-roof", from: "facing", at: -3.75, wide: 3.5 },
       shows:
         "The roof in the rain under the neon cat; the stairs' door bangs open, Voltkit leaps out, box 8 on its head, arms up; then it breathes hard and looks back for the others",
@@ -105,7 +94,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Voltkit in the lit doorway",
       sound: "Rain, city far below; the door bangs; the walking tune, tired",
       lines: ["ep3-n4-voltkit-made-it-1"],
-      quiet: 1,
+      quiet: 2.4,
     },
     {
       ...{ key: "last-steps", from: "close", at: -4.72, wide: 1.95 },
@@ -116,7 +105,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The black over the sill, then what rises there",
       sound:
         "The tune runs down over the empty doorway; steps and a wheeze from below, nearer",
-      quiet: 4.9,
+      quiet: 4.97,
     },
     {
       ...{ from: "close", at: -4.42, wide: 2.8 },
@@ -166,7 +155,7 @@ export const SHOTS: readonly Shot[] = [
       frame: "Voltkit before the door, Pyranda right",
       subject: "The hip on the door",
       sound: "The door swings, heavy, and clicks shut; two breaths",
-      quiet: 3.4,
+      quiet: 2.8,
     },
     {
       ...{ key: "over-to-the-door", from: "close", at: 6.5, wide: 4.9 },
@@ -176,7 +165,7 @@ export const SHOTS: readonly Shot[] = [
       frame: "Voltkit ahead, Pyranda after it; at the end the iron door, right",
       subject: "The door they walk to",
       sound: "Small steps in the wet",
-      quiet: 2.2,
+      quiet: 1.6,
     },
     {
       ...{ key: "keyhole", from: "close", at: 8.42, wide: 2.4 },
@@ -187,7 +176,7 @@ export const SHOTS: readonly Shot[] = [
       sound: "The tune tries again; keyhole squeak",
       pose: "keyhole",
       lines: ["ep3-03-voltkit"],
-      quiet: 0.3,
+      quiet: 0.21,
     },
     {
       ...{ key: "elevator-opens", from: "along", at: -7.6, wide: 3.6 },
@@ -228,7 +217,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Coilemur in the warm doorway",
       sound:
         "Doorbell; clatter; feet; Coilemur's toy piano: too fast, too happy, a hair out of tune",
-      quiet: 1.9,
+      quiet: 2.6,
     },
     {
       ...{ from: "close", at: 8.75, wide: 1.6 },
@@ -249,7 +238,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "What flies to the tail",
       sound:
         "Three clinks, each lower and louder: a spoon, an umbrella, a bucket",
-      quiet: 2.4,
+      quiet: 3,
     },
     {
       ...{ from: "close", at: 7.5, wide: 2.5 },
@@ -259,7 +248,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Pyranda's worried eyes",
       sound: "The tune goes on, alone",
       lines: ["ep3-07-pyranda"],
-      quiet: 0.39,
+      quiet: 0.09,
     },
     {
       ...{ from: "close", at: 8.75, wide: 1.8 },
@@ -284,7 +273,7 @@ export const SHOTS: readonly Shot[] = [
       frame: "Voltkit's forehead and the box on it, nothing else",
       subject: "The goggles, then the nails",
       sound: "The spin goes on; the goggles rattle, four nails tick",
-      quiet: 1.2,
+      quiet: 1.5,
     },
     {
       ...{ key: "electromagnet", from: "facing", at: 7.62, wide: 3.4 },
@@ -295,7 +284,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Voltkit, who loses",
       sound: "Spin, the bell's clunk, heels in the wet, THUNK; tune stops",
       pose: "hangs-on-tail",
-      quiet: 2.2,
+      quiet: 3.2,
     },
     {
       ...{ from: "close", at: 7.9, wide: 2 },
@@ -307,7 +296,7 @@ export const SHOTS: readonly Shot[] = [
       sound: "Rain",
       pose: "hangs-on-tail",
       lines: ["ep3-09-voltkit"],
-      quiet: 0.35,
+      quiet: 0.75,
     },
     {
       ...{ from: "close", at: 8.2, wide: 2.7 },
@@ -328,7 +317,7 @@ export const SHOTS: readonly Shot[] = [
       sound: "Rain",
       pose: "hangs-on-tail",
       lines: ["ep3-11-coilemur"],
-      quiet: 0.35,
+      quiet: 0.44,
     },
     {
       ...{ from: "facing", at: 7.5, wide: 4 },
@@ -338,7 +327,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Pyranda's mitts",
       sound: "Rain",
       lines: ["ep3-12-pyranda"],
-      quiet: 0.35,
+      quiet: 0.31,
     },
     {
       ...{ from: "close", at: 8.75, wide: 1.45 },
@@ -348,12 +337,12 @@ export const SHOTS: readonly Shot[] = [
       sound:
         "Two beats of rain; on FOREVER the toy piano's last note stays on, and a half step joins it",
       lines: ["ep3-13-coilemur"],
-      quiet: 1.2,
+      quiet: 1.16,
     },
     {
       ...{ from: "close", at: 7.76, wide: 3.3 },
       shows:
-        "Voltkit and Pyranda look at each other; Voltkit whispers: Run. Pyranda nods, and both look at the stairs",
+        "Voltkit and Pyranda look at each other; Voltkit whispers: Run. Both look at the stairs",
       frame: "Pyranda left, Voltkit right, on the tail",
       subject: "Voltkit's mouth",
       sound: "The two notes stop dead on: Run.",
@@ -370,7 +359,7 @@ export const SHOTS: readonly Shot[] = [
         "Voltkit whole, left of the middle, the wire behind it to the right; Pyranda and Mossloth are passed on the way",
       subject: "Voltkit, the box on its head",
       sound: "Theme at full speed; glide sparks; the wire pays out, higher",
-      quiet: 1.7,
+      quiet: 2.2,
     },
     {
       ...{ key: "handle", from: "close", at: -4.5, wide: 1.9 },
@@ -379,7 +368,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The gap between mitt and handle",
       sound: "One note, climbing",
       pose: "run-on-the-spot",
-      quiet: 1.2,
+      quiet: 1.5,
     },
     {
       ...{ key: "winds-in", from: "close", at: -0.24, wide: 1.35 },
@@ -402,49 +391,20 @@ export const SHOTS: readonly Shot[] = [
       pose: "flies-backward",
       lines: ["ep3-01-coilemur"],
       again: true,
-      quiet: 1.1,
+      quiet: 2.01,
     },
   ]),
   ...inPart("Short circuit", "neon", [
     {
-      skips: 2,
-      ...{ from: "close", at: 7, wide: 2.6 },
-      shows:
-        "Pyranda strews Hot Coals; Coilemur hops from foot to foot in tears of joy, and every hop shakes Voltkit on its tail",
-      frame: "Coilemur in the middle, Voltkit on its tail left, Pyranda right",
-      subject: "Coilemur's hopping feet and beaming face",
-      sound: "Coals hiss; hops",
-      lines: ["ep3-15-coilemur"],
-      quiet: 0.25,
-    },
-    {
-      ...{ key: "run-3", from: "facing", at: -0.6, wide: 3.8 },
-      shows:
-        "Off the tail: along the parapet under the cat; the rail glows blue underfoot; it skids, looks down",
-      frame:
-        "The cat above, the city behind; Voltkit whole on the rail, in the middle",
-      subject: "Voltkit's feet on the blue rail",
-      sound: "Theme, faster still; the rail hums",
-      quiet: 1.3,
-    },
-    {
-      ...{ key: "zap", from: "close", at: -0.6, wide: 2.2 },
-      shows:
-        "ZAP, one swell of blue light, no flicker: a round ball of fur; the box pops loose, off to the right",
-      frame: "The puffball in the middle, the cat's ring above it",
-      subject: "The puffball's two round eyes",
-      sound: "ZAP; fur: poof",
-      quiet: 1.1,
-    },
-    {
+      // (28 to 32 are out.)
+      skips: 5,
       ...{ from: "close", at: 7, wide: 2.2 },
       shows:
-        "Clunk: the box on the tail; TWANG: the puffball beside it; Coilemur puts a birthday hat on top",
-      frame: "Coilemur right, the puffball left, the box between on the tail",
+        "Home on the tail; from behind its back comes a birthday hat, and it goes on; Voltkit looks up at it, and has had enough",
+      frame: "Coilemur right, Voltkit left, the box between on the tail",
       subject: "The striped hat",
-      sound: "Clunk; TWANG; hat elastic",
-      lines: ["ep3-14-coilemur"],
-      quiet: 0.92,
+      sound: "A landing; the hat's elastic",
+      quiet: 2,
     },
     {
       ...{ key: "lance", from: "facing", at: 3.2, wide: 6.6 },
@@ -454,7 +414,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The arc",
       light: "white-out",
       sound: "The bolt; the hum swells",
-      quiet: 1.5,
+      quiet: 1.9,
     },
     {
       ...{ key: "blackout", from: "facing", at: -0.9, wide: 7 },
@@ -523,7 +483,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Coilemur's lowered eyes",
       sound: "Bare rain, no music",
       lines: ["ep3-17-coilemur"],
-      quiet: 0.2,
+      quiet: 0.25,
     },
   ]),
   ...inPart("It said hi", "flame", [
@@ -537,7 +497,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Mossloth settling",
       sound: "Slow steps; no music; the box pushed",
       pose: "sits-box-between",
-      quiet: 2.2,
+      quiet: 2.8,
     },
     {
       ...{ key: "knock", from: "close", at: 6, wide: 1.7 },
@@ -612,7 +572,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The 7, then Pyranda who finds it",
       sound:
         "The bubble pops; the music box has wound down, its last note missing",
-      quiet: 3.6,
+      quiet: 4,
     },
     {
       ...{ from: "close", at: 6.7, wide: 2 },
@@ -632,7 +592,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The falling things, then Voltkit",
       sound: "Four things clatter, a plop",
       lines: ["ep3-n8-voltkit-minutes-yet-0"],
-      quiet: 0.61,
+      quiet: 1.31,
     },
     {
       ...{ from: "close", at: 7, wide: 2 },
@@ -653,18 +613,11 @@ export const SHOTS: readonly Shot[] = [
       lines: ["ep3-n9-voltkit-ten-0"],
       quiet: 0.6,
     },
-    {
-      ...{ from: "close", at: 7.4, wide: 2.2 },
-      shows:
-        "The striped tail lifts, wave after wave, straight up like an exclamation point; its tip trembles",
-      frame: "Coilemur in the middle, the whole tail over it",
-      subject: "The tail",
-      sound: "One bright note",
-      quiet: 1.3,
-    },
   ]),
   ...inPart("The second visitor", "dawn", [
     {
+      // (54, the tail straight up, is in this one now.)
+      skips: 1,
       ...{ from: "along", at: -7.6, wide: 3.4 },
       shows:
         "DING: Voltkit in the glass elevator with the 7 to us; all three wave; the cab sinks past the edge",
@@ -691,7 +644,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The ink's edge",
       sound:
         "Ink spreading; the ink tune, whole for the first time, 0.7 s a bow",
-      quiet: 1.5,
+      quiet: 2,
     },
     {
       ...{ key: "palm-up", from: "along", at: 0.9, wide: 2.2 },
