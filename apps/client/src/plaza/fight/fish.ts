@@ -29,7 +29,20 @@ export function fishPath(g: G, wag: number) {
   g.restore();
 }
 
-/** Under the surface: a soft edge, a dark core, its fins paddling. */
+/** Its whole shape from above, both side fins paddling with it. One path, all
+ * wound one way: fins and body fill as one, with no seam and no hole. */
+function underPath(g: G, wag: number, paddle: number) {
+  fishPath(g, wag);
+  for (const side of [1, -1]) {
+    const turn = side * (0.6 + paddle);
+    g.moveTo(8 + 9 * Math.cos(turn), side * 13 + 9 * Math.sin(turn));
+    g.ellipse(8, side * 13, 9, 3, turn, 0, -Math.PI * 2, true);
+    g.closePath();
+  }
+}
+
+/** Under the surface: a soft edge and a dark core, one whole shape. Nothing
+ * lighter lies on it: that reads as a hole with water in it. */
 export function drawUnder(
   g: G,
   f: FishSpot,
@@ -47,7 +60,7 @@ export function drawUnder(
   g.translate(f.x, f.y);
   g.scale(size * f.dir, size);
   g.lineJoin = "round";
-  fishPath(g, wag);
+  underPath(g, wag, Math.sin(clock * 9) * 0.4);
   // At night the water is as dark as a shadow: the moon's pale light round
   // it, falling off softly, keeps its shape plain.
   if (night > 0) {
@@ -80,17 +93,6 @@ export function drawUnder(
       g.stroke();
     }
   g.globalAlpha = a * (0.88 + night * 0.08);
-  g.fill();
-  const paddle = Math.sin(clock * 9) * 0.4;
-  g.beginPath();
-  g.ellipse(8, 13, 9, 3, 0.6 + paddle, 0, 7);
-  g.ellipse(8, -13, 9, 3, -0.6 - paddle, 0, 7);
-  g.fill();
-  // Its back, catching what light comes down.
-  g.globalAlpha = a * 0.5;
-  g.fillStyle = mix(colour, "#2a7ea0", 0.45);
-  g.beginPath();
-  g.ellipse(6, -4, 25, 3.4, -0.03, 0, 7);
   g.fill();
   g.restore();
 }
