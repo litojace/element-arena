@@ -9,46 +9,15 @@ An audit only: nothing in the game was changed for it. Looked at on
 844×390, except where a line says otherwise. Every row under A was seen on its
 screen. Paths are under `apps/client/src/` unless they start elsewhere.
 
-In short: **4 places surely show an old drawing (A), 5 are doubtful (B)**, and
+In short: **2 places surely show an old drawing (A), 6 are doubtful (B)**, and
 about **7.6 MB of
 pictures** ship in the app that no screen shows (C).
 
 ## A. Certain: the old look is on a screen today
 
-### A1. The start screen's paintings
+### A1. The Spire in the story
 
-![Start screen](one-look-2-0/a1-startup-curtain.webp)
-
-- **What:** 13 paintings from November. The champions are the old drawings (in
-  costumes, so judge by head and body: Glacelle, Terradon, Coilemur, Halcyra),
-  and the places are courts that no longer exist: Sweet Kitchen was a forge,
-  Toy Box was ruins, Lily Marsh was a beach.
-- **Where:** the loading curtain, from a player's second start on. The first
-  start shows the plain yellow cover.
-- **Files:** `loading-art.ts`, `startup-curtain.ts:173` (`artForThisStart`),
-  `art/loading-art/*.webp` (13 files, 3.1 MB).
-- **Whose:** not stated in the docs.
-- **Mend:** two steps. Small, no new art: show the plain yellow cover on every
-  start, and drop the 13 files (A2 needs its own first). Large: new paintings,
-  which go to the owner first.
-
-### A2. The email page and the account emails' banner
-
-![Email page and banner](one-look-2-0/a2-email.webp)
-
-- **What:** the market painting with the old Mossloth, Wombolder and Lumoth.
-- **Where:** the page an email link opens (sign-up, new email, new password),
-  and the top of four account emails.
-- **Files:** `auth/landing.ts:16`; `apps/client/public/email/hero.jpg`, shown by
-  `supabase/templates/{confirm-signup,change-email,reset-password,reauthentication}.html:87`.
-- **Whose:** not stated in the docs.
-- **Mend:** small once there is a new picture. The banner is one address for
-  every app version, so a new one also reaches players on 1.x. The emails
-  themselves were not opened, only their picture.
-
-### A3. The Spire in the story
-
-![The Spire](one-look-2-0/a3-spire.webp)
+![The Spire](one-look-2-0/a1-spire.webp)
 
 - **What:** the Spire is the round seven-storey tower on the world map and the
   Spire screen. The comic still shows two older ones.
@@ -61,9 +30,9 @@ pictures** ship in the app that no screen shows (C).
 - **Whose:** account 1 (comic backdrops). For them to mend.
 - **Mend:** medium: two backdrops painted again with today's tower in them.
 
-### A4. The fishing guide
+### A2. The fishing guide
 
-![Fishing guide](one-look-2-0/a4-fishing-guide.webp)
+![Fishing guide](one-look-2-0/a2-fishing-guide.webp)
 
 - **What:** four pictures from 28 Dec. The pond, dock, grass and duck are the
   ones from before the Plaza was modeled (#2213).
@@ -73,6 +42,22 @@ pictures** ship in the app that no screen shows (C).
 - **Whose:** account 2 (the Plaza).
 - **Mend:** small: run `scripts/fishing-guide/paint.spec.ts` again and look at
   the four. Its framing may need a nudge; not tried yet.
+
+## Kept by the owner: the start screen's paintings
+
+![Start screen](one-look-2-0/kept-startup-curtain.webp)
+
+- **What:** 13 paintings from November. The champions are the old drawings (in
+  costumes, so judge by head and body: Glacelle, Terradon, Coilemur, Halcyra),
+  and the places are courts that no longer exist: Sweet Kitchen was a forge,
+  Toy Box was ruins, Lily Marsh was a beach.
+- **Where:** the loading curtain, from a player's second start on. The first
+  start shows the plain yellow cover.
+- **Files:** `loading-art.ts`, `startup-curtain.ts:173` (`artForThisStart`),
+  `art/loading-art/*.webp` (13 files, 3.1 MB).
+- **Whose:** not stated in the docs.
+- **Decision:** keep them, all 13. The owner, 1 Jan: "bộ tranh vẽ cho màn
+  loading thì giữ lại nha". Nothing here is swapped, dropped or redrawn.
 
 ## B. Doubtful: two looks, but not clearly an old one
 
@@ -106,7 +91,7 @@ Hollow court violet with teal ones. They may be meant as other places. Account
 ### B3. The Spire's small icon
 
 `menu-icons.ts:69`: a tapered tower with a stair and a flag, on the PLAY tile, in
-rooms and on results. It was drawn after the tower in A3's night map, and the
+rooms and on results. It was drawn after the tower in A1's night map, and the
 owner picked it (21 Dec). At that size it reads as "a tower", so it can stay;
 the owner decides.
 
@@ -120,6 +105,22 @@ be the Spire, they are old.
 
 `i18n/areas/spire/en.ts:352`, on the Spire screen and on results. The zone is now a
 platform in the sky, not the Coliseum. Words only, in six languages.
+
+### B6. The email page and the account emails' banner
+
+![Email page and banner](one-look-2-0/b6-email.webp)
+
+- **What:** the market painting with the old Mossloth, Wombolder and Lumoth.
+- **Where:** the page an email link opens (sign-up, new email, new password),
+  and the top of four account emails.
+- **Files:** `auth/landing.ts:16`; `apps/client/public/email/hero.jpg`, shown by
+  `supabase/templates/{confirm-signup,change-email,reset-password,reauthentication}.html:87`.
+- **Whose:** not stated in the docs.
+- **Why doubtful:** the painting is one of the set the owner keeps (above), but
+  their words name the loading screen, not this page or the emails. Left as it
+  is unless they say otherwise. The banner is one address for every app
+  version, so a new one would also reach players on 1.x. The emails themselves
+  were not opened, only their picture.
 
 ## C. Files nothing shows
 
@@ -163,8 +164,9 @@ classic files.
 
 ## Looked at, and fine
 
-- Lobby, PLAY modes, party, rooms, Raid hall, Spire screen, Plaza and its map.
-- All eight courts and seven arenas in a fight; the Spire's zones 1 and 2.
+- Lobby, PLAY modes, party, rooms, Raid hall, the seven boss pages
+  (first tab), Spire screen, Plaza and its map.
+- All eight courts and seven arenas in a fight; the Spire's seven zones.
 - Results on all eight courts, seven arenas and seven Spire zones.
 - The world map and all eight chapter maps; ten story briefings.
 - 22 comic backdrops on their pages, chapters 1 to 7 and the finale.
@@ -176,9 +178,8 @@ classic files.
 
 ## Not checked
 
-- The boss pages themselves (only their posters), the share card, match history.
+- The boss pages' other tabs, the share card, match history.
 - Shop pictures of skins, pets, auras, entrances and victories one by one. They
   are drawn live from today's art by the code; not looked at on screen.
-- Spire zones 3 to 7 in a fight since #2279 (only on results).
 - The comic's other backdrops, and the README, website and store pictures
   (outside the game; [pictures-2-0.md](pictures-2-0.md) lists those).
