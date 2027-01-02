@@ -101,6 +101,7 @@ export function lookOf(
     }),
     rig = {
       id,
+      suffix: "",
       view: "down",
       ready: true,
       oneWay,

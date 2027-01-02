@@ -8,8 +8,6 @@
   border-radius: 0;
   background: var(--ink);
   box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.45);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 :root[data-ui="poster"] .welcome-gate .auth-head p {
   color: var(--ui-dim);

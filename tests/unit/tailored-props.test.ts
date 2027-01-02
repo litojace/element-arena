@@ -16,6 +16,7 @@ import {
 import { definitions } from "../../apps/client/src/champion-redesign/kit";
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
 import { lacBirdHeadOn } from "../../apps/client/src/skins/tailored/props/drum-feathers";
+import type { TailoredLayers } from "../../apps/client/src/skins/tailored/types";
 import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored";
 
@@ -322,6 +323,15 @@ describe("a closed paw", () => {
       { armR: { over: () => "held" } },
     );
     expect(armR?.over?.({} as never)).toBe("sleeve held");
+  });
+  // The baker Pyranda's cake took the place of the cloth on its shoulder, and
+  // the background showed there.
+  it("keeps the cloth a sleeve lays under itself, behind what is held", () => {
+    const sleeve = { armL: { under: () => "cloth ", over: () => "sleeve" } },
+      under = (held: TailoredLayers) =>
+        holding(sleeve, held).armL?.under?.({} as never);
+    expect(under({ armL: { under: () => "cake" } })).toBe("cloth cake");
+    expect(under({ armL: { over: () => "cake" } })).toBe("cloth ");
   });
 });
 

@@ -8,19 +8,14 @@
 import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 import { CLOTH_IN_WING, CLOTH_ON_BEAK } from "./chapter-5-polish";
 
-/** On the bench's seat. */
+/** On the bench's narrow seat. */
 const HALCYRA: ComicActor = {
   who: "halcyra",
   pose: "sit",
   on: "the bench",
-  spot: { x: 50, bottom: 25, height: 35 },
+  spot: { x: 50, bottom: 25.5, height: 35 },
 };
-/** From the front its toes are nearer us, and still on the narrow seat. */
-const HALCYRA_FRONT: ComicActor = {
-  ...HALCYRA,
-  facing: "down",
-  spot: { ...HALCYRA.spot, bottom: 25.4 },
-};
+const HALCYRA_FRONT: ComicActor = { ...HALCYRA, facing: "down" };
 const YOU: ComicActor = {
   who: "you",
   pose: "idle",
@@ -263,7 +258,7 @@ const comeOn: ComicPanel = {
       facing: "right",
       has: { ...CLOTH_IN_WING, until: 1200 },
       holds: [{ at: 1500, pose: "idle" }],
-      begins: { x: -13, up: 11 },
+      begins: { x: -13, up: 11.5 },
       legs: [
         { at: 1500, ms: 420, to: { x: -7, up: 0 }, leap: 5 },
         { at: 3500, ms: 1100, to: { x: 0 }, gait: "walk" },

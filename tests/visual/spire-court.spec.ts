@@ -371,7 +371,7 @@ test("the summit grade darkens Cragmuff's court", async ({ browser }) => {
       const plain = document.createElement("canvas");
       plain.width = 1600;
       plain.height = 900;
-      (window as any).__paintCourt(plain.getContext("2d"), url);
+      await (window as any).__paintCourt(plain.getContext("2d"), url);
       const measure = (src: CanvasImageSource) => {
         const c = document.createElement("canvas");
         c.width = 160;
@@ -711,7 +711,7 @@ test("floor 20: the lagoon's summit grade, painted on floor 19, nothing fetched 
       const plain = document.createElement("canvas");
       plain.width = 1600;
       plain.height = 900;
-      (window as any).__paintCourt(plain.getContext("2d"), url);
+      await (window as any).__paintCourt(plain.getContext("2d"), url);
       const measure = (src: CanvasImageSource) => {
         const c = document.createElement("canvas");
         c.width = 160;
@@ -1085,7 +1085,7 @@ test("floor 30: Inkpurr's Lantern Yard with its summit grade, painted on floor 2
       const plain = document.createElement("canvas");
       plain.width = 1600;
       plain.height = 900;
-      (window as any).__paintCourt(plain.getContext("2d"), url);
+      await (window as any).__paintCourt(plain.getContext("2d"), url);
       const measure = (src: CanvasImageSource) => {
         const c = document.createElement("canvas");
         c.width = 160;
@@ -1456,12 +1456,12 @@ function deckReadability(page: Page, src: "floor" | string) {
       const image: CanvasImageSource =
         src === "floor"
           ? (scene.floor.texture.getSourceImage() as HTMLCanvasElement)
-          : (() => {
+          : await (async () => {
               // The plain court, painted as the raid paints it.
               const plain = document.createElement("canvas");
               plain.width = 1600;
               plain.height = 900;
-              (window as any).__paintCourt(plain.getContext("2d"), src);
+              await (window as any).__paintCourt(plain.getContext("2d"), src);
               return plain;
             })();
       const c = document.createElement("canvas");
@@ -1607,7 +1607,7 @@ test("floor 40: Snoozaku's Cloud Deck with its summit grade, painted on floor 39
       const plain = document.createElement("canvas");
       plain.width = 1600;
       plain.height = 900;
-      (window as any).__paintCourt(plain.getContext("2d"), url);
+      await (window as any).__paintCourt(plain.getContext("2d"), url);
       const measure = (src: CanvasImageSource) => {
         const c = document.createElement("canvas");
         c.width = 160;

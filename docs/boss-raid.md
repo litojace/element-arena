@@ -250,7 +250,45 @@ After the server confirms reward storage, the result screen fetches the player's
 
 The Raid Hub boss page shows boss information, clears, highest Peril, best active-combat time, reward goals and cosmetic equipment. It is available from the home screen, raid lobby, result screen and player profile. Only the server's verified equipped cosmetic is sent to opponents. Cosmetic choices affect appearance, not combat stats.
 
-No boss has a day of the week: every boss is open after one Grumblecrag clear (`raidUnlocked()` in `apps/client/src/screens/raid-hall-view.ts`). A run's `day` on the server is the Pacific date it was played, for missions and records; it is stored on the run, and the legacy solo rewards read it (`arena_raid_earned`, migration 030). Raid of the Week's `weekly` and `week` columns and Raid of the Day's `daily` were dropped in migration `20261127200000_drop_raid_mode_columns.sql`. Each run's stored `receipt` still holds them, and the raid function ignores them when an older server sends them. Raid wins never enter the PvP match ledger or Elo rating system.
+No boss has a day of the week: once open (below), a boss stays open. A run's `day` on the server is the Pacific date it was played, for missions and records; it is stored on the run, and the legacy solo rewards read it (`arena_raid_earned`, migration 030). Raid of the Week's `weekly` and `week` columns and Raid of the Day's `daily` were dropped in migration `20261127200000_drop_raid_mode_columns.sql`. Each run's stored `receipt` still holds them, and the raid function ignores them when an older server sends them. Raid wins never enter the PvP match ledger or Elo rating system.
+
+## How a boss opens
+
+Since 2.0 each boss opens through either of two doors (owner, 1 Jan 2027). The
+rule is one file, `packages/shared/src/raid-doors.ts`, read by the app and the
+game server:
+
+| Door         | Cragmuff                    | Every other boss                       |
+| ------------ | --------------------------- | -------------------------------------- |
+| By the story | Beat Cragmuff as its Keeper | Beat that boss as its chapter's Keeper |
+| By the raids | Account level 6             | Clear the raid of the boss before it   |
+
+- **Opening is pacing, never a reward.** A story win is no raid clear: no
+  title, cosmetic, prize, record or mission counts it. It does open the
+  Spire above floor 4 when the boss is Cragmuff (`spire-gate.ts`).
+- **The server decides** (`apps/server/src/raid-doors.ts`) when a player opens
+  a boss's room, from what storage says (`arena_raid_door_facts`), never from
+  the app. Joining a friend's room, an invitation or your party's raid never
+  asks. If storage can't answer, the raid starts and the log says so.
+- **Nobody loses a boss by updating.** Migration
+  `20270102100000_raid_doors.sql` writes down once what each player had open
+  by the rule before (level 2: Cragmuff; one Cragmuff clear: all seven). Apps
+  1.0, 1.1 and 1.2 go on by that rule: they don't say `doors` as they connect
+  (`client-caps.ts`), the server refuses them nothing, and it adds what they
+  open to the record (`arena_keep_raids`) as they come and go. The first time
+  a player comes on 2.0 the record is sealed (`arena_raid_doors_known`): an
+  older app opened later adds nothing to it.
+- **A daily mission asks for a raid only** of a player with a boss open
+  (`arena_may_raid`).
+- **What players see** (`apps/client/src/raid-doors/`): a locked card says
+  both doors, its page has "Go to the story" in Start raid's place, and the
+  Unlocked sheet tells of each boss once, back on the Lobby. Without the
+  story, only the raids' door is named.
+
+Tests: `tests/unit/raid-doors.test.ts`,
+`tests/integration/raid-doors-storage.test.ts`,
+`tests/integration/raid-doors-server.test.ts`,
+`tests/visual/raid-doors.spec.ts`.
 
 ## Required deployment setup
 

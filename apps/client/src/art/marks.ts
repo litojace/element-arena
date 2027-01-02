@@ -105,6 +105,12 @@ function groupAround(svg: string, index: number): [number, number] {
   return [starts[0], svg.length];
 }
 
+/** Each group in `svg` that opens with `attribute`, whole, groups in it and all. */
+export const groupsWith = (svg: string, attribute: string): string[] =>
+  [...svg.matchAll(new RegExp(`<g ${attribute}[^>]*>`, "g"))].map(({ index }) =>
+    svg.slice(index, groupAround(svg, index)[1] + "</g>".length),
+  );
+
 /**
  * The layer with the content of each group that holds shapes marked `kind`
  * replaced by `fn(content, its marks)`: for what is drawn over or in place of
