@@ -49,10 +49,8 @@ const STATE: StoryState = {
   needsUpdate: [],
   upcoming: [],
 };
-/** What ends the downloads under way, first asked first. */
-let ends: (() => void)[] = [];
-/** All of them come. */
-const arrive = () => ends.splice(0).forEach((end) => end());
+/** What ends the download under way. */
+let arrive: () => void = () => {};
 const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 
 beforeEach(() => {
@@ -68,7 +66,7 @@ beforeEach(() => {
     firstPictures: () => ["a", "b", "c"],
     downloadPicture: (picture: string) => {
       asked.pictures.push(picture);
-      return new Promise<void>((done) => void ends.push(done));
+      return new Promise<void>((done) => (arrive = done));
     },
   });
 });
@@ -83,13 +81,16 @@ afterEach(async () => {
 });
 
 describe("the story's pictures, from the Lobby", () => {
-  it("come once the Lobby has had its own, in the line", async () => {
+  it("come one at a time, once the Lobby has had its own", async () => {
     storyAhead(true);
     setMyStory(STATE);
     await wait(STORY_AHEAD_MS - 1);
     expect(asked.loadStoryScreens).not.toHaveBeenCalled();
     await wait(1);
-    expect(asked.pictures).toEqual(["a", "b", "c"]);
+    expect(asked.pictures).toEqual(["a"]);
+    arrive();
+    await wait(0);
+    expect(asked.pictures).toEqual(["a", "b"]);
   });
 
   it("stop where a match starts, and go on after it", async () => {
@@ -108,7 +109,7 @@ describe("the story's pictures, from the Lobby", () => {
     expect(storyAtHand()).toBe(false);
     storyAhead(true);
     await wait(STORY_AHEAD_MS);
-    expect(asked.pictures).toEqual(["a", "b", "c"]);
+    expect(asked.pictures).toEqual(["a"]);
   });
 
   it("wait for the level before the story's, and for the server", async () => {
@@ -127,7 +128,7 @@ describe("the story's pictures, from the Lobby", () => {
     storyAhead(true);
     setMyStory(STATE);
     await wait(STORY_AHEAD_MS);
-    expect(asked.pictures).toEqual(["a", "b", "c"]);
+    expect(asked.pictures).toEqual(["a"]);
   });
 
   it("at once when its film waits for them; told when the last has come", async () => {
@@ -138,9 +139,11 @@ describe("the story's pictures, from the Lobby", () => {
     setMyStory(STATE);
     await wait(0);
     expect(storyAtHand()).toBe(false);
+    for (const _ of ["a", "b", "c"]) {
+      arrive();
+      await wait(0);
+    }
     expect(asked.pictures).toEqual(["a", "b", "c", "film"]);
-    ends.pop()!();
-    await wait(0);
     expect([storyAtHand(), told]).toEqual([false, 0]);
     arrive();
     await wait(0);

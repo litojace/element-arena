@@ -75,17 +75,16 @@ async function fetchFirst(wanted: () => boolean) {
       pictures.push(
         ...(await import("./premiere/premiere")).premierePictures(),
       );
-    const came = await Promise.all(
-      pictures.map((picture) =>
-        ahead("story", async () => {
-          // (It may have waited its turn for a while.)
-          if (!wanted()) return false;
-          await downloadPicture(picture);
-          return true;
-        }),
-      ),
-    );
-    if (!came.every(Boolean)) return;
+    // (One at a time: a chapter's are big, and a dozen on their way held up
+    // the duel pressed meanwhile for 10 s on 1.6 Mbps.)
+    for (const picture of pictures) {
+      if (!wanted()) return;
+      await ahead("story", async () => {
+        // (It may have waited its turn for a while.)
+        if (wanted()) await downloadPicture(picture);
+      });
+    }
+    if (!wanted()) return;
     all = true;
     for (const told of watchers) told();
   } catch (error) {

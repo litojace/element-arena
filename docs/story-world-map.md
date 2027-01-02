@@ -90,8 +90,8 @@ Notebook can be asked for.
   as soon as the Lobby shows, the comic's first page came after 84 s; now 35 s.
 - **From the Lobby** (`story/story-ahead.ts`): once the story is open to this
   player, or one level away, and the hub has been up for 4 s, the clouds, the world and the
-  trail Continue leads to are downloaded, in the line of all that is fetched
-  ahead (`art/ahead-line.ts`: behind the raids, before the Plaza and the
+  trail Continue leads to are downloaded, one at a time and in the line of all that is
+  fetched ahead (`art/ahead-line.ts`: behind the raids, before the Plaza and the
   courts). Where the film waits for them, they join it at once, its own places
   and waters with them. Never during a match, nor when the browser asks to
   save data. They are not decoded until their page is wanted.
