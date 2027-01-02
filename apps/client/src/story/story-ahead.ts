@@ -3,8 +3,10 @@
  * from the Lobby before the player opens it, so the way in is short even on a
  * first visit. Only for a player the story is open to, only while the Lobby or
  * the Plaza shows (never in a match), after what they need themselves, and one
- * picture at a time, last in the browser's queue.
+ * picture at a time, in the line of all that is downloaded ahead
+ * (art/ahead-line.ts).
  */
+import { ahead } from "../art/ahead-line";
 import { levelNow } from "../lobby/hub";
 import { loadStoryScreens } from "./load-screens";
 import { myStory, onMyStory } from "./my-story";
@@ -35,7 +37,10 @@ async function download() {
     const story = myStory();
     for (const picture of story ? firstPictures(story) : []) {
       if (!wanted()) return;
-      await downloadPicture(picture);
+      await ahead("story", async () => {
+        // (It may have waited its turn for a while.)
+        if (wanted()) await downloadPicture(picture);
+      });
     }
   } catch (error) {
     // Offline or a new version: opening the story asks again, and says so.

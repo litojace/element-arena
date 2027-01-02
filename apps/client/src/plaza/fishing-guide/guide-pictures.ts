@@ -13,6 +13,8 @@ const FILES = import.meta.glob<string>("./painted/*.webp", {
   query: "?url",
   import: "default",
 });
+/** All of them, to download ahead (plaza-screen.ts plazaFiles). */
+export const guideFiles = () => Object.values(FILES);
 
 export function guidePicture(name: GuidePicture): string {
   const url = FILES[`./painted/fishing-guide-${name}.webp`];

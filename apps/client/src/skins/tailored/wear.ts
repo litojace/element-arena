@@ -17,6 +17,8 @@ interface Wearing {
   id: CharacterId;
   dir: Facing;
   arms: ArmPose;
+  /** TailorView.across. */
+  across?: boolean;
   stage: number;
   small: boolean;
   /** The skin and its direction: what every id of the costume starts with. */
@@ -42,7 +44,7 @@ export const armsDrawnAs = (id: CharacterId, view: RedesignView) =>
 const isArm = (part: string) => part === "armL" || part === "armR";
 
 function drawWorn(costume: TailoredCostume, wearing: Wearing): WornLayers {
-  const { id, dir, arms, stage, small, outfit } = wearing,
+  const { id, dir, arms, across, stage, small, outfit } = wearing,
     view = drawnAs(dir);
   const worn: WornLayers = {};
   const own = costume.dress({
@@ -50,6 +52,7 @@ function drawWorn(costume: TailoredCostume, wearing: Wearing): WornLayers {
     facing: facingOf(costume, dir),
     armsDir: armsDrawnAs(id, view),
     arms,
+    across,
     raisedLonger: redesignOf(id)?.raisedLonger,
     stage,
     small,
@@ -93,7 +96,7 @@ function drawWorn(costume: TailoredCostume, wearing: Wearing): WornLayers {
 const last = { outfit: "", views: new Map<string, WornLayers>() };
 function wornIn(costume: TailoredCostume, wearing: Wearing): WornLayers {
   const outfit = `${wearing.outfit}/${wearing.stage}/${wearing.small}`,
-    view = `${facingOf(costume, wearing.dir)}/${wearing.arms}`;
+    view = `${facingOf(costume, wearing.dir)}/${wearing.arms}/${!!wearing.across}`;
   if (outfit !== last.outfit) {
     last.outfit = outfit;
     last.views.clear();

@@ -8,10 +8,13 @@ import type { CharacterId, Reply } from "@arena/shared";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
 import { PLAZA_BALL_RULES } from "../../../../packages/shared/src/plaza-ball";
 import { PLAZA_FISH_KNOWN } from "../../../../packages/shared/src/plaza-fish";
-import { fightPicturesReady } from "./fight/fight-pictures";
-import { guidePicturesReady } from "./fishing-guide/guide-pictures";
-import { waterPicturesReady } from "../water/water-pictures";
-import { plazaPaintReady as plazaWorldReady } from "./plaza-painted";
+import { fightFiles, fightPicturesReady } from "./fight/fight-pictures";
+import { guideFiles, guidePicturesReady } from "./fishing-guide/guide-pictures";
+import { waterFiles, waterPicturesReady } from "../water/water-pictures";
+import {
+  plazaPaintReady as plazaWorldReady,
+  plazaWorldFiles,
+} from "./plaza-painted";
 import type { FishingAudio } from "../game-audio/fishing-audio";
 import type { PitchAudio } from "../game-audio/pitch-audio";
 import { openPlaza } from "./plaza-scene";
@@ -240,5 +243,12 @@ export const plazaPaintReady = () =>
     guidePicturesReady(),
     waterPicturesReady(),
   ]).then(() => undefined);
+/** Every file plazaPaintReady loads, to download ahead (hub-worlds.ts). */
+export const plazaFiles = () => [
+  ...plazaWorldFiles(),
+  ...fightFiles(),
+  ...guideFiles(),
+  ...waterFiles(),
+];
 /** The Plaza's sprite cache (released before a battle). */
 export { GFX as hubGfx } from "../hub-art/gfx";

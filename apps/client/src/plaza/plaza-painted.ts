@@ -45,6 +45,8 @@ const FILES = import.meta.glob<string>("./painted/*.webp", {
   query: "?url",
   import: "default",
 });
+/** All of them, to download ahead (plaza-screen.ts plazaFiles). */
+export const plazaWorldFiles = () => Object.values(FILES);
 const urlOf = (file: string) => FILES[`./painted/${file}`];
 
 /** The ground's picture, once loaded. */

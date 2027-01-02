@@ -256,6 +256,7 @@ export function creatureLayers(
   arms: ArmPose = "rest",
   small = false,
   looking?: Gaze,
+  across = false,
 ) {
   const gaze =
     looking ?? (isStoryMood(mood) ? STORY_FACES[mood].gaze : undefined);
@@ -1180,6 +1181,7 @@ export function creatureLayers(
     ]),
     crowned: !!art?.mythic,
     arms,
+    across,
     // A tailored costume sews its own.
     sleeve: costume ? null : sleeveOf(id, art, p),
     sleeveless: costume
@@ -1214,6 +1216,7 @@ export function creatureLayers(
       flat,
       arms === "raised",
       small,
+      across,
     );
   if (!profile) overRaisedArms(layers, back ? "up" : "down");
   giveToPaw(layers, id, dir, arms);
@@ -1251,6 +1254,7 @@ function dressLayers(
   flat: Flat,
   raised: boolean,
   small: boolean,
+  across: boolean,
 ) {
   const tailored = tailoredFor(look.skin);
   if (!raised && !tailored) underMantle(id, dir, art, layers, prefix);
@@ -1291,6 +1295,7 @@ function dressLayers(
       id,
       dir,
       arms: raised ? "raised" : "rest",
+      across,
       stage,
       small,
       outfit: look.skin,
@@ -1394,6 +1399,7 @@ export function creatureSvg(
 /**
  * Prepare a look once when several cropped textures share the same drawing.
  * `small`: for a fight's textures (skins/tailored/types.ts, `TailorView`).
+ * `across`: its arms lie across its body (RedesignContext.across).
  */
 export function creatureSvgRenderer(
   id: CharacterId,
@@ -1404,6 +1410,7 @@ export function creatureSvgRenderer(
   arms: ArmPose = "rest",
   small = false,
   gaze?: Gaze,
+  across = false,
 ) {
   const { defs, layers: drawn } = creatureLayers(
     id,
@@ -1414,6 +1421,7 @@ export function creatureSvgRenderer(
     arms,
     small,
     gaze,
+    across,
   );
   const redesigned = redesignOf(id) !== undefined;
   // Lines at the weight the game draws them (art-outline.ts).
@@ -1424,9 +1432,10 @@ export function creatureSvgRenderer(
     ]),
   ) as typeof drawn;
   const stroke = paletteFor(id, lookFor(id, look)).dark;
+  // In the order the front draws them.
   const FACE_PARTS: CreaturePart[] = [
-    "head",
     "earFar",
+    "head",
     "ears",
     "eyes",
     "flame",
@@ -1476,16 +1485,7 @@ export function creatureSvgRenderer(
       : `<ellipse class="fighter-shadow" cx="${ground.cx}" cy="${ground.cy}" rx="${ground.rx}" ry="${ground.ry}" fill="#060d24" opacity=".25"${redesigned ? ' stroke="none"' : ""}/><g class="fighter-character">${lowerParts
           .filter((p) => !omit.includes(p))
           .map(group)
-          .join("")}<g class="fighter-face">${(
-          (faceParts ?? [
-            "earFar",
-            "head",
-            "ears",
-            "eyes",
-            "flame",
-            "hat",
-          ]) as CreaturePart[]
-        )
+          .join("")}<g class="fighter-face">${(faceParts ?? FACE_PARTS)
           .filter((p) => !omit.includes(p))
           .map(group)
           .join("")}</g>${topParts

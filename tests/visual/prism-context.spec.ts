@@ -9,6 +9,7 @@ import {
   snap,
 } from "./helpers";
 import { PRISM_NAMES, prismNameContrast, prismNameRoom } from "./prism-names";
+import { uncountClicks } from "./uncounted-clicks";
 
 /**
  * Prismatail's Turn mirror / Look away on phones (owner, 24 Nov and 22 Dec
@@ -473,6 +474,12 @@ test("Turn mirror acts on the touch: one step at once, no attack, with the other
     }, angle);
     await expect.poll(async () => (await seen()).steps).toBe(3);
     await snap(page, test.info(), "prism-turned");
+    // A tap whose click the browser counts 0 is still one tap.
+    await uncountClicks(page);
+    await page.touchscreen.tap(thumb.x, thumb.y);
+    await expect.poll(async () => (await seen()).turns.length).toBe(4);
+    await page.waitForTimeout(400);
+    expect((await seen()).turns).toHaveLength(4);
     expect(errors).toEqual([]);
   } finally {
     await context.close();

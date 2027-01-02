@@ -674,10 +674,10 @@ function paperLantern(c: Ctx, x: number, y: number, s = 1, glow = 1) {
   c.restore();
 }
 /**
- * Floor 60 keeps Lumiwick's Sky Terrace; painted over it once, a summit
- * grade of its own: the lantern festival at nightfall. A soft rose-crimson
+ * Floor 60 is Lumiwick's campsite; painted over it once, a summit grade of
+ * its own: the lantern festival at nightfall. A soft rose-crimson
  * multiply (green drops most, so the braziers' teal rings and progress
- * arcs stand further from the warm stone, and the slabs deepen, so the
+ * arcs stand further from the stone, and it deepens, so the
  * gold time-left arcs, the flame ring's pale edge and the burning
  * ground's outline gain on them), a crimson night pressing in from the
  * edges, red paper lanterns strung along the rim and the volcano's glow

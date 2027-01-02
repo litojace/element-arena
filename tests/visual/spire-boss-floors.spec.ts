@@ -97,7 +97,7 @@ const offItsPictures = (page: Page) =>
     return off / ((a.length * 3) / 4);
   });
 
-for (const boss of [10, 20, 30, 40, 50])
+for (const boss of [10, 20, 30, 40, 50, 60])
   test(`floor ${boss - 1} to ${boss}: the boss floor is its arena's whole painting, and nothing changes it in the fight`, async ({
     browser,
   }, info) => {
