@@ -2159,6 +2159,16 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 .plaza-layer .pz-pin:focus-visible {
   transform: translate(-50%, -50%) scale(1.08);
 }
+/* A pin with no neighbour near: a finger's width to tap round it. */
+.plaza-layer .pz-pin.roomy::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
 /* A place with a quest still to do today: gold, with a coin dot. */
 .plaza-layer .pz-pin.quest {
   border-color: var(--ui-accent, #ffd65b);
