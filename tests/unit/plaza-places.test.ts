@@ -62,10 +62,10 @@ describe("the Plaza map's places", () => {
     }
   });
 
-  it("have the story's last while its gate is open, and not at all while it is shut", () => {
+  it("have the story's first while its gate is open, and not at all while it is shut", () => {
     expect(plazaPlaces({ story: true })).toEqual([
-      ...PLAZA_PLACES,
       PLAZA_STORY_PLACE,
+      ...PLAZA_PLACES,
     ]);
     expect(plazaPlaces({ story: false })).toBe(PLAZA_PLACES);
     // The list the website and its pictures read never has it.

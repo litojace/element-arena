@@ -2479,7 +2479,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         .map((p) => {
           const q = questsAt(p)[0];
           const line = q
-            ? `<small class="q">${esc(questText(q))} · +${q.coins} ${I("coin", "coin")}</small>`
+            ? `<small class="q"><u>${esc(questText(q))}</u><em>· +${q.coins} ${I("coin", "coin")}</em></small>`
             : `<small>${esc(placeBlurb(p))}</small>`;
           return `<li><button type="button" data-place="${p.id}"${q ? ' class="quest"' : ""}>${I(p.icon)}<span><b>${esc(placeName(p))}</b>${line}</span><i aria-hidden="true">${t("plaza.map.go")}</i></button></li>`;
         })

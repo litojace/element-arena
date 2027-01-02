@@ -1612,9 +1612,13 @@ export const PLAZA_STORY_PLACE: PlazaPlace = {
   quests: [],
   roomy: true,
 };
-/** The places a player's map shows: the story's too while its gate is open. */
+/**
+ * The places a player's map shows, in its list's order: the story's first
+ * while its gate is open, since a phone's pins have no words and its list
+ * opens on the first rows.
+ */
 export const plazaPlaces = (open: { story: boolean }): readonly PlazaPlace[] =>
-  open.story ? [...PLAZA_PLACES, PLAZA_STORY_PLACE] : PLAZA_PLACES;
+  open.story ? [PLAZA_STORY_PLACE, ...PLAZA_PLACES] : PLAZA_PLACES;
 /** The place where a daily quest is done. */
 export const plazaPlaceOf = (quest: string) =>
   PLAZA_PLACES.find((p) => p.quests.includes(quest));
