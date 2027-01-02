@@ -10,6 +10,7 @@ from camera import GROUND, UNIT
 from noise import mix, rgb, smooth
 
 from . import palette as P
+from .sandbank import COURT
 
 F = np.float32
 SAND = -0.27                   # the Flats' middle height, under the deck
@@ -27,8 +28,8 @@ ISLETS = ((0.205, 392, 1.5, 0.62), (0.435, 397, 1.15, 0.5), (0.565, 396, 1.7, 0.
 
 
 class Flats:
-    def __init__(self, terrain, layout, causeway):
-        self.t, self.layout, self.causeway = terrain, layout, causeway
+    def __init__(self, terrain, layout, causeway, bar):
+        self.t, self.layout, self.causeway, self.bar = terrain, layout, causeway, bar
         self.tide = "out" if layout["before"] else "in"
         self.level = LEVEL[self.tide]
         self.islets = [(u * terrain.width, GROUND.y_at(row, -0.1), a, b) for u, row, a, b in ISLETS]
@@ -61,9 +62,12 @@ class Flats:
         for cx, cy, a, b in self.islets:
             isle = np.maximum(isle, smooth(1.35, 0.25, np.hypot((x - cx) / a, (y - cy) / b) + (mid - 0.5) * 0.55))
         z = np.maximum(z, -0.34 + isle * 0.52)
+        # the edge of Crabalot's court, before his idol
+        court = self.bar.rise(x, y, mid)
+        z = np.maximum(z, z + (self.bar.heights(x, y, mid) - z) * court)
         # the tide's own marks: ripples along the banks
         ripple = np.sin((y * 21 + (mid - 0.5) * 16 + (bank - 0.5) * 22)) * 0.5 + 0.5
-        return (z + ripple * 0.010 + (fine - 0.5) * 0.012).astype(F), dict(bank=bank, mid=mid, fine=fine, ripple=ripple, isle=isle)
+        return (z + ripple * 0.010 + (fine - 0.5) * 0.012).astype(F), dict(bank=bank, mid=mid, fine=fine, ripple=ripple, isle=isle, court=court)
 
     def heights(self):
         self.t.z = self._lie(*self.t.grid())[0]
@@ -77,6 +81,10 @@ class Flats:
         col = mix(rgb(P.SAND_DEEP), rgb(P.SAND_WET), smooth(-0.02, 0.02, high))
         col = mix(col, rgb(P.SAND), smooth(0.02, 0.07, high))
         col = mix(col, rgb(P.SAND_DRY), smooth(0.07, 0.16, high))
+        # the court's own honey sand, dark at its edge where the sea has just been
+        col = mix(col, rgb(COURT), 0.45 * k["court"])
+        lapped = smooth(0.105, 0.025, z - self.level + (k["mid"] - 0.5) * 0.06) * smooth(0.02, 0.2, k["court"])
+        col = mix(col, rgb(P.SAND_DEEP), 0.80 * lapped)
         col = col * (0.93 + 0.10 * k["ripple"][..., None]) * (0.86 + 0.28 * grain[..., None])
         return np.dstack([np.clip(col, 0, 1), np.zeros(x.shape, F)]).astype(F)
 

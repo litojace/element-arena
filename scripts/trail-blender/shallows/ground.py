@@ -20,7 +20,7 @@ from . import props
 from .idol import WIDE, idol
 from .land import Flats
 from .light import SKYLIGHT, SUN
-from .sandbank import sandbank
+from .sandbank import Bar, castle_on
 from .stonework import causeway
 
 TOP = 110
@@ -126,15 +126,16 @@ def build(layout):
     terrain = Terrain(layout)
     pool = next(p["stop"] for p in layout["placements"] if p["scene"] == "frostPool")
     stone_from = plank_end(terrain, layout["stops"][pool][0] / UNIT + 0.60)
-    flats = Flats(terrain, layout, stone_from)
+    lair = next(p for p in layout["placements"] if p["kind"] == "idolSteps")
+    x, k = lair["x"] / UNIT, lair["k"]
+    front = GROUND.y_at(lair["y"])
+    bar = Bar(x, float(terrain.road_y(x)) + float(terrain.road_half(x)) + 0.02, front + 1.1 * k, WIDE * k / 2 + 0.06)
+    flats = Flats(terrain, layout, stone_from, bar)
     flats.heights()
     terrain.mesh(flats.colours(), (P.SAND, P.SAND_DRY, 9))
     spots = boardwalk(terrain, stone_from)
     causeway(terrain, stone_from)
-    lair = next(p for p in layout["placements"] if p["kind"] == "idolSteps")
-    x, k = lair["x"] / UNIT, lair["k"]
-    front = GROUND.y_at(lair["y"])
-    sandbank(terrain, x, front + 0.4, WIDE * k + 0.75)
+    castle_on(bar)
     stand_landmark(idol(), (x, front + 1.40 * k, 0.05), k * 0.96, layout)
 
     before = layout["before"]
