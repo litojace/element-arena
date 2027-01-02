@@ -33,3 +33,16 @@ pictures (champions only).
 | Website `img/raids` (7 fights)       | `scripts/site-clips`, with 2.0's website pictures                                |
 | App Store raid shot and preview film | `scripts/app-store`, with 2.0's store set: the listing is the owner's to approve |
 | Instagram, YouTube                   | What is posted stays. New posts are made from the game as it is then             |
+
+## Painted as a draft (2 Jan)
+
+Everything above is painted on this branch and looked at, old beside new, but
+waits for the owner's yes with the faces. If one boss changes, paint that
+boss's pictures again.
+
+- Crabalot's poster was cut from a rig whose feet had since been set lower for
+  its moat (#2277), so the first try came out small and over the water. The
+  poster now sets its feet level (`FEET_DROP` in
+  `boss-redesign/tidelotl-castle/shape.ts`), at the old poster's size and place.
+- README's raid picture is taken 16 ticks later: at the old moment Lumiwick now
+  has its back to us.
