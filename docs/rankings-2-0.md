@@ -256,14 +256,13 @@ Part 1, the screen and every ladder counted from rows that already exist:
 - **Titles:** Ray of Sunshine and Everybody's Favorite. A rank that gives a
   title says "Title"; no badge is worn.
 - **Not yet:** medals, raids and this week (part 2); the Everyone boards and
-  the Spire's weekly race (part 3); the PvP rank badges, waiting for a choice.
+  the Spire's weekly race (part 3).
 
 Sheets:
 
 - `7-real-667-vi.webp`: the built Ranks screen at 667×375 in Vietnamese (the harness player).
-- `8-rank-badges.webp`: drafts of the seven PvP rank badges, two directions
-  (`scripts/ranking-drafts/rank-badges.ts`), waiting for a choice.
-- `9-prism-legend.webp`: Prism and Legend of direction A drawn again: a glass
-  prism that splits light (the cut gem was too near the Epic titles' icon) and
-  a golden phoenix (a crown before a name means the party's leader). They
-  replace the two in sheet 8.
+- `8-rank-badges.webp`: the seven PvP rank badges (owner, 2 Jan: direction A),
+  drawn by the game's own component: `apps/client/src/art/rank-badge.ts`, the
+  signs in `rank-signs.ts`, the sheet by
+  `scripts/ranking-drafts/rank-badge-sheet.mjs`. No crown (before a name it
+  means the party's leader) and no cut gem (the Epic titles' icon).
