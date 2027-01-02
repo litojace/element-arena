@@ -15,7 +15,7 @@ export async function paintPicture(
   const poster = POSTERS[boss],
     picture = poster?.pictures[name];
   if (!picture) throw Error(`no poster picture "${boss} ${name}"`);
-  const large = await paintPoster(poster, picture, cuts, scale * finer),
+  const large = await paintPoster(poster, name, picture, cuts, scale * finer),
     out = blank(picture.size[0] * scale, picture.size[1] * scale),
     c = context(out);
   c.imageSmoothingQuality = "high";

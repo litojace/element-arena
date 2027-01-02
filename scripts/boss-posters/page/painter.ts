@@ -6,12 +6,14 @@ import { FINISH } from "./glsl/finish";
 import { LIGHT } from "./glsl/light";
 import { NOISE } from "./glsl/noise";
 import { SOLIDS } from "./glsl/solids";
+import { behindOf, type Behind } from "./behind";
 import { blank, context } from "./canvas";
 import {
   eyeOf,
   seer,
   type OnBoss,
   type Picture,
+  type PictureName,
   type Poster,
   type Vec,
 } from "./poster";
@@ -102,6 +104,26 @@ function pictureTexture(gl: GL, source: TexImageSource) {
     gl.texParameteri(gl.TEXTURE_2D, way, gl.CLAMP_TO_EDGE);
   return texture;
 }
+/** How far each point of the backdrop is: read point by point, never blended. */
+function farTexture(gl: GL, { painted: { width, height }, far }: Behind) {
+  const texture = floatTexture(gl, width, height);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  const points = new Float32Array(far.length * 4);
+  far.forEach((v, i) => points.set([v, 0, 0, 1], i * 4));
+  gl.texSubImage2D(
+    gl.TEXTURE_2D,
+    0,
+    0,
+    0,
+    width,
+    height,
+    gl.RGBA,
+    gl.FLOAT,
+    points,
+  );
+  return texture;
+}
 
 type Uniform = number | readonly number[] | readonly (readonly number[])[];
 function setUniforms(gl: GL, made: WebGLProgram, all: Record<string, Uniform>) {
@@ -122,9 +144,10 @@ function setUniforms(gl: GL, made: WebGLProgram, all: Record<string, Uniform>) {
 }
 const nextFrame = () => new Promise((go) => setTimeout(go));
 
-/** Paints the picture `told` of `poster`, `scale` times its size, as a canvas. */
+/** Paints the picture `name` of `poster`, `scale` times its size, as a canvas. */
 export async function paintPoster(
   poster: Poster,
+  name: PictureName,
   told: Picture,
   cuts: string,
   scale: number,
@@ -141,9 +164,10 @@ export async function paintPoster(
   })!;
   if (!gl.getExtension("EXT_color_buffer_float"))
     throw Error("paintPoster: no float pictures on this machine");
-  const sheets = await Promise.all(
-      told.bosses.map((b) => bossSheets(cuts, b.pose)),
-    ),
+  const [sheets, behind] = await Promise.all([
+      Promise.all(told.bosses.map((b) => bossSheets(cuts, b.pose))),
+      poster.backdrop && behindOf(cuts, poster.boss, name),
+    ]),
     eye = eyeOf(told),
     picture = grounded(told, sheets, eye),
     shared = NOISE + SOLIDS + LIGHT + BOSS + SEEN,
@@ -192,6 +216,10 @@ export async function paintPoster(
     boss: pictureTexture(gl, s.boss),
     form: pictureTexture(gl, s.form),
   }));
+  const arena = behind && {
+    painted: pictureTexture(gl, behind.painted),
+    far: farTexture(gl, behind),
+  };
   const stood = picture.bosses.map((b, i) => stand(b, sheets[i], eye)),
     see = seer(picture, eye, w, h),
     onBoss: OnBoss = (i, across, down) => {
@@ -211,6 +239,10 @@ export async function paintPoster(
       const t = bossTextures[i] ?? bossTextures[0];
       put(`uBoss${i}`, t.boss, i * 2);
       put(`uForm${i}`, t.form, i * 2 + 1);
+    }
+    if (arena && made === scene) {
+      put("uBehind", arena.painted, MOST * 2);
+      put("uBehindFar", arena.far, MOST * 2 + 1);
     }
     if (made === finish) {
       put("uColor", color, MOST * 2);

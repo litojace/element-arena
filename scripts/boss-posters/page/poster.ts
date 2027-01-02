@@ -45,6 +45,8 @@ export interface Poster {
   boss: string;
   /** GLSL: Seen scene(vec3 from, vec3 way). */
   scene: string;
+  /** Its arena is a painted backdrop (../backdrop), which its scene shows with glsl/behind.ts. */
+  backdrop?: true;
   /** GLSL: vec3 lit(int i, vec3 color, vec3 facing, vec2 uv, float edge, float shines). */
   bossLight: string;
   uniforms(
