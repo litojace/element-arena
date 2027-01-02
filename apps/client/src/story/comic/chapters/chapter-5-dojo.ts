@@ -5,7 +5,7 @@
  * floats between two Echoes.
  */
 import { lap, sunbaraAfloat } from "./chapter-5-afloat";
-import type { Comic, ComicActor, ComicPanel } from "../comic-types";
+import type { Comic, ComicActor, ComicPanel, ComicProp } from "../comic-types";
 
 /** On the mats, its sunglasses knocked askew. */
 const LUMOTH: ComicActor = {
@@ -145,6 +145,15 @@ const soPretty: ComicPanel = {
 const FAR = sunbaraAfloat(50, 22, 17.3);
 const CLOSE = sunbaraAfloat(38, 16.5, 26);
 
+/** An Echo wades in this far, and the water over its feet with it (near
+ *  enough at its pace: never half a percent of the panel apart). */
+const WADES = { at: 1200, ms: 3000 } as const;
+const wading = (x: number, from: number): ComicProp => ({
+  // The lap's own middle is a little right of its picture's.
+  ...lap(x - 0.7, 21.5, 5.5),
+  slide: { from: { x: from, y: 0 }, ...WADES, asLeg: true },
+});
+
 /** From the bank: somebody afloat, an Echo wading in from each side. */
 const someoneInThePond: ComicPanel = {
   backdrop: "mirror-garden-bank",
@@ -172,7 +181,7 @@ const someoneInThePond: ComicPanel = {
       facing: "right",
       noShadow: "in the water",
       begins: { x: -5 },
-      legs: [{ at: 1200, ms: 3000, to: { x: 0 }, gait: "walk" }],
+      legs: [{ ...WADES, to: { x: 0 }, gait: "walk" }],
       on: "the water",
       spot: { x: 35.5, bottom: 24, height: 24 },
     },
@@ -183,7 +192,7 @@ const someoneInThePond: ComicPanel = {
       facing: "left",
       noShadow: "in the water",
       begins: { x: 5 },
-      legs: [{ at: 1200, ms: 3000, to: { x: 0 }, gait: "walk" }],
+      legs: [{ ...WADES, to: { x: 0 }, gait: "walk" }],
       on: "the water",
       spot: { x: 64.5, bottom: 24, height: 24 },
     },
@@ -196,9 +205,9 @@ const someoneInThePond: ComicPanel = {
       spot: { x: 87, bottom: 13.5, height: 40 },
     },
   ],
-  props: [...FAR.water, lap(35.5, 21.5, 5.5), lap(64.5, 21.5, 5.5)],
+  props: [...FAR.water, wading(35.5, -5), wading(64.5, 5)],
   // Every step they wade.
-  cues: [{ at: 1200, cue: "paddle", repeat: { times: 6, every: 500 } }],
+  cues: [{ at: WADES.at, cue: "paddle", repeat: { times: 6, every: 500 } }],
   bubbles: [
     {
       who: "lumoth",

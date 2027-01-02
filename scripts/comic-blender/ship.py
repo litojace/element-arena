@@ -58,6 +58,15 @@ def cut(im, x, y, w, h):
     return im.crop((round(x * k), round(y * k), round((x + w) * k), round((y + h) * k)))
 
 
+def faded(im, colours, lift=1.35):
+    """An old picture's colors, from its darkest to its lightest; its darks
+    are lifted, as in a picture left in the light."""
+    light = np.clip(np.asarray(im.convert("L"), float) / 255 * lift, 0, 1)
+    steps = np.array([at for at, _ in colours])
+    ramp = np.dstack([np.interp(light, steps, [c[k] for _, c in colours]) for k in range(3)])
+    return Image.fromarray(ramp.round().astype(np.uint8)).convert("RGBA")
+
+
 def on_its_shadow(im, across, down, half, high):
     """A prop's picture with the soft shadow it lays under itself."""
     w, h = im.size
@@ -172,6 +181,9 @@ def main():
     for name, (inner, outer) in getattr(place, "ROUND", {}).items():
         if name in made:
             made[name] = rounded(made[name][0], inner, outer), made[name][1]
+    for name, colours in getattr(place, "FADED", {}).items():
+        if name in made:
+            made[name] = faded(made[name][0], colours), made[name][1]
     for name, shadow in getattr(place, "SHADOW", {}).items():
         if name in made:
             made[name] = on_its_shadow(made[name][0], *shadow), made[name][1]

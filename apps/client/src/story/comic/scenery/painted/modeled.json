@@ -430,6 +430,27 @@
       "shallows-rim-front"
     ]
   },
+  "dojo": {
+    "inputs": "8064254ad07770466e9452ba7a6c7346055959f6ba7401f86502ffe0336b21fa",
+    "scripts": [
+      "scripts/comic-blender/dojo/__init__.py",
+      "scripts/comic-blender/dojo/air.py",
+      "scripts/comic-blender/dojo/bamboo.py",
+      "scripts/comic-blender/dojo/deck.py",
+      "scripts/comic-blender/dojo/far.py",
+      "scripts/comic-blender/dojo/floor.py",
+      "scripts/comic-blender/dojo/pictures.py",
+      "scripts/comic-blender/dojo/planting.py",
+      "scripts/comic-blender/dojo/screen.py",
+      "scripts/comic-blender/dojo/views.py",
+      "scripts/comic-blender/mirror_garden/far.py",
+      "scripts/comic-blender/mirror_garden/views.py"
+    ],
+    "pictures": [
+      "dojo",
+      "dojo-far"
+    ]
+  },
   "driftdock": {
     "inputs": "4f9d008effec3d98d15aa654bf2904c89490f95f210904a9780b47edeca08b9a",
     "scripts": [
@@ -1168,6 +1189,38 @@
       "gardens-lane"
     ]
   },
+  "mirror_garden": {
+    "inputs": "85f769e545ac1032d08162f583f2687ba05b98b7af4f2ae5077db9ba9936bedd",
+    "scripts": [
+      "scripts/comic-blender/mirror_garden/__init__.py",
+      "scripts/comic-blender/mirror_garden/above.py",
+      "scripts/comic-blender/mirror_garden/air.py",
+      "scripts/comic-blender/mirror_garden/bank.py",
+      "scripts/comic-blender/mirror_garden/far.py",
+      "scripts/comic-blender/mirror_garden/gate.py",
+      "scripts/comic-blender/mirror_garden/ground.py",
+      "scripts/comic-blender/mirror_garden/hedges.py",
+      "scripts/comic-blender/mirror_garden/lantern.py",
+      "scripts/comic-blender/mirror_garden/lilies.py",
+      "scripts/comic-blender/mirror_garden/mirrors.py",
+      "scripts/comic-blender/mirror_garden/pads.py",
+      "scripts/comic-blender/mirror_garden/pictures.py",
+      "scripts/comic-blender/mirror_garden/pool.py",
+      "scripts/comic-blender/mirror_garden/views.py",
+      "scripts/comic-blender/mirror_garden/walk.py"
+    ],
+    "pictures": [
+      "mirror-garden",
+      "mirror-garden-bank",
+      "mirror-garden-far",
+      "mirror-garden-far-soft",
+      "mirror-garden-gate",
+      "mirror-garden-lantern",
+      "mirror-garden-lilies",
+      "mirror-garden-pond",
+      "mirror-garden-soft"
+    ]
+  },
   "peaks_wide": {
     "inputs": "a1f020340ae94bfd3427a11a9381d64e5dabe5c1ba6efccf63e05bdd9697bcb8",
     "scripts": [
@@ -1398,6 +1451,78 @@
       "ring-south",
       "ring-south-soft",
       "ring-stair"
+    ]
+  },
+  "root_hall": {
+    "inputs": "a927d471a38d056a409c6db17b49b381179cb6093b7fb347e149f7f39e664db3",
+    "scripts": [
+      "scripts/comic-blender/root_hall/__init__.py",
+      "scripts/comic-blender/root_hall/air.py",
+      "scripts/comic-blender/root_hall/arches.py",
+      "scripts/comic-blender/root_hall/cast.py",
+      "scripts/comic-blender/root_hall/garden.py",
+      "scripts/comic-blender/root_hall/hall.py",
+      "scripts/comic-blender/root_hall/long_root.py",
+      "scripts/comic-blender/root_hall/pictures.py",
+      "scripts/comic-blender/root_hall/place.py",
+      "scripts/comic-blender/root_hall/spire.py",
+      "scripts/comic-blender/root_hall/then.py",
+      "scripts/comic-blender/root_hall/views.py"
+    ],
+    "pictures": [
+      "roots-hall",
+      "roots-hall-then",
+      "roots-shade"
+    ]
+  },
+  "root_hollow": {
+    "inputs": "52c11bedf1024042ee761b10314e065d4aae9861e71aa8913e47f7d452028075",
+    "scripts": [
+      "scripts/comic-blender/root_hollow/__init__.py",
+      "scripts/comic-blender/root_hollow/air.py",
+      "scripts/comic-blender/root_hollow/back.py",
+      "scripts/comic-blender/root_hollow/front.py",
+      "scripts/comic-blender/root_hollow/leaves.py",
+      "scripts/comic-blender/root_hollow/loose.py",
+      "scripts/comic-blender/root_hollow/pictures.py",
+      "scripts/comic-blender/root_hollow/views.py"
+    ],
+    "pictures": [
+      "roots-hollow",
+      "roots-hollow-near",
+      "roots-loose-leaf"
+    ]
+  },
+  "root_ridge": {
+    "inputs": "9f0290a62282f8bfeaad3e029bb85a1c9250bed00d71a9a5b15b941486351451",
+    "scripts": [
+      "scripts/comic-blender/root_ridge/__init__.py",
+      "scripts/comic-blender/root_ridge/air.py",
+      "scripts/comic-blender/root_ridge/pictures.py",
+      "scripts/comic-blender/root_ridge/ridge.py",
+      "scripts/comic-blender/root_ridge/tunnel.py",
+      "scripts/comic-blender/root_ridge/views.py"
+    ],
+    "pictures": [
+      "roots-ridge"
+    ]
+  },
+  "root_tunnel": {
+    "inputs": "1b29fc7ee8391940628d3c4a2f8d18531621284b25943a0a191e607c7686f2f3",
+    "scripts": [
+      "scripts/comic-blender/root_tunnel/__init__.py",
+      "scripts/comic-blender/root_tunnel/air.py",
+      "scripts/comic-blender/root_tunnel/cast.py",
+      "scripts/comic-blender/root_tunnel/moss_bed.py",
+      "scripts/comic-blender/root_tunnel/overhead.py",
+      "scripts/comic-blender/root_tunnel/pictures.py",
+      "scripts/comic-blender/root_tunnel/place.py",
+      "scripts/comic-blender/root_tunnel/tunnel.py",
+      "scripts/comic-blender/root_tunnel/views.py"
+    ],
+    "pictures": [
+      "roots-tunnel",
+      "roots-tunnel-shade"
     ]
   },
   "sandstorm": {
