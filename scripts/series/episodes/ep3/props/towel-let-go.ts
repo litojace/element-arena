@@ -12,7 +12,7 @@ import { drawLooseTowel } from "./towel-in-mitts";
 const SHEET = { wide: 90, high: 70, over: 28, dense: 8 } as const;
 /** Spread as on a head, and so wide and low in its heap. */
 const SPREAD = 1.75,
-  HEAP = { wide: 1.3, high: 0.5 } as const;
+  HEAP = { wide: 0.95, high: 0.36 } as const;
 
 function paintLoose(wide: number, high: number): Picture {
   const { dense, over } = SHEET,
@@ -37,6 +37,6 @@ export function towelLetGo(at: Place, turn: number, heaped: number): Thing {
   return (lens) =>
     resting(lens, art, {
       ...{ who: "towel", spot: at, lifted: at.up, turn },
-      ...{ shadow: [56, 20], own: 0.7, layer: at.up ? 4 : 0 },
+      ...{ shadow: [56, 20], own: at.up ? 0.7 : 0.2, layer: at.up ? 4 : 0 },
     });
 }

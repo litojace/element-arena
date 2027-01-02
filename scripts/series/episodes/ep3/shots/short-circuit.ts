@@ -34,7 +34,7 @@ const HOUSE_OPEN = { houseDoor: 1 } as const;
 type Metal = RoofThings["metal"];
 /** From shot 33 on it has the box too: out from behind Coilemur, under the
  *  box's lower edge and up round its far corner, clear of the 8 and the tag. Neither moves, so they always touch. */
-const HOLDS_BOX: CoilTail = {
+export const HOLDS_BOX: CoilTail = {
   // (Not on its joint: that turns with every breath, and the box would come off.)
   root: { x: 0, up: 7.2 },
   spine: [
@@ -60,14 +60,17 @@ const coilemur = (look: Partial<Actor>): Actor => ({
   ...look,
 });
 /** From shot 33 on: the metal hangs under the tail, the box lies in it. */
-const withBox = (metal: Metal): Partial<Actor> => ({
-  behind: tailHolding(HOLDS_BOX, [
+export const withBox = (
+  metal: Metal,
+  tail: CoilTail = HOLDS_BOX,
+): Partial<Actor> => ({
+  behind: tailHolding(tail, [
     { art: metal.umbrella, along: 0.68, off: [0, 30], turn: 62 },
     { art: metal.spoon, along: 0.6, off: [0, 16], turn: 38 },
     { art: metal.bell, along: 0.5, off: [0, 18], turn: -8 },
     { art: metal.bucket, along: 0.3, off: [-4, 4], turn: 14 },
   ]),
-  nearer: { layer: LAYERS.tail, draws: [coilPast(HOLDS_BOX, FLANK)] },
+  nearer: { layer: LAYERS.tail, draws: [coilPast(tail, FLANK)] },
 });
 /** On the tail from shot 33 on, between the two, beside Coilemur's feet. */
 const boxOnTail = ({ x, y }: Actor["at"]) => ({

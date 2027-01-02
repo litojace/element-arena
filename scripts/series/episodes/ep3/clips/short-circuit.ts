@@ -1,30 +1,18 @@
-/** Shots 31 to 34: the live rail, a hat, one bolt. (Shots 35 and
- *  36: lights-out.ts; shot 30: hot-feet.ts.) */
-import { FRAME } from "../../../engine/camera";
-import { alive, blinks } from "../../../engine/acting";
-import { arm, both, FRONT, turning } from "../../../engine/arm-poses";
+/** Shots 31 and 32: the live rail. (Shot 30: hot-feet.ts; 33 and 34:
+ *  birthday.ts; 35 and 36: lights-out.ts.) */
+import { both, FRONT, turning } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
-import { bump, ease, mix, swings } from "../../../engine/time";
-import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
-import type { Actor } from "../cast/roof-actors";
-import { leftByTheDoor } from "../props/left-by-the-door";
-import { hatOn, hatOnItsWay, type Hat } from "../props/hat-on";
-import { lanceArc } from "../props/lance-arc";
+import { bump, ease, mix } from "../../../engine/time";
+import { bows, leansBack } from "../../ep2/cast/leaning";
+import { RUNS, strideAt } from "../plan/gallop-lands";
 import { furBall, furSnaps } from "../props/puffball";
 import { railHum } from "../props/rail-hum";
-import { RAIL_TALL } from "../roof/things";
 import { NEON_NIGHT } from "../roof/night";
-import {
-  BOLT_ENDS,
-  RAIL_LIGHT,
-  SHORT_CIRCUIT,
-  withWire,
-} from "../shots/short-circuit";
-import { RUNS, strideAt } from "../plan/gallop-lands";
+import { RAIL_TALL } from "../roof/things";
+import { RAIL_LIGHT, SHORT_CIRCUIT, withWire } from "../shots/short-circuit";
 import { shotOf, type Clip } from "./clip";
 import { gallop } from "./gallop";
-import { lineIn, saying } from "./lines";
 
 /** It hums louder under a stop, until the cut: how loud when all is well. */
 const HUM = { from: 0.12, swells: [0.42, 1.3], stays: 0.55 } as const;
@@ -138,131 +126,4 @@ const ZAPPED: Clip = {
   },
 };
 
-const BOX_CLUNKS = 0.24,
-  BALL_COMES = [0.34, 0.66] as const,
-  HAT_ON = [0.84, 1.12] as const;
-/** The hat on its way, `left` of that still to go: tossed from Coilemur's paw,
- *  over the box, in rig units about where it sits. */
-const tossed = (hat: Hat, left: number) =>
-  left > 0
-    ? hatOnItsWay(hat, {
-        right: 72 * left,
-        over: 6 * left + 26 * Math.sin(Math.PI * left),
-        turn: 150 * left,
-      })
-    : hatOn(hat);
-const YOU_CAME_BACK = lineIn(33, "ep3-14-coilemur");
-const A_HAT: Clip = {
-  shot: shotOf(SHORT_CIRCUIT, 33),
-  seconds: 2.8,
-  moves(t, { who: [coilemur, puffball], box }, { hat }) {
-    const comes = 1 - ease(t, 0, BOX_CLUNKS),
-      ball = 1 - ease(t, ...BALL_COMES),
-      sways = swings(t, BALL_COMES[1], 13, 4),
-      down = 1 - ease(t, ...HAT_ON),
-      snaps = bump(t, HAT_ON[1] - 0.04, HAT_ON[1] + 0.2);
-    return {
-      who: [
-        {
-          ...coilemur,
-          mouth: saying(YOU_CAME_BACK, t, "shut" as const),
-          arms: turning(both(FRONT.hangs), both(FRONT.up), ease(t, 0.6, 0.85)),
-          act(s) {
-            alive(s, t, 2.1, 0.8);
-            s.move(-3 * bump(t, 0.8, 1.25), 0);
-            tilts(s, -6 * bump(t, 0.8, 1.3));
-            s.shut(blinks(t, [0.5]));
-          },
-        },
-        ...(ball < 1
-          ? [
-              {
-                ...puffball,
-                at: {
-                  ...puffball.at,
-                  x: puffball.at.x - 1.5 * ball + 0.03 * sways,
-                  up: puffball.at.up + 0.25 * ball,
-                },
-                tilt: 14 * ball + 6 * sways,
-                behind: [furBall(0.2 + t * 0.4)],
-                before: [
-                  furSnaps(0.2 + t),
-                  ...(t > HAT_ON[0] ? [tossed(hat, down)] : []),
-                ],
-                act(s) {
-                  tilts(s, -4);
-                  s.squash(1 + 0.03 * snaps, 1 - 0.05 * snaps);
-                },
-              } satisfies Actor,
-            ]
-          : []),
-      ],
-      box: box && {
-        ...box,
-        x: box.x - 0.75 * comes,
-        up: box.up + 0.5 * comes,
-        tilt: 8 - 40 * comes + 5 * swings(t, BOX_CLUNKS, 15, 5),
-      },
-    };
-  },
-};
-
-/** The bolt grows and fades; the white light swells over it, once. */
-const BOLT = { comes: [0.4, 0.55], goes: [0.95, 1.2] } as const,
-  WHITE = { swells: [0.5, 0.95], fades: [0.95, 1.45], most: 0.72 } as const;
-const ONE_BOLT: Clip = {
-  shot: shotOf(SHORT_CIRCUIT, 34),
-  seconds: 1.5,
-  moves(t, { who: [coilemur, puffball], lights = [] }) {
-    const strong = ease(t, ...BOLT.comes) * (1 - ease(t, ...BOLT.goes)),
-      white =
-        WHITE.most * ease(t, ...WHITE.swells) * (1 - ease(t, ...WHITE.fades)),
-      aims = ease(t, 0.05, 0.35);
-    return {
-      state: { night: { ...NEON_NIGHT, cat: 1 + 0.6 * strong } },
-      things: [
-        ...leftByTheDoor(),
-        ...(strong > 0.02 ? [lanceArc(...BOLT_ENDS, 0.7, strong)] : []),
-      ],
-      lights: lights.map((it) => ({ ...it, power: it.power * strong })),
-      before(c) {
-        c.fillStyle = `rgba(238, 249, 255, ${white})`;
-        c.fillRect(0, 0, FRAME.width, FRAME.height);
-      },
-      who: [
-        {
-          ...coilemur,
-          mouth: t < BOLT.comes[0] ? "small" : coilemur.mouth,
-          arms: turning(
-            both(FRONT.hangs),
-            both(FRONT.startled),
-            ease(t, BOLT.comes[0], BOLT.comes[1] + 0.05),
-          ),
-          act: (s) => alive(s, t, 2.1, 0.8),
-        },
-        {
-          ...puffball,
-          behind: [furBall(0.2 + t * 0.4)],
-          // Down on its feet again, from where the tail had it.
-          at: { ...puffball.at, up: 0.16 * (1 - ease(t, 0, 0.2)) },
-          arms: turning(
-            both(FRONT.hangs),
-            [arm("armL", FRONT.hip), arm("armR", FRONT.out)],
-            aims,
-          ),
-          act(s) {
-            alive(s, t, 3.2, 0.8);
-            tilts(s, 5 * aims - 6 * bump(t, 0.4, 0.75));
-          },
-        },
-      ],
-    };
-  },
-};
-
-export const SHORT_CIRCUIT_CLIPS: readonly Clip[] = [
-  ON_THE_RAIL,
-  ZAPPED,
-  A_HAT,
-  ONE_BOLT,
-];
+export const SHORT_CIRCUIT_CLIPS: readonly Clip[] = [ON_THE_RAIL, ZAPPED];

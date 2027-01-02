@@ -14,7 +14,10 @@ export const COALS: readonly Coal[] = [
   { x: 6.88, y: 0.18, up: 0, size: 7 },
 ];
 /** Where the towel comes down, and how it is turned there. */
-export const TOWEL_LIES = { at: { x: 6.3, y: -0.2, up: 0 }, turn: 6 } as const;
+export const TOWEL_LIES = {
+  at: { x: 6.12, y: -0.12, up: 0 },
+  turn: 6,
+} as const;
 export const leftByTheDoor = (): Thing[] => [
   hotCoals(COALS, { out: true }),
   towelLetGo(TOWEL_LIES.at, TOWEL_LIES.turn, 1),

@@ -11,6 +11,7 @@ import { LAST_DOOR_CLIPS } from "./last-door";
 import { UP_THE_STAIRS } from "./up-the-stairs";
 import { WHY_NOBODY_STAYS } from "./why-nobody-stays";
 import { RUNS_CLIPS } from "./runs";
+import { BIRTHDAY } from "./birthday";
 import { HOT_FEET } from "./hot-feet";
 import { SHORT_CIRCUIT_CLIPS } from "./short-circuit";
 import { BACK_AGAIN_CLIP } from "./back-again";
@@ -54,6 +55,7 @@ export const CLIPS: readonly Clip[] = [
   BACK_AGAIN_CLIP,
   HOT_FEET,
   ...SHORT_CIRCUIT_CLIPS,
+  ...BIRTHDAY,
   ...LIGHTS_OUT,
   ...BY_THE_FLAME_CLIPS,
   ...IT_SAID_HI,
