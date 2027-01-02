@@ -315,6 +315,15 @@ const scenes = [
 ].filter((s) => README.includes(s.name));
 const only = process.env.SCENES?.split(",");
 
+/** The ping badge as on a good connection. Here it times this machine, which
+ *  draws a battle slowly, and no player's network: its dot would be red. */
+const onGoodConnection = (page: Page) =>
+  page.evaluate(() => {
+    const badge = document.querySelector<HTMLElement>(".ping-badge");
+    if (!badge) return;
+    badge.dataset.level = "good";
+    badge.textContent = "38 ms";
+  });
 /**
  * The Lobby's fighters blink every few seconds (animation/rig.ts) and end
  * their entrance with happy, shut eyes (champion-moves.ts; it plays when the
@@ -430,6 +439,7 @@ for (const scene of scenes.filter((s) => !only || only.includes(s.name)))
       expect(
         await page.evaluate(() => document.documentElement.dataset.ui),
       ).toBe("poster");
+      await onGoodConnection(page);
       // The picture first: an ultimate's name is only up for a moment, and the
       // check below takes longer than that on a slow machine.
       const picture = EYES.has(scene.name)
