@@ -43,6 +43,7 @@ const CATALOGUE: AchievementCatalogue = {
       id: "owl",
       metric: "night-owl",
       steps: [{ at: 2, tier: "epic", coins: 300 }],
+      hint: "h1",
       words: {
         en: words,
         vi: words,
@@ -142,7 +143,7 @@ it("tells a player how far they are, and only how many secrets there are", async
     done: ["first:1"],
     claimed: [],
     medals: 1,
-    secrets: { total: 1, found: [] },
+    secrets: { total: 1, found: [], hidden: ["h1"] },
   });
 });
 

@@ -49,7 +49,7 @@ Answers an `AchievementState`:
   "done": ["first-win:1"],
   "claimed": [],
   "medals": 1,
-  "secrets": { "total": 12, "found": [] }
+  "secrets": { "total": 12, "found": [], "hidden": ["h1", "h2"] }
 }
 ```
 
@@ -171,7 +171,7 @@ what they did.
 | `ffa-wins-no-kos`                                                 | free-for-alls won without a knockout of your own                                     |
 | `raid-trick:<boss>`, `raid-wins-of:<boss>:<champion>`             | pillars by boss; wins over a boss as a champion                                      |
 | `raid-one-champion`                                               | raids won by a party of two or more all playing one champion                         |
-| `spire-party-floor`, `spire-champions`                            | highest floor with somebody else; champions a floor was cleared with                 |
+| `spire-champions`                                                 | champions a floor was cleared with                                                   |
 | `blessing:<blessing>`, `blessing-pair:<a>:<b>`                    | climbs that held it; that held both (names in A to Z order)                          |
 | `story-champions`                                                 | champions a stage was cleared with                                                   |
 | `fish-most`, `lucky-orbs`                                         | the most caught of one kind; lucky orbs (3 a day count)                              |
@@ -232,10 +232,20 @@ Ask, and it becomes a counter with one line in
   game's avatars. A gift avatar needs its art and its lock. Tell me before you
   promise one.
 
+## The titles' rows
+
+`npx tsx scripts/achievements/title-rows.mts` writes every title the catalogue
+gives into the migration; `tests/unit/achievements-titles.test.ts` fails when the
+two differ. Once the migration has run in production it is never edited: a later
+title goes in a new one.
+
 ## Secrets
 
 The app holds nothing about them. `secrets.total` says how many there are;
-`secrets.found` carries each found one whole, with its words in six languages.
+`secrets.found` carries each found one whole, with its words in six languages;
+`secrets.hidden` the hint keys of the others, in the list's order. A hint's words
+are the app's own (`t()`), under a key that says nothing: never its name, goal or
+gift. Show "???" for a key this build has no words for.
 A claim of a secret not found yet answers `unknown`, as if there were none.
 They live in `apps/server/src/achievements/secrets.ts`, which the app's build
 never includes (a test holds this). The repository is public, so somebody who

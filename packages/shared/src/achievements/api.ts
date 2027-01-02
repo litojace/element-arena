@@ -49,10 +49,15 @@ export const achievementStateSchema = z.object({
   claimed: z.array(ref),
   /** Medals in all: steps reached, found secrets included. */
   medals: z.number().int().nonnegative(),
-  /** `total` counts the hidden ones too, and says nothing else of them. */
   secrets: z.object({
+    /** Found and hidden together. */
     total: z.number().int().nonnegative(),
     found: z.array(foundSecretSchema),
+    /**
+     * The hint keys of the others: the app has each hint's words under its
+     * key, and no more than that is ever said of them.
+     */
+    hidden: z.array(z.string()),
   }),
 });
 export type AchievementState = z.infer<typeof achievementStateSchema>;

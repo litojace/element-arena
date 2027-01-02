@@ -8,11 +8,15 @@ import {
 import {
   ACHIEVEMENT_MILESTONES,
   ACHIEVEMENTS,
+  ARENAS,
   FIGHTER_IDS,
   stepRef,
 } from "../../packages/shared/src/index";
 import { PLAZA_FISH } from "../../packages/shared/src/plaza-fish";
+import { ARCADE_IDS } from "../../packages/shared/src/arcade";
 import { RAID_BOSSES } from "../../packages/shared/src/raid";
+import { SPIRE_BLESSING_IDS } from "../../packages/shared/src/spire";
+import { friendRef } from "../../packages/shared/src/story/friendship";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { storyStageReceipt } from "../../packages/shared/src/story/rewards";
 import {
@@ -26,11 +30,12 @@ import {
 const id = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const hero = id(1);
-const friends = [id(2), id(3)];
+const friends = Array.from({ length: 20 }, (_, i) => id(30 + i));
 /** People to beat: enough that three a day each never holds a win back. */
 const people = Array.from({ length: 8 }, (_, i) => id(10 + i));
 const day = (n: number) =>
   new Date(Date.UTC(2026, 8, 1 + n)).toISOString().slice(0, 10);
+const COURTS = Object.keys(ARENAS);
 const BOSSES = Object.keys(RAID_BOSSES);
 
 let db: AchievementsDb;
@@ -39,14 +44,15 @@ async function playMatches() {
   let n = 0;
   const duel = (character: string, more: object = {}) => {
     const rival = people[n % people.length];
-    const at = `${day(Math.floor(n / 16))}T20:00:${String(n % 60).padStart(2, "0")}Z`;
+    const at = `${day(Math.floor(n / 8))}T20:00:${String(n % 60).padStart(2, "0")}Z`;
     n++;
     return db.play({
       players: [
-        { id: hero, team: 0, character, kos: 2, combos: 5, dealt: 500 },
+        { id: hero, team: 0, character, kos: 6, combos: 50, dealt: 500 },
         { id: rival, team: 1 },
       ],
       winner: 0,
+      arena: COURTS[n % COURTS.length],
       at,
       ...more,
     });
@@ -54,7 +60,8 @@ async function playMatches() {
   // Crystal mastery takes 60 matches, Bronze 5.
   for (const [i, fighter] of FIGHTER_IDS.entries())
     for (let k = 0; k < (i < 3 ? 60 : 5); k++) await duel(fighter);
-  await duel("voltkit", { rounds: [1, 1, 0, 0, 0] });
+  for (let i = 0; i < 3; i++)
+    await duel("voltkit", { rounds: [1, 1, 0, 0, 0] });
   for (let i = 0; i < 60; i++)
     await db.play({
       mode: "teams",
@@ -67,7 +74,24 @@ async function playMatches() {
       winner: 0,
       at: `${day(40 + Math.floor(i / 8))}T20:00:00Z`,
     });
-  for (const bot of ["easy", "normal", "hard"] as const)
+  for (let i = 0; i < 10; i++)
+    await db.play({
+      mode: "ffa",
+      players: [hero, ...people.slice(0, 2)].map((p, team) => ({
+        id: p,
+        team,
+        ...(team
+          ? {}
+          : { feats: ["roulette", "no-skill", "no-ultimate", "low-health"] }),
+      })),
+      winner: 0,
+      at: `${day(60 + i)}T20:00:00Z`,
+    });
+  for (const bot of [
+    "easy",
+    "normal",
+    ...Array<"hard">(50).fill("hard"),
+  ] as const)
     await db.play({
       players: [
         { id: hero, team: 0 },
@@ -76,61 +100,56 @@ async function playMatches() {
       winner: 0,
       bot,
     });
-  await db.play({
-    mode: "ffa",
-    players: [hero, ...people.slice(0, 2)].map((p, team) => ({
-      id: p,
-      team,
-      ...(team ? {} : { feats: ["roulette", "no-skill"] }),
-    })),
-    winner: 0,
-    at: `${day(60)}T20:00:00Z`,
-  });
 }
 
 /** One raid and one climb beside a friend playing the same champion, and a
  * match in Golden Hour (a Friday, 7 PM in Los Angeles). */
 async function playTogether() {
-  const [raid, climb] = [randomUUID(), randomUUID()];
-  const party = [hero, friends[0]].map((accountId) => ({
-    accountId,
-    character: "voltkit",
-  }));
-  await db.service("arena_record_raid", {
-    p_receipt: {
-      ...raidReceipt(BOSSES[0], raid, 0),
-      partySize: 2,
-      players: party.map((p) => ({ ...p, damage: 1, revives: 0, downs: 0 })),
-    },
-  });
-  await db.service("arena_record_spire_floor", {
-    p: {
-      runId: climb,
-      season: 0,
-      floor: 3,
-      partySize: 2,
-      seconds: 60,
-      blessings: { [hero]: { wake: 1, dancer: 1 } },
-      players: party,
-    },
-  });
-  await db.play({
-    players: [
-      { id: hero, team: 0 },
-      { id: people[0], team: 1 },
-    ],
-    winner: 0,
-    at: "2026-12-05T03:00:00Z",
-  });
-  await db.service("arena_give_honor", {
-    p_match: "match-given",
-    p_from: hero,
-    p_to: friends[0],
-  });
-  await db.rows(
-    "insert into public.arena_season_badges(player_id, season, tier, peak) values ($1, '2026-12', 3, 1500)",
-    [hero],
-  );
+  for (const character of FIGHTER_IDS) {
+    const party = [hero, friends[0]].map((accountId) => ({
+      accountId,
+      character,
+    }));
+    await db.service("arena_record_raid", {
+      p_receipt: {
+        ...raidReceipt(BOSSES[0], randomUUID(), 0),
+        partySize: 2,
+        players: party.map((p) => ({ ...p, damage: 1, revives: 0, downs: 0 })),
+      },
+    });
+    await db.service("arena_record_spire_floor", {
+      p: {
+        runId: randomUUID(),
+        season: 0,
+        floor: 3,
+        partySize: 2,
+        seconds: 60,
+        blessings: {
+          [hero]: Object.fromEntries(SPIRE_BLESSING_IDS.map((b) => [b, 1])),
+        },
+        players: party,
+      },
+    });
+  }
+  for (let i = 0; i < 10; i++)
+    await db.play({
+      players: [
+        { id: hero, team: 0 },
+        { id: people[i % people.length], team: 1 },
+      ],
+      winner: 0,
+      at: "2026-12-05T03:00:00Z",
+    });
+  for (let i = 0; i < 50; i++)
+    await db.rows(
+      "insert into public.arena_honors(match_id, from_player, to_player, day) values ($1, $2, $3, '2026-12-01')",
+      [`given-${i}`, hero, friends[0]],
+    );
+  for (let month = 9; month <= 12; month++)
+    await db.rows(
+      "insert into public.arena_season_badges(player_id, season, tier, peak) values ($1, $2, 3, 1500)",
+      [hero, `2026-${String(month).padStart(2, "0")}`],
+    );
 }
 
 const raidReceipt = (boss: string, id: string, i: number) => ({
@@ -198,6 +217,7 @@ async function climb() {
 }
 
 async function readTheStory() {
+  let n = 0;
   for (const chapter of STORY_CHAPTERS)
     for (const stage of chapter.stages) {
       const won = {
@@ -205,13 +225,18 @@ async function readTheStory() {
         stageId: stage.id,
         stars: 7,
         seconds: 60,
-        champion: "voltkit" as const,
+        champion: FIGHTER_IDS[n++ % FIGHTER_IDS.length],
       };
       for (const encore of [false, true])
         await db.service("arena_story_record_stage", {
           p: storyStageReceipt(chapter, { ...won, encore }),
         });
     }
+  for (const fighter of FIGHTER_IDS)
+    await db.rows(
+      "insert into public.arena_story_claims(player_id, ref, paid) values ($1, $2, '{}')",
+      [hero, friendRef(fighter, 3)],
+    );
 }
 
 async function liveInThePlaza() {
@@ -220,22 +245,24 @@ async function liveInThePlaza() {
       "insert into public.arena_plaza_fish_book(player_id, fish, caught, first_day) values ($1, $2, 20, '2026-12-01')",
       [hero, fish.id],
     );
-  for (let i = 0; i < 30; i++)
+  for (let i = 0; i < 100; i++)
     await db.rows(
       `insert into public.arena_plaza_days(player_id, day, goal, lap, cheers, orbs, photo, paid, gifts_thrown, gift_thanks, lucky)
        values ($1, $2, 1, 1, 15, 10, 1, '{goal,lap}', 1, 5, 1)`,
       [hero, day(i)],
     );
-  await db.store.count(
-    catchDeeds(hero, { kind: "fish", receipt: randomUUID(), perfect: true })!,
-  );
+  for (let i = 0; i < 25; i++)
+    await db.store.count(
+      catchDeeds(hero, { kind: "fish", receipt: randomUUID(), perfect: true })!,
+    );
 }
 
 async function makeFriends() {
-  await db.rows(
-    "insert into public.arena_friendships(a, b) values ($1, $2), ($1, $3)",
-    [hero, ...friends],
-  );
+  for (const friend of friends)
+    await db.rows(
+      "insert into public.arena_friendships(a, b) values ($1, $2)",
+      [hero, friend],
+    );
   for (let i = 0; i < 30; i++)
     await db.rows(
       `insert into public.arena_party_wins(player_id, run_id, day, kind, boss, floor, friends)
@@ -288,31 +315,32 @@ async function walkTheRoad() {
      on conflict (player_id) do update set xp = 5000`,
     [hero],
   );
-  await db.store.count(
-    fightDeeds({
-      id: "match:fight",
-      kind: "match",
-      day: day(0),
-      players: [
-        {
-          accountId: hero,
-          character: "voltkit",
-          won: true,
-          vsPeople: true,
-          botLevel: null,
-          mode: "duel",
-          knockedOut: false,
-          skillUses: 20,
-          ults: 3,
-          healed: 120,
-          dashes: 9,
-          orbs: 2,
-          arcade: "crown-chase",
-          activeSeconds: 90,
-        },
-      ],
-    }),
-  );
+  for (let i = 0; i < 25; i++)
+    await db.store.count(
+      fightDeeds({
+        id: `match:fight-${i}`,
+        kind: "match",
+        day: day(0),
+        players: [
+          {
+            accountId: hero,
+            character: "voltkit",
+            won: true,
+            vsPeople: true,
+            botLevel: null,
+            mode: "duel",
+            knockedOut: false,
+            skillUses: 20,
+            ults: 10,
+            healed: 200,
+            dashes: 40,
+            orbs: 20,
+            arcade: ARCADE_IDS[i % ARCADE_IDS.length],
+            activeSeconds: 90,
+          },
+        ],
+      }),
+    );
 }
 
 const ledger = async () =>

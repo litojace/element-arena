@@ -73,15 +73,73 @@ create index if not exists arena_cup_results_player on public.arena_cup_results(
 
 -- ------------------------------------------------------------------ titles
 
+-- titles:begin (scripts/achievements/title-rows.mts writes these from the catalogue)
 insert into public.arena_titles(name, description, color, active, tier) values
-  ('Shelf Starter', 'Earn 10 achievement medals.', '#c9d3c0', true, 'common'),
-  ('Medal Magnet', 'Earn 25 achievement medals.', '#7fc4ff', true, 'rare'),
-  ('Overachiever', 'Earn 45 achievement medals.', '#c68bff', true, 'epic'),
-  ('Main Character', 'Earn 70 achievement medals.', '#ffd65b', true, 'legendary'),
-  ('Nothing Left to Prove',
-   'Earn 90 achievement medals, reach the Spire''s summit and beat every raid boss solo without going down.',
-   '#ff9ad5', true, 'mythic')
+  ('Part of the Furniture', 'Play on 50 days.', '#4fa8ff', true, 'rare'),
+  ('Title Deed', 'Hold 5 titles.', '#a7b3c6', true, 'common'),
+  ('Four Seasons', 'Finish four ranked seasons.', '#b56bff', true, 'epic'),
+  ('Team Medic', 'Heal teammates for 5,000.', '#4fa8ff', true, 'rare'),
+  ('By a Whisker', 'Win 10 matches with under 10% health left.', '#b56bff', true, 'epic'),
+  ('Saving It for Later', 'Win 3 matches without your ultimate.', '#4fa8ff', true, 'rare'),
+  ('Can''t Sit Still', 'Dash 300 times in fights.', '#a7b3c6', true, 'common'),
+  ('Court Hopper', 'Win on all 8 courts.', '#4fa8ff', true, 'rare'),
+  ('Last One Standing', 'Win 10 free-for-alls.', '#4fa8ff', true, 'rare'),
+  ('Random Is My Main', 'Win 5 Roulette matches.', '#4fa8ff', true, 'rare'),
+  ('Golden Hour Glow', 'Win 10 matches in Golden Hour.', '#4fa8ff', true, 'rare'),
+  ('Walking Outlet', 'Land Voltkit''s Charged combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Extra Crispy', 'Land Cindrake''s Scorched combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Splash Zone', 'Land Tidefin''s Soaked combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Glass Act', 'Land Auralynx''s Primed combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Mood Lighting', 'Land Lumoth''s Kindled combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Quiet, Please', 'Land Mystowl''s Dazed combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Shell Shocker', 'Land Terradon''s Shaken combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Spooky on Purpose', 'Land Duskveil''s Lit combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Clingy by Nature', 'Land Coilemur''s Magnetised combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Chestnut Chef', 'Land Pyranda''s Toasted combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Ice to Meet You', 'Land Glacelle''s Chilled combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Straight to the Point', 'Land Halcyra''s Pinned combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Freshly Squeezed', 'Land Sunbara''s Zested combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Mochi Menace', 'Land Astrabun''s Moonlit combo 50 times.', '#4fa8ff', true, 'rare'),
+  ('Right Back at You', 'Land Wombolder''s Pelted combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Sign Here', 'Land Shadopus''s Inked combo 25 times.', '#4fa8ff', true, 'rare'),
+  ('Tongue-Tied', 'Land Pangrove''s Latched combo 250 times.', '#4fa8ff', true, 'rare'),
+  ('Fashionably Late', 'Land Mossloth''s Timelocked combo 75 times.', '#4fa8ff', true, 'rare'),
+  ('Up You Get', 'Help friends up 10 times in raids.', '#4fa8ff', true, 'rare'),
+  ('Blessed and Stressed', 'Pick all 15 Spire blessings.', '#4fa8ff', true, 'rare'),
+  ('Glutton for Floors', 'Finish 4 weekly Spire challenges on Hard.', '#ffbf3c', true, 'legendary'),
+  ('Scenic Route', 'Clear every side stage of the story.', '#4fa8ff', true, 'rare'),
+  ('One More Time', 'Win 20 Encores.', '#b56bff', true, 'epic'),
+  ('Everybody''s Bestie', 'Fill every champion''s friendship hearts.', '#ffbf3c', true, 'legendary'),
+  ('Say Cheese', 'Take a photo at the Plaza''s photo spot.', '#a7b3c6', true, 'common'),
+  ('Goal Machine', 'Score at Orb Ball on 15 days.', '#4fa8ff', true, 'rare'),
+  ('Zoomies', 'Run three fast laps in a row on 3 days.', '#a7b3c6', true, 'common'),
+  ('Shiny Thing Spotter', 'Pick up 50 Plaza orbs.', '#a7b3c6', true, 'common'),
+  ('Box Buddy', 'Throw 60 gift boxes.', '#4fa8ff', true, 'rare'),
+  ('Early Bird', 'Catch every daytime fish.', '#4fa8ff', true, 'rare'),
+  ('Thank-You Machine', 'Honor other players 5 times.', '#a7b3c6', true, 'common'),
+  ('Duet Partner', 'Play the fountain''s whole scale with somebody.', '#4fa8ff', true, 'rare'),
+  ('Salt', 'Win 25 times with the same friend.', '#b56bff', true, 'epic'),
+  ('Pepper', 'Win 25 times with the same friend.', '#b56bff', true, 'epic'),
+  ('Tour Guide', 'Win with 5 different newcomers.', '#4fa8ff', true, 'rare'),
+  ('Ready for Anything', 'Finish the First steps section.', '#b56bff', true, 'epic'),
+  ('Undisputed', 'Finish the Battle section.', '#ff9be0', true, 'mythic'),
+  ('Home Everywhere', 'Finish the Courts section.', '#b56bff', true, 'epic'),
+  ('The Whole Crew', 'Finish the Champions section.', '#ffbf3c', true, 'legendary'),
+  ('The Bosses'' Boss', 'Finish the Raids section.', '#ffbf3c', true, 'legendary'),
+  ('Above the Clouds', 'Finish the Spire section.', '#ff9be0', true, 'mythic'),
+  ('Knows It by Heart', 'Finish the Story section.', '#ffbf3c', true, 'legendary'),
+  ('Mayor of the Plaza', 'Finish the Plaza section.', '#ffbf3c', true, 'legendary'),
+  ('Heart of the Party', 'Finish the Friends section.', '#ffbf3c', true, 'legendary'),
+  ('Shelf Starter', 'Earn 10 achievement medals.', '#a7b3c6', true, 'common'),
+  ('Medal Magnet', 'Earn 30 achievement medals.', '#4fa8ff', true, 'rare'),
+  ('Running Out of Shelf', 'Earn 55 achievement medals.', '#4fa8ff', true, 'rare'),
+  ('Overachiever', 'Earn 85 achievement medals.', '#b56bff', true, 'epic'),
+  ('Certified Show-Off', 'Earn 115 achievement medals.', '#b56bff', true, 'epic'),
+  ('Main Character', 'Earn 150 achievement medals.', '#ffbf3c', true, 'legendary'),
+  ('Museum Piece', 'Earn 180 achievement medals.', '#ffbf3c', true, 'legendary'),
+  ('Nothing Left to Prove', 'Earn 210 achievement medals.', '#ff9be0', true, 'mythic')
 on conflict (name) do nothing;
+-- titles:end
 -- The milestones' things to wear. Never for sale: only a claim gives them.
 insert into public.arena_shop_items(id, kind, slot, name, rarity, collection, price, active) values
   ('trophy-shelf-frame', 'look', 'frame', 'Trophy Shelf frame', 'rare', null, 0, false),
@@ -360,7 +418,7 @@ language sql stable security definer set search_path = '' as $$
       from public.arena_raid_players p join public.arena_raid_runs r on r.id = p.run_id
      where p.player_id = pid
   ), climbs as materialized (
-    select r.id, r.floor_reached, p.character, r.blessings->pid::text as held
+    select r.id, p.character, r.blessings->pid::text as held
       from public.arena_spire_players p join public.arena_spire_runs r on r.id = p.run_id
      where p.player_id = pid
   ), party as materialized (
@@ -402,9 +460,6 @@ language sql stable security definer set search_path = '' as $$
   union all select 'spire-weeks', public.arena_spire_weekly_weeks(pid)
   union all select 'spire-hard-weeks', count(*)
     from public.arena_spire_weekly_marks where player_id = pid
-  union all select 'spire-party-floor', max(floor_reached) from climbs
-   where exists (select 1 from public.arena_spire_players o
-                  where o.run_id = climbs.id and o.player_id is distinct from pid)
   union all select 'spire-champions', count(distinct character) from climbs
   union all select 'blessing:' || b.key, count(*)
     from climbs, lateral jsonb_each(climbs.held) b where b.value <> '0' group by b.key
