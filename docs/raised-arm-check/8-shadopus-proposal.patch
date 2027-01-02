@@ -1,12 +1,8 @@
-diff --git a/apps/client/src/champion-redesign/plush/shadopus.ts b/apps/client/src/champion-redesign/plush/shadopus.ts
-index 6a9da743f..90aae7cf2 100644
---- a/apps/client/src/champion-redesign/plush/shadopus.ts
-+++ b/apps/client/src/champion-redesign/plush/shadopus.ts
-@@ -10,15 +10,21 @@ import {
-   mirroredPath,
+--- a/apps/client/src/champion-redesign/plush/shadopus.ts	2027-01-02 05:11:48.116999988 +0000
++++ b/apps/client/src/champion-redesign/plush/shadopus.ts	2027-01-02 05:24:03.240369294 +0000
+@@ -12,14 +12,19 @@
    oval,
    path,
-+  flat,
    ribbon,
 +  ribbonSides,
 +  smooth,
@@ -24,9 +20,9 @@ index 6a9da743f..90aae7cf2 100644
 +import { rail, rounded, type Spine } from "./materials";
 +import { blush, lampLight, shoulderTone, type Kit } from "./soft";
  import { jointsOf } from "./joints";
- import { FLIPPERS } from "./limb-motion";
- 
-@@ -46,7 +52,9 @@ const tentacle = (
+ import { coversRoot } from "./open-backs";
+ import { grownBehind, roundedBehind } from "./tail-behind";
+@@ -61,7 +66,9 @@
    spine: Spine,
    side: 1 | -1,
    suckers = 4,
@@ -36,18 +32,62 @@ index 6a9da743f..90aae7cf2 100644
    const ys = spine.map(([, y]) => y),
      [x, y, r] = spine[spine.length - 1];
    return (
-@@ -78,6 +86,88 @@ const tentacle = (
+@@ -83,6 +90,167 @@
      mark(dot(x, y, r, r, "none"), "tip")
    );
  };
-+/** How a tentacle grows out of the body it lies on: where along it each of its
-+ *  two lines begins, and how far its skin runs over from the body's color. */
++/** How a tentacle grows out of the body it lies on. */
 +interface Root {
-+  lines: readonly [number, number];
++  /** Where along it each of its two lines has its full width. */
++  lines: { upper: number; lower: number };
++  /** The upper one runs in over the torso's own corner, from here. */
++  over?: readonly Pt[];
++  /** From where to where its skin comes out of the body's color. */
 +  fades: readonly [number, number, number, number];
 +  tone: string;
 +}
-+/** One that lies over the torso: no line between the two, as on every other
++/** Points on each run of a tentacle's outline between two of its spine's. */
++const FINE = 8;
++/** That outline (ribbon), point by point: down its one side, round the tip, and
++ *  down the other from its root too. */
++function outlineOf(spine: Spine) {
++  const ring = ribbonSides(spine),
++    last = spine.length - 1,
++    at = (i: number) => ring[(i + ring.length) % ring.length];
++  const run = (i: number) =>
++    Array.from({ length: FINE }, (_, n): Pt => {
++      const u = n / FINE,
++        // At the root it runs straight on into the body.
++        [a, b, c, d] = [
++          at(i ? i - 1 : i),
++          at(i),
++          at(i + 1),
++          at(i === ring.length - 2 ? i + 1 : i + 2),
++        ];
++      // smooth's own curve, read at u.
++      const on = (v: 0 | 1) =>
++        0.5 *
++        (2 * b[v] +
++          (c[v] - a[v]) * u +
++          (2 * a[v] - 5 * b[v] + 4 * c[v] - d[v]) * u ** 2 +
++          (3 * b[v] - a[v] - 3 * c[v] + d[v]) * u ** 3);
++      return [on(0), on(1)];
++    });
++  const runs = (first: number, count: number) =>
++    Array.from({ length: count }, (_, i) => run(first + i)).flat();
++  return {
++    sides: [
++      runs(0, last),
++      [...runs(last + 1, last).slice(1), ring[ring.length - 1]].reverse(),
++    ] as const,
++    tip: [ring[last], run(last)[FINE / 2], ring[last + 1]],
++  };
++}
++/** Every third of them, counted from the tip, as far apart as a shoulder's own
++ *  points: where close ones follow far ones, the curve through them buckles. */
++const spaced = (points: readonly Pt[]) =>
++  points.filter((_, i) => (points.length - i) % 3 === 0);
++/** One that lies over the torso: no line between its two, as on every other
 + *  champion's shoulder (raised-arm.ts). */
 +function grownTentacle(
 +  k: Kit,
@@ -56,53 +96,63 @@ index 6a9da743f..90aae7cf2 100644
 +  spine: Spine,
 +  side: 1 | -1,
 +  suckers: number,
-+  { lines, fades, tone }: Root,
++  { lines, over = [], fades, tone }: Root,
 +) {
-+  const fine = alongSpine(spine, 60),
-+    edge = (way: 1 | -1): Pt[] =>
-+      fine.map(({ x, y, half, dx, dy }) => [
-+        x - dy * half * way,
-+        y + dx * half * way,
-+      ]),
-+    sides = [edge(1), edge(-1)],
-+    from = lines.map((at) => Math.round(at * 59)),
-+    [x, y, r] = spine[spine.length - 1],
-+    // The run of each line before it has its full width.
-+    swell = sides.map((side, i) =>
-+      [0, 1, 2, 3, 4].map((n) => side[Math.max(0, from[i] - n * 2)]),
++  const { sides, tip } = outlineOf(spine),
++    [x, y, r] = spine[spine.length - 1];
++  /** The side whose line comes over the torso's corner. */
++  const upper = side === 1 ? 0 : 1,
++    lower = (1 - upper) as 0 | 1,
++    starts = (at: number) => Math.round(at * (sides[0].length - 1)),
++    from = { [upper]: starts(lines.upper), [lower]: starts(lines.lower) },
++    edge = smooth(
++      [
++        ...over,
++        ...spaced(sides[upper].slice(from[upper])),
++        ...(upper ? [...tip].reverse() : tip),
++        ...spaced(sides[lower].slice(from[lower])).reverse(),
++      ],
++      false,
 +    ),
-+    ends = ribbonSides(spine),
-+    half = spine.length,
-+    tip = ends.slice(half - 1, half + 1);
-+  const open = smooth(
-+    [
-+      ...sides[0].slice(from[0], 52).filter((_, i) => i % 5 === 0),
-+      ...tip,
-+      ...sides[1]
-+        .slice(from[1], 52)
-+        .filter((_, i) => i % 5 === 0)
-+        .reverse(),
-+    ],
-+    false,
-+  );
-+  const out = k.linear(`${name}Root`, fades, [
-+    [0, tone, 0],
-+    [0.55, tone, 1],
-+    [1, t.p.mid, 1],
-+  ]);
-+  const late = k.linear(`${name}Late`, fades, [
-+    [0.5, t.p.dark, 0],
-+    [1, t.p.dark, 1],
-+  ]);
-+  const thick = spine[0][2],
-+    shade =
-+      line(rail(spine, side * 0.78), late, thick * 0.62, 0.34) +
-+      line(rail(spine, side * -0.42, [0.2, 0.96]), "#ffffff", thick * 0.34, 0.6);
++    /** Back along each side to its root, where its skin has not begun. */
++    toRoot = (i: 0 | 1) => sides[i].slice(0, from[i]).reverse(),
++    closes = [...toRoot(lower), ...(over.length ? [] : toRoot(upper).reverse())]
++      .map((at) => `L${at.map((v) => +v.toFixed(2)).join(" ")}`)
++      .join("");
++  /** Each line that starts on the body runs on into it, and out. */
++  const swells = ([0, 1] as const)
++    .filter((i) => i === lower || !over.length)
++    .map((i) => {
++      const step = Math.min(2, Math.floor(from[i] / 3));
++      return [-4, 0, step, step * 2, step * 3].map(
++        (n) => sides[i][from[i] - n],
++      );
++    });
++  const root = k.linear(`${name}Root`, fades, [
++      [0, tone, 0],
++      [0.8, tone, 1],
++      [1, t.p.mid, 1],
++    ]),
++    late = k.linear(
++      `${name}Late`,
++      [fades[2], fades[3], 2 * fades[2] - fades[0], 2 * fades[3] - fades[1]],
++      [
++        [0, t.p.dark, 0],
++        [1, t.p.dark, 1],
++      ],
++    );
++  const thick = spine[0][2];
 +  return (
 +    k.form(
-+      ribbon(spine),
-+      out,
-+      shade +
++      `${edge}${closes}Z`,
++      root,
++      line(rail(spine, side * 0.78), late, thick * 0.62, 0.34) +
++        line(
++          rail(spine, side * -0.42, [0.24, 0.96]),
++          "#ffffff",
++          thick * 0.34,
++          0.6,
++        ) +
 +        alongSpine(spine, suckers, [0.36, 0.9])
 +          .map(({ x, y, half, dx, dy }) =>
 +            dot(
@@ -114,55 +164,58 @@ index 6a9da743f..90aae7cf2 100644
 +            ),
 +          )
 +          .join(""),
-+      { outline: open },
++      { outline: edge },
 +    ) +
-+    swell
-+      .map((run) => flat(swelling(run, CHAMPION_OUTLINE), t.p.dark))
++    swells
++      .map((points) => flat(swelling(points, CHAMPION_OUTLINE), t.p.dark))
 +      .join("") +
 +    mark(dot(x, y, r, r, "none"), "tip")
 +  );
 +}
++/** Its arms' (the viewer's right one's): over the shoulder from the neck, and
++ *  out of the armpit. */
++const ARM_ROOT: Omit<Root, "tone"> = {
++  lines: { upper: 0.2, lower: 0.34 },
++  over: [
++    [111.5, 107.4],
++    [118.6, 113.6],
++    [125, 121.4],
++  ],
++  fades: [110, 122, 119, 122],
++};
++/** From behind the torso lies over it: its line goes in under that one. */
++const ARM_ROOT_BEHIND: typeof ARM_ROOT = {
++  ...ARM_ROOT,
++  over: [
++    [106, 112],
++    [114, 117],
++    [121.6, 122.4],
++  ],
++};
++const flipRoot = ({ lines, over, fades }: Omit<Root, "tone">) => ({
++  lines,
++  over: over?.map(([x, y]): Pt => [200 - x, y]),
++  fades: [200 - fades[0], fades[1], 200 - fades[2], fades[3]] as const,
++});
  const flip = (spine: Spine): Spine => spine.map(([x, y, r]) => [200 - x, y, r]);
  const moved = (spine: Spine, by: number): Spine =>
    spine.map(([x, y, r]) => [x + by, y, r]);
-@@ -360,7 +450,26 @@ export const shadopusPolished: Redesign = {
+@@ -404,7 +572,17 @@
        tentacle(k, t, `${name}i`, at(turn(INNER)), out, 3);
      const same = (s: Spine) => s;
      const arm = (name: "armL" | "armR", spine: Spine, out: 1 | -1) => {
 -      const bare = tentacle(k, t, name, spine, out);
-+      const right = name === "armR",
-+        fade = [112, 122, 121, 131],
-+        tone = shoulderTone(t.fur),
-+        bare = tentacle(
-+          k,
-+          t,
-+          name,
-+          spine,
-+          out,
-+          4,
-+          side
-+            ? undefined
-+            : {
-+                lines: right ? [0.3, 0.02] : [0.02, 0.3],
-+                fades: (right
-+                  ? fade
-+                  : [200 - fade[0], fade[1], 200 - fade[2], fade[3]]) as never,
-+                tone,
-+              },
-+        );
++      const grows = back ? ARM_ROOT_BEHIND : ARM_ROOT,
++        root = name === "armR" ? grows : flipRoot(grows);
++      const bare = tentacle(
++        k,
++        t,
++        name,
++        spine,
++        out,
++        4,
++        side ? undefined : { ...root, tone: shoulderTone(t.fur) },
++      );
        if (!sleeve) return bare;
        const lies = !side ? "grown" : name === "armL" ? "behind" : "across";
        return (
-@@ -375,7 +484,11 @@ export const shadopusPolished: Redesign = {
-         legR: leg("legR", same, -1),
-         armL: arm("armL", side ? FAR_REACH : flip(REACH), 1),
-         armR: arm("armR", side ? NEAR_REACH : REACH, side ? 1 : -1),
--        tail: tentacle(k, t, "curl", CURL, -1, 6),
-+        tail: tentacle(k, t, "curl", CURL, -1, 6, {
-+          lines: [0.14, 0.1],
-+          fades: [110, 144, 126, 151],
-+          tone: t.p.mid,
-+        }),
-         head: head(k, t, dir),
-         ears: "",
-         eyes: back ? "" : side ? look(79) : look(81) + look(119),
