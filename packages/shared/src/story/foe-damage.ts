@@ -26,7 +26,7 @@ interface ChapterFoeDamage {
 }
 
 export const STORY_FOE_DAMAGE: Record<StoryChapterId, ChapterFoeDamage> = {
-  c1: { share: 0.55 },
+  c1: { share: 0.5, stages: { "c1-t2": 0.45 } },
   c2: { share: 0.6 },
   c3: { share: 0.65 },
   c4: { share: 0.7 },
