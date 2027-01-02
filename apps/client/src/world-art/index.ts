@@ -7,7 +7,6 @@
 import type { RaidFloorId } from "../raid-floors";
 import type { Ctx, Part, WorldPainter } from "./kit";
 import { lanternYard } from "./lantern-yard";
-import { cloudDeck } from "./cloud-deck";
 import { skyTerrace } from "./sky-terrace";
 import { conductorRing } from "./conductor-ring";
 
@@ -19,7 +18,6 @@ export type RaidWorldId = RaidFloorId | "raid-coliseum";
 
 export const RAID_WORLDS: Partial<Record<RaidWorldId, WorldPainter>> = {
   "lantern-yard": lanternYard,
-  "cloud-deck": cloudDeck,
   "sky-terrace": skyTerrace,
   "conductor-ring": conductorRing,
 };
