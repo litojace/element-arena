@@ -62,6 +62,17 @@ python3 scripts/effect-sheets/compare.py /tmp/auras.webp \
 `aura-cost.spec.ts` needs the machine to itself. `GRAPHICS=low` measures Low.
 What a good aura is: [docs/shop-auras.md](../../docs/shop-auras.md).
 
+## Tails
+
+`tail-cost.spec.ts` times a match, and `tail-cost-menus.spec.ts` the Lobby, the
+results and a full Plaza, with tails bent
+(`apps/client/src/animation/tail-bend.ts`) and with the same pictures drawn
+whole, frame by frame in turn. They need the machine to itself:
+
+```bash
+GRAPHICS=low $RUN tail-cost --workers=1
+```
+
 ## Clips
 
 `clips.spec.ts` films one effect frame by frame, and `clip.py` puts two films
@@ -104,4 +115,41 @@ side can't show it.
 ```bash
 ONLY=auralynx:basic,tidefin:0 WAYS="up left,down" COURT=frostbite-lake \
   OUT=/tmp/aims $RUN aims.spec
+```
+
+## Cover
+
+`cover.spec.ts` shows what a court's blocks hide of a move, and what of it lies
+over them. It casts each move from behind a block, in front of it, and onto it
+from behind, the side and the front, in a real match, and draws every moment
+twice: as it is, and without the block. For each cast it keeps the two worst
+moments (`hidden`: most of the move under the block; `over`: most of the block
+under the move), each beside the same moment `-bare`, and its numbers in
+`<court>-<champion>.json`. A share says where to look, not what is wrong: a ring
+on the floor belongs under a block.
+
+```bash
+COURT=ember-forge ONLY=pyranda:0,astrabun:1 WAYS=onto,down OUT=/tmp/cover \
+  $RUN cover.spec
+```
+
+`cover-film.spec.ts` films such casts on a phone's whole screen:
+
+```bash
+MOVES=ember-forge:pyranda:0:onto:1.6 WIDTH=852 HEIGHT=393 OUT=/tmp/film \
+  $RUN cover-film.spec
+```
+
+How high each block is comes from `scripts/block-heights/`, measured from the
+courts' models. Measure again when a court's model changes.
+
+## Skill over skill
+
+`order-film.spec.ts` films what one skill is over another, in the order
+[docs/skill-order.md](../../docs/skill-order.md) gives them: a nut in the air
+over ice cast after it, a shot over a puddle, shots behind and before a wall of
+fire, and a lance thrown through a garden. `SCENES=low-shot-over-puddle` films some of them.
+
+```bash
+WIDTH=852 HEIGHT=393 DSF=2 OUT=/tmp/order $RUN order-film.spec
 ```

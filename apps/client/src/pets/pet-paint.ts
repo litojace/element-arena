@@ -164,7 +164,7 @@ const useFineParts = latestKept(FINE_PETS_KEPT, (key) => parting.delete(key));
 function viewParts(
   skin: PetSkin,
   view: PetView,
-  res: PetPaintRes,
+  res: number,
   live: boolean,
   rest: () => Promise<void>,
 ) {
@@ -193,7 +193,7 @@ const noRest = () => Promise.resolve();
 export async function paintPetViewParts(
   skin: PetSkin,
   views: Iterable<PetView>,
-  res: PetPaintRes,
+  res: number,
   rest: () => Promise<void> = noRest,
   live = false,
 ): Promise<PetParts | undefined> {
@@ -220,11 +220,17 @@ export function paintPetParts(
 ) {
   return paintPetViewParts(skin, PET_VIEWS, res, noRest, live);
 }
-/** One view's parts; undefined if it failed to paint. */
+/** The most pixels one sheet has, and the widest it is: a phone's canvas holds
+ *  about 16 million, and its graphics card 8192 across. */
+const SHEET_PIXELS = 15_000_000,
+  SHEET_WIDE = 5400;
+type PetLayers = ReturnType<typeof petLayers>;
+
+/** One view's parts, a sheet at a time; undefined if one failed to paint. */
 async function paintView(
   skin: PetSkin,
   view: PetView,
-  res: PetPaintRes,
+  res: number,
   live: boolean,
   rest: () => Promise<void>,
 ): Promise<PetPart[] | undefined> {
@@ -235,8 +241,28 @@ async function paintView(
     view,
     { live, moves: true },
   );
+  const each = Math.max(
+    1,
+    Math.floor(SHEET_PIXELS / Math.round(CELL * res) ** 2),
+  );
+  const parts: PetPart[] = [];
+  for (let i = 0; i < layers.length; i += each) {
+    const sheet = { defs, layers: layers.slice(i, i + each) };
+    const painted = await paintSheet(sheet, res, rest);
+    if (!painted) return undefined;
+    parts.push(...painted);
+  }
+  return parts;
+}
+
+/** Some of a view's parts, from one picture with each in its own cell. */
+async function paintSheet(
+  { defs, layers }: Pick<PetLayers, "defs" | "layers">,
+  res: number,
+  rest: () => Promise<void>,
+): Promise<PetPart[] | undefined> {
   const cell = Math.round(CELL * res);
-  const cols = Math.min(COLS, layers.length),
+  const cols = Math.min(COLS, layers.length, Math.floor(SHEET_WIDE / cell)),
     rows = Math.ceil(layers.length / cols);
   // Each part in its own cell, the art's box PET_PART_PAD in from its corner.
   const cells = layers

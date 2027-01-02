@@ -205,7 +205,7 @@ export const pinningQuill: MoveFx = {
       );
       if (!fx.reduced)
         chips(
-          (footY) => fx.stand(footY),
+          (footY, aloft) => fx.stand(footY, aloft),
           { x, y: y + 9 },
           9,
           fx.lavish ? 4 : 2,
