@@ -104,7 +104,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     ...COMES_UP.paws.map((at) => one("pats", at, "beside")),
   ],
   "5": [
-    one("shaft-air", 0, "far", { for: 4.5 }),
+    one("shaft-air", 0, "far", { for: 4.7 }),
     one("deep-drip", DRIPS_AT, "beside"),
   ],
   "6": ROCKS.map(({ lands }) => one("pats", lands, "far")),
