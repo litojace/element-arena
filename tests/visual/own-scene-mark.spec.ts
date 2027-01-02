@@ -130,6 +130,24 @@ for (const size of [
             expect(at.bottom, `${slot}: over the heads`).toBeLessThan(45);
           }
         }
+        // Each button's word, under its icon when it shows, reads in full.
+        const words = await page
+          .locator(".fit-plays .ui-btn > span")
+          .evaluateAll((spans) => {
+            const stage = spans[0].closest(".fit-stage")!;
+            const s = stage.getBoundingClientRect();
+            return spans
+              .filter((e) => {
+                const w = e.getBoundingClientRect();
+                return (
+                  !e.textContent!.trim() ||
+                  w.left < s.left + 1 ||
+                  w.right > s.right - 1
+                );
+              })
+              .map((e) => e.textContent);
+          });
+        expect(words, "words that leave the stage").toEqual([]);
         expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
         await snap(page, info, `own-scene-mark-${size.name}-${lang}`);
       } finally {

@@ -29,9 +29,15 @@ const champion = (page: Page) =>
   page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>(
       ".fit-stage .shop-live-stage canvas",
-    )!;
+    );
+    // Not drawn yet: its art is still loading.
+    if (!canvas?.width || !canvas.height) return { height: 0, floor: 0 };
     const { width, height } = canvas;
-    const { data } = canvas.getContext("2d")!.getImageData(0, 0, width, height);
+    const copy = document.createElement("canvas");
+    Object.assign(copy, { width, height });
+    const g = copy.getContext("2d", { willReadFrequently: true })!;
+    g.drawImage(canvas, 0, 0);
+    const { data } = g.getImageData(0, 0, width, height);
     const inked = (y: number) => {
       for (let x = 0; x < width; x++)
         if (data[(y * width + x) * 4 + 3]! > 110) return true;

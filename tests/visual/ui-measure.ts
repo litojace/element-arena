@@ -179,11 +179,12 @@ export async function layoutProblems(
             );
         }
 
-      // 4. Labels fit their buttons.
+      // 4. Labels fit their buttons. (Not the preview stage's bare icons: each
+      // one's word hangs under it, for a mouse or a keyboard.)
       for (const e of Array.from(
         document.querySelectorAll(".ui-btn, .ui-chip, .ui-tabs > button"),
       ).filter(shown))
-        if (e.scrollWidth > e.clientWidth + 1)
+        if (!e.closest(".fit-plays") && e.scrollWidth > e.clientWidth + 1)
           out.push(`label cut off: ${name(e)}`);
 
       // 5. Phones: a finger 44 px tall lands on the control (its hit area may
