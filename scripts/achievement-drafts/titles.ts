@@ -131,12 +131,25 @@ export function dressTitle(tag: HTMLElement, wanted: TitleDirection) {
   tag.innerHTML = `${left}<span class="tt-mid">${plate}${crest}<b class="tt-cast" aria-hidden="true">${safe}</b><span class="tt-words">${safe}</span></span>${right}`;
   return true;
 }
+/** What a nameplate gives a title, in CSS px (style.css, .player-nameplate). */
+const PLATE_ROOM = 220;
+/** The longest titles keep a nameplate's room: first tighter, with smaller
+ *  ornaments, then with smaller letters too. Measured once, as it is drawn. */
+export function fitTitle(tag: HTMLElement, room = PLATE_ROOM) {
+  for (const step of ["1", "2"]) {
+    if (tag.getBoundingClientRect().width <= room) return;
+    tag.dataset.tight = step;
+  }
+}
 /** Dresses every title on the page, and each one drawn later. */
 export function dressAll(direction: TitleDirection) {
   const run = () =>
     document
       .querySelectorAll<HTMLElement>(".title-tag:not([data-dressed])")
-      .forEach((t) => dressTitle(t, direction));
+      .forEach((t) => {
+        if (dressTitle(t, direction) && t.closest(".battle-nameplate"))
+          fitTitle(t);
+      });
   run();
   new MutationObserver(run).observe(document.body, {
     childList: true,

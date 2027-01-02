@@ -164,7 +164,7 @@ export const CARDS: Record<string, [Line, Line]> = {
       "Gano con cualquiera",
     ),
     line(
-      "Win with {n} different champions",
+      "Win with {n} different fighters",
       "Thắng với {n} tướng khác nhau",
       "Gana con {n} luchadores distintos",
     ),
@@ -188,9 +188,9 @@ export const CARDS: Record<string, [Line, Line]> = {
   "twice-mythic": [
     line("Twice Mythic", "Huyền thoại nhân đôi", "Doble mítico"),
     line(
-      "Fully raise two Mythical skins",
-      "Nâng tối đa hai trang phục Thần thoại",
-      "Sube al máximo dos aspectos míticos",
+      "Own both Mythical skins of one fighter",
+      "Có cả hai skin Thần thoại của một tướng",
+      "Consigue las dos skins míticas de un luchador",
     ),
   ],
   "bosses-beaten": [

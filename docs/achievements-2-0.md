@@ -14,9 +14,9 @@ migration, no grant, no screen. The catalogue is real code already
 - By difficulty: 11 Common, 29 Rare, 32 Epic, 26 Legendary, 2 Mythical.
 - **Nothing is paid twice and nothing is taken away.** Where a raid, the Spire,
   the rank road or the pond already gives a title or coins for a deed, the tab
-  shows that same grant. 18 medals whose deed already pays coins (5,880 in
+  shows that same grant. 20 medals whose deed already pays coins (6,080 in
   all) pay no new ones.
-- **28,850 new coins over an account's whole life**: 24,850 for medals and
+- **28,650 new coins over an account's whole life**: 24,650 for medals and
   4,000 for the five milestones.
 - **Five milestones** (10, 25, 45, 70 and 90 medals), each a new title, coins
   and, from the second on, something new to wear.
@@ -69,15 +69,15 @@ when the player claims the medal.
 
 | Card                   | Goal                                   | Difficulty | Today                  |    New coins |
 | ---------------------- | -------------------------------------- | ---------- | ---------------------- | -----------: |
-| Plays well with others | Win with 3 different champions         | Common     | nothing                |           50 |
-|                        | Win with 8 different champions         | Epic       | title Elemental Master |          300 |
-|                        | Win with 18 different champions        | Legendary  | nothing                |          600 |
+| Plays well with others | Win with 3 different fighters          | Common     | nothing                |           50 |
+|                        | Win with 8 different fighters          | Epic       | title Elemental Master |          300 |
+|                        | Win with 18 different fighters         | Legendary  | nothing                |          600 |
 | Getting to know you    | Reach Bronze mastery with 3 champions  | Common     | nothing                |           50 |
 |                        | Reach Bronze mastery with 9 champions  | Rare       | nothing                |          150 |
 |                        | Reach Bronze mastery with 18 champions | Epic       | nothing                |          300 |
 | Crystal clear          | Reach Crystal mastery with 1 champion  | Epic       | 250 coins              | paid already |
 |                        | Reach Crystal mastery with 3 champions | Legendary  | nothing                |          600 |
-| Twice Mythic           | Fully raise two Mythical skins         | Legendary  | title Twice Mythic     |          600 |
+| Twice Mythic           | Own both Mythical skins of one fighter | Legendary  | title Twice Mythic     |          600 |
 
 ### Raids (9 cards, 20 medals)
 
@@ -153,20 +153,20 @@ when the player claims the medal.
 
 ### Friends (6 cards, 12 medals)
 
-| Card              | Goal                               | Difficulty | Today                   | New coins |
-| ----------------- | ---------------------------------- | ---------- | ----------------------- | --------: |
-| Better Together   | Win with a friend on 1 day         | Rare       | title Better Together   |       150 |
-|                   | Win with a friend on 7 days        | Epic       | item besties-frame      |       300 |
-|                   | Win with a friend on 15 days       | Epic       | item high-five-finale   |       300 |
-|                   | Win with a friend on 30 days       | Legendary  | title Inseparable       |       600 |
-| Good Sport        | Receive 10 honors                  | Common     | nothing                 |        50 |
-|                   | Receive 50 honors                  | Rare       | title Good Sport        |       150 |
-| Dynamic Duo       | Win 10 team matches against people | Rare       | title Dynamic Duo       |       150 |
-|                   | Win 50 team matches against people | Epic       | nothing                 |       300 |
-| Squad Goals       | Win with 2 friends at once         | Epic       | title Squad Goals       |       300 |
-| Partners in Climb | Clear Spire floor 10 with a friend | Epic       | title Partners in Climb |       300 |
-| Dream Team        | Beat 3 bosses with a friend        | Rare       | nothing                 |       150 |
-|                   | Beat 7 bosses with a friend        | Legendary  | title Dream Team        |       600 |
+| Card              | Goal                               | Difficulty | Today                        |    New coins |
+| ----------------- | ---------------------------------- | ---------- | ---------------------------- | -----------: |
+| Better Together   | Win with a friend on 1 day         | Rare       | title Better Together        |          150 |
+|                   | Win with a friend on 7 days        | Epic       | item besties-frame           |          300 |
+|                   | Win with a friend on 15 days       | Epic       | item high-five-finale        |          300 |
+|                   | Win with a friend on 30 days       | Legendary  | title Inseparable            |          600 |
+| Good Sport        | Receive 10 honors                  | Common     | 50 coins                     | paid already |
+|                   | Receive 50 honors                  | Rare       | 150 coins + title Good Sport | paid already |
+| Dynamic Duo       | Win 10 team matches against people | Rare       | title Dynamic Duo            |          150 |
+|                   | Win 50 team matches against people | Epic       | nothing                      |          300 |
+| Squad Goals       | Win with 2 friends at once         | Epic       | title Squad Goals            |          300 |
+| Partners in Climb | Clear Spire floor 10 with a friend | Epic       | title Partners in Climb      |          300 |
+| Dream Team        | Beat 3 bosses with a friend        | Rare       | nothing                      |          150 |
+|                   | Beat 7 bosses with a friend        | Legendary  | title Dream Team             |          600 |
 
 ### Milestones
 
@@ -209,7 +209,7 @@ champion's page, as today.
 
 |                                    |                Coins |
 | ---------------------------------- | -------------------: |
-| The whole catalogue, once          |               28,850 |
+| The whole catalogue, once          |               28,650 |
 | A Legendary skin                   |                6,000 |
 | So the whole catalogue is          |  4.8 Legendary skins |
 | Coin packs                         |      2,200 to 80,000 |
@@ -247,8 +247,8 @@ An estimate, not simulated: two accounts that do nothing but play each other
 could take the ladders of wins, streaks, champions and "the same person ten
 times", about 4,000 coins **once** per account, for about 100 matches. The
 same matches already pay coins today up to the daily cap, so the gain is a
-one-off on top. To keep it dull, the server should count only the first three
-wins a day against the same person toward a medal.
+one-off on top. To keep it dull, the server counts only the first three wins a
+day against the same person toward a medal (agreed with the lead, 2 Jan).
 
 ## Is it measurable?
 
@@ -272,7 +272,20 @@ Missing, for phase 2:
 3. **A medal stays earned.** A friend removed later lowers the friend count:
    once reached, a step has to be stored as reached.
 4. **"Elemental Master" says "every fighter" but asks for 8 champions.** The
-   title stays as it is; its words should say 8.
+   title stays as it is; its words say 8 (agreed with the lead, 2 Jan). The
+   shared table already does (`title-tier.ts`). The sentence players see comes
+   from the database in English (migration 004), so a phase 2 migration changes
+   it there, and the tab shows these lines:
+
+   | Language   | Words                             |
+   | ---------- | --------------------------------- |
+   | English    | Win with 8 different fighters     |
+   | Tiếng Việt | Thắng với 8 tướng khác nhau       |
+   | Español    | Gana con 8 luchadores distintos   |
+   | 简体中文   | 用 8 位不同的英雄各赢一场         |
+   | 日本語     | キャラ8体それぞれで勝つ           |
+   | 한국어     | 서로 다른 캐릭터 8명으로 승리하기 |
+
 5. **"Flawless" can be won against a bot.** 26 players hold it, so it is
    easier than the Rare it is today. It stays Rare, because lowering a title
    people wear would take something from them.
@@ -303,6 +316,43 @@ A medal's shape says its difficulty without its color: a wooden disc on twine,
 an enameled steel hexagon, an eight-pointed star, a sunburst in laurel, a
 winged crystal with a crown.
 
+### On a phone
+
+At 667×375 the sort shares the foot's line with what waits and CLAIM ALL, so
+the list begins at the top and shows most of a third row. A gold square before
+a section's count says something waits there.
+
+The suite's own checks run on direction A at 667×375 in Vietnamese, Spanish and
+English (`checks.spec.ts`): no two words touch and every word keeps AA
+contrast.
+
+### Not in the Lobby, nor on the results
+
+Over four heads in the Lobby the titles run into each other, into ears and
+antennae, and nobody can tell whose is whose
+([the sheet](achievements-2-0/9-party.webp), which also shows two ways round it
+that were not taken). The owner decided (2 Jan): a title is there to show off,
+so it is **never cut down**, neither its ornaments nor its letters. The Lobby
+and the results show none at all, for one person or for four. Titles shine in
+the Profile, the Plaza, the cards before a fight and over the fighter in it.
+
+## The four things to wear
+
+Sketches, not final drawings, and nothing moves yet:
+[the sheet](achievements-2-0/8-gifts.webp).
+
+| Medals | Thing                     | What it is                                                                                                     | Nearest piece today, and the difference                                             |
+| -----: | ------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+|     25 | Trophy Shelf, a frame     | a round wooden rim on a plank shelf, with a medal, a cup and a star standing on it                             | the Weekend Cup frame carries one gold cup; this is a shelf with three things on it |
+|     45 | Winners' Podium, entrance | three stone blocks rise and lift you on the middle one; two poppers throw streamers                            | Rockslide Flex lifts you on rough slabs; these are cut steps, and an entrance       |
+|     70 | Champion's Belt, aura     | a prize fighter's red leather belt standing round your feet, a great gold plate in front                       | no aura is a belt; Gear is a flat clock                                             |
+|     90 | Hall of Fame, victory     | a gold statue of the champion you won with, on a plinth under a lamp, between marble columns hung with banners | Trophy is one cup; no scene today shows the winner's own likeness                   |
+
+For phase 2, by docs/signature-effects.md and docs/shop-auras.md: measure their
+room, the Mythical's share of the picture against every Legendary's, and the
+aura's cost; draw them with the game's own tools; try them on all 18 champions.
+In the picture the Lobby's name plate is hidden, since it covers the belt.
+
 ## Titles by tier
 
 Pictures: [today and both directions](achievements-2-0/4-titles.webp),
@@ -331,14 +381,14 @@ title never looks like a rarity it isn't), but the owner should see it.
 
 Where titles show:
 
-| Place                | Today | Proposed                                                                    |
-| -------------------- | ----- | --------------------------------------------------------------------------- |
-| Profile              | yes   | yes, with its ornaments                                                     |
-| Lobby                | no    | over your champion's head; the corner card stays without one (owner, 4 Dec) |
-| Cards before a fight | no    | above the player's name                                                     |
-| Nameplate in a fight | yes   | yes, at 10 px instead of 11, so the ornaments take little more room         |
-| Results              | no    | over your champion's head                                                   |
-| Plaza                | yes   | stays as it is                                                              |
+| Place                | Today | Proposed                                               |
+| -------------------- | ----- | ------------------------------------------------------ |
+| Profile              | yes   | yes, with its ornaments                                |
+| Lobby                | no    | no: four are too many (owner, 2 Jan)                   |
+| Cards before a fight | no    | above the player's name                                |
+| Nameplate in a fight | yes   | yes, at the same 11 px                                 |
+| Results              | no    | no (owner, 2 Jan)                                      |
+| Plaza                | yes   | yes, in full, painted once to a picture (owner, 2 Jan) |
 
 The Plaza stays as it is because plates made a full town busy
 (`plaza/plaza-title-art.ts`). If the new letters are approved they could go
@@ -366,11 +416,20 @@ to phase 2.
 
 ### Six languages
 
-All 148 titles were drawn in all six languages at 10 px
-(`title-words.spec.ts`): every letter is in the game's own fonts. The widest
-title is 219 px as it looks today, 234 px in direction 1 and 258 px in
-direction 2, all three Spanish. The game draws it at 11 px, so today's widest
-is about 241 px there: direction 1 at 10 px is no wider, direction 2 is.
+All 148 titles were drawn in all six languages at a nameplate's 11 px
+(`title-words.spec.ts`): every letter is in the game's own fonts. A nameplate
+allows 220 px. The few longest titles are set tighter, with smaller ornaments,
+and one or two of them at 10 px (`fitTitle`).
+
+| Widest title, px    | English | Tiếng Việt | Español | Past 220 px, in the worst language |
+| ------------------- | ------: | ---------: | ------: | ---------------------------------: |
+| Today               |     252 |        241 |     258 |                                  6 |
+| Direction 1, fitted |     217 |        217 |     219 |                                  0 |
+| Direction 2, fitted |     238 |        234 |     243 |                                  5 |
+
+Chinese, Japanese and Korean stay under 205 px in both. Direction 1's letters
+keep at least 4.8:1 against the ink rim they stand in, in every color they are
+painted with (`title-ink.ts`).
 
 A title stands on its own line above the name, so it never covers its own
 health bar. Two fighters standing close can still overlap each other's plates,

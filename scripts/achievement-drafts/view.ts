@@ -45,6 +45,9 @@ export interface DraftView {
   claimed?: boolean;
   /** The card open in the foot (direction B). */
   picked?: string;
+  /** A phone's height: the sort shares the foot's line, so the list gets
+   *  another row. */
+  phone?: boolean;
   /** Boss faces for the raid cards. */
   faces: readonly string[];
 }
@@ -199,9 +202,9 @@ function foot(v: DraftView) {
   const waits = waitingLines(v),
     next = ACHIEVEMENT_MILESTONES.find((m) => medalsNow(v) < m.medals)!;
   const info = waits.length
-    ? `<b class="ui-h">${UI.waiting[v.lang].replace("{n}", String(waits.length))}</b>${coins(waitingCoins(v))}`
+    ? `${v.phone && v.section !== "gifts" ? "" : `<b class="ui-h">${UI.waiting[v.lang].replace("{n}", String(waits.length))}</b>`}${coins(waitingCoins(v))}`
     : `<b class="ui-h">${UI.nothing[v.lang].replace("{n}", String(next.medals))}</b>${newTitle(next.title, next.tier, v)}`;
-  return `<footer class="ui-panel-foot ac-foot"><span class="ac-foot-gift" aria-hidden="true">${giftBox(next.tier)}</span><div class="ui-foot-info">${info}</div>${waits.length ? button(UI.claimAll[v.lang], { kind: "primary" }) : ""}</footer>`;
+  return `<footer class="ui-panel-foot ac-foot"><span class="ac-foot-gift" aria-hidden="true">${giftBox(next.tier)}</span><div class="ui-foot-info">${info}</div>${v.phone && v.section !== "gifts" ? sortRow(v) : ""}${waits.length ? button(UI.claimAll[v.lang], { kind: "primary" }) : ""}</footer>`;
 }
 /** A milestone's title, not in the game yet: drawn as its tier is today. */
 export const newTitle = (name: string, tier: string, v: DraftView) => {
@@ -244,7 +247,7 @@ export function listDraft(v: DraftView) {
     count: string,
     waits: boolean,
   ) =>
-    `<button type="button" class="ac-rail-item" aria-pressed="${v.section === id}">${icon}<span>${label}</span><small class="ui-num">${count}</small>${waits ? '<em class="ac-dot" aria-hidden="true"></em>' : ""}</button>`;
+    `<button type="button" class="ac-rail-item" aria-pressed="${v.section === id}">${icon}<span>${label}</span><small class="ui-num">${waits ? '<em class="ac-dot" aria-hidden="true"></em>' : ""}${count}</small></button>`;
   const rail = `<nav class="ac-rail">${item("all", menuIcon("leaderboard"), UI.all[v.lang], String(medalsNow(v)), waitingLines(v).length > 0)}${item("gifts", menuIcon("gift"), UI.gifts[v.lang], `${ACHIEVEMENT_MILESTONES.filter((m) => medalsNow(v) >= m.medals).length}/5`, false)}${sections
     .map((s) => {
       const c = tally(s, v);
@@ -269,7 +272,7 @@ export function listDraft(v: DraftView) {
       foot: foot(v),
     };
   return {
-    body: `<div class="ac-a">${rail}<div class="ac-main" data-list>${v.section === "all" ? track(v) : ""}${sortRow(v)}<ul class="ac-list">${rows}</ul></div></div>`,
+    body: `<div class="ac-a">${rail}<div class="ac-main" data-list>${v.section === "all" ? track(v) : ""}${v.phone ? "" : sortRow(v)}<ul class="ac-list">${rows}</ul></div></div>`,
     foot: foot(v),
   };
 }
@@ -302,7 +305,7 @@ export function shelfDraft(v: DraftView) {
     bottom = `<footer class="ui-panel-foot ac-foot"><span class="ac-foot-gift" aria-hidden="true">${medal(picked.step.tier, picked.card.section)}</span><div class="ui-foot-info"><b class="ui-h">${esc(w.name)}</b><small>${esc(w.goal)}</small></div>${reward(picked, v, true)}${picked.state === "waiting" ? claimButton(v) : ""}</footer>`;
   }
   return {
-    body: `<div class="ac-b">${track(v)}${sortRow(v)}${list}</div>`,
+    body: `<div class="ac-b">${track(v)}${v.phone ? "" : sortRow(v)}${list}</div>`,
     foot: bottom,
   };
 }

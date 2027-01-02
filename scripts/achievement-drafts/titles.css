@@ -251,6 +251,24 @@
   font-size: 1em;
 }
 :root[data-ui="poster"] .battle-nameplate .title-tag[data-dressed][data-tier] {
+  font-size: 11px;
+}
+/* The longest titles on a nameplate (fitTitle). */
+:root[data-ui="poster"] .title-tag.is-scene[data-dressed][data-tight] {
+  letter-spacing: 0;
+}
+.is-scene[data-dressed="1"][data-tight] .tt-end {
+  height: 1.15em;
+}
+.is-scene[data-dressed="1"][data-tight] .tt-end.is-left {
+  margin-right: 0.14em;
+}
+.is-scene[data-dressed="1"][data-tight] .tt-end.is-right {
+  margin-left: 0.14em;
+}
+:root[data-ui="poster"]
+  .battle-nameplate
+  .title-tag[data-dressed][data-tier][data-tight="2"] {
   font-size: 10px;
 }
 .is-scene[data-dressed="1"] .tt-end {

@@ -47,6 +47,7 @@ test("every title players earn is in the catalogue or left out on purpose", () =
   const missing = TITLE_TIER_ROWS.filter(
     (r) =>
       !elsewhere.has(r.source) &&
+      !ACHIEVEMENT_MILESTONES.some((m) => m.title === r.name) &&
       !shown.includes(r.name) &&
       !(r.name in TITLES_NOT_COUNTED),
   );
@@ -67,6 +68,9 @@ test("the last milestone asks for the hardest fights, not only the count", () =>
   expect(milestoneReached(last, noSummit)).toBe(false);
 });
 
-test("milestone titles are new names", () => {
-  expect(ACHIEVEMENT_MILESTONES.filter((m) => titleKnown(m.title))).toEqual([]);
+test("a milestone's title has the milestone's tier, and no other goal", () => {
+  for (const m of ACHIEVEMENT_MILESTONES) {
+    expect(titleTier(m.title), m.title).toBe(m.tier);
+    expect(shown, m.title).not.toContain(m.title);
+  }
 });
