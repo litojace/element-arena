@@ -347,7 +347,11 @@ export const CHAPTER_6_LANDING: Comic = {
               at: 4400,
             },
           ],
-          cues: [{ at: 4200, cue: "softLanding" }],
+          // Only the fires, until it is down.
+          cues: [
+            { at: 0, cue: "fires" },
+            { at: 4200, cue: "softLanding" },
+          ],
         },
       ],
     },
