@@ -11,6 +11,7 @@ import {
   visibleRect,
   type Rect,
 } from "../ui/spotlight";
+import { wayDown } from "./line-place";
 import { ARM_LENGTH, PAW_LENGTH, PAW_TIP, pawArt } from "./paw-art";
 import { WayArrow, type GroundWay } from "./way-arrow";
 
@@ -84,6 +85,8 @@ export class GuideView {
   /** The paw's move under way, and the joystick it takes along. */
   private moving?: string;
   private slid?: Element;
+  /** Where the line is while it stands under the bar. */
+  private top?: Rect;
   /** The buttons the line lies on. */
   private under: Element[] = [];
   private readonly part: (name: string) => HTMLElement;
@@ -266,8 +269,17 @@ export class GuideView {
           side: "center",
         };
     words.dataset.side = at.side;
+    this.top = target ? undefined : { x: at.x, y: at.y, ...box };
     words.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px)`;
     this.clearUnder({ x: at.x, y: at.y, ...box });
+  }
+  /** An orb lying under the line under the bar stays in sight: the line goes
+   *  below it, or away where the fighters are. */
+  makeWayFor(orbs: Rect[], fighters: Rect[]) {
+    const words = this.part("words"),
+      down = this.top ? wayDown(this.top, orbs, fighters) : 0;
+    words.classList.toggle("is-away", down === undefined);
+    if (down !== undefined) words.style.translate = `0 ${down}px`;
   }
   /** The buttons the line lies on are not drawn: their own words would show
    *  between its letters. */

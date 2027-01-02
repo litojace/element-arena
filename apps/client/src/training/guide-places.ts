@@ -26,6 +26,8 @@ const CLEAR = 34;
 /** Room the arrow leaves round an orb, and the court lit past it (world). */
 const ORB_CLEAR = 30,
   ORB_LOOK = 130;
+/** An orb with its glow, out from its middle (world). */
+const ORB_SIZE = 28;
 /** The way to an orb out of sight stops this short of the edge (px). */
 const EDGE = 24;
 /** Court kept lit past the ice, towards the landing (world). */
@@ -110,14 +112,23 @@ export function orbLook(): GuideScene["look"] {
     r: half + ORB_LOOK * to.unit,
   };
 }
-/** The light to walk to, its arrows too, on the page (if it is lit). */
-export function lightBox(): Rect[] {
-  const spot = state!.training!.spot,
-    at = spot && onPage(spot.x, spot.y);
+/** The square round a circle of the court, on the page. */
+function roundBox(x: number, y: number, r: number): Rect[] {
+  const at = onPage(x, y);
   if (!at) return [];
-  const reach = spot.r * LIGHT_REACH * at.unit;
+  const reach = r * at.unit;
   return [{ x: at.x - reach, y: at.y - reach, w: reach * 2, h: reach * 2 }];
 }
+/** The light to walk to, its arrows too, on the page (if it is lit). */
+export function lightBox(): Rect[] {
+  const spot = state!.training!.spot;
+  return spot ? roundBox(spot.x, spot.y, spot.r * LIGHT_REACH) : [];
+}
+/** The orbs on the court, the lesson's own with its light, on the page. */
+export const orbBoxes = (): Rect[] =>
+  state!.training!.spot?.orb
+    ? lightBox()
+    : (state!.orbs ?? []).flatMap(({ x, y }) => roundBox(x, y, ORB_SIZE));
 /** The fighters, their names and health over them, on the page. */
 export function fighterBoxes(): Rect[] {
   return state!.players.flatMap(({ x, y }) => {

@@ -250,6 +250,13 @@
   text-align: center;
   text-shadow: var(--bare-word-rim);
   text-wrap: balance;
+  transition:
+    translate 0.2s ease-out,
+    opacity 0.18s ease-out;
+}
+/* An orb lies under the line, and the fighters below it. */
+:root[data-ui="poster"] .tg-words.is-away {
+  opacity: 0;
 }
 :root[data-ui="poster"] .tg-words[data-side="left"] {
   text-align: right;
@@ -395,4 +402,7 @@
   .joystick-knob {
   animation: none;
   translate: var(--slide) var(--slide-y);
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .tg-words {
+  transition: opacity 0.18s ease-out;
 }

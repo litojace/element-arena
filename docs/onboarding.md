@@ -169,8 +169,8 @@ hazards). Of the 18, Glacelle's Frost Bloom teaches dodging best:
 | 8   | `charge`: the gold orb at the other spot    | runs                | Gold charges your ultimate! Go grab it!                           | Ngọc vàng nạp tuyệt chiêu! Lấy luôn đi!                |
 | 9   | `ultimate`: the gold orb has filled it      | stops               | Your ultimate is full! Tap for a chestnut storm!                  | Tuyệt chiêu đầy rồi! Chạm để gọi bão hạt dẻ!           |
 | 10  | `finish`: nothing lit                       | runs                | Your turn! Use everything you know!                               | Tới lượt bạn! Xài hết chiêu vừa học nha!               |
-|     | 2.8 s later                                 | runs                | The first orb comes at 8 s, then one every 18 s.                  | Ngọc đầu tiên ra ở giây 8, rồi cứ 18 giây một ngọc.    |
-|     | 6.6 s: then back to "Your turn!"            | runs                | Green, then gold. Up, then down. Get there first!                 | Xanh rồi vàng, lúc trên lúc dưới: canh chỗ mà giành!   |
+|     | 2.2 s later                                 | runs                | The first orb comes at 8 s, then one every 18 s.                  | Ngọc đầu tiên ra ở giây 8, rồi cứ 18 giây một ngọc.    |
+|     | 5.2 s: then back to "Your turn!"            | runs                | Green, then gold. Up, then down. Get there first!                 | Xanh rồi vàng, lúc trên lúc dưới: canh chỗ mà giành!   |
 
 Coals come before the Mortar because that is her combo: toast, then chestnut.
 On keys and controllers the line names the player's own key ("Press E!").
@@ -204,6 +204,8 @@ How to play has it.
   nor shoots, and she keeps clear of the walk. The green one comes at the
   first spot a duel uses, the gold one at the other, or whichever is in sight.
   The step's marks fade where an orb lies under them.
+  The line under them goes below the orb, or away where a fighter's name is
+  (`training/line-place.ts`).
 - **One orb at a time in a duel** is said in so many words (the owner: a 1v1
   has just one). In `finish` the orbs come by the real rule, the first at
   `RULES.orbFirstPvp`, so the line is seen to be true. Every number in the

@@ -162,10 +162,10 @@ const GUIDE: Record<TrainingStepId, GuideStep> = {
     line: { touch: "training.finish", keys: "training.finish" },
     idle: { touch: "training.finish.idle", keys: "training.finish.idle" },
     runs: true,
-    // How the match's own orbs come, as the first is on its way.
+    // How the match's own orbs come, read before the first is there (8 s).
     then: [
-      { from: 2.8, line: "training.finish.orbs" },
-      { from: 6.6, line: "training.finish.spots" },
+      { from: 2.2, line: "training.finish.orbs" },
+      { from: 5.2, line: "training.finish.spots" },
       { from: 10.6, line: "training.finish" },
     ],
   },

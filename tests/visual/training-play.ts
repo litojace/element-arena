@@ -132,6 +132,11 @@ export const coveredUp = (page: Page) =>
         )
           problems.push(`the light is under ${el.className || el.tagName}`);
     }
+    // The match's own orbs: in sight, whatever the line says.
+    const gone = document.querySelector(".tg-words.is-away");
+    for (const orb of spot?.orb || gone ? [] : (room.orbs ?? []))
+      if (meet(words, around(orb.x, orb.y, [20, 20, 20, 20])))
+        problems.push("the line covers an orb");
     // The way out of the ice: it, the ice and both controls stay in sight.
     const way = room.training.way;
     if (way) {

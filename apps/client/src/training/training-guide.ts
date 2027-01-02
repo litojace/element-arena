@@ -13,7 +13,7 @@ import { usingPad } from "../battle/battle-state";
 import { request } from "../net/request";
 import { curtainCovers } from "../server-connection";
 import { holding, resetClock, setHold, timeStopped } from "./clock";
-import { lightBox } from "./guide-places";
+import { fighterBoxes, orbBoxes } from "./guide-places";
 import { sceneOf, type Progress } from "./guide-scene";
 import { GuideView } from "./guide-view";
 import { listenToGate } from "./input-gate";
@@ -26,7 +26,8 @@ import { resetWayOut } from "./way-out";
 
 /** A hold is told again this often until the server has it (ms). */
 const RETELL_MS = 500;
-/** The bar looks for an orb under it this often while the player walks (ms). */
+/** An orb under the bar or its line is looked for this often while the match
+ *  runs (ms). */
 const LOOK_MS = 250;
 /** One training on the screen. */
 interface Running extends Progress {
@@ -36,7 +37,7 @@ interface Running extends Progress {
   /** The light to walk to. */
   light: SpotLight;
   toldAt: number;
-  /** When the bar last looked for an orb under it. */
+  /** When an orb under the bar or its line was last looked for. */
   lookedAt: number;
 }
 let now: Running | undefined;
@@ -141,17 +142,20 @@ function draw() {
   const covered = holding("loading") || holding("ask");
   const next = covered ? undefined : sceneOf(now, stopped);
   const key = next ? next.key : "";
-  // (A still picture is looked at once: the page is measured for it.)
-  const at = performance.now();
-  if (key !== now.key || (!stopped && at - now.lookedAt > LOOK_MS)) {
-    now.lookedAt = at;
-    now.bar.makeWayFor(state.training.spot?.orb ? lightBox() : []);
+  const at = performance.now(),
+    changed = key !== now.key;
+  if (changed) {
+    // The second line joins the first: the wait goes on.
+    if (!next?.hinted) now.since = at;
+    now.key = key;
+    now.view.show(next?.show());
   }
-  if (key === now.key) return;
-  // The second line joins the first: the wait goes on.
-  if (!next?.hinted) now.since = performance.now();
-  now.key = key;
-  now.view.show(next?.show());
+  // (A still picture is looked at once: the page is measured for it.)
+  if (!changed && (stopped || at - now.lookedAt < LOOK_MS)) return;
+  now.lookedAt = at;
+  const orbs = orbBoxes();
+  now.bar.makeWayFor(orbs);
+  now.view.makeWayFor(orbs, orbs.length ? fighterBoxes() : []);
 }
 
 /** A new size: the controls move a moment later (the battle's layout). */

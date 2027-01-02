@@ -196,6 +196,12 @@ for (const size of PHONES)
         page.evaluate(() => (window as any).__rooms.arena.orbs.length),
       )
       .toBe(1);
+    // It lies at the top of the picture, where the line is: both are seen.
+    await pauseRoom(page, true);
+    await expect.poll(() => coveredUp(page)).toBe("");
+    await page.waitForTimeout(300);
+    await snap(page, info, `training-${size.width}-${size.lang}-first-orb`);
+    await pauseRoom(page, false);
     const attack = await middle(page, controlOf(1));
     // Nor do the taps of a player who has not seen it end yet.
     await hammerWhenItShows(page, ".rx-foot .is-primary");
