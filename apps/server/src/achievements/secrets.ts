@@ -198,13 +198,19 @@ export const SECRETS: readonly SecretCard[] = [
     steps: [{ at: 1, tier: "common", coins: 20 }],
     words: {
       en: { name: "Lucky Find", goal: "Pick up a lucky orb in the Plaza" },
-      vi: { name: "Nhặt Được Vía May", goal: "Nhặt một ngọc xu may mắn ở Plaza" },
+      vi: {
+        name: "Nhặt Được Vía May",
+        goal: "Nhặt một ngọc xu may mắn ở Plaza",
+      },
       es: {
         name: "Hallazgo con suerte",
         goal: "Recoge un Orbe de moneda de la suerte en la Plaza",
       },
       "zh-Hans": { name: "捡到好运", goal: "在广场接到一颗幸运金币球" },
-      ja: { name: "ラッキーな拾いもの", goal: "プラザでラッキーコインオーブを拾う" },
+      ja: {
+        name: "ラッキーな拾いもの",
+        goal: "プラザでラッキーコインオーブを拾う",
+      },
       ko: { name: "행운을 주웠다", goal: "광장에서 행운의 코인 오브 줍기" },
     },
   },
