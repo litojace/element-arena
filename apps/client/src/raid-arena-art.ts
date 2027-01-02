@@ -1,6 +1,5 @@
 import { RULES, type Rect } from "@arena/shared";
 import { paintKit } from "./arena-courts";
-import type { RaidFloorId } from "./raid-floors";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { GLOOMSHADE } from "../../../packages/shared/src/raid";
 import { paintRingInlay } from "./raid-ring-pieces";
@@ -14,10 +13,11 @@ import {
   paintModeledWorld,
 } from "./courts/modeled-raid";
 import {
-  RAID_WORLDS,
   WORLD,
   finishPainting,
   paintRaidWorld,
+  raidWorldPainter,
+  type RaidWorldId,
 } from "./world-art";
 
 /**
@@ -25,10 +25,7 @@ import {
  * its pictures (courts/modeled-raid.ts), loaded behind the loading screen; any
  * other in code (world-art/), so nothing is downloaded and nothing waits.
  */
-export type IllustratedRaidFloor = RaidFloorId | "raid-coliseum";
-export const isIllustratedRaidFloor = (
-  id: string,
-): id is IllustratedRaidFloor => Object.hasOwn(RAID_WORLDS, id);
+export type IllustratedRaidFloor = RaidWorldId;
 
 /** Each boss's arena (Grumblecrag fights in the Coliseum). */
 export const RAID_BOSS_ARENA: Record<RaidBossId, IllustratedRaidFloor> = {
@@ -40,6 +37,10 @@ export const RAID_BOSS_ARENA: Record<RaidBossId, IllustratedRaidFloor> = {
   emberwing: "sky-terrace",
   "storm-twins": "conductor-ring",
 };
+const ARENAS = new Set<string>(Object.values(RAID_BOSS_ARENA));
+export const isIllustratedRaidFloor = (
+  id: string,
+): id is IllustratedRaidFloor => ARENAS.has(id);
 
 /** How far the world round an arena is painted (world px). */
 export const raidWorldRect = (id: IllustratedRaidFloor): Rect =>
@@ -57,14 +58,14 @@ export function paintIllustratedRaidWorld(
 }
 /** The color it ends in: the camera's background past it. */
 export const raidWorldEdge = (id: IllustratedRaidFloor) =>
-  MODELED_ARENAS[id]?.plain.wall ?? RAID_WORLDS[id].edge;
+  MODELED_ARENAS[id]?.plain.wall ?? raidWorldPainter(id).edge;
 
 /** An arena's floor painted in code. */
 function paintRaidCourt(c: CanvasRenderingContext2D, id: IllustratedRaidFloor) {
   const { width: W, height: H } = RULES;
   paintRaidWorld(c, id, "court");
-  // Keep white/cyan warnings readable over bright marble and water caustics.
-  c.fillStyle = id === "lagoon" ? "#062c3a28" : "#0c112317";
+  // Keep white and cyan warnings readable over a bright floor.
+  c.fillStyle = "#0c112317";
   c.fillRect(0, 0, W, H);
   // A little common material grain also stays crisp on dense-screen canvas bakes.
   paintKit.grain(c, 0, 0, W, H, 0.08, 731, [

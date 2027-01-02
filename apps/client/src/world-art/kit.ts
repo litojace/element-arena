@@ -142,23 +142,6 @@ export function noiseLayer(
   cv.width = cv.height = 0;
 }
 
-/** Fill the whole world rectangle with a noise ramp. */
-export function worldNoise(
-  c: Ctx,
-  stops: RGB[],
-  scale: number,
-  seed: number,
-  cell = 8,
-  contrast = 1.25,
-) {
-  const { x, y, width, height } = WORLD;
-  noiseLayer(c, x, y, width, height, cell, scale, seed, (n, wx, wy) => {
-    const fine = valueNoise(wx / 37, wy / 37, seed + 3) - 0.5;
-    const col = ramp(stops, (n - 0.5) * contrast + 0.5 + fine * 0.18);
-    return [col[0], col[1], col[2], 255];
-  });
-}
-
 // ───────────────────────────── shapes ─────────────────────────────
 
 /** The court's outline grown by `d` on every side, corners rounding as it grows. */
