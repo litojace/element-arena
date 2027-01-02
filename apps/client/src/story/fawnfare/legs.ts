@@ -103,7 +103,10 @@ export function legJoints(
   return {
     stretch,
     top: { ...top, s: side },
-    joint: { ...joint, s: side - way * plan.wobbly * 1.6 + way * pose.out * 0.4 },
+    joint: {
+      ...joint,
+      s: side - way * plan.wobbly * 1.6 + way * pose.out * 0.4,
+    },
     fetlock: { ...fetlock, s: side + way * (plan.wobbly * 1.8 + pose.out) },
   };
 }

@@ -71,7 +71,9 @@ export function hoofAt(gait: Gait, leg: LegName, rounds: number): LegPose {
     h: lift * up * (1 + 0.35 * unsteady),
     out: (0.6 * gait.unsteady + 1.3 * unsteady) * Math.sin(Math.PI * s),
     // The toe hangs as it leaves the ground and lifts to land.
-    toe: 0.75 * Math.sin(Math.PI * Math.min(1, s * 1.35)) - 0.16 * Math.sin(Math.PI * s * s),
+    toe:
+      0.75 * Math.sin(Math.PI * Math.min(1, s * 1.35)) -
+      0.16 * Math.sin(Math.PI * s * s),
   };
 }
 

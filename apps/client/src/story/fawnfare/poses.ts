@@ -293,6 +293,8 @@ function hum(pose: Pose, { view, t, reduced }: FawnPoseInput) {
   pose.tail += deg(5) * sway;
 }
 
+/** A folded foreleg's hoof, its sole up behind it (degrees). */
+const FOLDED_UNDER = 150;
 /** How far down it lies: its haunch and its chest on the ground. */
 const LIES_AT = 22.5;
 /** Down on the ground, its legs folded under it. */
@@ -304,10 +306,12 @@ function lie(pose: Pose, stage: Stage) {
   pose.body.sx *= 1.03;
   // The knees forward on the ground, the hooves back under the chest; the
   // hocks back, the hind hooves forward under the belly.
-  pose.legs.foreL = { f: -1, h: -1, out: 0, toe: deg(85) };
-  pose.legs.foreR = { f: 3, h: -1, out: 0, toe: deg(85) };
-  pose.legs.hindL = { f: 5.5, h: -1.2, out: 3, toe: -deg(50) };
-  pose.legs.hindR = { f: 9, h: -0.6, out: 3, toe: -deg(50) };
+  const knees = { h: -0.9, out: 0, toe: deg(FOLDED_UNDER) },
+    hocks = { h: -0.9, out: 2, toe: -deg(82) };
+  pose.legs.foreL = { ...knees, f: -1 };
+  pose.legs.foreR = { ...knees, f: -0.2 };
+  pose.legs.hindL = { ...hocks, f: 4.9 };
+  pose.legs.hindR = { ...hocks, f: 4.2 };
   pose.tail -= deg(24);
 }
 

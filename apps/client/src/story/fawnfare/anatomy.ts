@@ -129,7 +129,8 @@ export interface Dress {
 
 /**
  * The neck from the side, from its root in the shoulders up to the head: wide
- * at the withers and the chest, slim under the jaw. `less` draws it that much
+ * at the chest, slim under the jaw, its root round, so it stays in the
+ * shoulders however far it turns. `less` draws it that much
  * narrower, for its color over the body (`neckColor`).
  */
 function neckShape(
@@ -148,9 +149,10 @@ function neckShape(
     return `${n(root[0] + ux * along - uy * w)} ${n(root[1] + uy * along + ux * w)}`;
   };
   return (
-    `M${P(-3, -12.5)}C${P(7, -13)} ${P(long * 0.5, -8.6)} ${P(long, -8.6)}` +
+    `M${P(-4, -7)}C${P(1, -11)} ${P(long * 0.45, -9)} ${P(long, -8.6)}` +
     `L${P(long, 8.4)}` +
-    `C${P(long * 0.55, 8.4)} ${P(9, 11)} ${P(-1, 19)}Z`
+    `C${P(long * 0.55, 8.4)} ${P(9, 10.5)} ${P(0, 14)}` +
+    `Q${P(-7, 4)} ${P(-4, -7)}Z`
   );
 }
 

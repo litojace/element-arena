@@ -54,9 +54,11 @@ const BROW = 0.4;
 const SWELLS = 0.09;
 /** Its chest this near the ground (art units): its knees lie before it. */
 const KNEES_BEFORE = 18;
+/** A hoof turned this far is folded under its leg. */
+const UNDER = 100 * RAD;
 
 /** A pose's body and neck as moves of the skeleton, seen from the side. */
-function carriers(j: Joints, { root, body, neck }: Pose) {
+export function carriers(j: Joints, { root, body, neck }: Pose) {
   const { body: middle, neckRoot, head } = j.inside;
   const c = Math.cos(body.pitch),
     s = Math.sin(body.pitch);
@@ -115,7 +117,10 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
     head.dy,
   ]);
   const H = (p: Pt) =>
-    add(turn(p, j.head, headRot), [headAt[0] - j.head[0], headAt[1] - j.head[1]]);
+    add(turn(p, j.head, headRot), [
+      headAt[0] - j.head[0],
+      headAt[1] - j.head[1],
+    ]);
 
   const placements: Placement[] = [];
   const put = (
@@ -175,16 +180,18 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
       : ["hindUpper", "hindCannon"];
     bone(part, cannon, joint, fetlock);
     bone(part, upper, top, joint);
-    put(
-      `${part}-hoof`,
-      [0, 0],
-      fetlock,
-      side ? -pose.legs[name].toe : 0,
-      1,
-      // From in front a tipped hoof shows less of itself.
-      side ? 1 : Math.max(0.55, Math.cos(pose.legs[name].toe * 0.8)),
-      hoofFrame(stage, view),
-    );
+    // Folded under, a hoof is behind its own knee from in front.
+    if (side || asked.toe < UNDER)
+      put(
+        `${part}-hoof`,
+        [0, 0],
+        fetlock,
+        side ? -asked.toe : 0,
+        1,
+        // From in front a tipped hoof shows less of itself.
+        side ? 1 : Math.max(0.55, Math.cos(asked.toe * 0.8)),
+        hoofFrame(stage, view),
+      );
     bone(part, cannon, joint, fetlock, far);
     bone(part, upper, top, joint, far);
   };
@@ -220,12 +227,18 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
       case "ear": {
         const { ears, earSplit = 0 } = FACES[pose.expression];
         // On your left from in front it is its right ear; from behind, its left.
-        const left = part === "earNear" || part === (view === "up" ? "earL" : "earR");
+        const left =
+          part === "earNear" || part === (view === "up" ? "earL" : "earR");
         const onLeft = part === "earL";
         const lift =
           (ears + (left ? 0 : earSplit)) * RAD +
           (left ? pose.ears.left : pose.ears.right);
-        put(part, j.ears[part], H(j.ears[part]), headRot + (onLeft ? lift : -lift));
+        put(
+          part,
+          j.ears[part],
+          H(j.ears[part]),
+          headRot + (onLeft ? lift : -lift),
+        );
         break;
       }
       case "fork":
@@ -300,7 +313,5 @@ const ANCHOR: Placement = {
 function fromGround(p: Placement, j: Joints, mirror: boolean): Placement {
   const x = p.x - j.ground[0],
     y = p.y - j.ground[1];
-  return mirror
-    ? { ...p, x: -x, y, rot: -p.rot, sx: -p.sx }
-    : { ...p, x, y };
+  return mirror ? { ...p, x: -x, y, rot: -p.rot, sx: -p.sx } : { ...p, x, y };
 }

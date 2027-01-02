@@ -105,10 +105,7 @@ export const GROUND_Y = 169;
 export function seen(view: View, p: Point3, plan: BodyPlan): [number, number] {
   const y = GROUND_Y - p.h;
   if (view === "left")
-    return [
-      SIDE_MIDDLE - p.f,
-      y - (p.s + plan.hind.side) * GROUND_RISE,
-    ];
+    return [SIDE_MIDDLE - p.f, y - (p.s + plan.hind.side) * GROUND_RISE];
   // The pair nearer the camera stands on the ground line.
   const near = view === "down" ? plan.fore : plan.hind;
   const toward = (p.f - near.fetlock.f) * (view === "down" ? 1 : -1);
