@@ -5,12 +5,15 @@ const inPaw = (
   sleeve: TailoredLayer | undefined,
   held: TailoredLayer,
 ): TailoredLayer => {
-  const { over } = held,
+  const { under, over } = held,
     sewn = sleeve?.over,
+    // What a sleeve lays under itself is its own shoulder's cloth: it stays.
+    cloth = sleeve?.under,
     cuffEnds = sleeve?.cuffEnds;
   return {
     ...sleeve,
     ...held,
+    under: under && cloth ? (k) => cloth(k) + under(k) : (under ?? cloth),
     over:
       over && sewn ? (k) => sewn(k) + over({ ...k, cuffEnds }) : (over ?? sewn),
   };

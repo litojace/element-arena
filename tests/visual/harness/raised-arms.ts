@@ -187,10 +187,10 @@ export function raisedArms(
       },
     };
   };
-  /** Whether a pixel is round the joint of an arm that is raised. */
-  const roundJoint = (rig: FighterRig) => {
+  /** Whether a pixel is round the joint of an arm that is raised, or of any. */
+  const roundJoint = (rig: FighterRig, which: "raised" | "any" = "raised") => {
     const { raised } = rig as unknown as Pick<ArmFrame, "raised">,
-      joints = ARMS.filter((arm) => raised[arm]).map((arm) =>
+      joints = ARMS.filter((arm) => which === "any" || raised[arm]).map((arm) =>
         rig["images"].get(arm)!.getWorldTransformMatrix(),
       );
     return (x: number, y: number) =>
@@ -334,6 +334,55 @@ export function raisedArms(
               shows(x + r, y) &&
               shows(x, y - r) &&
               shows(x, y + r)
+            )
+              count++;
+        return +(count / scale ** 2).toFixed(1);
+      });
+    },
+    /**
+     * How much of the background shows through a hole in the figure round any
+     * of its shoulders, at rest too, for each scene (square rig units): a
+     * sleeve that fades out where no cloth lies under it. A glow beside the
+     * figure is open to the background round it, and is none.
+     */
+    holes() {
+      return scenes.map((_, i) => {
+        rigs.forEach((rig, j) => rig.setVisible(i === j));
+        const { through } = seeThroughs(),
+          near = roundJoint(rigs[i], "any"),
+          { width, height } = cell,
+          r = Math.max(2, Math.round(SEE_THROUGH * scale));
+        const shows = (x: number, y: number) => through(x, y) > 0.1,
+          // Not the soft edge of a clean gap, as between an arm and a tail.
+          hole = (x: number, y: number) =>
+            !outside[y * width + x] && shows(x, y) && through(x, y) < 0.9;
+        const outside = new Uint8Array(width * height),
+          ahead: [number, number][] = [];
+        const reach = (x: number, y: number) => {
+          if (x < 0 || y < 0 || x >= width || y >= height) return;
+          if (outside[y * width + x] || !shows(x, y)) return;
+          outside[y * width + x] = 1;
+          ahead.push([x, y]);
+        };
+        for (let x = 0; x < width; x++) (reach(x, 0), reach(x, height - 1));
+        for (let y = 0; y < height; y++) (reach(0, y), reach(width - 1, y));
+        for (let at = ahead.pop(); at; at = ahead.pop()) {
+          const [x, y] = at;
+          reach(x - 1, y);
+          reach(x + 1, y);
+          reach(x, y - 1);
+          reach(x, y + 1);
+        }
+        let count = 0;
+        for (let y = r; y < height - r; y++)
+          for (let x = r; x < width - r; x++)
+            if (
+              near(x, y) &&
+              hole(x, y) &&
+              hole(x - r, y) &&
+              hole(x + r, y) &&
+              hole(x, y - r) &&
+              hole(x, y + r)
             )
               count++;
         return +(count / scale ** 2).toFixed(1);

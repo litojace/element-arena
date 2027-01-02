@@ -40,6 +40,10 @@ const BARE_BY: Partial<Record<CharacterId, string>> = {
   auralynx: "its see-through orbit",
   pangrove: "its neck, when the chin lifts off it",
 };
+/** A glow or a glass in the gap beside a shoulder, and no hole in it:
+ *  Duskveil's own wisp floats between its hood and its staff. */
+const SHINES_IN_A_GAP =
+  /^(duskveil-|(auralynx-neon-campus|mossloth-treehugger|shadopus-nova-vanguard)$)/;
 const SHEET = {
   cell: { width: 340, height: 330 },
   columns: 1,
@@ -69,6 +73,7 @@ async function measure(page: Page, scenes: ArmScene[]) {
         hidden: arms.hidden(),
         through: arms.seeThrough(),
         bare: arms.bareEdge(),
+        holes: arms.holes(),
       };
     },
     { scenes, sheet: SHEET },
@@ -127,3 +132,25 @@ for (const id of FIGHTER_IDS)
       ]);
       expect(wrong).toEqual([]);
     });
+
+// Baker Pyranda's shoulder let the background through between its sleeve and
+// its collar (skins/tailored/holding.ts). Glacelle's own body is see-through.
+for (const id of FIGHTER_IDS.filter((id) => id !== "glacelle"))
+  test(`${id}: no costume has a hole at its shoulder at rest`, async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    const scenes = Object.keys(SKIN_ART)
+        .filter((skin) => skin.startsWith(`${id}-`))
+        .map((skin): ArmScene => {
+          const look = { skin, stage: 3 as const };
+          return { id, move: "idle", dir: "down", skin: look, at: 0 };
+        }),
+      { holes } = await measure(page, scenes);
+    const wrong = scenes.flatMap(({ skin }, i) =>
+      holes[i] > THROUGH && !SHINES_IN_A_GAP.test(skin!.skin!)
+        ? [`${skin!.skin}: ${holes[i]}`]
+        : [],
+    );
+    expect(wrong).toEqual([]);
+  });

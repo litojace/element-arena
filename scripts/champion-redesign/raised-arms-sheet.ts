@@ -79,13 +79,15 @@ await withHarness(() =>
         const told = arms.draw();
         const hidden = arms.hidden() as number[],
           ink = arms.inkAcross() as object[],
-          through = arms.seeThrough() as number[];
+          through = arms.seeThrough() as number[],
+          holes = arms.holes() as number[];
         return {
           url: arms.picture() as string,
           told: told.map((t: object, i: number) => ({
             hidden: hidden[i],
             ink: ink[i],
             through: through[i],
+            holes: holes[i],
             ...t,
           })),
         };
