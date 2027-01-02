@@ -10,7 +10,6 @@ from camera import GROUND, UNIT
 from decking import PLANK, boardwalk
 from kinds import LITTLE, THING
 from kit import stand
-from paving import landing
 from placing import place
 from terrain import Terrain, stand_landmark
 from things import rowboat
@@ -21,7 +20,8 @@ from . import props
 from .idol import WIDE, idol
 from .land import Flats
 from .light import SKYLIGHT, SUN
-from .stonework import causeway, ruin
+from .sandbank import Bar, castle_on
+from .stonework import causeway
 
 TOP = 110
 TURNS = {"reeds": 1.2, "reedBed": 0.5, "reef": 0.5, "crate": 0.25, "crabPot": 0.3, "seaStar": math.pi, "scallop": 0.7, "weed": math.pi, "rowboat": 0.16,
@@ -100,7 +100,10 @@ def leavings(terrain, flats, layout, kinds):
         if at[2] < flats.level + 0.01 or off < 0.2 or any(abs(x - sx) < 80 and abs(row - sy) < 80 for sx, sy in layout["stops"]):
             continue
         kind = SMALL[int(r.choice(3, p=(0.3, 0.15, 0.55)))]
-        stand(made[kind, int(r.integers(1, 4))], at, layout["rows"][int(row)][0] * float(r.uniform(0.6, 1.0)), float(r.uniform(-3, 3)), LITTLE)
+        shape, k, turn = made[kind, int(r.integers(1, 4))], layout["rows"][int(row)][0] * float(r.uniform(0.6, 1.0)), float(r.uniform(-3, 3))
+        # (Swept off the landing: there they stuck in its steps and its towers.)
+        if flats.bar.rise(at[0], at[1], 0.5) < 0.05:
+            stand(shape, at, k, turn, LITTLE)
 
 
 def islets(terrain, flats):
@@ -126,15 +129,16 @@ def build(layout):
     terrain = Terrain(layout)
     pool = next(p["stop"] for p in layout["placements"] if p["scene"] == "frostPool")
     stone_from = plank_end(terrain, layout["stops"][pool][0] / UNIT + 0.60)
-    flats = Flats(terrain, layout, stone_from)
+    lair = next(p for p in layout["placements"] if p["kind"] == "idolSteps")
+    x, k = lair["x"] / UNIT, lair["k"]
+    front = GROUND.y_at(lair["y"])
+    bar = Bar(x, float(terrain.road_y(x)) + float(terrain.road_half(x)) + 0.02, front + 1.1 * k, WIDE * k / 2 + 0.06)
+    flats = Flats(terrain, layout, stone_from, bar)
     flats.heights()
     terrain.mesh(flats.colours(), (P.SAND, P.SAND_DRY, 9))
     spots = boardwalk(terrain, stone_from)
     causeway(terrain, stone_from)
-    lair = next(p for p in layout["placements"] if p["kind"] == "idolSteps")
-    x, k = lair["x"] / UNIT, lair["k"]
-    front = GROUND.y_at(lair["y"])
-    landing(terrain, x, front, WIDE * k + 0.75, ruin, steps=4)
+    castle_on(bar)
     stand_landmark(idol(), (x, front + 1.40 * k, 0.05), k * 0.96, layout)
 
     before = layout["before"]

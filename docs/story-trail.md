@@ -235,6 +235,12 @@ Five rules for every land (the third from the owner, the others from the lead):
 - **The road runs on before a landmark.** Its paved `landing` (`paving.py`)
   ends at the road's far edge. Courses of stone laid over the road read as a
   wall across the way.
+- **A trail ends at the court its Keeper is fought on.** Chapter 2's road runs
+  out on a bar of sand with two bucket towers and low battlement walls, the
+  edge of Crabalot's sand court (`shallows/sandbank.py`). They are the court's
+  own pieces at the trail's size (`sandcastle.py` lends the court's kit), so a
+  change to them changes both; `inputs.ts` counts the court's scripts in the
+  trail's hash.
 - **Two grounds never meet along one straight line.** Paving that ends in
   sand or cinders is a `Stretch` (`edges.py`): its end wanders, the ground
   drifts over it and stones lie loose beyond it. Paving that meets paving is
