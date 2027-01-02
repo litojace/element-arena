@@ -156,7 +156,7 @@ function away(t: number): Actor {
     };
   if (t < POPS) return pushing(still, OFF, t);
   return {
-    ...{ ...still, legs, tail: streaming(t) },
+    ...{ ...still, legs, tail: streaming(t, OFF) },
     at: { ...at, up: mix(at.up + 0.14 * Math.sin(Math.PI * k), up, k) },
   };
 }

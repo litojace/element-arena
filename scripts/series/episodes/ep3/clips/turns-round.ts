@@ -70,7 +70,8 @@ const FRONT_SHOWS = 4 / 30;
  *  (1): down, round through the front at the lowest, about `at`, and up. */
 export function turnsThrough(t: number, at: number, goes: 1 | -1) {
   const [from, to] = [at - FRONT_SHOWS / 2, at + FRONT_SHOWS / 2],
-    shows = t < from ? "before" : t < to ? "front" : "after",
+    shows: "before" | "front" | "after" =
+      t < from ? "before" : t < to ? "front" : "after",
     dipped = (late: number) =>
       shows === "before"
         ? ease(t, from - DIPS + late, from)
@@ -117,6 +118,7 @@ export function tailRound(
     fire,
     rolled = BEHIND_ITS_BACK,
     through = false,
+    comes = TAIL.comes,
   }: {
     before: TailPose;
     after: TailPose;
@@ -124,12 +126,14 @@ export function tailRound(
     rolled?: TailPose;
     /** It turns through its front (turnsThrough): behind it all that time. */
     through?: boolean;
+    /** So long it takes to come out again, when the shot is soon over. */
+    comes?: number;
   },
 ): TailPose {
   const stays = through ? FRONT_SHOWS / 2 : 0,
     behind =
       ease(t, at - stays - TAIL.goes, at - stays) *
-      (1 - ease(t, at + stays, at + stays + TAIL.comes));
+      (1 - ease(t, at + stays, at + stays + comes));
   return {
     ...tailBetween(t < at ? before : after, rolled, behind),
     fire: fire * Math.max(0, 1 - behind / FLAME_OUT),

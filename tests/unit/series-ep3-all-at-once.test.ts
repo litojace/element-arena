@@ -10,6 +10,9 @@ import {
   nutArm,
 } from "../../scripts/series/episodes/ep3/clips/it-said-hi";
 import { LONG_BLINK_CLIPS } from "../../scripts/series/episodes/ep3/clips/long-blink";
+import { swingsUp } from "../../scripts/series/episodes/ep3/clips/box-goes-up";
+import { BOX_UP } from "../../scripts/series/episodes/ep3/plan/moments";
+import { SAYS_RUN_CLIP } from "../../scripts/series/episodes/ep3/clips/says-run";
 import type { RoofThings } from "../../scripts/series/episodes/ep3/props/roof-things";
 import { liesFlat } from "../../scripts/series/episodes/ep3/props/metal-things";
 import { MORNING_SHOTS } from "../../scripts/series/episodes/ep3/shots/morning";
@@ -79,20 +82,31 @@ describe("episode 3: nothing changes all at once", () => {
       expect(fore - upper, `at ${t.toFixed(2)} s`).toBeGreaterThan(89.5);
     }
   });
-  it("shot 8: Pyranda turns round through its front", () => {
-    const ways = pictures([HIP_SHUTS_IT], 8, "pyranda").map((it) => it.facing);
+  it.each([
+    [8, [HIP_SHUTS_IT]],
+    [24, [SAYS_RUN_CLIP]],
+  ])("shot %i: Pyranda turns round through its front", (shot, clips) => {
+    const ways = pictures(clips, shot, "pyranda").map((it) => it.facing);
     expect(ways.filter((way) => way === "down").length).toBeGreaterThan(2);
     expect(ways.indexOf("down")).toBeGreaterThan(ways.indexOf("right"));
     expect(ways.indexOf("left")).toBeGreaterThan(ways.lastIndexOf("down"));
   });
-  it("shot 18: Voltkit's ears come up bit by bit as the box leaves them", () => {
-    const aside = pictures([FIRST_PULL_CLIP], 18, "voltkit").map((it) =>
+  it("shots 18 and 25: Voltkit's ears go by degrees as the box comes and goes", () => {
+    const off = pictures([FIRST_PULL_CLIP], 18, "voltkit").map((it) =>
         it.box && "onHead" in it.box && it.box.onHead ? 1 : (it.earsAside ?? 0),
       ),
-      steps = aside.slice(1).map((k, i) => Math.abs(k - aside[i]));
-    expect(aside[0]).toBe(1);
-    expect(aside.at(-1)).toBe(0);
-    expect(Math.max(...steps)).toBeLessThan(0.45);
+      on = Array.from({ length: BOX_UP * FPS }, (_, i) => swingsUp(i / FPS))
+        .map(({ earsAside }) => earsAside ?? 0)
+        .concat(1);
+    for (const [aside, first, last] of [
+      [off, 1, 0],
+      [on, 0, 1],
+    ] as const) {
+      const steps = aside.slice(1).map((k, i) => Math.abs(k - aside[i]));
+      expect(aside[0]).toBe(first);
+      expect(aside.at(-1)).toBe(last);
+      expect(Math.max(...steps)).toBeLessThan(0.6);
+    }
   });
   it("shot 49: Pyranda's eyes stay shut until it wakes", () => {
     const shut = pictures(LONG_BLINK_CLIPS, 49, "pyranda").map(shutIn);

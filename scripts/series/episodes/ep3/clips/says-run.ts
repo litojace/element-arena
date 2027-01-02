@@ -2,7 +2,7 @@
  *  both look where they came from. Coilemur is as happy as before. */
 import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
-import { bump, ease, mix } from "../../../engine/time";
+import { ease, mix } from "../../../engine/time";
 import type { TailPose } from "../../../engine/tail-chain";
 import { TAILS } from "../../../engine/tail-poses";
 import { earsBack, leansBack, tilts } from "../../ep2/cast/leaning";
@@ -14,6 +14,7 @@ import { FOREVER_WAVES } from "./forever";
 import { lineIn, saying } from "./lines";
 import { idles, stuck } from "./stuck";
 import { inWaves } from "./tail-tells";
+import { tailRound, turnsThrough, UP_BEHIND } from "./turns-round";
 
 const RUN = lineIn(24, "ep3-n5-voltkit-run-1"),
   { looks: LOOKS, dares: DARES, turns: TURNS } = SAYS_RUN;
@@ -42,7 +43,8 @@ export const SAYS_RUN_CLIP: Clip = {
   moves(t, { who }, { metal }) {
     const { swingAt, kicks } = idles(t),
       off = ease(t, TURNS, TURNS + 0.1),
-      turned = t > TURNS + 0.05;
+      turned = t > TURNS + 0.05,
+      turns = turnsThrough(t, TURNS + 0.05, -1);
     return {
       who: [
         ...stuck(metal, t, {
@@ -68,23 +70,39 @@ export const SAYS_RUN_CLIP: Clip = {
           .filter(({ id }) => id === "pyranda")
           .map((it): Actor => ({
             ...it,
-            ...{ facing: turned ? "left" : "right", mouth: "small" },
+            facing: (
+              { before: "right", front: "down", after: "left" } as const
+            )[turns.shows],
+            mouth: "small",
             mood: t < DARES ? "worried" : "determined",
             // (Blown back already, though nobody runs yet.)
-            tail: { ...TAILS.stiff, fire: mix(0.7, 1.4, ease(t, 0.6, DARES)) },
-            arms: turned
-              ? turning(
-                  both(SIDE.farHangs, SIDE.hangs),
-                  both(SIDE.farReaches, SIDE.behind),
-                  ease(t, TURNS + 0.05, TURNS + 0.25),
-                )
-              : it.arms,
+            tail: tailRound(t, TURNS + 0.05, {
+              ...{
+                before: TAILS.stiff,
+                after: TAILS.stiff,
+                through: true,
+                comes: 0.3,
+              },
+              rolled: UP_BEHIND,
+              fire: mix(0.7, 1.4, ease(t, 0.6, DARES)),
+            }),
+            before: turns.before,
+            arms:
+              turns.shows === "front"
+                ? both(FRONT.hangs)
+                : turns.shows === "after"
+                  ? turning(
+                      both(SIDE.farHangs, SIDE.hangs),
+                      both(SIDE.farReaches, SIDE.behind),
+                      ease(t, TURNS + 0.05, TURNS + 0.25),
+                    )
+                  : it.arms,
             act(s) {
               alive(s, t, 3, 1);
               earsBack(s, 0.28 * ease(t, DARES - 0.1, DARES + 0.1));
               leansBack(s, turned ? -6 * ease(t, TURNS, TURNS + 0.25) : 0);
-              s.squash(1, 1 - 0.05 * bump(t, TURNS - 0.06, TURNS + 0.16));
               s.shut(blinks(t, [LOOKS + 0.02], 0.16));
+              turns.act(s);
             },
           })),
       ],

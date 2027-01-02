@@ -1,10 +1,11 @@
 /** Shot 25, its first pictures: from where the box hung before the cut, both
  *  mitts swing it up past its face and on to its head. From the side, to the
  *  left. */
-import { arm } from "../../../engine/arm-poses";
+import { arm, turning } from "../../../engine/arm-poses";
 import { between } from "../../../engine/skeleton";
-import { clamp, mix } from "../../../engine/time";
+import { clamp, ease, mix } from "../../../engine/time";
 import { HEAD_TURNS } from "../../../props/on-crown";
+import type { ArmPose } from "../../../engine/arms";
 import type { Actor } from "../cast/roof-actors";
 import { BOX_UP } from "../plan/moments";
 import { BOX, GRIPS, HITCHED } from "./hangs-by-the-coat";
@@ -20,7 +21,7 @@ const WAY = [
 /** As high as its mitts go. */
 const UP = { upper: 122, fore: 158 } as const;
 
-export function swingsUp(t: number): Pick<Actor, "box" | "arms"> {
+export function swingsUp(t: number): Pick<Actor, "box" | "arms" | "earsAside"> {
   const k = clamp(t / BOX_UP),
     along = k * (WAY.length - 1),
     i = Math.min(WAY.length - 2, Math.floor(along)),
@@ -32,6 +33,17 @@ export function swingsUp(t: number): Pick<Actor, "box" | "arms"> {
       ...{ x: at("x"), up: at("up"), tip: at("tip") },
       view: { ...BOX.view, turn: mix(BOX.view.turn, HEAD_TURNS.left, k) },
     },
+    // (They go aside as it comes down between them.)
+    earsAside: ease(k, 0.55, 1),
     arms: [arm("armL", bones), { ...arm("armR", bones), layer: "over" }],
   };
 }
+/** So long its mitts take from there to what they do next, in seconds. */
+const LETS_GO = 0.16;
+/** Its mitts from the box on its head to where its run has them, `arms`. */
+export const letsGoOfIt = (arms: ArmPose[], t: number): ArmPose[] =>
+  turning(
+    [arm("armL", UP), arm("armR", UP)],
+    arms,
+    ease(t, BOX_UP, BOX_UP + LETS_GO),
+  );

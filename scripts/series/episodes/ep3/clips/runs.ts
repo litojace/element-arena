@@ -18,7 +18,7 @@ import {
 } from "../shots/runs-for-it";
 import { shotOf, type Clip } from "./clip";
 import { gallop } from "./gallop";
-import { swingsUp } from "./box-goes-up";
+import { letsGoOfIt, swingsUp } from "./box-goes-up";
 import { poppedTo, pushing, streaming, type PopsOff } from "./pops-off";
 import { swungTail } from "./swinging";
 
@@ -31,15 +31,20 @@ const OFF: PopsOff = {
   EYE = { from: 7.45, ahead: 0.88, goes: [0.24, 0.85] } as const;
 function getsOff(still: Actor, t: number): Actor {
   const x = poppedTo(OFF, t),
-    y = mix(still.at.y, NEARER.y, ease(t, ...NEARER.at));
+    y = mix(still.at.y, NEARER.y, ease(t, ...NEARER.at)),
+    runningArms = letsGoOfIt([...(still.arms ?? [])], t);
   if (t < POPS_OFF)
-    return { ...pushing(still, OFF, t), ...(t < BOX_UP ? swingsUp(t) : {}) };
+    return {
+      ...pushing(still, OFF, t),
+      ...(t < BOX_UP ? swingsUp(t) : { arms: runningArms }),
+    };
   const k = clamp((t - POPS_OFF) / (LANDS_RUNNING - POPS_OFF)),
     { up, legs } = gallop(strideAt(RUNS.along, Math.max(0, t - LANDS_RUNNING)));
   return {
     ...{ ...still, legs },
     at: { x, y, up: mix(still.at.up + 0.16 * Math.sin(Math.PI * k), up, k) },
-    tail: streaming(t),
+    arms: runningArms,
+    tail: streaming(t, OFF),
   };
 }
 /** Pyranda runs ahead, waves it on with its whole arm, and is passed. */
