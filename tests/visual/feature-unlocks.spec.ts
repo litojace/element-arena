@@ -387,6 +387,23 @@ test("a level gained on another screen shows what it unlocked as that screen clo
   expect(errors).toEqual([]);
 });
 
+test("choosing a fighter closes its screen: what waited for the Lobby comes up then too", async ({
+  page,
+}) => {
+  await playerAt(page, 1, { matches: 1, seen: 1 });
+  const errors = await openHub(page);
+  const sheet = page.locator("[data-ui-confirm] .ui-modal"),
+    roster = page.locator(".roster-room:visible");
+  await hubMenu(page, "fighters");
+  await expect(roster).toBeVisible();
+  await reach(page, 2);
+  await roster.locator('[data-roster-card="tidefin"]').click();
+  await roster.locator("[data-roster-select]").click();
+  await expect(sheet.locator(".ui-title")).toHaveText("Unlocked: Boss Raids");
+  await expect(roster).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test("a screen that closes to start a match brings no sheet while the room is made", async ({
   page,
 }) => {
