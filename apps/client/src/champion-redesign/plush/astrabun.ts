@@ -101,10 +101,10 @@ const moonlight = (k: Kit, t: Tones, x: number, y: number) =>
 const moon = (k: Kit, side: boolean) =>
   path(
     side
-      ? // It lies on the fur, so it bends with the brow and ends at the edge.
-        "M90.6 60.6Q84 56.4 78 58.6Q69.6 62.6 64.8 70Q60.4 75.6 58 82Q61.4 86.2 67.4 84Q64.6 78.6 68.6 72.4Q74.6 63.6 90.6 60.6Z"
+      ? // Narrower, leaning with the brow just inside its edge, clear of the eye.
+        "M85.3 63.8C83.5 59.5 75.1 58.1 71.3 64.2C67.5 70.3 72.5 77.2 77.1 76.9C74 73.5 73.8 70 75.7 66.9C77.6 63.9 80.8 62.5 85.3 63.8Z"
       : "M104 58Q90.4 60 91 71Q92.4 82.4 106.6 82.6Q100.4 77 100.8 70Q101 62 104 58Z",
-    k.linear("moon", side ? [68, 58, 66, 84] : [94, 58, 104, 82], [
+    k.linear("moon", side ? [78, 56, 76, 76] : [94, 58, 104, 82], [
       [0, "#fffdf0"],
       [1, GOLD],
     ]),
