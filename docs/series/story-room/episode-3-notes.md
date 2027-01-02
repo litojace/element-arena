@@ -470,10 +470,10 @@ Nobody gets faster; whole things go. In this order:
 
 That is 8.5 s, 7.7 after the bridge. If the scenes with their new times still go past 179.0 s:
 
-4. **Shot 59b, the keys alone: 1.5 s.** 60 then begins with them, already trembling by the eye.
-5. **Shot 45, the chestnut: 2.0 s.** Last, because it is Pyranda's one gift. Then Mossloth sits down, the box knocks, and Coilemur asks.
+4. First lines said twice and shots that only repeat a reaction: the council brings the LEAD two or three choices with their seconds, measured on the moving draft.
+5. **Shot 45, the chestnut: 2.0 s.** Last, because it is Pyranda's one gift.
 
-All five: 12.0 s, 11.2 after the bridge.
+**59b, the keys alone, stays** (corrected the same day: we had it on this list). It was made because the owner said of the keys: "khúc hút mất chìa khóa hơi vội", that part is a bit hurried. The LEAD agreed to the staging, to 2 and to 3; 1 is planned as gone unless the owner objects, and its recording and drawing are kept.
 
 **Stays, whatever it costs:** the elevator; "I'm not holding you. We're just close."; the five shadows and the drop; the three knocks; "Five minutes" and "TEN minutes!"; the night over the city; the last eight seconds.
 
