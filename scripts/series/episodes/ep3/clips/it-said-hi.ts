@@ -148,7 +148,7 @@ const SITS_DOWN: Clip = {
       who: changed(who, {
         mossloth: {
           ...{ facing: turn.turned ? "down" : "right", at },
-          ...(down < 0.35 && { sits: 0, legs: undefined }),
+          ...{ sits: down, legs: down > 0 ? sittingLegsToUs() : undefined },
           layer: gone < CLEAR ? -1 : 2,
           before: turn.before,
           ...(walking
