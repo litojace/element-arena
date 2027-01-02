@@ -4,6 +4,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 BOX = (1640, 250, 320, 370)
 CRYSTAL = (158, 94)  # its middle, in the box
+READS = ("scripts/spire-poster/model.py",)
 PICTURES = {"map-spire": ("night", (400, 462), 84), "map-spire-light": ("light", (400, 462), 84)}
 LIT = {"light": ("lit", "night")}
 

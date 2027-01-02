@@ -1169,7 +1169,7 @@
     ]
   },
   "map_spire": {
-    "inputs": "2e98891dcd1e3097ea2f62676fab2742aaddf95dc7f2b36dafd6eb40c975335c",
+    "inputs": "59366415eac02fa83271961e2c06389d61af783dd52ae05e05d740b0918fc3c9",
     "scripts": [
       "scripts/comic-blender/arena/air.py",
       "scripts/comic-blender/map_spire/__init__.py",
@@ -1181,7 +1181,8 @@
       "scripts/comic-blender/spire_view/tower.py",
       "scripts/comic-blender/trails_end/air.py",
       "scripts/comic-blender/vale_night/air.py",
-      "scripts/comic-blender/vale_night/light.py"
+      "scripts/comic-blender/vale_night/light.py",
+      "scripts/spire-poster/model.py"
     ],
     "pictures": [
       "map-spire",
@@ -1770,7 +1771,7 @@
     ]
   },
   "spire_view": {
-    "inputs": "0293c13dddb69cd77724f2f38834c152d0afbdfbc600084dd896efa31bbbba3a",
+    "inputs": "2e586cf75688d1b1a3f3f2d69a8516057353f3430bcb9adf9e8ecd9c5076f76f",
     "scripts": [
       "scripts/comic-blender/camp/things.py",
       "scripts/comic-blender/spire_view/__init__.py",
@@ -1781,7 +1782,8 @@
       "scripts/comic-blender/spire_view/tower.py",
       "scripts/comic-blender/spire_view/views.py",
       "scripts/comic-blender/trails_end/air.py",
-      "scripts/comic-blender/trails_end/ground.py"
+      "scripts/comic-blender/trails_end/ground.py",
+      "scripts/spire-poster/model.py"
     ],
     "pictures": [
       "spire-view"
