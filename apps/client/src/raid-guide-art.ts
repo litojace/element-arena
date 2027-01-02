@@ -68,11 +68,10 @@ export function raidGuideScene(
     art = `${water}<rect width="220" height="135" fill="#7fe9ff" opacity=".15"/>${island(110, 86)}${hero(66, 50, "t1")}${hero(110, 50, "t2")}<circle cx="99" cy="44" r="6" fill="#ffd65b"/><circle cx="121" cy="44" r="6" fill="#ffd65b"/><text x="110" y="28">${t("raid.art.twoPerIsland")}</text>`;
   if (kind === "prison")
     art = `${water}<circle cx="80" cy="78" r="30" fill="#bff6ff" opacity=".25" stroke="#f2fbfa" stroke-width="3"/>${hero(59, 55, "p1")}${hero(140, 58, "p2")}<path class="raid-guide-bolt" d="m140 78-22-2 8-6-12-6 18 2-6-6Z" fill="#ffe17b"/><circle cx="62" cy="38" r="5" fill="#ffd65b"/><circle cx="80" cy="38" r="5" fill="#ffd65b"/><circle cx="98" cy="38" r="5" fill="#0c1b32" stroke="#ffd65b"/><text x="110" y="24">${t("raid.art.popIt")}</text>`;
-  // Inkpurr's yard: its teal slate by night, slab beside slab. Far wider than
-  // the picture, whose frame is: floor to its edges, not a block between bars.
-  const slabs = Array.from(
-    { length: 27 },
-    (_, i) => `M${i * 52 - 592} 0v135`,
+  // Inkpurr's yard: its teal slate by night, each row's slabs half a slab
+  // along. Far wider than the picture, whose frame is: floor to its edges, not a block between bars.
+  const slabs = Array.from({ length: 27 }, (_, i) =>
+    i % 2 ? `M${i * 52 - 592} 45v47` : `M${i * 52 - 592} 0v45m0 47v43`,
   ).join("");
   const seams = `${slabs}M-600 45h1420M-600 92h1420`;
   const night = `<rect x="-600" width="1420" height="135" fill="#34565f"/><path d="${seams}" fill="none" stroke="#1f3a44" stroke-width="2"/><path d="${seams}" transform="translate(1 1.5)" fill="none" stroke="#6d979c" opacity=".35"/>`;
