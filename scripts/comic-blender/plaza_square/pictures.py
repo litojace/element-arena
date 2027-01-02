@@ -10,8 +10,7 @@ PICTURES = {
     "plaza-gate": ("gate", (744, 720), 80), "plaza-ice-slide": ("slide", (864, 720), 80), "plaza-pond-near": ("pond", (728, 210), 80),
     "fountain-bench": ("bench", (460, 280), 84),
 }
-TIERS = (1520, 184, 560, 560)            # the boxes of backdrops/plaza-fountain.ts
-CUT = {"fountain-tiers": TIERS, "plaza-night-tiers": TIERS, "plaza-gate": (440, 212, 620, 600), "plaza-ice-slide": (2560, 260, 660, 550), "plaza-pond-near": (2640, 640, 520, 150), "fountain-bench": (1642, 632, 316, 192)}
+CUT = {"plaza-ice-slide": (2560, 260, 660, 550), "plaza-pond-near": (2640, 640, 520, 150)}   # (the others are rendered in their own --window)
 SHADOW = {"fountain-bench": (0.5, 0.88, 0.44, 0.05)}
 FINISH = {"plaza-pond-near": near_water}
 SOFT = {}

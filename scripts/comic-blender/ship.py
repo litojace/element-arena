@@ -145,6 +145,8 @@ def main():
             print(f"{name}: {part} is older than its render: paint it again")
         im = stacked(paths, size)
         if name in getattr(place, "CUT", {}):
+            if abs(im.width / im.height - 4) > 0.03:
+                raise SystemExit(f"{name}: CUT takes its box out of a whole frame, but {layer} is a window's render, {im.width} x {im.height}: leave it out of CUT")
             im = cut(im, *place.CUT[name])
             if layer in getattr(place, "LIT", {}):
                 im = faded_out(im, place.CUT[name])

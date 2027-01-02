@@ -968,6 +968,53 @@
       "shade-soft"
     ]
   },
+  "plaza_square": {
+    "inputs": "629334d966e3e2ad78d7606effb46b909618dc5496c1e9e66d8a2807f9d032b4",
+    "scripts": [
+      "scripts/comic-blender/hearth_skies/cumulus.py",
+      "scripts/comic-blender/heights_sky/moon.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py",
+      "scripts/comic-blender/plaza_square/__init__.py",
+      "scripts/comic-blender/plaza_square/air.py",
+      "scripts/comic-blender/plaza_square/bench.py",
+      "scripts/comic-blender/plaza_square/borrowed.py",
+      "scripts/comic-blender/plaza_square/evening.py",
+      "scripts/comic-blender/plaza_square/evening_clouds.py",
+      "scripts/comic-blender/plaza_square/far.py",
+      "scripts/comic-blender/plaza_square/fountain.py",
+      "scripts/comic-blender/plaza_square/gate.py",
+      "scripts/comic-blender/plaza_square/ground.py",
+      "scripts/comic-blender/plaza_square/hills.py",
+      "scripts/comic-blender/plaza_square/lights.py",
+      "scripts/comic-blender/plaza_square/night.py",
+      "scripts/comic-blender/plaza_square/night_clouds.py",
+      "scripts/comic-blender/plaza_square/night_far.py",
+      "scripts/comic-blender/plaza_square/night_tiers.py",
+      "scripts/comic-blender/plaza_square/pictures.py",
+      "scripts/comic-blender/plaza_square/pond.py",
+      "scripts/comic-blender/plaza_square/rings.py",
+      "scripts/comic-blender/plaza_square/slide.py",
+      "scripts/comic-blender/plaza_square/square.py",
+      "scripts/comic-blender/plaza_square/tiers.py",
+      "scripts/comic-blender/plaza_square/town.py",
+      "scripts/comic-blender/plaza_square/views.py",
+      "scripts/comic-blender/trails_end/clouds.py",
+      "scripts/comic-blender/trails_end/cumulus.py"
+    ],
+    "pictures": [
+      "fountain-bench",
+      "fountain-sky",
+      "fountain-square",
+      "fountain-tiers",
+      "plaza-gate",
+      "plaza-ice-slide",
+      "plaza-night-sky",
+      "plaza-night-square",
+      "plaza-night-tiers",
+      "plaza-pond-near"
+    ]
+  },
   "promenade_close": {
     "inputs": "2b540375e10043b46e7f5d2fee612e9b7de192af83b4305b5e50dcc42ac367c6",
     "scripts": [
