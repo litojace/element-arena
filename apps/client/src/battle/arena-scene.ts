@@ -256,13 +256,11 @@ import {
   castPredictor,
   targetLock,
   optimisticCooldowns,
-  heldAction,
   teamOf,
   isTeams,
   BEARING_RADIUS,
   BEARING_LIFT,
   pvpSpectator,
-  coach,
   battleLoadMarks,
   moundChurn,
   raidAttackKey,
@@ -277,7 +275,6 @@ import {
   prepareBattlePrediction,
   flashSkillButton,
   castDuration,
-  heldAxis,
   pollPad,
   fullHealth,
   nearestEnemy,
@@ -291,6 +288,8 @@ import {
   reportBattleLoad,
   toast,
 } from "./scene-deps";
+import { pressedNow } from "./presses";
+import { gateInput, lessonAim, lessonMove } from "../training/input-gate";
 
 /*
  * The battle scene (docs/code-health-plan.md, step C3): ArenaScene, the
@@ -751,6 +750,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const pad = pollPad();
     this.keepTargetLock();
     if (!this.canControl()) this.clearActions();
+    const pressed = pressedNow(this.actions, pad);
+    // The training match's time stands still: only its awaited press goes.
+    if (!gateInput(pressed)) return this.clearActions();
     prepareBattlePrediction();
     const aim = this.aimView
       ? screenToWorld(
@@ -795,8 +797,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       setExArmedUntil(0);
     } else if (skill >= 0 && skill < ULT_SLOT && practiceExOn()) ex = true;
     if (exArmedUntil && performance.now() >= exArmedUntil) setExArmedUntil(0);
-    const keyX = heldAxis("left", "right"),
-      keyY = heldAxis("up", "down");
     // Aim: touch and an idle right stick follow the nearest opponent;
     // the right stick aims by direction and tilt; otherwise the mouse.
     let aimAt = { x: aim.x, y: aim.y };
@@ -826,26 +826,20 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (stormAim) aimAt = stormAim;
     const prismAim = state ? prismatailAim(state, local) : undefined;
     if (prismAim) aimAt = prismAim;
-    aimAt = (state && eyeToEye(state)) ?? aimAt;
+    aimAt = (state && eyeToEye(state)) ?? lessonAim(pressed) ?? aimAt;
     aimAt = {
       x: Ph.Math.Clamp(aimAt.x, 0, RULES.width),
       y: Ph.Math.Clamp(aimAt.y, 0, RULES.height),
     };
     this.aimPoint = aimAt;
+    const move = lessonMove(pressed);
     const input: Input = {
       seq: nextSeq(),
-      dx: active ? (touch.enabled ? touch.dx : keyX || (pad?.dx ?? 0)) : 0,
-      dy: active ? (touch.enabled ? touch.dy : keyY || (pad?.dy ?? 0)) : 0,
+      dx: active ? move.dx : 0,
+      dy: active ? move.dy : 0,
       aimX: aimAt.x,
       aimY: aimAt.y,
-      basic:
-        combatActive &&
-        (prismAim
-          ? prismAim.basic
-          : (touch.enabled
-              ? touch.basic
-              : heldAction("basic") || !!pad?.held.has("basic")) ||
-            this.actions.basic),
+      basic: combatActive && (prismAim ? prismAim.basic : pressed.basic),
       skill,
       ...(ex ? { ex: true } : {}),
       dash: combatActive && this.actions.dash,
@@ -857,7 +851,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (combatActive)
       turnMirrorTaps.send(input.seq, (tap) => socket.emit("turn-mirror", tap));
     netMeter.input(input, emittedAt);
-    if (combatActive && coach.running) coach.note(input);
     // Show your own cast now (before this step's movement changes the
     // fighter), at the time this input is predicted to run.
     const struck = input.skill === ULT_SLOT || input.basic;
