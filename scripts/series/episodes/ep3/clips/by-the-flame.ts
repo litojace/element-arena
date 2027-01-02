@@ -19,6 +19,7 @@ import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
 import { byFlame, flameLow } from "./flickers";
 import { lineIn, saying } from "./lines";
+import { turnsRound } from "./turns-round";
 
 /** How high it burns on Pyranda's tail: it goes down as it leans. */
 const flameHigh = (t: number) => 1 - 0.3 * flameLow(t);
@@ -60,6 +61,9 @@ const SLID_UNTIL = 0.55,
   GATHERS = [0.56, 0.8] as const;
 /** They wait for what comes after it, and look up where it came from. */
 const TO_THE_PIPE = [THICK_DROP.lands + 0.06, THICK_DROP.lands + 0.22] as const;
+/** Pyranda has to turn to it, and only then can its head go back. */
+const PYRANDA_TURNS = THICK_DROP.lands + 0.13,
+  ITS_HEAD_BACK = [PYRANDA_TURNS + 0.04, PYRANDA_TURNS + 0.22] as const;
 const LOOKS_UP: Partial<Record<Actor["id"], number>> = {
   coilemur: 0.38,
   voltkit: 0.5,
@@ -90,7 +94,8 @@ const ONE_THICK_DROP: Clip = {
       up = DROPS_AT.up * (1 - fallen ** 2),
       looksUp = ease(t, ...TO_THE_PIPE),
       afraid = bump(t, THICK_DROP.lands - 0.04, THICK_DROP.lands + 0.4),
-      burns = 1 - 0.5 * afraid;
+      burns = 1 - 0.5 * afraid,
+      turn = turnsRound(t, PYRANDA_TURNS, -1);
     const looks = (id: keyof typeof LOOKS_UP, pace: number) => {
       const at = LOOKS_UP[id]!;
       return {
@@ -122,12 +127,17 @@ const ONE_THICK_DROP: Clip = {
           ...looks("pyranda", 4),
           glows: burns,
           tail: { ...TAILS.low, fire: flameHigh(t) * burns },
-          ...(looksUp > 0
+          ...(turn.turned
             ? {
                 ...{ facing: "left" as const, legs: undefined },
-                ...{ without: HEAD_PARTS, before: [headBack(30, looksUp)] },
+                without: HEAD_PARTS,
+                before: [headBack(30, ease(t, ...ITS_HEAD_BACK))],
               }
-            : {}),
+            : { before: turn.before }),
+          act(s) {
+            looks("pyranda", 4).act(s);
+            turn.act(s);
+          },
         },
       }),
       things: [
