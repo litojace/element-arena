@@ -95,11 +95,6 @@ const lines: Lines<typeof players> = {
   "players.photo.making": "正在处理你的照片…",
   "players.photo.on": "照片已换上，大家马上就能看到。",
 
-  "players.titles.title": "称号",
-  "players.titles.note": "点一下就戴上 · 立即保存",
-  "players.titles.none": "不戴称号",
-  "players.titles.empty":
-    "段位、团本、成就和活动都能拿称号，拿到就会出现在这里。",
   "players.titles.on": "称号已戴上，大家马上就能看到。",
   "players.titles.off": "称号已摘下。",
 

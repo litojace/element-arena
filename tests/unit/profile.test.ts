@@ -17,8 +17,8 @@ import { cardSummary } from "../../apps/client/src/screens/profile-card";
 
 // The player card and profile (UI remodel step 7). The old title picker's
 // checks (tests/unit/title-picker.test.ts) moved here: one equipped title,
-// "No title", each title's colour (bad colours never reach the style),
-// escaping, and where titles come from when there are none.
+// each title's colour (bad colours never reach the style) and escaping. The
+// Titles page's list and goals: titles-model.test.ts.
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
 const titles = [
   {
@@ -201,18 +201,18 @@ describe("the card", () => {
 });
 
 describe("titles", () => {
-  it("are chips with No title first and only the worn one pressed", () => {
-    const page = every();
-    expect(page).toContain('data-profile-title=""');
-    for (const t of titles)
-      expect(page).toContain(`data-profile-title="${t.id}"`);
-    expect(page.match(/pf-title-chip is-on/g)).toHaveLength(1);
+  it("mark the one worn, and only it", () => {
+    const page = html(data(), { ...profileView(), tab: "titles" });
+    expect(page.match(/class="tl-worn"/g)).toHaveLength(1);
     expect(page).toMatch(
-      new RegExp(`aria-pressed="true" data-profile-title="${id(2)}"`),
+      /data-title-pick="Mountain Conqueror" data-owned="true" aria-pressed="true"/,
     );
-    expect(every(data({ title: null }))).toMatch(
-      /aria-pressed="true" data-profile-title=""/,
-    );
+    // Worn: a way to take it off, and nothing to press in gold.
+    expect(page).toContain('data-profile-title=""');
+    expect(page).not.toContain("is-primary");
+    expect(
+      html(data({ title: null }), { ...profileView(), tab: "titles" }),
+    ).not.toContain("tl-worn");
   });
   it("wear their colour; a bad colour never reaches the style", () => {
     const page = every();
@@ -223,14 +223,6 @@ describe("titles", () => {
     const page = every();
     expect(page).not.toContain("<b>Sneaky</b>");
     expect(page).toContain("&lt;b&gt;Sneaky&lt;/b&gt;");
-  });
-  it("say where titles come from when there are none", () => {
-    expect(every(data({ titles: [], title: null }))).toContain(
-      "Titles from ranks",
-    );
-  });
-  it("never wait for one another", () => {
-    expect(every()).not.toMatch(/data-profile-title="[^"]*"[^>]* disabled/);
   });
 });
 
@@ -280,7 +272,7 @@ describe("the rest of the profile", () => {
     const trophies = html(phone, { ...profileView(), tab: "trophies" });
     expect(trophies.match(/data-profile-boss=/g)).toHaveLength(7);
     expect(html(phone, { ...profileView(), tab: "titles" })).toContain(
-      "pf-title-chip",
+      "tl-row",
     );
     // The avatar library, on one page; nobody met in the story, no Comic.
     const avatars = html(phone, { ...profileView(), tab: "avatar" });

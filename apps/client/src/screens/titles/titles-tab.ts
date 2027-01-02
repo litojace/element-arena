@@ -109,6 +109,16 @@ function row(x: PageTitle, picked: PageTitle | undefined, d: TitlesData) {
   const note = signs(x) + count(x);
   return `<button type="button" class="tl-row" data-title-pick="${esc(x.name)}" data-owned="${x.owned}" aria-pressed="${x === picked}" style="${tierVar(x)}"><span class="tl-what"><span class="tl-name">${worn(x)}</span>${note ? `<span class="tl-note">${note}</span>` : ""}</span>${x.id ? itemMark(d, titleItem(x.id)) : ""}${x.worn ? `<span class="tl-worn">${menuIcon("check")}<span class="sr-only">${t("titles.worn")}</span></span>` : ""}${count(x) ? `<i class="tl-edge" style="width:${filled(x)}"></i>` : ""}</button>`;
 }
+/** The rows, in blocks the list draws one by one (titles-window.ts). */
+const BLOCK = 3;
+function blocks(rows: readonly string[]) {
+  let html = "";
+  for (let i = 0; i < rows.length; i += BLOCK) {
+    const some = rows.slice(i, i + BLOCK);
+    html += `<div class="tl-block" style="--rows:${some.length}">${some.join("")}</div>`;
+  }
+  return html;
+}
 /** A tier's heading, with how many of it you have. */
 function heading(g: TitleGroup, kind: TitleKind) {
   if (!g.head) return "";
@@ -174,7 +184,7 @@ export function titlesTab(d: TitlesData, view: TitlesView) {
   const list = groups
     .map(
       (g) =>
-        heading(g, view.kind) + g.titles.map((x) => row(x, picked, d)).join(""),
+        heading(g, view.kind) + blocks(g.titles.map((x) => row(x, picked, d))),
     )
     .join("");
   const first = isStart(all, view.kind)

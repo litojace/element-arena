@@ -21,6 +21,7 @@ import type { CharacterId } from "../../../../packages/shared/src/index";
 import { t } from "../i18n";
 import { showRoad } from "./mastery/mastery-tab";
 import { titlesController } from "./titles/titles-control";
+import { titlesWindow } from "./titles/titles-window";
 import { DELETE_WORD, saysDelete } from "./delete-account-form";
 import { untoldPurchases } from "../net/api-problem";
 import "./profile.css";
@@ -121,6 +122,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     const next = parse(profileMarkup(view, data()));
     patch(root(), template, next);
     template = next;
+    titlesList.rendered(view.titles.kind);
   }
   const focusOn = (selector: string) =>
     root().querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
@@ -176,6 +178,9 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     view.photoBusy = false;
     render();
   }
+  const titlesList = titlesWindow(() =>
+    closed ? null : root().querySelector<HTMLElement>("[data-titles-list]"),
+  );
   const titles = titlesController({
     view: view.titles,
     root,
@@ -440,6 +445,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       hooks.onClose?.(byPlayer);
     },
   });
+  titlesList.rendered(view.titles.kind);
   root().addEventListener("click", onClick);
   root().addEventListener("submit", onSubmit);
   root().addEventListener("keydown", onKey);

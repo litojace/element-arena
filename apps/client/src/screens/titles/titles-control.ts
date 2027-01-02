@@ -27,7 +27,6 @@ export function titlesController(hooks: TitlesHooks) {
     view.kind = kind;
     quiet();
     hooks.render();
-    q("[data-titles-list]")?.scrollTo({ top: 0 });
   }
   function pick(name: string) {
     view.picked = name;

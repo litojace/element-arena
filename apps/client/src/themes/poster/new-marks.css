@@ -58,19 +58,6 @@
     letter-spacing: 0.02em;
   }
 }
-/* A title's chip is one line of words: it ends in the same corner, with
-   room of its own that stays when it goes, so no chip moves. */
-:root[data-ui="poster"] .pf-title-chip > .item-new {
-  flex: none;
-  align-self: flex-start;
-  margin: 0 -14px 0 8px;
-}
-@media (max-height: 500px) {
-  :root[data-ui="poster"] .pf-title-chip > .item-new {
-    margin-right: -10px;
-  }
-}
-
 /* The way there: clear of the picture and the words. A slot and a pet's
    card have a free corner. */
 :root[data-ui="poster"] .fit-room :is(.fit-slot, .fit-fighter, .pet-card) {

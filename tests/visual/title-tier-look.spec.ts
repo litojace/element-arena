@@ -71,9 +71,9 @@ for (const title of TITLES) {
     const card = await tag(page, ".pf-card-title .title-tag");
     expect(card).toMatchObject({ tier, stars, plate: false, title: title[0] });
     expect(card.moving).toBe(tier !== "common" && tier !== "rare");
-    // The title picker: every owned title in its own tier, none moving.
+    // The Titles tab: every owned title in its own tier, none moving.
     await page.locator('[data-ui-profile-tab="titles"]').click();
-    const chips = page.locator(".pf-title-chip .title-tag");
+    const chips = page.locator(".tl-row .title-tag");
     await expect(chips).toHaveCount(TITLES.length);
     const picker = await chips.evaluateAll((els) =>
       els.map((el) => ({
@@ -82,7 +82,7 @@ for (const title of TITLES) {
         moving: [...el.querySelectorAll(":scope > span, :scope > i")].some(
           (n) => getComputedStyle(n).animationName !== "none",
         ),
-        // The chip shows the whole title: nothing cut to "…".
+        // The row shows the whole title: nothing cut to "…".
         cut: el.scrollWidth > el.clientWidth + 1,
       })),
     );
@@ -145,7 +145,7 @@ test("an admin-made title wears the tier its administrator chose", async ({
     title: "Friend of the Owner",
   });
   await page.locator('[data-ui-profile-tab="titles"]').click();
-  const chips = page.locator(".pf-title-chip .title-tag");
+  const chips = page.locator(".tl-row .title-tag");
   await expect(chips).toHaveCount(2);
   expect(
     await chips.evaluateAll((els) =>

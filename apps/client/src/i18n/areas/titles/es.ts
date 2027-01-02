@@ -3,7 +3,7 @@ import type { Lines } from "../../define";
 import type { titles } from "./en";
 
 const lines: Lines<typeof titles> = {
-  "titles.kind.mine": "Míos",
+  "titles.kind.mine": "Ya ganados",
   "titles.kind.near": "Casi listos",
   "titles.kind.all": "Todos",
   "titles.kind.own": "Diseño propio",
