@@ -64,8 +64,6 @@ const CLEAR: Record<string, string> = {
 };
 /** Really over it, and still to be mended. Add none. */
 const TO_MEND: Record<string, string> = {
-  // On the longest phones.
-  "cindrake over the candles, ch6.landing more-string": "its tail",
   "cindrake over the nest, c8.reveal everybody": "the tip of its tail",
 };
 
