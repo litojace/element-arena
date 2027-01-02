@@ -11,7 +11,7 @@ import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, setInsets } from "./ui-measure";
 
-// The front door's language field (language-field.ts, docs/localization.md
+// The front door's language field (language/field.ts, docs/localization.md
 // "Rollout"): on the sign-in form and the title screen, filled in from the
 // phone, one tap from the six languages; a pick comes back to the same
 // screen with what was typed, never a password.
@@ -88,6 +88,12 @@ const fieldProblems = (page: Page, inset: typeof NO_INSETS) =>
     const field = document.querySelector<HTMLElement>("#gate-language")!;
     const f = field.getBoundingClientRect();
     if (f.height < 44 || f.width < 44) out.push(`small ${f.width}x${f.height}`);
+    // The sign hangs clear of the screen's edge, on a spar that reaches it.
+    if (Math.min(f.left, innerWidth - f.right) < 8) out.push("at the edge");
+    const spar = getComputedStyle(field, "::after");
+    const left = f.left + parseFloat(spar.left);
+    const right = f.right - parseFloat(spar.right);
+    if (left > 0.5 && right < innerWidth - 0.5) out.push("spar in the air");
     if (
       f.left < inset.left ||
       f.top < inset.top ||

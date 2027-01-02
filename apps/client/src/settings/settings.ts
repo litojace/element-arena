@@ -28,7 +28,7 @@ import {
   lowGraphics,
   setGraphicsSetting,
 } from "../graphics-quality";
-import { changeLanguage } from "../language-change";
+import { changeLanguage } from "../language/change";
 import { locale, type Locale, LOCALES, t } from "../i18n";
 import { plaza, plazaLow, syncHub } from "../lobby/hub";
 import { iconLabel, type IconName, menuIcon } from "../menu-icons";
@@ -362,7 +362,7 @@ export function showLanguages(from: "settings" | "front-door" = "settings") {
       `<li><button type="button" class="secondary btn-secondary lang-choice" data-locale="${l.id}" lang="${l.id}" aria-pressed="${l.id === locale()}">${l.name}</button></li>`,
   ).join("");
   dialog(
-    `<div class="language-screen" data-dialog-size="s">${from === "settings" ? `<button type="button" class="quiet" id="language-back">${iconLabel("back", t("settings.title"))}</button>` : ""}<h2>${t("settings.language")}</h2><ul class="lang-list">${list}</ul></div>`,
+    `<div class="language-screen" data-dialog-size="s"${from === "front-door" ? ' data-dialog-look="sign"' : ""}>${from === "settings" ? `<button type="button" class="quiet" id="language-back">${iconLabel("back", t("settings.title"))}</button>` : ""}<h2>${t("settings.language")}</h2><ul class="lang-list">${list}</ul></div>`,
   );
   const back = () =>
     from === "settings" ? showSettings() : $("close-dialog").click();

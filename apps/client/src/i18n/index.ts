@@ -17,7 +17,7 @@
  *
  * Every player gets the picker (owner, 4 Dec 2026): Settings → Display →
  * Language, and the field on the title and sign-in screens
- * (language-field.ts), before signing in.
+ * (language/field.ts), before signing in.
  * The first visit follows the device's own language; `?lang=vi` (or es,
  * zh-Hans, ja, ko, en) picks one and keeps it (docs/localization.md,
  * "Rollout").
@@ -155,7 +155,7 @@ export const locale = () => current;
 /**
  * Switch language, once its lines have loaded: now and for the next visits.
  * False, and nothing changed or kept, when they can't load (offline). The
- * game then loads again (language-change.ts), so every screen shows it;
+ * game then loads again (language/change.ts), so every screen shows it;
  * `ea-locale-change` tells anything that wants to know sooner.
  */
 export async function setLocale(value: Locale): Promise<boolean> {

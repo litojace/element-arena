@@ -153,7 +153,7 @@ import { pricesNow } from "../screens/price-list";
 import { showTermsGate } from "../screens/terms-gate";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
 import { fillAuthForm, takeAuthForm } from "../auth/form-kept";
-import { LANGUAGE_FIELD_ID } from "../language-field";
+import { LANGUAGE_FIELD_ID } from "../language/field";
 import { startStartupCurtain } from "../startup-curtain";
 import {
   BUILD_ID,

@@ -1,5 +1,5 @@
-import { keepAuthForm } from "./auth/form-kept";
-import { setLocale, type Locale } from "./i18n";
+import { keepAuthForm } from "../auth/form-kept";
+import { setLocale, type Locale } from "../i18n";
 
 /** The address without `?lang=`, which would win over the player's pick. */
 export function withoutLang(href: string): string {

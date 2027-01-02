@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withoutLang } from "../../apps/client/src/language-change";
+import { withoutLang } from "../../apps/client/src/language/change";
 
 describe("changing language", () => {
   it("takes only ?lang= off the address, so the pick wins", () => {

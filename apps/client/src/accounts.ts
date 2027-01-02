@@ -118,7 +118,7 @@ import {
   blockedListSchema,
   type BlockedPlayer,
 } from "../../../packages/shared/src/accounts";
-import { LANGUAGE_FIELD_ID } from "./language-field";
+import { LANGUAGE_FIELD_ID } from "./language/field";
 import { askConfirm } from "./ui/hub-panel";
 import { guestWarning } from "./guest-warning";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -1689,7 +1689,7 @@ export class AccountUI {
       // onboarding.css: Voltkit stays clear of the heading above it).
       host.parentElement?.setAttribute("data-auth-mode", mode);
       // A reset link's form can't come back after the reload a language
-      // change makes (language-change.ts): no field beside it.
+      // change makes (language/change.ts): no field beside it.
       const language = document.getElementById(LANGUAGE_FIELD_ID);
       if (language) language.hidden = mode === "reset";
     } else this.hooks.openDialog(html);

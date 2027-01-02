@@ -1,5 +1,5 @@
-import { menuIcon } from "./menu-icons";
-import { locale, LOCALES, t } from "./i18n";
+import { menuIcon } from "../menu-icons";
+import { locale, LOCALES, t } from "../i18n";
 
 /** The field's button, for who wires and measures it. */
 export const LANGUAGE_FIELD_ID = "gate-language";

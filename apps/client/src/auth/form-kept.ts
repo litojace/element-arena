@@ -1,6 +1,6 @@
 /**
  * What the sign-in screen held, over the one reload a language change makes
- * (language-change.ts): which form, and the name, email and nickname typed
+ * (language/change.ts): which form, and the name, email and nickname typed
  * in it. Kept in this tab only, and taken out as soon as it is read.
  * Passwords are never kept: they would have to be written to storage.
  */

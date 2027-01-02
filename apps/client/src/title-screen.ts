@@ -18,7 +18,7 @@
 import { buildId } from "./build-id";
 import { menuIcon } from "./menu-icons";
 import { wordmark } from "./wordmark";
-import { languageField } from "./language-field";
+import { languageField } from "./language/field";
 import { welcomeTools } from "./welcome-tools";
 import { welcomeDeck } from "./welcome-deck/deck";
 import { t, type MessageKey } from "./i18n";

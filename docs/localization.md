@@ -58,13 +58,21 @@ phone, so whoever is happy with it presses nothing and sees no extra screen.
   Vietnamese, `zh-CN` → Simplified, Traditional Chinese → the next language
   on the phone's list, else English). That isn't kept, so a phone whose
   language changes is followed again.
-- **The language field** (`language-field.ts`) is always in sight under MENU
+- **The language field** (`language/field.ts`) is always in sight under MENU
   on the title and sign-in screens: a globe, the name of the language in use
   in its own words, an arrow. It is found without reading the language on
   screen, which is how a player whose phone speaks a language the game
   doesn't have (they get English) learns there are others. It opens the
   same list as **Settings → Display → Language** (`showLanguages`), so MENU
   itself has no Language any more.
+- **It is a wooden sign on two ropes** (owner, 1 Jan 2027, of four looks,
+  after a black box: "ô ngôn ngữ có box đen thì nhìn ko đẹp mắt lắm"), and
+  the list it opens is a board of the same wood
+  (`themes/poster/language-sign.css`; the wood is drawn by
+  `node scripts/language-picker/draw-sign.mjs`). The ropes go round a spar
+  that comes in from the screen's edge: the balloon behind it leaves the
+  screen before the right rope could reach it, and upright there is none to
+  reach. Settings' own list keeps Poster's panel.
 - A pick is kept on the device (`ea-locale`) and loads the game again in it
   ("Changing language", below).
 - `?lang=vi` (or `es`, `zh-Hans`, `ja`, `ko`, `en`) in the address picks one
@@ -101,7 +109,7 @@ six languages in the same change, as the rules below say.
   word order differs. One line with params: `"Skill {n} · {seconds}s cooldown"`.
 - **Names stay names**: fighters, bosses, Element Arena, Instagram's handle,
   app icon names. Game words follow the glossary below.
-- **Changing language** (`language-change.ts`; only in the hub and at the
+- **Changing language** (`language/change.ts`; only in the hub and at the
   front door, never in a match) fetches the language first, then keeps the
   choice and loads the game again, so every screen, the Lobby behind
   Settings included, comes back in the new language. Words can't change in
