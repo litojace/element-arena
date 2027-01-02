@@ -18,6 +18,7 @@ import {
 } from "./aura-kit";
 import { bead, corners } from "./round";
 import { still, stillThing } from "./still-part";
+import { lightOn } from "./wall-light";
 
 /**
  * Rooftop (Epic, the Spire's 40th floor): you stand on the flagstones on top
@@ -61,9 +62,6 @@ const MERLON_LIST = Array.from({ length: MERLONS }, (_, i) => merlonAt(i)).sort(
 const NEST = merlonAt(MERLONS - 2),
   STAFF = merlonAt(2);
 
-/** How much a wall that faces outward at `a` is in the light, 0 to 1. */
-const lightOn = (a: number) =>
-  0.5 + 0.5 * (-0.62 * Math.cos(a) + 0.42 * Math.sin(a) + 0.2);
 const stone = (a: number, out: boolean) =>
   lerpColor(STONE.shade, STONE.base, lightOn(out ? a : a + Math.PI));
 
