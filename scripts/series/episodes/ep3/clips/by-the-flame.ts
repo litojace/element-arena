@@ -20,16 +20,18 @@ import {
 } from "../shots/by-the-flame";
 import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
-import { byFlame } from "./flickers";
+import { byFlame, flameLow } from "./flickers";
 import { lineIn, saying } from "./lines";
 
+/** How high it burns on Pyranda's tail: it goes down as it leans. */
+const flameHigh = (t: number) => 1 - 0.3 * flameLow(t);
 /** From a bead, which is all that shot 36 left, back to a flame. */
-const BEAD = 0.25;
+const BEAD = 0.2;
 const FLAME_COMES_BACK: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 37),
-  seconds: 1.8,
+  seconds: 1.9,
   moves(t, { who, lights }) {
-    const grows = ease(t, 0.12, 1.15),
+    const grows = ease(t, 0, 0.8),
       flame = mix(BEAD, 1, grows);
     return {
       state: { night: { ...DARK, flame: DARK.flame * flame } },
@@ -47,7 +49,7 @@ const FLAME_COMES_BACK: Clip = {
         },
         pyranda: {
           glows: flame,
-          tail: swaying(TAILS.pleased, t, 5),
+          tail: { ...swaying(TAILS.pleased, t, 5), fire: flameHigh(t) * flame },
           act: (s) => alive(s, t, 4, 0.8),
         },
       }),
@@ -76,7 +78,7 @@ const headBack = (
 ) => raisedHead(far * looksUp, bowed - rises * looksUp);
 const ONE_THICK_DROP: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 39),
-  seconds: 1.8,
+  seconds: 1.7,
   faces: {
     voltkit: [{ from: 0, mood: "worried" }],
     coilemur: [{ from: 0, mood: "normal" }],
@@ -89,7 +91,9 @@ const ONE_THICK_DROP: Clip = {
         Math.max(0, t - THICK_DROP.falls) /
         (THICK_DROP.lands - THICK_DROP.falls),
       up = DROPS_AT.up * (1 - fallen ** 2),
-      looksUp = ease(t, ...TO_THE_PIPE);
+      looksUp = ease(t, ...TO_THE_PIPE),
+      afraid = bump(t, THICK_DROP.lands - 0.04, THICK_DROP.lands + 0.4),
+      burns = 1 - 0.5 * afraid;
     const looks = (id: keyof typeof LOOKS_UP, pace: number) => {
       const at = LOOKS_UP[id]!;
       return {
@@ -103,7 +107,7 @@ const ONE_THICK_DROP: Clip = {
       } satisfies Partial<Actor>;
     };
     return {
-      lights: byFlame(lights, t),
+      lights: byFlame(lights, t, burns),
       who: changed(who, {
         mossloth: { act: (s) => alive(s, t, 1.1, 0.9) },
         voltkit: {
@@ -119,6 +123,8 @@ const ONE_THICK_DROP: Clip = {
         },
         pyranda: {
           ...looks("pyranda", 4),
+          glows: burns,
+          tail: { ...TAILS.low, fire: flameHigh(t) * burns },
           ...(looksUp > 0
             ? {
                 ...{ facing: "left" as const, legs: undefined },
@@ -144,10 +150,10 @@ const ONE_THICK_DROP: Clip = {
 const GONNA_LEAVE = lineIn(40, "ep3-17-coilemur");
 const EVERYBODY_DOES: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 40),
-  seconds: 4,
+  seconds: 3.8,
   moves(t, { who, lights }) {
     // Its chin sinks on to the lid with it, a little more at "everybody does".
-    const sinks = 0.6 * ease(t, 0.7, 1.6) + 0.4 * ease(t, 2.5, 3.1);
+    const sinks = 0.6 * ease(t, 0.45, 1.35) + 0.4 * ease(t, 2.25, 2.85);
     return {
       lights: byFlame(lights, t),
       who: changed(who, {
@@ -156,7 +162,15 @@ const EVERYBODY_DOES: Clip = {
           act(s) {
             alive(s, t, 1.8, 0.5);
             s.p.head.y += 1.6 * sinks;
-            s.shut(blinks(t, [1.95, 3.55], 0.3));
+            s.shut(blinks(t, [1.7, 3.3], 0.3));
+          },
+        },
+        pyranda: {
+          // (It leans toward Coilemur, low and steady.)
+          tail: { ...TAILS.pleased, fire: 0.8 * flameHigh(t) },
+          act(s) {
+            alive(s, t, 4, 0.7);
+            s.shut(blinks(t, [1.1]));
           },
         },
       }),

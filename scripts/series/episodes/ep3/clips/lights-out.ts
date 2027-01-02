@@ -27,7 +27,7 @@ const nightAt = (t: number): Night => {
 const BEAD = 0.45;
 const ROW_BY_ROW: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 35),
-  seconds: 2.9,
+  seconds: 2.3,
   moves(t) {
     const dims = ease(t, GOES_OUT.open, 1.5);
     return {
@@ -45,7 +45,7 @@ const OOPS = lineIn(36, "ep3-16-voltkit"),
   LOOKS_AT_IT = [0.12, 0.42] as const;
 const OOPS_IN_THE_DARK: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 36),
-  seconds: 2,
+  seconds: 1.9,
   moves(t, { who: [coilemur, puffball], lights = [], box }, { hat }) {
     const slips = ease(t, ...HAT_SLIPS),
       // After the word nothing moves but the hat.

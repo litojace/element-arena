@@ -9,7 +9,7 @@ import { tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { tailHolding, type CoilTail } from "../props/coil-tail";
 import { foldedQuilt, QUILT_TALL } from "../props/folded-quilt";
-import { hatOn } from "../props/hat-on";
+import { hatOn, SLIPPED } from "../props/hat-on";
 import { HEAD_PARTS, raisedHead } from "../props/raised-head";
 import type { RoofThings } from "../props/roof-things";
 import { upright } from "../roof/placed-art";
@@ -87,7 +87,7 @@ const mossloth = (look: Look): Actor => ({
   ...look,
 });
 const voltkit = (hat: RoofThings["hat"], look: Look): Actor => ({
-  ...{ id: "voltkit", facing: "down", before: [hatOn(hat)] },
+  ...{ id: "voltkit", facing: "down", before: [hatOn(hat, SLIPPED)] },
   ...look,
 });
 /** So many cm higher than it sits: up on its knees, to lean on the lid. */

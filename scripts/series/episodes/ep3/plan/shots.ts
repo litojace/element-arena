@@ -444,7 +444,7 @@ export const SHOTS: readonly Shot[] = [
       light: "going-dark",
       sound:
         "No music. The neon hum slides down and dies; one clack a row, each farther and lower; then a whole second of rain alone, nearer than before",
-      quiet: 2.9,
+      quiet: 2.3,
     },
     {
       ...{ from: "close", at: 7, wide: 1.8 },
@@ -455,7 +455,7 @@ export const SHOTS: readonly Shot[] = [
       light: "going-dark",
       sound: "Rain alone",
       lines: ["ep3-16-voltkit"],
-      quiet: 0.8,
+      quiet: 0.7,
     },
   ]),
   ...inPart("Five shadows", "flame", [
@@ -468,7 +468,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The small flame",
       sound: "Rain, closer; one low note; the ink tune's first bow, half heard",
       pose: "huddle",
-      quiet: 1.8,
+      quiet: 1.9,
     },
     {
       ...{ key: "five-shadows", from: "facing", at: 5.75, wide: 4.9 },
@@ -479,7 +479,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The still one",
       sound:
         "The low note goes on; the ink tune's second bow; the rain a little thinner; NO accent on the fifth shadow",
-      quiet: 1.8,
+      quiet: 2.3,
     },
     {
       ...{ key: "drop", from: "facing", at: 6.1, wide: 3.4 },
@@ -491,7 +491,7 @@ export const SHOTS: readonly Shot[] = [
       sound:
         "The slither, much too slow, right to left; it stops, and the low note and the ink tune stop with it; 0.4 s of nothing; one thick drop",
       pose: "huddle",
-      quiet: 1.8,
+      quiet: 1.7,
     },
     {
       ...{ from: "close", at: 6.5, wide: 1.7 },
@@ -501,7 +501,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Coilemur's lowered eyes",
       sound: "Bare rain, no music",
       lines: ["ep3-17-coilemur"],
-      quiet: 0.4,
+      quiet: 0.2,
     },
     {
       ...{ from: "close", at: 6, wide: 2.2 },

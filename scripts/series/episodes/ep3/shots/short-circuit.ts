@@ -139,7 +139,7 @@ function catFromThere(y: number) {
 }
 /** From its tail, up into the cat. */
 export const BOLT_ENDS = [
-  { x: 7.53, y: -0.9, up: 0.4 },
+  { x: 7.6, y: -0.9, up: 0.2 },
   catFromThere(-0.9),
 ] as const;
 /** On the wet floor at the right edge: Voltkit's blue, and the warm shimmer of

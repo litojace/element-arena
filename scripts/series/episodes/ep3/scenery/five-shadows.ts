@@ -13,7 +13,7 @@ import type { Scenery } from "./scenery";
 const SHADOW = "#1c0f22";
 export const FIVE_SHADOWS: Scenery = {
   key: "five-shadows",
-  seconds: 1.8,
+  seconds: 2.3,
   async opens() {
     takeOffVoltkitsHat();
     const shadows = await paintShadows(SHADOW),

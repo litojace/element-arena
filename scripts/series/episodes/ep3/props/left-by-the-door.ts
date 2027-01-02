@@ -2,7 +2,7 @@
  *  there from shot 33 until the lights are out. */
 import type { Thing } from "../roof/placed-art";
 import { hotCoals, type Coal } from "./hot-coals";
-import { towelLetGo } from "./towel-let-go";
+import { towelHeap } from "./towel-heap";
 
 /** Under Coilemur's feet and before them. */
 export const COALS: readonly Coal[] = [
@@ -13,12 +13,9 @@ export const COALS: readonly Coal[] = [
   { x: 7.8, y: 0.2, up: 0, size: 7 },
   { x: 6.88, y: 0.18, up: 0, size: 7 },
 ];
-/** Where the towel comes down, and how it is turned there. */
-export const TOWEL_LIES = {
-  at: { x: 6.12, y: -0.12, up: 0 },
-  turn: 6,
-} as const;
+/** Where the towel comes down. */
+export const TOWEL_LIES = { x: 6.2, y: -0.12, up: 0 } as const;
 export const leftByTheDoor = (): Thing[] => [
   hotCoals(COALS, { out: true }),
-  towelLetGo(TOWEL_LIES.at, TOWEL_LIES.turn, 1),
+  towelHeap(TOWEL_LIES),
 ];

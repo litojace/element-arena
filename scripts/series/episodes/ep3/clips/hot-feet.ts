@@ -161,11 +161,13 @@ function away(t: number): Actor {
   };
 }
 /** From its feet to the towel's lower edge. */
-const OVER_IT = 0.37;
+const OVER_IT = 0.37,
+  /** In degrees, clockwise. */
+  FALLS_TURNED = 6;
 /** Its head turns out from under the towel, which stays there for a moment, and
  *  falls. */
 function dropsTowel(t: number) {
-  const { at, turn } = TOWEL_LIES,
+  const at = TOWEL_LIES,
     { right, up } = shakenAt(PUSHES),
     falls = Math.max(0, t - POPS + 0.04);
   return towelLetGo(
@@ -174,8 +176,7 @@ function dropsTowel(t: number) {
       y: HOT.voltkit.y,
       up: Math.max(0, HOT.voltkit.up + up + OVER_IT - 4.9 * falls ** 2),
     },
-    turn + 14 * swings(t, PUSHES, 9, 3),
-    0,
+    FALLS_TURNED + 14 * swings(t, PUSHES, 9, 3),
   );
 }
 

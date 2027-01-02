@@ -132,9 +132,14 @@ function alongTheTail(owner: Actor["at"], paw: Actor["at"], t: number) {
     const at = from + i * step,
       strong =
         ease(t, at, at + step) * (1 - ease(t, at + lasts, at + 2 * lasts));
-    return strong > 0.02 ? [lanceArc(spots[i], to, 0.02, strong)] : [];
+    return strong > 0.02
+      ? [lanceArc(spots[i], to, 0, strong, THIN, CLOSE)]
+      : [];
   });
 }
+/** Thin and close to the tail: it runs along it. */
+const THIN = { near: 0.5, far: 0.5 } as const,
+  CLOSE = 0.16;
 /** Voltkit's paw that is held out, from its feet. */
 const PAW = { right: 0.3, up: 0.34 } as const;
 /** The bolt grows and fades; the white light swells over it, once. */

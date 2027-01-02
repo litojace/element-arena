@@ -22,8 +22,13 @@ const STROKES = [
 ] as const;
 type Spot = readonly [number, number];
 
-/** How thick it is at its near end, and at the sign far back over the city. */
-const THICK = { near: 1.5, far: 0.4 } as const;
+/** How thick it is at one end and the other. */
+interface Thick {
+  near: number;
+  far: number;
+}
+/** (At the sign, far back over the city, less.) */
+const TO_THE_SIGN: Thick = { near: 1.5, far: 0.4 };
 /** One outline round a line that is so wide at each of its spots. */
 function ribbon(spots: readonly Spot[], wideAt: (k: number) => number): Path2D {
   const last = spots.length - 1,
@@ -41,12 +46,15 @@ function ribbon(spots: readonly Spot[], wideAt: (k: number) => number): Path2D {
   return path;
 }
 /** Both ends in one plane; `high`: how far it bows up over the line between;
- *  `strong`: 0 gone to 1 all of it, as it comes and fades. */
+ *  `strong`: 0 gone to 1 all of it, as it comes and fades; `rough`: how far it
+ *  jumps to its sides, and how long its branches are. */
 export function lanceArc(
   from: Place,
   to: Place,
   high: number,
   strong = 1,
+  thickness = TO_THE_SIGN,
+  rough = 1,
 ): Thing {
   const x0 = Math.min(from.x, to.x),
     top = Math.max(from.up, to.up) + high,
@@ -67,7 +75,7 @@ export function lanceArc(
     ];
   const line = Array.from({ length: STEPS + 1 }, (_, i): Spot => {
     const k = i / STEPS,
-      off = i % STEPS ? 13 * (luck() * 2 - 1) : 0,
+      off = i % STEPS ? 13 * rough * (luck() * 2 - 1) : 0,
       on = (n: 0 | 1) =>
         (1 - k) ** 2 * a[n] + 2 * k * (1 - k) * over[n] + k ** 2 * b[n];
     return [on(0) + off * 0.6, on(1) + off];
@@ -77,9 +85,9 @@ export function lanceArc(
       side = luck() < 0.5 ? -1 : 1;
     return [
       [x, y],
-      [x - 14, y + side * 17],
-      [x - 20, y + side * 25],
-      [x - 40, y + side * 39],
+      [x - 14 * rough, y + side * 17 * rough],
+      [x - 20 * rough, y + side * 25 * rough],
+      [x - 40 * rough, y + side * 39 * rough],
     ];
   });
   c.scale(DENSE, DENSE);
@@ -90,7 +98,7 @@ export function lanceArc(
       c.fill(ribbon(spots, (k) => wide * sizeAt(k)));
     }
   };
-  const thick = (k: number) => mix(THICK.near, THICK.far, k);
+  const thick = (k: number) => mix(thickness.near, thickness.far, k);
   branches.forEach((it, i) =>
     stroke(it, (k) => 0.42 * thick(BRANCH_AT[i] / STEPS) * (1 - 0.7 * k)),
   );

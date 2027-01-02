@@ -108,6 +108,19 @@ export const HUDDLE = {
 /** Never in the picture: only its shadow is. */
 export const FIFTH = { x: 4.25, y: -1.15, up: AIR_CONDITIONERS.house.tall };
 
+/** As the flame gets low (1), its shadows on the bricks are so much taller, and
+ *  lean away from it by so many units at their top: whoever is nearest to it
+ *  most, `REACHES` units off half as much. */
+const LOW = { taller: 0.1, leans: 0.14, reaches: 1.3 } as const;
+export function shadowGrows(x: number, low: number) {
+  const off = x - FLAME.x,
+    much = low / (1 + Math.abs(off) / LOW.reaches);
+  return {
+    taller: 1 + LOW.taller * much,
+    leans: LOW.leans * much * Math.sign(off),
+  };
+}
+
 /** Where the flame throws a point on the bricks, and how much bigger; with the
  *  flame's middle so far off its place, if it leans. */
 export function shadowOnBricks(

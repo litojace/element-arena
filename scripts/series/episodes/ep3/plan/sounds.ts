@@ -199,6 +199,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("puff", 0.34, "beside", { for: 0.5 }),
   ],
   "33": [
+    one("tail-spins", 0, "beside", { for: 0.3 }),
     one("box-down", 0.24, "beside"),
     one("twang", 0.36, "beside"),
     one("soft-thud", 0.66, "beside"),

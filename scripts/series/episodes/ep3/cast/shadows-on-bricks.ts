@@ -23,15 +23,15 @@ function laid(
   shadows: readonly Shadow[],
   wider = 0,
 ) {
-  for (const { art, x, up, soft } of shadows) {
+  for (const { art, x, up, soft, leans = 0 } of shadows) {
     c.filter = `blur(${((soft / 2 + wider) * DENSE).toFixed(2)}px)`;
-    c.drawImage(
-      art,
-      (x[0] - HOUSE.x0) * DENSE,
-      (WALL.tall - up[1]) * DENSE,
-      (x[1] - x[0]) * DENSE,
-      (up[1] - up[0]) * DENSE,
-    );
+    const tall = (up[1] - up[0]) * DENSE;
+    c.save();
+    // About its foot: that stays where it is.
+    c.translate((x[0] - HOUSE.x0) * DENSE, (WALL.tall - up[0]) * DENSE);
+    c.transform(1, 0, (-leans * DENSE) / tall, 1, 0, 0);
+    c.drawImage(art, 0, -tall, (x[1] - x[0]) * DENSE, tall);
+    c.restore();
   }
   c.filter = "none";
 }

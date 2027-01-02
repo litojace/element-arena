@@ -14,9 +14,10 @@ import {
   FLAME,
   HOUSE,
   HUDDLE,
+  shadowGrows,
   shadowOnBricks,
 } from "../roof-map";
-import { flameLeans } from "../clips/flickers";
+import { flameLeans, flameLow } from "../clips/flickers";
 import type { Who } from "./dressed";
 import { FIGURE_MIDDLE } from "./figure-sheet";
 import { openFriends } from "./shadow-friends";
@@ -62,6 +63,8 @@ export interface Shadow {
   up: readonly [number, number];
   /** How wide its soft edge is, in units. */
   soft: number;
+  /** From its foot to its top it leans so many units to the right. */
+  leans?: number;
 }
 /** Turned and leaning over its own feet. */
 function leaning({ canvas: from, ...box }: Picture): Picture {
@@ -146,10 +149,12 @@ export async function paintShadows(color: string) {
             from,
           );
         const a = at(x, y),
-          b = at(x + w, y + h);
+          b = at(x + w, y + h),
+          { taller, leans } = shadowGrows(spot.x, flameLow(t));
         return {
           ...{ name, art: canvas, soft: softAt(spot.y) },
-          ...{ x: [a.x, b.x], up: [b.up, a.up] },
+          ...{ x: [a.x, b.x], up: [b.up, b.up + (a.up - b.up) * taller] },
+          leans,
         };
       }),
     ];
