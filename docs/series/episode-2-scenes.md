@@ -112,7 +112,9 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
    and ends on a key picture of the film's video, so its stretch was swapped and
    the rest copied, and so were the 144 sound packets round the line. Film such a
    shot with `draw-cut.mts --fps 30`: without it every second picture is drawn.
-   Waits for the yes: `again/do-not-open-ep02-the-wrong-door-that-way-draft.mp4`.
+   Locked (the owner's yes after hearing it, 1 January, about 9:10 PM PT). The
+   film and scene 3 before it are kept in the vault:
+   `film/do-not-open-ep02-the-wrong-door-before-that-way.mp4`, `before-that-way/`.
 
 Scene 1's 4, 5 and 6 take today's ears for Pyranda (each folds about its own
 root, `engine/side-ears.ts`), as scenes 3 to 6 and 11 have them: in 5 the near

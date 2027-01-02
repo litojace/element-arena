@@ -19,13 +19,12 @@
   },
   {
     "scene": 3,
-    "commit": "b603d4bfa2e4cd04641f03dc7f59ebeecf4fe220",
+    "commit": "6e9558dbd66fb6a8759d82ced2790f635b86c581",
     "video": "scene-03.mp4",
     "frames": 463,
     "plan": "3930c78ab95029d0",
-    "sha256": "ba11861e1ba610ce506fe0c2a065d6a3da187865ddafff9d91fe49044a41bbe9",
-    "yes": "2027-01-01",
-    "opened": [16]
+    "sha256": "557860fc87ec4273c8ce4e9da156284721b9fc4e813b9ef368c0d047a91bf69a",
+    "yes": "2027-01-01"
   },
   {
     "scene": 4,

@@ -157,6 +157,22 @@ title in small letters with hyphens:
 Only the approved film has this name. What is still to be looked at ends in
 `-draft`, and a renamed film keeps its bytes, so its sha256 stays.
 
+## One line changed in a finished film (episode 2's shot 16, 1 January 2027)
+
+1. Fit the new recording to the old line's length, and its phrases to the old
+   starts (`takes.json`): the shot keeps its length and its moves. Then measure
+   and align it again, and look at the sounds of its words.
+2. Before the picture, hear the new mix against the old one sample by sample: it
+   may differ only round the line.
+3. Film the one shot with `draw-cut.mts --fps 30`, and hold it against the
+   approved one picture by picture.
+4. The film's video has a key picture where the shot starts and one where the
+   next shot starts: cut it there without encoding (`-f segment -segment_frames`),
+   put the new stretch in, encoded with the film's settings, and copy the rest.
+   Swap only the AAC packets round the line, too; they start 1,024 samples
+   early, so give them `-itsoffset -0.0213333`.
+5. `framemd5` of both films then names exactly the shot's pictures.
+
 ## What episode 2 taught (for episodes 3 and 4 on)
 
 Episode 2 is approved whole, picture and sound (the owner, 1 January 2027).
