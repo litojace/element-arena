@@ -54,6 +54,34 @@ function roundOfMouth(): { y: number; up: number }[] {
   ];
 }
 
+/** The dusk under the arch, just behind its edge: a flame taller than the
+ *  mouth goes up into it, and isn't cut flat there. Of the bricks' own red, so
+ *  that it dims the fire and doesn't stain it. */
+const DUSK = { deep: 0.075, blur: 0.05, color: "#64180d", ends: 0.45 } as const;
+const underArch = () => {
+  const high = (mouth.tall + PAST) * CM,
+    wide = (WIDE + 2 * PAST) * CM;
+  return painted(wide, high, DENSE, (c) => {
+    c.save();
+    c.filter = `blur(${DUSK.blur * CM * DENSE}px)`;
+    c.strokeStyle = DUSK.color;
+    c.lineJoin = "round";
+    c.lineWidth = 2 * (PAST + DUSK.deep) * CM;
+    c.beginPath();
+    for (const { y, up } of roundOfMouth())
+      c.lineTo((mouth.front + PAST - y) * CM, (TOP + PAST - up) * CM);
+    c.stroke();
+    c.restore();
+    // (Only up there: down the sides it ends by and by.)
+    const fades = c.createLinearGradient(0, 0, 0, high * DUSK.ends);
+    fades.addColorStop(0.3, "#000");
+    fades.addColorStop(1, "transparent");
+    c.globalCompositeOperation = "destination-in";
+    c.fillStyle = fades;
+    c.fillRect(0, 0, wide, high);
+  });
+};
+
 /** Bricks in courses of `COURSE` cm. `odd`: laid half a brick further. */
 const LAPS = 0.03,
   COURSE = 9,
@@ -155,7 +183,7 @@ const at = (x: number, y: number, up: number): Place => ({ x, y, up });
 const OPENING = facingDoor(face, [mouth.back, mouth.front], [FLOOR, TOP]);
 
 export function createOvenInside(fire: Fire) {
-  const art = { embers: embers(), wall: farWall() },
+  const art = { embers: embers(), wall: farWall(), dusk: underArch() },
     logs = createLogs(),
     coals = createCoals();
   const round = roundOfMouth(),
@@ -222,5 +250,13 @@ export function createOvenInside(fire: Fire) {
       flamesIn(fire, lens, t, "between"),
       ...logs.upper(lens),
       flamesIn(fire, lens, t, "before"),
+      {
+        art: art.dusk,
+        corners: facingDoor(
+          face - 0.01,
+          [mouth.back - PAST, mouth.front + PAST],
+          [FLOOR, TOP + PAST],
+        ),
+      },
     ].map((it) => ({ ...it, own, through: OPENING }));
 }

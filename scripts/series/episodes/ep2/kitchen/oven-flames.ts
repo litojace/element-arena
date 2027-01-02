@@ -18,6 +18,8 @@ interface Seen {
   /** From where to where the row goes, in the room, and how far in it is. */
   span: Span;
   deep: number;
+  /** How far its feet go down behind the coals, which hide their round ends. */
+  sinks?: number;
   flames: Row;
 }
 interface Standing {
@@ -42,6 +44,7 @@ export const FLAMES = {
     },
     side: {
       ...{ span: [face - 0.5, face], deep: mouth.back + 0.16 },
+      sinks: 0.07,
       flames: [
         { at: 0.3, wide: 0.22, tall: 0.94 },
         { at: 0.52, wide: 0.18, tall: 0.8 },
@@ -95,7 +98,7 @@ export const FLAMES = {
   },
 } as const satisfies Record<string, Standing>;
 /** So high is the picture they are painted on: none is cut at its tip. */
-const HIGH = 1.1;
+const HIGH = 1.4;
 
 /** A row of them, square to the lens. */
 export function flamesIn(
@@ -105,8 +108,9 @@ export function flamesIn(
   row: keyof typeof FLAMES,
 ): Surface {
   const wall = lens.looks === "wall",
-    { foot, seed, front, side }: Standing = FLAMES[row],
-    { span, deep, flames } = wall ? side : front,
+    { seed, front, side, ...stands }: Standing = FLAMES[row],
+    { span, deep, flames, sinks = 0 } = wall ? side : front,
+    foot = stands.foot - sinks,
     wide = (span[1] - span[0]) * CM;
   const square = (high: number) =>
     wall

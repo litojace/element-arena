@@ -1,3 +1,4 @@
+import { FLAMES } from "../../scripts/series/episodes/ep2/kitchen/oven-flames";
 /** What is inside the oven shows through its mouth alone, never beside the
  *  oven (shot 37: its bricks stood in the room to the left of it). */
 import { describe, expect, it } from "vitest";
@@ -92,5 +93,16 @@ describe("the coals in the oven", () => {
       expect(
         new Set(COALS.map((it) => it[key].toFixed(3))).size,
       ).toBeGreaterThan(COALS.length * 0.8);
+  });
+});
+
+describe("the tall flames beside the logs, seen from the side", () => {
+  const { side } = FLAMES.behind;
+  it("have their round ends behind coals", () => {
+    expect(side.sinks).toBeGreaterThan(0.05);
+    const nearer = COALS.filter(
+      ({ x, y }) => x > face - 0.2 && y > side.deep && y < side.deep + 0.2,
+    );
+    expect(nearer.length).toBeGreaterThan(3);
   });
 });
