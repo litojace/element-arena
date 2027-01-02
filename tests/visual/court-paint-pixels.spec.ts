@@ -219,9 +219,9 @@ test("with the smallest budget on a slow CPU, each picture is still whole", asyn
   page,
 }) => {
   // The frame budget only decides how many pictures a frame paints or adds
-  // (GroundTextures.step). Here it is 1 ms, so every picture is painted in a
-  // frame of its own and added in the next, on a CPU six times slower: the
-  // most a court is ever split. Four courts, one after another.
+  // (GroundTextures.step). Here it is 1 ms, so a big picture ends its frame
+  // and is added in the next, on a CPU six times slower: the most a court is
+  // ever split. Four courts, one after another.
   test.setTimeout(480_000);
   await page.route("**/court-paint/ground-textures.ts*", async (route) => {
     const response = await route.fetch(),
@@ -246,16 +246,22 @@ test("with the smallest budget on a slow CPU, each picture is still whole", asyn
     ["tide-pools", "classic", "frostbite-lake", "sandstorm-canyon"],
     6,
   );
-  // The game ran on the 1 ms budget, and painted each
-  // picture in a frame of its own.
+  // The game ran on the 1 ms budget: nothing was painted after a floor in
+  // the same frame (a few small blocks can share one).
   expect(await page.evaluate(() => (window as any).__groundBudget(1000))).toBe(
     1,
   );
   const paintedIn: string[][] = await page.evaluate(
     () => (window as any).__paintedIn,
   );
-  expect(paintedIn.filter((keys) => keys.length > 1)).toEqual([]);
-  expect(paintedIn.flat()).toContain("arena-floor-court-sandstorm-canyon");
+  const isFloor = (key: string) => key.startsWith("arena-floor-");
+  expect(paintedIn.flat().filter(isFloor)).toContain(
+    "arena-floor-court-sandstorm-canyon",
+  );
+  expect(
+    paintedIn.filter((keys) => keys.slice(0, -1).some(isFloor)),
+    "frames that went on past a floor",
+  ).toEqual([]);
   expect(Object.keys(all)).toEqual(
     expect.arrayContaining([
       "court-surround-tide-pools",
