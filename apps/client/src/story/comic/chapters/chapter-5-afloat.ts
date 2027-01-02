@@ -14,10 +14,23 @@ export const lap = (x: number, bottom: number, height: number): ComicProp => ({
   front: true,
   spot: { x, bottom, height },
 });
-const rings = (x: number, bottom: number, height: number): ComicProp => ({
-  picture: "mirror-garden-float-rings",
-  spot: { x, bottom, height },
-});
+/** One round of the rings that go out from a floater, ms (`widen`,
+ *  story-scenery.css). */
+const RING_ROUND = 4400;
+/** A floater's shade, and two sets of rings that go out over it by turns. */
+const around = (x: number, bottom: number, height: number): ComicProp[] => {
+  const spot = { x, bottom, height };
+  const rings = (at: number): ComicProp => ({
+    picture: "mirror-garden-float-rings",
+    spot,
+    motion: { kind: "widen", at },
+  });
+  return [
+    { picture: "mirror-garden-float-shade", spot },
+    rings(-RING_ROUND / 4),
+    rings((-RING_ROUND * 3) / 4),
+  ];
+};
 
 /** Everything below is for a floater this high as it lies, percent of the
  *  panel, and grows with it. */
@@ -45,7 +58,7 @@ export function sunbaraAfloat(x: number, bottom: number, height: number) {
   };
   /** Its shade and rings, and the water over its back. */
   const water: ComicProp[] = [
-    rings(x, bottom - RINGS.under * by, RINGS.height * by),
+    ...around(x, bottom - RINGS.under * by, RINGS.height * by),
     lap(x - LAP.left * by, bottom - LAP.under * by, LAP.height * by),
   ];
   return { sunbara, water };

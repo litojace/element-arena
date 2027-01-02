@@ -227,6 +227,10 @@
 :root[data-ui="poster"] .story-comic .sc-timed.is-falling {
   --slide-ease: cubic-bezier(0.55, 0, 0.95, 0.55);
 }
+/* A leaf in still air: one pace, and the last of it soft. */
+:root[data-ui="poster"] .story-comic .sc-timed.is-drifting {
+  --slide-ease: cubic-bezier(0.3, 0.3, 0.75, 1);
+}
 /* What falls past the ground is gone into its dust (`lands`). */
 :root[data-ui="poster"] .story-comic .sc-lands {
   --into-dust: linear-gradient(
@@ -445,6 +449,67 @@
     transform: none;
   }
 }
+/* Rings on still water: each set goes out from whoever floats there, and is
+   gone as it gets wide. (About five minutes of it: nobody looks longer.) */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-widen {
+  transform-origin: 50% 53.5%;
+  animation: sc-prop-widen 4.4s linear var(--at) 70 both;
+}
+/* Still (Reduce motion): one set of rings is enough. */
+:root[data-ui="poster"]
+  .story-comic:not(.is-moving)
+  .sc-prop.is-widen
+  + .sc-prop.is-widen {
+  display: none;
+}
+@keyframes sc-prop-widen {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  28%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+/* A dry leaf comes down from side to side, each way less far, tipped up at
+   the end of every swing. (The fall itself is its slide.) */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-flutter {
+  animation: sc-prop-flutter 5.2s ease-in-out var(--at) both;
+}
+@keyframes sc-prop-flutter {
+  0% {
+    transform: none;
+  }
+  16% {
+    transform: translate(62%, -18%) rotate(-30deg);
+  }
+  36% {
+    transform: translate(-58%, -18%) rotate(34deg);
+  }
+  57% {
+    transform: translate(48%, -14%) rotate(-24deg);
+  }
+  77% {
+    transform: translate(-30%, -8%) rotate(18deg);
+  }
+  92% {
+    transform: translate(8%, 0) rotate(-5deg);
+  }
+  100% {
+    transform: none;
+  }
+}
 /* A tram rolls in from the right and brakes. */
 :root[data-ui="poster"]
   .story-comic.is-moving
@@ -597,8 +662,9 @@
   }
 }
 
-/* A whirl painted from straight above, laid down flat, turning slowly to
-   rest: turned first, then flattened, so it turns as a flat thing does.
+/* A whirl painted from straight above, laid down flat, turning slowly for as
+   long as anybody looks (five minutes): its arms wind in, so a steady turn
+   carries the cloud down into the deep. Turned first, then flattened, so it turns as a flat thing does.
    (Its spot's bottom is its near rim, lying flat.) */
 :root[data-ui="poster"] .story-comic .sc-prop.is-whirl {
   transform: translateY(29%) scaleY(0.42);
@@ -607,11 +673,11 @@
   .story-comic.is-moving
   .sc-panel.is-shown
   .sc-prop.is-whirl {
-  animation: sc-prop-whirl 9s cubic-bezier(0.3, 0.45, 0.6, 1) var(--at) both;
+  animation: sc-prop-whirl 30s linear var(--at) 10 both;
 }
 @keyframes sc-prop-whirl {
   from {
-    transform: translateY(29%) scaleY(0.42) rotate(-110deg);
+    transform: translateY(29%) scaleY(0.42) rotate(-360deg);
   }
   to {
     transform: translateY(29%) scaleY(0.42) rotate(0deg);
