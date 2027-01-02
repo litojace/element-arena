@@ -40,6 +40,12 @@ export function headFor(
   return { ...at, x: at.x - (1 - turn) * 2.5, turn };
 }
 
+/** Where its bell hangs: at its throat, under its chin. */
+export const bellAt = ({ x, y }: HeadPose) => ({
+  x: 16 + (x - 16) * 0.7,
+  y: -38 + (y + 38) * 0.7 + 13,
+});
+
 /** How fast its head gets there: most of the way in this many ms. */
 const SETTLE_MS = 130;
 /** `from` a moment (`ms`) later on its way to `to`. */

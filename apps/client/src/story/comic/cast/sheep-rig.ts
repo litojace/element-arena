@@ -11,6 +11,7 @@ import { canvasOf } from "../scenery/picture-canvas";
 import type { ComicRig, RigFrame, RigMaker, RigPart } from "./guest";
 import {
   HEAD_VIEWS,
+  OPEN,
   PUPIL_REACH,
   SHEEP_FACES,
   pieceSvg,
@@ -19,7 +20,8 @@ import {
   type PieceName,
   type SheepPiece,
 } from "./sheep-art";
-import { faceFor, headFor, towards, type HeadPose } from "./sheep-pose";
+import { isOpen } from "./sheep/eyes";
+import { bellAt, faceFor, headFor, towards, type HeadPose } from "./sheep-pose";
 import { TriggeredMove } from "./triggered-move";
 
 /** Px a unit it is painted at, unless its comic asks for more (sharpness.ts):
@@ -89,7 +91,7 @@ class SheepRig implements ComicRig {
     this.head = scene.add.container(0, 0);
     const image = (name: PieceName) => {
       const { piece, canvas } = pieces[name];
-      const key = `comic-sheep-${name}@${res}`;
+      const key = `comic-sheep-${(globalThis as { __sheep?: string }).__sheep ?? ""}-${name}@${res}`;
       if (!scene.textures.exists(key))
         addCanvasTexture(scene.textures, key, canvas);
       this.parts.push({
@@ -107,10 +109,17 @@ class SheepRig implements ComicRig {
         .setOrigin(0, 0)
         .setScale(1 / res));
     };
-    this.root.add([image("legs"), image("neck"), image("body"), this.head]);
+    this.root.add([
+      image("legs"),
+      image("neck"),
+      image("body"),
+      image("bell"),
+      this.head,
+    ]);
     for (const view of HEAD_VIEWS) {
       for (const face of SHEEP_FACES) this.head.add(image(`${view}-${face}`));
-      this.head.add(image(`${view}-pupils`));
+      this.head.add(image(`${view}-irises`));
+      for (const face of OPEN) this.head.add(image(`${view}-${face}-lids`));
     }
   }
   trigger(...[move, now, ms]: Parameters<ComicRig["trigger"]>) {
@@ -159,10 +168,12 @@ class SheepRig implements ComicRig {
       .setAngle(pose.tilt + sway)
       .setScale((pose.turn < -0.5 ? -1 : 1) * (1 - 0.16 * mid), 1);
     // Its neck reaches from its chest to its head.
-    const { neck } = this.images;
+    const { neck, bell } = this.images;
     const nx = (16 + pose.x - 3) / 2,
       ny = (-38 + pose.y + bob + 3) / 2;
     neck.setPosition(nx - neck.displayWidth / 2, ny - neck.displayHeight / 2);
+    const hangs = bellAt(pose);
+    bell.setPosition(hangs.x + BELL.x, hangs.y + bob + BELL.y);
   }
   private get view(): HeadView {
     return Math.abs(this.pose!.turn) > 0.5 ? "side" : "front";
@@ -172,18 +183,20 @@ class SheepRig implements ComicRig {
     look: { x: number; y: number } | undefined,
     side: number,
   ) {
-    const open = face === "calm" || face === "wide";
+    const open = isOpen(face);
     for (const view of HEAD_VIEWS) {
       const shown = view === this.view;
       for (const f of SHEEP_FACES)
         this.images[`${view}-${f}`].setVisible(shown && f === face);
-      const pupils = this.images[`${view}-pupils`].setVisible(shown && open);
+      for (const f of OPEN)
+        this.images[`${view}-${f}-lids`].setVisible(shown && f === face);
+      const irises = this.images[`${view}-irises`].setVisible(shown && open);
       // (As the reader sees it, whichever way body and head are turned.)
       const flip = side * Math.sign(this.head.scaleX);
       const { x, y } = look ?? { x: 0, y: 0 };
-      pupils.setPosition(
-        PIECES_AT.x + clampShare(x) * PUPIL_REACH.x * flip,
-        PIECES_AT.y + clampShare(y) * PUPIL_REACH.y,
+      irises.setPosition(
+        IRISES_AT.x + clampShare(x) * PUPIL_REACH.x * flip,
+        IRISES_AT.y + clampShare(y) * PUPIL_REACH.y,
       );
     }
   }
@@ -191,8 +204,9 @@ class SheepRig implements ComicRig {
     this.root.destroy(true);
   }
 }
-/** Where the head's pieces lie round its joint. */
-const PIECES_AT = (({ x, y }) => ({ x, y }))(sheepPieces()["side-calm"]);
+/** Where the irises lie round the head's joint, looking ahead. */
+const IRISES_AT = (({ x, y }) => ({ x, y }))(sheepPieces()["side-irises"]);
+const BELL = (({ x, y }) => ({ x, y }))(sheepPieces().bell);
 /** A champion's look (about a quarter of its eye) as all the way of ours. */
 const clampShare = (v: number) => Math.max(-1, Math.min(1, v / 0.24));
 
