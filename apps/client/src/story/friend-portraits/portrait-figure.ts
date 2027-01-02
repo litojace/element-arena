@@ -45,6 +45,7 @@ const championWith = (
     arms,
     false,
     gaze,
+    arms === "raised" && friend.across,
   )(undefined, box, friend.omit);
 
 /**

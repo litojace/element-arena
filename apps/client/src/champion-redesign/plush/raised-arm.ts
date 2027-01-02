@@ -15,6 +15,9 @@ import { shoulderTone, type Fur, type Kit } from "./soft";
  * Drawn from the shoulder at (0, 0) down to the toes.
  */
 const WHOLE: ArmEdge = { from: "M4 -7Q10 -3 8.6 6", to: "-8.6 6Q-10 -3 -4 -7" };
+/** From one end of that line to the other, over the top of a shoulder that lies
+ *  on no torso: as both ends were heading. */
+const OVER_ITS_TOP = "Q0 -9.7 4 -7";
 /** An arm's line: down its upper side, round the paw and back to the root. */
 interface ArmEdge {
   from: string;
@@ -282,7 +285,9 @@ export function raisedArms(
   const over = lined ? OVER_LINED : OVER,
     opening = isOver ? over : tucked ? TUCKED : OPEN;
   // Under a sleeve there is only the paw: no fur shows at the shoulder.
-  const shape = edgeOf(sleeve ? OPEN.edge : WHOLE, longer);
+  const shape =
+    edgeOf(sleeve ? OPEN.edge : WHOLE, longer) +
+    (across && !sleeve ? OVER_ITS_TOP : "");
   const arm =
     under +
     k.form(

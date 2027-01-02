@@ -99,6 +99,20 @@ describe("an arm that bends", () => {
         bentHeadings(line, bentBy({ upper: 60, fore: 90 }, LAP_CAME)),
       ).toEqual(line.headings);
   });
+  // Bent at its shoulder, as a resting arm is, a raised drawing lost the line
+  // along its upper side and showed its faded root over the torso (2 Jan 2027).
+  it("turns the shoulder of a raised drawing whole, as the rig does", () => {
+    for (const id of Object.keys(CHARACTERS) as CharacterId[])
+      for (const arm of ["armL", "armR"] as const) {
+        const { line } = armRun(id, "down", arm, true)!,
+          bent = bentHeadings(
+            line,
+            bentBy({ upper: 70, fore: 120 }, { upper: 1, fore: 1 }),
+          );
+        for (const heading of bent.slice(0, line.jointAt + 10))
+          expect(heading, `${id} ${arm}`).toBeCloseTo(rad(70), 6);
+      }
+  });
   it("in a raised sleeve folds little, its paw where it pointed", () => {
     for (const { dir, arm } of POSES) {
       if (dir !== "down") continue;

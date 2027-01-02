@@ -9,6 +9,7 @@ import type { Arm } from "../../apps/client/src/plaza/plaza-arms";
 import { fishPaw, rodPaw } from "../../apps/client/src/plaza/plaza-paw";
 import type { PlazaRig } from "../../apps/client/src/plaza/plaza-rig";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { portraitDrawings } from "../../apps/client/src/story/friend-portraits/portrait-figure";
 
 /**
  * An arm that holds a fish at the belly lies across the body, over the fish. A
@@ -63,6 +64,35 @@ describe("an arm that lies across the body", () => {
     );
     expect(open).toEqual([]);
   });
+});
+
+/** The line along an arm of the shared build: from the top of its shoulder round
+ *  the paw and back. Its ends, as they are written. */
+const shoulderEnds = (svg: string) =>
+  [
+    ...svg.matchAll(/<path d="M(4 -7)Q[^"]*?(-?[\d.]+ -?[\d.]+)" fill="none"/g),
+  ].map(([, from, to]) => [from, to]);
+
+describe("the line round a shoulder on no torso", () => {
+  // It left the top of the shoulder open, as under a head (2 Jan 2027).
+  it.each(["voltkit", "lumoth", "pangrove", "tidefin"] as const)(
+    "goes over the top of %s's",
+    (id) => {
+      const ends = shoulderEnds(armOf(id, null, true));
+      expect(ends).not.toEqual([]);
+      for (const [from, to] of ends) expect(to).toBe(from);
+    },
+  );
+});
+
+describe("the friends' portraits", () => {
+  // Their paws lie over the body or the cheeks, and both showed through.
+  it.each(["sunbara", "lumoth", "pangrove", "glacelle", "coilemur"] as const)(
+    "draw %s's shoulders whole",
+    (id) => {
+      expect(melting(portraitDrawings()[id]!)).toEqual([]);
+    },
+  );
 });
 
 describe("the arms of an angler on the Plaza", () => {

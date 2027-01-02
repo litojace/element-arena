@@ -49,6 +49,9 @@ export interface FriendFace {
   ownEyes?: string;
   /** Its paws open, for `paw` to raise; else they rest as they do in a fight. */
   pawsUp?: boolean;
+  /** Those paws lie over its body or its cheeks: their shoulders are whole
+   *  (RedesignContext.across). Else they come out of the torso. */
+  across?: boolean;
   moved?: Moved[];
   /** Drawn over its forehead. */
   over?: string;
@@ -182,6 +185,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
   lumoth: {
     view: { x: 100, y: 77, side: 170 },
     pawsUp: true,
+    across: true,
     moved: [
       shrunk("flame", 50, 0.72, 0.56),
       shrunk("wings", 120, 0.84),
@@ -220,6 +224,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     view: { x: 102, y: 82, side: 160 },
     tilt: 5,
     pawsUp: true,
+    across: true,
     prop: huggedTail(
       COATS.coilemur.accent,
       COATS.coilemur.light,
@@ -237,6 +242,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     tilt: -6,
     face: { mood: "gentle", gaze: "down-left" },
     pawsUp: true,
+    across: true,
     over: meltDrop(130, 62),
     prop: snowflake(46, 112),
     omit: ["wings"],
@@ -264,6 +270,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     ownEyes:
       openEye(72.5, 91, 10.6, "#c9782b") + openEye(127.5, 91, 10.6, "#c9782b"),
     pawsUp: true,
+    across: true,
     prop: duck(98, 141),
     omit: ["scarf"],
     moved: [shrunk("flame", 50, 0.86), ...paws(-22, { x: 6 })],
@@ -284,6 +291,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
   // It unrolls for you: peeking over its shiniest leaf.
   pangrove: {
     pawsUp: true,
+    across: true,
     prop: bigLeaf(100, 134),
     moved: [shrunk("flame", 58, 0.9, 0.75), ...paws(184, { x: 22, y: 14 })],
   },

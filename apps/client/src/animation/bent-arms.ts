@@ -133,6 +133,8 @@ class BentArm {
   private painted = "";
   /** How far it has left its own drawing, 0 to 1. */
   came = 0;
+  /** It is bent out of the raised drawing, over the torso. */
+  isRaised = false;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -201,6 +203,7 @@ class BentArm {
         (y - line.joint[1] + half) / (half * 2),
       ] as const;
     this.came = bend.came.upper;
+    this.isRaised = drawing.isRaised;
     const along = arm === "armR" ? this.came : (acted.stretched ?? 0),
       goes =
         now.dir !== "down"
@@ -238,6 +241,7 @@ class BentArm {
   hide(own: Picture) {
     if (this.shown) own.setAlpha(1);
     this.came = 0;
+    this.isRaised = false;
     this.under?.picture.setVisible(false);
     this.over?.picture.setVisible(false);
   }
@@ -344,6 +348,11 @@ export class BentArms {
       if (bend && bend.came.upper > 0) this.arms[arm].show(bend, now);
       else this.arms[arm].hide(now.posed[arm]);
     }
+  }
+  /** Whether one of them lies over the torso as a raised arm does, and what
+   *  lies on the shoulder over that (champion-redesign/over-clothes.ts). */
+  get anyRaised() {
+    return ARMS.some((arm) => this.arms[arm].isRaised);
   }
   /** From the front, whether only the paw on the reader's left can act. */
   leadsLeft(now: ArmsNow) {

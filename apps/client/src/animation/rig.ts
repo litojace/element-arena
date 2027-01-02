@@ -2084,6 +2084,8 @@ export class FighterRig {
     this.bentArms.show(pose.hugs ? undefined : pose.acting, () =>
       this.armsNow(dir, pose, { armL, armR, body }),
     );
+    if (this.bentArms.anyRaised && this.strapAgain(dir))
+      this.images.get("shoulder")!.setVisible(true);
     // Shell Up: head, limbs and sprout tuck away; only the mossy shell shows.
     if (pose.shell) {
       for (const [part, image] of this.images)

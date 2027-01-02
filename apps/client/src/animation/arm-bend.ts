@@ -27,6 +27,13 @@ export interface ArmLine {
   headings: readonly number[];
   /** Half its thickness where the elbow is, art units. */
   half: number;
+  /**
+   * Its shoulder turns whole with the upper arm, as the rig turns it: a raised
+   * drawing's, whose open shoulder lies over the torso. Bent there, it would
+   * lose the line along its upper side and show its faded root. A resting
+   * arm's stays behind under the torso and the arm bends out of it.
+   */
+  turnsWhole: boolean;
 }
 /** What it does: the upper arm's heading and the forearm's, radians. */
 export interface ArmPose {
@@ -82,6 +89,7 @@ export function armLine(
   joint: readonly [number, number],
   /** Which way is out: 1 to the viewer's right, -1 to the left. */
   out: 1 | -1 = 1,
+  turnsWhole = false,
 ): ArmLine {
   const fine = alongSpine(spine, 400);
   const headings: number[] = [];
@@ -100,10 +108,24 @@ export function armLine(
       ? a
       : b,
   );
-  return { joint: [at.x, at.y], jointAt, headings: smoothed(headings), half };
+  return {
+    joint: [at.x, at.y],
+    jointAt,
+    headings: smoothed(headings),
+    half,
+    turnsWhole,
+  };
 }
 
 const mixed = (a: number, b: number, k: number) => a + (b - a) * k;
+
+/** How far step `i` of a line turns with its upper arm, 0 to 1. */
+function turnedAt({ jointAt, turnsWhole }: ArmLine, i: number) {
+  if (turnsWhole) return 1;
+  return i < jointAt
+    ? ROOT * ease(i / Math.max(1, jointAt))
+    : mixed(ROOT, 1, ease(((i - jointAt) * STEP) / SHOULDER));
+}
 
 /** Its headings, bent. */
 export function bentHeadings(line: ArmLine, { came, ...pose }: ArmBend) {
@@ -112,14 +134,10 @@ export function bentHeadings(line: ArmLine, { came, ...pose }: ArmBend) {
     elbow = jointAt + long * ELBOW,
     bend = (ROUND * half) / STEP;
   return headings.map((rest, i) => {
-    const turned =
-      i < jointAt
-        ? ROOT * ease(i / Math.max(1, jointAt))
-        : mixed(ROOT, 1, ease(((i - jointAt) * STEP) / SHOULDER));
     const folded = ease((i - elbow + bend / 2) / bend);
     const posed = mixed(pose.upper, pose.fore, folded),
       share = mixed(came.upper, came.fore, folded);
-    return rest + (posed - rest) * turned * share;
+    return rest + (posed - rest) * turnedAt(line, i) * share;
   });
 }
 

@@ -123,5 +123,8 @@ function measured(
   // From the side, out is ahead.
   const out = dir === "left" || (!profile && arm === "armL") ? -1 : 1;
   const { spine, joint } = drawn;
-  return { line: armLine(framedSpine(spine), framed(...joint), out), out };
+  return {
+    line: armLine(framedSpine(spine), framed(...joint), out, raised),
+    out,
+  };
 }

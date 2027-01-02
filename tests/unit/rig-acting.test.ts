@@ -119,6 +119,22 @@ describe("a paw that holds something", () => {
   });
 });
 
+describe("what lies on the shoulder", () => {
+  // Terradon's mossy stones lay under its arm in the comics alone.
+  const stones = (raised: boolean) => {
+    vi.spyOn(BentArms.prototype, "anyRaised", "get").mockReturnValue(raised);
+    const r = fakeRig("terradon");
+    r.frame(20, { angle: Math.PI / 2, acting: STILL });
+    return r.part(/-shoulder$/).visible;
+  };
+  it("is there over an arm that bends out of the raised drawing", () => {
+    expect(stones(true)).toBe(true);
+  });
+  it("is the torso's own picture otherwise", () => {
+    expect(stones(false)).toBe(false);
+  });
+});
+
 describe("an arm that hugs a costume's thing", () => {
   // The thing is a picture apart from its arm (hugged-thing.ts): bent, that
   // arm left it, and Pyranda's cake was gone for a whole shrug.
