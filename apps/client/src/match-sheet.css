@@ -44,8 +44,6 @@ body.battle-active #arena-overlay#arena-overlay.is-sheet:not(:empty) {
   background: transparent;
   box-shadow: none;
   color: var(--ui-accent);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease;
