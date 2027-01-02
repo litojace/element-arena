@@ -1,7 +1,7 @@
 import type { Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { TailoredCostume } from "../../types";
-import { browStone, circlet } from "../circlet";
+import { stoneAtBrow, circlet } from "../circlet";
 import { sideLock } from "../side-lock";
 import { collared } from "../worn-collar";
 import { arms } from "./arms";
@@ -26,10 +26,6 @@ const LOCK: Record<RedesignView, readonly Pt[]> = {
     [52, 111],
   ],
 };
-const STONE: Partial<Record<RedesignView, readonly [Pt, number]>> = {
-  down: [[100, 67], 1],
-  left: [[71, 69], 0.8],
-};
 /**
  * Cindrake "Phoenix Prince": a young prince in a carnelian robe hemmed with
  * feathers like flames, a side lock under his gold circlet, and the fan of one
@@ -40,8 +36,7 @@ export const CINDRAKE: TailoredCostume = {
   bareWrists: true,
   onShoulders: true,
   dress: (view) => {
-    const { dir } = view,
-      stone = STONE[dir];
+    const { dir } = view;
     return {
       ...arms(view),
       ...collared(dir, robe(dir), COLLAR),
@@ -49,7 +44,7 @@ export const CINDRAKE: TailoredCostume = {
       hat: {
         over: (k) =>
           circlet(k, dir, { ink: INK, inlay: "#d8382c" }) +
-          (stone ? browStone(stone[0], "#ff6a3a", INK, 4.6, stone[1]) : ""),
+          stoneAtBrow(dir, "cindrake", "#ff6a3a", INK, 4.6),
         leftSide: (k) =>
           sideLock(
             k,

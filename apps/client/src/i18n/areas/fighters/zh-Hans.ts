@@ -55,6 +55,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.title": "英雄",
   "fighters.kicker": "你的阵容 · {n} 位英雄",
   "fighters.choose": "选择你的英雄",
+  "fighters.first.play": "使用{name}",
   "fighters.back": "返回大厅",
   "fighters.card.label": "{name}，{element}，{range}，{role}",
   "fighters.card.playing": "{label}，使用中",

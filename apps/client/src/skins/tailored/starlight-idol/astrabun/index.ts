@@ -128,9 +128,10 @@ const ribbon = (k: Kit, dir: RedesignView) =>
   softBow(k, {
     cloth: PINK,
     edge: "#ffffff",
-    at: dir === "left" ? [86, 56] : [100, 55],
-    size: dir === "left" ? 1.24 : 1.5,
-    loops: dir === "left" ? [0.8, 1] : [1, 1],
+    // From the side its far loop is hidden behind the near one but for its tip.
+    ...(dir === "left"
+      ? { at: [71.6, 57], size: 1.24, loops: [0.36, 0.7], turn: 20 }
+      : { at: [100, 55], size: 1.5 }),
   });
 
 /**

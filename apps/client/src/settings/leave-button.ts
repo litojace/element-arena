@@ -17,6 +17,8 @@ export function leaveButton() {
   const live =
     !!state &&
     !state.practice &&
+    // Leaving the training costs nothing: it waits at the step reached.
+    !state.training &&
     ["briefing", "countdown", "playing", "intermission", "paused"].includes(
       state.phase,
     );

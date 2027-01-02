@@ -147,10 +147,10 @@ describe("spireZoneTheme", () => {
     paintSpireSummitGrade(recordingContext(log));
     expect(fingerprint(log)).toBe("37340:20ffb4c9");
   });
-  it("zone 2's painting is exactly what it was (recipe recorded before zone 3)", () => {
+  it("zone 2's painting is exactly what it was (recipe recorded with its moonlit summit)", () => {
     const log = paintZone(2, [11, 12, 15, 19]);
     paintLagoonSummitGrade(recordingContext(log));
-    expect(fingerprint(log)).toBe("45089:a485dcb");
+    expect(fingerprint(log)).toBe("101910:46f50703");
   });
   it("zone 3's painting is exactly what it was (recipe recorded before zone 4)", () => {
     const log = paintZone(3, [21, 22, 25, 29]);
@@ -1222,15 +1222,20 @@ describe("summit courts", () => {
       ),
     );
   });
-  it("the lagoon's summit grade darkens with a cool multiply and an abyssal edge", () => {
+  it("the lagoon's summit grade is moonlit sand: its marks kept, a shore with foam round it", () => {
     const log: string[] = [];
     paintLagoonSummitGrade(recordingContext(log));
+    // The day's color goes and its light stays, so every ripple is still there.
+    expect(log).toContain("globalCompositeOperation=color");
     const multiply = log.indexOf("globalCompositeOperation=multiply");
     expect(multiply).toBeGreaterThanOrEqual(0);
     const fill = lum(log[multiply + 1].replace("fillStyle=", ""));
-    expect(fill.b).toBeGreaterThan(fill.r + 40);
-    expect(fill.l).toBeLessThan(150);
-    expect(log.some((l) => /stop\(1,rgba\(2,12,34,0\.5/.test(l))).toBe(true);
+    // Blue leads, and it is a night, not a gray: sand under it once went gray.
+    expect(fill.b).toBeGreaterThan(fill.r + 30);
+    expect(fill.l).toBeLessThan(180);
+    // The sea lies outside the shore only: filled between it and the court.
+    const sea = log.findIndex((l) => /^fill\(.*evenodd/.test(l));
+    expect(sea).toBeGreaterThan(multiply);
   });
 });
 

@@ -60,6 +60,7 @@ export const fighters = {
   "fighters.title": "Fighters",
   "fighters.kicker": "Your roster · {n} fighters",
   "fighters.choose": "Choose your fighter",
+  "fighters.first.play": "Play as {name}",
   "fighters.back": "Back to the Lobby",
   "fighters.card.label": "{name}, {element}, {range}, {role}",
   "fighters.card.playing": "{label}, playing",
