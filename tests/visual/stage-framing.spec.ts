@@ -7,7 +7,13 @@ import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { wornEffects } from "../../scripts/effect-spread/measure";
 import { openLobby, settle } from "./helpers";
 import { shopServer } from "./shop-server";
-import { cutEdges, readInk, watchInk, type StageInk } from "./stage-ink";
+import {
+  cutEdges,
+  drawEveryMoment,
+  readInk,
+  watchInk,
+  type StageInk,
+} from "./stage-ink";
 import { setInsets } from "./ui-measure";
 
 // Owner, 1 Jan 2027: an entrance or a victory in the Shop's preview stood on
@@ -128,6 +134,7 @@ async function openStage(
   owned: string[],
 ) {
   const level = levelOf(size);
+  await drawEveryMoment(page);
   await page.addInitScript(
     (fighter) => ((window as any).__savedFighter = fighter),
     fighter,

@@ -41,6 +41,8 @@ export interface TailorView {
   armsDir: RedesignView;
   /** Only an arm's own layer may differ by this (wear.ts). */
   arms: ArmPose;
+  /** They lie across its own body (RedesignContext.across). */
+  across?: boolean;
   /** How much longer its raised arms are than the shared build's
    *  (Redesign.raisedLonger). */
   raisedLonger?: number;

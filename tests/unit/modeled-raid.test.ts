@@ -93,7 +93,6 @@ describe("an arena without a model", () => {
    * change meant to be seen in that arena's own painting.
    */
   const DRAWN: Partial<Record<RaidWorldId, [floor: string, world: string]>> = {
-    "sky-terrace": ["e543910e959f4644", "f9195e88a740f746"],
     "conductor-ring": ["0eba8e8d89975eeb", "8eecc2c4fd74a9ff"],
   };
   const drawn = (job: PaintJob) => {

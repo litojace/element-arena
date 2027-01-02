@@ -5,8 +5,8 @@ import { plainCloth } from "./bodice";
 import { clothFill, type Fabric } from "./fabric";
 import { SUNBARA_ARMS } from "./folded-arms";
 import { fold, headShade } from "./folds";
-import { endingAt, pairOfSleeves } from "./pair-of-sleeves";
-import { raisedArm, type SleeveCut } from "./sleeve";
+import { endingAt, pairOfSleeves, type SleevedArm } from "./pair-of-sleeves";
+import { ON_SHOULDER, raisedArm, type SleeveCut } from "./sleeve";
 import type { Kit, TailoredLayer, TailoredLayers, TailorView } from "./types";
 
 /**
@@ -127,15 +127,23 @@ const { front: FRONT, side: SIDE, size, reach } = SUNBARA_ARMS.raised;
 /** Both arms raised, down to the toes, for what is worn on them. */
 export const UP = raisedArm(FRONT, 0, 1, reach, size),
   UP_NEAR = raisedArm(SIDE, 38, 1, 0, size);
+/** The same across its belly: no longer under the jaw, its sleeve begins on
+ *  the shoulder. */
+const ACROSS = raisedArm(FRONT, 0, 1, ON_SHOULDER, size);
 export const bagSleeves = (made: BagSleeves) => {
-  const raised = pairOfSleeves(made.raised, {
-    front: UP,
-    near: UP_NEAR,
-    raised: {
-      front: endingAt(UP, made.raisedWrist),
-      near: endingAt(UP_NEAR, made.raisedWrist),
+  const near = endingAt(UP_NEAR, made.raisedWrist),
+    raisedFrom = (arm: SleevedArm) => {
+      const front = endingAt(arm, made.raisedWrist);
+      return pairOfSleeves(made.raised, {
+        front,
+        near,
+        raised: { front, near },
+      });
     },
-  });
-  return (view: TailorView): TailoredLayers =>
-    view.arms === "raised" ? raised(view) : folded(view.dir, made);
+    up = raisedFrom(UP),
+    across = raisedFrom(ACROSS);
+  return (view: TailorView): TailoredLayers => {
+    if (view.arms !== "raised") return folded(view.dir, made);
+    return view.across ? across(view) : up(view);
+  };
 };

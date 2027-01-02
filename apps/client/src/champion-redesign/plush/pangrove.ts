@@ -370,7 +370,17 @@ export const pangrovePolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 5.1,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, sleeveless }) {
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    arms,
+    sleeve,
+    sleeveless,
+    across,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -391,6 +401,7 @@ export const pangrovePolished: Redesign = {
             pad: t.belly,
             sleeve,
             sleeveless,
+            across,
             under: roundClaws(RAISED_NAILS, t.fur, "ivory"),
           })),
         tail: tail(k, t, back),

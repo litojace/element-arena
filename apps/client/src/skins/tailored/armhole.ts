@@ -24,11 +24,16 @@ export type Sewn =
    * (raisedOverTorso): the cloth rounds over its shoulder and comes out of the
    * bodice's own there, its line running out on the inner side.
    */
-  | "shoulder";
+  | "shoulder"
+  /**
+   * A raised arm that lies across its own body, over what the paw holds
+   * (TailorView.across): its shoulder is out in the open, round and whole.
+   */
+  | "whole";
 
 /** How the sleeves beside a body are sewn, from the front or behind. */
-export const sewnBeside = (arms: ArmPose): Sewn =>
-  arms === "raised" ? "shoulder" : "under";
+export const sewnBeside = (arms: ArmPose, across = false): Sewn =>
+  arms !== "raised" ? "under" : across ? "whole" : "shoulder";
 
 /** A sleeve's two sides, each from the shoulder down to the hem. */
 export interface Sides {
@@ -108,16 +113,23 @@ const OPENS = {
   shoulder: { upper: 0.44, lower: 0.62 },
 };
 
+/** The sleeves whose round shoulder shows: those of raised arms. */
+export const showsShoulder = (sewn: Sewn) =>
+  sewn === "shoulder" || sewn === "whole";
+/** The sleeves that come out of their bodice's own cloth. */
+type ComesOut = "across" | "shoulder";
+export const comesOut = (sewn: Sewn): sewn is ComesOut =>
+  sewn === "across" || sewn === "shoulder";
+
 export function armhole(
   { upper, lower }: Sides,
   sewn: Sewn,
   ink: string,
 ): Armhole {
-  const cut =
-    sewn === "shoulder"
-      ? rounded({ upper, lower })
-      : { upper, lower: eased(lower) };
-  if (sewn === "under") return { cut, inked: cut, ends: "" };
+  const cut = showsShoulder(sewn)
+    ? rounded({ upper, lower })
+    : { upper, lower: eased(lower) };
+  if (!comesOut(sewn)) return { cut, inked: cut, ends: "" };
   const open = (side: readonly Pt[], from: number) => {
     const fine = sampled(side, STEPS),
       start = Math.round(from * (STEPS - 1));
@@ -142,7 +154,7 @@ export function outOfBodice(
   k: Kit,
   name: string,
   art: string,
-  sewn: Exclude<Sewn, "under">,
+  sewn: ComesOut,
   along: (t: number) => Pt,
 ) {
   const [from, to] = COMES_OUT[sewn].map(along);

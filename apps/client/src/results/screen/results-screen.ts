@@ -5,6 +5,7 @@
  * part on its own, so nothing that stays is touched.
  */
 import type { CharacterId, Snapshot } from "@arena/shared";
+import { byPointer } from "../../input/click-origin";
 import { setOverlayMarkup } from "../../overlay";
 import { reducedMotion } from "../../reduced-motion";
 import { watchSheetScroll } from "../../sheet-scroll";
@@ -162,8 +163,8 @@ function listen(root: HTMLElement, champion: CharacterId | undefined) {
   });
   root.addEventListener("click", (event) => {
     const button = (event.target as Element).closest("button");
-    // (Without a pointer, detail is 0: a key, or a controller.)
-    const press = event.detail ? thumb.takeClick() : "meant";
+    // (A key or a controller always means it.)
+    const press = byPointer(event) ? thumb.takeClick() : "meant";
     if (press === "lifted" || !button || button.disabled) return;
     if (button.id === DETAILS_BUTTON) return toggleDetails(root, true);
     if (button.dataset.uiClose !== undefined) return toggleDetails(root, false);

@@ -56,6 +56,9 @@ export function loadRigTextures(scene: Phaser.Scene, assets: RigAsset[]) {
       else scene.load.svg(a.key, a.url, { width, height });
     }
 }
+/** From this many texture px an art unit, a raster is known to be finer than
+ *  its art; under it, for its art's own size with a rounded pixel. */
+export const FINER_FROM = 1.1;
 /**
  * How much bigger than its art a rig texture was rasterized: 1 for a
  * battle's textures (their art's width give or take a rounded pixel) and
@@ -64,7 +67,7 @@ export function loadRigTextures(scene: Phaser.Scene, assets: RigAsset[]) {
 export function textureResolution(key: string, sourceWidth: number) {
   const art = artWidths.get(key);
   const r = art ? sourceWidth / art : 1;
-  return r < 1.1 ? 1 : r;
+  return r < FINER_FROM ? 1 : r;
 }
 /**
  * A rig image is its art's size (and so is its origin), whatever its raster,
@@ -118,6 +121,50 @@ export function turnAbout(
   image.setFlipX(flipX);
   image.setOrigin(x + mirrorShift(image, flipX), y);
 }
+/** Said by a texture's manager when its raster is swapped for a finer or a
+ *  coarser one: the texture, and its resolution before and now. */
+const RASTER_SWAPPED = "tt-raster-swapped";
+
+/** Draw `texture` at `resolution` from now on, its raster's size already in
+ *  its frame; images that mirror it follow (keepMirroredInPlace). */
+export function setResolution(
+  texture: Phaser.Textures.Texture,
+  resolution: number,
+) {
+  const source = texture.source[0],
+    before = source.resolution;
+  if (resolution === before) return;
+  source.resolution = resolution;
+  texture.manager?.emit(RASTER_SWAPPED, texture, before, resolution);
+}
+
+/**
+ * Images on show in `scene` that mirror a texture stay where they are when its
+ * raster is swapped: `showTexture` put them there for the raster of its time.
+ * Without it ears and armour flew off whoever was drawn facing right, as a
+ * window was made wider over a comic (2 Jan 2027). Returns its end.
+ */
+export function keepMirroredInPlace(scene: Phaser.Scene) {
+  const swapped = (
+    texture: Phaser.Textures.Texture,
+    before: number,
+    now: number,
+  ) => {
+    const visit = (objects: readonly Phaser.GameObjects.GameObject[]) => {
+      for (const object of objects) {
+        const { list } = object as Phaser.GameObjects.Container;
+        if (list) visit(list);
+        const image = object as Phaser.GameObjects.Image;
+        if (image.flipX && image.texture === texture)
+          image.setOrigin(image.originX + now - before, image.originY);
+      }
+    };
+    visit(scene.children?.list ?? []);
+  };
+  scene.textures.on(RASTER_SWAPPED, swapped);
+  return () => void scene.textures.off(RASTER_SWAPPED, swapped);
+}
+
 /** What mirroring adds to an image's origin, at its own raster's size. */
 const mirrorShift = (image: Phaser.GameObjects.Image, flipX = image.flipX) =>
   flipX ? image.frame.source.resolution - 1 : 0;

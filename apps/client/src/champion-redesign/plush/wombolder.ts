@@ -340,6 +340,7 @@ export const wombolderPolished: Redesign = {
     arms,
     sleeve,
     sleeveless,
+    across,
   }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
@@ -365,6 +366,7 @@ export const wombolderPolished: Redesign = {
             pad: t.belly,
             sleeve,
             sleeveless,
+            across,
             under: roundClaws(RAISED_NAILS, t.fur, "horn"),
           })),
         wings: boulder(k, t, dir, skin),

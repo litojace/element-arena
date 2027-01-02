@@ -462,7 +462,7 @@ export const shadopusPolished: Redesign = {
   },
   groundDrop: 11.6,
   draw(ctx) {
-    const { dir, prefix, palette, sleeve, sleeveless, skin } = ctx,
+    const { dir, prefix, palette, sleeve, sleeveless, skin, across } = ctx,
       k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -492,7 +492,7 @@ export const shadopusPolished: Redesign = {
         spine,
         out,
         4,
-        side
+        side || across
           ? {}
           : sleeveless
             ? { armhole: sleeveless }

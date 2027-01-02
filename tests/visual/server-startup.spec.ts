@@ -27,6 +27,14 @@ window.fetch = async (input, init) => {
   });
 }
 
+/**
+ * How long entering the hub may take. Not the game's own promise (the curtain
+ * lifts 12 s after the server answers at the latest, CURTAIN_CAP_MS): on CI's
+ * slowest runner each step takes three times as long, and the curtain lifted
+ * just past 20 s (2 Jan 2027).
+ */
+const ENTRY_MS = 45_000;
+
 /** Connect the hub (the harness's socket waits to be told) until the curtain lifts. */
 async function enterHub(page: Page) {
   await expect
@@ -35,7 +43,7 @@ async function enterHub(page: Page) {
         await page.evaluate(() => (window as any).__sock?.fire("connect"));
         return page.locator("#server-startup").count();
       },
-      { timeout: 20_000, intervals: [300, 500] },
+      { timeout: ENTRY_MS, intervals: [300, 500] },
     )
     .toBe(0);
   await expect(page.locator("body")).not.toHaveClass(/gate-active/);
