@@ -1,6 +1,6 @@
 import { proportion } from "../art/creature-scale";
 import { groupsWith } from "../art/marks";
-import type { Kit } from "./plush/soft";
+import { comingOut, type Kit } from "./plush/soft";
 import type { Layers } from "./registry";
 
 /**
@@ -20,13 +20,19 @@ export const isOnlyRaised = (svg: string) => svg.includes(ONLY_RAISED);
 /** What a costume draws on a layer (skins/tailored/wear.ts). */
 const DRESSED = "skin-tailored";
 
+/** Over how much of its length (art units) that end comes out of the strap. */
+const STRAP_MELTS = 5;
 /**
  * A strap on the torso from the front. A raised arm lies over the torso and
- * would cut it, so its end over the shoulder (inside the path `end`) is there
- * once more, for `overRaisedArms`, with no outline of its own, as on the torso.
+ * would cut it, so its end over the shoulder, above `foot`, is there once more,
+ * for `overRaisedArms`, with no outline of its own, as on the torso. It comes
+ * softly out of the strap below it: a cut edge showed as a line across.
  */
-export const overShoulder = (k: Kit, strap: string, end: string) =>
-  strap + overArms(k.cut(strap, end));
+export const overShoulder = (k: Kit, strap: string, foot: number) =>
+  strap +
+  overArms(
+    comingOut(k, "strapEnd", strap, [100, foot], [100, foot - STRAP_MELTS]),
+  );
 /** Art of a strap's end that is there over a raised arm alone. */
 export const overArms = (end: string) =>
   `<g ${OVER_ARMS} stroke="none">${end}</g>`;

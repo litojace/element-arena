@@ -436,8 +436,8 @@ const STRAP = {
   left: "M100 108Q93 131 68 144",
   up: "M74 108Q100 134 138 150",
 } satisfies Record<RedesignView, string>;
-/** Its end over the shoulder, from the front. */
-const STRAP_END = "M105 96H140V136H105Z";
+/** Where its end over the shoulder begins, from the front. */
+const STRAP_FOOT = 133;
 const buckle = (k: Kit, t: Tones) =>
   path(
     "M94.7 131.3L102.2 126.6L107.3 134.7L99.8 139.4Z",
@@ -451,7 +451,7 @@ const strap = (k: Kit, t: Tones, dir: RedesignView) => {
     line(STRAP[dir], t.p.accent, 5) +
     (dir === "down" ? buckle(k, t) : "")
   }</g>`;
-  return dir === "down" ? overShoulder(k, whole, STRAP_END) : whole;
+  return dir === "down" ? overShoulder(k, whole, STRAP_FOOT) : whole;
 };
 /**
  * The blade on the back, in the body's own units, its handle rising. From

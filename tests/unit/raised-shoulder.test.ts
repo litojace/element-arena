@@ -200,6 +200,17 @@ describe("what lies on a shoulder", () => {
   it.each(["down", "up"] as const)("stays on the torso (%s)", (dir) => {
     expect(moved(dir)).toEqual({ x: 1, y: 2, rotation: 0 });
   });
+  // Its end is drawn again over a raised arm: cut short, it left a fine line
+  // across the strap.
+  it.each(["tidefin", "pyranda"] as const)(
+    "melts into the strap below it (%s)",
+    (id) => {
+      useRedesign(id, POLISHED[id]!);
+      const end = creatureLayers(id, "down").layers.shoulder;
+      expect(end).toContain("<mask");
+      expect(end).not.toContain("clip-path");
+    },
+  );
 });
 
 // Pyranda's cuffs stood where its shoulder had been, so the cut end of each

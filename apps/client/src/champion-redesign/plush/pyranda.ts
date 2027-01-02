@@ -377,11 +377,11 @@ const strap = (t: Tones, d: string) =>
   line(d, t.p.dark, 7) + line(d, LEATHER, 4.2);
 /** From the front: its top crosses a raised arm, its foot goes under both. */
 const frontStrap = (k: Kit, t: Tones) =>
-  overShoulder(k, strap(t, "M90 112Q98 133 130 146"), "M70 96H114V128H70Z");
+  overShoulder(k, strap(t, "M90 112Q98 133 130 146"), 129);
 /** From behind: it runs on round the side, where no arm is raised. */
 const BACK_STRAP = "M136 118Q106 140 62 148";
 /** A raised arm grows out of there: then it goes up over the shoulder. */
-const BACK_STRAP_UP = "M114.6 131.4Q121.6 126 124 102";
+const BACK_STRAP_UP = "M113.3 131.7C122 127.4 128.4 125.6 127.6 102";
 /** The one chestnut it carries, still warm. */
 const chestnut = (t: Tones, x: number, y: number) =>
   path(
