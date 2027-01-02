@@ -15,7 +15,7 @@ from raid_coliseum.palette import CYPRESS, FACE, WOOD_DARK, WOOL, WOOL_SHADE
 
 BAY, LEG, HIGH = 1.16, 0.19, 1.05       # an arch: how wide, half a pier, how high
 ARCHES = (-10.96, -9.8, -8.64, -7.48, 6.5, 7.66, 8.82, 9.98)
-STUMPS = ((-6.5, 0.62), (-5.6, 0.24), (-4.4, 0.20), (-2.6, 0.14), (2.9, 0.18), (4.6, 0.12), (5.5, 0.50))
+STUMPS = ((-5.45, 0.52), (-4.4, 0.20), (-2.6, 0.14), (2.9, 0.18), (4.6, 0.12), (5.5, 0.50))
 # Who sleeps where: across, on which row, how large.
 FLOCK = ((-8.9, 0, 1.0), (-5.2, 1, 1.1), (-4.5, 1, 0.95), (-2.0, 0, 1.0), (2.9, 2, 0.95), (3.6, 1, 1.1), (6.9, 0, 1.05), (9.0, 1, 1.0))
 
@@ -69,7 +69,7 @@ def sheep(seed):
         s.ball((0.225 * flat * math.cos(a), 0.170 * flat * math.sin(a), 0.16 + 0.155 * up), 0.060, n=2, rough=0.04)
     s.use(kit.painted("ring-face", FACE, vary=0.05, worn=0.1)).ball((-0.225, -0.130, 0.190), 0.088, (0.92, 1, 1.05), 3)
     for side in (-1, 1):
-        s.ball((-0.225 + side * 0.100, -0.115, 0.215), 0.040, (1.4, 0.6, 0.6), 2)
+        s.ball((-0.225 + side * 0.100, -0.115, 0.215), 0.036, (1.15, 0.6, 0.7), 2)
     s.use(wool).ball((-0.220, -0.105, 0.265), 0.062, (1.15, 0.9, 0.7), 2, 0.06)
     s.use(kit.painted("ring-lash", "#2c1f1c", worn=0, mottle=0))
     for side in (-1, 1):

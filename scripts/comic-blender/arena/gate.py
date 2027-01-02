@@ -21,7 +21,7 @@ def front(s, y):
     for side in (-1, 1):
         for j in range(n):
             z = (j + 0.5) * high
-            over = max(0.0, WAY * WAY - max(0.0, z + high / 2 - SPRING) ** 2)
+            over = max(0.0, WAY * WAY - max(0.0, z - high / 2 - SPRING) ** 2)
             near = WAY + 0.20 if z < SPRING else math.sqrt(over) + 0.16
             cut = near + (GATE_HALF - near) * (0.42 if j % 2 else 0.62)
             for a, b in ((near, cut), (cut, GATE_HALF)):
@@ -29,12 +29,16 @@ def front(s, y):
                     s.use(ring.any_block(s, 0.35 if j == 0 else 0.05)).box((side * (a + b) / 2, y + 0.28 - s.rnd.uniform(0, 0.02), z), (b - a - 0.02, 0.56, high - 0.02), 0.03)
     s.use(ring.joint())
     for side in (-1, 1):
-        s.box((side * (WAY + GATE_HALF + 0.1) / 2, y + 0.34, TOP / 2), (GATE_HALF - WAY - 0.14, 0.5, TOP), 0.0)
+        s.box((side * (WAY + GATE_HALF + 0.06) / 2, y + 0.34, TOP / 2), (GATE_HALF - WAY - 0.06, 0.5, TOP), 0.0)
     s.box((0, y + 0.34, (SPRING + WAY + TOP) / 2 + 0.06), (2 * GATE_HALF - 0.1, 0.5, TOP - SPRING - WAY), 0.0)
 
 
 def arch(s, y):
     """Its ring of cut stones, the keystone proud, and the jambs under it."""
+    s.use(ring.joint())  # what shows between them
+    for k in range(22):
+        t0, t1 = math.pi * k / 22, math.pi * (k + 1) / 22
+        s.slab([(-q * math.cos(t), SPRING + q * math.sin(t)) for q, t in ((WAY + 0.01, t0), (WAY + 0.24, t0), (WAY + 0.24, t1), (WAY + 0.01, t1))], y + 0.03, y + 0.29)
     for k in range(11):
         t0, t1 = (math.pi * (k + e) / 11 for e in (0.04, 0.96))
         key = k == 5

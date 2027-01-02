@@ -1,16 +1,19 @@
 """The Coliseum's outer wall before the great gate: single stones, buttresses,
-pennants, its deep arch open right through; before it Sir Prickle's mailbox
-and the ring of old stones the knock is done in."""
+the ram's two gilt horns beside the arch and its teal cloth, capstones fallen
+here and there and grass in their place, its deep arch open right through;
+before it Sir Prickle's mailbox and the ring of old stones the knock is done
+in."""
 import math
 
 import trailkit  # noqa: F401
 import kit
 import model
 import numpy as np
-from kinds import LITTLE, THING
+from kinds import GRASS, LITTLE, THING
 from vale import palette as P
 from vale import props
 
+from arena import ring
 from standing import Place, lay_ground, pebbles, sow
 from stonework import any_stone, coping, courses, mortar, trim, voussoirs, weathered
 
@@ -19,6 +22,9 @@ from .plan import ARCH_X, BAND, BUTTRESSES, DEEP, HALF, RING, SPRING, TOP, WALL,
 from .views import PANEL
 
 WEST, EAST = -10.6, 10.6
+# Where capstones have fallen from the wall: from where to where.
+FALLEN = ((-8.3, -6.9), (-3.7, -3.0), (5.3, 6.6), (8.8, 9.5))
+HORN = 0.60          # the great horns, from heart to rim
 
 
 def opening(z):
@@ -53,8 +59,9 @@ def build_wall():
                 s.use(any_stone(s, 0.15 if j > 2 else 0.5)).box((x + u, WALL - 0.12, (j + 0.5) * high), (w - 0.016, 0.42 + 0.10 * (1 - j / n), high - 0.016), 0.024)
         s.use(trim()).box((x, WALL - 0.10, TOP - 0.06), (0.62, 0.50, 0.09), 0.02)
     cut = opening(TOP + 0.05)
-    coping(s, WEST, cut[0] + 0.02, TOP - 0.02, WALL, tall=0.20)
-    coping(s, cut[1] - 0.02, EAST, TOP - 0.02, WALL, tall=0.20)
+    stops = [WEST, *(v for span in sorted((*FALLEN, (cut[0] + 0.02, cut[1] - 0.02))) for v in span), EAST]
+    for a, b in zip(stops[::2], stops[1::2], strict=True):
+        coping(s, a, b, TOP - 0.02, WALL, tall=0.20)
     kx, ky, kz = voussoirs(s, ARCH_X, SPRING, HALF, WALL, BAND, deep=DEEP)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     drop = kit.Shape("keystone", 1)
@@ -63,21 +70,33 @@ def build_wall():
     kit.stand(drop.mesh(), (0, 0, 0), index=THING)
 
 
-def pennants():
-    for unit, colour in ((1574, P.BLUE_CLOTH), (2741, P.BLUE_CLOTH)):
-        s = kit.Shape("pennant", unit)
-        x, top, y = across(unit), up(180), WALL - 0.14
-        props.hanging(s, colour, x, y, top, 0.48, 1.30)
-        s.use(props.cloth(P.GOLD_CLOTH))
-        for z in (top - 0.09, top - 0.14):
-            s.sheet([[(x - 0.24, y - 0.022, z), (x + 0.24, y - 0.022, z)], [(x - 0.24, y - 0.022, z + 0.03), (x + 0.24, y - 0.022, z + 0.03)]], smooth=False)
-        s.use(props.wood(2)).tube([(x - 0.33, y, top + 0.01), (x + 0.33, y, top + 0.01)], 0.026, 8)
-        s.use(props.iron())
-        for side in (-0.29, 0.29):  # the brackets that hold the bar to the wall
-            s.tube([(x + side, y, top + 0.01), (x + side, WALL, top + 0.06)], 0.014, 6)
-        for side in (-1, 1):
-            s.use(kit.painted("vale-gold", "#f2c14a", rough=0.35, metal=0.5, worn=0.4)).ball((x + side * 0.35, y, top + 0.01), 0.036, n=2)
-        kit.stand(s.mesh(), (0, 0, 0), index=THING)
+def horns():
+    """On the two buttresses beside the arch, for over it is no room."""
+    s = kit.Shape("gate-horns", 5)
+    for x, side in zip(BUTTRESSES[2:4], (-1, 1)):
+        ring.horn(s, x + side * 0.06, WALL - 0.42, TOP - 0.34, HORN, side)
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+
+def cloths():
+    s = kit.Shape("gate-cloths", 6)
+    for unit in (1395, 2890):
+        ring.banner(s, across(unit), WALL - 0.12, up(190), 0.56, 1.35)
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+
+def overgrown():
+    """Grass and loose stones where the capstones were."""
+    r = np.random.default_rng(66)
+    s = kit.Shape("gate-rubble", 8)
+    for a, b in FALLEN:
+        for k in range(int((b - a) * 6)):
+            x = float(r.uniform(a + 0.1, b - 0.1))
+            kit.stand(ring.tuft(k % 4), (x, WALL + 0.02, TOP - 0.11), float(r.uniform(0.8, 1.3)), float(r.uniform(0, 6)), GRASS)
+        for _ in range(3):
+            x, q = float(r.uniform(a + 0.15, b - 0.15)), float(r.uniform(0.10, 0.17))
+            s.use(any_stone(s, 0.5)).box((x, WALL + 0.10, TOP - 0.11 + q * 0.45), (q * 1.7, q * 1.3, q), 0.02, [float(v) for v in r.uniform(-0.3, 0.3, 3)])
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
 def sill():
@@ -152,7 +171,9 @@ def build(camera, look_only=False):
     sow(camera, GROUND, ((2600, 9.7, 0.3),), count=80_000 if look_only else 260_000, placed=PANEL, reach=WALL - 0.35)
     pebbles(p, grit())
     build_wall()
-    pennants()
+    horns()
+    cloths()
+    overgrown()
     sill()
     p.stand(mailbox, 9, 2600, 9.7, 1.0, 0.16)
     old_ring(p)

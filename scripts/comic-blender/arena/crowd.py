@@ -11,12 +11,14 @@ from kinds import THING
 from vale import palette as P
 from vale import props
 
+
 from .plan import AISLES, DEEP, ROWS, WAY, WORDS, bend, seat, seated
+from .ring import R
 
 SHELLS = ("#7f9d5a", "#5f9a98", "#b08e54", "#8a7fb4", "#c07f62")
 SKINS = ("#b9cf8c", "#9cc9bd", "#d9c48c", "#b9afd6")
 SPINES = ("#8a6248", "#6a5148", "#b58a58", "#9a5f45")
-SCARVES = (P.GOLD_CLOTH, P.BLUE_CLOTH, "#c65a4a")
+SCARVES = (P.GOLD_CLOTH, R.CLOTH, "#c65a4a")
 BESIDE = 0.28  # how near the middle of the stairs somebody sits
 KINDS = 20  # how many of each there are to choose from
 UP, ONE, LAP = "both arms up", "one arm up", "paws in its lap"
@@ -129,7 +131,7 @@ def little_flag(seed):
     s.use(props.wood(2)).tube([(0, 0, 0), (0.03, 0, 0.40)], 0.010, 6)
     us = [k / 6 for k in range(7)]
     line = lambda v: [(0.03 + 0.21 * u, 0.018 * math.sin(u * 5 + seed), 0.39 - 0.13 * v * (1 - 0.25 * u) - 0.012 * math.sin(u * 5)) for u in us]
-    s.use(props.cloth((P.GOLD_CLOTH, P.BLUE_CLOTH)[seed % 2])).sheet([line(1), line(0.5), line(0)])
+    s.use(props.cloth((P.GOLD_CLOTH, R.CLOTH)[seed % 2])).sheet([line(1), line(0.5), line(0)])
     return s.mesh()
 
 

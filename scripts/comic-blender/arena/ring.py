@@ -61,9 +61,13 @@ def curl(x, y, z, r, side=1, turns=9.0, start=0.35, n=46):
 
 
 def horn(s, x, y, z, r, side):
-    """One of the gate's two great horns, ridged all the way."""
-    path, t = curl(x, y, z, r, side)
-    s.use(gilt()).tube(path, (r * 0.33 * (1 - 0.72 * t) * (1 + 0.10 * np.sin(t * 70))).tolist(), 12)
+    """One of the gate's two great horns: thick where it grows, drawn in to a
+    point, and ridged all the way, each ridge steep toward the root."""
+    path, t = curl(x, y, z, r, side, n=560)
+    ridge = (31 * t ** 0.82) % 1.0
+    swell = np.where(ridge < 0.16, ridge / 0.16, 1 - 0.55 * (ridge - 0.16) / 0.84)
+    root = np.sqrt(np.clip(t / 0.012, 0.05, 1))
+    s.use(gilt()).tube(path, (r * 0.34 * (1 - 0.90 * t ** 0.85) * (0.86 + 0.17 * swell) * root).tolist(), 24)
 
 
 def banner(s, x, y, top, wide, long):
@@ -77,3 +81,18 @@ def banner(s, x, y, top, wide, long):
     coil, _ = curl(x, 0, top - long * 0.42, wide * 0.27, 1, 8.6, 2.4, 24)
     s.tube([(a, y - 0.045, c) for a, _, c in coil], np.linspace(wide * 0.08, wide * 0.036, 24).tolist(), 6)
     s.use(timber()).tube([(x - wide * 0.62, y, top + 0.01), (x + wide * 0.62, y, top + 0.01)], 0.026, 8)
+
+
+_tufts = {}
+
+
+def tuft(seed):
+    """A tuft of dry grass, thick blades for the pen."""
+    if seed not in _tufts:
+        s = kit.Shape("tuft", seed)
+        for k in range(13):
+            a, lean, tall = s.rnd.uniform(0, math.tau), s.rnd.uniform(0.02, 0.10), s.rnd.uniform(0.10, 0.21)
+            s.use(kit.painted(f"ring-grass{k % 3}", (R.GRASS, R.GRASS_LIT, R.LEAF[1])[k % 3], worn=0, mottle=0.1))
+            s.tube([(0.03 * math.cos(a), 0.03 * math.sin(a), 0), (0.03 * math.cos(a) + lean * 0.4 * math.cos(a), lean * 0.4 * math.sin(a), tall * 0.6), (0.03 * math.cos(a) + lean * 1.3 * math.cos(a), lean * 1.3 * math.sin(a), tall)], [0.011, 0.009, 0.002], 5)
+        _tufts[seed] = s.mesh()
+    return _tufts[seed]

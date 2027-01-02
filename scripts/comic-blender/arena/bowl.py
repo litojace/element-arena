@@ -48,7 +48,7 @@ def leaning(x):
 def wall():
     """Five courses of big squared blocks, chipped, grayer toward the sand."""
     s = kit.Shape("north-wall", 21)
-    for a, b in ((WEST, -GATE_HALF), (GATE_HALF, EAST)):
+    for a, b in ((WEST, 0.3 - GATE_HALF), (GATE_HALF - 0.3, EAST)):
         backing(s, 0.0, TOP, 0.0, a, b)
     n = 5
     high = (TOP - CAP) / n
@@ -135,25 +135,10 @@ def tufts():
     for i in range(54):
         row = int(r.integers(-1, ROWS))
         x = float(r.uniform(WEST, EAST))
-        if abs(x) < GATE_HALF + 0.2:
+        if abs(x) < GATE_HALF + 0.2 or (row >= 0 and not (seated(row, x, 0.12) and all(abs(x - a) > AISLE for a in AISLES))):
             continue
         back, top = (0.05, TOP) if row < 0 else seat(row)
-        kit.stand(props.bush(i % 3 + 1) if i < 3 else _blades(i % 4), (x, bend(x) + back + 0.02, top - 0.01), 0.35 if i < 3 else float(r.uniform(0.7, 1.3)), float(r.uniform(0, 6)), GRASS)
-
-
-_made = {}
-
-
-def _blades(seed):
-    """A tuft of dry grass, thick blades for the pen."""
-    if seed not in _made:
-        s = kit.Shape("tuft", seed)
-        for k in range(13):
-            a, lean, tall = s.rnd.uniform(0, math.tau), s.rnd.uniform(0.02, 0.10), s.rnd.uniform(0.10, 0.21)
-            s.use(kit.painted(f"ring-grass{k % 3}", (ring.R.GRASS, ring.R.GRASS_LIT, ring.R.LEAF[1])[k % 3], worn=0, mottle=0.1))
-            s.tube([(0.03 * math.cos(a), 0.03 * math.sin(a), 0), (0.03 * math.cos(a) + lean * 0.4 * math.cos(a), lean * 0.4 * math.sin(a), tall * 0.6), (0.03 * math.cos(a) + lean * 1.3 * math.cos(a), lean * 1.3 * math.sin(a), tall)], [0.011, 0.009, 0.002], 5)
-        _made[seed] = s.mesh()
-    return _made[seed]
+        kit.stand(props.bush(i % 3 + 1) if i < 3 else ring.tuft(i % 4), (x, bend(x) + back + 0.02, top - 0.01), 0.35 if i < 3 else float(r.uniform(0.7, 1.3)), float(r.uniform(0, 6)), GRASS)
 
 
 def grit(many=520):

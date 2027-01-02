@@ -77,7 +77,7 @@ class Sand(Meadow):
         all of it along the wall and where something was dragged."""
         out = np.hypot(k.x - HEART[0], k.y - HEART[1]) * PX
         whole = RINGS[-1][1]
-        bare = 0.16 * smooth(whole + 30, whole - 60, out) - 0.10 * smooth(2.0, 0.6, WALL - k.y)
+        bare = 0.24 * smooth(whole + 30, whole - 60, out) - 0.10 * smooth(2.0, 0.6, WALL - k.y)
         return smooth(0.47, 0.55, k.wide * 0.55 + k.mid * 0.30 + k.fine * 0.15 - bare)
 
     def heights(self, x, y, lie=None):
@@ -93,7 +93,7 @@ class Sand(Meadow):
         col, bare = super().colours(k.x, k.y, k)
         deep, thrown = self.dug(k)
         over = self.sanded(k)
-        col = mix(mix(paving(k)[0], col, 0.16), col, over)
+        col = mix(mix(paving(k)[0], col, 0.08), col, over)
         col = col * (1 - 0.16 * smooth(0.05, 0.35, over) * smooth(0.75, 0.45, over))[..., None]  # its own low edge
         col = mix(col, rgb(P.ROAD) * 0.62, deep * 0.62)
         return np.clip(mix(col, rgb(P.ROAD_LIT) * 1.06, thrown * 0.55), 0, 1), bare
