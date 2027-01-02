@@ -1258,7 +1258,7 @@ export class Arena {
     const counter = this.has(target, "counter");
     if (amount > 0)
       target.statuses = target.statuses.filter((s) => s.kind !== "stealth");
-    let dealt = amount;
+    let dealt = amount * this.hitShare(target, owner);
     if (ability && source && this.has(source, "empower"))
       dealt *= STATUS_RULES.empowerDamage;
     let comboName: string | undefined;
@@ -1522,6 +1522,15 @@ export class Arena {
   damageLimit(target: Fighter) {
     return target.hp;
   }
+  /**
+   * The share of a hit by `owner` that reaches `target`: 1, except in a
+   * story stage (story/story-arena.ts). Every hit reads it once, here in
+   * `damage`, or in `reflectDamage` for a shot thrown back. What a guard
+   * throws back is worked out from the whole hit.
+   */
+  protected hitShare(_target: Fighter, _owner: string) {
+    return 1;
+  }
   /** What reaches health of a hit (a mode's own shield takes its part). */
   protected soak(_target: Fighter, dealt: number) {
     return dealt;
@@ -1674,7 +1683,10 @@ export class Arena {
     amount: number,
     share = STATUS_RULES.counterReflection,
   ) {
-    const reflected = Math.min(source.hp, amount * share);
+    const reflected = Math.min(
+      source.hp,
+      amount * share * this.hitShare(source, target.id),
+    );
     source.hp -= reflected;
     source.stats.received += reflected;
     target.stats.dealt += reflected;
