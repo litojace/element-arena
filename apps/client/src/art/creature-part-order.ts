@@ -78,7 +78,9 @@ function ownOrder(id: CharacterId): CreaturePart[] {
     ...creatureParts.filter((p) => p !== "tail" && p !== "backpiece"),
   ];
 }
-function chinOverScarf(order: readonly CreaturePart[]): CreaturePart[] {
+/** The order of a head that hangs or has fallen, from the front or the side:
+ *  what is round the neck goes under it, never across its eyes and mouth. */
+export function chinOverScarf(order: readonly CreaturePart[]): CreaturePart[] {
   return order
     .filter((p) => p !== "scarf")
     .flatMap((p) => (p === "earFar" ? ["scarf", p] : p));

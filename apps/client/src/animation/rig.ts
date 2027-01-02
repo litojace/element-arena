@@ -120,7 +120,7 @@ import {
   paletteFor,
   type SkinLook,
 } from "../creature-design";
-import { raisedOverTorso } from "../art/creature-part-order";
+import { chinOverScarf, raisedOverTorso } from "../art/creature-part-order";
 import { fadeWhole } from "./whole-fade";
 import { rigGroundDrop } from "../ground";
 import {
@@ -377,7 +377,8 @@ export class FighterRig {
   private images = new Map<Part, Phaser.GameObjects.Image>();
   private effects: Phaser.GameObjects.Graphics;
   private dir: Facing = "down";
-  /** The chin lies over the scarf (frontPartOrder). */
+  /** The head hangs or has fallen: its chin lies over the scarf
+   *  (chinOverScarf). */
   private chinOver = false;
   private previousRotations = new Map<Part, number>();
   /** Its arms were turned over in the last frame (REAR_ARMS_MIRRORED). */
@@ -832,10 +833,12 @@ export class FighterRig {
   }
   /** Its parts from back to front; a weapon in the paw lies under that arm. */
   private stack(dir: Facing) {
-    const atRest =
+    const upright =
         dir === "down"
-          ? frontPartOrder(this.character, this.chinOver ? "beaten" : "normal")
+          ? frontPartOrder(this.character)
           : profilePartOrder(dir, this.character),
+      // From behind the neck's back is the nearer, however the head hangs.
+      atRest = this.chinOver && dir !== "up" ? chinOverScarf(upright) : upright,
       order = (
         dir === "left" || dir === "right"
           ? atRest
@@ -1093,7 +1096,7 @@ export class FighterRig {
     const state = this.controller.update(pose, now, speed * 0.65);
     const dir = facing(pose.angle);
     const turned = dir !== this.dir,
-      chinOver = state === "beaten";
+      chinOver = state === "beaten" || state === "defeat";
     if (turned || chinOver !== this.chinOver) {
       this.dir = dir;
       this.chinOver = chinOver;
@@ -1844,7 +1847,7 @@ export class FighterRig {
       }
     } else if (reduced) this.springs.clear();
     if (redesign) settleTail(redesign, tail, dir);
-    if (this.wears(dir, "scarf")) sewOn(scarf);
+    if (redesign) sewOn(scarf);
     const flap = this.images.get("shoulder");
     if (
       flap &&

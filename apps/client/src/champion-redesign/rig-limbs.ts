@@ -295,11 +295,12 @@ export function settleTail(
   if (most) tail.rotation = most * Math.tanh(tail.rotation / most);
 }
 
-/** How far a costume's piece on the scarf layer may turn on the body (radians). */
+/** How far what is on the scarf layer may turn on the body (radians). */
 const SEWN_SWING = 0.07;
 /**
- * A costume's cape, pack or collar shares the layer of the champion's own
- * scarf, which swings freely: worn on the back, it only gives a little.
+ * The scarf layer swings freely, but what a champion has on it fits its neck (a
+ * ruff, a towel, a kerchief), as a costume's cape, pack or collar fits its
+ * back: each only gives a little.
  */
 export function sewOn(scarf: Pick<Limb, "rotation">) {
   scarf.rotation = SEWN_SWING * Math.tanh(scarf.rotation / SEWN_SWING);
