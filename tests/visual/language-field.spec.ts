@@ -102,11 +102,13 @@ const fieldProblems = (page: Page, inset: typeof NO_INSETS) =>
     )
       out.push("outside the safe area");
     const name = field.querySelector<HTMLElement>(".gate-language-name")!;
-    if (
-      name.scrollWidth > name.clientWidth + 1 ||
-      field.scrollWidth > field.clientWidth + 1
-    )
-      out.push("name cut");
+    if (name.scrollWidth > name.clientWidth + 1) out.push("name cut");
+    // Globe, name and arrow lie on the wood (the spar past it is no measure).
+    for (const part of field.children) {
+      const r = part.getBoundingClientRect();
+      if (r.left < f.left + 4 || r.right > f.right - 4)
+        out.push(`${part.classList[0]} off the wood`);
+    }
     const meets = (
       what: string,
       r: { [k in "left" | "right" | "top" | "bottom"]: number },

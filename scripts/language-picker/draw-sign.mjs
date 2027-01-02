@@ -38,12 +38,13 @@ function grain(rnd, x, y, w, h, count) {
   return `<path d="${dark}" stroke="#4c241f" stroke-width=".7" opacity=".5"/><path d="${light}" stroke="#e0a271" stroke-width=".6" opacity=".45"/>`;
 }
 
-/** A plank with hand-cut ends, its lit upper edge and its shaded foot. */
-function plank(rnd, x, y, w, h, fill, fibers) {
+/** A plank with hand-cut ends, its lit upper edge and its shaded foot. `lit`
+ *  is low where the edge runs behind the words. */
+function plank(rnd, x, y, w, h, fill, fibers, lit = 0.8) {
   const r = () => (rnd() - 0.5) * 2;
   const X = x + w;
   const d = `M${n(x + 1.2)} ${n(y)}L${n(X - 1.2)} ${n(y)}L${X} ${n(y + h * 0.3)}l${n(-1.2 + r() * 0.4)} ${n(h * 0.22)}l${n(1 + r() * 0.3)} ${n(h * 0.24)}L${n(X - 1)} ${n(y + h)}L${n(x + 1.4)} ${n(y + h)}L${x} ${n(y + h * 0.7)}l${n(1.2 + r() * 0.4)} ${n(-h * 0.24)}L${n(x + 0.2)} ${n(y + h * 0.22)}z`;
-  return `<path d="${d}" fill="url(#${fill})" stroke="${PEN}" stroke-width="1.2" stroke-linejoin="round"/>${grain(rnd, x, y, w, h, fibers)}<path d="M${x + 2.4} ${n(y + 1.2)}H${X - 2.4}" stroke="#f0bd88" stroke-width=".9" opacity=".8"/><path d="M${x + 2.4} ${n(y + h - 1.3)}H${X - 2.4}" stroke="#3f1c1c" stroke-width="1.2" opacity=".4"/>`;
+  return `<path d="${d}" fill="url(#${fill})" stroke="${PEN}" stroke-width="1.2" stroke-linejoin="round"/>${grain(rnd, x, y, w, h, fibers)}<path d="M${x + 2.4} ${n(y + 1.2)}H${X - 2.4}" stroke="#f0bd88" stroke-width=".9" opacity="${lit}"/><path d="M${x + 2.4} ${n(y + h - 1.3)}H${X - 2.4}" stroke="#3f1c1c" stroke-width="1.2" opacity=".4"/>`;
 }
 
 const wood = (id, top, middle, foot) =>
@@ -59,7 +60,7 @@ const svg = (w, h, body, extra = "") =>
 function sign() {
   const rnd = seeded(41);
   // 10 px round the spar, 10 px of rope, 36 px of wood.
-  const at = [16, 144];
+  const at = [9, 151];
   const ropes = at
     .map((x) => {
       const down = `M${x} 7V25`;
@@ -79,7 +80,7 @@ function sign() {
   return svg(
     160,
     56,
-    `<defs>${wood("a", "#ad6a46", "#92543c", "#874a38")}${wood("b", "#905040", "#804437", "#5b2e2f")}</defs>${plank(rnd, 2, 38, 156, 17.2, "b", 7)}${plank(rnd, 1, 20, 158, 18, "a", 7)}<path d="M5 47.5l6 .5M155 30l-6 .8" stroke="${PEN}" stroke-width=".9"/>${iron}${ropes}`,
+    `<defs>${wood("a", "#ad6a46", "#92543c", "#874a38")}${wood("b", "#905040", "#804437", "#5b2e2f")}</defs>${plank(rnd, 2, 38, 156, 17.2, "b", 7, 0.25)}${plank(rnd, 1, 20, 158, 18, "a", 7)}<path d="M5 47.5l6 .5M155 30l-6 .8" stroke="${PEN}" stroke-width=".9"/>${iron}${ropes}`,
   );
 }
 
