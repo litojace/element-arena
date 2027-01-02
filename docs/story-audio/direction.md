@@ -43,7 +43,7 @@ Loudest 50 ms in a phone's range at the default sliders; a place's too:
 | The ground underfoot   | −32 dB                 | Down 8 dB                  |
 | An effect              | −34 dB                 | Down 8 dB                  |
 | What goes on and on    | −40 dB                 | Down 8 dB                  |
-| A bubble's pop         | −26 dB, for 0.04 s     | Down 8 dB                  |
+| A bubble's pop         | −28 dB, for 0.04 s     | Down 8 dB                  |
 | A place                | −49 to −41 dB          |                            |
 
 - **The Hum and the sour note** (21 Dec) **and the "mm"** (22 Dec) keep the level and the pitch the owner chose by ear; who hums them is new (1 Jan, "The voices", below).
@@ -74,21 +74,21 @@ The owner, about 10:28 PM PT, of a clip of three levels: "tiếng khung cảnh t
 
 - **Nothing runs on under a page.** One soft wave comes, hisses and leaves; a gust or a rustle of 2 to 4 s, then 8 s of rest or more; drops of rain; the fire's crackles; a fountain's trickle. Where the picture shows nothing that sounds, nothing is heard.
 - **With its air, without its roar:** cut below 450 to 600 Hz, not muffled from above.
-- **The page's own sounds lead.** At its loudest a place is 15 dB under a bubble's pop, from 200 Hz to 2 kHz too, and goes down 8 dB more under every pop, step and event (80 ms down, 600 ms back).
+- **The page's own sounds lead.** At its loudest a place is 12 dB under a bubble's pop, from 200 Hz to 2 kHz too, and goes down 8 dB more under every pop, step and event (80 ms down, 600 ms back).
 - **No animal goes on and on:** crickets late at night among trees, a few chirps and a rest, 23 dB under a clear sound, with nothing under them; a bird or a crow two or three times on an eerie page.
 - **No giggles, and no small voice made higher than it was:** they sound eerie (the owner, 31 Dec: "cười ghê quá"). Lumiwick's laugh, a boss's, stays.
 - `tests/unit/story-soundscapes.test.ts` holds all of it.
 
 ## The bubbles' pop
 
-**A tok on wood** (the owner, 1 Jan, of six sounds of different kinds: "Tiếng bong bóng: Chọn số 2"), at the level they chose on 31 Dec ("Chọn mức 3").
+**A short round pop, its note running up** (the owner, 1 Jan, of four rounder and more cartoon ones beside the wooden tok there was: "chọn số 3 cho bong bóng, nhưng cho âm lượng nhỏ lại chút").
 
-- **Dry and short:** heard for 60 ms, gone in 120, most of it from 300 Hz to 1 kHz, nothing shrill and no thump. It is no note, so it is never taken for a Keeper's (`scripts/sounds/cut-story-sounds.py`).
-- **Three takes,** a little apart in pitch and as loud as each other, never the same one twice running.
-- **Never a rattle:** two on a panel are at least 1 s apart. After a knock on the same wood it waits, or it would be one knock more.
-- **Not the button's tick:** that one is half as long (32 ms), lower, about 4 dB softer, and always first.
-- **One level,** `BUBBLE_POP` in `bubble-pops.ts`, 10 dB over the first pop. On a soft or silent page it plays softer with the page, by 6 dB at the most.
-- **The effects stand 2 dB higher beside it.** Over 0.2 s, which is about how long the ear adds a sound up, the pop is level with them: it marks a bubble and never beats what the page is about.
+- **Round and short:** heard for 40 ms, its note rising from about 500 to 850 Hz, nothing over 2 kHz to bite and no thump. It is over too soon to be taken for a Keeper's note (`scripts/sounds/cut-story-sounds.py`).
+- **Three takes,** from three recordings of one set, a little apart in pitch and as loud as each other, never the same one twice running.
+- **Never a rattle:** two on a panel are at least 1 s apart, and after a knock it waits.
+- **One level,** `BUBBLE_POP` in `bubble-pops.ts`: 3 dB under the one the owner heard in the clip they chose from. On a soft or silent page it plays softer with the page, by 6 dB at the most.
+- **The place makes the room for it,** not the pop: by the time a bubble pops, the place behind it is 20 dB under it, on every page (`tests/unit/story-soundscapes.test.ts`).
+- **The effects stand over it.** It marks a bubble and never beats what the page is about.
 
 ## The gestures
 
@@ -118,7 +118,7 @@ chỗ thích hợp"). They are real instruments, plucked and struck, never a voi
   a sad or ashamed face on it, or from a gentle face (but for a giggle and a
   shrug). A page whose light gesture is meant tenderly says `plain: "why"` in
   its sheet of sounds; one act says `sound: false`.
-- **Under the bubbles' pop** (rung `light`), nothing that bites over 2.6 kHz, all in
+- **3 dB and more under the bubbles' pop** (rung `light`), so the bubble stays the clearer of the two; nothing that bites over 2.6 kHz, all in
   C's five notes, so none is sour beside a Keeper's.
 
 ## The stone that breaks

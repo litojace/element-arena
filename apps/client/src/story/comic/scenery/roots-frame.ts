@@ -1,6 +1,6 @@
 /**
  * Where things lie in a painted picture of the Roots' hall
- * (scenery/paint/roots.ts), in the frame every wide picture shares
+ * (scripts/comic-blender/root_hall), in the frame every wide picture shares
  * (vale-frame.ts). One small light stands on the floor in the middle: what
  * is painted turns its lit side to it, and the light itself is drawn live.
  */
