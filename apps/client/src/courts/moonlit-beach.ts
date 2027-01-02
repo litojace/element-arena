@@ -102,7 +102,7 @@ function ridge(
   };
   // Shaded on the far side of the moon, lit on its own.
   body(0, 1.5, "rgba(34,26,22,0.3)");
-  body(1, 0, "rgba(255,238,210,0.24)");
+  body(1, 0, "rgba(194,214,252,0.27)");
 }
 
 /**
@@ -225,6 +225,16 @@ function sea(c: Ctx) {
   ] as const) {
     shore(c, inset);
     c.strokeStyle = color;
+    c.lineWidth = width;
+    c.stroke();
+  }
+  // The moon on the wet sand by the water: pale, cool and thin.
+  for (const [inset, width, alpha] of [
+    [SHORE.in + 8, 14, 0.1],
+    [SHORE.in + 6, 7, 0.15],
+  ] as const) {
+    shore(c, inset);
+    c.strokeStyle = `rgba(190,212,240,${alpha})`;
     c.lineWidth = width;
     c.stroke();
   }
