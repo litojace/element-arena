@@ -55,39 +55,57 @@ def strips(all_, scale, first_row):
     return np.concatenate(pictures), notes
 
 
-def main():
+def packed(name, clips, picture_of, place, scale, still, quality, on_ground=None):
+    """Every drawing of `clips` (drawings.Clip) on one sheet, and its map, both
+    called `name`; `-low` takes the moments of Low graphics. `picture_of(clip,
+    t)`: that moment painted, at the sheet's scale. `place`: where the picture's
+    corner lies from the water's spot, in units. `on_ground`: the strips that
+    lie under it, and their scale."""
+    tiles, mapped = [], []
+    for it in clips:
+        drawings = []
+        for t in it.low if name.endswith("-low") else it.at:
+            cut, (left, top) = trimmed(picture_of(it, t))
+            held, runs = tiled(cut)
+            drawings.append(dict(at=t, left=round(float(left / scale + place[0]), 2), top=round(float(top / scale + place[1]), 2),
+                                 w=cut.shape[1], h=cut.shape[0],
+                                 tile=sum(map(len, tiles)), runs=runs))
+            tiles.append(held)
+        mapped.append(dict(front=it.front, until=it.until, glides=it.glides, meltsFrom=it.melts_from, loopsFrom=it.loops_from, drawings=drawings))
+    sheet = laid(np.concatenate(tiles))
+    ground_notes = []
+    if on_ground:
+        pictures, ground_notes = strips(*on_ground, sheet.shape[0])
+        sheet = np.concatenate([sheet, pictures])
+    size = save(name, sheet, dict(scale=scale, still=still, ground=ground_notes, clips=mapped), quality)
+    print(f"{name}: {sum(len(c['drawings']) for c in mapped)} drawings and {len(ground_notes)} strips, {size}")
+
+
+def options():
+    """What the packer was asked for, and the work folder's own notes."""
     a = argparse.ArgumentParser()
     a.add_argument("work")
     a.add_argument("--low", action="store_true", help="the sheet of a phone on Low graphics")
     a.add_argument("--quality", type=int, default=74)
     o = a.parse_args()
     with open(os.path.join(o.work, "meta.json")) as f:
-        meta = json.load(f)
+        return o, json.load(f)
+
+
+def main():
+    o, meta = options()
     water = WATERS[meta["water"]]
     scale, ground_scale = water.low_scale if o.low else water.scale
     x0, _, r0, _ = meta["window"]
     origin_unit, origin_row = water.origin or stage.PANEL.seen(*stage.HIT, 0.0)[:2]
-    tiles, clips = [], []
-    for it in water.clips:
-        drawings = []
-        for t in it.low if o.low else it.at:
-            film = float(breaker.film(t / 1000)) if it.front else 0.0
-            render = np.load(os.path.join(o.work, name_of(t) + "-light.npy"))
-            picture = small(brush.painted(render, meta["scale"], film), scale / meta["scale"])
-            cut, (left, top) = trimmed(picture)
-            held, runs = tiled(cut)
-            drawings.append(dict(at=t, left=round(float(left / scale + x0 - origin_unit), 2), top=round(float(top / scale + r0 - origin_row), 2),
-                                 w=cut.shape[1], h=cut.shape[0],
-                                 tile=sum(map(len, tiles)), runs=runs))
-            tiles.append(held)
-        clips.append(dict(front=it.front, until=it.until, glides=it.glides, meltsFrom=it.melts_from, loopsFrom=it.loops_from, drawings=drawings))
-    sheet = laid(np.concatenate(tiles))
-    on_ground, ground_notes = strips(water.strips, ground_scale, sheet.shape[0])
-    sheet = np.concatenate([sheet, on_ground])
-    name = meta["water"] + ("-low" if o.low else "")
-    size = save(name, sheet, dict(scale=scale, still=water.still, ground=ground_notes, clips=clips), o.quality)
-    notes = [d for c in clips for d in c["drawings"]]
-    print(f"{name}: {len(notes)} drawings and {len(ground_notes)} strips, {size}")
+
+    def picture_of(clip, t):
+        film = float(breaker.film(t / 1000)) if clip.front else 0.0
+        render = np.load(os.path.join(o.work, name_of(t) + "-light.npy"))
+        return small(brush.painted(render, meta["scale"], film), scale / meta["scale"])
+
+    packed(meta["water"] + ("-low" if o.low else ""), water.clips, picture_of,
+           (x0 - origin_unit, r0 - origin_row), scale, water.still, o.quality, (water.strips, ground_scale))
 
 
 if __name__ == "__main__":

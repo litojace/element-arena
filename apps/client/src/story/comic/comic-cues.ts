@@ -101,17 +101,21 @@ export const SOUND_WAIT_MS = 3000;
  * so its first sound is neither late nor missing: it shows once both are
  * in. The sounds are asked for first and are far the smaller, so on a slow
  * network they have all the time the pictures take, and SOUND_WAIT_MS more.
+ * `song`: a film's own, on its way; it is waited for as they are.
  */
 export async function withRecordings<T>(
   comic: Comic,
   audio: ComicAudio | undefined,
   stage: () => Promise<T>,
+  song?: Promise<void>,
 ): Promise<T> {
   // (The long beds last: a slow phone has the sounds that are on time first.)
-  const sounds = audio?.prepareSounds([
-    ...comicRecordings(comic),
-    ...comicBeds(comic),
-  ]);
+  const sounds =
+    audio &&
+    Promise.all([
+      audio.prepareSounds([...comicRecordings(comic), ...comicBeds(comic)]),
+      song,
+    ]);
   const opened = await stage();
   if (!sounds) return opened;
   let timer: ReturnType<typeof setTimeout> | undefined;

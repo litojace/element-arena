@@ -40,25 +40,22 @@
   font-size: clamp(22px, 3.3vw, 50px);
   line-height: 1.25;
 }
-/* Bare words over the picture; the whole screen takes the tap. */
-:root[data-ui="poster"] .story-comic .sp-skip {
+/* A Keeper under its light: its shape alone, pale and faint as mist. */
+:root[data-ui="poster"] .is-premiere .sc-panel .sc-actor.is-silhouette.is-hazy {
+  filter: brightness(0) invert(0.78) sepia(1) hue-rotate(205deg) saturate(1.5)
+    opacity(0.36);
+}
+/* Skip (story-hold-skip.css) in the picture's corner, off its edge. */
+:root[data-ui="poster"] .story-comic.is-premiere .hold-skip {
   position: absolute;
   z-index: 3;
-  right: var(--safe-right, 0px);
-  /* At the picture's foot, not on its edge. */
-  bottom: max(var(--safe-bottom, 0px), (100% - var(--film-tallest)) / 2);
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--paper);
-  font: 700 clamp(13px, 1.2vw, 18px) / 1.35 var(--font-body);
-  text-shadow: var(--bare-word-rim);
-  cursor: pointer;
+  right: calc(var(--safe-right, 0px) + 12px);
+  bottom: calc(
+    max(var(--safe-bottom, 0px), (100% - var(--film-tallest)) / 2) + 12px
+  );
   transition: opacity 200ms ease-out;
 }
-:root[data-ui="poster"] .story-comic.is-titled .sp-skip {
+:root[data-ui="poster"] .story-comic.is-titled .hold-skip {
   opacity: 0;
   pointer-events: none;
 }
