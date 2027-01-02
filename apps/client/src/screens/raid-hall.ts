@@ -1,3 +1,4 @@
+import { downloadAhead } from "../art/ahead-line";
 import { savesData } from "../net/save-data";
 import type {
   RaidAttack,
@@ -105,22 +106,13 @@ const FOCUS_KEYS = [
  * connection, and the service worker keeps each once fetched (sw.ts).
  * Bytes only: nothing is decoded or kept in memory here (the hall's cards
  * alone would hold about 25 MB decoded); each decodes as a screen shows it.
- * Low priority, the second wave only once no battle is on, and not at all
- * when the player asked to save data.
+ * In the line of all that is downloaded ahead (art/ahead-line.ts), and not
+ * at all when the player asked to save data.
  */
 export async function warmRaidPictures() {
   if (savesData()) return;
-  const download = (urls: string[]) =>
-    Promise.allSettled(
-      urls.map((url) =>
-        fetch(url, { priority: "low" } as RequestInit).then((r) => r.blob()),
-      ),
-    );
   const { hall, more } = raidPictures();
-  await download(hall);
-  while (document.body.classList.contains("battle-active"))
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-  await download(more);
+  await downloadAhead("raids", [...hall, ...more]);
 }
 
 export function openRaids(

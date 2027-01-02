@@ -1,5 +1,5 @@
-// What loads in the background outside a match: the skill tiles (skill-tiles.ts)
-// and the next start's painting (loading-art.ts). At a match's end it waits
+// What loads in the background outside a match, by its one line
+// (art/ahead-line.ts): here, the skill tiles (skill-tiles.ts). At a match's end it waits
 // until the results have come in, whatever was played
 // (results/screen/entrance.ts): a download in the middle makes the stars, the
 // bars and the winner stutter. Then it goes on, ahead of the next match.
@@ -9,12 +9,12 @@ import { ENDS, PHONE, SIZE, playOut } from "../../scripts/results-2-0/ends";
 test.use({ viewport: SIZE, isMobile: true, hasTouch: true });
 
 /**
- * A move of nobody in these matches, among the first tiles to load. It stays
- * on its way until the match ends, so the rest are still to come then, however
- * fast this machine is. (Held in the page: a request that never ends would
- * hold the page's own load.)
+ * The bosses' attacks, which no fight draws. They stay on their way until the
+ * match ends and take every place in the line (art/ahead-line.ts), so the rest
+ * are still to come then, however fast this machine is. (Held in the page: a
+ * request that never ends would hold the page's own load.)
  */
-const HELD = "tile-crystal-cage";
+const HELD = "tile-attack-";
 
 /** What was on the screen each time one of them was asked for. */
 interface Asked {
@@ -28,6 +28,7 @@ const watchLoading = (page: Page) =>
     const w = window as any,
       src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src")!;
     w.__asked = [];
+    w.__heldTiles = [];
     /** Asked of the page itself as the tile is, so no clock is compared. */
     const comingIn = () => {
       const words = document.querySelector("#arena-overlay .rx-words");
@@ -45,7 +46,7 @@ const watchLoading = (page: Page) =>
     Object.defineProperty(HTMLImageElement.prototype, "src", {
       ...src,
       set(url: string) {
-        const picture = /\/((?:tile|startup-art)-[^/?]+)\.webp/.exec(url)?.[1],
+        const picture = /\/(tile-[^/?]+)\.webp/.exec(url)?.[1],
           finished = w.__snap?.phase === "finished";
         if (picture)
           w.__asked.push({
@@ -54,18 +55,18 @@ const watchLoading = (page: Page) =>
             comingIn: finished ? comingIn() : [],
           });
         const ask = () => src.set!.call(this, url);
-        if (picture === held && !w.__ending) w.__heldTile = ask;
+        if (picture?.startsWith(held) && !w.__ending) w.__heldTiles.push(ask);
         else ask();
       },
     });
   }, HELD);
-/** The tile held back comes (a match that starts at once: it wasn't asked for
- *  yet, and won't be held), and the next few may be asked for. */
+/** The tiles held back come (a match that starts at once: they weren't asked
+ *  for yet, and won't be held), and the next few may be asked for. */
 const letGo = (page: Page) =>
   page.evaluate(() => {
     const w = window as any;
     w.__ending = true;
-    w.__heldTile?.();
+    w.__heldTiles.forEach((ask: () => void) => ask());
   });
 
 for (const [name, victory] of [
