@@ -1,3 +1,4 @@
+import { clothFront, edgeOn } from "../../props/edge-on";
 import {
   group,
   line,
@@ -14,8 +15,8 @@ import {
 } from "../../stars-stripes/props/close-cap";
 import type { Kit } from "../../types";
 import { lightSeam } from "../kit/light";
-import { CHANNEL, DROP, RAIN, SUN } from "./cloth";
-import { cloudlet } from "./cloud";
+import { CHANNEL, CLOUD, DROP, RAIN, SUN } from "./cloth";
+import { CLOUDLET, cloudlet } from "./cloud";
 
 /** A soft rain hat, its brim turned up in front and long behind. */
 const HAT: CloseCap = {
@@ -86,11 +87,17 @@ const brim = (k: Kit, dir: RedesignView) => {
 export const rainHat = (k: Kit, dir: RedesignView) =>
   closeCap(k, dir, HAT) +
   brim(k, dir) +
-  group(
-    cloudlet(k, "badge"),
-    dir === "down"
-      ? "translate(100 55) scale(.92)"
-      : dir === "left"
-        ? "translate(84 55) rotate(-6) scale(.7 .92)"
-        : "translate(100 58) scale(.8)",
-  );
+  (dir === "left"
+    ? edgeOn(clothFront(capPlaces(dir, HAT).round, 54), {
+        shape: CLOUDLET,
+        wall: CLOUD.deep,
+        face: cloudlet(k, "badge"),
+        deep: 2.8,
+        wide: 0.5,
+      })
+    : group(
+        cloudlet(k, "badge"),
+        dir === "down"
+          ? "translate(100 55) scale(.92)"
+          : "translate(100 58) scale(.8)",
+      ));

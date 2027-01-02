@@ -1,3 +1,4 @@
+import { edgeOn, roundShape } from "../../props/edge-on";
 import { dot, flat, group, line } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { plate } from "../../armor/steel";
@@ -41,6 +42,12 @@ const brim = (k: Kit) => {
     }</g>`
   );
 };
+const core = (k: Kit) =>
+  softLight(k, [0, 0, 14], CORE) +
+  dot(0, 0, 7.2, 7.2, INK) +
+  dot(0, 0, 5.6, 5.6, CHROME.base) +
+  dot(0, 0, 4, 4, CORE) +
+  dot(-1, -1.2, 1.5, 1.4, "#ffffff");
 /** The crown in the middle, its core a small light on the band. */
 const crown = (k: Kit, dir: RedesignView) =>
   plate(k, "crown", "M-24 -3Q-23 -23 0 -24Q23 -23 24 -3Q0 6 -24 -3Z", TAN, {
@@ -53,14 +60,18 @@ const crown = (k: Kit, dir: RedesignView) =>
   }) +
   (dir === "up"
     ? ""
-    : group(
-        softLight(k, [0, 0, 14], CORE) +
-          dot(0, 0, 7.2, 7.2, INK) +
-          dot(0, 0, 5.6, 5.6, CHROME.base) +
-          dot(0, 0, 4, 4, CORE) +
-          dot(-1, -1.2, 1.5, 1.4, "#ffffff"),
-        dir === "left" ? "translate(-13 -4) scale(.8 1)" : "translate(0 -2.6)",
-      ));
+    : dir === "left"
+      ? edgeOn(
+          { at: [-24.6, -7.4], turn: 8 },
+          {
+            shape: roundShape(6.4),
+            wall: CHROME.deep,
+            face: core(k),
+            deep: 2.2,
+            wide: 0.52,
+          },
+        )
+      : group(core(k), "translate(0 -2.6)"));
 const AT: Record<RedesignView, string> = {
   down: "translate(100 61)",
   left: "translate(106 58) rotate(5)",

@@ -6,7 +6,8 @@ import {
 } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { clothFill } from "../../fabric";
-import { bolt, stormCloud } from "../../props/storm-cloud";
+import { edgeOn } from "../../props/edge-on";
+import { bolt, CLOUD_SHAPE, stormCloud } from "../../props/storm-cloud";
 import type { Kit } from "../../types";
 import { AMBER, CLOUD, GILT } from "./cloth";
 
@@ -33,26 +34,33 @@ const STITCHED: Record<RedesignView, readonly Pt[]> = {
     [141, 80.6],
   ],
 };
-/** Its cloud, turned with the head in profile. */
-const SEWN_ON: Partial<Record<RedesignView, string>> = {
-  down: "translate(100 60)",
-  left: "translate(80 58) rotate(-4) scale(.84 1)",
+/** The cloud with its bolt: stuffed, so it is thick from the side. */
+const badge = (k: Kit) =>
+  stormCloud(k, "cloud", CLOUD) +
+  group(bolt(k, "bolt", GILT), "translate(1 2)");
+const SEWN_ON: Record<RedesignView, ((k: Kit) => string) | null> = {
+  down: (k) => group(badge(k), "translate(100 60)"),
+  left: (k) =>
+    edgeOn(
+      { at: [67.4, 60.6], turn: 20 },
+      {
+        shape: CLOUD_SHAPE,
+        wall: CLOUD.deep,
+        face: badge(k),
+        deep: 4.6,
+        wide: 0.5,
+      },
+    ),
+  up: null,
 };
 export const headband = (dir: RedesignView) => (k: Kit) => {
-  const at = SEWN_ON[dir];
+  const sewnOn = SEWN_ON[dir];
   return (
     k.form(
       BAND[dir],
       clothFill(k, "band", AMBER, [58, 66, 142, 78]),
       line(smooth(STITCHED[dir], false), AMBER.light, 1, 0.8),
-    ) +
-    (at
-      ? group(
-          stormCloud(k, "cloud", CLOUD) +
-            group(bolt(k, "bolt", GILT), "translate(1 2)"),
-          at,
-        )
-      : knot(k))
+    ) + (sewnOn ?? knot)(k)
   );
 };
 /** Tied behind, its two ends hanging. */

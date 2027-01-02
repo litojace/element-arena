@@ -1,3 +1,4 @@
+import { edgeOn, leanOf } from "../../props/edge-on";
 import {
   flat,
   group,
@@ -109,16 +110,16 @@ const shawl = (k: Kit, dir: RedesignView) => {
   );
 };
 /** A small five-pointed star, soft at its tips. */
+const POINTS = `M${Array.from({ length: 10 }, (_, i) => {
+  const a = (i * Math.PI) / 5,
+    r = i % 2 ? 5 : 10.4;
+  return `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`;
+}).join("L")}Z`;
 const star = (k: Kit) => {
-  const points = Array.from({ length: 10 }, (_, i) => {
-    const a = (i * Math.PI) / 5,
-      r = i % 2 ? 5 : 10.4;
-    return `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`;
-  }).join("L");
   return (
     softGlow(k, "star", "#d8fff2", [0, 0, 20], 1) +
     path(
-      `M${points}Z`,
+      POINTS,
       "#effffa",
       ` stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"`,
     ) +
@@ -136,10 +137,6 @@ const BAND = {
   tall: 6,
   thick: 0.6,
 } as const;
-const STAR = {
-  down: "translate(100 62)",
-  left: "translate(71 63) scale(.8 1)",
-};
 const headband = (k: Kit, dir: RedesignView) => {
   const edges = onSkull(BAND, dir);
   return (
@@ -149,7 +146,20 @@ const headband = (k: Kit, dir: RedesignView) => {
       ` stroke="${INK}" stroke-width="1.8"`,
     ) +
     line(smooth(edges(0.45).slice(1, -1), false), LIGHTS[2], 1.7) +
-    (dir === "up" ? "" : group(star(k), STAR[dir]))
+    (dir === "up"
+      ? ""
+      : dir === "left"
+        ? edgeOn(
+            { at: edges(0.4)[0], turn: leanOf(edges(0)[0], edges(1)[0]) },
+            {
+              shape: POINTS,
+              wall: "#7cc4b6",
+              face: star(k),
+              deep: 1.8,
+              wide: 0.52,
+            },
+          )
+        : group(star(k), "translate(100 62)"))
   );
 };
 
