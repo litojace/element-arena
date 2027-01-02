@@ -33,7 +33,7 @@ const vec3 CLOUD_LIT = vec3(1.0, 0.98, 0.90), CLOUD_GLOW = vec3(1.0, 0.86, 0.74)
 ${softCloud(WIDE.length)}
 ${WAVE}${FROTH}
 /** Where its feet touch, across and up its cutout: their rings lie on the water. */
-const int FEET_ = 4; const vec2 FEET[FEET_] = vec2[FEET_](vec2(0.156, 0.150), vec2(0.355, 0.143), vec2(0.678, 0.191), vec2(0.843, 0.179));
+const int FEET_ = 4; const vec2 FEET[FEET_] = vec2[FEET_](vec2(0.095, 0.268), vec2(0.327, 0.262), vec2(0.703, 0.304), vec2(0.896, 0.293));
 uniform vec3 uColumns[3];
 vec3 beyond(vec3 way) {
   vec2 at = way.xy / max(way.z, 0.05); vec3 c = mix(vec3(0.98, 0.95, 0.84), vec3(0.34, 0.76, 0.92), smoothstep(0.0, 0.50, at.y)); c = mix(c, vec3(0.10, 0.44, 0.80), smoothstep(0.45, 1.1, at.y));
@@ -92,9 +92,9 @@ vec3 lit(int i, vec3 own, vec3 n, vec2 uv, float edge, float shines) {
 const king: Stood = {
   pose: "tidelotl",
   at: [1.0, 0, 0],
-  tall: 11.4,
+  tall: 12.78,
   tilt: 3,
-  stands: { floor: -0.4, foot: { down: 0.9, deep: 1.2 } },
+  stands: { floor: -0.4, foot: { down: 0.792, deep: 1.2 } },
 };
 const HERO: Picture = {
   size: [1536, 1024],
@@ -134,7 +134,7 @@ export const TIDELOTL: Poster = {
     portrait: {
       size: [600, 900],
       eye: { from: [0, 1.5, -13], to: [0, 4.0, 0], tall: 58, roll: -4 },
-      bosses: [{ ...king, at: [0.1, 0, 0], tall: 9.7 }],
+      bosses: [{ ...king, at: [0.1, 0, 0], tall: 10.88 }],
       places: {
         wave: [-8.6, 16.5, 7.4],
         crest: [-6, 13.9, 3],

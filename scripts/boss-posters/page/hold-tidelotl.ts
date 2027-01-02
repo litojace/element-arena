@@ -24,6 +24,7 @@ import { LAGOON } from "../../../apps/client/src/boss-redesign/tidelotl-castle/p
 import {
   CLAW_VIEWS,
   FACED,
+  FEET_DROP,
   LEGS,
   LEG_NAMES,
   LEVEL,
@@ -80,6 +81,8 @@ export function holdTidelotl(
     views.forEach(({ yaw, index }, i) => {
       views[i] = viewAt(yaw, index, down * DEG);
     });
+  // Nor does its floor fall away towards us: its feet are level.
+  FEET_DROP.by = 0;
   // From this low its far hind leg does show.
   LEGS.hind.hidden = LEGS.hind.hidden.filter((view) => view !== ACROSS);
   // Its knees hang lower than in a fight, or the far one comes out at its eye.
