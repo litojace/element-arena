@@ -307,7 +307,7 @@ desktop Chromium with its processor slowed down, not on a phone:
 
 The largest costs the profile names are `texImage2D` (handing pictures to the
 graphics card: 1.7 s of the 4× run) and the court's painting
-(`world-art/lagoon.ts` and `world-art/kit.ts`, with their `getImageData`,
+(Crabalot's old lagoon, then painted in code, with `getImageData`,
 `drawImage` and `stroke`: about 2.5 s). A court shipped as pictures skips most
 of the painting. The briefing's own picture is not waited for
 ([docs/stage-briefings.md](stage-briefings.md)).
