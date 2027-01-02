@@ -433,6 +433,25 @@ index 868b0a745..c1a077619 100644
    const quick = yield* searched(speeches, map, QUICK);
    if (quick.cost <= GOOD * speeches.length) return quick;
    const wide = yield* searched(speeches, map, WIDE);
+diff --git a/apps/client/src/story/comic/bubbles/tail.ts b/apps/client/src/story/comic/bubbles/tail.ts
+index 54960a69b..0155f62bd 100644
+--- a/apps/client/src/story/comic/bubbles/tail.ts
++++ b/apps/client/src/story/comic/bubbles/tail.ts
+@@ -32,9 +32,11 @@ export interface Tail extends TailCurve {
+ 
+ const goesOut = (body: Oval, edge: PanelEdge, { width, height }: PanelMap) => {
+   // A little aside, so it bends rather than spikes.
+-  const aside = body.a * 0.45 * (body.x < width / 2 ? 1 : -1);
+-  if (edge === "top") return { x: body.x + aside, y: -PAST_EDGE };
+-  if (edge === "bottom") return { x: body.x + aside, y: height + PAST_EDGE };
++  const aside = body.a * (body.x < width / 2 ? 1 : -1);
++  // (Upward it has to pass the name over the bubble.)
++  if (edge === "top") return { x: body.x + aside * 0.95, y: -PAST_EDGE };
++  if (edge === "bottom")
++    return { x: body.x + aside * 0.45, y: height + PAST_EDGE };
+   const y = body.y + body.b * 0.5;
+   return { x: edge === "left" ? -PAST_EDGE : width + PAST_EDGE, y };
+ };
 diff --git a/apps/client/src/story/comic/bubbles/voices.ts b/apps/client/src/story/comic/bubbles/voices.ts
 index 843bfa9af..731f20961 100644
 --- a/apps/client/src/story/comic/bubbles/voices.ts
@@ -864,7 +883,7 @@ index b082e81dc..07bd7562c 100644
  in Vietnamese and Spanish at 844×390, and on an island phone and a desktop
  (`tests/visual/story-comics-every.spec.ts`):
 diff --git a/tests/unit/comic-bubbles.test.ts b/tests/unit/comic-bubbles.test.ts
-index b5f43e83f..ee5e5df7e 100644
+index b5f43e83f..1039b255b 100644
 --- a/tests/unit/comic-bubbles.test.ts
 +++ b/tests/unit/comic-bubbles.test.ts
 @@ -26,6 +26,11 @@ import type {
@@ -1012,7 +1031,7 @@ index b5f43e83f..ee5e5df7e 100644
      const tail = tailTo(body, goal, look, 1, court);
      expect(brushes(tail, goal, court, 1)).toBe(0);
      // (With nobody there it swings.)
-@@ -1024,17 +1055,52 @@ describe("where bubbles go", () => {
+@@ -1024,22 +1055,76 @@ describe("where bubbles go", () => {
      const map = panelWith([{ who: "a", x: 200, y: 130 }]);
      const figure = { ...map.figures[0], mouth: { x: 150, y: 95 } };
      const body = { x: 320, y: 95, a: 60, b: 30 };
@@ -1067,6 +1086,30 @@ index b5f43e83f..ee5e5df7e 100644
      const goal = { figure: beside.figures[0] };
      const { root } = tailTo(body, goal, look, 1, beside);
      expect(root.x).toBeLessThan(body.x - body.a * 0.8);
+   });
+ 
++  // Fizz from above, in the finale: its tail went up along its own name.
++  it("passes its speaker's name on the way up out of the panel", () => {
++    const body = { x: 510, y: 100, a: 62, b: 42 };
++    const tail = tailTo(
++      body,
++      { edge: "top" },
++      lookOf("shout"),
++      1,
++      panelWith([]),
++    );
++    const name = { half: 18, top: body.y - body.b - 20, bottom: body.y };
++    const beside = alongTail(tail, 16).filter(
++      ({ y }) => y > name.top && y < name.bottom,
++    );
++    expect(beside.length).toBeGreaterThan(0);
++    for (const { x, half } of beside)
++      expect(Math.abs(x - body.x) - half).toBeGreaterThan(name.half);
++  });
++
+   // The finale's road, 22 Dec: a place so bad that its tail wasn't looked at
+   // seemed better than any other, half a panel from its speaker.
+   it("never leaves a crowd's speaker for the far side of the panel", () => {
 diff --git a/tests/unit/story-comic-sway.test.ts b/tests/unit/story-comic-sway.test.ts
 new file mode 100644
 index 000000000..8b52b098a
