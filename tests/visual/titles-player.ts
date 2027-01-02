@@ -1,0 +1,152 @@
+import type { Page } from "@playwright/test";
+import type { AchievementState } from "../../packages/shared/src/achievements/api";
+import { ACHIEVEMENTS } from "../../packages/shared/src/achievements/catalogue";
+import { TITLE_LOOK_COLORS } from "../../packages/shared/src/title-tier";
+import { shopServer } from "./shop-server";
+
+/** A player in the middle of it all, for the Titles page: their counts, and
+ *  the titles those counts have won. */
+const COUNTS: Record<string, number> = {
+  wins: 64,
+  friends: 4,
+  pvpWins: 43,
+  flawless: 3,
+  hardBotWins: 7,
+  rivalsBeaten: 2,
+  comebacks: 1,
+  championsWon: 7,
+  bossesBeaten: 6,
+  raidClears: 27,
+  bossesNoDowns: 2,
+  spireFloor: 23,
+  spireWeeks: 1,
+  keepers: 4,
+  fishKinds: 19,
+  fishCaught: 86,
+  firstPondFish: 15,
+  partyDays: 6,
+  honors: 12,
+  teamWins: 11,
+  mostFriendsInWin: 2,
+  partyFloor: 7,
+  partyBosses: 3,
+  "play-days": 21,
+  "combos-as:voltkit": 27,
+  "combos-as:cindrake": 19,
+  "raid-clears:grumblecrag": 12,
+};
+export const STATE: AchievementState = {
+  counts: COUNTS,
+  done: [],
+  claimed: [],
+  medals: 61,
+  secrets: {
+    total: 12,
+    found: [
+      {
+        ref: "secret:night-owl",
+        tier: "rare",
+        coins: 50,
+        titles: ["Night Owl"],
+        items: [],
+        words: Object.fromEntries(
+          ["en", "vi", "es", "zh-Hans", "ja", "ko"].map((l) => [
+            l,
+            { name: "Night Owl", goal: "Play a match after midnight" },
+          ]),
+        ) as AchievementState["secrets"]["found"][number]["words"],
+      },
+    ],
+  },
+};
+const WON = [
+  ...new Set([
+    ...ACHIEVEMENTS.flatMap((c) =>
+      c.steps
+        .filter((s) => (COUNTS[c.metric] ?? 0) >= s.at)
+        .flatMap((s) => s.today?.titles ?? []),
+    ),
+    "Cragbreaker",
+    "Mountain Conqueror",
+    "Lone Mountain",
+    "Sprout",
+    "Spark",
+    "Voltkit Master",
+    "Founder",
+    "Night Owl",
+  ]),
+];
+const COLORS: Record<string, string> = {
+  Cragbreaker: "#d9b98a",
+  "Mountain Conqueror": "#e8b06a",
+  "Lone Mountain": "#ffbc65",
+  Founder: TITLE_LOOK_COLORS.supporter,
+};
+export const titleId = (name: string) =>
+  `55555555-5555-4555-8555-${String(WON.indexOf(name)).padStart(12, "0")}`;
+export const OWNED = WON.map((name) => ({
+  id: titleId(name),
+  name,
+  description: "",
+  color: COLORS[name] ?? "#a7b3c6",
+  active: true,
+  createdAt: null,
+}));
+export const WORN = "Mountain Conqueror";
+/** Won since the page was last open. */
+export const NEW = ["Lone Mountain", "Spark"];
+
+/** Before the Lobby opens: this player, or a new one with no title. */
+export async function titlesPlayer(page: Page, newcomer = false) {
+  await shopServer(page, {
+    fresh: newcomer ? [] : NEW.map((name) => `title-${titleId(name)}`),
+  });
+  await page.addInitScript(
+    ({ patch, state, progress }) => {
+      Object.assign(window, {
+        __accountPatch: patch,
+        __achievements: state,
+        __progress: progress,
+      });
+    },
+    {
+      patch: newcomer
+        ? { title: null, titleColor: null, ownedTitles: [] }
+        : { title: WORN, titleColor: COLORS[WORN], ownedTitles: OWNED },
+      state: newcomer
+        ? {
+            ...STATE,
+            counts: {},
+            medals: 0,
+            secrets: { ...STATE.secrets, found: [] },
+          }
+        : STATE,
+      progress: {
+        matches: newcomer ? 0 : 214,
+        wins: newcomer ? 0 : 121,
+        fighters: newcomer
+          ? {}
+          : {
+              voltkit: { matches: 74, wins: 40 },
+              mossloth: { matches: 41, wins: 22 },
+              cindrake: { matches: 15, wins: 8 },
+            },
+        achievements: [],
+        season: { id: "2027-01", matches: 3, wins: 1 },
+        ...(newcomer
+          ? {}
+          : {
+              rating: {
+                rating: 1110,
+                matches: 62,
+                peak: 1140,
+                rank: "Flare III",
+                placementLeft: 0,
+                next: { name: "Flare II", at: 1140 },
+                honors: 12,
+              },
+            }),
+      },
+    },
+  );
+}

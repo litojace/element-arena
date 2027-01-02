@@ -57,6 +57,7 @@ import { formSubmitButton } from "./dialog";
 import type { RaidScreen } from "./screens/raid-hall";
 import type { RaidSeat, RaidTab } from "./screens/raid-hall-view";
 import type { SpireTab } from "./screens/spire-view";
+import { achievementStateSchema } from "../../../packages/shared/src/achievements/api";
 import type { SpireProgress } from "../../../packages/shared/src/spire";
 import type { SpireWeeklyProgress } from "../../../packages/shared/src/spire-weekly";
 import { weekendCupSchema } from "../../../packages/shared/src/weekend-cup";
@@ -2690,6 +2691,7 @@ export class AccountUI {
     | "nameStatus"
     | "stamps"
     | "purchases"
+    | "achievements"
   > = { progress: null, raids: null, nameStatus: null };
   /**
    * The player card and profile: a panel inside the Lobby (HUD → your
@@ -2821,6 +2823,7 @@ export class AccountUI {
         journey: () => void this.showJourney(),
         raids: (boss) =>
           void this.showRaids(boss, boss ? "rewards" : undefined),
+        spire: () => void this.showRaids(undefined, undefined, "climb"),
         history: (q) => this.matchHistory(q),
         playBot: this.hooks.playBot,
         // The Fighters screen is the Lobby's: no way to it from the Plaza.
@@ -2859,7 +2862,17 @@ export class AccountUI {
       this.profileData = { ...this.profileData, stamps };
       if (stamps.length) this.profileScreen?.refresh();
     });
+    void this.loadTitleCounts(accountId);
     await this.loadProfile(accountId);
+  }
+  /** What the server counted: how far each title is (the Titles tab). */
+  private async loadTitleCounts(accountId: string) {
+    const said = await this.fetchCopy("/api/achievements").catch(() => null);
+    const parsed = achievementStateSchema.safeParse(said);
+    // Without it the page still has every title, with no numbers.
+    if (!parsed.success || this.account?.id !== accountId) return;
+    this.profileData = { ...this.profileData, achievements: parsed.data };
+    this.profileScreen?.refresh();
   }
   /** What a name change costs and the coins there are for it. */
   private async loadNameTerms(accountId: string) {

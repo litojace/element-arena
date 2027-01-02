@@ -30,6 +30,7 @@ import { storyintro } from "./areas/storyintro/en";
 import { storynotes } from "./areas/storynotes/en";
 import { storyquips } from "./areas/storyquips/en";
 import { storystickers } from "./areas/storystickers/en";
+import { titles } from "./areas/titles/en";
 import { training } from "./areas/training/en";
 import { weekly } from "./areas/weekly/en";
 import type { Lines, Locale } from "./define";
@@ -69,6 +70,7 @@ const AREAS = [
   storystickers,
   training,
   weekly,
+  titles,
 ] as const;
 
 type Area = (typeof AREAS)[number];

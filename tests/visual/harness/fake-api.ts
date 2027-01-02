@@ -545,6 +545,14 @@ window.fetch = async (input, init) => {
                                   w.__recent
                                 ? w.__recent
                                 : API[url.pathname];
+    // What the server counted for the achievements (window.__achievements);
+    // missing (404) without it, as on a server before its migration.
+    if (url.pathname === "/api/achievements") {
+      const state = (window as { __achievements?: unknown }).__achievements;
+      return Response.json(state ?? { error: "Not found" }, {
+        status: state ? 200 : 404,
+      });
+    }
     // window.__serverTime: the server's clock, sent as the real server does
     // (X-Server-Time); otherwise no header, so the device clock is used.
     const headers: Record<string, string> = {
