@@ -12,6 +12,7 @@ import {
   type BedId,
   type SoundId,
 } from "../../apps/client/src/sounds/sound-files";
+import { BUBBLE_POP } from "../../apps/client/src/story/comic/bubble-pops";
 import { COMICS, comicById } from "../../apps/client/src/story/comic/comics";
 import { panelCues } from "../../apps/client/src/story/comic/comic-cues";
 import {
@@ -145,10 +146,11 @@ describe("where a comic's pages are heard", () => {
 
 describe("the beds", () => {
   it("each place has two at most", () => {
-    for (const [id, { beds, ...rest }] of Object.entries(PLACES)) {
+    for (const [id, { beds, noMusic, ...rest }] of Object.entries(PLACES)) {
       expect(beds.length, id).toBeLessThanOrEqual(2);
       expect(new Set(beds.map((b) => b.bed)).size, id).toBe(beds.length);
       expect(Object.keys(rest), id).toEqual(["hour"]);
+      expect(noMusic, id).not.toBe("");
     }
   });
   it("none is of animals but the crickets: weather, water, a fire or people", () => {
@@ -206,10 +208,31 @@ describe("the beds", () => {
     for (const id of ["high-stone", "vale-day"])
       expect(IN_A_COMIC.find((l) => l.id === id)!.busy, id).toBeLessThan(0.25);
   });
-  it("its loudest moment is 15 dB under a bubble's pop, in the middle too", () => {
+  it("its loudest moment is 12 dB under a bubble's pop, in the middle too", () => {
     for (const { id, phoneMost, middleMost } of IN_A_COMIC) {
-      expect(POP.middleMost - middleMost, id).toBeGreaterThanOrEqual(15);
-      expect(POP.phoneMost - phoneMost, id).toBeGreaterThanOrEqual(14);
+      expect(POP.middleMost - middleMost, id).toBeGreaterThanOrEqual(12);
+      expect(POP.phoneMost - phoneMost, id).toBeGreaterThanOrEqual(12);
+    }
+  });
+  it("nor does a gesture's sound come within 3 dB of it", () => {
+    expect(POP.phoneMost - RUNG_DB.light).toBeGreaterThanOrEqual(3);
+  });
+  it("is 20 dB under each bubble's pop by the time it plays, on every page", () => {
+    // (The pop is soft, owner, 1 Jan: the place makes the room for it.)
+    for (const { name, panel } of PANELS) {
+      const place = IN_A_COMIC.find(({ id }) => id === placeOf(panel));
+      if (!place) continue;
+      const quiet = quietStretches(panel);
+      for (const [at, cue, volume = 1] of panelCues(panel)) {
+        if (cue !== "bubblePop") continue;
+        const pop = db(volume / BUBBLE_POP);
+        const down = db(levelAt(quiet, at) * (panel.sound?.soft ?? 1));
+        for (const most of ["middleMost", "phoneMost"] as const)
+          expect(
+            POP[most] + pop - (place[most] + down),
+            `${name} at ${at}`,
+          ).toBeGreaterThanOrEqual(20);
+      }
     }
   });
   it("a comic plays its places well under what happens on the page", () => {

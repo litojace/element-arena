@@ -5,8 +5,12 @@
  * mixed as the game plays them.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { setSelected } from "../../apps/client/src/app/app-state";
+import { setWornSkins } from "../../apps/client/src/fighter-selection";
 import { readComic } from "../../apps/client/src/story/comic/read-comic";
+import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
+import { makePremiere } from "../../apps/client/src/story/premiere/premiere";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import {
   SoundBeds,
@@ -24,6 +28,17 @@ import {
   SFX_GAIN,
   type Behind,
 } from "../../tests/visual/sfx-measure";
+
+import {
+  MUSIC_DEFAULT,
+  MUSIC_LIMIT,
+  limiter,
+  musicLevel,
+} from "../../apps/client/src/audio";
+import {
+  ReadingSong,
+  type ReadingPlayer,
+} from "../../apps/client/src/music/reading-song";
 
 /** The Effects slider as a new player has it (audio.ts `effects`). */
 const DEFAULT_SLIDER = 0.6;
@@ -43,13 +58,18 @@ interface Heard {
 const heard: Heard[] = [];
 const last = new Map<string, number>();
 
-/** What the comic asked of its place's beds, and when (the page's clock). */
+/** What a comic has under its sounds: its place, and what it is read to. */
+interface Under {
+  beds: BedPlayer;
+  reading: ReadingPlayer;
+}
+/** What the comic asked of them, and when (the page's clock). */
 interface Asked {
   at: number;
-  ask: (beds: BedPlayer) => void;
+  ask: (under: Under) => void | Promise<void>;
 }
 const asked: Asked[] = [];
-const askBeds = (ask: Asked["ask"]) =>
+const askUnder = (ask: Asked["ask"]) =>
   void asked.push({ at: performance.now(), ask });
 
 /** Writes down each sound the comic plays. */
@@ -60,8 +80,16 @@ const recorder: ComicAudio = {
   prepareSounds: async () => {},
   releaseSounds() {},
   beds: {
-    play: (layers, seconds) => askBeds((beds) => beds.play(layers, seconds)),
-    level: (level, seconds) => askBeds((beds) => beds.level(level, seconds)),
+    play: (layers, seconds) =>
+      askUnder(({ beds }) => beds.play(layers, seconds)),
+    level: (level, seconds) =>
+      askUnder(({ beds }) => beds.level(level, seconds)),
+  },
+  reading: {
+    play: async (track) => askUnder(({ reading }) => reading.play(track)),
+    level: (level, seconds) =>
+      askUnder(({ reading }) => reading.level(level, seconds)),
+    leave: () => askUnder(({ reading }) => reading.leave()),
   },
   sfx(call, sound) {
     if (!call || !sound) return;
@@ -80,12 +108,46 @@ const recorder: ComicAudio = {
   },
 };
 
-export function openFilmed({ id, you }: { id: string; you?: string }) {
-  if (you !== undefined) {
-    if (!(you in CHARACTERS))
-      throw new Error(`comic-clip: YOU=${you} is no champion's id`);
-    setSelected(you as CharacterId);
+/** Who the player is, if the script names one: a champion's id, or dressed,
+ *  as in "tidefin:sky-pirates" (its skin of that collection, fully awake). */
+function playAs(you: string | undefined) {
+  if (you === undefined) return;
+  const [champion, outfit] = you.split(":");
+  if (!(champion in CHARACTERS))
+    throw new Error(`comic-clip: YOU=${you} is no champion's id`);
+  const id = champion as CharacterId;
+  setSelected(id);
+  if (!outfit) return;
+  const skin = `${champion}-${outfit}`;
+  if (!CHAMPION_SKINS.some((it) => it.id === skin))
+    throw new Error(`comic-clip: YOU=${you}: the Shop has no skin ${skin}`);
+  setWornSkins({ [id]: { skin, stage: 3 } });
+}
+
+/** The story's premiere, as a new player's Lobby opens it; or only its
+ *  picture `only` (from 1), then the title. */
+export function openPremiereFilmed({
+  you,
+  only,
+}: {
+  you?: string;
+  only?: number;
+}) {
+  playAs(you);
+  const { pages } = PREMIERE_FILM;
+  if (only !== undefined) {
+    const page = pages[only - 1];
+    if (!page)
+      throw new Error(`comic-clip: PICTURES has ${only}, of ${pages.length}`);
+    pages.splice(0, pages.length, page);
   }
+  makePremiere(recorder)
+    .then((film) => film.show())
+    .catch((error: unknown) => console.error(error));
+}
+
+export function openFilmed({ id, you }: { id: string; you?: string }) {
+  playAs(you);
   readComic(id, recorder).catch((error: unknown) => console.error(error));
 }
 
@@ -104,16 +166,25 @@ export function stepAnimations(ms: number) {
 }
 
 /**
- * The comic's place as the game plays it: the same bed player, asked the
- * same things at the same moments of the mix as on the page.
+ * The comic's place and its music as the game plays them: the same players,
+ * asked the same things at the same moments of the mix as on the page.
  */
-async function placeBehind(from: number): Promise<Behind> {
+async function underIt(from: number): Promise<Behind> {
   const buffers = new Map<BedId, AudioBuffer>();
   for (const id of BED_IDS) buffers.set(id, await decoded(SOUND_FILES[id].url));
   return (ctx, out, lead) => {
     const beds = new SoundBeds(
       () => ({ ctx, bus: out }),
       (bed) => buffers.get(bed),
+    );
+    const music = ctx.createGain();
+    music.gain.value = musicLevel(MUSIC_DEFAULT);
+    music.connect(limiter(ctx, MUSIC_LIMIT)!);
+    const reading = new ReadingSong(
+      () => ctx,
+      () => music,
+      () => beds.heardThrough,
+      () => {},
     );
     // (An offline context stops only where a block of samples ends, and
     // once in each.)
@@ -126,8 +197,9 @@ async function placeBehind(from: number): Promise<Behind> {
     for (const [block, asks] of byBlock) {
       const at = (block * 128) / RATE;
       if (at * RATE >= ctx.length) continue;
-      void ctx.suspend(at).then(() => {
-        for (const a of asks) a.ask(beds);
+      void ctx.suspend(at).then(async () => {
+        // (The mix waits for the music to load: on the page it had.)
+        for (const a of asks) await a.ask({ beds, reading });
         return ctx.resume();
       });
     }
@@ -158,11 +230,13 @@ export async function soundtrack(from: number, placeAt?: number) {
     })),
   );
   const mix = await renderRecordings(plays, DEFAULT_SLIDER * SFX_GAIN, {
-    behind: await placeBehind(from),
+    behind: await underIt(from),
     seconds,
+    channels: 2,
   });
-  const pcm = Int16Array.from(mix.getChannelData(0), (v) =>
-    Math.round(Math.max(-1, Math.min(1, v)) * 32767),
+  const sides = [0, 1].map((side) => mix.getChannelData(side));
+  const pcm = Int16Array.from({ length: mix.length * 2 }, (_, i) =>
+    Math.round(Math.max(-1, Math.min(1, sides[i % 2][i >> 1])) * 32767),
   );
   const bytes = new Uint8Array(pcm.buffer);
   let text = "";

@@ -2,10 +2,10 @@ import type Phaser from "phaser";
 import { addCanvasTexture } from "../canvas-texture";
 import {
   isRaidArtwork,
+  paintJob,
   paintJobDensity,
   paintJobKey,
   paintJobSize,
-  paintJobStages,
   type PaintJob,
 } from "./jobs";
 
@@ -14,9 +14,7 @@ import {
  * (docs/match-preload.md, "The court is painted across frames"). Asked for,
  * each waits in a queue and a frame paints it on the page and adds it as a
  * texture, taking on more only while it has budget left (groundBudget): a
- * floor has its painting and its upload in frames of their own, and a big
- * picture's pure work (Prepare, courts/types.ts) a part a frame before the
- * frame that draws it.
+ * floor has its painting and its upload in frames of their own.
  * The scene's `pending` set (ArenaScene.floorPending) holds what the court
  * on show still waits for: the loading screen waits for it to empty
  * (arenaLoading).
@@ -63,15 +61,17 @@ export interface PaintedFrom {
   drop(): void;
 }
 
+/** A picture and the canvas it is painted on. */
+interface Painting {
+  job: PaintJob;
+  canvas: HTMLCanvasElement;
+}
+
 export class GroundTextures {
   /** Asked for and not yet a texture, in the order asked. */
   private queue: PaintJob[] = [];
-  /** Being worked out a step at a time: its canvas and the steps still to come. */
-  private painting:
-    | { job: PaintJob; canvas: HTMLCanvasElement; stages: Iterator<void> }
-    | undefined;
   /** Painted, waiting for a frame to be added. */
-  private painted: { job: PaintJob; canvas: HTMLCanvasElement }[] = [];
+  private painted: Painting[] = [];
   /** Pictures that failed to paint: not asked for again in this scene. */
   private failed = new Set<string>();
   /** When a picture was last asked for, painted or added (ms, `clock`). */
@@ -102,10 +102,7 @@ export class GroundTextures {
   ready(jobs: readonly PaintJob[], from?: PaintedFrom) {
     const waited = this.pending.size > 0;
     this.pending.clear();
-    const lacking = jobs.filter((job) => {
-      const key = paintJobKey(job);
-      return !this.textures.exists(key) && !this.failed.has(key);
-    });
+    const lacking = jobs.filter((job) => this.lacks(job));
     for (const job of lacking) this.pending.add(paintJobKey(job));
     if (!lacking.length) {
       from?.drop();
@@ -118,18 +115,37 @@ export class GroundTextures {
     return false;
   }
 
+  private lacks(job: PaintJob) {
+    const key = paintJobKey(job);
+    return !this.textures.exists(key) && !this.failed.has(key);
+  }
+
+  /**
+   * Paint a coming ground's picture ahead (the Spire's next boss floor, while
+   * its stairs are open): asked again each frame until it says it is done.
+   * Nothing on show waits for it, but it waits for what it is painted `from`:
+   * painted sooner, it would keep its model's plain color for the whole fight.
+   */
+  ahead(job: PaintJob, from?: PaintedFrom) {
+    if (!this.lacks(job)) {
+      from?.drop();
+      return true;
+    }
+    if (!from || from.here()) this.ask(job);
+    return false;
+  }
+
   /** What the ground is made from is still coming, and gives up by itself:
    * the loading screen goes on waiting (stalled). */
   waits() {
     this.movedAt = this.clock();
   }
 
-  /** Paint this picture in a coming frame (the Spire's next floor), waiting for nothing. */
+  /** Paint this picture in a coming frame, waiting for nothing. */
   ask(job: PaintJob) {
     const key = paintJobKey(job);
     if (this.textures.exists(key)) return;
     if (this.queue.some((j) => paintJobKey(j) === key)) return;
-    if (this.painting && paintJobKey(this.painting.job) === key) return;
     if (this.painted.some((p) => paintJobKey(p.job) === key)) return;
     this.queue.push(job);
     this.movedAt = this.clock();
@@ -163,8 +179,7 @@ export class GroundTextures {
 
   /**
    * This frame's share: add a picture painted in an earlier frame, else
-   * paint the next stage of the picture being painted (or of the next one
-   * asked for). A picture finished with budget left is added at once (a
+   * paint the next one asked for. A picture finished with budget left is added at once (a
    * block, the stands), else in the next frame (a floor: its painting and
    * its upload never share a frame). Then go on while the frame has budget
    * left.
@@ -176,11 +191,9 @@ export class GroundTextures {
       const painted = this.painted.shift();
       if (painted) this.add(painted.job, painted.canvas);
       else {
-        const painting = this.painting ?? this.begin();
+        const painting = this.begin();
         if (!painting) return;
-        const done = this.paintStage(painting);
-        if (done) this.painting = undefined;
-        if (done && painting.canvas.width) {
+        if (this.paint(painting)) {
           if (now() - start < budget) this.add(painting.job, painting.canvas);
           else {
             this.painted.push(painting);
@@ -192,8 +205,8 @@ export class GroundTextures {
     }
   }
 
-  /** Start on the next picture asked for that isn't a texture yet. */
-  private begin() {
+  /** The next picture asked for that isn't a texture yet, its canvas empty. */
+  private begin(): Painting | undefined {
     for (let job = this.queue.shift(); job; job = this.queue.shift()) {
       if (this.textures.exists(paintJobKey(job))) continue;
       const { width, height } = paintJobSize(job);
@@ -203,26 +216,18 @@ export class GroundTextures {
       // Raid floors say which artwork they are (the tests read it).
       if (job.kind === "floor" && isRaidArtwork(job.id))
         canvas.dataset.raidArtwork = job.id;
-      this.painting = {
-        job,
-        canvas,
-        stages: paintJobStages(canvas.getContext("2d")!, job),
-      };
-      return this.painting;
+      return { job, canvas };
     }
     return undefined;
   }
 
-  /**
-   * Paint the picture's next stage: whether it is finished. One that fails
-   * is finished too, with its canvas emptied (its error is logged).
-   */
-  private paintStage(painting: NonNullable<GroundTextures["painting"]>) {
-    const { job, canvas } = painting;
+  /** Paint a picture: whether it is there to add. One that fails has its
+   * canvas emptied, and its error logged. */
+  private paint({ job, canvas }: Painting) {
     try {
-      const done = !!painting.stages.next().done;
+      paintJob(canvas.getContext("2d")!, job);
       this.movedAt = this.clock();
-      return done;
+      return true;
     } catch (error) {
       const key = paintJobKey(job);
       this.failed.add(key);
@@ -231,7 +236,7 @@ export class GroundTextures {
       console.error(
         `court-paint: ${key} failed to paint (${job.kind}): ${error instanceof Error ? error.message : String(error)}`,
       );
-      return true;
+      return false;
     }
   }
 
@@ -247,8 +252,6 @@ export class GroundTextures {
   /** The scene is going: drop what is still asked for or painted. */
   destroy() {
     for (const { canvas } of this.painted) release(canvas);
-    if (this.painting) release(this.painting.canvas);
-    this.painting = undefined;
     this.painted = [];
     this.queue = [];
   }

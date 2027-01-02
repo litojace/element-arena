@@ -5,11 +5,11 @@ import {
   highTideRise,
   TIDEWYRM,
 } from "../../../../../packages/shared/src/raid";
-import { closeIn } from "../kit/edges";
 import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
 import type { Landing } from "../kit/landings";
 import { type Stage, UNDER_PIECES } from "../kit/stage";
 import { bow } from "../kit/round";
+import { shoreline } from "./shoreline";
 import { onIsland, streaks } from "./water";
 import { COURT } from "./wave";
 
@@ -106,24 +106,32 @@ function wavelets(stage: Stage, show: number) {
     }
 }
 /** A length of the water's edge as painted (px), and how far it spreads. */
-const SHORE = { long: 320, deep: 68 };
+const SHORE = { long: 320, deep: 68 },
+  /** In how many stretches it is laid, on Low and above it. */
+  STRETCHES = { low: 14, full: 18 },
+  /** The deepest it is drawn for its length: more, and its foam turns to spikes. */
+  DEEPEST = 1.7;
 
-/** The edge of the water as it closes in from all four sides. */
+/** The edge of the water as it closes in from all sides. */
 function incoming(stage: Stage, u: number, rise: number) {
-  const run = easeOut(clamp(rise));
-  closeIn(
-    stage,
-    mix(COURT.left + 10, 560, run),
-    mix(COURT.top + 10, 330, run),
-    {
-      ...SHORE,
-      name: (side) => `shore-${side % 3}`,
-      look: {
-        tall: stage.low ? 0.54 : 0.9,
-        alpha: smooth(u / 0.06) * smooth((1 - u) / 0.5),
-        depth: UNDER_PIECES,
-        clear: true,
-      },
-    },
-  );
+  const run = easeOut(clamp(rise)),
+    left = mix(COURT.left + 10, 560, run),
+    top = mix(COURT.top + 10, 330, run),
+    tall = stage.low ? 0.54 : 0.9,
+    alpha = smooth(u / 0.06) * smooth((1 - u) / 0.5),
+    count = stage.low ? STRETCHES.low : STRETCHES.full;
+  for (const [i, { x, y, turn, long }] of shoreline(
+    800 - left,
+    450 - top,
+    count,
+  ).entries()) {
+    if (!stage.sees(x, y, long, SHORE.deep)) continue;
+    // A hair longer than its stretch, so two ends never show a gap.
+    const scale = (long * 1.04) / SHORE.long;
+    stage.put(`shore-${i % 3}`, x, y, 0, {
+      // As long as its stretch, as deep as ever.
+      ...{ scale, tall: Math.min(tall / scale, DEEPEST), turn, alpha },
+      ...{ depth: UNDER_PIECES, clear: true },
+    });
+  }
 }

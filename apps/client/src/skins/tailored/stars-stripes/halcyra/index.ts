@@ -1,3 +1,4 @@
+import { raisedWingSleeves, UNDERSIDE } from "../../raised-wing-sleeves";
 import {
   dot,
   flat,
@@ -8,6 +9,10 @@ import {
   smooth,
   type Pt,
 } from "../../../../champion-redesign/kit";
+import {
+  goggle,
+  type Cup,
+} from "../../../../champion-redesign/plush/voltkit-goggles";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { garment, SHIRT } from "../../alma-mexicana/garment";
 import { sewn } from "../../drape";
@@ -223,15 +228,25 @@ const goggles = (k: Kit, { round }: CapPlaces, dir: RedesignView) => {
   const V = 59;
   const strap =
     line(round.level(V), INK, 7) + line(round.level(V), "#3b2a30", 4.6);
-  return dir === "up"
+  // From the side the lenses stand off the cap, past its edge (`cupsAside`).
+  return dir !== "down"
     ? strap
     : strap +
-        (dir === "left"
-          ? lens(k, "lens", round.spot(-0.66, V).x, V + 1.4, 0.76)
-          : lens(k, "lensl", 88.6, V + 2) +
-            lens(k, "lensr", 111.4, V + 2) +
-            line("M97 61H103", INK, 4.6) +
-            line("M97 61H103", BRASS, 2));
+        lens(k, "lensl", 88.6, V + 2) +
+        lens(k, "lensr", 111.4, V + 2) +
+        line("M97 61H103", INK, 4.6) +
+        line("M97 61H103", BRASS, 2);
+};
+const CUPS = {
+  far: { at: [62.6, 61], size: [5.2, 8.6], out: [-4.4, -3.4], lean: 36 },
+  near: { at: [74.6, 59.8], size: [7.2, 9.4], out: [-5, -3.6], lean: 32 },
+} satisfies Record<string, Cup>;
+const cupsAside = (k: Kit) => {
+  const colors = { dark: INK, glow: "#7fd3ee", accent: "#2f7fae" };
+  return (
+    goggle(k, colors, "far", CUPS.far, BRASS) +
+    goggle(k, colors, "near", CUPS.near, BRASS)
+  );
 };
 const CAP: CloseCap = {
   head: "halcyra",
@@ -265,7 +280,8 @@ const flyingCap = (k: Kit, dir: RedesignView) =>
   closeCap(k, dir, {
     ...CAP,
     worn: (kit, on, view) => CAP.worn!(kit, on, view) + goggles(kit, on, view),
-  });
+  }) +
+  (dir === "left" ? cupsAside(k) : "");
 
 /**
  * Halcyra "Barnstormer": a stunt flyer of the twenties, in sheepskin and a
@@ -273,15 +289,18 @@ const flyingCap = (k: Kit, dir: RedesignView) =>
  */
 export const HALCYRA: TailoredCostume = {
   headdress: true,
-  dress: ({ dir }) => ({
-    ...wings(dir),
-    body: {
-      over: (k) =>
-        jacket(k, dir) +
-        fur(COLLAR[dir], 9, FLEECE) +
-        (dir === "left" ? scarfBack(k, dir) : "") +
-        wrap(k, dir),
-    },
-    head: { over: (k) => flyingCap(k, dir) },
-  }),
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...raisedWingSleeves(view, wings(dir), UNDERSIDE.furred),
+      body: {
+        over: (k) =>
+          jacket(k, dir) +
+          fur(COLLAR[dir], 9, FLEECE) +
+          (dir === "left" ? scarfBack(k, dir) : "") +
+          wrap(k, dir),
+      },
+      head: { over: (k) => flyingCap(k, dir) },
+    };
+  },
 };

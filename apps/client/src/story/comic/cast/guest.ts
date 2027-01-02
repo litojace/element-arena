@@ -9,7 +9,10 @@
  */
 import type Phaser from "phaser";
 import type { Acting } from "../../../animation/acting";
-import type { AnimationState } from "../../../animation/controller";
+import type {
+  AnimationPose,
+  AnimationState,
+} from "../../../animation/controller";
 import { LID_DOWN } from "../../../animation/closed-lids";
 import type { Gaze } from "../../../art/story-faces";
 import type { AnyMood } from "../../../creature-design";
@@ -28,6 +31,8 @@ export interface RigFrame {
   held: AnimationState;
   /** Rig units a second, 0 standing. */
   speed: number;
+  /** AnimationPose.treads (champions). */
+  treads?: AnimationPose["treads"];
   /** Its face, or undefined for the one its move brings. */
   mood: AnyMood | undefined;
   /** Where its eyes look on the reader's screen, if not where its face does. */
@@ -40,6 +45,11 @@ export interface RigFrame {
   lean?: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** How strongly its tail glows, 0 to 1 (champions). */
+  tailCharge?: number;
+  /** It rocks `by` radians about the ground, `foot` rig units under its anchor
+   *  (champions). */
+  rocks?: { by: number; foot: number };
   /** How far its arms are held out (champions). */
   arms?: Arms;
   /** What its gestures have its body do (champions). */
@@ -188,10 +198,12 @@ export interface Guest {
   /**
    * Fetch and paint its art, before the comic opens: what the poses `seen`
    * show of it (all of it, if none are named). `rest` is asked before each
-   * small piece of work (pace.ts).
+   * small piece of work (pace.ts). `sharp`: px a unit it is to be
+   * painted from, if that is more than usual (Sharpness.guests).
    */
   prepare(
     seen?: readonly PoseOrder[],
     rest?: () => Promise<void>,
+    sharp?: number,
   ): Promise<RigMaker>;
 }

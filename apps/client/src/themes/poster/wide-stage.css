@@ -8,6 +8,8 @@
     width: var(--wide-stage);
     --fit-info-h: 0px;
     --fit-drop: 0px;
+    --fit-clear-top: 0px;
+    --fit-clear-right: 0px;
   }
   :root[data-ui="poster"]
     .fit-room[data-wide-stage]
@@ -18,6 +20,10 @@
     width: 100%;
     bottom: 0;
     transform: none;
+  }
+  /* Its corners' light grows from its left edge, which stands still. */
+  :root[data-ui="poster"] .fit-room[data-wide-stage] > .fit-stage::before {
+    transform-origin: left;
   }
   /* Its buttons fade where they stand: at its own right edge. */
   :root[data-ui="poster"]

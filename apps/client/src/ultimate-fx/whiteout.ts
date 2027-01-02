@@ -58,6 +58,9 @@ interface Grown {
 /** One of them: its drawing, and its picture (storm-pictures.ts). */
 interface Standing {
   name: string;
+  /** What grows on top of a block too, and how far it reaches to each side. A
+   * drift is the floor's: the wind blows none up there. */
+  rooted?: number;
   draw: (g: G, foot: Pt, share: number, alpha: number) => void;
   put: (g: G, foot: Pt, share: number) => void;
 }
@@ -69,12 +72,21 @@ interface Standing {
  */
 function standAt(
   fx: Fx,
-  { name, draw, put }: Standing,
-  foot: Pt,
+  { name, draw, put, rooted }: Standing,
+  spot: Pt,
   { share, wider, height, alpha }: Grown,
 ) {
-  const g = fx.stand(foot.y);
+  const foot =
+      rooted === undefined
+        ? { ...spot, ground: spot.y, up: 0 }
+        : fx.resting(spot, rooted),
+    g = fx.restLayer(foot);
   if (share <= 0.02 || alpha <= 0) return;
+  if (rooted !== undefined)
+    fx.hidesShots({
+      ...{ x: foot.x, y: foot.ground, half: rooted * wider },
+      high: 2 * rooted * share * height,
+    });
   if (height === 1 && alpha === 1) {
     if (fx.lavish && share !== 1) return draw(g, foot, share, alpha);
     if (stormPictures.fits(g)) return put(g, foot, share);
@@ -421,6 +433,7 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
     const { size, seed } = FLOWERS[place][n],
       thing: Standing = {
         name: `flower ${size} ${seed} ${color}`,
+        rooted: size / 2,
         draw: (g, foot, share, alpha) =>
           iceFlower(g, foot, size * share, seed, color, alpha),
         put: (g, foot, share) => putFlower(g, foot, place, n, share, color),

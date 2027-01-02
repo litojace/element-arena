@@ -55,8 +55,10 @@ Styles: `themes/poster/story-world.css`. The part the stops share (the core,
 20 × 16) is as large as the room beside the card; the picture runs past it
 under the masthead and the card, and the sea goes on in its edge color.
 
-`world-regions.ts` still holds the first map's places: the comic's night map
-draws from them.
+The comic's night map has its lands where this one does (`world.json`,
+through `comic/scenery/map-places.ts`), only flatter, to leave the caption
+room. When the pins move, `tests/unit/story-scenery.test.ts` asks for it to be
+painted again: `PLACES=map-night`, docs/story-scenery.md.
 
 ## Never before its pictures are in
 

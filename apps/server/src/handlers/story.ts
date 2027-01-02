@@ -120,6 +120,7 @@ export function registerStoryHandlers(
       request.encore === true,
       seed,
       request.character,
+      found.lostGoes,
     );
     if (!storyRoomBuilt(plan))
       return fail(cb, "This story stage isn't ready to play yet.");

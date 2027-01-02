@@ -11,8 +11,8 @@ import {
 // sign-in screen to a bot match, on the owner's iPhone size (956x440
 // landscape, dpr 3, touch). It records what it sees in the test output and
 // checks the things the plan relies on: a new player's PLAY asks for an Easy
-// bot in one tap, the first match's coach speaks touch, and every touch
-// button is at least 44 px and on screen.
+// bot in one tap (the training match once done or skipped: training.spec.ts),
+// and every touch button is at least 44 px and on screen.
 const PHONE = {
   viewport: { width: 956, height: 440 },
   deviceScaleFactor: 3,
@@ -125,7 +125,7 @@ test("a new account on a phone that played Quick Match before still gets the Eas
   }
 });
 
-test("a new player's first PLAY at 956x440 is one tap to an Easy bot, coached for touch", async ({
+test("a new player's first PLAY at 956x440 is one tap to an Easy bot", async ({
   browser,
 }, info) => {
   const context = await browser.newContext(PHONE);
@@ -153,11 +153,11 @@ test("a new player's first PLAY at 956x440 is one tap to an Easy bot, coached fo
     );
     console.log(`[first-match] PLAY sent bot-match ${JSON.stringify(sent)}`);
     expect(sent.difficulty).toBe("easy");
-    // Straight there: no mode screen for the coached first match.
+    // Straight there: no mode screen for the first match.
     await expect(page.locator(".play-modes")).toHaveCount(0);
 
-    // The harness has no bot: a practice room made into a bot match, as in
-    // battle-coach.spec.ts. (This player's PLAY has no mode screen yet, so
+    // The harness has no bot: a practice room made into a bot match.
+    // (This player's PLAY has no mode screen yet, so
     // the practice room's own button, which PLAY's Practice presses.)
     await page.evaluate(() => (window as any).__room("practice"));
     await startPractice(page);
@@ -167,9 +167,6 @@ test("a new player's first PLAY at 956x440 is one tap to an Easy bot, coached fo
       w.__snap.vsBot = "easy";
     });
     await pushUntilBattle(page);
-    const coach = page.locator("#battle-coach");
-    await expect(coach).toBeVisible();
-    console.log(`[first-match] coach: "${(await coach.innerText()).trim()}"`);
     const buttons = await page
       .locator("#mobile-controls .touch-buttons button")
       .evaluateAll((els) =>

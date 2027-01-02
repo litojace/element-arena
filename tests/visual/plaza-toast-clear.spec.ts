@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { openPlaza, settle, snap } from "./helpers";
+import { PARTY_OF_THREE, sayParty } from "./plaza-party-fake";
 
 // The game's toast in the Plaza on a phone sits in the band of the round
 // buttons (Emote, Gifts, Album: over Dash and Jump). It stays clear of
@@ -108,7 +109,9 @@ for (const viewport of [
 
 // The line that says Auto set the Plaza to Low is about how the game looks:
 // it never stands over your own fighter, nor on anything of the HUD, on a
-// phone (22 Dec 2026: low, it covered the body from the chest down).
+// phone (22 Dec 2026: low, it covered the body from the chest down). Alone,
+// with Invite beside Plaza Today, and with your party's chip there (1 Jan
+// 2027: it ran 10 px into Invite at 667x375).
 for (const viewport of [
   { width: 667, height: 375, inset: null },
   { width: 844, height: 390, inset: null },
@@ -118,9 +121,11 @@ for (const viewport of [
     inset: { left: 59, right: 59, bottom: 21, top: 0 },
   },
 ])
-  for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as const) {
+  for (const [lang, inParty] of (
+    ["en", "vi", "es", "zh-Hans", "ja", "ko"] as const
+  ).flatMap((lang) => [[lang, false] as const, [lang, true] as const])) {
     const size = `${viewport.width}x${viewport.height}`;
-    test(`Auto's line in the Plaza is clear of you and the HUD at ${size} (${lang})`, async ({
+    test(`Auto's line in the Plaza is clear of you and the HUD at ${size} (${lang}${inParty ? ", in a party" : ""})`, async ({
       browser,
     }, info) => {
       const context = await browser.newContext({
@@ -143,6 +148,10 @@ for (const viewport of [
                 `${value}px`,
               );
           }, viewport.inset);
+        if (inParty) await sayParty(page, PARTY_OF_THREE);
+        await expect(
+          page.locator(inParty ? "#plaza-party-bar" : "#plaza-party-invite"),
+        ).toBeVisible();
         await page.evaluate(
           async ([module, words]) => {
             const { toast } = await import(/* @vite-ignore */ module!);
@@ -166,7 +175,7 @@ for (const viewport of [
             clipped: toast.scrollWidth > toast.clientWidth + 1,
             hud: [
               ...document.querySelectorAll(
-                "#hub-scenes, .plaza-layer :is(.pz-round, .pz-act, .pz-event, .pz-clock, .pz-quests)",
+                "#hub-scenes, #plaza-party-bar, .plaza-layer :is(.pz-round, .pz-act, .pz-event, .pz-clock, .pz-quests)",
               ),
             ]
               .filter((el) => el.checkVisibility())
@@ -187,7 +196,11 @@ for (const viewport of [
         // The camera keeps you in the middle; your head starts about 20 px
         // above it, with your name over it.
         expect(seen.toast.bottom).toBeLessThan(viewport.height / 2 - 40);
-        await snap(page, info, `plaza-auto-low-${size}-${lang}`);
+        await snap(
+          page,
+          info,
+          `plaza-auto-low-${size}-${lang}${inParty ? "-party" : ""}`,
+        );
         expect(errors).toEqual([]);
       } finally {
         await context.close();

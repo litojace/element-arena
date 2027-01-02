@@ -9,6 +9,7 @@ import {
   loadFriendsMet,
 } from "../story/friends-met";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
+import type { AccountPurchases } from "../../../../packages/shared/src/account-purchases";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
 import { stickersAtHand } from "../app/chat-wiring";
@@ -22,6 +23,7 @@ import {
   type CharacterId,
   CHARACTERS,
   introRounds,
+  introWins,
 } from "../../../../packages/shared/src/index";
 import { playerLevel } from "../../../../packages/shared/src/journey";
 import { DEFAULT_DEN } from "../../../../packages/shared/src/lobby-dens";
@@ -63,16 +65,9 @@ import {
   openGiftDialog,
   tomorrowGift,
 } from "../daily-gift";
-import {
-  type Feature,
-  featureLocked,
-  loadSeenLevel,
-  lockedMessage,
-  saveSeenLevel,
-  unlockDialog,
-  unlocksDue,
-} from "../feature-unlocks";
+import { type Feature, featureLocked, lockedMessage } from "../feature-unlocks";
 import { fighterArt } from "../fighter-art";
+import { openingsDue, openingsSheet } from "./openings";
 import { masteryMatches } from "../fighter-selection";
 import { watchGlint } from "../glint";
 import { lowGraphics } from "../graphics-quality";
@@ -140,7 +135,7 @@ import { plazaOutfitKey } from "../plaza/plaza-outfit";
 import type { PlazaScreen } from "../plaza/plaza-screen";
 import { PROFILE_COPY_KEY } from "../profile-copy";
 import { rankChip } from "../rank-chip";
-import { matchesFinished, myRating } from "../results/match-results";
+import { matchRecord, myRating } from "../results/match-results";
 import { showRewardReveal } from "../reward-reveal";
 import { watchSceneSwitch } from "../scene-switch-place";
 import {
@@ -151,6 +146,9 @@ import {
 import { pricesNow } from "../screens/price-list";
 import { showTermsGate } from "../screens/terms-gate";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
+import { fillAuthForm, takeAuthForm } from "../auth/form-kept";
+import { LANGUAGE_FIELD_ID } from "../language/field";
+import { curtainEntering } from "../server-connection";
 import { startStartupCurtain } from "../startup-curtain";
 import {
   BUILD_ID,
@@ -162,6 +160,8 @@ import {
   titleScreen,
 } from "../title-screen";
 import { boardWelcomeDeck } from "../welcome-deck/deck";
+import { tintPage } from "../app/page-tint";
+import { keepSkyTime } from "../curtain/dawn-sky";
 import { askConfirm, openHubPanelNow, PARKED } from "../ui/hub-panel";
 import { syncUiEffects } from "../ui/ui-effects";
 import { newItems } from "../app/new-marks-wiring";
@@ -173,6 +173,15 @@ import type { HubDeps as Deps } from "../main";
 import { savesData } from "../net/save-data";
 import { storyAhead } from "../story/story-ahead";
 import { courtsAhead } from "../courts/court-ahead";
+import { GUIDE_NEW_LEVEL } from "../getting-started";
+import { firstBattleAhead, openFirstBattle } from "../training/first-battle";
+import {
+  fighterLater,
+  learnTrainingDue,
+  tellFighterLater,
+  trainingMayBeDue,
+  trainingMayBeOver,
+} from "../training/training-entry";
 
 /*
  * The hub (docs/code-health-plan.md, step C8): the title screen and the
@@ -302,8 +311,7 @@ function askForTerms(card: HTMLElement) {
 /** What a panel on the front door needs to delete the account. */
 const gateDeletion = () => ({
   guest: accountsUI().guestSession,
-  deleteAccount: (purchasesLost: boolean) =>
-    accountsUI().deleteAccount(purchasesLost),
+  deleteAccount: (told: AccountPurchases) => accountsUI().deleteAccount(told),
 });
 /** Start on the title screen: in, under the loading curtain. */
 export function leaveTitle() {
@@ -313,10 +321,19 @@ export function leaveTitle() {
   startStartupCurtain(startupStage, undefined, true);
   renderMenu();
 }
+/**
+ * The Lobby is drawn under the curtain while that fades in over the front
+ * door. A new player's training comes before the Lobby (first-battle.ts), so
+ * for them the door stays until it is covered (renderMenu draws it then).
+ */
+export function doorStaysForTraining(): boolean {
+  if (!document.body.classList.contains("gate-active") || !curtainEntering())
+    return false;
+  return levelNow() === undefined || trainingMayBeDue();
+}
 /** The front door's quick buttons (title-screen.ts). */
 function quickAction(action: QuickAction) {
   if (action === "settings") return showSettings();
-  if (action === "language") return showLanguages("menu");
   if (action === "help") return showHowToPlay();
   if (action === "support")
     return void window.open(SUPPORT_URL, "_blank", "noopener");
@@ -385,12 +402,16 @@ export function renderGate() {
   $("menu").innerHTML =
     title ?? welcomeGate(status, invite, { quick: quickBar(BUILD_ID) });
   boardWelcomeDeck($("menu"));
+  keepSkyTime($("menu"));
+  tintPage("sky");
   document
     .querySelectorAll<HTMLElement>("[data-gate-quick]")
     .forEach((button) => {
       button.onclick = () =>
         quickAction(button.dataset.gateQuick as QuickAction);
     });
+  const language = document.getElementById(LANGUAGE_FIELD_ID);
+  if (language) language.onclick = () => showLanguages("front-door");
   const start = document.getElementById("title-start");
   if (start) start.onclick = leaveTitle;
   // "Tap to start" glints while the title waits for the tap (glint.ts);
@@ -430,7 +451,12 @@ export function renderGate() {
     } catch {
       /* optional */
     }
-    accountsUI().showAuth(invite || returning ? "login" : "signup");
+    // Back from a language change: the same form, as it was.
+    const kept = takeAuthForm();
+    accountsUI().showAuth(
+      kept?.mode ?? (invite || returning ? "login" : "signup"),
+    );
+    if (kept) fillAuthForm(kept);
   }
   // Signed in from the front door (or as another account), or the hub's
   // connection dropped (the app back from the background, say): the
@@ -544,7 +570,8 @@ export function hubOpen() {
     !pendingInvite() &&
     // The title screen first, once per launch (title-screen.ts).
     !titleWanted() &&
-    termsStageNow() === "settled"
+    termsStageNow() === "settled" &&
+    !doorStaysForTraining()
   );
 }
 export function syncHub() {
@@ -954,6 +981,7 @@ function lobbyView() {
   };
   return {
     character: selected,
+    oneFighter: fighterLater(),
     host: lead ? seat(lead) : undefined,
     party: lead
       ? [mine, ...others.map(seat)].slice(0, 3)
@@ -974,7 +1002,7 @@ function lobbyView() {
     guide: guide.view(),
     story: myStoryNow(),
     level: levelNow(),
-    introRounds: introRounds(matchesFinished),
+    introRounds: introRounds(matchRecord && introWins(matchRecord)),
     rank: rankChip(myRating, featureLocked("ranks", levelNow())),
     spireFloor: accountsUI().spire?.highestFloor ?? 0,
     // The den behind the party (lobby-dens.ts): the leader's when you're
@@ -1036,7 +1064,7 @@ export function tellLocked(feature: Feature | undefined) {
   return true;
 }
 /** Where a feature lives, for the "Unlocked" sheet's Open. */
-function openFeature(feature: Feature) {
+export function openFeature(feature: Feature) {
   if (feature === "plaza") return setHubScene("plaza");
   if (hubScene !== "lobby") setHubScene("lobby");
   lobbyAction(feature);
@@ -1052,7 +1080,8 @@ export function screenInFront() {
 }
 /**
  * Something is in front of the Lobby, or about to be: the tour, a dialog,
- * another screen, a reward being revealed, the premiere. What comes up on
+ * another screen, a reward being revealed, the premiere, a new player's
+ * training match and the fighter they choose after it. What comes up on
  * its own (the unlock sheet, today's gift, the premiere) waits.
  */
 export const lobbyBusy = () =>
@@ -1061,9 +1090,12 @@ export const lobbyBusy = () =>
     tourTimer !== undefined ||
     $<HTMLDialogElement>("dialog").open ||
     screenInFront() ||
+    // The story's map, or a comic over it.
+    document.querySelector(".wm-screen:not(.is-leaving), .story-comic") ||
     document.querySelector("[data-ui-confirm]") ||
     document.getElementById("reward-reveal") ||
     accountsUI()?.guestWarningPending ||
+    firstBattleAhead() ||
     premiereUp()
   );
 /** The unlock sheet or today's gift is up, or the gift isn't known yet. */
@@ -1074,30 +1106,25 @@ export const lobbyNewsUp = () =>
 /** The "Unlocked" dialog is up (one at a time). */
 let unlockShowing = false;
 /**
- * A level that opened something since this browser last looked: the
- * "Unlocked" dialog, once, on the Lobby, when nothing else is in front (the
- * tour, a dialog, another screen, a reward being revealed). Otherwise it
- * waits for the next time the Lobby is free.
+ * Something opened since this browser last looked (openings.ts: a level's
+ * feature, a raid boss): the "Unlocked" dialog, once, on the Lobby, when
+ * nothing else is in front (the tour, a dialog, another screen, a reward
+ * being revealed). Otherwise it waits for the next time the Lobby is free.
  */
 export function maybeShowUnlocks() {
   const account = accountsUI()?.account?.id,
     level = levelNow();
   if (!account || level === undefined || !lobby || myId || unlockShowing)
     return;
-  const seen = loadSeenLevel(account);
-  const due = unlocksDue(seen, level);
-  if (!due.show.length) {
-    if (seen !== due.seen) saveSeenLevel(account, due.seen);
-    return;
-  }
+  const { openings, told } = openingsDue(account);
+  if (!openings.length) return told();
   if (lobbyBusy()) return;
-  saveSeenLevel(account, due.seen);
+  told();
   unlockShowing = true;
-  const first = due.show[0].id;
-  void askConfirm(unlockDialog(level, due.show)).then((open) => {
+  void askConfirm(openingsSheet(level, openings)).then((open) => {
     unlockShowing = false;
     // Still on the hub (a room invite may have been taken meanwhile).
-    if (open && !myId && hubOpen()) openFeature(first);
+    if (open && !myId && hubOpen()) openings[0].go();
     else {
       maybeShowGift();
       maybeShowQuietNews();
@@ -1218,7 +1245,7 @@ export function maybeShowGift() {
     level = levelNow();
   if (!account || !lobby || myId || giftDialog?.open || unlockShowing) return;
   if (gift?.account !== account || gift.state.claimed) return;
-  if (level === undefined || !((matchesFinished ?? 0) >= 1 || level >= 2))
+  if (level === undefined || !((matchRecord?.matches ?? 0) >= 1 || level >= 2))
     return;
   try {
     if (sessionStorage.getItem(giftLaterKey(account)) === gift.state.today)
@@ -1254,8 +1281,13 @@ export function lobbySpire() {
     seen: loadSpireSeen(account),
   });
 }
+/** Is the first battle still to come? (Asked of a new player's account, and
+ *  before the connection opens: the loading then knows what it loads.) */
+export const askTraining = () =>
+  learnTrainingDue((levelNow() ?? Infinity) <= GUIDE_NEW_LEVEL);
 export function syncLobby(want: boolean, park = false) {
   if (!want) {
+    trainingMayBeOver();
     // The tour points at the Lobby: it goes with it (shown again next time).
     if (tour?.open) {
       tour.close();
@@ -1291,6 +1323,8 @@ export function syncLobby(want: boolean, park = false) {
     void refreshLobbyFriends();
     lobbyFriendsTimer = setInterval(() => void refreshLobbyFriends(), 60000);
   }
+  askTraining();
+  openFirstBattle();
   lobby.update(lobbyView());
   maybeStartTour();
   maybeShowUnlocks();
@@ -1302,13 +1336,15 @@ export function syncLobby(want: boolean, park = false) {
 /** The roster (UI remodel step 3): every fighter, and a fighter's detail. */
 // Live binding: written only here (hub.ts); main.ts reads it live.
 export let rosterScreen: RosterScreen | undefined;
-/** On the list, or straight on one fighter's page. */
-export function openRosterScreen(fighter?: CharacterId) {
+/** On the list, or straight on one fighter's page; `firstPick`: the choice
+ *  that follows the training. */
+export function openRosterScreen(fighter?: CharacterId, firstPick = false) {
   const hooks: RosterHooks = {
     data: () => {
       const bindings = controlPrefs().bindings;
       return {
         playing: selected,
+        firstPick,
         matches: masteryMatches,
         owned: accountsUI().economy?.owned ?? [],
         prices: pricesNow(accountsUI().economy),
@@ -1323,9 +1359,10 @@ export function openRosterScreen(fighter?: CharacterId) {
       };
     },
     choose: (id) => {
+      if (tellFighterLater()) return;
+      rememberHomeFighter(id);
       if (id === selected) return;
       setSelected(id);
-      rememberHomeFighter(id);
       renderMenu();
       syncHub();
     },
@@ -1334,6 +1371,7 @@ export function openRosterScreen(fighter?: CharacterId) {
       void accountsUI().showWardrobe("wardrobe", { champion: id, item: look }),
     // Test skills: this fighter becomes yours, then Solo test starts with it.
     practice: (id) => {
+      if (id !== selected && tellFighterLater()) return;
       if (id !== selected) {
         setSelected(id);
         rememberHomeFighter(id);

@@ -46,6 +46,7 @@ vi.mock("../../apps/client/src/fx-engine", async (original) => ({
 }));
 vi.mock("../../apps/client/src/raid-map-atlas", async (original) => ({
   ...(await original<object>()),
+  madeAtlas: () => ({}),
   mapAtlas: () => ({}),
   beginMapFrame: () => ({
     under: pen(),

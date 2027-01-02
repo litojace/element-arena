@@ -44,7 +44,7 @@ export const STORY_COILWORKS_SOUNDS = {
   "story-static": { url: staticUrl, gain: 0.089 },
   "story-strum": { url: strumUrl, gain: 0.061 },
   "story-surge": { url: surgeUrl, gain: 0.068 },
-  "story-tail-slide": { url: tailSlideUrl, gain: 0.034 },
+  "story-tail-slide": { url: tailSlideUrl, gain: 0.0412 },
   "story-thunder": { url: thunderUrl, gain: 0.191 },
   "story-tram-bell": { url: tramBellUrl, gain: 0.191 },
   "story-two-throats": { url: twoThroatsUrl, gain: 0.155 },

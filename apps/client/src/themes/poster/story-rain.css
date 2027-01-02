@@ -1,0 +1,68 @@
+/* Rain in a comic's backdrop (story/comic/rain-nodes.ts).
+
+   The streaks: a tile over the whole layer and one tile more over its top,
+   which falls by that tile and begins again. Only the compositor moves it. It
+   leans left by 0.2 of its way down, wider than the layer so that no side of
+   it ever shows. Still, it is streaks in the air. */
+:root[data-ui="poster"] .story-comic .sc-fall {
+  position: absolute;
+  inset: calc(-100% * var(--tile)) -25% 0;
+  background-size: auto calc(100% * var(--tile) / (1 + var(--tile)));
+  transform: skewX(-11.3deg);
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-fall {
+  animation: sc-falls var(--falls-ms) linear both;
+}
+@keyframes sc-falls {
+  from {
+    transform: skewX(-11.3deg);
+  }
+  to {
+    transform: skewX(-11.3deg)
+      translateY(calc(100% * var(--tile) / (1 + var(--tile))));
+  }
+}
+/* Before a lamp the streaks are there twice: brighter. */
+:root[data-ui="poster"] .story-comic .sc-fall-lit {
+  overflow: hidden;
+}
+/* Where it lands: each splash opens and is gone in 0.3 s, then waits. */
+:root[data-ui="poster"] .story-comic .sc-hit {
+  position: absolute;
+  width: auto;
+  translate: -50% 20%;
+  transform-origin: 50% 80%;
+  opacity: 0;
+}
+/* (Still: only the rings in the puddles.) */
+:root[data-ui="poster"] .story-comic .sc-hit.is-ring {
+  opacity: 0.6;
+}
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-hit {
+  animation: sc-hits var(--hits-ms) linear var(--hits-at) both;
+}
+@keyframes sc-hits {
+  from {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  16%,
+  to {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+/* The one rule here that never ends, for as long as the panel is read. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  :is(.sc-fall, .sc-hit) {
+  animation-iteration-count: infinite;
+}

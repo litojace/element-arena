@@ -28,6 +28,8 @@ interface Seen {
   what: "fetch" | "svg" | "readback" | "canvas" | "task";
   /** The file, the size, or how long it took (ms). */
   of: string;
+  /** Whether the results had come in by then. */
+  entered: boolean;
 }
 
 /** Notes down, from the page's first line on, what could hold a frame up. */
@@ -36,7 +38,7 @@ const watch = (page: Page) =>
     const seen: { at: number; what: string; of: string }[] = [],
       note = (what: string, of: string, at = performance.now()) =>
         void seen.push({ at, what, of });
-    (window as any).__opens = { seen, at: 0 };
+    (window as any).__opens = { seen, at: 0, entered: Infinity };
     new MutationObserver((_, watcher) => {
       if (!document.querySelector("#arena-overlay .rx")) return;
       (window as any).__opens.at = performance.now();
@@ -81,6 +83,23 @@ const watch = (page: Page) =>
       }
   });
 
+/** Notes when the game itself says that its results have come in
+ *  (results/screen/entrance.ts): its served file gets a line at its end. */
+const hearEntrance = (page: Page) =>
+  page.route(/\/results\/screen\/entrance\.ts(\?|$)/, async (route) => {
+    const response = await route.fetch(),
+      body = await response.text();
+    expect(body, "the results' signal").toContain("onResultsEntered");
+    await route.fulfill({
+      response,
+      body: `${body}
+onResultsEntered(() => {
+  const opens = window.__opens;
+  opens.entered = Math.min(opens.entered, performance.now());
+});`,
+    });
+  });
+
 /** How often WebGL (the fight, never the stage) draws in `ms`. */
 const drawnIn = (page: Page, ms: number) =>
   page.evaluate(async (ms) => {
@@ -91,13 +110,22 @@ const drawnIn = (page: Page, ms: number) =>
 
 /** A prize's own thumbnail: a file the app keeps from its first start. */
 const PRIZE = /\/frames\/[\w-]+\.svg$/;
+/** What goes on loading once the results have come in, and not before (the
+ *  rule is app/between-matches.ts, #2274; results-loading.spec.ts holds it):
+ *  the skill tiles, and the painting of the next start's curtain. `settled` ends their animations, so on a fast machine that
+ *  is before this looks. */
+const LATER = /\/(tile|startup-art)-[\w-]+\.webp$/;
 
 const since = (page: Page) =>
   page.evaluate(() => {
-    const { seen, at } = (window as any).__opens;
+    const { seen, at, entered } = (window as any).__opens;
     return (seen as { at: number; what: string; of: string }[])
       .filter((s) => at && s.at >= at)
-      .map((s) => ({ ...s, at: Math.round(s.at - at) }));
+      .map((s) => ({
+        ...s,
+        at: Math.round(s.at - at),
+        entered: s.at >= entered,
+      }));
   }) as Promise<Seen[]>;
 
 for (const name of [
@@ -113,6 +141,7 @@ for (const name of [
   test(`${name} opens on what is ready`, async ({ page }) => {
     await watch(page);
     await hearSheets(page);
+    await hearEntrance(page);
     await playOut(
       page,
       ENDS.find((e) => e.name === name)!,
@@ -123,13 +152,18 @@ for (const name of [
     if (process.env.RESULTS_MEASURE)
       console.log(
         name,
-        seen.map(({ at, what, of }) => `${at}:${what} ${of}`).join(" | "),
+        seen
+          .map((s) => `${s.at}:${s.what} ${s.of}${s.entered ? " (after)" : ""}`)
+          .join(" | "),
       );
     expect(
       seen.filter(
-        ({ what, of }) =>
+        ({ what, of, entered }) =>
           // (A canvas: an aura's ring, painted once at the size it settles at.)
-          what !== "task" && what !== "canvas" && !PRIZE.test(of),
+          what !== "task" &&
+          what !== "canvas" &&
+          !PRIZE.test(of) &&
+          !(entered && LATER.test(of)),
       ),
     ).toEqual([]);
   });

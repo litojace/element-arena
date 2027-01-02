@@ -22,7 +22,11 @@ import type { RaidLoadout } from "../../../packages/shared/src/raid";
 let worn: Partial<Record<CharacterId, { skin: string; stage: number }>> = {};
 export function setWornSkins(value: typeof worn | undefined) {
   worn = value ?? {};
+  wornKnown = !!value;
 }
+let wornKnown = false;
+/** Whether the account has said what is worn (an empty answer counts). */
+export const wornSkinsKnown = () => wornKnown;
 /** The Shop skin a fighter wears (and its awakening stage), if any. */
 export const wornSkin = (id: CharacterId) => worn[id];
 /** Your equipped shared looks (Colors, aura...), worn by every fighter. */

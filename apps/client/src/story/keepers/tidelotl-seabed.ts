@@ -1,21 +1,27 @@
 /**
- * The seabed the tide leaves dry over the Lagoon Court's floor (chapter 2's
- * phase, "Nobody Leaves"): sand in ripples, the pools, weed, shells and sea
- * stars the sea forgot, and the foot of a dune. Painted once with the
- * lagoon's other pieces (tidelotl-sand.ts puts them on the court).
+ * The seabed the tide leaves over the Lagoon Court's floor (chapter 2's phase,
+ * "Nobody Leaves"): wet golden sand, a little deeper than the dry hills, in
+ * ripples that shine, with the pools, weed, shells and sea stars it forgot, the
+ * sea star in the sand where the fifth island will rise, and the foot of a
+ * dune. Painted once with the lagoon's other pieces (tidelotl-sand.ts puts
+ * them on the court).
  */
 import { NOBODY_LEAVES } from "../../../../../packages/shared/src/story/nobody-leaves";
+import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { circ, rad, rng } from "../../lagoon/brush";
+import { seaStar, shell } from "../../lagoon/shells";
 import { FLOOD } from "../../raid-lagoon-pieces";
 import type { Ctx } from "../../raid-map-atlas";
 
 const { mosaic } = NOBODY_LEAVES;
 const TAU = Math.PI * 2;
+/** How flat a thing on the floor looks. */
+const GROUND = WORLD_ART.groundY;
 /** How far the sand keeps from the walls, and over how much it thins out (px). */
 const EDGE = 20;
 const THINS = 34;
-/** The mosaic lies bare in the middle: out to here, and all sand from here (px). */
-const BARE = { inner: 78, outer: 128 };
+/** The sea star in the sand in the middle, from its heart to its points (px). */
+const MIDDLE_STAR = 112;
 
 /** Smooth noise, about -1 to 1, along a line or over the floor. */
 export const waver = (x: number, y = 0) =>
@@ -79,8 +85,9 @@ function ripples(c: Ctx) {
         c.lineTo(x + step, y1 + dy);
         c.stroke();
       };
-      crest(3.4, "104,76,42", 0.2, 5);
-      crest(0, "255,240,206", 0.24, 3.4);
+      crest(3.4, "104,70,30", 0.26, 5);
+      // Wet, so its tops shine like the sky.
+      crest(0, "255,246,218", 0.34, 3.4);
     }
   }
 }
@@ -116,9 +123,9 @@ function pool(c: Ctx, x: number, y: number, rx: number, ry: number) {
   c.translate(x, y);
   c.scale(rx, ry);
   c.fillStyle = rad(c, 0.1, 0.15, 0.05, 1.25, [
-    [0, "rgba(44,124,136,0.95)"],
-    [0.6, "rgba(84,164,166,0.92)"],
-    [1, "rgba(168,206,180,0.85)"],
+    [0, "rgba(20,112,148,0.96)"],
+    [0.6, "rgba(52,160,186,0.94)"],
+    [1, "rgba(142,212,216,0.88)"],
   ]);
   c.fillRect(-2, -2, 4, 4);
   // The bank's shade on the side the sun comes from, and a thin sheet of sky.
@@ -130,6 +137,68 @@ function pool(c: Ctx, x: number, y: number, rx: number, ry: number) {
   c.beginPath();
   c.ellipse(0.25, 0.34, 0.5, 0.13, -0.08, 0, TAU);
   c.fill();
+  c.restore();
+}
+
+/**
+ * The sea star the sea drew in the sand: five soft arms a little proud of the
+ * floor, lit from the upper left, a row of dimples down each.
+ */
+function sandStar(c: Ctx, x: number, y: number) {
+  const arms = (dx: number, dy: number, grow: number) => {
+    c.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const t = (i / 120) * TAU,
+        // Pointed at its five arms, round between them.
+        arm = Math.abs(Math.cos(t * 2.5)) ** 2.2,
+        r = grow + MIDDLE_STAR * (0.34 + 0.66 * arm),
+        px = x + dx + Math.sin(t) * r,
+        py = y + dy - Math.cos(t) * r * GROUND;
+      if (i) c.lineTo(px, py);
+      else c.moveTo(px, py);
+    }
+    c.closePath();
+  };
+  c.save();
+  for (const [d, a] of [
+    [9, 0.14],
+    [6, 0.2],
+    [3, 0.26],
+  ]) {
+    arms(d, d, 2);
+    c.fillStyle = `rgba(92,60,24,${a})`;
+    c.fill();
+  }
+  arms(0, 0, 0);
+  c.fillStyle = "#d6b074";
+  c.fill();
+  c.clip();
+  // Its lit side and its shaded one: the same outline, pushed in from each.
+  c.lineJoin = "round";
+  for (const [d, rgb, a] of [
+    [3, "255,236,192", 0.3],
+    [-3, "112,74,30", 0.3],
+  ] as const)
+    for (const wide of [16, 9]) {
+      arms(d, d, 0);
+      c.strokeStyle = `rgba(${rgb},${a})`;
+      c.lineWidth = wide;
+      c.stroke();
+    }
+  for (let i = 0; i < 5; i++) {
+    const t = (i * TAU) / 5;
+    for (let k = 1; k < 6; k++) {
+      const out = MIDDLE_STAR * (0.08 + k * 0.145),
+        px = x + Math.sin(t) * out,
+        py = y - Math.cos(t) * out * GROUND;
+      c.fillStyle = "rgba(112,74,30,0.44)";
+      circ(c, px, py, 4.6 - k * 0.5);
+      c.fill();
+      c.fillStyle = "rgba(255,236,192,0.34)";
+      circ(c, px + 1.4, py + 1.6, 2.8 - k * 0.3);
+      c.fill();
+    }
+  }
   c.restore();
 }
 
@@ -162,60 +231,6 @@ function weed(c: Ctx, x: number, y: number, a: number, long: number) {
   c.restore();
 }
 
-/** A shell on its back, or a sea star, with its shadow to the lower right. */
-function shell(c: Ctx, x: number, y: number, a: number, r: number) {
-  c.save();
-  c.translate(x, y);
-  c.rotate(a);
-  const fan = (color: string, dx: number, dy: number) => {
-    c.fillStyle = color;
-    c.beginPath();
-    c.moveTo(dx, dy + r * 0.7);
-    c.arc(dx, dy, r, Math.PI * 0.95, Math.PI * 2.05);
-    c.closePath();
-    c.fill();
-  };
-  fan("rgba(80,56,28,0.32)", 2, 3);
-  fan("#f3d9cf", 0, 0);
-  c.strokeStyle = "rgba(190,120,110,0.75)";
-  c.lineWidth = 1.6;
-  for (let i = -2; i <= 2; i++) {
-    c.beginPath();
-    c.moveTo(0, r * 0.6);
-    c.lineTo(Math.sin(i * 0.5) * r * 0.86, -Math.cos(i * 0.5) * r * 0.86);
-    c.stroke();
-  }
-  c.restore();
-}
-function seaStar(c: Ctx, x: number, y: number, a: number, r: number) {
-  const star = (dx: number, dy: number, color: string) => {
-    c.fillStyle = color;
-    c.strokeStyle = color;
-    c.lineJoin = "round";
-    c.lineWidth = 4;
-    c.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const rr = i % 2 ? r * 0.42 : r,
-        t = a + (i * TAU) / 10;
-      const px = x + dx + Math.cos(t) * rr,
-        py = y + dy + Math.sin(t) * rr;
-      if (i) c.lineTo(px, py);
-      else c.moveTo(px, py);
-    }
-    c.closePath();
-    c.fill();
-    c.stroke();
-  };
-  star(2.5, 3.5, "rgba(80,56,28,0.35)");
-  star(0, 0, "#dc7d58");
-  c.fillStyle = "rgba(255,226,190,0.85)";
-  for (let i = 0; i < 5; i++) {
-    const t = a + (i * TAU) / 5;
-    circ(c, x + Math.cos(t) * r * 0.5, y + Math.sin(t) * r * 0.5, 1.8);
-    c.fill();
-  }
-}
-
 /** Where what the sea forgot lies (floor px), clear of the islands and the reef line. */
 const POOLS: [number, number, number, number][] = [
   [170, 410, 74, 30],
@@ -224,6 +239,19 @@ const POOLS: [number, number, number, number][] = [
   [1010, 728, 48, 19],
   [1376, 604, 50, 21],
   [262, 728, 54, 21],
+];
+/** The small ones, in the hollows between the ripples. */
+const PUDDLES: [number, number, number, number][] = [
+  [92, 470, 24, 9],
+  [336, 560, 30, 11],
+  [470, 330, 22, 8],
+  [500, 770, 28, 10],
+  [880, 560, 26, 9],
+  [1016, 408, 24, 9],
+  [1150, 560, 30, 11],
+  [1222, 790, 26, 9],
+  [1462, 480, 22, 8],
+  [1466, 740, 24, 9],
 ];
 const WEEDS: [number, number, number, number][] = [
   [300, 392, -0.3, 62],
@@ -238,6 +266,9 @@ const SHELLS: [number, number, number, number][] = [
   [386, 690, -0.3, 12],
   [1290, 210, 0.8, 11],
   [930, 640, 0.2, 9],
+  [216, 560, -0.5, 10],
+  [1196, 404, 0.3, 9],
+  [820, 772, -0.2, 11],
 ];
 const STARS: [number, number, number, number][] = [
   [120, 300, 0.5, 17],
@@ -251,10 +282,10 @@ export function drawSeabed(c: Ctx) {
     { w, h } = FLOOD;
   c.save();
   sandEdge(c);
-  c.fillStyle = "#bd9c69";
+  c.fillStyle = "#c39c5e";
   c.fill();
   c.clip();
-  // Lighter where it has dried, darker where it is still wet.
+  // Lighter where it has drained, darker where the water still stands in it.
   for (let i = 0; i < 46; i++) {
     const x = rnd() * w,
       y = rnd() * h,
@@ -264,8 +295,8 @@ export function drawSeabed(c: Ctx) {
     c.translate(x, y);
     c.scale(1, 0.5);
     c.fillStyle = rad(c, 0, 0, 0, r, [
-      [0, wet ? "rgba(122,102,72,0.34)" : "rgba(232,206,152,0.36)"],
-      [1, wet ? "rgba(122,102,72,0)" : "rgba(232,206,152,0)"],
+      [0, wet ? "rgba(150,104,48,0.34)" : "rgba(236,204,140,0.34)"],
+      [1, wet ? "rgba(150,104,48,0)" : "rgba(236,204,140,0)"],
     ]);
     circ(c, 0, 0, r);
     c.fill();
@@ -273,25 +304,17 @@ export function drawSeabed(c: Ctx) {
   }
   ripples(c);
   for (let i = 0; i < 900; i++) {
-    c.fillStyle = rnd() < 0.5 ? "rgba(90,66,36,0.22)" : "rgba(255,244,214,0.3)";
+    c.fillStyle =
+      rnd() < 0.5 ? "rgba(96,64,28,0.24)" : "rgba(255,246,218,0.32)";
     circ(c, rnd() * w, rnd() * h, 0.8 + rnd() * 1.3);
     c.fill();
   }
-  for (const p of POOLS) pool(c, ...p);
+  sandStar(c, mosaic.x - FLOOD.x, mosaic.y - FLOOD.y);
+  for (const p of [...POOLS, ...PUDDLES]) pool(c, ...p);
   for (const p of WEEDS) weed(c, ...p);
   for (const p of SHELLS) shell(c, ...p);
   for (const p of STARS) seaStar(c, ...p);
-  // The mosaic lies bare: the sand thins out over it.
   thinOut(c);
-  const mx = mosaic.x - FLOOD.x,
-    my = mosaic.y - FLOOD.y;
-  c.fillStyle = rad(c, mx, my, BARE.inner, BARE.outer, [
-    [0, "rgba(0,0,0,1)"],
-    [0.5, "rgba(0,0,0,0.72)"],
-    [1, "rgba(0,0,0,0)"],
-  ]);
-  circ(c, mx, my, BARE.outer);
-  c.fill();
   c.restore();
 }
 
@@ -300,9 +323,9 @@ export function drawDuneFoot(c: Ctx, R: number) {
   c.save();
   c.translate(12, 16);
   c.fillStyle = rad(c, 0, 0, R * 0.8, R + 26, [
-    [0, "rgba(74,50,22,0.55)"],
-    [0.5, "rgba(74,50,22,0.26)"],
-    [1, "rgba(74,50,22,0)"],
+    [0, "rgba(48,34,18,0.6)"],
+    [0.5, "rgba(48,34,18,0.3)"],
+    [1, "rgba(48,34,18,0)"],
   ]);
   circ(c, 0, 0, R + 26);
   c.fill();

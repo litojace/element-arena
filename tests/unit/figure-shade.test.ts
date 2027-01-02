@@ -1,10 +1,11 @@
-// A figure's shadow on the ground (story/comic/figure-shade.ts). Owner, 22
-// Dec: the figures' shadows didn't fall the way the scenery's did, and were
-// a small faint smudge the same width from the front as from the side.
+// A figure's one soft shadow on the ground (story/comic/figure-shade.ts). Owner,
+// 31 Dec: everybody in the story had two, one pale and one dark; now one each,
+// as the films draw it.
 import { describe, expect, it } from "vitest";
 import {
-  castEllipse,
-  fallOf,
+  farther,
+  shadeBox,
+  shadeOf,
   shadeStyle,
   standOf,
   type Stand,
@@ -17,15 +18,9 @@ import {
   stanceOf,
   type Stance,
 } from "../../apps/client/src/story/comic/figure-box";
-import type {
-  GroundEnds,
-  GroundLight,
-} from "../../apps/client/src/story/comic/backdrops/backdrop";
+import type { GroundEnds } from "../../apps/client/src/story/comic/backdrops/backdrop";
 import type { PaintedPose } from "../../apps/client/src/story/comic/comic-actors";
-import { DAY_SUN } from "../../apps/client/src/story/comic/backdrops/shallows-ground";
 
-/** An open door in the middle of the picture. */
-const DOOR: GroundLight = { from: { x: 1800, up: 24 }, reach: 0.7, dark: 0.5 };
 const at = (x: number, rest: Partial<Stand> = {}): Stand => ({
   spot: { x, bottom: 14, height: 40 },
   share: 1,
@@ -35,156 +30,142 @@ const at = (x: number, rest: Partial<Stand> = {}): Stand => ({
   ...rest,
 });
 
-describe("which way a figure's shadow falls", () => {
-  it("is away from a light in the picture, by where the figure stands", () => {
-    expect(fallOf(DOOR, at(20)).x).toBeLessThan(-0.8);
-    expect(fallOf(DOOR, at(80)).x).toBeGreaterThan(0.8);
-    const ahead = fallOf(DOOR, at(50));
-    expect(ahead.x).toBeCloseTo(0);
-    expect(ahead.down).toBeCloseTo(1);
-  });
-  it("is straight across from a light at the side", () => {
-    expect(fallOf({ ...DOOR, from: "left" }, at(80))).toEqual({
-      x: 1,
-      down: 0,
-    });
-    expect(fallOf({ ...DOOR, from: "right" }, at(20))).toEqual({
-      x: -1,
-      down: 0,
-    });
-  });
-  it("reads a spot in the picture's own percent for who stands in it", () => {
-    // 60% of the 4:1 picture is further out than 60% of the panel.
-    expect(fallOf(DOOR, at(60, { inPicture: true })).x).toBeGreaterThan(
-      fallOf(DOOR, at(60)).x,
-    );
-  });
-});
+/** Its body near the ground is as wide as its feet, and no tail lies there,
+ *  if nothing says so. */
+type Stands = Omit<Stance, "low" | "lies"> & Partial<Stance>;
+/** One 85 rig units tall. */
+const pose = (stance: Stands) =>
+  ({
+    figure: { left: -40, right: 40, top: -85, bottom: 0 },
+    stance: { low: stance, lies: stance, ...stance },
+  }) as PaintedPose;
+const FEET = { left: -15, right: 15, middle: 0, breadth: 40 };
+/** The shape of its shadow, in figure heights. */
+const shapeOf = (stance: Stands, stand: Partial<Stand> = {}, floats = 0) =>
+  shadeOf(pose(stance), at(50, stand), floats).shape;
+const wide = (...of: Parameters<typeof shapeOf>) =>
+  shadeBox(shapeOf(...of)).wide;
+const aside = (stance: Stands, stand: Partial<Stand> = {}, floats = 0) =>
+  shadeOf(pose(stance), at(50, stand), floats).aside;
+const style = (
+  stance: Stands,
+  stand = at(50),
+  groundEnds?: GroundEnds,
+  floats = 0,
+) =>
+  shadeStyle(shadeOf(pose(stance), stand, floats), stand, floats, groundEnds);
 
-// Puddle, by the wreck, had its shadow straight below its feet, as if it hung
-// over the sand, though every painted thing's fell to the right (25 Dec).
-describe("the shallows' afternoon", () => {
-  it("throws shadows to the right, a little toward us, all across", () => {
-    for (const x of [10, 26, 50, 90]) {
-      const fall = fallOf(DAY_SUN, at(x));
-      expect(fall.x, `at ${x} %`).toBeGreaterThan(0.85);
-      expect(fall.down, `at ${x} %`).toBeGreaterThan(0.1);
-    }
+describe("a figure's shadow", () => {
+  it("is darkest under the feet, and as far to its rim on either side", () => {
+    const { half, tail } = shapeOf(FEET);
+    expect(tail).toEqual({ left: 0, right: 0 });
+    expect(half).toBeGreaterThan(15 / 85);
+    expect(aside(FEET)).toBe(0);
+    expect(style(FEET)["--feet"]).toBe("50.00%");
   });
-});
-
-describe("a cast shadow's shape", () => {
-  it("lies round the feet with no light to a side", () => {
-    const { x, y, matrix } = castEllipse(0.3, { x: 0, down: 0 }, 0);
-    expect([x, y]).toEqual([0, 0]);
-    expect(matrix[1]).toBe(0);
-    expect(matrix[3] / matrix[0]).toBeCloseTo(0.3);
-  });
-  it("never comes away from the feet, however long", () => {
-    for (const down of [0, 0.5, 1])
-      for (const reach of [0.4, 0.8, 1.5]) {
-        const fall = { x: Math.sqrt(1 - down ** 2), down };
-        const { x, y, matrix } = castEllipse(0.25, fall, reach);
-        const [a, b, , d] = matrix.map((n) => n / 2);
-        // The feet (0, 0), in the circle the matrix makes the ellipse of.
-        const u = -x / a,
-          v = (-y - b * u) / d;
-        expect(Math.hypot(u, v), `${down} ${reach}`).toBeLessThan(0.75);
-      }
-  });
-});
-
-describe("the contact under the feet", () => {
-  /** Its body near the ground is as wide as its feet, if `low` says nothing. */
-  type Stands = Omit<Stance, "low"> & Partial<Stance>;
-  const pose = (stance: Stands) =>
-    ({
-      figure: { left: -40, right: 40, top: -85, bottom: 0 },
-      stance: { low: stance, ...stance },
-    }) as PaintedPose;
-  /** How wide it is up on a thing, in figure heights (`at` makes it 40 tall). */
-  const wideUp = (stance: Stands, stand: Partial<Stand> = {}) => {
-    const { height, "aspect-ratio": shape } = shadeStyle(
-      pose(stance),
-      at(50, { up: true, ...stand }),
-      0,
-      {},
-    );
-    return (parseFloat(height) * Number(shape)) / 40;
-  };
-  const style = (stance: Stands, floats = 0) =>
-    shadeStyle(pose(stance), at(50), floats, {});
-
-  it("is as wide as the feet in this view, not as the figure's side", () => {
-    const front = style({ left: -15, right: 15, middle: 0, breadth: 40 }),
-      side = style({ left: -40, right: 40, middle: 0, breadth: 60 });
-    expect(parseFloat(side.height)).toBeGreaterThan(
-      2 * parseFloat(front.height),
+  it("is as wide as the feet in this view", () => {
+    expect(wide({ ...FEET, left: -40, right: 40 })).toBeGreaterThan(
+      2 * wide(FEET),
     );
   });
   it("lies under feet that are behind the middle of the picture", () => {
-    expect(
-      parseFloat(
-        style({ left: 5, right: 35, middle: 0, breadth: 40 })["--aside"],
-      ),
-    ).toBeGreaterThan(0);
+    const behind = { ...FEET, left: 5, right: 35 };
+    expect(aside(behind)).toBeCloseTo(20 / 85);
+    expect(parseFloat(style(behind)["--aside"])).toBeGreaterThan(0);
   });
-  it("ends at the feet's line up on a thing, with no long one", () => {
-    const stance = { left: -15, right: 15, middle: 0, breadth: 40 };
-    const bench = shadeStyle(pose(stance), at(20, { up: true }), 0, {
-      shadows: DOOR,
-    });
-    expect(parseFloat(bench["--down"])).toBeLessThan(20);
-    expect(bench["--cast-dark"]).toBe("0");
-    const floor = shadeStyle(pose(stance), at(20), 0, { shadows: DOOR });
-    expect(parseFloat(floor["--down"])).toBeGreaterThan(0);
-    expect(floor["--cast-dark"]).toBe("0.5");
+  it("stays under the feet as its figure gets smaller down a road", () => {
+    // Where its darkest spot is from the middle of the figure's line, in
+    // figure heights, with `size` laid on as the browser does.
+    const from = (stance: Stands, size: number) => {
+      const shade = shadeOf(pose(stance), at(50), 0);
+      const { wide, high } = shadeBox(shade.shape);
+      const css = style(stance);
+      const moves = [
+        ...farther(size).matchAll(/(translate|scale)\((.+?\)?)\)/g),
+      ];
+      let [x, y, k] = [0, 0, 1];
+      for (const [, how, by] of moves) {
+        if (how === "scale") {
+          k *= Number(by);
+          continue;
+        }
+        const [dx, dy] = css[by.slice(4, -1)].split(",").map(parseFloat);
+        x += (k * dx * wide) / 100;
+        y += (k * dy * high) / 100;
+      }
+      return {
+        x: shade.aside + x,
+        // (Down from the line.)
+        y: (shade.below - 0.5) * high + y,
+      };
+    };
+    const behind = { ...FEET, left: 5, right: 35 };
+    const near = from(behind, 1),
+      far = from(behind, 0.4);
+    expect(near.x).toBeCloseTo(20 / 85);
+    expect(far.x).toBeCloseTo(0.4 * near.x);
+    expect(far.y).toBeCloseTo(0.4 * near.y);
   });
-  it("lies round the feet up on a deep thing, as wide, with no long one", () => {
+  it("is as wide as the body near the ground", () => {
+    // Acorn: round and low, its leaf far narrower than its belly.
+    const belly = (low: number) =>
+      wide({ ...FEET, low: { left: -low, right: low } });
+    expect(belly(35)).toBeGreaterThan(70 / 85);
+  });
+  it("is never a dot", () => {
+    expect(wide({ left: -1, right: 1, middle: 0, breadth: 4 })).toBeCloseTo(
+      0.24,
+    );
+  });
+});
+
+describe("a tail on the ground", () => {
+  const tailed = { ...FEET, lies: { left: -50, right: 15 } };
+  it("has no shadow of its own: the one reaches a little past its end", () => {
+    const { half, tail } = shapeOf(tailed);
+    expect(half).toBe(shapeOf(FEET).half);
+    expect(tail.right).toBe(0);
+    expect(half + tail.left).toBeGreaterThan(50 / 85);
+    expect(half + tail.left).toBeLessThan(50 / 85 + 0.15);
+  });
+  it("leaves the darkest spot under the feet", () => {
+    expect(aside(tailed)).toBe(0);
+    const { "--feet": feet, "--aside": moved } = style(tailed);
+    // (Its box is longer to the left: its middle is that way, its feet aren't.)
+    expect(parseFloat(feet)).toBeGreaterThan(55);
+    expect(parseFloat(moved)).toBeCloseTo(50 - parseFloat(feet));
+  });
+  it("is not reached for in the air, nor up on a thing", () => {
+    const none = { left: 0, right: 0 };
+    expect(shapeOf(tailed, {}, 5).tail).toEqual(none);
+    expect(shapeOf(tailed, { up: true }).tail).toEqual(none);
+  });
+});
+
+describe("where a shadow lies", () => {
+  it("ends at the feet's line up on a thing", () => {
+    const down = (stand: Partial<Stand>) =>
+      shadeOf(pose(FEET), at(20, stand), 0).below;
+    expect(down({ up: true })).toBeLessThan(0.2);
+    expect(down({})).toBeGreaterThan(0.3);
     // A villager on a crate's lid: a strip's was hidden behind its round body.
-    const stance = { left: -15, right: 15, middle: 0, breadth: 40 };
-    const up = (onDeep?: boolean) =>
-      shadeStyle(pose(stance), at(20, { up: true, onDeep }), 0, {
-        shadows: DOOR,
-      });
-    const lid = up(true),
-      bench = up();
-    expect(parseFloat(lid["--down"])).toBeGreaterThan(30);
-    expect(lid["--cast-dark"]).toBe("0");
-    const wide = (shade: Record<string, string>) =>
-      parseFloat(shade.height) * Number(shade["aspect-ratio"]);
-    expect(wide(lid)).toBeCloseTo(wide(bench));
+    expect(down({ up: true, onDeep: true })).toBe(down({}));
+    expect(wide(FEET, { up: true, onDeep: true })).toBe(
+      wide(FEET, { up: true }),
+    );
   });
   it("lies on the ground under someone who floats", () => {
-    const stance = { left: -15, right: 15, middle: 0, breadth: 40 };
-    expect(style(stance, 6).bottom).toBe("8%");
+    expect(style(FEET, at(50), undefined, 6).bottom).toBe("8%");
   });
   it("lies under the body of who sits, whichever foot hangs lower", () => {
     // Halcyra on the bench: its right foot is a little lower than its left.
     const lopsided = { left: 8, right: 16, middle: 1, breadth: 32 };
-    const sat = shadeStyle(pose(lopsided), at(50, { sits: true }), 0, {
-      shadows: DOOR,
-    });
-    expect(Math.abs(parseFloat(sat["--aside"]))).toBeLessThan(5);
-  });
-  it("is level under someone high up, with no dark middle", () => {
-    const stance = { left: -15, right: 15, middle: 0, breadth: 40 };
-    const lean = (floats: number) => {
-      const cast = shadeStyle(pose(stance), at(20), floats, { shadows: DOOR });
-      return Math.abs(
-        Number(/matrix\([^,]+, ([^,]+)/.exec(cast["--cast"])![1]),
-      );
-    };
-    expect(lean(28)).toBeLessThan(lean(0) / 4);
-    expect(
-      Number(shadeStyle(pose(stance), at(20), 28, {})["--near"]),
-    ).toBeLessThan(0.2);
+    expect(Math.abs(aside(lopsided, { sits: true }))).toBeLessThan(0.02);
   });
   it("is cut off where the ground stops", () => {
     // YOU at a dock's end: its shadow lay on the clouds.
-    const stance = { left: -15, right: 15, middle: 0, breadth: 40 };
     const cut = (stand: Stand, groundEnds: GroundEnds) =>
-      shadeStyle(pose(stance), stand, 0, { groundEnds })["clip-path"];
+      style(FEET, stand, groundEnds)["clip-path"];
     const dock: GroundEnds = { right: [{ x: 1800, up: 14 }] };
     const right = (x: number) =>
       parseFloat(cut(at(x), dock).slice("polygon(".length));
@@ -206,11 +187,8 @@ describe("the contact under the feet", () => {
   });
   it("is cut off at the ground's front edge", () => {
     // The low sun behind Tidefin threw it over the edge of the wall it is on.
-    const stance = { left: -15, right: 15, middle: 0, breadth: 40 };
     const lowest = (front: number) => {
-      const cut = shadeStyle(pose(stance), at(50), 0, {
-        groundEnds: { front },
-      })["clip-path"];
+      const cut = style(FEET, at(50), { front })["clip-path"];
       return Math.max(
         ...cut
           .slice("polygon(".length)
@@ -224,19 +202,30 @@ describe("the contact under the feet", () => {
     expect(lowest(10)).toBeGreaterThan(lowest(12));
   });
   it("is whole on the sand beside a dock", () => {
-    const stance = { left: -15, right: 15, middle: 0, breadth: 40 };
     const cut = (x: number, groundEnds: GroundEnds) =>
-      shadeStyle(pose(stance), at(x), 0, { groundEnds })["clip-path"];
+      style(FEET, at(x), groundEnds)["clip-path"];
     expect(cut(60, { right: [{ x: 1800, up: 14 }] })).toBeUndefined();
     expect(cut(40, { left: [{ x: 1800, up: 14 }] })).toBeUndefined();
     expect(cut(50, { front: 16 })).toBeUndefined();
   });
+  it("ends at the back edge of the thing it is up on", () => {
+    // Cindrake on the rock: the dark lay on the sand far behind it too.
+    const cut = (onBack?: number) =>
+      style(FEET, at(50, { up: true, onBack }))["clip-path"];
+    expect(cut()).toBeUndefined();
+    const from = (onBack: number) => parseFloat(cut(onBack).slice(6));
+    // (At the feet's line, 82% down; higher up, more of it shows.)
+    expect(from(14)).toBeCloseTo(82);
+    expect(from(15)).toBeLessThan(from(14));
+    expect(from(40)).toBe(0);
+  });
   it("is no wider than the post it sits on", () => {
     // Mystowl: its wings hang out past the post on both sides.
     const perched = { left: -40, right: 40, middle: 0, breadth: 60 };
-    const wide = (onWide?: number) => wideUp(perched, { sits: true, onWide });
-    expect(wide(0.26)).toBeCloseTo(0.26);
-    expect(wide()).toBeGreaterThan(0.6);
+    const perch = (onWide?: number) =>
+      wide(perched, { up: true, sits: true, onWide });
+    expect(perch(0.26)).toBeCloseTo(0.26);
+    expect(perch()).toBeGreaterThan(0.6);
   });
   it("is as wide as the body near the ground, up on a wide thing", () => {
     // A turtle on a doorstep: a dash between its feet, its shell far wider.
@@ -247,25 +236,25 @@ describe("the contact under the feet", () => {
       breadth: 60,
       low: { left: -34, right: 30 },
     };
-    expect(wideUp(turtle)).toBeGreaterThan(64 / 85);
-    expect(wideUp(turtle, { onWide: 0.3 })).toBeCloseTo(0.3);
+    expect(wide(turtle, { up: true })).toBeGreaterThan(64 / 85);
+    expect(wide(turtle, { up: true, onWide: 0.3 })).toBeCloseTo(0.3);
   });
-  it("lies on the floor as wide as the body near the ground", () => {
-    // Acorn: round and low, its leaf far narrower than its belly.
-    const soft = (low: number) =>
-      Number(
-        /matrix\(([^,]+)/.exec(
-          style({
-            left: -12,
-            right: 12,
-            middle: 0,
-            breadth: 40,
-            low: { left: -low, right: low },
-          })["--cast"],
-        )![1],
-      );
-    expect(soft(35)).toBeGreaterThan(70 / 85);
-    expect(soft(10)).toBeGreaterThan(40 / 85);
+  it("lies under the legs of who sits up on a thing, whatever trails behind", () => {
+    // Up on the frozen wave, its cape out behind it: the dark went with the
+    // cape, away from the feet (chapter 2, "together").
+    const caped = {
+      left: 20,
+      right: 30,
+      middle: 10,
+      breadth: 40,
+      low: { left: -40, right: 12 },
+    };
+    const sits = { up: true, sits: true };
+    const middle = aside(caped, sits) * 85,
+      half = shapeOf(caped, sits).half * 85;
+    expect(middle).toBeCloseTo(-5);
+    expect(middle + half).toBeGreaterThan(30);
+    expect(middle - half).toBeLessThan(-40);
   });
   it("is as wide as the body with one foot lifted", () => {
     // Halcyra, hopping on the photo stand: a dot lay under it.
@@ -276,18 +265,16 @@ describe("the contact under the feet", () => {
       breadth: 40,
       low: { left: -14, right: 12 },
     };
-    expect(wideUp(oneFoot)).toBeGreaterThan(26 / 85);
+    expect(wide(oneFoot, { up: true })).toBeGreaterThan(26 / 85);
     // On a narrow top it still stays on it.
-    expect(wideUp(oneFoot, { onWide: 0.1 })).toBeCloseTo(0.1);
+    expect(wide(oneFoot, { up: true, onWide: 0.1 })).toBeCloseTo(0.1);
   });
   it("lies under the whole of who floats, not under its lowest curl", () => {
     // Fizz, tipped over: its lowest curl is far left of its middle.
     const tipped = { left: -38, right: -26, middle: 2, breadth: 45 };
-    expect(parseFloat(style(tipped)["--aside"])).toBeLessThan(-50);
-    expect(Math.abs(parseFloat(style(tipped, 4)["--aside"]))).toBeLessThan(5);
-    expect(parseFloat(style(tipped, 4).height)).toBeGreaterThan(
-      parseFloat(style(tipped).height),
-    );
+    expect(aside(tipped)).toBeLessThan(-0.3);
+    expect(Math.abs(aside(tipped, {}, 4))).toBeLessThan(0.05);
+    expect(wide(tipped, {}, 4)).toBeGreaterThan(wide(tipped));
   });
 });
 
@@ -346,6 +333,27 @@ describe("how a figure stands, by its pixels", () => {
     expect(left).toBeLessThan(20);
     expect(right).toBeGreaterThan(45);
   });
+
+  /** Where something lies on the ground beside a body of 20 on two feet, with
+   *  a tail out to the left from x = 2, its underside at `under`. */
+  const lies = (under: number) =>
+    stanceOf(picture([20, 10, 20, 40], [2, under - 5, 20, 5]), SIZE, {
+      left: 2,
+      top: 10,
+      right: 40,
+      bottom: 50,
+    }).lies;
+  it("finds a tail's end on the ground, and nothing on the other side", () => {
+    expect(lies(50).left).toBeCloseTo(2, 0);
+    expect(lies(50).right).toBeCloseTo(40, 0);
+  });
+  it("finds less of a tail that is lifted, and none held well up", () => {
+    const reach = (under: number) => 20 - lies(under).left;
+    // (40 tall: 4 up is a tenth of it, 8 up a fifth.)
+    expect(reach(46)).toBeLessThan(reach(50) - 2);
+    expect(reach(46)).toBeGreaterThan(2);
+    expect(reach(42)).toBeLessThan(1);
+  });
 });
 
 describe("who is up on a thing", () => {
@@ -364,7 +372,7 @@ describe("who is up on a thing", () => {
 
 describe("what is left of a shadow", () => {
   it("is all of it under someone solid, on the ground", () => {
-    expect(shadeLeft(0, 1)).toEqual({ size: 1, dark: 1 });
+    expect(shadeLeft(0, 1)).toEqual({ size: 1, dark: 1, core: 1, tail: 1 });
     expect(shadeLeft(0, 0).dark).toBe(0);
   });
 
@@ -372,25 +380,22 @@ describe("what is left of a shadow", () => {
     expect(shadeLeft(0, ECHO_ALPHA).dark).toBeGreaterThan(0.8);
   });
 
-  it("is wider and paler the higher its figure is", () => {
-    // (Smaller and as dark, Lumoth's by the lamp read as a stain.)
-    const [low, high] = [shadeLeft(4, 1), shadeLeft(28, 1)];
-    expect(high.size).toBeGreaterThan(low.size);
-    expect(low.size).toBeGreaterThan(1);
-    expect(high.dark).toBeLessThan(low.dark);
-    expect(high.dark).toBeGreaterThan(0.2);
+  it("is wider, softer and paler the higher its figure is, in a hop too", () => {
+    const up = [0, 0.05, 0.2, 0.9].map((high) => shadeLeft(high, 1));
+    for (const [i, { size, dark, core }] of up.slice(1).entries()) {
+      expect(size).toBeGreaterThan(up[i].size);
+      expect(core).toBeLessThan(up[i].core);
+      expect(dark).toBeLessThan(up[i].dark);
+    }
+    // (Never gone, and no wider however high.)
+    expect(up[3].dark).toBeCloseTo(0.3);
+    // A cheer's hop is a third of a figure: plainly paler.
+    expect(shadeLeft(0.3, 1).dark).toBeLessThan(0.65);
+    expect(shadeLeft(3, 1)).toEqual(up[3]);
   });
 
-  it("draws in and pales as a hop takes its figure off the ground", () => {
-    // Coral's and Puddle's cheer: the feet well up, all the shadow under them.
-    const hops = [0, 0.05, 0.1, 0.2].map((hop) => shadeLeft(0, 1, hop));
-    expect(hops[0]).toEqual({ size: 1, dark: 1 });
-    for (const [i, { size, dark }] of hops.slice(1).entries()) {
-      expect(size).toBeLessThan(hops[i].size);
-      expect(dark).toBeLessThan(hops[i].dark);
-    }
-    expect(hops[3].dark).toBeLessThan(0.6);
-    // (Never gone: a hop is no blink.)
-    expect(hops[3].dark).toBeGreaterThan(0.3);
+  it("lets go of a tail at once as its figure leaves the ground", () => {
+    expect(shadeLeft(0.06, 1).tail).toBeCloseTo(0.5);
+    expect(shadeLeft(0.12, 1).tail).toBeCloseTo(0);
   });
 });

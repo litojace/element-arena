@@ -38,6 +38,9 @@ export interface Rest {
 /** Eased, and still: what a still shows, and Reduce motion throughout. */
 const AT_REST: Rest = { body: BODY_LEFT, shift: 0, arm: (eases) => eases };
 
+/** At its biggest throughout: it holds on to something. */
+export const STRAINING: Rest = { body: 1, shift: 0, arm: () => 1 };
+
 /** How far over the weight is, `t` ms after a gesture was there. */
 function shiftAt(t: number) {
   const beat = (t - SHIFT.from) / SHIFT.every,

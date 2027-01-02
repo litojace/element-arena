@@ -14,8 +14,10 @@ import {
 import type { Redesign, RedesignView } from "../registry";
 import { laidAlong } from "../back-weapon";
 import { unframed } from "../frame";
+import { overShoulder } from "../over-clothes";
 import { TIDEFIN_WEAPON } from "./back-weapons";
 import { belted, bodyOf, furOf, headOf } from "./base";
+import { onBrowEdge } from "./brow-edge";
 import { matte, metal } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { HANGING } from "./limb-motion";
@@ -105,7 +107,7 @@ const allGills = (k: Kit, t: Tones, x: number, name: string) =>
 // --------------------------------------------------------------- Corsair gear
 const BAND = {
   down: "M61.4 73Q100 51 138.6 73L141.4 82.6Q100 62 58.6 82.6Z",
-  left: "M61.6 73Q97 54 135 74L138 83.6Q98 65 58.6 82Z",
+  left: "M68 66.2Q100 61 135 74L138 83.6Q101 71.4 60.4 76.4Z",
 };
 /** A scallop shell, ribbed. */
 const shell = (k: Kit, t: Tones, x: number, y: number) =>
@@ -127,6 +129,29 @@ const shell = (k: Kit, t: Tones, x: number, y: number) =>
     "#c06a52",
     1.4,
     0.6,
+  );
+/** The same shell edge on: its cup bulges out from the band. */
+const shellOnEdge = (k: Kit) =>
+  onBrowEdge(
+    path(
+      "M3 7.4Q-1.4 9 -4 5.6Q-9.4 1 -8 -5.4Q-5.4 -12 1 -12Q6.4 -11 6 -4Q5.6 3 3 7.4Z",
+      k.radial(
+        "shell-side",
+        [-3, -7, 17],
+        [
+          [0, "#fffaf0"],
+          [0.5, SHELL],
+          [1, "#e59a78"],
+        ],
+      ),
+      ' stroke-width="1.8"',
+    ) +
+      line(
+        "M0 4.6Q-5 0 -4.6 -6.4M1 4.4Q-1.4 -2 0 -8.6M2 4.4Q3.4 -1 3.4 -6.4",
+        "#c06a52",
+        1.4,
+        0.6,
+      ),
   );
 /**
  * In profile the knot's tails stream back between the gills, so that no gill
@@ -162,9 +187,9 @@ const bandana = (k: Kit, t: Tones, dir: RedesignView) => {
   if (dir === "left")
     return (
       path(BAND.left, cloth) +
-      hem("M61.6 78Q98 60.6 134.6 79.4") +
+      hem("M65 71.2Q100 66 134.6 79.4") +
       streaming(cloth) +
-      shell(k, t, 73, 69.4)
+      shellOnEdge(k)
     );
   if (dir === "up")
     return (
@@ -178,6 +203,22 @@ const bandana = (k: Kit, t: Tones, dir: RedesignView) => {
     shell(k, t, 100, 63)
   );
 };
+/** The sash's gold clasp, edge on in profile. */
+const sashClasp = (k: Kit, t: Tones, x: number, rx: number) =>
+  oval(
+    x,
+    rx < 5 ? 152.6 : 157.4,
+    rx,
+    5,
+    metal(
+      k,
+      "clasp",
+      [x - Math.min(rx, 5), 152, x + Math.min(rx, 5), 162],
+      "#f3c15a",
+      t.p.dark,
+    ),
+    ' stroke-width="1.7"',
+  );
 const sash = (k: Kit, t: Tones, dir: RedesignView) => {
   const cloth = matte(k, "sash", [0, 142, 0, 168], t.p.accent, "#0b1130");
   const belt = path(
@@ -186,18 +227,12 @@ const sash = (k: Kit, t: Tones, dir: RedesignView) => {
       : "M72 148Q100 158 128 148L127 157Q100 167 73 157Z",
     cloth,
   );
-  if (dir !== "down") return belt;
+  if (dir === "up") return belt;
+  if (dir === "left") return belt + sashClasp(k, t, 77, 2.8);
   return (
     path("M119 154Q132 158 137 170Q126 173 116 160Z", cloth) +
     belt +
-    oval(
-      100,
-      157.4,
-      5.6,
-      5,
-      metal(k, "clasp", [95, 152, 105, 162], "#f3c15a", t.p.dark),
-      ' stroke-width="1.7"',
-    )
+    sashClasp(k, t, 100, 5.6)
   );
 };
 /** The coral fin-blade: a ribbed fin set in a shell-gold guard, on a grip. */
@@ -401,6 +436,8 @@ const STRAP = {
   left: "M100 108Q93 131 68 144",
   up: "M74 108Q100 134 138 150",
 } satisfies Record<RedesignView, string>;
+/** Where its end over the shoulder begins, from the front. */
+const STRAP_FOOT = 133;
 const buckle = (k: Kit, t: Tones) =>
   path(
     "M94.7 131.3L102.2 126.6L107.3 134.7L99.8 139.4Z",
@@ -408,12 +445,14 @@ const buckle = (k: Kit, t: Tones) =>
     ' stroke-width="1.8"',
   ) + line("M99.7 131L102.3 135", t.p.dark, 1.8);
 /** It goes with the blade when a skin takes that off. */
-const strap = (k: Kit, t: Tones, dir: RedesignView) =>
-  `<g data-held="1">${
+const strap = (k: Kit, t: Tones, dir: RedesignView) => {
+  const whole = `<g data-held="1">${
     line(STRAP[dir], t.p.dark, 8.6) +
     line(STRAP[dir], t.p.accent, 5) +
     (dir === "down" ? buckle(k, t) : "")
   }</g>`;
+  return dir === "down" ? overShoulder(k, whole, STRAP_FOOT) : whole;
+};
 /**
  * The blade on the back, in the body's own units, its handle rising. From
  * behind it is the front's picture mirrored, which the rig then shows for

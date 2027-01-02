@@ -1,0 +1,399 @@
+/* The training match's guide (training/): the screen dimmed round the one
+   lit control, its gold ring (what to press), the paw that shows the move
+   and the bare line beside them. Drawn when a step changes; only transforms
+   and opacity move, and nothing of it takes a press but the Skip button. */
+:root[data-ui="poster"] .training-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease-out;
+}
+:root[data-ui="poster"] .training-guide.is-on {
+  opacity: 1;
+}
+:root[data-ui="poster"] .tg-dim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+:root[data-ui="poster"] .training-guide.is-dim .tg-dim {
+  opacity: 1;
+}
+:root[data-ui="poster"] .tg-shade {
+  fill: var(--ink);
+  fill-opacity: 0.66;
+}
+
+/* The way out of the ice: a gold arrow to where the dash lands. */
+:root[data-ui="poster"] .tg-way {
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+:root[data-ui="poster"] .tg-way.is-on {
+  opacity: 1;
+}
+:root[data-ui="poster"] .tg-way canvas,
+:root[data-ui="poster"] .tg-way-arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+:root[data-ui="poster"] .tg-way-arrow {
+  transform-origin: 0 50%;
+}
+:root[data-ui="poster"] .tg-way-arrow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 0 50%;
+  animation: tg-way-go 1.3s ease-in-out 24;
+}
+@keyframes tg-way-go {
+  0%,
+  100% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+/* The stick, bright while it is taught, goes where the paw takes it. */
+:root[data-ui="poster"] body.in-training .joystick.is-taught {
+  opacity: 1;
+}
+:root[data-ui="poster"]
+  body.in-training
+  .joystick-area:not(.is-held)
+  .joystick.is-taught.is-slid
+  .joystick-knob {
+  animation: tg-knob 2.2s ease-in-out 14;
+}
+@keyframes tg-knob {
+  0%,
+  14%,
+  94%,
+  100% {
+    translate: 0 0;
+  }
+  62%,
+  80% {
+    translate: var(--slide) var(--slide-y);
+  }
+}
+
+/* The buttons beside the lit one step back while time stands still. */
+:root[data-ui="poster"] body.in-training .touch-buttons > button {
+  transition: opacity 0.18s ease-out;
+}
+:root[data-ui="poster"]
+  body.in-training
+  .touch-buttons.is-teaching
+  > button:not(.is-taught) {
+  opacity: 0.3;
+}
+:root[data-ui="poster"]
+  body.in-training
+  .touch-buttons
+  > button.is-under-words:not(.is-taught) {
+  opacity: 0;
+}
+
+/* The ring, and a second one that leaves it about once a second. It and
+   the paw move for half a minute, then rest on the control: nothing in the
+   look runs for ever (tests/unit/ui-theme.test.ts). */
+:root[data-ui="poster"] .tg-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+:root[data-ui="poster"] .tg-ring.is-on {
+  visibility: visible;
+}
+:root[data-ui="poster"] .tg-ring > i,
+:root[data-ui="poster"] .tg-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 4px var(--gold),
+    0 0 0 6.5px var(--ink),
+    inset 0 0 0 2px var(--ink);
+}
+:root[data-ui="poster"] .tg-ring::after {
+  box-shadow: 0 0 0 3px var(--gold);
+  opacity: 0;
+  animation: tg-ring-out 1.3s ease-out 24;
+}
+@keyframes tg-ring-out {
+  0% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+/* The paw: in from the corner, then the tap, the long press or the slide. */
+:root[data-ui="poster"] .tg-paw {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+:root[data-ui="poster"] .training-guide.has-target .tg-paw:not([data-move=""]) {
+  visibility: visible;
+}
+:root[data-ui="poster"] .tg-paw > div {
+  width: 100%;
+  height: 100%;
+  transform-origin: 90% 90%;
+  animation: tg-tap 1.3s ease-in-out 24;
+}
+:root[data-ui="poster"] .tg-paw[data-move="hold"] > div {
+  animation: tg-hold 2.6s ease-in-out 12;
+}
+:root[data-ui="poster"] .tg-paw[data-move="slide"] > div {
+  animation: tg-slide 2.2s ease-in-out 14;
+}
+:root[data-ui="poster"] .tg-paw svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+:root[data-ui="poster"] .tg-paw.is-left svg {
+  transform: scaleX(-1);
+}
+@keyframes tg-tap {
+  0%,
+  58%,
+  100% {
+    transform: translate(9px, 9px) rotate(5deg);
+  }
+  20%,
+  34% {
+    transform: none;
+  }
+}
+@keyframes tg-hold {
+  0%,
+  100% {
+    transform: translate(9px, 9px) rotate(5deg);
+  }
+  12%,
+  82% {
+    transform: none;
+  }
+}
+@keyframes tg-slide {
+  0%,
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+  14% {
+    transform: none;
+    opacity: 1;
+  }
+  62%,
+  80% {
+    transform: translate(var(--slide), var(--slide-y));
+    opacity: 1;
+  }
+  94% {
+    transform: translate(var(--slide), var(--slide-y));
+    opacity: 0;
+  }
+}
+
+/* Beside the joystick: clear of the skill buttons across the screen. */
+:root[data-ui="poster"] .training-guide.is-slide .tg-words {
+  max-width: min(360px, 39vw);
+}
+/* Under the ice, between the joystick and the dash. */
+:root[data-ui="poster"] .training-guide.is-way .tg-words {
+  max-width: min(460px, 53vw);
+}
+/* With no control beside it, one or two lines under the bar: three reach
+   the fighters' names. */
+:root[data-ui="poster"] .training-guide:not(.has-target) .tg-words {
+  max-width: min(560px, 74vw);
+}
+/* A sentence stays in one piece where it fits. */
+:root[data-ui="poster"] .tg-words p > span {
+  display: inline-block;
+}
+/* The line: bare cream words with the ink rim, read over any court. */
+:root[data-ui="poster"] .tg-words {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(360px, 46vw);
+  padding: 4px;
+  color: var(--bare-ink);
+  font-family: var(--font-body);
+  text-align: center;
+  text-shadow: var(--bare-word-rim);
+  text-wrap: balance;
+  transition:
+    translate 0.2s ease-out,
+    opacity 0.18s ease-out;
+}
+/* An orb lies under the line, and the fighters below it. */
+:root[data-ui="poster"] .tg-words.is-away {
+  opacity: 0;
+}
+:root[data-ui="poster"] .tg-words[data-side="left"] {
+  text-align: right;
+}
+:root[data-ui="poster"] .tg-words[data-side="right"] {
+  text-align: left;
+}
+:root[data-ui="poster"] .tg-words p {
+  margin: 0;
+  color: inherit;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+:root[data-ui="poster"] .tg-words small {
+  display: block;
+  margin-top: 6px;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+:root[data-ui="poster"] .tg-words small:empty {
+  display: none;
+}
+:root[data-ui="poster"] .tg-words kbd {
+  display: inline-block;
+  min-width: 1.1em;
+  padding: 0.06em 0.36em;
+  border: 0;
+  border-radius: 0;
+  background: var(--gold);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  text-shadow: none;
+}
+
+/* Where a match has its clock: a pip for each step, and the way out. */
+:root[data-ui="poster"] .training-bar {
+  position: fixed;
+  top: calc(8px + var(--safe-top, 0px));
+  left: 50%;
+  z-index: 46;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transform: translateX(-50%);
+  transition: opacity 0.18s ease-out;
+}
+:root[data-ui="poster"] .training-bar.is-off {
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .training-pips {
+  display: flex;
+  gap: 5px;
+  transition: opacity 0.18s ease-out;
+}
+/* An orb to walk to lies under them. */
+:root[data-ui="poster"] .training-pips.is-faded {
+  opacity: 0.2;
+}
+:root[data-ui="poster"] .training-pips > i {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  background: var(--ink-3);
+  transform: skewX(-12deg);
+  transition: background-color 0.2s ease-out;
+}
+:root[data-ui="poster"] .training-pips > i.is-done {
+  background: var(--tx-ok);
+}
+:root[data-ui="poster"] .training-pips > i.is-now {
+  background: var(--paper);
+}
+:root[data-ui="poster"] .training-bar [data-training-skip] {
+  position: relative;
+  min-height: 32px;
+  padding-block: 4px;
+  /* (A phone's blue tap mark turned its red violet.) */
+  -webkit-tap-highlight-color: transparent;
+}
+/* Small, so it doesn't call louder than the lesson; 44 px to the thumb. */
+:root[data-ui="poster"] .training-bar [data-training-skip]::after {
+  content: "";
+  position: absolute;
+  inset: -8px -10px;
+}
+:root[data-ui="poster"] .training-bar [data-training-skip] kbd {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-size: 0.8em;
+}
+/* The lesson has no clock, and no score to keep. */
+:root[data-ui="poster"] body.in-training #hud {
+  visibility: hidden;
+}
+
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .tg-words p {
+    font-size: 19px;
+  }
+  :root[data-ui="poster"] .tg-words small {
+    font-size: 13px;
+  }
+}
+
+/* Less motion: the paw rests on the control, the ring stands still. */
+:root[data-ui="poster"]:where([data-motion="reduced"]) .tg-ring::after,
+:root[data-ui="poster"]:where([data-motion="reduced"]) .tg-way-arrow svg,
+:root[data-ui="poster"]:where([data-motion="reduced"]) .tg-paw > div {
+  animation: none;
+}
+/* Where the way matters, the stick and the paw are held there. */
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .training-guide.is-dim
+  .tg-paw[data-move="slide"]
+  > div {
+  transform: translate(var(--slide), var(--slide-y));
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  body.in-training
+  .joystick-area:not(.is-held)
+  .joystick.is-taught.is-slid
+  .joystick-knob {
+  animation: none;
+  translate: var(--slide) var(--slide-y);
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .tg-words {
+  transition: opacity 0.18s ease-out;
+}

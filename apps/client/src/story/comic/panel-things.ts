@@ -1,12 +1,13 @@
 /**
  * The things in a panel that are neither its place nor its cast: props
- * (a painted picture, words lettered on it) and puffs of steam or
- * dust. How each moves is a class and a time; story-scenery.css plays it.
+ * (a painted picture, words lettered on it) and puffs of steam,
+ * dust or water. How each moves is a class and a time; story-scenery.css plays it.
  */
 import { t } from "../../i18n";
 import type { ComicProp, ComicPuff, PictureProp } from "./comic-types";
 import { el, placed, setAfloat } from "./panel-nodes";
 import { timed } from "./timed-picture";
+import { SPRAY } from "./wet-spray";
 
 /** Finds a prop's painted picture: undefined if it didn't load. */
 export type PropPicture = (prop: ComicProp) => HTMLCanvasElement | undefined;
@@ -87,6 +88,7 @@ function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
   picture.dataset.picture = p.picture;
   if (p.afloat) setAfloat(picture, p.spot);
   if (p.keepClear) picture.dataset.keepClear = "";
+  if (p.background) picture.classList.add("is-background");
   if (p.motion) picture.style.setProperty("--at", `${p.motion.at}ms`);
   for (const stop of ["via", "to"] as const) {
     const spot = p.motion?.[stop];
@@ -127,7 +129,7 @@ function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
 /** In front of the cast. */
 export const isFront = (p: ComicProp) => "picture" in p && !!p.front;
 
-/** A puff of steam or dust: it swells, drifts and fades, once. */
+/** A puff of steam, dust or water: it swells, drifts and fades, once. */
 export function puff(p: ComicPuff) {
   const node = el("span", `sc-puff is-${p.of}${p.front ? " is-front" : ""}`, {
     left: `${p.x}%`,
@@ -138,5 +140,9 @@ export function puff(p: ComicPuff) {
     "--blow": `${p.blow ?? 0}%`,
   });
   node.setAttribute("aria-hidden", "true");
+  if (p.of === "spray") {
+    node.classList.toggle("is-flipped", (p.blow ?? 0) > 0);
+    node.innerHTML = SPRAY;
+  }
   return node;
 }

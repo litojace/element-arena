@@ -1,31 +1,9 @@
-/* Poster audit, slice 5 (28 Nov 2026): three panels a player meets in a
-   match that still wore the look underneath: the first match's coach, the
-   bar a knocked-out player watches from, and the practice room's tools.
-   Navy, rounded and soft-shadowed there; ink blocks here. Static rules
-   only: nothing here changes while a match runs. battle-coach.css,
-   practice-panel.css and style.css keep their rules for the look
+/* Poster audit, slice 5 (28 Nov 2026): two panels a player meets in a
+   match that still wore the look underneath: the bar a knocked-out player
+   watches from, and the practice room's tools. Navy, rounded and
+   soft-shadowed there; ink blocks here. Static rules only: nothing here
+   changes while a match runs. practice-panel.css and style.css keep their rules for the look
    underneath. */
-
-/* The coach's one line over the court: an ink block, its key a gold block
-   (the thing to press), its steps square. */
-:root[data-ui="poster"] .battle-coach {
-  border: 0;
-  border-radius: 0;
-  background: var(--ink);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
-  color: var(--paper);
-}
-:root[data-ui="poster"] .battle-coach kbd {
-  border-radius: 0;
-  background: var(--gold);
-  color: var(--ink);
-}
-:root[data-ui="poster"] .coach-dots i {
-  border-radius: 0;
-}
-:root[data-ui="poster"] .coach-dots i.is-next {
-  background: var(--paper);
-}
 
 /* Knocked out and watching a survivor: an ink bar, its two arrows ink
    blocks with cream arrows. */
@@ -72,4 +50,18 @@
   border-radius: 0;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+/* The cover while the practice room or the training match loads: ink, its
+   name in the heading face. */
+:root[data-ui="poster"]
+  body.battle-active
+  #arena-overlay.is-practice-loading:not(:empty) {
+  background: var(--ink);
+}
+:root[data-ui="poster"] .practice-loading .eyebrow {
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1.4;
 }

@@ -1,7 +1,7 @@
 """Renders one layer of a comic's backdrop: its light, and what the pen needs.
 
   python render.py <work folder> <place> mid|far [--scale 0.8] [--samples 64]
-                   [--window x0,x1,row0,row1] [--camera name] [--quick]
+                   [--window x0,x1,row0,row1] [--camera name] [--quick] [--lit]
 
 `place` is a folder here (trails_end) with a module a layer. The files left in
 the work folder are the trail kit's own kind (trail-blender/model.py).
@@ -35,6 +35,7 @@ def main():
     a.add_argument("--window", default="")
     a.add_argument("--camera", default="panel")
     a.add_argument("--quick", action="store_true", help="less grass and no pen passes: a look at the light")
+    a.add_argument("--lit", action="store_true", help="the light saved before is kept: only the pen's passes and the fog are made")
     a.add_argument("--clouds", choices=("balls", "fog"), default="fog", help="what clouds are made of; those not yet drawn as fog stay balls")
     o = a.parse_args()
     cloud_floor.OF_FOG = o.clouds == "fog"
@@ -48,7 +49,8 @@ def main():
     camera.set_up(window, o.scale)
     model.engine(o.samples)
     stem = os.path.join(o.work, f"{o.camera}-{o.layer}")
-    np.save(stem + "-light.npy", model.shot(stem + "-tmp", "RGBA").astype(np.float16))
+    if not o.lit:
+        np.save(stem + "-light.npy", model.shot(stem + "-tmp", "RGBA").astype(np.float16))
     print(f"lit at {time.time() - began:.0f} s", flush=True)
     if not o.quick:
         model.passes(stem)

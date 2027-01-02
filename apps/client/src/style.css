@@ -744,11 +744,6 @@ dialog {
   padding: 35px;
   width: min(500px, 90vw);
 }
-/* Over a battle the dim alone: a blur there is redone for the whole screen
-   each frame the fight behind it draws (battle settings, mid-match). */
-body.battle-active dialog::backdrop {
-  backdrop-filter: none;
-}
 dialog h2 {
   font-size: calc(28px * var(--text-scale, 1));
   margin: 18px 0;
@@ -4644,7 +4639,7 @@ body.battle-raid:not(.touch-mode) #battle {
   display: block;
   width: 100%;
   height: 112px;
-  overflow: visible;
+  overflow: hidden;
 }
 .raid-guide-scene text {
   text-anchor: middle;
@@ -4966,30 +4961,18 @@ body {
   isolation: isolate;
 }
 
-/* Frosted lobby navigation lets the coliseum show through without losing contrast. */
+/* See-through navigation, no blur. */
 body:not(.battle-active) .topbar {
   background: rgba(15, 29, 52, 0.66);
-  -webkit-backdrop-filter: blur(16px) saturate(115%);
-  backdrop-filter: blur(16px) saturate(115%);
   border-bottom: 1px solid #e4c37c2b;
   box-shadow: 0 6px 24px #03091622;
 }
 body:not(.battle-active)::before {
   background: rgba(15, 29, 52, 0.66);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
-@supports not (
-  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
-) {
-  body:not(.battle-active) .topbar,
-  body:not(.battle-active)::before {
-    background: #13233de8;
-  }
 }
 /* In a room's lobby the game runs edge to edge under the status bar, and
-   the HUD already keeps clear of it (safe-area padding). The frosted strip
-   there only blurred the top of the screen. */
+   the HUD already keeps clear of it (safe-area padding). The strip
+   there only covered the top of the screen. */
 body.lobby-active::before {
   display: none;
 }
@@ -7593,7 +7576,6 @@ body.home-active .topbar {
   background: var(--bg-0);
   border-bottom: 1px solid var(--line);
   box-shadow: none;
-  backdrop-filter: none;
 }
 body.home-active .brand {
   flex: 0 0 132px;
@@ -8926,7 +8908,6 @@ body.hub-screen .topbar {
   background: none;
   border: 0;
   box-shadow: none;
-  backdrop-filter: none;
   pointer-events: none;
 }
 body.lobby-active .topbar > *,
@@ -8977,7 +8958,6 @@ body.hub-screen #account-profile {
   border: 1px solid rgba(139, 174, 229, 0.25);
   border-radius: 16px;
   background: rgba(14, 26, 49, 0.82);
-  backdrop-filter: blur(6px);
   text-align: left;
 }
 body.lobby-active #account-profile .account-avatar,
@@ -9033,7 +9013,6 @@ body.hub-screen #account-coins > * {
   border: 1px solid rgba(242, 185, 59, 0.45);
   border-radius: 999px;
   background: rgba(14, 26, 49, 0.82);
-  backdrop-filter: blur(6px);
 }
 body.lobby-active #account-admin,
 body.hub-screen #account-admin {
@@ -9053,7 +9032,6 @@ body.hub-screen .home-settings {
   border: 1px solid rgba(139, 174, 229, 0.25);
   border-radius: 50%;
   background: rgba(14, 26, 49, 0.82);
-  backdrop-filter: blur(6px);
 }
 .nav-xp {
   display: none;
@@ -9269,7 +9247,6 @@ body.gate-active main {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 22px;
   background: rgba(12, 20, 38, 0.82);
-  backdrop-filter: blur(14px) saturate(1.2);
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -11248,7 +11225,6 @@ body.battle-raid #battle #raid-hud#raid-hud {
     rgba(4, 8, 18, 0) 100%
   );
   box-shadow: none;
-  backdrop-filter: none;
 }
 body.battle-raid #battle #raid-hud#raid-hud .raid-party-bars {
   display: none;

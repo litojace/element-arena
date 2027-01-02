@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, EX, RULES } from "@arena/shared";
+import { Arena } from "../../apps/server/src/simulation";
 import {
   HELP_TOPICS,
   controlRows,
@@ -66,6 +67,29 @@ describe("How to play", () => {
     expect(text).toContain(`${Object.keys(CHARACTERS).length} fighters`);
     expect(text).toContain(`(${EX.cost}% of the meter)`);
     expect(text).toContain(`heals ${Math.round(RULES.orbHeal * 100)}% health`);
+    expect(text).toContain(`gives ${RULES.orbEnergy} ultimate charge`);
+  });
+
+  it("says how many orbs come at a time, as the match does it", () => {
+    const wave = (mode: "duel" | "teams" | "ffa") => {
+      const room = new Arena("ORBS", mode);
+      const team = (i: number) => (mode === "teams" ? { team: i % 2 } : {});
+      for (let i = 0; i < (mode === "duel" ? 2 : 4); i++)
+        Object.assign(room.add(`p${i}`, `P${i}`), { ready: true, ...team(i) });
+      room.phase = "playing";
+      room.time = room.nextOrb = 1;
+      room.stepOrbs();
+      return [room.orbs.length, room.orbSpots().length];
+    };
+    expect(wave("duel")).toEqual([1, 2]);
+    for (const mode of ["teams", "ffa"] as const)
+      expect(wave(mode), mode).toEqual([2, 2]);
+    const card = HELP_TOPICS.flatMap((t) => t.cards).find(
+      (c) => c.art === "orbs",
+    )!;
+    expect(card.text).toContain(
+      "In 1v1 only one comes at a time; in 2v2 and free-for-all, one at every spot.",
+    );
   });
 
   it("shows the player's own keys, or the touch buttons on a phone", () => {

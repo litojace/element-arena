@@ -14,7 +14,7 @@ vi.mock("phaser", () => ({ default: {} }));
 /** Frames of the flame and hat layers, standing idle or attacking. */
 function frames(
   id: CharacterId,
-  skin: string,
+  skin?: string,
   dir = Math.PI / 2,
   state?: string,
 ) {
@@ -39,7 +39,8 @@ function frames(
   vi.spyOn(rig as any, "drawEffects").mockImplementation(() => {});
   (rig as any).tiltAt = Infinity;
   const flame = (rig as any).images.get("flame") as Image;
-  const hat = (rig as any).images.get("hat") as Image;
+  // (Only the champions with an animated crest have one.)
+  const hat = ((rig as any).images.get("hat") ?? new Image()) as Image;
   const head = (rig as any).images.get("head") as Image;
   const pose: AnimationPose = {
     hp: 100,
@@ -47,7 +48,7 @@ function frames(
     angle: dir,
     dash: false,
     jump: false,
-    skin: { skin, stage: 1 },
+    skin: skin ? { skin, stage: 1 } : undefined,
   } as any;
   const out: {
     flame: [number, number, number];
@@ -117,5 +118,18 @@ describe("headwear over an animated crest rides the head", () => {
         expect(x.hat[1]).toBe(0.5);
       }
     }
+  });
+});
+
+describe("what is set in a champion's brow never leaves it", () => {
+  const SET: CharacterId[] = ["halcyra", "mystowl", "astrabun"];
+  it.each(SET)("%s: turns with the head when hit or casting, side on", (id) => {
+    for (const dir of [0, Math.PI])
+      for (const state of ["hurt", "basic", "skill3"])
+        for (const x of frames(id, undefined, dir, state)) {
+          expect(x.flame[0], state).toBe(0.5);
+          expect(x.flame[1], state).toBe(0.5);
+          expect(x.flame[2], state).toBeCloseTo(x.head, 6);
+        }
   });
 });

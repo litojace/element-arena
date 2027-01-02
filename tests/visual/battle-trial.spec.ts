@@ -97,6 +97,9 @@ test("a trial switches things off, gives them back, and ends in a table", async 
   // Still there once the match is left, and nothing cut off on a small phone.
   await expect(table).toContainText("Take a screenshot of this table");
   await page.setViewportSize({ width: 667, height: 375 });
+  // (The clock is held: past the results' first moment, when a press on them
+  // may still be the fight's, results/screen/match-thumb.ts.)
+  await page.clock.runFor(800);
   await page.getByRole("button", { name: "Back to the Lobby" }).click();
   await page.clock.runFor(2000);
   await expect(page.locator("#battle")).toBeHidden();

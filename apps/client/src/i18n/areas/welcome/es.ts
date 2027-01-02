@@ -198,10 +198,10 @@ const lines: Lines<typeof welcome> = {
     "Una partida cortita contra un bot Fácil. Muévete, esquiva y usa tus habilidades.",
   "welcome.guide.raid.title": "Derrota a Cragmuff",
   "welcome.guide.raid.hint":
-    "Tu primer jefe. Por tu cuenta está bien: tienes una autorreanimación.",
+    "Tu primer jefe. Puedes enfrentarlo por tu cuenta.",
   "welcome.guide.wear.title": "Equipa tu primer premio",
   "welcome.guide.wear.hint":
-    "Cragmuff te da una entrada. Póntela en el Vestidor.",
+    "El raid de Cragmuff te da una entrada. Póntela en el Vestidor.",
   "welcome.guide.lead":
     "Unos minutos para ver lo que trae el juego. Ve en el orden que prefieras y sáltate lo que quieras.",
   "welcome.guide.leadDone":
@@ -278,7 +278,7 @@ const lines: Lines<typeof welcome> = {
     "Los bloques de piedra frenan disparos, tuyos y suyos. Pelea alrededor de ellos.",
   "welcome.help.orbs.title": "Agarra los orbes",
   "welcome.help.orbs.text":
-    "Aparecen orbes arriba y abajo de la cancha. El verde cura {heal}% de vida; el dorado da {energy} de carga de definitiva.",
+    "Aparecen orbes arriba y abajo de la cancha. El verde cura {heal}% de vida; el dorado da {energy} de carga de definitiva. En 1v1 sale uno a la vez; en 2v2 y todos contra todos, uno en cada punto.",
   "welcome.help.ring.title": "Quédate en el anillo",
   "welcome.help.ring.text":
     "En los últimos {seconds} segundos de una ronda, el círculo seguro se encoge al centro. Afuera pierdes vida.",

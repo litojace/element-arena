@@ -33,7 +33,9 @@ for (const { id: lang } of LOCALES)
       ).toHaveText(words[`story.why.${stage.id}`]!);
       await expect(
         page.locator("#instructions-ready, #raid-instructions"),
-      ).toBeEnabled({ timeout: ARENA_WAIT_TOTAL_MAX_MS + 10_000 });
+      ).toHaveAttribute("data-ready-state", "ready", {
+        timeout: ARENA_WAIT_TOTAL_MAX_MS + 10_000,
+      });
       await settle(page);
       await snap(page, info, `c6-briefing-${stage.id}-${lang}`);
       const name = words[`story.name.${stage.id}`]!;

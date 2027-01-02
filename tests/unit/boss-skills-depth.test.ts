@@ -11,11 +11,15 @@ import {
 } from "../../apps/client/src/boss-skills/kit/stage";
 import { drawLimb } from "../../apps/client/src/boss-skills/snoozaku/slam-limb";
 import { depthAt, pictured } from "./boss-skills-stage";
+import { coverWithFront } from "./cover-at";
 
 const SRC = "apps/client/src";
 /** Where the engine lays what stands at `ground`, past blocks' front edges. */
 const standDepth = (ground: number, edges: number[] = []): number =>
-  Fx.prototype.standDepth.call({ depthOf: depthAt, edges } as never, ground);
+  Object.assign(Object.create(Fx.prototype) as Fx, {
+    ...{ depthOf: depthAt, edges },
+    covers: edges.map((front) => coverWithFront(front)),
+  }).standDepth(ground);
 /** Checks a stage at every height its boss may float at, half a px apart. */
 function floating(check: (stage: Stage, body: number, at: string) => void) {
   for (let y = 440; y <= 472; y += 0.5)

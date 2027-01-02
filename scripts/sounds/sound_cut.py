@@ -91,16 +91,21 @@ class Cutter:
               f"peak {20 * np.log10(np.max(np.abs(loop))):.1f} dBFS, {os.path.getsize(m4a)} bytes")
 
 
+def decoded(m4a, sr=SR):
+    """The samples of a sound the game ships, as its players decode it."""
+    raw = subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-i", m4a, "-f", "f32le", "-ac", "1",
+         "-ar", str(sr), "-"],
+        check=True, capture_output=True,
+    ).stdout
+    return np.frombuffer(raw, np.float32).astype(float)
+
+
 def meeting_point(m4a, length):
     """Where in the pads (s) a loop's end runs on into its start best. The
     encoder writes the same sound a little differently at the two ends, and
     a jump from one to the other, or in its slope, is a tiny click."""
-    raw = subprocess.run(
-        ["ffmpeg", "-loglevel", "error", "-i", m4a, "-f", "f32le", "-ac", "1",
-         "-ar", str(BED_SR), "-"],
-        check=True, capture_output=True,
-    ).stdout
-    y = np.frombuffer(raw, np.float32).astype(float)
+    y = decoded(m4a, BED_SR)
     pads = 2 * int(LOOP_PAD * BED_SR)
     jump = y[length:length + pads] - y[:pads]
     # (Not by the file's very ends, which a decoder may trim.)

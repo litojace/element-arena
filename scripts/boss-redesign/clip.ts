@@ -3,8 +3,8 @@
 // beside the redesign's, from the running client and a real server arena, cut
 // to the fight. Time stands still between frames, so it plays at a phone's 30 frames
 // a second however slow this machine is (as scripts/ult-video does).
-//   npx tsx scripts/boss-redesign/clip.ts <outDir> <scene,…> [look=a] [seconds,…] [before=]
-// `before`: the look on the left, called Today ("a": 2.0's; none: version 1's).
+//   npx tsx scripts/boss-redesign/clip.ts <outDir> <scene,…> [look=2.0] [seconds,…] [before=]
+// `before`: the look on the left, called Today ("2.0": the game's; none: version 1's).
 // The look "game" is the boss as the game draws it, filmed alone.
 // GRAPHICS=low films it at a graphics level, MOTION=reduced with Reduce motion on,
 // PHONE=667x375 on a phone of that size.
@@ -24,7 +24,7 @@ import { SCENES } from "./clip-scenes";
 import type { Page } from "playwright";
 import type { playRaid, Scene } from "./page/raid-clip";
 
-const [, , out, asked, look = "a", moments, before = ""] = process.argv;
+const [, , out, asked, look = "2.0", moments, before = ""] = process.argv;
 const FPS = 30;
 const { PHONE: size = "844x390" } = process.env;
 const [width, height] = size.split("x").map(Number);

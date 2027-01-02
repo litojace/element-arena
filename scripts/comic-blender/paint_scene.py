@@ -64,11 +64,13 @@ def settled(layer, wide):
     return np.where(layer.kind == trail.THING, 1.0, trail.smooth(0.0, 0.9, ground)).astype(F)
 
 
-def skied(layer, sky, img, solid, box, sun=None):
+def skied(layer, sky, img, solid, box, sun=None, bank=None):
     """The sky behind a layer, all of it or but for a `box` (across from, to,
-    rows from, to) left open; `sun`: its disc, as `with_sun` takes it. Gives
-    the picture and what shows of it."""
+    rows from, to) left open; `sun`: its disc, as `with_sun` takes it; `bank`:
+    the clouds before that sky. Gives the picture and what shows of it."""
     behind = trail.paint_sky(layer, sky)
+    if bank is not None:
+        behind = before_sky(starless(layer, sky, behind, bank), bank)
     whole = mix(with_sun(layer, behind, sun) if sun else behind, img, solid)
     if box is None:
         return whole, np.ones_like(solid)
@@ -186,6 +188,8 @@ def painted(layer, name, place, other=None, fogged=None, bank=None):
         return see_through(layer, sky)
     layer.for_the_pen()
     away = trail.haze(layer, air, None)
+    if name in getattr(place, "CLEAR", {}):  # kinds the haze leaves alone: a moon far behind hazy hills
+        away = away * ~np.isin(layer.kind, place.CLEAR[name])
     img = trail.light(layer, air)
     if air.sea:
         img, _ = trail.paint_sea(layer, air, img)
@@ -221,7 +225,7 @@ def painted(layer, name, place, other=None, fogged=None, bank=None):
         return trail.finish(layer, air, whole, ink)
     img = shining(layer, air, img, name, place)
     if name in getattr(place, "SKIED", {}):
-        img, shown = skied(layer, sky, img, solid, place.SKIED[name], getattr(place, "SUNS", {}).get(name))
+        img, shown = skied(layer, sky, img, solid, place.SKIED[name], getattr(place, "SUNS", {}).get(name), bank)
         if fogged:
             img, shown = fogged.over(air, img, shown)
             ink = ink * (1 - fogged.cover)
@@ -263,17 +267,18 @@ def main():
     o = a.parse_args()
     place = importlib.import_module(o.place + ".air")
     rim = getattr(place, "SOFT_RIM", False)  # its clouds of fog take the light of what is behind their thin edge
+    hued = lambda clouds: getattr(place, "HUED", {}).get(clouds, 0.0)  # how much of their light's own hue they keep
     for name in o.layers.split(","):
         of, kinds = getattr(place, "PART", {}).get(name, (name, None))
         layer, bank = PanelLayer(o.work, f"{o.camera}-{of}"), None
         backed = getattr(place, "BACKED", {}).get(of)
         if backed:
             far_off = PanelLayer(o.work, f"{o.camera}-{backed}")
-            bank = painted(far_off, backed, place, fogged=fog_brush.read(far_off, os.path.join(o.work, f"{o.camera}-{backed}"), None, rim=rim))
+            bank = painted(far_off, backed, place, fogged=fog_brush.read(far_off, os.path.join(o.work, f"{o.camera}-{backed}"), None, rim=rim, hued=hued(backed)))
         front = getattr(place, "BEHIND", {}).get(name)
         other = PanelLayer(o.work, f"{o.camera}-{front}") if front else None
         lies = None if of in getattr(place, "UPRIGHT", ()) else importlib.import_module(o.place + ".views").VIEWS[o.camera]
-        fogged = fog_brush.read(layer, os.path.join(o.work, f"{o.camera}-{of}"), lies, shine=getattr(place, "SHINE", {}).get(of), rim=rim)
+        fogged = fog_brush.read(layer, os.path.join(o.work, f"{o.camera}-{of}"), lies, shine=getattr(place, "SHINE", {}).get(of), rim=rim, hued=hued(of))
         out, under = painted(layer, of, place, other, fogged, bank), getattr(place, "CHANGED", {}).get(name)
         if under:
             out = changed(out, painted(PanelLayer(o.work, f"{o.camera}-{under}"), under, place), layer.scale)

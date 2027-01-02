@@ -1,0 +1,140 @@
+{
+  "story-gesture-start-1": {
+    "phone": -13.1,
+    "full": -15.9,
+    "recipePhone": -30.3,
+    "recipeFull": -34.1
+  },
+  "story-gesture-start-2": {
+    "phone": -12,
+    "full": -15.3,
+    "recipePhone": -30.3,
+    "recipeFull": -34.1
+  },
+  "story-gesture-start-3": {
+    "phone": -13.3,
+    "full": -15.9,
+    "recipePhone": -30.3,
+    "recipeFull": -34.1
+  },
+  "story-gesture-start-4": {
+    "phone": -11.3,
+    "full": -14.7,
+    "recipePhone": -30.3,
+    "recipeFull": -34.1
+  },
+  "story-gesture-cheer-1": {
+    "phone": -12.5,
+    "full": -14.2,
+    "recipePhone": -30.3,
+    "recipeFull": -33.3
+  },
+  "story-gesture-cheer-2": {
+    "phone": -11.7,
+    "full": -14.2,
+    "recipePhone": -30.3,
+    "recipeFull": -33.3
+  },
+  "story-gesture-cheer-3": {
+    "phone": -12.2,
+    "full": -14.5,
+    "recipePhone": -30.3,
+    "recipeFull": -33.3
+  },
+  "story-gesture-shrug-1": {
+    "phone": -11.4,
+    "full": -13.4,
+    "recipePhone": -30.3,
+    "recipeFull": -33.6
+  },
+  "story-gesture-shrug-2": {
+    "phone": -9.9,
+    "full": -12.6,
+    "recipePhone": -30.3,
+    "recipeFull": -33.6
+  },
+  "story-gesture-shrug-3": {
+    "phone": -8,
+    "full": -11.8,
+    "recipePhone": -30.3,
+    "recipeFull": -33.6
+  },
+  "story-gesture-shrug-4": {
+    "phone": -11.2,
+    "full": -13.4,
+    "recipePhone": -30.3,
+    "recipeFull": -33.6
+  },
+  "story-gesture-point-1": {
+    "phone": -10.8,
+    "full": -13.4,
+    "recipePhone": -30.6,
+    "recipeFull": -30.4
+  },
+  "story-gesture-point-2": {
+    "phone": -9.5,
+    "full": -12.8,
+    "recipePhone": -30.6,
+    "recipeFull": -30.4
+  },
+  "story-gesture-point-3": {
+    "phone": -13.2,
+    "full": -15.4,
+    "recipePhone": -30.6,
+    "recipeFull": -30.4
+  },
+  "story-gesture-offer-1": {
+    "phone": -7.9,
+    "full": -11.7,
+    "recipePhone": -30.3,
+    "recipeFull": -34.1
+  },
+  "story-gesture-offer-2": {
+    "phone": -8.4,
+    "full": -12.1,
+    "recipePhone": -30.3,
+    "recipeFull": -34.1
+  },
+  "story-gesture-offer-3": {
+    "phone": -9.5,
+    "full": -12.7,
+    "recipePhone": -30.3,
+    "recipeFull": -34.1
+  },
+  "story-gesture-proud-1": {
+    "phone": -12.7,
+    "full": -14.8,
+    "recipePhone": -30.2,
+    "recipeFull": -33.1
+  },
+  "story-gesture-proud-2": {
+    "phone": -12.6,
+    "full": -15.5,
+    "recipePhone": -30.2,
+    "recipeFull": -33.1
+  },
+  "story-gesture-proud-3": {
+    "phone": -14.7,
+    "full": -17,
+    "recipePhone": -30.2,
+    "recipeFull": -33.1
+  },
+  "story-gesture-laugh-1": {
+    "phone": -9.3,
+    "full": -13,
+    "recipePhone": -30.3,
+    "recipeFull": -34.1
+  },
+  "story-gesture-laugh-2": {
+    "phone": -8.3,
+    "full": -12.1,
+    "recipePhone": -30.3,
+    "recipeFull": -34.1
+  },
+  "story-gesture-wave-1": {
+    "phone": -7.1,
+    "full": -11,
+    "recipePhone": -30.3,
+    "recipeFull": -34.1
+  }
+}

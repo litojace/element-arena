@@ -36,6 +36,8 @@ import {
   SOUND_FILES,
   type SoundId,
 } from "./sounds/sound-files";
+import { FilmSong } from "./music/film-song";
+import { ReadingSong } from "./music/reading-song";
 import { SoundBeds } from "./sounds/sound-beds";
 import type { CueId } from "./sfx-recipes";
 import {
@@ -95,6 +97,9 @@ const AUTO_RESUMES = 3;
 const AUTO_RESUME_GAP_MS = 2000;
 /** The effects bus: a recipe peaking near 1 plays at this times the volume. */
 const SFX_GAIN = 0.52;
+/** Where the music bus's limiter begins (dB). Under it, a compressor's
+ *  make-up gain still raises all the music, by 6.5 dB in Chromium. */
+export const MUSIC_LIMIT = -14;
 /**
  * Raid boss cues go through the effects bus (its level and limiter): this
  * makes them 2.5 times what they were, as the other effects (26 Nov).
@@ -104,7 +109,7 @@ const RAID_CUE = 2.5 / SFX_GAIN;
  * A safety limiter at `threshold` dB: a full slider or many sounds at once
  * stay clean. Absent where a browser (or a test) has no compressor.
  */
-function limiter(ctx: AudioContext, threshold: number) {
+export function limiter(ctx: BaseAudioContext, threshold: number) {
   const node = ctx.createDynamicsCompressor?.();
   if (!node) return undefined;
   node.threshold.value = threshold;
@@ -148,10 +153,15 @@ const laneOf = (call: { priority: SoundPriority; lane?: Lane }): Lane =>
   call.lane ?? (call.priority === 3 ? "alerts" : "small");
 
 /** What can hold the scene's song down (holdMusic). */
-export type MusicHolder = "story" | "notes";
+export type MusicHolder = "story" | "reading" | "notes";
 /** How it comes back from each (a time constant, s): at once after a story
- * comic, slowly after the Plaza's notes, in about four seconds. */
-const MUSIC_BACK: Record<MusicHolder, number> = { story: 0.3, notes: 1.4 };
+ * comic and the music read to, slowly after the Plaza's notes, in about four
+ * seconds. */
+const MUSIC_BACK: Record<MusicHolder, number> = {
+  story: 0.3,
+  reading: 0.3,
+  notes: 1.4,
+};
 
 export class AudioManager {
   private lastRaidSound = new Map<string, number>();
@@ -162,7 +172,7 @@ export class AudioManager {
   private musicBus?: GainNode;
   /**
    * The scene's song on its way to the music bus: held down under a story
-   * comic, which has no music (holdMusic).
+   * comic, which has its own (holdMusic).
    */
   private sceneBus?: GainNode;
   private scoreBus?: GainNode;
@@ -182,6 +192,18 @@ export class AudioManager {
       return on && { ctx: on.ctx, bus: on.lane("small") };
     },
     (bed) => this.sounds.ready(bed),
+  );
+  /** The song of the story's film, past the scene's held one (holdMusic). */
+  readonly filmSong = new FilmSong(
+    () => this.context,
+    () => this.heardMusicBus(),
+  );
+  /** What is under a story comic as it is read, past the held one too. */
+  readonly reading = new ReadingSong(
+    () => this.context,
+    () => this.heardMusicBus(),
+    () => this.beds.heardThrough,
+    (held) => this.holdMusic(held, "reading"),
   );
   /** The champions' recorded skill sounds, a match's at a time. */
   skills = new SkillAudio({
@@ -361,6 +383,12 @@ export class AudioManager {
       this.context.currentTime,
       ease,
     );
+  }
+  /** The music's bus, while anything on it can be heard. */
+  private heardMusicBus() {
+    return this.music > 0 && this.context?.state === "running"
+      ? this.musicBus
+      : undefined;
   }
   /** A screen that plays without the scene's song (a story comic) holds it down. */
   private musicHeld = new Set<MusicHolder>();
@@ -647,7 +675,7 @@ export class AudioManager {
       this.musicBus = this.context.createGain();
       this.musicBus.gain.value = musicLevel(this.music) * MIX;
       this.musicBus.connect(
-        limiter(this.context, -14) ?? this.context.destination,
+        limiter(this.context, MUSIC_LIMIT) ?? this.context.destination,
       );
       this.sceneBus = this.context.createGain();
       this.sceneBus.gain.value = this.musicHeld.size ? 0 : 1;

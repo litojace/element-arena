@@ -1,3 +1,4 @@
+import { clothFront, edgeOn, roundShape } from "../../props/edge-on";
 import { dot, group, line, smooth } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import {
@@ -62,14 +63,21 @@ const fringe = (dir: RedesignView) => {
     return `<g transform="translate(${x.toFixed(1)} ${(y - 3).toFixed(1)})">${leafPanel(long + 4, 8.4, out * (dir === "up" ? -4 : 5))}</g>`;
   }).join("");
 };
+const badge =
+  dot(0, 0, 7.4, 7.4, INK) +
+  dot(0, 0, 6, 6, BARK.light) +
+  corpsStar(4.8, SAP, CHANNEL);
 export const leafHelm = (k: Kit, dir: RedesignView) =>
   closeCap(k, dir, HELM) +
   fringe(dir) +
   (dir === "up"
     ? ""
-    : group(
-        dot(0, 0, 7.4, 7.4, INK) +
-          dot(0, 0, 6, 6, BARK.light) +
-          corpsStar(4.8, SAP, CHANNEL),
-        dir === "left" ? "translate(73 61) scale(.7 1)" : "translate(100 63)",
-      ));
+    : dir === "left"
+      ? edgeOn(clothFront(capPlaces(dir, HELM).round, 61), {
+          shape: roundShape(6.7),
+          wall: BARK.deep,
+          face: badge,
+          deep: 2.2,
+          wide: 0.5,
+        })
+      : group(badge, "translate(100 63)"));

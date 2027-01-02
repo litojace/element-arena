@@ -4,8 +4,12 @@ import {
   AnimationController,
   type AnimationPose,
 } from "../../apps/client/src/animation/controller";
-import { rigAssets } from "../../apps/client/src/animation/assets";
-import { floatOf, seatOf } from "../../apps/client/src/animation/champion-sits";
+import { rigAssets, rigKey } from "../../apps/client/src/animation/assets";
+import {
+  floatOf,
+  SEAT_GROUND,
+  seatOf,
+} from "../../apps/client/src/animation/champion-sits";
 import { seatedAssets } from "../../apps/client/src/animation/seat-cloth";
 import { SEAT_LIFTS } from "../../apps/client/src/animation/seat-lifts";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
@@ -33,6 +37,35 @@ describe("champions sitting", () => {
   it("lifts what only costumes in the game hold", () => {
     for (const skin of Object.keys(SEAT_LIFTS))
       expect(SKIN_ART[skin], skin).toBeDefined();
+  });
+  // Owner, 31 Dec, on tails and feet: on the ground is on one line. Its breath
+  // filled the whole body, seat and all, and so moved it in the ground.
+  it("sits still while it breathes: only the chest fills", () => {
+    for (const id of FIGHTER_IDS) {
+      const { rig, part } = posedRig(id, rigAssets(id)),
+        { drop } = seatOf(id, "down"),
+        joint = rigAssets(id).find(
+          ({ key }) => key === rigKey(id, "down", "body"),
+        )!.y,
+        seats: number[] = [],
+        chests: number[] = [];
+      for (let f = 0; f < 200; f++) {
+        const now = 50_000 + f * 16,
+          sits = { ...standing, angle: Math.PI / 2, sit: true };
+        rig.render(sits, 200, 174, now, 1, false);
+        if (f < 60) continue;
+        const { y, scaleY } = part("body"),
+          // (So far under its joint, at the scale its art is drawn.)
+          at = (under: number) => y + (under * scaleY) / 0.5;
+        seats.push(at(SEAT_GROUND - drop - joint));
+        chests.push(at(-10));
+      }
+      const moves = (all: number[]) => Math.max(...all) - Math.min(...all);
+      expect(moves(seats), id).toBeLessThan(0.4);
+      expect(moves(chests), `${id}'s chest`).toBeGreaterThanOrEqual(
+        moves(seats),
+      );
+    }
   });
   it("is held while the pose asks for it, and ends when it stops", () => {
     const c = new AnimationController();

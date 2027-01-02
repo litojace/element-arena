@@ -185,6 +185,32 @@
     opacity: 0.74;
   }
 }
+/* What drawn flames throw: brighter and dimmer as their tongues leap, a round
+   as long as theirs (soup_hearth/flames.py), never out and never a flash. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-scene.is-flicker {
+  animation: sc-scene-flicker 2s ease-in-out;
+  animation-iteration-count: infinite;
+}
+@keyframes sc-scene-flicker {
+  18% {
+    opacity: 0.72;
+  }
+  34% {
+    opacity: 0.94;
+  }
+  52% {
+    opacity: 0.66;
+  }
+  78% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.78;
+  }
+}
 @keyframes sc-scene-breathe {
   from {
     opacity: 0.55;
@@ -227,6 +253,10 @@
 :root[data-ui="poster"] .story-comic .sc-timed.is-falling {
   --slide-ease: cubic-bezier(0.55, 0, 0.95, 0.55);
 }
+/* A leaf in still air: one pace, and the last of it soft. */
+:root[data-ui="poster"] .story-comic .sc-timed.is-drifting {
+  --slide-ease: cubic-bezier(0.3, 0.3, 0.75, 1);
+}
 /* What falls past the ground is gone into its dust (`lands`). */
 :root[data-ui="poster"] .story-comic .sc-lands {
   --into-dust: linear-gradient(
@@ -264,15 +294,16 @@
   --fade: calc(var(--over, 600ms) * 1.6);
   animation: var(--does-come, none), var(--does-go, none);
 }
-/* A figure that leaves, where the cast are stills (Low graphics): there till
-   then (panel-nodes.ts fadeStill). A live one's rig fades by itself. */
+/* A figure that comes or leaves, where the cast are stills (Low graphics):
+   not there, or there, till then (panel-nodes.ts fadeStill). A live one's rig
+   fades by itself. */
 :root[data-ui="poster"]
   .story-comic
   .sc-panel.is-playing:not(.is-rigged)
-  .is-leaving {
-  animation: sc-leave-still var(--over) linear var(--go) both;
+  .is-fading {
+  animation: sc-still-fades var(--over) linear var(--go) both;
 }
-@keyframes sc-leave-still {
+@keyframes sc-still-fades {
   from {
     opacity: var(--there);
   }
@@ -327,16 +358,6 @@
   :is(.sc-actor, .sc-live):not(:where(.is-silhouette)) {
   filter: brightness(0.84) hue-rotate(-215deg) sepia(0.27) hue-rotate(215deg)
     saturate(1.4);
-}
-/* The Plaza at night: its paving is so dark that a shade must be darker
-   still to hold whoever stands there to the ground, a pale Echo too. */
-:root[data-ui="poster"] .story-comic .is-plaza-night .sc-shade {
-  background: radial-gradient(
-    closest-side,
-    rgba(4, 4, 14, 1),
-    rgba(4, 4, 14, 0.8) 55%,
-    rgba(4, 4, 14, 0)
-  );
 }
 /* A still of an earlier panel (previously.ts): cooler, a little darker, and
    it comes up slowly out of the dark. */
@@ -454,6 +475,67 @@
     transform: none;
   }
 }
+/* Rings on still water: each set goes out from whoever floats there, and is
+   gone as it gets wide. (About five minutes of it: nobody looks longer.) */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-widen {
+  transform-origin: 50% 53.5%;
+  animation: sc-prop-widen 4.4s linear var(--at) 70 both;
+}
+/* Still (Reduce motion): one set of rings is enough. */
+:root[data-ui="poster"]
+  .story-comic:not(.is-moving)
+  .sc-prop.is-widen
+  + .sc-prop.is-widen {
+  display: none;
+}
+@keyframes sc-prop-widen {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  28%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+/* A dry leaf comes down from side to side, each way less far, tipped up at
+   the end of every swing. (The fall itself is its slide.) */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-flutter {
+  animation: sc-prop-flutter 5.2s ease-in-out var(--at) both;
+}
+@keyframes sc-prop-flutter {
+  0% {
+    transform: none;
+  }
+  16% {
+    transform: translate(62%, -18%) rotate(-30deg);
+  }
+  36% {
+    transform: translate(-58%, -18%) rotate(34deg);
+  }
+  57% {
+    transform: translate(48%, -14%) rotate(-24deg);
+  }
+  77% {
+    transform: translate(-30%, -8%) rotate(18deg);
+  }
+  92% {
+    transform: translate(8%, 0) rotate(-5deg);
+  }
+  100% {
+    transform: none;
+  }
+}
 /* A tram rolls in from the right and brakes. */
 :root[data-ui="poster"]
   .story-comic.is-moving
@@ -463,7 +545,7 @@
 }
 @keyframes sc-prop-arrive {
   from {
-    transform: translateX(160%);
+    transform: translateX(220%);
   }
 }
 /* Pebbles on a road that hums: three hops, each lower. */
@@ -606,8 +688,9 @@
   }
 }
 
-/* A whirl painted from straight above, laid down flat, turning slowly to
-   rest: turned first, then flattened, so it turns as a flat thing does.
+/* A whirl painted from straight above, laid down flat, turning slowly for as
+   long as anybody looks (five minutes): its arms wind in, so a steady turn
+   carries the cloud down into the deep. Turned first, then flattened, so it turns as a flat thing does.
    (Its spot's bottom is its near rim, lying flat.) */
 :root[data-ui="poster"] .story-comic .sc-prop.is-whirl {
   transform: translateY(29%) scaleY(0.42);
@@ -616,11 +699,11 @@
   .story-comic.is-moving
   .sc-panel.is-shown
   .sc-prop.is-whirl {
-  animation: sc-prop-whirl 9s cubic-bezier(0.3, 0.45, 0.6, 1) var(--at) both;
+  animation: sc-prop-whirl 30s linear var(--at) 10 both;
 }
 @keyframes sc-prop-whirl {
   from {
-    transform: translateY(29%) scaleY(0.42) rotate(-110deg);
+    transform: translateY(29%) scaleY(0.42) rotate(-360deg);
   }
   to {
     transform: translateY(29%) scaleY(0.42) rotate(0deg);
@@ -918,8 +1001,57 @@
 :root[data-ui="poster"] .story-comic .is-light-lanterns .sc-puff.is-dust {
   --puff: rgba(128, 116, 128, 0.78);
 }
+:root[data-ui="poster"] .story-comic .sc-puff.is-spray {
+  aspect-ratio: 2 / 1;
+  transform-origin: 60% 92%;
+  background: none;
+}
+/* (Nobody skids in the pictures that Low graphics shows.) */
+:root[data-ui="poster"] .story-comic:not(.has-live-cast) .sc-puff.is-spray {
+  display: none;
+}
+:root[data-ui="poster"] .story-comic .sc-puff.is-spray svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+:root[data-ui="poster"] .story-comic .sc-puff.is-flipped svg {
+  scale: -1 1;
+}
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-puff {
   animation: sc-puff var(--ms) ease-out var(--at) both;
+}
+/* A magnet's light: it only comes and goes, so Reduce motion has it too. A
+   live cast's tail glows by itself (animation/tail-charge.ts). */
+:root[data-ui="poster"] .story-comic .sc-puff:is(.is-charge, .is-hold) {
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--el-electric) 62%, transparent) 30%,
+    transparent
+  );
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-puff.is-charge {
+  animation: sc-charge var(--ms) ease-in-out var(--at) both;
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-puff.is-hold {
+  animation: none;
+  opacity: 0.55;
+}
+:root[data-ui="poster"]
+  .story-comic.has-live-cast
+  .sc-puff:is(.is-charge, .is-hold) {
+  display: none;
+}
+@keyframes sc-charge {
+  from,
+  to {
+    opacity: 0;
+  }
+  20%,
+  72% {
+    opacity: 1;
+  }
 }
 @keyframes sc-puff {
   from {

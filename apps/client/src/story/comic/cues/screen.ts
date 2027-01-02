@@ -17,10 +17,10 @@ const SOFT_POP: CueSpec["recipe"] = {
 };
 
 export const SCREEN_CUES = {
-  // A speech bubble popping in: a tok on wood (bubble-pops.ts).
+  // A speech bubble popping in: short and round (bubble-pops.ts).
   bubblePop: {
-    recording: "story-bubble-tok-1",
-    takes: ["story-bubble-tok-2", "story-bubble-tok-3"],
+    recording: "story-bubble-pop-1",
+    takes: ["story-bubble-pop-2", "story-bubble-pop-3"],
     recipe: SOFT_POP,
   },
   // A lantern of the Octave's touching down (octave/move-sounds.ts).

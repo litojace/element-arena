@@ -126,6 +126,7 @@ const lines: Lines<typeof server> = {
   "server.raid.challenge": "请选择有效的团本挑战。",
   "server.raid.pings": "标记只能在团本里用哦。",
   "server.raid.pingWait": "稍等一下再标记吧。",
+  "server.raid.notOpen": "这个首领还没对你开放。",
   "server.raid.rune": "只有清醒的梦主才能喊符文。喊完一个，稍等再喊下一个。",
   "server.raid.practice": "首领练习已下线，请刷新游戏。",
   "server.raid.spireSaved": "要从更高的区开始，得先读到你保存的进度。",
@@ -318,6 +319,8 @@ const lines: Lines<typeof server> = {
   "server.db.petSkin": "你还没有这只宠物的这款皮肤",
   "server.founder.deleteWarn":
     "此账号拥有创始礼包。删除账号将永久失去礼包及其全部内容，商店也无法将其恢复到新账号。",
+  "server.coins.deleteWarn":
+    "此账号购买过金币。金币会随账号一起删除，无法恢复，也无法转移到其他账号。",
   "server.founder.notPack": "这不是创始礼包。",
   "server.founder.refunded": "这笔购买已退款。",
   "server.founder.notLinked": "这笔购买没有关联账号。",

@@ -8,26 +8,24 @@ import {
   bossRedesignOf,
   useBossRedesign,
 } from "../../apps/client/src/boss-redesign/registry";
-import { PRISMELL_A } from "../../apps/client/src/boss-redesign/prismell/design-a";
+import { PRISMELL_DISCO } from "../../apps/client/src/boss-redesign/prismell-disco/design";
 import {
   AT_REST,
   MOVES,
 } from "../../scripts/boss-redesign/page/prismell-moves";
 
-import { PRISMELL_DISCO } from "../../apps/client/src/boss-redesign/prismell-disco/design";
-import type { PrismellDesign } from "../../apps/client/src/boss-redesign/prismell/design";
-
 const STILL = { ...AT_REST, clock: 1 };
-/** Prismell as a design places it at a moment, its temper settled. */
-const frameOf =
-  ({ build }: PrismellDesign) =>
-  (asked: Partial<PrismellCue> & { gilded?: boolean }, facing = 1) => {
-    const cue: PrismellCue = { ...STILL, lavish: true, ...asked },
-      pose = prismellPose(cue);
-    build.temper?.settle(pose, cue);
-    return { pose, ...prismellPlacements(pose, facing, cue.phase, build) };
-  };
-const frame = frameOf(PRISMELL_A);
+/** Prismell as its design places it at a moment, its temper settled. */
+const frame = (
+  asked: Partial<PrismellCue> & { gilded?: boolean },
+  facing = 1,
+) => {
+  const { build } = PRISMELL_DISCO,
+    cue: PrismellCue = { ...STILL, lavish: true, ...asked },
+    pose = prismellPose(cue);
+  build.temper?.settle(pose, cue);
+  return { pose, ...prismellPlacements(pose, facing, cue.phase, build) };
+};
 const pieces = ({ images }: ReturnType<typeof frame>) =>
   images.map((p) => p.piece);
 const alphaOf = (piece: string, of: ReturnType<typeof frame>) =>
@@ -53,82 +51,71 @@ describe("Prismell's redesign", () => {
   });
 });
 
-describe.each([PRISMELL_A, PRISMELL_DISCO])(
-  "Prismell drawn as $name",
-  (design) => {
-    const frame = frameOf(design);
+describe("Prismell as the mirror ball", () => {
+  it("paints every piece it moves with", () => {
+    const painted = new Set(PRISMELL_DISCO.pieces().map((p) => p.name)),
+      missing = new Set<string>();
+    for (const [name, move] of Object.entries(MOVES))
+      for (const phase of [1, 2, 3])
+        for (let facing = 0; facing < 8; facing++)
+          for (const gilded of [false, true])
+            for (let t = 0; t < move.seconds; t += 0.17) {
+              const cue = { ...move.cue(t), clock: t, phase, gilded },
+                { images, glows } = frame(cue, facing);
+              for (const { piece } of [...images, ...glows])
+                if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
+            }
+    expect([...missing]).toEqual([]);
+  });
 
-    it("paints every piece it moves with", () => {
-      const painted = new Set(design.pieces().map((p) => p.name)),
-        missing = new Set<string>();
-      for (const [name, move] of Object.entries(MOVES))
-        for (const phase of [1, 2, 3])
-          for (let facing = 0; facing < 8; facing++)
-            for (const gilded of [false, true])
-              for (let t = 0; t < move.seconds; t += 0.17) {
-                const cue = { ...move.cue(t), clock: t, phase, gilded },
-                  { images, glows } = frame(cue, facing);
-                for (const { piece } of [...images, ...glows])
-                  if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
-              }
-      expect([...missing]).toEqual([]);
-    });
-
-    it("keeps its heart, shell and head where they are today", () => {
-      for (const exposed of [false, true])
-        for (let facing = 0; facing < 8; facing++) {
-          const today = prismellPlacements(
-              prismellPose({ ...STILL, exposed }),
-              facing,
-              1,
-            ),
-            now = frame({ exposed }, facing);
-          for (const at of ["heart", "shell", "shellTop", "head"] as const)
-            expect(
-              Math.hypot(now[at].x - today[at].x, now[at].y - today[at].y),
-              `${at}, facing ${facing}`,
-            ).toBeLessThan(1);
-        }
-    });
-
-    it("lies on its own shade, which stays flat on the floor as it leans", () => {
-      const grounds = (asked: Partial<PrismellCue>) =>
-        frame(asked).images.filter((p) => p.piece.startsWith("ground_"));
-      for (const asked of [
-        {},
-        { stagger: true },
-        { dead: true, deadAge: 1.9 },
-      ]) {
-        const [shade, ...more] = grounds(asked);
-        expect(more).toEqual([]);
-        expect(frame(asked).images[0]).toEqual(shade);
-        expect([shade.x, shade.y, shade.rot]).toEqual([0, 0, 0]);
+  it("keeps its heart, shell and head where they are today", () => {
+    for (const exposed of [false, true])
+      for (let facing = 0; facing < 8; facing++) {
+        const today = prismellPlacements(
+            prismellPose({ ...STILL, exposed }),
+            facing,
+            1,
+          ),
+          now = frame({ exposed }, facing);
+        for (const at of ["heart", "shell", "shellTop", "head"] as const)
+          expect(
+            Math.hypot(now[at].x - today[at].x, now[at].y - today[at].y),
+            `${at}, facing ${facing}`,
+          ).toBeLessThan(1);
       }
-      // Today's is the ellipse the raid's art draws.
-      const today = prismellPlacements(prismellPose(STILL), 1, 1);
-      expect(today.images.some((p) => p.piece.startsWith("ground_"))).toBe(
-        false,
-      );
-    });
+  });
 
-    it("goes gray under its own lit outline when its light goes", () => {
-      const out = frame({ dead: true, deadAge: 1.9 });
-      expect(alphaOf("shellD_1", out)).toBe(1);
-      expect(alphaOf("bodyD_1", out)).toBe(1);
-      expect(alphaOf("shell_1_calm", out)).toBeLessThan(0.01);
-      const box = (name: string) =>
-        design.pieces().find((p) => p.name === name)!;
-      for (const [lit, dim] of [
-        ["shell_1_calm", "shellD_1"],
-        ["body_1", "bodyD_1"],
-      ])
-        expect([box(dim).box, box(dim).outline]).toEqual([
-          box(lit).box,
-          box(lit).outline,
-        ]);
-    });
-  },
-);
+  it("lies on its own shade, which stays flat on the floor as it leans", () => {
+    const grounds = (asked: Partial<PrismellCue>) =>
+      frame(asked).images.filter((p) => p.piece.startsWith("ground_"));
+    for (const asked of [{}, { stagger: true }, { dead: true, deadAge: 1.9 }]) {
+      const [shade, ...more] = grounds(asked);
+      expect(more).toEqual([]);
+      expect(frame(asked).images[0]).toEqual(shade);
+      expect([shade.x, shade.y, shade.rot]).toEqual([0, 0, 0]);
+    }
+    // Today's is the ellipse the raid's art draws.
+    const today = prismellPlacements(prismellPose(STILL), 1, 1);
+    expect(today.images.some((p) => p.piece.startsWith("ground_"))).toBe(false);
+  });
+
+  it("goes gray under its own lit outline when its light goes", () => {
+    const out = frame({ dead: true, deadAge: 1.9 });
+    expect(alphaOf("shellD_1", out)).toBe(1);
+    expect(alphaOf("bodyD_1", out)).toBe(1);
+    expect(alphaOf("shell_1_calm", out)).toBeLessThan(0.01);
+    const box = (name: string) =>
+      PRISMELL_DISCO.pieces().find((p) => p.name === name)!;
+    for (const [lit, dim] of [
+      ["shell_1_calm", "shellD_1"],
+      ["body_1", "bodyD_1"],
+    ])
+      expect([box(dim).box, box(dim).outline]).toEqual([
+        box(lit).box,
+        box(lit).outline,
+      ]);
+  });
+});
 
 describe("Prismell's tells", () => {
   it("fills the shell with the striking slice's color in every chapter", () => {
@@ -165,8 +152,9 @@ describe("Prismell's tells", () => {
       expect(ringZ, where).toBeGreaterThan(z("heart"));
       // From the front its neck and head are nearer than the shell.
       if (view < 3)
-        for (const key of ["neck", "head", "eyes", "mouth", "ant0", "ant1"])
-          expect(ringZ, `${key}, ${where}`).toBeLessThan(z(key));
+        for (const { key, z } of images)
+          if (/^(neck|head|eye|mouth|stalk)/.test(key))
+            expect(ringZ, `${key}, ${where}`).toBeLessThan(z);
     }
   });
 
@@ -182,17 +170,17 @@ describe("Prismell's anger", () => {
     const [calm, annoyed, furious] = [1, 2, 3].map((phase) => frame({ phase }));
     expect(pieces(calm)).not.toContain("crest_1");
     expect(pieces(calm)).toEqual(
-      expect.arrayContaining(["eyes_1_idle", "mouth_1_smile", "shell_1_calm"]),
+      expect.arrayContaining(["eye_1_1_idle", "mouth_1_smile", "shell_1_calm"]),
     );
     expect(pieces(calm)).not.toContain("seams_1");
     expect(pieces(annoyed)).toEqual(
-      expect.arrayContaining(["eyes_1_annoyed", "mouth_1_pout", "seams_1"]),
+      expect.arrayContaining(["eye_1_1_annoyed", "mouth_1_pout", "seams_1"]),
     );
     // Its crystals bud, then stand on end.
     expect(sizeOf(annoyed)).toBeLessThan(sizeOf(furious) * 0.95);
     expect(pieces(furious)).toEqual(
       expect.arrayContaining([
-        "eyes_1_furious",
+        "eye_1_1_furious",
         "mouth_1_snarl",
         "seams_1",
         "crest_1",

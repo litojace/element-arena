@@ -30,6 +30,8 @@ type Bar = {
 };
 let bar: Bar | undefined;
 let target = 0;
+/** The bar goes on all the while, however slowly: the runner goes with it. */
+let creeps = false;
 let gait: RunnerGait = standingAt(0);
 let frame = 0;
 let last = 0;
@@ -58,8 +60,10 @@ export function runnerLegIs(leg: number) {
   if (bar) bar.leg = leg;
 }
 
-/** The bar's value is now `progress` (0 to 1): the runner makes its way there. */
-export function runnerTo(progress: number) {
+/** The bar's value is now `progress` (0 to 1): the runner makes its way there,
+ *  `slowly`: with every bit of it, where it else stands until a step's worth. */
+export function runnerTo(progress: number, slowly = false) {
+  creeps = slowly;
   target = Math.min(1, Math.max(0, progress));
   if (!bar) return;
   // A new bar starts where its value is, as it always did: the runner
@@ -124,9 +128,11 @@ function tick(now: number) {
   const scale = sizes(bar);
   const legs = document.documentElement.dataset.uiEffects !== "light";
   const within = finishBy ? Math.max(0, (finishBy - now) / 1000) : undefined;
-  gait = advanceRunner(gait, target, dt, scale, legs, within);
+  gait = advanceRunner(gait, target, dt, scale, legs, within, creeps);
   draw();
-  if (dt === 0 || !runnerResting(gait)) frame = requestAnimationFrame(tick);
+  const behind = creeps && (target - gait.at) * scale.bar > 0.05;
+  if (dt === 0 || behind || !runnerResting(gait))
+    frame = requestAnimationFrame(tick);
 }
 
 function draw() {

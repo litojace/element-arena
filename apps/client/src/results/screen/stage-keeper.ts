@@ -59,6 +59,8 @@ export function showStage(
   prepareStage(s, you);
   stage?.show(cast, into, after);
 }
+/** When its winner has celebrated (performance.now); 0 with no stage. */
+export const stageRestsAt = () => stage?.restsAt ?? 0;
 /** The screen has another size: the ground is painted again for it. */
 export function refitStage() {
   if (ended) prepareStage(ended.s, ended.you);

@@ -147,6 +147,7 @@ const lines: Lines<typeof server> = {
   "server.raid.challenge": "有効なレイドの挑戦を選んでね。",
   "server.raid.pings": "チームサインはレイド専用だよ。",
   "server.raid.pingWait": "少し待ってから、またチームサインを送ってね。",
+  "server.raid.notOpen": "そのボスはまだ開いていないよ。",
   "server.raid.rune":
     "ルーンを伝えられるのは起きているドリーマーだけ。次に伝えるまで少し待ってね。",
   "server.raid.practice":
@@ -354,6 +355,8 @@ const lines: Lines<typeof server> = {
   "server.db.petSkin": "このペットのそのスキンは持ってないよ",
   "server.founder.deleteWarn":
     "このアカウントは創設パックを持っています。削除するとパックと中身はすべて永久に失われ、ストアから新しいアカウントに復元することもできません。",
+  "server.coins.deleteWarn":
+    "このアカウントではコインを購入しています。コインはアカウントと一緒に削除され、復元や別のアカウントへの移動はできません。",
   "server.founder.notPack": "それは創設パックではありません。",
   "server.founder.refunded": "この購入は返金済みです。",
   "server.founder.notLinked": "この購入はアカウントに紐づいていません。",

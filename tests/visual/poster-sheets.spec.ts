@@ -108,9 +108,13 @@ for (const mode of ["raid", "spire"] as const)
       const overlay = page.locator("#arena-overlay");
       if (mode === "raid") await push(page, `s.phase = "briefing";`);
       await expect(overlay.locator(".bf")).toBeVisible();
-      await expect(page.locator("#raid-instructions")).toBeEnabled({
-        timeout: 45_000,
-      });
+      await expect(page.locator("#raid-instructions")).toHaveAttribute(
+        "data-ready-state",
+        "ready",
+        {
+          timeout: 45_000,
+        },
+      );
       if (mode === "raid") {
         await openGuide(page);
         await readable(
@@ -164,9 +168,13 @@ for (const mode of ["raid", "spire"] as const)
         });
         expect(gap, "kicker to number").toBeGreaterThanOrEqual(8);
         await push(page, `s.phase = "briefing";`);
-        await expect(page.locator("#raid-instructions")).toBeEnabled({
-          timeout: 45_000,
-        });
+        await expect(page.locator("#raid-instructions")).toHaveAttribute(
+          "data-ready-state",
+          "ready",
+          {
+            timeout: 45_000,
+          },
+        );
       }
       expect(errors).toEqual([]);
     } finally {

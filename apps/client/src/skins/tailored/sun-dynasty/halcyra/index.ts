@@ -2,7 +2,7 @@ import { line, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { WAIST } from "../../hua-yun/middle-jacket";
 import type { Kit, TailoredCostume } from "../../types";
-import { browStone, circlet } from "../circlet";
+import { browStone, stoneAtBrow, circlet } from "../circlet";
 import { kilt } from "../kilt";
 import { CARNELIAN, GOLD, LAPIS, TURQUOISE } from "../metal";
 import { scales } from "../scales";
@@ -68,12 +68,7 @@ const SWEPT: Record<
     [[142, 78], 34, 1],
   ],
 };
-const STONE: Partial<Record<RedesignView, readonly [Pt, number]>> = {
-  down: [[100, 67], 1],
-  left: [[71, 69], 0.8],
-};
 const diadem = (dir: RedesignView) => (k: Kit) => {
-  const stone = STONE[dir];
   return (
     circlet(k, dir, { ink: INK, inlay: LAPIS }) +
     SWEPT[dir]
@@ -83,7 +78,7 @@ const diadem = (dir: RedesignView) => (k: Kit) => {
           browStone([x, y], TURQUOISE, INK, 2.6),
       )
       .join("") +
-    (stone ? browStone(stone[0], CARNELIAN, INK, 4.6, stone[1]) : "")
+    stoneAtBrow(dir, "halcyra", CARNELIAN, INK, 4.6)
   );
 };
 /**

@@ -81,7 +81,10 @@ test("the match's effects are rehearsed behind the loading screen, and leave not
     .poll(
       async () => {
         await page.evaluate(() => (window as any).__push());
-        return (await ready.count()) && (await ready.isEnabled());
+        return (
+          (await ready.count()) &&
+          (await ready.getAttribute("data-ready-state")) === "ready"
+        );
       },
       { timeout: 80_000, intervals: [300] },
     )

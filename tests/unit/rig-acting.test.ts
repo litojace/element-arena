@@ -11,6 +11,7 @@ import { BentArms } from "../../apps/client/src/animation/bent-arms";
 import { actingAt } from "../../apps/client/src/story/comic/acting/acts";
 import {
   GESTURES,
+  gestureOf,
   type GestureName,
 } from "../../apps/client/src/story/comic/acting/gestures";
 import { fakeRig } from "./fake-rig";
@@ -205,6 +206,8 @@ describe("a champion who sits and acts", () => {
       other: undefined,
       reach: undefined,
     };
+  /** To a millionth: adding in another order is a hair off. */
+  const even = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
   /** Body and legs once it is there, on its seat; a part its view lacks is left out. */
   function seated(
     who: (typeof FIGHTER_IDS)[number],
@@ -225,14 +228,40 @@ describe("a champion who sits and acts", () => {
       });
     return ["body", "legL", "legR"].map((part) => {
       const at = r.part(new RegExp(`-${part}$`));
-      return at && { part, x: at.x, y: at.y, turned: at.rotation };
+      return (
+        at && {
+          part,
+          x: even(at.x),
+          y: even(at.y),
+          turned: even(at.rotation),
+        }
+      );
     });
   }
+  /** Something drags it over the floor: its heels slide along. */
+  const dragged = (does: GestureName) => !!gestureOf(does).passing;
   it.each(FIGHTER_IDS)("%s keeps its seat and its feet on the floor", (who) => {
     for (const facing of ["down", "left", "right", "up"] as const) {
       const plain = seated(who, facing);
       for (const does of Object.keys(GESTURES) as GestureName[])
-        expect(seated(who, facing, does), `${facing} ${does}`).toEqual(plain);
+        if (!dragged(does))
+          expect(seated(who, facing, does), `${facing} ${does}`).toEqual(plain);
+    }
+  });
+  it.each(FIGHTER_IDS)("%s tips on its seat as it is dragged", (who) => {
+    for (const facing of ["left", "right"] as const) {
+      const ahead = facing === "right" ? 1 : -1,
+        [plain, ...feet] = seated(who, facing);
+      for (const does of (Object.keys(GESTURES) as GestureName[]).filter(
+        dragged,
+      )) {
+        const [body, ...legs] = seated(who, facing, does);
+        expect(body!.turned * ahead, does).toBeGreaterThan(0);
+        // (Turned about its hips, it comes no lower than that.)
+        expect(Math.abs(body!.y - plain!.y), does).toBeLessThan(1.5);
+        // (Its heels slide: seated-legs.test.ts.)
+        expect(legs, does).toEqual(feet);
+      }
     }
   });
 });

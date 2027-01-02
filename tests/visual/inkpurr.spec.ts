@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { openBossReview } from "./boss-review-page";
 import { drawAttacksAnew } from "./boss-attacks";
 import { CLASSIC } from "./cast";
+import { FLOOR } from "./shadow-floor";
 
 // Inkpurr (Gloomshade's look) is drawn by boss-inkpurr-rig.ts: every piece is
 // on one atlas (painted when the scene is created in version 1, shipped as a
@@ -869,7 +870,7 @@ test("no limb of his is see-through past his body: ears, arms and tail are solid
   );
 });
 
-test("its shadow, the tell, shows at least as much as the first 2.0 design's, whichever way it falls", async ({
+test("its shadow, the tell, shows enough to find him by, whichever way it falls", async ({
   page,
 }) => {
   test.skip(CLASSIC, "version 1 floats and casts its own");
@@ -878,8 +879,8 @@ test("its shadow, the tell, shows at least as much as the first 2.0 design's, wh
       [1, 3].map((phase) => ({ facing, cue: { phase } })),
     ),
     // Right, down, left and up, and between.
-    falling = [0, 45, 90, 135, 180, 225, 270, 315];
-  const seen: { first: number; now: number }[] = await page.evaluate(
+    falling = Object.keys(FLOOR).map(Number);
+  const seen: { falls: number; now: number }[] = await page.evaluate(
     async ({ root, poses, falling }) => {
       const { shadowSeen } = await import(
         `/@fs${root}/tests/visual/shadow-seen.ts`
@@ -890,5 +891,5 @@ test("its shadow, the tell, shows at least as much as the first 2.0 design's, wh
   );
   expect(seen).toHaveLength(poses.length * falling.length);
   if (process.env.SHADOW_SEEN) console.log(JSON.stringify(seen));
-  expect(seen.filter(({ first, now }) => now < first)).toEqual([]);
+  expect(seen.filter(({ falls, now }) => now < FLOOR[falls])).toEqual([]);
 });

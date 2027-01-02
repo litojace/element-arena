@@ -127,8 +127,6 @@
   border: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   /* Ink: what it holds inherits this, its screen reader's "coins" too
      (on the light field). The number sets its own gold. */
   color: var(--ink);
@@ -191,8 +189,6 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--bare-ink);
 }
 :root[data-ui="poster"]
@@ -238,6 +234,11 @@
 :root[data-ui="poster"]:lang(ja) .hub-scenes > button,
 :root[data-ui="poster"]:lang(ko) .hub-scenes > button {
   letter-spacing: 0;
+}
+:root[data-ui="poster"] .hub-scenes.is-tight > button {
+  /* Narrow tabs (beside Golden Hour's tag and the balance's "+"): PLAZA and
+     three kana keep clear of the tab's ends. */
+  font-size: calc(12px * var(--text-scale, 1));
 }
 :root[data-ui="poster"] .hub-scenes > button[aria-pressed="true"] {
   background: var(--el);
@@ -306,41 +307,22 @@
 :root[data-ui="poster"] .lobby-layer .lobby-fighter::before {
   background: none;
 }
-:root[data-ui="poster"] .lobby-layer .lobby-floor {
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.38), transparent);
-  border: 0;
-  box-shadow: none;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-podium {
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.22), transparent);
-  border: 0;
-  box-shadow: none;
-}
 /* A shadow under every fighter's feet (owner, 5 Dec: the cream ring round it went, "giữ shadow bỏ
    luôn vòng trắng"; a thin line instead was no better). The INVITE's spot
    wears the same shadow, fainter, so the seat reads as a place waiting
    for a friend. Anything else that stands on the stage (a pet beside its
-   fighter) takes the same shadow, --lobby-shadow, on a 5:1 ellipse under
-   its feet (owner, 5 Dec: one kind of shadow for all). */
+   fighter) takes the same ink, --lobby-shadow-ink, on a 5:1 ellipse under
+   its feet (owner, 5 Dec: one kind of shadow for all). stage-shade.css draws
+   the fighters': the darker core under the feet, crisp-edged as Poster draws
+   shade (owner, 5 Dec: "kiểu C"). The lighter ellipse that ringed it went
+   (owner, 7 Dec: "bỏ lõi to ở ngoài luôn"): one shadow, in the middle, where
+   the feet stand (fighter-art.ts stageLift). */
 :root[data-ui="poster"] .lobby-layer {
-  /* The darker core under the feet, crisp-edged as Poster draws shade
-     (owner, 5 Dec: "kiểu C"). The lighter ellipse that ringed it went
-     (owner, 7 Dec: "bỏ lõi to ở ngoài luôn"): one shadow, in the middle,
-     where the feet stand (fighter-art.ts stageLift). */
-  --lobby-shadow-ink: rgba(13, 13, 15, 0.5);
-  --lobby-shadow: radial-gradient(
-    closest-side,
-    var(--lobby-shadow-ink) 55%,
-    transparent 57%
-  );
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  :is(.lobby-floor, .lobby-member .lobby-podium, .lobby-podium.is-open) {
-  background: var(--lobby-shadow);
+  --lobby-shadow-rgb: 13 13 15;
+  --lobby-shadow-alpha: 0.5;
+  --lobby-shadow-ink: rgb(var(--lobby-shadow-rgb) / var(--lobby-shadow-alpha));
 }
 :root[data-ui="poster"] .lobby-layer .lobby-podium.is-open {
-  box-shadow: none;
   opacity: 0.6;
 }
 :root[data-ui="poster"] .lobby-layer .lobby-slot {
@@ -505,8 +487,6 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--bare-ink);
   font-size: 0;
   filter: var(--bare-icon-edge);

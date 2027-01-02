@@ -12,6 +12,9 @@ export const CHAPTER_6_SHEETS = {
     },
   },
   "ch6.wall": {
+    "still-warm": { plain: "The one ember that stayed is a small wonder." },
+    "so-i-came": { plain: "Somebody was up there alone in the dark." },
+    "one-spot": { plain: "It didn't laugh all night." },
     "past-us": {
       soft: 0.6,
     },
@@ -25,6 +28,7 @@ export const CHAPTER_6_SHEETS = {
     },
   },
   "ch6.square": {
+    "with-me": { plain: "It is asked to go first, and can hardly believe it." },
     "first-hearth": {
       hush: [
         {
@@ -36,6 +40,7 @@ export const CHAPTER_6_SHEETS = {
     },
   },
   "ch6.grove": {
+    "one-a-day": { plain: "What it counts when it is afraid." },
     "forty-six": {
       hush: [
         {
@@ -47,6 +52,8 @@ export const CHAPTER_6_SHEETS = {
     },
   },
   "ch6.oldRing": {
+    "festival-fire": { plain: "It tells of when Lumiwick still came down." },
+    "one-warm-spot": { plain: "The last warmth of a cold hearth." },
     "held-the-string": {
       soft: 0.6,
     },
@@ -68,6 +75,7 @@ export const CHAPTER_6_SHEETS = {
     },
   },
   "ch6.terrace": {
+    "where-it-hides": { plain: "Lumiwick says no, and means it." },
     "make-you": {
       soft: 0.7,
     },
@@ -82,6 +90,7 @@ export const CHAPTER_6_SHEETS = {
     },
   },
   "ch6.landing": {
+    "open-your-eyes": { plain: "It opens its eyes on what it did." },
     "nobody-move": {
       soft: 0.6,
     },
@@ -115,6 +124,7 @@ export const CHAPTER_6_SHEETS = {
     },
   },
   "ch6.festival": {
+    "oldest-wish": { plain: "A wish it was too scared to send." },
     "youre-late": {
       hush: [
         {
@@ -134,6 +144,7 @@ export const CHAPTER_6_SHEETS = {
     },
   },
   "ch6.promise": {
+    "go-be-brave": { plain: "They let the little one go." },
     "dont-let-them": {
       hush: [
         {

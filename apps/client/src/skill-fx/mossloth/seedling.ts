@@ -24,6 +24,8 @@ const FEET = WORLD_ART.fighterFeet;
 const SOIL = soilOf(0x6e4c30);
 /** How high it stands at each stage. */
 const HEIGHTS = [11, 19, 25];
+/** How wide its mound is. */
+const MOUND = 27;
 const SNAP = 560;
 /** Shut by this moment (ms). */
 const SHUTS = 90;
@@ -63,12 +65,12 @@ function grows(g: G, z: Zone, progress: number, now: number) {
     before = stage ? HEIGHTS[stage - 1] : 0,
     h = before + ((HEIGHTS[stage] ?? before) - before) * grown,
     sway = fx.reduced ? 0 : Math.sin(now / 620 + z.id) * 0.1,
-    foot = { x: z.x, y: z.y },
-    top = { x: z.x + sway * h, y: z.y - 4 - h },
-    stand = fx.stand(z.y);
+    foot = fx.resting(z, MOUND / 2),
+    top = { x: foot.x + sway * h, y: foot.y - 4 - h },
+    stand = fx.restLayer(foot);
   marks(g, z, stage, toNext);
-  footShade(fx, z.x, z.y + 1, 26, 0.8);
-  heap(stand, { x: z.x, y: z.y + 2 }, 27, 9, 1, z.id, 1, SOIL);
+  footShade(fx, foot.x, foot.y + 1, 26, 0.8, fx.shadeLayer(foot));
+  heap(stand, { x: foot.x, y: foot.y + 2 }, MOUND, 9, 1, z.id, 1, SOIL);
   if (h < 1) return;
   stalk(
     stand,
@@ -82,6 +84,10 @@ function grows(g: G, z: Zone, progress: number, now: number) {
   // A bud first; then it opens, and yawns now and then.
   const yawn = fx.reduced ? 0.7 : 0.62 + 0.3 * Math.sin(now / 780 + z.id),
     size = stage === 1 ? 10 * grown : 10 + 7 * grown;
+  fx.hidesShots({
+    ...{ x: foot.x, y: foot.ground, half: size / 2 },
+    high: foot.y - top.y + size,
+  });
   snapper(
     stand,
     top,
@@ -177,19 +183,20 @@ function snaps(
       { width: 2.6, color: tones.lit, ink: tones.ink },
       0.85 * struckEdge((k * lasts) / 1000),
     );
-    const mound = { x, y: y + 2 },
+    const foot = fx.resting({ x, y }, MOUND / 2),
+      mound = { x: foot.x, y: foot.y + 2 },
       who = prey && (prey.at?.() ?? prey),
       // It comes at them from the mound's side, at the hip: the face is clear.
       side = who && who.x < x ? -1 : 1,
       reach = who
         ? { x: who.x - side * (long * 0.72 + 9), y: who.y + 16 }
-        : { x, y: y - 18 },
+        : { x: foot.x, y: foot.y - 18 },
       head = {
         x: mound.x + (reach.x - mound.x) * out,
         y: mound.y - 6 + (reach.y - mound.y + 6) * out,
       },
       g = fx.stand(who ? inFrontOf(Math.max(who.y, y - FEET)) : y + 9);
-    footShade(fx, x, y + 4, 40, 0.8 * fade);
+    footShade(fx, foot.x, foot.y + 4, 40, 0.8 * fade, fx.shadeLayer(foot));
     stem(g, { x: mound.x, y: mound.y - 7 }, head, fade);
     heap(g, mound, 46, 15 * (1 - 0.6 * sinks), 1, 3, fade, SOIL);
     snapper(

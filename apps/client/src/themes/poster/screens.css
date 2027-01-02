@@ -261,8 +261,6 @@
   border: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--bare-ink);
 }
 :root[data-ui="poster"]
@@ -1123,8 +1121,6 @@
   border-left: 4px solid var(--el, #ffc83d);
   border-radius: 0;
   background: var(--ink-2);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.35);
   padding: 6px 16px 6px 6px;
 }
@@ -1163,8 +1159,6 @@
   border: 0;
   border-radius: 0;
   background: var(--ink);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   box-shadow: none;
 }
 :root[data-ui="poster"] .title-quick-btn:hover .title-quick-icon {
@@ -1183,6 +1177,8 @@
 /* The server's line and the version: bare cream on the sky, no chip (owner,
    29 Nov: option C); the dot keeps its colour with an ink ring. */
 :root[data-ui="poster"] :is(.title-status, .title-build, .gate-build) {
+  /* Their ink outline fills a plain space: "Server online" read as one word. */
+  word-spacing: 0.35em;
   color: var(--bare-ink);
   font-family: var(--font-body);
   font-weight: 700;

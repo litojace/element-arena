@@ -7,8 +7,8 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 
 /** How far it goes each way (radians), and how long a radian of it takes. */
-const SWAY = 0.12,
-  SLOW = 340;
+export const SWAY = 0.12;
+const SLOW = 340;
 /** Places this far apart (pixels) are a whole beat apart. */
 const ROUND = 211;
 
@@ -21,5 +21,7 @@ const APART = 0.618;
 export function tailBeat(id: CharacterId, x: number) {
   return (IDS.indexOf(id) * APART + x / ROUND) * 2 * Math.PI;
 }
+/** Where in its swing it is `now`, having begun at `beat` (radians). */
+export const beatNow = (now: number, beat: number) => now / SLOW + beat;
 export const tailSway = (now: number, beat: number) =>
-  Math.sin(now / SLOW + beat) * SWAY;
+  Math.sin(beatNow(now, beat)) * SWAY;

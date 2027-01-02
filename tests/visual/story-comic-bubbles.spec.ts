@@ -266,7 +266,7 @@ test("a tail stops at its speaker's crown, never across it", async ({
       .locator(".story-comic .sc-page.is-current .sc-panel")
       .evaluate((panel) => {
         const figure = panel.querySelector<HTMLCanvasElement>(
-          'canvas[data-who="prismell"]',
+          '.sc-actor[data-who="prismell"]',
         )!;
         const paint = figure.getContext("2d")!;
         const at = figure.getBoundingClientRect();

@@ -6,7 +6,7 @@ import { RULES, type Reply } from "../../packages/shared/src/index";
 
 // A new player's short first matches against a bot (INTRO_ROUNDS), through
 // real sockets: the server asks the account's records how many matches it
-// has finished, and only a solo bot match is ever shortened.
+// has finished and won, and only a solo bot match is ever shortened.
 let server: ReturnType<typeof createArenaServer>,
   accounts: ReturnType<typeof fakeAccounts>,
   url: string,
@@ -15,6 +15,7 @@ let server: ReturnType<typeof createArenaServer>,
   receipts: any[],
   /** What arena_my_progress answers: a count, an error, or never. */
   matches: number | "error" | "slow",
+  wins: number,
   asked: number;
 const emit = (socket: Socket, event: string, data: unknown = {}) =>
   new Promise<Reply>((resolve, reject) =>
@@ -59,6 +60,7 @@ beforeEach(async () => {
   logs = [];
   receipts = [];
   matches = 0;
+  wins = 0;
   asked = 0;
   accounts.provider.recordActivity = async (r) => void receipts.push(r);
   accounts.provider.rpc = async (_token, name) => {
@@ -68,7 +70,7 @@ beforeEach(async () => {
     if (matches === "slow") return new Promise(() => {});
     return {
       matches,
-      wins: 0,
+      wins,
       achievements: [],
       fighters: {},
       season: { id: "2026-11", matches, wins: 0 },
@@ -110,13 +112,13 @@ it("a new account's first bot match is one round, and the database is told", asy
   expect(line.details).toMatchObject({ intro: 1, rounds: 0 });
 });
 
-it("the second is first to two, and from the third on a match has its full length", async () => {
-  matches = 1;
+it("after a win it is first to two, and after two a match has its full length", async () => {
+  matches = wins = 1;
   const a = await connect();
   const second = await botMatch(a);
   expect(server.rooms.get(second.code!)!.roundsToWin).toBe(2);
   await emit(a, "leave");
-  matches = 2;
+  matches = wins = 2;
   const third = await botMatch(a);
   const arena = server.rooms.get(third.code!)!;
   expect(arena.roundsToWin).toBe(RULES.roundsToWin);
@@ -127,6 +129,37 @@ it("the second is first to two, and from the third on a match has its full lengt
     .poll(() => receipts.filter((r) => r.players[0].won).length)
     .toBe(1);
   expect(receipts.find((r) => r.players[0].won).players[0].intro).toBeNull();
+});
+
+it("until the first win the bot is the rookie and a match one round, even after losses", async () => {
+  matches = 3;
+  const a = await connect();
+  const { code } = await botMatch(a);
+  const arena = server.rooms.get(code!)!;
+  const level = () => [...arena.bots.values()][0].level;
+  expect(arena.roundsToWin).toBe(1);
+  expect(level()).toBe("rookie");
+  // To the player, and in the records, it is the Easy bot they chose.
+  expect(arena.snapshot().vsBot).toBe("easy");
+  const me = arena.players.find((p) => !arena.bots.has(p.id))!;
+  arena.forfeit([...arena.bots.keys()][0]);
+  server.step();
+  expect(arena.winnerTeam).not.toBe(arena.teamOf(me));
+  expect((await emit(a, "rematch")).ok).toBe(true);
+  expect(arena.roundsToWin).toBe(1);
+  expect(level()).toBe("rookie");
+  finish(code!);
+  expect((await emit(a, "rematch")).ok).toBe(true);
+  expect(arena.roundsToWin).toBe(2);
+  expect(level()).toBe("easy");
+});
+
+it("a new player who picks a harder bot meets that one", async () => {
+  const a = await connect();
+  const { code } = await botMatch(a, { difficulty: "normal" });
+  const arena = server.rooms.get(code!)!;
+  expect([...arena.bots.values()][0].level).toBe("normal");
+  expect(arena.roundsToWin).toBe(1);
 });
 
 it("a rematch counts on: one round, two, then full, without asking again", async () => {
@@ -186,7 +219,7 @@ it("the weekly arcade and rooms between players keep their length", async () => 
   const room = await emit(a, "create", { name: "A", mode: "duel" });
   expect(room.ok).toBe(true);
   const arena = server.rooms.get(room.code!)!;
-  expect(arena.introPlayed).toBeUndefined();
+  expect(arena.introWins).toBeUndefined();
   expect(arena.roundsToWin).toBe(RULES.roundsToWin);
   // Quick Match between two new players: a full match.
   const c = await connect();

@@ -106,6 +106,21 @@ export function coinOffers(
     .map((p) => ({ ...p, price: s.prices[p.productId] }));
 }
 
+/** Is anything sold here? Then the "+" stands beside the balance
+ *  (balance-button.ts), and the ways to the packs are there. */
+export const sellsCoins = () => coinOffers().length > 0;
+
+/** Tell when packs start or stop being sold here (not on every price). */
+export function onCoinSale(changed: () => void) {
+  let was = sellsCoins();
+  return onCoinPacksChange(() => {
+    const now = sellsCoins();
+    if (now === was) return;
+    was = now;
+    changed();
+  });
+}
+
 /** Ask the server (and the store, for its prices) what to show. */
 export async function loadCoinPacks(deps: Pick<CoinDeps, "api">) {
   const plugin = await storePlugin();

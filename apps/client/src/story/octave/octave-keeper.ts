@@ -20,7 +20,8 @@ const SHADE = { color: 0x0e1a30, alpha: 0.32, risen: 0.72 };
 
 export class OctaveKeeper {
   private readonly row;
-  private readonly g: Phaser.GameObjects.Graphics;
+  /** A layer for each of its bodies, sorted by where that one stands. */
+  private readonly layers: Phaser.GameObjects.Graphics[];
   /** Their shadows, apart from the rig: they stay on the floor, unlit. */
   private readonly floor: Phaser.GameObjects.Graphics;
   /** The rig's own objects, made by its first drawing. */
@@ -43,7 +44,9 @@ export class OctaveKeeper {
     this.at = this.row.homes.map((home) => ({ ...home }));
     this.clock = note * 1.7;
     this.floor = scene.add.graphics().setName(`octave-shade-${note}`);
-    this.g = scene.add.graphics().setName(`octave-keeper-${note}`);
+    this.layers = this.at.map((_, i) =>
+      scene.add.graphics().setName(`octave-keeper-${note}-${i}`),
+    );
     this.shade(this.row.homes.map(() => 0));
   }
 
@@ -76,7 +79,8 @@ export class OctaveKeeper {
       // Never drawn yet, or just come to rest: this frame's rig is its copy.
       this.paint(moment, reduced);
       this.still = this.rig.map(frozenCopy);
-      this.g.setVisible(false); // its rig with it: never both in one frame
+      // Its rig with it: never both in one frame.
+      this.layers.forEach((g) => g.setVisible(false));
       this.pieces = new LitPieces(this.still);
       this.lit = -1;
     }
@@ -125,15 +129,12 @@ export class OctaveKeeper {
     if (this.still) this.still.forEach((copy) => copy.destroy());
     else this.pieces?.unlight();
     this.still = undefined;
-    const { g, row } = this;
-    g.setVisible(true).setDepth(
-      this.depthOf(Math.max(...this.at.map((a) => a.y))),
-    );
+    const { layers, row } = this;
     const made = !this.rig.length || this.rig.some((root) => !root.scene);
     const before = made ? new Set(this.scene.children.list) : undefined;
     this.at.forEach((at, i) =>
       row.paint(
-        g,
+        layers[i].setVisible(true).setDepth(this.depthOf(at.y)),
         at,
         {
           clock: this.clock,
@@ -157,7 +158,7 @@ export class OctaveKeeper {
 
   destroy() {
     this.still?.forEach((copy) => copy.destroy());
-    this.g.destroy();
+    this.layers.forEach((g) => g.destroy());
     this.floor.destroy();
   }
 }

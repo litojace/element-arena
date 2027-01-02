@@ -15,6 +15,7 @@ from noise import rgb
 
 F = np.float32
 SHINING = 0.93  # how bright a lamp's own globe is, and nothing else
+MIDDLE = 1800.0  # of the frame
 LEAST = 5.0     # units across: smaller ones are glints and stars
 
 
@@ -22,19 +23,30 @@ LEAST = 5.0     # units across: smaller ones are glints and stars
 class Halo:
     """`reach`: how many of its own radii it spreads past the thing's edge;
     `strong`: its light at that edge, 0 to 1. The moon, so much bigger, has
-    less of both, and a colour of its own, or None where nothing is a moon. `tubes`: how strongly glowing glass
-    that is no globe (neon signs, of the kind LAMP) lights the air, each in
-    its own colour."""
-    colour: str
+    less of both, and a colour of its own, or None where nothing is a moon.
+    `colour`: or two, for the lamps left and right of the frame's middle.
+    `tubes`: how strongly what glows and is no globe (neon signs, of the kind
+    LAMP; lightning, of the kind FIRE) lights the air, each in its own colour: a
+    LAMP has its light from them alone. `kinds` and `shining`: of which things,
+    and how bright, the globes are. `spots`: (unit, row, radius) of each light
+    that is no globe at all, as a flame."""
+    colour: str | tuple[str, str]
     reach: float = 3.0
     strong: float = 0.5
     moon: str | None = "#cfcaff"
     tubes: float = 0.0
+    kinds: tuple = (THING, LAMP)
+    shining: float = SHINING
+    spots: tuple = ()
 
 
-def _shining(layer):
+def _shining(layer, halo):
     """(across, row, radius, whether the moon) of each, in pixels."""
-    for moon, mask in ((False, (layer.colour.min(-1) > SHINING - 0.18) & (layer.colour.max(-1) > SHINING) & (np.isin(layer.kind, (THING, LAMP)))), (True, layer.kind == FIRE)):
+    left, _, top, _ = layer.meta["window"] if halo.spots else (0,) * 4
+    for unit, row, r in halo.spots:
+        yield (unit - left) * layer.scale, (row - top) * layer.scale, r * layer.scale, False
+    kinds = [k for k in halo.kinds if k != LAMP] if halo.tubes else halo.kinds
+    for moon, mask in ((False, (layer.colour.min(-1) > halo.shining - 0.18) & (layer.colour.max(-1) > halo.shining) & np.isin(layer.kind, kinds)), (True, layer.kind == FIRE)):
         count, _, box, middle = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
         for i in range(1, count):
             wide, tall, area = box[i, cv2.CC_STAT_WIDTH], box[i, cv2.CC_STAT_HEIGHT], box[i, cv2.CC_STAT_AREA]
@@ -44,11 +56,17 @@ def _shining(layer):
                 yield left + wide / 2, top + tall / 2, max(wide, tall) / 2, moon
 
 
+def _colour(layer, halo, x):
+    if isinstance(halo.colour, str):
+        return halo.colour
+    return halo.colour[int(x / layer.scale + layer.meta["window"][0] > MIDDLE)]
+
+
 def lights(layer, halo):
     """The halos alone: their light, and how much of it lies on each point."""
     h, w = layer.shape
     much, tint = np.zeros((h, w), F), np.zeros((h, w, 3), F)
-    for x, y, r, moon in _shining(layer):
+    for x, y, r, moon in _shining(layer, halo):
         if moon and not halo.moon:
             continue
         far = int(r * (1 + 3 * halo.reach))
@@ -59,9 +77,9 @@ def lights(layer, halo):
         lit = strong * (0.6 * np.exp(-(off * 2.4) ** 1.2) + 0.4 * np.exp(-(off * 1.3) ** 2)) * np.clip(3 - off, 0, 1)
         spot = slice(y0, y1), slice(x0, x1)
         much[spot] = 1 - (1 - much[spot]) * (1 - lit)
-        tint[spot] += lit[..., None] * rgb(halo.moon if moon else halo.colour)
+        tint[spot] += lit[..., None] * rgb(halo.moon if moon else _colour(layer, halo, x))
     if halo.tubes:
-        glass = layer.colour * (layer.kind == LAMP)[..., None]
+        glass = layer.colour * np.isin(layer.kind, (LAMP, FIRE))[..., None]
         spread = sum(np.dstack([layer.blur(glass[..., i], units) for i in range(3)]) * k for units, k in ((6, 0.7), (20, 1.0), (46, 0.8))) * halo.tubes
         lit = np.clip(spread.max(-1), 0, 0.85)
         tint += spread * (lit / np.maximum(spread.max(-1), 1e-4))[..., None]

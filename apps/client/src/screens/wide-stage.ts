@@ -1,10 +1,11 @@
 import { leftToPlay } from "../lobby/stage-aside";
 import { viewportSize } from "../viewport-size";
 import {
+  STAGE_MOVE_MS,
   stagePlace,
   type StagePlace,
   widerThanStage,
-} from "../shop-preview-layout";
+} from "../shop-stage/camera";
 import type { StageScene } from "./stage-scene";
 
 /**
@@ -18,9 +19,6 @@ import type { StageScene } from "./stage-scene";
  * A tap anywhere, Escape (a controller's Back) or a press of any key ends it at
  * once, and does nothing else: no tap lands on what can't be seen.
  */
-/** How long the stage takes to grow, and to go back (ms). */
-const GROW = 200;
-
 export interface WideStageHost {
   /** The panel, which holds the stage and the list. */
   root(): HTMLElement;
@@ -72,7 +70,7 @@ function leavePicture(live: HTMLElement, frame: DOMRect, over: HTMLElement) {
   over.append(cut);
   const fade = cut.animate(
     { opacity: [1, 0] },
-    { duration: GROW, delay: 40, fill: "both" },
+    { duration: STAGE_MOVE_MS, delay: 40, fill: "both" },
   );
   fade.onfinish = fade.oncancel = () => cut.remove();
 }
@@ -102,12 +100,12 @@ export function mountWideStage(host: WideStageHost): WideStage {
     const stage = find(".fit-stage")!,
       live = find(".shop-live-stage")!,
       timing: KeyframeAnimationOptions = {
-        duration: GROW,
+        duration: STAGE_MOVE_MS,
         easing: "ease-in-out",
         direction: out ? "normal" : "reverse",
         fill: "both",
       };
-    const place = stagePlace(live, current!.action, current!.size);
+    const place = stagePlace(live, current!.box);
     if (host.calm()) moves.push(stage.animate({ opacity: [0, 1] }, timing));
     else if (home && place) {
       const box = live.getBoundingClientRect();
@@ -122,9 +120,10 @@ export function mountWideStage(host: WideStageHost): WideStage {
           },
           timing,
         ),
-        // Its corners' light goes with its edge.
+        // Its corners' light goes with its edge: by its scale, which like the
+        // cut keeps moving while the scene's first frame keeps the page busy.
         stage.animate(
-          { right: [`${hidden}px`, "0px"] },
+          { scale: [`${own.width / (own.width + hidden)} 1`, "1 1"] },
           { ...timing, pseudoElement: "::before" },
         ),
         live.animate(
@@ -181,8 +180,9 @@ export function mountWideStage(host: WideStageHost): WideStage {
     done = setTimeout(() => {
       finish();
       // (Nothing grew: its own stage comes in as the wide one did.)
-      if (host.calm()) find(".fit-stage")?.animate({ opacity: [0, 1] }, GROW);
-    }, GROW);
+      if (host.calm())
+        find(".fit-stage")?.animate({ opacity: [0, 1] }, STAGE_MOVE_MS);
+    }, STAGE_MOVE_MS);
   };
 
   /** The click of the tap that ended it goes nowhere: under the finger the
@@ -226,10 +226,10 @@ export function mountWideStage(host: WideStageHost): WideStage {
         stage = find(".fit-stage"),
         main = find(".ui-split-main");
       if (!live || !stage || !main || viewportSize().height > 500) return;
-      if (!widerThanStage(live, scene.action, scene.size)) return;
+      if (!widerThanStage(live, scene.box)) return;
       current = scene;
       phase = "open";
-      home = stagePlace(live, "idle", scene.size);
+      home = stagePlace(live);
       const from = stage.getBoundingClientRect(),
         wide = main.getBoundingClientRect().right - from.left;
       own = from;
@@ -245,7 +245,7 @@ export function mountWideStage(host: WideStageHost): WideStage {
         opened = performance.now();
       let growing = true;
       const follow = () => {
-        if (growing && performance.now() - opened >= GROW) {
+        if (growing && performance.now() - opened >= STAGE_MOVE_MS) {
           growing = false;
           for (const m of moves) m.cancel();
           moves = [];

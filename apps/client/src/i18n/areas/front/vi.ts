@@ -61,7 +61,7 @@ const lines: Lines<typeof front> = {
   "front.link.emailExpired":
     "Link email này hết hạn hoặc đã dùng rồi. Nếu bạn xác nhận email rồi thì cứ đăng nhập thôi.",
   "front.link.emailFailed": "Link email này không chạy. Thử lại nha.",
-  "front.quick.language": "Ngôn ngữ",
+  "front.language": "Ngôn ngữ: {name}",
   "front.curtain.title": "Đang mở đấu trường…",
   "front.curtain.paused": "Kết nối tạm dừng",
   "front.curtain.offline": "Bạn đang offline",

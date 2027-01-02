@@ -129,6 +129,7 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   "Raid rewards require server storage configuration.",
   "Plaza rewards require server storage configuration.",
   "Coins require server storage configuration.",
+  "Training rewards require server storage configuration.",
   "Account storage is unavailable. Check the Supabase migration.",
   "Friends' ratings and recent players need server storage configuration.",
   "Notifications aren't set up on the server.",
@@ -147,6 +148,7 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   "Apple's answer had no player id.",
   "Raids never enter the PvP match ledger.",
   "The party's win could not be stored.",
+  "The training could not be stored.",
   "The weekly challenge could not be stored.",
   // A caller's mistake: only a challenge's room is asked (spire-start.ts).
   /^Room 7 plays no floor set\.$/,

@@ -166,11 +166,21 @@ function thump(
       });
       // Knocked loose as the first thump gets there, it lies there after.
       if (!there) continue;
-      footShade(fx, c.x, c.y, c.r * 1.7, (0.75 * fade) / (1 + up));
+      const lies = fx.resting(c, c.r),
+        { x, y } = lies,
+        g = fx.restLayer(lies, c.high * up);
+      footShade(
+        fx,
+        x,
+        y,
+        c.r * 1.7,
+        (0.75 * fade) / (1 + up),
+        fx.shadeLayer(lies),
+      );
       roughStone(
-        fx.stand(c.y),
-        c.x,
-        c.y - c.r * 0.6 - c.high * up,
+        g,
+        x,
+        y - c.r * 0.6 - c.high * up,
         c.r,
         c.seed + up * 0.7,
         tones,
@@ -178,14 +188,7 @@ function thump(
       );
       // The bigger ones came up with their grass on.
       if (c.r > 8)
-        tuft(
-          fx.stand(c.y),
-          { x: c.x, y: c.y - c.r * 1.5 - c.high * up },
-          7,
-          1,
-          turf,
-          fade,
-        );
+        tuft(g, { x, y: y - c.r * 1.5 - c.high * up }, 7, 1, turf, fade);
     }
   });
 }

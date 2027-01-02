@@ -1,3 +1,4 @@
+import type { StageBox } from "../../apps/client/src/shop-stage/held-box";
 import { canvasGraphics } from "../../apps/client/src/skins/fx-canvas";
 
 type Point = readonly [x: number, y: number];
@@ -92,6 +93,19 @@ export function outlineRecorder(faintest: number) {
             see(at(y1) ?? b[0], pad);
           }
       return reach;
+    },
+    /** The box round all that is painted. */
+    box(): StageBox {
+      const box = { left: 0, right: 0, up: 0, down: 0 };
+      for (const { lines, pad } of painted)
+        for (const line of lines)
+          for (const [x, y] of line) {
+            box.left = Math.max(box.left, pad - x);
+            box.right = Math.max(box.right, x + pad);
+            box.up = Math.max(box.up, pad - y);
+            box.down = Math.max(box.down, y + pad);
+          }
+      return box;
     },
   };
 }

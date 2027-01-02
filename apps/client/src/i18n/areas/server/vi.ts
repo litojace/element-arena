@@ -136,6 +136,7 @@ const lines: Lines<typeof server> = {
   "server.raid.challenge": "Chọn một thử thách raid hợp lệ nha.",
   "server.raid.pings": "Đánh dấu chỉ dùng trong raid thôi.",
   "server.raid.pingWait": "Đợi xíu rồi hãy đánh dấu tiếp nha.",
+  "server.raid.notOpen": "Boss này chưa mở cho bạn.",
   "server.raid.rune":
     "Chỉ Người Mơ đang tỉnh mới báo rune được. Báo chậm lại xíu nha.",
   "server.raid.practice": "Tập đánh boss không còn nữa. Tải lại game nha.",
@@ -338,6 +339,8 @@ const lines: Lines<typeof server> = {
   "server.db.petSkin": "Bạn chưa có skin đó cho thú cưng này",
   "server.founder.deleteWarn":
     "Tài khoản này có Gói Sáng Lập. Xoá tài khoản là mất vĩnh viễn gói và mọi thứ trong đó, và cửa hàng không khôi phục được sang tài khoản mới.",
+  "server.coins.deleteWarn":
+    "Tài khoản này đã mua xu. Xu sẽ bị xoá cùng tài khoản, không khôi phục hay chuyển sang tài khoản khác được.",
   "server.founder.notPack": "Đây không phải Gói Sáng Lập.",
   "server.founder.refunded": "Giao dịch này đã được hoàn tiền.",
   "server.founder.notLinked": "Giao dịch này chưa gắn với tài khoản nào.",

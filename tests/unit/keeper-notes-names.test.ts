@@ -4,6 +4,7 @@ import {
   RIM,
   rimNameBox,
 } from "../../apps/client/src/plaza/notes/note-places";
+import { STAND_BOXES } from "../../apps/client/src/plaza/notes/note-stand";
 import { rimNames } from "../../apps/client/src/plaza/notes/rim-names";
 import {
   layPlate,
@@ -59,8 +60,9 @@ describe("the names on the rim", () => {
     for (const id of NOTE_IDS) {
       const { x0, x1, y0 } = rimNameBox(F, id),
         at = notePlace(F, id, RIM);
-      expect((x0 + x1) / 2).toBeCloseTo(at.x);
-      expect(y0).toBeGreaterThan(at.y);
+      // (At the basin's ends a little outside.)
+      expect(Math.abs((x0 + x1) / 2 - at.x)).toBeLessThan(8.5);
+      expect(y0).toBeGreaterThan(at.y + STAND_BOXES[1].y1);
       const names = rimNames(F);
       names.step([rimNameBox(F, id)], FRAME);
       expect(names.of(id)).toBe(0);

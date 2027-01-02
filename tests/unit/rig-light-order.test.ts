@@ -1,10 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CharacterId } from "@arena/shared";
-import { FighterRig } from "../../apps/client/src/animation/rig";
-import { rigAssets } from "../../apps/client/src/animation/assets";
-import type { AnimationPose } from "../../apps/client/src/animation/controller";
-import { fakeChildren } from "./fake-children";
-import { fakeObject } from "./fake-object";
+import { stackedRig, VIEWS } from "./stacked-rig";
 
 /**
  * A costume's light lies on the part it lights, under every part drawn over
@@ -17,45 +13,8 @@ import { fakeObject } from "./fake-object";
 
 vi.mock("phaser", () => ({ default: {} }));
 
-const REST: AnimationPose = {
-  hp: 100,
-  speed: 0,
-  angle: Math.PI / 2,
-  dash: false,
-  jump: false,
-};
-const VIEWS = {
-  front: Math.PI / 2,
-  left: Math.PI,
-  back: -Math.PI / 2,
-  right: 0,
-};
-
-function rigOf(id: CharacterId, collection: string) {
-  const children = fakeChildren();
-  const { list, moves } = children;
-  const scene = {
-    time: { now: 0 },
-    textures: { exists: () => true },
-    add: {
-      container: () => fakeObject({ ...children }),
-      graphics: () => fakeObject(),
-      image: (_x: number, _y: number, key: string) =>
-        fakeObject({ texture: { key } }),
-    },
-  };
-  const skin = { skin: `${id}-${collection}`, stage: 3 };
-  const rig = new FighterRig(scene as any, id, rigAssets(id, skin));
-  const body = new Set(list);
-  let now = 0;
-  return {
-    list,
-    moves,
-    isPart: (object: unknown) => body.has(object),
-    draw: (pose: Partial<AnimationPose> = {}) =>
-      rig.render({ ...REST, skin, ...pose }, 200, 174, (now += 16), 1, false),
-  };
-}
+const rigOf = (id: CharacterId, collection: string) =>
+  stackedRig(id, { skin: `${id}-${collection}`, stage: 3 });
 
 /** The key of the part right under an object: the first below it. */
 function partUnder(r: ReturnType<typeof rigOf>, object: unknown): string {

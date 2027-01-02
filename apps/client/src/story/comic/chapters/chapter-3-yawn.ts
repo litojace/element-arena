@@ -28,7 +28,7 @@ const outside = (
   facing,
   mood: "happy",
   on: "the door's sill",
-  spot: { x, bottom: 29, height },
+  spot: { x, bottom: 30.2, height },
 });
 
 /** Somebody in the street who nods off on their feet, `at` ms on. */
@@ -174,8 +174,8 @@ export const CHAPTER_3_YAWN: Comic = {
             drowsy("ash", "left", 1500, { x: 20, bottom: 14, height: 24 }),
             drowsy("oldPlum", "down", 1900, { x: 32, bottom: 14, height: 25 }),
             drowsy("matcha", "left", 2300, { x: 43, bottom: 14, height: 23 }),
-            drowsy("glim", "left", 2900, { x: 80, bottom: 14, height: 22 }),
-            drowsy("wickLit", "left", 3300, { x: 91, bottom: 14, height: 26 }),
+            drowsy("glim", "left", 2900, { x: 79, bottom: 14, height: 22 }),
+            drowsy("wickLit", "left", 3300, { x: 89, bottom: 14, height: 26 }),
             {
               ...drowsy("duskveil", "right", 2700, {
                 x: 69,

@@ -1,3 +1,4 @@
+import { bandFrontEnd, edgeOn } from "../../props/edge-on";
 import {
   flat,
   group,
@@ -119,9 +120,9 @@ const POINTS: Record<RedesignView, readonly (readonly [number, number])[]> = {
     [0, 25],
   ],
   left: [
-    [-0.02, 11],
-    [-0.3, 17],
-    [-0.6, 25],
+    [-0.3, 11],
+    [-0.66, 17],
+    [-0.96, 25],
   ],
   up: [],
 };
@@ -133,22 +134,30 @@ const tiara = (k: Kit, dir: RedesignView) =>
     26,
   ) +
   headband(k, dir, RING, SILVER) +
-  standingRound(
-    dir,
-    RING,
-    dir === "up"
-      ? []
-      : [
-          {
-            art: group(
-              softGlow(k, { r: 14, color: "#ffc4e4" }, gem(4.8)),
-              "translate(0 1)",
-            ),
-            u: dir === "left" ? -0.6 : 0,
-          },
-        ],
-    0,
-  );
+  (dir === "left"
+    ? edgeOn(bandFrontEnd(RING), {
+        shape: "M0 -6L4.8 -1.4L3.4 4.8L-3.4 4.8L-4.8 -1.4Z",
+        wall: "#b0437c",
+        face: softGlow(k, { r: 14, color: "#ffc4e4" }, gem(4.8)),
+        deep: 1.8,
+        wide: 0.56,
+      })
+    : standingRound(
+        dir,
+        RING,
+        dir === "up"
+          ? []
+          : [
+              {
+                art: group(
+                  softGlow(k, { r: 14, color: "#ffc4e4" }, gem(4.8)),
+                  "translate(0 1)",
+                ),
+                u: 0,
+              },
+            ],
+        0,
+      ));
 
 // ---------------------------------------------------------- The puff sleeves
 /** A puff of tulle round the root of a fin, on the viewer's right. */

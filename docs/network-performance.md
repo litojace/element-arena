@@ -3582,6 +3582,10 @@ High. The blend is made once and kept, up to 24 MB. Taking turns: 220 → 163 a
 frame at Low, 601 → 420 in a crowd at High; the main thread about a third
 less in both. A picture that may be painted again is never kept
 (`still-pictures.ts`). Chromium only: another engine blends its own way.
+A picture that changes each frame can't be kept, so draw it from one that is:
+a soft tail bends from the kept smaller picture (`keptFor`, `plaza-tail.ts`).
+Bent from the whole one, six tails cost 2.3 ms a frame here instead of 0.8
+(1 Jan 2027, `scripts/effect-sheets/tail-cost-menus.spec.ts`).
 
 That cost the page's own thread: on a lap with the CPU slowed 4x, 10.7 → 12.4
 ms a frame at High, 8.1 → 9.0 at Low. A body that breathes and squashes runs

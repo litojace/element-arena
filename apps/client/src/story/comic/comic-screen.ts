@@ -22,7 +22,6 @@
 import { ComicBubbles } from "./comic-bubbles";
 import { keepFitted } from "./comic-fit";
 import { fitLettering } from "./comic-lettering";
-import { aimShades } from "./panel-shades";
 import { t } from "../../i18n";
 import type { Comic, ComicPage } from "./comic-types";
 import type { ComicStage, ComicYou } from "./comic-stage";
@@ -31,6 +30,7 @@ import { ComicDropped } from "./pace";
 import { bubblesUp, motionEnds, panelMs } from "./comic-timing";
 import { ComicCues, withRecordings } from "./comic-cues";
 import { ComicSoundscape } from "./comic-soundscape";
+import { musicOf } from "./reading-music";
 import { pageWait } from "./page-wait";
 import { footTurn } from "./foot-turn";
 import { holdSkip } from "../hold-skip";
@@ -175,7 +175,7 @@ export async function buildComic(
   const { comic } = stage;
   const built = buildLayer(comic, stage, earlier);
   return {
-    show: (how = {}) => showComic(comic, stage, built, audio, how),
+    show: (how = {}) => showComic(comic, stage, built, audio, you, how),
     drop: () => stage.close(),
   };
 }
@@ -203,10 +203,11 @@ function showComic(
   stage: ComicStage,
   { layer, pages, build, buildReady }: ReturnType<typeof buildLayer>,
   audio: ComicAudio | undefined,
+  you: ComicYou,
   { carried = false, turned }: ShowingHow,
 ): Promise<ComicResult> {
   const cues = new ComicCues(audio);
-  const soundscape = new ComicSoundscape(audio);
+  const soundscape = new ComicSoundscape(audio, musicOf(comic));
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
   const back = layer.querySelector<HTMLButtonElement>(".sc-back")!;
   const next = layer.querySelector<HTMLButtonElement>(".sc-next")!;
@@ -257,8 +258,9 @@ function showComic(
     if (opened)
       for (const a of node.getAnimations({ subtree: true }))
         if (a instanceof CSSAnimation) a.currentTime = opened;
-    cues.play(panel, { carried, from: opened, moving: stage.moving, live });
-    soundscape.play(panel);
+    const how = { carried, moving: stage.moving, live, you: you.champion };
+    cues.play(panel, { ...how, from: opened });
+    soundscape.play(panel, how);
     carried = false;
     return true;
   };
@@ -429,16 +431,20 @@ function showComic(
   const stopFitting = keepFitted(layer, (why) => {
     fitLettering(layer);
     bubbles.refit(why);
-    aimShades(layer);
   });
   draw();
+  /** The music is the last thing a comic asks for: after every picture. */
+  const musicIfWhole = () => {
+    if (stage.ready(comic.pages.length - 1)) soundscape.startMusic();
+  };
+  musicIfWhole();
   stage.onPage((i) => {
     if (closing) return;
+    musicIfWhole();
     build(i);
     stage.paintBackdrops(pages[i]);
     fitLettering(pages[i]);
     bubbles.built(i);
-    aimShades(pages[i]);
   });
   next.focus({ preventScroll: true });
   return ended;

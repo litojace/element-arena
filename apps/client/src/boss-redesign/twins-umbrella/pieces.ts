@@ -112,7 +112,7 @@ export const umbrellaPieces = (): PieceSpec[] => [
   })),
   ...(
     [
-      ["puddle", paintPuddle, [-46, -14, 46, 14], QUALITY.water],
+      ["puddle", paintPuddle, [-46, -32, 46, 32], QUALITY.water],
       ["drop", paintDrop, [-5, -3, 5, 12], QUALITY.small],
       ["spark", paintSpark, [-20, -20, 20, 20], QUALITY.small],
     ] as const

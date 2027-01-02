@@ -1,3 +1,4 @@
+import { edgeOn, leanOf, roundShape } from "../../props/edge-on";
 import {
   dot,
   flat,
@@ -58,7 +59,7 @@ export const sailorCap = (k: Kit, dir: RedesignView) => {
     edge.map(([x, y]): Pt => [x, y - 4.4]),
     false,
   );
-  const [px, py] = edge[dir === "left" ? 2 : (edge.length - 1) / 2],
+  const [px, py] = edge[(edge.length - 1) / 2],
     hung = HUNG[dir];
   return (
     (hung ? group(ribbons(k), hung) : "") +
@@ -80,10 +81,18 @@ export const sailorCap = (k: Kit, dir: RedesignView) => {
       ) +
       (dir === "up"
         ? ""
-        : group(
-            moonPin,
-            `translate(${f(px, py - 9)}) scale(${dir === "left" ? 0.86 : 1} 1)`,
-          ))
+        : dir === "left"
+          ? edgeOn(
+              { at: [l[0] - 0.6, l[1] + 3.4], turn: leanOf(l, edge[0]) },
+              {
+                shape: roundShape(8.2),
+                wall: NAVY.deep,
+                face: moonPin,
+                deep: 2.2,
+                wide: 0.5,
+              },
+            )
+          : group(moonPin, `translate(${f(px, py - 9)}) scale(1 1)`))
     }</g>`
   );
 };

@@ -38,7 +38,7 @@ const RIBBON: Record<RedesignView, readonly Pt[]> = {
 };
 const FLOWER: Partial<Record<RedesignView, readonly [Pt, number]>> = {
   down: [[100, 65], 1],
-  left: [[70, 67.6], 0.76],
+  left: [[66.6, 67.6], 0.5],
 };
 const flower = ([x, y]: Readonly<Pt>, wide: number) =>
   [

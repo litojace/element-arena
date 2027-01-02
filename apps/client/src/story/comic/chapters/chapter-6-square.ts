@@ -29,17 +29,18 @@ export const CHAPTER_6_SQUARE: Comic = {
             {
               // The last ember, let go of on the doorstep.
               picture: "festival-ember",
-              spot: { x: 17, bottom: 22, height: 9 },
+              spot: { x: 18.5, bottom: 22, height: 9 },
               until: 900,
               over: 700,
             },
           ],
           actors: [
             {
+              // Beside the door, so the hearth is seen catching.
               who: "ladle",
               pose: "idle",
               facing: "left",
-              spot: { x: 30, bottom: 20, height: 21 },
+              spot: { x: 35, bottom: 20, height: 21 },
             },
             {
               who: "bellows",
@@ -52,16 +53,18 @@ export const CHAPTER_6_SQUARE: Comic = {
             {
               who: "cindrake",
               pose: "idle",
-              facing: "right",
+              // At the fire as it catches, then round to Pyranda to say so.
+              facing: "left",
+              turns: [{ at: 950, facing: "right" }],
               mood: "happy",
-              spot: { x: 45, bottom: 13, height: 40 },
+              spot: { x: 50, bottom: 13, height: 40 },
             },
             {
               who: "pyranda",
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 62, bottom: 13, height: 40 },
+              spot: { x: 65, bottom: 13, height: 40 },
             },
             {
               who: "you",

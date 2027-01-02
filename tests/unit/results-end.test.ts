@@ -10,6 +10,7 @@ import { raidEnd } from "../../apps/client/src/results/end/raid-end";
 import { spireEnd } from "../../apps/client/src/results/end/spire-end";
 import { wordsMarkup } from "../../apps/client/src/results/screen/words-markup";
 import { storyEnd } from "../../apps/client/src/results/end/story-end";
+import { trainingEnd } from "../../apps/client/src/results/end/training-end";
 import { watchEnd } from "../../apps/client/src/results/end/watch-end";
 import { goneAtTheEnd } from "../../apps/client/src/results/end/left-early";
 import { foremost } from "../../apps/client/src/results/end/status";
@@ -171,7 +172,7 @@ describe("a match", () => {
     expect(v.details.lines).toContain("XP: Match 75 · Missions 50 · Spark 125");
     // The medal has room for one gain: Details names them all.
     expect(v.details.lines[0]).toMatch(
-      /^Level 3! · \[coins\]\+60 coins\[\/coins\] · .*Boss Raids, Daily Missions$/,
+      /^Level 3! · \[coins\]\+60 coins\[\/coins\] · Unlocked: Daily Missions, The Spire$/,
     );
     expect(v.details.buttons.map((b) => b.id)).toEqual([
       "add-friend-p2",
@@ -212,6 +213,21 @@ describe("a match", () => {
     // A bot room has nobody to wait for, and no lobby.
     expect(pvp(s).ready).toBeUndefined();
     expect(pvp(s).leave?.label).toBe("Lobby");
+  });
+  it("a new player's short match says how long the next one is", () => {
+    const after = (introRounds: number | undefined, scores: [number, number]) =>
+      pvp({
+        ...finishedMatch("duel", scores),
+        vsBot: "easy",
+        introRounds,
+      } as Snapshot).note?.text;
+    expect(after(1, [0, 1])).toBe(
+      "The next match is one round too. You've got this!",
+    );
+    expect(after(1, [1, 0])).toBe("Next match: win 2 rounds to take it.");
+    expect(after(2, [1, 2])).toBe("Next match: win 2 rounds to take it.");
+    expect(after(2, [2, 0])).toBe("Next match: win 3 rounds to take it.");
+    expect(after(undefined, [3, 0])).toBeUndefined();
   });
   it("names the room when you are not in it", () => {
     expect(() =>
@@ -370,7 +386,7 @@ describe("a win with friends (docs/party-wins.md)", () => {
       note = () => spireEnd({ state: s, myId: "me" }).note?.text;
     s.raid!.spire!.ceiling = 4;
     expect(note()).toBe(
-      "Floor 5 opens once every climber has cleared Cragmuff.",
+      "Floor 5 opens once every climber has beaten Cragmuff.",
     );
     s.raid!.spire!.ceiling = 10;
     expect(note()).not.toContain("Cragmuff");
@@ -560,6 +576,43 @@ describe("a story stage", () => {
 
 // Every title a climb or a story stage gives, by the name the Wardrobe has
 // for it: a zone's medal once read "Earthshaker of the Spire" in Vietnamese.
+describe("the training match", () => {
+  const training = (lesson: object) =>
+    trainingEnd(
+      {
+        ...finishedMatch("duel", [1, 0]),
+        training: {
+          step: 7,
+          waiting: false,
+          held: false,
+          replay: false,
+          ...lesson,
+        },
+      } as Snapshot,
+      "me",
+    );
+  it("pays once the account has it, then leads to choosing a fighter", () => {
+    expect(training({})).toMatchObject({
+      mood: "win",
+      rewards: [],
+      status: { tone: "busy" },
+      main: { id: "training-pick" },
+      second: { id: "training-again" },
+    });
+    const paid = training({ coins: 100 });
+    expect(paid.status).toBeUndefined();
+    expect(paid.rewards).toHaveLength(1);
+  });
+  it("a replay pays nothing, and leads back to the Lobby", () => {
+    const again = training({ replay: true });
+    expect(again).toMatchObject({
+      rewards: [],
+      main: { id: "training-leave" },
+    });
+    expect(again.status).toBeUndefined();
+  });
+});
+
 describe("a title won", () => {
   const spire = SPIRE_REWARDS.filter((r) => r.kind === "title"),
     stages = STORY_CHAPTERS.flatMap((c) => c.stages).filter(

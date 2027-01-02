@@ -157,6 +157,8 @@ export const players = {
     "Your login, records, titles, coins, skins and friends are removed for good. Matches and raids you played stay for the other players, under “Deleted player”. This can't be undone.",
   "players.delete.purchases":
     "Your Founder pack goes too: no store can restore it to another account.",
+  "players.delete.boughtCoins":
+    "Coins you bought are deleted with your account and can't be restored or moved to another one. Deleting your account doesn't refund a purchase: refunds go through Apple.",
   "players.delete.type": "Type {word} to confirm",
   "players.delete.forever": "Delete forever",
   "players.delete.typeToDelete": "Type {word} to delete your account.",

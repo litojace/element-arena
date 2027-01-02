@@ -92,8 +92,9 @@ battle canvas, which no look touches) and the frame-rate profiles
   (`import css from "./theme.css?inline"`). More files: `@import` them from
   `theme.css`.
 - Every selector sits under `:root[data-ui="poster"]`; no `backdrop-filter`
-  but `none` and no animation that runs for ever (`tests/unit/ui-theme.test.ts`
-  checks all three).
+  (`tests/unit/no-glass.test.ts`, for every sheet of the client: only a raid's
+  prism glare blurs) and no animation that runs for ever
+  (`tests/unit/ui-theme.test.ts`).
   - **The front door's airship, by the owner's ask (29 Dec 2026):** the
     clouds and the ship behind the title and the forms loop in one rule
     (`welcome-deck.css`, [welcome-deck.md](welcome-deck.md)). It took the
@@ -281,6 +282,12 @@ game was yellow):
     on her pale marble). The
     title's server line and hint are cream words with it, no chip. On a dark scene the cream recipe holds: the Shop stage's Hold
     to compare is a bare icon and word.
+  - **The preview stage's buttons are one row at every size** (owner, 1 Jan
+    2027: "trên ipad/desktop thì thiết kế dàn nút giống trên phone luôn cho
+    đồng bộ"): Your look at the top left, Entrance and Victory at the top
+    right, bare icons (`themes/poster/stage-buttons.css`; larger on a tablet
+    and a desktop). Each one's word is its name for a screen reader and shows
+    under it for a mouse or a keyboard.
   - **One recipe** (`tokens.css`): `--bare-ink` (cream), `--bare-hot`
     (gold), `--bare-icon-edge` (the outline, a `filter` for an icon),
     `--bare-word-edge` (the same as a `text-shadow` for words) and

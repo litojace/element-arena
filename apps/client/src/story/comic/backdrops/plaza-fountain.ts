@@ -1,15 +1,14 @@
 /**
  * The Plaza by its wishing fountain, for the chapters that end at home (4,
- * 5, 7 and the finale): the painting (scenery/paint/plaza.ts) and the
+ * 5, 7 and the finale): the picture (modeled, scripts/comic-blender/plaza_square) and the
  * fountain's water as props, so a panel says which jets play, how high, and
  * when they falter.
  */
 import type { PictureProp } from "../comic-types";
 import { FRAME } from "../scenery/vale-frame";
 import type { Backdrop, Floor, FloorThing } from "./backdrop";
-import { LOW_LEFT } from "./ground-lights";
 
-/** The square (scenery/paint/plaza-view.ts): the houses stand at its end. */
+/** The square: the houses stand at its end. */
 const square = (...things: FloorThing[]): Floor => ({
   eye: 44,
   wall: 28,
@@ -41,7 +40,6 @@ export const PLAZA_BACKDROPS = {
     ground: "painted",
     floor: square(),
     light: "dusk",
-    shadows: LOW_LEFT,
   },
   /** Where the newcomer comes in; and the same, fading to a cream page. */
   "plaza-gate": {
@@ -49,7 +47,6 @@ export const PLAZA_BACKDROPS = {
     ground: "painted",
     floor: GATE_FLOOR,
     light: "dusk",
-    shadows: LOW_LEFT,
   },
   "plaza-gate-to-cream": {
     layers: {
@@ -58,7 +55,6 @@ export const PLAZA_BACKDROPS = {
     },
     ground: "painted",
     floor: GATE_FLOOR,
-    shadows: LOW_LEFT,
   },
   /** The evening after the finale: a pond by the houses, and a slide of ice
    *  from the roofs into it. */
@@ -67,10 +63,9 @@ export const PLAZA_BACKDROPS = {
       far: [{ picture: "fountain-sky" }],
       mid: [
         { picture: "fountain-square" },
-        { picture: "plaza-pond", box: { x: 2640, y: 640, w: 520, h: 150 } },
         {
           picture: "plaza-ice-slide",
-          box: { x: 2530, y: 318, w: 490, h: 478 },
+          box: { x: 2560, y: 260, w: 660, h: 550 },
         },
       ],
     },
@@ -82,7 +77,6 @@ export const PLAZA_BACKDROPS = {
       { what: "the pond's end", from: 3040, to: 3140, foot: 15, top: 25.5 },
     ),
     light: "dusk",
-    shadows: LOW_LEFT,
   },
 } satisfies Record<string, Backdrop>;
 
@@ -98,11 +92,14 @@ export type JetColour =
   | "green"
   | "plain";
 
-/** The pool's middle and the box its tiers stand in, in the painting's units. */
-const POOL = { x: 1800, y: 692, rx: 332, ry: 54 } as const;
-const TIERS = { foot: POOL.y + 52, h: 560 } as const;
+/** The water as it is seen over the near rim, and the boxes its tiers and what
+ *  falls over them stand in, in the painting's units (measured on the model:
+ *  plaza_square/fountain.py). */
+const POOL = { x: 1800, y: 706, rx: 332, ry: 50 } as const;
+const TIERS = { foot: 744, h: 560 } as const;
+const FALLS = { foot: 774, h: 590 } as const;
 /** The jet out of the top bowl springs here. */
-const TOP_FOOT = TIERS.foot - 308;
+const TOP_FOOT = TIERS.foot - 313;
 /**
  * Where the ring's jets spring, in degrees round the pool (90 is nearest to
  * us): the first four in full view, the rest behind the bowls.
@@ -156,17 +153,18 @@ export function fountain({ jets, top, high = 1, dipAt }: Water): PictureProp[] {
     };
   });
   ring.sort((a, b) => a.y - b.y);
-  const box = {
-    layer: "mid",
-    spot: {
-      x: across(POOL.x),
-      bottom: share(TIERS.foot),
-      height: (100 * TIERS.h) / FRAME.h,
-    },
-  } as const;
+  const box = ({ foot, h }: { foot: number; h: number }) =>
+    ({
+      layer: "mid",
+      spot: {
+        x: across(POOL.x),
+        bottom: share(foot),
+        height: (100 * h) / FRAME.h,
+      },
+    }) as const;
   return [
     ...ring.filter((j) => !j.near).map((j) => j.prop),
-    { ...box, picture: "fountain-tiers" },
+    { ...box(TIERS), picture: "fountain-tiers" },
     jet(
       top?.colour ?? "plain",
       POOL.x,
@@ -175,7 +173,7 @@ export function fountain({ jets, top, high = 1, dipAt }: Water): PictureProp[] {
       7,
     ),
     {
-      ...box,
+      ...box(FALLS),
       picture: "fountain-falls-a",
       runs: { picture: "fountain-falls-b", beat: 0 },
       ...(dipAt === undefined ? {} : { motion: { kind: "falter", at: dipAt } }),

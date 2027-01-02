@@ -143,6 +143,11 @@ const beam: MoveFx["beam"] = (scene, a, x, y, tx, ty, color, shot, caster) => {
     since = fx.time,
     // Behind both ends' fighters: it never lies over their faces.
     layer = Math.min(y, ty) + FEET - 10,
+    // Its burst is on the side of the block that stops it.
+    past = {
+      x: tx + Math.cos(aim) * a.radius,
+      y: ty + Math.sin(aim) * a.radius,
+    },
     edge = mixColour(color, MIND.violet, 0.55),
     eyes = Math.max(2, Math.min(9, Math.floor(long / (fx.lavish ? 42 : 70))));
   /** Where it ends: in whoever it hit, while it stands. */
@@ -153,7 +158,7 @@ const beam: MoveFx["beam"] = (scene, a, x, y, tx, ty, color, shot, caster) => {
     const t = k * LASTS;
     if (t < 0.2) reach = reachInto(scene, { x, y }, aim, long, since);
     jewel = { ...(landmark(caster, "mystowl", "jewel") ?? jewel) };
-    const g = fx.stand(layer),
+    const g = fx.reaching({ x, y }, past, () => fx.stand(layer)),
       hit = {
         x: x + Math.cos(aim) * reach,
         y: y - LIFT + Math.sin(aim) * reach,

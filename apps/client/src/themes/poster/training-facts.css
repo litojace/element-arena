@@ -1,0 +1,132 @@
+/* The orbs' facts (training/orb-facts.ts): a panel over the dimmed match,
+   one thing at a time. The training's own bar, with Skip, stays over it. */
+:root[data-ui="poster"] .training-facts {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  /* Clear of the bar (training.css) and of a phone's edges. */
+  padding: calc(48px + var(--safe-top, 0px)) calc(16px + var(--safe-right, 0px))
+    calc(10px + var(--safe-bottom, 0px)) calc(16px + var(--safe-left, 0px));
+  background: color-mix(in srgb, var(--ink) 74%, transparent);
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+:root[data-ui="poster"] .training-facts[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .training-facts.is-on {
+  opacity: 1;
+}
+:root[data-ui="poster"] .tf-panel {
+  width: min(620px, 100%);
+}
+/* All pages lie in one place, so the panel and its button stay where they
+   are as the pages turn. */
+:root[data-ui="poster"] .tf-pages {
+  display: grid;
+}
+:root[data-ui="poster"] .tf-page {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px 8px 16px;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.09s ease-in,
+    visibility 0s 0.09s;
+}
+:root[data-ui="poster"] .tf-page.is-on {
+  visibility: visible;
+  opacity: 1;
+  /* (Once the last page has gone: two never show through each other.) */
+  transition:
+    opacity 0.16s ease-out 0.09s,
+    visibility 0s 0.09s;
+}
+:root[data-ui="poster"] .tf-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-ui="poster"] .tf-words {
+  display: grid;
+  gap: 8px;
+}
+:root[data-ui="poster"] .tf-words .ui-kicker {
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"] .tf-words .ui-title {
+  margin: 0;
+  color: var(--paper);
+  font-size: 32px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+:root[data-ui="poster"] .tf-words p {
+  margin: 0;
+  color: var(--paper);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+:root[data-ui="poster"] .tf-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 20px 14px;
+}
+:root[data-ui="poster"] .tf-dots {
+  display: flex;
+  gap: 8px;
+}
+:root[data-ui="poster"] .tf-dots > i {
+  width: 12px;
+  height: 12px;
+  background: color-mix(in srgb, var(--paper) 28%, transparent);
+  transform: skewX(-12deg);
+  transition: background-color 0.18s ease-out;
+}
+:root[data-ui="poster"] .tf-dots > i.is-on {
+  background: var(--paper);
+}
+:root[data-ui="poster"] .tf-foot .ui-btn {
+  min-width: 150px;
+  min-height: 46px;
+  -webkit-tap-highlight-color: transparent;
+}
+:root[data-ui="poster"] .tf-foot .ui-btn kbd {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.85em;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .tf-words .ui-title {
+    font-size: 27px;
+  }
+  :root[data-ui="poster"] .tf-words p {
+    font-size: 17px;
+  }
+}
+@media (min-width: 1000px) and (min-height: 600px) {
+  :root[data-ui="poster"] .tf-panel {
+    width: 760px;
+  }
+  :root[data-ui="poster"] .tf-page {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+}

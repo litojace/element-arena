@@ -1,4 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import {
+  NO_PURCHASES,
+  type AccountPurchases,
+} from "../../packages/shared/src/account-purchases";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openLobby, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
@@ -8,7 +12,7 @@ import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 // and offers the one thing the server still lets them do, deleting the
 // account. The fake server refuses everything else (harness/fake-api.ts,
 // window.__suspended).
-const suspend = (page: Page, owns = false) =>
+const suspend = (page: Page, owns: AccountPurchases = NO_PURCHASES) =>
   page.addInitScript((owns) => {
     (window as any).__suspended = { owns, deletes: [] };
   }, owns);
@@ -64,33 +68,47 @@ test("a suspended player reads why they can't play, and can delete the account",
   await page.keyboard.press("Enter");
   // Deleted: signed out, at the log-in form.
   await expect(page.locator(".auth-panel")).toBeVisible();
-  expect(await deletes(page)).toEqual([{ confirm: true }]);
+  expect(await deletes(page)).toEqual([{ confirm: true, coinsLost: false }]);
   expect(errors).toEqual([]);
 });
 
-test("a purchase is named before it is lost: the server asks again", async ({
-  page,
-}) => {
-  await suspend(page, true);
-  await open(page);
-  await panel(page).getByRole("button", { name: m["players.delete"] }).click();
-  const input = panel(page).locator("[data-profile-delete-form] input");
-  await input.fill("DELETE");
-  await page.keyboard.press("Enter");
-  await expect(panel(page).locator(".pf-delete-purchases")).toHaveText(
-    m["players.delete.purchases"],
-  );
-  await expect(input).toBeFocused();
-  // What was typed was for the first question: typed again for this one.
-  await expect(input).toHaveValue("");
-  await input.fill("DELETE");
-  await page.keyboard.press("Enter");
-  await expect(page.locator(".auth-panel")).toBeVisible();
-  expect(await deletes(page)).toEqual([
-    { confirm: true },
-    { confirm: true, purchasesLost: true },
-  ]);
-});
+for (const { what, owns, lines, told } of [
+  {
+    what: "the Founder pack",
+    owns: { founder: true, coins: false },
+    lines: [m["players.delete.purchases"]],
+    told: { purchasesLost: true, coinsLost: false },
+  },
+  {
+    what: "a coin pack",
+    owns: { founder: false, coins: true },
+    lines: [m["players.delete.boughtCoins"]],
+    told: { coinsLost: true },
+  },
+])
+  test(`${what} is named before it is lost: the server asks again`, async ({
+    page,
+  }) => {
+    await suspend(page, owns);
+    await open(page);
+    await panel(page)
+      .getByRole("button", { name: m["players.delete"] })
+      .click();
+    const input = panel(page).locator("[data-profile-delete-form] input");
+    await input.fill("DELETE");
+    await page.keyboard.press("Enter");
+    await expect(panel(page).locator(".pf-delete-purchases")).toHaveText(lines);
+    await expect(input).toBeFocused();
+    // What was typed was for the first question: typed again for this one.
+    await expect(input).toHaveValue("");
+    await input.fill("DELETE");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".auth-panel")).toBeVisible();
+    expect(await deletes(page)).toEqual([
+      { confirm: true, coinsLost: false },
+      { confirm: true, ...told },
+    ]);
+  });
 
 test("another account: the log-in form comes back", async ({ page }) => {
   await suspend(page);
@@ -157,8 +175,8 @@ for (const lang of LANGS)
           (id) => localStorage.setItem("ea-locale", id),
           lang,
         );
-        // The fullest form: the account owns a purchase.
-        await suspend(page, true);
+        // The fullest form: the account bought the Founder pack and coins.
+        await suspend(page, { founder: true, coins: true });
         await open(page);
         if (size.island) await setInsets(page, ISLAND);
         const check = async (name: string) => {
@@ -175,7 +193,10 @@ for (const lang of LANGS)
         const input = panel(page).locator("[data-profile-delete-form] input");
         await input.fill("DELETE");
         await page.keyboard.press("Enter");
-        await expect(panel(page).locator(".pf-delete-purchases")).toBeVisible();
+        await expect(panel(page).locator(".pf-delete-purchases")).toHaveText([
+          MESSAGES[lang]["players.delete.purchases"],
+          MESSAGES[lang]["players.delete.boughtCoins"],
+        ]);
         await check("purchase");
         // The last button can be reached on the smallest phone.
         const submit = panel(page).locator('button[type="submit"]');

@@ -10,6 +10,9 @@
  * first.
  */
 import type { PictureTiming } from "../timed-picture";
+import type { LoopPlay, LoopSheet } from "./loops";
+import type { Strikes } from "./lightning";
+import type { RainFall, RainLands } from "./rain";
 
 /** How deep each layer is: how much of the camera's pan it follows. */
 export const LAYER_DEPTH = { far: 0.2, mid: 1, near: 1.6 } as const;
@@ -34,9 +37,18 @@ export interface ScenePiece extends PictureTiming {
   across?: number;
   /**
    * Clouds drift, birds glide across, a near tuft sways, crystals' light
-   * rises and falls, firelight dips and burns up again (story-scenery.css).
+   * rises and falls, firelight dips and burns up again, or flickers as the
+   * flames drawn over it do (story-scenery.css).
    */
-  motion?: "drift" | "glide" | "sway" | "breathe" | "burn";
+  motion?: "drift" | "glide" | "sway" | "breathe" | "burn" | "flicker";
+  /** The picture is a tile of rain that falls over the whole layer. */
+  falls?: RainFall;
+  /** The picture holds the splashes rain makes where it lands. */
+  lands?: RainLands;
+  /** The picture holds a loop's drawings: it plays at each of these. */
+  loops?: { of: LoopSheet; plays: readonly LoopPlay[] };
+  /** The picture is a bolt of lightning: dark, but when it strikes. */
+  strikes?: Strikes;
   /** What a dark place's light throws: as strong as it burns (story-lamp.css). */
   lamplit?: true;
   /**
@@ -112,6 +124,17 @@ export interface FloorThing {
   /** How high it reaches, if it is low: whoever's feet are above that is
    *  behind it (a nest, a root lying on the floor). */
   top?: number;
+  /** Where somebody is up `on` it (ComicActor.on, by this name): the top they
+   *  stand on, or each of a stair's treads (tops.ts). */
+  tops?: readonly Surface[];
+}
+
+/** The painted top of a thing, where somebody is on it: the heights of its
+ *  back edge and its front edge. Seen edge on: how far down its face a foot
+ *  may come. */
+export interface Surface {
+  back: number;
+  front: number;
 }
 
 /** A place on the floor: `x` in the frame's units, `up` in percent of the
@@ -119,24 +142,6 @@ export interface FloorThing {
 export interface GroundPoint {
   x: number;
   up: number;
-}
-
-/**
- * How a place's light throws shadows along its floor, read off its painted
- * ones at 3x, on both sides of the picture. Its cast's shadows then fall as
- * they do (figure-shade.ts).
- */
-export interface GroundLight {
-  /**
-   * What the shadows fall away from: the foot of a bright door, a lamp's
-   * foot; for a sun or a window ahead of us, the point under it on the eye
-   * line. Or the side of the picture a light stands off.
-   */
-  from: GroundPoint | "left" | "right";
-  /** How long they are, in the heights of what throws them: over 1 for a low sun. */
-  reach: number;
-  /** How dark, from 0 to 1. */
-  dark: number;
 }
 
 /** Where a ground ends. Whoever stands past an end is on other ground. */
@@ -147,6 +152,20 @@ export interface GroundEnds {
   /** Its front edge, in percent of the panel from its foot. */
   front?: number;
 }
+
+/**
+ * The light behind a place's cast that throws their own shapes along its
+ * ground (cast-shadow.ts), read off its picture: a lantern or the moon `x`
+ * percent across a panel as wide as the page, so they fan out from it, no more
+ * than `farthest` of their heights to the side; or one out of the picture,
+ * which throws them all alike, `lean` to the side (over 0: to the right).
+ */
+export type ThrowingLight = (
+  { x: number; farthest?: number } | { lean: number }
+) & {
+  /** Its ground's front edge, percent of the panel: no shadow goes past. */
+  front?: number;
+};
 
 export interface Backdrop {
   /** Its pictures, by layer (near goes in front of the cast). */
@@ -165,8 +184,12 @@ export interface Backdrop {
    * shadow on it goes past.
    */
   groundEnds?: GroundEnds;
-  /** Its shadows. None: no light has a side, and they lie round the feet. */
-  shadows?: GroundLight;
+  /**
+   * Only in the chapter about shadows (owner, 1 Jan): what throws the shape of
+   * everybody with their feet on this ground. Elsewhere, and where no shape has
+   * room to lie (a jetty, a step), a figure has the one soft shadow.
+   */
+  throws?: ThrowingLight;
   /**
    * A dark place with one light in it, drawn live over everybody (never
    * painted in; panel-lamp.ts): where it stands, in percent of its middle

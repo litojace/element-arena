@@ -16,6 +16,8 @@ type Deps = Pick<
   | "leave"
   | "lobbyPlay"
   | "showFighterPicker"
+  | "finishTraining"
+  | "trainAgain"
   | "accountsUI"
   | "toast"
 >;
@@ -83,6 +85,10 @@ const ACTIONS: Record<string, (value: string) => void> = {
   // Both open the map; a win's waits for its stars to be saved.
   "story-continue": stageLeft,
   "story-leave": stageLeft,
+  // The training match (training/): on to the fighters, or once more.
+  "training-pick": () => void deps.finishTraining(),
+  "training-leave": () => void deps.finishTraining(),
+  "training-again": () => void deps.trainAgain(),
   "watch-stop": () => void stopWatching(),
 };
 const ADD_FRIEND = "add-friend-";

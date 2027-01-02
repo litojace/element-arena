@@ -1,7 +1,8 @@
 /**
- * The Roots' hall itself: the underside of the Coliseum's floor overhead,
- * the round wall of packed earth, the round floor under it, and the Spire's
- * foot, a great stone peg come down through the roof.
+ * The Roots' hall as the painters of its court and its trail still draw it:
+ * the underside of the Coliseum's floor overhead and the round wall of packed
+ * earth, with the stones and amber bedded in it. (The comic's own hall is
+ * modeled: scripts/comic-blender/root_hall.)
  */
 import { FRAME } from "../vale-frame";
 import { HALL, wallFoot, wallTop } from "../roots-frame";
@@ -22,7 +23,7 @@ import {
   type RGB,
 } from "./brush";
 
-const { w: W, h: H } = FRAME;
+const { w: W } = FRAME;
 const { eye } = HALL;
 const MID = W / 2;
 
@@ -99,18 +100,8 @@ export function ceiling(c: Ctx) {
 
 /** Seams of stones and of amber: how high, from where to where, how many. */
 export type Seam = readonly [number, number, number, number, boolean];
-const SEAMS: readonly Seam[] = [
-  [0.7, 0.1, 0.3, 11, false],
-  [0.42, 0.24, 0.5, 13, false],
-  [0.62, 0.45, 0.74, 14, false],
-  [0.28, 0.68, 0.95, 13, false],
-  [0.78, 0.78, 0.97, 9, false],
-  [0.5, 0.27, 0.33, 5, true],
-  [0.36, 0.69, 0.755, 6, true],
-];
-
 /** The round wall: packed earth in beds, stones and amber set in it. */
-export function wall(c: Ctx, seams = SEAMS) {
+export function wall(c: Ctx, seams: readonly Seam[]) {
   const shape = () => {
     c.beginPath();
     c.moveTo(0, wallTop(0));
@@ -200,92 +191,4 @@ export function bedded(
   );
   trace(c, pts);
   ink(c, 1.8, 0.65);
-}
-
-/** How far away a point of the floor is, and where along. */
-const under = (x: number, y: number) => {
-  const z = (H - eye) / Math.max(1, y - eye);
-  return { z, along: (x - MID) * z };
-};
-
-/** The round floor: trodden earth, worn in rings about the light. */
-export function floor(c: Ctx) {
-  const shape = () => {
-    c.beginPath();
-    c.moveTo(0, H);
-    for (let x = 0; x <= W; x += 12) c.lineTo(x, wallFoot(x));
-    c.lineTo(W, H);
-    c.closePath();
-  };
-  shape();
-  const top = HALL.foot.middle - 4;
-  const { light } = HALL;
-  const heart = under(light.x, light.y);
-  grain(c, { x: 0, y: top, w: W, h: H - top }, 2, (x, y) => {
-    const { z, along } = under(x, y);
-    const deep = z * 620;
-    const out = Math.hypot(along, deep - heart.z * 620);
-    const ring =
-      fbm(out / 70, Math.atan2(deep - heart.z * 620, along) * 2.2, 23, 3) - 0.5;
-    const clods = fbm(along / 24, deep / 24, 29, 4) - 0.5;
-    const patch = fbm(along / 260, deep / 220, 31, 3) - 0.5;
-    const trodden = clamp01(1 - out / 900) * 0.3;
-    const k = ring * 0.8 + clods * 0.8 + patch * 0.8 + trodden + 0.05;
-    // The wall's own shade along its foot.
-    const foot = clamp01(1 - (y - wallFoot(x)) / 34) * 0.55;
-    return solid(
-      mix(
-        lit(
-          ROOTS.earth,
-          ROOTS.earthLit,
-          ROOTS.earthDeep,
-          Math.max(-1, Math.min(1, k)),
-          x,
-          y,
-        ),
-        ROOTS.earthDeep,
-        foot,
-      ),
-    );
-  });
-  const r = rng(131);
-  for (let i = 0; i < 130; i++) {
-    const x = r() * W,
-      y = wallFoot(x) + 10 + r() ** 1.4 * (H - wallFoot(x) - 14);
-    crumb(c, x, y, (1.6 + r() * 4.2) / under(x, y).z ** 0.8, i);
-  }
-}
-
-/** A crumb of earth or a pebble lying on the floor. */
-function crumb(c: Ctx, x: number, y: number, s: number, seed: number) {
-  const way = Math.sign(x - HALL.light.x) || 1;
-  c.fillStyle = css(ROOTS.earthDeep, 0.45);
-  c.beginPath();
-  c.ellipse(
-    x + way * s * 0.6,
-    y + s * 0.2,
-    s * 1.3,
-    s * 0.4,
-    0,
-    0,
-    Math.PI * 2,
-  );
-  c.fill();
-  const col = mix(ROOTS.earth, ROOTS.sand, hash01(seed, 9));
-  c.fillStyle = css(lit(col, ROOTS.barkLit, ROOTS.earthDeep, 0.1, x, y));
-  c.beginPath();
-  c.ellipse(x, y - s * 0.3, s, s * 0.65, 0, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = css(lit(col, ROOTS.barkLit, ROOTS.earthDeep, 0.8, x, y), 0.8);
-  c.beginPath();
-  c.ellipse(
-    x - way * s * 0.35,
-    y - s * 0.45,
-    s * 0.45,
-    s * 0.28,
-    0,
-    0,
-    Math.PI * 2,
-  );
-  c.fill();
 }

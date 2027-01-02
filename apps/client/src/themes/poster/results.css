@@ -141,21 +141,6 @@
 :root[data-ui="poster"] :is([data-count="1"], [data-count="2"]):not(.has-boss) {
   --floor: 14%;
 }
-/* Where it stands: one soft shadow, the same light as the court's. */
-:root[data-ui="poster"] .rx-actor::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: calc(var(--ground) * 100%);
-  width: calc(var(--shade-wide) * 100%);
-  height: calc(var(--shade-deep) * 100%);
-  transform: translate(
-    calc(-50% + var(--aside, 0) / var(--shade-wide) * 100%),
-    -50%
-  );
-  border-radius: 50%;
-  background: rgba(8, 6, 12, 0.42);
-}
 :root[data-ui="poster"] .rx-actor > .lobby-fighter-art {
   position: absolute;
   inset: 0;
@@ -422,6 +407,10 @@
 :root[data-ui="poster"]:lang(ko) .rx .rx-head h2 {
   padding-bottom: 0.06em;
 }
+/* Korean letters reach lowest: clear of a story stage's stars too. */
+:root[data-ui="poster"]:lang(ko) .rx .rx-head h2 {
+  padding-bottom: 0.1em;
+}
 :root[data-ui="poster"] :is(.rx-line, .rx-status, .rx-note > p) {
   line-height: 1.4;
   font-size: calc(14 * var(--u));
@@ -431,6 +420,8 @@
 }
 :root[data-ui="poster"] .rx-head .rx-line {
   font-size: calc(15 * var(--u));
+  /* Two even lines: never one word alone on the second. */
+  text-wrap: balance;
 }
 :root[data-ui="poster"] .rx-paid .rx-status {
   font-size: calc(13 * var(--u));

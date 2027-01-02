@@ -1,6 +1,6 @@
 /**
- * The Conductor Ring's own wall over the yards (story/comic/scenery/paint/
- * yard-gate.ts, ring-climb.ts): two plated terraces with the copper barrier
+ * The Conductor Ring's own wall over the yards (the comic's is modeled:
+ * scripts/comic-blender/ring_climb): two plated terraces with the copper barrier
  * and its coils over them, the yard's gate shut in it, and the great stair
  * up it with every flight's lamps alight.
  */

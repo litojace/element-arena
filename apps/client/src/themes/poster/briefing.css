@@ -356,3 +356,120 @@
     opacity: 0;
   }
 }
+
+/* The ready button's four states (briefing-ready.ts, battle/kept-ready.ts).
+   Loading: gold, its percent under the words. Kept: cream, as what is chosen
+   is, with a check. Both show how far the arena is along the bottom edge.
+   Ready: gold. Sent: the kit's grey. */
+:root[data-ui="poster"] #raid-instructions {
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: 0;
+}
+/* Two lines and the bar in the one-line button's height: the words sit
+   higher, clear of the bar. */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .bf
+  #raid-instructions:is(
+    [data-ready-state="loading"],
+    [data-ready-state="kept"]
+  ) {
+  padding-block: 0 calc(5px * var(--bf, 1));
+  font-size: calc(15px * var(--text-scale, 1) * var(--bf, 1));
+  line-height: 1.2;
+}
+/* Room above a capital's two marks (Ẵ). */
+:root[data-ui="poster"]:lang(vi)
+  #arena-overlay#arena-overlay.is-sheet
+  .bf
+  #raid-instructions:is(
+    [data-ready-state="loading"],
+    [data-ready-state="kept"]
+  ) {
+  font-size: calc(13.5px * var(--text-scale, 1) * var(--bf, 1));
+}
+/* The room knows: nothing left to press. */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .bf
+  #raid-instructions[data-ready-state="sent"] {
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .bf
+  #raid-instructions[data-ready-state="sent"]::before {
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] #raid-instructions .ready-note {
+  flex: 0 0 100%;
+  font: 700 calc(11px * var(--text-scale, 1) * var(--bf, 1)) / 1.2
+    var(--font-body);
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+}
+:root[data-ui="poster"] #raid-instructions .ready-note:empty,
+:root[data-ui="poster"] .bf-foot #raid-instructions > [data-icon="check"],
+:root[data-ui="poster"]
+  .bf-foot
+  #raid-instructions:is([data-ready-state="kept"], [data-ready-state="sent"])
+  > [data-icon="battle"] {
+  display: none;
+}
+:root[data-ui="poster"]
+  .bf-foot
+  #raid-instructions[data-ready-state="kept"]
+  > [data-icon="check"] {
+  display: block;
+  order: -1;
+  stroke-width: 3;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .bf
+  #raid-instructions[data-ready-state="kept"]::before {
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--gold);
+}
+:root[data-ui="poster"] #raid-instructions .ready-bar {
+  position: absolute;
+  inset: auto 8px 4px 4px;
+  height: calc(3px * var(--bf, 1));
+  background: var(--ink);
+  opacity: 0;
+  transform: skewX(-8deg) scaleX(var(--loaded, 0));
+  transform-origin: 0 100%;
+  transition: opacity 0.2s;
+}
+:root[data-ui="poster"]
+  #raid-instructions:is([data-ready-state="loading"], [data-ready-state="kept"])
+  .ready-bar {
+  opacity: 1;
+}
+/* The Reveal's button: its bar and its line stand beside it. */
+:root[data-ui="poster"]
+  #arena-overlay
+  #instructions-ready[data-ready-state="kept"] {
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--gold);
+}
+
+:root[data-ui="poster"]
+  #arena-overlay
+  #instructions-ready[data-ready-state="sent"] {
+  background: var(--ink-3);
+  box-shadow: none;
+  color: var(--ui-dim);
+  opacity: 1;
+}
+/* Chosen is the game's cream: the pointer (or the finger that just tapped)
+   still over the button doesn't light it up. */
+:root[data-ui="poster"]
+  :is(
+    #raid-instructions,
+    #instructions-ready
+  )[data-ready-state="kept"]:hover:not(:disabled) {
+  filter: none;
+}

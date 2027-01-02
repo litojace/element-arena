@@ -13,10 +13,17 @@ export function loadBarMarkup(loading: boolean, status = "") {
   return `<div class="rv-load${loading ? " is-loading" : ""}"><span>${status}</span><i role="progressbar" aria-label="${t("match.loading.aria")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${width}"><b style="width:${width.toFixed(1)}%"></b></i></div>`;
 }
 
-/** The loading bars' number and width under `root`, set where they changed. */
-export function fillLoadBar(root: HTMLElement, progress: number) {
+/** What a loading bar says, each with its percent. */
+type BarLine = "match.loading" | "match.brief.kept" | "match.brief.keptOthers";
+
+/** The loading bars' line and width under `root`, set where they changed. */
+export function fillLoadBar(
+  root: HTMLElement,
+  progress: number,
+  line: BarLine = "match.loading",
+) {
   const percent = Math.round(progress * 100);
-  const text = t("match.loading", { percent });
+  const text = t(line, { percent });
   const width = `${(progress * 100).toFixed(1)}%`;
   root.querySelectorAll<HTMLElement>(".rv-load.is-loading").forEach((bar) => {
     const label = bar.querySelector<HTMLElement>(":scope > span");

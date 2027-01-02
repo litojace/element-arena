@@ -4,10 +4,12 @@ rocks and what is left of an arch stand out of the cloud."""
 import courtkit  # noqa: F401
 from light import Light
 
-from . import far, stones, tower
-from .platform import BELOW, lie  # noqa: F401
-from .stairs import light_up  # noqa: F401
-from .stones import cover  # noqa: F401
+from spire import stairs, stones, tower
+from spire.paving import BELOW
+
+from . import far
+from .palette import P
+from .platform import lie  # noqa: F401
 
 LIGHT = Light(sun=2.2, sun_colour="#ffe6bb", sky=0.64, sky_colour="#b4c4ee", front=0.80, front_colour="#ffdcb4")
 
@@ -24,5 +26,13 @@ STEP = 1.0
 
 def stand_round(layout, part):
     if part == "around":
-        tower.stand()
+        tower.stand(P)
         far.stand()
+
+
+def cover(layout):
+    return stones.cover(P, layout)
+
+
+def light_up(piece, layout):
+    stairs.light_up(P, piece)

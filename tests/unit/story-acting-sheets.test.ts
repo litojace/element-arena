@@ -114,7 +114,8 @@ describe("the sheets of acting", () => {
           ...legs
             .filter(({ gait }) => gait)
             .map(({ at, ms, gait }) => ({ why: gait!, at, end: at + ms })),
-          ...(walkIn
+          // (Who is pulled in is on no feet: its arms are its own.)
+          ...(walkIn && walkIn.how !== "pulled"
             ? [{ why: "walks in", at: walkIn.at ?? 0, end: walkIn.ms }]
             : []),
           ...(reach

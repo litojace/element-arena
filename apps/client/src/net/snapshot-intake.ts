@@ -319,6 +319,7 @@ export function followRoomSnapshots(
       state.phase === "finished" &&
       state.matchId &&
       !state.practice &&
+      !state.training &&
       !state.arcade
     )
       void reportMatch(state.matchId);

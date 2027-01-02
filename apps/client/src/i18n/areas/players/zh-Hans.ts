@@ -147,6 +147,8 @@ const lines: Lines<typeof players> = {
     "你的登录、战绩、称号、金币、皮肤和好友都会被永久删除。你打过的对战和团本会以“已注销玩家”留给其他玩家。删除后无法恢复。",
   "players.delete.purchases":
     "你的创始礼包也会一并删除：商店无法将其恢复到其他账号。",
+  "players.delete.boughtCoins":
+    "你购买的金币会随账号一起删除，无法恢复，也无法转移到其他账号。删除账号不会退还购买款项：退款请向 Apple 申请。",
   "players.delete.type": "输入 {word} 确认",
   "players.delete.forever": "永久删除",
   "players.delete.typeToDelete": "输入 {word} 才能注销账号。",

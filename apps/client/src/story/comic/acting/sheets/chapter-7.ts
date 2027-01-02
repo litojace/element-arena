@@ -6,7 +6,8 @@
  */
 import type { ActingSheet } from "./sheet";
 
-const UPSIDE_DOWN = { still: "It hangs head down from Coilemur's tail." };
+/** On its head, by Coilemur's tail, which has it by its own. */
+const UPSIDE_DOWN = [["open", "upended"]] as const;
 
 export const CHAPTER_7_ACTING: Readonly<Record<string, ActingSheet>> = {
   "ch7.opening": {
@@ -51,9 +52,17 @@ export const CHAPTER_7_ACTING: Readonly<Record<string, ActingSheet>> = {
   },
   "ch7.roof": {
     "good-tussle": {
-      voltkit: { still: "It lies where the tail pulled it." },
+      voltkit: [
+        [330, "start"],
+        [850, "dragged"],
+        [2030, "bumped"],
+        ["b0", "stuck"],
+      ],
       you: [["b0+500", "proud"]],
-      coilemur: [["b0+400", "laugh", { mood: "gentle" }]],
+      coilemur: [
+        [2130, "bumped", { gaze: "right" }],
+        ["b0+400", "laugh", { mood: "gentle" }],
+      ],
     },
     attached: {
       coilemur: [["b0", "shrug", { mood: "worried" }]],

@@ -142,23 +142,6 @@ export function noiseLayer(
   cv.width = cv.height = 0;
 }
 
-/** Fill the whole world rectangle with a noise ramp. */
-export function worldNoise(
-  c: Ctx,
-  stops: RGB[],
-  scale: number,
-  seed: number,
-  cell = 8,
-  contrast = 1.25,
-) {
-  const { x, y, width, height } = WORLD;
-  noiseLayer(c, x, y, width, height, cell, scale, seed, (n, wx, wy) => {
-    const fine = valueNoise(wx / 37, wy / 37, seed + 3) - 0.5;
-    const col = ramp(stops, (n - 0.5) * contrast + 0.5 + fine * 0.18);
-    return [col[0], col[1], col[2], 255];
-  });
-}
-
 // ───────────────────────────── shapes ─────────────────────────────
 
 /** The court's outline grown by `d` on every side, corners rounding as it grows. */
@@ -543,32 +526,6 @@ export function tiers(
 }
 
 // ───────────────────────────── light ─────────────────────────────
-
-/** The wall's shadow on the court: strongest at the top and left (light from the top left). */
-export function courtEdgeShadow(
-  c: Ctx,
-  strength = 1,
-  tint: RGB = [30, 18, 10],
-) {
-  c.save();
-  c.beginPath();
-  c.rect(0, 0, W, H);
-  c.clip();
-  const top = c.createLinearGradient(0, 0, 0, 80);
-  top.addColorStop(0, css(tint, 0.5 * strength));
-  top.addColorStop(1, css(tint, 0));
-  c.fillStyle = top;
-  c.fillRect(0, 0, W, 80);
-  const left = c.createLinearGradient(0, 0, 60, 0);
-  left.addColorStop(0, css(tint, 0.42 * strength));
-  left.addColorStop(1, css(tint, 0));
-  c.fillStyle = left;
-  c.fillRect(0, 0, 60, H);
-  c.strokeStyle = css(tint, 0.35 * strength);
-  c.lineWidth = 12;
-  c.strokeRect(0, 0, W, H);
-  c.restore();
-}
 
 /** Additive glows (torches, lanterns, crystals, coils). */
 export function glows(

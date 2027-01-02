@@ -1,3 +1,4 @@
+import { lensesAside, type LensAside } from "../../props/lenses-aside";
 import {
   flat,
   group,
@@ -12,9 +13,11 @@ import type { Kit } from "../../types";
 import { INK, LEATHER, STEEL } from "./cloth";
 
 /** Racing goggles pushed up on the brow, their strap round the head. */
+const LENS =
+  "M-10 -5.4Q-9 -9.4 0 -9.4Q9 -9.4 10 -5.4Q11 3 6.6 6.8Q0 9.4 -6.6 6.8Q-11 3 -10 -5.4Z";
 const lens = (k: Kit) =>
   k.form(
-    "M-10 -5.4Q-9 -9.4 0 -9.4Q9 -9.4 10 -5.4Q11 3 6.6 6.8Q0 9.4 -6.6 6.8Q-11 3 -10 -5.4Z",
+    LENS,
     k.linear(
       "rim",
       [-9, -9, 9, 8],
@@ -63,10 +66,21 @@ export const strap = (dir: RedesignView) => {
     line(`M${x} ${y - 3}V${y + 3}`, INK, 1.8)
   );
 };
+/** From the side they lean back with the brow. */
+const ASIDE = {
+  far: { at: [65.4, 68.4], turn: 30, wide: 0.34 },
+  near: { at: [73.4, 67.4], turn: 24, wide: 0.6 },
+} satisfies Record<string, LensAside>;
 /** Before the flame, which rises behind them. */
 export const lenses = (k: Kit, dir: RedesignView) => {
   if (dir === "up") return "";
-  if (dir === "left") return group(lens(k), "translate(80 67) scale(.84 .84)");
+  if (dir === "left")
+    return lensesAside(ASIDE, {
+      shape: LENS,
+      wall: "#7f8399",
+      face: lens(k),
+      deep: 2.6,
+    });
   const bridge = "M96 65.4Q100 63 104 65.4";
   return (
     line(bridge, INK, 5) +

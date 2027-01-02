@@ -17,9 +17,9 @@ def tile_shape(wide, long):
     return end + [(half, long / 2), (-half, long / 2)]
 
 
-def tiled_roof(s, size, make, older):
+def tiled_roof(s, size, make, older, gone=GONE):
     """Over a house of this `Size`, its ridge along x. `older`: the paint of
-    the darker tiles."""
+    the darker tiles; `gone`: how many are missing."""
     z0, half = size.wall, size.deep / 2
     reach, slope = size.wide / 2 + size.eaves, math.hypot(half, size.roof)
     ny, nz, steep = size.roof / slope, half / slope, math.atan2(half, size.roof)
@@ -49,7 +49,7 @@ def tiled_roof(s, size, make, older):
                 x = -reach + (i + (0 if j % 2 else 0.5)) * wide
                 x = max(-reach + wide * 0.35, min(reach - wide * 0.35, x))
                 up, askew, luck = 0.026 + s.rnd.uniform(0, 0.006), s.rnd.uniform(-0.035, 0.035), s.rnd.random()
-                if luck < GONE and 0 < j < rows - 1:
+                if luck < gone and 0 < j < rows - 1:
                     continue
                 s.use(older if luck > 1 - OLDER else make.roof)
                 s.move((x, *on(side, v, up)), (-steep - 0.13, askew, 0 if side < 0 else math.pi))

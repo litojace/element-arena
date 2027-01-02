@@ -17,7 +17,13 @@ import { drawnMemory } from "./drawn-memory";
 import { floorEdge, warnedAt } from "./floor-edge";
 import { inkPool, inkSpan, type InkSpill } from "./ink-pool";
 import { clearOfFighters } from "./fighter-spots";
-import { ARM, betweenPoses, krakenArm, type ArmPose } from "./kraken-arm";
+import {
+  ARM,
+  armHigh,
+  betweenPoses,
+  krakenArm,
+  type ArmPose,
+} from "./kraken-arm";
 import { coils } from "./kraken-coils";
 import { comesIn, givesWay } from "./still-fade";
 
@@ -196,7 +202,7 @@ function armTip(
   alpha: number,
 ) {
   surface(fx, r.x, r.y, FEELS_IN * up * hole, 0.9 * alpha);
-  krakenArm(fx.stand(r.y), feeling(r, up, time), color, alpha, fx.lavish);
+  standingArm(fx, r.y, feeling(r, up, time), color, alpha);
 }
 
 function windup(
@@ -358,13 +364,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
       const hole = fx.reduced ? 1 : shoots(t),
         wide = FEELS_IN + (pose.wide * 0.9 - FEELS_IN) * hole;
       surface(fx, r.x, r.y, wide * open, stay * come);
-      krakenArm(
-        fx.stand(r.y),
-        pose,
-        color,
-        fx.reduced ? stay * come : 1,
-        fx.lavish,
-      );
+      standingArm(fx, r.y, pose, color, fx.reduced ? stay * come : 1);
     }
   });
 };
@@ -461,7 +461,7 @@ function holding(
       sunk: 110 * (1 - grip),
     };
   surface(fx, arm.x, arm.y, ROOTED * grip, shown);
-  krakenArm(armStand(fx, arm), arm, h.color, shown, fx.lavish);
+  standingArm(fx, rootedAt(arm), arm, h.color, shown);
   wound(fx, to, grip, shown);
   return arm;
 }
@@ -496,14 +496,25 @@ const holds = drawnMemory(
       surface(fx, at.x, at.y + 14, 22 * (1 - over), 1);
       surface(fx, pose.x, pose.y, ROOTED * (1 - under), 1);
       pose.sunk += 150 * under;
-      krakenArm(armStand(fx, pose), pose, h.color, 1, fx.lavish);
+      standingArm(fx, rootedAt(pose), pose, h.color, 1);
       // Open at once: whoever it held is already on their way.
       wound(fx, at, 1 - ease(Math.min(1, t / UNWINDS)));
     });
   },
 );
 /** It stands behind whoever it holds. */
-const armStand = (fx: Fx, arm: ArmPose) => fx.stand(arm.y - 18);
+const rootedAt = (arm: ArmPose) => arm.y - 18;
+/** An arm up out of the floor, among the fighters at ground `y`. */
+function standingArm(
+  fx: Fx,
+  y: number,
+  pose: ArmPose,
+  color: number,
+  shown: number,
+) {
+  fx.hidesShots({ x: pose.x, y, half: pose.wide, high: armHigh(pose) });
+  krakenArm(fx.stand(y), pose, color, shown, fx.lavish);
+}
 /** Its coils round somebody at `at`, behind them and before them. */
 function wound(fx: Fx, at: { x: number; y: number }, grip: number, shown = 1) {
   coils(fx.stand(at.y - 18), at, "behind", grip, shown);

@@ -110,8 +110,259 @@
       "canyon-deep"
     ]
   },
+  "coil_basket": {
+    "inputs": "d4933604942fea48d47eb879e21f7ddae8954a586defb2c7b82923abd1268015",
+    "scripts": [
+      "scripts/comic-blender/coil_basket/__init__.py",
+      "scripts/comic-blender/coil_basket/air.py",
+      "scripts/comic-blender/coil_basket/basket.py",
+      "scripts/comic-blender/coil_basket/pictures.py",
+      "scripts/comic-blender/coil_basket/views.py"
+    ],
+    "pictures": [
+      "coilworks-basket"
+    ]
+  },
+  "coil_magnets": {
+    "inputs": "df9da33ac004e0bc70d7647d4b7b14c622c3decb685934e75ecd1e6ca01d40db",
+    "scripts": [
+      "scripts/comic-blender/coil_magnets/__init__.py",
+      "scripts/comic-blender/coil_magnets/air.py",
+      "scripts/comic-blender/coil_magnets/bucket.py",
+      "scripts/comic-blender/coil_magnets/evening.py",
+      "scripts/comic-blender/coil_magnets/night.py",
+      "scripts/comic-blender/coil_magnets/pictures.py",
+      "scripts/comic-blender/coil_magnets/views.py",
+      "scripts/comic-blender/coil_magnets/yard.py",
+      "scripts/comic-blender/coil_sky/roofs.py"
+    ],
+    "pictures": [
+      "magnet-bucket",
+      "magnet-yard",
+      "magnet-yard-evening"
+    ]
+  },
+  "coil_neon": {
+    "inputs": "a17158619cabc6d7a843a166ccc43c1d863a82223ba4173a1ddcbdf06120eb87",
+    "scripts": [
+      "scripts/comic-blender/coil_neon/__init__.py",
+      "scripts/comic-blender/coil_neon/air.py",
+      "scripts/comic-blender/coil_neon/court.py",
+      "scripts/comic-blender/coil_neon/pictures.py",
+      "scripts/comic-blender/coil_neon/roof.py",
+      "scripts/comic-blender/coil_neon/signs.py",
+      "scripts/comic-blender/coil_neon/things.py",
+      "scripts/comic-blender/coil_neon/towers.py",
+      "scripts/comic-blender/coil_neon/views.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py"
+    ],
+    "pictures": [
+      "neon-roof",
+      "neon-roof-soft"
+    ]
+  },
+  "coil_rail": {
+    "inputs": "f535fddadf135ecda5dccdd2ce89b5291ca59756b4d53a4b30d634e8c8d5991a",
+    "scripts": [
+      "scripts/comic-blender/coil_rail/__init__.py",
+      "scripts/comic-blender/coil_rail/air.py",
+      "scripts/comic-blender/coil_rail/ballast.py",
+      "scripts/comic-blender/coil_rail/line.py",
+      "scripts/comic-blender/coil_rail/pictures.py",
+      "scripts/comic-blender/coil_rail/rail.py",
+      "scripts/comic-blender/coil_rail/views.py"
+    ],
+    "pictures": [
+      "rail-close"
+    ]
+  },
+  "coil_roof": {
+    "inputs": "90e679fd9b14e86fdbdbdb5e5e8e82b4fdd489252507f3a97dfbf580574229b5",
+    "scripts": [
+      "scripts/comic-blender/coil_roof/__init__.py",
+      "scripts/comic-blender/coil_roof/air.py",
+      "scripts/comic-blender/coil_roof/pictures.py",
+      "scripts/comic-blender/coil_roof/roof.py",
+      "scripts/comic-blender/coil_roof/views.py"
+    ],
+    "pictures": [
+      "tram-roof"
+    ]
+  },
+  "coil_rooftops": {
+    "inputs": "627265918a560b509da8fef81d80e68c81c76885e2896e84a57bd0de1f1729f0",
+    "scripts": [
+      "scripts/comic-blender/coil_rooftops/__init__.py",
+      "scripts/comic-blender/coil_rooftops/air.py",
+      "scripts/comic-blender/coil_rooftops/pictures.py",
+      "scripts/comic-blender/coil_rooftops/rooftops.py",
+      "scripts/comic-blender/coil_rooftops/views.py"
+    ],
+    "pictures": [
+      "coilworks-rooftops"
+    ]
+  },
+  "coil_sky": {
+    "inputs": "c4a95bdde77e5e4b3ceed194efe7e0f2d7bdbbb3b99abe423afd2227ad90551e",
+    "scripts": [
+      "scripts/comic-blender/coil_sky/__init__.py",
+      "scripts/comic-blender/coil_sky/air.py",
+      "scripts/comic-blender/coil_sky/bolts.py",
+      "scripts/comic-blender/coil_sky/bolts_near.py",
+      "scripts/comic-blender/coil_sky/ceiling.py",
+      "scripts/comic-blender/coil_sky/clear.py",
+      "scripts/comic-blender/coil_sky/evening.py",
+      "scripts/comic-blender/coil_sky/land.py",
+      "scripts/comic-blender/coil_sky/last_clouds.py",
+      "scripts/comic-blender/coil_sky/pictures.py",
+      "scripts/comic-blender/coil_sky/roofs.py",
+      "scripts/comic-blender/coil_sky/storm.py",
+      "scripts/comic-blender/coil_sky/town.py",
+      "scripts/comic-blender/coil_sky/town_out.py",
+      "scripts/comic-blender/coil_sky/views.py"
+    ],
+    "pictures": [
+      "coilworks-evening",
+      "coilworks-far",
+      "coilworks-far-clear",
+      "coilworks-far-clear-soft",
+      "coilworks-far-soft",
+      "coilworks-fork-east",
+      "coilworks-fork-east-soft",
+      "coilworks-fork-west",
+      "coilworks-fork-west-soft",
+      "coilworks-sky",
+      "coilworks-sky-fork-east",
+      "coilworks-sky-fork-east-soft",
+      "coilworks-sky-fork-west",
+      "coilworks-sky-fork-west-soft",
+      "coilworks-sky-out",
+      "coilworks-sky-out-soft",
+      "coilworks-sky-soft"
+    ]
+  },
+  "coil_stop": {
+    "inputs": "39aec4f019377bf98925440e016129e734fed5b0f31ca796581dc4adcd2cd8e7",
+    "scripts": [
+      "scripts/comic-blender/coil_stop/__init__.py",
+      "scripts/comic-blender/coil_stop/air.py",
+      "scripts/comic-blender/coil_stop/pictures.py",
+      "scripts/comic-blender/coil_stop/platform.py",
+      "scripts/comic-blender/coil_stop/rail.py",
+      "scripts/comic-blender/coil_stop/shelter.py",
+      "scripts/comic-blender/coil_stop/stop.py",
+      "scripts/comic-blender/coil_stop/tram.py",
+      "scripts/comic-blender/coil_stop/views.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py"
+    ],
+    "pictures": [
+      "coilworks-platform",
+      "coilworks-rail",
+      "coilworks-stop",
+      "coilworks-tram"
+    ]
+  },
+  "coil_street": {
+    "inputs": "fc48d1d83285da14c26c3f59dfd930025bc2b2b169d222c1bf8a8cd0757d6935",
+    "scripts": [
+      "scripts/comic-blender/coil_street/__init__.py",
+      "scripts/comic-blender/coil_street/air.py",
+      "scripts/comic-blender/coil_street/laundry.py",
+      "scripts/comic-blender/coil_street/out.py",
+      "scripts/comic-blender/coil_street/pictures.py",
+      "scripts/comic-blender/coil_street/street.py",
+      "scripts/comic-blender/coil_street/views.py",
+      "scripts/comic-blender/coil_street/washing.py",
+      "scripts/comic-blender/coil_street/west.py",
+      "scripts/comic-blender/coil_street/whole.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py"
+    ],
+    "pictures": [
+      "coilworks-street",
+      "coilworks-street-out-close",
+      "coilworks-street-soft",
+      "coilworks-street-whole"
+    ]
+  },
+  "coil_switch": {
+    "inputs": "0c87852cd682415b2e4984afc9414b7c4dcd2e62440c5db66808d010fe98ddf2",
+    "scripts": [
+      "scripts/comic-blender/coil_sky/roofs.py",
+      "scripts/comic-blender/coil_switch/__init__.py",
+      "scripts/comic-blender/coil_switch/air.py",
+      "scripts/comic-blender/coil_switch/pictures.py",
+      "scripts/comic-blender/coil_switch/tank.py",
+      "scripts/comic-blender/coil_switch/views.py",
+      "scripts/comic-blender/coil_switch/wagon.py",
+      "scripts/comic-blender/coil_switch/yard.py",
+      "scripts/comic-blender/coil_works/machines.py",
+      "scripts/comic-blender/coil_works/views.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py"
+    ],
+    "pictures": [
+      "switchyard",
+      "switchyard-soft"
+    ]
+  },
+  "coil_wide": {
+    "inputs": "715dc850d51dc5353543d9e4522fca4bfb6a98196da6a95f74c2517321225ccf",
+    "scripts": [
+      "scripts/comic-blender/coil_wide/__init__.py",
+      "scripts/comic-blender/coil_wide/air.py",
+      "scripts/comic-blender/coil_wide/east.py",
+      "scripts/comic-blender/coil_wide/out.py",
+      "scripts/comic-blender/coil_wide/pictures.py",
+      "scripts/comic-blender/coil_wide/town.py",
+      "scripts/comic-blender/coil_wide/views.py",
+      "scripts/comic-blender/coil_wide/west.py",
+      "scripts/comic-blender/coil_wide/whole.py",
+      "scripts/comic-blender/coil_wide/wire.py",
+      "scripts/comic-blender/coil_wide/yard.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py"
+    ],
+    "pictures": [
+      "coilworks-east",
+      "coilworks-out",
+      "coilworks-west",
+      "coilworks-whole",
+      "coilworks-wire"
+    ]
+  },
+  "coil_works": {
+    "inputs": "c35be627f8d2bb1bc7449129abad5282954192f65fc7d475747050a5daeb7bbf",
+    "scripts": [
+      "scripts/comic-blender/coil_works/__init__.py",
+      "scripts/comic-blender/coil_works/air.py",
+      "scripts/comic-blender/coil_works/big_screen.py",
+      "scripts/comic-blender/coil_works/chairs.py",
+      "scripts/comic-blender/coil_works/dots.py",
+      "scripts/comic-blender/coil_works/floor.py",
+      "scripts/comic-blender/coil_works/front.py",
+      "scripts/comic-blender/coil_works/hush.py",
+      "scripts/comic-blender/coil_works/machines.py",
+      "scripts/comic-blender/coil_works/pictures.py",
+      "scripts/comic-blender/coil_works/rig.py",
+      "scripts/comic-blender/coil_works/screen.py",
+      "scripts/comic-blender/coil_works/shed.py",
+      "scripts/comic-blender/coil_works/stage.py",
+      "scripts/comic-blender/coil_works/views.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py"
+    ],
+    "pictures": [
+      "coilworks-floor",
+      "coilworks-floor-hush",
+      "coilworks-screen",
+      "coilworks-screen-front"
+    ]
+  },
   "column_top": {
-    "inputs": "9950b861f79f06b1326cbd22334e66be92980c4acc81f5c05eb2dbeb0ab4fd58",
+    "inputs": "d602fc7ad69e7ea1fb2a55e7e6c4efaf3eb95a6d2c1146eb1d89f5ae4da2ee4a",
     "scripts": [
       "scripts/comic-blender/camp/things.py",
       "scripts/comic-blender/column_top/__init__.py",
@@ -145,16 +396,19 @@
     ]
   },
   "court_from_above": {
-    "inputs": "e36c0ebe24969a57df9864c919f94c7d1b3f4d871aee7709bae82a2ec7e182a3",
+    "inputs": "d32112b6c584eb84b0f0be801fdfae3d0fa271aaa1fff517f519939bcc803c6d",
     "scripts": [
       "scripts/comic-blender/court_from_above/__init__.py",
       "scripts/comic-blender/court_from_above/air.py",
       "scripts/comic-blender/court_from_above/below.py",
+      "scripts/comic-blender/court_from_above/near.py",
       "scripts/comic-blender/court_from_above/pictures.py",
       "scripts/comic-blender/court_from_above/rim.py",
+      "scripts/comic-blender/court_from_above/sand.py",
       "scripts/comic-blender/court_from_above/views.py",
       "scripts/comic-blender/lagoon_court/court.py",
-      "scripts/comic-blender/lagoon_court/medallion.py",
+      "scripts/comic-blender/lagoon_court/floor.py",
+      "scripts/comic-blender/lagoon_court/kingdom.py",
       "scripts/comic-blender/lagoon_court/views.py",
       "scripts/comic-blender/lagoon_court/wall.py",
       "scripts/comic-blender/shallows_marsh/plants.py",
@@ -163,20 +417,43 @@
     ],
     "pictures": [
       "shallows-below",
+      "shallows-below-near",
       "shallows-rim"
     ]
   },
   "court_rim": {
-    "inputs": "b8230c4ba120520ee56603820a87a91ed9f82f6100be34c6e1d125acb7599ef4",
+    "inputs": "22b1aaa78739f4030c16adeceb57f66511d53202b4d1ddff97e18a44912cc1bb",
     "scripts": [
       "scripts/comic-blender/court_rim/__init__.py",
       "scripts/comic-blender/court_rim/air.py",
       "scripts/comic-blender/court_rim/front.py",
       "scripts/comic-blender/court_rim/pictures.py",
-      "scripts/comic-blender/court_rim/views.py"
+      "scripts/comic-blender/court_rim/views.py",
+      "scripts/comic-blender/lagoon_court/kingdom.py"
     ],
     "pictures": [
       "shallows-rim-front"
+    ]
+  },
+  "dojo": {
+    "inputs": "8064254ad07770466e9452ba7a6c7346055959f6ba7401f86502ffe0336b21fa",
+    "scripts": [
+      "scripts/comic-blender/dojo/__init__.py",
+      "scripts/comic-blender/dojo/air.py",
+      "scripts/comic-blender/dojo/bamboo.py",
+      "scripts/comic-blender/dojo/deck.py",
+      "scripts/comic-blender/dojo/far.py",
+      "scripts/comic-blender/dojo/floor.py",
+      "scripts/comic-blender/dojo/pictures.py",
+      "scripts/comic-blender/dojo/planting.py",
+      "scripts/comic-blender/dojo/screen.py",
+      "scripts/comic-blender/dojo/views.py",
+      "scripts/comic-blender/mirror_garden/far.py",
+      "scripts/comic-blender/mirror_garden/views.py"
+    ],
+    "pictures": [
+      "dojo",
+      "dojo-far"
     ]
   },
   "driftdock": {
@@ -252,7 +529,7 @@
     ]
   },
   "dusk_well": {
-    "inputs": "d0ebcf55e1436c544d8409ed2fe317864666a97e31774af16f49588514f1eddc",
+    "inputs": "0b60b20e1a2c8434b543c6ae74f533d8225ab0cc977841aa689003fe9da74e3f",
     "scripts": [
       "scripts/comic-blender/dusk_well/__init__.py",
       "scripts/comic-blender/dusk_well/air.py",
@@ -439,12 +716,93 @@
       "gate-wall"
     ]
   },
+  "hearth_kitchen": {
+    "inputs": "4acdada3eff3309e3f0eae1a35d45f51ea085da61eae9f94ef1e82a82085964c",
+    "scripts": [
+      "scripts/comic-blender/hearth_kitchen/__init__.py",
+      "scripts/comic-blender/hearth_kitchen/air.py",
+      "scripts/comic-blender/hearth_kitchen/fireplace.py",
+      "scripts/comic-blender/hearth_kitchen/goods.py",
+      "scripts/comic-blender/hearth_kitchen/outside.py",
+      "scripts/comic-blender/hearth_kitchen/pictures.py",
+      "scripts/comic-blender/hearth_kitchen/room.py",
+      "scripts/comic-blender/hearth_kitchen/views.py",
+      "scripts/comic-blender/hearth_kitchen/wall.py"
+    ],
+    "pictures": [
+      "hearthhollow-kitchen"
+    ]
+  },
+  "hearth_skies": {
+    "inputs": "9794dc4376af5b060072e4b556c8e8a6215f10d00f09792db9b693326dff686f",
+    "scripts": [
+      "scripts/comic-blender/hearth_skies/__init__.py",
+      "scripts/comic-blender/hearth_skies/air.py",
+      "scripts/comic-blender/hearth_skies/cumulus.py",
+      "scripts/comic-blender/hearth_skies/dawn_clouds.py",
+      "scripts/comic-blender/hearth_skies/dusk.py",
+      "scripts/comic-blender/hearth_skies/dusk_clouds.py",
+      "scripts/comic-blender/hearth_skies/night_clouds.py",
+      "scripts/comic-blender/hearth_skies/pictures.py",
+      "scripts/comic-blender/hearth_skies/storm.py",
+      "scripts/comic-blender/hearth_skies/storm_back.py",
+      "scripts/comic-blender/hearth_skies/storm_front.py",
+      "scripts/comic-blender/hearth_skies/up.py",
+      "scripts/comic-blender/hearth_skies/views.py",
+      "scripts/comic-blender/trails_end/clouds.py",
+      "scripts/comic-blender/trails_end/cumulus.py"
+    ],
+    "pictures": [
+      "hearthhollow-dusk",
+      "hearthhollow-sky-up",
+      "hearthhollow-storm-back",
+      "hearthhollow-storm-front",
+      "peaks-clouds-dawn",
+      "peaks-clouds-dusk",
+      "peaks-clouds-night"
+    ]
+  },
+  "hearthhollow": {
+    "inputs": "e060135497b7482367594afb63770674798ec71047e63d1661cc6b3caad1493b",
+    "scripts": [
+      "scripts/comic-blender/hearthhollow/__init__.py",
+      "scripts/comic-blender/hearthhollow/air.py",
+      "scripts/comic-blender/hearthhollow/coals.py",
+      "scripts/comic-blender/hearthhollow/far.py",
+      "scripts/comic-blender/hearthhollow/festival_coals.py",
+      "scripts/comic-blender/hearthhollow/grove.py",
+      "scripts/comic-blender/hearthhollow/hung.py",
+      "scripts/comic-blender/hearthhollow/mid.py",
+      "scripts/comic-blender/hearthhollow/night.py",
+      "scripts/comic-blender/hearthhollow/night_far.py",
+      "scripts/comic-blender/hearthhollow/pictures.py",
+      "scripts/comic-blender/hearthhollow/roofs.py",
+      "scripts/comic-blender/hearthhollow/square.py",
+      "scripts/comic-blender/hearthhollow/views.py",
+      "scripts/comic-blender/hearthhollow/woodpile.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py"
+    ],
+    "pictures": [
+      "hearthhollow-far",
+      "hearthhollow-grove",
+      "hearthhollow-hearth",
+      "hearthhollow-lanterns",
+      "hearthhollow-lights",
+      "hearthhollow-mid",
+      "hearthhollow-night-far",
+      "hearthhollow-night-mid",
+      "hearthhollow-sky-roofs",
+      "hearthhollow-woodpile"
+    ]
+  },
   "heights_airship": {
-    "inputs": "80d571a48787ac74d77ba272ef0c2046b6d493dc6fb5ea340a253f11eace8376",
+    "inputs": "9d0ef1e4562802bd82b9b2b24f702871fe3f47327263bf561fe56f3abd82e8d4",
     "scripts": [
       "scripts/comic-blender/heights_airship/__init__.py",
       "scripts/comic-blender/heights_airship/air.py",
       "scripts/comic-blender/heights_airship/cargo.py",
+      "scripts/comic-blender/heights_airship/coil_rim.py",
       "scripts/comic-blender/heights_airship/corner.py",
       "scripts/comic-blender/heights_airship/deck.py",
       "scripts/comic-blender/heights_airship/joinery.py",
@@ -454,6 +812,7 @@
       "scripts/comic-blender/lantern_yard/views.py"
     ],
     "pictures": [
+      "heights-coil-rim",
       "heights-deck",
       "heights-rail"
     ]
@@ -661,8 +1020,36 @@
       "heights-town-dawn"
     ]
   },
+  "high_steps": {
+    "inputs": "20f121a1f086391eee5f2da6aa28bc5b157a5bb4db3219bc90496ddb5e455b9f",
+    "scripts": [
+      "scripts/comic-blender/high_steps/__init__.py",
+      "scripts/comic-blender/high_steps/air.py",
+      "scripts/comic-blender/high_steps/broad.py",
+      "scripts/comic-blender/high_steps/climb.py",
+      "scripts/comic-blender/high_steps/far.py",
+      "scripts/comic-blender/high_steps/pictures.py",
+      "scripts/comic-blender/high_steps/plug.py",
+      "scripts/comic-blender/high_steps/props.py",
+      "scripts/comic-blender/high_steps/ring.py",
+      "scripts/comic-blender/high_steps/running.py",
+      "scripts/comic-blender/high_steps/shut.py",
+      "scripts/comic-blender/high_steps/stair.py",
+      "scripts/comic-blender/high_steps/terrace.py",
+      "scripts/comic-blender/high_steps/views.py"
+    ],
+    "pictures": [
+      "climb-foot",
+      "climb-wax",
+      "climb-wax-running",
+      "high-steps-far",
+      "high-steps-ring",
+      "high-steps-stair",
+      "high-steps-wax"
+    ]
+  },
   "hollow": {
-    "inputs": "6283bfeed9cf73d9b64f00b3f9111a34c135fc57ae78938002adfc5134ebb6d2",
+    "inputs": "8733f6679aedaf5acd9722353057fabdf4809825ff32882ab69f840e3fd7963a",
     "scripts": [
       "scripts/comic-blender/canyon/walls.py",
       "scripts/comic-blender/hollow/__init__.py",
@@ -671,8 +1058,11 @@
       "scripts/comic-blender/hollow/far.py",
       "scripts/comic-blender/hollow/mid.py",
       "scripts/comic-blender/hollow/pictures.py",
+      "scripts/comic-blender/hollow/stone.py",
       "scripts/comic-blender/hollow/views.py",
-      "scripts/comic-blender/trails_end/air.py"
+      "scripts/comic-blender/trails_end/air.py",
+      "scripts/court-blender/crystal_hollow/crystals.py",
+      "scripts/court-blender/crystal_hollow/palette.py"
     ],
     "pictures": [
       "hollow-far",
@@ -680,13 +1070,15 @@
     ]
   },
   "idol_foot": {
-    "inputs": "c9b933717e931a7c71741dd80e2314c52682d72c710a81ce6dc83a369a8d6408",
+    "inputs": "8b9d2d1161e34b22b9141180b0a5ecdf4deecc03975e75e6f380154d3ee845fe",
     "scripts": [
       "scripts/comic-blender/idol_foot/__init__.py",
       "scripts/comic-blender/idol_foot/air.py",
       "scripts/comic-blender/idol_foot/pictures.py",
       "scripts/comic-blender/idol_foot/throne.py",
-      "scripts/comic-blender/idol_foot/views.py"
+      "scripts/comic-blender/idol_foot/views.py",
+      "scripts/comic-blender/lagoon_court/kingdom.py",
+      "scripts/comic-blender/shallows_sky/views.py"
     ],
     "pictures": [
       "shallows-throne"
@@ -720,15 +1112,17 @@
     ]
   },
   "lagoon_court": {
-    "inputs": "3fddc094e83311f5ef6a3544da60345dc3b711e4680934fa082b6b80f7317f3b",
+    "inputs": "77ef48b766684568b729efe98cc527741ee99bfa93caffc123987e08f6321dba",
     "scripts": [
       "scripts/comic-blender/lagoon_court/__init__.py",
       "scripts/comic-blender/lagoon_court/air.py",
       "scripts/comic-blender/lagoon_court/court.py",
+      "scripts/comic-blender/lagoon_court/floor.py",
       "scripts/comic-blender/lagoon_court/island.py",
-      "scripts/comic-blender/lagoon_court/medallion.py",
+      "scripts/comic-blender/lagoon_court/kingdom.py",
       "scripts/comic-blender/lagoon_court/pictures.py",
       "scripts/comic-blender/lagoon_court/tide.py",
+      "scripts/comic-blender/lagoon_court/tide_in.py",
       "scripts/comic-blender/lagoon_court/views.py",
       "scripts/comic-blender/lagoon_court/wall.py",
       "scripts/comic-blender/shallows_marsh/plants.py",
@@ -738,7 +1132,14 @@
       "shallows-court",
       "shallows-court-soft",
       "shallows-island",
-      "shallows-return"
+      "shallows-return-1",
+      "shallows-return-2",
+      "shallows-wet-1",
+      "shallows-wet-2",
+      "shallows-wet-3",
+      "shallows-wet-4",
+      "shallows-wet-5",
+      "shallows-wet-6"
     ]
   },
   "lancers_court": {
@@ -789,6 +1190,27 @@
       "gardens-yard-posts"
     ]
   },
+  "map_spire": {
+    "inputs": "54e31bca714b7e04a764a170a24407d31af5e510bc8dbd817fc8c3b6d3c06a6c",
+    "scripts": [
+      "scripts/comic-blender/arena/air.py",
+      "scripts/comic-blender/map_spire/__init__.py",
+      "scripts/comic-blender/map_spire/air.py",
+      "scripts/comic-blender/map_spire/lit.py",
+      "scripts/comic-blender/map_spire/night.py",
+      "scripts/comic-blender/map_spire/pictures.py",
+      "scripts/comic-blender/map_spire/views.py",
+      "scripts/comic-blender/spire_view/tower.py",
+      "scripts/comic-blender/trails_end/air.py",
+      "scripts/comic-blender/vale_night/air.py",
+      "scripts/comic-blender/vale_night/light.py",
+      "scripts/spire-poster/model.py"
+    ],
+    "pictures": [
+      "map-spire",
+      "map-spire-light"
+    ]
+  },
   "maze_lane": {
     "inputs": "3fe0847dd717c35be23e4a4514c5740d951e841d1424d1f3fc77ec3603f6d5df",
     "scripts": [
@@ -808,6 +1230,58 @@
     ],
     "pictures": [
       "gardens-lane"
+    ]
+  },
+  "mirror_garden": {
+    "inputs": "85f769e545ac1032d08162f583f2687ba05b98b7af4f2ae5077db9ba9936bedd",
+    "scripts": [
+      "scripts/comic-blender/mirror_garden/__init__.py",
+      "scripts/comic-blender/mirror_garden/above.py",
+      "scripts/comic-blender/mirror_garden/air.py",
+      "scripts/comic-blender/mirror_garden/bank.py",
+      "scripts/comic-blender/mirror_garden/far.py",
+      "scripts/comic-blender/mirror_garden/gate.py",
+      "scripts/comic-blender/mirror_garden/ground.py",
+      "scripts/comic-blender/mirror_garden/hedges.py",
+      "scripts/comic-blender/mirror_garden/lantern.py",
+      "scripts/comic-blender/mirror_garden/lilies.py",
+      "scripts/comic-blender/mirror_garden/mirrors.py",
+      "scripts/comic-blender/mirror_garden/pads.py",
+      "scripts/comic-blender/mirror_garden/pictures.py",
+      "scripts/comic-blender/mirror_garden/pool.py",
+      "scripts/comic-blender/mirror_garden/views.py",
+      "scripts/comic-blender/mirror_garden/walk.py"
+    ],
+    "pictures": [
+      "mirror-garden",
+      "mirror-garden-bank",
+      "mirror-garden-far",
+      "mirror-garden-far-soft",
+      "mirror-garden-gate",
+      "mirror-garden-lantern",
+      "mirror-garden-lilies",
+      "mirror-garden-pond",
+      "mirror-garden-soft"
+    ]
+  },
+  "peaks_wide": {
+    "inputs": "a1f020340ae94bfd3427a11a9381d64e5dabe5c1ba6efccf63e05bdd9697bcb8",
+    "scripts": [
+      "scripts/comic-blender/peaks_wide/__init__.py",
+      "scripts/comic-blender/peaks_wide/air.py",
+      "scripts/comic-blender/peaks_wide/far.py",
+      "scripts/comic-blender/peaks_wide/mid.py",
+      "scripts/comic-blender/peaks_wide/pictures.py",
+      "scripts/comic-blender/peaks_wide/road.py",
+      "scripts/comic-blender/peaks_wide/shelves.py",
+      "scripts/comic-blender/peaks_wide/urn.py",
+      "scripts/comic-blender/peaks_wide/views.py",
+      "scripts/comic-blender/peaks_wide/village.py"
+    ],
+    "pictures": [
+      "peaks-far",
+      "peaks-mid",
+      "peaks-urn"
     ]
   },
   "pergola": {
@@ -839,6 +1313,55 @@
       "shade-far",
       "shade-far-soft",
       "shade-soft"
+    ]
+  },
+  "plaza_square": {
+    "inputs": "d69a92b856e7262093a0c0a87ef9b3d3cd950a7286fdca46775b6419c0475360",
+    "scripts": [
+      "scripts/comic-blender/hearth_skies/cumulus.py",
+      "scripts/comic-blender/heights_sky/moon.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py",
+      "scripts/comic-blender/plaza_square/__init__.py",
+      "scripts/comic-blender/plaza_square/air.py",
+      "scripts/comic-blender/plaza_square/bench.py",
+      "scripts/comic-blender/plaza_square/borrowed.py",
+      "scripts/comic-blender/plaza_square/dig.py",
+      "scripts/comic-blender/plaza_square/evening.py",
+      "scripts/comic-blender/plaza_square/evening_clouds.py",
+      "scripts/comic-blender/plaza_square/far.py",
+      "scripts/comic-blender/plaza_square/fountain.py",
+      "scripts/comic-blender/plaza_square/gate.py",
+      "scripts/comic-blender/plaza_square/ground.py",
+      "scripts/comic-blender/plaza_square/hills.py",
+      "scripts/comic-blender/plaza_square/lights.py",
+      "scripts/comic-blender/plaza_square/night.py",
+      "scripts/comic-blender/plaza_square/night_clouds.py",
+      "scripts/comic-blender/plaza_square/night_far.py",
+      "scripts/comic-blender/plaza_square/night_tiers.py",
+      "scripts/comic-blender/plaza_square/pictures.py",
+      "scripts/comic-blender/plaza_square/pond.py",
+      "scripts/comic-blender/plaza_square/rings.py",
+      "scripts/comic-blender/plaza_square/slide.py",
+      "scripts/comic-blender/plaza_square/square.py",
+      "scripts/comic-blender/plaza_square/tiers.py",
+      "scripts/comic-blender/plaza_square/town.py",
+      "scripts/comic-blender/plaza_square/views.py",
+      "scripts/comic-blender/plaza_square/water.py",
+      "scripts/comic-blender/trails_end/clouds.py",
+      "scripts/comic-blender/trails_end/cumulus.py"
+    ],
+    "pictures": [
+      "fountain-bench",
+      "fountain-sky",
+      "fountain-square",
+      "fountain-tiers",
+      "plaza-gate",
+      "plaza-ice-slide",
+      "plaza-night-sky",
+      "plaza-night-square",
+      "plaza-night-tiers",
+      "plaza-pond-near"
     ]
   },
   "promenade_close": {
@@ -943,8 +1466,176 @@
       "promenade-late-far"
     ]
   },
+  "ring_climb": {
+    "inputs": "1259ed81c9754a1ba79f78e8de4e632c4e18bb705eccdd362eeac47ca7996c2f",
+    "scripts": [
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py",
+      "scripts/comic-blender/ring_climb/__init__.py",
+      "scripts/comic-blender/ring_climb/air.py",
+      "scripts/comic-blender/ring_climb/dark.py",
+      "scripts/comic-blender/ring_climb/gate.py",
+      "scripts/comic-blender/ring_climb/lit_1.py",
+      "scripts/comic-blender/ring_climb/lit_2.py",
+      "scripts/comic-blender/ring_climb/lit_3.py",
+      "scripts/comic-blender/ring_climb/lit_4.py",
+      "scripts/comic-blender/ring_climb/pictures.py",
+      "scripts/comic-blender/ring_climb/stair.py",
+      "scripts/comic-blender/ring_climb/views.py",
+      "scripts/comic-blender/ring_climb/wall.py"
+    ],
+    "pictures": [
+      "ring-climb",
+      "ring-climb-lit-1",
+      "ring-climb-lit-2",
+      "ring-climb-lit-3",
+      "ring-climb-lit-4",
+      "yard-gate"
+    ]
+  },
+  "ring_deck": {
+    "inputs": "d168e42e1bccda7e42177a7e0a81d170ef008837feba2f8fd829df23034ec82e",
+    "scripts": [
+      "scripts/comic-blender/coil_sky/roofs.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py",
+      "scripts/comic-blender/ring_deck/__init__.py",
+      "scripts/comic-blender/ring_deck/air.py",
+      "scripts/comic-blender/ring_deck/cap.py",
+      "scripts/comic-blender/ring_deck/coil_live.py",
+      "scripts/comic-blender/ring_deck/coil_still.py",
+      "scripts/comic-blender/ring_deck/gear.py",
+      "scripts/comic-blender/ring_deck/lever.py",
+      "scripts/comic-blender/ring_deck/live.py",
+      "scripts/comic-blender/ring_deck/lower.py",
+      "scripts/comic-blender/ring_deck/pictures.py",
+      "scripts/comic-blender/ring_deck/top.py",
+      "scripts/comic-blender/ring_deck/views.py"
+    ],
+    "pictures": [
+      "ring-cap",
+      "ring-coil",
+      "ring-coil-still",
+      "ring-lever",
+      "ring-lower",
+      "ring-lower-soft",
+      "ring-top",
+      "ring-top-live",
+      "ring-top-soft"
+    ]
+  },
+  "ring_south": {
+    "inputs": "552e032010fd33fec817020a720758c7a24fdb5b13158ebd789ff7ac8f92ad1c",
+    "scripts": [
+      "scripts/comic-blender/coil_works/chairs.py",
+      "scripts/comic-blender/ring_south/__init__.py",
+      "scripts/comic-blender/ring_south/air.py",
+      "scripts/comic-blender/ring_south/banks.py",
+      "scripts/comic-blender/ring_south/deck.py",
+      "scripts/comic-blender/ring_south/deck_close.py",
+      "scripts/comic-blender/ring_south/far.py",
+      "scripts/comic-blender/ring_south/land.py",
+      "scripts/comic-blender/ring_south/pictures.py",
+      "scripts/comic-blender/ring_south/views.py"
+    ],
+    "pictures": [
+      "ring-deck-close",
+      "ring-south",
+      "ring-south-soft",
+      "ring-stair"
+    ]
+  },
+  "root_hall": {
+    "inputs": "a927d471a38d056a409c6db17b49b381179cb6093b7fb347e149f7f39e664db3",
+    "scripts": [
+      "scripts/comic-blender/root_hall/__init__.py",
+      "scripts/comic-blender/root_hall/air.py",
+      "scripts/comic-blender/root_hall/arches.py",
+      "scripts/comic-blender/root_hall/cast.py",
+      "scripts/comic-blender/root_hall/garden.py",
+      "scripts/comic-blender/root_hall/hall.py",
+      "scripts/comic-blender/root_hall/long_root.py",
+      "scripts/comic-blender/root_hall/pictures.py",
+      "scripts/comic-blender/root_hall/place.py",
+      "scripts/comic-blender/root_hall/spire.py",
+      "scripts/comic-blender/root_hall/then.py",
+      "scripts/comic-blender/root_hall/views.py"
+    ],
+    "pictures": [
+      "roots-hall",
+      "roots-hall-then",
+      "roots-shade"
+    ]
+  },
+  "root_hollow": {
+    "inputs": "52c11bedf1024042ee761b10314e065d4aae9861e71aa8913e47f7d452028075",
+    "scripts": [
+      "scripts/comic-blender/root_hollow/__init__.py",
+      "scripts/comic-blender/root_hollow/air.py",
+      "scripts/comic-blender/root_hollow/back.py",
+      "scripts/comic-blender/root_hollow/front.py",
+      "scripts/comic-blender/root_hollow/leaves.py",
+      "scripts/comic-blender/root_hollow/loose.py",
+      "scripts/comic-blender/root_hollow/pictures.py",
+      "scripts/comic-blender/root_hollow/views.py"
+    ],
+    "pictures": [
+      "roots-hollow",
+      "roots-hollow-near",
+      "roots-loose-leaf"
+    ]
+  },
+  "root_ridge": {
+    "inputs": "9f0290a62282f8bfeaad3e029bb85a1c9250bed00d71a9a5b15b941486351451",
+    "scripts": [
+      "scripts/comic-blender/root_ridge/__init__.py",
+      "scripts/comic-blender/root_ridge/air.py",
+      "scripts/comic-blender/root_ridge/pictures.py",
+      "scripts/comic-blender/root_ridge/ridge.py",
+      "scripts/comic-blender/root_ridge/tunnel.py",
+      "scripts/comic-blender/root_ridge/views.py"
+    ],
+    "pictures": [
+      "roots-ridge"
+    ]
+  },
+  "root_tunnel": {
+    "inputs": "1b29fc7ee8391940628d3c4a2f8d18531621284b25943a0a191e607c7686f2f3",
+    "scripts": [
+      "scripts/comic-blender/root_tunnel/__init__.py",
+      "scripts/comic-blender/root_tunnel/air.py",
+      "scripts/comic-blender/root_tunnel/cast.py",
+      "scripts/comic-blender/root_tunnel/moss_bed.py",
+      "scripts/comic-blender/root_tunnel/overhead.py",
+      "scripts/comic-blender/root_tunnel/pictures.py",
+      "scripts/comic-blender/root_tunnel/place.py",
+      "scripts/comic-blender/root_tunnel/tunnel.py",
+      "scripts/comic-blender/root_tunnel/views.py"
+    ],
+    "pictures": [
+      "roots-tunnel",
+      "roots-tunnel-shade"
+    ]
+  },
+  "sandstorm": {
+    "inputs": "8c8ebfb46d8276efd4c0571db6ec606789358a039a3d2002b15104cf031e7c76",
+    "scripts": [
+      "scripts/comic-blender/sandstorm/__init__.py",
+      "scripts/comic-blender/sandstorm/air.py",
+      "scripts/comic-blender/sandstorm/far.py",
+      "scripts/comic-blender/sandstorm/mid.py",
+      "scripts/comic-blender/sandstorm/pictures.py",
+      "scripts/comic-blender/sandstorm/slab.py",
+      "scripts/comic-blender/sandstorm/views.py"
+    ],
+    "pictures": [
+      "sandstorm-far",
+      "sandstorm-mid",
+      "sandstorm-rock"
+    ]
+  },
   "shallows_court_sky": {
-    "inputs": "07e6d680d11f9703cb911aefcd74959d81905cb987a551ead178b55b46c76444",
+    "inputs": "8c695888da482c05eb2ece7b26ec67a0084ddf2fe0a082e9c5e0c5b8ba56629c",
     "scripts": [
       "scripts/comic-blender/shallows_court_sky/__init__.py",
       "scripts/comic-blender/shallows_court_sky/air.py",
@@ -972,6 +1663,17 @@
     ],
     "pictures": [
       "shallows-dusk"
+    ]
+  },
+  "shallows_ice": {
+    "inputs": "ac851b8eadc9f65595930f829468507dc8bc498e0a66428bef9b7de19b81877b",
+    "scripts": [
+      "scripts/comic-blender/shallows_ice/__init__.py",
+      "scripts/comic-blender/shallows_ice/model.py",
+      "scripts/comic-blender/shallows_ice/pictures.py"
+    ],
+    "pictures": [
+      "shallows-slide"
     ]
   },
   "shallows_marsh": {
@@ -1059,23 +1761,39 @@
       "shallows-far-wreck"
     ]
   },
+  "shallows_song": {
+    "inputs": "38d569af55004bfae6a41ca223f8174a31ff5a0253da66dd0381a06ece9b71f0",
+    "scripts": [
+      "scripts/comic-blender/shallows_sky/bay.py",
+      "scripts/comic-blender/shallows_sky/views.py",
+      "scripts/comic-blender/shallows_song/__init__.py",
+      "scripts/comic-blender/shallows_song/air.py",
+      "scripts/comic-blender/shallows_song/far.py",
+      "scripts/comic-blender/shallows_song/mid.py",
+      "scripts/comic-blender/shallows_song/pictures.py",
+      "scripts/comic-blender/shallows_song/views.py",
+      "scripts/comic-blender/shallows_wreck/things.py"
+    ],
+    "pictures": [
+      "song-beach",
+      "song-beach-far"
+    ]
+  },
   "shallows_tide": {
-    "inputs": "99a3d3ee267dfd94fc22434a326a78e6fd28ec76472bed98576d2d87acc9f382",
+    "inputs": "4701e86fa8186f99fda91913372673bbc772643aed41b5c7313029f3428e9764",
     "scripts": [
       "scripts/comic-blender/shallows_tide/__init__.py",
       "scripts/comic-blender/shallows_tide/air.py",
       "scripts/comic-blender/shallows_tide/ebb.py",
       "scripts/comic-blender/shallows_tide/flood.py",
       "scripts/comic-blender/shallows_tide/pictures.py",
-      "scripts/comic-blender/shallows_tide/surge.py",
       "scripts/comic-blender/shallows_tide/views.py",
       "scripts/comic-blender/shallows_wreck/things.py"
     ],
     "pictures": [
       "shallows-ebb",
       "shallows-flood",
-      "shallows-flood-soft",
-      "shallows-surge"
+      "shallows-flood-soft"
     ]
   },
   "shallows_wreck": {
@@ -1091,6 +1809,73 @@
     ],
     "pictures": [
       "shallows-wreck"
+    ]
+  },
+  "sheep_gate": {
+    "inputs": "ef1daadccdaf63dfa86cb9ba7f21525cef6e8bfdb8ec0d485fd3daca18e3a640",
+    "scripts": [
+      "scripts/comic-blender/sheep_gate/__init__.py",
+      "scripts/comic-blender/sheep_gate/air.py",
+      "scripts/comic-blender/sheep_gate/far.py",
+      "scripts/comic-blender/sheep_gate/mid.py",
+      "scripts/comic-blender/sheep_gate/pictures.py",
+      "scripts/comic-blender/sheep_gate/views.py",
+      "scripts/comic-blender/trails_end/air.py",
+      "scripts/comic-blender/trails_end/ground.py",
+      "scripts/comic-blender/trails_end/things.py"
+    ],
+    "pictures": [
+      "sheep-gate-far",
+      "sheep-gate-far-soft",
+      "sheep-gate-mid",
+      "sheep-gate-mid-soft"
+    ]
+  },
+  "sheep_road": {
+    "inputs": "7403ffed0a6a5ecd152f2d3f38e2de206533dd1b9e9e130b38369237179df169",
+    "scripts": [
+      "scripts/comic-blender/sheep_gate/air.py",
+      "scripts/comic-blender/sheep_gate/mid.py",
+      "scripts/comic-blender/sheep_gate/views.py",
+      "scripts/comic-blender/sheep_road/__init__.py",
+      "scripts/comic-blender/sheep_road/air.py",
+      "scripts/comic-blender/sheep_road/mid.py",
+      "scripts/comic-blender/sheep_road/pictures.py",
+      "scripts/comic-blender/sheep_road/views.py",
+      "scripts/comic-blender/trails_end/air.py",
+      "scripts/comic-blender/trails_end/ground.py",
+      "scripts/comic-blender/trails_end/things.py"
+    ],
+    "pictures": [
+      "sheep-road-mid"
+    ]
+  },
+  "sky_terrace": {
+    "inputs": "9cedf3a7fc97a1c2ac0b872ff6d39dcb2282d66c9ede1d046b8b3801d5e4d5c6",
+    "scripts": [
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py",
+      "scripts/comic-blender/sky_terrace/__init__.py",
+      "scripts/comic-blender/sky_terrace/air.py",
+      "scripts/comic-blender/sky_terrace/alight.py",
+      "scripts/comic-blender/sky_terrace/deck.py",
+      "scripts/comic-blender/sky_terrace/edge.py",
+      "scripts/comic-blender/sky_terrace/far.py",
+      "scripts/comic-blender/sky_terrace/mid.py",
+      "scripts/comic-blender/sky_terrace/night.py",
+      "scripts/comic-blender/sky_terrace/night_far.py",
+      "scripts/comic-blender/sky_terrace/pictures.py",
+      "scripts/comic-blender/sky_terrace/pier.py",
+      "scripts/comic-blender/sky_terrace/views.py"
+    ],
+    "pictures": [
+      "sky-terrace-edge",
+      "sky-terrace-far",
+      "sky-terrace-glow",
+      "sky-terrace-mid",
+      "sky-terrace-night",
+      "sky-terrace-night-far",
+      "sky-terrace-pier"
     ]
   },
   "sleeping_rock": {
@@ -1112,8 +1897,29 @@
       "sleeping-stone-rubble"
     ]
   },
+  "soup_hearth": {
+    "inputs": "c42ed96de2ff8c4cd5b6544dfad97576f0acce52e7d51a6f560d63ec83b2d172",
+    "scripts": [
+      "scripts/comic-blender/soup_hearth/__init__.py",
+      "scripts/comic-blender/soup_hearth/air.py",
+      "scripts/comic-blender/soup_hearth/flames.py",
+      "scripts/comic-blender/soup_hearth/glow.py",
+      "scripts/comic-blender/soup_hearth/hearth.py",
+      "scripts/comic-blender/soup_hearth/mid.py",
+      "scripts/comic-blender/soup_hearth/pictures.py",
+      "scripts/comic-blender/soup_hearth/room.py",
+      "scripts/comic-blender/soup_hearth/sheet.py",
+      "scripts/comic-blender/soup_hearth/steam.py",
+      "scripts/comic-blender/soup_hearth/views.py",
+      "scripts/comic-blender/trails_end/air.py"
+    ],
+    "pictures": [
+      "soup-hearth",
+      "soup-hearth-glow"
+    ]
+  },
   "spire_view": {
-    "inputs": "6dc93d6deba4388fabc42b0ef42a827bcd2622326eb966dff4ac0e840284e4ed",
+    "inputs": "ce37a0a207aa21c9c2e064f8373e658dee33409a5ddee8d0448fb11b0e9bfa2a",
     "scripts": [
       "scripts/comic-blender/camp/things.py",
       "scripts/comic-blender/spire_view/__init__.py",
@@ -1124,14 +1930,15 @@
       "scripts/comic-blender/spire_view/tower.py",
       "scripts/comic-blender/spire_view/views.py",
       "scripts/comic-blender/trails_end/air.py",
-      "scripts/comic-blender/trails_end/ground.py"
+      "scripts/comic-blender/trails_end/ground.py",
+      "scripts/spire-poster/model.py"
     ],
     "pictures": [
       "spire-view"
     ]
   },
   "square": {
-    "inputs": "64a7a27ecd01696c96f75c587cd9d02b795af93cd125f2f197560d0c6f52f23a",
+    "inputs": "c2ddba0bf126295602fc850a3746c589e65c1f0b95009741280a74ebd2e1add3",
     "scripts": [
       "scripts/comic-blender/square/__init__.py",
       "scripts/comic-blender/square/air.py",
@@ -1270,8 +2077,21 @@
       "gardens-row-window"
     ]
   },
+  "teapot_steam": {
+    "inputs": "9fbe336aab9fecbfa8569b0944ef7b62527002cbdf755c1ed7f9e4432cbb0789",
+    "scripts": [
+      "scripts/comic-blender/soup_hearth/steam.py",
+      "scripts/comic-blender/teapot_steam/__init__.py",
+      "scripts/comic-blender/teapot_steam/pictures.py",
+      "scripts/comic-blender/teapot_steam/sheet.py",
+      "scripts/comic-blender/teapot_steam/steam.py"
+    ],
+    "pictures": [
+      "teapot-steam"
+    ]
+  },
   "trails_end": {
-    "inputs": "d228574bb0a3df614e9adfc57c059c822a67e6697d95b82ae34ded1c3dfa1c67",
+    "inputs": "decf1dcab0bd1e56ec549b15a0fe5bd26f5c16ff5dcaee4760217cf86fbfd2c5",
     "scripts": [
       "scripts/comic-blender/trails_end/__init__.py",
       "scripts/comic-blender/trails_end/air.py",
@@ -1297,7 +2117,7 @@
     ]
   },
   "vale_night": {
-    "inputs": "c90731dbeec6e89d3e0a8ab0f484c6e61271182f4e59ca50b892399956cb1802",
+    "inputs": "06eb1e7f615b4591ebdbbbc02b06ed7d9157cc21d771238fdbead272344f9215",
     "scripts": [
       "scripts/comic-blender/arena/air.py",
       "scripts/comic-blender/trails_end/air.py",
@@ -1337,7 +2157,7 @@
     ]
   },
   "well": {
-    "inputs": "51044039446a8b21beb8cb7ff61fa642600c836a6e5bc6d386a797f7a50244f8",
+    "inputs": "8ffa113434ccddbe40844a50b24a6c2f94cfeff4a066c8e66d0a39898040dcb6",
     "scripts": [
       "scripts/comic-blender/arena/air.py",
       "scripts/comic-blender/trails_end/air.py",
@@ -1359,6 +2179,38 @@
       "well-full-lip",
       "well-night",
       "well-night-lip"
+    ]
+  },
+  "wish_wall": {
+    "inputs": "89e699fa2ba8d90d0a5fd2ee58376ceff4b2d17dfccf77a092260ff1939f927c",
+    "scripts": [
+      "scripts/comic-blender/wish_wall/__init__.py",
+      "scripts/comic-blender/wish_wall/air.py",
+      "scripts/comic-blender/wish_wall/bare.py",
+      "scripts/comic-blender/wish_wall/chair.py",
+      "scripts/comic-blender/wish_wall/chair_near.py",
+      "scripts/comic-blender/wish_wall/chair_right.py",
+      "scripts/comic-blender/wish_wall/chair_right_near.py",
+      "scripts/comic-blender/wish_wall/dawn.py",
+      "scripts/comic-blender/wish_wall/dawn_far.py",
+      "scripts/comic-blender/wish_wall/kiosk.py",
+      "scripts/comic-blender/wish_wall/night.py",
+      "scripts/comic-blender/wish_wall/night_far.py",
+      "scripts/comic-blender/wish_wall/pictures.py",
+      "scripts/comic-blender/wish_wall/views.py",
+      "scripts/comic-blender/wish_wall/wall.py"
+    ],
+    "pictures": [
+      "festival-kiosk",
+      "wish-wall-bare",
+      "wish-wall-chair",
+      "wish-wall-chair-near",
+      "wish-wall-chair-right",
+      "wish-wall-chair-right-near",
+      "wish-wall-dawn",
+      "wish-wall-dawn-far",
+      "wish-wall-night",
+      "wish-wall-night-far"
     ]
   }
 }

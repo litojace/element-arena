@@ -17,6 +17,8 @@ import {
 } from "../../apps/client/src/story/comic/cues";
 import { stopsAfter } from "../../apps/client/src/story/comic/cues/cue";
 import { MOMENT_MS } from "../../apps/client/src/story/comic/cues/moments";
+import { spanOfClip } from "../../apps/client/src/story/comic/water/water-clip";
+import { waterMap } from "../../apps/client/src/story/comic/water/water-sheets";
 
 /** When something happens, and when it is over if it takes a while (ms). */
 type Motion = [from: number, until?: number];
@@ -31,6 +33,14 @@ const leg =
   };
 const prop = (panel: ComicPanel, picture: string) =>
   panel.props!.find((p) => p.picture === picture)!;
+/** When each drawing of moving water shows. */
+const waterMap = (of: string): WaterMap =>
+  JSON.parse(
+    readFileSync(
+      `apps/client/src/story/comic/scenery/drawn/${of}.json`,
+      "utf8",
+    ),
+  );
 const puff =
   (nth: number) =>
   (panel: ComicPanel): Motion => [panel.puffs![nth].at];
@@ -41,6 +51,13 @@ const lettering =
 const beat =
   (who: string, nth = 0) =>
   (panel: ComicPanel): Motion => [actor(panel, who).beats![nth].at];
+/** A wave, from its first drawing (the thin water at its foot runs earlier)
+ *  to its moment: when it stands or breaks. */
+const waterRises = (panel: ComicPanel): Motion => {
+  const { of, lands } = panel.waters![0];
+  const begins = waterMap(of).clips.map((clip) => spanOfClip(clip).from);
+  return [lands + Math.min(...begins), lands];
+};
 const fixed =
   (...motion: Motion) =>
   () =>
@@ -87,10 +104,7 @@ const EVENTS: {
   {
     page: ["ch2.wreck", "the-wave"],
     cue: "wave",
-    motion: (p) => {
-      const { at, ms } = prop(p, "shallows-wave").slide!;
-      return [at, at + ms];
-    },
+    motion: waterRises,
   },
   {
     page: ["ch2.ice", "the-way-down"],
@@ -108,7 +122,7 @@ const EVENTS: {
   {
     page: ["ch2.idol", "my-waves"],
     cue: "wave",
-    motion: (p) => [prop(p, "shallows-wave").at!],
+    motion: (p) => [waterRises(p)[0]],
   },
   {
     page: ["ch3.opening", "boo"],
@@ -241,6 +255,14 @@ const EVENTS: {
     motion: (p) => {
       const { at, ms } = actor(p, "voltkit").walkIn!;
       return [at!, at! + ms];
+    },
+  },
+  {
+    page: ["ch7.roof", "good-tussle"],
+    cue: "softBump",
+    motion: (p) => {
+      const { at, ms } = actor(p, "voltkit").walkIn!;
+      return [at! + ms];
     },
   },
   { page: ["ch7.listen", "out"], cue: "powerDown", motion: shake },

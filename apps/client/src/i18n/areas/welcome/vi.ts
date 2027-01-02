@@ -188,11 +188,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.bot.hint":
     "Một trận ngắn với bot Dễ. Di chuyển, né và tung chiêu thôi.",
   "welcome.guide.raid.title": "Hạ Cragmuff",
-  "welcome.guide.raid.hint":
-    "Boss đầu tiên của bạn. Đi solo cũng được: có một lần tự hồi sinh.",
+  "welcome.guide.raid.hint": "Boss đầu tiên của bạn. Đi một mình cũng được.",
   "welcome.guide.wear.title": "Trang bị phần thưởng đầu tiên",
   "welcome.guide.wear.hint":
-    "Cragmuff tặng bạn một màn ra sân. Vào Tủ đồ trang bị nha.",
+    "Raid Cragmuff tặng bạn một màn ra sân. Vào Tủ đồ trang bị nha.",
   "welcome.guide.lead":
     "Vài phút để xem game có gì. Làm theo thứ tự nào cũng được, bỏ qua tuỳ bạn.",
   "welcome.guide.leadDone":
@@ -268,7 +267,7 @@ const lines: Lines<typeof welcome> = {
     "Khối đá chặn đạn, của bạn lẫn của đối thủ. Đánh vòng quanh chúng.",
   "welcome.help.orbs.title": "Nhặt ngọc",
   "welcome.help.orbs.text":
-    "Ngọc xuất hiện ở trên và dưới sân. Ngọc xanh hồi {heal}% máu; ngọc vàng nạp {energy} tuyệt chiêu.",
+    "Ngọc xuất hiện ở trên và dưới sân. Ngọc xanh hồi {heal}% máu; ngọc vàng nạp {energy} tuyệt chiêu. 1v1 mỗi lần chỉ ra một ngọc; 2v2 và hỗn chiến thì chỗ nào cũng có.",
   "welcome.help.ring.title": "Ở trong vòng an toàn",
   "welcome.help.ring.text":
     "Trong {seconds} giây cuối mỗi hiệp, vòng an toàn thu nhỏ về giữa. Ra ngoài là mất máu.",

@@ -4,11 +4,14 @@ import {
   PLAZA_QUESTS,
   PLAZA_SPAWN,
   PLAZA_SPOTS,
+  PLAZA_STORY_PLACE,
   plazaBody,
   plazaPlaceOf,
+  plazaPlaces,
   plazaStep,
 } from "../../packages/shared/src/plaza";
 import { plazaPath, standable } from "../../apps/client/src/plaza/plaza-path";
+import { mapPinsHtml } from "../../apps/client/src/plaza/plaza-map";
 import { ICON_SRC } from "../../apps/client/src/hub-art/icons";
 
 /** Walk a found way with the shared step, as the Plaza's Go does. */
@@ -32,7 +35,7 @@ function walk(to: { x: number; y: number }, seconds = 40) {
 describe("the Plaza map's places", () => {
   it("each stand on open ground, have a known icon and are a walk from spawn", () => {
     const ids = new Set<string>();
-    for (const p of PLAZA_PLACES) {
+    for (const p of plazaPlaces({ story: true })) {
       expect(ids.has(p.id), p.id).toBe(false);
       ids.add(p.id);
       expect(ICON_SRC[p.icon as keyof typeof ICON_SRC], p.icon).toBeTruthy();
@@ -57,5 +60,30 @@ describe("the Plaza map's places", () => {
         s = PLAZA_SPOTS.find((x) => x.id === spot)!;
       expect(Math.hypot(p.x - s.x, p.y - s.y), place).toBeLessThan(s.r);
     }
+  });
+
+  it("have the story's first while its gate is open, and not at all while it is shut", () => {
+    expect(plazaPlaces({ story: true })).toEqual([
+      PLAZA_STORY_PLACE,
+      ...PLAZA_PLACES,
+    ]);
+    expect(plazaPlaces({ story: false })).toBe(PLAZA_PLACES);
+    // The list the website and its pictures read never has it.
+    expect(PLAZA_PLACES.map((p) => p.id)).not.toContain(PLAZA_STORY_PLACE.id);
+  });
+
+  it("draw the story's pin from what the map is given", () => {
+    const pins = (story: boolean) =>
+      mapPinsHtml(
+        plazaPlaces({ story }),
+        (icon) => `[${icon}]`,
+        () => false,
+      );
+    expect(pins(true)).toContain('data-place="story"');
+    expect(pins(true)).toContain("[signpost]<span>Story</span>");
+    expect(pins(false)).not.toContain("story");
+    expect(pins(false).match(/class="pz-pin/g)).toHaveLength(
+      PLAZA_PLACES.length,
+    );
   });
 });

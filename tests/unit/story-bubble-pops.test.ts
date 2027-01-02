@@ -1,5 +1,7 @@
-// The tok a speech bubble pops in with (owner, "Chọn số 2", "Chọn mức 3"):
-// clear, and never in the way of the story's sounds.
+// The pop a speech bubble comes in with (owner, 1 Jan: "chọn số 3 cho bong
+// bóng, nhưng cho âm lượng nhỏ lại chút"): soft, clear, and never in the way
+// of the story's sounds.
+import { GESTURE_CUES } from "../../apps/client/src/story/comic/cues/gestures";
 import { describe, expect, it } from "vitest";
 import {
   BUBBLE_POP,
@@ -64,7 +66,7 @@ describe("a speech bubble's pop", () => {
     }
   });
 
-  it("is never one knock more, after a knock on the same wood", () => {
+  it("waits for a knock to ring out", () => {
     const { panel } = PANELS.find(({ name }) => name === "ch3.row/wrong-door")!;
     const cues = panelCues(panel);
     const knock = cues.find(([, cue]) => cue === "knockLeaves")![0];
@@ -121,8 +123,9 @@ describe("a speech bubble's pop", () => {
     for (const { name, panel } of PANELS) {
       if (panel.cues?.some((cue) => cue.ofMotion)) continue;
       if (stoneSounds(panel).length) continue;
+      // (A gesture's sound is of its motion: acting/gesture-sounds.ts.)
       expect(panelCues(panel, { moving: false }), name).toEqual(
-        panelCues(panel),
+        panelCues(panel).filter(([, cue]) => !(cue in GESTURE_CUES)),
       );
     }
   });

@@ -136,7 +136,9 @@ export const faded = (fx: Fx, show: number): Fx =>
     get(target, key) {
       const own = Reflect.get(target, key) as unknown;
       if (PENS.includes(key as string)) return fainter(own as Pen, show);
-      if (key === "stand") return (y: number) => fainter(target.stand(y), show);
+      if (key === "stand")
+        return (...at: Parameters<Fx["stand"]>) =>
+          fainter(target.stand(...at), show);
       return typeof own === "function" ? own.bind(target) : own;
     },
   });

@@ -43,6 +43,8 @@ const you: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "normal",
+  gaze: "up-right",
+  headLean: -14,
   spot: { x: 43, bottom: HEIGHTS_GROUND.bridgeNear, height: 24 },
 };
 const mystowl: ComicActor = {
@@ -62,6 +64,8 @@ const atThePost = {
 /** Beside its mortar: you have come over, and it looks up. */
 const youByIt: ComicActor = {
   ...you,
+  gaze: undefined,
+  headLean: 0,
   spot: { x: 73.4, bottom: HEIGHTS_GROUND.bridgeFar, height: 24 },
 };
 /** Nightmares up out of the clouds, one after another, and they stay. */
@@ -276,8 +280,9 @@ export const CHAPTER_4_BRIDGE: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.bridge.anythingNice",
-              left: 49,
-              right: 28,
+              // (Past Astrabun, never over you: its line is long in Japanese.)
+              left: 70,
+              right: 3,
               top: 3,
               at: 700,
             },

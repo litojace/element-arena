@@ -122,6 +122,8 @@ export const CHAPTER_3_OPENING: Comic = {
               noShadow: "behind a thing",
               spot: { x: 16.5, bottom: 9.5, height: 20 },
               begins: { x: GLIDE.from },
+              // (The boat glides in under it.)
+              stillComes: { at: 2700, ms: 500, lowOnly: true },
               legs: [{ at: 0, ms: GLIDE.ms, to: { x: 0 } }],
             },
             {
@@ -132,6 +134,7 @@ export const CHAPTER_3_OPENING: Comic = {
               tag: true,
               spot: JETTY,
               begins: { x: BOW.x + GLIDE.from, up: BOW.up },
+              stillComes: { at: GLIDE.ms + 200, ms: 300, lowOnly: true },
               legs: [
                 { at: 0, ms: GLIDE.ms, to: BOW },
                 { at: GLIDE.ms + 100, ms: 480, to: { x: 0, up: 0 }, leap: 9 },

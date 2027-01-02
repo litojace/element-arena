@@ -6,6 +6,7 @@ import { earsInProfile } from "../near-ear";
 import type { Layers, Redesign, RedesignView } from "../registry";
 import { baresWrists } from "../../skins/tailored/older-look";
 import { bodyOf, collar, furOf, headOf, HEADS, napeTicks } from "./base";
+import { onBrowEdge } from "./brow-edge";
 import { crystal, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { ARM_POSES } from "./arm-poses";
@@ -141,8 +142,8 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
         k,
         t.fur,
         "muzzle",
-        lampLight(k, "gemlight", t.p.glow, [78, 66, 20], 0.7) +
-          brow(t, 78, 1) +
+        lampLight(k, "gemlight", t.p.glow, [68, 66, 20], 0.7) +
+          brow(t, 73, 1) +
           dot(62, 110, 17, 11, t.white, 0.8) +
           blush(k, [[99, 107]], BLUSH, [10, 6.4]),
       ) + face(t, 60, 54.6)
@@ -176,7 +177,7 @@ const bead = (t: Tones, x: number, y: number, r = 3.5) =>
 const mane = (k: Kit, t: Tones, dir: RedesignView) => {
   const places =
     dir === "left"
-      ? [75, 84, 93, 102, 111, 120, 127]
+      ? [84, 93, 102, 111, 120, 127]
       : [70, 78.5, 87, 113, 121.5, 130, ...(dir === "up" ? [95.6, 104.4] : [])];
   return (
     collar(
@@ -184,7 +185,12 @@ const mane = (k: Kit, t: Tones, dir: RedesignView) => {
       dir,
       [t.white, mixHex(t.p.light, t.p.mid, 0.45)],
       places.map((x) => bead(t, x, 126 - ((x - 100) / 32) ** 2 * 6)).join(""),
-    ) + (dir === "down" ? crystal([100, 128], [6.4, 9.4], t.gem) : "")
+    ) + // Its middle is the front edge in profile.
+    (dir === "down"
+      ? crystal([100, 128], [6.4, 9.4], t.gem)
+      : dir === "left"
+        ? crystal([72.8, 127.4], [4, 9.4], t.gem)
+        : "")
   );
 };
 /** A cut crystal worn on the forearm, over a dark cord. */
@@ -274,7 +280,7 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
       flat(shape, shade) +
       roundedBehind(AURALYNX_TAIL_BEHIND, 7.6, t.p.dark) +
       tip,
-    9,
+    { opens: 9 },
   );
 };
 
@@ -363,7 +369,9 @@ export const auralynxPolished: Redesign = {
         flame:
           back || replaced.includes("flame")
             ? ""
-            : crystal([side ? 78 : 100, 65], [side ? 5.6 : 7, 11], t.gem),
+            : side
+              ? onBrowEdge(crystal([-0.8, -1], [4.8, 11], t.gem))
+              : crystal([100, 65], [7, 11], t.gem),
       },
       defs: k.take(),
     };

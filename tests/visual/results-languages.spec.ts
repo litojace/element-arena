@@ -12,10 +12,9 @@ import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 
 // After a match, in every language (apps/client/src/i18n/areas/results/,
-// docs/localization.md): the reward reveal, the daily gift and the first
-// match's coach hold in Vietnamese, Spanish, Chinese, Japanese and Korean
-// what their own specs hold in English (reward-reveal, daily-gift,
-// battle-coach; the results themselves: results-fit.spec.ts), on the
+// docs/localization.md): the reward reveal and the daily gift hold in Vietnamese, Spanish, Chinese, Japanese and Korean
+// what their own specs hold in English (reward-reveal, daily-gift;
+// the results themselves: results-fit.spec.ts), on the
 // smallest phone held sideways, with the Dynamic
 // Island, and on a desktop: every word whole, nothing over another, inside
 // the safe area, buttons side by side one size.
@@ -359,84 +358,6 @@ for (const lang of LANGS)
             .replace("{gift}", m["shop.look.firefly-aura"]),
         );
         await check("gift-claimed");
-        expect(errors).toEqual([]);
-      } finally {
-        await context.close();
-      }
-    });
-
-// ------------------------------------------------------------------ coach
-
-async function beforeCoach(page: Page) {
-  await page.addInitScript(() => {
-    const w = window as any;
-    w.__economyPatch = {
-      journey: {
-        xp: 0,
-        recent: [],
-        season: {
-          id: "2026-10",
-          xp: 0,
-          week: "2026-W43",
-          goals: {},
-          completed: [],
-        },
-        unlocked: [],
-      },
-    };
-    w.__accountPatch = { title: null, titleColor: null };
-  });
-}
-
-for (const lang of LANGS)
-  for (const device of DEVICES)
-    test(`the coach in ${lang} fits on a ${device.name}`, async ({
-      browser,
-    }, info) => {
-      const m = MESSAGES[lang];
-      const phone = device.name === "phone";
-      const { context, page, errors } = await open(
-        browser,
-        lang,
-        device.sizes[0],
-        beforeCoach,
-      );
-      try {
-        await page.evaluate(() => (window as any).__room("practice"));
-        await startPractice(page);
-        await page.evaluate(() => {
-          const w = window as any;
-          delete w.__snap.practice;
-          w.__snap.vsBot = "easy";
-        });
-        await pushUntilBattle(page);
-        const coach = page.locator("#battle-coach");
-        await expect(coach).toHaveAttribute("data-step", "move");
-        await expect(coach.locator("span").first()).toHaveText(
-          phone ? m["results.coach.move.touch"] : m["results.coach.move"],
-        );
-        if (phone)
-          await expect(coach.locator("kbd")).toHaveText(
-            m["results.coach.key.stick"],
-          );
-        for (const size of device.sizes) {
-          await turnTo(page, size);
-          expect
-            .soft(
-              await problems(page, size, {
-                whole: [
-                  "#battle-coach",
-                  "#battle-coach > span",
-                  "#battle-coach kbd",
-                ],
-                boxes: ["#battle-coach"],
-              }),
-              label(size),
-            )
-            .toEqual([]);
-          await expectMarksWhole(page, `results-${lang}-coach-${label(size)}`);
-          await snap(page, info, `results-${lang}-coach-${label(size)}`);
-        }
         expect(errors).toEqual([]);
       } finally {
         await context.close();

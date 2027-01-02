@@ -42,7 +42,7 @@ after another and the saved fighter and avatar were not waited for at all.
 
 ## How TussleTails does it
 
-1. `index.html`'s boot shell shows the same title and line as the curtain
+1. `index.html`'s boot shell shows the same sky, title and bar as the curtain
    while the code downloads (it remains the retry page when code fails).
 2. `startStartupCurtain` (`startup-curtain.ts`) holds the curtain
    (`server-connection.ts`) from the first frame. A healthy server no
@@ -54,12 +54,24 @@ after another and the saved fighter and avatar were not waited for at all.
 4. When the first real screen is drawn underneath, `sceneSettled` waits for
    fonts, decodes the pictures on screen and waits for the Lobby fighter's
    live rig (`.is-ready`), at most 2.5 s; then the bar fills and the curtain
-   fades in 300 ms (it takes taps as soon as the fade starts).
+   fades in 0.45 s (it takes taps as soon as the fade starts).
 5. Signed out, the curtain lifts as soon as the front door can show its
    sign-up / log-in panel. A server that is waking up, offline or failed
    keeps its own status and retry button. Once the server has answered, the
    curtain waits at most 12 s (`CURTAIN_CAP_MS`) and then shows whatever the
    game has.
+
+   **A new player's first battle** opens under this same curtain
+   (`training/first-battle.ts`, [onboarding.md](onboarding.md)): the bar goes
+   on from the profile (50%) through the training's room and its arena (to
+   97%), by itself between the few big pieces it waits for, which alone take
+   it no further than 80%, so the last second moves too
+   (`curtain/first-battle-bar.ts`), and the runner goes with every bit of it
+   (`creeps` in `curtain/runner-gait.ts`): it never stands still for more than
+   0.7 s, a slow start included, or goes back (owner, 1 Jan 2027). The match's own black loading never shows. The arena's wait ends by itself
+   (`arena-wait.ts`), so the 12 s don't cut it. Over the front door, the door
+   stays until the curtain fading in covers it: the Lobby isn't drawn under a
+   curtain still half clear.
 
 6. **Every Lobby panel is ready when the curtain lifts** (owner, 28 Nov:
    a tap on any tile must never show a wait). At sign-in, beside the
@@ -134,21 +146,25 @@ after another and the saved fighter and avatar were not waited for at all.
    the bottom a loading bar across the whole width, the runner on it, and
    one status line UNDER it at its left end (the owner, 27 Nov; before that
    the owner's style K of 20 Nov had the line over the bar and a tip above
-   it). Each startup step replaces the last status with a short cross-fade,
+   it). Each startup step fades the last status out, then the new one in,
    each shown at least 0.8 s so every step can be read (the curtain lifts
    once the status on screen has had its time), then the bar holds full for
    a beat and the curtain fades in 0.45 s. A shade along the bottom keeps
    the line readable on any painting. Every painting has the same chance,
    never twice in a row. The next start's painting is chosen and downloaded
    once the game is up (`ea-next-art`), so it is on the device before that
-   curtain needs it; a first start shows the plain cover. The painting
+   curtain needs it; a first start shows the dawn sky. The painting
    fades in once decoded; a missing one leaves ink behind the same layout.
    index.html's boot screen reads the same key and takes the same layout,
    so nothing moves at the hand-over either.
    Paintings are named `startup-art-<scene>.webp` in `src/art/loading-art/`:
    a scene shows only once its picture is there. The service worker does
-   not install them with the game (thirteen are 3 MB): it keeps the one each
+   not install them with the game (fourteen are 3.2 MB): it keeps the one each
    start downloads for the next (`sw.ts`, `arena-startup-art-v1`).
+   Thirteen are painted with champions in them; the fourteenth,
+   `calm-spire-road`, is the way to the Spire with nobody in it, modeled in
+   Blender from the story comic's view
+   ([how to make it](../scripts/comic-blender/spire_loading/README.md)).
 
 The status line shows the bar's percentage beside it once the server has
 answered (while it wakes up the bar is only an estimate, so no number).
@@ -202,23 +218,61 @@ together, and no cover ever traps them.
 return to Raids and the fighter frame by frame; `startup-curtain.spec.ts`
 checks the log-in and the dropped connection.
 
-## How the startup screens look (27 Nov 2026)
+## How the startup screens look (27 Nov 2026; the sky, 1 Jan 2027)
 
 One screen in two layers, both in the game's Poster look whatever look the
 page wears: `index.html`'s boot screen (its inline `<style>`, drawn before
 any code) and the curtain (`server-connection.css`). Ink, gold, Anton
-capitals, a square bar with a hard shadow; no artwork of their own. A first
-start (no painting yet) is the gold cover in halftone; later starts show
-the painting chosen the start before. Both draw the name in the two font
+capitals, a square bar with a hard shadow. A first start (no painting yet)
+has the dawn sky (below); later starts show the painting chosen the start
+before. Both draw the name in the two font
 files at `public/assets/fonts/anton-latin-…` and `archivo-latin-…`, the
 same files the look itself uses (`themes/poster/fonts.css`), fetched once.
 Changing the boot screen's `<style>` or markup needs no new CSP hash (only
 the inline scripts are hashed); keep the two layers' boxes in the same
 places (`startup-curtain.spec`, "hands over without moving").
 
+**The dawn sky** (owner, 1 Jan 2027: "Chọn A bình minh", in place of the
+yellow cover in halftone). It is the sky the front door's airship flies
+through (`welcome-deck/`): the same pictures, horizon, sun and drift, so the
+curtain lifts from one onto the other.
+
+- **Drawn in one place.** Its markup and styles (`.dawn-sky`) are in
+  `index.html` only. The curtain wears a copy (`curtain/dawn-sky.ts`), and
+  `offline.html` is built from the same page
+  (`build-tools/offline-page.ts`). `tests/unit/dawn-sky.test.ts` holds its
+  numbers to the airship's and the harness's page to the game's.
+- **Colors first.** `--dawn` and the sun's light are there from the first
+  frame; the three pictures, `loading="lazy"` so that they never compete
+  with the styles the first paint waits for, fade in once all are in. None
+  arriving leaves the colors. `sw.ts` keeps them for offline starts.
+- **One clock.** Every layer's drift starts at the page's time 0
+  (`keepSkyTime`), whichever copy draws it. Reduce motion and Low graphics
+  hold it still, as they hold the airship's.
+- **One sky at a time.** A small phone would hold every picture twice, so
+  the airship's is not drawn under the curtain (`data-sky-covered`) until
+  the curtain fades, and the curtain and its pictures leave the page after.
+- **The names never cross.** Lifting off the sky, the curtain's name, bar
+  and runner fade first (0.15 s), then the sky (0.45 s). Coming in
+  over the sign-in (a log-in), the sky is first and its words follow. A
+  painting fades with its words on it, as before.
+- **No words at first.** `index.html` knows no language yet, so its English
+  line fades in only after 2 s, by CSS; the curtain's own line is translated.
+- **Stopped** (a failed load, the server failed or offline, `offline.html`):
+  the same sky, still, the name where it was, the words under it in ink and
+  a gold button. Red stays for danger.
+- **The apps' launch pictures** are `--dawn` alone
+  (`node scripts/native-splash.mjs`, after changing it). An iPhone stretches
+  the picture over the screen, Android 11 and older too; Android 12 and later
+  show the app's icon on one color (`#F3D4CF`). The browser's and the
+  status bar's color follow the sky (`app/page-tint.ts`).
+
+`tests/visual/dawn-sky.spec.ts` checks all of it in the browser.
+
 **The runner** (`startup-runner.ts`, the owner's idea): the fighter this
 device showed last (`arena-featured-fighter`; Voltkit on a first start), in
-the skin it wears once the profile or this device's copy of it names one,
+the skin it last wore here (`lastWornSkins` reads this device's copy of the
+profile, before the account is known) until the profile names another,
 in the game's own side view facing right (`creatureSvg(id, "right")`, the
 battle rig's profile art, so nothing is downloaded), with its floor shadow
 and a hard drop shadow (owner, 17 Dec: they look good and stay). It stands

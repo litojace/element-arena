@@ -3,10 +3,7 @@
  * a chapter's last stage. Shown with the stage's other prizes on the world
  * map's card and on the stage's results.
  */
-import {
-  keeperNote,
-  notesWon,
-} from "../../../../../packages/shared/src/keeper-notes";
+import { notesWon } from "../../../../../packages/shared/src/keeper-notes";
 import { STORY_CHAPTERS } from "../../../../../packages/shared/src/story/catalog";
 import { t } from "../../i18n";
 import { noteMarkSvg } from "../../plaza/notes/note-mark";
@@ -19,7 +16,7 @@ const notesOf = (
   draw: (mark: string, name: string) => string,
 ) =>
   notesWon([stageId], STORY_CHAPTERS)
-    .map((id) => draw(noteMarkSvg(keeperNote(id).color), noteName(id)))
+    .map((id) => draw(noteMarkSvg(id), noteName(id)))
     .join("");
 
 /**

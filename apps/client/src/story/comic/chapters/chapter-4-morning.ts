@@ -31,6 +31,7 @@ const party: ComicActor[] = [
     pose: "idle",
     facing: "right",
     mood: "happy",
+    gaze: "up-right",
     spot: { x: 33, bottom: HEIGHTS_GROUND.nestDeck, height: 22 },
   },
   {
@@ -38,6 +39,7 @@ const party: ComicActor[] = [
     pose: "idle",
     facing: "right",
     mood: "happy",
+    gaze: "up-right",
     spot: { x: 40, bottom: HEIGHTS_GROUND.nestDeck, height: 22 },
   },
   {
@@ -45,6 +47,7 @@ const party: ComicActor[] = [
     pose: "idle",
     facing: "left",
     mood: "happy",
+    gaze: "up-left",
     spot: { x: 60, bottom: HEIGHTS_GROUND.nestDeck, height: 22 },
   },
 ];
@@ -287,6 +290,7 @@ const troubled: Pick<ComicPanel, "backdrop" | "width" | "actors"> = {
       pose: "idle",
       facing: "right",
       mood: "normal",
+      gaze: "up-right",
       spot: { x: 34, bottom: HEIGHTS_GROUND.nestDeck, height: 25 },
     },
     {
@@ -294,6 +298,7 @@ const troubled: Pick<ComicPanel, "backdrop" | "width" | "actors"> = {
       pose: "idle",
       facing: "left",
       mood: "focus",
+      gaze: "up-left",
       spot: { x: 62.8, bottom: HEIGHTS_GROUND.nestDeck, height: 25 },
     },
   ],
@@ -629,6 +634,7 @@ const finishedBoo: ComicPanel = {
       mood: "normal",
       turns: [{ at: 2200, facing: "left" }],
       beats: [{ at: 500, pose: "basic" }],
+      onlySoft: true,
       spot: { x: 62, bottom: 14, height: 36 },
     },
   ],

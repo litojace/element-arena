@@ -312,13 +312,19 @@ function maze(
         0.3 * (1 - down) * Math.min(1, age / 0.07),
       );
   }
-  for (const p of pieces.sort((p, q) => footOf(p) - footOf(q)))
+  for (const p of pieces.sort((p, q) => footOf(p) - footOf(q))) {
+    const [a, b] = p.near;
+    fx.hidesShots({
+      ...{ x: (a.x + b.x) / 2, y: footOf(p), half: Math.abs(a.x - b.x) / 2 },
+      high: Math.min(...p.h),
+    });
     wallPiece(
-      fx.stand(footOf(p)),
+      fx.standOnFloor(footOf(p)),
       p,
       tones,
       1 - smoothstep(FLUSH + 0.04, FLUSH + LIES, left),
     );
+  }
 }
 
 /** The great eye over the maze, an owl's: `open` 0 shut to 1. */

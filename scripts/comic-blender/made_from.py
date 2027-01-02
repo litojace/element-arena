@@ -6,7 +6,10 @@ a script has changed since, so the comic never ships an older model.
 A place's scripts are its own folder's and the other places' it borrows from.
 The kit they share (this folder's own files, scripts/trail-blender) is left
 out: its options have defaults that never change, so one chapter's new option
-never asks every other place to render again (docs/story-scenery.md).
+never asks every other place to render again (docs/story-scenery.md). What a
+place shows of another model in the game (the Spire's, a court's) it names in
+its pictures.py as READS, and that counts: when the model changes, so does the
+comic.
 
 ship.py writes the note. By hand, only after a change that draws the same (a
 name, a comment):  python made_from.py <place> ...
@@ -91,7 +94,7 @@ def hash_of(files):
 def note(place, out=GAME):
     """Notes what this place's pictures in `out` were made from."""
     pictures = importlib.import_module(place + ".pictures")
-    files = scripts(place)
+    files = sorted({*scripts(place), *getattr(pictures, "READS", ())})
     path = os.path.join(out, NOTE)
     notes = {}
     if os.path.exists(path):
@@ -100,7 +103,7 @@ def note(place, out=GAME):
     notes[place] = {
         "inputs": hash_of(files),
         "scripts": files,
-        "pictures": sorted(n for n in [*pictures.PICTURES, *getattr(pictures, "SOFT", {})] if os.path.exists(os.path.join(out, n + ".webp"))),
+        "pictures": sorted(n for n in {*pictures.PICTURES, *getattr(pictures, "SOFT", {}), *getattr(pictures, "TRACED", {})} if os.path.exists(os.path.join(out, n + ".webp"))),
     }
     with open(path, "w", encoding="utf8") as f:
         json.dump(dict(sorted(notes.items())), f, indent=2)

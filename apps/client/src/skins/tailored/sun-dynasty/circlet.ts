@@ -1,3 +1,10 @@
+import type { CharacterId } from "@arena/shared";
+import {
+  browPlace,
+  edgeOn,
+  roundShape,
+  type EdgePlace,
+} from "../props/edge-on";
 import { dot, line, smooth, type Pt } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import { lit } from "../glow";
@@ -62,6 +69,32 @@ export const circlet = (
   );
 };
 /** A round stone in a gold setting, lit. */
+export const sideStone = (
+  place: EdgePlace,
+  color: string,
+  ink: string,
+  r = 4.6,
+) =>
+  edgeOn(place, {
+    shape: roundShape(r + 1.9),
+    wall: GOLD.deep,
+    face: browStone([0, 0], color, ink, r),
+    deep: 2.4,
+    wide: 0.5,
+  });
+/** The stone in the middle of the brow: edge on from the side, unseen from behind. */
+export const stoneAtBrow = (
+  dir: RedesignView,
+  head: CharacterId,
+  color: string,
+  ink: string,
+  r: number,
+) =>
+  dir === "up"
+    ? ""
+    : dir === "left"
+      ? sideStone(browPlace(head, 68, 0.4), color, ink, r)
+      : browStone([100, 67], color, ink, r);
 export const browStone = (
   [x, y]: Pt,
   color: string,

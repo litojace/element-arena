@@ -161,7 +161,7 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
     if (up <= 0.02) continue;
     const inset = p.kind === "hedge" ? r - size * 1.05 : r * p.d,
       foot = onRing(at.x, at.y, inset, p.a),
-      g = fx.stand(foot.y),
+      g = fx.standOnFloor(foot.y),
       sway = Math.sin(s.now / 420 + p.n * 1.7 + foot.x / 60) * 2.4;
     if (p.kind === "tuft" && !fx.lavish) stillTuft(g, foot, p.n, high, alpha);
     else if (p.kind === "tuft") tuft(g, foot, p.n, high, sway, alpha);

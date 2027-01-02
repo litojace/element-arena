@@ -1,4 +1,5 @@
 import { onVisibilityChange } from "./app/lifecycle";
+import { LiveShade } from "./art/stage-shade";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey";
 import Phaser from "phaser";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -16,7 +17,9 @@ import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { keepRigPartsAsPixels, type RigPixels } from "./animation/rig-raster";
 import { roundStrokeCorners } from "./animation/canvas-corners";
-import { sceneRoom, drawCollectionAura } from "./skins/collection-fx";
+import { drawCollectionAura } from "./skins/collection-fx";
+import type { SceneBox } from "./shop-stage/held-box";
+import { sceneBox } from "./skins/scene-box";
 import { auraScale as auraSizeFor } from "./aura-size";
 import { liftedViewBox, stageLift } from "./fighter-art";
 import {
@@ -43,18 +46,23 @@ import {
   lobbyPad,
   SHOP_PREVIEW,
   previewZoom,
-  shopPreviewCamera,
-  fitDrop,
-  previewViewBox,
   previewAuraScale,
-  stageSideRoom,
-  stageSideZoom,
   stageGroundPoint,
   previewCanvas,
   type PreviewCanvas,
   previewTextureScale,
   type LobbyPad,
 } from "./shop-preview-layout";
+import {
+  cameraBetween,
+  cameraViewBox,
+  restCamera,
+  stageCamera,
+  stageView,
+  STAGE_MOVE_MS,
+  type StageCamera,
+  type StageView,
+} from "./shop-stage/camera";
 import { RIG_TIER } from "./animation/rig-depth";
 import { SceneCanvas, type FighterCanvas } from "./stage-scene/scene-canvas";
 
@@ -182,6 +190,8 @@ export function mountShopPreview(
   /** On the Lobby's stage: the room its canvas holds around the fighter,
    *  whether a tap moves it, and the edges of that canvas and of its worn
    *  entrance's (rig.fadeBounds, rig.worn), in the rig's world. */
+  /** The page's shadow under the Lobby's or the results' fighter. */
+  let shade: LiveShade | undefined;
   let lobby:
     | {
         held: LobbyPad;
@@ -306,29 +316,40 @@ export function mountShopPreview(
     loadedScale = Math.max(loadedScale, scale);
     void pixels?.sharpen([...layers, ...(worn ? assets(worn) : [])], scale);
   };
-  /** The band at the canvas's top the fighter keeps clear of, in viewport
-   *  units (the stage's --fit-drop: a phone's Entrance and Victory buttons;
-   *  shop-preview-layout.ts shopPreviewCamera). Measured on resize. */
-  let topBand = 0;
-  /** How far the stage shows on the fighter's narrower side, in viewport
-   *  units (stageSideRoom: a phone's stage hides the canvas's sides).
-   *  Measured on resize. */
-  let sideRoom = Infinity;
-  /** The zoom that keeps a drawn scene's width on the stage (Rainbow's
-   *  arch on a phone; stageSideZoom). */
-  const room = () => sceneRoom(action, look, worn?.skin);
-  const sideZoom = () => stageSideZoom(sideRoom, room().half);
-  const sceneTop = () => room().top;
-  const camera = () =>
+  /** The Shop's stage as it is laid out (shop-stage/camera.ts), measured on
+   *  resize, and the room its look's entrance or victory takes while it plays. */
+  let stage: StageView | undefined;
+  let playing: SceneBox | undefined;
+  /** The framing the camera comes from, and since when: it eases to a scene's
+   *  and back (not where the whole stage is moved, holdSize). */
+  let easing: { from: StageCamera; since: number } | undefined;
+  const framed = (): StageCamera =>
     selection
-      ? { zoom: previewZoom(action), centerY: framing.cameraY }
-      : shopPreviewCamera(
-          action,
-          viewportHeight,
-          topBand,
-          sideZoom(),
-          sceneTop(),
-        );
+      ? {
+          zoom: previewZoom(action),
+          centerX: framing.x,
+          centerY: framing.cameraY,
+        }
+      : stage
+        ? stageCamera(stage, playing)
+        : restCamera(viewportHeight);
+  const camera = (): StageCamera => {
+    if (!easing) return framed();
+    const t = performance.now() - easing.since;
+    if (t >= STAGE_MOVE_MS) easing = undefined;
+    return easing ? cameraBetween(easing.from, framed(), t) : framed();
+  };
+  /** The still fighter and the stage light (stage-light.ts) follow the
+   *  camera's frame, so the light's disc stays under the rig's feet. The still
+   *  fighter is raised onto the light's floor as the rig is (fighter-art.ts
+   *  stageLift); the light stays. */
+  const aimStill = () => {
+    const frame = cameraViewBox(camera(), viewportHeight);
+    host.querySelector(":scope > .stage-light")?.setAttribute("viewBox", frame);
+    host
+      .querySelector(".shop-preview-fallback > svg")
+      ?.setAttribute("viewBox", liftedViewBox(frame, raise()));
+  };
   /** Moved into a new panel (updatePanel's keepPose): drawing waits for
    *  its first paint, and Phaser re-reads its parent at the first measure. */
   let settling = false,
@@ -366,10 +387,7 @@ export function mountShopPreview(
     const nextHeight = selection
       ? framing.height
       : Math.max(1, Math.round((framing.width * height) / width));
-    if (!selection) {
-      topBand = (fitDrop(host) * framing.width) / width;
-      sideRoom = stageSideRoom(host, host.closest(".fit-stage"));
-    }
+    if (!selection) stage = stageView(host);
     const next = canvasFor(nextHeight);
     let emptied = false;
     if (
@@ -392,25 +410,7 @@ export function mountShopPreview(
         density: previewDensity(window.devicePixelRatio || 1),
       };
     }
-    // The still fighter and the stage light (stage-light.ts) follow the
-    // camera's frame, so the light's disc stays under the rig's feet.
-    // The still fighter is raised onto the light's floor as the rig is
-    // (fighter-art.ts stageLift); the light stays.
-    if (!selection) {
-      const frame = previewViewBox(
-        action,
-        viewportHeight,
-        topBand,
-        sideZoom(),
-        sceneTop(),
-      );
-      host
-        .querySelector(":scope > .stage-light")
-        ?.setAttribute("viewBox", frame);
-      host
-        .querySelector(".shop-preview-fallback > svg")
-        ?.setAttribute("viewBox", liftedViewBox(frame, raise()));
-    }
+    if (!selection) aimStill();
     scene.paintFloor();
     scene.pointCamera();
     dirty = true;
@@ -564,6 +564,7 @@ export function mountShopPreview(
     if (disposed) return;
     // Keep the last fully posed rig visible while the next look decodes. Hiding
     // it first caused a static-art flash on every skin/champion switch.
+    const samePanel = panel === next;
     const showing = !!rig && !!host?.classList.contains("is-ready");
     const retainPose =
       ((placement === "shop" && nextPlacement === "shop") ||
@@ -668,11 +669,26 @@ export function mountShopPreview(
           ? { [piece.slot]: id }
           : {};
     action = host.dataset.previewAction!;
+    const before = samePanel && stage && !paused ? camera() : undefined,
+      wasPlaying = playing;
+    playing = selection ? undefined : sceneBox(action, champion, look, worn);
+    easing =
+      before && (playing || wasPlaying)
+        ? { from: before, since: performance.now() }
+        : undefined;
+    if (easing) aimStill();
     // The Lobby's canvas makes room for how this fighter moves; its box grows
     // to match (lobby.css reads the pad). The size observer, observing the
     // new host, resizes the canvas.
     lobby = undefined;
+    shade = undefined;
     if (placement === "lobby") {
+      // (A stage elsewhere may have no shadow of the page's under it.)
+      const floor = ending
+        ? panel
+        : panel.querySelector<HTMLElement>(".lobby-floor, .lobby-podium");
+      if (floor)
+        shade = new LiveShade(floor, ending ? "results" : "lobby", champion);
       const moves = host.dataset.previewMoves !== undefined,
         stage = lobbyFraming(moves);
       framing = stage;
@@ -997,7 +1013,7 @@ export function mountShopPreview(
       const view = camera();
       this.cameras.main
         .setZoom(view.zoom * resolution)
-        .centerOn(framing.x, view.centerY);
+        .centerOn(view.centerX, view.centerY);
     }
     update(_time: number, delta: number) {
       if (
@@ -1019,6 +1035,10 @@ export function mountShopPreview(
       // scene's last clouds cut at the small stage's edges.
       clock += paused || replayed ? 0 : previewFrameTime(delta, woke);
       woke = replayed = false;
+      if (easing) {
+        this.pointCamera();
+        aimStill();
+      }
       const nextCycle = action === "idle" ? 0 : Math.floor(clock / 4400);
       if (nextCycle !== cycle) {
         rig.controller.reset();
@@ -1091,6 +1111,7 @@ export function mountShopPreview(
       rig.root.setScale(framing.scale);
       rig.render(pose, x, y, clock, 1, paused && motion.matches, ground.y);
       if (ending) this.carryGround(rig);
+      shade?.follow(rig, delta / 1000);
       this.showWornScene();
       if (!drawn) {
         drawn = true;
@@ -1202,6 +1223,7 @@ export function mountShopPreview(
         syncLoop();
       },
       holdSize(on: boolean) {
+        easing = undefined;
         sizeHeld = false;
         resizeStage();
         sizeHeld = on;
@@ -1236,12 +1258,11 @@ export function mountShopPreview(
         const canvas = game?.canvas;
         if (!canvas || !ready || disposed) return undefined;
         const box = canvas.getBoundingClientRect(),
-          { zoom, centerY } = camera(),
+          { zoom, centerX, centerY } = camera(),
           px = (box.width / framing.width) * zoom;
         if (!px) return undefined;
-        // The camera looks at the framing's own centre (PreviewScene.update).
         return {
-          x: box.left + box.width / 2,
+          x: box.left + box.width / 2 + (framing.x - centerX) * px,
           y: box.top + box.height / 2 + (framing.y - centerY) * px,
           unit: framing.scale * px,
         };

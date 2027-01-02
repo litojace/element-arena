@@ -37,8 +37,10 @@ describe("a redesigned champion as a Void Knight", () => {
 
   it("Halcyra's own brow gem gives way to the crown", () => {
     useRedesign("halcyra", POLISHED.halcyra!);
+    // From the side it stands on the brow's edge, drawn round its own middle.
+    const gems = { down: /<path d="M100 59L/, left: /<path d="M0\.6 -8\.6L/ };
     for (const dir of ["down", "left"] as const) {
-      const gem = /<path d="M\d+ 59L/;
+      const gem = gems[dir];
       expect(creatureSvgRenderer("halcyra", dir)("flame")).toMatch(gem);
       const crowned = drawn("halcyra", "halcyra-starfletch", dir, 1)("flame");
       expect(crowned).not.toMatch(gem);

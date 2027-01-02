@@ -17,7 +17,6 @@ import { lowGraphics } from "../../graphics-quality";
 import type { SkinLook } from "../../creature-design";
 import { PoseUnpainted } from "./still-painter";
 import {
-  comicZoom,
   inItsStone,
   poseKey,
   type PaintedPose,
@@ -34,6 +33,11 @@ import {
   loadScenery,
 } from "./comic-backdrops";
 import { canvasOf } from "./scenery/picture-canvas";
+import {
+  loadWater,
+  type WaterName,
+  type WaterSheet,
+} from "./water/water-sheets";
 import { buildPanel } from "./comic-panel";
 import {
   armsAtRest,
@@ -41,7 +45,7 @@ import {
   facingAt,
   finalFacing,
   asleepAt,
-  finalGaze,
+  drawnGazeAt,
   finalMood,
   finalPose,
   motionEnds,
@@ -52,6 +56,7 @@ import { actsAtRest, actsCalm } from "./acting/acts";
 import { settleTouch, striking } from "./comic-touch";
 import { closestIn } from "./painted-size";
 import { ComicDropped, Pace } from "./pace";
+import { COMIC_SHARPNESS, comicZoom, type Sharpness } from "./sharpness";
 import { PagesInTurn } from "./pages-in-turn";
 import type {
   Comic,
@@ -122,13 +127,15 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     stone: a.stone,
     emptyHands: a.emptyHands || putsAway(a),
     armsLow: a.armsLow,
+    tailHeld: a.tailHeld,
     bareHead: a.bareHead,
     silhouette: a.silhouette,
     singed: a.singed,
     light: a.light,
     // One of a layer that leans in its panel leans as a picture (comic-panel.ts).
     lean: a.layer && a.leans ? undefined : a.lean,
-    headLean: a.headLean,
+    // (A picture that is turned over leans the other way.)
+    headLean: a.mirrored && a.headLean ? -a.headLean : a.headLean,
     meditates: a.meditates,
     changed: !!a.changes,
     tilt: a.tilt,
@@ -145,7 +152,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     glasses: a.glasses,
     stars: a.stars,
     mood: finalMood(a),
-    gaze: finalGaze(a),
+    gaze: drawnGazeAt(a, Infinity),
     faces: toldFaces(a),
     asleep: asleepAt(a, Infinity),
     onFloor: isGuest(a.who) && !a.noShadow && !a.floats && !a.silhouette,
@@ -161,6 +168,8 @@ export class ComicStage {
   private readonly scenery = new Map<string, HTMLImageElement>();
   /** Painted props drawn as canvases for the panels, by picture (prop()). */
   private readonly props = new Map<HTMLImageElement, HTMLCanvasElement>();
+  /** The sheets of moving water, one of each for the whole comic. */
+  private readonly water = new Map<WaterName, WaterSheet>();
   /** The panels whose cast didn't paint or couldn't be put in: they have
    *  their words, and nobody. */
   private readonly castless = new Set<ComicPanel>();
@@ -170,7 +179,9 @@ export class ComicStage {
     private readonly you: ComicYou,
     private rigs: ComicRigGame | undefined,
     private readonly pace: Pace,
+    castActs: boolean,
   ) {
+    this.live = castActs || !lowGraphics();
     const pages = [...script.pages];
     this.comic = { ...script, pages };
     const make = async (page: number) => {
@@ -197,27 +208,44 @@ export class ComicStage {
    * Whether the cast is live. Unless on Low graphics: with Reduce motion it
    * still changes pose, as the stages' rigs do (comic-timing.ts, actorFrame).
    */
-  private readonly live = !lowGraphics();
+  private readonly live: boolean;
 
   /** Whether the cast changes pose: without it (Low graphics) it holds its last. */
   get castLive() {
     return this.live && this.rigs !== undefined;
   }
 
+  /** The panels played from now on are drawn this sharp. */
+  drawNextAt(sharpness: Sharpness) {
+    this.rigs?.drawNextAt(sharpness);
+  }
+
   /**
    * Boot the rig game and make the first page; the others follow in their
    * turn. `pace`: at once, or behind what plays; one dropped before the
    * first page is made throws ComicDropped, all it had made let go.
+   * `castActs`: the cast is live on Low graphics too (the premiere's film).
+   * `sharpness`: how sharp the cast is drawn.
    */
-  static async open(comic: Comic, you: ComicYou, pace = Pace.hurried()) {
+  static async open(
+    comic: Comic,
+    you: ComicYou,
+    pace = Pace.hurried(),
+    { castActs = false, sharpness = COMIC_SHARPNESS } = {},
+  ) {
     let rigs: ComicRigGame | undefined;
     try {
-      rigs = await ComicRigGame.boot(ordersOf(comic, you), comicZoom(), pace);
+      rigs = await ComicRigGame.boot(
+        ordersOf(comic, you),
+        comicZoom(sharpness),
+        pace,
+        sharpness,
+      );
     } catch (error) {
       if (error instanceof ComicDropped) throw error;
       castFailed(comic, you, error);
     }
-    const stage = new ComicStage(comic, you, rigs, pace);
+    const stage = new ComicStage(comic, you, rigs, pace, castActs);
     try {
       await stage.pages.start();
     } catch (error) {
@@ -237,6 +265,7 @@ export class ComicStage {
     const [scenery, painted] = await Promise.all([
       loadScenery({ pages: [page] }, this.pace),
       this.paintCast(page),
+      loadWater(page, this.water, this.pace.fetch),
     ]);
     // (One dropped meanwhile leaves its pictures out, and says nothing.)
     await this.pace.pause();
@@ -322,6 +351,7 @@ export class ComicStage {
           {
             pose: (a) => this.still(a, panel),
             prop: (thing) => this.prop(thing, panel),
+            water: (water) => this.water.get(water),
           },
           p,
         );
@@ -398,19 +428,18 @@ export class ComicStage {
     if (!this.plays(panel)) return false;
     const shot = node.querySelector<HTMLElement>(".sc-shot");
     if (!shot) return false;
-    const shades = panel.actors.map((_, i) =>
-      shot.querySelector<HTMLElement>(`.sc-shade[data-actor="${i}"]`),
-    );
+    const shadow = (kind: "sc-shade" | "sc-cast", i: number) =>
+      shot.querySelector<HTMLCanvasElement>(`.${kind}[data-actor="${i}"]`) ??
+      undefined;
     // Who stands in the scenery keeps its still (ComicActor.layer).
     const cast = panel.actors.flatMap((actor, i) => {
       if (actor.layer) return [];
       const order = orderFor(actor, this.you);
       const painted = this.stills.get(poseKey(order));
       if (!painted) return [];
-      const shade = shades[i] ?? undefined;
-      const thrown =
-        shade?.querySelector<HTMLElement>(".sc-thrown") ?? undefined;
-      return [{ actor, order, painted, shade, thrown }];
+      const shade = shadow("sc-shade", i),
+        shape = shadow("sc-cast", i);
+      return [{ actor, order, painted, shade, shape }];
     });
     node.classList.remove("is-live", "is-resting");
     const { from, to } = cameraOf(panel);
@@ -473,5 +502,7 @@ export class ComicStage {
     this.stills.clear();
     for (const c of this.props.values()) c.width = c.height = 0;
     this.props.clear();
+    for (const { picture } of this.water.values()) picture.close();
+    this.water.clear();
   }
 }

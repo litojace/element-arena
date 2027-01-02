@@ -16,8 +16,6 @@
 //   below, from scripts/app-icons): each its own icon set, with the same
 //   three appearances, and a 144 px thumbnail in public/icons/app-icons for
 //   the picker (with one of the default icon),
-// - the iPhone launch screen: the icon's fighters, whole and facing each
-//   other, on the app's background colour #0b1020 (capacitor.config.ts),
 // - the PWA icons in apps/client/public/icons. Android may crop the maskable
 //   one to a circle of 80% of its width, so there the [data-shrink] groups
 //   shrink toward the centre until the circle holds eyes, mouths and burst,
@@ -26,10 +24,15 @@
 //   further, to Android's 66 dp circle of its 108 dp layer (the background, values/ic_launcher_background.xml, is the app's colour), its
 //   monochrome layer for themed icons (Android 13: the one-color
 //   app-icon-stencil.svg), and the legacy square and round icons for
-//   Android 7; and its launch pictures, the fighters as on iPhone.
+//   Android 7.
+//
+// (The apps' launch pictures, the dawn sky: scripts/native-splash.mjs.)
 //
 // Each empty <svg data-fighter="..."> in the icon is filled with that
-// fighter's portrait.svg, so the icon follows any redraw of the fighters.
+// fighter's drawing in scripts/app-icons/fighters. Those are the drawings the
+// owner approved for the icons, kept apart from the game's portrait.svg files:
+// a redraw of a fighter must not change an approved icon. To renew the icons,
+// copy the new portrait.svg there and show the owner.
 //
 // The SVG is drawn by the Chromium that Playwright uses (set PW_CHROMIUM to
 // use another binary). Apple's guidance for the appearances:
@@ -89,23 +92,10 @@ const LEFT_OUT = { glacelle: ["M68 114L", "M132 114L"] };
 const GROUNDED = {
   glacelle: { fills: ["finLRoot", "finRRoot"], color: "#c3eeff" },
 };
-/** The launch pictures' long and short sides in px, by density. */
-const ANDROID_SPLASH_SIZES = [
-  ["mdpi", 480, 320],
-  ["hdpi", 800, 480],
-  ["xhdpi", 1280, 720],
-  ["xxhdpi", 1600, 960],
-  ["xxxhdpi", 1920, 1280],
-];
-/** The launch pictures' fighters: this share of the picture's short side. */
-const ANDROID_SPLASH_ART = 0.5;
 
-/** A fighter's drawing, without its own <svg> element, and its viewBox. */
+/** A fighter's approved drawing, without its own <svg> element, and its viewBox. */
 function portrait(name) {
-  const file = readFileSync(
-    `apps/client/public/assets/fighters/${name}/portrait.svg`,
-    "utf8",
-  );
+  const file = readFileSync(`scripts/app-icons/fighters/${name}.svg`, "utf8");
   return {
     art: file.slice(file.indexOf(">") + 1, file.lastIndexOf("</svg>")),
     box: file.match(/viewBox="([^"]+)"/)[1],
@@ -184,20 +174,6 @@ const stencil = facesShrunk(
   ADAPTIVE_FACE_SCALE,
 );
 const dark = darken(svg, "app-icon.svg");
-
-// The launch screen: the fighters whole, side by side, the later ones
-// mirrored to face the first.
-const width = 1024 / fighters.length;
-const fightersOnly = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">${fighters
-  .map((name, i) => {
-    const { art, box } = portrait(name);
-    const x = i * width;
-    const drawing = `<svg x="${x}" y="${(1024 - width) / 2}" width="${width}" height="${width}" viewBox="${box}">${art}</svg>`;
-    return i === 0
-      ? drawing
-      : `<g transform="translate(${2 * x + width} 0) scale(-1 1)">${drawing}</g>`;
-  })
-  .join("")}</svg>`;
 
 const assets = "apps/client/ios/App/App/Assets.xcassets/";
 const pwa = "apps/client/public/icons/";
@@ -387,30 +363,13 @@ async function writeAndroid() {
       await render(stencil, layer, { format: "gray-alpha" }),
     );
   }
-  // The launch pictures, in the sizes Capacitor's template ships.
-  const splashes = [["drawable", 480, 320]];
-  for (const [density, long, short] of ANDROID_SPLASH_SIZES) {
-    splashes.push([`drawable-land-${density}`, long, short]);
-    splashes.push([`drawable-port-${density}`, short, long]);
-  }
-  for (const [folder, w, h] of splashes) {
-    mkdirSync(res + folder, { recursive: true });
-    writeFileSync(
-      `${res}${folder}/splash.png`,
-      await render(
-        fightersOnly,
-        Math.round(Math.min(w, h) * ANDROID_SPLASH_ART),
-        { canvas: w, height: h },
-      ),
-    );
-  }
 }
 
 if (ANDROID_ONLY) {
   await writeAndroid();
   await browser.close();
   console.log(
-    `Rendered the Android app's launcher icons (${fighters.join(" vs ")}) and launch pictures.`,
+    `Rendered the Android app's launcher icons (${fighters.join(" vs ")}).`,
   );
   process.exit(0);
 }
@@ -438,13 +397,6 @@ for (const [set, file] of ALTERNATES) {
   );
 }
 
-const splash = await render(fightersOnly, 820, { canvas: 2732 });
-for (const name of [
-  "splash-2732x2732.png",
-  "splash-2732x2732-1.png",
-  "splash-2732x2732-2.png",
-])
-  writeFileSync(assets + "Splash.imageset/" + name, splash);
 for (const [name, size] of [
   ["arena-192.png", 192],
   ["arena-512.png", 512],
@@ -456,5 +408,5 @@ await writeAndroid();
 
 await browser.close();
 console.log(
-  `Rendered the app icon (${fighters.join(" vs ")}) and ${ALTERNATES.length} alternates, each default, dark and tinted, with their Settings thumbnails; the launch screen; the PWA icons; and the Android app's icons and launch pictures.`,
+  `Rendered the app icon (${fighters.join(" vs ")}) and ${ALTERNATES.length} alternates, each default, dark and tinted, with their Settings thumbnails; the PWA icons; and the Android app's icons.`,
 );

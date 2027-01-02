@@ -1,3 +1,4 @@
+import { edgeOn, roundShape } from "../../props/edge-on";
 import {
   dot,
   flat,
@@ -79,8 +80,21 @@ const clothes = (k: Kit, dir: RedesignView) =>
   shirtCollar(k, dir, WORK_SHIRT);
 /** The top of its head, which hides the antenna's foot from behind. */
 const SKULL = 52;
+/** The steel plate that holds the antenna's foot. */
+const plate =
+  dot(0, 0, 7, 7, INK) +
+  dot(0, 0, 5.4, 5.4, STEEL.mid) +
+  flat("M-5 -1Q-4 -5 0 -5.2Q-2.6 -2 -5 -1Z", STEEL.lit) +
+  dot(0, 0, 2.4, 2.4, INK) +
+  dot(0, 0, 1.4, 1.4, BRASS);
 /** Up from the band over its brow: a spring with a signal lamp at the end. */
-const antenna = (k: Kit, x: number, y: number, tall: number, base: boolean) => {
+const antenna = (
+  k: Kit,
+  x: number,
+  y: number,
+  tall: number,
+  base?: "facing" | "edge-on",
+) => {
   const top = y - tall,
     foot = base ? y : SKULL;
   const spring = Array.from({ length: 5 }, (_, i) => {
@@ -96,16 +110,20 @@ const antenna = (k: Kit, x: number, y: number, tall: number, base: boolean) => {
     dot(x, top - 3, 5.2, 5.2, INK) +
     dot(x, top - 3, 3.9, 3.9, SIGNAL) +
     dot(x - 1.2, top - 4.4, 1.2, 1.2, "#ffffff") +
-    (base
-      ? group(
-          dot(0, 0, 7, 7, INK) +
-            dot(0, 0, 5.4, 5.4, STEEL.mid) +
-            flat("M-5 -1Q-4 -5 0 -5.2Q-2.6 -2 -5 -1Z", STEEL.lit) +
-            dot(0, 0, 2.4, 2.4, INK) +
-            dot(0, 0, 1.4, 1.4, BRASS),
-          `translate(${x} ${y})`,
+    (base === "edge-on"
+      ? edgeOn(
+          { at: [x - 0.6, y + 1], turn: 32 },
+          {
+            shape: roundShape(6.2),
+            wall: STEEL.deep,
+            face: plate,
+            deep: 2.4,
+            wide: 0.5,
+          },
         )
-      : "")
+      : base
+        ? group(plate, `translate(${x} ${y})`)
+        : "")
   );
 };
 const headband = (k: Kit, dir: RedesignView) => {
@@ -122,8 +140,8 @@ const headband = (k: Kit, dir: RedesignView) => {
     ? band
     : band +
         (dir === "left"
-          ? antenna(k, 71, 64, 30, true)
-          : antenna(k, 100, 65, 31, true));
+          ? antenna(k, 65, 64, 30, "edge-on")
+          : antenna(k, 100, 65, 31, "facing"));
 };
 
 /**
@@ -144,7 +162,7 @@ export const COILEMUR: TailoredCostume = {
         over: (k) => headband(k, dir),
         // From behind only its end is seen, over the skull.
         ...(dir === "up" && {
-          under: (k: Kit) => antenna(k, 100, 65, 31, false),
+          under: (k: Kit) => antenna(k, 100, 65, 31),
         }),
       },
     };

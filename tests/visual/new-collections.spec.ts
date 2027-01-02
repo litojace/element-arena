@@ -278,7 +278,7 @@ for (const size of SIZES.filter(
           // (art/tile-fill.ts; shop-tile-ranks.spec.ts), and most of
           // the stage the player sees, both feet on it: a phone's stage
           // shows less of the canvas than it holds, and until 4 Dec 2026
-          // it cut the arch's feet and clouds off (stageSideZoom). Since 25
+          // it cut the arch's feet and clouds off. Since 25
           // Dec 2026 the arch is wider than a phone's stage, so it plays over
           // the list there (screens/wide-stage.ts): the tile shows again, and
           // can be tapped, once it is over.

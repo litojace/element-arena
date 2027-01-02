@@ -6,11 +6,7 @@ import { hubOpen, hubScene, lobby, lobbyBusy, lobbyNewsUp } from "../lobby/hub";
 import { playModesOpen } from "../play-modes";
 import { party } from "../party/party";
 import { friendToOpen, myId, quickSearch, watching } from "./app-state";
-import { pendingInvite } from "../invite";
-
-/** This visit began on a link to a room or a friend: they came for that. */
-const cameByLink =
-  typeof location !== "undefined" && /[?&](room|friend)=/.test(location.search);
+import { cameByLink, pendingInvite } from "../invite";
 
 /** Whether the Lobby is free: never in a party, a queue or a room, over
  *  another screen, or before a popup that is due. */

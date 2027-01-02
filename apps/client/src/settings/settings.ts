@@ -28,7 +28,8 @@ import {
   lowGraphics,
   setGraphicsSetting,
 } from "../graphics-quality";
-import { locale, type Locale, LOCALES, setLocale, t } from "../i18n";
+import { changeLanguage } from "../language/change";
+import { locale, type Locale, LOCALES, t } from "../i18n";
 import { plaza, plazaLow, syncHub } from "../lobby/hub";
 import { iconLabel, type IconName, menuIcon } from "../menu-icons";
 import { INSTAGRAM_URL, isNativeApp, PRIVACY_URL } from "../native";
@@ -352,31 +353,34 @@ function languageRow() {
   const name = LOCALES.find((l) => l.id === locale())!.name;
   return `<div class="st-row"><span class="st-row-text"><b id="prefs-language">${t("settings.language")}</b><small>${t("settings.language.note")}</small></span><button type="button" id="settings-language" class="secondary btn-secondary st-action" aria-describedby="prefs-language" lang="${locale()}">${iconLabel("language", name)}</button></div>`;
 }
-/** The Language list, from Settings or the front door's MENU: each
+/** The Language list, from Settings or the front door's field: each
  *  language in its own words, the one in use marked; picking another loads
  *  the game again in it. Only Settings' list has a way back to Settings. */
-export function showLanguages(from: "settings" | "menu" = "settings") {
+export function showLanguages(from: "settings" | "front-door" = "settings") {
   const list = LOCALES.map(
     (l) =>
       `<li><button type="button" class="secondary btn-secondary lang-choice" data-locale="${l.id}" lang="${l.id}" aria-pressed="${l.id === locale()}">${l.name}</button></li>`,
   ).join("");
   dialog(
-    `<div class="language-screen" data-dialog-size="s">${from === "settings" ? `<button type="button" class="quiet" id="language-back">${iconLabel("back", t("settings.title"))}</button>` : ""}<h2>${t("settings.language")}</h2><ul class="lang-list">${list}</ul></div>`,
+    `<div class="language-screen" data-dialog-size="s"${from === "front-door" ? ' data-dialog-look="sign"' : ""}>${from === "settings" ? `<button type="button" class="quiet" id="language-back">${iconLabel("back", t("settings.title"))}</button>` : ""}<h2>${t("settings.language")}</h2><ul class="lang-list">${list}</ul></div>`,
   );
   const back = () =>
     from === "settings" ? showSettings() : $("close-dialog").click();
   if (from === "settings") $("language-back").onclick = back;
-  for (const b of Array.from(
+  const choices = Array.from(
     document.querySelectorAll<HTMLButtonElement>("[data-locale]"),
-  ))
-    b.onclick = () => {
+  );
+  for (const b of choices)
+    b.onclick = async () => {
       const id = b.dataset.locale as Locale;
       if (id === locale()) return back();
-      void setLocale(id); // Kept at once; the reload loads its lines.
-      // Every screen in the new language at once, the Lobby behind this
-      // one too: the game loads again (offered in the hub and at the front
+      // One pick at a time, while its words are fetched.
+      for (const choice of choices) choice.disabled = true;
+      // The game loads again in it (offered in the hub and at the front
       // door, never in a match, so nothing is lost).
-      location.reload();
+      if (await changeLanguage(id)) return;
+      for (const choice of choices) choice.disabled = false;
+      toast(t("hub.toast.noResponse"), "warn");
     };
 }
 /**

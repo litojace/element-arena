@@ -3,7 +3,7 @@ import { pauseClock } from "./paused-clock";
 import { openHub, openPlayModes, playMode, skipTour, snap } from "./helpers";
 
 // Quick Match (quick-match.ts, docs/pvp-plan.md item 1): for a player past
-// the coached first match, PLAY opens the mode screen with Quick Match
+// the first match, PLAY opens the mode screen with Quick Match
 // first; the search sheet
 // fits a phone in landscape, Cancel leaves the queue, and after the wait it
 // offers a labelled bot that starts by itself.
@@ -120,7 +120,7 @@ test("an unanswered offer starts a Quick Match bot by itself", async ({
   expect(errors).toEqual([]);
 });
 
-test("a new player's PLAY is still the coached Easy bot, not Quick Match", async ({
+test("a new player's PLAY is still an Easy bot, not Quick Match", async ({
   page,
 }) => {
   await skipTour(page);

@@ -20,7 +20,8 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { CHARACTERS } from "@arena/shared";
-import { skinSuffix } from "../animation/assets";
+import { skinOfSuffix, skinSuffix } from "../animation/assets";
+import { raisedOverTorso } from "../art/creature-part-order";
 import { huggedPose, type HuggedGrip } from "../animation/hugged-pose";
 import type { Redesign } from "../champion-redesign/registry";
 import type { CreaturePart, Mood, SkinLook } from "../creature-design";
@@ -53,6 +54,7 @@ import { claspingArm, liftedArm } from "./plaza-paw";
 import { gaitPose, type GaitInput } from "./plaza-gait";
 import { paintRig } from "./plaza-rig-paint";
 import { standOnGround } from "./plaza-stand";
+import { bendTail, drawBentTail } from "./plaza-tail";
 import type { PlazaView } from "./plaza-view";
 
 /** A painted picture, trimmed, and where it sits in its part's crop (art
@@ -76,6 +78,9 @@ export interface RigPart extends RigArt {
   bh: number;
   jx: number;
   jy: number;
+  /** The torso's own strap or stone again, over a raised arm: shown with one,
+   *  on the torso's joint. */
+  strapAgain?: boolean;
   /** A part the head carries: the head's joint (art units), which it
    *  turns and sinks about. */
   hx?: number;
@@ -300,10 +305,10 @@ export const rigGait = (
   out?: EmotePose,
 ) => {
   const { id, view, prop } = rig;
-  return standOnGround(
+  return bendTail(
     rig,
-    gaitPose({ ...gait, id, view, prop }, out),
-    gait.ground,
+    standOnGround(rig, gaitPose({ ...gait, id, view, prop }, out), gait.ground),
+    gait,
   );
 };
 
@@ -404,6 +409,27 @@ export function poseOffGround(pose: EmotePose, face: number) {
   };
 }
 
+/** What turns with the body, on the body's joint. */
+const onTorso = ({ part, strapAgain }: RigPart) =>
+  part === "backpiece" || strapAgain;
+/** Its parts from back to front, a raised arm over the torso as in battle. */
+const partsInOrder = (
+  { parts, view, suffix }: PlazaRig,
+  { armL, armR }: ReturnType<typeof rigArms>,
+) =>
+  view === "left"
+    ? parts
+    : raisedOverTorso(
+        parts,
+        { armL: armL.raised, armR: armR.raised },
+        ({ part }) => part,
+        view,
+        {
+          skin: skinOfSuffix(suffix),
+          strapAgain: parts.some((part) => part.strapAgain),
+        },
+      );
+
 /**
  * Draw `rig` in `pose` with its feet at (x, feet): `s` Plaza px for the
  * art's 200-unit width, `top` the sprite frame's top above the feet in
@@ -438,9 +464,10 @@ export function drawPlazaRig(
     g.translate(0, -mid);
   }
   const arms = rigArms(rig, pose);
-  for (const p of rig.parts) {
+  for (const p of partsInOrder(rig, arms)) {
     if (only && p.arm !== only) continue;
     if (putAway(rig, pose, p)) continue;
+    if (p.strapAgain && !arms.armL.raised && !arms.armR.raised) continue;
     const arm = p.arm ? arms[p.arm] : null,
       art = artOf(rig, pose, p, !!arm?.raised, face);
     const im = p.faces ? (p.faces.get(pose.mood) ?? p.image) : art.image;
@@ -478,7 +505,7 @@ export function drawPlazaRig(
         p.part === "scarf"
           ? 0
           : (arm?.rotation ??
-            pose[(p.part === "backpiece" ? "body" : p.part) as EmoteJoint] ??
+            pose[(onTorso(p) ? "body" : p.part) as EmoteJoint] ??
             0);
       if (turn) g.rotate(turn);
       if (arm && arm.scaleY !== 1) g.scale(1, arm.scaleY);
@@ -491,7 +518,10 @@ export function drawPlazaRig(
       held = pose.angler?.fish;
     if (held && p.arm && p.arm !== pose.angler!.rod)
       clipShoulder(g, left, up, wide, tall, (held * wide) / 2);
-    g.drawImage(im, left, up, wide, tall);
+    if (!(
+      p.part === "tail" && drawBentTail(g, rig, p, pose, [left, up, wide, tall])
+    ))
+      g.drawImage(im, left, up, wide, tall);
     if (hugs && joint) {
       g.setTransform(joint);
       drawHugged(g, p, hugs, A, Ay);

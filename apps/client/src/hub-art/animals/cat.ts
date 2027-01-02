@@ -1,11 +1,14 @@
 import {
   doing,
+  faceAs,
   hold,
   swell,
   turned,
   walkers,
   walkOn,
+  type Foot,
   type GaitSpec,
+  type Walker,
 } from "./gait";
 import { joint, reachTo, traceLimb, type Pt } from "./limb";
 import {
@@ -16,6 +19,12 @@ import {
   type Ctx,
   type Knot,
 } from "./kit";
+import { COAT, LIGHT, LINE, STRIPE, stripe, WHITE } from "./cat-coat";
+import { CAT_POSES, isCatPose } from "./cat-poses";
+import { makeCatTurned } from "./cat-turned";
+import { CAT_FEET, CAT_SAT, makeCatViews } from "./cat-views";
+import { gaitsAt, makeGroundShadow, type Heading } from "./heading";
+import { easeStance, footAt, standing, type Stance } from "./stance";
 import { canvasDisplay } from "../../canvas-fonts";
 import { riseThenThin } from "../../animation/fade-curves";
 
@@ -25,12 +34,6 @@ import { riseThenThin } from "../../animation/fade-curves";
  * its tail never quite still. Woken, it yawns first. It can walk too, on
  * the same joints as the corgi (limb.ts, gait.ts).
  */
-const COAT = "#f0a254",
-  STRIPE = "#b95f22",
-  LIGHT = "#ffd9a2",
-  WHITE = "#fff6ea",
-  LINE = "#65361c";
-
 const HIP: Pt = [-10.5, -15],
   SPINE = 20;
 const GAIT: GaitSpec = {
@@ -47,27 +50,38 @@ const GAIT: GaitSpec = {
   lift: 2.4,
 };
 
-export function makeCat(K: AnimalKit, B: Brushes) {
-  const { memo, blit, shadow, lt, dk, rgba } = K;
-  const { bake, ell, dot, soft, within, fur, melt, shut, fillLine } = B;
-  const walkerOf = walkers();
+/** The same cat's feet where the other headings show them. */
+const TURNED = gaitsAt(GAIT, CAT_FEET, CAT_SAT);
 
-  /** A tabby's stripe: from the spine down a side, tapering to a point. */
-  function stripe(
-    g: Ctx,
-    x: number,
-    y: number,
-    dx: number,
-    dy: number,
-    w: number,
-  ) {
-    g.beginPath();
-    g.moveTo(x - w, y);
-    g.quadraticCurveTo(x - w + dx * 0.1, y + dy * 0.6, x + dx, y + dy);
-    g.quadraticCurveTo(x + w + dx * 0.5, y + dy * 0.5, x + w, y);
-    g.closePath();
-    g.fill();
-  }
+export interface CatLook {
+  /** The way it faces; `face` mirrors every one but front and back. */
+  heading?: Heading;
+  /** Its head tipped to a side (radians). */
+  tip?: number;
+  /** 0 to 1: a slow blink, at somebody it trusts. */
+  slow?: number;
+  /** Reduce motion: its stances without the fidgeting. */
+  calm?: boolean;
+  /** Filled as it is drawn: where its open eyes are, for their shine at
+   *  night (`catShine`). */
+  eyes?: EyesSeen;
+}
+/** Eyes as last drawn: the canvas's transform there, where each is, and how
+ *  far they are open (0: none to see). */
+export interface EyesSeen {
+  at: DOMMatrix | null;
+  xs: readonly number[];
+  y: number;
+  open: number;
+}
+
+export function makeCat(K: AnimalKit, B: Brushes) {
+  const { memo, blit, lt, dk, rgba } = K;
+  const { bake, ell, dot, soft, within, fur, melt, shut, fillLine } = B;
+  const walkerOf = walkers(),
+    ground = makeGroundShadow(K, B, 20, 5);
+  /** Who wants to know where the eyes of the cat being drawn are. */
+  let eyesSeen: EyesSeen | undefined;
 
   /* ------------------------------------------------- the loaf on the bench */
 
@@ -398,6 +412,26 @@ export function makeCat(K: AnimalKit, B: Brushes) {
       }),
     );
 
+  function note(g: Ctx, xs: readonly number[], y: number, lid: number) {
+    if (!eyesSeen) return;
+    eyesSeen.at = g.getTransform();
+    eyesSeen.xs = xs;
+    eyesSeen.y = y;
+    eyesSeen.open = lid > 0.72 ? 0 : 1 - lid;
+  }
+  /** At night its eyes catch the light: over the dark, on top of the cat. */
+  function shine(g: Ctx, seen: EyesSeen, night: number) {
+    if (!seen.at || seen.open <= 0 || night <= 0) return;
+    g.save();
+    g.setTransform(seen.at);
+    g.globalCompositeOperation = "lighter";
+    for (const x of seen.xs) {
+      soft(g, x, seen.y, 4.4, 4 * seen.open, "#8dff9e", 0.24 * night);
+      soft(g, x, seen.y + 0.7, 1.9, 1.7 * seen.open, "#b8ffb0", 0.5 * night);
+    }
+    g.restore();
+  }
+
   /** The head at (x, y): the lids at `lid` (1 shut), a yawn, its ears. */
   function head(
     g: Ctx,
@@ -433,6 +467,7 @@ export function makeCat(K: AnimalKit, B: Brushes) {
       g.restore();
     }
     blit(g, snout(), 1.5, 2 - yawn * 0.5);
+    note(g, [-2.6, 4.4], -1.4, lid);
     if (lid > 0.72) blit(g, eyes(false), -2.6, -1.2);
     else {
       g.save();
@@ -485,6 +520,8 @@ export function makeCat(K: AnimalKit, B: Brushes) {
     }
     g.lineWidth = 1.5;
     g.stroke();
+    // Into the coat at its root, where a view from behind shows it.
+    if (!from) soft(g, a[0], a[1], 4, 4, COAT, 1);
     g.lineCap = "round";
     g.strokeStyle = rgba("#ffeccb", 0.6);
     g.lineWidth = 0.8;
@@ -665,67 +702,99 @@ export function makeCat(K: AnimalKit, B: Brushes) {
     g.fill();
     blit(g, paw(far), b[0] + 0.5, b[1], 1, false, 1, lean);
   }
-  function walk(g: Ctx, w: ReturnType<typeof walkerOf>, t: number) {
+  /** On its feet: how it holds itself (`s`), and its walk under that. */
+  function onFeet(
+    g: Ctx,
+    w: Walker,
+    t: number,
+    s: Stance,
+    home: GaitSpec["home"],
+    slow: number,
+  ) {
     const beat = w.stride * Math.PI * 2,
-      go = w.go,
-      hip: Pt = [HIP[0], HIP[1] + Math.cos(beat * 2) * 0.35 * go],
-      sho: Pt = [HIP[0] + SPINE, HIP[1] + 0.4 + Math.sin(beat * 2) * 0.5 * go],
-      [fh, ff, nh, nf] = w.feet;
-    const hind = (h: Pt, f: (typeof w.feet)[0]): Pt[] => {
-      const hock: Pt = [f.x - 2.4 - f.up * 0.4, f.y - 5.4 - f.up];
+      go = w.go * (1 - s.air),
+      hip: Pt = [
+        HIP[0] + s.hip[0],
+        HIP[1] + s.hip[1] + Math.cos(beat * 2) * 0.35 * go,
+      ],
+      sho: Pt = [
+        HIP[0] + SPINE + s.shoulder[0],
+        HIP[1] + 0.4 + s.shoulder[1] + Math.sin(beat * 2) * 0.5 * go,
+      ],
+      spine = Math.hypot(sho[0] - hip[0], sho[1] - hip[1]),
+      [fh, ff, nh, nf] = w.feet.map((f, i) => footAt(f, home[i], s, i));
+    const hind = (h: Pt, f: Foot): Pt[] => {
+      const hock: Pt = [
+        f.x - 2.4 - f.up * 0.4 * (1 - s.air) - s.flat * 2.8,
+        f.y - 5.4 - f.up + s.flat * 3.4,
+      ];
       return [h, joint(h, hock, 7.2, 6.4, 1), hock, [f.x, f.y - 1.4 - f.up]];
     };
-    const front = (h: Pt, f: (typeof w.feet)[0]): Pt[] => {
-      const wrist: Pt = [f.x - 0.3 - f.up * 0.5, f.y - 4 - f.up * 0.8];
+    const front = (h: Pt, f: Foot, i: number): Pt[] => {
+      // A paw held up bends at the wrist toward what it is held to.
+      const held = Math.min(1, -s.raised[i][1] / 12) * (1 - s.air),
+        wrist: Pt = [
+          f.x - 0.3 - Math.min(f.up, 4) * 0.5 - held * 1.4,
+          f.y - 4 - f.up * (1 - 0.2 * (1 - held)) + held * 5.4,
+        ];
       return [h, joint(h, wrist, 6.2, 6.6, -1), wrist, [f.x, f.y - 1.4 - f.up]];
     };
+    const lean = (f: Foot, k: number) => Math.min(f.up, 4) * k;
     leg(
       g,
       hind([hip[0] + 1.6, hip[1] + 1], fh),
       [3.8, 2.8, 1.8, 1.8],
       true,
-      -fh.up * 0.09,
+      lean(fh, -0.09),
     );
     leg(
       g,
-      front([sho[0] + 1.6, sho[1] + 1], ff),
+      front([sho[0] + 1.6, sho[1] + 1], ff, 1),
       [3.2, 2.4, 1.8, 1.8],
       true,
-      ff.up * 0.12,
+      lean(ff, 0.12),
     );
-    const sway = Math.sin(beat - 0.8) * 1.6 + Math.sin(t * 1.9) * 0.8;
+    const sway = Math.sin(beat - 0.8) * 1.6 * go + Math.sin(t * 1.9) * 0.8,
+      root: Pt = [hip[0] - 4.4, hip[1] - 4.6 + s.flat * 2],
+      [ax, ay, bx, by, cx, cy] = s.tail;
     tail(g, [
-      [hip[0] - 4.4, hip[1] - 4.6],
-      [hip[0] - 12, hip[1] - 3 + sway * 0.4],
-      [hip[0] - 10 - sway * 0.6, hip[1] - 15],
-      [hip[0] - 14 - sway * 1.4, hip[1] - 20],
+      root,
+      [root[0] + ax, root[1] + ay + sway * 0.4],
+      [root[0] + bx - sway * 0.6, root[1] + by],
+      [root[0] + cx - sway * 1.4, root[1] + cy],
     ]);
     g.save();
     g.translate(hip[0], hip[1]);
-    g.rotate(Math.atan2(sho[1] - hip[1], SPINE));
+    g.rotate(Math.atan2(sho[1] - hip[1], sho[0] - hip[0]));
+    g.scale(spine / SPINE, 1);
     blit(g, torso(), 0, 0);
     g.restore();
-    leg(
-      g,
-      front([sho[0] - 1, sho[1]], nf),
-      [4, 2.9, 2, 1.9],
-      false,
-      nf.up * 0.12,
-    );
+    const nearFront = () =>
+      leg(
+        g,
+        front([sho[0] - 1, sho[1]], nf, 3),
+        [4, 2.9, 2, 1.9],
+        false,
+        lean(nf, 0.12),
+      );
+    // A paw at its face is nearer than the head.
+    if (s.over < 0.5) nearFront();
     const back = hind(hip, nh);
-    leg(g, back, [4.8, 3.2, 2, 1.9], false, -nh.up * 0.09);
+    leg(g, back, [4.8, 3.2, 2, 1.9], false, lean(nh, -0.09));
     blit(
       g,
       haunch(),
-      hip[0] + 0.4,
-      hip[1] + 0.8,
+      hip[0] + 0.4 + s.flat * 1.4,
+      hip[1] + 0.8 - s.flat * 0.6,
       1,
       false,
       1,
-      (Math.atan2(back[1][1] - hip[1], back[1][0] - hip[0]) - 0.9) * 0.5,
+      (Math.atan2(back[1][1] - hip[1], back[1][0] - hip[0]) - 0.9) *
+        0.5 *
+        (1 - s.flat),
     );
     // The head rides level, as a walking cat's does.
-    const at: Pt = [HIP[0] + SPINE + 9, HIP[1] - 10.4];
+    const at: Pt = [HIP[0] + SPINE + 9 + s.head[0], HIP[1] - 10.4 + s.head[1]];
     reachTo(g, [sho[0] + 3.4, sho[1] - 3.4], [at[0] - 1, at[1] + 3], 8, () =>
       blit(g, neck(), 0, 0),
     );
@@ -733,12 +802,13 @@ export function makeCat(K: AnimalKit, B: Brushes) {
       g,
       at[0],
       at[1],
-      0,
+      s.nod,
       t,
-      Math.max(0.1, swell(t % 4.4, 0, 0.22, 0.09)),
-      0,
-      1,
+      Math.max(0.1, s.lid, slow, swell(t % 4.4, 0, 0.22, 0.09)),
+      s.open,
+      1 - s.back * 4,
     );
+    if (s.over >= 0.5) nearFront();
   }
 
   /** On the bench, asleep or awake. */
@@ -796,7 +866,20 @@ export function makeCat(K: AnimalKit, B: Brushes) {
     }
   }
 
-  /** `st`: sleep or awake (on the bench), or walk. */
+  const held: Parameters<typeof easeStance>[0] = new WeakMap();
+  const views = makeCatViews(K, makeCatTurned(K, B), {
+    leg,
+    neck,
+    haunch,
+    ear,
+    yawnMouth,
+    rope: (g, p) => tail(g, p),
+    eyesAt: note,
+    cornerHead: (g, p) => head(g, 0, 0, 0, p.at, p.lid, p.open, 1),
+  });
+
+  /** `st`: sleep or awake (on the bench), or what it does on its feet
+   *  (cat-poses.ts). */
   function cat(
     g: Ctx,
     st: string,
@@ -806,28 +889,65 @@ export function makeCat(K: AnimalKit, B: Brushes) {
     s = 1,
     face = 1,
     who?: object,
+    o: CatLook = {},
   ) {
     const w = walkerOf(who, "cat"),
-      dt = walkOn(w, GAIT, t, x, y, face, s);
-    if (st === "walk") shadow(g, x, y, 20 * s, 5 * s, 0.28);
+      onIts = isCatPose(st) ? st : null,
+      heading = (onIts && o.heading) || "side",
+      since = onIts ? doing(w, st, t) : 0,
+      to = onIts && CAT_POSES[onIts](since, !!o.calm),
+      spec =
+        heading === "side"
+          ? to
+            ? standing(GAIT, to)
+            : GAIT
+          : TURNED[heading][to?.flat ? "sat" : "up"],
+      slow = o.slow ?? 0;
+    eyesSeen = o.eyes;
+    if (eyesSeen) eyesSeen.open = 0;
+    if (o.heading && onIts) faceAs(w, heading, face, spec);
+    const dt = walkOn(w, spec, t, x, y, face, s);
+    if (onIts) {
+      ground.draw(g, heading, x, y, s);
+    }
     g.save();
     g.translate(x, y);
     g.scale(turned(w.turn) * s, s);
     g.lineCap = "round";
     g.lineJoin = "round";
-    if (st === "walk") walk(g, w, t);
-    else rest(g, w, t, dt, st === "awake");
+    if (!to) rest(g, w, t, dt, st === "awake");
+    else if (heading === "side")
+      onFeet(g, w, t, easeStance(held, w, to, since), spec.home, slow);
+    else
+      views.draw(g, heading, w.feet, {
+        sit: hold(w, "sit", to.flat, dt, 8),
+        go: w.go,
+        beat: w.stride * Math.PI * 4,
+        wag: Math.sin(t * 1.9) * 0.5 + swell(t % 3.7, 0, 0.7, 0.25) * 0.5,
+        breath: Math.sin(t * 2.2) * 0.3,
+        tip: o.tip ?? 0,
+        low: hold(w, "low", Math.max(0, to.head[1]) / 12, dt),
+        open: to.open,
+        flick: swell(t % 4.7, 0, 0.22, 0.09) * 0.34,
+        lid: Math.max(0.1, to.lid, slow, swell(t % 4.4, 0, 0.22, 0.09)),
+        at: t,
+      });
     g.restore();
   }
 
   /** Every part of the cat on the bench but its "z", whose font may still
    *  be loading: a cat asleep paints that with its first frame. */
   function warm() {
-    [loaf, paws, skull, snout, yawnMouth].forEach((part) => part());
+    ground.warm();
+    [loaf, paws, skull, snout, yawnMouth, torso, haunch, neck].forEach((part) =>
+      part(),
+    );
     for (const v of [true, false]) {
       ear(v);
       eyes(v);
+      paw(v);
     }
+    views.warm();
   }
-  return { cat, warm };
+  return { cat, shine, warm };
 }

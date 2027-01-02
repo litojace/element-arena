@@ -17,7 +17,6 @@
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
 import { FRAME } from "../scenery/vale-frame";
-import { LOW_LEFT } from "./ground-lights";
 
 /** The road, from its near edge to its far one: nobody stands in the grass
  *  before it (owner, 31 Dec). */
@@ -48,13 +47,11 @@ export const VALE_BACKDROPS = {
       near: [{ picture: "vale-near", anchor: "left", motion: "sway" }],
     },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   "vale-medium": {
     layers: { far: SKY, mid: [{ picture: "vale-mid" }] },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   /** Up close to the two who meet at the left of the road: the Coliseum is
@@ -62,7 +59,6 @@ export const VALE_BACKDROPS = {
   "vale-meeting": {
     layers: { far: landFrom(0.3), mid: [{ picture: "vale-mid" }] },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   "vale-close": {
@@ -71,7 +67,6 @@ export const VALE_BACKDROPS = {
       mid: [{ picture: "vale-mid-soft" }],
     },
     ground: "painted",
-    shadows: LOW_LEFT,
   },
   /** The morning after the finale, warm and early. */
   "vale-dawn": {

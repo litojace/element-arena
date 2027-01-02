@@ -56,9 +56,9 @@ def street_lamp(col, seed):
 LAMP_AT = (0.12, -0.10, 0.84)
 
 
-def sock(s, x, y, z, col, k=1.0):
+def sock(s, x, y, z, col, k=1.0, second="#ffffff"):
     leg = [(-0.030, 0), (-0.030, -0.115), (-0.020, -0.150), (0.020, -0.160), (0.070, -0.150), (0.078, -0.118), (0.045, -0.098), (0.030, -0.085), (0.030, 0)]
-    s.use(P.plain(col, second="#ffffff", mottle=0.14)).slab([(x + a * k, z + b * k) for a, b in leg], y - 0.014, y + 0.014)
+    s.use(P.plain(col, second=second, mottle=0.14)).slab([(x + a * k, z + b * k) for a, b in leg], y - 0.014, y + 0.014)
     s.use(P.plain("#f4eee0"))
     s.box((x, y, z - 0.012), (0.068 * k, 0.034, 0.028), 0.004)
     s.box((x + 0.060 * k, y, z - 0.134 * k), (0.034 * k, 0.034, 0.036 * k), 0.004)
@@ -159,18 +159,19 @@ def warning_cone(seed):
     return s.mesh()
 
 
-def spool(cable, seed):
-    """A drum of cable on its side, its end run out along the ground."""
+def spool(cable, seed, closed=False):
+    """A drum of cable on its side, its end run out along the ground. `closed`:
+    its turns without a seam, for one seen close."""
     s = Shape("spool", seed)
     flat = lambda z: s.use(P.wood()).lathe([(0.02, z), (0.235, z), (0.24, z + 0.012), (0.235, z + 0.028), (0.02, z + 0.028)], 30)
     flat(0.0)
     s.use(cable())
     for i in range(6):
-        torus(s, 0.165, 0.020, 0.048 + i * 0.030, n=28)
+        torus(s, 0.165, 0.020, 0.048 + i * 0.030, n=28, closed=closed)
     flat(0.215)
     s.use(P.plain("#3a2c3a")).lathe([(0.045, 0.244), (0.045, 0.247)], 16)
     s.use(timber("#8f6440", "#5a3a26"))
-    torus(s, 0.13, 0.006, 0.245)
+    torus(s, 0.13, 0.006, 0.245, closed=closed)
     s.use(cable()).tube([(0.17, -0.02, 0.05), (0.24, -0.06, 0.040), (0.36, -0.03, 0.036), (0.46, -0.10, 0.036), (0.60, -0.08, 0.036)], 0.015, 7)
     return s.mesh()
 
@@ -201,18 +202,22 @@ def big_transformer(seed):
     return s.mesh()
 
 
-def signal_post(seed):
+def signal_post(seed, lamps=(None, P.EAST), held=False):
+    """`lamps`: the top one's color and the lower one's; None is dark.
+    `held`: with the straps that hold its ladder to the post."""
     s = Shape("signalPost", seed)
     s.use(P.iron()).tube([(-0.04, 0, -0.03), (-0.04, 0, 1.12)], 0.032, 12)
     s.box((-0.04, 0, 0.02), (0.16, 0.16, 0.06), 0.012)
     s.use(P.plain("#3c4264")).slab([(-0.04 + 0.105 * math.cos(a), (1.40 if math.sin(a) >= 0 else 1.18) + 0.105 * math.sin(a)) for a in [k * TAU / 28 for k in range(28)]], -0.075, 0.05)
-    for z, col in ((1.39, None), (1.20, P.EAST)):
+    for z, col in zip((1.39, 1.20), lamps):
         s.use(P.lit(col, 1.25) if col else P.dark_glass()).ball((-0.04, -0.078, z), 0.060, (1, 0.35, 1), 3)
         s.use(P.iron()).tube([(-0.04 + 0.075 * math.cos(a), -0.13, z + 0.075 * math.sin(a)) for a in [k * math.pi / 12 for k in range(13)]], 0.013, 6)
     for x in (0.06, 0.16):
         s.tube([(x, 0.03, -0.02), (x, 0.03, 1.02)], 0.009, 6)
     for i in range(11):
         s.tube([(0.06, 0.03, 0.07 + i * 0.09), (0.16, 0.03, 0.07 + i * 0.09)], 0.007, 5)
+    for z in (0.30, 0.64, 0.98) if held else ():
+        s.box((0.06, 0.03, z), (0.22, 0.014, 0.022), 0.003)
     return s.mesh()
 
 

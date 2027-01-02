@@ -1,3 +1,4 @@
+import { bandFrontEnd, onEdge } from "../../props/edge-on";
 import {
   dot,
   flat,
@@ -31,8 +32,9 @@ const ray = (degrees: number, from: number, to: number) => {
  * A star sight: a quarter-circle's arc marked in degrees, one arm across it,
  * and the prism at its foot that parts a star's light in colors.
  */
+const ARC = "M-17.4 -8A19 19 0 0 1 17.4 -8";
 const sight = (k: Kit) => {
-  const arc = "M-17.4 -8A19 19 0 0 1 17.4 -8";
+  const arc = ARC;
   return (
     line("M-17.4 -8L0 0L17.4 -8", INK, 6) +
     line("M-17.4 -8L0 0L17.4 -8", GOLD.deep, 3) +
@@ -69,8 +71,14 @@ const sight = (k: Kit) => {
     )
   );
 };
+/** From the side: its plate narrow, the far rim of its arc behind the near one. */
+const sightEdgeOn = (k: Kit) =>
+  group(
+    line(ARC, INK, 9.4) + line(ARC, GOLD.deep, 6),
+    "translate(2.4 0) scale(.42 1)",
+  ) + group(sight(k), "scale(.42 1)");
 export const starSight = (k: Kit, dir: RedesignView) => {
-  const [x, y] = ringEdges(BAND, dir)(0.5)[dir === "left" ? 1 : 4];
+  const [x, y] = ringEdges(BAND, dir)(0.5)[4];
   return (
     headBand(
       k,
@@ -89,11 +97,8 @@ export const starSight = (k: Kit, dir: RedesignView) => {
             dot(0, 0.6, 2, 2, INDIGO.deep),
           `translate(${x} ${y})`,
         )
-      : group(
-          sight(k),
-          dir === "left"
-            ? `translate(${x + 2} ${y - 1}) rotate(-8) scale(.62 1)`
-            : `translate(${x} ${y - 1})`,
-        ))
+      : dir === "left"
+        ? onEdge({ ...bandFrontEnd(BAND), turn: 10 }, sightEdgeOn(k))
+        : group(sight(k), `translate(${x} ${y - 1})`))
   );
 };

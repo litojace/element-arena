@@ -11,8 +11,8 @@
 //   npx tsx scripts/boss-redesign/sheets.ts option <shots> <out.png> "<title>" <boss,…> <look>
 //     the design as it stands beside one proposed for it, in its raid and
 //     turned (views/<boss>-turns-<look>.png: stand.ts, 0,45,90,135)
-// The shots folder holds views/<boss>[-a].png (stand.ts, turned 0,90,180) and
-// raid/<boss>@<rung>[-a].png (raid-shot.ts at 2x), close/ the same at 4x.
+// The shots folder holds views/<boss>[-2.0].png (stand.ts, turned 0,90,180) and
+// raid/<boss>@<rung>[-2.0].png (raid-shot.ts at 2x), close/ the same at 4x.
 // The twins' views are two files, storm-twins-0 and storm-twins-1.
 import { RUNG_NAMES, RUNGS, wordsOf } from "./sheet-words";
 import { data, saveSheet } from "./sheet-page";
@@ -89,7 +89,7 @@ const cast = (boss: string) => {
   <div></div>${heads(["In its raid, at the phone's own pixels", "Front", "Side", "Back"])}
   ${[
     ["Today", ""],
-    ["New", "-a"],
+    ["New", "-2.0"],
   ]
     .map(
       ([label, look]) =>
@@ -108,15 +108,15 @@ const ladder = (boss: string) => {
   <div class="grid" style="grid-template-columns:90px repeat(${rungs.length},440px);margin:6px 0 40px">
   <div></div>${heads(rungs.map((rung) => RUNG_NAMES[rung]))}
   ${row("Today, at phone size", 340, (rung) => raid(`raid/${boss}@${rung}`, 2, framingOf(boss).middle))}
-  ${row("New, at phone size", 340, (rung) => raid(`raid/${boss}@${rung}-a`, 2, framingOf(boss).middle))}
-  ${row("New, enlarged", 560, (rung) => raid(`close/${boss}@${rung}-a`, framingOf(boss).enlarged, framingOf(boss).close))}
+  ${row("New, at phone size", 340, (rung) => raid(`raid/${boss}@${rung}-2.0`, 2, framingOf(boss).middle))}
+  ${row("New, enlarged", 560, (rung) => raid(`close/${boss}@${rung}-2.0`, framingOf(boss).enlarged, framingOf(boss).close))}
   <div></div>${rungs.map((rung) => `<div class="words">${ladder[rung]}</div>`).join("")}
   </div>`;
 };
 /** Both looks at one rung of a boss's ladder, at phone size. */
 const LOOKS = [
   ["Today", ""],
-  ["New", "-a"],
+  ["New", "-2.0"],
 ];
 const onPhone = (boss: string, rung: string, look: string) =>
   cell(330, raid(`raid/${boss}@${rung}${look}`, 2, framingOf(boss).middle));
@@ -148,13 +148,13 @@ const gilded = () =>
         `<div class="row">${wordsOf(boss).name}</div>${CHAPTERS.flatMap(
           (phase) => [phase, `${phase}gilded`],
         )
-          .map((rung) => onPhone(boss, rung, "-a"))
+          .map((rung) => onPhone(boss, rung, "-2.0"))
           .join("")}${onPhone(boss, "3gilded", "")}`,
     ),
   );
 const option = (boss: string) =>
   [
-    ["As it stands", "a"],
+    ["As it stands", "2.0"],
     ["Proposed", proposed],
   ]
     .map(

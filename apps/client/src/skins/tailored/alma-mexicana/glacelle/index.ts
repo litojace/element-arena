@@ -16,6 +16,7 @@ import type { Drape } from "../../drape";
 import { clothFill, fabric } from "../../fabric";
 import { fading, fold, seam } from "../../folds";
 import { sides } from "../../props/tilted-ring";
+import { edgeOn, roundShape } from "../../props/edge-on";
 import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
 import { garment, SHIRT } from "../garment";
 
@@ -219,6 +220,10 @@ const box = (k: Kit, dir: RedesignView) => {
 };
 
 // ----------------------------------------------------------------- The cap
+const BADGE =
+  dot(0, 0, 4.6, 4.6, INK) +
+  dot(0, 0, 3.4, 3.4, "#fffaf0") +
+  flat("M-1.5 1.4V-.6Q-1.5 -2.2 0 -2.2Q1.5 -2.2 1.5 -.6V1.4Z", PINK);
 /** A seller's peaked cap, round the skull at the height of its band. */
 const peaked = (k: Kit, dir: RedesignView) => {
   const y = 64;
@@ -263,14 +268,17 @@ const peaked = (k: Kit, dir: RedesignView) => {
             ],
           ),
         ) +
-        group(
-          dot(0, 0, 4.6, 4.6, INK) +
-            dot(0, 0, 3.4, 3.4, "#fffaf0") +
-            flat("M-1.5 1.4V-.6Q-1.5 -2.2 0 -2.2Q1.5 -2.2 1.5 -.6V1.4Z", PINK),
-          dir === "left"
-            ? `translate(${a + 13} ${y - 2}) scale(.8 1)`
-            : `translate(${m} ${y - 1})`,
-        ))
+        (dir === "left"
+          ? edgeOn(
+              { at: [a - 1, y - 3.4], turn: -24 },
+              {
+                shape: roundShape(3.9),
+                wall: WHITE.deep,
+                face: BADGE,
+                deep: 2.4,
+              },
+            )
+          : group(BADGE, `translate(${m} ${y - 1})`)))
   }</g>`;
 };
 

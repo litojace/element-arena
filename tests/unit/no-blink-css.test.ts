@@ -21,10 +21,14 @@ const REAL_LIGHTS: Record<string, string> = {
 };
 /**
  * Painted film strips: steps() turns from one drawing to the next and
- * nothing goes on or off, by the class and its keyframes, which only slide.
+ * nothing goes on or off. By the class: its keyframes, which only slide, and
+ * the theme stylesheet they are in.
  */
-const FILM_STRIPS: Record<string, string> = {
-  "deck-pennant": "the welcome ship's pennant: 36 painted waves of cloth",
+const FILM_STRIPS: Record<string, { file: string; slides: string }> = {
+  // The welcome ship's pennant: 36 painted waves of cloth.
+  "deck-pennant": { file: "welcome-deck.css", slides: "deck-pennant" },
+  // A comic's great fires: 16 drawings of one fire.
+  "sc-loop": { file: "story-loops.css", slides: "sc-loops-on" },
 };
 const cssFiles = () =>
   execSync("git ls-files 'apps/client/src/*.css' 'apps/client/src/**/*.css'", {
@@ -86,13 +90,10 @@ describe("blinks fade, never cut", () => {
   });
 
   it("a film strip only slides from drawing to drawing, never fades or hides", () => {
-    const css = readFileSync(
-      "apps/client/src/themes/poster/welcome-deck.css",
-      "utf8",
-    );
-    for (const strip of Object.keys(FILM_STRIPS)) {
-      const properties = keyframes(css, strip)?.match(/[\w-]+(?=:)/g);
-      expect(properties, strip).toEqual(["transform"]);
+    for (const [strip, { file, slides }] of Object.entries(FILM_STRIPS)) {
+      const css = readFileSync(`apps/client/src/themes/poster/${file}`, "utf8");
+      const properties = keyframes(css, slides)?.match(/[\w-]+(?=:)/g);
+      expect([...new Set(properties)], strip).toEqual(["transform"]);
     }
   });
 

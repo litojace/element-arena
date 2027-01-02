@@ -171,6 +171,30 @@ const land = (page: Page) =>
       }),
   );
 
+/** Where the guide lays the day's count over the catch (parts of its cut):
+ * open water, where a koi swimming by makes the number hard to read. */
+const COUNT = { x: 0.68, y: 0.62, w: 0.32, h: 0.38 };
+/** Is there only water there? A koi is the one thing not blue. */
+const countOnWater = (page: Page) =>
+  page.evaluate(
+    ({ cut, at }) => {
+      const kept = (window as any).__guideCatch as HTMLCanvasElement,
+        { data } = kept
+          .getContext("2d")!
+          .getImageData(
+            cut.x + cut.w * at.x,
+            cut.y + cut.h * at.y,
+            cut.w * at.w,
+            cut.h * at.h,
+          );
+      let koi = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i] > data[i + 2] * 0.8) koi++;
+      return koi < data.length / 4 / 1000;
+    },
+    { cut: CUTS.catch, at: COUNT },
+  );
+
 test("the fishing guide's pictures", async ({ browser }) => {
   mkdirSync(OUT, { recursive: true });
   const context = await browser.newContext({
@@ -223,11 +247,16 @@ test("the fishing guide's pictures", async ({ browser }) => {
 
   // Reduce motion lays the fish in the paw at once: no flight to catch.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await cast(page);
-  await bite(page);
-  await press(page);
-  await phaseIs(page, "fight");
-  await land(page);
+  for (let tries = 1; ; tries++) {
+    await cast(page);
+    await bite(page);
+    await press(page);
+    await phaseIs(page, "fight");
+    await land(page);
+    if (await countOnWater(page)) break;
+    if (tries === 6) throw new Error(`a koi under the count ${tries} times`);
+    await phaseIs(page, "idle");
+  }
   await save(page, "catch", "__guideCatch");
   await context.close();
 });

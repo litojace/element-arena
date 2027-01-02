@@ -51,7 +51,7 @@ export function ensureBlocks(
       // Sorts by its front edge, in the same band as the fighters (see fighterDepth).
       .setDepth(fighterDepth(o.y + o.h))
       .setVisible(false);
-    return { img, o, shifting };
+    return { img, o: kit.coverOf(id, o), shifting };
   });
   this.courtBlocks.set(name, made);
   return made;
@@ -89,24 +89,27 @@ export function updateBlocks(
     if (next && ahead !== this.spirePrepared) {
       this.spirePrepared = ahead;
       this.spireRig.prepare(next);
-      if (next.kind === "boss") {
-        const job = this.floorJob(kit.spireSummitFloorId(next.zone));
-        if (job) this.ground?.ask(job);
-      }
+      this.summitAhead =
+        next.kind === "boss" ? kit.spireSummitFloorId(next.zone) : "";
+    }
+    if (next && this.summitAhead) {
+      const job = this.floorJob(this.summitAhead);
+      if (!job || this.ground?.ahead(job, kit.summitFrom(this.summitAhead)))
+        this.summitAhead = "";
     }
     if (spire.kind !== "boss") {
-      kit.fxFor(this).setOccluders(this.spireRig.fronts, fighterDepth);
+      kit.fxFor(this).setOccluders(this.spireRig.covers, fighterDepth);
       return;
     }
   }
   if (this.courtRaid && this.pillarRig) {
-    const fronts = this.pillarRig.update(
+    const covers = this.pillarRig.update(
       this.time.now,
       pillars ?? [],
       reducedMotion,
       battleQuality.current() === "low",
     );
-    kit.fxFor(this).setOccluders(fronts, fighterDepth);
+    kit.fxFor(this).setOccluders(covers, fighterDepth);
     return;
   }
   const list = this.activeBlocks && this.courtBlocks.get(this.activeBlocks);
@@ -114,9 +117,7 @@ export function updateBlocks(
   kit
     .fxFor(this)
     .setOccluders(
-      list
-        ? list.filter(({ img }) => img.visible).map(({ o }) => o.y + o.h)
-        : [],
+      list ? list.filter(({ img }) => img.visible).map(({ o }) => o) : [],
       fighterDepth,
     );
   if (!list) return;

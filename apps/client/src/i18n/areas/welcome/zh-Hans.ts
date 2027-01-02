@@ -169,9 +169,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.bot.title": "打第一场对战",
   "welcome.guide.bot.hint": "和简单人机打一场短局。移动、闪避、放技能。",
   "welcome.guide.raid.title": "击败 Cragmuff",
-  "welcome.guide.raid.hint": "你的第一个首领。单刷也行：有一次自我复活。",
+  "welcome.guide.raid.hint": "你的第一个首领。一个人打也行。",
   "welcome.guide.wear.title": "装备第一份奖励",
-  "welcome.guide.wear.hint": "Cragmuff 会送你一个登场特效。去衣橱装备上吧。",
+  "welcome.guide.wear.hint":
+    "Cragmuff 的团本会送你一个登场特效。去衣橱装备上吧。",
   "welcome.guide.lead": "花几分钟看看游戏里都有啥。顺序随意，想跳就跳。",
   "welcome.guide.leadDone": "搞定啦：新手需要的都试过了。玩得开心！",
   "welcome.guide.done": "完成",
@@ -243,7 +244,7 @@ const lines: Lines<typeof welcome> = {
     "石块会挡住飞来的攻击，你的和对手的都挡。利用它们来打。",
   "welcome.help.orbs.title": "抢能量球",
   "welcome.help.orbs.text":
-    "能量球出现在场地上下两端。绿球回复 {heal}% 生命；金球提供 {energy} 大招能量。",
+    "能量球出现在场地上下两端。绿球回复 {heal}% 生命；金球提供 {energy} 大招能量。1v1 每次只出一个；2v2 和混战时每个位置都有一个。",
   "welcome.help.ring.title": "待在圈里",
   "welcome.help.ring.text":
     "每局最后 {seconds} 秒，安全圈会向中间缩小。在圈外会掉血。",

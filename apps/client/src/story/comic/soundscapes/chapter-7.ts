@@ -15,6 +15,7 @@ export const CHAPTER_7_SHEETS = {
     },
   },
   "ch7.listen": {
+    "holding-on": { plain: "It says it of the Twins, and of itself." },
     out: {
       soft: 0.6,
     },
@@ -70,6 +71,7 @@ export const CHAPTER_7_SHEETS = {
     },
   },
   "ch7.lastNote": {
+    "the-hunt": { plain: "They set out to put out the smallest of them all." },
     "listen-now": {
       hush: [
         {

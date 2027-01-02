@@ -13,7 +13,6 @@ import {
 } from "../../packages/shared/src/spire-court";
 import { createSpireArena } from "../../apps/server/src/spire";
 import { RAID_BOSS_ARENA } from "../../apps/client/src/raid-arena-art";
-import { spireFloorPieces } from "../../apps/client/src/spire-court-art";
 import {
   MODELED_SPIRE_RECT,
   SPIRE_RIM,
@@ -131,22 +130,12 @@ describe.each(SPIRE_ZONE_IDS)("zone %i", (zone) => {
     );
   });
 
-  it("draws its stones today on the same footprints", () => {
-    for (const court of courts)
-      for (const floor of court.floors) {
-        const names = spireFloorPieces(
-          zone,
-          floor,
-          SPIRE_FLOORS[floor].kind,
-          1,
-        ).map((p) => p.name);
-        expect(names.filter((n) => /^block\d+$/.test(n))).toHaveLength(
-          court.stairs,
-        );
+  it("is solid on the same footprints", () => {
+    for (const { floors, cover } of courts)
+      for (const floor of floors)
         expect(
           spireCourtWalls({ floor, kind: SPIRE_FLOORS[floor].kind }),
-        ).toEqual(court.cover);
-      }
+        ).toEqual(cover);
   });
 });
 

@@ -302,9 +302,11 @@ export async function seat(
           seats.forEach((s, i) => {
             const p = a.players[i],
               casts = i === 0 || s.casts,
+              // A spot on the court given by aimAtSpot, or a fighter.
               aim =
-                a.players.find((q: any) => q.id === s.aimsAt) ??
-                a.players[i ? 0 : 1];
+                (i === 0 && w.__aimSpot) ||
+                (a.players.find((q: any) => q.id === s.aimsAt) ??
+                  a.players[i ? 0 : 1]);
             if (!casts && !s.walk) return;
             if (casts && slot === m.ULT_SLOT) p.ult = 100;
             const [dx, dy] = s.walk ?? [0, 0];
@@ -370,6 +372,9 @@ export const cast = (page: Page, slot: Slot) =>
     (slot) => void ((window as any).__casting = { cast: slot }),
     slot,
   );
+/** From now on the first fighter aims at a spot on the court (null: at the second). */
+export const aimAtSpot = (page: Page, spot: { x: number; y: number } | null) =>
+  page.evaluate((spot) => void ((window as any).__aimSpot = spot), spot);
 export const castUltimate = (page: Page) => cast(page, ULT_SLOT);
 
 /** Which way each fighter is drawn at this moment, by its id. */

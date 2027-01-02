@@ -1,14 +1,13 @@
 /**
  * What the Twins' trick puts on people and things (chapter 7, stage 5): a
- * mark, plus or minus; the calm ring that holds an opposite pair; two
- * marked buckets to show it with; and the surge that runs along a street.
+ * mark, plus or minus; the calm ring that holds an opposite pair; and two
+ * marked buckets to show it with.
  * The marks are the raid's own medallions (raid-ring-pieces.ts), painted.
  */
-import { bloom, css, hex, mix, pen, rng, type Ctx, type RGB } from "./brush";
+import { bloom, css, hex, mix, pen, type Ctx, type RGB } from "./brush";
 import { form } from "./coilworks-form";
 import { piece } from "./coilworks-frame";
 import { COIL } from "./coilworks-palette";
-import { spark } from "./coilworks-spark";
 import { bucket } from "./magnet-yard";
 import type { ScenerySet } from "./scene-picture";
 
@@ -147,35 +146,6 @@ function calmRing(c: Ctx) {
   ring(3, 1, 0, 1);
 }
 
-const SURGE = { w: 1800, h: 220 } as const;
-
-/** The surge: current running along the wet ground, and what jumps off it. */
-function surge(c: Ctx) {
-  const y = 160;
-  const r = rng(77);
-  bloom(c, SURGE.w / 2, y, SURGE.w * 0.47, 44, COIL.west, 0.55);
-  bloom(c, SURGE.w / 2, y, SURGE.w * 0.44, 15, COIL.westCore, 0.85);
-  const step = 118;
-  for (let x = 110; x < SURGE.w - 200; x += step) {
-    const lift = (r() - 0.5) * 16;
-    spark(c, 200 + x, [x, y + lift], [x + step + 26, y - lift * 0.6], {
-      col: COIL.west,
-      core: COIL.westCore,
-      w: 6,
-    });
-  }
-  // Short jumps up off it, every one a way of its own.
-  for (let k = 0; k < 9; k++) {
-    const x = 190 + k * 172 + r() * 60,
-      up = 46 + r() * 66;
-    spark(c, 900 + k * 3, [x, y], [x + (r() - 0.5) * 70, y - up], {
-      col: k % 3 ? COIL.west : COIL.east,
-      core: k % 3 ? COIL.westCore : COIL.eastCore,
-      w: 4,
-    });
-  }
-}
-
 export const POLARITY_MARKS_SET = {
   id: "polarity-marks",
   pictures: {
@@ -184,6 +154,5 @@ export const POLARITY_MARKS_SET = {
     "bucket-plus": markedBucket("plus"),
     "bucket-minus": markedBucket("minus"),
     "calm-ring": piece(RING.w, RING.h, calmRing),
-    "street-surge": piece(SURGE.w, SURGE.h, surge),
   },
 } satisfies ScenerySet;

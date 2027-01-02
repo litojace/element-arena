@@ -12,18 +12,20 @@ import {
   sayOpening,
 } from "../story/openings/opening-strip";
 
-export async function sayReady() {
-  if (openingShown()) return;
+/** Whether the room took it. */
+export async function sayReady(): Promise<boolean> {
+  if (openingShown()) return false;
   const stageId = state?.story?.stageId;
   const you = state?.players.find((p) => p.id === myId)?.character;
   const opening = stageId ? openingDue(stageId, you) : undefined;
   if (stageId && opening) {
-    if (!(await sayOpening(opening))) return;
+    if (!(await sayOpening(opening))) return false;
     openingHeard(stageId);
   }
   const reply = await request("instructions-ready");
   // Not taken: the briefing and its button come back.
   if (!reply.ok) endOpening();
+  return reply.ok;
 }
 
 /** Each time the battle is drawn: an opening ends with its room's briefing. */

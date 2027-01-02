@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   FLOATING,
   falloff,
@@ -12,7 +12,7 @@ import { HEM } from "../../apps/client/src/boss-redesign/prismell/shape";
 import { useBossRedesign } from "../../apps/client/src/boss-redesign/registry";
 import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import { LUMIWICK_BALLOON } from "../../apps/client/src/boss-redesign/lumiwick-balloon/design";
-import { SNOOZAKU_A } from "../../apps/client/src/boss-redesign/snoozaku/design-a";
+import { SNOOZAKU_MOON } from "../../apps/client/src/boss-redesign/snoozaku-moon/design";
 import { TWINS_UMBRELLA } from "../../apps/client/src/boss-redesign/twins-umbrella/design-umbrella";
 import { cragmuffCastsShade } from "../../apps/client/src/boss-cragmuff-rig";
 import { lumiwickCastsShade } from "../../apps/client/src/boss-lumiwick-rig";
@@ -22,9 +22,21 @@ import { twinsCastShade } from "../../apps/client/src/boss-vector-twins-rig";
 const CASTS = [
   { id: "grumblecrag", casts: cragmuffCastsShade, design: CRAGMUFF_CROWNED },
   { id: "emberwing", casts: lumiwickCastsShade, design: LUMIWICK_BALLOON },
-  { id: "somnara", casts: snoozakuCastsShade, design: SNOOZAKU_A },
+  { id: "somnara", casts: snoozakuCastsShade, design: SNOOZAKU_MOON },
   { id: "storm-twins", casts: twinsCastShade, design: TWINS_UMBRELLA },
 ] as const;
+
+/** Snoozaku's moon cuts its pieces with paths, which node has none of. */
+const page = globalThis as Record<string, unknown>,
+  { Path2D: saved } = page;
+beforeAll(() => {
+  page.Path2D = class {
+    rect() {}
+  };
+});
+afterAll(() => {
+  page.Path2D = saved;
+});
 
 describe("The soft shade under a redesigned boss", () => {
   afterEach(() =>
@@ -61,7 +73,7 @@ describe("The soft shade under a redesigned boss", () => {
         sy: 1,
         alpha: 1,
       },
-      wide = SNOOZAKU_A.pieces().find((p) => p.name === "shade")!.box;
+      wide = SNOOZAKU_MOON.pieces().find((p) => p.name === "shade")!.box;
     for (const unit of [1, 0.5]) {
       const [shade, ...rest] = overShade([body], oval, unit);
       expect(rest).toEqual([body]);

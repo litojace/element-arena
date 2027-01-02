@@ -1,6 +1,5 @@
 /**
- * The painted Plaza's brushes, which the story comic's Plaza is still painted
- * with (story/comic/scenery/paint/plaza-*.ts): the dens' painted look
+ * The brushes the Plaza's map is painted with: the dens' painted look
  * (lobby-dens/paint-kit.ts: noise texture, soft light and cast shade) and
  * the Vale's (story/comic/scenery/paint/brush.ts), at the Plaza's size.
  * Build-time only. The Plaza itself is modeled (docs/modeled-plaza.md).

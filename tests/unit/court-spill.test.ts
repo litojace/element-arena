@@ -8,6 +8,11 @@ import {
   askedSpill,
   tooWide,
 } from "../../scripts/court-blender/spill";
+import {
+  SPIRE_ZONE_IDS,
+  spireModelId,
+  spireModelOf,
+} from "../../scripts/court-blender/spire-layout";
 import type { CourtId } from "../../apps/client/src/arena-courts";
 
 /*
@@ -17,6 +22,8 @@ import type { CourtId } from "../../apps/client/src/arena-courts";
 const KIT = "scripts/court-blender";
 const TODAY = JSON.parse(readFileSync(`${KIT}/today_spill.json`, "utf8"));
 const COURTS = Object.keys(COURT_ART) as CourtId[];
+/** The Spire's zones, by the cover of each one's model, as code painted it. */
+const SPIRE = JSON.parse(readFileSync(`${KIT}/today_spill_spire.json`, "utf8"));
 
 it("every court's cover was measured before its remake", () => {
   expect(Object.keys(TODAY).sort()).toEqual([...COURTS].sort());
@@ -31,19 +38,29 @@ it("every court's cover was measured before its remake", () => {
   }
 });
 
+it("every Spire zone's cover was measured before its remake", () => {
+  expect(Object.keys(SPIRE)).toEqual(SPIRE_ZONE_IDS.map(spireModelId));
+  for (const zone of SPIRE_ZONE_IDS)
+    expect(SPIRE[spireModelId(zone)]).toHaveLength(
+      spireModelOf(zone).cover.length,
+    );
+});
+
 it("the usual limit is cut.py's", () => {
   const cut = readFileSync(`${KIT}/cut.py`, "utf8");
   const sides = SIDES.map((side) => `${side}=${USUAL}`).join(", ");
   expect(cut).toContain(`SPILL = dict(${sides})`);
 });
 
-it.each(COURTS)("%s asks for no more than its cover had", (court) => {
-  const file = `${KIT}/${court.replaceAll("-", "_")}/spill.py`;
-  if (!existsSync(file)) return;
-  expect(tooWide(askedSpill(readFileSync(file, "utf8")), TODAY[court])).toEqual(
-    [],
-  );
-});
+it.each([...COURTS, ...SPIRE_ZONE_IDS.map(spireModelId)])(
+  "%s asks for no more than its cover had",
+  (court) => {
+    const file = `${KIT}/${court.replaceAll("-", "_")}/spill.py`;
+    if (!existsSync(file)) return;
+    const today = { ...TODAY, ...SPIRE }[court];
+    expect(tooWide(askedSpill(readFileSync(file, "utf8")), today)).toEqual([]);
+  },
+);
 
 describe("what a spill.py asks for", () => {
   const today = [

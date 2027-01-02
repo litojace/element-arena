@@ -7,7 +7,7 @@ import type { ComicActor, ComicPage } from "../comic-types";
 import { ORDER_ON_CHEST } from "./chapter-2";
 import { growingUp, liftedBy, type GrowingIce } from "./chapter-2-lift";
 import { rideDown, type RidePoint } from "./chapter-2-ride";
-import { fallingSplash } from "./chapter-2-splash";
+import { DUSK, splashAt } from "./chapter-2-waters";
 
 /** Where the friends wait on the dry court (11), well behind the two. */
 const APART = 21;
@@ -404,7 +404,6 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "sit",
             facing: "right",
             mood: "listening",
-            // (Beside the reeds, not in them, on a long phone too.)
             spot: { x: 28.5, bottom: ROW.island, height: 46 },
           },
           {
@@ -448,7 +447,7 @@ export const TIDE_BACK: ComicPage[] = [
         backdrop: "shallows-island-tide",
         width: 1,
         ms: 4600,
-        cues: [{ at: 2350, cue: "splash" }],
+        cues: [{ at: 2300, cue: "splash" }],
         camera: {
           from: { x: 0, y: -3, zoom: 1.14 },
           to: { x: 0, y: 0, zoom: 1.02 },
@@ -472,15 +471,12 @@ export const TIDE_BACK: ComicPage[] = [
             at: 2450,
             over: 200,
           },
-          // Still up when the king turns round in the water.
-          fallingSplash({
-            spot: { x: 91, bottom: 7, height: 34 },
-            at: 2280,
-            rises: 420,
-            dropsAt: 2700,
-            falls: 480,
-            narrow: 0.6,
-            over: 200,
+        ],
+        // Still up when the king turns round in the water.
+        waters: [
+          splashAt({ x: 90.5, bottom: 7, size: 0.62 }, 2280, {
+            front: true,
+            wash: DUSK,
           }),
         ],
         actors: [
@@ -489,7 +485,6 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "idle",
             facing: "right",
             holds: HOORAY,
-            // (Clear of the tuft at the island's end.)
             spot: { x: 26.4, bottom: ROW.island, height: 17 },
           },
           {

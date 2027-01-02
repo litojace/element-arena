@@ -9,6 +9,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.tab.notebook": "手账",
   "storymap.tabs": "地图或手账",
   "storymap.toMap": "回到地图",
+  "storymap.film": "片头",
+  "storymap.film.again": "再看一遍片头",
+  "storymap.film.opening": "稍等，影片马上开始…",
 
   "storymap.region.1": "岩绒谷",
   "storymap.region.2": "珍珠浅滩",

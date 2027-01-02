@@ -1,43 +1,78 @@
 /**
  * The story mode's premiere (owner, 26 Dec 2026: players must be told it is
- * there): about eight seconds of film (film.ts), then the title with its
- * two buttons (title.ts). A tap anywhere, or Space, Enter or Esc, goes to
- * the title at once. When it may play is the app's to say
- * (app/story-intro-wiring.ts); this file is loaded only then.
+ * there): about half a minute of film (film.ts), then the title with its
+ * two buttons (title.ts). Skip, held (hold-skip.ts), or Esc, goes to the
+ * title; a tap on the film does nothing, as in every story screen. When it
+ * may play is the app's to say (app/story-intro-wiring.ts); this file is
+ * loaded only then.
  * Styles: themes/poster/story-premiere.css.
  */
 import { selected } from "../../app/app-state";
 import { wornSkin } from "../../fighter-selection";
-import { t } from "../../i18n";
-import { esc } from "../../ui/components";
+import { locale, t } from "../../i18n";
 import { CLOSE_MS } from "../comic/comic-screen";
-import type { ComicAudio } from "../comic/comic-sounds";
+import { sceneryOf } from "../comic/comic-backdrops";
 import { loadPictures } from "../comic/scenery/pictures";
+import { holdSkip } from "../hold-skip";
 import { PREMIERE_FILM, TITLE_CUES } from "./film";
-import { makeFilm } from "./film-player";
-import { TITLE_PICTURES, titleMarkup, type PremiereChoice } from "./title";
+import { makeFilm, type Film, type FilmAudio } from "./film-player";
+import { PREMIERE_SONG } from "./song";
+import {
+  TITLE_PICTURES,
+  titleMarkup,
+  type PremiereChoice,
+  type PremiereTelling,
+} from "./title";
 
-/**
- * Make the film, then ask `mayShow` once, right before it shows: the player
- * may have gone elsewhere meanwhile. Undefined when it didn't show.
- */
-export async function openPremiere(
-  audio: ComicAudio | undefined,
-  mayShow: () => boolean,
-): Promise<PremiereChoice | undefined> {
-  const [film] = await Promise.all([
+/** The film, made and waiting: nothing of it shows before `show`. */
+export interface Premiere {
+  /** Whether it still stars who you are, in the words you read. */
+  fits(): boolean;
+  /** Show it, once; the button the player ended it with. */
+  show(telling?: PremiereTelling): Promise<PremiereChoice>;
+  /** Let it go unshown. */
+  close(): void;
+}
+
+/** What a film is made from, and can't change once it is made. */
+const starring = () => ({
+  champion: selected,
+  skin: wornSkin(selected) ?? null,
+  words: locale(),
+});
+
+/** Make the film and its title: their pictures, rigs and sounds. Without
+ *  all its pictures (offline) there is no film: it fails, and says which. */
+export async function makePremiere(
+  audio: FilmAudio | undefined,
+): Promise<Premiere> {
+  const made = starring();
+  const pictures = [...sceneryOf(PREMIERE_FILM), ...TITLE_PICTURES];
+  const [film, loaded] = await Promise.all([
     makeFilm(
-      PREMIERE_FILM,
-      { champion: selected, skin: wornSkin(selected) ?? null },
+      { comic: PREMIERE_FILM, titleCues: TITLE_CUES, song: PREMIERE_SONG },
+      { champion: made.champion, skin: made.skin },
       audio,
-      TITLE_CUES,
     ),
-    loadPictures(TITLE_PICTURES),
+    loadPictures(pictures),
   ]);
-  if (!mayShow()) {
+  const missing = pictures.filter((name) => !loaded.has(name));
+  if (missing.length) {
     film.close();
-    return undefined;
+    throw new Error(`story premiere: no picture ${missing.join(", ")}`);
   }
+  return {
+    fits: () => JSON.stringify(starring()) === JSON.stringify(made),
+    show: (telling = "first") => showFilm(film, audio, telling),
+    close: () => film.close(),
+  };
+}
+
+function showFilm(
+  film: Film,
+  audio: FilmAudio | undefined,
+  telling: PremiereTelling,
+): Promise<PremiereChoice> {
   const back = document.activeElement as HTMLElement | null;
   const layer = document.createElement("section");
   layer.className = "story-comic is-premiere";
@@ -48,8 +83,7 @@ export async function openPremiere(
   layer.tabIndex = -1;
   layer.style.setProperty("--close-ms", `${CLOSE_MS}ms`);
   layer.style.setProperty("--el", `var(--el-${PREMIERE_FILM.element})`);
-  layer.innerHTML = `<button type="button" class="sp-skip">${esc(t("storyintro.skip"))}</button>`;
-  layer.prepend(film.pages);
+  layer.append(film.pages);
   document.body.append(layer);
 
   return new Promise((resolve) => {
@@ -58,16 +92,19 @@ export async function openPremiere(
     const showTitle = () => {
       if (titled) return;
       titled = true;
+      skip.close();
       film.toTitle();
       const title = document.createElement("div");
       title.className = "sp-title";
-      title.innerHTML = titleMarkup();
+      title.innerHTML = titleMarkup(telling);
       layer.append(title);
       layer.classList.add("is-titled");
       // Tab goes to its buttons from here; none starts with a ring round it.
       title.tabIndex = -1;
       title.focus({ preventScroll: true });
     };
+    const skip = holdSkip({ leave: showTitle });
+    layer.append(skip.node);
     const close = (choice: PremiereChoice) => {
       if (closed) return;
       closed = true;
@@ -79,19 +116,22 @@ export async function openPremiere(
         layer.remove();
         resolve(choice);
       };
-      if (choice === "lobby") back?.focus?.({ preventScroll: true });
+      if (choice === "back") back?.focus?.({ preventScroll: true });
       if (!film.moving) return gone();
       layer.classList.add("is-closing");
       setTimeout(gone, CLOSE_MS);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Tab" && !titled) event.preventDefault();
-      if (!["Escape", "Enter", " "].includes(event.key)) return;
-      // On the title, Enter and Space press the button that has the focus.
-      if (titled && event.key !== "Escape") return;
+      // The film's one button: Tab goes to it, never to the screen under it.
+      if (event.key === "Tab" && !titled) {
+        event.preventDefault();
+        skip.node.querySelector("button")?.focus({ preventScroll: true });
+      }
+      // (Enter and Space press the button that has the focus.)
+      if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
-      if (titled) close("lobby");
+      if (titled) close("back");
       else showTitle();
     };
     layer.addEventListener("click", (event) => {
@@ -99,7 +139,6 @@ export async function openPremiere(
         "[data-premiere]",
       )?.dataset.premiere as PremiereChoice | undefined;
       if (choice) close(choice);
-      else showTitle();
     });
     layer.addEventListener("pointerdown", () => audio?.unlock());
     document.addEventListener("keydown", onKey, true);

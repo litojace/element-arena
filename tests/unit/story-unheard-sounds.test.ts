@@ -8,6 +8,10 @@ import { SOUND_FILES } from "../../apps/client/src/sounds/sound-files";
 import { panelCues } from "../../apps/client/src/story/comic/comic-cues";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
+import {
+  PREMIERE_FILM,
+  TITLE_CUES,
+} from "../../apps/client/src/story/premiere/film";
 
 const SRC = "apps/client/src";
 /** Everybody's to use, whether or not a page does just now. */
@@ -27,11 +31,14 @@ const CODE = (readdirSync(SRC, { recursive: true }) as string[])
   .join("\n");
 
 it("every cue of the comics is heard somewhere", () => {
-  const heard = new Set<string>(
-    COMICS.flatMap(({ pages }) => pages)
+  // (The premiere is a film of the comics' own kind: story/premiere/.)
+  const heard = new Set<string>([
+    ...[...COMICS, PREMIERE_FILM]
+      .flatMap(({ pages }) => pages)
       .flatMap(({ panels }) => panels)
       .flatMap((panel) => panelCues(panel).map(([, cue]) => cue)),
-  );
+    ...TITLE_CUES.map(({ cue }) => cue),
+  ]);
   const unheard = Object.keys(COMIC_CUES).filter(
     (cue) =>
       !heard.has(cue) &&

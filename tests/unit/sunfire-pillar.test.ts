@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { coverWithFront } from "./cover-at";
 import { CHARACTERS, ULT_SLOT } from "@arena/shared";
 import { fighterDepth } from "../../apps/client/src/battle/scene-draw";
 import { fxFor, STAND_STEP } from "../../apps/client/src/fx-engine";
@@ -127,7 +128,7 @@ it("its fire lies between the stones behind it and before it, however near a blo
       const { scene, graphics } = fakeScene({ held: true }),
         fx = fxFor(scene),
         strip = vi.spyOn(fx, "strip");
-      fx.setOccluders([edge], fighterDepth);
+      fx.setOccluders([coverWithFront(edge)], fighterDepth);
       vi.mocked(tornado.fireTornado).mockClear();
       SUNFIRE_PILLAR.zone(graphics(), { ...zone, y }, 0.4, 1000);
       const [, behind, before] = vi.mocked(tornado.fireTornado).mock.calls[0],

@@ -123,13 +123,15 @@ export function footShade(
   y: number,
   w: number,
   alpha: number,
+  /** Of what it lies on, when that is not the floor (fx.shadeLayer). */
+  layer: G = fx.floorSolid,
 ) {
   if (alpha <= 0 || w <= 0) return;
   for (const [k, share] of [
     [1.35, 0.16],
     [1.08, 0.26],
   ])
-    fx.floorSolid
+    layer
       .fillStyle(SHADE, share * alpha)
       .fillEllipse(x + w * 0.06, y + 1, w * k, w * 0.42 * k, w > 60 ? 40 : 18);
 }

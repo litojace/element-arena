@@ -4,11 +4,6 @@ import {
   cragmuffPose,
 } from "../../apps/client/src/boss-cragmuff";
 import {
-  inkPlacements,
-  inkPose,
-  type InkCue,
-} from "../../apps/client/src/boss-inkpurr";
-import {
   lumiwickPlacements,
   lumiwickPose,
 } from "../../apps/client/src/boss-lumiwick";
@@ -28,10 +23,6 @@ import {
 import { TWINS_SCALE } from "../../apps/client/src/boss-vector-twins-rig";
 import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import {
-  INKPURR_A,
-  MEASURES as INK,
-} from "../../apps/client/src/boss-redesign/inkpurr/design-a";
-import {
   circleOf,
   comesOut,
 } from "../../apps/client/src/boss-redesign/kit/edge";
@@ -44,22 +35,15 @@ import {
   seated,
 } from "../../apps/client/src/boss-redesign/lumiwick-balloon/shape";
 import { LUMIWICK_BALLOON } from "../../apps/client/src/boss-redesign/lumiwick-balloon/design";
-import { PRISMELL_A } from "../../apps/client/src/boss-redesign/prismell/design-a";
+import { PRISMELL_DISCO } from "../../apps/client/src/boss-redesign/prismell-disco/design";
 import {
   HEAD as SNAIL_HEAD,
   HEAD_VIEWS as SNAIL_VIEWS,
 } from "../../apps/client/src/boss-redesign/prismell/shape";
-import { SNOOZAKU_A } from "../../apps/client/src/boss-redesign/snoozaku/design-a";
-import {
-  HEAD as BAKU_HEAD,
-  HEAD_VIEWS as BAKU_VIEWS,
-} from "../../apps/client/src/boss-redesign/snoozaku/shape";
-import { TRUNK_POSES } from "../../apps/client/src/boss-redesign/snoozaku/trunk";
-import { TWINS_A } from "../../apps/client/src/boss-redesign/twins/design-a";
+import { TWINS_UMBRELLA } from "../../apps/client/src/boss-redesign/twins-umbrella/design-umbrella";
 import { MOUTH } from "../../apps/client/src/boss-redesign/twins/face";
 import { onFace } from "../../apps/client/src/boss-redesign/twins/shape";
 import { AT_REST as RAM } from "../../scripts/boss-redesign/page/cragmuff-moves";
-import { AT_REST as CAT } from "../../scripts/boss-redesign/page/inkpurr-moves";
 import { AT_REST as LANTERN } from "../../scripts/boss-redesign/page/lumiwick-moves";
 import { AT_REST as SNAIL } from "../../scripts/boss-redesign/page/prismell-moves";
 import { AT_REST as BAKU } from "../../scripts/boss-redesign/page/snoozaku-moves";
@@ -109,66 +93,16 @@ describe("where a part's effect comes out from behind it", () => {
   });
 });
 
-describe("Inkpurr's gem, eyes and mouth", () => {
-  const frame = (facing: number, today = false) =>
-    inkPlacements(
-      inkPose(CAT as InkCue),
-      { facing, phase: 1, clock: 1 },
-      ...(today ? [] : [INKPURR_A.build]),
-    );
-
-  it.each(BEHIND)(
-    "send past its body, never over its back: view %i",
-    (view) => {
-      const past = INKPURR_A.build.past![view]!,
-        body = drawnIn(rim(INK.body, VIEWS[view]));
-      expect(within(body, past.gem)).toBe(false);
-      expect(within(body, past.mouth)).toBe(false);
-    },
-  );
-
-  it("are told in every facing, and as they were in version 1", () => {
-    for (let facing = 0; facing < 8; facing++) {
-      const now = frame(facing);
-      expect(!!now.gem, `gem, facing ${facing}`).toBe(!now.past);
-    }
-    for (const facing of BEHIND_FACINGS)
-      expect(frame(facing, true).past).toBeUndefined();
-  });
-});
-
 describe("Snoozaku's trunk", () => {
-  const frame = (facing: number, today = false) =>
-    snoozakuPlacements(
-      { ...snoozakuPose({ ...BAKU, time: 1 }), notes: 1, bubbles: 1 },
-      facing,
-      1,
-      1,
-      false,
-      ...(today ? [] : [SNOOZAKU_A.build]),
-    ).images.map((p) => p.key);
-
-  it.each(BEHIND)("breathes out past its head: view %i", (view) => {
-    const head = drawnIn(rim(BAKU_HEAD, BAKU_VIEWS[view]));
-    for (const pose of TRUNK_POSES)
-      expect(within(head, SNOOZAKU_A.build.tip(view, pose)!), pose).toBe(false);
-  });
-
-  it("sends its notes and bubbles behind the head that hides it", () => {
-    for (let facing = 0; facing < 8; facing++) {
-      const keys = frame(facing),
-        head = keys.indexOf("head"),
-        hidden = BEHIND_FACINGS.includes(facing);
-      for (const key of ["note0", "bub0"])
-        expect(keys.indexOf(key) < head, `${key}, facing ${facing}`).toBe(
-          hidden,
-        );
-    }
-  });
-
-  it("keeps version 1's in front, as they were", () => {
+  it("keeps version 1's notes and bubbles in front, as they were", () => {
     for (const facing of BEHIND_FACINGS) {
-      const keys = frame(facing, true);
+      const keys = snoozakuPlacements(
+        { ...snoozakuPose({ ...BAKU, time: 1 }), notes: 1, bubbles: 1 },
+        facing,
+        1,
+        1,
+        false,
+      ).images.map((p) => p.key);
       expect(keys.indexOf("bub0")).toBeGreaterThan(keys.indexOf("head"));
     }
   });
@@ -263,7 +197,7 @@ describe("Cragmuff's points", () => {
 describe("Prismell's points", () => {
   it.each(FACE)("have its mouth on its face: view %i", (view) => {
     const face = rim(SNAIL_HEAD, SNAIL_VIEWS[view], -2);
-    expect(within(face, PRISMELL_A.build.mouth[view])).toBe(true);
+    expect(within(face, PRISMELL_DISCO.build.mouth[view])).toBe(true);
   });
 
   it("let its beam run whole where the shell hides its head", () => {
@@ -272,7 +206,7 @@ describe("Prismell's points", () => {
         prismellPose({ ...SNAIL, clock: 1 }),
         facing,
         1,
-        PRISMELL_A.build,
+        PRISMELL_DISCO.build,
       );
       expect(headR > 0, `facing ${facing}`).toBe(facing !== 4);
     }
@@ -291,7 +225,7 @@ describe("the twins' cores", () => {
       0,
       twin,
       undefined,
-      TWINS_A.build,
+      TWINS_UMBRELLA.build,
     );
     const lips = onFace(pre, 0, 0, MOUTH.y);
     expect(core.y - head.y - RING).toBeGreaterThan(lips.y);

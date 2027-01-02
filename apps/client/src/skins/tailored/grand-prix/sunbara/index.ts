@@ -1,3 +1,4 @@
+import { edgeOn, roundShape } from "../../props/edge-on";
 import {
   dot,
   flat,
@@ -194,12 +195,18 @@ const cap = (k: Kit, dir: RedesignView) => {
     dot(middle, top - 0.2, 2.6, 1.6, RED.base) +
     (dir === "up"
       ? ""
-      : group(
-          badge(k),
-          dir === "left"
-            ? `translate(${edge[0][0] + 9} 54) scale(.72 .94)`
-            : `translate(${middle} 54)`,
-        ))
+      : dir === "left"
+        ? edgeOn(
+            { at: [edge[0][0] - 3.4, 54.6], turn: 12 },
+            {
+              shape: roundShape(10),
+              wall: "#a8620f",
+              face: badge(k),
+              deep: 2.6,
+              wide: 0.48,
+            },
+          )
+        : group(badge(k), `translate(${middle} 54)`))
   );
 };
 

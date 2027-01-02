@@ -12,6 +12,10 @@ export const storymap = {
   "storymap.tab.notebook": "Notebook",
   "storymap.tabs": "Map or Notebook",
   "storymap.toMap": "Back to the map",
+  // The story's film again, a button in the masthead; then the wait for it.
+  "storymap.film": "Intro",
+  "storymap.film.again": "Watch the intro again",
+  "storymap.film.opening": "Hold on, the film's starting…",
 
   // The eight regions (docs/story/02-chapters.md, "Region names").
   "storymap.region.1": "Stonewool Vale",

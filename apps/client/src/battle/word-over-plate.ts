@@ -2,7 +2,7 @@
  * Where a word stands that must read whole over a fighter: right above
  * their plate, which is drawn over the court and would cover it.
  */
-import type { Fighter } from "../../../../packages/shared/src/index";
+import type { GameEvent, Fighter } from "../../../../packages/shared/src/index";
 import type { ArenaScene } from "./arena-scene";
 import {
   calloutPlace,
@@ -20,7 +20,7 @@ type Court = Pick<ArenaScene, "aimView" | "plates"> & { scale: CalloutStage };
 const AT_THE_BLOW = 60;
 
 /** The fighter `owner`'s blow at `at` landed on. */
-export function struckAt(
+function struckAt(
   fighters: readonly Pick<Fighter, "id" | "x" | "y">[],
   at: Point,
   owner: string | undefined,
@@ -34,6 +34,24 @@ export function struckAt(
     reach = away;
   }
   return nearest;
+}
+
+/**
+ * Whose plate a word about `event` stands over: the fighter it hit, the one
+ * who cast an EX skill, whoever a burst landed on, or, with nobody there,
+ * the one who made it.
+ */
+export function wordIsAbout(
+  event: Pick<
+    GameEvent,
+    "x" | "y" | "target" | "owner" | "source" | "abilityId"
+  >,
+  fighters: readonly Pick<Fighter, "id" | "x" | "y">[],
+): string | undefined {
+  if (event.target) return event.target;
+  const by = event.source ?? event.owner;
+  if (event.abilityId === "ex-cast") return by;
+  return struckAt(fighters, event, by) ?? by;
 }
 
 /**

@@ -23,8 +23,8 @@ stage's card and its results show the note with the other prizes
 ## Playing
 
 Within `NOTE_RULES.reach` of the fountain, a player with a note gets the
-Plaza's blue button, **Play notes**. It opens the keys, a harp of eight water
-glasses along the bottom ("The keys", below); 1 to 8 play them on a keyboard and
+Plaza's blue button, **Play notes**. It opens the keys, eight orbs of
+magic along the bottom ("The keys", below); 1 to 8 play them on a keyboard and
 Esc puts them away, as does walking off. A locked key says whose note it is.
 A player without a note sees no button. They still see the others', and hear
 those meant for everyone.
@@ -110,12 +110,16 @@ them. (Their note still counts at the fountain, which everyone shares.)
 
 ## What you see
 
-A note is one drawing everywhere (the owner's pick, 22 Dec 2026): an engraver's
-eighth note, a slender leaning head enamelled in its Keeper's element, with a warm
-brown stem and flag in the Plaza's own pen. Its lines are in one place,
-`plaza/notes/note-mark.ts`: the canvas paints them (`note-glyphs.ts`), and
-`noteMarkSvg(color)` gives the same note as markup for the stage's card, its
-results and any other page. Draw it from there, never again by hand.
+A note is one drawing everywhere (the owner's pick, 1 Jan 2027), of one family
+with the keys: a crystal ball with its Keeper's element in it, a bronze stem, a
+flag of the same crystal and a star on top, in the Plaza's own pen. Its shapes
+are in one place, `plaza/notes/note-mark.ts` (the element's from
+`orb-magic.ts`, the colors from `note-tones.ts`), as a list that
+`picture-parts.ts` paints on a canvas or writes as markup: the Plaza paints
+them once (`note-glyphs.ts`), Octave's floor too
+(`story/octave/note-pictures.ts`), and `noteMarkSvg(id)` is the same note for
+the stage's card, its results and any other page, with a cream edge for dark
+panels. Draw it from there, never again by hand.
 
 On the Plaza each note has its name under it in the player's language (Do, Rê,
 ミ), since color alone doesn't tell everyone two notes apart.
@@ -123,11 +127,17 @@ On the Plaza each note has its name under it in the player's language (Do, Rê,
 - **Sounding one:** a ring in the note's color at the player's feet, one soft
   band with no line round it (the owner, 22 Dec 2026), and the note over their
   head, clear of their name. The next one takes its place.
-- **Round the rim** (`note-places.ts`): eight places an equal walk apart. What
-  rings stands there in color; what is missing is the same note cut into the
-  stone, with its name, so friends see which to add. While a walker's name
-  plate lies over a name there or touches it, that name fades out and the note
-  stays (`rim-names.ts`; "Do" beside "Nova" read "DoNova").
+- **Round the rim** (`note-places.ts`): eight notes, each on a small round
+  bronze foot with a little night sky in it (`note-stand.ts`), in the middle of
+  the stone. What rings is there in color, and its light falls on the stone;
+  what is missing is the same note in clouded crystal, its element just to be
+  made out and its star not out yet, so friends see which to add. The two DOs
+  stand at the basin's ends, the other six an equal walk apart in front, so
+  that no note, foot or name touches another (`rimBoxes`, tested). The Plaza's
+  view is parallel (the camera looks down by 39.4°, measured on a model of the
+  basin), so a note further back is as large as one in front. While a walker's
+  name plate lies over a name there or touches it, that name fades out and the
+  note stays (`rim-names.ts`; "Do" beside "Nova" read "DoNova").
 - **The answer** (`note-jets.ts`): water, drawn as the fountain's own streams
   are, with the note's color as a light in it. One gravity holds for all of it:
   a jet leaps, holds and falls back, and its drops arc down and ring the water.
@@ -146,8 +156,8 @@ drops, and the splash; then the notes on the rim; then the ones riding.
 **And over the birds that fly there.** A pigeon off the square or the flock of
 sparrows passes behind every ringing note and its name (`birds-behind.ts`): a
 bird that crosses one is drawn on a small layer, and the note is cut out of it.
-Nothing else in the Plaza's order moves. A place still empty is cut in the
-stone, so a bird passes over it. So it does over a note someone stands in front
+Nothing else in the Plaza's order moves. A bird passes over a note that doesn't
+ring. So it does over a note someone stands in front
 of. How a bird on the wing is drawn is in `plaza/plaza-birds.ts`.
 
 While notes ring the camera leans toward the fountain (`lean`), so a phone's
@@ -160,8 +170,12 @@ jets (`notesZoom`). It eases both ways. The time to the next Orb Shower fades ou
 shower's pill stays.
 
 After dark, ringing notes light the ground round the fountain (`light`), so
-rings, marks and jets keep their colors. Graphics Low has no light map: there
-the flat night over the Plaza lifts a little instead.
+rings, marks and jets keep their colors, and each ringing note shines: it lifts
+the night round itself (`plaza/notes/night-shine.ts`) and throws a small soft
+light of its color on the stone, under the stands. A missing one stays clouded.
+Graphics Low has no light map: there the flat night over the Plaza lifts a
+little instead, and a note's colors are laid over it once more (`nightLift`), so
+it keeps its color without a glow.
 
 Graphics Low drops the glow and the mist, and has fewer drops. With Reduce
 motion nothing leaps: each note stands over its light and fades, and the
@@ -169,16 +183,29 @@ camera neither leans nor follows the answer.
 
 ## The keys
 
-Eight tumblers on a tray of two lacquered wooden steps, low to high from the left
-(`plaza/notes/glass-harp.ts`, drawn once as markup; `notes-bar.ts` puts the keys
-over them; `themes/poster/keeper-notes.css` colors them). As in a real glass
-harp, the deeper the water the lower the note. The water is the note's own
-color, its name in ink. Struck, the glass moves and its water ripples and glows
-for as long as the note rings at the fountain. Everything is lit from above and a
-little from the left: each step has a lit front edge and shade under it, each
-glass a thick rim, a solid foot, a shaded side and its shadow on the wood. A note not won yet is a dry glass
-with a lock, its color only in the rim, its name in cream; when a friend rings
-it, the rim answers.
+Eight crystal orbs on bronze stands under a small night sky, low to high from
+the left (the owner chose it over the water glasses, 1 Jan 2027). Drawn once as
+markup by `plaza/notes/star-orbs.ts`, what each holds by `orb-magic.ts`;
+`notes-bar.ts` puts the keys over them, `themes/poster/star-orbs.css` colors
+them. The bigger the orb, the lower the note. Each holds its Keeper's element:
+crystals, a wave, a moon, a dream's spiral, a star, a flame, bolts, and a sprout
+for the high DO, so a key is known by its picture and its name, not only by its
+color. Two notes you have side by side are joined by a line; all eight make one
+constellation. Everything is lit from above and a little from the left.
+
+What a key says:
+
+| State                  | How it looks                                                             |
+| ---------------------- | ------------------------------------------------------------------------ |
+| At rest                | The orb in its note's color                                              |
+| You play it            | It dips, glows and throws rays while it rings at the fountain            |
+| Somebody else plays it | It glows, with a ring and a spark round it                               |
+| Not won yet            | A clouded orb with a lock, its color only in its edge                    |
+| Resting                | Your orbs go dim while the server lets no more through (`press-pace.ts`) |
+
+A few stars twinkle four times as the keys open, then stand still. They are
+three pictures that each fade as a whole, so the phone redraws nothing; on Low
+and with Reduce motion they don't twinkle, and nothing else is left out.
 
 Each key is 44 px wide to a finger and 48 tall. A finger on a key plays it, so
 it can't also start to walk. The keys leave the left thumb its corner, at least
@@ -191,17 +218,19 @@ while the keys are up.
 
 ## The sound
 
-One recording, `sounds/story-keeper-note.m4a`, played at each note's pitch, C5
-to C6: the note a Keeper gives back in the comics (their cue `keeperNote`,
-`story/comic/cues/notes.ts`), so what you won is what you ring. It is a struck
-metal bar computed by `scripts/sounds/struck_bar.py` over a hummed voice an
-octave under it (the owner approved it, 22 Dec 2026);
-`scripts/sounds/cut-shared-notes.py` makes it, `sounds/CREDITS.md` has the
-voice's source. At the fountain it is 2.5 times as loud as in a comic
-(`OVER_THE_SONG`, `note-sounds.ts`), to ring over the Plaza's song. It is on
-the effects slider, loads as the Plaza opens with story mode on
-(`prepareNotes`; a recipe plays until it is in), and is softer the farther you
-stand from the fountain (`FADES`).
+Each key plays the note its Keeper gives back in the story's comics (the cues
+`givesDo` to `givesTi`, `story/comic/cues/keepers.ts`), so what you won is what
+you ring (the owner approved it here, 2 Jan 2027). It is a struck metal bar
+computed by `scripts/sounds/struck_bar.py` over that Keeper's own voice an
+octave under it. The eighth key is yours: the same bar at C6 over the player's
+voice (`highDo`, `cues/finale.ts`). The finale's `eighthNote` can't stand in
+for it: it has the other seven held under it for seven seconds.
+`scripts/sounds/cut-last-note.py` makes all eight; nothing in them is recorded.
+
+At the fountain a note is about twice as loud as in a comic (each key's `over`,
+`note-sounds.ts`), to ring over the Plaza's song. All are on the effects slider,
+load as the Plaza opens with story mode on (`prepareNotes`; recipes play until
+they are in), and are softer the farther you stand from the fountain (`FADES`).
 
 **The Plaza's song makes room** (`plaza/notes/song-rest.ts`). It fades down while
 your keys are open, while your party plays and you hear it (and four seconds
@@ -213,8 +242,8 @@ keeps the song. The story's comics hold the same song for themselves
 ## Tests
 
 `tests/unit/keeper-notes.test.ts` (the scale, the rules, the score),
-`tests/unit/keeper-notes-show.test.ts` (the water, the marks' places, the
-camera),
+`tests/unit/keeper-notes-show.test.ts` (the keys, the marks' places,
+the camera),
 `tests/unit/note-pace.test.ts` (a party's cap against real tunes),
 `tests/unit/notes-heard.test.ts` (what sounds on your device, and the song),
 `tests/multiplayer/plaza-notes-network.test.ts` (who may play, over the real

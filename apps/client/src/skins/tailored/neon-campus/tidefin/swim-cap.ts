@@ -11,6 +11,7 @@ import {
   closeCap,
   type CloseCap,
 } from "../../stars-stripes/props/close-cap";
+import { lensesAside, type LensAside } from "../../props/lenses-aside";
 import type { Kit } from "../../types";
 import { CAP as RUBBER, INK, LENS, NAVY, WHITE } from "./cloth";
 
@@ -45,9 +46,11 @@ const CAP: CloseCap = {
   },
 };
 /** One lens of the racing goggles: a mirrored drop in a dark gasket. */
+const GASKET =
+  "M-10 -1.6Q-9 -7.4 0 -7Q9.4 -6.6 11 -1Q10 6 1 6.6Q-8.6 7 -10 -1.6Z";
 const lens = (k: Kit) =>
   k.form(
-    "M-10 -1.6Q-9 -7.4 0 -7Q9.4 -6.6 11 -1Q10 6 1 6.6Q-8.6 7 -10 -1.6Z",
+    GASKET,
     NAVY,
     flat(
       "M-7.4 -1.4Q-6.4 -5 0 -4.8Q7 -4.6 8.4 -.8Q7.4 4 .8 4.4Q-6.2 4.6 -7.4 -1.4Z",
@@ -64,6 +67,11 @@ const lens = (k: Kit) =>
   );
 /** The strap turns round the cap just inside its outline. */
 const INSET = 3;
+/** From the side they lean back with the cap. */
+const ASIDE = {
+  far: { at: [64, 63], turn: 30, wide: -0.34, size: 1.06 },
+  near: { at: [73, 62], turn: 24, wide: 0.6, size: 1.06 },
+} satisfies Record<string, LensAside>;
 export const swimCap = (k: Kit, dir: RedesignView) => {
   const { edge } = capPlaces(dir, CAP);
   const strap = smooth(
@@ -82,10 +90,12 @@ export const swimCap = (k: Kit, dir: RedesignView) => {
     (dir === "up"
       ? ""
       : dir === "left"
-        ? group(
-            lens(k),
-            `translate(${(edge[0][0] + 12).toFixed(1)} ${(edge[1][1] - 3.6).toFixed(1)}) rotate(6) scale(.94 1.06)`,
-          )
+        ? lensesAside(ASIDE, {
+            shape: GASKET,
+            wall: NAVY,
+            face: lens(k),
+            deep: 3,
+          })
         : line(`M96 ${at - 0.6}Q100 ${at - 2.6} 104 ${at - 0.6}`, INK, 4.6) +
           line(`M96 ${at - 0.6}Q100 ${at - 2.6} 104 ${at - 0.6}`, LENS, 2) +
           group(lens(k), `translate(114 ${at - 0.4}) rotate(-3) scale(1.06)`) +

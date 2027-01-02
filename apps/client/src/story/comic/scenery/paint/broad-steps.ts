@@ -42,9 +42,6 @@ export function stepOf(s: BroadStair, i: number) {
   };
 }
 
-/** The top step's tread: where the stair comes out. */
-export const headOfStair = (s: BroadStair) => stepOf(s, s.n - 1).top;
-
 export function broadStep(c: Ctx, s: BroadStair, i: number, light: PeaksLight) {
   const { rise, tread, half, top } = stepOf(s, i);
   const x0 = s.x - half,

@@ -72,6 +72,7 @@ const singer = (
   mood: "happy",
   facing: "left",
   echo: "dense",
+  noShadow: "an Echo",
   legs: Array.from({ length: HOPS }, (_, i) => ({
     at: first + i * HOP_EVERY,
     ms: 380,
@@ -125,14 +126,14 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               facing: "right",
               turns: [{ at: 2300, facing: "left" }],
               // Left of the garden's copy, whose tail would else pass for Shadopus's.
-              spot: { x: 23.5, bottom: 18, height: 33.5 },
+              spot: { x: 25.5, bottom: 18, height: 33.5 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 10, bottom: 18, height: 37 },
+              spot: { x: 12, bottom: 18, height: 37 },
             },
           ],
           bubbles: [

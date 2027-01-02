@@ -56,6 +56,10 @@ A walker's feet go by its real speed, so a way too long for its time turns into
 a run and a slide. About 50 to 75 units a second is a walk. Give it more time,
 or let it begin nearer, and let its bubble come after it has arrived.
 
+One who goes away down a road (`goesFar`) hardly moves on the picture, so its
+place there can't tell its feet how far it went: the comic does
+(`AnimationPose.treads`, the ground gone over and the time of a step).
+
 ## What it can't do
 
 - Walking toward or away from the camera, a step is foreshortened: a foot goes

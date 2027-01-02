@@ -25,7 +25,6 @@ import { setupHomeNavigation } from "./home-navigation";
 // functions moved to room/rooms-list.ts, step D2).
 import "./lobby-screen";
 import "./daily-gift";
-import { featureLocked } from "./feature-unlocks";
 import "./play-modes";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
@@ -147,7 +146,6 @@ import {
   CHARACTERS,
   MUTATORS,
   MUTATOR_RULES,
-  roundsNeeded,
   ABILITY_IDS,
   MetaCache,
   type SnapshotMeta,
@@ -171,6 +169,7 @@ import {
 } from "./accounts";
 import { waitForServer, onServerStartupRetry } from "./server-connection";
 import {
+  curtainWaitsForFirstBattle,
   curtainWaitsForMusic,
   startStartupCurtain,
   type StartupStage,
@@ -200,7 +199,6 @@ import { PANEL_EVENT } from "./ui/hub-panel";
 import { createGuide } from "./getting-started-screen";
 import "./quick-match";
 import "./bot-ladder";
-import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
 // Its styles load here, as they always did (the room's fighter picker
 // moved to room/room-view.ts, step D2).
@@ -309,7 +307,6 @@ import {
   heldAxis,
   keyText,
   matchKeys,
-  moveText,
   optimisticCooldowns,
   PING_KEYS,
   pollPad,
@@ -317,11 +314,11 @@ import {
   refreshControlLabels,
   releaseAction,
   setLabelState,
-  skillsText,
   stopControls,
   targetLock,
   typingIn,
 } from "./input/controls";
+import { pressOnLift } from "./input/press-on-lift";
 import {
   bindHub,
   giftNote,
@@ -339,6 +336,7 @@ import {
   syncHub,
   syncLobby,
   tellLocked,
+  openRosterScreen,
 } from "./lobby/hub";
 import { bindPickRig, dropPickRig, pickRigHost } from "./room/pick-rig";
 import { bindPickRoom } from "./room/pick-room";
@@ -369,7 +367,13 @@ import {
   rushLabel,
 } from "./battle/watch-overlay";
 import { bindSpectator, renderPvpSpectator } from "./battle/spectator";
-import { bindMatchSync, syncCoach, syncHubInBattle } from "./battle/match-sync";
+import { syncHubInBattle } from "./battle/match-sync";
+import { firstBattleAsked, firstBattleStage } from "./training/first-battle";
+import {
+  bindTraining,
+  finishTraining,
+  trainAgain,
+} from "./training/training-entry";
 import { HUD, comboWords, hudPhase, hudTitle } from "./battle/hud-words";
 import {
   bindControlSides,
@@ -421,6 +425,11 @@ import { listenStoryResults } from "./story/story-result-events";
 import { askStoryStage } from "./story/story-start";
 import { maybeShowQuietNews } from "./app/founder-gift-wiring";
 import { bindStoryIntro } from "./app/story-intro-wiring";
+import {
+  firstBossBeaten,
+  firstBossLock,
+  goToFirstBoss,
+} from "./raid-doors/first-boss";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -1079,22 +1088,20 @@ const guide = createGuide({
     const journey = accountsUI.economy?.journey;
     return {
       level: journey ? playerLevel(journey.xp).level : undefined,
-      cragmuffClears: accountsUI.raidClears.grumblecrag ?? 0,
+      cragmuffBeaten: firstBossBeaten(),
       wearing:
         Object.values(accountsUI.raidLook ?? {}).some(Boolean) ||
         !!accountsUI.account?.title,
     };
   },
   go: (step) => {
-    if (step === "bot") void lobbyPlay("bot-easy");
-    else if (step === "raid") {
-      if (!tellLocked("raids"))
-        void accountsUI.showRaids("grumblecrag", "party");
-    } else void accountsUI.showWardrobe();
+    if (step === "bot") playModes("bot-easy");
+    else if (step === "raid") goToFirstBoss();
+    else void accountsUI.showWardrobe();
   },
   changed: () => syncLobby(!!lobby),
   toast: (text) => toast(text),
-  locks: () => (featureLocked("raids", levelNow()) ? { raid: "raids" } : {}),
+  locks: () => ({ raid: firstBossLock() }),
 });
 /**
  * What the hub (lobby/hub.ts) uses of main.ts, handed over once, here:
@@ -1136,21 +1143,9 @@ const hubDeps = {
 export type HubDeps = typeof hubDeps;
 bindHub(hubDeps);
 
-/** The first match's coach (battle-coach.ts), over the court. */
-const coach = createCoach({
-  host: () => document.querySelector<HTMLElement>("#battle .arena-frame"),
-  keys: () => ({
-    touch: touch.enabled,
-    move: moveText(),
-    basic: keyText("basic"),
-    skills: skillsText(),
-    dash: keyText("dash"),
-    rounds: roundsNeeded(state?.mutators, state?.introRounds),
-  }),
-});
 /**
  * What the menu (lobby/menu.ts) uses of main.ts, handed over once, here:
- * after the last of them is made (coach, just above) and before main.ts
+ * after the last of them is made (guide, above) and before main.ts
  * first draws the menu (renderMenu(), below).
  */
 const menuDeps = {
@@ -1173,7 +1168,6 @@ const menuDeps = {
   syncHomePresentation,
   showRooms,
   guide,
-  coach,
   openRanks,
   accountsUI: () => accountsUI,
   pickRigHost: () => pickRigHost,
@@ -1181,10 +1175,17 @@ const menuDeps = {
 export type MenuDeps = typeof menuDeps;
 bindMenu(menuDeps);
 bindStoryIntro({ audio });
+bindTraining({
+  accountsUI: () => accountsUI,
+  changed: () => {
+    if (!myId) renderMenu();
+    syncHub();
+  },
+  chooseFighter: () => openRosterScreen(undefined, true),
+});
 /**
- * What the match's watch overlay, spectator bar and coach (battle/) use of
- * main.ts, handed over once, here, where their code was: after the coach
- * is made.
+ * What the match's watch overlay and spectator bar (battle/) use of
+ * main.ts, handed over once, here, where their code was.
  */
 const matchSideDeps = {
   $,
@@ -1192,13 +1193,10 @@ const matchSideDeps = {
   touch,
   partyRulesNote,
   pvpSpectator,
-  coach,
-  guide,
 };
 export type MatchSideDeps = typeof matchSideDeps;
 bindWatchOverlay(matchSideDeps);
 bindSpectator(matchSideDeps);
-bindMatchSync(matchSideDeps);
 // The connection itself and what the server says to everyone
 // (net/session-events.ts).
 registerSessionEvents(socket, {
@@ -1352,6 +1350,9 @@ bindHelp(helpDeps);
 document.addEventListener("fullscreenchange", syncDisplayCard);
 $("mobile-settings").onclick = showSettings;
 $("battle-menu").onclick = showSettings;
+// Settings and its way out of a match, under a thumb that just ran.
+pressOnLift($("battle-menu"));
+pressOnLift($("dialog"));
 /** Details attached to problem reports so admins can reproduce them. */
 function reportContext(): Record<string, string> {
   const me = state?.players.find((p) => p.id === myId);
@@ -1515,7 +1516,6 @@ const arenaSceneDeps = {
   BEARING_RADIUS,
   BEARING_LIFT,
   pvpSpectator,
-  coach,
   battleLoadMarks,
   moundChurn,
   raidAttackKey,
@@ -1594,11 +1594,12 @@ const battleHudDeps = {
   revealWon,
   markMatchStart,
   matchCoins,
-  syncCoach,
   syncHubInBattle,
   hudTitle,
   chaseMatchXp,
   showFighterPicker,
+  finishTraining,
+  trainAgain,
   accountsUI: () => accountsUI,
 };
 export type BattleHudDeps = typeof battleHudDeps;
@@ -1627,14 +1628,16 @@ function startupStage(): StartupStage {
     const status = screen.split(":")[1];
     if (status === "loading")
       return accountsUI?.account ? "profile" : "account";
-    if (status === "connecting") return "connecting";
+    if (status === "connecting") return firstBattleStage() ?? "connecting";
     // Never a front door with half its scene.
     return welcomeDeckPainted() ? "gate" : "account";
   }
   if (screen || document.body.classList.contains("battle-active"))
-    return accountsUI?.fromCopy ? "provisional" : "scene";
+    return firstBattleStage() ?? shownStage();
   return "account";
 }
+const shownStage = () => (accountsUI?.fromCopy ? "provisional" : "scene");
+curtainWaitsForFirstBattle(firstBattleAsked);
 startStartupCurtain(startupStage);
 /**
  * What AccountUI's hooks (app/account-wiring.ts) use of main.ts, handed

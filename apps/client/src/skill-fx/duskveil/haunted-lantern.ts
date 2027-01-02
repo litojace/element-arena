@@ -194,17 +194,20 @@ function hangs(fx: Fx, z: Zone, progress: number, gone: number) {
       0.9 * alpha * lit,
     ),
   );
-  footShade(fx, x, y, 15, alpha);
+  const foot = fx.resting(z, 9),
+    under = fx.shadeLayer(foot);
+  footShade(fx, foot.x, foot.y, 15, alpha, under);
   // Earth pushed up round its foot.
-  fx.floorSolid
+  under
     .fillStyle(IRON.dark, 0.9 * alpha)
-    .fillEllipse(x, y + 1, 17 * up, 8 * up);
+    .fillEllipse(foot.x, foot.y + 1, 17 * up, 8 * up);
   if (up <= 0.02) return;
-  const at = fx.stand(y),
+  const at = fx.restLayer(foot),
     // Whoever stands behind it is seen through it.
     solid = alpha * (1 - 0.6 * covers(fx, x, y)),
-    line = post(x, y, up),
+    line = post(foot.x, foot.y, up),
     hook = line[line.length - 1];
+  fx.hidesShots({ x: foot.x, y: foot.ground, half: 4, high: HIGH * up });
   at.fillStyle(IRON.ink, solid).fillPoints(ribbon(line, 3.7), true);
   at.fillStyle(IRON.dark, solid).fillPoints(ribbon(line, 2), true);
   at.lineStyle(1.5, IRON.lit, solid).strokePoints(

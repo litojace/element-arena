@@ -113,7 +113,7 @@ export async function paintEnd(
   quality: number,
 ) {
   poseDesign(design);
-  if (beaten) layToRest(boss, gilded);
+  if (beaten) layToRest(boss);
   const cue = {
     gilded,
     ...(beaten ? restingCue(boss) : POSED[boss].calm),
@@ -126,8 +126,7 @@ export async function paintEnd(
     // Its shadow is of the body over the floor, not of its feet.
     ofBody = footing !== "feet",
     // Its far feet stand higher in the picture: the shadow's middle is there.
-    middle =
-      foot + (footing === "air" ? END_FLOOR.hover : -underOf(boss, beaten)),
+    middle = foot - underOf(boss, beaten),
     spans = spansOf(
       board,
       ofBody ? seen.y : Math.floor(foot - seen.height * FOOT),
@@ -138,7 +137,7 @@ export async function paintEnd(
     // Room at each side for a shadow wider than what is seen.
     room = Math.ceil(seen.width * 0.08),
     // The floor is as far up in each, wherever the shadow lies.
-    floor = footing === "air" ? middle : foot - END_FLOOR.under,
+    floor = foot - END_FLOOR.under,
     canvas = blank(seen.width + room * 2, floor - seen.y + END_FLOOR.shade / 2),
     ctx = context(canvas);
   ctx.translate(room - seen.x, -seen.y);

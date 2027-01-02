@@ -12,18 +12,20 @@ import {
   mirrored,
   onItsSide,
   path,
+  swelling,
   taper,
   type Pt,
 } from "../kit";
 import { earsInProfile } from "../near-ear";
 import type {
+  ArmPose,
   Layers,
   Redesign,
   RedesignContext,
   RedesignView,
 } from "../registry";
 import { furOf, headOf, HEADS } from "./base";
-import { blush, lampLight, underHead, type Kit } from "./soft";
+import { blush, comingOut, lampLight, underHead, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { FLIPPERS } from "./limb-motion";
 import { stitched } from "./sleeve";
@@ -255,7 +257,7 @@ const fin = (k: Kit, t: Tones, name: string) =>
   finFan(k, t, name, `${FIN}L119 141V128Z`) +
   FIN_ROOT.map((end) => flat(taper(end, CHAMPION_OUTLINE), t.p.dark)).join("");
 /** Its fan, closed at the root as `shape` has it, with no line there. */
-const finFan = (k: Kit, t: Tones, name: string, shape: string) =>
+const finFan = (k: Kit, t: Tones, name: string, shape: string, outline = FIN) =>
   k.form(
     shape,
     k.linear(
@@ -277,9 +279,51 @@ const finFan = (k: Kit, t: Tones, name: string, shape: string) =>
     {
       extra: t.ice(0.86),
       // Open at the root, where it grows out of the body.
-      outline: FIN,
+      outline,
     },
   );
+/**
+ * A fin that is lifted, over the torso. Its root is as solid as the body, whose
+ * corner at the shoulder showed through it, and comes softly out of the ice
+ * there; the line of its top starts where the body's ends, where the resting
+ * one's ran down the chest.
+ */
+const LIFTED = {
+  fan: `M137 112.4${FIN.slice(FIN.indexOf("Q141"))}L119 141V128L127.6 119.2Q131 115.6 137 112.4Z`,
+  edge: "M137 112.4Q146 107.6 156 110Q172 114 170 127Q168 134 163 135Q165 143 156 145Q153 152 143 150Q134 149.6 127 145.6",
+  top: [
+    [138.6, 111.6],
+    [137, 112.4],
+    [133.6, 114.3],
+    [130.4, 116.6],
+    [127.6, 119.2],
+  ] as readonly Pt[],
+  comesOut: [
+    [119, 128],
+    [126.6, 130],
+  ] as const,
+};
+const liftedFin = (k: Kit, t: Tones, name: string) =>
+  comingOut(
+    k,
+    `${name}Lift`,
+    path(
+      LIFTED.fan,
+      k.linear(
+        `${name}Root`,
+        [...ALONG_FIN],
+        [
+          [0, t.fur.coat],
+          [0.3, t.fur.coat],
+          [0.5, t.fur.coat, 0],
+        ],
+      ),
+      ' stroke="none"',
+    ) +
+      finFan(k, t, name, LIFTED.fan, LIFTED.edge) +
+      flat(swelling(LIFTED.top, CHAMPION_OUTLINE), t.p.dark),
+    ...LIFTED.comesOut,
+  ) + flat(taper(FIN_ROOT[1], CHAMPION_OUTLINE), t.p.dark);
 /** Where a fin comes out of a garment: from its lower line up to its upper. */
 const FIN_HOLE = "M127 145.6Q122.6 133 127.6 120.4";
 const FIN_OUT = `${FIN}${FIN_HOLE.replace("M", "L")}Z`;
@@ -305,8 +349,17 @@ const wornFin = (k: Kit, t: Tones, name: string, cloth: string) =>
   finFan(k, t, name, FIN_OUT) +
   stitched(cloth, FIN_HOLE);
 /** A fin whose root is at the body's edge: all but the near one in profile. */
-const edgeFin = (k: Kit, t: Tones, name: string, cloth: string | null) =>
-  cloth ? wornFin(k, t, name, cloth) : finRoot(k, t, name) + fin(k, t, name);
+const edgeFin = (
+  k: Kit,
+  t: Tones,
+  name: string,
+  cloth: string | null,
+  arms: ArmPose = "rest",
+) => {
+  if (cloth) return wornFin(k, t, name, cloth);
+  if (arms === "raised") return liftedFin(k, t, name);
+  return finRoot(k, t, name) + fin(k, t, name);
+};
 /** The near one in profile, over the body. */
 const nearFin = (k: Kit, t: Tones, cloth: string | null) =>
   cloth ? wornFin(k, t, "near", cloth) : fin(k, t, "near");
@@ -320,6 +373,10 @@ export const glacellePolished: Redesign = {
     accent: "#d9f6ff",
   },
   ...FLIPPERS,
+  armReach: { slide: 0, length: 1 },
+  raisedArms: ["down", "up"],
+  raisedAsResting: "bare",
+  raisedAt: 0.28,
   finArms: true,
   pivots: jointsOf({
     arm: [122, 135],
@@ -352,10 +409,10 @@ export const glacellePolished: Redesign = {
               edgeFin(k, t, "far", cloth),
               "translate(-12 -9) rotate(-12 121 134)",
             )
-          : mirrored(edgeFin(k, t, "finL", cloth)),
+          : mirrored(edgeFin(k, t, "finL", cloth, ctx.arms)),
         armR: side
           ? group(nearFin(k, t, cloth), "translate(-15 2)")
-          : edgeFin(k, t, "finR", cloth),
+          : edgeFin(k, t, "finR", cloth, ctx.arms),
         wings: inTheAir(
           flake(side ? 46 : 40, side ? 134 : 98, 7) +
             flake(163, 84, 6) +

@@ -11,7 +11,6 @@ import { lit } from "./roots-light";
 import {
   drawAgain,
   drawPlanted,
-  plantedRoot,
   spineOf,
   type Limb,
   type Point,
@@ -386,26 +385,4 @@ export function held(c: Ctx, stone: () => void) {
       from = -1;
     }
   });
-}
-
-/** Two more come down beside it, from the roof to the floor. */
-export function beside(c: Ctx) {
-  for (const [x0, x1, thick, seed] of [
-    [-340, -430, 44, 311],
-    [386, 436, 50, 312],
-  ] as const) {
-    const top = wallTop(MID + x0) - 30,
-      foot = wallFoot(MID + x1) + 10;
-    plantedRoot(
-      c,
-      [
-        [MID + x0, top],
-        [MID + x0 * 0.98, top + (foot - top) * 0.3],
-        [MID + x1 * 0.93, top + (foot - top) * 0.66],
-        [MID + x1, foot],
-      ],
-      { from: thick, to: thick, flare: [0.4, 0.4], seed, moss: 0.3, far: 0.1 },
-      { roof: true, floor: true },
-    );
-  }
 }

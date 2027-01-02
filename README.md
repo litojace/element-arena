@@ -36,7 +36,7 @@ Two of each element, each with a basic attack, three skills and an ultimate that
 <td width="50%" valign="top">
 <img src="docs/readme/duel.webp" alt="A one-on-one duel in Lily Marsh: Pyranda casts fire at Glacelle beside a lily pond that is about to surge, between hollow logs, with the round clock at the top and the skill buttons and joystick on the phone screen.">
 <br><b>Duels</b><br>
-Best-of-five 1v1 against a player or a bot (Easy, Normal or Hard). Eight courts, from a bamboo dojo to a windswept canyon, each with its own cover and its own trick.
+Best-of-five 1v1 against a player or a bot (Easy, Normal or Hard). Eight courts, from a bamboo dojo to a windswept canyon, each with its own cover and its own trick. New here? Your first battle is a one-minute training match: time stops, one button lights up, you press it, and you see what it does.
 </td>
 </tr>
 <tr>
@@ -55,7 +55,7 @@ Three or four fighters, last one standing takes the round. Or Roulette: a random
 <td valign="top">
 <img src="docs/readme/raid.webp" alt="A four-player raid against Lumiwick on the basalt Sky Terrace: the boss's health bar and phase at the top, Lumiwick the lantern among the four climbers, pouring fire down a burning lane over the bronze ritual ring, and the warning 'Flame Ring: jump as the expanding edge reaches you!'.">
 <br><b>Co-op raids</b><br>
-1 to 4 players against seven giant bosses, each in its own hand-painted arena, with attacks to read and dodge (on a phone, a green arrow points the way to safety when it's off screen) and cosmetics to win.
+1 to 4 players against seven giant bosses, each in its own hand-painted arena (beat one in the story and its raid opens, or raid your way down the list from level 6), with attacks to read and dodge (on a phone, a green arrow points the way to safety when it's off screen) and cosmetics to win.
 </td>
 <td valign="top">
 <img src="docs/readme/spire.webp" alt="The Spire's floor 50: Blaze and Kai fight the Ascendant Prismell, a crystal snail, in the Sun Atrium, between mirrors that bounce its light beams, with its health bar and 'Glare: aim away from the boss or hold Look away!' at the top.">
@@ -70,9 +70,9 @@ A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and
 A hangout for up to 50 players: bounce pads, Orb Ball (four bots in soccer uniforms play two against two; jump in and score at either end), a dash track, a pond with 52 fish to catch (four picture cards show you how before your first cast, and now and then there is a Void Shard on the hook), a photo spot, emotes, gift boxes and daily quests. Your party comes along from the Lobby and always lands in the same Plaza, and the notes you win in the story play on the fountain: just for your party, or for the whole Plaza.
 </td>
 <td valign="top">
-<img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Emberkiln (new) and Ashen Warlord, at 750 Void Shards each, then Legendary skins at 6,000 coins each, and a Buy button.">
+<img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Ashen Warlord and Emberkiln, at 750 Void Shards each, then Legendary skins at 6,000 coins, each with its cart button, and a Buy button.">
 <br><b>Shop and Wardrobe</b><br>
-Hundreds of skins in five rarities, all for coins you can earn by playing. Try anything on for free; Mythicals unlock with Void Shards. Finish the look with an aura (one is a giant donut you stand in), an entrance and a victory scene: it all stays on, even at Low graphics. What you own waits in the Wardrobe, right under the Shop, with NEW on everything you haven't tapped yet.
+Hundreds of skins in five rarities, all for coins you can earn by playing. Try anything on for free, and put what you like in your cart: it waits there as long as you want. Mythicals unlock with Void Shards. Finish the look with an aura (one is a giant donut you stand in), an entrance and a victory scene: it all stays on, even at Low graphics. What you own waits in the Wardrobe, right under the Shop, with NEW on everything you haven't tapped yet.
 </td>
 </tr>
 <tr>

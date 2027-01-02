@@ -8,7 +8,7 @@ import {
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { headPast } from "../../round-head";
 import type { Kit } from "../../types";
-import { browRun, browStone } from "../circlet";
+import { browRun, stoneAtBrow } from "../circlet";
 import { CARNELIAN } from "../metal";
 import { INK, LEAF, STRAW } from "./cloth";
 
@@ -181,20 +181,15 @@ const plait = (k: Kit, dir: RedesignView) => {
     )
   );
 };
-const STONE: Partial<Record<RedesignView, readonly [Pt, number]>> = {
-  down: [[100, 67], 1],
-  left: [[71, 69], 0.8],
-};
 export const frondCrown = (dir: RedesignView) => (k: Kit) => {
   const drawn = FRONDS[dir].map((made, i) => frond(k, `frond${i}`, made)),
     middle = drawn.pop()!,
-    sides = drawn.join(""),
-    stone = STONE[dir];
+    sides = drawn.join("");
   return (
     sides +
     (dir === "left" ? "" : mirrored(sides)) +
     middle +
     plait(k, dir) +
-    (stone ? browStone(stone[0], CARNELIAN, INK, 4.6, stone[1]) : "")
+    stoneAtBrow(dir, "pangrove", CARNELIAN, INK, 4.6)
   );
 };

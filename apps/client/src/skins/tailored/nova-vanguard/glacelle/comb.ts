@@ -1,3 +1,4 @@
+import { edgeOn } from "../../props/edge-on";
 import { group, line, path, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { lit } from "../../glow";
@@ -24,14 +25,18 @@ const ACROSS: readonly Needle[] = [
 ];
 /** In profile a comb is seen from its end: its needles one behind another. */
 const ALONG: readonly Needle[] = [
-  { at: [101, 51], lean: 18, wide: 2.8, tall: 20 },
-  { at: [97, 51], lean: 9, wide: 3.2, tall: 27 },
-  { at: [92.6, 51.6], lean: -1, wide: 3.8, tall: 33 },
+  { at: [99.6, 51], lean: 11, wide: 2.2, tall: 20 },
+  { at: [96, 51], lean: 5, wide: 2.5, tall: 27 },
+  { at: [92, 51.6], lean: -2, wide: 2.8, tall: 33 },
 ];
 const SPINE: Record<"front" | "side", string> = {
   front: "M74 59.4Q86 51.6 100 51Q114 51.6 126 59.4",
-  side: "M83 56Q92 50.4 107 52.4",
+  side: "M85 55.4Q92 50.8 104 51.8",
 };
+const DIAMOND = "M0 -7L7 0L0 7L-7 0Z";
+const emblem =
+  path(DIAMOND, SILVER.mid, ' stroke-width="1.8"') +
+  corpsStar(3.9, THREAD, CHANNEL);
 export const iceComb = (k: Kit, dir: RedesignView) => {
   const side = dir === "left",
     spine = SPINE[side ? "side" : "front"];
@@ -50,10 +55,17 @@ export const iceComb = (k: Kit, dir: RedesignView) => {
     line(spine, INK, 8.4) +
     line(spine, SILVER.mid, 5.4) +
     line(spine, SILVER.lit, 1.4, 0.9) +
-    group(
-      path("M0 -7L7 0L0 7L-7 0Z", SILVER.mid, ' stroke-width="1.8"') +
-        corpsStar(3.9, THREAD, CHANNEL),
-      side ? "translate(87 54.6) scale(.72 1)" : "translate(100 52)",
-    )
+    (side
+      ? edgeOn(
+          { at: [83.4, 56], turn: 36 },
+          {
+            shape: DIAMOND,
+            wall: SILVER.deep,
+            face: emblem,
+            deep: 2,
+            wide: 0.5,
+          },
+        )
+      : group(emblem, "translate(100 52)"))
   );
 };

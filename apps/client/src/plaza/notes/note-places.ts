@@ -8,6 +8,9 @@ import {
   type KeeperNoteId,
 } from "../../../../../packages/shared/src/keeper-notes";
 import { waterOf } from "../plaza-fountain-art";
+import type { CoverRect } from "../plaza-hud-cover";
+import { NOTE_BOXES } from "./note-mark";
+import { STAND_BOXES } from "./note-stand";
 
 export type Basin = {
   x: number;
@@ -17,19 +20,25 @@ export type Basin = {
   wall: number;
 };
 
-/** How much of the near half the notes keep clear at each end (radians). */
-const END = 0.12;
-
 /**
- * `n` angles along the near half of an ellipse, left to right, the same
- * walk apart: by equal angles its ends would stand on one another.
+ * Where the notes stand round the basin (radians from its right end, toward
+ * us). The two DOs take its ends, the other six share the front between RE
+ * and TI, so far along that no note's star touches the foot of the one
+ * beside it, which stands higher up the screen.
  */
-export function evenAngles(rx: number, ry: number, n: number): number[] {
+const ENDS = { do: 0.02, next: 0.74 };
+
+/** `n` angles along an ellipse from `from` to `to`, the same walk apart. */
+export function evenAngles(
+  rx: number,
+  ry: number,
+  n: number,
+  from: number,
+  to: number,
+): number[] {
   const STEPS = 240,
-    from = Math.PI - END,
-    span = Math.PI - 2 * END,
     walked = [0];
-  const at = (i: number) => from - (i / STEPS) * span;
+  const at = (i: number) => from + (i / STEPS) * (to - from);
   for (let i = 1; i <= STEPS; i++) {
     const a = at(i - 1),
       b = at(i);
@@ -110,7 +119,21 @@ export function notePlace(F: Basin, id: KeeperNoteId, out: number) {
   const w = waterOf(F),
     key = `${w.rx}:${w.ry}`;
   let all = angles.get(key);
-  if (!all) angles.set(key, (all = evenAngles(w.rx, w.ry, NOTE_IDS.length)));
+  if (!all)
+    angles.set(
+      key,
+      (all = [
+        Math.PI - ENDS.do,
+        ...evenAngles(
+          w.rx,
+          w.ry,
+          NOTE_IDS.length - 2,
+          Math.PI - ENDS.next,
+          ENDS.next,
+        ),
+        ENDS.do,
+      ]),
+    );
   const a = all[NOTE_IDS.indexOf(id)]!;
   return {
     x: F.x + Math.cos(a) * w.rx * out,
@@ -119,42 +142,65 @@ export function notePlace(F: Basin, id: KeeperNoteId, out: number) {
 }
 
 /** How far out the notes stand on the rim: the middle of its stone. */
-export const RIM = 1.13;
-/** A ringing note floats this far over its place there, and bobs (px). */
-export const RIM_FLOAT = { up: 4, bob: 1.5 };
-/** Half the widest name, and where its capitals reach (px, from the head's
- * middle). */
-const NAME_BOX = { half: 12, top: 13, foot: 26 };
-/** Where a ringing note's name is on the rim, all through its bob. */
-export function rimNameBox(F: Basin, id: KeeperNoteId) {
+export const RIM = 1.0676;
+/** A note's head over its foot there; ringing, it floats `up` more and bobs
+ * (px). */
+export const RIM_HEAD = 19;
+export const RIM_FLOAT = { up: 2, bob: 1.2 };
+/** Where a name is, from its note's foot: under it, and at the basin's ends
+ * a little outside, clear of the next note's flag. */
+const RIM_NAME = { under: 15, aside: 8 };
+/** Half the widest name, and half its height with its edge. */
+const NAME_BOX = { half: 12, tall: 6.5 };
+/** The middle of a note's name on the rim. */
+export function rimName(F: Basin, id: KeeperNoteId) {
   const { x, y } = notePlace(F, id, RIM),
-    middle = y - RIM_FLOAT.up;
+    // (0 in front, 1 at the ends.)
+    side = ((x - F.x) / (waterOf(F).rx * RIM)) ** 5;
+  return { x: x + side * RIM_NAME.aside, y: y + RIM_NAME.under };
+}
+/** …and the room it takes. */
+export function rimNameBox(F: Basin, id: KeeperNoteId) {
+  const { x, y } = rimName(F, id);
   return {
     x0: x - NAME_BOX.half,
     x1: x + NAME_BOX.half,
-    y0: middle - RIM_FLOAT.bob + NAME_BOX.top,
-    // (Cut into the stone, it stands lower: at the note's own place.)
-    y1: y + NAME_BOX.foot,
+    y0: y - NAME_BOX.tall,
+    y1: y + NAME_BOX.tall,
   };
 }
-/** The ground line of the rim's nearest notes. */
+/** Under the names of the rim's nearest notes. */
 export const rimFront = (F: Basin) =>
-  Math.max(...NOTE_IDS.map((id) => notePlace(F, id, RIM).y));
+  Math.max(...NOTE_IDS.map((id) => rimNameBox(F, id).y1));
 
 /** How far across the water the jets spread, and how near its front they
- * stand (1: the water's edge). */
-const JETS = { across: 0.88, near: 0.74 };
+ * stand (1: the water's edge); `tip`: the end ones, just short of its ends. */
+const JETS = { across: 0.88, near: 0.74, tip: Math.cos(0.12) };
 
-/** How far a note and its name reach under its head's middle, and its stem
+/** How far a note and its name reach under its head's middle, and its star
  * over it (px). */
 export const NOTE_FOOT = 27;
-export const NOTE_HEAD = 41;
-/** Its shape in boxes, round the head's middle: left, right and top. */
-const NOTE_BOXES = [
-  { from: -13.2, to: 13.2, top: -13.2 },
-  { from: 9, to: 22, top: -NOTE_HEAD },
-  { from: -17, to: 17, top: 13 },
-] as const;
+export const NOTE_HEAD = -Math.min(...NOTE_BOXES.map((b) => b.y0));
+/** …and to each side: its head or its name, its flag. */
+const SIDES = { left: 17, right: Math.max(...NOTE_BOXES.map((b) => b.x1)) };
+
+/** The room a ringing note takes on the rim, through all its bob: itself,
+ * its stand and its name. */
+export function rimBoxes(F: Basin, id: KeeperNoteId): CoverRect[] {
+  const { x, y } = notePlace(F, id, RIM),
+    head = y - RIM_HEAD - RIM_FLOAT.up,
+    at = (b: Readonly<CoverRect>, middle: number, bob = 0) => ({
+      x0: x + b.x0,
+      x1: x + b.x1,
+      y0: middle + b.y0 - bob,
+      y1: middle + b.y1 + bob,
+    });
+  return [
+    ...NOTE_BOXES.map((b) => at(b, head, RIM_FLOAT.bob)),
+    ...STAND_BOXES.map((b) => at(b, y)),
+    rimNameBox(F, id),
+  ];
+}
 /** How far a jet's crest swings to each side, at most. */
 const SWING = 5;
 
@@ -162,17 +208,13 @@ const SWING = 5;
  * lie on none of the rim's notes. */
 export function rimClear(F: Basin, id: KeeperNoteId) {
   const jet = jetPlace(F, id),
-    from = Math.min(...NOTE_BOXES.map((b) => b.from)) - SWING,
-    to = Math.max(...NOTE_BOXES.map((b) => b.to)) + SWING;
+    from = jet.x - SIDES.left - SWING,
+    to = jet.x + SIDES.right + SWING;
   return Math.max(
     0,
-    ...NOTE_IDS.flatMap((other) => {
-      const at = notePlace(F, other, RIM),
-        middle = at.y - RIM_FLOAT.up - RIM_FLOAT.bob;
-      return NOTE_BOXES.filter(
-        (b) => at.x + b.from < jet.x + to && at.x + b.to > jet.x + from,
-      ).map((b) => jet.y - middle - b.top);
-    }),
+    ...NOTE_IDS.flatMap((other) => rimBoxes(F, other))
+      .filter((b) => b.x0 < to && b.x1 > from)
+      .map((b) => jet.y - b.y0),
   );
 }
 
@@ -183,7 +225,7 @@ export function rimClear(F: Basin, id: KeeperNoteId) {
 export function jetPlace(F: Basin, id: KeeperNoteId) {
   const w = waterOf(F),
     across =
-      Math.cos(END) * ((2 * NOTE_IDS.indexOf(id)) / (NOTE_IDS.length - 1) - 1);
+      JETS.tip * ((2 * NOTE_IDS.indexOf(id)) / (NOTE_IDS.length - 1) - 1);
   return {
     x: F.x + across * w.rx * JETS.across,
     y: F.y + w.dy + Math.sqrt(1 - across * across) * w.ry * JETS.near,

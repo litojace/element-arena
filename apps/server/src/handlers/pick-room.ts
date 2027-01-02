@@ -16,7 +16,7 @@ import {
 import type { AccountProvider } from "../accounts.js";
 import { ArcadeArena } from "../arcade.js";
 import { storyRunOf } from "../story/story-arena.js";
-import { FILL_BOT_LEVEL, type BotDifficulty } from "../bot.js";
+import { FILL_BOT_LEVEL, retireRookies, type BotDifficulty } from "../bot.js";
 import type { PortraitChoice } from "../fighter-appearance.js";
 import { weekOver } from "../spire-weekly.js";
 import { RaidArena } from "../raid.js";
@@ -346,8 +346,10 @@ export function registerPickRoomHandlers(
       if (fighter && fighter !== p.character) a.wear(p, fighter);
       p.ready = true;
       if (a.players.every((p) => p.ready)) {
-        // A new player's rematch is their next match: two rounds, then full.
+        // A new player's rematch is their next match: longer once they won,
+        // and against the real Easy bot from then on.
         a.nextIntro();
+        if (a.introWins !== 0) retireRookies(a.bots, randomInt(1, 2 ** 31));
         startMatch(a);
       }
       reply(cb, { ok: true });

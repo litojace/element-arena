@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
+import type { Rest } from "../../battle/cover-order";
 import { hash, shotOn, type Follow, type G, type Shot } from "../../fx-kits";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
 import { leftBurnt } from "../../fire/left-burnt";
@@ -38,7 +39,7 @@ interface Coal extends Lump {
   greys: number;
 }
 /** The bed: evenly spread, each a little out of its place. */
-function rakedOut(z: Zone): Coal[] {
+export function rakedOut(z: Zone): Coal[] {
   return Array.from({ length: COALS }, (_, i) => {
     const s = z.id * 7 + i * 3.7,
       p = onRing(
@@ -58,6 +59,33 @@ function rakedOut(z: Zone): Coal[] {
     };
   }).sort((a, b) => a.y - b.y);
 }
+
+/** A coal where it comes to rest, and where that is. */
+interface Laid extends Coal {
+  lies: Rest;
+}
+/** How far apart they lie, a share of the bed's radius: as rakedOut does. */
+const APART = 0.88 * Math.sqrt(Math.PI / COALS);
+/**
+ * The bed as it lies here. What falls on a block lies on its top, which is
+ * smaller than the floor it stands on: only as many as lie there as far apart
+ * as the others do on the floor.
+ */
+export function laidOut(fx: Pick<Fx, "resting">, coals: Coal[], r: number) {
+  const onTop: Rest[] = [];
+  return coals.flatMap((c): Laid[] => {
+    const lies = fx.resting(c, c.r);
+    if (lies.up) {
+      if (onTop.some((o) => Math.hypot(o.x - lies.x, o.y - lies.y) < APART * r))
+        return [];
+      onTop.push(lies);
+    }
+    return [{ ...c, x: lies.x, y: lies.y, lies }];
+  });
+}
+/** On a block its top, else part of the floor people walk on. */
+const layerOf = (fx: Fx, { lies }: Laid) =>
+  lies.up ? fx.restLayer(lies) : fx.ground;
 
 /** The floor under them: ash with the rake's furrows in it. */
 function bed(fx: Fx, z: Zone, tones: FireTones, warm: number, alpha: number) {
@@ -100,7 +128,8 @@ const beds = drawnMemory<Zone, Coal[]>(
       const heat = edgeLeft((k * GOES) / 1000),
         left = 1 - smoothstep(0.3, 1, k);
       bed(fx, z, tones, heat, left);
-      for (const c of coals) charcoal(fx.ground, c, 0.6 * heat, 1, tones, left);
+      for (const c of laidOut(fx, coals, z.radius))
+        charcoal(layerOf(fx, c), c, 0.6 * heat, 1, tones, left);
       edge(fx, z, tones, heat);
       fx.glow(z.x, z.y, z.radius * 0.75, tones.body, 0.2 * heat, true);
     });
@@ -117,7 +146,7 @@ function burning(g: G, z: Zone, progress: number) {
     beat = age % every,
     swell = smoothstep(0, 0.07, beat) * (1 - smoothstep(0.1, BEAT, beat)),
     shows = Math.min(1, age / 0.06),
-    coals = beds.of(g.scene, z);
+    coals = laidOut(fx, beds.of(g.scene, z), z.radius);
   fx.essential(() => {
     bed(fx, z, tones, 0.7 + 0.5 * swell, shows);
     edge(fx, z, tones, shows);
@@ -128,11 +157,14 @@ function burning(g: G, z: Zone, progress: number) {
         grey = smoothstep(c.greys - 0.12, c.greys + 0.12, progress),
         breath = fx.reduced ? 0 : 0.15 * Math.sin(age * 3 + c.seed);
       charcoal(
-        // Down, it is part of the floor people walk on.
-        down ? fx.ground : fx.solid,
+        down ? layerOf(fx, c) : fx.solid,
         down
           ? c
-          : { ...c, y: c.y - 130 * (1 - falls), turn: c.turn + falls * 3 },
+          : {
+              ...c,
+              y: c.y - 130 * (1 - falls),
+              turn: c.turn + falls * 3,
+            },
         (0.95 + breath) * (1 - 0.45 * grey) + 0.8 * swell,
         0.8 * grey,
         tones,
@@ -146,7 +178,7 @@ function burning(g: G, z: Zone, progress: number) {
     for (let i = 0; i < (fx.lavish ? 8 : 4); i++) {
       const c = coals[(turn * 5 + i * 7) % coals.length];
       flameTongue(
-        fx.stand(c.y),
+        fx.restLayer(c.lies),
         c.x,
         c.y + 2,
         7,

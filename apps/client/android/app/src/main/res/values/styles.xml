@@ -16,12 +16,12 @@
     </style>
 
 
-    <!-- The launch screen, on the app's background colour
-         (capacitor.config.ts): Android 12 and later show the app icon on
-         windowSplashScreenBackground, older ones the splash picture. -->
+    <!-- The launch screen, in the dawn sky's colors (index.html): Android
+         12 and later show the app icon on windowSplashScreenBackground, older
+         ones the splash picture, stretched (scripts/native-splash.mjs). -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <item name="windowSplashScreenBackground">#0B1020</item>
+        <item name="windowSplashScreenBackground">#F3D4CF</item>
         <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="p">shortEdges</item>
     </style>
 </resources>

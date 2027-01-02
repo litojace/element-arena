@@ -7,6 +7,7 @@ import {
   skipTour,
   snap,
   exposeBattleGame,
+  resultsTakePresses,
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
@@ -138,6 +139,7 @@ for (const s of [
       for (const id of ["rematch", "return"])
         expect(inside(await box(page, `#${id}`), screen)).toBe(true);
       await snap(page, info, `rm-match-results-${s.name}`);
+      await resultsTakePresses(page);
       await page.click("#return");
       await expect(page.locator("#lobby-play")).toBeVisible();
       await expect(page.locator(".rx")).toBeHidden();

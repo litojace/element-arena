@@ -54,9 +54,13 @@ for (const [frame] of CHOSEN) {
         return page.locator("#arena-overlay .bf").count();
       })
       .toBe(1);
-    await expect(page.locator("#raid-instructions")).toBeEnabled({
-      timeout: 60_000,
-    });
+    await expect(page.locator("#raid-instructions")).toHaveAttribute(
+      "data-ready-state",
+      "ready",
+      {
+        timeout: 60_000,
+      },
+    );
     await page.evaluate(() => {
       const w = window as any;
       w.__snap.phase = "finished";

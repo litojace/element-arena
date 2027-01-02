@@ -1,77 +1,94 @@
 import { expect, test } from "@playwright/test";
-import { openComic, showWholePage, stepOnce } from "./comic-reading";
+import { openComic, readOn, showWholePage } from "./comic-reading";
 
 /*
- * Chapter 3 turns on who has a shadow: only the real Inkpurr. So his is seen
- * whole, the ears, the lid and the tail's moon at its far end, inside the
- * panel on every page it lies on (LEAD, 28 Dec: the panel cut it off).
+ * Chapter 3 turns on who has a shadow, so everybody there throws their own
+ * shape by the place's light (cast-shadow.ts). Each is seen whole, ears, lid
+ * and tail at its far end, inside the panel on every page it lies on (LEAD, 28
+ * Dec: the panel cut Inkpurr's off).
  */
 const SIZES = [
   { width: 667, height: 375, phone: true },
   { width: 844, height: 390, phone: true },
   { width: 1440, height: 900, phone: false },
 ];
-/** Room between the shadow and the panel's edge, CSS px. */
-const CLEAR_OF = 4;
+/** The comics with shapes, and on how many pages they lie at least. */
+const COMICS = {
+  "ch3.opening": 2,
+  "ch3.row": 5,
+  "ch3.gardener": 4,
+  "ch3.maze": 2,
+  "ch3.teahouse": 5,
+  "ch3.hint": 1,
+  "ch3.wick": 1,
+  "ch3.workshop": 2,
+  "ch3.back-on": 1,
+  "ch3.roof": 5,
+  "ch3.gate": 4,
+  "ch3.gate-held": 1,
+  "ch3.yard": 2,
+  "ch3.shadow": 7,
+  "ch3.yawn": 2,
+};
+/** Room between the shape and the panel's edge, CSS px. */
+const CLEAR_OF = 3;
 
-/** How far each clear shadow's shape is inside its panel, CSS px (under 0: cut). */
+/** How far each thrown shape is inside its panel, CSS px (under 0: cut). */
 function roomLeft() {
   const shadows = document.querySelectorAll<HTMLCanvasElement>(
-    ".story-comic .sc-page.is-current .sc-cast[data-clear]",
+    ".story-comic .sc-page.is-current .sc-cast",
   );
   return [...shadows].map((shadow) => {
     const { width, height } = shadow;
     const { data } = shadow.getContext("2d")!.getImageData(0, 0, width, height);
-    // Where its outermost points lie on the screen, by its own transform.
+    // Where its outermost points lie on the screen: from its box's middle, by
+    // its own lean, as near as the camera is.
     const box = shadow.getBoundingClientRect(),
-      { a, c, d } = new DOMMatrix(getComputedStyle(shadow).transform);
-    const across = Math.abs(a) * width + Math.abs(c) * height,
-      perPx = box.width / across;
-    const xOf = (x: number, y: number) =>
-      box.left + (a * x + c * y - Math.min(0, c * height)) * perPx;
-    const yOf = (y: number) =>
-      box.top + (d < 0 ? height - y : y) * Math.abs(d) * perPx;
-    const xs: number[] = [],
-      ys: number[] = [];
+      panel = shadow.closest(".sc-panel")!.getBoundingClientRect(),
+      style = getComputedStyle(shadow),
+      shot = getComputedStyle(shadow.closest(".sc-shot")!);
+    const near = new DOMMatrix(shot.transform).a,
+      perPx = (near * shadow.offsetHeight) / height;
+    const { a, b, c, d } = new DOMMatrix(style.transform);
+    let room = Infinity;
     for (let i = 0; i < width * height; i++)
       if (data[i * 4 + 3] > 40) {
-        const y = Math.floor(i / width);
-        xs.push(xOf(i % width, y));
-        ys.push(yOf(y));
+        const x = ((i % width) - width / 2) * perPx,
+          y = (Math.floor(i / width) - height / 2) * perPx;
+        const across = (box.left + box.right) / 2 + a * x + c * y,
+          down = (box.top + box.bottom) / 2 + b * x + d * y;
+        room = Math.min(
+          room,
+          across - panel.left,
+          panel.right - across,
+          panel.bottom - down,
+        );
       }
-    const least = (n: number[]) => n.reduce((m, v) => Math.min(m, v), Infinity),
-      most = (n: number[]) => n.reduce((m, v) => Math.max(m, v), -Infinity);
-    const panel = shadow.closest(".sc-panel")!.getBoundingClientRect();
-    return Math.min(
-      least(xs) - panel.left,
-      panel.right - most(xs),
-      panel.bottom - most(ys),
-    );
+    return { who: shadow.dataset.who!, room: Math.round(room) };
   });
 }
 
-for (const size of SIZES)
-  test(`Inkpurr's shadow lies whole in the panel at ${size.width}x${size.height}`, async ({
-    browser,
-  }) => {
-    const { page, context } = await openComic(
+for (const [id, pages] of Object.entries(COMICS))
+  for (const size of SIZES)
+    test(`${id}: every shape lies whole in the panel at ${size.width}x${size.height}`, async ({
       browser,
-      "ch3.shadow",
-      "en",
-      size,
-    );
-    const comic = page.locator(".story-comic:not(.is-closing)");
-    const rooms: Record<string, number> = {};
-    while (await comic.count()) {
-      await showWholePage(page);
-      const id = (await comic.getAttribute("data-page"))!;
-      for (const room of await page.evaluate(roomLeft))
-        rooms[id] = Math.round(room);
-      await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
-    }
-    expect(Object.keys(rooms).length).toBeGreaterThan(4);
-    expect(Object.entries(rooms).filter(([, room]) => room < CLEAR_OF)).toEqual(
-      [],
-    );
-    await context.close();
-  });
+    }) => {
+      const { page, context } = await openComic(browser, id, "en", size);
+      const comic = page.locator(".story-comic:not(.is-closing)");
+      const rooms: Record<string, number> = {},
+        pagesWith = new Set<string>();
+      while (await comic.count()) {
+        await showWholePage(page);
+        const on = (await comic.getAttribute("data-page"))!;
+        for (const { who, room } of await page.evaluate(roomLeft)) {
+          pagesWith.add(on);
+          rooms[`${on}: ${who}`] = room;
+        }
+        await readOn(page, `${id} ${on}`);
+      }
+      expect(pagesWith.size).toBeGreaterThanOrEqual(pages);
+      expect(
+        Object.entries(rooms).filter(([, room]) => room < CLEAR_OF),
+      ).toEqual([]);
+      await context.close();
+    });

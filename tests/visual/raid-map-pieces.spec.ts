@@ -122,7 +122,9 @@ const pieces = (page: Page) =>
     let lines = 0;
     for (const root of scene.children.list)
       if (
-        (root.name === "raid-map-floor" || root.name === "raid-map-top") &&
+        ["raid-map-bed", "raid-map-floor", "raid-map-top"].includes(
+          root.name,
+        ) &&
         root.visible
       )
         for (const c of root.list) {
@@ -207,11 +209,18 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
     "tidewyrm",
     "r.trait = undefined; r.islands.forEach((i) => (i.radius = 78));",
   );
-  // The atlas was drawn while the scene was created (CREATING = 4), not mid-fight.
+  // The atlas is drawn once the picture of what lies on the hills has come: the
+  // loading screen waits for it (lagoonReady; match-nothing-loads.spec.ts with
+  // MNL_BOSS=tidewyrm checks that no fight draws it). This page shows the
+  // battle without that wait.
   await drawAttacksAnew(page, "tidewyrm", false);
+  await expect
+    .poll(async () => (await atlases(page, "lagoon-atlas-")).length, {
+      timeout: 30_000,
+    })
+    .toBe(1);
   const built = await atlases(page, "lagoon-atlas-");
-  expect(built).toHaveLength(1);
-  expect(built[0]).toMatchObject({ key: "lagoon-atlas-78", builtWhile: 4 });
+  expect(built[0]).toMatchObject({ key: "lagoon-atlas-78" });
   // At most about 7 MB of GPU memory (older phones).
   expect(built[0].width * built[0].height * 4).toBeLessThan(7.5 * 2 ** 20);
   console.log("lagoon atlas", JSON.stringify(built));

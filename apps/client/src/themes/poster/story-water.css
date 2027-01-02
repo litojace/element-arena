@@ -1,0 +1,86 @@
+/* Water that moves in a comic's panel (story/comic/water/). The box is as
+   large as the panel is high and stands on the point the water lands on; the
+   canvas in it is carried by its own transform. */
+:root[data-ui="poster"] .story-comic .sc-water {
+  position: absolute;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-comic .sc-water-art {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+/* The water reads its clock off this one (water-nodes.ts). It comes up out
+   of the horizon, never all at once; what takes over from a wave that stood
+   behind the cast does so with no gap. */
+:root[data-ui="poster"] .story-comic .sc-water.takes-over {
+  --comes-up: 1;
+}
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-water {
+  animation: sc-water-clock var(--ms) linear var(--at) both;
+}
+/* A swell goes on for as long as its panel is read: its clock has no end, and
+   its picture comes up by an animation of its own. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-water.is-endless {
+  animation: sc-water-run 10s linear var(--at) both;
+  animation-iteration-count: infinite;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-water.is-endless
+  > .sc-water-art {
+  animation: sc-water-rise 180ms linear var(--at) both;
+}
+@keyframes sc-water-rise {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sc-water-run {
+  from {
+    --water-runs: 0;
+  }
+  to {
+    --water-runs: 1;
+  }
+}
+@keyframes sc-water-clock {
+  from {
+    opacity: var(--comes-up, 0);
+  }
+  6%,
+  to {
+    opacity: 1;
+  }
+}
+/* Reduce motion: one drawing, about to come down, that fades in and away. */
+:root[data-ui="poster"]
+  .story-comic:not(.is-moving)
+  .sc-panel.is-shown
+  .sc-water {
+  animation: sc-water-still var(--still-ms) ease-in-out var(--still-at) both;
+}
+/* (One that stands there stays.) */
+:root[data-ui="poster"]
+  .story-comic:not(.is-moving)
+  .sc-panel.is-shown
+  .sc-water.is-endless {
+  animation: none;
+}
+@keyframes sc-water-still {
+  from,
+  to {
+    opacity: 0;
+  }
+  35%,
+  72% {
+    opacity: 1;
+  }
+}

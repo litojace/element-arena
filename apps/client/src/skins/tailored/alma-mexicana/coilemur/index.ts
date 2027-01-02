@@ -12,6 +12,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { sewn, type Drape } from "../../drape";
 import { clothFill, fabric } from "../../fabric";
 import { fold } from "../../folds";
+import { browPlace, edgeOn, type EdgePlace } from "../../props/edge-on";
 import { headPast } from "../../round-head";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import { trousersOf, seatOf } from "../../trousers";
@@ -41,6 +42,12 @@ const FLAMES = {
   down: "M59 98Q50 84 60 72Q66 63 80 59Q74 65 76 69Q63 74 62 92ZM141 98Q150 84 140 72Q134 63 120 59Q126 65 124 69Q137 74 138 92Z",
   left: "M84 60Q104 58 118 72Q110 71 107 76Q122 82 125 97Q115 90 108 93Q113 104 107 114Q104 106 98 108Q105 96 100 82Q94 70 80 69Z",
 } as const;
+/** In profile, sewn on the mask's front edge. */
+const STAR_ASIDE: EdgePlace = {
+  ...browPlace("coilemur", 64.4, 0.2),
+  turn: 26,
+  size: 0.86,
+};
 const mask = (k: Kit, dir: RedesignView) => {
   const skull = headPast(dir, 0.5);
   const cloth = clothFill(k, "mask", RED, [66, 60, 134, 112]);
@@ -81,12 +88,15 @@ const mask = (k: Kit, dir: RedesignView) => {
       skull,
     ) +
     line(skull, INK, 2.1) +
-    group(
-      star(0.72),
-      dir === "down"
-        ? "translate(100 62.4)"
-        : "translate(77 62.6) scale(.82 1)",
-    )
+    (dir === "down"
+      ? group(star(0.72), "translate(100 62.4)")
+      : edgeOn(STAR_ASIDE, {
+          shape: STAR,
+          wall: GOLD.deep,
+          face: star(1),
+          deep: 1.1,
+          wide: 0.66,
+        }))
   );
 };
 

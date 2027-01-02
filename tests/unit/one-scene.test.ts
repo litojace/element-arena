@@ -8,7 +8,9 @@ import {
   wearerSeen,
   type Wearer,
 } from "../../apps/client/src/plaza/plaza-cosmetics";
-import { sceneRoom } from "../../apps/client/src/skins/collection-fx";
+import { fighterBox } from "../../apps/client/src/animation/fighter-box";
+import { EFFECT_BOXES } from "../../apps/client/src/skins/effect-boxes";
+import { sceneBox } from "../../apps/client/src/skins/scene-box";
 import { skinEntrance } from "../../apps/client/src/skins/legend-entrances";
 import { ownScene } from "../../apps/client/src/skins/own-scene";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
@@ -19,6 +21,7 @@ import {
 import { playedPieces } from "../../apps/client/src/skins/still-skin-piece";
 import { STORY_ENTRANCE } from "../../packages/shared/src/journey";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { STAGE_RINGS } from "../../apps/client/src/stage-light";
 import { recorder } from "./fx-recorder";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -106,8 +109,19 @@ describe("one big scene at a time", () => {
     "%s: %s asks for no room beside what is worn",
     (slot, skin) => {
       const worn = WORN[slot],
-        look = { [slot]: worn };
-      expect(sceneRoom(slot, look, skin)).toEqual(sceneRoom(slot, look));
+        look = { [slot]: worn },
+        body = fighterBox("voltkit", { skin, stage: 1 }, slot, worn),
+        box = sceneBox(slot, "voltkit", look, { skin, stage: 1 })!;
+      // The worn one's and the fighter's (who stands on the stage's rings):
+      // not its own scene's beside them.
+      for (const side of ["left", "right", "up"] as const)
+        expect(box[side]).toBe(
+          Math.max(
+            body[side],
+            EFFECT_BOXES[worn][side],
+            side === "up" ? 0 : STAGE_RINGS[side],
+          ),
+        );
       expect(playedScenes(slot, worn, skin).map(({ id }) => id)).toEqual([
         worn,
       ]);
@@ -131,9 +145,9 @@ describe("one big scene at a time", () => {
   it("decides each slot for itself", () => {
     const skin = "voltkit-goldmend";
     expect(playedScenes("victory", undefined, skin)).toHaveLength(1);
-    expect(sceneRoom("victory", { entrance: WORN.entrance }, skin)).toEqual(
-      sceneRoom("victory", {}, skin),
-    );
+    const box = (look: object) =>
+      sceneBox("victory", "voltkit", look, { skin, stage: 1 });
+    expect(box({ entrance: WORN.entrance })).toEqual(box({}));
   });
 
   it("keeps a Legendary's landing at its feet beside an entrance", () => {

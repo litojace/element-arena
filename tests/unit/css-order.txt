@@ -41,7 +41,6 @@ mobile-panels.css
 match-badge.css
 cosmetic-fx.css
 quick-match.css
-battle-coach.css
 screens/roster.css
 chat/chat.css
 ui/aero.css

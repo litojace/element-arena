@@ -9,8 +9,13 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { clothFill, fabric } from "../../fabric";
 import { fold, sampled } from "../../folds";
 import { checks, type OnCloth } from "../../stars-stripes/props/checks";
-import type { Kit, Piece, TailoredCostume } from "../../types";
-import { WRAITH_SLEEVE, wraithRobe, wraithSleeves } from "../../wraith";
+import type { Kit, TailoredCostume } from "../../types";
+import {
+  WRAITH_CUFF,
+  wraithRobe,
+  wraithSleeves,
+  type WraithSleeve,
+} from "../../wraith";
 import { roundGoggles, type RoundGoggles } from "../props/round-goggles";
 
 const INK = "#22164a";
@@ -160,9 +165,9 @@ const coat = (k: Kit, dir: RedesignView) => {
       [132, 144, 156].map((y) => button(x + 7, y)).join(""),
   );
 };
-const sleeve: Piece = (k) =>
+const sleeve: WraithSleeve = (k, cut) =>
   k.form(
-    `${WRAITH_SLEEVE.edge}Z`,
+    cut.cloth,
     clothFill(k, "sleeve", BLACK, [116, 120, 150, 156]),
     fold(
       k,
@@ -175,9 +180,9 @@ const sleeve: Piece = (k) =>
       9,
       BLACK,
     ) +
-      flat(WRAITH_SLEEVE.cuff, LEATHER.base) +
+      flat(WRAITH_CUFF, LEATHER.base) +
       line("M126 148.6Q140 153.6 152 145.8", LEATHER.light, 1.4),
-    { outline: WRAITH_SLEEVE.edge },
+    { outline: cut.edge },
   );
 
 // -------------------------------------------------------------- The goggles
@@ -191,7 +196,10 @@ const GOGGLES: RoundGoggles = {
   y: 58.6,
   apart: 13,
   size: 1,
-  near: "translate(77 60) rotate(-8) scale(.74 1)",
+  side: {
+    near: { at: [79, 60.6], size: [7.2, 9.8], out: [-5.4, -2.4], lean: 21 },
+    far: { at: [66.6, 62], size: [5.2, 8.8], out: [-4.6, -2.2], lean: 23 },
+  },
 };
 
 /** Duskveil "Ghost Lap": nobody saw who drove the old car; only a scarf in the wind. */
@@ -199,7 +207,7 @@ export const DUSKVEIL: TailoredCostume = {
   dress: (view) => {
     const { dir } = view;
     return {
-      ...wraithSleeves(view, sleeve),
+      ...wraithSleeves(view, sleeve, INK),
       body: {
         over: (k) =>
           (dir === "up" ? "" : streaming(k, dir)) +

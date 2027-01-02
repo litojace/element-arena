@@ -442,8 +442,9 @@ export function skylineLance(
         LANE,
       );
     wings(fx, x, y, 1 - smoothstep(0, 0.3, t), color);
-    // Behind both ends' fighters: it never lies over a face.
-    const g = fx.stand(Math.min(y, ty) + FEET - 10);
+    // It stands where its point is, just behind whoever stopped it, so it
+    // never lies over their face; in Halcyra's hand, behind her too.
+    const g = fx.stand(ty + FEET - 10);
     if (!fx.reduced) {
       wake(g, from, tip, back, a.radius, t, color);
       shed(fx, from, end, t, color);
@@ -451,7 +452,7 @@ export function skylineLance(
     // It doesn't fly: it goes from the hand as it comes in the floor.
     if (fx.reduced)
       lance(
-        g,
+        fx.stand(Math.min(y, ty) + FEET - 10),
         {
           tip: { x: from.x + cos * DRAWN, y: from.y + sin * DRAWN },
           back: { x: -cos, y: -sin },

@@ -174,45 +174,51 @@ The products in App Store Connect:
 
 ### The screen
 
-A tab of their own in the Shop, **Coins**, the last one (owner, 25 Dec 2026),
-apart from everything bought with coins. `coin-tab.ts`, styled in
-`themes/poster/coin-tab.css`:
+A window of their own, **Get coins** ("Nạp xu" in Vietnamese, the owner's
+word), apart from everything bought with coins: `iap/coin-panel.ts`, styled in
+`themes/poster/coin-panel.css`. It had been the Shop's last tab; the owner moved
+its way in to a round "+" beside the coins (1 Jan 2027: "dời chỗ nạp lên thành 1
+icon hình dấu cộng tròn kế bên chỗ coin"), so the Shop's head keeps its room.
 
+- **The way in:** the "+" in the top bar (`iap/balance-button.ts`,
+  `themes/poster/balance-button.css`), a button of its own right of the balance,
+  on the Lobby, the Plaza and every screen under that bar. The balance keeps its
+  one job, opening the Shop. Each has its own press area, the "+" a finger's
+  44 px, side by side and never one over the other. It is quiet: no badge, no
+  pulse, no dot. Where no pack is sold to this player there is no "+". So the
+  game asks for the packs at sign-in, not only when the Shop opens.
+- **A window, not a screen** (owner: "kích cỡ vừa phải hợp lý thôi nha, phía sau
+  background vẫn hoạt động bình thường"): in the middle, as big as the packs
+  need, over the Lobby, the Plaza, the Shop or any panel, which stay as they
+  are and keep moving under a light dim.
+- **The way back:** the ×, a tap outside, Escape or the phone's Back. Nothing
+  under it is drawn again or scrolled, and the focus returns to what opened it
+  (`ui/modal-window.ts`). While a purchase is under way a tap outside doesn't
+  close it. It closes by itself when a match starts or the player signs out.
 - Five tiles in one row, all in sight at once on every phone: the picture, the
   base in gold, the bonus on top of it as a green chip ("+500", no words;
   owner, 25 Dec 2026), and one gold button with **the store's
   own price**, written as the store writes it. No price in the client, no
   "best value", no crossed-out price, no countdown.
-- There is no fighter to dress there, so the panel takes the stage's column
-  too; the tabs stay where they are.
 - The line over the packs says what coins are for, and that all they buy can be
   earned by playing. (True of what **coins** buy: Mythical skins take Void
   Shards, and the Founder pack's looks come with it alone.) What became of a
   purchase takes its place.
 - **A guest** reads there that the account is saved first, beside the one gold
-  button of the tab, "Save account": it opens the player card on its email box,
-  and closing the card leads back to the tab (going on to another screen
+  button of the window, "Save account": it opens the player card on its email
+  box, and closing the card leads back to the packs (going on to another screen
   doesn't). The prices stay gray, since they can't be pressed yet.
 - A pack the store gives no price for isn't there; with none at all, neither
-  is the tab. So the website and Android show nothing.
-- **Six tabs** are more than some rows hold: measured on Today, Vietnamese,
-  Spanish and Japanese are 18, 21 and 29 px short at 667 px, and all three are
-  short on a 1024 px tablet. The coin's tab alone gives way there: its word
-  goes out of sight and the coin stays. No letter is squeezed, and its name is
-  still read aloud. English, Chinese and Korean say the word at 667 too, and
-  every language does at 812 and 844 px (without a notch). Once it is open it
-  says its word on every screen: the corner beside the tabs gives it the room.
-  The corner and the tab carry one name (`shop.coins.tab`; "Nạp xu" in
-  Vietnamese, the owner's word).
-- On a tablet or a desktop the row grows with the panel, picture, number and
-  button together, and sits a little above the middle.
+  is the window nor its "+". So the website and Android show nothing.
+- On a tablet or a desktop the window stops at 880 px wide, picture, number and
+  button a size up.
 - **Too few coins:** the bar of an item, the cart and a pet's skin offers "Buy
-  coins" beside "Earn coins", in the place of the Buy that can't be pressed.
-  It opens the tab, whose corner then holds the way back to that very item
-  (`screens/coins-visit.ts`). Without packs on sale the bar is as it was.
+  coins" beside "Earn coins", in the place of the Buy that can't be pressed
+  (`iap/short-of-coins.ts`). It opens the window over that very item. Without packs on sale the bar is as it was.
 - The Founder pack stays on Today, and isn't repeated here.
 
-`tests/visual/coin-packs.spec.ts` holds all of it, in six languages.
+`tests/visual/coin-packs.spec.ts` and `tests/visual/coin-plus.spec.ts` hold all of
+it, in six languages.
 
 ### The pictures
 
@@ -233,3 +239,21 @@ mine cart, an open vault; the owner's pick of two directions, 25 Dec 2026).
   refund.
 - Multi-quantity purchases stay off in Play Console: Google's list of refunds
   leaves out partly refunded ones.
+
+## Deleting an account
+
+Coins go with the account, and no store restores them. So whoever bought a pack
+that wasn't refunded (the coins may be spent by now) reads it on the form, above
+the box where DELETE is typed, in a line of its own beside the Founder pack's:
+"Coins you bought are deleted with your account and can't be restored or moved
+to another one. Deleting your account doesn't refund a purchase: refunds go
+through Apple."
+
+- The player card asks `GET /api/account/purchases` when it opens
+  (`packages/shared/src/account-purchases.ts`). The panels before the Lobby
+  (suspended, the Terms) don't ask; there, or when the answer hasn't come, the
+  server refuses the deletion once (409) with what was bought as its `code`, and
+  the form then says it.
+- Apps from before 2.0 can't say it, so the server doesn't refuse them for
+  coins. A database that can't answer never stops a deletion either.
+- The database's answer: `arena_iap_coins_bought` (migration 20270101140000).

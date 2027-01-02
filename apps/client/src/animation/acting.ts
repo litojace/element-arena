@@ -31,6 +31,15 @@ export interface BodyActing {
   ears: number;
   /** Radians its tail lifts. */
   tail: number;
+  /** Radians its ears stream ahead, over its brow (from the side). */
+  streams?: number;
+  /** Radians its tail is drawn out behind it (from the side): over the
+   *  ground, which lifts it (on-ground.ts). */
+  trails?: number;
+  /** All of it is pressed together from behind, by this share. */
+  squeeze?: number;
+  /** On its seat from the side, rig units each foot goes ahead. */
+  feet?: { near: number; far: number };
 }
 export interface Acting extends BodyActing {
   /** The paw that acts: the near one from the side, the one on the viewer's
@@ -109,16 +118,21 @@ export function actHead(
 }
 /** Its ears, once they lie on the head: how far they turn on it, radians. */
 export function actEars(
-  { ears }: Acting,
+  { ears, streams = 0 }: Acting,
   dir: Facing,
   picture: Picture,
 ): number {
   picture.scaleY *= 1 - DROOP.less * ears;
   if (dir !== "left" && dir !== "right") return 0;
-  const turned = -sideOf(dir) * DROOP.back * ears;
+  const turned = sideOf(dir) * (streams - DROOP.back * ears);
   picture.rotation += turned;
   return turned;
 }
+
+/** A figure's scale, pressed together from behind: narrower, and a little
+ *  taller. */
+export const squeezed = (by: number, x: number, y: number) =>
+  [x * (1 - by), y * (1 + by / 2)] as const;
 
 /** How far the torso turns on the reader's screen, radians. */
 export const leanOf = ({ lean }: Pick<BodyActing, "lean">, dir: Facing) =>
@@ -153,7 +167,8 @@ export function actBody<P extends string>(
     const { x, y, turned } = leant(acting, dir, picture),
       by =
         part === "tail"
-          ? tailTurn(who, dir, turned, acting.tail)
+          ? tailTurn(who, dir, turned, acting.tail) -
+            sideOf(dir) * (acting.trails ?? 0)
           : part === "backpiece"
             ? backTurn(dir, turned)
             : turned;

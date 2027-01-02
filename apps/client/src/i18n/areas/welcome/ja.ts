@@ -191,10 +191,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.bot.hint":
     "かんたんボットとの短い試合。動いて、よけて、スキルを使おう。",
   "welcome.guide.raid.title": "Cragmuffを倒す",
-  "welcome.guide.raid.hint": "初めてのボス。ソロでもOK：自己復活が1回あるよ。",
+  "welcome.guide.raid.hint": "初めてのボス。ソロでもOK。",
   "welcome.guide.wear.title": "初めての報酬を装備",
   "welcome.guide.wear.hint":
-    "Cragmuffから登場演出がもらえるよ。「着替え」で装備してね。",
+    "Cragmuffのレイドで登場演出がもらえるよ。「着替え」で装備してね。",
   "welcome.guide.lead":
     "数分でゲームの中身をチェック。順番は自由、スキップもOK。",
   "welcome.guide.leadDone":
@@ -270,7 +270,7 @@ const lines: Lines<typeof welcome> = {
     "石ブロックは弾を止めるよ。自分のも相手のも。うまく回り込もう。",
   "welcome.help.orbs.title": "オーブを取ろう",
   "welcome.help.orbs.text":
-    "オーブはコートの上と下に出るよ。緑はHPを{heal}%回復、金は必殺技ゲージ{energy}。",
+    "オーブはコートの上と下に出るよ。緑はHPを{heal}%回復、金は必殺技ゲージ{energy}。1v1では1つずつ、2v2と乱戦では全部の場所に1つずつ出るよ。",
   "welcome.help.ring.title": "リングの中にいよう",
   "welcome.help.ring.text":
     "ラウンド最後の{seconds}秒、安全な円が真ん中に縮むよ。外にいるとHPが減るよ。",

@@ -12,6 +12,7 @@ import { isSpireArena, type SpireRoom } from "./spire.js";
 import { clientReads, seatReads } from "./client-reads.js";
 import { roomClaims } from "./spire-claims.js";
 import { prepareSpire } from "./spire-start.js";
+import { recordOldRaids } from "./raid-doors.js";
 import { saveWeeklyFloors } from "./spire-weekly-save.js";
 import { type SpireMember } from "../../../packages/shared/src/spire.js";
 import {
@@ -155,7 +156,10 @@ import {
   tellStoryResultAgain,
 } from "./story/story-finish.js";
 import { storyRunOf } from "./story/story-arena.js";
+import { TrainingProgress } from "./training/progress.js";
+import { TrainingArena } from "./training/training-arena.js";
 import { registerStoryHandlers } from "./handlers/story.js";
+import { registerTrainingHandlers } from "./handlers/training.js";
 import { savePartyWin, type PartyWin } from "./party-wins.js";
 import { ZodError } from "zod";
 import type { Request, Response, NextFunction } from "express";
@@ -615,6 +619,7 @@ export function createArenaServer(
   };
   /** The Plaza (hub redesign phase 3): movement, the pitch, orbs, laps. */
   const plaza = new PlazaWorld();
+  const trainings = new TrainingProgress();
   const plazaAppearance = new PlazaAppearance(plaza, accounts);
   const presenceHistory = new PresenceHistory(accounts);
   /**
@@ -1975,6 +1980,7 @@ export function createArenaServer(
       arena.phase === "finished" &&
       !arena.matchId &&
       !arena.practice &&
+      !(arena instanceof TrainingArena) &&
       arena.mode !== "raid"
     ) {
       const matchId: string = randomUUID();
@@ -2472,6 +2478,7 @@ export function createArenaServer(
     // The number is the court data it knows (client-caps.ts); 0 for none.
     Object.assign(socket.data, clientReads(socket.handshake.auth));
     claimAccount(socket);
+    recordOldRaids(accounts, socket);
     if (draining || superseded) socket.emit("server-update", updateNotice());
     void loadChatBlocks(socket);
     // Whether typed lines are on, so the chat box shows the right state.
@@ -2833,7 +2840,8 @@ export function createArenaServer(
       quickRooms,
       partyFills,
     });
-    registerStoryHandlers(socket, {
+    /** What a room one player opens alone needs (story, training). */
+    const soloRoom = {
       requirePlayer,
       allowed,
       account,
@@ -2847,9 +2855,16 @@ export function createArenaServer(
       enableCourts,
       broadcast,
       log: connectionLog,
-      story,
       rooms,
       sessions,
+    };
+    registerStoryHandlers(socket, { ...soloRoom, story });
+    registerTrainingHandlers(socket, {
+      ...soloRoom,
+      reply,
+      withRoom,
+      accounts,
+      trainings,
     });
     registerRaidHandlers(socket, {
       requirePlayer,

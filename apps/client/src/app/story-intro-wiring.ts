@@ -42,14 +42,45 @@ export function maybeShowPremiere() {
     .finally(() => (premiere = "none"));
 }
 
-async function playPremiere() {
-  const { openPremiere } = await import("../story/premiere/premiere");
-  const choice = await openPremiere(audio, () => {
-    const note = premiereDue();
-    // Kept before it shows: what can't be remembered would come every time.
-    if (!note || !lobbyFree() || !note()) return false;
-    premiere = "up";
-    return true;
+const make = async () => {
+  const { makePremiere } = await import("../story/premiere/premiere");
+  return makePremiere(audio);
+};
+/** Made ahead (makePremiereReady), till it is shown or dropped. */
+let ready: ReturnType<typeof make> | undefined;
+/** Make the film while something else is read (the sheet that says the story
+ *  is open), so it starts the moment they ask for it. */
+export function makePremiereReady() {
+  if (premiere !== "none" || ready || !premiereDue()) return;
+  const mine = (ready = make());
+  mine.catch((error: unknown) => {
+    console.error("story premiere: could not be made ahead", error);
+    if (ready === mine) ready = undefined;
   });
+}
+/** They won't watch it now: its pictures don't wait in memory. */
+export function dropReadyPremiere() {
+  const mine = ready;
+  ready = undefined;
+  // (One that failed has said so, above.)
+  mine?.then((film) => film.close()).catch(() => {});
+}
+/** The one made ahead, if it is still of who they are; or one made now. */
+async function madeFilm() {
+  const mine = ready;
+  ready = undefined;
+  const film = await mine?.catch(() => undefined);
+  if (film?.fits()) return film;
+  film?.close();
+  return make();
+}
+
+async function playPremiere() {
+  const film = await madeFilm();
+  const note = premiereDue();
+  // Kept before it shows: what can't be remembered would come every time.
+  if (!note || !lobbyFree() || !film.fits() || !note()) return film.close();
+  premiere = "up";
+  const choice = await film.show();
   if (choice === "start") openStoryFromLobby(STORY_CHAPTERS[0].stages[0].id);
 }

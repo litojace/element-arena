@@ -1,18 +1,31 @@
 /**
  * Hearthhollow, the village at the foot of Candlewax Peaks (chapter 6;
- * painted by scenery/paint/hearthhollow*.ts). Its square comes three ways:
+ * modeled in scripts/comic-blender; its props, steam and the storm's forks
+ * painted by scenery/paint/hearthhollow-*.ts). Its square comes three ways:
  * every hearth cold; the first hearth catching (panel 8), then lit; the
- * festival, with
- * every window and lantern alight, by night. Then its close places: the
+ * festival, with every window and lantern alight, by night. Then its close places: the
  * soup kitchen, the woodpile by the first house, the Chestnut Grove above.
  * And its sky: up between the chimneys (panel 3), and north over the
  * plain, where a storm comes up with its two forks (panel 18).
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
-import { HIGH_LEFT } from "./ground-lights";
+import { loop } from "./loops";
+import { DUSK_CLOUDS, NIGHT_CLOUDS } from "./peaks-clouds";
 
-const SKY = [{ picture: "hearthhollow-far" }] as const;
-const DUSK = [{ picture: "hearthhollow-dusk" }] as const;
+/** The first hearth's fire, on its coals, under its little arch. */
+const HEARTH_FIRE = loop("log-flame", [
+  { x: 1060, y: 629, tall: 42, from: 0.45, pace: 1.13 },
+  { x: 1078, y: 630, tall: 56, mirrored: true },
+]);
+
+/** The near teapot's, out of the mouth of its spout (paint/teapot.ts). */
+const TEAPOT_STEAM: ScenePiece = {
+  ...loop("teapot-steam", [{ x: 500, y: 690, tall: 290 }]),
+  anchor: "left",
+};
+
+const SKY = [{ picture: "hearthhollow-far" }, DUSK_CLOUDS] as const;
+const DUSK = [{ picture: "hearthhollow-dusk" }, DUSK_CLOUDS] as const;
 
 /** The paving, up to the houses' doorsteps. */
 const SQUARE: Floor = {
@@ -63,18 +76,35 @@ const GROVE: Floor = {
 /** The festival by night: every window and lantern alight. */
 const FESTIVAL: Backdrop = {
   layers: {
-    far: [{ picture: "hearthhollow-night-far" }],
+    far: [{ picture: "hearthhollow-night-far" }, NIGHT_CLOUDS],
     mid: [
       { picture: "hearthhollow-night-mid" },
       { picture: "hearthhollow-lanterns" },
       { picture: "hearthhollow-lights", motion: "burn" },
+      HEARTH_FIRE,
     ],
   },
   ground: "painted",
   floor: SQUARE,
-  shadows: HIGH_LEFT,
   light: "dim",
 };
+/**
+ * One bank of the storm in the north, from the right: it goes on coming while
+ * the bolts strike. `far` is how far it comes, in percent of
+ * the panel: the nearer bank comes faster, as the nearer of two things does.
+ */
+const stormBank = (
+  which: "back" | "front",
+  at: number,
+  far: number,
+): ScenePiece => ({
+  picture: `hearthhollow-storm-${which}`,
+  box: { x: 0, y: 20, w: 3600, h: 500 },
+  at,
+  over: 1600,
+  slide: { from: { x: far, y: 0 }, at, ms: 5300, drifts: true },
+});
+
 /** One fork of lightning: up and down in 0.4 s, never a blink. */
 const fork = (picture: string, at: number): ScenePiece => ({
   picture,
@@ -88,7 +118,6 @@ export const HEARTHHOLLOW_BACKDROPS = {
     layers: { far: SKY, mid: [{ picture: "hearthhollow-mid" }] },
     ground: "painted",
     floor: SQUARE,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "hearthhollow-first-hearth": {
@@ -102,11 +131,11 @@ export const HEARTHHOLLOW_BACKDROPS = {
           at: 300,
           over: 900,
         },
+        { ...HEARTH_FIRE, at: 500, over: 700 },
       ],
     },
     ground: "painted",
     floor: SQUARE,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "hearthhollow-hearth-lit": {
@@ -115,11 +144,11 @@ export const HEARTHHOLLOW_BACKDROPS = {
       mid: [
         { picture: "hearthhollow-mid" },
         { picture: "hearthhollow-hearth", motion: "burn" },
+        HEARTH_FIRE,
       ],
     },
     ground: "painted",
     floor: SQUARE,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "hearthhollow-festival": FESTIVAL,
@@ -129,12 +158,8 @@ export const HEARTHHOLLOW_BACKDROPS = {
     layers: {
       far: [
         { picture: "hearthhollow-night-far" },
-        {
-          picture: "hearthhollow-storm",
-          at: 600,
-          over: 1600,
-          slide: { from: { x: 24, y: 0 }, at: 600, ms: 2600 },
-        },
+        stormBank("back", 300, 10),
+        stormBank("front", 600, 22),
         fork("hearthhollow-fork-gold", 3600),
         fork("hearthhollow-fork-blue", 4100),
       ],
@@ -144,7 +169,7 @@ export const HEARTHHOLLOW_BACKDROPS = {
   },
   "hearthhollow-chimneys": {
     layers: {
-      far: [{ picture: "hearthhollow-sky-up" }],
+      far: [{ picture: "hearthhollow-sky-up" }, DUSK_CLOUDS],
       mid: [{ picture: "hearthhollow-sky-roofs" }],
     },
     ground: "painted",
@@ -154,8 +179,9 @@ export const HEARTHHOLLOW_BACKDROPS = {
     layers: {
       mid: [{ picture: "hearthhollow-kitchen" }],
       near: [
+        // (Behind it: the steam comes up out of its spout.)
+        TEAPOT_STEAM,
         { picture: "hearthhollow-teapot", anchor: "left" },
-        { picture: "hearthhollow-steam", anchor: "left", motion: "breathe" },
       ],
     },
     ground: "painted",
@@ -165,14 +191,12 @@ export const HEARTHHOLLOW_BACKDROPS = {
     layers: { far: DUSK, mid: [{ picture: "hearthhollow-woodpile" }] },
     ground: "painted",
     floor: WOODPILE,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "hearthhollow-grove": {
     layers: { far: DUSK, mid: [{ picture: "hearthhollow-grove" }] },
     ground: "painted",
     floor: GROVE,
-    shadows: HIGH_LEFT,
     light: "late",
   },
 } satisfies Record<string, Backdrop>;

@@ -7,7 +7,6 @@
  * one (docs/scenery-style.md, 3), laid by `houseLights`.
  */
 import {
-  bloom,
   clamp01,
   css,
   fbm,
@@ -634,36 +633,5 @@ export function peaksHouse(c: Ctx, h: PeaksHouse, light: PeaksLight) {
       waxPool(c, cx, cy, s * 0.07, s * 0.02, seed + i, light, far);
       candle(c, cx, cy, tall, s * 0.032, seed + i, light, far);
     });
-  }
-}
-
-/** What burns in a lit house: its panes, its door's edge, their spill. */
-export function houseLights(c: Ctx, h: PeaksHouse, a = 1) {
-  const { y, s } = h;
-  const p = housePlan(h);
-  for (const w of p.windows) {
-    const ww = w.r * 1.7,
-      wh = w.r * 2.3,
-      foot = w.y + wh / 2;
-    bloom(c, w.x, w.y, s * 0.24, s * 0.24, PEAKS.lava, 0.5 * a);
-    c.save();
-    arch(c, w.x, foot, ww, wh);
-    c.clip();
-    const g = c.createLinearGradient(0, foot - wh, 0, foot);
-    g.addColorStop(0, css(PEAKS.lava, 0.92 * a));
-    g.addColorStop(1, css(PEAKS.lavaCore, 0.95 * a));
-    c.fillStyle = g;
-    c.fillRect(w.x - ww, foot - wh, ww * 2, wh);
-    c.restore();
-    // The cross of the frame, kept dark over the light.
-    c.beginPath();
-    c.moveTo(w.x, foot - wh);
-    c.lineTo(w.x, foot);
-    c.moveTo(w.x - ww / 2, foot - wh * 0.42);
-    c.lineTo(w.x + ww / 2, foot - wh * 0.42);
-    c.lineWidth = pen(Math.max(1.4, w.r * 0.24));
-    c.strokeStyle = css(PEAKS.woodShade, a);
-    c.stroke();
-    bloom(c, w.x, y + s * 0.03, s * 0.22, s * 0.05, PEAKS.lava, 0.3 * a);
   }
 }

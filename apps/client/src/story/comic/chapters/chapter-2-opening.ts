@@ -4,6 +4,7 @@
  * "Opening", with their drawing and motion notes).
  */
 import { ROW } from "../backdrops/shallows-ground";
+import { HORIZON } from "../scenery/vale-frame";
 import { humSoFar } from "../hum-so-far";
 import { previously } from "../previously";
 import {
@@ -12,6 +13,7 @@ import {
   ORDER_ON_CHEST,
   ORDER_UNDER_ARM,
 } from "./chapter-2";
+import { splashAt } from "./chapter-2-waters";
 import { CHAPTER_1_ONE_NIGHT } from "./chapter-1-one-night";
 
 /** When Tidefin has the order off you (3). */
@@ -70,6 +72,8 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             pose: "sit",
             facing: "down",
             begins: { x: 90 },
+            // (As it says hello, on its way.)
+            stillComes: { at: 4000, ms: 300 },
             legs: [
               { at: 1500, ms: 3100, to: { x: 3 } },
               { at: 4600, ms: 2900, to: { x: 0 } },
@@ -231,6 +235,24 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
           ms: 2400,
         },
         shake: { at: 700, strength: "light" },
+        // One long wave nears from the horizon, behind the town.
+        waters: [
+          {
+            of: "shallows-tide",
+            layer: "far",
+            x: 50,
+            bottom: 0,
+            lands: 100,
+            at: 100,
+            over: 300,
+            grow: {
+              from: { x: 1, y: 0.06 },
+              about: { x: 50, y: HORIZON * 100 },
+              at: 200,
+              ms: 1700,
+            },
+          },
+        ],
         actors: [
           {
             // Braced at the deck's edge: big eyes, not hurt.
@@ -311,21 +333,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
           ms: 1900,
         },
         shake: { at: 620, strength: "light" },
-        props: [
-          {
-            picture: "shallows-spray",
-            spot: { x: 72, bottom: 24, height: 52 },
-            at: 60,
-            over: 180,
-            until: 520,
-            grow: {
-              from: { x: 0.6, y: 0.2 },
-              about: { x: 72, y: 76 },
-              at: 60,
-              ms: 420,
-            },
-          },
-        ],
+        waters: [splashAt({ x: 72, bottom: 24, size: 0.75 }, 20, {})],
         actors: [
           {
             who: "you",

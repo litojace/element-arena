@@ -40,6 +40,7 @@ const dontLook: ComicPanel = {
       facing: "left",
       // (They all start out of the close-up, which is Prismell's alone.)
       begins: { x: 32 },
+      stillComes: { at: 2300, ms: 500, lowOnly: true },
       legs: [{ at: 2250, ms: 1600, to: { x: 0 }, gait: "walk" }],
       mood: "normal",
       // Leaning back, eyes on the arch as it says so; then the smile.
@@ -53,6 +54,7 @@ const dontLook: ComicPanel = {
       facing: "left",
       mood: "normal",
       begins: { x: 16 },
+      stillComes: { at: 2300, ms: 500, lowOnly: true },
       legs: [{ at: 2200, ms: 2100, to: { x: 0 }, gait: "walk" }],
       spot: { x: 59, bottom: 14, height: 33 },
     },

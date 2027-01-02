@@ -896,6 +896,17 @@ body.hub-plaza.plaza-shop-open #toast {
         (max(14px, var(--safe-left, 0px), var(--safe-right, 0px)) + 82px)
     );
   }
+  /* With a party, its chip stands beside Today (plaza/plaza-party.ts sets the
+     class): 62px in, and 74px wide while the keys are up. */
+  body.hub-plaza.plaza-notes-open.plaza-with-party #toast {
+    max-width: calc(
+      100vw - 2 *
+        (
+          max(14px, var(--safe-left, 0px), var(--safe-right, 0px)) + 62px +
+            74px * var(--text-scale, 1) + 8px
+        )
+    );
+  }
 }
 /* The update ask (pwa.ts: Update now, Later) heads the row under the
    header, over the event pill. At the bottom, placed beside the Lobby's
@@ -1207,8 +1218,9 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 .plaza-layer :where(.pz) .polaroid p {
   margin: 10px 2px 0;
   height: 26px;
-  font-family: "Caveat", "Comic Sans MS", cursive;
-  font-size: calc(22px * var(--text-scale, 1));
+  font-family: var(--font-body);
+  font-size: calc(18px * var(--text-scale, 1));
+  font-weight: 700;
   line-height: 26px;
   color: #2a2a2a;
 }
@@ -1277,7 +1289,7 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 .plaza-layer.phone :where(.pz) .polaroid p {
   margin: 6px 2px 0;
   height: 18px;
-  font-size: calc(16px * var(--text-scale, 1));
+  font-size: calc(14px * var(--text-scale, 1));
   line-height: 18px;
 }
 .plaza-layer.phone :where(.pz) .polaroid small {
@@ -1996,7 +2008,7 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 }
 .plaza-layer .pz-map-panel {
   box-sizing: border-box;
-  width: min(1040px, 100%);
+  width: min(1080px, 100%);
   max-height: 100%;
   min-height: 0;
   display: grid;
@@ -2148,6 +2160,16 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 .plaza-layer .pz-pin:focus-visible {
   transform: translate(-50%, -50%) scale(1.08);
 }
+/* A pin with no neighbour near: a finger's width to tap round it. */
+.plaza-layer .pz-pin.roomy::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
 /* A place with a quest still to do today: gold, with a coin dot. */
 .plaza-layer .pz-pin.quest {
   border-color: var(--ui-accent, #ffd65b);
@@ -2219,6 +2241,22 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 .plaza-layer .pz-map-list small.q {
   color: var(--ui-accent, #ffd65b);
   font-weight: 700;
+}
+/* A quest's words give way, never its reward: the number and coin stay whole. */
+.plaza-layer .pz-map-list small.q {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+}
+.plaza-layer .pz-map-list small.q u {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+}
+.plaza-layer .pz-map-list small.q em {
+  flex: none;
+  font-style: normal;
 }
 /* The coin after a quest's reward: its art fills two thirds of the box, so
    1.35em reads as the digits' size. Its middle sits on the digits' middle

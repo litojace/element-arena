@@ -27,6 +27,7 @@
 :root[data-ui="poster"] .bought-stage {
   --fit-info-h: 0px;
   --fit-drop: 0px;
+  --fit-clear-top: 0px;
   position: relative;
   min-width: 0;
   min-height: 0;
@@ -43,19 +44,13 @@
   object-fit: cover;
 }
 
-/* The fighter's middle in the stage's middle (its ears and floor are not
-   equally far from it), and a scene's lower, as it reaches high. */
+/* A fighter at rest: its middle in the stage's middle (its ears and floor are
+   not equally far from it). A scene's camera does that by itself. */
 :root[data-ui="poster"]
   .bought-stage
   > .shop-live-stage[data-preview-action="idle"]:not(.is-frame) {
   top: calc(-17px * var(--k));
   bottom: calc(17px * var(--k));
-}
-:root[data-ui="poster"]
-  .bought-stage
-  > .shop-live-stage:not([data-preview-action="idle"]) {
-  top: calc(24px * var(--k));
-  bottom: calc(-24px * var(--k));
 }
 /* A frame, and a pet with its floor: in the middle too, and as large. */
 :root[data-ui="poster"] .bought-stage .fit-frame-avatar {

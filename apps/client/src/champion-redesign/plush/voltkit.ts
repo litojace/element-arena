@@ -17,7 +17,7 @@ import {
 import { earsInProfile } from "../near-ear";
 import type { Layers, Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf, HEADS } from "./base";
-import { matte, metal, rounded, type Spine } from "./materials";
+import { BRASS, matte, metal, rounded, type Spine } from "./materials";
 import { ball, blush, bodyCoat, lampLight, underHead, type Kit } from "./soft";
 import { ownArms } from "./own-arms";
 import { grownBehind, roundedBehind } from "./tail-behind";
@@ -26,13 +26,13 @@ import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { HANGING_UNDER } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
+import { voltkitGoggles } from "./voltkit-goggles";
 
 /**
  * Voltkit, polished: the storm glider with its goggles up, wings lit by
  * their own circuit and a charged glass bead on its tail.
  */
 const BLUSH = "#ff8f86";
-const BRASS = "#e0a63c";
 type Tones = ReturnType<typeof tonesOf>;
 const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
   covered: coversRoot("voltkit", skin),
@@ -41,72 +41,6 @@ const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
   cream: mixHex(p.light, "#ffffff", 0.4),
   stripe: mixHex(p.dark, p.mid, 0.3),
 });
-
-// ------------------------------------------------------------------- The gear
-/** One goggle: a brass-lined rim round glass that holds the sky. */
-const goggle = (k: Kit, t: Tones, x: number, y: number, rx: number) => {
-  const ry = 9.4;
-  return (
-    oval(
-      x,
-      y,
-      rx,
-      ry,
-      metal(k, `rim${x}`, [x - rx, y - ry, x + rx, y + ry], BRASS, t.p.dark),
-    ) +
-    oval(
-      x,
-      y,
-      rx * 0.68,
-      ry * 0.68,
-      k.linear(
-        `glass${x}`,
-        [x - 4, y - 7, x + 4, y + 7],
-        [
-          [0, "#e9fdff"],
-          [0.45, t.p.glow],
-          [1, t.p.accent],
-        ],
-      ),
-      ' stroke-width="1.5"',
-    ) +
-    line(
-      `M${x - rx * 0.36} ${y + 1}L${x + rx * 0.06} ${y - 4}`,
-      "#fff",
-      2.2,
-      0.9,
-    )
-  );
-};
-/** The strap round the head, stitched along both edges. */
-const strap = (k: Kit, t: Tones, top: string, bottom: string) =>
-  path(
-    `M${top}L${bottom}Z`,
-    matte(k, "strap", [0, 60, 0, 84], t.p.accent, t.p.dark),
-  );
-const gear = (k: Kit, t: Tones, dir: RedesignView) => {
-  if (dir === "up")
-    return (
-      strap(k, t, "58 79Q100 66 142 79", "143 89Q100 77 57 89") +
-      path(
-        "M91 69.5H109V82.5H91Z",
-        metal(k, "buckle", [91, 69, 109, 83], BRASS, t.p.dark),
-      ) +
-      path("M95.5 73.5H104.5V78.5H95.5Z", t.p.accent, ' stroke-width="1.4"')
-    );
-  if (dir === "left")
-    return (
-      strap(k, t, "61 74Q98 62 138 79", "139.5 89Q98 72 58 84") +
-      goggle(k, t, 88, 69, 8.4) +
-      goggle(k, t, 69, 71, 9.4)
-    );
-  return (
-    strap(k, t, "62 72Q100 56 138 72", "141 81Q100 65 59 81") +
-    line("M95 65H105", mixHex(BRASS, t.p.dark, 0.4), 4) +
-    goggle(k, t, 84, 67, 11.4) +
-    goggle(k, t, 116, 67, 11.4)
-  );
-};
 
 // ------------------------------------------------------------- Wings and tail
 /** A glider wing: soft skin with a hem, its circuit alight. */
@@ -443,7 +377,7 @@ export const voltkitPolished: Redesign = {
           : dir === "left"
             ? eye(78, palette.accent, 9, 11)
             : eye(79, palette.accent, 9, 11) + eye(121, palette.accent, 9, 11),
-        flame: replaced.includes("flame") ? "" : gear(k, t, dir),
+        flame: replaced.includes("flame") ? "" : voltkitGoggles(k, t.p, dir),
       },
       defs: k.take(),
     };

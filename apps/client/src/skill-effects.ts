@@ -2,7 +2,7 @@ import { battleCurves } from "./battle-curves";
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import { drawEachFrame, mergeKits, type Follow, type Shot } from "./fx-kits";
-import { fxFor } from "./fx-engine";
+import { fxFor, type Fx } from "./fx-engine";
 import { electricKit } from "./skill-fx-electric";
 import { fireKit } from "./skill-fx-fire";
 import { waterKit } from "./skill-fx-water";
@@ -165,6 +165,20 @@ function trail(
   );
 }
 // ───────────────────────────── Projectiles ─────────────────────────────
+/** The light of a shot that a skill's wall hides, through that wall: whoever
+ * it flies at can still dodge it. */
+function shownThrough(
+  fx: Fx,
+  { x, y, ability, color }: Projectile,
+  hidden: number,
+) {
+  if (!hidden) return;
+  const r = Math.max(ability.radius, 9);
+  fx.essential(() => {
+    fx.glow(x, y, r * 3, color, 0.75 * hidden);
+    fx.glow(x, y, r * 1.3, WHITE, 0.8 * hidden);
+  });
+}
 export function drawProjectile(
   g: G,
   pr: Projectile,
@@ -173,16 +187,17 @@ export function drawProjectile(
 ) {
   const kit = KIT.projectile[pr.ability.id];
   if (kit && g.scene) {
-    // The shot sorts by where it is over the ground, so stone cover in front
-    // of it hides it (see Fx.at).
-    const fx = fxFor(g.scene);
-    fx.at(pr.y);
+    // The shot sorts by where it is over the ground, so a block or a skill's
+    // wall in front of it hides it.
+    const fx = fxFor(g.scene),
+      hidden = fx.atShot(pr, pr.ability.radius);
     try {
       kit(g, pr, now);
       if (!reduced) physicalTrail(g.scene, pr);
       return;
     } finally {
       fx.at(null);
+      shownThrough(fx, pr, hidden);
     }
   }
   const a = pr.ability,
@@ -204,8 +219,14 @@ export function drawZone(
 ) {
   const kit = KIT.zone[z.ability.id];
   if (kit && g.scene) {
-    kit(g, z, progress, now);
-    if (!reduced) physicalZone(g.scene, z);
+    const { scene } = g;
+    fxFor(scene).from(
+      () => z,
+      () => {
+        kit(g, z, progress, now);
+        if (!reduced) physicalZone(scene, z);
+      },
+    );
     return;
   }
   const a = z.ability,
@@ -370,8 +391,14 @@ export function drawChannel(
 ) {
   const kit = KIT.channel[a.id];
   if (kit && g.scene) {
-    kit(g, a, x, y, angle, color, now, at);
-    if (!reduced) physicalChannel(g.scene, a, x, y, angle);
+    const { scene } = g;
+    fxFor(scene).from(
+      () => ({ x, y }),
+      () => {
+        kit(g, a, x, y, angle, color, now, at);
+        if (!reduced) physicalChannel(scene, a, x, y, angle);
+      },
+    );
     return;
   }
   const spread = Math.acos(a.arc ?? 0.7);
@@ -450,8 +477,13 @@ export function playCast(
 ) {
   const kit = KIT.cast[a.id];
   if (kit) {
-    kit(scene, a, x, y, angle, color, shotIn(scene), at);
-    if (!reduced) physicalCast(scene, a, x, y, angle);
+    fxFor(scene).from(
+      () => at?.() ?? { x, y },
+      () => {
+        kit(scene, a, x, y, angle, color, shotIn(scene), at);
+        if (!reduced) physicalCast(scene, a, x, y, angle);
+      },
+    );
     return;
   }
   // Every roster move has its own effect above; anything else that is a
@@ -519,8 +551,13 @@ export function playImpact(
 ) {
   const kit = KIT.impact[a.id];
   if (kit) {
-    kit(scene, a, x, y, color, shotIn(scene), at);
-    if (!reduced) physicalImpact(scene, a, x, y);
+    fxFor(scene).from(
+      () => ({ x, y }),
+      () => {
+        kit(scene, a, x, y, color, shotIn(scene), at);
+        if (!reduced) physicalImpact(scene, a, x, y);
+      },
+    );
     return;
   }
   const blast = a.explosion ?? 0;
@@ -566,16 +603,21 @@ export function playHit(
   body: () => { x: number; y: number } = () => ({ x, y }),
 ) {
   const own = move === undefined ? undefined : moveHits[move];
-  if (own) return own(scene, x, y, color, shotIn(scene), at);
+  if (own)
+    return fxFor(scene).from(body, () =>
+      own(scene, x, y, color, shotIn(scene), at),
+    );
   const kit = KIT.hit[element.toLowerCase()];
   if (kit) {
-    kit(scene, x, y, color, (ms, draw) =>
-      shotIn(scene)(ms, (k) => {
-        const at = body();
-        draw(k, at.x, at.y);
-      }),
-    );
-    if (!reduced) physicalHit(scene, element, x, y);
+    fxFor(scene).from(body, () => {
+      kit(scene, x, y, color, (ms, draw) =>
+        shotIn(scene)(ms, (k) => {
+          const at = body();
+          draw(k, at.x, at.y);
+        }),
+      );
+      if (!reduced) physicalHit(scene, element, x, y);
+    });
     return;
   }
   if (reduced) return;

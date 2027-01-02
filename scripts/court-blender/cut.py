@@ -18,7 +18,8 @@ Each is as sharp as a phone or a desktop shows it, which for the calm ground
 is less than what it was painted at. A court whose pictures come out heavy
 names another WebP quality for some of them in its own quality.py. One whose
 cover reached past its footprint before says how far each piece may, in its
-own spill.py; the most it may ask for is in today_spill.json.
+own spill.py; the most it may ask for is in today_spill.json. A floor that came
+out a shade grayer than it was is turned to its color in its own tone.py.
 """
 import importlib.util
 import json
@@ -30,6 +31,8 @@ import numpy as np
 from noise import smooth
 from PIL import Image, ImageFilter
 from scipy import ndimage as nd
+
+from tone import toned
 
 # Picture px to a game px, and the WebP quality.
 SHARP = dict(floor=(1.5, 84), dress=(1.5, 82), back=(2.0, 84), front=(2.0, 82), around=(0.5, 80), cover=(2.0, 90), shade=(1.0, 84), near=(1.0, 88))
@@ -103,15 +106,42 @@ def shade_of(bare, shaded, scale):
     return Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA")
 
 
-def not_cut(shade, floor_window, name):
-    """A shade that ends at its picture's edge would end in a straight line on
-    the floor; only the court's own edge may end it."""
-    alpha = np.asarray(shade)[..., 3]
+# The faintest shade one sees (of 255), and the faintest that is no mistake at a
+# picture's edge: there it fades out over so many px.
+SEEN, FAINT, FADES = 12, 24, 10
+CLEAR = 2  # and what nobody can see, in the middle of a floor or at an edge
+
+
+def ended(shade, floor_window, name, scale):
+    """The shade, gone before its picture's edge, or it would end in a straight line
+    on the floor; only the court's own edge may end it."""
+    alpha = np.asarray(shade)[..., 3].astype(np.float32)
     x0, x1, y0, y1 = floor_window
-    edges = dict(left=(x0 > 0, alpha[:, 0]), right=(x1 < 1600, alpha[:, -1]), top=(y0 > 0, alpha[0]), bottom=(y1 < 900, alpha[-1]))
-    for side, (inside, edge) in edges.items():
-        if inside and edge.max() > 12:
-            raise SystemExit(f"{name} is cut off at its {side}: {edge.max()} of 255 there (shadeWindows in windows.ts)")
+    edges = dict(left=(x0 > 0, 1, False), right=(x1 < 1600, 1, True), top=(y0 > 0, 0, False), bottom=(y1 < 900, 0, True))
+    faint = False
+    for side, (inside, axis, far) in edges.items():
+        most = np.take(alpha, -1 if far else 0, axis).max()
+        if not inside or most <= SEEN:
+            continue
+        if most > FAINT:
+            raise SystemExit(f"{name} is cut off at its {side}: {most:.0f} of 255 there (shadeWindows in windows.ts)")
+        ramp = np.clip(np.arange(alpha.shape[axis]) / (FADES * scale), 0, 1)
+        ramp = ramp[::-1] if far else ramp
+        alpha, faint = alpha * (ramp[None] if axis else ramp[:, None]), True
+    if faint:
+        shade = shade.copy()
+        shade.putalpha(Image.fromarray((alpha + 0.5).astype(np.uint8)))
+    return shade
+
+
+def trimmed(shade, lies):
+    """A shade without the clear room round it: every px of it is laid on the floor
+    each frame, seen or not. Its own px are the world's (`SHARP`)."""
+    seen = np.asarray(shade)[..., 3] > CLEAR
+    rows, columns = (np.flatnonzero(seen.any(axis)) for axis in (1, 0))
+    y0, x0 = max(0, rows[0] - 1), max(0, columns[0] - 1)
+    y1, x1 = min(shade.height, rows[-1] + 2), min(shade.width, columns[-1] + 2)
+    return shade.crop((x0, y0, x1, y1)), dict(x=lies["x"] + int(x0), y=lies["y"] + int(y0), w=int(x1 - x0), h=int(y1 - y0))
 
 
 def on_its_shade(piece, piece_at, shade, lies):
@@ -128,15 +158,25 @@ def on_its_shade(piece, piece_at, shade, lies):
     return Image.alpha_composite(under, piece)
 
 
-def side_by_side(images):
-    """Pictures in one row, and where each lies in it."""
-    places, x = [], 0
+def side_by_side(images, tuck=False):
+    """Pictures in one row, and where each lies in it. `tuck`: a small one goes
+    under an earlier one where the row leaves it room."""
+    places, x, tall, room = [], 0, max(i.height for i in images), []
     for image in images:
-        places.append(dict(x=x, y=0, w=image.width, h=image.height))
-        x += image.width + APART
-    sheet = Image.new("RGBA", (x - APART, max(i.height for i in images)))
+        w, h = image.size
+        spot = next((s for s in room if s["w"] >= w and s["h"] >= h), None)
+        if spot:
+            places.append(dict(x=spot["x"], y=spot["y"], w=w, h=h))
+            spot["x"] += w + APART
+            spot["w"] -= w + APART
+            continue
+        places.append(dict(x=x, y=0, w=w, h=h))
+        if tuck:
+            room.append(dict(x=x, y=h + APART, w=w, h=tall - h - APART))
+        x += w + APART
+    sheet = Image.new("RGBA", (x - APART, tall))
     for image, place in zip(images, places):
-        sheet.paste(image, (place["x"], 0))
+        sheet.paste(image, (place["x"], place["y"]))
     return sheet, places
 
 
@@ -148,6 +188,18 @@ def own(folder, module, name, usual):
     if unknown := changed.keys() - usual.keys():
         raise SystemExit(f"cut.py: {folder}/{module}.py names what we don't have: {sorted(unknown)}")
     return usual | changed
+
+
+def tone(folder):
+    """The color a court's floor is turned toward, how far, and how light it is then;
+    its tone.py: `TONE = dict(toward="#9698ba", how=0.6)`."""
+    return own(folder, "tone", "TONE", dict(toward="#808080", how=0, light_by=1))
+
+
+def shades(folder):
+    """How a court's shades are cut; its shades.py: `SHADES = dict(trim=True)` leaves
+    out the clear room round each, which shows nothing."""
+    return own(folder, "shades", "SHADES", dict(trim=False))
 
 
 def qualities(folder):
@@ -163,9 +215,10 @@ def spills(folder, pieces):
 
 
 class Cutter:
-    def __init__(self, work, out, model, quality, spill, comes):
+    def __init__(self, work, out, model, quality, spill, shades, tone, comes):
         self.work, self.out, self.model, self.total = work, out, model, 0
-        self.quality, self.spill, self.comes = quality, spill, comes
+        self.quality, self.spill, self.shades, self.tone = quality, spill, shades, tone
+        self.comes = comes
 
     def save(self, part, image, wide):
         sharp, quality = SHARP[part][0], self.quality[part]
@@ -182,13 +235,21 @@ class Cutter:
         whole, at, scale = read(self.work, "court")
         x0, x1, top, bottom = at
         floor = window(whole, at, scale, x0, x1, 0, 900)
-        self.save("floor", floor, x1 - x0)
+        self.save("floor", self.in_tone(floor), x1 - x0)
         if top < 0:
             self.save("back", window(whole, at, scale, x0, x1, top, 0), x1 - x0)
         if bottom > 900:
             self.save("front", window(whole, at, scale, x0, x1, 900, bottom), x1 - x0)
         if has_dress:
             self.save("dress", added(floor, read(self.work, "dress")[0].resize(floor.size, Image.LANCZOS)), x1 - x0)
+
+    def in_tone(self, floor):
+        """The floor in the color its court's tone.py asks for: the picture one sees,
+        not the one the shades are measured on."""
+        if not self.tone["how"] and self.tone["light_by"] == 1:
+            return floor
+        image = np.asarray(floor.convert("RGB"), np.float32) / 255
+        return Image.fromarray((toned(image, **self.tone) * 255 + 0.5).astype(np.uint8))
 
     def around(self):
         around, at, _ = read(self.work, "around")
@@ -204,7 +265,7 @@ class Cutter:
             clear = smooth(0, FADE, np.minimum(across[None], down[:, None]))
             image.putalpha(Image.fromarray((clear * 255 + 0.5).astype(np.uint8)))
             images.append(image)
-        sheet, places = side_by_side(images)
+        sheet, places = side_by_side(images, tuck=True)
         self.save("near", sheet, sheet.width / scale)
         k = SHARP["near"][0] / scale
         self.places("near", [{"at": dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0), "from": {side: px * k for side, px in place.items()}}
@@ -231,10 +292,10 @@ class Cutter:
         if scale != floor_scale:
             raise SystemExit(f"{part} is painted at {scale}, the floor at {floor_scale}: they can't be compared")
         x0, x1, y0, y1 = at
-        shade = shade_of(window(whole, floor_at, floor_scale, x0, x1, y0, y1), shaded, scale)
-        not_cut(shade, at, part)
+        shade = ended(shade_of(window(whole, floor_at, floor_scale, x0, x1, y0, y1), shaded, scale), at, part, scale)
         sharp = SHARP["shade"][0]
-        return shade.resize((round((x1 - x0) * sharp), round((y1 - y0) * sharp)), Image.LANCZOS), dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0)
+        shade, lies = shade.resize((round((x1 - x0) * sharp), round((y1 - y0) * sharp)), Image.LANCZOS), dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0)
+        return trimmed(shade, lies) if self.shades["trim"] else (shade, lies)
 
     def cover(self, feet, parts):
         """Every piece in one picture; its lit look and its shade where it has them."""
@@ -258,7 +319,7 @@ def main(work, out, model):
     with open(os.path.join(work, "layout.json")) as f:
         layout = json.load(f)
     os.makedirs(out, exist_ok=True)
-    parts, cutter = layout["windows"], Cutter(work, out, model, qualities(layout["folder"]), spills(layout["folder"], len(layout["cover"])), layout.get("comes"))
+    parts, cutter = layout["windows"], Cutter(work, out, model, qualities(layout["folder"]), spills(layout["folder"], len(layout["cover"])), shades(layout["folder"]), tone(layout["folder"]), layout.get("comes"))
     cutter.floor("dress" in parts)
     cutter.around()
     if importlib.util.find_spec(f"{layout['folder']}.near"):

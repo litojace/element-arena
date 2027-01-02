@@ -10,7 +10,7 @@ import { onOpenPalm } from "../../open-palm";
 import { sash } from "../../hua-yun/sash";
 import type { Kit, TailoredCostume, TailorView } from "../../types";
 import { courtArms } from "../arms";
-import { browStone, circlet } from "../circlet";
+import { stoneAtBrow, circlet } from "../circlet";
 import { CARNELIAN, GILT, GOLD, LAPIS, LINEN, TURQUOISE } from "../metal";
 import { toyMouse } from "../props/toy-mouse";
 import { tunic } from "../tunic";
@@ -70,10 +70,6 @@ const dress = (dir: RedesignView) => (k: Kit) => {
   );
 };
 /** The gem at its brow, and the two hoops in the ear on its left. */
-const STONE: Partial<Record<RedesignView, readonly [Pt, number]>> = {
-  down: [[100, 67], 1],
-  left: [[71, 69], 0.8],
-};
 const HOOPS: Record<RedesignView, readonly Pt[]> = {
   down: [
     [138, 50],
@@ -105,8 +101,7 @@ export const AURALYNX: TailoredCostume = {
   bareWrists: true,
   onShoulders: true,
   dress: (view) => {
-    const { dir } = view,
-      stone = STONE[dir];
+    const { dir } = view;
     return {
       ...arms(view),
       ...collared(dir, dress(dir), {
@@ -118,7 +113,7 @@ export const AURALYNX: TailoredCostume = {
       head: {
         over: (k) =>
           circlet(k, dir, { ink: INK, inlay: LAPIS }) +
-          (stone ? browStone(stone[0], PRISM, INK, 4.8, stone[1]) : ""),
+          stoneAtBrow(dir, "auralynx", PRISM, INK, 4.8),
         leftSide: () => HOOPS[dir].map(hoop).join(""),
       },
     };

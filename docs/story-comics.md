@@ -140,6 +140,17 @@ The cold limiter explains part of that, not all: it doesn't change the
 hum's. The comic's are measured again; the stars' saved ones
 (`files/stars.levels.json`) are not.
 
+## The music it is read to
+
+Each chapter's comics are read to one quiet piece of the chapter's own (owner, 2 Jan 2027, in place of no music at all). It starts by itself: a new comic of a chapter needs nothing.
+
+- **The piece** is the chapter's row in `comic/reading-music.ts`, by what the comic's id begins with. A chapter with no row is silent.
+- **The pages without it** come from `comic/music-rests.ts`: a written silence, a place with a `noMusic` of its own (crickets, a dark well), and a page alone among those. To keep one more page quiet, write why in its `sound.noMusic`.
+- **It gives way by itself** to every sound of the page, and far down for a note of the plot: a new sound needs no line for it.
+- **It is the last thing a comic loads,** after every page's pictures. Only the piece being read is kept, 19 to 22 MB, until the comic closes.
+
+Why, and the owner's words: [story-audio/direction.md](story-audio/direction.md), "The music while reading". How a piece is made and levelled: [music.md](music.md), "The music the story is read to". Held by `tests/unit/comic-music.test.ts` and `tests/visual/story-reading-music.spec.ts`.
+
 ## Bubbles, and what reads every comic
 
 A panel gives each line its speaker, its words, a place and a time:
@@ -244,6 +255,21 @@ leaves, and fades. `tests/unit/story-comic-calm.test.ts` lists what each comic
 leaves out, falling stones and the like; a new one goes on its list only if no
 line speaks of it.
 
+**Nobody is there before they come, in any setting.** A still of somebody who
+`comes`, `rise`s or `fall`s into the panel isn't there until the moment its
+live figure would be, and then fades in where it will stand, its shadow with
+it (`fadeInStills` in `comic-timing.ts`): nothing moves, and no surprise is
+given away. With Reduce motion it is the same fade. Nothing needs setting for
+it, except where one figure takes the place of another (its next face, its
+older self): the one that goes takes `leaves.inStills`, or there is nobody
+there till the other comes (`story-comic-calm.test.ts`, "leaves no gap"). Who
+comes in from outside the picture (`walkIn`, `begins`) is there as its live
+figure gets to its spot; who can be seen where it starts is there all along.
+Where that moment is wrong for a still, the page gives its own, `stillComes`:
+with a line it says on its way in (Voltkit's first), or once the wave is under
+it. Add `lowOnly` if what brings it moves on Low graphics but is at rest with
+Reduce motion (a boat, the camera).
+
 **Every comic in the list is read by a test**, in six languages at 667×375,
 in Vietnamese and Spanish at 844×390, and on an island phone and a desktop
 (`tests/visual/story-comics-every.spec.ts`):
@@ -310,13 +336,29 @@ same for a champion whose own look holds something, which would lie over it.
 `asleep` shuts a champion's or a pet's eyes, from the start or from `at` ms
 on (it nods off). `silhouette` draws only a figure's shape, dark: a shadow on
 a wall. Its `wave` is one plain wave (`animation/plain-wave.ts`), the same
-for all, so a silhouette of "you" may wave. `lamp` is where a lamp
-behind a figure stands, in percent of the panel: the figure throws a soft
-shadow of its own shape, away from the lamp (`cast-shadow.ts`). Only for one
-that stays where it stands. `clearShadow` with it makes that shadow longer,
-dark and sharp enough to read: Inkpurr's, by which chapter 3 tells the real
-one from its copies. Leave it room inside the panel
-(`story-clear-shadow.spec.ts`).
+for all, so a silhouette of "you" may wave.
+
+**A place whose light throws everybody's shape.** Inkwell Gardens is about who
+has a shadow, so there everybody throws their own shape besides the soft shadow
+(owner, 1 Jan). The light is the place's, never a figure's: `throws` on its
+backdrop says where it stands (`x`, percent of the panel, where one sees it
+painted) or, for a light out of the picture, which way it throws (`lean`).
+`cast-shadow.ts` does the rest: the shape falls away from that light, clearest
+at the feet, longer aside the farther from it, and only as far as there is
+ground in front. So a place never changes its light from page to page, and two
+side by side never look lit by two worlds.
+On Low graphics it comes and goes with its figure's still, as the soft one does
+(`fadeShadow` in `shade-node.ts`).
+
+Left out are only those with a reason: `noShadow` ("a copy", "an Echo", your
+own shadow gone, "cut off" at the knees by the panel), whoever is `on` a thing or
+in the air, and `onlySoft`: another chapter's page in the same street, or a
+recap of this one. `crooked` has a shape fall some degrees nearer toward
+us than everybody else's: yours, put back on by Shadopus. Keep a figure's feet
+far enough up the ground that the shape has room to lie (about 12% of the
+panel), and every shape whole inside the panel (`story-clear-shadow.spec.ts`; `tests/unit/story-comic-light.test.ts` names
+whoever is left out without a reason). Whoever stands by a post has their feet
+level with its foot, or nearer.
 
 A figure that needs more room round it than a champion does (a long cast
 shadow) says so in its guest's `room` (`figure-room.ts`): what reaches past it
@@ -366,15 +408,17 @@ holds the ones that once jumped.
 
 ## More of what a figure can do
 
-| Field                | What it does                                                              |
-| -------------------- | ------------------------------------------------------------------------- |
-| `asleep`             | eyes closed on its feet, or nodding off from `at` on                      |
-| `legs`, `begins`     | goes about the panel, in real time; the last leg ends at its `spot`       |
-| `into`               | goes down a hole: nothing of it shows under the near lip                  |
-| `looms`              | a crowd as tall as it looks to someone small, then its own size           |
-| `changes`            | into its next look (Fawnfare's coat); `has.grows` opens a leaf as it does |
-| `leaves.inStills`    | its going shows on Low graphics too, where the cast are stills            |
-| `silhouette`, `haze` | only its shape, with that much night air before it                        |
+| Field                | What it does                                                                                                                                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `asleep`             | eyes closed on its feet, or nodding off from `at` on                                                                                                                                                                                         |
+| `legs`, `begins`     | goes about the panel, in real time; the last leg ends at its `spot`                                                                                                                                                                          |
+| `goesFar`            | goes off down a road, away from us, at `pace` of its own heights a second, a step every `stepMs`; its feet tread that ground, and the place's perspective (`eye`: its eye line) makes it smaller; with Reduce motion it stands at its `spot` |
+| `sways`              | sways on its feet to a song, `by` degrees each way, a side every `every` ms                                                                                                                                                                  |
+| `into`               | goes down a hole: nothing of it shows under the near lip                                                                                                                                                                                     |
+| `looms`              | a crowd as tall as it looks to someone small, then its own size                                                                                                                                                                              |
+| `changes`            | into its next look (Fawnfare's coat); `has.grows` opens a leaf as it does                                                                                                                                                                    |
+| `leaves.inStills`    | its going shows on Low graphics too, where the cast are stills                                                                                                                                                                               |
+| `silhouette`, `haze` | only its shape, with that much night air before it                                                                                                                                                                                           |
 
 A backdrop's `lamp` is the one light of a dark place, drawn live over everybody
 (`panel-lamp.ts`); its `glow` is how much of its warmth falls on them (all of it
@@ -557,7 +601,7 @@ where it ends up, at once.
   while its shadow stays on the ground. `begins` is where it starts.
 - `turns` change the way it looks. Every way it looks is painted before the
   comic opens (`facingsOf`), so a new way to change it goes through there.
-- `comes` and `leaves` fade it; `echo` makes it see-through as one figure.
+- `comes` and `leaves` fade it, on Low graphics too for `comes` (above); `echo` makes it see-through as one figure.
 - `floats` lifts it off its shadow for the whole panel.
 - `has` puts a painted thing in its hand or under its arm (`tucked`). Two
   figures hand it over with the same time: `until` on one, `from` on the
@@ -606,33 +650,43 @@ fails where one covers it.
 
 ## Shadows
 
-Every figure has one, drawn for you (`figure-shade.ts`): a dark contact
-right under its feet, and a soft one as big as its body that falls the way
-the place's own painted shadows do. You say three things:
+Every figure has one, and only one, drawn for you the way the films draw
+theirs (`figure-shade.ts` works it out, `shade-node.ts` paints it; owner, 31
+Dec): a soft shape at its feet, darkest under what stands there and fading to
+nothing. No light throws it to a side, and no second one lies under it. A
+tail on the ground has none of its own: on that side the one shadow reaches
+softly past the tail's end. You say two things:
 
-- **The backdrop's light,** `shadows` (`backdrops/backdrop.ts`), read off
-  its painted shadows at 3×: what they fall away from (`"left"`, `"right"`,
-  or a point: a bright door's foot, the place under a sun ahead of us), how
-  long, how dark. `ground-lights.ts` has a low sun on either side. With no
-  clear light leave it out: the shadow lies round the feet.
 - **Where the ground stops,** `groundEnds`: a dock's end or a round
   balcony's rim, as a few points along it, and the height of its front edge.
   Shadows are cut there, but not those of who stands past it, on the sand. The cut
   goes along with a figure that walks, so nobody walks up to such an end.
-- **What a figure is on,** `on: "the bench"`: only the contact then, so
-  nothing hangs over the thing's front. It is as wide as the body near the
+  (Still open: the cut is worked out for a page 2.5 times as wide as it is
+  tall, `PAGE_SHAPE`, and on a long phone it is 3. Who stands beside such an
+  end: look at their shadow at 852×393 too.)
+- **What a figure is on,** `on: "the bench"`: it is flatter and smaller
+  then, so nothing hangs over the thing's front. It is as wide as the body near the
   ground, so set the figure on the thing's top, not in front of it, and give
   `onWide` where that top ends under the body (a post, a wave's crest), and
   `onDeep` where it is as deep as a floor (a crate's lid, grass far off):
   a bench's narrow strip is hidden behind a round body. That shadow comes
   nearer to us, so stand the figure back from the thing's front edge.
+  Both its feet go on that top, with some of it behind the far one: on its
+  back edge it looks as if it hovered. Note the top's two edges, once: in the
+  backdrop's list of things (`tops`, backdrops/backdrop.ts; a stair has one a
+  tread), or, for a prop (a rock, a log), down its picture in `PROP_TOPS`
+  (tops.ts). The shadow ends at the back edge, and the visual tests measure
+  both soles against the two (tests/visual/comic-feet.ts). Too thin a top for
+  two feet is painted deeper; the figure isn't set lower, over its front.
+  No test measures who is on a thing that has no top noted (a chair, a boat,
+  a hammock): look at those at 3x.
 
-The widths are read from the painted figure: a new skin or a new body needs
-nothing here.
+The widths, and how far a tail lies out, are read from the painted figure: a
+new skin or a new body needs nothing here.
 
-`floats` lifts a figure off its shadow: the higher, the wider and paler. A
-hop draws the shadow in, and a figure that falls in brings its shadow as it
-lands: a new motion that leaves the ground adds its height to `aloft`
+`floats` lifts a figure off its shadow. In the air, in a hop too, it lies
+straight below, and the higher the figure the wider, softer, paler and
+rounder it is. A figure that falls in brings its shadow as it lands: a new motion that leaves the ground adds its height to `aloft`
 (`comic-timing.ts`).
 
 `noShadow` always gives its reason (`NoShadow` in `comic-types.ts`): `"cut
@@ -645,6 +699,13 @@ fails without one.
 panel to its side, starting at `at`: on foot, at a `run`, or `pulled` along in
 the pose it holds (dragged by its tail). A thing that rolls in takes
 `motion: { kind: "arrive", at }` (the tram, from the right).
+
+**Dragged by the tail** (ch7.roof "good-tussle") is one story told by four
+things at the same times: the one dragged digs in and scrapes (its act, and
+`how: "pulled"`); water goes up at its feet (a puff `of: "spray"`); who pulls
+has a tail that glows (`charged: { at, until }`, soft, in the champion's own
+glow: `animation/tail-charge.ts`); and the sound. Low graphics draws the cast as
+stills, so it gets its glow from a puff `of: "charge"` behind the tail.
 
 ## Held between two figures
 
@@ -710,6 +771,25 @@ turned figure's: its lowest point, and its height as it lies. Give one in
 the air or on a thing `noShadow`. A bubble points at an upside-down
 speaker's cheek, on the bubble's own side.
 
+**A turned figure needs a reason to stay up**, or it reads as a cut-out put in
+upside down. Ask what holds it: its feet on a bar (Mystowl asleep), its head or
+ears on the floor (Voltkit, Astrabun), water (Sunbara). Then:
+
+- It keeps its own size: a turned figure's `height` is what it measures as it
+  lies, in step with whoever stands beside it.
+- What hangs, falls toward the ground, not toward its feet: the act `upended`
+  lets the arms and tail go. A glider's wings are stiff and stay spread.
+- It is never quite still: `rocks: { at, by, every, times }` rocks it on the
+  point it stands on, less each time, until it rests. A few degrees do.
+- It has its shadow where it touches the ground.
+
+Two **stuck by their tails** (ch7.opening "let-go", "stuck") show it where the
+tails meet: what is held lies in the open on the magnet's tip, over it, so its
+owner comes later in the list of `actors`, and leans the way it is pulled.
+`tailHeld: <degrees up>` keeps both tails from swaying, so they don't drift
+apart. The magnet glows, weaker than in a pull: `charged: "holds"`, and a puff
+`of: "hold"` for Low graphics.
+
 `fall: { at, ms }` drops an actor in from over the panel, faster and
 faster, landing at `at + ms`: put the landing's sound, lettering and shake
 there. With Reduce motion it is simply there from the landing on.
@@ -750,10 +830,6 @@ it is in `cast/stone-coat/times.ts`, which its sound reads too
 ([story-audio/direction.md](story-audio/direction.md), "The stone that
 breaks"): a page needs no cue for it.
 
-A place with a low sun says which side it is on (`sun: "left"` in its
-backdrop): the cast's shades then reach away from it, as the painted ones
-do.
-
 ## Lettered sound
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may
@@ -787,6 +863,9 @@ and a chapter gets them for free:
   Never load a comic's art as one SVG image a part.
 - **A figure is painted as big as its panels show it** (`painted-size.ts`),
   and a view of it nobody sees at its smallest.
+  A villager too, from four fifths of the pixels it fills
+  (`Sharpness.guests`), and never under 3.2 px a unit: 1.8 MB more in the
+  comic it costs most.
   `story-comic-rig-game.spec.ts` checks that none is blurred.
 - **Few pixels are read back** (`cut-out.ts`, `figure-box.ts`): a pose is
   found on a half-size copy of its cell, and measured only about there.
@@ -919,7 +998,9 @@ decoded pictures (`scenery/pictures.ts` keeps every one) and the songs.
   `Network.enable`, and read `private_footprint_bytes` from a memory dump.
 - **About 27 MB is villagers.** They are pets, and the pet painter
   (`parting` in `pets/pet-paint.ts`) keeps every pet it has painted until the
-  page closes. It grows with new villagers, not with readings.
+  page closes. It grows with new villagers, not with readings. One painted
+  finer than 3.2 px a unit, for a close panel, is kept for the last four pets
+  only.
 - **About 18 MB is the pictures' files,** as downloaded.
 - **No closed comic was found kept:** after 48 readings of chapter 1 one
   Phaser game was left, and each picture was held once.

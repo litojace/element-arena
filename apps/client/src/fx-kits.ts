@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import type { Part } from "./animation/assets";
 import type { PartViews } from "./animation/part-point";
+import { fromHere } from "./fx-engine";
 import type { Facing } from "./animation/controller";
 /**
  * Per-fighter effect kits. Each element module fills in the moves it draws;
@@ -30,13 +31,16 @@ export type HitShot = (
  * Begun from inside another tween (what an effect leaves when it ends), its
  * own tween starts in this very frame, and that draws it: drawing it now as
  * well would show it twice as dark for one frame.
+ *
+ * It is drawn from the spot of whatever began it (Fx.from).
  */
 export function drawEachFrame(
   scene: Phaser.Scene,
   ms: number,
-  draw: (k: number) => void,
+  drawing: (k: number) => void,
   done: () => void = () => undefined,
 ) {
+  const draw = fromHere(scene, drawing);
   if (scene.tweens.processing !== true) draw(0);
   scene.tweens.addCounter({
     from: 0,
@@ -44,7 +48,7 @@ export function drawEachFrame(
     duration: ms,
     onStart: () => draw(0),
     onUpdate: (tween) => draw(tween.getValue() ?? 1),
-    onComplete: done,
+    onComplete: fromHere(scene, done),
   });
 }
 /** Run `draw(k)` every frame for `ms` from inside a per-frame draw (zones). */

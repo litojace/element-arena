@@ -42,12 +42,13 @@ function fakeScene() {
 
 // The Coliseum's block rows: front edges at y 370 (two blocks), 510 and 660.
 const EDGES = OBSTACLES.map((o) => o.y + o.h);
+const COVERS = OBSTACLES.map((o) => ({ ...o, high: 58 }));
 
 describe("effects and stone cover", () => {
   it("draws an effect behind a block row just under that row", () => {
     const { scene } = fakeScene();
     const fx = new Fx(scene);
-    fx.setOccluders(EDGES, fighterDepth);
+    fx.setOccluders(COVERS, fighterDepth);
     // Behind the first row (ground y 300): under the blocks at 370, over a
     // fighter standing just in front of the shot.
     fx.at(300);
@@ -80,7 +81,7 @@ describe("effects and stone cover", () => {
   it("stands a thing behind a stone block, or just in front of it", () => {
     const { scene } = fakeScene();
     const fx = new Fx(scene);
-    fx.setOccluders(EDGES, fighterDepth);
+    fx.setOccluders(COVERS, fighterDepth);
     expect((fx.stand(350) as any).depth).toBeLessThan(fighterDepth(370));
     expect((fx.stand(376) as any).depth).toBeGreaterThan(fighterDepth(370));
   });
@@ -88,7 +89,7 @@ describe("effects and stone cover", () => {
   it("keeps things past a block's front edge in their own order", () => {
     const { scene } = fakeScene();
     const fx = new Fx(scene);
-    fx.setOccluders(EDGES, fighterDepth);
+    fx.setOccluders(COVERS, fighterDepth);
     const depths = Array.from({ length: 60 }, (_, step) =>
       fx.standDepth(step * STAND_STEP),
     );
@@ -112,7 +113,7 @@ describe("effects and stone cover", () => {
     const { scene, made } = fakeScene();
     const fx = new Fx(scene);
     const first = made.length;
-    fx.setOccluders(EDGES, fighterDepth);
+    fx.setOccluders(COVERS, fighterDepth);
     // Two of the widest ultimates at the court's two ends ask for all of it.
     const rows: number[] = [];
     for (let y = -STAND_STEP * 15; y <= RULES.height + 240; y += STAND_STEP)
@@ -126,6 +127,13 @@ describe("effects and stone cover", () => {
     for (const y of rows) fx.stand(y);
     // None is made in a fight.
     expect(made.length).toBe(first);
+  });
+
+  it("starts with every layer wiped: a new one is drawn each frame for its default styles", () => {
+    const { scene, made } = fakeScene();
+    new Fx(scene);
+    expect(made.length).toBeGreaterThan(0);
+    expect(made.filter(({ calls }) => calls === 0)).toEqual([]);
   });
 
   it("wipes what stood last frame, and only that", () => {
@@ -157,7 +165,7 @@ describe("effects and stone cover", () => {
   it("puts a shot behind a block under it, then returns to the top layers", () => {
     const { scene, made } = fakeScene();
     const fx = fxFor(scene);
-    fx.setOccluders(EDGES, fighterDepth);
+    fx.setOccluders(COVERS, fighterDepth);
     const g: any = {
       scene,
       ...Object.fromEntries(

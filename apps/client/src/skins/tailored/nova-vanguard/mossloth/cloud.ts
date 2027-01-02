@@ -3,10 +3,12 @@ import { lit } from "../../glow";
 import type { Kit } from "../../types";
 import { CLOUD, DROP, INK, SUN } from "./cloth";
 
+export const CLOUDLET =
+  "M-9 5.4Q-13.4 4.8 -12.6 .6Q-11.8 -3 -7.8 -2.8Q-6.8 -8.4 -1.4 -8.2Q3.4 -8 4.8 -4Q10 -4.8 11 -.4Q12 4.6 7.6 5.4Z";
 /** A plump little cloud about (0, 0), 22 wide; its shaded side is below. */
 export const cloudlet = (k: Kit, name: string) =>
   k.form(
-    "M-9 5.4Q-13.4 4.8 -12.6 .6Q-11.8 -3 -7.8 -2.8Q-6.8 -8.4 -1.4 -8.2Q3.4 -8 4.8 -4Q10 -4.8 11 -.4Q12 4.6 7.6 5.4Z",
+    CLOUDLET,
     k.linear(
       name,
       [0, -8, 0, 6],

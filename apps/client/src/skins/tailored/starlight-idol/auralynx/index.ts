@@ -24,6 +24,7 @@ import { softGlow } from "../props/soft-glow";
 import { headband } from "../props/headband";
 import { standingRound } from "../../alma-mexicana/props/round-crown";
 import type { TiltedRing } from "../../props/tilted-ring";
+import { bandFrontEnd, edgeOn } from "../../props/edge-on";
 import { star } from "../../stars-stripes/props/star";
 
 const INK = "#1c595c";
@@ -101,9 +102,22 @@ const BAND: TiltedRing = {
   tall: 4.4,
   thick: 0.5,
 };
-/** A slim band of gold, one star over the brow. */
+const STAR =
+  path(star(9.6, 0.5), GOLD.base, ' stroke-linejoin="round"') +
+  flat(star(5, 0.5), GOLD.light);
+/** A slim band of gold, one star over the brow: edge on from the side. */
 const starBand = (k: Kit, dir: RedesignView) =>
   headband(k, dir, BAND, GOLD) +
+  (dir === "left"
+    ? edgeOn(bandFrontEnd(BAND), {
+        shape: star(9.6, 0.5),
+        wall: GOLD.deep,
+        face: STAR,
+        deep: 1.7,
+        wide: 0.52,
+      })
+    : frontStar(dir));
+const frontStar = (dir: RedesignView) =>
   standingRound(
     dir,
     BAND,
@@ -111,12 +125,8 @@ const starBand = (k: Kit, dir: RedesignView) =>
       ? []
       : [
           {
-            art: group(
-              path(star(9.6, 0.5), GOLD.base, ' stroke-linejoin="round"') +
-                flat(star(5, 0.5), GOLD.light),
-              "translate(0 -1)",
-            ),
-            u: dir === "left" ? -0.6 : 0,
+            art: group(STAR, "translate(0 -1)"),
+            u: 0,
           },
         ],
     0,

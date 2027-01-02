@@ -15,7 +15,21 @@ export const COIN_ART =
   '<circle cx="12" cy="12" r="10.5" fill="#ffd65b" stroke="none"/>' +
   '<circle cx="12" cy="12" r="7.9" fill="none" stroke="#d9a12a" stroke-width="1.4"/>' +
   `<path d="${COIN_MARK}" transform="translate(12 12) scale(.875) translate(-12 -12)" fill="none" stroke="#7a4a05" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+/**
+ * The round "+" beside the balance (iap/balance-button.ts): the coin's ink
+ * ring, gold and brown, raised like a button. Its side shows below the face,
+ * the light catches the upper edge, and the plus is cream on a brown edge.
+ */
+export const COIN_PLUS_ART =
+  '<circle cx="12" cy="12" r="12" fill="#0d0d0f"/>' +
+  '<circle cx="12" cy="12" r="10.5" fill="#d9a12a"/>' +
+  '<circle cx="12" cy="11" r="9.5" fill="#ffd65b"/>' +
+  '<path d="M4.6 9.2a7.8 7.8 0 0 1 14.8 0" fill="none" stroke="#ffe58f" stroke-width="1.6" stroke-linecap="round"/>' +
+  '<path d="M12 7v9M7.5 11.5h9" fill="none" stroke="#7a4a05" stroke-width="5.4" stroke-linecap="round"/>' +
+  '<path d="M12 6.8v8.4M7.8 11h8.4" fill="none" stroke="#fff6dd" stroke-width="2.9" stroke-linecap="round"/>';
 const paths = {
+  // A picture that plays: the story's film again.
+  film: '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m10 8.8 5.4 3.2-5.4 3.2Z"/>',
   chat: '<path d="M4 5h16v11H10l-5 4v-4H4Z"/><path d="M8 9.5h8M8 12.5h5"/>',
   shield:
     '<path d="M12 2.5 20 5.6v6.1c0 5-3.4 8.4-8 9.8-4.6-1.4-8-4.8-8-9.8V5.6Z"/>',
@@ -106,8 +120,13 @@ const paths = {
   swap: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
   // A shop awning over a counter.
   shop: '<path d="M3 9 5 4h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8M10 20v-5h4v5"/>',
-  // A shopping cart: the Shop's cart (fitting-room-view.ts).
+  // A shopping cart: the Shop's cart (screens/cart/cart-view.ts).
   cart: '<path d="M2.5 4h2.6l2.3 10.6a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.1"/><circle cx="9.5" cy="19.6" r="1.4"/><circle cx="17.5" cy="19.6" r="1.4"/>',
+  /** The same cart with a plus (put it in) and with a check (it is in). */
+  "cart-add":
+    '<path d="M2.5 4h2.6l2.3 10.6a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.4 9"/><path d="M13.6 2.6v8.4M9.4 6.8h8.4"/><circle cx="9.5" cy="19.6" r="1.4"/><circle cx="17.5" cy="19.6" r="1.4"/>',
+  "cart-in":
+    '<path d="M2.5 4h2.6l2.3 10.6a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.4 9"/><path d="m9.4 6.9 3.3 3.3 6-7"/><circle cx="9.5" cy="19.6" r="1.4"/><circle cx="17.5" cy="19.6" r="1.4"/>',
   // The coin: drawn in its own colours, not the button's, so it reads the
   // same everywhere (owner, 4 Dec 2026: "P1"). See COIN_ART above.
   coin: COIN_ART,

@@ -1,4 +1,4 @@
-import { dot, line, type Pt } from "../../../../champion-redesign/kit";
+import { dot, group, line, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { lit } from "../../glow";
 import type { Kit } from "../../types";
@@ -13,7 +13,11 @@ interface Fit {
     y: number,
     tall: number,
     lean: number,
+    /** How much of its width shows; 1, all of it, where left out. */
+    wide?: number,
   ])[];
+  /** The pearl at its front, seen from here. */
+  pearl?: { at: Pt; wide: number; turn: number };
 }
 const FIT: Record<RedesignView, Fit> = {
   down: {
@@ -32,17 +36,20 @@ const FIT: Record<RedesignView, Fit> = {
   },
   left: {
     band: [
-      [74, 60],
-      [94, 53],
-      [123, 60.6],
+      [70, 62],
+      [96, 58],
+      [124, 60.6],
     ],
+    // The tallest stands at the brow, edge on; the others follow the band round
+    // the near side, and the far ones show past them.
     spikes: [
-      [77, 56, 15, -16],
-      [113, 57, 15, 14],
-      [85, 54.6, 22, -9],
-      [104, 55, 22, 6],
-      [94, 54, 31, -2],
+      [80, 56, 22, -12, 0.6],
+      [93, 56, 15, -3, 0.7],
+      [73, 59.4, 31, -20, 0.62],
+      [84.6, 59.4, 22, -9, 0.84],
+      [101, 59, 15, 3],
     ],
+    pearl: { at: [70.4, 62.6], wide: 0.68, turn: 24 },
   },
   up: {
     band: [
@@ -59,8 +66,12 @@ const FIT: Record<RedesignView, Fit> = {
     ],
   },
 };
-const spike = (k: Kit, i: number, [x, y, tall, lean]: Fit["spikes"][number]) =>
-  `<g transform="translate(${x} ${y}) rotate(${lean})">${k.form(
+const spike = (
+  k: Kit,
+  i: number,
+  [x, y, tall, lean, wide]: Fit["spikes"][number],
+) =>
+  `<g transform="translate(${x} ${y}) rotate(${lean})${wide ? ` scale(${wide} 1)` : ""}">${k.form(
     `M-5 2L-3.6 ${-tall * 0.62}L0 ${-tall}L4 ${-tall * 0.56}L5 2Z`,
     k.linear(
       `spike${i}`,
@@ -78,8 +89,11 @@ const spike = (k: Kit, i: number, [x, y, tall, lean]: Fit["spikes"][number]) =>
       0.9,
     ),
   )}</g>`;
+const pearlAt = (x: number, y: number, wide: number) =>
+  dot(x, y, 5 * wide, 5, INK) +
+  lit(dot(x, y, 3.6 * wide, 3.6, "#fff0bd"), "#ffd98a", "pulse");
 export const icicleCrown = (dir: RedesignView) => (k: Kit) => {
-  const { band, spikes } = FIT[dir],
+  const { band, spikes, pearl } = FIT[dir],
     [[ax, ay], [mx, my], [bx, by]] = band,
     d = `M${ax} ${ay}Q${mx} ${2 * my - (ay + by) / 2} ${bx} ${by}`;
   return (
@@ -90,7 +104,11 @@ export const icicleCrown = (dir: RedesignView) => (k: Kit) => {
     line(d, "#ffffff", 1.1) +
     (dir === "up"
       ? ""
-      : dot(mx, my + 0.4, 5, 5, INK) +
-        lit(dot(mx, my + 0.4, 3.6, 3.6, "#fff0bd"), "#ffd98a", "pulse"))
+      : pearl
+        ? group(
+            pearlAt(0, 0, pearl.wide),
+            `translate(${pearl.at.join(" ")}) rotate(${pearl.turn})`,
+          )
+        : pearlAt(mx, my + 0.4, 1))
   );
 };

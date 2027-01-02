@@ -1,3 +1,4 @@
+import { clothFront, edgeOn, roundShape } from "../../props/edge-on";
 import {
   dot,
   flat,
@@ -62,7 +63,7 @@ export const buoyCap = (k: Kit, dir: RedesignView) => {
     dot(0, 0, 5, 5, INK) +
     dot(0, 0, 3.8, 3.8, BRASS.base) +
     dot(0, 0, 1.8, 1.8, RED.base);
-  const badge = on.spot(dir === "left" ? -0.62 : 0, Y - 4);
+  const badge = on.spot(0, Y - 4);
   return (
     `<g transform="translate(${m} ${TOP + 1})">${buoy(k)}</g>` +
     `<g data-hat="worn">${
@@ -90,7 +91,15 @@ export const buoyCap = (k: Kit, dir: RedesignView) => {
       capBill(k, dir, { edge: on.along(Y + 0.6) }, { cloth: NAVY, long: 15 }) +
       (dir === "up"
         ? ""
-        : `<g transform="translate(${badge.x} ${badge.y})">${anchorless}</g>`)
+        : dir === "left"
+          ? edgeOn(clothFront(on, Y - 5), {
+              shape: roundShape(4.6),
+              wall: BRASS.deep,
+              face: anchorless,
+              deep: 1.8,
+              wide: 0.54,
+            })
+          : `<g transform="translate(${badge.x} ${badge.y})">${anchorless}</g>`)
     }</g>`
   );
 };

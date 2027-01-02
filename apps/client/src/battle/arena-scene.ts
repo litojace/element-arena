@@ -196,6 +196,7 @@ import { RaidWorld } from "./raid-world";
 import { ambientFighters, petAura } from "./own-first";
 import { PLATE_UNDER, PlateSides } from "./plate-sides";
 import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
+import type { Cover } from "./cover-order";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
 import { raidTargets } from "../raid-targets";
@@ -255,13 +256,11 @@ import {
   castPredictor,
   targetLock,
   optimisticCooldowns,
-  heldAction,
   teamOf,
   isTeams,
   BEARING_RADIUS,
   BEARING_LIFT,
   pvpSpectator,
-  coach,
   battleLoadMarks,
   moundChurn,
   raidAttackKey,
@@ -276,7 +275,6 @@ import {
   prepareBattlePrediction,
   flashSkillButton,
   castDuration,
-  heldAxis,
   pollPad,
   fullHealth,
   nearestEnemy,
@@ -290,6 +288,8 @@ import {
   reportBattleLoad,
   toast,
 } from "./scene-deps";
+import { pressedNow } from "./presses";
+import { gateInput, lessonAim, lessonMove } from "../training/input-gate";
 
 /*
  * The battle scene (docs/code-health-plan.md, step C3): ArenaScene, the
@@ -394,6 +394,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * never waits on it for good.
    */
   groundReady(s: Snapshot) {
+    if (!kit.lagoonReady(this, s)) return false;
     const wanted = this.groundOfSnapshot(s).id;
     if (wanted === this.floorArena && this.floorPending.size === 0) return true;
     return !!this.ground?.stalled(
@@ -418,7 +419,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     string,
     {
       img: Phaser.GameObjects.Image;
-      o: { x: number; y: number; w: number; h: number };
+      o: Cover;
       shifting?: boolean;
     }[]
   >();
@@ -446,33 +447,15 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** The Spire floor on show, and the next one already painted. */
   spireView?: SpireCourtView;
   spirePrepared = "";
-  /**
-   * An arena's floor (2x on dense screens): a painted floor's job, painted
-   * across frames by `ground` (court-paint/). An old Graphics floor has no
-   * job: it is baked here at once.
-   */
-  floorJob(id: string, layout?: CourtLayout): PaintJob | undefined {
-    if (kit.isPaintedFloor(id))
-      return { kind: "floor", id, layout, bake: floorBake() };
-    const key = `arena-floor-${id}`;
-    if (!this.textures.exists(key)) {
-      const bake = floorBake();
-      this.floorScale.set(key, bake);
-      const g = this.make.graphics({}, false);
-      kit.paintArenaFloor(kit.scaledPainter(g, bake), ARENAS[id as ArenaId]);
-      kit.generateGraphicsTexture(
-        g,
-        key,
-        RULES.width * bake,
-        RULES.height * bake,
-      );
-      g.destroy();
-    }
-    return undefined;
+  /** The boss floor being painted ahead; "" once it is, or none is next. */
+  summitAhead = "";
+  /** An arena's floor (2x on dense screens), painted across frames by `ground`
+   * (court-paint/). */
+  floorJob(id: string, layout?: CourtLayout): PaintJob {
+    return { kind: "floor", id, layout, bake: floorBake() };
   }
   /**
-   * Drop a floor no picture shows any more (the stand-in "classic" floor
-   * baked when the scene starts, or the last arena's): each is a full-court
+   * Drop a floor no picture shows any more (the last arena's): each is a full-court
    * canvas plus its GPU copy, 13–23 MB apiece, which a phone can't spare.
    * It is baked again if that arena comes back.
    */
@@ -577,12 +560,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Every picture of this ground is painted across frames (court-paint/):
     // until all are in, the last ground stays (under the loading screen,
     // which waits for floorPending), and no frame paints more than one.
-    const floorJob = this.floorJob(
-      floorId,
-      court ? (layout ?? ARENAS[court]) : undefined,
-    );
-    const jobs: PaintJob[] = kit.sheetJobs(shown, spire);
-    if (floorJob) jobs.push(floorJob);
+    const jobs: PaintJob[] = [
+      ...kit.sheetJobs(shown, spire),
+      this.floorJob(floorId, court ? (layout ?? ARENAS[court]) : undefined),
+    ];
     if (world && !this.raidWorld.shows(world)) jobs.push(world);
     if (standsOn && court)
       for (const kind of ["stands", "apron"] as const)
@@ -749,6 +730,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const pad = pollPad();
     this.keepTargetLock();
     if (!this.canControl()) this.clearActions();
+    const pressed = pressedNow(this.actions, pad);
+    // The training match's time stands still: only its awaited press goes.
+    if (!gateInput(pressed)) return this.clearActions();
     prepareBattlePrediction();
     const aim = this.aimView
       ? screenToWorld(
@@ -793,8 +777,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       setExArmedUntil(0);
     } else if (skill >= 0 && skill < ULT_SLOT && practiceExOn()) ex = true;
     if (exArmedUntil && performance.now() >= exArmedUntil) setExArmedUntil(0);
-    const keyX = heldAxis("left", "right"),
-      keyY = heldAxis("up", "down");
     // Aim: touch and an idle right stick follow the nearest opponent;
     // the right stick aims by direction and tilt; otherwise the mouse.
     let aimAt = { x: aim.x, y: aim.y };
@@ -824,26 +806,20 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (stormAim) aimAt = stormAim;
     const prismAim = state ? prismatailAim(state, local) : undefined;
     if (prismAim) aimAt = prismAim;
-    aimAt = (state && eyeToEye(state)) ?? aimAt;
+    aimAt = (state && eyeToEye(state)) ?? lessonAim(pressed) ?? aimAt;
     aimAt = {
       x: Ph.Math.Clamp(aimAt.x, 0, RULES.width),
       y: Ph.Math.Clamp(aimAt.y, 0, RULES.height),
     };
     this.aimPoint = aimAt;
+    const move = lessonMove(pressed);
     const input: Input = {
       seq: nextSeq(),
-      dx: active ? (touch.enabled ? touch.dx : keyX || (pad?.dx ?? 0)) : 0,
-      dy: active ? (touch.enabled ? touch.dy : keyY || (pad?.dy ?? 0)) : 0,
+      dx: active ? move.dx : 0,
+      dy: active ? move.dy : 0,
       aimX: aimAt.x,
       aimY: aimAt.y,
-      basic:
-        combatActive &&
-        (prismAim
-          ? prismAim.basic
-          : (touch.enabled
-              ? touch.basic
-              : heldAction("basic") || !!pad?.held.has("basic")) ||
-            this.actions.basic),
+      basic: combatActive && (prismAim ? prismAim.basic : pressed.basic),
       skill,
       ...(ex ? { ex: true } : {}),
       dash: combatActive && this.actions.dash,
@@ -855,7 +831,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (combatActive)
       turnMirrorTaps.send(input.seq, (tap) => socket.emit("turn-mirror", tap));
     netMeter.input(input, emittedAt);
-    if (combatActive && coach.running) coach.note(input);
     // Show your own cast now (before this step's movement changes the
     // fighter), at the time this input is predicted to run.
     const struck = input.skill === ULT_SLOT || input.basic;
@@ -1499,7 +1474,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     );
     // So are the arena's painted pieces (islands, rune pads and the rest).
     if (state?.raid) {
-      kit.prewarmLagoon(this, state);
+      // Its picture may still be on its way: groundReady asks again.
+      kit.lagoonReady(this, state);
       kit.prewarmCloudDeck(this, state);
     }
     battleQuality.restart();
@@ -1769,12 +1745,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   hazardBurst(event: Snapshot["events"][number]) {
     return events.hazardBurst.call(this, event);
   }
-  comboText(
-    event: Snapshot["events"][number],
-    text?: string,
-    overPlate?: boolean,
-  ) {
-    return events.comboText.call(this, event, text, overPlate);
+  comboText(event: Snapshot["events"][number], text?: string) {
+    return events.comboText.call(this, event, text);
   }
   petPowerText(event: Snapshot["events"][number]) {
     return events.petPowerText.call(this, event);

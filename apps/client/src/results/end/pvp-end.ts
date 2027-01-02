@@ -2,7 +2,13 @@
  * The end of a match between fighters: 1v1, a bot, 2v2, free-for-all,
  * Roulette and the weekly arcade.
  */
-import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
+import {
+  CHARACTERS,
+  INTRO_ROUNDS,
+  RULES,
+  type Fighter,
+  type Snapshot,
+} from "@arena/shared";
 import type {
   MatchReportReply,
   Rating,
@@ -238,6 +244,19 @@ function sideButtons(
   ];
 }
 
+/** A new player's next match, said before they press Play again. */
+function nextLength(s: Snapshot, won: boolean) {
+  if (!s.introRounds) return undefined;
+  const at = INTRO_ROUNDS.indexOf(s.introRounds) + (won ? 1 : 0),
+    rounds = INTRO_ROUNDS[at] ?? RULES.roundsToWin;
+  return {
+    text:
+      rounds === 1
+        ? t("results.end.nextOne")
+        : t("results.end.nextRounds", { n: rounds }),
+  };
+}
+
 export function pvpEnd(f: PvpFacts): EndView {
   const { state: s, myId } = f,
     me = meIn(s, myId, "pvpEnd");
@@ -277,6 +296,7 @@ export function pvpEnd(f: PvpFacts): EndView {
       notSaved?.tone === "error" ? notSaved : undefined,
     ),
     note:
+      nextLength(s, how.mood === "win") ??
       (f.story ? { text: f.story } : undefined) ??
       coach(f, me, how.mood) ??
       rankAhead(rating) ??

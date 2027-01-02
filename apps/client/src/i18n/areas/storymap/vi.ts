@@ -9,6 +9,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.tab.notebook": "Sổ tay",
   "storymap.tabs": "Bản đồ hay Sổ tay",
   "storymap.toMap": "Về bản đồ",
+  "storymap.film": "Mở màn",
+  "storymap.film.again": "Xem lại phim mở màn",
+  "storymap.film.opening": "Chờ một chút, phim sắp chiếu…",
 
   "storymap.region.1": "Thung Lũng Len Đá",
   "storymap.region.2": "Đầm Ngọc Trai",

@@ -9,6 +9,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.tab.notebook": "수첩",
   "storymap.tabs": "지도 또는 수첩",
   "storymap.toMap": "지도로 돌아가기",
+  "storymap.film": "오프닝",
+  "storymap.film.again": "오프닝 다시 보기",
+  "storymap.film.opening": "잠깐만요, 영상이 곧 시작돼요…",
 
   "storymap.region.1": "돌양털 골짜기",
   "storymap.region.2": "진주물 여울",

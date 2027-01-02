@@ -91,12 +91,14 @@ export function hitSkillColor(hit: Blow, fighters?: readonly Fighter[]) {
 export function moveColorOf(p: Fighter) {
   return skillColorOf(p) ?? CHARACTERS[p.character].color;
 }
-/** The phases in which a match's effects are rehearsed: all but the fight. */
+/** When a match's effects are rehearsed: all but the fight. The training
+ *  match has no phase before it: it loads with its time held. */
 export const rehearses = (s: Snapshot) =>
   s.phase === "briefing" ||
   s.phase === "countdown" ||
   s.phase === "intermission" ||
-  !!s.practice;
+  !!s.practice ||
+  !!s.training?.held;
 /** Whose effects a match may show, in which colours, each once. */
 export function performers(s: Snapshot): Performer[] {
   const all = [

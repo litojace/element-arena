@@ -52,11 +52,6 @@ export const COIL = {
   tramCream: hex("#efe0c2"),
 } satisfies Record<string, RGB>;
 
-/** Which half of the town has power: one, the other, or (after) both. */
-export type Power = "west" | "east" | "both" | "none";
-export const powered = (power: Power, side: "west" | "east") =>
-  power === "both" || power === side;
-
 /** How strongly each of the storm's lights reaches a form, 0..1. */
 export interface StormLight {
   west: number;

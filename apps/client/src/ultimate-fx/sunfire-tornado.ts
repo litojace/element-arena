@@ -98,6 +98,11 @@ export function sunfireTornado(
     }),
     before = fx.stand(stands),
     behind = fx.stand(stands - STAND_STEP);
+  // With its end up in the air, a shot passes under it.
+  if (!end)
+    fx.hidesShots({
+      ...{ x, y: stands, half: r * HEAVY.foot, high: stands - top },
+    });
   fireTornado(fx, behind, before, {
     ...{ shape: HEAVY, x, foot, r, top, seed: id, tones: FIRE, ...how },
     tip: end,

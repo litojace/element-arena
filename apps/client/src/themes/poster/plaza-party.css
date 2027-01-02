@@ -53,8 +53,6 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--bare-ink);
   gap: 2px;
 }
@@ -77,7 +75,7 @@
 /* Fishing has its own buttons, and Today's open list this place. */
 :root[data-ui="poster"]
   .plaza-layer:is(.fishing, .phone.quests-open)
-  .pz-party {
+  :is(.lobby-party-bar, .pz-party-invite) {
   display: none;
 }
 /* The keys are up on a phone: what is said takes the row's middle

@@ -6,6 +6,7 @@ import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "./creature-design";
 import type { LoadingArt } from "./loading-art";
 import { pictureReady } from "./art/picture-ready";
+import { raiseDawnSky, uncoverShipSky } from "./curtain/dawn-sky";
 import { runnerKey, runnerLeg, runnerMarkup } from "./startup-runner";
 import {
   runnerArrive,
@@ -21,7 +22,6 @@ let panel: HTMLElement | undefined;
 let reveal: ReturnType<typeof setTimeout> | undefined;
 let currentStatus: StartupStatus = "connecting";
 let progressTimer: ReturnType<typeof setInterval> | undefined;
-let dismiss: ReturnType<typeof setTimeout> | undefined;
 let activeMs = 0;
 let lastTick = performance.now();
 /**
@@ -31,12 +31,19 @@ let lastTick = performance.now();
  * watches the hub fill in. While held, a healthy server no longer removes it:
  * the game's own steps advance the bar and releaseStartupCurtain() ends it.
  */
-let held: { floor: number; message: string } | undefined;
+let held: { floor: number; message: string; goesOn: boolean } | undefined;
 /** The bar never moves backwards while the curtain is held. */
 let shownProgress = 0;
 let leaving: ReturnType<typeof setTimeout> | undefined;
 /** Held again over a screen already showing: the curtain fades in. */
 let entering = false;
+/** The curtain is still fading in over what showed: until it covers it. */
+export function curtainEntering(): Promise<unknown> | undefined {
+  if (!panel?.classList.contains("is-entering")) return;
+  const fade = panel.getAnimations().find((a) => a.playState !== "finished");
+  // (Cancelled: the curtain has gone.)
+  return fade?.finished.catch(() => {});
+}
 
 /**
  * The runner on the bar (startup-runner.ts): the player's fighter stands at
@@ -63,8 +70,8 @@ export function setCurtainRunner(id: CharacterId, look?: SkinLook | null) {
 }
 
 /**
- * The status line: each new status replaces the last with a short
- * cross-fade (the old one fades up and out, server-connection.css), and
+ * The status line: each new status comes in once the last has gone (the old
+ * one fades up and out, then the new one in, server-connection.css), and
  * stays at least STATUS_HOLD_MS, long enough to read, so quick steps never
  * flicker past (the owner, 20 Nov: "a little less fast"); the curtain lifts
  * only once the status on screen has had its time (statusSettleMs).
@@ -89,7 +96,7 @@ function setStatusText(line: HTMLElement, text: string, now = false) {
   if (old) {
     old.setAttribute("aria-hidden", "true");
     old.classList.add("is-out");
-    setTimeout(() => old.remove(), 300);
+    setTimeout(() => old.remove(), 150);
   }
   const span = document.createElement("span");
   span.textContent = text;
@@ -127,7 +134,7 @@ function updateProgress() {
       );
   if (held) shownProgress = amount;
   meter.style.setProperty("--startup-progress", String(amount));
-  runnerTo(amount);
+  runnerTo(amount, held?.goesOn);
   showPercent(
     panel?.querySelector<HTMLElement>(".server-startup-percent"),
     runnerShown(),
@@ -182,29 +189,14 @@ function showStatus(status: StartupStatus) {
   )
     activeMs = 0;
   currentStatus = status;
-  clearTimeout(dismiss);
-  dismiss = undefined;
   if (status === "ready") {
     clearTimeout(reveal);
     reveal = undefined;
     syncProgressTimer();
     // Held for startup: the game's own steps continue on the same bar.
     if (held) return renderStatus();
-    if (panel) {
-      panel.dataset.status = status;
-      setStatusText(
-        panel.querySelector("p")!,
-        t("front.curtain.connected"),
-        true,
-      );
-      updateProgress();
-      // Let the fill reach the end before revealing the already-ready game.
-      dismiss = setTimeout(() => {
-        panel?.remove();
-        panel = undefined;
-        dismiss = undefined;
-      }, 500);
-    }
+    // Let go before the server answered (signed out, on a slow server).
+    if (panel) liftPanel(panel, t("front.curtain.connected"));
     return;
   }
   // Warm servers should enter directly, without a flash of a loading screen.
@@ -223,8 +215,7 @@ function renderStatus() {
     panel.id = "server-startup";
     panel.className = "server-startup";
     panel.setAttribute("aria-label", t("front.curtain.aria"));
-    // The bar carries the runner; the status line follows it (under the
-    // bar over a painting, server-connection.css).
+    // The bar carries the runner; the status line follows, under it.
     panel.innerHTML = `<img class="server-startup-painting" alt="" decoding="async" draggable="false" hidden><div class="server-startup-card"><header class="server-startup-brand"><h1>${wordmark({ small: true })}</h1></header><div class="server-startup-loading"><h2>${t("front.curtain.title")}</h2><div class="server-startup-progress" role="progressbar" aria-label="${t("front.curtain.bar")}" aria-valuemin="0" aria-valuemax="100"><i></i><span class="server-startup-track" aria-hidden="true"><span class="server-startup-runner"></span></span></div><p role="status" aria-live="polite"><b class="server-startup-percent" aria-hidden="true"></b></p><button type="button" hidden>${t("front.curtain.retry")}</button></div></div>`;
     const percent = panel.querySelector<HTMLElement>(".server-startup-percent");
     runnerBar(
@@ -238,6 +229,7 @@ function renderStatus() {
     if (entering) panel.classList.add("is-entering");
     entering = false;
     document.body.append(panel);
+    raiseDawnSky(panel);
   }
   const copy = {
     ready: held?.message ?? "",
@@ -274,26 +266,27 @@ export function holdStartupCurtain(
   again = false,
 ) {
   entering = again;
-  held = { floor: 0.04, message };
+  held = { floor: 0.04, message, goesOn: false };
   shownProgress = 0;
   clearTimeout(reveal);
   reveal = undefined;
   renderStatus();
   panel?.setAttribute("aria-busy", "true");
 }
-/** A startup step is done: the bar moves to at least `floor` (0–1). */
-export function curtainStep(floor: number, message: string) {
+/**
+ * A startup step is done: the bar moves to at least `floor` (0–1). `goesOn`:
+ * it is told again and again as the floor rises, and is to move all the while.
+ */
+export function curtainStep(floor: number, message: string, goesOn = false) {
   if (!held) return;
-  held = { floor: Math.max(held.floor, floor), message };
+  held = { floor: Math.max(held.floor, floor), message, goesOn };
   if (currentStatus === "ready") renderStatus();
   else updateProgress();
 }
 /**
- * A painting behind the curtain (loading-art.ts): the curtain takes its
- * painting layout (the star and title top right; along the bottom a
- * full-width bar with the runner on it and one status line under it, so the
- * painting stays clear) and the painting fades in once decoded. null: the
- * plain cover.
+ * A painting behind the curtain (loading-art.ts) in place of the dawn sky:
+ * the name goes top right and smaller, so the painting stays clear, and the
+ * painting fades in once decoded. null: the sky.
  */
 export function setCurtainArt(art: LoadingArt | null) {
   const picture = panel?.querySelector<HTMLImageElement>(
@@ -318,6 +311,8 @@ export function setCurtainArt(art: LoadingArt | null) {
 export function serverReady() {
   return currentStatus === "ready";
 }
+/** How far the startup curtain's bar is (0–1). */
+export const curtainProgress = () => shownProgress;
 /** Whether the startup curtain still covers the game. */
 export function curtainHeld() {
   return !!held;
@@ -330,6 +325,10 @@ export function curtainHeld() {
 let releasing = false;
 /** The beat at full before the curtain fades. */
 const CURTAIN_BEAT_MS = 400;
+/** Its fade (server-connection.css .is-leaving), a little over; over the sky
+ *  its words go before it. */
+const CURTAIN_FADE_MS = 470;
+const CURTAIN_WORDS_FADE_MS = 150;
 export function releaseStartupCurtain(now = false) {
   if (!held || (releasing && !now)) return;
   // The status on screen (and one waiting for its turn) has its time first,
@@ -347,10 +346,14 @@ export function releaseStartupCurtain(now = false) {
   }
   held = undefined;
   if (currentStatus !== "ready" || !panel) return void syncProgressTimer();
-  const leavingPanel = panel;
-  panel.dataset.status = "ready";
-  panel.removeAttribute("aria-busy");
-  setStatusText(panel.querySelector("p")!, t("front.curtain.entering"), true);
+  liftPanel(panel, t("front.curtain.entering"));
+}
+
+/** Fill the bar under `message`, then fade the panel out over the game. */
+function liftPanel(leavingPanel: HTMLElement, message: string) {
+  leavingPanel.dataset.status = "ready";
+  leavingPanel.removeAttribute("aria-busy");
+  setStatusText(leavingPanel.querySelector("p")!, message, true);
   updateProgress();
   syncProgressTimer();
   // A later wait for the server (after an hour asleep, say) gets a panel
@@ -365,13 +368,18 @@ export function releaseStartupCurtain(now = false) {
   const leavingMeter = leavingPanel.querySelector<HTMLElement>(
     ".server-startup-progress",
   );
+  // (A painting fades with its words on it, as ever.)
+  const fadeMs =
+    CURTAIN_FADE_MS +
+    (leavingPanel.classList.contains("has-art") ? 0 : CURTAIN_WORDS_FADE_MS);
   leaving = setTimeout(() => {
     if (leavingMeter) runnerArrive(leavingMeter);
+    uncoverShipSky();
     leavingPanel.classList.add("is-leaving");
     leaving = setTimeout(() => {
       leavingPanel.remove();
       leaving = undefined;
-    }, 470);
+    }, fadeMs);
   }, CURTAIN_BEAT_MS);
 }
 

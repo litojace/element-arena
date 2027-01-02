@@ -47,5 +47,7 @@ export async function openStageRoom(
 export async function briefingReady(page: Page) {
   await expect(
     page.locator("#instructions-ready, #raid-instructions"),
-  ).toBeEnabled({ timeout: ARENA_WAIT_TOTAL_MAX_MS + 10_000 });
+  ).toHaveAttribute("data-ready-state", "ready", {
+    timeout: ARENA_WAIT_TOTAL_MAX_MS + 10_000,
+  });
 }

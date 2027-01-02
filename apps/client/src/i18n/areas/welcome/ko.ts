@@ -189,10 +189,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.bot.hint":
     "쉬움 봇과 짧은 매치. 움직이고, 피하고, 스킬을 써 봐요.",
   "welcome.guide.raid.title": "Cragmuff 물리치기",
-  "welcome.guide.raid.hint":
-    "첫 보스예요. 솔로도 괜찮아요: 자가 부활이 한 번 있어요.",
+  "welcome.guide.raid.hint": "첫 보스예요. 혼자서도 괜찮아요.",
   "welcome.guide.wear.title": "첫 보상 장착하기",
-  "welcome.guide.wear.hint": "Cragmuff가 등장 연출을 줘요. 옷장에서 착용해요.",
+  "welcome.guide.wear.hint":
+    "Cragmuff 레이드에서 등장 연출을 줘요. 옷장에서 착용해요.",
   "welcome.guide.lead":
     "몇 분이면 게임을 쭉 둘러볼 수 있어요. 순서는 자유, 건너뛰어도 돼요.",
   "welcome.guide.leadDone":
@@ -267,7 +267,7 @@ const lines: Lines<typeof welcome> = {
     "돌 블록은 탄을 막아요. 내 것도 상대 것도요. 블록을 끼고 싸워요.",
   "welcome.help.orbs.title": "오브 줍기",
   "welcome.help.orbs.text":
-    "오브는 아레나 위쪽과 아래쪽에 나와요. 초록은 체력 {heal}% 회복, 금색은 궁극기 충전 {energy}.",
+    "오브는 아레나 위쪽과 아래쪽에 나와요. 초록은 체력 {heal}% 회복, 금색은 궁극기 충전 {energy}. 1v1에선 한 번에 하나만, 2v2와 개인전에선 자리마다 하나씩 나와요.",
   "welcome.help.ring.title": "링 안에 있기",
   "welcome.help.ring.text":
     "라운드 마지막 {seconds}초에는 안전 구역이 가운데로 줄어요. 밖에 있으면 체력이 깎여요.",

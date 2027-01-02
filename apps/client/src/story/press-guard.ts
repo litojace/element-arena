@@ -21,7 +21,7 @@ export function pressGuard(now: () => number = () => performance.now()) {
 }
 
 /** A finger's lift and the click it makes come together, or this close, ms. */
-const CLICK_AFTER_LIFT_MS = 80;
+export const CLICK_AFTER_LIFT_MS = 80;
 
 /** The finger that is down now presses nothing as it lifts. */
 export function liftPressesNothing() {

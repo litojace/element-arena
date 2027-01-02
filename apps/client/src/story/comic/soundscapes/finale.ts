@@ -17,6 +17,9 @@ export const FINALE_SHEETS = {
     },
   },
   "c8.reveal": {
+    "first-tussle": { plain: "Two Echoes helped each other up." },
+    "dont-snuff": { plain: "They find out whom they came to hurt." },
+    "this-side": { plain: "They stand round it, to keep it safe." },
     "come-out": {
       hush: [
         {
@@ -45,6 +48,8 @@ export const FINALE_SHEETS = {
     },
   },
   "c8.seed": {
+    "one-each": { plain: "The last song begins here." },
+    "walk-it-through": { plain: "The last song begins here." },
     "sat-down": {
       soft: 0.4,
     },
@@ -68,6 +73,7 @@ export const FINALE_SHEETS = {
     },
   },
   "c8.shy": {
+    "scared-to-sing": { plain: "Everybody here was afraid once." },
     "deep-breath": {
       silent:
         "Seven notes, then the gap they leave: it is asked to fill it, and can't.",

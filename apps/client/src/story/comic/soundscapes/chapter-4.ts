@@ -23,6 +23,7 @@ export const CHAPTER_4_SHEETS = {
     },
   },
   "ch4.nest": {
+    "just-keep-going": { plain: "Two friends say what they never said." },
     "get-out": {
       soft: 0.6,
     },
@@ -44,6 +45,7 @@ export const CHAPTER_4_SHEETS = {
     },
   },
   "ch4.evening": {
+    "nobodys-slept": { plain: "Nobody has slept in weeks: it is no joke." },
     "hear-nothing": {
       hush: [
         {

@@ -103,17 +103,17 @@ export interface Choice {
   selected?: boolean;
   /** A small count after the label (escaped). */
   count?: number | string;
-  /** Markup before a tab's label (an icon). */
-  lead?: string;
   /** A mark after the label (markup: new-marks/marks.ts quietMark). */
   mark?: string;
   attrs?: Attrs;
 }
 export function tabs(items: Choice[], label: string, key = "tab") {
+  // One tab is in the Tab key's path: the chosen one, else the first.
+  const stop = items.find((t) => t.selected) ?? items[0];
   return `<div class="ui-tabs" role="tablist" aria-label="${esc(label)}">${items
     .map(
       (t) =>
-        `<button type="button" role="tab" aria-selected="${!!t.selected}" tabindex="${t.selected ? 0 : -1}" data-ui-${key}="${esc(t.id)}"${attrs(t.attrs)}>${t.lead ? `<span class="ui-tab-lead">${t.lead}<span>${esc(t.label)}</span></span>` : esc(t.label)}${t.count !== undefined ? `<span class="ui-tag">${esc(t.count)}</span>` : ""}${t.mark ?? ""}</button>`,
+        `<button type="button" role="tab" aria-selected="${!!t.selected}" tabindex="${t === stop ? 0 : -1}" data-ui-${key}="${esc(t.id)}"${attrs(t.attrs)}>${esc(t.label)}${t.count !== undefined ? `<span class="ui-tag">${esc(t.count)}</span>` : ""}${t.mark ?? ""}</button>`,
     )
     .join("")}</div>`;
 }
@@ -288,6 +288,9 @@ export interface ConfirmOptions {
   /** Can't be taken back (Block): the confirm button is the danger kind,
    *  red in Poster (themes/poster/severity.css), not the primary one. */
   danger?: boolean;
+  /** Going back is the main answer (skip the training?): the cancel button
+   *  is the primary one, last in the row, and has the focus. */
+  stay?: boolean;
 }
 /**
  * A modal for anything that spends: the item, its price, your coins and
@@ -301,5 +304,17 @@ export function confirmModal(o: ConfirmOptions) {
         `<dt${o.total && i === o.lines.length ? ' class="is-total"' : ""}>${esc(k)}</dt><dd${o.total && i === o.lines.length ? ' class="is-total"' : ""}>${v}</dd>`,
     )
     .join("");
-  return `<div class="ui-scrim" data-ui-confirm><div class="ui-modal${o.art ? " has-art" : ""}${o.confirmAfter ? " is-priced" : ""}" role="alertdialog" aria-modal="true" aria-label="${esc(o.title)}">${o.art ? `<div class="ui-modal-art">${o.art}</div>` : ""}<div class="ui-modal-body"><span class="ui-kicker">${esc(o.kicker)}</span><b class="ui-title">${esc(o.title)}</b>${o.sub ? `<span class="ui-modal-sub">${o.sub}</span>` : ""}<dl class="ui-ledger">${lines}</dl>${o.extra ?? ""}</div>${actions(button(o.cancel ?? t("lobby.ui.cancel"), { icon: o.cancelIcon ?? "cancel", attrs: { "data-ui-cancel": true } }), button(o.confirm, { kind: o.danger ? "danger" : "primary", icon: o.confirmIcon, after: o.confirmAfter, disabled: o.blocked, attrs: { "data-ui-confirm-ok": true } }))}</div></div>`;
+  const no = button(o.cancel ?? t("lobby.ui.cancel"), {
+    kind: o.stay ? "primary" : "default",
+    icon: o.cancelIcon ?? "cancel",
+    attrs: { "data-ui-cancel": true },
+  });
+  const yes = button(o.confirm, {
+    kind: o.danger ? "danger" : "primary",
+    icon: o.confirmIcon,
+    after: o.confirmAfter,
+    disabled: o.blocked,
+    attrs: { "data-ui-confirm-ok": true },
+  });
+  return `<div class="ui-scrim" data-ui-confirm><div class="ui-modal${o.art ? " has-art" : ""}${o.confirmAfter ? " is-priced" : ""}" role="alertdialog" aria-modal="true" aria-label="${esc(o.title)}">${o.art ? `<div class="ui-modal-art">${o.art}</div>` : ""}<div class="ui-modal-body"><span class="ui-kicker">${esc(o.kicker)}</span><b class="ui-title">${esc(o.title)}</b>${o.sub ? `<span class="ui-modal-sub">${o.sub}</span>` : ""}<dl class="ui-ledger">${lines}</dl>${o.extra ?? ""}</div>${actions(...(o.stay ? [yes, no] : [no, yes]))}</div></div>`;
 }

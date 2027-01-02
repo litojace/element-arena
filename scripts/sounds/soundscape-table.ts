@@ -18,6 +18,7 @@ import {
   placeOf,
   silenceOf,
 } from "../../apps/client/src/story/comic/soundscapes";
+import { sheetKey } from "../../apps/client/src/story/comic/sheet-key";
 import { PLACES } from "../../apps/client/src/story/comic/soundscapes/places";
 import LEVELS from "../../apps/client/src/story/comic/soundscapes/places.levels.json";
 import type { SheetCue } from "../../apps/client/src/story/comic/soundscapes/soundscape";

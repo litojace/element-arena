@@ -72,7 +72,7 @@ function breaks(
     seed = hash(x * 3 + y) * 40;
   shot(life * 1000, (k) =>
     chips(
-      (y) => fx.stand(y),
+      (y, aloft) => fx.stand(y, aloft),
       { x, y: y + 4 },
       15,
       fx.lavish ? 6 : 4,

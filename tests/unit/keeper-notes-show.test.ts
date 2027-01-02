@@ -6,32 +6,50 @@ import {
   spoutsOf,
 } from "../../apps/client/src/plaza/notes/note-jets";
 import { riderAt } from "../../apps/client/src/plaza/notes/note-riders";
-import { litNow, ringAgain } from "../../apps/client/src/plaza/notes/notes-art";
+import {
+  litNow,
+  type NoteMark,
+  ringAgain,
+} from "../../apps/client/src/plaza/notes/notes-art";
+import { nightLights } from "../../apps/client/src/plaza/notes/night-shine";
 import {
   jetPlace,
   notePlace,
   notesLift,
   notesZoom,
   RIM,
+  rimBoxes,
   rimClear,
   type NotesView,
 } from "../../apps/client/src/plaza/notes/note-places";
 import {
-  glassSvg,
-  traySvg,
-} from "../../apps/client/src/plaza/notes/glass-harp";
+  magicMarkup,
+  ORB_MAGIC,
+} from "../../apps/client/src/plaza/notes/orb-magic";
+import {
+  restLeft,
+  stillCounted,
+} from "../../apps/client/src/plaza/notes/press-pace";
+import {
+  orbRadius,
+  orbSvg,
+  skySvg,
+} from "../../apps/client/src/plaza/notes/star-orbs";
 import {
   heardAt,
   playNote,
 } from "../../apps/client/src/plaza/notes/note-sounds";
 import {
-  NOTE_MARK,
+  litNote,
+  mistyNote,
   noteMarkSvg,
-  shadeOf,
 } from "../../apps/client/src/plaza/notes/note-mark";
+import type { CoverRect } from "../../apps/client/src/plaza/plaza-hud-cover";
+import { shadeOf } from "../../apps/client/src/plaza/notes/note-tones";
 import {
   KEEPER_NOTES,
   NOTE_IDS,
+  NOTE_PACE,
   keeperNote,
 } from "../../packages/shared/src/keeper-notes";
 import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
@@ -88,9 +106,11 @@ describe("a note's sound", () => {
   };
 
   it("rings over the Plaza's song as loud as the owner approved, every note", () => {
-    // The clip's own gain (22 Dec); in a comic the same file plays at 0.112.
-    for (const id of NOTE_IDS)
-      expect(sounded(id, 1)[0]!.level, id).toBeCloseTo(0.28, 2);
+    // The clip's own gains (2 Jan), each file's set for a phone's speaker.
+    const clip = [0.282, 0.291, 0.278, 0.265, 0.29, 0.276, 0.273, 0.273];
+    NOTE_IDS.forEach((id, i) =>
+      expect(sounded(id, 1)[0]!.level, id).toBeCloseTo(clip[i]!, 3),
+    );
   });
 
   it("never holds another note back, and is silent out of hearing", () => {
@@ -100,16 +120,39 @@ describe("a note's sound", () => {
   });
 });
 
-describe("the marks round the rim", () => {
-  it("run DO to DO, left to right, none on another", () => {
-    const at = NOTE_IDS.map((id) => notePlace(PLAZA_FOUNTAIN, id, RIM));
-    for (let i = 1; i < at.length; i++) {
+describe("the notes round the rim", () => {
+  const at = NOTE_IDS.map((id) => ({
+    id,
+    ...notePlace(PLAZA_FOUNTAIN, id, RIM),
+  }));
+  it("run DO to DO, left to right, the scale's ends level", () => {
+    for (let i = 1; i < at.length; i++)
       expect(at[i]!.x).toBeGreaterThan(at[i - 1]!.x);
-      // A name's room: the head over it is narrower (26 px with its edge).
-      expect(
-        Math.hypot(at[i]!.x - at[i - 1]!.x, at[i]!.y - at[i - 1]!.y),
-        `${NOTE_IDS[i - 1]} to ${NOTE_IDS[i]}`,
-      ).toBeGreaterThan(34);
+    expect(at[0]!.y).toBeCloseTo(at.at(-1)!.y);
+  });
+
+  it("never touch one another, in any part: a pixel of air at least", () => {
+    const near = (p: CoverRect, q: CoverRect) =>
+      p.x1 + 1 > q.x0 && q.x1 + 1 > p.x0 && p.y1 + 1 > q.y0 && q.y1 + 1 > p.y0;
+    const room = at.map(({ id }) => ({
+      id,
+      boxes: rimBoxes(PLAZA_FOUNTAIN, id),
+    }));
+    for (const a of room)
+      for (const b of room)
+        if (a !== b)
+          expect(
+            a.boxes.filter((p) => b.boxes.some((q) => near(p, q))),
+            `${a.id} on ${b.id}`,
+          ).toEqual([]);
+  });
+
+  it("stand on the rim's stone, not in the water nor off its edge", () => {
+    const { x, y, rx, ry } = PLAZA_FOUNTAIN;
+    for (const n of at) {
+      const out = Math.hypot((n.x - x) / rx, (n.y - y) / ry);
+      expect(out, n.id).toBeGreaterThan(0.88);
+      expect(out, n.id).toBeLessThan(1);
     }
   });
 });
@@ -229,24 +272,57 @@ describe("the camera while the notes are played", () => {
   });
 });
 
-describe("the glass harp", () => {
-  const waterTop = (svg: string) =>
-    Number(/class="gl-top" cx="22" cy="([\d.]+)"/.exec(svg)?.[1]);
-
-  it("holds less water the higher the note, room for its name in each", () => {
-    const tops = KEEPER_NOTES.map((_, step) => waterTop(glassSvg(step, true)));
-    for (let i = 1; i < tops.length; i++)
-      expect(tops[i], NOTE_IDS[i]).toBeGreaterThan(tops[i - 1]!);
-    // The names' capitals start at 32 (keeper-notes.css, .pz-note b).
-    expect(tops.at(-1)).toBeLessThan(31);
+describe("the keys: orbs under a night sky", () => {
+  it("makes an orb smaller the higher its note", () => {
+    const sizes = KEEPER_NOTES.map((_, step) => orbRadius(step));
+    for (let i = 1; i < sizes.length; i++)
+      expect(sizes[i], NOTE_IDS[i]).toBeLessThan(sizes[i - 1]!);
   });
 
-  it("is dry until its note is won, and throws no light", () => {
-    expect(glassSvg(3, false)).not.toMatch(/gl-water|gl-ripple/);
-    const lights = (mine: string[]) =>
-      traySvg(KEEPER_NOTES, new Set(mine)).match(/fill="#/g)?.length ?? 0;
-    expect(lights([])).toBe(0);
-    expect(lights(["do", "sol"])).toBe(2);
+  it("tells each orb by its own picture, not its color alone", () => {
+    expect(new Set(NOTE_IDS.map(magicMarkup)).size).toBe(8);
+    NOTE_IDS.forEach((id, step) =>
+      expect(orbSvg(id, step, true)).toContain(magicMarkup(id)),
+    );
+  });
+
+  it("clouds an orb until its note is won: no magic, no rays", () => {
+    const locked = orbSvg("fa", 3, false);
+    expect(locked).toContain("or-fog");
+    expect(locked).not.toMatch(/or-magic|or-rays/);
+    // Someone else's note still shows on it.
+    expect(locked).toContain("or-orbit");
+  });
+
+  it("joins only the notes you have side by side", () => {
+    const joined = (mine: string[]) =>
+      skySvg(KEEPER_NOTES, new Set(mine)).match(/is-joined/g)?.length ?? 0;
+    expect(joined([])).toBe(0);
+    expect(joined(["do", "mi"])).toBe(0);
+    expect(joined(["do", "re", "sol"])).toBe(1);
+    expect(joined([...NOTE_IDS])).toBe(7);
+  });
+});
+
+describe("the keys' rest", () => {
+  const { most, withinMs } = NOTE_PACE.plaza;
+  const quick = Array.from({ length: most }, (_, i) => 10 + i * 0.3);
+
+  it("lasts until the oldest note leaves the server's window", () => {
+    const now = quick.at(-1)!;
+    expect(restLeft(quick.slice(1), now, "plaza")).toBe(0);
+    expect(restLeft(quick, now, "plaza")).toBeCloseTo(
+      withinMs / 1000 - (now - 10),
+    );
+    expect(restLeft(quick, 10 + withinMs / 1000, "plaza")).toBe(0);
+  });
+
+  it("leaves a party's own, larger room", () => {
+    expect(restLeft(quick, quick.at(-1)!, "party")).toBe(0);
+  });
+
+  it("forgets what no longer counts for anyone", () => {
+    expect(stillCounted(quick, 10 + withinMs / 1000)).toEqual(quick.slice(1));
   });
 });
 
@@ -271,12 +347,52 @@ describe("a note's shaded side", () => {
 });
 
 describe("the note's mark", () => {
+  const shapes = (parts: readonly { d: string }[]) => parts.map((p) => p.d);
+
   it("is one drawing, on the canvas and on a page", () => {
-    const svg = noteMarkSvg("#c8955a");
-    for (const line of [NOTE_MARK.head, NOTE_MARK.stem, NOTE_MARK.shine])
-      expect(svg).toContain(line);
-    // Two on one page never share a color: each has its own enamel.
-    const id = (s: string) => /id="([^"]+)"/.exec(s)?.[1];
-    expect(id(noteMarkSvg("#4fb3ff"))).not.toBe(id(svg));
+    for (const id of NOTE_IDS) {
+      const svg = noteMarkSvg(id);
+      for (const d of shapes(litNote(id))) expect(svg, id).toContain(d);
+    }
+  });
+
+  it("tells two notes apart by the element in it, ringing or not", () => {
+    for (const drawn of [litNote, mistyNote])
+      for (const id of NOTE_IDS) {
+        const held = ORB_MAGIC[id].map((p) => p.d);
+        expect(shapes(drawn(id)), id).toEqual(expect.arrayContaining(held));
+      }
+  });
+
+  it("never shares a color with another on one page", () => {
+    const lights = (svg: string) =>
+      [...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]!);
+    const all = NOTE_IDS.flatMap((id) => lights(noteMarkSvg(id)));
+    expect(all.length).toBeGreaterThan(NOTE_IDS.length);
+    expect(new Set(all).size).toBe(all.length);
+    // …and every light it asks for is its own.
+    const svg = noteMarkSvg("sol"),
+      asked = [...svg.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]!);
+    expect(lights(svg)).toEqual(asked);
+  });
+});
+
+describe("the notes after dark (night-shine.ts)", () => {
+  const F = PLAZA_FOUNTAIN;
+  const mark = (bob: number, alpha = 1): NoteMark => ({
+    id: "la",
+    x: 10,
+    y: 100 - bob,
+    alpha,
+    size: 1,
+    rim: { name: { x: 10, y: 140 }, foot: notePlace(F, "la", RIM) },
+  });
+
+  it("stands still while the note bobs: the night's map isn't painted anew", () => {
+    expect(nightLights([mark(0)])).toEqual(nightLights([mark(1.2)]));
+  });
+  it("comes and goes with the note, never a blink", () => {
+    for (const on of [0, 0.02, 0.5, 1])
+      expect(nightLights([mark(0, on)])[0]!.k).toBe(on);
   });
 });

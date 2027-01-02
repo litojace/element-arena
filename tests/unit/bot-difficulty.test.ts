@@ -8,6 +8,7 @@ import {
 } from "@arena/shared";
 import { Arena } from "../../apps/server/src/simulation";
 import {
+  BALANCE_PROFILES,
   BOT_PROFILES,
   BotBrain,
   EASY_DAZE_GAP,
@@ -172,13 +173,23 @@ describe("bot difficulty", () => {
       raid.think(arena, p);
       expect(raid.profile, level).toBe(RAID_BOT_PROFILES[level]);
     }
-    // Each PvP level is sharper than the one raids keep.
-    for (const level of ["easy", "normal", "hard"] as const) {
+    // Normal and Hard are sharper in PvP than the ones raids keep. Easy is
+    // not: since 2.0 it leaves a newcomer more room ("Easy lets you breathe").
+    for (const level of ["normal", "hard"] as const) {
       const [now, before] = [BOT_PROFILES[level], RAID_BOT_PROFILES[level]];
       expect(now.reaction, level).toBeLessThan(before.reaction);
       expect(now.aimError, level).toBeLessThan(before.aimError);
       expect(now.dodge, level).toBeGreaterThan(before.dodge);
       expect(now.rest, level).toBeLessThan(before.rest);
+    }
+    const [easy, rookie] = [BOT_PROFILES.easy, BALANCE_PROFILES.rookie];
+    for (const [gentler, than] of [
+      [easy, RAID_BOT_PROFILES.easy],
+      [rookie, easy],
+    ]) {
+      expect(gentler.reaction).toBeGreaterThan(than.reaction);
+      expect(gentler.think).toBeGreaterThan(than.think);
+      expect(gentler.rest).toBeGreaterThan(than.rest);
     }
   });
 });

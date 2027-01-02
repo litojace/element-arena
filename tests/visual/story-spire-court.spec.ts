@@ -77,9 +77,13 @@ const drawn = (page: Page) =>
 async function fight(page: Page, stageId: string) {
   await exposeBattleGame(page, "__storyGame");
   const errors = await openStageRoom(page, stageId, "en");
-  await expect(page.locator("#raid-instructions")).toBeEnabled({
-    timeout: ARENA_WAIT_TOTAL_MAX_MS + 10_000,
-  });
+  await expect(page.locator("#raid-instructions")).toHaveAttribute(
+    "data-ready-state",
+    "ready",
+    {
+      timeout: ARENA_WAIT_TOTAL_MAX_MS + 10_000,
+    },
+  );
   await run(page, 1);
   await expect(page.locator("#raid-hud")).toBeVisible();
   return errors;

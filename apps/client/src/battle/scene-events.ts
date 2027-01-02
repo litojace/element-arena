@@ -58,7 +58,7 @@ import {
 } from "./ride-slide";
 import { myId, reducedMotion, state } from "../app/app-state";
 import { showsHidden } from "./stealth";
-import { struckAt, wordOverPlate } from "./word-over-plate";
+import { wordIsAbout, wordOverPlate } from "./word-over-plate";
 import { thisScreen } from "./this-screen";
 import { skillName } from "../skill-words";
 import { t, translated } from "../i18n";
@@ -316,7 +316,7 @@ export function effect(
       event.step >= 3 ? t("battle.float.pound") : `×${event.step}`,
     );
   if (event.kind === "burst" && event.slam) {
-    this.comboText(event, t("battle.float.wallSlam"), true);
+    this.comboText(event, t("battle.float.wallSlam"));
     if (!reducedMotion) pushCamera(this.cameras.main, 140, 0.004);
   }
   if (
@@ -516,14 +516,14 @@ export function hazardBurst(
 }
 
 /**
- * "SOAKED!" over a combo payoff, at most once per fighter per moment.
- * `overPlate`: above the struck fighter's plate, which would cover it.
+ * "COMBO SOAKED!" and the other words over a blow, at most once per fighter
+ * per moment: above the plate of the fighter it is about, which would cover
+ * them (word-over-plate.ts). Without a plate (hidden), over the blow.
  */
 export function comboText(
   this: ArenaScene,
   event: Snapshot["events"][number],
   text?: string,
-  overPlate = false,
 ) {
   const key = `${event.source ?? event.owner}:${text ?? event.combo}`;
   const now = performance.now();
@@ -547,14 +547,12 @@ export function comboText(
     )
     .setOrigin(0.5)
     .setDepth(40);
-  const struck = overPlate
-      ? struckAt(state?.players ?? [], event, event.owner)
-      : undefined,
+  const about = wordIsAbout(event, state?.players ?? []),
     clear =
-      struck &&
+      about &&
       wordOverPlate(
         this,
-        struck,
+        about,
         { width: label.displayWidth, height: label.displayHeight },
         topHud(this.scale.width * this.scale.zoom, this.scale.zoom),
       );

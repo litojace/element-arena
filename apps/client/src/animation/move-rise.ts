@@ -1,13 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { AnimationState } from "./controller";
-import {
-  ENTRANCES,
-  VICTORIES,
-  type Move,
-  type MovePart,
-  type MovePartName,
-  type MoveStage,
-} from "./champion-moves";
+import { ENTRANCES, VICTORIES, type Move } from "./champion-moves";
+import { bodyAt } from "./move-measure";
 import { pileHeight } from "../skins/signature/rockslide";
 
 /**
@@ -21,53 +15,10 @@ export const UP = 12;
 const TALL = 60;
 const STEP = 1 / 60;
 
-/** A body with nothing drawn, for a move to act on. */
-const PARTS: MovePartName[] = [
-  "head",
-  "body",
-  "armL",
-  "armR",
-  "legL",
-  "legR",
-  "tail",
-  "wings",
-  "flame",
-  "ears",
-  "scarf",
-];
-const part = (): MovePart => ({
-  x: 0,
-  y: 0,
-  rotation: 0,
-  scaleX: 0.5,
-  scaleY: 0.5,
-  setScale() {},
-});
-
 /** How far over its place at rest the head is, `t` seconds into a move. */
 function headRise(move: Move, t: number) {
-  let up = 0,
-    tall = 1;
-  const stage: MoveStage = {
-    t,
-    calm: false,
-    facing: "down",
-    side: 1,
-    p: Object.fromEntries(
-      PARTS.map((name) => [name, part()]),
-    ) as MoveStage["p"],
-    move: (_dx, dy) => void (up -= dy),
-    squash: (_x, y) => void (tall *= y),
-    spin() {},
-    mood() {},
-    shut() {},
-    fade() {},
-    sway: (speed, phase = 0) => Math.sin(t * speed + phase),
-    passed: () => false,
-    accent() {},
-  };
-  move(stage);
-  return up + (tall - 1) * TALL;
+  const { dy, tall } = bodyAt(move, t);
+  return -dy + (tall - 1) * TALL;
 }
 
 /**

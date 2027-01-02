@@ -8,6 +8,8 @@ export interface Walker {
   name: string;
   /** Where they walk to and fro; one point alone: they stand there. */
   beat: readonly (readonly [number, number])[];
+  /** They walk it once and stay at its end. */
+  once?: boolean;
 }
 
 export async function bringCrowd(page: Page, crowd: readonly Walker[]) {
@@ -28,7 +30,12 @@ export async function bringCrowd(page: Page, crowd: readonly Walker[]) {
         });
       const [x, y] = c.beat[0];
       Object.assign(world.bodyOf(key), { x, y, vx: 0, vy: 0 });
-      return { key, beat: c.beat, next: Math.min(1, c.beat.length - 1) };
+      return {
+        key,
+        beat: c.beat,
+        once: c.once,
+        next: Math.min(1, c.beat.length - 1),
+      };
     });
     w.__crowdSteering = setInterval(() => {
       for (const k of walkers) {
@@ -36,7 +43,9 @@ export async function bringCrowd(page: Page, crowd: readonly Walker[]) {
           [x, y] = k.beat[k.next],
           far = Math.hypot(x - b.x, y - b.y);
         if (far < 18) {
-          k.next = (k.next + 1) % k.beat.length;
+          k.next = k.once
+            ? Math.min(k.next + 1, k.beat.length - 1)
+            : (k.next + 1) % k.beat.length;
           world.input(k.key, 0, 0);
         } else world.input(k.key, (x - b.x) / far, (y - b.y) / far);
       }

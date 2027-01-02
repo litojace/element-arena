@@ -196,14 +196,13 @@ export const COILWORKS_CUES = {
     recording: "story-spark-catch",
     recipe: recipe(-14, thump(0, 320, 0.3, 0.2), spark(0.02, 0.1)),
   },
-  // A long tail reeled in over a roof.
+  // Pulled over a wet roof by the tail: a tug, then faster and faster.
   tailSlide: {
     recording: "story-tail-slide",
     recipe: recipe(
-      -7,
-      rush(0.45, 600, 900, 0.24),
-      rush(0.4, 650, 950, 0.3, { at: 0.62 }),
-      rush(0.4, 560, 820, 0.2, { at: 1.18 }),
+      -8.7,
+      rush(0.3, 600, 700, 0.1),
+      rush(1, 650, 1100, 0.3, { at: 0.58, attack: 0.9 }),
     ),
   },
   // The rain stopping.

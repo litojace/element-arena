@@ -29,6 +29,7 @@ import type { Stride } from "../animation/walk";
 import { MIN_WIDTH } from "../animation/champion-moves";
 import { CALM_SIZE, restPose, type EmotePose } from "./plaza-emote-moves";
 import { mirrored } from "./plaza-steps";
+import { tailSwayAt } from "./plaza-tail";
 import type { PlazaView } from "./plaza-view";
 
 /** Breath: radians a second, as the standing bob. */
@@ -97,7 +98,7 @@ export function gaitPose(o: GaitInput, out: EmotePose = restPose()): EmotePose {
       out.head += Math.sin(o.time * 1.3 + o.phase) * 0.025 * still;
       out.armL += breath * 0.04 * still;
       out.armR -= breath * 0.04 * still;
-      out.tail += Math.sin(o.time * 2.9 + o.phase) * 0.12 * still;
+      out.tail += tailSwayAt(o) * still;
       out.flap +=
         Math.sin(o.time * 2.8 + o.phase) * (floats ? 0.08 : 0.03) * still;
     }

@@ -8,6 +8,7 @@
  */
 import type { Ability, CharacterId } from "@arena/shared";
 import type Phaser from "phaser";
+import { fxFor } from "../fx-engine";
 import { mergeKits, type FxKit } from "../fx-kits";
 import { lit, litLasting } from "../skill-light/lit";
 import type { ChampionFx, HitFx, Lasting, MoveFx } from "./move";
@@ -74,7 +75,11 @@ export function drawLasting(
   on: Lasting,
 ): boolean {
   const draw = move && lastings[move.id];
-  draw?.(scene, on);
+  if (draw)
+    fxFor(scene).from(
+      () => on,
+      () => draw(scene, on),
+    );
   return !!draw;
 }
 

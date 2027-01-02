@@ -53,3 +53,10 @@ EAST_DUSK = replace(SUNSET, sky=replace(SUNSET.sky, colours=("#1a2150", "#2f3268
                     near=replace(SUNSET.near, most=0.25), fill=("#9088d8", 0.50), sun=((-0.22, 0.92, -0.32), 1.7, "#ffb27c", 0.08))
 # The Lancer's Court: the Glare comes low out of the northeast, from the Atrium.
 COURT = replace(GLARE, sky=replace(GLARE.sky, glow_at=(2455, 430, 820)), near=replace(GLARE.near, sun=(0.05, 0.04, 0.02), warm="#fffaf0"), fill=("#e4e6f0", 0.80), sun=((-0.36, -0.86, -0.36), 3.1, "#fff6e6", 0.07))
+# The Mirror Garden: the Glare stands high ahead of us, off to the right.
+GARDEN = replace(GLARE, sky=replace(GLARE.sky, glow_at=(2860, 360, 760)), near=replace(GLARE.near, sun=(0.06, 0.05, 0.02), warm="#fffaf0"), fill=("#e6eaf2", 0.84), sun=((-0.58, -0.56, -0.60), 3.2, "#fff6e4", 0.06))
+# The Dojo lies west of it all: the same light, over its fence.
+DOJO = replace(GARDEN, sky=replace(GARDEN.sky, glow_at=(2650, 360, 760)))
+# At its gate the light is a wall behind the piers: only what comes round them falls on this side,
+# and every shadow runs out from the gate's own middle.
+GARDEN_GATE = replace(GARDEN, sky=replace(GARDEN.sky, glow_at=(2290, 330, 620)), fill=("#dfe4f0", 0.86), sun=((-0.165, -0.961, -0.22), 9.0, "#fff6e4", 0.10))

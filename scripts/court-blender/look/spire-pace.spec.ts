@@ -5,6 +5,9 @@
  *
  *   TAG=new ZONE=1 FLOOR=9 LEVEL=high SECONDS=10 OUT=<file.jsonl> \
  *     npx playwright test --config scripts/court-blender/look/playwright.config.ts spire-pace
+ *
+ * HIDE=<part of a name>,… leaves those of the rig's pictures undrawn (`sky-near`,
+ * `shade-`, `sky-`), to find which of them costs the frames.
  */
 import { appendFileSync } from "node:fs";
 import { test } from "@playwright/test";
@@ -20,6 +23,7 @@ const ZONE = Number(process.env.ZONE ?? 1),
   LEVEL = process.env.LEVEL ?? "high",
   SECONDS = Number(process.env.SECONDS ?? 10),
   TAG = process.env.TAG ?? "",
+  HIDE = (process.env.HIDE ?? "").split(",").filter(Boolean),
   OUT = process.env.OUT ?? "spire-pace.jsonl";
 /** The server's snapshots a second. */
 const HZ = 30;
@@ -44,6 +48,15 @@ test(`zone ${ZONE}, floor ${FLOOR}, ${LEVEL}`, async ({ browser }) => {
     const scene = (window as any).__spireGame?.scene.getScene("arena");
     return !!scene?.floorArena && scene.floorPending.size === 0;
   });
+  const hidden = await page.evaluate((parts) => {
+    const scene = (window as any).__spireGame.scene.getScene("arena");
+    const some = scene.children.list.filter((o: { name: string }) =>
+      parts.some((part) => o.name.includes(part)),
+    );
+    for (const o of some) o.setVisible(false);
+    return some.length;
+  }, HIDE);
+  if (HIDE.length && !hidden) throw new Error(`nothing is named ${HIDE}`);
   const frames = await page.evaluate(
     async ({ seconds, hz }) => {
       const w = window as any,

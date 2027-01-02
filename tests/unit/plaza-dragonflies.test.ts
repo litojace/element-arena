@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GFX } from "../../apps/client/src/hub-art/gfx";
-import { dragonflies } from "../../apps/client/src/plaza/plaza-air";
+import { drawDragonflies } from "../../apps/client/src/plaza/plaza-air";
+import { makeDragonflies } from "../../apps/client/src/plaza/wildlife/dragonflies";
 import {
   PLAZA_DOCK,
   PLAZA_FISHING,
@@ -18,11 +19,18 @@ describe("the pond's dragonflies", () => {
         at.push([x, y]);
       },
     );
-    const draw = dragonflies(),
+    const { flies, step } = makeDragonflies(),
       everywhere = { x0: -1e5, y0: -1e5, x1: 1e5, y1: 1e5 };
     // Ten minutes, 20 frames a second.
-    for (let i = 0; i < 12_000; i++)
-      draw({} as CanvasRenderingContext2D, i / 20, everywhere);
+    for (let i = 0; i < 12_000; i++) {
+      step(1 / 20, []);
+      drawDragonflies(
+        {} as CanvasRenderingContext2D,
+        flies,
+        i / 20,
+        everywhere,
+      );
+    }
     expect(at).toHaveLength(36_000);
     const west = Math.min(...at.map(([x]) => x));
     // Half a leaping fish (27) and half a dragonfly's wings and tail (12).

@@ -1,0 +1,20 @@
+{
+  "story-bobwhite": {
+    "phone": -13.5,
+    "full": -14.2,
+    "recipePhone": -40.9,
+    "recipeFull": -41.5
+  },
+  "story-leaves-pass": {
+    "phone": -22.2,
+    "full": -23.5,
+    "recipePhone": -40.9,
+    "recipeFull": -42.5
+  },
+  "story-pot-toot": {
+    "phone": -8.8,
+    "full": -11.7,
+    "recipePhone": -40.2,
+    "recipeFull": -43.5
+  }
+}

@@ -31,14 +31,16 @@ import { preparePhoto } from "./avatar-photo";
 import { idle } from "./svg-raster";
 import type { FitFocus, FittingRoom } from "./screens/fitting-room";
 import {
-  founderState,
-  loadFounder,
   recoverFounder,
   resetFounder,
   type FounderDeps,
 } from "./iap/founder-purchase";
+import { balanceButtons } from "./iap/balance-button";
+import { openCoinPanel } from "./iap/coin-panel";
 import {
+  loadCoinPacks,
   recoverCoins,
+  onCoinSale,
   resetCoinPacks,
   type CoinDeps,
 } from "./iap/coin-purchase";
@@ -57,14 +59,15 @@ import {
 } from "../../../packages/shared/src/journey";
 import { formSubmitButton } from "./dialog";
 import type { RaidScreen } from "./screens/raid-hall";
-import type { RaidSeat, RaidTab } from "./screens/raid-hall-view";
+import type { RaidData, RaidSeat, RaidTab } from "./screens/raid-hall-view";
+import { opensAt } from "./feature-unlocks";
+import { openBosses } from "./raid-doors/doors";
 import type { SpireTab } from "./screens/spire-view";
 import type { SpireProgress } from "../../../packages/shared/src/spire";
 import type { SpireWeeklyProgress } from "../../../packages/shared/src/spire-weekly";
 import { weekendCupSchema } from "../../../packages/shared/src/weekend-cup";
 import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
-import { coinChip, coins } from "./shop-ui";
 import { storyResultsUp } from "./story/results-up";
 import { openMissions, type MissionsScreen } from "./screens/missions";
 import { loadPartyProgress, partyProgressOf } from "./party/party-progress";
@@ -81,6 +84,7 @@ import {
   bossClears,
   frameStars,
   isWornSlot,
+  RAID_BOSS_ORDER,
   raidLookOf,
   type RaidBossId,
   type RaidLoadout,
@@ -120,8 +124,14 @@ import {
   blockedListSchema,
   type BlockedPlayer,
 } from "../../../packages/shared/src/accounts";
+import { LANGUAGE_FIELD_ID } from "./language/field";
 import { askConfirm } from "./ui/hub-panel";
-import { guestWarning } from "./guest-warning";
+import {
+  guestWarning,
+  guestWarningAnswered,
+  guestWarningOwed,
+  oweGuestWarning,
+} from "./guest-warning";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   PET_SKIN_BY_ID,
@@ -157,13 +167,23 @@ import {
 } from "./screens/friends";
 import type { FriendsData, FriendsRoom } from "./screens/friends-view";
 import { authLine } from "./auth/auth-problem";
-import { ApiProblem, isSuspended, problemLine } from "./net/api-problem";
+import {
+  ApiProblem,
+  isSuspended,
+  problemLine,
+  untoldPurchases,
+} from "./net/api-problem";
+import {
+  ACCOUNT_PURCHASES_API,
+  NO_PURCHASES,
+  accountPurchasesSchema,
+  type AccountPurchases,
+} from "../../../packages/shared/src/account-purchases";
 import { askApi, type AskOptions } from "./net/api-request";
 import type { NewItems } from "./new-marks/new-items";
 import { denItem, itemPlace, titleItem } from "./new-marks/item-place";
 import { hasWayMark, showWayMark } from "./new-marks/live-marks";
 import { ServerCopies } from "./server-copies";
-import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
 import { preloadDens } from "./lobby-dens";
 import { warmFonts } from "./font-warm";
@@ -239,6 +259,8 @@ const PRELOAD_GAP_MS = 4000;
  * hub anyway (they then arrive a moment later, as before).
  */
 const PROFILE_EXTRAS_MS = 4000;
+/** The Lobby has been clear this long before a new guest is warned. */
+const GUEST_WARNING_BREATH_MS = 600;
 // A session carried from the game's old address (domain-move.ts): out of
 // the address bar before anything else reads it, and "Remember me" set
 // before Supabase stores the session it is swapped for (AccountUI).
@@ -330,6 +352,8 @@ type Hooks = {
   restoreFighter?: (id: CharacterId) => void;
   /** Show the Lobby (the Shop and Wardrobe open inside it). */
   toLobby?: () => void;
+  /** The Lobby is there with nothing over it, and nothing due before it. */
+  lobbyClear: () => boolean;
   /**
    * Where your card (the header's avatar) and the Shop (the header's
    * coins) open instead of the Lobby: the Plaza while you are on it, so
@@ -347,6 +371,9 @@ type Hooks = {
   startSpire?: (options: { solo?: boolean; returnTab?: SpireTab }) => void;
   /** PLAY's mode screen on a tab: Back from Raids opened from there. */
   playModes?: (tab: "solo" | "party") => void;
+  /** The story's door to a boss, and the way through it (raid-doors/). */
+  storyDoor?: RaidData["storyDoor"];
+  toStory?: (stage: string) => void;
   /** Your Lobby party for the raid seats, and whether you can start. */
   raidParty?: () => {
     party: RaidSeat[];
@@ -621,6 +648,7 @@ export class AccountUI {
   );
   constructor(private hooks: Hooks) {
     this.renderNav();
+    onCoinSale(() => this.renderNav());
     if (!this.client) {
       this.checked = true;
       hooks.onSession(null);
@@ -822,6 +850,8 @@ export class AccountUI {
           void recoverFounder(this.founderDeps());
           void recoverCoins(this.coinDeps());
         }
+        // Are coin packs sold to this player? The balance's "+" says so.
+        if (!samePlayer) void loadCoinPacks(this.coinDeps());
         // Raids, the Spire and the Shop are separate records: asked for
         // together, the profile (and the skins it wears) arrives in one
         // round trip instead of three in a row.
@@ -902,6 +932,7 @@ export class AccountUI {
     }
     this.fromCopy = false;
     this.checked = true;
+    void this.warnNewGuest();
     if (this.account) {
       try {
         localStorage.setItem("arena-has-account", "yes");
@@ -1004,10 +1035,9 @@ export class AccountUI {
       ),
     ]);
     // Every picture Raids shows (downloaded, not decoded:
-    // warmRaidPictures), once the player has Raids. Behind the data and
+    // warmRaidPictures): its bosses can be looked at from level 1. Behind the data and
     // code, and the curtain doesn't wait for them.
-    if (fresh() && this.raidHall && !featureLocked("raids", this.level ?? 0))
-      void this.raidHall.warmRaidPictures();
+    if (fresh() && this.raidHall) void this.raidHall.warmRaidPictures();
   }
   async refresh() {
     await this.setSession(this.session, true);
@@ -1364,7 +1394,7 @@ export class AccountUI {
     const marked = hasWayMark(document.getElementById("account-profile")),
       worn = root.querySelector<HTMLElement>(".account-avatar");
     root.innerHTML = this.account
-      ? `<button class="quiet coin-button" id="account-coins" aria-label="${this.economy?.unlimitedCoins ? t("welcome.nav.shopUnlimited") : this.economy ? t("welcome.nav.shopCoins", { coins: coins(this.economy.balance) }) : t("welcome.nav.shopYour")}">${coinChip(this.economy?.balance, "", this.economy?.unlimitedCoins, true)}</button><button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
+      ? `${balanceButtons(this.economy)}<button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
       : `<button class="quiet" id="account-login">${iconLabel("enter", t("welcome.auth.login"))}</button><button class="secondary" id="account-signup">${iconLabel("add-friend", t("welcome.nav.signup"))}</button>`;
     keepAvatar(root, worn);
     this.syncAvatar();
@@ -1382,6 +1412,8 @@ export class AccountUI {
           this.fittingRoom.close();
         else void this.showShop();
       };
+      const add = document.getElementById("account-coins-add");
+      if (add) add.onclick = () => this.openCoins();
       element("account-logout").onclick = () => void this.logOut();
       if (this.account.isAdmin)
         element("account-admin").onclick = () => void this.showAdmin();
@@ -1569,17 +1601,17 @@ export class AccountUI {
   /**
    * Delete the account that is signed in, for good: the server deletes the
    * login and everything that's yours (and revokes Sign in with Apple when
-   * it kept the app's token). `purchasesLost`: the player was told that a
-   * store purchase goes with it; the server refuses with 409 when they
-   * weren't.
+   * it kept the app's token). `told`: the purchases the player was told go
+   * with it; the server refuses when it knows of more (untoldPurchases).
    */
-  async deleteAccount(purchasesLost: boolean) {
+  async deleteAccount(told: AccountPurchases) {
     const apple = !!this.session?.user.identities?.some(
       (i) => i.provider === "apple",
     );
     const reply = (await this.api("/api/account/delete", {
       confirm: true,
-      purchasesLost: purchasesLost || undefined,
+      purchasesLost: told.founder || undefined,
+      coinsLost: told.coins,
     })) as { appleRevoked?: boolean };
     this.confirmedGuestLogout = false;
     await this.signOutHere(true);
@@ -1678,6 +1710,10 @@ export class AccountUI {
       // The welcome screen's art follows the form's height (themes/poster/
       // onboarding.css: Voltkit stays clear of the heading above it).
       host.parentElement?.setAttribute("data-auth-mode", mode);
+      // A reset link's form can't come back after the reload a language
+      // change makes (language/change.ts): no field beside it.
+      const language = document.getElementById(LANGUAGE_FIELD_ID);
+      if (language) language.hidden = mode === "reset";
     } else this.hooks.openDialog(html);
     document
       .querySelectorAll<HTMLButtonElement>("[data-auth-tab]")
@@ -1784,9 +1820,9 @@ export class AccountUI {
           message.textContent = authLine(error, "starting as a guest");
           return;
         }
+        if (data.session) oweGuestWarning(data.session.user.id);
         await this.setSession(data.session);
         element<HTMLDialogElement>("dialog").close();
-        await this.warnNewGuest();
       };
     form.onsubmit = async (event) => {
       event.preventDefault();
@@ -1952,6 +1988,28 @@ export class AccountUI {
     this.raidLook = raidLookOf(progress);
     this.raidClears = bossClears(progress);
   }
+  /** The bosses open to you, or undefined while that isn't known. */
+  get openBosses() {
+    return openBosses(this.raidProgress);
+  }
+  /** Your bosses beaten as the story's Keepers (empty until known). */
+  get storyBosses() {
+    return this.raidProgress?.doors?.story ?? [];
+  }
+  /** What just changed may have opened a boss: ask, while any is shut. */
+  private async loadDoors() {
+    const open = this.openBosses;
+    if (!open || open.length === RAID_BOSS_ORDER.length) return;
+    const version = this.generation;
+    try {
+      const progress = (await this.fetchCopy("/api/raids")) as RaidProgress;
+      if (version !== this.generation) return;
+      this.raidRecordsAre(progress);
+      this.hooks.onChange();
+    } catch {
+      /* Offline: the next change asks again. */
+    }
+  }
   private raidProblem = "";
   private raidLoading = false;
   private raidFriends: Friend[] | null = null;
@@ -2048,8 +2106,11 @@ export class AccountUI {
               inRoom: room.inRoom,
               friends: this.raidFriends,
               invited: [...(this.hooks.invitedFriends?.() ?? [])],
+              storyDoor: this.hooks.storyDoor,
+              spireOpensAt: opensAt("spire", this.level ?? undefined),
             };
           },
+          story: (stage) => this.hooks.toStory?.(stage),
           start: (id, options) => this.hooks.startRaid?.(id, options),
           startSpire: (options) => this.hooks.startSpire?.(options),
           friends: () => void this.showFriends(),
@@ -2140,6 +2201,7 @@ export class AccountUI {
     // A match, a raid or a purchase changed records, ranks and raids too.
     this.forgetCopies();
     void this.hooks.newItems?.reload();
+    void this.loadDoors();
     try {
       const economy = (await this.fetchCopy("/api/economy")) as Economy;
       if (version !== this.generation || ask !== this.economyAsk) return;
@@ -2360,6 +2422,7 @@ export class AccountUI {
       }
     };
     return {
+      account: accountId ?? "guest",
       data: () => ({
         economy: this.economy ?? null,
         progress: this.raidProgress,
@@ -2441,9 +2504,25 @@ export class AccountUI {
         this.hooks.notify(message, kind),
       founder: this.founderDeps(),
       coinPacks: this.coinDeps(),
-      saveAccount: (from: ShopSection) =>
-        void this.saveAccount(() => void this.showShop(from)),
+      getCoins: () => this.openCoins(),
+      saveAccount: () =>
+        void this.saveAccount(() => void this.showShop("today")),
     };
+  }
+  /** The coin packs, over wherever the player is. A guest who saves the
+   * account comes back to them, over the same tab of the Shop if it was up. */
+  private openCoins() {
+    const room = this.fittingRoom;
+    openCoinPanel({
+      coinPacks: this.coinDeps(),
+      saveAccount: () => {
+        const from = room?.isOpen ? { ...room.view } : undefined;
+        void this.saveAccount(async () => {
+          if (from) await this.showFittingRoom(from.mode, from.section);
+          this.openCoins();
+        });
+      },
+    });
   }
   /** Coin packs, bought as this player (iap/coin-purchase.ts). */
   private coinDeps(): CoinDeps {
@@ -2665,7 +2744,12 @@ export class AccountUI {
   private profileHost?: HTMLElement;
   private profileData: Pick<
     ProfileData,
-    "progress" | "progressProblem" | "raids" | "nameStatus" | "stamps"
+    | "progress"
+    | "progressProblem"
+    | "raids"
+    | "nameStatus"
+    | "stamps"
+    | "purchases"
   > = { progress: null, raids: null, nameStatus: null };
   /**
    * The player card and profile: a panel inside the Lobby (HUD → your
@@ -2781,14 +2865,16 @@ export class AccountUI {
         deleteAccount: async () => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.card"));
-          // The server asks again when the account owns the Founder pack
-          // and the form didn't say so: the form then shows the warning.
-          await this.deleteAccount(!!founderState().status?.owned).catch(
-            async (error: { status?: number }) => {
-              if (error.status === 409) await loadFounder(this.founderDeps());
-              throw error;
-            },
-          );
+          // The server asks again when the account bought something the form
+          // didn't name: the form then names it.
+          await this.deleteAccount(
+            this.profileData.purchases ?? NO_PURCHASES,
+          ).catch((error: unknown) => {
+            const purchases = untoldPurchases(error);
+            if (purchases)
+              this.profileData = { ...this.profileData, purchases };
+            throw error;
+          });
         },
         retry: () => this.loadProfile(accountId),
         ranks: () => void this.showLeaderboard(),
@@ -2805,7 +2891,7 @@ export class AccountUI {
           this.profileScreen = undefined;
           const back = this.afterSaveAccount;
           this.afterSaveAccount = undefined;
-          if (byPlayer && this.account?.id === accountId) back?.();
+          if (byPlayer && this.account?.id === accountId) void back?.();
         },
       });
       // Which players in your matches are friends (their names open cards).
@@ -2818,10 +2904,16 @@ export class AccountUI {
       void loadFriendsMet(accountId, (path) => this.api(path)).then(() =>
         this.profileScreen?.refresh(),
       );
-    // Whether the account owns a store purchase, for the delete warning.
-    void loadFounder(this.founderDeps()).then(() =>
-      this.profileScreen?.refresh(),
-    );
+    // What the account bought for real money, for the delete warning.
+    void this.api(ACCOUNT_PURCHASES_API)
+      .then((said) => {
+        const purchases = accountPurchasesSchema.parse(said);
+        if (this.account?.id !== accountId) return;
+        this.profileData = { ...this.profileData, purchases };
+        this.profileScreen?.refresh();
+      })
+      // Unknown: the server asks before it deletes (untoldPurchases).
+      .catch(() => {});
     void loadStamps((path) => this.fetchCopy(path)).then((stamps) => {
       if (this.account?.id !== accountId) return;
       this.profileData = { ...this.profileData, stamps };
@@ -3055,47 +3147,45 @@ export class AccountUI {
     });
   }
   /**
-   * A new guest pass, said plainly once, when it's made: everything plays,
-   * but it lives on this device only and can't be recovered once lost
+   * A new guest pass, said plainly once, on their first Lobby: everything
+   * plays, but it lives on this device only and can't be recovered once lost
    * (logging out, clearing the app's data, a new phone). Save my account
    * opens the player card, whose first block saves it with an email.
    */
   /**
    * A new guest's warning is due or showing: the Lobby tour waits for it
-   * (main.ts startTour), then starts once it is answered ("guest-warning-done").
+   * (settings/help.ts startTour), then starts once it is answered
+   * ("guest-warning-done").
    */
   guestWarningPending = false;
   private async warnNewGuest() {
-    if (!this.account?.guest) return;
+    const { id, guest } = this.account ?? {};
+    if (!id || !guest || this.guestWarningPending || !guestWarningOwed(id))
+      return;
     this.guestWarningPending = true;
     try {
-      await this.showGuestWarning();
+      // Over the Lobby with nothing in front of it, and a breath after what
+      // came before: the log-in's curtain, or the training match and the
+      // fighter chosen after it.
+      for (let clear = 0; clear < GUEST_WARNING_BREATH_MS; clear += 100) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        if (this.account?.id !== id || !this.account.guest) return;
+        if (curtainCovers() || !this.hooks.lobbyClear()) clear = -100;
+      }
+      const save = await askConfirm(guestWarning());
+      guestWarningAnswered();
+      if (save && this.account?.guest) await this.saveAccount();
     } finally {
       this.guestWarningPending = false;
       window.dispatchEvent(new Event("guest-warning-done"));
     }
   }
-  private async showGuestWarning() {
-    // Over the Lobby, once the log-in's loading curtain has come and gone
-    // (not under it, nor beside it while it fades). It starts a moment after
-    // the log-in, so wait for the Lobby itself; never more than 20 s.
-    const end = performance.now() + 20_000;
-    while (
-      performance.now() < end &&
-      (!document.body.classList.contains("hub-active") || curtainCovers())
-    )
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    if (!this.account?.guest) return;
-    const save = await askConfirm(guestWarning());
-    if (!save || !this.account?.guest) return;
-    await this.saveAccount();
-  }
   /** Where saving the account was asked from: back there once the player
    * closes the card, not when they go on to another screen. */
-  private afterSaveAccount?: () => void;
+  private afterSaveAccount?: () => void | Promise<void>;
   /** The player card, straight on the email box that saves a guest's account
    * (its form is the card's first block). */
-  private async saveAccount(back?: () => void) {
+  private async saveAccount(back?: () => void | Promise<void>) {
     const shown = this.showProfile();
     this.afterSaveAccount = back;
     // In the tap itself, or an iPhone keeps its keyboard down.

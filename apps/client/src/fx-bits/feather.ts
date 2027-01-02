@@ -189,7 +189,7 @@ export function flutter(
       half = 6.5 + 2.5 * own,
       off = { x: Math.cos(turn) * half, y: Math.sin(turn) * half * 0.6 };
     feather(
-      fx.stand(foot),
+      fx.stand(foot, { x: p.x, up: foot - p.y }),
       { x: p.x - off.x, y: p.y - off.y },
       { x: p.x + off.x, y: p.y + off.y },
       3.2,

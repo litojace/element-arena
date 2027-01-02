@@ -1,3 +1,4 @@
+import type { Vec } from "@arena/shared";
 import type { Fx } from "../../fx-engine";
 import type { G } from "../../fx-kits";
 import { INK } from "../../fx-bits/current";
@@ -11,20 +12,23 @@ const LEGS = 12,
   KNEE = 9,
   SHAFT = 38;
 /** How far up its ball sits when it stands to its full height. */
-export const ROD_TOP = KNEE + SHAFT + 5;
+const ROD_TOP = KNEE + SHAFT + 5;
 
-/** It at (x, y), `up` 0 (folded into its foot) to 1 (standing). */
-export function drawRod(
-  fx: Fx,
-  x: number,
-  y: number,
-  up: number,
-  alpha: number,
-) {
+/** Where its ball is: on top of a block, if that is where it was planted. */
+export function rodBall(fx: Fx, at: Vec) {
+  const foot = fx.resting(at, LEGS);
+  return { x: foot.x, y: foot.y - ROD_TOP };
+}
+
+/** It at `at`, `up` 0 (folded into its foot) to 1 (standing). */
+export function drawRod(fx: Fx, at: Vec, up: number, alpha: number) {
   if (alpha <= 0.02) return;
-  const g = fx.stand(y),
+  const foot = fx.resting(at, LEGS),
+    { x, y } = foot,
+    g = fx.restLayer(foot),
     top = y - KNEE - SHAFT * up;
-  footShade(fx, x, y, 30, alpha);
+  fx.hidesShots({ x, y: foot.ground, half: 4, high: y - top });
+  footShade(fx, x, y, 30, alpha, fx.shadeLayer(foot));
   legs(g, x, y, alpha);
   g.lineStyle(8, INK, alpha).lineBetween(x, y - KNEE + 2, x, top);
   g.lineStyle(4.6, COPPER.body, alpha).lineBetween(x, y - KNEE + 1, x, top);

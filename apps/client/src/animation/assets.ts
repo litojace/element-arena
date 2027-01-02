@@ -32,6 +32,7 @@ import {
   type SkinLook,
 } from "../creature-design";
 import { SKIN_ART, isMythicArt } from "../skins/skin-art";
+import { hasRaisedSleeve } from "../skins/tailored/raised-wing-sleeves";
 import { tailoredFor } from "../skins/tailored/preview";
 import { profilePivot } from "../creature-profile";
 import { measuredBox, widestBox } from "./rig-bounds";
@@ -56,6 +57,7 @@ import {
 } from "./mirrored-art";
 import { dressesShoulders } from "../skins/tailored/preview";
 import { drawsNothing, emptyArt } from "./empty-art";
+import { isOnlyRaised } from "../champion-redesign/over-clothes";
 export type Part = CreaturePart;
 export const parts = creatureParts;
 /**
@@ -284,11 +286,15 @@ export const holdsUp = new Set<string>();
 export const earsOverHat = new Set<string>();
 /** The layers, by texture key, that are a flap over a tail's root and nothing else. */
 export const hungOverTail = new Set<string>();
+/** The layers, by texture key, that are the torso's own strap or stone again,
+ *  over a raised arm: with both arms down they show nothing new. */
+export const onlyRaised = new Set<string>();
 /** What the rig must know of a layer, read from its drawing. */
 function noteLayer(key: string, svg: string) {
   if (WORN.test(svg)) wornLayers.add(key);
   if (isHung(svg)) hungOverTail.add(key);
   if (isHeldUp(svg)) holdsUp.add(key);
+  if (isOnlyRaised(svg)) onlyRaised.add(key);
   if (isNearEar(svg)) earsOverHat.add(key);
 }
 /** Room (art units) round the everyday eyes for a story face's: its brow goes
@@ -765,9 +771,15 @@ export const raisedArmFits = (
   dir: Facing,
   arm: "armL" | "armR",
   svg: string,
-) =>
-  !WORN.test(svg) ||
-  (!isHeldUp(svg) && (svg.includes(TAILORED) || !!armSeat(id, dir, arm)));
+) => {
+  if (!WORN.test(svg)) return true;
+  if (isHeldUp(svg)) return false;
+  const asResting = redesignOf(id)?.raisedAsResting;
+  if (asResting === "worn") return true;
+  return svg.includes(TAILORED)
+    ? !asResting || hasRaisedSleeve(svg)
+    : !!armSeat(id, dir, arm);
+};
 /** The arms that rise in a view: in profile only the near one. */
 export const risingArms = (id: CharacterId, dir: Facing) =>
   raisedArmsOf(id, dir).filter(
@@ -778,8 +790,8 @@ export const risingArms = (id: CharacterId, dir: Facing) =>
  * skin puts on an arm goes up with it (skins/arm-seat.ts); a champion that
  * doesn't say where keeps the resting drawing that piece was fitted to. From the front and
  * the back the left arm is the right one mirrored, so they share a texture; in
- * profile only the near arm is raised, and in a tailored costume the right
- * view's is the left one's mirrored.
+ * profile only the near arm is raised, and the right view's is the left one's
+ * mirrored where it is drawn so (`borrows` asks the same of a costume).
  */
 function raisedArmAssets(
   id: CharacterId,
@@ -797,7 +809,11 @@ function raisedArmAssets(
     const render = handsFree(
       creatureSvgRenderer(id, dir, "normal", look, false, "raised", small),
     );
-    const free = arms.flatMap((arm) => {
+    // (A paw that holds a thing up at rest stays low: noteLayer has seen it.)
+    const rising = arms.filter(
+      (arm) => !holdsUp.has(rigKey(id, dir, arm, suffix)),
+    );
+    const free = rising.flatMap((arm) => {
       const drawn = asset(id, dir, arm, "normal", look, render);
       const worn = WORN.test(lastSvg) || holdsPiece(lastSvg);
       return raisedArmFits(id, dir, arm, lastSvg)
@@ -807,7 +823,7 @@ function raisedArmAssets(
     // Neither carries anything of its own: one drawing serves both.
     const shared =
       free.some(({ arm }) => arm === "armR") && !free.some((a) => a.worn);
-    return free.flatMap(({ arm, drawn, whole }) => {
+    return free.flatMap(({ arm, drawn, worn, whole }) => {
       const own = raisedKey(id, dir, arm, suffix);
       if (shared && arm === "armL") {
         const { box: b } = partLayout(id, "armR", dir, look);
@@ -831,7 +847,7 @@ function raisedArmAssets(
         });
         return [];
       }
-      if (dir === "left" && tailored)
+      if (dir === "left" && (tailored || !worn))
         fromLeft = { whole, originY: drawn.originY };
       const origin = [drawn.originX, drawn.originY] as const;
       artWidths.set(own, drawn.width);
@@ -922,6 +938,8 @@ function huggedAssets(
     return [...made, ...lumeAssets(thing, drawn.thing)];
   });
 }
+/** The head top in art units, where skin effects take the head's place. */
+export const HEAD_TOP_ART = 55;
 /** A point of the creature art (200×190 canvas) in rig pixels from its root. */
 export function rigPoint(part: Part, x: number, y: number) {
   const [px, py] = proportioned(part, x, y);

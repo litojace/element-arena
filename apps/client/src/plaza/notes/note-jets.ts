@@ -23,7 +23,7 @@ import { GFX } from "../../hub-art/gfx";
 import { waterOf } from "../plaza-fountain-art";
 import { BOWLS, hash, mist } from "../plaza-fountain-water";
 import { noteGlow, type NoteLook } from "./notes-art";
-import { shadeOf } from "./note-mark";
+import { shadeOf } from "./note-tones";
 import { jetPlace, type Basin } from "./note-places";
 
 type G = CanvasRenderingContext2D;

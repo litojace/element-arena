@@ -1,3 +1,4 @@
+import { edgeOn, leanOf } from "../../props/edge-on";
 import {
   dot,
   group,
@@ -15,14 +16,11 @@ import { braid, GOLD } from "../kit/gold";
 import { INK, SLATE, VISOR, WHITE } from "./cloth";
 
 /** The ship itself for a badge: a balloon in gold, and the car under it. */
+const BALLOON = "M-10 -2Q-7 -9 0 -9Q8 -9 11 -2Q7 4.6 0 4.6Q-7 4.6 -10 -2Z";
 const badge =
   path("M-3 6H3L2.4 10H-2.4Z", GOLD.mid, ' stroke-width="1.6"') +
   line("M-4 3L-2 6.4M4 3L2 6.4", INK, 1.6) +
-  path(
-    "M-10 -2Q-7 -9 0 -9Q8 -9 11 -2Q7 4.6 0 4.6Q-7 4.6 -10 -2Z",
-    GOLD.mid,
-    ' stroke-width="1.8"',
-  ) +
+  path(BALLOON, GOLD.mid, ' stroke-width="1.8"') +
   line("M-3.4 -7.6Q-6 -2 -3.4 3.4M3.8 -7.6Q6.4 -2 3.8 3.4", GOLD.deep, 1.2) +
   line("M-7 -4Q-4 -7 0 -7", GOLD.lit, 1.5);
 /** A captain's peaked cap: a dark band, and a white crown wider than it. */
@@ -49,7 +47,7 @@ export const captainsCap = (k: Kit, dir: RedesignView) => {
     edge.map(([x, y]): Pt => [x, y - 2.6]),
     false,
   );
-  const [px, py] = edge[side ? 1 : (edge.length - 1) / 2];
+  const [px, py] = edge[side ? 0 : (edge.length - 1) / 2];
   return `<g data-hat="worn">${
     k.form(
       crown,
@@ -72,11 +70,17 @@ export const captainsCap = (k: Kit, dir: RedesignView) => {
           dot(0, 0, 3.6, 3.6, INK) + dot(0, 0, 2.4, 2.4, GOLD.mid),
           `translate(${px} ${py - 6})`,
         )
-      : group(
-          badge,
-          side
-            ? `translate(${px + 3} ${py - 12}) scale(.8 1.06)`
-            : `translate(${px} ${py - 14}) scale(1.14)`,
-        ))
+      : side
+        ? edgeOn(
+            { at: [px, py - 13], turn: leanOf(l, edge[0]) },
+            {
+              shape: BALLOON,
+              wall: GOLD.deep,
+              face: badge,
+              deep: 2.2,
+              wide: 0.5,
+            },
+          )
+        : group(badge, `translate(${px} ${py - 14}) scale(1.14)`))
   }</g>`;
 };

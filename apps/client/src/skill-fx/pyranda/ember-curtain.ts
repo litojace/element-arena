@@ -104,6 +104,11 @@ function curtain(
       long = down * left,
       swing = 4 * Math.sin(now / 310 + i * 1.3) + 2 * Math.sin(now / 170 + i),
       ahead = p.x < q.x || (p.x === q.x && p.y < q.y);
+    fx.hidesShots({
+      ...mid,
+      half: Math.abs(p.x - q.x) / 2 + Math.abs(drop.x * long) + 3,
+      high: up,
+    });
     norenStrip(
       g,
       {

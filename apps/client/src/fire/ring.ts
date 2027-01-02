@@ -112,7 +112,7 @@ const LICKS = { count: 3, turn: 7600, taller: 0.8 };
 
 export function fireRing(fx: Fx, o: Ring) {
   const { high = 1, room, people = fx.fighters() } = o,
-    depthAt = o.depth ?? ((y: number) => fx.standDepth(y)),
+    { depth: depthAt } = o,
     who = [...people],
     alpha = (o.alpha ?? 1) * smoothstep(0, LOWEST / 1.4, high),
     flames: Flame[] = [];
@@ -120,20 +120,27 @@ export function fireRing(fx: Fx, o: Ring) {
     const side = Math.abs(Math.cos(a)),
       inside = Math.min(INSIDE.front + INSIDE.sides * side * wide, INSIDE.most),
       out = Math.max(0, o.r - inside),
-      x = o.x + Math.cos(a) * out,
+      foot = { x: o.x + Math.cos(a) * out, y: o.y + Math.sin(a) * out },
+      // Where it crosses a block it burns on top of it, not on its side.
+      lies = depthAt
+        ? { ...foot, ground: foot.y, up: 0 }
+        : fx.resting(foot, wide / 2),
+      { x } = lies,
       // The low fire lies before the flames it feeds.
-      y = o.y + Math.sin(a) * out + (low ? 2 : 0),
+      y = lies.y + (low ? 2 : 0),
       runsAlong = low && side < 0.75,
       turn = runsAlong ? ALONG * slopeAt(a) : leanAt(a),
       // Turned, one of its ends stands higher than its middle.
       lifted = (wide / 2) * Math.abs(Math.sin(turn)),
       under = o.ceiling === undefined ? tall : y - lifted - o.ceiling,
-      asked = room ? room(x, y) : 1,
+      asked = room ? room(foot.x, foot.y) : 1,
       // One with little room sinks and fades; one under a ceiling stays under.
       stands = Math.min(tall * (0.35 + 0.65 * asked), under),
       left = Math.min(asked, under / tall);
     if (left <= 0 || stands < 2) return;
-    const depth = depthAt(y),
+    const depth = depthAt
+        ? depthAt(y)
+        : fx.restDepth({ ...lies, ground: foot.y + (low ? 2 : 0) }),
       box = {
         left: x - wide / 2,
         right: x + wide / 2,

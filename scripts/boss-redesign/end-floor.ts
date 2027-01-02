@@ -7,14 +7,11 @@ export const END_FLOOR = {
   under: 30,
   /** The same for one flat on its belly, its front legs stretched before it. */
   underBelly: 66,
-  /** How far over the floor one in the air ends. */
-  hover: 34,
 };
-/** What holds a boss up: its feet, one point under a wide body, or the air. */
-export type Footing = "feet" | "point" | "air";
+/** What holds a boss up: its feet, or one point under a wide body. */
+export type Footing = "feet" | "point";
 /** Every other look stands on its feet. */
 const FOOTINGS: Readonly<Record<string, Footing>> = {
-  "storm-twins-a": "air",
   // On their crooks.
   "storm-twins-umbrella": "point",
 };

@@ -39,7 +39,6 @@ import { drawFountainNotes } from "./fountain-picture";
 import { JET_S, SPLASH_S } from "./note-jets";
 import { jetsTop } from "./note-riders";
 import {
-  NOTE_FOOT,
   notesLift,
   notesZoom,
   rimFront,
@@ -57,6 +56,8 @@ import { hearers } from "./hearers";
 import { notesBar } from "./notes-bar";
 import { othersHeard } from "./others-heard";
 import { rimNames } from "./rim-names";
+import { restLeft, stillCounted } from "./press-pace";
+import { nightLights } from "./night-shine";
 import { songRest } from "./song-rest";
 
 type At = { x: number; y: number };
@@ -80,6 +81,8 @@ export interface FountainNotesOptions {
   plates: () => readonly CoverRect[];
   onScreen: () => boolean;
   low: () => boolean;
+  /** How dark it is (0..1). */
+  night: () => number;
   reduced: boolean;
   toast: (message: string) => void;
 }
@@ -142,6 +145,10 @@ export function createFountainNotes(o: FountainNotesOptions) {
    * falls back in its own time, even once a bigger answer has begun. */
   let jets: { note: KeeperNoteId; at: number; height: number }[] = [];
   let lastPress = -1;
+  /** When your latest notes sounded, oldest first (press-pace.ts). */
+  let presses: number[] = [];
+  /** The notes somebody else played last: the keys show whose they are. */
+  const others = new Set<KeeperNoteId>();
   let airClear = false;
   /** Where the open keys start, down the screen (px; read as they open). */
   let keysTop: number | undefined;
@@ -151,8 +158,14 @@ export function createFountainNotes(o: FountainNotesOptions) {
   /** The fountain's ringing notes in the frame being drawn, once they are:
    * those in plain sight. */
   let inSight: readonly NoteMark[] = [];
+  /** All of them, whoever stands before them. */
+  let drawn: readonly NoteMark[] = [];
   let steppedAt = clock();
-  const look = () => ({ low: o.low(), reduced: o.reduced });
+  const look = () => ({
+    low: o.low(),
+    reduced: o.reduced,
+    night: o.night(),
+  });
   const loudness = () => {
     const me = o.me();
     return heardAt(
@@ -180,6 +193,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
     if (who === "party" && !o.inParty()) o.toast(t("storynotes.hearers.solo"));
   }
   let saidAlone = false;
+  const lightKeys = () => bar.ringing(new Set(ringing.keys()), others);
   /** Marks the page while the keys are up: what stands there makes room
    * (themes/poster/keeper-notes.css; the toast, plaza.css). */
   function playing(on: boolean) {
@@ -190,7 +204,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
     // Asked again: a note won since the Plaza opened is there.
     askMine();
     bar.show(mine);
-    bar.ringing(new Set(ringing.keys()));
+    lightKeys();
     playing(true);
     keysTop = bar.top();
     if (!saidAlone) sayAlone(hearers());
@@ -234,6 +248,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
       who = hearers();
     if (now - lastPress < NOTE_PACE[who].gapMs / 1000) return;
     lastPress = now;
+    presses = [...stillCounted(presses, now), now];
     // Yours sounds as you press it; the server's word lights the fountain.
     playNote(o.audio, id, 1);
     bar.strike(id);
@@ -263,6 +278,8 @@ export function createFountainNotes(o: FountainNotesOptions) {
           !!heard.party,
         );
     }
+    if (yours || o.blocked(heard.by)) others.delete(heard.note);
+    else others.add(heard.note);
     if (heard.party && waiting) waiting.from = now + TUNE_ENDS;
     // The scale's marks stay lit for the show; nothing new rings till then.
     if (waiting || show?.whole) return;
@@ -278,7 +295,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
           : ringAgain(was, now, until),
       );
     }
-    bar.ringing(new Set(ringing.keys()));
+    lightKeys();
     if (!heard.answer) return;
     // Your own notes, and your part in a tune, you always hear.
     aloud &&= othersHeard() || heard.answer.crew.includes(o.me().id ?? -1);
@@ -347,7 +364,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
     const { y } = o.me();
     return {
       you: { head: y - YOU.head, feet: y + YOU.feet },
-      rim: bar.open ? rimFront(FOUNT) + NOTE_FOOT : undefined,
+      rim: bar.open ? rimFront(FOUNT) : undefined,
       jets: answers ? jetsTop(FOUNT, jetHeight()) : undefined,
     };
   }
@@ -402,10 +419,11 @@ export function createFountainNotes(o: FountainNotesOptions) {
         now,
         bar.open || (!!show?.whole && show.aloud && loudness() >= 0.3),
       );
+      if (bar.open) bar.resting(restLeft(presses, now, hearers()) > 0);
       for (const [id, n] of ringing)
         if (n.until <= now) {
           ringing.delete(id);
-          bar.ringing(new Set(ringing.keys()));
+          lightKeys();
         }
       // They go with the last note, over its own fade: no empty marks left
       // standing for a moment after a show.
@@ -452,17 +470,19 @@ export function createFountainNotes(o: FountainNotesOptions) {
     /** How far (0..1) ringing notes lift the night round the fountain, so
      * their colours read after dark; it comes and goes as the marks do. */
     light: () => 0.85 * marks,
+    /** The ringing notes' own lights in the night's map (night-shine.ts). */
+    nightLights: () => nightLights(drawn),
     /** On the ground, under everyone. */
     drawGround(g: CanvasRenderingContext2D) {
       const now = clock();
-      inSight = [];
+      inSight = drawn = [];
       for (const s of sounded)
         drawNoteRing(g, s.note, s.x, s.y, now - s.at, look());
     },
     /** With the fountain, in its place among the bodies. */
     drawFountain(g: CanvasRenderingContext2D) {
       const now = clock();
-      inSight = drawFountainNotes(
+      inSight = drawn = drawFountainNotes(
         g,
         FOUNT,
         {

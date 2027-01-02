@@ -2,6 +2,7 @@ import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { clothFill } from "../../fabric";
 import { fading } from "../../folds";
+import { edgeOn, type EdgePlace } from "../../props/edge-on";
 import type { Kit } from "../../types";
 import { INK, JADE, PINE } from "./cloth";
 
@@ -16,7 +17,7 @@ interface Cap {
   /** The wall's upper edge, folded over. */
   lip: string;
   foot: readonly Pt[];
-  jade?: Pt;
+  jade?: EdgePlace;
 }
 const CAP: Record<RedesignView, Cap> = {
   down: {
@@ -31,7 +32,7 @@ const CAP: Record<RedesignView, Cap> = {
       [120, 67],
       [139, 75.6],
     ],
-    jade: [100, 60.6],
+    jade: { at: [100, 60.6], turn: 0 },
   },
   left: {
     crown: "M72 62L80 27Q104 21 126 30L133 70Q104 54 72 62Z",
@@ -45,7 +46,7 @@ const CAP: Record<RedesignView, Cap> = {
       [124, 73],
       [142, 83],
     ],
-    jade: [73.6, 61],
+    jade: { at: [66.6, 60.6], turn: 16 },
   },
   up: {
     crown: "M70 66L74 27Q100 21 126 27L130 66Q100 80 70 66Z",
@@ -60,6 +61,23 @@ const CAP: Record<RedesignView, Cap> = {
       [140, 72.6],
     ],
   },
+};
+/** The piece of jade; from the side its edge is toward us. */
+const stone = (k: Kit, dir: RedesignView, place: EdgePlace) => {
+  const [x, y] = dir === "left" ? [0, 0] : place.at;
+  const face = k.form(
+    `M${x - 5.4} ${y - 5}H${x + 5.4}V${y + 5}H${x - 5.4}Z`,
+    JADE,
+    line(`M${x - 3} ${y - 2.6}h4`, "#ffffff", 1.5, 0.9),
+  );
+  return dir === "left"
+    ? edgeOn(place, {
+        shape: "M-5.4 -5L5.4 -5L5.4 5L-5.4 5Z",
+        wall: "#3f8f6c",
+        face,
+        deep: 3,
+      })
+    : face;
 };
 export const scholarCap = (dir: RedesignView) => (k: Kit) => {
   const { crown, corners, wall, lip, foot, jade } = CAP[dir],
@@ -85,12 +103,6 @@ export const scholarCap = (dir: RedesignView) => (k: Kit) => {
     line(d, INK, 7.4) +
     line(d, PINE.deep, 4.6) +
     line(d, PINE.light, 1, 0.8) +
-    (jade
-      ? k.form(
-          `M${jade[0] - 5.4} ${jade[1] - 5}H${jade[0] + 5.4}V${jade[1] + 5}H${jade[0] - 5.4}Z`,
-          JADE,
-          line(`M${jade[0] - 3} ${jade[1] - 2.6}h4`, "#ffffff", 1.5, 0.9),
-        )
-      : "")
+    (jade ? stone(k, dir, jade) : "")
   );
 };

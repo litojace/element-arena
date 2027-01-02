@@ -38,6 +38,7 @@ import type { RoomInvites } from "../room-invites";
 import { backToYourFighter } from "../room/your-fighter";
 import type { TouchControls } from "../touch-controls";
 import { refreshMail } from "../app/mail-wiring";
+import { dropKeptReady } from "../battle/kept-ready";
 
 /*
  * The connection itself and what the server says to every open game: the
@@ -164,6 +165,7 @@ export function registerSessionEvents(
     lobbySelection.reset();
     setConnected(false);
     setInputSessionReady(false);
+    dropKeptReady();
     setLocal(undefined);
     stopControls();
     if (!myId && !watching && !state) {

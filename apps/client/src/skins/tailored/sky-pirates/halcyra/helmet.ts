@@ -5,6 +5,10 @@ import {
   line,
   path,
 } from "../../../../champion-redesign/kit";
+import {
+  goggle,
+  type Cup,
+} from "../../../../champion-redesign/plush/voltkit-goggles";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { clothFill } from "../../fabric";
 import { stitches } from "../../folds";
@@ -52,6 +56,18 @@ const lens = (k: Kit, name: string) =>
     ),
   ) +
   flat("M-3.6 1.4L.6 -4H2.8L-1.8 3Z", "#ffffff", 0.85);
+/** From the side: two brass cups that stand off the helmet's front. */
+const CUPS = {
+  far: { at: [64, 55.4], size: [5.4, 9], out: [-5, -2.2], lean: 24 },
+  near: { at: [76, 54.6], size: [7.4, 9.9], out: [-5.6, -2.4], lean: 21 },
+} satisfies Record<string, Cup>;
+const aside = (k: Kit) => {
+  const colors = { dark: INK, glow: LENS.mid, accent: LENS.deep };
+  return (
+    goggle(k, colors, "far", CUPS.far, GOLD.mid) +
+    goggle(k, colors, "near", CUPS.near, GOLD.mid)
+  );
+};
 /** The flap over an ear, buttoned up at its end. */
 const flap = (k: Kit) =>
   k.form(
@@ -80,8 +96,7 @@ export const flyersHelmet = (k: Kit, dir: RedesignView) => {
         dot(0, 0, 3.8, 3.8, INK) + dot(0, 0, 2.5, 2.5, GOLD.mid),
         "translate(100 60)",
       ),
-    left: () =>
-      group(lens(k, "near"), "translate(73 54) rotate(-6) scale(.8 1)"),
+    left: () => aside(k),
     down: () =>
       line("M94 55H106", INK, 6.4) +
       line("M94 55H106", GOLD.mid, 3.2) +

@@ -126,7 +126,7 @@ function blobs(
     if (k < 1) {
       const high = 62 * 4 * k * (1 - k),
         fall = (k - 0.5) * 2,
-        g = fx.stand(p.y);
+        g = fx.stand(p.y, { x: p.x, up: high });
       footShade(fx, p.x, p.y, size * 1.6, 0.7);
       const drop = (grow: number, tone: number, dx = 0, dy = 0) =>
         g

@@ -146,12 +146,12 @@ def sow(camera, ground, short=(), seed=31, count=420_000, placed=None, near=4.2,
     grass("grass", xy, z[keep], tall[keep], to_linear(paint[keep]), seed + 1)
 
 
-def pebbles(p, spots, seed=35, colour="#c4ab84", light="#ddc9a0"):
+def pebbles(p, spots, seed=35, colour="#c4ab84", light="#ddc9a0", size=1.0):
     """Grit at `spots` (across, away): most of it small, a few stones."""
     r = np.random.default_rng(seed)
     s = kit.Shape("pebbles").use(kit.painted("pebbles", colour, second=light, worn=0.2, vary=0))
     for unit, away in spots:
         x, y, z = p.at(float(unit), float(away))
-        q = float(r.uniform(0.007, 0.018) * (1.9 if r.random() < 0.07 else 1))
+        q = float(size * r.uniform(0.007, 0.018) * (1.9 if r.random() < 0.07 else 1))
         s.ball((x, y, z + q * 0.25), q, (1.3, 1, 0.7), 1, 0.4)
     kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)

@@ -1,7 +1,8 @@
 /**
  * The premiere's last picture: the seven lights gone dull, the story's name
- * and its two buttons. Gold starts chapter 1; the other goes back to the
- * Lobby and takes nothing away, so it isn't red.
+ * and its buttons. Told for the first time, gold starts chapter 1; the other
+ * goes back to the Lobby and takes nothing away, so it isn't red. Watched
+ * again from the story's map, there is only the way back to it.
  */
 import { t } from "../../i18n";
 import { esc } from "../../ui/components";
@@ -13,7 +14,9 @@ import {
 import { pictureUrl } from "../comic/scenery/pictures";
 import { chapterTitle } from "../world/region-words";
 
-export type PremiereChoice = "start" | "lobby";
+export type PremiereChoice = "start" | "back";
+/** Told for the first time, on the Lobby, or watched again from the map. */
+export type PremiereTelling = "first" | "again";
 
 /** The pictures the title shows, to have ready before it does. */
 export const TITLE_PICTURES = [
@@ -39,5 +42,17 @@ function lights() {
 const button = (choice: PremiereChoice, className: string, label: string) =>
   `<button type="button" class="ui-btn ${className}" data-premiere="${choice}"><span>${esc(label)}</span></button>`;
 
-export const titleMarkup = () =>
-  `<img class="sp-sky" src="${pictureUrl("hum-sky")}" alt=""><div class="sp-words"><span class="sp-lights" aria-hidden="true">${lights()}</span><span class="sp-kicker">${esc(t("storyintro.kicker"))}</span><h2 id="sp-title">${esc(t("storymap.title"))}</h2><p>${esc(t("storyintro.first", { title: chapterTitle(1) }))}</p><div class="sp-acts">${button("lobby", "sp-later", t("storyintro.lobby"))}${button("start", "is-primary", t("storyintro.start"))}</div></div>`;
+/** What is said under the name, and what to press. */
+const ENDINGS: Record<PremiereTelling, () => string> = {
+  first: () =>
+    `<p>${esc(t("storyintro.first", { title: chapterTitle(1) }))}</p><div class="sp-acts">${button("back", "sp-later", t("storyintro.lobby"))}${button("start", "is-primary", t("storyintro.start"))}</div>`,
+  again: () =>
+    `<div class="sp-acts">${button("back", "is-primary", t("storymap.toMap"))}</div>`,
+};
+const KICKERS = {
+  first: "storyintro.kicker",
+  again: "storymap.kicker",
+} as const;
+
+export const titleMarkup = (telling: PremiereTelling) =>
+  `<img class="sp-sky" src="${pictureUrl("hum-sky")}" alt=""><div class="sp-words"><span class="sp-lights" aria-hidden="true">${lights()}</span><span class="sp-kicker">${esc(t(KICKERS[telling]))}</span><h2 id="sp-title">${esc(t("storymap.title"))}</h2>${ENDINGS[telling]()}</div>`;

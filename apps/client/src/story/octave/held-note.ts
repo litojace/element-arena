@@ -16,7 +16,7 @@ const FLAT = 0.65;
 /** Under a held note, so its colour reads on any floor. */
 const BED = 0x1c1712;
 /** The note: its size, and its head's middle from the spot's. */
-const MARK = { size: 0.92, x: -4, y: 11 };
+const MARK = { size: 1.05, x: -3, y: 10 };
 
 /** The pictures standing in a scene, made as each is first held. */
 const standing = new WeakMap<

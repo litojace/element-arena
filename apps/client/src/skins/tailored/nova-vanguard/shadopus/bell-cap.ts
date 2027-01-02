@@ -1,3 +1,4 @@
+import { clothFront, edgeOn, roundShape } from "../../props/edge-on";
 import {
   dot,
   group,
@@ -28,7 +29,7 @@ const CAP: CloseCap = {
       false,
     );
     const rivets = (
-      dir === "left" ? [-0.8, -0.3, 0.2, 0.7] : [-0.76, -0.38, 0.38, 0.76]
+      dir === "left" ? [-0.3, 0.2, 0.7] : [-0.76, -0.38, 0.38, 0.76]
     )
       .map((u) =>
         sewn(
@@ -46,15 +47,22 @@ const CAP: CloseCap = {
       lightSeam(rim, SONAR, CHANNEL, 1.9) +
       (dir === "up"
         ? ""
-        : sewn(
-            dot(0, 0, 9.4, 9.4, INK) +
-              dot(0, 0, 8, 8, BRASS.base) +
-              corpsStar(6.2, SONAR, CHANNEL),
-            round.spot(dir === "left" ? -0.6 : 0, 51),
-          ))
+        : dir === "left"
+          ? edgeOn(clothFront(round, 51), {
+              shape: roundShape(8.7),
+              wall: BRASS.deep,
+              face: badge,
+              deep: 2.4,
+              wide: 0.48,
+            })
+          : sewn(badge, round.spot(0, 51)))
     );
   },
 };
+const badge =
+  dot(0, 0, 9.4, 9.4, INK) +
+  dot(0, 0, 8, 8, BRASS.base) +
+  corpsStar(6.2, SONAR, CHANNEL);
 /** The lamp in its little cage, on the crown. */
 const beacon =
   path("M-8 0Q0 3 8 0L6 -6H-6Z", BRASS.base, ' stroke-width="1.9"') +

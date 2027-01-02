@@ -3,7 +3,11 @@ import { proportion } from "../../art/creature-scale";
 import { underMouth } from "../../art/mouths";
 import type { Facing } from "../../animation/controller";
 import { definitions, mirrored } from "../../champion-redesign/kit";
-import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
+import {
+  redesignOf,
+  type ArmPose,
+  type RedesignView,
+} from "../../champion-redesign/registry";
 import type { CreaturePart } from "../../creature-design";
 import { REAR_ARMS_MIRRORED } from "../../creature-profile";
 import { layOverTail } from "./over-tail";
@@ -46,6 +50,7 @@ function drawWorn(costume: TailoredCostume, wearing: Wearing): WornLayers {
     facing: facingOf(costume, dir),
     armsDir: armsDrawnAs(id, view),
     arms,
+    raisedLonger: redesignOf(id)?.raisedLonger,
     stage,
     small,
   });
@@ -63,6 +68,7 @@ function drawWorn(costume: TailoredCostume, wearing: Wearing): WornLayers {
       const k: Kit = {
           ...definitions(`${outfit}-${view}-${part}-${place}`),
           wearer: { id, arms },
+          view,
         },
         art = piece(k);
       return art && k.take() + art;

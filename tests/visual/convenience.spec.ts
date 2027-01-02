@@ -6,6 +6,7 @@ import {
   pushUntilBattle,
   snap,
   startPractice,
+  resultsTakePresses,
 } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { KAI, KAI_FRIEND, kaiHistory, myHistory } from "./history-fixture";
@@ -109,6 +110,7 @@ for (const size of SIZES)
       await snap(page, info, `results-coach-${size.name}`);
       // Change fighter, in Details: a pick is the rematch, with that fighter.
       await page.locator("#result-details").click();
+      await resultsTakePresses(page);
       await page.locator("#change-fighter").click();
       const tiles = page.locator("#dialog .fp-tile");
       await expect(tiles).toHaveCount(Object.keys(CHARACTERS).length);
@@ -156,6 +158,7 @@ test("the losing-streak note's Practice leaves the bot room for Solo test", asyn
     await expect(page.locator(".rx-note")).toContainText("6 losses");
     await expect(page.locator("#coach-easier")).toHaveCount(0);
     await page.evaluate(() => ((window as any).__sent = []));
+    await resultsTakePresses(page);
     await page.locator("#coach-practice").click();
     await expect.poll(() => sent(page, "leave")).toHaveLength(1);
     await expect.poll(() => sent(page, "practice")).toHaveLength(1);

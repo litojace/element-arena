@@ -103,6 +103,9 @@ for (const size of SIZES)
       const notes = page.locator("#raid-hud .story-note");
       await expect(notes).toHaveCount(8);
       await expect(notes.last()).toHaveText("?");
+      const rowAtFirst = await page
+        .locator("#raid-hud .story-notes")
+        .boundingBox();
       let row = await buttons(page, size.phone);
       // The skills rest: their buttons are gone, the eighth is a "?".
       expect(row).toHaveLength(4);
@@ -131,6 +134,10 @@ for (const size of SIZES)
       await page.waitForTimeout(500);
       await snap(page, info, `tussle-note-${size.name}`);
       await expect(notes.last()).toHaveText(DO[size.lang]!);
+      // Its name had its room from the start: the row hasn't moved.
+      expect(
+        await page.locator("#raid-hud .story-notes").boundingBox(),
+      ).toEqual(rowAtFirst);
       expect(await made(page)).toEqual(before);
       await page.evaluate(() => (window as any).__stopPlay());
       await expectMarksWhole(page, `First Tussle ${size.name}`);

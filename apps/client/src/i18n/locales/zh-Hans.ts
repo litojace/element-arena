@@ -29,6 +29,7 @@ import party from "../areas/party/zh-Hans";
 import storymap from "../areas/storymap/zh-Hans";
 import storyintro from "../areas/storyintro/zh-Hans";
 import storynotes from "../areas/storynotes/zh-Hans";
+import training from "../areas/training/zh-Hans";
 import weekly from "../areas/weekly/zh-Hans";
 import storyquips from "../areas/storyquips/zh-Hans";
 import storystickers from "../areas/storystickers/zh-Hans";
@@ -59,6 +60,7 @@ const lines: Messages = {
   ...storymap,
   ...storyintro,
   ...storynotes,
+  ...training,
   ...weekly,
   ...storyquips,
   ...storystickers,

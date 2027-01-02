@@ -33,6 +33,7 @@ import {
 } from "../../apps/client/src/skins/tailored/preview";
 import type { sleeved } from "../../apps/client/src/skins/tailored/sleeve";
 import type { TailoredLayer } from "../../apps/client/src/skins/tailored/types";
+import { RAISED as LUCKY_PAW } from "../../apps/client/src/skins/tailored/wa-no-kokoro/auralynx/lucky-paw";
 import { WAITING } from "../../apps/client/src/skins/tailored/waiting";
 import { armsDrawnAs } from "../../apps/client/src/skins/tailored/wear";
 
@@ -274,4 +275,20 @@ it("holds nothing further out than the champion's own arm reaches", () => {
   // Every arm that is over, so that a new set can mend its own.
   expect(over).toEqual([]);
   expect(measured).toBeGreaterThan(250);
+});
+
+// Its arm is its own drawing, no sleeve's, and went out half as long again as
+// the other one (owner, 1 Jan 2027: "tay cầm tiền hơi dài").
+it.each([
+  ["front", "down"],
+  ["side", "left"],
+] as const)("raises the lucky cat's paw on its own arm, %s", (view, dir) => {
+  const { spine, paw } = LUCKY_PAW[view],
+    spots = alongSpine(spine, 200),
+    away = spots.map(({ x, y }) => Math.hypot(x - paw[0], y - paw[1])),
+    at = away.indexOf(Math.min(...away)) / (spots.length - 1);
+  expect(Math.min(...away)).toBeLessThan(1.5);
+  expect(armLength(spine, at) / ownArmLength("auralynx", dir)!).toBeLessThan(
+    MOST_REACH,
+  );
 });

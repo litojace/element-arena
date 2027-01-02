@@ -7,7 +7,7 @@ So nobody speaks in the story. Each page sounds like its place, more of what it 
 **Approved by the owner, by ear, on 27 Dec 2026** ("Duyệt âm thanh truyện"), as they stand in 2.0 (#1946).
 Later chapters follow the same levels and style without a new approval.
 
-**Fewer sounds since 31 Dec 2026** (owner: "hiện tại âm thanh tùm lum quá rối"): a panel plays one sound, the one it is about, or none; a page turns without a sound, and a bubble pops only where it covers nothing; a place has no birds, gulls, frogs or drips of its own any more. No comic has music. What stays and why: [docs/story-audio](../story-audio/README.md).
+**Fewer sounds since 31 Dec 2026** (owner: "hiện tại âm thanh tùm lum quá rối"): a panel plays one sound, the one it is about, or none; a page turns without a sound, and a bubble pops only where it covers nothing; a place has no birds, gulls, frogs or drips of its own any more. (No comic had music then; since 2 Jan 2027 each chapter is read to a quiet piece that gives way to all of this: [direction.md](../story-audio/direction.md), "The music while reading".) What stays and why: [docs/story-audio](../story-audio/README.md).
 
 **A page is quiet since 31 Dec 2026** (owner, of a clip with the meadow's birds and the night's insects behind it: "Sao tiếng gì giống chim kêu ở background vậy. Ồn và nhức đầu"): both recordings are gone, every place plays about 10 dB under the approved level, and nothing in one is left above 3 kHz.
 
@@ -682,109 +682,109 @@ The eleven beds are 1.1 MB to download, mono at 32 kHz, 3.1 to 4.7 MB each once 
 
 <!-- pages ch7 -->
 
-| Page                              | Heard                   | Hour    | Silent, and why (s)                                                                   | New effects (s) |
-| --------------------------------- | ----------------------- | ------- | ------------------------------------------------------------------------------------- | --------------- |
-| ch7.opening `hum-so-far`          | —                       | —       | **All of it.** The tally of the notes: only the Keeper's note is heard.               |                 |
-| ch7.opening `only-you`            | —                       | —       | **All of it.** A memory: only its words are heard.                                    |                 |
-| ch7.opening `sky-fight`           | —                       | —       | **All of it.** A memory: only its words are heard.                                    |                 |
-| ch7.opening `town`                | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.opening `change-sides`        | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.opening `rinse-hello`         | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.opening `on-everything`       | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.opening `laundry`             | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.opening `off-key`             | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.opening `way-up`              | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.opening `thwack`              | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.opening `let-go`              | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.opening `let-go/1`            | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.opening `stuck`               | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.opening `who-leads`           | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.opening `reply`               | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.opening `clingy`              | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.roof `good-tussle`            | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.roof `attached`               | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.roof `surge-coming`           | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.listen `out`                  | coilworks-rain (60%)    | night   |                                                                                       |                 |
-| ch7.listen `tug`                  | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.listen `holding-on`           | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.listen `no-idea`              | coilworks-rain (50%)    | night   |                                                                                       |                 |
-| ch7.listen `on-the-transformer`   | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.listen `on-the-transformer/1` | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.listen `tufts`                | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.listen `last-of-seven`        | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.listen `two-short`            | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.listen `missing-word`         | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.listen `missing-word/1`       | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.listen `to-the-tram`          | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.listen `one-is-mine`          | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.listen `one-is-mine/1`        | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.tram `back-on-the-wire`       | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.tram `never-late`             | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.tram `arrives`                | coilworks-indoors       | night   |                                                                                       |                 |
-| ch7.tram `why-they-came`          | coilworks-indoors       | night   |                                                                                       |                 |
-| ch7.tram `asleep`                 | coilworks-indoors       | night   |                                                                                       |                 |
-| ch7.tram `find-it`                | coilworks-indoors       | night   |                                                                                       |                 |
-| ch7.tram `rail`                   | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.tram `secret`                 | —                       | —       | **All of it.** Everybody looks at you, and you know.                                  |                 |
-| ch7.tram `being-weird`            | coilworks-indoors (50%) | night   |                                                                                       |                 |
-| ch7.marks `end-of-the-line`       | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.marks `captain`               | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.marks `the-marks`             | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.marks `sproing`               | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.band `off-beat`               | coilworks-indoors       | night   |                                                                                       |                 |
-| ch7.band `off-beat/1`             | coilworks-indoors       | night   |                                                                                       |                 |
-| ch7.band `sound-check`            | coilworks-indoors       | night   |                                                                                       |                 |
-| ch7.band `eighth-chair`           | coilworks-indoors       | night   |                                                                                       |                 |
-| ch7.band `front-row`              | coilworks-indoors       | night   |                                                                                       |                 |
-| ch7.band `big-screen`             | coilworks-indoors       | night   |                                                                                       |                 |
-| ch7.bandAfter `one-chord`         | coilworks-indoors       | night   |                                                                                       |                 |
-| ch7.yard `two-minutes`            | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.yard `shush`                  | coilworks-rain (60%)    | night   |                                                                                       |                 |
-| ch7.yard `superpup`               | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.yard `catch`                  | magnet-yard-long-ago    | evening |                                                                                       |                 |
-| ch7.yard `last-switch`            | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.yard `right-here`             | coilworks-rain          | night   |                                                                                       |                 |
-| ch7.beat `a-beat`                 | ring-storm (70%)        | night   |                                                                                       |                 |
-| ch7.beat `plan`                   | ring-storm              | night   |                                                                                       |                 |
-| ch7.beat `the-climb`              | ring-storm              | night   |                                                                                       |                 |
-| ch7.ring `top`                    | ring-storm              | night   |                                                                                       |                 |
-| ch7.ring `visitors`               | ring-storm              | night   |                                                                                       |                 |
-| ch7.ring `why-not-let-go`         | ring-storm (60%)        | night   |                                                                                       |                 |
-| ch7.ring `we-know`                | ring-storm              | night   | 0.5–2.5: They both know it, and are too tired to say.                                 |                 |
-| ch7.ring `tussle-first`           | ring-storm              | night   |                                                                                       |                 |
-| ch7.ring `they-turn`              | ring-storm (80%)        | night   |                                                                                       |                 |
-| ch7.answer `same-moment`          | —                       | —       | **All of it.** The two ring together, and the storm stops for it. No rain comes back. |                 |
-| ch7.answer `heard-you`            | coilworks-clear (50%)   | night   |                                                                                       |                 |
-| ch7.answer `not-apart`            | coilworks-clear         | night   |                                                                                       |                 |
-| ch7.answer `rang-first`           | coilworks-clear         | night   |                                                                                       |                 |
-| ch7.answer `rang-first/1`         | coilworks-clear         | night   |                                                                                       |                 |
-| ch7.answer `good-here`            | coilworks-clear (60%)   | night   |                                                                                       |                 |
-| ch7.answer `play-catch`           | coilworks-clear         | night   |                                                                                       |                 |
-| ch7.answer `town-lit`             | coilworks-clear         | night   |                                                                                       |                 |
-| ch7.answer `a-pair`               | coilworks-clear         | night   |                                                                                       |                 |
-| ch7.lastNote `answering`          | coilworks-clear         | night   |                                                                                       |                 |
-| ch7.lastNote `each-other`         | coilworks-clear         | night   |                                                                                       |                 |
-| ch7.lastNote `each-other/1`       | coilworks-clear         | night   |                                                                                       |                 |
-| ch7.lastNote `listen-now`         | coilworks-clear         | night   | 1.4 on: They are about to show what answered.                                         |                 |
-| ch7.lastNote `note`               | coilworks-clear         | night   | 2.5 on: After the last note there should be nothing, and everybody is listening.      |                 |
-| ch7.lastNote `note-back`          | —                       | —       | **All of it.** The tally of the notes: only the Keeper's note is heard.               |                 |
-| ch7.lastNote `in-the-dark`        | —                       | —       | **All of it.** In the dark there is only the small hum, for whoever listens.          |                 |
-| ch7.lastNote `wasnt-it`           | —                       | —       | **All of it.** Something answered, and everybody up here holds still to hear it.      |                 |
-| ch7.lastNote `the-wrong-note`     | coilworks-clear         | night   | 0–1.5: Nobody has breathed yet.                                                       |                 |
-| ch7.lastNote `told-you`           | coilworks-clear         | night   |                                                                                       |                 |
-| ch7.lastNote `told-you/1`         | —                       | —       | **All of it.** “…You.”, and nothing else: the one word it was all for.                |                 |
-| ch7.lastNote `remember`           | —                       | —       | **All of it.** A memory: only its words are heard.                                    |                 |
-| ch7.lastNote `go-back`            | coilworks-clear         | night   |                                                                                       |                 |
-| ch7.lastNote `by-dawn`            | ring-dawn               | morning |                                                                                       |                 |
-| ch7.lastNote `so-where`           | ring-dawn (80%)         | morning |                                                                                       |                 |
-| ch7.lastNote `the-hunt`           | ring-dawn               | morning |                                                                                       |                 |
-| ch7.lastNote `the-hunt/1`         | ring-dawn               | morning |                                                                                       |                 |
-| ch7.lastNote `promise`            | ring-dawn               | morning |                                                                                       |                 |
-| ch7.lastNote `promise/1`          | ring-dawn (40%)         | morning |                                                                                       |                 |
-| ch7.lastNote `the-owl`            | ring-dawn               | morning |                                                                                       |                 |
-| ch7.lastNote `the-owl/1`          | ring-dawn               | morning | 0 on: Mystowl sees everything, and does not say yes.                                  |                 |
-| ch7.lastNote `all-started`        | —                       | —       | **All of it.** A map is no place: only the Hum is on it.                              |                 |
-| ch7.lastNote `next`               | —                       | —       | **All of it.** In the dark there is only the small hum, for whoever listens.          |                 |
+| Page                              | Heard                 | Hour    | Silent, and why (s)                                                                   | New effects (s) |
+| --------------------------------- | --------------------- | ------- | ------------------------------------------------------------------------------------- | --------------- |
+| ch7.opening `hum-so-far`          | —                     | —       | **All of it.** The tally of the notes: only the Keeper's note is heard.               |                 |
+| ch7.opening `only-you`            | —                     | —       | **All of it.** A memory: only its words are heard.                                    |                 |
+| ch7.opening `sky-fight`           | —                     | —       | **All of it.** A memory: only its words are heard.                                    |                 |
+| ch7.opening `town`                | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.opening `change-sides`        | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.opening `rinse-hello`         | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.opening `on-everything`       | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.opening `laundry`             | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.opening `off-key`             | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.opening `way-up`              | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.opening `thwack`              | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.opening `let-go`              | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.opening `let-go/1`            | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.opening `stuck`               | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.opening `who-leads`           | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.opening `reply`               | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.opening `clingy`              | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.roof `good-tussle`            | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.roof `attached`               | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.roof `surge-coming`           | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.listen `out`                  | coilworks-rain (60%)  | night   |                                                                                       |                 |
+| ch7.listen `tug`                  | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.listen `holding-on`           | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.listen `no-idea`              | coilworks-rain (50%)  | night   |                                                                                       |                 |
+| ch7.listen `on-the-transformer`   | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.listen `on-the-transformer/1` | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.listen `tufts`                | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.listen `last-of-seven`        | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.listen `two-short`            | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.listen `missing-word`         | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.listen `missing-word/1`       | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.listen `to-the-tram`          | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.listen `one-is-mine`          | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.listen `one-is-mine/1`        | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.tram `back-on-the-wire`       | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.tram `never-late`             | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.tram `arrives`                | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.tram `why-they-came`          | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.tram `asleep`                 | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.tram `find-it`                | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.tram `rail`                   | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.tram `secret`                 | —                     | —       | **All of it.** Everybody looks at you, and you know.                                  |                 |
+| ch7.tram `being-weird`            | coilworks-rain (50%)  | night   |                                                                                       |                 |
+| ch7.marks `end-of-the-line`       | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.marks `captain`               | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.marks `the-marks`             | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.marks `sproing`               | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.band `off-beat`               | coilworks-indoors     | night   |                                                                                       |                 |
+| ch7.band `off-beat/1`             | coilworks-indoors     | night   |                                                                                       |                 |
+| ch7.band `sound-check`            | coilworks-indoors     | night   |                                                                                       |                 |
+| ch7.band `eighth-chair`           | coilworks-indoors     | night   |                                                                                       |                 |
+| ch7.band `front-row`              | coilworks-indoors     | night   |                                                                                       |                 |
+| ch7.band `big-screen`             | coilworks-indoors     | night   |                                                                                       |                 |
+| ch7.bandAfter `one-chord`         | coilworks-indoors     | night   |                                                                                       |                 |
+| ch7.yard `two-minutes`            | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.yard `shush`                  | coilworks-rain (60%)  | night   |                                                                                       |                 |
+| ch7.yard `superpup`               | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.yard `catch`                  | magnet-yard-long-ago  | evening |                                                                                       |                 |
+| ch7.yard `last-switch`            | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.yard `right-here`             | coilworks-rain        | night   |                                                                                       |                 |
+| ch7.beat `a-beat`                 | ring-storm (70%)      | night   |                                                                                       |                 |
+| ch7.beat `plan`                   | ring-storm            | night   |                                                                                       |                 |
+| ch7.beat `the-climb`              | ring-storm            | night   |                                                                                       |                 |
+| ch7.ring `top`                    | ring-storm            | night   |                                                                                       |                 |
+| ch7.ring `visitors`               | ring-storm            | night   |                                                                                       |                 |
+| ch7.ring `why-not-let-go`         | ring-storm (60%)      | night   |                                                                                       |                 |
+| ch7.ring `we-know`                | ring-storm            | night   | 0.5–2.5: They both know it, and are too tired to say.                                 |                 |
+| ch7.ring `tussle-first`           | ring-storm            | night   |                                                                                       |                 |
+| ch7.ring `they-turn`              | ring-storm (80%)      | night   |                                                                                       |                 |
+| ch7.answer `same-moment`          | —                     | —       | **All of it.** The two ring together, and the storm stops for it. No rain comes back. |                 |
+| ch7.answer `heard-you`            | coilworks-clear (50%) | night   |                                                                                       |                 |
+| ch7.answer `not-apart`            | coilworks-clear       | night   |                                                                                       |                 |
+| ch7.answer `rang-first`           | coilworks-clear       | night   |                                                                                       |                 |
+| ch7.answer `rang-first/1`         | coilworks-clear       | night   |                                                                                       |                 |
+| ch7.answer `good-here`            | coilworks-clear (60%) | night   |                                                                                       |                 |
+| ch7.answer `play-catch`           | coilworks-clear       | night   |                                                                                       |                 |
+| ch7.answer `town-lit`             | coilworks-clear       | night   |                                                                                       |                 |
+| ch7.answer `a-pair`               | coilworks-clear       | night   |                                                                                       |                 |
+| ch7.lastNote `answering`          | coilworks-clear       | night   |                                                                                       |                 |
+| ch7.lastNote `each-other`         | coilworks-clear       | night   |                                                                                       |                 |
+| ch7.lastNote `each-other/1`       | coilworks-clear       | night   |                                                                                       |                 |
+| ch7.lastNote `listen-now`         | coilworks-clear       | night   | 1.4 on: They are about to show what answered.                                         |                 |
+| ch7.lastNote `note`               | coilworks-clear       | night   | 2.5 on: After the last note there should be nothing, and everybody is listening.      |                 |
+| ch7.lastNote `note-back`          | —                     | —       | **All of it.** The tally of the notes: only the Keeper's note is heard.               |                 |
+| ch7.lastNote `in-the-dark`        | —                     | —       | **All of it.** In the dark there is only the small hum, for whoever listens.          |                 |
+| ch7.lastNote `wasnt-it`           | —                     | —       | **All of it.** Something answered, and everybody up here holds still to hear it.      |                 |
+| ch7.lastNote `the-wrong-note`     | coilworks-clear       | night   | 0–1.5: Nobody has breathed yet.                                                       |                 |
+| ch7.lastNote `told-you`           | coilworks-clear       | night   |                                                                                       |                 |
+| ch7.lastNote `told-you/1`         | —                     | —       | **All of it.** “…You.”, and nothing else: the one word it was all for.                |                 |
+| ch7.lastNote `remember`           | —                     | —       | **All of it.** A memory: only its words are heard.                                    |                 |
+| ch7.lastNote `go-back`            | coilworks-clear       | night   |                                                                                       |                 |
+| ch7.lastNote `by-dawn`            | ring-dawn             | morning |                                                                                       |                 |
+| ch7.lastNote `so-where`           | ring-dawn (80%)       | morning |                                                                                       |                 |
+| ch7.lastNote `the-hunt`           | ring-dawn             | morning |                                                                                       |                 |
+| ch7.lastNote `the-hunt/1`         | ring-dawn             | morning |                                                                                       |                 |
+| ch7.lastNote `promise`            | ring-dawn             | morning |                                                                                       |                 |
+| ch7.lastNote `promise/1`          | ring-dawn (40%)       | morning |                                                                                       |                 |
+| ch7.lastNote `the-owl`            | ring-dawn             | morning |                                                                                       |                 |
+| ch7.lastNote `the-owl/1`          | ring-dawn             | morning | 0 on: Mystowl sees everything, and does not say yes.                                  |                 |
+| ch7.lastNote `all-started`        | —                     | —       | **All of it.** A map is no place: only the Hum is on it.                              |                 |
+| ch7.lastNote `next`               | —                     | —       | **All of it.** In the dark there is only the small hum, for whoever listens.          |                 |
 
 <!-- end ch7 -->
 

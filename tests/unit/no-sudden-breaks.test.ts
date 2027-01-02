@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { coverWithFront } from "./cover-at";
 import {
   CHARACTERS,
   ULT_SLOT,
@@ -75,7 +76,7 @@ describe("as an ultimate lands, breaks and goes", () => {
     // A block's front edge between its middle and a giant's lower feet.
     for (let edge = 380; edge < 440; edge += 4) {
       if (edge === giant.middle) continue;
-      fx.setOccluders([edge], fighterDepth);
+      fx.setOccluders([coverWithFront(edge)], fighterDepth);
       stood.length = 0;
       drawMountain(scene, { ...giant, ...up, age: 3 });
       expect(Math.min(...stood), `edge at ${edge}`).toBeLessThan(

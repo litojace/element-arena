@@ -92,13 +92,8 @@ describe("an arena without a model", () => {
    * (every canvas call, tests/unit/canvas-log.ts). Change a line only with a
    * change meant to be seen in that arena's own painting.
    */
-  const DRAWN: Record<RaidWorldId, [floor: string, world: string]> = {
-    "raid-coliseum": ["f98a1cd4229bd37c", "fd0ab935b620dd3b"],
-    lagoon: ["9077f0d6a421eac8", "7d2f11c867d79d09"],
-    "lantern-yard": ["0e886a487e2b78d7", "346f39db0de0cd1e"],
+  const DRAWN: Partial<Record<RaidWorldId, [floor: string, world: string]>> = {
     "cloud-deck": ["9d4e345fa96ee817", "eadd8662068f6fdd"],
-    "sun-atrium": ["e05cffd133cacb96", "c7dfb8e119086f8f"],
-    "sky-terrace": ["e543910e959f4644", "f9195e88a740f746"],
     "conductor-ring": ["0eba8e8d89975eeb", "8eecc2c4fd74a9ff"],
   };
   const drawn = (job: PaintJob) => {
@@ -118,7 +113,7 @@ describe("an arena without a model", () => {
         w: WORLD.width,
         h: WORLD.height,
       });
-      expect(worldEdge(world)).toBe(RAID_WORLDS[id].edge);
+      expect(worldEdge(world)).toBe(RAID_WORLDS[id]!.edge);
       const on = raidIn(id);
       expect(groundFrom(on)).toBeUndefined();
       expect(sheetJobs(on)).toEqual([]);

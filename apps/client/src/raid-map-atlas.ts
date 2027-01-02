@@ -117,6 +117,9 @@ export interface MapAtlas {
   spots: Map<string, PackedPiece>;
 }
 const atlases = new Map<string, MapAtlas>();
+/** The atlas `key`, if this scene's game has it already. */
+export const madeAtlas = (scene: Phaser.Scene, key: string) =>
+  scene.textures.exists(key) ? atlases.get(key) : undefined;
 /** The atlas `key`, drawn now if it is not there yet (never per frame). */
 export function mapAtlas(
   scene: Phaser.Scene,
@@ -124,8 +127,8 @@ export function mapAtlas(
   pieces: () => MapPiece[],
   k: number,
 ): MapAtlas | undefined {
-  const known = atlases.get(key);
-  if (known && scene.textures.exists(key)) return known;
+  const known = madeAtlas(scene, key);
+  if (known) return known;
   if (typeof document === "undefined") return undefined;
   const packed = packMapPieces(pieces(), k);
   const canvas = document.createElement("canvas");
@@ -239,6 +242,8 @@ export class PiecePool {
   }
 }
 export interface MapLayers {
+  /** Under all a skill lays on the floor (kit/stage.ts, UNDER_PIECES): a flood. */
+  bed: PiecePool;
   under: PiecePool;
   lines: Phaser.GameObjects.Graphics;
   over: PiecePool;
@@ -249,6 +254,8 @@ export interface MapLayers {
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, MapLayers>();
 /** Depth of the `top` layer: above every fighter (2 + y / 10000), under the HUD. */
 const TOP_DEPTH = 3;
+/** Depth of the `bed` layer, from the layer `g`: under UNDER_PIECES. */
+const BED_DEPTH = -0.003;
 
 /**
  * Start this frame's floor art on the graphics layer `g`: every pool starts
@@ -263,7 +270,7 @@ export function beginMapFrame(
   if (!scene?.sys?.isActive?.() || !atlas) return undefined;
   const rig = rigs.get(g) ?? createRig(g);
   rig.frame = scene.game.loop.frame;
-  for (const pool of [rig.under, rig.over, rig.top]) {
+  for (const pool of [rig.bed, rig.under, rig.over, rig.top]) {
     pool.n = 0;
     pool.atlas = atlas;
   }
@@ -278,6 +285,8 @@ export function mapLayers(g: Phaser.GameObjects.Graphics) {
 
 function createRig(g: Phaser.GameObjects.Graphics): MapLayers {
   const scene = g.scene;
+  const bedImages = scene.add.container(0, 0).setName("raid-map-bed-images");
+  const bed = scene.add.container(0, 0, [bedImages]).setName("raid-map-bed");
   const under = scene.add.container(0, 0).setName("raid-map-under-images");
   const lines = scene.add.graphics().setName("raid-map-lines");
   const over = scene.add.container(0, 0).setName("raid-map-over-images");
@@ -287,6 +296,7 @@ function createRig(g: Phaser.GameObjects.Graphics): MapLayers {
   const topImages = scene.add.container(0, 0).setName("raid-map-top-images");
   const top = scene.add.container(0, 0, [topImages]).setName("raid-map-top");
   const rig: MapLayers = {
+    bed: new PiecePool(scene, bedImages),
     under: new PiecePool(scene, under),
     lines,
     over: new PiecePool(scene, over),
@@ -297,6 +307,7 @@ function createRig(g: Phaser.GameObjects.Graphics): MapLayers {
   const dispose = () => {
     scene.events.off("prerender", sync);
     g.off("destroy", dispose);
+    bed.destroy();
     floor.destroy();
     top.destroy();
     rigs.delete(g);
@@ -307,18 +318,19 @@ function createRig(g: Phaser.GameObjects.Graphics): MapLayers {
       dispose();
       return;
     }
-    for (const pool of [rig.under, rig.over, rig.top])
+    for (const pool of [rig.bed, rig.under, rig.over, rig.top])
       pool.hideFrom(current ? pool.n : 0);
     if (!current) lines.clear();
     const m = g.getWorldTransformMatrix();
     const shown = g.visible && g.active && current;
-    for (const root of [floor, top])
+    for (const root of [bed, floor, top])
       root
         .setPosition(m.tx, m.ty)
         .setRotation(m.rotation)
         .setScale(m.scaleX, m.scaleY)
         .setAlpha(g.alpha)
         .setVisible(shown);
+    bed.setDepth(g.depth + BED_DEPTH);
     floor.setDepth(g.depth - 0.001);
     top.setDepth(Math.max(TOP_DEPTH, g.depth + 0.001));
   };

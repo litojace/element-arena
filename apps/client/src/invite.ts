@@ -7,6 +7,10 @@
 const KEY = "arena-invite";
 const CODE = /^[A-Z0-9]{4,8}$/;
 
+/** This visit began on a link to a room or a friend: they came for that. */
+export const cameByLink =
+  typeof location !== "undefined" && /[?&](room|friend)=/.test(location.search);
+
 export function inviteUrl(origin: string, code: string) {
   return `${origin.replace(/\/$/, "")}/?room=${encodeURIComponent(code)}`;
 }

@@ -109,7 +109,7 @@ function plops(
       hop = 7 * Math.sin(clamp01((ms - FALLS) / 110) * Math.PI),
       p = onRing(x, foot, 4 * falls + 22 * rolls, way),
       up = (HIGH + FEET - 6) * (1 - falls * falls) + (fx.reduced ? 0 : hop),
-      g = fx.stand(p.y + 2);
+      g = fx.stand(p.y + 2, { x: p.x, up });
     tuft(
       fx.floorSolid,
       { x, y: foot + 3 },

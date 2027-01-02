@@ -80,20 +80,6 @@ export const SHIPPED: ShippedPage[] = [
       "art/story-mouth.ts",
     ],
   },
-  {
-    page: "tidelotl-a-raid",
-    boss: "tidewyrm",
-    design: "a",
-    look: "raid",
-    folder: "tidelotl",
-  },
-  {
-    page: "tidelotl-a-ascendant",
-    boss: "tidewyrm",
-    design: "a",
-    look: "ascendant",
-    folder: "tidelotl",
-  },
   ...(["raid", "ascendant"] as const).map((look): ShippedPage => ({
     page: `tidelotl-castle-${look}`,
     boss: "tidewyrm",
@@ -111,12 +97,6 @@ export const SHIPPED: ShippedPage[] = [
       "boss-tidelotl-paint.ts",
     ],
   })),
-  {
-    page: "inkpurr-a",
-    boss: "gloomshade",
-    design: "a",
-    folder: "inkpurr",
-  },
   {
     page: "inkpurr-pot",
     boss: "gloomshade",
@@ -141,12 +121,6 @@ export const SHIPPED: ShippedPage[] = [
     ].map((file) => `boss-redesign/${file}.ts`),
   },
   {
-    page: "snoozaku-a",
-    boss: "somnara",
-    design: "a",
-    folder: "snoozaku",
-  },
-  {
     page: "snoozaku-moon",
     boss: "somnara",
     design: "moon",
@@ -165,12 +139,6 @@ export const SHIPPED: ShippedPage[] = [
     ].map((file) => `boss-redesign/${file}.ts`),
   },
   {
-    page: "prismell-a",
-    boss: "prismatail",
-    design: "a",
-    folder: "prismell",
-  },
-  {
     page: "prismell-disco",
     boss: "prismatail",
     design: "disco",
@@ -182,12 +150,6 @@ export const SHIPPED: ShippedPage[] = [
       "solids/march",
       "prismell/shape",
     ].map((file) => `boss-redesign/${file}.ts`),
-  },
-  {
-    page: "lumiwick-a",
-    boss: "emberwing",
-    design: "a",
-    folder: "lumiwick",
   },
   {
     page: "lumiwick-balloon",
@@ -204,12 +166,6 @@ export const SHIPPED: ShippedPage[] = [
       "boss-lumiwick-paint.ts",
       "boss-lumiwick-shape.ts",
     ],
-  },
-  {
-    page: "twins-a",
-    boss: "storm-twins",
-    design: "a",
-    folder: "twins",
   },
   {
     page: "twins-umbrella",

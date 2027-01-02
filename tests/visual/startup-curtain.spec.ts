@@ -554,18 +554,18 @@ for (const size of [
         expect(r.x + r.width, part).toBeLessThanOrEqual(size.width);
         expect(r.y + r.height, part).toBeLessThanOrEqual(size.height);
       }
-      // The name, "Opening the arena…", the runner, the bar: one under the
-      // other, none over another.
+      // The name, the runner, the bar, its line: one under the other, none
+      // over another.
       const top = async (s: string) => (await page.locator(s).boundingBox())!;
-      const [brand, line, run, bar] = [
+      const [brand, run, bar, line] = [
         await top("#server-startup .server-startup-brand"),
-        await top("#server-startup .server-startup-loading h2"),
         await top("#server-startup .server-startup-runner"),
         await top("#server-startup .server-startup-progress"),
+        await top("#server-startup .server-startup-loading p"),
       ];
-      expect(brand.y + brand.height).toBeLessThanOrEqual(line.y);
-      expect(line.y + line.height).toBeLessThanOrEqual(run.y + 1);
+      expect(brand.y + brand.height).toBeLessThanOrEqual(run.y + 1);
       expect(run.y + run.height * 0.915).toBeLessThanOrEqual(bar.y + 3);
+      expect(bar.y + bar.height).toBeLessThanOrEqual(line.y);
       await snap(page, info, `startup-runner-${size.width}x${size.height}`);
       // The game opens as soon as it is ready, with no "Tap to enter".
       await page.evaluate(() => (window as any).__sock?.fire("connect"));
@@ -610,8 +610,8 @@ async function withPaintings(page: Page, ids: string[]) {
 }
 
 // index.html's boot screen is laid out as the curtain that replaces it: the
-// name, "Opening the arena…" and the bar stay exactly where they are, with
-// or without a painting (where the one line sits under the bar).
+// name, the bar and the line under it stay exactly where they are, over the
+// dawn sky and over a painting.
 for (const art of ["", "duel-storm-vs-forge"] as const)
   for (const size of [
     { width: 844, height: 390 },
@@ -644,29 +644,27 @@ for (const art of ["", "duel-storm-vs-forge"] as const)
           const r = document.querySelector(s)!.getBoundingClientRect();
           return [r.x, r.y, r.width, r.height].map((v) => Math.round(v));
         }, selector);
-      // The cover: the name's block and the name, "Opening the arena…",
-      // the bar. A painting: the name's block (the name alone, no star
-      // beside it: owner, 10 Dec), the bar and the one line under it.
-      const boot = art
-        ? [
-            await at("#app-boot .boot-brand"),
-            await at("#app-boot h1"),
-            await at("#app-boot .boot-progress"),
-            (await at("#app-boot p")).slice(0, 2),
-          ]
-        : [
-            await at("#app-boot .boot-brand"),
-            await at("#app-boot h1"),
-            await at("#app-boot p"),
-            await at("#app-boot .boot-progress"),
-          ];
-      // No block behind the name (owner, 27 Nov): the words carry their
-      // own ink outline and shadow, the same on both screens.
+      // The name's block (the name alone, no star beside it: owner,
+      // 10 Dec), the bar and the place of the one line under it.
+      const boot = [
+        await at("#app-boot .boot-brand"),
+        await at("#app-boot h1"),
+        await at("#app-boot .boot-progress"),
+        (await at("#app-boot p")).slice(0, 2),
+      ];
+      // No block behind the name (owner, 27 Nov): the wordmark is a picture
+      // with its own ink outline, the same on both screens.
       const lettering = (brand: string) =>
         page.evaluate((b) => {
           const box = getComputedStyle(document.querySelector(b)!);
           const h1 = getComputedStyle(document.querySelector(`${b} h1`)!);
-          return [box.backgroundColor, box.boxShadow, h1.textShadow];
+          const mark = document.querySelector<HTMLImageElement>(`${b} h1 img`)!;
+          return [
+            box.backgroundColor,
+            box.boxShadow,
+            h1.textShadow,
+            new URL(mark.src).pathname,
+          ];
         }, brand);
       const bootLettering = await lettering("#app-boot .boot-brand");
       expect(bootLettering.slice(0, 2)).toEqual(["rgba(0, 0, 0, 0)", "none"]);
@@ -678,7 +676,7 @@ for (const art of ["", "duel-storm-vs-forge"] as const)
           ),
         ),
       ).toEqual(["H1"]);
-      expect(bootLettering[2]).toMatch(/rgb\(13, 13, 15\)/);
+      expect(bootLettering[3]).toBe("/assets/wordmark-small.svg");
       release();
       await page.waitForSelector(
         `#server-startup${art ? ".has-art" : ""} .server-startup-brand h1`,
@@ -687,26 +685,14 @@ for (const art of ["", "duel-storm-vs-forge"] as const)
         bootLettering,
       );
       await page.evaluate(() => document.fonts.ready);
-      expect(
-        art
-          ? [
-              await at("#server-startup .server-startup-brand"),
-              await at("#server-startup h1"),
-              await at("#server-startup .server-startup-progress"),
-              // The line's place (each new status slides in over 300 ms,
-              // so the line is measured, not the words in it).
-              (await at("#server-startup .server-startup-loading p")).slice(
-                0,
-                2,
-              ),
-            ]
-          : [
-              await at("#server-startup .server-startup-brand"),
-              await at("#server-startup h1"),
-              await at("#server-startup .server-startup-loading h2"),
-              await at("#server-startup .server-startup-progress"),
-            ],
-      ).toEqual(boot);
+      expect([
+        await at("#server-startup .server-startup-brand"),
+        await at("#server-startup h1"),
+        await at("#server-startup .server-startup-progress"),
+        // The line's place (each new status slides in over 300 ms, so the
+        // line is measured, not the words in it).
+        (await at("#server-startup .server-startup-loading p")).slice(0, 2),
+      ]).toEqual(boot);
     });
 
 for (const size of [
@@ -842,7 +828,7 @@ test("the next start's painting is chosen and downloaded once the game is up", a
   );
 });
 
-test("a first start (no painting chosen yet) shows the plain cover", async ({
+test("a first start (no painting chosen yet) shows the dawn sky", async ({
   page,
 }) => {
   await withPaintings(page, ["duel-eclipse"]);
@@ -851,6 +837,7 @@ test("a first start (no painting chosen yet) shows the plain cover", async ({
   await expect(curtain).toBeVisible();
   await expect(curtain).not.toHaveClass(/has-art/);
   await expect(page.locator(".server-startup-painting")).toBeHidden();
+  await expect(curtain.locator(".dawn-sky")).toBeVisible();
   await connectUntilUncovered(page);
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("ea-next-art")), {

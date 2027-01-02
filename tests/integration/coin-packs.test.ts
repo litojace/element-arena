@@ -352,6 +352,29 @@ it("deleting the account keeps the purchase for refunds, without the player", as
   });
 });
 
+// Migration 20270101140000: for the warning before an account is deleted.
+it("knows who bought coins: the buyer, spent or not, until a refund", async () => {
+  const bought = (id: string) =>
+    one<boolean>("select public.arena_iap_coins_bought($1) r", [id]);
+  expect(await bought(ids.ana)).toBe(false);
+  const p = buy(ana, "tx-1");
+  await credit(p, ids.ana);
+  expect(await bought(ids.ana)).toBe(true);
+  expect(await bought(ids.ben)).toBe(false);
+  await spend(ids.ana, SMALL.coins);
+  expect(await bought(ids.ana)).toBe(true);
+  await revoke(p);
+  expect(await bought(ids.ana)).toBe(false);
+  await restore(p);
+  expect(await bought(ids.ana)).toBe(true);
+  for (const role of ["anon", "authenticated"]) {
+    await db.exec(`reset role;set role ${role}`);
+    await expect(
+      db.query("select public.arena_iap_coins_bought($1)", [ids.ana]),
+    ).rejects.toThrow(/permission denied/);
+  }
+});
+
 it("is for the server only, and safe to run again", async () => {
   await credit(buy(ana, "tx-1"), ids.ana);
   await owner();

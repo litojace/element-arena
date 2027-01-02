@@ -35,7 +35,7 @@ test("the briefing holds I'm ready until the arena has loaded, and loads only th
       { timeout: 60_000, intervals: [300] },
     )
     .toBe(1);
-  // The briefing appears at once, but "I'm ready" waits for the arena, and
+  // The briefing appears at once, but ready waits for the arena, and
   // the Reveal's bar says so and how far it has come. Read in one look: the
   // overlay now redraws itself while the arena loads (main.ts
   // watchArenaLoad), so the load may end between two looks.
@@ -44,25 +44,24 @@ test("the briefing holds I'm ready until the arena has loaded, and loads only th
       "#instructions-ready",
     )!;
     return {
-      button: button.textContent,
-      disabled: button.disabled,
+      state: button.dataset.readyState,
       bar: document.querySelector(".rv-load span")?.textContent ?? "",
     };
   });
-  expect(shown.button).toBe("Loading…");
   expect(shown.bar).toContain("Loading the arena");
-  expect(shown.disabled).toBe(true);
+  // A tap now is only kept (kept-ready.spec.ts).
+  expect(shown.state).toBe("loading");
   await expect
     .poll(
       async () => {
         await page.evaluate(() => (window as any).__push());
-        return ready.textContent();
+        return ready.getAttribute("data-ready-state");
       },
       { timeout: 90_000, intervals: [300] },
     )
-    .toBe("I’m ready");
+    .toBe("ready");
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-  await expect(ready).toBeEnabled();
+  await expect(ready).toHaveText("I’m ready");
   // The two fighters in the room are loaded; nobody else's art is.
   const loaded = await page.evaluate(
     (ids) => {
@@ -110,14 +109,12 @@ test("a briefing that comes before Phaser has loaded holds I'm ready too, and co
   let release!: () => void;
   const held = new Promise<void>((r) => (release = r));
   let asked = 0;
-  await page.route(
-    /\/node_modules\/\.vite\/deps\/phaser\.js/,
-    async (route) => {
-      asked++;
-      await held;
-      await route.continue();
-    },
-  );
+  // (Each harness keeps its own pre-bundled packages: vite.config.ts.)
+  await page.route(/\/deps\/phaser\.js/, async (route) => {
+    asked++;
+    await held;
+    await route.continue();
+  });
   const errors = await openHub(page);
   await page.evaluate(() => {
     const w = window as any;
@@ -141,23 +138,22 @@ test("a briefing that comes before Phaser has loaded holds I'm ready too, and co
   expect(asked).toBeGreaterThan(0);
   await page.waitForTimeout(1500);
   await page.evaluate(() => (window as any).__push());
-  await expect(ready).toHaveText("Loading…");
   // The Reveal's bar says so, and how far it has come.
   await expect(page.locator(".rv-load span")).toContainText(
     "Loading the arena",
   );
-  await expect(ready).toBeDisabled();
+  await expect(ready).toHaveAttribute("data-ready-state", "loading");
   release();
   await expect
     .poll(
       async () => {
         await page.evaluate(() => (window as any).__push());
-        return ready.textContent();
+        return ready.getAttribute("data-ready-state");
       },
       { timeout: 90_000, intervals: [300] },
     )
-    .toBe("I’m ready");
-  await expect(ready).toBeEnabled();
+    .toBe("ready");
+  await expect(ready).toHaveText("I’m ready");
   // The report's load time includes the 1.5 s spent waiting for Phaser.
   await expect
     .poll(() =>

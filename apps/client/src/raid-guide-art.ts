@@ -56,16 +56,30 @@ export function raidGuideScene(
     art = `${hero(18, 66, "b")}<g transform="translate(145 74) scale(.85)">${raidGuideSprite("grumblecrag", true)}</g><path class="raid-guide-bolt" d="m67 87 18-14-2 9 26-16-17 23 1-10Z" fill="#ffe17b"/><rect x="107" y="111" width="78" height="5" rx="2" fill="#203c4b"/><rect x="107" y="111" width="58" height="5" rx="2" fill="#82ffe7"/><text x="145" y="26">${t("raid.art.core")}</text>`;
   if (kind === "revive")
     art = `<ellipse cx="144" cy="85" rx="42" ry="27" fill="#82ffe7" opacity=".09"/><ellipse cx="144" cy="85" rx="42" ry="27" stroke="#82ffe7" stroke-width="2" fill="none"/>${hero(61, 55, "c")}<g transform="translate(150 91) rotate(75)">${hero(-21, -35, "d")}</g><path class="raid-guide-revive" d="M113 88q30-35 59-6" fill="none" stroke="#a7ffb2" stroke-width="4" stroke-linecap="round"/><path d="M145 48v14m-7-7h14" stroke="#a7ffb2" stroke-width="3"/><text x="124" y="119">${t("raid.art.reviving")}</text>`;
+  // One of his sand hills: a lit slope and a shaded one over a ring of foam.
   const island = (x: number, y: number) =>
-    `<ellipse cx="${x}" cy="${y}" rx="34" ry="20" fill="#f2fbfa" opacity=".6"/><ellipse cx="${x}" cy="${y}" rx="30" ry="17" fill="#e2c88f" stroke="#c9a86a" stroke-width="2"/>`;
-  const water = '<rect width="220" height="135" fill="#1f8fa6" opacity=".35"/>';
+    `<g transform="translate(${x} ${y})" stroke-linejoin="round"><path d="M-35 3q-2-13 11-17 13-8 27-5 17-2 25 7 10 6 7 15 0 11-14 14-12 7-25 4-15 2-22-5-9-4-9-13Z" fill="#f2fbfa" opacity=".65"/><path d="M-30 2q-1-10 10-13 11-7 22-4 15-2 22 6 8 5 6 12-1 9-12 11-11 5-21 3-13 2-19-4-8-4-8-11Z" fill="#e8c98a" stroke="#a97d43" stroke-width="2"/><path d="M-12-9q9 3 13 10 4 7 16 8 7 0 12-4-1 8-11 10-11 4-20 2-4-9-7-14-4-6-3-12Z" fill="#c99c58" opacity=".6"/><path d="M-22-3q8-6 16-5" fill="none" stroke="#fff1c9" stroke-width="2" stroke-linecap="round"/></g>`;
+  // Solid, or the page's own color would tint it; and far wider than the
+  // picture, whose frame is: water to its edges, not a block between bars.
+  const ripples = Array.from(
+    { length: 24 },
+    (_, i) => `M${i * 52 - 520} ${[20, 112, 46, 124, 70, 104][i % 6]}q7-5 14 0`,
+  ).join("");
+  const water = `<rect x="-600" width="1420" height="135" fill="#4fb3cc"/><path d="${ripples}" fill="none" stroke="#dff7fb" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
   if (kind === "strand")
-    art = `${water}${island(150, 82)}<g transform="translate(150 70) scale(.55)">${raidGuideSprite("tidewyrm", true)}</g><circle cx="150" cy="82" r="26" fill="none" stroke="#7fe9ff" stroke-width="2" stroke-dasharray="4 4"/>${hero(44, 62, "s")}<path d="M90 90q24 12 38 0" stroke="#8beed2" stroke-width="2" stroke-dasharray="4 4" fill="none"/><text x="150" y="28">${t("raid.art.stranded")}</text>`;
+    art = `${water}${island(150, 82)}<g transform="translate(150 70) scale(.55)">${raidGuideSprite("tidewyrm", true)}</g><circle cx="150" cy="82" r="26" fill="none" stroke="#f2fbfa" stroke-width="2" stroke-dasharray="4 4"/>${hero(44, 62, "s")}<path d="M90 90q24 12 38 0" stroke="#f2fbfa" stroke-width="2" stroke-dasharray="4 4" fill="none"/><text x="150" y="28">${t("raid.art.stranded")}</text>`;
   if (kind === "tide")
-    art = `${water}<rect width="220" height="135" fill="#7fe9ff" opacity=".15"/>${island(110, 86)}${hero(66, 50, "t1")}${hero(110, 50, "t2")}<circle cx="99" cy="44" r="6" fill="#ffd65b"/><circle cx="121" cy="44" r="6" fill="#ffd65b"/><text x="110" y="28">${t("raid.art.twoPerIsland")}</text>`;
+    art = `${water}${island(110, 86)}${hero(66, 50, "t1")}${hero(110, 50, "t2")}<circle cx="99" cy="44" r="6" fill="#ffd65b"/><circle cx="121" cy="44" r="6" fill="#ffd65b"/><text x="110" y="28">${t("raid.art.twoPerIsland")}</text>`;
   if (kind === "prison")
-    art = `${water}<circle cx="80" cy="78" r="30" fill="#bff6ff" opacity=".25" stroke="#7fe9ff" stroke-width="3"/>${hero(59, 55, "p1")}${hero(140, 58, "p2")}<path class="raid-guide-bolt" d="m140 78-22-2 8-6-12-6 18 2-6-6Z" fill="#ffe17b"/><circle cx="62" cy="38" r="5" fill="#ffd65b"/><circle cx="80" cy="38" r="5" fill="#ffd65b"/><circle cx="98" cy="38" r="5" fill="#0c1b32" stroke="#ffd65b"/><text x="110" y="24">${t("raid.art.popIt")}</text>`;
-  const night = '<rect width="220" height="135" fill="#161a30" opacity=".55"/>';
+    art = `${water}<circle cx="80" cy="78" r="30" fill="#bff6ff" opacity=".25" stroke="#f2fbfa" stroke-width="3"/>${hero(59, 55, "p1")}${hero(140, 58, "p2")}<path class="raid-guide-bolt" d="m140 78-22-2 8-6-12-6 18 2-6-6Z" fill="#ffe17b"/><circle cx="62" cy="38" r="5" fill="#ffd65b"/><circle cx="80" cy="38" r="5" fill="#ffd65b"/><circle cx="98" cy="38" r="5" fill="#0c1b32" stroke="#ffd65b"/><text x="110" y="24">${t("raid.art.popIt")}</text>`;
+  // Inkpurr's yard: its teal slate by night, each row's slabs half a slab
+  // along. Far wider than the picture, whose frame is: floor to its edges,
+  // not a block between bars.
+  const slabs = Array.from({ length: 27 }, (_, i) =>
+    i % 2 ? `M${i * 52 - 592} 45v47` : `M${i * 52 - 592} 0v45m0 47v43`,
+  ).join("");
+  const seams = `${slabs}M-600 45h1420M-600 92h1420`;
+  const night = `<rect x="-600" width="1420" height="135" fill="#34565f"/><path d="${seams}" fill="none" stroke="#1f3a44" stroke-width="2"/><path d="${seams}" transform="translate(1 1.5)" fill="none" stroke="#6d979c" opacity=".35"/>`;
   const post = (x: number, y: number, lit: boolean) =>
     `<g stroke="#23202f" stroke-width="2"><rect x="${x - 3}" y="${y}" width="6" height="34" fill="#23202f"/><rect x="${x - 12}" y="${y + 32}" width="24" height="9" rx="3" fill="#4d4668"/><path d="M${x - 13} ${y - 2}h26l-3 -18h-20Z" fill="${lit ? "#fff1c2" : "#2c2b44"}"/><path d="M${x - 14} ${y - 20}h28l-14 -9Z" fill="#23202f"/></g>`;
   const wisp = (x: number, y: number) =>

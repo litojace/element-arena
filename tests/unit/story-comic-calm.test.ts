@@ -3,7 +3,8 @@
  * calmer than the rest: with Reduce motion on, a picture that goes is never
  * there (timed-picture.ts), and on Low graphics a figure that leaves isn't
  * either, since the cast are stills of how the panel ends. A line would then
- * speak of something nobody saw.
+ * speak of something nobody saw. (Who comes, comes in every setting:
+ * story-comic-leaving.test.ts.)
  */
 import { describe, expect, it } from "vitest";
 import { CHAPTER_4_MORNING } from "../../apps/client/src/story/comic/chapters/chapter-4-morning";
@@ -35,16 +36,13 @@ describe("a comic in the calmer settings", () => {
       ),
     ).toEqual([
       "ch1.planA/this-week: rubble-fall",
-      "ch1.planB/roof: rubble-fall",
+      "ch1.planB/roof: rubble-fall-slate",
       "ch1.goAway/alone: rubble-fall-day",
       "ch1.goAway/alone: rubble-fall-day",
       "ch1.oneNight/slipped: rubble-fall-late",
       "ch1.oneNight/slipped: rubble-fall-late",
-      // Splashes, the ring a popped Echo leaves, a light's first flicker.
-      "ch2.opening/tidefin: shallows-spray",
+      // The ring a popped Echo leaves, a light's first flicker.
       "ch2.marsh/half-right: shallows-ring",
-      "ch2.idol/halt: shallows-spray",
-      "ch2.ending/one-more-go: shallows-spray",
       "ch2.ending/in-the-dark: shallows-glow",
       // Rings on the water as the boat stops; the yawn going by, whose word
       // and sleepers are there.
@@ -111,11 +109,6 @@ describe("a comic in the calmer settings", () => {
         ),
       ),
     ).toEqual([
-      // Popped before a word: "Got one Echo! …Why are there two now?", and
-      // the two are all that stand there.
-      "ch2.marsh/half-right: tidefin",
-      // The unlit Wick: the lit one, whose still has no `comes`, covers it.
-      "ch3.wick-lit/catches: wick",
       // These move until they go: your shadow back under your feet, and the
       // copies back into Inkpurr's. Each was seen standing before that.
       "ch3.back-on/a-little-crooked: you",
@@ -124,10 +117,23 @@ describe("a comic in the calmer settings", () => {
       "ch3.shadow/one-inkpurr: inkpurrCopy",
       // Zip runs across the square and off; no line speaks of them.
       "ch6.square/first-hearth: zip",
-      // Each turned round, or awake, is there in its place.
-      "c8.tunnel/old-ones: terradon",
-      "c8.tunnel/old-ones: mossloth",
-      "c8.bump/stopped-wincing: acorn",
     ]);
+  });
+
+  it("on Low graphics, leaves no gap where one takes another's place", () => {
+    // (Each turned round, awake or lit: two drawings of one figure.)
+    const instead = (panel: ComicPanel) =>
+      panel.actors.flatMap((a) =>
+        a.comes && !a.layer
+          ? panel.actors.filter(
+              (b) =>
+                b.leaves &&
+                !b.leaves.inStills &&
+                Math.abs(b.leaves.at - a.comes!.at) < 100 &&
+                Math.abs(b.spot.x - a.spot.x) < 3,
+            )
+          : [],
+      );
+    expect(everywhere((panel) => instead(panel).map((b) => b.who))).toEqual([]);
   });
 });

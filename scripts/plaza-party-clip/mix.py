@@ -4,10 +4,12 @@ AudioManager for (window.__sounds), at the game's own levels.
 
     python3 scripts/plaza-party-clip/mix.py <CLIP_OUT> <out.mp4>
 """
+import glob
 import json
 import re
 import subprocess
 import sys
+from functools import cache
 
 import numpy as np
 
@@ -30,10 +32,8 @@ SONG_GAIN = (
     number("music-files.ts", r"lobby: \{[^}]*gain: ([\d.]+)")
     * number("audio.ts", r"MUSIC_DEFAULT = ([\d.]+)") ** 2
 )
-NOTE = CLIENT + "sounds/story-keeper-note.m4a"
-NOTE_GAIN = (
-    number("sounds/files/story-notes.ts", r"\"story-keeper-note\": \{[^}]*gain: ([\d.]+)")
-    * number("audio.ts", r"\"arena-effects\"\) \?\? ([\d.]+)")
+EFFECTS = (
+    number("audio.ts", r"\"arena-effects\"\) \?\? ([\d.]+)")
     * number("audio.ts", r"SFX_GAIN = ([\d.]+)")
 )
 DOWN = number("audio.ts", r"held \? ([\d.]+) : MUSIC_BACK")
@@ -56,6 +56,16 @@ def decoded(path):
     return np.frombuffer(raw, np.float32)
 
 
+@cache
+def recording(sound):
+    """A sound's file, and its gain as the game plays it."""
+    for path in glob.glob(CLIENT + "sounds/files/*.ts"):
+        found = re.search(rf'"{sound}": \{{[^}}]*gain: ([\d.]+)', open(path).read())
+        if found:
+            return decoded(f"{CLIENT}sounds/{sound}.m4a"), float(found[1]) * EFFECTS
+    raise SystemExit(f"mix.py: no gain for {sound} in {CLIENT}sounds/files")
+
+
 def heard(sounds, seconds):
     """What one phone plays over the film."""
     n = int(seconds * RATE)
@@ -74,10 +84,10 @@ def heard(sounds, seconds):
         if len(t):
             value = level[at + len(t) - 1]
     out = song * level * SONG_GAIN
-    note, gain = decoded(NOTE), NOTE_GAIN
     for s in sounds:
-        if s.get("sound") != "story-keeper-note" or s["at"] < 0:
+        if "sound" not in s or s["at"] < 0:
             continue
+        note, gain = recording(s["sound"])
         at = int(s["at"] * RATE)
         x = np.arange(0, len(note) - 1, s["rate"])
         played = np.interp(x, np.arange(len(note)), note) * gain * s["volume"]

@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import type { CreaturePart, AnyMood } from "../creature-design";
+import { liesOverShoulders } from "../skins/tailored/over-shoulders";
 
 /** A champion's parts, from back to front in the front view. The side and
  * back views' order is `profilePartOrder` (../creature-profile.ts). */
@@ -77,8 +78,48 @@ function ownOrder(id: CharacterId): CreaturePart[] {
     ...creatureParts.filter((p) => p !== "tail" && p !== "backpiece"),
   ];
 }
-function chinOverScarf(order: readonly CreaturePart[]): CreaturePart[] {
+/** The order of a head that hangs or has fallen, from the front or the side:
+ *  what is round the neck goes under it, never across its eyes and mouth. */
+export function chinOverScarf(order: readonly CreaturePart[]): CreaturePart[] {
   return order
     .filter((p) => p !== "scarf")
     .flatMap((p) => (p === "earFar" ? ["scarf", p] : p));
+}
+
+/**
+ * The same with a raised arm over the torso, from the front and from behind:
+ * its shoulder is open there, and the torso's line would cross it. What lies on
+ * the shoulder (`shoulder`, a scarf, a ruff) stays over the arm. Out of a
+ * costume that covers the shoulders (`liesOverShoulders`) it comes from under
+ * the torso instead. `strapAgain`: its shoulder layer is a strap's end
+ * (champion-redesign/over-clothes.ts), which goes under the head from behind
+ * too, where a garment on that layer hangs over it.
+ */
+export function raisedOverTorso<Part>(
+  order: readonly Part[],
+  raised: Readonly<Record<"armL" | "armR", boolean>>,
+  nameOf: (part: Part) => CreaturePart,
+  dir: "down" | "up",
+  { skin, strapAgain }: { skin?: string | null; strapAgain?: boolean } = {},
+): readonly Part[] {
+  if (!raised.armL && !raised.armR) return order;
+  // An arm drawn by itself has no torso to lie on.
+  if (!order.some((part) => nameOf(part) === "body")) return order;
+  const isUp = (part: Part) => {
+      const name = nameOf(part);
+      return (name === "armL" || name === "armR") && raised[name];
+    },
+    up = order.filter(isUp),
+    isStrap = (part: Part) => !!strapAgain && nameOf(part) === "shoulder",
+    strap = order.filter(isStrap),
+    under = liesOverShoulders(skin, dir);
+  return order
+    .filter((part) => !isUp(part) && !isStrap(part))
+    .flatMap((part) =>
+      nameOf(part) !== "body"
+        ? [part]
+        : under
+          ? [...up, part, ...strap]
+          : [part, ...up, ...strap],
+    );
 }

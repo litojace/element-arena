@@ -140,7 +140,7 @@ export const ARENA_LIFETIME: Record<DataKeys<Arena>, Lifetime> = {
   fixedCourt: "room",
   botPets: "room",
   arcade: "room",
-  introPlayed: "room",
+  introWins: "room",
   petSeed: "room",
   /** The seats themselves. */
   players: "room",
@@ -253,6 +253,8 @@ export const ARENA_PRIVATE_LIFETIME: Record<string, Lifetime> = {
   trampled: "derived",
   /** Guards against a reflection reflecting. */
   petReflecting: "derived",
+  /** True only while overtime's drain takes its health. */
+  draining: "derived",
 };
 
 /**

@@ -83,26 +83,24 @@ const end = (turn: number) =>
       line("M-6.6 -14.4Q0 -17.6 6.6 -14.4", HEMP.ink, 1.1, 0.7),
     `rotate(${turn})`,
   );
-const knot = (at: string) =>
-  group(
-    end(-36) +
-      end(32) +
-      path(
-        "M-7 -4.6Q0 -8 7 -4.6Q9 0 7 4.6Q0 8 -7 4.6Q-9 0 -7 -4.6Z",
-        HEMP.base,
-      ) +
-      line("M-3.4 -4.4Q-1.8 0 -3.4 4.4M2.6 -4.8Q4 0 2.6 4.8", HEMP.deep, 1.3),
-    at,
-  );
-const KNOT: Record<RedesignView, string> = {
-  down: "translate(100 64) scale(1.06)",
-  left: "translate(73 66.4) rotate(-14) scale(.8 1)",
-  up: "",
-};
+const heart =
+  path("M-7 -4.6Q0 -8 7 -4.6Q9 0 7 4.6Q0 8 -7 4.6Q-9 0 -7 -4.6Z", HEMP.base) +
+  line("M-3.4 -4.4Q-1.8 0 -3.4 4.4M2.6 -4.8Q4 0 2.6 4.8", HEMP.deep, 1.3);
+const knot = (at: string) => group(end(-36) + end(32) + heart, at);
+/** From the side: the far end behind, the knot narrow, the near end toward us. */
+const knotAside = group(
+  group(end(-20), "translate(-1 0) scale(.5 .94)") +
+    group(end(30), "translate(1.6 0) scale(.72 1)") +
+    group(heart, "scale(.62 1)"),
+  "translate(65.4 66.6) rotate(14)",
+);
+const KNOT = "translate(100 64) scale(1.06)";
 export const headwear = ({ dir }: TailorView): TailoredLayers => ({
   head: {
     over: (k) =>
       woundCloth(k, "dauriu", { ...BAND[dir], turns: 3, tones: HEMP }),
   },
-  ...(KNOT[dir] && { flame: { over: () => knot(KNOT[dir]) } }),
+  ...(dir === "left"
+    ? { flame: { over: () => knotAside } }
+    : dir === "down" && { flame: { over: () => knot(KNOT) } }),
 });

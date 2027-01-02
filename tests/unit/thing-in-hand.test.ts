@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { withThing } from "../../apps/client/src/story/comic/cast/thing-in-hand";
+import {
+  swungTo,
+  withThing,
+} from "../../apps/client/src/story/comic/cast/thing-in-hand";
 import type { ThingInHand } from "../../apps/client/src/story/comic/comic-types";
 
 /** An image that remembers what it was last told, and answers itself. */
@@ -59,5 +62,29 @@ describe("a thing in a figure's hand", () => {
 
   it("that doesn't point is never mirrored", () => {
     expect(held(PEN, "left").flipped).toBe(false);
+  });
+});
+
+describe("a thing that swings (a bundle on a stick)", () => {
+  const thing = {
+    picture: "snack-on-stick",
+    x: 38,
+    up: 24,
+    width: 64,
+    swings: { degrees: 3, about: { x: 8, up: 4 }, every: 430 },
+  } as const;
+  it("hangs at rest when its figure stands, and in a still", () => {
+    for (const frame of [{ speed: 0, ms: 200 }, { speed: 1 }])
+      expect(swungTo(thing, frame)).toEqual({ x: 38, up: 24, turned: 0 });
+  });
+  it("swings both ways with the steps, and never leaves the hand", () => {
+    const reach = Math.hypot(30, 20);
+    const turns = Array.from({ length: 20 }, (_, i) => {
+      const { x, up, turned } = swungTo(thing, { speed: 1, ms: i * 43 });
+      expect(Math.hypot(x - 8, up - 4)).toBeCloseTo(reach);
+      return (turned * 180) / Math.PI;
+    });
+    expect(Math.max(...turns)).toBeCloseTo(3, 0);
+    expect(Math.min(...turns)).toBeCloseTo(-3, 0);
   });
 });

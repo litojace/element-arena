@@ -32,6 +32,8 @@ const lines: Lines<typeof plaza> = {
   "plaza.place.leader.pin": "RÉCORDS",
   "plaza.place.pond.name": "Estanque de pesca",
   "plaza.place.pond.blurb": "Lanza el anzuelo, llena el Libro de peces",
+  "plaza.place.story.name": "Historia",
+  "plaza.place.story.blurb": "Ve a ver quién desafina por ahí",
   "plaza.fish.name.ember-minnow": "Pececito Brasa",
   "plaza.fish.name.tide-guppy": "Guppy Marea",
   "plaza.fish.name.pebble-carp": "Carpa Guijarro",

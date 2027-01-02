@@ -85,7 +85,6 @@ async function goFromSettings(page: Page, tap: boolean) {
   await prepareBotRoom(page);
   await press(go);
   await pushUntilBattle(page);
-  await expect(page.locator("#battle-coach")).toBeVisible();
 }
 /** Keep snapshots coming until an input the client sent passes `what`. */
 async function sent(page: Page, what: "move" | "skill") {

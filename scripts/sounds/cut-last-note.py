@@ -1,5 +1,6 @@
 """Make the Keepers' sounds: the clean note each gives back (story-gives-do to
--ti), the seven notes the Keepers hold while Fawnfare
+-ti) and the player's own beside them, for the Plaza's fountain
+(story-high-do), the seven notes the Keepers hold while Fawnfare
 waits (story-seven-held, a loop), each of them alone as the Octave builds them
 up (story-held-do to -ti, loops), and the eighth, the player's own
 (story-eighth-note), with those seven still under it.
@@ -79,14 +80,25 @@ for name, one in held.items():
     print(f"  gain: {np.abs(one).max() / top:.3f} of story-seven-held's")
 
 LONG = 7.0
-# What each gives back: the struck bar at its note, and its own voice holding
-# it, an octave under and in tune at last (the owner's "Nốt mới", 1 Jan).
+
+
+def clean_note(hz, voice):
+    """What each gives back: the struck bar at its note, and its own voice
+    holding it, an octave under and in tune at last (the owner's "Nốt mới",
+    1 Jan)."""
+    sung = going_round(loudest(voice), 2.3)
+    return mix((fade(struck(hz), 0.0, 0.35), 0.0, 1.0), (fade(sung, 0.25, 1.1), 0.03, 0.45))
+
+
 for i, name in zip((0, 2, 4, 5, 7, 9, 11), KEEPERS):
     hz = C5 * 2 ** (i / 12)
-    sung = going_round(loudest(keeper(name, hz / 2)), 2.3)
-    given = mix((fade(struck(hz), 0.0, 0.35), 0.0, 1.0), (fade(sung, 0.25, 1.1), 0.03, 0.45))
+    given = clean_note(hz, keeper(name, hz / 2))
     save(f"story-gives-{name}", given)
     print(f"  gain: {GIVEN / heard(given / np.abs(given).max() * PEAK):.4f}")
+# The player's, DO an octave up, for the Plaza's fountain (the owner's "Dùng
+# nốt mới", 2 Jan). Its gain (story-finale.ts) is set by a phone's speaker,
+# level with TI's, its neighbor on the keys.
+save("story-high-do", clean_note(2 * C5, round_(C5, **PLAYER)))
 
 SEVEN_UNDER = 1.036  # the seven, under the eighth: as loud as they hung
 # They come in this fast (s), under the strike: the held seven leave as fast

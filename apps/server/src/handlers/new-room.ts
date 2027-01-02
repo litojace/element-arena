@@ -8,8 +8,7 @@ import {
   FIGHTER_IDS,
   type Reply,
   picksHidden,
-  INTRO_ROUNDS,
-  introRounds,
+  introWins,
   FILL_MODES,
   type CharacterId,
   type FillMode,
@@ -38,6 +37,7 @@ import type { AccountProvider } from "../accounts.js";
 import { ArcadeArena } from "../arcade.js";
 import {
   BotBrain,
+  levelFor,
   BOT_DIFFICULTIES,
   botTitle,
   FILL_BOT_LEVEL,
@@ -51,6 +51,7 @@ import type {
 } from "../matchmaking.js";
 import type { Parties } from "../party.js";
 import { createRaidArena } from "../raid-bosses.js";
+import { mayStartRaid } from "../raid-doors.js";
 import { startMatch } from "../room-phases.js";
 import { lockWith, type RoomListingState } from "../room-lock.js";
 import type { Session } from "../server.js";
@@ -139,7 +140,7 @@ const createSchema = identitySchema
   .strict();
 /**
  * How long a bot match waits to learn whether its player is new (their
- * finished matches, for INTRO_ROUNDS) before it starts at full length.
+ * record, for INTRO_ROUNDS) before it starts at full length.
  */
 const INTRO_CHECK_MS = 1500;
 /** Six-character room codes: no 0/O or 1/I, so a code read aloud works. */
@@ -261,6 +262,20 @@ export function registerNewRoomHandlers(
     const lock = result.data.password
       ? await lockWith(result.data.password)
       : undefined;
+    // Read before those checks too: only a boss's own raid asks.
+    const startsBoss =
+      result.data.mode === "raid" &&
+      result.data.spire === undefined &&
+      !result.data.weekly;
+    if (startsBoss) {
+      const open = await mayStartRaid(
+        accounts,
+        socket,
+        result.data.boss ?? RAID_BOSS_ORDER[0],
+      );
+      if (!socket.connected || !requirePlayer(cb)) return;
+      if (!open) return fail(cb, "That boss isn't open for you yet.");
+    }
     if (getSession(socket.id))
       return fail(cb, "Leave your current room first.");
     if (updating(cb)) return;
@@ -347,12 +362,12 @@ export function registerNewRoomHandlers(
     attach(arena, result.data.name, cb);
   });
   /**
-   * The matches this account has finished, for a new player's short first
-   * matches (INTRO_ROUNDS), or undefined: not known in time, or already
-   * past them (remembered for this connection, so only a new player's
-   * bot matches ask the database). Unknown always means a full match.
+   * The matches this account has won, for a new player's short first matches
+   * (INTRO_ROUNDS), or undefined: not known in time, or already past them
+   * (remembered for this connection, so only a new player's bot matches ask
+   * the database). Unknown always means a full match.
    */
-  const matchesFinished = async (): Promise<number | undefined> => {
+  const winsWhileNew = async (): Promise<number | undefined> => {
     if (socket.data.introOver) return undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -367,8 +382,9 @@ export function registerNewRoomHandlers(
           }),
         ]),
       );
-      if (progress.matches >= INTRO_ROUNDS.length) socket.data.introOver = true;
-      return progress.matches;
+      const wins = introWins(progress);
+      if (wins === undefined) socket.data.introOver = true;
+      return wins;
     } catch {
       return undefined;
     } finally {
@@ -388,7 +404,7 @@ export function registerNewRoomHandlers(
     if (updating(cb)) return;
     // A new player's first matches are short. The weekly arcade keeps its
     // own rules. Everything below is checked after the answer, as before.
-    const played = result.data.arcade ? undefined : await matchesFinished();
+    const wins = result.data.arcade ? undefined : await winsWhileNew();
     if (!socket.connected || !ownsConnection(socket) || !requirePlayer(cb))
       return;
     if (getSession(socket.id))
@@ -410,7 +426,7 @@ export function registerNewRoomHandlers(
       ? new ArcadeArena(code, result.data.arcade, weekly.week)
       : new Arena(code);
     enableCourts(a);
-    if (introRounds(played) !== undefined) a.introPlayed = played;
+    a.introWins = wins;
     rooms.set(code, a);
     if (result.data.quick) {
       leaveQuick("bot");
@@ -435,7 +451,10 @@ export function registerNewRoomHandlers(
       ready: true,
       locked: true,
     });
-    a.bots.set(botId, new BotBrain(botId, difficulty, randomInt(1, 2 ** 31)));
+    a.bots.set(
+      botId,
+      new BotBrain(botId, levelFor(difficulty, wins), randomInt(1, 2 ** 31)),
+    );
     startMatch(a);
     broadcast(a);
   });

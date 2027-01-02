@@ -3,6 +3,8 @@
 // thể thu nhỏ size chữ tí xíu để nhỏ lại nhưng thay đổi size nhân vật như vậy
 // là messed up".
 import { describe, expect, it } from "vitest";
+import { LAST_PAGE } from "../../apps/client/src/story/comic/chapters/finale-last-page";
+import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { CHARACTERS } from "@arena/shared";
 
@@ -32,7 +34,11 @@ describe("a champion's size in the comics", () => {
     let compared = 0;
     for (const { where, panel } of panels) {
       const standing = panel.actors.filter(
-        (a) => isChampion(a.who) && !a.noShadow && !a.on && a.spot.bottom >= 0,
+        (a) =>
+          isChampion(a.who) &&
+          (!a.noShadow || a.noShadow === "an Echo") &&
+          !a.on &&
+          a.spot.bottom >= 0,
       );
       for (const one of standing) {
         const row = standing
@@ -72,5 +78,20 @@ describe("a champion's size in the comics", () => {
     expect(standing.filter((a) => a.height < 0.88 * asked(a.bottom))).toEqual(
       [],
     );
+  });
+
+  // Owner, 1 Jan, on the last two pages: "đoạn này rùa và nai lớn quá". The
+  // newcomer stood taller than you, and Fawnfare as tall.
+  it("has the newcomer and Fawnfare small beside you on the last pages", () => {
+    const [meets, ...close] = LAST_PAGE.map(({ panels: [panel] }) => panel);
+    const tall = (panel: ComicPanel, who: string) =>
+      panel.actors.find((a) => a.who === who)!.spot.height;
+    const you = tall(meets, "you");
+    expect(tall(meets, "newcomer") / you).toBeCloseTo(0.62);
+    expect(tall(meets, "fawnfare") / you).toBeCloseTo(0.7);
+    for (const panel of close) {
+      expect(tall(panel, "newcomer")).toBeLessThan(tall(meets, "newcomer"));
+      expect(tall(panel, "fawnfare")).toBe(tall(meets, "fawnfare"));
+    }
   });
 });

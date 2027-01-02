@@ -63,7 +63,11 @@ import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 import { redesignOf, type ArmPose } from "./champion-redesign/registry";
 import { layRedesign } from "./champion-redesign/draw";
 import { giveToPaw } from "./champion-redesign/hugged";
-import { liftOverClothes } from "./champion-redesign/over-clothes";
+import {
+  liftOverClothes,
+  isOnlyRaised,
+  overRaisedArms,
+} from "./champion-redesign/over-clothes";
 import { underWhatIsHeld } from "./champion-redesign/shoulder-piece";
 import { usedDefs } from "./champion-redesign/used-defs";
 /**
@@ -1178,7 +1182,9 @@ export function creatureLayers(
     arms,
     // A tailored costume sews its own.
     sleeve: costume ? null : sleeveOf(id, art, p),
-    sleeveless: costume ? null : sleevelessCloth(id, art, p),
+    sleeveless: costume
+      ? (costume.armholes ?? null)
+      : sleevelessCloth(id, art, p),
     tailoredArms: !!costume && !costume.bareArms,
     heldTouch: costume?.heldTouch,
     nearEarInFront: nearEarInFront(id, art, look?.skin),
@@ -1209,6 +1215,7 @@ export function creatureLayers(
       arms === "raised",
       small,
     );
+  if (!profile) overRaisedArms(layers, back ? "up" : "down");
   giveToPaw(layers, id, dir, arms);
   // A costume with a face of its own (a hood's) drew its smile just now.
   if (layers.head && isStoryMood(mood))
@@ -1447,8 +1454,11 @@ export function creatureSvgRenderer(
     dir === "down"
       ? front.slice(frontFace).filter((p) => p === "scarf")
       : order.slice(lastFace + 1);
+  // (What goes on over a raised arm is for one alone.)
+  const shown = (p: CreaturePart) =>
+    arms !== "raised" && isOnlyRaised(layers[p]) ? "" : layers[p];
   const group = (p: CreaturePart) =>
-    `<g class="fighter-${p === "body" ? "torso" : p}">${layers[p]}</g>`;
+    `<g class="fighter-${p === "body" ? "torso" : p}">${shown(p)}</g>`;
   const ground = groundEllipse(id);
   return (
     part?: CreaturePart,

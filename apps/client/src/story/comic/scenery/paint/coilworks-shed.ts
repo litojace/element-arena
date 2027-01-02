@@ -1,7 +1,7 @@
 /**
  * The works' shed from inside (chapter 7): the wall and floor round the band's
- * stage, seen from across the floor (coilworks-floor.ts) and from its front row
- * (coilworks-screen.ts).
+ * stage, for the world trail. (The comic's is modeled: scripts/comic-blender/
+ * coil_works.)
  */
 import { FRAME } from "../vale-frame";
 import { css, mix, type Ctx } from "./brush";

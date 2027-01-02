@@ -18,13 +18,14 @@ const config: CapacitorConfig = {
     contentInset: "never",
     // A game: no rubber-band scrolling of the whole page.
     scrollEnabled: false,
-    backgroundColor: "#0b1020",
+    // The dawn sky's middle color (index.html), until the page draws it.
+    backgroundColor: "#f3d4cf",
   },
   // The Android app (docs/android-app.md). Its pages load from
   // https://localhost (Capacitor's default Android scheme), an origin the
   // game server accepts like capacitor://localhost.
   android: {
-    backgroundColor: "#0b1020",
+    backgroundColor: "#f3d4cf",
     // Every plugin but the store's: the Android app sells nothing until
     // Google Play Billing is set up for the Founder pack (owner first), so
     // Play Billing isn't even in the build (no BILLING permission).

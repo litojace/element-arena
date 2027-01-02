@@ -1,8 +1,8 @@
 /** Chapter 2 before its Keeper (T8): panel 10, Tidelotl in full. */
 import { ROW } from "../backdrops/shallows-ground";
-import type { ComicActor, PictureProp } from "../comic-types";
+import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
-import { fallingSplash } from "./chapter-2-splash";
+import { DUSK, splashAt, swellAt } from "./chapter-2-waters";
 
 /** On its idol's steps, the idol's castle behind its own. */
 const TIDELOTL_AT = { x: 55, bottom: 15, height: 49 } as const;
@@ -39,37 +39,20 @@ const SQUINTING: ComicActor = {
   spot: TIDELOTL_AT,
 };
 
-/** A wave that rises behind the king, `height` tall. */
-const wave = (x: number, height: number): PictureProp => ({
-  picture: "shallows-wave",
-  spot: { x, bottom: 19, height },
-  at: 2900,
-  over: 300,
-  grow: {
-    from: { x: 0.9, y: 0.1 },
-    about: { x, y: 90 },
-    at: 2900,
-    ms: 1300,
-  },
-});
+/** A wave that rises behind the king. */
+const wave = (x: number, size: number) =>
+  swellAt({ x, bottom: 20, size }, { lands: 4300, wash: DUSK });
 
 /**
  * The water it surges out of: high and wide enough to hide all of it, so it
  * is there when the water falls.
  */
-const SPLASH = fallingSplash({
-  spot: {
-    x: TIDELOTL_AT.x,
-    bottom: TIDELOTL_AT.bottom - 3,
-    height: 82,
-  },
-  at: 560,
-  rises: 500,
-  dropsAt: 1160,
-  falls: 640,
-  narrow: 0.7,
-  over: 260,
-});
+const SPLASH = splashAt(
+  // (Its foam lies before his feet, over his shadow.)
+  { x: TIDELOTL_AT.x, bottom: TIDELOTL_AT.bottom - 3, size: 1.2 },
+  560,
+  { front: true, wash: DUSK },
+);
 
 export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
   {
@@ -88,7 +71,7 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
           ms: 2600,
         },
         shake: { at: 800, strength: "strong" },
-        props: [SPLASH],
+        waters: [SPLASH],
         actors: [
           {
             who: "tidelotl",
@@ -219,7 +202,8 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
           ms: 5000,
         },
         shake: { at: 3400, strength: "light" },
-        props: [wave(27, 66), wave(84, 74)],
+        // (Its crest stands left of the words, over the friends.)
+        waters: [wave(24, 1.15), wave(81, 1.28)],
         actors: [
           {
             who: "tidelotl",

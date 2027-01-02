@@ -1,3 +1,4 @@
+import { bandFrontEnd, edgeOn } from "../../props/edge-on";
 import { dot, group, path } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
@@ -73,22 +74,30 @@ const BAND: TiltedRing = {
 };
 const crescentBand = (k: Kit, dir: RedesignView) =>
   headband(k, dir, BAND, MIDNIGHT) +
-  standingRound(
-    dir,
-    BAND,
-    dir === "up"
-      ? []
-      : [
-          {
-            art: group(
-              path(CRESCENT, MOON, ' stroke-linejoin="round"'),
-              "scale(1.1)",
-            ),
-            u: dir === "left" ? -0.6 : 0,
-          },
-        ],
-    0,
-  );
+  (dir === "left"
+    ? edgeOn(bandFrontEnd(BAND), {
+        shape: CRESCENT,
+        wall: "#b98a3a",
+        face: path(CRESCENT, MOON, ' stroke-linejoin="round"'),
+        deep: 1.6,
+        wide: 0.5,
+      })
+    : standingRound(
+        dir,
+        BAND,
+        dir === "up"
+          ? []
+          : [
+              {
+                art: group(
+                  path(CRESCENT, MOON, ' stroke-linejoin="round"'),
+                  "scale(1.1)",
+                ),
+                u: 0,
+              },
+            ],
+        0,
+      ));
 
 /**
  * Astrabun "Moon Blink": here and gone between two moonbeams, in midnight

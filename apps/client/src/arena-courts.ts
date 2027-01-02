@@ -2,7 +2,6 @@ import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { ARENAS, RULES, type CourtLayout, type Rect } from "@arena/shared";
 import { COURT_ART } from "./courts";
 import { modeledPictures } from "./courts/modeled-pictures";
-import type { Prepare } from "./courts/types";
 import {
   BLOCK_PAD,
   SURROUND_RECT,
@@ -25,9 +24,9 @@ export {
 };
 
 /**
- * The duel courts' plumbing (Bamboo Dojo, Lily Marsh, Sweet Kitchen, Toy Box:
- * the pictures themselves are in courts/), and the painting kit the raid
- * arenas and the Spire share (paintKit). Everything is painted once into
+ * The duel courts' plumbing (the pictures themselves are in courts/), and the
+ * painting kit of the raid arenas still painted by code and the Spire's summit
+ * grades (paintKit). Everything is painted once into
  * canvases (no per-frame cost).
  *
  * One camera and one sun for everything:
@@ -71,30 +70,6 @@ const mix = (a: string, b: string, t: number) => {
     B = p(b);
   return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`;
 };
-function hull(pts: [number, number][]) {
-  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cross = (o: number[], a: number[], b: number[]) =>
-    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lo: [number, number][] = [],
-    up: [number, number][] = [];
-  for (const q of p) {
-    while (
-      lo.length >= 2 &&
-      cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0
-    )
-      lo.pop();
-    lo.push(q);
-  }
-  for (const q of [...p].reverse()) {
-    while (
-      up.length >= 2 &&
-      cross(up[up.length - 2], up[up.length - 1], q) <= 0
-    )
-      up.pop();
-    up.push(q);
-  }
-  return [...lo.slice(0, -1), ...up.slice(0, -1)];
-}
 function fillPoly(s: Ctx, pts: [number, number][]) {
   s.beginPath();
   pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
@@ -175,21 +150,6 @@ function shadows(c: Ctx, draw: (s: Ctx) => void) {
   c.drawImage(layer, -(cw + 100), 0);
   c.restore();
 }
-/** The ground darkens right where something stands on it. */
-function contact(
-  c: Ctx,
-  x: number,
-  y: number,
-  w: number,
-  depth: number,
-  a: number,
-) {
-  const g = c.createLinearGradient(0, y, 0, y + depth);
-  g.addColorStop(0, `rgba(25,20,10,${a})`);
-  g.addColorStop(1, "rgba(25,20,10,0)");
-  c.fillStyle = g;
-  c.fillRect(x - 6, y, w + 12, depth);
-}
 
 // ─────────────────────────── Courts ───────────────────────────
 
@@ -261,99 +221,6 @@ function pebbles(c: Ctx, n: number, light: string, dark: string, s0: number) {
     c.fill();
   }
 }
-/**
- * Flagstones: big, roughly square slabs laid in staggered rows. Seen at the
- * camera's angle a square slab is drawn K times as tall as it is wide. Each
- * slab is lit from the upper left, with a hairline of grout between.
- * Returns the joints between slabs (for glowing seams).
- */
-function flagstones(
-  c: Ctx,
-  tones: [string, string],
-  grout: string,
-  s0: number,
-  missing = 0,
-) {
-  c.fillStyle = grout;
-  c.fillRect(0, 0, W, H);
-  seed = s0;
-  const joints: [number, number, number, number][] = [];
-  for (let y = -20; y < H + 20;) {
-    const side = 96 + R() * 34,
-      rh = side * K;
-    for (let x = -side * R(); x < W + 20;) {
-      const w = side * (0.75 + R() * 0.6);
-      // Slabs aren't cut perfectly: corners wander a few pixels.
-      const j = () => (R() - 0.5) * 4;
-      const pts: [number, number][] = [
-        [x + 2 + j(), y + 2 + j()],
-        [x + w - 2 + j(), y + 2 + j()],
-        [x + w - 2 + j(), y + rh - 2 + j()],
-        [x + 2 + j(), y + rh - 2 + j()],
-      ];
-      if (missing && R() < missing) {
-        c.fillStyle = "#6b5a40";
-        fillPoly(c, pts);
-        c.fillStyle = "rgba(70,110,40,0.7)";
-        ell(c, x + w / 2, y + rh / 2, 12, 6);
-        c.fill();
-      } else {
-        const base = mix(tones[0], tones[1], R());
-        const g = c.createLinearGradient(x, y, x + w, y + rh);
-        g.addColorStop(0, mix(base, "#fffaf0", 0.1));
-        g.addColorStop(1, mix(base, "#000000", 0.1));
-        c.fillStyle = g;
-        fillPoly(c, pts);
-        // Lit near edge, shaded far edge: slabs sit very slightly proud.
-        c.strokeStyle = "rgba(255,250,236,0.2)";
-        c.lineWidth = 1.5;
-        c.beginPath();
-        c.moveTo(pts[3][0], pts[3][1]);
-        c.lineTo(pts[0][0], pts[0][1]);
-        c.lineTo(pts[1][0], pts[1][1]);
-        c.stroke();
-        c.strokeStyle = "rgba(20,14,8,0.3)";
-        c.beginPath();
-        c.moveTo(pts[1][0], pts[1][1]);
-        c.lineTo(pts[2][0], pts[2][1]);
-        c.lineTo(pts[3][0], pts[3][1]);
-        c.stroke();
-        // Wear: a few pits and a hairline crack now and then.
-        for (let k = 0; k < 3; k++) {
-          c.fillStyle = "rgba(20,14,8,0.18)";
-          ell(
-            c,
-            x + 8 + R() * (w - 16),
-            y + 6 + R() * (rh - 12),
-            1.5 + R() * 2,
-            1 + R(),
-          );
-          c.fill();
-        }
-        if (R() < 0.18) {
-          c.strokeStyle = "rgba(20,14,8,0.3)";
-          c.lineWidth = 1;
-          c.beginPath();
-          const cx = x + w * (0.2 + R() * 0.6);
-          c.moveTo(cx, y + 4);
-          c.lineTo(cx + (R() - 0.5) * 20, y + rh * 0.5);
-          c.lineTo(cx + (R() - 0.5) * 24, y + rh - 4);
-          c.stroke();
-        }
-      }
-      joints.push([x + w, y, x + w, y + rh]);
-      x += w;
-    }
-    joints.push([0, y + rh, W, y + rh]);
-    y += rh;
-  }
-  grain(c, 0, 0, W, H, 0.35, s0 + 1, [
-    [140, 1],
-    [30, 0.5],
-    [3, 0.35],
-  ]);
-  return joints;
-}
 function lights(c: Ctx, list: Light[]) {
   for (const [x, y, r, a, col] of list) {
     const g = c.createRadialGradient(x, y, 0, x, y, r);
@@ -402,16 +269,6 @@ function grade(c: Ctx, warm: number, vignette: number) {
 export function paintCourtFloor(c: Ctx, id: CourtId, layout: CourtLayout) {
   COURT_ART[id].floor(c, layout);
 }
-/**
- * The same floor's pure work over frames, then its drawing (Prepare,
- * courts/types.ts): none ahead for a floor that has no big work.
- */
-export function* prepareCourtFloor(id: CourtId, layout: CourtLayout): Prepare {
-  const art = COURT_ART[id];
-  if (art.prepareFloor) return yield* art.prepareFloor(layout);
-  return (c) => art.floor(c, layout);
-}
-
 /** A block's picture size (world px) and where its top-left sits. */
 export function courtBlockFrame(foot: Rect) {
   return {
@@ -451,27 +308,18 @@ export function paintCourtStands(c: Ctx, id: CourtId) {
   COURT_ART[id].stands(c);
 }
 
-/** Where this court's surround lies, in world px. */
-export const surroundRect = (id: CourtId): Rect =>
-  COURT_ART[id].surroundRect ?? SURROUND_RECT;
 /** The parts of its picture the battle shows, and where. */
 export const courtSurroundPieces = (id: CourtId) =>
-  surroundPieces(surroundRect(id), SHARP_SIDED.has(id));
+  surroundPieces(SURROUND_RECT, SHARP_SIDED.has(id));
 /**
  * Everything past a court's left and right walls and below its apron, in
- * world px from surroundRect's corner: the court's own ground, plain and
+ * world px from SURROUND_RECT's corner: the court's own ground, plain and
  * darker away from the court, so a phone camera that looks past the walls
  * (follow-camera.ts) never shows the empty background. The stands, the
  * apron and the world beyond the stands are drawn over it.
  */
 export function paintCourtSurround(c: Ctx, id: CourtId) {
   COURT_ART[id].surround(c);
-}
-/** The same surround's pure work over frames, then its drawing (Prepare). */
-export function* prepareCourtSurround(id: CourtId): Prepare {
-  const art = COURT_ART[id];
-  if (art.prepareSurround) return yield* art.prepareSurround();
-  return (c) => art.surround(c);
 }
 /**
  * The far side of each court above its stands, a W×COURT_BEYOND picture
@@ -490,16 +338,12 @@ export const paintKit = {
   K,
   SUNV,
   ell,
-  gEll,
   mix,
-  hull,
   fillPoly,
   grain,
   shadows,
-  contact,
   lights,
   grade,
-  flagstones,
   pebbles,
   /** Restart the shared random sequence (paintings are repeatable). */
   reseed(n: number) {
@@ -510,18 +354,17 @@ export const paintKit = {
 export type Light = [number, number, number, number, string];
 
 /**
- * Whether what a court is painted from is here: a modeled court's pictures
- * (courts/modeled-court.ts), asked for if not. Any other court paints from
- * code alone. `owner` keeps them until it drops them (art/picture-shelf.ts).
+ * Whether what a court is painted from is here: its pictures
+ * (courts/modeled-court.ts), asked for if not. `owner` keeps them until it drops them (art/picture-shelf.ts).
  */
 export const courtPicturesReady = (id: CourtId, owner: string) =>
-  modeledPictures.ready(COURT_ART[id].pictures ?? [], `${owner} "${id}"`);
+  modeledPictures.ready(COURT_ART[id].pictures, `${owner} "${id}"`);
 /** The same, for a painter that can wait. */
 export const whenCourtPicturesReady = (id: CourtId, owner: string) =>
-  modeledPictures.whenReady(COURT_ART[id].pictures ?? [], `${owner} "${id}"`);
+  modeledPictures.whenReady(COURT_ART[id].pictures, `${owner} "${id}"`);
 /** `owner` has painted the court: it needs the pictures no more. */
 export const dropCourtPictures = (id: CourtId, owner: string) =>
-  modeledPictures.drop(COURT_ART[id].pictures ?? [], `${owner} "${id}"`);
+  modeledPictures.drop(COURT_ART[id].pictures, `${owner} "${id}"`);
 
 /** Both, for the battle's ground (GroundTextures.ready). */
 export const paintedFrom = (id: CourtId | undefined, owner: string) =>

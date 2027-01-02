@@ -8,7 +8,7 @@ import { openBlank, withPage } from "./browser";
 import { momentOf } from "./moment";
 import type { Race } from "./page/race";
 
-const [, , bosses, moments = "1,2,3", rounds = "3", looks = ",a"] =
+const [, , bosses, moments = "1,2,3", rounds = "3", looks = ",2.0"] =
   process.argv;
 const slowdown = Number(process.env.CPU_SLOWDOWN ?? 1);
 const middle = (values: number[]) =>

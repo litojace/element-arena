@@ -12,6 +12,9 @@ const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const IMPORT =
   /(?:^|\n)\s*(?:import|export)\s+(?!type\b)(?:[^"';]*?\sfrom\s+)?["'](\.[^"']+)["']/g;
 
+/** The file an import names: code goes without its ending, data with it. */
+const fileOf = (path) => (path.endsWith(".json") ? path : path + ".ts");
+
 /**
  * The files `entries` are painted from: themselves and what they import,
  * all relative to the repository, sorted. An import inside one of `follow`
@@ -27,7 +30,7 @@ export function paintedFrom(entries, { follow, leaves = [] }) {
     seen.add(file);
     if (leaves.includes(file)) return;
     for (const [, path] of readFileSync(ROOT + file, "utf8").matchAll(IMPORT)) {
-      const to = relative(ROOT, join(ROOT, dirname(file), path + ".ts"));
+      const to = relative(ROOT, join(ROOT, dirname(file), fileOf(path)));
       if (leaves.includes(to) || follow.some((dir) => to.startsWith(dir)))
         visit(to);
     }

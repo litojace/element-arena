@@ -20,6 +20,7 @@ import type { CharacterId } from "../../../../packages/shared/src/index";
 import { t } from "../i18n";
 import { showRoad } from "./mastery/mastery-tab";
 import { DELETE_WORD, saysDelete } from "./delete-account-form";
+import { untoldPurchases } from "../net/api-problem";
 import "./profile.css";
 import "./match-history.css";
 
@@ -291,8 +292,13 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       if (!closed) panel.close();
     } catch (error) {
       view.deleteBusy = false;
-      view.deleteMessage =
-        error instanceof Error ? error.message : t("players.failed");
+      // Refused until the player knows what they bought goes too: the form
+      // now says so itself.
+      view.deleteMessage = untoldPurchases(error)
+        ? ""
+        : error instanceof Error
+          ? error.message
+          : t("players.failed");
       render();
       // The box was disabled while waiting, which took the focus away: put
       // it back so Enter tries again (as the name form does).

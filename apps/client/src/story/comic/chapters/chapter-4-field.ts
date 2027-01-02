@@ -69,6 +69,7 @@ const before = (mood: ComicActor["mood"]): ComicActor[] => [
     pose: "idle",
     facing: "right",
     mood: "normal",
+    gaze: "up-right",
     layer: "mid",
     spot: { x: 54.9, bottom: HEIGHTS_GROUND.fieldBack, height: 21 },
   },
@@ -77,6 +78,7 @@ const before = (mood: ComicActor["mood"]): ComicActor[] => [
     pose: "idle",
     facing: "right",
     mood,
+    gaze: "up-right",
     layer: "mid",
     spot: { x: 58.4, bottom: HEIGHTS_GROUND.fieldBack, height: 21 },
   },
@@ -217,6 +219,9 @@ export const CHAPTER_4_FIELD: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.field.beBig",
+              // (Its tail comes down between you and Astrabun: smaller, it
+              // stays nearer Astrabun in every language.)
+              tight: true,
               left: 16,
               right: 48,
               top: 16,

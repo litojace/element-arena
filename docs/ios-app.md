@@ -23,7 +23,7 @@ app talks to the same game server on Render and the same Supabase project.
 | `apps/server/src/apple.ts`                  | Trading Apple's sign-in code for a refresh token, and revoking it.                                                                                                                                                     |
 | `supabase/migrations/111_apple_tokens.sql`  | Where the server keeps those tokens.                                                                                                                                                                                   |
 | `scripts/check-native-env.mjs`              | Stops the build if the app's settings are missing.                                                                                                                                                                     |
-| `node scripts/generate-icons.mjs`           | Draws the app icon (default, dark and tinted), launch screen and PWA icons from `scripts/app-icon.svg`.                                                                                                                |
+| `node scripts/generate-icons.mjs`           | Draws the app icon (default, dark and tinted), and PWA icons from `scripts/app-icon.svg`.                                                                                                                              |
 
 The app runs on **iPhone and iPad** (`TARGETED_DEVICE_FAMILY = "1,2"` in
 the Xcode project, since 24 Nov 2026). See [iPad](#ipad) below.

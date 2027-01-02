@@ -1,6 +1,5 @@
 /**
- * Candlewax Peaks from the road in, at dusk (chapter 6; painted by
- * scenery/paint/peaks.ts):
+ * Candlewax Peaks from the road in, at dusk (chapter 6; modeled in scripts/comic-blender):
  *
  * - far: the deep orange sky, the far cones and the lava field;
  * - middle: the slope in its benches, Hearthhollow's nine cold houses, the
@@ -8,7 +7,7 @@
  * - near: the cold offering urn by the road, a web across its mouth.
  */
 import type { Backdrop, Floor } from "./backdrop";
-import { HIGH_LEFT } from "./ground-lights";
+import { DUSK_CLOUDS } from "./peaks-clouds";
 
 /** The lava field, up to the slope's first cliff. */
 const FLOOR: Floor = {
@@ -26,13 +25,12 @@ const FLOOR: Floor = {
 export const PEAKS_BACKDROPS = {
   "peaks-wide": {
     layers: {
-      far: [{ picture: "peaks-far" }],
+      far: [{ picture: "peaks-far" }, DUSK_CLOUDS],
       mid: [{ picture: "peaks-mid" }],
       near: [{ picture: "peaks-urn", anchor: "left" }],
     },
     ground: "painted",
     floor: FLOOR,
-    shadows: HIGH_LEFT,
     light: "dusk",
   },
 } satisfies Record<string, Backdrop>;

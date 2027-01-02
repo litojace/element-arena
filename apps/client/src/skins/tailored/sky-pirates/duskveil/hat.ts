@@ -1,3 +1,4 @@
+import { clothFront, edgeOn, roundShape } from "../../props/edge-on";
 import { dot, flat, group, line } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { lit } from "../../glow";
@@ -74,7 +75,7 @@ const HAT: BroadHat = {
   worn: (k, { round }, dir) => {
     const [u, turn] = PLUME[dir],
       root = round.spot(u, 54),
-      pin = round.spot(dir === "left" ? -0.5 : 0, 53);
+      pin = round.spot(0, 53);
     return (
       grommet(dir) +
       group(
@@ -83,7 +84,15 @@ const HAT: BroadHat = {
       ) +
       (dir === "up"
         ? ""
-        : group(moon, `translate(${pin.x.toFixed(1)} ${pin.y.toFixed(1)})`))
+        : dir === "left"
+          ? edgeOn(clothFront(round, 53), {
+              shape: roundShape(6.6),
+              wall: GOLD.deep,
+              face: moon,
+              deep: 2,
+              wide: 0.5,
+            })
+          : group(moon, `translate(${pin.x.toFixed(1)} ${pin.y.toFixed(1)})`))
     );
   },
 };

@@ -117,7 +117,7 @@ export const VOLTKIT: Record<string, Thing> = {
         54,
         0,
         0.74,
-        fought(COPPER_EDGE, (g, fx) => drawRod(fx, 0, 0, 1, 1)),
+        fought(COPPER_EDGE, (g, fx) => drawRod(fx, { x: 0, y: 0 }, 1, 1)),
       ) +
       // The current from his paw, running into its ball.
       at(

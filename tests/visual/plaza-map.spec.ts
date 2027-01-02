@@ -5,6 +5,7 @@ import {
   PLAZA_PLACES,
   PLAZA_QUESTS,
   plazaPlaceOf,
+  plazaPlaces,
 } from "../../packages/shared/src/plaza";
 
 /*
@@ -12,6 +13,8 @@ import {
  * square open it; it shows every place and sends you walking there. Each
  * daily quest still to do has a Go button to its place.
  */
+/** The harness is a development build: the story's gate is open in it. */
+const places = plazaPlaces({ story: true });
 const me = (page: Page) =>
   page.evaluate(() => {
     const b = (window as any).__plazaWorld.bodyOf("local");
@@ -64,9 +67,9 @@ for (const viewport of [
       const map = page.locator("#pz-map");
       await expect(map).toBeVisible();
       // Every place: a pin on the map and a row in the list.
-      await expect(map.locator(".pz-pin")).toHaveCount(PLAZA_PLACES.length);
+      await expect(map.locator(".pz-pin")).toHaveCount(places.length);
       await expect(map.locator(".pz-map-list button")).toHaveCount(
-        PLAZA_PLACES.length,
+        places.length,
       );
       // You are on it, where you stand.
       await expect(map.locator(".pz-map-dots .me")).toHaveCount(1);
@@ -81,7 +84,7 @@ for (const viewport of [
       expect(view.w / view.h).toBeCloseTo(27 / 17, 1);
       expect(view.h).toBeGreaterThan(phone ? 150 : 300);
       expect(view.b).toBeLessThanOrEqual(panel.b);
-      for (const p of PLAZA_PLACES) {
+      for (const p of places) {
         const pin = await box(page, `.pz-pin[data-place="${p.id}"]`);
         const cx = pin.x + pin.w / 2,
           cy = pin.y + pin.h / 2;

@@ -3,31 +3,14 @@ import {
   useBossRedesign,
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
-import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/design-a";
-import { TWINS_A } from "../../../apps/client/src/boss-redesign/twins/design-a";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
-import { INKPURR_A } from "../../../apps/client/src/boss-redesign/inkpurr/design-a";
 import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/design";
-import { TIDELOTL_A } from "../../../apps/client/src/boss-redesign/tidelotl/design-a";
-import { SNOOZAKU_A } from "../../../apps/client/src/boss-redesign/snoozaku/design-a";
-import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/design-a";
 import { TWINS_UMBRELLA } from "../../../apps/client/src/boss-redesign/twins-umbrella/design-umbrella";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
   // What the game draws now, whichever design each boss is on.
   "2.0": BOSSES_2_0,
-  // The first 2.0 pictures; these four and Cragmuff have designs of our
-  // own since (Cragmuff's first is gone from the code).
-  a: {
-    ...BOSSES_2_0,
-    gloomshade: INKPURR_A,
-    tidewyrm: TIDELOTL_A,
-    somnara: SNOOZAKU_A,
-    prismatail: PRISMELL_A,
-    emberwing: LUMIWICK_A,
-    "storm-twins": TWINS_A,
-  },
   // Cragmuff in the pillar he broke (docs/bosses-own-design/README.md).
   crowned: { grumblecrag: CRAGMUFF_CROWNED },
   // Prismell as the mirror ball (docs/bosses-own-design/prismell.md).
@@ -45,7 +28,7 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they
- * are now, or `shipped`, from the pictures last made of them ("a@shipped" asks
+ * are now, or `shipped`, from the pictures last made of them ("moon@shipped" asks
  * for those by name: a page painted anew takes minutes for a modeled boss).
  */
 export function showDesign(asked = "", shipped = asked.endsWith("@shipped")) {

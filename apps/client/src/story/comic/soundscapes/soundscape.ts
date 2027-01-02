@@ -16,6 +16,9 @@ export interface Place {
   hour: "morning" | "day" | "evening" | "night";
   /** At most two (docs/audio/story-soundscapes.md, "The rules"). */
   beds: readonly BedLayer[];
+  /** Nobody reads to music here (music-rests.ts), and why: it would hide
+   *  what little is heard, or what the place is for. */
+  noMusic?: string;
 }
 
 /** A stretch of a panel with nothing behind it, and why. */
@@ -35,6 +38,12 @@ export interface PanelSound {
   /** Of the place's level: under a line that should be alone. */
   soft?: number;
   hush?: readonly Hush[];
+  /** Nobody's gesture makes a sound in it (acting/gesture-sounds.ts), and why:
+   *  what is light elsewhere is meant tenderly here. */
+  plain?: string;
+  /** No music under it though its place has some, and why: because of the
+   *  panels round it (music-rests.ts writes it). */
+  noMusic?: string;
 }
 
 /** One more sound of what a panel shows (ComicPanel.cues has the same). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TIDELOTL_A } from "../../apps/client/src/boss-redesign/tidelotl/design-a";
+import { TIDELOTL_CASTLE } from "../../apps/client/src/boss-redesign/tidelotl-castle/design-castle";
 import {
   dip,
   lightThrough,
@@ -23,7 +23,7 @@ const WAYS: [string, (depth: number) => Partial<LotlCue>][] = [
 /** Tidelotl at a moment, in the redesign (2.0) or as version 1 draws it. */
 function frame(asked: Partial<LotlCue>, facing: number, redesigned = true) {
   const cue: LotlCue = { ...AT_REST, lavish: true, ...asked },
-    build = redesigned ? TIDELOTL_A.build : undefined,
+    build = redesigned ? TIDELOTL_CASTLE.build : undefined,
     pose = tidelotlPose(cue);
   build?.temper?.settle(pose, cue);
   return {

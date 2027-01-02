@@ -40,10 +40,12 @@ import {
 import type { RaidBossCue } from "./raid-boss-motion";
 import {
   beginMapFrame,
+  madeAtlas,
   mapAtlas,
   mapLayers,
   raidMapLow,
 } from "./raid-map-atlas";
+import { dropFinds, findsReady } from "./lagoon/finds";
 import { FLOOD, lagoonName, lagoonPieces } from "./raid-lagoon-pieces";
 import {
   drawAscendantTideWarning,
@@ -131,17 +133,23 @@ const progressOf = (w: RaidWarning, now: number) =>
  * the battle's density and the atlas near 7 MB of GPU memory (2 cost 13-15).
  */
 const LAGOON_K = 1.5;
-/** The islands' pieces for this raid; a story room's have its dry seabed too. */
+/**
+ * The islands' pieces for this raid; a story room's have its dry seabed too.
+ * None until the picture of what lies on the hills has come (lagoon/finds.ts):
+ * the loading screen waits for it (lagoonReady).
+ */
 function lagoonAtlas(scene: Phaser.Scene, state: Snapshot) {
-  const R = islandRadius(state);
-  return state.story
-    ? mapAtlas(
-        scene,
-        `lagoon-atlas-${R}-story`,
-        () => [...lagoonPieces(R), ...seabedPieces(R)],
-        LAGOON_K,
-      )
-    : mapAtlas(scene, `lagoon-atlas-${R}`, () => lagoonPieces(R), LAGOON_K);
+  const R = islandRadius(state),
+    key = `lagoon-atlas-${R}${state.story ? "-story" : ""}`,
+    made = madeAtlas(scene, key);
+  if (made || !findsReady()) return made;
+  const pieces = () => [
+    ...lagoonPieces(R),
+    ...(state.story ? seabedPieces(R) : []),
+  ];
+  const atlas = mapAtlas(scene, key, pieces, LAGOON_K);
+  dropFinds();
+  return atlas;
 }
 /** The islands' radius in this raid (Spring Tide makes them bigger). */
 const islandRadius = (state: Snapshot) =>
@@ -149,10 +157,10 @@ const islandRadius = (state: Snapshot) =>
   (state.raid?.trait === "spring-tide"
     ? TIDEWYRM.springIslandRadius
     : TIDEWYRM.islandRadius);
-/** Draw the lagoon's atlas now (the arena scene is being created), not mid-fight. */
-export function prewarmLagoon(scene: Phaser.Scene, state: Snapshot) {
-  if (state.raid?.boss === "tidewyrm") lagoonAtlas(scene, state);
-}
+/** Whether the lagoon's atlas is drawn, or the raid needs none. Asked while
+ * the match loads, it is drawn then, not mid-fight. */
+export const lagoonReady = (scene: Phaser.Scene, state: Snapshot) =>
+  state.raid?.boss !== "tidewyrm" || !!lagoonAtlas(scene, state);
 
 /** How long Tidelotl is seen sinking when it dives, before only its shadow shows. */
 const DIVE_SECONDS = 0.5;
@@ -246,8 +254,10 @@ export function drawLagoon(
     // Water over the whole floor; islands stay dry above it.
     // A clearly visible tint: the flood piece one and a half times over.
     // The first of them was there already (tideSeeps).
-    L.put("flood", FLOOD.x, FLOOD.y, { a: left });
-    L.put("flood", FLOOD.x, FLOOD.y, { a: 0.5 * rise * left });
+    // All of it under what the skills lay on the floor: its own foam running
+    // in, and a whirlpool, are seen whole on it.
+    layers.bed.put("flood", FLOOD.x, FLOOD.y, { a: left });
+    layers.bed.put("flood", FLOOD.x, FLOOD.y, { a: 0.5 * rise * left });
     // Rolling swell rows across the flood (the same 180 px drift as before).
     // Drawn anew its little waves are scattered (boss-skills/tidelotl/tide.ts).
     const off = (m * t * 50) % 180;
@@ -259,7 +269,7 @@ export function drawLagoon(
   // Before it comes the floor is already wet, and wetter by the moment: wall to
   // wall round the dry islands, so it is plain that all of it will hurt.
   const seeps = tideSeeps(r.warnings, t);
-  if (seeps) L.put("flood", FLOOD.x, FLOOD.y, { a: seeps });
+  if (seeps) layers.bed.put("flood", FLOOD.x, FLOOD.y, { a: seeps });
   drawSeabedFrame(L, state, reduced);
   // The shallows, ripples and foam round an island go out with the sea.
   const sea = seaLevel(r.story?.rescue, t);
@@ -722,8 +732,8 @@ function tideSeeps(warnings: readonly RaidWarning[], time: number) {
   const w = warnings.find((w) => w.kind === "hightide");
   if (!w) return 0;
   const u = progressOf(w, time);
-  // Plain to see within a fifth of a second or so, then deeper to the end.
-  return Math.min(1, u / 0.12) * (0.8 + 0.2 * u);
+  // Blue at once (half way there the sand turns it gray), then deeper to the end.
+  return Math.min(1, u / 0.05) * (0.8 + 0.2 * u);
 }
 
 /** Live attacks: waves, bubbles, the whirlpool and prisons. */

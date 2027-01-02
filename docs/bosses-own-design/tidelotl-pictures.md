@@ -33,9 +33,8 @@ found by its name (`tidewyrm`, `tidelotl`) or listed in
 - **The Tidal aura with two baby axolotls:** players own it, so it keeps its
   drawing and its words.
 - **The axolotl's folder, `boss-redesign/tidelotl/`:** the crab king is built on
-  parts of it (the skeleton, water, drops, tempers and waterline). Its own body
-  (`design-a.ts`) is drawn only by the design pages (`scripts/boss-redesign/`)
-  and its tests; no picture in the game uses it.
+  parts of it (the skeleton, water, drops, tempers and waterline). Its own body is gone from
+  the code.
 
 ## Follow by themselves
 

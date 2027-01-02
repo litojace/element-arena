@@ -1,6 +1,6 @@
 /**
- * The Conductor Ring's deck, where Coilworks' road ends (story/comic/
- * scenery/paint/conductor-ring.ts): riveted plates up a steel stair, the
+ * The Conductor Ring's deck, where Coilworks' road ends (the comic's
+ * is modeled: scripts/comic-blender/ring_deck): riveted plates up a steel stair, the
  * copper ring let into them round the Keepers' stop, the copper barrier
  * with the storm past it, and the current leaping between its two coils.
  */

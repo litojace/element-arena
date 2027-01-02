@@ -26,12 +26,13 @@ export const villager = (
   face: petFace(skin),
   pictures: carries.map(({ picture }) => picture),
   carries,
-  prepare: async (seen, rest) =>
+  prepare: async (seen, rest, sharp) =>
     (await import("./pet-guest-rig")).preparePet(skin, {
       carries,
       colors,
       seen,
       rest,
+      sharp,
       rim,
     }),
 });

@@ -150,6 +150,8 @@ const lines: Lines<typeof players> = {
     "Tu inicio de sesión, estadísticas, títulos, monedas, skins y amigos se borran para siempre. Las partidas y raids que jugaste se quedan para los demás, como “Jugador eliminado”. No se puede deshacer.",
   "players.delete.purchases":
     "Tu Pack Fundador también se va: ninguna tienda puede restaurarlo en otra cuenta.",
+  "players.delete.boughtCoins":
+    "Las monedas que compraste se borran con tu cuenta y no se pueden restaurar ni pasar a otra. Borrar tu cuenta no reembolsa ninguna compra: los reembolsos se piden a Apple.",
   "players.delete.type": "Escribe {word} para confirmar",
   "players.delete.forever": "Borrar para siempre",
   "players.delete.typeToDelete": "Escribe {word} para borrar tu cuenta.",

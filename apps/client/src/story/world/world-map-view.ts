@@ -145,7 +145,16 @@ const names = (ids: readonly string[]) => {
 
 /* ------------------------------------------------------------ masthead */
 
-function masthead(view: Pick<WorldView, "tab" | "place">, leave: WorldLeave) {
+/** The story's film again (premiere/replay.ts): on the world's page only, in
+ *  the masthead, so it lies on no region. */
+const filmButton = () =>
+  `<button type="button" class="ui-btn wm-film" data-wm-film aria-label="${esc(t("storymap.film.again"))}" title="${esc(t("storymap.film.again"))}">${menuIcon("film")}<span>${esc(t("storymap.film"))}</span></button>`;
+
+function masthead(
+  view: Pick<WorldView, "tab" | "place">,
+  leave: WorldLeave,
+  film = false,
+) {
   const toWorld = view.tab === "map" && view.place === "trail";
   const label = toWorld
     ? t("storymap.toMap")
@@ -159,7 +168,7 @@ function masthead(view: Pick<WorldView, "tab" | "place">, leave: WorldLeave) {
         `<button type="button" data-wm-tab="${id}" aria-pressed="${view.tab === id}">${esc(t(`storymap.tab.${id}`))}</button>`,
     )
     .join("");
-  return `<header class="rs-head wm-head"><div class="rs-lead"><button type="button" class="rs-back is-leave" ${hook} aria-label="${esc(label)}" title="${esc(label)}">${menuIcon("back")}</button><div class="pm-heading rs-heading"><span class="pm-kicker wm-kicker">${esc(t("storymap.kicker"))}</span><h2 class="pm-title rs-title" id="wm-title">${esc(t("storymap.title"))}</h2></div></div><div class="rs-switch"><div class="pm-tabs" role="group" aria-label="${esc(t("storymap.tabs"))}">${tabs}</div></div></header>`;
+  return `<header class="rs-head wm-head"><div class="rs-lead"><button type="button" class="rs-back is-leave" ${hook} aria-label="${esc(label)}" title="${esc(label)}">${menuIcon("back")}</button><div class="pm-heading rs-heading"><span class="pm-kicker wm-kicker">${esc(t("storymap.kicker"))}</span><h2 class="pm-title rs-title" id="wm-title">${esc(t("storymap.title"))}</h2></div></div>${film && view.tab === "map" && view.place === "world" ? filmButton() : ""}<div class="rs-switch"><div class="pm-tabs" role="group" aria-label="${esc(t("storymap.tabs"))}">${tabs}</div></div></header>`;
 }
 
 /* ------------------------------------------------------------ the world */
@@ -402,6 +411,8 @@ export function worldMarkup(
   o: WorldData & {
     leave: WorldLeave;
     offline: boolean;
+    /** The film can be watched again from here. */
+    film?: boolean;
     champion?: CharacterId;
     /** The comics read (comics-read.ts). */
     read: ReadonlySet<string>;
@@ -442,5 +453,5 @@ export function worldMarkup(
   const offline = o.offline
     ? `<p class="wm-offline" role="status">${esc(t("storymap.offline"))}</p>`
     : "";
-  return `<div class="wm-page${shown}" data-wm-tab-shown="${view.tab}">${masthead(view, o.leave)}${body}${offline}</div>`;
+  return `<div class="wm-page${shown}" data-wm-tab-shown="${view.tab}">${masthead(view, o.leave, o.film)}${body}${offline}</div>`;
 }

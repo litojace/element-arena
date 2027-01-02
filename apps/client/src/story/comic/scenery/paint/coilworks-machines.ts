@@ -7,7 +7,7 @@
 import type { Prop } from "../../../../world-art/conductor-ring-parts";
 import { teslaCoil } from "../../../../world-art/conductor-ring-parts";
 import { bloom, css, ink, inkCss, mix, pen, type Ctx, type RGB } from "./brush";
-import { form, glowAt, plate, slab, underfoot } from "./coilworks-form";
+import { form, glowAt, plate, slab } from "./coilworks-form";
 import { COIL } from "./coilworks-palette";
 
 type Pt = readonly [number, number];
@@ -623,9 +623,3 @@ export function ringFromAfar(
     },
   );
 }
-
-/** A thing's soft shade straight under it, on a wet floor. */
-export const feet = (
-  s: Ctx,
-  at: readonly (readonly [number, number, number])[],
-) => at.forEach(([x, y, w]) => underfoot(s, x, y, w));

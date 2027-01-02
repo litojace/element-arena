@@ -37,6 +37,8 @@ export class ResultsStage {
   private actors = new Map<string, StageActor>();
   private boss?: BossPictures;
   private groundKey = "";
+  /** When whoever won has celebrated, and only stands there (performance.now). */
+  restsAt = 0;
   /** The court's picture, and its soft copy behind the words. */
   private grounds: HTMLCanvasElement[] = [];
   private work: (() => void | Promise<void>)[] = [];
@@ -162,7 +164,8 @@ export class ResultsStage {
     this.scene.style.setProperty("--n", String(members.length));
     this.scene.dataset.count = String(members.length);
     this.setSoloist(members);
-    members.forEach((m, i) => this.stand(m, i, cast, after));
+    const celebrates = members.map((m, i) => this.stand(m, i, cast, after));
+    this.restsAt = performance.now() + Math.max(0, ...celebrates);
     this.drawPodium(cast);
     if (cast.kind === "side" && cast.boss) this.boss?.show(cast.boss.beaten);
   }
@@ -192,16 +195,17 @@ export class ResultsStage {
   finish() {
     this.gather(true);
   }
-  private stand(m: CastMember, i: number, cast: Cast, after: number) {
+  /** One of them in its place; returns how long until it has celebrated (ms). */
+  private stand(m: CastMember, i: number, cast: Cast, after: number): number {
     const a = this.actors.get(m.id);
-    if (!a) return;
+    if (!a) return 0;
     const { element } = a,
       members = cast.kind === "podium" ? cast.places : cast.members;
     this.place(a, i);
     element.classList.toggle("is-you", m.you && members.length > 1);
     if (cast.kind === "podium") element.dataset.place = String(i + 1);
     else delete element.dataset.place;
-    a.play(m.mood, {
+    return a.play(m.mood, {
       after,
       place: i,
       // Alone, a winner is as large as its whole victory scene fits.

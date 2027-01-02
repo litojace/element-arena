@@ -19,7 +19,7 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Connecting and loading screens (the server waking up, the startup steps)                                                      | translated |
 | Lobby, top bar, mode menu, Play drawer, rooms, Rooms list, Quick Match, party                                                 | translated |
 | Lobby fighter lines (quips), unlocks by level, Solo test's panel                                                              | translated |
-| Results, rewards, level-up, daily gift, match recap, coach                                                                    | translated |
+| Results, rewards, level-up, daily gift, match recap, training                                                                 | translated |
 | Roster, Shop, Wardrobe, skills window chrome, elements and rarities                                                           | translated |
 | Missions, Journey, pets, player card, friends, ranks, match history                                                           | translated |
 | Shop items: skins, Looks, sets, pet skins, rewards, titles (not raid ones)                                                    | translated |
@@ -48,16 +48,33 @@ translate them; the buttons around them (Continue, Back) are translated.
 
 Every player has the languages since 4 Dec 2026 (owner: "ko cần chờ bản xứ
 bật lên đi", don't wait for native review, turn it on). As big mobile games
-do it, nobody is stopped by a language screen before playing:
+do it, nobody is stopped by a language screen before playing. That still
+holds with the language field of 2.0 (owner, 1 Jan 2027: "nên cho người chơi
+tự quyền chọn ngôn ngữ khi vừa tải game về", let players choose the language
+as soon as they have the game): the field is already filled in from the
+phone, so whoever is happy with it presses nothing and sees no extra screen.
 
 - A first visit follows the phone's language (`deviceLocale()`: `vi-VN` →
   Vietnamese, `zh-CN` → Simplified, Traditional Chinese → the next language
   on the phone's list, else English). That isn't kept, so a phone whose
   language changes is followed again.
-- The player can change it in **Settings → Display → Language**, and before
-  signing in from the title and sign-in screens' **MENU → Language** (no
-  way back to Settings there; the list's close button). A pick is kept on
-  the device (`ea-locale`) and loads the game again in it.
+- **The language field** (`language/field.ts`) is always in sight under MENU
+  on the title and sign-in screens: a globe, the name of the language in use
+  in its own words, an arrow. It is found without reading the language on
+  screen, which is how a player whose phone speaks a language the game
+  doesn't have (they get English) learns there are others. It opens the
+  same list as **Settings → Display → Language** (`showLanguages`), so MENU
+  itself has no Language any more.
+- **It is a wooden sign on two ropes** (owner, 1 Jan 2027, of four looks,
+  after a black box: "ô ngôn ngữ có box đen thì nhìn ko đẹp mắt lắm"), and
+  the list it opens is a board of the same wood
+  (`themes/poster/language-sign.css`; the wood is drawn by
+  `node scripts/language-picker/draw-sign.mjs`). The ropes go round a spar
+  that comes in from the screen's edge: the balloon behind it leaves the
+  screen before the right rope could reach it, and upright there is none to
+  reach. Settings' own list keeps Poster's panel.
+- A pick is kept on the device (`ea-locale`) and loads the game again in it
+  ("Changing language", below).
 - `?lang=vi` (or `es`, `zh-Hans`, `ja`, `ko`, `en`) in the address picks one
   and keeps it, for reviewing a language on any device.
 
@@ -92,9 +109,16 @@ six languages in the same change, as the rules below say.
   word order differs. One line with params: `"Skill {n} · {seconds}s cooldown"`.
 - **Names stay names**: fighters, bosses, Element Arena, Instagram's handle,
   app icon names. Game words follow the glossary below.
-- **Changing language** (only in the hub) keeps the choice and loads the
-  game again, so every screen, the Lobby behind Settings included, comes
-  back in the new language; no screen has to redraw itself.
+- **Changing language** (`language/change.ts`; only in the hub and at the
+  front door, never in a match) fetches the language first, then keeps the
+  choice and loads the game again, so every screen, the Lobby behind
+  Settings included, comes back in the new language. Words can't change in
+  place: some 275 lines are read once, as their scripts load. The player
+  comes back to the screen they picked on, with the sign-in form's name,
+  email and nickname as typed (`auth/form-kept.ts`); passwords are never
+  written down, so they are typed again. Offline, nothing changes and a
+  toast says so. A `?lang=` leaves the address, or it would win over the
+  pick.
 - **Line breaks**: Japanese breaks between phrases (`word-break:
 auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
   (`themes/poster/fonts.css`).

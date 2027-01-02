@@ -470,6 +470,8 @@ export function makeDuck(K: AnimalKit, B: Brushes) {
     calm: number,
     /** Tipping up: how far its neck reaches down into the water. */
     dip = 0,
+    /** Looking up at somebody: neck long, bill up. */
+    gaze = 0,
   ) {
     const twist = shake * Math.sin(t * 32),
       wag = swell((t + 1.6) % 4.6, 0, 0.8, 0.2) * Math.sin(t * 30);
@@ -479,15 +481,15 @@ export function makeDuck(K: AnimalKit, B: Brushes) {
     g.restore();
     const root: Pt = [10.4, -8.6],
       at: Pt = [
-        12.4 + nod - shake * 1.6 + dip * 6,
-        -21.4 + shake * 2 + calm * 0.4 + dip * 7,
+        12.4 + nod - shake * 1.6 + dip * 6 - gaze * 1.2,
+        -21.4 + shake * 2 + calm * 0.4 + dip * 7 - gaze * 2.4,
       ];
     reachTo(g, root, [at[0] - 0.8, at[1] + 2.6], 8, () =>
       blit(g, neck(kind), 0, 0),
     );
     g.save();
     g.translate(...at);
-    g.rotate(twist * 0.2 + nod * 0.03);
+    g.rotate(twist * 0.2 + nod * 0.03 - gaze * 0.24);
     blit(g, head(kind), 0, 0);
     const lid = Math.max(swell(t % 3.9, 0, 0.2, 0.08), shake);
     if (lid > 0.72) blit(g, eyes(false), 1.6, -1.9);
@@ -501,7 +503,8 @@ export function makeDuck(K: AnimalKit, B: Brushes) {
     g.restore();
   }
 
-  /** `st`: swim, dabble (both on the water, its line at y) or walk. */
+  /** `st`: swim, dabble, look (up at somebody; all three on the water, its
+   *  line at y) or walk. */
   function duck(
     g: Ctx,
     kindName: string,
@@ -522,6 +525,7 @@ export function makeDuck(K: AnimalKit, B: Brushes) {
       dt = walkOn(w, GAIT, t, x, y, face, k),
       since = doing(w, st, t),
       tip = hold(w, "tip", st === "dabble" ? 1 : 0, dt, 6.5),
+      gaze = hold(w, "gaze", st === "look" ? 1 : 0, dt, 5),
       // Up from a dabble it shakes the water off its head.
       shake = st === "swim" && w.changes > 1 ? swell(since, 0.45, 0.8, 0.2) : 0;
     if (st === "walk") {
@@ -612,6 +616,7 @@ export function makeDuck(K: AnimalKit, B: Brushes) {
       shake,
       Math.sin(t * 1.3),
       tip,
+      gaze,
     );
     g.restore();
     // The water laps up its side: a thin bright line, dim under it.

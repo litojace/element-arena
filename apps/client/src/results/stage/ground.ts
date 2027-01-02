@@ -23,29 +23,17 @@ import {
   raidWorldRect,
   type IllustratedRaidFloor,
 } from "../../raid-arena-art";
-import {
-  SPIRE_PARAPET_RISE,
-  paintSpireFloor,
-  paintSpireParapet,
-  paintSpireSky,
-  spireCloudTop,
-  spireZoneTheme,
-} from "../../spire-court-art";
 import { lowGraphics } from "../../graphics-quality";
-import { MODELED_SPIRE_RECT, SPIRE_SKY } from "../../spire-court-frame";
+import { MODELED_SPIRE_RECT } from "../../spire-court-frame";
 import { spireCourtView } from "../../spire-court-rig";
 import { raidPaintedFrom } from "../../courts/modeled-raid";
 import {
-  MODELED_ZONES,
+  modeledZone,
   paintModeledFloor,
   paintModeledSky,
   spireStageFrom,
-  type ModeledZone,
 } from "../../courts/modeled-spire";
 import { viewportSize } from "../../viewport-size";
-import { farTowers } from "./towers/far-towers";
-import { HAZE_BOX, paintHaze } from "./towers/haze";
-import { TOWERS_BOX } from "./towers/plan";
 
 type Ctx = CanvasRenderingContext2D;
 type Paint = (c: Ctx) => void;
@@ -142,73 +130,11 @@ function raid(id: IllustratedRaidFloor): Ground {
     ],
   };
 }
-/**
- * From the platform you look out over the cloud sea, not down on it: it is
- * raised to lie behind the parapet. The highest floors leave it below (past
- * `RAISED_MOST` the tower's own face would show).
- */
-const CLOUDS_AT = -110,
-  RAISED_MOST = 880;
-function spire(zone: number, floor: number): Ground {
-  const modeled = MODELED_ZONES[zone];
-  if (modeled) return modeledSpire(modeled);
-  const theme = spireZoneTheme(zone),
-    { x, y, w, h } = SPIRE_SKY,
-    raised = Math.min(RAISED_MOST, spireCloudTop(theme, floor) - CLOUDS_AT);
-  return {
-    x: MIDDLE,
-    foot: 0.55,
-    layers: [
-      {
-        x,
-        y: y - raised,
-        width: w,
-        height: h,
-        paint: (c) => {
-          c.translate(0, -raised);
-          paintSpireSky(c, theme, floor);
-        },
-      },
-      {
-        x: MIDDLE + TOWERS_BOX.x,
-        y: TOWERS_BOX.y,
-        width: TOWERS_BOX.w,
-        height: TOWERS_BOX.h,
-        paint: farTowers(theme, floor).then((draw) => (c) => {
-          c.translate(MIDDLE, 0);
-          draw(c);
-        }),
-      },
-      {
-        x: MIDDLE + HAZE_BOX.x,
-        y: HAZE_BOX.y,
-        width: HAZE_BOX.w,
-        height: HAZE_BOX.h,
-        paint: (c) => {
-          c.translate(MIDDLE, 0);
-          paintHaze(c, theme, floor);
-        },
-      },
-      // The rune ring is nearer than the picture reaches: what runs out from
-      // it (a channel's end, a trace's) would lie there cut from it.
-      {
-        ...FLOOR,
-        paint: (c) => paintSpireFloor(c, theme, { runeRing: false }),
-      },
-      {
-        ...FLOOR,
-        y: -SPIRE_PARAPET_RISE,
-        height: SPIRE_PARAPET_RISE + 20,
-        paint: (c) => paintSpireParapet(c, theme, floor),
-      },
-    ],
-  };
-}
-
-/** A zone modeled in Blender: its pictures are loaded here behind the loading
- * screen and let go with the last layer, as a modeled court's are. */
-function modeledSpire(zone: ModeledZone): Ground {
-  const from = spireStageFrom(zone, "results");
+/** A Spire zone's: its pictures are loaded here behind the loading screen and
+ * let go with the last layer, as a court's are. */
+function spire(id: number): Ground {
+  const zone = modeledZone(id),
+    from = spireStageFrom(zone, "results");
   const loaded = (paint: Paint) => from.whenHere().then(() => paint);
   const { x, y, w, h } = MODELED_SPIRE_RECT;
   return {
@@ -236,7 +162,7 @@ function modeledSpire(zone: ModeledZone): Ground {
  */
 export function groundOf(s: Pick<Snapshot, "arena" | "raid">): Ground {
   const climb = spireCourtView(s.raid);
-  if (climb && climb.kind !== "boss") return spire(climb.zone, climb.floor);
+  if (climb && climb.kind !== "boss") return spire(climb.zone);
   if (s.raid) return raid(RAID_BOSS_ARENA[s.raid.boss]);
   const id = s.arena ?? "classic";
   if (isIllustratedRaidFloor(id)) return raid(id);
@@ -306,13 +232,13 @@ function drawLayer(c: Ctx, layer: Layer, paint: Paint) {
 
 /**
  * Which ground that is, by name: another is made only when it changes. A
- * modeled zone has one for its whole climb, and its pictures never load twice.
+ * Spire zone has one for its whole climb, and its pictures never load twice.
  */
 export function groundKey(s: Pick<Snapshot, "arena" | "raid">) {
   const climb = s.raid?.spire;
   if (!climb) return s.raid ? `raid ${s.raid.boss}` : `court ${s.arena ?? ""}`;
   const { zone, floor, kind } = climb;
-  return zone && kind !== "boss" && MODELED_ZONES[zone]
+  return zone && kind !== "boss"
     ? `spire ${zone}`
     : `spire ${zone ?? ""} ${floor} ${kind}`;
 }

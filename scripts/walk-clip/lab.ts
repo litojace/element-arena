@@ -19,6 +19,8 @@ export interface Leg {
   angle?: number;
   /** Knocked out. */
   out?: boolean;
+  /** Sitting down. */
+  sits?: boolean;
 }
 export interface Walker {
   id: CharacterId;
@@ -112,6 +114,7 @@ export async function openLab(walkers: Walker[], look: LabLook) {
       rigs[i].render(
         {
           hp: leg.out ? 0 : CHARACTERS[w.id].health,
+          sit: leg.sits,
           speed,
           angle:
             leg.angle ??

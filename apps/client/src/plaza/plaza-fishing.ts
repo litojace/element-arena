@@ -87,7 +87,7 @@ const LEAP_LIFT = 0.12;
 /**
  * Where the line runs when fishing from the dock: from the rod's tip (at
  * rest, held by an angler at PLAZA_DOCK.stand) down to the bobber. Ducks
- * keep their bodies off it (plaza-scene's updateAnimals), so the line and
+ * keep their bodies off it (wildlife/ducks.ts), so the line and
  * the bobber never cross over a duck. Fixed, not following the line, so a
  * duck never jumps aside when a line goes out.
  */

@@ -109,10 +109,12 @@ test("a rematch with another fighter loads after the court rested", async ({
     .poll(
       async () => {
         await push(page, {});
-        return page.locator("#instructions-ready").isEnabled();
+        return page
+          .locator("#instructions-ready")
+          .getAttribute("data-ready-state");
       },
       { timeout: 30_000, message: "loaded" },
     )
-    .toBe(true);
+    .toBe("ready");
   expect(errors).toEqual([]);
 });

@@ -17,7 +17,7 @@ export const rimed =
       ice = iceTones(color);
     shot(LASTS * 1000, (k) =>
       chips(
-        (footY) => fx.stand(footY),
+        (footY, aloft) => fx.stand(footY, aloft),
         { x, y: y + 9 },
         9,
         fx.lavish ? count : Math.ceil(count / 2),

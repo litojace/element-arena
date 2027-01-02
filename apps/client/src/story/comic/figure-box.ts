@@ -31,12 +31,19 @@ export interface Stance {
   breadth: number;
   /** Its body near the ground, left to right: a shell or a belly over its feet. */
   low: { left: number; right: number };
+  /** How far out each side something of it lies on the ground, or hardly over
+   *  it: a tail. Its feet's end where nothing does. */
+  lies: { left: number; right: number };
 }
 /** What is this near its lowest point, a share of its height, is its feet:
  *  the higher up, the less. */
 const FEET_SHARE = 0.08;
 /** And this near, its body near the ground. */
 const LOW_SHARE = 0.35;
+
+/** What hangs this high over the ground, a share of its height, lies on it; and
+ *  from so high on, not at all (the films' numbers: a tail, shadow-reach.ts). */
+const LIES = { all: 0.05, none: 0.18 } as const;
 
 /** Solid pixels that touch, side by side or one over the other. */
 interface Piece {
@@ -156,6 +163,41 @@ function spanOf(
   return { count, middle, left: middle - half, right: middle + half };
 }
 
+/** The lowest solid row of each column of `box`, from its left; -1: none. */
+function lowestRows(data: Uint8ClampedArray, width: number, box: PixelBox) {
+  const { left, right, top, bottom } = box;
+  return Array.from({ length: right - left }, (_, i) => {
+    for (let y = bottom - 1; y >= top; y--)
+      if (data[(y * width + left + i) * 4 + 3] >= SOLID_ALPHA) return y;
+    return -1;
+  });
+}
+
+/**
+ * How far out from the feet's `end`, to the `way` side, something of the
+ * figure lies on the ground. The higher the lowest spot of it hangs, the less
+ * of it counts: one lifted clear (a wing, a tail held up) doesn't.
+ */
+function liesOut(
+  rows: readonly number[],
+  { left, right, top, bottom }: PixelBox,
+  end: number,
+  way: 1 | -1,
+) {
+  const tall = bottom - top;
+  const over = (x: number) => (bottom - 1 - rows[x - left]) / tall;
+  const from = Math.min(right - 1, Math.max(left, Math.round(end)));
+  let far = from;
+  for (let x = from; x >= left && x < right; x += way)
+    if (over(x) < LIES.none) far = x;
+  // (Its outer half: beside a foot all is low.)
+  let lowest = Infinity;
+  for (let x = Math.round((from + far) / 2); x !== far + way; x += way)
+    lowest = Math.min(lowest, over(x));
+  const off = (lowest - LIES.all) / (LIES.none - LIES.all);
+  return end + (far - from) * (1 - Math.min(1, Math.max(0, off)));
+}
+
 /** How the figure in `box` of a picture's RGBA `data` stands, in pixels. */
 export function stanceOf(
   data: Uint8ClampedArray,
@@ -180,11 +222,16 @@ export function stanceOf(
     Math.max(0, 1 - (box.bottom - 1 - y) / deep),
   );
   const low = lowest(LOW_SHARE);
+  const rows = lowestRows(data, width, box);
   return {
     left: feet.left,
     right: feet.right,
     middle: body.middle,
     breadth: body.count / tall,
     low: { left: low.left, right: low.right },
+    lies: {
+      left: liesOut(rows, box, feet.left, -1),
+      right: liesOut(rows, box, feet.right, 1),
+    },
   };
 }

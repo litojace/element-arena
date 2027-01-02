@@ -33,7 +33,7 @@ for (const name of ["wave", "keeper", "spire"])
                 page: "#arena-overlay.is-sheet",
                 place: ".bf-comic.is-placed",
                 cast: ".bf-comic.is-drawn",
-                ready: "#raid-instructions:not([disabled])",
+                ready: "#raid-instructions[data-ready-state=ready]",
               };
               const look = () => {
                 for (const [mark, selector] of Object.entries(marks))

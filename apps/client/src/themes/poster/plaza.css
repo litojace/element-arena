@@ -32,20 +32,21 @@
   left: calc(var(--hub-scenes-x, 50vw) - var(--safe-left, 0px));
 }
 /* A phone's toast that asks for the top (app/toast.ts, ToastPlace): one row
-   under the middle column's own (a live event's pill or a lap's time, 38 px),
-   above the player's name, whom the camera keeps in the middle: low, where the
+   under the row of Plaza Today, Invite or your party (52 px) and the event's
+   pill, whatever is said and however many you are; slim, so it still ends above
+   the player's name, whom the camera keeps in the middle: low, where the
    Plaza's other toasts sit, "Auto set the Plaza to Low" covered the fighter
-   from the chest down (22 Dec 2026). As wide as Plaza Today and the clock
-   leave it (60 px of them from the HUD's edge, and 8 px of air), so the
-   longest languages keep to one row. */
+   from the chest down (22 Dec 2026). Wide enough for the longest languages to
+   keep to one row. */
 @media (max-height: 500px) {
   :root[data-ui="poster"]
     body.hub-plaza:not(.plaza-shop-open, .chat-open)
     #toast[data-place="top"] {
     top: calc(
-      var(--hub-top, 10px) + var(--hub-card-h, 42px) + 10px + 38px + 4px
+      var(--hub-top, 10px) + var(--hub-card-h, 42px) + 10px + 52px + 4px
     );
     bottom: auto;
+    padding-block: 3px;
     left: var(--hub-scenes-x, 50vw);
     /* Placed from its middle, it would shrink to half the screen. */
     width: max-content;
@@ -714,8 +715,6 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--bare-ink);
   gap: 2px;
 }
@@ -834,8 +833,6 @@
   border: 0;
   background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--bare-ink);
 }
 :root[data-ui="poster"] .plaza-layer #pz-clock::before {

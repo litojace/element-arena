@@ -1,3 +1,5 @@
+import { raisedWingSleeves, UNDERSIDE } from "../../raised-wing-sleeves";
+import { bandFrontEnd, edgeOn, onEdge, roundShape } from "../../props/edge-on";
 import {
   dot,
   line,
@@ -133,8 +135,7 @@ const target =
   TARGET.map((color, i) => dot(0, 0, 7 - i * 1.8, 7 - i * 1.8, color)).join("");
 const sweatband = (k: Kit, dir: RedesignView) => {
   const run = ringEdges(BAND, dir)(0.5),
-    // In profile it is seen turned away, at the band's front end.
-    [x, y] = dir === "left" ? [run[0][0] + 6, run[0][1] + 1] : run[MIDDLE];
+    [x, y] = run[MIDDLE];
   return (
     browBand(k, dir, {
       ...BAND,
@@ -143,7 +144,16 @@ const sweatband = (k: Kit, dir: RedesignView) => {
     }) +
     (dir === "up"
       ? ""
-      : `<g transform="translate(${x} ${y}) scale(${dir === "left" ? 0.72 : 1} 1)">${softLight(k, [0, 0, 18], "#fff3a8")}${target}</g>`)
+      : dir === "left"
+        ? onEdge(bandFrontEnd(BAND), softLight(k, [0, 0, 18], "#fff3a8")) +
+          edgeOn(bandFrontEnd(BAND), {
+            shape: roundShape(7.6),
+            wall: BLUE.deep,
+            face: target,
+            deep: 2,
+            wide: 0.46,
+          })
+        : `<g transform="translate(${x} ${y}) scale(1 1)">${softLight(k, [0, 0, 18], "#fff3a8")}${target}</g>`)
   );
 };
 
@@ -153,9 +163,12 @@ const sweatband = (k: Kit, dir: RedesignView) => {
  */
 export const HALCYRA: TailoredCostume = {
   heldOff: true,
-  dress: ({ dir }) => ({
-    ...wings(dir),
-    body: { over: (k) => shirt(k, dir) },
-    head: { over: (k) => sweatband(k, dir) },
-  }),
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...raisedWingSleeves(view, wings(dir), UNDERSIDE.short),
+      body: { over: (k) => shirt(k, dir) },
+      head: { over: (k) => sweatband(k, dir) },
+    };
+  },
 };

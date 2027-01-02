@@ -3,12 +3,12 @@ import {
   TOUR_NEW_LEVEL,
   TOUR_STEPS,
   loadTour,
-  placeBubble,
   saveTour,
   tourDue,
   tourFromServer,
   tourMarkup,
 } from "../../apps/client/src/hub-tour";
+import { placeBubble } from "../../apps/client/src/ui/spotlight";
 
 // The Lobby tour: a short, skippable first look at the hub (hub-tour.ts).
 const store = new Map<string, string>();
@@ -110,6 +110,33 @@ describe("Lobby tour", () => {
     expect(gear.side).toBe("below");
     expect(gear.x + bubble.w).toBeLessThanOrEqual(view.w - safe.right - 8);
     expect(gear.y).toBeGreaterThanOrEqual(52);
+  });
+
+  it("of the sides with room, takes the one that covers least of what matters", () => {
+    const button = { x: 400, y: 200, w: 60, h: 60 },
+      words = { w: 200, h: 50 };
+    const free = placeBubble(button, words, view, none);
+    const taken = { x: free.x, y: free.y, ...words };
+    const moved = placeBubble(button, words, view, none, [taken]);
+    expect(moved.side).not.toBe(free.side);
+    const clear =
+      moved.x >= taken.x + taken.w ||
+      taken.x >= moved.x + words.w ||
+      moved.y >= taken.y + taken.h ||
+      taken.y >= moved.y + words.h;
+    expect(clear).toBe(true);
+  });
+
+  it("goes a little further up when that leaves a name uncovered", () => {
+    const button = { x: 500, y: view.h - 80, w: 60, h: 60 },
+      words = { w: 560, h: 50 };
+    const free = placeBubble(button, words, view, none);
+    expect(free.side).toBe("above");
+    const name = { x: free.x, y: free.y + words.h - 10, w: 80, h: 30 };
+    const moved = placeBubble(button, words, view, none, [name]);
+    expect(moved.side).toBe("above");
+    expect(moved.y + words.h).toBeLessThanOrEqual(name.y);
+    expect(moved.y).toBeGreaterThanOrEqual(free.y - 32);
   });
 
   it("with no side that fits, takes the roomiest side, inside the screen", () => {

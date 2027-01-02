@@ -162,6 +162,27 @@ export interface Redesign {
    */
   raisedArms?: readonly RedesignView[];
   /**
+   * That drawing is the resting one, only open at the shoulder: it lies and
+   * grows as the resting one does, with all it has on. "bare": a costume's
+   * sleeve covers the shoulder, so there the resting one serves. "worn": its
+   * costumes' sleeves open at the shoulder too.
+   */
+  raisedAsResting?: "bare" | "worn";
+  /** The turn that drawing takes over at (radians), for limbs that never swing
+   *  as far as the others' (rig-limbs.ts, RAISED_AT). */
+  raisedAt?: number;
+  /**
+   * How much longer that drawing is than the shared build's, from the shoulder
+   * to the wrist, for one with long arms (art units): a costume's sleeve on it
+   * is cut as much longer (skins/tailored, `TailorView`).
+   */
+  raisedLonger?: number;
+  /**
+   * How long that drawing grows from the front, times itself, where not as the
+   * others' (rig-limbs.ts, RAISED_TO).
+   */
+  raisedGrows?: number;
+  /**
    * The most a tail turns down toward the floor (radians), for a fat tail that
    * lies low and would sink into it.
    */
@@ -210,6 +231,11 @@ export interface Redesign {
   propHead?: Record<RedesignView, readonly [number, number]>;
   /** The other end of it: the foot of its handle. */
   propFoot?: Record<RedesignView, readonly [number, number]>;
+  /**
+   * What it wears on its brow is set in the head: it turns with the head, never
+   * on a spring of its own, which would lift it off the brow's edge in profile.
+   */
+  browGearSet?: true;
   /** Its arms come out from under its torso: from behind only, or in front too. */
   armsUnder?: true | "behind";
   /** Both its ears stand behind the head: side on, the near one may cross a hat. */

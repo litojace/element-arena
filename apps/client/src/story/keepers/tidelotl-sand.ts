@@ -1,8 +1,9 @@
 /**
  * Chapter 2's sea and sand on the court (the phase "Nobody Leaves": docs/
  * story/chapter-2.md on claude/story-design, section 8): the seabed the
- * tide leaves dry (tidelotl-seabed.ts), the water's edge the king must not
- * cross (tidelotl-shore.ts), and the fifth island the mosaic becomes.
+ * tide leaves (tidelotl-seabed.ts), the water's edge the king must not
+ * cross (tidelotl-shore.ts), and the sand hill that rises in
+ * its middle, the fifth.
  * Painted once with the lagoon's other pieces when the arena is made
  * (raid-tidewyrm-art.ts, lagoonAtlas), in a story room only; each frame
  * only places and fades them.
@@ -124,7 +125,7 @@ export function drawReefLine(L: PiecePool, state: Snapshot, reduced: boolean) {
   L.put(SHORE.danger, x, edge, { a: shown * near * pulse });
 }
 
-/** The mosaic rising as a fifth island, growing till everyone fits. */
+/** The fifth island rising where the sea star lies, growing till everyone fits. */
 export function drawFifthIsland(
   L: PiecePool,
   state: Snapshot,

@@ -1,3 +1,4 @@
+import { clothFront, edgeOn } from "../../props/edge-on";
 import { dot, group, line, path } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
@@ -42,12 +43,10 @@ const sleeves = sleevesPawOut(
   { front, side, long: 0.6 },
 );
 /** A leaf of our own: no park's or service's badge. */
+const LEAF = "M0 7Q-7 3 -5 -3Q-3 -8 0 -10Q3 -8 5 -3Q7 3 0 7Z";
 const leaf =
-  path(
-    "M0 7Q-7 3 -5 -3Q-3 -8 0 -10Q3 -8 5 -3Q7 3 0 7Z",
-    "#58b85c",
-    ' stroke-width="1.6"',
-  ) + line("M0 8V-6M0 2L-3 -1M0 2L3 -1", "#1d6b38", 1.1);
+  path(LEAF, "#58b85c", ' stroke-width="1.6"') +
+  line("M0 8V-6M0 2L-3 -1M0 2L3 -1", "#1d6b38", 1.1);
 const pocket =
   path("M-7 -5.6H7V6Q0 9 -7 6Z", KHAKI.base, ' stroke-width="1.5"') +
   path("M-7.6 -6.4H7.6V-2L0 1.6L-7.6 -2Z", KHAKI.light, ' stroke-width="1.5"') +
@@ -160,7 +159,15 @@ const HAT: StrawHat = {
       ) +
       (dir === "up"
         ? ""
-        : sewn(leaf, on.spot(dir === "left" ? -0.5 : 0, 55), 0.94))
+        : dir === "left"
+          ? edgeOn(clothFront(on, 55), {
+              shape: LEAF,
+              wall: "#1d6b38",
+              face: leaf,
+              deep: 1.4,
+              wide: 0.52,
+            })
+          : sewn(leaf, on.spot(0, 55), 0.94))
     );
   },
 };

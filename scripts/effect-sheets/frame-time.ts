@@ -33,3 +33,10 @@ export const at = (list: number[], share: number) =>
   [...list].sort((a, b) => a - b)[Math.floor(share * (list.length - 1))];
 export const mean = (list: number[]) =>
   list.reduce((sum, ms) => sum + ms, 0) / list.length;
+/** The mean of the middle half: what swings far either way doesn't count. */
+export const middle = (list: number[]) =>
+  mean(
+    [...list]
+      .sort((a, b) => a - b)
+      .slice(list.length / 4, (3 * list.length) / 4),
+  );

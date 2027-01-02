@@ -51,7 +51,9 @@ const cloudFiles = (model: Model) => {
 /** Every script a model's pictures are made by. */
 export const modelFiles = (model: Model) =>
   reached([
-    ...["render.py", "paint_court.py", "cut.py"].map(pathOf),
+    ...["render.py", "paint_court.py", model.layout.cut ?? "cut.py"].map(
+      pathOf,
+    ),
     ...cloudFiles(model),
     ...(model.layout.sides ? [pathOf("sides.py")] : []),
     ...(model.layout.strips ? [pathOf("raid_strips.py")] : []),

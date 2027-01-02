@@ -1,0 +1,148 @@
+import { readFileSync } from "node:fs";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// When the story's premiere comes up (apps/client/src/app/
+// story-intro-wiring.ts): on a free Lobby, once it is due to the account,
+// whatever brought them there; and made ahead or not, it stars who they are.
+const game = vi.hoisted(() => ({
+  due: true,
+  scene: "lobby",
+  fighter: "voltkit",
+  story: undefined as (() => void) | undefined,
+  made: [] as { star: string; shown: boolean; closed: boolean }[],
+}));
+vi.mock("../../apps/client/src/lobby/hub", () => ({
+  lobby: {},
+  hubOpen: () => true,
+  get hubScene() {
+    return game.scene;
+  },
+  lobbyBusy: () => false,
+  lobbyNewsUp: () => false,
+  refreshLobby: () => {},
+}));
+vi.mock("../../apps/client/src/lobby/menu", () => ({
+  openStoryFromLobby: () => {},
+}));
+vi.mock("../../apps/client/src/play-modes", () => ({
+  playModesOpen: () => undefined,
+}));
+vi.mock("../../apps/client/src/party/party", () => ({ party: undefined }));
+vi.mock("../../apps/client/src/app/app-state", () => ({
+  friendToOpen: null,
+  myId: "",
+  quickSearch: undefined,
+  watching: null,
+}));
+vi.mock("../../apps/client/src/invite", () => ({
+  cameByLink: false,
+  pendingInvite: () => null,
+}));
+vi.mock("../../apps/client/src/story/my-story", () => ({
+  onMyStory: (heard: () => void) => (game.story = heard),
+  onStoryVisit: () => {},
+}));
+vi.mock("../../apps/client/src/story/intro/my-moment", () => ({
+  noteStoryVisit: () => {},
+  premiereDue: () =>
+    game.due
+      ? () => {
+          game.due = false;
+          return true;
+        }
+      : undefined,
+}));
+vi.mock("../../apps/client/src/story/premiere/premiere", () => ({
+  makePremiere: async () => {
+    const film = { star: game.fighter, shown: false, closed: false };
+    game.made.push(film);
+    return {
+      fits: () => film.star === game.fighter,
+      show: async () => {
+        film.shown = true;
+        return "back";
+      },
+      close: () => (film.closed = true),
+    };
+  },
+}));
+vi.stubGlobal("document", { querySelector: () => null });
+import {
+  bindStoryIntro,
+  dropReadyPremiere,
+  makePremiereReady,
+  maybeShowPremiere,
+} from "../../apps/client/src/app/story-intro-wiring";
+
+const settled = () => new Promise((resolve) => setTimeout(resolve, 20));
+beforeEach(() => {
+  dropReadyPremiere();
+  Object.assign(game, { due: true, scene: "lobby", fighter: "voltkit" });
+  game.made = [];
+  bindStoryIntro({ audio: {} as never });
+});
+
+describe("the premiere comes up", () => {
+  it("once, on a free Lobby, when it is due", async () => {
+    game.story!();
+    maybeShowPremiere();
+    await settled();
+    expect(game.made).toEqual([
+      { star: "voltkit", shown: true, closed: false },
+    ]);
+    maybeShowPremiere();
+    await settled();
+    expect(game.made).toHaveLength(1);
+  });
+  it("never before it is due, by any way in", async () => {
+    game.due = false;
+    game.story!();
+    maybeShowPremiere();
+    makePremiereReady();
+    await settled();
+    expect(game.made).toEqual([]);
+  });
+  it("not when they went elsewhere while it was made: later", async () => {
+    maybeShowPremiere();
+    game.scene = "plaza";
+    await settled();
+    expect(game.made[0]).toMatchObject({ shown: false, closed: true });
+    expect(game.due).toBe(true);
+  });
+  it("from level 7", () => {
+    // (Read, not imported: that module brings the whole app along. That
+    // below it nothing is due: story-told.test.ts.)
+    expect(
+      readFileSync("apps/client/src/story/world/story-entry.ts", "utf8"),
+    ).toContain("export const STORY_OPENS_AT_LEVEL = 7;");
+  });
+});
+
+describe("the premiere made ahead", () => {
+  it("is the one they see, made once", async () => {
+    makePremiereReady();
+    makePremiereReady();
+    await settled();
+    expect(game.made).toMatchObject([{ shown: false, closed: false }]);
+    maybeShowPremiere();
+    await settled();
+    expect(game.made).toMatchObject([{ shown: true }]);
+  });
+  it("is made again for a fighter chosen since", async () => {
+    makePremiereReady();
+    await settled();
+    game.fighter = "sunbara";
+    maybeShowPremiere();
+    await settled();
+    expect(game.made).toEqual([
+      { star: "voltkit", shown: false, closed: true },
+      { star: "sunbara", shown: true, closed: false },
+    ]);
+  });
+  it("doesn't wait in memory once they said later", async () => {
+    makePremiereReady();
+    dropReadyPremiere();
+    await settled();
+    expect(game.made).toMatchObject([{ shown: false, closed: true }]);
+  });
+});

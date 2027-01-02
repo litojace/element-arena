@@ -45,6 +45,8 @@ export interface Walker {
   since: number;
   changes: number;
   at: { t: number; x: number; y: number } | null;
+  /** The drawing it was last seen in (`faceAs`). */
+  seen: { as: string; face: number; home: GaitSpec["home"] } | null;
 }
 
 export const newWalker = (): Walker => ({
@@ -58,6 +60,7 @@ export const newWalker = (): Walker => ({
   since: 0,
   changes: 0,
   at: null,
+  seen: null,
 });
 
 const wrap = (v: number) => v - Math.floor(v);
@@ -175,6 +178,27 @@ export function walkOn(
     }
   });
   return dt;
+}
+
+/** How much of a foot's distance from its place is kept in a turn. */
+const KEEPS = 0.4;
+/** Another drawing of the same animal from here on (`as`: the way it
+ *  faces): a foot behind or ahead of its place is so in the new one too, but
+ *  less, for the way it was going is not the way this one goes. */
+export function faceAs(w: Walker, as: string, face: number, spec: GaitSpec) {
+  const was = w.seen;
+  w.seen = { as, face, home: spec.home };
+  w.turn = face;
+  if (!was || (was.as === as && was.face === face)) return;
+  const flip = was.face === face ? 1 : -1;
+  w.feet.forEach((f, i) => {
+    const [ox, oy] = was.home[i],
+      [nx, ny] = spec.home[i];
+    for (const p of f.step ? [f, f.step] : [f]) {
+      p.x = nx + (p.x - ox) * flip * KEEPS;
+      p.y = ny + (p.y - oy) * KEEPS;
+    }
+  });
 }
 
 /** How one that flies has moved since it was last drawn: the seconds, and

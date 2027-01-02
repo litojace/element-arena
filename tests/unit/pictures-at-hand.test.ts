@@ -5,6 +5,7 @@ import {
   createPicturesAtHand,
 } from "../../apps/client/src/art/pictures-at-hand";
 import { setState } from "../../apps/client/src/app/app-state";
+import { resultsComeIn } from "../../apps/client/src/results/screen/entrance";
 import { fetchSkillTiles } from "../../apps/client/src/skill-tiles";
 
 /** A picture whose download and decode end when the test says. */
@@ -110,7 +111,14 @@ describe("pictures at hand", () => {
       await quiet();
       expect(FakeImage.all, phase).toHaveLength(0);
     }
+    // Its end isn't on the screen yet, then it is all there.
     setState({ phase: "finished" } as Snapshot);
+    await quiet();
+    expect(FakeImage.all).toHaveLength(0);
+    resultsComeIn({ getAnimations: () => [] } as unknown as Element, {
+      saving: false,
+      stageRestsAt: 0,
+    });
     await quiet();
     expect(coming()).toHaveLength(AT_ONCE);
     // The next match starts with a few on their way: no more join them.

@@ -84,14 +84,15 @@ def roof_edge(stop):
 
 
 # ---- the track
-def tram():
-    """The town's tram, 2.3 long, lit from within."""
+def tram(live=True, closed=False):
+    """The town's tram, 2.3 long, lit from within; or dark, its pole down.
+    `closed`: its wheels seamless, for one seen close."""
     s = Shape("tram", 1)
     long, deep = 2.26, 0.46
     f = -deep / 2
     s.use(P.iron()).box((0, 0, 0.13), (long * 0.9, deep * 0.9, 0.10), 0.012)
     for x in (-0.76, -0.50, 0.50, 0.76):
-        wheel(s, x, f + 0.03, 0.085, 0.085)
+        wheel(s, x, f + 0.03, 0.085, 0.085, closed=closed)
     red, cream = hue(P.TRAM, second="#ea7a64", rough=0.35, mottle=0.12, worn=0.25, vary=0), hue(P.CREAM, second="#fff6e0", rough=0.4, mottle=0.08, worn=0.2, vary=0)
 
     def shell(z0, z1, mat, out=0.0):  # round at both ends
@@ -104,7 +105,7 @@ def tram():
     s.use(P.plain("#f0c04e")).box((0, f - 0.004, 0.445), (long * 0.9, 0.012, 0.022), 0.003)
     s.use(cream).ball((0, 0, 0.85), 1, (long / 2 + 0.03, deep / 2 + 0.05, 0.10), 4)
     s.use(hue("#7f8cb4", second="#a8b6d8", worn=0.3, vary=0)).ball((0, 0, 0.89), 1, (long / 2 - 0.10, deep / 2 - 0.02, 0.10), 4)
-    glass = P.lit("#ffc468", 0.62)
+    glass = P.lit("#ffc468", 0.62) if live else P.dark_glass()
     for x in (-0.98, -0.42, -0.21, 0.0, 0.21, 0.42, 0.98):
         w = 0.15
         s.use(glass).box((x, f - 0.004, 0.65), (w, 0.014, 0.25), 0.012)
@@ -115,10 +116,10 @@ def tram():
         s.use(red).box((x, f - 0.008, 0.48), (0.30, 0.022, 0.66), 0.010)
         for u in (-0.068, 0.068):
             s.use(glass).box((x + u, f - 0.020, 0.55), (0.10, 0.012, 0.44), 0.006)
-    s.use(P.lit(P.BULB, 1.05))
+    s.use(P.lit(P.BULB, 1.05) if live else P.dark_glass())
     for side in (-1, 1):
         s.ball((side * (long / 2 - 0.02), -0.12, 0.32), 0.040, (0.7, 1, 1), 2)
-    s.use(P.iron()).tube([(0.10, 0, 0.98), (0.56, 0, 1.36)], 0.012, 6)  # the pole to its wire
+    s.use(P.iron()).tube([(0.10, 0, 0.98), (0.56, 0, 1.36 if live else 1.22)], 0.012, 6)  # the pole to its wire
     s.box((0.10, 0, 0.98), (0.20, 0.12, 0.05), 0.008)
     return s.mesh()
 

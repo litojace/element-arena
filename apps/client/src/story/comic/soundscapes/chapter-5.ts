@@ -59,6 +59,8 @@ export const CHAPTER_5_SHEETS = {
     },
   },
   "ch5.gray": {
+    "no-refunds": { plain: "It stayed. That is all it came to say." },
+    "something-sang": { plain: "What it tells frightened it." },
     "dont-look": {
       silent:
         "The light goes down for the first time in weeks, and it asks nobody to look.",
@@ -108,6 +110,7 @@ export const CHAPTER_5_SHEETS = {
       ],
     },
     listening: {
+      plain: "Something out there listened, and nobody knows to what.",
       hush: [
         {
           at: 5900,

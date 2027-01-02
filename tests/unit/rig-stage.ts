@@ -55,6 +55,9 @@ export class RigImage {
   setTint() {
     return this;
   }
+  setBlendMode() {
+    return this;
+  }
   add(child: unknown) {
     this.list.push(child);
     return this;

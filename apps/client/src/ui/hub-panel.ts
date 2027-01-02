@@ -1,5 +1,6 @@
 import { scanRows } from "./scroll-rows";
 import { lowGraphics } from "../graphics-quality";
+import { pressOnLift } from "../input/press-on-lift";
 import { confirmModal, type ConfirmOptions } from "./components";
 import {
   enter,
@@ -117,7 +118,8 @@ const uncover = (el: HTMLElement) => {
 };
 
 export const openHubPanelNow = () => current?.panel;
-/** Fired on document when a hub screen opens or closes (the PWA updater waits for none). */
+/** Fired on document when a hub screen opens or closes, and once more when one
+ *  the player dismissed has left (the PWA updater waits for none). */
 export const PANEL_EVENT = "ui-panel-change";
 
 export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
@@ -278,6 +280,10 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
     }).then(() => {
       if (o.park && wrap.isConnected && o.park(wrap)) park(wrap, root);
       else wrap.remove();
+      // Back on a bare Lobby: what waits for one (an unlock, today's gift)
+      // was told just now, with this screen still in front. Not when it
+      // closed to go somewhere (PLAY's modes, a room): that isn't the Lobby.
+      if (byPlayer) document.dispatchEvent(new Event(PANEL_EVENT));
     });
     if (current?.panel === panel) current = undefined;
     if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
@@ -454,6 +460,8 @@ export function askConfirm(
       if (t === scrim || t.closest("[data-ui-cancel]")) done(false);
       else if (t.closest("[data-ui-confirm-ok]")) done(true);
     });
+    // (Asked in a fight, the other thumb may hold the joystick, or just have left it.)
+    pressOnLift(scrim);
     document.addEventListener("keydown", onKey, true);
     host.append(scrim);
     // The backdrop fades in and the dialog pops up from just below.
@@ -461,11 +469,11 @@ export function askConfirm(
     const modal = scrim.querySelector<HTMLElement>(".ui-modal");
     if (!modal) return;
     enter(modal, { opacity: 0, transform: "translateY(14px) scale(.95)" });
-    // Cancel, when the other can't be pressed.
+    // Cancel, when the other can't be pressed or going back is the point.
     focusSheet(
       modal,
       scrim.querySelector(
-        o.blocked ? "[data-ui-cancel]" : "[data-ui-confirm-ok]",
+        o.blocked || o.stay ? "[data-ui-cancel]" : "[data-ui-confirm-ok]",
       ),
     );
   });

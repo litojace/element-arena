@@ -38,14 +38,15 @@ interface Grid {
 }
 let grid: Grid | undefined;
 
-/** Can a body stand here (the server's own collision leaves it put)? */
-export function standable(x: number, y: number) {
+/** Can a body stand here (the server's own collision leaves it put)?
+ *  `r`: half its width. */
+export function standable(x: number, y: number, r: number = PLAZA.radius) {
   // (Twice, a hair apart: an obstacle's exact centre pushes nowhere.)
   for (const [ox, oy] of [
     [0, 0],
     [0.37, 0.29],
   ]) {
-    const q = plazaCollide({ x: x + ox, y: y + oy });
+    const q = plazaCollide({ x: x + ox, y: y + oy }, r);
     if (Math.hypot(q.x - x - ox, q.y - y - oy) >= 0.5) return false;
   }
   return true;
@@ -167,6 +168,32 @@ function clear(
   return true;
 }
 
+/** Somebody in the way: where, and how near to them a walk may come. */
+export interface Taken {
+  x: number;
+  y: number;
+  r: number;
+}
+/** The grid with the cells under `taken` no longer free. */
+function without(g: Grid, taken: readonly Taken[]): Grid {
+  if (!taken.length) return g;
+  const free = g.free.slice(),
+    zone = g.zone.slice();
+  for (const t of taken) {
+    const from = cellOf(t.x - t.r, t.y - t.r),
+      to = cellOf(t.x + t.r, t.y + t.r);
+    for (let r = from.r; r <= to.r; r++)
+      for (let c = from.c; c <= to.c; c++) {
+        const i = r * COLS + c,
+          p = centre(i);
+        if (Math.hypot(p.x - t.x, p.y - t.y) >= t.r) continue;
+        free[i] = 0;
+        zone[i] = -1;
+      }
+  }
+  return { ...g, free, zone };
+}
+
 /** A small binary heap of cell indices by priority. */
 class Heap {
   private items: number[] = [];
@@ -217,14 +244,16 @@ class Heap {
 /**
  * The way from `from` to `to`: the points to walk to in turn (the last is
  * where you clicked, or the nearest place you can stand). Empty if there
- * is no way.
+ * is no way. `taken`: who stands about, to go round as well.
  */
 export function plazaPath(
   from: { x: number; y: number },
   to: { x: number; y: number },
+  taken: readonly Taken[] = [],
 ): { x: number; y: number }[] {
-  const g = (grid ??= build());
-  const goal = standable(to.x, to.y) ? { x: to.x, y: to.y } : null;
+  const g = without((grid ??= build()), taken);
+  const isTaken = taken.some((t) => Math.hypot(t.x - to.x, t.y - to.y) < t.r);
+  const goal = !isTaken && standable(to.x, to.y) ? { x: to.x, y: to.y } : null;
   // Start on the walkable Plaza (not a lone cell by a prop), and end in
   // the same patch, so the search can always join them.
   const si = nearestFree(g, from.x, from.y, g.main);

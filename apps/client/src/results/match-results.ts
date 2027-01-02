@@ -123,9 +123,9 @@ export function matchCoins() {
 }
 /** Fighter mastery badges on the roster: matches you've played with each. */
 let masteryFor = "";
-/** Matches this account has finished (undefined until its records load). */
+/** Matches this account has finished and won (undefined until they load). */
 // Live binding: written only here (match-results.ts); main.ts reads it live.
-export let matchesFinished: number | undefined;
+export let matchRecord: { matches: number; wins: number } | undefined;
 /**
  * Your rating and rank, for the Lobby's rank chip (rank-chip.ts): from your
  * records, then from each match's report.
@@ -143,13 +143,13 @@ export function loadMastery(force = false) {
   if (!id) {
     if (masteryFor) setMastery({});
     masteryFor = "";
-    matchesFinished = undefined;
+    matchRecord = undefined;
     myRating = undefined;
     return;
   }
   if (id === masteryFor && !force) return;
   // First load for this account: mention any waiting friend requests.
-  if (id !== masteryFor) matchesFinished = undefined;
+  if (id !== masteryFor) matchRecord = undefined;
   if (id !== masteryFor) myRating = undefined;
   if (id !== masteryFor)
     void accountsUI()
@@ -170,8 +170,8 @@ export function loadMastery(force = false) {
         rankChipKey(rankChip(progress.rating, false)) !==
         rankChipKey(rankChip(myRating, false));
       myRating = progress.rating;
-      if (matchesFinished !== progress.matches || rankMoved) {
-        matchesFinished = progress.matches;
+      if (matchRecord?.matches !== progress.matches || rankMoved) {
+        matchRecord = { matches: progress.matches, wins: progress.wins };
         syncLobby(!!lobby());
       }
       rosterScreen()?.refresh();

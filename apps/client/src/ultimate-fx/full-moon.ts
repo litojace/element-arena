@@ -167,6 +167,7 @@ function falling(fx: Fx, at: Pt, r: number, color: number, k: number) {
         top: c.y - ball,
         bottom: c.y + ball,
       }),
+      { x: at.x, up, r: ball, ground: at.y },
     );
   // The light it drags behind it, all of it caught up as it lands.
   const drags = smoothstep(0, 0.4, k) * (1 - smoothstep(0.72, 1, k));

@@ -66,7 +66,7 @@ const lines: Lines<typeof front> = {
     "Este enlace del email expiró o ya se usó. Si ya confirmaste tu email, solo inicia sesión.",
   "front.link.emailFailed":
     "Ese enlace del email no funcionó. Inténtalo otra vez.",
-  "front.quick.language": "Idioma",
+  "front.language": "Idioma: {name}",
   "front.curtain.title": "Abriendo la arena…",
   "front.curtain.paused": "Conexión en pausa",
   "front.curtain.offline": "Estás sin conexión",

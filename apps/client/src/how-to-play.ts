@@ -27,6 +27,7 @@ import "./how-to-play.css";
 /** What a card's Go button opens (main.ts runs these). */
 export type HelpGo =
   | "play"
+  | "training"
   | "practice"
   | "fighters"
   | "raids"
@@ -74,6 +75,7 @@ export const HELP_TOPICS: HelpTopic[] = [
           rounds: RULES.roundsToWin,
           minutes: ROUND_MINUTES,
         }),
+        go: { to: "training", label: t("training.help") },
       },
       {
         title: t("welcome.help.play.title"),

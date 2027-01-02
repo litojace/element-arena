@@ -58,6 +58,9 @@ export const CHAPTER_1_SHEETS = {
     no: { hush: [{ at: 2000, until: 3400, why: "“Go away.” …“No.”" }] },
   },
   "ch1.goodWhile": {
+    "with-your-face": {
+      plain: "Somebody sees what it carried, for the first time.",
+    },
     // "Rocks fall near me": one does.
     "kept-away": { cues: [{ at: 2000, cue: "patter", volume: 0.6 }] },
     "did-not-ask": {

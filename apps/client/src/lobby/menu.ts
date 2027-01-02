@@ -5,6 +5,13 @@ import {
 } from "../../../../packages/shared/src/index";
 import { rosterStep } from "../lobby-selection";
 import {
+  startTraining,
+  trainingMayBeDue,
+  trainingOwed,
+} from "../training/training-entry";
+import { curtainEntering } from "../server-connection";
+import { syncTraining } from "../training/training-guide";
+import {
   pacificDate,
   type RaidBossId,
 } from "../../../../packages/shared/src/raid";
@@ -64,12 +71,14 @@ import {
 import {
   levelNow,
   lobbySpire,
+  askTraining,
   openRosterScreen,
   renderGate,
   showRaidBestiary,
   syncHub,
   tellLocked,
   termsStageNow,
+  doorStaysForTraining,
   titleWanted,
 } from "../lobby/hub";
 import { iconLabel } from "../menu-icons";
@@ -96,7 +105,7 @@ import { raidLookList } from "../raid-look-list";
 import type { RaidTab } from "../screens/raid-hall-view";
 import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
 import type { SpireTab } from "../screens/spire-view";
-import { askConfirm, openHubPanelNow } from "../ui/hub-panel";
+import { askConfirm, openHubPanelNow, PANEL_EVENT } from "../ui/hub-panel";
 import {
   openStoryMap,
   STORY_OPENS_AT_LEVEL,
@@ -139,7 +148,6 @@ let audio!: Deps["audio"],
   syncHomePresentation!: Deps["syncHomePresentation"],
   showRooms!: Deps["showRooms"],
   guide!: Deps["guide"],
-  coach!: Deps["coach"],
   openRanks!: Deps["openRanks"],
   accountsUI!: () => AccountUI,
   pickRigHost!: Deps["pickRigHost"];
@@ -164,7 +172,6 @@ export function bindMenu(deps: Deps) {
     syncHomePresentation,
     showRooms,
     guide,
-    coach,
     openRanks,
     accountsUI,
     pickRigHost,
@@ -261,6 +268,8 @@ export function openStoryFromLobby(from?: string) {
     api: (path) => accountsUI().api(path),
     audio,
     leave: "lobby",
+    // What waited for the Lobby (a boss just opened) comes up now.
+    onLeave: () => document.dispatchEvent(new Event(PANEL_EVENT)),
     from,
   });
 }
@@ -377,13 +386,20 @@ async function fillMatch(mode: FillMode) {
 /**
  * PLAY (owner, 5 Dec 2026): the mode screen over the Lobby, every way to
  * play at once (play-modes.ts), under a Solo | Party switch (6 Dec 2026,
- * docs/play-modes.md). A new player's first PLAY still goes straight to the
- * coached Easy bot, and a party member who isn't the leader follows the
- * party's room, as before. Raids and the Spire open from here only.
+ * docs/play-modes.md). A new player's first PLAY goes straight to the
+ * training match, the next to an Easy bot, and a party member who isn't the
+ * leader follows the party's room, as before. Raids and the Spire open from
+ * here only.
  */
 export function playModes(fallback: LobbyMode, tab?: PlayTab) {
   const g = guide.view();
   const size = party?.members.length ?? 0;
+  // A new player's first battle is the training match (training/); with
+  // friends in the party, they go straight to them.
+  if (size <= 1 && trainingMayBeDue())
+    return void trainingOwed().then((owed) =>
+      owed ? startTraining() : playModes(fallback, tab),
+    );
   // The first match is the Easy bot whatever this device played before:
   // the Lobby's remembered mode belongs to the device, not the account.
   if (g.active && !g.done.bot)
@@ -399,10 +415,10 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
     partySize: size,
     tab,
     last: chosenLobbyMode() ?? undefined,
-    spireNew: !featureLocked("raids", level) && !!lobbySpire()?.fresh,
+    spireNew: !featureLocked("spire", level) && !!lobbySpire()?.fresh,
     story: storyShown() ? (myStoryNow() ?? storyUntold()) : undefined,
     blocked: (choice, tab) => {
-      if (choice === "raid" || choice === "spire") return lockedAt("raids");
+      if (choice === "spire") return lockedAt("spire");
       if (choice === "story")
         return storyLockedAt(level)
           ? t("hub.modes.blocked.level", { n: STORY_OPENS_AT_LEVEL })
@@ -426,15 +442,13 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
       if (choice === "spire")
         return void accountsUI().showRaids(undefined, undefined, "climb", tab);
       saveLobbyMode(choice);
-      if (choice === "raid") {
-        if (tellLocked("raids")) return;
+      if (choice === "raid")
         return void accountsUI().showRaids(
           undefined,
           undefined,
           undefined,
           tab,
         );
-      }
       void lobbyPlay(choice, seats);
     },
     onInvite: () => void showPartyInvite(),
@@ -491,10 +505,7 @@ export async function lobbyPlay(
     if ((mode === "duel" && size > 2) || (mode === "teams" && size > 4))
       return toast(t("hub.play.partyBig", { n: size }));
   }
-  if (mode === "raid") {
-    if (tellLocked("raids")) return;
-    return void accountsUI().showRaids();
-  }
+  if (mode === "raid") return void accountsUI().showRaids();
   if (mode === "quick") return void quickMatch();
   // Roulette: a Free-for-all search where nobody picks (fighter roulette);
   // a party gets its own room with the same rule. Two or three friends
@@ -653,7 +664,8 @@ const wornLooksKey = () =>
     accountsUI()?.raidLook ?? {},
   ]);
 export function renderMenu(revealSelection = false) {
-  coach.stop();
+  // Out of its room: the training match's guide goes with it.
+  syncTraining();
   // The pick room has gone: its live fighter goes with it.
   if (pickRigHost() && !pickRigHost()!.isConnected) dropPickRig();
   // In a raid room, the boss's atlas is painted ahead (boss-prepaint.ts).
@@ -673,6 +685,7 @@ export function renderMenu(revealSelection = false) {
     // And the pictures of the ground it is fought on.
     void courtsAhead(state);
   }
+  if (!isRoom && !watchingRoom && accountsUI()?.checked) askTraining();
   // Everyone plays from the shared hub, so the game needs an account.
   // No hub without an account or a connection: the welcome screen instead.
   // Nor before the whole profile is in (skins, saved fighter, avatar): the
@@ -687,6 +700,8 @@ export function renderMenu(revealSelection = false) {
       termsStageNow() !== "settled")
   )
     return renderGate();
+  if (!isRoom && !watchingRoom && doorStaysForTraining())
+    return void curtainEntering()?.then(() => renderMenu());
   document.body.classList.remove("gate-active");
   // Your skins and looks first: the Lobby's stage (syncHub) draws your
   // fighter from them. Set after it, an account that answered once the

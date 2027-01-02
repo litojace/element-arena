@@ -30,7 +30,7 @@ export function closestIn(panel: ComicPanel, actor: ComicActor) {
 /**
  * Px a rig unit each figure is painted at, by who it is. `full`: what one
  * 100 rig units tall that fills the panel needs on this screen
- * (comicZoom), the most any gets. One whose size nobody says gets it all.
+ * (sharpness.ts comicZoom), the most any gets. One whose size nobody says gets it all.
  */
 export function paintedSizes(orders: readonly PoseOrder[], full: number) {
   const tallest = new Map<string, number>();

@@ -1,7 +1,7 @@
 /**
- * The Conductor Ring (chapter 7, panels 9 to 17; painted by scenery/paint/
- * conductor-ring.ts and ring-climb.ts): the great stair up to it, its lower deck, its top in the storm and after it, and
- * its south stair at dawn.
+ * The Conductor Ring (chapter 7, panels 9 to 17; modeled in scripts/
+ * comic-blender/ring_*): the great stair up to it, its lower deck, its top in the
+ * storm and after it, and its south stair at dawn.
  *
  * The Ring's scenes have their own scale: a figure is (44 - feet) x .93 tall
  * at the climb, x 1.13 on the lower deck, x .8 at the top, x 1.07 on the south
@@ -15,7 +15,14 @@
  */
 import { RING_CAP } from "../scenery/ring-cap";
 import type { Backdrop, Floor } from "./backdrop";
-import { LOW_RIGHT } from "./ground-lights";
+import {
+  RAIN_BEHIND,
+  RAIN_FAR,
+  rainLands,
+  rainNear,
+  type RainLight,
+} from "./rain";
+import { FAR_CLEAR, RING_STORM, softly, STAIR_STORM } from "./split-storm";
 
 /** The deck at the foot of the great stair, up to the wall. */
 const CLIMB: Floor = {
@@ -23,7 +30,14 @@ const CLIMB: Floor = {
   wall: 28,
   things: [
     { what: "the lever", from: 1035, to: 1155, foot: 17 },
-    { what: "the stair", from: 1270, to: 2330, foot: 21 },
+    {
+      what: "the stair",
+      from: 1270,
+      to: 2330,
+      foot: 21,
+      // The one that is stood on: its treads are seen nearly edge on.
+      tops: [{ back: 37.9, front: 37.1 }],
+    },
   ],
 };
 
@@ -39,6 +53,14 @@ const LOWER: Floor = {
   ],
 };
 
+/** The lamps along its wall. */
+const WALL_LAMPS: RainLight[] = [162, 615, 1074, 2430, 2880, 3336].map((x) => ({
+  x,
+  y: 444,
+  r: 190,
+  color: "#ffc04e",
+}));
+
 /** The top, up to its barrier. */
 const TOP: Floor = {
   eye: 44,
@@ -48,6 +70,14 @@ const TOP: Floor = {
     { what: "a coil", from: 2940, to: 3140, foot: 27 },
   ],
 };
+
+/** The sparks on its two coils. */
+const LIVE_COILS: RainLight[] = [555, 3039].map((x) => ({
+  x,
+  y: 165,
+  r: 360,
+  color: "#9fd0ff",
+}));
 
 /** The deck at the head of the south stair, up to its barrier. */
 const SOUTH_DECK: Floor = {
@@ -63,7 +93,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** The great stair, the lever thrown: its lamps come on flight by flight. */
   "ring-climb": {
     layers: {
-      far: [{ picture: "coilworks-far" }],
+      far: [...STAIR_STORM, RAIN_FAR],
       mid: [
         { picture: "ring-climb" },
         ...CLIMB_LIGHTS.map((at, flight) => ({
@@ -71,7 +101,16 @@ export const CONDUCTOR_RING_BACKDROPS = {
           at,
           over: 240,
         })),
+        rainLands({
+          floor: CLIMB,
+          // The wall's rail, on both sides of the stair.
+          ledges: [
+            { y: 288, from: 0, to: 1320 },
+            { y: 288, from: 2280, to: 3600 },
+          ],
+        }),
       ],
+      near: [rainNear()],
     },
     ground: "painted",
     floor: CLIMB,
@@ -80,9 +119,19 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** The lower deck, switch three's lever thrown at the left. */
   "ring-lower": {
     layers: {
-      far: [{ picture: "coilworks-far" }],
-      mid: [{ picture: "ring-lower" }],
-      near: [{ picture: "ring-lever", anchor: "left" }],
+      far: [...RING_STORM, RAIN_FAR],
+      mid: [
+        { picture: "ring-lower" },
+        rainLands({
+          floor: LOWER,
+          lights: WALL_LAMPS,
+          ledges: [
+            { y: 308, from: 0, to: 1560 },
+            { y: 308, from: 2020, to: 3600 },
+          ],
+        }),
+      ],
+      near: [rainNear(WALL_LAMPS), { picture: "ring-lever", anchor: "left" }],
     },
     ground: "painted",
     floor: LOWER,
@@ -91,8 +140,8 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** Close on a face there: the lower deck out of focus. */
   "ring-lower-close": {
     layers: {
-      far: [{ picture: "coilworks-far-soft" }],
-      mid: [{ picture: "ring-lower-soft" }],
+      far: softly(RING_STORM),
+      mid: [{ picture: "ring-lower-soft" }, RAIN_BEHIND],
     },
     ground: "painted",
     floor: LOWER,
@@ -101,9 +150,18 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** The top while the Twins argue: every coil live. */
   "ring-storm": {
     layers: {
-      far: [{ picture: "coilworks-far" }],
-      mid: [{ picture: "ring-top" }, { picture: "ring-top-live" }],
-      near: [{ picture: "ring-coil", anchor: "left" }],
+      far: [...RING_STORM, RAIN_FAR],
+      mid: [
+        { picture: "ring-top" },
+        { picture: "ring-top-live" },
+        rainLands({
+          floor: TOP,
+          lights: LIVE_COILS,
+          // The barrier's rail.
+          ledges: [{ y: 482, from: 0, to: 3600 }],
+        }),
+      ],
+      near: [rainNear(LIVE_COILS), { picture: "ring-coil", anchor: "left" }],
     },
     ground: "painted",
     floor: TOP,
@@ -112,7 +170,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** The top after it, over the barrier's copper cap. */
   "ring-clear": {
     layers: {
-      far: [{ picture: "coilworks-far-clear" }],
+      far: FAR_CLEAR,
       mid: [{ picture: "ring-top" }],
       near: [{ picture: "ring-cap", box: RING_CAP }],
     },
@@ -123,7 +181,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** The same, by a coil that has gone silent. */
   "ring-silent": {
     layers: {
-      far: [{ picture: "coilworks-far-clear" }],
+      far: FAR_CLEAR,
       mid: [{ picture: "ring-top" }],
       near: [{ picture: "ring-coil-still", anchor: "left" }],
     },
@@ -134,8 +192,8 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** Close on a face or the ribbon: the Ring and its sky, out of focus. */
   "ring-storm-close": {
     layers: {
-      far: [{ picture: "coilworks-far-soft" }],
-      mid: [{ picture: "ring-top-soft" }],
+      far: softly(RING_STORM),
+      mid: [{ picture: "ring-top-soft" }, RAIN_BEHIND],
     },
     ground: "painted",
     floor: TOP,
@@ -150,6 +208,19 @@ export const CONDUCTOR_RING_BACKDROPS = {
     floor: TOP,
     light: "moon",
   },
+  /** The same as the storm ends: the last of its rain falls, then none. */
+  "ring-clearing-close": {
+    layers: {
+      far: [{ picture: "coilworks-far-clear-soft" }],
+      mid: [
+        { picture: "ring-top-soft" },
+        { ...RAIN_BEHIND, until: 1100, over: 2200 },
+      ],
+    },
+    ground: "painted",
+    floor: TOP,
+    light: "moon",
+  },
   /** Close on a face on that stair's deck. */
   "ring-stair-close": {
     layers: {
@@ -157,7 +228,6 @@ export const CONDUCTOR_RING_BACKDROPS = {
       mid: [{ picture: "ring-deck-close" }],
     },
     ground: "painted",
-    shadows: LOW_RIGHT,
   },
   /** The south stair at dawn, the long road beyond it. */
   "ring-stair": {
@@ -168,6 +238,5 @@ export const CONDUCTOR_RING_BACKDROPS = {
     },
     ground: "painted",
     floor: SOUTH_DECK,
-    shadows: LOW_RIGHT,
   },
 } satisfies Record<string, Backdrop>;

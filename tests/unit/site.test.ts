@@ -473,6 +473,8 @@ describe("website", () => {
     expect(
       scenes.map(([, id, file, name, blurb]) => [id, file, name, blurb]),
     ).toEqual(PLAZA_PLACES.map((p) => [p.id, p.id, p.name, p.blurb]));
+    // The story's place is the game's map's alone (plazaPlaces).
+    expect(flat).not.toMatch(/(?:pick-)?place-story/);
     // Only the first shows before the reader or the turn picks another.
     scenes.forEach(([tag], i) =>
       expect(/^<figure[^>]* hidden>/.test(tag), tag.slice(0, 60)).toBe(i > 0),

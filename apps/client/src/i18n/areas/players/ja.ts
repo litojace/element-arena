@@ -148,6 +148,8 @@ const lines: Lines<typeof players> = {
     "ログイン、戦績、称号、コイン、スキン、フレンドが完全に削除されます。遊んだ試合やレイドは「削除されたプレイヤー」として他のプレイヤーに残ります。元に戻せません。",
   "players.delete.purchases":
     "創設パックも消えます。ストアから別のアカウントに復元することはできません。",
+  "players.delete.boughtCoins":
+    "購入したコインはアカウントと一緒に削除され、復元や別のアカウントへの移動はできません。アカウントを削除しても購入の返金はされません。返金はAppleにお申し込みください。",
   "players.delete.type": "確認のため {word} と入力",
   "players.delete.forever": "完全に削除",
   "players.delete.typeToDelete":

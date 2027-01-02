@@ -10,7 +10,7 @@ import { expectMarksWhole } from "./marks-cut";
 import { shopServer, type ShopServer } from "./shop-server";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
-// The Shop's Coins tab (docs/coin-packs.md, "The screen"):
+// The coins' window (docs/coin-packs.md, "The screen"):
 // the store's own prices, the way to them when coins are short, and what a
 // purchase, a guest or a store without prices shows. The store and the
 // server are stand-ins (coin-fakes.ts).
@@ -59,13 +59,18 @@ async function openShop(browser: Browser, o: Opened = {}) {
   await expect(page.locator(".founder-card")).toBeVisible();
   return { page, errors, done: () => context.close() };
 }
-const packsTab = (page: Page) =>
-  page.locator('.fit-room [data-ui-section="coins"]');
-const packs = (page: Page) => page.locator(".coin-tab");
-const line = (page: Page) => page.locator(".coin-tab-line");
+/** The round "+" beside the balance (coin-plus.spec.ts). */
+const plus = (page: Page) => page.locator("#account-coins-add");
+const packs = (page: Page) => page.locator(".coin-panel");
+const line = (page: Page) => page.locator(".coin-panel-line");
+/** What is out of sight in the window, in px: nothing should be. */
+const hiddenBelow = (page: Page) =>
+  page
+    .locator(".coin-panel-body")
+    .evaluate((e) => e.scrollHeight - e.clientHeight);
 async function openCoins(browser: Browser, o: Opened = {}) {
   const opened = await openShop(browser, o);
-  await packsTab(opened.page).click();
+  await plus(opened.page).click();
   await expect(packs(opened.page)).toBeVisible();
   await settle(opened.page);
   return opened;
@@ -108,53 +113,14 @@ for (const lang of ["en", "es", "vi", "zh-Hans", "ja", "ko"] as Locale[])
       browser,
     }, info) => {
       const { page, errors, done } = await openShop(browser, { size, lang });
-      // Sold on their own tab, the last; Today keeps the Founder pack alone.
+      // Sold in a window of their own; Today keeps the Founder pack alone.
       await expect(page.locator(".coin-pack")).toHaveCount(0);
-      const tabs = page.locator(".fit-head [role=tab]");
-      await expect(tabs).toHaveCount(6);
-      await expect(tabs.last()).toHaveAttribute("data-ui-section", "coins");
-      await packsTab(page).click();
+      await plus(page).click();
       await expect(page.locator(".coin-pack")).toHaveCount(COIN_PACKS.length);
-      await expect(page.locator(".founder-card")).toHaveCount(0);
+      await expect(packs(page).locator(".founder-card")).toHaveCount(0);
       await settle(page);
-      // Every tab whole, a finger tall, with nothing left to scroll to.
-      expect(
-        await tabs.evaluateAll((all) => {
-          const row = all[0].parentElement!;
-          const edge = row.getBoundingClientRect();
-          return [
-            ...(row.scrollWidth > row.clientWidth + 1
-              ? ["the row scrolls"]
-              : []),
-            ...all.flatMap((e) => {
-              const r = e.getBoundingClientRect();
-              return r.left < edge.left - 1 || r.right > edge.right + 1
-                ? [`${e.textContent} cut`]
-                : [];
-            }),
-          ];
-        }),
-      ).toEqual([]);
-      // Open, the tab says its word, and the tabs keep clear of the corner.
-      expect(
-        await page.evaluate(() => {
-          const box = (q: string) =>
-            document.querySelector(q)!.getBoundingClientRect();
-          const lead = ".fit-head .ui-tab-lead";
-          return {
-            word: box(`${lead} > span`).top < box(lead).bottom - 4,
-            clear:
-              box(".coin-tab-corner > *").right <=
-              box(".fit-head [role=tab]").left,
-          };
-        }),
-      ).toEqual({ word: true, clear: true });
       // All five at once: nothing to scroll.
-      expect(
-        await page
-          .locator(".fit-body")
-          .evaluate((e) => e.scrollHeight - e.clientHeight),
-      ).toBeLessThanOrEqual(0);
+      expect(await hiddenBelow(page)).toBeLessThanOrEqual(0);
       for (const [n, pack] of COIN_PACKS.entries()) {
         const tile = page.locator(`[data-coin-pack="${pack.productId}"]`);
         await expect(tile).toBeInViewport({ ratio: 1 });
@@ -174,7 +140,7 @@ for (const lang of ["en", "es", "vi", "zh-Hans", "ja", "ko"] as Locale[])
         );
         await expect(buy(page, n)).toHaveText(US_PRICES[n]);
       }
-      await expectLicense(page.locator(".coin-tab"), lang);
+      await expectLicense(packs(page), lang);
       expect(
         await layoutProblems(page, {
           inset: size.island ? ISLAND : undefined,
@@ -273,11 +239,7 @@ for (const [lang, size] of [
     for (const n of COIN_PACKS.keys())
       await expect(buy(page, n)).toBeDisabled();
     const save = packs(page).locator("[data-save-account]");
-    expect(
-      await page
-        .locator(".fit-body")
-        .evaluate((e) => e.scrollHeight - e.clientHeight),
-    ).toBeLessThanOrEqual(0);
+    expect(await hiddenBelow(page)).toBeLessThanOrEqual(0);
     expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
     expect(await tileProblems(page)).toEqual([]);
     await snap(page, info, `coin-packs-guest-${lang}-${label(size)}`);
@@ -392,20 +354,24 @@ for (const [lang, size] of [
     await settle(page);
     expect(await layoutProblems(page, { phone: true })).toEqual([]);
     await snap(page, info, `coin-packs-from-item-${lang}-${label(size)}`);
-    await page.locator("[data-fit-coins-back]").click();
+    await packs(page).locator("[data-modal-close]").click();
     await expect(offer).toBeVisible();
+    // The press ends there: it doesn't close the Shop as well.
+    await settle(page);
+    await expect(page.locator(".fit-room")).toBeVisible();
     expect(await at()).toEqual(before);
     await done();
   });
 
-test("no packs, no tab: a store without prices for them, and coins stay for earning", async ({
+test("no packs, no plus: a store without prices for them, and coins stay for earning", async ({
   browser,
 }) => {
   const { page, done } = await openShop(browser, {
     sale: null,
     shop: { balance: 100 },
   });
-  await expect(packsTab(page)).toHaveCount(0);
+  await expect(page.locator("#account-coins")).toBeVisible();
+  await expect(plus(page)).toHaveCount(0);
   await page.locator('.fit-room [data-ui-section="skins"]').click();
   await page
     .locator(".fit-room .ui-panel-body [data-ui-item]:visible")

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { MODELED_ARENAS } from "../../apps/client/src/courts/modeled-raid";
 import { RAID_BOSS_ARENA } from "../../apps/client/src/raid-arena-art";
 import {
   RAID_OVERSCROLL,
@@ -12,10 +13,10 @@ import {
 } from "../../apps/client/src/world-art";
 
 describe("the raid worlds painted in code", () => {
-  it("every boss's arena has a painter, and nothing else does", () => {
-    expect(Object.keys(RAID_WORLDS).sort()).toEqual(
-      [...new Set(Object.values(RAID_BOSS_ARENA))].sort(),
-    );
+  it("every boss's arena has a model or a painter, never both: no old look is left behind a new one", () => {
+    expect(
+      [...Object.keys(MODELED_ARENAS), ...Object.keys(RAID_WORLDS)].sort(),
+    ).toEqual(Object.values(RAID_BOSS_ARENA).sort());
   });
 
   it("each world is centred on the court and reaches past every landscape view", () => {

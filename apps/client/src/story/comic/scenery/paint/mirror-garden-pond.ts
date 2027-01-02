@@ -1,9 +1,8 @@
 /**
- * The garden's lily pond from above (panel 6): the bank at the back where
- * you stand, still water in the full Glare, lilies, the glass roofs beyond.
+ * On the garden's lily pond: what the water does round whoever is in it or
+ * over it (chapter 5, panels 5 and 6).
  */
 import { GARDEN_BOXES } from "../mirror-garden-places";
-import { FRAME } from "../vale-frame";
 import {
   castShade,
   clamp01,
@@ -12,135 +11,31 @@ import {
   ink,
   mix,
   pen,
-  rng,
   shadowLayer,
   texture,
   tone,
-  valueNoise,
   type Ctx,
   type RGB,
 } from "./brush";
-import { gravelAt, lilyFlower, lilyPad, petals } from "./mirror-garden-parts";
-import {
-  copingAt,
-  inPool,
-  poolOutline,
-  waterAt,
-  type Pool,
-} from "./mirror-garden-pool";
 import { PROM } from "./promenade-palette";
-import { flowerHeap, hedgeFill } from "./promenade-planting";
-import { TAU, glint } from "./promenade-props";
-import { longRoof } from "./promenade-terrace";
+import { TAU } from "./promenade-props";
 
-const plain = (col: RGB) => col;
-/** The water's edge, an ellipse seen from high up. */
-const POND: Pool = { x: 1800, y: 640, rx: 1560, ry: 296, rim: 46, slant: 1 };
-export function gardenPond(c: Ctx) {
-  // The roofs of the boulevard along the top, then a hedge.
-  c.fillStyle = css(PROM.glareSkyLow);
-  c.fillRect(0, 0, FRAME.w, 200);
-  c.save();
-  c.translate(0, -530);
-  longRoof(c, () => {});
-  c.restore();
-  c.fillStyle = css(PROM.glareHaze, 0.4);
-  c.fillRect(0, 0, FRAME.w, 130);
-  texture(c, 0, 110, FRAME.w, FRAME.h - 110, 1.5, (x, y) => {
-    const at = inPool(POND, x, y),
-      rim = inPool(POND, x, y, POND.rim);
-    if (at < 1) return [...waterAt(POND, x, y, at), 255];
-    if (rim < 1) return [...copingAt(POND, x, y), 255];
-    // A gravel walk hugs the coping; lawn past it.
-    const walk = inPool(POND, x, y, POND.rim + 96);
-    if (walk < 1) return [...gravelAt(x, y * 1.7, 1), 255];
-    let col = mix(PROM.hedge, PROM.hedgeLit, 0.34);
-    col = tone(col, (fbm(x / 130, y / 80, 81, 3) - 0.5) * 0.42);
-    col = tone(col, (valueNoise(x / 2.6, y / 5, 83) - 0.5) * 0.36);
-    return [...col, 255];
-  });
-  poolOutline(c, POND, 0);
-  poolOutline(c, POND, POND.rim);
-  hedgeFill(c, 1, plain, {
-    pts: [
-      [-20, 178],
-      [-20, 92],
-      [FRAME.w + 20, 92],
-      [FRAME.w + 20, 178],
-    ],
-    side: 1,
-    seed: 85,
-    tan: true,
-    leaf: 10,
-  });
-  for (const x of [250, 620, 1010, 2620, 3010, 3380])
-    flowerHeap(c, 1, plain, { x, y: 226, w: 250, h: 56, n: 60, seed: 460 + x });
-  lilies(c);
-  petals(c, { x: 500, y: 420, w: 2600, h: 400, n: 46, seed: 465 });
-  for (const [x, y, r] of [
-    [1290, 505, 22],
-    [2330, 480, 26],
-    [2060, 760, 20],
-    [880, 640, 18],
-  ])
-    glint(c, x, y, r);
-}
-function lilies(c: Ctx) {
-  const r = rng(470);
-  const pads: { x: number; y: number; r: number; k: number }[] = [];
-  // In drifts round the edge: the middle is left clear for who floats there.
-  for (const [cx, cy, n, wide] of [
-    [640, 560, 9, 250],
-    [900, 790, 8, 230],
-    [2760, 540, 9, 260],
-    [2900, 760, 9, 240],
-    [1620, 440, 5, 200],
-  ])
-    for (let i = 0; i < n * 6 && pads.length < 60; i++) {
-      const x = cx + (r() - 0.5) * wide * 2,
-        y = cy + (r() - 0.5) * wide * 0.62,
-        size = 34 + r() * 40;
-      if (inPool(POND, x, y) > 0.86) continue;
-      if (pads.some((p) => Math.hypot(p.x - x, (p.y - y) * 2) < p.r + size))
-        continue;
-      pads.push({ x, y, r: size, k: r() });
-    }
-  pads.sort((a, b) => a.y - b.y);
-  castShade(
-    c,
-    (g) => {
-      for (const p of pads) {
-        g.beginPath();
-        g.ellipse(p.x - 6, p.y + 8, p.r, p.r * 0.5, 0, 0, TAU);
-        g.fill();
-      }
-    },
-    6,
-  );
-  pads.forEach((p, i) => {
-    lilyPad(c, { ...p, k: 0.52, turn: p.k * TAU, seed: i });
-    if (p.k > 0.6)
-      lilyFlower(
-        c,
-        p.x + p.r * 0.1,
-        p.y,
-        p.r * 0.62,
-        i % 3 ? PROM.petals[0] : PROM.petals[1],
-      );
-  });
-}
+/** From none to all of it with no corner at either end. */
+const soft = (k: number) => clamp01(k) ** 2 * (3 - 2 * clamp01(k));
 
 /** The middle of who floats, right of their pictures' own: the yuzu is left. */
 const FLOATER = 30;
 
-/**
- * Under whoever lies on the water, seen from above: their shade in it, away
- * from the Glare, and slow rings going out from them, broken as they widen.
- */
-export function floatRings(c: Ctx) {
+/** The middle of whoever lies on the water, in their rings' box. */
+const floater = () => {
   const { w, h } = GARDEN_BOXES.floatRings;
-  const cx = w / 2 + FLOATER,
-    cy = h * 0.5;
+  return { cx: w / 2 + FLOATER, cy: h * 0.5 };
+};
+
+/** Under whoever lies on the water, seen from above: their shade in it, away
+ *  from the Glare. */
+export function floatShade(c: Ctx) {
+  const { cx, cy } = floater();
   castShade(
     c,
     (g) => {
@@ -150,6 +45,11 @@ export function floatRings(c: Ctx) {
     },
     16,
   );
+}
+
+/** Slow rings going out from them, broken as they widen: in the same box. */
+export function floatRings(c: Ctx) {
+  const { cx, cy } = floater();
   const ring = (rx: number, a: number, wide: number, arcs: number[][]) => {
     for (const [from, to] of arcs)
       for (const [dy, col] of [
@@ -180,23 +80,23 @@ export function floatRings(c: Ctx) {
   ]);
 }
 
-/** Clear water lapping over the lower edge of whoever lies on it. */
+/** The pond's own water, as the modeled pictures show it. */
+const POND_WATER: RGB = [146, 198, 194];
+
+/** That water, clear, lapping over the lower edge of whoever is in it. It
+ *  melts away to every side: only the bright edge is a line. */
 export function floatLap(c: Ctx) {
   const box = GARDEN_BOXES.floatLap;
   const cx = box.w / 2 + FLOATER;
   const line = (x: number) =>
     12 + 3 * Math.sin(x / 31) + 2 * Math.sin(x / 13 + 1);
-  const side = (x: number) => clamp01((1 - Math.abs(x - cx) / 178) * 5);
+  const side = (x: number) => soft((1 - Math.abs(x - cx) / 184) * 2.2);
   texture(c, 0, 0, box.w, box.h, 1.25, (x, y) => {
     const deep = y - line(x);
-    const wx = x + box.x,
-      wy = y + box.y;
-    const clear = clamp01(deep / 2) * (0.5 + 0.38 * clamp01(deep / 22));
-    const foot = clamp01((box.h - 6 - y) / 26);
-    return [
-      ...waterAt(POND, wx, wy, inPool(POND, wx, wy)),
-      255 * clear * foot * side(x),
-    ];
+    const clear = clamp01(deep / 2) * (0.5 + 0.3 * clamp01(deep / 22));
+    const foot = soft((box.h - 4 - y) / 48);
+    const ripple = (fbm(x / 70, y / 9, 91, 3) - 0.5) * 0.3;
+    return [...tone(POND_WATER, ripple), 255 * clear * foot * side(x)];
   });
   // The bright edge where it meets them, thinning out to both sides.
   for (let x = cx - 160; x < cx + 160; x += 4) {
@@ -288,22 +188,4 @@ export function echoRing(c: Ctx) {
     c.fill();
     ink(c, 1, 0.35);
   }
-}
-
-/** Big lily pads across the foot of the shot, nearer than the pond. */
-export function nearLilies(c: Ctx) {
-  const { w, h } = GARDEN_BOXES.lilies;
-  const pads: readonly (readonly [number, number, number])[] = [
-    [150, 130, 128],
-    [420, 176, 150],
-    [w - 720, 188, 140],
-    [w - 440, 142, 138],
-    [w - 150, 170, 140],
-  ];
-  pads.forEach(([x, y, r], i) => {
-    if (y + r * 0.4 > h + 80) return;
-    lilyPad(c, { x, y, r, k: 0.42, turn: i * 2.1, seed: 80 + i });
-    if (i % 2 === 0)
-      lilyFlower(c, x + 14, y - 6, r * 0.52, PROM.petals[i % 4 ? 1 : 0]);
-  });
 }

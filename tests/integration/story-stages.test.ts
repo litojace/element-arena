@@ -20,6 +20,7 @@ import {
   type Reply,
 } from "../../packages/shared/src/index";
 import { STORY_ALLY } from "../../packages/shared/src/story/allies";
+import { foeDamageOf } from "../../packages/shared/src/story/foe-damage";
 import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { storyResultMessageSchema } from "../../packages/shared/src/story/result";
 import type { StoryProgress } from "../../packages/shared/src/story/progress";
@@ -344,6 +345,44 @@ it("saves nothing for a loss, and says so", async () => {
   expect(results[0]).toMatchObject({ status: "lost", stars: 0 });
   expect(storyResultMessageSchema.safeParse(results[0]).success).toBe(true);
   expect(s.receipts).toEqual([]);
+});
+
+it("makes the next go of a lost stage a little gentler, until it is won", async () => {
+  const s = await start();
+  // A guest's goes count as anybody's.
+  const socket = await s.connect({ guest: true });
+  const shares: number[] = [];
+  const go = async (won: boolean) => {
+    const a = await begin(socket, "c1-t1");
+    const run = storyRunOf(a)!;
+    shares.push(run.start.plan.foeDamage);
+    if (won) {
+      winOut(a);
+      await expect.poll(() => run.status).toBe("saved");
+    } else {
+      until(() => {
+        if (a.phase === "playing" && me(a).hp > 0)
+          a.damage(me(a), 99999, foes(a)[0].id);
+        return a.phase === "finished";
+      });
+      expect(run.status).toBe("lost");
+    }
+    expect(await emit(socket, "leave")).toMatchObject({ ok: true });
+  };
+  await go(false);
+  await go(false);
+  await go(true);
+  await go(true);
+  const share = (lost: number) => foeDamageOf("c1-t1", false, lost);
+  expect(shares).toEqual([share(0), share(1), share(2), share(0)]);
+  expect(share(1)).toBeLessThan(share(0));
+  // How often in a row is logged, for tuning, and never whose.
+  const lost = s.logs.filter(([e]) => e === "arena-story-lost");
+  expect(lost.map(([, d]) => d)).toMatchObject([
+    { stage: "c1-t1", goes: 1 },
+    { stage: "c1-t1", goes: 2 },
+  ]);
+  expect(JSON.stringify(lost)).not.toContain("00000000-0000-4000");
 });
 
 it("tells the player when a win couldn't be saved, and logs the stage", async () => {
