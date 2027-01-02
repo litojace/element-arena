@@ -21,7 +21,14 @@ import {
   type SheepPiece,
 } from "./sheep-art";
 import { isOpen } from "./sheep/eyes";
-import { bellAt, faceFor, headFor, towards, type HeadPose } from "./sheep-pose";
+import {
+  bellAt,
+  cordBehind,
+  faceFor,
+  headFor,
+  towards,
+  type HeadPose,
+} from "./sheep-pose";
 import { TriggeredMove } from "./triggered-move";
 
 /** Px a unit it is painted at, unless its comic asks for more (sharpness.ts):
@@ -91,7 +98,7 @@ class SheepRig implements ComicRig {
     this.head = scene.add.container(0, 0);
     const image = (name: PieceName) => {
       const { piece, canvas } = pieces[name];
-      const key = `comic-sheep-${(globalThis as { __sheep?: string }).__sheep ?? ""}-${name}@${res}`;
+      const key = `comic-sheep-${name}@${res}`;
       if (!scene.textures.exists(key))
         addCanvasTexture(scene.textures, key, canvas);
       this.parts.push({
@@ -114,6 +121,7 @@ class SheepRig implements ComicRig {
       image("neck"),
       image("body"),
       image("bell"),
+      image("cord-lock"),
       this.head,
     ]);
     for (const view of HEAD_VIEWS) {
@@ -174,6 +182,13 @@ class SheepRig implements ComicRig {
     neck.setPosition(nx - neck.displayWidth / 2, ny - neck.displayHeight / 2);
     const hangs = bellAt(pose);
     bell.setPosition(hangs.x + BELL.x, hangs.y + bob + BELL.y);
+    // Head down, its cord comes round its neck from behind its chest.
+    const behind = cordBehind(pose);
+    if (behind) this.root.moveBelow(bell, this.images.body);
+    else this.root.moveAbove(bell, this.images.body);
+    this.images["cord-lock"]
+      .setVisible(!behind)
+      .setPosition(hangs.x + CORD_LOCK.x, hangs.y + bob + CORD_LOCK.y);
   }
   private get view(): HeadView {
     return Math.abs(this.pose!.turn) > 0.5 ? "side" : "front";
@@ -206,7 +221,8 @@ class SheepRig implements ComicRig {
 }
 /** Where the irises lie round the head's joint, looking ahead. */
 const IRISES_AT = (({ x, y }) => ({ x, y }))(sheepPieces()["side-irises"]);
-const BELL = (({ x, y }) => ({ x, y }))(sheepPieces().bell);
+const { bell: BELL, "cord-lock": CORD_LOCK } = sheepPieces();
+
 /** A champion's look (about a quarter of its eye) as all the way of ours. */
 const clampShare = (v: number) => Math.max(-1, Math.min(1, v / 0.24));
 

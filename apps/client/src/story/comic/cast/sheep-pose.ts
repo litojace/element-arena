@@ -43,8 +43,12 @@ export function headFor(
 /** Where its bell hangs: at its throat, under its chin. */
 export const bellAt = ({ x, y }: HeadPose) => ({
   x: 16 + (x - 16) * 0.7,
-  y: -38 + (y + 38) * 0.7 + 13,
+  y: -38 + (y + 38) * 0.55 + 12.1,
 });
+
+/** Its head is down, as only a grazing one's is: the bell's cord comes out
+ *  from behind its chest, not from its wool in front. */
+export const cordBehind = (pose: HeadPose) => bellAt(pose).y > -20;
 
 /** How fast its head gets there: most of the way in this many ms. */
 const SETTLE_MS = 130;

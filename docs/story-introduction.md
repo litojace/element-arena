@@ -91,6 +91,13 @@ pot's puffs are drawn to the same notes (`song_wash/stage.py`,
 One thing happens at a time. Each line stands long enough to read twice, and
 the camera makes one slow move a picture at most.
 
+The sheep is of the cast, drawn in code at a champion's finish and line (owner,
+1 Jan 2027: "t thấy nó còn đơn giản hơn cả tướng", then "Chọn cừu A"): cream
+curls, a honey face, hazel eyes and a brass bell. Its colours are in
+`comic/cast/sheep/look.ts`, each part in a file beside it, its pieces and their
+boxes in `sheep-art.ts`, and how it holds its head in `sheep-pose.ts`. The
+turtles are the game's own pets, as players know them.
+
 The places are modeled in Blender (`scripts/comic-blender/`: `sheep_gate`,
 `sheep_road`, `soup_hearth`, `shallows_song`, and `song_wash` for the sea that
 moves, as the hearth's fire and steam do: [story-scenery.md](story-scenery.md), "Water that moves"; backdrops in

@@ -73,15 +73,6 @@ function mouth(x: number, face: SheepFace, k: SheepLook) {
   );
 }
 
-/** A daisy tucked in its wool. */
-const daisy = (x: number, y: number, k: SheepLook, width: number) => {
-  const petals = Array.from({ length: 8 }, (_, i) => {
-    const turn = i * 45 + 8;
-    return `<g transform="rotate(${turn})">${path("M-1.3 -1.6C-2 -4.6 -1 -5.8 0 -5.8C1 -5.8 2 -4.6 1.3 -1.6Z", i % 2 ? "#fff7fb" : "#ffe3ee", `stroke="${k.ink}" stroke-width="${width * 0.62}"`)}</g>`;
-  }).join("");
-  return `<g transform="translate(${x} ${y})">${petals}${oval(0, 0, 2.2, 2.1, "url(#brass)", `stroke="${k.ink}" stroke-width="${width * 0.62}"`)}</g>`;
-};
-
 const FACE: Record<HeadView, string> = {
   side: "M-12.6 -17C-12.6 -25 -7 -30 3 -30C13 -30 18.6 -25.4 18.8 -17C19 -12.6 21.4 -9 22.4 -4.4C23 3.6 18 7.4 11 7.4C2.6 7.4 -2.6 4.6 -6.4 -.4C-10 -5 -12.6 -10 -12.6 -17Z",
   front:
@@ -144,7 +135,6 @@ export function head(
         width,
       },
       k,
-    ) +
-    (k.wears === "flower" ? daisy(side ? -7.4 : -10, -25.4, k, width) : "")
+    )
   );
 }

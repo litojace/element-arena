@@ -6,13 +6,13 @@
  * Units: a sheep is about 70 tall, its feet on 0, up is less than 0.
  */
 import { outlined, PET_LINE_MAX } from "../../../art-outline";
-import { bell } from "./sheep/bell";
+import { bell, cordLock } from "./sheep/bell";
 import { sheepDefs } from "./sheep/brush";
 import { irises, lids } from "./sheep/eyes";
 import { fleece } from "./sheep/fleece";
 import { head } from "./sheep/head";
 import { legs } from "./sheep/legs";
-import { CREAM, SNOWY, type SheepLook } from "./sheep/look";
+import { LOOK } from "./sheep/look";
 
 /** Which way a head is turned: to its own side, or to us. */
 export const HEAD_VIEWS = ["side", "front"] as const;
@@ -38,14 +38,10 @@ export type PieceName =
   | "body"
   | "neck"
   | "bell"
+  | "cord-lock"
   | `${HeadView}-${SheepFace}`
   | `${HeadView}-irises`
   | `${HeadView}-${OpenFace}-lids`;
-
-const LOOKS = { a: CREAM, b: SNOWY };
-/** (The two the owner chooses from.) */
-const look = (): SheepLook =>
-  LOOKS[(globalThis as { __sheep?: "a" | "b" }).__sheep ?? "a"];
 
 /** Its outline, before art-outline.ts thins it: as heavy beside a champion's
  *  as its own, and the head's pieces are drawn bigger by HEAD_SIZE. */
@@ -60,7 +56,7 @@ const big = (svg: string) => `<g transform="scale(${HEAD_SIZE})">${svg}</g>`;
 
 /** Every piece, as it is painted. */
 export function sheepPieces(): Record<PieceName, SheepPiece> {
-  const k = look(),
+  const k = LOOK,
     thin = LINE / HEAD_SIZE;
   const body =
     fleece(
@@ -81,9 +77,9 @@ export function sheepPieces(): Record<PieceName, SheepPiece> {
         id: "body",
         cx: 0,
         cy: -35,
-        rx: k.wool.made === "tufts" ? 29 : 27.5,
-        ry: k.wool.made === "tufts" ? 19.4 : 18,
-        puffs: k.wool.made === "tufts" ? 12 : 15,
+        rx: 27.5,
+        ry: 18,
+        puffs: 15,
         phase: 0.1,
         width: LINE,
       },
@@ -107,13 +103,8 @@ export function sheepPieces(): Record<PieceName, SheepPiece> {
     legs: { svg: legs(k, LINE), x: -32, y: -28, w: 64, h: 30 },
     body: { svg: body, x: -46, y: -64, w: 86, h: 56 },
     neck: { svg: neck, x: -18, y: -18, w: 36, h: 36 },
-    bell: {
-      svg: k.wears === "bell" ? bell(k, LINE) : "",
-      x: -18,
-      y: -15,
-      w: 34,
-      h: 29,
-    },
+    bell: { svg: bell(k, LINE), x: -14, y: -15, w: 28, h: 31 },
+    "cord-lock": { svg: cordLock(k), x: -20, y: -16, w: 20, h: 20 },
     ...Object.fromEntries(
       HEAD_VIEWS.flatMap((view) => [
         [`${view}-irises`, { svg: big(irises(view, k)), ...EYE_BOX }],
@@ -135,4 +126,4 @@ export function sheepPieces(): Record<PieceName, SheepPiece> {
 
 /** A piece as a picture of its own, `q` px a unit. */
 export const pieceSvg = ({ svg, x, y, w, h }: SheepPiece, q: number) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${w * q}" height="${h * q}" viewBox="${x} ${y} ${w} ${h}">${sheepDefs(look())}${svg}</svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${w * q}" height="${h * q}" viewBox="${x} ${y} ${w} ${h}">${sheepDefs(LOOK)}${svg}</svg>`;
