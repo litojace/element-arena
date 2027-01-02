@@ -2,6 +2,7 @@
 // (apps/client/src/story/world/quiet-line.ts).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { watchLine } from "../../apps/client/src/story/world/quiet-line";
+import { tooLong } from "../../apps/client/src/story/world/world-flight";
 
 /** A file came, `transferSize` bytes of it over the network. */
 let came: (transferSize: number) => void;
@@ -68,5 +69,34 @@ describe("a wait for a slow line", () => {
     expect(watching).toBe(false);
     await vi.advanceTimersByTimeAsync(60_000);
     expect(quiet).not.toHaveBeenCalled();
+  });
+});
+
+describe("the clouds over the map", () => {
+  const waited = () => {
+    const over = vi.fn();
+    void tooLong().then(over);
+    return over;
+  };
+  it("open 12 s after the last file, not 12 s after the press", async () => {
+    const over = waited();
+    await vi.advanceTimersByTimeAsync(10_000);
+    came(5_000);
+    await vi.advanceTimersByTimeAsync(11_999);
+    expect(over).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(over).toHaveBeenCalledOnce();
+    expect(watching).toBe(false);
+  });
+  it("and after 30 s, whatever else is still coming", async () => {
+    const over = waited();
+    for (let i = 0; i < 6; i++) {
+      expect(over).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(5_000);
+      came(5_000);
+    }
+    await vi.advanceTimersByTimeAsync(0);
+    expect(over).toHaveBeenCalledOnce();
+    expect(watching).toBe(false);
   });
 });

@@ -67,7 +67,7 @@ export async function openStoryMap(o: StoryMapOptions): Promise<void> {
     storyLeft();
     return;
   }
-  cover?.lift();
+  cover?.handOver();
   const { openWorldMap, readComic, prepareComic, dropPrepared, ComicDropped } =
     screens;
   openWorldMap(
@@ -103,6 +103,6 @@ export async function openStoryMap(o: StoryMapOptions): Promise<void> {
       },
       champion: () => selected,
     },
-    { leave: o.leave, from: o.from },
+    { leave: o.leave, from: o.from, waited: !!cover },
   );
 }

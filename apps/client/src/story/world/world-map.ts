@@ -138,6 +138,8 @@ export function openWorldMap(
     catalog?: StoryCatalog;
     /** Back from this stage's results: open on its chapter (returnView). */
     from?: string;
+    /** They have waited in the clouds already (map-cover.ts). */
+    waited?: boolean;
   } = {},
 ): WorldMapHandle | undefined {
   if (!storyScreensAllowed()) return undefined;
@@ -396,7 +398,7 @@ export function openWorldMap(
     });
   };
   /** The page `view` asks for, out of the clouds once its pictures are in. */
-  const arrive = (before?: Promise<unknown>) => {
+  const arrive = (before?: Promise<unknown>, waited = false) => {
     arriving = true;
     const limit = tooLong();
     layer.innerHTML = comingMarkup(view.tab, leave);
@@ -413,6 +415,7 @@ export function openWorldMap(
     return fly({
       down: view.tab === "map" && view.place === "trail",
       limit,
+      waited,
       arriving: () => Promise.race([pictures(), limit]),
       swap() {
         arriving = false;
@@ -573,6 +576,7 @@ export function openWorldMap(
       take(loaded);
       if (late && !arriving) render();
     }),
+    o.waited,
   ).landed;
   const handle: WorldMapHandle = {
     close: () => close(),

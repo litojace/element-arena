@@ -109,10 +109,12 @@ async function openLobby(
   await watchForGaps(page);
   return errors;
 }
+/** The map itself, not the cover it comes in over (map-cover.ts). */
+const MAP = ".wm-screen:not(.wm-cover)";
 async function tapStory(page: Page) {
   await openPlayModes(page);
   await page.locator('.play-modes [data-play="story"]').click();
-  await expect(page.locator(".wm-screen .wm-clouds")).toBeVisible();
+  await expect(page.locator(`${MAP} .wm-clouds`)).toBeVisible();
 }
 /** Opened on a chapter's trail, as from a stage's results. */
 const openOnTrail = (page: Page) =>
@@ -131,7 +133,7 @@ const openOnTrail = (page: Page) =>
     },
   );
 
-const words = (page: Page) => page.locator(".wm-coming.is-shown");
+const words = (page: Page) => page.locator(`${MAP} .wm-coming.is-shown`);
 const regions = (page: Page) => page.locator(".wm-region");
 const landed = async (page: Page) => {
   await expect(page.locator(".wm-clouds")).toHaveCount(0, { timeout: 20_000 });
@@ -374,7 +376,9 @@ for (const { lang, name, inset, ...size } of SIZES)
     await expectMarksWhole(page, `story-map-wait-${lang}`);
     const spot = await page.evaluate(() => {
       const range = document.createRange();
-      range.selectNodeContents(document.querySelector(".wm-coming")!);
+      range.selectNodeContents(
+        document.querySelector(".wm-screen:not(.wm-cover) .wm-coming")!,
+      );
       const { top, left, right } = range.getBoundingClientRect();
       const head = document.querySelector(".wm-head")!.getBoundingClientRect();
       return {

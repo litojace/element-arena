@@ -61,6 +61,61 @@ test.describe("on a phone", () => {
       await expect(cover(page)).toHaveCount(0);
     });
 
+  test("the map takes over without a blink: no Lobby between, the words stay", async ({
+    page,
+  }) => {
+    const release = await held(page);
+    // Its own pictures take a while too, so it waits in the clouds.
+    await page.route(/painted\/(?!flight-)[^?]*\.webp$/, async (route) => {
+      await new Promise((done) => setTimeout(done, 3_000));
+      await route.continue();
+    });
+    await card(page).click();
+    await expect(cover(page)).toBeVisible();
+    await settle(page);
+    await page.evaluate(() => {
+      const seen = ((window as any).__takeover = {
+        map: 0,
+        lobby: 0,
+        silent: 0,
+        places: [] as number[],
+      });
+      const look = () => {
+        const screens = Array.from(document.querySelectorAll(".wm-screen"));
+        const map = screens.find((el) => !el.matches(".wm-cover"));
+        const shown = (el: Element | null | undefined) =>
+          el ? Number(getComputedStyle(el).opacity) : 0;
+        // The trail is laid out behind them: its clouds part soon.
+        if (map?.querySelector(".wt-view")) return;
+        if (map) seen.map++;
+        if (!screens.some((el) => shown(el) === 1)) seen.lobby++;
+        const said = screens
+          .map((el) => el.querySelector(".wm-coming .gate-spinner"))
+          .filter((el) => shown(el?.parentElement) === 1);
+        if (!said.length) seen.silent++;
+        for (const el of said) {
+          const top = Math.round(
+            el!.parentElement!.getBoundingClientRect().top,
+          );
+          if (!seen.places.includes(top)) seen.places.push(top);
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    release();
+    await expect(page.locator(".wt-view")).toBeVisible({
+      timeout: 40_000,
+    });
+    const seen = await page.evaluate(() => (window as any).__takeover);
+    expect(seen.map, "frames of the map's own wait").toBeGreaterThan(10);
+    expect(seen, "frames between the two").toMatchObject({
+      lobby: 0,
+      silent: 0,
+    });
+    expect(seen.places, "where the words stand").toHaveLength(1);
+  });
+
   test("its Back goes to the Lobby, and the map stays away", async ({
     page,
   }) => {
