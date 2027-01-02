@@ -126,7 +126,7 @@ export const FACED: Record<string, Faced> = {
       glaring: expr("glare", "snarl"),
       furious: expr("furious", "roar"),
       startled: expr("wide", "o"),
-      sad: expr("sad", "sad"),
+      sad: expr("sad", "frown"),
       asleep: expr("closed", "wavy"),
       hurt: expr("hurt", "wavy"),
       dizzy: expr("dizzy", "wavy"),

@@ -56,11 +56,13 @@ export const MOUTH_NAMES = Object.keys(MOUTHS) as MouthName[];
 
 const STEPS = 28;
 /** Paper turned further away than this has no mouth on it: in profile, half. */
-const ROUND_THE_CHEEK = 0.4;
+const ROUND_THE_CHEEK = 0.22;
 /** In profile it sits further round to us, as its near eye does, to be read. */
 const PROFILE = 2,
   FULL = ridgeAt("full", MOUTH.y),
-  TO_US = 22;
+  TO_US = 36,
+  /** How much of the paper's narrowing its lower lip follows. */
+  FOLLOWS = 0.7;
 /** Where a point of it lies, `along` the paper from its middle. */
 const onLips = (view: number, along: number) =>
   onFace(view, MOUTH.x + along - (view === PROFILE ? TO_US : 0), MOUTH.y);
@@ -73,7 +75,7 @@ export function paintMouth(ctx: Ctx, view: number, name: MouthName) {
         at = y - lip(u) + down;
       // The paper narrows under it: its lower lip follows that in.
       return {
-        x: view === PROFILE ? (x * ridgeAt("full", -at)) / FULL : x,
+        x: view ? x * (ridgeAt("full", -at) / FULL) ** FOLLOWS : x,
         y: at,
       };
     },

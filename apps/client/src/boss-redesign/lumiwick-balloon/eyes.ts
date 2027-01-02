@@ -165,15 +165,26 @@ export type ExprName = keyof typeof EXPRESSIONS;
 export const EXPR_NAMES = Object.keys(EXPRESSIONS) as ExprName[];
 
 const SIDES = [-1, 1] as const;
-/** How far its lashes stand out from an eye, and a little air. */
-const LASHES = 12;
+/** What is kept clear beside an eye: its lashes outside it, or a little air. */
+const CLEAR = { lashes: 12, air: 7 };
+/** Turned away, an eye shows no narrower than this of its front width. */
+const NARROWEST = 0.64;
 /** The eyes a view shows, on the page of its design. */
 const eyesIn = (view: number) =>
   SIDES.map((side, i) => {
     const at = onFace(view, side * EYE.x, EYE.y),
-      // Whole, with its lashes, inside the line of its cheek.
-      room = ridgeAt("full", EYE.y) - LASHES - EYE.w * at.wide;
-    return { i, side, at: { ...at, x: clamp(at.x, -room, room) } };
+      wide = Math.max(NARROWEST, at.wide),
+      // Whole inside the line of its cheek, with its lashes where that is the
+      // side they are on.
+      roomOn = (edge: number) =>
+        ridgeAt("full", EYE.y) -
+        (edge === side ? CLEAR.lashes : CLEAR.air) -
+        EYE.w * wide;
+    return {
+      i,
+      side,
+      at: { ...at, wide, x: clamp(at.x, -roomOn(-1), roomOn(1)) },
+    };
   }).filter(({ at }) => at.facing > 0.16);
 export const eyesAt = (view: number): Pt[] =>
   eyesIn(view).map(({ at: { x, y } }) => ({ x, y }));

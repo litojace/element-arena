@@ -2,6 +2,7 @@
 // face under the stalks.
 import type { Ctx } from "../kit/brush";
 import { bow, drawMouth, type MouthShape } from "../kit/mouth";
+import { DEG } from "../kit/view";
 import { MOUTH } from "./palette";
 import type { Placed } from "../kit/on-skin";
 import { onHead } from "./solids";
@@ -43,18 +44,24 @@ const MOUTHS = {
 } satisfies Record<string, MouthShape>;
 export type MouthName = keyof typeof MOUTHS;
 export const MOUTH_NAMES = Object.keys(MOUTHS) as MouthName[];
-/** In profile it is drawn on the near cheek, whole: the front of it would be a dot. */
-const ASIDE = { x: 19, half: 11.5, up: LEVEL };
+/** In profile it is brought round to us, this far from straight ahead: where it
+ *  really is, half of it would be over the edge. `round`: how round the head is
+ *  there; `tips`: how much lower what is nearer to us shows. */
+const ASIDE = { turned: 42 * DEG, round: 33, tips: Math.sin(14 * DEG) };
+function onCheek(along: number, up: number): Placed {
+  const { turned, round, tips } = ASIDE,
+    a = turned + Math.asin(along / round);
+  return {
+    x: Math.sin(a) * round,
+    y: -up + (Math.cos(a) - Math.cos(turned)) * round * tips,
+    facing: Math.cos(a),
+    wide: Math.cos(a),
+    tilt: 0,
+  };
+}
 const lipAt = (view: number, u: number, up: number): Placed =>
   view === 2
-    ? {
-        x: ASIDE.x + u * ASIDE.half,
-        // The head's round side carries its far end up a little.
-        y: -(ASIDE.up + up * 0.92),
-        facing: 1,
-        wide: 0.7,
-        tilt: 0,
-      }
+    ? onCheek(u * HALF, LEVEL + up)
     : onHead(view, u * HALF, LEVEL + up);
 export const mouthAt = (view: number) => lipAt(view, 0, -4);
 

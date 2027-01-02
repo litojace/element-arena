@@ -224,10 +224,13 @@ const LOOKS: Partial<Record<Expression, Open>> = {
 };
 
 /** The face turns less than the body, so both eyes stay with us longer. */
-const YAWS = [0, 31, 60].map((d) => d * DEG);
+export const YAWS = [0, 31, 60].map((d) => d * DEG);
 /** The skull at his eyes, and how far each is from its middle (radians). */
 const ROUND = { x: 77, z: 62 },
   APART = 0.46;
+/** Three-quarters round, the far eye closes up more than its own turn says: his
+ *  cheek falls away under it (scripts/boss-redesign/face-blender). */
+const FAR_SHOWS = 0.84;
 /** A place on his face: `turn` from its middle (radians), at a height. */
 export function onFace(view: number, turn: number, y: number) {
   const V = faceViewAt(YAWS[view]),
@@ -245,7 +248,8 @@ export const eyesAt = (view: number) =>
 
 export function paintEyes(ctx: Ctx, view: number, expression: Expression) {
   for (const { side, x, y, facing } of eyesAt(view)) {
-    const w = SIZE_OF.w * Math.min(1, 0.36 + 0.72 * facing),
+    const far = view > 0 && side > 0 ? FAR_SHOWS : 1,
+      w = SIZE_OF.w * Math.min(1, 0.36 + 0.72 * facing) * far,
       h = SIZE_OF.h,
       cheek = onFace(view, side * 0.74, 143),
       blush = 15 * Math.max(0.25, Math.min(1, 0.2 + cheek.facing)),

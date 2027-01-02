@@ -1,5 +1,6 @@
 // Its face: eyes on their stalks, brows, blush and a mouth on the shell. All
 // of it is painted on the body's own solids, so it turns with them.
+import { bentPath, shownAt, type Bend } from "../kit/bent";
 import { dot, inside, line, ribbon, wash, type Ctx } from "../kit/brush";
 import { alpha } from "../kit/color";
 import { paintFlatRow, type Stretch } from "../kit/flat-teeth";
@@ -39,8 +40,9 @@ const LASHES: Lash[] = [
   [0, 0.3, 0.02, 2.4],
   [2, 0.24, -0.16, 2],
 ];
-/** How far round its ball each eye has turned from us: [its right, its left]. */
-const TURNED: [right: number, left?: number][] = [[0, 0], [20, 40], [36]];
+/** How far round its ball each eye has turned from us: [its right, its left],
+ *  as good as alike, so both look one way (scripts/boss-redesign/face-blender). */
+const TURNED: [right: number, left?: number][] = [[0, 0], [30, 38], [44]];
 
 /** The views that show its face. */
 export const FACING_US = 3;
@@ -50,6 +52,8 @@ export function paintEyes(ctx: Ctx, view: number, eyes: Eyes, m: Materials) {
       ball = LEVEL[view].at(vec(out * EYE.x, EYE.y, EYE.z)),
       narrow = Math.cos(deg * DEG),
       at = { x: ball.x + Math.sin(deg * DEG) * 12, y: ball.y + 1 };
+    ctx.save();
+    if (view) ctx.clip(besideBall(ball, view, out));
     if (eyes === "closed") shutEye(ctx, at, W * narrow, out, m);
     else if (eyes === "dizzy") dizzyEye(ctx, at, narrow, m);
     else {
@@ -76,23 +80,30 @@ export function paintEyes(ctx: Ctx, view: number, eyes: Eyes, m: Materials) {
         gaze,
         colors,
       );
-      brow(ctx, { x: at.x, y: at.y - 24 }, 19 * narrow, out, gaze.brow, m);
     }
+    ctx.restore();
+    if (eyes === "closed" || eyes === "dizzy") return;
+    const down = GAZES[eyes].brow;
+    if (view) browOver(ctx, ball, view, deg, out, down, m);
+    else brow(ctx, { x: at.x, y: at.y - 24 }, 19, out, down, m);
   });
 }
+/** How wide an eye's ball is on screen, half of it. */
+const ballWide = (view: number) => {
+  const { yaw } = LEVEL[view];
+  return Math.hypot(EYEBALL.x * Math.cos(yaw), EYEBALL.z * Math.sin(yaw));
+};
 /** An eye's ball on screen: nothing but its lashes leaves it. */
 function ballAt({ x, y }: Pt, view: number) {
-  const { yaw } = LEVEL[view],
-    p = new Path2D();
-  p.ellipse(
-    x,
-    y,
-    Math.hypot(EYEBALL.x * Math.cos(yaw), EYEBALL.z * Math.sin(yaw)),
-    EYEBALL.y,
-    0,
-    0,
-    Math.PI * 2,
-  );
+  const p = new Path2D();
+  p.ellipse(x, y, ballWide(view), EYEBALL.y, 0, 0, Math.PI * 2);
+  return p;
+}
+/** Turned, a lash leaves the ball only on the side we see: past the ball's far
+ *  edge it grows out of nothing. */
+function besideBall(ball: Pt, view: number, out: number) {
+  const p = ballAt(ball, view);
+  if (out < 0) p.rect(ball.x - 100, ball.y - 100, 100, 200);
   return p;
 }
 const shutEye = (ctx: Ctx, at: Pt, w: number, out: number, m: Materials) => {
@@ -137,6 +148,43 @@ function brow(
       { x: at.x, y: at.y - 5 + down * 0.35, w: 3.9 },
       { x: at.x + wide * out, y: at.y - down * 0.4, w: 1.6 },
     ]),
+  );
+}
+
+/** How far over its ball a turned brow lies, and how far round it reaches. */
+const OVER = { lift: 1.1, half: 33 * DEG };
+/** The same brow on an eye that has turned: it lies round the ball. */
+function browOver(
+  ctx: Ctx,
+  ball: Pt,
+  view: number,
+  deg: number,
+  out: number,
+  down: number,
+  m: Materials,
+) {
+  const wide = ballWide(view) * OVER.lift,
+    tall = EYEBALL.y * OVER.lift,
+    // Less far round than the eye: it sits high, where the ball closes in.
+    middle = deg * 0.36 * DEG,
+    on = (way: number, sinks: number, w: number) => {
+      const a = middle + way * out * OVER.half;
+      return {
+        x: ball.x + Math.sin(a) * wide,
+        y: ball.y - Math.cos(a) * tall + sinks,
+        z: 0,
+        r: w,
+      };
+    };
+  ctx.fillStyle = m.brow;
+  ctx.fill(
+    ribbon(
+      curve([
+        on(-1, down * 0.8, 2.6),
+        on(0, down * 0.35, 3.6),
+        on(1, -down * 0.3, 1.2),
+      ]).map(({ x, y, r }) => ({ x, y, w: r })),
+    ),
   );
 }
 
@@ -269,11 +317,13 @@ export function paintMouth(
       [20, 42],
     ]);
   else {
-    const { x, y, narrow } = mouthAt(index);
+    const { x, y } = mouthAt(index);
     ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(narrow, 1);
-    openMouth(ctx, OPEN[mouth]);
+    if (index) openMouth(ctx, OPEN[mouth], ({ x, y }) => on(x, 45 - y));
+    else {
+      ctx.translate(x, y);
+      openMouth(ctx, OPEN[mouth]);
+    }
     ctx.restore();
   }
 }
@@ -291,31 +341,38 @@ const OPEN: Record<Exclude<Mouth, "smirk" | "sad" | "wavy">, Open> = {
   roar: { w: 28, h: 19, corners: 2 },
   o: { w: 12, h: 14, corners: 1 },
 };
-/** A mouth wide open, its middle at the origin: a tongue, and its teeth. */
-function openMouth(ctx: Ctx, { w, h, corners, teeth }: Open) {
-  const p = new Path2D();
-  p.moveTo(-w, -corners);
-  p.quadraticCurveTo(0, -h * 0.75 + corners * 0.6, w, -corners);
-  p.bezierCurveTo(w * 0.95, h * 1.25, -w * 0.95, h * 1.25, -w, -corners);
-  p.closePath();
+/** A mouth wide open, its middle at the origin: a tongue, and its teeth. Turned,
+ *  `bend` lays it round the shell. */
+function openMouth(ctx: Ctx, { w, h, corners, teeth }: Open, bend?: Bend) {
+  const p = bentPath(bend, (p) => {
+      p.moveTo(-w, -corners);
+      p.quadraticCurveTo(0, -h * 0.75 + corners * 0.6, w, -corners);
+      p.bezierCurveTo(w * 0.95, h * 1.25, -w * 0.95, h * 1.25, -w, -corners);
+      p.closePath();
+    }),
+    soft = (x: number, y: number, rx: number, ry: number, color: string) => {
+      const at = bend?.({ x, y }) ?? { x, y };
+      dot(ctx, at.x, at.y, rx * shownAt(bend, { x, y }), ry, color);
+    };
   line(ctx, p, "#2a0c24", 5);
   ctx.fillStyle = "#5c1534";
   ctx.fill(p);
   inside(ctx, p, () => {
-    dot(ctx, 0, -h * 0.3, w * 0.8, h * 0.6, "#2a0c24");
-    dot(ctx, 0, h * 0.95, w * 0.62, h * 0.5, "#f0607c");
-    dot(ctx, -w * 0.15, h * 0.75, w * 0.2, h * 0.12, "#ffa3b4");
+    soft(0, -h * 0.3, w * 0.8, h * 0.6, "#2a0c24");
+    soft(0, h * 0.95, w * 0.62, h * 0.5, "#f0607c");
+    soft(-w * 0.15, h * 0.75, w * 0.2, h * 0.12, "#ffa3b4");
     if (teeth)
       teethUnder(
         ctx,
         Array.from({ length: 21 }, (_, i) => {
-          const t = i / 20;
-          return {
-            x: w * (2 * t - 1),
-            y:
-              -corners * (1 - 2 * t + 2 * t * t) +
-              2 * t * (1 - t) * (-h * 0.75 + corners * 0.6),
-          };
+          const t = i / 20,
+            at = {
+              x: w * (2 * t - 1),
+              y:
+                -corners * (1 - 2 * t + 2 * t * t) +
+                2 * t * (1 - t) * (-h * 0.75 + corners * 0.6),
+            };
+          return bend?.(at) ?? at;
         }),
         "#2a0c24",
       );

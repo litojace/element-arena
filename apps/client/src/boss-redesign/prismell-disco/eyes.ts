@@ -36,14 +36,18 @@ export type EyeLook = (typeof EYE_LOOKS)[number];
 const W = 14.5,
   H = 14.5;
 /**
- * How far round its ball an eye has turned from us, by view and side: in
- * profile the near one glances our way, and the far one looks ahead.
+ * How far round its ball an eye has turned from us, by view and side: both look
+ * one way, and in profile both are still seen, a little turned to us
+ * (scripts/boss-redesign/face-blender).
  */
 const TURNED: Partial<Record<Side, number>>[] = [
   { 1: 0, [-1]: 0 },
-  { 1: 40, [-1]: 20 },
-  { [-1]: 36 },
+  { 1: 31, [-1]: 27 },
+  { 1: 57, [-1]: 50 },
 ];
+/** Shut, how much higher it is drawn by view: clear of its glasses, which from
+ *  the side would leave only its lashes to see. */
+const SHUT_UP = [0, 0, 8];
 const DEG = Math.PI / 180;
 /** An eye on its ball, where the view shows one. */
 export function eyeOn(view: number, side: Side): Eye | undefined {
@@ -57,20 +61,27 @@ export function eyeOn(view: number, side: Side): Eye | undefined {
     out: side,
     fine: 0.8,
     bare: true,
+    // From the side the far one's lashes are round the corner.
+    lashes: view === 2 && side === 1 ? [] : undefined,
   };
 }
 
 export function paintEye(ctx: Ctx, view: number, side: Side, name: EyeLook) {
   const eye = eyeOn(view, side);
   if (!eye) return;
-  if (name === "closed") closedEye(ctx, eye, EYE_INK);
+  if (name === "closed")
+    closedEye(
+      ctx,
+      { ...eye, at: { x: eye.at.x, y: eye.at.y - SHUT_UP[view] } },
+      EYE_INK,
+    );
   else if (name === "dizzy") dizzyEye(ctx, eye, EYE_INK);
   else if (name === "hurt") squeezedEye(ctx, eye, LINE, 3.2);
   else openEye(ctx, eye, LOOKS[name]);
 }
 function openEye(
   ctx: Ctx,
-  { at, w, h, out }: Eye,
+  { at, w, h, out, lashes }: Eye,
   { lid, slant = 0, look = { x: 0, y: 0 }, pupil = 0.58, hot }: Look,
 ) {
   const iris = hot ? EYES.hot : EYES.iris;
@@ -153,7 +164,7 @@ function openEye(
     line(ctx, edge(), EYES.line, 3.4);
   });
   // Lashes sweep out from the lid's outer end.
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < (lashes?.length ?? 3); i++) {
     const x = w * Math.sin((1 - i * 0.3) * 1.35),
       onBall = -h * Math.sqrt(Math.max(0, 1 - (x / w) ** 2)),
       y = Math.max(onBall, lidAt(x)),

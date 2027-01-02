@@ -268,14 +268,15 @@ describe("the twins as two umbrellas", () => {
           [left, right] = eyesIn(pre, 0, PLANS[pre].own.eyes),
           where = `${name}, view ${view}`;
         expect(far.far, where).toBe(view > 0);
-        // Of the near one: a little smaller, by far less than half.
-        expect(wide, where).toBeGreaterThanOrEqual(0.72);
+        // Of the near one, as measured in Blender (docs/bosses-turned-faces):
+        // narrower as it turns, and never a sliver.
+        expect(wide, where).toBeGreaterThanOrEqual(0.45);
         expect(tall, where).toBeGreaterThanOrEqual(0.92);
         // The gap between them narrows, and stays.
         expect(gap(near, far), where).toBeGreaterThan(0);
         expect(gap(near, far), where).toBeLessThanOrEqual(gap(left, right));
         if (view === 2) {
-          expect(wide, where).toBeLessThanOrEqual(0.8);
+          expect(wide, where).toBeLessThanOrEqual(0.66);
           expect(tall, where).toBeLessThanOrEqual(0.96);
         }
       }

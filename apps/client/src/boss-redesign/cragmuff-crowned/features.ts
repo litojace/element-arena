@@ -14,7 +14,7 @@ import {
 } from "../kit/eye";
 import { drawMouth, type MouthColors } from "../kit/mouth";
 import type { Pt } from "../kit/view";
-import { paintBrow } from "./brows";
+import { paintBrow, type Lift } from "./brows";
 import { paintClosedMouth } from "./closed-mouth";
 import type { EyeSet, RamMouth } from "./moods";
 import { onSkull } from "./on-skull";
@@ -31,9 +31,14 @@ const EYE = { x: 22.5, y: 0.5, w: 17, h: 15.5, iris: 13.2 },
   /** Turned three-quarters: how much of the far brow is on his face. */
   FAR_BROW = 0.56,
   /** From the side its eye sits this much further back, clear of its nose. */
-  SIDE_BACK = 4;
+  SIDE_BACK = 4,
+  /** Three-quarters round, his far eye and cheek close up sooner than the near
+   *  ones (scripts/boss-redesign/face-blender): of an eye's width, and how far
+   *  in from the skin's own place, so nothing of them leaves his head. */
+  FAR = { eye: 0.88, eyeIn: 1.6, cheek: 0.55, cheekIn: 5 };
 type Side = 1 | -1;
 
+const isFar = (view: number, side: Side) => view === 1 && side === 1;
 /** The eyes a view shows, the far one first. */
 export function eyesIn(view: number): (Eye & { side: Side })[] {
   return ([1, -1] as const)
@@ -42,16 +47,20 @@ export function eyesIn(view: number): (Eye & { side: Side })[] {
       on: onSkull(view, (EYE.x + (view === 2 ? SIDE_BACK : 0)) * side, EYE.y),
     }))
     .filter(({ on }) => on.facing > 0.2)
-    .map(({ side, on }) => ({
-      side,
-      at: { x: on.x, y: on.y },
-      w: EYE.w * (0.25 + 0.75 * on.wide),
-      h: EYE.h,
-      out: side,
-      iris: EYE.iris,
-      fine: FINE,
-      lashes: [[0, 0.3, -0.24, 1.8]],
-    }));
+    .map(({ side, on }) => {
+      const far = isFar(view, side);
+      return {
+        side,
+        at: { x: on.x - (far ? FAR.eyeIn : 0), y: on.y },
+        w: EYE.w * (0.25 + 0.75 * on.wide) * (far ? FAR.eye : 1),
+        h: EYE.h,
+        out: side,
+        iris: EYE.iris,
+        fine: FINE,
+        // The far one's lash is round the corner.
+        lashes: far ? [] : [[0, 0.3, -0.24, 1.8]],
+      };
+    });
 }
 const eyeColors = (m: Stuff): EyeColors => ({
   skin: m.face,
@@ -66,7 +75,16 @@ function cheeks(ctx: Ctx, view: number, red: number, m: Stuff) {
   for (const side of [-1, 1] as const) {
     const { x, y, wide, facing } = onSkull(view, CHEEK.x * side, CHEEK.y);
     if (facing < 0.1) continue;
-    wash(ctx, x, y, 5 + 11 * wide, 11, alpha(m.blush, red), alpha(m.blush, 0));
+    const far = isFar(view, side);
+    wash(
+      ctx,
+      x - (far ? FAR.cheekIn : 0),
+      y,
+      (5 + 11 * wide) * (far ? FAR.cheek : 1),
+      11,
+      alpha(m.blush, red),
+      alpha(m.blush, 0),
+    );
     // The light on the near one.
     if (side < 0 || view === 0)
       for (const [u, v] of [
@@ -87,7 +105,19 @@ function cheeks(ctx: Ctx, view: number, red: number, m: Stuff) {
 }
 /** How much of an eye's brow a view shows. */
 export const browReach = (view: number, side: Side) =>
-  view === 1 && side === 1 ? FAR_BROW : 1;
+  isFar(view, side) ? FAR_BROW : 1;
+/** From the side a brow lies along his temple: longer, flatter, and clear of
+ *  his profile. */
+const SIDE_BROW = { long: 1.3, back: 4.5, lower: 8 };
+/** The eye a brow is drawn to, and how it is lifted there. */
+function browOn(view: number, eye: Eye, [nose, outer]: Lift): [Eye, Lift] {
+  if (view !== 2) return [eye, [nose, outer]];
+  const { long, back, lower } = SIDE_BROW;
+  return [
+    { ...eye, w: eye.w * long, at: { x: eye.at.x - back, y: eye.at.y } },
+    [nose, outer - lower],
+  ];
+}
 /** `aside`: how far its eyes look across the screen and down, of their size. */
 export function paintEyes(
   ctx: Ctx,
@@ -114,13 +144,8 @@ export function paintEyes(
         },
         colors,
       );
-    paintBrow(
-      ctx,
-      eye,
-      brows[eye.side === -1 ? 0 : 1],
-      browReach(view, eye.side),
-      m,
-    );
+    const [at, lift] = browOn(view, eye, brows[eye.side === -1 ? 0 : 1]);
+    paintBrow(ctx, at, lift, browReach(view, eye.side), m);
   }
 }
 

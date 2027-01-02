@@ -37,39 +37,37 @@ const CHEEK = { w: 0.62, h: 0.4, out: 0.7 };
 interface Turned {
   /** Of its front width: the near eye, the far one, the gap between them. */
   near: number;
-  far: number;
+  far: Record<Pre, number>;
   gap: number;
   /** The far eye's height, and how much of the far cheek shows. */
   tall: number;
   cheek: number;
   /** How far its irises move toward where it faces, of an eye's half width. */
   gaze: number;
-  /** How much of the canopy's own curve its eyes' line follows. */
-  curve: number;
 }
+/** As measured in Blender (scripts/boss-redesign/face-blender): Crackle's slim
+ *  cloth turns its far eye away sooner than Fizz's wide one. */
 const TURNED: Turned[] = [
-  { near: 1, far: 1, gap: 1, tall: 1, cheek: 1, gaze: 0, curve: 1 },
+  { near: 1, far: { fz: 1, ck: 1 }, gap: 1, tall: 1, cheek: 1, gaze: 0 },
   {
     near: 1,
-    far: 0.84,
+    far: { fz: 0.76, ck: 0.64 },
     gap: 0.8,
-    tall: 0.97,
+    tall: 0.98,
     cheek: 0.5,
     gaze: 0.06,
-    curve: 0.5,
   },
   {
     near: 1.02,
-    far: 0.76,
+    far: { fz: 0.64, ck: 0.5 },
     gap: 0.7,
-    tall: 0.94,
+    tall: 0.96,
     cheek: 0,
     gaze: 0.12,
-    curve: 0.4,
   },
 ];
 /** Of the far eye's width: the cloth kept clear outside it. */
-const CLEAR = 0.25;
+const CLEAR = 0.1;
 
 /** A place on the cloth it holds its own way, as a view shows it. */
 export const spotOn = (pre: Pre, view: number, a: number, y: number) =>
@@ -93,13 +91,12 @@ export function eyesIn(pre: Pre, view: number, y: number): PlacedEye[] {
     apart = spotOn(pre, 0, around * DEG, y).x - w;
   return ([-1, 1] as const).map((out) => {
     const far = view > 0 && out === 1,
-      half = w * (far ? t.far : t.near),
-      front = spotOn(pre, 0, around * DEG, y).y,
-      curved = spotOn(pre, view, around * DEG * out, y).y;
+      half = w * (far ? t.far[pre] : t.near);
     return {
       at: {
         x: middle.x + out * (apart * t.gap + half),
-        y: front + (curved - front) * t.curve,
+        // Both on one line, as in front.
+        y: spotOn(pre, 0, around * DEG, y).y,
       },
       w: half,
       h: h * (far ? t.tall : 1),
@@ -150,58 +147,23 @@ export function paintEye(
   else if (look === "dizzy")
     dizzyEye(ctx, { ...it, w: w * 0.86, h: h * 0.84 }, colors);
   else if (look === "squeezed") squeezedEye(ctx, it, pen, far ? 4 : 4.6);
-  else if (far) farEye(ctx, it, look, colors, view);
-  else openEye(ctx, it, facing(look, TURNED[view].gaze), colors);
+  else openEye(ctx, far ? farOf(it) : it, lookOf(look, eye, view), colors);
   if (brow !== undefined)
     paintBrow(ctx, { x: at.x, y: at.y - h * 1.12 }, eye, brow, pen);
 }
-/** A look turned with the face: `gaze` more toward the nose. */
-const facing = (look: Look, gaze: number): Look => ({
-  ...look,
-  glance: (look.glance ?? 0) + gaze,
+/** The far eye's lines are finer, and it shows one lash of the two. */
+const farOf = (it: Eye): Eye => ({
+  ...it,
+  fine: 0.8,
+  lashes: LASHES.slice(0, 1),
 });
-/** Drawn this much wider than it shows, so its iris stays round. */
-const WHOLE = 1.2;
-/** Its far edge: how round it is, and how thick its line. */
-const BULGE = { w: 1.14, h: 1.38 };
-const RIM = 1.7;
-/** The far eye: a whole one, its far part behind the curve of the cloth. */
-function farEye(ctx: Ctx, eye: Eye, look: Look, m: EyeColors, view: number) {
-  const { at, w, h, out } = eye,
-    whole: Eye = {
-      ...eye,
-      at: { x: at.x + out * w * (WHOLE - 1), y: at.y },
-      w: w * WHOLE,
-      lashes: [],
-      fine: 0.8,
-    },
-    // Its whole is off to the far side, so the look comes back in as much,
-    // then goes out as far as the near eye's goes in: both see one thing.
-    seen: Look = {
-      ...look,
-      // Its edge would cut a tear in half: only the near eye sheds one.
-      tear: false,
-      glance: 1 - 1 / WHOLE - 0.5 * ((look.glance ?? 0) + TURNED[view].gaze),
-    },
-    inEdge = (more: number, colors: EyeColors) => {
-      const edge = new Path2D();
-      edge.ellipse(
-        at.x + out * w * (1 - BULGE.w),
-        at.y,
-        w * BULGE.w + more,
-        h * BULGE.h + more,
-        0,
-        0,
-        Math.PI * 2,
-      );
-      ctx.save();
-      ctx.clip(edge);
-      openEye(ctx, whole, seen, colors);
-      ctx.restore();
-    };
-  // All dark first, a line wider: what shows past the eye is its far edge.
-  inEdge(RIM, { ...m, iris: [m.dark, m.dark], gleam: m.dark });
-  inEdge(0, m);
+/** A look turned with the face: both eyes go the same way, on to where it faces. */
+function lookOf(look: Look, { far }: PlacedEye, view: number): Look {
+  const { gaze } = TURNED[view],
+    glance = look.glance ?? 0;
+  if (!far) return { ...look, glance: glance + gaze };
+  // Narrow, it would cut a tear in half: only the near eye sheds one.
+  return { ...look, tear: false, glance: glance - gaze };
 }
 /** Shut: one soft line, and the same two flicks (one on a far eye). */
 function shutEye(ctx: Ctx, { at, w, h, out }: Eye, far: boolean, pen: string) {

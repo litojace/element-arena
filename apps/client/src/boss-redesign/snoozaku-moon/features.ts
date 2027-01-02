@@ -30,32 +30,66 @@ const EYE = { x: 43, y: 100, w: 30, h: 27.5 },
   SEEN = 0.16;
 type Side = 1 | -1;
 
-/** Turned from us, its whole face keeps to the cheek we see. */
-const CHEEKWARD = [0, -6, -21];
+/** Turned from us, its whole face keeps a little to the cheek we see. */
+const CHEEKWARD = [0, -3, -9];
+/** How much of an eye's front width a view shows, as measured in Blender
+ *  (scripts/boss-redesign/face-blender), the far one a little less. */
+const SHOWS: Record<"near" | "far", number>[] = [
+  { near: 1, far: 1 },
+  { near: 0.84, far: 0.82 },
+  { near: 0.54, far: 0.45 },
+];
 const onCheek = (view: number, x: number, y: number) =>
   onMoon(view, x + CHEEKWARD[view], y);
-/** The eyes a view shows, the far one first. */
+/** The eyes a view shows, the far one first: turned, the moon is so flat that
+ *  both of them stay in sight (scripts/boss-redesign/face-blender). */
 export function eyesIn(view: number): (Eye & { side: Side; wide: number })[] {
-  return (
-    ([1, -1] as const)
-      .map((side) => ({ side, on: onCheek(view, EYE.x * side, EYE.y) }))
-      // In profile it shows the near one only.
-      .filter(({ side, on }) => on.facing > SEEN && !(view === 2 && side === 1))
-      .map(({ side, on }) => ({
-        side,
-        wide: on.wide,
-        at: { x: on.x, y: on.y },
-        w: EYE.w * (0.22 + 0.78 * on.wide),
-        h: EYE.h,
-        out: side,
-        plump: true,
-        lashes: [
-          [0, 0.3, 0.02, 2.4],
-          [2, 0.24, -0.16, 2],
-        ],
-      }))
-  );
+  return ([1, -1] as const)
+    .map((side) => ({ side, on: onCheek(view, EYE.x * side, EYE.y) }))
+    .filter(({ on }) => on.facing > SEEN)
+    .map(({ side, on }) => ({
+      side,
+      wide: on.wide,
+      at: { x: on.x, y: on.y },
+      w: EYE.w * SHOWS[view][side === 1 ? "far" : "near"],
+      h: EYE.h,
+      out: side,
+      plump: true,
+      lashes: [
+        [0, 0.3, 0.02, 2.4],
+        [2, 0.24, -0.16, 2],
+      ],
+    }));
 }
+/** How a shut eye is sewn: how deep its arc hangs, its thread, its lashes. */
+interface Stitches {
+  deep: number;
+  thread: number;
+  lash: number;
+  /** Where each grows from, and how far it reaches. */
+  lashes: [x: number, y: number, dx: number, dy: number][];
+}
+const FACING_US: Stitches = {
+    deep: 19,
+    thread: 5.6,
+    lash: 3.6,
+    lashes: [
+      [15, -1, 9, 4],
+      [8, 5, 6, 9],
+      [-2, 7.4, 0.5, 10],
+    ],
+  },
+  /** Narrow, the front's thick thread would close up into a blot. */
+  TURNED_AWAY: Stitches = {
+    deep: 13,
+    thread: 3.6,
+    lash: 2.3,
+    lashes: [
+      [14.5, -2.6, 11.5, 3.4],
+      [8, 1.8, 7, 8.5],
+    ],
+  },
+  NARROW = 0.7;
 /** A shut eye with its lashes, sewn in thread. */
 function sewnEye(ctx: Ctx, eye: Eye & { wide: number }, color: string) {
   const k = EYE.w / 20,
@@ -63,17 +97,14 @@ function sewnEye(ctx: Ctx, eye: Eye & { wide: number }, color: string) {
     on = (x: number, y: number): Pt => ({
       x: eye.at.x + x * across,
       y: eye.at.y + y * k,
-    });
-  stroke(ctx, [on(-17, -5), on(0, 19), on(18, -6)], 5.6, color);
-  for (const [x, y, dx, dy] of [
-    [15, -1, 9, 4],
-    [8, 5, 6, 9],
-    [-2, 7.4, 0.5, 10],
-  ])
+    }),
+    sewn = eye.wide < NARROW ? TURNED_AWAY : FACING_US;
+  stroke(ctx, [on(-17, -5), on(0, sewn.deep), on(18, -6)], sewn.thread, color);
+  for (const [x, y, dx, dy] of sewn.lashes)
     stroke(
       ctx,
       [on(x, y), on(x + dx * 0.55, y + dy * 0.5), on(x + dx, y + dy)],
-      3.6,
+      sewn.lash,
       color,
       0.3,
     );
@@ -102,7 +133,8 @@ export const isOnMoon = (view: number, at: Pt, wide = 0) =>
   );
 /** Turned, its brows keep under the edge of the hollow. */
 const LOWER = [0, 5, 6];
-export const BROW_WIDE = 7;
+/** How thick a brow is: finer where the turn leaves it short. */
+export const BROW_WIDE = [7, 7, 4.8];
 /** Where a brow runs, from the nose out. */
 export function browLine(
   view: number,
@@ -114,7 +146,7 @@ export function browLine(
     return { x: p.x, y: p.y };
   };
   return [
-    at(view === 2 ? 30 : 18, 25 + up - down),
+    at(view === 2 ? 22 : 18, 25 + up - down),
     at(44, 31 + up - down * 0.3),
     at(69, 24 + up + down * 0.4),
   ];
@@ -128,10 +160,8 @@ export function paintEyes(ctx: Ctx, view: number, set: EyeSet, m: Stuff) {
     if (cheek.facing > SEEN)
       blush(ctx, cheek, 15 * cheek.wide, 10, m.blush, 0.6);
   }
-  const shown = eyesIn(view);
-  for (const eye of shown) {
-    // One eye open, and only one in sight: that is the open one.
-    const look = set.eyes[eye.side === 1 || shown.length === 1 ? 1 : 0];
+  for (const eye of eyesIn(view)) {
+    const look = set.eyes[eye.side === 1 ? 1 : 0];
     if (look === "asleep") sewnEye(ctx, eye, m.line);
     else if (look === "dizzy") {
       dot(ctx, eye.at.x, eye.at.y, eye.w * 0.86, eye.h * 0.84, colors.dark);
@@ -142,7 +172,13 @@ export function paintEyes(ctx: Ctx, view: number, set: EyeSet, m: Stuff) {
       openEye(ctx, { ...eye, lashes }, look, colors);
     }
     if (set.brow)
-      stroke(ctx, browLine(view, eye.side, set.brow), BROW_WIDE, m.brow, 0.4);
+      stroke(
+        ctx,
+        browLine(view, eye.side, set.brow),
+        BROW_WIDE[view],
+        m.brow,
+        0.4,
+      );
   }
   ctx.restore();
 }
