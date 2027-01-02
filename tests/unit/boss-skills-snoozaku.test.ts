@@ -17,6 +17,11 @@ import {
   drawDream,
   Dreams,
 } from "../../apps/client/src/boss-skills/snoozaku/dreams";
+import {
+  dreamsNow,
+  drawDreams,
+} from "../../apps/client/src/boss-skills/snoozaku/bubbles";
+import { DREAM } from "../../apps/client/src/boss-skills/snoozaku/palette";
 import { drawRings } from "../../apps/client/src/boss-skills/snoozaku/lullaby";
 import { drawSlam } from "../../apps/client/src/boss-skills/snoozaku/slam";
 import { snoreWarning } from "../../apps/client/src/boss-skills/snoozaku/snore";
@@ -94,6 +99,29 @@ it("has every picture its attacks ask for", () => {
   for (const [name, count] of Object.entries(names))
     for (let i = 0; i < count; i++)
       expect(pictureOf(boss, `${name}-${i}`).cell).toHaveLength(7);
+});
+
+describe("a dream bubble", () => {
+  const SIZE = SOMNARA.bubbles.radius + 1;
+  it.each([
+    ["Low", true],
+    ["High", false],
+  ])("has a pale rim on %s, so it reads on a dark floor", (_, low) => {
+    const flat: Flat = { ...nothing(), pens: [] },
+      raid = { dreamBubbles: [{ id: 0, x: 500, y: 300, until: 20 }] };
+    // Held still, bubble 0 is round: its rim is a circle the stage can tell.
+    const placed = pictured(low, { boss, flat, raid, calm: true }, (stage) =>
+      drawDreams(stage, dreamsNow(stage)),
+    );
+    expect(named(placed, "dream")).toHaveLength(1);
+    expect(flat.pens).toHaveLength(1);
+    const [rim] = flat.pens!;
+    expect(rim.color).toBe(DREAM.cloud[2]);
+    // Just inside its dark edge, which a pale floor needs.
+    expect(rim.r).toBeLessThan(SIZE - 1);
+    expect(rim.r).toBeGreaterThan(SIZE * 0.8);
+    expect(rim.alpha).toBeGreaterThan(0.6);
+  });
 });
 
 describe("the slam of version 1's body, its trunk", () => {

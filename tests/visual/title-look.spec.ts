@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 import { expectNoFontFallback } from "./font-fallback";
 import { openLobby, skipTour, snap } from "./helpers";
 
-// A title stands between two icons, its letters in its tier's font
-// (title-tag.ts, themes/poster/titles.css): in one line, in two, at the size
+// A title: its letters in its tier's font
+// (title-tag.ts, themes/poster/titles.css), Legendary, Mythical and Limited
+// ones between two icons: in one line, in two, at the size
 // over a fighter and large, in the two longest languages.
 const PAGE = `/@fs${process.cwd()}/tests/visual/title-sheet-page.ts`;
 /** Each tier's letters, and the limited title's (its tier is Legendary). */
@@ -17,7 +18,7 @@ const FONTS = [
 ];
 
 for (const lang of ["en", "vi", "es"])
-  test(`titles between their icons, ${lang}`, async ({ page }, info) => {
+  test(`titles and their icons, ${lang}`, async ({ page }, info) => {
     await page.setViewportSize({ width: 1180, height: 420 });
     await skipTour(page);
     await page.addInitScript((l) => localStorage.setItem("ea-locale", l), lang);
@@ -50,14 +51,19 @@ for (const lang of ["en", "vi", "es"])
           return {
             words: words.textContent,
             font: getComputedStyle(words).fontFamily.split(",")[0],
-            air: Math.min(
-              Math.min(...lines.map((r) => r.left)) - a.right,
-              b.left - Math.max(...lines.map((r) => r.right)),
-            ),
-            level: Math.abs(
-              (a.top + a.bottom) / 2 -
-                (lines[0].top + lines[lines.length - 1].bottom) / 2,
-            ),
+            icons: a ? 2 : 0,
+            air: !a
+              ? null
+              : Math.min(
+                  Math.min(...lines.map((r) => r.left)) - a.right,
+                  b.left - Math.max(...lines.map((r) => r.right)),
+                ),
+            level: !a
+              ? null
+              : Math.abs(
+                  (a.top + a.bottom) / 2 -
+                    (lines[0].top + lines[lines.length - 1].bottom) / 2,
+                ),
             cut: tag.scrollWidth > tag.clientWidth + 1,
           };
         }),
@@ -67,8 +73,14 @@ for (const lang of ["en", "vi", "es"])
       expect(t.font.replace(/"/g, ""), `${t.words}: its font`).toBe(
         FONTS[Math.floor(i / 4)],
       );
-      expect(t.air, `${t.words}: clear of its icons`).toBeGreaterThanOrEqual(2);
-      expect(t.level, `${t.words}: icons on its middle`).toBeLessThan(2.5);
+      // (Common, Rare and Epic come first: the words alone.)
+      expect(t.icons, `${t.words}: its icons`).toBe(i < 12 ? 0 : 2);
+      if (t.air !== null)
+        expect(t.air, `${t.words}: clear of its icons`).toBeGreaterThanOrEqual(
+          2,
+        );
+      if (t.level !== null)
+        expect(t.level, `${t.words}: icons on its middle`).toBeLessThan(2.5);
       expect(t.cut, `${t.words}: whole`).toBe(false);
     });
     await expectNoFontFallback(page, `titles-${lang}`, {

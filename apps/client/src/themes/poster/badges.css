@@ -1,6 +1,6 @@
 /* Every notification indicator in the Plaza's shape (owner, 28 Nov 2026:
    "update the indicators to match the Plaza's"): plaza.css, the gift box's
-   count. One look, three kinds:
+   count. One look, four kinds:
 
    - count: a red square (--hot-fill) with a white count in tabular
      figures; a 1.5 px ink edge and a hard 2 px shadow, so it sits on its
@@ -8,7 +8,8 @@
    - dot: the same red square, small, for "waits, nothing to count"
      (today's missions);
    - news: the Spire's violet, the same edge and shadow, a white ✦ inside,
-     so "new" never rests on its colour alone. No glow.
+     so "new" never rests on its colour alone. No glow;
+   - sale: the red with a word, "−20%", on the way to the Shop's sale.
 
    Red still means something waits on you; amber and green are never
    indicators (the Plaza's all-done green tick is the one exception).
@@ -58,6 +59,90 @@
   --badge-spark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0Q8.9 7.1 16 8Q8.9 8.9 8 16Q7.1 8.9 0 8Q7.1 7.1 8 0Z'/%3E%3C/svg%3E");
 }
 
+/* sale: the word the Shop's own sale tags say (kit.css, .ui-tag.is-sale), in
+   their red: "−20%", never a bare square, so it isn't taken for somebody
+   waiting. It calls once by being there: no ping. */
+:root[data-ui="poster"] .lobby-badge.is-sale {
+  min-width: 0;
+  width: auto;
+  height: 14px;
+  padding: 0 3px;
+  font-size: calc(10px * var(--text-scale, 1));
+  line-height: 14px;
+  white-space: nowrap;
+  transition:
+    opacity 0.2s ease-out,
+    visibility 0.2s !important;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .lobby-badge.is-sale::after {
+  content: none;
+}
+:root[data-ui="poster"] .lobby-badge.is-sale.is-gone {
+  opacity: 0;
+  visibility: hidden;
+}
+/* On the rail's Shop button (and the Shop's own beside it over the Plaza,
+   fit-places.css): a phone's stands past the icon's corner, over the word; a
+   desktop's after the word, in the middle of its line. Out of the row either
+   way, or at its end, so nothing moves when it goes. */
+:root[data-ui="poster"] .fit-room .fit-places > button {
+  position: relative;
+}
+:root[data-ui="poster"]
+  :is(.lobby-rail, .fit-places)
+  > button
+  > .lobby-badge.is-sale {
+  top: -2px;
+  right: auto;
+  /* Half the 20 px icon, and a hair. */
+  left: calc(50% + 11px);
+}
+/* The Plaza's column ends where the stage starts, 74 px wide: the mark lies
+   in the column's free strip over the icon. */
+:root[data-ui="poster"] .fit-places > button > .lobby-badge.is-sale {
+  top: -7px;
+  right: 3px;
+  left: auto;
+  height: 11px;
+  padding: 0 2px;
+  line-height: 11px;
+}
+@media (min-width: 801px) and (min-height: 501px) {
+  :root[data-ui="poster"]
+    :is(.lobby-rail, .fit-places)
+    > button
+    > .lobby-badge.is-sale {
+    position: static;
+    flex: none;
+    height: 14px;
+    padding: 0 3px;
+    line-height: 14px;
+    /* The button's gap is the icon's: the word's own mark stands closer. */
+    margin-left: -8px;
+  }
+}
+/* On the Shop's Today tab: in the free strip over the tabs, clear of every
+   language's marks and of the chosen tab's lean. The tab is always as wide
+   as the mark (Spanish "Hoy" is not), so none moves when it goes. */
+:root[data-ui="poster"] .fit-room .ui-tabs > [data-ui-section="today"] {
+  justify-content: center;
+  min-width: 38px;
+}
+:root[data-ui="poster"] .ui-tabs > button > .lobby-badge.is-sale {
+  top: -7px;
+  right: 0;
+  left: auto;
+  height: 11px;
+  padding: 0 2px;
+  line-height: 11px;
+}
+@media (min-width: 801px) and (min-height: 501px) {
+  :root[data-ui="poster"] .ui-tabs > button > .lobby-badge.is-sale {
+    top: -2px;
+  }
+}
+
 /* An indicator never pops in (owner, 16 Dec: blinks fade): when it shows,
    it fades in over a few frames. Opacity only, so no repaint. */
 :root[data-ui="poster"] :is(.lobby-badge, .chat-unread, .ui-badge) {
@@ -85,7 +170,7 @@
    that gap). Phones keep lobby.css's sizes and places (the words sit under
    the icons there). */
 @media (min-height: 501px) {
-  :root[data-ui="poster"] .lobby-badge:not(.is-dot, .is-new) {
+  :root[data-ui="poster"] .lobby-badge:not(.is-dot, .is-new, .is-sale) {
     top: -11px;
     left: calc(100% - 13px);
     min-width: 18px;

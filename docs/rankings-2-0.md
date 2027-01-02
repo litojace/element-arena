@@ -1,8 +1,9 @@
-# Rankings 2.0: the proposal
+# Rankings 2.0
 
 The owner (2 Jan, PT): "thêm nhiều loại title và ranking nữa cho phong phú".
-This is phase 1: a proposal and drawings. Nothing here is built, and there is
-no migration. Sheets with Vietnamese captions: [docs/rankings-2-0/](rankings-2-0/).
+The owner approved direction A the same day, with all the rankings, the six
+titles and no coins. What is built so far is under "Built", at the end; the
+rest of this page is the proposal as approved. Sheets with Vietnamese captions: [docs/rankings-2-0/](rankings-2-0/).
 The titles side is docs/achievements-2-0.md on `claude/achievements-2-0`.
 
 ## In short
@@ -237,3 +238,43 @@ Mừng).
 | Everybody's Favorite | Ai Cũng Quý          | Te quiere todo el mundo | 人见人爱     | みんなの推し     | 모두의 최애      |
 | Creature of Habit    | Chăm Thấy Ghét       | Animal de costumbres    | 打卡达人     | 皆勤の生き物     | 출석 요정        |
 | Clockwork Paws       | Đều Như Đồng Hồ      | Patitas de reloj        | 准点小爪     | 時計じかけの肉球 | 칼같은 발바닥    |
+
+## Built
+
+Part 1, the screen and every ladder counted from rows that already exist:
+
+- **Counts:** `arena_rankings` (migration `20270102200000_rankings.sql`) for the
+  service role only, served by `GET /api/rankings`
+  (`apps/server/src/rankings/`): yours, and your friends' with their name,
+  avatar, PvP rank and counts alone. The ladders are data in
+  `packages/shared/src/rankings/`.
+- **Screen:** `apps/client/src/screens/rankings/`, styled in
+  `themes/poster/rankings.css`. It opens on My ranks. PvP keeps its page and
+  its five tabs; champions, the Spire, fishing and together have Ranks and
+  Friends; kindness has no board.
+- **The PvP road on a phone** lies on its side: seven tiles from Sprout to
+  Legend, no scrolling, each at least 44 px wide. Larger screens keep the rows.
+- **A place** shows only in a board's upper half, and ties share it.
+- **Titles:** Ray of Sunshine and Everybody's Favorite. A rank that gives a
+  title says "Title"; no badge is worn.
+- **Rank badges:** one drawing per PvP rank (`art/rank-badge.ts`), wherever a
+  rank shows: the Lobby's chip, the PvP card, road and boards, the friends'
+  rows, the profile, the card before a fight and the result's rank medal.
+  The step (I, II, III) shows only on the large ones. Its black edge is
+  1.2 px on screen at every size (`--name-edge`; owner, 2 Jan). No badge
+  while a player is placing. A friend's rank is the one the Friends board
+  already tells; a seat's and a party member's is an optional field the
+  server fills, so older apps never see a difference.
+- **Not yet:** medals, raids and this week (part 2); the Everyone boards and
+  the Spire's weekly race (part 3).
+
+Sheets:
+
+- `7-real-667-vi.webp`: the built Ranks screen at 667×375 in Vietnamese (the harness player).
+- `9-road-phones.webp`: the PvP road on phones, 667×375 and 852×393: seven
+  tiles side by side, all in sight (the sheets before it never showed this page).
+- `8-rank-badges.webp`: the seven PvP rank badges (owner, 2 Jan: direction A),
+  drawn by the game's own component: `apps/client/src/art/rank-badge.ts`, the
+  signs in `rank-signs.ts`, the sheet by
+  `scripts/ranking-drafts/rank-badge-sheet.mjs`. No crown (before a name it
+  means the party's leader) and no cut gem (the Epic titles' icon).

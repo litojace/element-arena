@@ -655,7 +655,7 @@ const lines: Lines<typeof raidData> = {
 
   "raid.reward.stormsplitter": "Partetormentas",
   "raid.reward.static-colors": "Carga Estática",
-  "raid.reward.thundercell": "Célula de Trueno",
+  "raid.reward.thundercell": "Pila de Trueno",
   "raid.reward.lightning-strike": "Entrada Relámpago",
   "raid.reward.lightning-strike.description":
     "Fizz y Crackle giran una cuerda de saltar de rayos para ti",
@@ -672,13 +672,13 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.twin-spark.goal":
     "Hazaña: derrota a los dos gemelos con menos de 2 segundos de diferencia",
   "raid.reward.flashpoint": "Punto de Ignición",
-  "raid.reward.lone-conductor": "Conductor Solitario",
+  "raid.reward.lone-conductor": "Hilo Solitario",
   "raid.reward.perfect-pair": "Pareja Perfecta",
   "raid.reward.perfect-pair.goal":
     "Anula 40 marcas de polaridad con un signo contrario (victorias y derrotas)",
   "raid.reward.skyfeller": "Derribacielos",
   "raid.reward.ember-colors": "Nacido de Brasas",
-  "raid.reward.cinderplume": "Pluma de Ceniza",
+  "raid.reward.cinderplume": "Pluma Ceniza",
   "raid.reward.firefall": "Entrada Lluvia de Fuego",
   "raid.reward.firefall.description":
     "Llega en una lluvia de plumas brillantes",
@@ -695,12 +695,12 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.feather-fall.goal":
     "Hazaña: tres veces en una partida, derriba a Lumiwick a menos de 20 segundos de despegar",
   "raid.reward.flashfire": "Fogonazo",
-  "raid.reward.lone-phoenix": "Mecha Solitaria",
+  "raid.reward.lone-phoenix": "Vela Solitaria",
   "raid.reward.torchbearer": "Portaantorchas",
   "raid.reward.torchbearer.goal": "Enciende 60 braseros (victorias y derrotas)",
   "raid.reward.prismbreaker": "Rompeprismas",
   "raid.reward.dawn-colors": "Cazador del Alba",
-  "raid.reward.prismatic-skin": "Corazón de Prisma",
+  "raid.reward.prismatic-skin": "Alma de Prisma",
   "raid.reward.sunburst": "Entrada Estallido Solar",
   "raid.reward.sunburst.description":
     "Un prisma convierte un rayo de sol en un arcoíris a tus pies",
@@ -727,7 +727,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.mountainborn": "Entrada Hijo de la Montaña",
   "raid.reward.mountainborn.description":
     "Una gran mano de piedra sale a saludar cada ronda",
-  "raid.reward.mountain-conqueror": "Conquistador de Montañas",
+  "raid.reward.mountain-conqueror": "Conquistacumbres",
   "raid.reward.conqueror": "Marco Conquistador",
   "raid.reward.conqueror.description":
     "Un marco de piedra tallada con un núcleo brillante",
@@ -740,13 +740,13 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.rockslide-flex.goal":
     "Hazaña: todas las embestidas de una partida chocan con un pilar (3 o más)",
   "raid.reward.avalanche": "Avalancha",
-  "raid.reward.lone-mountain": "Montaña Solitaria",
+  "raid.reward.lone-mountain": "Pico Solitario",
   "raid.reward.gilded-cragbreaker": "Rompepeñas Dorado",
   "raid.reward.gilded-cragbreaker.goal": "Derrota a un raro Cragmuff Dorado",
   "raid.reward.pillar-breaker": "Rompepilares",
   "raid.reward.pillar-breaker.goal":
     "Lleva 25 embestidas contra pilares (victorias y derrotas)",
-  "raid.reward.mountain-guardian": "Guardián de la Montaña",
+  "raid.reward.mountain-guardian": "Guarda del Monte",
   "raid.reward.mountain-guardian.goal":
     "Ayuda a reanimar compañeros 20 veces (victorias y derrotas)",
   "raid.reward.tidebreaker": "Rompemareas",
@@ -765,14 +765,14 @@ const lines: Lines<typeof raidData> = {
     "Una ola sube y rompe en una explosión de espuma detrás de ti",
   "raid.reward.splashdown.goal":
     "Hazaña: deja varado a Crabalot 4 veces en una partida",
-  "raid.reward.flash-flood": "Inundación Repentina",
-  "raid.reward.lone-current": "Corriente Solitaria",
-  "raid.reward.shipwright": "Constructor de Barcos",
+  "raid.reward.flash-flood": "Riada Relámpago",
+  "raid.reward.lone-current": "Ola Solitaria",
+  "raid.reward.shipwright": "Carpintero Naval",
   "raid.reward.shipwright.goal":
     "Deja varado a Crabalot 30 veces (victorias y derrotas)",
   "raid.reward.lightbringer": "Portaluz",
-  "raid.reward.dusk-colors": "Caminante del Ocaso",
-  "raid.reward.moonlit-skin": "Vagabundo Lunar",
+  "raid.reward.dusk-colors": "Errante del Ocaso",
+  "raid.reward.moonlit-skin": "Viajero Lunar",
   "raid.reward.shadowstep": "Entrada Paso Sombrío",
   "raid.reward.shadowstep.description":
     "Surge de un charco de sombra cada ronda",
@@ -796,8 +796,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.boss-hunter.goal":
     "100 victorias de raid sumando todos los jefes",
   "raid.reward.dreamwaker": "Despiertasueños",
-  "raid.reward.twilight-colors": "Dormilón del Crepúsculo",
-  "raid.reward.starlit-skin": "Soñador Estelar",
+  "raid.reward.twilight-colors": "Siesta del Ocaso",
+  "raid.reward.starlit-skin": "Soñador Astral",
   "raid.reward.dreamdrift": "Entrada Deriva Onírica",
   "raid.reward.dreamdrift.description":
     "Llega sobre una nube de burbujas de sueño brillantes",
@@ -814,7 +814,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.sweet-dreams.goal":
     "Hazaña: resuelve un sueño y gana sin runas equivocadas ni tiempos agotados",
   "raid.reward.daydream-dash": "Sprint Soñador",
-  "raid.reward.lone-dreamer": "Soñador Solitario",
+  "raid.reward.lone-dreamer": "Sueño Solitario",
   "raid.reward.dream-weaver": "Tejesueños",
   "raid.reward.dream-weaver.goal":
     "Pisa 60 runas correctas (victorias y derrotas)",

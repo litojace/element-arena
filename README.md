@@ -9,7 +9,7 @@
 Free in your browser, on a phone (best in landscape) or a computer, no download. On iPhone and iPad it is also [free on the App Store](https://apps.apple.com/app/id6834571864). Your progress carries over through every update. More about the game at [tussletails.com](https://tussletails.com). News and clips: [@tussletails on Instagram](https://www.instagram.com/tussletails/).
 
 <p align="center">
-  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands on the rug of the Clubhouse den (pennants, a window, a cork board) with her pet, an Ancient Grove Sproutling with a tree for a hat, beside her on the left and an Invite on her right, the title Cragbreaker between two blue gems under her name, the Fighters, Shop, Wardrobe, Missions, Ranks and Friends menu on the left, the Journey's star with its season tier in the top-right corner, and a big Play button reading 'Choose a mode' in the bottom right.">
+  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands on the rug of the Clubhouse den (pennants, a window, a cork board) with her pet, an Ancient Grove Sproutling with a tree for a hat, beside her on the left and an Invite on her right, the title Cragbreaker in blue letters under her name, the Fighters, Shop, Wardrobe, Missions, Ranks and Friends menu on the left, the Journey's star with its season tier in the top-right corner, and a big Play button reading 'Choose a mode' in the bottom right.">
 </p>
 
 ## What's in the game
@@ -82,9 +82,9 @@ Hundreds of skins in five rarities, all for coins you can earn by playing. Try a
 A Sproutling, Quillpup or Shellkin follows you everywhere (adopt and buy skins in the Shop, then renew and dress it up in My Pets, the Wardrobe's second tab): the Sproutling hovers on fluttering leaves, the Quillpup scurries and curls into a spiky ball when you tap it, the Shellkin plods along and tucks into its shell, and in the Lobby it hangs out next to your fighter. Its power helps against bots, raids and the Spire; against people it's just company. In the pick room it has a row on your player card, with a green dot when its power works that match. Mythical skins grow parts of their own, wear a head piece that moves, and bring an aura: a comet circling Comet King, fish round Ancient Leviathan, a curtain of light behind Aurora Bloom. Legendary skins wear a piece of their own that moves, like Golden Fortress's castle of a shell with its waving flag or Sky Paladin's winged helm, and leave a trail as they run.
 </td>
 <td valign="top">
-<img src="docs/readme/ranks.webp" alt="Ranks: the rank road from Sprout to Legend, each tier's rating and coin reward, the player at Flare III with 1,110 rating, and the Road, Everyone, Friends, Season and Cup tabs.">
+<img src="docs/readme/ranks.webp" alt="Ranks, open on My ranks: six tiles, each with its badge, rank and progress bar, for PvP, fighters, the Spire, fishing, wins with friends and kindness, beside the list that opens each ranking.">
 <br><b>Ranks and rewards</b><br>
-A rank road that pays every month, levels 1 to 100, daily missions, titles that look finer the harder they are to earn (worn under your name in the Lobby, in the Plaza and in a fight) and rivals. Golden Hour (Fri–Sun, 6–9 PM PT) doubles match pay and runs the Weekend Cup.
+A rank road that pays every month, and ranks for your best fighter, the Spire, fishing, winning with friends and being kind, each with a board of your friends except kindness. Levels 1 to 100, daily missions, rivals, and titles that look finer the harder they are to earn (worn under your name in the Lobby, in the Plaza and in a fight). Golden Hour (Fri–Sun, 6–9 PM PT) doubles match pay and runs the Weekend Cup.
 </td>
 </tr>
 <tr>

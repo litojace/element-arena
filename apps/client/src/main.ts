@@ -1047,7 +1047,7 @@ const partyDeps = {
   leave,
   dialog,
   accountsUI: () => accountsUI,
-  rankNow: () => shownRank(myRating),
+  myRank: () => shownRank(myRating),
 };
 export type PartyDeps = typeof partyDeps;
 bindParty(partyDeps);

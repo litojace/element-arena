@@ -47,7 +47,7 @@ let socket!: Deps["socket"],
   leave!: Deps["leave"],
   dialog!: Deps["dialog"],
   accountsUI!: Deps["accountsUI"],
-  rankNow!: Deps["rankNow"];
+  myRank!: Deps["myRank"];
 export function bindParty(deps: Deps) {
   ({
     socket,
@@ -63,7 +63,7 @@ export function bindParty(deps: Deps) {
     leave,
     dialog,
     accountsUI,
-    rankNow,
+    myRank,
   } = deps);
   socket.on("party", onPartyEvent);
 }
@@ -435,8 +435,8 @@ export function syncParty() {
     partyCharacterSent = selected;
     socket.emit("party-character", { character: selected });
   }
-  // You saved a new look (Wardrobe, Shop) or reached a new rank: the server reads it again from
-  // your account, so your friends see it on their Lobby. The server loads it
+  // You saved a new look (Wardrobe, Shop) or reached a new rank: the server
+  // reads it again from your account, so your friends see it on their Lobby. The server loads it
   // anyway when you join, so the first look is only remembered.
   // What the server has, not a choice still on its way there
   // (wearing/wardrobe.ts): it reads your look from your account.
@@ -445,7 +445,7 @@ export function syncParty() {
     economy.saved?.looks ?? null,
     worn.saved ?? null,
     dens.saved?.den ?? null,
-    rankNow() ?? null,
+    myRank() ?? null,
   ]);
   if (partyLookSeen !== undefined && partyLookSeen !== look)
     socket.emit("party-look");

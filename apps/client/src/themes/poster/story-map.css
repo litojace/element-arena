@@ -1020,7 +1020,7 @@
     margin-top: 3px;
   }
 }
-/* Its first icon starts where the label over it does. */
+/* It starts where the label over it does. */
 :root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-title .title-tag {
   /* (Smaller icons: the last prize keeps clear of the card's edge.) */
   --badge: 1.45em;

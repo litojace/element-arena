@@ -639,7 +639,7 @@ const lines: Lines<typeof raidData> = {
     "傘の先と先がふれて、火花がバチバチ飛び散る",
   "raid.reward.twin-spark.goal": "偉業：双子を2秒以内に続けて倒す",
   "raid.reward.flashpoint": "引火点",
-  "raid.reward.lone-conductor": "孤高のコンダクター",
+  "raid.reward.lone-conductor": "孤高の導体",
   "raid.reward.perfect-pair": "最強ペア",
   "raid.reward.perfect-pair.goal":
     "反対の記号で極性マークを40回打ち消す（勝ち負け問わず）",

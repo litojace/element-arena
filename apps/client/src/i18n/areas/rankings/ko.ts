@@ -1,0 +1,46 @@
+/** Korean: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { rankings } from "./en";
+
+const lines: Lines<typeof rankings> = {
+  "rankings.pages": "랭킹 종류",
+  "rankings.page.mine": "내 랭크",
+  "rankings.page.pvp": "대전",
+  "rankings.page.spire": "Spire",
+  "rankings.page.fishing": "낚시",
+  "rankings.page.together": "함께",
+  "rankings.page.kindness": "다정함",
+  "rankings.views": "보기",
+  "rankings.view.ladder": "랭크",
+  "rankings.view.friends": "친구",
+  "rankings.unit.spire": "{n}층",
+  "rankings.unit.fishing.one": "{n}종",
+  "rankings.unit.fishing.other": "{n}종",
+  "rankings.unit.together.one": "{n}일",
+  "rankings.unit.together.other": "{n}일",
+  "rankings.unit.kindness.one": "{n}명",
+  "rankings.unit.kindness.other": "{n}명",
+  "rankings.unit.matches.one": "{n}경기",
+  "rankings.unit.matches.other": "{n}경기",
+  "rankings.unit.wins.one": "{n}승",
+  "rankings.unit.wins.other": "{n}승",
+  "rankings.none": "아직 없음",
+  "rankings.next": "{rank}까지 {n}",
+  "rankings.top": "최고 랭크! 더 오를 데가 없어요",
+  "rankings.progress": "다음 랭크까지",
+  "rankings.gives.title": "칭호",
+  "rankings.rank.good-egg": "착한 애",
+  "rankings.rank.besties-frame": "단짝",
+  "rankings.rank.high-five-finale": "하이파이브",
+  "rankings.together.days": "친구와 이긴 날",
+  "rankings.kindness.note":
+    "나를 칭찬해 준 사람 수예요. 여기선 아무도 비교하지 않아요.",
+  "rankings.board": "나와 친구들",
+  "rankings.catch": "{name} 따라잡기까지 {n}",
+  "rankings.board.empty": "아직 이 순위에 친구가 없어요",
+  "rankings.board.empty.note": "한 명 데려와서 누가 먼저 오르나 겨뤄 봐요.",
+  "rankings.loading": "랭크를 세는 중",
+  "rankings.problem": "랭크를 불러올 수 없어요",
+  "rankings.failed": "랭크를 세지 못했어요. 잠시 후 다시 시도해 주세요.",
+};
+export default lines;

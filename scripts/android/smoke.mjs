@@ -9,6 +9,8 @@
 // - the page isn't the built game at https://localhost on "android";
 // - the store plugin is in the app (it must sell nothing: native-app/app-platform.ts);
 // - the page has no size a minute after it loaded, or isn't landscape;
+// - beside the camera, where the page isn't drawn, the phone shows another
+//   color than the game's own dark, in light or dark mode (camera-strip.mjs);
 // - the match's Wi-Fi lock isn't held and released (MatchNetworkPlugin);
 // - Back closed or left the app (native-app/android-back.ts);
 // - adb or the app doesn't answer a call in its time (within, ADB_MS).
@@ -17,6 +19,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { _android } from "@playwright/test";
+import { cameraStripFault, readScreen } from "./camera-strip.mjs";
 
 const [apk, out] = process.argv.slice(2);
 if (!apk || !out) {
@@ -94,9 +97,36 @@ async function hasSize(page) {
   return false;
 }
 
+/** Beside the camera, in the phone's light mode and its dark mode. */
+async function checkCameraStrip(page) {
+  for (const night of ["no", "yes"]) {
+    adb("shell", "cmd", "uimode", "night", night);
+    await sleep(3000);
+    const shown = await within(
+      10_000,
+      "the page's width",
+      page.evaluate(() => ({
+        width: innerWidth * devicePixelRatio,
+        cameraOnLeft: screen.orientation.type === "landscape-primary",
+      })),
+    );
+    const raw = execFileSync("adb", ["exec-out", "screencap"], {
+      maxBuffer: 64 << 20,
+      timeout: ADB_MS,
+    });
+    screenshot(`night-${night}`);
+    const fault = cameraStripFault(readScreen(raw), shown);
+    if (fault) fail(`with dark mode "${night}", ${fault}`);
+  }
+  adb("shell", "cmd", "uimode", "night", "no");
+}
+
 async function main() {
   adb("install", "-r", apk);
   adb("logcat", "-c");
+  // Android's "Viewing full screen" notice would cover and dim the game.
+  const noticeSeen = ["immersive_mode_confirmations", "confirmed"];
+  adb("shell", "settings", "put", "secure", ...noticeSeen);
   adb("shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`);
 
   let pid = "";
@@ -174,6 +204,8 @@ async function main() {
   if (!(facts.width > facts.height))
     fail(`the page is ${facts.width} x ${facts.height}, not landscape`);
   if (!facts.bodyText.trim()) fail("the page shows no words");
+
+  await checkCameraStrip(page);
 
   // The match's low-latency Wi-Fi lock (MatchNetworkPlugin): Android lists
   // it while held, and not after release.

@@ -1,7 +1,8 @@
 /**
  * The size of the titles on the Lobby's stage. No title is ever cut: the
- * icons shrink first, then the letters, then the icons again, and everybody in a row takes the same
- * size (owner, 2 Jan 2027). Styled by themes/poster/lobby-titles.css, which
+ * words
+ * stay on one line where that fits, the icons shrink first, then the letters,
+ * then the icons again, and everybody in a row takes the same size (owner, 2 Jan 2027). Styled by themes/poster/lobby-titles.css, which
  * reads --title-k and --title-badge.
  */
 /** An icon's height in letters' heights, largest first. */
@@ -17,25 +18,51 @@ export interface TitleFit {
   letters: number;
   badge: number;
 }
+/** A title's words at full size, and whether it has icons at its ends. */
+export interface TitleWidth {
+  words: number;
+  icons: boolean;
+}
+/** The smallest letters, in shares of `px`, and icons a title may have. */
+const smallestLetters = (px: number) =>
+  Math.min(...LETTERS.filter((letters) => px * letters >= SMALLEST_PX), 1);
+/** Whether a title this wide, in one line, fits at the smallest size. */
+export const fitsOneLine = (
+  title: TitleWidth,
+  px: number,
+  air: number,
+  room: number,
+) => {
+  const letters = smallestLetters(px);
+  return (
+    letters * title.words +
+      (title.icons ? 2 * (letters * TINY_BADGES[0] * px + air) : 0) <=
+    room
+  );
+};
 /**
- * The largest size at which every title fits. `words`: each one's width at
- * full size, its letters `px` high; `air`: what stands between an icon and
- * the words.
+ * The largest size at which every title fits, its letters `px` high at full
+ * size; `air`: what stands between an icon and the words.
  */
 export function titleFit(
-  words: readonly number[],
+  titles: readonly TitleWidth[],
   px: number,
   air: number,
   room: number,
 ): TitleFit {
-  const widest = Math.max(...words),
-    sizes = LETTERS.filter((letters) => px * letters >= SMALLEST_PX);
+  const sizes = LETTERS.filter((letters) => px * letters >= SMALLEST_PX);
   let fit: TitleFit = { letters: 1, badge: TINY_BADGES[0] };
   for (const badges of [BADGES, TINY_BADGES])
     for (const letters of sizes)
       for (const badge of badges) {
         fit = { letters, badge };
-        if (letters * (widest + 2 * badge * px) + 2 * air <= room) return fit;
+        const ends = 2 * (letters * badge * px + air);
+        if (
+          titles.every(
+            (title) => letters * title.words + (title.icons ? ends : 0) <= room,
+          )
+        )
+          return fit;
       }
   return fit;
 }
@@ -46,16 +73,25 @@ function fit(root: HTMLElement, titles: HTMLElement[], room: number) {
   const shown = titles.filter((title) => title.offsetWidth);
   if (!shown.length || room <= 0) return;
   const now = Number(root.style.getPropertyValue("--title-k")) || 1,
-    words = shown.map((title) => title.querySelector<HTMLElement>("span")!),
-    style = getComputedStyle(words[0]),
+    icon = shown.find((title) => title.querySelector(".title-badge")),
     px = parseFloat(getComputedStyle(shown[0]).fontSize) / now,
-    size = titleFit(
-      // (offsetWidth is rounded: a pixel more is never too little.)
-      words.map((w) => (w.offsetWidth + 1) / now),
-      px,
-      parseFloat(style.marginLeft),
-      room,
-    );
+    air = icon
+      ? parseFloat(getComputedStyle(icon.querySelector("span")!).marginLeft)
+      : 0,
+    // (offsetWidth is rounded: a pixel more is never too little.)
+    widths = () =>
+      shown.map((title) => ({
+        words: (title.querySelector("span")!.offsetWidth + 1) / now,
+        icons: !!title.querySelector(".title-badge"),
+      }));
+  // One line wherever it fits; the longest keep their two.
+  const line = (title: HTMLElement, one: boolean) =>
+    title.classList.toggle("is-one-line", one);
+  shown.forEach((title) => line(title, true));
+  widths().forEach((width, i) =>
+    line(shown[i], fitsOneLine(width, px, air, room)),
+  );
+  const size = titleFit(widths(), px, air, room);
   root.style.setProperty("--title-k", String(size.letters));
   root.style.setProperty("--title-badge", `${size.badge}em`);
 }

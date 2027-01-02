@@ -1340,6 +1340,8 @@ const lines: Lines<typeof shop> = {
   "shop.title.partners-in-climb": "登頂パートナー",
   "shop.title.dream-team": "ドリームチーム",
   "shop.title.inseparable": "いつもいっしょ",
+  "shop.title.ray-of-sunshine": "ひだまり",
+  "shop.title.everybody-s-favorite": "みんなの推し",
   "shop.title.eighth-note": "八つ目の音",
   "shop.reward.eighth-note-aura": "八つ目の音オーラ",
   "shop.reward.eighth-note-aura.text":
@@ -1376,7 +1378,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.international-master": "国際マスター",
   "shop.title.grandmaster": "グランドマスター",
   "shop.title.international-grandmaster": "国際GM",
-  "shop.title.legendary-grandmaster": "伝説のグランドマスター",
+  "shop.title.legendary-grandmaster": "伝説のGM",
   "shop.title.green-thumb": "緑の指",
   "shop.title.master-grower": "栽培の達人",
   "shop.title.harvest-legend": "収穫の伝説",

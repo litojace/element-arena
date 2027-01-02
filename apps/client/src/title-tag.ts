@@ -35,12 +35,12 @@ export interface TitleTagOptions {
 }
 
 /**
- * A player's title in its tier's look (title-tier.ts): its letters between
- * two icons, with no plate behind them (owner, 1 and 2 Jan 2027). The
- * letters get a finer font and richer paint with the tier, one hue each; the
- * icon's shape says the tier too (titles/badge-bodies.ts). A title with a
- * design of its own (titles/designs.ts) brings its paint and icon. A bot's
- * title is a label, so it has no icons. Styled in themes/poster/titles.css.
+ * A player's title in its tier's look (title-tier.ts): its letters, with
+ * no plate behind them (owner, 1 and 2 Jan 2027), in a finer font and richer
+ * paint with the tier, one hue each. Legendary, Mythical and Limited titles
+ * stand between two icons (titles/badge-bodies.ts); one with a design of its
+ * own (titles/designs.ts) brings its paint and icon. A bot's title is a
+ * label, so it has none. Styled in themes/poster/titles.css.
  * Every place a title shows draws it with this (tests/unit/title-look.test.ts).
  * The tier comes from the English name; the words are the player's
  * language (titleName, i18n/areas/shop/).
@@ -59,16 +59,17 @@ export function titleTag(
         : look
           ? TITLE_LOOK_COLORS[look]
           : "#ffd65b",
-    cls = `title-tag${options.fit ? " is-fit" : ""}${options.still ? " is-still" : ""}${options.scene ? " is-scene" : ""}${options.wrap ? " is-wrap" : ""}`,
+    icon = botTitleLevel(title) ? undefined : titleBadgeSrc(title),
+    cls = `title-tag${icon ? "" : " is-bare"}${options.fit ? " is-fit" : ""}${options.still ? " is-still" : ""}${options.scene ? " is-scene" : ""}${options.wrap ? " is-wrap" : ""}`,
     name = titleName(title),
     words = esc(options.wrap ? inTwoLines(name) : name),
-    icon = botTitleLevel(title)
-      ? ""
-      : `<img class="title-badge" src="${esc(titleBadgeSrc(title))}" alt="" draggable="false">`,
+    end = icon
+      ? `<img class="title-badge" src="${esc(icon)}" alt="" draggable="false">`
+      : "",
     paint = design
       ? `;--light:${design.paint[0]};--middle:${design.paint[1]};--deep:${design.paint[2]}`
       : "";
   // data-words: the same words again under the painted ones, as their dark
   // edge (an edge on painted letters would be painted too).
-  return `<span class="${cls}" data-tier="${tier}"${look ? ` data-look="${look}"` : ""} ${titleLimited(title) ? "data-limited " : ""}data-words="${words}" style="--title:${c};color:${c}${paint}" title="${esc(t("shop.title.tier", { tier: rarityName(tier) }))}">${icon}<span>${words}</span>${icon}</span>`;
+  return `<span class="${cls}" data-tier="${tier}"${look ? ` data-look="${look}"` : ""} ${titleLimited(title) ? "data-limited " : ""}data-words="${words}" style="--title:${c};color:${c}${paint}" title="${esc(t("shop.title.tier", { tier: rarityName(tier) }))}">${end}<span>${words}</span>${end}</span>`;
 }
