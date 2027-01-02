@@ -44,7 +44,9 @@ export const CHAPTER_3: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "neon-rooftop" },
-      foes: [{ champion: "duskveil", level: "easy", encoreHealth: 0.8 }],
+      foes: [
+        { champion: "duskveil", level: "easy", health: 0.8, encoreHealth: 0.8 },
+      ],
       rounds: 2,
       goals: [
         { kind: "clear" },
@@ -66,21 +68,21 @@ export const CHAPTER_3: StoryChapter = {
         {
           champion: "duskveil",
           level: "easy",
-          health: 0.85,
+          health: 0.7,
           encoreHealth: 0.75,
           echo: true,
         },
         {
           champion: "shadopus",
           level: "easy",
-          health: 0.85,
+          health: 0.7,
           encoreHealth: 0.75,
           echo: true,
         },
         {
           champion: "mystowl",
           level: "easy",
-          health: 0.85,
+          health: 0.7,
           encoreHealth: 0.75,
           echo: true,
         },

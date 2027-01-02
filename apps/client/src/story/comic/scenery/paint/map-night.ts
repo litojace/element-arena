@@ -3,7 +3,8 @@
  * the player's map has them (map-places.ts), each a medallion in
  * its Keeper's color, round the Spire; and, apart, so the comic can bring
  * each in: the way back from Coilworks, and the light under Stonewool Vale.
- * No words: a small sign stands for each place.
+ * No words: a small sign stands for each place. The Spire itself is modeled
+ * and laid over this (scripts/comic-blender/map_spire).
  */
 import { RAID_BOSSES } from "../../../../../../../packages/shared/src/raid-roster";
 import { WORLD_REGIONS, type WorldRegion } from "../../../world/world-regions";
@@ -25,7 +26,6 @@ import {
   type XY,
 } from "./map-ink";
 import { medal } from "./map-medal";
-import { spire, spireLight } from "./map-spire";
 import type { ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
@@ -127,9 +127,6 @@ function road(c: Ctx) {
   );
 }
 
-/** The Spire on it, 256 tall. */
-const SPIRE = { x: MAP_SPIRE.x, foot: MAP_SPIRE.y, top: MAP_SPIRE.y - 256 };
-
 /** A medal's metal: its Keeper's color; the finale's has none yet. */
 const metal = (r: WorldRegion) =>
   r.keeper
@@ -173,12 +170,10 @@ export const MAP_NIGHT_SET: ScenerySet = {
         ground(c);
         contours(c);
         road(c);
-        spire(c, SPIRE);
         for (const r of WORLD_REGIONS) medal(c, r.order, at(r.order), metal(r));
       },
       { opaque: true },
     ),
-    "map-spire-light": cut(MAP_LIGHTS.spire, (c) => spireLight(c, SPIRE)),
     "map-way-back": cut(MAP_LIGHTS.wayBack, wayBack),
     "map-vale-light": cut(MAP_LIGHTS.vale, valeLight),
   },

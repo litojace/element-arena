@@ -13,6 +13,7 @@ import { WORLD_DENSITY, type RaidWorldId } from "../world-art";
 export const CRISP_RAIDS: ReadonlySet<RaidWorldId> = new Set([
   "lagoon",
   "cloud-deck",
+  "lantern-yard",
 ]);
 
 /** Picture px of the real thing round each piece, for a smooth edge. */

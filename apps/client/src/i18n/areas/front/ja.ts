@@ -65,7 +65,7 @@ const lines: Lines<typeof front> = {
     "このメールのリンクは期限切れか使用済みです。メール確認が済んでいるなら、そのままログインしてね。",
   "front.link.emailFailed":
     "そのメールのリンクは使えませんでした。もう一度試してね。",
-  "front.quick.language": "言語",
+  "front.language": "言語：{name}",
   "front.curtain.title": "アリーナを開いてるよ…",
   "front.curtain.paused": "接続ストップ中",
   "front.curtain.offline": "オフラインだよ",

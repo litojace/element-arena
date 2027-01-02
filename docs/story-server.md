@@ -162,6 +162,32 @@ from a row with `openStage` (`tests/helpers/story-room.ts`).
 The finale's own rooms (the Octave, First Tussle) are
 `apps/server/src/story/floor/`: [story-finale.md](story-finale.md).
 
+### How hard a stage's foes hit
+
+The story is easier than the rest of the game, above all at its start: most
+who play it are still learning the champions (owner, 1 Jan 2027).
+`STORY_FOE_DAMAGE` (`packages/shared/src/story/foe-damage.ts`) is the one
+place that says how hard foes hit: a share of their usual damage by chapter,
+with a number of its own for a stage that needs one. The server multiplies
+each hit by it once (`hitShare` in `simulation.ts`, answered by
+`story/story-arena.ts`), so basics, skills, ultimates, burns, clones and a
+Keeper's own attacks all follow it; no stage, champion or boss needs a line.
+
+- What stays whole: the player's and allies' damage, foes' hits on each
+  other, the court's own hazards, overtime's drain, foes' shields and healing.
+- A Keeper's own `damage` (`story/keepers/`) is multiplied with it.
+- After a lost go the next one is a little gentler (`STORY_LOST_GO`: 12% of
+  the stage's number, twice at most, never under 0.35), until the stage is
+  won. The server counts the goes in memory (`story/lost-goes.ts`) and
+  forgets them after six hours or a restart. The player isn't told, and
+  nothing is stored.
+- An Encore is always whole.
+- Every other room (matches, raids, the Spire, training) never asks.
+
+Where a beginner lost to the clock or to a fight that dragged, the row's
+foes have less `health` too. What was measured, and the numbers tried:
+[balance-runs/story-easier.md](balance-runs/story-easier.md).
+
 ### What a wave or elite stage says on screen
 
 These stages run in a Spire room, whose snapshot says "floor 1". The game

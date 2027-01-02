@@ -190,7 +190,10 @@ export const CHAPTER_1: StoryChapter = {
       kind: "ffa",
       place: { spireZone: 1 },
       foes: [
-        { role: "front", level: "normal", echo: true, encoreHealth: 1.5 },
+        // Rounds here are won on the circle, so hitting softer hardly eases
+        // it: with both at Normal a newcomer's bot won 76%, with one at Easy
+        // 87% (docs/balance-runs/story-easier.md).
+        { role: "front", level: "easy", echo: true, encoreHealth: 1.5 },
         { role: "skirmisher", level: "normal", echo: true, encoreHealth: 1.5 },
       ],
       rules: [{ kind: "mutator", id: "crown" }],

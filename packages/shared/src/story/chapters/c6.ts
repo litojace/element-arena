@@ -60,7 +60,14 @@ export const CHAPTER_6: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "sandstorm-canyon" },
-      foes: [{ champion: "pyranda", level: "normal", encoreHealth: 0.92 }],
+      foes: [
+        {
+          champion: "pyranda",
+          level: "normal",
+          health: 0.6,
+          encoreHealth: 0.92,
+        },
+      ],
       rounds: 2,
       goals: [
         { kind: "clear" },
@@ -115,10 +122,17 @@ export const CHAPTER_6: StoryChapter = {
         {
           champion: "cindrake",
           level: "normal",
+          health: 0.75,
           echo: true,
           encoreHealth: 0.82,
         },
-        { champion: "lumoth", level: "normal", echo: true, encoreHealth: 0.82 },
+        {
+          champion: "lumoth",
+          level: "normal",
+          health: 0.75,
+          echo: true,
+          encoreHealth: 0.82,
+        },
       ],
       allies: ["pyranda"],
       rounds: 2,
@@ -254,9 +268,27 @@ export const CHAPTER_6: StoryChapter = {
       kind: "ffa",
       place: { court: "sandstorm-canyon" },
       foes: [
-        { champion: "pyranda", level: "normal", echo: true, encoreHealth: 0.7 },
-        { champion: "pyranda", level: "normal", echo: true, encoreHealth: 0.7 },
-        { champion: "pyranda", level: "normal", echo: true, encoreHealth: 0.7 },
+        {
+          champion: "pyranda",
+          level: "normal",
+          health: 0.6,
+          echo: true,
+          encoreHealth: 0.7,
+        },
+        {
+          champion: "pyranda",
+          level: "normal",
+          health: 0.6,
+          echo: true,
+          encoreHealth: 0.7,
+        },
+        {
+          champion: "pyranda",
+          level: "normal",
+          health: 0.6,
+          echo: true,
+          encoreHealth: 0.7,
+        },
       ],
       rounds: 2,
       goals: [
