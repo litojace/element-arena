@@ -36,6 +36,7 @@ import {
   SOUND_FILES,
   type SoundId,
 } from "./sounds/sound-files";
+import { FilmSong } from "./music/film-song";
 import { SoundBeds } from "./sounds/sound-beds";
 import type { CueId } from "./sfx-recipes";
 import {
@@ -182,6 +183,14 @@ export class AudioManager {
       return on && { ctx: on.ctx, bus: on.lane("small") };
     },
     (bed) => this.sounds.ready(bed),
+  );
+  /** The song of the story's film, past the scene's held one (holdMusic). */
+  readonly filmSong = new FilmSong(
+    () => this.context,
+    () =>
+      this.music > 0 && this.context?.state === "running"
+        ? this.musicBus
+        : undefined,
   );
   /** The champions' recorded skill sounds, a match's at a time. */
   skills = new SkillAudio({

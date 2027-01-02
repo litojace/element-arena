@@ -33,6 +33,9 @@ import { nutHalf } from "./nut-half";
  */
 const SIZE = 16,
   HIGH = 380,
+  /** How long a quarter of its husk is, and the size of half its nut. */
+  HUSK = 32,
+  NUT = 11.5,
   /** After it lands: the fire is out in the first, all gone in the second (s). */
   BURNS = 0.42,
   LIES = 1.05,
@@ -104,10 +107,18 @@ function mark(fx: Fx, z: Zone, k: number, tones: FireTones, alpha: number) {
 
 function falling(fx: Fx, z: Zone, k: number, tones: FireTones) {
   const above = HIGH * (1 - k ** 1.9),
-    x = z.x + 46 * (1 - k),
-    y = z.y - 8 - above,
-    g = fx.stand(z.y + 14);
-  footShade(fx, z.x, z.y + 6, 12 + 34 * k * k, 0.4 + 0.6 * k);
+    down = fx.resting(z, SIZE),
+    x = down.x + 46 * (1 - k),
+    y = down.y - 8 - above,
+    g = fx.restLayer({ ...down, x, ground: z.y + 14 }, above, SIZE);
+  footShade(
+    fx,
+    down.x,
+    down.y + 6,
+    12 + 34 * k * k,
+    0.4 + 0.6 * k,
+    fx.shadeLayer(down),
+  );
   for (const [off, wide, tall] of [
     [-8, 7, 34],
     [8, 7, 30],
@@ -176,12 +187,18 @@ function land(scene: Phaser.Scene, z: Zone) {
       ash = smoothstep(0.35, 0.8, t);
     for (const side of [0, Math.PI]) {
       const way = split + side,
-        foot = onRing(z.x, z.y + 6, 5 + 9 * opens, way);
+        // Its middle is what lies on a block, or beside it.
+        middle = (from: number) => onRing(z.x, z.y + 6, from + HUSK / 2, way),
+        lies = fx.restingBetween(middle(5), middle(14), opens, HUSK / 2),
+        foot = onRing(lies.x, lies.y, -HUSK / 2, way);
       huskQuarter(
-        fx.stand(foot.y - 4),
+        fx.restLayer({
+          ...lies,
+          ground: onRing(z.x, z.y + 6, 5 + 9 * opens, way).y - 4,
+        }),
         foot.x,
         foot.y,
-        32,
+        HUSK,
         way,
         1.25 * (1 - opens) + 0.12,
         ash,
@@ -191,14 +208,20 @@ function land(scene: Phaser.Scene, z: Zone) {
     // And the roasted halves, hopping out of it.
     for (const side of [-1, 1]) {
       const hop = Math.min(1, t / 0.46),
-        x = z.x + side * (8 + 34 * hop),
-        high = fx.reduced ? 0 : 58 * 4 * hop * (1 - hop);
-      footShade(fx, x, z.y + 18, 22, 0.8 * left);
+        high = fx.reduced ? 0 : 58 * 4 * hop * (1 - hop),
+        lies = fx.restingBetween(
+          { x: z.x + side * 8, y: z.y + 8 },
+          { x: z.x + side * 42, y: z.y + 8 },
+          hop,
+          NUT,
+        ),
+        { x, y } = lies;
+      footShade(fx, x, y + 10, 22, 0.8 * left, fx.shadeLayer(lies));
       nutHalf(
-        fx.stand(z.y + 14),
+        fx.restLayer({ ...lies, ground: z.y + 14 }, high),
         x,
-        z.y + 8 - high,
-        11.5,
+        y - high,
+        NUT,
         side * (0.5 + (fx.reduced ? 0 : TAU * (1 - hop))),
         left,
       );

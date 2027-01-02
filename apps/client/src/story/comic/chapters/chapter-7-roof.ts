@@ -142,7 +142,16 @@ export const CHAPTER_7_ROOF: Comic = {
           backdrop: "coilworks-street",
           width: 1,
           ms: 6600,
-          cues: [{ at: 1500, cue: "surge" }],
+          // It runs up the street, and lies there spitting.
+          cues: [
+            { at: 1500, cue: "surge" },
+            {
+              at: 3900,
+              cue: "static",
+              volume: 0.6,
+              repeat: { times: 2, every: 650 },
+            },
+          ],
           shake: { at: 2100, strength: "light" },
           camera: {
             from: { x: 2, y: 0, zoom: 1.06 },
