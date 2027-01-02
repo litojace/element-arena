@@ -7,6 +7,7 @@ import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
 import { part } from "../props/polyline";
 import { drawEarsByBox } from "../props/ears-by-box";
+import { drawSlipped } from "../props/goggles";
 import { drawRoundFigure } from "../props/round-figure";
 import {
   bendArm,
@@ -301,8 +302,6 @@ export function drawLegs(studio: Studio, p: Placed, which: "all" | "near") {
   for (const pose of legsOf(p, studio.figures.facing(p.id)))
     if (which === "all" || pose.near) drawLeg(studio, p, pose);
 }
-/** The middle of what sits on its brow, from its neck, in rig units. */
-export const BROW = { x: 0, y: -31 } as const;
 /** The body, the tail behind it and the goggles on it: turned as asked. */
 export function drawFigure(
   studio: Studio,
@@ -351,7 +350,7 @@ export function drawFigure(
       : ALL_PARTS,
     hugs,
   );
-  if (flame) drawTurned(studio, p, "flame", browOf(studio, p), flame);
+  if (flame) drawSlipped(studio, p, flame);
   if (tailIsNearest) drawBentTail(studio, p);
   if (studio.subjects) markSubjects(studio, p);
   c.restore();
@@ -383,13 +382,6 @@ function drawEarsTurned(studio: Studio, p: Placed, ears: EarsTurned) {
   layTurnedEars(studio, p, ears);
   c.restore();
   figures.drawAgain();
-}
-function browOf(studio: Studio, p: Placed) {
-  const neck = studio.figures.joint(p.id, "head");
-  return {
-    x: neck.x - Math.sin(neck.turn) * BROW.y,
-    y: neck.y + Math.cos(neck.turn) * BROW.y,
-  };
 }
 /** One part, turned `by` radians `about` a place on its body. */
 function drawTurned(

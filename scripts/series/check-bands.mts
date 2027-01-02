@@ -12,8 +12,8 @@ import { withFilmPage, withServer } from "./page";
 
 /** As far as an end may be off, in rig units (a head is 54 wide). */
 const OFF = 0.4;
-/** The scenes that lay a head over a lid. */
-const SCENES = ["ep1-cold-open", "ep1-peeking"];
+/** The scenes that lay a head over a lid, or whose goggles have slipped. */
+const SCENES = ["ep1-cold-open", "ep1-peeking", "ep1-nine", "ep1-the-eye"];
 const parts = EPISODE_1.parts.filter((it) => SCENES.includes(it.scene.name));
 if (parts.length < SCENES.length)
   throw new Error(`The film has not all of these: ${SCENES.join(", ")}`);

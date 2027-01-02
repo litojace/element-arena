@@ -4,47 +4,21 @@
  * So only the glasses turn, and the band bends between them and the head's
  * edge, a sliver at a time.
  */
-import { BROW } from "../engine/figure";
+import { placeOf } from "../engine/arms";
 import { layDrawn } from "../engine/lay-parts";
-import { ease } from "../engine/time";
 import type { Placed } from "../engine/stage";
 import type { Studio } from "../engine/studio";
+import { bentAt, EDGE, GLASSES } from "./bent-band";
 
-/** From the brow's middle, in rig units: as far as the glasses go with the
- *  brass loops on them, and where the band's end begins, which is cut aslant
- *  along the head's edge. */
-const GLASSES = 18.6,
-  EDGE = 23.8;
+/** The middle of what sits on its brow, from its neck, in rig units: they slip
+ *  about that. */
+const BROW = { x: 0, y: -31 } as const;
 /** How wide a sliver of the band is, and how far it goes on under the next. */
 const SLIVER = 0.25,
   UNDER = 0.12;
-/** They slip about one glass, so far from the brow's middle: the other one
- *  hangs, and this one hardly rises off the head. */
-const HANGS_FROM = 9.8;
 /** Beyond all of it, up, down and to the side. */
 const FAR = 60;
 
-/** How much of the glasses' turn the band has, so far from the middle. */
-export const turnedAt = (x: number) => 1 - ease(Math.abs(x), GLASSES, EDGE);
-
-type Matrix = [number, number, number, number, number, number];
-/** What a slip by `askew` radians does to the sliver round `x`: a turn as
- *  far as the glasses go, nothing at the band's end. */
-export function bentAt(x: number, askew: number): Matrix {
-  const k = turnedAt(x),
-    step = 1e-3,
-    grows = (turnedAt(x + step) - turnedAt(x - step)) / (2 * step),
-    cos = Math.cos(askew) - 1,
-    sin = Math.sin(askew);
-  const about = askew > 0 ? -HANGS_FROM : HANGS_FROM,
-    arm = (x - about) * grows,
-    [across, up] = [cos * arm, sin * arm];
-  return [
-    ...([1 + k * cos + across, k * sin + up] as const),
-    ...([-k * sin, 1 + k * cos] as const),
-    ...([-across * x - k * cos * about, -up * x - k * sin * about] as const),
-  ];
-}
 /** The slivers, left to right: the glasses are one, and each of its ends. */
 function slivers() {
   const band = Array.from(
@@ -82,4 +56,18 @@ export function layGoggles(studio: Studio, p: Placed, askew: number) {
     layDrawn(studio, p, "head");
     c.restore();
   }
+}
+/** On the head as it is posed, where the rig itself would have them straight. */
+export function drawSlipped(studio: Studio, p: Placed, askew: number) {
+  const { c, figures } = studio;
+  if (!figures.shows(p.id, "flame")) return;
+  const neck = figures.joint(p.id, "head"),
+    at = placeOf(studio, p, neck);
+  studio.goggles.push({ p, askew });
+  c.save();
+  c.translate(at.x, at.y);
+  c.rotate(neck.turn + (p.turn ?? 0));
+  layGoggles(studio, p, askew);
+  c.restore();
+  figures.drawAgain();
 }
