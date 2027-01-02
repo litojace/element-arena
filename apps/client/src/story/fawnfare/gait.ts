@@ -132,9 +132,13 @@ export function gaitAt(stage: Stage, pace: number): Gait {
   const between = (of: (g: Gait) => number) =>
     fast ? mix(of(trot), of(bound), k) : mix(of(walk), of(trot), k);
   const beat = (leg: LegName) => between((g) => g.beat[leg]);
+  const stride = between((g) => g.stride);
+  // How far the ground takes a planted hoof. Mixing this, not its share of
+  // the round, keeps a leg in reach halfway from a trot to a bound.
+  const planted = between((g) => g.stride * g.duty);
   return {
-    stride: between((g) => g.stride),
-    duty: between((g) => g.duty),
+    stride,
+    duty: planted / stride,
     lift: {
       fore: between((g) => g.lift.fore),
       hind: between((g) => g.lift.hind),
@@ -204,7 +208,7 @@ export function bodyAt(gait: Gait, rounds: number) {
   const flies = off < 1 ? Math.cos((Math.PI / 2) * off) ** 2 : 0;
   const { bound } = gait;
   // Its flights are at other moments in the two: between them it stays low.
-  const settled = 1 - 4 * bound * (1 - bound);
+  const settled = Math.max(0, 1 - 5 * bound * (1 - bound));
   const spring = gait.spring * settled * mix(twice, flies, bound);
   return {
     /** Down as weight comes onto a foreleg, up off a trot's beat. */

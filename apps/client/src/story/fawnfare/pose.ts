@@ -42,7 +42,7 @@ export interface Pose {
 }
 
 export const deg = (d: number) => (d * Math.PI) / 180;
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 export const smooth = (v: number) => {
   const x = clamp01(v);
   return x * x * (3 - 2 * x);

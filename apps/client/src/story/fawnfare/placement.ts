@@ -10,7 +10,7 @@ import { joints, jointOf, jointsBetween, type Joints } from "./joints";
 import { isFar, isFore, LEG_NAMES, legJoints, legPart } from "./legs";
 import { boneLength, type Bone } from "./limb-art";
 import { boneFrame, hoofFrame, kneeFrame, stageArt } from "./pieces";
-import type { Pose } from "./pose";
+import { clamp01, smooth, type Pose } from "./pose";
 
 type Pt = [number, number];
 
@@ -236,13 +236,14 @@ export function placeFawn(
       : ["hindUpper", "hindCannon"];
     // Folded under, a foreleg is its knee alone from in front.
     if (view === "down" && isFore(name) && asked.toe >= UNDER) {
-      const knee = seen(view, { ...at.joint, h: 0 }, j.plan);
-      // Kneeling, its chest is up: the leg above the knee shows.
+      // Kneeling, its chest is up: its leg shows, down to the round knee.
       if (at.top.h >= KNEES_BEFORE) {
         bone(part, "foreUpper", top, joint);
         bone(part, "foreUpper", top, joint, false);
+      } else {
+        const knee = seen(view, { ...at.joint, h: 0 }, j.plan);
+        put(`${part}-knee`, [0, 0], knee, 0, 1, 1, kneeFrame(stage));
       }
-      put(`${part}-knee`, [0, 0], knee, 0, 1, 1, kneeFrame(stage));
       return;
     }
     const unfolded = side || asked.toe < UNDER;
@@ -348,7 +349,7 @@ export function placeFawn(
           own.neckRoot,
           neckFrom,
           neckRot,
-          1 + SWELLS * pose.throat.full,
+          (1 + SWELLS * pose.throat.full) * (side ? slimmed(neckRot) : 1),
           neckLong,
         );
         break;
@@ -374,6 +375,11 @@ export function placeFawn(
     },
   };
 }
+/** From the side, a neck bent down along the ground is slimmer, so the corner
+ *  of its wide foot stays under the line of the back. */
+const SLIMS = 0.24;
+const slimmed = (turned: number) =>
+  1 - SLIMS * smooth(clamp01((Math.abs(turned) - 0.5) / 0.8));
 /** Its neck turned this far forward, its head is down before its body. */
 const HEAD_DOWN = 50 * RAD;
 /** From behind, a ruff round a neck that is down before it is beyond the body. */
