@@ -10,6 +10,7 @@ import { _android } from "@playwright/test";
 import { readDump } from "./crash-stack.mjs";
 import {
   abort,
+  abortWhenStill,
   adbAnswers,
   emulatorRuns,
   itsLastWords,
@@ -25,6 +26,11 @@ const [apk, variant, rounds = "20"] = process.argv.slice(2);
 const APP = "com.litojace.elementarena";
 const VARIANTS = {
   plain: "",
+  // As it is, until two deaths have left their crash files.
+  stack: "",
+  // The cover goes and the scene comes at once, with no fade.
+  "no-fade":
+    "#server-startup,#server-startup *,.welcome-deck>*{transition:none!important;animation:none!important}",
   "no-crew": ".deck-crew{display:none!important}",
   "no-deck": ".welcome-deck{display:none!important}",
   // Two launches, the emulator aborted by the script in the first: does the
@@ -106,7 +112,7 @@ const sayPhoneLog = () => {
   for (const line of pages.slice(-4)) say(`LAST PAGE ${line.slice(0, 330)}`);
   const graphics = lines.filter(
     (line) =>
-      !/PROBE \{|audio/.test(line) &&
+      !/PROBE \{|audio|E2E_Used/.test(line) &&
       /egl|gles|gralloc|gfxstream|goldfish|ranchu|hwc|surfaceflinger|hwui|chromium|vulkan| F\/|lowmemory/i.test(
         line,
       ),
@@ -186,6 +192,7 @@ const unmeasured = [];
 let done = 0;
 for (let round = 1; round <= total; round++) {
   done = round;
+  const endWatch = variant === "stack" ? abortWhenStill(say) : () => {};
   try {
     await launch(round);
     continue;
@@ -201,9 +208,11 @@ for (let round = 1; round <= total; round++) {
     }
     deaths.push(round);
     say(`LAUNCH ${variant} ${round}: THE EMULATOR WENT (${went}; ${why})`);
+  } finally {
+    endWatch();
   }
   await sayWhy();
-  if (round === total) break;
+  if (round === total || (variant === "stack" && deaths.length === 2)) break;
   try {
     await restart();
     await makeReady();

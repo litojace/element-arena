@@ -1,7 +1,7 @@
 // Throwaway: the emulator as the probe needs it: is it there, its memory, its
 // crash files, and a fresh one after a death. Started the way the CI action
 // starts it, so every launch is measured on the same phone.
-import { execFileSync, spawn } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
 import { existsSync, openSync, readFileSync } from "node:fs";
 import { dumpsIn } from "./crash-stack.mjs";
 
@@ -47,7 +47,7 @@ export const memory = () => {
  *  an abort, so it leaves a crash file too. */
 export async function whatBecameOfIt() {
   for (let i = 0; i < 12; i++) {
-    if (!emulatorRuns()) return "went by itself";
+    if (!emulatorRuns()) return `went by itself${ended && ` (${ended})`}`;
     if (adbAnswers()) return "";
     await sleep(5000);
   }
@@ -80,14 +80,45 @@ export const itsLastWords = () =>
     ? readFileSync(LOG, "utf8").trimEnd().split("\n").slice(-12)
     : [];
 
+const answersIn = (ms) =>
+  new Promise((done) =>
+    execFile("adb", ["shell", "echo", "alive"], { timeout: ms }, (_, out) =>
+      done(out?.trim() === "alive"),
+    ),
+  );
+/** Watch for an emulator that stands still, and stop it at once with an abort.
+ *  It quits by itself some 15 to 40 s after its last sign of life and leaves
+ *  no crash file; an aborted one's file says where each thread stood.
+ *  Returns what ends the watch. */
+export function abortWhenStill(say) {
+  let over = false;
+  void (async () => {
+    for (let missed = 0; !over && missed < 3; await sleep(1000))
+      missed = (await answersIn(4000)) ? 0 : missed + 1;
+    if (over || !emulatorRuns()) return;
+    say("STANDS STILL: no answer three times; aborted for its crash file");
+    abort();
+  })();
+  return () => {
+    over = true;
+  };
+}
+
+/** How the last emulator this script started ended. */
+let ended = "";
 /** A fresh emulator after a death. */
 export async function restart() {
   for (const p of processes()) process.kill(p.pid, "SIGKILL");
   const log = openSync(LOG, "w");
-  spawn(`${SDK}/emulator/emulator`, OPTIONS.split(" "), {
+  const fresh = spawn(`${SDK}/emulator/emulator`, OPTIONS.split(" "), {
     detached: true,
     stdio: ["ignore", log, log],
-  }).unref();
+  });
+  ended = "";
+  fresh.on("exit", (code, signal) => {
+    ended = signal ? `signal ${signal}` : `exit code ${code}`;
+  });
+  fresh.unref();
   for (let i = 0; i < 60; i++) {
     await sleep(5000);
     if (run("adb", "shell", "getprop", "sys.boot_completed").trim() === "1") {
