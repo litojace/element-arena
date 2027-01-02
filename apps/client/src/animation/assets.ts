@@ -32,6 +32,7 @@ import {
   type SkinLook,
 } from "../creature-design";
 import { SKIN_ART, isMythicArt } from "../skins/skin-art";
+import { hasRaisedSleeve } from "../skins/tailored/raised-wing-sleeves";
 import { tailoredFor } from "../skins/tailored/preview";
 import { profilePivot } from "../creature-profile";
 import { measuredBox, widestBox } from "./rig-bounds";
@@ -775,7 +776,9 @@ export const raisedArmFits = (
   if (isHeldUp(svg)) return false;
   const asResting = redesignOf(id)?.raisedAsResting;
   if (asResting === "worn") return true;
-  return svg.includes(TAILORED) ? !asResting : !!armSeat(id, dir, arm);
+  return svg.includes(TAILORED)
+    ? !asResting || hasRaisedSleeve(svg)
+    : !!armSeat(id, dir, arm);
 };
 /** The arms that rise in a view: in profile only the near one. */
 export const risingArms = (id: CharacterId, dir: Facing) =>

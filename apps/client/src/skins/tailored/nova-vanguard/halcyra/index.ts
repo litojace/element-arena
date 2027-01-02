@@ -1,3 +1,4 @@
+import { raisedWingSleeves, UNDERSIDE } from "../../raised-wing-sleeves";
 import { dot, line, path, smooth } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { sewn } from "../../drape";
@@ -64,12 +65,15 @@ const peakedCap = (k: Kit, dir: RedesignView) =>
 export const HALCYRA: TailoredCostume = {
   // Its sighting lens would lie over the cap.
   takesOff: ["flame"],
-  dress: ({ dir }) => ({
-    ...captainsWings(dir),
-    body: {
-      ...(dir !== "up" && { under: (k: Kit) => windVane(k, dir) }),
-      over: (k) => captainsCoat(k, dir),
-    },
-    head: { over: (k) => peakedCap(k, dir) },
-  }),
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...raisedWingSleeves(view, captainsWings(dir), UNDERSIDE.long),
+      body: {
+        ...(dir !== "up" && { under: (k: Kit) => windVane(k, dir) }),
+        over: (k) => captainsCoat(k, dir),
+      },
+      head: { over: (k) => peakedCap(k, dir) },
+    };
+  },
 };

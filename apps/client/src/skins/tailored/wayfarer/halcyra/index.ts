@@ -1,3 +1,4 @@
+import { raisedWingSleeves } from "../../raised-wing-sleeves";
 import type { TailoredCostume } from "../../types";
 import { blanket, shoulderStraps, type Blanket } from "../kit/blanket";
 import { jacket, type Jacket } from "../kit/jacket";
@@ -21,7 +22,11 @@ const ROLL: Blanket = {
 export const HALCYRA: TailoredCostume = {
   dress: (view) => {
     const { dir } = view,
-      caps = wingCaps(view);
+      caps = raisedWingSleeves(
+        view,
+        wingCaps(view),
+        "M118.6 137L118 124Q125.4 121 129 111.6",
+      );
     return {
       ...caps,
       body: {
