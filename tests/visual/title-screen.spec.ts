@@ -106,6 +106,13 @@ for (const size of SIZES) {
         poster ? ".quick-menu-trigger" : ".title-quick",
       );
       const status = await box(page, "#title-status");
+      // Its ink outline closes a plain space: the words need a wider one
+      // ("Server online" read as one word).
+      const gap = await page.locator("#title-status").evaluate((e) => {
+        const style = getComputedStyle(e);
+        return parseFloat(style.wordSpacing) / parseFloat(style.fontSize);
+      });
+      expect(gap).toBeGreaterThanOrEqual(0.3);
       for (const b of [who, quick, status, brand, prompt]) {
         expect(inside(b, view)).toBe(true);
         expect(b.x).toBeGreaterThanOrEqual(inset.left);
@@ -140,29 +147,34 @@ for (const size of SIZES) {
       ).toBe(true);
       // Every corner control is a real touch target, and a tap on it hits
       // it, never the Start button underneath.
+      const tappable = async (selector: string, count: number) => {
+        const controls = page.locator(selector);
+        expect(await controls.count()).toBe(count);
+        for (const c of await controls.all()) {
+          const hit = poster
+            ? c
+            : c
+                .locator(".title-quick-icon")
+                .or(c.filter({ has: page.locator(".title-avatar") }));
+          const b = (await hit.first().boundingBox())!;
+          expect(b.height).toBeGreaterThanOrEqual(44);
+          expect(b.width).toBeGreaterThanOrEqual(44);
+          expect(
+            await c.evaluate((el) => {
+              const r = el.getBoundingClientRect();
+              const top = document.elementFromPoint(
+                r.x + r.width / 2,
+                r.y + Math.min(r.height / 2, 22),
+              );
+              return !!top && el.contains(top);
+            }),
+          ).toBe(true);
+        }
+      };
+      // The open menu lies over the language field: the corners first.
+      await tappable("#title-switch, #gate-language", 2);
       if (poster) await page.locator(".quick-menu-trigger").click();
-      const corners = page.locator("#title-switch, [data-gate-quick]");
-      expect(await corners.count()).toBe(6);
-      for (const c of await corners.all()) {
-        const hit = poster
-          ? c
-          : c
-              .locator(".title-quick-icon")
-              .or(c.filter({ has: page.locator(".title-avatar") }));
-        const b = (await hit.first().boundingBox())!;
-        expect(b.height).toBeGreaterThanOrEqual(44);
-        expect(b.width).toBeGreaterThanOrEqual(44);
-        expect(
-          await c.evaluate((el) => {
-            const r = el.getBoundingClientRect();
-            const top = document.elementFromPoint(
-              r.x + r.width / 2,
-              r.y + Math.min(r.height / 2, 22),
-            );
-            return !!top && el.contains(top);
-          }),
-        ).toBe(true);
-      }
+      await tappable("[data-gate-quick]", 4);
       // Each quick label reads on one line, at 10 px or more
       // (phone-fit.spec's floor).
       for (const q of await page.locator("[data-gate-quick]").all()) {
@@ -233,7 +245,7 @@ test("Switch account signs out to the log-in form, without a title screen after"
   );
   await expect(page.locator("[data-title-card]")).toHaveCount(0);
   // The quick buttons stay on the sign-in screen too.
-  await expect(page.locator("[data-gate-quick]")).toHaveCount(5);
+  await expect(page.locator("[data-gate-quick]")).toHaveCount(4);
   // The same buttons as on the title screen, at the same size: square ink
   // tiles in Poster (owner, 27 Nov 2026), round in the look underneath.
   const poster = await page.evaluate(
@@ -288,51 +300,6 @@ test("the quick buttons open Settings, Help and Repair", async ({
   });
   await Promise.all([page.waitForEvent("load"), page.click("#repair-go")]);
   expect(await page.evaluate(() => caches.keys())).toEqual([]);
-  expect(errors).toEqual([]);
-});
-
-test("MENU → Language changes the game's language before signing in", async ({
-  page,
-}, info) => {
-  await page.setViewportSize({ width: 667, height: 375 });
-  const errors = await openTitle(page);
-  await page.locator(".quick-menu-trigger").click();
-  await page.click('[data-gate-quick="language"]');
-  const dialog = page.locator("#dialog");
-  await expect(dialog.locator(".language-screen")).toBeVisible();
-  // From the MENU there is no Settings to go back to: the dialog's own
-  // close button is the way out.
-  await expect(dialog.locator("#language-back")).toHaveCount(0);
-  await expect(dialog.locator('[data-locale="en"]')).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await snap(page, info, "title-language-list-667x375");
-  // The language in use closes the list, on the title screen still.
-  await dialog.locator('[data-locale="en"]').click();
-  await expect(dialog).not.toBeVisible();
-  await expect(page.locator("[data-title-card]")).toBeVisible();
-  // Another loads the game again in it, kept for the next visits.
-  await page.locator(".quick-menu-trigger").click();
-  await page.click('[data-gate-quick="language"]');
-  await Promise.all([
-    page.waitForEvent("framenavigated"),
-    dialog.locator('[data-locale="es"]').click(),
-  ]);
-  await expect(page.locator("[data-title-card]")).toBeVisible({
-    timeout: 30_000,
-  });
-  expect(await page.evaluate(() => document.documentElement.lang)).toBe("es");
-  expect(await page.evaluate(() => localStorage.getItem("ea-locale"))).toBe(
-    "es",
-  );
-  await page.locator(".quick-menu-trigger").click();
-  await expect(page.locator('[data-gate-quick="language"]')).toHaveText(
-    "Idioma",
-  );
-  await expect(page.locator('[data-gate-quick="settings"]')).toHaveText(
-    "Ajustes",
-  );
   expect(errors).toEqual([]);
 });
 
