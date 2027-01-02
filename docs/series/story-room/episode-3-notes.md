@@ -350,3 +350,22 @@ The whole clip at 3 pictures a second; shots 1 and 3 and the turns in 5 picture 
 **Right:** 2b, the steps, the box that leans the other way on each floor, the lights that go on and off with it. 3, the leap, its shadow, the turn to the door; the air under the box for 4 pictures reads as its hop. 4, Voltkit backs away with its eyes on Pyranda; the crawl as approved. The goggles are one pair in all shots. The places the trembling check flagged: in 1 a smooth swing, in 4 the box and goggles stand still (measured, 0 to 1 px): no fault. The neon signs stand in the same order in 1, 3, 4 and 5.
 
 **Scene 2, shot 11:** the change is right. Pyranda stood in 10, so its knees give at the end of 10, in sight, and it starts 11 sitting folded over. The second sheet's "from the belly" no longer holds.
+
+## Scene 2, filmed (shots 6 to 12, `71e43b304`, 18.5 s), January 2, 2027 (UTC)
+
+The whole clip at 3 pictures a second; the door (6.27 to 7.43) and the rise in 11 picture by picture, the jump in 10 too; the rest every 3 to 5 pictures, enlarged. Silent. Times are the clip's.
+
+**Musts**
+
+1. **6.37 to 6.80: Pyranda sails through the air sitting.** Still in its seated drawing, face to us, it slides a body's width to the right, off the floor, while Voltkit passes behind it. Nobody does it, and it doesn't look where it goes. It gets up and steps aside, turned to the right, or scoots on its seat on the floor.
+2. **6.8 to 7.3: the door shuts through Voltkit's place, and by itself.** The open leaf reaches farther toward us than Voltkit's feet, Voltkit stands before the opening, and the leaf passes behind its back. The hip has to do it: Voltkit on the outer side of the leaf, right, hip against it, walking it shut to the left. That is also why Pyranda has to make room.
+3. **12.0 to 12.3: Mossloth is out of the elevator before it opens.** The glass doors are still shut, and it stands before them, feet and claws over the sill. Behind the glass and the sill until they have slid open; then the step the sheet asks for, over the sill, in sight.
+4. **15.2 to 15.5: Pyranda's flame licks Voltkit's nose** (pictures 456 to 462), and Voltkit doesn't mind. A finger of air between them, or the flame straight up.
+
+**Could**
+
+- 8 to 9: Pyranda leads to the right, and after the cut Voltkit is there and Pyranda behind, at the left. If Voltkit starts past Pyranda in the last pictures of 8, nobody wonders.
+
+**Right:** 6, 7, 9, 12. 11 from the seat up, the rise in six pictures and the doubled flame. 10: the staging stays as approved; the two stand mirrored to 9, as they must from behind. **Question 14:** tails over the back from behind and behind the body from the front, Voltkit's wings, the box on its head and Mossloth's moss: right in scenes 1 and 2; only the elevator's sill (3) is wrong.
+
+**Scene 1:** shot 4's arms are smooth now. The three musts above still stand.
