@@ -243,3 +243,7 @@ Mừng).
 - `7-real-667-vi.webp`: the built Ranks screen at 667×375 in Vietnamese (the harness player).
 - `8-rank-badges.webp`: drafts of the seven PvP rank badges, two directions
   (`scripts/ranking-drafts/rank-badges.ts`), waiting for a choice.
+- `9-prism-legend.webp`: Prism and Legend of direction A drawn again: a glass
+  prism that splits light (the cut gem was too near the Epic titles' icon) and
+  a golden phoenix (a crown before a name means the party's leader). They
+  replace the two in sheet 8.
