@@ -1,7 +1,7 @@
 // A floating champion's picture in a comic is stood by the lowest point of its
 // bob: measured halfway, it sank through its line and hid its own shadow.
 import { describe, expect, it } from "vitest";
-import { lowestBob } from "../../apps/client/src/animation/rig";
+import { lowestBob } from "../../apps/client/src/animation/hover";
 
 /** Each one's ms a radian, as the rig bobs it. */
 const PACES = { duskveil: 260, lumoth: 310, glacelle: 520 } as const;

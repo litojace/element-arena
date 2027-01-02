@@ -74,7 +74,9 @@ for (const size of [
         // Held for as long as the game itself may hold it: on a slow machine
         // the load was at 95% when the suite's 20 s ran out (30 Dec 2026).
         await expect(page.locator("#raid-instructions"))
-          .toBeEnabled({ timeout: ARENA_WAIT_TOTAL_MAX_MS })
+          .toHaveAttribute("data-ready-state", "ready", {
+            timeout: ARENA_WAIT_TOTAL_MAX_MS,
+          })
           .catch(async (error: Error) => {
             // What still held Start (the ground on show, the load bar's
             // percent), for a failure seen only on CI's renderer.

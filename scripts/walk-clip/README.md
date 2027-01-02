@@ -10,12 +10,12 @@ The page's clock is stopped and stepped a frame at a time, so a film is even
 however slow the machine is, and two builds play the same scene. To compare
 two builds, run each from its own checkout with its own `VISUAL_PORT`.
 
-| Name    | What it films                                                                                                                                                                                       |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lab`   | The battle rig alone, large, at set speeds: `SPEEDS`, `WAYS` (right, left, down, up, slant, back, strafe), `STOPS=1` to stand (`STANDS` seconds), walk and stop, `KO=1` to stand and be knocked out |
-| `comic` | A story comic: `COMICS=ch1.opening`, `YOU=voltkit`                                                                                                                                                  |
-| `plaza` | `HEROES` walking in a row about the Plaza: there and back, down and up, a stop                                                                                                                      |
-| `fight` | A duel, `HEROES=<you>,<foe>`: `WHO=run` (you run to and fro), `person` (and attack), `flee`, `circle`; `COURT`, `GRAPHICS`                                                                          |
+| Name    | What it films                                                                                                                                                                                                                                               |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lab`   | The battle rig alone, large, at set speeds: `SPEEDS`, `WAYS` (right, left, down, up, slant, back, strafe), `STOPS=1` to stand (`STANDS` seconds), walk and stop, `KO=1` to stand and be knocked out, `SITS=1` to stand and sit down, `UP=1` to get up again |
+| `comic` | A story comic: `COMICS=ch1.opening`, `YOU=voltkit`                                                                                                                                                                                                          |
+| `plaza` | `HEROES` walking in a row about the Plaza: there and back, down and up, a stop                                                                                                                                                                              |
+| `fight` | A duel, `HEROES=<you>,<foe>`: `WHO=run` (you run to and fro), `person` (and attack), `flee`, `circle`; `COURT`, `GRAPHICS`                                                                                                                                  |
 
 Every one takes `SKINS` (a skin's name without its champion, in the order of
 `HEROES`; not `comic`), `SECONDS` and `FROM` (not `lab`), `FPS`, `SCALE`, `OUT` and

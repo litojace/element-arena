@@ -1,3 +1,4 @@
+import { GESTURE_CUES } from "../../apps/client/src/story/comic/cues/gestures";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -696,7 +697,9 @@ describe("the comic's sounds", () => {
     const oars = panel.cues!.filter((c) => c.ofMotion).map((c) => c.cue);
     expect(oars).toHaveLength(1);
     expect(names(true)).toContain(oars[0]);
-    expect(names(false)).toEqual(names(true).filter((c) => c !== oars[0]));
+    expect(names(false)).toEqual(
+      names(true).filter((c) => c !== oars[0] && !(c in GESTURE_CUES)),
+    );
   });
   it("a cue can be tuned and stopped: a Keeper's FA, a hum cut off", async () => {
     const { panelCues } =

@@ -36,11 +36,15 @@ const legsFor = (way: string, speed: number): Leg[] => {
   const [x, y, angle] = TO[way];
   const go = { vx: x * speed, vy: y * speed, angle },
     still = { vx: 0, vy: 0, angle: angle ?? Math.atan2(y, x) };
-  if (env.KO)
+  if (env.KO || env.SITS) {
+    const down = env.SITS ? { sits: true } : { out: true },
+      after = env.UP ? STANDS : 0;
     return [
       { ...still, seconds: STANDS },
-      { ...still, seconds: SECONDS - STANDS, out: true },
+      { ...still, seconds: SECONDS - STANDS - after, ...down },
+      { ...still, seconds: after },
     ];
+  }
   return env.STOPS
     ? [
         { ...still, seconds: STANDS },
