@@ -134,3 +134,6 @@ sheet("10-lobby-titles", "Title trong Sảnh: dưới tên, huy hiệu ở hai �
     ("Các huy hiệu đã vẽ: năm bậc và Sáng lập, rồi 21 title có thiết kế riêng", ["badges"], (20, 20, 2400, 245)),
     ("", ["badges"], (20, 435, 2400, 855)),
 ])
+sheet("11-frames", "Mười một khung mới: mốc huy chương và quà hoàn thành từng khu", [
+    ("Cỡ lớn và cỡ thật. Đã vẽ xong nhưng chưa ở trong game", ["frames"]),
+])

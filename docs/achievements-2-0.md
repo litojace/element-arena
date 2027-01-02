@@ -1,25 +1,25 @@
 # Achievements 2.0: one tab, one catalogue (proposal)
 
-Phase 1: a proposal with drafts. Nothing here is in the game yet: no
-migration, no grant, no screen. The catalogue is real code already
+A proposal with drafts. Nothing here is in the game yet: no screen, and the
+server's half (claims, counting, the migration) waits on its own branch
+([achievements-server.md](achievements-server.md)). The catalogue is real code
 (`packages/shared/src/achievements/`), so the numbers below come from it and
 `tests/unit/achievements-catalogue.test.ts` holds them. The pictures come from
 `scripts/achievement-drafts/` (its README says how to take them again).
 
 ## In short
 
-- **46 cards, 100 medals, 8 sections.** A ladder (1, 10, 50, 100 wins) is one
-  card with steps; each step done is one medal. 100 is a number a player can
-  hold in mind, and no section asks for more than 20.
-- By difficulty: 11 Common, 29 Rare, 32 Epic, 26 Legendary, 2 Mythical.
+- **126 cards, 225 medals, 9 sections.** A ladder (1, 10, 50, 100 wins) is one
+  card with steps; each step done is one medal. Ten secrets come on top.
+- By difficulty: 73 Common, 78 Rare, 46 Epic, 26 Legendary, 2 Mythical.
 - **Nothing is paid twice and nothing is taken away.** Where a raid, the Spire,
   the rank road or the pond already gives a title or coins for a deed, the tab
-  shows that same grant. 20 medals whose deed already pays coins (6,080 in
-  all) pay no new ones.
-- **28,650 new coins over an account's whole life**: 24,650 for medals and
-  4,000 for the five milestones.
-- **Five milestones** (10, 25, 45, 70 and 90 medals), each a new title, coins
-  and, from the second on, something new to wear.
+  shows that same grant, and the medal pays no new coins.
+- **32,970 new coins over an account's whole life**, under the 35,000 agreed:
+  28,970 for medals and 4,000 for milestones. The first 100 medals hold most of
+  it; the 125 newer ones pay 20, 40 or 80 and mostly give a title or a thing.
+- **Eight milestones** (10 to 205 medals) and **nine finished sections**, each
+  with a new title and nearly all with something new to wear.
 
 ## The catalogue
 
@@ -28,7 +28,7 @@ when the player claims the medal.
 
 <!-- table -->
 
-### First steps (9 cards, 15 medals)
+### First steps (9 cards, 15 medals, 1,060 coins)
 
 | Card                     | Goal                                        | Difficulty | Today               | New title             | New coins |
 | ------------------------ | ------------------------------------------- | ---------- | ------------------- | --------------------- | --------: |
@@ -48,7 +48,7 @@ when the player claims the medal.
 | Season ticket            | Finish 1 ranked season at Spark or higher   | Common     | nothing             |                       |        20 |
 |                          | Finish 4 ranked seasons at Spark or higher  | Epic       | nothing             | Four Seasons          |        80 |
 
-### Battle (20 cards, 34 medals)
+### Battle (20 cards, 34 medals, 3,740 coins)
 
 | Card                | Goal                                      | Difficulty | Today                                                       | New title           |    New coins |
 | ------------------- | ----------------------------------------- | ---------- | ----------------------------------------------------------- | ------------------- | -----------: |
@@ -87,7 +87,7 @@ when the player claims the medal.
 | Who's next?         | Knock out 6 in one match                  | Rare       | nothing                                                     |                     |           40 |
 | Plot twist          | Come back from two rounds down 3 times    | Epic       | nothing                                                     |                     |           80 |
 
-### Courts (15 cards, 19 medals)
+### Courts (15 cards, 19 medals, 600 coins)
 
 | Card                       | Goal                                  | Difficulty | Today   | New title         | New coins |
 | -------------------------- | ------------------------------------- | ---------- | ------- | ----------------- | --------: |
@@ -111,7 +111,7 @@ when the player claims the medal.
 | Bots have feelings too     | Beat 10 Hard bots                     | Rare       | nothing |                   |        40 |
 |                            | Beat 50 Hard bots                     | Epic       | nothing |                   |        80 |
 
-### Champions (23 cards, 47 medals)
+### Champions (23 cards, 47 medals, 3,850 coins)
 
 | Card                   | Goal                                                     | Difficulty | Today                  | New title             |    New coins |
 | ---------------------- | -------------------------------------------------------- | ---------- | ---------------------- | --------------------- | -----------: |
@@ -163,7 +163,7 @@ when the player claims the medal.
 | Casting call           | Beat bosses with 3 different champions                   | Rare       | nothing                |                       |           40 |
 |                        | Beat bosses with 9 different champions                   | Epic       | nothing                |                       |           80 |
 
-### Raids (17 cards, 29 medals)
+### Raids (17 cards, 29 medals, 8,750 coins)
 
 | Card                   | Goal                                        | Difficulty | Today                                                            | New title  | New coins |
 | ---------------------- | ------------------------------------------- | ---------- | ---------------------------------------------------------------- | ---------- | --------: |
@@ -197,7 +197,7 @@ when the player claims the medal.
 | Need a paw?            | Help friends up 1 time in raids             | Common     | nothing                                                          |            |        20 |
 |                        | Help friends up 10 times in raids           | Rare       | nothing                                                          | Up You Get |        40 |
 
-### The Spire (7 cards, 18 medals)
+### The Spire (7 cards, 18 medals, 890 coins)
 
 | Card                | Goal                                    | Difficulty | Today                                       | New title            |    New coins |
 | ------------------- | --------------------------------------- | ---------- | ------------------------------------------- | -------------------- | -----------: |
@@ -220,7 +220,7 @@ when the player claims the medal.
 |                     | Finish 4 weekly challenges on Hard      | Epic       | nothing                                     | Glutton for Floors   |           80 |
 | Taking turns        | Clear floors with 5 different champions | Rare       | nothing                                     |                      |           40 |
 
-### Story (9 cards, 18 medals)
+### Story (9 cards, 18 medals, 2,390 coins)
 
 | Card                 | Goal                                        | Difficulty | Today                                                      | New title          |    New coins |
 | -------------------- | ------------------------------------------- | ---------- | ---------------------------------------------------------- | ------------------ | -----------: |
@@ -243,7 +243,7 @@ when the player claims the medal.
 |                      | Fill 18 champions' friendship hearts        | Epic       | nothing                                                    | Everybody's Bestie |           80 |
 | Guest star           | Clear story stages as 6 different champions | Rare       | nothing                                                    |                    |           40 |
 
-### Plaza (17 cards, 28 medals)
+### Plaza (17 cards, 28 medals, 4,340 coins)
 
 | Card                  | Goal                                    | Difficulty | Today                    | New title           | New coins |
 | --------------------- | --------------------------------------- | ---------- | ------------------------ | ------------------- | --------: |
@@ -276,7 +276,7 @@ when the player claims the medal.
 | Sunny side up         | Catch every fish that only bites by day | Rare       | nothing                  | Early Bird          |        40 |
 | Smooth as butter      | Land 25 perfect catches                 | Epic       | nothing                  |                     |        80 |
 
-### Friends (9 cards, 17 medals)
+### Friends (9 cards, 17 medals, 3,350 coins)
 
 | Card                 | Goal                                | Difficulty | Today                        | New title         |    New coins |
 | -------------------- | ----------------------------------- | ---------- | ---------------------------- | ----------------- | -----------: |
@@ -324,6 +324,72 @@ when the player claims the medal.
 | Story       | Legendary | Knows It by Heart  | Storybook frame          |
 | Plaza       | Legendary | Mayor of the Plaza | Plaza Mayor frame        |
 | Friends     | Legendary | Heart of the Party | Heart of the Party frame |
+
+### Each new title, its tier and what it asks
+
+| Title                 | Tier      | Given for                                                                                                 |
+| --------------------- | --------- | --------------------------------------------------------------------------------------------------------- |
+| Part of the Furniture | Rare      | Play on 50 days                                                                                           |
+| Title Deed            | Common    | Hold 5 titles                                                                                             |
+| Four Seasons          | Epic      | Finish four ranked seasons                                                                                |
+| Walk It Off           | Rare      | Win back 5,000 health in fights                                                                           |
+| By a Whisker          | Epic      | Win 10 matches with under 10% health left                                                                 |
+| Saving It for Later   | Rare      | Win 3 matches without your ultimate                                                                       |
+| Can't Sit Still       | Common    | Dash 300 times in fights                                                                                  |
+| Court Hopper          | Rare      | Win on all 8 courts                                                                                       |
+| Last One Standing     | Rare      | Win 10 free-for-alls                                                                                      |
+| Random Is My Main     | Rare      | Win 5 Roulette matches                                                                                    |
+| Golden Hour Glow      | Rare      | Win 10 matches in Golden Hour                                                                             |
+| Walking Outlet        | Rare      | Land Voltkit's Charged combo 25 times                                                                     |
+| Extra Crispy          | Rare      | Land Cindrake's Scorched combo 25 times                                                                   |
+| Splash Zone           | Rare      | Land Tidefin's Soaked combo 25 times                                                                      |
+| Glass Act             | Rare      | Land Auralynx's Primed combo 25 times                                                                     |
+| Mood Lighting         | Rare      | Land Lumoth's Kindled combo 25 times                                                                      |
+| Quiet, Please         | Rare      | Land Mystowl's Dazed combo 25 times                                                                       |
+| Shell Shocker         | Rare      | Land Terradon's Shaken combo 25 times                                                                     |
+| Spooky on Purpose     | Rare      | Land Duskveil's Lit combo 25 times                                                                        |
+| Clingy by Nature      | Rare      | Land Coilemur's Magnetised combo 25 times                                                                 |
+| Chestnut Chef         | Rare      | Land Pyranda's Toasted combo 25 times                                                                     |
+| Ice to Meet You       | Rare      | Land Glacelle's Chilled combo 25 times                                                                    |
+| Straight to the Point | Rare      | Land Halcyra's Pinned combo 25 times                                                                      |
+| Freshly Squeezed      | Rare      | Land Sunbara's Zested combo 25 times                                                                      |
+| Mochi Menace          | Rare      | Land Astrabun's Moonlit combo 50 times                                                                    |
+| Right Back at You     | Rare      | Land Wombolder's Pelted combo 25 times                                                                    |
+| Sign Here             | Rare      | Land Shadopus's Inked combo 25 times                                                                      |
+| Tongue-Tied           | Rare      | Land Pangrove's Latched combo 250 times                                                                   |
+| Fashionably Late      | Rare      | Land Mossloth's Timelocked combo 75 times                                                                 |
+| Up You Get            | Rare      | Help friends up 10 times in raids                                                                         |
+| Blessed and Stressed  | Rare      | Pick all 15 Spire blessings                                                                               |
+| Glutton for Floors    | Epic      | Finish 4 weekly Spire challenges on Hard                                                                  |
+| Scenic Route          | Rare      | Clear every side stage of the story                                                                       |
+| One More Time         | Epic      | Win 20 Encores                                                                                            |
+| Everybody's Bestie    | Epic      | Fill every champion's friendship hearts                                                                   |
+| Say Cheese            | Common    | Take a photo at the Plaza's photo spot                                                                    |
+| Goal Machine          | Rare      | Score at Orb Ball on 15 days                                                                              |
+| Zoomies               | Common    | Run three fast laps in a row on 3 days                                                                    |
+| Shiny Thing Spotter   | Common    | Pick up 50 Plaza orbs                                                                                     |
+| Box Buddy             | Rare      | Throw 60 gift boxes                                                                                       |
+| Early Bird            | Rare      | Catch every daytime fish                                                                                  |
+| Thank-You Machine     | Common    | Honor other players 5 times                                                                               |
+| Salt                  | Epic      | Win 25 times with the same teammate                                                                       |
+| Pepper                | Epic      | Win 25 times with the same teammate                                                                       |
+| Ready for Anything    | Epic      | Finish the First steps section                                                                            |
+| Undisputed            | Legendary | Finish the Battle section                                                                                 |
+| Home Everywhere       | Epic      | Finish the Courts section                                                                                 |
+| The Whole Crew        | Legendary | Finish the Champions section                                                                              |
+| The Bosses' Boss      | Legendary | Finish the Raids section                                                                                  |
+| Above the Clouds      | Legendary | Finish the Spire section                                                                                  |
+| Knows It by Heart     | Legendary | Finish the Story section                                                                                  |
+| Mayor of the Plaza    | Legendary | Finish the Plaza section                                                                                  |
+| Heart of the Party    | Legendary | Finish the Friends section                                                                                |
+| Shelf Starter         | Common    | Earn 10 achievement medals                                                                                |
+| Medal Magnet          | Rare      | Earn 30 achievement medals                                                                                |
+| Running Out of Shelf  | Rare      | Earn 55 achievement medals                                                                                |
+| Overachiever          | Epic      | Earn 85 achievement medals                                                                                |
+| Certified Show-Off    | Epic      | Earn 115 achievement medals                                                                               |
+| Main Character        | Legendary | Earn 150 achievement medals                                                                               |
+| Museum Piece          | Legendary | Earn 180 achievement medals                                                                               |
+| Nothing Left to Prove | Mythical  | Earn 205 achievement medals, clear the Spire's floor 70 and beat all seven bosses solo without going down |
 
 ### The new titles in six languages
 
@@ -393,9 +459,15 @@ when the player claims the medal.
 
 <!-- /table -->
 
-The last milestone is Mythical because time alone can't reach it: besides 90
-medals it needs the Spire's summit (floor 70) and all seven bosses beaten solo
-without going down, the two hardest things in the game.
+A title's tier is its step's tier, never set by hand: Common for a first try,
+Rare for a habit or a knack, Epic for weeks of it or real skill, Legendary for
+a whole ladder, section or most of the catalogue. No single medal gives a
+Mythical title.
+
+The one new Mythical title is the last milestone's, because time alone can't
+reach it: besides 205 medals it needs the Spire's summit (floor 70) and all
+seven bosses beaten solo without going down, the two hardest things in the
+game. Secrets and limited medals don't count against it.
 
 ### Left out on purpose
 
@@ -414,23 +486,20 @@ champion's page, as today.
 
 |                                    |                Coins |
 | ---------------------------------- | -------------------: |
-| The whole catalogue, once          |               28,650 |
-| A Legendary skin                   |                6,000 |
-| So the whole catalogue is          |  4.8 Legendary skins |
-| Coin packs                         |      2,200 to 80,000 |
+| The whole catalogue, once          |               32,970 |
+| A Legendary skin on 2.0's prices   |                6,000 |
+| So the whole catalogue is          |  5.5 Legendary skins |
 | A win against people / a day's cap | 20 / 15 paid matches |
 
-- New coins by difficulty: Common 50, Rare 150, Epic 300, Legendary 600,
-  Mythical 1,500 (only used if a Mythical medal ever pays no coins of its own;
-  today both already do). A Common medal is worth two or three wins, so it is
-  felt; a Legendary one is a tenth of a Legendary skin.
-- The whole catalogue is about one 28,000-coin pack, spread over months of
-  play. It does not replace a pack for anybody who wants a skin this week.
+- New coins by difficulty: the first 100 medals pay Common 50, Rare 150, Epic
+  300, Legendary 600; the newer ones Common 20, Rare 40, Epic 80. A Mythical
+  medal pays none: both already have their own reward.
 
 ### What today's players would collect on the first day
 
-Measured on the real database on 1 Jan (PT), read only, totals only. 34
-accounts have something to claim.
+Measured on the real database on 1 Jan (PT), read only, totals only, **with the
+first 100 medals only**. The 125 newer ones add little each but are not in
+these figures. 34 accounts had something to claim.
 
 |                         | Medals |  Coins |
 | ----------------------- | -----: | -----: |
@@ -438,13 +507,11 @@ accounts have something to claim.
 | The most any player has |     42 |  9,100 |
 | Everybody together      |        | 38,950 |
 
-Eight players pass the first milestone, one the second, none the third. One
-would collect 6,000 coins or more, seven 2,000 or more. The estimate leans
+One player would collect 6,000 coins or more, seven 2,000 or more. The estimate leans
 high: it counts mastery from every match, and the story and weekly Spire
 rows, which reach players with 2.0, were empty.
 
-That first day is a welcome-back gift for what people really did, not a leak:
-38,950 coins for everybody is about six and a half Legendary skins.
+That first day is a welcome-back gift for what people really did.
 
 ### Two accounts farming each other
 
@@ -502,9 +569,10 @@ Pictures: [A](achievements-2-0/1-tab-a.webp),
 [A at every size, and the Profile](achievements-2-0/3-tab-sizes.webp),
 [the medals](achievements-2-0/7-medals.webp).
 
-Journey gets a fourth tab, ACHIEVEMENTS. Two layouts, same content:
+Journey gets a fourth tab, ACHIEVEMENTS. The owner chose **A**. Two
+layouts were drawn, same content:
 
-- **A: sections on the left, a list on the right (recommended).** Eight
+- **A: sections on the left, a list on the right (chosen).** Nine
   sections plus All and the Gift shelf, each with its count; a row shows the
   medal, the goal, the progress, the reward and, when ready, CLAIM. What waits
   to be claimed always comes first, and CLAIM ALL sits in the foot.
@@ -531,27 +599,31 @@ The suite's own checks run on direction A at 667×375 in Vietnamese, Spanish and
 English (`checks.spec.ts`): no two words touch and every word keeps AA
 contrast.
 
-### Not in the Lobby, nor on the results
+### Not on the results
 
-Over four heads in the Lobby the titles run into each other, into ears and
-antennae, and nobody can tell whose is whose
-([the sheet](achievements-2-0/9-party.webp), which also shows two ways round it
-that were not taken). The owner decided (2 Jan): a title is there to show off,
-so it is **never cut down**, neither its ornaments nor its letters. The Lobby
-and the results show none at all, for one person or for four. Titles shine in
-the Profile, the Plaza, the cards before a fight and over the fighter in it.
+The results show no title (owner, 2 Jan). The Lobby does, under the name:
+"Titles in the Lobby", below.
 
-## The four things to wear
+## The things to wear
 
-Sketches, not final drawings, and nothing moves yet:
+Sixteen, all new. **Eleven frames** are drawn
+([the sheet](achievements-2-0/11-frames.webp)): still pictures, cheap to show.
+Still to draw: a sticker pack (Medal Moods, four faces), a look for the pet
+Quillpup (Parade Day), and the entrance, aura and victory below. Those three
+cost the most: each is a scene that moves, tried on all 18 champions. A claim
+made before its thing is drawn is owed, and given when the art ships.
+
+### The four bigger ones, first sketches
+
+These are being redone; nothing moves yet:
 [the sheet](achievements-2-0/8-gifts.webp).
 
 | Medals | Thing                     | What it is                                                                                                     | Nearest piece today, and the difference                                             |
 | -----: | ------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-|     25 | Trophy Shelf, a frame     | a round wooden rim on a plank shelf, with a medal, a cup and a star standing on it                             | the Weekend Cup frame carries one gold cup; this is a shelf with three things on it |
-|     45 | Winners' Podium, entrance | three stone blocks rise and lift you on the middle one; two poppers throw streamers                            | Rockslide Flex lifts you on rough slabs; these are cut steps, and an entrance       |
-|     70 | Champion's Belt, aura     | a prize fighter's red leather belt standing round your feet, a great gold plate in front                       | no aura is a belt; Gear is a flat clock                                             |
-|     90 | Hall of Fame, victory     | a gold statue of the champion you won with, on a plinth under a lamp, between marble columns hung with banners | Trophy is one cup; no scene today shows the winner's own likeness                   |
+|     30 | Trophy Shelf, a frame     | a round wooden rim on a plank shelf, with a medal, a cup and a star standing on it                             | the Weekend Cup frame carries one gold cup; this is a shelf with three things on it |
+|     85 | Winners' Podium, entrance | three stone blocks rise and lift you on the middle one; two poppers throw streamers                            | Rockslide Flex lifts you on rough slabs; these are cut steps, and an entrance       |
+|    150 | Champion's Belt, aura     | a prize fighter's red leather belt standing round your feet, a great gold plate in front                       | no aura is a belt; Gear is a flat clock                                             |
+|    205 | Hall of Fame, victory     | a gold statue of the champion you won with, on a plinth under a lamp, between marble columns hung with banners | Trophy is one cup; no scene today shows the winner's own likeness                   |
 
 For phase 2, by docs/signature-effects.md and docs/shop-auras.md: measure their
 room, the Mythical's share of the picture against every Legendary's, and the
@@ -567,7 +639,7 @@ Pictures: [today and both directions](achievements-2-0/4-titles.webp),
 Two directions, drawn for all five tiers. The Founder title keeps its hearts
 in both.
 
-- **1: cast letters (recommended).** No plate; the letters themselves are the
+- **1: cast letters (chosen).** No plate; the letters themselves are the
   material. Common stays plain. Rare is blue steel, Epic violet enamel with a
   cut gem at each end, Legendary cast gold between laurel branches, Mythical
   crystal with wings and a crown.
@@ -589,7 +661,7 @@ Where titles show:
 | Place                | Today | Proposed                                               |
 | -------------------- | ----- | ------------------------------------------------------ |
 | Profile              | yes   | yes, with its ornaments                                |
-| Lobby                | no    | no: four are too many (owner, 2 Jan)                   |
+| Lobby                | no    | under the name, its icon at both ends (owner, 2 Jan)   |
 | Cards before a fight | no    | above the player's name                                |
 | Nameplate in a fight | yes   | yes, at the same 11 px                                 |
 | Results              | no    | no (owner, 2 Jan)                                      |
