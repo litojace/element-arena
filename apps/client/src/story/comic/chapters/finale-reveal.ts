@@ -5,10 +5,11 @@
  * the season hunted is a newborn, holding its breath.
  */
 import type { CharacterId } from "@arena/shared";
+import type { AnyMood } from "../../../creature-design";
 import type { Comic, ComicActor } from "../comic-types";
 import { MOSS, type OldOne } from "./finale-old-ones";
 import { OUT_IN_THE_OPEN } from "../cues/notes";
-import { HALL_ROW } from "./hall-rows";
+import { HALL_ROW, watchesNearer, bentTo } from "./hall-rows";
 
 /** An old Echo that has fought its first tussle: down on its moss again. */
 const sitsDown = (who: OldOne, x: number, at: number): ComicActor => ({
@@ -27,6 +28,9 @@ type Standing = readonly [
   bottom: number,
   height: number,
 ];
+/** The near row of a page whose camera ends this close (1.1): a little higher,
+ *  so 3% of floor is left under Duskveil's feet on a desktop too. */
+const CLOSE_ROW = HALL_ROW.near + 1;
 /** They are there at once: a shout, a jolt, the light behind them. */
 const BURST_IN = { at: 160, ms: 160 };
 /**
@@ -85,53 +89,74 @@ const crest = (): ComicActor[] =>
 const SETTLES = { at: 2000, ms: 800 };
 /**
  * All of them but Terradon and Mossloth, who come down in their own time
- * (c8.seed). They look at the middle: in a row whoever is farther out is
- * drawn later, over the back of the next one's head, so that every face is
- * seen. Those who have something to say are nearest.
+ * (c8.seed), each with its face once it has understood who hides there. From
+ * the middle out: in a row whoever is farther out is drawn later, so that an
+ * eye of everybody is seen. Those who have something to say are nearest.
  */
-const THE_HUNT: readonly Standing[] = [
-  ["astrabun", 43.8, HALL_ROW.far, 27],
-  ["tidefin", 41.7, HALL_ROW.far, 27],
-  ["lumoth", 32.2, HALL_ROW.far, 27],
-  ["auralynx", 30.4, HALL_ROW.far, 27],
-  ["glacelle", 28.5, HALL_ROW.far, 27],
-  ["wombolder", 25.7, HALL_ROW.far, 27],
-  ["mystowl", 56.3, HALL_ROW.far, 27],
-  ["halcyra", 58, HALL_ROW.far, 27],
-  ["pangrove", 68.2, HALL_ROW.far, 27],
-  ["voltkit", 75, HALL_ROW.far, 27],
-  ["sunbara", 77.4, HALL_ROW.far, 27],
-  ["duskveil", 39.2, HALL_ROW.back, 33],
-  ["coilemur", 59.9, HALL_ROW.back, 33],
-  ["shadopus", 70.8, HALL_ROW.back, 33],
-  ["pyranda", 36.4, HALL_ROW.mid, 39],
-  ["you", 50, HALL_ROW.back, 36],
-  ["cindrake", 63.9, HALL_ROW.mid, 39],
+const THE_HUNT: readonly (readonly [...Standing, feels: AnyMood])[] = [
+  ["astrabun", 43.7, HALL_ROW.far, 27, "gentle"],
+  ["tidefin", 41.5, HALL_ROW.far, 27, "gentle"],
+  ["lumoth", 31.1, HALL_ROW.far, 27, "worried"],
+  ["auralynx", 29.2, HALL_ROW.far, 27, "gentle"],
+  ["glacelle", 27.3, HALL_ROW.far, 27, "gentle"],
+  ["wombolder", 25.3, HALL_ROW.far, 27, "worried"],
+  ["mystowl", 55.8, HALL_ROW.far, 27, "gentle"],
+  ["halcyra", 57.4, HALL_ROW.far, 27, "gentle"],
+  ["pangrove", 68.8, HALL_ROW.far, 27, "gentle"],
+  ["voltkit", 74.7, HALL_ROW.far, 27, "gentle"],
+  ["sunbara", 77.9, HALL_ROW.far, 27, "gentle"],
+  ["duskveil", 39.6, HALL_ROW.back, 33, "sad"],
+  ["coilemur", 59.9, HALL_ROW.back, 33, "worried"],
+  ["shadopus", 71.3, HALL_ROW.back, 33, "gentle"],
+  ["pyranda", 35.7, HALL_ROW.mid, 39, "gentle"],
+  ["you", 50, HALL_ROW.back, 36, "gentle"],
+  ["cindrake", 64.7, HALL_ROW.mid, 39, "ashamed"],
 ];
-const lit = (x: number): ComicActor["facing"] =>
-  x < 47 ? "right" : x > 53 ? "left" : "down";
-const inTheHall = ([who, x, bottom, height]: Standing) =>
+const FAWN_AT = 50;
+/** All of them have their eyes on Fawnfare, low before them and nearer to us
+ *  than anyone; their heads go to its side too. */
+const inTheHall = ([who, x, bottom, height]: (typeof THE_HUNT)[number]) =>
   ({
     who,
     pose: "idle",
-    facing: lit(x),
+    ...watchesNearer(x, FAWN_AT),
     layer: "mid",
+    // (Its tail away from Duskveil, behind it.)
+    mirrored: who === "pyranda",
     spot: { x, bottom, height },
   }) as const;
+/**
+ * Startled at first; then each understands, and its head bends to the little
+ * one: one after another, the nearest first, `each` ms apart. Cindrake,
+ * whose idea it all was, only as it says so.
+ */
+const SOFTENS = { from: 2900, each: 60, ms: 180, cindrake: 4200 };
+const NEAREST_FIRST = [...THE_HUNT].sort((a, b) => a[2] - b[2]);
 /** As they are, once the light is lower. */
 const asFriends = (): ComicActor[] =>
-  THE_HUNT.map((one) => ({
-    ...inTheHall(one),
-    comes: SETTLES,
-    ...(one[0] === "cindrake" && {
-      // Its fists come down.
-      moods: [
-        { at: 0, mood: "focus" },
-        { at: 4000, mood: "normal" },
-      ],
-    }),
-    ...(one[0] === "duskveil" && { mood: "hurt" }),
-  }));
+  THE_HUNT.flatMap((one): ComicActor[] => {
+    const [who, x, , , feels] = one,
+      there = inTheHall(one),
+      at =
+        who === "cindrake"
+          ? SOFTENS.cindrake
+          : SOFTENS.from + NEAREST_FIRST.indexOf(one) * SOFTENS.each;
+    return [
+      // (As it ends first: a bubble points at the first of a name.)
+      {
+        ...there,
+        mood: feels,
+        headLean: bentTo(x, FAWN_AT),
+        comes: { at, ms: SOFTENS.ms },
+      },
+      {
+        ...there,
+        mood: "surprised",
+        comes: SETTLES,
+        leaves: { at: at + SOFTENS.ms / 2, ms: SOFTENS.ms },
+      },
+    ];
+  });
 /** In front of them till then. */
 const asGiants = (): ComicActor[] =>
   THE_HUNT.map((one) => ({
@@ -443,7 +468,13 @@ export const FINALE_REVEAL: Comic = {
               spot: { x: 69, bottom: 30, height: 11 },
               tilt: -14,
               front: true,
-              slide: { from: { x: -7, y: -80 }, at: 600, ms: 5200 },
+              slide: {
+                from: { x: -7, y: -80 },
+                at: 600,
+                ms: 5200,
+                drifts: true,
+              },
+              motion: { kind: "flutter", at: 600 },
             },
           ],
           actors: [
@@ -556,7 +587,7 @@ export const FINALE_REVEAL: Comic = {
               ],
               begins: { x: 8 },
               legs: [{ at: 400, ms: 950, to: { x: 0 }, gait: "walk" }],
-              spot: { x: 22, bottom: HALL_ROW.near, height: 50 },
+              spot: { x: 22, bottom: CLOSE_ROW, height: 50 },
             },
             {
               who: "fawnfare",
@@ -564,7 +595,7 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "left",
-              spot: { x: 55, bottom: HALL_ROW.near, height: 32 },
+              spot: { x: 55, bottom: CLOSE_ROW, height: 32 },
             },
           ],
           bubbles: [
@@ -670,10 +701,12 @@ export const FINALE_REVEAL: Comic = {
             {
               who: "cindrake",
               pose: "idle",
-              facing: "left",
+              facing: "down",
+              gaze: "down-right",
               spot: { x: 80, bottom: HALL_ROW.near, height: 46 },
-              // It looks at its own flame, then away from it.
-              turns: [{ at: 3300, facing: "down" }],
+              // It looks at its own flame, then away from it, to the small one.
+              turns: [{ at: 3300, facing: "left" }],
+              gazes: [{ at: 3300 }],
             },
           ],
           bubbles: [

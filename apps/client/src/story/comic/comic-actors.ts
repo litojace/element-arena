@@ -9,7 +9,7 @@
  */
 import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
-import { lowestBob } from "../../animation/rig";
+import { lowestBob } from "../../animation/hover";
 import { facesOnce, type Gaze, type ToldFace } from "../../art/story-faces";
 import type { AnyMood, SkinLook } from "../../creature-design";
 import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";
@@ -45,6 +45,8 @@ export interface PoseOrder {
   emptyHands?: boolean;
   /** Its arms hang, side on (ComicActor.armsLow). */
   armsLow?: boolean;
+  /** Its tail is held, so many degrees up (ComicActor.tailHeld). */
+  tailHeld?: number;
   /** Without what it carries on its head (ComicActor.bareHead). */
   bareHead?: boolean;
   /** Only its shape (ComicActor.silhouette). */
@@ -145,6 +147,7 @@ export const poseKey = (p: PoseOrder) =>
     p.stone ? JSON.stringify(p.stone) : "",
     p.emptyHands ? "empty-handed" : "",
     p.armsLow ? "arms-low" : "",
+    p.tailHeld === undefined ? "" : `tail-held-${p.tailHeld}`,
     p.bareHead ? "bare-headed" : "",
     p.silhouette ? "silhouette" : "",
     p.singed ? "singed" : "",
@@ -211,61 +214,13 @@ const HELD: readonly AnimationState[] = [
   "run",
 ];
 
-/** Most pixels per rig unit. */
-export const MAX_ZOOM = 6;
-
-/**
- * Pixels per rig unit: sharp at the size a panel shows a figure on this
- * screen. A page is at most the screen's height, and about 2.4 times
- * wider than tall (story.css); a figure about 100 rig units tall fills it.
- */
-export function comicZoom(
-  dpr = window.devicePixelRatio || 1,
-  width = window.innerWidth,
-  height = window.innerHeight,
-) {
-  const page = Math.min(height, width / 2.4);
-  return Math.min(MAX_ZOOM, Math.max(3, Math.ceil((dpr * page) / 100)));
-}
-
-/**
- * Canvas px a CSS px, at most, for a panel that plays: as sharp as the
- * stills. With each part drawn from a copy near its size, a frame costs
- * what 1.5 did from the full parts (four figures, CPU slowed 4×: 29 ms
- * against 28).
- */
-const LIVE_DENSITY = 2;
-/** Most pixels the playing panel's canvas has: all are cleared and drawn
- *  to the screen each frame. A 2× phone's panel is about 0.8 million. */
-const LIVE_PIXELS = 2_000_000;
-
-/**
- * Canvas px a CSS px for a playing panel `width` by `height` CSS px whose
- * camera comes as close as `zoom`: the camera scales the canvas (story.css),
- * so a close-up is drawn that much bigger, within LIVE_PIXELS.
- */
-export const liveDensity = (
-  width: number,
-  height: number,
-  zoom: number,
-  dpr: number,
-) =>
-  Math.min(
-    Math.max(1, Math.min(LIVE_DENSITY, dpr)) * Math.max(1, zoom),
-    Math.sqrt(LIVE_PIXELS / Math.max(1, width * height)),
-  );
-
-/** A part is drawn from this many times the pixels it fills: crisp as it
- *  turns and stretches, and under the 2 past which a canvas skips pixels
- *  (shrunk-texture.ts). */
-const PART_ROOM = 1.7;
-
 /**
  * How much of its size a texture painted at `painted` px a rig unit is
- * drawn from, for a figure `scale` canvas px a rig unit.
+ * drawn from, for a figure `scale` canvas px a rig unit (`room`:
+ * sharpness.ts).
  */
-export const partShare = (scale: number, painted: number) =>
-  Math.min(1, (scale * PART_ROOM) / painted);
+export const partShare = (scale: number, painted: number, room: number) =>
+  Math.min(1, (scale * room) / painted);
 
 /** A box round the rig's anchor (the point render() was given), rig units. */
 export interface PoseBox {
@@ -309,25 +264,30 @@ export function poseFor(
     gaze,
     lids,
     crest,
+    tailCharge,
     asleep,
     arms,
     acting,
     noSparks,
     lean,
+    treads,
   }: Pick<
     RigFrame,
     | "mood"
     | "gaze"
     | "lids"
     | "crest"
+    | "tailCharge"
     | "asleep"
     | "arms"
     | "acting"
     | "noSparks"
     | "lean"
+    | "treads"
   >,
 ): AnimationPose {
   return {
+    treads,
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
     speed,
     angle: ANGLE[order.facing],
@@ -339,11 +299,16 @@ export function poseFor(
     sit: move === "sit",
     lean: lean && (lean * Math.PI) / 180,
     crest,
+    tailCharge,
     reach: arms?.near,
     offer: arms?.free,
     acting,
     shell: order.shell,
     armsLow: order.armsLow,
+    tailHeld:
+      order.tailHeld === undefined
+        ? undefined
+        : (order.tailHeld * Math.PI) / 180,
     hugs: order.has?.hugged,
     meditates: order.meditates,
     headLean: ((order.headLean ?? 0) * Math.PI) / 180,

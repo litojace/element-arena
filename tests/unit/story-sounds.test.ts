@@ -100,7 +100,7 @@ describe("the story's recorded sounds", () => {
       const row = credits.split("\n").find((l) => l.includes(`${id}.m4a`));
       expect(row, `${id} in CREDITS.md`).toBeDefined();
       expect(row, id).toMatch(
-        /https:\/\/opengameart\.org\/content\/|Nothing recorded: .*`scripts\/sounds\/voices\/`/,
+        /https:\/\/opengameart\.org\/content\/|https:\/\/github\.com\/sgossner\/|Nothing recorded: .*`scripts\/sounds\/(?:voices\/|make-[a-z-]+\.py)`/,
       );
       expect(row, id).toMatch(/\| CC0 +\|$/);
     }

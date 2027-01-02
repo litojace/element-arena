@@ -10,12 +10,19 @@ import { reducedMotion } from "../../reduced-motion";
 import { watchSheetScroll } from "../../sheet-scroll";
 import { openNextPrize } from "../../spire/prize/preview";
 import type { EndView } from "../end/view";
+import { MatchThumb } from "./match-thumb";
 import { detailsMarkup, hasDetails } from "./details-markup";
 import { pressEndButton } from "./end-actions";
+import { resultsComeIn } from "./entrance";
 import { fitFoot, fitWords } from "./fit-words";
 import { medalMetal } from "./medal";
 import { finishStory, playStory } from "./story-show";
-import { finishStage, refitStage, showStage } from "./stage-keeper";
+import {
+  finishStage,
+  refitStage,
+  showStage,
+  stageRestsAt,
+} from "./stage-keeper";
 import { endOnWholeRow } from "./whole-rows";
 import {
   DETAILS_BUTTON,
@@ -78,6 +85,10 @@ function drawWords(words: HTMLElement) {
   );
   settleSeen(words);
   if (view.story) playStory(words, key, view.story, open.wait);
+  resultsComeIn(words.closest(".rx")!, {
+    saving: view.status?.tone === "busy",
+    stageRestsAt: stageRestsAt(),
+  });
 }
 
 /** The buttons; Details only when there is something in it. */
@@ -141,17 +152,23 @@ function toggleDetails(root: HTMLElement, on: boolean) {
 }
 
 function listen(root: HTMLElement, champion: CharacterId | undefined) {
+  const thumb = new MatchThumb(performance.now());
   // A tap finishes the show; it still presses what it lands on.
   root.addEventListener("pointerdown", () => {
+    thumb.down(performance.now());
     root.classList.add("is-shown");
     finishStage();
     finishStory(root.querySelector<HTMLElement>(".rx-words")!);
   });
   root.addEventListener("click", (event) => {
     const button = (event.target as Element).closest("button");
-    if (!button || button.disabled) return;
+    // (Without a pointer, detail is 0: a key, or a controller.)
+    const press = event.detail ? thumb.takeClick() : "meant";
+    if (press === "lifted" || !button || button.disabled) return;
     if (button.id === DETAILS_BUTTON) return toggleDetails(root, true);
     if (button.dataset.uiClose !== undefined) return toggleDetails(root, false);
+    // Details can be closed again; the rest leave the results for good.
+    if (press === "early") return;
     if (button.dataset.spirePrize !== undefined) {
       if (open?.view.prize && champion)
         openNextPrize(open.view.prize, champion);

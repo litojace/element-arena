@@ -11,6 +11,7 @@
 @import "./screens.css";
 @import "./lobby-party.css";
 @import "./lobby-pet.css";
+@import "./stage-shade.css";
 @import "./party-bar.css";
 @import "./plaza-party.css";
 @import "./shop-stage.css";
@@ -97,7 +98,12 @@
 @import "./story-blink.css";
 @import "./story-battle.css";
 @import "./story-notes.css";
+@import "./note-row.css";
 @import "./story-last-note.css";
+@import "./story-water.css";
+@import "./story-loops.css";
+@import "./story-rain.css";
+@import "./story-storm.css";
 @import "./story-lettering.css";
 @import "./story-opening.css";
 @import "./story-stamp.css";
@@ -117,5 +123,8 @@
 @import "./mastery.css";
 @import "./new-marks.css";
 @import "./keeper-notes.css";
+@import "./star-orbs.css";
 @import "./bought.css";
+@import "./training.css";
+@import "./training-facts.css";
 @import "./vietnamese.css";

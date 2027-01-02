@@ -1,13 +1,23 @@
 // The lagoon's four sand hills: what looks like land must be safe to stand on.
 import { describe, expect, it } from "vitest";
 import { TIDEWYRM } from "../../packages/shared/src/raid";
+import { existsSync } from "node:fs";
+import {
+  FIND_ROOMS,
+  FINDS,
+  FINDS_PICTURE,
+} from "../../apps/client/src/lagoon/find-rooms";
+import { PAINTED_DIR } from "../../scripts/court-blender/inputs";
 import {
   HILLS,
   SHORE,
   heightAt,
   shoreAt,
 } from "../../apps/client/src/lagoon/hills";
-import { ISLAND_RADII } from "../../apps/client/src/raid-lagoon-pieces";
+import {
+  crackLine,
+  ISLAND_RADII,
+} from "../../apps/client/src/raid-lagoon-pieces";
 
 const ROUND = Array.from({ length: 360 }, (_, i) => (i * Math.PI) / 180);
 
@@ -29,6 +39,48 @@ describe("the lagoon's sand hills", () => {
           expect(shore).toBeGreaterThanOrEqual(R - SHORE.deepest * k - 1e-9);
           expect(heightAt(hill, R, Math.cos(a) * R, Math.sin(a) * R)).toBe(0);
         }
+  });
+  it("gives each hill a scene of its own, every find on dry sand", () => {
+    expect(existsSync(`${PAINTED_DIR}${FINDS_PICTURE}.webp`)).toBe(true);
+    const laid = HILLS.flatMap((hill) => hill.finds.map(([name]) => name));
+    expect([...laid].sort()).toEqual(Object.keys(FINDS).sort());
+    for (const R of ISLAND_RADII)
+      for (const hill of HILLS) {
+        for (const [, [x, y]] of hill.finds) {
+          const far = (Math.hypot(x, y) * R) / 78;
+          expect(far).toBeLessThan(shoreAt(hill, R, Math.atan2(y, x)) - 12);
+          // The middle, where fighters stand, is left clear.
+          expect(far).toBeGreaterThan(28);
+        }
+        // What is nearer to us is drawn over what is further.
+        const rows = hill.finds.map(([, [, y]]) => y);
+        expect(rows).toEqual([...rows].sort((a, b) => a - b));
+      }
+  });
+  it("cracks away from the foot of whatever lies on a hill", () => {
+    for (const R of ISLAND_RADII)
+      for (const [i, hill] of HILLS.entries())
+        for (const ci of [0, 1])
+          for (const [x, y] of crackLine(R, i, ci).pts)
+            for (const [name, at] of hill.finds) {
+              const far = Math.hypot(
+                x - (at[0] * R) / 78,
+                y - (at[1] * R) / 78,
+              );
+              expect(far, `hill ${i}, crack ${ci}, ${name}`).toBeGreaterThan(
+                14,
+              );
+            }
+  });
+  it("keeps each find in a room of its own in their picture", () => {
+    let end = 0;
+    for (const [name, { foot }] of Object.entries(FINDS)) {
+      const room = FIND_ROOMS[name as keyof typeof FINDS];
+      expect(room.x).toBe(end);
+      expect(foot[0]).toBeLessThan(room.w);
+      expect(foot[1]).toBeLessThan(room.h);
+      end += room.w;
+    }
   });
   it("has real bays, so no hill is a round coin", () => {
     for (const hill of HILLS) {

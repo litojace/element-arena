@@ -70,9 +70,12 @@ import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
 import { showEighthButton } from "../story/floor/eighth-button";
 import { noUltimateLine, storyNoUltimate } from "../story/story-rules";
+import { syncTraining } from "../training/training-guide";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindKnockoutPause, knockoutPaused } from "./knockout-pause";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
+import { othersNotReady, readyState } from "./kept-ready";
+import { pressReady, tellKeptReady } from "./press-ready";
 import { sayReady, syncOpening } from "./say-ready";
 
 /*
@@ -108,7 +111,6 @@ let audio!: Deps["audio"],
   cooldownScale!: Deps["cooldownScale"],
   leave!: Deps["leave"],
   markMatchStart!: Deps["markMatchStart"],
-  syncCoach!: Deps["syncCoach"],
   syncHubInBattle!: Deps["syncHubInBattle"],
   hudTitle!: Deps["hudTitle"],
   accountsUI!: Deps["accountsUI"];
@@ -136,7 +138,6 @@ export function bindBattleHud(deps: Deps) {
     cooldownScale,
     leave,
     markMatchStart,
-    syncCoach,
     syncHubInBattle,
     hudTitle,
     accountsUI,
@@ -151,7 +152,7 @@ function whereLine(s: Snapshot) {
   if (s.raid?.spire)
     return `${HUD.spire} · ${t("match.hud.floor", { n: shownFloor(s.raid.spire) })}`;
   const where = s.raid ? HUD.raid : arenaName(s.arena);
-  return `${where} · ${s.practice ? HUD.practiceKind : s.raid ? HUD.boss : HUD.online}`;
+  return `${where} · ${s.practice ? HUD.practiceKind : s.training ? t("training.loading") : s.raid ? HUD.boss : HUD.online}`;
 }
 
 /** Last known "ultimate ready" state, for the ready sound. */
@@ -186,7 +187,7 @@ export function renderBattle() {
     (watching && state?.code === watching ? state.players[0] : undefined);
   if (!state || !me) return;
   syncOpening();
-  syncCoach();
+  syncTraining();
   markMatchStart();
   setHudStyle(
     document.body,
@@ -565,6 +566,12 @@ export function renderBattle() {
         loading: arenaLoading(state),
         progress: arenaProgress(state),
         auto: soloBriefing === state.code,
+        ready: readyState(arenaLoading(state)),
+        othersNotReady: othersNotReady(),
+        press: () => {
+          if (state) pressReady(arenaLoading(state));
+          renderBattle();
+        },
       },
       {
         highest: accountsUI().spire?.highestFloor,
@@ -605,6 +612,7 @@ export function renderBattle() {
       showPartyPrizes(state.raid.partyWin?.[myId], me.character, (r) =>
         accountsUI().wearLook(r.slot as RaidSlot, r.id),
       );
+    if (state.phase === "briefing") tellKeptReady(arenaLoading(state));
     // A confirmed solo start: ready on its own once the arena is in.
     if (
       soloBriefing &&

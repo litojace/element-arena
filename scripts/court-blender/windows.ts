@@ -53,6 +53,8 @@ export interface ModelLayout {
     bleed: number;
     pieces: readonly (CrispPiece & { part: string })[];
   };
+  /** What cuts its pictures, where that is not cut.py. */
+  cut?: string;
   /** How wide the court is, with `sides`. */
   wide?: number;
   /** What floats on each pool, from the client's own table, which its live

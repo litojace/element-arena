@@ -184,9 +184,6 @@ payout. Only a story stage pays them, so no other match has the row.
 - A move that goes aside takes its shadow, aura and skin rings along
   (`FighterRig.groundFollows`), on this stage only: the Lobby's shadow
   stays on its line.
-- A Spire zone's ground has no inlay: the picture shows the floor's far
-  edge and would cut a channel or a trace into a stray piece
-  (`paintSpireFloor` without its `runeRing`).
 - A title is always read through `titleName`, as in the Wardrobe.
 
 ## Celebrate once, then wave
@@ -258,6 +255,8 @@ at (about 2 ms), and a story prize's thumbnail, a file the app already keeps.
 Once the ground has faded in over the court, the fight under it rests: its
 loop sleeps until another round, a rematch or the way out, and every name
 plate goes with it (`restUnderResults`, battle-renderer.ts; `clear-plates.ts`). `tests/visual/results-opens.spec.ts`.
+What loads in the background goes on once they have all come in
+(`screen/entrance.ts`), never in the middle of the stars or the bars.
 
 On Low and with Reduce motion each fighter is a still (`stage/actor.ts`):
 its victory scene whole, past its own box, then its aura in the row. All its

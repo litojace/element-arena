@@ -6,7 +6,7 @@ import { openBlank, withPage } from "./browser";
 import { momentOf } from "./moment";
 import type { Cost } from "./page/cost";
 
-const [, , bosses, rounds = "3", when = "1", looks = "a"] = process.argv;
+const [, , bosses, rounds = "3", when = "1", looks = "2.0"] = process.argv;
 const moment = momentOf(when);
 /** Each way of drawing it: today's, or a design from the picture it ships as. */
 const WAYS = [

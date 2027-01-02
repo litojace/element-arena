@@ -10,12 +10,13 @@ import { BLOCK_PAD } from "../../apps/client/src/court-frame";
 import {
   MODELED_ZONES,
   framedSheets,
-  modeledZoneOf,
   spirePaintedFrom,
   spireSheetJobs,
   standingOn,
   type ModeledZone,
 } from "../../apps/client/src/courts/modeled-spire";
+import { BOLT_PIECES } from "../../apps/client/src/courts/modeled-bolts";
+import { lampLight } from "../../apps/client/src/courts/modeled-lamps";
 import { MODELED_ARENAS } from "../../apps/client/src/courts/modeled-raid";
 import { modeledPictures } from "../../apps/client/src/courts/modeled-pictures";
 import {
@@ -30,11 +31,7 @@ import {
   starGlints,
   tintAtHeight,
 } from "../../apps/client/src/spire-court-art";
-import {
-  MODELED_SPIRE_RECT,
-  SPIRE_SKY,
-  SPIRE_SKY_K,
-} from "../../apps/client/src/spire-court-frame";
+import { MODELED_SPIRE_RECT } from "../../apps/client/src/spire-court-frame";
 import {
   SPIRE_ATLAS_K,
   SpireCourtRig,
@@ -86,7 +83,6 @@ const view = (floor: number): SpireCourtView => {
 const shipped = { ...MODELED_ZONES };
 beforeEach(() => {
   MODELED_ZONES[1] = zoneOf(1);
-  delete MODELED_ZONES[2];
 });
 afterEach(() => {
   for (const id of Object.keys(MODELED_ZONES)) delete MODELED_ZONES[+id];
@@ -128,21 +124,33 @@ function boxes() {
   return { ctx: ctx as unknown as CanvasRenderingContext2D, drawn };
 }
 
-describe("a zone with no model", () => {
-  it("asks for nothing: code paints it, as before", () => {
-    expect(modeledZoneOf(view(11))).toBeUndefined();
-    expect(spireSheetJobs(view(11))).toEqual([]);
-    expect(spireSheetJobs(undefined)).toEqual([]);
-    expect(spirePaintedFrom(view(11), "test")).toBeUndefined();
+describe("a zone a newer server has and this app doesn't know", () => {
+  const unknown: SpireCourtView = { zone: 8, floor: 71, kind: "wave" };
+  it("shows the first zone's model, every stone and picture of it", () => {
+    const ready = vi.spyOn(modeledPictures, "ready").mockReturnValue(true);
+    expect(spirePaintedFrom(unknown, "test")!.here()).toBe(true);
+    const names = ready.mock.calls[0][0];
+    expect(names).toContain("spire-zone-1-floor");
+    expect(names.every((n) => n.startsWith("spire-zone-1-"))).toBe(true);
+    expect(spireSheetJobs(unknown).map(paintJobSize)).toEqual(
+      spireSheetJobs(view(1)).map(paintJobSize),
+    );
   });
-  it("nor does a story court on a modeled zone's floor", () => {
-    expect(spireSheetJobs({ ...view(1), look: "roots" })).toEqual([]);
+});
+
+describe("where no zone shows", () => {
+  it("nothing is asked for: no climb, or a story court on its floor", () => {
+    expect(spireSheetJobs(undefined)).toEqual([]);
+    for (const v of [undefined, { ...view(1), look: "roots" } as const]) {
+      expect(spireSheetJobs(v)).toEqual([]);
+      expect(spirePaintedFrom(v, "test")).toBeUndefined();
+    }
   });
 });
 
 describe("a modeled zone", () => {
   it("has a stone for every set's cover, and the stairs, lit too", () => {
-    const zone = MODELED_ZONES[1]!;
+    const zone = MODELED_ZONES[1];
     for (const { blocks } of Object.values(SPIRE_COURT_LAYOUTS))
       for (const foot of blocks)
         expect(zone.cover[+standingOn(zone, foot).stone.slice(6)].foot).toEqual(
@@ -152,33 +160,6 @@ describe("a modeled zone", () => {
     expect(() => standingOn(zone, { x: 1, y: 2, w: 3, h: 4 })).toThrow(
       /spire-zone-1.*1,2/,
     );
-  });
-
-  it("holds no more texture px than the painted zone at its most", () => {
-    const today = Object.values(SPIRE_FLOORS)
-      .filter((f) => f.zone === 1)
-      .map(({ floor, kind }) => {
-        const { width, height } = packSpirePieces(
-          spireFloorPieces(1, floor, kind, SPIRE_ATLAS_K),
-          SPIRE_ATLAS_K,
-        );
-        return width * height;
-      });
-    // Its number and star are still painted, one floor at a time.
-    const own = packSpirePieces(
-      spireFloorPieces(1, 1, "wave", SPIRE_ATLAS_K).filter((p) =>
-        ["number", "star"].includes(p.name),
-      ),
-      SPIRE_ATLAS_K,
-    );
-    const sky =
-      Math.ceil(SPIRE_SKY.w * SPIRE_SKY_K) *
-      Math.ceil(SPIRE_SKY.h * SPIRE_SKY_K);
-    expect(
-      pixels(spireSheetJobs(view(1))) + own.width * own.height,
-    ).toBeLessThanOrEqual(Math.max(...today) + sky);
-    // On the boss floor, whose stones are the raid's, the sky alone.
-    expect(pixels(spireSheetJobs(view(10)))).toBeLessThanOrEqual(sky);
   });
 
   it("paints every piece whole, inside its own frame of the texture", () => {
@@ -282,7 +263,46 @@ describe("a modeled zone", () => {
     }
     const asked = ready.mock.calls.map(([names]) => names[0].split("-")[0]);
     expect(asked).toEqual(["spire", "raid"]);
-    expect(groundFrom(on, view(20))).toBeUndefined();
+  });
+});
+
+/** The most texture px a zone took when code painted it, measured before that
+ * painting went (2 Jan 2027): its sky, and its floors' largest atlas. */
+const PAINTED = { sky: 736_376, atlas: 1_484_170 };
+
+describe.each(Object.keys(shipped).map(Number))("zone %i as shipped", (id) => {
+  const first = 10 * id - 9,
+    boss = 10 * id;
+  beforeEach(() => {
+    MODELED_ZONES[id] = shipped[id];
+  });
+
+  it("holds no more texture px than it did painted by code", () => {
+    // Its number and star are drawn by code, one floor at a time.
+    const own = packSpirePieces(
+      spireFloorPieces(id, first, "wave", SPIRE_ATLAS_K),
+      SPIRE_ATLAS_K,
+    );
+    expect(
+      pixels(spireSheetJobs(view(first))) + own.width * own.height,
+    ).toBeLessThanOrEqual(PAINTED.atlas + PAINTED.sky);
+    // On the boss floor, whose stones are the raid's, the sky alone.
+    expect(pixels(spireSheetJobs(view(boss)))).toBeLessThanOrEqual(PAINTED.sky);
+  });
+
+  it("shows what stands close by sharper, clear of the platform", () => {
+    const sheets = framedSheets({ exists: () => false } as never, view(boss));
+    const [near] = sheets.filter((s) => s.key.endsWith("-near"));
+    expect(near.pieces.length).toBeGreaterThan(0);
+    for (const { k } of sheets.filter((s) => s !== near))
+      expect(near.k).toBeGreaterThan(2 * k);
+    for (const { x, y, w, h } of near.pieces) {
+      expect(x + w <= 0 || x >= RULES.width || y + h <= 0).toBe(true);
+      expect(x).toBeGreaterThanOrEqual(MODELED_SPIRE_RECT.x);
+      expect(x + w).toBeLessThanOrEqual(
+        MODELED_SPIRE_RECT.x + MODELED_SPIRE_RECT.w,
+      );
+    }
   });
 });
 
@@ -298,10 +318,11 @@ function fakeScene(made: Iterable<string>) {
     for (const set of ["Origin", "Scale", "BlendMode", "DisplaySize"])
       img[`set${set}`] = () => img;
     img.setDepth = (depth: number) => Object.assign(img, { depth });
+    img.setAlpha = (alpha: number) => Object.assign(img, { alpha });
     img.setName = (name: string) => Object.assign(img, { name });
     img.setTint = (tint: number) => Object.assign(img, { tint });
     img.setFrame = (f: string) => Object.assign(img, { frame: f });
-    img.setPosition = () => img;
+    img.setPosition = (x: number, y: number) => Object.assign(img, { x, y });
     img.destroy = () => placed.delete(img);
     placed.add(img);
     return img;
@@ -327,7 +348,8 @@ describe("the rig on a modeled zone", () => {
     const keys = spireSheetJobs(view(1)).map(paintJobKey);
     const made = fakeScene([...keys, ...own]);
     for (const key of own)
-      for (const name of ["number", "star"]) made.frames.get(key)!.add(name);
+      for (const name of ["number", "star", "lamp", "bolt0", "bolt1"])
+        made.frames.get(key)!.add(name);
     // The boss floor has no number: a star at most.
     made.frames.set("spire-court-1-10", new Set(["star"]));
     return {
@@ -342,7 +364,7 @@ describe("the rig on a modeled zone", () => {
     const { rig, placed } = climb();
     rig.show(view(floor));
     const { blocks } = spireCourtLayout(floor, view(floor).kind)!;
-    const zone = MODELED_ZONES[1]!;
+    const zone = MODELED_ZONES[1];
     for (const foot of [...blocks, SPIRE_STAIRS]) {
       const { stone, shadow } = standingOn(zone, foot);
       const [up, down] = [stone, shadow].map((name) =>
@@ -360,7 +382,7 @@ describe("the rig on a modeled zone", () => {
     }
     const stones = [...placed].filter((p) => /^spire-cover-/.test(`${p.name}`));
     expect(stones).toHaveLength(blocks.length + 1);
-    expect(rig.fronts).toEqual([...blocks, SPIRE_STAIRS].map((o) => o.y + o.h));
+    expect(rig.covers).toMatchObject([...blocks, SPIRE_STAIRS]);
     // The sky darkens with the climb; the stones keep their crystals' light.
     const sky = [...placed].filter((p) => /^spire-sky-/.test(`${p.name}`));
     expect(sky).toHaveLength(4 + zone.near.length);
@@ -385,6 +407,70 @@ describe("the rig on a modeled zone", () => {
     expect(starsOn(5)).toBe(0);
     expect(starsOn(9)).toBe(7);
     expect(starGlints(9, stars)[3]).toMatchObject(stars[3]);
+    // A zone that is night all the way up: a few from its first floor.
+    expect(starGlints(1, stars, 3)).toHaveLength(3);
+    expect(starGlints(9, stars, 3)).toHaveLength(7);
+  });
+
+  it("keeps its lanterns lit as the sky round them goes dark", () => {
+    const lights = [
+      [200, 100, 0],
+      [100, 50, 0],
+    ] as const;
+    const lamps = [
+      { x: 98, y: -46, r: 11 },
+      { x: -210, y: 632, r: 7 },
+    ];
+    MODELED_ZONES[1] = {
+      ...zoneOf(1),
+      sky: { ...zoneOf(1).sky, lights, lamps },
+    };
+    const lit = (floor: number) => {
+      const { rig, placed } = climb();
+      rig.show(view(floor));
+      return [...placed].filter((p) => p.name === "spire-lamp");
+    };
+    expect(lit(1)).toHaveLength(0);
+    expect(lit(9).map(({ x, y }) => ({ x, y }))).toEqual(
+      lamps.map(({ x, y }) => ({ x, y })),
+    );
+    // What the dusk takes from a candle and what its lamp gives make a candle.
+    const channels = (rgb: number) => [rgb >> 16, (rgb >> 8) & 255, rgb & 255];
+    const candle = channels(lampLight(0));
+    for (const tint of [0xffffff, 0xc4b8d6, 0x545480])
+      channels(lampLight(tint)).forEach((light, i) =>
+        expect(
+          Math.abs(light + (candle[i] * channels(tint)[i]) / 255 - candle[i]),
+        ).toBeLessThanOrEqual(0.5),
+      );
+    expect(lit(9)[0].tint).toBe(lampLight(tintAtHeight(9, ...lights)));
+  });
+
+  it("lets a storm's bolts come and go one at a time, clear of the floor", () => {
+    const bolts = shipped[7]!.sky.bolts!;
+    for (const { x, y, long, shape } of bolts) {
+      const half = (long * BOLT_PIECES[shape].w) / BOLT_PIECES[shape].h / 2;
+      expect(x + half < 0 || x - half > RULES.width).toBe(true);
+      expect(y + long).toBeLessThan(RULES.height / 2);
+    }
+    MODELED_ZONES[1] = { ...zoneOf(1), sky: { ...zoneOf(1).sky, bolts } };
+    const { rig, placed } = climb();
+    rig.show(view(9));
+    const lit = () =>
+      [...placed]
+        .filter((p) => /^spire-bolt/.test(`${p.name}`))
+        .map((p) => p.alpha as number);
+    expect(lit()).toEqual(bolts.map(() => 0));
+    rig.update(1000, false, true, false, {} as never);
+    rig.update(9000, false, true, false, {} as never);
+    expect(lit()[0]).toBeGreaterThan(0);
+    expect(
+      lit()
+        .slice(1)
+        .every((a) => a === 0),
+    ).toBe(true);
+    rig.show(undefined);
+    expect(lit()).toHaveLength(0);
   });
 
   it("takes the light of each hour on the way up", () => {

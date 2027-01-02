@@ -7,6 +7,7 @@ import {
   pushUntilBattle,
   skipTour,
   snap,
+  resultsTakePresses,
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
@@ -146,7 +147,7 @@ for (const size of SIZES)
           "Arena and every fighter loaded",
         );
         const ready = page.locator("#instructions-ready");
-        await expect(ready).toBeEnabled();
+        await expect(ready).toHaveAttribute("data-ready-state", "ready");
 
         // A loading screen: no chat button on it, neither kind.
         await expect(page.locator("#chat-button")).toBeHidden();
@@ -381,6 +382,7 @@ test("the Reveal covers the court at once in a duel that follows a raid clear", 
     await expect(overlay).toHaveClass(/\braid-victory-reveal\b/);
     await expect(overlay.locator(".rx.is-win")).toBeVisible();
     // Out by the results' own exit, straight to the Lobby.
+    await resultsTakePresses(page);
     await page.locator("#raid-exit").tap();
     await expect(page.locator("body")).not.toHaveClass(/\bbattle-active\b/);
     await expect(page.locator("#lobby-play")).toBeVisible();

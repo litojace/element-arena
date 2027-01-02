@@ -8,12 +8,11 @@ import type { CharacterId } from "@arena/shared";
 import { BACK_TO_NOW } from "../backdrops/roots";
 import { arrived } from "./arrived";
 import { LEANED_IN, SEVEN_LAND } from "./finale-seven-land";
-import { HALL_ROW } from "./hall-rows";
+import { HALL_ROW, allEyesOn } from "./hall-rows";
 import type {
   Comic,
   ComicActor,
   ComicSound,
-  Facing,
   PanelSpot,
   ThingInHand,
   ComicPanel,
@@ -38,7 +37,8 @@ const sitsToListen = ([who, x, bottom, at]: (typeof RING)[number]): [
 ] => {
   const it = {
     who,
-    facing: x < 44 ? "right" : x > 56 ? "left" : "down",
+    ...allEyesOn(x, 56),
+    mood: "gentle",
     layer: "mid",
     echo: true,
     spot: { x, bottom, height: 26 },
@@ -102,7 +102,7 @@ const longAgo = (who: "terradon" | "mossloth", x: number): ComicActor => ({
   layer: "mid",
   faded: true,
   spot: { x, bottom: HALL_ROW.mid, height: 30 },
-  leaves: { at: BACK_TO_NOW.at, ms: BACK_TO_NOW.over, always: true },
+  leaves: { at: BACK_TO_NOW.at, ms: BACK_TO_NOW.over },
 });
 
 /** Panel 12: the seven names, one after another, and then nothing. */
@@ -124,7 +124,8 @@ const names = (): ComicSound[] =>
 /** They all lean in for the one that doesn't come. */
 const LEANS_IN = { at: sungAt(6) + 250, ms: 600 };
 
-/** Those in the ring's far half: stills, sitting. */
+/** Those in the ring's far half: stills, sitting, all eyes on the one whose
+ *  note is missing. */
 const FAR_HALF: readonly (readonly [CharacterId, number, number])[] = [
   ["tidefin", 34, HALL_ROW.far],
   ["halcyra", 58.5, HALL_ROW.far],
@@ -135,7 +136,8 @@ const farHalf = (): ComicActor[] =>
   FAR_HALF.map(([who, x, bottom]) => ({
     who,
     pose: "sit",
-    facing: x < 44 ? "right" : x > 56 ? "left" : ("down" as Facing),
+    ...allEyesOn(x, 53),
+    mood: "listening",
     layer: "mid",
     spot: { x, bottom, height: 23 },
   }));
@@ -581,8 +583,8 @@ export const FINALE_SEED: Comic = {
             {
               who: "coilemur",
               pose: "sit",
-              facing: "right",
-              lean: 7,
+              facing: "left",
+              lean: -7,
               leans: LEANS_IN,
               spot: { x: 66, bottom: HALL_ROW.near, height: 38 },
             },

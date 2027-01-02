@@ -105,6 +105,27 @@ export function readProfileCopy(
   }
 }
 
+/**
+ * What the fighters wore in this device's copy, whoever's it is: only to draw
+ * the first runner (startup-curtain.ts), before the account is known.
+ */
+export function lastWornSkins(): Economy["looks"] {
+  try {
+    const kept: unknown = JSON.parse(
+      storage()?.getItem(PROFILE_COPY_KEY) ?? "null",
+    );
+    if (
+      isRecord(kept) &&
+      kept.v === PROFILE_COPY_VERSION &&
+      looksLikeEconomy(kept.economy)
+    )
+      return kept.economy.looks;
+  } catch {
+    /* Unreadable: the fighter in its own look. */
+  }
+  return {};
+}
+
 export function keepProfileCopy(copy: ProfileCopy, now = Date.now()) {
   const stored: Stored = {
     ...copy,

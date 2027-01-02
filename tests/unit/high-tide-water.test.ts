@@ -9,18 +9,50 @@ import type { TidewyrmArena } from "../../apps/server/src/raid-tidewyrm";
 import { TIDEWYRM, type RaidTrait } from "../../packages/shared/src/raid";
 
 const low = vi.hoisted(() => ({ on: false }));
-const drawn = vi.hoisted(() => [] as { piece: string; a: number }[]);
+const drawn = vi.hoisted(
+  () => [] as { piece: string; a: number; layer: string }[],
+);
 vi.mock("../../apps/client/src/raid-map-atlas", async (original) => {
-  const put = (piece: string, _x: number, _y: number, how?: { a?: number }) =>
-    drawn.push({ piece, a: how?.a ?? 1 });
+  const pool = (layer: string) => ({
+    put: (piece: string, _x: number, _y: number, how?: { a?: number }) =>
+      drawn.push({ piece, a: how?.a ?? 1, layer }),
+  });
   return {
     ...(await original<object>()),
+    madeAtlas: () => ({}),
     mapAtlas: () => ({}),
     raidMapLow: () => low.on,
-    beginMapFrame: () => ({ under: { put }, over: { put } }),
+    beginMapFrame: () => ({
+      bed: pool("bed"),
+      under: pool("under"),
+      over: pool("over"),
+    }),
   };
 });
 const { drawLagoon } = await import("../../apps/client/src/raid-tidewyrm-art");
+const { FLOOD_BLUE } = await import("../../apps/client/src/raid-lagoon-pieces");
+
+/** The beach's sand, as its floor picture averages (raid-lagoon-floor.webp). */
+const SAND = [195, 162, 110];
+/** How that sand looks under the water's coats: its hue (degrees), saturation. */
+function seaOnSand(coats: number[]) {
+  const [r, g, b] = SAND.map((sand, i) =>
+    coats.reduce(
+      (under, a) => under + (FLOOD_BLUE.rgb[i] - under) * FLOOD_BLUE.cover * a,
+      sand,
+    ),
+  );
+  const most = Math.max(r, g, b),
+    least = Math.min(r, g, b),
+    light = (most + least) / 255;
+  // Blue leads, green follows, red is least: the only order a sea has.
+  expect(b).toBeGreaterThan(g);
+  expect(g).toBeGreaterThan(r);
+  return {
+    hue: 240 - (60 * (g - r)) / (most - least),
+    saturation: (most - least) / 255 / (1 - Math.abs(light - 1)),
+  };
+}
 
 /** A High Tide just begun in a raid with this trait. */
 function flooding(trait: RaidTrait) {
@@ -75,6 +107,24 @@ describe("High Tide's water", () => {
         1,
       );
     });
+
+  it("is blue over the sand, as deep a blue as it was over the stone", () => {
+    const a = flooding("murky");
+    for (let t = 0; t < 1.5; t += 1 / 30) a.tick(1 / 30);
+    water(a);
+    const sea = seaOnSand(
+      drawn.flatMap(({ piece, a }) => (piece === "flood" ? [a] : [])),
+    );
+    expect(sea.hue).toBeGreaterThan(185);
+    expect(sea.hue).toBeLessThan(195);
+    expect(sea.saturation).toBeGreaterThan(0.45);
+  });
+
+  it("lies under all a skill lays on the floor, so its foam and a whirlpool are seen on it", () => {
+    water(flooding("murky"));
+    for (const { piece, layer } of drawn)
+      if (piece === "flood") expect(layer).toBe("bed");
+  });
 
   it("is seen coming: the floor is wet all through the warning, on Low too, and never dries as it lands", () => {
     low.on = true;

@@ -11,6 +11,7 @@ import {
 } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
+import { onBrowEdge } from "./brow-edge";
 import { feather, talons } from "./feathers";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { blush, type Kit } from "./soft";
@@ -23,6 +24,10 @@ import { WINGS } from "./limb-motion";
  * its back.
  */
 const BLUSH = "#ff86a8";
+/** How dark the lens tube's wall is: its own rim's metal, turned from the light. */
+const TUBE_SHADE = 0.3;
+/** Skins whose hat comes down over the brow's edge in profile, gem and all. */
+const UNDER_A_BRIM: ReadonlySet<string> = new Set(["halcyra-rainy-day"]);
 /**
  * The beak keeps its own crystal under any skin's colors. A skin gives it a
  * color of its own by the gradient's name (skins/halcyra-beaks.ts), which it
@@ -117,32 +122,74 @@ const beak = (k: Kit, prefix: string, side: boolean) => {
       );
   return own.take() + art;
 };
-/** The gem on its brow and the lens over its left eye: a skin may take either. */
-const sights = (t: Tones, gemX: number | null, lensX: number | null) => {
-  const lens = (x: number) =>
-    `<circle cx="${x}" cy="93" r="17.4" fill="${t.p.glow}" fill-opacity=".14" stroke="${t.p.dark}" stroke-width="6.4"/>` +
-    `<circle cx="${x}" cy="93" r="17.4" fill="none" stroke="${t.brass}" stroke-width="3.4"/>` +
-    line(`M${x - 15.6} 85.4Q${x - 11} 77.4 ${x - 2} 75.8`, t.brassLit, 2) +
+/** The gem set in its brow; in profile it stands on the brow's edge. */
+const browGem = (t: Tones, side: boolean) =>
+  side
+    ? onBrowEdge(
+        path("M0.6 -8.6L4 0L0.6 8.6L-4.4 0Z", t.p.glow, ' stroke-width="1.8"') +
+          flat("M0.6 -7.4V7.4L3.4 0Z", t.p.mid, 0.6) +
+          line("M-2.4 -0.6L-0.6 -4", "#ffffff", 1.5),
+      )
+    : path(
+        "M100 59L105.6 67L100 76L94.4 67Z",
+        t.p.glow,
+        ' stroke-width="1.8"',
+      ) +
+      flat("M100 60V75L104.8 67Z", t.p.mid, 0.6) +
+      line("M97 66.4L99.2 63", "#ffffff", 1.6);
+/**
+ * The sighting lens over its left eye, a short brass tube, and the cord that
+ * hangs from it.
+ */
+const LENS = {
+  front: {
+    eye: [121, 93],
+    rim: [17.4, 17.4],
+    out: 0,
+    cord: "M135 106Q142 112 138 120",
+  },
+  left: {
+    eye: [79, 93],
+    rim: [15, 17.4],
+    out: -3.6,
+    cord: "M92.6 105.6Q99.6 111.6 96 120",
+  },
+} as const;
+const lens = (t: Tones, view: keyof typeof LENS) => {
+  const { eye, rim, out, cord } = LENS[view],
+    [x, y] = [eye[0] + out, eye[1]],
+    [rx, ry] = rim;
+  const ring = (at: number, color: string, width: number, fill = "none") =>
+    `<ellipse cx="${at}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${color}" stroke-width="${width}"/>`;
+  const wall = mixHex(t.brass, "#000000", TUBE_SHADE);
+  // The tube's wall, from the head out to the rim, seen on its near side.
+  const base = eye[0] + 2.4,
+    [wide, high] = [rx + 2, ry + 2];
+  const tube =
+    `M${x} ${y - high}H${base}A${wide} ${high} 0 0 1 ${base} ${y + high}H${x}` +
+    `A${wide} ${high} 0 0 0 ${x} ${y - high}Z`;
+  return (
+    (out ? path(tube, wall, ' stroke-width="1.5"') : "") +
+    ring(x, t.p.dark, 6.4, `${t.p.glow}24`) +
+    ring(x, t.brass, 3.4) +
     line(
-      `M${x} 73.4v4M${x - 19.6} 93h4M${x + 15.6} 93h4M${x} 108.6v4`,
+      `M${x - rx * 0.9} ${y - 7.6}Q${x - rx * 0.63} ${y - 15.6} ${x - rx * 0.12} ${y - 17.2}`,
+      t.brassLit,
+      2,
+    ) +
+    line(
+      `M${x} ${y - ry - 2.2}v4M${x - rx - 2.2} ${y}h4M${x + rx - 1.8} ${y}h4M${x} ${y + ry - 1.8}v4`,
       t.p.dark,
       2,
       0.8,
     ) +
-    line(`M${x + 14} 106Q${x + 21} 112 ${x + 17} 120`, t.p.dark, 4.6) +
-    line(`M${x + 14} 106Q${x + 21} 112 ${x + 17} 120`, t.brass, 2.2);
-  const gem = (x: number) =>
-    path(
-      `M${x} 59L${x + 5.6} 67L${x} 76L${x - 5.6} 67Z`,
-      t.p.glow,
-      ' stroke-width="1.8"',
-    ) +
-    flat(`M${x} 60V75L${x + 4.8} 67Z`, t.p.mid, 0.6) +
-    line(`M${x - 3} 66.4L${x - 0.8} 63`, "#ffffff", 1.6);
-  return `<g data-swap="1">${
-    (gemX === null ? "" : gem(gemX)) + (lensX === null ? "" : lens(lensX))
-  }</g>`;
+    line(cord, t.p.dark, 4.6) +
+    line(cord, t.brass, 2.2)
+  );
 };
+/** A skin may take either. */
+const sights = (gem: string, glass: string) =>
+  `<g data-swap="1">${gem + glass}</g>`;
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
   if (dir === "up")
     return headOf(
@@ -304,6 +351,7 @@ const onWing = (at: readonly [number, number], turn: number) => ({
 
 export const halcyraPolished: Redesign = {
   overBrow: "always",
+  browGearSet: true,
   palette: {
     light: "#eaf1ff",
     mid: "#5c86fa",
@@ -331,7 +379,7 @@ export const halcyraPolished: Redesign = {
     up: { part: "wings", at: [131, 163] },
   },
   groundDrop: 5.7,
-  draw({ dir, eye, prefix, palette, replaced, crowned, leftNear }) {
+  draw({ dir, eye, prefix, palette, replaced, crowned, leftNear, skin }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -397,9 +445,12 @@ export const halcyraPolished: Redesign = {
           : `<g data-keep="beak">${beak(k, prefix, side)}</g>${
               bare
                 ? ""
-                : side
-                  ? sights(t, crowned ? null : 83, leftNear ? 79 : null)
-                  : sights(t, crowned ? null : 100, 121)
+                : sights(
+                    crowned || (side && UNDER_A_BRIM.has(skin ?? ""))
+                      ? ""
+                      : browGem(t, side),
+                    side && !leftNear ? "" : lens(t, side ? "left" : "front"),
+                  )
             }`,
       },
       defs: k.take(),

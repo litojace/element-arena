@@ -1,8 +1,7 @@
 /**
- * A Spire zone modeled in Blender (scripts/court-blender, `spire-zone-<n>`;
- * docs/modeled-courts.md): its pictures made into the textures the Spire's
- * rig places (spire-court-rig.ts). A zone with no row here is painted by code
- * (spire-court-art.ts).
+ * The Spire's zones, each modeled in Blender (scripts/court-blender,
+ * `spire-zone-<n>`; docs/modeled-courts.md): their pictures made into the
+ * textures the Spire's rig places (spire-court-rig.ts).
  *
  * One platform, one sky and every stone of the zone's five sets of cover, made
  * once behind the loading screen for the whole climb: going up a floor paints
@@ -14,6 +13,8 @@ import type { SpireCourtView } from "../spire-court-rig";
 import type { SpirePiece } from "../spire-court-art";
 import { MODELED_SPIRE_RECT } from "../spire-court-frame";
 import { spireModelId } from "./model-ids";
+import type { SkyBolt } from "./modeled-bolts";
+import { strung, type SkyLamp } from "./modeled-lamps";
 import {
   PIECE_DENSITY,
   coverPieces,
@@ -26,6 +27,18 @@ import {
 import { modeledPictures } from "./modeled-pictures";
 import coverOf1 from "./painted/spire-zone-1-cover.json";
 import nearOf1 from "./painted/spire-zone-1-near.json";
+import coverOf2 from "./painted/spire-zone-2-cover.json";
+import nearOf2 from "./painted/spire-zone-2-near.json";
+import coverOf3 from "./painted/spire-zone-3-cover.json";
+import nearOf3 from "./painted/spire-zone-3-near.json";
+import coverOf4 from "./painted/spire-zone-4-cover.json";
+import nearOf4 from "./painted/spire-zone-4-near.json";
+import coverOf5 from "./painted/spire-zone-5-cover.json";
+import nearOf5 from "./painted/spire-zone-5-near.json";
+import coverOf6 from "./painted/spire-zone-6-cover.json";
+import nearOf6 from "./painted/spire-zone-6-near.json";
+import coverOf7 from "./painted/spire-zone-7-cover.json";
+import nearOf7 from "./painted/spire-zone-7-near.json";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -43,11 +56,17 @@ export interface ModeledZone extends ModeledPieces {
     /** Where stars glint once it is dark (world px): in what the clouds leave
      * open. */
     stars: readonly Vec[];
+    /** How many of them glint from the first floor on: for a zone that is
+     * night all the way up. None by default. */
+    starsAtFirst?: number;
+    /** Lanterns and lit windows, which the dusk would put out. */
+    lamps?: readonly SkyLamp[];
+    /** Far lightning, for a storm: where each bolt strikes. */
+    bolts?: readonly SkyBolt[];
   };
 }
 
-/** The zones modeled so far. */
-export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
+export const MODELED_ZONES: Record<number, ModeledZone> = {
   1: {
     name: spireModelId(1),
     cover: coverOf1,
@@ -82,6 +101,219 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
       ],
     },
   },
+  2: {
+    name: spireModelId(2),
+    cover: coverOf2,
+    near: nearOf2,
+    plain: {
+      ground: "#93aca7",
+      wall: "#3a97b0",
+      cover: "#c9d6d0",
+      coverEdge: "#2f5560",
+    },
+    glow: { x: 52, y: 415 },
+    // The sea: day, a rosy evening, night. All of it is water from up here, and
+    // stars belong in a sky: none.
+    sky: {
+      lights: [
+        [236, 176, 208],
+        [58, 84, 150],
+      ],
+      stars: [],
+    },
+  },
+  3: {
+    name: spireModelId(3),
+    cover: coverOf3,
+    near: nearOf3,
+    plain: {
+      ground: "#454b54",
+      wall: "#2b2c44",
+      cover: "#6a6880",
+      coverEdge: "#1a1826",
+    },
+    glow: { x: 52, y: 415 },
+    // Night from the first floor on, and deeper: a few faint stars between the
+    // clouds already there.
+    sky: {
+      lights: [
+        [196, 184, 214],
+        [84, 84, 128],
+      ],
+      // The lanterns on their posts; the two halls' windows and lanterns; the
+      // pagoda's highest windows.
+      lamps: [
+        ...[98, 420, 1180, 1502].map((x) => ({ x, y: -46, r: 11 })),
+        ...[-300, -286, -261].map((x) => ({ x, y: 167, r: 6 })),
+        ...[-210, -195, -169, -143, -117, -101].map((x) => ({
+          x,
+          y: 632,
+          r: 7,
+        })),
+        ...[1802, 1826, 1850].map((x) => ({ x, y: 30, r: 5 })),
+      ],
+      stars: [
+        { x: 298, y: -101 },
+        { x: 588, y: -97 },
+        { x: 1282, y: -95 },
+        { x: -62, y: 140 },
+        { x: -205, y: 425 },
+        { x: 1672, y: 560 },
+        { x: 90, y: -245 },
+        { x: -160, y: -53 },
+        { x: 861, y: -95 },
+        { x: 1168, y: -258 },
+        { x: 1700, y: 430 },
+        { x: 639, y: -279 },
+      ],
+      starsAtFirst: 4,
+    },
+  },
+  4: {
+    name: spireModelId(4),
+    cover: coverOf4,
+    near: nearOf4,
+    plain: {
+      ground: "#9ca0b0",
+      wall: "#b9a9d6",
+      cover: "#e6dcec",
+      coverEdge: "#5b4f86",
+    },
+    glow: { x: 52, y: 415 },
+    // A pink dusk that turns to a night of stars (floor 39 is the Stair of Stars).
+    sky: {
+      lights: [
+        [226, 200, 240],
+        [62, 60, 122],
+      ],
+      stars: [
+        { x: -58, y: 200 },
+        { x: 1707, y: 313 },
+        { x: 300, y: -103 },
+        { x: -77, y: 500 },
+        { x: 1655, y: 480 },
+        { x: 92, y: -243 },
+        { x: -247, y: 496 },
+        { x: 1807, y: 460 },
+        { x: 1176, y: -256 },
+        { x: 640, y: -279 },
+        { x: 1547, y: -240 },
+        { x: 873, y: -277 },
+      ],
+    },
+  },
+  5: {
+    name: spireModelId(5),
+    cover: coverOf5,
+    near: nearOf5,
+    plain: {
+      ground: "#b79b80",
+      wall: "#e2bccb",
+      cover: "#dccaaf",
+      coverEdge: "#5c4025",
+    },
+    glow: { x: 52, y: 415 },
+    // Dawn, which turns to a rose evening: too light for stars.
+    sky: {
+      lights: [
+        [250, 222, 206],
+        [214, 160, 172],
+      ],
+      stars: [],
+    },
+  },
+  6: {
+    name: spireModelId(6),
+    cover: coverOf6,
+    near: nearOf6,
+    plain: {
+      ground: "#5f4438",
+      wall: "#633a47",
+      cover: "#5b4a4c",
+      coverEdge: "#1f1418",
+    },
+    glow: { x: 52, y: 415 },
+    // A sunset over embers, deeper and deeper; a few stars where the smoke is thin.
+    sky: {
+      lights: [
+        [246, 196, 170],
+        [120, 72, 92],
+      ],
+      // The lanterns on their posts, on the strings between the crags' posts, and
+      // the ones let go into the sky.
+      lamps: [
+        ...[98, 420, 1180, 1502].map((x) => ({ x, y: -46, r: 11 })),
+        ...strung(-340, 67, 28.4, 5),
+        ...strung(-160, 530, 23.4, 3),
+        ...strung(1822, 16, 25, 5),
+        ...[
+          { x: -196, y: 34 },
+          { x: -262, y: 92 },
+          { x: -34, y: -168 },
+          { x: -58, y: 318 },
+          { x: -240, y: 388 },
+          { x: 212, y: -214 },
+          { x: 268, y: -176 },
+          { x: 640, y: -262 },
+          { x: 1016, y: -196 },
+          { x: 1078, y: -236 },
+          { x: 1392, y: -182 },
+          { x: 1712, y: 122 },
+          { x: 1858, y: 246 },
+          { x: 1776, y: 330 },
+          { x: 1690, y: 640 },
+        ].map((at) => ({ ...at, r: 5 })),
+      ],
+      stars: [
+        { x: 871, y: -276 },
+        { x: 1701, y: 320 },
+        { x: 1188, y: -196 },
+        { x: 545, y: -245 },
+        { x: 1793, y: 472 },
+        { x: 1564, y: -240 },
+        { x: 298, y: -101 },
+      ],
+    },
+  },
+  7: {
+    name: spireModelId(7),
+    cover: coverOf7,
+    near: nearOf7,
+    plain: {
+      ground: "#464e59",
+      wall: "#4f5b75",
+      cover: "#8994a0",
+      coverEdge: "#1a1e26",
+    },
+    glow: { x: 52, y: 415 },
+    // A storm's dusk; the stars glint where its clouds are thin.
+    sky: {
+      lights: [
+        [190, 196, 214],
+        [92, 100, 140],
+      ],
+      // Close by the court (a computer shows little more beside it), never over
+      // the floor nor behind the fight's words. A climb begins on the left, so the
+      // first, which Low and Reduce motion keep, is there; then the sides take turns.
+      bolts: [
+        { x: -51, y: -92, long: 236, shape: 1 },
+        { x: 1651, y: 0, long: 236, shape: 0 },
+        { x: -46, y: -70, long: 200, shape: 0 },
+        { x: 1962, y: -90, long: 190, shape: 1, turned: true },
+      ],
+      stars: [
+        { x: 1541, y: -241 },
+        { x: -207, y: -37 },
+        { x: 916, y: -250 },
+        { x: 1282, y: -96 },
+        { x: -45, y: 506 },
+        { x: 153, y: -239 },
+        { x: 1737, y: 330 },
+        { x: 582, y: -236 },
+        { x: -143, y: -236 },
+      ],
+    },
+  },
 };
 
 /** The textures a zone is made into: its stones, their shade, its sky in two,
@@ -90,10 +322,8 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
 const SKY_SHEETS = ["rows", "sides", "near"] as const;
 const SHEETS = ["cover", "shade", ...SKY_SHEETS] as const;
 type SheetId = (typeof SHEETS)[number];
-/**
- * Texture px per world px: together no more px than a painted zone's
- * (tests/unit/modeled-spire.test.ts).
- */
+/** Texture px per world px: together within what a phone can spare
+ * (tests/unit/modeled-spire.test.ts). */
 const DENSITY: Record<SheetId, number> = {
   ...PIECE_DENSITY,
   // Any less and its two strips lie side by side in the sheet, half of one empty.
@@ -118,10 +348,10 @@ export interface SpireSheetJob {
 }
 type View = Pick<SpireCourtView, "zone" | "kind" | "look">;
 
-/** The model a view of the Spire shows, unless it is painted by code or a
- * story court's own. */
-export const modeledZoneOf = (v: View) =>
-  v.look ? undefined : MODELED_ZONES[v.zone];
+/** A zone's model; a zone this app doesn't know yet takes the first one's (the
+ * climb's cover is the same in every zone). */
+export const modeledZone = (zone: number): ModeledZone =>
+  MODELED_ZONES[zone] ?? MODELED_ZONES[1];
 
 const FLOOR = { x: 0, y: 0, w: RULES.width, h: RULES.height };
 /** How far the sky's pictures reach in under the platform: no seam. */
@@ -165,7 +395,8 @@ function piecesOf(zone: ModeledZone, sheet: SheetId): SpirePiece[] {
 export const spireSheet = ({ zone, sheet }: SpireSheetJob): PieceSheet => ({
   key: `${spireModelId(zone)}-${sheet}`,
   k: DENSITY[sheet],
-  pieces: piecesOf(MODELED_ZONES[zone]!, sheet),
+  pieces: piecesOf(modeledZone(zone), sheet),
+  tuck: sheet === "near",
 });
 
 /** The platform and the world round it, in world px (the results' stage too). */
@@ -177,25 +408,28 @@ export const paintModeledSky = (c: Ctx, { name, plain }: ModeledZone) =>
   });
 
 /** What a view needs painted: a boss floor keeps its raid's court, and shows
- * the zone's sky alone. */
+ * the zone's sky alone; a story court brings its own (story/court/). */
 export function spireSheetJobs(v: View | undefined): SpireSheetJob[] {
-  if (!v || !modeledZoneOf(v)) return [];
+  if (!v || v.look) return [];
   const sheets = v.kind === "boss" ? SKY_SHEETS : SHEETS;
   return sheets.map((sheet) => ({ kind: "spire-sheet", zone: v.zone, sheet }));
 }
 /** The pictures a view is painted from. */
-const picturesFor = (v: View, { name }: ModeledZone) => [
-  ...new Set([
-    ...(v.kind === "boss" ? [] : [`${name}-floor`]),
-    ...spireSheetJobs(v).map(({ sheet }) => `${name}-${PICTURE[sheet]}`),
-  ]),
-];
+const picturesFor = (v: View) => {
+  const { name } = modeledZone(v.zone);
+  return [
+    ...new Set([
+      ...(v.kind === "boss" ? [] : [`${name}-floor`]),
+      ...spireSheetJobs(v).map(({ sheet }) => `${name}-${PICTURE[sheet]}`),
+    ]),
+  ];
+};
 /** They are loaded first and let go once painted (GroundTextures.ready);
- * undefined where code paints the zone. */
+ * undefined where the view needs none. */
 export function spirePaintedFrom(v: View | undefined, owner: string) {
-  const zone = v && modeledZoneOf(v);
-  if (!zone) return undefined;
-  return paintedFromPictures(picturesFor(v, zone), `${owner} "${zone.name}"`);
+  if (!v || v.look) return undefined;
+  const { name } = modeledZone(v.zone);
+  return paintedFromPictures(picturesFor(v), `${owner} "${name}"`);
 }
 
 /** What the results' stage is painted from: the zone itself, without its cover. */

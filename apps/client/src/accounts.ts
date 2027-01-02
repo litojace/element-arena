@@ -31,8 +31,6 @@ import { preparePhoto } from "./avatar-photo";
 import { idle } from "./svg-raster";
 import type { FitFocus, FittingRoom } from "./screens/fitting-room";
 import {
-  founderState,
-  loadFounder,
   recoverFounder,
   resetFounder,
   type FounderDeps,
@@ -121,7 +119,12 @@ import {
   type BlockedPlayer,
 } from "../../../packages/shared/src/accounts";
 import { askConfirm } from "./ui/hub-panel";
-import { guestWarning } from "./guest-warning";
+import {
+  guestWarning,
+  guestWarningAnswered,
+  guestWarningOwed,
+  oweGuestWarning,
+} from "./guest-warning";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   PET_SKIN_BY_ID,
@@ -157,7 +160,18 @@ import {
 } from "./screens/friends";
 import type { FriendsData, FriendsRoom } from "./screens/friends-view";
 import { authLine } from "./auth/auth-problem";
-import { ApiProblem, isSuspended, problemLine } from "./net/api-problem";
+import {
+  ApiProblem,
+  isSuspended,
+  problemLine,
+  untoldPurchases,
+} from "./net/api-problem";
+import {
+  ACCOUNT_PURCHASES_API,
+  NO_PURCHASES,
+  accountPurchasesSchema,
+  type AccountPurchases,
+} from "../../../packages/shared/src/account-purchases";
 import { askApi, type AskOptions } from "./net/api-request";
 import type { NewItems } from "./new-marks/new-items";
 import { denItem, itemPlace, titleItem } from "./new-marks/item-place";
@@ -239,6 +253,8 @@ const PRELOAD_GAP_MS = 4000;
  * hub anyway (they then arrive a moment later, as before).
  */
 const PROFILE_EXTRAS_MS = 4000;
+/** The Lobby has been clear this long before a new guest is warned. */
+const GUEST_WARNING_BREATH_MS = 600;
 // A session carried from the game's old address (domain-move.ts): out of
 // the address bar before anything else reads it, and "Remember me" set
 // before Supabase stores the session it is swapped for (AccountUI).
@@ -330,6 +346,8 @@ type Hooks = {
   restoreFighter?: (id: CharacterId) => void;
   /** Show the Lobby (the Shop and Wardrobe open inside it). */
   toLobby?: () => void;
+  /** The Lobby is there with nothing over it, and nothing due before it. */
+  lobbyClear: () => boolean;
   /**
    * Where your card (the header's avatar) and the Shop (the header's
    * coins) open instead of the Lobby: the Plaza while you are on it, so
@@ -902,6 +920,7 @@ export class AccountUI {
     }
     this.fromCopy = false;
     this.checked = true;
+    void this.warnNewGuest();
     if (this.account) {
       try {
         localStorage.setItem("arena-has-account", "yes");
@@ -1569,17 +1588,17 @@ export class AccountUI {
   /**
    * Delete the account that is signed in, for good: the server deletes the
    * login and everything that's yours (and revokes Sign in with Apple when
-   * it kept the app's token). `purchasesLost`: the player was told that a
-   * store purchase goes with it; the server refuses with 409 when they
-   * weren't.
+   * it kept the app's token). `told`: the purchases the player was told go
+   * with it; the server refuses when it knows of more (untoldPurchases).
    */
-  async deleteAccount(purchasesLost: boolean) {
+  async deleteAccount(told: AccountPurchases) {
     const apple = !!this.session?.user.identities?.some(
       (i) => i.provider === "apple",
     );
     const reply = (await this.api("/api/account/delete", {
       confirm: true,
-      purchasesLost: purchasesLost || undefined,
+      purchasesLost: told.founder || undefined,
+      coinsLost: told.coins,
     })) as { appleRevoked?: boolean };
     this.confirmedGuestLogout = false;
     await this.signOutHere(true);
@@ -1784,9 +1803,9 @@ export class AccountUI {
           message.textContent = authLine(error, "starting as a guest");
           return;
         }
+        if (data.session) oweGuestWarning(data.session.user.id);
         await this.setSession(data.session);
         element<HTMLDialogElement>("dialog").close();
-        await this.warnNewGuest();
       };
     form.onsubmit = async (event) => {
       event.preventDefault();
@@ -2665,7 +2684,12 @@ export class AccountUI {
   private profileHost?: HTMLElement;
   private profileData: Pick<
     ProfileData,
-    "progress" | "progressProblem" | "raids" | "nameStatus" | "stamps"
+    | "progress"
+    | "progressProblem"
+    | "raids"
+    | "nameStatus"
+    | "stamps"
+    | "purchases"
   > = { progress: null, raids: null, nameStatus: null };
   /**
    * The player card and profile: a panel inside the Lobby (HUD → your
@@ -2781,14 +2805,16 @@ export class AccountUI {
         deleteAccount: async () => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.card"));
-          // The server asks again when the account owns the Founder pack
-          // and the form didn't say so: the form then shows the warning.
-          await this.deleteAccount(!!founderState().status?.owned).catch(
-            async (error: { status?: number }) => {
-              if (error.status === 409) await loadFounder(this.founderDeps());
-              throw error;
-            },
-          );
+          // The server asks again when the account bought something the form
+          // didn't name: the form then names it.
+          await this.deleteAccount(
+            this.profileData.purchases ?? NO_PURCHASES,
+          ).catch((error: unknown) => {
+            const purchases = untoldPurchases(error);
+            if (purchases)
+              this.profileData = { ...this.profileData, purchases };
+            throw error;
+          });
         },
         retry: () => this.loadProfile(accountId),
         ranks: () => void this.showLeaderboard(),
@@ -2818,10 +2844,16 @@ export class AccountUI {
       void loadFriendsMet(accountId, (path) => this.api(path)).then(() =>
         this.profileScreen?.refresh(),
       );
-    // Whether the account owns a store purchase, for the delete warning.
-    void loadFounder(this.founderDeps()).then(() =>
-      this.profileScreen?.refresh(),
-    );
+    // What the account bought for real money, for the delete warning.
+    void this.api(ACCOUNT_PURCHASES_API)
+      .then((said) => {
+        const purchases = accountPurchasesSchema.parse(said);
+        if (this.account?.id !== accountId) return;
+        this.profileData = { ...this.profileData, purchases };
+        this.profileScreen?.refresh();
+      })
+      // Unknown: the server asks before it deletes (untoldPurchases).
+      .catch(() => {});
     void loadStamps((path) => this.fetchCopy(path)).then((stamps) => {
       if (this.account?.id !== accountId) return;
       this.profileData = { ...this.profileData, stamps };
@@ -3055,40 +3087,38 @@ export class AccountUI {
     });
   }
   /**
-   * A new guest pass, said plainly once, when it's made: everything plays,
-   * but it lives on this device only and can't be recovered once lost
+   * A new guest pass, said plainly once, on their first Lobby: everything
+   * plays, but it lives on this device only and can't be recovered once lost
    * (logging out, clearing the app's data, a new phone). Save my account
    * opens the player card, whose first block saves it with an email.
    */
   /**
    * A new guest's warning is due or showing: the Lobby tour waits for it
-   * (main.ts startTour), then starts once it is answered ("guest-warning-done").
+   * (settings/help.ts startTour), then starts once it is answered
+   * ("guest-warning-done").
    */
   guestWarningPending = false;
   private async warnNewGuest() {
-    if (!this.account?.guest) return;
+    const { id, guest } = this.account ?? {};
+    if (!id || !guest || this.guestWarningPending || !guestWarningOwed(id))
+      return;
     this.guestWarningPending = true;
     try {
-      await this.showGuestWarning();
+      // Over the Lobby with nothing in front of it, and a breath after what
+      // came before: the log-in's curtain, or the training match and the
+      // fighter chosen after it.
+      for (let clear = 0; clear < GUEST_WARNING_BREATH_MS; clear += 100) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        if (this.account?.id !== id || !this.account.guest) return;
+        if (curtainCovers() || !this.hooks.lobbyClear()) clear = -100;
+      }
+      const save = await askConfirm(guestWarning());
+      guestWarningAnswered();
+      if (save && this.account?.guest) await this.saveAccount();
     } finally {
       this.guestWarningPending = false;
       window.dispatchEvent(new Event("guest-warning-done"));
     }
-  }
-  private async showGuestWarning() {
-    // Over the Lobby, once the log-in's loading curtain has come and gone
-    // (not under it, nor beside it while it fades). It starts a moment after
-    // the log-in, so wait for the Lobby itself; never more than 20 s.
-    const end = performance.now() + 20_000;
-    while (
-      performance.now() < end &&
-      (!document.body.classList.contains("hub-active") || curtainCovers())
-    )
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    if (!this.account?.guest) return;
-    const save = await askConfirm(guestWarning());
-    if (!save || !this.account?.guest) return;
-    await this.saveAccount();
   }
   /** Where saving the account was asked from: back there once the player
    * closes the card, not when they go on to another screen. */

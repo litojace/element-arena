@@ -31,10 +31,9 @@ const CHERRY = "#e8354b",
 const PAW = {
   fur: { lit: "#e6c6ca", mid: "#b5d5cc", deep: "#a6dacc", ink: INK },
 };
-const cherries =
-  line("M-2.6 2Q-2 -4 2 -6M3 2.6Q3.4 -2 2 -6", "#2f8a55", 1.4) +
-  flat("M2 -6Q6 -9 8 -5.6Q5 -3.6 2 -6Z", "#3fae62") +
-  [-3, 3.4]
+const LEAF = flat("M2 -6Q6 -9 8 -5.6Q5 -3.6 2 -6Z", "#3fae62");
+const pair = (xs: readonly number[]) =>
+  xs
     .map(
       (x, i) =>
         dot(x, 3.4 + i * 0.6, 3.3, 3.2, INK) +
@@ -42,6 +41,15 @@ const cherries =
         dot(x - 0.8, 2.6 + i * 0.6, 0.7, 0.7, "#ffffff"),
     )
     .join("");
+const cherries =
+  line("M-2.6 2Q-2 -4 2 -6M3 2.6Q3.4 -2 2 -6", "#2f8a55", 1.4) +
+  LEAF +
+  pair([-3, 3.4]);
+/** From the side one hangs half behind the other: still round, not flat. */
+const cherriesAside =
+  line("M1.8 2Q1.8 -3 0.6 -6M-1.4 2.6Q-1.6 -2 0.6 -6", "#2f8a55", 1.4) +
+  group(LEAF, "translate(-.6 0) scale(.6 1)") +
+  pair([1.8, -1.4]);
 
 const { front, side } = ARM_POSES.lumoth;
 /** Short puffed sleeves, each in a white turned-up cuff. */
@@ -276,10 +284,12 @@ const cap = (k: Kit, dir: RedesignView) => {
   )}${
     dir === "up"
       ? ""
-      : group(
-          cherries,
-          `translate(${side ? mid - half * 0.42 : mid} 56) scale(${side ? 0.9 : 1.1} 1.1)`,
-        )
+      : side
+        ? group(
+            cherriesAside,
+            `translate(${(mid - half * 1.03).toFixed(1)} 56) scale(1.1)`,
+          )
+        : group(cherries, `translate(${mid} 56) scale(1.1 1.1)`)
   }</g>`;
 };
 

@@ -252,57 +252,23 @@
 :root[data-ui="poster"] .story-comic .sc-panel.is-scenery {
   background: var(--paper);
 }
-/* A figure's shadow on the ground (story/comic/figure-shade.ts): its
-   contact, dark and right under the feet, and under that its cast, soft and
-   as big as its body, falling as the place's painted shadows do. Gradients,
-   no blur, so it costs nothing to move. */
-:root[data-ui="poster"] .story-comic .sc-panel {
-  /* The painters' shade (scenery/paint/brush.ts castShade), a little deeper. */
-  --shade: 26, 17, 18;
-  --contact: 0.72;
-}
-:root[data-ui="poster"] .story-comic .sc-panel.is-light-moon {
-  --shade: 6, 5, 16;
-  /* Night stone is dark itself: the feet's own shadow has to beat it. */
-  --contact: 0.92;
-}
+/* A figure's shadow on the ground, one soft picture (story/comic/
+   figure-shade.ts places it, shade-node.ts paints it): its box centred under
+   the feet, and growing about them as its figure leaves the ground. */
 :root[data-ui="poster"] .story-comic .sc-shade {
   position: absolute;
-  /* Centered under the feet (figure-shade.ts). */
   --across: calc(-50% + var(--aside));
   translate: var(--across) var(--down);
-  background: radial-gradient(
-    closest-side,
-    rgba(var(--shade), calc(var(--contact) * var(--near, 1))),
-    rgba(var(--shade), calc(var(--contact) * var(--near, 1) * 0.84)) 45%,
-    rgba(var(--shade), 0)
-  );
+  transform-origin: var(--feet) 50%;
   pointer-events: none;
 }
-:root[data-ui="poster"] .story-comic .sc-shade::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  height: var(--cast-size);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  transform: var(--cast);
-  opacity: var(--cast-dark);
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--shade)),
-    rgba(var(--shade), 0.9) 38%,
-    rgba(var(--shade), 0.46) 68%,
-    rgba(var(--shade), 0)
-  );
-}
-/* The shadow a lamp behind a figure throws in front of it (cast-shadow.ts):
+/* A shadow the page is about, thrown by a lamp behind (cast-shadow.ts):
    its picture turned over at its feet and pushed away from the lamp. */
 :root[data-ui="poster"] .story-comic .sc-cast {
   position: absolute;
   width: auto;
-  transform-origin: 50% 100%;
+  translate: calc(var(--aside) + var(--moved, 0px)) 0;
+  transform-origin: 50% var(--feet);
   transform: matrix(
     1,
     0,

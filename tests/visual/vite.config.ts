@@ -5,9 +5,16 @@ import { defineConfig } from "vite";
 import { castGuard, VISUAL_CAST } from "./cast-guard";
 import { standInSongs } from "./song-stand-in";
 
+/** Two checkouts may share one node_modules, each with its own harness on its
+ *  own port: each keeps its own pre-bundled packages, or the second server's
+ *  start takes Phaser away from a page the first is showing ("504 Outdated
+ *  Optimize Dep"), and a comic goes on without its cast. */
+const port = Number(process.env.VISUAL_PORT) || 4179;
+
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 export default defineConfig({
   root: here("./harness"),
+  cacheDir: here(`../../node_modules/.vite/visual-${port}`),
   publicDir: here("../../apps/client/public"),
   resolve: {
     alias: [
@@ -43,7 +50,7 @@ export default defineConfig({
     ),
   },
   server: {
-    port: Number(process.env.VISUAL_PORT) || 4179,
+    port,
     strictPort: true,
     fs: { allow: [here("../..")] },
   },
@@ -51,6 +58,20 @@ export default defineConfig({
   plugins: [
     standInSongs(),
     ...(VISUAL_CAST ? [castGuard(VISUAL_CAST)] : []),
+    {
+      // index.html names the boot screen's sky as the game's page does
+      // (/src/…), from the client's folder.
+      name: "boot-sky-pictures",
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          req.url = req.url?.replace(
+            /^\/src\/(?=welcome-deck\/painted\/)/,
+            `/@fs${here("../../apps/client/src/")}`,
+          );
+          next();
+        });
+      },
+    },
     {
       // Pictures the game server serves by id (docs/hidden-picks.md,
       // "Avatars"): any player's avatar is the default one here, and a

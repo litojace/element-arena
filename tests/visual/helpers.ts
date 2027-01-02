@@ -40,7 +40,11 @@ export async function exposeBattleGame(page: Page, name: string, also = "") {
   });
 }
 
-export async function openHub(page: Page) {
+export const openHub = (page: Page) =>
+  openGame(page, () => page.locator("#lobby-play").isVisible());
+
+/** The game from its start, connected, until `inside` and the loading gone. */
+export async function openGame(page: Page, inside: () => Promise<boolean>) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   // VISUAL_DELTA=1: every room in this run is sent as the server sends it
@@ -75,7 +79,7 @@ export async function openHub(page: Page) {
     .poll(
       async () => {
         await page.evaluate(() => (window as any).__sock.fire("connect"));
-        return page.locator("#lobby-play").isVisible();
+        return inside();
       },
       { timeout: 30_000, intervals: [500, 1000] },
     )
@@ -474,4 +478,11 @@ export async function dismissBought(page: Page) {
     .locator(".bought:not([data-held]) .bought-actions [data-bought-later]")
     .click();
   await expect(page.locator(".bought")).toHaveCount(0);
+}
+
+/** The results are up and take a press: one that leaves them waits until the
+ *  thumb of the fight has rested (results/screen/match-thumb.ts). */
+export async function resultsTakePresses(page: Page) {
+  await expect(page.locator(".rx")).toBeVisible();
+  await page.waitForTimeout(750);
 }

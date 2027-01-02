@@ -278,7 +278,7 @@ const lines: Lines<typeof welcome> = {
     "Los bloques de piedra frenan disparos, tuyos y suyos. Pelea alrededor de ellos.",
   "welcome.help.orbs.title": "Agarra los orbes",
   "welcome.help.orbs.text":
-    "Aparecen orbes arriba y abajo de la cancha. El verde cura {heal}% de vida; el dorado da {energy} de carga de definitiva.",
+    "Aparecen orbes arriba y abajo de la cancha. El verde cura {heal}% de vida; el dorado da {energy} de carga de definitiva. En 1v1 sale uno a la vez; en 2v2 y todos contra todos, uno en cada punto.",
   "welcome.help.ring.title": "Quédate en el anillo",
   "welcome.help.ring.text":
     "En los últimos {seconds} segundos de una ronda, el círculo seguro se encoge al centro. Afuera pierdes vida.",

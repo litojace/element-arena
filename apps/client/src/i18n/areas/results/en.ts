@@ -112,23 +112,6 @@ export const results = {
   "results.records.unconfirmed": "Counts once everyone’s game has saved it.",
   "results.standings.wins": "Round wins",
 
-  // The first match's coach (battle-coach.ts).
-  "results.coach.goal.one": "Win this round to take the match!",
-  "results.coach.goal.other": "Win {n} rounds to take the match!",
-  "results.coach.key.stick": "STICK",
-  "results.coach.key.attack": "ATTACK",
-  "results.coach.key.skill": "SKILL",
-  "results.coach.key.dash": "DASH",
-  "results.coach.key.goal": "GOAL",
-  "results.coach.move.touch": "Drag the left side of the screen to move",
-  "results.coach.move": "Move around",
-  "results.coach.attack.touch": "Tap the big button to attack",
-  "results.coach.attack": "Basic attack (hold to keep hitting)",
-  "results.coach.skill.touch": "Tap a skill button",
-  "results.coach.skill": "Use a skill",
-  "results.coach.dash.touch": "Tap Dash to dodge an attack",
-  "results.coach.dash": "Dash to dodge an attack",
-
   // The daily gift (daily-gift.ts).
   "results.gift.aria": "Daily gift",
   "results.gift.kicker": "Daily gift · Day {day} of {days}",
@@ -180,6 +163,8 @@ export const results = {
   "results.end.lobby": "Lobby",
   "results.end.waiting": "Waiting…",
   "results.end.ready": "{n}/{total} ready",
+  "results.end.nextOne": "The next match is one round too. You've got this!",
+  "results.end.nextRounds": "Next match: win {n} rounds to take it.",
   "results.end.fromFloor": "From floor {floor}",
   "results.end.raid.cleared.solo": "Cleared in {time} · {damage} damage",
   "results.end.raid.survived.solo": "Held on for {time} · {damage} damage",

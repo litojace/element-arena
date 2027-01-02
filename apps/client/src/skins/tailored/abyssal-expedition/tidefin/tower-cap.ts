@@ -1,3 +1,4 @@
+import { edgeOn, roundShape } from "../../props/edge-on";
 import {
   dot,
   line,
@@ -31,6 +32,15 @@ const CAP: CloseCap = {
     return line(by(4.4), INK, 6.2) + line(by(4.4), CORAL.base, 3.6);
   },
 };
+const porthole = (x: number, y: number) =>
+  dot(x, y, 5.4, 5.4, INK) +
+  dot(x, y, 4, 4, BRASS.base) +
+  dot(x, y, 2.5, 2.5, "#0d4254") +
+  line(
+    `M${x - 1.4} ${+(y - 0.6).toFixed(1)}Q${x - 1} ${+(y - 1.6).toFixed(1)} ${x + 0.4} ${+(y - 1.7).toFixed(1)}`,
+    "#ffffff",
+    0.9,
+  );
 /** Its tower, a porthole in it, and the periscope looking ahead. */
 const tower = (k: Kit, dir: RedesignView) => {
   const x = dir === "left" ? 98 : 100,
@@ -50,10 +60,18 @@ const tower = (k: Kit, dir: RedesignView) => {
         1.5,
       ),
     ) +
-    dot(x, 47.6, 5.4, 5.4, INK) +
-    dot(x, 47.6, 4, 4, BRASS.base) +
-    dot(x, 47.6, 2.5, 2.5, "#0d4254") +
-    line(`M${x - 1.4} 47Q${x - 1} 46 ${x + 0.4} 45.9`, "#ffffff", 0.9) +
+    (dir === "left"
+      ? edgeOn(
+          { at: [x - half - 0.4, 46.4], turn: 9 },
+          {
+            shape: roundShape(4.8),
+            wall: BRASS.deep,
+            face: porthole(0, 0),
+            deep: 2,
+            wide: 0.54,
+          },
+        )
+      : porthole(x, 47.6)) +
     eyepiece(k, dir, scope)
   );
 };
