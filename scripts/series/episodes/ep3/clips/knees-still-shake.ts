@@ -1,14 +1,17 @@
 /** Shot 7: what Pyranda says once it has heard how many floors they climbed. */
 import { alive, blinks } from "../../../engine/acting";
-import { both, FRONT, turning } from "../../../engine/arm-poses";
+import { both, FRONT, strides, turning } from "../../../engine/arm-poses";
 import { faceAt, type FaceMark } from "../../../engine/faces";
+import { gaitAt, stepsOver } from "../../../engine/gait";
+import { RIG_TALL } from "../../../engine/studio";
 import { swung } from "../../../engine/tail-moves";
 import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, ease, mix, unsure } from "../../../engine/time";
-import { tilts } from "../../ep2/cast/leaning";
+import { bows, tilts } from "../../ep2/cast/leaning";
+import type { Actor } from "../cast/roof-actors";
 import { FACING_EYE } from "../roof-map";
 import { facing } from "../roof/views";
-import { FORTY_FLOORS, SWAPPED } from "../shots/forty-floors";
+import { FIRST, FORTY_FLOORS, SWAPPED } from "../shots/forty-floors";
 import { shotOf, type Clip } from "./clip";
 import { lineIn, saying } from "./lines";
 
@@ -33,14 +36,39 @@ const trembleOf = (t: number, late: number) =>
   Math.sin(2 * Math.PI * TREMBLES.pace * (t - late));
 /** One small puff of its flame, as it looks up at us. */
 const PUFFS = [1.24, 1.56] as const;
-/** Then the two change places: Pyranda hops off to the right, and Voltkit goes
- *  behind it into the doorway. The camera draws back for them, to shot 8's. */
-const CHANGE = [1.8, 2.26] as const,
+/** Then Pyranda is in the door's way: it gets up and steps aside to the right,
+ *  and Voltkit goes behind it to the outside of the open leaf. The camera draws
+ *  back for them, to shot 8's. */
+const UP_AT = 1.72,
+  CHANGE = [UP_AT + 0.06, 2.3] as const,
   LENSES = {
-    x: [-5.05, -4.42],
-    wide: [1.9, 2.6],
+    x: [-5.05, -4.24],
+    wide: [1.9, 2.9],
     horizon: [480, 560],
   } as const;
+const SIZE = 1 / RIG_TALL,
+  ASIDE = stepsOver({
+    ...{ from: FIRST.pyranda.x, to: SWAPPED.pyranda.x, size: SIZE, lifts: 3 },
+  });
+/** On its feet, the knees still soft, to the right. */
+function stepsAside(pyranda: Actor, t: number): Actor {
+  const k = ease(t, ...CHANGE),
+    x = mix(FIRST.pyranda.x, SWAPPED.pyranda.x, k),
+    gait = gaitAt(ASIDE, { x, y: 0, size: SIZE }, "right");
+  return {
+    ...pyranda,
+    ...{ facing: "right", sits: undefined, says: undefined, turned: undefined },
+    ...{ mood: "worried", gaze: undefined, mouth: "small", legs: gait.legs },
+    at: { x, y: mix(FIRST.pyranda.y, SWAPPED.pyranda.y, k), up: 0 },
+    arms: strides("pyranda", gait.swing),
+    tail: { ...swung(TAILS.low, 8 * gait.swing), fire: 0.7 },
+    act(s) {
+      alive(s, t, 7, 0.5);
+      bows(s, 7);
+      s.move(0, -gait.rise + 2 * (1 - ease(t, UP_AT, UP_AT + 0.14)));
+    },
+  };
+}
 const lensAt = (k: number) => {
   const between = ([a, b]: readonly [number, number]) => mix(a, b, k);
   return facing(between(LENSES.x), between(LENSES.wide), {
@@ -61,36 +89,36 @@ export const KNEES_STILL_SHAKE: Clip = {
         free: trembleOf(t, 0.04),
       },
       change = ease(t, ...CHANGE),
-      hop = bump(t, ...CHANGE),
       goes = (from: number, to: number) => mix(from, to, change);
     return {
       lens: lensAt(ease(t, CHANGE[0] - 0.25, CHANGE[1])),
       who: [
-        {
-          ...pyranda,
-          ...{ says: undefined, mood: face.mood, gaze: face.gaze },
-          mouth: saying(WE_DID, t, "small" as const, "worried"),
-          arms: turning(both(FRONT.lap), both(ON_ITS_KNEE, FRONT.lap), holds),
-          tail: {
-            ...swung(swaying(TAILS.low, t, 4), 7 * knees.free),
-            fire: 0.6 + 0.9 * bump(t, ...PUFFS),
-          },
-          at: {
-            ...pyranda.at,
-            x: goes(pyranda.at.x, SWAPPED.pyranda.x),
-            up: 0.13 * hop,
-          },
-          act(s) {
-            alive(s, t, 7, 0.9);
-            tilts(s, -4 + 6 * bump(t, 0.25, 0.7) + 2 * sinks);
-            // (Its knees are still weak: it gives a little, slowly.)
-            s.move(0.9 * unsure(t) * (1 - 0.6 * sinks), 0);
-            s.p.head.y += 1.6 * sinks;
-            s.p.legL.rotation += 0.07 * knees.held;
-            s.p.legR.rotation += 0.07 * knees.free;
-            s.shut(Math.max(shut, blinks(t, [1.6], 0.2)));
-          },
-        },
+        t >= UP_AT
+          ? stepsAside(pyranda, t)
+          : {
+              ...pyranda,
+              ...{ says: undefined, mood: face.mood, gaze: face.gaze },
+              mouth: saying(WE_DID, t, "small" as const, "worried"),
+              arms: turning(
+                both(FRONT.lap),
+                both(ON_ITS_KNEE, FRONT.lap),
+                holds,
+              ),
+              tail: {
+                ...swung(swaying(TAILS.low, t, 4), 7 * knees.free),
+                fire: 0.6 + 0.9 * bump(t, ...PUFFS),
+              },
+              act(s) {
+                alive(s, t, 7, 0.9);
+                tilts(s, -4 + 6 * bump(t, 0.25, 0.7) + 2 * sinks);
+                // (Its knees are still weak: it gives a little, slowly.)
+                s.move(0.9 * unsure(t) * (1 - 0.6 * sinks), 0);
+                s.p.head.y += 1.6 * sinks;
+                s.p.legL.rotation += 0.07 * knees.held;
+                s.p.legR.rotation += 0.07 * knees.free;
+                s.shut(Math.max(shut, blinks(t, [1.6], 0.2)));
+              },
+            },
         {
           ...voltkit,
           at: {

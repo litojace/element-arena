@@ -9,6 +9,7 @@ import { bump, ease, mix, swings } from "../../../engine/time";
 import { bows, earsBack, leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { MOSSLOTH_STEPS } from "../plan/moments";
+import { ELEVATOR } from "../roof-map";
 import { KEYHOLE } from "../shots/keyhole";
 import { VISITORS } from "../shots/visitors";
 import { shotOf, type Clip } from "./clip";
@@ -89,7 +90,7 @@ const DING_AT = 0.12,
   EARS_FIRST = 0.1,
   JUMP = { long: 0.42, high: 0.17 } as const,
   /** How far Mossloth's one step brings it. */
-  STEP = 0.16,
+  STEP = 0.7,
   /** Then Pyranda's knees give, for good. */
   KNEES_GIVE = [1.3, 1.62] as const;
 /** Like a brush; then it comes down. */
@@ -111,6 +112,8 @@ const DING: Clip = {
             ...mossloth.at,
             x: mossloth.at.x + comes,
           },
+          // (Over the sill with its second foot.)
+          rides: mossloth.at.x + comes < ELEVATOR.x1,
           act(s) {
             alive(s, t, 1.1, 0.8);
             // Its weight goes to the foot that stays.
@@ -176,6 +179,8 @@ const AN_ELEVATOR = lineIn(11, "ep3-04-pyranda"),
   /** How its light goes up with its flame. */
   OUTRAGE = { fire: 2, glows: 1.7 } as const;
 const FLAT: TailPose = { bends: [-28, -16, -8, -2, 18] };
+/** Out far enough to clear its head, and then upright. */
+const STRAIGHT_UP: TailPose = { bends: [-8, 0, 42, 84, 88] };
 /** Its orb drawn in under itself: better not say anything. */
 const TUCKED_IN: TailPose = { bends: [-34, -40, 20, 120, 170] };
 const THERE_WAS_ONE: Clip = {
@@ -226,7 +231,8 @@ const THERE_WAS_ONE: Clip = {
                 // One beat on the floor with its first word.
                 { at: WORDS_AT[0] - 0.1, pose: TAILS.rests, over: 0.1 },
                 { at: WORDS_AT[0] + 0.02, pose: FLAT, over: 0.07 },
-                { at: STANDS[0], pose: TAILS.stiff, over: 0.16, whips: 10 },
+                // (Straight up: to the side it would lick Voltkit's nose.)
+                { at: STANDS[0], pose: STRAIGHT_UP, over: 0.16, whips: 6 },
                 { at: FALLS[0], pose: FLAT, over: 0.34 },
               ],
               t,

@@ -16,6 +16,9 @@ const OVER_THEIR_HEADS = along(-8, 5.4, {
   ...{ y: -0.53, horizon: 640, eye: { x: 20, y: 1.87, up: 2.6 } },
 });
 
+/** Mossloth, until its doors are open: behind the glass and the sill. */
+const IN_THE_CAB = { x: -8.52, y: -0.62 } as const;
+
 export const VISITORS: readonly RoofShot[] = [
   {
     shot: 10,
@@ -25,7 +28,7 @@ export const VISITORS: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "mossloth", facing: "down", leaves: true },
-          ...{ at: { x: -8.1, y: -0.62, up: 0 }, layer: -1 },
+          ...{ at: { ...IN_THE_CAB, up: 0 }, layer: -1, rides: true },
           ...{ mood: "gentle", mouth: "shut" },
         },
         {

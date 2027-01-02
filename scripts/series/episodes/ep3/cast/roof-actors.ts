@@ -21,6 +21,7 @@ import {
 import type { FigurePose } from "../../../engine/figures";
 import { armsOverFeet } from "../props/arms-over-feet";
 import { armsThatEnd } from "./arm-ends";
+import { sidesCut } from "./sheet-edge";
 import { armsOnLid } from "../props/arms-on-lid";
 import { layArm } from "../../../engine/lay-arm";
 import { FORMS, type LipShape } from "../../../engine/lip-shapes";
@@ -533,6 +534,13 @@ export async function createRoofActors(
         figures.drawAgain();
         return ends;
       }),
+    /** Of those just stood there: whose drawing goes past its own sheet. */
+    cutOff: (actors: readonly Actor[]) =>
+      actors.flatMap(({ id }) =>
+        sidesCut(sheets.get(id)!.figure.canvas).map(
+          (side) => `${id}'s drawing is cut off at the ${side} of its sheet`,
+        ),
+      ),
     /** Only poses them, `since` seconds after they settled, with no picture:
      *  what of each is on the floor (check-breath.mts), and how its flame burns,
      *  in degrees from upright in the picture, clockwise (check-flames.mts). */

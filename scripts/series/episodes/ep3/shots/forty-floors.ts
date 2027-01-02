@@ -1,11 +1,14 @@
 /** Shots 3 to 8: up from the fortieth floor, and what may have come after
  *  them. Voltkit bounces; Pyranda can't stand. */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
+import { FRAME } from "../../../engine/camera";
 import { mix } from "../../../engine/time";
 import { TAILS } from "../../../engine/tail-poses";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
+import type { Lens } from "../../ep2/kitchen/lens";
 import { HEAD_PARTS, raisedHead } from "../props/raised-head";
 import { facing, lowBy } from "../roof/views";
+import { hipToTheDoor } from "./hip-to-the-door";
 import type { RoofShot } from "./shot";
 
 /** The row they stand in, before the stairs' door. */
@@ -17,17 +20,29 @@ export const BAG = { x: -5.38, y: Y + 0.42, up: 0 } as const;
 const ON_HEAD = { onHead: true } as const;
 /** Where the two are from shot 4 until they change places at the end of 7, and
  *  where they are then. */
-const FIRST = {
+export const FIRST = {
   // (Past the open door's edge: nearer to the wall it would be in the leaf.)
   pyranda: { x: -4.75, y: Y + 0.25, up: 0 },
   voltkit: { x: -3.6, y: Y, up: 0 },
 } as const;
 export const SWAPPED = {
-  pyranda: { x: -3.92, y: Y, up: 0 },
-  voltkit: { x: -4.82, y: -2.05, up: 0 },
+  pyranda: { x: -3.38, y: Y, up: 0 },
+  voltkit: hipToTheDoor(1),
 } as const;
 /** The camera of shot 8, which 7 ends with. */
-export const BOTH_AT_THE_DOOR = facing(-4.42, 2.6, { y: Y, horizon: 560 });
+export const BOTH_AT_THE_DOOR = facing(-4.24, 2.9, { y: Y, horizon: 560 });
+/** Shot 5's camera. From above, or the landing's edge hides the steps; and from
+ *  the left, so that the black doorway is before Pyranda's eyes, not behind its
+ *  head. */
+const FROM_THE_LEFT = { x: -6.6, y: 0.7, up: 2.1 } as const,
+  SHOT_5 = { middle: -4.52, wide: 2.75, horizon: 330 } as const;
+const PAST_ITS_FACE: Lens = {
+  ...lowBy(FROM_THE_LEFT, SHOT_5.wide, Y, SHOT_5.horizon),
+  middle: {
+    x: FRAME.width * (0.5 - (SHOT_5.middle - FROM_THE_LEFT.x) / SHOT_5.wide),
+    y: SHOT_5.horizon,
+  },
+};
 /** From the front, its ears down, in radians. */
 const EARS_LOW = { ears: 0.4 } as const;
 
@@ -89,12 +104,8 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
     }),
   },
   {
-    // From above, or the landing's edge hides the steps.
     shot: 5,
-    lens: {
-      ...lowBy({ x: -4.36, y: 0.7, up: 2.1 }, 2.55, Y, 330),
-      middle: { x: 525, y: 330 },
-    },
+    lens: PAST_ITS_FACE,
     state: OPEN,
     staged: ({ bagOnFloor }) => ({
       things: [bagOnFloor(BAG, -12)],
@@ -163,7 +174,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
   {
     shot: 8,
     lens: BOTH_AT_THE_DOOR,
-    state: { stairsDoor: 0.22 },
+    state: OPEN,
     staged: ({ bagOnFloor }) => ({
       things: [bagOnFloor(BAG, -12)],
       who: [

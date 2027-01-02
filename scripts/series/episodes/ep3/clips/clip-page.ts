@@ -123,6 +123,8 @@ export async function openClip(fonts: FontUrls, number: number) {
     },
     /** Whose arm ends in sight in the picture drawn last. */
     ends: () => stage.actors.armsThatEnd(present),
+    /** Whose drawing goes past its own sheet in the picture drawn last. */
+    cutOff: () => stage.actors.cutOff(present),
     /** What shows of far legs beside tails in the picture drawn last. */
     farLegs: () => stage.actors.farLegs(present),
     /** Where its lines were when it last stood there. */

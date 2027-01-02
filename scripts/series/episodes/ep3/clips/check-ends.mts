@@ -1,6 +1,6 @@
 /**
- * No arm that stops in sight, away from its body (cast/arm-ends.ts), in the
- * shots that move:
+ * No arm that stops in sight, away from its body (cast/arm-ends.ts), and nobody
+ * cut off at the edge of its sheet (cast/sheet-edge.ts), in the shots that move:
  *   npx tsx scripts/series/episodes/ep3/clips/check-ends.mts [shot…]
  * Looks four times a second; fails where one does.
  */
@@ -56,6 +56,8 @@ const [looks, wrong] = await withServer(async () => {
   );
   return [looks, wrong];
 });
-console.log(`${looks} looks, ${wrong} arms that end in sight`);
+console.log(
+  `${looks} looks, ${wrong} arms that end in sight, or drawings cut off`,
+);
 if (!looks) throw new Error("No shot was looked at: the check saw nothing");
 if (wrong) process.exitCode = 1;

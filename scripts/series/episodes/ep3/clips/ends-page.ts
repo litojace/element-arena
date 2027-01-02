@@ -1,4 +1,5 @@
-/** In the page: the arms that end in sight in a shot. For check-ends.mts. */
+/** In the page: the arms that end in sight in a shot, and the drawings that go
+ *  past their sheets. For check-ends.mts. */
 import type { FontUrls } from "../../../engine/fonts";
 import { CLIPS } from "./all";
 import { openClip } from "./clip-page";
@@ -10,6 +11,8 @@ export async function endsIn(fonts: FontUrls, shot: number, looks: number) {
   return Array.from({ length: Math.ceil(clip.seconds * looks) }, (_, i) => {
     const t = i / looks;
     clip.frame(t);
-    return { t, ends: clip.ends() };
+    // (First: looking for arms draws on the same sheets.)
+    const cutOff = clip.cutOff();
+    return { t, ends: [...cutOff, ...clip.ends()] };
   });
 }

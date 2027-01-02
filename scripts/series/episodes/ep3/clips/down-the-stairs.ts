@@ -19,6 +19,8 @@ const TURN = Math.PI * 2;
 const DID_IT_FOLLOW_US = lineIn(5, "ep3-n1-pyranda-follow");
 /** What goes to the stairs, one after the other. */
 const LOOKS = { eyes: 0.5, head: 0.78, body: 1.34 } as const;
+/** Voltkit, when it sees that Pyranda only pants. */
+const GLAD_AGAIN = 0.75;
 const BACKS = [DRIPS_AT + 0.08, DRIPS_AT + 0.4] as const,
   BACK_BY = 0.07;
 /** Ears, in radians: from the front each to its own side, tired and up to hear;
@@ -83,6 +85,10 @@ export const DOWN_THE_STAIRS: Clip = {
   shot: shotOf(FORTY_FLOORS, 5),
   seconds: 3.9,
   faces: {
+    voltkit: [
+      { from: 0, mood: "worried" },
+      { from: GLAD_AGAIN, mood: "happy" },
+    ],
     pyranda: [
       { from: 0, mood: "worried" },
       { from: LOOKS.eyes, mood: "worried", gaze: "left" },
@@ -95,9 +101,11 @@ export const DOWN_THE_STAIRS: Clip = {
       {
         ...voltkit,
         tail: swaying(TAILS.pleased, t * 1.6, 6),
+        // (Still worried for it, out of shot 4; then it is all right.)
+        mood: t < GLAD_AGAIN ? "worried" : "happy",
         act(s) {
           alive(s, t, 3.2, 0.8);
-          s.shut(blinks(t, [0.9, 3]));
+          s.shut(blinks(t, [GLAD_AGAIN - 0.08, 3]));
         },
       },
     ],

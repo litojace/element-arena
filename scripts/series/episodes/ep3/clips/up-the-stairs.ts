@@ -8,6 +8,7 @@ import { bump, clamp, ease, mix } from "../../../engine/time";
 import { bows, earsBack, leansBack, tilts } from "../../ep2/cast/leaning";
 import { ROCKS, SLAMS } from "../plan/moments";
 import { FORTY_FLOORS } from "../shots/forty-floors";
+import { hipToTheDoor } from "../shots/hip-to-the-door";
 import { BURSTS_OUT } from "./bursts-out";
 import { shotOf, type Clip } from "./clip";
 import { CRAWLS_OUT } from "./crawls-out";
@@ -98,6 +99,17 @@ const HIP_AT = SLAMS - 0.06,
 /** Swept in round its own leg, out of the door's way. */
 const DRAWN_IN: TailPose = { bends: [-30, -34, 30, 110, 150] },
   BUSHY: TailPose = { bends: [2, 14, 34, 56, 78] };
+/** Open as it was, walked round by its hip, and shut by one last bump. */
+const doorAt = (t: number) =>
+  mix(1, 0.36, ease(t, 0.05, HIP_AT - 0.1)) *
+  (1 - clamp((t - SLAMS + 0.12) / 0.12));
+/** Shot 7 has sent it here; it sits down again. */
+const PLUMPS = [0, 0.2] as const;
+/** Two small steps to the side, with the door. */
+const STEPS = [
+  [0.05, 0.25],
+  [0.22, 0.44],
+] as const;
 const HIP_SHUTS_IT: Clip = {
   shot: shotOf(FORTY_FLOORS, 8),
   seconds: 1.1,
@@ -107,15 +119,11 @@ const HIP_SHUTS_IT: Clip = {
       looks = t >= LOOK_AT,
       starts = bump(t, SLAMS, SLAMS + 0.3);
     return {
-      // (Open as it was, brought round by its back, and shut by the hip.)
-      state: {
-        stairsDoor:
-          mix(1, 0.4, ease(t, 0.05, HIP_AT - 0.1)) *
-          (1 - clamp((t - SLAMS + 0.12) / 0.12)),
-      },
+      state: { stairsDoor: doorAt(t) },
       who: [
         {
           ...voltkit,
+          at: hipToTheDoor(doorAt(t)),
           tail: swung(
             tailThrough(
               [
@@ -138,13 +146,16 @@ const HIP_SHUTS_IT: Clip = {
             // The hip first away from the door, then against it; the head
             // stays where it is, turned to us.
             leansBack(s, 6 * bumps - 2.5 * winds);
-            s.move(2 * winds - 5 * bumps, 0);
+            s.move(1.2 * winds - 3 * bumps, 0);
+            s.p.legL.y -= 2.2 * bump(t, ...STEPS[0]);
+            s.p.legR.y -= 2.2 * bump(t, ...STEPS[1]);
             tilts(s, 7 * bumps - 2 * winds + 2 * Math.sin(t * 7));
           },
         },
         {
           ...pyranda,
           facing: looks ? "right" : pyranda.facing,
+          sits: ease(t, ...PLUMPS),
           tail: {
             ...tailThrough(
               [
