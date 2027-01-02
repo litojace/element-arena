@@ -63,7 +63,7 @@ const lines: Lines<typeof front> = {
     "이 이메일 링크는 만료됐거나 이미 사용됐어요. 이미 이메일을 인증했다면 그냥 로그인하세요.",
   "front.link.emailFailed":
     "이메일 링크가 작동하지 않았어요. 다시 시도해 주세요.",
-  "front.quick.language": "언어",
+  "front.language": "언어: {name}",
   "front.curtain.title": "아레나 여는 중…",
   "front.curtain.paused": "연결이 잠깐 멈췄어요",
   "front.curtain.offline": "오프라인이에요",

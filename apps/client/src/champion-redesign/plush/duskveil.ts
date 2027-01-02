@@ -1,8 +1,10 @@
+import { CHAMPION_OUTLINE } from "../../art-outline";
 import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { duskveilSleeves, nearShoulder, nearSleeve } from "../duskveil-dress";
+import { openShoulder, outOfRobe, type OpenSleeve } from "../duskveil-raised";
 import { lantern, litEye } from "../duskveil-light";
 import {
   definitions,
@@ -12,6 +14,7 @@ import {
   line,
   mirroredPath,
   path,
+  swelling,
 } from "../kit";
 import { framed } from "../frame";
 import { sided } from "../limbs";
@@ -19,7 +22,7 @@ import type { Redesign, RedesignContext, RedesignView } from "../registry";
 import { metal, star } from "./materials";
 import { lampLight, sheen, type Kit } from "./soft";
 import { jointsOf } from "./joints";
-import { PAWS } from "./limb-motion";
+import { WIDE_SLEEVES } from "./limb-motion";
 
 /**
  * Duskveil, polished: the little lantern wraith. Its cloth has weight and
@@ -211,23 +214,31 @@ const SHOULDER = {
   mantle: ["M118 119Q138 124 146 138", ""],
   hood: ["M112 112Q138 120 146 138", "Q111 125 108 112"],
 } as const;
+type SleeveLine = Pick<OpenSleeve, "cloth" | "edge"> & Partial<OpenSleeve>;
+/** A sleeve at rest, its root cut straight where the scarf covers it. */
+const resting = ([from, to]: readonly [string, string]): SleeveLine => {
+  const edge = `${from}Q150 146 150 152Q142 158 129 154Q127 143 115 134${to}`;
+  return { cloth: `${edge}Z`, edge };
+};
+const RAISED: SleeveLine = openShoulder({
+  from: [128.9, 122.8],
+  edge: "Q140.4 128.2 146 138Q150 146 150 152Q142 158 129 154Q127 143",
+  armpit: [115, 134],
+});
 /** A wide sleeve with a small pale hand in it. */
 const sleeve = (
   k: Kit,
   t: Tones,
   name: string,
-  at: (d: string) => string,
   handX: number,
-  [from, to]: readonly [string, string] = SHOULDER.mantle,
+  { cloth, edge, ends = [] }: SleeveLine,
+  at = (d: string) => d,
 ) => {
-  const edge = at(
-    `${from}Q150 146 150 152Q142 158 129 154Q127 143 115 134${to}`,
-  );
   return (
     dot(handX, 156, 7, 6.6, t.p.dark) +
     dot(handX, 156, 5.7, 5.3, mixHex(t.p.light, "#ffffff", 0.3)) +
     k.form(
-      `${edge}Z`,
+      at(cloth),
       k.linear(
         name,
         [0, 118, 0, 156],
@@ -238,8 +249,11 @@ const sleeve = (
         ],
       ),
       line(at("M129 151Q140 154 150 149"), t.deep, 3.4, 0.55),
-      { outline: edge },
-    )
+      { outline: at(edge) },
+    ) +
+    ends
+      .map((end) => flat(at(swelling(end, CHAMPION_OUTLINE)), t.p.dark))
+      .join("")
   );
 };
 const mantle = (k: Kit, t: Tones, dir: RedesignView) => {
@@ -302,7 +316,8 @@ export const duskveilPolished: Redesign = {
     glow: "#7dffe1",
     accent: "#120b26",
   },
-  ...PAWS,
+  ...WIDE_SLEEVES,
+  raisedAsResting: "worn",
   pivots: jointsOf({
     arm: [118, 126],
     tail: [140, 157],
@@ -322,22 +337,39 @@ export const duskveilPolished: Redesign = {
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
-    const under = ctx.sleeveless ? SHOULDER.hood : SHOULDER.mantle;
-    const arms = {
-      armL: side ? "" : sleeve(k, t, "sleeveL", sided(-1), 60, under),
-      armR: side
-        ? sleeve(k, t, "sleeveN", nearSleeve, 82, [
-            SHOULDER.mantle[0],
-            nearShoulder(119),
-          ])
-        : sleeve(k, t, "sleeveR", sided(1), 140, under),
-    };
+    const line =
+      ctx.arms === "raised"
+        ? RAISED
+        : resting(ctx.sleeveless ? SHOULDER.hood : SHOULDER.mantle);
+    const arms = side
+      ? {
+          armL: "",
+          armR: sleeve(
+            k,
+            t,
+            "sleeveN",
+            82,
+            resting([SHOULDER.mantle[0], nearShoulder(119)]),
+            nearSleeve,
+          ),
+        }
+      : {
+          armL: sleeve(k, t, "sleeveL", 60, line, sided(-1)),
+          armR: sleeve(k, t, "sleeveR", 140, line),
+        };
     return {
       layers: {
         legL: "",
         legR: "",
         body: robe(k, t, dir),
-        ...(ctx.sleeve ? duskveilSleeves(k, dir, ctx.sleeve, arms) : arms),
+        ...(ctx.sleeve
+          ? duskveilSleeves(k, dir, ctx.sleeve, ctx.arms, arms)
+          : side
+            ? arms
+            : {
+                armL: outOfRobe(k, "sleeveL", ctx.arms, arms.armL, true),
+                armR: outOfRobe(k, "sleeveR", ctx.arms, arms.armR),
+              }),
         scarf: mantle(k, t, dir),
         tail: crook(
           k,

@@ -1,5 +1,6 @@
 import type { ArmRest } from "../../champion-redesign/plush/arm-rest";
 import type { Pt } from "../../champion-redesign/kit";
+import { RAISED_FROM } from "../../champion-redesign/plush/joints";
 
 /**
  * The two who fold their paws on the belly (ARM_POSES has none for them): the
@@ -7,8 +8,9 @@ import type { Pt } from "../../champion-redesign/kit";
  * it as to any arm. They lie over the torso, not under it.
  */
 export interface FoldedArms extends ArmRest {
-  /** Where the body draws them from when they are raised, and how large. */
-  raised: { front: Pt; side: Pt; size?: number };
+  /** Where the body draws them from when they are raised, and how large;
+   *  `reach`: how much further back a sleeve begins (raisedArm). */
+  raised: { front: Pt; side: Pt; size?: number; reach: number };
 }
 export const PYRANDA_ARMS: FoldedArms = {
   front: {
@@ -41,7 +43,7 @@ export const PYRANDA_ARMS: FoldedArms = {
     ],
     wrist: 0.6,
   },
-  raised: { front: [116, 126], side: [105, 126] },
+  raised: { ...RAISED_FROM, reach: 4 },
 };
 export const SUNBARA_ARMS: FoldedArms = {
   front: {
@@ -74,5 +76,5 @@ export const SUNBARA_ARMS: FoldedArms = {
     ],
     wrist: 0.6,
   },
-  raised: { front: [134, 124], side: [109, 127], size: 1.12 },
+  raised: { front: [134, 124], side: [109, 127], size: 1.12, reach: 22 },
 };
