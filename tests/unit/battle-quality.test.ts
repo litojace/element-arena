@@ -6,6 +6,8 @@ import {
   AUTO_START_LEVEL,
   autoStartWhy,
   forgetOlderLearning,
+  COMFORT_WINDOWS,
+  comfortMisses,
   LEARNED_GENERATION,
   isAndroid,
   type BattleCeiling,
@@ -438,4 +440,51 @@ it("remembers a climb to High for the next session, under the week's ceiling", (
   } finally {
     g.localStorage = before;
   }
+});
+
+it("starts a rematch's report afresh, though the scene never restarts", () => {
+  const { g, run } = governor("auto", "medium");
+  g.restart();
+  const climb =
+    (BATTLE_PROBE.warmup + BATTLE_PROBE.window * BATTLE_PROBE.fastWindows) /
+      1000 +
+    1;
+  expect(run(climb, 1000 / 60)).toEqual(["high"]);
+  expect(g.matchStart).toEqual({ level: "medium", why: "learned" });
+  expect(g.comfort).toBe("00000");
+  // The match ends and its report goes; the same room plays again.
+  g.beginMatch();
+  expect(g.matchStart).toEqual({ level: "high", why: "measured" });
+  expect(g.comfort).toBe("");
+});
+
+it("carries comfortable windows over from one match to the next", () => {
+  const { g, run } = governor("auto", "medium");
+  const three = (BATTLE_PROBE.warmup + BATTLE_PROBE.window * 3) / 1000 + 0.5;
+  expect(run(three, 1000 / 60)).toEqual([]);
+  g.beginMatch();
+  // Two more make five: reporting a match does not start the count again.
+  expect(run((BATTLE_PROBE.window * 2) / 1000, 1000 / 60)).toEqual(["high"]);
+});
+
+it("says which comfort line each window missed", () => {
+  const { fastPace, fastP90, fastJank } = BATTLE_PROBE;
+  expect(comfortMisses(fastPace, fastP90, fastJank)).toBe(0);
+  expect(comfortMisses(fastPace + 1, fastP90, fastJank)).toBe(1);
+  expect(comfortMisses(fastPace, fastP90 + 1, fastJank)).toBe(2);
+  expect(comfortMisses(fastPace, fastP90, fastJank + 0.01)).toBe(4);
+  // 60 fps on average, but one frame in eight late (24 ms): p90 alone.
+  const uneven = governor("auto", "low");
+  uneven.run(12, (i) => (i % 8 === 7 ? 24 : 15.6));
+  expect(uneven.g.comfort).toBe("22");
+  // 25 fps misses all three.
+  const slow = governor("auto", "low");
+  slow.run(12, 40);
+  expect(slow.g.comfort).toBe("77");
+  // A long match keeps its first windows; nothing is judged off Auto.
+  slow.run((COMFORT_WINDOWS + 5) * 4, 40);
+  expect(slow.g.comfort).toHaveLength(COMFORT_WINDOWS);
+  const manual = governor("low");
+  manual.run(20, 40);
+  expect(manual.g.comfort).toBe("");
 });

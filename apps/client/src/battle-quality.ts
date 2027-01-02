@@ -265,6 +265,20 @@ export interface BattleStart {
   why: BattleStartWhy;
 }
 
+/** What kept a 4 s window from counting as comfortable (added up: 0 is
+ * comfortable, 5 is pace and jank). */
+export const COMFORT_MISS = { pace: 1, p90: 2, jank: 4 };
+/** Windows kept for the match report, one digit each: 20 minutes of play. */
+export const COMFORT_WINDOWS = 300;
+/** Judge a window by BATTLE_PROBE's three comfort lines (ms, ms, share). */
+export function comfortMisses(pace: number, p90: number, jank: number) {
+  return (
+    (pace <= BATTLE_PROBE.fastPace ? 0 : COMFORT_MISS.pace) +
+    (p90 <= BATTLE_PROBE.fastP90 ? 0 : COMFORT_MISS.p90) +
+    (jank <= BATTLE_PROBE.fastJank ? 0 : COMFORT_MISS.jank)
+  );
+}
+
 export class BattleQualityGovernor {
   level: BattleQuality;
   private last: number | undefined;
@@ -277,8 +291,10 @@ export class BattleQualityGovernor {
   private left = new Map<BattleQuality, number>();
   /** Why the current level was chosen. */
   private why: BattleStartWhy;
-  /** The level the current match started at, and why (restart()). */
+  /** The level the current match started at, and why (beginMatch()). */
   matchStart: BattleStart;
+  /** The current match's windows so far, a COMFORT_MISS digit each. */
+  comfort = "";
   constructor(
     private setting: () => GraphicsSetting = graphicsSetting,
     remembered: BattleQuality | null = read(),
@@ -357,11 +373,21 @@ export class BattleQualityGovernor {
   }
   /** Start over after a scene (re)start: warm up again before judging. */
   restart() {
-    this.matchStart = { level: this.current(), why: this.why };
+    this.beginMatch();
     this.last = undefined;
     this.warm = 0;
     this.intervals = [];
     this.counted = 0;
+  }
+  /**
+   * Start the next match's report: where it starts, no windows yet. A
+   * rematch in the same room keeps the scene, so restart() alone left its
+   * report with the first match's start (3 of 20 Android reports in a row,
+   * 19-22 Dec 2026). Measuring carries on: this changes no level.
+   */
+  beginMatch() {
+    this.matchStart = { level: this.current(), why: this.why };
+    this.comfort = "";
   }
   /** Feed every rendered frame's time (ms). Returns a new level on a change. */
   frame(now: number): BattleQuality | undefined {
@@ -398,11 +424,9 @@ export class BattleQualityGovernor {
     this.counted = 0;
     const isSlow =
       median > BATTLE_PROBE.slowMedian || jank >= BATTLE_PROBE.jankShare;
-    const isFast =
-      !isSlow &&
-      pace <= BATTLE_PROBE.fastPace &&
-      p90 <= BATTLE_PROBE.fastP90 &&
-      jank <= BATTLE_PROBE.fastJank;
+    const misses = comfortMisses(pace, p90, jank);
+    if (this.comfort.length < COMFORT_WINDOWS) this.comfort += misses;
+    const isFast = !isSlow && misses === 0;
     this.slow = isSlow ? this.slow + 1 : 0;
     this.fast = isFast ? this.fast + 1 : 0;
     const index = BATTLE_LEVELS.indexOf(this.level);

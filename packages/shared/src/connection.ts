@@ -141,6 +141,14 @@ export const battlePerfSchema = z
         "ceiling",
       ])
       .optional(),
+    /** On Auto: each 4 s window's comfort verdict, a digit each: 0
+     * comfortable, else the lines missed added up (1 pace, 2 p90, 4 jank;
+     * client battle-quality.ts, COMFORT_MISS). */
+    comfort: z
+      .string()
+      .regex(/^[0-7]+$/)
+      .max(300)
+      .optional(),
     /** Canvas pixels per CSS pixel. */
     density: z.number().min(0.25).max(8),
     memory: z.number().min(0).max(1024).optional(),
