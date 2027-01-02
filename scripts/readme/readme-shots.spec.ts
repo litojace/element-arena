@@ -168,7 +168,8 @@ const ranks: Scene = {
 };
 /**
  * A party of four in the leader's den (the Space Deck), the leader in the
- * middle; three take a pet along, each beside them (docs/pets.md).
+ * middle; three take a pet along, each beside them (docs/pets.md). Under each
+ * name stands the title they wear, a rank badge before it.
  */
 const party: Scene = {
   name: "party",
@@ -195,12 +196,14 @@ const party: Scene = {
         code: "PARTY4",
         leader: me,
         members: [
-          { id: me, name: "Blaze", character: "pyranda" },
+          { id: me, name: "Blaze", character: "pyranda", rank: "Flare III" },
           {
             id: "22222222-2222-4222-8222-222222222222",
             name: "Mika",
             avatar: "ea-avatar-055",
             character: "tidefin",
+            title: "Lone Mountain",
+            rank: "Tempest I",
             pet: { species: "shellkin", skin: "pet-shellkin-classic" },
           },
           {
@@ -208,6 +211,8 @@ const party: Scene = {
             name: "Juno",
             avatar: "ea-avatar-066",
             character: "astrabun",
+            title: "Mountain Conqueror",
+            rank: "Spark II",
             pet: { species: "quillpup", skin: "pet-quillpup-cometking" },
           },
           {
@@ -215,6 +220,7 @@ const party: Scene = {
             name: "Bo",
             avatar: "ea-avatar-063",
             character: "glacelle",
+            title: "First Victory",
           },
         ],
         room: null,
