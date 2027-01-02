@@ -56,8 +56,9 @@ const tiles = (html: string) =>
     (m) => m[1],
   );
 /** The tiles of the "New in the Shop" grid only. */
+// To the next heading: each card for sale has a box of its own inside.
 const newTiles = (html: string) =>
-  tiles(html.match(/fit-picks fit-new"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? "");
+  tiles(html.match(/fit-picks fit-new"[^>]*>([\s\S]*?)(?:<h3|$)/)?.[1] ?? "");
 
 beforeEach(() => fresh.collections.clear());
 

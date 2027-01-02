@@ -22,13 +22,20 @@
    pet's own shadow (--pet-floor-y and --pet-floor-h, pets-view.ts), so the
    pet stands in the middle of it: a Shellkin's shadow is its whole shell's,
    its middle well behind its front feet (owner, 22 Dec: on a disc centred
-   on its feet, the turtle and its shadow sat too high). */
+   on its feet, the turtle and its shadow sat too high).
+
+   One size for every pet and skin, in the Shop and My Pets: its art box is
+   0.42 of the fighter's host, which makes a pet's body about 60% of a
+   champion's height on the same stage, and the tallest skin (World Seed, its
+   tree and ring) shorter than a champion (owner, 1 Jan 2027: "t thấy trên
+   mobile size hơi to"; tests/visual/pet-stage-size.spec.ts). */
 :root[data-ui="poster"] .pet-stage-pet {
   position: relative;
   display: block;
-  width: min(78%, 62cqh, 280px);
+  width: calc(var(--fit-host-w) * 0.42);
   aspect-ratio: 1;
-  margin-top: 4%;
+  /* Its floor where a fighter's stands. */
+  margin-top: 12%;
 }
 :root[data-ui="poster"] .pet-stage-pet::before {
   content: "";
@@ -113,9 +120,11 @@
   :root[data-ui="poster"] .pet-stage-show {
     place-items: end center;
   }
+  /* A phone's camera stands further from a fighter (shop-stage/camera.ts,
+     restCamera): the pet goes with it, and its floor too. */
   :root[data-ui="poster"] .pet-stage-pet {
-    width: min(78%, 56cqh, 280px);
-    margin: 0 0 4px;
+    width: calc(var(--fit-host-w) * 0.37);
+    margin: 0 0 12px;
   }
 }
 

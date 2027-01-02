@@ -282,6 +282,12 @@ game was yellow):
     on her pale marble). The
     title's server line and hint are cream words with it, no chip. On a dark scene the cream recipe holds: the Shop stage's Hold
     to compare is a bare icon and word.
+  - **The preview stage's buttons are one row at every size** (owner, 1 Jan
+    2027: "trên ipad/desktop thì thiết kế dàn nút giống trên phone luôn cho
+    đồng bộ"): Your look at the top left, Entrance and Victory at the top
+    right, bare icons (`themes/poster/stage-buttons.css`; larger on a tablet
+    and a desktop). Each one's word is its name for a screen reader and shows
+    under it for a mouse or a keyboard.
   - **One recipe** (`tokens.css`): `--bare-ink` (cream), `--bare-hot`
     (gold), `--bare-icon-edge` (the outline, a `filter` for an icon),
     `--bare-word-edge` (the same as a `text-shadow` for words) and
