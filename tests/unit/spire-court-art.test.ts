@@ -279,7 +279,24 @@ describe("summit courts", () => {
       expect(Math.min(x, 1600 - x, y, 900 - y)).toBeLessThan(40);
     }
     expect(SPIRE_PHONE_CONTROLS.length).toBeGreaterThan(0);
-  }); // Recorded with the raid worlds repainted to the PvP courts' standard (world-art/, 5 Dec 2026).
+  });
+  it.each([
+    [10, paintSpireSummitGrade, "17:988c926"],
+    [20, paintLagoonSummitGrade, "249:f2c81c52"],
+    [30, paintLanternSummitGrade, "386:d4b50821"],
+    [40, paintDreamSummitGrade, "641:4352ae5a"],
+    [50, paintRadiantSummitGrade, "746:f3370c74"],
+    [60, paintEmberSummitGrade, "1118:6e2bc7bb"],
+    [70, paintStormSummitGrade, "707:543c6732"],
+  ])(
+    "floor %i's grade paints exactly as it did (recorded 2 Jan 2027)",
+    (_, grade, recorded) => {
+      const log: string[] = [];
+      grade(recordingContext(log));
+      expect(fingerprint(log)).toBe(recorded);
+    },
+  );
+  // Recorded with the raid worlds repainted to the PvP courts' standard (world-art/, 5 Dec 2026).
   it("the Storm Twins' own Conductor Ring paints exactly as it did (recipe recorded with the painted worlds)", () => {
     const log: string[] = [];
     const undo = installRecordingDocument(log);
