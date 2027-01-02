@@ -67,7 +67,7 @@
   color: var(--bare-hot);
 }
 :root[data-ui="poster"] .welcome-gate .gate-language:active::before {
-  filter: brightness(0.86);
+  filter: brightness(0.72) drop-shadow(0 1px 1px rgba(64, 26, 48, 0.35));
 }
 :root[data-ui="poster"] .welcome-gate .gate-language:focus-visible {
   outline: 2px solid var(--gold);
@@ -99,12 +99,16 @@
   :root[data-ui="poster"] .welcome-gate .gate-language {
     gap: 4px;
     min-inline-size: 110px;
-    padding-inline: 5px;
+    padding: 9px 5px 5px;
     font-size: 13px;
   }
   :root[data-ui="poster"] .welcome-gate .gate-language .menu-option-icon {
     inline-size: 17px;
     block-size: 17px;
+  }
+  /* Its foot clear of the lookout's pom-pom; the touch target keeps 44 px. */
+  :root[data-ui="poster"] .welcome-gate .gate-language::before {
+    inset-block-end: 4px;
   }
   :root[data-ui="poster"] .welcome-gate .gate-language::after {
     left: -6px;

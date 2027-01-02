@@ -106,6 +106,13 @@ for (const size of SIZES) {
         poster ? ".quick-menu-trigger" : ".title-quick",
       );
       const status = await box(page, "#title-status");
+      // Its ink outline closes a plain space: the words need a wider one
+      // ("Server online" read as one word).
+      const gap = await page.locator("#title-status").evaluate((e) => {
+        const style = getComputedStyle(e);
+        return parseFloat(style.wordSpacing) / parseFloat(style.fontSize);
+      });
+      expect(gap).toBeGreaterThanOrEqual(0.3);
       for (const b of [who, quick, status, brand, prompt]) {
         expect(inside(b, view)).toBe(true);
         expect(b.x).toBeGreaterThanOrEqual(inset.left);
