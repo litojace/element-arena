@@ -28,7 +28,7 @@ Every picture with champions round the device (all ten) also waits for the champ
 **What the final take waits for** (taken only on the lead session's word):
 
 - raised arms and mended shoulders (`claude/raised-arm-shoulder-2-0`), which the drafts already draw on;
-- Voltkit's redrawn goggles (`claude/voltkit-goggles-2-0`);
+- this branch brought up to 2.0, which has Voltkit's redrawn goggles (#2267);
 - the bending tails and the accessories;
 - the arenas still in draft;
 - the in-app purchase review picture;
