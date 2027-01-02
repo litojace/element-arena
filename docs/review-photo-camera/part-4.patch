@@ -1,0 +1,639 @@
+From d53965ba92fd303050f6d56fb35c9be7fef1c943 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 14:50:17 +0000
+Subject: [PATCH] The Plaza paints your own fighter first [skip ci]
+
+Your fighter in the skin you wear goes before everyone else's; what was left
+to paint of your last look is dropped; then emotes on your screen, then the
+nearest.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJs7XYrx9BBAtBDCERc
+---
+ apps/client/src/plaza/plaza-in-view.ts     |  2 +
+ apps/client/src/plaza/plaza-paint-queue.ts | 53 +++++++++++++-----
+ apps/client/src/plaza/plaza-rig.ts         | 50 ++++++++++++-----
+ apps/client/src/plaza/plaza-scene.ts       | 46 +++++++++++-----
+ docs/network-performance.md                |  5 +-
+ tests/unit/plaza-paint-queue.test.ts       | 60 ++++++++++++++++----
+ tests/unit/plaza-rig-order.test.ts         | 64 ++++++++++++++++++++++
+ tests/visual/plaza-emote-moves.spec.ts     | 24 +++++---
+ tests/visual/plaza-hugged.spec.ts          |  2 +-
+ 9 files changed, 245 insertions(+), 61 deletions(-)
+ create mode 100644 tests/unit/plaza-rig-order.test.ts
+
+diff --git a/apps/client/src/plaza/plaza-in-view.ts b/apps/client/src/plaza/plaza-in-view.ts
+index 3be029e2..363e0017 100644
+--- a/apps/client/src/plaza/plaza-in-view.ts
++++ b/apps/client/src/plaza/plaza-in-view.ts
+@@ -48,6 +48,8 @@ export const inSeen = (seen: SeenBox, x: number, y: number, r: Reach) =>
+ 
+ /** How far each of the Plaza's small live things goes from its spot. */
+ export const REACH = {
++  /** Somebody standing there, their name included. */
++  fighter: { side: 50, up: 110, down: 12 },
+   /** A jump pad's glow (46 × 29). */
+   pad: { side: 48, up: 31, down: 31 },
+   /** A butterfly at 1.3 times its size, its shadow under it. */
+diff --git a/apps/client/src/plaza/plaza-paint-queue.ts b/apps/client/src/plaza/plaza-paint-queue.ts
+index 0a69d485..a9dbca14 100644
+--- a/apps/client/src/plaza/plaza-paint-queue.ts
++++ b/apps/client/src/plaza/plaza-paint-queue.ts
+@@ -11,13 +11,24 @@
+  */
+ 
+ /**
+- * Who goes first: what somebody waits for now, then what shows nearby, then
+- * what may be needed later. "ahead" work only ever takes time the frames
++ * Who goes first: you, then what somebody waits for now, then what shows
++ * nearby, then what may be needed later. "ahead" work only ever takes time the frames
+  * leave over: on a phone with none to spare it isn't done.
+  */
+-export const LANES = ["now", "near", "ahead"] as const;
++export const LANES = ["yours", "now", "near", "ahead"] as const;
+ export type Lane = (typeof LANES)[number];
+ export type PaintJob = AsyncGenerator<void, void>;
++/** When a job's turn comes: its lane, and in that lane the least `away`
++ *  (how far from you it shows, Plaza px). */
++export interface Turn {
++  lane: Lane;
++  away: number;
++}
++interface Queued<Owner> extends Turn {
++  owner: Owner;
++  job: PaintJob;
++  started: boolean;
++}
+ 
+ /** One quiet moment: whether it came by itself, and what is left of it. */
+ export interface QuietMoment {
+@@ -38,6 +49,7 @@ export type WaitForQuiet = (
+  * 3 s where it only adds motion, at a step of a few ms each time.
+  */
+ const PATIENCE_MS: Record<Lane, number | undefined> = {
++  yours: 60,
+   now: 60,
+   near: 120,
+   ahead: undefined,
+@@ -80,7 +92,7 @@ export const waitForQuiet: WaitForQuiet = (run, patience) => {
+ };
+ 
+ export class PaintQueue<Owner extends object> {
+-  private jobs: { owner: Owner; lane: Lane; job: PaintJob }[] = [];
++  private jobs: Queued<Owner>[] = [];
+   private asked: { cancel(): void; lane: Lane } | null = null;
+   private recheck: ReturnType<typeof setTimeout> | undefined;
+   private busy = false;
+@@ -96,17 +108,24 @@ export class PaintQueue<Owner extends object> {
+   hold(held: (lane: Lane) => boolean) {
+     this.held = held;
+   }
+-  add(owner: Owner, lane: Lane, job: PaintJob) {
+-    this.jobs.push({ owner, lane, job });
++  add(owner: Owner, { lane, away }: Turn, job: PaintJob) {
++    this.jobs.push({ owner, lane, away, job, started: false });
+     this.go();
+   }
+-  /** Move an owner's work up to `lane`, if it waits in a later one. */
+-  hurry(owner: Owner, lane: Lane) {
+-    for (const j of this.jobs)
+-      if (j.owner === owner && LANES.indexOf(lane) < LANES.indexOf(j.lane))
+-        j.lane = lane;
++  /** Asked for again: an owner's work moves up to `lane`, if it waits in a
++   *  later one, and is as far `away` as it is now. */
++  hurry(owner: Owner, { lane, away }: Turn) {
++    for (const j of this.jobs) {
++      if (j.owner !== owner) continue;
++      if (LANES.indexOf(lane) < LANES.indexOf(j.lane)) j.lane = lane;
++      j.away = away;
++    }
+     this.go();
+   }
++  /** Nobody wants an owner's work any more. */
++  drop(owner: Owner) {
++    this.jobs = this.jobs.filter((j) => j.owner !== owner);
++  }
+   /** Work left to do (tests, and the waits above). */
+   get length() {
+     return this.jobs.length;
+@@ -125,11 +144,16 @@ export class PaintQueue<Owner extends object> {
+     this.recheck = undefined;
+   }
+ 
+-  /** The job to go on with: the first of the first lane that may go. */
++  /** The job to go on with, of the first lane that may go: the one begun
++   *  there, or else the nearest (of two as near, the one asked for first). */
+   private first() {
+     for (const lane of LANES) {
+-      const j = this.jobs.find((j) => j.lane === lane);
+-      if (j && !this.held(lane)) return j;
++      const mine = this.jobs.filter((j) => j.lane === lane);
++      if (!mine.length || this.held(lane)) continue;
++      return (
++        mine.find((j) => j.started) ??
++        mine.reduce((best, j) => (j.away < best.away ? j : best))
++      );
+     }
+     return undefined;
+   }
+@@ -171,6 +195,7 @@ export class PaintQueue<Owner extends object> {
+       const j = this.first();
+       if (!j || this.stopped) return;
+       if (j.lane === "ahead" && moment.left() < AHEAD_LEAST_MS) return;
++      j.started = true;
+       let done = true;
+       try {
+         done = !!(await j.job.next()).done;
+diff --git a/apps/client/src/plaza/plaza-rig.ts b/apps/client/src/plaza/plaza-rig.ts
+index 45c42c8f..44103cfd 100644
+--- a/apps/client/src/plaza/plaza-rig.ts
++++ b/apps/client/src/plaza/plaza-rig.ts
+@@ -47,7 +47,7 @@ import {
+   PLAZA_SPRITE_TALL,
+   PLAZA_SPRITE_TOP,
+ } from "./plaza-cosmetics";
+-import { PaintQueue, type Lane } from "./plaza-paint-queue";
++import { PaintQueue, type Turn } from "./plaza-paint-queue";
+ import { oneWayViews } from "./plaza-one-way";
+ import { freeHands, paintHands, type Hands } from "./plaza-hands-paint";
+ import { claspingArm, liftedArm } from "./plaza-paw";
+@@ -152,16 +152,22 @@ function free(r: PlazaRig) {
+ const painting = new PaintQueue<PlazaRig>();
+ /**
+  * What the Plaza paints first. Until the scene is whole (its ground and
+- * your sprite: `scene`), no rig paints. After that, yours and those an
+- * emote waits on go ahead, while the nearest few's walking rigs also wait
++ * your sprite: `scene`), no rig paints. After that, yours go first, then
++ * those an emote waits on, while the nearest few's walking rigs also wait
+  * for the side and back views still to paint (`views`). A rig only adds
+  * motion to a picture already there; those pictures are the scene, and on a
+  * slow phone (or CI) the two fought for the same quiet moments: the views
+  * and the townsfolk's sprites landed seconds late.
+  */
+ export function plazaRigsWait(scene: () => boolean, views: () => boolean) {
+-  painting.hold((lane) => scene() || (lane !== "now" && views()));
++  painting.hold(
++    (lane) => scene() || ((lane === "near" || lane === "ahead") && views()),
++  );
+ }
++/** Yours; somebody's who shows near you; what may be needed later. */
++export const YOURS: Turn = { lane: "yours", away: 0 };
++const NEARBY: Turn = { lane: "near", away: 0 },
++  AHEAD: Turn = { lane: "ahead", away: 0 };
+ /** Every view a fighter is drawn in. */
+ const VIEWS: readonly PlazaView[] = ["down", "left", "up"];
+ 
+@@ -179,21 +185,39 @@ export function plazaRig(
+   character: string,
+   look: SkinLook | null,
+   view: PlazaView = "down",
+-  /** An emote waits on it (or you'll emote soon): paint it first. */
+-  soon = false,
++  /** When it is its turn to be painted. Yours: `yourRigs`. */
++  turn: Turn = NEARBY,
+ ): PlazaRig {
+   const id = idOf(character),
+     key = keyOf(id, look, view),
+-    lane: Lane = soon ? "now" : "near",
+     known = rigs.get(key);
+   if (known) {
+     // Most recently asked last.
+     rigs.delete(key);
+     rigs.set(key, known);
+-    if (!known.ready) painting.hurry(known, lane);
++    if (!known.ready) painting.hurry(known, turn);
+     return known;
+   }
+-  return newRig(id, look, view, lane);
++  return newRig(id, look, view, turn);
++}
++/** Your own look's rigs not painted yet, in every view. */
++let yours: PlazaRig[] = [];
++/**
++ * Your own fighter's rigs in every view, before everyone else's; returns the
++ * front one. What was still to paint of the look you had before is let go:
++ * nobody sees it any more, and it would only keep this one waiting.
++ */
++export function yourRigs(character: string, look: SkinLook | null): PlazaRig {
++  const now = VIEWS.map((view) => plazaRig(character, look, view, YOURS));
++  for (const old of yours) if (!old.ready && !now.includes(old)) forget(old);
++  yours = now;
++  return now[0]!;
++}
++/** A rig nobody waits for: not painted any further. */
++function forget(rig: PlazaRig) {
++  painting.drop(rig);
++  for (const [key, r] of rigs) if (r === rig) rigs.delete(key);
++  free(rig);
+ }
+ /**
+  * Paint these looks' rigs in every view ahead of need, in time the frames
+@@ -207,14 +231,14 @@ export function paintRigsAhead(
+     for (const view of VIEWS) {
+       const id = idOf(character);
+       if (rigs.size >= KEEP) return;
+-      if (!rigs.has(keyOf(id, skin, view))) newRig(id, skin, view, "ahead");
++      if (!rigs.has(keyOf(id, skin, view))) newRig(id, skin, view, AHEAD);
+     }
+ }
+ function newRig(
+   id: CharacterId,
+   look: SkinLook | null,
+   view: PlazaView,
+-  lane: Lane,
++  turn: Turn,
+ ) {
+   const redesign = plazaDesign(id);
+   const rig: PlazaRig = {
+@@ -238,7 +262,7 @@ function newRig(
+   }
+   painting.add(
+     rig,
+-    lane,
++    turn,
+     paintRig(rig, look, (parts) => {
+       rig.parts = parts;
+       for (const p of parts)
+@@ -256,7 +280,7 @@ export function askHands(rig: PlazaRig, look: SkinLook | null) {
+   rig.handsAsked = true;
+   painting.add(
+     rig,
+-    "now",
++    YOURS,
+     paintHands(rig, look, (hands) => (rig.hands = hands)),
+   );
+ }
+diff --git a/apps/client/src/plaza/plaza-scene.ts b/apps/client/src/plaza/plaza-scene.ts
+index b0f4dd62..73ab201b 100644
+--- a/apps/client/src/plaza/plaza-scene.ts
++++ b/apps/client/src/plaza/plaza-scene.ts
+@@ -147,6 +147,8 @@ import {
+   plazaRig,
+   plazaRigsRunning,
+   plazaRigsWait,
++  yourRigs,
++  YOURS,
+   poseOffGround,
+   rigEmote,
+   rigGait,
+@@ -162,6 +164,7 @@ import { fitPlazaToScreen } from "./plaza-screen-size";
+ import { drawnFace, shownView, stepBotView, stepPlazaView } from "./plaza-view";
+ import type { PlazaView } from "./plaza-view";
+ import type { PlazaRig } from "./plaza-rig";
++import type { Turn } from "./plaza-paint-queue";
+ import type { Drawable } from "./plaza-depth";
+ import type { EmoteMove } from "./plaza-emote-moves";
+ import type { PlazaConfetti, PlazaFlash, PlazaFx } from "./plaza-gifts";
+@@ -610,8 +613,8 @@ export function openPlaza(options: PlazaScreenOptions) {
+       me: true,
+       name: options.playerName(),
+       character: options.character,
+-      skin: null,
+-      img: imageFor(options.character, null),
++      skin: options.skin,
++      img: imageFor(options.character, options.skin),
+       emote: null,
+       emoteT: 0,
+       sp: 0,
+@@ -1942,6 +1945,27 @@ export function openPlaza(options: PlazaScreenOptions) {
+     if ((me || sticker) && freshEmote(b, text)) b.sticker = sticker ?? null;
+     else showEmote(b, text, sticker);
+   }
++  /** When a body's rig is painted (plaza-rig.ts): yours first, then those on
++   *  your screen whose emote waits on it, then whoever is nearest you. */
++  const turnOf = (b: Figure, emotes = false): Turn =>
++    b === P
++      ? YOURS
++      : {
++          lane: emotes && onScreen(b) ? "now" : "near",
++          away: Math.hypot(b.x - P.x, b.y - P.y),
++        };
++  const onScreen = (b: Figure) =>
++    inSeen(
++      {
++        x0: cam.x - NW / 2 / Z,
++        y0: cam.y - NH / 2 / Z,
++        x1: cam.x + NW / 2 / Z,
++        y1: cam.y + NH / 2 / Z,
++      },
++      b.x,
++      b.y,
++      REACH.fighter,
++    );
+   const freshEmote = (b: Figure, e: string) =>
+     b.emote === e && b.emoteT > PLAZA.emoteSeconds - 1.5;
+   function showEmote(b: Figure, e: string, sticker?: string) {
+@@ -1950,7 +1974,8 @@ export function openPlaza(options: PlazaScreenOptions) {
+     b.emoteT = PLAZA.emoteSeconds;
+     // An emote with a move plays on the fighter's parts (plaza-rig.ts),
+     // painted the first time this look emotes.
+-    if (EMOTE_MOVES[e]) b.rig = plazaRig(b.character, b.skin, "down", true);
++    if (EMOTE_MOVES[e])
++      b.rig = plazaRig(b.character, b.skin, "down", turnOf(b, true));
+     // Their pet joins in (plaza-pets.ts): a hop for a wave, hearts for a
+     // heart, a giggle, a dance as long as theirs, a cheer for the rest.
+     b.pet?.play(petTrickFor(e), e === "💃" ? PLAZA.emoteSeconds : undefined);
+@@ -1969,7 +1994,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+     b.pairT = PLAZA_PAIR.playSeconds;
+     b.partner = null;
+     if (EMOTE_MOVES[pair.id])
+-      b.rig = plazaRig(b.character, b.skin, "down", true);
++      b.rig = plazaRig(b.character, b.skin, "down", turnOf(b, true));
+     b.emote = pair.icon;
+     b.sticker = null;
+     b.emoteT = PLAZA_PAIR.playSeconds;
+@@ -4340,8 +4365,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+   function gaitMove(b: Figure, time: number, stride?: Stride) {
+     if (!gaitSet.has(b)) return null;
+     const view = b.view ?? "down",
+-      // (Yours first: others' parts wait their turn.)
+-      rig = plazaRig(b.character, b.skin, view, b === P);
++      rig = plazaRig(b.character, b.skin, view, turnOf(b));
+     if (!rig.ready) return null;
+     b.gaitPose = rigGait(
+       rig,
+@@ -5988,10 +6012,8 @@ export function openPlaza(options: PlazaScreenOptions) {
+     () => running && (viewBusy || viewQueue.length > 0),
+   );
+   plazaRigsRunning(true);
+-  P.rig = plazaRig(P.character, P.skin, "down", true);
+-  // ... and the side and back it walks in (plaza-gait.ts).
+-  plazaRig(P.character, P.skin, "left", true);
+-  plazaRig(P.character, P.skin, "up", true);
++  // ... with the side and back it walks in (plaza-gait.ts).
++  P.rig = yourRigs(P.character, P.skin);
+   // ... and the Plaza's own people, before you walk up to them (not where
+   // memory is short, or on Low, which walks the nearest two).
+   if (!low && !memoryConstrained())
+@@ -6083,9 +6105,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+       P.entrance = entrance ?? null;
+       P.victory = victory ?? null;
+       P.img = imageFor(character, skin ?? null);
+-      P.rig = plazaRig(character, skin ?? null, "down", true);
+-      for (const view of ["left", "up"] as const)
+-        plazaRig(character, skin ?? null, view, true);
++      P.rig = yourRigs(character, skin ?? null);
+       // Arriving, or changing fighter or outfit: your entrance plays.
+       greetWearer(P);
+     },
+diff --git a/docs/network-performance.md b/docs/network-performance.md
+index 3d2a4dc2..1b9c0ef8 100644
+--- a/docs/network-performance.md
++++ b/docs/network-performance.md
+@@ -2791,8 +2791,9 @@ lap, worst on the track's upper and lower bends, while the read-out said
+ What changed, the picture the same:
+ 
+ - **Painted one picture a task** (`plaza-paint-queue.ts`): a job does one small
+-  step in a quiet moment, 8 ms at most, then lets the page draw. What somebody
+-  waits for goes first, then who is near. The Plaza's own people
++  step in a quiet moment, 8 ms at most, then lets the page draw. Your own
++  fighter goes first, in the look you wear (what was left of your last look is
++  dropped: `yourRigs`), then an emote on your screen, then who is nearest you. The Plaza's own people
+   (`packages/shared/src/plaza-cast.ts`) are painted ahead, only in time the
+   frames leave over, never on Low or where memory is short. Until then they
+   are the still sprite they were before. Sprites are painted in 12 bands.
+diff --git a/tests/unit/plaza-paint-queue.test.ts b/tests/unit/plaza-paint-queue.test.ts
+index 9cb5f5c2..349c35f7 100644
+--- a/tests/unit/plaza-paint-queue.test.ts
++++ b/tests/unit/plaza-paint-queue.test.ts
+@@ -37,12 +37,14 @@ const job = (log: string[], name: string, n: number, ms = 0) =>
+     }
+   })();
+ 
++const at = (lane: Lane, away = 0) => ({ lane, away });
++
+ describe("painting in quiet moments", () => {
+   it("does one step at a time where a step uses the moment up", async () => {
+     const quiet = moments(),
+       log: string[] = [],
+       queue = new PaintQueue(undefined, quiet.wait);
+-    queue.add({}, "near", job(log, "a", 3, 8));
++    queue.add({}, at("near"), job(log, "a", 3, 8));
+     // A busy page: the moment is taken from it, and one step is all it gets.
+     await quiet.give(0, true);
+     expect(log).toEqual(["a1"]);
+@@ -56,26 +58,64 @@ describe("painting in quiet moments", () => {
+       queue = new PaintQueue(undefined, quiet.wait),
+       far = {},
+       near = {};
+-    queue.add(far, "ahead", job(log, "far", 2));
+-    queue.add(near, "near", job(log, "near", 2));
+-    queue.add({}, "now", job(log, "now", 1));
++    queue.add(far, at("ahead"), job(log, "far", 2));
++    queue.add(near, at("near"), job(log, "near", 2));
++    queue.add({}, at("now"), job(log, "now", 1));
+     await quiet.give(50);
+     expect(log).toEqual(["now1", "near1", "near2", "far1", "far2"]);
+     expect(queue.length).toBe(0);
+   });
+ 
++  it("paints yours, then who emotes, then the nearest; one begun is finished", async () => {
++    const quiet = moments(),
++      log: string[] = [],
++      queue = new PaintQueue(undefined, quiet.wait),
++      walker = {};
++    queue.add({}, at("near", 300), job(log, "far", 2, 8));
++    await quiet.give(0, true);
++    queue.add({}, at("near", 90), job(log, "close", 1));
++    queue.add(walker, at("near", 200), job(log, "walker", 1));
++    queue.add({}, at("now", 400), job(log, "emotes", 1));
++    queue.add({}, at("yours"), job(log, "you", 1));
++    // They walked up to you meanwhile.
++    queue.hurry(walker, at("near", 40));
++    await quiet.give(50);
++    await quiet.give(50);
++    expect(log).toEqual([
++      "far1",
++      "you1",
++      "emotes1",
++      "far2",
++      "walker1",
++      "close1",
++    ]);
++  });
++
++  it("paints no further what is dropped", async () => {
++    const quiet = moments(),
++      log: string[] = [],
++      queue = new PaintQueue(undefined, quiet.wait),
++      bare = {};
++    queue.add(bare, at("yours"), job(log, "bare", 3, 8));
++    queue.add({}, at("yours"), job(log, "dressed", 1));
++    await quiet.give(0, true);
++    queue.drop(bare);
++    await quiet.give(50);
++    expect(log).toEqual(["bare1", "dressed1"]);
++  });
++
+   it("paints ahead only in time the frames leave over", async () => {
+     const quiet = moments(),
+       log: string[] = [],
+       queue = new PaintQueue(undefined, quiet.wait),
+       who = {};
+-    queue.add(who, "ahead", job(log, "a", 2));
++    queue.add(who, at("ahead"), job(log, "a", 2));
+     // Asked without a time limit: a page with no quiet moment never pays.
+     expect(quiet.patience()).toBe("patient");
+     await quiet.give(1);
+     expect(log).toEqual([]);
+     // They come near: asked for again, and soon.
+-    queue.hurry(who, "near");
++    queue.hurry(who, at("near"));
+     expect(quiet.patience()).toBe(120);
+     await quiet.give(1, true);
+     expect(log).toEqual(["a1", "a2"]);
+@@ -90,7 +130,7 @@ describe("painting in quiet moments", () => {
+         (lane: Lane) => held && lane !== "now",
+         quiet.wait,
+       );
+-      queue.add({}, "near", job([], "a", 1));
++      queue.add({}, at("near"), job([], "a", 1));
+       expect(quiet.patience()).toBe("not asked");
+       held = false;
+       vi.advanceTimersByTime(200);
+@@ -107,13 +147,13 @@ describe("painting in quiet moments", () => {
+       queue = new PaintQueue(undefined, quiet.wait);
+     queue.add(
+       {},
+-      "near",
++      at("near"),
+       // eslint-disable-next-line require-yield
+       (async function* (): PaintJob {
+         throw new Error("no canvas");
+       })(),
+     );
+-    queue.add({}, "near", job(log, "b", 1));
++    queue.add({}, at("near"), job(log, "b", 1));
+     await quiet.give(50);
+     expect(log).toEqual(["b1"]);
+     expect(warn).toHaveBeenCalledOnce();
+@@ -124,7 +164,7 @@ describe("painting in quiet moments", () => {
+     const quiet = moments(),
+       log: string[] = [],
+       queue = new PaintQueue(undefined, quiet.wait);
+-    queue.add({}, "near", job(log, "a", 2));
++    queue.add({}, at("near"), job(log, "a", 2));
+     queue.stop();
+     expect(quiet.patience()).toBe("not asked");
+     queue.run();
+diff --git a/tests/unit/plaza-rig-order.test.ts b/tests/unit/plaza-rig-order.test.ts
+new file mode 100644
+index 00000000..b5a96ead
+--- /dev/null
++++ b/tests/unit/plaza-rig-order.test.ts
+@@ -0,0 +1,64 @@
++import { afterEach, beforeEach, expect, it, vi } from "vitest";
++
++/*
++ * Whose rig the Plaza paints first. On a slow machine with no quiet moment a
++ * look takes over a second, so whatever goes before your own fighter keeps you
++ * waiting: its bare look went first, which nobody ever saw.
++ */
++const painted: string[] = [];
++vi.mock("../../apps/client/src/plaza/plaza-rig-paint", () => ({
++  paintRig: async function* (
++    rig: { suffix: string; view: string },
++    _look: unknown,
++    done: (parts: never[]) => void,
++  ) {
++    yield;
++    painted.push(`${rig.suffix} ${rig.view}`);
++    done([]);
++  },
++}));
++import { skinSuffix } from "../../apps/client/src/animation/assets";
++import {
++  paintRigsAhead,
++  plazaRig,
++  plazaRigsRunning,
++  plazaRigsWait,
++  yourRigs,
++} from "../../apps/client/src/plaza/plaza-rig";
++
++const SKIN = { skin: "voltkit-goldmend", stage: 1 };
++const name = (id: "voltkit" | "mossloth" | "astrabun", skin = false) =>
++  skinSuffix(id, skin ? SKIN : null);
++let loading = true;
++beforeEach(() => {
++  painted.length = 0;
++  loading = true;
++  plazaRigsWait(
++    () => loading,
++    () => false,
++  );
++  plazaRigsRunning(true);
++});
++afterEach(() => plazaRigsRunning(false));
++
++it("your fighter in its skin goes first, its bare look not at all", async () => {
++  paintRigsAhead([{ character: "astrabun", skin: null }]);
++  plazaRig("mossloth", null, "down", { lane: "near", away: 50 });
++  plazaRig("mossloth", null, "left", { lane: "now", away: 300 });
++  yourRigs("voltkit", null);
++  const you = yourRigs("voltkit", SKIN);
++  loading = false;
++  await vi.waitFor(() => expect(painted).toHaveLength(8), { timeout: 5000 });
++  const mine = name("voltkit", true);
++  expect(painted).toEqual([
++    `${mine} down`,
++    `${mine} left`,
++    `${mine} up`,
++    `${name("mossloth")} left`,
++    `${name("mossloth")} down`,
++    `${name("astrabun")} down`,
++    `${name("astrabun")} left`,
++    `${name("astrabun")} up`,
++  ]);
++  expect(you.ready).toBe(true);
++});
+diff --git a/tests/visual/plaza-emote-moves.spec.ts b/tests/visual/plaza-emote-moves.spec.ts
+index e20cdb3b..4ff7bb39 100644
+--- a/tests/visual/plaza-emote-moves.spec.ts
++++ b/tests/visual/plaza-emote-moves.spec.ts
+@@ -438,14 +438,22 @@ test("Reduce motion: a calmer emote, feet on the ground", async ({
+   const errors = await openPlaza(page);
+   await ready(page);
+   for (const key of ["🔥", "💃", "👋"]) {
+-    const [full, calm] = await page.evaluate((key) => {
+-      const p = (window as any).__plaza,
+-        ages = [0.3, 0.6, 0.9, 1.2];
+-      return [
+-        p.rigStrip("voltkit", key, ages, 2),
+-        p.rigStrip("voltkit", key, ages, 2, true),
+-      ];
+-    }, key);
++    const strip = (calm: boolean) =>
++      page.evaluate(
++        ({ key, calm }) =>
++          (window as any).__plaza.rigStrip(
++            "voltkit",
++            key,
++            [0.3, 0.6, 0.9, 1.2],
++            2,
++            calm,
++          ) as string | null,
++        { key, calm },
++      );
++    // Nobody here wears the bare look, so it is painted once asked for.
++    await expect.poll(() => strip(false), { timeout: 60_000 }).not.toBeNull();
++    const full = (await strip(false))!,
++      calm = (await strip(true))!;
+     await keep(
+       info,
+       `calm-${PLAZA_EMOTES.indexOf(key)}-full`,
+diff --git a/tests/visual/plaza-hugged.spec.ts b/tests/visual/plaza-hugged.spec.ts
+index 36ea6f51..b195bd92 100644
+--- a/tests/visual/plaza-hugged.spec.ts
++++ b/tests/visual/plaza-hugged.spec.ts
+@@ -89,7 +89,7 @@ test("what is hugged stands on its paw in every picture of a dance", async ({
+         for (const view of ["down", "left"])
+           for (const kind of ["💃", "👏"]) {
+             const look = { skin, stage: 1 },
+-              rig = plazaRig(skin.split("-")[0], look, view, true),
++              rig = plazaRig(skin.split("-")[0], look, view),
+               until = Date.now() + 60_000;
+             while (!rig.ready) {
+               if (Date.now() > until) throw new Error(`not painted: ${skin}`);
+-- 
+2.43.0
+
