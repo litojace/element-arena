@@ -54,7 +54,10 @@ async function openStage(page: Page) {
       );
       const node: HTMLElement = buildPanel(
         panel,
-        { pose: (a: never) => stage.still(a) },
+        {
+          pose: (a: never) => stage.still(a),
+          figure: (_: never, { canvas }: { canvas: unknown }) => canvas,
+        },
         0,
       );
       node.querySelector<HTMLElement>(".sc-shot")!.style.cssText =

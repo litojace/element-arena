@@ -63,10 +63,12 @@ import type {
   ComicSound,
 } from "./comic-types";
 
-/** What a panel needs from the opened comic: each actor's painted pose. */
+/** What a panel needs from the opened comic: its pictures. */
 export interface PanelCast {
   /** The painted pose for an actor, or undefined if it failed to paint. */
   pose(actor: ComicActor): PaintedPose | undefined;
+  /** An actor's `painted` pose to put in the panel, its own from then on. */
+  figure(actor: ComicActor, painted: PaintedPose): HTMLCanvasElement;
   /**
    * A prop's picture painted in the scenery's look, or undefined if it
    * didn't load: the thing is left out.
@@ -75,6 +77,12 @@ export interface PanelCast {
   /** A moving water's sheet, or undefined if it didn't load. */
   water?(water: WaterName): WaterSheet | undefined;
 }
+
+/** A cast nobody of which is there: the panel's place alone. */
+export const NOBODY: PanelCast = {
+  pose: () => undefined,
+  figure: (_, painted) => painted.canvas,
+};
 
 /** Lights that fall on the cast alone: their scenes are painted in them. */
 const LIGHTS_CAST = new Set<SceneLight>(["moon", "lanterns"]);
@@ -147,7 +155,12 @@ function wakingStill(figure: HTMLElement, a: ComicActor, cast: PanelCast) {
   const painted = asleep && cast.pose(asleep);
   if (a.stone?.wakes === undefined || !painted) return [];
   const goes = { at: a.stone.wakes, ms: WAKES_IN_STILLS_MS };
-  const stone = placedFigure(painted, "sc-actor", a.spot);
+  const stone = placedFigure(
+    cast.figure(asleep, painted),
+    painted,
+    "sc-actor",
+    a.spot,
+  );
   standsInStone(stone, painted);
   stone.style.opacity = "0";
   fadeStill(stone, goes, 1);
@@ -159,11 +172,17 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
   if (painted) {
-    const figure = placedFigure(painted, "sc-actor", a.spot, {
-      // (Whole, if its still is there only till it goes down.)
-      ground: a.leaves?.inStills ? undefined : a.into?.bottom,
-      turned: a.turned,
-    });
+    const figure = placedFigure(
+      cast.figure(a, painted),
+      painted,
+      "sc-actor",
+      a.spot,
+      {
+        // (Whole, if its still is there only till it goes down.)
+        ground: a.leaves?.inStills ? undefined : a.into?.bottom,
+        turned: a.turned,
+      },
+    );
     if (place.light === "lanterns" && !a.silhouette)
       lightStill(figure, painted, a.spot);
     figure.dataset.who = a.who;

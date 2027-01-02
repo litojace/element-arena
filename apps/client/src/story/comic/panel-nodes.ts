@@ -4,12 +4,19 @@ import type { PanelSpot } from "./comic-types";
 import { spotWidthCss } from "./spot-width";
 
 /** An element with a class and its style, custom properties included. */
-export function el<K extends keyof HTMLElementTagNameMap>(
+export const el = <K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className: string,
   style: Partial<Record<string, string>> = {},
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
+): HTMLElementTagNameMap[K] =>
+  dressed(document.createElement(tag), className, style);
+
+/** `node` with a class and its style. */
+function dressed<T extends HTMLElement>(
+  node: T,
+  className: string,
+  style: Partial<Record<string, string>>,
+): T {
   node.className = className;
   for (const [name, value] of Object.entries(style))
     if (value !== undefined) node.style.setProperty(name, value);
@@ -25,28 +32,25 @@ export const asideShift = (
   picture: { width: number; height: number },
 ) => (100 * aside * picture.height) / picture.width;
 
-/** A painted picture placed by its spot: centred at x, standing at bottom. */
+/** A painted picture placed by its spot: centred at x, standing at bottom. It
+ *  is the panel's own (pictures-to-place.ts). */
 export function placed(
-  source: HTMLCanvasElement,
+  picture: HTMLCanvasElement,
   className: string,
   spot: PanelSpot,
   tilt = 0,
   widths = spotWidthCss(spot),
 ) {
-  // A copy: the same pose may stand in two panels, and a node is in one place.
-  const copy = el("canvas", className, {
+  dressed(picture, className, {
     left: `${spot.x}%`,
     bottom: `${spot.bottom}%`,
     height: `${spot.height}%`,
     "--tilt": `${tilt}deg`,
-    "--across": `${asideShift(spot, source) - 50}%`,
+    "--across": `${asideShift(spot, picture) - 50}%`,
   });
-  for (const width of widths) copy.style.setProperty("width", width);
-  copy.width = source.width;
-  copy.height = source.height;
-  copy.getContext("2d")?.drawImage(source, 0, 0);
-  copy.setAttribute("aria-hidden", "true");
-  return copy;
+  for (const width of widths) picture.style.setProperty("width", width);
+  picture.setAttribute("aria-hidden", "true");
+  return picture;
 }
 
 /** How far a floating thing rises, in percent of the panel's height. */
@@ -84,13 +88,14 @@ export const feetShare = (
 ) => (ground - picture.top) / (picture.bottom - picture.top);
 
 /**
- * A painted pose placed by its figure: the body is `spot.height` tall and
+ * A painted pose's `canvas` placed by its figure: the body is `spot.height` tall and
  * stands at `spot.bottom`, its sparks and glow round it wherever they fall
  * (the live rigs stand the same way: comic-rig-game.ts). What is lower than
  * `ground` (percent of the panel) is cut off: it stands in a hole.
  */
 export function placedFigure(
-  { canvas, picture, figure }: PaintedPose,
+  canvas: HTMLCanvasElement,
+  { picture, figure }: PaintedPose,
   className: string,
   spot: PanelSpot,
   /** Its hole's near lip; and degrees, about the figure's own middle. */

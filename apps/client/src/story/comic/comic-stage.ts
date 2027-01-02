@@ -32,6 +32,7 @@ import {
   layersOf,
   loadScenery,
 } from "./comic-backdrops";
+import { PicturesToPlace } from "./pictures-to-place";
 import { canvasOf } from "./scenery/picture-canvas";
 import {
   loadWater,
@@ -89,6 +90,12 @@ export const ordersOf = ({ pages }: Pick<Comic, "pages">, you: ComicYou) =>
         tall: closestIn(panel, a),
       })),
     ),
+  );
+
+/** Every picture a panel's props are put there as, each as often as it is. */
+const propsOf = ({ props = [] }: ComicPanel) =>
+  props.flatMap(({ picture, struck, runs }) =>
+    [picture, struck?.picture, runs?.picture].flatMap((name) => name ?? []),
   );
 
 const why = (error: unknown) =>
@@ -165,7 +172,9 @@ export class ComicStage {
   private readonly stills = new Map<string, PaintedPose>();
   private readonly scenery = new Map<string, HTMLImageElement>();
   /** Painted props drawn as canvases for the panels, by picture (prop()). */
-  private readonly props = new Map<HTMLImageElement, HTMLCanvasElement>();
+  private readonly props = new Map<string, HTMLCanvasElement>();
+  /** Which of those stills and props a panel still wants. */
+  private readonly toPlace = new PicturesToPlace();
   /** The sheets of moving water, one of each for the whole comic. */
   private readonly water = new Map<WaterName, WaterSheet>();
   /** The panels whose cast didn't paint or couldn't be put in: they have
@@ -181,6 +190,8 @@ export class ComicStage {
   ) {
     this.live = castActs || !lowGraphics();
     const pages = [...script.pages];
+    for (const key of pages.flatMap((page) => this.picturesOf(page)))
+      this.toPlace.want(key);
     this.comic = { ...script, pages };
     const make = async (page: number) => {
       pages[page] = await this.make(pages[page]);
@@ -342,12 +353,16 @@ export class ComicStage {
       throw new Error(
         `comic ${this.comic.id}, page ${page.id}: built before it was painted`,
       );
+    // (Met as they strike when the page was made, and never shown so.)
+    for (const a of page.panels.flatMap((panel) => striking(panel) ?? []))
+      this.toPlace.lookedAt(this.keyOf(a));
     return page.panels.map((panel, p) => {
       const built = () =>
         buildPanel(
           panel,
           {
             pose: (a) => this.still(a, panel),
+            figure: (a, { canvas }) => this.toPlace.take(this.keyOf(a), canvas),
             prop: (thing) => this.prop(thing, panel),
             water: (water) => this.water.get(water),
           },
@@ -366,25 +381,32 @@ export class ComicStage {
   /** An actor's still picture, if it painted (and with it all its `panel`'s). */
   private still(a: ComicActor, panel?: ComicPanel) {
     if (panel && this.castless.has(panel)) return undefined;
-    return this.stills.get(poseKey(orderFor(a, this.you)));
+    return this.stills.get(this.keyOf(a));
   }
+  private keyOf = (a: ComicActor) => poseKey(orderFor(a, this.you));
+
+  /** The keys of all the stills and props a page wants, each as often as it
+   *  does. */
+  private picturesOf = ({ panels }: ComicPage) =>
+    panels.flatMap((panel) => [
+      ...posesOf(panel).map(this.keyOf),
+      ...propsOf(panel),
+    ]);
 
   /**
-   * A panel prop's painted picture as a canvas, if it loaded: a panel
-   * copies it where the prop stands (comic-panel.ts placed). Drawn from the decoded picture once, when first asked.
+   * A panel prop's painted picture as a canvas to put there, if it loaded.
+   * Drawn from the decoded picture once, when first asked.
    */
   private prop(
-    prop: ComicProp,
+    { picture: name }: ComicProp,
     panel: ComicPanel,
   ): HTMLCanvasElement | undefined {
     if (this.castless.has(panel)) return undefined;
-    const picture = this.scenery.get(prop.picture);
+    const picture = this.scenery.get(name);
     if (!picture) return undefined;
-    const known = this.props.get(picture);
-    if (known) return known;
-    const canvas = canvasOf(picture);
-    this.props.set(picture, canvas);
-    return canvas;
+    const canvas = this.props.get(name) ?? canvasOf(picture);
+    this.props.set(name, canvas);
+    return this.toPlace.take(name, canvas);
   }
 
   /**
@@ -492,7 +514,7 @@ export class ComicStage {
     this.rigs?.stop();
   }
 
-  /** Let the pictures and the rig game go. */
+  /** Let the pictures go, those in the panels too, and the rig game. */
   close() {
     this.enough();
     this.letRigsGo();

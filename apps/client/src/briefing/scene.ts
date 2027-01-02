@@ -14,7 +14,7 @@ import {
   layersOf,
   loadScenery,
 } from "../story/comic/comic-backdrops";
-import { buildPanel } from "../story/comic/comic-panel";
+import { buildPanel, NOBODY } from "../story/comic/comic-panel";
 import { ComicStage } from "../story/comic/comic-stage";
 import type { Comic, ComicPanel } from "../story/comic/comic-types";
 import { Pace } from "../story/comic/pace";
@@ -98,11 +98,7 @@ export class BriefingScene {
       this.pace,
     );
     if (this.gone) return;
-    const node = buildPanel(
-      { ...panel, actors: [] },
-      { pose: () => undefined, prop: () => undefined },
-      0,
-    );
+    const node = buildPanel({ ...panel, actors: [] }, NOBODY, 0);
     // (Not its near layer: nothing stands in front of the fighters.)
     for (const name of layersOf(panel.backdrop))
       if (name !== "near")
