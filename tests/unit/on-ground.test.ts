@@ -8,6 +8,7 @@ import {
 } from "../../apps/client/src/animation/assets";
 import {
   FAR_SOLE,
+  floorUnder,
   SOLES,
   undersideOf,
 } from "../../apps/client/src/animation/on-ground";
@@ -61,6 +62,23 @@ const everyWay = (id: CharacterId, skin?: SkinLook) =>
     .map((way): Seen => ({ id, skin, way }))
     .filter(hasTail);
 const TAILS = ON_FOOT.flatMap((id) => everyWay(id));
+/** Everybody sits on the ground, whoever floats too. */
+const SEATED = (Object.keys(CHARACTERS) as CharacterId[]).flatMap((id) =>
+  everyWay(id),
+);
+/** Whose tail lies there then: any other's is held up. */
+const LIES: readonly CharacterId[] = [
+  "voltkit",
+  "cindrake",
+  "tidefin",
+  "auralynx",
+  "terradon",
+  "coilemur",
+  "pyranda",
+  "pangrove",
+];
+/** Frames until one who sits is down. */
+const SAT_DOWN = 60;
 /** Every skin whose tail isn't its champion's own. */
 const SKIN_TAILS = rigLooks()
   .filter(
@@ -175,7 +193,52 @@ describe("a tail and the ground", () => {
     expect(Math.max(...tailHeights(seen, { landed: true }))).toBeLessThan(0);
   });
 
-  it("is not pulled to the ground in the air, nor by one who sits", () => {
+  it.each(named(SEATED))("%s, %s: rests where it sits", (id, _way, seen) => {
+    // (At the lowest it comes as it sways.)
+    const heights = tailHeights(seen, { sit: true }).slice(SAT_DOWN),
+      over = floorUnder(1) - SOLES - Math.max(...heights);
+    expect(over).toBeGreaterThan(0);
+    if (LIES.includes(id)) expect(over).toBeLessThan(2);
+  });
+
+  it.each(named(SEATED))(
+    "%s, %s: goes down and comes up with it, without a jump",
+    (_id, _way, seen) => {
+      const { rig } = fakeRig(seen.id),
+        tail = (rig as any).images.get("tail"),
+        stands = { hp: 100, speed: 0, dash: false, jump: false },
+        angle = WAYS[seen.way];
+      let before = 0;
+      for (let f = 0; f < 240; f++) {
+        const sit = f > 60 && f < 180;
+        rig.render({ ...stands, angle, sit }, 0, 0, 5000 + f * 16, 1, false, 0);
+        if (f > 30)
+          expect(Math.abs(tail.rotation - before), `frame ${f}`).toBeLessThan(
+            0.09,
+          );
+        before = tail.rotation;
+      }
+    },
+  );
+
+  // Voltkit's bulb and Pyranda's flame went in behind the head (1 Jan).
+  it.each(["voltkit", "pyranda", "cindrake"] as const)(
+    "%s's tail keeps its end clear of the head as it sits, from the front",
+    (id) => {
+      const { rig } = fakeRig(id),
+        tail = (rig as any).images.get("tail"),
+        sits = { hp: 100, speed: 0, dash: false, jump: false, sit: true };
+      let turns = 0;
+      for (let f = 1; f <= 400; f++) {
+        rig.render({ ...sits, angle: WAYS.down }, 0, 0, f * 16, 1, false, 0);
+        if (f > SAT_DOWN) turns += tail.rotation / (400 - SAT_DOWN);
+      }
+      // Its own sway alone, to both sides alike.
+      expect(turns).toBeGreaterThan(-0.02);
+    },
+  );
+
+  it("is not pulled to the ground in the air", () => {
     const seen: Seen = { id: "pyranda", way: "left" };
     const turn = (does: Parameters<typeof tailHeights>[1]) =>
       Math.min(...tailHeights(seen, does, 2.2));

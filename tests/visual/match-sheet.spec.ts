@@ -180,9 +180,13 @@ for (const size of SIZES) {
         await expect(overlay.locator(".bf")).toBeVisible();
         await expect(overlay).toHaveClass(/\bis-sheet\b/);
         // (Held while this device loads the arena: slow on a CPU renderer.)
-        await expect(page.locator("#raid-instructions")).toBeEnabled({
-          timeout: 45_000,
-        });
+        await expect(page.locator("#raid-instructions")).toHaveAttribute(
+          "data-ready-state",
+          "ready",
+          {
+            timeout: 45_000,
+          },
+        );
         await page.waitForTimeout(300);
         holds(await laidOut(page), size);
         await snap(page, info, `${mode}-briefing-${label(size)}`);

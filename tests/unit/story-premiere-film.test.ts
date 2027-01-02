@@ -5,6 +5,7 @@
  * everybody hums is the Keepers' notes, and the wrong one is none of them.
  */
 import { readFileSync } from "node:fs";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
   PREMIERE_FILM,
@@ -114,6 +115,21 @@ describe("the film's pace", () => {
 
 describe("the song", () => {
   const notes = Object.values(KEEPER_NOTES) as number[];
+
+  // (Comics' gestures have their own small sounds since 2.0's #2264; the
+  // owner approved the film without them: it has a song to hear.)
+  it("plays no gesture's sound over its song", () => {
+    const acted = panels
+      .flatMap((p) => p.actors ?? [])
+      .flatMap((a) => a.acts ?? []);
+    expect(acted.map((a) => a.does)).toEqual(["start", "hips"]);
+    for (const you of Object.keys(CHARACTERS) as CharacterId[])
+      for (const panel of panels)
+        expect(
+          panelCues(panel, { you }).filter(([, cue]) => /^gesture/.test(cue)),
+          `${you}, ${panel.caption}`,
+        ).toEqual([]);
+  });
 
   it("lights a light with every Keeper's note, and leaves them lit", () => {
     const { cues } = at("seven");

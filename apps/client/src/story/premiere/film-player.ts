@@ -92,7 +92,8 @@ export async function makeFilm(
     pages.append(page);
     return { page, node };
   });
-  const walks = filmWalks(stage);
+  const walks = filmWalks(stage),
+    heard = { moving: walks };
   let cues: ComicCues | undefined;
   let soundscape: ComicSoundscape | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -115,8 +116,8 @@ export async function makeFilm(
         from: 0,
       }),
     );
-    cues?.play(panels[i], { moving: walks });
-    soundscape?.play(panels[i]);
+    cues?.play(panels[i], heard);
+    soundscape?.play(panels[i], heard);
     song?.follow(at / 1000);
     const now = performance.now();
     const began = now - due > HELD_UP_MS ? now : due;
@@ -147,8 +148,8 @@ export async function makeFilm(
       if (!over) song?.fade(SKIP_FADE);
       // (Skipped to, it has no place: where the film was is not where it is.)
       const title = { ...panels.at(-1)!, cues: titleCues, sound: TITLE_SOUND };
-      cues?.play(title, { moving: walks });
-      soundscape?.play(title);
+      cues?.play(title, heard);
+      soundscape?.play(title, heard);
     },
     close() {
       clearTimeout(timer);
