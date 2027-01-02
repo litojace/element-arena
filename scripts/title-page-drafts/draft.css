@@ -822,7 +822,7 @@
     --zoom: 0.88;
   }
   :root[data-ui="poster"] .tl-stage .player-nameplate.tl-plate {
-    margin-bottom: -5px;
+    margin-bottom: -3px;
   }
 }
 @media (max-height: 500px) {

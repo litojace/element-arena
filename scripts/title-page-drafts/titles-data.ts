@@ -1,7 +1,9 @@
 import {
   ACHIEVEMENT_MILESTONES,
+  ACHIEVEMENT_SECTION_GIFTS,
   ACHIEVEMENTS,
 } from "../../packages/shared/src/achievements/catalogue";
+import type { AchievementSection } from "../../packages/shared/src/achievements/types";
 import { medalsDone } from "../../packages/shared/src/achievements/tally";
 import { RANK_TIERS } from "../../packages/shared/src/accounts";
 import type { CosmeticTier } from "../../packages/shared/src/cosmetic-tier";
@@ -19,6 +21,7 @@ import {
 import { bossName, rewardGoal } from "../../apps/client/src/raid-words";
 import { t } from "../../apps/client/src/i18n";
 import { COUNTS } from "../achievement-drafts/player";
+import { cardWords, SECTIONS } from "../achievement-drafts/words";
 import {
   ALSO_WON,
   CLEARS,
@@ -53,6 +56,18 @@ export interface PageTitle {
   medal: boolean;
 }
 
+/** A medal's title stands with the place its medal is from. */
+const SECTION_KIND: Record<AchievementSection, Kind> = {
+  "first-steps": "arena",
+  battle: "arena",
+  courts: "arena",
+  champions: "champions",
+  raids: "raid",
+  spire: "spire",
+  story: "story",
+  plaza: "plaza",
+  friends: "friends",
+};
 const FRIENDS = new Set(["Dynamic Duo", "Good Sport"]);
 const ARENA_SETS = new Set(["Twice Mythic"]);
 function kindOf(r: TitleTierRow): Kind {
@@ -78,16 +93,22 @@ function kindOf(r: TitleTierRow): Kind {
     case "achievement":
       return ARENA_SETS.has(r.name) || milestone(r.name)
         ? "collection"
-        : "arena";
+        : SECTION_KIND[
+            medalStep.get(r.name)?.card.section ?? sectionOf(r.name) ?? "battle"
+          ];
   }
 }
 const milestone = (name: string) =>
   ACHIEVEMENT_MILESTONES.find((m) => m.title === name);
+const sectionOf = (name: string) =>
+  ACHIEVEMENT_SECTION_GIFTS.find((g) => g.titles?.includes(name))?.section;
 const raid = new Map(RAID_REWARDS.map((r) => [r.name, r]));
 const medalStep = new Map(
   ACHIEVEMENTS.flatMap((c) =>
     c.steps.flatMap((s) =>
-      (s.today?.titles ?? []).map((n) => [n, { card: c, at: s.at }] as const),
+      [...(s.today?.titles ?? []), ...(s.gift?.titles ?? [])].map(
+        (n) => [n, { card: c, at: s.at }] as const,
+      ),
     ),
   ),
 );
@@ -167,25 +188,37 @@ function deed(r: TitleTierRow, lang: DraftLang): [string, number, number] {
     ];
   if (r.source === "legacy")
     return [rule(/Farm|crop/.test(r.goal) ? "farm" : "oldRank"), 0, 1];
+  const section = sectionOf(r.name);
+  if (section) return [rule("section", "", SECTIONS[section][lang]), 0, 1];
   const words = GOALS[r.name];
   const step = medalStep.get(r.name);
+  if (step)
+    return [
+      cardWords(step.card, lang)[1].replace(
+        "{n}",
+        step.at.toLocaleString("en-US"),
+      ),
+      COUNTS[step.card.metric] ?? 0,
+      step.at,
+    ];
   return [
     lang === "en" || !words ? r.goal : words[lang === "vi" ? 0 : 1],
-    step ? (COUNTS[step.card.metric] ?? 0) : 0,
-    step?.at ?? 1,
+    0,
+    1,
   ];
 }
 
 export function pageTitles(lang: DraftLang, newcomer = false): PageTitle[] {
   const titles = TITLE_TIER_ROWS.map((r): PageTitle => {
     const [goal, count, need] = deed(r, lang);
+    const spoils = r.source === "story";
     const owned = !newcomer && (ALSO_WON.has(r.name) || count >= need);
     const have = newcomer ? 0 : owned ? need : Math.min(count, need);
     return {
       name: r.name,
       tier: r.tier,
       kind: kindOf(r),
-      goal,
+      goal: spoils && !owned ? RULES.storyWaits[lang] : goal,
       have,
       need,
       owned,
@@ -194,7 +227,8 @@ export function pageTitles(lang: DraftLang, newcomer = false): PageTitle[] {
       limited: r.source === "legacy",
       secret: false,
       ownBadge: r.tier === "legendary" || r.tier === "mythic",
-      medal: medalStep.has(r.name) || !!milestone(r.name),
+      medal:
+        medalStep.has(r.name) || !!milestone(r.name) || !!sectionOf(r.name),
     };
   });
   const secrets = SECRET_HINTS.map((hint, i): PageTitle => ({

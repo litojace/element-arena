@@ -10,7 +10,7 @@ SHOTS, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 WIDTH, GAP, INK, CREAM, GOLD = 1200, 18, "#141417", "#f6ecd9", "#ffd45c"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 # The stage and one row at 667, in the shots' own pixels (two a CSS px).
-STAGE, ROWS = (896, 228, 1290, 714), (436, 228, 896, 714)
+STAGE, ROWS = (896, 228, 1302, 714), (436, 228, 896, 714)
 
 
 def words(text, size, color=CREAM):

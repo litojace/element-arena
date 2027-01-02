@@ -14,7 +14,7 @@ const SIZES = [
 ];
 const SHOTS: Record<string, ["A" | "B", object]> = {
   "A1-mine": ["A", { kind: "mine", picked: "Lone Mountain" }],
-  "A2-worn": ["A", { kind: "raid", picked: "Mountain Conqueror", scroll: 860 }],
+  "A2-worn": ["A", { kind: "raid", picked: "Mountain Conqueror", scroll: 912 }],
   "A3-near": ["A", { kind: "near", picked: "Arena Legend" }],
   "A4-badges": ["A", { kind: "badges", picked: "Stormbreaker of the Spire" }],
   "A5-try": ["A", { kind: "mine", picked: "Lone Mountain", trying: true }],

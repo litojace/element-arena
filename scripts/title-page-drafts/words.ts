@@ -177,6 +177,16 @@ export const RULES = {
     "Dỗ được {who} trong cốt truyện",
     "Gánate a {who} en la historia",
   ),
+  storyWaits: line(
+    "Waits in Story mode",
+    "Chờ bạn trong Cốt truyện",
+    "Te espera en la Historia",
+  ),
+  section: line(
+    "Finish every medal of {who}",
+    "Gom đủ huy chương khu {who}",
+    "Completa las medallas de {who}",
+  ),
   oldRank: line(
     "A rank from the first seasons",
     "Bậc hạng của những mùa đầu",
