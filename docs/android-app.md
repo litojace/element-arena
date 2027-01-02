@@ -242,6 +242,10 @@ assembleRelease`, the signed AAB for Play and a release APK (artifact
    Android app at `https://localhost`, has no store plugin, is landscape,
    and that Back doesn't leave the app. Screenshots, `facts.json` and the
    log are in the `android-smoke` artifact.
+   The emulator draws with `-gpu swangle`. The renderer it takes otherwise
+   (`swiftshader_indirect`) is deprecated, and its own code crashed the
+   emulator in 12 of 45 launches of 2.0's title; with `swangle` it stayed up
+   in 20 of 20 (2 Jan 2027). A real phone has neither.
 6. On `main`: the APK replaces the `android-test` pre-release.
 
 `versionCode` is the workflow's run number, so each upload to Play is

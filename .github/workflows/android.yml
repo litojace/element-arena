@@ -157,6 +157,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          # The action's own options but for the renderer: its default,
+          # swiftshader_indirect, is deprecated and crashed the emulator
+          # itself on a page with more pictures (docs/android-app.md).
+          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim
           script: node scripts/android/smoke.mjs android-out/TussleTails-test-*.apk smoke-out
       - uses: actions/upload-artifact@v4
         if: always()
