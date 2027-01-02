@@ -40,20 +40,20 @@ it.each(Object.keys(ARENAS) as ArenaId[])(
 );
 
 it("a modeled raid arena loads its pictures, and lets them go once painted", async () => {
-  const world = () => groundOf({ arena: "conductor-ring" }).layers[0];
+  const world = () => groundOf({ arena: "sky-terrace" }).layers[0];
   expect(world()).toMatchObject({ y: WORLD.y, height: WORLD.height });
   const loaded = vi
     .spyOn(modeledPictures, "whenReady")
     .mockResolvedValue(undefined);
   const drop = vi.spyOn(modeledPictures, "drop").mockReturnValue(undefined);
   const drawn = vi.spyOn(modeledPictures, "draw").mockReturnValue(true);
-  MODELED_ARENAS["conductor-ring"] = {
+  MODELED_ARENAS["sky-terrace"] = {
     name: "raid-tried",
     cover: [],
     plain: { ground: "#777", wall: "#555", cover: "#999", coverEdge: "#222" },
   };
   try {
-    const { layers } = groundOf({ arena: "conductor-ring" });
+    const { layers } = groundOf({ arena: "sky-terrace" });
     const { x, y, w: width, h: height } = MODELED_RAID_RECT;
     expect(layers[0]).toMatchObject({ x, y, width, height });
     const log = canvasLog();
@@ -64,7 +64,7 @@ it("a modeled raid arena loads its pictures, and lets them go once painted", asy
       (await paint)(log.c);
     }
   } finally {
-    delete MODELED_ARENAS["conductor-ring"];
+    delete MODELED_ARENAS["sky-terrace"];
   }
   const names = ["raid-tried-floor", "raid-tried-around"];
   expect(loaded.mock.calls[0][0]).toEqual(names);

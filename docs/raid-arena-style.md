@@ -13,7 +13,7 @@ waterfalls, crystals and lava light sit around the perimeter.
 | Somnara | Lavender dream marble, clouds and golden star trim |
 | Prismatail | Ivory marble, gold inlays and reflected stained-glass light |
 | Emberwing | Dark basalt in a volcanic coliseum with lava beyond the rim |
-| Storm Twins | Rain-wet slate with gold/cyan storm light and copper trim |
+| Storm Twins | A concert hall's roof at night: green copper plates round an open copper umbrella, rain to the left and a clear sky to the right |
 
 `raid-arena-art.ts` maps floor ids to optimized 1600×900 WebP assets. Only the selected
 floor is decoded. The existing procedural floor appears immediately; once the image

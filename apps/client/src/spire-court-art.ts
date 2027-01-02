@@ -756,9 +756,9 @@ export function paintEmberSummitGrade(c: Ctx) {
 // ──────────────────────── The summit (floor 70) ────────────────────────
 
 /**
- * Floor 70 keeps the Storm Twins' Conductor Ring; painted over it once, a
+ * Floor 70 keeps the Storm Twins' concert roof; painted over it once, a
  * summit grade of its own: the storm's eye at the top of the Spire. A cool
- * steel-blue multiply (the slate and its copper deepen, so the twins'
+ * steel-blue multiply (the green plates and copper deepen, so the twins'
  * cues, all light colours: the yellow + and blue − marks and pad, the
  * gold and cyan beam, the pink Link Beam and rush lanes, the blue static
  * fields and thunderclap rings, gain on them), a storm night pressing in

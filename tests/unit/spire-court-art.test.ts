@@ -66,8 +66,6 @@ import {
   SPIRE_PHONE_CONTROLS,
   spireUnderControls,
 } from "../../packages/shared/src/spire";
-import { paintRaidFloor } from "../../apps/client/src/raid-floors";
-import { paintIllustratedRaidFloor } from "../../apps/client/src/raid-arena-art";
 
 const lum = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -296,18 +294,6 @@ describe("summit courts", () => {
       expect(fingerprint(log)).toBe(recorded);
     },
   );
-  // Recorded with the raid worlds repainted to the PvP courts' standard (world-art/, 5 Dec 2026).
-  it("the Storm Twins' own Conductor Ring paints exactly as it did (recipe recorded with the painted worlds)", () => {
-    const log: string[] = [];
-    const undo = installRecordingDocument(log);
-    try {
-      paintRaidFloor(recordingContext(log), "conductor-ring");
-      paintIllustratedRaidFloor(recordingContext(log), "conductor-ring");
-    } finally {
-      undo();
-    }
-    expect(fingerprint(log)).toBe("29491:819c861a");
-  });
   it("floor 10 on Cragmuff's court, floor 20 on Tidelotl's lagoon, each graded", () => {
     expect(spireSummitFloorId(1)).toBe(SPIRE_SUMMIT_FLOOR);
     expect(spireSummitFloorId(2)).toBe(SPIRE_LAGOON_SUMMIT_FLOOR);
