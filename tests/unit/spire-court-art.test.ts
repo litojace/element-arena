@@ -150,7 +150,7 @@ describe("spireZoneTheme", () => {
   it("zone 2's painting is exactly what it was (recipe recorded with its moonlit summit)", () => {
     const log = paintZone(2, [11, 12, 15, 19]);
     paintLagoonSummitGrade(recordingContext(log));
-    expect(fingerprint(log)).toBe("70767:2e11e46f");
+    expect(fingerprint(log)).toBe("72067:45fb3d73");
   });
   it("zone 3's painting is exactly what it was (recipe recorded before zone 4)", () => {
     const log = paintZone(3, [21, 22, 25, 29]);

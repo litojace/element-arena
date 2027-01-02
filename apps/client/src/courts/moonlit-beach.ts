@@ -91,18 +91,27 @@ function ridge(
       x + long,
       y,
     ] as const;
-  const body = (top: number, foot: number, color: string) => {
+  // Gone at the ridge's two ends, so that it never reads as a scratch.
+  const body = (top: number, foot: number, color: string, alpha: number) => {
+    const fade = c.createLinearGradient(x, y, x + long, y);
+    for (const [at, share] of [
+      [0, 0],
+      [0.35, 1],
+      [0.65, 1],
+      [1, 0],
+    ])
+      fade.addColorStop(at, `rgba(${color},${alpha * share})`);
     c.beginPath();
     c.moveTo(x, y);
     c.bezierCurveTo(...up(top));
     const [x1, y1, x2, y2] = up(-foot);
     c.bezierCurveTo(x2, y2, x1, y1, x, y);
-    c.fillStyle = color;
+    c.fillStyle = fade;
     c.fill();
   };
   // Shaded on the far side of the moon, lit on its own.
-  body(0, 1.5, "rgba(34,26,22,0.3)");
-  body(1, 0, "rgba(194,214,252,0.27)");
+  body(0, 1.5, "34,26,22", 0.3);
+  body(1, 0, "194,214,252", 0.18);
 }
 
 /**
