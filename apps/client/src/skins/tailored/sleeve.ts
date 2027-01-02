@@ -200,7 +200,7 @@ function sleeve(
   return (
     // The shade the sleeve throws on the paw.
     line(shade, fabric.deep, 3.4, 0.4) +
-    (sewn === "across" ? outOfBodice(k, name, cloth, placeAt) : cloth) +
+    (sewn === "under" ? cloth : outOfBodice(k, name, cloth, sewn, placeAt)) +
     edged(round(inked)) +
     ends
   );
@@ -248,11 +248,19 @@ const RAISED: Spine = [
   [0, 17, 9.4],
   [0, 26, 12],
 ];
+/** The same `longer`: its forearm takes all of that, its elbow half. */
+const stretched = (longer: number): Spine =>
+  RAISED.map(([x, y, half], i) => [
+    x,
+    y + (i < 2 ? 0 : i === 2 ? longer / 2 : longer),
+    half,
+  ]);
 /**
  * That arm where the champion holds it: turned by `turn` degrees at `at`, or
  * mirrored. `reach`: how much further back its sleeve begins, to lie on the
  * cloth it is sewn to (less than 0: further down the arm, clear of bare fur).
- * `size`: how large its body draws it (plush/raised-arm.ts).
+ * `size`: how large its body draws it, and `longer`: how much longer than the
+ * shared build's (plush/raised-arm.ts).
  */
 export const raisedArm = (
   [x, y]: Pt,
@@ -260,9 +268,10 @@ export const raisedArm = (
   way: Side = 1,
   reach = 0,
   size = 1,
+  longer = 0,
 ): Pick<RestingArm, "spine" | "wrist"> => {
   const a = (turn * Math.PI) / 180,
-    [[, root, wide], , ...rest] = RAISED,
+    [[, root, wide], , ...rest] = stretched(longer),
     from = root - reach;
   const spine: Spine = [
     [0, from, wide],

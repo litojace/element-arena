@@ -1,10 +1,8 @@
-import { DRESS_SLEEVES } from "../../../../champion-redesign/duskveil-dress";
 import {
   dot,
   flat,
   group,
   line,
-  mirrored,
   smooth,
   type Pt,
 } from "../../../../champion-redesign/kit";
@@ -14,7 +12,8 @@ import { shoulderCloth } from "../../bodice";
 import { drape, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { fold, headShade, seam } from "../../folds";
-import type { Kit, TailoredLayers, TailorView } from "../../types";
+import type { Kit, TailorView } from "../../types";
+import { dressSleeves, type DressCut } from "../../wraith";
 import { FRONT } from "../kit/cuts";
 import { corpsStar, lightSeam } from "../kit/light";
 import { CHANNEL, DUSK, ECHO, INK, LILAC, SILVER } from "./cloth";
@@ -105,12 +104,11 @@ export const cape = (k: Kit, dir: RedesignView) => {
     ) + collar(k, dir)
   );
 };
-type Cut = (typeof DRESS_SLEEVES)[keyof typeof DRESS_SLEEVES];
 /** On the wraith's own wide sleeves, lined in lilac. */
 const sleeve = (
   k: Kit,
   name: string,
-  { cloth, edge, ends, cuff, light }: Cut,
+  { cloth, edge, ends, cuff, light }: DressCut,
 ) =>
   group(
     k.form(
@@ -124,21 +122,5 @@ const sleeve = (
     ) + (ends?.map((run) => fadedOut(run, INK)).join("") ?? ""),
     "matrix(1 0 0 .95 0 5.9)",
   );
-export const capeSleeves = ({ dir }: TailorView): TailoredLayers =>
-  dir === "left"
-    ? {
-        armR: {
-          keep: "M40 149H122V200H40Z",
-          over: (k) => sleeve(k, "near", DRESS_SLEEVES.side),
-        },
-      }
-    : {
-        armR: {
-          keep: "M100 149H180V200H100Z",
-          over: (k) => sleeve(k, "r", DRESS_SLEEVES.front),
-        },
-        armL: {
-          keep: "M100 149L20 149L20 200L100 200Z",
-          over: (k) => mirrored(sleeve(k, "l", DRESS_SLEEVES.front)),
-        },
-      };
+export const capeSleeves = (view: TailorView) =>
+  dressSleeves(view, sleeve, 149);

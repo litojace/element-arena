@@ -127,7 +127,7 @@ file of its own they both read.
 | `camp-far`, `camp-mid`           | 2880 × 720             | the canyon's mouth; the Gladiators' Camp and its ring                               |
 | `camp-dummy`, `camp-whistle`     | 336 × 496, 160²        | the practice dummy; Coach Cocoa's whistle                                           |
 | `columns-mid`                    | 2880 × 720, half       | the Old Columns (over `vale-far`)                                                   |
-| `hollow-far`, `-mid`, `-glow`    | 2880 × 720, half       | the Crystal Hollow: rock, crystals, their light                                     |
+| `hollow-far`, `-mid`, `-glow`    | 2880 × 720, half       | the Crystal Hollow, as its court: slate, crystals, their light                      |
 | `square-far`, `square-mid`       | 2880 × 720             | Pillarfoot's square with the Coliseum's gate open behind                            |
 | `square-door`, `square-pillar`   | 416 × 720, 240×608     | the door it is seen from; the Humming Pillar                                        |
 | `well-dry`, `well-full` (`-lip`) | 2880 × 720             | the well from above, dry and brimming; the well apart, over who leans on its rim    |

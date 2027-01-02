@@ -92,8 +92,14 @@ const REACH_FROM = 0.4,
  */
 export const RAISED_AT = 0.62;
 export const LOWERED_AT = 0.46;
-/** Its length as it takes over: the paw is where the resting arm's was. */
-const RAISED_FROM = 0.84;
+/**
+ * Its length as it takes over, where the paw is where the resting arm's was,
+ * and raised all the way: from the front as long as the arm at rest is along
+ * its bend, so the paw shows beside the cheek
+ * (tests/unit/raised-shoulder.test.ts).
+ */
+const RAISED_FROM = 0.84,
+  RAISED_TO = { front: 1.12, side: 1 };
 /** Which arms show the drawing made for being raised. */
 export type RaisedArms = Record<"armL" | "armR", boolean>;
 
@@ -105,7 +111,12 @@ export type RaisedArms = Record<"armL" | "armR", boolean>;
  * which arms are now raised.
  */
 export function reachLimbs(
-  { armReach }: Redesign,
+  {
+    armReach,
+    raisedAsResting,
+    raisedAt = RAISED_AT,
+    raisedGrows = RAISED_TO.front,
+  }: Redesign,
   arms: Arms,
   dir: Facing,
   was: RaisedArms,
@@ -126,38 +137,85 @@ export function reachLimbs(
       Math.max(0, (turn - REACH_FROM) / (REACH_FULL - REACH_FROM)),
     );
     const eased = k * k * (3 - 2 * k);
-    now[name] = drawn[name] && turn > (was[name] ? LOWERED_AT : RAISED_AT);
+    now[name] =
+      drawn[name] && turn > raisedAt - (was[name] ? RAISED_AT - LOWERED_AT : 0);
     if (!lateral) limb.x += out * armReach.slide * eased;
-    limb.scaleY *= now[name]
-      ? RAISED_FROM + (1 - RAISED_FROM) * eased
-      : 1 + (armReach.length - 1) * eased;
+    limb.scaleY *=
+      now[name] && !raisedAsResting
+        ? RAISED_FROM +
+          ((lateral ? RAISED_TO.side : raisedGrows) - RAISED_FROM) * eased
+        : 1 + (armReach.length - 1) * eased;
   }
   return now;
+}
+
+/** From the shoulder to the palm of the shared raised arm, which hangs straight
+ *  down (raised-arm.ts). */
+const RAISED_PALM = 27.4;
+/** A shoulder, and its paw from there: how far out and down. */
+export interface PawsFrom {
+  shoulder: readonly [x: number, y: number];
+  rest: readonly [out: number, down: number];
+  raised: readonly [out: number, down: number];
+}
+/**
+ * Where the paw of a free arm is from the front, in its resting drawing and in
+ * its raised one, on the viewer's right (the body's own art units).
+ */
+export function pawsFrom({
+  armSeat,
+  freePaw,
+  castHand,
+  pivots,
+  raisedLonger = 0,
+  raisedAsResting,
+}: Redesign): PawsFrom | null {
+  const shoulder = pivots?.down?.armR,
+    seat = armSeat?.down,
+    // The right paw of one without a seat holds something: the left is free.
+    free = freePaw && unframed(freePaw.down),
+    rest = seat
+      ? unframed(seat.rest)
+      : free
+        ? ([200 - free[0], free[1]] as const)
+        : castHand?.down.at;
+  if (!shoulder || !rest) return null;
+  const from = ([x, y]: readonly [number, number]) =>
+    [x - shoulder[0], y - shoulder[1]] as const;
+  return {
+    shoulder,
+    rest: from(rest),
+    raised: raisedAsResting
+      ? from(rest)
+      : seat
+        ? from(unframed(seat.raised))
+        : [0, RAISED_PALM + raisedLonger],
+  };
 }
 
 /** By this turn the raised drawing is wholly itself. */
 const RAISED_FULLY = 1.5;
 /**
  * The raised drawing hangs straight down from the shoulder, and a paw at rest
- * hangs out to the side: without this it would jump in behind the belly as the
- * drawings change over (from the front, where the torso covers the arms'
- * roots), and what it hugs with it. It starts where the resting paw was and straightens as it rises.
- * `out` is the arm's side, 1 for armR. Answers how far this turned it.
+ * hangs out to the side: without this it would jump in over the belly as the
+ * drawings change over, and what it hugs with it. It starts where the resting
+ * paw was and straightens as it rises. Paws folded on the belly are out of
+ * sight from behind, and are not met there. `out` is the arm's side, 1 for
+ * armR. Answers how far this turned it.
  */
 export function meetRestingPaw(
-  { armsUnder, armSeat, pivots, hugsHeld }: Redesign,
+  design: Redesign,
   arm: Limb,
+  dir: Facing,
   out: 1 | -1,
   /** The size the arm is drawn at. */
   size: number,
 ): number {
-  const seat = armSeat?.down,
-    shoulder = pivots?.down?.armR;
-  if ((armsUnder !== true && !hugsHeld) || !seat || !shoulder) return 0;
-  const [rest, raised] = [seat.rest, seat.raised].map((at) => {
-    const [x, y] = unframed(at);
-    return [x - shoulder[0], y - shoulder[1]] as const;
-  });
+  const meets =
+      design.armsUnder === true || (design.hugsHeld && dir === "down"),
+    paws = meets && pawsFrom(design);
+  if (!paws) return 0;
+  const { rest, raised } = paws;
   const left =
     1 -
     Math.min(
@@ -210,8 +268,10 @@ export function lieOnShoulder(
   { shoulderPiece }: Redesign,
   piece: { x: number; y: number; rotation: number } | undefined,
   arm: { x: number; y: number; rotation: number },
+  dir: Facing,
 ) {
-  if (!shoulderPiece || !piece) return;
+  // From the front and from behind it lies on the torso, which the arm leaves.
+  if (!shoulderPiece || !piece || !isLateral(dir)) return;
   piece.x = arm.x;
   piece.y = arm.y;
   piece.rotation = arm.rotation * shoulderPiece.share;
@@ -241,11 +301,12 @@ export function settleTail(
   if (most) tail.rotation = most * Math.tanh(tail.rotation / most);
 }
 
-/** How far a costume's piece on the scarf layer may turn on the body (radians). */
+/** How far what is on the scarf layer may turn on the body (radians). */
 const SEWN_SWING = 0.07;
 /**
- * A costume's cape, pack or collar shares the layer of the champion's own
- * scarf, which swings freely: worn on the back, it only gives a little.
+ * The scarf layer swings freely, but what a champion has on it fits its neck (a
+ * ruff, a towel, a kerchief), as a costume's cape, pack or collar fits its
+ * back: each only gives a little.
  */
 export function sewOn(scarf: Pick<Limb, "rotation">) {
   scarf.rotation = SEWN_SWING * Math.tanh(scarf.rotation / SEWN_SWING);
