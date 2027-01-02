@@ -101,6 +101,8 @@ export function raisedOverTorso<Part>(
   { skin, strapAgain }: { skin?: string | null; strapAgain?: boolean } = {},
 ): readonly Part[] {
   if (!raised.armL && !raised.armR) return order;
+  // An arm drawn by itself has no torso to lie on.
+  if (!order.some((part) => nameOf(part) === "body")) return order;
   const isUp = (part: Part) => {
       const name = nameOf(part);
       return (name === "armL" || name === "armR") && raised[name];

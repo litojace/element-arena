@@ -5,6 +5,7 @@ import {
   frontPartOrder,
 } from "../../apps/client/src/art/creature-part-order";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import { sunbaraRedesign } from "../../apps/client/src/champion-redesign/sunbara";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import {
   lieOnShoulder,
@@ -82,6 +83,12 @@ describe("the order of a raised arm and the torso", () => {
     ]);
     expect(behind(BOTH, false).at(-1)).toBe("shoulder");
   });
+  // The Plaza draws one arm alone to measure a high five: it was lost.
+  it("keeps an arm that is drawn without a torso", () => {
+    expect(raisedOverTorso(["armL"], BOTH, (part) => part, "down")).toEqual([
+      "armL",
+    ]);
+  });
 });
 
 describe("costumes over the shoulders", () => {
@@ -126,6 +133,23 @@ describe("a raised drawing that is the resting one", () => {
     expect(now).toEqual(BOTH);
     expect(wings).toEqual(closed);
     expect(meetRestingPaw(halcyra, wings.armR, "down", 1, 1)).toBeCloseTo(0);
+  });
+});
+
+describe("a raised arm's length", () => {
+  const raisedTo = (id: CharacterId, dir: "down" | "left") => {
+    const limb = () => ({ x: 0, y: 0, rotation: -3, scaleX: 1, scaleY: 1 }),
+      arms = { armL: { ...limb(), rotation: 3 }, armR: limb() };
+    reachLimbs(POLISHED[id] ?? sunbaraRedesign, arms, dir, BOTH, {
+      drawn: BOTH,
+    });
+    return arms.armR.scaleY;
+  };
+  // Measured to the fingertips in tests/visual/story-comic-arms.spec.ts.
+  it("grows from the front, but for Sunbara's, drawn that long", () => {
+    expect(raisedTo("voltkit", "down")).toBeCloseTo(1.12);
+    expect(raisedTo("sunbara", "down")).toBeCloseTo(1);
+    expect(raisedTo("voltkit", "left")).toBeCloseTo(1);
   });
 });
 

@@ -111,7 +111,7 @@ export type RaisedArms = Record<"armL" | "armR", boolean>;
  * which arms are now raised.
  */
 export function reachLimbs(
-  { armReach, raisedAsResting }: Redesign,
+  { armReach, raisedAsResting, raisedGrows = RAISED_TO.front }: Redesign,
   arms: Arms,
   dir: Facing,
   was: RaisedArms,
@@ -137,7 +137,7 @@ export function reachLimbs(
     limb.scaleY *=
       now[name] && !raisedAsResting
         ? RAISED_FROM +
-          (RAISED_TO[lateral ? "side" : "front"] - RAISED_FROM) * eased
+          ((lateral ? RAISED_TO.side : raisedGrows) - RAISED_FROM) * eased
         : 1 + (armReach.length - 1) * eased;
   }
   return now;

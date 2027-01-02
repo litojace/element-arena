@@ -174,6 +174,11 @@ export interface Redesign {
    */
   raisedLonger?: number;
   /**
+   * How long that drawing grows from the front, times itself, where not as the
+   * others' (rig-limbs.ts, RAISED_TO).
+   */
+  raisedGrows?: number;
+  /**
    * The most a tail turns down toward the floor (radians), for a fat tail that
    * lies low and would sink into it.
    */
