@@ -277,3 +277,9 @@ same time all go through, that two people's matches saved in both orders never
 wait for each other halfway, and that an item opening while 200 players claim
 reaches every one of them. Run it after a change to the counting or the
 claim.
+
+## What it pays
+
+`npx tsx scripts/achievements/coin-sums.mts` adds up what a newcomer's first
+week, the strongest veteran on day one and the whole catalogue pay, beside a
+Legendary skin. Run it after a change to the catalogue's coins.
