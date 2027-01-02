@@ -4,6 +4,7 @@ import {
   SETTLED_FRAMES,
   blendsLikeChromium,
   drawFromKept,
+  keptFor,
   halvingsAt,
   type StillPicture,
 } from "../../apps/client/src/plaza/kept-shrinks";
@@ -191,6 +192,18 @@ describe("the Plaza's kept shrunk pictures", () => {
     (g.drawImage as (...a: unknown[]) => void)(tree, 1, 2, 300, 300);
     (g.drawImage as (...a: unknown[]) => void)(picture(300), 1, 2, 300, 300);
     expect(watch).toHaveBeenCalledTimes(2);
+  });
+
+  it("tells whoever draws a picture their own way what it would draw", () => {
+    const { g } = canvas(),
+      [tree, screen] = [picture(300), picture(300)],
+      ours = g as unknown as CanvasRenderingContext2D;
+    expect(keptFor(ours, tree, 300, 300)).toBeUndefined();
+    drawFromKept(ours, new KeptShrinks(), (s): s is StillPicture => s === tree);
+    expect(keptFor(ours, tree, 300, 300)).toBe(made.at(-1));
+    expect(keptFor(ours, screen, 300, 300)).toBeUndefined();
+    // (At its own size it draws itself.)
+    expect(keptFor(ours, tree, 750, 750)).toBeUndefined();
   });
 
   it("draws anything that may change, or is part of a picture, as asked", () => {

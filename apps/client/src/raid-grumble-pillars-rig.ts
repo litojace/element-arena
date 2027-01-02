@@ -14,8 +14,10 @@
  * dust and stones; reduced motion swaps instantly, with no flicker or glint.
  */
 import type Phaser from "phaser";
+import { coverOf } from "./battle/block-covers";
 import { addCanvasTexture } from "./canvas-texture";
 import { raidSheetJobs } from "./courts/modeled-raid";
+import type { Cover } from "./battle/cover-order";
 import {
   PILLARS,
   eventBits,
@@ -83,6 +85,9 @@ interface Change {
 }
 const ADD = 1; // Phaser.BlendModes.ADD
 const NORMAL = 0;
+
+/** The pillars as effects sort by them. */
+const COVERS = PILLARS.map((o) => coverOf("raid-coliseum", o));
 
 export class PillarRig {
   private fixed = new Map<string, Img>();
@@ -181,7 +186,7 @@ export class PillarRig {
   }
   /**
    * Place this frame's images. `now` in ms (the scene's clock). Returns the
-   * front edges of the stones on show, which effects pass behind (Fx.at).
+   * stones on show, which effects pass behind (Fx.at).
    */
   update(
     now: number,
@@ -192,7 +197,7 @@ export class PillarRig {
     atlas(this.scene);
     this.used = 0;
     let drawn = 0;
-    const fronts: number[] = [];
+    const covers: Cover[] = [];
     const t = now / 1000;
     PILLARS.forEach((o, i) => {
       const broken = !!pillars[i]?.broken,
@@ -236,7 +241,7 @@ export class PillarRig {
         L.by,
         L.light * fl * L.ba,
       );
-      if (L.block && L.ba >= 0.5) fronts.push(o.y + o.h);
+      if (L.block && L.ba >= 0.5) covers.push(COVERS[i]!);
       if (!ch) return;
       const foot = o.y + o.h;
       for (const f of ch.puffs) {
@@ -285,6 +290,6 @@ export class PillarRig {
     for (let n = this.used; n < this.pool.length; n++)
       this.pool[n].setVisible(false);
     this.drawn = drawn;
-    return fronts;
+    return covers;
   }
 }
