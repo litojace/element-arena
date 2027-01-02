@@ -118,6 +118,8 @@ const FORGOTTEN = [
 const OWN_ROW = [
   "auth.users.id",
   "auth.users.raw_user_meta_data",
+  "public.arena_achievement_claims.items",
+  "public.arena_achievement_claims.titles",
   "public.arena_iap_accounts.account_token",
   "public.arena_mail_state.given",
   "public.arena_party_wins.run_id",
