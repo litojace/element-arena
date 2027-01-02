@@ -31,8 +31,11 @@ export async function hookGame(page: Page) {
   await exposeBattleGame(
     page,
     "__spireGame",
-    // A modeled arena's floor is painted once its pictures are here.
-    "window.__paintCourt=async(c,id)=>{const from=kit.summitFrom(id);await from?.whenHere();kit.paintIllustratedRaidFloor(c,id);from?.drop();};",
+    // A modeled arena's floor is painted once its pictures are here; a boss
+    // floor as it should look is that, then its own light.
+    `const whole=async(c,id,picture)=>{const from=kit.summitFrom(id);await from?.whenHere();kit.paintIllustratedRaidFloor(c,picture);from?.drop();};
+    window.__paintCourt=(c,id)=>whole(c,id,id);
+    window.__paintSummit=async(c,id)=>{const {picture,grade}=kit.spireSummitArt(id);await whole(c,id,picture);grade(c);};`,
   );
 }
 export async function climb(page: Page, floor: number, ceiling?: number) {
