@@ -94,23 +94,25 @@ for (const id of FIGHTER_IDS)
     expect(wrong).toEqual([]);
   });
 
+// A wave raises the other arm than a victory ends on: each has its own test.
 for (const id of FIGHTER_IDS)
-  test(`${id}: no costume is cut by a raised arm, or open at its shoulder`, async ({
-    page,
-  }) => {
-    test.setTimeout(300_000);
-    const scenes = Object.keys(SKIN_ART)
-        .filter((skin) => skin.startsWith(`${id}-`))
-        .flatMap((skin) => scenesOf(id, { skin, stage: 3 }, ["victory"])),
-      { hidden, through } = await measure(page, scenes);
-    // One that is cut belongs in skins/tailored/over-shoulders.ts.
-    const wrong = scenes.flatMap(({ dir, skin }, i) => [
-      ...(hidden[i] > HIDES_DRESSED && !LIES_OVER.test(skin!.skin!)
-        ? [`${skin!.skin} ${dir}: hides ${hidden[i]}`]
-        : []),
-      ...(through[i] > THROUGH && !GLOWS.test(skin!.skin!)
-        ? [`${skin!.skin} ${dir}: see-through ${through[i]}`]
-        : []),
-    ]);
-    expect(wrong).toEqual([]);
-  });
+  for (const move of MOVES)
+    test(`${id}, ${move}: no costume is cut by a raised arm, or open at its shoulder`, async ({
+      page,
+    }) => {
+      test.setTimeout(300_000);
+      const scenes = Object.keys(SKIN_ART)
+          .filter((skin) => skin.startsWith(`${id}-`))
+          .flatMap((skin) => scenesOf(id, { skin, stage: 3 }, [move])),
+        { hidden, through } = await measure(page, scenes);
+      // One that is cut belongs in skins/tailored/over-shoulders.ts.
+      const wrong = scenes.flatMap(({ dir, skin }, i) => [
+        ...(hidden[i] > HIDES_DRESSED && !LIES_OVER.test(skin!.skin!)
+          ? [`${skin!.skin} ${dir}: hides ${hidden[i]}`]
+          : []),
+        ...(through[i] > THROUGH && !GLOWS.test(skin!.skin!)
+          ? [`${skin!.skin} ${dir}: see-through ${through[i]}`]
+          : []),
+      ]);
+      expect(wrong).toEqual([]);
+    });

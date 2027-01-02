@@ -111,9 +111,12 @@ joints while drawing, not after (22 Dec, learned on all 18 champions; bosses too
 - **What lies over a shoulder stays over a raised arm.** The torso's own strap or stone is drawn
   once more over the arm, only while an arm is up (`overShoulder`, `overRaisedArms` in
   `champion-redesign/over-clothes.ts`), and rides on the torso to the pixel. A costume with a
-  cape, a collar or armor over the shoulder is in the table in `skins/tailored/over-shoulders.ts`:
-  its raised arm goes under the torso's clothes instead. A new costume of that kind is added
-  there. `tests/visual/raised-shoulders.spec.ts` measures every shoulder.
+  cape, a collar or armor over the shoulder is in a table in `skins/tailored/over-shoulders.ts`:
+  its raised arm goes under the torso's clothes instead, in both views (`COVERED`) or from behind
+  alone (`COVERED_BEHIND`). A new costume of that kind is added there. Look at a wave as well as
+  a victory: they raise different arms. From behind, a strap's end goes under the head, which
+  hangs over it. `tests/visual/raised-shoulders.spec.ts` measures every shoulder in both moves,
+  and `tests/unit/raised-arm-change.test.ts` the change from one drawing to the other.
 - **Paws cross the belly half as far** as long arms did, and rise to about 86° at
   full strength, softly after that (`PAWS` in `plush/limb-motion.ts`). In profile
   a raised paw reaches forward, level, never up behind the chin; under a ruff, a

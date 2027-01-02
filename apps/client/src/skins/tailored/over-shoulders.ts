@@ -32,6 +32,7 @@ export const COVERED: Partial<Record<CharacterId, readonly string[]>> = {
     "grand-prix",
     "jade-temple",
     "neon-campus",
+    "nova-vanguard",
     "prism-mech",
     "rainy-day",
     "sky-pirates",
@@ -69,6 +70,7 @@ export const COVERED: Partial<Record<CharacterId, readonly string[]>> = {
     "tesla-frame",
     "wayfarer",
   ],
+  halcyra: ["hero-squad", "starlight-idol"],
   lumoth: [
     "alma-mexicana",
     "goldmend",
@@ -154,11 +156,14 @@ export const COVERED: Partial<Record<CharacterId, readonly string[]>> = {
   tidefin: [
     "corsair",
     "glacier",
+    "goldmend",
     "grand-prix",
     "hydro-frame",
+    "moontide",
     "neon-campus",
     "nova-vanguard",
     "stars-stripes",
+    "sun-dynasty",
     "wayfarer",
   ],
   voltkit: [
@@ -200,7 +205,6 @@ export const COVERED: Partial<Record<CharacterId, readonly string[]>> = {
  */
 export const COVERED_BEHIND: typeof COVERED = {
   astrabun: ["hero-squad", "hon-viet", "sun-dynasty"],
-  auralynx: ["nova-vanguard"],
   cindrake: ["blue-flame"],
   coilemur: ["grand-prix", "starlight-idol"],
   pyranda: ["fireside-knit", "hon-viet", "sun-dynasty", "wayfarer"],
