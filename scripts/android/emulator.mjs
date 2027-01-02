@@ -73,11 +73,11 @@ export async function newDumps() {
   return [];
 }
 
-/** The last lines of an emulator this script started. (The first one writes
- *  into the job's own log.) */
+/** The last lines of an emulator this script started, each with the time it
+ *  came, as the phone's log has. (The first one writes into the job's own.) */
 export const itsLastWords = () =>
   existsSync(LOG)
-    ? readFileSync(LOG, "utf8").trimEnd().split("\n").slice(-12)
+    ? readFileSync(LOG, "utf8").trimEnd().split("\n").slice(-40)
     : [];
 
 const answersIn = (ms) =>
@@ -104,16 +104,29 @@ export function abortWhenStill(say) {
   };
 }
 
+/** Runs a command and puts the time (UTC) before each line it writes; ends as
+ *  the command does. */
+const TIMED = `set -o pipefail
+"$@" 2>&1 | while IFS= read -r line; do
+  printf '%(%H:%M:%S)T %s\\n' -1 "$line"
+done`;
 /** How the last emulator this script started ended. */
 let ended = "";
 /** A fresh emulator after a death. */
 export async function restart() {
   for (const p of processes()) process.kill(p.pid, "SIGKILL");
   const log = openSync(LOG, "w");
-  const fresh = spawn(`${SDK}/emulator/emulator`, OPTIONS.split(" "), {
-    detached: true,
-    stdio: ["ignore", log, log],
-  });
+  const fresh = spawn(
+    "bash",
+    [
+      "-c",
+      TIMED,
+      "emulator",
+      `${SDK}/emulator/emulator`,
+      ...OPTIONS.split(" "),
+    ],
+    { detached: true, stdio: ["ignore", log, log] },
+  );
   ended = "";
   fresh.on("exit", (code, signal) => {
     ended = signal ? `signal ${signal}` : `exit code ${code}`;

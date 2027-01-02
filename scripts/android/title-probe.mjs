@@ -209,6 +209,8 @@ async function makeReady() {
   followPhone();
 }
 
+// (An emulator of this script's own: its lines are kept with their times.)
+if (variant === "stack") await restart();
 await makeReady();
 const total = variant === "self-test" ? 2 : Number(rounds);
 const deaths = [];
