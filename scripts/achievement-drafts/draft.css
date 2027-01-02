@@ -1,0 +1,727 @@
+/* The Achievements tab's two drafts, in Poster. */
+.md {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Not done yet: the medal is a blank of gray steel, with its bar beside it. */
+.md[data-state="open"] {
+  filter: grayscale(1) brightness(0.62) contrast(0.9);
+}
+.md-sign {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+:root[data-ui="poster"] .journey-body[data-tab="medals"] {
+  padding-top: 8px;
+}
+.ac-coins {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--tx-coin);
+}
+.ac-coins :is(svg, img) {
+  width: 16px;
+  height: 16px;
+}
+.ac-pay {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px 8px;
+  font-size: 13px;
+}
+.ac-pay .title-tag {
+  font-size: 11px;
+  line-height: 16px;
+  min-height: 16px;
+}
+.ac-plus {
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 12px;
+}
+.ac-check {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--ink);
+  border: 2px solid var(--tx-ok);
+  color: var(--tx-ok);
+}
+.ac-check svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3.4;
+}
+.ac-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ac-line b {
+  min-width: 38px;
+  text-align: right;
+  font-size: 12px;
+}
+.ac-bar {
+  flex: 1 1 60px;
+  min-width: 40px;
+  height: 7px;
+  background: var(--ink-3);
+}
+.ac-bar i {
+  display: block;
+  height: 100%;
+  background: var(--r);
+}
+/* A ladder's steps: small diamonds in each step's rarity. */
+.ac-pips {
+  display: inline-flex;
+  gap: 5px;
+  padding-right: 2px;
+}
+.ac-pips i {
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border: 1.5px solid color-mix(in srgb, var(--r) 65%, var(--ink));
+}
+.ac-pips i.is-done {
+  background: var(--r);
+  border-color: var(--r);
+}
+.ac-pips i.is-now {
+  border-color: var(--paper);
+}
+.ac-bosses {
+  display: flex;
+  gap: 3px;
+}
+.ac-bosses img {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  object-position: 50% 20%;
+  filter: grayscale(1) brightness(0.4);
+  border: 1px solid var(--ink-3);
+}
+.ac-bosses img.is-on {
+  filter: none;
+  border-color: var(--tx-ok);
+}
+
+/* The gifts' shelf */
+.ac-track {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 2px 4px 0;
+}
+.ac-track-count {
+  display: grid;
+  flex: none;
+  justify-items: start;
+  line-height: 1.1;
+}
+.ac-track-count b {
+  font: 400 26px/1.1 var(--font-display);
+}
+.ac-track-count small {
+  font-size: 11px;
+}
+.ac-track ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--gifts, 5), 1fr);
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ac-track ol::before,
+.ac-track ol::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 27px;
+  height: 7px;
+  width: 100%;
+  background: var(--ink-3);
+}
+.ac-track ol::after {
+  width: var(--at);
+  background: var(--gold);
+}
+.ac-track li {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: end;
+}
+.ac-gift {
+  position: relative;
+  width: 34px;
+  height: 34px;
+}
+.ac-gift > svg {
+  width: 100%;
+  height: 100%;
+}
+.ac-gift .ac-check {
+  position: absolute;
+  right: -9px;
+  bottom: 8px;
+  width: 17px;
+  height: 17px;
+}
+.ac-gift .ac-check svg {
+  width: 10px;
+  height: 10px;
+}
+.ac-track li:not(.is-done, .is-next) .ac-gift > svg {
+  filter: brightness(0.6) saturate(0.6);
+}
+.ac-track li > b {
+  min-width: 34px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 15px;
+}
+
+/* A: a rail of sections beside the list */
+.ac-a {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+.ac-rail {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.ac-rail-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: left;
+  font: 700 12px/1.15 var(--font-body);
+}
+.ac-rail-item > svg:not(.md-sign) {
+  stroke: currentColor;
+  color: inherit;
+  filter: none;
+}
+.ac-rail-item > svg {
+  width: 18px;
+  height: 18px;
+}
+.ac-rail-item small {
+  font-size: 11px;
+}
+.ac-rail-item[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+/* What waits to be claimed inside: the Lobby's count badge in gold, since a
+   gift is to be pressed (red is somebody waiting). */
+:root[data-ui="poster"] .lobby-badge.ac-count {
+  position: static;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  padding: 0 4px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 11px;
+  font-style: normal;
+  line-height: 18px;
+}
+.ac-main {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  min-width: 0;
+}
+.ac-main .ui-seg,
+.ac-b > .ui-seg {
+  justify-self: start;
+}
+.ac-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ac-row {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 124px;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 5px 10px 5px 8px;
+  background: var(--ink);
+  box-shadow: inset 4px 0 0 var(--r);
+}
+.ac-row .ac-medal {
+  width: 46px;
+  height: 54px;
+}
+.ac-what {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  min-width: 0;
+}
+.ac-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  font: 400 15px/1.3 var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.ac-what small {
+  font-size: 12px;
+  line-height: 1.25;
+}
+.ac-side {
+  display: grid;
+  justify-items: end;
+  align-content: center;
+  gap: 4px;
+}
+.ac-row[data-state="waiting"] {
+  background: var(--ink-3);
+}
+
+/* B: medals standing on wooden shelves */
+.ac-b {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.ac-shelf {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+.ac-shelf h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0 4px;
+  text-transform: uppercase;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.ac-shelf h3 small {
+  font: 700 12px/1 var(--font-body);
+}
+.ac-things {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* The plank: a lit top edge, the grain, a shaded front and its shadow. */
+  background:
+    linear-gradient(#e0ae72, #e0ae72) 0 74px / 100% 2px no-repeat,
+    repeating-linear-gradient(
+        91deg,
+        rgba(60, 30, 8, 0) 0 34px,
+        rgba(60, 30, 8, 0.28) 35px 36px,
+        rgba(60, 30, 8, 0) 38px 71px
+      )
+      0 76px / 100% 9px no-repeat,
+    linear-gradient(#a8703b, #7a4a22) 0 76px / 100% 9px no-repeat,
+    linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)) 0 85px / 100% 9px
+      no-repeat,
+    linear-gradient(#101012, #1e1e22) 0 0 / 100% 74px no-repeat;
+}
+.ac-thing {
+  flex: 0 0 104px;
+  display: grid;
+  grid-template-rows: 78px auto auto;
+  justify-items: center;
+  align-content: start;
+  gap: 0;
+  padding: 0 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  text-align: center;
+}
+.ac-thing .ac-medal {
+  position: relative;
+  align-self: end;
+  width: 60px;
+  height: 70px;
+  margin-bottom: 2px;
+  filter: drop-shadow(0 3px 1px rgba(0, 0, 0, 0.6));
+}
+.ac-medal .ac-check {
+  position: absolute;
+  right: -7px;
+  bottom: 2px;
+  width: 19px;
+  height: 19px;
+}
+.ac-thing > b {
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  margin-top: 12px;
+  font: 700 12px/15px var(--font-body);
+}
+.ac-thing .ac-line {
+  width: 92px;
+  gap: 5px;
+}
+.ac-thing .ac-line em {
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+.ac-now {
+  padding: 1px 12px;
+  background: var(--gold);
+  color: var(--ink);
+  font: 800 12px/16px var(--font-body);
+}
+.ac-ok {
+  color: var(--tx-ok);
+  font: 700 12px/18px var(--font-body);
+}
+.ac-thing[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--paper);
+}
+
+.ac-foot .ui-foot-info {
+  display: grid;
+  gap: 1px;
+  justify-items: start;
+}
+.ac-foot-gift {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.ac-foot-gift svg {
+  width: 100%;
+  height: 100%;
+}
+.ac-foot .ui-h {
+  font-size: 16px;
+  line-height: 1.35;
+}
+@media (min-width: 1000px) {
+  .ac-a {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .ac-rail-item {
+    font-size: 14px;
+  }
+  .ac-row {
+    grid-template-columns: 58px minmax(0, 1fr) 240px;
+    min-height: 78px;
+  }
+  .ac-row .ac-medal {
+    width: 58px;
+    height: 68px;
+  }
+  .ac-name {
+    font-size: 18px;
+  }
+  .ac-what small,
+  .ac-pay {
+    font-size: 14px;
+  }
+  .ac-thing {
+    flex-basis: 132px;
+  }
+  .ac-thing > b {
+    font-size: 13px;
+  }
+}
+.ac-row .ac-gift-big {
+  width: 44px;
+  height: 44px;
+}
+.ac-row .title-tag {
+  font-size: 13px;
+}
+/* A phone's height: the list comes first; the gifts have their own page, and
+   one low line at the foot holds what waits, the sort and Claim all. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .ac-foot {
+    min-height: 0;
+    padding-top: 2px;
+    padding-bottom: 4px;
+  }
+  /* Its few words stay, however narrow (phone-fit.css hides a foot's words
+     under 96 px). */
+  :root body .ui-panel-foot.ac-foot > .ui-foot-info {
+    container-type: normal;
+  }
+  .ac-foot .ac-foot-gift {
+    width: 30px;
+    height: 30px;
+  }
+  .ac-foot .ui-h {
+    font-size: 14px;
+  }
+
+  .ac-main[data-list] > .ac-track,
+  .ac-b > .ac-track {
+    display: none;
+  }
+}
+:root[data-ui="poster"] .ac-side .title-tag.is-wrap {
+  text-align: right;
+  letter-spacing: 0.03em;
+  line-height: 15px;
+}
+.ac-link {
+  display: grid;
+  grid-template-columns: 24px auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: var(--ink-1);
+}
+.ac-link > svg {
+  color: var(--paper);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  width: 24px;
+  height: 24px;
+}
+
+/* Beside a long word ("Luchadores") a phone has no room for both numbers. */
+@media (max-height: 500px) {
+  .ac-rail-item small {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+  }
+  :root[data-ui="poster"] .ac-rail-item .lobby-badge.ac-count {
+    margin-right: 0;
+  }
+}
+/* It waits until it is claimed, and never pings. */
+:root[data-ui="poster"] .lobby-badge.ac-count::after {
+  content: none;
+}
+
+/* A family of cards: one row of faces, or open, a tile for each. */
+.ac-family {
+  --r: var(--paper);
+}
+.ac-faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(22px, 1fr));
+  gap: 3px;
+  width: 100%;
+  max-width: calc(var(--faces) * 31px);
+}
+:is(.ac-faces, .ac-tiles li) > i {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--ink-3);
+}
+.ac-faces i {
+  aspect-ratio: 1;
+  filter: grayscale(1) brightness(0.55);
+}
+.ac-faces i.is-on {
+  filter: none;
+  outline: 1.5px solid var(--tx-ok);
+}
+:is(.ac-faces, .ac-tiles li) > i > :is(img, svg) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.ac-tiles {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ac-tiles li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 2px 9px;
+  padding: 7px 9px 7px 7px;
+  background: var(--ink-2, var(--ink-3));
+  box-shadow: inset 0 2px 0 var(--r);
+}
+.ac-tiles li > i {
+  grid-row: 1 / -1;
+  align-self: center;
+  width: 44px;
+  height: 44px;
+}
+.ac-tiles b {
+  font: 700 13px/1.25 var(--font-body);
+}
+.ac-tiles small {
+  font-size: 11px;
+  line-height: 1.3;
+}
+.ac-tiles .ac-line em {
+  font: 700 11px/1 var(--font-body);
+}
+
+/* A section's own gift */
+.ac-prize {
+  display: grid;
+  grid-template-columns: 34px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 5px 8px;
+  background: var(--ink);
+  border-bottom: 2px solid var(--r);
+}
+.ac-prize > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 8px;
+}
+.ac-prize small {
+  font-size: 12px;
+}
+
+/* Secrets */
+.ac-secret-note {
+  margin: 0;
+  font-size: 12px;
+}
+.ac-secrets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ac-secrets li {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 10px;
+  min-height: 62px;
+  padding: 5px 8px;
+  background: var(--ink);
+}
+.ac-secrets .ac-medal {
+  position: relative;
+  grid-row: 1 / 3;
+  width: 42px;
+  height: 50px;
+}
+.ac-secrets .ac-medal > b {
+  position: absolute;
+  inset: 17px 0 0;
+  display: grid;
+  place-items: center;
+  font: 400 19px/1 var(--font-display);
+}
+.ac-secrets .ac-name {
+  align-self: end;
+}
+.ac-secrets small {
+  align-self: start;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+/* The Titles page */
+.ac-titles {
+  display: grid;
+  gap: 6px;
+}
+.ac-titles h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 0;
+  font: 400 16px/1.35 var(--font-display);
+  text-transform: uppercase;
+}
+.ac-titles h3 small {
+  color: var(--paper);
+  font: 700 12px/1 var(--font-body);
+}
+.ac-titles ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ac-titles li {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  min-height: 74px;
+  padding: 17px 8px 7px;
+  background: var(--ink);
+  box-shadow: inset 0 2px 0 var(--r);
+  text-align: center;
+}
+.ac-titles li[data-held="true"] {
+  background: var(--ink-3);
+}
+.ac-titles li > small {
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+.ac-titles li > .ac-check {
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  width: 15px;
+  height: 15px;
+}
+:root[data-ui="poster"] .ac-titles .title-tag[data-dressed] {
+  justify-content: center;
+  font-size: 11px;
+}

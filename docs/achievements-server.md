@@ -1,0 +1,213 @@
+# Achievements 2.0: the server side
+
+What is earned, and for how much, is the catalogue
+([achievements-2-0.md](achievements-2-0.md),
+`packages/shared/src/achievements/catalogue.ts`). This page is how it is
+counted, checked and paid, and what the app and the server say to each other.
+
+## The rules
+
+- **The server alone counts.** The app shows `done` and `claimed` as they
+  come. It never sends a number, only the names of what it wants to claim.
+- **Nothing is given until the player claims it.** A claim counts, checks, pays
+  and records in one database transaction, once for each player and ref.
+- **A count only goes up,** so a step once reached stays reached: friends are
+  the most a player ever had, and a deleted rival or match takes nothing away.
+- **Only three wins a day against the same person count** toward a medal (a
+  Pacific day). The fourth neither adds to a count nor ends a streak. Today's
+  ten titles keep their own rule, without the limit, so a player can hold
+  "Seasoned Brawler" while the medal still reads 8 of 10.
+- **What already pays coins pays none again.** A step shows that in `today`.
+
+## Refs
+
+A claim is made and stored under `<card>:<step>` (`refs.ts`):
+
+| What           | Ref                 | From                      |
+| -------------- | ------------------- | ------------------------- |
+| A card's step  | `wins:10`           | `stepRef(card, step)`     |
+| A milestone    | `medals:25`         | `milestoneRef(milestone)` |
+| A section gift | `section:battle`    | `sectionRef(gift)`        |
+| A found secret | `<its card>:<step>` | sent by the server        |
+
+A ref that has shipped is never used for another goal. To change a shipped
+step's number, keep its old name in `key`. To drop a card, drop it: its claims
+stay in the table and harm nothing.
+
+## Routes
+
+Signed in, like every `/api` route (`Authorization: Bearer …`). Shapes and
+zod schemas: `packages/shared/src/achievements/api.ts`.
+
+### `GET /api/achievements`
+
+Answers an `AchievementState`:
+
+```json
+{
+  "counts": { "wins": 12, "pvpWins": 9 },
+  "done": ["first-win:1"],
+  "claimed": [],
+  "medals": 1,
+  "secrets": { "total": 12, "found": [] }
+}
+```
+
+`counts` has every metric the catalogue names, 0 included. Ready to claim is
+`done` without `claimed`.
+
+### `POST /api/achievements/claim`
+
+`{ "refs": ["first-win:1"] }`; CLAIM ALL sends every ready ref in one request
+(up to 400). Answers an `AchievementClaimed`: one receipt for each ref asked,
+in order, the coins paid now, the wallet after it, and the whole state again,
+so no second GET is needed.
+
+| `outcome` | Means                                        | Show              |
+| --------- | -------------------------------------------- | ----------------- |
+| `paid`    | paid now: `coins`, `titles`, `items`         | the reward        |
+| `already` | paid before, with what it gave then          | claimed, no error |
+| `not-yet` | not reached                                  | the card as it is |
+| `unknown` | no such ref here (an app and a server apart) | nothing           |
+
+One ref that can't be paid doesn't stop the others. A lost answer is safe to
+ask again: the same refs come back as `already`.
+
+Refs are paid in the order asked and the state is read first, so a milestone
+counts medals **reached**, not medals claimed: it can go in the same request.
+
+### Errors
+
+`{ "error": "…", "code": "…" }`, the sentence in English like every route's.
+
+| Status | `code`        | When                                                    |
+| -----: | ------------- | ------------------------------------------------------- |
+|    400 | `bad-request` | not a list of refs                                      |
+|    401 | none          | not signed in                                           |
+|    403 | the usual     | suspended (the same answer as everywhere)               |
+|    429 | none          | too many requests; `Retry-After` says when              |
+|    503 | `unavailable` | the database didn't answer: nothing was lost, try again |
+
+An older server has no such route and answers 404: show the tab as "not open
+yet", not as an error.
+
+Guests claim like everybody else: what they hold stays theirs when they save
+the account, as with their coins today.
+
+## What can be counted
+
+A card's `metric` is either a name of METRICS
+(`apps/server/src/achievements/metrics.ts`) or a counter's own name from the
+lists below. **A new goal on a counter below needs a catalogue line and
+nothing else.** `<boss>` is a raid boss id, `<champion>` a champion id,
+`<court>` a court id, `<mode>` `duel`, `teams` or `ffa`.
+
+METRICS can also say, over any counters:
+
+- how many kinds of something: `{ kinds: "raid-wins:", least: 3 }` (bosses
+  beaten 3 times or more);
+- how many of a list: `{ of: ["fish:koi", …] }`;
+- a whole list done, 1 or 0: `{ every: [...] }`.
+
+### Known for the whole past too
+
+Counted from rows the server has always written, so old accounts start with
+what they did.
+
+| Counter                                                           | What                                                                                 |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `matches`, `matches:<mode>`, `wins`                               | bots included                                                                        |
+| `pvp-matches`, `pvp-matches:<mode>`                               | against people only                                                                  |
+| `pvp-wins`, `pvp-wins:<mode>`                                     | the three-a-day rule, as for every `pvp-` win below                                  |
+| `pvp-wins-as:<champion>`, `pvp-wins-on:<court>`                   |                                                                                      |
+| `pvp-flawless`, `pvp-comebacks`                                   | no round dropped; won after losing the first two                                     |
+| `flawless`, `comebacks`                                           | the same, bots included                                                              |
+| `bot-wins:<easy, normal, hard>`                                   | against that bot                                                                     |
+| `streak-best`                                                     | most wins in a row against people                                                    |
+| `same-person-most`                                                | most matches against one person                                                      |
+| `combos`, `combos-most`                                           | signature combos: in all, in one match                                               |
+| `kos`, `kos-most`, `damage`                                       | knockouts in all, in one match; damage dealt in all                                  |
+| `play-days`                                                       | days with a match                                                                    |
+| `raid-wins`, `raid-wins:<boss>`, `raid-wins-as:<champion>`        | raids won                                                                            |
+| `raid-runs`, `raid-revives`, `raid-pillars`                       | raids played, won or not; friends helped up; pillars broken                          |
+| `raid-job:<boss>`, `raid-feat:<boss>`                             | the boss's special job; its feat (1 once done)                                       |
+| `raid-no-downs:<boss>`, `raid-solo:<boss>`, `raid-fast:<boss>`    | nobody down; solo without going down; solo against the clock                         |
+| `spire-floor`, `spire-runs`                                       | highest floor; climbs started                                                        |
+| `spire-weeks`, `spire-hard-weeks`                                 | weekly challenges finished; on Hard                                                  |
+| `story-stages`, `story-stars`, `story-encores`                    | stages cleared, stars, Encores won                                                   |
+| `story:stage:<stage>`, `story:chest:<chapter>:<stars>`            | 1 once reached (`stageRef`, `chestRef`)                                              |
+| `fish-kinds`, `fish-caught`, `fish:<fish>`                        | kinds in the book; fish in all; of one kind                                          |
+| `plaza-days`, `plaza-quests`, `plaza-gifts`, `plaza-thanks`       | days with a goal done; goals done in all; gifts thrown; orbs others caught from them |
+| `orbs`, `photo-days`, `lap-days`, `goal-days`                     | orbs (50 a day count); days with a photo, with three fast laps, with a goal scored   |
+| `mission-days`                                                    | days with every daily mission done                                                   |
+| `daily-gifts`                                                     | daily gifts opened                                                                   |
+| `honors`                                                          | honors received                                                                      |
+| `friends-most`                                                    | the most friends at once                                                             |
+| `party-days`, `party-friends`, `party-floor`, `party-boss:<boss>` | wins with a friend: days; most friends at once; Spire floor; bosses                  |
+| `rivals-beaten`                                                   | rivals of the day beaten                                                             |
+| `rank-tier`, `cup-wins`, `cup-podiums`, `cup-nights`              | highest rank tier (1 Sprout); Weekend Cups won, top three, played                    |
+| `mastery:<tier>`                                                  | champions at that mastery (`bronze` … `crystal`)                                     |
+| `twice-mythic`                                                    | both Mythicals of one champion                                                       |
+| `level`, `titles`                                                 | Journey level; titles held                                                           |
+
+### Counted from 2.0 on
+
+The server knows these when a fight ends but kept no row of them, so everybody
+starts at 0 the day 2.0 opens. Say so on the card, or keep the numbers modest.
+
+| Counter                                   | What                                                      |
+| ----------------------------------------- | --------------------------------------------------------- |
+| `ultimates`, `ultimates-most`             | ultimates used against people, bots or bosses             |
+| `skills`                                  | skills used                                               |
+| `healed`                                  | health given back                                         |
+| `minutes`                                 | minutes of real play in matches, raids and the Spire      |
+| `untouched-wins`                          | matches against people won without being knocked out once |
+| `skin-wins`                               | matches against people won in a skin                      |
+| `perfect-catches`                         | perfect catches (the title Steady Paws counts as 1)       |
+| `mode:<match, raid, spire, story, plaza>` | 1 once played                                             |
+
+### Known at the end, not counted yet
+
+Ask, and it becomes a counter with one line in
+`apps/server/src/achievements/deeds.ts`:
+
+- **A match:** damage taken, times knocked out, uses of one skill, seconds of
+  play, quick match or room, rounds and who won each.
+- **A raid:** seconds, party size, damage, the phase a defeat reached, what
+  knocked the party down, a gilded boss.
+- **A Spire floor:** party size, seconds, blessings held, champions.
+- **A story stage:** stars, seconds, champion, rounds, downs, ultimates landed
+  and cast, hazard hits, notes missed, dashes, orbs, gems.
+- **The Plaza:** lap times, three laps in a row, a gift's thanks, the lucky orb.
+
+### Not to be asked for
+
+- What only the phone knows: menus opened, comics read, settings, chats read.
+- Chat words, messages, sessions' length, how often a player is online.
+- Losing, leaving, or anything that asks a player to lose, wait or spend coins.
+- Coins earned or spent, and things bought: it would make the Shop a goal.
+- Boba and the pair poses: the server sees them but keeps nothing. Possible, as
+  its own small change.
+
+## Gifts
+
+`coins` up to 2,000 a ref, `gift.titles` by English name, `gift.items` by id.
+
+- **A new title** needs a row: name, description, color, tier. Send me the
+  list; the rows ship in the migration.
+- **A frame, aura, entrance, victory, skin or sticker pack** needs a row: id,
+  slot, name, rarity. It is never for sale. It ships only once its art is in
+  the game: a claim that would give an item the database doesn't have is
+  refused as a whole, and the tests fail before that.
+- **An avatar** has no row of ownership today: any player can pick any of the
+  game's avatars. A gift avatar needs its art and its lock. Tell me before you
+  promise one.
+
+## Secrets
+
+The app holds nothing about them. `secrets.total` says how many there are;
+`secrets.found` carries each found one whole, with its words in six languages.
+A claim of a secret not found yet answers `unknown`, as if there were none.
+They live in `apps/server/src/achievements/secrets.ts`, which the app's build
+never includes (a test holds this). The repository is public, so somebody who
+reads code can still read them. Each counts as a medal once found.

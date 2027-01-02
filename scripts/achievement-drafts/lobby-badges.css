@@ -1,0 +1,53 @@
+/* The worn title's badge before a name in the Lobby (lobby-badges.ts). */
+:root[data-ui="poster"] .lobby-layer .lb-row {
+  --row-ink: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.55));
+  box-sizing: border-box;
+  justify-content: center;
+  /* Its own column and no more: long names met their neighbors. */
+  max-width: calc(var(--member) * 0.8 - 4px) !important;
+  padding-inline: 0 !important;
+  overflow: visible;
+  filter: none !important;
+}
+/* The words' outline is theirs alone: a badge has its own edge. */
+.lb-row > :not(.title-badge) {
+  filter: var(--row-ink);
+}
+.lb-row > .title-badge {
+  filter: drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.45));
+}
+.lb-row > .lb-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-row > :not(.lb-name) {
+  flex: none;
+}
+.title-badge {
+  display: block;
+  width: 1.64em;
+  height: 1.64em;
+  overflow: visible;
+}
+.lb-row > .title-badge {
+  margin: -3px 0;
+}
+/* Alone: on the picture's corner, so the name keeps its room. */
+.lb-alone {
+  position: fixed;
+  z-index: 99999;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+.lb-alone > .title-badge {
+  width: 100%;
+  height: 100%;
+}
