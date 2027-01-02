@@ -183,7 +183,8 @@ export function stairsDown({ eye }: Lens, art: StairsDownArt): Surface[] {
       art: art.black,
       corners: facingUs([X0 - 0.1, X1 + 0.1], FAR_Y, [
         lowest(FAR_Y),
-        STAIRS_DOOR.tall + 0.6,
+        // (No higher, or from above it would show over the house's roof.)
+        STAIRS_DOOR.tall + 0.35,
       ]),
     },
     { art: art.wall, corners: wall(X0) },

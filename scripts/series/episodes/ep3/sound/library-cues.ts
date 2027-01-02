@@ -9,7 +9,7 @@
 import { semitones } from "../../../sound/dsp";
 import { THEMES, type LibraryCue } from "../../../sound/library";
 import { cutShot } from "../plan/cut";
-import { BADGE_CLINKS_AT, PULLS, STAIR_STEPS } from "../plan/moments";
+import { BADGE_CLINKS_AT, COMES_UP, STAIR_STEPS } from "../plan/moments";
 import type { Moment } from "../plan/sounds";
 
 export interface ShotCue extends Omit<LibraryCue, "from" | "to" | "tuned"> {
@@ -49,16 +49,17 @@ const AT_THEIR_STEP = 12 * Math.log2(60 / THEMES.everyday.bpm / 2 / STEP_S);
 /** Scenes 1 and 2. */
 export const ARRIVING: readonly ShotCue[] = [
   // Up the stairs: the tune, worn out, from the first foot on. After "We made
-  // it!" it runs down like a tape, and is gone as Pyranda pulls (4, 0.8).
+  // it!" it runs down like a tape over the empty doorway, for all to hear, and is
+  // gone just before something moves in there (3b).
   {
     ...{ theme: "everyday", starts: 16, tuned: AT_THEIR_STEP },
-    ...{ opens: ["2b", STAIR_STEPS[0][0]], stops: ["4", PULLS[0].at] },
-    ...{ sinks: 1.35, levels: [[0, -7.5]] },
+    ...{ opens: ["2b", STAIR_STEPS[0][0]], stops: ["3b", COMES_UP.steps[0]] },
+    ...{ sinks: 2.1, levels: [[0, -7.5]] },
     swells: [
       [0, 1],
-      [5.1, 1],
-      [5.5, 0.35],
-      [6, 0],
+      [5.3, 1],
+      [6.5, 0.6],
+      [7.1, 0],
     ],
   },
   // On tiptoe from the grin on, two bars. The third would begin on the DING.

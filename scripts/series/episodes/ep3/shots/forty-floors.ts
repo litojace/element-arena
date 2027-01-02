@@ -34,8 +34,8 @@ export const BOTH_AT_THE_DOOR = facing(-4.24, 2.9, { y: Y, horizon: 560 });
 /** Shot 5's camera. From above, or the landing's edge hides the steps; and from
  *  the left, so that the black doorway is before Pyranda's eyes, not behind its
  *  head. */
-const FROM_THE_LEFT = { x: -6.6, y: 0.7, up: 2.1 } as const,
-  SHOT_5 = { middle: -4.52, wide: 2.75, horizon: 330 } as const;
+const FROM_THE_LEFT = { x: -7.6, y: 3.4, up: 3.4 } as const,
+  SHOT_5 = { middle: -4.52, wide: 2.75, horizon: -180 } as const;
 const PAST_ITS_FACE: Lens = {
   ...lowBy(FROM_THE_LEFT, SHOT_5.wide, Y, SHOT_5.horizon),
   middle: {

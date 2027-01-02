@@ -55,7 +55,7 @@ const boxAt = (t: number): BoxOnHead => ({
 
 export const BURSTS_OUT: Clip = {
   shot: shotOf(FORTY_FLOORS, 3),
-  seconds: 2,
+  seconds: 2.3,
   moves(t, { who: [voltkit] }) {
     const k = flownAt(t),
       up = upAt(t),

@@ -214,7 +214,8 @@ function doorLamp(lens: Lens, art: Art, which: 0 | 1, power: number): Piece[] {
   ];
 }
 function stairsPieces(lens: Lens, art: Art, open: number): Piece[] {
-  const near = nearOf(lens, STAIRS.x0, STAIRS.front);
+  // (Whoever comes up them stands before them, and behind the door's wall.)
+  const near = nearOf(lens, STAIRS.x0, STAIRS.back);
   return [
     // (Behind a shut door they would show through the floor from low down.)
     ...(open > 0 ? stairsDown(lens, art.stairs.down) : []).map((it) => ({

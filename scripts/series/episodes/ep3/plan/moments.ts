@@ -7,6 +7,16 @@ export const STUCK = { thunk: 0.45, clicks: 0.74, back: 1.7 } as const;
 
 /** Shot 3: the door bangs open, it leaps, and comes down. */
 export const ARRIVES = { bangs: 0.06, leaps: 0.15, lands: 0.45 } as const;
+/** Shot 3b: Voltkit blinks at the empty doorway, leans in, and sees somebody;
+ *  who comes up step by step, puts one mitt on the sill, then the other, and
+ *  falls out over it. */
+export const COMES_UP = {
+  blinks: [0.5, 1.15],
+  ...{ leans: 0.75, sees: 2.15 },
+  steps: [1.65, 2.3, 3, 3.75],
+  paws: [2.72, 3.45],
+  ...{ falls: 4.7, seconds: 4.9 },
+} as const;
 /** Shot 4: each pull brings Pyranda so much further, in heights; the last mitt
  *  slips. The bag comes after it by so many seconds. */
 export const PULLS = [

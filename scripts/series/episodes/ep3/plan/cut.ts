@@ -12,7 +12,8 @@ const CUT = [
   ["1", shot(3.7, { "ep3-01-coilemur": 1.9 })],
   ["2", shot(1)],
   ["2b", shot(3.3)],
-  ["3", shot(2, { "ep3-n4-voltkit-made-it-1": 0.52 })],
+  ["3", shot(2.3, { "ep3-n4-voltkit-made-it-1": 0.52 })],
+  ["3b", shot(4.9)],
   ["4", shot(5, { "ep3-02-pyranda": 0.35 })],
   ["5", shot(3.9, { "ep3-n1-pyranda-follow": 0.15 })],
   ["6", shot(4.5, { "ep3-n2-voltkit-forty": 0.15 })],
@@ -117,6 +118,7 @@ export const SCENERY_OF: Readonly<Record<string, string>> = {
 };
 /** Clips put between two others: their own number, so that those keep theirs. */
 const BETWEEN: Readonly<Record<string, number>> = {
+  "3b": 3.5,
   "18a": 17.5,
   "26b": 26.5,
   "59b": 59.5,

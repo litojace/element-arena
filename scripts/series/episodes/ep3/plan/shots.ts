@@ -105,7 +105,18 @@ export const SHOTS: readonly Shot[] = [
       subject: "Voltkit in the lit doorway",
       sound: "Rain, city far below; the door bangs; the walking tune, tired",
       lines: ["ep3-n4-voltkit-made-it-1"],
-      quiet: 0.7,
+      quiet: 1,
+    },
+    {
+      ...{ key: "last-steps", from: "close", at: -4.72, wide: 1.95 },
+      after: true,
+      shows:
+        "The open doorway is black and empty. Voltkit blinks, leans in. Then a hat's beak and two ears rise over the sill, sink, rise higher; one mitt slaps onto the sill, then the other; Pyranda's face comes up into the lamp's light, hangs there, and falls out over it",
+      frame: "The doorway left and in the middle, Voltkit right, looking in",
+      subject: "The black over the sill, then what rises there",
+      sound:
+        "The tune runs down over the empty doorway; steps and a wheeze from below, nearer",
+      quiet: 4.9,
     },
     {
       ...{ from: "close", at: -4.42, wide: 2.8 },

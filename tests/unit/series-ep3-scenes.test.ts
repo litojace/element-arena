@@ -21,6 +21,7 @@ test("a scene is named by its number, and another is refused", () => {
     "2",
     "2b",
     "3",
+    "3b",
     "4",
     "5",
   ]);

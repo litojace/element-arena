@@ -3,6 +3,7 @@
 import { gallopLands, RUNS } from "./gallop-lands";
 import {
   ARRIVES,
+  COMES_UP,
   BAG_LATE,
   PULLS,
   DRIPS_AT,
@@ -112,6 +113,12 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("door-bangs", ARRIVES.bangs, "front"),
     one("pats", ARRIVES.lands, "beside"),
     one("wood-ticks", ARRIVES.lands + 0.19, "under"),
+  ],
+  // From below, nearer with each step; then its mitts on the sill.
+  "3b": [
+    ...COMES_UP.steps.map((at, n) => one("slow-step", at + 0.1, -22 + 4 * n)),
+    ...COMES_UP.paws.map((at) => one("pats", at, "beside")),
+    one("tired-breath", COMES_UP.steps[3] + 0.3, "beside", { for: 0.6 }),
   ],
   "4": PULLS.map(({ at, long }) =>
     one("cloth-drags", at + BAG_LATE, -14, { for: long }),
