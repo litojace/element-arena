@@ -38,7 +38,7 @@ export const IN_THE_ROW = ["mossloth", "coilemur", "voltkit"] as const;
 /** They have slept so long when shot 49 begins, in seconds of their breath. */
 export const SEVEN_ON = 3;
 /** Where it comes up behind the box, in shot 49, and steps back from in 50. */
-export const BEHIND_LID = { x: 6.5, y: 1.2 } as const;
+export const BEHIND_LID = { x: 6.5, y: 1.55 } as const;
 /** Mossloth: one eye open, and only one. */
 export const LEFT_EYE_SHUT = oneEyeShut({
   ...{ side: "left", aside: 12.5, up: 5.8, half: 5.8 },
@@ -207,7 +207,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
   },
   {
     shot: 50,
-    lens: facing(6.22, 2.55, { y: BOX_BY_NIGHT.y, horizon: 330 }),
+    lens: facing(6.26, 2.46, { y: BOX_BY_NIGHT.y, horizon: 330 }),
     state: MORNING,
     staged(ready) {
       const { rest, sleepers } = sleepsOn(ready, IN_THE_ROW);
@@ -221,7 +221,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
             },
           }),
           onGuard({
-            ...{ at: { x: 6.97, y: 1.6, up: 0 } },
+            ...{ at: { x: 6.97, y: 1.95, up: 0 } },
             ...{ mood: "surprised", says: "wide" },
             arms: both({ upper: 78, fore: 168 }).map((it) => ({
               ...it,

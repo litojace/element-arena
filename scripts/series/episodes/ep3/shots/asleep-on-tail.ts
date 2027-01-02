@@ -36,7 +36,7 @@ const sleeper = (
 const IN_ROW = { mossloth: 5.27, voltkit: 6.0, coilemur: 6.55 } as const;
 /** Before the gap between Voltkit and Coilemur, where it is in the morning as
  *  well (shot 51). */
-export const BOX_BY_NIGHT = { x: 6.27, y: Y + 2.5 } as const;
+export const BOX_BY_NIGHT = { x: 6.27, y: Y + 2.85 } as const;
 /** Coilemur's, from its back round before Voltkit's chest: on Voltkit's own
  *  sheet, its forearms over it. */
 const HUGGED: CoilTail = {

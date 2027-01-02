@@ -2,7 +2,7 @@
  *  they stay. */
 import { alive, blinks } from "../../../engine/acting";
 import { arm, both, FRONT, posesOf, SIDE } from "../../../engine/arm-poses";
-import type { ArmPose } from "../../../engine/arms";
+import type { ArmPose, HeldNut } from "../../../engine/arms";
 import { faceAt, type FaceMark } from "../../../engine/faces";
 import { gaitAt, stepsOver } from "../../../engine/gait";
 import { sittingLegsToUs } from "../../../engine/legs";
@@ -349,7 +349,7 @@ const IT_DOES_THAT: Clip = {
  *  far half, comes back from there with the nut, and brings it round before
  *  itself; weighed in its mitts, drawn back a little, and then held out. */
 const IN_COAT = { upper: 30, fore: 104 } as const,
-  OUT_OF_COAT = { upper: -50, fore: 66 } as const,
+  OUT_OF_COAT = { upper: -66, fore: 70 } as const,
   REACHES_IN = [0.04, 0.24] as const,
   TAKES_OUT = [0.3, 0.5] as const,
   BRINGS = [0.5, 0.72] as const,
@@ -397,11 +397,17 @@ const nutArm = (t: number, gives: number) => {
     gives,
   );
 };
+/** In its fist until it is out of the coat; then at its fingers' ends. */
+const IN_FIST = 54;
+const nutInPaw = (t: number): HeldNut => ({
+  ...HELD_OUT,
+  out: mix(-IN_FIST, HELD_OUT.out, ease(t, ...BRINGS)),
+});
 /** Until the nut is out of its coat that arm is half in it. */
 const nearArm = (t: number, gives: number): Pick<Actor, "arms" | "before"> => {
   const pose: ArmPose = {
     ...arm("armR", nutArm(t, gives)),
-    ...(t >= REACHES_IN[1] ? { nut: HELD_OUT } : {}),
+    ...(t >= REACHES_IN[1] ? { nut: nutInPaw(t) } : {}),
     layer: "over",
   };
   return t < TAKES_OUT[1]
