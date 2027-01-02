@@ -1,5 +1,5 @@
 import { songOf } from "../music/song-turns";
-import { dismissToast, toastBox } from "../app/toast";
+import { clearPlainToast, dismissToast, toastBox } from "../app/toast";
 import { maybeShowQuietNews } from "../app/founder-gift-wiring";
 import { lobbyVisitBegins } from "../app/lobby-visit";
 import { premiereUp } from "../app/story-intro-wiring";
@@ -1102,6 +1102,11 @@ export const lobbyNewsUp = () =>
   (giftLoading !== "" && gift?.account !== accountsUI()?.account?.id);
 /** The "Unlocked" dialog is up (one at a time). */
 let unlockShowing = false;
+/** That dialog is up, or due the next time the Lobby is free. */
+export const openingsAhead = () => {
+  const account = accountsUI()?.account?.id;
+  return unlockShowing || (!!account && !!openingsDue(account).openings.length);
+};
 /**
  * A level that opened something since this browser last looked: the
  * "Unlocked" dialog, once, on the Lobby, when nothing else is in front (the
@@ -1118,6 +1123,7 @@ export function maybeShowUnlocks() {
   if (lobbyBusy()) return;
   told();
   unlockShowing = true;
+  clearPlainToast();
   void askConfirm(openingsSheet(level, openings)).then((open) => {
     unlockShowing = false;
     // Still on the hub (a room invite may have been taken meanwhile).

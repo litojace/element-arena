@@ -1,9 +1,12 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { TRAINING_STEPS } from "../../packages/shared/src/training";
-import { snap } from "./helpers";
+import { pushUntilBattle, resultsTakePresses, settle, snap } from "./helpers";
+import { expectMarksWhole } from "./marks-cut";
 import { toTheGuestDoor } from "./new-guest";
 import { ACCOUNT, XP } from "./player-level";
-import { skipFilm } from "./premiere-skip";
+import { skipComic, skipFilm } from "./premiere-skip";
+import { finish, tell, won } from "./story-from-map";
 import { alreadyTold, storyAfter, storyIs } from "./story-told";
 import {
   controlOf,
@@ -20,9 +23,9 @@ import {
 
 const LAST = TRAINING_STEPS.length - 1;
 
-// A brand-new player's whole way, from the first loading to the story's first
-// page: each thing that comes up on its own comes alone and in its turn
-// (docs/onboarding.md). Several features each wait for "a free Lobby"; this
+// A brand-new player's first evening, from the first loading through their
+// first win and the story's first stage to the Lobby again: each thing that
+// comes up on its own comes alone and in its turn (docs/onboarding.md). Several features each wait for "a free Lobby"; this
 // is where they meet. (The start alone: first-battle.spec.ts.)
 
 /** What comes up by itself, or stands in its way. */
@@ -40,10 +43,12 @@ const IN_FRONT = {
 };
 type InFront = keyof typeof IN_FRONT;
 
-/** Keep what is in front in each frame of the page, whenever it changes. */
+/** Keep what is in front in each frame of the page, whenever it changes, and
+ *  each toast said over it. */
 const watchFront = (page: Page) =>
   page.addInitScript((IN_FRONT) => {
     const seen: string[][] = ((window as any).__front = []);
+    const over: Set<string> = ((window as any).__toastOver = new Set());
     const visible = (el: Element) =>
       el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
       el.getBoundingClientRect().width > 2;
@@ -52,16 +57,24 @@ const watchFront = (page: Page) =>
         .filter(([, at]) => [...document.querySelectorAll(at)].some(visible))
         .map(([name]) => name);
       if (now.join() !== seen.at(-1)?.join()) seen.push(now);
+      const toast = document.querySelector("#toast.show");
+      if (toast && now.some((name) => name !== "results"))
+        over.add(`${toast.textContent} (over the ${now})`);
       requestAnimationFrame(look);
     };
     look();
   }, IN_FRONT);
 const front = (page: Page) =>
   page.evaluate(() => (window as any).__front as InFront[][]);
+/** The toasts that lay over something of IN_FRONT (a match's own results,
+ *  where its news belongs, aside). */
+const toastsOver = (page: Page) =>
+  page.evaluate(() => [...((window as any).__toastOver as Set<string>)]);
 /** One at a time, and in this order (one sheet after another counts once). */
 async function expectInTurn(page: Page, order: InFront[]) {
   const seen = await front(page);
   expect(seen.filter((now) => now.length > 1)).toEqual([]);
+  expect(await toastsOver(page)).toEqual([]);
   const turns = seen.flat();
   expect(turns.filter((name, i) => name !== turns[i - 1])).toEqual(order);
 }
@@ -97,6 +110,37 @@ const reach = (page: Page, level: keyof typeof XP, matches: number) =>
 const sheet = (page: Page) => page.locator(IN_FRONT.sheet);
 const tour = (page: Page) => page.locator(IN_FRONT.tour);
 const fighters = (page: Page) => page.locator(`${IN_FRONT.fighters}:visible`);
+
+/** The game's next room is a match of its own, opened by `asked`. */
+const roomFor = (page: Page, asked: "bot-match" | "story-stage") =>
+  page.evaluate((asked) => {
+    const w = window as any;
+    w.__room(
+      "pvp",
+      asked === "bot-match"
+        ? { mode: "duel", phase: "playing" }
+        : { mode: "ffa", phase: "playing" },
+    );
+    if (asked === "bot-match") w.__snap.vsBot = "easy";
+    const reply = w.__reply;
+    w.__reply = (ev: string, data: any) => {
+      if (ev !== asked) return reply(ev, data);
+      if (ev === "story-stage")
+        w.__snap.story = { stageId: data.stageId, encore: false };
+      return { ok: true, id: "me", token: "t", code: w.__snap.code };
+    };
+  }, asked);
+
+/** PLAY, a bot match won there, and back to the Lobby at `level`. */
+async function winBotMatch(page: Page, level: keyof typeof XP) {
+  await roomFor(page, "bot-match");
+  await page.locator("#lobby-play").click();
+  await pushUntilBattle(page);
+  await reach(page, level, 2);
+  await finish(page);
+  await resultsTakePresses(page);
+  await page.locator("#return").click();
+}
 
 /** A small phone whose next player is new, with nothing played. */
 async function phone(browser: Browser, lang: string) {
@@ -142,10 +186,10 @@ async function playTraining(page: Page, from: number) {
 
 for (const { who, lang, guest, from } of [
   // (The guest plays the whole training, the account its last step.)
-  { who: "a new guest", lang: "vi", guest: true, from: 0 },
-  { who: "a new account", lang: "es", guest: false, from: LAST },
+  { who: "a new guest", lang: "vi" as const, guest: true, from: 0 },
+  { who: "a new account", lang: "es" as const, guest: false, from: LAST },
 ])
-  test(`${who} gets from the first loading to the story's first page, one thing at a time (${lang})`, async ({
+  test(`${who}'s first evening, from the first loading through the story's first stage, one thing at a time (${lang})`, async ({
     browser,
   }, info) => {
     test.setTimeout(480_000);
@@ -172,16 +216,17 @@ for (const { who, lang, guest, from } of [
         await page.locator("[data-tour=next]").click();
         await page.waitForTimeout(400);
       }
-      for (const level of [2, 3, 4, 5, 6] as const) {
-        await reach(page, level, level);
-        await expect(sheet(page)).toBeVisible();
-        await sheet(page).locator("[data-ui-cancel]").click();
-        await expect(sheet(page)).toHaveCount(0);
-      }
-      await reach(page, 7, 8);
-      await expect(sheet(page)).toBeVisible();
-      await snap(page, info, `newcomer-${lang}-story-opens`);
-      await sheet(page).locator("[data-ui-confirm-ok]").click();
+      // The tour was this visit's lesson; their first win comes next, and
+      // the story's film behind it.
+      await page.waitForTimeout(3000);
+      await winBotMatch(page, 2);
+      await expect(sheet(page).locator(".ui-title")).toHaveText(
+        MESSAGES[lang]["lobby.unlock.titleOne"].replace(
+          "{name}",
+          MESSAGES[lang]["lobby.unlock.raids.name"],
+        ),
+      );
+      await sheet(page).locator("[data-ui-cancel]").click();
       const start = page.locator('[data-premiere="start"]');
       await expect(start).toBeVisible({ timeout: 120_000 });
       await snap(page, info, `newcomer-${lang}-film-end`);
@@ -190,15 +235,52 @@ for (const { who, lang, guest, from } of [
         timeout: 30_000,
       });
       await snap(page, info, `newcomer-${lang}-first-page`);
+      await skipComic(page);
+      // The first stage, won, with all a first chapter's levels; then out.
+      const map = page.locator(".wm-screen");
+      await roomFor(page, "story-stage");
+      await map.locator("[data-wm-play]").click();
+      await expect(map).toHaveCount(0);
+      await pushUntilBattle(page);
+      await reach(page, 6, 3);
+      await finish(page);
+      await page.evaluate((state) => {
+        (window as any).__story = state;
+      }, storyAfter(1));
+      await tell(page, won("c1-t1", "saved"));
+      await resultsTakePresses(page);
+      await page.locator("#story-continue").click();
+      await expect(map.locator('[data-wm-place="trail"]')).toBeVisible();
+      await page.waitForTimeout(2000);
+      await map.locator("[data-wm-back]").click();
+      await map.locator("[data-wm-leave]").click();
+      await expect(sheet(page).locator(".ui-ledger dt")).toHaveCount(5);
+      await settle(page);
+      await expectMarksWhole(page, `the first evening's sheet ${lang}`);
+      await snap(page, info, `newcomer-${lang}-opened`);
+      await sheet(page).locator("[data-ui-cancel]").click();
+      await expect(sheet(page)).toHaveCount(0);
+      // And Getting started points at what is left.
+      await page.locator("#lobby-guide").click();
+      const steps = page.locator("[data-guide] .guide-step");
+      await expect(steps.nth(0)).toHaveClass(/is-done/);
+      await expect(steps.nth(1)).toHaveClass(/is-done/);
+      await expect(steps.nth(2)).toHaveClass(/is-next/);
+      await settle(page);
+      await expectMarksWhole(page, `Getting started ${lang}`);
+      await snap(page, info, `newcomer-${lang}-guide`);
       await expectInTurn(page, [
         "training",
         "results",
         "fighters",
         ...(guest ? (["sheet"] as const) : []),
         "tour",
+        "results",
         "sheet",
         "film",
         "comic",
+        "results",
+        "sheet",
       ]);
       expect(errors).toEqual([]);
     } finally {
@@ -206,14 +288,13 @@ for (const { who, lang, guest, from } of [
     }
   });
 
-test("an unlock, its film, today's gift and a thank-you, all due at once, come one after another", async ({
+test("an unlock, today's gift and a thank-you, all due behind the training, come one after another, and the film on the next visit", async ({
   browser,
 }, info) => {
   test.setTimeout(300_000);
   const page = await phone(browser, "en");
   await page.addInitScript((account) => {
-    // (Told of all before the story, whose sheet it then is.)
-    localStorage.setItem(`arena-unlocks:${account}`, "6");
+    localStorage.setItem(`arena-unlocks:${account}`, "2");
     const w = window as any;
     w.__gift = {
       day: 3,
@@ -235,28 +316,39 @@ test("an unlock, its film, today's gift and a thank-you, all due at once, come o
     await page.locator("[data-ui-confirm-ok]").tap();
     await expect(fighters(page)).toBeVisible();
     // All of it falls due while they still choose.
-    await reach(page, 7, 1);
+    await reach(page, 6, 1);
     await expectAlone(page, "fighters");
     await pickFighter(page);
     await expectAlone(page, "sheet");
-    await sheet(page).locator("[data-ui-confirm-ok]").click();
-    await expectAlone(page, "film");
-    await skipFilm(page);
-    await page.locator('[data-premiere="back"]').click();
+    await sheet(page).locator("[data-ui-cancel]").click();
     await expectAlone(page, "gift");
     await page.locator(`${IN_FRONT.gift} [data-gift-close]`).last().click();
     await expectAlone(page, "thanks");
     await snap(page, info, "newcomer-crowded-thanks");
     await page.locator(`${IN_FRONT.thanks} button`).last().click();
     await expect(page.locator(IN_FRONT.thanks)).toHaveCount(0);
+    await page.waitForTimeout(4000);
+    expect((await front(page)).at(-1)).toEqual([]);
+    // To the Plaza and back: a visit with nothing to learn in it.
+    for (const scene of ["plaza", "lobby"]) {
+      await page.locator(`#hub-scenes [data-hub-scene="${scene}"]`).click();
+      await expect(page.locator("#lobby-play")).toHaveCount(
+        scene === "lobby" ? 1 : 0,
+        { timeout: 30_000 },
+      );
+    }
+    await expectAlone(page, "film");
+    await skipFilm(page);
+    await page.locator('[data-premiere="back"]').click();
+    await expect(page.locator(IN_FRONT.film)).toHaveCount(0);
     await expectInTurn(page, [
       "training",
       "sheet",
       "fighters",
       "sheet",
-      "film",
       "gift",
       "thanks",
+      "film",
     ]);
     expect(errors).toEqual([]);
   } finally {

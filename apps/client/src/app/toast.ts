@@ -87,6 +87,11 @@ function hideToast() {
   $("toast").classList.remove("show");
   document.querySelector(".battle-footer")?.classList.remove("has-toast");
 }
+/** A sheet comes up where the toast lies: a plain note makes room for it. One
+ *  with a tick or a warning sign stays its time. */
+export function clearPlainToast() {
+  if (!$("toast").dataset.kind) hideToast();
+}
 /**
  * Take `message`'s toast down now, before its time (it fades as it does at
  * its time's end: ui/components.css), because what it says has stopped

@@ -330,6 +330,7 @@ import {
   lobby,
   maybeShowGift,
   maybeShowUnlocks,
+  openingsAhead,
   openDen,
   rosterScreen,
   setHubScene,
@@ -1101,7 +1102,8 @@ const guide = createGuide({
     } else void accountsUI.showWardrobe();
   },
   changed: () => syncLobby(!!lobby),
-  toast: (text) => toast(text),
+  // (Its Lobby card has the count: no toast on top of the "Unlocked" sheet.)
+  toast: (text) => void (openingsAhead() || toast(text)),
   locks: () => ({
     ...(featureLocked("story", levelNow()) && { story: "story" as const }),
     ...(featureLocked("raids", levelNow()) && { raid: "raids" as const }),

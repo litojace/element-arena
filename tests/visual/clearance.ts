@@ -101,11 +101,17 @@ async function clearanceFound(page: Page): Promise<Found[]> {
       const range = document.createRange();
       range.selectNodeContents(n);
       const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+      // A name cut with "…" ends at its box: the rest of it isn't drawn.
+      const box = el.getBoundingClientRect();
+      const [from, to] =
+        s.textOverflow === "ellipsis" && s.overflowX !== "visible"
+          ? [box.left, box.right]
+          : [-Infinity, Infinity];
       return {
         top: baseline(true) - m.actualBoundingBoxAscent / 10,
         bottom: baseline(false) + m.actualBoundingBoxDescent / 10,
-        left: Math.min(...rects.map((r) => r.left)),
-        right: Math.max(...rects.map((r) => r.right)),
+        left: Math.max(from, Math.min(...rects.map((r) => r.left))),
+        right: Math.min(to, Math.max(...rects.map((r) => r.right))),
       };
     };
     /** An element's own words (its direct text nodes). */
