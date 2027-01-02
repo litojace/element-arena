@@ -4,14 +4,14 @@ import {
   ACHIEVEMENT_SECTION_GIFTS,
 } from "../../packages/shared/src/achievements/catalogue";
 import { ACHIEVEMENT_ITEMS } from "../../packages/shared/src/achievements/items";
-import { achievementLooks } from "../../packages/shared/src/achievements/look-items";
+import { achievementWords } from "../../packages/shared/src/achievements/look-items";
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 import { JOURNEY_ITEM_BY_ID } from "../../packages/shared/src/journey";
 import { LOOK_ITEM_BY_ID } from "../../packages/shared/src/shop";
 import { fitItem } from "../../apps/client/src/screens/fitting-room-view";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 
-const looks = achievementLooks();
+const looks = achievementWords();
 
 describe("what the achievements give to wear", () => {
   it("shows players a piece only once it is drawn", () => {

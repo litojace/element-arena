@@ -100,7 +100,7 @@ const isWorn = (item: AchievementItem): item is WornItem =>
   item.slot !== "stickers" && item.slot !== "pet-look";
 
 /** Every piece worn on a fighter, drawn or not. */
-export const achievementLooks = (items = ACHIEVEMENT_ITEMS) =>
+export const achievementWords = (items = ACHIEVEMENT_ITEMS) =>
   items.filter(isWorn).map(({ id, name, slot, drawn }) => {
     const look = LOOKS[id];
     if (!look) throw new Error(`The achievement item ${id} has no words`);
@@ -108,4 +108,4 @@ export const achievementLooks = (items = ACHIEVEMENT_ITEMS) =>
   });
 /** The drawn ones: all a player may see, get or wear (journey.ts, REWARD_ITEMS). */
 export const ACHIEVEMENT_LOOK_ITEMS: readonly JourneyItem[] =
-  achievementLooks().filter((i) => i.drawn);
+  achievementWords().filter((i) => i.drawn);
