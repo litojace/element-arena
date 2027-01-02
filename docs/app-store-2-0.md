@@ -40,7 +40,7 @@ STORY MODE: THE EIGHTH NOTE
 - This whole world hums one song. Then one note came out wrong
 - Read comics that rustle, rumble and giggle, then fight your way down the trail
 - Seven chapters and a finale, all here from day one
-- Win stars, chests and prizes the Shop never sells. Opens at level 7
+- Win stars, chests and prizes the Shop never sells. Opens at level 2
 
 HANG OUT
 - The Plaza: bounce pads, a ball field, a dash track, a fishing pond, a photo spot, emotes, gift boxes and daily quests
@@ -74,7 +74,7 @@ The big one. TussleTails got a glow-up from ears to tail!
 Story mode is here: The Eighth Note
 - This whole world hums one song. Then one note came out wrong. Go find out why.
 - Comics that rustle, rumble and giggle, with fights in between. Seven chapters and a finale, all here today.
-- Win stars, chests and prizes the Shop never sells. It opens at level 7.
+- Win stars, chests and prizes the Shop never sells. It opens at level 2.
 
 New look:
 - All 18 fighters are redrawn, and their outfits are cut again to fit. They walk like they have somewhere to be, too.
@@ -119,7 +119,7 @@ How to try it:
 4. Move with the left joystick; aim and cast with the skill buttons on the right.
 Raids and the Spire (on the PLAY screen) can be played alone.
 
-STORY MODE (new): tap the story's card in the Lobby or on the PLAY screen. It opens at level 7; the demo account is past that. It is a series of comics with fights against computer opponents in between, and it sells nothing. All seven chapters and the finale are in this version, and finishing one opens the next.
+STORY MODE (new): tap the story's card in the Lobby or on the PLAY screen. It opens at level 2; the demo account is past that. It is a series of comics with fights against computer opponents in between, and it sells nothing. All seven chapters and the finale are in this version, and finishing one opens the next.
 
 IN-APP PURCHASES (log in with the demo account, then Lobby > Shop)
 1. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5) of in-game coins; each product's name says how many. Shop > last tab, Coins (on a small phone in some languages the tab shows only its coin icon). Each tile shows a base amount and, from the second pack on, a permanent bonus; their sum is the product's name and what arrives. They are consumed on purchase, so there is nothing to restore: the balance stays with the account. In the sandbox an account is credited for up to 10 packs a day. At launch they are not on sale in every country; the Shop shows only what the App Store sells to the player.

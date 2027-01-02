@@ -1,5 +1,7 @@
 """The storm to the north: a wall of cloud on the horizon, tower behind tower,
-tallest to the right (hearthhollow-storm). Laid over the night's far land."""
+tallest to the right. Two pictures of it (storm_back, storm_front), so the
+nearer banks can come in faster than the tall one behind them. Laid over the
+night's far land."""
 import trailkit  # noqa: F401
 import fog_bank
 import kit
@@ -30,7 +32,8 @@ def land(camera):
     kit.stand(s.mesh(), (0, 0, 0), index=CLOUDSEA).is_holdout = True
 
 
-def wall(camera):
+def wall(camera, banks):
+    """Those of the BANKS, each as it stands in the whole wall."""
     r = np.random.default_rng(78)
     for i, (back, share, wide, close) in enumerate(BANKS):
         heads, unit = [], -250.0
@@ -39,11 +42,12 @@ def wall(camera):
             size = wide * float(r.uniform(0.8, 1.2)) * min(1.0, 0.45 + top / 300)
             heads.append(Head(unit, size, max(20.0, top - 0.19 * size), 12 + round(top / 16), 400 + len(heads) + 50 * i))
             unit += size * close * float(r.uniform(0.8, 1.2))
-        fog_bank.stand(f"storm{i}", camera, AWAY + back, FOOT + 14, heads)
+        if i in banks:
+            fog_bank.stand(f"storm{i}", camera, AWAY + back, FOOT + 14, heads)
 
 
-def build(camera, look_only=False):
-    wall(camera)
+def build(camera, banks):
+    wall(camera, banks)
     land(camera)
     model.sun(way=(0.34, 0.42, -0.84), energy=1.55, colour="#ffffff", angle=0.06)   # (its colors are the air's own)
     model.sky("#ffffff", 0.20)
