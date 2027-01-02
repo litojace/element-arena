@@ -81,6 +81,9 @@ const posesOf = (panel: ComicPanel) => [
   ...[striking(panel) ?? []].flat(),
 ];
 
+/** Whether a panel is its stills: nobody in a memory or a photo breathes. */
+const isStill = ({ memory, photo }: ComicPanel) => !!memory || !!photo;
+
 /** Every pose some pages' panels show, for the player `you`. */
 export const ordersOf = ({ pages }: Pick<Comic, "pages">, you: ComicYou) =>
   pages.flatMap((p) =>
@@ -88,6 +91,7 @@ export const ordersOf = ({ pages }: Pick<Comic, "pages">, you: ComicYou) =>
       posesOf(panel).map((a) => ({
         ...orderFor(a, you),
         tall: closestIn(panel, a),
+        plays: !a.layer && !isStill(panel),
       })),
     ),
   );
@@ -425,10 +429,9 @@ export class ComicStage {
     });
   }
 
-  /** Whether a panel's cast is live: not on Low graphics, nor in a memory or
-   *  a photo. */
+  /** Whether a panel's cast is live: not on Low graphics either. */
   private plays = (panel: ComicPanel) =>
-    this.castLive && !panel.memory && !panel.photo && !this.castless.has(panel);
+    this.castLive && !isStill(panel) && !this.castless.has(panel);
 
   /** How far into `panel` it opens, ms (comic-timing.ts). */
   opensAt = (panel: ComicPanel, carried: boolean) =>
@@ -444,7 +447,6 @@ export class ComicStage {
     node: HTMLElement,
     how: { still: boolean; from: number },
   ): boolean {
-    // (A memory and a photo are their stills: nobody in them breathes.)
     if (!this.plays(panel)) return false;
     const shot = node.querySelector<HTMLElement>(".sc-shot");
     if (!shot) return false;
@@ -461,13 +463,16 @@ export class ComicStage {
         shape = shadow("sc-cast", i);
       return [{ actor, order, painted, shade, shape }];
     });
-    node.classList.remove("is-live", "is-resting");
+    node.classList.remove("is-live", "is-resting", "is-sharpening");
     const { from, to } = cameraOf(panel);
     this.rigs!.play(
       shot,
       cast,
       how.still ? to.zoom : Math.max(from.zoom, to.zoom),
-      () => node.classList.add("is-live"),
+      (live) => {
+        node.classList.toggle("is-live", live);
+        node.classList.toggle("is-sharpening", !live);
+      },
       {
         ...how,
         lanterns: BACKDROPS[panel.backdrop].light === "lanterns",

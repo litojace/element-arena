@@ -240,6 +240,7 @@ function showComic(
     playing?.classList.remove(
       "is-live",
       "is-resting",
+      "is-sharpening",
       "is-playing",
       "is-rigged",
     );

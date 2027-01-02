@@ -36,6 +36,9 @@ export interface PoseOrder {
   facing: Facing;
   /** How tall it stands at its biggest, 1 as the panel (painted-size.ts). */
   tall?: number;
+  /** Whether it moves in its panel, or only its still shows there: unsaid, it
+   *  may. */
+  plays?: boolean;
   /** The other ways it looks before (ComicActor.turns): their art is fitted too. */
   turnsFrom?: readonly Facing[];
   shell: boolean;

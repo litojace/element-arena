@@ -79,6 +79,7 @@ export class StillPainter {
         Object.assign(still, { figure, stance });
       }
       stills.set(poseKey(o), still);
+      art.parts.drawn(o, still);
     }
     canvas.width = canvas.height = 0;
     return stills;

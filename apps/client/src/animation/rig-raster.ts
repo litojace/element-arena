@@ -39,15 +39,18 @@ import { addCanvasTexture } from "../canvas-texture";
 import { artWidths, type RigAsset } from "./assets";
 import type { SheetCell } from "./part-sheet";
 import { sizedRigSvg } from "./rig-textures";
-import { drawAtShare, type DrawnSource } from "./shrunk-texture";
+import { drawAtShare, shrink, type DrawnSource } from "./shrunk-texture";
 
-/** A part kept as pixels: its pixels at their full size, and its drawing. */
+/** A part kept as pixels: its pixels, and its drawing. */
 interface PaintedPart {
   texture: Phaser.Textures.Texture;
   source: DrawnSource;
   /** None for one added from a sheet of many. */
   svg?: HTMLImageElement;
   pixels: BakedSprite;
+  /** How much of its full size they are (RigPixels.hold). */
+  held: number;
+  /** Its full size. */
   width: number;
   height: number;
   /** How much of its full size it is drawn from (RigPixels.setShare). */
@@ -78,11 +81,24 @@ async function toBitmap(canvas: HTMLCanvasElement) {
   }
 }
 
+/** Pixels held at less than their full size are drawn from as they are down to
+ *  this much of them: a copy so near their size would take as much again. */
+export const NEAR_ENOUGH = 0.9;
+
+/** The part's pixels, and the size they stand for. */
+const pixelsOf = ({ pixels, held, width, height }: PaintedPart) => ({
+  image: pixels,
+  width: width * held,
+  height: height * held,
+});
+
 /** Draw the part's texture from its pixels, shrunk if it is drawn small. */
 function show(part: PaintedPart) {
-  const { texture, source, pixels, width, height, share } = part;
-  if (share >= 1 && source.width === width) source.image = pixels;
-  else drawAtShare(texture, { image: pixels, width, height }, share);
+  const { texture, source, pixels, width, held } = part;
+  const own = part.share / held,
+    share = held < 1 && own >= NEAR_ENOUGH ? 1 : own;
+  if (share >= 1 && source.width === width * held) source.image = pixels;
+  else drawAtShare(texture, pixelsOf(part), share);
 }
 
 /** A drawing as pixels, `width` by `height`: all of `svg`, or its `cell`. */
@@ -124,11 +140,12 @@ function paint(part: PaintedPart) {
   if (canvas) drawFrom(part, canvas);
 }
 
-/** Draw the part from `canvas`, its pixels from now on. */
-function drawFrom(part: PaintedPart, canvas: HTMLCanvasElement) {
+/** Draw the part from `canvas`, its pixels from now on, `held` of its size. */
+function drawFrom(part: PaintedPart, canvas: HTMLCanvasElement, held = 1) {
   const previous = part.pixels;
   const painting = ++part.painting;
   part.pixels = canvas;
+  part.held = held;
   show(part);
   if (previous !== canvas && previous !== (part.svg as unknown))
     release(previous);
@@ -138,7 +155,7 @@ function drawFrom(part: PaintedPart, canvas: HTMLCanvasElement) {
       return release(bitmap);
     part.pixels = bitmap;
     // (A shrunk copy is the same picture already.)
-    if (part.share >= 1) show(part);
+    if (part.source.image === canvas) show(part);
     release(canvas);
   });
 }
@@ -153,12 +170,23 @@ async function decoded(url: string) {
 
 /** Under this many texture px an art unit, textureResolution reads 1. */
 const LEAST_RESOLUTION = 1.1;
+/** `share`, or the least a part may be drawn from and still know its size. */
+const atLeast = (key: string, { width }: PaintedPart, share: number) =>
+  Math.min(
+    1,
+    Math.max(share, (LEAST_RESOLUTION * artWidths.get(key)!) / width),
+  );
 
 /** A scene's rig parts, kept as pixels. */
 export interface RigPixels {
   /** Add the part `key` as a texture, painted from its `cell` of `sheet`
    *  (part-sheet.ts), which isn't kept; or paint the one added before again. */
   add(key: string, sheet: HTMLImageElement, cell: SheetCell): void;
+  /**
+   * Keep only `share` of the part `key`'s size from now on, and let its finer
+   * pixels go: `add` brings them back. What holds as little is left alone.
+   */
+  hold(key: string, share: number): void;
   /**
    * Draw the part `key` from a copy at `share` of its size, for a figure
    * that stands much smaller than its parts were painted
@@ -193,6 +221,7 @@ export function keepRigPartsAsPixels(scene: Phaser.Scene): RigPixels {
       source,
       svg,
       pixels: svg as unknown as BakedSprite,
+      held: 1,
       width: source.width,
       height: source.height,
       share: 1,
@@ -233,6 +262,7 @@ export function keepRigPartsAsPixels(scene: Phaser.Scene): RigPixels {
         texture,
         source: texture.source[0] as unknown as DrawnSource,
         pixels: canvas,
+        held: 1,
         width,
         height,
         share: 1,
@@ -241,11 +271,17 @@ export function keepRigPartsAsPixels(scene: Phaser.Scene): RigPixels {
       parts.set(key, part);
       drawFrom(part, canvas);
     },
+    hold(key, share) {
+      const part = parts.get(key);
+      if (!part) return;
+      const held = atLeast(key, part, share);
+      if (held < part.held)
+        drawFrom(part, shrink(pixelsOf(part), held / part.held), held);
+    },
     setShare(key, share) {
       const part = parts.get(key);
       if (!part) return;
-      const least = (LEAST_RESOLUTION * artWidths.get(key)!) / part.width;
-      const next = Math.min(1, Math.max(share, least));
+      const next = atLeast(key, part, share);
       if (next === part.share) return;
       part.share = next;
       show(part);

@@ -98,6 +98,10 @@ interface Playing {
   rest?: PlayHow["rest"];
   /** Whether it is coming to rest. */
   resting: boolean;
+  /** Its panel is told that it is live, or that its stills show meanwhile. */
+  shows: (live: boolean) => void;
+  /** Its art is being painted finer (sharpen). */
+  blurred: boolean;
 }
 
 /** How a panel plays (ComicRigGame.play). */
@@ -175,6 +179,8 @@ function followShade(
 export class ComicRigGame {
   private playing?: Playing;
   private density = 1;
+  /** The height of the tallest panel played so far, CSS px. */
+  private tallest = 0;
   private readonly painter: StillPainter;
   /** The parts drawn otherwise than they were painted: smaller, for a panel
    *  that played, or with an edge. By their textures' keys. */
@@ -247,7 +253,14 @@ export class ComicRigGame {
     const scene = await loaded;
     phaserGame.loop.sleep();
     phaserGame.events.on(Phaser.Core.Events.POST_RENDER, () => game?.lit());
-    const art = new CastArt(scene, pixels, orders, zoom, sharpness.guests);
+    const art: CastArt = new CastArt(
+      scene,
+      pixels,
+      orders,
+      zoom,
+      sharpness.guests,
+      (...at) => game.playedAt(...at),
+    );
     game = new ComicRigGame(
       Phaser,
       phaserGame,
@@ -263,19 +276,31 @@ export class ComicRigGame {
   /**
    * The still pictures of the poses `orders` (all the comic's, if none are
    * named) that are not in `painted` yet, by their keys; throws PoseUnpainted.
-   * All their art is loaded first: one whose still is there may turn round
-   * where it plays now, and be drawn from a side nobody saw before. A panel
-   * may play meanwhile.
+   * The art of all is loaded: one whose still is there may turn round where it
+   * plays now, and be drawn from a side nobody saw before. A panel may play
+   * meanwhile.
    */
   async paintStills(
     pace = Pace.hurried(),
     orders = this.art.poses,
     painted: ReadonlyMap<string, PaintedPose> = new Map(),
   ): Promise<Map<string, PaintedPose>> {
-    const unique = uniquePoses(orders);
-    await this.art.load(unique, pace);
-    const missing = unique.filter((o) => !painted.has(poseKey(o)));
-    return this.painter.paint(missing, pace);
+    const stills = new Map<string, PaintedPose>();
+    for await (const some of this.art.loaded(uniquePoses(orders), pace)) {
+      const missing = some.filter((o) => !painted.has(poseKey(o)));
+      for (const [key, still] of await this.painter.paint(missing, pace))
+        stills.set(key, still);
+    }
+    return stills;
+  }
+
+  /** CastArt's `playedAt`: in the tallest panel played so far, or before the
+   *  first in one as tall as the screen. */
+  private playedAt(perUnit: number, painted: number) {
+    const { density, room } = this.sharpness;
+    const sharp = Math.min(density, window.devicePixelRatio || 1);
+    const height = this.tallest || window.innerHeight;
+    return partShare(perUnit * height * sharp, painted, room);
   }
 
   /** The page is shown after being hidden, and Safari may have let its cast's
@@ -285,7 +310,7 @@ export class ComicRigGame {
     const pace = (this.repainting = Pace.hurried());
     const playing = this.playing?.cast.map((c) => c.order) ?? [];
     try {
-      await this.art.repaint(playing, pace);
+      await this.art.parts.repaint(playing, pace);
     } catch (error) {
       if (!(error instanceof ComicDropped))
         console.warn("comic-rig-game: its cast wasn't painted again:", error);
@@ -331,14 +356,15 @@ export class ComicRigGame {
   /**
    * Play a panel: the canvas goes into `host` (the panel's camera layer,
    * story.css) at its size, and the cast moves from now. `closest`: as near
-   * as the panel's camera comes. `shown` runs once the first frame is drawn,
-   * so the panel can hide its stills.
+   * as the panel's camera comes. `shows` runs once the first frame is drawn,
+   * so the panel can hide its stills; and with false if they are to show
+   * again for a moment, as its art is painted for a panel that grew.
    */
   play(
     host: HTMLElement,
     cast: LiveActor[],
     closest: number,
-    shown: () => void,
+    shows: (live: boolean) => void,
     { still = false, from = 0, lanterns = false, rest }: PlayHow = {},
   ) {
     this.stop();
@@ -364,6 +390,8 @@ export class ComicRigGame {
       light: lanterns ? new CastLight() : undefined,
       rest,
       resting: false,
+      shows,
+      blurred: false,
     };
     this.playing = playing;
     game.canvas.classList.add("sc-live");
@@ -375,7 +403,7 @@ export class ComicRigGame {
     this.fit();
     playing.watch.observe(host);
     game.events.once(this.Phaser.Core.Events.POST_RENDER, () => {
-      if (this.playing === playing) shown();
+      if (this.playing === playing && !playing.blurred) shows(true);
     });
     // (It slept since the panel before.)
     this.cap.reset();
@@ -404,6 +432,7 @@ export class ComicRigGame {
     // The camera layer is scaled by its own move; its box is the panel's.
     p.width = p.host.offsetWidth || rect.width;
     p.height = p.host.offsetHeight || rect.height;
+    this.tallest = Math.max(this.tallest, p.height);
     this.density = liveDensity(
       this.sharpness,
       p.width,
@@ -455,6 +484,27 @@ export class ComicRigGame {
       part.setShare(share);
       this.altered.add(key);
     }
+    if (
+      [...shares].some(([key, { share }]) => this.art.parts.isShort(key, share))
+    )
+      void this.sharpen(p);
+  }
+
+  /** The cast of `p` has fewer pixels than its panel fills by now (the phone
+   *  was turned): its stills show until they are painted. */
+  private async sharpen(p: Playing) {
+    if (p.blurred) return;
+    p.blurred = true;
+    p.shows(false);
+    try {
+      const cast = p.cast.map((c) => c.order);
+      await this.art.parts.sharpen(cast, Pace.hurried());
+    } catch (error) {
+      console.warn("comic-rig-game: its cast wasn't painted finer:", error);
+    }
+    if (this.playing !== p) return;
+    p.shows(true);
+    p.blurred = false;
   }
 
   /** The panel comes to rest on its stills, if it may by now. */
