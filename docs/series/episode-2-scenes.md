@@ -95,8 +95,8 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
    oven by the film's code and were filmed in 2 hours 25 minutes, one round.
    Held against the approved film picture by picture, 30 of them changed:
    1, 3 to 6, 8 to 11, 15, 17 to 19, 25, 27 to 29, 31, 33, 36, 37, 39, 42b, 43,
-   47, 49, 55 to 57 and 63. In 7, 12, 51, 52, 54, 58, 59 and 64 neither is in
-   the picture: they keep their approved takes. Besides what was asked, the
+   47, 49, 55 to 57 and 63. In 7, 12, 51, 52, 54, 58, 59 and 64 nothing of it
+   shows: they keep their approved takes. Besides what was asked, the
    feet's shadows reach a little toward the tail, by the rule of 1 January for
    every shot filmed anew. The new scenes are in the vault's `again/` until the
    owner's yes to the film.
