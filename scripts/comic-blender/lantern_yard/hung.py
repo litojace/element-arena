@@ -12,7 +12,7 @@ def build(camera, look_only=False):
     court.court()
     lamps.stand(False)
     post = PANEL.away_at(664)
-    for before, power in ((0.60, 110), (2.00, 360)):  # its pool, and how far that reaches: to Inkpurr's feet
+    for before, power in ((0.60, 95), (2.00, 330)):  # its pool, and how far that reaches: to Inkpurr's feet
         away = post - before
         lamps.glow((PANEL.spot(AT[0], away)[0], away, PANEL.eye - (AT[1] - PANEL.horizon) * away / PANEL.focal), power)
     return camera

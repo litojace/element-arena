@@ -18,7 +18,7 @@ from placing import place
 from terrain import Terrain, stand_landmark
 from waterside import lily_pan
 
-from . import gate, props
+from . import gate, props, yard
 from . import palette as P
 from .land import LEVEL, Lawns, quay_x
 from .light import moonlight
@@ -131,6 +131,10 @@ def build(layout):
     x, y, k = lair["x"] / UNIT, GROUND.y_at(lair["y"]), lair["k"]
     landing(terrain, x, y, 4.75 * k, stone)
     stand_landmark(gate.gate(lit), (x, y, 0.05), k, layout)
+    for side in (-1, 1):  # the wall on both sides of it
+        a, b = sorted((side * 0.62, side * 2.20))
+        stand(yard.wall(f"gate-wall-{side}", a, b, gate.WALL, (side * 1.42, side * 2.20), lit), (x, y + 0.05 * k, 0.05), k, index=THING)
+    yard.behind(x, y, terrain.width, lit)
     place(terrain, rest, kinds, turns=TURNS, shapes=SHAPES, foot=foot)
     stand(props.fall(1), (lawns.brook[0][0], lawns.brook[0][1], -0.02), 0.9, 0, THING)
     garden_edge(terrain, kinds, layout["width"])

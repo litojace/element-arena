@@ -4,19 +4,13 @@ from kit import Shape, hue
 
 from . import palette as P
 from .inkpurr import inkpurr
-from .masonry import courses, ivy, lantern_post, pillar, stone, stone_lantern, swept_roof, trim, wood
+from .masonry import lantern_post, stone, stone_lantern, swept_roof, trim, wood
 
 WALL = 0.66
 
 
 def gate(lit):
     s = Shape("yardGate")
-    for side in (-1, 1):
-        a, b = sorted((side * 0.62, side * 2.20))
-        courses(s, a, b, 0.05, WALL, rows=5)
-        ivy(s, side * 1.02, -0.09, WALL + 0.02, 0.40, 0.44)
-        for x in (1.42, 2.20):
-            pillar(s, side * x, 0.05, 0.82, lit, 0.15)
     # the doors in their posts
     s.use(stone(1)).box((0, 0.0, 0.0), (1.50, 0.62, 0.10), 0.02)
     for i in range(8):
@@ -32,7 +26,7 @@ def gate(lit):
     s.use(wood(1)).box((0, 0.0, 1.32), (1.56, 0.20, 0.13), 0.014)
     s.use(wood(0)).box((0, 0.0, 1.42), (1.36, 0.34, 0.08), 0.012)
     swept_roof(s, (0, 0.0, 1.46), 1.00, 0.44, (0.56, 0.05), 0.40, lift=0.10, rib=0.075)
-    for x, z, k, flip, up in ((-1.42, 1.02, 0.36, 1, False), (1.42, 1.02, 0.36, -1, True), (-1.80, WALL + 0.11, 0.30, 1, False)):
+    for x, z, k, flip, up in ((-1.42, 0.80, 0.36, 1, False), (1.42, 0.80, 0.36, -1, True), (-1.84, WALL + 0.11, 0.28, 1, False)):
         inkpurr(s, (x, 0.05, z), k, flip, up)
     inkpurr(s, (0, 0.0, 1.885), 0.86, 1)
     for side in (-1, 1):
@@ -43,4 +37,4 @@ def gate(lit):
 
 # Its lamps, as props.LAMPS has the others': (x, y, z) at size 1, and power.
 LAMPS = tuple(((side * x, y, z), power) for side in (-1, 1)
-              for x, y, z, power in ((0.98, -0.74, 0.80, 12.0), (1.80, -0.62, 0.38, 4.5), (1.42, -0.30, 0.41, 1.2), (2.20, -0.30, 0.41, 1.2)))
+              for x, y, z, power in ((0.98, -0.74, 0.80, 12.0), (1.80, -0.62, 0.38, 4.5), (2.20, -0.25, 0.84, 3.2)))

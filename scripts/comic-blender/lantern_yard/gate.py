@@ -6,15 +6,15 @@ from gardens.masonry import ivy, stone, swept_roof, trim, wood
 from kinds import THING
 from kit import Shape, hue
 
-from . import court
 from .court import AWAY, FOOT, UNIT
+from .outside import outside
 
 X0, X1, PIER, BEAM = 1430, 2170, 104, 196  # the opening, a pier's width, the beam's row
 LEAF = 0.86                                # how wide a door leaf is
 
 
 def build(camera, look_only=False):
-    court.court(gap=(X0 - PIER + 10, X1 + PIER - 10))
+    outside((X0 - PIER + 10, X1 + PIER - 10))
     s = Shape("yard-gate", 9)
     to = lambda unit: (unit - 1800) * UNIT
     up = lambda row: (FOOT - row) * UNIT

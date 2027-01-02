@@ -10,8 +10,9 @@ from nature import hedge, leafy, leaves
 
 
 from . import palette as P
+from . import yard
 from .inkpurr import inkpurr
-from .masonry import (courses, flame, ivy, lantern_post, paper_lanterns, pillar, stone, stone_lantern, swept_roof, trim, wood)
+from .masonry import (flame, lantern_post, paper_lanterns, stone, stone_lantern, swept_roof, trim, wood)
 
 
 # ---- the quay's houses
@@ -274,22 +275,18 @@ def shrub(seed):
 SPAN = 1.12
 
 
-def yard_wall(lit, name, spans, joined, seed):
-    s = Shape(name, seed)
+def yard_piers(spans, joined):
     span = SPAN if spans > 1 else 0.86
-    half, h = span * spans / 2, 0.52
-    courses(s, -half - joined, half, 0.0, h)
-    for i in range(spans):
-        ivy(s, -half + span * (i + 0.64), -0.13, h + 0.02, 0.30, 0.34)
-    for i in range(1 if joined else 0, spans + 1):
-        pillar(s, -half + i * span, 0.0, 0.64, lit)
-    return s.mesh()
+    return [-span * spans / 2 + i * span for i in range(1 if joined else 0, spans + 1)]
+
+
+def yard_wall(lit, name, spans, joined, seed):
+    piers = yard_piers(spans, joined)
+    return yard.wall(name, -piers[-1] - joined, piers[-1], 0.58, piers, lit)
 
 
 def yard_flames(spans, joined):
-    """Where that wall's little flames are, for the light they throw."""
-    span = SPAN if spans > 1 else 0.86
-    return tuple(((-span * spans / 2 + i * span, -0.26, 0.31), 1.1) for i in range(1 if joined else 0, spans + 1))
+    return yard.wall_lamps(yard_piers(spans, joined))
 
 
 # How far right of its middle the wall's last stretch is built, so its first
