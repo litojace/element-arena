@@ -9,26 +9,24 @@ import { el, placed, setAfloat } from "./panel-nodes";
 import { timed } from "./timed-picture";
 import { SPRAY } from "./wet-spray";
 
-/** Finds a prop's painted picture: undefined if it didn't load. */
+/** A prop's painted picture to put in the panel, its own from then on:
+ *  undefined if it didn't load. */
 export type PropPicture = (prop: ComicProp) => HTMLCanvasElement | undefined;
 
 /** A box in a picture's place that the picture fills, for more to lie on it. */
-function boxOf(picture: HTMLElement, { width, height }: HTMLCanvasElement) {
+function boxOf(picture: HTMLCanvasElement) {
   const box = el("div", `${picture.className} is-stack`);
   box.style.cssText = picture.style.cssText;
-  box.style.aspectRatio = `${width} / ${height}`;
+  box.style.aspectRatio = `${picture.width} / ${picture.height}`;
   picture.className = "sc-prop-art";
   picture.style.cssText = "";
   box.append(picture);
   return box;
 }
-/** Another picture filling the same box (a copy: a node is in one place). */
-function copyOver(over: HTMLCanvasElement, className: string) {
-  const copy = el("canvas", `sc-prop-art ${className}`);
-  copy.width = over.width;
-  copy.height = over.height;
-  copy.getContext("2d")?.drawImage(over, 0, 0);
-  return copy;
+/** Another picture, filling the same box. */
+function lidOver(over: HTMLCanvasElement, className: string) {
+  over.className = `sc-prop-art ${className}`;
+  return over;
 }
 
 /**
@@ -36,28 +34,26 @@ function copyOver(over: HTMLCanvasElement, className: string) {
  * and out (PictureProp.runs).
  */
 function running(
-  picture: HTMLElement,
+  picture: HTMLCanvasElement,
   over: HTMLCanvasElement | undefined,
   { beat, breathes }: NonNullable<PictureProp["runs"]>,
-  source: HTMLCanvasElement,
 ) {
-  const box = boxOf(picture, source);
+  const box = boxOf(picture);
   box.classList.add("is-running");
   box.style.setProperty("--beat", `${-beat}ms`);
   box.classList.toggle("is-breathing", !!breathes);
-  if (over) box.append(copyOver(over, "is-over"));
+  if (over) box.append(lidOver(over, "is-over"));
   return box;
 }
 
 /** What is struck in a box gives way for a moment (PictureProp.struck). */
 function struck(
-  picture: HTMLElement,
+  picture: HTMLCanvasElement,
   over: HTMLCanvasElement | undefined,
   { at, foot }: NonNullable<PictureProp["struck"]>,
-  source: HTMLCanvasElement,
 ) {
-  const box = boxOf(picture, source);
-  if (over) box.append(copyOver(over, "is-round"));
+  const box = boxOf(picture);
+  if (over) box.append(lidOver(over, "is-round"));
   box.style.setProperty("--foot", `${foot}%`);
   // One animation a blow, each from its own moment.
   box.style.setProperty(
@@ -79,12 +75,12 @@ export function propNodes(p: ComicProp, painted?: PropPicture) {
 }
 
 function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
-  const source = painted?.(p);
-  if (!source) return [];
+  const own = painted?.(p);
+  if (!own) return [];
   const classes = ["sc-prop"];
   if (p.soft) classes.push("is-soft");
   if (p.motion) classes.push(`is-${p.motion.kind}`);
-  const picture = placed(source, classes.join(" "), p.spot, p.tilt);
+  const picture = placed(own, classes.join(" "), p.spot, p.tilt);
   picture.dataset.picture = p.picture;
   if (p.afloat) setAfloat(picture, p.spot);
   if (p.keepClear) picture.dataset.keepClear = "";
@@ -100,16 +96,16 @@ function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
     picture.style.setProperty("--low", `${p.motion.low}`);
   if (p.struck) {
     const over = painted?.({ picture: p.struck.picture, spot: p.spot });
-    return [struck(picture, over, p.struck, source)];
+    return [struck(picture, over, p.struck)];
   }
   if (p.runs) {
     const over = painted?.({ picture: p.runs.picture, spot: p.spot });
-    return [running(picture, over, p.runs, source)];
+    return [running(picture, over, p.runs)];
   }
   if (!p.words) return [picture];
   // Words ride on the picture: one box the picture fills moves them both.
   const { line, at, left, top, width, height } = p.words;
-  const box = boxOf(picture, source);
+  const box = boxOf(picture);
   box.classList.add("is-lettered");
   const words = el("span", "sc-lettered", {
     left: `${left}%`,

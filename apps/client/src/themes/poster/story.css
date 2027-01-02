@@ -304,6 +304,14 @@
 :root[data-ui="poster"] .story-comic .sc-panel.is-resting .sc-live {
   animation: sc-rest-out 0.4s ease-in-out 0.25s both;
 }
+/* Its art is being painted for a panel that grew (comic-rig-game.ts sharpen):
+   its stills show meanwhile, never a blurred cast. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-sharpening .sc-actor {
+  visibility: visible;
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-sharpening .sc-live {
+  visibility: hidden;
+}
 @keyframes sc-rest-in {
   from {
     opacity: 0;
