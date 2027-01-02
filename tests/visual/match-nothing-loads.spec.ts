@@ -1,4 +1,3 @@
-import { isModeledZone } from "./spire-pieces";
 import { expect, test, type Page } from "@playwright/test";
 import {
   CHARACTERS,
@@ -761,12 +760,9 @@ for (const [mode, repaired] of [
         `textures made in the fight (art repairs: ${repairs.join("; ") || "none"}; made by: ${r.made.from.join(" | ") || "nothing"})`,
       ).toEqual(
         mode === "spire"
-          ? // The second floor's own, painted while the stairs were open. A
-            // modeled zone keeps one sky for the whole climb.
-            [
-              `spire-court-1-2${BETWEEN}`,
-              ...(isModeledZone(1) ? [] : [`spire-sky-1-2${BETWEEN}`]),
-            ]
+          ? // The second floor's own, drawn while the stairs were open: its
+            // zone keeps one sky and its stones for the whole climb.
+            [`spire-court-1-2${BETWEEN}`]
           : [],
       );
       if (mode === "spire") {

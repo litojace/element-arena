@@ -446,33 +446,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** The Spire floor on show, and the next one already painted. */
   spireView?: SpireCourtView;
   spirePrepared = "";
-  /**
-   * An arena's floor (2x on dense screens): a painted floor's job, painted
-   * across frames by `ground` (court-paint/). An old Graphics floor has no
-   * job: it is baked here at once.
-   */
-  floorJob(id: string, layout?: CourtLayout): PaintJob | undefined {
-    if (kit.isPaintedFloor(id))
-      return { kind: "floor", id, layout, bake: floorBake() };
-    const key = `arena-floor-${id}`;
-    if (!this.textures.exists(key)) {
-      const bake = floorBake();
-      this.floorScale.set(key, bake);
-      const g = this.make.graphics({}, false);
-      kit.paintArenaFloor(kit.scaledPainter(g, bake), ARENAS[id as ArenaId]);
-      kit.generateGraphicsTexture(
-        g,
-        key,
-        RULES.width * bake,
-        RULES.height * bake,
-      );
-      g.destroy();
-    }
-    return undefined;
+  /** An arena's floor (2x on dense screens), painted across frames by `ground`
+   * (court-paint/). */
+  floorJob(id: string, layout?: CourtLayout): PaintJob {
+    return { kind: "floor", id, layout, bake: floorBake() };
   }
   /**
-   * Drop a floor no picture shows any more (the stand-in "classic" floor
-   * baked when the scene starts, or the last arena's): each is a full-court
+   * Drop a floor no picture shows any more (the last arena's): each is a full-court
    * canvas plus its GPU copy, 13–23 MB apiece, which a phone can't spare.
    * It is baked again if that arena comes back.
    */
@@ -577,12 +557,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Every picture of this ground is painted across frames (court-paint/):
     // until all are in, the last ground stays (under the loading screen,
     // which waits for floorPending), and no frame paints more than one.
-    const floorJob = this.floorJob(
-      floorId,
-      court ? (layout ?? ARENAS[court]) : undefined,
-    );
-    const jobs: PaintJob[] = kit.sheetJobs(shown, spire);
-    if (floorJob) jobs.push(floorJob);
+    const jobs: PaintJob[] = [
+      ...kit.sheetJobs(shown, spire),
+      this.floorJob(floorId, court ? (layout ?? ARENAS[court]) : undefined),
+    ];
     if (world && !this.raidWorld.shows(world)) jobs.push(world);
     if (standsOn && court)
       for (const kind of ["stands", "apron"] as const)

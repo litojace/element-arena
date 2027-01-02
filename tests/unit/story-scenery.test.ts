@@ -248,13 +248,11 @@ describe("the story comic's painted scenery", () => {
         const path = `${dir}/${e.name}`;
         if (e.isDirectory())
           // The painters (the comic's, and those that borrow them: the
-          // trails', the stickers', the friends' portraits', the Spire's far
-          // towers').
+          // trails', the stickers', the friends' portraits').
           return path.endsWith("story/comic/scenery/paint") ||
             path.endsWith("story/world/trail/paint") ||
             path.endsWith("story/stickers/paint") ||
-            path.endsWith("story/friend-portraits") ||
-            path.endsWith("results/stage/towers/paint")
+            path.endsWith("story/friend-portraits")
             ? []
             : importers(path);
         // (A "./paint/" import counts only beside the scenery: the Plaza's

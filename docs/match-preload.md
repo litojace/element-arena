@@ -144,16 +144,7 @@ Now (`apps/client/src/court-paint/`):
   not built again as the load moves on (a scroll under a finger went on
   being cut short). The Spire's next boss
   floor is asked for ahead, while its stairs are open, as before.
-- **A big picture's pure work over frames** (`Prepare`,
-  `courts/types.ts`). A court's floor or surround may have a `prepare`: a
-  generator that does the picture's pure work (texels worked out into
-  `ImageData`, `texelStages` in the court kit; no canvas touched), yields
-  between its parts, and returns the picture's drawing. The battle runs a
-  part a frame, then draws the picture in one step: the same canvas calls
-  in the same order as painting it in one go (`finish`, which every other
-  caller uses), so the picture is the one painted in one go. Only the Bamboo
-  Dojo had one, until it was modeled in Blender.
-- **A court modeled in Blender waits for its pictures first**
+- **A court waits for its pictures first**
   ([modeled-courts.md](modeled-courts.md)). `showArena` asks for them
   (`paintedFrom`) before it asks for any painting; while they come the ground
   isn't stalled (`GroundTextures.ready`; `waits` for a story court's).
@@ -171,13 +162,12 @@ Now (`apps/client/src/court-paint/`):
   under way too, the moment a match is found or begins, and nothing is fetched
   for a player who saves data. The service worker keeps them in a cache of their own
   (`arena-courts-v1`, up to 200 files), so a court seen once is there at once.
-- **A part never draws on the picture.** A first version (#1412) drew the
+- **A picture is painted in one go.** A first version (#1412) drew the
   picture in stages, a stage a frame. Chromium draws a canvas's queued work
   later, and drawing it part way through gave a few different pixels: none
   here, but up to 344,413 bytes of a floor on CI's Chromium (and so,
-  likely, on some phones). `court-paint-pixels.spec.ts` checks that a
-  picture's steps before its last make no canvas call, and attaches the
-  shown, expected and diff pictures to a test that finds one different.
+  likely, on some phones). `court-paint-pixels.spec.ts` attaches the shown,
+  expected and diff pictures to a test that finds one different.
 - **The same to the bit, checked in memory.** That difference comes from
   the GPU (see "Two GPU paintings are not the same to the bit", below), so
   the pixel test draws every canvas in memory.
