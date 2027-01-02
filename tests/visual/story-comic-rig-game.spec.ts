@@ -111,6 +111,37 @@ for (const comic of COMICS)
     expect(blurred).toEqual([]);
   });
 
+// The newcomer of the last page, seen close, was blown up from a villager's
+// one fixed paint: soft, its outline too (owner, 1 Jan: "nét vẽ của rùa hơi
+// mờ"). Here at a phone's own fineness: this file's FULL is under that paint.
+test("a villager seen close is painted for it", async ({ page }) => {
+  const evening = COMICS.find((c) => c.id === "c8.evening")!;
+  await page.goto("/");
+  const { painted, size } = await page.evaluate(
+    async ({ src, comic, you }) => {
+      const [{ ordersOf }, { ComicRigGame }, { COMIC_SHARPNESS }, { Pace }] =
+        await Promise.all(
+          ["comic-stage", "comic-rig-game", "sharpness", "pace"].map(
+            (file) => import(/* @vite-ignore */ `/@fs${src}${file}.ts`),
+          ),
+        );
+      const orders: PoseOrder[] = ordersOf(comic, you).filter(
+        (o: PoseOrder) => o.who === "newcomer",
+      );
+      const { art } = await ComicRigGame.boot(orders, COMIC_SHARPNESS.zoom);
+      await art.load(orders, Pace.hurried());
+      const rig = art.rig(orders[0], 0);
+      return {
+        painted: rig.parts.map((p: { painted: number }) => p.painted),
+        size: art.sizes.get("newcomer"),
+      };
+    },
+    { src: SRC, comic: evening, you: YOU },
+  );
+  expect(size).toBeGreaterThan(3.2);
+  expect(Math.min(...painted)).toBeGreaterThan(size * 0.75);
+});
+
 // A figure whose art was never asked for is drawn in Phaser's placeholder,
 // black with green lines, and nothing else says so (chapter 6: Pyranda's
 // back, on the page before one she faces us in). So each comic is opened
