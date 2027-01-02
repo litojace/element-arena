@@ -36,7 +36,7 @@ const wear = (page: Page, [title, titleColor]: [string, string]) =>
     },
     { title, titleColor, ownedTitles: owned },
   );
-/** What a title tag is: its tier, its stars, whether anything in it moves,
+/** What a title tag is: its tier, its icons, whether anything in it moves,
  *  and whether a plate is painted behind it. */
 const tag = (page: Page, selector: string) =>
   page.locator(selector).evaluate((el) => {
@@ -44,14 +44,12 @@ const tag = (page: Page, selector: string) =>
       style = getComputedStyle(el);
     return {
       tier: (el as HTMLElement).dataset.tier,
-      stars: el.querySelectorAll(":scope > i").length,
-      moving: [text, ...el.querySelectorAll(":scope > i")].some(
-        (n) => getComputedStyle(n).animationName !== "none",
-      ),
+      icons: el.querySelectorAll(":scope > .title-badge").length,
+      moving: getComputedStyle(text).animationName !== "none",
       plate:
         style.backgroundImage !== "none" ||
         !/rgba\(0, 0, 0, 0\)|transparent/.test(style.backgroundColor),
-      title: text.textContent,
+      title: text.textContent!.replace("\n", " "),
     };
   });
 
@@ -63,13 +61,17 @@ for (const title of TITLES) {
     await page.setViewportSize({ width: 844, height: 390 });
     await wear(page, title);
     const errors = await openLobby(page);
-    const stars = tier === "legendary" || tier === "mythic" ? 2 : 0;
     await expect(page.locator("#account-profile .title-tag")).toHaveCount(0);
     // The Profile's card: the tier's lettering; Epic and up may move (a
     // few times, as the card opens).
     await page.click("#account-profile");
     const card = await tag(page, ".pf-card-title .title-tag");
-    expect(card).toMatchObject({ tier, stars, plate: false, title: title[0] });
+    expect(card).toMatchObject({
+      tier,
+      icons: 2,
+      plate: false,
+      title: title[0],
+    });
     expect(card.moving).toBe(tier !== "common" && tier !== "rare");
     // The Titles tab: every owned title in its own tier, none moving.
     await page.locator('[data-ui-profile-tab="titles"]').click();
@@ -79,9 +81,9 @@ for (const title of TITLES) {
       els.map((el) => ({
         tier: (el as HTMLElement).dataset.tier,
         title: el.querySelector(":scope > span")!.textContent,
-        moving: [...el.querySelectorAll(":scope > span, :scope > i")].some(
-          (n) => getComputedStyle(n).animationName !== "none",
-        ),
+        moving:
+          getComputedStyle(el.querySelector(":scope > span")!).animationName !==
+          "none",
         // The row shows the whole title: nothing cut to "…".
         cut: el.scrollWidth > el.clientWidth + 1,
       })),
@@ -140,7 +142,7 @@ test("an admin-made title wears the tier its administrator chose", async ({
   ).toHaveCount(1);
   expect(await tag(page, ".pf-card-title .title-tag")).toMatchObject({
     tier: "legendary",
-    stars: 2,
+    icons: 2,
     plate: false,
     title: "Friend of the Owner",
   });
@@ -226,7 +228,7 @@ for (const viewport of [
   });
 
 // Over a fighter in battle (player-nameplate.ts) a title wears the same
-// tier look (title-tag.ts), with the Plaza's outline for the court; it was
+// tier look (title-tag.ts), with its dark edge for the court; it was
 // a separate glow picked from the title's words until 5 Dec.
 for (const [mine, theirs] of [
   [TITLES[3], TITLES[4]],
@@ -270,8 +272,8 @@ for (const [mine, theirs] of [
           const words = n.querySelector(":scope > span")!;
           return {
             scene: n.classList.contains("is-scene"),
-            stars: n.querySelectorAll(":scope > i").length,
-            edge: n.querySelector(":scope > .title-edge")?.textContent,
+            icons: n.querySelectorAll(":scope > .title-badge").length,
+            edge: (n as HTMLElement).dataset.words,
             words: words.textContent,
             painted: getComputedStyle(words).backgroundImage !== "none",
             colour: (n as HTMLElement).style.getPropertyValue("--title"),
@@ -279,7 +281,7 @@ for (const [mine, theirs] of [
         });
         expect(look).toEqual({
           scene: true,
-          stars: tier === "legendary" || tier === "mythic" ? 2 : 0,
+          icons: 2,
           edge: title,
           words: title,
           painted: tier !== "common",

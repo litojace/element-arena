@@ -25,6 +25,7 @@ import { esc } from "./ui/components";
 import { sayNo } from "./ui/say-no";
 import { storyPlayCard } from "./story/intro/play-card";
 import type { StoryNow } from "./story/intro/story-now";
+import { rankChipMarkup, type RankChip } from "./rank-chip";
 import { AI_LEVELS, aiLevelMark, type LobbyMode } from "./lobby-screen";
 
 /** What a tap on the mode screen asks for. */
@@ -50,6 +51,11 @@ export interface PlayModesOptions {
   tab?: PlayTab;
   /** The mode you played last: its card says so. */
   last?: LobbyMode;
+  /** Your rank, or how far your placement is: on Quick Match, which counts
+   *  for it. None while Ranks says nothing about you yet. */
+  rank?: RankChip | null;
+  /** Wins in a row against people (BOUNTY): said from two. */
+  streak?: number;
   /** A Spire zone you haven't opened yet (spire-nudge.ts): New on its tile. */
   spireNew?: boolean;
   /**
@@ -190,10 +196,16 @@ function art(id: LobbyMode, you: CharacterId) {
   return `<span class="pm-art is-roulette"><span class="pm-reel" aria-hidden="true">${reel}${reel}</span><b class="pm-dice" aria-hidden="true">?</b></span>`;
 }
 
+/** Where you stand, on the one card whose matches count for it. */
+function standing(c: BigCard, o: PlayModesOptions) {
+  if (c.id !== "quick") return "";
+  const streak = o.streak ?? 0;
+  return `${o.rank ? `<i class="pm-rank" role="img" aria-label="${esc(o.rank.label)}"${o.rank.color ? ` style="--rank:${o.rank.color}"` : ""}>${rankChipMarkup(o.rank)}</i>` : ""}${streak >= 2 ? `<i class="pm-streak">${esc(t("hub.streak", { n: streak }))}</i>` : ""}`;
+}
 function bigCard(c: BigCard, o: PlayModesOptions, tab: PlayTab) {
   const why = o.blocked(c.id, tab);
   const last = o.last === c.id;
-  return `<button type="button" class="pm-card is-${c.id}" data-play="${c.id}" style="--pm:${c.field}"${why ? ' aria-disabled="true"' : ""} aria-describedby="pm-line-${c.id}">${art(c.id, o.fighter)}<span class="pm-card-text">${c.isNew ? `<i class="pm-new">${t("hub.modes.new")}</i>` : ""}${last ? `<i class="pm-last">${t("hub.modes.last")}</i>` : ""}<b class="pm-name">${esc(c.name)}</b><span class="pm-tags">${c.tags.map((x) => `<i>${esc(x)}</i>`).join("")}</span><small class="pm-line" id="pm-line-${c.id}">${esc(why ?? c.line)}</small></span></button>`;
+  return `<button type="button" class="pm-card is-${c.id}" data-play="${c.id}" style="--pm:${c.field}"${why ? ' aria-disabled="true"' : ""} aria-describedby="pm-line-${c.id}">${art(c.id, o.fighter)}<span class="pm-card-text">${c.isNew ? `<i class="pm-new">${t("hub.modes.new")}</i>` : ""}${last ? `<i class="pm-last">${t("hub.modes.last")}</i>` : ""}<b class="pm-name">${esc(c.name)}</b><span class="pm-tags${c.id === "quick" && o.rank ? " has-rank" : ""}">${c.tags.map((x) => `<i>${esc(x)}</i>`).join("")}${standing(c, o)}</span><small class="pm-line" id="pm-line-${c.id}">${esc(why ?? c.line)}</small></span></button>`;
 }
 
 /** A small tile in the row under the cards. */

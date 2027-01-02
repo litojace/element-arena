@@ -737,24 +737,8 @@
   text-transform: uppercase;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
 }
-.lobby-name .element-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 22px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: var(--lobby-glass);
-  color: var(--element, var(--ui-accent));
-  font: 800 calc(11px * var(--text-scale, 1))/1 var(--font-body);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.lobby-name .element-pill svg {
-  width: 13px;
-  height: 13px;
-}
-/* The element pill and your rank chip share a row under the name. */
+/* What stands under the name: the title you wear, or your Spire floor and
+   win streak. */
 .lobby-name-tags {
   display: flex;
   align-items: center;
@@ -762,39 +746,6 @@
   gap: 6px;
   width: max-content;
 }
-/* Your rank (rank-chip.ts): the pill's size and glass, in the tier's
-   colour, a gem (or your shield) before it. */
-.lobby-rank-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 22px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: var(--lobby-glass);
-  color: var(--rank, var(--ui-dim));
-  font: 800 calc(11px * var(--text-scale, 1))/1 var(--font-body);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.lobby-rank-chip[hidden] {
-  display: none;
-}
-.rank-chip-gem {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 1px;
-  background: currentColor;
-  transform: rotate(45deg);
-}
-.rank-chip-shield {
-  flex: none;
-  width: 12px;
-  height: 12px;
-}
-
 /* Party: members stand beside you; the bar above says how many. */
 /* A seat: what stands in it is centred and stands on the floor line (the
    seat's bottom padding), on its podium; a friend's name hangs under it. */
@@ -884,26 +835,6 @@
 .lobby-step.is-waiting {
   visibility: hidden;
   pointer-events: none;
-}
-.lobby-host-name {
-  display: none;
-}
-.lobby-name.is-host .element-pill {
-  display: none;
-}
-.lobby-name.is-host .lobby-host-name {
-  display: inline-flex;
-  align-items: center;
-  max-width: 220px;
-  padding: 3px 10px;
-  overflow: hidden;
-  border: 1px solid var(--lobby-line);
-  border-radius: 999px;
-  background: var(--lobby-glass);
-  color: var(--ui-accent);
-  font: 700 calc(12px * var(--text-scale, 1)) / 1.2 var(--font-body);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 /* Your seat beside the leader: a tap opens Fighters. */
 .lobby-member-tap {
@@ -1272,26 +1203,8 @@
     max-width: 150px;
     font-size: calc(22px * var(--text-scale, 1));
   }
-  .lobby-name .element-pill {
-    height: 18px;
-    font-size: calc(9px * var(--text-scale, 1));
-  }
   .lobby-name-tags {
     gap: 4px;
-  }
-  .lobby-rank-chip {
-    gap: 4px;
-    height: 18px;
-    padding: 0 8px;
-    font-size: calc(9px * var(--text-scale, 1));
-  }
-  .rank-chip-gem {
-    width: 6px;
-    height: 6px;
-  }
-  .rank-chip-shield {
-    width: 10px;
-    height: 10px;
   }
   .lobby-party {
     row-gap: 4px;

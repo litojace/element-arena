@@ -87,6 +87,7 @@ async function setup(
   };
   return {
     accounts,
+    url,
     connect,
     lead,
     pal,
@@ -305,6 +306,106 @@ it("shows the pet each member takes along, read from their own account", async (
   f.a.s.emit("party-look");
   await settle();
   expect(member(f.b, f.lead.account.id)).not.toHaveProperty("pet");
+});
+
+it("shows each member's rank, and none while they are placing", async () => {
+  const f = await setup();
+  const ratings = new Map<string, unknown>([
+    [
+      f.lead.token,
+      { rating: 1110, matches: 30, rank: "Flare III", placementLeft: 0 },
+    ],
+    [
+      f.pal.token,
+      { rating: 1040, matches: 3, rank: "Unranked", placementLeft: 2 },
+    ],
+  ]);
+  const friends = f.accounts.provider.rpc;
+  f.accounts.provider.rpc = async (token, name, args) => {
+    if (name !== "arena_my_rating") return friends(token, name, args);
+    const rating = ratings.get(token);
+    if (!rating) throw new Error("The database is away");
+    return rating;
+  };
+  await request(f.a.s, "party-invite", {
+    playerId: f.pal.account.id,
+    character: "voltkit",
+  });
+  await settle();
+  await request(f.b.s, "party-accept", {
+    code: f.b.invites.at(-1)!.code,
+    character: "tidefin",
+  });
+  await settle();
+  const member = (who: typeof f.a, id: string) =>
+    who.parties.at(-1)!.members.find((m) => m.id === id);
+  expect(member(f.b, f.lead.account.id)?.rank).toBe("Flare III");
+  // Only the rank leaves the server, never the rating.
+  expect(member(f.b, f.lead.account.id)).not.toHaveProperty("rating");
+  expect(member(f.a, f.pal.account.id)).not.toHaveProperty("rank");
+  // Their fifth match ends placement.
+  ratings.set(f.pal.token, {
+    rating: 1040,
+    matches: 5,
+    rank: "Spark II",
+    placementLeft: 0,
+  });
+  f.b.s.emit("party-look");
+  await settle();
+  expect(member(f.a, f.pal.account.id)?.rank).toBe("Spark II");
+  // A failed read keeps what the party already saw.
+  ratings.delete(f.pal.token);
+  f.b.s.emit("party-look");
+  await settle();
+  expect(member(f.a, f.pal.account.id)?.rank).toBe("Spark II");
+});
+
+it("shows each member's title, and the one they put on since", async () => {
+  const f = await setup();
+  const friends = f.accounts.provider.rpc;
+  Object.assign(f.lead.account, { title: "Founder", titleColor: "#8c9bff" });
+  // (The socket's account was read when it connected.)
+  f.accounts.provider.rpc = async (token, name, args) =>
+    name === "arena_friends" ? friends(token, name, args) : {};
+  const wear = async () => {
+    const answer = await fetch(`${f.url}/api/account/title`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${f.lead.token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ titleId: null }),
+    });
+    expect(answer.status).toBe(200);
+    await settle();
+  };
+  await wear();
+  await request(f.a.s, "party-invite", {
+    playerId: f.pal.account.id,
+    character: "voltkit",
+  });
+  await settle();
+  await request(f.b.s, "party-accept", {
+    code: f.b.invites.at(-1)!.code,
+    character: "tidefin",
+  });
+  await settle();
+  const seen = (id: string) => {
+    const m = f.b.parties.at(-1)!.members.find((m) => m.id === id);
+    return [m?.title, m?.titleColor];
+  };
+  expect(seen(f.lead.account.id)).toEqual(["Founder", "#8c9bff"]);
+  expect(seen(f.pal.account.id)).toEqual([null, null]);
+  // Another one put on while they stand together reaches everyone.
+  Object.assign(f.lead.account, {
+    title: "Cragbreaker",
+    titleColor: "#d9b98a",
+  });
+  await wear();
+  // (Changes close together are told together: player-changes.ts.)
+  await expect
+    .poll(() => seen(f.lead.account.id), { timeout: 5000 })
+    .toEqual(["Cragbreaker", "#d9b98a"]);
 });
 
 it("refuses strangers, forged codes, unknown fighters and players already in a room", async () => {

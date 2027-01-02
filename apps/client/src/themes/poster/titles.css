@@ -1,0 +1,252 @@
+/* A player's title (title-tag.ts): its letters between two icons, no plate
+   or frame (owner, 28 Nov; 1 and 2 Jan). Sizes are in em, so a title keeps
+   the size of its place: 11 px over a fighter, 12 in a line, larger on the
+   Profile. What a place may set:
+     --badge  an icon's height, in letters' heights
+     --air    between an icon and the letters
+   Nothing runs for ever (tests/unit/ui-theme.test.ts): what moves plays a
+   few times as the title shows, then rests. */
+:root[data-ui="poster"] {
+  /* A spark: a four-pointed star. */
+  --title-spark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0Q10 10 20 10Q10 10 10 20Q10 10 0 10Q10 10 10 0Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+:root[data-ui="poster"] .title-tag {
+  --badge: 2em;
+  --air: 3px;
+  --line: 1.25em;
+  /* One hue a title, light to deep, over its own dark shade. */
+  --light: var(--title);
+  --middle: var(--title);
+  --deep: var(--title);
+  display: inline-grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  isolation: isolate;
+  box-sizing: border-box;
+  color: var(--title);
+  font: 800 12px / 1.25 var(--font-body);
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-transform: uppercase;
+  vertical-align: middle;
+  white-space: pre;
+}
+:root[data-ui="poster"] .title-tag[data-tier="rare"] {
+  --light: #f2f9ff;
+  --middle: #a3d2ff;
+  --deep: #63acf5;
+}
+:root[data-ui="poster"] .title-tag[data-tier="epic"] {
+  --light: #fbf4ff;
+  --middle: #dcb6ff;
+  --deep: #b57af7;
+}
+:root[data-ui="poster"] .title-tag[data-tier="legendary"] {
+  --light: #fffdf0;
+  --middle: #ffe27a;
+  --deep: #ffb92e;
+}
+:root[data-ui="poster"] .title-tag[data-tier="mythic"] {
+  --light: #fff4fb;
+  --middle: #ffb9e7;
+  --deep: #f27fce;
+}
+:root[data-ui="poster"] .title-tag > .title-badge {
+  grid-row: 1;
+  grid-column: 1;
+  display: block;
+  width: var(--badge);
+  height: var(--badge);
+  max-width: none;
+}
+:root[data-ui="poster"] .title-tag > .title-badge:last-child {
+  grid-column: 3;
+  transform: scaleX(-1);
+}
+/* The letters, and the same words under them as their dark edge and depth,
+   in one cell. */
+:root[data-ui="poster"] .title-tag > span,
+:root[data-ui="poster"] .title-tag::before {
+  grid-row: 1;
+  grid-column: 2;
+  margin: 0 var(--air);
+}
+:root[data-ui="poster"] .title-tag::before {
+  content: attr(data-words);
+  z-index: -1;
+  color: var(--ink);
+  /* The edge is the words themselves in ink, moved twelve ways round: a text
+     stroke has pointed corners in Chrome, which stood out of a script M as a
+     spike. The letters' depth is on top of it, joined to them; the last
+     five take the edge round that too. */
+  --edge: max(var(--name-edge, 1.4px), 0.1em);
+  --depth: color-mix(in srgb, var(--deep) 45%, var(--ink));
+  text-shadow:
+    0 0.09em 0 var(--depth),
+    var(--edge) 0 0 var(--ink),
+    calc(var(--edge) * 0.87) calc(var(--edge) * 0.5) 0 var(--ink),
+    calc(var(--edge) * 0.5) calc(var(--edge) * 0.87) 0 var(--ink),
+    0 var(--edge) 0 var(--ink),
+    calc(var(--edge) * -0.5) calc(var(--edge) * 0.87) 0 var(--ink),
+    calc(var(--edge) * -0.87) calc(var(--edge) * 0.5) 0 var(--ink),
+    calc(var(--edge) * -1) 0 0 var(--ink),
+    calc(var(--edge) * -0.87) calc(var(--edge) * -0.5) 0 var(--ink),
+    calc(var(--edge) * -0.5) calc(var(--edge) * -0.87) 0 var(--ink),
+    0 calc(var(--edge) * -1) 0 var(--ink),
+    calc(var(--edge) * 0.5) calc(var(--edge) * -0.87) 0 var(--ink),
+    calc(var(--edge) * 0.87) calc(var(--edge) * -0.5) 0 var(--ink),
+    calc(var(--edge) * 0.87) calc(var(--edge) * 0.5 + 0.09em) 0 var(--ink),
+    calc(var(--edge) * 0.5) calc(var(--edge) * 0.87 + 0.09em) 0 var(--ink),
+    0 calc(var(--edge) * 1 + 0.09em) 0 var(--ink),
+    calc(var(--edge) * -0.5) calc(var(--edge) * 0.87 + 0.09em) 0 var(--ink),
+    calc(var(--edge) * -0.87) calc(var(--edge) * 0.5 + 0.09em) 0 var(--ink);
+  pointer-events: none;
+}
+/* The text keeps the title's color under a transparent fill, so contrast
+   checks, high-contrast modes and selection still see a real one. The paint
+   starts above the first line and ends under the last, where the marks of Ế,
+   Ỗ and Ộ stand, and is laid once on each line. */
+:root[data-ui="poster"] .title-tag:not([data-tier="common"]) > span {
+  margin-block: -0.4em -0.3em;
+  padding-block: 0.4em 0.3em;
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(
+    180deg,
+    var(--light) 20%,
+    var(--middle) 54%,
+    var(--deep) 88%
+  );
+  background-size: 100% var(--line);
+  background-position: 0 0.4em;
+  background-repeat: repeat-y;
+}
+:root[data-ui="poster"] .title-tag[data-tier="epic"]::before,
+:root[data-ui="poster"] .title-tag[data-tier="epic"] > span {
+  font-family: "Title Epic", var(--font-body);
+}
+/* Calistoga has one weight, lighter than Epic's: a size up, so Legendary
+   never looks less. */
+:root[data-ui="poster"] .title-tag[data-tier="legendary"]::before,
+:root[data-ui="poster"] .title-tag[data-tier="legendary"] > span {
+  font-family: "Title Legendary", var(--font-body);
+  font-size: 1.1em;
+}
+/* Its capitals alone are hard to read: words as they are written. */
+:root[data-ui="poster"] .title-tag[data-tier="mythic"]::before,
+:root[data-ui="poster"] .title-tag[data-tier="mythic"] > span {
+  font-family: "Title Mythic", var(--font-body);
+  font-size: 1.08em;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-ui="poster"]
+  .title-tag:is([data-tier="legendary"], [data-tier="mythic"])::before,
+:root[data-ui="poster"]
+  .title-tag:is([data-tier="legendary"], [data-tier="mythic"])
+  > span {
+  letter-spacing: 0;
+}
+
+/* The size of the line it sits in: the Profile's card, a tile's name. */
+:root[data-ui="poster"] .title-tag.is-fit {
+  font-size: inherit;
+}
+/* Over a fighter: six share a court, so the icons are smaller. */
+:root[data-ui="poster"] .title-tag.is-scene {
+  --badge: 1.7em;
+  --air: 2px;
+}
+
+/* ---- What moves: Epic and Legendary have a band of light cross the letters
+   slowly; Mythical has it too, and two sparks that come and go by its icons. */
+:root[data-ui="poster"]
+  .title-tag:is(
+    [data-tier="epic"],
+    [data-tier="legendary"],
+    [data-tier="mythic"]
+  )
+  > span {
+  background-image:
+    linear-gradient(
+      100deg,
+      transparent 40%,
+      rgb(255 255 255 / 0.85) 50%,
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      var(--light) 20%,
+      var(--middle) 54%,
+      var(--deep) 88%
+    );
+  background-size:
+    300% 100%,
+    100% var(--line);
+  background-position:
+    100% 0,
+    0 0.4em;
+  background-repeat: no-repeat, repeat-y;
+  animation: title-shine 2.8s ease-in-out var(--title-wait, 0.4s)
+    var(--title-plays, 2) both;
+}
+:root[data-ui="poster"]
+  .title-tag[data-tier="mythic"]:not(.is-still, .is-scene)::after {
+  content: "";
+  grid-row: 1;
+  grid-column: 1 / -1;
+  align-self: stretch;
+  background:
+    var(--title-spark) left 4% top 0 / 0.7em 0.7em no-repeat,
+    var(--title-spark) right 5% bottom 0 / 0.55em 0.55em no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  animation: title-spark 2.4s ease-in-out var(--title-wait, 0.4s)
+    var(--title-plays, 3) both;
+}
+:root[data-ui="poster"] .title-tag:is(.is-still, .is-scene)[data-tier] > span,
+:root[data-ui="poster"]
+  :is(.plaza-layer, .lobby-layer)[data-graphics="low"]
+  .title-tag[data-tier]
+  > span,
+:root[data-ui="poster"]
+  :is(.plaza-layer, .lobby-layer)[data-graphics="low"]
+  .title-tag[data-tier]::after,
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .title-tag[data-tier]
+  > span,
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .title-tag[data-tier][data-tier]::after {
+  animation: none;
+}
+@keyframes title-shine {
+  0%,
+  20% {
+    background-position:
+      100% 0,
+      0 0.4em;
+  }
+  100% {
+    background-position:
+      0% 0,
+      0 0.4em;
+  }
+}
+@keyframes title-spark {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* On a player's card in the Plaza it has a row to itself, tucked under the
+   name. */
+:root[data-ui="poster"] .plaza-layer .pz-card > .title-tag {
+  margin-top: -0.25em;
+}

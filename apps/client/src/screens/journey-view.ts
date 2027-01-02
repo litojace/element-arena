@@ -334,7 +334,7 @@ function levelsBody(view: JourneyView, d: JourneyData) {
     if (kind === "coins")
       return `<div class="${cls} is-coins"><span class="journey-prize-art">${coinIcon()}</span><small>${at}</small><b>${t("progress.journey.tier.coins", { coins: num(milestoneCoins(m)) })}</b>${state}</div>`;
     if (kind === "title")
-      return `<button type="button" class="${cls}" data-journey-title="${m.level}" aria-haspopup="dialog"><span class="journey-prize-art">${crown}</span><small>${at}</small><b>${titleTag(m.title!, titleColorOf(m.title!), { fit: true, still: true })}</b>${state}</button>`;
+      return `<button type="button" class="${cls}" data-journey-title="${m.level}" aria-haspopup="dialog"><span class="journey-prize-art">${crown}</span><small>${at}</small><b>${titleTag(m.title!, titleColorOf(m.title!), { fit: true, still: true, wrap: true })}</b>${state}</button>`;
     const item = rewardItem(m.item!)!;
     return `<button type="button" class="${cls}" data-journey-item="${m.item}" aria-pressed="${view.selected === m.item}" aria-haspopup="dialog"><span class="journey-prize-art">${picture(m.item!, d, `jr-${m.item}`)}</span><small>${at}</small><b>${esc(item.name)}</b>${state}</button>`;
   };

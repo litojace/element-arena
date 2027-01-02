@@ -175,6 +175,7 @@ import {
   type StartupStage,
 } from "./startup-curtain";
 import { welcomeDeckPainted } from "./welcome-deck/deck";
+import { loadTitleFonts } from "./titles/fonts";
 import "./ui/tokens.css";
 import "./style.css";
 import "./ui/components.css";
@@ -223,6 +224,7 @@ import {
   inviteWithdrawnSchema,
   inviteDeclinedSchema,
   partyKickedSchema,
+  shownRank,
 } from "../../../packages/shared/src/accounts";
 import "./share-card";
 import "./plaza/plaza-screen";
@@ -261,6 +263,7 @@ import {
   markMatchStart,
   matchCoins,
   matchRecords,
+  myRating,
   reportMatch,
   revealWon,
 } from "./results/match-results";
@@ -448,6 +451,7 @@ import {
 }
 // The player's look (ui-theme.ts), before anything is drawn.
 void applyUiTheme();
+loadTitleFonts();
 const audio = new AudioManager();
 audio.start();
 // The Lobby opens to its song: the curtain over it waits for the decode.
@@ -1043,6 +1047,7 @@ const partyDeps = {
   leave,
   dialog,
   accountsUI: () => accountsUI,
+  rankNow: () => shownRank(myRating),
 };
 export type PartyDeps = typeof partyDeps;
 bindParty(partyDeps);

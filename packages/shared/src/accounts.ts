@@ -737,6 +737,11 @@ export const partyStateSchema = z
             })
             .nullable()
             .optional(),
+          /** Their PvP rank ("Flare III"); none while they are placing. */
+          rank: z.string().min(1).max(20).optional(),
+          /** The title they wear, and its color. */
+          title: z.string().nullable().optional(),
+          titleColor: z.string().nullable().optional(),
         }),
       )
       .min(1)
@@ -912,6 +917,13 @@ export function rankAt(rating: number): Rank {
 /** A rank by its name ("Spark II"), or undefined (Unranked, an old name). */
 export const rankNamed = (name: string | undefined) =>
   RANKS.find((r) => r.name === name);
+/** The rank a rating (arena_my_rating's answer) shows: none while placing. */
+export function shownRank(rating: unknown): string | undefined {
+  const r = ratingSchema.safeParse(rating);
+  return r.success && !r.data.placementLeft
+    ? rankNamed(r.data.rank)?.name
+    : undefined;
+}
 /** The rating a tier starts at: what a shield holds a player to. */
 export const tierFloor = (tier: number) =>
   RANK_TIERS[Math.max(0, Math.min(RANK_TIERS.length - 1, tier))].floors[0];

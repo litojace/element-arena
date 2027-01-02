@@ -142,17 +142,6 @@
   background: var(--ink);
   box-shadow: 0 0 0 2px var(--founder);
 }
-:root[data-ui="poster"] .founder-plate .title-tag {
-  /* Never shrunk to "…": the stage widens to the plate instead. */
-  max-width: none;
-  overflow: visible;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-}
-:root[data-ui="poster"] .founder-plate .title-tag > span {
-  overflow: visible;
-}
-
 /* ---- The words: what it is and what is inside ---- */
 :root[data-ui="poster"] .founder-text {
   grid-area: text;
@@ -391,7 +380,6 @@
   }
   :root[data-ui="poster"] .founder-plate .title-tag {
     font-size: 10px;
-    letter-spacing: 0.02em;
   }
 }
 /* The smallest phones (667 × 375: about 327 px): the stage over the

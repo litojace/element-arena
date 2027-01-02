@@ -2326,7 +2326,7 @@ body.battle-still .spectator {
     0 0 5px #000;
 }
 /* A fighter's title over their name: its tier's look (title-tag.ts,
-   themes/poster/plaza.css and battle-frame.css). */
+   themes/poster/titles.css and battle-frame.css). */
 .player-title {
   display: block;
 }

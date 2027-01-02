@@ -10,6 +10,8 @@
 @import "./lobby-stage-aside.css";
 @import "./screens.css";
 @import "./lobby-party.css";
+@import "./lobby-titles.css";
+@import "./rank-badge.css";
 @import "./lobby-pet.css";
 @import "./stage-shade.css";
 @import "./party-bar.css";
@@ -41,7 +43,8 @@
 @import "./match-panels.css";
 @import "./cards.css";
 @import "./plaza.css";
-@import "./title-supporter.css";
+@import "./title-fonts.css";
+@import "./titles.css";
 @import "./plaza-album.css";
 @import "./plaza-pitch.css";
 @import "./plaza-lists.css";

@@ -64,13 +64,13 @@ migration ran, not at their next match.
 
 ## Where players see it
 
-- **The Lobby:** a chip beside the fighter's element, in the tier's colour
-  ("Tempest III"); a shield in hand shows in the gem's place. While placing
-  it counts the matches ("Placing 2/5"). A player who has never met another
-  player sees nothing until Ranks opens at level 6, then "Unranked". In a
-  friend's party the leader's fighter stands in the middle, so the chip
-  waits (it would read as theirs). It only says: the rail's Ranks button
-  opens the road.
+- **The Lobby:** your rank's badge is at your picture's corner on your player
+  card, and before each name in a party (owner, 2 Jan 2027). PLAY's Quick
+  Match, the mode that counts for it, says it in words in the tier's color
+  ("Tempest III"), with a shield in hand beside it. While placing it counts
+  the matches ("Placing 2/5"). A player who has never met another player sees
+  nothing until Ranks opens at level 6, then "Unranked". It only says: the
+  rail's Ranks button opens the road.
 - **Ranks** opens on **Road**, with Everyone and Friends beside it: the
   seven tiers, the highest on top, each with its three steps (yours lit),
   the rating it starts at, its reward, and a tick once it is yours. Your

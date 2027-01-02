@@ -9,7 +9,7 @@
 Free in your browser, on a phone (best in landscape) or a computer, no download. On iPhone and iPad it is also [free on the App Store](https://apps.apple.com/app/id6834571864). Your progress carries over through every update. More about the game at [tussletails.com](https://tussletails.com). News and clips: [@tussletails on Instagram](https://www.instagram.com/tussletails/).
 
 <p align="center">
-  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands on the rug of the Clubhouse den (pennants, a window, a cork board) with her pet, an Ancient Grove Sproutling with a tree for a hat, beside her on the left and an Invite on her right, the Fighters, Shop, Wardrobe, Missions, Ranks and Friends menu on the left, the Journey's star with its season tier in the top-right corner, and a big Play button reading 'Choose a mode' in the bottom right.">
+  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands on the rug of the Clubhouse den (pennants, a window, a cork board) with her pet, an Ancient Grove Sproutling with a tree for a hat, beside her on the left and an Invite on her right, the title Cragbreaker between two blue gems under her name, the Fighters, Shop, Wardrobe, Missions, Ranks and Friends menu on the left, the Journey's star with its season tier in the top-right corner, and a big Play button reading 'Choose a mode' in the bottom right.">
 </p>
 
 ## What's in the game
@@ -84,12 +84,12 @@ A Sproutling, Quillpup or Shellkin follows you everywhere (adopt and buy skins i
 <td valign="top">
 <img src="docs/readme/ranks.webp" alt="Ranks: the rank road from Sprout to Legend, each tier's rating and coin reward, the player at Flare III with 1,110 rating, and the Road, Everyone, Friends, Season and Cup tabs.">
 <br><b>Ranks and rewards</b><br>
-A rank road that pays every month, levels 1 to 100, daily missions, titles and rivals. Golden Hour (Fri–Sun, 6–9 PM PT) doubles match pay and runs the Weekend Cup.
+A rank road that pays every month, levels 1 to 100, daily missions, titles that look finer the harder they are to earn (worn under your name in the Lobby, in the Plaza and in a fight) and rivals. Golden Hour (Fri–Sun, 6–9 PM PT) doubles match pay and runs the Weekend Cup.
 </td>
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row on the deck's glowing pad, the camera pulled back to show more of the deck and its portholes onto space, Juno's crowned Quillpup, Pyranda's Sproutling and Mika's Shellkin each standing beside them, with the party chip (its icon, four faces and 4/4) in the bottom-left corner, the Play button in the bottom right and the Journey's star in the top-right corner.">
+<img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row on the deck's glowing pad, the camera pulled back to show more of the deck and its portholes onto space, Juno's crowned Quillpup, Pyranda's Sproutling and Mika's Shellkin each standing beside them, a rank badge before each name and the title they wear under it, with the party chip (its icon, four faces and 4/4) in the bottom-left corner, the Play button in the bottom right and the Journey's star in the top-right corner.">
 <br><b>Friends, parties and dens</b><br>
 Party up with three friends in the leader's den, chat, or watch a friend's match live. Beat a raid or a Spire floor together for bonus coins every day, plus titles, a frame and a victory finale that only friends can earn. Eight dens to choose from. The chat's System tab brings notices and gifts from the team: tap Claim and they're yours.
 </td>

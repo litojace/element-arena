@@ -134,6 +134,7 @@ import {
 } from "./accounts.js";
 import {
   friendCode,
+  shownRank,
   type Account,
   type OnlineList,
   type OnlinePlayer,
@@ -1063,19 +1064,24 @@ export function createArenaServer(
   /** Only the latest load per account may land (a newer save wins). */
   const partyAppearanceLoads = new Map<string, symbol>();
   /** Read a party member's saved appearance from their own account. */
-  const loadPartyAppearance = async (accountId: string, token: string) => {
+  const loadPartyAppearance = async (
+    { id: accountId, title, titleColor }: Account,
+    token: string,
+  ) => {
     const request = Symbol();
     partyAppearanceLoads.set(accountId, request);
     const read = (name: string) =>
       Promise.resolve().then(() => accounts.rpc(token, name, {}));
-    const [skins, progress, avatar, den, pet] = await Promise.allSettled([
-      read("arena_my_looks"),
-      read("arena_raid_progress"),
-      read("arena_my_avatar"),
-      read("arena_my_den"),
-      // The pet they take along (Take along / Put away refresh this).
-      read("arena_my_pet"),
-    ]);
+    const [skins, progress, avatar, den, pet, rating] =
+      await Promise.allSettled([
+        read("arena_my_looks"),
+        read("arena_raid_progress"),
+        read("arena_my_avatar"),
+        read("arena_my_den"),
+        // The pet they take along (Take along / Put away refresh this).
+        read("arena_my_pet"),
+        read("arena_my_rating"),
+      ]);
     if (partyAppearanceLoads.get(accountId) !== request) return;
     partyAppearanceLoads.delete(accountId);
     const before = parties.appearanceOf(accountId);
@@ -1123,6 +1129,10 @@ export function createArenaServer(
                 : null;
             })()
           : (before?.pet ?? null),
+      rank:
+        rating.status === "fulfilled" ? shownRank(rating.value) : before?.rank,
+      title,
+      titleColor,
     });
     if (party) emitParty(party);
   };
@@ -1225,9 +1235,9 @@ export function createArenaServer(
           });
         void plazaAppearance.refresh(socket.id, socket.data.accessToken, true);
       }
-      // A new avatar (or look) reaches the party's members.
+      // A new avatar, title or look reaches the party's members.
       if (parties.of(account.id))
-        void loadPartyAppearance(account.id, socket.data.accessToken);
+        void loadPartyAppearance(account, socket.data.accessToken);
       // The app answers by loading its profile, raids, Spire and Shop
       // records again. Said after every 30-second check, that was four
       // requests per player every 30 seconds for nothing, mid-battle too:

@@ -1,0 +1,18 @@
+/* A PvP rank's badge (art/rank-badge.ts): as wide as its place makes it. Its
+   dark edge is the Lobby names' own (--name-edge), at every size. */
+:root[data-ui="poster"] {
+  --name-edge: 1.4px;
+}
+:root[data-ui="poster"] .rank-badge {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+:root[data-ui="poster"] .rank-badge.is-name {
+  width: 18px;
+  height: 18px;
+}
+/* (The stroke lies half inside the sign, so it is drawn twice as wide.) */
+:root[data-ui="poster"] .rank-badge [vector-effect] {
+  stroke-width: calc(2 * var(--name-edge));
+}

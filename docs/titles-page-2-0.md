@@ -40,17 +40,17 @@ What it does:
 
 ## Where things are
 
-| File (`apps/client/src/`)          | Its job                                                    |
-| ---------------------------------- | ---------------------------------------------------------- |
-| `screens/titles/titles-model.ts`   | Every title, its kind, the groups, what is chosen (no DOM) |
-| `screens/titles/title-goals.ts`    | What wins each title and how far you are, from shared data |
-| `screens/titles/titles-tab.ts`     | The markup                                                 |
-| `screens/titles/titles-control.ts` | Taps and keys                                              |
-| `screens/titles/title-claim.ts`    | Claiming a title won                                       |
-| `screens/titles/titles-window.ts`  | Which rows are drawn                                       |
-| `screens/titles/title-fit.ts`      | How wide a title is, so CSS can shrink a long one to fit   |
-| `themes/poster/titles-page.css`    | The look                                                   |
-| `i18n/areas/titles/`               | The words, in six languages                                |
+| File (`apps/client/src/`)          | Its job                                                                |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| `screens/titles/titles-model.ts`   | Every title, its kind, the groups, what is chosen (no DOM)             |
+| `screens/titles/title-goals.ts`    | What wins each title and how far you are, from shared data             |
+| `screens/titles/titles-tab.ts`     | The markup                                                             |
+| `screens/titles/titles-control.ts` | Taps and keys                                                          |
+| `screens/titles/title-claim.ts`    | Claiming a title won                                                   |
+| `screens/titles/titles-window.ts`  | Which rows are drawn                                                   |
+| `screens/titles/title-fit.ts`      | How wide a title is in its tier's letters, so CSS can shrink it to fit |
+| `themes/poster/titles-page.css`    | The look                                                               |
+| `i18n/areas/titles/`               | The words, in six languages                                            |
 
 A new title needs nothing here: its row in `packages/shared/src/title-tier.ts`
 and the data that grants it (an achievement, a raid reward, a rank) give its

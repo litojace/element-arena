@@ -41,7 +41,7 @@ export interface PartyContext {
   inRoom: (accountId: string) => boolean;
   accountSockets: (accountId: string) => Socket[];
   emitParty: (party: Party, ended?: boolean) => void;
-  loadPartyAppearance: (accountId: string, token: string) => Promise<unknown>;
+  loadPartyAppearance: (account: Account, token: string) => Promise<unknown>;
   clearCheckLater: (party: Party) => void;
   watchCheck: (party: Party) => void;
   leaveParty: (accountId: string) => void;
@@ -152,7 +152,7 @@ export function registerPartyHandlers(
       for (const target of targets) target.emit("room-invite", invite);
       emitParty(result.party);
       if (!parties.appearanceOf(sender.id))
-        void loadPartyAppearance(sender.id, socket.data.accessToken);
+        void loadPartyAppearance(sender, socket.data.accessToken);
       reply(cb, { ok: true });
     } catch {
       fail(cb, "Couldn't check your friends. Try again.");
@@ -177,7 +177,7 @@ export function registerPartyHandlers(
     if (result.disbanded) emitParty(result.disbanded, true);
     else if (result.left) emitParty(result.left);
     emitParty(result.party);
-    void loadPartyAppearance(account()!.id, socket.data.accessToken);
+    void loadPartyAppearance(account()!, socket.data.accessToken);
     reply(cb, { ok: true });
   });
   socket.on("party-decline", (data: unknown, cb: unknown) => {
@@ -269,7 +269,7 @@ export function registerPartyHandlers(
     if (!result.ok) return fail(cb, result.error);
     emitParty(result.party);
     if (result.created)
-      void loadPartyAppearance(account()!.id, socket.data.accessToken);
+      void loadPartyAppearance(account()!, socket.data.accessToken);
     reply(cb, { ok: true });
   });
   socket.on("party-unlist", (_data: unknown, cb: unknown) => {
@@ -313,7 +313,7 @@ export function registerPartyHandlers(
     if (result.disbanded) emitParty(result.disbanded, true);
     else if (result.left) emitParty(result.left);
     emitParty(result.party);
-    void loadPartyAppearance(me, socket.data.accessToken);
+    void loadPartyAppearance(account()!, socket.data.accessToken);
     reply(cb, { ok: true });
   });
   // A ready check: the leader asks, each member answers Ready / Not ready.
@@ -383,7 +383,7 @@ export function registerPartyHandlers(
         if (joined.disbanded) emitParty(joined.disbanded, true);
         else if (joined.left) emitParty(joined.left);
         emitParty(joined.party);
-        void loadPartyAppearance(me.id, socket.data.accessToken);
+        void loadPartyAppearance(me, socket.data.accessToken);
         return reply(cb, { ok: true, joined: true });
       }
       const result = parties.ask(
@@ -445,9 +445,12 @@ export function registerPartyHandlers(
     else if (result.left) emitParty(result.left);
     emitParty(result.party);
     tell("party-ask-accepted", { playerId: me.id, name: me.displayName });
-    void loadPartyAppearance(fromId, asker[0].data.accessToken);
+    void loadPartyAppearance(
+      asker[0].data.account as Account,
+      asker[0].data.accessToken,
+    );
     if (!parties.appearanceOf(me.id))
-      void loadPartyAppearance(me.id, socket.data.accessToken);
+      void loadPartyAppearance(me, socket.data.accessToken);
     reply(cb, { ok: true });
   });
   socket.on("party-character", (data: unknown) => {
@@ -461,7 +464,7 @@ export function registerPartyHandlers(
   // account, so the others see it. The message carries nothing to trust.
   socket.on("party-look", () => {
     if (!account() || !allowed(20) || !parties.of(account()!.id)) return;
-    void loadPartyAppearance(account()!.id, socket.data.accessToken);
+    void loadPartyAppearance(account()!, socket.data.accessToken);
   });
   // The leader opened a room: the others follow it in with an ordinary join.
   socket.on("party-room", (_data: unknown, cb: unknown) => {

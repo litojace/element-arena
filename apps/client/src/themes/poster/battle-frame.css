@@ -39,12 +39,9 @@
 }
 
 /* A fighter's title over their name (player-nameplate.ts): every title's
-   look (title-tag.ts, plaza.css), outlined for the court, at the plate's
-   size. */
+   look (title-tag.ts, titles.css), at the plate's size. */
 :root[data-ui="poster"] .battle-nameplate .player-title .title-tag {
-  min-height: 0;
   font-size: calc(11px * var(--text-scale, 1));
-  line-height: 1.5;
 }
 
 /* A court on a computer fills the window (owner, 5 Dec): the court from the

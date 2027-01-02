@@ -72,8 +72,10 @@ export interface PageTitle {
   worn: boolean;
   /** New since the page was last open: it leads its tier. */
   fresh: boolean;
-  /** Can't be won any more. */
+  /** Given for a time only, or never again. */
   limited: boolean;
+  /** Can't be won any more. */
+  ended: boolean;
   /** Won and waiting to be claimed: what the claim is made under. */
   claim?: string;
   /** Where to go for it, when one screen is that place, and its boss. */
@@ -154,6 +156,7 @@ export function pageTitles(d: TitlesSource): PageTitle[] {
   const known = TITLE_TIER_ROWS.map((r): PageTitle => {
     const x = mine.get(r.name);
     const { text, have, need } = titleGoal(r, d, !!x);
+    const ended = r.source === "legacy";
     return {
       ...yours(r.name, x),
       tier: r.tier,
@@ -161,7 +164,8 @@ export function pageTitles(d: TitlesSource): PageTitle[] {
       goal: text,
       have: x ? need : Math.min(have, need),
       need,
-      limited: r.source === "legacy",
+      limited: !!r.limited || ended,
+      ended,
       claim: x ? undefined : waiting(claimRef(r.name)),
       way: WAY[r.source],
       boss: titleBoss(r.name),
@@ -177,6 +181,7 @@ export function pageTitles(d: TitlesSource): PageTitle[] {
       have: 1,
       need: 1,
       limited: false,
+      ended: false,
     }));
   // A secret found and not claimed yet: its title is known from then on.
   const found = secrets.flatMap((s) =>
@@ -190,6 +195,7 @@ export function pageTitles(d: TitlesSource): PageTitle[] {
         have: 1,
         need: 1,
         limited: false,
+        ended: false,
         claim: s.ref,
       })),
   );
@@ -202,7 +208,7 @@ const inKind = (x: PageTitle, kind: TitleKind) =>
 /** Owned and total of a kind. A Limited title counts only for who has it, so
  *  a kind can always be finished. */
 export function tally(all: readonly PageTitle[], kind: TitleKind) {
-  const here = all.filter((x) => (!x.limited || x.owned) && inKind(x, kind));
+  const here = all.filter((x) => (!x.ended || x.owned) && inKind(x, kind));
   return { owned: here.filter((x) => x.owned).length, total: here.length };
 }
 
@@ -228,9 +234,7 @@ export const toClaim = (all: readonly PageTitle[]) =>
     .sort((a, b) => tierRank(b.tier) - tierRank(a.tier));
 const nearest = (all: readonly PageTitle[]) =>
   all
-    .filter(
-      (x) => !x.owned && !x.claim && !x.limited && x.need > 1 && x.have > 0,
-    )
+    .filter((x) => !x.owned && !x.claim && !x.ended && x.need > 1 && x.have > 0)
     .sort((a, b) => nearness(b) - nearness(a) || a.need - b.need)
     .slice(0, NEAR_MOST);
 /** Nothing of yours to list yet: nobody's list is empty, so these two kinds
@@ -266,8 +270,8 @@ export function groupsOf(
     ].filter((g) => g.titles.length);
   }
   const here = all.filter((x) => inKind(x, kind));
-  const ended = here.filter((x) => x.limited && !x.owned);
-  const open = here.filter((x) => !x.limited || x.owned);
+  const ended = here.filter((x) => x.ended && !x.owned);
+  const open = here.filter((x) => !x.ended || x.owned);
   const tiers = [...new Set(open.map((x) => x.tier))].sort(
     (a, b) => tierRank(b) - tierRank(a),
   );

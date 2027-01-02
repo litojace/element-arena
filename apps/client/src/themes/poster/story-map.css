@@ -1020,18 +1020,11 @@
     margin-top: 3px;
   }
 }
-/* Its words, or its first star, start where the label over them does, on
-   two lines too. */
+/* Its first icon starts where the label over it does. */
 :root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-title .title-tag {
+  /* (Smaller icons: the last prize keeps clear of the card's edge.) */
+  --badge: 1.45em;
   justify-self: start;
-  text-align: left;
-}
-:root[data-ui="poster"]
-  .wm-card.is-stop
-  .wm-prize.is-title
-  .title-tag
-  > i:first-child {
-  margin-left: 0;
 }
 :root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-item {
   flex: none;

@@ -10,7 +10,10 @@ import {
 } from "../story/friends-met";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
 import type { AccountPurchases } from "../../../../packages/shared/src/account-purchases";
-import type { PartyState } from "../../../../packages/shared/src/accounts";
+import {
+  shownRank,
+  type PartyState,
+} from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
 import { stickersAtHand } from "../app/chat-wiring";
 import {
@@ -134,7 +137,7 @@ import { loadPhaser, phaser } from "../phaser-runtime";
 import { plazaOutfitKey } from "../plaza/plaza-outfit";
 import type { PlazaScreen } from "../plaza/plaza-screen";
 import { PROFILE_COPY_KEY } from "../profile-copy";
-import { rankChip } from "../rank-chip";
+import { showCardRank } from "./card-rank";
 import { matchRecord, myRating } from "../results/match-results";
 import { showRewardReveal } from "../reward-reveal";
 import { watchSceneSwitch } from "../scene-switch-place";
@@ -959,6 +962,9 @@ function lobbyView() {
     ...(party?.check ? { ready: readyOf(party, m.id) } : {}),
     // The pet they take along stands beside them (lobby-pet.ts).
     pet: m.pet ?? null,
+    rank: m.rank,
+    title: m.title,
+    titleColor: m.titleColor,
   });
   // In someone else's party the leader stands in the middle, as on every
   // member's screen, and you stand beside them (your seat first).
@@ -969,7 +975,13 @@ function lobbyView() {
   const others = (party?.members ?? []).filter(
     (m) => m.id !== me && m.id !== lead?.id,
   );
+  const worn = {
+    rank: shownRank(myRating),
+    title: accountsUI().account?.title,
+    titleColor: accountsUI().account?.titleColor,
+  };
   const mine = {
+    ...worn,
     name: accountsUI().account?.displayName ?? t("hub.seat.you"),
     character: selected,
     leader: false,
@@ -980,6 +992,7 @@ function lobbyView() {
     ...(party?.check && me ? { ready: readyOf(party, me) } : {}),
   };
   return {
+    worn,
     character: selected,
     oneFighter: fighterLater(),
     host: lead ? seat(lead) : undefined,
@@ -1003,7 +1016,6 @@ function lobbyView() {
     story: myStoryNow(),
     level: levelNow(),
     introRounds: introRounds(matchRecord && introWins(matchRecord)),
-    rank: rankChip(myRating, featureLocked("ranks", levelNow())),
     spireFloor: accountsUI().spire?.highestFloor ?? 0,
     // The den behind the party (lobby-dens.ts): the leader's when you're
     // in someone else's party, else yours.
@@ -1286,6 +1298,7 @@ export function lobbySpire() {
 export const askTraining = () =>
   learnTrainingDue((levelNow() ?? Infinity) <= GUIDE_NEW_LEVEL);
 export function syncLobby(want: boolean, park = false) {
+  showCardRank(shownRank(myRating));
   if (!want) {
     trainingMayBeOver();
     // The tour points at the Lobby: it goes with it (shown again next time).

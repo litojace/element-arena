@@ -116,6 +116,8 @@ import { myStoryNow } from "../story/intro/my-moment";
 import { storyUntold } from "../story/intro/story-now";
 import type { AccountUI } from "../accounts";
 import type { MenuDeps as Deps } from "../main";
+import { rankChip } from "../rank-chip";
+import { myRating } from "../results/match-results";
 
 /*
  * The menu (docs/code-health-plan.md, step C8): what the Lobby's buttons
@@ -415,6 +417,8 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
     partySize: size,
     tab,
     last: chosenLobbyMode() ?? undefined,
+    rank: rankChip(myRating, featureLocked("ranks", level)),
+    streak: accountsUI().economy?.pvpStreak?.now,
     spireNew: !featureLocked("spire", level) && !!lobbySpire()?.fresh,
     story: storyShown() ? (myStoryNow() ?? storyUntold()) : undefined,
     blocked: (choice, tab) => {

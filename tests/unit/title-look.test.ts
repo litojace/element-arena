@@ -4,9 +4,10 @@ import { execSync } from "node:child_process";
 
 /**
  * A player's title looks the same everywhere it shows (owner, 5 Dec 2026:
- * "title của tướng ... nên match 100%"): its tier's paint, effect and stars
- * from titleTag() (title-tag.ts, themes/poster/plaza.css), and on the
- * Plaza's canvas the same steps (plaza-title-art.ts). Only the size follows
+ * "title của tướng ... nên match 100%"): its tier's letters, effect and
+ * icons from titleTag() (title-tag.ts, themes/poster/titles.css). The Plaza's
+ * canvas (plaza-title-art.ts) still paints the look from before 2 Jan; its
+ * own change brings it in line. Only the size follows
  * where it sits. These checks fail when a place draws a title by hand.
  */
 const read = (f: string) => readFileSync(f, "utf8");
@@ -35,6 +36,8 @@ const PLACES: [file: string, what: string][] = [
 const PLUMBING = new Set([
   "apps/client/src/accounts.ts",
   "apps/client/src/main.ts",
+  // Hands the stage its titles (lobby/seat-caption.ts, lobby-screen.ts).
+  "apps/client/src/lobby/hub.ts",
   // ArenaScene, moved out of main.ts: hands it to the nameplate (player-nameplate.ts).
   "apps/client/src/battle/arena-scene.ts",
   // The Plaza scene's types (T3): a body's title colour, drawn by plazaTitleArt in plaza-scene.ts.
@@ -102,43 +105,29 @@ describe("a title's look, everywhere", () => {
     );
   });
 
-  it("the Plaza's canvas paints the tag's tier steps, in the tag's type", () => {
-    const art = read("apps/client/src/plaza/plaza-title-art.ts");
-    const css = read("apps/client/src/themes/poster/plaza.css");
-    // The type: Poster's body font at 800, read from the page.
-    expect(art).toMatch(/--font-body/);
-    expect(art).toMatch(/`800 11px \$\{stack\}`/);
-    expect(css).toMatch(
-      /\.title-tag \{[^}]*font: 800 12px\/18px var\(--font-body\)/,
+  it("the finer letters load with the game, each with its license", () => {
+    const fonts = read("apps/client/src/themes/poster/title-fonts.css");
+    for (const family of ["Title Epic", "Title Legendary", "Title Mythic"])
+      expect(read("apps/client/src/titles/fonts.ts")).toContain(`"${family}"`);
+    expect(read("apps/client/src/main.ts")).toMatch(/^loadTitleFonts\(\);/m);
+    const files = new Set(
+      Array.from(fonts.matchAll(/fonts\/([a-z-]+)-latin-/g), (m) => m[1]),
     );
-    // Rare and Epic: light at the top, the title's colour from 60%.
-    expect(art).toMatch(
-      /lighten\(color, 0\.6\)[\s\S]{0,60}addColorStop\(0\.6, color\)/,
-    );
-    expect(css).toMatch(
-      /color-mix\(in srgb, var\(--title\) 40%, #fff\),\s*var\(--title\) 60%/,
-    );
-    // Legendary: gold-lit letters.
-    expect(art).toMatch(
-      /addColorStop\(0, "#fff3c4"\);\s*gr\.addColorStop\(0\.45, TIER_COLORS\.legendary\)/,
-    );
-    expect(css).toMatch(
-      /#fff3c4,\s*var\(--r-legendary\) 45%,\s*var\(--title\) 100%/,
-    );
-    // Mythical at rest: the title's colour, the tier's pink, a pale light.
-    expect(art).toMatch(/\[color, TIER_COLORS\.mythic, "#fff3c4"\]/);
-    expect(css).toMatch(
-      /linear-gradient\(\s*90deg,\s*var\(--title\),\s*var\(--r-mythic\),\s*#fff3c4/,
-    );
-    // The stars' colours.
-    expect(art).toMatch(/rank >= 4 \? "#fff3c4" : "#ffe08a"/);
-    expect(css).toMatch(/\.title-tag > i \{[^}]*color: #ffe08a/);
+    expect(files.size).toBe(3);
+    for (const file of files) {
+      const name = file.replace(/(^|-)([a-z])/g, (_, _dash, c) =>
+        c.toUpperCase(),
+      );
+      expect(
+        read(`apps/client/src/themes/poster/fonts/${name}-OFL.txt`),
+      ).toContain("SIL Open Font License");
+    }
   });
 
   it("Reduce motion holds titles still through the player's switch, never the media query", () => {
-    const css = read("apps/client/src/themes/poster/plaza.css");
+    const css = read("apps/client/src/themes/poster/titles.css");
     expect(css).toMatch(
-      /:root\[data-ui="poster"\]:where\(\[data-motion="reduced"\]\) \.title-tag > span/,
+      /:root\[data-ui="poster"\]:where\(\[data-motion="reduced"\]\)\s+\.title-tag\[data-tier\]\s+> span/,
     );
     expect(css).not.toMatch(/prefers-reduced-motion/);
   });

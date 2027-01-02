@@ -259,27 +259,32 @@ for (const size of SIZES)
       });
       const row = await page.locator(".wm-card .wm-prizes").evaluate((row) => {
         const prizes = [...row.children].map((e) => e.getBoundingClientRect());
-        const start = (e: Element) => {
-          const words = document.createRange();
-          words.selectNodeContents(e);
-          return [...words.getClientRects()].map((r) => Math.round(r.left));
-        };
-        const label = row.parentElement!.firstElementChild!;
+        const words = document.createRange();
+        words.selectNodeContents(row.parentElement!.firstElementChild!);
+        const label = words.getBoundingClientRect().left,
+          icon = row
+            .querySelector(".title-tag > .title-badge")!
+            .getBoundingClientRect().left;
         return {
-          // Each line of the title starts under its label.
-          starts: [
-            ...new Set([
-              ...start(label),
-              ...start(row.querySelector(".title-tag > span")!),
-            ]),
-          ].length,
+          // The title's first icon starts under its label.
+          off: Math.round(Math.abs(icon - label)),
+          // The last picture (a frame's ring reaches past it) stays whole.
+          room:
+            row.closest(".wm-card")!.getBoundingClientRect().right -
+            Math.max(
+              ...[...row.querySelectorAll(".raid-cosmetic-preview")].map(
+                (e) => e.getBoundingClientRect().right,
+              ),
+            ),
           prizes: prizes.length,
           rows: new Set(prizes.map((p) => Math.round(p.top + p.height / 2)))
             .size,
           tap: Math.min(...prizes.flatMap((p) => [p.width, p.height])),
         };
       });
-      expect(row).toMatchObject({ prizes: 4, rows: 1, starts: 1 });
+      expect(row).toMatchObject({ prizes: 4, rows: 1 });
+      expect(row.off).toBeLessThanOrEqual(3);
+      expect(row.room).toBeGreaterThanOrEqual(8);
       expect(row.tap).toBeGreaterThanOrEqual(44);
       expect(
         await layoutProblems(page, {

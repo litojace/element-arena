@@ -184,6 +184,7 @@ import {
 import { askApi, type AskOptions } from "./net/api-request";
 import type { NewItems } from "./new-marks/new-items";
 import { denItem, itemPlace, titleItem } from "./new-marks/item-place";
+import { cardRankMarkup } from "./lobby/card-rank";
 import { hasWayMark, showWayMark } from "./new-marks/live-marks";
 import { ServerCopies } from "./server-copies";
 import { curtainWaitsFor } from "./startup-curtain";
@@ -1390,13 +1391,13 @@ export class AccountUI {
   renderNav() {
     const root = element("account-nav");
     if (!root) return;
-    // The player card: picture, name, level and the bar to the next one. No
-    // title (owner, 4 Dec): the Profile and the Plaza show it, and the name
+    // The player card: picture, rank, name, level and the bar to the next
+    // one. No title (owner, 4 Dec): the Profile and the Plaza show it, and the name
     // has the room.
     const marked = hasWayMark(document.getElementById("account-profile")),
       worn = root.querySelector<HTMLElement>(".account-avatar");
     root.innerHTML = this.account
-      ? `${balanceButtons(this.economy)}<button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
+      ? `${balanceButtons(this.economy)}<button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span>${cardRankMarkup()}<span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
       : `<button class="quiet" id="account-login">${iconLabel("enter", t("welcome.auth.login"))}</button><button class="secondary" id="account-signup">${iconLabel("add-friend", t("welcome.nav.signup"))}</button>`;
     keepAvatar(root, worn);
     this.syncAvatar();

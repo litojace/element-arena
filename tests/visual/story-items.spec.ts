@@ -343,7 +343,7 @@ for (const lang of ["vi", "es"] as Locale[])
       await settle(page);
       // Whole: no word runs past its box, and the button sits in the card.
       const fit = await prize.evaluate((b) => {
-        const words = b.querySelector(".title-tag > span:not(.title-edge)")!;
+        const words = b.querySelector(".title-tag > span")!;
         const card = b.closest(".wm-card")!.getBoundingClientRect();
         const r = b.getBoundingClientRect();
         return {

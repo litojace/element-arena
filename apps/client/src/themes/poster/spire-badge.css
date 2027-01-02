@@ -35,24 +35,3 @@
     font-size: calc(11px * var(--text-scale, 1));
   }
 }
-/* Element, rank, Spire and a win streak don't fit between the menu and PLAY
-   on a small phone: the element keeps its icon, and its word stays for
-   screen readers (the name above is in the element's color too). */
-@media (max-height: 500px) and (max-width: 760px) {
-  :root[data-ui="poster"]
-    .lobby-layer
-    .lobby-name-tags.is-full
-    > .element-pill[style*="--el"] {
-    gap: 0;
-    padding: 0 3px;
-    font-size: 0;
-    letter-spacing: 0;
-  }
-  :root[data-ui="poster"]
-    .lobby-layer
-    .lobby-name-tags.is-full
-    > .element-pill[style*="--el"]
-    svg {
-    margin-right: 0;
-  }
-}

@@ -1,6 +1,7 @@
-import { rankChipKey, rankChipMarkup, type RankChip } from "./rank-chip";
+import { seatCaption } from "./lobby/seat-caption";
+import { fitRowTitles, fitWornTitle } from "./lobby/title-fit";
+import { titleTag } from "./title-tag";
 import { setSpireBadge } from "./spire/badge";
-import { hostCrown } from "./host-crown";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   seasonRules,
@@ -350,8 +351,15 @@ export interface LobbyPartyMember {
   ready?: boolean | null;
   /** The pet they take along: it stands beside them (lobby-pet.ts). */
   pet?: LobbyPetLook | null;
+  /** Their PvP rank ("Flare III"); none while they are placing. */
+  rank?: string;
+  /** The title they wear, and its color. */
+  title?: string | null;
+  titleColor?: string | null;
 }
 export interface LobbyView {
+  /** Your own rank and title, where you stand in the middle. */
+  worn?: Pick<LobbyPartyMember, "rank" | "title" | "titleColor">;
   character: CharacterId;
   /** No stepping through the roster yet (the training match is due). */
   oneFighter?: boolean;
@@ -393,8 +401,6 @@ export interface LobbyView {
   level?: number;
   /** A new player's next bot match is this short (INTRO_ROUNDS), if it is. */
   introRounds?: number;
-  /** Your rank, beside the element pill (rank-chip.ts); null: none yet. */
-  rank?: RankChip | null;
   /** Your highest Spire floor, beside the rank (spire/badge.ts); 0: none. */
   spireFloor?: number;
   /** The den behind the party (lobby-dens.ts): the leader's in their party. */
@@ -554,18 +560,7 @@ export function slotMarkup(member: LobbyPartyMember | undefined, seat = 0) {
     : member.kickable && member.id
       ? `<button type="button" class="lobby-member-tap" data-lobby-member="${escape(member.id)}" aria-expanded="false" aria-label="${t("hub.seat.options", { name: escape(member.name) })}"></button><span class="lobby-seat-acts">${member.away ? "" : `<button type="button" class="lobby-promote" data-lobby-promote="${escape(member.id)}" aria-label="${t("hub.seat.promote.aria", { name: escape(member.name) })}"><b aria-hidden="true">♛</b>${t("hub.seat.promote")}</button>`}<button type="button" class="lobby-kick" data-lobby-kick="${escape(member.id)}" aria-label="${t("hub.seat.kick.aria", { name: escape(member.name) })}">${t("hub.seat.kick")}</button></span>`
       : "";
-  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle"><span class="lobby-seat-pet" aria-hidden="true"></span>${seatArt(member, seat)}</div><span class="lobby-podium" style="${stillShadeStyle("lobby", member.character, skin)}" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? hostCrown({ cls: "lobby-crown" }) : ""}${member.you ? t("hub.seat.you") : escape(member.name)}${member.away ? `<small class="lobby-away">· ${t("hub.seat.reconnecting")}</small>` : ""}${readyMark(member.ready)}</figcaption></figure>`;
-}
-/** A ready check's answer beside a seat's name: ✓, ✗ or … (waiting). */
-function readyMark(ready: boolean | null | undefined) {
-  if (ready === undefined) return "";
-  const [mark, word, cls] =
-    ready === true
-      ? ["✓", t("hub.ready.yes"), "is-ready"]
-      : ready === false
-        ? ["✗", t("hub.ready.no"), "is-not-ready"]
-        : ["…", t("hub.ready.waiting"), "is-waiting"];
-  return `<b class="lobby-ready ${cls}" role="img" aria-label="${word}">${mark}</b>`;
+  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle"><span class="lobby-seat-pet" aria-hidden="true"></span>${seatArt(member, seat)}</div><span class="lobby-podium" style="${stillShadeStyle("lobby", member.character, skin)}" aria-hidden="true"></span>${tap}<figcaption>${seatCaption({ ...member, name: member.you ? t("hub.seat.you") : member.name })}</figcaption></figure>`;
 }
 /**
  * The Journey's star in the top-right corner (owner, 9 Dec: the Journey
@@ -619,8 +614,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   let artKey: string | undefined;
   /** Draws the centre's still fighter, for the graphics level as it is. */
   let drawStill: (() => void) | undefined;
-  /** The rank chip as drawn (rankChipKey). */
-  let rankKey = "";
   // The selected fighter moves with the same live rig as the Fighters roster
   // (shop-preview.ts, "selection" framing) over its still artwork. Low
   // graphics keeps the still artwork, as in the Plaza.
@@ -655,7 +648,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   </div>
   <div class="lobby-nameplate">
     <button type="button" class="lobby-step" data-lobby-step="-1" aria-label="${t("hub.stage.previous")}">‹</button>
-    <div class="lobby-name"><h2 id="lobby-fighter-name"></h2><span class="lobby-name-tags"><span class="element-pill" id="lobby-fighter-element"></span><small class="lobby-host-name" id="lobby-host-name"></small><span class="lobby-rank-chip" id="lobby-rank-chip" role="img" hidden></span><span class="spire-badge" id="lobby-spire-badge" role="img" hidden></span><span class="lobby-streak-chip" id="lobby-streak-chip" hidden></span></span></div>
+    <div class="lobby-name"><h2><span class="lobby-element" id="lobby-fighter-element" role="img"></span><span id="lobby-fighter-name"></span></h2><span class="lobby-name-tags" id="lobby-name-tags"><span class="lobby-worn-title" id="lobby-worn-title"></span><span class="spire-badge" id="lobby-spire-badge" role="img" hidden></span><span class="lobby-streak-chip" id="lobby-streak-chip" hidden></span></span></div>
     <button type="button" class="lobby-step" data-lobby-step="1" aria-label="${t("hub.stage.next")}">›</button>
   </div>
 </section>
@@ -1413,7 +1406,10 @@ ${goldenTagMarkup()}
     typeof ResizeObserver === "function"
       ? new ResizeObserver(() => {
           // (Before the first update nobody stands there yet.)
-          if (stageCount) aimCamera();
+          if (!stageCount) return;
+          aimCamera();
+          fitRowTitles(layer);
+          fitWornTitle(layer);
         })
       : undefined;
   watchStage?.observe($("lobby-fighter"));
@@ -1539,39 +1535,26 @@ ${goldenTagMarkup()}
         if (still) step.setAttribute("aria-hidden", "true");
         else step.removeAttribute("aria-hidden");
       }
-      // The leader's name takes the element pill's place (same height, so
-      // the stage doesn't move on a short phone).
-      // You lead: the same crown under your own fighter, "♛ You".
-      const crown = host ? host.name : view.leading ? t("hub.seat.you") : "";
-      const hostName = crown
-        ? `${hostCrown({ cls: "lobby-crown" })}${escape(crown)}`
-        : "";
-      const hostEl = $("lobby-host-name");
-      if (hostEl.innerHTML !== hostName) hostEl.innerHTML = hostName;
-      // Your rank: not under a leader's fighter, where it would read as theirs.
-      const rank = host ? null : (view.rank ?? null);
-      const chipKey = rankChipKey(rank);
-      if (chipKey !== rankKey) {
-        rankKey = chipKey;
-        const chip = $("lobby-rank-chip");
-        chip.hidden = !rank;
-        chip.innerHTML = rank ? rankChipMarkup(rank) : "";
-        chip.style.setProperty("--rank", rank?.color ?? "");
-        if (rank) chip.setAttribute("aria-label", rank.label);
-        else chip.removeAttribute("aria-label");
-      }
-      // Your highest Spire floor, as the rank: yours, never the leader's.
-      setSpireBadge($("lobby-spire-badge"), host ? 0 : (view.spireFloor ?? 0));
+      // Alone, the title you wear stands under the fighter's name; the row
+      // is its own (owner, 2 Jan 2027). Without one, the row has your Spire
+      // floor and your win streak. Your rank is on your player card
+      // (card-rank.ts) and on PLAY's Quick Match (play-modes.ts).
+      const worn = host ? undefined : view.worn,
+        wornEl = $("lobby-worn-title");
+      if (
+        setInner(
+          wornEl,
+          worn?.title ? titleTag(worn.title, worn.titleColor) : "",
+        )
+      )
+        fitWornTitle(layer);
+      $("lobby-name-tags").classList.toggle("has-title", !!worn?.title);
+      setSpireBadge($("lobby-spire-badge"), view.spireFloor ?? 0);
       // Your win streak against people (BOUNTY): from 2 in a row, and the
       // bounty on you from 3. Not under a leader's fighter.
       const streak = host ? 0 : (view.economy?.pvpStreak?.now ?? 0);
       const streakChip = $("lobby-streak-chip");
       setHudHidden(streakChip, streak < 2);
-      // Four marks in a row: a small phone keeps the element's icon alone.
-      streakChip.parentElement!.classList.toggle(
-        "is-full",
-        streak >= 2 && !!view.spireFloor,
-      );
       if (streak >= 2) {
         setHudText(streakChip, t("hub.streak", { n: streak }));
         const b = bountyFor(streak);
@@ -1584,7 +1567,6 @@ ${goldenTagMarkup()}
             })
           : t("hub.streak.soon", { n: streak });
       }
-      layer.querySelector(".lobby-name")!.classList.toggle("is-host", !!crown);
       $("lobby-fighter").classList.toggle("is-host", !!host);
       $("lobby-fighter").classList.toggle("is-away", !!host?.away);
       $("lobby-fighter-tap").setAttribute(
@@ -1633,14 +1615,10 @@ ${goldenTagMarkup()}
         art.dataset.previewStage = String(skin?.stage ?? 1);
         art.dataset.previewLook = look;
         $("lobby-fighter-name").textContent = fighter.name;
-        $("lobby-fighter-element").innerHTML =
-          `${elementIcon(fighter.element)}${elementName(fighter.element)}`;
-        // Its element's own colour (ui/tokens.css --el-*), for the look
-        // that marks the element (Poster: an element square for the icon).
-        $("lobby-fighter-element").style.setProperty(
-          "--el",
-          `var(--el-${fighter.element.toLowerCase()})`,
-        );
+        // Its element's sign stands on the plate, before the name.
+        const element = $("lobby-fighter-element");
+        element.innerHTML = elementIcon(fighter.element);
+        element.setAttribute("aria-label", elementName(fighter.element));
         art.classList.toggle("is-still", options.reduced);
         // The arrows' next steps, made ahead so a switch only shows them.
         neighbours = host
@@ -1662,18 +1640,31 @@ ${goldenTagMarkup()}
       const resized = count !== stageCount;
       const row = layer.querySelector<HTMLElement>(".lobby-party")!;
       const aura = !!centreLook?.aura;
-      const lifts = aura !== row.classList.contains("has-aura");
+      // Who stands in the middle, as a seat says it: the leader, or you.
+      const middle = host ?? {
+        name: t("hub.seat.you"),
+        leader: true,
+        ...view.worn,
+      };
+      const titles =
+        count > 1 && [middle, ...view.party.slice(0, 3)].some((m) => m.title);
+      const lifts =
+        aura !== row.classList.contains("has-aura") ||
+        titles !== row.classList.contains("has-titles");
       const before =
         stageCount && (resized || lifts) && uiMotion() && !options.reduced
           ? standing(!resized)
           : undefined;
       row.classList.toggle("has-aura", aura);
+      row.classList.toggle("has-titles", titles);
+      let renamed = false;
       // Only a seat whose friend (or look) changed is drawn again.
       for (let i = 0; i < 3; i++) {
         const member = view.party[i];
         const seatKey = JSON.stringify(member ?? null);
         if (seatKey === seatKeys[i]) continue;
         seatKeys[i] = seatKey;
+        renamed = true;
         seatRigs[i]?.();
         seatRigs[i] = undefined;
         seatPets[i]?.destroy();
@@ -1726,14 +1717,16 @@ ${goldenTagMarkup()}
       // the leader in the middle when you join their party.
       for (const m of arrivals([host, ...view.party.slice(0, 3)]))
         greetArrival(m, view.party.indexOf(m), m === host);
-      // In a party the nameplate folds away: the crown and name stand under
-      // the middle fighter, as each friend's name stands under theirs.
-      setInner(
-        $("lobby-fighter-tag"),
-        count > 1 && crown
-          ? `${hostCrown({ cls: "lobby-crown" })}${escape(crown)}`
-          : "",
-      );
+      // In a party the nameplate folds away: who stands in the middle has
+      // their name and title under them, as every friend has.
+      if (
+        setInner(
+          $("lobby-fighter-tag"),
+          count > 1 ? seatCaption(middle) : "",
+        ) ||
+        renamed
+      )
+        fitRowTitles(row);
       // Low graphics: PLAY keeps its glow but stops its light sweep.
       layer.dataset.graphics = lowGraphics() ? "low" : "auto";
       // The den behind the party: its drawing loads the first time it shows

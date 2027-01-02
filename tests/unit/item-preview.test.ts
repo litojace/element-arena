@@ -220,7 +220,7 @@ describe("Spire floors", () => {
     // The reward as you get it: the coins and the title as worn.
     const reward = p.facts.find((f) => f.label.startsWith("First-clear"))!;
     expect(reward.html).toContain('class="title-tag');
-    expect(reward.html).toContain("Earthshaker of the Spire");
+    expect(reward.html).toMatch(/Earthshaker\s+of the Spire/);
     expect(reward.html).toContain("ui-price");
     expect(p.state).toEqual({ key: "locked", text: "Clear floor 9 first" });
     const next = spireFloorPreview(

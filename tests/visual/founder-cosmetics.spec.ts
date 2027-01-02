@@ -138,21 +138,21 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as Locale[])
       const card = await openCard(page);
       const tag = card.locator(".title-tag").first();
       await expect(tag).toHaveAttribute("data-look", "supporter");
-      // Its words whole, and a drawn heart either side.
+      // Its words whole, and its seal either side.
       const shape = await tag.evaluate((el) => {
         const words = el.querySelector(":scope > span") as HTMLElement;
-        const hearts = [...el.querySelectorAll(".title-heart")].map((h) => {
+        const seals = [...el.querySelectorAll(".title-badge")].map((h) => {
           const r = h.getBoundingClientRect();
           return r.width > 4 && r.height > 4;
         });
         return {
           whole: words.scrollWidth <= words.clientWidth + 1,
-          hearts,
+          seals,
           paint: getComputedStyle(words).backgroundImage,
         };
       });
       expect(shape.whole).toBe(true);
-      expect(shape.hearts).toEqual([true, true]);
+      expect(shape.seals).toEqual([true, true]);
       // The Founder colour lights the letters, never Legendary's gold.
       expect(shape.paint).not.toContain("255, 191, 60");
       await expectMarksWhole(page, `founder-title-${lang}`);

@@ -67,11 +67,14 @@ const num = (n: number) => n.toLocaleString("en-US");
 const tierVar = (x: PageTitle) => `--r:var(--r-${x.tier})`;
 
 /** A title exactly as it is worn; `--em` lets a long one fit its box. */
-const worn = (x: PageTitle, scene = false) =>
-  `<span class="tl-title" style="--em:${titleEms(x.name).toFixed(2)}">${titleTag(x.name, x.color, { fit: true, still: true, scene })}</span>`;
+function worn(x: PageTitle, scene = false) {
+  const tag = titleTag(x.name, x.color, { fit: true, still: true, scene }),
+    ems = titleEms(x.name, tag.includes('class="title-badge"'));
+  return `<span class="tl-title" style="--em:${ems.toFixed(2)}">${tag}</span>`;
+}
 
 const count = (x: PageTitle) =>
-  x.owned || x.claim || x.limited || x.need < 2
+  x.owned || x.claim || x.ended || x.need < 2
     ? ""
     : `<b class="ui-num">${num(x.have)}/${num(x.need)}</b>`;
 const filled = (x: PageTitle) => `${((100 * x.have) / x.need).toFixed(1)}%`;
@@ -190,7 +193,7 @@ function actions(x: PageTitle, view: TitlesView) {
       kind: "primary",
       attrs: { "data-profile-title": x.id },
     });
-  return x.way && !x.limited
+  return x.way && !x.ended
     ? button(GO[x.way](), {
         attrs: { "data-title-way": x.way, "data-title-boss": x.boss },
       })
@@ -201,7 +204,7 @@ const progress = (x: PageTitle) =>
     ? `<span class="tl-progress"><span class="tl-bar"><i style="width:${filled(x)}"></i></span>${count(x)}</span>`
     : "";
 function stage(x: PageTitle, d: TitlesData, view: TitlesView) {
-  const goal = x.limited && !x.owned ? t("titles.ended") : x.goal;
+  const goal = x.ended && !x.owned ? t("titles.ended") : x.goal;
   const { text, tone } = view.said;
   return `<aside class="tl-stage" data-title="${esc(x.name)}" data-owned="${x.owned}" style="${tierVar(x)}">${scenes(x, d, view)}<div class="tl-about"><span class="tl-big">${worn(x)}</span><span class="tl-tier"><b>${esc(rarityName(x.tier))}</b>${signs(x)}</span><p>${esc(goal)}</p>${progress(x)}</div><p class="${tone === "quiet" ? "sr-only" : `tl-said is-${tone}`}" role="status">${esc(text)}</p><div class="tl-acts">${actions(x, view)}</div></aside>`;
 }

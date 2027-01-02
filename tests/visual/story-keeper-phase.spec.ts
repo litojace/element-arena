@@ -553,7 +553,6 @@ for (const lang of ["es", "vi"] as const)
             ),
           )
             .filter((e) => !e.hidden)
-            // The words, not their outline's copy (title-tag.ts).
             .map(
               (e) =>
                 e.querySelector(".title-tag > span")?.textContent?.trim() ?? "",

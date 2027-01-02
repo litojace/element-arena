@@ -550,6 +550,26 @@
   background: var(--pm);
   color: var(--ink);
 }
+/* Your rank (rank-chip.ts) and your win streak, bare words like the tags:
+   the rank in its tier's color, the streak hot. */
+:root[data-ui="poster"] .pm-tags .pm-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--rank, var(--tx-time));
+}
+:root[data-ui="poster"] .pm-rank .rank-badge {
+  width: 16px;
+  height: 16px;
+}
+:root[data-ui="poster"] .pm-rank .rank-chip-shield {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+:root[data-ui="poster"] .pm-tags .pm-streak {
+  color: var(--tx-hot);
+}
 :root[data-ui="poster"] .pm-line {
   color: #c9c3b6;
   font: 400 calc(12px * var(--text-scale, 1)) / 1.3 var(--font-body);

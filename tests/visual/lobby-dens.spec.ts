@@ -550,7 +550,7 @@ test("in a friend's party you stand in the leader's den, and the den icon says s
       await expect.poll(() => shownDen(page)).toBe("beach");
       // Not yours to change: the icon stays (the tabs never move) and says
       // whose den it is; no picker opens.
-      await expect(page.locator("#lobby-host-name")).toContainText("Leader");
+      await expect(page.locator("#lobby-fighter-tag")).toContainText("Leader");
       await page.locator("#hub-den").click();
       await expect(page.locator("#toast")).toContainText("leader's den");
       await expect(page.locator("#den-picker")).toHaveCount(0);
