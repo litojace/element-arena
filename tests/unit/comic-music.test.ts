@@ -3,7 +3,7 @@
 // của truyện"; it replaced "no music in the story" of 31 Dec): one piece a
 // chapter, nothing else, and never in the way of a page's sounds.
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { COMICS, comicById } from "../../apps/client/src/story/comic/comics";
 import {
@@ -27,12 +27,22 @@ const STORY = join(__dirname, "../../apps/client/src/story");
 const panelOf = (comic: string, page: string) =>
   comicById(comic)!.pages.find((p) => p.id === page)!.panels[0];
 
+/** A comic's panels by their page's id, "-" for each without music. */
+function readTo(id: string) {
+  const comic = comicById(id)!;
+  const { under } = musicOf(comic) ?? {};
+  return comic.pages.flatMap((page) =>
+    page.panels.map((panel) => (under?.has(panel) ? page.id : "-")),
+  );
+}
+
 describe("the pieces", () => {
-  it("are one a chapter, and a chapter without one is silent", () => {
-    for (const comic of COMICS)
-      expect(musicOf(comic), comic.id).toBe(
-        READING_MUSIC[comic.id.split(".")[0]],
-      );
+  it("are one a chapter", () => {
+    for (const comic of COMICS) {
+      const piece = READING_MUSIC[comic.id.split(".")[0]];
+      expect(piece, comic.id).toBeDefined();
+      expect(musicOf(comic)?.track ?? piece, comic.id).toBe(piece);
+    }
     for (const chapter of Object.keys(READING_MUSIC))
       expect(
         COMICS.some((comic) => comic.id.startsWith(`${chapter}.`)),
@@ -43,8 +53,8 @@ describe("the pieces", () => {
   });
 
   it("hold the loop and what an AAC file needs round it", () => {
-    for (const [chapter, { loop }] of Object.entries(READING_MUSIC)) {
-      const file = join(STORY, `music/reading-${chapter}.m4a`);
+    for (const [chapter, { loop, url }] of Object.entries(READING_MUSIC)) {
+      const file = join(STORY, "music", basename(url));
       expect(loop.from, chapter).toBeGreaterThan(0.2);
       expect(fileSeconds(file) - loop.to, chapter).toBeGreaterThan(0.2);
     }
@@ -85,16 +95,46 @@ describe("a page without music", () => {
   });
 
   it("is chapter 1's wait at the well, until the chapter ends", () => {
-    for (const page of ["note-back", "down-the-well", "hummed-back", "next"])
-      expect(withoutMusic(panelOf("ch1.oneNight", page)), page).toBeTruthy();
-    expect(
-      withoutMusic(panelOf("ch1.oneNight", "follow-the-water")),
-    ).toBeUndefined();
+    expect(readTo("ch1.oneNight").slice(-5)).toEqual([
+      "follow-the-water",
+      "-",
+      "-",
+      "-",
+      "-",
+    ]);
+  });
+
+  it("is every one of the finale from its eighth note on", () => {
+    // The piece climbs the Keepers' seven notes and never plays the eighth.
+    expect(readTo("c8.shy")).toContain("had-it-too");
+    for (const comic of COMICS.filter(({ id }) => id.startsWith("c8."))) {
+      const heard = readTo(comic.id);
+      const note = comic.pages
+        .flatMap(({ panels }) => panels)
+        .findIndex((p) => p.cues?.some(({ cue }) => cue === "eighthNote"));
+      if (note >= 0)
+        expect(new Set(heard.slice(note)), comic.id).toEqual(new Set(["-"]));
+    }
+    for (const comic of ["c8.bump", "c8.evening"])
+      expect(musicOf(comicById(comic)!), comic).toBeUndefined();
+  });
+
+  it("is one alone among pages without: it would come only to go", () => {
+    for (const comic of COMICS) {
+      const heard = readTo(comic.id);
+      if (heard.length > 1)
+        heard.forEach((page, i) => {
+          if (page !== "-")
+            expect(
+              [heard[i - 1] ?? "-", heard[i + 1] ?? "-"],
+              `${comic.id} ${page}`,
+            ).not.toEqual(["-", "-"]);
+        });
+    }
   });
 });
 
 describe("under a page", () => {
-  const TRACK = READING_MUSIC.ch1;
   const reading = {
     play: vi.fn(async () => {}),
     level: vi.fn(),
@@ -109,7 +149,9 @@ describe("under a page", () => {
   const level = () => (reading.level.mock.lastCall?.[0] as number) ?? 1;
   const noisy = panelOf("ch1.planA", "feel-that");
   const night = panelOf("ch1.oneNight", "down-the-well");
-  const plain = (): ComicPanel => ({ ...noisy, cues: [], sound: {} });
+  const plain: ComicPanel = { ...noisy, cues: [], sound: {} };
+  const TRACK = READING_MUSIC.ch1;
+  const MUSIC = { track: TRACK, under: new Set([noisy, plain]) };
   beforeEach(() => {
     vi.useFakeTimers();
     vi.clearAllMocks();
@@ -117,7 +159,7 @@ describe("under a page", () => {
   afterEach(() => void vi.useRealTimers());
 
   it("comes only when it is told to, and leaves with the comic", () => {
-    const page = new ComicSoundscape(audio, TRACK);
+    const page = new ComicSoundscape(audio, MUSIC);
     page.play(noisy);
     expect(reading.play).not.toHaveBeenCalled();
     page.startMusic();
@@ -127,7 +169,7 @@ describe("under a page", () => {
   });
 
   it("goes down with the page's sounds, its notes and its silences", () => {
-    const page = new ComicSoundscape(audio, TRACK);
+    const page = new ComicSoundscape(audio, MUSIC);
     page.play(noisy);
     const stretches = quietStretches(noisy);
     const seen = new Set<number>();
@@ -141,13 +183,13 @@ describe("under a page", () => {
   });
 
   it("is gone on a page without music, and slowly back after it", () => {
-    const page = new ComicSoundscape(audio, TRACK);
-    page.play(plain());
+    const page = new ComicSoundscape(audio, MUSIC);
+    page.play(plain);
     page.play(night);
     expect(level()).toBe(0);
     vi.advanceTimersByTime(20_000);
     expect(level()).toBe(0);
-    page.play(plain());
+    page.play(plain);
     const [to, seconds] = reading.level.mock.lastCall!;
     expect(to).toBeGreaterThan(0);
     expect(seconds).toBeGreaterThan(2);

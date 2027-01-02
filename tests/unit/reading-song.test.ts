@@ -2,7 +2,7 @@
 // audio context: it keeps its place, follows the game onto a fresh context,
 // and leaves nothing behind.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { UNDER, dipAt } from "../../apps/client/src/music/give-way";
+import { heardAt } from "../../apps/client/src/music/give-way";
 import {
   ReadingSong,
   type ReadingTrack,
@@ -202,10 +202,10 @@ it("listens to the page's place from when it has one, and lets it go", async () 
   expect(place.links).toEqual([]);
 });
 
-it("is 6 dB down under a place that sounds, and not at all under one at rest", () => {
-  expect(dipAt(0)).toBe(0);
-  expect(dipAt(0.0015)).toBe(0);
-  expect(1 - dipAt(0.01)).toBe(UNDER);
+it("hears a place that sounds, and none at rest (measured: measure-reading)", () => {
+  expect(heardAt(0)).toBe(0);
+  expect(heardAt(0.0015)).toBe(0);
+  expect(heardAt(0.01)).toBe(1);
   for (let size = 0; size < 0.02; size += 0.0001)
-    expect(dipAt(size + 0.0001)).toBeGreaterThanOrEqual(dipAt(size));
+    expect(heardAt(size + 0.0001)).toBeGreaterThanOrEqual(heardAt(size));
 });

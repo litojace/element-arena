@@ -8,20 +8,28 @@
 /** The music's level under `other` at its full: 6 dB down. */
 export const UNDER = 0.5;
 /** `other`'s own level (its mean size): under the first it isn't heard, and
- *  from the second on the music is all the way down. */
-const HEARD = { from: 0.0016, full: 0.005 };
-/** How quickly the music follows (a time constant, s), twice over so that it
- *  neither starts nor ends with a jerk: a gust's swell, never its grain. */
-const FOLLOWS_S = 0.12;
+ *  from the second on it is heard whole. */
+const HEARD = { from: 0.0016, full: 0.004 };
+/** How its level is read (a time constant, s): a gust, never its grain. */
+const READ_S = 0.1;
+/** How long it counts as heard after it stops, so that the music doesn't
+ *  climb between two sounds close together, and how little of that counts. */
+const KEPT = { s: 1.2, of: 1 / 3 };
+/** How the music moves, twice over so that it neither starts nor ends with a
+ *  jerk. With the rest: about a second down, and two back. */
+const MOVES_S = 0.25;
 /** Points of a shaper's curve, an odd number: one of them is silence. */
 const POINTS = 2049;
 
-/** How far the level goes down for `other` at `size`, 0 to 1 - UNDER. */
-export function dipAt(size: number) {
-  const { from, full } = HEARD;
-  const x = Math.min(1, Math.max(0, (size - from) / (full - from)));
-  return (1 - UNDER) * x * x * (3 - 2 * x);
+/** From 0 to 1 with no corner at either end. */
+function eased(x: number) {
+  const in01 = Math.min(1, Math.max(0, x));
+  return in01 * in01 * (3 - 2 * in01);
 }
+
+/** How much `other` is heard at `size`, 0 to 1. */
+export const heardAt = (size: number) =>
+  eased((size - HEARD.from) / (HEARD.full - HEARD.from));
 
 /** A shaper that answers `of(input)`, for inputs from -1 to 1. */
 function shaper(ctx: BaseAudioContext, of: (x: number) => number) {
@@ -34,11 +42,11 @@ function shaper(ctx: BaseAudioContext, of: (x: number) => number) {
 }
 
 /**
- * A running mean. (Not a biquad lowpass: this far down Chromium's, in single
+ * A running mean over about `seconds`. (Not a biquad lowpass: this far down Chromium's, in single
  * precision, settles at up to three times what goes in.)
  */
-function smoothed(ctx: BaseAudioContext) {
-  const keeps = Math.exp(-1 / (FOLLOWS_S * ctx.sampleRate));
+function smoothed(ctx: BaseAudioContext, seconds: number) {
+  const keeps = Math.exp(-1 / (seconds * ctx.sampleRate));
   return ctx.createIIRFilter([1 - keeps], [1, -keeps]);
 }
 
@@ -53,17 +61,23 @@ export function giveWay(
   const near = ctx.createGain();
   near.gain.value = 1 / most;
   const size = shaper(ctx, Math.abs);
-  const dip = shaper(ctx, (x) => -dipAt(Math.abs(x) * most));
-  other
-    .connect(near)
-    .connect(size)
-    .connect(smoothed(ctx))
-    .connect(smoothed(ctx))
-    .connect(dip);
-  dip.connect(level);
+  const heard = shaper(ctx, (x) => heardAt(Math.abs(x) * most));
+  const dip = shaper(ctx, (x) => (UNDER - 1) * eased(x / KEPT.of));
+  const steps = [
+    near,
+    size,
+    smoothed(ctx, READ_S),
+    heard,
+    smoothed(ctx, KEPT.s),
+    dip,
+    smoothed(ctx, MOVES_S),
+    smoothed(ctx, MOVES_S),
+  ];
+  const last = steps.reduce((from, to) => from.connect(to), other);
+  last.connect(level);
   /** The music is over: `other` goes on without it. */
   return () => {
     other.disconnect(near);
-    dip.disconnect();
+    last.disconnect();
   };
 }

@@ -5,7 +5,8 @@
 //   the loop goes round (600 Hz to 6 kHz, mean dB), against every other
 //   moment within 8 s of it. A joint nobody hears is like the others.
 // - how far it goes down under a place that sounds now and then, the surf,
-//   and for how much of the time (give-way.ts).
+//   for how much of the time, and how long its shortest way down and back
+//   takes (give-way.ts).
 //
 // (Its level is cut.py's: scripts/music/story-reading/.)
 //
@@ -112,6 +113,21 @@ test("measure the reading music", async ({ page }) => {
       +[...values]
         .sort((a, b) => a - b)
         [Math.floor((values.length - 1) * share)].toFixed(1);
+    /** The shortest time (s) a dip takes between its top and its bottom. */
+    const ways = (dips: number[]) => {
+      const took = { down: Infinity, back: Infinity };
+      let last: { deep: boolean; i: number } | undefined;
+      dips.forEach((d, i) => {
+        if (d > 0.6 && d < 5.4) return;
+        const deep = d >= 5.4;
+        if (last && last.deep !== deep) {
+          const way = deep ? "down" : "back";
+          took[way] = Math.min(took[way], (i - last.i) / 20);
+        }
+        last = { deep, i };
+      });
+      return took;
+    };
     const BANDS = [600, 900, 1300, 1900, 2800, 4200, 6000];
     const out: Record<string, object> = {};
     const kept: Record<string, number[]> = {};
@@ -151,6 +167,7 @@ test("measure the reading music", async ({ page }) => {
           most: at(dips, 1),
           median: at(dips, 0.5),
           downFor: +(dips.filter((d) => d > 1).length / dips.length).toFixed(2),
+          ...ways(dips),
         },
       };
       kept[chapter] = Array.from(joint);

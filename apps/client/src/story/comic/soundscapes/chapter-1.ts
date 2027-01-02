@@ -99,7 +99,6 @@ export const CHAPTER_1_SHEETS = {
     },
     "hummed-back": {
       hush: [{ at: 0, until: 900, why: "Cragmuff hears it before we do." }],
-      noMusic: "Between two silent pages: it would come only to go again.",
     },
   },
 } as const satisfies Record<string, ComicSheet>;
