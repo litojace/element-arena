@@ -2,9 +2,11 @@
 Its measures are the picture's: paint/gardens-gate.ts GATE."""
 import trailkit  # noqa: F401
 import kit
-from gardens.masonry import ivy, stone, swept_roof, trim, wood
+from gardens import palette as P
+from gardens.masonry import stone, swept_roof, trim, wood
 from kinds import THING
 from kit import Shape, hue
+from nature import leafy, leaves
 
 from .court import AWAY, FOOT, UNIT
 from .outside import outside
@@ -37,6 +39,14 @@ def build(camera, look_only=False):
         paper(s, middle + side * (1 - 0.17) * (to(X1) - to(X0)) / 2, AWAY - 0.30, high - 0.10)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     return camera
+
+
+def ivy(s, x, y, z, wide, drop):
+    """Down a pier from (x, y, z): longest in its middle."""
+    leaf = leaves(P.HEDGE)
+    for _ in range(9):
+        u, v = s.rnd.uniform(-0.5, 0.5), s.rnd.random()
+        leafy(s, (x + u * wide, y - 0.02, z - drop * v * (1 - abs(u))), 0.055 * (1.2 - 0.6 * v), leaf, (1.1, 0.5, 1.0), 16, (0.026, 0.040))
 
 
 def pier(s, x, half, high):
