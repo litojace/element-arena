@@ -1,8 +1,17 @@
 import { INK, MATERIAL } from "../../art/rarity-materials";
 import { at, line, solid, type Pen } from "./badge-pen";
+import { raidMask } from "./badge-raid";
 
 /** The rankings that have a badge (a champion's is its own face). */
-export type BadgeKind = "pvp" | "spire" | "fishing" | "together" | "kindness";
+export type BadgeKind =
+  | "week"
+  | "pvp"
+  | "medals"
+  | "raids"
+  | "spire"
+  | "fishing"
+  | "together"
+  | "kindness";
 
 /** The sun's twelve rays, from the top clockwise. */
 const RAYS = Array.from({ length: 24 }, (_, i) => {
@@ -13,6 +22,30 @@ const RAYS = Array.from({ length: 24 }, (_, i) => {
 
 /** Each ranking's thing, standing on y = 70. */
 export const THING: Record<BadgeKind, (p: Pen) => string> = {
+  // A week's page off the wall calendar, its star stamped on.
+  week: ({ m, face }) =>
+    solid("M17 18h46v41l-9 10H17Z", "#f4ead5") +
+    at("M54 69V59h9Z", "#b9a987") +
+    at("M17 59h37v10H17Z", "#d9ccb0", 0.7) +
+    at("M17 18h46v13H17Z", face) +
+    at("M17 28h46v3H17Z", m.dark, 0.7) +
+    at("M17 18h46v3H17Z", m.hi, 0.55) +
+    line("M17 31h46", INK, 1.8) +
+    [27, 53]
+      .map(
+        (x) =>
+          `<rect x="${x - 3.5}" y="11" width="7" height="14" rx="3.500" fill="${INK}"/><rect x="${x - 1.7}" y="12.800" width="3.400" height="10.400" rx="1.700" fill="#dfe5ec"/><rect x="${x - 1.7}" y="12.800" width="1.400" height="10.400" rx=".7" fill="#fff"/>`,
+      )
+      .join("") +
+    solid(
+      "M40 34.500 44.300 43l9.400 1.300-6.800 6.600 1.600 9.300L40 55.800l-8.500 4.400 1.600-9.300-6.800-6.600 9.400-1.300Z",
+      face,
+      at(
+        "M40 34.500V55.800l-8.500 4.400 1.600-9.300-6.800-6.600 9.400-1.300Z",
+        m.hi,
+        0.4,
+      ),
+    ),
   // The tier's own shield, as the rank road has it, in metal.
   pvp: ({ m, face }) =>
     solid(
@@ -32,6 +65,29 @@ export const THING: Record<BadgeKind, (p: Pen) => string> = {
           `<g transform="translate(40 38) rotate(${r})"><path d="M-2.800 7V-15L0-19.500 2.800-15V7Z" fill="#eef3f8"/><path d="M0-19.500 2.800-15V7H0Z" fill="#9fb0c2" stroke="none"/><path d="M-7 7H7v3.400H-7Z" fill="${m.light}"/><path d="M-1.800 10.400h3.600V17h-3.600Z" fill="${m.deep}"/></g>`,
       )
       .join("")}</g>`,
+  // A two-handled cup.
+  medals: ({ m, face }) =>
+    line("M25 22H13c-1 13 5 20 15 21", INK, 9) +
+    line("M55 22h12c1 13-5 20-15 21", INK, 9) +
+    line("M25 22H13c-1 13 5 20 15 21", m.light, 4.2) +
+    line("M55 22h12c1 13-5 20-15 21", m.dark, 4.2) +
+    solid(
+      "M35 48h10v13l7 9H28l7-9Z",
+      m.mid,
+      at("M41 48h4v13l7 9H42Z", m.dark),
+    ) +
+    solid(
+      "M22 15h36c1 19-4 32-18 36C26 47 21 34 22 15Z",
+      face,
+      at("M49 15h9c1 19-4 32-18 36 7-7 9-19 9-36Z", m.dark, 0.6) +
+        at("M27 20c0 11 2 18 7 24-7-4-10-13-10-24Z", m.hi, 0.85),
+    ) +
+    solid("M19 10h42v7H19Z", m.light, at("M19 14h42v3H19Z", m.dark, 0.75)) +
+    at(
+      "M40 23l2.700 5.500 6 .9-4.400 4.200 1.100 6L40 36.800l-5.400 2.800 1.100-6-4.400-4.200 6-.9Z",
+      m.deep,
+    ),
+  raids: raidMask,
   // The Spire: three storeys, lit windows, a flag (the
   // summit's wears the crown there).
   spire: ({ m, face }) =>
