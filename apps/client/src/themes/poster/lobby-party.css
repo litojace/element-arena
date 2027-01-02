@@ -160,53 +160,6 @@
   width: calc(var(--member) * 0.76);
   height: calc(var(--member) * 0.152);
 }
-/* A name under every fighter, yours too (the nameplate folds away), all
-   on one line over the front of the podiums: 3% of the frame under the
-   shadow, which lies 6.93% above the frame's bottom. Bare, as the INVITE's
-   word and the gear are (owner, 5 Dec: "đổi sang kiểu không ô mực"): cream
-   with the balance's 2 px ink outline and the gear's drop, no ink pill, so
-   it reads on light wood and a dark deck alike; the crown in gold. */
-:root[data-ui="poster"] .lobby-layer .lobby-fighter-tag {
-  position: absolute;
-  left: 50%;
-  top: 96.07%;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  max-width: calc(var(--member, 120px) * 0.8 + 16px);
-  margin: 0;
-  padding: 2px 4px;
-  overflow: hidden;
-  background: none;
-  color: var(--paper);
-  font: 800 clamp(11px, calc(var(--member, 120px) * 0.085), 15px) / 1.3
-    var(--font-body);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
-  .lobby-member
-  figcaption {
-  top: calc(100% - var(--tag-room) - var(--member) * 0.0393);
-  max-width: calc(var(--member) * 0.8 + 16px);
-  border-radius: 0;
-  font-size: clamp(11px, calc(var(--member) * 0.085), 15px);
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  :is(.lobby-fighter-tag, .lobby-member figcaption) {
-  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
-    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
-    drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
-    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
-    drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.55));
-}
-
 /* ---- Folded: the rail steps aside for the party. ---- */
 /* The slab folds with the rail (owner, 5 Dec): it hugs the icons, a
    narrow ink strip, so the party has the room. Its edge counts from

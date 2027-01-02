@@ -1,13 +1,19 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
-import { titleLook, titleTier } from "../../packages/shared/src/title-tier";
+import {
+  TITLE_LOOK_COLORS,
+  titleLook,
+  titleTier,
+} from "../../packages/shared/src/title-tier";
+import { titleBadgeSrc } from "../../apps/client/src/titles/badge";
+import { titleDesign } from "../../apps/client/src/titles/designs";
 import { titleTag } from "../../apps/client/src/title-tag";
 
 /**
  * A supporter's title (the Founder pack's; owner's pick, docs/founder/):
- * Legendary, but in its own colour with a heart at each end, never the
- * tier's gold and stars. The hearts are drawn (a mask), so no font is asked
+ * Legendary, but in its own colour with a wax seal and its heart at each
+ * end, never the tier's gold and medal. The seal is drawn, so no font is asked
  * for a heart character (CLAUDE.md, no font fallback).
  */
 const read = (f: string) =>
@@ -21,16 +27,15 @@ describe("a supporter's title", () => {
     expect(titleLook(null)).toBeUndefined();
   });
 
-  it("draws drawn hearts, not the tier's stars", () => {
+  it("has its own wax seal at both ends, other Legendary titles the medal", () => {
     const tag = titleTag(FOUNDER_PACK.title, "#8c9bff");
     expect(tag).toContain('data-look="supporter"');
-    expect(tag.match(/class="title-heart"/g)).toHaveLength(2);
-    expect(tag).not.toContain("✦");
-    // Another Legendary title keeps its stars and no look.
+    const icon = `src="${titleBadgeSrc(FOUNDER_PACK.title)}"`;
+    expect(tag.split(icon)).toHaveLength(3);
     expect(titleTier("Mythic Champion")).toBe("legendary");
     const other = titleTag("Mythic Champion", "#ffbf3c");
     expect(other).not.toContain("data-look");
-    expect(other).toContain("✦");
+    expect(other).not.toContain(icon);
   });
 
   it("falls back to the Founder colour, not the UI gold, with no colour", () => {
@@ -38,13 +43,11 @@ describe("a supporter's title", () => {
     expect(titleTag("Mythic Champion", null)).toContain("--title:#ffd65b");
   });
 
-  it("paints in the title's colour, never the tier's gold", () => {
-    const css = read("apps/client/src/themes/poster/title-supporter.css");
-    expect(css).not.toMatch(/--r-legendary|--gold|#ffd65b|#ffe08a/i);
-    expect(css).toMatch(/mask:\s*var\(--heart-mark\)/);
-    expect(read("apps/client/src/themes/poster/theme.css")).toContain(
-      '@import "./title-supporter.css";',
-    );
+  it("paints in the Founder colour, never the tier's gold", () => {
+    const { paint } = titleDesign(FOUNDER_PACK.title)!;
+    expect(paint[2]).toBe(TITLE_LOOK_COLORS.supporter);
+    expect(titleTag(FOUNDER_PACK.title, null)).toContain(`--deep:${paint[2]}`);
+    expect(titleTag("Mythic Champion", null)).not.toContain("--deep:");
   });
 
   it("is stored in the Founder colour, the last migration to set it", () => {

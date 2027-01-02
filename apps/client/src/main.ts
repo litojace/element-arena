@@ -176,6 +176,7 @@ import {
   type StartupStage,
 } from "./startup-curtain";
 import { welcomeDeckPainted } from "./welcome-deck/deck";
+import { loadTitleFonts } from "./titles/fonts";
 import "./ui/tokens.css";
 import "./style.css";
 import "./ui/components.css";
@@ -444,6 +445,7 @@ import { bindStoryIntro } from "./app/story-intro-wiring";
 }
 // The player's look (ui-theme.ts), before anything is drawn.
 void applyUiTheme();
+loadTitleFonts();
 const audio = new AudioManager();
 audio.start();
 // The Lobby opens to its song: the curtain over it waits for the decode.

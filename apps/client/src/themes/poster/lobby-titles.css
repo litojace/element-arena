@@ -1,0 +1,156 @@
+/* Names and titles on the Lobby's stage (lobby/seat-caption.ts,
+   lobby/title-fit.ts; owner, 2 Jan 2027). One ink edge, --name-edge, for the
+   name, the crown, the rank's badge, the title's letters and its icons; one
+   soft shadow for the whole caption. On the lightest floor (the beach) cream
+   on that edge is 16.6:1. */
+
+/* Room under the floor for a name and a title of two lines. Four with titles
+   stand a little further apart: the screen has the room. */
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party.has-titles:is(
+    [data-count="2"],
+    [data-count="3"],
+    [data-count="4"]
+  ) {
+  --tag-room: 54px;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-party.has-titles[data-count="4"] {
+  --place: 1.02;
+}
+/* A caption under every fighter, yours too (the nameplate folds away), all
+   on one line over the front of the podiums: 3% of the frame under the
+   shadow, which lies 6.93% above the frame's bottom. Bare (owner, 5 Dec:
+   "đổi sang kiểu không ô mực"). */
+:root[data-ui="poster"]
+  .lobby-layer
+  :is(.lobby-fighter-tag, .lobby-party .lobby-member figcaption) {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  box-sizing: border-box;
+  width: calc(var(--member, 120px) * var(--place, 1) - 6px);
+  max-width: none;
+  margin: 0;
+  padding: 2px 0;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  color: var(--paper);
+  font: 800 clamp(11px, calc(var(--member, 120px) * 0.085), 15px) / 1.3
+    var(--font-body);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 1px 1.5px rgb(13 13 15 / 0.55));
+  pointer-events: none;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-fighter-tag {
+  top: 96.07%;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
+  .lobby-member
+  figcaption {
+  top: calc(100% - var(--tag-room) - var(--member) * 0.0393);
+}
+
+/* ---- The name's line: only the name gives way. */
+:root[data-ui="poster"] .lobby-layer .seat-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: calc(var(--member, 120px) * 0.8 + 4px);
+}
+:root[data-ui="poster"] .lobby-layer .seat-name > * {
+  flex: none;
+}
+:root[data-ui="poster"] .lobby-layer .seat-name > .seat-name-words {
+  flex: 0 1 auto;
+  min-width: 0;
+  /* The box that cuts keeps room for the edge and for Ỗ and Ắ. */
+  margin: -5px -2px -4px;
+  padding: 5px 2px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .seat-name
+  :is(.seat-name-words, .lobby-crown, .lobby-away, .lobby-ready) {
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  -webkit-text-stroke: calc(var(--name-edge) * 2) var(--ink);
+  text-shadow: none;
+}
+:root[data-ui="poster"] .lobby-layer .seat-name .lobby-crown {
+  margin: 0;
+}
+:root[data-ui="poster"] .lobby-layer .seat-name .rank-badge {
+  width: 1.45em;
+  height: 1.45em;
+}
+
+/* ---- The titles: one size for the row, set by title-fit.ts. */
+:root[data-ui="poster"] .lobby-layer .lobby-party .title-tag {
+  --badge: var(--title-badge, 2.3em);
+  font-size: calc(
+    clamp(10px, calc(var(--member, 120px) * 0.07), 13px) * var(--title-k, 1)
+  );
+}
+:root[data-ui="poster"] .lobby-layer .lobby-worn-title .title-tag {
+  --badge: var(--title-badge, 2.7em);
+  font-size: calc(13px * var(--title-k, 1));
+  filter: drop-shadow(0 1px 1.5px rgb(13 13 15 / 0.55));
+}
+:root[data-ui="poster"] .lobby-layer .lobby-worn-title:empty,
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-name-tags.has-title
+  > :not(.lobby-worn-title) {
+  display: none;
+}
+/* One title shines at a time, once, in the order the seats filled. */
+:root[data-ui="poster"] .lobby-layer .lobby-party .title-tag {
+  --title-plays: 1;
+}
+:root[data-ui="poster"] .lobby-layer #lobby-slot-0 .title-tag {
+  --title-wait: 3.2s;
+}
+:root[data-ui="poster"] .lobby-layer #lobby-slot-1 .title-tag {
+  --title-wait: 6s;
+}
+:root[data-ui="poster"] .lobby-layer #lobby-slot-2 .title-tag {
+  --title-wait: 8.8s;
+}
+
+/* ---- Alone: the element's sign on the plate, in the name's own color. */
+:root[data-ui="poster"] .lobby-layer .lobby-element {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.28em;
+  vertical-align: 0.05em;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-element > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Your rank on your player card, at your picture's corner. */
+:root[data-ui="poster"] #account-profile > .card-rank {
+  grid-area: art;
+  z-index: 2;
+  place-self: end;
+  margin: 0 -5px -4px 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] #account-profile > .card-rank[hidden] {
+  display: none;
+}

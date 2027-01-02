@@ -42,6 +42,11 @@ export interface PartyAppearance {
   den?: DenId;
   /** The pet they take along (arena_my_pet): its look only; null: none. */
   pet?: { species: PetSpecies; skin: string } | null;
+  /** Their PvP rank ("Flare III"); unset while they are placing. */
+  rank?: string;
+  /** The title they wear, and its color; null: none. */
+  title: string | null;
+  titleColor: string | null;
 }
 export interface Party {
   /** Six characters, so an invitation looks like a room invitation. */

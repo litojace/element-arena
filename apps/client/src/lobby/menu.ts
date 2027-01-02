@@ -1,3 +1,5 @@
+import { rankChip } from "../rank-chip";
+import { myRating } from "../results/match-results";
 import { arcadeWeek } from "../../../../packages/shared/src/arcade";
 import {
   type FillMode,
@@ -413,6 +415,8 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
     partySize: size,
     tab,
     last: chosenLobbyMode() ?? undefined,
+    rank: rankChip(myRating, featureLocked("ranks", level)),
+    streak: accountsUI().economy?.pvpStreak?.now,
     spireNew: !featureLocked("raids", level) && !!lobbySpire()?.fresh,
     story: storyShown() ? (myStoryNow() ?? storyUntold()) : undefined,
     blocked: (choice, tab) => {

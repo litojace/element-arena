@@ -1169,6 +1169,27 @@
       "gardens-yard-posts"
     ]
   },
+  "map_spire": {
+    "inputs": "54e31bca714b7e04a764a170a24407d31af5e510bc8dbd817fc8c3b6d3c06a6c",
+    "scripts": [
+      "scripts/comic-blender/arena/air.py",
+      "scripts/comic-blender/map_spire/__init__.py",
+      "scripts/comic-blender/map_spire/air.py",
+      "scripts/comic-blender/map_spire/lit.py",
+      "scripts/comic-blender/map_spire/night.py",
+      "scripts/comic-blender/map_spire/pictures.py",
+      "scripts/comic-blender/map_spire/views.py",
+      "scripts/comic-blender/spire_view/tower.py",
+      "scripts/comic-blender/trails_end/air.py",
+      "scripts/comic-blender/vale_night/air.py",
+      "scripts/comic-blender/vale_night/light.py",
+      "scripts/spire-poster/model.py"
+    ],
+    "pictures": [
+      "map-spire",
+      "map-spire-light"
+    ]
+  },
   "maze_lane": {
     "inputs": "3fe0847dd717c35be23e4a4514c5740d951e841d1424d1f3fc77ec3603f6d5df",
     "scripts": [
@@ -1877,7 +1898,7 @@
     ]
   },
   "spire_view": {
-    "inputs": "6dc93d6deba4388fabc42b0ef42a827bcd2622326eb966dff4ac0e840284e4ed",
+    "inputs": "ce37a0a207aa21c9c2e064f8373e658dee33409a5ddee8d0448fb11b0e9bfa2a",
     "scripts": [
       "scripts/comic-blender/camp/things.py",
       "scripts/comic-blender/spire_view/__init__.py",
@@ -1888,7 +1909,8 @@
       "scripts/comic-blender/spire_view/tower.py",
       "scripts/comic-blender/spire_view/views.py",
       "scripts/comic-blender/trails_end/air.py",
-      "scripts/comic-blender/trails_end/ground.py"
+      "scripts/comic-blender/trails_end/ground.py",
+      "scripts/spire-poster/model.py"
     ],
     "pictures": [
       "spire-view"

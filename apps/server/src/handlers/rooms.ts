@@ -77,7 +77,7 @@ export interface RoomsContext {
   releaseDisconnected: () => void;
   attach: (arena: Arena, name: string, cb: unknown, publish?: boolean) => void;
   emitParty: (party: Party, ended?: boolean) => void;
-  loadPartyAppearance: (accountId: string, token: string) => Promise<unknown>;
+  loadPartyAppearance: (account: Account, token: string) => Promise<unknown>;
   passwordTries: WindowLimits;
   /** A deploy is replacing this server, or a newer one answers (server.ts). */
   closing: () => boolean;
@@ -497,10 +497,10 @@ export function registerRoomsHandlers(
       if (result.party.leader === fromId)
         parties.setRoom(fromId, { code: arena.code, mode: arena.mode });
       emitParty(result.party);
-      void loadPartyAppearance(me.id, socket.data.accessToken);
+      void loadPartyAppearance(me, socket.data.accessToken);
       if (!parties.appearanceOf(fromId))
         void loadPartyAppearance(
-          fromId,
+          hostAccount,
           accountSockets(fromId)[0]!.data.accessToken,
         );
       break;

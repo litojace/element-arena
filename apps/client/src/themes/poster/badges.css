@@ -102,8 +102,7 @@
    nha kể cả lobby"; before, 5 Dec, a gold block). Gold is who leads. */
 :root[data-ui="poster"] .host-crown,
 :root[data-ui="poster"]
-  :is(.room-crown, .lobby-crown, .party-crown, .rooms-crown),
-:root[data-ui="poster"] .lobby-layer .lobby-fighter-tag .lobby-crown {
+  :is(.room-crown, .lobby-crown, .party-crown, .rooms-crown) {
   display: inline;
   flex: none;
   width: auto;
