@@ -11,6 +11,7 @@ import { hat } from "./hat";
  * scholar, in a patched coat and a frayed hat, the bronze token in one arm.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: [157, 163] },
   ownRight: true,
   dress: (view) => ({
     ...arms(view),
