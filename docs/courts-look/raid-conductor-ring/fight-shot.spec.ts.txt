@@ -1,0 +1,35 @@
+/** Draft: a raid arena in the real fight, calm and by each attack (copy into scripts/court-blender/look/; LEVEL=high|low OUT=<folder>). Set boss, heroes and the attacks. Not for the PR. */
+import { test } from "@playwright/test";
+import { join } from "node:path";
+import { mkdirSync } from "node:fs";
+import { openHub } from "../../../tests/visual/helpers";
+import { replayPage, settleFight, startFight, stepFight } from "../../../tests/visual/replayed-fight";
+
+const OUT = process.env.OUT!, LEVEL = process.env.LEVEL as "high" | "low";
+test(`deckshot ${LEVEL}`, async ({ browser }) => {
+  test.setTimeout(400_000);
+  mkdirSync(OUT, { recursive: true });
+  const page = await replayPage(browser, LEVEL, { screen: { viewport: { width: 667, height: 375 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } } as any);
+  await page.clock.install();
+  await openHub(page);
+  await startFight(page, { mode: "raid", boss: "storm-twins", court: "", heroes: ["halcyra", "astrabun", "duskveil", "tidefin"], level: LEVEL, still: true });
+  const put = (attack?: string) =>
+    page.evaluate((attack) => {
+      const w = window as any, a = w.__arena, boss = a.players.find((p: any) => p.raidBoss), r = a.players.filter((p: any) => !p.raidBoss);
+      a.nextAttack = a.time + 1e6;
+      [[680, 600], [560, 500], [840, 660], [1010, 560]].forEach(([x, y], i) => Object.assign(r[i], { x, y, vx: 0, vy: 0 }));
+      Object.assign(boss, { x: 800, y: 440, vx: 0, vy: 0 });
+      if (!w.__sent) {
+        w.__sent = a.submit;
+        a.submit = (p: any, i: any) => w.__sent.call(a, p, p === r[0] && w.__walk ? { ...i, dx: 1 } : i);
+      }
+      if (attack) { a.raid.warnings = []; a.startAttack(attack, r[0]); }
+    }, attack);
+  const snap = (name: string) => page.screenshot({ path: join(OUT, `${LEVEL}-${name}.png`) });
+  await put(); await settleFight(page);
+  await put(); await stepFight(page, 20); await snap("calm");
+  for (const [name, ticks] of ([] as [string, number][])) {
+    try { await put(name); await stepFight(page, ticks); await snap(name); } catch (e) { console.log("rror: " + name + " " + e); }
+    await stepFight(page, 260);
+  }
+});
