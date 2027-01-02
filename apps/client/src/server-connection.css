@@ -363,6 +363,11 @@
     --edge-bottom: max(10px, env(safe-area-inset-bottom));
   }
 }
+/* The airship's sky, the same as the curtain's over it, is drawn only from
+   the fade on (curtain/dawn-sky.ts). */
+:root[data-sky-covered] :is(.deck-sky, .deck-clouds, .deck-sea) {
+  visibility: hidden;
+}
 .server-startup.is-leaving {
   opacity: 0;
   pointer-events: none;

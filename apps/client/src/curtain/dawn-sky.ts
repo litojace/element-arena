@@ -42,6 +42,27 @@ export function raiseDawnSky(panel: HTMLElement) {
   });
   panel.prepend(sky);
   void show(sky);
+  coverShipSky(panel.classList.contains("is-entering") ? ENTERING_MS : 0);
+}
+
+/** The curtain's own fade-in, a little over (server-connection.css). */
+const ENTERING_MS = 250;
+let covering: ReturnType<typeof setTimeout> | undefined;
+
+/** The airship's sky is not drawn while a curtain wears the same one over it
+ *  (server-connection.css): a small phone would hold every picture twice. */
+function coverShipSky(afterMs: number) {
+  const cover = () =>
+    document.documentElement.toggleAttribute("data-sky-covered", true);
+  clearTimeout(covering);
+  if (afterMs) covering = setTimeout(cover, afterMs);
+  else cover();
+}
+
+/** The curtain starts to fade: the airship's sky shows through it. */
+export function uncoverShipSky() {
+  clearTimeout(covering);
+  document.documentElement.removeAttribute("data-sky-covered");
 }
 
 async function show(sky: HTMLElement) {

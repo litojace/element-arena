@@ -6,7 +6,7 @@ import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "./creature-design";
 import type { LoadingArt } from "./loading-art";
 import { pictureReady } from "./art/picture-ready";
-import { raiseDawnSky } from "./curtain/dawn-sky";
+import { raiseDawnSky, uncoverShipSky } from "./curtain/dawn-sky";
 import { runnerKey, runnerLeg, runnerMarkup } from "./startup-runner";
 import {
   runnerArrive,
@@ -354,6 +354,7 @@ function liftPanel(leavingPanel: HTMLElement, message: string) {
   );
   leaving = setTimeout(() => {
     if (leavingMeter) runnerArrive(leavingMeter);
+    uncoverShipSky();
     leavingPanel.classList.add("is-leaving");
     leaving = setTimeout(() => {
       leavingPanel.remove();

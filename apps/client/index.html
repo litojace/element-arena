@@ -272,7 +272,15 @@
         background: #0d0d0f;
         box-shadow: 4px 4px 0 #0d0d0f;
       }
+      /* No language is loaded yet, so no words at first: these English ones
+         come in only when loading is slow (the curtain's are translated). */
+      @keyframes boot-words {
+        from {
+          opacity: 0;
+        }
+      }
       #app-boot p {
+        animation: boot-words 400ms 4s ease-out both;
         margin: 0;
         height: 1.4em;
         color: #fff;
@@ -349,6 +357,7 @@
           sans-serif;
       }
       #app-boot.is-failed p {
+        animation: none;
         height: auto;
         color: inherit;
         font:
