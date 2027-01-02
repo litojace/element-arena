@@ -9,7 +9,7 @@
  */
 import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
-import { lowestBob } from "../../animation/rig";
+import { lowestBob } from "../../animation/hover";
 import { facesOnce, type Gaze, type ToldFace } from "../../art/story-faces";
 import type { AnyMood, SkinLook } from "../../creature-design";
 import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";

@@ -9,7 +9,7 @@
  */
 import type { BedLayer, BedPlayer } from "../../sounds/sound-beds";
 import { BED_IDS } from "../../sounds/sound-files";
-import { panelCues } from "./comic-cues";
+import { panelCues, type CueHow } from "./comic-cues";
 import type { ComicAudio } from "./comic-sounds";
 import type { ComicPanel } from "./comic-types";
 import { COMIC_CUES } from "./cues";
@@ -64,8 +64,9 @@ interface Quiet {
 }
 
 /** When a panel's place gives way: its written hushes, its plot notes, and
- *  every other sound it plays, for as long as it is heard. */
-export function quietStretches(panel: ComicPanel): Quiet[] {
+ *  every other sound it plays (`how` it is shown: a gesture nobody sees move
+ *  makes none), for as long as it is heard. */
+export function quietStretches(panel: ComicPanel, how?: CueHow): Quiet[] {
   const hushes = (panel.sound?.hush ?? []).map((h) => ({
     from: h.at,
     to: h.until ?? Infinity,
@@ -74,7 +75,7 @@ export function quietStretches(panel: ComicPanel): Quiet[] {
   }));
   const notes: Quiet[] = [],
     sounds: Quiet[] = [];
-  for (const [at, cue, , tuning] of panelCues(panel)) {
+  for (const [at, cue, , tuning] of panelCues(panel, how)) {
     const { clear } = COMIC_CUES[cue];
     if (clear)
       notes.push({
@@ -139,10 +140,10 @@ export class ComicSoundscape {
   ) {}
 
   /** This panel just began to play. */
-  play(panel: ComicPanel) {
+  play(panel: ComicPanel, how?: CueHow) {
     if (!this.audio) return;
     this.startedAt = performance.now();
-    this.quiet = quietStretches(panel);
+    this.quiet = quietStretches(panel, how);
     this.base = panel.sound?.soft ?? 1;
     this.goTo(placeOf(panel));
     this.timeLevels();
