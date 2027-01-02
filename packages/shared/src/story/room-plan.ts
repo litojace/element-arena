@@ -35,6 +35,7 @@ import {
 import { STORY_ALLY } from "./allies.js";
 import { STORY_ID } from "./catalog.js";
 import type { TussleSnapshot } from "./first-tussle.js";
+import { foeDamageOf } from "./foe-damage.js";
 import type { OctaveSnapshot } from "./octave-game.js";
 import type { ShySnapshot } from "./shy-start.js";
 import type { EscortSnapshot, StoryEscortId } from "./escort.js";
@@ -100,6 +101,8 @@ export interface StoryRoomPlan {
   /** Who or what the player keeps alive beside them (escort.ts), or nobody. */
   escort: StoryEscortId | null;
   foes: StoryRoomFoe[];
+  /** The share of their damage the foes deal the player's side (foe-damage.ts). */
+  foeDamage: number;
   /** Champions beside the player, each at the ally rule (allies.ts). */
   allies: { champion: CharacterId; level: StoryBotLevel }[];
 }
@@ -164,15 +167,17 @@ const MODE: Record<StoryStage["kind"], StoryRoomPlan["mode"]> = {
  * The room for a stage (its Encore when `encore`: every foe at the row's
  * Encore level, or its own `encore`), with `seed` choosing the faces of
  * role-only foes and `you` the player's pick (a row with a `STORY_YOU` foe
- * needs it). Throws when the row
- * can't be played in the room its kind names, which the catalog's own
- * test keeps from happening (tests/unit/story-room-plan.test.ts).
+ * needs it), after `lostGoes` lost goes in a row (foe-damage.ts). Throws
+ * when the row can't be played in the room its kind names, which the
+ * catalog's own test keeps from happening
+ * (tests/unit/story-room-plan.test.ts).
  */
 export function storyRoomPlan(
   stage: StoryStage,
   encore: boolean,
   seed = 0,
   you?: CharacterId,
+  lostGoes = 0,
 ): StoryRoomPlan {
   const where = `Story stage ${stage.id}`;
   const rules = stage.rules ?? [];
@@ -208,6 +213,7 @@ export function storyRoomPlan(
       ...(foe.borrows ? { borrows: foe.borrows } : {}),
       ...(foe.captain ? { captain: true as const } : {}),
     })),
+    foeDamage: foeDamageOf(stage.id, encore, lostGoes),
     allies: (stage.allies ?? []).map((champion) => ({
       champion,
       level: STORY_ALLY.level,
