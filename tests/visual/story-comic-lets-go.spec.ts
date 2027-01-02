@@ -59,10 +59,12 @@ test("a closed comic's drawings leave the page", async ({ browser }) => {
   // look every 30 ms can miss a sheet, and one reading alone showed 3 more in
   // 1 of 12, 31 Dec; the three together, 12 more each time.)
   expect(most, "documents while they open").toBeGreaterThan(before + 3);
-  // Two come with the first reading and stay, the same two over ten readings
-  // (92, then 94 each time, 2 Jan 2027), and now and then one more is still
-  // there, gone after the next. Sheets held on to make 16 more, all with the
-  // first reading: Chromium keeps one document for images of the same address.
+  // The last comic closed leaves two, in no Image, document or style of ours,
+  // and they never add up (92, then 94 after each of ten readings; 95 after
+  // another comic, 94 again after this one; 2 Jan 2027). Now and then one more
+  // goes only with the next. A comic that holds on to its sheets leaves 16
+  // more, all with its first reading (Chromium keeps one document for images
+  // of one address): so it is counted from before that one, not after.
   expect(await documents()).toBeLessThanOrEqual(before + 3);
   await context.close();
 });
