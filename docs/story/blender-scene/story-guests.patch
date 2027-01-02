@@ -141,7 +141,7 @@ index 17b5d5cdd..7003cad24 100644
                top: 8,
                at: 3100,
 diff --git a/apps/client/src/story/comic/chapters/chapter-7-opening.ts b/apps/client/src/story/comic/chapters/chapter-7-opening.ts
-index 5702f67de..f9684f400 100644
+index 5702f67de..568d18872 100644
 --- a/apps/client/src/story/comic/chapters/chapter-7-opening.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-7-opening.ts
 @@ -90,8 +90,8 @@ export const CHAPTER_7_OPENING: Comic = {
@@ -175,7 +175,7 @@ index 5702f67de..f9684f400 100644
              ms: 7600,
            },
            actors: [
-@@ -202,7 +202,7 @@ export const CHAPTER_7_OPENING: Comic = {
+@@ -202,16 +202,16 @@ export const CHAPTER_7_OPENING: Comic = {
                facing: "left",
                has: { picture: "sock-stuck", x: 46, up: 23, width: 26 },
                beats: [{ at: 2600, pose: "jump" }],
@@ -184,6 +184,27 @@ index 5702f67de..f9684f400 100644
              },
            ],
            bubbles: [
+             {
+               who: "rinse",
+               line: "story.ch7.opening.notWeather",
+-              left: 30,
+-              right: 16,
+-              top: 7,
++              left: 20,
++              right: 53,
++              top: 4,
+               at: 800,
+             },
+             {
+@@ -219,7 +219,7 @@ export const CHAPTER_7_OPENING: Comic = {
+               line: "story.ch7.opening.oneEndEach",
+               left: 42,
+               right: 3,
+-              top: 20,
++              top: 15,
+               at: 2800,
+             },
+           ],
 @@ -246,15 +246,13 @@ export const CHAPTER_7_OPENING: Comic = {
                facing: "left",
                mood: "focus",
