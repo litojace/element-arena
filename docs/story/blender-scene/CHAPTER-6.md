@@ -42,5 +42,6 @@ light are pictures of their own over them.
   (`GOLDEN` in pictures.py, or violet stone turns it pink) and a soft glow in
   the air round it (`HALOS` in air.py, `spots` for flames). The flames' picture
   lies over their light, or it washes them out.
-- **The hearth's coals alone** (`hearthhollow/coals.py`, `festival_coals.py`):
-  for the comic's own moving fire, not shown yet.
+- **The open hearth has only its coals** (`hearthhollow/coals.py`,
+  `festival_coals.py`): its flames are the comic's own and move
+  (`HEARTH_FIRE` in backdrops/hearthhollow.ts).

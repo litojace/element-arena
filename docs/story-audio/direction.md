@@ -138,3 +138,14 @@ The owner, 31 Dec: "những lúc động đất thấy có đất cát rung rinh
 - **Three sizes** (`cues/quakes.ts`): far off, underfoot, the whole mountain. Each is a growl from 80 to 500 Hz, with overtones a phone's speaker plays, over which pebbles rattle and sand trickles; far off, only the growl.
 - **With the picture:** it swells up to the jolt and dies with the dust. `tests/unit/story-quakes.test.ts` fails where pebbles hop in silence.
 - **Only when the ground moves.** A blow that lands, a wave, thunder or a shout shakes the camera too, and has a sound of its own.
+
+## The storm, and the great fires
+
+Since their pictures move (1 Jan), chapter 7's two bolts strike by turns on
+every page under the storm, and chapter 6's fires burn.
+
+- **Most bolts are silent:** they are far off, and a clap at each would be a din. Where a page is about the storm, one is heard.
+- **Light first, then the thunder:** within 1.6 s of a bolt, sooner the nearer it is, and with it at the Ring. The blue bolt claps (Fizz), the gold one rolls (Crackle); from far away both roll, softer (`farThunder`). `tests/unit/story-thunder.test.ts` holds it.
+- **The rain is its drops,** soft, with no roar under them, in the whole town.
+- **The surge** is heard as it runs, then spits twice where it lies.
+- **The fires crackle and rest.** While Lumiwick comes down they are all there is to hear, until it lands.

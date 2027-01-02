@@ -103,10 +103,10 @@ function jag(pts: Pt[], step: number, amp: number, rnd: () => number) {
 function drawBase(c: Ctx, R: number) {
   const rnd = rng(R * 13 + 1);
   c.fillStyle = rad(c, 0, 0, R - 4, R + 46, [
-    [0, "rgba(240,255,232,0.82)"],
-    [0.12, "rgba(212,247,220,0.6)"],
-    [0.38, "rgba(150,230,214,0.3)"],
-    [1, "rgba(90,205,212,0)"],
+    [0, "rgba(232,252,246,0.82)"],
+    [0.12, "rgba(190,240,240,0.64)"],
+    [0.38, "rgba(122,212,232,0.4)"],
+    [1, "rgba(86,196,222,0)"],
   ]);
   circ(c, 0, 0, R + 46);
   c.fill();
@@ -511,6 +511,11 @@ function drawGone(c: Ctx, R: number, hill: Hill) {
 
 /** The flood's size: the floor inside the walls (36 from each edge). */
 export const FLOOD = { x: 36, y: 36, w: 1528, h: 828 };
+/**
+ * High Tide's blue, and how much of the sand one coat of it covers: nearly all,
+ * for a thinner blue over sand turns gray and green.
+ */
+export const FLOOD_BLUE = { rgb: [78, 184, 208], cover: 0.82 } as const;
 /** High Tide water over the floor: one soft quad, deeper at the walls. */
 function drawFlood(c: Ctx) {
   const rnd = rng(77),
@@ -519,12 +524,11 @@ function drawFlood(c: Ctx) {
   c.beginPath();
   c.roundRect(0, 0, w, h, 40);
   c.clip();
-  // Deep enough to read as the sea on sand, which turns a pale blue olive.
-  c.fillStyle = "rgba(24,136,166,0.58)";
+  c.fillStyle = `rgba(${FLOOD_BLUE.rgb},${FLOOD_BLUE.cover})`;
   c.fillRect(0, 0, w, h);
   c.fillStyle = rad(c, w / 2, h / 2, 120, 900, [
     [0, "rgba(160,245,250,0.12)"],
-    [1, "rgba(8,74,116,0.32)"],
+    [1, "rgba(14,104,150,0.3)"],
   ]);
   c.fillRect(0, 0, w, h);
   for (let i = 0; i < 70; i++) {

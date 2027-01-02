@@ -142,7 +142,16 @@ export const CHAPTER_7_ROOF: Comic = {
           backdrop: "coilworks-street",
           width: 1,
           ms: 6600,
-          cues: [{ at: 1500, cue: "surge" }],
+          // It runs up the street, and lies there spitting.
+          cues: [
+            { at: 1500, cue: "surge" },
+            {
+              at: 3900,
+              cue: "static",
+              volume: 0.6,
+              repeat: { times: 2, every: 650 },
+            },
+          ],
           shake: { at: 2100, strength: "light" },
           camera: {
             from: { x: 2, y: 0, zoom: 1.06 },
@@ -150,18 +159,15 @@ export const CHAPTER_7_ROOF: Comic = {
             at: 1500,
             ms: 1600,
           },
-          props: [
+          // (It sets out with its sound, and the first Echo comes once it has
+          // run the street.)
+          waters: [
             {
-              picture: "street-surge",
-              spot: { x: 60, bottom: 13, height: 15 },
-              at: 1700,
-              over: 300,
-              grow: {
-                from: { x: 0.05, y: 1 },
-                about: { x: 96, y: 86 },
-                at: 1700,
-                ms: 700,
-              },
+              of: "street-surge",
+              x: 62.5,
+              bottom: 17,
+              size: 0.88,
+              lands: 1500,
             },
           ],
           actors: [

@@ -11,45 +11,14 @@
 // (plaza/animals/timetable.ts) brings the animal there, and puts people by it.
 import { test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
-import {
-  CAT_SPEED,
-  CAT_TURN_S,
-  catPlaces,
-} from "../../apps/client/src/plaza/animals/cat-mind";
-import {
-  CORGI_PLACES,
-  CORGI_SPEED,
-  CORGI_TURN_S,
-} from "../../apps/client/src/plaza/animals/corgi-mind";
-import {
-  makeTimetable,
-  type Plan,
-} from "../../apps/client/src/plaza/animals/timetable";
-import { plazaPath } from "../../apps/client/src/plaza/plaza-path";
-import { PLAZA_BENCHES } from "../../packages/shared/src/plaza";
 import { openPlaza } from "../../tests/visual/helpers";
+import type { Plan } from "../../apps/client/src/plaza/animals/timetable";
 import { bringCrowd, type Walker } from "./crowd";
+import { DAY } from "./pet-days";
 
 const OUT = (process.env.LOOK_OUT ?? "test-results/plaza-look/shots") + "/pets";
 const LOOKS = process.env.LOOK?.split(",") ?? [];
 const FPS = 24;
-const DAY = {
-  corgi: makeTimetable({
-    places: CORGI_PLACES,
-    turnS: CORGI_TURN_S,
-    speed: CORGI_SPEED,
-    seed: 11,
-    route: plazaPath,
-  }),
-  cat: makeTimetable({
-    places: catPlaces(PLAZA_BENCHES[2]),
-    turnS: CAT_TURN_S,
-    speed: CAT_SPEED,
-    seed: 29,
-    home: { name: "its bench", turns: 2, every: 4 },
-    route: plazaPath,
-  }),
-};
 interface Scene {
   name: string;
   pet: keyof typeof DAY;
@@ -238,6 +207,8 @@ for (const s of SCENES)
       (g) => g && localStorage.setItem("ea-graphics", g),
       process.env.PET_GRAPHICS,
     );
+    // Before the page opens: its server's ticks go by the film's clock too.
+    await page.clock.install();
     await openPlaza(page);
     const place = DAY[s.pet](momentOf(s, Date.now())).place,
       [x, y] = [place.x + s.you[0], place.y + s.you[1]],
@@ -259,7 +230,6 @@ for (const s of SCENES)
           Object.assign(f, { tx: 1350, ty: 560, wait: 1e9 });
         }
       });
-    await page.clock.install();
     await page.clock.pauseAt(start - 2000);
     for (let i = 0; i < 20; i++) await tick(page, 0.1);
     const dir = `${OUT}/${s.pet}/${s.name}`,

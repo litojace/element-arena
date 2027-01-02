@@ -17,7 +17,6 @@ import { lowGraphics } from "../../graphics-quality";
 import type { SkinLook } from "../../creature-design";
 import { PoseUnpainted } from "./still-painter";
 import {
-  comicZoom,
   inItsStone,
   poseKey,
   type PaintedPose,
@@ -57,6 +56,7 @@ import { actsAtRest, actsCalm } from "./acting/acts";
 import { settleTouch, striking } from "./comic-touch";
 import { closestIn } from "./painted-size";
 import { ComicDropped, Pace } from "./pace";
+import { COMIC_SHARPNESS, comicZoom, type Sharpness } from "./sharpness";
 import { PagesInTurn } from "./pages-in-turn";
 import type {
   Comic,
@@ -177,7 +177,9 @@ export class ComicStage {
     private readonly you: ComicYou,
     private rigs: ComicRigGame | undefined,
     private readonly pace: Pace,
+    castActs: boolean,
   ) {
+    this.live = castActs || !lowGraphics();
     const pages = [...script.pages];
     this.comic = { ...script, pages };
     const make = async (page: number) => {
@@ -204,27 +206,44 @@ export class ComicStage {
    * Whether the cast is live. Unless on Low graphics: with Reduce motion it
    * still changes pose, as the stages' rigs do (comic-timing.ts, actorFrame).
    */
-  private readonly live = !lowGraphics();
+  private readonly live: boolean;
 
   /** Whether the cast changes pose: without it (Low graphics) it holds its last. */
   get castLive() {
     return this.live && this.rigs !== undefined;
   }
 
+  /** The panels played from now on are drawn this sharp. */
+  drawNextAt(sharpness: Sharpness) {
+    this.rigs?.drawNextAt(sharpness);
+  }
+
   /**
    * Boot the rig game and make the first page; the others follow in their
    * turn. `pace`: at once, or behind what plays; one dropped before the
    * first page is made throws ComicDropped, all it had made let go.
+   * `castActs`: the cast is live on Low graphics too (the premiere's film).
+   * `sharpness`: how sharp the cast is drawn.
    */
-  static async open(comic: Comic, you: ComicYou, pace = Pace.hurried()) {
+  static async open(
+    comic: Comic,
+    you: ComicYou,
+    pace = Pace.hurried(),
+    { castActs = false, sharpness = COMIC_SHARPNESS } = {},
+  ) {
     let rigs: ComicRigGame | undefined;
     try {
-      rigs = await ComicRigGame.boot(ordersOf(comic, you), comicZoom(), pace);
+      rigs = await ComicRigGame.boot(
+        ordersOf(comic, you),
+        comicZoom(sharpness),
+        pace,
+        sharpness,
+      );
     } catch (error) {
       if (error instanceof ComicDropped) throw error;
       castFailed(comic, you, error);
     }
-    const stage = new ComicStage(comic, you, rigs, pace);
+    const stage = new ComicStage(comic, you, rigs, pace, castActs);
     try {
       await stage.pages.start();
     } catch (error) {

@@ -383,6 +383,86 @@ drift and keeps its pictures.
 Nothing else to wire up: a room fetches its ground's pictures as soon as it is
 known (`courts/court-ahead.ts` finds them by the model's id).
 
+### The Spire zones' shared kit
+
+Every zone is the same tower seen from another height, so what they share is in
+`scripts/court-blender/spire/`, and a zone's folder holds its palette, its cover
+and what stands round it. Each option has a default that leaves the zones made
+before as they are.
+
+| File                                 | Its one job                                                          |
+| ------------------------------------ | -------------------------------------------------------------------- |
+| `palette.py`                         | the names every zone's colors go by                                  |
+| `paving.py`                          | the platform: slabs in rings, joints, the rune band, the rim         |
+| `lamps.py`                           | the lamps let into the floor, and the light they throw               |
+| `inlay.py`                           | thin metal let into the slabs: constellations, moons, suns, feathers |
+| `flat.py`, `runes.py`, `weather.py`  | flat ornaments, the ring's old letters, wet slabs and moss           |
+| `tower.py`, `arcade.py`, `stairs.py` | the tower under the platform, and its two stairs                     |
+| `stones.py`, `crystal.py`            | what cover is built of                                               |
+| `lanterns.py`                        | paper lanterns on a cord, and the posts that hold them               |
+| `cloudsea.py`, `banks.py`            | the sea of clouds, and the banks that hide what stands in it         |
+| `rain.py`, `adrift.py`               | still rain far off; sky lanterns and sparks, painted and still       |
+
+- **Slabs:** `Floor(joint=…)` is how dark the joints are. A zone whose floor looks
+  flat beside today's wants a darker joint and a wider range of slab tones
+  before it wants more color.
+- **Lamps:** `lamplight(strong, inward, reach, hung)`. `hung` is where the light of
+  lanterns that hang over the floor falls; each needs its lantern in the picture.
+- **Inlay stays open and thin.** A closed ring, or a line that runs at a fighter,
+  reads as a warning.
+- **Clouds:** `Sea(clear=…)` keeps clouds off what stands above a level, and
+  `Sea(inside=…, inner=…)` lights a cloud from within, still, for the storm zone.
+  `Sea(high=…)` is another color of sky past the haze; start it low enough that
+  the camera sees it (about y -50 to -235).
+- **A tall wall that goes down into the clouds** (a tower) needs no cloud before
+  its foot: fade it slowly with `Sea(sunk=(-172, -318), amid=150)`. A short fade
+  cuts through its rows of windows, and without `amid` the middle of a broad wall
+  goes dark.
+- **A court named for its light needs that light.** A trial of zone 5 lost the
+  dawn and one of zone 6 its embers, though each stone was right. Put the trial
+  beside today's picture and name what today's has that it hasn't, first.
+- **A floor is never duller than today's.** Compare the mean color of the slabs,
+  not only how well warnings read on them. A few slabs grayer or browner than
+  the rest are turned by the zone's `tone.py` (`TONE = dict(toward=…, how=…)`) on
+  the finished picture, in seconds and at the same lightness; gold keeps its own.
+- **Coals are dim** (`glow=0.22`, two in five gone out): brighter, they read as a
+  hazard one can stand in.
+- **Crystals lean.** The whole piece, points included, has to stay within 1.5 px
+  of its footprint at the sides, or `cut.py` refuses it after the long render.
+  Measure a trial picture of each piece first.
+- **Stars** lie in open sky only, never on a cloud, a roof or water
+  (`stars` in `modeled-spire.ts`). `starsAtFirst` lights some from a zone's first
+  floor, for one where it is night all the way up.
+- **What costs frames:** `HIDE=<part of a name> … look/spire-pace` leaves pictures
+  out, one kind at a time. Single runs of one build differ by 5 fps and more, so
+  take six pairs. In zone 2 no one picture was clearly the reason. A `shades.py`
+  with `SHADES = dict(trim=True)` cuts the clear room off the cover's shades,
+  which halves the area they lie on; on zone 4 that gave nothing one could
+  measure, so a zone that is approved without it needs no change.
+  In zone 5, the slowest against the version before it (2 to 6% on High in the
+  container, level on Low), the sharp pictures of the towers close by cost about
+  2 fps, the shades about 1. If a real phone ever needs those frames, the `near`
+  sheet is what to give up first (`SKY_SHEETS` and `skyNames` in
+  `modeled-spire.ts`): the towers are in the sky's picture too, only softer.
+- **Lanterns and lit windows in the sky** go out with the dusk, which is a tint on
+  the whole picture. `lamps` in the zone's row (`modeled-spire.ts`: middle and
+  size of each) gives back as light what the tint takes (`modeled-lamps.ts`).
+- **A storm's far lightning** (`bolts` in the zone's row, `modeled-bolts.ts`): a bolt
+  hanging still in the sky looks wrong, so each rises in a few frames and dies away,
+  one at a time, every 6 to 10 seconds; Low keeps one, Reduce motion one faint still
+  one. Beside the court only, never over the floor or behind the fight's words.
+- **Dark rocks in a night sky** sink into it under the tint: `edges.edged(…)` in the
+  zone's `air.py` lifts them a little, more toward their outline. A strong, thin line
+  there reads as a sticker's edge.
+- **A pale floor weakens every warning.** Darken its slabs with `light_by` in its
+  `tone.py` and check `look/contrast.py`: no warning weaker than today's.
+- **Cover of the floor's own stone** is lost on it: give it one pale and one shaded
+  side (zone 5's obelisks stand corner first).
+- **Moss under warm lamps** turns to yellow blots: keep it faint and cool
+  (`mossy(…, strong=0.20)`).
+- **Near pictures** lie side by side in one sheet. `tuck=True` in `cut.py` puts a
+  small one under a shorter neighbor, so the sheet stays within its memory.
+
 ## One scene, cut into pictures
 
 Everything is one scene seen by one camera, and the brush, the pen and the
@@ -449,8 +529,12 @@ watching):
   Where a court's cover already reached further before its remake, its own
   `spill.py` may ask for as much, piece by piece
   (`SPILL = {2: dict(above=5, left=3, right=3)}`), and never for more:
-  `today_spill.json` has what each piece had, `court-spill.test.ts` holds the
-  two together.
+  `today_spill.json` has what each piece had (a Spire zone's are in
+  `today_spill_spire.json`, written by `look/spire-spill.spec.ts`),
+  `court-spill.test.ts` holds the two together. Let a body fill its footprint
+  whole and only its ornament rise: a moon or a crystal's point drawn inside the
+  footprint leaves the stone small, and at phone size the cover then looks
+  smaller than what is solid.
 - **Calm where people fight, not empty.** The middle is what players look at,
   so it carries the court: a few broad forms (a lit slope, a cooler lee) that
   curve round the stones and the hazards, nothing smaller than a fighter with

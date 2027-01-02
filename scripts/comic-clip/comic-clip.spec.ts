@@ -28,10 +28,10 @@
  * panel opened and each sound played, s (scripts/story-audio/).
  */
 import { expect, test } from "@playwright/test";
-import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { encodeClip, encodeStrip, replaceSound } from "./encode";
 import {
   call,
   FPS,
@@ -51,7 +51,6 @@ const STRIP =
 /** Who the player is; the harness's own if none is named. */
 const YOU = process.env.YOU;
 const OUT = resolve(process.env.OUT ?? "comic-clips");
-const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 /** Settings → Reduce motion, on. */
 const REDUCED = process.env.MOTION === "reduced";
 /** Which answer it picks, from 1. */
@@ -81,52 +80,6 @@ const PLACE_AT = process.env.PLACE_AT
   : undefined;
 /** Write down when each panel opened and each sound played. */
 const LOG = !!process.env.LOG;
-/** Frames across a strip's sheet, and down it. */
-const SHEET = { across: 5, down: 6 };
-
-const ffmpeg = (...args: string[]) =>
-  execFileSync(FFMPEG, ["-y", "-loglevel", "error", ...args]);
-
-interface Sound {
-  rate: number;
-  pcm: string;
-}
-/** ffmpeg's arguments to read a soundtrack, kept in `folder`. */
-function readsSound(folder: string, { rate, pcm }: Sound) {
-  const raw = join(folder, "sound.pcm");
-  writeFileSync(raw, Buffer.from(pcm, "base64"));
-  const how = ["-f", "s16le", "-ar", String(rate), "-ac", "1"];
-  return [...how, "-i", raw];
-}
-const AAC = ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"];
-
-const encodeClip = (frames: string, file: string, sound: Sound) =>
-  ffmpeg(
-    ...["-framerate", String(FPS), "-i", join(frames, "%04d.jpg")],
-    ...readsSound(frames, sound),
-    ...["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20"],
-    ...["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"],
-    ...[...AAC, file],
-  );
-
-/** The clip already filmed, with this sound under it. */
-function replaceSound(folder: string, file: string, sound: Sound) {
-  const out = join(folder, "clip.mp4");
-  ffmpeg(
-    ...["-i", file, ...readsSound(folder, sound)],
-    ...["-map", "0:v", "-map", "1:a", "-c:v", "copy", ...AAC, out],
-  );
-  copyFileSync(out, file);
-}
-
-const encodeStrip = (frames: string, file: string) =>
-  ffmpeg(
-    ...["-framerate", "1", "-i", join(frames, "%04d.jpg")],
-    "-vf",
-    `scale=560:-2:flags=lanczos,tile=${SHEET.across}x${SHEET.down}:padding=6:color=magenta`,
-    ...["-q:v", "3", file],
-  );
-
 for (const id of COMICS)
   for (const lang of LANGS)
     test(`${id} in ${lang}`, async ({ browser }) => {
