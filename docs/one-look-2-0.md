@@ -10,8 +10,8 @@ An audit only: nothing in the game was changed for it. Looked at on
 screen. Paths are under `apps/client/src/` unless they start elsewhere.
 
 In short: **2 places surely show an old drawing (A), 6 are doubtful (B)**, and
-about **7.6 MB of
-pictures** ship in the app that no screen shows (C).
+about
+**7.6 MB of pictures** ship in the app that no screen shows (C).
 
 ## A. Certain: the old look is on a screen today
 
@@ -98,7 +98,7 @@ the owner decides.
 ### B4. The towers far behind a climb's end
 
 `results/stage/towers/far-towers.webp`: plain lilac towers with a zigzag stair,
-like A3's old one. If they are other towers they are fine; if each is meant to
+like A1's old one. If they are other towers they are fine; if each is meant to
 be the Spire, they are old.
 
 ### B5. "Raid Coliseum" as the name of the Spire's zone 1
