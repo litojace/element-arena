@@ -28,7 +28,12 @@ import {
  */
 const BOTH = { armL: true, armR: true };
 /** Whose raised arms are their own drawing, and not plush/raised-arm.ts. */
-const OWN_ARMS = { sunbara: "approved as they are", halcyra: "a wing" };
+const OWN_ARMS = {
+  sunbara: "approved as they are",
+  halcyra: "a wing",
+  glacelle: "a fin",
+  duskveil: "a wide sleeve",
+};
 const IDS = Object.keys(POLISHED) as CharacterId[];
 afterEach(() => IDS.forEach((id) => useRedesign(id, null)));
 

@@ -1,5 +1,4 @@
-import { line, mirrored, path } from "../../../../champion-redesign/kit";
-import { DRESS_SLEEVES } from "../../../../champion-redesign/duskveil-dress";
+import { line, path } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { garment, GOWN } from "../../alma-mexicana/garment";
 import { fadedOut } from "../../armhole";
@@ -8,12 +7,8 @@ import { clothFill, fabric } from "../../fabric";
 import { headShade } from "../../folds";
 import { softGlow } from "../../starlight-idol/props/soft-glow";
 import { belt } from "../../stars-stripes/props/belt";
-import type {
-  Kit,
-  TailoredCostume,
-  TailoredLayers,
-  TailorView,
-} from "../../types";
+import type { Kit, TailoredCostume, TailorView } from "../../types";
+import { dressSleeves, type DressCut } from "../../wraith";
 import { cape } from "../props/cape";
 import { FURS } from "../props/furs";
 import { stripe } from "../props/suit";
@@ -68,7 +63,7 @@ const robe = (k: Kit, dir: RedesignView) =>
 const sleeve = (
   k: Kit,
   name: string,
-  { cloth, edge, ends, cuff, folds, light }: (typeof DRESS_SLEEVES)["front"],
+  { cloth, edge, ends, cuff, folds, light }: DressCut,
 ) =>
   k.form(
     cloth,
@@ -80,18 +75,7 @@ const sleeve = (
       headShade(k, SLATE, [110, 126]),
     { outline: edge },
   ) + (ends?.map((run) => fadedOut(run, INK)).join("") ?? "");
-const sleeves = ({ dir }: TailorView): TailoredLayers => {
-  const { front, side } = DRESS_SLEEVES;
-  return dir === "left"
-    ? { armR: { keep: side.paw, over: (k) => sleeve(k, "near", side) } }
-    : {
-        armR: { keep: front.paw, over: (k) => sleeve(k, "r", front) },
-        armL: {
-          keep: "M100 153.6L20 153.6L20 200L100 200Z",
-          over: (k) => mirrored(sleeve(k, "l", front)),
-        },
-      };
-};
+const sleeves = (view: TailorView) => dressSleeves(view, sleeve, 153.6);
 /**
  * Duskveil "Duskwatch": the night patrol, in a slate robe and a short cape
  * with a straight hem, shut by a crescent of moonstone.

@@ -3,10 +3,8 @@ import {
   flat,
   group,
   line,
-  mirrored,
   path,
 } from "../../../../champion-redesign/kit";
-import { DRESS_SLEEVES } from "../../../../champion-redesign/duskveil-dress";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { sideOf, type Side } from "../../alma-mexicana/garment";
 import { strawHat, type StrawHat } from "../../alma-mexicana/props/straw-hat";
@@ -17,12 +15,8 @@ import { drape, sewn, type Drape } from "../../drape";
 import { clothFill, fabric } from "../../fabric";
 import { fold, headShade, seam } from "../../folds";
 import { frontOf } from "../../stars-stripes/props/open-vest";
-import type {
-  Kit,
-  TailoredCostume,
-  TailoredLayers,
-  TailorView,
-} from "../../types";
+import type { Kit, TailoredCostume, TailorView } from "../../types";
+import { dressSleeves, type DressCut } from "../../wraith";
 import { lapels, onFront } from "../props/lapels";
 import { softGlow } from "../props/soft-glow";
 
@@ -149,7 +143,7 @@ const coat = (k: Kit, dir: RedesignView) => {
 const sleeve = (
   k: Kit,
   name: string,
-  { cloth, edge, ends, cuff, folds, light }: (typeof DRESS_SLEEVES)["front"],
+  { cloth, edge, ends, cuff, folds, light }: DressCut,
 ) =>
   k.form(
     cloth,
@@ -161,18 +155,7 @@ const sleeve = (
       headShade(k, BLACK, [110, 126]),
     { outline: edge },
   ) + (ends?.map((run) => fadedOut(run, INK)).join("") ?? "");
-const sleeves = ({ dir }: TailorView): TailoredLayers => {
-  const { front, side } = DRESS_SLEEVES;
-  return dir === "left"
-    ? { armR: { keep: side.paw, over: (k) => sleeve(k, "near", side) } }
-    : {
-        armR: { keep: front.paw, over: (k) => sleeve(k, "r", front) },
-        armL: {
-          keep: "M100 153.6L20 153.6L20 200L100 200Z",
-          over: (k) => mirrored(sleeve(k, "l", front)),
-        },
-      };
-};
+const sleeves = (view: TailorView) => dressSleeves(view, sleeve, 153.6);
 
 // ------------------------------------------------------------------- The hat
 /** One red rose, seen a little from the side, two leaves under it. */

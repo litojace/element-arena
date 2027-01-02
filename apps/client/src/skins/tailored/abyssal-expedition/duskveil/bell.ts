@@ -1,17 +1,17 @@
-import {
-  dot,
-  line,
-  mirrored,
-  path,
-  type Pt,
-} from "../../../../champion-redesign/kit";
+import { dot, line, path, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { fold, headShade } from "../../folds";
 import { softLight } from "../../neon-campus/props/soft-light";
-import type { Kit, Piece, TailoredLayers, TailorView } from "../../types";
-import { roundFace, WRAITH_SLEEVE, wraithSleeves } from "../../wraith";
+import type { Kit, TailoredLayers, TailorView } from "../../types";
+import {
+  roundFace,
+  WRAITH_CUFF,
+  farWraithSleeve,
+  wraithSleeves,
+  type WraithSleeve,
+} from "../../wraith";
 import { BRONZE } from "../props/metal";
 import { neckRing } from "../props/neck-ring";
 import { CANVAS, GHOST, INK } from "./cloth";
@@ -81,9 +81,9 @@ export const porthole = (dir: RedesignView) => {
     bolts.map((at) => bolt(at, 2.1)).join("")
   );
 };
-const sleeve: Piece = (k) =>
+const sleeve: WraithSleeve = (k, cut) =>
   k.form(
-    `${WRAITH_SLEEVE.edge}Z`,
+    cut.cloth,
     clothFill(k, "sleeve", CANVAS, [114, 120, 150, 156]),
     line(
       "M124 128Q134 138 137 152M116 126Q124 136 128 150",
@@ -91,9 +91,10 @@ const sleeve: Piece = (k) =>
       2,
       0.6,
     ) + headShade(k, CANVAS, [114, 132]),
+    { outline: cut.allRound },
   ) +
   k.form(
-    WRAITH_SLEEVE.cuff,
+    WRAITH_CUFF,
     clothFill(k, "cuff", BRONZE, [126, 148, 153, 158]),
     line("M127 150Q140 154.6 151 147.6", BRONZE.light, 1.2),
   );
@@ -104,7 +105,7 @@ const HAND = {
   left: "M100 146H20V200H100Z",
 };
 export const sleeves = (view: TailorView): TailoredLayers => {
-  const { armL, armR } = wraithSleeves(view, sleeve);
+  const { armL, armR } = wraithSleeves(view, sleeve, INK);
   return view.dir === "left"
     ? { armR: { ...armR, keep: HAND.near } }
     : {
@@ -113,8 +114,7 @@ export const sleeves = (view: TailorView): TailoredLayers => {
       };
 };
 /** In profile the far sleeve shows past the bell's front. */
-export const farSleeve: Piece = (k) =>
-  `<g transform="translate(8 0)">${mirrored(sleeve(k))}</g>`;
+export const farSleeve = farWraithSleeve(sleeve);
 /** Its own crook holds up the bell's lamp: ghost light in a bronze cage. */
 export const lamp = (k: Kit) =>
   `<g transform="translate(179 98)">${

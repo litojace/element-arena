@@ -4,8 +4,8 @@ import { shoulderCloth } from "../../bodice";
 import { drape, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { fold, headShade } from "../../folds";
-import type { Kit, Piece, TailorView } from "../../types";
-import { WRAITH_SLEEVE, wraithRobe } from "../../wraith";
+import type { Piece, TailorView } from "../../types";
+import { WRAITH_CUFF, wraithRobe, type WraithSleeve } from "../../wraith";
 import { sideOf, type Side } from "../middle-jacket";
 import { sideClosing } from "../side-closing";
 import { sash } from "../sash";
@@ -51,9 +51,9 @@ export const gown =
     );
   };
 /** Its wide sleeve, the cream lining folded back over the end. */
-export const sleeve: Piece = (k: Kit) =>
+export const sleeve: WraithSleeve = (k, cut) =>
   k.form(
-    `${WRAITH_SLEEVE.edge}Z`,
+    cut.cloth,
     clothFill(k, "sleeve", INDIGO, [116, 120, 150, 156]),
     fold(
       k,
@@ -69,10 +69,10 @@ export const sleeve: Piece = (k: Kit) =>
       shoulderCloth(k, INDIGO) +
       headShade(k, INDIGO, SHADE) +
       k.form(
-        WRAITH_SLEEVE.cuff,
+        WRAITH_CUFF,
         clothFill(k, "cuff", CREAM, [126, 150, 152, 154]),
         line("M127 154.4Q141 158.6 152.6 151.6", CREAM.deep, 1, 0.8),
         { kind: "seam" },
       ),
-    { outline: WRAITH_SLEEVE.edge },
+    { outline: cut.edge },
   );

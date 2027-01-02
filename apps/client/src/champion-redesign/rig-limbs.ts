@@ -111,7 +111,12 @@ export type RaisedArms = Record<"armL" | "armR", boolean>;
  * which arms are now raised.
  */
 export function reachLimbs(
-  { armReach, raisedAsResting, raisedGrows = RAISED_TO.front }: Redesign,
+  {
+    armReach,
+    raisedAsResting,
+    raisedAt = RAISED_AT,
+    raisedGrows = RAISED_TO.front,
+  }: Redesign,
   arms: Arms,
   dir: Facing,
   was: RaisedArms,
@@ -132,7 +137,8 @@ export function reachLimbs(
       Math.max(0, (turn - REACH_FROM) / (REACH_FULL - REACH_FROM)),
     );
     const eased = k * k * (3 - 2 * k);
-    now[name] = drawn[name] && turn > (was[name] ? LOWERED_AT : RAISED_AT);
+    now[name] =
+      drawn[name] && turn > raisedAt - (was[name] ? RAISED_AT - LOWERED_AT : 0);
     if (!lateral) limb.x += out * armReach.slide * eased;
     limb.scaleY *=
       now[name] && !raisedAsResting

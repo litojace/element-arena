@@ -4,8 +4,13 @@ import { opening, plate, rivets, rune } from "../../armor/steel";
 import { clothFill } from "../../fabric";
 import { fold } from "../../folds";
 import type { Kit, Piece, TailorView } from "../../types";
-import { WRAITH_SLEEVE, wraithRobe, wraithSleeves } from "../../wraith";
-import { CRIMSON, STEEL, thorn, VELVET } from "./crimson";
+import {
+  WRAITH_CUFF,
+  type WraithSleeve,
+  wraithRobe,
+  wraithSleeves,
+} from "../../wraith";
+import { CRIMSON, INK, STEEL, thorn, VELVET } from "./crimson";
 
 /** A breastplate drawn in at the waist, a drop of light on the heart. */
 const BREAST: BreastCut = {
@@ -92,15 +97,15 @@ const claws = (k: Kit) =>
     .join("");
 /** A wide velvet sleeve lined with crimson, two lames down the arm. */
 const sleeve =
-  (stage: number): Piece =>
-  (k) =>
+  (stage: number): WraithSleeve =>
+  (k, cut) =>
     claws(k) +
     k.form(
-      `${WRAITH_SLEEVE.edge}Z`,
+      cut.cloth,
       clothFill(k, "sleeve", VELVET, [116, 120, 150, 156]),
-      flat(WRAITH_SLEEVE.cuff, CRIMSON.base) +
+      flat(WRAITH_CUFF, CRIMSON.base) +
         line("M126 149Q140 154 152 146", CRIMSON.light, 1.8, 0.9),
-      { outline: WRAITH_SLEEVE.edge },
+      { outline: cut.edge },
     ) +
     plate(
       k,
@@ -112,7 +117,7 @@ const sleeve =
     rune(STEEL, "M132 141Q140 143 147 140", 1.3) +
     (stage < 2 ? "" : thorn(k, "elbow", 150, 138, 15, 58, 4.4));
 export const sleeves = (view: TailorView) =>
-  wraithSleeves(view, sleeve(view.stage));
+  wraithSleeves(view, sleeve(view.stage), INK);
 
 /** Three plates to a shoulder like a folded wing, thorns on it from Stage II. */
 const spaulder = (k: Kit, name: string, stage: number) =>

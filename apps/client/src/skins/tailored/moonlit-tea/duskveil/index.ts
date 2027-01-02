@@ -2,13 +2,8 @@ import { line } from "../../../../champion-redesign/kit";
 import { shoulderCloth } from "../../bodice";
 import { clothFill } from "../../fabric";
 import { fold, headShade } from "../../folds";
-import type {
-  Piece,
-  TailoredCostume,
-  TailoredLayers,
-  TailorView,
-} from "../../types";
-import { WRAITH_SLEEVE, wraithSleeves } from "../../wraith";
+import type { TailoredCostume, TailoredLayers, TailorView } from "../../types";
+import { wraithSleeves, type WraithSleeve } from "../../wraith";
 import { tied } from "../bow";
 import { BLEACHED, INDIGO, SHADE } from "../cloth";
 import { FLARED } from "../fits";
@@ -21,9 +16,9 @@ import { blossom, INK, PRINT } from "./blossom";
 const dye = INDIGO.darkest;
 /** Its own wide sleeve, in the robe's cloth; the open end shows the inside. */
 const MOUTH = "M126.4 156.4Q142 161 153.4 154";
-const sleeve: Piece = (k) =>
+const sleeve: WraithSleeve = (k, cut) =>
   k.form(
-    `${WRAITH_SLEEVE.edge}Z`,
+    cut.cloth,
     clothFill(k, "sleeve", dye, [116, 120, 150, 156]),
     fold(
       k,
@@ -41,7 +36,7 @@ const sleeve: Piece = (k) =>
       headShade(k, dye, SHADE) +
       line(MOUTH, dye.deep, 8, 0.7) +
       line(MOUTH, BLEACHED, 4.6),
-    { outline: WRAITH_SLEEVE.edge },
+    { outline: cut.edge },
   );
 /** Of its own arms only the hands stay. */
 const HANDS = {
@@ -50,7 +45,7 @@ const HANDS = {
   left: "M100 146H20V200H100Z",
 };
 const sleeves = (view: TailorView): TailoredLayers => {
-  const { armL, armR } = wraithSleeves(view, sleeve);
+  const { armL, armR } = wraithSleeves(view, sleeve, INK);
   return {
     ...(armL && { armL: { ...armL, keep: HANDS.left } }),
     armR: { ...armR, keep: view.dir === "left" ? HANDS.near : HANDS.right },

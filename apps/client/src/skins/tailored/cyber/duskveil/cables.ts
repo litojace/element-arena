@@ -2,7 +2,7 @@ import { dot, line, path, smooth } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { plate, rivets } from "../../armor/steel";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
-import { WRAITH_SLEEVE, wraithRobe, wraithSleeves } from "../../wraith";
+import { WRAITH_CUFF, wraithRobe, wraithSleeves } from "../../wraith";
 import { clothFill } from "../../fabric";
 import { headShade } from "../../folds";
 import { CHROME, INK } from "../props/paint";
@@ -74,15 +74,16 @@ export const cables = (k: Kit, dir: RedesignView) => {
 export const cableSleeves = (view: TailorView): TailoredLayers =>
   wraithSleeves(
     view,
-    (k) =>
+    (k, cut) =>
       k.form(
-        `${WRAITH_SLEEVE.edge}Z`,
+        cut.cloth,
         clothFill(k, "sleeve", ROBE, [116, 120, 150, 152]),
         headShade(k, ROBE, [112, 130]),
-        { outline: WRAITH_SLEEVE.edge },
+        { outline: cut.edge },
       ) +
-      plate(k, "cuff", WRAITH_SLEEVE.cuff, VIOLET, {
+      plate(k, "cuff", WRAITH_CUFF, VIOLET, {
         span: [126, 148, 152, 158],
         rim: 1.1,
       }),
+    INK,
   );

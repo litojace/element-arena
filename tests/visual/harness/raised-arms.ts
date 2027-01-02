@@ -6,9 +6,12 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { rigAssets } from "../../../apps/client/src/animation/assets";
 import type { AnimationState } from "../../../apps/client/src/animation/controller";
 import { FighterRig } from "../../../apps/client/src/animation/rig";
+import { RAISED_AT } from "../../../apps/client/src/champion-redesign/rig-limbs";
+import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import type { SkinLook } from "../../../apps/client/src/creature-design";
 import { previewOverShoulders } from "../../../apps/client/src/skins/tailored/over-shoulders";
 import { ANGLE } from "./champion-moves";
+import { bluntEnds } from "./line-ends";
 
 export interface ArmScene {
   id: CharacterId;
@@ -187,12 +190,19 @@ export function raisedArms(
       },
     };
   };
-  /** Whether a pixel is round the joint of an arm that is raised, or of any. */
+  /** Its arms that are up (Mystowl has none: its wings are), in a drawing of their own or in the resting one. */
+  const upArms = (rig: FighterRig) => {
+    const { raised } = rig as unknown as Pick<ArmFrame, "raised">;
+    return ARMS.filter((arm) => {
+      const { visible, rotation } = rig["images"].get(arm)!;
+      return visible && (raised[arm] || Math.abs(rotation) > RAISED_AT);
+    });
+  };
+  /** Whether a pixel is round the joint of an arm that is up, or of any. */
   const roundJoint = (rig: FighterRig, which: "raised" | "any" = "raised") => {
-    const { raised } = rig as unknown as Pick<ArmFrame, "raised">,
-      joints = ARMS.filter((arm) => which === "any" || raised[arm]).map((arm) =>
-        rig["images"].get(arm)!.getWorldTransformMatrix(),
-      );
+    const joints = (which === "any" ? ARMS : upArms(rig)).map((arm) =>
+      rig["images"].get(arm)!.getWorldTransformMatrix(),
+    );
     return (x: number, y: number) =>
       joints.some(
         ({ tx, ty }) => Math.hypot(x - tx, y - ty) < ROUND_JOINT * scale,
@@ -245,9 +255,8 @@ export function raisedArms(
           const at = (Math.round(y) * cell.width + Math.round(x)) * 4;
           return 0.3 * stage[at] + 0.59 * stage[at + 1] + 0.11 * stage[at + 2];
         };
-        const { raised } = rigs[i] as unknown as Pick<ArmFrame, "raised">;
         return Object.fromEntries(
-          ARMS.filter((arm) => raised[arm]).map((arm) => {
+          upArms(rigs[i]).map((arm) => {
             const to = images.get(arm)!.getWorldTransformMatrix(),
               down = [-Math.sin(to.rotation), Math.cos(to.rotation)];
             const dips = TRACKS.map((beside) => {
@@ -287,9 +296,8 @@ export function raisedArms(
           for (const [part, image] of images) image.setVisible(show(part));
           return pixels();
         };
-        const { raised } = rigs[i] as unknown as Pick<ArmFrame, "raised">;
-        const isUp = (part: string) =>
-          (part === "armL" || part === "armR") && raised[part];
+        const up: readonly string[] = upArms(rigs[i]),
+          isUp = (part: string) => up.includes(part);
         const none = seen(() => false),
           torso = seen((part) => part === "body"),
           armless = seen((part) => !isUp(part)),
@@ -427,6 +435,38 @@ export function raisedArms(
             )
               count++;
         return +(count / scale).toFixed(1);
+      });
+    },
+    /**
+     * The lines of its raised arms that stop short near their shoulders, for
+     * each scene: where each does (rig units from the joint).
+     */
+    looseEnds() {
+      return scenes.map((_, i) => {
+        rigs.forEach((rig, j) => rig.setVisible(i === j));
+        // A victory's sparks fly across the lines.
+        rigs[i]["effects"].setVisible(false);
+        const up = upArms(rigs[i]).map((arm) => rigs[i]["images"].get(arm)!),
+          near = roundJoint(rigs[i]),
+          { light, through } = seeThroughs(),
+          whole = pixels();
+        up.forEach((arm) => arm.setVisible(false));
+        const armless = pixels();
+        up.forEach((arm) => arm.setVisible(true));
+        rigs[i]["effects"].setVisible(true);
+        const ends = bluntEnds({
+          ...cell,
+          ink: (x, y) => through(x, y) < 0.1 && light(x, y) < INK_LIGHT,
+          near: (x, y) =>
+            near(x, y) && apart(whole, armless, y * cell.width + x) > HIDDEN,
+          line: (CHAMPION_OUTLINE / 2) * scale,
+        });
+        return ends.map(({ x, y }) =>
+          up.map((arm) => {
+            const { tx, ty } = arm.getWorldTransformMatrix();
+            return [x - tx, y - ty].map((d) => +(d / scale).toFixed(1));
+          }),
+        );
       });
     },
     /** A picture of each in turn, side by side. */

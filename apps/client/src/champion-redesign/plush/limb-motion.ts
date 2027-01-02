@@ -7,8 +7,16 @@ export type Motion = Pick<
 
 /** The plush tails are fat and lie on the floor: they swing up from it. */
 const LOW_TAIL = 0.07;
-/** Paws: they cross the belly less than long arms did, and raise to the side. */
-const RAISE = 1.5;
+/**
+ * Paws cross the belly less than long arms did, and raise to the side: past
+ * `to` (radians) they rise by this share of the rest of the move.
+ */
+const RAISE = { to: 1.5, past: 0.55 };
+/** The same beside a hood that hangs over the shoulder: lower, clear of it. */
+const BESIDE_HOOD: typeof RAISE = { to: 0.8, past: 0.32 };
+/** A turn outward (above 0) or in over the belly. */
+const fromFront = (out: number, { to, past }: typeof RAISE) =>
+  out < 0 ? out * 0.5 : out > to ? to + (out - to) * past : out;
 /** A turn that eases toward `most` and never passes it. */
 export const softly = (turn: number, most: number) =>
   most * Math.tanh(turn / most);
@@ -22,9 +30,7 @@ const inProfile = (turn: number, casting: boolean, most: number) =>
 export const PAWS: Motion = {
   limbSwing(turn, { up, casting, lateral }) {
     if (lateral) return inProfile(turn, casting, FORWARD);
-    const out = turn * up;
-    if (out < 0) return turn * 0.5;
-    return out > RAISE ? up * (RAISE + (out - RAISE) * 0.55) : turn;
+    return up * fromFront(turn * up, RAISE);
   },
   armReach: { slide: 4, length: 1.55 },
   tailDrop: LOW_TAIL,
@@ -108,6 +114,19 @@ export const LOW_PAWS: Motion = {
     pose.lateral && !pose.casting
       ? softly(turn, LOW_FORWARD)
       : PAWS.limbSwing!(turn, pose),
+};
+/**
+ * Wide sleeves over a robe, under a hood whose hem hangs to the shoulders:
+ * raised, one keeps its length and its place, and points out past the hood.
+ */
+export const WIDE_SLEEVES: Motion = {
+  ...PAWS,
+  armReach: { slide: 0, length: 1.1 },
+  raisedArms: ["down", "up"],
+  limbSwing: (turn, pose) =>
+    pose.lateral
+      ? PAWS.limbSwing!(turn, pose)
+      : pose.up * fromFront(turn * pose.up, BESIDE_HOOD),
 };
 /** Folded wings: in profile a strike spreads them back, where paws reach. */
 export const WINGS: Motion = {

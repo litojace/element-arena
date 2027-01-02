@@ -1,7 +1,8 @@
 // Close-ups of champions at the moment of each move when an arm is highest, on
 // the game's own rig, and a table of how every arm went and how much of
 // what lies on the torso they hide, and whether a line crosses their shoulders
-// or the background shows through them (<out>.json).
+// or the background shows through them, or an outline has no ink or stops short
+// (<out>.json).
 //   npx tsx scripts/champion-redesign/raised-arms-sheet.ts <out.png> <champion,…|all> [dirs] [moves] [skin,…|all]
 // skins: of those champions, each in a cell of its own; "all" is every one.
 // dirs: down,left,right,up. SCALE: px a rig unit (6 is 3x a battle's).
@@ -80,7 +81,9 @@ await withHarness(() =>
         const hidden = arms.hidden() as number[],
           ink = arms.inkAcross() as object[],
           through = arms.seeThrough() as number[],
-          holes = arms.holes() as number[];
+          holes = arms.holes() as number[],
+          bare = arms.bareEdge() as number[],
+          loose = arms.looseEnds() as object[];
         return {
           url: arms.picture() as string,
           told: told.map((t: object, i: number) => ({
@@ -88,6 +91,8 @@ await withHarness(() =>
             ink: ink[i],
             through: through[i],
             holes: holes[i],
+            bare: bare[i],
+            loose: loose[i],
             ...t,
           })),
         };

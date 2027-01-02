@@ -1,11 +1,9 @@
-import { DRESS_SLEEVES } from "../../../../champion-redesign/duskveil-dress";
 import {
   airLight,
   dot,
   flat,
   group,
   line,
-  mirrored,
   smooth,
   type Pt,
 } from "../../../../champion-redesign/kit";
@@ -16,12 +14,8 @@ import { drape, sewn, type Drape } from "../../drape";
 import { clothFill, fabric } from "../../fabric";
 import { fold, headShade } from "../../folds";
 import { lit } from "../../glow";
-import type {
-  Kit,
-  TailoredCostume,
-  TailoredLayers,
-  TailorView,
-} from "../../types";
+import type { Kit, TailoredCostume, TailorView } from "../../types";
+import { dressSleeves, type DressCut } from "../../wraith";
 import { sideOf, type Side } from "../garment";
 import { at, dahlia, marigold, ROSE, SUN } from "../props/flowers";
 import { strawHat, type StrawHat } from "../props/straw-hat";
@@ -155,11 +149,10 @@ const gown = (k: Kit, dir: RedesignView) => {
 };
 
 // ------------------------------------------------------------- The sleeves
-type Cut = (typeof DRESS_SLEEVES)[keyof typeof DRESS_SLEEVES];
 const sleeve = (
   k: Kit,
   name: string,
-  { cloth, edge, ends, cuff, folds, light }: Cut,
+  { cloth, edge, ends, cuff, folds, light }: DressCut,
 ) =>
   group(
     k.form(
@@ -173,24 +166,7 @@ const sleeve = (
     ) + (ends?.map((run) => fadedOut(run, INK)).join("") ?? ""),
     "matrix(1 0 0 .95 0 5.9)",
   );
-const sleeves = ({ dir }: TailorView): TailoredLayers =>
-  dir === "left"
-    ? {
-        armR: {
-          keep: "M40 149H122V200H40Z",
-          over: (k) => sleeve(k, "near", DRESS_SLEEVES.side),
-        },
-      }
-    : {
-        armR: {
-          keep: "M100 149H180V200H100Z",
-          over: (k) => sleeve(k, "r", DRESS_SLEEVES.front),
-        },
-        armL: {
-          keep: "M100 149L20 149L20 200L100 200Z",
-          over: (k) => mirrored(sleeve(k, "l", DRESS_SLEEVES.front)),
-        },
-      };
+const sleeves = (view: TailorView) => dressSleeves(view, sleeve, 149);
 
 // ----------------------------------------------------------------- The hat
 /** An ostrich plume from its root: a curling spine, soft barbs along it. */

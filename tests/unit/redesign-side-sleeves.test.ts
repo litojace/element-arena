@@ -99,7 +99,7 @@ describe.each(Object.entries(SEWN))("a sleeve %s", (_, sew) => {
 
 it("Duskveil's sleeve has no line from the armpit up to the neck", () => {
   const { kit, pieces } = sewingKit();
-  duskveilSleeves(kit, "down", SLEEVE, { armL: "", armR: "" });
+  duskveilSleeves(kit, "down", SLEEVE, "rest", { armL: "", armR: "" });
   for (const { outline } of pieces)
     expect(apart(outline[0], outline.at(-1)!)).toBeGreaterThan(12);
 });

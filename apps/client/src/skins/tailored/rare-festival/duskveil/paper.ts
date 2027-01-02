@@ -2,8 +2,13 @@ import { group, line, path } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { clothFill } from "../../fabric";
 import { headShade } from "../../folds";
-import type { Kit, Piece, TailoredCostume } from "../../types";
-import { WRAITH_SLEEVE, wraithRobe, wraithSleeves } from "../../wraith";
+import type { Kit, TailoredCostume } from "../../types";
+import {
+  WRAITH_CUFF,
+  wraithRobe,
+  wraithSleeves,
+  type WraithSleeve,
+} from "../../wraith";
 import { silkTassel } from "../kit/tassel";
 import { KEEPER } from "./cloth";
 
@@ -30,9 +35,9 @@ const long = (k: Kit, dir: RedesignView) =>
             2,
           )),
   );
-const sleeve: Piece = (k) =>
+const sleeve: WraithSleeve = (k, cut) =>
   k.form(
-    `${WRAITH_SLEEVE.edge}Z`,
+    cut.cloth,
     clothFill(k, "sleeve", robe, [114, 120, 150, 156]),
     line(
       "M124 128Q134 138 137 152M116 126Q124 136 128 150",
@@ -40,9 +45,10 @@ const sleeve: Piece = (k) =>
       2,
       0.6,
     ) + headShade(k, robe, [114, 132]),
+    { outline: cut.allRound },
   ) +
   k.form(
-    WRAITH_SLEEVE.cuff,
+    WRAITH_CUFF,
     clothFill(k, "cuff", crimson, [126, 150, 153, 156]),
     line("M127 149.6Q140 154.2 151 147.4", gold, 1.4),
   );
@@ -82,7 +88,7 @@ const knot = (k: Kit, dir: RedesignView) => {
 export const PAPER_LANTERN: TailoredCostume = {
   takesOff: ["scarf"],
   dress: (view) => ({
-    ...wraithSleeves(view, sleeve),
+    ...wraithSleeves(view, sleeve, ink),
     body: { over: (k) => long(k, view.dir) + knot(k, view.dir) },
   }),
 };

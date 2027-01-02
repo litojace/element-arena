@@ -43,9 +43,11 @@ describe("a costume worn on a redesigned champion", () => {
     expect(widestSwing("tidefin", BACK, "wave", MANTLE)).toBeLessThan(0.08);
   });
 
-  it("leaves the champion's own sash as lively as it was", () => {
+  it("keeps the champion's own kerchief on its neck, and lets it give", () => {
     useRedesign("tidefin", POLISHED.tidefin!);
-    expect(widestSwing("tidefin", BACK, "wave")).toBeGreaterThan(0.2);
+    const swing = widestSwing("tidefin", BACK, "wave");
+    expect(swing).toBeLessThan(0.08);
+    expect(swing).toBeGreaterThan(0.03);
   });
 
   it("sits firmly on its head when it is hit", () => {

@@ -6,8 +6,13 @@ import { goldCollar, heartOf } from "../../vestment/mantle";
 import { gloss, goldLine, tile } from "../../vestment/porcelain";
 import { silkPanel } from "../../vestment/robe";
 import { stone } from "../../vestment/stone";
-import { WRAITH_SLEEVE, wraithRobe, wraithSleeves } from "../../wraith";
-import { MOONLIT, NIGHT, stars, WARE, waves } from "./ware";
+import {
+  WRAITH_CUFF,
+  wraithRobe,
+  wraithSleeves,
+  type WraithSleeve,
+} from "../../wraith";
+import { INK, MOONLIT, NIGHT, stars, WARE, waves } from "./ware";
 
 const HEM = "M54 167Q100 182 146 167";
 const TIDE = "M52 160q6 -6 11 0t11 0t11 0t11 0t11 0t11 0t11 0t11 0t11 0";
@@ -128,9 +133,9 @@ export const collar =
       : stone(k, "heart", WARE, heartOf(dir), 4.4 + stage * 0.5));
 
 /** Wide moonlit sleeves with the night in the cuff. */
-const sleeve: Piece = (k) =>
+const sleeve: WraithSleeve = (k, cut) =>
   k.form(
-    `${WRAITH_SLEEVE.edge}Z`,
+    cut.cloth,
     clothFill(k, "sleeve", MOONLIT, [116, 120, 150, 156]),
     fold(
       k,
@@ -143,9 +148,9 @@ const sleeve: Piece = (k) =>
       9,
       MOONLIT,
     ) +
-      flat(WRAITH_SLEEVE.cuff, NIGHT.base) +
+      flat(WRAITH_CUFF, NIGHT.base) +
       goldLine("M126 148.8Q140 153.8 152 145.8", 1.8) +
       stars([[140, 155.4, 2.6]]),
-    { outline: WRAITH_SLEEVE.edge },
+    { outline: cut.edge },
   );
-export const sleeves = (view: TailorView) => wraithSleeves(view, sleeve);
+export const sleeves = (view: TailorView) => wraithSleeves(view, sleeve, INK);

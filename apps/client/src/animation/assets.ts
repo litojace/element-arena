@@ -770,12 +770,13 @@ export const raisedArmFits = (
   dir: Facing,
   arm: "armL" | "armR",
   svg: string,
-) =>
-  !WORN.test(svg) ||
-  (!isHeldUp(svg) &&
-    (svg.includes(TAILORED)
-      ? !redesignOf(id)?.raisedAsResting
-      : !!armSeat(id, dir, arm)));
+) => {
+  if (!WORN.test(svg)) return true;
+  if (isHeldUp(svg)) return false;
+  const asResting = redesignOf(id)?.raisedAsResting;
+  if (asResting === "worn") return true;
+  return svg.includes(TAILORED) ? !asResting : !!armSeat(id, dir, arm);
+};
 /** The arms that rise in a view: in profile only the near one. */
 export const risingArms = (id: CharacterId, dir: Facing) =>
   raisedArmsOf(id, dir).filter(

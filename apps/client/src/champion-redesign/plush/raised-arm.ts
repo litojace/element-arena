@@ -103,6 +103,22 @@ const OVER: Shoulder = {
     ],
   ],
 };
+/** The same for an arm with a line round its shoulder (RaisedArm.lined): both
+ *  lines run in as far as that did, and only their ends thin out. */
+const OVER_LINED: Shoulder = {
+  edge: { from: "M7.6 -2.2Q9.1 1.8 8.6 6", to: "-8.6 6Q-9.1 1.8 -7.6 -2.2" },
+  swells: [1, -1].map((way) =>
+    (
+      [
+        [8.4, 0.2],
+        [7.6, -2.2],
+        [6.7, -4],
+        [5.6, -5.6],
+        [4.2, -7],
+      ] as const
+    ).map(([x, y]): Pt => [x * way, y]),
+  ),
+};
 /** Where a band goes round the wrist, from the shoulder. */
 export const RAISED_WRIST = 15.5;
 /** Three digging claws at the ends of the toes, short and round. */
@@ -153,6 +169,8 @@ export function onPalm(view: "down" | "left", art: string, lift = 0) {
  * its upper side, which can lie past the torso, is solid up to the neck.
  */
 const ROOT_FADES = [-2, -4.3, 0.1, 0.2] as const;
+/** The same for a lined arm, whose shoulder is out at the torso's edge. */
+const LINED_FADES = [0, -7, 0, -4.6] as const;
 /** The arm's own light over the color of its shoulder, out to the paw. */
 const lightFrom = (k: Kit, fur: Fur, longer: number) =>
   flat(
@@ -222,14 +240,14 @@ export function raisedArms(
   }: RaisedArm,
 ): Layers {
   const root = body.coat,
-    isOpen = !lined,
-    isOver = dir !== "left";
+    isOver = dir !== "left",
+    isOpen = !lined || isOver;
   // Out of a garment it is whole up to the armhole: only on its own body does
   // its root fade out.
   const melts = isOpen && !sleeveless;
   const coat =
     melts && isOver
-      ? k.linear("raised", ROOT_FADES, [
+      ? k.linear("raised", lined ? LINED_FADES : ROOT_FADES, [
           [0, shoulderTone(body), 0],
           [1, shoulderTone(body), 1],
         ])
@@ -258,7 +276,8 @@ export function raisedArms(
       : dot(0, 25.4, 4.8, 3.9, pad, 0.95) +
         dot(-6.6, 19.6, 1.9, 2.1, pad, 0.95) +
         dot(6.6, 19.6, 1.9, 2.1, pad, 0.95);
-  const across = isOver ? OVER : tucked ? TUCKED : OPEN;
+  const over = lined ? OVER_LINED : OVER,
+    across = isOver ? over : tucked ? TUCKED : OPEN;
   // Under a sleeve there is only the paw: no fur shows at the shoulder.
   const shape = edgeOf(sleeve ? OPEN.edge : WHOLE, longer);
   const arm =

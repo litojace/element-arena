@@ -10,11 +10,13 @@ import type { ArmScene } from "./harness/raised-arms";
  */
 const MOVES = ["wave", "victory"] as const;
 const VIEWS = ["down", "up"] as const;
+const ALL_ROUND = ["down", "left", "up"] as const;
 /** A line this much darker than the fur beside it is ink (0 to 255). */
 const INK = 45;
 /** What is drawn across their raised arm's root, and is no outline. */
 const CROSSED_BY: Partial<Record<CharacterId, string>> = {
   auralynx: "the crystal on its shoulder",
+  duskveil: "its scarf and its hood",
   halcyra: "its wing's feathers",
   sunbara: "its towel's hem",
 };
@@ -32,7 +34,8 @@ const LIES_OVER =
 /** How much of a shoulder the background may show through (rig units²). */
 const THROUGH = 0.5;
 /** What is see-through beside a raised shoulder, and is no hole in it. */
-const GLOWS = /^(auralynx-|coilemur-tesla-coil$|tidefin-nova-vanguard$)/;
+const GLOWS =
+  /^(auralynx-|glacelle-|coilemur-tesla-coil$|tidefin-nova-vanguard$)/;
 /** How much of the outline round a shoulder may have no ink (rig units). */
 const BARE = 0.5;
 /** What has no ink there, and is no open line of its arm. */
@@ -44,6 +47,10 @@ const BARE_BY: Partial<Record<CharacterId, string>> = {
  *  Duskveil's own wisp floats between its hood and its staff. */
 const SHINES_IN_A_GAP =
   /^(duskveil-|(auralynx-neon-campus|mossloth-treehugger|shadopus-nova-vanguard)$)/;
+/** What ends blunt beside their raised shoulder, and is no line of the arm. */
+const ENDS_BY: Partial<Record<CharacterId, string>> = {
+  auralynx: "the cord of its bracelet",
+};
 const SHEET = {
   cell: { width: 340, height: 330 },
   columns: 1,
@@ -73,6 +80,7 @@ async function measure(page: Page, scenes: ArmScene[]) {
         hidden: arms.hidden(),
         through: arms.seeThrough(),
         bare: arms.bareEdge(),
+        loose: arms.looseEnds(),
         holes: arms.holes(),
       };
     },
@@ -83,8 +91,9 @@ const scenesOf = (
   id: CharacterId,
   skin: ArmScene["skin"],
   moves: readonly ArmScene["move"][] = MOVES,
+  views: readonly ArmScene["dir"][] = VIEWS,
 ) =>
-  VIEWS.flatMap((dir) =>
+  views.flatMap((dir) =>
     moves.map((move): ArmScene => ({ id, move, dir, skin, at: "highest" })),
   );
 
@@ -107,6 +116,24 @@ for (const id of FIGHTER_IDS)
         ? [`${move} ${dir}: no ink along ${bare[i]}`]
         : []),
     ]);
+    expect(wrong).toEqual([]);
+  });
+
+// Duskveil's raised sleeve ended in the air beside its robe, each of its lines
+// cut short (owner, 1 Jan: an arm "missing its lines and its color").
+for (const id of FIGHTER_IDS)
+  test(`${id}: every line of a raised shoulder meets another or runs out`, async ({
+    page,
+  }) => {
+    const scenes = scenesOf(id, null, MOVES, ALL_ROUND),
+      { loose } = await measure(page, scenes);
+    const wrong = scenes.flatMap(({ dir, move }, i) =>
+      id in ENDS_BY
+        ? []
+        : loose[i].map(
+            (at) => `${move} ${dir}: a line stops short at ${at[0]}`,
+          ),
+    );
     expect(wrong).toEqual([]);
   });
 

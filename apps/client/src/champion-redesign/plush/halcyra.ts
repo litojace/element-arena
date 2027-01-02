@@ -373,7 +373,7 @@ export const halcyraPolished: Redesign = {
   },
   ...WINGS,
   raisedArms: ["down"],
-  raisedAsResting: true,
+  raisedAsResting: "bare",
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf({
