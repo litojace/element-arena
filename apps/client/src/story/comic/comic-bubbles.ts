@@ -50,6 +50,8 @@ interface Placing {
   size: string;
   work: Sliced<void>;
   spent: number;
+  /** The panel's pictures were only lent to be looked at. */
+  giveBack: () => void;
 }
 
 const pen = () => document.createElement("canvas").getContext("2d")!;
@@ -138,10 +140,12 @@ export class ComicBubbles {
   private next: ReturnType<typeof setTimeout> | undefined;
   private placing: Placing | undefined;
 
-  /** `nodes`: a place for each of the comic's pages, in its order. */
+  /** `nodes`: a place for each of the comic's pages, in its order; `lend`:
+   *  ComicStage's (a bubble keeps off what a panel's pictures show). */
   constructor(
     private readonly comic: Comic,
     private readonly nodes: readonly HTMLElement[],
+    private readonly lend: (panel: HTMLElement) => () => void,
   ) {
     this.firsts = firstLines(comic);
     this.pages = comic.pages.map((_, i) => this.spokenOn(i));
@@ -210,14 +214,17 @@ export class ComicBubbles {
   /** The panel's placing: the one under way, if it is still for its size. */
   private begin(panel: SpokenPanel, page: number): Placing {
     const size = this.sizeOf(panel);
-    if (this.placing?.panel !== panel || this.placing.size !== size)
+    if (this.placing?.panel !== panel || this.placing.size !== size) {
+      this.placing?.giveBack();
       this.placing = {
+        giveBack: this.lend(panel.node),
         panel,
         page,
         size,
         work: fillPanel(panel, this.firsts),
         spent: 0,
       };
+    }
     return this.placing;
   }
 
@@ -243,6 +250,7 @@ export class ComicBubbles {
     if (!done) return;
     performance.measure("comic bubbles", { start, duration: placing.spent });
     panel.placedFor = size;
+    placing.giveBack();
     this.placing = undefined;
   }
 }
