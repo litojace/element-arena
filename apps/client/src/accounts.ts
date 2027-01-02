@@ -2891,7 +2891,7 @@ export class AccountUI {
           this.profileScreen = undefined;
           const back = this.afterSaveAccount;
           this.afterSaveAccount = undefined;
-          if (byPlayer && this.account?.id === accountId) back?.();
+          if (byPlayer && this.account?.id === accountId) void back?.();
         },
       });
       // Which players in your matches are friends (their names open cards).
