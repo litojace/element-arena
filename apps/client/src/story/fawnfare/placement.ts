@@ -5,10 +5,10 @@
 import type { Stage, View } from "./anatomy";
 import { seen, type Sagittal } from "./body-plan";
 import { FACES } from "./face";
-import { joints, jointOf, type Joints } from "./joints";
+import { joints, jointOf, jointsBetween, type Joints } from "./joints";
 import { isFar, isFore, LEG_NAMES, legJoints, legPart } from "./legs";
 import { boneLength, type Bone } from "./limb-art";
-import { boneFrame, hoofFrame, stageArt } from "./pieces";
+import { boneFrame, hoofFrame, kneeFrame, stageArt } from "./pieces";
 import type { Pose } from "./poses";
 
 type Pt = [number, number];
@@ -86,12 +86,32 @@ export function carriers(j: Joints, { root, body, neck }: Pose) {
   return { withBody, headBy: { f: top.f - head.f, h: top.h - head.h } };
 }
 
-/** Each piece of a view placed for a pose, back to front, and its anchors. */
-export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
+/** A body growing from one stage into another, `mix` of the way (0–1). */
+export interface Growing {
+  from: Stage;
+  to: Stage;
+  mix: number;
+}
+
+/**
+ * Each piece of a view placed for a pose, back to front, and its anchors.
+ * While it is growing, a stage's pieces stand on the body between the two, so
+ * both coats have the same joints.
+ */
+export function placeFawn(
+  stage: Stage,
+  facing: Facing,
+  pose: Pose,
+  growing?: Growing,
+) {
   const view = drawnView(facing);
   const side = view === "left";
   const art = stageArt(stage);
-  const j = joints(stage, view);
+  /** Where its own pieces turn, as drawn; and the joints they are put on. */
+  const own = joints(stage, view);
+  const j = growing
+    ? jointsBetween(growing.from, growing.to, view, growing.mix)
+    : own;
   const { body, head } = pose;
   const { withBody, headBy } = carriers(j, pose);
   /** A move of the skeleton in this view's picture. */
@@ -144,7 +164,7 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
   const bone = (part: string, which: Bone, a: Pt, b: Pt, far?: boolean) => {
     const dx = b[0] - a[0],
       dy = b[1] - a[1];
-    const long = Math.hypot(dx, dy) / boneLength(j.plan, which);
+    const long = Math.hypot(dx, dy) / boneLength(own.plan, which);
     put(
       `${part}-${which}${far === undefined ? "-edge" : ""}`,
       [0, 0],
@@ -178,10 +198,16 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
     const [upper, cannon]: [Bone, Bone] = isFore(name)
       ? ["foreUpper", "foreCannon"]
       : ["hindUpper", "hindCannon"];
-    bone(part, cannon, joint, fetlock);
+    // Folded under, a foreleg is its knee alone from in front.
+    if (view === "down" && isFore(name) && asked.toe >= UNDER) {
+      const knee = seen(view, { ...at.joint, h: 0 }, j.plan);
+      put(`${part}-knee`, [0, 0], knee, 0, 1, 1, kneeFrame(stage));
+      return;
+    }
+    const shows = side || asked.toe < UNDER;
+    if (shows) bone(part, cannon, joint, fetlock);
     bone(part, upper, top, joint);
-    // Folded under, a hoof is behind its own knee from in front.
-    if (side || asked.toe < UNDER)
+    if (shows)
       put(
         `${part}-hoof`,
         [0, 0],
@@ -192,7 +218,7 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
         side ? 1 : Math.max(0.55, Math.cos(asked.toe * 0.8)),
         hoofFrame(stage, view),
       );
-    bone(part, cannon, joint, fetlock, far);
+    if (shows) bone(part, cannon, joint, fetlock, far);
     bone(part, upper, top, joint, far);
   };
 
@@ -205,24 +231,33 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
   const neckRot = neckNow - neckWas;
   const neckLong =
     Math.hypot(headAt[0] - neckFrom[0], headAt[1] - neckFrom[1]) /
-    (Math.hypot(j.head[0] - j.neckRoot[0], j.head[1] - j.neckRoot[1]) || 1);
+    (Math.hypot(own.head[0] - own.neckRoot[0], own.head[1] - own.neckRoot[1]) ||
+      1);
 
   // Lying down, its knees are before its chest: nearer you, seen from in front.
   const kneesBefore =
     view === "down" && withBody(j.plan.fore.top).h < KNEES_BEFORE;
   const order = laidOrder(art.order[view], view, pose);
+  // The ruff lies a little up the neck, more so beyond a body it bows before.
+  const headDown = pose.neck.turn >= HEAD_DOWN;
+  const ruffUp = side ? 0.06 : view === "up" && headDown ? 0.5 : 0;
   const forelegs = order.filter((p) => p.startsWith("legFore"));
   for (const part of order) {
     switch (jointOf(part)) {
       case "ground":
-        put(part, j.ground, add(j.ground, shown({ f: pose.root.f, h: 0 })), 0);
+        put(
+          part,
+          own.ground,
+          add(j.ground, shown({ f: pose.root.f, h: 0 })),
+          0,
+        );
         break;
       case "body":
-        put(part, j.body, B(j.body), bodyRot, body.sx, body.sy);
+        put(part, own.body, B(j.body), bodyRot, body.sx, body.sy);
         if (kneesBefore) forelegs.forEach(leg);
         break;
       case "head":
-        put(part, j.head, H(j.head), headRot);
+        put(part, own.head, H(j.head), headRot);
         break;
       case "ear": {
         const { ears, earSplit = 0 } = FACES[pose.expression];
@@ -235,31 +270,31 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
           (left ? pose.ears.left : pose.ears.right);
         put(
           part,
-          j.ears[part],
+          own.ears[part],
           H(j.ears[part]),
           headRot + (onLeft ? lift : -lift),
         );
         break;
       }
       case "fork":
-        put(part, j.fork, H(j.fork), headRot + pose.fork);
+        put(part, own.fork, H(j.fork), headRot + pose.fork);
         break;
       case "ruff":
         // Round the top of the neck, half turned with the head.
         put(
           part,
-          j.head,
-          between(headAt, side ? neckFrom : headAt, side ? 0.06 : 0),
+          own.head,
+          between(headAt, neckFrom, ruffUp),
           side ? neckRot * 0.85 + headRot * 0.15 : headRot * 0.5,
         );
         break;
       case "tail":
-        put(part, j.tail, B(j.tail), bodyRot + pose.tail);
+        put(part, own.tail, B(j.tail), bodyRot + pose.tail);
         break;
       case "neck":
         put(
           part,
-          j.neckRoot,
+          own.neckRoot,
           neckFrom,
           neckRot,
           1 + SWELLS * pose.throat.full,

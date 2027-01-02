@@ -87,7 +87,7 @@ export const HOOF_Y = GROUND_Y;
 const BODY_HEIGHT = 41;
 /** How far before the body's middle its head is carried, seen from the side:
  *  its weight over the forelegs, its muzzle before them. */
-const HEAD_FORWARD = 27;
+const HEAD_FORWARD = 22;
 
 /** Everything an option's dressing needs to place itself. */
 export interface Ctx {
@@ -226,11 +226,33 @@ export function context(
   return { p, f, g, stage, view, cy, hx, hy: g.hy, cx, u, v };
 }
 
-/** The neck's two ends seen from the side: in the shoulders, in the head. */
-export const neckEnds = (c: Ctx) => ({
-  root: [c.cx - 17, c.cy - 2] as [number, number],
-  top: [c.hx + 6 * c.u, c.hy + 14 * c.v] as [number, number],
-});
+/** The neck's two ends in a view: in the shoulders, in the head. */
+export const neckEnds = (
+  c: Ctx,
+): { root: [number, number]; top: [number, number] } =>
+  c.view === "left"
+    ? {
+        root: [c.cx - 17, c.cy - 2],
+        top: [c.hx + 6 * c.u, c.hy + 14 * c.v],
+      }
+    : {
+        root: [100, c.cy - c.g.B * 0.2],
+        top: [100, c.hy + c.g.hry * 0.85],
+      };
+
+/** Half the neck's width seen from in front or behind, at its two ends. */
+const STRAIGHT = { top: 9, root: 12.5 };
+/** The neck from in front or behind: between the shoulders and the head,
+ *  which both cover its ends. */
+function straightNeck(c: Ctx) {
+  const { root, top } = neckEnds(c);
+  const shape =
+    `M${n(100 - STRAIGHT.top)} ${n(top[1] - 3)}` +
+    `C${n(100 - STRAIGHT.top)} ${n((root[1] + top[1]) / 2)} ${n(100 - STRAIGHT.top - 1)} ${n(root[1] - 4)} ${n(100 - STRAIGHT.root)} ${n(root[1])}` +
+    `L${n(100 + STRAIGHT.root)} ${n(root[1])}` +
+    `C${n(100 + STRAIGHT.top + 1)} ${n(root[1] - 4)} ${n(100 + STRAIGHT.top)} ${n((root[1] + top[1]) / 2)} ${n(100 + STRAIGHT.top)} ${n(top[1] - 3)}Z`;
+  return path(shape, c.f.neckUnder) + bare(path(shape, c.f.neck));
+}
 
 /** An ear's root and the way it points on a calm face (degrees). */
 export interface EarSpec {
@@ -330,6 +352,7 @@ function front(d: Dress, c: Ctx, expression: Expression): Layer[] {
     // The forelegs' tops tuck under the chest: the body is drawn over them.
     leg("foreR"),
     leg("foreL"),
+    ["neck", straightNeck(c)],
     ["body", body],
     ["coat", d.coat(c)],
     ...ears(d, c, "near"),
@@ -465,6 +488,7 @@ function back(d: Dress, c: Ctx): Layer[] {
   return [
     leg("foreL"),
     leg("foreR"),
+    ["neck", straightNeck(c)],
     ["antlers", antlers],
     ["head", head],
     ...ears(d, c, "back", 0.9),

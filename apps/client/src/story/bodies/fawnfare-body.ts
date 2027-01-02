@@ -13,7 +13,9 @@ import { BATTLE_GROUND_FLAT } from "../../ground";
 import type { Fx } from "../../fx-engine";
 import { paintFawnAtlas, readyAtlas } from "../fawnfare/atlas";
 import type { Stage } from "../fawnfare/anatomy";
+import { GoingLine } from "../fawnfare/going";
 import {
+  ART_UNIT,
   facingFor,
   paintFawnfare,
   type FawnLook,
@@ -37,6 +39,8 @@ import { Knocks } from "./knocks";
 
 /** A champion's rig in a fight is this much of its drawing (arena-scene.ts). */
 const FIGHT_SCALE = 0.7;
+/** One of its art units, in the fight's. */
+const UNIT = FIGHT_SCALE * ART_UNIT;
 /** Nature's colour: its ring and its stand-in. */
 export const FAWN_GREEN = EIGHTH_COLOUR;
 /** How far past a quarter turn it looks before it turns round (radians). */
@@ -49,6 +53,7 @@ interface Memo {
   tussle: StepLine<TussleStep>;
   care: StepLine<CareStep>;
   heel: HeelLook;
+  goes: GoingLine;
   facing: Facing;
   /** The hits it still shows, from you or from the Echoes. */
   knocks: Knocks;
@@ -89,7 +94,7 @@ export const FAWNFARE_BODY: BodyDrawing = {
       ? tussleLook(memo.tussle, frame.time, hits)
       : { ...careLook(memo.care, frame.time, hits), coat: 0 };
     drawGround(frame);
-    const anchors = paint(frame, memo.facing, look);
+    const anchors = paint(frame, memo, look);
     if (tussle) drawTussle(frame, memo.tussle, anchors);
     if (shy) drawShyLight(frame, shy, anchors?.forkTip);
   },
@@ -104,6 +109,7 @@ function remember(frame: BodyFrame) {
       tussle: new StepLine(),
       care: new StepLine(),
       heel: new HeelLook(),
+      goes: new GoingLine(),
       facing: facingFor(angle),
       knocks: new Knocks(Math.max(SCARED_SECONDS, GIGGLE_SECONDS)),
       lastEvent,
@@ -149,7 +155,11 @@ function drawGround({ ground, x, y }: BodyFrame) {
 }
 
 /** Its picture, its coat on the way from newborn to tuned. */
-function paint(frame: BodyFrame, facing: Facing, look: BodyLook) {
+function paint(
+  frame: BodyFrame,
+  { facing, goes }: Pick<Memo, "facing" | "goes">,
+  look: BodyLook,
+) {
   const { layerAt, x, y, clock, reduced } = frame;
   const { coat, ...pose } = look;
   const drawn: FawnLook = {
@@ -159,6 +169,7 @@ function paint(frame: BodyFrame, facing: Facing, look: BodyLook) {
     stage: "newborn",
     turning: { to: "tuned", mix: coat },
     time: clock,
+    going: goes.step("newborn", x / UNIT, y / UNIT, clock),
     facing,
     // It stands on a champion's shadow (drawGround): never two at once.
     noShadow: true,

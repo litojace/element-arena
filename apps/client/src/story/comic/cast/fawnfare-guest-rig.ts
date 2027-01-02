@@ -5,7 +5,8 @@
 import type { AnimationState } from "../../../animation/controller";
 import { addAtlas, paintStage } from "../../fawnfare/atlas";
 import type { Expression } from "../../fawnfare/face";
-import { paintFawnfare } from "../../fawnfare/fawnfare-rig";
+import { ART_UNIT, paintFawnfare } from "../../fawnfare/fawnfare-rig";
+import { GoingLine } from "../../fawnfare/going";
 import { HEADBUTT_SECONDS, type FawnMove } from "../../fawnfare/poses";
 import { everydayMood, type EverydayMood } from "./everyday-mood";
 import { EasedMoves } from "./fawnfare-moves";
@@ -26,6 +27,8 @@ const MOVES: Partial<Record<AnimationState, FawnMove>> = {
   wave: "peek",
   // Its nose held out to whoever sits with it.
   victory: "sniff",
+  // Its own note: its head up, its throat full.
+  skill0: "hum",
 };
 const FACES: Record<EverydayMood, Expression> = {
   normal: "calm",
@@ -48,6 +51,7 @@ export async function prepareFawnfare(): Promise<RigMaker> {
     const behind = scene.add.graphics().setDepth(-1);
     const move = new TriggeredMove();
     const moves = new EasedMoves();
+    const goes = new GoingLine();
     const note = new LastingNote();
     return {
       trigger: (state, now, ms) => move.play(state, now, ms),
@@ -69,6 +73,8 @@ export async function prepareFawnfare(): Promise<RigMaker> {
           : (MOVES[blinks ? held : doing.move] ?? "stand");
         const time = now / 1000;
         const from = moves.at(own, now);
+        const unit = scale * ART_UNIT;
+        const going = goes.step("newborn", x / unit, y / unit, time);
         for (const g of [layer, behind])
           g.setPosition(x, y).setScale(scale).setAlpha(alpha);
         const at = paintFawnfare(layer, {
@@ -81,6 +87,7 @@ export async function prepareFawnfare(): Promise<RigMaker> {
           from: from && { ...from, t: time },
           t: own === "headbutt" ? doing.k * HEADBUTT_SECONDS : time,
           time,
+          going,
           eyesShut: blinks || asleep || shutToTurn({ lids }),
           facing: order.facing,
           noShadow: true,

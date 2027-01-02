@@ -83,7 +83,7 @@ export const FINALE_BUMP: Comic = {
                 { at: WALK_MS, ms: BOW_MS, to: { x: 0 } },
               ],
               changes: { at: DO_AT, ms: 1600 },
-              spot: { x: 40, bottom: 9.5, height: 39.5 },
+              spot: { x: 40, bottom: 9.5, height: 45 },
             },
           ],
           sounds: [

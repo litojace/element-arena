@@ -11,14 +11,15 @@ import { FighterRig } from "../../apps/client/src/animation/rig";
 import { loadRigTextures } from "../../apps/client/src/animation/rig-textures";
 import type { Stage } from "../../apps/client/src/story/fawnfare/anatomy";
 import { paintFawnAtlas } from "../../apps/client/src/story/fawnfare/atlas";
-import { fawnPictureSvg } from "../../apps/client/src/story/fawnfare/drawing";
 import type { Expression } from "../../apps/client/src/story/fawnfare/face";
 import {
   paintFawnfare,
   type FawnLook,
 } from "../../apps/client/src/story/fawnfare/fawnfare-rig";
 import type { Facing } from "../../apps/client/src/story/fawnfare/placement";
+import type { Going } from "../../apps/client/src/story/fawnfare/gait";
 import type { FawnMove } from "../../apps/client/src/story/fawnfare/poses";
+import { stageDefs, stillSvg } from "../../scripts/story/fawnfare-rig/still";
 
 export interface Cell {
   /** A champion in this cell instead, for scale (standing, idle). */
@@ -29,6 +30,10 @@ export interface Cell {
   /** Seconds into the move, and the clock (breath, blink). */
   t: number;
   time?: number;
+  /** How far and fast it goes, if not at its own walking pace. */
+  going?: Going;
+  /** Its coat turning into the tuned one, 0 to 1. */
+  coat?: number;
   expression?: Expression;
   reduced?: boolean;
 }
@@ -92,7 +97,11 @@ export async function showFawnStage(o: StageOptions) {
   game.loop.sleep();
   scene.cameras.main.setZoom(o.zoom * 2).setOrigin(0, 0);
   const stages = [
-    ...new Set(o.cells.flatMap((c) => (c.champion ? [] : [c.stage]))),
+    ...new Set(
+      o.cells.flatMap((c) =>
+        c.champion ? [] : c.coat ? [c.stage, "tuned" as const] : [c.stage],
+      ),
+    ),
   ];
   await Promise.all(stages.map((s) => paintFawnAtlas(scene, s, o.q)));
   // One graphics layer per cell: the rig follows it.
@@ -132,6 +141,8 @@ export async function showFawnStage(o: StageOptions) {
       move: c.move,
       t: c.t,
       time: c.time ?? 0,
+      going: c.going,
+      ...(c.coat && { turning: { to: "tuned" as const, mix: c.coat } }),
       facing: c.facing,
       expression: c.expression,
       reduced: c.reduced,
@@ -146,9 +157,9 @@ export async function showFawnStage(o: StageOptions) {
 }
 
 /**
- * The approved whole picture at rest beside the rig's own at rest, as
- * pixels: how many differ by more than `tolerance` (0–255, any channel).
- * The rig is a cell at the top left of the stage.
+ * It at rest composed from its pieces as one picture, beside the rig's own at
+ * rest, as pixels: how many differ by more than `tolerance` (0–255, any
+ * channel). The rig is a cell at the top left of the stage.
  */
 export async function compareWithPicture(
   stage: Stage,
@@ -157,12 +168,11 @@ export async function compareWithPicture(
   tolerance = 48,
   background = "#dfe9d6",
 ) {
-  const view = facing === "right" ? "left" : facing;
-  const svg = fawnPictureSvg(stage, view);
-  // The picture's box is 0 -12 200 202: place it so its ground matches the
-  // stage's (the cell's x middle, 30 units above its foot).
   const w = 200 * zoom,
     h = 220 * zoom;
+  // The ground's middle where the stage has it: the cell's middle, 30 units
+  // above its foot.
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="-100 -190 200 220"><defs>${stageDefs(stage)}</defs>${stillSvg({ stage, facing, move: "stand", t: 0, reduced: true })}</svg>`;
   const url = URL.createObjectURL(
     new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
   );
@@ -175,9 +185,7 @@ export async function compareWithPicture(
   const g = pic.getContext("2d", { willReadFrequently: true })!;
   g.fillStyle = background;
   g.fillRect(0, 0, w, h);
-  // Ground y = 169 in the art; the stage's ground is at (220 − 30) units.
-  const top = (220 - 30 - 169 - 12) * zoom;
-  g.drawImage(img, 0, top, 200 * zoom, 202 * zoom);
+  g.drawImage(img, 0, 0, w, h);
   URL.revokeObjectURL(url);
   const game = (window as any).__fawnGame as Phaser.Game;
   const rig = document.createElement("canvas");

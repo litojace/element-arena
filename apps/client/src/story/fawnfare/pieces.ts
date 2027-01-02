@@ -21,6 +21,7 @@ import {
   boneEdge,
   boneLength,
   BONES,
+  foldedKnee,
   frontHoof,
   sideHoof,
   type Bone,
@@ -42,6 +43,9 @@ export const boneFrame = (stage: Stage, bone: Bone, far?: boolean) =>
 /** A hoof's piece, seen from the side or from in front and behind. */
 export const hoofFrame = (stage: Stage, view: View) =>
   `${stage}/leg/hoof/${view === "left" ? "side" : "front"}`;
+
+/** A foreleg folded under, seen from in front. */
+export const kneeFrame = (stage: Stage) => `${stage}/leg/knee`;
 
 /**
  * One piece: its frame name and its drawing in art units (the 200-unit box),
@@ -90,6 +94,7 @@ function legPieces(stage: Stage) {
   pieces.push(
     { frame: hoofFrame(stage, "left"), svg: sideHoof(p) },
     { frame: hoofFrame(stage, "down"), svg: frontHoof(p) },
+    { frame: kneeFrame(stage), svg: foldedKnee(fills) },
   );
   return {
     defs: fills.defs,

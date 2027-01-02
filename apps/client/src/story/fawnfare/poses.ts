@@ -6,7 +6,7 @@
 // It moves as a fawn does, never as a person: it has no hands.
 //
 // - stand: its weight over four long legs; the newborn's tremble a little.
-// - walk: a four-beat walk (gait.ts).
+// - walk: a four-beat walk, a trot when it goes fast (gait.ts).
 // - hum: standing, its head raised, its eyes shut, its throat swelling with
 //   each note, its ears eased out to the sides.
 // - rest: lying folded, its head up: how a fawn sits down. sleep: the same,
@@ -25,7 +25,7 @@ import { SHY_START } from "../../../../../packages/shared/src/story/shy-start";
 import type { Stage, View } from "./anatomy";
 import { BODY_PLANS } from "./body-plan";
 import { FACES, type Expression } from "./face";
-import { bodyAt, GAITS, hoofAt } from "./gait";
+import { bodyAt, gaitAt, hoofAt, strolling, type Going } from "./gait";
 import { LEG_NAMES, STANDS, type LegName, type LegPose } from "./legs";
 
 export const FAWN_MOVES = [
@@ -69,8 +69,8 @@ export interface FawnPoseInput {
   t: number;
   /** The scene's clock in seconds (breathing, blinking). */
   time: number;
-  /** How far it has walked, art units; its own pace where nobody says. */
-  walked?: number;
+  /** How far and fast it goes (going.ts); its own pace where nobody says. */
+  going?: Going;
   expression?: Expression;
   /** It presses its eyes shut, whatever the rest of its face does. */
   eyesShut?: boolean;
@@ -204,15 +204,15 @@ const MOVES: Record<FawnMove, Move> = {
     lie(pose, stage);
     if (!reduced) pose.ears.left += earFlick(time + 1.3);
   },
-  sleep(pose, { stage }) {
+  sleep(pose, { stage, view }) {
     lie(pose, stage);
-    chinDown(pose, 0.62);
+    chinDown(pose, view, 0.62);
     pose.ears.left -= deg(14);
     pose.ears.right -= deg(14);
   },
-  hide(pose, { stage }) {
+  hide(pose, { stage, view }) {
     lie(pose, stage);
-    chinDown(pose, 1);
+    chinDown(pose, view, 1);
     pose.tail -= deg(20);
   },
   peek(pose, { stage }) {
@@ -221,9 +221,9 @@ const MOVES: Record<FawnMove, Move> = {
     pose.neck.long = 0.86;
     pose.ears.right += deg(26);
   },
-  sniff(pose) {
+  sniff(pose, { view }) {
     pose.neck.turn += deg(44);
-    pose.head.rot += deg(6);
+    bow(pose, view, -deg(6));
     pose.body.f += 2;
     pose.body.pitch -= deg(3);
     pose.legs.foreL = { f: 3, h: 7, out: 0, toe: deg(50) };
@@ -244,9 +244,9 @@ const MOVES: Record<FawnMove, Move> = {
     }
   },
   headbutt,
-  bump(pose) {
-    leanIn(pose, 1);
-    pose.fork += deg(BUMP.buds);
+  bump(pose, { view }) {
+    leanIn(pose, view, 1);
+    if (view === "left") pose.fork += deg(BUMP.buds);
   },
 };
 
@@ -259,9 +259,9 @@ function earFlick(time: number) {
   return u < 1 ? deg(13) * Math.sin(Math.PI * u) : 0;
 }
 
-function walk(pose: Pose, { stage, view, t, walked }: FawnPoseInput) {
-  const gait = GAITS[stage];
-  const rounds = (walked ?? t * gait.speed) / gait.stride;
+function walk(pose: Pose, { stage, view, t, going }: FawnPoseInput) {
+  const { rounds, pace } = going ?? strolling(stage, t);
+  const gait = gaitAt(stage, pace);
   for (const leg of LEG_NAMES) pose.legs[leg] = hoofAt(gait, leg, rounds);
   const b = bodyAt(gait, rounds);
   pose.body.h -= b.drop;
@@ -279,6 +279,7 @@ function hum(pose: Pose, { view, t, reduced }: FawnPoseInput) {
   const beat = reduced ? 0.5 : (1 - Math.cos((TAU * t) / 0.8)) / 2;
   const sway = reduced ? 0 : Math.sin((TAU * t) / 1.6);
   pose.neck.turn -= deg(7);
+  pose.neck.long = 1.14;
   pose.throat.full = beat;
   pose.body.h += 0.6 * beat;
   pose.body.pitch += deg(2);
@@ -316,11 +317,20 @@ function lie(pose: Pose, stage: Stage) {
 }
 
 /** Its chin on the ground before it, its neck drawn out by `long`. */
-function chinDown(pose: Pose, long: number) {
+function chinDown(pose: Pose, view: View, long: number) {
   pose.neck.turn += deg(84);
   pose.neck.long = long;
-  pose.head.rot -= deg(2);
+  bow(pose, view, deg(2));
 }
+
+/** Its head bowed by `angle`: its nose down from the side, from in front and
+ *  from behind the whole head lower, never rolled over. */
+function bow(pose: Pose, view: View, angle: number) {
+  if (view === "left") pose.head.rot -= angle;
+  else pose.head.dy += BOWED * Math.sin(angle);
+}
+/** How far its head comes down seen from in front, bowed right over. */
+const BOWED = 12;
 
 /**
  * The bump, seen from the side: its head laid on a friend. The neck reaches
@@ -329,14 +339,14 @@ function chinDown(pose: Pose, long: number) {
  * on the ground: it leans, it doesn't push.
  */
 const BUMP = { neck: 42, bow: 36, lean: 4, buds: 42 } as const;
-function leanIn(pose: Pose, k: number) {
+function leanIn(pose: Pose, view: View, k: number) {
   pose.neck.turn += deg(BUMP.neck) * k;
-  pose.head.rot -= deg(BUMP.bow) * k;
+  bow(pose, view, deg(BUMP.bow) * k);
   pose.body.f += BUMP.lean * k;
   pose.body.pitch -= deg(3) * k;
 }
 
-function headbutt(pose: Pose, { t }: FawnPoseInput) {
+function headbutt(pose: Pose, { t, view }: FawnPoseInput) {
   const u = t / HEADBUTT_SECONDS;
   const back = smooth((u - 0.72) / 0.28);
   const crouch = smooth(u / 0.4) * (1 - back);
@@ -349,7 +359,7 @@ function headbutt(pose: Pose, { t }: FawnPoseInput) {
   // It draws back on its haunches, then goes in over its forelegs.
   pose.body.f += 9 * lunge - 4 * crouch * (1 - lunge);
   pose.neck.turn += deg(16 * crouch + 26 * lunge);
-  pose.head.rot -= deg(12 * crouch + 20 * lunge);
+  bow(pose, view, deg(12 * crouch + 20 * lunge));
   pose.ears.left -= deg(14 * crouch);
   pose.ears.right -= deg(14 * crouch);
   for (const leg of ["foreL", "foreR"] as const) pose.legs[leg].f += 9 * lunge;

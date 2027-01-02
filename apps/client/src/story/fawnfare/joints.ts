@@ -36,7 +36,7 @@ export type Joint =
   | "ruff"
   /** The fork, on the head, a beat behind it. */
   | "fork"
-  /** The neck (side view): from the shoulders to the head. */
+  /** The neck: from the shoulders to the head. */
   | "neck"
   /** The bell-flower tail, swinging about its stalk. */
   | "tail";
@@ -78,7 +78,7 @@ export interface Joints {
   body: Pt;
   /** The top of the neck: the head and everything on it turn here. */
   head: Pt;
-  /** The neck's root in the shoulders (side view). */
+  /** The neck's root in the shoulders. */
   neckRoot: Pt;
   tail: Pt;
   ears: Record<string, Pt>;
@@ -108,17 +108,17 @@ export function joints(stage: Stage, view: View): Joints {
     view === "left"
       ? c
       : context(chime, stage, "left", drawingPrefix(stage, "left"));
-  const neck = neckEnds(fromSide);
+  const neck = neckEnds(c);
+  const insideNeck = neckEnds(fromSide);
   const { g, cx, cy, hx, hy, u, v } = c;
   const fork = forkRoot(c);
   const side = view === "left";
-  const head: Pt = side ? neck.top : [100, hy + g.hry * 0.85];
   const j: Joints = {
     plan: BODY_PLANS[stage],
     ground: [100, HOOF_Y],
     body: side ? [cx, cy] : [100, cy],
-    head,
-    neckRoot: side ? neck.root : head,
+    head: neck.top,
+    neckRoot: neck.root,
     tail: side
       ? [cx + g.Bx * 0.88, cy - g.B * 0.62 + 4]
       : [100, cy - g.B * 0.66 + 4],
@@ -132,10 +132,34 @@ export function joints(stage: Stage, view: View): Joints {
       : [100, hy + g.hry * 0.5 + 2.6 + 3 * u],
     inside: {
       body: sagittal([fromSide.cx, fromSide.cy]),
-      neckRoot: sagittal(neck.root),
-      head: sagittal(neck.top),
+      neckRoot: sagittal(insideNeck.root),
+      head: sagittal(insideNeck.top),
     },
   };
   cache.set(key, j);
   return j;
 }
+
+/** Every number of `a` moved `k` of the way to the same one of `b`. */
+function between<T>(a: T, b: T, k: number): T {
+  if (typeof a === "number") return (a + ((b as number) - a) * k) as T;
+  if (Array.isArray(a))
+    return a.map((v, i) => between(v, (b as T[])[i], k)) as T;
+  return Object.fromEntries(
+    Object.entries(a as object).map(([key, v]) => [
+      key,
+      between(v, (b as Record<string, unknown>)[key], k),
+    ]),
+  ) as T;
+}
+
+/** The joints of a body `mix` of the way from one stage to another (0–1). */
+export const jointsBetween = (
+  from: Stage,
+  to: Stage,
+  view: View,
+  mix: number,
+) =>
+  from === to || mix <= 0
+    ? joints(from, view)
+    : between(joints(from, view), joints(to, view), Math.min(1, mix));

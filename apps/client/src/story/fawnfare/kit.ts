@@ -52,6 +52,7 @@ export function gradients(prefix: string, p: FawnPalette, mirror = false) {
     <radialGradient id="${prefix}-far" cx="${cx(30)}" cy="18%" r="95%"><stop stop-color="${p.mid}"/><stop offset="1" stop-color="${p.dark}"/></radialGradient>
     <linearGradient id="${prefix}-limb" x2="0" y2="1"><stop stop-color="${p.mid}"/><stop offset=".8" stop-color="${nearLimb}"/></linearGradient>
     <linearGradient id="${prefix}-farlimb" x2="0" y2="1"><stop stop-color="${mixHex(p.mid, p.dark, 0.5)}"/><stop offset=".8" stop-color="${farLimb}"/></linearGradient>
+    <linearGradient id="${prefix}-knee" x2="0" y2="1"><stop stop-color="${p.light}" stop-opacity="0"/><stop offset=".4" stop-color="${p.light}"/><stop offset=".7" stop-color="${mixHex(p.mid, p.light, 0.55)}"/><stop offset="1" stop-color="${p.mid}"/></linearGradient>
     <linearGradient id="${prefix}-neck" x2="0" y2="1"><stop stop-color="${mixHex(p.mid, p.dark, 0.35)}"/><stop offset=".5" stop-color="${p.mid}"/><stop offset=".8" stop-color="${mixHex(p.mid, p.light, 0.35)}"/><stop offset="1" stop-color="${mixHex(p.mid, p.light, 0.35)}" stop-opacity="0"/></linearGradient>
     <radialGradient id="${prefix}-shine"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="${p.glow}"/><stop offset="1" stop-color="${p.glow}" stop-opacity="0"/></radialGradient>
   </defs>`;
@@ -72,6 +73,8 @@ export function gradients(prefix: string, p: FawnPalette, mirror = false) {
     /** The neck's own color, gone at its root, where the shoulder's shows. */
     neck: `url(#${prefix}-neck)`,
     neckUnder: p.mid,
+    /** A folded knee on the chest, gone at its top. */
+    knee: `url(#${prefix}-knee)`,
     creamSolid: p.cream,
     leafSolid: p.leaf,
     farLeafSolid: mixHex(p.leaf, p.leafDark, 0.45),

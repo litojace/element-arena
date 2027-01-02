@@ -14,26 +14,30 @@ import {
   fawnPose,
   type FawnMove,
 } from "../../../../apps/client/src/story/fawnfare/poses";
-import { GAITS } from "../../../../apps/client/src/story/fawnfare/gait";
+import {
+  strolling,
+  type Going,
+} from "../../../../apps/client/src/story/fawnfare/gait";
 
-const ROUND = GAITS.newborn.stride;
-const POSES: { name: string; move: FawnMove; walked?: number; t?: number }[] = [
+const { pace } = strolling("newborn", 0);
+type Measured = { name: string; move: FawnMove; going?: Going; t?: number };
+const POSES: Measured[] = [
   { name: "stand", move: "stand" },
   ...Array.from({ length: 8 }, (_, i) => ({
     name: `walk-${i}`,
     move: "walk" as const,
-    walked: (ROUND * i) / 8,
+    going: { rounds: i / 8, pace },
   })),
   { name: "hum", move: "hum", t: 0.4 },
   { name: "rest", move: "rest" },
   { name: "sleep", move: "sleep" },
 ];
 
-const measured = POSES.map(({ name, move, walked, t = 0 }) => {
+const measured = POSES.map(({ name, move, going, t = 0 }) => {
   const j = joints("newborn", "left");
   const pose = fawnPose({
     move,
-    walked,
+    going,
     t,
     time: 0,
     stage: "newborn",

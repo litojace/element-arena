@@ -109,3 +109,11 @@ export const frontHoof = (p: FawnPalette) =>
   ) +
   line("M0 0.9V2.8", "#24140a", 1, 0.75) +
   line("M-2.2 1.1Q-2.7 2 -2.7 2.9", "#ffffff", 1.1, 0.4);
+
+/**
+ * A foreleg folded under it, seen from in front: its knee on the ground at
+ * (0, 0), growing out of the chest with no line over its top.
+ */
+export const foldedKnee = (fills: Fills) =>
+  `<path d="M-6.4 -13C-8.6 -3.6 -5.6 0.4 0 0.4C5.6 0.4 8.6 -3.6 6.4 -13Z" fill="${fills.knee}" stroke="none"/>` +
+  '<path d="M-7 -8.4C-7.8 -2.6 -5.2 0.4 0 0.4C5.2 0.4 7.8 -2.6 7 -8.4" fill="none"/>';
