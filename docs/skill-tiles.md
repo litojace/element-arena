@@ -42,8 +42,9 @@ fight's own effect code, so a change to an effect can change its tile too:
 ## Downloaded early, decoded when shown
 
 Nobody should see a tile flash in, so all of them are downloaded once the
-first screen stands: twelve at a time, only while the browser is idle, the
-champions' moves first (`fetchSkillTiles`, `art/pictures-at-hand.ts`). They are
+first screen stands: twelve at a time, the champions' moves first
+(`fetchSkillTiles`, `art/pictures-at-hand.ts`), in the line of all that is
+downloaded ahead (`art/ahead-line.ts`), behind the pictures of the open screen. They are
 kept as files, and the browser decodes one when it is first drawn, in the same
 frame as its panel (tried with 5, 12 and 60 at once). None is downloaded
 during a match, its breaks included (`app/between-matches.ts`): a player can
