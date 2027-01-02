@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   COURT_APRON,
   COURT_BEYOND,
-  MODELED_SURROUND_RECT,
   STANDS,
   SHARP_SIDE,
   SURROUND_DENSITY,
@@ -27,11 +26,9 @@ const overlap = (
   Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
   Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
-describe.each([
-  ["painted by code", SURROUND_RECT],
-  ["modeled in Blender", MODELED_SURROUND_RECT],
-])("the ground round a court %s", (_, rect) => {
-  const strips = surroundStrips(rect),
+describe("the ground round a court", () => {
+  const rect = SURROUND_RECT,
+    strips = surroundStrips(rect),
     top = STANDS + COURT_BEYOND;
   const band = {
     x: 0,
@@ -66,12 +63,12 @@ describe("the crisp strips beside a court", () => {
     h: from.h + 2 * bleed,
   }));
   it("lie where the picture never shows, clear of each other", () => {
-    const shown = surroundPieces(MODELED_SURROUND_RECT).map((p) => p.from);
+    const shown = surroundPieces(SURROUND_RECT).map((p) => p.from);
     const picture = {
       x: 0,
       y: 0,
-      w: MODELED_SURROUND_RECT.w * SURROUND_DENSITY,
-      h: MODELED_SURROUND_RECT.h * SURROUND_DENSITY,
+      w: SURROUND_RECT.w * SURROUND_DENSITY,
+      h: SURROUND_RECT.h * SURROUND_DENSITY,
     };
     room.forEach((r, i) => {
       expect(overlap(r, picture)).toBe(area(r));
@@ -92,13 +89,8 @@ describe("the crisp strips beside a court", () => {
     }
   });
   it("are drawn over the soft ones, and only where asked for", () => {
-    const soft = surroundPieces(MODELED_SURROUND_RECT);
-    expect(soft.map((p) => p.at)).toEqual(
-      surroundStrips(MODELED_SURROUND_RECT),
-    );
-    expect(surroundPieces(MODELED_SURROUND_RECT, true)).toEqual([
-      ...soft,
-      ...sides,
-    ]);
+    const soft = surroundPieces(SURROUND_RECT);
+    expect(soft.map((p) => p.at)).toEqual(surroundStrips(SURROUND_RECT));
+    expect(surroundPieces(SURROUND_RECT, true)).toEqual([...soft, ...sides]);
   });
 });
