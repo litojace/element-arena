@@ -32,6 +32,8 @@ const lines: Lines<typeof plaza> = {
   "plaza.place.leader.pin": "冲刺榜",
   "plaza.place.pond.name": "钓鱼池",
   "plaza.place.pond.blurb": "抛竿钓鱼，集满鱼类图鉴",
+  "plaza.place.story.name": "剧情",
+  "plaza.place.story.blurb": "去看看外面是谁跑调了",
   "plaza.fish.name.ember-minnow": "余烬小鱼",
   "plaza.fish.name.tide-guppy": "潮汐孔雀鱼",
   "plaza.fish.name.pebble-carp": "卵石鲤",
