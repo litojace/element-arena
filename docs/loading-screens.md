@@ -61,6 +61,18 @@ after another and the saved fighter and avatar were not waited for at all.
    curtain waits at most 12 s (`CURTAIN_CAP_MS`) and then shows whatever the
    game has.
 
+   **A new player's first battle** opens under this same curtain
+   (`training/first-battle.ts`, [onboarding.md](onboarding.md)): the bar goes
+   on from the profile (50%) through the training's room and its arena (to
+   97%), by itself between the few big pieces it waits for, which alone take
+   it no further than 80%, so the last second moves too
+   (`curtain/first-battle-bar.ts`), and the runner goes with every bit of it
+   (`creeps` in `curtain/runner-gait.ts`): it never stands still for more than
+   0.7 s, a slow start included, or goes back (owner, 1 Jan 2027). The match's own black loading never shows. The arena's wait ends by itself
+   (`arena-wait.ts`), so the 12 s don't cut it. Over the front door, the door
+   stays until the curtain fading in covers it: the Lobby isn't drawn under a
+   curtain still half clear.
+
 6. **Every Lobby panel is ready when the curtain lifts** (owner, 28 Nov:
    a tap on any tile must never show a wait). At sign-in, beside the
    profile's own load, `AccountUI.warmLobby` asks for each panel's data the

@@ -46,12 +46,16 @@ async function compare(page: Page) {
     const src = `/@fs${root}/apps/client/src`;
     const jobs = await import(`${src}/court-paint/jobs.ts`);
     const courts = await import(`${src}/arena-courts.ts`);
+    const raids = await import(`${src}/courts/modeled-raid.ts`);
     const { ARENAS } = await import(`/@fs${root}/packages/shared/src/index.ts`);
     const scene = (window as any).__pixelGame.scene.getScene("arena");
-    // A court painted from pictures: fetched for the fresh painting too.
+    // A court or arena painted from pictures: fetched for the fresh one too.
     for (const key of scene.textures.getTextureKeys() as string[]) {
-      const court = jobs.courtOfFloor(key.replace(/^arena-floor-/, ""));
+      const id = key.replace(/^arena-floor-/, "");
+      const court = jobs.courtOfFloor(id);
       if (court) await courts.whenCourtPicturesReady(court, "compared");
+      const parts = { world: true, pillars: false };
+      await raids.raidPaintedFrom(id, parts, "compared")?.whenHere();
     }
     const out: Record<string, number> = {};
     const pictures: Record<string, string> = {};

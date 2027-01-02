@@ -883,9 +883,12 @@ const obstaclesNear = (x: number, y: number) =>
     cellKey(Math.floor(x / OBSTACLE_CELL), Math.floor(y / OBSTACLE_CELL)),
   ) ?? NOTHING;
 
-/** Keep a body out of every obstacle, the pond and the stage wall, and inside the map. */
-export function plazaCollide(b: { x: number; y: number }) {
-  const R = PLAZA.radius;
+/** Keep a body out of every obstacle, the pond and the stage wall, and inside the map.
+ *  `R`: half its width, a player's or less. */
+export function plazaCollide(
+  b: { x: number; y: number },
+  R: number = PLAZA.radius,
+) {
   for (const o of obstaclesNear(b.x, b.y)) {
     const m = o.r + R,
       dx = b.x - o.x;

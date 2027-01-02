@@ -101,10 +101,10 @@ const over = (
 const drawWet = (c: Ctx) =>
   over(c, 0, 4, (x, y) => {
     const past = y - edgeAt(x) - 6 - 12 * fbm(x / 60, 5.2, 821, 3);
-    return texel(98, 72, 44, 0.56 * clamp01(1 - past / 10));
+    return texel(120, 82, 38, 0.5 * clamp01(1 - past / 10));
   });
 
-/** The film of water: clear at the edge, green and deeper the further out. */
+/** The film of water: clear at the edge, blue and deeper the further out. */
 const drawFilm = (c: Ctx) =>
   over(c, 0, 3, (x, y) => {
     const sea = edgeAt(x) - y;
@@ -113,10 +113,10 @@ const drawFilm = (c: Ctx) =>
     // Light in a net on the bottom, as shallow water throws it.
     const net = web(x * 0.5, y * 0.7, 17, 831) ** 3 * (1 - deep) * 0.5;
     return texel(
-      112 - 62 * deep + 120 * net,
-      188 - 44 * deep + 60 * net,
-      184 - 30 * deep + 56 * net,
-      Math.min(1, sea / 9) * (0.24 + 0.5 * deep) + net * 0.3,
+      104 - 66 * deep + 120 * net,
+      204 - 50 * deep + 46 * net,
+      218 - 26 * deep + 32 * net,
+      Math.min(1, sea / 9) * (0.46 + 0.42 * deep) + net * 0.3,
     );
   });
 

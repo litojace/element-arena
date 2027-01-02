@@ -1,3 +1,4 @@
+import { clothFront, edgeOn } from "../../props/edge-on";
 import { dot, group, line, path } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { drape, sewn, type Drape } from "../../drape";
@@ -36,6 +37,11 @@ const cordOn = (on: Drape) =>
     })
     .join("");
 /** A stiff felt crown, a little wider at its top than at the brow. */
+const BADGE = star(7.6, 0.52);
+const badge = (k: Kit) =>
+  softLight(k, [0, 0, 16], GOLD.lit) +
+  path(BADGE, GOLD.mid, ' stroke-width="1.8"') +
+  dot(0, 0, 1.8, 1.8, GOLD.lit);
 const crown = (k: Kit, dir: RedesignView) => {
   const [a, b] = sides("pangrove", dir, Y),
     [l, r] = [a - 1, b + 1];
@@ -62,12 +68,15 @@ const crown = (k: Kit, dir: RedesignView) => {
     ) +
     (dir === "up"
       ? ""
-      : sewn(
-          softLight(k, [0, 0, 16], GOLD.lit) +
-            path(star(7.6, 0.52), GOLD.mid, ' stroke-width="1.8"') +
-            dot(0, 0, 1.8, 1.8, GOLD.lit),
-          on.spot(dir === "left" ? -0.56 : 0, Y - 12),
-        )) +
+      : dir === "left"
+        ? edgeOn(clothFront(on, Y - 12), {
+            shape: BADGE,
+            wall: GOLD.deep,
+            face: badge(k),
+            deep: 1.8,
+            wide: 0.52,
+          })
+        : sewn(badge(k), on.spot(0, Y - 12))) +
     capBill(k, dir, { edge: on.along(Y) }, { cloth: FELT, long: 15 })
   );
 };
