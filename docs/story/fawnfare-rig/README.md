@@ -40,6 +40,9 @@ only places images.
 | `head-turn.ts`         | Looking back over its rump: its own heads of the other views, its eyes shut on the way, as the friends turn                                     |
 | `tussle-look.ts`, etc. | Which move a fight's step asks for                                                                                                              |
 
+The order of the hooves in the walk, the trot and the bound is a real
+animal's: [Mammal gaits, Murray State University](https://campus.murraystate.edu/faculty/tderting/mammalogy2001/Tracks/Mammalgaits.html).
+
 A comic asks for it in the champions' words
 (`story/comic/cast/fawnfare-guest-rig.ts`): `sit` is at rest, `hurt` hides,
 `victory` sniffs, `wave` peeks, `basic` bumps.

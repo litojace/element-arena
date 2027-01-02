@@ -808,12 +808,13 @@ export const FINALE_REVEAL: Comic = {
           lamp: { from: 0.8 },
           actors: [
             {
+              // Its head up, to hear: from in front its body and knees show.
               who: "fawnfare",
-              pose: "hurt",
+              pose: "sit",
               stays: true,
               mood: "hurt",
               facing: "down",
-              spot: { x: 60, bottom: HALL_ROW.back, height: 23 },
+              spot: { x: 60, bottom: HALL_ROW.back, height: 30.5 },
             },
             {
               // Not looking at anybody.

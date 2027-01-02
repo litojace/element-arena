@@ -5,9 +5,8 @@
 // the fore across from it. Between the two its walk turns into its trot
 // little by little. Faster still it bounds: both hind hooves push it off, it
 // flies with its legs gathered, lands on its forelegs and brings the hind
-// ones in under them (https://campus.murraystate.edu/faculty/tderting/mammalogy2001/Tracks/Mammalgaits.html).
-// A hoof on the ground goes back exactly as fast as the
-// body goes on, so none slides.
+// ones in under them (the source: docs/story/fawnfare-rig/README.md). A hoof
+// on the ground goes back exactly as fast as the body goes on, so none slides.
 import type { Stage } from "./anatomy";
 import type { LegName, LegPose } from "./legs";
 
