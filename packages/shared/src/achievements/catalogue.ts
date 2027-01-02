@@ -445,7 +445,11 @@ export const ACHIEVEMENTS: readonly AchievementCard[] = [
     id: "honors",
     section: "friends",
     metric: "honors",
-    steps: [step(10, "common"), step(50, "rare", title("honor", "Good Sport"))],
+    // Honors pay their own coins today: 50 at 10, 100 at 25, 150 at 50.
+    steps: [
+      step(10, "common", { by: "honor", coins: 50 }),
+      step(50, "rare", title("honor", "Good Sport", 150)),
+    ],
   },
   {
     id: "duo-wins",

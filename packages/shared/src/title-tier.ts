@@ -1,4 +1,5 @@
 import { RANK_TIERS } from "./accounts.js";
+import { ACHIEVEMENT_MILESTONES } from "./achievements/catalogue.js";
 import { CHARACTERS, FIGHTER_IDS } from "./index.js";
 import {
   COSMETIC_TIERS,
@@ -247,6 +248,13 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
     source: "story",
     goal: "Finish the story",
   },
+  // A number of achievement medals (docs/achievements-2-0.md).
+  ...ACHIEVEMENT_MILESTONES.map((m): TitleTierRow => ({
+    name: m.title,
+    tier: m.tier,
+    source: "achievement",
+    goal: `Earn ${m.medals} achievement medals`,
+  })),
   // Fighter mastery's Crystal titles (migration 20261202093000): time
   // earns them, so Epic.
   ...FIGHTER_IDS.map((id): TitleTierRow => ({

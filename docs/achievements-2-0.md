@@ -14,9 +14,9 @@ migration, no grant, no screen. The catalogue is real code already
 - By difficulty: 11 Common, 29 Rare, 32 Epic, 26 Legendary, 2 Mythical.
 - **Nothing is paid twice and nothing is taken away.** Where a raid, the Spire,
   the rank road or the pond already gives a title or coins for a deed, the tab
-  shows that same grant. 18 medals whose deed already pays coins (5,880 in
+  shows that same grant. 20 medals whose deed already pays coins (6,080 in
   all) pay no new ones.
-- **28,850 new coins over an account's whole life**: 24,850 for medals and
+- **28,650 new coins over an account's whole life**: 24,650 for medals and
   4,000 for the five milestones.
 - **Five milestones** (10, 25, 45, 70 and 90 medals), each a new title, coins
   and, from the second on, something new to wear.
@@ -77,7 +77,7 @@ when the player claims the medal.
 |                        | Reach Bronze mastery with 18 champions | Epic       | nothing                |          300 |
 | Crystal clear          | Reach Crystal mastery with 1 champion  | Epic       | 250 coins              | paid already |
 |                        | Reach Crystal mastery with 3 champions | Legendary  | nothing                |          600 |
-| Twice Mythic           | Fully raise two Mythical skins         | Legendary  | title Twice Mythic     |          600 |
+| Twice Mythic           | Own both Mythical skins of one fighter | Legendary  | title Twice Mythic     |          600 |
 
 ### Raids (9 cards, 20 medals)
 
@@ -153,20 +153,20 @@ when the player claims the medal.
 
 ### Friends (6 cards, 12 medals)
 
-| Card              | Goal                               | Difficulty | Today                   | New coins |
-| ----------------- | ---------------------------------- | ---------- | ----------------------- | --------: |
-| Better Together   | Win with a friend on 1 day         | Rare       | title Better Together   |       150 |
-|                   | Win with a friend on 7 days        | Epic       | item besties-frame      |       300 |
-|                   | Win with a friend on 15 days       | Epic       | item high-five-finale   |       300 |
-|                   | Win with a friend on 30 days       | Legendary  | title Inseparable       |       600 |
-| Good Sport        | Receive 10 honors                  | Common     | nothing                 |        50 |
-|                   | Receive 50 honors                  | Rare       | title Good Sport        |       150 |
-| Dynamic Duo       | Win 10 team matches against people | Rare       | title Dynamic Duo       |       150 |
-|                   | Win 50 team matches against people | Epic       | nothing                 |       300 |
-| Squad Goals       | Win with 2 friends at once         | Epic       | title Squad Goals       |       300 |
-| Partners in Climb | Clear Spire floor 10 with a friend | Epic       | title Partners in Climb |       300 |
-| Dream Team        | Beat 3 bosses with a friend        | Rare       | nothing                 |       150 |
-|                   | Beat 7 bosses with a friend        | Legendary  | title Dream Team        |       600 |
+| Card              | Goal                               | Difficulty | Today                        |    New coins |
+| ----------------- | ---------------------------------- | ---------- | ---------------------------- | -----------: |
+| Better Together   | Win with a friend on 1 day         | Rare       | title Better Together        |          150 |
+|                   | Win with a friend on 7 days        | Epic       | item besties-frame           |          300 |
+|                   | Win with a friend on 15 days       | Epic       | item high-five-finale        |          300 |
+|                   | Win with a friend on 30 days       | Legendary  | title Inseparable            |          600 |
+| Good Sport        | Receive 10 honors                  | Common     | 50 coins                     | paid already |
+|                   | Receive 50 honors                  | Rare       | 150 coins + title Good Sport | paid already |
+| Dynamic Duo       | Win 10 team matches against people | Rare       | title Dynamic Duo            |          150 |
+|                   | Win 50 team matches against people | Epic       | nothing                      |          300 |
+| Squad Goals       | Win with 2 friends at once         | Epic       | title Squad Goals            |          300 |
+| Partners in Climb | Clear Spire floor 10 with a friend | Epic       | title Partners in Climb      |          300 |
+| Dream Team        | Beat 3 bosses with a friend        | Rare       | nothing                      |          150 |
+|                   | Beat 7 bosses with a friend        | Legendary  | title Dream Team             |          600 |
 
 ### Milestones
 
@@ -209,7 +209,7 @@ champion's page, as today.
 
 |                                    |                Coins |
 | ---------------------------------- | -------------------: |
-| The whole catalogue, once          |               28,850 |
+| The whole catalogue, once          |               28,650 |
 | A Legendary skin                   |                6,000 |
 | So the whole catalogue is          |  4.8 Legendary skins |
 | Coin packs                         |      2,200 to 80,000 |
@@ -326,26 +326,15 @@ The suite's own checks run on direction A at 667×375 in Vietnamese, Spanish and
 English (`checks.spec.ts`): no two words touch and every word keeps AA
 contrast.
 
-### In a party
+### Not in the Lobby, nor on the results
 
-Over four heads the titles run into each other, into ears and antennae, and
-nobody can tell whose is whose: on phones with three or four people every case
-drawn overlapped ([the sheet](achievements-2-0/9-party.webp)). So with two to
-four people in the Lobby, a title stands under its player's name, in that
-player's own column, on two lines at most and never under 10 px. The row is
-drawn one way: with the ornaments where everybody's fit, in letters alone where
-one doesn't. Alone, the title keeps its place over the head, in full.
-
-`party.spec.ts` draws two, three and four people at 667×375, 852×393, iPad and
-desktop in Vietnamese and Spanish with the widest titles: none touches a title,
-a name, INVITE, PLAY, the party bar or the star. All 148 titles in six
-languages keep to two lines of a phone's column of four; one Japanese title
-takes 3 px of the air between columns. The names' line needs 30 px more under
-the feet: fighters keep their size at 667×375 with four, and are up to 15%
-smaller at 852×393 with two.
-
-The cards before a fight already follow the rule. On the results, two lines need
-the stage's figures about 16 px higher, which is for the results' owner.
+Over four heads in the Lobby the titles run into each other, into ears and
+antennae, and nobody can tell whose is whose
+([the sheet](achievements-2-0/9-party.webp), which also shows two ways round it
+that were not taken). The owner decided (2 Jan): a title is there to show off,
+so it is **never cut down**, neither its ornaments nor its letters. The Lobby
+and the results show none at all, for one person or for four. Titles shine in
+the Profile, the Plaza, the cards before a fight and over the fighter in it.
 
 ## The four things to wear
 
@@ -392,14 +381,14 @@ title never looks like a rarity it isn't), but the owner should see it.
 
 Where titles show:
 
-| Place                | Today | Proposed                                                                    |
-| -------------------- | ----- | --------------------------------------------------------------------------- |
-| Profile              | yes   | yes, with its ornaments                                                     |
-| Lobby                | no    | over your champion's head; the corner card stays without one (owner, 4 Dec) |
-| Cards before a fight | no    | above the player's name                                                     |
-| Nameplate in a fight | yes   | yes, at the same 11 px                                                      |
-| Results              | no    | over your champion's head                                                   |
-| Plaza                | yes   | stays as it is                                                              |
+| Place                | Today | Proposed                                               |
+| -------------------- | ----- | ------------------------------------------------------ |
+| Profile              | yes   | yes, with its ornaments                                |
+| Lobby                | no    | no: four are too many (owner, 2 Jan)                   |
+| Cards before a fight | no    | above the player's name                                |
+| Nameplate in a fight | yes   | yes, at the same 11 px                                 |
+| Results              | no    | no (owner, 2 Jan)                                      |
+| Plaza                | yes   | yes, in full, painted once to a picture (owner, 2 Jan) |
 
 The Plaza stays as it is because plates made a full town busy
 (`plaza/plaza-title-art.ts`). If the new letters are approved they could go
