@@ -648,3 +648,30 @@ as they do today, and direction 2's wider badges make that more likely.
   `lobby/openings.ts`); a word that the story's own rewards stay as they are.
 - **Raids and the Shop:** nothing changes there. The tab only reads what they
   grant.
+
+## Title badges in the Lobby
+
+Sheet: [10-badges](achievements-2-0/10-badges.webp); the three that move:
+[10-badges-moving.mp4](achievements-2-0/10-badges-moving.mp4). A draft in two
+directions, waiting for the owner's pick; nothing here is in the game yet.
+
+- The worn title's badge stands before the name in the Lobby's row: the
+  leader's crown, the badge, then the name. No title, no badge.
+- Direction 1 (recommended) gives each tier its own shape: wooden button,
+  steel nut, cut gem, gold medal in laurel, winged crystal star. Founder, and
+  later limited titles, wear a wax seal. Direction 2 is one shield that grows.
+- A title with a design of its own has a badge of its own: the rim tells the
+  tier, the sign tells the deed.
+- Only the name shortens, with "…". Today a long name is cut without one and
+  meets its neighbor.
+- Alone, no player's name stands under the fighter, so the badge sits on the
+  corner of your picture on your card.
+- Epic glints, Legendary has a slow shine, Mythical turns its color and sparks.
+  One badge moves at a time. Reduce motion holds them still; Low still has to
+  be wired, and the cost of four has not been measured.
+
+| Titles                                     | Common | Rare | Epic | Legendary | Mythical | All |
+| ------------------------------------------ | -----: | ---: | ---: | --------: | -------: | --: |
+| Today                                      |      7 |   36 |   69 |        33 |        3 | 148 |
+| With this catalogue and six ranking titles |     14 |   71 |   83 |        43 |        4 | 215 |
+| Share to grow toward                       |    25% |  35% |  25% |       13% |       2% |     |

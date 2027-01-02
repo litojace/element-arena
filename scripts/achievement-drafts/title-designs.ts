@@ -13,6 +13,8 @@ export interface TitleDesign {
   paint: readonly (readonly [string, number])[];
   /** Small marks over the paint (fish scales, comic dots, stars). */
   pattern?: "scales" | "dots" | "stars";
+  /** The enamel behind its sign on the badge, so the sign stands out. */
+  field: string;
   left: OrnamentId;
   /** The right end's piece; the left one mirrored without it. */
   right?: OrnamentId;
@@ -28,6 +30,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#ffe27a", 60],
       ["#fff6cf", 88],
     ],
+    field: "#3a2f7a",
     left: "storm",
   },
   Legend: {
@@ -38,6 +41,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#ff8a3c", 58],
       ["#ffc0a0", 84],
     ],
+    field: "#54307f",
     left: "comet",
   },
   Undisputed: {
@@ -48,6 +52,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#e39a17", 54],
       ["#ffe08a", 86],
     ],
+    field: "#8e1f3a",
     left: "glove",
   },
   "Above the Clouds": {
@@ -58,10 +63,11 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#ffd9a0", 70],
       ["#ffb98a", 90],
     ],
+    field: "#2f6fc4",
     left: "sunrise",
   },
   "Nothing Left to Prove": {
-    why: "210 medals, the last gift of the tab",
+    why: "205 medals, the last gift of the tab",
     paint: [
       ["#ffffff", 16],
       ["#ffd0f2", 38],
@@ -69,6 +75,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#a9dcff", 70],
       ["#ffffff", 92],
     ],
+    field: "#4a2b86",
     left: "trophy",
   },
   // Each boss beaten alone without going down: its own sign.
@@ -80,6 +87,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#a5937a", 54],
       ["#dccbb0", 86],
     ],
+    field: "#2f5d4a",
     left: "crag",
   },
   "Lone Current": {
@@ -90,6 +98,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#f2683a", 56],
       ["#ffc7ad", 86],
     ],
+    field: "#14606e",
     left: "claw",
   },
   "Lone Lantern": {
@@ -100,6 +109,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#a892f0", 58],
       ["#d9ccff", 86],
     ],
+    field: "#3b2f63",
     left: "lantern",
     right: "ink",
   },
@@ -112,6 +122,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#dbe6ff", 88],
     ],
     pattern: "stars",
+    field: "#27386e",
     left: "moon",
   },
   "Lone Sun": {
@@ -122,6 +133,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#ffe27a", 58],
       ["#ffa9e2", 84],
     ],
+    field: "#3a2a66",
     left: "prism",
   },
   "Lone Wick": {
@@ -132,6 +144,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#ff9136", 60],
       ["#ffd9ac", 88],
     ],
+    field: "#5a2340",
     left: "candle",
   },
   "Lone Conductor": {
@@ -142,6 +155,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#6cbcff", 56],
       ["#d3edff", 86],
     ],
+    field: "#27386e",
     left: "plus",
     right: "minus",
   },
@@ -155,6 +169,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#c3f5ee", 90],
     ],
     pattern: "scales",
+    field: "#14606e",
     left: "fish",
   },
   "The Bosses' Boss": {
@@ -165,6 +180,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#c99f5c", 58],
       ["#ffe9bd", 88],
     ],
+    field: "#6e1f2a",
     left: "horn",
   },
   "Knows It by Heart": {
@@ -175,6 +191,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#ffcf7a", 90],
     ],
     pattern: "dots",
+    field: "#7a2d5c",
     left: "book",
     right: "note",
   },
@@ -186,6 +203,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#e59a25", 56],
       ["#ffe6a1", 86],
     ],
+    field: "#24604a",
     left: "paw",
   },
   "Mayor of the Plaza": {
@@ -196,6 +214,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#6cb552", 58],
       ["#dcf7bf", 86],
     ],
+    field: "#1f5a8a",
     left: "key",
   },
   "Heart of the Party": {
@@ -206,6 +225,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#c98bff", 60],
       ["#a8e6ff", 88],
     ],
+    field: "#2b2f6b",
     left: "popper",
   },
   "Main Character": {
@@ -216,6 +236,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#aab1c2", 56],
       ["#ffffff", 84],
     ],
+    field: "#a3283f",
     left: "clapper",
   },
   // The one pair two friends earn together.
@@ -226,6 +247,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#dbe9fb", 56],
       ["#a9c6ea", 86],
     ],
+    field: "#3f2a80",
     left: "salt",
   },
   Pepper: {
@@ -236,6 +258,7 @@ export const TITLE_DESIGNS: Readonly<Record<string, TitleDesign>> = {
       ["#8f8499", 70],
       ["#d8cfdd", 90],
     ],
+    field: "#d9b8ff",
     left: "pepper",
   },
 };

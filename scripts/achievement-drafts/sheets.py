@@ -1,12 +1,15 @@
 """The drafts' pictures on captioned sheets, one column, readable on a phone.
 
-python3 scripts/achievement-drafts/sheets.py <folder of shots> docs/achievements-2-0
+python3 scripts/achievement-drafts/sheets.py <folder of shots> docs/achievements-2-0 [name]
+
+With a name, only the sheets whose name starts with it.
 """
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 SHOTS, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+ONLY = sys.argv[3] if len(sys.argv) > 3 else ""
 WIDTH, GAP, INK, CREAM = 1200, 18, "#141417", "#f6ecd9"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
@@ -50,11 +53,14 @@ def row(names, crop=None):
 
 
 def sheet(name, title, parts):
+    if not name.startswith(ONLY):
+        return
     blocks = [words(title, 40, "#ffd45c")]
     for caption, names, *crop in parts:
         if caption:
             blocks.append(words(caption, 28))
-        blocks.append(row(names, *crop))
+        if names:
+            blocks.append(row(names, *crop))
     image = Image.new("RGB", (WIDTH, sum(b.height + GAP for b in blocks)), INK)
     y = 0
     for block in blocks:
@@ -107,4 +113,25 @@ sheet("8-gifts", "Bốn món quà để đeo: phác thảo, chưa phải bản c
     ("Mốc 45, Sử thi: màn ra sân Bục Vinh Quang", ["gift-podium"]),
     ("Mốc 70, Huyền thoại: hào quang Đai Vô Địch", ["gift-belt"]),
     ("Mốc 90, Thần thoại: màn ăn mừng Tượng Vàng, tượng của chính tướng bạn đang chơi", ["gift-hall"]),
+])
+# The names' strip under the four fighters, at 3x of each screen size.
+STRIP = {"667": (240, 660, 1800, 950), "852": (300, 600, 2380, 1000)}
+BIG = 2400  # badges.png is 1200 px wide at 2x
+sheet("10-badges", "Huy hiệu title trước tên, chỉ ở Sảnh: hai hướng", [
+    ("HƯỚNG 1 (đề xuất): mỗi bậc một hình riêng. Cúc gỗ, ốc thép, đá quý, huy chương vàng có nguyệt quế, sao pha lê có cánh. Cuối hàng: dấu sáp Giới hạn (Sáng lập)", ["badges"], (20, 20, BIG, 245)),
+    ("Title có thiết kế riêng thì có huy hiệu riêng: viền vẫn nói bậc, hình nói chiến công", ["badges"], (20, 435, BIG, 855)),
+    ("Sảnh thật, điện thoại nhỏ 667: Thường, trưởng nhóm đeo Thần thoại, Huyền thoại, Hiếm", ["badge-667-1-ordinary-tiers"]),
+    ("Huy hiệu riêng: Huyền thoại, Thần thoại, Sáng lập, Sử thi", ["badge-667-1-ordinary-own"], STRIP["667"]),
+    ("HƯỚNG 2: một chiếc khiên lớn dần. Đồng bộ hơn, nhưng ở cỡ thật các bậc khó phân biệt hơn", ["badges"], (20, 1040, BIG, 1270)),
+    ("", ["badge-667-2-ordinary-tiers"], STRIP["667"]),
+    ("", ["badge-667-2-ordinary-own"], STRIP["667"]),
+    ("Tên dài 20 chữ hôm nay: bị cắt cụt và dính vào nhau", ["badge-667-today"], STRIP["667"]),
+    ("Sau khi sửa: chỉ tên rút gọn bằng dấu …, huy hiệu và vương miện luôn còn nguyên (667, rồi 852)", ["badge-667-1-long-own"], STRIP["667"]),
+    ("", ["badge-852-1-long-tiers"], STRIP["852"]),
+    ("iPad và máy tính, cùng những tên dài đó", ["badge-ipad-1-long-own", "badge-desktop-1-long-own"]),
+    ("Chơi một mình: dưới tướng không có tên người chơi, nên huy hiệu nằm ở góc ảnh trên thẻ của bạn", ["badge-667-1-alone"], (0, 0, 1000, 480)),
+    ("Số title mỗi bậc (Thường, Hiếm, Sử thi, Huyền thoại, Thần thoại):", []),
+    ("Hôm nay 148 title: 7, 36, 69, 33, 3 (5%, 24%, 47%, 22%, 2%)", []),
+    ("Sau đợt này 215 title, tính cả 6 title xếp hạng: 14, 71, 83, 43, 4 (7%, 33%, 39%, 20%, 2%)", []),
+    ("Nên hướng tới: 25%, 35%, 25%, 13%, 2%. Không hạ bậc title nào; title mới sau này chủ yếu là Thường và Hiếm", []),
 ])
