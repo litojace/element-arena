@@ -7,7 +7,7 @@ import { CHARACTERS } from "../../packages/shared/src/characters";
 
 /**
  * What is uneven or cut in a Reveal's row of cards: all one height on one
- * line, each filled by its face, every role whole.
+ * line, each filled by its face, every role and player's name whole.
  */
 export const cardFaults = (page: Page) =>
   page.evaluate(() => {
@@ -28,6 +28,9 @@ export const cardFaults = (page: Page) =>
         out.push(`${who}'s face ends above its card's foot`);
       if (role.scrollHeight > role.clientHeight + 1)
         out.push(`role cut: ${role.textContent}`);
+      const name = card.querySelector<HTMLElement>(".rv-player > span")!;
+      if (name.scrollHeight > name.clientHeight + 1)
+        out.push(`name cut: ${who}`);
       return out;
     });
   });

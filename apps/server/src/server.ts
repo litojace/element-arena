@@ -134,6 +134,7 @@ import {
 } from "./accounts.js";
 import {
   friendCode,
+  shownRank,
   type Account,
   type OnlineList,
   type OnlinePlayer,
@@ -146,6 +147,8 @@ import { installIapRoutes, type IapOptions } from "./iap/routes.js";
 import { installTermsRoutes } from "./legal/terms-routes.js";
 import { installMailRoutes } from "./mail/routes.js";
 import { installNewMarksRoutes } from "./new-marks/routes.js";
+import { installRankingRoutes } from "./rankings/routes.js";
+import type { RankingStore } from "./rankings/store.js";
 import { storyConfig, type StoryConfig } from "./story/config.js";
 import { logEarlyAccounts } from "./story/early-accounts.js";
 import { installStoryRoutes } from "./story/routes.js";
@@ -245,6 +248,8 @@ export function createArenaServer(
     iap?: IapOptions;
     /** The Terms in force (terms.ts), for tests to set. */
     termsVersion?: string | null;
+    /** Undefined: Supabase's. Null: none (tests). */
+    rankingStore?: RankingStore | null;
     /** Collect tick/broadcast/CPU/memory/byte measurements (see diagnostics.ts). */
     diagnostics?: boolean;
     /**
@@ -1063,14 +1068,16 @@ export function createArenaServer(
     partyAppearanceLoads.set(accountId, request);
     const read = (name: string) =>
       Promise.resolve().then(() => accounts.rpc(token, name, {}));
-    const [skins, progress, avatar, den, pet] = await Promise.allSettled([
-      read("arena_my_looks"),
-      read("arena_raid_progress"),
-      read("arena_my_avatar"),
-      read("arena_my_den"),
-      // The pet they take along (Take along / Put away refresh this).
-      read("arena_my_pet"),
-    ]);
+    const [skins, progress, avatar, den, pet, rating] =
+      await Promise.allSettled([
+        read("arena_my_looks"),
+        read("arena_raid_progress"),
+        read("arena_my_avatar"),
+        read("arena_my_den"),
+        // The pet they take along (Take along / Put away refresh this).
+        read("arena_my_pet"),
+        read("arena_my_rating"),
+      ]);
     if (partyAppearanceLoads.get(accountId) !== request) return;
     partyAppearanceLoads.delete(accountId);
     const before = parties.appearanceOf(accountId);
@@ -1118,6 +1125,8 @@ export function createArenaServer(
                 : null;
             })()
           : (before?.pet ?? null),
+      rank:
+        rating.status === "fulfilled" ? shownRank(rating.value) : before?.rank,
     });
     if (party) emitParty(party);
   };
@@ -1401,6 +1410,8 @@ export function createArenaServer(
   });
   // The NEW marks (new-marks/routes.ts).
   installNewMarksRoutes(app, accounts);
+  // Ranks: your counts and your friends' (rankings/).
+  installRankingRoutes(app, accounts, options.rankingStore);
   // Story mode (story/): off unless STORY_ENABLED=on; stage rooms save through it.
   const story = createStoryService(
     storyConfig(options.story),

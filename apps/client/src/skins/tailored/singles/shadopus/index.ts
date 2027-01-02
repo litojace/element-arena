@@ -5,7 +5,7 @@ import {
   REACH,
 } from "../../../../champion-redesign/plush/shadopus";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { garment, SHIRT, sideOf } from "../../alma-mexicana/garment";
+import { garment, SHIRT, SHIRT_HEM, sideOf } from "../../alma-mexicana/garment";
 import { fabric } from "../../fabric";
 import { stitches } from "../../folds";
 import { softGlow } from "../../grand-prix/props/soft-glow";
@@ -151,6 +151,7 @@ const lure = (k: Kit, dir: RedesignView) => {
 
 /** Shadopus "Anglerlight": it fishes at night, and the fish come to look at the lamp. */
 export const ANGLERLIGHT: TailoredCostume = {
+  overTail: { hem: SHIRT_HEM },
   whole: true,
   headdress: true,
   onShoulders: true,

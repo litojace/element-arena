@@ -16,8 +16,14 @@ export const OPEN_BACKS: Readonly<Record<string, readonly string[]>> = {
     "wa-no-kokoro",
   ],
   cindrake: ["birthstone", "ashen", "coral", "lime-flame"],
-  // (The ranger's pouch hangs where its tail comes out.)
-  shadopus: ["birthstone", "coral-reef", "deep-blue", "mimic", "tide-pool"],
+  shadopus: [
+    "birthstone",
+    "coral-reef",
+    "deep-blue",
+    "mimic",
+    "tide-pool",
+    "wayfarer",
+  ],
   tidefin: ["birthstone", "bubblegum", "abyss", "sandbar", "wayfarer"],
 };
 /** Whether clothes lie over the root of a champion's tail, seen from behind. */
