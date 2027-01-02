@@ -17,16 +17,17 @@ export const HUM = "#7fcf6a";
 function forkMark(c: Ctx, colour: string) {
   const { g, hx, hy, u, v, view } = c;
   if (view === "up") return "";
+  // Just inside the edge of the face, never over its outline.
   if (view === "left")
     return (
       line(
-        `M${n(hx - 8 * u)} ${n(hy - 27 * v)}Q${n(hx - 18 * u)} ${n(hy - 24 * v)} ${n(hx - 24 * u)} ${n(hy - 17 * v)}`,
+        `M${n(hx - 6 * u)} ${n(hy - 25 * v)}Q${n(hx - 15 * u)} ${n(hy - 22.5 * v)} ${n(hx - 20.5 * u)} ${n(hy - 15.5 * v)}`,
         colour,
         4.6 * u,
         0.95,
       ) +
       line(
-        `M${n(hx - 24 * u)} ${n(hy - 17 * v)}Q${n(hx - 31 * u)} ${n(hy - 8 * v)} ${n(hx - 37 * u)} ${n(hy + 4 * v)}`,
+        `M${n(hx - 20.5 * u)} ${n(hy - 15.5 * v)}Q${n(hx - 27.5 * u)} ${n(hy - 6 * v)} ${n(hx - 33 * u)} ${n(hy + 6.5 * v)}`,
         colour,
         3.8 * u,
         0.95,

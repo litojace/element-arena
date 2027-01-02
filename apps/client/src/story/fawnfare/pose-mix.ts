@@ -2,7 +2,7 @@
 // the two, so a new move never snaps (poses.ts gives each pose; the rig
 // asks for a mix only while a move is new).
 import { LEG_NAMES, type LegName, type LegPose } from "./legs";
-import type { Pose } from "./poses";
+import type { Pose } from "./pose";
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const mixAll = <T extends object>(a: T, b: T, k: number) =>

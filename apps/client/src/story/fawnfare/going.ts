@@ -6,7 +6,7 @@ import { gaitAt, type Going } from "./gait";
 /** How long its pace takes to follow how fast it is moved (s). */
 const SETTLES = 0.09;
 /** No more rounds of its hooves a second than this, however fast it goes. */
-const MOST_ROUNDS = 3.4;
+const MOST_ROUNDS = 3.6;
 /** A gap longer than this (s) is no step: it was away, and starts over. */
 const AWAY = 0.25;
 

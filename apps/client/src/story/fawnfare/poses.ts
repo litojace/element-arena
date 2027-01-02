@@ -15,6 +15,8 @@
 //   ears back, still. peek: its head comes up again and one ear turns.
 // - sniff: its neck reaching out to somebody, one foreleg off the ground.
 // - skitter: backing off in short hops.
+// - lookBack: its head comes round on its neck, over its back.
+// - getUp, lieDown, startle, stretch: told key by key (acts.ts).
 // - headbutt: a crouch, then a lunge leading with the fork, a small squash
 //   on contact, and back. bump: a headbutt landed, and stayed in: its brow
 //   resting on whoever took it, the buds up ("DO!").
@@ -23,10 +25,13 @@
 // pose but stills both.
 import { SHY_START } from "../../../../../packages/shared/src/story/shy-start";
 import type { Stage, View } from "./anatomy";
+import { ACTS } from "./acts";
 import { BODY_PLANS } from "./body-plan";
 import { FACES, type Expression } from "./face";
 import { bodyAt, gaitAt, hoofAt, strolling, type Going } from "./gait";
-import { LEG_NAMES, STANDS, type LegName, type LegPose } from "./legs";
+import { LEG_NAMES } from "./legs";
+import { bow, chinDown, lie } from "./lying";
+import { deg, smooth, standing, type Pose } from "./pose";
 
 export const FAWN_MOVES = [
   "stand",
@@ -40,6 +45,11 @@ export const FAWN_MOVES = [
   "skitter",
   "headbutt",
   "bump",
+  "lookBack",
+  "getUp",
+  "lieDown",
+  "startle",
+  "stretch",
 ] as const;
 export type FawnMove = (typeof FAWN_MOVES)[number];
 
@@ -56,6 +66,11 @@ export const MOVE_FACE: Record<FawnMove, Expression> = {
   skitter: "scared",
   headbutt: "determined",
   bump: "happy",
+  lookBack: "curious",
+  getUp: "calm",
+  lieDown: "calm",
+  startle: "scared",
+  stretch: "happy",
 };
 
 /** How long a headbutt takes, crouch to recovery (seconds). */
@@ -80,48 +95,7 @@ export interface FawnPoseInput {
   seed?: number;
 }
 
-/** A pose: every joint's move at one moment. Angles in radians. */
-export interface Pose {
-  /** The face's parts, and the eyes on their own (a blink swaps only them). */
-  expression: Expression;
-  eyes: Expression;
-  /** The whole creature off the ground (a hop), and forward. */
-  root: { f: number; h: number };
-  /**
-   * The body: forward, up, its nose up (`pitch`), over to a side of the
-   * picture (`side`, `roll`: front and back views), and its breath (sx, sy).
-   */
-  body: {
-    f: number;
-    h: number;
-    pitch: number;
-    side: number;
-    roll: number;
-    sx: number;
-    sy: number;
-  };
-  /** The neck turned forward and down (+) or back, and drawn out (1: not). */
-  neck: { turn: number; long: number };
-  /** Its throat swelling with a note, 0 to 1. */
-  throat: { full: number };
-  /** The head on the neck: its own turn (side view: + its nose up; else + to
-   *  the picture's right), and a move in the picture. */
-  head: { dx: number; dy: number; rot: number };
-  /** Its ears over the expression's: lifted (+) or eased down (−). */
-  ears: { left: number; right: number };
-  /** The fork's own bob on the head, and the tail's swing. */
-  fork: number;
-  tail: number;
-  legs: Record<LegName, LegPose>;
-}
-
-const deg = (d: number) => (d * Math.PI) / 180;
 const TAU = 2 * Math.PI;
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-const smooth = (v: number) => {
-  const x = clamp01(v);
-  return x * x * (3 - 2 * x);
-};
 /** A steady pseudo-random number in [0, 1) for a whole number. */
 const hash = (k: number) => {
   const s = Math.sin(k * 12.9898 + 78.233) * 43758.5453;
@@ -145,29 +119,6 @@ export function blinking(time: number, seed = 0) {
   const k = Math.floor(time / 4);
   const at = k * 4 + 0.5 + hash(k + seed * 101);
   return time >= at && time < at + BLINK_SECONDS;
-}
-
-/** A pose at rest: standing, every joint as drawn. */
-function standing(expression: Expression): Pose {
-  return {
-    expression,
-    eyes: expression,
-    root: { f: 0, h: 0 },
-    body: { f: 0, h: 0, pitch: 0, side: 0, roll: 0, sx: 1, sy: 1 },
-    neck: { turn: 0, long: 1 },
-    throat: { full: 0 },
-    head: { dx: 0, dy: 0, rot: 0 },
-    ears: { left: 0, right: 0 },
-    fork: 0,
-    tail: 0,
-    // The far pair a little off the near one: four legs to see, never two.
-    legs: {
-      hindL: { ...STANDS },
-      hindR: { ...STANDS, f: 7 },
-      foreL: { ...STANDS },
-      foreR: { ...STANDS, f: -6 },
-    },
-  };
 }
 
 /** The pose at a moment. */
@@ -248,7 +199,18 @@ const MOVES: Record<FawnMove, Move> = {
     leanIn(pose, view, 1);
     if (view === "left") pose.fork += deg(BUMP.buds);
   },
+  lookBack(pose, { t, reduced }) {
+    const k = reduced ? 1 : smooth(t / LOOK_BACK_SECONDS);
+    pose.head.look = 2 * k;
+    pose.neck.turn -= deg(8) * k;
+    pose.body.pitch += deg(1.5) * k;
+    pose.ears.left += deg(10) * k;
+    pose.ears.right += deg(10) * k;
+  },
+  ...ACTS,
 };
+/** How long its head takes to come round (s). */
+const LOOK_BACK_SECONDS = 0.34;
 
 /** One hop back (s), and how high (art units). */
 export const HOP = { seconds: SHY_START.hop.seconds, height: 9 };
@@ -293,44 +255,6 @@ function hum(pose: Pose, { view, t, reduced }: FawnPoseInput) {
   pose.fork += deg(2.5) * sway;
   pose.tail += deg(5) * sway;
 }
-
-/** A folded foreleg's hoof, its sole up behind it (degrees). */
-const FOLDED_UNDER = 150;
-/** How far down it lies: its haunch and its chest on the ground. */
-const LIES_AT = 22.5;
-/** Down on the ground, its legs folded under it. */
-function lie(pose: Pose, stage: Stage) {
-  const { fore } = BODY_PLANS[stage];
-  // A longer leg stands it higher, and it lies down as low.
-  const down = LIES_AT + (fore.top.h - BODY_PLANS.newborn.fore.top.h);
-  pose.body.h -= down;
-  pose.body.sx *= 1.03;
-  // The knees forward on the ground, the hooves back under the chest; the
-  // hocks back, the hind hooves forward under the belly.
-  const knees = { h: -0.9, out: 0, toe: deg(FOLDED_UNDER) },
-    hocks = { h: -0.9, out: 2, toe: -deg(82) };
-  pose.legs.foreL = { ...knees, f: -1 };
-  pose.legs.foreR = { ...knees, f: -0.2 };
-  pose.legs.hindL = { ...hocks, f: 4.9 };
-  pose.legs.hindR = { ...hocks, f: 4.2 };
-  pose.tail -= deg(24);
-}
-
-/** Its chin on the ground before it, its neck drawn out by `long`. */
-function chinDown(pose: Pose, view: View, long: number) {
-  pose.neck.turn += deg(84);
-  pose.neck.long = long;
-  bow(pose, view, deg(2));
-}
-
-/** Its head bowed by `angle`: its nose down from the side, from in front and
- *  from behind the whole head lower, never rolled over. */
-function bow(pose: Pose, view: View, angle: number) {
-  if (view === "left") pose.head.rot -= angle;
-  else pose.head.dy += BOWED * Math.sin(angle);
-}
-/** How far its head comes down seen from in front, bowed right over. */
-const BOWED = 12;
 
 /**
  * The bump, seen from the side: its head laid on a friend. The neck reaches

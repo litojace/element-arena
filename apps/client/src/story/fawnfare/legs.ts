@@ -79,6 +79,24 @@ function jointBetween(
   };
 }
 
+/** A hoof in the air goes no farther from its leg's top than this much of the
+ *  leg's length; one on the ground stays where it stands. */
+const REACH = 1.03;
+function withinReach(
+  fetlock: Sagittal,
+  top: Sagittal,
+  { upper, cannon, fetlock: stands }: LegPlan,
+): Sagittal {
+  const far = Math.hypot(fetlock.f - top.f, fetlock.h - top.h);
+  const most = (upper + cannon) * REACH;
+  if (fetlock.h <= stands.h || far <= most) return fetlock;
+  const k = most / far;
+  return {
+    f: top.f + (fetlock.f - top.f) * k,
+    h: Math.max(stands.h, top.h + (fetlock.h - top.h) * k),
+  };
+}
+
 /**
  * A leg's joints for a pose: `carried` takes a point of the body to where the
  * pose has the body.
@@ -95,10 +113,14 @@ export function legJoints(
   const way = Math.sign(side);
   const at = carried(bones.top);
   const top = { f: at.f + pose.f * bones.follows, h: at.h };
-  const fetlock = {
-    f: bones.fetlock.f + pose.f,
-    h: bones.fetlock.h + pose.h,
-  };
+  const fetlock = withinReach(
+    {
+      f: bones.fetlock.f + pose.f,
+      h: bones.fetlock.h + pose.h,
+    },
+    top,
+    bones,
+  );
   const { at: joint, stretch } = jointBetween(top, fetlock, bones);
   return {
     stretch,

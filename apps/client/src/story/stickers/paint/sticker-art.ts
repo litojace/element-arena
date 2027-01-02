@@ -229,7 +229,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
       without: ["legForeL"],
       // Its head laid on the wool, the buds clear of his chin.
       adjust(pose) {
-        pose.head = { dx: -9, dy: 5, rot: -0.34 };
+        pose.head = { ...pose.head, dx: -9, dy: 5, rot: -0.34 };
         pose.fork = 0.62;
       },
     },

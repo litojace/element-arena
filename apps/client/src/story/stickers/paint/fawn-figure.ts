@@ -6,7 +6,8 @@ import type { Stage } from "../../fawnfare/anatomy";
 import { paintStage } from "../../fawnfare/atlas";
 import type { Expression } from "../../fawnfare/face";
 import { drawnView, placeFawn, type Facing } from "../../fawnfare/placement";
-import { fawnPose, type FawnMove, type Pose } from "../../fawnfare/poses";
+import type { Pose } from "../../fawnfare/pose";
+import { fawnPose, type FawnMove } from "../../fawnfare/poses";
 import type { Figure } from "./champion-figure";
 
 export interface FawnOrder {

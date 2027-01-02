@@ -78,6 +78,8 @@ export interface Joints {
   body: Pt;
   /** The top of the neck: the head and everything on it turn here. */
   head: Pt;
+  /** The middle of the skull. */
+  skull: Pt;
   /** The neck's root in the shoulders. */
   neckRoot: Pt;
   tail: Pt;
@@ -118,6 +120,7 @@ export function joints(stage: Stage, view: View): Joints {
     ground: [100, HOOF_Y],
     body: side ? [cx, cy] : [100, cy],
     head: neck.top,
+    skull: [hx, hy],
     neckRoot: neck.root,
     tail: side
       ? [cx + g.Bx * 0.88, cy - g.B * 0.62 + 4]
