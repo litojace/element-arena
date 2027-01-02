@@ -217,6 +217,9 @@ export const CHAPTER_4_FIELD: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.field.beBig",
+              // (Its tail comes down between you and Astrabun: smaller, it
+              // stays nearer Astrabun in every language.)
+              tight: true,
               left: 16,
               right: 48,
               top: 16,

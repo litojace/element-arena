@@ -17,8 +17,10 @@ type G = CanvasRenderingContext2D;
 
 /** How far a flying bird reaches from its middle, wings and all (px). */
 const BIRD = 30;
-/** How far a note and its name reach to each side of its head's middle. */
-const NOTE_SIDE = 24;
+/** How far a note and its name reach to each side of its head's middle, and
+ * on the rim, where its name is lower, under it. */
+const NOTE_SIDE = 26,
+  RIM_FOOT = 46;
 /** How much wider than their footprint someone is seen, to each side. */
 const SHOULDERS = 14;
 
@@ -26,7 +28,7 @@ const crosses = (n: NoteMark, x: number, y: number) =>
   n.alpha > 0 &&
   Math.abs(n.x - x) < BIRD + NOTE_SIDE * n.size &&
   y + BIRD > n.y - NOTE_HEAD * n.size &&
-  y - BIRD < n.y + NOTE_FOOT * n.size;
+  y - BIRD < n.y + (n.rim ? RIM_FOOT : NOTE_FOOT * n.size);
 
 /** The notes still seen once `d` is drawn over the fountain: one whose head
  * a person stands before has nothing left to keep whole. (A pet is too small

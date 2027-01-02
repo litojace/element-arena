@@ -11,7 +11,7 @@ import type {
   KeeperNote,
   KeeperNoteId,
 } from "../../../../../packages/shared/src/keeper-notes";
-import { ORB_MAGIC } from "./orb-magic";
+import { magicMarkup } from "./orb-magic";
 
 const px = (v: number) => Math.round(v * 100) / 100;
 
@@ -49,7 +49,7 @@ export function orbSvg(id: KeeperNoteId, step: number, won: boolean) {
     ball = (kind: string, size = 1) =>
       `<circle class="${kind}" cx="22" cy="${cy}" r="${px(r * size)}"/>`;
   const inside = won
-    ? `<g transform="translate(22 ${cy}) scale(${px(r / DRAWN_FOR)})"><g class="or-magic">${ORB_MAGIC[id]}</g></g><path class="or-dust" d="M${at(-0.48, 0.42)}h.01M${at(0.5, -0.46)}h.01M${at(0.6, 0.3)}h.01M${at(-0.24, -0.66)}h.01"/>`
+    ? `<g transform="translate(22 ${cy}) scale(${px(r / DRAWN_FOR)})"><g class="or-magic">${magicMarkup(id)}</g></g><path class="or-dust" d="M${at(-0.48, 0.42)}h.01M${at(0.5, -0.46)}h.01M${at(0.6, 0.3)}h.01M${at(-0.24, -0.66)}h.01"/>`
     : `<path class="or-fog" d="M${at(-0.74, 0.34)}Q${at(-0.3, -0.06)} ${at(0, 0.3)}T${at(0.74, 0.22)}M${at(-0.5, 0.66)}Q${at(-0.1, 0.4)} ${at(0.5, 0.62)}"/>`;
   const glass = `${ball("or-ball")}${ball("or-core", 0.92)}${inside}${ball("or-shade")}<path class="or-bounce" d="M${at(-0.55, 0.7)}A${px(r * 0.89)} ${px(r * 0.89)} 0 0 0 ${at(0.55, 0.7)}"/><path class="or-shine" d="M${at(-0.74, -0.2)}A${px(r * 0.77)} ${px(r * 0.77)} 0 0 1 ${at(-0.1, -0.76)}"/><path class="or-spot" d="M${at(-0.74, 0.08)}h.01"/>${ball("or-line")}`;
   const stand = `<path class="or-stand" d="M8.4 34.4Q22 44.6 35.6 34.4L37.4 40Q39 40.4 39 42V51.6Q39 53.6 37 53.6H7Q5 53.6 5 51.6V42Q5 40.4 6.6 40Z"/><path class="or-stand-light" d="M9 35.8Q22 45 35 35.8"/><rect class="or-plate" x="6.8" y="41.4" width="30.4" height="10.6" rx="1.6"/>`;

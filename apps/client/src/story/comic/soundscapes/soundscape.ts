@@ -35,6 +35,9 @@ export interface PanelSound {
   /** Of the place's level: under a line that should be alone. */
   soft?: number;
   hush?: readonly Hush[];
+  /** Nobody's gesture makes a sound in it (acting/gesture-sounds.ts), and why:
+   *  what is light elsewhere is meant tenderly here. */
+  plain?: string;
 }
 
 /** One more sound of what a panel shows (ComicPanel.cues has the same). */
