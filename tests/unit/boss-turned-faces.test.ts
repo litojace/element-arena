@@ -86,13 +86,22 @@ describe("the bosses' turned faces", () => {
     ] as const) {
       expect(mouth(HALF).x, name).toBeGreaterThan(mouth(0).x + 15);
       expect(mouth(SIDE).x, name).toBeGreaterThan(mouth(HALF).x);
-      expect(mouth(SIDE).y, name).toBeCloseTo(mouth(0).y, 0);
     }
+    expect(balloonMouth(SIDE).y).toBeCloseTo(balloonMouth(0).y, 0);
     // From the side: one eye, nearer to us than the mouth on Inkpurr's snout.
     const [eye, ...more] = cat.eyesAt(SIDE);
     expect(more).toEqual([]);
     expect(eye.x).toBeLessThan(catMouth(SIDE).x);
     expect(balloonEyes(SIDE)).toHaveLength(1);
+  });
+
+  // Each eye and mouth where the Blender render has it, as the front face goes
+  // round a body the camera looks down on (face-blender, in the head's units).
+  it("carries Inkpurr's far eye up, on the line round his head", () => {
+    const [near, far] = cat.eyesAt(HALF);
+    expect(near.y - far.y).toBeGreaterThan(8);
+    expect(near.y - far.y).toBeLessThan(11);
+    expect(catMouth(SIDE).y).toBeLessThan(catMouth(0).y - 8);
   });
 
   it("keeps Cragmuff's far eye on his head", () => {

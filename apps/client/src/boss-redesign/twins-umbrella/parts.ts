@@ -12,6 +12,7 @@ import { CHAPTERS } from "../twins/temper";
 import { ARCS } from "../twins/veins";
 import { canopyOf, VEINS } from "./cloth";
 import { eyesOnCloth, faceSpot, PLANS } from "./face";
+import { SLID } from "./eyes";
 import { ARC_ROOTS, DROPS } from "./leaps";
 import { MOODS, type Mood } from "./palette";
 import { clothPiece, clothView } from "./pieces";
@@ -247,9 +248,6 @@ function veins({ q, twin }: TwinStage, view: number, lay: Lay) {
       lay(key, `veins_${view}_${n % VEINS.length}`, alpha, 0.01 + i * 0.001);
   });
 }
-/** The cloth is wider at its mouth, which would slide further round than its
- *  eyes: this much of that, so it stays under the middle of the two. */
-const ASIDE = 0.25;
 /** How far a nod slides the face down, per radian. */
 const NOD = 6;
 /** How far the drawn face is turned in each view. */
@@ -263,7 +261,9 @@ function face(stage: TwinStage) {
   const way = n ? side : 1,
     plan = PLANS[pre][hold],
     // As it turns between two views it slides that way.
-    faced = VIEWS[n].yaw * way + (turn * side - FACED[n] * way) * 0.7,
+    faced =
+      (VIEWS[n].yaw - SLID[pre][n] * DEG) * way +
+      (turn * side - FACED[n] * way) * 0.7,
     look = q.umbrella?.sorry ? "sad" : q.blink ? "closed" : q.look,
     nod = clamp(q.pitch, -0.45, 0.45) * NOD,
     lay = (key: string, piece: string, spot: Pt, dz: number, thin = 1) => {
@@ -277,7 +277,7 @@ function face(stage: TwinStage) {
   const eyes = faceSpot(pre, hold, faced, plan.eyes),
     { x, thin } = eyesOnCloth(pre, hold, n, eyes.x, way, q.squash),
     mouth = faceSpot(pre, hold, faced, plan.mouth);
-  const under = { ...mouth, x: x + (mouth.x - eyes.x) * ASIDE };
+  const under = { ...mouth, x: x + mouth.x - eyes.x };
   lay("eyes", `eyes_${n}_${look}`, { ...eyes, x }, 0.02, thin);
   lay("mouth", `mouth_${n}_${q.mouth}`, under, 0.021);
 }

@@ -214,8 +214,9 @@ describe("the twins as two umbrellas", () => {
     expect([...new Set(off)]).toEqual([]);
   });
 
-  /** How far from the middle of its eyes its mouth may be, in the sheet's units. */
-  const MOUTH_ASIDE = 6;
+  /** How far from the middle of its eyes its mouth may be, in the sheet's units:
+   *  what the cloth is wider at its mouth, which is all it can slide further. */
+  const MOUTH_ASIDE = 12;
   it("keeps both eyes and cheeks on the cloth, from every side", () => {
     for (const { twin, pre, name } of TWINS)
       for (const [move, { seconds, cue }] of Object.entries(MOVES))
@@ -257,29 +258,40 @@ describe("the twins as two umbrellas", () => {
           }
   });
 
-  it("turns its face three-quarters, never squeezes the front one", () => {
+  it("keeps the far eye's socket in line with the near one's as it turns", () => {
     for (const { pre, name } of TWINS)
-      for (const view of FACE_VIEWS) {
+      for (const view of FACE_VIEWS.slice(1)) {
         const [near, far] = eyesIn(pre, view, PLANS[pre].own.eyes),
-          wide = far.w / near.w,
-          tall = far.h / near.h,
-          gap = (from: PlacedEye, to: PlacedEye) =>
-            to.at.x - to.w - from.at.x - from.w,
-          [left, right] = eyesIn(pre, 0, PLANS[pre].own.eyes),
+          corner = ({ on, w }: PlacedEye, end: number) => ({
+            x: on.x + on.across.x * w * end,
+            y: on.y + on.across.y * w * end,
+          }),
+          from = corner(near, 1),
+          to = corner(far, -1),
           where = `${name}, view ${view}`;
-        expect(far.far, where).toBe(view > 0);
-        // Of the near one, as measured in Blender (docs/bosses-turned-faces):
-        // narrower as it turns, and never a sliver.
-        expect(wide, where).toBeGreaterThanOrEqual(0.45);
-        expect(tall, where).toBeGreaterThanOrEqual(0.92);
-        // The gap between them narrows, and stays.
-        expect(gap(near, far), where).toBeGreaterThan(0);
-        expect(gap(near, far), where).toBeLessThanOrEqual(gap(left, right));
-        if (view === 2) {
-          expect(wide, where).toBeLessThanOrEqual(0.66);
-          expect(tall, where).toBeLessThanOrEqual(0.96);
-        }
+        expect(far.far, where).toBe(true);
+        // Its inner corner is where the near one's line comes to.
+        expect(to.x, where).toBeGreaterThan(from.x);
+        expect(to.x - from.x, where).toBeLessThan(8);
+        expect(Math.abs(to.y - from.y), where).toBeLessThan(2.5);
+        // Higher out there, round a cloth we look down on, and never a sliver.
+        expect(near.on.y - far.on.y, where).toBeGreaterThan(3);
+        expect(far.on.across.x, where).toBeGreaterThan(0.38);
+        expect(far.on.across.x, where).toBeLessThan(near.on.across.x);
       }
+  });
+
+  it("leaves no strip of cloth beside a far eye that is at its edge", () => {
+    const { pre } = TWINS[1],
+      y = PLANS[pre].own.eyes,
+      { placements, head } = frame({ twin: 1 }, Math.PI / 4),
+      eyes = placements.find((p) => p.key === "eyes")!,
+      { right } = eyesSpan(pre, 1, y);
+    expect(
+      reach(CANOPIES[pre].own, y, Math.PI / 2) -
+        (eyes.x - head.x) / SIZE -
+        right,
+    ).toBeLessThan(5);
   });
 
   it("keeps red out of Crackle's mouth, and round pupils in every eye", () => {

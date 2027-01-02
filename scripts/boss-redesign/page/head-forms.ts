@@ -36,7 +36,11 @@ import * as Crab from "../../../apps/client/src/boss-redesign/tidelotl-castle/fa
 import { LAGOON } from "../../../apps/client/src/boss-redesign/tidelotl-castle/palette";
 import { FACED } from "../../../apps/client/src/boss-redesign/tidelotl-castle/shape";
 import { ball } from "../../../apps/client/src/boss-redesign/solids/field";
-import { spotOn } from "../../../apps/client/src/boss-redesign/twins-umbrella/eyes";
+import {
+  faceAt,
+  SLID,
+  frontFit,
+} from "../../../apps/client/src/boss-redesign/twins-umbrella/eyes";
 import * as Twin from "../../../apps/client/src/boss-redesign/twins-umbrella/face";
 import {
   CANOPIES,
@@ -106,22 +110,20 @@ const umbrella = (pre: "fz" | "ck"): HeadForm => {
     paint: () => void,
   ) => {
     const y = Twin.PLANS[pre].own[part];
-    // Its height is the front's in every view (faceSpot).
-    at(
-      ctx,
-      spotOn(pre, view, 0, y).x,
-      spotOn(pre, 0, 0, y).y,
-      1 / TWIN_SIZE,
-      paint,
-    );
+    const spot = faceAt(pre, view, y);
+    at(ctx, spot.x, spot.y, 1 / TWIN_SIZE, paint);
   };
   return {
     field: clothField(CANOPIES[pre].own),
     from: { x: -96, y: 50, z: -96 },
     size: { x: 192, y: 172, z: 192 },
-    views: tilted([0, 31, 45]),
+    views: slidRound([0, 31, 45].map((yaw, v) => [yaw, SLID[pre][v]])),
     eyes: (ctx, v) =>
-      on(ctx, v, "eyes", () => Twin.paintEyes(ctx, pre, v, "idle")),
+      on(ctx, v, "eyes", () => {
+        // From the front the rig narrows them to fit the cloth.
+        if (!v) ctx.scale(frontFit(pre, Twin.PLANS[pre].own.eyes), 1);
+        Twin.paintEyes(ctx, pre, v, "idle");
+      }),
     mouth: (ctx, v) =>
       on(ctx, v, "mouth", () => Twin.paintMouth(ctx, pre, v, "open")),
     box: [-100, -215, 100, -45],
@@ -164,7 +166,7 @@ export const HEAD_FORMS: Record<string, HeadForm> = {
     from: { x: -102, y: 92, z: -66 },
     size: { x: 204, y: 124, z: 146 },
     // Its body turns all the way, its face not quite.
-    views: slidRound([[0], [45, 14], [90, 30]]),
+    views: slidRound([0, 45, 90].map((yaw, v) => [yaw, Ink.INK_SLID[v]])),
     axis: 12,
     eyes: (ctx, v) => Ink.paintEyes(ctx, v, "idle"),
     mouth: (ctx, v) => paintMuzzle(ctx, v, "grin"),

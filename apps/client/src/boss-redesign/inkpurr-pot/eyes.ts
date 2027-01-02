@@ -11,9 +11,11 @@ import {
   type Ctx,
 } from "../kit/brush";
 import { alpha } from "../kit/color";
-import { DEG, faceViewAt, vec, type Pt } from "../kit/view";
+import { VIEWS, vec, type Pt } from "../kit/view";
 import type { Expression } from "../inkpurr/face";
+import { laidOn, lieOn, type Lying } from "../sculpt/laid";
 import { LINE } from "./palette";
+import { TRUNK } from "./solids";
 
 interface Lids {
   /** Half its width and height. */
@@ -223,61 +225,76 @@ const LOOKS: Partial<Record<Expression, Open>> = {
   },
 };
 
-/** The face turns less than the body, so both eyes stay with us longer. */
-export const YAWS = [0, 31, 60].map((d) => d * DEG);
 /** The skull at his eyes, and how far each is from its middle (radians). */
 const ROUND = { x: 77, z: 62 },
   APART = 0.46;
-/** Three-quarters round, the far eye closes up more than its own turn says: his
- *  cheek falls away under it (scripts/boss-redesign/face-blender). */
-const FAR_SHOWS = 0.84;
-/** A place on his face: `turn` from its middle (radians), at a height. */
-export function onFace(view: number, turn: number, y: number) {
-  const V = faceViewAt(YAWS[view]),
-    p = V.at(vec(ROUND.x * Math.sin(turn), y, ROUND.z * Math.cos(turn)));
-  return { x: p.x, y: p.y, facing: Math.cos(turn + YAWS[view]) };
+/** A place on his face from the front: `turn` from its middle, at a height. */
+export const inFront = (turn: number, y: number): Pt =>
+  VIEWS[0].at(vec(ROUND.x * Math.sin(turn), y, ROUND.z * Math.cos(turn)));
+/** The face slides back toward us a little as he turns, or from the side one
+ *  this broad would be half round the corner. In degrees, by view. */
+export const INK_SLID = [0, 14, 36];
+/** Where the front face goes as he turns. */
+export const onInk = laidOn({
+  skin: TRUNK,
+  views: VIEWS.slice(0, 3),
+  slid: INK_SLID,
+  axis: 12,
+});
+/** Under this share of its width an eye is a sliver, and not drawn. */
+const SLIVER = 0.2;
+
+export interface InkEye extends Lying {
+  /** −1 the one on our left, 1 on our right. */
+  side: number;
 }
-/** How far out his face reaches in a view. */
-const edgeOf = (view: number) =>
-  Math.hypot(ROUND.x * Math.cos(YAWS[view]), ROUND.z * Math.sin(YAWS[view]));
-/** The eyes a view shows. `side`: −1 the one on our left, 1 on our right. */
-export const eyesAt = (view: number) =>
+/** The eyes a view shows, each lying as his skin does there. */
+export const eyesAt = (view: number): InkEye[] =>
   [-1, 1]
-    .map((side) => ({ side, ...onFace(view, APART * side, 164) }))
-    .filter(({ facing }) => facing > 0.2);
+    .map((side) => ({
+      side,
+      ...lieOn(onInk, view, inFront(APART * side, 164), SIZE_OF),
+    }))
+    .filter(({ across }) => across.x > SLIVER);
+/** His blush under an eye, all of it on his cheek. */
+function paintBlush(ctx: Ctx, view: number, side: number) {
+  const size = { w: 15, h: 8.5 },
+    { x, y, across } = lieOn(onInk, view, inFront(side * 0.74, 143), size);
+  if (across.x < SLIVER) return;
+  wash(
+    ctx,
+    x,
+    y,
+    size.w * across.x,
+    size.h,
+    alpha("#ff5f93", 0.5),
+    alpha("#ff5f93", 0),
+    0,
+    0.25,
+  );
+}
 
 export function paintEyes(ctx: Ctx, view: number, expression: Expression) {
-  for (const { side, x, y, facing } of eyesAt(view)) {
-    const far = view > 0 && side > 0 ? FAR_SHOWS : 1,
-      w = SIZE_OF.w * Math.min(1, 0.36 + 0.72 * facing) * far,
-      h = SIZE_OF.h,
-      cheek = onFace(view, side * 0.74, 143),
-      blush = 15 * Math.max(0.25, Math.min(1, 0.2 + cheek.facing)),
-      // All of it on his cheek: the far one would run off its edge.
-      rosy = Math.min(Math.abs(cheek.x), edgeOf(view) - blush - 3);
-    if (cheek.facing > 0.12)
-      wash(
-        ctx,
-        Math.sign(cheek.x) * rosy,
-        cheek.y,
-        blush,
-        8.5,
-        alpha("#ff5f93", 0.5),
-        alpha("#ff5f93", 0),
-        0,
-        0.25,
-      );
-    const open = LOOKS[expression];
+  for (const { side, x, y, across, down } of eyesAt(view)) {
+    paintBlush(ctx, view, side);
+    ctx.save();
+    ctx.transform(across.x, across.y, down.x, down.y, x, y);
+    const at = { x: 0, y: 0 },
+      { w, h } = SIZE_OF,
+      open = LOOKS[expression];
     if (open) {
-      const big = open.big ?? 1;
-      paintOpenEye(ctx, { x, y }, side, { ...open, w: w * big, h: h * big });
+      const big = open.big ?? 1,
+        // Turned, it grows away from his nose and from the edge of his face.
+        grown = view ? { x: (1 - big) * w, y: 0 } : at;
+      paintOpenEye(ctx, grown, side, { ...open, w: w * big, h: h * big });
     } else
       paintMark(
         ctx,
-        { x, y },
+        at,
         side,
         { w, h },
         expression as "closed" | "hurt" | "dizzy",
       );
+    ctx.restore();
   }
 }

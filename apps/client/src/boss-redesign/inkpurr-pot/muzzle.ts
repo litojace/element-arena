@@ -4,7 +4,8 @@ import { dot, inside, line, ribbon, type Ctx } from "../kit/brush";
 import type { Pt } from "../kit/view";
 import type { Mouth } from "../inkpurr/face";
 import { paintDrop } from "./drop";
-import { onFace, YAWS } from "./eyes";
+import { inFront, onInk } from "./eyes";
+import { bendOn } from "../sculpt/laid";
 import { LINE } from "./palette";
 
 const DEEP = "#5c1030",
@@ -12,23 +13,11 @@ const DEEP = "#5c1030",
   /** A shut line is drawn over a paler one, or it would be lost on ink. */
   LIP = "#a48cf5";
 
-/** His muzzle stands out of his round face, so it leads as he turns: where its
- *  middle is, as measured in Blender (scripts/boss-redesign/face-blender). */
-const LEADS = [1, 1.12, 1.07];
+/** The middle of his mouth from the front. */
+const MIDDLE: Pt = (({ x, y }) => ({ x, y: y + 3 }))(inFront(0, 147));
 export const mouthAt = (view: number): Pt => {
-  const { x, y } = onFace(view, 0, 147);
-  return { x: x * LEADS[view], y: y + 3 };
-};
-/** How round his muzzle is under his mouth. */
-const MUZZLE = { x: 44, z: 40 };
-/** His mouth goes round it as his face turns: straight on, it is flat. */
-const bendIn = (view: number): Bend | undefined => {
-  if (!view) return undefined;
-  const [c, s] = [Math.cos(YAWS[view]), Math.sin(YAWS[view])];
-  return ({ x, y }) => ({
-    x: x * c + MUZZLE.z * s * (Math.sqrt(1 - (x / MUZZLE.x) ** 2) - 1),
-    y,
-  });
+  const { x, y } = onInk(view, MIDDLE);
+  return { x, y };
 };
 /** What a mouth is drawn with: the page, and how it bends in this view. */
 interface Pen {
@@ -79,9 +68,11 @@ const shut = ({ ctx }: Pen, mark: Path2D) => {
 
 /**
  * A cat's little fang, short and round at the tip, its root under the lip at
- * (x, y) of the flat mouth. As wide in every view, however narrow his mouth is.
+ * (x, y) of the flat mouth. As wide in every view that shows it.
  */
 function fang({ ctx, bend }: Pen, x: number, y: number, size = 1) {
+  // Round the edge of his face it would hang out in the air.
+  if (shownAt(bend, { x, y }) < 0.45) return;
   const root = bend?.({ x, y }) ?? { x, y };
   ctx.save();
   ctx.translate(root.x, root.y);
@@ -216,7 +207,7 @@ export function paintMuzzle(ctx: Ctx, view: number, mouth: Mouth) {
   const at = mouthAt(view);
   ctx.save();
   ctx.translate(at.x, at.y);
-  const pen = { ctx, bend: bendIn(view) };
+  const pen = { ctx, bend: view ? bendOn(onInk, view, MIDDLE) : undefined };
   paintNose(pen);
   MOUTHS[mouth](pen);
   ctx.restore();
@@ -240,7 +231,7 @@ function paintWhisker(ctx: Ctx, a: Pt, b: Pt, c: Pt, bead: number) {
 }
 /** Where a side's whiskers grow in a view, if it shows them. */
 export const whiskersAt = (view: number, side: number) => {
-  const at = onFace(view, side * 0.92, 144);
+  const at = onInk(view, inFront(side * 0.92, 144));
   return at.facing > -0.12 ? at : undefined;
 };
 /** A side's two whiskers, about where they grow. */
