@@ -47,17 +47,34 @@ export interface TodaysGrant {
 export interface AchievementStep {
   /** How far the card's count has to get. */
   at: number;
+  /**
+   * The step's name in its ref ("wins:10"), `at` unless given. A claim is
+   * stored under it, so a shipped step that later asks for another number
+   * keeps its old name here (at 60, key "52"): nobody is paid twice.
+   */
+  key?: string;
   /** How hard it is, on the game's five steps. */
   tier: CosmeticTier;
   /** New coins, paid once when claimed (0: its deed already pays coins). */
   coins: number;
   today?: TodaysGrant;
+  /** What the claim gives besides coins: new things only, never `today`'s. */
+  gift?: AchievementGift;
+}
+
+/** Things a claim gives: titles by English name, cosmetics by item id. */
+export interface AchievementGift {
+  titles?: readonly string[];
+  items?: readonly string[];
 }
 
 export interface AchievementCard {
   id: string;
   section: AchievementSection;
-  /** What the server counts (docs/achievements-2-0.md names the table). */
+  /**
+   * What the server counts: a name of METRICS, or a counter's own name
+   * ("raid-wins:gloomshade"). Both lists: docs/achievements-server.md.
+   */
   metric: string;
   steps: readonly AchievementStep[];
 }
@@ -65,6 +82,8 @@ export interface AchievementCard {
 /** A gift for a number of medals: always a new title, and something to wear. */
 export interface AchievementMilestone {
   medals: number;
+  /** Its name in its ref, as a step's `key`. */
+  key?: string;
   tier: CosmeticTier;
   title: string;
   coins: number;
@@ -72,4 +91,11 @@ export interface AchievementMilestone {
   item?: { slot: "frame" | "entrance" | "aura" | "victory"; id: string };
   /** Cards that have to be finished too, whatever the count says. */
   needs?: readonly string[];
+}
+
+/** A gift for finishing every card of a section. */
+export interface AchievementSectionGift extends AchievementGift {
+  section: AchievementSection;
+  tier: CosmeticTier;
+  coins: number;
 }

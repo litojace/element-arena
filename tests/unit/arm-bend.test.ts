@@ -11,21 +11,25 @@ import {
 import { raisedInSleeve } from "../../apps/client/src/animation/bent-arms";
 import { reachOf, slicesOf } from "../../apps/client/src/animation/arm-strip";
 import { armRun, type ArmRun } from "../../apps/client/src/animation/arm-lines";
-import { GESTURES } from "../../apps/client/src/story/comic/acting/gestures";
+import {
+  GESTURES,
+  gestureOf,
+  type GestureName,
+} from "../../apps/client/src/story/comic/acting/gestures";
 
 vi.mock("phaser", () => ({ default: {} }));
 
 const rad = (degrees: number) => (degrees * Math.PI) / 180;
-const POSES = Object.entries(GESTURES).flatMap(([name, gesture]) => {
-  const { front, side } = gesture as {
-    front?: Record<string, { upper: number; fore: number }>;
-    side?: Record<string, { upper: number; fore: number }>;
-  };
-  const arms = (view = {}) =>
-    Object.entries(view).flatMap(([key, arm]) => (key === "body" ? [] : [arm]));
+const POSES = (Object.keys(GESTURES) as GestureName[]).flatMap((name) => {
+  const { front = {}, side: { body: _, scrapes = {}, ...side } = {} } =
+    gestureOf(name);
   return [
-    ...arms(front).map((arm) => ({ name, dir: "down", arm })),
-    ...arms(side).map((arm) => ({ name, dir: "left", arm })),
+    ...Object.values(front).map((arm) => ({ name, dir: "down", arm })),
+    ...[...Object.values(side), ...Object.values(scrapes)].map((arm) => ({
+      name,
+      dir: "left",
+      arm,
+    })),
   ] as { name: string; dir: "down" | "left"; arm: typeof LAP }[];
 });
 const LAP = { upper: 0, fore: 0 };

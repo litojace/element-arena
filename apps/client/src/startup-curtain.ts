@@ -12,9 +12,11 @@ import { artForThisStart, prepareNextArt } from "./loading-art";
 import { fetchSkillTiles } from "./skill-tiles";
 import { lowGraphics } from "./graphics-quality";
 import { lastHomeFighter } from "./home-screen";
-import { wornSkin } from "./fighter-selection";
+import { wornSkin, wornSkinsKnown } from "./fighter-selection";
+import { lastWornSkins } from "./profile-copy";
 import { stillCosmeticsReady } from "./art/still-cosmetics";
 import { pictureReady } from "./art/picture-ready";
+import { tintPage } from "./app/page-tint";
 import { t, type MessageKey } from "./i18n";
 import { betweenMatches } from "./app/between-matches";
 import { firstBattleBar, goesOn } from "./curtain/first-battle-bar";
@@ -192,7 +194,7 @@ export function startStartupCurtain(
   startedOnce = true;
   holdStartupCurtain(undefined, again);
   // The painting the last start chose and downloaded (none on a first start:
-  // the plain cover). The curtain waits for nothing but the game: it opens
+  // the dawn sky). The curtain waits for nothing but the game: it opens
   // as soon as the first screen is complete (the owner, 20 Nov: no "Tap to
   // enter", no reading time). No gameplay tips on it since 27 Nov (the
   // owner: they and the status line covered the painting).
@@ -200,11 +202,13 @@ export function startStartupCurtain(
   // whose Start is the one tap; the curtain itself still never waits.)
   const art = artForThisStart();
   setCurtainArt(art ?? null);
-  // The runner on the bar: the fighter this device showed last, and its
-  // skin as soon as the profile (or this device's copy of it) names one.
+  // The runner on the bar: the fighter this device showed last, in the skin
+  // it last wore here until the profile says what it wears now.
+  const lastWorn = lastWornSkins();
   const runner = () => {
     const id = lastHomeFighter();
-    setCurtainRunner(id, wornSkin(id) ?? null);
+    const skin = wornSkinsKnown() ? wornSkin(id) : lastWorn[id];
+    setCurtainRunner(id, skin ?? null);
   };
   runner();
   /** When the scene was first drawn, and what its settling was for. */
@@ -221,6 +225,8 @@ export function startStartupCurtain(
   /** Everything is in: lift the curtain. */
   const finish = (now = false) => {
     clearInterval(poll);
+    // (Lifted at once: onto the front door, under the same sky.)
+    tintPage(now ? "sky" : "game");
     releaseStartupCurtain(now);
     // The game is up: fetch the skill tiles, a few at a time as it idles, and
     // in a quiet moment choose the next start's painting, so it is here before
