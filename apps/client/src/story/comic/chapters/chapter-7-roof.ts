@@ -150,14 +150,15 @@ export const CHAPTER_7_ROOF: Comic = {
             at: 1500,
             ms: 1600,
           },
-          // (It has run the street as the first Echo comes.)
+          // (It sets out with its sound, and the first Echo comes once it has
+          // run the street.)
           waters: [
             {
               of: "street-surge",
               x: 62.5,
               bottom: 17,
               size: 0.88,
-              lands: 1700,
+              lands: 1500,
             },
           ],
           actors: [

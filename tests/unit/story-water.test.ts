@@ -277,8 +277,9 @@ describe("the comics' moving water", () => {
     for (const sheet of ["street-surge", "street-surge-low"]) {
       const [run] = mapOf(sheet).clips;
       const through = water.lands + run.loopsFrom!;
-      expect(through).toBeGreaterThan(Math.min(...wakes));
-      expect(through - Math.min(...wakes)).toBeLessThan(100);
+      const wait = Math.min(...wakes) - through;
+      expect(wait).toBeGreaterThanOrEqual(0);
+      expect(wait).toBeLessThan(200);
       // Its head only ever goes on; then each drawing melts into the next, so
       // that the current never goes on or off.
       const heads = run.drawings.filter(({ at }) => at < run.loopsFrom!);
