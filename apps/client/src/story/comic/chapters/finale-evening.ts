@@ -29,12 +29,13 @@ const BENCH: PictureProp = {
   spot: { x: BENCH_AT, bottom: 3, height: 25 },
 };
 
-/** The water between us and the King in it (backdrops/plaza-fountain.ts). */
+/** The water between us and the King in it, and the pond's near rim
+ *  (backdrops/plaza-fountain.ts). */
 const THE_POND: PictureProp = {
   picture: "plaza-pond-near",
   layer: "mid",
   front: true,
-  spot: { x: 80.56, bottom: 12.22, height: 16.67 },
+  spot: { x: 80.56, bottom: 10, height: 18.89 },
 };
 
 /**

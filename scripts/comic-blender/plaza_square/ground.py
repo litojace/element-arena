@@ -8,7 +8,7 @@ import cobbles
 import standing
 import world_noise as wn
 
-from . import borrowed
+from . import borrowed, dig
 from .borrowed import SIZE
 from .views import PANEL
 
@@ -59,10 +59,12 @@ class Lawn:
         return (k.gap > 0.02) & (k.gap < 0.14), (0.30 + 0.45 * smooth(1.0, 3.5, k.y)) * (0.5 + 0.5 * smooth(0.0, 0.3, k.gap))
 
 
-def stones():
+def stones(hollow=None):
     sq = paving.Square(dict(x=0, y=0, rx=ROUND, ry=ROUND * 0.65))
     lay = lambda: (paving.bed(sq), paving.pavers(sq, np.random.default_rng(21)), paving.medallions(sq))
-    borrowed.move(borrowed.made_by(lay), (0, 0, -0.012))
+    laid = borrowed.move(borrowed.made_by(lay), (0, 0, -0.012))
+    if hollow:
+        dig.into(laid, hollow)
 
 
 def path():
@@ -73,6 +75,6 @@ def path():
 def lay(look_only=False, hollow=None):
     lawn = Lawn(hollow)
     standing.lay_ground(PANEL, (2.0, FAR), lawn)
-    stones()
+    stones(hollow)
     path()
     standing.sow(PANEL, lawn, count=60_000 if look_only else 420_000, near=2.1, reach=26.0)

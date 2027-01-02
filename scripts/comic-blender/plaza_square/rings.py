@@ -1,12 +1,13 @@
 """What lies before the King in the pond: its near water again, parted round
-him, two rings of light on it (plaza-pond-near). Painted from the pond's own
-picture, so that it is the same water."""
+him, two rings of light on it, and the rim and ground before it, which hide
+what of him reaches below (plaza-pond-near). Painted from the square's own
+picture with the pond in it, so that it is the same water."""
 import math
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-WATERLINE = (2928, 714, 124, 35)           # where he parts it: the middle, half sizes, in the frame
+WATERLINE = (2938, 714, 134, 36)           # where he parts it: the middle, half sizes, in the frame
 SIDES = (2760, 3150, 54)                   # from, to, and over how much it fades into the pond it lies on
 LIGHT = (236, 240, 255)
 LIT = ((0, 0.85), (13, 0.40))              # how far out each ring is, how strong

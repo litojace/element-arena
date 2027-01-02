@@ -12,7 +12,7 @@ BACKED = {"far": "evening_clouds", "night_far": "night_clouds"}
 _drift = lambda hour: replace(hour.far, least=0.0, most=0.0, pen=0.0, sea=hour.sky.cloud)
 AIR = {"far": EVENING.far, "evening": EVENING.near, "tiers": EVENING.near, "gate": EVENING.near, "pond": EVENING.near, "slide": EVENING.near, "bench": EVENING.near, "evening_clouds": _drift(EVENING),
        "night_far": NIGHT.far, "night": NIGHT.near, "night_tiers": NIGHT.near, "night_clouds": _drift(NIGHT)}
-CHANGED = {"pond": "evening", "slide": "pond"}
+CHANGED = {"pond": "evening", "slide": "evening"}
 UPRIGHT = ("evening_clouds", "night_clouds")
 SOFT_RIM = True
 CLEAR = {"night_far": (FIRE,)}
