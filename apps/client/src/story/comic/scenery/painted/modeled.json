@@ -1856,7 +1856,7 @@
     ]
   },
   "soup_hearth": {
-    "inputs": "a927cc336cb78a917dec4bd532101f6c7830d45c5169bde6034cb1ce9b292ae3",
+    "inputs": "c42ed96de2ff8c4cd5b6544dfad97576f0acce52e7d51a6f560d63ec83b2d172",
     "scripts": [
       "scripts/comic-blender/soup_hearth/__init__.py",
       "scripts/comic-blender/soup_hearth/air.py",
@@ -2035,8 +2035,9 @@
     ]
   },
   "teapot_steam": {
-    "inputs": "91aa4e049182af34b27ef6d57eefb1e8968cd97817035be129ac7544b7c6907d",
+    "inputs": "9fbe336aab9fecbfa8569b0944ef7b62527002cbdf755c1ed7f9e4432cbb0789",
     "scripts": [
+      "scripts/comic-blender/soup_hearth/steam.py",
       "scripts/comic-blender/teapot_steam/__init__.py",
       "scripts/comic-blender/teapot_steam/pictures.py",
       "scripts/comic-blender/teapot_steam/sheet.py",
