@@ -37,7 +37,7 @@ export function timedShots(): TimedShot[] {
     at += shot.quiet + says.reduce((sum, it) => sum + it.seconds, 0);
     const number =
       shot.scenery || shot.after
-        ? `${count}b`
+        ? `${count}${shot.second ? "c" : "b"}`
         : shot.before
           ? `${count + 1}a`
           : `${++count}`;

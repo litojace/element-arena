@@ -11,7 +11,6 @@ import {
   STAIR_STEPS,
   TURNS_TO_US,
 } from "../../scripts/series/episodes/ep3/plan/moments";
-import { SHOTS } from "../../scripts/series/episodes/ep3/plan/shots";
 import { timedShots } from "../../scripts/series/episodes/ep3/plan/timing";
 import { FORTY_FLOORS } from "../../scripts/series/episodes/ep3/scenery/forty-floors";
 import { SCENERY } from "../../scripts/series/episodes/ep3/scenery/all";
@@ -21,12 +20,12 @@ vi.mock("../../scripts/series/episodes/ep3/cast/five-shadows", () => ({}));
 
 test("the plan has each scenery shot, in order and as long as it is", () => {
   const keys = SCENERY.map(({ key }) => key),
-    planned = SHOTS.filter(
+    planned = timedShots().filter(
       ({ key, scenery }) => scenery || (key && keys.includes(key)),
     );
-  expect(planned.map(({ key, quiet }) => [key, quiet])).toEqual(
-    SCENERY.map(({ key, seconds }) => [key, seconds]),
-  );
+  expect(
+    planned.map(({ key, starts, ends }) => [key, +(ends - starts).toFixed(2)]),
+  ).toEqual(SCENERY.map(({ key, seconds }) => [key, seconds]));
 });
 test("scenery takes no number from the other shots", () => {
   const numbers = timedShots().map((it) => it.number);

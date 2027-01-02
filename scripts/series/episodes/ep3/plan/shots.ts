@@ -3,6 +3,8 @@
  * round them; print-plan.mts reads the lines' real lengths. Places are the
  * ones of ../roof-map.ts.
  */
+import { BY_THE_TOWER } from "./climb";
+
 /** facing: from the front, at the parapet · along: past the right end, down
  *  the roof to the elevator · close: from the front, near. */
 export type Camera = "facing" | "along" | "close" | "card";
@@ -33,6 +35,8 @@ export interface Shot {
    *  reason. */
   before?: boolean;
   after?: boolean;
+  /** The second breath after one shot (3c). */
+  second?: boolean;
   /** So many before it are out of the film, for the same reason. */
   skips?: number;
   /** What it stands before: the middle of the picture, along the roof. */
@@ -60,6 +64,45 @@ const inPart = (
   light: Light,
   shots: readonly (Omit<Shot, "part" | "light"> & { light?: Light })[],
 ): Shot[] => shots.map((shot) => ({ part, light, ...shot }));
+
+type InPart = Parameters<typeof inPart>[2][number];
+/** Shot 4, and what stands for it if the climb is cut to the tower (climb.ts). */
+const OVER_THE_SILL: InPart = {
+  ...{ from: "close", at: -4.42, wide: 2.8 },
+  shows:
+    "Pyranda lies across the sill, and crawls out toward us flat on its belly; its chin goes down; last of all the bag comes over the sill, and plops",
+  frame:
+    "Pyranda along the foot of the picture, whole; Voltkit's legs stay out: it bounces beside it, whole",
+  subject: "Pyranda's face, tongue out",
+  sound: "Cloth over a sill, two pulls and one that slips; the bag",
+  pose: "crawls",
+  lines: ["ep3-02-pyranda-floors"],
+  quiet: 1.05,
+};
+const THE_TOWER: InPart = {
+  ...{ key: "the-whole-tower", from: "card", at: 0, wide: 0 },
+  ...{ scenery: true, second: true },
+  shows:
+    "The tower from across the street, its stairwell lit floor under floor; we go slowly back, and there is more and more of it: ...floors...",
+  ...{
+    frame: "The roof above, forty floors under it",
+    subject: "The stairwell",
+  },
+  sound: "Rain, wide and far; its breath and its word close",
+  lines: ["ep3-02-pyranda-floors"],
+  quiet: -0.85,
+};
+const CRAWLS_ALREADY: InPart = {
+  ...{ from: "close", at: -4.42, wide: 2.8 },
+  shows:
+    "Pyranda is out on the roof already, on mitts and knees, the bag after it; one pull, one that slips, and it lies down for good",
+  frame:
+    "Pyranda along the foot of the picture, whole; Voltkit beside it, whole",
+  subject: "Pyranda's face",
+  sound: "Cloth and a bag over wet planks; the flop",
+  pose: "crawls",
+  quiet: 1.27,
+};
 
 export const SHOTS: readonly Shot[] = [
   ...inPart("Cold open", "neon", [
@@ -106,20 +149,9 @@ export const SHOTS: readonly Shot[] = [
       sound:
         "The tune runs down over the empty doorway; steps and a wheeze from below, nearer",
       lines: ["ep3-02-pyranda-forty"],
-      quiet: 2.8,
+      quiet: BY_THE_TOWER ? 0.77 : 2.8,
     },
-    {
-      ...{ from: "close", at: -4.42, wide: 2.8 },
-      shows:
-        "Pyranda lies across the sill, and crawls out toward us flat on its belly; its chin goes down; last of all the bag comes over the sill, and plops",
-      frame:
-        "Pyranda along the foot of the picture, whole; Voltkit's legs stay out: it bounces beside it, whole",
-      subject: "Pyranda's face, tongue out",
-      sound: "Cloth over a sill, two pulls and one that slips; the bag",
-      pose: "crawls",
-      lines: ["ep3-02-pyranda-floors"],
-      quiet: 1.05,
-    },
+    ...(BY_THE_TOWER ? [THE_TOWER, CRAWLS_ALREADY] : [OVER_THE_SILL]),
     {
       ...{ key: "dark-stairs", from: "close", at: -5, wide: 2 },
       shows:

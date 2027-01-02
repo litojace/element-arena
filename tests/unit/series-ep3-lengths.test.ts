@@ -64,7 +64,8 @@ test("every line is over before its shot is, and none talks over another", () =>
     ),
   );
   for (const { name, lasts, lines } of CUT_SHOTS) {
-    let quietFrom = 0;
+    // (Its breath before a word may be over the shot before.)
+    let quietFrom = -1;
     for (const [id, at] of Object.entries(lines)) {
       expect(at, `${id} in shot ${name}`).toBeGreaterThanOrEqual(quietFrom);
       // (A recording has up to half a second of quiet after its last word.)

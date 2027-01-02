@@ -14,7 +14,7 @@ export const STAIR_WINDOW = { wide: 230, tall: 194, foot: 46 } as const;
 export const STAIR_WINDOW_X =
   STAIRWELL.x + (STAIRWELL.wide - STAIR_WINDOW.wide) / 2;
 /** Homes' windows, across the wall. */
-const HOMES = [110, 400, 690, 1370],
+export const HOMES = [110, 400, 690, 1370],
   HOME = { wide: 196, tall: 164, foot: 86 } as const;
 const DENSE = 2;
 /** So many floors stand between two bands of stone. */

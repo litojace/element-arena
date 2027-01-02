@@ -11,7 +11,9 @@ import { ROCKS } from "../plan/moments";
 import { FORTY_FLOORS } from "../shots/forty-floors";
 import { BURSTS_OUT } from "./bursts-out";
 import { shotOf, type Clip } from "./clip";
-import { CRAWLS_OUT } from "./crawls-out";
+import { BY_THE_TOWER } from "../plan/climb";
+import { CRAWLS_ALREADY } from "./crawls-already";
+import { crawlsOut } from "./crawls-out";
 import { HIP_SHUTS_IT } from "./hip-shuts-it";
 import { lineIn, saying } from "./lines";
 
@@ -95,7 +97,7 @@ const NEVER_LOOKS_ROUND: Clip = {
 
 export const UP_THE_STAIRS: readonly Clip[] = [
   BURSTS_OUT,
-  CRAWLS_OUT,
+  BY_THE_TOWER ? CRAWLS_ALREADY : crawlsOut(),
   NEVER_LOOKS_ROUND,
   HIP_SHUTS_IT,
 ];

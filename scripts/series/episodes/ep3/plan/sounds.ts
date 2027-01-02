@@ -1,5 +1,6 @@
 /** What is heard in each shot beside the voices, behind them, and what is
  *  played: ../sound/script.ts lays it on the film's clock. */
+import { BY_THE_TOWER } from "./climb";
 import { gallopLands, RUNS } from "./gallop-lands";
 import {
   A_HAT,
@@ -7,6 +8,7 @@ import {
   BOLT_OFF,
   BOLT_UP,
   COMES_UP,
+  CRAWLS_ON,
   BAG_COMES,
   PULLS,
   DRIPS_AT,
@@ -84,6 +86,24 @@ const all = (kind: string, times: readonly number[], level: Level) =>
 const clack = (far: number, at: number) =>
   one(`clack-${far}`, at, -7 - 2.5 * far);
 
+const SLIPS_AND_HEAVES = [
+  one("cloth-drags", COMES_UP.slips, -14, { for: 0.3 }),
+  // (Nobody is seen, but it is still there.)
+  one("pats", COMES_UP.gone + 0.12, "far"),
+  one("pats", COMES_UP.slaps, "front"),
+];
+const OVER_THE_SILL = [
+  ...PULLS.map(({ at, long }) => one("cloth-drags", at, -14, { for: long })),
+  one("cloth-drags", BAG_COMES.tips - 0.1, -14, { for: 0.25 }),
+  one("soft-thud", BAG_COMES.plops, "beside"),
+];
+/** (The shot begins in the middle of its first pull.) */
+const CRAWLING_ALREADY = [
+  one("cloth-drags", 0, -14, { for: 0.33 }),
+  one("cloth-drags", CRAWLS_ON.pulls[1].at, -14, { for: 0.2 }),
+  one("soft-thud", CRAWLS_ON.givesWay[1] - 0.06, "beside"),
+];
+
 /** By shot. One that isn't here has only voices and what is behind them. */
 export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "1": [
@@ -104,16 +124,9 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "3b": [
     ...COMES_UP.steps.map((at, n) => one("slow-step", at + 0.1, -22 + 4 * n)),
     ...COMES_UP.paws.map((at) => one("pats", at, "beside")),
-    one("cloth-drags", COMES_UP.slips, -14, { for: 0.3 }),
-    // (Nobody is seen, but it is still there.)
-    one("pats", COMES_UP.gone + 0.12, "far"),
-    one("pats", COMES_UP.slaps, "front"),
+    ...(BY_THE_TOWER ? [] : SLIPS_AND_HEAVES),
   ],
-  "4": [
-    ...PULLS.map(({ at, long }) => one("cloth-drags", at, -14, { for: long })),
-    one("cloth-drags", BAG_COMES.tips - 0.1, -14, { for: 0.25 }),
-    one("soft-thud", BAG_COMES.plops, "beside"),
-  ],
+  "4": BY_THE_TOWER ? CRAWLING_ALREADY : OVER_THE_SILL,
   "5": [
     one("shaft-air", 0, "far", { for: 4.5 }),
     one("deep-drip", DRIPS_AT, "beside"),
