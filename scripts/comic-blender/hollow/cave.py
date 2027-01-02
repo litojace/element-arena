@@ -91,7 +91,7 @@ def rock_wall(seen):
     col = mix(DARK, DIM, smooth(0.34, 0.60, layer * 0.8 + n(0.8, 0.5, 36) * 0.2))
     col = mix(col, LIT, smooth(0.56, 0.72, layer) * 0.75)
     # Copper in the rock, as in the court's hall; most of it behind the Echoes.
-    behind = smooth(-0.6, 1.6, x) * (0.35 + 0.65 * smooth(8.6, 6.8, x))
+    behind = smooth(-2.7, -0.6, x) * (0.35 + 0.65 * smooth(8.6, 6.8, x))
     col = mix(col, COPPER * (0.72 + 0.42 * layer)[..., None], 0.88 * behind * smooth(0.18, 0.50, n(2.4, 1.3, 38) + 0.25 * behind))
     col = col * (1 - 0.62 * smooth(0.045, 0.16, cut))[..., None] * (0.88 + 0.24 * n(0.14, 0.10, 37, 3))[..., None]
     me = kit.raw_mesh("cave", np.stack([x, y, z], -1).reshape(-1, 3), faces_of(x.shape), earth(), to_linear(np.clip(col, 0, 1)).reshape(-1, 3))
