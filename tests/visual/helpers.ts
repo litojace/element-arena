@@ -448,8 +448,9 @@ export const asRgb = (css: string) =>
  * Ask for reduced motion (or full motion again) in a page already loaded.
  * The game no longer follows the device (apps/client/src/reduced-motion.ts);
  * in the harness the browser's emulated setting flips the game's own switch
- * (harness/motion-asked.ts), and the browser reports the change with its
- * next frame, so this waits until the switch has followed.
+ * (harness/motion-asked.ts). The browser reports the change with its next
+ * frame, which behind the front door took CI's renderer over 20 s, so this
+ * has the harness read the setting now, and waits until the switch followed.
  */
 export async function askReducedMotion(page: Page, reduce: boolean) {
   await page.emulateMedia({
@@ -457,7 +458,10 @@ export async function askReducedMotion(page: Page, reduce: boolean) {
   });
   await expect
     .poll(() =>
-      page.evaluate(() => document.documentElement.dataset.motion ?? ""),
+      page.evaluate(() => {
+        (window as { __followMotion?: () => void }).__followMotion?.();
+        return document.documentElement.dataset.motion ?? "";
+      }),
     )
     .toBe(reduce ? "reduced" : "");
 }

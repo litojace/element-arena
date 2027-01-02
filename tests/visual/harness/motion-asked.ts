@@ -13,4 +13,6 @@ if ((window as { __deviceMotion?: boolean }).__deviceMotion !== false) {
   const follow = () => setReducedMotion(device.matches, false);
   if (device.matches) follow();
   device.addEventListener("change", follow);
+  // For a spec that changes it (helpers.ts, askReducedMotion).
+  (window as { __followMotion?: () => void }).__followMotion = follow;
 }
