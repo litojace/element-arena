@@ -230,7 +230,7 @@ function runningPieces(m: Materials): PieceSpec[] {
     ...dropPieces(QUALITY.drip, m),
     {
       name: "puddle",
-      box: [-114, -36, 114, 36],
+      box: [-70, -52, 70, 42],
       q: QUALITY.pool,
       outline: OUTLINE,
       paint: (c) => paintPool(c, m),
@@ -278,7 +278,7 @@ const plainPieces = (): PieceSpec[] => [
   })),
   {
     name: "melt",
-    box: [-190, -60, 190, 66],
+    box: [-190, -100, 190, 80],
     q: QUALITY.melt,
     outline: OUTLINE,
     paint: (c) => paintLeft(c, WET),

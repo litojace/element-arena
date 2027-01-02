@@ -13,6 +13,7 @@ import {
   coveredUp,
   fingers,
   finished,
+  flickStick,
   GAME,
   hammerWhenItShows,
   lesson,
@@ -394,6 +395,39 @@ for (const step of [CURTAIN, DASH])
     await skip.tap();
     await ask.locator("[data-ui-confirm-ok]").tap();
     await expect(page.locator(".roster-room")).not.toHaveCount(0);
+    await page.context().close();
+  });
+
+for (const [when, letGoFirst] of [
+  ["held", false],
+  ["just flicked", true],
+] as const)
+  test(`Skip and its question answer a second finger, the stick ${when}`, async ({
+    browser,
+  }) => {
+    const { page, hand } = await phoneAt(browser, DASH);
+    const ask = page.locator("[data-ui-confirm]");
+    /** One press beside the stick's thumb, which a phone gives no click. */
+    const press = async (button: string) => {
+      const at = await middle(page, button);
+      await (letGoFirst ? flickStick : pushStick)(
+        page,
+        hand,
+        (await wayShown(page)).dir,
+      );
+      await hand.down(at);
+      await hand.up();
+      if (!letGoFirst) await letStickGo(hand);
+    };
+    await press("[data-training-skip]");
+    await expect(ask).toBeVisible();
+    await hand.down(await middle(page, "[data-ui-cancel]"));
+    await hand.up();
+    await expect(ask).toHaveCount(0);
+    // (It takes the taps until it has faded.)
+    await expect(page.locator("[data-ui-leaving]")).toHaveCount(0);
+    await press("[data-training-skip]");
+    await expect(ask).toBeVisible();
     await page.context().close();
   });
 

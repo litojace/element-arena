@@ -5,6 +5,7 @@
  * the training, behind the loading, and only shown in the fight.
  */
 import { t } from "../i18n";
+import { pressOnLift } from "../input/press-on-lift";
 import { MatchThumb } from "../results/screen/match-thumb";
 import { button, esc } from "../ui/components";
 import { focusSheet } from "../ui/hub-panel";
@@ -43,6 +44,7 @@ export class OrbFacts {
     this.root.innerHTML = `<section class="ui-modal tf-panel" role="dialog" aria-modal="true" aria-label="${esc(t("training.facts.kicker"))}"><div class="tf-pages" aria-live="polite">${FACTS.map(factPage).join("")}</div><footer class="tf-foot"><span class="tf-dots" aria-hidden="true">${"<i></i>".repeat(FACTS.length)}</span>${button(t("welcome.tour.next"), { kind: "primary", attrs: { "data-facts-next": true } })}</footer></section>`;
     this.pages = Array.from(this.root.querySelectorAll(".tf-page"));
     this.next = this.root.querySelector("[data-facts-next]")!;
+    pressOnLift(this.root);
     this.host.append(this.root);
   }
 

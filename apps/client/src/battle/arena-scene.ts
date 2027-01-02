@@ -1743,12 +1743,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   hazardBurst(event: Snapshot["events"][number]) {
     return events.hazardBurst.call(this, event);
   }
-  comboText(
-    event: Snapshot["events"][number],
-    text?: string,
-    overPlate?: boolean,
-  ) {
-    return events.comboText.call(this, event, text, overPlate);
+  comboText(event: Snapshot["events"][number], text?: string) {
+    return events.comboText.call(this, event, text);
   }
   petPowerText(event: Snapshot["events"][number]) {
     return events.petPowerText.call(this, event);
