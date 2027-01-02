@@ -43,12 +43,17 @@ private match room (`party.room`, the `party-room` event).
 | `dojo`   | Dojo        | Lv 8        | lanterns, a wind chime, shoji glow, incense, tea steam, falling petals |
 | `beach`  | Beach Hut   | Lv 15       | waves, a boat, clouds, a crab, a palm, chimes, a tiki torch            |
 | `cabin`  | Snow Cabin  | Lv 15       | a fire in three layers with sparks, snow, steam, a sleeping cat        |
-| `roof`   | Rooftop     | 2,500 coins | stars, a shooting star, windows, a neon bolt, a plane, a beacon        |
+| `roof`   | Rooftop     | Lv 40       | stars, a shooting star, windows, a neon bolt, a plane, a beacon        |
 | `space`  | Space Deck  | 3,500 coins | star streams, a planet's moon, a comet, a hovering robot, a hologram   |
 
 Prices sit beside the Shop's skins (Rare 1,700, Epic 4,000 coins since 2.0:
-[coin-packs.md](coin-packs.md)), so the dearest den costs a little less than an
-Epic. The dens' own prices didn't change in 2.0.
+[coin-packs.md](coin-packs.md)), so the one den sold for coins costs a little
+less than an Epic.
+
+**The Rooftop was 2,500 coins before 2.0.** The owner made it free at level 40
+(2 Jan 2027; migration `20270102220000_rooftop_den_level.sql`). Whoever bought
+it keeps it at any level, and apps that still show the price (1.0 to 1.2) are
+covered as the Snow Cabin's were, below.
 
 **The Snow Cabin was 1,500 coins until 22 Dec 2026**, when the owner made it
 free at level 15, like the Beach Hut. Apps built before that (iPhone 1.0 and
