@@ -32,6 +32,7 @@ fronts=$out/fronts
 mkdir -p "$cuts" "$fronts"
 [ -n "${KEEP_CUTS:-}" ] || {
   npx tsx "$here/cutouts.ts" "$cuts"
+  npx tsx "$here/rig-cutouts.ts" "$cuts"
   cp "$here/../art/cragmuff.png" "$cuts/"
 }
 "$python" "$here/cutbox_test.py"

@@ -188,62 +188,62 @@
     }
   },
   "duel": {
-    "size": 0.73,
+    "size": 0.57,
     "place": "roof",
     "capture": "3-duel.png",
-    "headline": "1v1 me, bestie",
+    "headline": "1v1 me,\nbestie",
     "words": {
-      "x": 0.5,
-      "top": 0.055,
-      "tall": 0.16,
-      "align": "center"
+      "x": 0.045,
+      "top": 0.05,
+      "tall": 0.14,
+      "align": "left"
     },
     "device": {
-      "x": 0.5,
-      "foot": 0.91,
+      "x": 0.52,
+      "foot": 0.93,
       "wide": 0.54
     },
     "figures": [
       {
-        "cut": "hellforge-shove",
-        "x": 0.148,
-        "foot": 0.962
+        "cut": "hellforge-leap",
+        "x": 0.18,
+        "foot": 0.955,
+        "air": 0.13
       },
       {
-        "cut": "frostglaze-peek",
-        "x": 0.836,
+        "cut": "frostglaze-dare",
+        "x": 0.7,
         "hold": "behind",
-        "high": 0.13,
-        "foot": 0.9
+        "low": 0.16
       }
     ],
     "air": "fire-and-ice",
     "on": {
       "ipad-13": {
-        "size": 0.57,
+        "size": 0.53,
         "words": {
-          "x": 0.5,
-          "top": 0.04,
-          "tall": 0.115,
-          "align": "center"
+          "x": 0.045,
+          "top": 0.045,
+          "tall": 0.1,
+          "align": "left"
         },
         "device": {
-          "x": 0.5,
+          "x": 0.56,
           "foot": 0.925,
           "wide": 0.55
         },
         "figures": [
           {
-            "cut": "hellforge-shove",
-            "x": 0.15,
-            "foot": 0.965
+            "cut": "hellforge-leap",
+            "x": 0.16,
+            "foot": 0.955,
+            "air": 0.15
           },
           {
-            "cut": "frostglaze-peek",
-            "x": 0.838,
+            "cut": "frostglaze-dare",
+            "x": 0.68,
             "hold": "behind",
-            "high": 0.16,
-            "foot": 0.9
+            "low": 0.165
           }
         ]
       }
@@ -675,15 +675,16 @@
     },
     "figures": [
       {
-        "cut": "yoroi-brace",
+        "cut": "yoroi-hop",
         "x": 0.285,
-        "foot": 0.965
+        "foot": 0.955,
+        "air": 0.13
       },
       {
         "cut": "wayfarer-climb",
         "x": 0.497,
         "hold": "behind",
-        "low": 0.25
+        "low": 0.115
       },
       {
         "cut": "deck-hand-sit",
@@ -718,12 +719,13 @@
             "cut": "wayfarer-climb",
             "x": 0.67,
             "hold": "behind",
-            "low": 0.27
+            "low": 0.115
           },
           {
-            "cut": "yoroi-brace",
+            "cut": "yoroi-hop",
             "x": 0.145,
-            "foot": 0.965
+            "foot": 0.955,
+            "air": 0.15
           }
         ]
       }
@@ -920,7 +922,7 @@
         "cut": "hammock-lean",
         "x": 0.461,
         "hold": "behind",
-        "low": 0.215
+        "low": 0.085
       },
       {
         "cut": "quillpup",
@@ -937,7 +939,8 @@
       {
         "cut": "dragonling",
         "x": 0.09,
-        "foot": 0.965
+        "foot": 0.95,
+        "air": 0.13
       },
       {
         "cut": "captain",
@@ -945,8 +948,8 @@
         "foot": 0.965
       },
       {
-        "cut": "paletero-front",
-        "x": 0.915,
+        "cut": "paletero-wave",
+        "x": 0.917,
         "foot": 0.955,
         "air": 0.07
       }
@@ -958,7 +961,7 @@
         "words": {
           "x": 0.045,
           "top": 0.045,
-          "tall": 0.092,
+          "tall": 0.086,
           "align": "left"
         },
         "device": {
@@ -971,7 +974,7 @@
             "cut": "hammock-lean",
             "x": 0.435,
             "hold": "behind",
-            "low": 0.215
+            "low": 0.085
           },
           {
             "cut": "quillpup",
@@ -988,7 +991,8 @@
           {
             "cut": "dragonling",
             "x": 0.081,
-            "foot": 0.925
+            "foot": 0.925,
+            "air": 0.13
           },
           {
             "cut": "captain",
@@ -996,7 +1000,7 @@
             "foot": 0.975
           },
           {
-            "cut": "paletero-front",
+            "cut": "paletero-wave",
             "x": 0.9,
             "foot": 0.96,
             "air": 0.07

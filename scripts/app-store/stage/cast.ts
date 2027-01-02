@@ -1,5 +1,5 @@
 /** Who stands in the App Store pictures (cutouts.ts draws them, shots.json
- * names them by these keys). */
+ * names them by these keys), besides those of the game's own rig (stills.ts). */
 import type { CharacterId } from "../../../packages/shared/src/index";
 import { ACTS, mirrored, type actor } from "../figures";
 import { both } from "../../store-art/v8/perform";
@@ -116,81 +116,6 @@ const DIVE = {
  * tác với khung điện thoại/ipad luôn càng tốt"): from the front, heads level.
  */
 const PLAYING: Record<string, [CharacterId, Act]> = {
-  // The duel: one shoves the device, its hammer up; the other pops out from
-  // behind it.
-  "hellforge-shove": [
-    "cindrake",
-    {
-      look: worn("cindrake-sunforged"),
-      pose: {
-        armL: { r: 2 },
-        // The back foot pushes off, the front one is nearer to us.
-        legL: { dx: -11, dy: -3 },
-        legR: { dx: 7, dy: 2 },
-      },
-      mood: "determined",
-      tweak: both(
-        reaching({ right: { turn: 80, out: 14, up: -3 } }),
-        leaning(14, 5),
-      ),
-    },
-  ],
-  "frostglaze-peek": [
-    "glacelle",
-    {
-      look: worn("glacelle-goldmend"),
-      mood: "determined",
-      tweak: both(
-        reaching({
-          left: { turn: 34, out: 15, up: 6 },
-          right: { turn: 42, out: 12, up: -6 },
-        }),
-        leaning(-12, -5),
-      ),
-    },
-  ],
-  // The climb: one comes over the top, one is up there already, one holds the
-  // device steady.
-  "wayfarer-climb": [
-    "coilemur",
-    {
-      look: worn("coilemur-wayfarer"),
-      tweak: reaching({
-        left: { turn: 0, out: 3, up: 14 },
-        right: { turn: 0, out: 3, up: 14 },
-      }),
-    },
-  ],
-  "deck-hand-sit": [
-    "voltkit",
-    {
-      look: worn("voltkit-sky-pirates"),
-      mood: "focus",
-      tweak: seated("voltkit", worn("voltkit-sky-pirates")),
-    },
-  ],
-  "yoroi-brace": [
-    "terradon",
-    {
-      look: worn("terradon-wa-no-kokoro"),
-      mood: "determined",
-      tweak: reaching({
-        left: { turn: 20 },
-        right: { turn: 55, out: 12, up: -5 },
-      }),
-    },
-  ],
-  // The beach: a sloth hangs over the top with its cocoa.
-  "hammock-lean": [
-    "mossloth",
-    {
-      look: worn("mossloth-sky-pirates"),
-      tweak: reaching({
-        left: { turn: 0, out: 4, up: 22 },
-        right: { turn: 0, out: 6, up: 22 },
-      }),
-    },
-  ],
   // The raid: one takes cover behind the device, one is already in the air.
   "cindrake-shield": [
     "cindrake",
@@ -381,13 +306,6 @@ const PLAYING: Record<string, [CharacterId, Act]> = {
       ),
     },
   ],
-  "paletero-front": [
-    "glacelle",
-    {
-      look: worn("glacelle-alma-mexicana"),
-      tweak: reaching({ right: { turn: 50 } }),
-    },
-  ],
 };
 /**
  * The champions, by key: who, and how. Nobody is in more than two pictures
@@ -406,9 +324,6 @@ export const POSED: Record<string, [CharacterId, Act]> = Object.fromEntries([
  * draws those once more alone, to lie in front of its edge.
  */
 export const GRIPS: Record<string, readonly Arm[]> = {
-  "frostglaze-peek": ["armL"],
-  "wayfarer-climb": ["armL", "armR"],
-  "hammock-lean": ["armR"],
   "cindrake-shield": ["armR"],
   "kyudoka-peek": ["armL"],
   "raiju-peek": ["armR"],

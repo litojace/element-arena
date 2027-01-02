@@ -3,7 +3,10 @@
 // App Store pictures (scripts/app-store/stage/rig-cutouts.ts).
 import Phaser from "phaser";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { rigAssets } from "../../../apps/client/src/animation/assets";
+import {
+  rigAssets,
+  toldFaceAssets,
+} from "../../../apps/client/src/animation/assets";
 import type {
   AnimationPose,
   AnimationState,
@@ -18,7 +21,11 @@ export interface RigStill {
   move: AnimationState;
   /** Seconds since the move began. */
   at: number;
-  mood?: AnimationPose["mood"];
+  /** Its face, where it looks, and what its arms, body and head do: a story
+   *  comic's own acting (animation/acting.ts). */
+  pose?: Pick<AnimationPose, "mood" | "gaze" | "acting" | "headLean" | "lean">;
+  /** Only its arms, for the paws that come round an edge. */
+  armsOnly?: boolean;
 }
 /** The square a still is drawn on. */
 export interface StillCanvas {
@@ -38,12 +45,21 @@ const SOLES = 23.5;
 
 /** The still as a PNG's data URL. */
 export async function rigStill(
-  { id, skin = null, move, at, mood }: RigStill,
+  { id, skin = null, move, at, pose, armsOnly }: RigStill,
   { side, scale, floor }: StillCanvas,
 ) {
   let ready!: (rig: FighterRig) => void;
   const made = new Promise<FighterRig>((resolve) => (ready = resolve));
-  const assets = rigAssets(id, skin);
+  const told = pose?.mood || pose?.gaze;
+  const assets = [
+    ...rigAssets(id, skin),
+    // (The story's faces: no fight loads them.)
+    ...(told
+      ? toldFaceAssets(id, skin, "down", [
+          { mood: pose.mood ?? "normal", gaze: pose.gaze },
+        ])
+      : []),
+  ];
   class Still extends Phaser.Scene {
     preload() {
       const sharp = Math.max(1, scale / 2);
@@ -83,14 +99,18 @@ export async function rigStill(
         greet: move === "wave",
         victory: move === "victory",
         sit: move === "sit",
-        mood,
+        ...pose,
         noEffects: true,
+        noSparks: true,
       },
       side / 2,
       side * floor - SOLES * scale,
       START + (f / FPS) * 1000,
     );
   }
+  if (armsOnly)
+    for (const [part, image] of rig["images"])
+      if (part !== "armL" && part !== "armR") image.setVisible(false);
   game.step(START, 0);
   const picture = game.canvas.toDataURL("image/png");
   game.destroy(true);

@@ -5,6 +5,7 @@ import { SPIRE_FLOORS } from "../../packages/shared/src/spire";
 import { inThisBody } from "../../scripts/app-store/arms";
 import { armsAlone, leaning } from "../../scripts/app-store/stage/holds";
 import { GRIPS, PETS, POSED } from "../../scripts/app-store/stage/cast";
+import { OVER_THE_TOP, STILLS } from "../../scripts/app-store/stage/stills";
 import places from "../../scripts/app-store/stage/places.json";
 import shots from "../../scripts/app-store/stage/shots.json";
 
@@ -34,6 +35,29 @@ type Shot = Layout & {
 const SHOTS = Object.entries(shots as unknown as Record<string, Shot>);
 /** Cut from the boss's own poster, not by cutouts.ts. */
 const BOSSES = ["cragmuff"];
+/** Who a figure is, what it wears and what it does, whoever draws it. */
+const PLAYED: Record<string, { id: string; look: string; act: string }> = {
+  ...Object.fromEntries(
+    Object.entries(POSED).map(([cut, [id, act]]) => [
+      cut,
+      {
+        id,
+        look: act.look?.skin ?? `${id}, plain`,
+        act: JSON.stringify([act.dir, act.pose, act.rot, act.tweak && cut]),
+      },
+    ]),
+  ),
+  ...Object.fromEntries(
+    Object.entries(STILLS).map(([cut, { id, skin, move, at, pose }]) => [
+      cut,
+      {
+        id,
+        look: skin?.skin ?? `${id}, plain`,
+        act: JSON.stringify([id, move, at, pose]),
+      },
+    ]),
+  ),
+};
 /** Each picture on each device, its own layout first. */
 const LAID = SHOTS.flatMap(([name, shot]) => [
   { at: `${name}, iPhone`, ...shot },
@@ -72,7 +96,12 @@ describe("the App Store pictures", () => {
   });
 
   it("name only figures that are drawn and places that are painted", () => {
-    const known = [...Object.keys(POSED), ...Object.keys(PETS), ...BOSSES];
+    const known = [
+      ...Object.keys(POSED),
+      ...Object.keys(STILLS),
+      ...Object.keys(PETS),
+      ...BOSSES,
+    ];
     const art = new URL("../../scripts/app-store/art/", import.meta.url);
     for (const { at, figures, place } of LAID) {
       for (const f of figures) expect(known, at).toContain(f.cut);
@@ -94,27 +123,17 @@ describe("the App Store pictures", () => {
         (l) => l.at.endsWith(device) && !l.at.startsWith("roster"),
       )
         .flatMap((l) => l.figures)
-        .flatMap(({ cut }) => (POSED[cut] ? [{ cut, posed: POSED[cut] }] : []));
+        .flatMap(({ cut }) => (PLAYED[cut] ? [{ cut, ...PLAYED[cut] }] : []));
       const repeats = (said: string[]) =>
         said.filter((s, i) => said.indexOf(s) !== i);
-      expect(repeats(cast.map((c) => c.cut)), `${device}: figures`).toEqual([]);
-      expect(
-        repeats(
-          cast.map(({ posed: [id, act] }) => act.look?.skin ?? `${id}, plain`),
-        ),
-        `${device}: looks`,
-      ).toEqual([]);
-      expect(
-        repeats(
-          cast.map(({ cut, posed: [, act] }) =>
-            JSON.stringify([act.dir, act.pose, act.rot, act.tweak && cut]),
-          ),
-        ),
-        `${device}: acts`,
-      ).toEqual([]);
+      for (const what of ["cut", "look", "act"] as const)
+        expect(
+          repeats(cast.map((c) => c[what])),
+          `${device}: each ${what} once`,
+        ).toEqual([]);
       const times = Object.keys(CHARACTERS).map((id) => ({
         id,
-        shown: cast.filter((c) => c.posed[0] === id).length,
+        shown: cast.filter((c) => c.id === id).length,
       }));
       expect(
         times.filter((c) => c.shown < 1 || c.shown > 2),
@@ -170,7 +189,9 @@ describe("the App Store pictures", () => {
     for (const { at, figures } of LAID)
       for (const { cut, air = 0, low = 0 } of figures) {
         const [id, act] = POSED[cut] ?? [];
-        if (id === "glacelle") continue;
+        if (id === "glacelle" || STILLS[cut]?.id === "glacelle") continue;
+        // The game's winners hop; one pet a picture may too (below).
+        if (STILLS[cut]?.move === "victory" || PETS[cut]) continue;
         const legs = [act?.pose?.legL, act?.pose?.legR].map(turned);
         if (legs.some((r) => Math.abs(r) >= 20)) continue;
         expect(Math.max(air, -low), `${at}: ${cut}'s lift`).toBe(0);
@@ -178,6 +199,14 @@ describe("the App Store pictures", () => {
         expect(act?.rot ?? 0, `${cut}'s body`).toBe(0);
         expect(legs, `${cut}'s feet turned off the floor`).toEqual([0, 0]);
       }
+  });
+
+  it("let one pet a picture hop, no more", () => {
+    for (const { at, figures } of LAID)
+      expect(
+        figures.filter((f) => PETS[f.cut] && f.air).length,
+        at,
+      ).toBeLessThanOrEqual(1);
   });
 
   // The owner, 1 Jan 2027: "đo tỉ lệ body từng nhân vật trong ảnh hợp lý theo
@@ -190,6 +219,14 @@ describe("the App Store pictures", () => {
     }
   });
 
+  // Measured with the film's puppets in Blender: from the front no arm reaches
+  // round the side past its own head, only over the top.
+  it("bring who is from the game's rig over the top, never round a side", () => {
+    for (const { at, figures } of LAID)
+      for (const { cut, hold, low } of figures)
+        if (STILLS[cut] && hold) expect(low, `${at}: ${cut}`).toBeDefined();
+  });
+
   // The owner, 1 Jan 2027: "với lại cho quay mặt lại front nha".
   it("show everybody from the front", () => {
     for (const [cut, [, act]] of Object.entries(POSED))
@@ -199,9 +236,11 @@ describe("the App Store pictures", () => {
   it("draw nobody who is in no picture", () => {
     const shown = new Set(LAID.flatMap((l) => l.figures).map((f) => f.cut));
     expect(
-      [...Object.keys(POSED), ...Object.keys(PETS)].filter(
-        (cut) => !shown.has(cut),
-      ),
+      [
+        ...Object.keys(POSED),
+        ...Object.keys(STILLS),
+        ...Object.keys(PETS),
+      ].filter((cut) => !shown.has(cut)),
     ).toEqual([]);
   });
 
@@ -223,9 +262,10 @@ describe("the App Store pictures", () => {
   // The owner, 1 Jan 2027: "m cho bọn nó tương tác với khung điện thoại/ipad
   // luôn càng tốt".
   it("hold on to the device from behind it with paws that are drawn", () => {
+    const grips = new Set([...Object.keys(GRIPS), ...OVER_THE_TOP]);
     for (const { at, figures } of LAID)
       for (const { cut, hold, low, high } of figures) {
-        expect(cut in GRIPS, `${at}: ${cut}'s paws`).toBe(hold === "behind");
+        expect(grips.has(cut), `${at}: ${cut}'s paws`).toBe(hold === "behind");
         if (!hold) continue;
         expect(low ?? high, `${at}: ${cut}'s height on it`).toBeDefined();
         const [, act] = POSED[cut] ?? [];
