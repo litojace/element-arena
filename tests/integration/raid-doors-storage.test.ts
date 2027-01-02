@@ -154,6 +154,19 @@ it("keeps what an older app opens after that, and never takes any back", async (
   expect((await doors(raider)).kept).toEqual(RAID_BOSS_ORDER);
 });
 
+it("takes no more by the old rule from a player who has been on 2.0", async () => {
+  const known = (player: string) =>
+    db.query("select public.arena_raid_doors_known($1)", [player]);
+  // New to the game on 2.0, then on an older app after all.
+  await known(late);
+  await keep(late);
+  expect((await doors(late)).kept).toEqual([]);
+  // What a veteran had stays.
+  await known(veteran);
+  await keep(veteran);
+  expect(await open(veteran)).toEqual(RAID_BOSS_ORDER);
+});
+
 it("a Keeper beaten opens its boss and the Spire's gate, and is no clear", async () => {
   const keeper = keeperStages()[0];
   await winStage(reader, "c1-t1");
@@ -203,6 +216,7 @@ it("keeps browsers away from the server's calls", async () => {
   await db.exec("set role authenticated");
   for (const call of [
     `select public.arena_keep_raids('${fresh}')`,
+    `select public.arena_raid_doors_known('${fresh}')`,
     `select public.arena_raid_door_facts('${veteran}')`,
     "select * from public.arena_raid_doors_kept",
   ])

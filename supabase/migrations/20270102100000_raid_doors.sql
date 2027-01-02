@@ -10,7 +10,9 @@
 --     this one (level 2: Cragmuff; one Cragmuff clear: all seven). Written
 --     for everybody once, as this table is made, and by the game server
 --     (arena_keep_raids) for whoever still plays an app older than 2.0, which
---     goes on by that rule: updating never closes a boss;
+--     goes on by that rule: updating never closes a boss. The day a player
+--     first comes on an app that knows the doors, their record is sealed
+--     (arena_raid_doors_known): going back to an older app adds nothing;
 --   - a Keeper beaten opens the Spire above its free floors too
 --     (arena_spire_start and arena_spire_progress answer `story`);
 --   - a daily mission asks for a raid only once the player has a boss open.
@@ -63,8 +65,10 @@ do $$ begin
   if to_regclass('public.arena_raid_doors_kept') is null then
     create table public.arena_raid_doors_kept (
       player_id uuid primary key references public.arena_profiles(id) on delete cascade,
-      bosses text[] not null check (cardinality(bosses) > 0),
-      kept_at timestamptz not null default now()
+      bosses text[] not null,
+      kept_at timestamptz not null default now(),
+      -- First came on an app that knows the doors: nothing is added after.
+      sealed_at timestamptz
     );
     insert into public.arena_raid_doors_kept(player_id, bosses)
       select f.id, f.bosses from (
@@ -77,7 +81,8 @@ alter table public.arena_raid_doors_kept enable row level security;
 revoke all on public.arena_raid_doors_kept from public, anon, authenticated;
 
 -- The game server, for a player on an app older than the two doors: keeps
--- what that app has open for them. Only ever more.
+-- what that app has open for them. Only ever more, and only until they have
+-- been on an app that knows the doors.
 create or replace function public.arena_keep_raids(p_player uuid) returns void
 language sql security definer set search_path = public as $$
   insert into public.arena_raid_doors_kept as k (player_id, bosses)
@@ -85,7 +90,16 @@ language sql security definer set search_path = public as $$
       lateral (select public.arena_raids_open_before_doors(p.id) as bosses) f
     where p.id = p_player and cardinality(f.bosses) > 0
   on conflict (player_id) do update set bosses = excluded.bosses, kept_at = now()
-    where cardinality(excluded.bosses) > cardinality(k.bosses);
+    where k.sealed_at is null and cardinality(excluded.bosses) > cardinality(k.bosses);
+$$;
+
+-- The game server, for a player on an app that knows the doors: what they
+-- had before is settled.
+create or replace function public.arena_raid_doors_known(p_player uuid) returns void
+language sql security definer set search_path = public as $$
+  insert into public.arena_raid_doors_kept as k (player_id, bosses, sealed_at)
+    select id, '{}', now() from public.arena_profiles where id = p_player
+  on conflict (player_id) do update set sealed_at = now() where k.sealed_at is null;
 $$;
 
 create or replace function public.arena_raid_door_facts(pid uuid) returns jsonb
@@ -237,13 +251,14 @@ end; $$;
 
 revoke all on function public.arena_keeper_stages(), public.arena_story_bosses(uuid),
   public.arena_account_level(uuid), public.arena_raids_open_before_doors(uuid),
-  public.arena_keep_raids(uuid), public.arena_raid_door_facts(uuid),
+  public.arena_keep_raids(uuid), public.arena_raid_doors_known(uuid),
+  public.arena_raid_door_facts(uuid),
   public.arena_may_raid(uuid), public.arena_raid_metric(text),
   public.arena_spire_start(uuid[]), public.arena_spire_progress(),
   public.arena_raid_progress(), public.arena_ensure_missions(uuid, date),
   public.arena_reroll_mission(integer)
   from public, anon, authenticated;
-grant execute on function public.arena_keep_raids(uuid),
+grant execute on function public.arena_keep_raids(uuid), public.arena_raid_doors_known(uuid),
   public.arena_raid_door_facts(uuid), public.arena_spire_start(uuid[]) to service_role;
 grant execute on function public.arena_raid_progress(), public.arena_spire_progress(),
   public.arena_reroll_mission(integer) to authenticated;

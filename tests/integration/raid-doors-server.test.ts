@@ -16,7 +16,8 @@ let server: ReturnType<typeof createArenaServer>,
   clients: Socket[],
   facts: Record<string, Partial<RaidDoorFacts>>,
   asked: string[],
-  kept: string[];
+  kept: string[],
+  settled: string[];
 const emit = (socket: Socket, event: string, data: unknown = {}) =>
   new Promise<Reply>((resolve, reject) =>
     socket
@@ -50,11 +51,13 @@ beforeEach(async () => {
   facts = {};
   asked = [];
   kept = [];
+  settled = [];
   accounts.provider.raidDoorFacts = async (id) => {
     asked.push(id);
     return { level: 1, clears: {}, story: [], kept: [], ...facts[id] };
   };
   accounts.provider.keepRaids = async (id) => void kept.push(id);
+  accounts.provider.raidDoorsKnown = async (id) => void settled.push(id);
   server = createArenaServer({ accounts: accounts.provider, autoTick: false });
   await new Promise<void>((resolve) =>
     server.http.listen(0, "127.0.0.1", resolve),
@@ -125,8 +128,10 @@ it("an app from before the doors goes on by the old rule, and keeps its bosses",
   expect(kept).toEqual([old.account.id]);
   old.disconnect();
   await vi.waitFor(() => expect(kept).toHaveLength(2));
-  await connect({});
+  expect(settled).toEqual([]);
+  const updated = await connect({});
   expect(kept).toHaveLength(2);
+  expect(settled).toEqual([updated.account.id]);
 });
 
 it("lets them play when storage can't answer, and says so in the log", async () => {

@@ -11,7 +11,10 @@ import {
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster.js";
 import type { AccountProvider } from "./accounts.js";
 
-type Doors = Pick<AccountProvider, "raidDoorFacts" | "keepRaids">;
+type Doors = Pick<
+  AccountProvider,
+  "raidDoorFacts" | "keepRaids" | "raidDoorsKnown"
+>;
 const accountOf = (socket: Socket) =>
   (socket.data.account as Account | undefined)?.id;
 /** An app older than the two doors, which goes on by the rule before them. */
@@ -41,17 +44,19 @@ export async function mayStartRaid(
 }
 
 /**
- * On an app older than the two doors, a player goes on opening bosses by the
- * old rule. What they have open is kept as they come and as they go, so the
- * day they update nothing closes.
+ * As a player comes, what they had open by the rule before the two doors is
+ * brought up to date, so the day they update nothing closes. An older app
+ * goes on by that rule: what it has open is kept as they come and as they go.
+ * An app that knows the doors settles the record for good.
  */
-export function keepOldAppRaids(accounts: Doors, socket: Socket) {
+export function recordOldRaids(accounts: Doors, socket: Socket) {
   const id = accountOf(socket);
-  if (!id || !isOldApp(socket) || !accounts.keepRaids) return;
-  const keep = () =>
-    void accounts.keepRaids!(id).catch((error: unknown) =>
-      failed("keep an old app's bosses", error),
-    );
+  if (!id) return;
+  const save = (what: string, write?: (id: string) => Promise<void>) =>
+    void write?.(id).catch((error: unknown) => failed(what, error));
+  if (!isOldApp(socket))
+    return save("settle the bosses kept", accounts.raidDoorsKnown);
+  const keep = () => save("keep an old app's bosses", accounts.keepRaids);
   keep();
   socket.on("disconnect", keep);
 }

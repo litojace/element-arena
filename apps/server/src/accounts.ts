@@ -159,6 +159,8 @@ export interface AccountProvider {
   raidDoorFacts?(accountId: string): Promise<RaidDoorFacts>;
   /** Keep the bosses an app older than the two doors has open for them. */
   keepRaids?(accountId: string): Promise<void>;
+  /** They are on an app that knows the doors: that record takes no more. */
+  raidDoorsKnown?(accountId: string): Promise<void>;
   /** Coins, missions and Mythic progress after a real match or raid. */
   recordActivity?(receipt: ActivityReceipt): Promise<void>;
   /** How a training match ended (migration 20270101160000): the coins it paid. */
@@ -640,13 +642,18 @@ export function createAccountProvider(): AccountProvider {
     },
     async raidDoorFacts(accountId) {
       const r = await admin().rpc("arena_raid_door_facts", { pid: accountId });
-      if (r.error)
-        throw rpcError("arena_raid_door_facts", r.error, r.status);
+      if (r.error) throw rpcError("arena_raid_door_facts", r.error, r.status);
       return raidDoorFactsSchema.parse(r.data);
     },
     async keepRaids(accountId) {
       const r = await admin().rpc("arena_keep_raids", { p_player: accountId });
       if (r.error) throw rpcError("arena_keep_raids", r.error, r.status);
+    },
+    async raidDoorsKnown(accountId) {
+      const r = await admin().rpc("arena_raid_doors_known", {
+        p_player: accountId,
+      });
+      if (r.error) throw rpcError("arena_raid_doors_known", r.error, r.status);
     },
     async recordPlaza(event) {
       const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

@@ -1,3 +1,4 @@
+import { KEEPER_NOTES } from "../../packages/shared/src/keeper-notes";
 import { describe, expect, it } from "vitest";
 import {
   openRaids,
@@ -139,5 +140,16 @@ describe("what the app says", () => {
       show: [],
       told: [first, third],
     });
+  });
+});
+
+describe("the story's other list of Keepers", () => {
+  it("names the same boss for each chapter (keeper-notes.ts)", () => {
+    const stageOf = new Map(STORY_CHAPTERS.map((c) => [c.id, c.finale]));
+    expect(
+      KEEPER_NOTES.flatMap(({ keeper, chapter }) =>
+        keeper ? [{ boss: keeper, stage: stageOf.get(chapter) }] : [],
+      ),
+    ).toEqual(keeperStages());
   });
 });

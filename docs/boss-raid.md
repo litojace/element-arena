@@ -275,7 +275,9 @@ game server:
   by the rule before (level 2: Cragmuff; one Cragmuff clear: all seven). Apps
   1.0, 1.1 and 1.2 go on by that rule: they don't say `doors` as they connect
   (`client-caps.ts`), the server refuses them nothing, and it adds what they
-  open to the record (`arena_keep_raids`) as they come and go.
+  open to the record (`arena_keep_raids`) as they come and go. The first time
+  a player comes on 2.0 the record is sealed (`arena_raid_doors_known`): an
+  older app opened later adds nothing to it.
 - **A daily mission asks for a raid only** of a player with a boss open
   (`arena_may_raid`).
 - **What players see** (`apps/client/src/raid-doors/`): a locked card says
