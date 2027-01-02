@@ -18,6 +18,11 @@ export * from "./avatars.js";
 export * from "./pets.js";
 export * from "./lobby-dens.js";
 export * from "./training.js";
+export * from "./achievements/types.js";
+export * from "./achievements/catalogue.js";
+export * from "./achievements/tally.js";
+export * from "./achievements/refs.js";
+export * from "./achievements/api.js";
 // The champions live in characters.ts; index.ts re-exports them.
 import { ability, CHARACTERS, type Character } from "./characters.js";
 export { CHARACTERS, type Character } from "./characters.js";
