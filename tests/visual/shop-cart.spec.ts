@@ -1,3 +1,4 @@
+import { LOCALES } from "../../apps/client/src/i18n/all";
 import { expect, test, type Page } from "@playwright/test";
 import { box, openLobby, settle, skipTour, snap, wearBought } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
@@ -407,3 +408,53 @@ test("the end of a long cart comes clear of the bar", async ({ page }) => {
   const foot = await box(page, ".ui-panel-foot");
   expect(note.y + note.height).toBeLessThanOrEqual(foot.y);
 });
+
+// Spanish's "Comprar todo" ran out of its gold at 667 px (2 Jan 2027).
+for (const { id: lang } of LOCALES)
+  test(`Buy and Buy all hold their words, whatever the total (${lang})`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    await page.addInitScript(
+      (id) => localStorage.setItem("ea-locale", id),
+      lang,
+    );
+    await openShop(page, { balance: 90_000 }, ["candy-aura", "galaxy-frame"]);
+    await page.click("[data-fit-cart]");
+    await page.locator("[data-fit-cart-pick]").first().click();
+    await settle(page);
+    const room = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll<HTMLElement>(
+          ".fit-room .ui-panel-foot .ui-btn",
+        ),
+      ].map((button) => {
+        const box = button.getBoundingClientRect(),
+          words = document.createTreeWalker(button, NodeFilter.SHOW_TEXT),
+          range = document.createRange(),
+          sides: DOMRect[] = [];
+        while (words.nextNode()) {
+          const text = words.currentNode as Text;
+          // (A 1 px box holds words only for a screen reader.)
+          if (text.parentElement!.offsetWidth <= 1) continue;
+          // The dearest a cart of a few Legendaries gets.
+          if (/^[\d.,]+$/.test(text.data.trim())) text.data = "24,160";
+          range.selectNodeContents(text);
+          sides.push(range.getBoundingClientRect());
+        }
+        return Math.min(
+          ...sides.map((s) => Math.min(s.left - box.left, box.right - s.right)),
+        );
+      }),
+    );
+    expect(room).toHaveLength(2);
+    // Past the gold block's own 4 and 8 px of slant.
+    expect(Math.min(...room), `room ${room}`).toBeGreaterThanOrEqual(12);
+    await snap(page, info, `cart-pair-${lang}`);
+    await context.close();
+  });

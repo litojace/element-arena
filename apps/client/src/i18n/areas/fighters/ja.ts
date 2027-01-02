@@ -391,6 +391,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.cart.emptyText":
     "試着は自由にどうぞ。カードのカートをタップすると、ここに入るよ。",
   "fighters.cart.buyAll": "全部買う",
+  "fighters.cart.buyAllPair": "全部",
 
   "fighters.foot.try": "なんでも試着",
   "fighters.foot.tryNote":

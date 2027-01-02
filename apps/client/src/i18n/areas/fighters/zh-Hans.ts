@@ -387,6 +387,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.cart.emptyText":
     "随便试穿。喜欢的话，点卡片上的购物车就能存到这里。",
   "fighters.cart.buyAll": "全部购买",
+  "fighters.cart.buyAllPair": "全部",
 
   "fighters.foot.try": "随便试穿",
   "fighters.foot.tryNote": "点物品看它穿在英雄身上的样子。试穿免费哦。",

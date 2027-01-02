@@ -318,8 +318,20 @@
   :root[data-ui="poster"] .ui-panel-foot[data-cart] .fit-foot-art {
     display: none;
   }
+  /* A phone's card doesn't say whose skin it is: no row for that, and no
+     taller than its price, so a whole row shows above the bar. */
+  :root[data-ui="poster"] .fit-grid .ui-tile > .ui-tile-foot {
+    grid-row: 4;
+    min-height: 0;
+  }
+  /* Only a sale's row is taller, by its old price; the rest stay short. */
+  :root[data-ui="poster"] .fit-room .fit-grid {
+    grid-auto-rows: auto;
+  }
   :root[data-ui="poster"] .fit-cart {
     gap: 4px;
+    /* Empty the cart's finger room, inside the list that scrolls. */
+    padding-top: 4px;
   }
   :root[data-ui="poster"] .fit-cart-title {
     font-size: 17px;

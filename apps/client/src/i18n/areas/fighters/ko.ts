@@ -389,6 +389,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.cart.emptyText":
     "마음껏 입어봐요. 카드의 장바구니를 누르면 여기에 담겨요.",
   "fighters.cart.buyAll": "모두 구매",
+  "fighters.cart.buyAllPair": "모두",
 
   "fighters.foot.try": "뭐든 입어봐요",
   "fighters.foot.tryNote":

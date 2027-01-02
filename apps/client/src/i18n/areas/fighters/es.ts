@@ -391,11 +391,11 @@ const lines: Lines<typeof fighters> = {
   "fighters.cart.saving": "Con Comprar todo, set completo: {set}",
   "fighters.cart.short": "faltan {n}",
   "fighters.cart.allCost": "Todo: {total} · tienes {balance}",
-  "fighters.cart.kept":
-    "Los precios son los de hoy. Tu carrito guarda todo el tiempo que quieras.",
+  "fighters.cart.kept": "Precios de hoy. Tu carrito espera lo que quieras.",
   "fighters.cart.emptyText":
     "Pruébate lo que quieras. Toca el carrito de una tarjeta para guardarla aquí.",
   "fighters.cart.buyAll": "Comprar todo",
+  "fighters.cart.buyAllPair": "Todo",
 
   "fighters.foot.try": "Pruébate lo que quieras",
   "fighters.foot.tryNote":

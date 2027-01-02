@@ -402,6 +402,8 @@ export const fighters = {
   "fighters.cart.emptyText":
     "Try on anything you like. Tap the cart on a card to save it here.",
   "fighters.cart.buyAll": "Buy all",
+  // Beside Buy, in half a phone's bar: a label that fits with the total.
+  "fighters.cart.buyAllPair": "Buy all",
 
   "fighters.foot.try": "Try anything on",
   "fighters.foot.tryNote":

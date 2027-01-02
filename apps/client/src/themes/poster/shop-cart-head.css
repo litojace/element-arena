@@ -78,6 +78,11 @@
   :root[data-ui="poster"] .ui-panel.is-split.fit-room {
     --stage-w: 360px;
   }
+  /* A narrower stage breaks a Vietnamese-named skin in two in every language:
+     its tall marks need Vietnamese's room between the rows (shop-stage.css). */
+  :root[data-ui="poster"] .fit-stage-info {
+    --name-row: 1.38;
+  }
   :root[data-ui="poster"] .fit-room .fit-head .ui-tabs {
     gap: 0;
   }

@@ -164,13 +164,19 @@ export function cartFoot(view: FitView, d: FitData) {
   const oneShort =
     one && !bill.unlimited ? Math.max(0, one.price! - bill.balance) : 0;
   const short = (coins: number) => t("fighters.cart.short", { n: n(coins) });
-  const buyAll = button(t("fighters.cart.buyAll"), {
+  const all = t("fighters.cart.buyAll");
+  const buyAll = button(one ? t("fighters.cart.buyAllPair") : all, {
     kind: bill.short ? undefined : "primary",
     after: bill.short
       ? `<small class="fit-cart-short">${esc(short(bill.short))}</small>`
       : price(bill.total),
     disabled: !bill.buys.length || bill.short > 0,
-    attrs: { "data-fit-buy-all": true },
+    attrs: {
+      "data-fit-buy-all": true,
+      "aria-label": bill.short
+        ? `${all}, ${short(bill.short)}`
+        : `${all}, ${n(bill.total)} ${t("misc.price.coins")}`,
+    },
   });
   const note = bill.unlimited
     ? t("fighters.testingCoins")
