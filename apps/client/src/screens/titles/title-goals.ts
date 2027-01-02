@@ -10,6 +10,11 @@ import {
   ACHIEVEMENT_SECTION_GIFTS,
   ACHIEVEMENTS,
 } from "../../../../../packages/shared/src/achievements/catalogue";
+import {
+  milestoneRef,
+  sectionRef,
+  stepRef,
+} from "../../../../../packages/shared/src/achievements/refs";
 import { stepsDone } from "../../../../../packages/shared/src/achievements/tally";
 import type {
   AchievementCard,
@@ -51,17 +56,17 @@ export interface TitleGoal {
 interface Medal {
   card: AchievementCard;
   at: number;
-  /** The title is the step's own gift, claimed on the Achievements tab. */
-  gift: boolean;
+  /** What a claim of it is made under, where the title is the step's gift. */
+  ref?: string;
 }
 const MEDALS = new Map<string, Medal>(
   ACHIEVEMENTS.flatMap((card) =>
     card.steps.flatMap((s) => [
       ...(s.today?.titles ?? []).map(
-        (name) => [name, { card, at: s.at, gift: false }] as const,
+        (name) => [name, { card, at: s.at }] as const,
       ),
       ...(s.gift?.titles ?? []).map(
-        (name) => [name, { card, at: s.at, gift: true }] as const,
+        (name) => [name, { card, at: s.at, ref: stepRef(card, s) }] as const,
       ),
     ]),
   ),
@@ -69,7 +74,7 @@ const MEDALS = new Map<string, Medal>(
 const MILESTONES = new Map(ACHIEVEMENT_MILESTONES.map((m) => [m.title, m]));
 const SECTION_OF = new Map(
   ACHIEVEMENT_SECTION_GIFTS.flatMap((g) =>
-    (g.titles ?? []).map((name) => [name, g.section] as const),
+    (g.titles ?? []).map((name) => [name, g] as const),
   ),
 );
 const RAIDS = new Map(
@@ -95,11 +100,19 @@ const MASTERS = new Map(
 export const titleBoss = (name: string) => RAIDS.get(name)?.boss ?? undefined;
 /** The Achievements section a medal's title is from. */
 export const titleSection = (name: string): AchievementSection | undefined =>
-  MEDALS.get(name)?.card.section ?? SECTION_OF.get(name);
+  MEDALS.get(name)?.card.section ?? SECTION_OF.get(name)?.section;
 export const isMilestone = (name: string) => MILESTONES.has(name);
-/** Claimed on the Achievements tab, not given by the deed itself. */
-export const isMedalGift = (name: string) =>
-  !!MEDALS.get(name)?.gift || MILESTONES.has(name) || SECTION_OF.has(name);
+/** What a title the player claims is claimed under (refs.ts); none for one
+ *  its deed gives by itself. */
+export function claimRef(name: string): string | undefined {
+  const milestone = MILESTONES.get(name),
+    section = SECTION_OF.get(name);
+  return milestone
+    ? milestoneRef(milestone)
+    : section
+      ? sectionRef(section)
+      : MEDALS.get(name)?.ref;
+}
 
 const num = (n: number) => n.toLocaleString("en-US");
 /** A goal with nothing to count. */
@@ -208,7 +221,7 @@ export function titleGoal(
       milestone.medals,
     );
   const section = SECTION_OF.get(name);
-  if (section) return sectionGoal(section, records);
+  if (section) return sectionGoal(section.section, records);
   const medal = MEDALS.get(name);
   if (medal)
     return counted(

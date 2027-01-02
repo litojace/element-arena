@@ -8,7 +8,6 @@ export const titles = {
   "titles.kind.mine": "Mine",
   "titles.kind.near": "Almost there",
   "titles.kind.all": "All",
-  "titles.kind.own": "Own design",
   "titles.kind.arena": "Arena",
   "titles.kind.raid": "Raids",
   "titles.kind.spire": "Spire",
@@ -28,7 +27,6 @@ export const titles = {
   "titles.place.plaza": "In the Plaza",
   "titles.place.lobby": "In the Lobby",
   "titles.place.next": "See it somewhere else",
-  "titles.ownDesign": "Own design",
   "titles.limited": "Limited",
   "titles.ended": "No longer given out. Whoever has it keeps it for good.",
   "titles.endedHead": "No longer given out",
@@ -36,6 +34,11 @@ export const titles = {
   "titles.secretHint":
     "Keep playing and one may find you first. Clues don't spoil the fun here.",
   "titles.ready": "Ready to claim",
+  "titles.claim": "Claim",
+  "titles.claimed": "Claimed! +{n} coins",
+  "titles.claimedOnly": "Claimed!",
+  "titles.claimLater":
+    "This one can't be claimed right now. Try again in a bit.",
   "titles.firstHead": "Your first title",
   "titles.firstNote": "Win one and wear it right away.",
   "titles.go.raids": "Go to raids",

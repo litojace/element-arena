@@ -15,6 +15,7 @@ import {
   pageTitles,
   pickedOf,
   tally,
+  toClaim,
   type PageTitle,
   type TitleGroup,
   type TitleKind,
@@ -36,15 +37,25 @@ export interface TitlesView {
   picked: string | null;
   /** The place the picture shows where there is room for one. */
   place: TitlePlace;
-  /** How the last Wear or Take off went; a refusal shows, in the server's
-   *  words. */
-  said: { text: string; refused: boolean };
+  /** The title being claimed, or claimed just now: it stays shown. */
+  claimed: string | null;
+  claiming: boolean;
+  /** How the last Wear, Take off or Claim went. */
+  said: TitleSaid;
+}
+/** `quiet` is for a screen reader only (the page itself shows it); a refusal
+ *  and what a claim paid are shown. */
+export interface TitleSaid {
+  text: string;
+  tone: "quiet" | "refused" | "paid";
 }
 export const titlesView = (): TitlesView => ({
   kind: "mine",
   picked: null,
   place: "fight",
-  said: { text: "", refused: false },
+  claimed: null,
+  claiming: false,
+  said: { text: "", tone: "quiet" },
 });
 export interface TitlesData extends TitlesSource {
   name: string;
@@ -60,20 +71,22 @@ const worn = (x: PageTitle, scene = false) =>
   `<span class="tl-title" style="--em:${titleEms(x.name).toFixed(2)}">${titleTag(x.name, x.color, { fit: true, still: true, scene })}</span>`;
 
 const count = (x: PageTitle) =>
-  x.owned || x.limited || x.need < 2
+  x.owned || x.claim || x.limited || x.need < 2
     ? ""
     : `<b class="ui-num">${num(x.have)}/${num(x.need)}</b>`;
 const filled = (x: PageTitle) => `${((100 * x.have) / x.need).toFixed(1)}%`;
 /** What a title says of itself beside its name. */
 const signs = (x: PageTitle) =>
-  `${x.ownDesign ? `<span class="tl-own">${menuIcon("star")}<span>${t("titles.ownDesign")}</span></span>` : ""}${x.limited ? `<span class="tl-limited">${t("titles.limited")}</span>` : ""}${x.ready ? `<span class="tl-ready">${t("titles.ready")}</span>` : ""}`;
+  `${x.limited ? `<span class="tl-limited">${t("titles.limited")}</span>` : ""}${x.claim ? `<span class="tl-ready">${t("titles.ready")}</span>` : ""}`;
+
+/** Something to claim here: gold, as the button that claims it. */
+const claimDot = '<i class="tl-dot"></i>';
 
 /* ------------------------------------------------------------ the kinds */
 const KIND_ICON: Record<TitleKind, IconName> = {
   mine: "user",
   near: "target",
   all: "leaderboard",
-  own: "star",
   arena: "battle",
   raid: "bestiary",
   spire: "spire",
@@ -99,15 +112,21 @@ function rail(all: readonly PageTitle[], chosen: TitleKind, d: TitlesData) {
           .filter((x) => x.fresh && (kind === "mine" || x.kind === kind))
           .map((x) => titleItem(x.id!)),
       );
-    return `<button type="button" class="tl-kind" data-title-kind="${kind}" aria-pressed="${kind === chosen}">${menuIcon(KIND_ICON[kind])}<span>${t(`titles.kind.${kind}`)}</span><small class="ui-num">${shown}</small>${wayMark(d, (id) => news.has(id))}</button>`;
+    return `<button type="button" class="tl-kind" data-title-kind="${kind}" aria-pressed="${kind === chosen}">${menuIcon(KIND_ICON[kind])}<span>${t(`titles.kind.${kind}`)}</span><small class="ui-num">${shown}</small>${kind === "near" && toClaim(all).length ? claimDot : wayMark(d, (id) => news.has(id))}</button>`;
   };
   return `<nav class="tl-rail" data-titles-rail aria-label="${t("titles.kinds")}">${TITLE_KINDS.map(item).join("")}</nav>`;
 }
 
 /* ------------------------------------------------------------- the list */
-function row(x: PageTitle, picked: PageTitle | undefined, d: TitlesData) {
-  const note = signs(x) + count(x);
-  return `<button type="button" class="tl-row" data-title-pick="${esc(x.name)}" data-owned="${x.owned}" aria-pressed="${x === picked}" style="${tierVar(x)}"><span class="tl-what"><span class="tl-name">${worn(x)}</span>${note ? `<span class="tl-note">${note}</span>` : ""}</span>${x.id ? itemMark(d, titleItem(x.id)) : ""}${x.worn ? `<span class="tl-worn">${menuIcon("check")}<span class="sr-only">${t("titles.worn")}</span></span>` : ""}${count(x) ? `<i class="tl-edge" style="width:${filled(x)}"></i>` : ""}</button>`;
+function row(
+  x: PageTitle,
+  picked: PageTitle | undefined,
+  d: TitlesData,
+  head: TitleGroup["head"],
+) {
+  // Under its own heading, "Ready to claim" isn't said again on each row.
+  const note = head === "ready" ? "" : signs(x) + count(x);
+  return `<button type="button" class="tl-row" data-title-pick="${esc(x.name)}" data-owned="${x.owned}" aria-pressed="${x === picked}" style="${tierVar(x)}"><span class="tl-what"><span class="tl-name">${worn(x)}</span>${note ? `<span class="tl-note">${note}</span>` : ""}</span>${x.id ? itemMark(d, titleItem(x.id)) : ""}${x.worn ? `<span class="tl-worn">${menuIcon("check")}<span class="sr-only">${t("titles.worn")}</span></span>` : ""}${x.claim ? claimDot : ""}${count(x) ? `<i class="tl-edge" style="width:${filled(x)}"></i>` : ""}</button>`;
 }
 /** The rows, in blocks the list draws one by one (titles-window.ts). */
 const BLOCK = 3;
@@ -119,11 +138,16 @@ function blocks(rows: readonly string[]) {
   }
   return html;
 }
-/** A tier's heading, with how many of it you have. */
+/** A group's heading; a tier's with how many of it you have. */
+const GROUP_HEAD = {
+  ready: () => t("titles.ready"),
+  near: () => t("titles.kind.near"),
+  ended: () => t("titles.endedHead"),
+};
 function heading(g: TitleGroup, kind: TitleKind) {
   if (!g.head) return "";
-  if (g.head === "ended")
-    return `<h3 class="tl-head">${t("titles.endedHead")}</h3>`;
+  if (g.head === "ready" || g.head === "near" || g.head === "ended")
+    return `<h3 class="tl-head">${GROUP_HEAD[g.head]()}</h3>`;
   const own = g.titles.filter((x) => x.owned).length;
   return `<h3 class="tl-head" style="--r:var(--r-${g.head})"><span>${esc(rarityName(g.head))}</span><small class="ui-num">${kind === "mine" ? own : `${own}/${g.titles.length}`}</small></h3>`;
 }
@@ -150,9 +174,15 @@ const GO: Record<TitleWay, () => string> = {
   ranks: () => t("titles.go.ranks"),
   journey: () => t("titles.go.journey"),
 };
-/** One button: wear it, or the way to win it; worn, a quiet way to take it
- *  off. */
-function actions(x: PageTitle) {
+/** One button: claim it, wear it, or the way to win it; worn, a quiet way to
+ *  take it off. */
+function actions(x: PageTitle, view: TitlesView) {
+  if (x.claim)
+    return button(t("titles.claim"), {
+      kind: "primary",
+      disabled: view.claiming,
+      attrs: { "data-title-claim": x.claim },
+    });
   if (x.worn)
     return `<span class="tl-wearing">${menuIcon("check")}<span>${t("titles.worn")}</span></span><button type="button" class="tl-off" data-profile-title="">${t("titles.off")}</button>`;
   if (x.id)
@@ -172,19 +202,20 @@ const progress = (x: PageTitle) =>
     : "";
 function stage(x: PageTitle, d: TitlesData, view: TitlesView) {
   const goal = x.limited && !x.owned ? t("titles.ended") : x.goal;
-  const { text, refused } = view.said;
-  return `<aside class="tl-stage" data-owned="${x.owned}" style="${tierVar(x)}">${scenes(x, d, view)}<div class="tl-about"><span class="tl-big">${worn(x)}</span><span class="tl-tier"><b>${esc(rarityName(x.tier))}</b>${signs(x)}</span><p>${esc(goal)}</p>${progress(x)}</div><p class="${refused ? "tl-said" : "sr-only"}" role="status">${esc(text)}</p><div class="tl-acts">${actions(x)}</div></aside>`;
+  const { text, tone } = view.said;
+  return `<aside class="tl-stage" data-title="${esc(x.name)}" data-owned="${x.owned}" style="${tierVar(x)}">${scenes(x, d, view)}<div class="tl-about"><span class="tl-big">${worn(x)}</span><span class="tl-tier"><b>${esc(rarityName(x.tier))}</b>${signs(x)}</span><p>${esc(goal)}</p>${progress(x)}</div><p class="${tone === "quiet" ? "sr-only" : `tl-said is-${tone}`}" role="status">${esc(text)}</p><div class="tl-acts">${actions(x, view)}</div></aside>`;
 }
 
 /* ------------------------------------------------------------- the tab */
 export function titlesTab(d: TitlesData, view: TitlesView) {
   const all = pageTitles(d),
     groups = groupsOf(all, view.kind),
-    picked = pickedOf(all, groups, view.picked);
+    picked = pickedOf(all, groups, view.picked, view.claimed);
   const list = groups
     .map(
       (g) =>
-        heading(g, view.kind) + blocks(g.titles.map((x) => row(x, picked, d))),
+        heading(g, view.kind) +
+        blocks(g.titles.map((x) => row(x, picked, d, g.head))),
     )
     .join("");
   const first = isStart(all, view.kind)

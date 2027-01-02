@@ -3,6 +3,7 @@ import {
   ACHIEVEMENT_SECTION_GIFTS,
   ACHIEVEMENTS,
 } from "../../packages/shared/src/achievements/catalogue";
+import { stepRef } from "../../packages/shared/src/achievements/refs";
 import { TITLE_TIER_ROWS } from "../../packages/shared/src/title-tier";
 import { LOCALES, useLanguage } from "../../apps/client/src/i18n";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
@@ -63,7 +64,7 @@ describe("every title", () => {
       if (!["mine", "near", "secret"].includes(kind))
         expect(groupsOf(all, kind).length, kind).toBeGreaterThan(0);
     const counts = TITLE_KINDS.filter(
-      (k) => !["mine", "near", "all", "own"].includes(k),
+      (k) => !["mine", "near", "all"].includes(k),
     ).map((k) => tally(all, k).total);
     expect(counts.reduce((a, b) => a + b)).toBe(tally(all, "all").total);
   });
@@ -72,20 +73,45 @@ describe("every title", () => {
 describe("how far", () => {
   const step = ACHIEVEMENTS.flatMap((card) =>
     card.steps.flatMap((s) =>
-      (s.gift?.titles ?? []).map((name) => ({ card, at: s.at, name })),
+      (s.gift?.titles ?? []).map((name) => ({ card, step: s, at: s.at, name })),
     ),
   ).find((x) => x.at > 1)!;
   it("counts what the server counted", () => {
     const x = find(counted({ [step.card.metric]: step.at - 1 }), step.name);
-    expect(x).toMatchObject({ have: step.at - 1, need: step.at, ready: false });
+    expect(x).toMatchObject({ have: step.at - 1, need: step.at });
+    expect(x.claim).toBeUndefined();
   });
-  it("says a gift is ready to claim, and never past its goal", () => {
+  it("never counts past its goal", () => {
     const x = find(counted({ [step.card.metric]: step.at + 9 }), step.name);
-    expect(x).toMatchObject({ have: step.at, need: step.at, ready: true });
+    expect(x).toMatchObject({ have: step.at, need: step.at });
+  });
+  const ref = stepRef(step.card, step.step);
+  it("is claimed when the server says it is reached, never by its count", () => {
+    const d = counted({ [step.card.metric]: step.at });
+    expect(find(d, step.name).claim).toBeUndefined();
+    d.achievements!.done = [ref];
+    expect(find(d, step.name).claim).toBe(ref);
+    d.achievements!.claimed = [ref];
+    expect(find(d, step.name).claim).toBeUndefined();
+  });
+  it("lists what waits to be claimed first, and apart from what is near", () => {
+    const d = counted({ [step.card.metric]: step.at });
+    d.achievements!.done = [ref];
+    d.achievements!.medals = 1;
+    const groups = groupsOf(pageTitles(d), "near");
+    expect(groups.map((g) => g.head)).toEqual(["ready", "near"]);
+    expect(groups[0]!.titles.map((x) => x.name)).toEqual([step.name]);
+    expect(groups[1]!.titles.map((x) => x.name)).not.toContain(step.name);
+  });
+  it("keeps the title just claimed shown, though it left the list", () => {
+    const all = pageTitles(player({ titles: [title(step.name)] }));
+    const near = groupsOf(all, "near");
+    expect(pickedOf(all, near, step.name, step.name)!.name).toBe(step.name);
   });
   it("is done for one owned, whatever the counts say", () => {
     const x = find(player({ titles: [title(step.name)] }), step.name);
-    expect(x).toMatchObject({ have: step.at, owned: true, ready: false });
+    expect(x).toMatchObject({ have: step.at, owned: true });
+    expect(x.claim).toBeUndefined();
   });
   it("shows the way to a raid's title, with its boss", () => {
     expect(find(player(), "Cragbreaker")).toMatchObject({

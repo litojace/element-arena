@@ -1,6 +1,13 @@
 import type { Page } from "@playwright/test";
 import type { AchievementState } from "../../packages/shared/src/achievements/api";
-import { ACHIEVEMENTS } from "../../packages/shared/src/achievements/catalogue";
+import {
+  ACHIEVEMENT_MILESTONES,
+  ACHIEVEMENTS,
+} from "../../packages/shared/src/achievements/catalogue";
+import {
+  milestoneRef,
+  stepRef,
+} from "../../packages/shared/src/achievements/refs";
 import { TITLE_LOOK_COLORS } from "../../packages/shared/src/title-tier";
 import { shopServer } from "./shop-server";
 
@@ -35,11 +42,22 @@ const COUNTS: Record<string, number> = {
   "combos-as:cindrake": 19,
   "raid-clears:grumblecrag": 12,
 };
+const MEDALS = 61;
 export const STATE: AchievementState = {
   counts: COUNTS,
-  done: [],
-  claimed: [],
-  medals: 61,
+  done: [
+    ...ACHIEVEMENTS.flatMap((c) =>
+      c.steps
+        .filter((s) => (COUNTS[c.metric] ?? 0) >= s.at)
+        .map((s) => stepRef(c, s)),
+    ),
+    ...ACHIEVEMENT_MILESTONES.filter((m) => m.medals <= MEDALS).map(
+      milestoneRef,
+    ),
+    "secret:night-owl",
+  ],
+  claimed: ["secret:night-owl"],
+  medals: MEDALS,
   secrets: {
     total: 12,
     hidden: [],
@@ -94,6 +112,27 @@ export const OWNED = WON.map((name) => ({
   active: true,
   createdAt: null,
 }));
+/** The title each claim gives (fake-api.ts). */
+const CLAIM_GIVES = Object.fromEntries(
+  [
+    ...ACHIEVEMENT_MILESTONES.map((m) => [milestoneRef(m), m.title] as const),
+    ...ACHIEVEMENTS.flatMap((c) =>
+      c.steps.flatMap((x) =>
+        (x.gift?.titles ?? []).map((name) => [stepRef(c, x), name] as const),
+      ),
+    ),
+  ].map(([ref, name], i) => [
+    ref,
+    {
+      id: `66666666-6666-4666-8666-${String(i).padStart(12, "0")}`,
+      name,
+      description: "",
+      color: "#a7b3c6",
+      active: true,
+      createdAt: null,
+    },
+  ]),
+);
 export const WORN = "Mountain Conqueror";
 /** Won since the page was last open. */
 export const NEW = ["Lone Mountain", "Spark"];
@@ -104,14 +143,16 @@ export async function titlesPlayer(page: Page, newcomer = false) {
     fresh: newcomer ? [] : NEW.map((name) => `title-${titleId(name)}`),
   });
   await page.addInitScript(
-    ({ patch, state, progress }) => {
+    ({ patch, state, progress, gives }) => {
       Object.assign(window, {
         __accountPatch: patch,
         __achievements: state,
         __progress: progress,
+        __claimGives: gives,
       });
     },
     {
+      gives: CLAIM_GIVES,
       patch: newcomer
         ? { title: null, titleColor: null, ownedTitles: [] }
         : { title: WORN, titleColor: COLORS[WORN], ownedTitles: OWNED },
@@ -119,6 +160,8 @@ export async function titlesPlayer(page: Page, newcomer = false) {
         ? {
             ...STATE,
             counts: {},
+            done: [],
+            claimed: [],
             medals: 0,
             secrets: { ...STATE.secrets, found: [] },
           }

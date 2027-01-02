@@ -17,7 +17,7 @@ import { locale } from "../../i18n";
 import { titleItem } from "../../new-marks/item-place";
 import type { NewMarks } from "../../new-marks/marks";
 import {
-  isMedalGift,
+  claimRef,
   isMilestone,
   titleBoss,
   titleGoal,
@@ -33,7 +33,6 @@ export const TITLE_KINDS = [
   "mine",
   "near",
   "all",
-  "own",
   "arena",
   "raid",
   "spire",
@@ -47,7 +46,7 @@ export const TITLE_KINDS = [
 ] as const;
 export type TitleKind = (typeof TITLE_KINDS)[number];
 /** The kinds a title itself can be of (the others are ways to look). */
-type OwnKind = Exclude<TitleKind, "mine" | "near" | "all" | "own">;
+type OwnKind = Exclude<TitleKind, "mine" | "near" | "all">;
 
 /** A screen where a title not won yet is won. */
 export type TitleWay = "raids" | "spire" | "ranks" | "journey";
@@ -75,10 +74,8 @@ export interface PageTitle {
   fresh: boolean;
   /** Can't be won any more. */
   limited: boolean;
-  /** It has a design drawn for it alone; the others share their tier's. */
-  ownDesign: boolean;
-  /** Won, and waiting on the Achievements tab to be claimed. */
-  ready: boolean;
+  /** Won and waiting to be claimed: what the claim is made under. */
+  claim?: string;
   /** Where to go for it, when one screen is that place, and its boss. */
   way?: TitleWay;
   boss?: RaidBossId;
@@ -126,9 +123,6 @@ function kindOf(r: TitleTierRow): OwnKind {
         : SECTION_KIND[titleSection(r.name) ?? "battle"];
   }
 }
-const hasOwnDesign = (tier: CosmeticTier) =>
-  tier === "legendary" || tier === "mythic";
-
 /** A title no table knows: an administrator's, or a secret found. */
 function handMade(
   title: Title,
@@ -151,6 +145,12 @@ export function pageTitles(d: TitlesSource): PageTitle[] {
     worn: !!x && name === worn,
     fresh: !!x && !!d.led?.has(titleItem(x.id)),
   });
+  // The server says what is reached: a count alone doesn't (the last
+  // milestone asks for more than its medals).
+  const done = new Set(d.achievements?.done),
+    claimed = new Set(d.achievements?.claimed);
+  const waiting = (ref: string | undefined) =>
+    ref && done.has(ref) && !claimed.has(ref) ? ref : undefined;
   const known = TITLE_TIER_ROWS.map((r): PageTitle => {
     const x = mine.get(r.name);
     const { text, have, need } = titleGoal(r, d, !!x);
@@ -162,8 +162,7 @@ export function pageTitles(d: TitlesSource): PageTitle[] {
       have: x ? need : Math.min(have, need),
       need,
       limited: r.source === "legacy",
-      ownDesign: hasOwnDesign(r.tier),
-      ready: !x && have >= need && isMedalGift(r.name),
+      claim: x ? undefined : waiting(claimRef(r.name)),
       way: WAY[r.source],
       boss: titleBoss(r.name),
     };
@@ -178,15 +177,27 @@ export function pageTitles(d: TitlesSource): PageTitle[] {
       have: 1,
       need: 1,
       limited: false,
-      ownDesign: false,
-      ready: false,
     }));
-  return [...known, ...others];
+  // A secret found and not claimed yet: its title is known from then on.
+  const found = secrets.flatMap((s) =>
+    s.titles
+      .filter((name) => !mine.has(name) && waiting(s.ref))
+      .map((name): PageTitle => ({
+        ...yours(name, undefined),
+        kind: "secret",
+        goal: s.words[locale()]?.goal ?? "",
+        tier: s.tier,
+        have: 1,
+        need: 1,
+        limited: false,
+        claim: s.ref,
+      })),
+  );
+  return [...known, ...others, ...found];
 }
 
 const inKind = (x: PageTitle, kind: TitleKind) =>
-  kind === "all" ||
-  (kind === "mine" ? x.owned : kind === "own" ? x.ownDesign : x.kind === kind);
+  kind === "all" || (kind === "mine" ? x.owned : x.kind === kind);
 
 /** Owned and total of a kind. A Limited title counts only for who has it, so
  *  a kind can always be finished. */
@@ -196,33 +207,41 @@ export function tally(all: readonly PageTitle[], kind: TitleKind) {
 }
 
 const nearness = (x: PageTitle) => x.have / x.need;
-/** Inside a tier: new ones, then yours, then the nearest to being won. */
+/** Inside a tier: what waits to be claimed, new ones, yours, then the nearest
+ *  to being won. */
 const byUse = (a: PageTitle, b: PageTitle) =>
+  Number(!!b.claim) - Number(!!a.claim) ||
   Number(b.fresh) - Number(a.fresh) ||
   Number(b.owned) - Number(a.owned) ||
   nearness(b) - nearness(a);
 
-/** How many titles "Almost there" lists. */
+/** How many titles "Almost there" lists, besides those to claim. */
 const NEAR_MOST = 12;
 /** What a player with no title can win first. */
 const FIRST_TITLES = ["First Victory", "First Nibble", "Rising Spark"];
 
 const startTitles = (all: readonly PageTitle[]) =>
   all.filter((x) => FIRST_TITLES.includes(x.name));
+export const toClaim = (all: readonly PageTitle[]) =>
+  all
+    .filter((x) => x.claim)
+    .sort((a, b) => tierRank(b.tier) - tierRank(a.tier));
 const nearest = (all: readonly PageTitle[]) =>
   all
-    .filter((x) => !x.owned && !x.limited && x.need > 1 && x.have > 0)
+    .filter(
+      (x) => !x.owned && !x.claim && !x.limited && x.need > 1 && x.have > 0,
+    )
     .sort((a, b) => nearness(b) - nearness(a) || a.need - b.need)
     .slice(0, NEAR_MOST);
 /** Nothing of yours to list yet: nobody's list is empty, so these two kinds
  *  show the first titles a new player can win. */
 export const isStart = (all: readonly PageTitle[], kind: TitleKind) =>
   (kind === "mine" && !all.some((x) => x.owned)) ||
-  (kind === "near" && !nearest(all).length);
+  (kind === "near" && !toClaim(all).length && !nearest(all).length);
 
 export interface TitleGroup {
-  /** A tier's heading, the closed ones', or none. */
-  head: CosmeticTier | "ended" | null;
+  /** A tier's heading, or what these have in common; none: no heading. */
+  head: CosmeticTier | "ready" | "near" | "ended" | null;
   titles: PageTitle[];
 }
 /** The list of a kind: highest tier first, what can't be won any more last. */
@@ -230,8 +249,6 @@ export function groupsOf(
   all: readonly PageTitle[],
   kind: TitleKind,
 ): TitleGroup[] {
-  const near = kind === "near" ? nearest(all) : [];
-  if (near.length) return [{ head: null, titles: near }];
   if (isStart(all, kind))
     return [
       {
@@ -239,6 +256,15 @@ export function groupsOf(
         titles: startTitles(all),
       },
     ];
+  if (kind === "near") {
+    const ready = toClaim(all),
+      near = nearest(all);
+    if (!ready.length) return [{ head: null, titles: near }];
+    return [
+      { head: "ready" as const, titles: ready },
+      { head: "near" as const, titles: near },
+    ].filter((g) => g.titles.length);
+  }
   const here = all.filter((x) => inKind(x, kind));
   const ended = here.filter((x) => x.limited && !x.owned);
   const open = here.filter((x) => !x.limited || x.owned);
@@ -254,15 +280,18 @@ export function groupsOf(
   ];
 }
 
-/** The title the page shows worn: the one picked, if this kind lists it, else
- *  the one you wear, else the list's first. */
+/** The title the page shows worn: the one just claimed (claiming takes it off
+ *  the list it was tapped in), the one picked, if this kind lists it, else the
+ *  one you wear, else the list's first. */
 export function pickedOf(
   all: readonly PageTitle[],
   groups: readonly TitleGroup[],
   picked: string | null,
+  claimed: string | null = null,
 ): PageTitle | undefined {
   const here = groups.flatMap((g) => g.titles);
   return (
+    (claimed ? all.find((x) => x.name === claimed) : undefined) ??
     here.find((x) => x.name === picked) ??
     here.find((x) => x.worn) ??
     here[0] ??

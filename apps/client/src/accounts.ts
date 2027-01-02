@@ -152,6 +152,7 @@ import { storyScreensAllowed } from "./story/story-flag";
 import { loadStamps } from "./story/load-stamps";
 import type { HistoryQuery } from "./screens/match-history";
 import type { ProfileData } from "./screens/profile-view";
+import { claimTitle } from "./screens/titles/title-claim";
 import { openRanks, type RanksScreen } from "./screens/ranks";
 import type { RanksData, RanksScope } from "./screens/ranks-view";
 import {
@@ -2762,6 +2763,21 @@ export class AccountUI {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.card"));
           await this.wearOne({ kind: "title", titleId: titleId || null });
+        },
+        claimTitle: async (ref) => {
+          if (this.account?.id !== accountId)
+            throw new Error(t("welcome.session.card"));
+          const said = await claimTitle(ref, (path, body) =>
+            this.api(path, body),
+          );
+          this.copyStore.answer(this.copyKey("/api/achievements"), said.state);
+          this.profileData = { ...this.profileData, achievements: said.state };
+          // The coins in the top bar rise at once; the title comes with the
+          // account.
+          this.balanceIs(said.balance);
+          this.renderNav();
+          await this.refreshAccount();
+          return said.coins;
         },
         nameTerms: () => this.loadNameTerms(accountId),
         rename: async (name, price) => {

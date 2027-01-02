@@ -106,7 +106,6 @@ for (const size of SIZES)
       await show("mine");
       await show("near");
       await show("all", "Nothing Left to Prove");
-      await show("own");
       await show("raid", "Mountain Guardian");
       await show("champions");
       await show("events");
@@ -213,6 +212,43 @@ test("new titles lead, and lose their mark when tapped", async ({ page }) => {
   await expect(marks).toHaveCount(0);
   await expect(page.locator(tab + " .way-new:not(.is-gone)")).toHaveCount(0);
   expect(await order()).toEqual(before);
+});
+
+test("a title won is claimed and worn on the spot", async ({ page }, info) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await openTitles(page);
+  const stage = page.locator(".tl-stage");
+  await expect(page.locator(kind("near") + " .tl-dot")).toBeVisible();
+  await page.click(kind("near"));
+  await expect(page.locator(".tl-head")).toHaveText([
+    "Ready to claim",
+    "Almost there",
+  ]);
+  const waiting = page.locator(".tl-row:has(.tl-dot)");
+  const before = await waiting.count();
+  expect(before).toBeGreaterThan(1);
+  await waiting.first().click();
+  const name = await stage.getAttribute("data-title");
+  const claim = stage.getByRole("button", { name: "Claim", exact: true });
+  await expect(claim).toHaveClass(/is-primary/);
+  // It can't be paid now: the reason, and the button is still there.
+  await page.evaluate(() => ((window as any).__claimOutcome = "unavailable"));
+  await claim.click();
+  await expect(stage.locator(".tl-said.is-refused")).toContainText(
+    "can't be claimed right now",
+  );
+  await page.evaluate(() => ((window as any).__claimOutcome = undefined));
+  await claim.click();
+  // Claimed: it stays shown, with its coins told, ready to wear.
+  await expect(stage.locator(".tl-said.is-paid")).toContainText("+150 coins");
+  await expect(stage).toHaveAttribute("data-title", name!);
+  await expect(waiting).toHaveCount(before - 1);
+  await expectSound(page, "titles-667-claimed", true);
+  await snap(page, info, "titles-667-claimed");
+  const wear = stage.getByRole("button", { name: "Wear it" });
+  await expect(wear).toBeFocused();
+  await wear.click();
+  await expect(stage.locator(".tl-wearing")).toBeVisible();
 });
 
 test("a title not won yet says how, how far, and goes there", async ({

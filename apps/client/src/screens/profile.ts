@@ -57,6 +57,8 @@ export interface ProfileHooks {
   save(email: string): Promise<string>;
   /** Delete the account for good; resolves once it's gone (signed out). */
   deleteAccount(): Promise<void>;
+  /** Claim a title won, answering the coins it paid. */
+  claimTitle(ref: string): Promise<number>;
   /** Load the records again (after a problem). */
   retry(): Promise<void>;
   ranks(): void;
@@ -194,6 +196,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
         said,
         id ? t("players.titles.on") : t("players.titles.off"),
       ),
+    claim: (ref) => hooks.claimTitle(ref),
     go: (way, boss) => {
       panel.close();
       if (way === "raids") hooks.raids(boss);
