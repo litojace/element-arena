@@ -627,6 +627,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
   layer?: SceneryLayer;
   /** What the words are about: the bubbles keep off it (ScenePiece.keepClear). */
   keepClear?: true;
+  /** As much background as the houses behind it: the bubbles may lie over it. */
+  background?: true;
   /**
    * Water, running: a second picture in the same box that fades in and out
    * over it. `beat`: where in its rhythm it starts, ms, so no two agree.
