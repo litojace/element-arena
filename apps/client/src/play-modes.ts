@@ -204,7 +204,7 @@ function standing(c: BigCard, o: PlayModesOptions) {
 function bigCard(c: BigCard, o: PlayModesOptions, tab: PlayTab) {
   const why = o.blocked(c.id, tab);
   const last = o.last === c.id;
-  return `<button type="button" class="pm-card is-${c.id}" data-play="${c.id}" style="--pm:${c.field}"${why ? ' aria-disabled="true"' : ""} aria-describedby="pm-line-${c.id}">${art(c.id, o.fighter)}<span class="pm-card-text">${c.isNew ? `<i class="pm-new">${t("hub.modes.new")}</i>` : ""}${last ? `<i class="pm-last">${t("hub.modes.last")}</i>` : ""}<b class="pm-name">${esc(c.name)}</b><span class="pm-tags">${c.tags.map((x) => `<i>${esc(x)}</i>`).join("")}${standing(c, o)}</span><small class="pm-line" id="pm-line-${c.id}">${esc(why ?? c.line)}</small></span></button>`;
+  return `<button type="button" class="pm-card is-${c.id}" data-play="${c.id}" style="--pm:${c.field}"${why ? ' aria-disabled="true"' : ""} aria-describedby="pm-line-${c.id}">${art(c.id, o.fighter)}<span class="pm-card-text">${c.isNew ? `<i class="pm-new">${t("hub.modes.new")}</i>` : ""}${last ? `<i class="pm-last">${t("hub.modes.last")}</i>` : ""}<b class="pm-name">${esc(c.name)}</b><span class="pm-tags${c.id === "quick" && o.rank ? " has-rank" : ""}">${c.tags.map((x) => `<i>${esc(x)}</i>`).join("")}${standing(c, o)}</span><small class="pm-line" id="pm-line-${c.id}">${esc(why ?? c.line)}</small></span></button>`;
 }
 
 /** A small tile in the row under the cards. */
