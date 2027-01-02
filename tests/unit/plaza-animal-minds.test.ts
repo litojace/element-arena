@@ -24,6 +24,7 @@ import type { Person, World } from "../../apps/client/src/plaza/animals/mind";
 import {
   makeTimetable,
   type Plan,
+  type Spot,
 } from "../../apps/client/src/plaza/animals/timetable";
 import { plazaPath } from "../../apps/client/src/plaza/plaza-path";
 
@@ -216,6 +217,8 @@ describe("minds", () => {
     x: 1060,
     y: 1020,
     sp: 0,
+    vx: 0,
+    vy: 0,
     emoteT: 0,
     ...o,
   });
@@ -226,9 +229,15 @@ describe("minds", () => {
     stir: null,
     other: null,
     calm: false,
+    bodies: [],
     ...o,
   });
-  const anywhere = () => true;
+  const anywhere = {
+    free: () => true,
+    onto: (p: Spot) => p,
+    clear: () => true,
+    route: () => [],
+  };
 
   it("the corgi looks at somebody who stops, head tilted, and is glad", () => {
     const dog = corgiMind(anywhere);

@@ -8,6 +8,7 @@ import type { AnimationState } from "../../animation/controller";
 import {
   facesOnce,
   isEverydayFace,
+  turnedOver,
   type Gaze,
   type ToldFace,
 } from "../../art/story-faces";
@@ -26,6 +27,7 @@ import type {
 } from "./comic-types";
 import { CRUMBLES } from "./cast/stone-coat/times";
 import { timingEnds, type PictureTiming } from "./timed-picture";
+import { pulledAt } from "./pulled";
 
 /** A panel with no camera of its own pushes in slowly. */
 export const DEFAULT_CAMERA: {
@@ -158,6 +160,9 @@ export function motionEnds(panel: ComicPanel) {
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
+    if (a.rocks) ends.push((a.rocks.at ?? 0) + a.rocks.every * a.rocks.times);
+    if (a.charged && a.charged !== "holds")
+      ends.push(a.charged.until + CHARGE.goes);
     for (const at of a.pounds ?? []) ends.push(at + POUND.press + POUND.lift);
     for (const l of a.bears?.lifts ?? []) ends.push(l.at + l.ms + BOW_MS);
   }
@@ -229,6 +234,10 @@ export interface ActorFrame {
   /** Offset from where it stands, in parts of the panel's width / its own height. */
   dx: number;
   dy: number;
+  /** Where its feet stand, in percent of the panel, and its size there beside
+   *  its spot's (ComicActor.goesFar). */
+  bottom: number;
+  size: number;
   /** How high off the ground it is on its way, in percent of the panel. */
   aloft: number;
   /** How much there is of its own drawing's shadow (ownShadeAt). */
@@ -241,6 +250,9 @@ export interface ActorFrame {
   aside: number;
   /** Walking speed (rig units a second): the rig's walk cycle while > 0. */
   speed: number;
+  /** The ground it has walked away over, its own heights, and its step
+   *  (ComicActor.goesFar). */
+  treads?: { gone: number; stepMs: number };
   /** The ground it sinks into, percent of the panel (ComicActor.into). */
   ground?: number;
   /** Its face now, if the data gives one (else its pose's own). */
@@ -254,6 +266,10 @@ export interface ActorFrame {
   changed: number;
   /** How far its crest leans now, if the data bends it. */
   crest?: number;
+  /** How strongly its tail glows now, 0 to 1 (ComicActor.charged). */
+  tailCharge?: number;
+  /** How far it rocks on the ground now, degrees (ComicActor.rocks). */
+  rocks: number;
   /** How far its arms are held out now, if the data says so. */
   arms?: Arms;
   /** How far its sunglasses have come into view, 0 to 1, if it wears any. */
@@ -289,6 +305,32 @@ export function crestAt(a: ComicActor, ms: number): number | undefined {
     if (ms > at && ms < at + TUG_MS)
       k += TUG * Math.sin(((ms - at) / TUG_MS) * Math.PI);
   return a.crest.lean * k;
+}
+
+/** How long a tail's glow takes to come and to go, ms, and how much of it is
+ *  there at first: it is at its strongest as what it pulls arrives. */
+const CHARGE = { comes: 420, goes: 650, from: 0.7, holds: 0.55 } as const;
+
+/** How strongly an actor's tail glows at `ms`, 0 to 1. */
+export function chargeAt({ charged }: ComicActor, ms: number) {
+  if (!charged) return undefined;
+  if (charged === "holds") return CHARGE.holds;
+  const { at, until } = charged,
+    part = (k: number) => smooth(Math.min(1, Math.max(0, k)));
+  return (
+    part((ms - at) / CHARGE.comes) *
+    (1 - part((ms - until) / CHARGE.goes)) *
+    (CHARGE.from + (1 - CHARGE.from) * part((ms - at) / (until - at)))
+  );
+}
+const smooth = (k: number) => k * k * (3 - 2 * k);
+
+/** How far an actor rocks at `ms`, degrees: it comes to rest upright. */
+export function rocksAt({ rocks }: ComicActor, ms: number) {
+  if (!rocks) return 0;
+  const beat = (ms - (rocks.at ?? 0)) / rocks.every;
+  if (beat <= 0 || beat >= rocks.times) return 0;
+  return rocks.by * Math.sin(beat * 2 * Math.PI) * (1 - beat / rocks.times);
 }
 
 /** How far each arm swings out over its pose, radians (AnimationPose). */
@@ -386,11 +428,19 @@ export function gazeAt(a: ComicActor, ms: number): Gaze | undefined {
   return gaze;
 }
 
+/** The look its rig draws for that: a `mirrored` picture is turned over after
+ *  it is drawn, and its eyes with it. */
+export const drawnGazeAt = (a: ComicActor, ms: number) =>
+  a.mirrored ? turnedOver(gazeAt(a, ms)) : gazeAt(a, ms);
+
 /** Every face an actor has in its panel that not every rig has loaded. */
 export function toldFaces(a: ComicActor): ToldFace[] {
   const changes = [...moodsOf(a), ...(a.gazes ?? [])].map(({ at }) => at);
   const faces = [-1, ...changes]
-    .map((ms) => ({ mood: moodAt(a, ms) ?? "normal", gaze: gazeAt(a, ms) }))
+    .map((ms) => ({
+      mood: moodAt(a, ms) ?? "normal",
+      gaze: drawnGazeAt(a, ms),
+    }))
     .filter((face) => !isEverydayFace(face));
   return facesOnce(faces);
 }
@@ -591,11 +641,51 @@ const goesOn = (leg?: ActorLeg, next?: ActorLeg) =>
 /** How far an actor leans at `ms`, in degrees. */
 export const leanAt = ({ lean = 0, leans }: ComicActor, ms: number) =>
   leans ? lean * eased(leans, ms) : lean;
+/** How far it sways at `ms`, in degrees (ComicActor.sways): it begins gently. */
+export function swayAt({ sways }: ComicActor, ms: number) {
+  if (!sways || ms <= sways.at) return 0;
+  const since = ms - sways.at;
+  const begun = Math.min(1, since / (2 * sways.every));
+  return sways.by * begun * Math.sin((Math.PI * since) / sways.every);
+}
+
+/** How tall, in percent of the panel, a thing is as far off as it is tall:
+ *  the painted places' camera (scripts/comic-blender/common/panel_camera.py,
+ *  FOCAL over TALL). */
+const PANEL_FOCAL = (100 * 2900) / 900;
+
+/**
+ * How far down a road an actor has gone by `ms` (ComicActor.goesFar): `gone`
+ * over the ground, in its own heights, which makes its size (1 where it set
+ * off) and its feet, in percent of the panel. Its steps are all as long, so
+ * on the picture each is shorter than the last.
+ */
+export function farAt({ goesFar, spot }: ComicActor, ms: number) {
+  if (!goesFar || ms <= goesFar.at)
+    return { gone: 0, size: 1, x: spot.x, bottom: spot.bottom };
+  const { at, ms: lasts, pace, eye } = goesFar;
+  const ends = { starts: true, stops: false };
+  // (Its first step is half as quick: strolled.)
+  const all = pace * ((lasts - Math.min(STEP_MS, lasts / 2) / 2) / 1000),
+    gone = all * strolled(ms - at, lasts, ends);
+  const off = PANEL_FOCAL / spot.height,
+    size = off / (off + gone),
+    last = off / (off + all),
+    along = (1 - size) / (1 - last);
+  return {
+    gone,
+    size,
+    bottom: eye - (eye - spot.bottom) * size,
+    x: spot.x + (goesFar.x - spot.x) * along,
+  };
+}
+
 /** When an actor is where it stays, ms: it has walked in, its legs are done. */
 export const arrivesAt = (a: ComicActor) =>
   Math.max(
     (a.walkIn?.at ?? 0) + (a.walkIn?.ms ?? 0),
     ...(a.legs ?? []).map((l) => l.at + l.ms),
+    a.goesFar ? a.goesFar.at + a.goesFar.ms : 0,
   );
 
 /** An actor's pose once its panel has played (what its still shows). */
@@ -646,13 +736,15 @@ export function actorFrame(
     held: base,
     dx: 0,
     dy: 0,
+    bottom: a.spot.bottom,
+    size: 1,
     aloft: a.floats ?? 0,
     ownShade: ownShadeAt(a, still ? Infinity : ms),
     alpha: alphaAt(a, ms),
     facing: facingAt(a, ms),
     speed: 0,
     mood: moodAt(a, ms),
-    gaze: gazeAt(a, ms),
+    gaze: drawnGazeAt(a, ms),
     lids: lidsAt(a, ms),
     asleep: asleepAt(a, ms),
     changed: changedAt(a, ms),
@@ -660,6 +752,8 @@ export function actorFrame(
     aside: 0,
     ground: a.into && ms >= (a.into.at ?? 0) ? a.into.bottom : undefined,
     crest: still ? a.crest?.lean : crestAt(a, ms),
+    tailCharge: chargeAt(a, ms),
+    rocks: still ? 0 : rocksAt(a, ms),
     arms: armsAt(a, ms, still),
     worn: wornAt(a, ms),
     bears: bearsAt(a, still ? Infinity : ms),
@@ -680,18 +774,31 @@ export function actorFrame(
       frame.alpha *= Math.min(1, Math.max(0, (ms - shows.at) / shows.ms));
     return frame;
   }
+  frame.lean += swayAt(a, ms);
   if (a.walkIn) {
     const { from, at = 0, how = "walk" } = a.walkIn;
     const k = (ms - at) / a.walkIn.ms;
     // (It comes from out of the picture, walking already.)
     const left =
       how === "pulled"
-        ? 1 - Math.max(0, k)
+        ? pulledAt(ms - at, a.walkIn.ms)
         : 1 - strolled(ms - at, a.walkIn.ms, { starts: false, stops: true });
-    if (k < 1) frame.dx = (from / 100) * left;
+    if (left) frame.dx = (from / 100) * left;
     if (k >= 0 && k < 1 && how !== "pulled") {
       frame.held = how;
       frame.speed = how === "run" ? DASH_SPEED : SPEED.walk;
+    }
+  }
+  if (a.goesFar) {
+    const { at, ms: lasts } = a.goesFar;
+    const far = farAt(a, ms);
+    frame.size = far.size;
+    frame.bottom = far.bottom;
+    frame.dx += (far.x - a.spot.x) / 100;
+    if (ms >= at && ms < at + lasts) {
+      frame.held = "walk";
+      frame.speed = SPEED.walk;
+      frame.treads = { gone: far.gone, stepMs: a.goesFar.stepMs };
     }
   }
   if (a.legs || a.begins) {

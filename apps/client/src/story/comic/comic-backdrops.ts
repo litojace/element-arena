@@ -54,15 +54,14 @@ export function propPicturesFor({ pages }: Pick<Comic, "pages">): string[] {
  * their painted props'), before they do.
  */
 export const loadScenery = (shown: Pick<Comic, "pages">, pace: Pace) =>
-  loadPictures(
-    [
-      ...picturesFor(
-        shown.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
-      ),
-      ...propPicturesFor(shown),
-    ],
-    pace.fetch,
-  );
+  loadPictures(sceneryOf(shown), pace.fetch);
+/** The names of those pictures. */
+export const sceneryOf = (shown: Pick<Comic, "pages">) => [
+  ...picturesFor(
+    shown.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
+  ),
+  ...propPicturesFor(shown),
+];
 
 /**
  * CSS for a picture lying at `box` in the frame. The frame is fitted to the
@@ -93,8 +92,15 @@ export function layerPieces(
     const source = pictures.get(piece.picture);
     if (!source) return [];
     if (piece.falls) return timed(piece, fallingRain(piece.falls, source.src));
-    if (piece.lands) return timed(piece, rainLanding(piece.lands, source));
-    if (piece.loops) return timed(piece, looping(piece.loops, source));
+    if (piece.lands) {
+      const hits = rainLanding(piece.lands, source);
+      if (piece.front) for (const box of hits) box.dataset.front = "";
+      return timed(piece, hits);
+    }
+    if (piece.loops) {
+      const left = piece.anchor === "left" ? "left" : undefined;
+      return timed(piece, looping(piece.loops, source, left));
+    }
     const img = source.cloneNode() as HTMLImageElement;
     img.alt = "";
     img.setAttribute("aria-hidden", "true");

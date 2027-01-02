@@ -35,6 +35,7 @@
 @import "./spire-prize.css";
 @import "./fighters-shop.css";
 @import "./onboarding.css";
+@import "./language-sign.css";
 @import "./welcome-deck.css";
 @import "./match-panels.css";
 @import "./cards.css";
@@ -125,4 +126,6 @@
 @import "./keeper-notes.css";
 @import "./star-orbs.css";
 @import "./bought.css";
+@import "./training.css";
+@import "./training-facts.css";
 @import "./vietnamese.css";

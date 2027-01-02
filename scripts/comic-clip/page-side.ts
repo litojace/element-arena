@@ -5,8 +5,12 @@
  * mixed as the game plays them.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { setSelected } from "../../apps/client/src/app/app-state";
+import { setWornSkins } from "../../apps/client/src/fighter-selection";
 import { readComic } from "../../apps/client/src/story/comic/read-comic";
+import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
+import { makePremiere } from "../../apps/client/src/story/premiere/premiere";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import {
   SoundBeds,
@@ -80,12 +84,46 @@ const recorder: ComicAudio = {
   },
 };
 
-export function openFilmed({ id, you }: { id: string; you?: string }) {
-  if (you !== undefined) {
-    if (!(you in CHARACTERS))
-      throw new Error(`comic-clip: YOU=${you} is no champion's id`);
-    setSelected(you as CharacterId);
+/** Who the player is, if the script names one: a champion's id, or dressed,
+ *  as in "tidefin:sky-pirates" (its skin of that collection, fully awake). */
+function playAs(you: string | undefined) {
+  if (you === undefined) return;
+  const [champion, outfit] = you.split(":");
+  if (!(champion in CHARACTERS))
+    throw new Error(`comic-clip: YOU=${you} is no champion's id`);
+  const id = champion as CharacterId;
+  setSelected(id);
+  if (!outfit) return;
+  const skin = `${champion}-${outfit}`;
+  if (!CHAMPION_SKINS.some((it) => it.id === skin))
+    throw new Error(`comic-clip: YOU=${you}: the Shop has no skin ${skin}`);
+  setWornSkins({ [id]: { skin, stage: 3 } });
+}
+
+/** The story's premiere, as a new player's Lobby opens it; or only its
+ *  picture `only` (from 1), then the title. */
+export function openPremiereFilmed({
+  you,
+  only,
+}: {
+  you?: string;
+  only?: number;
+}) {
+  playAs(you);
+  const { pages } = PREMIERE_FILM;
+  if (only !== undefined) {
+    const page = pages[only - 1];
+    if (!page)
+      throw new Error(`comic-clip: PICTURES has ${only}, of ${pages.length}`);
+    pages.splice(0, pages.length, page);
   }
+  makePremiere(recorder)
+    .then((film) => film.show())
+    .catch((error: unknown) => console.error(error));
+}
+
+export function openFilmed({ id, you }: { id: string; you?: string }) {
+  playAs(you);
   readComic(id, recorder).catch((error: unknown) => console.error(error));
 }
 

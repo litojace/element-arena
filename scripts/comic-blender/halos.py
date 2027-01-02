@@ -42,8 +42,9 @@ class Halo:
 
 def _shining(layer, halo):
     """(across, row, radius, whether the moon) of each, in pixels."""
+    left, _, top, _ = layer.meta["window"] if halo.spots else (0,) * 4
     for unit, row, r in halo.spots:
-        yield unit * layer.scale, row * layer.scale, r * layer.scale, False
+        yield (unit - left) * layer.scale, (row - top) * layer.scale, r * layer.scale, False
     kinds = [k for k in halo.kinds if k != LAMP] if halo.tubes else halo.kinds
     for moon, mask in ((False, (layer.colour.min(-1) > halo.shining - 0.18) & (layer.colour.max(-1) > halo.shining) & np.isin(layer.kind, kinds)), (True, layer.kind == FIRE)):
         count, _, box, middle = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)

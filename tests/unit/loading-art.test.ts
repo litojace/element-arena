@@ -20,6 +20,8 @@ const store = new Map<string, string>();
 };
 afterEach(() => store.clear());
 
+/** The paintings of a place, with no champion in them. */
+const PLACES = ["calm-spire-road"];
 const ART_DIR = "apps/client/src/art/loading-art";
 const fake = (ids: string[]): LoadingArt[] =>
   ids.map((id) => ({ ...LOADING_SCENES[0], id, src: `/${id}.webp` }));
@@ -41,7 +43,9 @@ describe("loading art", () => {
       if (scene.mode === "teams") expect(size, scene.id).toBe(4);
       if (scene.mode === "ffa")
         expect(size, scene.id).toBeGreaterThanOrEqual(3);
-      if (!scene.mode) expect(size, scene.id).toBeGreaterThanOrEqual(1);
+      // Nobody is in a picture of a place; anybody else's has its champions.
+      if (!scene.mode && !PLACES.includes(scene.id))
+        expect(size, scene.id).toBeGreaterThanOrEqual(1);
       for (const f of scene.fighters) {
         const skin = CHAMPION_SKINS.find((s) => s.id === f.skin);
         expect(skin, f.skin).toBeTruthy();
@@ -70,6 +74,10 @@ describe("loading art", () => {
         file,
       ).toBe(true);
     }
+  });
+  it("the way to the Spire is one of the paintings", () => {
+    // The owner, 1 Jan: "B cũng đẹp nha, cần áp dụng vô màn hình loading".
+    expect(readdirSync(ART_DIR)).toContain("startup-art-calm-spire-road.webp");
   });
   it("picks any painting with the same chance, never the one just shown", () => {
     const list = fake(["a", "b", "c", "d"]);

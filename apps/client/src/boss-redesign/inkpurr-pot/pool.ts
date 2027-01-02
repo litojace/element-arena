@@ -2,42 +2,48 @@
 // all round the foot, the same under every copy. It must never pass for the
 // shadow only the real one casts: so it is light, wet and rimmed, and reaches
 // no further one way than another.
-import { dot, line, radial, type Ctx } from "../kit/brush";
+import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { line, radial, type Ctx } from "../kit/brush";
 import { alpha, tone } from "../kit/color";
 import type { Materials } from "../inkpurr/palette";
 
 /**
- * Half its width and height, in the battle's units. No wider: the red mark of
- * a locked body lies round it and has to show (tap-target.spec.ts).
+ * Half its width and height, in the battle's units: round on the floor, as the
+ * fighters' rings are. No wider: the red mark of a locked body lies round it
+ * and has to show (tap-target.spec.ts).
  */
-const WIDE = 56,
-  TALL = 14.5;
-/** Its edge runs out in small lobes all round, as spilled ink does. */
-function edgeOf() {
+const WIDE = 62,
+  TALL = WIDE * WORLD_ART.groundY;
+/** The pot's foot is drawn from a lower eye than the floor: its middle is this far up. */
+const MIDDLE = -6;
+/** Its edge at `a` round, `k` of the way out: spilled ink, in soft lobes of no two sizes. */
+function edgeAt(a: number, k = 1) {
+  const r =
+    k * (1 + 0.03 * Math.sin(a * 5 + 1.5) + 0.018 * Math.sin(a * 8 + 2));
+  return { x: Math.cos(a) * WIDE * r, y: MIDDLE + Math.sin(a) * TALL * r };
+}
+function edgeFrom(from: number, to: number, k = 1) {
   const edge = new Path2D();
   for (let i = 0; i <= 120; i++) {
-    const a = (i / 120) * Math.PI * 2,
-      r = 1 + 0.045 * Math.cos(a * 8),
-      x = Math.cos(a) * WIDE * r,
-      y = Math.sin(a) * TALL * r;
-    if (i) edge.lineTo(x, y);
-    else edge.moveTo(x, y);
+    const { x, y } = edgeAt(from + ((to - from) * i) / 120, k);
+    edge.lineTo(x, y);
   }
-  edge.closePath();
   return edge;
 }
 export function paintPool(ctx: Ctx, m: Materials) {
-  const edge = edgeOf();
-  ctx.fillStyle = radial(ctx, { x: 0, y: 0 }, WIDE, [
-    [0, tone(m.ink, 0.1)],
-    [0.7, tone(m.ink, 0.45)],
-    [1, tone(m.ink, 0.8)],
+  const edge = edgeFrom(0, Math.PI * 2);
+  edge.closePath();
+  ctx.fillStyle = radial(ctx, { x: 0, y: MIDDLE }, WIDE, [
+    [0, tone(m.ink, 0.02)],
+    [0.6, tone(m.ink, 0.25)],
+    [1, tone(m.ink, 0.7)],
   ]);
   ctx.fill(edge);
   ctx.save();
   ctx.clip(edge);
   line(ctx, edge, m.bright, 4);
-  for (const side of [-1, 1])
-    dot(ctx, side * 47, 5, 5, 1.6, alpha(m.gloss, 0.85), -side * 0.5);
+  // Wet: the light runs along inside its near edge, longer on the left.
+  line(ctx, edgeFrom(1.75, 2.6, 0.84), alpha(m.gloss, 0.8), 2.6);
+  line(ctx, edgeFrom(0.75, 1.05, 0.84), alpha(m.gloss, 0.55), 2);
   ctx.restore();
 }

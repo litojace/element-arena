@@ -19,7 +19,6 @@ import {
 import { capGameFrames, FrameCap } from "../../frame-cap";
 import {
   heldMove,
-  liveDensity,
   partShare,
   poseKey,
   uniquePoses,
@@ -35,11 +34,13 @@ import { washOf } from "./figure-wash";
 import { WholeFigure } from "./whole-figure";
 import { actorFrame, ownAlpha, type ActorFrame } from "./comic-timing";
 import { leaveCast, restCast } from "./cast-shadow";
+import { farther } from "./figure-shade";
 import { leaveShade, restShade } from "./shade-node";
 import type { ComicActor } from "./comic-types";
 import { Pace } from "./pace";
 import { StillPainter, type AtFullSize } from "./still-painter";
 import { TRIGGER_MS } from "./move-ms";
+import { COMIC_SHARPNESS, liveDensity, type Sharpness } from "./sharpness";
 
 /** What stands in front of a panel's cast. */
 const IN_FRONT = ".sc-layer.is-near, .is-front, .sc-light, .sc-dark";
@@ -159,14 +160,14 @@ function castBox(
 function followShade(
   { shade, shape }: LiveActor,
   f: ActorFrame,
-  moved: number,
+  { x, y }: { x: number; y: number },
   up: number,
 ) {
   // None once it goes into the ground.
   const alpha = f.ground === undefined ? f.alpha : 0;
-  if (shape) leaveCast(shape, moved, up, alpha);
+  if (shape) leaveCast(shape, x, up, alpha);
   if (!shade) return;
-  shade.style.transform = `translateX(${moved.toFixed(1)}px)`;
+  shade.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)${farther(f.size)}`;
   leaveShade(shade, up, alpha);
 }
 
@@ -186,6 +187,7 @@ export class ComicRigGame {
     private readonly scene: PhaserLib.Scene,
     private readonly art: CastArt,
     private readonly parking: HTMLElement,
+    private sharpness: Sharpness,
   ) {
     const { atFullSize } = this;
     this.painter = new StillPainter(Phaser, game, scene, art, atFullSize);
@@ -193,12 +195,13 @@ export class ComicRigGame {
 
   /**
    * Boot, for a comic that shows `orders`, its figures painted at most
-   * `zoom` px a rig unit. Nothing is loaded or painted yet (paintStills).
+   * `zoom` px a rig unit, as `sharpness` has it. Nothing is loaded or painted yet (paintStills).
    */
   static async boot(
     orders: readonly PoseOrder[],
     zoom: number,
     pace = Pace.hurried(),
+    sharpness = COMIC_SHARPNESS,
   ) {
     const Phaser: typeof PhaserLib = await loadPhaser();
     await pace.pause();
@@ -240,8 +243,16 @@ export class ComicRigGame {
     const scene = await loaded;
     phaserGame.loop.sleep();
     phaserGame.events.on(Phaser.Core.Events.POST_RENDER, () => game?.lit());
-    const art = new CastArt(scene, pixels, orders, zoom);
-    game = new ComicRigGame(Phaser, phaserGame, cap, scene, art, parking);
+    const art = new CastArt(scene, pixels, orders, zoom, sharpness.guests);
+    game = new ComicRigGame(
+      Phaser,
+      phaserGame,
+      cap,
+      scene,
+      art,
+      parking,
+      sharpness,
+    );
     return game;
   }
 
@@ -290,6 +301,13 @@ export class ComicRigGame {
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;
     return new WholeFigure(this.scene, middle - half, middle + half, washOf(a));
+  }
+
+  /** The next panel plays with a canvas this sharp, and those after it. (What
+   *  its figures are painted from stays.) */
+  drawNextAt(sharpness: Sharpness) {
+    this.stop();
+    this.sharpness = sharpness;
   }
 
   /**
@@ -369,6 +387,7 @@ export class ComicRigGame {
     p.width = p.host.offsetWidth || rect.width;
     p.height = p.host.offsetHeight || rect.height;
     this.density = liveDensity(
+      this.sharpness,
       p.width,
       p.height,
       p.closest,
@@ -409,7 +428,7 @@ export class ComicRigGame {
       for (const part of c.rig.parts ?? []) {
         if (only && !only.has(part.key)) continue;
         const scale = this.scaleOf(c, p.height) * this.density;
-        const share = partShare(scale, part.painted);
+        const share = partShare(scale, part.painted, this.sharpness.room);
         // Two figures of one look in a panel share its art: the bigger's.
         if (share > (shares.get(part.key)?.share ?? 0))
           shares.set(part.key, { share, part });
@@ -445,9 +464,9 @@ export class ComicRigGame {
       if (f.trigger) c.rig.trigger(f.trigger, now, TRIGGER_MS);
       const { figure } = c.painted;
       const { spot } = c.actor;
-      const tall = (spot.height / 100) * p.height;
-      const scale = this.scaleOf(c, p.height);
-      const wide = this.wideOf(c, scale, p);
+      const tall = (spot.height / 100) * p.height * f.size;
+      const scale = this.scaleOf(c, p.height) * f.size;
+      const wide = this.wideOf(c, scale / f.size, p);
       const moved = f.dx * p.width + f.aside * tall;
       const x =
         (spot.x / 100) * p.width +
@@ -455,9 +474,7 @@ export class ComicRigGame {
         (scale * wide * (figure.left + figure.right)) / 2 +
         moved;
       const y =
-        p.height * (1 - spot.bottom / 100) -
-        scale * figure.bottom +
-        f.dy * tall;
+        p.height * (1 - f.bottom / 100) - scale * figure.bottom + f.dy * tall;
       const order =
         f.facing === c.order.facing
           ? c.order
@@ -467,12 +484,24 @@ export class ComicRigGame {
           order,
           held: f.held,
           speed: f.speed,
+          treads: f.treads && {
+            gone: f.treads.gone * (figure.bottom - figure.top),
+            every: f.treads.stepMs / 1000,
+          },
           mood: f.mood,
           gaze: f.gaze,
           asleep: f.asleep,
           changed: f.changed,
           lean: f.lean,
           crest: f.crest,
+          tailCharge: f.tailCharge,
+          // (Turned over after it is drawn, it is on its head by then.)
+          rocks: f.rocks
+            ? {
+                by: (f.rocks * Math.PI) / 180,
+                foot: c.actor.turned ? figure.top : figure.bottom,
+              }
+            : undefined,
           arms: f.arms,
           lids: f.lids,
           acting: actingOf(order, c.actor.acts, c.rig, {
@@ -512,7 +541,7 @@ export class ComicRigGame {
       followShade(
         c,
         f,
-        moved,
+        { x: moved, y: ((spot.bottom - f.bottom) / 100) * p.height },
         f.aloft / spot.height +
           (c.rig.lift ?? 0) / (figure.bottom - figure.top),
       );

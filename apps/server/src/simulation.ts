@@ -341,6 +341,8 @@ export class Arena {
   winnerTeam: Team | null = null;
   roundWinnerTeam: Team | null = null;
   overtime = false;
+  /** Inside overtime's drain: the clock's, though a foe is credited with it. */
+  protected draining = false;
   /** Crown Hill: seconds each side has held the circle this round. */
   crown: number[] = [];
   /** Orb Rush: gems on the court, gems banked per side, next spawn time. */
@@ -480,18 +482,19 @@ export class Arena {
   }
   /**
    * A new player's short match against a bot (INTRO_ROUNDS): the matches
-   * their account had finished when this one started, or undefined in every
+   * their account had won when this one started, or undefined in every
    * other room. A rematch counts on from it (nextIntro).
    */
-  introPlayed?: number;
+  introWins?: number;
   get introRounds() {
-    return introRounds(this.introPlayed);
+    return introRounds(this.introWins);
   }
-  /** A rematch in this room: the next match is the next step, or full length. */
+  /** A rematch in this room: a win is the next step, a loss the same again. */
   nextIntro() {
-    if (this.introPlayed === undefined) return;
-    this.introPlayed++;
-    if (this.introRounds === undefined) this.introPlayed = undefined;
+    const me = this.players.find((p) => !this.bots.has(p.id));
+    if (this.introWins === undefined || !me) return;
+    if (this.winnerTeam === this.teamOf(me)) this.introWins++;
+    if (this.introRounds === undefined) this.introWins = undefined;
   }
   /**
    * Round wins needed: best of five, best of three with Quick match, or a
@@ -1257,7 +1260,7 @@ export class Arena {
     const counter = this.has(target, "counter");
     if (amount > 0)
       target.statuses = target.statuses.filter((s) => s.kind !== "stealth");
-    let dealt = amount;
+    let dealt = amount * this.hitShare(target, owner);
     if (ability && source && this.has(source, "empower"))
       dealt *= STATUS_RULES.empowerDamage;
     let comboName: string | undefined;
@@ -1521,6 +1524,15 @@ export class Arena {
   damageLimit(target: Fighter) {
     return target.hp;
   }
+  /**
+   * The share of a hit by `owner` that reaches `target`: 1, except in a
+   * story stage (story/story-arena.ts). Every hit reads it once, here in
+   * `damage`, or in `reflectDamage` for a shot thrown back. What a guard
+   * throws back is worked out from the whole hit.
+   */
+  protected hitShare(_target: Fighter, _owner: string) {
+    return 1;
+  }
   /** What reaches health of a hit (a mode's own shield takes its part). */
   protected soak(_target: Fighter, dealt: number) {
     return dealt;
@@ -1673,7 +1685,10 @@ export class Arena {
     amount: number,
     share = STATUS_RULES.counterReflection,
   ) {
-    const reflected = Math.min(source.hp, amount * share);
+    const reflected = Math.min(
+      source.hp,
+      amount * share * this.hitShare(source, target.id),
+    );
     source.hp -= reflected;
     source.stats.received += reflected;
     target.stats.dealt += reflected;
@@ -3672,7 +3687,7 @@ export class Arena {
     }
   }
   /** Does a curtain against this shot's owner stand where the shot is? */
-  private screened(pr: Projectile) {
+  protected screened(pr: Projectile) {
     return this.curtainAt(pr.owner, pr, pr.ability.radius);
   }
   /** Does a curtain against `owner` stand at this point (a shot or a tongue)? */
@@ -4554,8 +4569,11 @@ export class Arena {
       this.nextDrain = this.time + DRAIN_INTERVAL;
       for (const p of this.players) {
         if (p.hp <= 0 || p.out) continue;
-        if (this.overtime)
+        if (this.overtime) {
+          this.draining = true;
           this.damage(p, 12 * DRAIN_INTERVAL, this.enemiesOf(p)[0]?.id ?? "");
+          this.draining = false;
+        }
         // Outside the ring everyone loses health, and nobody's credited.
         if (
           ring !== null &&
@@ -4685,6 +4703,15 @@ export class Arena {
   }
   /** Spawn healing orbs on schedule; the first fighter to touch one heals. */
   stepOrbs() {
+    this.spawnDueOrbs();
+    this.takeOrbs();
+  }
+  /** An orb appears at `spot`. */
+  putOrb({ x, y }: Vec, kind: Orb["kind"]) {
+    this.orbs.push({ id: ++this.serial, x, y, kind });
+    this.event("orb", { x, y }, kind === "heal" ? 0x7dffb0 : 0xffd166);
+  }
+  private spawnDueOrbs() {
     if (this.time >= this.nextOrb) {
       this.nextOrb += this.orbInterval;
       // Duel: one orb, alternating spots. 2v2: one at each spot.
@@ -4694,11 +4721,12 @@ export class Arena {
       // Healing and energy orbs take turns (first one heals).
       const kind = this.orbWave++ % 2 === 0 ? "heal" : "energy";
       for (const spot of spots)
-        if (!this.orbs.some((o) => o.x === spot.x && o.y === spot.y)) {
-          this.orbs.push({ id: ++this.serial, x: spot.x, y: spot.y, kind });
-          this.event("orb", spot, kind === "heal" ? 0x7dffb0 : 0xffd166);
-        }
+        if (!this.orbs.some((o) => o.x === spot.x && o.y === spot.y))
+          this.putOrb(spot, kind);
     }
+  }
+  /** Whoever touches an orb takes it. */
+  protected takeOrbs() {
     this.orbs = this.orbs.filter((orb) => {
       // Closest living fighter in reach takes it.
       const taker = this.players
@@ -4706,6 +4734,7 @@ export class Arena {
           (p) =>
             p.hp > 0 &&
             !p.out &&
+            this.mayTakeOrb(p) &&
             // Full health (or a full meter) walks straight through it.
             (orb.kind === "energy"
               ? (p.ult ?? 0) < RULES.ultMax
@@ -4744,6 +4773,10 @@ export class Arena {
       this.event("heal", taker, 0x7dffb0, Math.round(healed), taker.id);
       return false;
     });
+  }
+  /** Are the orbs for this fighter too? (A training's are the player's.) */
+  protected mayTakeOrb(_p: Fighter) {
+    return true;
   }
   /** A fighter has just picked up an orb (a story room counts them). */
   orbTaken(_p: Fighter) {}

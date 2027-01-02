@@ -663,7 +663,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
       ],
     },
     {
-      // The tunnel opens into a cave of amber, and three shapes are there
+      // The tunnel opens into the Crystal Hollow, and three shapes are there
       // before them: one of them is a Wombolder.
       id: "echoes",
       panels: [

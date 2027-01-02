@@ -9,10 +9,11 @@ import type {
 import { GameAudio } from "../../apps/client/src/game-audio/game-audio";
 import {
   SOUND_FILES,
+  type SoundId,
   SoundLibrary,
 } from "../../apps/client/src/sounds/sound-files";
 import { matchSounds } from "../../apps/client/src/battle-music";
-import { keeperNote, NOTE_IDS } from "../../packages/shared/src/keeper-notes";
+import { NOTE_IDS } from "../../packages/shared/src/keeper-notes";
 import {
   playNote,
   prepareNotes,
@@ -443,25 +444,32 @@ it("loads no recorded sound at launch: a player who never opens the story pays n
     "stars-all",
   ]);
 });
-it("loads the Keepers' note as the Plaza asks, and plays all eight from it, not its recipe", async () => {
+it("loads the eight notes as the Plaza asks, and plays each Keeper's own, not its recipe", async () => {
   allowed = true;
   const { audio, fetched } = withSounds();
   audio.start();
   await flush();
   await prepareNotes(audio);
-  // One recording: the note the comics play (docs/keeper-notes.md).
-  expect(fetched).toEqual([SOUND_FILES["story-keeper-note"].url]);
+  // What each Keeper gives back in the comics, and yours (docs/keeper-notes.md).
+  const eight = [
+    ...["do", "re", "mi", "fa", "sol", "la", "ti"].map(
+      (n) => `story-gives-${n}`,
+    ),
+    "story-high-do",
+  ] as SoundId[];
+  const urls = eight.map((id) => SOUND_FILES[id].url);
+  expect([...fetched].sort()).toEqual([...urls].sort());
   const ctx = contexts[0]!,
     oscillators = ctx.oscillators.length;
   const before = ctx.sources.length;
   for (const id of NOTE_IDS) playNote(audio, id, 1);
   expect(ctx.oscillators).toHaveLength(oscillators);
-  // All eight at once, each at its own pitch: DO as recorded, up to its octave.
-  const rates = ctx.sources.slice(before).map((s) => s.playbackRate.value);
-  expect(rates).toEqual(
-    NOTE_IDS.map((id) => 2 ** (keeperNote(id).semitone / 12)),
+  // All eight at once, each from its own recording, as it was made.
+  const rung = ctx.sources.slice(before);
+  expect(rung.map((s) => s.buffer?.theme)).toEqual(
+    urls.map((url) => expect.stringContaining(url)),
   );
-  expect(rates.at(-1)).toBe(2);
+  expect(rung.map((s) => s.playbackRate.value)).toEqual(eight.map(() => 1));
 });
 
 it("a floor game's notes are asked for behind its loading screen, not in its fight", () => {

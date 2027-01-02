@@ -2,6 +2,7 @@
 // sheet of pictures and the fight as it stands. All in the court's px.
 import type Phaser from "phaser";
 import type { Fighter, Snapshot } from "@arena/shared";
+import type { Aloft } from "../../battle/cover-order";
 import { STAND_STEP, type Fx } from "../../fx-engine";
 import type { RedrawnBoss } from "../switch";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
@@ -240,8 +241,8 @@ export class Stage {
     layer.restore();
   }
   /** The depth of what stands at `y`, by whether that is behind the boss. */
-  depthOf(y: number) {
-    const stands = this.fx.standDepth(y);
+  depthOf(y: number, aloft?: Aloft) {
+    const stands = this.fx.standDepth(y, aloft);
     return y < this.boss.y
       ? Math.min(stands, this.behindBoss())
       : // Over what the boss paints on its floor; its body sorts by its feet.
@@ -258,14 +259,16 @@ export class Stage {
       p = this.at.transformPoint(x, y - up) as { x: number; y: number },
       scale = (o.scale ?? 1) / density,
       tall = scale * (o.tall ?? 1);
-    const stands = this.fx.standDepth(y),
+    // Off the floor it passes over the blocks it is higher than.
+    const aloft = up > 0 ? { x, up } : undefined,
+      stands = this.fx.standDepth(y, aloft),
       depth =
         o.depth ??
         (o.body === "over"
           ? Math.max(stands, this.beforeBoss())
           : o.body === "behind"
             ? Math.min(stands, this.behindBoss())
-            : this.depthOf(y));
+            : this.depthOf(y, aloft));
     const seen = o.clear
       ? 1
       : solidity(

@@ -7,6 +7,10 @@ import {
   type Pt,
 } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
+import {
+  goggle,
+  type Cup,
+} from "../../../../champion-redesign/plush/voltkit-goggles";
 import type { Fabric } from "../../fabric";
 import { ringEdges } from "../../props/tilted-ring";
 import type { Kit } from "../../types";
@@ -26,8 +30,8 @@ export interface RoundGoggles {
   y: number;
   apart: number;
   size: number;
-  /** The near lens in profile. */
-  near: string;
+  /** In profile: two cups that stand off the brow, brass if no metal is named. */
+  side: { near: Cup; far: Cup; metal?: string };
 }
 const lens = (
   k: Kit,
@@ -71,7 +75,7 @@ export const roundGoggles = (
   dir: RedesignView,
   goggles: RoundGoggles,
 ) => {
-  const { ring, keeps, strap, glass, ink, y, apart, size, near } = goggles;
+  const { ring, keeps, strap, glass, ink, y, apart, size, side } = goggles;
   const edges = ringEdges(ring, dir),
     [middle, share] = keeps[dir === "left" ? "side" : "front"];
   const at = (t: number) =>
@@ -87,7 +91,16 @@ export const roundGoggles = (
       softGlow(k, name, glass[1], [0, 0, 17]) + lens(k, name, goggles),
       placed,
     );
-  if (dir === "left") return band + lit("gl", near);
+  if (dir === "left") {
+    const colors = { dark: ink, glow: glass[1], accent: glass[0] };
+    const { at, out } = side.near;
+    return (
+      goggle(k, colors, "gf", side.far, side.metal) +
+      band +
+      softGlow(k, "gl", glass[1], [at[0] + out[0], at[1] + out[1], 17]) +
+      goggle(k, colors, "gl", side.near, side.metal)
+    );
+  }
   const bridge = `M94 ${y - 1.6}Q100 ${y - 4.6} 106 ${y - 1.6}`;
   return (
     band +
