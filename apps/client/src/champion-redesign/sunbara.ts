@@ -398,6 +398,8 @@ export const sunbaraRedesign: Redesign = {
     lateral ? softly(turn, LOW_FORWARD) : turn,
   armReach: { slide: 5, length: 1.35 },
   raisedArms: ["down", "left", "up"],
+  // Its raised arm is drawn as long as it is to be.
+  raisedGrows: 1,
   // Its paws, folded on the belly.
   armSeat: {
     down: { ...IN_PAWS.down!, rest: [118, 155] },
@@ -535,7 +537,13 @@ export const sunbaraRedesign: Redesign = {
         layers,
         raisedArms(k, dir, {
           lined: true,
-          fur: { lit: t.p.mid, coat: t.p.mid, mid: t.coat, ink: t.p.dark },
+          fur: {
+            lit: t.p.mid,
+            coat: t.p.mid,
+            mid: t.coat,
+            deep: t.coat,
+            ink: t.p.dark,
+          },
           pad: t.snout,
           sleeve,
           shoulder: { front: [134, 124], side: [109, 127] },

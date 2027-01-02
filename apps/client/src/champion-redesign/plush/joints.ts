@@ -29,6 +29,12 @@ const at = ([x, y]: Point): [number, number] => [x, y];
  * its raised drawing starts there.
  */
 export const UNDER_SHOULDER: Point = [121, 124];
+/** Where a raised arm is drawn from, and the sleeve on it (raised-arm.ts,
+ *  skins/tailored/arms-in.ts): one place, or the paw stands beside its cuff. */
+export const RAISED_FROM: { front: Point; side: Point } = {
+  front: UNDER_SHOULDER,
+  side: [105, 126],
+};
 
 /** The rig's joints for a champion of direction A; unnamed ones are the shared figure's. */
 export function jointsOf({

@@ -1,21 +1,36 @@
-// The Sun Atrium at night (GLSL): a round hall of marble columns and tall
-// windows under a glass dome, a low stage, two of the light relay's crystal
-// mirrors, a velvet curtain. Its light is the beams on the mirror ball, and
-// what the ball throws back.
-export const BEAMS = 4;
+// The Sun Atrium (GLSL), the glasshouse palace its raid is fought in: a round
+// hall of pale marble columns and round-headed windows in green iron, orange
+// trees in clay tubs, a glass dome, a low stage, two of the light relay's
+// crystal mirrors, two door leaves thrown open. Morning sun falls through the
+// dome in gold shafts, on the floor and on the mirror ball, and the ball throws
+// it back in colors.
+// The colors are the court's (scripts/court-blender/raid_sun_atrium/palette.py).
+import { DOORS } from "./doors";
+
+export const BEAMS = 5;
 const MIRRORS = 2;
 
 const COLORS = /* glsl */ `
-const vec3 MARBLE = vec3(0.86, 0.62, 0.78), GOLD = vec3(0.98, 0.66, 0.26), VELVET = vec3(0.66, 0.05, 0.24);
-const vec3 HAZE = vec3(0.68, 0.17, 0.46), NIGHT = vec3(0.13, 0.05, 0.31), DUSK = vec3(0.42, 0.13, 0.54);
+const vec3 MARBLE = vec3(1.0, 0.95, 0.87), GOLD = vec3(0.90, 0.69, 0.35), IRON = vec3(0.25, 0.62, 0.43);
+const vec3 CLAY = vec3(0.76, 0.46, 0.29), LEAF = vec3(0.30, 0.50, 0.22), ORANGE = vec3(0.98, 0.58, 0.20);
+const vec3 HAZE = vec3(0.97, 0.89, 0.76), SKY_HIGH = vec3(0.20, 0.55, 0.94), SKY_LOW = vec3(0.62, 0.84, 1.0), TREES = vec3(0.40, 0.68, 0.34);
+/** To the sun, over the dome's left. */
+const vec3 SUN = vec3(-0.42, 0.84, -0.34);
 /** The mirror ball: its middle and its reach. */
 uniform vec4 uBall;
+/** Each beam: where from and how wide there, where to and how wide there. */
 uniform vec4 uBeams[${BEAMS}];
+uniform vec4 uEnds[${BEAMS}];
 uniform vec3 uTints[${BEAMS}];
 uniform vec3 uMirrors[${MIRRORS}];
-/** How far from the middle the curtain hangs. */
-uniform float uCurtain;
+/** How far from the middle the open doors reach. */
+uniform float uDoors;
 vec2 nearer(vec2 a, vec2 b) { return a.x < b.x ? a : b; }
+/** The colored glass in a round head, pane by pane: rose, honey, green, blue, straw. */
+vec3 stained(float pane) {
+  pane = mod(pane, 5.0);
+  return pane < 0.5 ? vec3(0.93, 0.50, 0.56) : pane < 1.5 ? vec3(0.97, 0.75, 0.30) : pane < 2.5 ? vec3(0.42, 0.76, 0.56) : pane < 3.5 ? vec3(0.40, 0.68, 0.90) : vec3(0.97, 0.84, 0.52);
+}
 `;
 const SPOTS = /* glsl */ `
 /** The color a mirror of the ball throws. */
@@ -48,36 +63,57 @@ vec3 bay(vec3 q) {
   // Columns stand between the windows, one window straight ahead.
   return vec3(r * sin(b), r * sin(a), WALL - r * cos(a));
 }
-/** 1 marble, 2 gold, 3 window, 4 dome. */
+vec2 orangeTree(vec3 q, float which) {
+  float near_ = length(q - vec3(0.0, 1.6, 0.0)) - 2.2;
+  if (near_ > 0.6) return vec2(near_, 11.0);
+  float round_ = length(q.xz), tub = max(round_ - 0.42 - 0.16 * q.y, abs(q.y - 0.45) - 0.45) * 0.9;
+  tub = min(tub, max(abs(round_ - 0.56) - 0.09, abs(q.y - 0.88) - 0.09));
+  float trunk = taper(q, vec3(0.0, 0.8, 0.0), vec3(0.03, 2.0, 0.0), 0.10, 0.07);
+  vec3 up = q - vec3(0.0, 2.55, 0.0); float crown = length(up * vec3(1.0, 1.06, 1.0)) - 0.98;
+  if (crown < 0.4) crown += 0.24 * (1.0 - heads(up * 3.1 + which * 5.0)) - 0.10;
+  float fruit = 9.0;
+  for (int i = 0; i < 7; i++) {
+    float a = float(i) * 2.4 + which, h = 0.55 - 0.19 * float(i);
+    fruit = min(fruit, length(up - vec3(sin(a) * sqrt(1.0 - h * h), h, cos(a) * sqrt(1.0 - h * h)) * 0.95) - 0.135);
+  }
+  return nearer(nearer(vec2(tub, 9.0), vec2(trunk, 9.0)), nearer(vec2(crown * 0.7, 11.0), vec2(fruit, 12.0)));
+}
+/** 1 marble, 2 bronze, 3 window, 4 dome, 8 iron, 9 clay, 11 leaves, 12 an orange. */
 vec2 bays(vec3 p) {
   vec3 q = p - MIDDLE; float r = length(q.xz);
-  float inside = min(WALL * 0.86 - 1.9 - r, 10.0 - p.y);
+  float inside = min(WALL * 0.86 - 3.9 - r, 10.0 - p.y);
   if (inside > 1.0) return vec2(inside, 1.0);
   vec3 at = bay(q); float pane = windowOf(vec2(at.y, p.y));
   float wall = max(at.z, -pane);
   vec2 d = vec2(wall, 1.0);
   d = nearer(d, vec2(at.z + 0.45, 3.0));
-  d = nearer(d, vec2(length(vec2(pane - 0.16, at.z)) - 0.15, 2.0));
+  d = nearer(d, vec2(length(vec2(pane - 0.16, at.z)) - 0.15, 8.0));
   // The column, a little out from the wall.
   float half_ = 3.14159 / SIDES;
   vec2 c = vec2(at.x, r * cos(asin(clamp(at.x / max(r, 0.01), -1.0, 1.0))) - (WALL - 2.0));
   float round_ = length(c), shaft = round_ - 0.72 + 0.03 * cos(atan(c.x, c.y) * 14.0) + 0.012 * p.y;
   shaft = min(shaft, max(round_ - 1.12, p.y - 0.42));
-  shaft = min(shaft, max(round_ - 0.60 - 0.55 * smoothstep(8.0, 9.2, p.y), 8.0 - p.y));
+  shaft = min(shaft, max(round_ - 0.60 - 0.50 * smoothstep(8.0, 8.9, p.y), 8.0 - p.y));
+  // Its capital ends in a slab right under what the columns carry.
+  shaft = min(max(shaft, p.y - 8.85), max(round_ - 1.22, abs(p.y - 8.97) - 0.13));
   d = nearer(d, vec2(shaft, 1.0));
   float trim = min(length(vec2(round_ - 0.84, p.y - 0.56)), length(vec2(round_ - 0.74, p.y - 7.95))) - 0.15;
   trim = min(trim, length(vec2(round_ - 0.78, p.y - 1.9)) - 0.07);
   d = nearer(d, vec2(trim, 2.0));
+  // In front of each column an orange tree in its tub.
+  d = nearer(d, orangeTree(vec3(c.x, p.y, c.y + 2.1), floor(atan(q.x, q.z) / (2.0 * half_))));
   // What the columns carry, and the dome on it.
   float beam = max(WALL - 2.9 - r, abs(p.y - 9.95) - 0.75);
   d = nearer(d, vec2(beam, 1.0));
   d = nearer(d, vec2(min(length(vec2(r - WALL + 2.9, p.y - 9.25)), length(vec2(r - WALL + 2.9, p.y - 10.65))) - 0.17, 2.0));
+  // Over each column a gilt ball, where the dome's rib springs from the cornice.
+  d = nearer(d, vec2(length(vec3(at.x, p.y - 10.86, r - WALL + 2.95)) - 0.36, 2.0));
   vec3 up = q - vec3(0, 10.6, 0); float dome = (WALL - 2.4 - length(up * vec3(1.0, 1.35, 1.0))) / 1.35;
   if (p.y > 10.0) {
     d = nearer(d, vec2(dome, 4.0));
-    d = nearer(d, vec2(length(vec2(at.x, dome)) - 0.19, 2.0));
+    d = nearer(d, vec2(length(vec2(at.x, dome)) - 0.19, 8.0));
     float high = atan(up.y * 1.35, r);
-    for (int i = 0; i < 3; i++) d = nearer(d, vec2(length(vec2((high - 0.36 - 0.36 * float(i)) * 11.0, dome)) - 0.10, 2.0));
+    for (int i = 0; i < 3; i++) d = nearer(d, vec2(length(vec2((high - 0.36 - 0.36 * float(i)) * 11.0, dome)) - 0.10, 8.0));
   }
   return d;
 }
@@ -118,23 +154,8 @@ vec2 crystal(vec3 p, vec3 foot) {
   gold = min(gold, max(abs(cut) - 0.085, abs(at.z) - 0.13) * 0.9);
   return nearer(vec2(stone, 7.0), nearer(vec2(gold, 2.0), vec2(glass, 5.0)));
 }
-/** The velvet, caught back at the sides: 6; its fringe is gold. */
-float hem(float y) { return uCurtain + 1.0 * smoothstep(9.0, 2.9, y) - 0.85 * smoothstep(2.6, 0.2, y); }
-vec2 curtain(vec3 p) {
-  // Drawn as if by the stage, then brought toward the eye to hang clear of it.
-  const float NEARER = 1.62;
-  p = uEye + (p - uEye) * NEARER;
-  float in_ = abs(p.x) - hem(p.y), deep = p.z + 3.2;
-  if (abs(deep) > 1.6) return vec2((abs(deep) - 0.9) / NEARER, 6.0);
-  float tied = 0.45 + 0.55 * smoothstep(0.1, 2.4, abs(p.y - 2.75));
-  deep -= (sin((in_ / tied) * 4.6 + 0.5 * sin(p.y * 0.55)) * 0.24 + sin((in_ / tied) * 10.3 + 1.0) * 0.07) * tied;
-  float cloth = max(abs(deep) - 0.10, -in_) * 0.42;
-  float fringe = (length(vec2(in_, deep)) - 0.13 - 0.03 * sin(p.y * 24.0)) * 0.6;
-  float band = max(max(abs(deep) - 0.19, -in_ - 0.12), abs(p.y - 2.75 - 0.22 * in_) - 0.17) * 0.42;
-  return nearer(vec2(cloth / NEARER, 6.0), vec2(min(fringe, band) / NEARER, 2.0));
-}
-vec2 near_(vec3 p) {
-  vec2 d = nearer(hall(p), nearer(stage(p), curtain(p)));
+${DOORS}vec2 near_(vec3 p) {
+  vec2 d = nearer(hall(p), nearer(stage(p), doors(p)));
   for (int i = 0; i < ${MIRRORS}; i++) d = nearer(d, crystal(p, uMirrors[i]));
   return d;
 }
@@ -144,42 +165,67 @@ vec3 nearFacing(vec3 p, float e_) {
 }
 `;
 const PAINT = /* glsl */ `
-/** Beams on their way to the ball, in front of what the ray hits. */
+/** The light shafts in front of what the ray hits. */
 vec3 beams(vec3 from, vec3 way, float far) {
   vec3 c = vec3(0.0);
   for (int i = 0; i < ${BEAMS}; i++) {
-    vec3 a = uBeams[i].xyz, to = uBall.xyz - a; float long_ = length(to);
-    vec3 b = uBall.xyz - to / long_ * uBall.w * 0.9;
-    vec3 u = b - a, w = from - a;
+    vec3 a = uBeams[i].xyz, u = uEnds[i].xyz - a, w = from - a;
     float uu = dot(u, u), uv_ = dot(u, way), uw = dot(u, w), vw = dot(way, w), under = uu - uv_ * uv_;
     float k = clamp((uw - uv_ * vw) / max(under, 1e-4), 0.0, 1.0), t = max(0.0, k * uv_ - vw);
     if (t > far) continue;
-    float wide = mix(uBeams[i].w, uBall.w * 0.72, k), d = length(from + way * t - (a + u * k));
-    float is = smoothstep(wide, wide * 0.80, d) * 0.55 + smoothstep(wide * 0.62, 0.0, d) * 0.45;
+    float wide = mix(uBeams[i].w, uEnds[i].w, k), d = length(from + way * t - (a + u * k));
+    float is = smoothstep(wide, wide * 0.86, d) * 0.72 + smoothstep(wide * 0.62, 0.0, d) * 0.28;
     // Dust turns over slowly in it.
     float dust = 0.72 + 0.56 * fbm3((from + way * t) * vec3(0.7, 0.35, 0.7) + float(i) * 9.0);
-    c += uTints[i] * is * dust * mix(0.95, 0.55, k);
+    c += uTints[i] * is * dust * mix(1.05, 0.70, k);
+  }
+  return c;
+}
+/** Where a shaft lands on the floor: its pool of light. */
+vec3 pools(vec3 p) {
+  vec3 c = vec3(0.0);
+  for (int i = 0; i < ${BEAMS}; i++) {
+    vec3 a = uBeams[i].xyz, u = uEnds[i].xyz - a;
+    float k = dot(p - a, u) / dot(u, u);
+    if (k < 0.9) continue;
+    float wide = uEnds[i].w, d = length(p - a - u * k);
+    c += uTints[i] * smoothstep(wide * 1.05, wide * 0.80, d);
   }
   return c;
 }
 /** All the light on something at p facing n, but the ball's spots. */
 vec3 fall(vec3 p, vec3 n) {
   vec3 to = uBall.xyz - p; float far = length(to);
-  // The ball's own glow, the dome's night from above, the warm floor from below.
-  vec3 c = vec3(1.0, 0.70, 0.92) * stepped(clamp(dot(n, to / far) * 0.7 + 0.3, 0.0, 1.0) * 60.0 / (52.0 + far * far), 5.0) * 1.25;
-  c += vec3(0.36, 0.25, 0.72) * stepped(n.y * 0.5 + 0.5, 4.0) * 0.8 + vec3(0.62, 0.16, 0.40) * clamp(-n.y, 0.0, 1.0) * 0.5;
-  // Each side of the hall takes its own beam's color.
-  c += uTints[0] * clamp(-n.x, 0.0, 1.0) * 0.16 + uTints[1] * clamp(n.x, 0.0, 1.0) * 0.22;
+  // The sun down through the dome, the sky all round, the warm floor from below, and the ball's own glow.
+  vec3 c = vec3(0.72, 0.64, 0.60) * (0.74 + 0.28 * stepped(n.y * 0.5 + 0.5, 4.0));
+  c += vec3(0.70, 0.56, 0.34) * stepped(dot(n, SUN), 5.0);
+  c += vec3(0.20, 0.13, 0.07) * clamp(-n.y, 0.0, 1.0);
+  c += vec3(1.0, 0.86, 0.62) * stepped(clamp(dot(n, to / far) * 0.7 + 0.3, 0.0, 1.0) * 46.0 / (52.0 + far * far), 5.0) * 0.55;
   return c;
 }
-vec3 nightGlass(vec3 p, vec3 q, vec2 at, out float lead) {
-  // Panes in diamonds, a few lit by a moon outside.
-  vec2 d = vec2(at.x + at.y, at.x - at.y) * 0.86, cell = floor(d), in_ = abs(fract(d) - 0.5);
-  lead = smoothstep(0.455, 0.48, max(in_.x, in_.y));
-  float n = hash2(cell + floor(atan(q.x, q.z) * 2.2));
-  vec3 c = mix(NIGHT, DUSK, 0.25 + 0.6 * n);
-  c = mix(c, vec3(0.62, 0.30, 0.86), step(0.86, n) * 0.6);
-  return c + vec3(0.20, 0.10, 0.26) * smoothstep(1.0, 8.0, at.y);
+/** The morning sky at a height of 0 to 1, a soft cloud or two in it. */
+vec3 morning(vec2 at, float high) {
+  float cloud = smoothstep(0.50, 0.74, fbm2(at * vec2(1.0, 2.2) + 4.0) * 0.72 + fbm2(at * vec2(3.1, 5.0) + 11.0) * 0.28);
+  return mix(mix(SKY_LOW, SKY_HIGH, high), vec3(1.0, 0.985, 0.95), cloud * 0.72);
+}
+/** The garden outside, out of focus: trees along the foot, sky over them. */
+vec3 outside(float a, float y) {
+  float tops = 3.4 + 1.5 * fbm2(vec2(a * 7.0, 3.0)) + 0.5 * fbm2(vec2(a * 30.0, 8.0));
+  vec3 green = mix(TREES * 0.72, TREES * 1.25, fbm2(vec2(a * 26.0, y * 1.7)));
+  return mix(green, morning(vec2(a * 4.0, y * 0.3), smoothstep(3.0, 11.0, y)), smoothstep(-0.45, 0.45, y - tops));
+}
+/** A window's panes and its bars: clear glass, colored in its round head. */
+vec3 windowGlass(vec3 q, vec2 at, float y, out float bar) {
+  vec2 up = at - vec2(0.0, 6.3); float r = length(up);
+  vec3 c = outside(atan(q.x, q.z), y);
+  if (up.y > 0.0) {
+    float part = 3.14159 / 5.0, a = atan(up.y, up.x), in_ = mod(a, part);
+    bar = min(r * sin(min(in_, part - in_)), abs(r - 0.55));
+    c = mix(c, stained(floor(a / part) + (r < 0.55 ? 2.0 : 0.0)), 0.80) * 1.08;
+  } else bar = min(abs(abs(at.x) - 0.58), abs(mod(up.y, 1.15) - 0.575));
+  bar = smoothstep(0.09, 0.055, min(bar, abs(up.y)));
+  // A slanting gleam, still and faint.
+  return screened(c, vec3(0.20, 0.19, 0.15) * smoothstep(0.02, 0.0, abs(fract((at.x + at.y) * 0.19) - 0.5) - 0.07));
 }
 vec3 nearColor(vec3 p, vec3 n, vec3 way, float thing, out float glow) {
   glow = 0.0;
@@ -190,37 +236,38 @@ vec3 nearColor(vec3 p, vec3 n, vec3 way, float thing, out float glow) {
     vec3 foot = p.x < uBall.x ? uMirrors[0] : uMirrors[1], at = (p - crystalAt(foot)) * crystalWays(foot);
     float a = floor((atan(at.y, at.x) + 0.4) * 1.2732), in_ = step(length(at.xy), 0.42), tone = hash2(vec2(a, in_ + 2.0));
     glow = 0.35 + 0.4 * in_;
-    return mix(mix(vec3(0.56, 0.44, 0.92), vec3(1.0, 0.82, 0.62), tone), vec3(1.0, 0.98, 0.90), 0.35 + 0.5 * in_) * (0.80 + 0.3 * tone);
+    return mix(mix(vec3(0.50, 0.78, 0.84), vec3(1.0, 0.82, 0.62), tone), vec3(1.0, 0.98, 0.90), 0.35 + 0.5 * in_) * (0.80 + 0.3 * tone);
   }
   if (thing > 2.5 && thing < 4.5) {
-    float lead; vec3 at = bay(q), c;
-    if (thing < 3.5) c = nightGlass(p, q, vec2(at.y, p.y), lead);
+    float bar; vec3 at = bay(q), c;
+    if (thing < 3.5) c = windowGlass(q, vec2(at.y, p.y), p.y, bar);
     else {
       float high = atan((p.y - 10.6) * 1.35, length(q.xz)), a = atan(q.x, q.z);
-      vec2 cell = vec2(a * 14.0 / 6.28318 * 3.0, high * 8.4);
-      vec2 in_ = abs(fract(cell) - 0.5); lead = smoothstep(0.462, 0.485, max(in_.x, in_.y));
-      c = mix(NIGHT * 0.85, DUSK, 0.55 * hash2(floor(cell)) + 0.25 * smoothstep(0.9, 0.0, high));
-      vec2 star = fract(cell * 5.0) - 0.5; float s = hash2(floor(cell * 5.0));
-      c += vec3(0.95, 0.88, 1.0) * smoothstep(0.10, 0.03, length(star)) * step(0.955, s);
+      vec2 cell = vec2(a * 14.0 / 6.28318 * 3.0, high * 8.4), in_ = abs(fract(cell) - 0.5);
+      bar = smoothstep(0.458, 0.482, max(in_.x, in_.y));
+      c = morning(vec2(a * 3.0, high * 2.4), smoothstep(-0.1, 0.6, high)) * (0.96 + 0.07 * hash2(floor(cell)));
+      // Brightest where the sun stands behind it.
+      c += vec3(0.42, 0.30, 0.10) * smoothstep(0.5, 1.0, dot(normalize(vec3(q.x, (p.y - 6.0), q.z)), normalize(vec3(-0.55, 0.62, 0.56))));
     }
-    c = mix(c, vec3(0.30, 0.13, 0.20), lead * 0.85);
-    return c + thrown * 0.66;
+    c = mix(c, IRON * 0.72, bar * 0.9);
+    return c + thrown * 0.18;
   }
-  if (thing > 5.5 && thing < 6.5) {
-    // Velvet: dark where it faces us, bright at the turn of each fold.
-    vec3 c = VELVET * (0.16 + 0.55 * light) + vec3(1.0, 0.22, 0.46) * pow(1.0 - abs(n.z), 1.6) * 0.42;
-    return c * mix(0.50, 1.0, smoothstep(-1.0, 7.0, p.y)) + thrown * 0.25;
+  if (thing > 7.5) {
+    // Iron, clay, leaves and oranges: their own color in the hall's light.
+    vec3 own = thing < 8.5 ? IRON : thing < 9.5 ? CLAY * (0.9 + 0.2 * fbm3(p * 3.0)) : thing < 11.5 ? LEAF * (0.70 + 0.75 * noise3(p * 9.0)) : ORANGE;
+    vec3 c = own * light * 1.28 + vec3(0.95, 0.90, 0.66) * edge * (thing < 8.5 ? 0.16 : 0.05);
+    return c + thrown * own * 0.6;
   }
   if (thing > 1.5 && thing < 2.5) {
     vec3 back = reflect(way, n);
     float shine = stepped(0.5 + 0.5 * back.y, 4.0), hot = pow(clamp(dot(back, normalize(uBall.xyz - p)), 0.0, 1.0), 8.0);
-    vec3 c = mix(vec3(0.34, 0.12, 0.16), GOLD, shine) * (0.40 + 0.62 * light) + vec3(1.0, 0.86, 0.62) * smoothstep(0.3, 0.7, hot) * 0.55;
+    vec3 c = mix(vec3(0.42, 0.25, 0.10), GOLD, shine) * (0.40 + 0.62 * light) + vec3(1.0, 0.86, 0.62) * smoothstep(0.3, 0.7, hot) * 0.55;
     return c + thrown * 0.45;
   }
   // Marble, veined.
   float vein = abs(fbm3(p * vec3(0.55, 0.35, 0.55) + 3.0 * fbm3(p * 0.4)) - 0.48);
-  vec3 own = MARBLE * (0.86 + 0.22 * fbm3(p * 1.1)) * mix(0.74, 1.0, smoothstep(0.0, 0.055, vein));
-  vec3 c = own * light * 0.92 + vec3(1.0, 0.55, 0.85) * edge * 0.10;
+  vec3 own = MARBLE * (0.86 + 0.22 * fbm3(p * 1.1)) * mix(0.85, 1.0, smoothstep(0.0, 0.055, vein));
+  vec3 c = own * light * 0.92 + vec3(1.0, 0.92, 0.70) * edge * 0.10;
   return c + thrown * (0.45 + own) * 0.92;
 }
 Seen world(vec3 from, vec3 way, float start) {
@@ -236,19 +283,28 @@ Seen world(vec3 from, vec3 way, float start) {
     t += d.x * 0.86;
     if (t > 60.0) break;
   }
-  s.color = screened(s.color, beams(from, way, s.far));
+  s.color = screened(throughDoors(from, way, s.far, s.color), beams(from, way, s.far));
   return s;
 }
-/** Polished marble laid in rings, plum and rose by turns, gold between: how it looks from above. */
+/** Polished marble laid in rings, two near tones by turns, honey between: how it looks from above. */
 vec3 laid(vec2 at, float px, out float line) {
   float r = length(at), a = atan(at.x, at.y), row = floor(r / 2.2), many = 14.0;
   float across = abs(fract(a / 6.28318 * many + row * 0.5) - 0.5), along = abs(fract(r / 2.2) - 0.5) * 2.2;
   float gap = min((0.5 - across) / many * 6.28318 * r, 1.1 - along);
   line = smoothstep(0.05 + px, 0.02, gap) * min(1.0, 0.05 / px);
   float odd = mod(floor(a / 6.28318 * many + row * 0.5) + row, 2.0);
-  return mix(vec3(0.25, 0.11, 0.30), vec3(0.50, 0.27, 0.45), odd);
+  return mix(vec3(0.72, 0.63, 0.50), vec3(0.88, 0.81, 0.68), odd);
 }
-Seen scene(vec3 from, vec3 way) {
+/** The stage's border, as the floor of its raid has: small stones of honey, ivory, sage and teal in a zigzag. */
+vec3 mosaic(vec2 at, vec3 marble) {
+  float r = length(at), a = atan(at.x, at.y) * 48.0 / 6.28318;
+  if (r < 3.62 || r > 4.22) return marble;
+  vec2 cell = vec2(a * 4.0, (r - 3.62) / 0.1), stone = floor(cell), in_ = abs(fract(cell) - 0.5);
+  float zig = abs(mod(stone.x, 8.0) - 3.5), n = mod(floor(stone.y + zig), 4.0);
+  vec3 c = stone.y < 1.0 || stone.y > 4.5 ? vec3(0.49, 0.42, 0.30) : n < 0.5 ? vec3(0.78, 0.60, 0.31) : n < 1.5 ? vec3(0.86, 0.81, 0.70) : n < 2.5 ? vec3(0.56, 0.62, 0.45) : vec3(0.40, 0.58, 0.57);
+  return c * (0.90 + 0.2 * hash2(stone)) * mix(1.0, 0.78, smoothstep(0.36, 0.46, max(in_.x, in_.y)));
+}
+Seen atrium(vec3 from, vec3 way) {
   Seen s = world(from, way, 1.0);
   float far = way.y < 0.0 ? -from.y / way.y : 1e4;
   bool onStage = false;
@@ -260,7 +316,7 @@ Seen scene(vec3 from, vec3 way) {
   vec3 p = from + way * far;
   float line, px = far * 0.0006 / max(-way.y, 0.03);
   vec3 own = laid(p.xz - (onStage ? mid : MIDDLE.xz), px, line);
-  if (onStage) own = mix(own, vec3(0.74, 0.56, 0.74), 0.62);
+  if (onStage) own = mosaic(p.xz - mid, mix(own, vec3(0.86, 0.79, 0.67), 0.62));
   vec2 wave = vec2(noise2(p.xz * vec2(1.2, 0.5)) - 0.5, noise2(p.xz * vec2(1.0, 0.6) + 9.0) - 0.5) * 0.022;
   vec3 up = normalize(vec3(wave.x, 1.0, wave.y)), back = reflect(way, up); back.y = abs(back.y);
   Seen m = world(p + vec3(0.0, 0.03, 0.0), back, 0.05);
@@ -269,6 +325,7 @@ Seen scene(vec3 from, vec3 way) {
   vec3 c = own * fall(p, vec3(0.0, 1.0, 0.0)) * 1.05;
   c = mix(c, GOLD * 0.62, line * 0.8);
   c = mix(c, mirrored, mix(0.26, 0.62, pow(1.0 - clamp(-way.y, 0.0, 1.0), 4.0)));
+  c += pools(p) * own * 0.85;
   c += spots(p, vec3(0.0, 1.0, 0.0)) * (0.50 + own) * 1.0;
   // Prismell's foot shades what it lies on: soft and wide away from the beams, dark right at its hem.
   if (onStage) {
@@ -280,6 +337,13 @@ Seen scene(vec3 from, vec3 way) {
   c = mix(c, HAZE, 0.45 * smoothstep(15.0, 34.0, far));
   c = screened(c, beams(from, way, far));
   return Seen(c, m.glow * 0.25, vec3(0.0, 1.0, 0.0), far, onStage ? 21.0 : 20.0);
+}
+/** Deeper toward the picture's upper corners, so the light stays on its star. */
+Seen scene(vec3 from, vec3 way) {
+  Seen s = atrium(from, way);
+  vec3 star = normalize(uBall.xyz + vec3(1.2, 0.0, 0.0) - from);
+  s.color *= mix(vec3(1.0), vec3(0.80, 0.80, 0.86), smoothstep(0.20, 0.62, length(way - star)));
+  return s;
 }
 `;
 export const SCENE = COLORS + SPOTS + HALL + PAINT;

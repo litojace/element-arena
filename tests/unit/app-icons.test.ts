@@ -54,11 +54,31 @@ function pngPixel(path: string, x: number, y: number) {
     above = line;
   }
 }
+/** The alternate icons' sources the generator lists, under scripts/. */
+const generatorSources = (generator: string) =>
+  [...generator.matchAll(/\["AppIcon-\w+", "([\w-]+\.svg)"\]/g)].map(
+    ([, file]) => `app-icons/${file}`,
+  );
 const RGB = 2;
 const GRAY_ALPHA = 4;
 const RGBA = 6;
 
 describe("alternate app icons", () => {
+  it("are made from the approved drawings, not from the game's portraits", () => {
+    const generator = readFileSync("scripts/generate-icons.mjs", "utf8");
+    expect(generator).not.toContain("assets/fighters/");
+    for (const file of ["app-icon.svg", ...generatorSources(generator)]) {
+      const icon = readFileSync(`scripts/${file}`, "utf8");
+      for (const [, name] of icon.matchAll(
+        /<svg data-fighter="(\w+)"[^>]*><\/svg>/g,
+      ))
+        expect(
+          existsSync(`scripts/app-icons/fighters/${name}.svg`),
+          `${file} shows ${name}`,
+        ).toBe(true);
+    }
+  });
+
   it("the picker, the generator and the Xcode build setting list the same icons", () => {
     expect(APP_ICONS[0].set).toBeNull();
     expect(alternates.length).toBeGreaterThan(0);
