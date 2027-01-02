@@ -60,9 +60,7 @@ test("sound and picture have the same lengths", () => {
 test("every line is over before its shot is, and none talks over another", () => {
   const seconds = new Map(
     timedShots().flatMap(({ says }) =>
-      says.map(
-        (it) => [it.file.replace(/^.*\/|\.mp3$/g, ""), it.seconds] as const,
-      ),
+      says.map((it) => [it.id, it.seconds] as const),
     ),
   );
   for (const { name, lasts, lines } of CUT_SHOTS) {

@@ -8,24 +8,27 @@ export const STUCK = { thunk: 0.45, clicks: 0.74, back: 2.5 } as const;
 /** Shot 3: the door bangs open, it leaps, and comes down. */
 export const ARRIVES = { bangs: 0.06, leaps: 0.15, lands: 0.45 } as const;
 /** Shot 3b: Voltkit blinks at the empty doorway, leans in, and sees somebody;
- *  who comes up step by step, puts one mitt on the sill, then the other, and
- *  falls out over it. */
+ *  who comes up step by step, hangs on the sill by its mitts, slides off, is
+ *  gone, and comes back in one heave. */
 export const COMES_UP = {
   blinks: [0.45, 1.1],
-  ...{ leans: 0.7, sees: 2.2 },
-  steps: [1.7, 2.35, 3.05, 3.8],
-  paws: [2.77, 3.5],
-  ...{ falls: 4.67, seconds: 4.95 },
+  ...{ leans: 0.7, sees: 2.12 },
+  steps: [1.67, 2.02, 2.47, 2.97],
+  // Both mitts over the sill; they slide off it again; nobody there.
+  ...{ paws: [3.11, 3.23], slips: 4.12, gone: 4.92 },
+  // Head and paw in one heave; the paw slaps first.
+  ...{ heaves: 5.22, slaps: 5.39, seconds: 5.72 },
 } as const;
 /** Shot 4: each pull brings Pyranda so much further, in heights; the last mitt
- *  slips. The bag comes after it by so many seconds. */
+ *  slips. */
 export const PULLS = [
-  { at: 0.8, long: 0.6, brings: 0.085 },
-  { at: 1.75, long: 0.6, brings: 0.085 },
-  { at: 2.7, long: 0.5, brings: 0.07 },
-  { at: 3.5, long: 0.25, brings: 0.015 },
+  { at: 0.12, long: 0.55, brings: 0.12 },
+  { at: 0.98, long: 0.5, brings: 0.14 },
+  { at: 1.62, long: 0.22, brings: 0.015 },
 ] as const;
-export const BAG_LATE = 0.14;
+/** Its arms give way; and last of all the bag comes over the sill, and lies. */
+export const GIVES_WAY = [1.84, 2.2] as const,
+  BAG_COMES = { tips: 2.05, plops: 2.38 } as const;
 /** Shot 6: with each "forty floors" it rocks back on its heels, and comes down
  *  on its whole feet. */
 export const ROCKS = [

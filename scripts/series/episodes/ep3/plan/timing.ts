@@ -1,23 +1,14 @@
 /** The recorded lines and where each shot falls, for the plan's scripts. */
-import { readFileSync } from "node:fs";
-import { basename } from "node:path";
 import { LINES_LEFT_OUT } from "./left-out";
+import { RECORDED, type Recorded } from "./recorded";
 import { SHOTS, type Shot } from "./shots";
 
-const ORDER =
-  "../../../../../docs/art/story-voices/film-elevenlabs/episode-3/order-final.json";
-export interface Line {
-  file: string;
-  who: string;
-  text: string;
-  seconds: number;
-}
 export interface TimedShot extends Shot {
   /** 1, 2, 2b, 3: scenery goes by the shot before it. */
   number: string;
   starts: number;
   ends: number;
-  says: readonly Line[];
+  says: readonly Recorded[];
 }
 
 /** Every recorded line that is in the film is said once, in the script's order. */
@@ -31,10 +22,7 @@ function checkOrder(recorded: readonly string[]) {
 }
 
 export function timedShots(): TimedShot[] {
-  const order = JSON.parse(
-    readFileSync(new URL(ORDER, import.meta.url), "utf8"),
-  ) as Line[];
-  const lines = new Map(order.map((it) => [basename(it.file, ".mp3"), it]));
+  const lines = new Map(RECORDED.map((it) => [it.id, it]));
   checkOrder([...lines.keys()].filter((id) => !LINES_LEFT_OUT.includes(id)));
   let at = 0,
     count = 0;

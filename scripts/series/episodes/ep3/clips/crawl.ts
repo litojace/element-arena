@@ -148,11 +148,12 @@ function footAt(
   leg: "legL" | "legR",
   body: Carried,
   { ahead, lifted }: Limbs,
+  lower: number,
 ): LegPose {
   const turn = mix(SOLE.down, SOLE.up, lifted) * RADIANS,
     under = footUnder(turn),
     foot = moved(FOOT_AT[leg], {
-      ...{ ahead: ahead * RIG_TALL, over: under + LIFTS.foot * lifted },
+      ...{ ahead: ahead * RIG_TALL, over: under + LIFTS.foot * lifted - lower },
     });
   return {
     ...{ leg, knee: -1, near: leg === "legR", toes: 1 },
@@ -186,20 +187,32 @@ const WEIGHT_AT = -0.36;
 type Pairs = readonly [first: Limbs, second: Limbs];
 /** On its limbs with the body carried so. The mitt nearer to us goes with the
  *  far knee, and the other two together. */
-const carriedBy = (body: Carried, [first, second]: Pairs) => ({
+const carriedBy = (body: Carried, [first, second]: Pairs, lower = 0) => ({
   ...{ tilt: body.turn, lies: true },
   /** Its picture's foot, under the floor by so much, in heights. */
   up: (body.middle - FLOOR_UNDER) / RIG_TALL - FIGURE_MIDDLE,
   arms: [pawAt("armL", body, second), pawAt("armR", body, first)],
-  legs: [footAt("legL", body, first), footAt("legR", body, second)],
+  legs: [
+    footAt("legL", body, first, lower),
+    footAt("legR", body, second, lower),
+  ],
   // (Its tail lies over the far one, and what still showed of that were scraps:
   //  the owner, 30 Dec.)
   farLegHidden: true,
   without: HEAD_PARTS,
 });
 type OnFours = Partial<Actor> & { up: number; tilt: number };
-/** `lies`: how far its limbs have given way under it. */
-export function crawling(t: number, pulls: readonly Pull[], lies = 0): OnFours {
+/** Its hind half still lower, behind an edge its belly is across: turned so many
+ *  degrees less, its middle and its feet lower, in rig units. */
+const ACROSS = { turn: -15, middle: -3, feet: 15 } as const;
+/** `lies`: how far its limbs have given way under it; `across`: how far its hind
+ *  half still hangs over an edge; `reach`: how high its near mitt is up yet. */
+export function crawling(
+  t: number,
+  pulls: readonly Pull[],
+  lies = 0,
+  { across = 0, reach = 0 } = {},
+): OnFours {
   const pulling = pulls.reduce(
       (all, { at, long }) => all + bump(t, at, at + long),
       0,
@@ -210,11 +223,20 @@ export function crawling(t: number, pulls: readonly Pull[], lies = 0): OnFours {
       0,
     ),
     body = {
-      turn: mix(CARRIED.turn + WORKS.sways * swayed, FLAT.turn, lies),
-      middle: mix(CARRIED.middle + WORKS.rises * pulling, FLAT.middle, lies),
+      turn:
+        mix(CARRIED.turn + WORKS.sways * swayed, FLAT.turn, lies) +
+        ACROSS.turn * across,
+      middle:
+        mix(CARRIED.middle + WORKS.rises * pulling, FLAT.middle, lies) +
+        ACROSS.middle * across,
     };
+  const near = limbsAt(t, pulls, 0);
   return {
-    ...carriedBy(body, [limbsAt(t, pulls, 0), limbsAt(t, pulls, 1)]),
+    ...carriedBy(
+      body,
+      [{ ...near, lifted: near.lifted + reach }, limbsAt(t, pulls, 1)],
+      ACROSS.feet * across,
+    ),
     aside: WEIGHT_AT,
     before: [headAt(body, lies, pulling), nearArmOver],
   };

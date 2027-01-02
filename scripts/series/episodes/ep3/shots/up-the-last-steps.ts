@@ -8,10 +8,12 @@ import type { RoofShot } from "./shot";
 
 /** On the steps behind the sill: the middle of the doorway. */
 export const ON_THE_STEPS = { x: -5, y: -2.62 } as const;
+/** The door's line, where its sill begins. */
+export const THE_DOOR = -2.3;
 /** Where shot 3 left it. */
 const LOOKS_IN = { x: -4.12, y: -1.5, up: 0 } as const;
 
-const THE_DOORWAY = { at: -4.72, wide: 1.95, y: -2.3, horizon: 620 };
+const THE_DOORWAY = { at: -4.72, wide: 1.95, y: THE_DOOR, horizon: 620 };
 /** From where shot 3 stands to the doorway, `k` of the way. */
 export const overToTheStairs = (k: number) => goesOver(WITH_IT, THE_DOORWAY, k);
 

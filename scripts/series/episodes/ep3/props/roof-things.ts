@@ -8,6 +8,7 @@ import { paintHat } from "./hat-on";
 import { inCm, paintMetalThings } from "./metal-things";
 import { paintStaffThings } from "./staff-things";
 import { paintThickDrop } from "./thick-drop";
+import { topOf } from "./top-of";
 
 /** Under the bag, in cm. */
 const BAG_SHADOW = [44, 24] as const;
@@ -25,10 +26,11 @@ export async function createRoofThings() {
     ...{ staff, metal, drop, hat, bag },
     /** The bag of chestnuts, on the floor or dragged over it. */
     bagOnFloor:
-      (at: Place, turn = 0): Thing =>
+      (at: Place, turn = 0, { lifted = 0, shows = 1 } = {}): Thing =>
       (lens) =>
-        resting(lens, bagArt, {
-          ...{ who: "bag", spot: at, turn, shadow: BAG_SHADOW },
+        // (Less than all of it `shows`: the rest is behind a sill yet.)
+        resting(lens, shows < 1 ? topOf(bagArt, shows) : bagArt, {
+          ...{ who: "bag", spot: at, turn, lifted, shadow: BAG_SHADOW },
         }),
     /** By the iron door, before the magnet has it. */
     bellOnWall: (): Thing => (lens) => [

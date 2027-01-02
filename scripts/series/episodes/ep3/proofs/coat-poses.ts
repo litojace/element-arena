@@ -15,7 +15,7 @@ import { bows } from "../../ep2/cast/leaning";
 import { stridesClear } from "../cast/clawed";
 import type { Actor } from "../cast/roof-actors";
 import { comeBy, crawling, type Pull } from "../clips/crawl";
-import { DRAGS } from "../clips/crawls-out";
+import { DRAGS } from "../clips/over-the-sill";
 import { NUT_HELD_OUT } from "../shots/it-said-hi";
 import type { Move, Wearer } from "./coat-wearers";
 

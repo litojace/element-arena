@@ -76,6 +76,8 @@ const RUN_UP = 45,
   FPS = 30;
 /** Under its feet, in cm. */
 const SHADOW = [82, 40] as const;
+const shadowOf = ({ shades = 1 }: Actor) =>
+  [SHADOW[0] * shades, SHADOW[1] * shades] as const;
 /** The number in chalk all through this episode, until the morning. */
 export const NUMBER = 8;
 /** How much of the night is kept off a figure: faces stay readable. */
@@ -122,6 +124,9 @@ export interface Actor
   /** Laid over on the floor itself, not falling or hung: its tail lies there
    *  too. */
   lies?: boolean;
+  /** Of one who lies: its tail hangs over an edge, so many rig units further
+   *  down than that floor. */
+  tailHangs?: number;
   /** Before other things too, up to `layer`: a tail round the box; or all of it
    *  but its tail, which goes round behind them. */
   nearer?: { layer: number; draws?: readonly DrawsOn[]; itself?: boolean };
@@ -131,6 +136,9 @@ export interface Actor
   /** Where its weight is on the floor, in heights to the right of its middle:
    *  of one who lies. */
   aside?: number;
+  /** How much of it lies on the floor and shades it, 1 if not told: the rest is
+   *  behind a sill yet. */
+  shades?: number;
   /** In the elevator's cab, on its floor (`at.up`), not on the roof. */
   rides?: boolean;
   /** The height of what is under it, if that isn't the roof: a sill it steps
@@ -180,6 +188,7 @@ function tailOf({
   tilt = 0,
   at,
   lies,
+  tailHangs = 0,
 }: Actor): TailPose | undefined {
   const tail = held && { ...held, sheetTurns: tilt };
   if (!tail || !lies) return tail;
@@ -189,7 +198,7 @@ function tailOf({
     ...tail,
     laidOver: {
       turn: tilt,
-      under: at.up * RIG_TALL + middle - down + FLOOR_UNDER,
+      under: at.up * RIG_TALL + middle - down + FLOOR_UNDER + tailHangs,
     },
   };
 }
@@ -420,7 +429,7 @@ export async function createRoofActors(
         {
           ...{ ...placedAs, who: it.id, foot: it.foot, spared: SPARED },
           ...{ aside: it.aside },
-          ...{ floor, lifted, shadow: SHADOW },
+          ...{ floor, lifted, shadow: shadowOf(it) },
         },
         contact,
       ),

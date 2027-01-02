@@ -13,10 +13,14 @@ const LOOKS_DOWN = { at: [-1.4, -1], by: 5 } as const;
 
 /** `t`: of shot 3b; before it, in shot 3, less than 0. */
 export function waitsAtTheDoor(voltkit: Actor, t: number): Actor {
-  const { leans, sees } = COMES_UP,
-    saw = t >= sees,
-    bends = ease(t, leans, leans + 0.4) * (1 - ease(t, sees, sees + 0.2)),
-    backs = bump(t, sees, sees + 0.5),
+  const { leans, sees, slips, slaps } = COMES_UP,
+    // Glad; then it is gone again, and Voltkit leans over to see where.
+    lost = t >= slips + 0.3 && t < slaps + 0.1,
+    saw = t >= sees && !lost,
+    bends =
+      ease(t, leans, leans + 0.4) * (1 - ease(t, sees, sees + 0.2)) +
+      ease(t, slips + 0.3, slips + 0.7) * (1 - ease(t, slaps, slaps + 0.16)),
+    backs = bump(t, sees, sees + 0.5) + bump(t, slaps, slaps + 0.4),
     down = ease(t, ...LOOKS_DOWN.at);
   return {
     ...voltkit,

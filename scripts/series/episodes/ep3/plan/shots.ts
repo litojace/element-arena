@@ -100,23 +100,25 @@ export const SHOTS: readonly Shot[] = [
       ...{ key: "last-steps", from: "close", at: -4.72, wide: 1.95 },
       after: true,
       shows:
-        "The open doorway is black and empty. Voltkit blinks, leans in. Then a hat's beak and two ears rise over the sill, sink, rise higher; one mitt slaps onto the sill, then the other; Pyranda's face comes up into the lamp's light, hangs there, and falls out over it",
+        "The open doorway is black and empty. Voltkit blinks, leans in. Then two ear tips rise over the sill, a hat's beak, two eyes; both mitts on the sill, the chin on them: Forty... The mitts slide off, it goes down to the ear tips, and they go too. Nothing. Then head and paw in one heave",
       frame: "The doorway left and in the middle, Voltkit right, looking in",
       subject: "The black over the sill, then what rises there",
       sound:
         "The tune runs down over the empty doorway; steps and a wheeze from below, nearer",
-      quiet: 4.97,
+      lines: ["ep3-02-pyranda-forty"],
+      quiet: 3.1,
     },
     {
       ...{ from: "close", at: -4.42, wide: 2.8 },
-      shows: "Pyranda crawls out flat on its belly, dragging the bag",
+      shows:
+        "Pyranda lies across the sill, and crawls out toward us flat on its belly; its chin goes down; last of all the bag comes over the sill, and plops",
       frame:
         "Pyranda along the foot of the picture, whole; Voltkit's legs stay out: it bounces beside it, whole",
       subject: "Pyranda's face, tongue out",
-      sound: "The bag drags, four pulls",
+      sound: "Cloth over a sill, two pulls and one that slips; the bag",
       pose: "crawls",
-      lines: ["ep3-02-pyranda"],
-      quiet: 0.32,
+      lines: ["ep3-02-pyranda-floors"],
+      quiet: 1.05,
     },
     {
       ...{ key: "dark-stairs", from: "close", at: -5, wide: 2 },

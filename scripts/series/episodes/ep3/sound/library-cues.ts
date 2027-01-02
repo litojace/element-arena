@@ -58,8 +58,8 @@ export const ARRIVING: readonly ShotCue[] = [
     swells: [
       [0, 1],
       [3.2, 1],
-      [4.7, 0.6],
-      [5.3, 0],
+      [4.5, 0.6],
+      [5.1, 0],
     ],
   },
   // On tiptoe from the click of the stairs' door, over to the other one: three

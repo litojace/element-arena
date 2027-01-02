@@ -7,7 +7,7 @@ import {
   BOLT_OFF,
   BOLT_UP,
   COMES_UP,
-  BAG_LATE,
+  BAG_COMES,
   PULLS,
   DRIPS_AT,
   STUCK,
@@ -104,11 +104,14 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "3b": [
     ...COMES_UP.steps.map((at, n) => one("slow-step", at + 0.1, -22 + 4 * n)),
     ...COMES_UP.paws.map((at) => one("pats", at, "beside")),
-    one("tired-breath", COMES_UP.steps[3] + 0.3, "beside", { for: 0.6 }),
+    one("cloth-drags", COMES_UP.slips, -14, { for: 0.3 }),
+    one("pats", COMES_UP.slaps, "front"),
   ],
-  "4": PULLS.map(({ at, long }) =>
-    one("cloth-drags", at + BAG_LATE, -14, { for: long }),
-  ),
+  "4": [
+    ...PULLS.map(({ at, long }) => one("cloth-drags", at, -14, { for: long })),
+    one("cloth-drags", BAG_COMES.tips - 0.1, -14, { for: 0.25 }),
+    one("soft-thud", BAG_COMES.plops, "beside"),
+  ],
   "5": [
     one("shaft-air", 0, "far", { for: 4.5 }),
     one("deep-drip", DRIPS_AT, "beside"),
