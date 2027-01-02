@@ -33,15 +33,34 @@ describe("the bosses' turned faces", () => {
         near.at.x + near.w,
       );
       for (const eye of eyes) expect(eye.w).toBeLessThan(front[0].w);
-      // His body curves away from us (the owner, 2 Jan): the far eye and brow
-      // lie a little higher, by less than half an eye.
-      const brows = ([-1, 1] as const).map(
-        (side) => browLine(view, side, { down: 0, up: 0 })[1].y,
-      );
-      for (const higher of [near.at.y - far.at.y, brows[0] - brows[1]]) {
-        expect(higher, `view ${view}`).toBeGreaterThan(4);
-        expect(higher, `view ${view}`).toBeLessThan(near.h / 2);
+    }
+  });
+
+  // The owner, 2 Jan 2027: the far eye belongs higher, on the line that runs
+  // round his curved body. The irises' middles in the Blender render
+  // (face-blender, the game's own camera); in front an iris lies 3.3 lower
+  // than its eye's own middle.
+  it("sets Snoozaku's eyes and brows on the line round his body", () => {
+    const IRIS = 3.3,
+      MODEL = {
+        [HALF]: { near: [-8, -78.5], far: [59.5, -91] },
+        [SIDE]: { near: [22.5, -79], far: [56.5, -98.2] },
+      };
+    for (const view of [HALF, SIDE] as const) {
+      const [far, near] = moonEyes(view);
+      for (const [eye, [x, y]] of [
+        [near, MODEL[view].near],
+        [far, MODEL[view].far],
+      ] as const) {
+        expect(Math.abs(eye.at.x - x), `view ${view}, x`).toBeLessThan(1.5);
+        expect(Math.abs(eye.at.y + IRIS - y), `view ${view}, y`).toBeLessThan(
+          1,
+        );
       }
+      const [nearBrow, farBrow] = ([-1, 1] as const).map(
+        (side) => browLine(view, side, { down: 13, up: 0 })[1].y,
+      );
+      expect(nearBrow - farBrow, `view ${view}, brows`).toBeGreaterThan(8);
     }
   });
 

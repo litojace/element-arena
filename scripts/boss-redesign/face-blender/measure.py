@@ -239,10 +239,8 @@ if head.get("ahead"):
     shown.data.foreach_set("value", [1.0] * 4)
 
 
-def put(thing, points, view, held=False):
+def put(thing, points, view):
     at = points @ turn(view).T
-    if held:
-        at[:, 1] = (points @ AHEAD.T)[:, 1]
     thing.data.vertices.foreach_set(
         "co", np.stack([at[:, 0], -at[:, 2], at[:, 1]], axis=1).astype(np.float32).ravel()
     )
@@ -281,8 +279,7 @@ for v, view in enumerate(head["views"]):
         put(glasses, plate, view)
     for what in ("form", "model", "marks"):
         solid.data.materials[0] = SKINS[what]
-        # The bare head is the body as the game paints it.
-        put(solid, body, view, view.get("held") and what != "form")
+        put(solid, body, view)
         if glasses:
             glasses.hide_render = what != "model"
         flat = what == "marks"

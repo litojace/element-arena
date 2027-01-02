@@ -51,8 +51,6 @@ export interface Turned {
   bow: number;
   yaw: number;
   tilt: number;
-  /** Its features keep the height they have from the front (faceViewAt). */
-  held?: boolean;
   /** How far the face slides round its body, back toward us. */
   slid?: number;
 }
@@ -80,13 +78,12 @@ const level = (yaws: number[]): Turned[] =>
   yaws.map((yaw) => ({ bow: 0, yaw, tilt: 0 }));
 const tilted = (yaws: number[]): Turned[] =>
   yaws.map((yaw) => ({ bow: 0, yaw, tilt: PITCH }));
-/** The body as the camera sees it, the face in its own line on it. */
-const heldFace = (turns: [yaw: number, slid?: number][]): Turned[] =>
+/** The body as the camera sees it, its face slid round it. */
+const slidRound = (turns: [yaw: number, slid?: number][]): Turned[] =>
   turns.map(([yaw, slid = 0]) => ({
     bow: 0,
     yaw,
     tilt: PITCH,
-    held: true,
     slid,
   }));
 /** Held up in profile, as `headViews(…, "up")` does. */
@@ -122,7 +119,7 @@ const umbrella = (pre: "fz" | "ck"): HeadForm => {
     field: clothField(CANOPIES[pre].own),
     from: { x: -96, y: 50, z: -96 },
     size: { x: 192, y: 172, z: 192 },
-    views: heldFace([[0], [31], [45]]),
+    views: tilted([0, 31, 45]),
     eyes: (ctx, v) =>
       on(ctx, v, "eyes", () => Twin.paintEyes(ctx, pre, v, "idle")),
     mouth: (ctx, v) =>
@@ -144,7 +141,7 @@ export const HEAD_FORMS: Record<string, HeadForm> = {
     field: crescent,
     from: { x: -124, y: 10, z: -66 },
     size: { x: 248, y: 236, z: 132 },
-    views: heldFace([[0], [36], [64]]),
+    views: tilted([0, 36, 64]),
     eyes: (ctx, v) => Moon.paintEyes(ctx, v, MoonMoods.EYES.awake, MOONSTUFF),
     mouth: (ctx, v) =>
       Moon.paintMouth(ctx, v, MoonMoods.MOUTHS.smile, MOONSTUFF),
@@ -167,7 +164,7 @@ export const HEAD_FORMS: Record<string, HeadForm> = {
     from: { x: -102, y: 92, z: -66 },
     size: { x: 204, y: 124, z: 146 },
     // Its body turns all the way, its face not quite.
-    views: heldFace([[0], [45, 14], [90, 30]]),
+    views: slidRound([[0], [45, 14], [90, 30]]),
     axis: 12,
     eyes: (ctx, v) => Ink.paintEyes(ctx, v, "idle"),
     mouth: (ctx, v) => paintMuzzle(ctx, v, "grin"),

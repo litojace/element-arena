@@ -13,13 +13,17 @@ import { vec, type Pt } from "../kit/view";
 import { blush, stroke } from "../sculpt/marks";
 import { onFace } from "../sculpt/on-face";
 import { crescent } from "./crescent";
-import { FACE_VIEWS, MOON_VIEWS, SPINE } from "./measures";
+import { MOON_VIEWS, SPINE } from "./measures";
 import type { EyeSet } from "./moods";
 import type { Stuff } from "./palette";
 
+/** A place on its face, where the camera sees it once the moon has turned: its
+ *  body curves away from us and we look down on it, so what is further round
+ *  lies higher. All of it is the model's (scripts/boss-redesign/face-blender):
+ *  nothing is moved by eye. */
 export const onMoon = onFace({
   skin: crescent,
-  views: FACE_VIEWS,
+  views: MOON_VIEWS,
   front: 90,
   edge: 4,
 });
@@ -30,61 +34,47 @@ const EYE = { x: 43, y: 100, w: 30, h: 27.5 },
   SEEN = 0.16;
 type Side = 1 | -1;
 
-/** Turned from us, its whole face keeps a little to the cheek we see. */
-const CHEEKWARD = [0, -3, -9];
-/** How much of an eye's front width a view shows, as measured in Blender
- *  (scripts/boss-redesign/face-blender), the far one a little less. */
-const SHOWS: Record<"near" | "far", number>[] = [
-  { near: 1, far: 1 },
-  { near: 0.84, far: 0.82 },
-  { near: 0.54, far: 0.45 },
-];
-/** The same skin as the camera sees it, from a little above. */
-const onTilted = onFace({
-  skin: crescent,
-  views: MOON_VIEWS,
-  front: 90,
-  edge: 4,
-});
-/** How far his features climb with the curve of his body as he turns: 0, as
- *  level as in front; 1, all the camera's tilt gives the far side. */
-const CLIMBS = 0.5;
-/** His body curves away from us, and we look down on it: what is further round
- *  it lies higher, his far eye and brow above the near ones. */
-function onCheek(view: number, x: number, y: number) {
-  const along = x + CHEEKWARD[view],
-    level = onMoon(view, along, y);
-  if (!view) return level;
-  const seen = onTilted(view, along, y);
-  return {
-    ...level,
-    y: level.y + (seen.y - level.y) * CLIMBS,
-    tilt: level.tilt + (seen.tilt - level.tilt) * CLIMBS,
-  };
+/** An eye leans with the line of his body by this much of what the model has:
+ *  all of it would squash its round into a slant. */
+const LEANS = 0.5;
+interface MoonEye extends Eye {
+  side: Side;
+  /** How much of its front width is left, and how it leans with the body. */
+  wide: number;
+  lean: number;
 }
 /** The eyes a view shows, the far one first: turned, the moon is so flat that
  *  both of them stay in sight (scripts/boss-redesign/face-blender). */
-export function eyesIn(view: number): (Eye & { side: Side; wide: number })[] {
+export function eyesIn(view: number): MoonEye[] {
   return ([1, -1] as const)
-    .map((side) => ({ side, on: onCheek(view, EYE.x * side, EYE.y) }))
+    .map((side) => ({ side, on: onMoon(view, EYE.x * side, EYE.y) }))
     .filter(({ on }) => on.facing > SEEN)
-    .map(({ side, on }) => ({
-      side,
-      wide: on.wide,
-      at: { x: on.x, y: on.y },
-      w: EYE.w * SHOWS[view][side === 1 ? "far" : "near"],
-      h: EYE.h,
-      out: side,
-      plump: true,
-      // From the side the far one's outer lashes are round the corner.
-      lashes:
-        view === 2 && side === 1
-          ? []
-          : [
-              [0, 0.3, 0.02, 2.4],
-              [2, 0.24, -0.16, 2],
-            ],
-    }));
+    .map(({ side, on }) => {
+      // The far one runs out over the curve: its two corners say how far.
+      const reach = EYE.w * (view ? on.wide : 1),
+        [left, right] =
+          view && side === 1
+            ? [-1, 1].map((end) => onMoon(view, EYE.x + EYE.w * end, EYE.y).x)
+            : [on.x - reach, on.x + reach];
+      return {
+        side,
+        wide: on.wide,
+        lean: view ? on.tilt * LEANS : 0,
+        at: { x: (left + right) / 2, y: on.y },
+        w: (right - left) / 2,
+        h: EYE.h,
+        out: side,
+        plump: true,
+        // From the side the far one's outer lashes are round the corner.
+        lashes:
+          view === 2 && side === 1
+            ? []
+            : [
+                [0, 0.3, 0.02, 2.4],
+                [2, 0.24, -0.16, 2],
+              ],
+      };
+    });
 }
 /** How a shut eye is sewn: how deep its arc hangs, its thread, its lashes. */
 interface Stitches {
@@ -114,6 +104,8 @@ const FACING_US: Stitches = {
       [8, 1.8, 7, 8.5],
     ],
   },
+  /** Its outer end on his outline: one lash, straight down, clear of it. */
+  ON_THE_EDGE: Stitches["lashes"] = [[1, 3.6, 1.5, 8.5]],
   NARROW = 0.7;
 /** A shut eye with its lashes, sewn in thread. */
 function sewnEye(ctx: Ctx, eye: Eye & { wide: number }, color: string) {
@@ -125,8 +117,8 @@ function sewnEye(ctx: Ctx, eye: Eye & { wide: number }, color: string) {
     }),
     sewn = eye.wide < NARROW ? TURNED_AWAY : FACING_US;
   stroke(ctx, [on(-17, -5), on(0, sewn.deep), on(18, -6)], sewn.thread, color);
-  // The first lash is the outermost: gone where the open eye has none there.
-  for (const [x, y, dx, dy] of sewn.lashes.slice(eye.lashes?.length ? 0 : 1))
+  const lashes = eye.lashes?.length ? sewn.lashes : ON_THE_EDGE;
+  for (const [x, y, dx, dy] of lashes)
     stroke(
       ctx,
       [on(x, y), on(x + dx * 0.55, y + dy * 0.5), on(x + dx, y + dy)],
@@ -157,37 +149,71 @@ export const isOnMoon = (view: number, at: Pt, wide = 0) =>
   roundsOf(view).some(
     ({ x, y, r }) => Math.hypot(at.x - x, at.y - y) + wide / 2 <= r,
   );
-/** Turned, its brows keep under the edge of the hollow. */
-const LOWER = [0, 5, 6];
 /** How thick a brow is: finer where the turn leaves it short. */
 export const BROW_WIDE = [7, 7, 4.8];
-/** Where a brow runs, from the nose out. */
+/** Where a brow runs, from the nose out. It sits over its eye as in front, and
+ *  turns and leans with it: the skin up there curls back into the hollow, and
+ *  would take the brow along. */
 export function browLine(
   view: number,
   side: Side,
   { down, up }: NonNullable<EyeSet["brow"]>,
 ): [Pt, Pt, Pt] {
-  const at = (out: number, over: number) => {
-    const p = onCheek(view, out * side, EYE.y + over - LOWER[view]);
-    return { x: p.x, y: p.y };
-  };
-  return [
-    at(view === 2 ? 22 : 18, 25 + up - down),
-    at(44, 31 + up - down * 0.3),
-    at(69, 24 + up + down * 0.4),
+  const eyeOf = (v: number) => eyesIn(v).find((eye) => eye.side === side)!,
+    ahead = eyeOf(0).at,
+    { at, w, lean } = eyeOf(view),
+    narrowed = w / EYE.w,
+    over = (out: number, high: number): Pt => {
+      const p = onMoon(0, out * side, EYE.y + high),
+        x = (p.x - ahead.x) * narrowed,
+        y = p.y - ahead.y;
+      return {
+        x: at.x + x * Math.cos(lean) - y * Math.sin(lean),
+        y: at.y + x * Math.sin(lean) + y * Math.cos(lean),
+      };
+    };
+  const runs: [Pt, Pt, Pt] = [
+    over(18, 25 + up - down),
+    over(44, 31 + up - down * 0.3),
+    over(69, 24 + up + down * 0.4),
   ];
+  return view ? keptOnMoon(view, runs) : runs;
+}
+/** A raised brow, lowered until the edge of the hollow cuts none of it. */
+function keptOnMoon(view: number, brow: [Pt, Pt, Pt]): [Pt, Pt, Pt] {
+  for (let drop = 0; drop < 12; drop += 0.5) {
+    const lower = brow.map(({ x, y }) => ({ x, y: y + drop })) as [Pt, Pt, Pt],
+      [from, over, to] = lower,
+      whole = Array.from({ length: 11 }, (_, i) => i / 10).every((u) => {
+        const along = (axis: "x" | "y") =>
+          (1 - u) ** 2 * from[axis] +
+          2 * u * (1 - u) * over[axis] +
+          u ** 2 * to[axis];
+        return isOnMoon(
+          view,
+          { x: along("x"), y: along("y") },
+          BROW_WIDE[view] * Math.min(1, u / 0.4, (1 - u) / 0.6),
+        );
+      });
+    if (whole) return lower;
+  }
+  return brow;
 }
 export function paintEyes(ctx: Ctx, view: number, set: EyeSet, m: Stuff) {
   const colors: EyeColors = set.blaze ? { ...m.eyes, iris: m.blaze } : m.eyes;
   ctx.save();
   ctx.clip(edgeOf(view));
   for (const side of [1, -1] as const) {
-    const cheek = onCheek(view, CHEEK.x * side, CHEEK.y);
+    const cheek = onMoon(view, CHEEK.x * side, CHEEK.y);
     if (cheek.facing > SEEN)
       blush(ctx, cheek, 15 * cheek.wide, 10, m.blush, 0.6);
   }
   for (const eye of eyesIn(view)) {
     const look = set.eyes[eye.side === 1 ? 1 : 0];
+    ctx.save();
+    ctx.translate(eye.at.x, eye.at.y);
+    ctx.rotate(eye.lean);
+    ctx.translate(-eye.at.x, -eye.at.y);
     if (look === "asleep") sewnEye(ctx, eye, m.line);
     else if (look === "dizzy") {
       dot(ctx, eye.at.x, eye.at.y, eye.w * 0.86, eye.h * 0.84, colors.dark);
@@ -197,6 +223,7 @@ export function paintEyes(ctx: Ctx, view: number, set: EyeSet, m: Stuff) {
       const lashes = eye.lashes?.slice(0, set.lashes);
       openEye(ctx, { ...eye, lashes }, look, colors);
     }
+    ctx.restore();
     if (set.brow)
       stroke(
         ctx,
@@ -224,13 +251,13 @@ export function paintMouth(
   };
   drawMouth(
     ctx,
-    (u, up) => onCheek(view, u * MOUTH.half, MOUTH.y + up),
+    (u, up) => onMoon(view, u * MOUTH.half, MOUTH.y + up),
     shape,
     colors,
   );
 }
 /** Where its breath comes out. */
-export const lipsAt = (view: number): Pt => onCheek(view, 0, 63);
+export const lipsAt = (view: number): Pt => onMoon(view, 0, 63);
 
 /** A big soft Z. */
 export function paintZed(ctx: Ctx, size: number) {
