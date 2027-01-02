@@ -139,6 +139,7 @@ export {
   worldEdge,
   floorIdOf,
   groundFrom,
+  summitFrom,
   sheetJobs,
   worldCrisp,
   worldRect,

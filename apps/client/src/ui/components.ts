@@ -103,17 +103,17 @@ export interface Choice {
   selected?: boolean;
   /** A small count after the label (escaped). */
   count?: number | string;
-  /** Markup before a tab's label (an icon). */
-  lead?: string;
   /** A mark after the label (markup: new-marks/marks.ts quietMark). */
   mark?: string;
   attrs?: Attrs;
 }
 export function tabs(items: Choice[], label: string, key = "tab") {
+  // One tab is in the Tab key's path: the chosen one, else the first.
+  const stop = items.find((t) => t.selected) ?? items[0];
   return `<div class="ui-tabs" role="tablist" aria-label="${esc(label)}">${items
     .map(
       (t) =>
-        `<button type="button" role="tab" aria-selected="${!!t.selected}" tabindex="${t.selected ? 0 : -1}" data-ui-${key}="${esc(t.id)}"${attrs(t.attrs)}>${t.lead ? `<span class="ui-tab-lead">${t.lead}<span>${esc(t.label)}</span></span>` : esc(t.label)}${t.count !== undefined ? `<span class="ui-tag">${esc(t.count)}</span>` : ""}${t.mark ?? ""}</button>`,
+        `<button type="button" role="tab" aria-selected="${!!t.selected}" tabindex="${t === stop ? 0 : -1}" data-ui-${key}="${esc(t.id)}"${attrs(t.attrs)}>${esc(t.label)}${t.count !== undefined ? `<span class="ui-tag">${esc(t.count)}</span>` : ""}${t.mark ?? ""}</button>`,
     )
     .join("")}</div>`;
 }

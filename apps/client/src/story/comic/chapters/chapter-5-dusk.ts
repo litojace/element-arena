@@ -186,6 +186,7 @@ const iveGotYou: ComicPanel = {
       who: "waltz",
       pose: "idle",
       facing: "left",
+      gaze: "down-left",
       layer: "mid",
       noShadow: "behind a thing",
       on: "the hammock",
@@ -196,6 +197,8 @@ const iveGotYou: ComicPanel = {
       pose: "idle",
       facing: "right",
       mood: "happy",
+      gaze: "up-right",
+      headLean: -8,
       layer: "mid",
       spot: {
         x: inFrame(NIGHT_LIGHT.x),
@@ -403,7 +406,7 @@ const thePhoto: ComicPanel = {
   },
   actors: [
     // On the steps behind them all.
-    caught("prismell", 50, 34, 56, { on: "the steps" }),
+    caught("prismell", 50, 31.4, 56, { on: "the steps" }),
     caught("lumoth", 33, 22.8, 35),
     caught("madameSunny", 66.5, 22.8, 31),
     caught("waltz", 75.5, 22.8, 28),

@@ -92,14 +92,18 @@ const twoButtons = (page: Page) =>
           bottom: box.bottom - (own ? parseFloat(block.bottom) : 0),
         };
       });
+    const cart = bar.querySelector(".fit-cart-toggle"),
+      gap = parseFloat(getComputedStyle(bar).columnGap);
     return {
       count: drawn.length,
       sameSize:
         new Set(
           drawn.map(({ top, bottom, width }) => `${top} ${bottom} ${width}`),
         ).size === 1,
-      /** Empty bar left of the first one. */
-      spare: Math.round(drawn[0].left),
+      /** Empty bar left of the first one, past the item's cart button. */
+      spare: Math.round(
+        drawn[0].left - (cart ? cart.getBoundingClientRect().width + gap : 0),
+      ),
     };
   });
 
