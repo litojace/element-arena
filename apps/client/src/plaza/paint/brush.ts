@@ -1,9 +1,8 @@
 /**
- * The Plaza's brushes (docs/plaza-paint.md): the dens' painted look
+ * The brushes the Plaza's map is painted with: the dens' painted look
  * (lobby-dens/paint-kit.ts: noise texture, soft light and cast shade) and
  * the Vale's (story/comic/scenery/paint/brush.ts), at the Plaza's size.
- * Build-time only: scripts/plaza-paint runs the painters, the game loads
- * their pictures (plaza-painted.ts).
+ * Build-time only. The Plaza itself is modeled (docs/modeled-plaza.md).
  *
  * Light: from the top left, as the Plaza has always been lit (gfx.ts):
  * every lit face looks up and left, every shadow falls down and right.

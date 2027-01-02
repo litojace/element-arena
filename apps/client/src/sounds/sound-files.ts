@@ -2,17 +2,24 @@ import { STAR_SOUNDS } from "./files/stars";
 import { STORY_BED_SOUNDS } from "./files/story-beds";
 import { STORY_CHAPTER_1_SOUNDS } from "./files/story-chapter-1";
 import { STORY_QUAKE_SOUNDS } from "./files/story-quakes";
+import { STORY_STONE_SOUNDS } from "./files/story-stone";
 import { STORY_COILWORKS_SOUNDS } from "./files/story-coilworks";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
+import { STORY_FAWNFARE_SOUNDS } from "./files/story-fawnfare";
+import { STORY_GESTURE_SOUNDS } from "./files/story-gestures";
+import { STORY_KEEPER_SOUNDS } from "./files/story-keepers";
+import { STORY_SONG_SOUNDS } from "./files/story-song";
 import { STORY_FINALE_SOUNDS } from "./files/story-finale";
 import { STORY_SHALLOWS_SOUNDS } from "./files/story-shallows";
 import { STORY_GARDENS_SOUNDS } from "./files/story-gardens";
 import { STORY_HEIGHTS_SOUNDS } from "./files/story-heights";
+import { STORY_MOMENT_SOUNDS } from "./files/story-moments";
 import { STORY_NOTE_SOUNDS } from "./files/story-notes";
 import { STORY_FOLEY_SOUNDS } from "./files/story-foley";
 import { STORY_PLAZA_SOUNDS } from "./files/story-plaza";
 import type { BedFile, SoundFile } from "./files/sound-file";
 import { STORY_PEAKS_SOUNDS } from "./files/story-peaks";
+import { STORY_PREMIERE_SOUNDS } from "./files/story-premiere";
 import { STORY_PROMENADE_SOUNDS } from "./files/story-promenade";
 import { DECODES, type DecodeLine } from "../music/decode-line";
 import { decode, readSong } from "../music-files";
@@ -34,6 +41,7 @@ const ALL = {
   ...STORY_COMIC_SOUNDS,
   ...STORY_CHAPTER_1_SOUNDS,
   ...STORY_QUAKE_SOUNDS,
+  ...STORY_STONE_SOUNDS,
   ...STAR_SOUNDS,
   ...STORY_SHALLOWS_SOUNDS,
   ...STORY_NOTE_SOUNDS,
@@ -42,10 +50,16 @@ const ALL = {
   ...STORY_PLAZA_SOUNDS,
   ...STORY_FOLEY_SOUNDS,
   ...STORY_BED_SOUNDS,
+  ...STORY_PREMIERE_SOUNDS,
   ...STORY_PROMENADE_SOUNDS,
   ...STORY_PEAKS_SOUNDS,
   ...STORY_COILWORKS_SOUNDS,
+  ...STORY_FAWNFARE_SOUNDS,
+  ...STORY_KEEPER_SOUNDS,
+  ...STORY_SONG_SOUNDS,
   ...STORY_FINALE_SOUNDS,
+  ...STORY_MOMENT_SOUNDS,
+  ...STORY_GESTURE_SOUNDS,
 } satisfies Record<string, SoundFile>;
 
 /** The files, apart, so a test can see no two use one name. */
@@ -57,14 +71,21 @@ export const SOUND_SETS = [
   STORY_GARDENS_SOUNDS,
   STORY_HEIGHTS_SOUNDS,
   STORY_PLAZA_SOUNDS,
+  STORY_PREMIERE_SOUNDS,
   STORY_PROMENADE_SOUNDS,
   STORY_PEAKS_SOUNDS,
   STORY_CHAPTER_1_SOUNDS,
   STORY_QUAKE_SOUNDS,
+  STORY_STONE_SOUNDS,
   STORY_FOLEY_SOUNDS,
   STORY_BED_SOUNDS,
   STORY_COILWORKS_SOUNDS,
+  STORY_FAWNFARE_SOUNDS,
+  STORY_KEEPER_SOUNDS,
+  STORY_SONG_SOUNDS,
   STORY_FINALE_SOUNDS,
+  STORY_MOMENT_SOUNDS,
+  STORY_GESTURE_SOUNDS,
 ] as const;
 
 export type SoundId = keyof typeof ALL;

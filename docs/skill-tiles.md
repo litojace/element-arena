@@ -35,7 +35,35 @@ fight's own effect code, so a change to an effect can change its tile too:
   test checks it).
 - A fight loads none: the loading screen waits for your champion's five
   (`matchWarm`, `battle/battle-renderer.ts`).
+- The rest are downloaded as the game stands idle, from a second after the
+  loading screen: "Downloaded early, decoded when shown", below.
 - The service worker keeps them in a cache of their own (`arena-tiles-v1`).
+
+## Downloaded early, decoded when shown
+
+Nobody should see a tile flash in, so all of them are downloaded once the
+first screen stands: twelve at a time, only while the browser is idle, the
+champions' moves first (`fetchSkillTiles`, `art/pictures-at-hand.ts`). They are
+kept as files, and the browser decodes one when it is first drawn, in the same
+frame as its panel (tried with 5, 12 and 60 at once). None is downloaded
+during a match, its breaks included (`app/between-matches.ts`): a player can
+open the game again in the middle of one, or start a climb before all are in.
+At its end they wait for the results to come in: the words, stars and bars,
+the winner's celebration, and the saving with what it brings
+(`results/screen/entrance.ts`, one signal for every kind of match;
+`tests/visual/results-loading.spec.ts`).
+A match asks for its own ahead of the rest, decoded, behind its loading screen.
+`tests/visual/tiles-early-fight.spec.ts` starts one before they are in.
+
+They used to come all at once, each decoded. Chromium at a phone's size with
+the processor slowed 4x, two runs each (1 Jan 2027):
+
+| How the 173 come            | Longest frame | Memory kept |
+| --------------------------- | ------------- | ----------- |
+| all at once, decoded        | 250 ms        | 74-78 MB    |
+| all at once, as files       | 200 ms        | 7-10 MB     |
+| 3 or 6 at a time, decoded   | 17 ms         | 70-73 MB    |
+| 12 at a time, as files (is) | 17 ms         | 1-7 MB      |
 
 ## Picking a rite
 

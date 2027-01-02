@@ -5,6 +5,7 @@ import type {
   ComicActor,
   ComicBubble,
 } from "../../apps/client/src/story/comic/comic-types";
+import { DOUBLE_TAP_MS } from "../../apps/client/src/story/press-guard";
 import {
   checkEveryPage,
   label,
@@ -265,7 +266,7 @@ test("a tail stops at its speaker's crown, never across it", async ({
       .locator(".story-comic .sc-page.is-current .sc-panel")
       .evaluate((panel) => {
         const figure = panel.querySelector<HTMLCanvasElement>(
-          'canvas[data-who="prismell"]',
+          '.sc-actor[data-who="prismell"]',
         )!;
         const paint = figure.getContext("2d")!;
         const at = figure.getBoundingClientRect();
@@ -574,14 +575,21 @@ test("replies come once the last bubble is up, or at a tap, and their room is ke
     expect(first).toBe(1);
     await expect.poll(async () => (await asked()).up).toEqual([true, true]);
     expect((await asked()).boxes).toEqual(before.boxes);
-    // Come again, a tap on the page brings all of it at once, and no tap
-    // picks for the reader.
+    // Come again, Next brings all of it at once, and no press picks for the
+    // reader: the replies take one only a moment after they are seen.
     await page.locator(".sc-back").click();
     await turnTo(page, "asks");
     expect((await asked()).up).toEqual([false, false]);
-    await page.locator(".story-comic .sc-pages").click();
+    await page.waitForTimeout(DOUBLE_TAP_MS);
+    const soon = await page.evaluate(() => {
+      document.querySelector<HTMLElement>(".story-comic .sc-next")!.click();
+      const all = document.querySelector<HTMLElement>(".sc-replies")!;
+      return { inert: all.inert };
+    });
+    expect(soon).toEqual({ inert: true });
     expect(await asked()).toEqual({ ...before, up: [true, true], said: 1 });
-    await page.locator(".story-comic .sc-pages").click();
+    await expect(page.locator(".sc-replies")).not.toHaveAttribute("inert");
+    await page.keyboard.press("ArrowRight");
     await expect(comic).toHaveAttribute("data-page", "asks");
     // Reduce motion: they wait as long.
     await page.keyboard.press("Escape");
@@ -600,7 +608,8 @@ test("replies come once the last bubble is up, or at a tap, and their room is ke
       expect.closeTo(last + 0.26),
     ]);
     // Answered before: at once.
-    await page.locator(".story-comic .sc-pages").click();
+    await page.waitForTimeout(DOUBLE_TAP_MS);
+    await page.locator(".story-comic .sc-next").click();
     await page.locator(".sc-reply").first().click();
     await expect(comic).toHaveAttribute("data-page", "answered");
     await page.locator(".sc-back").click();

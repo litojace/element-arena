@@ -511,7 +511,8 @@ const HUB: [string, (page: Page) => Promise<void>][] = [
 test("phone fit at 568x320: the chat button keeps off every hub screen", async ({
   browser,
 }) => {
-  test.setTimeout(300_000);
+  // The hub opens afresh for each screen: 282 s on CI (31 Dec), so twice that.
+  test.setTimeout(600_000);
   const { context, page } = await phone(browser, {
     name: "568x320",
     width: 568,

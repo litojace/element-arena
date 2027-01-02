@@ -12,6 +12,10 @@ export const storymap = {
   "storymap.tab.notebook": "Notebook",
   "storymap.tabs": "Map or Notebook",
   "storymap.toMap": "Back to the map",
+  // The story's film again, a button in the masthead; then the wait for it.
+  "storymap.film": "Intro",
+  "storymap.film.again": "Watch the intro again",
+  "storymap.film.opening": "Hold on, the film's starting…",
 
   // The eight regions (docs/story/02-chapters.md, "Region names").
   "storymap.region.1": "Stonewool Vale",
@@ -39,7 +43,8 @@ export const storymap = {
   "storymap.continue": "Continue",
   "storymap.stages": "Stages",
   "storymap.done": "Chapter cleared. Go hunt the stars you missed.",
-  "storymap.doneAll": "Chapter cleared, every star yours. Legend behavior.",
+  "storymap.doneAll":
+    "Chapter cleared, every star yours. Somebody should write a song.",
   "storymap.locked.after": "Clear chapter {n} to open it",
   "storymap.locked.soon": "Coming soon",
   // A comic's last page: the chapter that comes next.
@@ -106,7 +111,7 @@ export const storymap = {
   "storymap.friend.keeperIn": "Beat the Keeper of chapter {n}",
   "storymap.friend.as": "Beat any Keeper as {name}",
   "storymap.friend.later": "More in a later chapter",
-  "storymap.friend.done": "Besties. It's official.",
+  "storymap.friend.done": "Best friends. It's official.",
   "storymap.friend.up": "Friendship up",
   "storymap.friend.avatarRule":
     "{all} hearts from a champion in Story and it's yours.",

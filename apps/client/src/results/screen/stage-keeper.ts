@@ -32,7 +32,7 @@ const dress: Dress = (p) => ({
 export function prepareStage(s: Snapshot, you: string) {
   if (!phaser() || s.practice || (stage && s.phase === "playing")) return;
   const plan = stagePlan(s, you, dress),
-    key = JSON.stringify([plan, viewportSize()]);
+    key = JSON.stringify([plan, kit.groundKey(s), viewportSize()]);
   if (stage && key === asked) return;
   asked = key;
   stage ??= new kit.ResultsStage();
@@ -59,6 +59,8 @@ export function showStage(
   prepareStage(s, you);
   stage?.show(cast, into, after);
 }
+/** When its winner has celebrated (performance.now); 0 with no stage. */
+export const stageRestsAt = () => stage?.restsAt ?? 0;
 /** The screen has another size: the ground is painted again for it. */
 export function refitStage() {
   if (ended) prepareStage(ended.s, ended.you);

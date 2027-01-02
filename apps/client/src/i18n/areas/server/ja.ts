@@ -168,8 +168,6 @@ const lines: Lines<typeof server> = {
   "server.story.noEncore": "このステージにアンコールはないよ。",
   "server.story.again": "もう一度遊ぶならストーリーからステージを選んでね。",
   "server.story.choose": "ストーリーステージ、キャラ、表示名を選んでね。",
-  "server.story.signIn":
-    "ストーリーを遊ぶにはログインしてね：スターがちゃんと保存されるよ。",
   "server.story.unchecked":
     "今はストーリーを確認できなかったよ。もう一度試してね。",
   "server.story.notReady": "このストーリーステージはまだ遊べないよ。",
@@ -356,6 +354,8 @@ const lines: Lines<typeof server> = {
   "server.db.petSkin": "このペットのそのスキンは持ってないよ",
   "server.founder.deleteWarn":
     "このアカウントは創設パックを持っています。削除するとパックと中身はすべて永久に失われ、ストアから新しいアカウントに復元することもできません。",
+  "server.coins.deleteWarn":
+    "このアカウントではコインを購入しています。コインはアカウントと一緒に削除され、復元や別のアカウントへの移動はできません。",
   "server.founder.notPack": "それは創設パックではありません。",
   "server.founder.refunded": "この購入は返金済みです。",
   "server.founder.notLinked": "この購入はアカウントに紐づいていません。",

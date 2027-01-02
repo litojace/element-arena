@@ -35,24 +35,6 @@
     "recipePhone": -37.6,
     "recipeFull": -38.9
   },
-  "story-step-planks-1": {
-    "phone": -25.2,
-    "full": -23.4,
-    "recipePhone": -38.7,
-    "recipeFull": -40.2
-  },
-  "story-step-planks-2": {
-    "phone": -19.4,
-    "full": -17.7,
-    "recipePhone": -38.7,
-    "recipeFull": -40.2
-  },
-  "story-step-planks-3": {
-    "phone": -22.8,
-    "full": -18.9,
-    "recipePhone": -38.7,
-    "recipeFull": -40.2
-  },
   "story-sit-1": {
     "phone": -20.7,
     "full": -21.5,
@@ -88,18 +70,6 @@
     "full": -19.2,
     "recipePhone": -34.6,
     "recipeFull": -35.8
-  },
-  "story-paw-on-wood-1": {
-    "phone": -19.3,
-    "full": -16.4,
-    "recipePhone": -38.8,
-    "recipeFull": -40.3
-  },
-  "story-paw-on-wood-2": {
-    "phone": -25.5,
-    "full": -20,
-    "recipePhone": -38.8,
-    "recipeFull": -40.3
   },
   "story-card-1": {
     "phone": -23,

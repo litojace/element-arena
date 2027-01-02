@@ -1,3 +1,4 @@
+import type { Acting } from "./acting";
 import type { RaidLoadout } from "../../../../packages/shared/src/raid";
 import type { Gaze } from "../art/story-faces";
 import type { AnyMood } from "../creature-design";
@@ -82,6 +83,12 @@ export interface AnimationPose {
   hp: number;
   speed: number;
   angle: number;
+  /**
+   * It walks away from us, in depth (a story comic's road), which its place on
+   * the picture can't tell: how far it has gone over the ground, rig units,
+   * and how long it takes over a step, s.
+   */
+  treads?: { gone: number; every: number };
   /** The way it goes, where that isn't the way it faces: it walks backwards
    *  in a fight. Its trail lies behind this (skins/trail-back.ts). */
   moveAngle?: number;
@@ -103,6 +110,8 @@ export interface AnimationPose {
   gaze?: Gaze;
   /** A new face comes behind a blink (face-change.ts), as a comic's do. */
   easesFace?: boolean;
+  /** How far open its eyes are, 0 to 1, as its head turns (a story comic). */
+  lids?: number;
   /**
    * Of its skin, only what it wears or holds: no aura, floor ring, motes,
    * trail, glints or scene (a story comic; skins/worn-fx.ts). Unset elsewhere.
@@ -141,6 +150,9 @@ export interface AnimationPose {
    * the viewer's right over 0 (a story comic).
    */
   crest?: number;
+  /** How far all of it leans, radians: its tail stays on the ground (a story
+   *  comic; the First Tussle's bump). */
+  lean?: number;
   /** Side on, its arms hang: what it holds points at the ground, not ahead
    *  (a story comic's close-up). */
   armsLow?: boolean;
@@ -156,6 +168,8 @@ export interface AnimationPose {
   /** Radians its head leans on its neck, clockwise, its body still (a story
    *  comic). */
   headLean?: number;
+  /** What its arms and body do as it talks (a story comic). */
+  acting?: Acting;
   /** Its seat is in the air, not on the ground: who floats (champion-sits.ts,
    *  floatOf) meditates on its hanging legs (a story comic). */
   meditates?: boolean;

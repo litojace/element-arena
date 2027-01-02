@@ -80,6 +80,9 @@ describe("the story's entries in a production build", () => {
       /if \(options\.openStory\)\s*trailSign\.draw\(\s*g,\s*signWords\(t\("storymap\.kicker"\)/,
     );
     expect(scene.match(/storymap\./g)).toHaveLength(2);
+    // So is its pin on the Plaza's maps, which draw this one list.
+    expect(scene).toMatch(/plazaPlaces\(\{ story: !!options\.openStory \}\)/);
+    expect(scene).not.toMatch(/PLAZA_PLACES|PLAZA_STORY_PLACE/);
   });
 
   it("only the story's entry module opens the world map", () => {

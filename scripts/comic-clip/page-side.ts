@@ -5,8 +5,12 @@
  * mixed as the game plays them.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { setSelected } from "../../apps/client/src/app/app-state";
+import { setWornSkins } from "../../apps/client/src/fighter-selection";
 import { readComic } from "../../apps/client/src/story/comic/read-comic";
+import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
+import { makePremiere } from "../../apps/client/src/story/premiere/premiere";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import {
   SoundBeds,
@@ -37,6 +41,8 @@ interface Heard {
   pitch: number;
   /** Falls silent this many seconds in, when it is cut off. */
   cut?: number;
+  /** From `cut` it dies away over this long (s). */
+  cutFade?: number;
 }
 const heard: Heard[] = [];
 const last = new Map<string, number>();
@@ -73,16 +79,51 @@ const recorder: ComicAudio = {
       volume: call.volume ?? 1,
       pitch: call.pitch ?? 1,
       cut: call.cut,
+      cutFade: call.cutFade,
     });
   },
 };
 
-export function openFilmed({ id, you }: { id: string; you?: string }) {
-  if (you !== undefined) {
-    if (!(you in CHARACTERS))
-      throw new Error(`comic-clip: YOU=${you} is no champion's id`);
-    setSelected(you as CharacterId);
+/** Who the player is, if the script names one: a champion's id, or dressed,
+ *  as in "tidefin:sky-pirates" (its skin of that collection, fully awake). */
+function playAs(you: string | undefined) {
+  if (you === undefined) return;
+  const [champion, outfit] = you.split(":");
+  if (!(champion in CHARACTERS))
+    throw new Error(`comic-clip: YOU=${you} is no champion's id`);
+  const id = champion as CharacterId;
+  setSelected(id);
+  if (!outfit) return;
+  const skin = `${champion}-${outfit}`;
+  if (!CHAMPION_SKINS.some((it) => it.id === skin))
+    throw new Error(`comic-clip: YOU=${you}: the Shop has no skin ${skin}`);
+  setWornSkins({ [id]: { skin, stage: 3 } });
+}
+
+/** The story's premiere, as a new player's Lobby opens it; or only its
+ *  picture `only` (from 1), then the title. */
+export function openPremiereFilmed({
+  you,
+  only,
+}: {
+  you?: string;
+  only?: number;
+}) {
+  playAs(you);
+  const { pages } = PREMIERE_FILM;
+  if (only !== undefined) {
+    const page = pages[only - 1];
+    if (!page)
+      throw new Error(`comic-clip: PICTURES has ${only}, of ${pages.length}`);
+    pages.splice(0, pages.length, page);
   }
+  makePremiere(recorder)
+    .then((film) => film.show())
+    .catch((error: unknown) => console.error(error));
+}
+
+export function openFilmed({ id, you }: { id: string; you?: string }) {
+  playAs(you);
   readComic(id, recorder).catch((error: unknown) => console.error(error));
 }
 
@@ -136,8 +177,13 @@ const decoded = async (url: string) =>
     await (await fetch(url)).arrayBuffer(),
   );
 
-/** The sounds from page time `from` on, as 16-bit samples in base64. */
-export async function soundtrack(from: number) {
+/**
+ * The sounds from page time `from` on, as 16-bit samples in base64. With
+ * `placeAt` (0 to 1) every bed starts that far into its loop, not anywhere.
+ */
+export async function soundtrack(from: number, placeAt?: number) {
+  // (The bed player rolls for it; this page is closed after its film.)
+  if (placeAt !== undefined) Math.random = () => placeAt;
   const seconds = (performance.now() - from) / 1000;
   const plays = await Promise.all(
     heard.map(async (h) => ({
@@ -145,6 +191,7 @@ export async function soundtrack(from: number) {
       level: SOUND_FILES[h.sound].gain * h.volume,
       pitch: h.pitch,
       cut: h.cut,
+      cutFade: h.cutFade,
       recording: await decoded(SOUND_FILES[h.sound].url),
     })),
   );

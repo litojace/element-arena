@@ -100,6 +100,8 @@ const itSoundedSad: ComicPanel = {
       legs: [
         { at: 900 + i * 260, ms: 4200, to: { x: 0 }, gait: "walk" as const },
       ],
+      // One after the other, before it has seen nobody.
+      stillComes: { at: 1500 + i * 700, ms: 400 },
       spot: { ...a.spot, height: a.spot.height * 0.86 },
     })),
     {
@@ -252,6 +254,7 @@ const noPhotos: ComicPanel = {
   backdrop: "sun-atrium-glare",
   width: 1,
   ms: 6600,
+  cues: [{ at: 300, cue: "glassRise" }],
   camera: {
     from: { x: 0, y: -3, zoom: 1.1 },
     to: { x: 0, y: 1, zoom: 1.02 },

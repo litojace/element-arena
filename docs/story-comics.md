@@ -230,8 +230,9 @@ may stand under one till then: `tests/visual/comic-on-the-way.ts` finds a head
 a tenth covered for a second or more. The cure is in the staging: they wait
 somewhere else, or the line comes once they have gone.
 
-A page's replies come once its last bubble is up (or at a tap, which brings
-the whole page up at once), so nobody answers a line not said yet. Their
+A page's replies come once its last bubble is up (or at Next, which stands in
+their place till then and brings the whole page up at once), so nobody answers
+a line not said yet. Their
 room is kept till then, and it is the same with Reduce motion. On a page
 answered before they are there at once.
 
@@ -242,6 +243,21 @@ is never there, unless it has `leaves.inStills`: its still then stays till it
 leaves, and fades. `tests/unit/story-comic-calm.test.ts` lists what each comic
 leaves out, falling stones and the like; a new one goes on its list only if no
 line speaks of it.
+
+**Nobody is there before they come, in any setting.** A still of somebody who
+`comes`, `rise`s or `fall`s into the panel isn't there until the moment its
+live figure would be, and then fades in where it will stand, its shadow with
+it (`fadeInStills` in `comic-timing.ts`): nothing moves, and no surprise is
+given away. With Reduce motion it is the same fade. Nothing needs setting for
+it, except where one figure takes the place of another (its next face, its
+older self): the one that goes takes `leaves.inStills`, or there is nobody
+there till the other comes (`story-comic-calm.test.ts`, "leaves no gap"). Who
+comes in from outside the picture (`walkIn`, `begins`) is there as its live
+figure gets to its spot; who can be seen where it starts is there all along.
+Where that moment is wrong for a still, the page gives its own, `stillComes`:
+with a line it says on its way in (Voltkit's first), or once the wave is under
+it. Add `lowOnly` if what brings it moves on Low graphics but is at rest with
+Reduce motion (a boat, the camera).
 
 **Every comic in the list is read by a test**, in six languages at 667×375,
 in Vietnamese and Spanish at 844×390, and on an island phone and a desktop
@@ -309,13 +325,29 @@ same for a champion whose own look holds something, which would lie over it.
 `asleep` shuts a champion's or a pet's eyes, from the start or from `at` ms
 on (it nods off). `silhouette` draws only a figure's shape, dark: a shadow on
 a wall. Its `wave` is one plain wave (`animation/plain-wave.ts`), the same
-for all, so a silhouette of "you" may wave. `lamp` is where a lamp
-behind a figure stands, in percent of the panel: the figure throws a soft
-shadow of its own shape, away from the lamp (`cast-shadow.ts`). Only for one
-that stays where it stands. `clearShadow` with it makes that shadow longer,
-dark and sharp enough to read: Inkpurr's, by which chapter 3 tells the real
-one from its copies. Leave it room inside the panel
-(`story-clear-shadow.spec.ts`).
+for all, so a silhouette of "you" may wave.
+
+**A place whose light throws everybody's shape.** Inkwell Gardens is about who
+has a shadow, so there everybody throws their own shape besides the soft shadow
+(owner, 1 Jan). The light is the place's, never a figure's: `throws` on its
+backdrop says where it stands (`x`, percent of the panel, where one sees it
+painted) or, for a light out of the picture, which way it throws (`lean`).
+`cast-shadow.ts` does the rest: the shape falls away from that light, clearest
+at the feet, longer aside the farther from it, and only as far as there is
+ground in front. So a place never changes its light from page to page, and two
+side by side never look lit by two worlds.
+On Low graphics it comes and goes with its figure's still, as the soft one does
+(`fadeShadow` in `shade-node.ts`).
+
+Left out are only those with a reason: `noShadow` ("a copy", "an Echo", your
+own shadow gone, "cut off" at the knees by the panel), whoever is `on` a thing or
+in the air, and `onlySoft`: another chapter's page in the same street, or a
+recap of this one. `crooked` has a shape fall some degrees nearer toward
+us than everybody else's: yours, put back on by Shadopus. Keep a figure's feet
+far enough up the ground that the shape has room to lie (about 12% of the
+panel), and every shape whole inside the panel (`story-clear-shadow.spec.ts`; `tests/unit/story-comic-light.test.ts` names
+whoever is left out without a reason). Whoever stands by a post has their feet
+level with its foot, or nearer.
 
 A figure that needs more room round it than a champion does (a long cast
 shadow) says so in its guest's `room` (`figure-room.ts`): what reaches past it
@@ -365,15 +397,17 @@ holds the ones that once jumped.
 
 ## More of what a figure can do
 
-| Field                | What it does                                                              |
-| -------------------- | ------------------------------------------------------------------------- |
-| `asleep`             | eyes closed on its feet, or nodding off from `at` on                      |
-| `legs`, `begins`     | goes about the panel, in real time; the last leg ends at its `spot`       |
-| `into`               | goes down a hole: nothing of it shows under the near lip                  |
-| `looms`              | a crowd as tall as it looks to someone small, then its own size           |
-| `changes`            | into its next look (Fawnfare's coat); `has.grows` opens a leaf as it does |
-| `leaves.inStills`    | its going shows on Low graphics too, where the cast are stills            |
-| `silhouette`, `haze` | only its shape, with that much night air before it                        |
+| Field                | What it does                                                                                                                                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `asleep`             | eyes closed on its feet, or nodding off from `at` on                                                                                                                                                                                         |
+| `legs`, `begins`     | goes about the panel, in real time; the last leg ends at its `spot`                                                                                                                                                                          |
+| `goesFar`            | goes off down a road, away from us, at `pace` of its own heights a second, a step every `stepMs`; its feet tread that ground, and the place's perspective (`eye`: its eye line) makes it smaller; with Reduce motion it stands at its `spot` |
+| `sways`              | sways on its feet to a song, `by` degrees each way, a side every `every` ms                                                                                                                                                                  |
+| `into`               | goes down a hole: nothing of it shows under the near lip                                                                                                                                                                                     |
+| `looms`              | a crowd as tall as it looks to someone small, then its own size                                                                                                                                                                              |
+| `changes`            | into its next look (Fawnfare's coat); `has.grows` opens a leaf as it does                                                                                                                                                                    |
+| `leaves.inStills`    | its going shows on Low graphics too, where the cast are stills                                                                                                                                                                               |
+| `silhouette`, `haze` | only its shape, with that much night air before it                                                                                                                                                                                           |
 
 A backdrop's `lamp` is the one light of a dark place, drawn live over everybody
 (`panel-lamp.ts`); its `glow` is how much of its warmth falls on them (all of it
@@ -386,8 +420,105 @@ where the note, its name and the first ring start on one frame. A comic
 opening out of that fight (`carried`) opens on the second (`opensAt`,
 `comic-timing.ts`).
 
+**`touch.strikes`** is for a figure who reaches another with what it has in
+its paw (you poke Terradon's stone): it is measured in the pose it strikes in,
+from the place it stands at, so every champion's spear, mallet or bare paw
+meets the other and none goes through it. It steps in for that by its `legs`,
+`steps` percent of the panel, and back.
+
 **`heading`** on a panel letters a title in its middle, large, from `at` on: the
 story's own name on its last page.
+
+## Acting
+
+A champion who talks or listens acts: `acts: [{ does: "worry", at: 500 }]`
+names a gesture (`acting/gestures.ts`), and its arms, body, head, ears, tail
+and face go into it together and out again. `until` ends it; without one it
+passes into the next, or stays to the panel's end and its still. `paw` says
+which paw leads from the front. The gestures are the same for every champion
+and skin; how big and how slow each makes them is its manner
+(`acting/manners.ts`).
+
+The story's acting is written in sheets, one a chapter
+(`acting/sheets/chapter-3.ts`, registered in `acting/sheets/index.ts`), not in
+the chapters: words, places, walks and cameras stay in one file, and who feels
+what in another. A sheet names a comic, a panel and a figure, and gives its
+cues: `["b0", "explain", { until: 2300, mood: "gentle" }]` starts as the first
+bubble does, `"b1+300"` 300 ms after the second, `"open"` with the panel.
+
+- Every champion who speaks has cues, or `{ still: "why" }`. Who speaks no word
+  acts where they have a reason to. Echoes don't act; guests (bosses, villagers)
+  have faces only, in their own panel.
+- `front: true` turns somebody side on to the reader for that cue, where they
+  stand, their eyes on whom they faced, and back to them at its `until`
+  (`acting/sheets/turned-in-place.ts`). It is for who tells, explains, boasts or says
+  an aside: side on, a phone shows little of what the arms say. About every
+  second such line, not each. A line thrown straight at somebody, a look or a
+  paw on a thing, a walk and a seat stay side on.
+- `faces: "left"` turns somebody who has their back to us side on for that
+  cue, and back again: from behind, a champion's head hides its paws.
+- `instead: true` puts a cue in the place of the page's own move at that moment
+  (a `basic` swing on an angry word).
+- Somebody standing in the scenery (`layer`) is one still picture all page: one
+  cue, at `"open"`.
+- Acting never holds a page up, and a sheet that names a panel, figure or
+  bubble that isn't there fails (`tests/unit/story-acting-sheets.test.ts`).
+- Who sits keeps bottom, thighs and heels where they are; head, shoulders and
+  arms act (`tests/unit/rig-acting.test.ts`).
+
+Choosing them:
+
+- **From the words, and to whom they are said.** Write down for each bubble who
+  speaks, what they feel and why they move, then pick the gesture. No reason,
+  no gesture.
+- **One at a time.** The speaker acts; a listener answers small (`listen`,
+  `nod`, `think`), a little later, never everybody at once. About 0.4 s of rest
+  comes before the next.
+- **Look, act, rest.** The face goes first by itself, then head, body, upper
+  arm and forearm, and the tail last.
+  Once there it holds about 0.4 s, eases to a softer pose, and the weight
+  shifts once to each side (`acting/rest.ts`); the still, and Reduce motion,
+  show the softer one. So a gesture's numbers are its biggest moment: on a
+  phone a paw has to come out past the body to be seen at all.
+- **A wave has the paw up.** From the side the head is far wider than an arm
+  is long, so a raised paw would be behind it: the body leans back with its
+  chin up, the far shoulder goes ahead, and the paw swings out and up again
+  three times before the face, clear of it. A near paw (the far one holds
+  something) goes no higher than the chest: it lies under the head.
+- **A tail on the ground stays on it.** It swings on for half a second after
+  the body and rests, and no gesture has it lower than it hangs as the champion
+  stands (`animation/tail-act.ts`).
+- **Pride smiles.** `proud` and `hips` bring the `proud` face (brows up, a
+  closed smile), a dare the `keen` one (brows down, a smile on one side).
+  `determined` is for stern words only: give the actor that mood itself.
+- **Paws stay clear** of faces, bubbles and each other. A paw that holds
+  something stays as it is, and the other one acts. Somebody with a thing under
+  their near arm talks facing `down`, `gaze` to the other one: side on, the
+  free paw is hidden. Say `paw: "left"` there, so that the body leans along. (A paw
+  that is full of its own thing, as Astrabun's, is found by itself.)
+  An arm that hugs a costume's thing (a pie, a cake) stays round it, and the
+  other one acts.
+- **A head turns behind shut eyes.** Who acts shuts them for every turn of its
+  panel by itself (`acting/turn-lids.ts`), and a change of face or gaze near
+  the turn goes into that same blink: nothing to write.
+- **Laughing eyes are shut already.** They open straight, and open eyes close
+  straight into them, with no lid between (`animation/face-change.ts`).
+- **Not while its legs walk.**
+
+Arms keep their length and bend at the elbow (`animation/arm-bend.ts`): the
+rig's own picture of the arm is laid along the bent line, so every skin's
+sleeve comes along. Raised in a sleeve, the elbow folds little and the whole arm
+goes up instead (`raisedInSleeve`): folded more, the hem is pulled to a spike.
+A thing in a paw that reaches past any sleeve (a staff, a
+sword, a fan) is found by its pixels (`ArmStrip.whole`), and that arm stays as
+it is. Who has no arm to bend (tentacles, wings, fins, paws folded
+under a cloth) acts with body, head, ears and tail.
+
+Look at a gesture on any champion and skin, with the harness server running:
+`npx tsx scripts/story-acting/pose-sheet.ts out.png down tidefin,voltkit:moonlit-tea rest,explain,hips`
+(each eased, as its still has it; `PEAK=1` at its biggest moment).
+`tests/unit/story-acting.test.ts` reads every comic for turns with open eyes,
+two blinks in a row and gestures on the walk.
 
 ## Things in a panel
 
@@ -459,7 +590,7 @@ where it ends up, at once.
   while its shadow stays on the ground. `begins` is where it starts.
 - `turns` change the way it looks. Every way it looks is painted before the
   comic opens (`facingsOf`), so a new way to change it goes through there.
-- `comes` and `leaves` fade it; `echo` makes it see-through as one figure.
+- `comes` and `leaves` fade it, on Low graphics too for `comes` (above); `echo` makes it see-through as one figure.
 - `floats` lifts it off its shadow for the whole panel.
 - `has` puts a painted thing in its hand or under its arm (`tucked`). Two
   figures hand it over with the same time: `until` on one, `from` on the
@@ -508,33 +639,31 @@ fails where one covers it.
 
 ## Shadows
 
-Every figure has one, drawn for you (`figure-shade.ts`): a dark contact
-right under its feet, and a soft one as big as its body that falls the way
-the place's own painted shadows do. You say three things:
+Every figure has one, and only one, drawn for you the way the films draw
+theirs (`figure-shade.ts` works it out, `shade-node.ts` paints it; owner, 31
+Dec): a soft shape at its feet, darkest under what stands there and fading to
+nothing. No light throws it to a side, and no second one lies under it. A
+tail on the ground has none of its own: on that side the one shadow reaches
+softly past the tail's end. You say two things:
 
-- **The backdrop's light,** `shadows` (`backdrops/backdrop.ts`), read off
-  its painted shadows at 3×: what they fall away from (`"left"`, `"right"`,
-  or a point: a bright door's foot, the place under a sun ahead of us), how
-  long, how dark. `ground-lights.ts` has a low sun on either side. With no
-  clear light leave it out: the shadow lies round the feet.
 - **Where the ground stops,** `groundEnds`: a dock's end or a round
   balcony's rim, as a few points along it, and the height of its front edge.
   Shadows are cut there, but not those of who stands past it, on the sand. The cut
   goes along with a figure that walks, so nobody walks up to such an end.
-- **What a figure is on,** `on: "the bench"`: only the contact then, so
-  nothing hangs over the thing's front. It is as wide as the body near the
+- **What a figure is on,** `on: "the bench"`: it is flatter and smaller
+  then, so nothing hangs over the thing's front. It is as wide as the body near the
   ground, so set the figure on the thing's top, not in front of it, and give
   `onWide` where that top ends under the body (a post, a wave's crest), and
   `onDeep` where it is as deep as a floor (a crate's lid, grass far off):
   a bench's narrow strip is hidden behind a round body. That shadow comes
   nearer to us, so stand the figure back from the thing's front edge.
 
-The widths are read from the painted figure: a new skin or a new body needs
-nothing here.
+The widths, and how far a tail lies out, are read from the painted figure: a
+new skin or a new body needs nothing here.
 
-`floats` lifts a figure off its shadow: the higher, the wider and paler. A
-hop draws the shadow in, and a figure that falls in brings its shadow as it
-lands: a new motion that leaves the ground adds its height to `aloft`
+`floats` lifts a figure off its shadow. In the air, in a hop too, it lies
+straight below, and the higher the figure the wider, softer, paler and
+rounder it is. A figure that falls in brings its shadow as it lands: a new motion that leaves the ground adds its height to `aloft`
 (`comic-timing.ts`).
 
 `noShadow` always gives its reason (`NoShadow` in `comic-types.ts`): `"cut
@@ -630,9 +759,27 @@ size it only looks pleased. The `heights-bubble` picture with
 picture's upper left), and a small "z" with a `layer` stays by its sleeper
 at every size: over one sleeper at a time.
 
-A place with a low sun says which side it is on (`sun: "left"` in its
-backdrop): the cast's shades then reach away from it, as the painted ones
-do.
+### Terradon in its stone
+
+`stone: {}` on Terradon (`cast/stone-coat/`) covers it in the boulder it
+sleeps in: the same sitting figure at the same size, with its own sprout
+drooping on top, its crystal a dull bump, and a slow breath. Readers must see
+that the rock is somebody, on the page, never swapped off it (owner, 31 Dec).
+
+| `stone`            | What it is                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `{}`               | whole                                                                                                              |
+| `{ wakes: 2300 }`  | whole till that ms, then poked: it shivers, its flower opens, a crack runs, the pieces drop and leave their rubble |
+| `{ off: true }`    | off, its rubble at its feet: every page after                                                                      |
+| `{ noGrass: true}` | without the tufts of grass at its foot, on a bare floor                                                            |
+
+Give it `pose: "sit"`, `facing: "left"`, `at: 2` and `asleep`: the stone is
+modeled round that pose (`scripts/comic-blender/sleeping_rock`). With Reduce
+motion it is three stills that fade into each other (whole, halfway, off); on
+Low the whole stone's still fades into Terradon's. When each thing happens to
+it is in `cast/stone-coat/times.ts`, which its sound reads too
+([story-audio/direction.md](story-audio/direction.md), "The stone that
+breaks"): a page needs no cue for it.
 
 ## Lettered sound
 
@@ -712,7 +859,7 @@ off the screen (`still-painter.ts`), while the page being read plays on:
 
 - **A page shows whole or not at all.** One that isn't there yet is an empty
   node. A step onto it waits: after 0.3 s the foot says so in the words the
-  map uses (`page-wait.ts`, `coming-sign.ts`), more taps are no more steps,
+  map uses (`page-wait.ts`, `coming-sign.ts`), more presses are no more steps,
   and Back, Skip and leaving work. It is painted at full speed while somebody
   waits for it, and behind the reader again once Back has called the wait off.
 - **A page that fails still comes.** Whatever goes wrong on one is logged with
@@ -808,6 +955,45 @@ LEAD left this as it is (23 Dec): the owner's phone, tried before story mode
 is turned on, decides whether it matters. If it does, start with the
 villagers: when a comic closes, let go of the pets it painted, except those
 the Lobby or the Plaza shows. A real phone and Safari have not been measured.
+
+## The buttons, and Skip that is held
+
+Only the buttons act (owner, 31 Dec 2026: "chỉ bấm nút được thôi"): a tap on
+the picture, the chapter's name or the black round them does nothing (it may
+start the sound). It is the same wherever the story is read:
+
+| Where                                  | What acts                             |
+| -------------------------------------- | ------------------------------------- |
+| A comic (`comic-screen.ts`)            | Next, Back, Auto, Skip, the replies   |
+| The chapter's end card, "Previously"   | the same: they are pages of a comic   |
+| The lines before a stage (`openings/`) | its one button: Next, then your reply |
+| The Notebook and the map (`world/`)    | their buttons, as before              |
+
+On a computer the keys stay: →, Space and Enter for Next, ← for Back, Esc to
+leave.
+
+- **A quick double tap is one press** (`press-guard.ts`, 0.4 s): the second
+  would pass a line nobody has seen. Next, the replies and the lines before a
+  stage ask it.
+- **Next and the replies take turns** (`foot-turn.ts`): on a page that asks,
+  Next stands where the replies will come until they do, and they take a press
+  0.4 s after they are seen.
+- **Skip is held, and says so** (`story/hold-skip.ts`, with
+  `story-hold-skip.css`; any story on the whole screen uses it, never a copy).
+  "Hold to skip" with a ring; held for a second the ring fills clockwise and
+  cream fills the block, then it leaves. Let go or slid off before, both run
+  back and a line says "Hold it a little longer" for 1.5 s, in the room of the
+  chapter's name, so it covers no panel. From the keyboard or a screen reader
+  one press leaves. Reduce motion keeps the fill: it is the clock.
+- **The finger that held it presses nothing as it lifts**
+  (`liftPressesNothing`): the comic has gone from under it, and what came out
+  there (the Lobby's coins) would open.
+- **Skip isn't red.** It goes on to the story's next thing and loses nothing
+  (the Notebook keeps the comic); red beside a gold Next would say "quit".
+- **A longer title or a longer word for Skip** has to fit one line beside the
+  buttons at 667×375: `story-comic-buttons.spec.ts` tries every comic's title in
+  the six languages. On a phone a side story's "Earlier in Chapter 4" stands
+  over its title (`is-earlier`), since beside it some titles broke in two.
 
 ## Rules the owner set for every comic
 

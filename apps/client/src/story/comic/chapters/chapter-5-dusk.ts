@@ -13,7 +13,6 @@ import type {
   PictureProp,
 } from "../comic-types";
 import { CLOTH_IN_WING, CLOTH_ON_BEAK } from "./chapter-5-polish";
-import { KEEPER_NOTES } from "../cues/notes";
 import { FRAME } from "../scenery/vale-frame";
 import { HAMMOCK_BOX, NIGHT_LIGHT } from "../scenery/shade-dusk-places";
 import { CHAPTER_5_IN_THE_DARK } from "./chapter-5-dark";
@@ -43,7 +42,11 @@ const bedtime: ComicPanel = {
     to: { x: 0, y: 0, zoom: 1.02 },
     ms: 6400,
   },
-  cues: [{ at: 4000, cue: "creak" }],
+  // Three pairs fall into the basket.
+  cues: [
+    { at: 1000, cue: "glassTink", repeat: { times: 3, every: 600 } },
+    { at: 4000, cue: "creak" },
+  ],
   props: [
     dropped("coral", -1.8, 6, 240),
     dropped("mint", 1.8, 16, 840),
@@ -103,6 +106,9 @@ const bedtime: ComicPanel = {
       at: 5100,
     },
   ],
+  // It has been midnight all chapter: what goes down is Prismell's light.
+  caption: "story.ch5.dusk.likeASunset",
+  captionAt: 300,
 };
 
 /** On the steps, face to face for once. */
@@ -244,7 +250,7 @@ const samePolish: ComicPanel = {
     to: { x: 0, y: -5, zoom: 1.12 },
     ms: 5600,
   },
-  cues: [{ at: 200, cue: "polish" }],
+  cues: [{ at: 300, cue: "clothWipes" }],
   props: [
     {
       picture: "polish-cloth-draped",
@@ -422,7 +428,7 @@ const note: ComicPanel = {
     to: { x: 0, y: 0, zoom: 1.02 },
     ms: 6400,
   },
-  cues: [{ at: 700, cue: "keeperNote", semitones: KEEPER_NOTES.sol }],
+  cues: [{ at: 700, cue: "givesSol" }],
   actors: [
     {
       who: "prismell",

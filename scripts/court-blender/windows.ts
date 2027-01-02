@@ -37,6 +37,12 @@ export interface ModelLayout {
    * it stood alone, and its shade is a picture of its own, not the floor's.
    */
   alone?: true;
+  /**
+   * The one piece of a duel court's cover that rises and sinks, by its place in
+   * `cover`. The floor (`dress`) shows what it comes out of, not the piece or
+   * its shade: that lies in the piece's own picture, shown and hidden with it.
+   */
+  comes?: number;
   /** The crisp strips beside the court, packed into the surround's picture
    * (sides.py): which part each is cut from, and the game's own places. */
   sides?: readonly (SurroundPiece & { part: string; bleed: number })[];
@@ -47,6 +53,8 @@ export interface ModelLayout {
     bleed: number;
     pieces: readonly (CrispPiece & { part: string })[];
   };
+  /** What cuts its pictures, where that is not cut.py. */
+  cut?: string;
   /** How wide the court is, with `sides`. */
   wide?: number;
   /** What floats on each pool, from the client's own table, which its live

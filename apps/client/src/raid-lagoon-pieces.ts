@@ -8,51 +8,32 @@
  * Pure Canvas 2D: each drawer takes (ctx, k), with ctx already scaled to
  * world units around the piece's anchor (k = texels per unit). Gameplay
  * edges keep their exact radii: the island's walkable edge at R (78, or 92
- * with Spring Tide), the High Tide ring at R + 10 and the over-capacity ring
- * at R + 3.
+ * with Spring Tide), the High Tide ring's outer edge SAFE_RING.highTide past
+ * it (as far as the island then holds a raider) and the over-capacity ring at
+ * R + 3.
  */
 import { TIDEWYRM } from "../../../packages/shared/src/raid";
+import {
+  ringLine,
+  SAFE_RING,
+} from "../../../packages/shared/src/raid-safe-place";
+import { circ, rad, rng, wob } from "./lagoon/brush";
+import {
+  CRACK_BENDS,
+  drawFinds,
+  drawHill,
+  HILLS,
+  shorePath,
+  type Hill,
+} from "./lagoon/hills";
+import { drawShallows } from "./lagoon/shallows";
 import type { Ctx, MapPiece } from "./raid-map-atlas";
 
 const TAU = Math.PI * 2;
+/** High Tide's gold ring, past the island's edge: how wide, and where it runs. */
+const GOLD_WIDE = 4,
+  GOLD_LINE = ringLine(SAFE_RING.highTide, GOLD_WIDE);
 type Pt = [number, number];
-type Stops = [number, string][];
-
-export function rng(s: number) {
-  return () => {
-    s |= 0;
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const wob = (a: number, s: number) =>
-  Math.sin(a * 3 + s) * 0.5 +
-  Math.sin(a * 7 + s * 2.1) * 0.3 +
-  Math.sin(a * 13 + s * 3.7) * 0.2;
-export const circ = (c: Ctx, x: number, y: number, r: number) => {
-  c.beginPath();
-  c.arc(x, y, r, 0, TAU);
-};
-export const rad = (
-  c: Ctx,
-  x: number,
-  y: number,
-  r0: number,
-  r1: number,
-  stops: Stops,
-) => {
-  const g = c.createRadialGradient(x, y, r0, x, y, r1);
-  for (const [o, col] of stops) g.addColorStop(o, col);
-  return g;
-};
-const pathOf = (c: Ctx, pts: Pt[]) => {
-  c.beginPath();
-  c.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
-};
-
 /** A web of caustic lines (jittered grid, curved links); alpha(x, y) shapes it. */
 function causticNet(
   c: Ctx,
@@ -122,10 +103,10 @@ function jag(pts: Pt[], step: number, amp: number, rnd: () => number) {
 function drawBase(c: Ctx, R: number) {
   const rnd = rng(R * 13 + 1);
   c.fillStyle = rad(c, 0, 0, R - 4, R + 46, [
-    [0, "rgba(240,255,232,0.82)"],
-    [0.12, "rgba(212,247,220,0.6)"],
-    [0.38, "rgba(150,230,214,0.3)"],
-    [1, "rgba(90,205,212,0)"],
+    [0, "rgba(232,252,246,0.82)"],
+    [0.12, "rgba(190,240,240,0.64)"],
+    [0.38, "rgba(122,212,232,0.4)"],
+    [1, "rgba(86,196,222,0)"],
   ]);
   circ(c, 0, 0, R + 46);
   c.fill();
@@ -141,8 +122,8 @@ function drawBase(c: Ctx, R: number) {
   c.translate(13, 18);
   c.scale(1, 0.94);
   c.fillStyle = rad(c, 0, 0, R * 0.8, R + 26, [
-    [0, "rgba(3,40,56,0.62)"],
-    [0.45, "rgba(3,40,56,0.3)"],
+    [0, "rgba(3,40,56,0.34)"],
+    [0.45, "rgba(3,40,56,0.18)"],
     [1, "rgba(3,40,56,0)"],
   ]);
   circ(c, 0, 0, R + 26);
@@ -182,291 +163,6 @@ function drawBase(c: Ctx, R: number) {
     );
     c.fill();
   }
-}
-
-/** The island itself: wet sand rim, dry lit top with wind ripples, grain and props. */
-function drawBody(c: Ctx, R: number) {
-  const rnd = rng(R * 7 + 3),
-    seed = R * 0.37;
-  // Wet sand out to exactly R (the walkable edge).
-  c.fillStyle = rad(c, -0.3 * R, -0.35 * R, 0, 1.45 * R, [
-    [0, "#c9a86c"],
-    [0.6, "#b08d58"],
-    [1, "#8d6e43"],
-  ]);
-  circ(c, 0, 0, R);
-  c.fill();
-  // Wet sheen on the sunny side of the rim.
-  c.lineCap = "round";
-  c.strokeStyle = "rgba(255,252,236,0.5)";
-  c.lineWidth = 2.2;
-  c.beginPath();
-  c.arc(0, 0, R - 3.2, 3.45, 5.05);
-  c.stroke();
-  c.strokeStyle = "rgba(60,40,20,0.28)";
-  c.lineWidth = 2;
-  c.beginPath();
-  c.arc(0, 0, R - 2.5, 0.2, 2.6);
-  c.stroke();
-  // Dry top: an irregular mound a little inside the rim.
-  const top: Pt[] = [];
-  for (let a = 0; a < TAU; a += 0.04) {
-    const rr = R - 8.5 + wob(a, seed) * 3;
-    top.push([Math.cos(a) * rr, Math.sin(a) * rr]);
-  }
-  const topPath = () => {
-    pathOf(c, top);
-    c.closePath();
-  };
-  // Damp halo just outside the dry line.
-  topPath();
-  c.strokeStyle = "rgba(120,92,52,0.45)";
-  c.lineWidth = 3.5;
-  c.stroke();
-  c.save();
-  topPath();
-  c.clip();
-  c.fillStyle = rad(c, -0.32 * R, -0.4 * R, 0, 1.45 * R, [
-    [0, "#fdf0c8"],
-    [0.42, "#eed49d"],
-    [0.8, "#d8b679"],
-    [1, "#c29a5e"],
-  ]);
-  c.fillRect(-R, -R, 2 * R, 2 * R);
-  // Damp patches.
-  for (let i = 0; i < 4; i++) {
-    c.fillStyle = "rgba(176,136,82,0.13)";
-    c.beginPath();
-    c.ellipse(
-      (rnd() - 0.5) * R,
-      (rnd() - 0.2) * R * 0.9,
-      10 + rnd() * 16,
-      5 + rnd() * 8,
-      rnd() * 3,
-      0,
-      TAU,
-    );
-    c.fill();
-  }
-  // Wind ripples across the dune: a lit crest over a shaded trough.
-  const ang = -0.38,
-    ca = Math.cos(ang),
-    sa = Math.sin(ang);
-  for (let j = -7; j <= 7; j++) {
-    const ph = rnd() * 6;
-    for (const [off, col, lw] of [
-      [1.6, "rgba(150,108,58,0.24)", 1.4],
-      [0, "rgba(255,248,224,0.5)", 1.1],
-    ] as [number, string, number][]) {
-      c.beginPath();
-      for (let u = -R; u <= R; u += 4) {
-        const v = j * 11.5 + Math.sin(u * 0.075 + ph) * 3.2 + off;
-        const x = u * ca - v * sa,
-          y = u * sa + v * ca;
-        if (u === -R) c.moveTo(x, y);
-        else c.lineTo(x, y);
-      }
-      c.strokeStyle = col;
-      c.lineWidth = lw;
-      c.stroke();
-    }
-  }
-  // Grain.
-  const n = Math.round(R * R * 0.28);
-  for (let i = 0; i < n; i++) {
-    const x = (rnd() - 0.5) * 2 * R,
-      y = (rnd() - 0.5) * 2 * R,
-      light = rnd() < 0.5;
-    c.fillStyle = light
-      ? `rgba(255,250,228,${0.2 + rnd() * 0.35})`
-      : `rgba(128,92,50,${0.12 + rnd() * 0.25})`;
-    c.fillRect(x, y, 0.6 + rnd() * 0.9, 0.6 + rnd() * 0.9);
-  }
-  // Rounded shoulder: darker toward the rim, darkest on the lower right.
-  c.fillStyle = rad(c, 0, 0, R - 36, R - 7, [
-    [0, "rgba(120,80,40,0)"],
-    [1, "rgba(112,76,38,0.32)"],
-  ]);
-  c.fillRect(-R, -R, 2 * R, 2 * R);
-  c.fillStyle = rad(c, -0.25 * R, -0.3 * R, R * 0.6, R * 1.25, [
-    [0, "rgba(90,60,30,0)"],
-    [1, "rgba(90,60,30,0.22)"],
-  ]);
-  c.fillRect(-R, -R, 2 * R, 2 * R);
-  c.restore();
-  // Pebbles.
-  const pebble = (x: number, y: number, r: number, sq: number) => {
-    c.fillStyle = "rgba(70,45,20,0.32)";
-    c.beginPath();
-    c.ellipse(x + 1.3, y + 1.6, r * 1.05, r * sq, 0, 0, TAU);
-    c.fill();
-    c.fillStyle = rad(c, x - r * 0.4, y - r * 0.45, 0, r * 1.4, [
-      [0, "#e4ddcf"],
-      [0.5, "#9b9183"],
-      [1, "#5f574c"],
-    ]);
-    c.beginPath();
-    c.ellipse(x, y, r, r * sq, 0, 0, TAU);
-    c.fill();
-  };
-  pebble(-R * 0.42, -R * 0.08, 3.6, 0.78);
-  pebble(-R * 0.36, -R * 0.0, 2.2, 0.8);
-  pebble(R * 0.12, R * 0.5, 3, 0.75);
-  pebble(R * 0.5, R * 0.18, 2.6, 0.8);
-  pebble(-R * 0.05, -R * 0.55, 2.2, 0.8);
-  // Shell, where the flat drawing had its pink shell (x - 30, y + 28).
-  c.save();
-  c.translate(-30, 28);
-  c.rotate(-0.35);
-  c.fillStyle = "rgba(80,45,30,0.3)";
-  c.beginPath();
-  c.ellipse(1.6, 2.2, 8.5, 6, 0, 0, TAU);
-  c.fill();
-  c.beginPath();
-  c.moveTo(0, 5);
-  for (let i = 0; i <= 8; i++) {
-    const a = Math.PI + 0.45 + (i / 8) * (Math.PI - 0.9);
-    c.lineTo(Math.cos(a) * 9.5, 5 + Math.sin(a) * 9.5 - (i % 2 ? 0 : 0.8));
-  }
-  c.closePath();
-  c.fillStyle = rad(c, -2, -3, 0, 11, [
-    [0, "#fff1f6"],
-    [0.55, "#ffc9de"],
-    [1, "#d68aa8"],
-  ]);
-  c.fill();
-  c.strokeStyle = "rgba(170,90,120,0.55)";
-  c.lineWidth = 0.8;
-  for (let i = 1; i < 8; i++) {
-    const a = Math.PI + 0.45 + (i / 8) * (Math.PI - 0.9);
-    c.beginPath();
-    c.moveTo(0, 5);
-    c.lineTo(Math.cos(a) * 8.6, 5 + Math.sin(a) * 8.6);
-    c.stroke();
-  }
-  c.fillStyle = "#e9a4bf";
-  c.fillRect(-2.6, 3.6, 5.2, 2.6);
-  c.restore();
-  // Starfish.
-  c.save();
-  c.translate(R * 0.3, R * 0.36);
-  c.rotate(0.5);
-  const star = () => {
-    c.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const a = -Math.PI / 2 + (i * Math.PI) / 5,
-        r = i % 2 ? 2.2 : 6;
-      c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-    c.closePath();
-  };
-  c.save();
-  c.translate(1.2, 1.6);
-  star();
-  c.fillStyle = "rgba(80,40,20,0.3)";
-  c.fill();
-  c.restore();
-  star();
-  c.fillStyle = rad(c, -1.5, -1.5, 0, 7, [
-    [0, "#ffc08a"],
-    [1, "#e0683f"],
-  ]);
-  c.fill();
-  c.fillStyle = "rgba(255,236,210,0.8)";
-  for (let i = 0; i < 5; i++) {
-    const a = -Math.PI / 2 + (i * TAU) / 5;
-    c.fillRect(Math.cos(a) * 3.2 - 0.4, Math.sin(a) * 3.2 - 0.4, 0.9, 0.9);
-  }
-  c.restore();
-  // Beach grass where the flat drawing's tuft stood (x + 22..38, y - 40..-16).
-  c.fillStyle = "rgba(90,60,28,0.28)";
-  c.beginPath();
-  c.ellipse(36, -13, 15, 5, 0.2, 0, TAU);
-  c.fill();
-  const blades = [
-    [23, -16, -5, -21],
-    [26, -17, -1, -25],
-    [29, -16, 2, -27],
-    [31, -17, 6, -22],
-    [34, -16, 9, -19],
-    [27, -15, -8, -14],
-    [36, -15, 12, -12],
-    [30, -15, 0, -18],
-  ];
-  for (const [bx, by, dx, dy] of blades) {
-    const tx = bx + dx,
-      ty = by + dy;
-    c.beginPath();
-    c.moveTo(bx - 1.6, by);
-    c.quadraticCurveTo(bx + dx * 0.25 - 1, by + dy * 0.6, tx, ty);
-    c.quadraticCurveTo(bx + dx * 0.25 + 1.2, by + dy * 0.6, bx + 1.6, by);
-    c.closePath();
-    const g = c.createLinearGradient(bx, by, tx, ty);
-    g.addColorStop(0, "#2c6a43");
-    g.addColorStop(0.6, "#5aa863");
-    g.addColorStop(1, "#b5e08e");
-    c.fillStyle = g;
-    c.fill();
-  }
-}
-
-/** Lacy foam exactly on the shore line (straddles R). Two seeds cross-fade. */
-function drawFoam(c: Ctx, R: number, seed: number) {
-  const rnd = rng(seed);
-  const thick = (a: number) =>
-    1.8 + 3.4 * Math.max(0, wob(a * 1.3, seed) + 0.25);
-  c.lineCap = "round";
-  c.strokeStyle = "rgba(255,255,255,0.2)";
-  c.lineWidth = 10;
-  circ(c, 0, 0, R + 3);
-  c.stroke();
-  // The band: thicker in clumps, thinner between.
-  for (let a = 0; a < TAU; a += 0.02) {
-    const rr = R + 1 + wob(a, seed + 1) * 1.2;
-    c.strokeStyle = "rgba(255,255,255,0.9)";
-    c.lineWidth = thick(a);
-    c.beginPath();
-    c.arc(0, 0, rr, a, a + 0.03);
-    c.stroke();
-  }
-  // Bubbles bunch where the band is thick and spill outward.
-  const n = Math.round(TAU * R * 1.1);
-  for (let i = 0; i < n; i++) {
-    const a = rnd() * TAU,
-      th = thick(a);
-    if (rnd() > th / 5.5) continue;
-    const rr = R + 1 + (rnd() - 0.3) * th * 2,
-      s = 0.5 + rnd() * 1.5;
-    c.fillStyle = `rgba(255,255,255,${0.55 + rnd() * 0.45})`;
-    circ(c, Math.cos(a) * rr, Math.sin(a) * rr, s);
-    c.fill();
-  }
-  // Punch lace holes into the band.
-  c.globalCompositeOperation = "destination-out";
-  for (let i = 0; i < n * 0.45; i++) {
-    const a = rnd() * TAU,
-      rr = R + 1 + (rnd() - 0.5) * thick(a) * 0.8;
-    c.fillStyle = `rgba(0,0,0,${0.5 + rnd() * 0.4})`;
-    circ(c, Math.cos(a) * rr, Math.sin(a) * rr, 0.5 + rnd() * 1.1);
-    c.fill();
-  }
-  c.globalCompositeOperation = "source-over";
-  // Trailing foam lines a little way out.
-  for (let i = 0; i < 22; i++) {
-    const a = rnd() * TAU,
-      rr = R + 6 + rnd() * 7;
-    c.strokeStyle = `rgba(255,255,255,${0.22 + rnd() * 0.3})`;
-    c.lineWidth = 0.8 + rnd() * 0.8;
-    c.beginPath();
-    c.arc(0, 0, rr, a, a + 0.06 + rnd() * 0.22);
-    c.stroke();
-  }
-  // Foam on the shaded side is a little blue.
-  c.strokeStyle = "rgba(60,140,175,0.25)";
-  c.lineWidth = 7;
-  c.beginPath();
-  c.arc(0, 0, R + 2.5, -0.2, 1.9);
-  c.stroke();
 }
 
 /** High Tide surf breaking round the shore at R + 10 (the flat drawing's foam ring). */
@@ -536,18 +232,18 @@ function drawGlint(c: Ctx) {
   c.fill();
 }
 
-/** The crack's main line for island i, crack ci, along the flat drawing's own lines. */
-function crackLine(R: number, i: number, ci: number) {
+/** The crack's main line for island i, crack ci, the way its hill says. */
+export function crackLine(R: number, i: number, ci: number) {
   const rnd = rng(i * 31 + ci * 7 + R);
-  const a = ci * 2.2 + i;
+  const a = HILLS[i].cracks[ci];
   const p0: Pt = [Math.cos(a) * R * 0.2, Math.sin(a) * R * 0.2];
   const p1: Pt = [
     p0[0] + Math.cos(a) * R * 0.45,
     p0[1] + Math.sin(a) * R * 0.45,
   ];
   const p2: Pt = [
-    p0[0] + Math.cos(a + 0.6) * R * 0.8,
-    p0[1] + Math.sin(a + 0.6) * R * 0.8,
+    p0[0] + Math.cos(a + CRACK_BENDS) * R * 0.8,
+    p0[1] + Math.sin(a + CRACK_BENDS) * R * 0.8,
   ];
   return { rnd, pts: jag([p0, p1, p2], 4.5, 1.6, rnd) };
 }
@@ -657,7 +353,10 @@ function drawCrack(
 }
 
 /** After the second strand: water soaks in from the rim (it is about to sink). */
-function drawSoggy(c: Ctx, R: number) {
+function drawSoggy(c: Ctx, R: number, hill: Hill) {
+  c.save();
+  shorePath(c, hill, R);
+  c.clip();
   c.fillStyle = rad(c, 0, 0, R - 38, R - 2, [
     [0, "rgba(96,74,44,0)"],
     [0.6, "rgba(96,74,44,0.26)"],
@@ -685,10 +384,11 @@ function drawSoggy(c: Ctx, R: number) {
   c.beginPath();
   c.arc(0, 0, R - 13, 3.6, 4.6);
   c.stroke();
+  c.restore();
 }
 
 /** Sunk until next chapter: the sandbank seen through the water, edge dashed. */
-function drawSunk(c: Ctx, R: number) {
+function drawSunk(c: Ctx, R: number, hill: Hill) {
   const rnd = rng(R + 41);
   c.fillStyle = rad(c, 0, 0, 0, R + 16, [
     [0, "rgba(242,228,176,0.55)"],
@@ -698,8 +398,17 @@ function drawSunk(c: Ctx, R: number) {
   ]);
   circ(c, 0, 0, R + 16);
   c.fill();
+  // The bank itself, in its own outline, and its crest.
+  for (const [inset, color] of [
+    [0, "rgba(240,222,164,0.34)"],
+    [22, "rgba(255,244,204,0.26)"],
+  ] as const) {
+    shorePath(c, hill, R, inset);
+    c.fillStyle = color;
+    c.fill();
+  }
   c.save();
-  circ(c, 0, 0, R - 4);
+  shorePath(c, hill, R, 2);
   c.clip();
   for (let j = -6; j <= 6; j++) {
     c.beginPath();
@@ -761,7 +470,7 @@ function drawSunk(c: Ctx, R: number) {
 }
 
 /** Sunk for good (Peril 3): a dark deep hole with rubble, no way back. */
-function drawGone(c: Ctx, R: number) {
+function drawGone(c: Ctx, R: number, hill: Hill) {
   const rnd = rng(R + 63);
   c.fillStyle = rad(c, 0, 0, 0, R + 18, [
     [0, "rgba(3,36,54,0.72)"],
@@ -769,6 +478,9 @@ function drawGone(c: Ctx, R: number) {
     [1, "rgba(8,70,90,0)"],
   ]);
   circ(c, 0, 0, R + 18);
+  c.fill();
+  shorePath(c, hill, R, 6);
+  c.fillStyle = "rgba(2,30,46,0.3)";
   c.fill();
   for (let i = 0; i < 9; i++) {
     const a = rnd() * TAU,
@@ -799,6 +511,11 @@ function drawGone(c: Ctx, R: number) {
 
 /** The flood's size: the floor inside the walls (36 from each edge). */
 export const FLOOD = { x: 36, y: 36, w: 1528, h: 828 };
+/**
+ * High Tide's blue, and how much of the sand one coat of it covers: nearly all,
+ * for a thinner blue over sand turns gray and green.
+ */
+export const FLOOD_BLUE = { rgb: [78, 184, 208], cover: 0.82 } as const;
 /** High Tide water over the floor: one soft quad, deeper at the walls. */
 function drawFlood(c: Ctx) {
   const rnd = rng(77),
@@ -807,11 +524,11 @@ function drawFlood(c: Ctx) {
   c.beginPath();
   c.roundRect(0, 0, w, h, 40);
   c.clip();
-  c.fillStyle = "rgba(64,190,222,0.3)";
+  c.fillStyle = `rgba(${FLOOD_BLUE.rgb},${FLOOD_BLUE.cover})`;
   c.fillRect(0, 0, w, h);
   c.fillStyle = rad(c, w / 2, h / 2, 120, 900, [
     [0, "rgba(160,245,250,0.12)"],
-    [1, "rgba(8,74,116,0.32)"],
+    [1, "rgba(14,104,150,0.3)"],
   ]);
   c.fillRect(0, 0, w, h);
   for (let i = 0; i < 70; i++) {
@@ -944,7 +661,8 @@ function drawChevron(c: Ctx) {
   c.lineTo(7, -12.6);
   c.stroke();
 }
-/** Rim pieces for the High Tide warning: glow strip, crisp line strip, a corner. */
+/** Rim pieces for the High Tide warning: a glow and a crisp line, each as a
+ * strip along a wall and as the corner that joins two strips. */
 function drawRimGlow(c: Ctx) {
   const g = c.createLinearGradient(0, 0, 0, 40);
   g.addColorStop(0, "rgba(150,240,255,0.62)");
@@ -961,7 +679,8 @@ function drawRimLine(c: Ctx) {
   c.fillStyle = "rgba(235,252,255,0.8)";
   c.fillRect(0, -1.6, 64, 1);
 }
-function drawRimCorner(c: Ctx) {
+/** The strip's glow (drawRimGlow) bent round: as deep, and laid as strongly. */
+function drawRimCornerGlow(c: Ctx) {
   c.save();
   c.beginPath();
   c.moveTo(0, 0);
@@ -976,6 +695,8 @@ function drawRimCorner(c: Ctx) {
   circ(c, 0, 0, 40);
   c.fill();
   c.restore();
+}
+function drawRimCorner(c: Ctx) {
   c.lineCap = "butt";
   c.strokeStyle = "rgba(4,40,60,0.35)";
   c.lineWidth = 3.5;
@@ -1001,29 +722,33 @@ function drawDrop(c: Ctx) {
 /** Every island piece's name for radius R. */
 export const lagoonName = {
   base: (R: number) => `base${R}`,
-  body: (R: number) => `body${R}`,
-  foamA: (R: number) => `foamA${R}`,
-  foamB: (R: number) => `foamB${R}`,
+  /** What follows a hill's own outline has one for each: `i` says which. */
+  body: (R: number, i: number) => `body${R}_${i}`,
+  shallows: (R: number, i: number) => `shallows${R}_${i}`,
   surf: (R: number) => `surf${R}`,
-  soggy: (R: number) => `soggy${R}`,
-  sunk: (R: number) => `sunk${R}`,
-  gone: (R: number) => `gone${R}`,
+  soggy: (R: number, i: number) => `soggy${R}_${i}`,
+  sunk: (R: number, i: number) => `sunk${R}_${i}`,
+  gone: (R: number, i: number) => `gone${R}_${i}`,
   crack: (R: number, i: number, ci: number) => `crack${R}_${i}_${ci}`,
   gold: (R: number) => `gold${R}`,
   goldGlow: (R: number) => `goldGlow${R}`,
   red: (R: number) => `red${R}`,
   redGlow: (R: number) => `redGlow${R}`,
 };
+/** How far the grass on a hill stands out above its circle. */
+const TALL = 6;
 /** Island radii a lagoon might use: the plain one and Spring Tide's. */
 export const ISLAND_RADII = [
   TIDEWYRM.islandRadius,
   TIDEWYRM.springIslandRadius,
 ];
 
-/** What an island of radius R standing dry is made of. */
-export const islandPieces = (R: number): MapPiece[] => {
-  const B = R + 50,
-    foam = 2 * R + 26;
+/** What an island of radius R standing dry is made of, and which hills it may be. */
+export const islandPieces = (
+  R: number,
+  hills = [...HILLS.keys()],
+): MapPiece[] => {
+  const B = R + 50;
   return [
     // Soft washes (shallows, soaking, the deep hole) at lower density.
     {
@@ -1031,26 +756,22 @@ export const islandPieces = (R: number): MapPiece[] => {
       w: 2 * B,
       h: 2 * B,
       draw: (c) => drawBase(c, R),
-      res: 0.75,
+      res: 0.5,
     },
-    {
-      name: lagoonName.body(R),
+    ...hills.map((i) => ({
+      name: lagoonName.body(R, i),
       w: 2 * R + 2,
-      h: 2 * R + 2,
-      draw: (c) => drawBody(c, R),
-    },
-    {
-      name: lagoonName.foamA(R),
-      w: foam,
-      h: foam,
-      draw: (c) => drawFoam(c, R, 11),
-    },
-    {
-      name: lagoonName.foamB(R),
-      w: foam,
-      h: foam,
-      draw: (c) => drawFoam(c, R, 23),
-    },
+      h: 2 * R + 2 + TALL,
+      ay: R + 1 + TALL,
+      draw: (c: Ctx, k: number) => drawHill(c, k, HILLS[i], R),
+    })),
+    ...hills.map((i) => ({
+      name: lagoonName.shallows(R, i),
+      w: 2 * R + 16,
+      h: 2 * R + 16,
+      draw: (c: Ctx) => drawShallows(c, HILLS[i], R),
+      res: 0.6,
+    })),
   ];
 };
 
@@ -1065,10 +786,17 @@ export function lagoonPieces(R: number): MapPiece[] {
     o: { ax?: number; ay?: number; res?: number } = {},
   ) => P.push({ name, w, h, draw, ...o });
   const N = lagoonName;
-  add(N.surf(R), 2 * R + 46, 2 * R + 46, (c) => drawSurf(c, R));
-  add(N.soggy(R), 2 * R, 2 * R, (c) => drawSoggy(c, R), { res: 0.5 });
-  add(N.sunk(R), 2 * R + 34, 2 * R + 34, (c) => drawSunk(c, R));
-  add(N.gone(R), 2 * R + 38, 2 * R + 38, (c) => drawGone(c, R), { res: 0.5 });
+  add(N.surf(R), 2 * R + 46, 2 * R + 46, (c) => drawSurf(c, R), { res: 0.75 });
+  // Four of each, all soft or under water: small ones, so the atlas stays as big
+  // as it was with one island drawn four times.
+  for (const [i, hill] of HILLS.entries()) {
+    const soaked = (c: Ctx) => drawSoggy(c, R, hill),
+      sunk = (c: Ctx) => drawSunk(c, R, hill),
+      gone = (c: Ctx) => drawGone(c, R, hill);
+    add(N.soggy(R, i), 2 * R, 2 * R, soaked, { res: 0.3 });
+    add(N.sunk(R, i), 2 * R + 34, 2 * R + 34, sunk, { res: 0.45 });
+    add(N.gone(R, i), 2 * R + 38, 2 * R + 38, gone, { res: 0.3 });
+  }
   // Each crack only as big as its own lines (the island's centre is its anchor).
   for (let i = 0; i < TIDEWYRM.islands.length; i++)
     for (let ci = 0; ci < 2; ci++) {
@@ -1077,7 +805,12 @@ export function lagoonPieces(R: number): MapPiece[] {
         N.crack(R, i, ci),
         box.w,
         box.h,
-        (c) => drawCrack(c, R, ci, crackLine(R, i, ci)),
+        (c) => {
+          drawCrack(c, R, ci, crackLine(R, i, ci));
+          // It is in the sand: whatever stands there hides it.
+          c.globalCompositeOperation = "destination-out";
+          drawFinds(c, HILLS[i], R);
+        },
         {
           ax: -box.x0,
           ay: -box.y0,
@@ -1085,13 +818,13 @@ export function lagoonPieces(R: number): MapPiece[] {
       );
     }
   add(N.gold(R), 2 * R + 30, 2 * R + 30, (c) =>
-    drawRing(c, R + 10, 4, "#ffd65b", "rgba(70,40,0,0.45)"),
+    drawRing(c, R + GOLD_LINE, GOLD_WIDE, "#ffd65b", "rgba(70,40,0,0.45)"),
   );
   add(
     N.goldGlow(R),
     2 * R + 56,
     2 * R + 56,
-    (c) => drawRingGlow(c, R + 10, "255,214,91"),
+    (c) => drawRingGlow(c, R + GOLD_LINE, "255,214,91"),
     {
       res: 0.5,
     },
@@ -1108,7 +841,7 @@ export function lagoonPieces(R: number): MapPiece[] {
       res: 0.5,
     },
   );
-  add("ripple", 210, 210, drawRipple);
+  add("ripple", 210, 210, drawRipple, { res: 0.75 });
   add("glint", 20, 14, drawGlint);
   add("pipOn", 18, 18, (c) => drawPip(c, true), { ax: 8, ay: 8 });
   add("pipOff", 18, 18, (c) => drawPip(c, false), { ax: 8, ay: 8 });
@@ -1117,7 +850,8 @@ export function lagoonPieces(R: number): MapPiece[] {
   add("rimGlow", 64, 40, drawRimGlow, { ax: 0, ay: 0 });
   add("rimLine", 64, 8, drawRimLine, { ax: 0, ay: 3 });
   add("rimCorner", 44, 44, drawRimCorner, { ax: 42, ay: 42 });
-  add("swell", 1660, 110, drawSwell, { ax: 22, ay: 0, res: 0.5 });
+  add("rimCornerGlow", 42, 42, drawRimCornerGlow, { ax: 42, ay: 42 });
+  add("swell", 1660, 110, drawSwell, { ax: 22, ay: 0, res: 0.3 });
   add("flood", FLOOD.w, FLOOD.h, drawFlood, { ax: 0, ay: 0, res: 0.25 });
   return P;
 }

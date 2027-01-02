@@ -1,3 +1,4 @@
+import { GUIDE, openGuide } from "./briefing-page";
 import { expect, test, type Page } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import {
@@ -124,7 +125,8 @@ for (const lang of LANGS)
       const errors = await openHub(page);
       const words = MESSAGES[lang];
       await climb(page, "briefing");
-      const rules = page.locator("#arena-overlay .spire-rules");
+      await openGuide(page);
+      const rules = page.locator(`${GUIDE} .spire-rules`);
       await expect(rules).toContainText(words["spire.brief.secondTry"]);
       await rules.scrollIntoViewIfNeeded();
       await snap(page, info, `second-try-${lang}-briefing`);

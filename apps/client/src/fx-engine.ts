@@ -12,7 +12,22 @@ import type { Mark } from "./floor-marks/mark";
 import { Track, type TrackLook } from "./floor-marks/track";
 import { ScreenVeil, makeVeil } from "./screen-veil";
 import { fadeInOut, smoothstep } from "./animation/fade-curves";
-import { RULES } from "@arena/shared";
+import { RULES, type Vec } from "@arena/shared";
+import {
+  behindCover,
+  coverAt,
+  frontOf,
+  meetsCover,
+  sortLine,
+  struckCover,
+  type Aloft,
+  type Cover,
+  restBetween,
+  restOn,
+  type Rest,
+} from "./battle/cover-order";
+import { bandOf, putBand, ShotBands, type Band } from "./battle/fx-bands";
+import { shotHiddenBy, type Flying, type Standing } from "./battle/shot-order";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import type { Drawn, Follow, PartPoint } from "./fx-kits";
 import type Phaser from "phaser";
@@ -45,6 +60,8 @@ interface Particle {
   x: number;
   y: number;
   z: number;
+  /** How high what it was thrown from is: a block's top, or 0. */
+  base: number;
   vx: number;
   vy: number;
   vz: number;
@@ -129,8 +146,22 @@ const hash = (n: number) => {
   return x - Math.floor(x);
 };
 
-function makeTextures(scene: Phaser.Scene) {
-  if (scene.textures.exists("fx-glow")) return;
+/** How bright each of the two lights is from its middle (0) to its edge (1). */
+const GLOW_FALLS = [
+    [0, 1],
+    [0.18, 0.75],
+    [0.45, 0.22],
+    [1, 0],
+  ],
+  /** Nearly even for half its size: seen round what stands in its middle. */
+  BROAD_FALLS = [
+    [0, 1],
+    [0.3, 0.9],
+    [0.6, 0.5],
+    [0.85, 0.12],
+    [1, 0],
+  ];
+function makeLight(scene: Phaser.Scene, key: string, falls: number[][]) {
   const size = 128;
   // Plain canvases added as images: no pixel read-back (see canvas-texture).
   const canvas = document.createElement("canvas");
@@ -144,13 +175,16 @@ function makeTextures(scene: Phaser.Scene) {
     size / 2,
     size / 2,
   );
-  grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.18, "rgba(255,255,255,0.75)");
-  grad.addColorStop(0.45, "rgba(255,255,255,0.22)");
-  grad.addColorStop(1, "rgba(255,255,255,0)");
+  for (const [at, alpha] of falls)
+    grad.addColorStop(at, `rgba(255,255,255,${alpha})`);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
-  addCanvasTexture(scene.textures, "fx-glow", canvas);
+  addCanvasTexture(scene.textures, key, canvas);
+}
+function makeTextures(scene: Phaser.Scene) {
+  if (scene.textures.exists("fx-glow")) return;
+  makeLight(scene, "fx-glow", GLOW_FALLS);
+  makeLight(scene, "fx-broad", BROAD_FALLS);
   makeVeil(scene);
 }
 
@@ -192,16 +226,6 @@ const MIN_SHRINK = 0.5;
  * (time constant); shrinking is immediate. */
 const GLOW_RELEASE = 0.3;
 
-/** One depth band's layers (see Fx.at). */
-type Band = {
-  g: Phaser.GameObjects.Graphics;
-  solid: Phaser.GameObjects.Graphics;
-  sparks: Phaser.GameObjects.Graphics;
-  /** Depths for this band's pooled sprites. */
-  glowDepth: number;
-  softDepth: number;
-};
-
 /** Things standing this close together (ground px) share one layer. */
 export const STAND_STEP = 16;
 /**
@@ -224,6 +248,11 @@ const STAND_ROWS = {
   first: Math.round(-STAND_PAST / STAND_STEP),
   last: Math.round((RULES.height + STAND_PAST) / STAND_STEP),
 };
+/** The front edges of a court's blocks, at most: each can cut a row in two. */
+const MOST_EDGES = 8;
+/** The first row that is all in front of a block's front edge. */
+const rowPast = (front: number) =>
+  Math.ceil((front + STAND_STEP / 2) / STAND_STEP) * STAND_STEP;
 /** The row something at ground `y` stands on; past the last, it shares it. */
 const standRow = (y: number) =>
   Math.min(
@@ -240,7 +269,14 @@ export class Fx {
    * so an effect behind a stone block is hidden by it. See setOccluders.
    */
   private readonly bands = new Map<number, Band>();
+  private readonly shotBands: ShotBands;
+  /** What skills stand on the floor, last frame's and this one's (stands). */
+  private stood: Standing[] = [];
+  private nowStanding: Standing[] = [];
   private edges: number[] = [];
+  private covers: readonly Cover[] = [];
+  /** Where on the ground what is drawn now happens, if it told (see from). */
+  private spot: (() => Vec) | undefined;
   private depthOf: (y: number) => number = (y) => 2 + y / 10000;
   private current: Band;
   /** Additive layer redrawn every frame (bolts, rings, cores). */
@@ -269,8 +305,12 @@ export class Fx {
   private readonly glows: Phaser.GameObjects.Image[] = [];
   private readonly floorGlows: Phaser.GameObjects.Image[] = [];
   private usedFloor = 0;
+  private readonly broadGlows: Phaser.GameObjects.Image[] = [];
+  private usedBroad = 0;
   /** Layers for things standing among the fighters, one a row (see stand). */
   private readonly stands: Phaser.GameObjects.Graphics[];
+  /** One more for each block's front edge, by its place in `edges` (layerOf). */
+  private readonly behindEdge: Phaser.GameObjects.Graphics[];
   /** Those drawn on this frame. */
   private readonly standing = new Set<Phaser.GameObjects.Graphics>();
   /** Soft normal-blend sprites: flame bodies, smoke, dust. */
@@ -327,26 +367,24 @@ export class Fx {
     this.pictures = new FxPictures(scene);
     this.strips = new FxStrips(scene);
     makeTextures(scene);
-    this.markLayer = battleCurves(scene.add.graphics()).setDepth(-5);
-    this.floor = battleCurves(scene.add.graphics())
-      .setDepth(0.3)
-      .setBlendMode(ADD);
-    this.floorSolid = battleCurves(scene.add.graphics()).setDepth(0.28);
-    this.ground = battleCurves(scene.add.graphics()).setDepth(-4);
+    this.markLayer = this.newLayer().setDepth(-5);
+    this.floor = this.newLayer().setDepth(0.3).setBlendMode(ADD);
+    this.floorSolid = this.newLayer().setDepth(0.28);
+    this.ground = this.newLayer().setDepth(-4);
     // All of them now, behind the loading screen: none is made in the fight.
     this.stands = Array.from(
       { length: STAND_ROWS.last - STAND_ROWS.first + 1 },
-      () => battleCurves(scene.add.graphics()),
+      this.newLayer,
     );
+    this.behindEdge = Array.from({ length: MOST_EDGES }, this.newLayer);
     this.top = {
-      solid: battleCurves(scene.add.graphics()).setDepth(3.6),
-      sparks: battleCurves(scene.add.graphics())
-        .setDepth(4.6)
-        .setBlendMode(ADD),
-      g: battleCurves(scene.add.graphics()).setDepth(4.5).setBlendMode(ADD),
+      solid: this.newLayer().setDepth(3.6),
+      sparks: this.newLayer().setDepth(4.6).setBlendMode(ADD),
+      g: this.newLayer().setDepth(4.5).setBlendMode(ADD),
       glowDepth: 4.4,
       softDepth: 3.55,
     };
+    this.shotBands = new ShotBands(this.newLayer);
     this.current = this.top;
     const ev = scene.events;
     ev.on(PRE_UPDATE, this.begin, this);
@@ -390,6 +428,7 @@ export class Fx {
     this.late = [];
     this.used = 0;
     this.usedFloor = 0;
+    this.usedBroad = 0;
     this.usedSoft = 0;
     this.pictures.begin();
     this.strips.begin();
@@ -406,21 +445,33 @@ export class Fx {
     // is where one who hides now was last seen, asked about before or not.
     for (const id of this.drawnAt.keys()) this.follow(id)();
     this.current = this.top;
-    for (const band of [this.top, ...this.bands.values()]) {
+    this.stood = this.nowStanding;
+    this.nowStanding = [];
+    this.shotBands.clear();
+    for (const band of this.allBands) {
       band.g.clear();
       band.solid.clear();
     }
   }
 
   /**
-   * Cover on the ground that effects can pass behind: the front edges (ground
-   * y) of the stone blocks on show, and the depth the scene gives a ground y
-   * (fighters and blocks sort by it). No cover: everything draws on top.
+   * Cover on the ground that effects can pass behind: the blocks on show, and
+   * the depth the scene gives a ground y (fighters and blocks sort by it). No
+   * cover: everything draws on top.
    */
-  setOccluders(edges: readonly number[], depthOf?: (y: number) => number) {
+  setOccluders(covers: readonly Cover[], depthOf?: (y: number) => number) {
     if (depthOf) this.depthOf = depthOf;
-    this.edges = [...new Set(edges)].sort((a, b) => a - b);
+    this.covers = covers;
+    this.edges = [...new Set(covers.map(frontOf))].sort((a, b) => a - b);
   }
+
+  /** A new layer holds its default styles, and is drawn for them each frame
+   * until it is first cleared: most rows never stand anything. */
+  private newLayer = () => {
+    const layer = battleCurves(this.scene.add.graphics());
+    layer.clear();
+    return layer;
+  };
 
   /** Where each fighter is drawn, by id: the scene's own map, read live. */
   private drawnAt: ReadonlyMap<string, Drawn> = new Map();
@@ -487,9 +538,12 @@ export class Fx {
    * Draw what follows as standing at ground y (null: on top of everything).
    * It goes just behind the first row of cover in front of y, so a shot
    * flying behind a block is hidden by the block, like a fighter there is.
+   * What is higher than a block passes over it: say how high (`aloft`).
    */
-  at(y: number | null) {
-    const edge = y === null ? undefined : this.edges.find((e) => e > y);
+  at(y: number | null, aloft?: Aloft) {
+    const line =
+        y === null || !aloft ? y : sortLine(this.covers, y, this.raised(aloft)),
+      edge = line === null ? undefined : this.edges.find((e) => e > line);
     if (edge === undefined) {
       this.current = this.top;
       return;
@@ -497,24 +551,88 @@ export class Fx {
     let band = this.bands.get(edge);
     if (!band) {
       // Above every fighter in the band, below the block that closes it.
-      const base = this.depthOf(edge),
-        tick = 1e-6;
-      band = {
-        solid: battleCurves(this.scene.add.graphics()).setDepth(
-          base - 4 * tick,
-        ),
-        g: battleCurves(this.scene.add.graphics())
-          .setDepth(base - 2 * tick)
-          .setBlendMode(ADD),
-        sparks: battleCurves(this.scene.add.graphics())
-          .setDepth(base - tick)
-          .setBlendMode(ADD),
-        glowDepth: base - 3 * tick,
-        softDepth: base - 5 * tick,
-      };
+      band = putBand(bandOf(this.newLayer), this.depthOf(edge), 1e-6);
       this.bands.set(edge, band);
     }
     this.current = band;
+  }
+
+  /** Call it as a skill draws something that stands on the floor: a shot
+   * further off passes behind it (battle/shot-order.ts). */
+  hidesShots(standing: Standing) {
+    this.nowStanding.push(standing);
+  }
+  /**
+   * What is drawn next is a shot, `r` in radius: over everyone, but
+   * behind a block or a standing skill that is nearer and hides it. Says how
+   * much of it a skill hides, 0 to 1.
+   */
+  atShot(at: Flying, r: number): number {
+    const hidden = shotHiddenBy(this.stood, at, r),
+      edge = this.edges.find((e) => e > at.y);
+    if (!hidden || (edge !== undefined && edge <= hidden.line)) {
+      this.at(at.y);
+      return hidden?.share ?? 0;
+    }
+    this.current = this.shotBands.behind(
+      this.rowDepth(hidden.line),
+      UNDER_STAND,
+    );
+    return hidden.share;
+  }
+
+  /**
+   * Draw a move that happens at a spot on the ground, read live where it goes
+   * with someone. On a block, it is on top of it: nothing it stands up there is
+   * hidden by that block. Close behind one, the block hides what stays low.
+   * What `draw` leaves running (drawEachFrame) is drawn from there too.
+   */
+  from<T>(spot: (() => Vec) | undefined, draw: () => T): T {
+    const { spot: before, current } = this;
+    this.spot = spot;
+    const at = spot?.();
+    this.at(at && behindCover(this.covers, at) ? at.y : null);
+    try {
+      return draw();
+    } finally {
+      this.spot = before;
+      this.current = current;
+    }
+  }
+  /** Draw what reaches over the floor from one spot to another: on the block it
+   * strikes, if it does (meetsCover). */
+  reaching<T>(from: Vec, to: Vec, draw: () => T): T {
+    const met = meetsCover(this.covers, from, to);
+    return met ? this.from(() => met, draw) : draw();
+  }
+  /** `draw`, for later: from the spot of what is drawn now. */
+  fromHere<T extends unknown[]>(draw: (...args: T) => void) {
+    const { spot } = this;
+    return spot ? (...args: T) => this.from(spot, () => draw(...args)) : draw;
+  }
+  /** The block that what is drawn now happens on, if it does. */
+  private get landed() {
+    return this.spot && coverAt(this.covers, this.spot());
+  }
+  /** What a move throws up off a block's top is that much higher. */
+  private raised(aloft: Aloft): Aloft {
+    const on = this.landed;
+    return on ? { ...aloft, up: aloft.up + on.high } : aloft;
+  }
+  /**
+   * The ground line something at `y` stands by: its own, or the first row in
+   * front of a block it is on, strikes or passes over.
+   */
+  private standLine(y: number, aloft?: Aloft) {
+    const ground = aloft?.ground ?? y,
+      on =
+        this.landed ??
+        (aloft &&
+          this.spot &&
+          struckCover(this.covers, this.spot(), { x: aloft.x, y: ground }));
+    let line = aloft ? sortLine(this.covers, y, this.raised(aloft)) : y;
+    if (on && ground >= on.y && line < frontOf(on)) line = frontOf(on);
+    return line === y ? y : rowPast(line);
   }
 
   /**
@@ -522,17 +640,42 @@ export class Fx {
    * where its foot meets the floor (a wall, a rock, a hedge): over the
    * fighters behind it, under the ones in front, and behind a stone block it
    * stands behind. Things within a step of each other share a layer, so draw
-   * the furthest (lowest y) first.
+   * the furthest (lowest y) first. What is in the air over the spot `y` says
+   * how high (`aloft`), and passes over the blocks it is higher than.
    */
-  stand(y: number): Phaser.GameObjects.Graphics {
-    const layer = this.stands[standRow(y) - STAND_ROWS.first];
+  stand(y: number, aloft?: Aloft): Phaser.GameObjects.Graphics {
+    return this.rowLayer(this.standLine(y, aloft));
+  }
+  /**
+   * The same for what grows out of the floor itself: a maze's walls, a
+   * garden's plants. The floor lies under a block, so where one stands it
+   * hides them, also when the move is on that block.
+   */
+  standOnFloor(y: number) {
+    return this.rowLayer(y);
+  }
+  /**
+   * The layer of a row. Where a block's front edge cuts through one, what is
+   * behind the edge has a layer of its own: one can't be both over the block
+   * and under it.
+   */
+  private layerOf(y: number) {
+    const row = standRow(y),
+      cut = this.edges.findIndex((edge) => edge > y && standRow(edge) === row);
+    return this.behindEdge[cut] ?? this.stands[row - STAND_ROWS.first]!;
+  }
+  private rowLayer(y: number) {
+    const layer = this.layerOf(y);
     if (this.standing.has(layer)) return layer;
     this.standing.add(layer);
-    return layer.setDepth(this.standDepth(y));
+    return layer.setDepth(this.rowDepth(y));
   }
 
   /** The depth of something that stands on the ground at `y` (see stand). */
-  standDepth(y: number): number {
+  standDepth(y: number, aloft?: Aloft): number {
+    return this.rowDepth(this.standLine(y, aloft));
+  }
+  private rowDepth(y: number): number {
     // A fighter sorts by its middle, `fighterFeet` above its own ground. In
     // front of a block's front edge is in front of the block all the same.
     const row = Math.round(y / STAND_STEP),
@@ -544,6 +687,39 @@ export class Fx {
     // The first row is a step over the block's own cracks (a tick over it).
     const past = row - Math.round(edge / STAND_STEP) + 1;
     return Math.max(depth, this.depthOf(edge) + 1e-6 + past * RAISED_STEP);
+  }
+
+  /**
+   * Where something that comes down at a spot of the ground, reaching `r` to
+   * each side, comes to rest: on top of the block there, or on the floor. Draw
+   * it at its x and y, in the layer restLayer gives. The marks of a move (its
+   * edge, a scorch, a puddle) lie on the floor and don't ask.
+   */
+  resting(at: Vec, r = 0): Rest {
+    return restOn(this.covers, at, r);
+  }
+  /** The same on its way from one spot to another, `k` 0 to 1. */
+  restingBetween(from: Vec, to: Vec, k: number, r = 0): Rest {
+    return restBetween(this.covers, from, to, k, r);
+  }
+  /** The layer for what stands or lies there, or is `above` it in the air. */
+  restLayer({ x, ground, up }: Rest, above = 0, r = 0) {
+    const { spot } = this;
+    // Off the block its move happens on, it is not on top of it.
+    if (!up) this.spot = undefined;
+    const layer = this.stand(ground, { x, up: up + above, r });
+    this.spot = spot;
+    return layer;
+  }
+  /** The depth of restLayer's layer, for a picture of its own. */
+  restDepth(rest: Rest) {
+    return rest.up
+      ? this.standDepth(rest.ground, { x: rest.x, up: rest.up })
+      : this.standDepth(rest.ground);
+  }
+  /** The layer for the shade right under it: on the block, or the floor's. */
+  shadeLayer(rest: Rest) {
+    return rest.up ? this.restLayer(rest) : this.floorSolid;
   }
 
   /** What waits for this frame's fighters to be moved; none between frames. */
@@ -558,7 +734,7 @@ export class Fx {
    * effect. Only for one that visibly parts from a body it must touch.
    */
   afterFighters(draw: () => void) {
-    if (this.late) this.late.push(draw);
+    if (this.late) this.late.push(this.fromHere(draw));
     else draw();
   }
   private drawLate() {
@@ -575,7 +751,12 @@ export class Fx {
    */
   lightsStandingAt(y: number, draw: () => void) {
     const before = this.current;
-    this.current = { ...before, glowDepth: this.depthOf(y) };
+    this.current = {
+      ...before,
+      glowDepth: this.landed
+        ? this.standDepth(y) - UNDER_STAND
+        : this.depthOf(y),
+    };
     draw();
     this.current = before;
   }
@@ -597,6 +778,8 @@ export class Fx {
       this.glows[i].setVisible(false);
     for (let i = this.usedFloor; i < this.floorGlows.length; i++)
       this.floorGlows[i].setVisible(false);
+    for (let i = this.usedBroad; i < this.broadGlows.length; i++)
+      this.broadGlows[i].setVisible(false);
     for (let i = this.usedSoft; i < this.softs.length; i++)
       this.softs[i].setVisible(false);
     this.pictures.end();
@@ -604,16 +787,17 @@ export class Fx {
     this.publishStats(this.elapsed);
   }
 
+  private get allBands(): Band[] {
+    return [this.top, ...this.bands.values(), ...this.shotBands.all];
+  }
+
   /** Every layer effects are drawn on. */
   private get layers(): Phaser.GameObjects.Graphics[] {
     return [
       ...[this.markLayer, this.ground, this.floor, this.floorSolid],
-      ...[this.top, ...this.bands.values()].flatMap((band) => [
-        band.g,
-        band.solid,
-        band.sparks,
-      ]),
+      ...this.allBands.flatMap((band) => [band.g, band.solid, band.sparks]),
       ...this.stands,
+      ...this.behindEdge,
     ];
   }
 
@@ -625,6 +809,7 @@ export class Fx {
     return [
       ...this.glows,
       ...this.floorGlows,
+      ...this.broadGlows,
       ...this.softs,
       ...this.pictures.images,
       ...this.strips.strips,
@@ -699,6 +884,7 @@ export class Fx {
       ...(this.flashFill ? [this.flashFill] : []),
       ...this.glows,
       ...this.floorGlows,
+      ...this.broadGlows,
       ...this.softs,
     ])
       o.destroy();
@@ -719,25 +905,42 @@ export class Fx {
     stretchY = 1,
   ) {
     if (radius <= 0 || alpha <= 0) return;
-    const stretch = onFloor ? 0.78 : stretchY,
-      area = 4 * radius * radius * stretch,
+    const pool = onFloor ? this.floorGlows : this.glows,
+      index = onFloor ? this.usedFloor++ : this.used++,
+      depth = onFloor ? 0.25 : this.current.glowDepth,
+      img = (pool[index] ??= this.lightSprite("fx-glow"));
+    img.setDepth(depth).setPosition(x, y).setTint(color);
+    this.shine(img, radius, alpha, onFloor ? 0.78 : stretchY);
+  }
+  /**
+   * A wide light on the floor this frame, nearly even for half its size: over
+   * the floor's lines (`floorSolid`), under all that stands.
+   */
+  broadGlow(x: number, y: number, radius: number, color: number, alpha = 1) {
+    if (radius <= 0 || alpha <= 0) return;
+    const img = (this.broadGlows[this.usedBroad++] ??=
+      this.lightSprite("fx-broad"));
+    img.setDepth(0.29).setPosition(x, y).setTint(color);
+    this.shine(img, radius, alpha, 0.78);
+  }
+  private lightSprite(texture: string) {
+    return this.scene.add.image(0, 0, texture).setBlendMode(ADD);
+  }
+  /** Shows a light's sprite, its size held to the glow budget. */
+  private shine(
+    img: Phaser.GameObjects.Image,
+    radius: number,
+    alpha: number,
+    stretch: number,
+  ) {
+    const area = 4 * radius * radius * stretch,
       essential = this.essentialDepth > 0;
     if (essential) this.work.essentialCover += area;
     else this.decorArea += area;
     this.work.glows++;
-    const pool = onFloor ? this.floorGlows : this.glows;
-    const index = onFloor ? this.usedFloor++ : this.used++;
-    let img = pool[index];
-    if (!img) {
-      img = this.scene.add.image(0, 0, "fx-glow").setBlendMode(ADD);
-      pool.push(img);
-    }
     img
-      .setDepth(onFloor ? 0.25 : this.current.glowDepth)
       .setVisible(true)
-      .setPosition(x, y)
       .setScale((radius * 2) / 128, ((radius * 2) / 128) * stretch)
-      .setTint(color)
       .setAlpha(Math.min(1, alpha));
     // Its final size is set at the frame's end, within the glow budget.
     if (!essential)
@@ -811,7 +1014,8 @@ export class Fx {
     );
     // Each shared glow as wide as the light of the flames it stands for.
     const share = Math.max(1, Math.round(o.shareGlow ?? 1)),
-      shared = count ? Math.sqrt(count / Math.ceil(count / share)) : 1;
+      shared = count ? Math.sqrt(count / Math.ceil(count / share)) : 1,
+      base = coverAt(this.covers, o)?.high ?? 0;
     for (let i = 0; i < count && this.particles.length < MAX_PARTICLES; i++) {
       const a =
         o.angle === undefined
@@ -824,6 +1028,7 @@ export class Fx {
         x: o.x,
         y: o.y,
         z: o.z ?? 0,
+        base,
         vx: Math.cos(a) * s,
         vy: Math.sin(a) * s,
         vz: o.up ? rand(o.up[0], o.up[1]) : 0,
@@ -856,6 +1061,7 @@ export class Fx {
         x,
         y,
         z,
+        base: coverAt(this.covers, { x, y })?.high ?? 0,
         vx: 0,
         vy: 0,
         vz: 0,
@@ -925,10 +1131,10 @@ export class Fx {
   }
 
   private drawParticles() {
-    for (const band of [this.top, ...this.bands.values()]) band.sparks.clear();
+    for (const band of this.allBands) band.sparks.clear();
     for (const p of this.particles) {
-      // Each particle sorts by where it is over the ground (see at).
-      this.at(p.y);
+      // Each particle sorts by where it is over the ground, and how high.
+      this.at(p.y, { x: p.x, up: p.z + p.base });
       const g = this.sparks;
       const k = p.age / p.life,
         fade = 1 - k,
@@ -1261,6 +1467,11 @@ export class Fx {
 }
 
 const instances = new WeakMap<Phaser.Scene, Fx>();
+/** What draws later, from the spot of what is drawn now (Fx.from). */
+export const fromHere = <T extends unknown[]>(
+  scene: Phaser.Scene,
+  draw: (...args: T) => void,
+) => instances.get(scene)?.fromHere(draw) ?? draw;
 /** The scene's effects engine, created on first use. */
 export function fxFor(scene: Phaser.Scene): Fx {
   let fx = instances.get(scene);

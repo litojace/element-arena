@@ -1,7 +1,7 @@
-"""Inkpurr's Lantern Yard: a calligrapher's walled courtyard at dusk. Pale swept
-slate on the floor, the studio's lit paper screens at the back, his garden round
-it. The warm light stays behind: on the floor, light belongs to the game's four
-lanterns, for it is where raiders are safe."""
+"""Inkpurr's Lantern Yard: a calligrapher's walled courtyard by night. Moss
+and moonlight on a teal slate floor, the studio's lit paper screens at the back,
+his garden round it. The warm light stays behind: on the floor, light belongs to
+the game's four lanterns, for it is where raiders are safe."""
 import courtkit  # noqa: F401
 from light import Light
 

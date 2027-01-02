@@ -80,7 +80,11 @@ export const CHAPTER_7_RING: Comic = {
           backdrop: "ring-storm",
           width: 1,
           ms: 4800,
-          cues: [{ at: 1500, cue: "thunder" }],
+          // The ribbon sparks, and the storm answers.
+          cues: [
+            { at: 800, cue: "fray", cutAfter: 1000 },
+            { at: 1800, cue: "thunder" },
+          ],
           shake: { at: 800, strength: "light" },
           camera: {
             from: { x: 0, y: -8, zoom: 1.2 },
@@ -363,8 +367,9 @@ export const CHAPTER_7_RING: Comic = {
           backdrop: "ring-storm-close",
           width: 1,
           ms: 2200,
-          cues: [{ at: 200, cue: "thunder" }],
-          shake: { at: 250, strength: "light" },
+          // Right overhead: with the bolt, never before it.
+          cues: [{ at: 550, cue: "thunder" }],
+          shake: { at: 600, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.08 },

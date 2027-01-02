@@ -5,8 +5,9 @@ import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
 import { rideDown, type RidePoint, type RideTimes } from "./chapter-2-ride";
 import { WAVE_AT } from "./chapter-2-slide";
+import { iceAt } from "./chapter-2-waters";
 
-const SLIDE = { picture: "shallows-slide", spot: WAVE_AT };
+const SLIDE = iceAt(WAVE_AT);
 /** Up on the crest, together. */
 const AT_THE_TOP: ComicActor[] = [
   {
@@ -25,23 +26,25 @@ const AT_THE_TOP: ComicActor[] = [
     facing: "right",
     mood: "happy",
     on: "the wave",
-    spot: { x: 66, bottom: WAVE_AT.bottom + 48, height: 28 },
+    spot: { x: 66, bottom: WAVE_AT.bottom + 46.3, height: 28 },
   },
 ];
 
 /** The slide's ridge from under Glacelle on, to where the ice runs out flat:
  *  the lane a rider is on, a little inside the edge. */
 const RIDGE: RidePoint[] = [
-  { x: 66, bottom: 61 },
-  { x: 69.5, bottom: 58.5 },
-  { x: 73, bottom: 53.4 },
-  { x: 76.4, bottom: 46 },
-  { x: 79.9, bottom: 38.5 },
-  { x: 83.4, bottom: 32 },
-  { x: 86.9, bottom: 26.8 },
-  { x: 88, bottom: 25.4 },
-  { x: 90.3, bottom: 22.9 },
-  { x: 95, bottom: 19.4 },
+  { x: 66, bottom: 62.3 },
+  { x: 70.2, bottom: 58.6 },
+  { x: 73, bottom: 55.7 },
+  { x: 75.8, bottom: 52.2 },
+  { x: 78.6, bottom: 48.3 },
+  { x: 81.4, bottom: 44 },
+  { x: 84.1, bottom: 38.8 },
+  { x: 86.9, bottom: 32.8 },
+  { x: 89, bottom: 28.7 },
+  { x: 90.5, bottom: 25.7 },
+  { x: 92.5, bottom: 21.8 },
+  { x: 95.3, bottom: 18 },
 ];
 
 /**
@@ -74,8 +77,8 @@ function slidDown(
 }
 const [YOU, GLACELLE] = AT_THE_TOP;
 const DOWN_THE_ICE = [
-  slidDown(YOU, { to: 88, lower: 2.4, at: 750, ms: 1500 }),
-  slidDown(GLACELLE, { to: 95, at: 600, ms: 1500 }),
+  slidDown(YOU, { to: 89, lower: 2.4, at: 750, ms: 1500 }),
+  slidDown(GLACELLE, { to: 95.3, at: 600, ms: 1500 }),
 ];
 
 /** On its boulder of ice, you on the ice beside it. */
@@ -138,7 +141,8 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 4600,
-        cues: [{ at: 700, cue: "slide" }],
+        // All the way down (DOWN_THE_ICE).
+        cues: [{ at: 600, cue: "iceSlide", cutAfter: 1650 }],
         camera: {
           from: { x: -5, y: 5, zoom: 1.12 },
           to: { x: -6.5, y: 2, zoom: 1.14 },

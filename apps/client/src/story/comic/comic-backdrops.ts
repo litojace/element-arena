@@ -17,9 +17,11 @@ import {
   type SceneBox,
 } from "./backdrops/backdrop";
 import type { Pace } from "./pace";
-import type { Comic, ComicProp } from "./comic-types";
+import type { Comic } from "./comic-types";
+import { lowGraphics } from "../../graphics-quality";
+import { looping } from "./loop-nodes";
+import { fallingRain, rainLanding } from "./rain-nodes";
 import { loadPictures } from "./scenery/pictures";
-import { PAINTED_ROCKS } from "./scenery/props";
 import { FRAME } from "./scenery/vale-frame";
 import { timed } from "./timed-picture";
 
@@ -36,20 +38,12 @@ export function picturesFor(backdrops: Iterable<ComicBackdrop>): string[] {
   return [...names];
 }
 
-/** A prop's painted picture: its own, or its rock's, if that has one. */
-const propPicture = (p: ComicProp): string | undefined =>
-  "picture" in p ? p.picture : PAINTED_ROCKS[p.rock];
-
 /** The painted props some pages' panels place, and what runs over them. */
 export function propPicturesFor({ pages }: Pick<Comic, "pages">): string[] {
   return pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
       (panel.props ?? [])
-        .flatMap((p) => [
-          propPicture(p),
-          "runs" in p ? p.runs?.picture : undefined,
-          "struck" in p ? p.struck?.picture : undefined,
-        ])
+        .flatMap((p) => [p.picture, p.runs?.picture, p.struck?.picture])
         .filter((name) => name !== undefined),
     ),
   );
@@ -60,24 +54,14 @@ export function propPicturesFor({ pages }: Pick<Comic, "pages">): string[] {
  * their painted props'), before they do.
  */
 export const loadScenery = (shown: Pick<Comic, "pages">, pace: Pace) =>
-  loadPictures(
-    [
-      ...picturesFor(
-        shown.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
-      ),
-      ...propPicturesFor(shown),
-    ],
-    pace.fetch,
-  );
-
-/** A prop's picture, decoded, or undefined (a rock keeps the kit's sprite). */
-export function paintedProp(
-  prop: ComicProp,
-  pictures: ReadonlyMap<string, HTMLImageElement>,
-) {
-  const name = propPicture(prop);
-  return name === undefined ? undefined : pictures.get(name);
-}
+  loadPictures(sceneryOf(shown), pace.fetch);
+/** The names of those pictures. */
+export const sceneryOf = (shown: Pick<Comic, "pages">) => [
+  ...picturesFor(
+    shown.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
+  ),
+  ...propPicturesFor(shown),
+];
 
 /**
  * CSS for a picture lying at `box` in the frame. The frame is fitted to the
@@ -107,6 +91,9 @@ export function layerPieces(
   return (BACKDROPS[backdrop].layers[layer] ?? []).flatMap((piece) => {
     const source = pictures.get(piece.picture);
     if (!source) return [];
+    if (piece.falls) return timed(piece, fallingRain(piece.falls, source.src));
+    if (piece.lands) return timed(piece, rainLanding(piece.lands, source));
+    if (piece.loops) return timed(piece, looping(piece.loops, source));
     const img = source.cloneNode() as HTMLImageElement;
     img.alt = "";
     img.setAttribute("aria-hidden", "true");
@@ -118,6 +105,7 @@ export function layerPieces(
       piece.box ? "is-boxed" : "",
       piece.lamplit ? "is-lamplit" : "",
       piece.rung ? "is-ringing" : "",
+      piece.strikes && !lowGraphics() ? "is-striking" : "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -131,6 +119,10 @@ export function layerPieces(
       const { at, hook } = piece.rung;
       img.style.setProperty("--ring-at", `${at}ms`);
       img.style.setProperty("--hook", `${hook.x}% ${hook.y}%`);
+    }
+    if (piece.strikes) {
+      img.style.setProperty("--strike-at", `${piece.strikes.at}ms`);
+      img.style.setProperty("--strike-every", `${piece.strikes.every}ms`);
     }
     return timed(piece, [img]);
   });

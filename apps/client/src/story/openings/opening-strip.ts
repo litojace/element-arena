@@ -1,14 +1,16 @@
 /**
  * A stage's opening on screen (openings.ts): one line at a time along the
- * foot of the court, its speaker's face and name with it. A tap anywhere,
- * Next, Space, Enter or the right arrow moves on; the player's reply, if
- * it has one, ends it. The briefing under it is hidden meanwhile, and the
+ * foot of the court, its speaker's face and name with it. Its button, Next
+ * (or Space, Enter, the right arrow), moves on, never a tap on the words or
+ * the court, and a quick double tap is one press; the player's reply, if it
+ * has one, ends it. The briefing under it is hidden meanwhile, and the
  * court shows (themes/poster/story-opening.css).
  */
 import { CHARACTERS } from "@arena/shared";
 import { fighterPortrait } from "../../fighter-art";
 import { t } from "../../i18n";
 import { avatar, button } from "../../ui/components";
+import { pressGuard } from "../press-guard";
 import type { OpeningScript } from "./openings";
 
 /** While it is up, and until the room's clock starts, the briefing is hidden. */
@@ -28,6 +30,7 @@ export function sayOpening(opening: OpeningScript): Promise<boolean> {
   strip.setAttribute("role", "dialog");
   strip.setAttribute("aria-modal", "true");
   strip.setAttribute("aria-label", t("story.comic.label"));
+  const counts = pressGuard();
   let at = 0;
 
   const draw = () => {
@@ -48,6 +51,7 @@ export function sayOpening(opening: OpeningScript): Promise<boolean> {
 
   return new Promise((resolve) => {
     const onward = () => {
+      if (!counts()) return;
       if (++at < lines.length) return draw();
       close?.(true);
     };
@@ -64,7 +68,9 @@ export function sayOpening(opening: OpeningScript): Promise<boolean> {
       if (!said) document.body.classList.remove(HIDES_BRIEFING);
       resolve(said);
     };
-    strip.addEventListener("click", onward);
+    strip.addEventListener("click", (event) => {
+      if ((event.target as Element).closest("[data-opening]")) onward();
+    });
     document.addEventListener("keydown", onKey, true);
     document.body.classList.add(HIDES_BRIEFING);
     document.body.append(strip);

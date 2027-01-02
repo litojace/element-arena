@@ -196,6 +196,7 @@ import { RaidWorld } from "./raid-world";
 import { ambientFighters, petAura } from "./own-first";
 import { PLATE_UNDER, PlateSides } from "./plate-sides";
 import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
+import type { Cover } from "./cover-order";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
 import { raidTargets } from "../raid-targets";
@@ -394,6 +395,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * never waits on it for good.
    */
   groundReady(s: Snapshot) {
+    if (!kit.lagoonReady(this, s)) return false;
     const wanted = this.groundOfSnapshot(s).id;
     if (wanted === this.floorArena && this.floorPending.size === 0) return true;
     return !!this.ground?.stalled(
@@ -418,7 +420,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     string,
     {
       img: Phaser.GameObjects.Image;
-      o: { x: number; y: number; w: number; h: number };
+      o: Cover;
       shifting?: boolean;
     }[]
   >();
@@ -1499,7 +1501,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     );
     // So are the arena's painted pieces (islands, rune pads and the rest).
     if (state?.raid) {
-      kit.prewarmLagoon(this, state);
+      // Its picture may still be on its way: groundReady asks again.
+      kit.lagoonReady(this, state);
       kit.prewarmCloudDeck(this, state);
     }
     battleQuality.restart();
@@ -2988,7 +2991,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         // First Tussle: your champion leans down and bumps back.
         const lean = kit.bumpBack(state, p, this.places.othersTime());
         rig.render(
-          { ...pose, angle: turned, moveAngle: walk },
+          { ...pose, angle: turned, moveAngle: walk, lean: lean?.turn },
           x + (lean?.x ?? 0),
           y - jump + (lean?.y ?? 0),
           this.feelClock,
@@ -2998,7 +3001,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           // stay on the shadow's ground while a jump or glide lifts it.
           feetY,
         );
-        if (lean) rig.root.rotation += lean.turn;
         if ((this.flashUntil.get(p.id) ?? 0) > feelNow) flashWhite(rig.root);
         this.statusMarks.frost(rig.root, marks.freeze);
         // The captain: a crown of violet crystals over its head (in front

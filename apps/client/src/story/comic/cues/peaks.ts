@@ -1,14 +1,14 @@
 /**
  * Candlewax Peaks' sounds, from chapter 6's sound notes
  * (docs/story/chapter-6.md on claude/story-design). Any comic may play them.
- * A cheer from the kids is the Shallows' `cheer`, a bubble's soft pop their
- * `blip`; the breath in the dark is the Heights' `gasp`; Lumoth's wings and the embers hissing out are the Promenade's
- * `flutter` and `sizzle`; the storm's two claps are the Coilworks' `thunder`
+ * A bubble's soft pop is the Shallows' `blip`; the breath in the dark is the
+ * Heights' `gasp`; Lumoth's wings and the embers hissing out are the
+ * Promenade's `flutter` and `sizzle`; the storm's two claps are the Coilworks' `thunder`
  * and `grumble`; the hidden hum and the Keeper's LA are everyone's (notes.ts).
  */
 import type { NoiseLayer, ToneLayer } from "../../../sfx";
 import type { CueSpec } from "./cue";
-import { bubble, recipe, ring, rush } from "./recipe-parts";
+import { bubble, recipe, rush } from "./recipe-parts";
 
 /** A snap of burning wood, a tap, a creak's tick: noise, gone at once. */
 const snap = (at: number, hz: number, level: number, length = 0.04) =>
@@ -38,14 +38,6 @@ const creaking = (ticks: number, length: number, hz: number) =>
   );
 
 export const PEAKS_CUES = {
-  // Wind on bare rock, up on the slope and in the canyon.
-  rockWind: {
-    recording: "story-rock-wind",
-    recipe: recipe(
-      0.5,
-      rush(1.6, 480, 760, 0.2, { flutter: { rate: 2, depth: 0.4 } }),
-    ),
-  },
   // Lumiwick laughing, near enough to hear the words.
   cackle: { recording: "story-cackle", recipe: recipe(1.5, ...cackle) },
   // The same, far up, with the cliffs answering.
@@ -127,24 +119,6 @@ export const PEAKS_CUES = {
       ...[0.45, 0.7, 0.95, 1.2, 1.4].map((at) => snap(at, 2600, 0.24)),
     ),
   },
-  // A door opening on the square.
-  door: {
-    recording: "story-door",
-    recipe: recipe(
-      -2,
-      bubble(0.05, 190, 0.3, 0.08),
-      snap(0.05, 1500, 0.2),
-      ...creaking(6, 0.25, 1100).map((l) => ({ ...l, at: l.at! + 0.32 })),
-    ),
-  },
-  // The whole village, cheering softly.
-  softCheer: {
-    recording: "story-soft-cheer",
-    recipe: recipe(
-      -3,
-      rush(1.6, 700, 1000, 0.22, { flutter: { rate: 5, depth: 0.4 } }),
-    ),
-  },
   // A chestnut rolling off, far across the grove.
   nut: {
     recording: "story-nut",
@@ -193,10 +167,5 @@ export const PEAKS_CUES = {
   knot: {
     recording: "story-knot",
     recipe: recipe(2, ...creaking(7, 0.5, 1000), snap(0.52, 1600, 0.3)),
-  },
-  // The kite's string, creaking under the pull.
-  kiteString: {
-    recording: "story-string",
-    recipe: recipe(0, ...creaking(7, 0.8, 1250), ring(0.1, 330, 0.02, 0.7)),
   },
 } satisfies Record<string, CueSpec>;

@@ -622,7 +622,7 @@ function flying(
   fx.floorSolid
     .fillStyle(LEAF.ink, 0.22 * free)
     .fillEllipse(p.x, p.y + 2, l.long * 0.8, l.long * 0.35, 10);
-  const g = blade ?? fx.stand(p.y);
+  const g = blade ?? fx.stand(p.y, { x: p.x, up: high });
   // The air it cuts, drawn out behind it.
   g.lineStyle(3, 0xf4ffe0, 0.55 * Math.sin(Math.PI * f)).lineBetween(
     p.x,

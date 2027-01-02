@@ -10,6 +10,8 @@ import {
 // Migration 051: the Journey's Lv 55–100 cosmetics, granted on the way up
 // and backfilled for everyone already past their level.
 const MIGRATION = "051_level_cosmetics.sql";
+/** Today's curve from Lv 60, which the shared levelThreshold below reads. */
+const CURVE = "20270101090000_levels_60_to_100.sql";
 const NEW_ITEMS = [
   "prism-frame",
   "nova-entrance",
@@ -104,8 +106,9 @@ beforeAll(async () => {
     .filter((f) => f.endsWith(".sql"))
     .sort();
   expect(files).toContain(MIGRATION);
-  // The database as it is before this migration.
+  // The database as it is before this migration, on today's curve.
   for (const f of files.filter((f) => f < MIGRATION)) await run(f);
+  await run(CURVE);
   for (const p of Object.values(players)) {
     await db.exec(
       `reset role;insert into auth.users values('${p.id}','{"display_name":"Level tester"}')`,

@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { CLASSIC } from "./cast";
 import {
   createRoom,
@@ -6,8 +6,10 @@ import {
   openPlayPanel,
   pushUntilBattle,
   snap,
-  exposeBattleGame,
 } from "./helpers";
+import { climb, courtContext, hookGame, raiseFloors } from "./spire-climb";
+import { carriesCrystals, expectCrystals } from "./spire-crystals";
+import { skyPieces } from "./spire-pieces";
 import {
   SPIRE_STAIRS,
   spireCourtLayout,
@@ -54,6 +56,9 @@ const SIZES = [
   { name: "932x430", width: 932, height: 430, phone: true, floors: [9] },
   { name: "ipad", width: 1180, height: 820, phone: true, floors: [1, 10] },
 ];
+/** The stairs' frames, on a painted zone or a modeled one. */
+const STAIRS = /^(stairs|cover-\d+)$/,
+  STAIRS_LIT = /^(stairs-lit|lit-\d+)$/;
 const KINDS: Record<number, "wave" | "elite" | "boss"> = {
   1: "wave",
   5: "elite",
@@ -61,40 +66,6 @@ const KINDS: Record<number, "wave" | "elite" | "boss"> = {
   10: "boss",
 };
 
-/**
- * A context whose raids show the whole court ("Whole court in raids"): these
- * checks read the court's art and every fighter on it. The floor tests below
- * keep the phone's follow camera.
- */
-async function courtContext(
-  browser: Browser,
-  options: Parameters<Browser["newContext"]>[0],
-) {
-  const context = await browser.newContext(options);
-  await context.addInitScript(() =>
-    localStorage.setItem("arena-controls", JSON.stringify({ raidCourt: true })),
-  );
-  return context;
-}
-
-/** Expose the battle's game (after the arena prewarm line in main.ts). */
-async function hookGame(page: Page) {
-  await exposeBattleGame(
-    page,
-    "__spireGame",
-    "window.__paintCourt=kit.paintIllustratedRaidFloor;",
-  );
-}
-async function climb(page: Page, floor: number, ceiling?: number) {
-  await page.evaluate(
-    ({ floor, ceiling }) =>
-      (window as any).__room("spire", { stage: "playing", floor, ceiling }),
-    { floor, ceiling },
-  );
-  await openPlayPanel(page);
-  await createRoom(page);
-  await pushUntilBattle(page);
-}
 /** What the scene shows of the Spire's court, once its floor is drawn. */
 async function court(page: Page) {
   // The court is painted off the frame (court-paint/) and shows once every
@@ -123,10 +94,17 @@ async function court(page: Page) {
       artwork: scene.floor.texture.getSourceImage().dataset?.raidArtwork as
         string | undefined,
       tint: scene.floor.tintTopLeft as number,
-      blocks: named("spire-block").map(box),
-      stairs: named("spire-stairs")
-        .filter((o: any) => o.name === "spire-stairs")
-        .map(box),
+      // A painted zone names its stones "block" and "stairs"; a modeled one
+      // (courts/modeled-spire.ts) names every piece "cover", the stairs the one
+      // at the platform's edge.
+      blocks: [
+        ...named("spire-block"),
+        ...named("spire-cover").filter((o: any) => o.x > 0),
+      ].map(box),
+      stairs: [
+        ...named("spire-stairs").filter((o: any) => o.name === "spire-stairs"),
+        ...named("spire-cover").filter((o: any) => o.x <= 0),
+      ].map(box),
       number: named("spire-number").length,
       sky: named("spire-sky-").length,
       pillars: named("pillar-block").length,
@@ -181,7 +159,7 @@ for (const size of SIZES)
           ),
         ).toBeGreaterThan(0.8);
         // Round the court: the Spire's sky, not the raid's dimmed floor.
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(1));
         expect(c.surround).toBe(0);
         if (KINDS[floor] === "boss") {
           // Floor 10: Cragmuff's court, with the summit grade and its pillars.
@@ -219,7 +197,7 @@ for (const size of SIZES)
             2 + (SPIRE_STAIRS.y + SPIRE_STAIRS.h) / 10000,
             6,
           );
-          expect(c.stairs[0].frame).toBe("stairs");
+          expect(c.stairs[0].frame).toMatch(STAIRS);
           // Higher floors are in a cooler, dimmer light.
           if (floor === 1) expect(c.tint).toBe(0xffffff);
           else expect(c.tint).toBeLessThan(0xffffff);
@@ -243,7 +221,7 @@ test("the stairs light when a floor is cleared, and the next floor is ready", as
     await hookGame(page);
     const errors = await openHub(page);
     await climb(page, 1);
-    expect((await court(page)).stairs[0].frame).toBe("stairs");
+    expect((await court(page)).stairs[0].frame).toMatch(STAIRS);
     // Beat every Echo of both waves.
     for (let i = 0; i < 12; i++) {
       const cleared = await page.evaluate(() => {
@@ -257,7 +235,7 @@ test("the stairs light when a floor is cleared, and the next floor is ready", as
     }
     await expect
       .poll(async () => (await court(page)).stairs[0]?.frame)
-      .toBe("stairs-lit");
+      .toMatch(STAIRS_LIT);
     // Floor 2 is painted while the stairs are open (not when it starts).
     await expect
       .poll(() =>
@@ -281,7 +259,7 @@ test("the stairs light when a floor is cleared, and the next floor is ready", as
     }
     await expect.poll(async () => (await court(page)).blocks.length).toBe(2);
     const after = await court(page);
-    expect(after.stairs[0].frame).toBe("stairs");
+    expect(after.stairs[0].frame).toMatch(STAIRS);
     expect(
       await page.evaluate(() =>
         (window as any).__spireGame.scene
@@ -352,7 +330,7 @@ test("floor 9 to floor 10 in the same room: the summit court, nothing loaded mid
     const top = await court(page);
     expect(top.blocks).toEqual([]);
     expect(top.pillars).toBeGreaterThanOrEqual(4);
-    expect(top.sky).toBe(4);
+    expect(top.sky).toBe(skyPieces(1));
     // Painted in code: nothing fetched before or during floor 10.
     expect(art).toEqual([]);
     await page.waitForTimeout(500);
@@ -479,23 +457,20 @@ test("high floors keep amber crystals and a readable floor number", async ({
     const tints = await page.evaluate(() => {
       const scene = (window as any).__spireGame.scene.getScene("arena");
       return scene.children.list
-        .filter((o: any) => /^spire-(block|stairs$|number)/.test(o.name ?? ""))
+        .filter((o: any) =>
+          /^spire-(block|cover-|stairs$|number)/.test(o.name ?? ""),
+        )
         .map((o: any) => o.tintTopLeft);
     });
 
-    // Floor 9's crystals: bright, warm amber pixels.
-    const crystal = await atlasPixels(page, "spire-court-1-9", "block0");
-    const amber = crystal.filter((p) => p.lum > 170 && p.warm > 90).length;
     // The number: a dark groove round a bright inlay (a fair share of each).
     const number = (await atlasPixels(page, "spire-court-1-9", "number")).map(
       (p) => p.lum,
     );
     const dark = number.filter((l) => l < 70).length / number.length,
       bright = number.filter((l) => l > 190).length / number.length;
-    console.log(
-      JSON.stringify({ amber: amber / crystal.length, dark, bright }),
-    );
-    expect(amber / crystal.length).toBeGreaterThan(0.08);
+    console.log(JSON.stringify({ dark, bright }));
+    await expectCrystals(page, 1);
     expect(dark).toBeGreaterThan(0.15);
     expect(bright).toBeGreaterThan(0.25);
     expect(tints.length).toBeGreaterThan(4);
@@ -516,36 +491,6 @@ test("high floors keep amber crystals and a readable floor number", async ({
 // page and each snapshot is shown ten floors higher (same place in the
 // zone, so the same layout): the client reads floor 11–19, zone 2.
 
-/** Show every pushed snapshot `by` floors higher (a copy: the room is untouched). */
-async function raiseFloors(page: Page, by: number) {
-  await page.evaluate((by) => {
-    const w = window as any;
-    w.__push = () => {
-      const s = w.__snap,
-        spire = s?.raid?.spire;
-      w.__sock.fire(
-        "state",
-        spire
-          ? {
-              ...s,
-              raid: {
-                ...s.raid,
-                spire: {
-                  ...spire,
-                  floor: spire.floor + by,
-                  ceiling: (spire.ceiling ?? 0) + by,
-                  // The climb's zone (the snapshot names it), raised too.
-                  ...(spire.zone === undefined
-                    ? {}
-                    : { zone: spire.zone + Math.round(by / 10) }),
-                },
-              },
-            }
-          : s,
-      );
-    };
-  }, by);
-}
 const ZONE2_SIZES = [
   { ...DESKTOP, floors: [11, 15, 19] },
   {
@@ -595,7 +540,7 @@ for (const size of ZONE2_SIZES)
             `spire-court-2-${floor}`,
           ),
         ).toBe(true);
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(2));
         expect(c.surround).toBe(0);
         expect(c.pillars).toBe(0);
         expect(c.number).toBe(1);
@@ -628,7 +573,7 @@ for (const size of [
   { name: "844x390", width: 844, height: 390 },
   { name: "667x375", width: 667, height: 375 },
 ])
-  for (const floor of [11, 19])
+  for (const floor of [11, 15, 19])
     test(`zone 2: aquamarine crystals and a readable floor number on floor ${floor} at ${size.name}`, async ({
       browser,
     }, info) => {
@@ -655,41 +600,14 @@ for (const size of [
               .textures.exists(key),
           key,
         );
-        // The cover's crystals: bright aquamarine pixels (blue-green).
-        const crystal = await atlasPixels(page, key, "block0");
-        const sea = await page.evaluate(
-          ({ key }) => {
-            const scene = (window as any).__spireGame.scene.getScene("arena");
-            const tex = scene.textures.get(key);
-            const f = tex.get("block0");
-            const d = (tex.getSourceImage() as HTMLCanvasElement)
-              .getContext("2d")!
-              .getImageData(f.cutX, f.cutY, f.cutWidth, f.cutHeight).data;
-            let n = 0,
-              teal = 0;
-            for (let i = 0; i < d.length; i += 4) {
-              if (d[i + 3] <= 200) continue;
-              n++;
-              const lum = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
-              if (lum > 150 && d[i + 1] - d[i] > 60 && d[i + 2] - d[i] > 50)
-                teal++;
-            }
-            return teal / n;
-          },
-          { key },
-        );
         // The number: a dark groove round a bright inlay.
         const number = (await atlasPixels(page, key, "number")).map(
           (p) => p.lum,
         );
         const dark = number.filter((l) => l < 70).length / number.length,
           bright = number.filter((l) => l > 190).length / number.length;
-        // The block's stone stands out from the floor round it (it is
-        // paler, or darker on the dusk floors: never the same).
-        console.log(
-          JSON.stringify({ teal: sea, dark, bright, n: crystal.length }),
-        );
-        expect(sea).toBeGreaterThan(0.08);
+        console.log(JSON.stringify({ dark, bright }));
+        if (carriesCrystals(floor)) await expectCrystals(page, 2);
         expect(dark).toBeGreaterThan(0.15);
         expect(bright).toBeGreaterThan(0.25);
         await snap(
@@ -781,7 +699,7 @@ test("floor 20: the lagoon's summit grade, painted on floor 19, nothing fetched 
     expect(art).toEqual([]);
     expect(art.every((a) => a.floor === 19)).toBe(true);
     const c = await court(page);
-    expect(c.sky).toBe(4);
+    expect(c.sky).toBe(skyPieces(2));
     expect(c.blocks).toEqual([]);
     await page.waitForTimeout(500);
     await snap(page, info, "spire-court-floor-20-lagoon-summit-844x390");
@@ -894,7 +812,7 @@ for (const size of ZONE3_SIZES)
               .textures.exists(key),
           `spire-court-3-${floor}`,
         );
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(3));
         expect(c.surround).toBe(0);
         expect(c.pillars).toBe(0);
         expect(c.number).toBe(1);
@@ -973,11 +891,6 @@ for (const size of [
               .textures.exists(key),
           key,
         );
-        // The cover's crystals: bright candle-gold pixels.
-        const crystal = await atlasPixels(page, key, "block0");
-        const gold =
-          crystal.filter((p) => p.lum > 170 && p.warm > 60).length /
-          crystal.length;
         // The number: a dark groove round a bright inlay.
         const number = (await atlasPixels(page, key, "number")).map(
           (p) => p.lum,
@@ -1035,7 +948,6 @@ for (const size of [
           JSON.stringify({
             floor,
             size: size.name,
-            gold: +gold.toFixed(3),
             dark: +dark.toFixed(3),
             bright: +bright.toFixed(3),
             inlay: Math.round(inlay),
@@ -1047,7 +959,7 @@ for (const size of [
           }),
         );
         await shot(page, `z3-floor-${floor}-read-${size.name}`);
-        expect(gold).toBeGreaterThan(0.08);
+        if (carriesCrystals(floor)) await expectCrystals(page, 3);
         expect(dark).toBeGreaterThan(0.15);
         expect(bright).toBeGreaterThan(0.25);
         expect(inlay).toBeGreaterThan(200);
@@ -1159,7 +1071,7 @@ test("floor 30: Inkpurr's Lantern Yard with its summit grade, painted on floor 2
     expect(art).toEqual([]);
     expect(art.every((a) => a.floor === 29)).toBe(true);
     const c = await court(page);
-    expect(c.sky).toBe(4);
+    expect(c.sky).toBe(skyPieces(3));
     expect(c.blocks).toEqual([]);
     await page.waitForTimeout(500);
     await snap(page, info, "spire-court-floor-30-yard-summit-844x390");
@@ -1346,7 +1258,7 @@ for (const size of ZONE4_SIZES)
               .textures.exists(key),
           `spire-court-4-${floor}`,
         );
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(4));
         expect(c.surround).toBe(0);
         expect(c.pillars).toBe(0);
         expect(c.number).toBe(1);
@@ -1405,28 +1317,6 @@ for (const size of [
               .getScene("arena")
               .textures.exists(key),
           key,
-        );
-        // The cover: bright rose crystal pixels, against its pale stone.
-        const rose = await page.evaluate(
-          ({ key }) => {
-            const scene = (window as any).__spireGame.scene.getScene("arena");
-            const tex = scene.textures.get(key);
-            const f = tex.get("block0");
-            const d = (tex.getSourceImage() as HTMLCanvasElement)
-              .getContext("2d")!
-              .getImageData(f.cutX, f.cutY, f.cutWidth, f.cutHeight).data;
-            let n = 0,
-              hit = 0;
-            for (let i = 0; i < d.length; i += 4) {
-              if (d[i + 3] <= 200) continue;
-              n++;
-              const lum = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
-              if (lum > 150 && d[i] - d[i + 1] > 50 && d[i] - d[i + 2] > 15)
-                hit++;
-            }
-            return hit / n;
-          },
-          { key },
         );
         // The number: a dark groove round a bright inlay.
         const number = (await atlasPixels(page, key, "number")).map(
@@ -1491,7 +1381,6 @@ for (const size of [
             floor,
             size: size.name,
             real: ZONE4_REAL,
-            rose: +rose.toFixed(3),
             dark: +dark.toFixed(3),
             bright: +bright.toFixed(3),
             inlay: Math.round(inlay),
@@ -1503,7 +1392,7 @@ for (const size of [
           }),
         );
         await shot4(page, `z4-floor-${floor}-read-${size.name}`);
-        expect(rose).toBeGreaterThan(0.06);
+        if (carriesCrystals(floor)) await expectCrystals(page, 4);
         expect(dark).toBeGreaterThan(0.15);
         expect(bright).toBeGreaterThan(0.25);
         expect(inlay).toBeGreaterThan(200);
@@ -1705,7 +1594,7 @@ test("floor 40: Snoozaku's Cloud Deck with its summit grade, painted on floor 39
     expect(art).toEqual([]);
     expect(art.every((a) => a.floor === 39)).toBe(true);
     const c = await court(page);
-    expect(c.sky).toBe(4);
+    expect(c.sky).toBe(skyPieces(4));
     expect(c.blocks).toEqual([]);
     await page.waitForTimeout(500);
     await snap(page, info, "spire-court-floor-40-deck-summit-844x390");
@@ -2022,7 +1911,7 @@ for (const size of ZONE5_SIZES)
               .textures.exists(key),
           `spire-court-5-${floor}`,
         );
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(5));
         expect(c.surround).toBe(0);
         expect(c.pillars).toBe(0);
         expect(c.number).toBe(1);
@@ -2087,41 +1976,6 @@ for (const size of [
               .textures.exists(key),
           key,
         );
-        // The cover: clear, cool crystal pixels against its warm stone, and
-        // the prism's facets in every band of the spectrum.
-        const cover = await page.evaluate(
-          ({ key }) => {
-            const scene = (window as any).__spireGame.scene.getScene("arena");
-            const tex = scene.textures.get(key);
-            const f = tex.get("block0");
-            const d = (tex.getSourceImage() as HTMLCanvasElement)
-              .getContext("2d")!
-              .getImageData(f.cutX, f.cutY, f.cutWidth, f.cutHeight).data;
-            let n = 0,
-              cool = 0;
-            const bands = new Set<number>();
-            for (let i = 0; i < d.length; i += 4) {
-              if (d[i + 3] <= 200) continue;
-              n++;
-              const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
-              const lum = 0.3 * r + 0.59 * g + 0.11 * b;
-              if (lum > 140 && b - r > 15) cool++;
-              const hi = Math.max(r, g, b),
-                lo = Math.min(r, g, b);
-              if (hi - lo < 70 || hi < 150) continue;
-              // The pixel's hue, in sixths (red, yellow, green, cyan, blue…).
-              const h =
-                hi === r
-                  ? ((g - b) / (hi - lo) + 6) % 6
-                  : hi === g
-                    ? (b - r) / (hi - lo) + 2
-                    : (r - g) / (hi - lo) + 4;
-              bands.add(Math.floor(h + 0.5) % 6);
-            }
-            return { cool: cool / n, bands: bands.size };
-          },
-          { key },
-        );
         // The number: a dark groove round a bright inlay.
         const number = (await atlasPixels(page, key, "number")).map(
           (p) => p.lum,
@@ -2185,7 +2039,6 @@ for (const size of [
             floor,
             size: size.name,
             real: ZONE5_REAL,
-            cover,
             dark: +dark.toFixed(3),
             bright: +bright.toFixed(3),
             inlay: Math.round(inlay),
@@ -2231,8 +2084,7 @@ for (const size of [
         // took (0.04), no more.
         expect(pale.glacelle).toBeGreaterThan(0.56);
         expect(pale.sunbara).toBeGreaterThan(0.48);
-        expect(cover.cool).toBeGreaterThan(0.04);
-        expect(cover.bands).toBeGreaterThanOrEqual(4);
+        if (carriesCrystals(floor)) await expectCrystals(page, 5);
         expect(dark).toBeGreaterThan(0.15);
         expect(bright).toBeGreaterThan(0.25);
         expect(inlay).toBeGreaterThan(200);
@@ -2477,7 +2329,7 @@ test("floor 50: Prismell's Sun Atrium with its summit grade, painted on floor 49
     expect(art).toEqual([]);
     expect(art.every((a) => a.floor === 49)).toBe(true);
     const c = await court(page);
-    expect(c.sky).toBe(4);
+    expect(c.sky).toBe(skyPieces(5));
     expect(c.blocks).toEqual([]);
     // Its own floor draws the atrium (mirrors, the skylight) on top.
     await expect.poll(() => atriumPieceCount(page)).toBeGreaterThan(0);
@@ -2761,7 +2613,7 @@ for (const size of ZONE6_SIZES)
               .textures.exists(key),
           `spire-court-6-${floor}`,
         );
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(6));
         expect(c.surround).toBe(0);
         expect(c.pillars).toBe(0);
         expect(c.number).toBe(1);
@@ -2825,31 +2677,6 @@ for (const size of [
               .getScene("arena")
               .textures.exists(key),
           key,
-        );
-        // The cover: warm fire-opal and lantern-lit pixels against its
-        // basalt, and red lantern paper on it.
-        const cover = await page.evaluate(
-          ({ key }) => {
-            const scene = (window as any).__spireGame.scene.getScene("arena");
-            const tex = scene.textures.get(key);
-            const f = tex.get("block0");
-            const d = (tex.getSourceImage() as HTMLCanvasElement)
-              .getContext("2d")!
-              .getImageData(f.cutX, f.cutY, f.cutWidth, f.cutHeight).data;
-            let n = 0,
-              fire = 0,
-              paper = 0;
-            for (let i = 0; i < d.length; i += 4) {
-              if (d[i + 3] <= 200) continue;
-              n++;
-              const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
-              const lum = 0.3 * r + 0.59 * g + 0.11 * b;
-              if (lum > 150 && r - b > 80) fire++;
-              if (r > 170 && r - g > 70 && r - b > 70) paper++;
-            }
-            return { fire: fire / n, paper: paper / n };
-          },
-          { key },
         );
         // The number: a dark groove round a bright inlay.
         const number = (await atlasPixels(page, key, "number")).map(
@@ -2917,7 +2744,6 @@ for (const size of [
             floor,
             size: size.name,
             real: ZONE6_REAL,
-            cover,
             dark: +dark.toFixed(3),
             bright: +bright.toFixed(3),
             inlay: Math.round(inlay),
@@ -2946,8 +2772,7 @@ for (const size of [
         expect(hot.cindrake).toBeGreaterThan(0.6);
         expect(hot.pyranda).toBeGreaterThan(0.5);
         expect(hot.duskveil).toBeGreaterThan(0.6);
-        expect(cover.fire).toBeGreaterThan(0.03);
-        expect(cover.paper).toBeGreaterThan(0.005);
+        if (carriesCrystals(floor)) await expectCrystals(page, 6);
         expect(dark).toBeGreaterThan(0.15);
         expect(bright).toBeGreaterThan(0.2);
         expect(inlay).toBeGreaterThan(190);
@@ -3153,7 +2978,7 @@ test("floor 60: Lumiwick's Sky Terrace with its summit grade, painted on floor 5
     expect(art).toEqual([]);
     expect(art.every((a) => a.floor === 59)).toBe(true);
     const c = await court(page);
-    expect(c.sky).toBe(4);
+    expect(c.sky).toBe(skyPieces(6));
     expect(c.blocks).toEqual([]);
     // Its own floor draws the terrace (braziers, their rings) on top.
     await expect.poll(() => terracePieceCount(page)).toBeGreaterThan(0);
@@ -3426,7 +3251,7 @@ for (const size of ZONE7_SIZES)
               .textures.exists(key),
           `spire-court-7-${floor}`,
         );
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(7));
         expect(c.surround).toBe(0);
         expect(c.pillars).toBe(0);
         expect(c.number).toBe(1);
@@ -3490,28 +3315,6 @@ for (const size of [
               .getScene("arena")
               .textures.exists(key),
           key,
-        );
-        // The cover: electric yellow crystal and bolt plates against its
-        // slate.
-        const cover = await page.evaluate(
-          ({ key }) => {
-            const scene = (window as any).__spireGame.scene.getScene("arena");
-            const tex = scene.textures.get(key);
-            const f = tex.get("block0");
-            const d = (tex.getSourceImage() as HTMLCanvasElement)
-              .getContext("2d")!
-              .getImageData(f.cutX, f.cutY, f.cutWidth, f.cutHeight).data;
-            let n = 0,
-              yellow = 0;
-            for (let i = 0; i < d.length; i += 4) {
-              if (d[i + 3] <= 200) continue;
-              n++;
-              const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
-              if (r > 200 && g > 160 && b < 120) yellow++;
-            }
-            return { yellow: yellow / n };
-          },
-          { key },
         );
         // The number: a dark groove round a bright inlay.
         const number = (await atlasPixels(page, key, "number")).map(
@@ -3584,7 +3387,6 @@ for (const size of [
           JSON.stringify({
             floor,
             size: size.name,
-            cover,
             dark: +dark.toFixed(3),
             bright: +bright.toFixed(3),
             inlay: Math.round(inlay),
@@ -3601,7 +3403,7 @@ for (const size of [
           }),
         );
         await shot7(page, `z7-floor-${floor}-read-${size.name}`);
-        expect(cover.yellow).toBeGreaterThan(0.02);
+        if (carriesCrystals(floor)) await expectCrystals(page, 7);
         expect(dark).toBeGreaterThan(0.15);
         expect(bright).toBeGreaterThan(0.2);
         expect(inlay).toBeGreaterThan(190);
@@ -3843,7 +3645,7 @@ test("floor 70: the Storm Twins' Conductor Ring with its summit grade, painted o
     expect(art).toEqual([]);
     expect(art.every((a) => a.floor === 69)).toBe(true);
     const c = await court(page);
-    expect(c.sky).toBe(4);
+    expect(c.sky).toBe(skyPieces(7));
     expect(c.blocks).toEqual([]);
     // Its own floor draws the ring (posts, filament pulses) on top.
     await expect.poll(() => ringPieceCount(page)).toBeGreaterThan(0);

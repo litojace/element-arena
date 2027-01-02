@@ -31,8 +31,6 @@ import { preparePhoto } from "./avatar-photo";
 import { idle } from "./svg-raster";
 import type { FitFocus, FittingRoom } from "./screens/fitting-room";
 import {
-  founderState,
-  loadFounder,
   recoverFounder,
   resetFounder,
   type FounderDeps,
@@ -148,7 +146,7 @@ import { loadStamps } from "./story/load-stamps";
 import type { HistoryQuery } from "./screens/match-history";
 import type { ProfileData } from "./screens/profile-view";
 import { openRanks, type RanksScreen } from "./screens/ranks";
-import type { RanksData } from "./screens/ranks-view";
+import type { RanksData, RanksScope } from "./screens/ranks-view";
 import {
   openFriends,
   readPinnedFriends,
@@ -157,7 +155,18 @@ import {
 } from "./screens/friends";
 import type { FriendsData, FriendsRoom } from "./screens/friends-view";
 import { authLine } from "./auth/auth-problem";
-import { ApiProblem, isSuspended, problemLine } from "./net/api-problem";
+import {
+  ApiProblem,
+  isSuspended,
+  problemLine,
+  untoldPurchases,
+} from "./net/api-problem";
+import {
+  ACCOUNT_PURCHASES_API,
+  NO_PURCHASES,
+  accountPurchasesSchema,
+  type AccountPurchases,
+} from "../../../packages/shared/src/account-purchases";
 import { askApi, type AskOptions } from "./net/api-request";
 import type { NewItems } from "./new-marks/new-items";
 import { denItem, itemPlace, titleItem } from "./new-marks/item-place";
@@ -1569,17 +1578,17 @@ export class AccountUI {
   /**
    * Delete the account that is signed in, for good: the server deletes the
    * login and everything that's yours (and revokes Sign in with Apple when
-   * it kept the app's token). `purchasesLost`: the player was told that a
-   * store purchase goes with it; the server refuses with 409 when they
-   * weren't.
+   * it kept the app's token). `told`: the purchases the player was told go
+   * with it; the server refuses when it knows of more (untoldPurchases).
    */
-  async deleteAccount(purchasesLost: boolean) {
+  async deleteAccount(told: AccountPurchases) {
     const apple = !!this.session?.user.identities?.some(
       (i) => i.provider === "apple",
     );
     const reply = (await this.api("/api/account/delete", {
       confirm: true,
-      purchasesLost: purchasesLost || undefined,
+      purchasesLost: told.founder || undefined,
+      coinsLost: told.coins,
     })) as { appleRevoked?: boolean };
     this.confirmedGuestLogout = false;
     await this.signOutHere(true);
@@ -2665,7 +2674,12 @@ export class AccountUI {
   private profileHost?: HTMLElement;
   private profileData: Pick<
     ProfileData,
-    "progress" | "progressProblem" | "raids" | "nameStatus" | "stamps"
+    | "progress"
+    | "progressProblem"
+    | "raids"
+    | "nameStatus"
+    | "stamps"
+    | "purchases"
   > = { progress: null, raids: null, nameStatus: null };
   /**
    * The player card and profile: a panel inside the Lobby (HUD → your
@@ -2781,14 +2795,16 @@ export class AccountUI {
         deleteAccount: async () => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.card"));
-          // The server asks again when the account owns the Founder pack
-          // and the form didn't say so: the form then shows the warning.
-          await this.deleteAccount(!!founderState().status?.owned).catch(
-            async (error: { status?: number }) => {
-              if (error.status === 409) await loadFounder(this.founderDeps());
-              throw error;
-            },
-          );
+          // The server asks again when the account bought something the form
+          // didn't name: the form then names it.
+          await this.deleteAccount(
+            this.profileData.purchases ?? NO_PURCHASES,
+          ).catch((error: unknown) => {
+            const purchases = untoldPurchases(error);
+            if (purchases)
+              this.profileData = { ...this.profileData, purchases };
+            throw error;
+          });
         },
         retry: () => this.loadProfile(accountId),
         ranks: () => void this.showLeaderboard(),
@@ -2818,10 +2834,16 @@ export class AccountUI {
       void loadFriendsMet(accountId, (path) => this.api(path)).then(() =>
         this.profileScreen?.refresh(),
       );
-    // Whether the account owns a store purchase, for the delete warning.
-    void loadFounder(this.founderDeps()).then(() =>
-      this.profileScreen?.refresh(),
-    );
+    // What the account bought for real money, for the delete warning.
+    void this.api(ACCOUNT_PURCHASES_API)
+      .then((said) => {
+        const purchases = accountPurchasesSchema.parse(said);
+        if (this.account?.id !== accountId) return;
+        this.profileData = { ...this.profileData, purchases };
+        this.profileScreen?.refresh();
+      })
+      // Unknown: the server asks before it deletes (untoldPurchases).
+      .catch(() => {});
     void loadStamps((path) => this.fetchCopy(path)).then((stamps) => {
       if (this.account?.id !== accountId) return;
       this.profileData = { ...this.profileData, stamps };
@@ -3216,7 +3238,7 @@ export class AccountUI {
    * Ranks: your rank and the leaderboard, a panel inside the Lobby. The
    * Friends board loads the first time it is picked.
    */
-  async showLeaderboard() {
+  async showLeaderboard(scope?: RanksScope) {
     if (!this.ensurePlayer()) return;
     this.toLobbyScreen();
     const accountId = this.account?.id;
@@ -3247,6 +3269,7 @@ export class AccountUI {
         reportPhoto: (photo, name) =>
           void this.hooks.reportPhoto?.(photo, name),
         friends: () => void this.showFriends(),
+        scope,
         onClose: () => (this.ranksScreen = undefined),
       });
     }

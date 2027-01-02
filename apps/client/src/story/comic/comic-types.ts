@@ -13,6 +13,7 @@ import type { AnimationState } from "../../animation/controller";
 import type { Gaze } from "../../art/story-faces";
 import type { AnyMood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
+import type { Act } from "./acting/acts";
 import type { ComicBackdrop } from "./backdrops";
 import type { LayerName } from "./backdrops/backdrop";
 import type { ComicSpeaker } from "./cast";
@@ -21,6 +22,8 @@ import type { CueTuning } from "./cues/cue";
 import type { PanelSound } from "./soundscapes/soundscape";
 import type { WornPair } from "./scenery/worn-glasses-places";
 import type { PictureTiming } from "./timed-picture";
+import type { Wash } from "./figure-wash";
+import type { WaterName } from "./water/water-sheets";
 
 /**
  * Who stands in a panel: a champion or a guest (cast/), or "you" (your
@@ -99,6 +102,18 @@ export interface ActorLeg {
   leap?: number;
 }
 
+/** Terradon asleep, curled up in stone (cast/stone-coat): a boulder, to who
+ *  doesn't know it. */
+export interface WornStone {
+  /** You poke it at this ms of the panel, and it crumbles off. Unset: it
+   *  stays. */
+  wakes?: number;
+  /** It is off already: what is left lies round its feet. */
+  off?: true;
+  /** On a floor where none grows: without the grass at its foot. */
+  noGrass?: true;
+}
+
 /** A painted picture a figure has with it (cast/thing-in-hand.ts). */
 export interface ThingInHand {
   picture: string;
@@ -115,6 +130,9 @@ export interface ThingInHand {
   points?: true;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /** It swings as its figure walks, a step each way: this many degrees to
+   *  each side, about this point (as `x` and `up`), a step every `every` ms. */
+  swings?: { degrees: number; about: { x: number; up: number }; every: number };
   /** Both paws are round it: over its body, under its arms. Champions whose
    *  own look or `fillsHands` leaves both free, seen from the front or side. */
   hugged?: boolean;
@@ -144,6 +162,8 @@ export type NoShadow =
   | "in the water"
   /** In or behind a thing that hides its feet: a boat, a sill, a hammock. */
   | "behind a thing"
+  /** What an old tussle left, where a shadow tells who is there. */
+  | "an Echo"
   /** Inside a dream's bubble, or a vision. */
   | "in a dream"
   /** It hangs from something, or holds on up a wall. */
@@ -175,6 +195,8 @@ export interface ComicActor {
   turns?: { at: number; facing: Facing }[];
   /** Terradon pulled into its shell: only the shell shows (a boulder). */
   shell?: boolean;
+  /** Terradon in the stone it sleeps in: sitting, looking left. */
+  stone?: WornStone;
   /**
    * Without the piece it holds or the light round it: Duskveil while its
    * lantern hangs on a post. A champion in its own look, never "you" (whose
@@ -277,6 +299,13 @@ export interface ComicActor {
   /** It rises and sinks slowly, as PropPlace.afloat does: who sits on a floating thing. */
   afloat?: boolean;
   /**
+   * What it does with its body as it talks or listens, each a gesture by name
+   * (acting/gestures.ts) from `at` ms on: arms, head, ears, tail and face in
+   * its own character. It stands still for it. The still and Reduce motion
+   * show the last that goes on. Champions, in any skin.
+   */
+  acts?: readonly Act[];
+  /**
    * What grows on its head leans `lean` radians (over 0: to the viewer's
    * right), and tugs further that way at each of `tugs` ms (Pangrove's
    * sprout, pointing). Champions only. `bent`: over double, pointing
@@ -319,15 +348,14 @@ export interface ComicActor {
   onDeep?: true;
   /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
   noShadow?: NoShadow | true;
+  /** Only the soft shadow under it, where the place's light throws everybody's
+   *  shape (Backdrop.throws): another chapter's page, in chapter 3's street. */
+  onlySoft?: true;
   /**
-   * A lamp behind it, `lamp` percent across the panel: the figure throws its
-   * own shape along the ground, away from it (cast-shadow.ts). Only for one
-   * that stays where it stands.
+   * Its thrown shape (Backdrop.throws) is put on crooked: it falls this many
+   * degrees nearer toward us than everybody else's.
    */
-  lamp?: number;
-  /** With a `lamp`: the story is about its shadow, so it is long, dark and
-   *  sharp enough to read (Inkpurr's: only the real one has one). */
-  clearShadow?: true;
+  crooked?: number;
   /**
    * It floats this high over the ground (percent of the panel) at its spot:
    * its shadow lies that far under it, smaller and paler.
@@ -390,10 +418,33 @@ export interface ComicActor {
   /**
    * It goes about the panel: off its spot to begin with, if `begins` says
    * so, then each leg in turn (it leaps in; it walks off and comes back).
-   * With Reduce motion it stands at its spot throughout.
+   * With Reduce motion, and as a still, it stands at its spot throughout, or
+   * from when it gets there if it begins where nobody sees it.
    */
   begins?: { x?: number; up?: number };
   legs?: ActorLeg[];
+  /**
+   * It sways on its feet to a song: `by` degrees to each side, `every` ms from
+   * one side to the other, from `at` on, its feet where they are. With Reduce
+   * motion, and in a still, it stands.
+   */
+  sways?: { at: number; every: number; by: number };
+  /**
+   * It walks away from us down a road, on the ground its spot is on, for
+   * `ms`: `pace` of its own heights a second, a step every `stepMs`. How much
+   * smaller and higher up that makes it is the place's perspective (`eye`:
+   * its floor's eye line; comic-timing.ts farAt), and its feet tread just that
+   * ground. `x`: where the road has it in the end. With Reduce motion, and in
+   * a still, it stands at its spot.
+   */
+  goesFar?: {
+    at: number;
+    ms: number;
+    pace: number;
+    stepMs: number;
+    x: number;
+    eye: number;
+  };
   /**
    * It goes down into the ground there: from `at` ms on (0), what of it is
    * lower than `bottom` (percent of the panel, the hole's near lip) isn't
@@ -418,20 +469,28 @@ export interface ComicActor {
   turned?: number;
   /**
    * It fades in, or away, at `at` for `ms`. A still has it if it stays: the
-   * page fades out with its stills, where one who had gone would be back.
+   * page fades out with its stills, where one who had gone would be back. It
+   * comes when it should in every setting, as one who rises or falls in does
+   * (comic-timing.ts fadeInStills).
    */
   comes?: { at: number; ms: number };
+  /**
+   * When it shows where nobody walks (Low graphics, Reduce motion), if not as
+   * its figure `comes`, or gets to its spot from outside the picture: with its
+   * first line, or once what carries it is there. `lowOnly`: what brings it
+   * moves on Low (a boat, the camera) and is at rest with Reduce motion, where
+   * it stands there from the start too (or as it `comes`).
+   */
+  stillComes?: { at: number; ms: number; lowOnly?: true };
   leaves?: {
     at: number;
     ms: number;
-    /** Of a layer: its going is the story, so it plays with Reduce motion
-     *  too (PictureTiming.always). */
-    always?: true;
     /**
-     * A line speaks of it while it is there, so on Low graphics, where the
-     * cast are stills, its still is there too until it leaves. For one that
-     * stands at its spot till then; one that runs off first says when its
-     * still goes, before it would be seen standing where it no longer is.
+     * A line speaks of it while it is there, or another `comes` in its
+     * place, so on Low graphics, where the cast are stills, its still is
+     * there too until it leaves. For one that stands at its spot till then;
+     * one that runs off first says when its still goes, before it would be
+     * seen standing where it no longer is.
      */
     inStills?: true | { at: number; ms: number };
   };
@@ -559,11 +618,6 @@ export type PanelCueData = {
   carried?: boolean;
 } & CueTuning;
 
-/** A rock from the Plaza's art kit (hub-art/gfx.ts), by its seed. */
-export interface RockProp extends PropPlace {
-  rock: number;
-}
-
 /** A thing painted as a picture of its own (scenery/painted/<picture>.webp). */
 export interface PictureProp extends PropPlace, PictureTiming {
   picture: string;
@@ -573,6 +627,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
   layer?: SceneryLayer;
   /** What the words are about: the bubbles keep off it (ScenePiece.keepClear). */
   keepClear?: true;
+  /** As much background as the houses behind it: the bubbles may lie over it. */
+  background?: true;
   /**
    * Water, running: a second picture in the same box that fades in and out
    * over it. `beat`: where in its rhythm it starts, ms, so no two agree.
@@ -587,7 +643,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
    * right, a whirl lying flat turns, a lost dream sinks (and one pops),
    * sparks fade out, a far light brightens and stays, a jet of water dips
    * low and rises again, falling water thins out and runs again, a pencil
-   * writes by itself (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
+   * writes by itself, rings on water widen and fade for as long as they are
+   * seen, a dry leaf falls from side to side (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
    * its own widths and heights from where it lies, `via` the trunk (or paw)
    * that takes it.
    */
@@ -610,7 +667,9 @@ export interface PictureProp extends PropPlace, PictureTiming {
       | "brighten"
       | "dip"
       | "falter"
-      | "write";
+      | "write"
+      | "widen"
+      | "flutter";
     at: number;
     to?: { x: number; y: number };
     via?: { x: number; y: number };
@@ -638,7 +697,34 @@ export interface PictureProp extends PropPlace, PictureTiming {
   };
 }
 
-export type ComicProp = RockProp | PictureProp;
+export type ComicProp = PictureProp;
+
+/**
+ * Something drawn moment by moment: a wave that runs in and breaks, a swell
+ * that rises and stands, its water climbing all the while, a fire that burns,
+ * the steam over a pot. It may come, slide and go as a picture does.
+ */
+export interface MovingWater extends PictureTiming {
+  of: WaterName;
+  /** Its own moment 0, ms: a wave lands, a swell stands at its full height. */
+  lands: number;
+  /** It stops as it is at this ms of the panel (it freezes). */
+  stops?: number;
+  /** Its spot, percent of the panel: where a wave lands, the middle of a
+   *  swell's foot. */
+  x: number;
+  bottom: number;
+  /** Of the size it is drawn at. */
+  size?: number;
+  /** In front of the cast, all of it: if not, as its sheet says (a wave
+   *  behind till it lands, its splash in front). */
+  front?: true;
+  /** The hour's colour over it: its sheet is in daylight. */
+  wash?: Wash;
+  /** Part of the scenery, its spot in that layer's picture (ComicActor.layer):
+   *  what stands nearer hides it. */
+  layer?: SceneryLayer;
+}
 
 /** A soft puff of steam or dust, there and gone. */
 export interface ComicPuff {
@@ -732,7 +818,17 @@ export interface ComicPanel {
     on: ComicCast;
     deep: number;
     reach: readonly [number, number];
+    /**
+     * `on` strikes it in this pose, `at` seconds into it: measured so, with
+     * what it holds, down to a spear's tip. It steps in `steps` percent of
+     * the panel from its spot to do so (its `legs`), and back again. Unset:
+     * they touch as they stand, body to body.
+     */
+    strikes?: { pose: AnimationState; at: number; steps: number };
   };
+  /** Water, fire or steam that moves by itself, drawn moment by moment
+   *  (water/); the first is the farthest. */
+  waters?: readonly MovingWater[];
   /**
    * How brightly the one light of a dark place burns (Backdrop.lamp), from
    * 0, gone out, to 1; it fades to `to`, from `at` on over `ms`. The still

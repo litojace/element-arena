@@ -1,19 +1,15 @@
 /**
  * The things in a panel that are neither its place nor its cast: props
- * (a rock, a painted picture, words lettered on it) and puffs of steam or
+ * (a painted picture, words lettered on it) and puffs of steam or
  * dust. How each moves is a class and a time; story-scenery.css plays it.
  */
 import { t } from "../../i18n";
-import { GFX } from "../../hub-art/gfx";
 import type { ComicProp, ComicPuff, PictureProp } from "./comic-types";
 import { el, placed, setAfloat } from "./panel-nodes";
 import { timed } from "./timed-picture";
 
-/** Finds a prop's painted picture: undefined where it has none. */
+/** Finds a prop's painted picture: undefined if it didn't load. */
 export type PropPicture = (prop: ComicProp) => HTMLCanvasElement | undefined;
-
-/** Rock width in the art kit's units: drawn at 2× (hub-art/gfx.ts). */
-const ROCK_UNITS = 90;
 
 /** A box in a picture's place that the picture fills, for more to lie on it. */
 function boxOf(picture: HTMLElement, { width, height }: HTMLCanvasElement) {
@@ -76,23 +72,22 @@ function struck(
  * (comic-rig-game.ts).
  */
 export function propNodes(p: ComicProp, painted?: PropPicture) {
-  const nodes = timed("rock" in p ? {} : p, propPictureNodes(p, painted));
+  const nodes = timed(p, propPictureNodes(p, painted));
   if (isFront(p)) for (const node of nodes) node.classList.add("is-front");
   return nodes;
 }
 
 function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
-  const source =
-    painted?.(p) ?? ("rock" in p ? GFX.rock(p.rock, ROCK_UNITS).c : undefined);
+  const source = painted?.(p);
   if (!source) return [];
   const classes = ["sc-prop"];
   if (p.soft) classes.push("is-soft");
-  if ("rock" in p) return [placed(source, classes.join(" "), p.spot, p.tilt)];
   if (p.motion) classes.push(`is-${p.motion.kind}`);
   const picture = placed(source, classes.join(" "), p.spot, p.tilt);
   picture.dataset.picture = p.picture;
   if (p.afloat) setAfloat(picture, p.spot);
   if (p.keepClear) picture.dataset.keepClear = "";
+  if (p.background) picture.classList.add("is-background");
   if (p.motion) picture.style.setProperty("--at", `${p.motion.at}ms`);
   for (const stop of ["via", "to"] as const) {
     const spot = p.motion?.[stop];

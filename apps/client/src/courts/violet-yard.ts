@@ -7,20 +7,12 @@
  * their colors.
  */
 import { RULES } from "@arena/shared";
+import { rng } from "../lagoon/brush";
 import type { Ctx } from "../raid-map-atlas";
 
 const { width: W, height: H } = RULES;
 /** The yard's slabs (scripts/court-blender/raid_lantern_yard/). */
 const SLAB = { wide: 200, tall: 180 };
-
-/** The same numbers every time: a floor is painted once and never changes. */
-function rng(seed: number) {
-  let a = seed;
-  return () => {
-    a = (a * 1664525 + 1013904223) >>> 0;
-    return a / 4294967296;
-  };
-}
 
 /** A worn seam from one slab's corner to the next: dark, its lower lip lit. */
 function seam(

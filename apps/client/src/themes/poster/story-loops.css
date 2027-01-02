@@ -1,0 +1,37 @@
+/* What moves by drawings in a comic's backdrop (story/comic/loop-nodes.ts):
+   a window one drawing wide, and the picture of them all stepping along
+   behind it. Only the compositor moves it. Still, it is one drawing. */
+:root[data-ui="poster"] .story-comic .sc-loop {
+  position: absolute;
+  overflow: hidden;
+  translate: -50% 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-comic .sc-loop.is-mirrored {
+  scale: -1 1;
+}
+:root[data-ui="poster"] .story-comic .sc-loop > img {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  transform: translateX(var(--still));
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-loop
+  > img {
+  animation: sc-loops-on var(--loop-ms) steps(var(--drawings)) var(--loop-from)
+    both;
+  animation-iteration-count: infinite;
+}
+@keyframes sc-loops-on {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}

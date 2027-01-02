@@ -33,13 +33,19 @@ import {
   putDuneFoot,
   seabedPieces,
 } from "./story/keepers/tidelotl-sand";
+import {
+  islandReach,
+  standsInRing,
+} from "../../../packages/shared/src/raid-safe-place";
 import type { RaidBossCue } from "./raid-boss-motion";
 import {
   beginMapFrame,
+  madeAtlas,
   mapAtlas,
   mapLayers,
   raidMapLow,
 } from "./raid-map-atlas";
+import { dropFinds, findsReady } from "./lagoon/finds";
 import { FLOOD, lagoonName, lagoonPieces } from "./raid-lagoon-pieces";
 import {
   drawAscendantTideWarning,
@@ -59,7 +65,9 @@ const DEEP = 0x13606b,
   PEARL_GLOW = 0xbff6ff,
   FIN = 0xffa8c8,
   DANGER = 0xff4059,
-  WATER = 0x7fe9ff;
+  WATER = 0x7fe9ff,
+  LOW_WAVE = 0xffd982,
+  FOAM = 0xfff6dc;
 
 interface Drop {
   x: number;
@@ -125,17 +133,23 @@ const progressOf = (w: RaidWarning, now: number) =>
  * the battle's density and the atlas near 7 MB of GPU memory (2 cost 13-15).
  */
 const LAGOON_K = 1.5;
-/** The islands' pieces for this raid; a story room's have its dry seabed too. */
+/**
+ * The islands' pieces for this raid; a story room's have its dry seabed too.
+ * None until the picture of what lies on the hills has come (lagoon/finds.ts):
+ * the loading screen waits for it (lagoonReady).
+ */
 function lagoonAtlas(scene: Phaser.Scene, state: Snapshot) {
-  const R = islandRadius(state);
-  return state.story
-    ? mapAtlas(
-        scene,
-        `lagoon-atlas-${R}-story`,
-        () => [...lagoonPieces(R), ...seabedPieces(R)],
-        LAGOON_K,
-      )
-    : mapAtlas(scene, `lagoon-atlas-${R}`, () => lagoonPieces(R), LAGOON_K);
+  const R = islandRadius(state),
+    key = `lagoon-atlas-${R}${state.story ? "-story" : ""}`,
+    made = madeAtlas(scene, key);
+  if (made || !findsReady()) return made;
+  const pieces = () => [
+    ...lagoonPieces(R),
+    ...(state.story ? seabedPieces(R) : []),
+  ];
+  const atlas = mapAtlas(scene, key, pieces, LAGOON_K);
+  dropFinds();
+  return atlas;
 }
 /** The islands' radius in this raid (Spring Tide makes them bigger). */
 const islandRadius = (state: Snapshot) =>
@@ -143,10 +157,10 @@ const islandRadius = (state: Snapshot) =>
   (state.raid?.trait === "spring-tide"
     ? TIDEWYRM.springIslandRadius
     : TIDEWYRM.islandRadius);
-/** Draw the lagoon's atlas now (the arena scene is being created), not mid-fight. */
-export function prewarmLagoon(scene: Phaser.Scene, state: Snapshot) {
-  if (state.raid?.boss === "tidewyrm") lagoonAtlas(scene, state);
-}
+/** Whether the lagoon's atlas is drawn, or the raid needs none. Asked while
+ * the match loads, it is drawn then, not mid-fight. */
+export const lagoonReady = (scene: Phaser.Scene, state: Snapshot) =>
+  state.raid?.boss !== "tidewyrm" || !!lagoonAtlas(scene, state);
 
 /** How long Tidelotl is seen sinking when it dives, before only its shadow shows. */
 const DIVE_SECONDS = 0.5;
@@ -238,11 +252,12 @@ export function drawLagoon(
   if (water) {
     const { it: rise, left } = water;
     // Water over the whole floor; islands stay dry above it.
-    // A clearly visible tint: the flood piece three times over.
+    // A clearly visible tint: the flood piece one and a half times over.
     // The first of them was there already (tideSeeps).
-    L.put("flood", FLOOD.x, FLOOD.y, { a: left });
-    L.put("flood", FLOOD.x, FLOOD.y, { a: rise * left });
-    L.put("flood", FLOOD.x, FLOOD.y, { a: 0.8 * rise * left });
+    // All of it under what the skills lay on the floor: its own foam running
+    // in, and a whirlpool, are seen whole on it.
+    layers.bed.put("flood", FLOOD.x, FLOOD.y, { a: left });
+    layers.bed.put("flood", FLOOD.x, FLOOD.y, { a: 0.5 * rise * left });
     // Rolling swell rows across the flood (the same 180 px drift as before).
     // Drawn anew its little waves are scattered (boss-skills/tidelotl/tide.ts).
     const off = (m * t * 50) % 180;
@@ -254,7 +269,7 @@ export function drawLagoon(
   // Before it comes the floor is already wet, and wetter by the moment: wall to
   // wall round the dry islands, so it is plain that all of it will hurt.
   const seeps = tideSeeps(r.warnings, t);
-  if (seeps) L.put("flood", FLOOD.x, FLOOD.y, { a: seeps });
+  if (seeps) layers.bed.put("flood", FLOOD.x, FLOOD.y, { a: seeps });
   drawSeabedFrame(L, state, reduced);
   // The shallows, ripples and foam round an island go out with the sea.
   const sea = seaLevel(r.story?.rescue, t);
@@ -274,13 +289,13 @@ export function drawLagoon(
     const an = seen.anim,
       p = an ? ease(q) : 0;
     if (isl.gone && !an) {
-      L.put(N.gone(R), x, y);
+      L.put(N.gone(R, i), x, y);
       continue;
     }
     // How much of the dry island shows (1 dry, 0 under water).
     const dry = !an ? (isl.sunk ? 0 : 1) : an.kind === "sinking" ? 1 - p : p;
     if (dry < 1) {
-      L.put(isl.gone ? N.gone(R) : N.sunk(R), x, y, { a: 1 - dry });
+      L.put(isl.gone ? N.gone(R, i) : N.sunk(R, i), x, y, { a: 1 - dry });
       if (!isl.gone && dry === 0 && !low)
         for (let b = 0; b < 2; b++) {
           // Bubbles rise from the "comes back" ring.
@@ -327,23 +342,20 @@ export function drawLagoon(
         s: (R + 10 + m * Math.sin(t * 4 + i) * 2) / (R + 10),
         a: Math.min(1, water.it * 1.4) * water.left * dry,
       });
-    L.put(N.body(R), x, y, { s: sb, a: dry });
+    // Its own shallows and lace, breathing with the sea.
+    L.put(N.shallows(R, i), x, y, {
+      s: sb * (1 + m * 0.01 * Math.sin(t * 1.4 + i)),
+      a: (0.9 + 0.1 * Math.sin(t * 1.3 * m + i * 1.7)) * dry * sea,
+    });
+    L.put(N.body(R, i), x, y, { s: sb, a: dry });
     // Cracks from strands: one more and it sinks.
     for (let c = 0; c < Math.min(2, isl.cracks); c++)
       L.put(N.crack(R, i, c), x, y, { s: sb, a: dry });
     if (isl.cracks >= 2)
-      L.put(N.soggy(R), x, y, {
+      L.put(N.soggy(R, i), x, y, {
         s: sb,
         a: dry * (0.75 + 0.25 * Math.sin(t * 3 * m + i)),
       });
-    const f = 0.5 + 0.5 * Math.sin(t * 1.3 * m + i * 1.7),
-      fs = 1 + m * 0.01 * Math.sin(t * 1.4 + i);
-    L.put(N.foamA(R), x, y, { s: fs * sb, a: (0.45 + 0.55 * f) * dry * sea });
-    L.put(N.foamB(R), x, y, {
-      s: fs * sb,
-      rot: 0.4,
-      a: (0.45 + 0.55 * (1 - f)) * dry * sea,
-    });
     if (!low) {
       const gl = reduced ? 0.6 : Math.max(0, Math.sin(t * 2.3 + i * 2.1));
       L.put(
@@ -360,7 +372,10 @@ export function drawLagoon(
     // Under High Tide, show how full each island is (two fit).
     if (flooded && together && !isl.sunk) {
       const on = state.players.filter(
-        (pl) => !pl.raidBoss && pl.hp > 0 && Math.hypot(pl.x - x, pl.y - y) < R,
+        (pl) =>
+          !pl.raidBoss &&
+          pl.hp > 0 &&
+          standsInRing(pl, isl, isl.radius + islandReach(r, t)),
       ).length;
       for (let s = 0; s < TIDEWYRM.islandCapacity; s++)
         L.put(s < on ? "pipOn" : "pipOff", x - 9 + s * 18, y - R - 16);
@@ -388,9 +403,8 @@ function drawHighTideWarning(
   if (!L) return;
   const low = raidMapLow();
   const t = state.time;
-  const glow = 10 + progress * 30;
-  const ga = (0.4 + 0.6 * (glow / 40)) * pulse;
-  // Glow strips grow inward with progress, like the flat band did.
+  // The glow along the walls and round the corners, one depth and one strength.
+  const ga = (0.55 + 0.45 * progress) * pulse;
   const x0 = 36,
     y0 = 36,
     x1 = 1564,
@@ -398,28 +412,25 @@ function drawHighTideWarning(
     c = 40;
   const hw = (x1 - x0 - 2 * c) / 64,
     vh = (y1 - y0 - 2 * c) / 64;
-  L.put("rimGlow", x0 + c, y0, { sx: hw, sy: glow / 40, a: ga });
-  L.put("rimGlow", x1 - c, y1, { rot: Math.PI, sx: hw, sy: glow / 40, a: ga });
-  L.put("rimGlow", x0, y1 - c, {
-    rot: -Math.PI / 2,
-    sx: vh,
-    sy: glow / 40,
-    a: ga,
-  });
-  L.put("rimGlow", x1, y0 + c, {
-    rot: Math.PI / 2,
-    sx: vh,
-    sy: glow / 40,
-    a: ga,
-  });
-  L.put("rimLine", x0 + c, y0, { sx: hw });
-  L.put("rimLine", x1 - c, y1, { rot: Math.PI, sx: hw });
-  L.put("rimLine", x0, y1 - c, { rot: -Math.PI / 2, sx: vh });
-  L.put("rimLine", x1, y0 + c, { rot: Math.PI / 2, sx: vh });
-  L.put("rimCorner", x0 + c, y0 + c);
-  L.put("rimCorner", x1 - c, y0 + c, { rot: Math.PI / 2 });
-  L.put("rimCorner", x1 - c, y1 - c, { rot: Math.PI });
-  L.put("rimCorner", x0 + c, y1 - c, { rot: -Math.PI / 2 });
+  const turn = Math.PI / 2;
+  for (const [x, y, rot, sx] of [
+    [x0 + c, y0, 0, hw],
+    [x1, y0 + c, turn, vh],
+    [x1 - c, y1, 2 * turn, hw],
+    [x0, y1 - c, -turn, vh],
+  ]) {
+    L.put("rimGlow", x, y, { rot, sx, a: ga });
+    L.put("rimLine", x, y, { rot, sx });
+  }
+  for (const [x, y, rot] of [
+    [x0 + c, y0 + c, 0],
+    [x1 - c, y0 + c, turn],
+    [x1 - c, y1 - c, 2 * turn],
+    [x0 + c, y1 - c, -turn],
+  ]) {
+    L.put("rimCornerGlow", x, y, { rot, a: ga });
+    L.put("rimCorner", x, y, { rot });
+  }
   for (const island of state.raid!.islands ?? [])
     if (!island.sunk && !island.gone) {
       const R = island.radius;
@@ -428,7 +439,7 @@ function drawHighTideWarning(
           add: true,
           a: 0.45 + 0.4 * pulse,
         });
-      // The exact ring at R + 10.
+      // The exact ring: an island holds a raider out to its outer edge.
       L.put(lagoonName.gold(R), island.x, island.y, { a: 0.6 + 0.4 * pulse });
       L.put(
         "chevron",
@@ -506,45 +517,7 @@ export function drawTidewyrmWarning(
     return true;
   }
   if (w.kind === "wave") {
-    // The edge it comes from glows; arrows show the way it will travel.
-    const horizontal = w.tx !== w.x;
-    const dir = horizontal ? Math.sign(w.tx - w.x) : Math.sign(w.ty - w.y);
-    const color = w.high ? DANGER : 0xffd982;
-    const len = horizontal ? 900 : 1600;
-    for (let k = 0; k < 6; k++) {
-      const off = 70 + ((reduced ? 0 : t * 120) % 140) + k * 140;
-      for (let s = -2; s <= 2; s++) {
-        const along = len / 2 + s * (len / 5);
-        const ax = horizontal ? w.x + dir * off : along,
-          ay = horizontal ? along : w.y + dir * off;
-        const fx = horizontal ? dir : 0,
-          fy = horizontal ? 0 : dir;
-        g.lineStyle(3, color, 0.5 * (1 - k / 6))
-          .lineBetween(ax - fx * 12 - fy * 12, ay - fy * 12 - fx * 12, ax, ay)
-          .lineBetween(ax, ay, ax - fx * 12 + fy * 12, ay - fy * 12 + fx * 12);
-      }
-    }
-    const band = 26 + progress * 40;
-    if (horizontal)
-      g.fillStyle(color, 0.22 * pulse).fillRect(
-        dir > 0 ? 0 : 1600 - band,
-        0,
-        band,
-        900,
-      );
-    else
-      g.fillStyle(color, 0.22 * pulse).fillRect(
-        0,
-        dir > 0 ? 0 : 900 - band,
-        1600,
-        band,
-      );
-    waveIcon(
-      g,
-      horizontal ? (dir > 0 ? 70 : 1530) : 800,
-      horizontal ? 450 : dir > 0 ? 70 : 830,
-      !!w.high,
-    );
+    drawWaveWarning(g, w, progress, pulse, reduced ? 0 : t);
     return true;
   }
   if (w.kind === "bubbles") {
@@ -607,10 +580,69 @@ export function drawTidewyrmWarning(
   return false;
 }
 
+/**
+ * A wave on its way in: a strip of dark water along the wall it comes from,
+ * foam on its front, and arrows over the floor the way it will travel. Gold and
+ * cream are the low wave, red the high one. The dark water lies under every color, which
+ * alone is lost on sand.
+ */
+function drawWaveWarning(
+  g: G,
+  w: RaidWarning,
+  progress: number,
+  pulse: number,
+  time: number,
+) {
+  const horizontal = w.tx !== w.x;
+  const dir = horizontal ? Math.sign(w.tx - w.x) : Math.sign(w.ty - w.y);
+  const color = w.high ? DANGER : LOW_WAVE,
+    arrows = w.high ? DANGER : FOAM;
+  const [reach, len] = horizontal ? [1600, 900] : [900, 1600];
+  // How far along its way, and where along its front, to a spot on the floor.
+  const from = (off: number) => (dir > 0 ? off : reach - off);
+  const spot = (off: number, along: number): [number, number] =>
+    horizontal ? [from(off), along] : [along, from(off)];
+  const arrow = (off: number, along: number, wide: number) => {
+    const tip = spot(off, along);
+    for (const side of [-12, 12])
+      g.lineBetween(...spot(off - 12, along + side), ...tip);
+    // Its point whole, where the two strokes meet.
+    g.fillCircle(...tip, wide / 2);
+  };
+  for (let k = 0; k < 6; k++) {
+    const off = 70 + ((time * 120) % 140) + k * 140;
+    const fade = 1 - k / 9;
+    for (const [wide, tone, alpha] of [
+      [11, DEEP, 0.9],
+      [5.5, arrows, 1],
+    ] as const) {
+      g.lineStyle(wide, tone, alpha * fade).fillStyle(tone, alpha * fade);
+      for (let s = -2; s <= 2; s++) arrow(off, len / 2 + s * (len / 5), wide);
+    }
+  }
+  // Never as deep as the wave itself is.
+  const band = 26 + progress * 40;
+  const strip = (near: number, far: number, tone: number, alpha: number) => {
+    const [x0, y0] = spot(near, 0),
+      [x1, y1] = spot(far, len);
+    g.fillStyle(tone, alpha).fillRect(
+      Math.min(x0, x1),
+      Math.min(y0, y1),
+      Math.abs(x1 - x0),
+      Math.abs(y1 - y0),
+    );
+  };
+  strip(0, band, DEEP, 0.72);
+  strip(0, band, color, (w.high ? 0.5 : 0.16) * pulse);
+  strip(band - 10, band - 5, 0xffffff, 0.85);
+  strip(band - 5, band, color, 1);
+  waveIcon(g, ...spot(70, len / 2), !!w.high);
+}
+
 /** The low wave has an "up" arrow (jump it); the high one an island (stand on one). */
 function waveIcon(g: G, x: number, y: number, high: boolean) {
   g.fillStyle(0x0c1b32, 0.92).fillCircle(x, y, 22);
-  g.lineStyle(3, high ? DANGER : 0xffd982, 1).strokeCircle(x, y, 22);
+  g.lineStyle(3, high ? DANGER : LOW_WAVE, 1).strokeCircle(x, y, 22);
   if (high) {
     g.fillStyle(0xe2c88f, 1).fillEllipse(x, y + 6, 26, 12);
     g.fillStyle(0x58a96a, 1).fillTriangle(
@@ -622,7 +654,7 @@ function waveIcon(g: G, x: number, y: number, high: boolean) {
       y + 2,
     );
   } else
-    g.lineStyle(4, 0xffd982, 1)
+    g.lineStyle(4, LOW_WAVE, 1)
       .lineBetween(x, y + 10, x, y - 10)
       .lineBetween(x - 8, y - 2, x, y - 10)
       .lineBetween(x + 8, y - 2, x, y - 10);
@@ -700,8 +732,8 @@ function tideSeeps(warnings: readonly RaidWarning[], time: number) {
   const w = warnings.find((w) => w.kind === "hightide");
   if (!w) return 0;
   const u = progressOf(w, time);
-  // Plain to see within a fifth of a second or so, then deeper to the end.
-  return Math.min(1, u / 0.12) * (0.55 + 0.45 * u);
+  // Blue at once (half way there the sand turns it gray), then deeper to the end.
+  return Math.min(1, u / 0.05) * (0.8 + 0.2 * u);
 }
 
 /** Live attacks: waves, bubbles, the whirlpool and prisons. */

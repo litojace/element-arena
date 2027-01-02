@@ -4,11 +4,12 @@
  * where the figure goes and stands in its still picture too.
  */
 import type Phaser from "phaser";
+import { leant } from "../../../animation/acting";
 import { addCanvasTexture } from "../../../canvas-texture";
 import { drawAtShare } from "../../../animation/shrunk-texture";
 import { inHand } from "../comic-timing";
 import type { ThingInHand } from "../comic-types";
-import type { ComicRig, RigMaker } from "./guest";
+import type { ComicRig, RigFrame, RigMaker } from "./guest";
 
 /** Over all of its own figure or behind it, and under the next one (comic-rig-game.ts). */
 const OVER_FIGURE = 4;
@@ -28,6 +29,24 @@ function thingTexture(
   if (!scene.textures.exists(key))
     addCanvasTexture(scene.textures, key, picture);
   return key;
+}
+
+/** Where its middle is as its figure walks, and how far it has turned,
+ *  radians (ThingInHand.swings). Standing, and in a still, it hangs at rest. */
+export function swungTo(
+  { x, up, swings }: ThingInHand,
+  { speed, ms }: Pick<RigFrame, "speed" | "ms">,
+) {
+  if (!swings || !speed || ms === undefined) return { x, up, turned: 0 };
+  const { degrees, about, every } = swings;
+  const turned = ((degrees * Math.PI) / 180) * Math.sin((Math.PI * ms) / every);
+  const [c, s] = [Math.cos(turned), Math.sin(turned)],
+    [dx, dy] = [x - about.x, about.up - up];
+  return {
+    x: about.x + dx * c - dy * s,
+    up: about.up - (dx * s + dy * c),
+    turned,
+  };
 }
 
 /** `make`'s figure with `thing` in hand, `picture` its painted picture. */
@@ -77,15 +96,22 @@ export const withThing =
         const size = (thing.width / picture.width) * grown;
         // By its scale, not setFlipX: that one shifts a smaller copy (setShare).
         const turned = thing.points ? side : 1;
-        if ((thing.tucked || thing.hugged) && rig.underArm?.(image))
+        if ((thing.tucked || thing.hugged) && rig.underArm?.(image)) {
+          const at = { x: side * thing.x, y: -thing.up },
+            { acting, order } = frame,
+            held = acting
+              ? leant(acting, order.facing, at)
+              : { ...at, turned: 0 };
+          image.setPosition(held.x, held.y).setScale(turned * size, size);
+          image.rotation += held.turned;
+        } else {
+          const swung = swungTo(thing, frame);
           image
-            .setPosition(side * thing.x, -thing.up)
-            .setScale(turned * size, size);
-        else
-          image
-            .setPosition(x + side * thing.x * scale, y - thing.up * scale)
+            .setPosition(x + side * swung.x * scale, y - swung.up * scale)
             .setScale(turned * size * scale, size * scale)
             .setAlpha(alpha);
+          image.rotation += side * swung.turned;
+        }
       },
       destroy() {
         rig.destroy();

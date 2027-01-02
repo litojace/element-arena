@@ -1,19 +1,20 @@
 // A whole catch filmed from the game at 30 frames a second: the cast, the
 // bite, the fight, the leap and the card (film.config.ts says how to run
-// it). Time moves only in frame steps, as in scripts/ult-video, so the
-// clip shows what a phone at 30 fps would, whatever this machine's speed.
+// it). Time moves only in frame steps (../plaza-look/frames.ts).
+// SCALE=2 films two pixels for each of the screen's.
 // The film "sounds" is three casts in a row, for the ear: beside it, what the
 // game would have sounded (heard.json, for scripts/game-sfx/plaza.spec.ts).
 import { test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openPlaza } from "../../tests/visual/helpers";
+import { film, FPS, shoot, step } from "../plaza-look/frames";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
 
 const OUT = process.env.OUT ?? "test-results/fishing-film";
-const FPS = 30;
+/** Pixels the film has for each of the screen's. */
+const SCALE = Number(process.env.SCALE ?? 1);
 /** One cast, and how it goes. */
 interface Cast {
   /** Seconds waited for the bite, and shown once it is over. */
@@ -40,9 +41,6 @@ const FILMS: Record<string, { tod: number; casts: Cast[] }> = {
 /** Give up after this long (seconds). */
 const LONGEST = 75;
 
-/** When a frame is (ms): whole, as the page's clock counts, so the film never
- * drifts from what was heard. */
-const frameAt = (frame: number) => Math.round((frame * 1000) / FPS);
 const SRC = resolve(
   dirname(fileURLToPath(import.meta.url)),
   "../../apps/client/src",
@@ -76,6 +74,7 @@ for (const [name, { tod, casts }] of Object.entries(FILMS))
     const page = await (
       await browser.newContext({
         viewport: { width: 844, height: 390 },
+        deviceScaleFactor: SCALE,
         isMobile: true,
         hasTouch: true,
       })
@@ -118,19 +117,12 @@ for (const [name, { tod, casts }] of Object.entries(FILMS))
     await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
     await tap();
     while (frame < LONGEST * FPS) {
-      await page.clock.runFor(frameAt(frame + 1) - frameAt(frame));
+      await step(page, frame);
       const now = await page.evaluate(() => {
         const m = (window as any).__plaza.fishingMode;
         return { phase: m.phase as string, fight: m.fight };
       });
-      writeFileSync(
-        `${dir}/${String(frame).padStart(4, "0")}.jpg`,
-        await page.screenshot({
-          animations: "allow",
-          type: "jpeg",
-          quality: 88,
-        }),
-      );
+      await shoot(page, dir, frame);
       frame++;
       if (now.phase !== phase) {
         log.push(`${(frame / FPS).toFixed(2)} s: ${phase} -> ${now.phase}`);
@@ -173,9 +165,5 @@ for (const [name, { tod, casts }] of Object.entries(FILMS))
       ),
     );
     console.log(`${name}: ${frame} frames\n${log.join("\n")}`);
-    execFileSync("ffmpeg", [
-      ...["-y", "-loglevel", "error", "-framerate", String(FPS)],
-      ...["-i", `${dir}/%04d.jpg`, "-c:v", "libx264", "-crf", "20"],
-      ...["-pix_fmt", "yuv420p", `${OUT}/${name}.mp4`],
-    ]);
+    film(dir, `${OUT}/${name}.mp4`);
   });

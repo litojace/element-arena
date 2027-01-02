@@ -91,7 +91,7 @@ export const EVERYWHERE: readonly ComicPage[] = [
             asleep: true,
             noShadow: "behind a thing",
             spot: { x: 50, bottom: 53, height: 30 },
-            leaves: { at: REACHES + 500, ms: 200 },
+            leaves: { at: REACHES + 500, ms: 200, inStills: true },
           },
           {
             who: "acorn",

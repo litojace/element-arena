@@ -4,8 +4,8 @@
  * panel is read again. In the room it begins at the press and its panel
  * opens under it (story/finale/last-note.ts).
  * `sevenHeld` is that chord waiting; the room plays it round and round.
- * `heldDo` to `heldTi` are its notes one by one, as the Octave builds it up,
- * and `fawnHum` is Fawnfare trying each (story/octave/octave-sounds.ts).
+ * `heldDo` to `heldTi` are its notes one by one, as the Octave builds it up
+ * (story/octave/octave-sounds.ts): each Keeper in its own voice.
  */
 import { fromDb } from "../../../sfx-recipes";
 import type { SfxRecipe } from "../../../sfx";
@@ -52,7 +52,7 @@ const held = (note: Held): CueSpec => ({
   recording: `story-held-${note}`,
   clear: HELD_MS,
   recipe: {
-    gain: fromDb(-3.2),
+    gain: fromDb(-4.7),
     layers: [
       heldLayer(note),
       ...(OCTAVES[note] ?? []).map(([times, of]) => heldLayer(note, times, of)),
@@ -86,22 +86,4 @@ export const FINALE_CUES = {
   heldSol: held("sol"),
   heldLa: held("la"),
   heldTi: held("ti"),
-  fawnHum: {
-    recording: "story-fawn-hum",
-    clear: 1300,
-    recipe: {
-      gain: fromDb(-9.2),
-      layers: [
-        {
-          tone: "triangle",
-          from: 523.25,
-          to: 523.25,
-          length: 0.9,
-          attack: 0.12,
-          hold: 0.35,
-          level: 0.2,
-        },
-      ],
-    },
-  },
 } satisfies Record<string, CueSpec>;

@@ -9,18 +9,22 @@
  */
 import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
-import { lowestBob } from "../../animation/rig";
+import { lowestBob } from "../../animation/hover";
 import { facesOnce, type Gaze, type ToldFace } from "../../art/story-faces";
 import type { AnyMood, SkinLook } from "../../creature-design";
 import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
-import type { Arms } from "./comic-timing";
+import { actingAt, type Act } from "./acting/acts";
+import { inHand, type Arms } from "./comic-timing";
 import type {
+  ComicActor,
   Facing,
   RibbonTie,
   ThingInHand,
   WornGlasses,
+  WornStone,
 } from "./comic-types";
+import { TRIGGER_MS } from "./move-ms";
 import type { Stance } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
@@ -35,6 +39,8 @@ export interface PoseOrder {
   /** The other ways it looks before (ComicActor.turns): their art is fitted too. */
   turnsFrom?: readonly Facing[];
   shell: boolean;
+  /** In the stone it sleeps in (ComicActor.stone). */
+  stone?: WornStone;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
   /** Its arms hang, side on (ComicActor.armsLow). */
@@ -61,6 +67,8 @@ export interface PoseOrder {
   nod?: number;
   /** Its arms at the panel's end, if one is held out to the last. */
   arms?: Arms;
+  /** What it does with its body at the panel's end (ComicActor.acts). */
+  acts?: readonly Act[];
   /** It bears something up at the panel's end (ComicActor.bears). */
   bears?: boolean;
   /** The sunglasses it wears (ComicActor.glasses). */
@@ -97,19 +105,26 @@ const inItsLight = ({ who, light }: PoseOrder) => !!light && hasOwnShadow(who);
 
 /**
  * `order` with nothing but its body: what it is sized by. A champion in its
- * own look, not a skin's, its head up, and no stars over it; a guest without the light that
- * gives it a shadow.
+ * own look, not a skin's, its head up, standing plain, and no stars over it; a
+ * guest without the light that gives it a shadow.
  */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
   stars: undefined,
+  stone: undefined,
   headLean: undefined,
+  acts: undefined,
   light: inItsLight(order) ? undefined : order.light,
 });
 /** Whether its picture holds more than what it is sized by. */
 export const hasMoreOn = (order: PoseOrder) =>
-  !!order.skin || !!order.stars || !!order.headLean || inItsLight(order);
+  !!order.skin ||
+  !!order.stars ||
+  !!order.stone ||
+  !!order.headLean ||
+  !!order.acts ||
+  inItsLight(order);
 
 /** Every way it looks in its panel: at the end, and before each turn. */
 export const facingsOf = (order: PoseOrder): readonly Facing[] => [
@@ -127,6 +142,7 @@ export const poseKey = (p: PoseOrder) =>
     p.at,
     p.facing,
     p.shell ? "shell" : "",
+    p.stone ? JSON.stringify(p.stone) : "",
     p.emptyHands ? "empty-handed" : "",
     p.armsLow ? "arms-low" : "",
     p.bareHead ? "bare-headed" : "",
@@ -140,6 +156,7 @@ export const poseKey = (p: PoseOrder) =>
     p.crestBent ? "bent" : "",
     p.nod ? `nod${p.nod}` : "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
+    p.acts ? JSON.stringify(p.acts) : "",
     p.bears ? "bears" : "",
     p.glasses
       ? `${p.glasses.pair}-glasses:${p.glasses.slipped ?? 0},${p.glasses.crooked ?? 0}`
@@ -193,64 +210,14 @@ const HELD: readonly AnimationState[] = [
   "walk",
   "run",
 ];
-/** How long a triggered move plays, ms. */
-export const TRIGGER_MS = 700;
-
-/** Most pixels per rig unit. */
-export const MAX_ZOOM = 6;
-
-/**
- * Pixels per rig unit: sharp at the size a panel shows a figure on this
- * screen. A page is at most the screen's height, and about 2.4 times
- * wider than tall (story.css); a figure about 100 rig units tall fills it.
- */
-export function comicZoom(
-  dpr = window.devicePixelRatio || 1,
-  width = window.innerWidth,
-  height = window.innerHeight,
-) {
-  const page = Math.min(height, width / 2.4);
-  return Math.min(MAX_ZOOM, Math.max(3, Math.ceil((dpr * page) / 100)));
-}
-
-/**
- * Canvas px a CSS px, at most, for a panel that plays: as sharp as the
- * stills. With each part drawn from a copy near its size, a frame costs
- * what 1.5 did from the full parts (four figures, CPU slowed 4×: 29 ms
- * against 28).
- */
-const LIVE_DENSITY = 2;
-/** Most pixels the playing panel's canvas has: all are cleared and drawn
- *  to the screen each frame. A 2× phone's panel is about 0.8 million. */
-const LIVE_PIXELS = 2_000_000;
-
-/**
- * Canvas px a CSS px for a playing panel `width` by `height` CSS px whose
- * camera comes as close as `zoom`: the camera scales the canvas (story.css),
- * so a close-up is drawn that much bigger, within LIVE_PIXELS.
- */
-export const liveDensity = (
-  width: number,
-  height: number,
-  zoom: number,
-  dpr: number,
-) =>
-  Math.min(
-    Math.max(1, Math.min(LIVE_DENSITY, dpr)) * Math.max(1, zoom),
-    Math.sqrt(LIVE_PIXELS / Math.max(1, width * height)),
-  );
-
-/** A part is drawn from this many times the pixels it fills: crisp as it
- *  turns and stretches, and under the 2 past which a canvas skips pixels
- *  (shrunk-texture.ts). */
-const PART_ROOM = 1.7;
 
 /**
  * How much of its size a texture painted at `painted` px a rig unit is
- * drawn from, for a figure `scale` canvas px a rig unit.
+ * drawn from, for a figure `scale` canvas px a rig unit (`room`:
+ * sharpness.ts).
  */
-export const partShare = (scale: number, painted: number) =>
-  Math.min(1, (scale * PART_ROOM) / painted);
+export const partShare = (scale: number, painted: number, room: number) =>
+  Math.min(1, (scale * room) / painted);
 
 /** A box round the rig's anchor (the point render() was given), rig units. */
 export interface PoseBox {
@@ -292,13 +259,30 @@ export function poseFor(
   {
     mood,
     gaze,
+    lids,
     crest,
     asleep,
     arms,
+    acting,
     noSparks,
-  }: Pick<RigFrame, "mood" | "gaze" | "crest" | "asleep" | "arms" | "noSparks">,
+    lean,
+    treads,
+  }: Pick<
+    RigFrame,
+    | "mood"
+    | "gaze"
+    | "lids"
+    | "crest"
+    | "asleep"
+    | "arms"
+    | "acting"
+    | "noSparks"
+    | "lean"
+    | "treads"
+  >,
 ): AnimationPose {
   return {
+    treads,
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
     speed,
     angle: ANGLE[order.facing],
@@ -308,9 +292,11 @@ export function poseFor(
     greet: move === "wave",
     victory: move === "victory",
     sit: move === "sit",
+    lean: lean && (lean * Math.PI) / 180,
     crest,
     reach: arms?.near,
     offer: arms?.free,
+    acting,
     shell: order.shell,
     armsLow: order.armsLow,
     hugs: order.has?.hugged,
@@ -318,6 +304,7 @@ export function poseFor(
     headLean: ((order.headLean ?? 0) * Math.PI) / 180,
     mood,
     gaze,
+    lids,
     easesFace: true,
     asleep,
     // No aura of its skin's, at its feet or round it: drawn for a fight's
@@ -329,6 +316,29 @@ export function poseFor(
   };
 }
 
+/** What `acts` have an order's figure do at `ms`: a champion; a guest has no
+ *  such arms. */
+export const actingOf = (
+  { who, facing, has, pose }: PoseOrder,
+  acts: PoseOrder["acts"],
+  rig: ComicRig,
+  { ms, still, held = pose }: { ms: number; still: boolean; held?: string },
+) =>
+  isGuest(who)
+    ? undefined
+    : actingAt(
+        acts,
+        {
+          who,
+          facing,
+          nearFull: !!has && !has.hugged && inHand(has, ms),
+          leadsLeft: !!acts && facing === "down" && !!rig.leadsLeft?.(),
+          sits: held === "sit",
+        },
+        ms,
+        still,
+      );
+
 /** When a still shows a pose that comes back round to itself, `at` s into it. */
 export const stillAt = (at: number) => 5000 + at * 1000;
 /** When a still's pose starts and ends: one that floats ends it at its lowest,
@@ -338,6 +348,13 @@ function heldFor({ who, at, pose }: PoseOrder) {
   const end = isGuest(who) ? soonest : lowestBob(who, pose, soonest);
   return { start: end - at * 1000, end };
 }
+
+/**
+ * Somebody who wakes in its panel (WornStone.wakes) as it is till then:
+ * asleep in its whole stone. Undefined for anyone else.
+ */
+export const inItsStone = (a: ComicActor): ComicActor | undefined =>
+  a.stone?.wakes === undefined ? undefined : { ...a, stone: {} };
 
 /**
  * Hold each rig still `at` seconds into its pose, as its own frames would. In
@@ -366,6 +383,10 @@ export function holdStill(
         lean: order.lean,
         crest: order.crest,
         arms: order.arms,
+        acting: actingOf(order, order.acts, rig, {
+          ms: Infinity,
+          still: true,
+        }),
         bears: order.bears ? 1 : undefined,
         noSparks: true,
       },

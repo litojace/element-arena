@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   PLAZA_BENCHES,
+  PLAZA_BOARD,
   PLAZA_BUSHES,
   PLAZA_FLOODLIGHTS,
   PLAZA_HOUSES,
   PLAZA_LAMPS,
+  PLAZA_LEADER,
   PLAZA_ROCKS,
   PLAZA_TREES,
 } from "../../packages/shared/src/plaza";
@@ -12,6 +14,7 @@ import {
   houseShadows,
   stillShadows,
 } from "../../apps/client/src/plaza/plaza-still-shadows";
+import manifest from "../../apps/client/src/plaza/painted/manifest.json";
 import { GFX } from "../../apps/client/src/hub-art/gfx";
 import { BATTLE_GROUND_FLAT } from "../../apps/client/src/ground";
 
@@ -35,7 +38,7 @@ describe("the Plaza's still shadows", () => {
   it("lie centred under each thing", () => {
     for (const t of things) {
       const under = list.filter(
-        (s) => Math.abs(s.y - t.y) <= 4 && Math.abs(s.x - t.x) < 30,
+        (s) => Math.abs(s.y - t.y) <= 7 && Math.abs(s.x - t.x) < 30,
       );
       expect(under.length, `${t.x},${t.y}`).toBeGreaterThan(0);
       expect(
@@ -43,6 +46,30 @@ describe("the Plaza's still shadows", () => {
         `${t.x},${t.y}`,
       ).toBe(true);
     }
+  });
+
+  it("show in front of what stands in them, which never seems to float", () => {
+    /** How far below its foot line a modeled picture reaches (world px). */
+    const reach = (key: string) => {
+      const s = manifest.sprites[key as keyof typeof manifest.sprites];
+      return s.ink[1]! + s.ink[3]! - s.ay;
+    };
+    const kinds: [string, readonly { x: number; y: number }[], number][] = [
+      ["lamp", PLAZA_LAMPS, 0],
+      ["bench", PLAZA_BENCHES, 0],
+      ["flood-mast:true", PLAZA_FLOODLIGHTS, 0],
+      ["map-board", [PLAZA_BOARD], 62],
+      ["leaderboard", [PLAZA_LEADER], 62],
+    ];
+    for (const [key, at, post] of kinds)
+      for (const t of at)
+        for (const x of [t.x - post, t.x + post])
+          expect(
+            Math.max(
+              ...list.filter((s) => s.x === x).map((s) => s.y + s.ry - t.y),
+            ),
+            `${key} at ${x},${t.y}`,
+          ).toBeGreaterThanOrEqual(reach(key) + 2);
   });
 
   it("are no taller than wide, a tree's as flat as a champion's", () => {

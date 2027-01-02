@@ -18,6 +18,7 @@ import { championRig } from "./cast/champion";
 import { championParts } from "./cast/champion-parts";
 import type { ComicRig, RigMaker } from "./cast/guest";
 import { withStars } from "./cast/seeing-stars";
+import { stonePictures, withStone } from "./cast/stone-coat";
 import { glassesPictures, withGlasses } from "./cast/sunglasses";
 import { withThing } from "./cast/thing-in-hand";
 import type { Pace } from "./pace";
@@ -60,16 +61,17 @@ export class CastArt {
   private readonly makers = new Map<string, RigMaker>();
   /** What they wear, by its picture's name. */
   private readonly worn = new Map<string, HTMLImageElement>();
-  /** What they have in hand, by its picture's name. */
+  /** What they have in hand and what covers them, by its picture's name. */
   private readonly things = new Map<string, HTMLCanvasElement>();
 
   /** `orders`: all of the comic's; figures are painted at most `zoom` px a
-   *  rig unit. */
+   *  rig unit; `sharpGuests`: sharpness.ts. */
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly pixels: RigPixels,
     orders: readonly PoseOrder[],
     zoom: number,
+    private readonly sharpGuests = false,
   ) {
     this.poses = uniquePoses(orders);
     this.sizes = paintedSizes(orders, zoom);
@@ -96,14 +98,21 @@ export class CastArt {
 
   /** (With all the comic shows of each: a guest is painted once.) */
   private async loadGuests(seen: readonly PoseOrder[], pace: Pace) {
-    const { makers, poses } = this;
+    const { makers, poses, sizes, sharpGuests } = this;
     const guests = new Set(seen.map((o) => o.who));
     await Promise.all(
       [...guests].filter(isGuest).map(async (id) => {
         if (makers.has(id)) return;
         await pace.pause();
         const shown = poses.filter((o) => o.who === id);
-        makers.set(id, await GUESTS[id].prepare(shown, pace.rest));
+        makers.set(
+          id,
+          await GUESTS[id].prepare(
+            shown,
+            pace.rest,
+            sharpGuests ? sizes.get(id) : undefined,
+          ),
+        );
       }),
     );
   }
@@ -118,7 +127,10 @@ export class CastArt {
   }
 
   private async loadThings(seen: readonly PoseOrder[]) {
-    const names = seen.flatMap((o) => o.has?.picture ?? []);
+    const names = seen.flatMap((o) => [
+      ...(o.has ? [o.has.picture] : []),
+      ...(o.stone ? stonePictures : []),
+    ]);
     const { things } = this;
     const loaded = await loadPictures(
       names.filter((name) => !things.has(name)),
@@ -140,7 +152,10 @@ export class CastArt {
     const dressed = order.glasses
       ? withGlasses(holding, order.glasses, this.worn)
       : holding;
-    const whole = order.stars ? withStars(dressed) : dressed;
+    const starry = order.stars ? withStars(dressed) : dressed;
+    const whole = order.stone
+      ? withStone(starry, order.stone, this.things)
+      : starry;
     return whole(this.scene, index * CAST_DEPTH, order);
   }
 }

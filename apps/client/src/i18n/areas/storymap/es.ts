@@ -9,6 +9,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.tab.notebook": "Cuaderno",
   "storymap.tabs": "Mapa o Cuaderno",
   "storymap.toMap": "Volver al mapa",
+  "storymap.film": "Intro",
+  "storymap.film.again": "Ver la intro otra vez",
+  "storymap.film.opening": "Un segundo, empieza la película…",
 
   "storymap.region.1": "Valle Lanapiedra",
   "storymap.region.2": "Bajíos Aguaperla",
@@ -34,7 +37,8 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "Seguir",
   "storymap.stages": "Etapas",
   "storymap.done": "Capítulo superado. Ve por las estrellas que te faltan.",
-  "storymap.doneAll": "Capítulo superado y con todas las estrellas. Qué nivel.",
+  "storymap.doneAll":
+    "Capítulo superado, con todas las estrellas. Merece una canción.",
   "storymap.locked.after": "Supera el capítulo {n} para abrirlo",
   "storymap.locked.soon": "Muy pronto",
   // A comic's last page: the chapter that comes next.
@@ -96,7 +100,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.friend.keeperIn": "Vence al Guardián del capítulo {n}",
   "storymap.friend.as": "Vence a un Guardián jugando como {name}",
   "storymap.friend.later": "Continúa en otro capítulo",
-  "storymap.friend.done": "Amistad a prueba de todo.",
+  "storymap.friend.done": "Amistad. Ya es oficial.",
   "storymap.friend.up": "Sube la amistad",
   "storymap.friend.avatarRule":
     "{all} corazones de un campeón en Historia y es tuyo.",

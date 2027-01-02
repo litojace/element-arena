@@ -8,7 +8,12 @@
  * way to look, a face, and how brightly its lights burn.
  */
 import type Phaser from "phaser";
-import type { AnimationState } from "../../../animation/controller";
+import type { Acting } from "../../../animation/acting";
+import type {
+  AnimationPose,
+  AnimationState,
+} from "../../../animation/controller";
+import { LID_DOWN } from "../../../animation/closed-lids";
 import type { Gaze } from "../../../art/story-faces";
 import type { AnyMood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
@@ -26,10 +31,14 @@ export interface RigFrame {
   held: AnimationState;
   /** Rig units a second, 0 standing. */
   speed: number;
+  /** AnimationPose.treads (champions). */
+  treads?: AnimationPose["treads"];
   /** Its face, or undefined for the one its move brings. */
   mood: AnyMood | undefined;
   /** Where its eyes look on the reader's screen, if not where its face does. */
   gaze?: Gaze;
+  /** How far open its eyes are, 0 to 1, as its head turns. */
+  lids?: number;
   /** How far it has changed into its next look, 0 to 1. */
   changed: number;
   /** How far it leans, degrees (champions and villagers). */
@@ -38,6 +47,8 @@ export interface RigFrame {
   crest?: number;
   /** How far its arms are held out (champions). */
   arms?: Arms;
+  /** What its gestures have its body do (champions). */
+  acting?: Acting;
   /** How far into its panel, ms; none in a still, which shows the end. */
   ms?: number;
   /** How far the sunglasses it wears have come into view, 0 to 1 (all). */
@@ -56,6 +67,11 @@ export interface RigFrame {
   /** Nothing flies off it at random (AnimationPose.noSparks, champions). */
   noSparks?: boolean;
 }
+
+/** Whether a guest's eyes are shut as its head turns: it has no lid to lower,
+ *  but a closed eye to show (closed-lids.ts has a champion's). */
+export const shutToTurn = ({ lids = 1 }: Pick<RigFrame, "lids">) =>
+  lids < LID_DOWN;
 
 /** A figure in the comic's rig game: a champion's rig, or a guest's. */
 export interface ComicRig {
@@ -85,11 +101,16 @@ export interface ComicRig {
   glassesOn?(): readonly GlassesPlace[];
   /** The top of its head, just rendered, in the container it draws in. */
   crownOn?(): CrownPlace | undefined;
+  /** What grows on its head, just rendered, if anything does. */
+  crestOn?(): Phaser.GameObjects.Image | undefined;
   /**
    * How far its move has it off the ground just now, rig units (a cheer's
    * bounce): its shadow draws in with it. A figure that never hops has none.
    */
   readonly lift?: number;
+  /** From the front, whether its own things leave only its paw on the reader's
+   *  left to act with. */
+  leadsLeft?(): boolean;
   /**
    * Puts `image` under its near arm, over its body, and returns true (a
    * figure with no such arm: false). An image under the arm is placed from
@@ -172,10 +193,12 @@ export interface Guest {
   /**
    * Fetch and paint its art, before the comic opens: what the poses `seen`
    * show of it (all of it, if none are named). `rest` is asked before each
-   * small piece of work (pace.ts).
+   * small piece of work (pace.ts). `sharp`: px a unit it fills at its
+   * biggest, if it is to be painted for that and not as usual (sharpness.ts).
    */
   prepare(
     seen?: readonly PoseOrder[],
     rest?: () => Promise<void>,
+    sharp?: number,
   ): Promise<RigMaker>;
 }

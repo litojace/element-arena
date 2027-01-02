@@ -149,8 +149,17 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
   rain have always been still, painted in the picture: paint them there.
 - **`modeled.json` conflicts at every merge of two courts.** Keep each court's
   line from its own branch, and both if both cut again.
-- **Shifting Ruins' toy box** rises and sinks (`shifting` in its rules), and a
-  duel's `layout.ts` doesn't hand it to the model yet.
+- **A block that rises and sinks** (`shifting` in a court's rules, Toy Box's
+  chest) is the last piece of `cover`, and the layout names it: `comes`. The
+  dressed floor shows what it comes out of (the star hatch), neither the piece
+  nor its shade; the shade is rendered as `shade-<n>` and cut into the piece's
+  own picture, so that the two come and go together. It fades out within the
+  14 px that picture has round the footprint. The gold warning a second before
+  it rises stays the client's (`drawArenaLive`).
+- **A wall that faces us is lit only by the soft front light:** the sun stands
+  high and behind it. Give its paper, frames and shelves a little glow
+  (`on_wall`, `white_wood` in `shifting_ruins/palette.py`), or a room comes out
+  brown.
 
 ## The kit and a court's own folder
 
@@ -161,30 +170,32 @@ court's pictures as they were. Pictures too heavy? `quality.py` in the court's
 folder (`QUALITY = dict(floor=78, back=78)`) sets the WebP quality of those it
 names; look at them at 3x before and after.
 
-| File                | Its one job                                                        |
-| ------------------- | ------------------------------------------------------------------ |
-| `make.mts`          | layout, renders, painting, cutting, the hash, for any model        |
-| `models.ts`         | every model by its id, its layout, its parts and their sharpness   |
-| `layout.ts`         | a duel court's numbers and each part's window, read from the game  |
-| `raid-layout.ts`    | the same for a raid arena; its zones and its boss's places apart   |
-| `spire-layout.ts`   | the same for a Spire zone, and for each of its courts              |
-| `boss-places.ts`    | where a boss starts and rests, watched in the server's own room    |
-| `camera-room.ts`    | the screens to look at, what a raid's camera shows, the spare room |
-| `windows.ts`        | what every layout has: cover, hazards, the parts' windows          |
-| `grey.mts`, `grey/` | any model as plain grey solids                                     |
-| `inputs.ts`         | which scripts a model's pictures are made by, and their hash       |
-| `game_view.py`      | the game's camera and sun: `place(x, y, up)` takes the game's px   |
-| `sand.py`           | ground as one sheet; wind ripples, cracked clay                    |
-| `rock.py`           | banded stone: blocks, cliffs, arches                               |
-| `built.py`          | building in the game's px: boxes, rounds, rods, outlines           |
-| `light.py`          | how strong sun, sky and the painter's light are                    |
-| `render.py`         | one part of one court                                              |
-| `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
-| `cut.py`            | the painted parts into the game's pictures                         |
-| `sides.py`          | crisp strips beside a court, packed into its surround's picture    |
-| `sky_clouds.py`     | a court's clouds of fog (its `clouds.py`), for its `air.py`        |
-| `spill.ts`          | how far a court may ask its cover to reach, and today's most       |
-| `look/`             | the court in the real client: screenshots, textures, contrast      |
+| File                              | Its one job                                                                                                                |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `make.mts`                        | layout, renders, painting, cutting, the hash, for any model                                                                |
+| `models.ts`                       | every model by its id, its layout, its parts and their sharpness                                                           |
+| `layout.ts`                       | a duel court's numbers and each part's window, read from the game                                                          |
+| `raid-layout.ts`                  | the same for a raid arena; its zones and its boss's places apart                                                           |
+| `spire-layout.ts`                 | the same for a Spire zone, and for each of its courts                                                                      |
+| `boss-places.ts`                  | where a boss starts and rests, watched in the server's own room                                                            |
+| `camera-room.ts`                  | the screens to look at, what a raid's camera shows, the spare room                                                         |
+| `windows.ts`                      | what every layout has: cover, hazards, the parts' windows                                                                  |
+| `grey.mts`, `grey/`               | any model as plain grey solids                                                                                             |
+| `inputs.ts`                       | which scripts a model's pictures are made by, and their hash                                                               |
+| `game_view.py`                    | the game's camera and sun: `place(x, y, up)` takes the game's px                                                           |
+| `sand.py`                         | ground as one sheet; wind ripples, cracked clay                                                                            |
+| `rock.py`                         | banded stone: blocks, cliffs, arches                                                                                       |
+| `built.py`                        | building in the game's px: boxes, rounds, rods, outlines                                                                   |
+| `fogsea.py`                       | a sea of the story's soft clouds under a court that stands high up                                                         |
+| `light.py`                        | how strong sun, sky and the painter's light are                                                                            |
+| `render.py`                       | one part of one court                                                                                                      |
+| `paint_court.py`                  | the painter's light, haze, the warm pen, brush and paper                                                                   |
+| `cut.py`                          | the painted parts into the game's pictures                                                                                 |
+| `finds-layout.ts`, `finds_cut.py` | what lies on the lagoon's sand hills (`lagoon_finds/`): its rooms, and one picture with each thing's heaped sand and shade |
+| `sides.py`                        | crisp strips beside a court, packed into its surround's picture                                                            |
+| `sky_clouds.py`                   | a court's clouds of fog (its `clouds.py`), for its `air.py`                                                                |
+| `spill.ts`                        | how far a court may ask its cover to reach, and today's most                                                               |
+| `look/`                           | the court in the real client: screenshots, textures, contrast                                                              |
 
 A court's folder holds `court.py` (`LIGHT`, `lie(x, y, layout, dressed)` for
 the ground's height and color, `stand_round(layout, part)` for all that stands
@@ -312,13 +323,26 @@ shade lies on the floor and in the shade picture.
 
 **A Spire zone:** add a row to `MODELED_ZONES` in
 `apps/client/src/courts/modeled-spire.ts`: its name, its `-cover.json`, four
-plain colors and where the lit stairs glow. A zone without a row is painted by
-code, as all seven are now. The zone's stones, shades and sky become four
+plain colors, where the lit stairs glow, and its `sky`: the light round the
+platform halfway up the zone and at its top (a tint on the one picture), and
+where stars glint at night (`stars`, world px: only in what the clouds leave
+open, none on a cloud, a rock or the platform). A zone without a row is painted by
+code. The zone's stones, shades and sky become four
 textures, made with the ground behind the loading screen and kept for the whole
 climb: going up paints only the floor's number. Together they hold no more px
 than a painted zone's sky and stones (`modeled-spire.test.ts`), and the results'
-stage draws the same pictures. A story stage on a zone's court gets it too; a
+stage draws the same pictures. That stage keeps one ground for all of a modeled
+zone's wave floors (`groundKey` in `results/stage/ground.ts`): named by the floor, as a
+painted zone's is, it asked for the pictures again on every floor, sometimes
+once the next fight was on. The zone's boss floor has the boss's own ground,
+which comes while the stairs are open. `match-nothing-loads.spec.ts` climbs both
+(`spire`, `summit`). A story stage on a zone's court gets it too; a
 story court's own look (`story/court/`) stays its own.
+
+The page before the fight opens on its place's own colors. After a zone or a raid
+arena is in, measure them again
+(`scripts/stage-briefings/light.spec.ts`, `-g "spire 2"` for one) and commit
+`briefing/place-light.json` with it.
 
 **A raid arena:** add a row to `MODELED_ARENAS` in
 `apps/client/src/courts/modeled-raid.ts`: its name, its `-cover.json` (empty for
@@ -358,6 +382,86 @@ drift and keeps its pictures.
 
 Nothing else to wire up: a room fetches its ground's pictures as soon as it is
 known (`courts/court-ahead.ts` finds them by the model's id).
+
+### The Spire zones' shared kit
+
+Every zone is the same tower seen from another height, so what they share is in
+`scripts/court-blender/spire/`, and a zone's folder holds its palette, its cover
+and what stands round it. Each option has a default that leaves the zones made
+before as they are.
+
+| File                                 | Its one job                                                          |
+| ------------------------------------ | -------------------------------------------------------------------- |
+| `palette.py`                         | the names every zone's colors go by                                  |
+| `paving.py`                          | the platform: slabs in rings, joints, the rune band, the rim         |
+| `lamps.py`                           | the lamps let into the floor, and the light they throw               |
+| `inlay.py`                           | thin metal let into the slabs: constellations, moons, suns, feathers |
+| `flat.py`, `runes.py`, `weather.py`  | flat ornaments, the ring's old letters, wet slabs and moss           |
+| `tower.py`, `arcade.py`, `stairs.py` | the tower under the platform, and its two stairs                     |
+| `stones.py`, `crystal.py`            | what cover is built of                                               |
+| `lanterns.py`                        | paper lanterns on a cord, and the posts that hold them               |
+| `cloudsea.py`, `banks.py`            | the sea of clouds, and the banks that hide what stands in it         |
+| `rain.py`, `adrift.py`               | still rain far off; sky lanterns and sparks, painted and still       |
+
+- **Slabs:** `Floor(joint=…)` is how dark the joints are. A zone whose floor looks
+  flat beside today's wants a darker joint and a wider range of slab tones
+  before it wants more color.
+- **Lamps:** `lamplight(strong, inward, reach, hung)`. `hung` is where the light of
+  lanterns that hang over the floor falls; each needs its lantern in the picture.
+- **Inlay stays open and thin.** A closed ring, or a line that runs at a fighter,
+  reads as a warning.
+- **Clouds:** `Sea(clear=…)` keeps clouds off what stands above a level, and
+  `Sea(inside=…, inner=…)` lights a cloud from within, still, for the storm zone.
+  `Sea(high=…)` is another color of sky past the haze; start it low enough that
+  the camera sees it (about y -50 to -235).
+- **A tall wall that goes down into the clouds** (a tower) needs no cloud before
+  its foot: fade it slowly with `Sea(sunk=(-172, -318), amid=150)`. A short fade
+  cuts through its rows of windows, and without `amid` the middle of a broad wall
+  goes dark.
+- **A court named for its light needs that light.** A trial of zone 5 lost the
+  dawn and one of zone 6 its embers, though each stone was right. Put the trial
+  beside today's picture and name what today's has that it hasn't, first.
+- **A floor is never duller than today's.** Compare the mean color of the slabs,
+  not only how well warnings read on them. A few slabs grayer or browner than
+  the rest are turned by the zone's `tone.py` (`TONE = dict(toward=…, how=…)`) on
+  the finished picture, in seconds and at the same lightness; gold keeps its own.
+- **Coals are dim** (`glow=0.22`, two in five gone out): brighter, they read as a
+  hazard one can stand in.
+- **Crystals lean.** The whole piece, points included, has to stay within 1.5 px
+  of its footprint at the sides, or `cut.py` refuses it after the long render.
+  Measure a trial picture of each piece first.
+- **Stars** lie in open sky only, never on a cloud, a roof or water
+  (`stars` in `modeled-spire.ts`). `starsAtFirst` lights some from a zone's first
+  floor, for one where it is night all the way up.
+- **What costs frames:** `HIDE=<part of a name> … look/spire-pace` leaves pictures
+  out, one kind at a time. Single runs of one build differ by 5 fps and more, so
+  take six pairs. In zone 2 no one picture was clearly the reason. A `shades.py`
+  with `SHADES = dict(trim=True)` cuts the clear room off the cover's shades,
+  which halves the area they lie on; on zone 4 that gave nothing one could
+  measure, so a zone that is approved without it needs no change.
+  In zone 5, the slowest against the version before it (2 to 6% on High in the
+  container, level on Low), the sharp pictures of the towers close by cost about
+  2 fps, the shades about 1. If a real phone ever needs those frames, the `near`
+  sheet is what to give up first (`SKY_SHEETS` and `skyNames` in
+  `modeled-spire.ts`): the towers are in the sky's picture too, only softer.
+- **Lanterns and lit windows in the sky** go out with the dusk, which is a tint on
+  the whole picture. `lamps` in the zone's row (`modeled-spire.ts`: middle and
+  size of each) gives back as light what the tint takes (`modeled-lamps.ts`).
+- **A storm's far lightning** (`bolts` in the zone's row, `modeled-bolts.ts`): a bolt
+  hanging still in the sky looks wrong, so each rises in a few frames and dies away,
+  one at a time, every 6 to 10 seconds; Low keeps one, Reduce motion one faint still
+  one. Beside the court only, never over the floor or behind the fight's words.
+- **Dark rocks in a night sky** sink into it under the tint: `edges.edged(…)` in the
+  zone's `air.py` lifts them a little, more toward their outline. A strong, thin line
+  there reads as a sticker's edge.
+- **A pale floor weakens every warning.** Darken its slabs with `light_by` in its
+  `tone.py` and check `look/contrast.py`: no warning weaker than today's.
+- **Cover of the floor's own stone** is lost on it: give it one pale and one shaded
+  side (zone 5's obelisks stand corner first).
+- **Moss under warm lamps** turns to yellow blots: keep it faint and cool
+  (`mossy(…, strong=0.20)`).
+- **Near pictures** lie side by side in one sheet. `tuck=True` in `cut.py` puts a
+  small one under a shorter neighbor, so the sheet stays within its memory.
 
 ## One scene, cut into pictures
 
@@ -425,8 +529,12 @@ watching):
   Where a court's cover already reached further before its remake, its own
   `spill.py` may ask for as much, piece by piece
   (`SPILL = {2: dict(above=5, left=3, right=3)}`), and never for more:
-  `today_spill.json` has what each piece had, `court-spill.test.ts` holds the
-  two together.
+  `today_spill.json` has what each piece had (a Spire zone's are in
+  `today_spill_spire.json`, written by `look/spire-spill.spec.ts`),
+  `court-spill.test.ts` holds the two together. Let a body fill its footprint
+  whole and only its ornament rise: a moon or a crystal's point drawn inside the
+  footprint leaves the stone small, and at phone size the cover then looks
+  smaller than what is solid.
 - **Calm where people fight, not empty.** The middle is what players look at,
   so it carries the court: a few broad forms (a lit slope, a cooler lee) that
   curve round the stones and the hazards, nothing smaller than a fighter with
@@ -446,12 +554,57 @@ watching):
   này cho toàn bộ truyện và chính game"): a few great puffs on one level foot,
   their edges thin and melting, never a pile of balls. By day #b7b7d4 in the
   shade, #f0e8e8 for the body and #fffbf2 in the light; at another hour, in
-  that hour's own light. `scripts/comic-blender/fog.py` models them (its head
+  that hour's own light. At night a cloud is dark, its body close to the
+  sky's color, and only its top takes a little moonlight (about #303c7a /
+  #4c5a9c / #8794cf); never white unless the moon is beside it in the picture
+  (owner, 31 Dec: "Chọn mây A"). `scripts/comic-blender/fog.py` models them (its head
   says how) and `fog_brush.py` paints them. It goes for every new court, raid
   arena and Spire zone that shows clouds; Sandstorm Canyon and Crystal Hollow
   were approved before it and stay as they are.
+  Under a court that stands high up, `fogsea.lay(window, level, banks)` in
+  `stand_round` lays them: `banks` are the clouds that must lie somewhere (at
+  a tower's foot). `render.py` then renders the fog alone into `<part>-fog.npy`,
+  and the court's `air.py` paints it with `fog_brush.read(…).over(…)` and sets
+  `layer.hidden`, so that no pen line shows through a cloud (`spire_zone_1/`).
+  What makes such a sea read as height, and not as white fog:
+  - a light of its own (`FOG_LIGHT` in the court's `court.py`: a low sun from
+    behind, little sky), so that tops are lit and the side toward us is not;
+  - three colors far apart (`sea`), the first a real blue, and `TONES` for how
+    much of the sea takes each;
+  - quiet stretches that lie low (`low`), which show as gaps;
+  - several puffs round the foot of each thing that stands in it, the biggest
+    in front, not one flat bank;
+  - land far enough back: what lies `BELOW` is drawn lower than its spot, so the
+    sheet must begin as much further back (`BEHIND` in `court.py`), or the
+    picture's top has no cloud at all and cuts every rock there;
+  - nothing tall behind the platform, where the fight's title lies.
+- **Nothing that stands in clouds may end in the air.** What hides a foot has to be
+  seen as a cloud, and stone never turns see-through. Lay one broad bank before
+  the feet (`LONG_BANK`, `PILE` in `spire_zone_1/far.py`): its flat top takes the
+  light, where narrow puffs in a row shade each other. Then paint it pale on its
+  shaded side too (`BANK` in `air.py`), for the sea's shade is as blue as the sky.
+  `sink` only catches what is left below, by its height (`layer.up()`).
+  Look at each foot on its own: one may lie in its own thing's shadow, or be too
+  thin to be found (`EVEN`, `THIN`).
+- **Never go through Blender's objects in a Python `set`'s order.** It is another
+  on every run, and the first of the joined parts gives the whole its kind: two
+  makes of Lily Marsh gave a log its ink outline or not. Take them in
+  `bpy.data.objects`' own order (`log` in `tide_pools/logs.py`).
+- **A remake that differs: compare the renders before the WebP files.** Rounding
+  of 1 or 2 levels in a render can come out of WebP as far more.
+- **Match today's light ring by ring, not on average.** The first floor was as bright
+  as today's over the whole field, with its middle 9% brighter and its outer
+  paving 6% darker, and a phone shows mostly that paving.
+- **The wide surround is soft by design;** a thing in it that players see close
+  by gets a picture of its own: name its window in the court's `near.py`, and
+  give the clouds round it a little less density, so that the texture px stay.
 - **A wall with an arch is one face**, its outline drawn round the opening
   (`Built.solid`). Cut in slices, every joint wears like an edge and shows as
   stripes.
+- **`water.pour` leaves out any sheet lower than 1.5 units down,** as dry land. A
+  sea far below a platform needs a mesh of its own, with `water._material`.
+- **The wide surround takes about 6.5 GB to render.** Run nothing heavy beside it:
+  the system ends the render, and a log that is only searched still looks done.
+  Read the make's own exit code.
 - Shared stone, sand and light go in the kit; one court's things stay in its
   folder.

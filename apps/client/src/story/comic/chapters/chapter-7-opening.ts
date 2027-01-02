@@ -10,6 +10,7 @@ import { humSoFar } from "../hum-so-far";
 import { previously } from "../previously";
 import { CHAPTER_6_LANDING } from "./chapter-6-landing";
 import { CHAPTER_6_PROMISE } from "./chapter-6-promise";
+import { farThunder } from "./chapter-7-thunder";
 import { overTheTown } from "./chapter-7-twins";
 
 export const CHAPTER_7_OPENING: Comic = {
@@ -47,7 +48,8 @@ export const CHAPTER_7_OPENING: Comic = {
           backdrop: "coilworks-wide-swap",
           width: 1,
           ms: 5000,
-          cues: [{ at: 3000, cue: "thunder" }],
+          // The blue bolt's clap, a little after it: it is far off.
+          cues: [{ at: 1100, cue: "thunder" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: -4, y: 10.8, zoom: 1.22 },
@@ -183,6 +185,8 @@ export const CHAPTER_7_OPENING: Comic = {
           backdrop: "coilworks-street",
           width: 1,
           ms: 7600,
+          // After the gold bolt: “That's Fizz and Crackle.”
+          cues: [farThunder(4600)],
           camera: {
             from: { x: 1.5, y: 0, zoom: 1.06 },
             to: { x: 1.5, y: 0, zoom: 1.08 },
@@ -361,6 +365,8 @@ export const CHAPTER_7_OPENING: Comic = {
               mood: "happy",
               moods: [{ at: 950, mood: "dizzy" }],
               walkIn: { from: 46, ms: 950, how: "run" },
+              // (With its line, which it says at a run.)
+              stillComes: { at: 200, ms: 300 },
               spot: { x: 62.5, bottom: 14, height: 31 },
             },
           ],

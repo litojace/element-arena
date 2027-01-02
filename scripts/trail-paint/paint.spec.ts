@@ -33,7 +33,7 @@ test("paint the trails", async ({ page }) => {
       `${PAINTED_DIR}inputs.json`,
       JSON.stringify(
         {
-          inputs: inputsHash(),
+          inputs: inputsHash(Object.keys(pictures)),
           stops: Object.fromEntries(
             STORY_CHAPTERS.map((c) => [c.id, trailFrame(c).ids]),
           ),

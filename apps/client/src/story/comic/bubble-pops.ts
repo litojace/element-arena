@@ -1,15 +1,16 @@
 /**
- * The pop a speech bubble comes in with (owner, 31 Dec: "Có tiếng bong bóng
- * nhưng rõ hơn xíu", then "Cần rõ hơn nữa" and, of three, "Chọn mức 3"):
- * heard over the place behind it, and out of the way of everything else the
- * page plays (docs/story-audio/direction.md).
+ * The sound a speech bubble pops in with: a short round pop, its note running
+ * up (owner, 1 Jan, of four: "chọn số 3 cho bong bóng, nhưng cho âm lượng nhỏ
+ * lại chút"). Heard over the place behind it, and out of the way of everything else the page
+ * plays (docs/story-audio/direction.md).
  */
 import type { ComicPanel } from "./comic-types";
 import { COMIC_CUES, type ComicCue } from "./cues";
 
-/** How loud a bubble's pop plays, of its recording's own level: the third of
- *  the three levels the owner heard. Every comic's, in this one place. */
-export const BUBBLE_POP = 2.35;
+/** How loud a bubble's pop plays, of its recording's own level: 3 dB under the
+ *  one the owner heard and asked for a little softer. Every comic's, in this
+ *  one place. */
+export const BUBBLE_POP = 1.66;
 /** On a silent page nothing is behind it: there it plays at this much. */
 export const QUIET_POP = 0.5;
 /** A bubble this near a sound of the page comes in without its pop (ms). */
@@ -28,6 +29,7 @@ export const HEARD_LATE: Partial<
   creak: [900, 1400],
   flutter: [400, 700],
   greatSnore: [2000, 2800],
+  knockLeaves: [400, 900],
   paper: [400, 600],
   shellScrape: [400, 700],
   snore: [1200, 1890],

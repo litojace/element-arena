@@ -186,7 +186,6 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               spot: { x: 62, bottom: 26, height: 32 },
             },
           ],
-          cues: [{ at: 1500, cue: "softCheer" }],
           bubbles: [
             {
               who: "maple",

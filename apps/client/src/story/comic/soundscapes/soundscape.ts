@@ -1,8 +1,9 @@
 /**
  * What a story comic's page sounds like behind its words, as data (owner,
  * 27 Dec: "cảnh có biển thì có tiếng biển ào ạc, cảnh đêm khuya thì có
- * tiếng côn trùng"). A place is one or two beds that loop, and nothing now
- * and then (owner, 31 Dec: "tùm lum quá rối"); a page is at its backdrop's
+ * tiếng côn trùng"). A place is at most two beds (sounds/files/story-beds.ts),
+ * and none where its picture shows nothing that sounds (owner, 31 Dec: "tùm
+ * lum quá rối"); a page is at its backdrop's
  * place unless it names another, or is silent on purpose, and says why. How
  * to choose: docs/audio/story-soundscapes.md.
  */
@@ -13,7 +14,7 @@ import type { PlaceId } from "./places";
 
 export interface Place {
   hour: "morning" | "day" | "evening" | "night";
-  /** At most two (docs/audio/story-soundscapes.md, "Two or three layers"). */
+  /** At most two (docs/audio/story-soundscapes.md, "The rules"). */
   beds: readonly BedLayer[];
 }
 
@@ -34,6 +35,9 @@ export interface PanelSound {
   /** Of the place's level: under a line that should be alone. */
   soft?: number;
   hush?: readonly Hush[];
+  /** Nobody's gesture makes a sound in it (acting/gesture-sounds.ts), and why:
+   *  what is light elsewhere is meant tenderly here. */
+  plain?: string;
 }
 
 /** One more sound of what a panel shows (ComicPanel.cues has the same). */

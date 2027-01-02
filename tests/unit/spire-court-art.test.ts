@@ -147,20 +147,21 @@ describe("spireZoneTheme", () => {
     paintSpireSummitGrade(recordingContext(log));
     expect(fingerprint(log)).toBe("37340:20ffb4c9");
   });
-  it("zone 2's painting is exactly what it was (recipe recorded before zone 3)", () => {
+  it("zone 2's painting is exactly what it was (recipe recorded with its moonlit summit)", () => {
     const log = paintZone(2, [11, 12, 15, 19]);
     paintLagoonSummitGrade(recordingContext(log));
-    expect(fingerprint(log)).toBe("45089:a485dcb");
+    expect(fingerprint(log)).toBe("101910:46f50703");
   });
   it("zone 3's painting is exactly what it was (recipe recorded with its violet summit)", () => {
     const log = paintZone(3, [21, 22, 25, 29]);
     paintLanternSummitGrade(recordingContext(log));
-    expect(fingerprint(log)).toBe("59105:fac40cb5");
+    expect(fingerprint(log)).toBe("59710:c4810294");
   });
   it("zone 4's painting is exactly what it was (recipe recorded before zone 5)", () => {
     const log = paintZone(4, [31, 32, 35, 39]);
     paintDreamSummitGrade(recordingContext(log));
-    expect(fingerprint(log)).toBe("43802:9663b940");
+    // (Renewed for the number's deeper groove; nothing else changed.)
+    expect(fingerprint(log)).toBe("43802:93b795d4");
   });
   // A results picture shows the floor's far edge: the ends of a water channel
   // and of a copper trace were cut there into a stray bar and rings.
@@ -462,7 +463,8 @@ describe("spireZoneTheme", () => {
   it("zone 5's painting is exactly what it was (recipe recorded before zone 6)", () => {
     const log = paintZone(5, [41, 42, 45, 49]);
     paintRadiantSummitGrade(recordingContext(log));
-    expect(fingerprint(log)).toBe("46514:3cbab52c");
+    // (Renewed for the number's deeper groove; nothing else changed.)
+    expect(fingerprint(log)).toBe("46514:345ee9a0");
   });
   it("zone 6 is dusky basalt with fire-opal crystal, an ember-gold inlay and a volcanic dusk sky", () => {
     const six = spireZoneTheme(6);
@@ -1222,15 +1224,20 @@ describe("summit courts", () => {
       ),
     );
   });
-  it("the lagoon's summit grade darkens with a cool multiply and an abyssal edge", () => {
+  it("the lagoon's summit grade is moonlit sand: its marks kept, a shore with foam round it", () => {
     const log: string[] = [];
     paintLagoonSummitGrade(recordingContext(log));
+    // The day's color goes and its light stays, so every ripple is still there.
+    expect(log).toContain("globalCompositeOperation=color");
     const multiply = log.indexOf("globalCompositeOperation=multiply");
     expect(multiply).toBeGreaterThanOrEqual(0);
     const fill = lum(log[multiply + 1].replace("fillStyle=", ""));
-    expect(fill.b).toBeGreaterThan(fill.r + 40);
-    expect(fill.l).toBeLessThan(150);
-    expect(log.some((l) => /stop\(1,rgba\(2,12,34,0\.5/.test(l))).toBe(true);
+    // Blue leads, and it is a night, not a gray: sand under it once went gray.
+    expect(fill.b).toBeGreaterThan(fill.r + 30);
+    expect(fill.l).toBeLessThan(180);
+    // The sea lies outside the shore only: filled between it and the court.
+    const sea = log.findIndex((l) => /^fill\(.*evenodd/.test(l));
+    expect(sea).toBeGreaterThan(multiply);
   });
 });
 

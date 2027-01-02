@@ -3,7 +3,18 @@
  * still stuck to it. It brings two old friends, something in its rail stops
  * humming, and one of them asks what you know.
  */
-import type { Comic, ComicActor } from "../comic-types";
+import type { Comic, ComicActor, PictureProp } from "../comic-types";
+import { farThunder } from "./chapter-7-thunder";
+
+/** The tram, part of the street: its wheels on the track behind the
+ *  platform, its pole's end on the wire (scripts/comic-blender/coil_stop/
+ *  tram.py, BOX). */
+const TRAM: PictureProp = {
+  picture: "coilworks-tram",
+  layer: "mid",
+  background: true,
+  spot: { x: 57.7, bottom: 25.1, height: 57.8 },
+};
 
 /** Down from the roof with you, and behind you as long as the tram stands
  *  whole in the picture. */
@@ -177,7 +188,10 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 5000,
-          cues: [{ at: 300, cue: "mm" }],
+          cues: [
+            { at: 300, cue: "fawnInTheRail" },
+            { at: 1200, cue: "tramBell" },
+          ],
           shake: { at: 1900, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.08 },
@@ -185,13 +199,7 @@ export const CHAPTER_7_TRAM: Comic = {
             at: 900,
             ms: 1200,
           },
-          props: [
-            {
-              picture: "coilworks-tram",
-              spot: { x: 60, bottom: 17, height: 52 },
-              motion: { kind: "arrive", at: 1100 },
-            },
-          ],
+          props: [{ ...TRAM, motion: { kind: "arrive", at: 1100 } }],
           actors: [
             ...BEHIND_YOU,
             {
@@ -266,17 +274,14 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 5600,
+          // The storm, far over the stop.
+          cues: [farThunder(1100)],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: 0, y: 0, zoom: 1.06 },
             ms: 5600,
           },
-          props: [
-            {
-              picture: "coilworks-tram",
-              spot: { x: 60, bottom: 17, height: 52 },
-            },
-          ],
+          props: [TRAM],
           actors: [
             ...BEHIND_YOU,
             {
@@ -335,12 +340,7 @@ export const CHAPTER_7_TRAM: Comic = {
             to: { x: 0, y: 0, zoom: 1.07 },
             ms: 6400,
           },
-          props: [
-            {
-              picture: "coilworks-tram",
-              spot: { x: 60, bottom: 17, height: 52 },
-            },
-          ],
+          props: [TRAM],
           actors: [
             ...BEHIND_YOU,
             {
@@ -396,18 +396,13 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 3600,
-          cues: [{ at: 300, cue: "mm", cutAfter: 350 }],
+          cues: [{ at: 300, cue: "fawnCutOff" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.06 },
             to: { x: 0, y: 0, zoom: 1.12 },
             ms: 3600,
           },
-          props: [
-            {
-              picture: "coilworks-tram",
-              spot: { x: 60, bottom: 17, height: 52 },
-            },
-          ],
+          props: [TRAM],
           actors: [
             ...BEHIND_YOU,
             {
@@ -456,13 +451,26 @@ export const CHAPTER_7_TRAM: Comic = {
       ],
     },
     {
-      // The rail by itself: a drop falls, and nothing hums. No words.
+      // The rail by itself: its hum dies away, seen and heard at once, and
+      // then only rain. No words.
       id: "rail",
       panels: [
         {
           backdrop: "coilworks-rail-close",
           width: 1,
           ms: 2600,
+          cues: [{ at: 400, cue: "fawnHearsThem" }],
+          sounds: [
+            {
+              text: "mm~",
+              x: 41,
+              bottom: 13,
+              tilt: -4,
+              size: "soft",
+              at: 400,
+              until: 1100,
+            },
+          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.07 },
@@ -485,12 +493,7 @@ export const CHAPTER_7_TRAM: Comic = {
             to: { x: 0, y: -13.5, zoom: 1.3 },
             ms: 1800,
           },
-          props: [
-            {
-              picture: "coilworks-tram",
-              spot: { x: 80, bottom: 17, height: 52 },
-            },
-          ],
+          props: [TRAM],
           actors: [
             {
               who: "tidefin",
@@ -538,12 +541,7 @@ export const CHAPTER_7_TRAM: Comic = {
             to: { x: -6, y: -14, zoom: 1.42 },
             ms: 1200,
           },
-          props: [
-            {
-              picture: "coilworks-tram",
-              spot: { x: 80, bottom: 17, height: 52 },
-            },
-          ],
+          props: [TRAM],
           actors: [
             {
               who: "tidefin",

@@ -28,7 +28,7 @@ export const storyC5 = {
   "story.ch5.opening.welcome":
     "Welcome to the Promenade! Only three of you? Here. Sunglasses. Trust me.",
   "story.ch5.opening.astrabun":
-    "Astrabun stayed to make breakfast. Snoozaku wakes up hungry now.",
+    "Astrabun's feeding Snoozaku. Mystowl said it'd come. Then it dozed off.",
   "story.ch5.opening.nobodysSlept":
     "Auralynx said to start where nobody's slept in weeks. Well. Nobody's slept.",
   "story.ch5.opening.sunglasses":
@@ -246,6 +246,8 @@ export const storyC5 = {
   "story.ch5.gray.findIt": "Then we find it. Before it spoils anything else.",
   // ch5.dusk
   "story.ch5.dusk.title": "Best Party Ever",
+  "story.ch5.dusk.likeASunset":
+    "Prismell's light went down slowly, like a real sunset.",
   "story.ch5.dusk.basket":
     "Sunglasses in the basket, please! Best party ever. Go to bed!",
   "story.ch5.dusk.aLeft": "Oh, that's better. I'd forgotten there was a left.",
@@ -294,7 +296,7 @@ export const storyC5 = {
     "…I don't know. The fountain stopped, and it looked sad.",
   "story.ch5.night.gettingWorse": "It keeps stopping. It's getting worse.",
   "story.ch5.night.next": "Chapter 6 · Come Down · Coming soon",
-  // T8's card, once its Encore is open (keepers/prismell.ts, encoreDamage).
+  // T8's card, once its Encore is open (keepers/prismell.ts, damage).
   "story.encore.c5-t8": "Prismell hits 55% harder.",
   // Its Keeper: the boss bar in the phase, and the lines the server sends.
   "story.keeper.shining": "{title} · SHINING",

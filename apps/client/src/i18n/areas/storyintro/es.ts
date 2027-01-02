@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { storyintro } from "./en";
 
 const lines: Lines<typeof storyintro> = {
-  "storyintro.card.chapter": "Cap. {n}",
   "storyintro.card.stage": "Etapa {n}",
   "storyintro.card.at": "Cap. {n} · Etapa {stage}",
   "storyintro.card.stars": "{won} de {of} estrellas",
@@ -14,9 +13,12 @@ const lines: Lines<typeof storyintro> = {
   "storyintro.results": "En algún lugar, una nota acaba de desafinar.",
   "storyintro.quip": "¿Oíste eso? Una nota desafina un montón.",
   "storyintro.film.world": "Todo este mundo tararea una canción.",
-  "storyintro.film.seven": "Siete Guardianes. Siete notas.",
+  "storyintro.film.sea": "El mar se la sabe.",
+  "storyintro.film.soup": "Y la sopa también.",
+  "storyintro.film.seven": "Siete Guardianes, una nota cada uno.",
   "storyintro.film.wrong": "Y entonces una nota salió mal.",
-  "storyintro.skip": "Toca para saltar",
+  "storyintro.film.sheep": "No fue la oveja. Esta vez no.",
+  "storyintro.film.off": "Y con la merienda lista, fuiste a ver.",
   "storyintro.kicker": "Nuevo modo historia",
   "storyintro.first": "Capítulo 1 · {title}",
   "storyintro.start": "Empezar capítulo 1",

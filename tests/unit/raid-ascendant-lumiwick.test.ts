@@ -285,7 +285,8 @@ describe("the Ascendant tier", () => {
         6 * RAID_ASCENDANT_TIER.windows * (1 + A.partyWindows * (size - 1)),
       );
       expect(a.exposeSeconds()).toBeCloseTo(
-        A.expose * (1 + A.partyWindows * (size - 1)),
+        (size > 1 ? A.expose.party : A.expose.alone) *
+          (1 + A.partyWindows * (size - 1)),
       );
     }
   });
@@ -1046,6 +1047,13 @@ describe("overlap keeps a way out", () => {
 });
 
 describe("fewer, shorter openings", () => {
+  it("the open heart is shorter alone than in a party", () => {
+    const [alone, ...parties] = [1, 2, 3, 4].map((size) =>
+      arena(size, 1).exposeSeconds(),
+    );
+    expect(alone).toBe(4.5);
+    expect(parties).toEqual([4.9, 4.9, 4.9]);
+  });
   it("the open heart lasts less than in the raid", () => {
     for (const size of [1, 2, 4])
       expect(arena(size, 1).exposeSeconds()).toBeLessThan(
@@ -1057,7 +1065,7 @@ describe("fewer, shorter openings", () => {
     );
     run(a, A.light + 0.3);
     expect(a.raid.groundings).toBe(1);
-    expect(a.raid.exposedUntil - a.time).toBeLessThanOrEqual(A.expose);
+    expect(a.raid.exposedUntil - a.time).toBeLessThanOrEqual(A.expose.party);
   });
 });
 

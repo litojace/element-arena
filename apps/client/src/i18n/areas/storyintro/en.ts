@@ -8,7 +8,6 @@
  */
 export const storyintro = {
   // The Lobby's card and PLAY's (story/intro/): short, for small boxes.
-  "storyintro.card.chapter": "Ch. {n}",
   // One short line in a box 48 px wide: Japanese and Korean, whose word
   // for it is longer, write it in English, as their games do.
   "storyintro.card.stage": "Stage {n}",
@@ -24,9 +23,12 @@ export const storyintro = {
   "storyintro.quip": "Did you hear that? One note's so off-key.",
   // The premiere: three lines over its film, then the title.
   "storyintro.film.world": "This whole world hums one song.",
-  "storyintro.film.seven": "Seven Keepers. Seven notes.",
+  "storyintro.film.sea": "The sea knows it.",
+  "storyintro.film.soup": "So does the soup.",
+  "storyintro.film.seven": "Seven Keepers, one note each.",
   "storyintro.film.wrong": "Then one note came out wrong.",
-  "storyintro.skip": "Tap to skip",
+  "storyintro.film.sheep": "It wasn't the sheep. Not this time.",
+  "storyintro.film.off": "You packed a snack and went to see.",
   "storyintro.kicker": "New story mode",
   "storyintro.first": "Chapter 1 · {title}",
   "storyintro.start": "Start chapter 1",

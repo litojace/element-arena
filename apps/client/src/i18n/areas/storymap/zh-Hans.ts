@@ -9,6 +9,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.tab.notebook": "手账",
   "storymap.tabs": "地图或手账",
   "storymap.toMap": "回到地图",
+  "storymap.film": "片头",
+  "storymap.film.again": "再看一遍片头",
+  "storymap.film.opening": "稍等，影片马上开始…",
 
   "storymap.region.1": "岩绒谷",
   "storymap.region.2": "珍珠浅滩",
@@ -34,7 +37,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "继续",
   "storymap.stages": "关卡",
   "storymap.done": "本章通关啦。去把漏掉的星星捡回来吧。",
-  "storymap.doneAll": "本章通关，星星全拿下。太强啦！",
+  "storymap.doneAll": "本章通关，星星全拿下。这事值得写首歌。",
   "storymap.locked.after": "通关第{n}章后开放",
   "storymap.locked.soon": "敬请期待",
   // A comic's last page: the chapter that comes next.
@@ -67,7 +70,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.encore.play": "返场",
   "storymap.encore.opens": "三颗星解锁返场",
   "storymap.encore.won": "返场 · 已通关",
-  "storymap.encore.line": "同一关，难度拉满。没有金币，只有荣耀。",
+  "storymap.encore.line": "同一关，难多了。没有金币，只有荣耀。",
   "storymap.reward": "首次通关",
   "storymap.reward.paid": "首次通关 · 已领取",
 
@@ -93,9 +96,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.friend.keeperIn": "打败第{n}章的守音兽",
   "storymap.friend.as": "用{name}打败任意守音兽",
   "storymap.friend.later": "后面的章节继续",
-  "storymap.friend.done": "铁杆好友，官宣啦。",
+  "storymap.friend.done": "铁杆好友。这下是正式的了。",
   "storymap.friend.up": "友情升级",
-  "storymap.friend.avatarRule": "故事模式里拿到英雄的{all}颗心，画像就归你。",
+  "storymap.friend.avatarRule": "在剧情模式拿到英雄的{all}颗心，头像就归你。",
   "storymap.friend.avatarLocked":
     "{name}只把这张留给好朋友：现在{n}/{all}颗心。",
   "storymap.book.empty": "这里还空着。开启本章就能填满。",
@@ -118,7 +121,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.prize.yours": "已拥有",
   "storymap.prize.notYet": "还没拿到",
   "storymap.prize.only": "别处有吗",
-  "storymap.prize.onlyLine": "没有。剧情模式限定，尽情炫吧。",
+  "storymap.prize.onlyLine": "没有。剧情模式独有，大方秀出来吧。",
   "storymap.prize.what": "这是什么",
 };
 export default lines;

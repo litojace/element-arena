@@ -1,5 +1,6 @@
+import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
-
+import { RULES, type RaidBossId, type Rect } from "../../packages/shared/src";
 import {
   box,
   inside,
@@ -149,6 +150,53 @@ async function wholeCourtZoom(page: Page) {
   });
 }
 
+/** The client's files the page asks an arena's reach and its strips of. */
+const clientFile = (path: string) =>
+  `/@fs${fileURLToPath(new URL(`../../apps/client/src/${path}`, import.meta.url))}`;
+const ARENA_ART = clientFile("raid-arena-art.ts");
+const CRISP = clientFile("courts/raid-crisp.ts");
+/**
+ * What covers a boss's world, "x,y,w,h" each: the four bands round the court
+ * (an arena modeled in Blender reaches further up than one painted in code),
+ * and the crisp strips along its walls where it has them. None lies under the
+ * court.
+ */
+async function bandsRound(page: Page, boss: RaidBossId): Promise<string[]> {
+  const { world, strips } = await page.evaluate<
+      { world: Rect; strips: Rect[] },
+      [string, string, RaidBossId]
+    >(
+      async ([artFile, crispFile, boss]) => {
+        const art = await import(artFile);
+        const crisp = await import(crispFile);
+        const arena = art.RAID_BOSS_ARENA[boss];
+        return {
+          world: art.raidWorldRect(arena),
+          strips: crisp.CRISP_RAIDS.has(arena)
+            ? crisp.crispPieces().map((piece: { at: Rect }) => piece.at)
+            : [],
+        };
+      },
+      [ARENA_ART, CRISP, boss],
+    ),
+    { x, y, w, h } = world,
+    { width: W, height: H } = RULES;
+  for (const { x, y, w, h } of strips)
+    expect(
+      x + w <= 0 || x >= W || y + h <= 0 || y >= H,
+      `${boss}: the strip at ${x},${y} lies outside the court`,
+    ).toBe(true);
+  return [
+    [x, y, w, -y],
+    [x, H, w, y + h - H],
+    [x, 0, -x, H],
+    [W, 0, x + w - W, H],
+    ...strips.map(({ x, y, w, h }) => [x, y, w, h]),
+  ]
+    .map((band) => band.join(","))
+    .sort();
+}
+
 /**
  * How long a new boss's arena may take to answer. Its floor and world are
  * painted at once, and the page waits for both (finishPainting,
@@ -211,7 +259,7 @@ for (const size of [
         "prismatail",
         "emberwing",
         "storm-twins",
-      ]) {
+      ] as const) {
         await page.evaluate((boss) => {
           const w = window as any;
           w.__room("raid", { boss });
@@ -252,7 +300,7 @@ for (const size of [
           )
           .toBeLessThanOrEqual(2);
         // Beyond the walls: the arena's painted world (world-art/), as four
-        // bands that cover WORLD round the court and never lie under it
+        // bands that cover it round the court and never lie under it
         // (that would draw the court's pixels twice every frame).
         await expect
           .poll(() =>
@@ -270,14 +318,7 @@ for (const size of [
                 .sort();
             }),
           )
-          .toEqual(
-            [
-              "-1000,-450,3600,450",
-              "-1000,900,3600,450",
-              "-1000,0,1000,900",
-              "1600,0,1000,900",
-            ].sort(),
-          );
+          .toEqual(await bandsRound(page, boss));
         // The boss frame: Peril, name, Phase on one centred row; the bar
         // below; the callout centred under it. No party bars (fighters'
         // health is on their nameplates).

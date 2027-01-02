@@ -9,6 +9,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.tab.notebook": "수첩",
   "storymap.tabs": "지도 또는 수첩",
   "storymap.toMap": "지도로 돌아가기",
+  "storymap.film": "오프닝",
+  "storymap.film.again": "오프닝 다시 보기",
+  "storymap.film.opening": "잠깐만요, 영상이 곧 시작돼요…",
 
   "storymap.region.1": "돌양털 골짜기",
   "storymap.region.2": "진주물 여울",
@@ -34,7 +37,8 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "계속",
   "storymap.stages": "스테이지",
   "storymap.done": "챕터 클리어! 놓친 별 주우러 가요.",
-  "storymap.doneAll": "챕터 클리어! 별도 싹 다 모았어요. 최고!",
+  "storymap.doneAll":
+    "챕터 클리어! 별도 전부 모았어요. 누가 노래 한 곡 써 줘야겠는데요.",
   "storymap.locked.after": "{n}장을 클리어하면 열려요",
   "storymap.locked.soon": "곧 공개",
   // A comic's last page: the chapter that comes next.
@@ -68,7 +72,8 @@ const lines: Lines<typeof storymap> = {
   "storymap.encore.play": "앙코르",
   "storymap.encore.opens": "별 3개면 앙코르 오픈",
   "storymap.encore.won": "앙코르 · 클리어",
-  "storymap.encore.line": "같은 스테이지, 훨씬 매운맛. 코인은 없고 영광뿐.",
+  "storymap.encore.line":
+    "같은 스테이지, 훨씬 어려워요. 코인은 없고 영광뿐이에요.",
   "storymap.reward": "첫 클리어",
   "storymap.reward.paid": "첫 클리어 · 받음",
 
@@ -92,9 +97,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.friend.stageIn": "{n}장 {stage} 클리어",
   "storymap.friend.keeper": "키퍼 이기기",
   "storymap.friend.keeperIn": "{n}장 키퍼 이기기",
-  "storymap.friend.as": "{name}로 플레이해서 키퍼 이기기",
+  "storymap.friend.as": "{name}(으)로 키퍼 이기기",
   "storymap.friend.later": "나머지는 뒤 챕터에서 이어져요",
-  "storymap.friend.done": "찐친 인증 완료!",
+  "storymap.friend.done": "이제 공식 단짝이에요!",
   "storymap.friend.up": "우정 업",
   "storymap.friend.avatarRule":
     "스토리에서 하트 {all}개를 받으면 쓸 수 있어요.",

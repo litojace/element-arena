@@ -4,6 +4,7 @@
  * hall (docs/story/finale.md on claude/story-design, panel 13, with F6, F7
  * and F13 of docs/story/read-through/finale.md on claude/story-read-through).
  */
+import { splashAt } from "./chapter-2-waters";
 import { arrived } from "./arrived";
 import { CLOUD_COMES } from "../backdrops/roots";
 import type {
@@ -172,8 +173,10 @@ const LUMOTH: PanelSpot = {
   height: 30,
 };
 const LUMIWICK: PanelSpot = { x: KITE.x, bottom: 34, height: 34 };
-const kiteComes: Pick<ComicActor, "begins" | "legs"> = {
+const kiteComes: Pick<ComicActor, "begins" | "legs" | "stillComes"> = {
   begins: { x: KITE.comes.from },
+  // (Its string flies in between them.)
+  stillComes: { at: lands(5) - 400, ms: 400, lowOnly: true },
   legs: [{ at: lands(5) - KITE.comes.ms, ms: KITE.comes.ms, to: { x: 0 } }],
 };
 
@@ -281,7 +284,13 @@ export const SEVEN_LAND: readonly ComicPage[] = [
         ms: 5600,
         lamp: { from: 0.85, to: 1, at: lands(0), ms: lands(6) - lands(0) },
         shake: { at: lands(0), strength: "light" },
-        cues: [{ at: lands(0), cue: "settle" }],
+        // The stones are still again before the splash. (The others come
+        // down without a knock.)
+        cues: [
+          { at: lands(0), cue: "settle", cutAfter: 500 },
+          { at: lands(1), cue: "splash", cutAfter: 900 },
+          { at: lands(6), cue: "touchDown" },
+        ],
         props: [
           {
             picture: "landing-puddle",
@@ -306,6 +315,8 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             },
           },
         ],
+        // (Behind who lands in it, so that it goes up round them.)
+        waters: [splashAt({ x: 36.5, bottom: 7, size: 0.5 }, lands(1), {})],
         puffs: [
           { of: "dust", x: 17, bottom: 8, size: 26, at: lands(0), ms: 1300 },
           { of: "dust", x: 89, bottom: 26, size: 16, at: lands(6), ms: 1000 },

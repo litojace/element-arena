@@ -162,7 +162,6 @@ const lines: Lines<typeof server> = {
   "server.story.encore": "별 세 개를 모두 따야 앙코르를 플레이할 수 있어요.",
   "server.story.again": "다시 하려면 스토리에서 스테이지를 골라 주세요.",
   "server.story.choose": "스토리 스테이지, 캐릭터, 닉네임을 골라 주세요.",
-  "server.story.signIn": "스토리를 하려면 로그인해 주세요: 별이 저장돼요.",
   "server.story.unchecked":
     "지금은 스토리를 확인할 수 없어요. 다시 시도해 주세요.",
   "server.story.notReady": "이 스토리 스테이지는 아직 플레이할 수 없어요.",
@@ -348,6 +347,8 @@ const lines: Lines<typeof server> = {
   "server.db.petSkin": "이 펫의 그 스킨이 없어요",
   "server.founder.deleteWarn":
     "이 계정에는 창립 팩이 있어요. 삭제하면 팩과 그 안의 모든 것이 영구히 사라지고, 스토어에서 새 계정으로 복원할 수도 없어요.",
+  "server.coins.deleteWarn":
+    "이 계정은 코인을 구매했어요. 코인은 계정과 함께 삭제되고, 복원하거나 다른 계정으로 옮길 수 없어요.",
   "server.founder.notPack": "창립 팩이 아니에요.",
   "server.founder.refunded": "환불된 구매예요.",
   "server.founder.notLinked": "이 구매는 계정에 연결되어 있지 않아요.",

@@ -203,6 +203,8 @@ export const CHAPTER_4_FIELD: Comic = {
           backdrop: "heights-field",
           width: 1,
           ms: 5000,
+          // The dream closes over the picture (`engulf`).
+          cues: [{ at: 3600, cue: "longBubble", cutAfter: 1100 }],
           engulf: { at: 3600 },
           camera: {
             from: NEARER,
@@ -215,6 +217,9 @@ export const CHAPTER_4_FIELD: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.field.beBig",
+              // (Its tail comes down between you and Astrabun: smaller, it
+              // stays nearer Astrabun in every language.)
+              tight: true,
               left: 16,
               right: 48,
               top: 16,

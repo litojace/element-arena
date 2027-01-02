@@ -61,7 +61,7 @@ export function drawRiders(
   const marks = spouts.map((p) =>
     o.reduced ? stillRider(F, p) : ridingMark(F, p, time),
   );
-  for (const mark of marks) drawMark(g, mark);
+  for (const mark of marks) drawMark(g, mark, o);
   return marks;
 }
 function ridingMark(F: Basin, p: Spout, time: number): NoteMark {

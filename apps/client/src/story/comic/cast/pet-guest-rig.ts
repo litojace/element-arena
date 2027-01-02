@@ -59,7 +59,8 @@ import {
 } from "./pet-stance";
 import { TriggeredMove } from "./triggered-move";
 
-/** Px an art unit is painted at: a villager stands small in its panel. */
+/** Px an art unit is painted at, unless its comic asks for more: a villager
+ *  stands small in most panels. */
 const PAINT = PET_PAINT_RES[2];
 /** The art's feet: the middle of its 100 units, 92 down. */
 const FEET = { x: 50, y: 92 };
@@ -120,6 +121,7 @@ class PetGuest implements ComicRig {
     skin: PetSkin,
     private readonly painted: GuestParts,
     private readonly carries: readonly Carried[],
+    res: number,
     rim?: string,
   ) {
     this.anim = new PetAnimator(skin);
@@ -127,7 +129,7 @@ class PetGuest implements ComicRig {
     this.floats = carries.some((c) => !c.on);
     this.root = scene.add.container(0, 0).setDepth(depth);
     // (Two villagers of one look may carry different things.)
-    this.look = [skin.id, ...carries.map((c) => c.picture)].join("+");
+    this.look = [skin.id, res, ...carries.map((c) => c.picture)].join("+");
     for (const view of PET_VIEWS)
       painted[view].forEach((part, i) => {
         const name = `${view}-${i}-${part.layer}`;
@@ -185,6 +187,7 @@ class PetGuest implements ComicRig {
       mood,
       ms,
       asleep = false,
+      lids = 1,
       aloft = 0,
       lean = 0,
     }: Parameters<ComicRig["render"]>[0],
@@ -228,7 +231,8 @@ class PetGuest implements ComicRig {
       waveOnItsFeet(this.anim.pose, this.species, p);
     if (held === "sit" && !this.floats) sitDown(this.anim.pose, this.species);
     this.closed = asleep ? "asleep" : mood === "happy" ? "smiling" : undefined;
-    if (this.closed) this.anim.pose.eyes.sy = 1;
+    const { eyes } = this.anim.pose;
+    eyes.sy = this.closed ? 1 : Math.min(eyes.sy, Math.max(0.1, lids));
     // (The art looks left: its nose goes down as the head turns back.)
     if (order.nod) this.anim.pose.head.r -= (order.nod * Math.PI) / 180;
     if (this.floats)
@@ -438,12 +442,15 @@ export async function preparePet(
     seen,
     rest,
     rim,
+    sharp = PAINT,
   }: {
     carries?: readonly Carried[];
     colors?: Partial<PetColors>;
     seen?: readonly PoseOrder[];
     rest?: () => Promise<void>;
     rim?: string;
+    /** Px an art unit it fills at its biggest (Guest.prepare). */
+    sharp?: number;
   } = {},
 ): Promise<RigMaker> {
   const own = PET_SKIN_BY_ID[skinId];
@@ -457,11 +464,13 @@ export async function preparePet(
       }
     : own;
   const views = seen ? viewsToPaint(seen) : PET_VIEWS;
-  const parts = await paintPetViewParts(skin, views, PAINT, rest);
+  const res = Math.max(PAINT, sharp);
+  const parts = await paintPetViewParts(skin, views, res, rest);
   if (!parts)
     throw new Error(
       `pet-guest-rig: ${skinId} didn't paint (${[...views].join(", ")})`,
     );
   const all = await withCarried(parts, carries);
-  return (scene, depth) => new PetGuest(scene, depth, skin, all, carries, rim);
+  return (scene, depth) =>
+    new PetGuest(scene, depth, skin, all, carries, res, rim);
 }

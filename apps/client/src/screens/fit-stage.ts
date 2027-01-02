@@ -2,9 +2,9 @@ import type { CharacterId } from "@arena/shared";
 import { liftedViewBox, stageLift } from "../fighter-art";
 import { reducedMotion } from "../reduced-motion";
 import type { ShopPreviewHandle } from "../shop-preview";
-import { previewViewBox, stageView } from "../shop-preview-layout";
+import { cameraViewBox, stageCamera, stageView } from "../shop-stage/camera";
 import { STAGE_FLOOR_Y } from "../ground";
-import { stageScene, stageShows } from "./stage-scene";
+import { stageBox, stageScene } from "./stage-scene";
 import { mountWideStage } from "./wide-stage";
 
 export interface FitStageHost {
@@ -20,16 +20,9 @@ export interface FitStageHost {
 
 /** Frame one stage's light and still fighter on its real size. */
 export function frameStage(stage: HTMLElement) {
-  const { action, size } = stageShows(stage),
-    view = stageView(stage, size);
+  const view = stageView(stage);
   if (!view) return;
-  const box = previewViewBox(
-    action,
-    view.height,
-    view.band,
-    view.maxZoom,
-    size.top,
-  );
+  const box = cameraViewBox(stageCamera(view, stageBox(stage)), view.height);
   stage.querySelector(":scope > .stage-light")?.setAttribute("viewBox", box);
   // The still fighter is raised onto the light's floor, as the rig is.
   const lift = stageLift(

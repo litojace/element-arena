@@ -1,6 +1,8 @@
 /**
  * When the playing panel's sounds play (comic-sounds.ts): its own cues at
- * their times, and its bubbles' pops (bubble-pops.ts); no page turn
+ * their times, its stone's as it breaks (stone-sounds.ts), and its bubbles'
+ * pops (bubble-pops.ts) and its champions' gestures (acting/gesture-sounds.ts);
+ * no page turn
  * (docs/story-audio/direction.md). One panel's at a time: playing the next,
  * finishing its motion at once (a tap) or closing the comic drops what was
  * still to come. A sound already playing ends on its own envelope, never cut
@@ -8,7 +10,9 @@
  * Reduce motion keeps the sounds (it is about motion, not sound), but for
  * those of a motion it doesn't show (`ofMotion`).
  */
+import type { CharacterId } from "@arena/shared";
 import type { SoundId } from "../../sounds/sound-files";
+import { gestureSounds } from "./acting/gesture-sounds";
 import { bubblePops } from "./bubble-pops";
 import type { Comic, ComicPanel } from "./comic-types";
 import { comicBeds } from "./comic-recordings";
@@ -17,6 +21,7 @@ import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
 import { rungGain } from "./cues/rungs";
 import { CueTakes, cueRecordings } from "./cues/takes";
+import { stoneSounds } from "./stone-sounds";
 
 /** One sound of a panel: when (ms), which cue, its volume, its tuning. */
 type PanelCue = [number, ComicCue, number, CueTuning?];
@@ -30,12 +35,16 @@ export interface CueHow {
   carried?: boolean;
   /** Something in it moves (no Reduce motion). */
   moving?: boolean;
+  /** Its cast is drawn live (not Low graphics' stills). */
+  live?: boolean;
+  /** Who the player is: how slow its gestures are. */
+  you?: CharacterId;
 }
 
-/** Everything a panel plays, in order: less with nothing `moving`. */
+/** Everything a panel plays, in order: less with nothing `moving` or `live`. */
 export function panelCues(
   panel: ComicPanel,
-  { carried = false, moving = true }: CueHow = {},
+  { carried = false, moving = true, live = true, you }: CueHow = {},
 ): PanelCue[] {
   const out: PanelCue[] = [];
   for (const {
@@ -57,9 +66,21 @@ export function panelCues(
       );
     }
   }
+  // (A stone that fades off in stills doesn't break.)
+  if (moving && live)
+    for (const { at, cue, volume, tuning } of stoneSounds(panel))
+      out.push([at, cue, volume, tuning]);
   const own = out.map(([at, cue]) => [at, cue] as const);
   for (const { at, volume } of bubblePops(panel, own))
     out.push([at, "bubblePop", volume]);
+  // (Nobody moves in stills.)
+  if (moving && live)
+    for (const { at, cue, volume, tuning } of gestureSounds(
+      panel,
+      out.map(([at, cue, , tuning]) => [at, cue, tuning] as const),
+      you,
+    ))
+      out.push(tuning ? [at, cue, volume, tuning] : [at, cue, volume]);
   return out.sort((a, b) => a[0] - b[0]);
 }
 
@@ -80,17 +101,21 @@ export const SOUND_WAIT_MS = 3000;
  * so its first sound is neither late nor missing: it shows once both are
  * in. The sounds are asked for first and are far the smaller, so on a slow
  * network they have all the time the pictures take, and SOUND_WAIT_MS more.
+ * `song`: a film's own, on its way; it is waited for as they are.
  */
 export async function withRecordings<T>(
   comic: Comic,
   audio: ComicAudio | undefined,
   stage: () => Promise<T>,
+  song?: Promise<void>,
 ): Promise<T> {
   // (The long beds last: a slow phone has the sounds that are on time first.)
-  const sounds = audio?.prepareSounds([
-    ...comicRecordings(comic),
-    ...comicBeds(comic),
-  ]);
+  const sounds =
+    audio &&
+    Promise.all([
+      audio.prepareSounds([...comicRecordings(comic), ...comicBeds(comic)]),
+      song,
+    ]);
   const opened = await stage();
   if (!sounds) return opened;
   let timer: ReturnType<typeof setTimeout> | undefined;

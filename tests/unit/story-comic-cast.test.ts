@@ -2,6 +2,8 @@
 // (apps/client/src/story/comic/cast/), what bends or lies down in a panel,
 // and where the camera leaves them.
 import { describe, expect, it, vi } from "vitest";
+import { CLOSE_MS } from "../../apps/client/src/animation/face-change";
+import { moodsOf } from "../../apps/client/src/story/comic/acting/acts";
 import type { Facing } from "../../apps/client/src/story/comic/comic-types";
 import {
   GUESTS,
@@ -44,12 +46,13 @@ import {
   CHAMPION_SKIN_BY_ID,
 } from "../../packages/shared/src/shop";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
 import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { SCENERY_SETS } from "../../apps/client/src/story/comic/scenery/paint/sets";
 
 vi.mock("phaser", () => ({ default: {} }));
 
-const panels = COMICS.flatMap((comic) =>
+const panels = [...COMICS, PREMIERE_FILM].flatMap((comic) =>
   comic.pages.flatMap((page) =>
     page.panels.map((panel, i) => ({
       at: `${comic.id}/${page.id}/${i}`,
@@ -437,12 +440,10 @@ describe("Halcyra's determined look", () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors) {
         if (a.who !== "halcyra") continue;
-        const asked = [
-          ...(a.mood ? [{ at: 0, mood: a.mood }] : []),
-          ...(a.moods ?? []),
-        ];
-        for (const m of asked)
-          if (m.mood === "focus") expect(facingAt(a, m.at), at).toBe("down");
+        for (const m of moodsOf(a))
+          // (A new face is seen once the eyes have shut for it.)
+          if (m.mood === "focus")
+            expect(facingAt(a, m.at && m.at + CLOSE_MS), at).toBe("down");
       }
   });
 });

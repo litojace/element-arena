@@ -39,7 +39,12 @@ const old = (who: OldOne, x: number, looks: "left" | "down"): ComicActor[] => {
     spot: { x, bottom: 15, height: 34 },
   } as const;
   return [
-    { ...seat, facing: "up", has: MOSS[who].back, leaves: TURNS },
+    {
+      ...seat,
+      facing: "up",
+      has: MOSS[who].back,
+      leaves: { ...TURNS, inStills: true },
+    },
     { ...seat, facing: looks, has: MOSS[who].side, comes: TURNS },
   ];
 };
@@ -116,7 +121,10 @@ export const FINALE_TUNNEL: Comic = {
           backdrop: "vale-night",
           width: 1,
           ms: 5700,
-          cues: [{ at: 400, cue: "burst" }],
+          cues: [
+            { at: 400, cue: "burst" },
+            { at: LANDS, cue: "touchDown" },
+          ],
           shake: { at: 400, strength: "strong" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.12 },

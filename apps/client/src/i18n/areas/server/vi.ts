@@ -156,8 +156,6 @@ const lines: Lines<typeof server> = {
   "server.story.encore": "Lấy đủ ba sao trước rồi mới chơi Encore nha.",
   "server.story.again": "Muốn chơi lại thì vào màn đó từ cốt truyện nha.",
   "server.story.choose": "Chọn màn cốt truyện, tướng và tên hiển thị nha.",
-  "server.story.signIn":
-    "Đăng nhập để chơi cốt truyện nha: sao của bạn được lưu lại đó.",
   "server.story.unchecked": "Giờ chưa kiểm tra được cốt truyện. Thử lại nha.",
   "server.story.notReady": "Màn cốt truyện này chưa chơi được đâu nha.",
 
@@ -340,6 +338,8 @@ const lines: Lines<typeof server> = {
   "server.db.petSkin": "Bạn chưa có skin đó cho thú cưng này",
   "server.founder.deleteWarn":
     "Tài khoản này có Gói Sáng Lập. Xoá tài khoản là mất vĩnh viễn gói và mọi thứ trong đó, và cửa hàng không khôi phục được sang tài khoản mới.",
+  "server.coins.deleteWarn":
+    "Tài khoản này đã mua xu. Xu sẽ bị xoá cùng tài khoản, không khôi phục hay chuyển sang tài khoản khác được.",
   "server.founder.notPack": "Đây không phải Gói Sáng Lập.",
   "server.founder.refunded": "Giao dịch này đã được hoàn tiền.",
   "server.founder.notLinked": "Giao dịch này chưa gắn với tài khoản nào.",

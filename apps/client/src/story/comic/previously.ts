@@ -13,6 +13,8 @@ import type {
   ComicPanel,
   ComicProp,
 } from "./comic-types";
+import { actsAtRest } from "./acting/acts";
+import { withActing } from "./acting/sheets";
 import type { ComicCue } from "./cues";
 import {
   alphaAt,
@@ -64,9 +66,12 @@ function ended(actor: ComicActor): ComicActor {
     gazes,
     walkIn,
     rise,
+    fall,
+    stillComes,
     tag,
     crest,
     bears,
+    acts,
     ...rest
   } = actor;
   const { has, begins, legs, turns, comes, leaves, asleep, ...stays } = rest;
@@ -83,6 +88,9 @@ function ended(actor: ComicActor): ComicActor {
     asleep: asleep && true,
     crest: crest && { lean: crest.lean },
     bears: bears && {},
+    acts: actsAtRest(acts),
+    // (A chapter later: only chapter 3's own pages throw a shape.)
+    onlySoft: true,
   };
 }
 
@@ -130,7 +138,7 @@ export function previously(
   page: string,
   recap: Recap,
 ): ComicPage {
-  const panel = comic.pages.find((p) => p.id === page)?.panels[
+  const panel = withActing(comic).pages.find((p) => p.id === page)?.panels[
     recap.panel ?? 0
   ];
   if (!panel)

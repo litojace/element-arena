@@ -13,6 +13,10 @@ import soundfile as sf
 
 SR = 44100
 PEAK = 10 ** (-1 / 20)
+# ffmpeg's usual AAC coder spoils some struck and held notes (their error only
+# 8 to 30 dB under them, and crests over full scale); this one, in as many
+# bytes, keeps it 46 dB under or more.
+CODER = "fast"
 RAMP = 0.005
 # A bed under a story's page (sounds/files/story-beds.ts): mono, less of it.
 BED_SR = 32000
@@ -51,25 +55,26 @@ class Cutter:
         wav, m4a = f"{self.out}/{name}.wav", f"{self.out}/{name}.m4a"
         sf.write(wav, y.astype(np.float32), SR)
         subprocess.run(
-            ["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-c:a", "aac",
+            ["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-c:a", "aac", "-aac_coder", CODER,
              "-b:a", bitrate, "-movflags", "+faststart", m4a],
             check=True,
         )
         os.remove(wav)
         print(f"{name}: {len(y) / SR:.2f} s, {os.path.getsize(m4a)} bytes")
 
-    def save_loop(self, name, y, meet=3.0):
+    def save_loop(self, name, y, meet=3.0, level=1.0):
         """A bed that loops: its last `meet` seconds fade into its first, so
         the end runs on into the start. The file holds LOOP_PAD of the loop
         again before it and after it: played from LOOP_PAD to LOOP_PAD + its
         length, it meets itself wherever a decoder puts the first sample.
+        `level`: of the average level every bed is brought to.
         Prints where it meets itself best (meeting_point)."""
         y = librosa.resample(y, orig_sr=SR, target_sr=BED_SR)
         m = int(meet * BED_SR)
         turn = np.linspace(0, np.pi / 2, m)
         loop = y[:-m].copy()
         loop[:m] = loop[:m] * np.sin(turn) + y[-m:] * np.cos(turn)
-        loop *= BED_RMS / np.sqrt(np.mean(loop**2))
+        loop *= level * BED_RMS / np.sqrt(np.mean(loop**2))
         # (A wave's crest stays under full scale, rounded, never clipped.)
         loop = np.tanh(loop / 0.8) * 0.8
         pad = int(LOOP_PAD * BED_SR)
@@ -86,16 +91,21 @@ class Cutter:
               f"peak {20 * np.log10(np.max(np.abs(loop))):.1f} dBFS, {os.path.getsize(m4a)} bytes")
 
 
+def decoded(m4a, sr=SR):
+    """The samples of a sound the game ships, as its players decode it."""
+    raw = subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-i", m4a, "-f", "f32le", "-ac", "1",
+         "-ar", str(sr), "-"],
+        check=True, capture_output=True,
+    ).stdout
+    return np.frombuffer(raw, np.float32).astype(float)
+
+
 def meeting_point(m4a, length):
     """Where in the pads (s) a loop's end runs on into its start best. The
     encoder writes the same sound a little differently at the two ends, and
     a jump from one to the other, or in its slope, is a tiny click."""
-    raw = subprocess.run(
-        ["ffmpeg", "-loglevel", "error", "-i", m4a, "-f", "f32le", "-ac", "1",
-         "-ar", str(BED_SR), "-"],
-        check=True, capture_output=True,
-    ).stdout
-    y = np.frombuffer(raw, np.float32).astype(float)
+    y = decoded(m4a, BED_SR)
     pads = 2 * int(LOOP_PAD * BED_SR)
     jump = y[length:length + pads] - y[:pads]
     # (Not by the file's very ends, which a decoder may trim.)
@@ -154,6 +164,16 @@ def mix(*parts):
     return out
 
 
+def far(y, seconds=0.3, share=0.4):
+    """Heard from across a garden: part of it is what comes back, dying away
+    over `seconds`."""
+    t = np.arange(int(seconds * SR)) / SR
+    tail = np.random.default_rng(7).standard_normal(len(t)) * np.exp(-6.9 * t / seconds)
+    tail *= 1 / np.sqrt(np.sum(tail**2))
+    back = np.convolve(y, tail)
+    return mix((y, 0, 1 - share), (back, 0, share))
+
+
 def highpass(y, hz):
     """Without the rumble below `hz` (a room's hum under a drip)."""
     spectrum = np.fft.rfft(y)
@@ -166,3 +186,10 @@ def lowpass(y, hz):
     spectrum = np.fft.rfft(y)
     f = np.fft.rfftfreq(len(y), 1 / SR)
     return np.fft.irfft(spectrum * np.clip((hz * 1.5 - f) / (hz / 2), 0, 1), len(y))
+
+
+def far_off(y, hz):
+    """A gentle roll-off above `hz`, as distance and walls take the top off."""
+    spectrum = np.fft.rfft(y)
+    f = np.fft.rfftfreq(len(y), 1 / SR)
+    return np.fft.irfft(spectrum / np.sqrt(1 + (f / hz) ** 4), len(y))

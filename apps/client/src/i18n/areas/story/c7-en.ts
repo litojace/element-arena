@@ -45,7 +45,7 @@ export const storyC7 = {
   "story.ch7.opening.theSky": "What's wrong with the sky?",
   "story.ch7.opening.onEverything": "There's a sock on everything, hon.",
   "story.ch7.opening.notWeather":
-    "That's not weather, hon. That's Fizz and Crackle.",
+    "That storm's not weather, hon. That's Fizz and Crackle.",
   "story.ch7.opening.oneEndEach":
     "Twins. Keepers of the last note. They hold it together, one end each.",
   "story.ch7.opening.arguing":
@@ -125,7 +125,8 @@ export const storyC7 = {
   "story.ch7.tram.nobodyKnows": "Nobody knows where it hides, though. …Right?",
   "story.ch7.tram.twinsFirst": "…Let's help the Twins first.",
   "story.ch7.tram.lookATram": "Oh look, a tram!",
-  "story.ch7.tram.beingWeird": "You're being weird. …Okay. Twins first.",
+  "story.ch7.tram.beingWeird":
+    "You're being weird. …Okay. Twins first. We'll watch the tram.",
   // Before T5: the Magnet Yard, the marks, and how Voltkit gets off the tail.
   "story.ch7.marks.title": "Plus and Minus",
   "story.ch7.marks.endOfLine":
@@ -201,7 +202,7 @@ export const storyC7 = {
   "story.ch7.ring.weTussle":
     "Talking won't do it. We tussle. That's how you hear someone's note.",
   "story.ch7.ring.takeFizz": "You take Fizz. I've got Crackle.",
-  "story.ch7.ring.illCount": "And I'll count! …It's all I can do from here.",
+  "story.ch7.ring.illCount": "And I'll count! …Somebody has to keep time.",
   // After T8: they hear each other, and the town is whole again.
   "story.ch7.answer.title": "The Next Note",
   "story.ch7.answer.heardYou": "…Crackle? I heard you! You weren't off-key!",
@@ -301,6 +302,6 @@ export const storyC7 = {
     "Fizz and Crackle couldn't hear each other. Now they keep one beat.",
   "story.sofar.c7.two":
     "Something answered the seventh note. It came from where you first set out.",
-  // T8's card, once its Encore is open (keepers/storm-twins.ts, encoreDamage).
+  // T8's card, once its Encore is open (keepers/storm-twins.ts, damage).
   "story.encore.c7-t8": "The Twins hit 45% harder.",
 };

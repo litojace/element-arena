@@ -1,5 +1,6 @@
 import type { RestingArm } from "../../champion-redesign/plush/arm-rest";
 import { UNDER_SHOULDER } from "../../champion-redesign/plush/joints";
+import { sewnBeside } from "./armhole";
 import { otherArm, raisedArm, sleeved, type SleeveCut } from "./sleeve";
 import type { TailoredLayers, TailorView } from "./types";
 
@@ -26,12 +27,21 @@ export interface SleevedArms {
   near: SleevedArm;
   far?: SleevedArm;
   raised?: { front: SleevedArm; near: SleevedArm };
+  /** Raised, they lie over the torso and show their shoulders. */
+  overTorso?: boolean;
 }
 /** Both sleeves of a garment, in every view and pose. */
 export const pairOfSleeves =
   (
     cut: SleeveCut,
-    { front, left = front, near, far, raised = RAISED }: SleevedArms,
+    {
+      front,
+      left = front,
+      near,
+      far,
+      raised = RAISED,
+      overTorso = false,
+    }: SleevedArms,
   ) =>
   ({ dir, arms }: TailorView): TailoredLayers => {
     const up = arms === "raised";
@@ -40,8 +50,9 @@ export const pairOfSleeves =
         armR: sleeved("near", up ? raised.near : near, cut, "across"),
         ...(far && !up && { armL: sleeved("far", far, cut, "under") }),
       };
+    const sewn = sewnBeside(dir, up && overTorso);
     return {
-      armR: sleeved("r", up ? raised.front : front, cut, "under"),
-      armL: sleeved("l", otherArm(up ? raised.front : left), cut, "under"),
+      armR: sleeved("r", up ? raised.front : front, cut, sewn),
+      armL: sleeved("l", otherArm(up ? raised.front : left), cut, sewn),
     };
   };

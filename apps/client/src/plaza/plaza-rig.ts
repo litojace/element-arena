@@ -20,6 +20,8 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { CHARACTERS } from "@arena/shared";
+import { skinSuffix } from "../animation/assets";
+import { huggedPose, type HuggedGrip } from "../animation/hugged-pose";
 import type { Redesign } from "../champion-redesign/registry";
 import type { CreaturePart, Mood, SkinLook } from "../creature-design";
 import { REAR_ARMS_MIRRORED } from "../creature-profile";
@@ -37,6 +39,7 @@ import {
   plazaProp,
   standsTurned,
   type Arm,
+  type ArmPose,
 } from "./plaza-arms";
 import {
   PLAZA_SPRITE_PX,
@@ -47,7 +50,10 @@ import { PaintQueue, type Lane } from "./plaza-paint-queue";
 import { oneWayViews } from "./plaza-one-way";
 import { freeHands, paintHands, type Hands } from "./plaza-hands-paint";
 import { claspingArm, liftedArm } from "./plaza-paw";
+import { gaitPose, type GaitInput } from "./plaza-gait";
 import { paintRig } from "./plaza-rig-paint";
+import { standOnGround } from "./plaza-stand";
+import { bendTail, drawBentTail } from "./plaza-tail";
 import type { PlazaView } from "./plaza-view";
 
 /** A painted picture, trimmed, and where it sits in its part's crop (art
@@ -78,6 +84,13 @@ export interface RigPart extends RigArt {
   /** A redesigned champion's arm drawn raised (plaza-arms.ts), in the same
    *  crop. */
   raised?: RigArt;
+  /** What a costume has this arm hug, apart from it: it stays upright on the
+   *  paw (animation/hugged-pose.ts). In the same crop. */
+  hugged?: RigArt & {
+    grip: HuggedGrip;
+    /** The soft light it lies on, which stays behind the arm. */
+    light?: RigArt;
+  };
   /** Its own picture facing right, drawn facing left as they all are: a robe's
    *  front, which crosses otherwise there (plaza-one-way.ts). */
   fromRight?: RigArt;
@@ -86,6 +99,8 @@ export interface RigPart extends RigArt {
 }
 export interface PlazaRig {
   id: CharacterId;
+  /** Its look, as the textures of the battle's rig name it. */
+  suffix: string;
   /** The view its parts are cut from. */
   view: PlazaView;
   /** Every part painted: the rig can be drawn. */
@@ -124,7 +139,7 @@ function free(r: PlazaRig) {
   freeHands(r.hands);
   for (const p of r.parts) {
     (p.image as ImageBitmap | null)?.close?.();
-    for (const other of [p.raised, p.fromRight])
+    for (const other of [p.raised, p.hugged, p.hugged?.light, p.fromRight])
       (other?.image as ImageBitmap | null | undefined)?.close?.();
     for (const f of p.faces?.values() ?? []) (f as ImageBitmap).close?.();
   }
@@ -200,6 +215,7 @@ function newRig(
   const redesign = plazaDesign(id);
   const rig: PlazaRig = {
     id,
+    suffix: skinSuffix(id, look),
     view,
     ready: false,
     parts: [],
@@ -269,26 +285,53 @@ export const rigEmote = (
     face = -1,
   }: { calm?: boolean; out?: EmotePose; face?: number } = {},
 ) =>
-  gestureWithOtherPaw(
-    move,
-    emotePose(move, age, left, calm, rig.prop, out),
+  standOnGround(
     rig,
-    standsTurned(move, rig, face),
+    gestureWithOtherPaw(
+      move,
+      emotePose(move, age, left, calm, rig.prop, out),
+      rig,
+      standsTurned(move, rig, face),
+    ),
   );
+/** How `rig` walks or stands (plaza-gait.ts), written into `out`. */
+export const rigGait = (
+  rig: PlazaRig,
+  gait: Omit<GaitInput, "id" | "view" | "prop">,
+  out?: EmotePose,
+) => {
+  const { id, view, prop } = rig;
+  return bendTail(
+    rig,
+    standOnGround(rig, gaitPose({ ...gait, id, view, prop }, out), gait.ground),
+    gait,
+  );
+};
 
-/** Both arms of `pose` as this rig draws them. */
-export function rigArms(rig: PlazaRig, pose: EmotePose) {
-  const arms = plazaArms(
+/** Both arms of `pose`, where `drawn` have a raised drawing. */
+const armsIn = (
+  rig: PlazaRig,
+  pose: Parameters<typeof plazaArms>[1],
+  drawn: Record<Arm, boolean>,
+) =>
+  plazaArms(
     {
       view: rig.view,
       redesign: rig.redesign,
-      drawn: rig.raisedDrawn,
+      drawn,
       holds: !!rig.prop,
       low: rig.low,
       mirrored: rig.mirrorArms,
     },
     pose,
   );
+const NEVER: Record<Arm, boolean> = { armL: false, armR: false };
+/** The same in their resting drawings, which the pose alone turns. */
+const restingArms = (rig: PlazaRig, { armL, armR, tilt }: EmotePose) =>
+  armsIn(rig, { armL, armR, tilt, raised: undefined }, NEVER);
+/** Both arms of `pose` as this rig draws them. */
+export function rigArms(rig: PlazaRig, pose: EmotePose) {
+  const arms = armsIn(rig, pose, rig.raisedDrawn);
   for (const arm of ["armL", "armR"] as const) {
     if (!handOn(rig, pose, arm)) continue;
     const { rod, lift, fish } = pose.angler!;
@@ -403,6 +446,12 @@ export function drawPlazaRig(
       art = artOf(rig, pose, p, !!arm?.raised, face);
     const im = p.faces ? (p.faces.get(pose.mood) ?? p.image) : art.image;
     if (!im) continue;
+    // (A paw that fishes has let go of what it hugs.)
+    const hugs =
+      arm && p.hugged && !handOn(rig, pose, p.arm!)
+        ? { ...p.hugged, at: hugging(rig, pose, p.hugged.grip, arm, p.arm!) }
+        : null;
+    let joint: DOMMatrix | undefined;
     g.save();
     if (p.hx !== undefined) {
       // The head and all it carries: where the squashed body puts the neck
@@ -417,8 +466,13 @@ export function drawPlazaRig(
           ? [pose.stepL, pose.liftL]
           : p.part === "legR"
             ? [pose.stepR, pose.liftR]
-            : [arm?.x ?? 0, 0];
+            : p.part === "tail"
+              ? [pose.tailAside ?? 0, pose.tailUp ?? 0]
+              : [arm?.x ?? 0, 0];
       g.translate(tx(p.jx) + aside * R, ty(p.jy) - lift * R);
+      if (hugs?.light) drawHugged(g, p, { ...hugs, ...hugs.light }, A, Ay);
+      if (hugs?.at.over) joint = g.getTransform();
+      else if (hugs) drawHugged(g, p, hugs, A, Ay);
       // A back piece (creature-design BACK_PIECE_LAYER) turns with the body,
       // on the body's joint.
       const turn =
@@ -438,9 +492,59 @@ export function drawPlazaRig(
       held = pose.angler?.fish;
     if (held && p.arm && p.arm !== pose.angler!.rod)
       clipShoulder(g, left, up, wide, tall, (held * wide) / 2);
-    g.drawImage(im, left, up, wide, tall);
+    if (!(
+      p.part === "tail" && drawBentTail(g, rig, p, pose, [left, up, wide, tall])
+    ))
+      g.drawImage(im, left, up, wide, tall);
+    if (hugs && joint) {
+      g.setTransform(joint);
+      drawHugged(g, p, hugs, A, Ay);
+    }
     g.restore();
   }
+  g.restore();
+}
+
+/** Where that arm has what it hugs. */
+function hugging(
+  rig: PlazaRig,
+  pose: EmotePose,
+  grip: HuggedGrip,
+  arm: ArmPose,
+  name: Arm,
+) {
+  const { rotation: turn } = arm.raised ? restingArms(rig, pose)[name] : arm;
+  return huggedPose(grip, { scaleX: 1, ...arm, turn });
+}
+
+/** What arm `p` hugs, from that arm's joint, where `at` has it. */
+function drawHugged(
+  g: CanvasRenderingContext2D,
+  p: RigPart,
+  {
+    image,
+    ix,
+    iy,
+    iw,
+    ih,
+    grip,
+    at,
+  }: NonNullable<RigPart["hugged"]> & { at: ReturnType<typeof huggedPose> },
+  A: number,
+  Ay: number,
+) {
+  if (!image) return;
+  const [gx, gy] = grip.at;
+  g.save();
+  g.translate(at.x * A, at.y * Ay);
+  g.rotate(at.rotation);
+  g.drawImage(
+    image,
+    (p.bx + ix - gx) * A,
+    (p.by + iy - gy) * Ay,
+    iw * A,
+    ih * Ay,
+  );
   g.restore();
 }
 

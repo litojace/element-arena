@@ -174,8 +174,6 @@ const lines: Lines<typeof server> = {
   "server.story.again": "Vuelve a jugar la etapa desde la historia.",
   "server.story.choose":
     "Elige una etapa de la historia, un luchador y un nombre.",
-  "server.story.signIn":
-    "Inicia sesión para jugar la historia: así se guardan tus estrellas.",
   "server.story.unchecked":
     "Ahora no se pudo comprobar la historia. Inténtalo de nuevo.",
   "server.story.notReady": "Esta etapa de la historia aún no se puede jugar.",
@@ -372,6 +370,8 @@ const lines: Lines<typeof server> = {
   "server.db.petSkin": "No tienes esa skin para esta mascota",
   "server.founder.deleteWarn":
     "Esta cuenta tiene el Pack Fundador. Si la borras, pierdes el pack y todo lo que trae para siempre, y la tienda no puede restaurarlo en otra cuenta.",
+  "server.coins.deleteWarn":
+    "Esta cuenta compró monedas. Se borran con ella y no se pueden restaurar ni pasar a otra cuenta.",
   "server.founder.notPack": "Eso no es el Pack Fundador.",
   "server.founder.refunded": "Esta compra fue reembolsada.",
   "server.founder.notLinked": "Esta compra no está vinculada a ninguna cuenta.",

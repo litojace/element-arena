@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { BRIEFING } from "./briefing-page";
 import { expectNoFontFallback } from "./font-fallback";
 import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
@@ -45,27 +46,30 @@ for (const lang of ["en", "es", "vi"] as const)
           await expectMarksWhole(page, name);
           await snap(page, info, name);
         };
-        const card = page.locator("#arena-overlay .rc-card");
-        await expect(card.locator(".spire-rules li")).toHaveCount(3);
-        await expect(page.locator("#raid-instructions")).toBeEnabled({
-          timeout: 40_000,
-        });
+        const card = page.locator(BRIEFING);
+        await expect(card.locator(".bf-stars li")).toHaveCount(3);
+        await expect(page.locator("#raid-instructions")).toHaveAttribute(
+          "data-ready-state",
+          "ready",
+          {
+            timeout: 40_000,
+          },
+        );
         // The Spire's words, but for the stage's reason: its chapter wrote it.
         if (lang === "en") {
-          const why = await card.locator(".story-why").innerText();
+          const why = await card.locator(".bf-why").innerText();
           const said = (await card.innerText()).replace(why, "");
           expect(said).not.toMatch(/floor|blessing|climb/i);
         }
-        // The one button stands in the middle of its foot, at every width.
-        const [foot, button] = await Promise.all(
-          [".rc-foot", "#raid-instructions"].map((at) =>
-            card.locator(at).evaluate((el) => {
-              const r = el.getBoundingClientRect();
-              return (r.left + r.right) / 2;
-            }),
-          ),
+        // The one button is as wide as what wins, over it.
+        const [goal, button] = await Promise.all(
+          [".bf-goal", "#raid-instructions"].map(async (at) => {
+            const { x, width } = (await card.locator(at).boundingBox())!;
+            return [x, x + width];
+          }),
         );
-        expect(Math.abs(foot! - button!)).toBeLessThan(6);
+        for (const edge of [0, 1])
+          expect(Math.abs(goal![edge]! - button![edge]!)).toBeLessThan(6);
         await check(`story-floor-${stageId}-${lang}-${size.name}`);
         // The fight: the bar says the stage's own words.
         await page.evaluate(() => {

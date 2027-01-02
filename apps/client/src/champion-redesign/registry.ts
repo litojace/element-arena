@@ -129,6 +129,7 @@ export interface ShoulderSeat {
   turn: number;
 }
 export type Layers = Partial<Record<CreaturePart, string>>;
+export type RestingHold = "grips" | "on-top";
 export interface Redesign {
   palette: Palette;
   draw: (ctx: RedesignContext) => { layers: Layers; defs: string };
@@ -209,6 +210,11 @@ export interface Redesign {
   propHead?: Record<RedesignView, readonly [number, number]>;
   /** The other end of it: the foot of its handle. */
   propFoot?: Record<RedesignView, readonly [number, number]>;
+  /**
+   * What it wears on its brow is set in the head: it turns with the head, never
+   * on a spring of its own, which would lift it off the brow's edge in profile.
+   */
+  browGearSet?: true;
   /** Its arms come out from under its torso: from behind only, or in front too. */
   armsUnder?: true | "behind";
   /** Both its ears stand behind the head: side on, the near one may cross a hat. */
@@ -217,8 +223,11 @@ export interface Redesign {
    * It hugs what it holds before its body, drawn on the body's own layer from
    * the front: that goes to a paw, over what is worn (hugged.ts). Tidefin's
    * sword belt is marked as held on that layer too, and stays under the coat.
+   * How a resting paw has a costume's thing as its arm starts to rise
+   * (animation/hugged-pose.ts): "grips" it from in front, or, where a wide
+   * sleeve would hide it, has it "on-top".
    */
-  hugsHeld?: true;
+  hugsHeld?: RestingHold;
   /** Its arms are fins: wide fans no sleeve goes on, over a mantle's hem. */
   finArms?: true;
   /**

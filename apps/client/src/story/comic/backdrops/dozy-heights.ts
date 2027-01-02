@@ -1,5 +1,6 @@
 /**
- * Dozy Heights (chapter 4; painted by scenery/paint/dozy-heights.ts):
+ * Dozy Heights (chapter 4; modeled in scripts/comic-blender/heights_*, what lies
+ * over a place painted by scenery/paint/dozy-heights.ts):
  *
  * - far: the dusk sky with its stars and crescent moon, the sea of cloud,
  *   and the Cloud Deck high over the town, Snoozaku's nest of cushions on it
@@ -32,7 +33,6 @@
  */
 import type { Backdrop } from "./backdrop";
 import { HEIGHTS_GROUND } from "./dozy-heights-ground";
-import { LOW_LEFT, LOW_RIGHT } from "./ground-lights";
 import { HEIGHTS_FLOORS } from "./dozy-heights-floors";
 
 export const DOZY_HEIGHTS_BACKDROPS = {
@@ -44,7 +44,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     },
     ground: "painted",
     light: "dusk",
-    shadows: LOW_LEFT,
   },
   "heights-dock": {
     layers: {
@@ -55,7 +54,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     groundEnds: { right: [{ x: 1668, up: HEIGHTS_GROUND.dock }] },
     floor: HEIGHTS_FLOORS.dock,
     light: "dusk",
-    shadows: LOW_LEFT,
   },
   "heights-roof": {
     layers: {
@@ -65,7 +63,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     ground: "painted",
     floor: HEIGHTS_FLOORS.roof,
     light: "dusk",
-    shadows: LOW_LEFT,
   },
   "heights-crossing": {
     layers: {
@@ -75,7 +72,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     ground: "painted",
     floor: HEIGHTS_FLOORS.crossing,
     light: "dusk",
-    shadows: LOW_LEFT,
   },
   "heights-eyepiece": {
     layers: { mid: [{ picture: "heights-eyepiece" }] },
@@ -90,7 +86,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     ground: "painted",
     floor: HEIGHTS_FLOORS.field,
     light: "dusk",
-    shadows: LOW_LEFT,
   },
   "heights-observatory": {
     layers: {
@@ -100,7 +95,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     ground: "painted",
     floor: HEIGHTS_FLOORS.observatory,
     light: "dusk",
-    shadows: LOW_LEFT,
   },
   "heights-bridge": {
     layers: {
@@ -110,7 +104,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     ground: "painted",
     floor: HEIGHTS_FLOORS.bridge,
     light: "moon",
-    shadows: LOW_RIGHT,
   },
   "heights-bridge-first-light": {
     layers: {
@@ -120,7 +113,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     ground: "painted",
     floor: HEIGHTS_FLOORS.bridge,
     light: "moon",
-    shadows: LOW_RIGHT,
   },
   "heights-nest": {
     layers: {
@@ -130,7 +122,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     ground: "painted",
     floor: HEIGHTS_FLOORS.nest,
     light: "moon",
-    shadows: LOW_RIGHT,
   },
   "heights-nest-dawn": {
     layers: {
@@ -139,7 +130,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     },
     ground: "painted",
     floor: HEIGHTS_FLOORS.nest,
-    shadows: LOW_RIGHT,
   },
   "heights-balcony": {
     layers: {
@@ -148,7 +138,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     },
     ground: "painted",
     floor: HEIGHTS_FLOORS.balcony,
-    shadows: LOW_RIGHT,
   },
   "heights-lookout": {
     layers: {
@@ -169,7 +158,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     },
     floor: HEIGHTS_FLOORS.balcony,
     light: "moon",
-    shadows: LOW_RIGHT,
   },
   "heights-edge": {
     layers: {
@@ -178,7 +166,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     },
     ground: "painted",
     light: "dusk",
-    shadows: LOW_LEFT,
   },
   "heights-deck": {
     layers: {
@@ -188,6 +175,5 @@ export const DOZY_HEIGHTS_BACKDROPS = {
     ground: "painted",
     floor: HEIGHTS_FLOORS.deck,
     light: "dusk",
-    shadows: LOW_LEFT,
   },
 } satisfies Record<string, Backdrop>;
