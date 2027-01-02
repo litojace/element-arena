@@ -5,7 +5,7 @@ import { clamp } from "../engine/time";
  *  brass loops on them, and where the band's end begins, which is cut aslant
  *  along the head's edge. */
 export const GLASSES = 18.6,
-  EDGE = 23.8;
+  EDGE = 22.6;
 /** How much of the glasses' turn the band has, so far from the middle: less
  *  and less at one rate, since it is pulled straight from loop to edge. */
 export const turnedAt = (x: number) =>

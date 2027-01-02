@@ -10,16 +10,19 @@ import { EPISODE_1 } from "./episodes/ep1/episode";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
 
-/** As far as an end may be off, in rig units (a head is 54 wide). */
-const OFF = 0.4;
+/** As far as an end may be off, in rig units (a head is 54 wide, its outline
+ *  about 2): still on that line. */
+const OFF = 1.3;
+/** One frame in so many: each takes more than a second to measure. */
+const STEP = 10;
 /** The scenes that lay a head over a lid, or whose goggles have slipped. */
 const SCENES = ["ep1-cold-open", "ep1-peeking", "ep1-nine", "ep1-the-eye"];
 const parts = EPISODE_1.parts.filter((it) => SCENES.includes(it.scene.name));
 if (parts.length < SCENES.length)
   throw new Error(`The film has not all of these: ${SCENES.join(", ")}`);
 const times = parts.flatMap(({ start, from, to }) =>
-  Array.from({ length: Math.round((to - from) * FPS) }, (_, i) =>
-    Number((start + i / FPS).toFixed(5)),
+  Array.from({ length: Math.ceil(((to - from) * FPS) / STEP) }, (_, i) =>
+    Number((start + (i * STEP) / FPS).toFixed(5)),
   ),
 );
 const seen = await withServer(() =>

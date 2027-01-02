@@ -11,7 +11,7 @@ import type { Studio } from "../engine/studio";
 import { bentAt, EDGE, GLASSES } from "./bent-band";
 
 /** The middle of what sits on its brow, from its neck, in rig units: they slip
- *  about that. */
+ *  about that, or the lower glass would come down on an eyebrow. */
 const BROW = { x: 0, y: -31 } as const;
 /** How wide a sliver of the band is, and how far it goes on under the next. */
 const SLIVER = 0.25,

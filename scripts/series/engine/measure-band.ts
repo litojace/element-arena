@@ -9,46 +9,58 @@ import type { Studio } from "./studio";
 /** Pixels a rig unit, and how much of the paper is round the neck. */
 const DENSE = 12,
   PAPER = { wide: 90, up: 70, high: 90 } as const;
-const SOLID = 128;
+const WIDE = PAPER.wide * DENSE,
+  HIGH = PAPER.high * DENSE,
+  SOLID = 128;
 
-/** The first and the last solid pixel of every row, in rig units. */
-function rowsOf(studio: Studio, p: Placed, draw: (on: Studio) => void) {
-  const { canvas, c } = newCanvas(PAPER.wide * DENSE, PAPER.high * DENSE),
+type Solid = (x: number, y: number) => boolean;
+/** What `draw` puts round the neck: which pixels are solid. */
+function solidOf(studio: Studio, p: Placed, draw: (on: Studio) => void): Solid {
+  const { c } = newCanvas(WIDE, HIGH),
     k = DENSE / studio.sizeOf(p);
-  c.translate((PAPER.wide / 2) * DENSE, PAPER.up * DENSE);
+  c.translate(WIDE / 2, PAPER.up * DENSE);
   c.scale(k, k);
   draw({ ...studio, c });
-  const { data, width, height } = c.getImageData(
-    0,
-    0,
-    canvas.width,
-    canvas.height,
-  );
-  return Array.from({ length: height }, (_, y) => {
-    let from = -1,
-      to = -1;
-    for (let x = 0; x < width; x++) {
-      if (data[(y * width + x) * 4 + 3] < SOLID) continue;
-      if (from < 0) from = x;
-      to = x;
-    }
-    return from < 0 ? undefined : { from: from / DENSE, to: to / DENSE };
-  });
+  const { data } = c.getImageData(0, 0, WIDE, HIGH);
+  return (x, y) => data[(y * WIDE + x) * 4 + 3] >= SOLID;
 }
+const numbers = (count: number) => Array.from({ length: count }, (_, i) => i);
+const COLUMNS = numbers(WIDE),
+  ROWS = numbers(HIGH);
+/** Of the head: where each row of it begins and ends, and each column's top. */
+function outlineOf(solid: Solid) {
+  return {
+    rows: ROWS.map((y) => ({
+      from: COLUMNS.find((x) => solid(x, y)) ?? Infinity,
+      to: COLUMNS.findLast((x) => solid(x, y)) ?? -Infinity,
+    })),
+    tops: COLUMNS.map((x) => ROWS.find((y) => solid(x, y)) ?? Infinity),
+  };
+}
+/** How far outside the head something is, the shorter way, over its edge or
+ *  over its crown; below 0, how far inside. */
+const outside = (beside: number, above: number) =>
+  beside > 0 && above > 0 ? Math.min(beside, above) : Math.max(beside, above);
 /** On each side: how far the band sticks out past the head (below 0, how far
  *  it stops short of it), where it goes furthest. */
 function endsOf(studio: Studio, p: Placed, askew: number) {
-  const head = rowsOf(studio, p, (on) => lay(on, p, ["head"], "head")),
-    band = rowsOf(studio, p, (on) => layGoggles(on, p, askew));
+  const head = outlineOf(
+      solidOf(studio, p, (on) => lay(on, p, ["head"], "head")),
+    ),
+    band = solidOf(studio, p, (on) => layGoggles(on, p, askew));
   let left = -Infinity,
     right = -Infinity;
-  band.forEach((it, y) => {
-    const on = head[y];
-    if (!it || !on) return;
-    left = Math.max(left, on.from - it.from);
-    right = Math.max(right, it.to - on.to);
-  });
-  return { left, right };
+  for (const y of ROWS) {
+    const { from, to } = head.rows[y]!;
+    if (from > to) continue;
+    for (const x of COLUMNS) {
+      if (!band(x, y)) continue;
+      const above = head.tops[x]! - y;
+      left = Math.max(left, outside(from - x, above));
+      right = Math.max(right, outside(x - to, above));
+    }
+  }
+  return { left: left / DENSE, right: right / DENSE };
 }
 /** How far each end is from where it is when they sit straight, rig units. */
 export function measureBand(
