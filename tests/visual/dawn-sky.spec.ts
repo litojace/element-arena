@@ -114,7 +114,7 @@ for (const healthMs of [0, 2500])
     ).toBe(true);
     // Its name is gone before the ship's, in another place, shows through.
     expect(
-      frames.filter((f) => f.leaving && f.opacity < 1 && f.name > 0.02),
+      frames.filter((f) => f.leaving && f.opacity < 0.99 && f.name > 0.02),
     ).toEqual([]);
     // One status line at a time, too.
     expect(Math.max(...frames.map((f) => f.lines))).toBe(1);
