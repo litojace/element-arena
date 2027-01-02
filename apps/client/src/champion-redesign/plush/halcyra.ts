@@ -24,8 +24,10 @@ import { WINGS } from "./limb-motion";
  * its back.
  */
 const BLUSH = "#ff86a8";
-/** The lens tube's brass, turned from the light. */
-const BRASS_SHADE = "#8a4f1c";
+/** How dark the lens tube's wall is: its own rim's metal, turned from the light. */
+const TUBE_SHADE = 0.3;
+/** Skins whose hat comes down over the brow's edge in profile, gem and all. */
+const UNDER_A_BRIM: ReadonlySet<string> = new Set(["halcyra-rainy-day"]);
 /**
  * The beak keeps its own crystal under any skin's colors. A skin gives it a
  * color of its own by the gradient's name (skins/halcyra-beaks.ts), which it
@@ -159,7 +161,7 @@ const lens = (t: Tones, view: keyof typeof LENS) => {
     [rx, ry] = rim;
   const ring = (at: number, color: string, width: number, fill = "none") =>
     `<ellipse cx="${at}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${color}" stroke-width="${width}"/>`;
-  const wall = mixHex(t.brass, BRASS_SHADE, 0.5);
+  const wall = mixHex(t.brass, "#000000", TUBE_SHADE);
   // The tube's wall, from the head out to the rim, seen on its near side.
   const base = eye[0] + 2.4,
     [wide, high] = [rx + 2, ry + 2];
@@ -377,7 +379,7 @@ export const halcyraPolished: Redesign = {
     up: { part: "wings", at: [131, 163] },
   },
   groundDrop: 5.7,
-  draw({ dir, eye, prefix, palette, replaced, crowned, leftNear }) {
+  draw({ dir, eye, prefix, palette, replaced, crowned, leftNear, skin }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -444,7 +446,9 @@ export const halcyraPolished: Redesign = {
               bare
                 ? ""
                 : sights(
-                    crowned ? "" : browGem(t, side),
+                    crowned || (side && UNDER_A_BRIM.has(skin ?? ""))
+                      ? ""
+                      : browGem(t, side),
                     side && !leftNear ? "" : lens(t, side ? "left" : "front"),
                   )
             }`,
