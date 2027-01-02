@@ -204,6 +204,7 @@ export const BACKDROP_PLACES: Readonly<Partial<Record<string, PlaceId>>> = {
     "coilworks-clear",
     "ring-clear",
     "ring-clear-close",
+    "ring-clearing-close",
     "coilworks-wide-whole",
     "coilworks-wide-lit",
     "coilworks-street-clear",
