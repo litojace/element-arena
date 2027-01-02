@@ -585,3 +585,13 @@ The steps, "Forty", the slip, the 0.7 s of nothing and the heave are right. The 
 - 5 begins with Pyranda sitting and panting, about 1 s, then the line.
 - The leaf in 5: the opening is about 372 high, the leaf 443 at its free edge. From a model, the same leaf in 3, 3b and 5.
 - Length: about 180.0 s; PART 4 gives the few tenths if needed.
+
+### "We made it!" to "follow us?" (`767a1f6` in the private repo): the build is a yes, three small musts
+
+Edge, arms at rest, leaf, no slip, tower to sitting: yes. Not heard.
+
+1. 5, 9.2 to 10.5: the panting can't be seen, about 2 pixels of 1280 a breath. Head and shoulders about 10 to 12, mouth wide and small, eyes shut for two breaths and open on the third.
+2. 3b, 6.133: the left arm lies finished on the edge for one picture before it swings up.
+3. 5, 10.833: front to profile in one picture; the same mend as in 7.
+
+The missing star of the draft is in shot 11, not 10.
