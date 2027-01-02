@@ -1,7 +1,8 @@
 # The reading music: who made it, and with what
 
-The eight pieces here are the game's own, written for it note by note
-(`scripts/music/story-reading/`). Nobody's tune, recording or loop is in them, and no AI made them.
+The eight pieces here were written for the game as notes, in code, in this
+repository (`scripts/music/story-reading/`). No music generator was used, and
+nobody's tune, recording or loop is in them.
 
 They are played on **MuseScore General**, a set of sampled instruments (the
 `musescore-general-soundfont-small` package of Debian and Ubuntu), by

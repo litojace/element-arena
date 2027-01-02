@@ -107,7 +107,7 @@ Each chapter's comics are read to one quiet piece (owner, 2 Jan 2027: "mỗi ch�
 | 7      | `reading-c7.m4a`      | 169.5 s | 0.0717 | 868 KB |
 | finale | `reading-finale.m4a`  | 174.6 s | 0.0681 | 893 KB |
 
-- **Made by us,** as notes, in `scripts/music/story-reading/`: `compose.py` writes chapter 1's, `engine.py` plays the other seven from the score in `pieces.py` (run it second: it brings each to chapter 1's loudness). Instruments and their license: `story/music/CREDITS.md`.
+- **Written as notes, in code,** in `scripts/music/story-reading/`: `compose.py` writes chapter 1's, `engine.py` plays the other seven from the score in `pieces.py` (run it second: it brings each to chapter 1's loudness). Instruments and their license: `story/music/CREDITS.md`.
 - **Cut by `cut.py`** there, which prints the loop and the gain. An AAC file has silence at both ends, so each holds half a second of its loop again at each end, and the game loops between them.
 - **Level:** the loudest 1% of 50 ms at −44 dB in a phone's range (300 Hz to 9 kHz) at the default Music slider, as the owner heard it. That counts the 6.5 dB that the music bus's limiter adds to all it plays (its make-up gain).
 - **The joint,** measured in Chromium through the game's own player (`scripts/sounds/measure-reading.spec.ts`): no gap, its step smaller than the music's own quickest, its change of sound within what each piece's notes do elsewhere.
