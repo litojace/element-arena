@@ -1273,7 +1273,7 @@
     ]
   },
   "plaza_square": {
-    "inputs": "2b85875b4d3a34ed824b92f3bcf2251ecb677a16ba4cfefed09bc17d226ca4c4",
+    "inputs": "d69a92b856e7262093a0c0a87ef9b3d3cd950a7286fdca46775b6419c0475360",
     "scripts": [
       "scripts/comic-blender/hearth_skies/cumulus.py",
       "scripts/comic-blender/heights_sky/moon.py",
