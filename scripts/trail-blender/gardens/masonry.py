@@ -1,9 +1,8 @@
-"""What the Gardens are built with: swept tile roofs, cut stone, the Lantern
-Yard's wall with its niches, and lanterns of stone, paper and glass."""
+"""What the Gardens are built with: swept tile roofs, cut stone and lanterns of
+stone, paper and glass."""
 import math
 
 from kit import TAU, hue, timber
-from nature import leafy, leaves
 from things import iron
 
 from . import palette as P
@@ -64,51 +63,6 @@ def swept_roof(s, at, a, b, top, h, lift=0.07, rib=0.062, ridge=True):
         s.use(tile(0)).box((x0, y0, z0 + h + 0.012), (2 * ta + 0.05, 2 * tb + 0.05, 0.05), 0.012)
         for sx in (-1, 1):
             s.use(trim()).tube([(x0 + sx * (ta + 0.0), y0, z0 + h + 0.03), (x0 + sx * (ta + 0.045), y0, z0 + h + 0.055), (x0 + sx * (ta + 0.055), y0, z0 + h + 0.10)], [0.026, 0.022, 0.006], 8)
-
-
-def courses(s, x0, x1, y, h, deep=0.20, rows=4):
-    """A wall of cut stone from x0 to x1, tiles along its top."""
-    s.use(hue(P.STONE_JOINT, worn=0)).box(((x0 + x1) / 2, y, h / 2 - 0.05), (x1 - x0, deep - 0.03, h + 0.08), 0.004)
-    tall = h / rows
-    for j in range(rows):
-        x = x0
-        first = True
-        while x < x1 - 0.02:
-            wide = min(x1 - x, s.rnd.uniform(0.20, 0.38) * (0.55 if first and j % 2 else 1))
-            if x1 - x - wide < 0.10:
-                wide = x1 - x
-            s.use(stone(s.rnd.randrange(2))).box((x + wide / 2, y - s.rnd.uniform(0, 0.012), (j + 0.5) * tall - 0.01), (wide - 0.012, deep, tall - 0.012), 0.018)
-            x, first = x + wide, False
-    coping(s, x0 - 0.02, x1 + 0.02, y, h)
-
-
-def coping(s, x0, x1, y, z, half=0.17, up=0.11):
-    n = max(2, round((x1 - x0) / 0.062))
-    for side in (-1, 1):
-        s.use(tile(0)).sheet([[(x, y + side * half, z), (x, y, z + up)] for x in (x0, x1)][::-side], smooth=False)
-        for i in range(n):
-            x = x0 + (i + 0.5) / n * (x1 - x0)
-            s.use(tile(1)).tube([(x, y + side * (half + 0.004), z + 0.002), (x, y, z + up + 0.003)], 0.012, 6)
-            s.use(trim()).ball((x, y + side * (half + 0.006), z + 0.002), 0.0135, n=1)
-    s.use(tile(0)).tube([(x0 - 0.01, y, z + up + 0.012), (x1 + 0.01, y, z + up + 0.012)], 0.028, 8)
-
-
-def pillar(s, x, y, h, lit, half=0.14):
-    """A capped pillar with a small flame in its niche."""
-    s.use(stone(0)).box((x, y, 0.03), (2 * half + 0.06, 2 * half + 0.06, 0.12), 0.02)
-    s.box((x, y, h / 2), (2 * half, 2 * half, h), 0.022)
-    s.use(stone(1)).box((x, y, h + 0.02), (2 * half + 0.09, 2 * half + 0.09, 0.05), 0.014)
-    s.lathe([(half * 1.35, h + 0.045), (0.015, h + 0.19)], 4, (x, y, 0), smooth=False)
-    z = h * 0.50
-    s.use(hue("#2b2348", worn=0)).slab([(x + 0.062 * math.cos(a), z + 0.03 + 0.062 * math.sin(a)) for a in [i * math.pi / 8 for i in range(9)]] + [(x - 0.062, z - 0.07), (x + 0.062, z - 0.07)], y - half - 0.006, y - half + 0.05)
-    s.use(flame(lit)).ball((x, y - half - 0.006, z - 0.012), 0.034, (0.85, 0.5, 1.25), 2)
-
-
-def ivy(s, x, y, z, wide, drop):
-    leaf = leaves(P.HEDGE)
-    for _ in range(9):
-        u, v = s.rnd.uniform(-0.5, 0.5), s.rnd.random()
-        leafy(s, (x + u * wide, y - 0.02, z - drop * v * (1 - abs(u))), 0.055 * (1.2 - 0.6 * v), leaf, (1.1, 0.5, 1.0), 16, (0.026, 0.040))
 
 
 def stone_lantern(s, at, k, lit):
