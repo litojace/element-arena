@@ -1035,3 +1035,15 @@ Looked at before filming; the owner hasn't said yes yet. Only stills seen, no mo
 - **Could, not asked for:** in 17, from 42.27 to about 42.7, the blue tip of Voltkit's tail looks out from behind Mossloth's forehead before the head covers it. It is right in space, only small and odd in a single picture.
 
 **Locked (January 1, 2027, PT):** the owner approved this film (`b5cdd28e1e`): "Duyệt tập 2 bản mới". Passed on by the LEAD. Nothing in episode 2 is looked at again; new wishes go to the notes for the next episodes.
+
+### Shot 16, "Last one, that way! Gimme!": yes (`b5bb6d7325`, film sha256 `65f678fb…`, January 1, 2027, PT)
+
+The owner's own new line, for the wrong "on the left" (script-rules.md, question 15). Measured against the locked film: only pictures 1199 to 1266 (39.97 to 42.23 s) differ, 68 of 5368; the sound differs by more than the file's own compression only there.
+
+- **The line and the spoon agree**, for Cindrake and for the viewer: the spoon points along the row to picture left from the first picture to the last, where Pyranda counts to the oven in 18.
+- **Mouth and voice**, all 68 pictures at 2x beside the loudness of each: wide on "Last", round then open on "one", tongue and then open on "that", round then open on "way", shut in the pause, open on "Gi", shut on "mm", teeth on "me".
+- **The caption** is whole, on one line, "Gimme!" under it; no letter cut, clear of the flame.
+- **The small smirk** in the pause is the same one the shot begins and ends with. It suits it.
+- **Both cuts** as before; the blink is where it was.
+
+Not heard: how the voice sounds is for the owner, the LEAD and the composer.
