@@ -28,7 +28,7 @@ const outside = (
   facing,
   mood: "happy",
   on: "the door's sill",
-  spot: { x, bottom: 29, height },
+  spot: { x, bottom: 30.2, height },
 });
 
 /** Somebody in the street who nods off on their feet, `at` ms on. */

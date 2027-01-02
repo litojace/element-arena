@@ -29,7 +29,7 @@ const looking: ComicActor = {
   facing: "left",
   mood: "happy",
   on: "the telescope's stand",
-  spot: { x: 61.7, bottom: 42.4, height: 25 },
+  spot: { x: 61.7, bottom: 42.1, height: 25 },
 };
 /** You, when it is Astrabun up there you look at. */
 const lookingUp: ComicActor = { ...you, gaze: "up-right", headLean: -9 };

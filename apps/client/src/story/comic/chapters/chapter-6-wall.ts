@@ -26,9 +26,8 @@ const CINDRAKE_ON_THE_ROCK: ComicActor = {
   gaze: "up-right",
   mood: "focus",
   on: "the rock",
-  // Its feet in the middle of the rock's top: on the back edge it hovered.
-  onBack: 29,
-  spot: { x: 30, bottom: 27.9, height: 36 },
+  // Both feet on the rock's top, stone behind them: on its back edge it hovered.
+  spot: { x: 30, bottom: 28.05, height: 36 },
 };
 const YOU_BY_THE_ROCK: ComicActor = {
   who: "you",

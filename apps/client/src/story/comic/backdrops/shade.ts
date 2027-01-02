@@ -18,7 +18,7 @@ export const SHADE_BACKDROPS = {
           from: 1525,
           to: 2075,
           foot: 15,
-          surface: { back: 26.3, front: 25.4 },
+          tops: [{ back: 26.3, front: 25.4 }],
         },
         { what: "the right post", from: 2565, to: 2612, foot: 21.5 },
       ],

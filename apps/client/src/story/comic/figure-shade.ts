@@ -17,14 +17,14 @@
  * Where it lies and its shape are worked out here; shade-node.ts paints it.
  */
 import {
-  surfaceUnder,
-  type Floor,
+  type Surface,
   type GroundEnds,
   type GroundPoint,
 } from "./backdrops/backdrop";
 import type { PaintedPose } from "./comic-actors";
 import type { ComicActor, PanelSpot } from "./comic-types";
 import { FRAME } from "./scenery/vale-frame";
+import { topUnder } from "./tops";
 
 /** How flat a circle on the floor looks, its height over its width. */
 const FLAT = 0.28;
@@ -65,12 +65,12 @@ export interface Stand {
   sits: boolean;
 }
 
-/** Where `a` stands, in a panel with `share` of its page's width, in a place
- *  with this floor. */
+/** Where `a` stands, in a panel with `share` of its page's width, where what
+ *  it is up on has these tops (tops.ts). */
 export const standOf = (
   a: ComicActor,
   share: number,
-  floor?: Floor,
+  tops: readonly Surface[] = [],
 ): Stand => ({
   spot: a.spot,
   share,
@@ -79,7 +79,7 @@ export const standOf = (
   up: !!a.on && !a.floats,
   onWide: a.onWide,
   onDeep: a.onDeep,
-  onBack: a.onBack ?? surfaceUnder(floor, a.on)?.back,
+  onBack: topUnder(tops, a.spot.bottom)?.back,
   sits: a.pose === "sit",
 });
 

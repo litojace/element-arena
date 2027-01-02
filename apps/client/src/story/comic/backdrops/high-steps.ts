@@ -55,7 +55,16 @@ const STAIR: Floor = {
   things: [
     { what: "the candles", from: 565, to: 715, foot: 14 },
     { what: "a brazier's pier", from: 750, to: 950, foot: 5 },
-    { what: "the stair", from: 965, to: 2635, foot: 7 },
+    {
+      what: "the stair",
+      from: 965,
+      to: 2635,
+      foot: 7,
+      tops: [
+        { back: 17, front: 13.3 },
+        { back: 44.5, front: 42.5 },
+      ],
+    },
     { what: "a brazier's pier", from: 2650, to: 2850, foot: 5 },
     { what: "the candles", from: 2950, to: 3080, foot: 13 },
   ],

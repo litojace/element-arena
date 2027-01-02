@@ -30,7 +30,14 @@ const CLIMB: Floor = {
   wall: 28,
   things: [
     { what: "the lever", from: 1035, to: 1155, foot: 17 },
-    { what: "the stair", from: 1270, to: 2330, foot: 21 },
+    {
+      what: "the stair",
+      from: 1270,
+      to: 2330,
+      foot: 21,
+      // The one that is stood on: its treads are seen nearly edge on.
+      tops: [{ back: 37.9, front: 37.1 }],
+    },
   ],
 };
 

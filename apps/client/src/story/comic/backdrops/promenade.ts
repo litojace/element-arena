@@ -44,7 +44,7 @@ const STAND: Floor = {
       from: 1550,
       to: 2410,
       foot: 11,
-      surface: { back: 21, front: 20 },
+      tops: [{ back: 21, front: 20 }],
     },
   ],
 };
@@ -54,7 +54,7 @@ const STEP: FloorThing = {
   from: 1375,
   to: 2005,
   foot: 10,
-  surface: { back: 17, front: 13.5 },
+  tops: [{ back: 17, front: 13.5 }],
 };
 const DOORSTEP: Floor = { eye: 44, wall: 17, things: [STEP] };
 

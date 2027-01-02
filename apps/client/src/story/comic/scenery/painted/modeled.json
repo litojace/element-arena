@@ -1578,7 +1578,7 @@
     ]
   },
   "sandstorm": {
-    "inputs": "963422560612f0b39306ff7a02a1d109170d2291a49586525981bc03d6c2cd43",
+    "inputs": "8c8ebfb46d8276efd4c0571db6ec606789358a039a3d2002b15104cf031e7c76",
     "scripts": [
       "scripts/comic-blender/sandstorm/__init__.py",
       "scripts/comic-blender/sandstorm/air.py",

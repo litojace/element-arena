@@ -165,7 +165,7 @@ export const CHAPTER_7_BEAT: Comic = {
               on: "the stair",
               echo: true,
               fall: { at: 2300, ms: 500 },
-              spot: { x: 39.5, bottom: 36, height: 16.5 },
+              spot: { x: 39.5, bottom: 37.3, height: 16.5 },
             },
             {
               who: "tidefin",
@@ -175,7 +175,7 @@ export const CHAPTER_7_BEAT: Comic = {
               on: "the stair",
               echo: true,
               fall: { at: 2600, ms: 500 },
-              spot: { x: 47.5, bottom: 39, height: 16 },
+              spot: { x: 47.5, bottom: 37.3, height: 16 },
             },
             {
               who: "coilemur",

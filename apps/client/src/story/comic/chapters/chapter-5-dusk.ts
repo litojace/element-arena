@@ -406,7 +406,7 @@ const thePhoto: ComicPanel = {
   },
   actors: [
     // On the steps behind them all.
-    caught("prismell", 50, 34, 56, { on: "the steps" }),
+    caught("prismell", 50, 31.4, 56, { on: "the steps" }),
     caught("lumoth", 33, 22.8, 35),
     caught("madameSunny", 66.5, 22.8, 31),
     caught("waltz", 75.5, 22.8, 28),

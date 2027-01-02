@@ -50,7 +50,7 @@ const SWITCHYARD: Floor = {
       from: 1040,
       to: 1740,
       foot: 27,
-      surface: { back: 60, front: 56.6 },
+      tops: [{ back: 60, front: 56.6 }],
     },
     { what: "a lever", from: 2670, to: 2735, foot: 25 },
   ],

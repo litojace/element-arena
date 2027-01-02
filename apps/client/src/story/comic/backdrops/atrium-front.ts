@@ -16,7 +16,16 @@ const FLOOR: Floor = {
     { what: "the left statue", from: 808, to: 918, foot: 25 },
     { what: "the left lamp", from: 1045, to: 1108, foot: 23 },
     { what: "the left pot", from: 1320, to: 1390, foot: 25.5 },
-    { what: "the steps", from: 1400, to: 2195, foot: 27.5 },
+    {
+      what: "the steps",
+      from: 1400,
+      to: 2195,
+      foot: 27.5,
+      tops: [
+        { back: 30.2, front: 27.8 },
+        { back: 33, front: 30.4 },
+      ],
+    },
     { what: "the right pot", from: 2210, to: 2280, foot: 25.5 },
     { what: "the right lamp", from: 2490, to: 2555, foot: 23 },
     { what: "the right statue", from: 2680, to: 2792, foot: 25 },

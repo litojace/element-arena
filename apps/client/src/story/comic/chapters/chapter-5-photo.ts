@@ -46,7 +46,7 @@ const PEN: ComicActor["has"] = {
   points: true,
 };
 /** The stand's top, where feet go (the modeled one shows a thin strip). */
-const ON_STAND = 20.2;
+const ON_STAND = 20.05;
 /** On the steps, in the middle of the gilt frame. */
 const HALCYRA: ComicActor = {
   who: "halcyra",

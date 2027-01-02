@@ -444,7 +444,6 @@ export const CHAPTER_3_SHADOW: Comic = {
               // the wall's face.)
               // (Its cup on the wall's top, its ink run down the tiles.)
               on: "the garden's wall",
-              onBack: 71.5,
               spot: { x: 21.5, bottom: 69.6, height: 14 },
             },
           ],
