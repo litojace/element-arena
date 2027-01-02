@@ -4,6 +4,7 @@
  * SVG, so a tile shows the very shape, colours and layers players see in the
  * battle, drawn by the same code. Painter only.
  */
+import type { Vec } from "@arena/shared";
 import type { Fx } from "../fx-engine";
 import type { G } from "../fx-kits";
 import { mixColour } from "../animation/colour-cycle";
@@ -216,6 +217,10 @@ export function fought(ink: string, draw: (g: G, fx: Fx) => void) {
       ground: g,
       floorSolid: g,
       stand: () => g,
+      resting: ({ x, y }: Vec) => ({ x, y, ground: y, up: 0 }),
+      restLayer: () => g,
+      shadeLayer: () => g,
+      hidesShots: () => {},
       essential: (art: () => void) => art(),
     } as unknown as Fx;
   draw(g, fx);

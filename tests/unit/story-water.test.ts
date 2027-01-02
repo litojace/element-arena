@@ -1,7 +1,9 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
 import {
   canvasSize,
   cornerOf,
@@ -17,8 +19,10 @@ import {
 } from "../../apps/client/src/story/comic/water/water-clip";
 
 // Water that moves in a comic (docs/story-scenery.md, "Water that moves"):
-// drawings on a sheet, made by scripts/comic-blender/shallows_water, and by
-// street_surge for the current that runs over wet ground.
+// drawings on a sheet, made by scripts/comic-blender (shallows_water,
+// song_wash); the current that runs over wet ground (street_surge); and the
+// premiere's hearth, whose fire and steam are drawn by moments too
+// (soup_hearth).
 
 const FOLDER = join(
   import.meta.dirname,
@@ -40,17 +44,20 @@ function sizeOf(sheet: string) {
 /** What a sheet may take in a phone's memory, decoded, MB. */
 const HEAVIEST_MB = { full: 21, low: 8 };
 
-const WET = COMICS.flatMap(({ id, pages }) =>
-  pages.flatMap((page) =>
-    page.panels.flatMap((panel) =>
-      (panel.waters ?? []).map((water) => ({
-        name: `${id}/${page.id}: ${water.of}`,
-        panel,
-        water,
-      })),
+/** Every moving water of these, with the panel it is in. */
+const wetPanels = (comics: readonly Comic[]) =>
+  comics.flatMap(({ id, pages }) =>
+    pages.flatMap((page) =>
+      page.panels.flatMap((panel) =>
+        (panel.waters ?? []).map((water) => ({
+          name: `${id}/${page.id}: ${water.of}`,
+          panel,
+          water,
+        })),
+      ),
     ),
-  ),
-);
+  );
+const WET = wetPanels([...COMICS, PREMIERE_FILM]);
 
 describe.each(SHEETS)("the sheet %s", (sheet) => {
   const map = mapOf(sheet);
@@ -132,7 +139,9 @@ describe.each(SHEETS)("the sheet %s", (sheet) => {
   });
 
   it("melts away at the end, if it ends", () => {
-    for (const clip of map.clips.filter(({ meltsFrom }) => meltsFrom !== null))
+    const ends = ({ meltsFrom, until }: WaterClip) =>
+      meltsFrom !== null && until !== null;
+    for (const clip of map.clips.filter(ends))
       expect(momentOf(clip, clip.until! - 1)!.melted).toBeGreaterThan(0.9);
   });
 
@@ -229,6 +238,26 @@ describe.each(LOOPS)("the looping sheet %s", (sheet) => {
   });
 });
 
+describe("the premiere's moving water", () => {
+  const sheetsOf = (...names: string[]) =>
+    names.flatMap((name) => [name, `${name}-low`]);
+
+  it.each(sheetsOf("song-wash"))("%s comes down on nobody", (sheet) => {
+    expect(mapOf(sheet).clips.map(({ front }) => front)).toEqual([false]);
+  });
+
+  it.each(sheetsOf("hearth-fire", "hearth-steam"))(
+    "%s is there from its first moment on, behind the cast",
+    (sheet) => {
+      const [clip, ...more] = mapOf(sheet).clips;
+      expect(more).toEqual([]);
+      expect(clip.front).toBe(false);
+      for (let ms = 0; ms < 20_000; ms += 40)
+        expect(momentOf(clip, ms), `${ms} ms`).toBeDefined();
+    },
+  );
+});
+
 describe("the comics' moving water", () => {
   it("has a sheet for each graphics level, and every sheet is shown", () => {
     const wanted = WET.flatMap(({ water: { of } }) => [of, `${of}-low`]);
@@ -242,6 +271,8 @@ describe("the comics' moving water", () => {
       // (What loops may be up already as the panel opens.)
       if (to === Infinity) continue;
       expect(water.lands + from).toBeGreaterThanOrEqual(0);
+      // (What is never gone goes on thinning out as the film cuts away.)
+      if (mapOf(sheet).clips.at(-1)!.until === null) continue;
       expect(water.lands + to).toBeLessThanOrEqual(panel.ms);
     }
   });

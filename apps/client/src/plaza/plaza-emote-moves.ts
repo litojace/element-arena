@@ -421,6 +421,9 @@ export type EmotePose = Record<Channel, number> & {
    *  the ground (rig units; plaza-stand.ts). */
   tailUp?: number;
   tailAside?: number;
+  /** How far its tail's tip leans over from its root (radians;
+   *  plaza-tail.ts). */
+  tailLean?: number;
   /** Which arms show their raised drawing, kept between frames (plaza-arms.ts). */
   raised?: RaisedArms;
   /** The paws of somebody who fishes (plaza-paw.ts). */
