@@ -125,6 +125,13 @@ describe("the premiere comes up", () => {
     // Still due: another visit tells them.
     expect(game.due).toBe(true);
   });
+  it("not even one that was being made when they said Later", async () => {
+    maybeShowPremiere();
+    putOffPremiere();
+    await settled();
+    expect(game.made).toMatchObject([{ shown: false, closed: true }]);
+    expect(game.due).toBe(true);
+  });
   it("to whoever signs in after one who said Later", async () => {
     putOffPremiere();
     game.account = "somebody else";

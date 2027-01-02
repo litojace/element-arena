@@ -35,6 +35,7 @@ export function putOffPremiere() {
   putOff = accountsUI?.account?.id;
   dropReadyPremiere();
 }
+const isPutOff = () => !!putOff && putOff === accountsUI?.account?.id;
 
 /**
  * The story's premiere, once per account: at the first free Lobby after the
@@ -43,8 +44,7 @@ export function putOffPremiere() {
  */
 export function maybeShowPremiere(): boolean {
   if (premiere !== "none") return true;
-  if (putOff && putOff === accountsUI?.account?.id) return false;
-  if (!premiereDue() || !lobbyFree()) return false;
+  if (isPutOff() || !premiereDue() || !lobbyFree()) return false;
   premiere = "making";
   void playPremiere()
     .catch((error: unknown) =>
@@ -91,7 +91,9 @@ async function playPremiere() {
   const film = await madeFilm();
   const note = premiereDue();
   // Kept before it shows: what can't be remembered would come every time.
-  if (!note || !lobbyFree() || !film.fits() || !note()) return film.close();
+  // (Put off: they said Later while it was being made.)
+  if (isPutOff() || !note || !lobbyFree() || !film.fits() || !note())
+    return film.close();
   premiere = "up";
   const choice = await film.show();
   if (choice === "start") openStoryFromLobby(STORY_CHAPTERS[0].stages[0].id);
