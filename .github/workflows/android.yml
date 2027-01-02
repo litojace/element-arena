@@ -29,6 +29,10 @@ on:
       - "scripts/android/**"
       - ".github/workflows/android.yml"
   workflow_dispatch:
+    inputs:
+      variants:
+        type: string
+        default: '["self-test"]'
 # Only the newest build of a branch matters: a newer push replaces a run
 # still waiting. On main a running build finishes, as in ci.yml: with merges
 # minutes apart, cancelling it cancelled every android-test release step
@@ -40,59 +44,18 @@ permissions:
   contents: read
   actions: read
 jobs:
-  apk:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      # 2.0 with the skill tiles a few at a time (#2244).
-      - uses: actions/checkout@v4
-        with:
-          ref: d40f4d6792a1595d0ed117a67e0dc9f604ee3839
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: gradle
-      - run: npm ci
-      - name: Public build settings
-        env:
-          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
-          VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
-        run: node scripts/android/public-build-env.mjs >> "$GITHUB_ENV"
-      - run: npm run android:build
-      - name: Test APK
-        working-directory: apps/client/android
-        run: ./gradlew --no-daemon assembleDebug
-      - run: |
-          mkdir -p android-out
-          cp apps/client/android/app/build/outputs/apk/debug/app-debug.apk android-out/TussleTails-test-fixed.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: tussletails-test-apk
-          path: android-out/*.apk
-          retention-days: 30
   emulator:
     # The APK installs, starts and runs the game on an Android 15 emulator
     # (scripts/android/smoke.mjs).
-    needs: apk
-    name: emulator (${{ matrix.app }}, ${{ matrix.again }})
+    name: emulator (${{ matrix.variant }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 75
     strategy:
-      # One at a time (one runner), and each ends at its first death: three
-      # at most.
+      # One at a time: one runner.
       fail-fast: false
       max-parallel: 1
       matrix:
-        app: [fixed]
-        again: [1, 2, 3]
+        variant: ${{ fromJSON(inputs.variants) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -104,8 +67,8 @@ jobs:
         with:
           name: tussletails-test-apk
           path: android-out
-          # main's app (b83477d59): its title has no ship and no crew.
-          run-id: ${{ matrix.app == 'main' && '53099831728' || github.run_id }}
+          # 2.0 at d40f4d6792, with the skill tiles a few at a time (#2244).
+          run-id: 53207171493
           github-token: ${{ github.token }}
       - name: Let the emulator use KVM
         run: |
@@ -121,4 +84,4 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: node scripts/android/title-probe.mjs android-out/TussleTails-test-*.apk plain 20
+          script: node scripts/android/title-probe.mjs android-out/TussleTails-test-*.apk ${{ matrix.variant }} 20
