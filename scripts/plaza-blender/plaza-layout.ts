@@ -202,7 +202,7 @@ export const layout = {
     chalkboard: { w: 92, h: 116, ax: 46, ay: 106 },
     leaderboard: { w: 206, h: 278, ax: 103, ay: 266 },
     gantry: { w: 208, h: 314, ax: 104, ay: 176 },
-    "photo-camera": { w: 48, h: 92, ax: 24, ay: 84 },
+    "photo-camera": { w: 90, h: 120, ax: 42, ay: 104 },
     ...cherryTrunks,
     ...edgeBoxes,
     ...manifest.sprites,

@@ -94,11 +94,12 @@ function treeShadows(t: { x: number; y: number; kind: string }): StillShadow[] {
   ];
 }
 
-/** The Photo Spot's camera's: a photo takes it off again (lift-shadow.ts). */
+/** The Photo Spot's camera's, as wide as its turned body over it and under
+ * all three feet: a photo takes it off again (lift-shadow.ts). */
 export const PHOTO_CAMERA_SHADOW: StillShadow = {
   ...PLAZA_PHOTO_CAMERA,
-  rx: 18,
-  ry: 6,
+  rx: 20,
+  ry: 12,
   soft: 5,
 };
 

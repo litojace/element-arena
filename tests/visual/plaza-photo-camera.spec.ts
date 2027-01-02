@@ -5,8 +5,8 @@ import { openPlaza, settle, skipTour, snap } from "./helpers";
 
 // The Photo Spot's camera stands in front of the arch and is never in the
 // picture it takes (owner, 31 Dec; again 2 Jan), nor is its shadow, which the
-// Plaza's ground has baked in. Its dark blue is a color nothing else has where
-// it stands by day, so counting it there tells whether the camera is drawn.
+// Plaza's ground has baked in. Its mint is a color nothing else has where it
+// stands by day, so counting it there tells whether the camera is drawn.
 
 /** Where the page's own player stands for the photo (plaza-album.spec.ts). */
 const PHOTO_SPOT = { x: 1010, y: 520 };
@@ -19,8 +19,8 @@ interface Shot {
   y0: number;
   scale: number;
 }
-/** What one shows where the camera stands: how many pixels have its dark
- *  blue, and how bright its shadow is beside the grass left and right. */
+/** What one shows where the camera stands: how many pixels have its
+ *  mint, and how bright its shadow is beside the grass left and right. */
 const atCamera = (page: Page, shot: Shot) =>
   page.evaluate(
     async ({ shot, at }) => {
@@ -53,8 +53,8 @@ const atCamera = (page: Page, shot: Shot) =>
         );
       };
       return {
-        blue: pixels(0, -44, 44, 84).filter(
-          ([r, gr, b]) => b > r + 12 && b > gr + 8 && r + gr + b < 330,
+        mint: pixels(0, -44, 44, 84).filter(
+          ([r, gr, b]) => gr > r + 55 && b > r + 45 && gr >= b,
         ).length,
         shade: (2 * light(0)) / (light(-34) + light(34)),
       };
@@ -108,17 +108,17 @@ for (const { width, height } of [
       await expect(button).toBeVisible({ timeout: 20_000 });
       // The view has caught up with the player once the camera shows.
       await expect
-        .poll(async () => (await atCamera(page, await onScreen(page))).blue, {
+        .poll(async () => (await atCamera(page, await onScreen(page))).mint, {
           timeout: 20_000,
         })
-        .toBeGreaterThan(150);
+        .toBeGreaterThan(80);
       await snap(page, info, `photo-camera-${width}x${height}`);
       await button.click();
       await expect(page.locator("#pz-photo .polaroid img")).toBeVisible();
       await settle(page);
       await snap(page, info, `photo-without-camera-${width}x${height}`);
-      const { blue, shade } = await atCamera(page, await inPhoto(page));
-      expect(blue, "the camera is in its own photo").toBe(0);
+      const { mint, shade } = await atCamera(page, await inPhoto(page));
+      expect(mint, "the camera is in its own photo").toBe(0);
       expect(shade, "the camera's shadow is in its photo").toBeGreaterThan(0.9);
       expect(shade, "a light patch where its shadow was").toBeLessThan(1.1);
       expect(errors).toEqual([]);

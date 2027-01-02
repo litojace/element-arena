@@ -83,6 +83,26 @@ for (const { width, height, langs } of RUNS)
         expect(
           await caption.evaluate((p) => getComputedStyle(p).fontFamily),
         ).toMatch(/^"?Archivo"?,/);
+        // Its buttons: an icon keeps clear of its label (they touched), and
+        // no label is cut. (The card leans a little on a desktop.)
+        const buttons = await page
+          .locator("#pz-photo .acts > *")
+          .evaluateAll((all) =>
+            all.map((b) => {
+              const icon = b.querySelector("svg")?.getBoundingClientRect(),
+                label = b.querySelector("span")?.getBoundingClientRect();
+              return {
+                cut: b.scrollWidth - b.clientWidth,
+                gap: icon && label ? label.left - icon.right : null,
+              };
+            }),
+          );
+        expect(buttons.filter((b) => b.gap !== null)).toHaveLength(2);
+        for (const { cut, gap } of buttons) {
+          expect(cut, "a button's label is cut").toBeLessThanOrEqual(0);
+          if (gap !== null)
+            expect(gap, "an icon touches its label").toBeGreaterThan(4);
+        }
         const name = `photo-caption-${width}x${height}-${lang}`;
         await snap(page, info, name);
         await expectMarksWhole(page, name);
