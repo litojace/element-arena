@@ -282,7 +282,7 @@ describe("summit courts", () => {
   });
   it.each([
     [10, paintSpireSummitGrade, "17:988c926"],
-    [20, paintLagoonSummitGrade, "57070:e52c55fe"],
+    [20, paintLagoonSummitGrade, "27227:ec6d12f0"],
     [30, paintLanternSummitGrade, "386:d4b50821"],
     [40, paintDreamSummitGrade, "641:4352ae5a"],
     [50, paintRadiantSummitGrade, "746:f3370c74"],
@@ -538,12 +538,17 @@ describe("summit courts", () => {
     paintLagoonSummitGrade(recordingContext(log));
     // The day's color goes and its light stays, so every ripple is still there.
     expect(log).toContain("globalCompositeOperation=color");
+    const fillAfter = (mode: string) =>
+      log[log.indexOf(`globalCompositeOperation=${mode}`) + 1];
+    // Dry until the tide comes, and it looks it: red leads in the sand, as blue
+    // does in the sea. A blue night made the floor read as water.
+    const [sandR, , sandB] = fillAfter("color").match(/\d+/g)!.map(Number);
+    expect(sandR).toBeGreaterThan(sandB);
     const multiply = log.indexOf("globalCompositeOperation=multiply");
     expect(multiply).toBeGreaterThanOrEqual(0);
-    const fill = lum(log[multiply + 1].replace("fillStyle=", ""));
-    // Blue leads, and it is a night, not a gray: sand under it once went gray.
-    expect(fill.b).toBeGreaterThan(fill.r + 30);
-    expect(fill.l).toBeLessThan(180);
+    expect(lum(fillAfter("multiply").replace("fillStyle=", "")).l).toBeLessThan(
+      200,
+    );
     // The sea lies outside the shore only: filled between it and the court.
     const sea = log.findIndex((l) => /^fill\(.*evenodd/.test(l));
     expect(sea).toBeGreaterThan(multiply);
