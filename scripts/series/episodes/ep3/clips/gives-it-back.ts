@@ -290,24 +290,37 @@ const HANDS_IT_BACK: Clip = {
 };
 
 const TEN_MINUTES = lineIn(53, "ep3-n9-voltkit-ten-0"),
-  /** It looks at it first, and holds it before its belly while it says so. */
-  PUTS_ON = [1.9, 2.4] as const,
+  /** It looks at it first and holds it before its belly. Its arms are too short
+   *  for the top of its head (engine/arm-poses.ts), so it throws the hat up with
+   *  both paws and catches it on its head. */
+  PUTS_ON = [1.95, 2.4] as const,
+  WINDS_UP = [1.68, 1.99] as const,
+  /** Its paws let go of it so early in the throw. */
+  LETS_GO = 2.08,
   TEN = 2.67;
-/** From before its belly, past the side of its head, on to it. */
-const putsOn = (hat: RoofThings["hat"], k: number) =>
-  k >= 1
+/** Where the hat is before its belly, under its place on the head, and how high
+ *  the throw goes over the straight way there, in rig units. */
+const AT_BELLY = -54.5,
+  THROWN = 50;
+/** From its paws, up before its face and down on its head. */
+const thrownOn = (hat: RoofThings["hat"], t: number, winds: number) => {
+  const [from, to] = PUTS_ON,
+    k = clamp((t - from) / (to - from));
+  return k >= 1
     ? hatOn(hat)
     : hatOnItsWay(hat, {
-        right: 30 * Math.sin(Math.PI * k),
-        over: mix(-54.5, 0, k) + 8 * Math.sin(Math.PI * k),
-        turn: 26 * Math.sin(Math.PI * k),
+        right: 7 * Math.sin(Math.PI * k),
+        over: mix(AT_BELLY, 0, k) + THROWN * 4 * k * (1 - k) - 3 * winds,
+        turn: 16 * Math.sin(2 * Math.PI * k),
       });
+};
 const HAT_BACK_ON: Clip = {
   shot: shotOf(MORNING_SHOTS, 53),
   seconds: 4,
   faces: { voltkit: [{ from: 0, mood: "gentle", gaze: "down" }] },
   moves(t, { who }, { hat }) {
-    const k = ease(t, ...PUTS_ON),
+    const winds = bump(t, ...WINDS_UP),
+      throws = ease(t, PUTS_ON[0], LETS_GO),
       lands = hop(t, PUTS_ON[1] - 0.05, PUTS_ON[1] + 0.2),
       hangs = ease(t, 2.5, 2.74),
       proud = ease(t, TEN - 0.08, TEN + 0.1);
@@ -320,20 +333,25 @@ const HAT_BACK_ON: Clip = {
           },
         },
         voltkit: {
-          gaze: t < PUTS_ON[0] + 0.1 ? "down" : undefined,
+          // Its eyes go with the hat.
+          gaze: t < PUTS_ON[0] ? "down" : t < PUTS_ON[1] ? "up" : undefined,
           mouth: saying(TEN_MINUTES, t, "shut" as const, "gentle"),
           tail: swaying(TAILS.low, t, 5),
-          before: [putsOn(hat, k)],
+          before: [thrownOn(hat, t, winds)],
           arms: [
             arm(
               "armL",
-              between(between(FRONT.belly, FRONT.up, k), FRONT.hangs, hangs),
+              between(
+                between(FRONT.belly, FRONT.up, throws),
+                FRONT.hangs,
+                hangs,
+              ),
             ),
             {
               ...arm(
                 "armR",
                 between(
-                  between(FRONT.belly, FRONT.up, k),
+                  between(FRONT.belly, FRONT.up, throws),
                   { upper: 78, fore: 152 },
                   hangs,
                 ),
@@ -343,8 +361,13 @@ const HAT_BACK_ON: Clip = {
           ],
           act(s) {
             alive(s, t, 3.2, 0.7);
-            s.squash(1 + 0.02 * lands, 1 - 0.035 * lands);
-            s.p.head.y += 1.8 * lands + 1.2 * (1 - ease(t, 0.5, 0.8));
+            // Down with the hat, up with the throw.
+            s.squash(
+              1 + 0.02 * lands + 0.025 * winds,
+              1 - 0.035 * lands - 0.045 * winds,
+            );
+            s.p.head.y +=
+              1.8 * lands + 1.5 * winds + 1.2 * (1 - ease(t, 0.5, 0.8));
             // "...TEN minutes!": chin up.
             s.p.head.y -= 2 * proud;
             tilts(s, -4 * proud);
