@@ -565,3 +565,7 @@ The steps, "Forty", the slip, the 0.7 s of nothing and the heave are right. The 
 4. 10 (about 39.2 to 41): Voltkit's star is out in the surprised profile.
 
 **Could:** 47b: the cat shines 0.4 s before the cut.
+
+**Second look, at the LEAD's questions.** Of the owner's notes on scenes 1 and 2, answered: "You're back!", up from the stairs, the middle of the black, the door leaf, the way to the last door, the times (except 47b, 35 and 45). Mossloth's hop can't be judged at 10 pictures a second. **Not answered, so must 0:** shot 7, 25.80 to 25.83: Pyranda turns from front to profile in one picture and the tail jumps sides.
+
+46 and 50 are right as long as they are. 58 **could**: Coilemur looks at the badge, then toward the elevator, as it is spoken to.
