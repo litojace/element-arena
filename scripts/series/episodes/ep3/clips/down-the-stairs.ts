@@ -68,8 +68,8 @@ function listening(pyranda: Actor, t: number): Actor {
     turned: { ears: mix(EARS.tired + 0.14 * earsLate, EARS.listen, hears) },
     act(s) {
       // (Up with the breath, head and shoulders, over a seat that stays.)
-      s.p.head.y -= 1.3 * pants;
-      s.squash(1 - 0.016 * pants, 1 + 0.026 * pants);
+      s.p.head.y -= 1.75 * pants;
+      s.squash(1 - 0.02 * pants, 1 + 0.034 * pants);
       tilts(s, -9 * head);
       s.shut(
         Math.max(1 - ease(t, ...EYES_OPEN), blinks(t, [LOOKS.head + 0.04])),
