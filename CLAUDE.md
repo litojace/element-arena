@@ -419,6 +419,26 @@ in that file and in Render's headers in the same rollout, Render first, or
 the CSP blocks the script for every player. `tests/unit/security-headers.test.ts`
 prints the new hash; the Live headers workflow opens an issue on drift.
 
+## One look of a thing, everywhere
+
+When a thing is redrawn, its old look goes from the whole game (owner,
+1 Jan: "mọi thứ nên được đồng bộ xuyên suốt game 2.0, cho nên những cái cũ
+thì bỏ đi đừng xài và cho xuất hiện trong game nữa nha"). A player who reads
+about a place in the story and then fights there sees the same place. This
+holds for every session on both accounts:
+
+- **Every place that shows it changes too:** the fight, the comic, the
+  briefing, results, cards, posters, icons, stickers, portraits, the map,
+  the tutorial and the loading pictures. The PR that redraws a thing lists
+  the places it found and who changes each, and all are in before the
+  version ships.
+- **Then the old drawing goes:** no screen and no fallback shows it, and its
+  files are removed once nothing uses them. Ids, server rules and data that
+  apps already in players' hands need stay.
+- It removes no feature, and what has no newer look stays. New art still
+  goes to the owner first. Pictures the owner chose to keep (the loading
+  paintings) stay until they say otherwise.
+
 ## Designing skins: one costume from every side
 
 A skin is judged from the front, the side and the back, at battle size
