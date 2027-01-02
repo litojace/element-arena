@@ -108,6 +108,14 @@ Lobby, the Wardrobe, the Shop and its cards.
   under every champion's measured snout (`SNOUTS` in
   `tests/unit/aura-shapes.ts`). What hangs in the air (Lantern) keeps a gap to
   the whole head. Northern lights may pass: it is light, not a thing.
+- **A tail passes over, never through** (owner, 2 Jan, on the Champion's Belt:
+  Voltkit's tail ran into its wall). What stands all the way round is low and
+  wide enough for every tail, wing and cape: its near wall stays under them,
+  and its two outer ends are drawn behind, so a long tail lies over them. Each
+  champion's own low edge is measured from three sides
+  (`scripts/aura-room/measure.ts`, `tests/unit/low-edges.ts`), and
+  `tests/unit/champions-belt.test.ts` holds the belt to it. The older auras are
+  not measured against it.
 - **Seamless.** Everything repeats without a jump, and fades in and out. A
   piece that passes the fighter's side changes layer, side and shading there:
   let each come from nothing, never all at once. The test follows every change

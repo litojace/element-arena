@@ -5,7 +5,8 @@
  *
  *   PW_CHROMIUM=<chromium> npx tsx scripts/aura-room/measure.ts
  *
- * Writes tests/unit/low-edges.json, which tests/unit/aura-room.test.ts reads.
+ * Writes tests/unit/low-edges.json, which tests/unit/champions-belt.test.ts reads (through
+ * low-edges.ts).
  * Run it again when a champion's own art changes.
  */
 import { writeFileSync } from "node:fs";

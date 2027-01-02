@@ -50,6 +50,7 @@ SHOTS=lobby,shop,wardrobe,plaza WIDTH=667 HEIGHT=375 OUT=/tmp/menus $RUN auras.s
 SHOTS=plaza ALONE=1 OUT=/tmp/plaza $RUN auras.spec # one aura at a time, all on CHAMPION
 # On other fighters and their skins, from the front, the side and the back.
 SHOTS=wearers WEARERS=wombolder,glacelle:<collection> OUT=/tmp/worn $RUN auras.spec
+SHOTS=lobby WEARERS=voltkit,pyranda ONLY=champions-belt-aura OUT=/tmp/lobby $RUN auras.spec # each in turn
 # Three times as large, on every floor, as a silhouette, on Low and still.
 OUT=/tmp/bench $RUN aura-bench.spec
 # ms a frame that six of one add, against main served at OLD_URL.
