@@ -34,7 +34,11 @@ const MOVES = [
   ["hum", 0.2],
   ["headbutt", 0.25],
   ["headbutt", 0.45],
-  ["sit", 0],
+  ["rest", 0],
+  ["hide", 1],
+  ["peek", 0.5],
+  ["sniff", 0.3],
+  ["lookBack", 0.9],
 ] as const;
 
 test("Fawnfare's rig pictures", async ({ page }) => {
@@ -88,7 +92,7 @@ test("Fawnfare's rig pictures", async ({ page }) => {
     { stage: "newborn", facing, move: "walk", t: 0.16, time: 1 },
     { stage: "newborn", facing, move: "hum", t: 0.2, time: 1 },
     { stage: "newborn", facing, move: "headbutt", t: 0.45, time: 1 },
-    { stage: "newborn", facing, move: "sit", t: 0, time: 1 },
+    { stage: "newborn", facing, move: "rest", t: 0, time: 1 },
     { stage: "tuned", facing, move: "walk", t: 0.12, time: 1 },
     { champion: "mossloth", stage: "newborn", facing, move: "stand", t: 0 },
   ];

@@ -14,6 +14,7 @@ import type { Fx } from "../../fx-engine";
 import { paintFawnAtlas, readyAtlas } from "../fawnfare/atlas";
 import type { Stage } from "../fawnfare/anatomy";
 import { GoingLine } from "../fawnfare/going";
+import type { FawnShadow } from "../fawnfare/ground-shadow";
 import {
   ART_UNIT,
   facingFor,
@@ -93,8 +94,8 @@ export const FAWNFARE_BODY: BodyDrawing = {
     const look = tussle
       ? tussleLook(memo.tussle, frame.time, hits)
       : { ...careLook(memo.care, frame.time, hits), coat: 0 };
-    drawGround(frame);
     const anchors = paint(frame, memo, look);
+    drawGround(frame, anchors?.shadow);
     if (tussle) drawTussle(frame, memo.tussle, anchors);
     if (shy) drawShyLight(frame, shy, anchors?.forkTip);
   },
@@ -143,12 +144,24 @@ function steadyFacing(was: Facing, angle: number): Facing {
 
 const feetOf = (y: number) => y + WORLD_ART.fighterFeet * FIGHT_SCALE;
 
-/** A champion's shadow and ring, in its own green. */
-function drawGround({ ground, x, y }: BodyFrame) {
+/** Half a champion's shadow in a fight. */
+const SHADOW_HALF = 24;
+/** A champion's shadow and ring, in its own green. The shadow goes on under
+ *  a head laid down, and is fainter and smaller while it is in the air. */
+function drawGround({ ground, x, y }: BodyFrame, under?: FawnShadow) {
   const feet = feetOf(y);
+  const { left = x, right = x, strength = 1 } = under ?? {};
+  const half = SHADOW_HALF * (0.5 + 0.5 * strength);
+  const from = Math.min(x - half, left),
+    to = Math.max(x + half, right);
   ground
-    .fillStyle(0x081f19, 0.45)
-    .fillEllipse(x, feet, 48, 48 * BATTLE_GROUND_FLAT);
+    .fillStyle(0x081f19, 0.45 * strength)
+    .fillEllipse(
+      (from + to) / 2,
+      feet,
+      to - from,
+      half * 2 * BATTLE_GROUND_FLAT,
+    );
   ground
     .lineStyle(2, FAWN_GREEN, 0.55)
     .strokeEllipse(x, feet, 72, 72 * WORLD_ART.groundY);

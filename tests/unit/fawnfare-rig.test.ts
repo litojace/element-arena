@@ -10,7 +10,11 @@ import {
 } from "../../apps/client/src/story/fawnfare/anatomy";
 import { drawingPrefix } from "../../apps/client/src/story/fawnfare/drawing";
 import { chime } from "../../apps/client/src/story/fawnfare/dress";
-import { EXPRESSIONS } from "../../apps/client/src/story/fawnfare/face";
+import {
+  EXPRESSIONS,
+  FACES,
+  mouthIn,
+} from "../../apps/client/src/story/fawnfare/face";
 import { jointOf, joints } from "../../apps/client/src/story/fawnfare/joints";
 import { packCells } from "../../apps/client/src/story/fawnfare/pack";
 import {
@@ -46,16 +50,18 @@ import {
  * The approved drawing, each view's pieces of each stage as the first 16 hex
  * digits of their SHA-256: the owner's "Chime" look (18 Dec 2026) on the body
  * they approved on 2 Jan 2027 ("Duyệt nai con mới"). A change to Fawnfare's
- * look needs the owner's approval first, then these again.
+ * look needs the owner's approval first, then these again. The two "down"s
+ * have one mend since, asked for in review: the small "o" mouth a little lower,
+ * clear of the nose (it joined it into one black drop).
  */
 const APPROVED: Record<string, string> = {
   "newborn/colors": "598a52e741646a87",
-  "newborn/down": "c92c0323127253c0",
+  "newborn/down": "634ab0670a008e8c",
   "newborn/left": "7f8f810401aca250",
   "newborn/up": "5fee45507dffaddd",
   "newborn/leg": "7b037b7718a0496a",
   "tuned/colors": "47d06a66a43eaf4b",
-  "tuned/down": "488daab2701167f7",
+  "tuned/down": "2f28fd8fe3cc738c",
   "tuned/left": "e36cf4bb3d113c9e",
   "tuned/up": "96de417091b6bf4f",
   "tuned/leg": "029c07c2d93ceb33",
@@ -79,6 +85,16 @@ const at = (stage: Stage, facing: Facing, move: FawnMove, t: number) =>
     }),
   ).pieces;
 
+/** Where a point of a piece's drawing is, from the ground under its middle. */
+const seenAt = (p: Placement, [x, y]: [number, number]) => {
+  const dx = (x - p.pivot[0]) * p.sx,
+    dy = (y - p.pivot[1]) * p.sy;
+  return {
+    x: p.x + dx * Math.cos(p.rot) - dy * Math.sin(p.rot),
+    y: p.y + dx * Math.sin(p.rot) + dy * Math.cos(p.rot),
+  };
+};
+
 describe("Fawnfare's drawing", () => {
   it("is the one the owner approved, every stage and view", () => {
     const made: Record<string, string> = {};
@@ -94,6 +110,15 @@ describe("Fawnfare's drawing", () => {
         );
     }
     expect(made).toEqual(APPROVED);
+  });
+});
+
+describe("Fawnfare's faces", () => {
+  it("keep a round mouth clear of the nose, from in front", () => {
+    const svg = mouthIn(FACES.curious, 100, 0, 1.25, "#000");
+    const [, cy, ry] = svg.match(/cy="([\d.]+)".*?ry="([\d.]+)"/)!.map(Number);
+    // The nose's underside is 1.2 over the mouth's own line (anatomy.ts front).
+    expect(cy - ry + 2.6 - (3.4 + 0.4)).toBeGreaterThan(1.2);
   });
 });
 
@@ -167,7 +192,9 @@ describe("Fawnfare's poses", () => {
           // (From the side its ruff lies a little under the top of its neck.)
           const most = view === "left" && p.part === "coat" ? 2.5 : 1e-9;
           expect(by, `${stage} ${view} ${p.part}`).toBeLessThan(most);
-          expect([p.rot, p.sx, p.sy], `${view} ${p.part}`).toEqual([0, 1, 1]);
+          [p.rot, p.sx - 1, p.sy - 1].forEach((v) =>
+            expect(v, `${view} ${p.part}`).toBeCloseTo(0, 9),
+          );
         }
       }
   });
@@ -291,6 +318,63 @@ describe("Fawnfare's poses", () => {
       (p) => p.part === "neck",
     )!;
     expect(neck.sx).toBeLessThan(0.8);
+  });
+
+  it("lays its chin on the ground, hiding and asleep, its shadow under it", () => {
+    // Its chin hung in the air, the head outside the shadow.
+    for (const stage of STAGES_DRAWN)
+      for (const view of VIEWS)
+        for (const [move, t] of [
+          ["hide", 1],
+          ["sleep", 1],
+          ["startle", ACT_SECONDS.startle],
+        ] as const) {
+          const said = `${stage} ${view} ${move}`;
+          const pose = fawnPose({
+            move,
+            stage,
+            view,
+            t,
+            time: 0,
+            reduced: true,
+          });
+          const { pieces, shadow } = placeFawn(stage, view, pose);
+          const head = pieces.find((p) => p.part === "head")!;
+          const on = (p: [number, number]) => seenAt(head, p);
+          if (view !== "up")
+            // Within a line's width or two of the ground its hooves stand on.
+            expect(Math.abs(on(joints(stage, view).chin).y), said).toBeLessThan(
+              4,
+            );
+          const chin = on(joints(stage, view).chin).x;
+          expect(shadow.left, said).toBeLessThan(chin);
+          expect(shadow.right, said).toBeGreaterThan(chin);
+          if (view === "left")
+            expect(shadow.left, said).toBeCloseTo(
+              on(joints(stage, view).mouth).x,
+              0,
+            );
+        }
+  });
+
+  it("casts a smaller, fainter shadow in the air of a bound", () => {
+    const shadows = Array.from({ length: 40 }, (_, i) => {
+      const going = { rounds: i / 40, pace: 600 };
+      const pose = fawnPose({
+        move: "walk",
+        stage: "newborn",
+        view: "left",
+        t: i / 40,
+        time: 0,
+        going,
+      });
+      return placeFawn("newborn", "left", pose).shadow;
+    });
+    const darkest = Math.max(...shadows.map((s) => s.strength)),
+      faintest = Math.min(...shadows.map((s) => s.strength));
+    expect(darkest).toBe(1);
+    expect(faintest).toBeLessThan(0.9);
+    expect(faintest).toBeGreaterThan(0.5);
   });
 
   it("lunges the way it faces in the headbutt", () => {

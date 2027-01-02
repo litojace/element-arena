@@ -31,6 +31,8 @@ export function chinDown(pose: Pose, view: View, long: number) {
   pose.neck.turn += deg(84);
   pose.neck.long = long;
   bow(pose, view, deg(2));
+  // From the side, down till its chin rests: more with its neck stretched.
+  if (view === "left") pose.head.dy += 0.8 + 5.2 * long;
 }
 
 /** Its head bowed by `angle`: its nose down from the side, from in front and

@@ -177,7 +177,8 @@ export function mouthIn(
   const u = (v: number) => n(v * s);
   switch (face.mouth) {
     case "o":
-      return ell(x, y + 2.6 * s, 2.4 * s, 2.8 * s, "#3a2a22", ' stroke="none"');
+      // Clear muzzle between it and the nose: touching, they read as one.
+      return ell(x, y + 4.7 * s, 2.3 * s, 2.3 * s, "#3a2a22", ' stroke="none"');
     case "wobble":
       return line(
         `M${n(x - 5 * s)} ${n(y + 3 * s)}q${u(1.25)} ${u(-1.6)} ${u(2.5)} 0t${u(2.5)} 0t${u(2.5)} 0t${u(2.5)} 0`,

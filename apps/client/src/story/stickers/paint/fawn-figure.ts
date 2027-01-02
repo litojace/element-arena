@@ -20,7 +20,7 @@ export interface FawnOrder {
   /** Seconds into the move. */
   t?: number;
   /** Pieces left out, for the sticker to draw its own. */
-  without?: readonly string[];
+  without?: RegExp;
   /** Changes to the pose's joints. */
   adjust?(pose: Pose): void;
 }
@@ -51,7 +51,7 @@ export async function fawnFigure(o: FawnOrder): Promise<Figure> {
   if (!c) throw new Error("fawn-figure: no 2D context for Fawnfare");
   c.translate(ROOM.side * ZOOM, ROOM.up * ZOOM);
   for (const p of placeFawn(o.stage, o.facing, pose).pieces) {
-    if (o.without?.includes(p.part)) continue;
+    if (o.without?.test(p.part)) continue;
     if (p.part === "shadow") continue;
     const cell = painted.cells.get(p.frame);
     if (!cell) throw new Error(`fawn-figure: no piece "${p.frame}"`);

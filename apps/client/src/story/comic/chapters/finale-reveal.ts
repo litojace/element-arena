@@ -485,7 +485,7 @@ export const FINALE_REVEAL: Comic = {
               mood: "hurt",
               facing: "down",
               noShadow: "behind a thing",
-              spot: { x: 50, bottom: 9, height: 46 },
+              spot: { x: 50, bottom: 12, height: 46 },
               beats: [
                 // Pressing harder.
                 { at: 3900, pose: "blink" },
@@ -536,8 +536,7 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "up",
-              noShadow: "cut off",
-              spot: { x: 50, bottom: -3, height: 27 },
+              spot: { x: 50, bottom: 3, height: 27 },
             },
           ],
           bubbles: [
@@ -639,7 +638,7 @@ export const FINALE_REVEAL: Comic = {
               holds: [{ at: 800, pose: "hurt" }],
               moods: [{ at: 800, mood: "hurt" }],
               facing: "right",
-              spot: { x: 36, bottom: HALL_ROW.near, height: 35.5 },
+              spot: { x: 36, bottom: HALL_ROW.near, height: 32 },
               beats: [{ at: 820, pose: "blink" }],
             },
             {
@@ -893,7 +892,7 @@ export const FINALE_REVEAL: Comic = {
                 { at: 1200, mood: "dizzy" },
               ],
               facing: "left",
-              spot: { x: 59, bottom: HALL_ROW.near, height: 30.5 },
+              spot: { x: 62, bottom: HALL_ROW.near, height: 43 },
             },
           ],
           sounds: [

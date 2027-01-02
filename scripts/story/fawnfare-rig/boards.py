@@ -11,7 +11,7 @@ OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "docs/story/fawnfare-rig")
 (OUT / "zoom").mkdir(parents=True, exist_ok=True)
 INK, PAPER = (27, 22, 54), (240, 242, 236)
 MOVES = ["stand", "walk (a)", "walk (b)", "hum", "headbutt: crouch",
-         "headbutt: lunge", "sit"]
+         "headbutt: lunge", "rest", "hide", "peek", "sniff", "look back"]
 
 
 def labelled(rows, title):
@@ -47,17 +47,17 @@ def strip(paths):
 for stage in ["newborn", "tuned"]:
     views = ["down", "left", "up"]
     save(labelled([
-        ("approved drawing (the design code at 92fa758, byte-identical): front, side, back",
+        ("the whole drawing, one picture: front, side, back",
          strip([SHOTS / f"approved-{stage}-{v}.png" for v in views])),
         ("the rig at rest: pieces from the painted atlas, placed by Phaser",
          strip([SHOTS / f"rest-{stage}-{v}.png" for v in views])),
-    ], f"Fawnfare rig, {stage}: approved vs rig at rest (3 px per art unit)"), f"rest-{stage}")
+    ], f"Fawnfare rig, {stage}: the drawing and the rig at rest (3 px per art unit)"), f"rest-{stage}")
     rows = [(f"{f}:  " + "  |  ".join(MOVES), Image.open(SHOTS / f"poses-{stage}-{f}.png").convert("RGB"))
             for f in ["down", "left", "right", "up"]]
     save(labelled(rows, f"Fawnfare rig, {stage}: every pose in every view (2 px per art unit)"), f"poses-{stage}")
 
 save(labelled([
-    ("front: Pangrove | stand | walk | hum | headbutt | sit | tuned walk | Mossloth",
+    ("front: Pangrove | stand | walk | hum | headbutt | rest | tuned walk | Mossloth",
      Image.open(SHOTS / "fight-down.png").convert("RGB")),
     ("side", Image.open(SHOTS / "fight-left.png").convert("RGB")),
 ], "Fight size (an art unit is half a rig pixel), beside champions drawn by their own rig"), "fight-size")
@@ -69,18 +69,18 @@ CROPS = [
     ("eyes-front", "down", 0, (66, 66, 134, 102)),
     ("ears-front", "down", 0, (14, 34, 186, 96)),
     ("ruff-front", "down", 0, (66, 98, 134, 128)),
-    ("hooves-front", "down", 0, (70, 150, 130, 176)),
-    ("hum-hooves-front", "down", 3, (66, 84, 134, 150)),
-    ("hum-side", "left", 3, (0, 16, 150, 178)),
+    ("hooves-front", "down", 0, (70, 140, 130, 176)),
+    ("rest-front", "down", 6, (60, 110, 140, 178)),
+    ("hum-side", "left", 3, (0, 0, 150, 178)),
     ("headbutt-face-side", "left", 5, (-10, 16, 130, 140)),
-    ("sit-legs-side", "left", 6, (60, 120, 170, 178)),
-    ("tail-side", "left", 0, (126, 106, 162, 146)),
-    ("walk-legs-side", "left", 1, (80, 130, 160, 178)),
-    ("back-ruff-tail", "up", 0, (70, 96, 130, 150)),
-    ("back-sit-legs", "up", 6, (66, 130, 134, 178)),
-    ("back-hum-legs", "up", 3, (60, 120, 140, 178)),
-    ("side-hum-hind-hoof", "left", 3, (70, 120, 170, 178)),
-    ("side-sit-hind-hoof", "left", 6, (70, 120, 170, 178)),
+    ("rest-legs-side", "left", 6, (50, 110, 170, 178)),
+    ("hide-side", "left", 7, (0, 70, 170, 178)),
+    ("tail-side", "left", 0, (126, 100, 166, 146)),
+    ("stand-legs-side", "left", 0, (70, 120, 160, 178)),
+    ("walk-legs-side", "left", 1, (70, 120, 160, 178)),
+    ("back-ruff-tail", "up", 0, (64, 90, 136, 150)),
+    ("back-rest", "up", 6, (60, 110, 140, 178)),
+    ("look-back-side", "left", 10, (20, 10, 190, 178)),
 ]
 for stage in ["newborn", "tuned"]:
     for name, facing, cell, (x0, y0, x1, y1) in CROPS:

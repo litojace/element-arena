@@ -42,6 +42,9 @@ export interface StickerArt {
   draw(c: Ctx, figures: Figure[], keeperAt: (place: KeeperPlace) => void): void;
 }
 
+/** A bust shows no legs: cut short, they read as stumps. */
+const LEGS = /^leg/;
+
 export const STICKER_ART: Record<string, StickerArt> = {
   /* ---- Chapter 1: the Stonewool Vale ---- */
   "c1-hmph": {
@@ -212,9 +215,10 @@ export const STICKER_ART: Record<string, StickerArt> = {
       move: "rest",
       facing: "down",
       expression: "happy",
+      without: LEGS,
     },
     draw(c, [fawnfare]) {
-      fawn(c, fawnfare, { x: 122, y: 258, scale: 1.56, bust: 240 });
+      fawn(c, fawnfare, { x: 122, y: 240, scale: 1.56, bust: 240 });
       marks.note(c, 200, 80, 54, HUM, 0.1);
     },
   },
@@ -226,7 +230,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
       expression: "happy",
       eyes: "humming",
       // Cragmuff's foreleg is round it there.
-      without: ["legForeL"],
+      without: LEGS,
       // Its head laid on the wool, the buds clear of his chin.
       adjust(pose) {
         pose.head = { ...pose.head, dx: -9, dy: 5, rot: -0.34 };
@@ -248,7 +252,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
           without: /^leg/,
         });
       cragmuff();
-      fawn(c, fawnfare, { x: 168, y: 253, scale: 1, round: true });
+      fawn(c, fawnfare, { x: 168, y: 239, scale: 1, round: true });
       drawHuggingForeleg(c, {
         shoulder: { x: 82, y: 177 },
         elbow: { x: 96, y: 206 },
@@ -271,10 +275,11 @@ export const STICKER_ART: Record<string, StickerArt> = {
       move: "rest",
       facing: "down",
       expression: "scared",
-      without: ["mouth", "cheeks"],
+      // A bust, no legs cut short; its mouth and cheeks are the hiccup's.
+      without: /^(leg|mouth$|cheeks$)/,
     },
     draw(c, [fawnfare]) {
-      fawn(c, fawnfare, { x: 128, y: 262, scale: 1.68, bust: 240 });
+      fawn(c, fawnfare, { x: 128, y: 243, scale: 1.68, bust: 240 });
       hiccup(c, 128, 165);
       marks.bubble(c, 189, 81, 9);
       marks.bubble(c, 213, 46, 18);
@@ -287,9 +292,10 @@ export const STICKER_ART: Record<string, StickerArt> = {
       facing: "down",
       expression: "determined",
       t: 0.42,
+      without: LEGS,
     },
     draw(c, [fawnfare]) {
-      fawn(c, fawnfare, { x: 128, y: 256, scale: 1.68, bust: 240 });
+      fawn(c, fawnfare, { x: 128, y: 258, scale: 1.68, bust: 240 });
       marks.steam(c, 176, 190, 20, 0.2);
       c.save();
       c.translate(STICKER_SIZE, 0);

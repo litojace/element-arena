@@ -8,10 +8,9 @@ import type { Cell, StageOptions } from "./fawnfare-stage";
 /**
  * Fawnfare's rig (story mode, step F b; apps/client/src/story/fawnfare/):
  * its pieces painted once into an atlas, then placed by Phaser each frame.
- * - At rest it is the owner's approved drawing (claude/story-fawnfare,
- *   92fa758), put back together from its pieces: nothing cut, nothing
- *   moved.
- * - Its four poses show in each view, with nothing painted while it moves.
+ * - At rest its body and head are its whole drawing, put back together
+ *   from its pieces: nothing cut, nothing moved.
+ * - Its moves show in each view, with nothing painted while it moves.
  * VISUAL_SHOTS=<folder> saves the pictures.
  */
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
@@ -43,7 +42,7 @@ const FACINGS = ["down", "left", "right", "up"] as const;
 test.describe("Fawnfare's rig", () => {
   test.setTimeout(120_000);
 
-  test("at rest it is the approved drawing, put back from its pieces", async ({
+  test("at rest it is its whole drawing, put back from its pieces", async ({
     page,
   }) => {
     await canvasesInMemory(page);
@@ -81,9 +80,7 @@ test.describe("Fawnfare's rig", () => {
     ).toEqual([]);
   });
 
-  test("its four poses, in every view, painted once", async ({
-    page,
-  }, info) => {
+  test("its moves, in every view, painted once", async ({ page }, info) => {
     await blank(page);
     // Count every SVG picture made and every canvas drawn from while it moves.
     await page.evaluate(() => {
@@ -110,7 +107,9 @@ test.describe("Fawnfare's rig", () => {
       ["hum", 0.2],
       ["headbutt", 0.2],
       ["headbutt", 0.46],
-      ["sit", 0],
+      ["rest", 0],
+      ["hide", 1],
+      ["lookBack", 0.9],
     ] as const;
     for (const stage of ["newborn", "tuned"] as const) {
       const cells: Cell[] = FACINGS.flatMap((facing) =>

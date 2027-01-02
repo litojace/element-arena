@@ -98,7 +98,12 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
   const shown = ({ part }: Placement) => !(o.noShadow && part === "shadow");
   const growing = turning &&
     next && { from: o.stage, to: turning.to, mix: turning.mix };
-  const { pieces, anchors } = placeFawn(o.stage, o.facing, pose, growing);
+  const { pieces, anchors, shadow } = placeFawn(
+    o.stage,
+    o.facing,
+    pose,
+    growing,
+  );
   const drawn: Drawn[] = pieces
     .filter(shown)
     .map((piece) => ({ piece, atlas, alpha: 1 }));
@@ -134,7 +139,7 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
     img
       .setName(`fawnfare-${p.part}`)
       .setVisible(true)
-      .setAlpha(alpha)
+      .setAlpha(alpha * (p.alpha ?? 1))
       .setOrigin(
         (p.pivot[0] - cell.box[0]) / cell.box[2],
         (p.pivot[1] - cell.box[1]) / cell.box[3],
@@ -154,6 +159,12 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
     head: at(anchors.head),
     mouth: at(anchors.mouth),
     brow: at(anchors.brow),
+    /** What its shadow covers, for a layer that draws its own (noShadow). */
+    shadow: {
+      left: o.x + shadow.left * unit,
+      right: o.x + shadow.right * unit,
+      strength: shadow.strength,
+    },
   };
 }
 

@@ -15,7 +15,7 @@ import {
   type BodyPlan,
   type Sagittal,
 } from "./body-plan";
-import { drawingPrefix } from "./drawing";
+import { drawingPrefix, shadowStanding } from "./drawing";
 import { chime, forkLength } from "./dress";
 
 type Pt = [number, number];
@@ -89,6 +89,10 @@ export interface Joints {
   forkTip: Pt;
   /** The middle of the mouth. */
   mouth: Pt;
+  /** The lowest of its chin. */
+  chin: Pt;
+  /** Its shadow as it stands: its middle and half its width. */
+  shadow: { at: number; half: number };
   /** The body's middle and the neck's two ends seen from the side: what
    *  every view's moves are worked out on. */
   inside: { body: Sagittal; neckRoot: Sagittal; head: Sagittal };
@@ -133,6 +137,8 @@ export function joints(stage: Stage, view: View): Joints {
     mouth: side
       ? [hx - 41 * u, hy + 20.5 * v]
       : [100, hy + g.hry * 0.5 + 2.6 + 3 * u],
+    chin: side ? [hx - 10 * u, hy + 28.5 * v] : [100, hy + g.hry],
+    shadow: shadowStanding(c, view),
     inside: {
       body: sagittal([fromSide.cx, fromSide.cy]),
       neckRoot: sagittal(insideNeck.root),

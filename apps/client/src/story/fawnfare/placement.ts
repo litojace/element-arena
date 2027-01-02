@@ -5,6 +5,7 @@
 import type { Stage, View } from "./anatomy";
 import { seen, type Sagittal } from "./body-plan";
 import { FACES } from "./face";
+import { shadowUnder } from "./ground-shadow";
 import { shownHead, turningHead } from "./head-turn";
 import { joints, jointOf, jointsBetween, type Joints } from "./joints";
 import { isFar, isFore, LEG_NAMES, legJoints, legPart } from "./legs";
@@ -26,6 +27,8 @@ export interface Placement {
   rot: number;
   sx: number;
   sy: number;
+  /** How strong it shows; whole unless it says. */
+  alpha?: number;
 }
 
 /** The right view is the left one mirrored. */
@@ -264,6 +267,17 @@ export function placeFawn(
     bone(part, upper, top, joint, far);
   };
 
+  const chin = H(headJ.chin),
+    snout = H(headJ.mouth)[0];
+  const [forward] = shown({ f: pose.root.f, h: 0 });
+  const shadow = shadowUnder(
+    view,
+    pose,
+    { at: j.shadow.at + forward, half: j.shadow.half },
+    // Looking away, its chin is over its body.
+    { h: looksAway ? Infinity : j.ground[1] - chin[1], snout },
+  );
+
   const neckFrom = B(j.neckRoot);
   const neckWas = Math.atan2(
       j.head[1] - j.neckRoot[1],
@@ -271,6 +285,11 @@ export function placeFawn(
     ),
     neckNow = Math.atan2(headAt[1] - neckFrom[1], headAt[0] - neckFrom[0]);
   const neckRot = neckNow - neckWas;
+  // A head let down on the ground tips its neck under it, never its ruff,
+  // which would go out of sight behind the head.
+  const ruffRot =
+    Math.atan2(headAt[1] - head.dy - neckFrom[1], headAt[0] - neckFrom[0]) -
+    neckWas;
   const neckLong =
     Math.hypot(headAt[0] - neckFrom[0], headAt[1] - neckFrom[1]) /
     (Math.hypot(own.head[0] - own.neckRoot[0], own.head[1] - own.neckRoot[1]) ||
@@ -289,14 +308,18 @@ export function placeFawn(
   const forelegs = order.filter((p) => p.startsWith("legFore"));
   for (const part of order) {
     switch (jointOf(part)) {
-      case "ground":
+      case "ground": {
+        const { at, half } = own.shadow;
         put(
           part,
-          own.ground,
-          add(j.ground, shown({ f: pose.root.f, h: 0 })),
+          [at, own.ground[1]],
+          [(shadow.left + shadow.right) / 2, j.ground[1]],
           0,
+          (shadow.right - shadow.left) / 2 / half,
         );
+        placements[placements.length - 1].alpha = shadow.strength;
         break;
+      }
       case "body":
         put(part, own.body, B(j.body), bodyRot, body.sx, body.sy);
         if (kneesBefore) forelegs.forEach(leg);
@@ -337,7 +360,7 @@ export function placeFawn(
           part,
           own.head,
           between(headAt, neckFrom, ruffUp),
-          side ? neckRot * 0.85 + headRot * 0.15 : headRot * 0.5,
+          side ? ruffRot * 0.85 + headRot * 0.15 : headRot * 0.5,
         );
         break;
       case "tail":
@@ -363,9 +386,18 @@ export function placeFawn(
     const a = fromGround({ ...ANCHOR, x: p[0], y: p[1] }, j, mirror);
     return { x: a.x, y: a.y };
   };
+  const [from, to] = [shadow.left, shadow.right].map(
+    (x) => (x - j.ground[0]) * (mirror ? -1 : 1),
+  );
   const tip = turn(headJ.forkTip, headJ.fork, pose.fork);
   return {
     pieces: placements.map((p) => fromGround(p, j, mirror)),
+    /** Its shadow on the ground, for whoever draws it otherwise. */
+    shadow: {
+      left: Math.min(from, to),
+      right: Math.max(from, to),
+      strength: shadow.strength,
+    },
     /** Where its rings and notes start, its head, its mouth and the brow it bumps with. */
     anchors: {
       forkTip: anchor(H(tip)),
