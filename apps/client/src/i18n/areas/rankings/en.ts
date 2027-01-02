@@ -33,7 +33,7 @@ export const rankings = {
   "rankings.next": "{n} more for {rank}",
   "rankings.top": "Top rank. Nowhere left to climb!",
   "rankings.progress": "Progress to the next rank",
-  "rankings.gives.title": "Badge + title",
+  "rankings.gives.title": "Title",
   // Ranks that are no title: the game has these two already, as a frame and a victory.
   "rankings.rank.good-egg": "Good Egg",
   "rankings.rank.besties-frame": "Besties",

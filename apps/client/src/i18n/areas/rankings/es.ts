@@ -28,7 +28,7 @@ const lines: Lines<typeof rankings> = {
   "rankings.next": "{n} más para {rank}",
   "rankings.top": "Rango máximo. ¡Ya no queda más que subir!",
   "rankings.progress": "Progreso hacia el siguiente rango",
-  "rankings.gives.title": "Insignia + título",
+  "rankings.gives.title": "Título",
   "rankings.rank.good-egg": "Buena Gente",
   "rankings.rank.besties-frame": "Mejores Amigos",
   "rankings.rank.high-five-finale": "Choca Esos Cinco",

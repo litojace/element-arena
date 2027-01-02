@@ -28,7 +28,7 @@ const lines: Lines<typeof rankings> = {
   "rankings.next": "{rank}까지 {n}",
   "rankings.top": "최고 랭크! 더 오를 데가 없어요",
   "rankings.progress": "다음 랭크까지",
-  "rankings.gives.title": "배지 + 칭호",
+  "rankings.gives.title": "칭호",
   "rankings.rank.good-egg": "착한 애",
   "rankings.rank.besties-frame": "단짝",
   "rankings.rank.high-five-finale": "하이파이브",

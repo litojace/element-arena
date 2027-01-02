@@ -28,7 +28,7 @@ const lines: Lines<typeof rankings> = {
   "rankings.next": "Còn {n} nữa là {rank}",
   "rankings.top": "Kịch trần rồi, hết chỗ leo!",
   "rankings.progress": "Tiến độ lên bậc tiếp theo",
-  "rankings.gives.title": "Huy hiệu + danh hiệu",
+  "rankings.gives.title": "Danh hiệu",
   "rankings.rank.good-egg": "Người Tốt Việc Tốt",
   "rankings.rank.besties-frame": "Đôi Bạn Thân",
   "rankings.rank.high-five-finale": "Đập Tay Ăn Mừng",

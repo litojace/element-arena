@@ -28,7 +28,7 @@ const lines: Lines<typeof rankings> = {
   "rankings.next": "再来 {n} 就到 {rank}",
   "rankings.top": "满级了，没得再爬啦！",
   "rankings.progress": "下一段位的进度",
-  "rankings.gives.title": "徽章 + 称号",
+  "rankings.gives.title": "称号",
   "rankings.rank.good-egg": "小好人",
   "rankings.rank.besties-frame": "死党",
   "rankings.rank.high-five-finale": "击掌庆祝",
