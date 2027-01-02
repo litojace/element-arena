@@ -60,7 +60,11 @@ export function paintStillPiece(
     return canvasGraphics(c) as unknown as G;
   });
   // With all its extras: painted once, it costs no frame.
-  const view = { flat: MENU_GROUND_FLAT, wearer: wearerOf(champion) };
+  const view = {
+    flat: MENU_GROUND_FLAT,
+    who: champion,
+    wearer: wearerOf(champion),
+  };
   for (const piece of pieces) piece.draw(under, over, view);
   for (const c of [behind, front]) c.restore();
 }

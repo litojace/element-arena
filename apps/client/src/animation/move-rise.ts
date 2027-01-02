@@ -2,7 +2,11 @@ import type { CharacterId } from "@arena/shared";
 import type { AnimationState } from "./controller";
 import { ENTRANCES, VICTORIES, type Move } from "./champion-moves";
 import { bodyAt } from "./move-measure";
-import { pileHeight } from "../skins/signature/rockslide";
+import {
+  entranceLift,
+  raisesWinner,
+  victoryLift,
+} from "../skins/collection-fx";
 
 /**
  * How high a champion's entrance or victory carries its head: what stands
@@ -29,7 +33,7 @@ function headRise(move: Move, t: number) {
 export function landing(
   state: AnimationState,
   character: CharacterId,
-  victory: string | null | undefined,
+  worn: { entrance?: string | null; victory?: string | null } | undefined,
   seconds: number,
 ): { at: number; rise: number } {
   const move =
@@ -38,11 +42,17 @@ export function landing(
         : state === "victory"
           ? VICTORIES[character]
           : undefined,
-    // Rockslide Flex stands its winner on a pile (rig.ts).
+    entrance = worn?.entrance ?? "",
+    victory = worn?.victory ?? "",
+    // What it wears may stand it on something (rig.ts): a podium it makes its
+    // entrance on, or a pile of rocks, which takes the place of its own move.
     rise =
-      state === "victory" && victory === "rockslide-flex"
-        ? pileHeight
-        : move && ((t: number) => headRise(move, t));
+      state === "victory" && raisesWinner(victory)
+        ? (t: number) => victoryLift(victory, t)
+        : move &&
+          ((t: number) =>
+            headRise(move, t) +
+            (state === "wave" ? entranceLift(entrance, t) : 0));
   if (!rise) return { at: 0, rise: 0 };
   let at = 0,
     after = 0;

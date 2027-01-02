@@ -16,7 +16,12 @@ describe("landing", () => {
   it("waits to the end for a pose held high", () => {
     expect(landing("victory", "mystowl", null, 3)).toEqual({ at: 3, rise: 0 });
     // Until its rocks sink (skins/signature/rockslide.ts).
-    const { at } = landing("victory", "mossloth", "rockslide-flex", 3);
+    const { at } = landing(
+      "victory",
+      "mossloth",
+      { victory: "rockslide-flex" },
+      3,
+    );
     expect(at).toBeGreaterThan(2.6);
   });
 

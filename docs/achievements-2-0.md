@@ -10,7 +10,7 @@ server's half (claims, counting, the migration) waits on its own branch
 ## In short
 
 - **126 cards, 225 medals, 9 sections.** A ladder (1, 10, 50, 100 wins) is one
-  card with steps; each step done is one medal. Ten secrets come on top.
+  card with steps; each step done is one medal. Nine secrets come on top.
 - By difficulty: 73 Common, 78 Rare, 46 Epic, 26 Legendary, 2 Mythical.
 - **Nothing is paid twice and nothing is taken away.** Where a raid, the Spire,
   the rank road or the pond already gives a title or coins for a deed, the tab
@@ -471,11 +471,13 @@ game. Secrets and limited medals don't count against it.
 
 ### Left out on purpose
 
-| Title              | Why                           |
-| ------------------ | ----------------------------- |
-| Founder            | bought                        |
-| Gilded Cragbreaker | pure luck, one raid in twenty |
-| Sprout             | the rank everybody starts at  |
+| Title                | Why                                                         |
+| -------------------- | ----------------------------------------------------------- |
+| Founder              | bought                                                      |
+| Gilded Cragbreaker   | pure luck, one raid in twenty                               |
+| Sprout               | the rank everybody starts at                                |
+| Ray of Sunshine      | a kindness rank (the rankings): honors have their own cards |
+| Everybody's Favorite | a kindness rank (the rankings): honors have their own cards |
 
 Everyone keeps these, and every old title nobody can earn any more. The seven
 titles for levels and each champion's own "Master" title count no medal of

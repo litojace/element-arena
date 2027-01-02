@@ -1,14 +1,16 @@
 /**
- * Writes the rows of what the achievements give into their migration, from the
+ * Writes the rows of what the achievements give into a migration, from the
  * catalogue: every title (packages/shared/src/achievements/titles.ts), and the
- * things to wear whose art is in the game (items.ts, `drawn`):
+ * things to wear whose art is in the game (items.ts, `drawn`).
  *
  *   npx tsx scripts/achievements/gift-rows.mts
+ *     into the achievements' own migration, until it is merged;
+ *   npx tsx scripts/achievements/gift-rows.mts supabase/migrations/<new>.sql
+ *     after that: what no migration adds yet, in a new one.
  *
- * Only until that migration has run in production; after that, a new row goes
- * in a new migration (docs/achievements-server.md, "The gifts' rows").
+ * docs/achievements-server.md, "The gifts' rows".
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import {
   ACHIEVEMENT_ITEMS,
@@ -23,8 +25,8 @@ import {
   type CosmeticTier,
 } from "../../packages/shared/src/cosmetic-tier";
 
-export const MIGRATION =
-  "supabase/migrations/20270102180000_achievements_2_0.sql";
+const FOLDER = "supabase/migrations";
+export const MIGRATION = `${FOLDER}/20270102180000_achievements_2_0.sql`;
 
 const text = (words: string) => `'${words.replaceAll("'", "''")}'`;
 const rarity = (tier: CosmeticTier) => (tier === "mythic" ? "mythical" : tier);
@@ -83,18 +85,60 @@ function fill(sql: string, block: string, rows: string) {
   return sql.replace(between, (_all, begin, end) => begin + rows + end);
 }
 
-/** The migration's text with the catalogue's rows in it. */
-export const withGiftRows = (sql: string) =>
-  fill(
-    fill(sql, "titles", titleRows(ACHIEVEMENT_TITLES)),
-    "items",
-    itemRows(ACHIEVEMENT_ITEMS),
-  );
+/** A migration's text holds the row of this title or item. */
+const adds = (sql: string, key: string) => sql.includes(`\n  (${text(key)}, `);
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  writeFileSync(MIGRATION, withGiftRows(readFileSync(MIGRATION, "utf8")));
-  const drawn = ACHIEVEMENT_ITEMS.filter((i) => i.drawn).length;
-  console.log(
-    `${ACHIEVEMENT_TITLES.length} titles, ${drawn} of ${ACHIEVEMENT_ITEMS.length} items`,
-  );
+/** The text of every migration after the achievements' own. */
+export const laterMigrations = () =>
+  readdirSync(FOLDER)
+    .map((file) => `${FOLDER}/${file}`)
+    .filter((file) => file > MIGRATION)
+    .map((file) => readFileSync(file, "utf8"));
+
+export interface Gifts {
+  titles: readonly AchievementTitle[];
+  items: readonly AchievementItem[];
 }
+const CATALOGUE: Gifts = {
+  titles: ACHIEVEMENT_TITLES,
+  items: ACHIEVEMENT_ITEMS,
+};
+
+/** What none of these migrations adds; an item only once it is drawn. */
+export const missingFrom = (sqls: string[], gifts = CATALOGUE): Gifts => {
+  const missing = (key: string) => !sqls.some((sql) => adds(sql, key));
+  return {
+    titles: gifts.titles.filter((t) => missing(t.name)),
+    items: gifts.items.filter((i) => i.drawn && missing(i.id)),
+  };
+};
+
+/** The own migration's text with every row that no later one adds. */
+export function withGiftRows(sql: string, later: string[]) {
+  const { titles, items } = missingFrom(later);
+  return fill(fill(sql, "titles", titleRows(titles)), "items", itemRows(items));
+}
+
+/** A new migration: the rows, then each item to everyone who is owed it. */
+export const giftMigration = ({ titles, items }: Gifts) =>
+  `-- Achievements: gifts added since (written by scripts/achievements/gift-rows.mts)
+${titleRows(titles)}${itemRows(items)}${items
+    .map((i) => `select public.arena_achievement_open_item(${text(i.id)});\n`)
+    .join("")}`;
+
+function run(target: string | undefined) {
+  const own = readFileSync(MIGRATION, "utf8");
+  const later = laterMigrations();
+  if (!target) {
+    writeFileSync(MIGRATION, withGiftRows(own, later));
+    return `${MIGRATION}: written`;
+  }
+  const gifts = missingFrom([own, ...later]);
+  if (!gifts.titles.length && !gifts.items.length)
+    return "Nothing to add: every title and drawn item has its row";
+  // "wx": never over a migration that is there.
+  writeFileSync(target, giftMigration(gifts), { flag: "wx" });
+  return `${target}: ${gifts.titles.length} titles, ${gifts.items.length} items`;
+}
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href)
+  console.log(run(process.argv[2]));

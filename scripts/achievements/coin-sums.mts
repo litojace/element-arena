@@ -4,9 +4,11 @@
  *
  *   npx tsx scripts/achievements/coin-sums.mts
  *
- * Secrets aren't in it, nor what the deeds themselves already pay. The
- * newcomers are made up; change their week here and run it again.
+ * The weeks and the veteran leave out the secrets, and what the deeds
+ * themselves already pay. The newcomers are made up; change their week here
+ * and run it again.
  */
+import { SECRETS } from "../../apps/server/src/achievements/secrets";
 import {
   ACHIEVEMENT_MILESTONES,
   ACHIEVEMENTS,
@@ -156,7 +158,10 @@ print(
   "The strongest veteran on day one, at most",
   coinsFor({ ...UNMEASURED, ...BEST_OF_ALL }),
 );
-print(
-  "Everything there is",
-  NEW_COINS_IN_ALL.steps + NEW_COINS_IN_ALL.milestones,
+const shown = NEW_COINS_IN_ALL.steps + NEW_COINS_IN_ALL.milestones;
+const secret = SECRETS.flatMap((card) => card.steps).reduce(
+  (sum, step) => sum + step.coins,
+  0,
 );
+print("Everything the tab shows", shown);
+print("Everything there is, secrets too", shown + secret);

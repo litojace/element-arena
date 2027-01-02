@@ -18,6 +18,7 @@ import {
 import { heart, INDIGO, LAMP, PLATINUM } from "./founder-heart";
 import { bead } from "./round";
 import { still } from "./still-part";
+import { lightOn } from "./wall-light";
 
 /**
  * Keystone arcade (Founder): a small ring of cut-stone arches stands round
@@ -44,9 +45,6 @@ const bayAt = (i: number) => TAU / 4 + i * BAY;
 const BAY_LIST = Array.from({ length: BAYS }, (_, i) => bayAt(i));
 const isFront = (mid: number) => mid === bayAt(0);
 
-/** How much a wall that faces outward at `a` is in the light, 0 to 1. */
-const lightOn = (a: number) =>
-  0.5 + 0.5 * (-0.62 * Math.cos(a) + 0.42 * Math.sin(a) + 0.2);
 const stone = (a: number, out: boolean) =>
   lerpColor(INDIGO.deep, INDIGO.base, lightOn(out ? a : a + Math.PI));
 const trim = (a: number, out: boolean) =>

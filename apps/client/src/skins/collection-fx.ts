@@ -1,5 +1,6 @@
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import type Phaser from "phaser";
+import type { CharacterId } from "@arena/shared";
 import { smoothstep } from "../animation/fade-curves";
 import { clamp01, easeOut, mix, pop } from "./fx-timing";
 import type { FxParticle } from "./skin-fx";
@@ -208,8 +209,13 @@ export const victoryReach = (id: string): EntranceReach =>
   SIGNATURE_VICTORIES[id]?.reach ?? { w: 165, h: 118, feet: 0.82 };
 /** The moment a finale's catalogue tile shows, if it names its own. */
 export const victoryStill = (id: string): number | undefined => SIGNATURE_VICTORIES[id]?.still;
-/** How high a finale raises the winner's feet at `t`, in effect units. */
+/** How high an entrance or a finale raises its fighter's feet at `t`, in effect units. */
+export const entranceLift = (id: string, t: number): number => DRAWN_ENTRANCES[id]?.lift?.(t) ?? 0;
 export const victoryLift = (id: string, t: number): number => SIGNATURE_VICTORIES[id]?.lift?.(t) ?? 0;
+/** Whether a finale raises its winner, who then flexes up there in place of its own move. */
+export const raisesWinner = (id: string | undefined | null) => !!SIGNATURE_VICTORIES[id ?? ""]?.lift;
+/** How much of the winner's name a finale leaves at `t`, 0 to 1. */
+export const victoryPlate = (id: string, t: number): number => SIGNATURE_VICTORIES[id]?.plate?.(t) ?? 1;
 /** Whether a finale is a scene of its own, without the shared sparkles. */
 export const hasOwnFinale = (id: string | undefined | null) => !!id && id in SIGNATURE_VICTORIES;
 /** How long an entrance's or a victory's drawn scene takes (s); 0 for one of particles only. */
@@ -227,11 +233,12 @@ export function drawCollectionEntrance(under: G, id: string, x: number, y: numbe
  * `under`, behind the champion, so it never covers its face. False if the id
  * is unknown. `flat`: how flat the ground is seen, where the caller knows it.
  * `plain`: Low graphics (the scene without its extras). `noBackRow`: without
- * its furthest row (Medium).
+ * its furthest row (Medium). `who`: the champion that won, where the caller
+ * knows it.
  */
-export function drawCollectionVictory(under: G, id: string, x: number, y: number, sc: number, t: number, flat?: number, plain = false, noBackRow = false) {
+export function drawCollectionVictory(under: G, id: string, x: number, y: number, sc: number, t: number, flat?: number, plain = false, noBackRow = false, who?: CharacterId) {
   const scene = SIGNATURE_VICTORIES[id];
   if (!scene) return false;
-  if (t >= 0 && t <= scene.length) scene.draw(under, x, y, sc, t, flat, plain, noBackRow);
+  if (t >= 0 && t <= scene.length) scene.draw(under, x, y, sc, t, flat, plain, noBackRow, who);
   return true;
 }

@@ -16,6 +16,8 @@ export interface FighterVisual {
   readonly root: Phaser.GameObjects.Container;
   /** How much of its name and bar its skin's scene lets show (rigs only). */
   readonly plateSeen?: number;
+  /** How far what it stands on raises it, in world px (rigs only). */
+  readonly propped?: number;
   trigger(
     state: AnimationState,
     now: number,

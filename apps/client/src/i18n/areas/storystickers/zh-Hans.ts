@@ -43,6 +43,10 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.finale-hug": "Cragmuff 和 Fawnfare：抱抱",
   "storystickers.face.finale-hic": "Fawnfare：嗝",
   "storystickers.face.finale-bump": "Fawnfare：放马过来",
+  "storystickers.face.medal-smug": "金牌：我知道",
+  "storystickers.face.medal-tears": "钢牌：我没哭，是你在哭",
+  "storystickers.face.medal-wow": "星牌：哇！",
+  "storystickers.face.medal-tried": "木牌：唉，我尽力了",
   "storystickers.pack.stickers-c1": "岩绒谷贴纸",
   "storystickers.pack.stickers-c1.text":
     "第 1 章漫画里的四张脸，聊天、战斗和广场都能用。那声“哼”免费送",
@@ -67,5 +71,8 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.pack.stickers-finale": "高音贴纸",
   "storystickers.pack.stickers-finale.text":
     "终章漫画里的四张脸，聊天、战斗和广场都能用。是谁你知道的。别剧透",
+  "storystickers.pack.stickers-medal-moods": "奖牌有情绪",
+  "storystickers.pack.stickers-medal-moods.text":
+    "四枚内心戏超多的奖牌，聊天、战斗和广场都能用。木头那枚已经尽力了。集齐 55 枚奖牌就归你",
 };
 export default lines;

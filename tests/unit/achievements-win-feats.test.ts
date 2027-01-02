@@ -59,6 +59,14 @@ it("counts dashes, and starts again with the next match", () => {
   });
   a.tick();
   expect(a.movesOf("p1")).toEqual({ dashes: 1, orbs: 0 });
+  Object.assign(p.stats, { skills: 3, ults: 1, healed: 250 });
+  expect(a.deedsOf(p)).toEqual({
+    skillUses: 3,
+    ults: 1,
+    healed: 250,
+    dashes: 1,
+    orbs: 0,
+  });
   a.start();
   expect(a.movesOf("p1")).toEqual({ dashes: 0, orbs: 0 });
 });
