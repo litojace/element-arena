@@ -109,8 +109,8 @@ function cartRow(line: CartLine, view: FitView, d: FitData) {
   return `<li class="fit-cart-row${view.cartPick === id ? " is-chosen" : ""}" data-state="${state}" data-rarity="${rarity ?? setRarity(id)}"><button type="button" class="fit-cart-pick" data-fit-cart-pick="${esc(id)}" aria-pressed="${view.cartPick === id}">${cartArt(id, view, d)}<span class="fit-cart-text">${rarity ? rarityTag(rarity) : ""}<b class="fit-cart-name">${esc(name)}</b><small class="ui-note">${esc(note)}</small></span>${cost}</button>${iconButton("cancel", t("fighters.cart.out", { name }), { class: "fit-cart-remove", "data-fit-uncart": id })}</li>`;
 }
 /** Where a line stood a moment ago: Undo, until the player goes on. */
-const undoRow = (id: string) =>
-  `<li class="fit-cart-row is-undo"><span class="fit-cart-undo-text">${esc(t("fighters.cart.removed", { name: cartName(id) }))}</span>${button(t("fighters.cart.undo"), { icon: "again", size: "s", attrs: { "data-fit-cart-undo": id } })}</li>`;
+const undoRow = ({ id, at }: { id: string; at: number }) =>
+  `<li class="fit-cart-row is-undo"><span class="fit-cart-undo-text">${esc(t("fighters.cart.removed", { name: cartName(id) }))}</span>${button(t("fighters.cart.undo"), { icon: "again", size: "s", attrs: { "data-fit-cart-undo": id, "data-fit-cart-at": at } })}</li>`;
 const savingRow = ({ set, off }: CartSaving) =>
   `<li class="fit-cart-row is-saving"><span>${menuIcon("check")}${esc(t("fighters.cart.saving", { set: cartName(set) }))}</span><b class="fit-cart-price">−${price(off)}</b></li>`;
 
@@ -123,7 +123,7 @@ export function cartBody(view: FitView, d: FitData) {
     rows.splice(
       Math.min(view.cartUndo.at, rows.length),
       0,
-      undoRow(view.cartUndo.id),
+      undoRow(view.cartUndo),
     );
   const empty = count
     ? button(t("fighters.cart.clear"), {

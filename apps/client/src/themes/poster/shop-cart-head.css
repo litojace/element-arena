@@ -8,6 +8,15 @@
   margin-inline: auto 2px;
   background: none;
 }
+:root[data-ui="poster"] .ui-panel-head .ui-icon-btn.fit-cart-btn::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
 :root[data-ui="poster"] .ui-panel-head .fit-cart-btn > svg {
   position: relative;
   width: 24px;

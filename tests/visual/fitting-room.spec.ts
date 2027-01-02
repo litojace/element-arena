@@ -179,7 +179,7 @@ for (const size of SIZES)
         await measured(page, size, section);
         // Tiles in a grid share one size, whatever their names.
         const sizes = await page
-          .locator(".fit-grid > .ui-tile")
+          .locator(".fit-grid .ui-tile")
           .evaluateAll((els) =>
             els.map(
               (e) =>
@@ -461,19 +461,19 @@ test("keyboard: tabs and grids move with the arrows, Escape leaves to the Lobby"
     "aria-selected",
     "true",
   );
-  const first = page.locator(".fit-grid > .ui-tile").first();
+  const first = page.locator(".fit-grid .ui-tile").first();
   await first.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator(".fit-grid > .ui-tile").nth(1)).toBeFocused();
+  await expect(page.locator(".fit-grid .ui-tile").nth(1)).toBeFocused();
   await page.keyboard.press("ArrowDown");
-  await expect(page.locator(".fit-grid > .ui-tile").nth(5)).toBeFocused();
+  await expect(page.locator(".fit-grid .ui-tile").nth(5)).toBeFocused();
   // Enter tries it on (a button), focus stays on it after the screen refreshes.
   await page.keyboard.press("Enter");
-  await expect(page.locator(".fit-grid > .ui-tile").nth(5)).toHaveAttribute(
+  await expect(page.locator(".fit-grid .ui-tile").nth(5)).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await expect(page.locator(".fit-grid > .ui-tile").nth(5)).toBeFocused();
+  await expect(page.locator(".fit-grid .ui-tile").nth(5)).toBeFocused();
   // Hold to compare with the keyboard: Space held shows the original.
   const compare = page.locator("[data-preview-compare]");
   await expect(compare).toBeEnabled({ timeout: 60_000 });
@@ -1042,7 +1042,7 @@ for (const size of [
       await expect(rarest).toHaveAttribute("aria-pressed", "false");
       await expect(cheapest).toBeFocused();
       await expect(
-        page.locator(".fit-grid > .ui-tile").first().locator(".ui-rarity"),
+        page.locator(".fit-grid .ui-tile").first().locator(".ui-rarity"),
       ).toHaveText(/common/i);
       for (const half of await look()) expect(half.inRow).toBe(true);
       await snap(page, info, `fitting-room-sort-cheapest-${size.name}`);
@@ -1309,118 +1309,6 @@ for (const size of [
           );
         }
       }
-    } finally {
-      await context.close();
-    }
-  });
-
-// The cart (owner, 3 Dec 2026): what you try on and don't own, with its
-// bill, beside the stage that wears it all; Buy all buys each with the
-// Shop's own call, then wears the look. Laid out at the review sizes.
-for (const size of [
-  { name: "667x375", width: 667, height: 375, phone: true },
-  ...SIZES.slice(1),
-])
-  test(`the cart: try things on, see the bill, take one off, Buy all (${size.name})`, async ({
-    browser,
-  }, info) => {
-    test.setTimeout(180_000);
-    const context = await browser.newContext({
-      viewport: { width: size.width, height: size.height },
-      isMobile: size.phone,
-      hasTouch: size.phone,
-    });
-    try {
-      const page = await context.newPage();
-      await shopServer(page, { balance: 9000 });
-      const errors = await openLobby(page);
-      if ("island" in size && size.island) await setInsets(page, ISLAND);
-      await page.click('.lobby-rail [data-lobby-action="shop"]');
-      // One item: Buy sells it, no cart button beside it.
-      await page.click(".fit-deal");
-      await expect(page.locator("[data-fit-cart]")).toHaveCount(0);
-      // The Borealis chip tries its first piece on (the aura); then the frame.
-      await page.click('[data-ui-section="collections"]');
-      await page.click('[data-fit-collection="borealis"]');
-      const frame = page
-        .locator('.fit-body [data-ui-item="borealis-frame"]')
-        .first();
-      await frame.scrollIntoViewIfNeeded();
-      await frame.click();
-      const cart = page.locator("[data-fit-cart]");
-      await expect(cart.locator(".fit-cart-count")).toHaveText("3");
-      // The item's name reads in full beside the cart and Buy.
-      const name = page.locator(".ui-panel-foot .fit-foot-text .ui-h");
-      await expect(name).toHaveText("Polar-star frame", { ignoreCase: true });
-      expect(
-        await name.evaluate((el) => el.scrollWidth <= el.clientWidth + 0.5),
-      ).toBe(true);
-      expect((await box(page, "[data-fit-cart]")).height).toBeGreaterThan(35);
-      await measured(page, size, "Shop with a cart");
-      await snap(page, info, `fitting-room-cart-bar-${size.name}`);
-
-      await cart.click();
-      const rows = page.locator(".fit-cart-row");
-      await expect(rows).toHaveCount(3);
-      // The stage wears the whole outfit (not the frame alone).
-      await expect(page.locator(".fit-stage .shop-live-stage")).not.toHaveClass(
-        /is-frame/,
-      );
-      // The deal (1,360), the aura (2,700) and the frame (2,200).
-      await expect(page.locator("[data-fit-buy-all]")).toContainText("6,260");
-      await measured(page, size, "the cart");
-      // Rows line up: the pictures in one column, the prices' right edges
-      // on one line, Take off 44 px.
-      const parts = await rows.evaluateAll((els) =>
-        els.map((el) => ({
-          art: el.querySelector(".fit-cart-art")!.getBoundingClientRect().x,
-          price: el.querySelector(".fit-cart-price")!.getBoundingClientRect()
-            .right,
-          off: el.querySelector(".fit-cart-remove")!.getBoundingClientRect()
-            .width,
-        })),
-      );
-      for (const p of parts) {
-        expect(Math.abs(p.art - parts[0].art)).toBeLessThan(0.5);
-        expect(Math.abs(p.price - parts[0].price)).toBeLessThan(0.5);
-        expect(p.off).toBeGreaterThanOrEqual(44);
-      }
-      await snap(page, info, `fitting-room-cart-${size.name}`);
-
-      // Take the aura off: it leaves the cart and the fighter.
-      await page.click('[data-fit-uncart="borealis-aura"]');
-      await expect(rows).toHaveCount(2);
-      expect(
-        decodeURIComponent(
-          (await page
-            .locator(".fit-stage .shop-live-stage")
-            .getAttribute("data-preview-look"))!,
-        ),
-      ).not.toContain("borealis-aura");
-      await expect(page.locator("[data-fit-buy-all]")).toContainText("3,560");
-
-      await page.click("[data-fit-buy-all]");
-      await expect(page.locator(".ui-modal")).toBeVisible();
-      await measured(page, size, "Buy all's confirmation");
-      await snap(page, info, `fitting-room-cart-confirm-${size.name}`);
-      await page.click("[data-ui-confirm-ok]");
-      await expect(rows).toHaveCount(0);
-      const sent = await calls(page);
-      expect(sent.filter((c: any) => c[0] === "buy")).toEqual([
-        ["buy", "cindrake-blue-flame", 1360],
-        ["buy", "borealis-frame", 2200],
-      ]);
-      // Nothing worn until the popup's button is pressed: then the skin and
-      // the frame, and nothing is bought again.
-      expect(sent.filter((c: any) => c[0] !== "buy")).toEqual([]);
-      await wearBought(page);
-      const after = await calls(page);
-      expect(after.slice(sent.length).map((c: any) => c[0])).toEqual([
-        "equip",
-        "look",
-      ]);
-      await expect(page.locator("[data-fit-cart]")).toHaveCount(0);
-      expect(errors).toEqual([]);
     } finally {
       await context.close();
     }

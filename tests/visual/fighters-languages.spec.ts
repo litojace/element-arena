@@ -247,18 +247,22 @@ for (const lang of LANGS)
           await check(page, size, info, at(`shop-${section}`));
         }
         if (size.every) {
-          // A second thing tried on: the cart, its list and its bill.
+          // Two things in the cart: the list, one chosen, and its bill.
           await page.click('[data-ui-section="collections"]');
-          await page
-            .locator(".fit-body .ui-tile:not(.fit-more)")
-            .filter({ hasNot: page.locator(".ui-tile-foot.is-ok") })
-            .first()
-            .click();
-          await expect(page.locator("[data-fit-cart]")).toBeVisible();
+          const toggles = page.locator(".fit-body .fit-grid .fit-cart-toggle");
+          await toggles.nth(0).click();
+          await toggles.nth(1).click();
           await page.click("[data-fit-cart]");
           await expect(page.locator(".fit-cart")).toBeVisible();
+          await page.locator("[data-fit-cart-pick]").first().click();
           await check(page, size, info, at("shop-cart"));
-          await page.click("[data-fit-cart-back]");
+          await page.locator("[data-fit-uncart]").first().click();
+          await check(page, size, info, at("shop-cart-undo"));
+          await page.click("[data-fit-cart-clear]");
+          await expect(page.locator(".ui-modal")).toBeVisible();
+          await check(page, size, info, at("shop-cart-clear"));
+          await page.click("[data-ui-confirm-ok]");
+          await check(page, size, info, at("shop-cart-empty"));
           // The purchase confirmation.
           await page.click('[data-ui-section="today"]');
           await page.click(".fit-deal");

@@ -116,7 +116,7 @@ export function createCartControl(room: CartRoom) {
     store.restore(id, at);
     room.render();
     nudgeCount();
-    find(`[data-fit-cart-pick="${CSS.escape(id)}"]`)?.focus({
+    find(`[data-fit-cart-pick="${id}"]`)?.focus({
       preventScroll: true,
     });
     announce(t("fighters.cart.added", { name: cartName(id) }));
@@ -238,8 +238,9 @@ export function createCartControl(room: CartRoom) {
     /** One of the cart's buttons; true if it was one. */
     tap(button: HTMLElement): boolean {
       const d = button.dataset;
-      const undone = view.cartUndo;
-      // Undo stands until the next thing the player does.
+      // Undo stands until the next thing that changes the screen; while it
+      // stands it works (a dialog canceled in between), so it carries its
+      // own place.
       view.cartUndo = undefined;
       if (d.fitCartToggle) toggle(d.fitCartToggle);
       else if (d.fitCart !== undefined) open();
@@ -248,7 +249,7 @@ export function createCartControl(room: CartRoom) {
         room.render();
         room.play();
       } else if (d.fitUncart) remove(d.fitUncart);
-      else if (d.fitCartUndo && undone) undo(undone.id, undone.at);
+      else if (d.fitCartUndo) undo(d.fitCartUndo, Number(d.fitCartAt));
       else if (d.fitCartClear !== undefined) void clear();
       else if (d.fitBuyAll !== undefined) void buyAll(button);
       else return false;

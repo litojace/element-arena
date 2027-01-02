@@ -122,7 +122,7 @@
   gap: 12px;
   min-width: 0;
 }
-:root[data-ui="poster"] .fit-cart-head .ui-btn {
+:root[data-ui="poster"] :is(.fit-cart-head, .fit-cart-row) > .ui-btn {
   flex: none;
   min-height: 44px;
 }
@@ -318,7 +318,7 @@
     font-size: 17px;
   }
   /* (44 px to a finger: ui/components.css.) */
-  :root[data-ui="poster"] .fit-cart-head .ui-btn {
+  :root[data-ui="poster"] :is(.fit-cart-head, .fit-cart-row) > .ui-btn {
     min-height: 32px;
   }
   :root[data-ui="poster"] .fit-cart-row {

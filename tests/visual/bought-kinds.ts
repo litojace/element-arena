@@ -76,6 +76,10 @@ const pet = (name: string, id: string, server?: ShopServer): BoughtKind => ({
   },
 });
 
+/** Press a card's cart button. */
+const toCart = (page: Page, id: string) =>
+  page.locator(`.fit-body [data-fit-cart-toggle="${id}"]`).first().click();
+
 export const KINDS: BoughtKind[] = [
   skin("skin", "voltkit", "voltkit-hon-viet"),
   {
@@ -99,9 +103,10 @@ export const KINDS: BoughtKind[] = [
     async ask(page) {
       await shopAt(page, "collections");
       await page.click('[data-fit-collection="galaxy"]');
-      for (const slot of GALAXY) await pick(page, `galaxy-${slot}`);
+      for (const slot of GALAXY) await toCart(page, `galaxy-${slot}`);
       await page.click('[data-ui-section="skins"]');
-      await pick(page, "voltkit-hon-viet");
+      await page.click('[data-fit-fighter="voltkit"]');
+      await toCart(page, "voltkit-hon-viet");
       await page.click("[data-fit-cart]");
       await page.click("[data-fit-buy-all]");
     },
