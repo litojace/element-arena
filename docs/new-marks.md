@@ -53,6 +53,32 @@ title, a frame) still counts as not looked at.
   that keeps a secret") is marked once it shows, and nothing tells of it
   before.
 
+## The sale mark
+
+"−20%" on the way to a sale in the Shop (owner, 2 Jan 2027: "shop ... cũng nên
+có indicator để báo những lúc có sale"; `new-marks/sale-mark.ts`, drawn in
+`themes/poster/badges.css`). There is a deal every day, so a mark that was
+always on would soon say nothing:
+
+- **On the Lobby's Shop button** (and the Shop's tab beside an open Wardrobe
+  over the Plaza) while today's deal is one this player hasn't seen and
+  doesn't own. It goes when the Shop is opened, and the next day's brings it
+  back.
+- **On the Shop's Today tab** until that tab has been open. The Shop opens on
+  it, so this shows only to who came in by another tab.
+- **A word, not a square,** in the red of the Shop's own sale tags: a red
+  count is somebody waiting, a violet ✦ is something new, "−20%" is a sale.
+  It fades in and out and never pings.
+- **One mark only:** where New waits on the same tab, the sale goes first.
+- **Never on the balance or the "+"** beside it: a discount there would read
+  as one on coin packs.
+- **Never for a Mythical,** whose Void Shards are not lowered.
+- Seen is kept on the device, per account or guest (`ea-sale-seen:…`).
+- Another kind of sale is one more line in `sales()`, with its own number;
+  the biggest is the one shown.
+
+![The sale mark beside the others, in Vietnamese](shop-sale/1-dau-giam-gia.webp)
+
 ## Where it is kept
 
 In the database, so it follows the account to another device:

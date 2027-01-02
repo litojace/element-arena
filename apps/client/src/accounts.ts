@@ -361,6 +361,8 @@ type Hooks = {
    * they open in the Lobby.
    */
   profileHost?: () => HTMLElement | undefined;
+  /** The Shop's sale was seen: its mark on the way there goes. */
+  saleSeen?: () => void;
   /** Create a raid room for a boss (today's challenge, or straight in solo). */
   startAdventure?: (mode: string) => void;
   startRaid?: (
@@ -2423,6 +2425,7 @@ export class AccountUI {
     };
     return {
       account: accountId ?? "guest",
+      saleSeen: () => this.hooks.saleSeen?.(),
       data: () => ({
         economy: this.economy ?? null,
         progress: this.raidProgress,

@@ -33,6 +33,7 @@ import { DUR, EASE_OUT, fadeIn, uiMotion } from "./ui/motion";
 import { setInner } from "./ui/patch";
 import { goldenTagMarkup, mountGoldenTag } from "./lobby/golden-tag";
 import { syncStoryCard } from "./story/intro/lobby-card";
+import { showSaleBadge, type Sale } from "./new-marks/sale-mark";
 import type { StoryNow } from "./story/intro/story-now";
 import {
   partyBar,
@@ -381,6 +382,8 @@ export interface LobbyView {
   friendRequests: number;
   /** The Wardrobe holds something not looked at yet (new-marks/new-items.ts). */
   wardrobeNew?: boolean;
+  /** A sale in the Shop this player hasn't seen (new-marks/sale-mark.ts). */
+  shopSale?: Sale | null;
   /** Getting started, for a new player: in the Journey star's place. */
   guide?: GuideView;
   /** Where you are in the story: its card under the star. None while story
@@ -1823,6 +1826,15 @@ ${goldenTagMarkup()}
         wardrobe,
         "aria-label",
         view.wardrobeNew ? `${name}, ${t("fighters.new")}` : name,
+      );
+      const shop = layer.querySelector<HTMLElement>(
+        '.lobby-rail [data-lobby-action="shop"]',
+      )!;
+      showSaleBadge(
+        shop,
+        shop.querySelector<HTMLElement>(".lobby-badge")!,
+        t("hub.rail.shop"),
+        view.shopSale ?? null,
       );
       aimSoon();
     },

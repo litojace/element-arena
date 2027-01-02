@@ -115,6 +115,7 @@ import { cartBody, cartButton, cartFoot, chosenLine } from "./cart/cart-view";
 import { inWardrobe, type ItemPlace } from "../new-marks/item-place";
 import { holdsNew, itemMark, newFirst, quietMark } from "../new-marks/marks";
 import { newPastEdges } from "../new-marks/row-edges";
+import { percentOff, saleMark, saleToday } from "../new-marks/sale-mark";
 import {
   type FitMode,
   type WardrobeTab,
@@ -483,7 +484,9 @@ function headMarkup(view: FitView, d: FitData) {
           ([id, label]) =>
             `<button type="button" aria-pressed="${view.mode === id}" data-ui-mode="${id}">${esc(label)}${quietMark(d, (p) => p.picker === id)}</button>`,
         ).join("")}</div>`;
-  const fresh = d.economy && d.seenDay !== d.economy.picks.day;
+  // One mark on the Today tab: the sale first, else the day's new picks.
+  const sale = d.saleTab ? saleToday(d.economy) : null;
+  const fresh = d.economy && !sale && d.seenDay !== d.economy.picks.day;
   const sections =
     view.mode === "shop"
       ? tabs(
@@ -491,7 +494,22 @@ function headMarkup(view: FitView, d: FitData) {
             id,
             label,
             selected: id === view.section && !view.cart,
-            attrs: id === "today" && fresh ? { "data-new": true } : undefined,
+            attrs:
+              id !== "today"
+                ? undefined
+                : sale
+                  ? { "data-sale": true }
+                  : fresh
+                    ? { "data-new": true }
+                    : undefined,
+            // It leads to the tab and stops there: the deal's card says it.
+            mark:
+              id === "today" && sale
+                ? saleMark(
+                    sale,
+                    d.saleTab === "gone" || view.section === "today",
+                  )
+                : undefined,
           })),
           t("fighters.sections"),
           "section",
@@ -516,7 +534,9 @@ function headMarkup(view: FitView, d: FitData) {
  */
 function tileCorner(id: string, d: FitData, inNewRow: boolean) {
   if (owns(id, d)) return "";
-  if (id === d.economy!.picks.deal) return tag("−20%", "sale");
+  const sale = saleToday(d.economy);
+  if (sale && id === d.economy!.picks.deal)
+    return tag(percentOff(sale.percent), "sale");
   return isNewArrival(id) && !inNewRow ? tag(t("fighters.new"), "new") : "";
 }
 function shopTile(id: string, view: FitView, d: FitData, inNewRow = false) {
@@ -694,6 +714,7 @@ function todayBody(view: FitView, d: FitData) {
   );
   const dealPrice = deal ? purchase(deal, e) : null;
   const dealItem = deal ? fitItem(deal) : undefined;
+  const sale = saleToday(e);
   let featured = "";
   if (deal && dealPrice && dealItem) {
     const p = dealPrice;
@@ -704,7 +725,7 @@ function todayBody(view: FitView, d: FitData) {
         ? shardPrice(p.shards.need)
         : price(p.price, p.was);
     const skin = CHAMPION_SKIN_BY_ID[deal];
-    const card = `<button type="button" class="fit-deal" data-ui-item="${esc(deal)}" data-slot="${esc(item.slot)}" data-rarity="${rarityOf(deal)}" aria-pressed="${view.selected === deal}"><span class="fit-deal-art">${pictureOf(deal, view, d, `fit-deal-${deal}`)}</span><span class="fit-deal-text"><span class="fit-row">${rarityTag(rarityOf(deal))}${tag(t("fighters.deal.off"), "sale")}<span class="fit-deal-timer">${timer(t("fighters.deal.ends", { time: countdown }))}</span></span><b class="fit-deal-name">${esc(item.name)}</b><small class="ui-note">${esc(`${skin ? t("fighters.item.skinOf", { name: CHARACTERS[skin.champion].name }) : item.source} · ${item.description}`)}</small><span class="fit-deal-price">${cost}</span></span></button>`;
+    const card = `<button type="button" class="fit-deal" data-ui-item="${esc(deal)}" data-slot="${esc(item.slot)}" data-rarity="${rarityOf(deal)}" aria-pressed="${view.selected === deal}"><span class="fit-deal-art">${pictureOf(deal, view, d, `fit-deal-${deal}`)}</span><span class="fit-deal-text"><span class="fit-row">${rarityTag(rarityOf(deal))}${sale ? tag(t("fighters.deal.off", { n: sale.percent }), "sale") : ""}<span class="fit-deal-timer">${timer(t("fighters.deal.ends", { time: countdown }))}</span></span><b class="fit-deal-name">${esc(item.name)}</b><small class="ui-note">${esc(`${skin ? t("fighters.item.skinOf", { name: CHARACTERS[skin.champion].name }) : item.source} · ${item.description}`)}</small><span class="fit-deal-price">${cost}</span></span></button>`;
     featured = withCartButton(card, deal, d, "deal");
   }
   const picks = featured ? known.filter((id) => id !== deal) : known;
@@ -1572,8 +1593,11 @@ export const fitTitle = (mode: FitMode) =>
 /** The whole screen: the stage beside the catalogue, in one panel. */
 export function fittingRoomMarkup(view: FitView, d: FitData) {
   const p = fittingRoomParts(view, d);
+  // From the Wardrobe over the Plaza, the Shop's tab is the way to the sale.
+  const sale = d.saleShop ? saleToday(d.economy) : null;
+  const shopSale = sale && view.mode !== "shop" ? saleMark(sale) : "";
   const places = view.places
-    ? fitPlacesMarkup(fitPlace(view.mode), quietMark(d, inWardrobe))
+    ? fitPlacesMarkup(fitPlace(view.mode), quietMark(d, inWardrobe), shopSale)
     : "";
   return `<section class="ui-panel is-split fit-room${places ? " has-places" : ""}" role="dialog" aria-label="${fitTitle(view.mode)}" data-fit-mode="${view.mode}">${places}${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
 }
