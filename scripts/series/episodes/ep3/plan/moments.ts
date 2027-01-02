@@ -127,9 +127,10 @@ export const FOOT_TAPS = [0.16, 0.5, 0.84, 1.18, 1.52, 1.86, 2.2] as const;
  *  land. */
 export const THICK_DROP = { falls: 0.82, lands: 1.24 } as const;
 
-/** Shot 48, from the far end of the city to us, a clack a row: when each comes
- *  back, the nearest first in the list. */
-export const ROWS_COME_BACK = [1.08, 0.86, 0.62, 0.36, 0.1] as const;
+/** Shot 47b, from the far end of the city to us, a clack a row: when each comes
+ *  back, the nearest first in the list; and the neon cat after them. */
+export const ROWS_COME_BACK = [1.94, 1.72, 1.5] as const,
+  CAT_COMES_BACK = 2.14;
 
 /** Shot 51: what the tail let go of comes down. */
 export const LANDINGS = {

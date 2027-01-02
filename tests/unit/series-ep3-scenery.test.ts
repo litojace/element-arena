@@ -32,7 +32,7 @@ test("scenery takes no number from the other shots", () => {
   const numbers = timedShots().map((it) => it.number);
   expect(numbers.slice(0, 4)).toEqual(["1", "2", "2b", "3"]);
   expect(numbers.at(-1)).toBe("62");
-  expect(numbers[numbers.indexOf("47b") + 1]).toBe("48");
+  expect(numbers[numbers.indexOf("47b") + 1]).toBe("49");
 });
 test("tired feet: no floor quicker than the one before, and a stop at the top", () => {
   const floors = LANDINGS_AT.slice(1).map((at, i) => at - LANDINGS_AT[i]);

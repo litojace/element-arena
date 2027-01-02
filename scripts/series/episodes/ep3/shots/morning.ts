@@ -1,4 +1,4 @@
-/** Shots 48 to 54: the pale morning. The 8 has become a 7 while Pyranda kept
+/** Shots 49 to 54: the pale morning. The 8 has become a 7 while Pyranda kept
  *  watch, and Coilemur gives the box back. */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { sittingLegsToUs } from "../../../engine/legs";
@@ -20,8 +20,6 @@ import type { RoofShot } from "./shot";
 
 const MORNING = { night: DAWN } as const;
 const Y = 0;
-/** They sleep on where the night left them. */
-const asleep = (ready: RoofThings) => sleeping(ready);
 const BOX_PLACE = { x: 5.66, y: 1.55 } as const;
 /** Awake at last: it kept watch all night. */
 const onGuard = (look: Partial<Actor> & Pick<Actor, "at">): Actor => ({
@@ -148,12 +146,6 @@ export const hatOnFloor =
     });
 
 export const MORNING_SHOTS: readonly RoofShot[] = [
-  {
-    shot: 48,
-    lens: facing(4.95, 5, { y: 0, horizon: 760 }),
-    state: { night: { ...DAWN, rows: [1, 1, 0.55, 0.15, 0] } },
-    staged: asleep,
-  },
   {
     shot: 49,
     lens: facing(5.9, 1.6, { y: BOX_PLACE.y, horizon: 110 }),

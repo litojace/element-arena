@@ -74,6 +74,14 @@ const over = (metal: RoofThings["metal"]): Covered => ({
   ],
 });
 
+/** Each breathes at its own pace, Mossloth the slowest. */
+const PACES = { mossloth: 1.5, coilemur: 2.3, voltkit: 2.9 } as const;
+/** Voltkit's snore lifts its hat a little, and lets it down again. */
+const SNORE_TIPS = 2.2;
+const snoreAt = (t: number) => Math.max(0, Math.sin((0.6 + t) * PACES.voltkit));
+/** Pyranda's flame nods off, and starts up again. */
+const nodsAt = (t: number) => Math.max(0, Math.sin(t * 2.4 - 0.5));
+
 /** All of them, `t` seconds on; Pyranda's bubble `k` of its size. */
 export const sleeping = (
   { hat, metal }: RoofThings,
@@ -81,10 +89,18 @@ export const sleeping = (
   bubble = 1,
 ): ReturnType<RoofShot["staged"]> => ({
   who: [
-    { ...sleeper("mossloth", 5.27, 0.8, 5, t), leaves: true },
-    { ...sleeper("coilemur", 6.0, 1.2, -9, t), without: ["tail"], layer: 1 },
+    { ...sleeper("mossloth", 5.27, PACES.mossloth, 5, t), leaves: true },
     {
-      ...{ ...sleeper("voltkit", 6.55, 1.4, -12, t), layer: 2, mouth: "open" },
+      ...sleeper("coilemur", 6.0, PACES.coilemur, -9, t),
+      without: ["tail"],
+      layer: 1,
+    },
+    {
+      ...{
+        ...sleeper("voltkit", 6.55, PACES.voltkit, -12, t),
+        layer: 2,
+        mouth: "open",
+      },
       arms: both({ upper: 46, fore: -108 }),
       before: [
         coilTail(HUGGED),
@@ -92,13 +108,16 @@ export const sleeping = (
           { art: metal.spoon, along: 0.9, off: [6, 0], turn: 30 },
         ]),
         forearmsOver,
-        hatOn(hat),
+        hatOn(hat, -SNORE_TIPS * snoreAt(t)),
       ],
     },
     {
       ...{ id: "pyranda", facing: "down", sits: 1 },
       // (Its flame clear of its back.)
-      tail: { bends: [-22, -10, 10, 46, 78] },
+      tail: {
+        bends: [-22, -10, 10, 46 - 14 * nodsAt(t), 78 - 26 * nodsAt(t)],
+        fire: 1 - 0.3 * nodsAt(t),
+      },
       ...{
         at: { x: 7.13, y: Y, up: 0 },
         foot: HEM_LOW,

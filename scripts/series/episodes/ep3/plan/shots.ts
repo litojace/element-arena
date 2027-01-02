@@ -573,21 +573,16 @@ export const SHOTS: readonly Shot[] = [
       ...{ key: "the-night-passes", from: "card", scenery: true },
       ...{ at: 0, wide: 0, light: "going-dark" },
       shows:
-        "Up past the dark neon cat: the last threads of rain thin out, the clouds drift off the moon, its light comes over the sign's rim and the dead tubes",
-      frame: "Nobody; no box, no wall, no pipe; the city stays dark",
-      subject: "The moon's light on the cat",
-      sound: "The music box goes on, slower; the rain thins to nothing",
-      quiet: 2.2,
+        "Up past the dark neon cat: the clouds go, the moon crosses the sky; that turns gray, then pink; the far houses' windows come back row by row, and the cat at last",
+      frame: "Nobody; no box, no wall, no pipe; houses only along the bottom",
+      subject: "The moon, then the windows, then the cat",
+      sound:
+        "The music box goes on, slower; the rain thins to nothing; a light wind; clack, nearer and nearer",
+      quiet: 2.4,
     },
     {
-      ...{ from: "facing", at: 5.2, wide: 5 },
-      shows: "Pale dawn; the city's lights come back row by row",
-      frame: "The sleepers small at the right, signs and city above",
-      subject: "The rows coming nearer",
-      sound: "First bird; clack, nearer and nearer",
-      quiet: 1.5,
-    },
-    {
+      // (48, the rows coming back, is in 47b now.)
+      skips: 1,
       ...{ key: "seven", from: "close", at: 6, wide: 1.6 },
       shows: "The box between Coilemur and Mossloth: 7",
       frame: "The box in the middle; Pyranda's face comes in above it",

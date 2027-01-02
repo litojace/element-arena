@@ -1,4 +1,4 @@
-/** Shots 47 to 50: all asleep, the lights come back, the 8 is a 7, and the one
+/** Shots 47, 49 and 50: all asleep, the morning, the 8 is a 7, and the one
  *  on guard blinked once. */
 import type { MoveStage } from "../../../../../apps/client/src/animation/champion-moves";
 import { alive, blinks } from "../../../engine/acting";
@@ -6,7 +6,7 @@ import { both, turning } from "../../../engine/arm-poses";
 import { bump, ease, mix } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import type { Actor, DrawsOn } from "../cast/roof-actors";
-import { BY_THE_FLAME, DAWN } from "../roof/night";
+import { BY_THE_FLAME } from "../roof/night";
 import { ASLEEP_ON_TAIL, sleeping } from "../shots/asleep-on-tail";
 import {
   BEHIND_LID,
@@ -19,7 +19,6 @@ import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
 import { flickers } from "./flickers";
 import { lineIn, saying } from "./lines";
-import { ROWS_COME_BACK } from "../plan/moments";
 
 /** Out with its breath, and in again: never gone. */
 const bubbleAt = (t: number) => 0.8 + 0.3 * Math.sin(t * 2.6 - 0.6);
@@ -35,29 +34,6 @@ const ALL_ASLEEP: Clip = {
       },
     },
   }),
-};
-
-/** As bright as each row is then, the nearest first. */
-const SHINES = [1, 0.95, 0.8, 0.65, 0.5] as const;
-const ROW_BY_ROW: Clip = {
-  shot: shotOf(MORNING_SHOTS, 48),
-  seconds: 1.5,
-  moves(t, _, ready) {
-    const signs = ease(t, 1.22, 1.34);
-    return {
-      ...sleeping(ready, 3 + t, bubbleAt(3 + t)),
-      state: {
-        night: {
-          ...DAWN,
-          ...{ cat: DAWN.cat * signs, ramen: DAWN.ramen * signs },
-          ...{ open: DAWN.open * signs, lamps: DAWN.lamps * signs },
-          rows: ROWS_COME_BACK.map(
-            (at, i) => SHINES[i] * ease(t, at, at + 0.09),
-          ),
-        },
-      },
-    };
-  },
 };
 
 /** The bubble pops, and two eyes come up behind the lid. */
@@ -194,7 +170,6 @@ const BLINKED_ONCE: Clip = {
 
 export const LONG_BLINK_CLIPS: readonly Clip[] = [
   ALL_ASLEEP,
-  ROW_BY_ROW,
   SEVEN,
   BLINKED_ONCE,
 ];

@@ -33,6 +33,7 @@ import {
   LANDINGS,
   RUNS_OFF,
   ROWS_COME_BACK,
+  CAT_COMES_BACK,
   BREATHS,
   STAIR_STEPS,
   ROCKS,
@@ -248,9 +249,10 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("sleep-breath", 0, "under", { for: 2.1 }),
     ...all("drip", [0.55, 1.7], "far"),
   ],
-  "48": [
-    one("first-bird", 0.02, "under"),
-    ...ROWS_COME_BACK.map((at, far) => clack(far, at)),
+  // (The two nearest rows are not in that picture.)
+  "47b": [
+    ...ROWS_COME_BACK.map((at, far) => clack(far + 2, at)),
+    one("bulb-tick", CAT_COMES_BACK, "under"),
   ],
   "49": [one("tiny-pop", 0.52, "beside")],
   "50": [
