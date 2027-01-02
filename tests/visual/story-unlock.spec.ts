@@ -1,20 +1,30 @@
-import { expect, test } from "@playwright/test";
-import { hubMenu, openHub, openPlaza, settle, snap } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import {
+  openHub,
+  openPlaza,
+  resultsTakePresses,
+  settle,
+  snap,
+} from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
-import { playerAt } from "./player-level";
+import { ACCOUNT, playerAt, XP } from "./player-level";
+import { skipFilm } from "./premiere-skip";
+import {
+  finish,
+  playFromMap,
+  SAVED,
+  start,
+  tell,
+  won,
+  type Size as Screen,
+} from "./story-from-map";
 import { alreadyTold, storyAfter, storyIs } from "./story-told";
-import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
+import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
-// The story opens at level 7 (feature-unlocks.ts): its "Unlocked" sheet on
-// the Lobby, whose Open begins with the story's film, and the Plaza's gate,
-// which stands there from level 4 and says when.
-type Size = {
-  name: string;
-  width: number;
-  height: number;
-  phone: boolean;
-  inset?: Insets;
-};
+// The story opens at level 2, with the first win (feature-unlocks.ts). Its
+// film says so, never the "Unlocked" sheet; and what its own XP opens waits
+// until the player leaves it, on one sheet (lobby/openings.ts).
+type Size = Screen & { phone: boolean };
 const SMALL: Size = { name: "667x375", width: 667, height: 375, phone: true };
 const RUNS: { size: Size; lang: string }[] = [
   ...["en", "es", "vi", "zh-Hans", "ja", "ko"].map((lang) => ({
@@ -41,6 +51,8 @@ const RUNS: { size: Size; lang: string }[] = [
   },
 ];
 
+const sheetOf = (page: Page) => page.locator("[data-ui-confirm] .ui-modal");
+
 for (const { size, lang } of RUNS)
   test.describe(`${size.name} in ${lang}`, () => {
     test.use({
@@ -48,96 +60,148 @@ for (const { size, lang } of RUNS)
       isMobile: size.phone,
       hasTouch: size.phone,
     });
-    test("level 7 unlocks the story, and Open begins with its film", async ({
+    test("all a chapter's levels opened stands on one sheet", async ({
       page,
     }, info) => {
-      await playerAt(page, 7, { matches: 12, seen: 6 });
+      await playerAt(page, 6, { matches: 3, seen: 2 });
       await page.addInitScript((l) => {
         localStorage.setItem("ea-locale", l);
       }, lang);
-      await alreadyTold(page, {});
-      await storyIs(page, storyAfter(0));
       const errors = await openHub(page);
       if (size.inset) await setInsets(page, size.inset);
-      const sheet = page.locator("[data-ui-confirm] .ui-modal");
-      await expect(sheet).toBeVisible({ timeout: 20_000 });
+      await expect(sheetOf(page)).toBeVisible({ timeout: 20_000 });
       await settle(page);
-      if (lang === "en")
-        await expect(sheet.locator(".ui-title")).toHaveText(
-          "Unlocked: Story Mode",
-        );
+      // Missions, the Plaza, the Shop, Ranks, and what comes next.
+      await expect(sheetOf(page).locator(".ui-ledger dt")).toHaveCount(5);
       expect(await layoutProblems(page, size)).toEqual([]);
-      await expectMarksWhole(page, `the story's sheet ${size.name} ${lang}`);
-      await snap(page, info, `story-unlock-${size.name}-${lang}`);
-      await sheet.locator("[data-ui-confirm-ok]").click();
-      const asked = Date.now();
-      await expect(page.locator(".story-comic.is-premiere")).toBeVisible({
-        timeout: 30_000,
-      });
-      info.annotations.push({
-        type: "film after Open (ms)",
-        description: String(Date.now() - asked),
-      });
-      await expect(page.locator(".wm-screen")).toHaveCount(0);
+      await expectMarksWhole(page, `the unlock sheet ${size.name} ${lang}`);
+      await snap(page, info, `unlock-sheet-four-${size.name}-${lang}`);
       expect(errors).toEqual([]);
     });
   });
 
-test("Later on the story's sheet means later: its film comes the next time the game opens", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: SMALL.width, height: SMALL.height });
-  await playerAt(page, 7, { matches: 12, seen: 6 });
-  await alreadyTold(page, {});
-  await storyIs(page, storyAfter(0));
-  const errors = await openHub(page);
-  const sheet = page.locator("[data-ui-confirm] .ui-modal"),
-    film = page.locator(".story-comic.is-premiere");
-  await sheet.locator("[data-ui-cancel]").click();
-  await expect(sheet).toHaveCount(0);
-  // As a match or a screen would bring them back to a free Lobby.
-  await hubMenu(page, "fighters");
-  await expect(page.locator(".roster-room")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(8000);
-  await expect(film).toHaveCount(0);
-
-  await openHub(page);
-  await expect(film).toBeVisible({ timeout: 30_000 });
-  await expect(sheet).toHaveCount(0);
-  expect(errors).toEqual([]);
-});
-
-test.describe("the Plaza's gate", () => {
+test.describe("the story's film", () => {
   test.use({
     viewport: { width: SMALL.width, height: SMALL.height },
     isMobile: true,
     hasTouch: true,
   });
-  for (const level of [5, 7] as const)
-    test(`at level ${level} ${level < 7 ? "says when the story opens" : "opens its map"}`, async ({
-      page,
-    }, info) => {
-      await playerAt(page, level, { matches: 12, seen: level });
-      await alreadyTold(page, { premiere: true });
-      await storyIs(page, storyAfter(0));
-      const errors = await openPlaza(page);
-      await page.evaluate(() => (window as any).__plazaPosition(1350, 1600));
-      const button = page.locator("#pz-interact");
-      await expect(button).toHaveAttribute("data-id", "story", {
-        timeout: 20_000,
-      });
-      await button.click();
-      if (level < 7) {
-        await expect(
-          page.getByText("Story Mode opens at Lv 7").first(),
-        ).toBeVisible();
-        await snap(page, info, "story-gate-says-when");
-        await expect(page.locator(".wm-screen")).toHaveCount(0);
-      } else
-        await expect(page.locator(".wm-screen")).toBeVisible({
-          timeout: 30_000,
-        });
-      expect(errors).toEqual([]);
-    });
+  const film = (page: Page) => page.locator(".story-comic.is-premiere");
+
+  test("comes at level 2 in the sheet's place, and again if the game closed in the middle", async ({
+    page,
+  }) => {
+    await playerAt(page, 2, { matches: 2, seen: 2 });
+    await alreadyTold(page, {});
+    await storyIs(page, storyAfter(0));
+    const errors = await openHub(page);
+    await expect(film(page)).toBeVisible({ timeout: 30_000 });
+    await expect(sheetOf(page)).toHaveCount(0);
+
+    // Closed in the middle: nothing of it is lost.
+    await openHub(page);
+    await expect(film(page)).toBeVisible({ timeout: 30_000 });
+    await skipFilm(page);
+    await page.locator('[data-premiere="back"]').click();
+    await expect(film(page)).toHaveCount(0);
+
+    // Seen to its end: never by itself again.
+    await openHub(page);
+    await page.waitForTimeout(8000);
+    await expect(film(page)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("waits for the tour's answer, and then for the next visit", async ({
+    page,
+  }) => {
+    await playerAt(page, 2, { matches: 2, seen: 2 });
+    await alreadyTold(page, {});
+    await storyIs(page, storyAfter(0));
+    await page.addInitScript((account) => {
+      // (A browser that hasn't shown the tour, on a slow line.)
+      localStorage.removeItem(`arena-tour:${account}`);
+      const w = window as any;
+      w.__tourAnswers = new Promise((answer) => (w.__answerTour = answer));
+    }, ACCOUNT);
+    const errors = await openHub(page);
+    await page.waitForTimeout(8000);
+    await expect(film(page)).toHaveCount(0);
+    await page.evaluate(() => (window as any).__answerTour());
+    await expect(page.locator(".tour-bubble")).toBeVisible();
+    await page.locator("[data-tour=skip]").click();
+    await page.waitForTimeout(8000);
+    await expect(film(page)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+});
+
+test("levels gained in the story wait until the player leaves it", async ({
+  page,
+}) => {
+  await playerAt(page, 2, { matches: 2, seen: 2 });
+  // (Their first match is behind them: PLAY shows the modes.)
+  await page.addInitScript((account) => {
+    localStorage.setItem(
+      `arena-guide:${account}`,
+      JSON.stringify({ done: { bot: true }, started: true }),
+    );
+  }, ACCOUNT);
+  const errors = await start(page, SMALL);
+  await playFromMap(page);
+  // The stage's XP, and as good as a chapter's with it.
+  await page.evaluate((xp) => {
+    const w = window as any;
+    w.__economyPatch.journey.xp = xp;
+    w.__sock.fire("economy-changed");
+  }, XP[6]);
+  await finish(page);
+  // (Any frame with a sheet in it, however short.)
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__sheets = 0;
+    const look = () => {
+      if (document.querySelector("[data-ui-confirm] .ui-modal")) w.__sheets++;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  const sheets = () => page.evaluate(() => (window as any).__sheets);
+  await page.evaluate((saved) => ((window as any).__story = saved), SAVED);
+  await tell(page, won("c1-t4", "saved"));
+  await resultsTakePresses(page);
+  await page.locator("#story-continue").click();
+  const map = page.locator(".wm-screen");
+  await expect(map.locator('[data-wm-place="trail"]')).toBeVisible();
+  await page.waitForTimeout(2000);
+  expect(await sheets()).toBe(0);
+  // Out to the world, to PLAY, and to the Lobby: now, all in one.
+  await map.locator("[data-wm-back]").click();
+  await map.locator("[data-wm-leave]").click();
+  await expect(page.locator(".play-modes")).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(await sheets()).toBe(0);
+  await page.keyboard.press("Escape");
+  await expect(sheetOf(page).locator(".ui-ledger dt")).toHaveCount(5);
+  await sheetOf(page).locator("[data-ui-cancel]").click();
+  await expect(sheetOf(page)).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  await expect(sheetOf(page)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("the Plaza's gate opens the story's map from the level the Plaza opens at", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: SMALL.width, height: SMALL.height });
+  await playerAt(page, 4, { matches: 6, seen: 4 });
+  await alreadyTold(page, { premiere: true });
+  await storyIs(page, storyAfter(0));
+  const errors = await openPlaza(page);
+  await page.evaluate(() => (window as any).__plazaPosition(1350, 1600));
+  const button = page.locator("#pz-interact");
+  await expect(button).toHaveAttribute("data-id", "story", { timeout: 20_000 });
+  await button.click();
+  await expect(page.locator(".wm-screen")).toBeVisible({ timeout: 30_000 });
+  expect(errors).toEqual([]);
 });

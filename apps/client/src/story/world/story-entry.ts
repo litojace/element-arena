@@ -5,8 +5,8 @@
  * so until the server has opened the story to this account (story-flag.ts)
  * no tile, gate or map shows (tests/unit/story-entry.test.ts).
  *
- * The mode opens at level 7 (accepted by the owner, 17 Dec), the next
- * level after Ranks: a row of feature-unlocks.ts like every other.
+ * The mode opens at level 2, right after the first win (the owner, 1 Jan
+ * 2027): a row of feature-unlocks.ts like every other.
  */
 import { selected } from "../../app/app-state";
 import { toast } from "../../app/toast";
@@ -18,6 +18,7 @@ import type { FilmAudio } from "../premiere/film-player";
 import { replayPremiere } from "../premiere/replay";
 import { storyClosed } from "../server-word";
 import { storyScreensAllowed } from "../story-flag";
+import { storyLeft, toTheNextScreen } from "../story-in-front";
 import { clearMapOrigin, setMapOrigin } from "./map-return";
 import type { WorldLeave } from "./world-map-view";
 import type { StoryApi } from "./story-state";
@@ -48,14 +49,16 @@ export interface StoryMapOptions {
  */
 export async function openStoryMap(o: StoryMapOptions): Promise<void> {
   if (!storyShown()) return;
-  const screens = await loadStoryScreens().catch((error: unknown) =>
-    console.error("story: its screens didn't load", { from: o.from, error }),
+  const screens = await toTheNextScreen(loadStoryScreens).catch(
+    (error: unknown) =>
+      console.error("story: its screens didn't load", { from: o.from, error }),
   );
   if (!screens) {
     // Offline, or a new version is out: back to where the map was opened.
     toast(t("hub.toast.didntWork"), "error");
     clearMapOrigin();
     o.onLeave?.(o.leave);
+    storyLeft();
     return;
   }
   const { openWorldMap, readComic, prepareComic, dropPrepared, ComicDropped } =
@@ -65,12 +68,13 @@ export async function openStoryMap(o: StoryMapOptions): Promise<void> {
       api: o.api,
       play: (id, encore) => {
         setMapOrigin((from) => void openStoryMap({ ...o, from }));
-        void askStoryStage(id, encore).catch((error: unknown) =>
-          console.error("story: could not start stage", {
-            stage: id,
-            encore,
-            error,
-          }),
+        void toTheNextScreen(() => askStoryStage(id, encore)).catch(
+          (error: unknown) =>
+            console.error("story: could not start stage", {
+              stage: id,
+              encore,
+              error,
+            }),
         );
       },
       read: (id, opening) =>

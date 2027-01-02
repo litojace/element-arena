@@ -198,6 +198,7 @@ import { pinSplitColumns } from "./ui/split-columns";
 import { watchCosmeticPreviews } from "./cosmetic-fx-preview";
 import { PANEL_EVENT } from "./ui/hub-panel";
 import { createGuide } from "./getting-started-screen";
+import { storyBegun } from "./story/my-story";
 import "./quick-match";
 import "./bot-ladder";
 import { playerLevel } from "../../../packages/shared/src/journey";
@@ -1083,6 +1084,7 @@ const guide = createGuide({
     const journey = accountsUI.economy?.journey;
     return {
       level: journey ? playerLevel(journey.xp).level : undefined,
+      storyBegun: storyBegun(),
       cragmuffClears: accountsUI.raidClears.grumblecrag ?? 0,
       wearing:
         Object.values(accountsUI.raidLook ?? {}).some(Boolean) ||
@@ -1091,14 +1093,19 @@ const guide = createGuide({
   },
   go: (step) => {
     if (step === "bot") playModes("bot-easy");
-    else if (step === "raid") {
+    else if (step === "story") {
+      if (!tellLocked("story")) lobbyAction("story");
+    } else if (step === "raid") {
       if (!tellLocked("raids"))
         void accountsUI.showRaids("grumblecrag", "party");
     } else void accountsUI.showWardrobe();
   },
   changed: () => syncLobby(!!lobby),
   toast: (text) => toast(text),
-  locks: () => (featureLocked("raids", levelNow()) ? { raid: "raids" } : {}),
+  locks: () => ({
+    ...(featureLocked("story", levelNow()) && { story: "story" as const }),
+    ...(featureLocked("raids", levelNow()) && { raid: "raids" as const }),
+  }),
 });
 /**
  * What the hub (lobby/hub.ts) uses of main.ts, handed over once, here:

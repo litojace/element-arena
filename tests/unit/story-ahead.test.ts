@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StoryState } from "../../packages/shared/src/story/progress";
 
-const hub = vi.hoisted(() => ({ level: 7 as number | undefined }));
+const hub = vi.hoisted(() => ({ level: 2 as number | undefined }));
 vi.mock("../../apps/client/src/lobby/hub", () => ({
   levelNow: () => hub.level,
 }));
@@ -15,7 +15,7 @@ const asked = vi.hoisted(() => ({
 vi.mock("../../apps/client/src/story/load-screens", () => asked);
 vi.mock("../../apps/client/src/story/world/story-entry", () => ({
   storyShown: () => true,
-  storyLockedAt: (level: number) => level < 7,
+  storyLockedAt: (level: number) => level < 2,
 }));
 import {
   forgetMyStory,
@@ -38,7 +38,7 @@ const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 
 beforeEach(() => {
   vi.useFakeTimers();
-  hub.level = 7;
+  hub.level = 2;
   asked.pictures = [];
   asked.loadStoryScreens.mockReset().mockResolvedValue({
     firstPictures: () => ["a", "b", "c"],
@@ -83,7 +83,7 @@ describe("the story's pictures, from the Lobby", () => {
   it("wait for the level the story opens at, and for the server", async () => {
     storyAhead(true);
     await wait(STORY_AHEAD_MS);
-    for (const level of [undefined, 6]) {
+    for (const level of [undefined, 1]) {
       hub.level = level;
       setMyStory(STATE);
       await wait(STORY_AHEAD_MS);

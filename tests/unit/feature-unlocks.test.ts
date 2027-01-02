@@ -8,8 +8,8 @@ import {
   lockedLabel,
   lockedMessage,
   openAtAnyLevel,
+  nextUnlock,
   saveSeenLevel,
-  unlockDialog,
   unlocksBetween,
   unlocksDue,
 } from "../../apps/client/src/feature-unlocks";
@@ -41,22 +41,16 @@ afterEach(() => {
 });
 
 describe("what opens when", () => {
-  it("opens one feature a level, from level 2, in order", () => {
-    expect(FEATURE_UNLOCKS.map((u) => u.level)).toEqual([2, 3, 4, 5, 6, 7]);
-    expect(FEATURE_UNLOCKS.map((u) => u.id)).toEqual([
-      "raids",
-      "missions",
-      "plaza",
-      "shop",
-      "ranks",
-      "story",
-    ]);
-    // The first boss opens with the first win's level: it is Getting
-    // started's next step.
-    expect(FEATURE_UNLOCKS[0]).toMatchObject({ id: "raids", level: 2 });
+  it("opens the story with the first win, then a feature a level, in order", () => {
+    const levels = FEATURE_UNLOCKS.map((u) => u.level);
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
+    // (Getting started's next step after the first win.)
+    expect(FEATURE_UNLOCKS[0]).toMatchObject({ id: "story", level: 2 });
+    expect(
+      Object.fromEntries(FEATURE_UNLOCKS.map((u) => [u.id, u.level])),
+    ).toMatchObject({ missions: 3, plaza: 4, shop: 5, ranks: 6 });
   });
   it("keeps the last unlock within a first week of play", () => {
-    // Level 7 is 975 XP: a few raids and a dozen matches.
     expect(
       levelThreshold(Math.max(...FEATURE_UNLOCKS.map((u) => u.level))),
     ).toBeLessThanOrEqual(1000);
@@ -69,7 +63,7 @@ describe("what opens when", () => {
     for (const u of FEATURE_UNLOCKS)
       expect(featureLocked(u.id, undefined)).toBe(false);
     expect(lockedFeatures(1)).toHaveLength(FEATURE_UNLOCKS.length);
-    expect(lockedFeatures(3)).toEqual(["plaza", "shop", "ranks", "story"]);
+    expect(lockedFeatures(3)).toEqual(["plaza", "shop", "ranks"]);
     expect(lockedFeatures(40)).toEqual([]);
     expect(lockedFeatures(undefined)).toEqual([]);
   });
@@ -78,19 +72,19 @@ describe("what opens when", () => {
     for (const u of FEATURE_UNLOCKS) expect(featureLocked(u.id, 1)).toBe(false);
     expect(lockedFeatures(1)).toEqual([]);
     openAtAnyLevel(false);
-    expect(featureLocked("story", 6)).toBe(true);
-    expect(featureLocked("story", 7)).toBe(false);
+    expect(featureLocked("story", 1)).toBe(true);
+    expect(featureLocked("story", 2)).toBe(false);
   });
   it("speaks of the story only where the server has opened it", () => {
     vi.stubEnv("DEV", false);
-    const last = () => confirmModal(unlockDialog(6, unlocksBetween(5, 6)));
-    expect(lockedFeatures(6)).toEqual([]);
-    expect(unlocksBetween(6, 7)).toEqual([]);
-    expect(last()).toContain("All unlocked!");
+    const opened = () => unlocksBetween(1, 2).map((u) => u.id);
+    expect(lockedFeatures(1)).not.toContain("story");
+    expect(opened()).not.toContain("story");
+    expect(nextUnlock(1)?.id).not.toBe("story");
     setStoryOpen(true);
-    expect(lockedFeatures(6)).toEqual(["story"]);
-    expect(unlocksBetween(6, 7).map((u) => u.id)).toEqual(["story"]);
-    expect(last()).toContain("Story Mode · Lv 7");
+    expect(lockedFeatures(1)).toContain("story");
+    expect(opened()).toContain("story");
+    expect(nextUnlock(1)?.id).toBe("story");
   });
   // The Wardrobe has its own rail button under the Shop (owner, 16 Dec),
   // open from the start: a new player who earns a look can put it on.
@@ -151,7 +145,7 @@ describe("the padlock", () => {
   });
 });
 
-describe("the Unlocked dialog", () => {
+describe("the levels a player is told of", () => {
   it("is due only for levels gained since this browser last looked", () => {
     // Never seen: remember the level, show nothing (an older account, or a
     // new device).
@@ -160,10 +154,9 @@ describe("the Unlocked dialog", () => {
     // The first win.
     const first = unlocksDue(1, 2);
     expect(first.seen).toBe(2);
-    expect(first.show.map((u) => u.id)).toEqual(["raids"]);
+    expect(first.show).toEqual(unlocksBetween(1, 2));
     // Several levels at once: all of them, in order.
-    expect(unlocksDue(1, 4).show.map((u) => u.id)).toEqual([
-      "raids",
+    expect(unlocksDue(2, 4).show.map((u) => u.id)).toEqual([
       "missions",
       "plaza",
     ]);
@@ -181,31 +174,6 @@ describe("the Unlocked dialog", () => {
     expect(loadSeenLevel("b")).toBeNull();
     store.set("arena-unlocks:c", "junk");
     expect(loadSeenLevel("c")).toBeNull();
-  });
-  it("names the level, the feature and what comes next", () => {
-    const one = unlockDialog(2, unlocksBetween(1, 2));
-    expect(one).toMatchObject({
-      kicker: "Level 2",
-      title: "Unlocked: Boss Raids",
-      cancel: "Later",
-      confirm: "Open",
-    });
-    const html = confirmModal(one);
-    expect(html).toContain("Take on a boss");
-    expect(html).toContain("Daily Missions · Lv 3");
-    const three = unlockDialog(4, unlocksBetween(1, 4));
-    expect(three.title).toBe("Unlocked");
-    expect(three.confirm).toBe("Open Boss Raids");
-    expect(three.lines.map(([name]) => name)).toEqual([
-      "Boss Raids",
-      "Daily Missions",
-      "The Plaza",
-    ]);
-    expect(confirmModal(three)).toContain("The Shop · Lv 5");
-    // The last one: nothing left to open.
-    expect(confirmModal(unlockDialog(7, unlocksBetween(6, 7)))).toContain(
-      "All unlocked!",
-    );
   });
 });
 

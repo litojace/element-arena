@@ -3,7 +3,6 @@
  * wait for another day: the story's premiere, a thank-you for the player.
  */
 import { hubOpen, hubScene, lobby, lobbyBusy, lobbyNewsUp } from "../lobby/hub";
-import { playModesOpen } from "../play-modes";
 import { party } from "../party/party";
 import { friendToOpen, myId, quickSearch, watching } from "./app-state";
 import { cameByLink, pendingInvite } from "../invite";
@@ -21,7 +20,6 @@ export const lobbyFree = () =>
   !cameByLink &&
   !friendToOpen &&
   !pendingInvite() &&
-  !playModesOpen()?.open &&
-  !document.querySelector(".raid-screen, .rooms-screen, .story-comic") &&
+  !document.querySelector(".raid-screen, .rooms-screen") &&
   !lobbyNewsUp() &&
   !lobbyBusy();

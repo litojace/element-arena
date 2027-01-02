@@ -11,7 +11,20 @@ import {
   snap,
   resultsTakePresses,
 } from "./helpers";
-import { ALL_READ, comicsRead } from "./story-comics-read";
+import { ALL_READ } from "./story-comics-read";
+import {
+  CLAIMS,
+  finish,
+  PLAYED,
+  playFromMap,
+  SAVED,
+  start,
+  STATE,
+  stateOf,
+  tell,
+  won,
+  type Size,
+} from "./story-from-map";
 import { pickStop } from "./story-trail-open";
 import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
@@ -33,12 +46,6 @@ import {
  * server's saved state (window.__story) is swapped in with its "saved". The harness's rooms
  * stand in for the stage's (as in story-results.spec.ts).
  */
-type Size = {
-  name: string;
-  width: number;
-  height: number;
-  inset?: Insets;
-};
 const SIZES: Size[] = [
   { name: "667x375", width: 667, height: 375 },
   { name: "844x390", width: 844, height: 390 },
@@ -46,29 +53,6 @@ const SIZES: Size[] = [
   { name: "1440x900", width: 1440, height: 900 },
 ];
 
-const PLAYED = [
-  { id: "c1-t1", stars: 7, bestSeconds: 61, clears: 2, encore: false },
-  { id: "c1-t2", stars: 3, bestSeconds: 95, clears: 1, encore: false },
-  { id: "c1-t3", stars: 1, bestSeconds: 140, clears: 1, encore: false },
-];
-const CLAIMS = ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"];
-const stateOf = (stages: typeof PLAYED, claims: string[]) =>
-  buildStoryState(
-    { stages, claims },
-    [{ chapter: "c1", released: true }],
-    STORY_CONTENT,
-    STORY_CHAPTERS,
-  );
-/** Part way through chapter 1: Continue plays its fourth stage. */
-const STATE = stateOf(PLAYED, CLAIMS);
-/** After the fourth stage is won with its first star, as the server saves it. */
-const SAVED = stateOf(
-  [
-    ...PLAYED,
-    { id: "c1-t4", stars: 1, bestSeconds: 83, clears: 1, encore: false },
-  ],
-  [...CLAIMS, "stage:c1-t4"],
-);
 /** Chapter 1's stops in a state, every comic read. */
 const stopsOf = (state: typeof STATE) =>
   trailStops(
@@ -83,45 +67,6 @@ function nextOf(state: typeof STATE) {
 }
 const AFTER_WIN = nextOf(SAVED)!;
 
-/** The Lobby, with a story state to load and a room the stage takes. */
-async function start(page: Page, size: Size, story = STATE) {
-  await skipTour(page);
-  await comicsRead(page);
-  await page.addInitScript((state) => {
-    (window as any).__story = state;
-    localStorage.setItem("ea-locale", "en");
-  }, story);
-  const errors = await openHub(page);
-  await page.evaluate(() => {
-    const w = window as any;
-    w.__room("pvp", { mode: "ffa", phase: "playing" });
-    const reply = w.__reply;
-    w.__reply = (ev: string, data: any) => {
-      if (ev !== "story-stage") return reply(ev, data);
-      w.__snap.story = {
-        stageId: data.stageId,
-        encore: !!data.encore,
-      };
-      return { ok: true, id: "me", token: "t", code: w.__snap.code };
-    };
-  });
-  if (size.inset) await setInsets(page, size.inset);
-  return errors;
-}
-
-/** PLAY → Story → chapter 1's Continue: its next stage, into the fight. */
-async function playFromMap(page: Page) {
-  await openPlayModes(page);
-  await page.locator('.play-modes [data-play="story"]').click();
-  const go = page.locator(".wm-screen [data-wm-go]");
-  await expect(go).toBeVisible();
-  const stage = await go.getAttribute("data-wm-go");
-  await go.click();
-  await expect(page.locator(".wm-screen")).toHaveCount(0);
-  await pushUntilBattle(page);
-  return stage!;
-}
-
 /** PLAY → Story → chapter 1's trail: this stop's button, into the fight. */
 async function playStop(page: Page, id: string, button: "play" | "encore") {
   await openPlayModes(page);
@@ -135,37 +80,6 @@ async function playStop(page: Page, id: string, button: "play" | "encore") {
   await expect(page.locator(".wm-screen")).toHaveCount(0);
   await pushUntilBattle(page);
 }
-
-/** The fight over (won, or lost to a bot): its story results on the overlay. */
-async function finish(page: Page, won = true) {
-  await page.evaluate((won) => {
-    const w = window as any;
-    w.__snap.phase = "finished";
-    w.__snap.winner = won ? "me" : "bot";
-    w.__push();
-  }, won);
-  await expect(page.locator("#arena-overlay .rx")).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-  await settle(page);
-}
-
-/** The server's `story-result` for this room (story-finish.ts). */
-const tell = (page: Page, result: unknown) =>
-  page.evaluate((r) => (window as any).__sock.fire("story-result", r), result);
-const won = (
-  stageId: string,
-  status: "saving" | "saved" | "unavailable",
-  encore = false,
-) => ({
-  stageId,
-  encore,
-  status,
-  stars: 1,
-  seconds: 83,
-  ...(status === "saved"
-    ? { recorded: { stars: 1, added: 1, encore, paid: [] } }
-    : {}),
-});
 
 /** Stars lit on a stop of the trail. */
 const litOn = (page: Page, stop: string) =>

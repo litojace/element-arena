@@ -19,6 +19,7 @@ import { reducedMotion } from "../../reduced-motion";
 import { setMyStory, storyVisited } from "../my-story";
 import { setOpenChapters } from "../next-chapter";
 import { storyScreensAllowed } from "../story-flag";
+import { storyLeft } from "../story-in-front";
 import { askStoryState, type StoryApi } from "./story-state";
 import {
   firstRegion,
@@ -316,10 +317,14 @@ export function openWorldMap(
     trail?.destroy();
     list?.stop();
     document.removeEventListener("keydown", onKey, true);
-    if (reducedMotion()) layer.remove();
+    const gone = () => {
+      layer.remove();
+      if (to) storyLeft();
+    };
+    if (reducedMotion()) gone();
     else {
       layer.classList.add("is-leaving");
-      setTimeout(() => layer.remove(), 160);
+      setTimeout(gone, 160);
     }
     if (current === handle) current = undefined;
     if (to) {

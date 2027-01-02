@@ -6,8 +6,10 @@
 import { z } from "zod";
 
 const toldSchema = z.object({
-  /** The premiere has played, or there was no need for it. */
+  /** The premiere has played to its end, or there was no need for it. */
   premiere: z.boolean().catch(false),
+  /** How often it has begun: closed in the middle, it comes again. */
+  premiereTries: z.number().int().nonnegative().catch(0),
   /** The Lobby's fighter has said its line. */
   quip: z.boolean().catch(false),
   /** The match whose results carried the story's line. */
@@ -19,6 +21,7 @@ export type StoryTold = z.infer<typeof toldSchema>;
 
 const NOTHING: StoryTold = {
   premiere: false,
+  premiereTries: 0,
   quip: false,
   results: null,
   visited: 0,

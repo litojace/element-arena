@@ -1,19 +1,16 @@
 import { songOf } from "../music/song-turns";
 import { dismissToast, toastBox } from "../app/toast";
 import { maybeShowQuietNews } from "../app/founder-gift-wiring";
-import {
-  dropReadyPremiere,
-  makePremiereReady,
-  maybeShowPremiere,
-  premiereUp,
-  putOffPremiere,
-} from "../app/story-intro-wiring";
+import { lobbyVisitBegins } from "../app/lobby-visit";
+import { premiereUp } from "../app/story-intro-wiring";
 import { myStoryNow, takeStoryQuip } from "../story/intro/my-moment";
 import {
   askFriendsAgain,
   friendLevel,
   loadFriendsMet,
 } from "../story/friends-met";
+import { playModesOpen } from "../play-modes";
+import { storyInFront } from "../story/story-in-front";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
 import type { AccountPurchases } from "../../../../packages/shared/src/account-purchases";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
@@ -71,15 +68,9 @@ import {
   openGiftDialog,
   tomorrowGift,
 } from "../daily-gift";
-import {
-  type Feature,
-  featureLocked,
-  loadSeenLevel,
-  lockedMessage,
-  saveSeenLevel,
-  unlockDialog,
-  unlocksDue,
-} from "../feature-unlocks";
+import { type Feature, featureLocked, lockedMessage } from "../feature-unlocks";
+import { openingsDue, openingsSheet } from "./openings";
+import { tourAsking } from "../settings/help";
 import { fighterArt } from "../fighter-art";
 import { masteryMatches } from "../fighter-selection";
 import { watchGlint } from "../glint";
@@ -185,6 +176,7 @@ import { courtsAhead } from "../courts/court-ahead";
 import { GUIDE_NEW_LEVEL } from "../getting-started";
 import { firstBattleAhead, openFirstBattle } from "../training/first-battle";
 import {
+  choosingFighter,
   fighterLater,
   learnTrainingDue,
   tellFighterLater,
@@ -1068,22 +1060,22 @@ export function tellLocked(feature: Feature | undefined) {
   return true;
 }
 /** Where a feature lives, for the "Unlocked" sheet's Open. */
-function openFeature(feature: Feature) {
+export function openFeature(feature: Feature) {
   if (feature === "plaza") return setHubScene("plaza");
   if (hubScene !== "lobby") setHubScene("lobby");
-  // The story begins with its film (app/story-intro-wiring.ts), once.
-  if (feature === "story" && maybeShowPremiere()) return;
   lobbyAction(feature);
 }
 /**
  * A hub screen in front of the Lobby: open, or still leaving. Not one kept
  * hidden for its next open (ui/hub-panel.ts park: the Shop, the Fighters),
  * which held back the unlock sheet, today's gift and the tour for as long
- * as it was kept, up to a minute after it closed.
+ * as it was kept, up to a minute after it closed. PLAY's mode screen and the
+ * story's own screens are in front too.
  */
-export function screenInFront() {
-  return document.querySelector(`.ui-panel-host:not([${PARKED}]) .ui-panel`);
-}
+export const screenInFront = () =>
+  !!document.querySelector(`.ui-panel-host:not([${PARKED}]) .ui-panel`) ||
+  !!playModesOpen()?.open ||
+  storyInFront();
 /**
  * Something is in front of the Lobby, or about to be: the tour, a dialog,
  * another screen, a reward being revealed, the premiere, a new player's
@@ -1094,6 +1086,7 @@ export const lobbyBusy = () =>
   !!(
     tour?.open ||
     tourTimer !== undefined ||
+    tourAsking() ||
     $<HTMLDialogElement>("dialog").open ||
     screenInFront() ||
     document.querySelector("[data-ui-confirm]") ||
@@ -1120,30 +1113,19 @@ export function maybeShowUnlocks() {
     level = levelNow();
   if (!account || level === undefined || !lobby || myId || unlockShowing)
     return;
-  const seen = loadSeenLevel(account);
-  const due = unlocksDue(seen, level);
-  if (!due.show.length) {
-    if (seen !== due.seen) saveSeenLevel(account, due.seen);
-    return;
-  }
+  const { openings, told } = openingsDue(account);
+  if (!openings.length) return told();
   if (lobbyBusy()) return;
-  saveSeenLevel(account, due.seen);
+  told();
   unlockShowing = true;
-  const first = due.show[0].id;
-  // Its film is made while they read, to start as they press Open.
-  const tellsStory = due.show.some(({ id }) => id === "story");
-  if (tellsStory) makePremiereReady();
-  void askConfirm(unlockDialog(level, due.show)).then((open) => {
+  void askConfirm(openingsSheet(level, openings)).then((open) => {
     unlockShowing = false;
     // Still on the hub (a room invite may have been taken meanwhile).
-    if (open && !myId && hubOpen()) openFeature(first);
+    if (open && !myId && hubOpen()) openings[0].go();
     else {
-      if (tellsStory && !open) putOffPremiere();
       maybeShowGift();
       maybeShowQuietNews();
     }
-    // Opened something else, or went to a room: it is made again when due.
-    dropReadyPremiere();
   });
 }
 /**
@@ -1319,6 +1301,7 @@ export function syncLobby(want: boolean, park = false) {
   }
   if (!lobby) {
     askFriendsAgain();
+    lobbyVisitBegins(choosingFighter());
     lobby = openLobby({
       reduced: reducedMotion,
       onAction: lobbyAction,

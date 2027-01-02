@@ -7,7 +7,7 @@ import { storyAfter } from "../visual/story-told";
 // story doesn't show to this player.
 const player = vi.hoisted(() => ({
   account: "one" as string | null,
-  level: 7 as number | undefined,
+  level: 2 as number | undefined,
   shown: true,
 }));
 vi.mock("../../apps/client/src/app/app-state", () => ({
@@ -21,7 +21,7 @@ vi.mock("../../apps/client/src/lobby/hub", () => ({
 vi.mock("../../apps/client/src/story/world/story-entry", () => ({
   storyShown: () => player.shown,
   storyLockedAt: (level: number | undefined) =>
-    level !== undefined && level < 7,
+    level !== undefined && level < 2,
 }));
 import {
   myStoryNow,
@@ -52,7 +52,7 @@ const signIn = (account: string, state: StoryState) => {
 beforeEach(() => {
   kept = new Map();
   vi.stubGlobal("localStorage", storage());
-  Object.assign(player, { account: "one", level: 7, shown: true });
+  Object.assign(player, { account: "one", level: 2, shown: true });
   signIn("one", storyAfter(0));
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -72,7 +72,7 @@ describe("nothing is told", () => {
     nothing();
   });
   it("below its level, or before the level is known", () => {
-    player.level = 6;
+    player.level = 1;
     nothing();
     player.level = undefined;
     nothing();
@@ -87,11 +87,18 @@ describe("nothing is told", () => {
 });
 
 describe("each thing once, per account", () => {
-  it("the premiere", () => {
-    expect(premiereDue()!()).toBe(true);
+  it("the premiere, once they have ended it", () => {
+    const due = premiereDue()!;
+    expect(due.begins()).toBe(true);
+    due.ended();
     expect(premiereDue()).toBeUndefined();
     signIn("two", storyAfter(0));
     expect(premiereDue()).toBeDefined();
+  });
+  it("the premiere again when the app closed in the middle, but not for ever", () => {
+    for (let time = 1; time <= 3; time++)
+      expect(premiereDue()!.begins()).toBe(true);
+    expect(premiereDue()).toBeUndefined();
   });
   it("the fighter's line", () => {
     expect([takeStoryQuip(), takeStoryQuip()]).toEqual([true, false]);
@@ -117,7 +124,7 @@ describe("each thing once, per account", () => {
   });
   it("what can't be remembered isn't told: it would come every time", () => {
     vi.stubGlobal("localStorage", storage(true));
-    expect(premiereDue()!()).toBe(false);
+    expect(premiereDue()!.begins()).toBe(false);
     expect(takeStoryQuip()).toBe(false);
     expect(storyNoteFor("AAAA:1")).toBe(false);
   });

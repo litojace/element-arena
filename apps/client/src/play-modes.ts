@@ -22,6 +22,7 @@ import { t } from "./i18n";
 import { menuIcon } from "./menu-icons";
 import { reducedMotion } from "./reduced-motion";
 import { esc } from "./ui/components";
+import { PANEL_EVENT } from "./ui/hub-panel";
 import { storyPlayCard } from "./story/intro/play-card";
 import type { StoryNow } from "./story/intro/story-now";
 import { AI_LEVELS, aiLevelMark, type LobbyMode } from "./lobby-screen";
@@ -374,13 +375,18 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
     if (!open) return;
     open = false;
     document.removeEventListener("keydown", onKey, true);
-    if (reducedMotion()) layer.remove();
+    const gone = () => {
+      layer.remove();
+      // Back on the Lobby: what waited for it may come (a hub panel's rule).
+      if (!picked) document.dispatchEvent(new Event(PANEL_EVENT));
+    };
+    if (reducedMotion()) gone();
     else {
       layer.classList.add("is-leaving");
       // The Lobby is on its way back: its den moves from this frame
       // (lobby-screen.ts LOBBY_HIDERS).
       layer.setAttribute("data-ui-leaving", "");
-      setTimeout(() => layer.remove(), 160);
+      setTimeout(gone, 160);
     }
     if (current === handle) current = undefined;
     if (!picked) back?.focus?.({ preventScroll: true });

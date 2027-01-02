@@ -80,7 +80,7 @@ describe("the story's entries in a production build", () => {
   it("the Plaza's gate gets its Story spot and sign only from storyShown()", () => {
     const hub = readFileSync(join(src, "lobby/hub.ts"), "utf8");
     expect(hub).toMatch(/openStory: storyShown\(\)\s*\?/);
-    // The Plaza opens before the story's level: the gate says when.
+    // The gate asks the story's level too, whichever of them opens first.
     expect(hub).toMatch(
       /openStory: storyShown\(\)\s*\?\s*\(\) => \{\s*if \(tellLocked\("story"\)\) return;/,
     );
@@ -118,10 +118,10 @@ describe("the story's entries in a production build", () => {
 });
 
 describe("the story's level", () => {
-  it("opens at level 7, the next free level after Ranks", () => {
-    expect(unlockOf("story").level).toBe(7);
-    expect(storyLockedAt(6)).toBe(true);
-    expect(storyLockedAt(7)).toBe(false);
+  it("opens at level 2, with the first win", () => {
+    expect(unlockOf("story").level).toBe(2);
+    expect(storyLockedAt(1)).toBe(true);
+    expect(storyLockedAt(2)).toBe(false);
     // Before the account loads, as featureLocked: not held back.
     expect(storyLockedAt(undefined)).toBe(false);
   });
