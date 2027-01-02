@@ -5,10 +5,10 @@ import {
   PLAZA_FISH_RARITY,
   PLAZA_FISH_TITLES,
   PLAZA_PAIR_EMOTES,
-  PLAZA_PLACES,
   PLAZA_QUESTS,
   PLAZA_SPOTS,
   plazaFishGoalProgress,
+  plazaPlaces,
 } from "../../packages/shared/src/plaza";
 import {
   playOfDayHeading,
@@ -44,17 +44,26 @@ describe("plaza lines follow the shared data", () => {
   });
 
   it("has every map place's name, blurb and pin", () => {
-    const want = PLAZA_PLACES.flatMap((p) => [
+    const places = plazaPlaces({ story: true });
+    const want = places.flatMap((p) => [
       `plaza.place.${p.id}.name`,
       `plaza.place.${p.id}.blurb`,
       ...(p.pin ? [`plaza.place.${p.id}.pin`] : []),
     ]);
     expect(keys("plaza.place.").sort()).toEqual(want.sort());
-    for (const p of PLAZA_PLACES) {
+    for (const p of places) {
       expect(en[`plaza.place.${p.id}.name`]).toBe(p.name);
       expect(en[`plaza.place.${p.id}.blurb`]).toBe(p.blurb);
       if (p.pin) expect(en[`plaza.place.${p.id}.pin`]).toBe(p.pin);
     }
+  });
+
+  it("calls the story's place what its gate's sign says, in every language", () => {
+    for (const [lang, lines] of Object.entries(MESSAGES))
+      expect(
+        (lines as Record<string, string>)["plaza.place.story.name"],
+        lang,
+      ).toBe((lines as Record<string, string>)["storymap.kicker"]);
   });
 
   it("names every fish, rarity and the Fish book's titles", () => {

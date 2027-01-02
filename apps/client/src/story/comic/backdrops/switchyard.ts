@@ -1,6 +1,7 @@
 /**
- * Coilworks' two yards in the rain (chapter 7, panels 6 and 8; painted by
- * scenery/paint/switchyard.ts, magnet-yard*.ts, yard-gate.ts): the Switchyard
+ * Coilworks' two yards in the rain (chapter 7, panels 6 and 8; modeled in
+ * scripts/comic-blender/coil_switch and coil_magnets, the rain painted by
+ * scenery/paint/switchyard.ts): the Switchyard
  * with Auralynx's transformer, the Magnet Yard by night and on an evening
  * long ago, and what lies past its far gate.
  *
@@ -8,9 +9,13 @@
  * any depth, up to where the `floor` ends. The transformer's lid, to stand on,
  * is at 57.
  */
-import type { Backdrop, Floor, ScenePiece } from "./backdrop";
-
-const STORM: ScenePiece[] = [{ picture: "coilworks-sky" }];
+import type { Backdrop, Floor } from "./backdrop";
+import {
+  GATE_STORM,
+  softly,
+  SWITCHYARD_STORM,
+  YARD_STORM,
+} from "./split-storm";
 
 /** The gravel, up to the far wagons. */
 const SWITCHYARD: Floor = {
@@ -52,7 +57,7 @@ export const SWITCHYARD_BACKDROPS = {
   /** The town behind it is out. */
   switchyard: {
     layers: {
-      far: [{ picture: "coilworks-sky-out" }],
+      far: SWITCHYARD_STORM,
       mid: [{ picture: "switchyard" }],
       near: [{ picture: "coilworks-rain" }],
     },
@@ -63,7 +68,7 @@ export const SWITCHYARD_BACKDROPS = {
   /** Close on a face there: the yard out of focus. */
   "switchyard-close": {
     layers: {
-      far: [{ picture: "coilworks-sky-out-soft" }],
+      far: softly(SWITCHYARD_STORM),
       mid: [{ picture: "switchyard-soft" }],
     },
     ground: "painted",
@@ -72,7 +77,7 @@ export const SWITCHYARD_BACKDROPS = {
   },
   "magnet-yard": {
     layers: {
-      far: STORM,
+      far: YARD_STORM,
       mid: [{ picture: "magnet-yard" }],
       near: [
         { picture: "coilworks-rain" },
@@ -98,7 +103,7 @@ export const SWITCHYARD_BACKDROPS = {
   /** Past the far gate: the Ring's great stair, dark, and the last lever. */
   "yard-gate": {
     layers: {
-      far: [{ picture: "coilworks-far" }],
+      far: GATE_STORM,
       mid: [{ picture: "yard-gate" }],
       near: [{ picture: "coilworks-rain" }],
     },

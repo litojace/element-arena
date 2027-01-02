@@ -32,6 +32,8 @@ const lines: Lines<typeof plaza> = {
   "plaza.place.leader.pin": "스피드왕",
   "plaza.place.pond.name": "낚시 연못",
   "plaza.place.pond.blurb": "낚싯줄 던지고 물고기 도감 채우기",
+  "plaza.place.story.name": "스토리",
+  "plaza.place.story.blurb": "누구 음이 어긋났는지 보러 가기",
   "plaza.fish.name.ember-minnow": "불씨 피라미",
   "plaza.fish.name.tide-guppy": "물결 구피",
   "plaza.fish.name.pebble-carp": "조약돌 잉어",
