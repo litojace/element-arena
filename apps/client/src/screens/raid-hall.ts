@@ -12,6 +12,7 @@ import {
 import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
 import { weeklyModel } from "../spire/weekly/tab";
 import { parse, patch } from "../ui/patch";
+import { sayNo } from "../ui/say-no";
 import { enter, markTabs, playTabSwitch, whenSettled } from "../ui/motion";
 import {
   raidMarkup,
@@ -59,6 +60,8 @@ export interface RaidHooks {
   /** Friends (to invite from somewhere else), the Wardrobe (to wear rewards). */
   friends(): void;
   wardrobe(): void;
+  /** To the story's stage that opens a locked boss. */
+  story?(stage: string): void;
   /** The Spire's page is showing (the Lobby's Spire card is then seen). */
   onSpire?(): void;
   /** Back out of the screen: to PLAY's mode screen, or the Lobby. */
@@ -89,6 +92,7 @@ const FOCUS_KEYS = [
   "data-raid-attack",
   "data-raid-back",
   "data-raid-start",
+  "data-raid-story",
 ];
 
 /**
@@ -303,6 +307,7 @@ export function openRaids(
     if (!t || !root().contains(t) || t.disabled) return;
     const d = t.dataset;
     if (d.raidCard) openBoss(d.raidCard as RaidBossId);
+    else if (d.raidSpire === "locked") sayNo(t);
     else if (d.raidSpire !== undefined) openSpire();
     else if (d.spirePreview) {
       // The page's preview follows the floor, and its large preview opens.
@@ -380,7 +385,10 @@ export function openRaids(
       view.attack = d.raidAttack as RaidAttack;
       render();
     } else if (d.raidStart) void start(d.raidStart === "solo");
-    else if (d.raidFriends !== undefined) {
+    else if (d.raidStory && hooks.story) {
+      panel.close();
+      hooks.story(d.raidStory);
+    } else if (d.raidFriends !== undefined) {
       panel.close();
       hooks.friends();
     } else if (d.raidWardrobe !== undefined) {
