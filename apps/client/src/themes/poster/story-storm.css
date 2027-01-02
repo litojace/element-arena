@@ -1,0 +1,32 @@
+/* Lightning in a comic's sky (story/comic/backdrops/lightning.ts). A bolt
+   flares in 0.14 s, sinks, flares once more and dies away in half a second;
+   then the sky is dark till its next turn, seconds later. Two flares in any
+   second at most. (Fifty rounds, five minutes: nobody looks longer.)
+   On Low graphics and with Reduce motion it stands lit. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-scene.is-striking {
+  animation: sc-strikes var(--strike-every) linear var(--strike-at) 50 both;
+}
+@keyframes sc-strikes {
+  0% {
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  5% {
+    opacity: 0.35;
+  }
+  8% {
+    opacity: 0.95;
+  }
+  11% {
+    opacity: 0.6;
+  }
+  18%,
+  100% {
+    opacity: 0;
+  }
+}

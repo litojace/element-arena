@@ -20,6 +20,7 @@ export interface PictureTiming {
    * `asLeg` it starts and stops as gently as an actor's leg without a gait
    * (comic-timing.ts), so a boat and who sits in it glide as one. One that
    * `falls` goes faster and faster, as a dropped thing does; one that
+   * `drifts` comes down at one pace, as the air lets a leaf; one that
    * `lands` is gone below that line (percent of the panel from the bottom),
    * so its place can lie under the ground: each stone of a fall goes into
    * the dust as it hits the ground, and none stops in the air.
@@ -30,6 +31,7 @@ export interface PictureTiming {
     ms: number;
     asLeg?: boolean;
     falls?: boolean;
+    drifts?: boolean;
     lands?: number;
   };
   /**
@@ -82,6 +84,7 @@ export function timed(
     slide && "is-sliding",
     slide?.asLeg && "is-leg",
     slide?.falls && "is-falling",
+    slide?.drifts && "is-drifting",
     grow && "is-growing",
     tilts && "is-tilting",
     always && "is-always",
