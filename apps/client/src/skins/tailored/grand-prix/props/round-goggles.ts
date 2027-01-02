@@ -7,6 +7,10 @@ import {
   type Pt,
 } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
+import {
+  goggle,
+  type Cup,
+} from "../../../../champion-redesign/plush/voltkit-goggles";
 import type { Fabric } from "../../fabric";
 import { ringEdges } from "../../props/tilted-ring";
 import type { Kit } from "../../types";
@@ -26,8 +30,8 @@ export interface RoundGoggles {
   y: number;
   apart: number;
   size: number;
-  /** The near lens in profile. */
-  near: string;
+  /** In profile: the near lens as drawn, or two cups that stand off the brow. */
+  near: string | { near: Cup; far: Cup };
 }
 const lens = (
   k: Kit,
@@ -87,7 +91,17 @@ export const roundGoggles = (
       softGlow(k, name, glass[1], [0, 0, 17]) + lens(k, name, goggles),
       placed,
     );
-  if (dir === "left") return band + lit("gl", near);
+  if (dir === "left") {
+    if (typeof near === "string") return band + lit("gl", near);
+    const colors = { dark: ink, glow: glass[1], accent: glass[0] };
+    const { at, out } = near.near;
+    return (
+      goggle(k, colors, "gf", near.far) +
+      band +
+      softGlow(k, "gl", glass[1], [at[0] + out[0], at[1] + out[1], 17]) +
+      goggle(k, colors, "gl", near.near)
+    );
+  }
   const bridge = `M94 ${y - 1.6}Q100 ${y - 4.6} 106 ${y - 1.6}`;
   return (
     band +
