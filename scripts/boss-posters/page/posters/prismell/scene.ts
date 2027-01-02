@@ -1,23 +1,26 @@
 // The Sun Atrium (GLSL), the glasshouse palace its raid is fought in: a round
 // hall of pale marble columns and round-headed windows in green iron, orange
 // trees in clay tubs, a glass dome, a low stage, two of the light relay's
-// crystal mirrors, two door leaves thrown open. Late sun falls through the dome
-// on the mirror ball, and the ball throws it back in colors.
+// crystal mirrors, two door leaves thrown open. Morning sun falls through the
+// dome in gold shafts, on the floor and on the mirror ball, and the ball throws
+// it back in colors.
 // The colors are the court's (scripts/court-blender/raid_sun_atrium/palette.py).
 import { DOORS } from "./doors";
 
-export const BEAMS = 4;
+export const BEAMS = 5;
 const MIRRORS = 2;
 
 const COLORS = /* glsl */ `
-const vec3 MARBLE = vec3(1.0, 0.93, 0.83), GOLD = vec3(0.90, 0.69, 0.35), IRON = vec3(0.37, 0.54, 0.46);
+const vec3 MARBLE = vec3(1.0, 0.93, 0.83), GOLD = vec3(0.90, 0.69, 0.35), IRON = vec3(0.25, 0.62, 0.43);
 const vec3 CLAY = vec3(0.76, 0.46, 0.29), LEAF = vec3(0.30, 0.50, 0.22), ORANGE = vec3(0.98, 0.58, 0.20);
-const vec3 HAZE = vec3(0.88, 0.76, 0.60), SKY_HIGH = vec3(0.10, 0.45, 0.66), SKY_LOW = vec3(0.58, 0.82, 0.84), TREES = vec3(0.42, 0.62, 0.38);
+const vec3 HAZE = vec3(0.97, 0.89, 0.76), SKY_HIGH = vec3(0.20, 0.55, 0.94), SKY_LOW = vec3(0.62, 0.84, 1.0), TREES = vec3(0.40, 0.68, 0.34);
 /** To the sun, over the dome's left. */
 const vec3 SUN = vec3(-0.42, 0.84, -0.34);
 /** The mirror ball: its middle and its reach. */
 uniform vec4 uBall;
+/** Each beam: where from and how wide there, where to and how wide there. */
 uniform vec4 uBeams[${BEAMS}];
+uniform vec4 uEnds[${BEAMS}];
 uniform vec3 uTints[${BEAMS}];
 uniform vec3 uMirrors[${MIRRORS}];
 /** How far from the middle the open doors reach. */
@@ -90,7 +93,9 @@ vec2 bays(vec3 p) {
   vec2 c = vec2(at.x, r * cos(asin(clamp(at.x / max(r, 0.01), -1.0, 1.0))) - (WALL - 2.0));
   float round_ = length(c), shaft = round_ - 0.72 + 0.03 * cos(atan(c.x, c.y) * 14.0) + 0.012 * p.y;
   shaft = min(shaft, max(round_ - 1.12, p.y - 0.42));
-  shaft = min(shaft, max(round_ - 0.60 - 0.55 * smoothstep(8.0, 9.2, p.y), 8.0 - p.y));
+  shaft = min(shaft, max(round_ - 0.60 - 0.50 * smoothstep(8.0, 8.9, p.y), 8.0 - p.y));
+  // Its capital ends in a slab right under what the columns carry.
+  shaft = min(max(shaft, p.y - 8.85), max(round_ - 1.22, abs(p.y - 8.97) - 0.13));
   d = nearer(d, vec2(shaft, 1.0));
   float trim = min(length(vec2(round_ - 0.84, p.y - 0.56)), length(vec2(round_ - 0.74, p.y - 7.95))) - 0.15;
   trim = min(trim, length(vec2(round_ - 0.78, p.y - 1.9)) - 0.07);
@@ -101,6 +106,8 @@ vec2 bays(vec3 p) {
   float beam = max(WALL - 2.9 - r, abs(p.y - 9.95) - 0.75);
   d = nearer(d, vec2(beam, 1.0));
   d = nearer(d, vec2(min(length(vec2(r - WALL + 2.9, p.y - 9.25)), length(vec2(r - WALL + 2.9, p.y - 10.65))) - 0.17, 2.0));
+  // Over each column a gilt ball, where the dome's rib springs from the cornice.
+  d = nearer(d, vec2(length(vec3(at.x, p.y - 10.86, r - WALL + 2.95)) - 0.36, 2.0));
   vec3 up = q - vec3(0, 10.6, 0); float dome = (WALL - 2.4 - length(up * vec3(1.0, 1.35, 1.0))) / 1.35;
   if (p.y > 10.0) {
     d = nearer(d, vec2(dome, 4.0));
@@ -158,17 +165,15 @@ vec3 nearFacing(vec3 p, float e_) {
 }
 `;
 const PAINT = /* glsl */ `
-/** Beams on their way to the ball, in front of what the ray hits. */
+/** The light shafts in front of what the ray hits. */
 vec3 beams(vec3 from, vec3 way, float far) {
   vec3 c = vec3(0.0);
   for (int i = 0; i < ${BEAMS}; i++) {
-    vec3 a = uBeams[i].xyz, to = uBall.xyz - a; float long_ = length(to);
-    vec3 b = uBall.xyz - to / long_ * uBall.w * 0.9;
-    vec3 u = b - a, w = from - a;
+    vec3 a = uBeams[i].xyz, u = uEnds[i].xyz - a, w = from - a;
     float uu = dot(u, u), uv_ = dot(u, way), uw = dot(u, w), vw = dot(way, w), under = uu - uv_ * uv_;
     float k = clamp((uw - uv_ * vw) / max(under, 1e-4), 0.0, 1.0), t = max(0.0, k * uv_ - vw);
     if (t > far) continue;
-    float wide = mix(uBeams[i].w, uBall.w * 0.72, k), d = length(from + way * t - (a + u * k));
+    float wide = mix(uBeams[i].w, uEnds[i].w, k), d = length(from + way * t - (a + u * k));
     float is = smoothstep(wide, wide * 0.80, d) * 0.55 + smoothstep(wide * 0.62, 0.0, d) * 0.45;
     // Dust turns over slowly in it.
     float dust = 0.72 + 0.56 * fbm3((from + way * t) * vec3(0.7, 0.35, 0.7) + float(i) * 9.0);
@@ -176,21 +181,38 @@ vec3 beams(vec3 from, vec3 way, float far) {
   }
   return c;
 }
+/** Where a shaft lands on the floor: its pool of light. */
+vec3 pools(vec3 p) {
+  vec3 c = vec3(0.0);
+  for (int i = 0; i < ${BEAMS}; i++) {
+    vec3 a = uBeams[i].xyz, u = uEnds[i].xyz - a;
+    float k = dot(p - a, u) / dot(u, u);
+    if (k < 0.9) continue;
+    float wide = uEnds[i].w, d = length(p - a - u * k);
+    c += uTints[i] * smoothstep(wide * 1.05, wide * 0.80, d);
+  }
+  return c;
+}
 /** All the light on something at p facing n, but the ball's spots. */
 vec3 fall(vec3 p, vec3 n) {
   vec3 to = uBall.xyz - p; float far = length(to);
   // The sun down through the dome, the sky all round, the warm floor from below, and the ball's own glow.
-  vec3 c = vec3(0.50, 0.46, 0.47) * (0.72 + 0.28 * stepped(n.y * 0.5 + 0.5, 4.0));
-  c += vec3(0.74, 0.55, 0.30) * stepped(dot(n, SUN), 5.0);
+  vec3 c = vec3(0.66, 0.59, 0.57) * (0.74 + 0.28 * stepped(n.y * 0.5 + 0.5, 4.0));
+  c += vec3(0.70, 0.56, 0.34) * stepped(dot(n, SUN), 5.0);
   c += vec3(0.20, 0.13, 0.07) * clamp(-n.y, 0.0, 1.0);
   c += vec3(1.0, 0.86, 0.62) * stepped(clamp(dot(n, to / far) * 0.7 + 0.3, 0.0, 1.0) * 46.0 / (52.0 + far * far), 5.0) * 0.55;
   return c;
+}
+/** The morning sky at a height of 0 to 1, a soft cloud or two in it. */
+vec3 morning(vec2 at, float high) {
+  float cloud = smoothstep(0.50, 0.74, fbm2(at * vec2(1.0, 2.2) + 4.0) * 0.72 + fbm2(at * vec2(3.1, 5.0) + 11.0) * 0.28);
+  return mix(mix(SKY_LOW, SKY_HIGH, high), vec3(1.0, 0.985, 0.95), cloud * 0.72);
 }
 /** The garden outside, out of focus: trees along the foot, sky over them. */
 vec3 outside(float a, float y) {
   float tops = 3.4 + 1.5 * fbm2(vec2(a * 7.0, 3.0)) + 0.5 * fbm2(vec2(a * 30.0, 8.0));
   vec3 green = mix(TREES * 0.72, TREES * 1.25, fbm2(vec2(a * 26.0, y * 1.7)));
-  return mix(green, mix(SKY_LOW, SKY_HIGH, smoothstep(3.0, 11.0, y)), smoothstep(-0.45, 0.45, y - tops));
+  return mix(green, morning(vec2(a * 4.0, y * 0.3), smoothstep(3.0, 11.0, y)), smoothstep(-0.45, 0.45, y - tops));
 }
 /** A window's panes and its bars: clear glass, colored in its round head. */
 vec3 windowGlass(vec3 q, vec2 at, float y, out float bar) {
@@ -223,10 +245,9 @@ vec3 nearColor(vec3 p, vec3 n, vec3 way, float thing, out float glow) {
       float high = atan((p.y - 10.6) * 1.35, length(q.xz)), a = atan(q.x, q.z);
       vec2 cell = vec2(a * 14.0 / 6.28318 * 3.0, high * 8.4), in_ = abs(fract(cell) - 0.5);
       bar = smoothstep(0.458, 0.482, max(in_.x, in_.y));
-      c = mix(SKY_LOW, SKY_HIGH, smoothstep(-0.1, 0.6, high)) * (0.93 + 0.12 * hash2(floor(cell)));
+      c = morning(vec2(a * 3.0, high * 2.4), smoothstep(-0.1, 0.6, high)) * (0.96 + 0.07 * hash2(floor(cell)));
       // Brightest where the sun stands behind it.
       c += vec3(0.42, 0.30, 0.10) * smoothstep(0.5, 1.0, dot(normalize(vec3(q.x, (p.y - 6.0), q.z)), normalize(vec3(-0.55, 0.62, 0.56))));
-      c *= 0.90;
     }
     c = mix(c, IRON * 0.72, bar * 0.9);
     return c + thrown * 0.18;
@@ -272,7 +293,7 @@ vec3 laid(vec2 at, float px, out float line) {
   float gap = min((0.5 - across) / many * 6.28318 * r, 1.1 - along);
   line = smoothstep(0.05 + px, 0.02, gap) * min(1.0, 0.05 / px);
   float odd = mod(floor(a / 6.28318 * many + row * 0.5) + row, 2.0);
-  return mix(vec3(0.60, 0.53, 0.44), vec3(0.76, 0.69, 0.57), odd);
+  return mix(vec3(0.72, 0.63, 0.50), vec3(0.88, 0.81, 0.68), odd);
 }
 /** The stage's border, as the floor of its raid has: small stones of honey, ivory, sage and teal in a zigzag. */
 vec3 mosaic(vec2 at, vec3 marble) {
@@ -304,6 +325,7 @@ Seen atrium(vec3 from, vec3 way) {
   vec3 c = own * fall(p, vec3(0.0, 1.0, 0.0)) * 1.05;
   c = mix(c, GOLD * 0.62, line * 0.8);
   c = mix(c, mirrored, mix(0.26, 0.62, pow(1.0 - clamp(-way.y, 0.0, 1.0), 4.0)));
+  c += pools(p) * own * 0.85;
   c += spots(p, vec3(0.0, 1.0, 0.0)) * (0.50 + own) * 1.0;
   // Prismell's foot shades what it lies on: soft and wide away from the beams, dark right at its hem.
   if (onStage) {
@@ -320,7 +342,7 @@ Seen atrium(vec3 from, vec3 way) {
 Seen scene(vec3 from, vec3 way) {
   Seen s = atrium(from, way);
   vec3 star = normalize(uBall.xyz + vec3(1.2, 0.0, 0.0) - from);
-  s.color *= mix(vec3(1.0), vec3(0.68, 0.72, 0.80), smoothstep(0.20, 0.62, length(way - star)));
+  s.color *= mix(vec3(1.0), vec3(0.80, 0.80, 0.86), smoothstep(0.20, 0.62, length(way - star)));
   return s;
 }
 `;

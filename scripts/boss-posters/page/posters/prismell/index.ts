@@ -1,4 +1,4 @@
-// Prismell: the star of its own glasshouse. Late sun falls through the Sun
+// Prismell: the star of its own glasshouse. Morning sun falls through the Sun
 // Atrium's dome on its shell, the light relay's mirrors are its spotlights, and
 // the shell throws their colors over the whole hall.
 //
@@ -30,18 +30,31 @@ const ballOf = ({ at: [x, y, z], tall }: Stood): Vec => [
   y + (0.5 - BALL.down) * tall,
   z,
 ];
-/** A beam: where from, how wide there, and its color. */
-type Beam = [from: Vec, wide: number, color: Vec];
-const SUN: Vec = [1.0, 0.9, 0.62],
-  ROSE: Vec = [1.0, 0.72, 0.62],
+/** A beam: where from, where to, how wide at each end, and its color. */
+type Beam = [from: Vec, to: Vec, wide: [number, number], color: Vec];
+const SUNLIGHT: Vec = [0.92, 0.66, 0.26],
   GOLD: Vec = [1.0, 0.78, 0.34];
-/** Two fall from the dome, two come off the mirrors. */
-const beamsOf = ({ places: p }: Picture): Beam[] => [
-  [p.highLeft, 0.55, SUN],
-  [p.highRight, 0.5, ROSE],
-  [mirrorAt(p.mirror0), 0.34, GOLD],
-  [mirrorAt(p.mirror1), 0.34, GOLD],
+/** From anything in the hall back along the sun's rays, out through the dome. */
+const SUNWARD: Vec = [-11.5, 13.5, 9.5];
+/** The sun's rays all fall one way. */
+const shaft = (to: Vec, wide: number): Beam => [
+  [to[0] + SUNWARD[0], to[1] + SUNWARD[1], to[2] + SUNWARD[2]],
+  to,
+  [wide, wide],
+  SUNLIGHT,
 ];
+/** Three shafts of sun, one on the ball and two on the floor; two beams come off the mirrors. */
+const beamsOf = ({ bosses: [boss], places: p }: Picture): Beam[] => {
+  const ball = ballOf(boss),
+    reach = boss.tall * BALL.reach;
+  return [
+    shaft(ball, reach * 0.6),
+    shaft(p.sunLeft, 0.9),
+    shaft(p.sunRight, 1.1),
+    [mirrorAt(p.mirror0), ball, [0.34, reach * 0.72], GOLD],
+    [mirrorAt(p.mirror1), ball, [0.34, reach * 0.72], GOLD],
+  ];
+};
 /** A mirror's middle, over its plinth's foot. */
 const mirrorAt = ([x, , z]: Vec): Vec => [x, 3.35, z];
 
@@ -50,8 +63,8 @@ const HERO: Picture = {
   eye: { from: EYE, to: [0, 3.5, 0], tall: 42 },
   bosses: [prismell([0.05, 3.61, -1.8], 7.35)],
   places: {
-    highLeft: [-9.5, 15, 7],
-    highRight: [10.5, 15, 7],
+    sunLeft: [-4.6, 0, 6.5],
+    sunRight: [6.1, 0, 1.2],
     mirror0: [-7.4, 0, 5],
     mirror1: [7.0, 0, 4.4],
     doors: [4.75, 0, 0],
@@ -70,8 +83,9 @@ export const PRISMELL: Poster = {
     return {
       uAir: 60,
       uBall: [...ballOf(boss), boss.tall * BALL.reach],
-      uBeams: beams.map(([from, wide]) => [...from, wide]),
-      uTints: beams.map(([, , color]) => color),
+      uBeams: beams.map(([from, , [wide]]) => [...from, wide]),
+      uEnds: beams.map(([, to, [, wide]]) => [...to, wide]),
+      uTints: beams.map(([, , , color]) => color),
       uMirrors: [places.mirror0, places.mirror1],
       uDoors: places.doors[0],
     };
@@ -85,8 +99,8 @@ export const PRISMELL: Poster = {
       bosses: [prismell([0.05, 3.28, -1.8], 6.55)],
       places: {
         ...HERO.places,
-        highLeft: [-6.5, 15, 7],
-        highRight: [7, 15, 7],
+        sunLeft: [-3.4, 0, 6.5],
+        sunRight: [3.6, 0, 5],
         mirror0: [-5.5, 0, 6.5],
         mirror1: [5.2, 0, 5],
         doors: [2.65, 0, 0],
