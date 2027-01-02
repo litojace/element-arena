@@ -215,3 +215,14 @@ basic, the inputs a battle sends, Moon Hop escaping with the stick away,
 screenshots at 667×375, 844×390 and 852×393),
 `tests/visual/mobile-combat-layout.spec.ts` and
 `tests/visual/touch-target.spec.ts`.
+
+## Buttons beside the joystick
+
+A phone gives a button no click while another finger holds the joystick, nor
+for the first tap after a thumb flicked off it (the browser takes that tap for
+the end of a scroll). The skill buttons act as the finger lands. Every other
+button a player may press in a fight (the gear, the chat and its lines, the
+training's Skip and Next, a question over the court, the settings dialog)
+answers the finger's lift: `pressOnLift(root)` in
+`apps/client/src/input/press-on-lift.ts`. A new one needs it too;
+`tests/visual/press-on-lift.spec.ts` presses them with two real touches.
