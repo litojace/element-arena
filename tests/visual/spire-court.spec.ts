@@ -21,6 +21,7 @@ import {
   readFighters,
   readHeroAs,
 } from "./fighter-contrast";
+import { tideFrontContrast } from "./tide-front-contrast";
 import { SPIRE_BUILT_TOP } from "../../packages/shared/src/spire";
 import { RAID_OVERSCROLL } from "../../apps/client/src/raid-camera";
 import { somnaraPads } from "../../packages/shared/src/raid-somnara";
@@ -1642,13 +1643,21 @@ test("floor 40: Snoozaku's Cloud Deck with its summit grade, painted on floor 39
       light.plain.middle.lum * 0.75,
     );
     // Every rune's enamel and the tide's pale rings read at least as well
-    // as on the raid's own deck. The sleep mist darkens a night-blue quilt less
-    // than the old pale deck: the tide's lit cloud front and the pads' rings
-    // tell it there (boss-skills/snoozaku/tide.ts).
+    // as on the raid's own deck.
     expect(graded.glyph).toBeGreaterThanOrEqual(plain.glyph * 0.98);
     expect(graded.lilac).toBeGreaterThanOrEqual(plain.lilac * 0.98);
     expect(graded.ivory).toBeGreaterThanOrEqual(plain.ivory * 0.98);
     expect(graded.mist).toBeGreaterThan(plain.mist * 0.6);
+    // The sleep mist darkens a night-blue quilt little: what says how far the
+    // tide has come there is its lit cloud front.
+    const front = await tideFrontContrast(page, "__spireGame");
+    await snap(page, info, "spire-court-floor-40-dream-tide-844x390");
+    expect(front.length).toBeGreaterThan(20);
+    // Nine in ten (the loose clouds may ride over a spot that is read): 5.7
+    // or more on the quilt, about 1 with a front as dark as the floor.
+    const tenth = front.sort((a, b) => a - b)[Math.floor(front.length / 10)];
+    console.log(JSON.stringify({ tideFront: tenth }));
+    expect(tenth).toBeGreaterThan(4.5);
     expect(errors).toEqual([]);
   } finally {
     await context.close();
