@@ -42,7 +42,7 @@ def pool():
     deep = 0.12 * np.clip((1 - rim) / 0.34, 0, 1) ** 1.3  # so thin at its edge that the sand shows
     lit = smooth(0.984, 0.992, rim) * smooth(0.56, 0.68, wn.at(x, y, 0.30, 523, 3)) * 0.35
     way = slice(None, None, -1)
-    water = still_water.over("tide-pool", x[way], y[way], np.full(x.shape, LEVEL), deep[way], lit[way], still_water.mirror("tide-pool", bed="#e8d2c8", waves=0.10, most=0.92))
+    water = still_water.over("tide-pool", x[way], y[way], np.full(x.shape, LEVEL), deep[way], lit[way], still_water.mirror("tide-pool", bed="#c8a07c", light="#dfae88", waves=0.10, most=0.92))
     water.visible_shadow = False  # or the shell under it lies in its shade
 
 

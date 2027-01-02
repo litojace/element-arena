@@ -1,9 +1,15 @@
 """At the idol's own foot in the evening, on the sand Crabalot banked up there:
 broken columns to both sides, the idol on its steps in the middle
 (shallows-throne)."""
+from types import SimpleNamespace
+
+import numpy as np
+
 from causeway import FAR, NEAR, Causeway, build_causeway
 from lagoon_court import kingdom
 from raid_lagoon import molded
+from shallows_sky.views import PANEL
+from standing import pebbles
 
 DEEP = 0.62  # how far down it goes
 
@@ -20,6 +26,9 @@ def sandbank(place):
     bank = molded.bank("idol-sand", a, b, (FAR - NEAR) * 100 + 10, kingdom.high(DEEP), 23, bricked=True)
     bank.location.z = -DEEP
     kingdom.at_sundown("idol-sand")
+    r = np.random.default_rng(8)
+    spots = [(float(r.uniform(0, 3600)), float(r.uniform(NEAR + 0.3, FAR - 0.3))) for _ in range(70)]
+    pebbles(SimpleNamespace(at=lambda unit, away: (*PANEL.spot(unit, away), 0.0)), spots, colour="#a89a8c", light="#d9cbb4")
 
 
 def build(camera, look_only=False):

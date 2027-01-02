@@ -23,7 +23,7 @@ def high(z):
     return z * UP
 
 
-EVENING = np.array([1.26, 1.06, 0.80, 1.0], np.float32)  # what the low sun makes of his sand
+EVENING = np.array([1.18, 1.15, 0.84, 1.0], np.float32)  # what the low sun makes of his sand
 
 
 def at_sundown(*names):

@@ -7,7 +7,7 @@ from noise import mix, rgb, smooth
 import world_noise as wn
 from drifts import Drifts
 
-from . import kingdom
+from . import kingdom  # noqa: F401
 from raid_lagoon import drawn
 from raid_lagoon import palette as P
 
@@ -15,7 +15,7 @@ F = np.float32
 MIDDLE, TIMES = (0.0, 7.85), 1.42  # the shell's middle, and how much larger than in the fight
 WIDE = 2.0 * TIMES                 # how far out its coil reaches
 DUG = 0.016
-LIT = kingdom.EVENING[:3] ** 0.45 * 1.08  # the floor lies flat: the sun reaches it, if low
+LIT = np.array([1.05, 1.14, 0.98], F)  # the low sun is orange enough: his sand stays honey
 
 
 def shell(x, y, slant):
