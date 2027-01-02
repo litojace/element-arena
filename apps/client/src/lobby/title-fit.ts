@@ -1,7 +1,8 @@
 /**
  * The size of the titles on the Lobby's stage. No title is ever cut: the
- * icons shrink first, then the letters, then the icons again, and everybody in a row takes the same
- * size (owner, 2 Jan 2027). Styled by themes/poster/lobby-titles.css, which
+ * words
+ * stay on one line where that fits, the icons shrink first, then the letters,
+ * then the icons again, and everybody in a row takes the same size (owner, 2 Jan 2027). Styled by themes/poster/lobby-titles.css, which
  * reads --title-k and --title-badge.
  */
 /** An icon's height in letters' heights, largest first. */
@@ -22,6 +23,23 @@ export interface TitleWidth {
   words: number;
   icons: boolean;
 }
+/** The smallest letters, in shares of `px`, and icons a title may have. */
+const smallestLetters = (px: number) =>
+  Math.min(...LETTERS.filter((letters) => px * letters >= SMALLEST_PX), 1);
+/** Whether a title this wide, in one line, fits at the smallest size. */
+export const fitsOneLine = (
+  title: TitleWidth,
+  px: number,
+  air: number,
+  room: number,
+) => {
+  const letters = smallestLetters(px);
+  return (
+    letters * title.words +
+      (title.icons ? 2 * (letters * TINY_BADGES[0] * px + air) : 0) <=
+    room
+  );
+};
 /**
  * The largest size at which every title fits, its letters `px` high at full
  * size; `air`: what stands between an icon and the words.
@@ -57,18 +75,23 @@ function fit(root: HTMLElement, titles: HTMLElement[], room: number) {
   const now = Number(root.style.getPropertyValue("--title-k")) || 1,
     icon = shown.find((title) => title.querySelector(".title-badge")),
     px = parseFloat(getComputedStyle(shown[0]).fontSize) / now,
-    size = titleFit(
-      // (offsetWidth is rounded: a pixel more is never too little.)
+    air = icon
+      ? parseFloat(getComputedStyle(icon.querySelector("span")!).marginLeft)
+      : 0,
+    // (offsetWidth is rounded: a pixel more is never too little.)
+    widths = () =>
       shown.map((title) => ({
         words: (title.querySelector("span")!.offsetWidth + 1) / now,
         icons: !!title.querySelector(".title-badge"),
-      })),
-      px,
-      icon
-        ? parseFloat(getComputedStyle(icon.querySelector("span")!).marginLeft)
-        : 0,
-      room,
-    );
+      }));
+  // One line wherever it fits; the longest keep their two.
+  const line = (title: HTMLElement, one: boolean) =>
+    title.classList.toggle("is-one-line", one);
+  shown.forEach((title) => line(title, true));
+  widths().forEach((width, i) =>
+    line(shown[i], fitsOneLine(width, px, air, room)),
+  );
+  const size = titleFit(widths(), px, air, room);
   root.style.setProperty("--title-k", String(size.letters));
   root.style.setProperty("--title-badge", `${size.badge}em`);
 }

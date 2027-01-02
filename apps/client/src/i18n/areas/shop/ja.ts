@@ -1315,7 +1315,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.international-master": "国際マスター",
   "shop.title.grandmaster": "グランドマスター",
   "shop.title.international-grandmaster": "国際GM",
-  "shop.title.legendary-grandmaster": "伝説のグランドマスター",
+  "shop.title.legendary-grandmaster": "伝説のGM",
   "shop.title.green-thumb": "緑の指",
   "shop.title.master-grower": "栽培の達人",
   "shop.title.harvest-legend": "収穫の伝説",

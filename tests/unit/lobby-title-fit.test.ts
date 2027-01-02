@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  fitsOneLine,
   titleFit,
   type TitleWidth,
 } from "../../apps/client/src/lobby/title-fit";
@@ -51,5 +52,13 @@ describe("the size of the Lobby's titles", () => {
     const bare = [{ words: 128, icons: false }];
     expect(titleFit(bare, 11, 3, 130).letters).toBe(1);
     expect(titleFit(iconed(128), 11, 3, 130).letters).toBeLessThan(1);
+  });
+  it("keeps a title on one line down to the smallest size, then parts it", () => {
+    const bare = (words: number) => ({ words, icons: false });
+    expect(fitsOneLine(bare(122), 10, 3, 110)).toBe(true);
+    expect(fitsOneLine(bare(123), 10, 3, 110)).toBe(false);
+    // Two icons and their air take their share.
+    expect(fitsOneLine(iconed(80)[0], 10, 3, 110)).toBe(true);
+    expect(fitsOneLine(iconed(95)[0], 10, 3, 110)).toBe(false);
   });
 });
