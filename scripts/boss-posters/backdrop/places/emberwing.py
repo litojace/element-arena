@@ -11,7 +11,7 @@ from raid_sky_terrace import columns
 
 from . import clouds, ground
 
-LIGHT = Light(sun=1.5, sun_colour="#ffc08a", soft=0.10, sky=0.55, sky_colour="#a99be0", front=0.42, front_colour="#d9b6c8")
+LIGHT = Light(sun=1.5, sun_colour="#ffc08a", soft=0.10, sky=0.95, sky_colour="#b9a0dc", front=0.95, front_colour="#d9b6c8")
 SUN = (-0.70, -0.42, -0.30)
 FOG_LIGHT = Light(sun=3.4, sun_colour="#ffc79a", sky=0.45, sky_colour="#a68fd8"), (-0.45, -0.70, 0.30)
 AIR = Air(haze="#c98a94", near=18, far=70, least=0, most=0.35, lift="#0a0610", warm="#ffeeda", pen=1.15,
@@ -35,10 +35,13 @@ def build(view, coarse):
 
 def lamps(view):
     at = view["bosses"][0]
-    return {"coals": ((at["at"][0], at["at"][1] - 0.3 * at["tall"], -0.4), 0.9, 55 * view["units"] ** 2 * 6, "#ff9a48")}
+    fire = view["places"]["crater"]
+    far = view["units"] ** 2
+    return {"fire": ((fire[0], fire[1] + 3.5, fire[2] - 1.0), 1.5, 2600 * far, "#ff8a3c"),
+            "coals": ((at["at"][0], at["at"][1] - 0.3 * at["tall"], -0.4), 0.9, 4200 * far, "#ff9a48")}
 
 
-def sky(layer, across, up):
+def sky(across, up):
     img = mix(rgb(LOW), rgb(MID), smooth(0.02, 0.16, up))
     img = mix(img, rgb(HIGH), smooth(0.14, 0.38, up))
     img = mix(img, rgb(TOP), smooth(0.34, 0.72, up))

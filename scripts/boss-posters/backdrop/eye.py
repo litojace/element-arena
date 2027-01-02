@@ -48,3 +48,9 @@ def rays(view, shape):
     way = (ahead + u * right + v * up).astype(np.float32)
     along = np.maximum(way[..., 2], 0.05)
     return way[..., 0] / along, way[..., 1] / along
+
+
+def on_floor(view, spot):
+    """The game's px under a spot of the poster's world."""
+    (x, y), k = view["spot"], view["units"]
+    return x + spot[0] * k * 100, y - spot[2] * k * 65

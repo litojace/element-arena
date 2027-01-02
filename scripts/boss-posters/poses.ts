@@ -17,7 +17,7 @@ export interface PosterPose extends Omit<CutOrder, "reshape"> {
   puts?: HeldLumiwick;
   /** A Storm Twin only: the face it puts on. */
   held?: HeldUmbrella;
-  /** Cragmuff, Prismell and Tidelotl: how far down on their feet the poster looks, in degrees. */
+  /** Cragmuff, Prismell, Tidelotl and Inkpurr: how far down on their feet, or his pool, the poster looks, in degrees. */
   seen?: number;
 }
 /** 7 times the battle's size: larger than any poster shows a boss. */
@@ -40,6 +40,7 @@ const INKPURR = {
   shines: "^moon",
   unseen: 0.04,
   shown: "_0(_|$)|^(moon$|bead|puddle|run|drop)",
+  seen: 15,
 } as const;
 /** Asleep, and snoring so hard that its cradle rocks. */
 const SNOOZAKU = {

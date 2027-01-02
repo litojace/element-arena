@@ -2,6 +2,7 @@
 // every part; here he glares, smirks with two small fangs, and holds his pot's
 // rim with both paws, his weight on them.
 import { canvas2d } from "../../../apps/client/src/app/canvas2d";
+import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import type { InkpurrDesign } from "../../../apps/client/src/boss-redesign/inkpurr/design";
 import { shoulderAt } from "../../../apps/client/src/boss-redesign/inkpurr-pot/build";
 import {
@@ -18,6 +19,7 @@ import type { InkBuild } from "../../../apps/client/src/boss-redesign/inkpurr/sk
 import type { PieceSpec } from "../../../apps/client/src/boss-redesign/kit/atlas";
 import type { Ctx } from "../../../apps/client/src/boss-redesign/kit/brush";
 import {
+  DEG,
   VIEWS,
   add,
   vec,
@@ -182,7 +184,27 @@ const blushOnCheeks = (piece: PieceSpec): PieceSpec => ({
   },
 });
 
-export function holdInkpurr(design: InkpurrDesign): InkpurrDesign {
+/** How far over his pot's foot the game paints the middle of his pool. */
+const POOL_OVER = 6;
+/** The ink he stands in, as flat on the floor as an eye `down` degrees over it sees it. */
+const lyingFlat =
+  (down: number) =>
+  (piece: PieceSpec): PieceSpec => ({
+    ...piece,
+    paint(ctx) {
+      const flat = Math.sin(down * DEG) / WORLD_ART.groundY;
+      ctx.save();
+      ctx.transform(1, 0, 0, flat, 0, POOL_OVER * flat);
+      piece.paint(ctx);
+      ctx.restore();
+    },
+  });
+
+/** `down`: how many degrees the poster looks down on the floor he is on. */
+export function holdInkpurr(
+  design: InkpurrDesign,
+  down: number,
+): InkpurrDesign {
   const { build } = design,
     { temper } = build;
   if (!temper)
@@ -192,6 +214,7 @@ export function holdInkpurr(design: InkpurrDesign): InkpurrDesign {
       [`mouth_${VIEW}_smirk`]: twoFangs(build),
       [`arm_${VIEW}_L_rest_0`]: grips,
       [`lid_${VIEW}`]: smoothed,
+      puddle: lyingFlat(down),
       [`pot_${VIEW}_1`]: (piece) => smoothed(pressed(piece)),
     },
     // A piece cut in cells shows hairlines between them at this size.

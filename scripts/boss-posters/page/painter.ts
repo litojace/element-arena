@@ -166,7 +166,7 @@ export async function paintPoster(
     throw Error("paintPoster: no float pictures on this machine");
   const [sheets, behind] = await Promise.all([
       Promise.all(told.bosses.map((b) => bossSheets(cuts, b.pose))),
-      poster.backdrop && behindOf(cuts, poster.boss, name),
+      poster.backdrop && behindOf(cuts, poster.boss, name, poster.backdrop.sky),
     ]),
     eye = eyeOf(told),
     picture = grounded(told, sheets, eye),
@@ -219,6 +219,7 @@ export async function paintPoster(
   const arena = behind && {
     painted: pictureTexture(gl, behind.painted),
     far: farTexture(gl, behind),
+    sky: behind.sky && pictureTexture(gl, behind.sky),
   };
   const stood = picture.bosses.map((b, i) => stand(b, sheets[i], eye)),
     see = seer(picture, eye, w, h),
@@ -243,6 +244,7 @@ export async function paintPoster(
     if (arena && made === scene) {
       put("uBehind", arena.painted, MOST * 2);
       put("uBehindFar", arena.far, MOST * 2 + 1);
+      if (arena.sky) put("uBehindSky", arena.sky, MOST * 2 + 2);
     }
     if (made === finish) {
       put("uColor", color, MOST * 2);

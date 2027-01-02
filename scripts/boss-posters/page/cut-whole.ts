@@ -42,7 +42,9 @@ async function reshapeFor({ boss, held, seen, puts }: PosterPose) {
   if (boss === "gloomshade") {
     // Only when he is cut: his pot is not on every branch yet.
     const { holdInkpurr } = await import("./hold-inkpurr");
-    return (design: object) => holdInkpurr(design as InkpurrDesign);
+    if (!seen)
+      throw new Error("gloomshade: say how far down on its pool (seen)");
+    return (design: object) => holdInkpurr(design as InkpurrDesign, seen);
   }
   if (!seen) return undefined;
   const hold = SEEN[boss];

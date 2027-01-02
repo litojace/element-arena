@@ -1,12 +1,12 @@
 // Snoozaku: asleep on duty, and snoring so hard that its cradle rears
-// back, the clouds over the deck tear open, its lamp shakes its stars out and
+// back, the clouds over its bed tear open, its lamp shakes its stars out and
 // the dreams fly out of its net, over our heads.
 //
-// Far to near: the night and the torn lid of cloud, the sea of cloud, the rail,
-// the columns, its shadow on the deck, Snoozaku over it (as its rig lays it),
-// the boat, the fish, the snore, the sheep.
+// Far to near: the night and the torn lid of cloud, the sea of cloud, the
+// headboard, the pillows, its shadow on the blanket, Snoozaku over it (as its
+// rig lays it), the boat, the fish, the snore, the sheep.
 import type { Picture, Poster, Stood, Vec } from "../../poster";
-import { COLUMNS, LIT, BANKS, SCENE, STARS } from "./scene";
+import { LIT, SCENE, STARS } from "./scene";
 import { MOONLIT, breathe } from "./breath";
 import { SEA } from "./sky";
 
@@ -16,16 +16,7 @@ const flying = (pose: string, at: Vec, tall: number, tilt: number): Stood => ({
   tall,
   tilt,
 });
-/** The deck's columns: x, z, how tall, unused. */
-const STANDING = [
-  [-10.8, 2.5, 9.5, 0],
-  [-11.8, 8.5, 9.5, 0],
-  [-12.4, 14, 9.5, 0],
-  [10.4, 2.5, 9.5, 0],
-  [11.4, 8.5, 9.5, 0],
-  [12, 14, 9.5, 0],
-] as const;
-/** Shaken out of its lamp: down in an arc, and off over the deck in bounces. */
+/** Shaken out of its lamp: down in an arc, and off over the blanket in bounces. */
 const SHAKEN = [
   [6.3, 6.5, -0.6, 0.3],
   [6.9, 5.5, -0.9, 0.42],
@@ -39,20 +30,8 @@ const SHAKEN = [
   [-3.4, 0.36, 6.5, 0.36],
   [8.2, 0.4, 2.0, 0.4],
 ] as const;
-/** Cloud lapping round the columns' feet and over the rail, no two alike. */
-const SPILLED = [
-  [-9.8, 0.15, 3.6, 4.0],
-  [-6.4, 0.9, 14.8, 4.6],
-  [10.8, 0.1, 6.6, 3.3],
-] as const;
-if (
-  STANDING.length !== COLUMNS ||
-  SHAKEN.length !== STARS ||
-  SPILLED.length !== BANKS
-)
-  throw new Error(
-    "Snoozaku: the scene counts its columns, stars or clouds wrongly",
-  );
+if (SHAKEN.length !== STARS)
+  throw new Error("Snoozaku: the scene counts its stars wrongly");
 /** Its mouth on its cutout: across and down it. */
 const MOUTH = [0.34, 0.77] as const;
 /** How wide the cloud it snores is, against its own height. */
@@ -72,7 +51,8 @@ export const SNOOZAKU: Poster = {
   boss: "somnara",
   scene: SCENE,
   bossLight: LIT,
-  uniforms({ size, bosses: [{ at }] }) {
+  backdrop: { sky: false },
+  uniforms({ size }) {
     return {
       uAir: 44,
       uTorn:
@@ -80,10 +60,7 @@ export const SNOOZAKU: Poster = {
           ? [-0.06, 0.47, 0.17, 0.86]
           : [-0.03, 0.56, 0.15, 1.1],
       uSwells: SEA,
-      uRing: [at[0], at[2]],
-      uColumns: STANDING,
       uStars: SHAKEN,
-      uBanks: SPILLED,
     };
   },
   pictures: {

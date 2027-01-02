@@ -51,14 +51,3 @@ vec2 met(vec3 from, vec3 way, int steps, float most) {
 float bossShade(vec3 p) { vec3 on = meetBoss(0, p, SUN); return on.z > 0.0 ? bossPixel(0, on.xy).a : 0.0; }
 vec3 facingEye(vec3 n) { return vec3(dot(n, normalize(uRight)), dot(n, normalize(uUp)), 0.0); }
 `;
-/** A ruin's column, broken off, with a gold ring and weed at the waterline. */
-export const COLUMN = /* glsl */ `
-/** 1 stone, 2 gold. */
-vec2 column(vec3 p, float tall) {
-  float out_ = length(p.xz) - 2.0; if (out_ > 0.8) return vec2(out_, 1.0);
-  float a = atan(p.z, p.x), flute = 0.06 * abs(sin(a * 7.0)), top = tall + 0.5 * (noise2(p.xz * 1.7) - 0.5) + 0.35 * p.x;
-  float shaft = max(length(p.xz) - 0.95 + 0.010 * p.y - flute, p.y - top) * 0.8; float drums = abs(mod(p.y, 1.9) - 0.95); shaft += 0.05 * smoothstep(0.90, 0.95, drums);
-  return nearer(vec2(min(shaft, drum(p + vec3(0, 1.0, 0), 1.5, 1.5, 0.08)), 1.0), vec2(ring(p - vec3(0, tall - 1.2, 0), 0.93, 0.11), 2.0));
-}
-vec3 stoneColor(vec3 p) { vec3 c = vec3(0.98, 0.90, 0.72) * worn(p); return mix(c, vec3(0.16, 0.42, 0.30) * (0.8 + 0.5 * noise3(p * 6.0)), smoothstep(0.35, 0.65, noise3(p * 1.6) + 0.55 - 0.45 * p.y)); }
-`;

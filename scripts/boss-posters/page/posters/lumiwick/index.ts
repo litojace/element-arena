@@ -1,26 +1,10 @@
 // Lumiwick: a balloon so vain of its toasting that the whole volcano is its
-// campfire, tipped over the crater's edge with its marshmallow in the fire's
-// own tongue.
-// Far to near: sky, smoke, fire, cone, columns, braziers, Lumiwick, embers.
+// campfire, tipped over its camp on the crater's edge with its marshmallow in
+// the fire's own tongue.
+// Far to near: sky, clouds, the crater's fire, the camp, Lumiwick, embers.
 import type { Picture, Poster, Stood, Vec } from "../../poster";
 import { SCENE, LIT } from "./scene";
-import { plumeBeads } from "./plume";
 import { embers } from "./embers";
-
-/** Its coals are this far under the middle of its cutout, of its height. */
-const COALS = 0.3;
-
-/** Broken basalt columns round the terrace: x, z, how thick, how tall. */
-const COLUMNS = [
-  [-8.3, 1, 1.25, 14],
-  [-9.6, 13, 1.1, 9.4],
-  [-15.5, 17, 1.2, 12.5],
-  [-4.4, 18, 1.0, 3.4],
-  [1.2, 22, 1.0, 1.4],
-  [7.4, -1.2, 1.05, 2.3],
-  [16.6, 11, 1.2, 7.2],
-  [9.6, 19, 1.0, 2.6],
-] as const;
 
 /** How far it tips toward the fire, in degrees. */
 const TIPPED = 27;
@@ -40,32 +24,23 @@ const HERO: Picture = {
   eye: { from: [0, 0.9, -13], to: [0, 3.7, 0], tall: 43, roll: -5 },
   bosses: [lumiwick([-1.9, 4.5, 0], 8.2)],
   places: {
-    volcano: [22, 14, 75],
-    // How large the eruption is.
-    plume: [27, 0, 0],
-    brazier0: [-1.6, 0, 9],
-    brazier1: [6.8, 0, 3],
-    brazier2: [3.2, 0, 13],
+    crater: [7.6, 0, 15],
+    // How large its fire is.
+    plume: [11.5, 0, 0],
   },
 };
 export const LUMIWICK: Poster = {
   boss: "emberwing",
   scene: SCENE,
   bossLight: LIT,
-  uniforms({ bosses: [{ at, tall }], places }) {
-    const { volcano, plume, brazier0, brazier1, brazier2 } = places;
-    return {
-      uAir: 150,
-      uKey: [at[0], at[1] - tall * COALS, at[2] - 0.6],
-      uVolcano: volcano,
-      uPlume: plume[0],
-      uLean: WIND,
-      uFireward: unit(FIREWARD),
-      uBeads: plumeBeads(volcano, plume[0], WIND),
-      uBrazier: [brazier0, brazier1, brazier2],
-      uColumns: COLUMNS.map((column) => [...column]),
-    };
-  },
+  backdrop: { sky: true },
+  uniforms: ({ places: { crater, plume } }) => ({
+    uAir: 150,
+    uCrater: crater,
+    uPlume: plume[0],
+    uLean: WIND,
+    uFireward: unit(FIREWARD),
+  }),
   pictures: {
     hero: HERO,
     lower: { ...HERO, eye: { ...HERO.eye, to: [0, 4.15, 0] } },
@@ -74,12 +49,8 @@ export const LUMIWICK: Poster = {
       eye: { from: [0, 0.9, -13], to: [0, 4.3, 0], tall: 58, roll: -5 },
       bosses: [lumiwick([-0.35, 4.75, 0], 7.4)],
       places: {
-        ...HERO.places,
-        volcano: [18, 15, 75],
-        plume: [36, 0, 0],
-        brazier0: [-5.6, 0, 9],
-        brazier1: [3.3, 0, 4],
-        brazier2: [1.2, 0, 13],
+        crater: [5.4, 0.2, 15],
+        plume: [12.5, 0, 0],
       },
     },
     thumb: {
