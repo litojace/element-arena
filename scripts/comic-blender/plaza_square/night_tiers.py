@@ -5,4 +5,4 @@ from . import tiers
 
 
 def build(camera, look_only=False):
-    return tiers.build(camera, look_only, NIGHT, 0.3)
+    return tiers.build(camera, look_only, NIGHT, 0.9)
