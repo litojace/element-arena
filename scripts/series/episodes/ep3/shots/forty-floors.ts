@@ -100,7 +100,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
           ...{ arms: both(SIDE.farReaches, SIDE.reaches), box: ON_HEAD },
         },
       ],
-      things: [bagOnFloor({ x: -5.42, y: Y + 0.3, up: 0 }, -12)],
+      things: [bagOnFloor({ x: -5.42, y: Y + 0.3, up: 0 })],
     }),
   },
   {
@@ -108,7 +108,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
     lens: PAST_ITS_FACE,
     state: OPEN,
     staged: ({ bagOnFloor }) => ({
-      things: [bagOnFloor(BAG, -12)],
+      things: [bagOnFloor(BAG)],
       who: [
         {
           ...{ id: "pyranda", facing: "left", sits: 1 },
@@ -130,7 +130,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
     lens: facing(-4.36, 2.95, { y: Y, horizon: 560 }),
     state: OPEN,
     staged: ({ bagOnFloor }) => ({
-      things: [bagOnFloor(BAG, -12)],
+      things: [bagOnFloor(BAG)],
       who: [
         {
           ...{ id: "pyranda", facing: "right", sits: 1 },
@@ -152,7 +152,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
     lens: facing(-4.95, 1.9, { y: Y, horizon: 480 }),
     state: OPEN,
     staged: ({ bagOnFloor }) => ({
-      things: [bagOnFloor(BAG, -12)],
+      things: [bagOnFloor(BAG)],
       who: [
         {
           ...{ id: "pyranda", facing: "down", sits: 1 },
@@ -176,7 +176,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
     lens: BOTH_AT_THE_DOOR,
     state: OPEN,
     staged: ({ bagOnFloor }) => ({
-      things: [bagOnFloor(BAG, -12)],
+      things: [bagOnFloor(BAG)],
       who: [
         {
           ...{ id: "voltkit", facing: "down" },

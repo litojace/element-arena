@@ -153,8 +153,8 @@ export const CRAWLS_OUT: Clip = {
         ),
         bagOnFloor(
           bag,
-          -12 +
-            5 * bump(late, PULLS[0].at, PULLS[0].at + 0.6) +
+          // (It tips back at each pull, and comes down flat.)
+          5 * bump(late, PULLS[0].at, PULLS[0].at + 0.6) +
             4 * bump(late, PULLS[1].at, PULLS[1].at + 0.6),
         ),
       ],

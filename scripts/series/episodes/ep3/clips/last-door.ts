@@ -10,7 +10,6 @@ import { bump, ease, mix, swings } from "../../../engine/time";
 import { bows, earsBack, leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { MOSSLOTH_STEPS } from "../plan/moments";
-import { ELEVATOR } from "../roof-map";
 import { KEYHOLE } from "../shots/keyhole";
 import { VISITORS } from "../shots/visitors";
 import { shotOf, type Clip } from "./clip";
@@ -90,8 +89,8 @@ const DING_AT = 0.12,
   /** The ears are up before the feet are. */
   EARS_FIRST = 0.1,
   JUMP = { long: 0.42, high: 0.17 } as const,
-  /** How far Mossloth's one step brings it. */
-  STEP = 0.7,
+  /** Mossloth gets up on the cab's sill and down on the roof, in heights. */
+  SILL = { high: 0.15, onto: 0.45, off: 0.25 } as const,
   /** Then Pyranda's knees give, for good. */
   KNEES_GIVE = [1.3, 1.62] as const;
 /** Like a brush; then it comes down. */
@@ -101,7 +100,8 @@ const DING: Clip = {
   seconds: 2.1,
   moves(t, { who: [mossloth, ...others] }) {
     const { first, second } = MOSSLOTH_STEPS,
-      comes = STEP * 0.5 * (ease(t, ...first) + ease(t, ...second)),
+      up = ease(t, ...first),
+      down = ease(t, ...second),
       lifts = bump(t, ...first),
       drags = bump(t, ...second);
     return {
@@ -111,10 +111,11 @@ const DING: Clip = {
           ...mossloth,
           at: {
             ...mossloth.at,
-            x: mossloth.at.x + comes,
+            x: mossloth.at.x + SILL.onto * up + SILL.off * down,
+            up: SILL.high * (up - down),
           },
-          // (Over the sill with its second foot.)
-          rides: mossloth.at.x + comes < ELEVATOR.x1,
+          // (Behind the sill until it steps down from it.)
+          rides: t < second[0],
           act(s) {
             alive(s, t, 1.1, 0.8);
             // Its weight goes to the foot that stays.

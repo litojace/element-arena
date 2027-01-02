@@ -26,7 +26,7 @@ const LOOKS: readonly FaceMark[] = [
 ];
 /** Both knees tremble, so many times a second, until a mitt holds one still; the
  *  other goes on. */
-const TREMBLES = { from: 0.66, until: 1.84, pace: 6 } as const,
+const TREMBLES = { from: 0.66, until: 1.6, pace: 6 } as const,
   HOLDS = [1.05, 1.3] as const,
   /** Down on its own knee. */
   ON_ITS_KNEE = { upper: 34, fore: -8 } as const;
@@ -40,8 +40,10 @@ const PUFFS = [1.24, 1.56] as const;
 /** Then Pyranda is in the door's way: it gets up and steps aside to the right,
  *  and Voltkit goes behind it to the outside of the open leaf. The camera draws
  *  back for them, to shot 8's. */
-const UP_AT = 1.72,
-  CHANGE = [UP_AT + 0.06, 2.3] as const,
+const UP_AT = 1.76,
+  /** From its seat to its feet, still turned to us. */
+  RISES = [1.53, UP_AT - 0.02] as const,
+  CHANGE = [UP_AT + 0.03, 2.3] as const,
   LENSES = {
     x: [-5.05, -4.24],
     wide: [1.9, 2.9],
@@ -86,7 +88,8 @@ export const KNEES_STILL_SHAKE: Clip = {
   faces: { pyranda: LOOKS },
   moves(t, { who: [pyranda, voltkit] }) {
     const { face, shut } = faceAt(t, LOOKS),
-      sinks = ease(t, 1.38, 1.74),
+      sinks = ease(t, 1.34, 1.52),
+      up = ease(t, ...RISES),
       holds = ease(t, ...HOLDS),
       knees = {
         held: trembleOf(t, 0) * (1 - 0.9 * holds),
@@ -102,9 +105,14 @@ export const KNEES_STILL_SHAKE: Clip = {
           : {
               ...pyranda,
               ...{ says: undefined, mood: face.mood, gaze: face.gaze },
+              sits: 1 - up,
               mouth: saying(WE_DID, t, "small" as const, "worried"),
               arms: offTheLap(
-                turning(both(FRONT.lap), both(ON_ITS_KNEE, FRONT.lap), holds),
+                turning(
+                  turning(both(FRONT.lap), both(ON_ITS_KNEE, FRONT.lap), holds),
+                  both(FRONT.hangs),
+                  up,
+                ),
               ),
               tail: {
                 ...swung(swaying(TAILS.low, t, 4), 7 * knees.free),
@@ -115,10 +123,10 @@ export const KNEES_STILL_SHAKE: Clip = {
                 tilts(s, -4 + 6 * bump(t, 0.25, 0.7) + 2 * sinks);
                 // (Its knees are still weak: it gives a little, slowly.)
                 s.move(0.9 * unsure(t) * (1 - 0.6 * sinks), 0);
-                s.p.head.y += 1.6 * sinks;
+                s.p.head.y += 1.6 * sinks * (1 - up);
                 s.p.legL.rotation += 0.07 * knees.held;
                 s.p.legR.rotation += 0.07 * knees.free;
-                s.shut(Math.max(shut, blinks(t, [1.6], 0.2)));
+                s.shut(Math.max(shut, blinks(t, [1.5], 0.2)));
               },
             },
         {
