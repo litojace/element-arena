@@ -171,7 +171,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("steps", LANDS_RUNNING, "under", {
       lands: gallopLands(RUNS.along, 1.66 - LANDS_RUNNING),
     }),
-    one("wire-pays-out", POPS_OFF, "under", { for: 1.5 }),
+    one("wire-pays-out", POPS_OFF, "under", { for: 1.7 - POPS_OFF }),
   ],
   "26": [
     one("wire-climbs", 0, "beside", { for: 1.18 }),

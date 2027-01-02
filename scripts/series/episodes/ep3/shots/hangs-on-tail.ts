@@ -79,7 +79,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
           // By its back, as in the cold open; the box stays on its other side.
           ...{ id: "voltkit", facing: "left" },
           ...{ at: { x: BEFORE_COILEMUR.voltkit, y: Y, up: 0 } },
-          ...{ mood: "worried", mouth: "strained", plain: true },
+          ...{ mood: "worried", mouth: "strained" },
           ...{ legs: TRAILING, box: HUGGED, tail: TAILS.streams },
           arms: [
             arm("armL", SIDE.farHolds),
@@ -215,7 +215,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
         }),
         voltkitStuck({
           at: { ...COILEMUR, x: COILEMUR.x + STUCK_AT - COILEMUR_AT, up: 0.2 },
-          ...{ mood: "normal", mouth: "flat", gaze: undefined, plain: true },
+          ...{ mood: "normal", mouth: "flat", gaze: undefined },
           before: [slippedGoggles(0.34), towelOnHead()],
         }),
       ],

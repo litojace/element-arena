@@ -51,7 +51,7 @@ export const FLIES_BACKWARD: RoofShot = {
     who: [
       {
         ...{ id: "voltkit", facing: "left", at: VOLTKIT, tilt: 14 },
-        ...{ mood: "worried", mouth: "agape", plain: true, legs: TRAILING },
+        ...{ mood: "worried", mouth: "agape", legs: TRAILING },
         arms: [
           arm("armL", SIDE.farHolds),
           { ...arm("armR", SIDE.points), layer: "over" },

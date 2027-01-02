@@ -5,7 +5,8 @@
  * holds them.
  */
 import type { CoilTail, Stuck } from "./coil-tail";
-import type { Caught } from "./long-tail";
+import { mix } from "../../../engine/time";
+import { CAUGHT, type Caught } from "./long-tail";
 import type { RoofThings } from "./roof-things";
 
 const ON_THE_FLOOR = [
@@ -51,12 +52,35 @@ export const HELD = {
   spoon: { along: 0.52, off: [26, -4], turn: 78 },
   bell: { along: 0.86, off: [20, 4], turn: 14 },
 } as const satisfies Record<Caught | "bell", Omit<Stuck, "art">>;
+/** As it calls, its upright half stands further off than it did: the umbrella
+ *  is so much further along, clear of the floor. */
+const UMBRELLA_ALONG = 0.47,
+  /** And all of them go so far up on their way round, in art units. */
+  LIFTED = 16;
+/** On its way there from where shot 15 brought it: `round` of the way. */
+function sentRound(thing: keyof typeof HELD, round: number) {
+  const to = HELD[thing],
+    from = CAUGHT.map((it) =>
+      it.thing === "umbrella" ? { ...it, along: UMBRELLA_ALONG } : it,
+    ).find((it) => it.thing === thing);
+  if (!from || round >= 1) return to;
+  return {
+    along: mix(from.along, to.along, round),
+    off: [
+      mix(from.off[0], to.off[0], round),
+      mix(from.off[1], to.off[1], round) - LIFTED * Math.sin(Math.PI * round),
+    ] as const,
+    turn: mix(from.turn, to.turn, round),
+  };
+}
+/** `round`: how far the tail's spin has carried them from its one side to the
+ *  other, 0 to 1. */
 export const heldOn = (
   metal: RoofThings["metal"],
-  { bell = true } = {},
+  { bell = true, round = 1 } = {},
 ): Stuck[] =>
   (Object.keys(HELD) as (keyof typeof HELD)[])
     .filter((thing) => bell || thing !== "bell")
-    .map((thing) => ({ ...HELD[thing], art: metal[thing] }));
+    .map((thing) => ({ ...sentRound(thing, round), art: metal[thing] }));
 /** Where the bell ends up. */
 export const BELL_ON_IT = HELD.bell;

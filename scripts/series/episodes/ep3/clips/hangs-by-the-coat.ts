@@ -137,7 +137,7 @@ export function onThePost(
 ): Actor {
   const turned = (swing.turn * Math.PI) / 180;
   return {
-    ...{ id: "voltkit", facing: "left", layer: 2, plain: true },
+    ...{ id: "voltkit", facing: "left", layer: 2 },
     at: {
       ...from,
       x: from.x + ON_THE_POST.x + swing.right - off,

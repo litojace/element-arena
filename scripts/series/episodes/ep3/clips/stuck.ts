@@ -193,7 +193,7 @@ function pushing19(
 const KICKING: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 19),
   seconds: 2,
-  faces: { voltkit: [{ from: 0, mood: "determined", plain: true }] },
+  faces: { voltkit: [{ from: 0, mood: "determined" }] },
   moves(t, { who }, { metal }) {
     const k = ease(t, ...GOES_RIGHT.in),
       lens = standsAt(

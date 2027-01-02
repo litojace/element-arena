@@ -34,7 +34,7 @@ export const DRIPS_AT = 3.42;
 
 /** Shot 13: the bell, the door, and Coilemur's leap out of it. */
 export const DOOR_OPENS = {
-  ...{ bell: 0.2, crash: 0.3, opens: 0.8, leaps: 0.9, lands: 1.3 },
+  ...{ bell: 0.2, crash: 0.3, opens: 0.8, leaps: 1, lands: 1.34 },
 } as const;
 /** Shot 15: small, larger, largest. When each begins to tremble on the shelf,
  *  leaves it, and meets the tail. */
@@ -54,10 +54,10 @@ export const IRON_TELLS = {
   ...{ trembles: 0, creeps: 0.3, looks: 0.6, moves: 1 },
   nails: [0.4, 0.52, 0.62, 0.74],
 } as const;
-/** Shot 18: it grabs the box; the bell leaves the wall and is on the tail; its
+/** Shot 18: the bell leaves the wall and is on the tail; its
  *  heels slide; its feet leave the floor; THUNK. */
 export const FIRST_PULL = {
-  ...{ grabs: 0.1, slides: 0.45, lifts: 1.1, thunk: 1.45 },
+  ...{ slides: 0.45, lifts: 1.1, thunk: 1.45 },
   bell: { leaves: 0.56, clinks: 0.78 },
 } as const;
 /** Shot 19: it pushes off, lets go at "GO!", and is back. */
@@ -65,10 +65,11 @@ export const PUSHES_OFF = { from: 0.42, until: 1.28, back: 1.42 } as const;
 
 /** Shot 24: their eyes meet; Pyranda nods; both look at the stairs. */
 export const SAYS_RUN = { looks: 0.3, nods: 1, turns: 1.24 } as const;
-/** Shot 25: it pops off the tail. */
-export const POPS_OFF = 0.2;
+/** Shot 25: the box is back on its head; it pops off the tail. */
+export const BOX_UP = 0.2,
+  POPS_OFF = 0.27;
 /** And its feet are on the roof, running. */
-export const LANDS_RUNNING = 0.52;
+export const LANDS_RUNNING = 0.59;
 /** Shot 26b: the tip begins to turn, the stripes run; its owner smiles. */
 export const WINDS_IN = { turns: 0.15, runs: 0.3, smiles: 0.7 } as const;
 /** Shot 27: on the tail again; the towel comes down; each rub with it; the first

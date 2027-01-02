@@ -31,8 +31,8 @@ const TILT = [
   [0.25, 0.75, 7],
   [1.45, 2.3, 3],
 ] as const;
-/** Together under its chin. */
-const UNDER_CHIN = { upper: 30, fore: -128 } as const;
+/** Together under its chin. (Bent any further, the elbows come to a point.) */
+const UNDER_CHIN = { upper: 31, fore: -120 } as const;
 /** How often its tip goes round in a second, at first and at the end. */
 const TURNS = { slow: 0.6, fast: 4.2 } as const;
 

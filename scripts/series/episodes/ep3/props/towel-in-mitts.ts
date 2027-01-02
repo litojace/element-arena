@@ -71,12 +71,15 @@ export function drawLooseTowel(c: CanvasRenderingContext2D) {
   for (const it of STRIPES) stroke(new Path2D(line(it)), stripe, WIDE.stripe);
   for (const it of FOLDS) drawFold(c, it, cloth, FOLD_SIZE);
 }
+/** The corner that stays in the mitts when they throw it. */
+const KEPT: At = [14, 15];
 const PAWS: readonly ArmPart[] = ["armL", "armR"];
 
 /** `swings`: how far its ends are behind, in degrees, clockwise. `thrown`: how
- *  far from the mitts it is, in heights, and so much larger, spread out. */
+ *  far the rest of it is flung ahead of the corner the mitts keep, 0 to 1;
+ *  `spread`: so much larger, spread out. */
 export const towelInMitts =
-  (swings = 0, thrown = { x: 0, up: 0, spread: 1 }): DrawsOn =>
+  (swings = 0, { thrown = 0, spread = 1 } = {}): DrawsOn =>
   ({ c, studio, p }) => {
     const paws = (p.arms ?? [])
         .filter(({ arm }) => PAWS.includes(arm))
@@ -86,12 +89,10 @@ export const towelInMitts =
     const middle = (of: "x" | "y") =>
       paws.reduce((sum, paw) => sum + paw[of], 0) / paws.length;
     c.save();
-    c.translate(
-      middle("x") + thrown.x * p.tall,
-      middle("y") - thrown.up * p.tall,
-    );
+    c.translate(middle("x"), middle("y"));
     c.rotate((swings * Math.PI) / 180);
-    c.scale(unit * thrown.spread, unit * thrown.spread);
+    c.scale(unit * spread, unit * spread);
+    c.translate(-KEPT[0] * thrown, -KEPT[1] * thrown);
     drawLooseTowel(c);
     c.restore();
   };

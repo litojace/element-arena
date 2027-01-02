@@ -3,6 +3,7 @@
  *  bell comes off the wall past it; its feet leave the floor: THUNK. */
 import { alive, blinks } from "../../../engine/acting";
 import { arm, both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
+import type { ArmPose } from "../../../engine/arms";
 import { HIPS, type LegPose } from "../../../engine/legs";
 import { swung, tailThrough } from "../../../engine/tail-moves";
 import { TAILS } from "../../../engine/tail-poses";
@@ -22,15 +23,21 @@ import { DOORBELL, HOUSE } from "../roof-map";
 import { upright } from "../roof/placed-art";
 import { HANGS_ON_TAIL, Y } from "../shots/hangs-on-tail";
 import { shotOf, type Clip } from "./clip";
+import { HEAD_TURNS } from "../../../props/on-crown";
 import { BOX, GRIPS, HITCHED, hangingBy, onThePost } from "./hangs-by-the-coat";
 import { stuckBeside } from "./stuck";
 import { swungTail, together, weighs, type Swing } from "./swinging";
 
-const { grabs: GRABS, slides: SLIDES, lifts: LIFTS, thunk: THUNK } = FIRST_PULL,
+const { slides: SLIDES, lifts: LIFTS, thunk: THUNK } = FIRST_PULL,
   { leaves: LEAVES, clinks: CLINKS } = FIRST_PULL.bell;
-/** It turns its back to the tail, and hauls the box with it. */
-const TURNS = 0.22,
+/** The box topples off its head toward the tail, into its arms; it turns its back
+ *  to the tail, past us, and hauls the box with it. */
+const TOPPLES = 0.08,
+  TURNS = 0.24,
+  TURNED = 0.31,
   HAULED = 0.5;
+/** What came to the tail's one side goes round to the other with its spin. */
+const GO_ROUND = [0.05, 0.42] as const;
 /** Along the roof: so far away from the tail it gets, and where its heels have
  *  slid to when they leave the floor. */
 const GETS_TO = 7.3,
@@ -41,7 +48,7 @@ const SPINS_A_SECOND = 3.4;
 
 /** From the floor to where it sticks, in heights of its swing on the tail. */
 function voltkitAt(t: number, stuckX: number) {
-  const steps = ease(t, TURNS - 0.04, SLIDES),
+  const steps = ease(t, TURNS, SLIDES),
     // (It gives way in jerks, faster and faster.)
     k = clamp((t - SLIDES) / (LIFTS - SLIDES)),
     slides = k ** 1.7 + 0.05 * Math.sin(k * Math.PI * 4) * (1 - k),
@@ -89,24 +96,77 @@ const braced = (t: number): LegPose[] =>
       near,
     };
   });
-/** From over its head round into its arms, and down to where it holds it from
- *  then on. */
-function boxAt(t: number): HeldBox {
-  const k = ease(t, TURNS, HAULED),
-    // (Out before its face first, and only then down: never behind its head.)
+/** In its arms, in cm and degrees. */
+const CAUGHT = { up: 12, tip: 4 } as const,
+  SLID = { slides: 15, tip: 9 } as const,
+  /** Where it leaves its head, in cm. */
+  CROWN = { x: -4, up: 82 } as const;
+/** Off its head toward the tail: out past its face first, and only then down. */
+function topplesAt(t: number): HeldBox {
+  const k = clamp((t - TOPPLES) / (TURNS - TOPPLES)),
     out = Math.sqrt(k),
-    down = k * k,
+    from = CROWN.x + SLID.slides;
+  return {
+    x: mix(from, -BOX.x, out) + 9 * Math.sin(out * Math.PI),
+    up: mix(CROWN.up, CAUGHT.up, k * k),
+    tip: mix(SLID.tip, CAUGHT.tip, k),
+    view: { ...BOX.view, turn: mix(HEAD_TURNS.right, -BOX.view.turn, k) },
+  };
+}
+/** Before it as it turns past us. */
+const acrossAt = (t: number): HeldBox => ({
+  x: mix(16, -16, clamp((t - TURNS) / (TURNED - TURNS))),
+  ...{ up: CAUGHT.up, tip: 0, view: { ...BOX.view, turn: 0 } },
+});
+/** Hauled along, and down to where it holds it from then on. */
+function boxAt(t: number): HeldBox {
+  const k = ease(t, TURNED, HAULED),
     sinks = ease(t, LIFTS, THUNK);
   return {
     ...BOX,
-    x: mix(4, BOX.x, out) - 9 * Math.sin(out * Math.PI),
-    up:
-      mix(mix(82, 12, down), HITCHED.up, sinks) + 1.6 * swings(t, THUNK, 15, 5),
-    tip:
-      mix(mix(14, -4, k), HITCHED.tip, sinks) - 5 * swings(t, THUNK, 13, 4.5),
+    x: mix(-28, BOX.x, k),
+    up: mix(CAUGHT.up, HITCHED.up, sinks) + 1.6 * swings(t, THUNK, 15, 5),
+    tip: mix(-CAUGHT.tip, HITCHED.tip, sinks) - 5 * swings(t, THUNK, 13, 4.5),
   };
 }
-const OVERHEAD = { upper: 122, fore: 158 } as const;
+/** Up to what comes off its head; and round the box before its belly. */
+const REACHES_UP = { upper: 108, fore: 140 } as const,
+  HUGS = { upper: 52, fore: -30 } as const;
+const over = (arms: ArmPose[]): ArmPose[] =>
+  arms.map((it) => ({ ...it, layer: "over" }));
+const gripping = (): ArmPose[] => [
+  arm("armL", GRIPS),
+  { ...arm("armR", GRIPS), layer: "over" },
+];
+/** Still on its head, and then falling into its mitts. */
+function losesTheBox(still: Actor, t: number): Actor {
+  const slides = ease(t, 0, TOPPLES),
+    falls = t >= TOPPLES,
+    caught = ease(t, TOPPLES, TURNS);
+  return {
+    ...{ ...still, facing: "right", mood: "normal" },
+    ...{ mouth: "agape", legs: undefined },
+    box: falls
+      ? topplesAt(t)
+      : {
+          ...{ onHead: true, tip: SLID.tip * slides },
+          slides: SLID.slides * slides,
+        },
+    arms: falls
+      ? turning(both(REACHES_UP), gripping(), caught).map((it) => ({
+          ...it,
+          layer: it.arm === "armR" ? "over" : undefined,
+        }))
+      : turning(both(SIDE.farHangs, SIDE.hangs), both(REACHES_UP), slides),
+    act: (s) => alive(s, t, 3.2, 0.5),
+  };
+}
+/** Round past us, the box hugged to its belly. */
+const turnsPastUs = (still: Actor, t: number): Actor => ({
+  ...{ ...still, facing: "down", mood: "determined", mouth: "strained" },
+  ...{ legs: undefined, box: acrossAt(t), arms: over(both(HUGS)) },
+  act: (s) => alive(s, t, 3.2, 0.5),
+});
 
 function voltkit(still: Actor, post: Actor["at"], t: number): Actor {
   const swing = tailSwings(t),
@@ -128,22 +188,10 @@ function voltkit(still: Actor, post: Actor["at"], t: number): Actor {
         s.shut(ease(t, THUNK - 0.03, THUNK + 0.02) * (1 - ease(t, 1.7, 1.84)));
       },
     };
-  if (t < TURNS) {
-    const slides = ease(t, 0, TURNS);
-    return {
-      ...{ ...wide, facing: "right", plain: undefined, mood: "normal" },
-      ...{ mouth: "agape", legs: undefined },
-      box: { onHead: true, slides: 17 * slides, tip: 13 * slides },
-      arms: turning(
-        both(SIDE.farHangs, SIDE.hangs),
-        both(OVERHEAD),
-        ease(t, 0, GRABS + 0.06),
-      ),
-      act: (s) => alive(s, t, 3.2, 0.5),
-    };
-  }
+  if (t < TURNS) return losesTheBox(wide, t);
+  if (t < TURNED) return turnsPastUs(wide, t);
   const { x, flies } = voltkitAt(t, stuck.at.x),
-    digs = ease(t, TURNS, SLIDES);
+    digs = ease(t, TURNED, SLIDES);
   return {
     ...wide,
     at: {
@@ -153,11 +201,7 @@ function voltkit(still: Actor, post: Actor["at"], t: number): Actor {
     tilt: mix(LEANS * digs, 9, flies),
     legs: flies > 0 ? trailing(flies) : braced(t),
     box: boxAt(t),
-    arms: turning(
-      both(OVERHEAD),
-      [arm("armL", GRIPS), arm("armR", GRIPS)],
-      ease(t, TURNS, HAULED),
-    ).map((it) => ({ ...it, layer: it.arm === "armR" ? "over" : undefined })),
+    arms: gripping(),
     tail: tailThrough(
       [
         { at: 0, pose: TAILS.rests },
@@ -218,8 +262,8 @@ export const FIRST_PULL_CLIP: Clip = {
   faces: {
     voltkit: [
       { from: 0, mood: "normal" },
-      { from: TURNS, mood: "worried", plain: true },
-      { from: TURNS, mood: "determined", plain: true },
+      { from: TURNS, mood: "worried" },
+      { from: TURNS, mood: "determined" },
     ],
   },
   moves(t, { who: [coilemur, still, pyranda] }, { metal }) {
@@ -235,7 +279,10 @@ export const FIRST_PULL_CLIP: Clip = {
       who: [
         {
           ...coilemur,
-          behind: tailHolding(tail, heldOn(metal, { bell: t >= CLINKS })),
+          behind: tailHolding(
+            tail,
+            heldOn(metal, { bell: t >= CLINKS, round: ease(t, ...GO_ROUND) }),
+          ),
           arms: turning(
             both(FRONT.shows),
             both(FRONT.up),

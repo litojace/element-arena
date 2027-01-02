@@ -26,6 +26,8 @@ export interface Flying {
   /** Pixels a cm, and degrees clockwise. */
   size: number;
   turn: number;
+  /** How much of the night's light is on it, 0 to 1: all of it outside. */
+  night?: number;
   /** Where it comes from, against its way: short streaks. None at rest. */
   from?: readonly [number, number];
 }
@@ -216,13 +218,31 @@ function drawStreaks(
   }
   c.restore();
 }
+/** What the roof's light leaves of a color by the door (night.ts). */
+const NIGHT_LIGHT = "rgb(178, 160, 208)";
+/** The same drawing with so much of that light on it. */
+function inNightLight(art: Picture, much: number): Picture {
+  const { width, height } = art.canvas,
+    { canvas, c } = newCanvas(width, height);
+  c.drawImage(art.canvas, 0, 0);
+  c.globalCompositeOperation = "source-atop";
+  c.globalAlpha = much;
+  c.filter = "none";
+  const lit = newCanvas(width, height);
+  lit.c.drawImage(art.canvas, 0, 0);
+  lit.c.globalCompositeOperation = "multiply";
+  lit.c.fillStyle = NIGHT_LIGHT;
+  lit.c.fillRect(0, 0, width, height);
+  c.drawImage(lit.canvas, 0, 0);
+  return { ...art, canvas };
+}
 function drawFlying(c: CanvasRenderingContext2D, it: Flying) {
   if (it.from) drawStreaks(c, it, it.from);
   c.save();
   c.translate(it.x, it.y);
   c.rotate((it.turn * Math.PI) / 180);
   c.scale(it.size, it.size);
-  put(c, it.art);
+  put(c, it.night ? inNightLight(it.art, it.night) : it.art);
   c.restore();
 }
 

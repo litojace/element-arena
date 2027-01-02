@@ -5,7 +5,7 @@ import { swaying, TAILS } from "../../../engine/tail-poses";
 import { clamp, ease, mix, swings } from "../../../engine/time";
 import type { Actor } from "../cast/roof-actors";
 import { RUNS, strideAt } from "../plan/gallop-lands";
-import { LANDS_RUNNING, POPS_OFF } from "../plan/moments";
+import { BOX_UP, LANDS_RUNNING, POPS_OFF } from "../plan/moments";
 import { HOLDS } from "../props/pulling-tail";
 import { spotOnTail } from "../props/spot-on-tail";
 import { COILEMUR_AT } from "../shots/before-coilemur";
@@ -18,11 +18,12 @@ import {
 } from "../shots/runs-for-it";
 import { shotOf, type Clip } from "./clip";
 import { gallop } from "./gallop";
+import { swingsUp } from "./box-goes-up";
 import { poppedTo, pushing, streaming, type PopsOff } from "./pops-off";
 import { swungTail } from "./swinging";
 
 const OFF: PopsOff = {
-    ...{ x: 7.62, from: 0.04, pops: POPS_OFF, far: 0.16, pace: 3.9 },
+    ...{ x: 7.62, from: 0.11, pops: POPS_OFF, far: 0.16, pace: 3.9 },
   },
   /** It comes nearer to us than its friends, past them. */
   NEARER = { y: 0.6, at: [0.55, 1] } as const,
@@ -31,7 +32,8 @@ const OFF: PopsOff = {
 function getsOff(still: Actor, t: number): Actor {
   const x = poppedTo(OFF, t),
     y = mix(still.at.y, NEARER.y, ease(t, ...NEARER.at));
-  if (t < POPS_OFF) return pushing(still, OFF, t);
+  if (t < POPS_OFF)
+    return { ...pushing(still, OFF, t), ...(t < BOX_UP ? swingsUp(t) : {}) };
   const k = clamp((t - POPS_OFF) / (LANDS_RUNNING - POPS_OFF)),
     { up, legs } = gallop(strideAt(RUNS.along, Math.max(0, t - LANDS_RUNNING)));
   return {
@@ -69,7 +71,7 @@ const ALONG_THE_ROOF: Clip = {
       // (Bent after it, and back when it lets go.)
       tail = swungTail(HOLDS, {
         right:
-          -0.05 * ease(t, 0.04, POPS_OFF) * (free ? 0 : 1) +
+          -0.05 * ease(t, OFF.from, POPS_OFF) * (free ? 0 : 1) +
           0.12 * swings(t, POPS_OFF, 13, 3),
         up: 0,
       }),

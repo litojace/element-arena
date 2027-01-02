@@ -94,11 +94,14 @@ function notCaughtYet(
         ),
         to: ShelfPlace = { x: spot.x, y: spot.y, size: spot.size / CM, turn },
         // (Slowly off the shelf, and ever faster.)
-        k = clamp((t - leaves) / (clinks - leaves)) ** 1.9,
+        flown = clamp((t - leaves) / (clinks - leaves)),
+        k = flown ** 1.9,
         at = (key: keyof ShelfPlace) => mix(from[key], to[key], k);
       return {
         art,
         ...{ x: at("x"), y: at("y"), size: at("size"), turn: at("turn") },
+        // (Out of the lamp's light into the night, all along the way.)
+        night: ease(flown, 0.1, 0.9),
         from: [
           (from.x - to.x) * STREAKS * k,
           (from.y - to.y) * STREAKS * k,

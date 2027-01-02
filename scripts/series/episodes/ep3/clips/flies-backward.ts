@@ -114,9 +114,9 @@ export const COLD_OPEN: Clip = {
       { from: 0, mood: "normal", gaze: "left" },
     ],
     voltkit: [
-      { from: 0, mood: "normal", gaze: "right", plain: true },
-      { from: 0, mood: "normal", gaze: "down-left", plain: true },
-      { from: 0, mood: "determined", plain: true },
+      { from: 0, mood: "normal", gaze: "right" },
+      { from: 0, mood: "normal", gaze: "down-left" },
+      { from: 0, mood: "determined" },
     ],
   },
   moves(t, { who: [, coilemur] }, { metal }) {

@@ -152,7 +152,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
           ...{ says: "wide", arms: both(FRONT.up) },
         }),
         voltkitStuck({
-          ...{ at: HOT.voltkit, mouth: "flat", gaze: undefined, plain: true },
+          ...{ at: HOT.voltkit, mouth: "flat", gaze: undefined },
           before: [slippedGoggles(0.34), towelOnHead(HANGS_LONG)],
         }),
         {

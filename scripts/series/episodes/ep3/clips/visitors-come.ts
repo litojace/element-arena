@@ -33,7 +33,7 @@ const GLAD = { far: 26, pace: 2.1 } as const;
 /** Out of the dark behind the door; the tail over it, last of all. */
 function leapsOut(coilemur: Actor, t: number): Actor {
   const up = 0.24 * bump(t, ...OUT) + 0.13 * bump(t, ...AGAIN),
-    landing = hop(t, lands - 0.03, lands + 0.16),
+    landing = hop(t, lands - 0.03, lands + 0.16) + hop(t, opens, leaps + 0.05),
     out = ease(t, ...TAIL_OUT),
     tail = coilBetween(
       COMES_AFTER,
@@ -70,7 +70,8 @@ const VISITORS_CALL: Clip = {
         houseDoor: ease(t, ...OPENS) - 0.1 * bump(t, OPENS[1], OPENS[1] + 0.26),
       },
       who: [
-        ...(t > opens + 0.05 ? [leapsOut(coilemur, t)] : []),
+        // (Right behind the door as it swings.)
+        ...(t >= opens ? [leapsOut(coilemur, t)] : []),
         {
           ...voltkit,
           at: {

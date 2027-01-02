@@ -20,7 +20,9 @@ export const WEARS_IRON: RoofShot = {
     },
   }),
   state: { houseDoor: 1 },
-  staged: () => ({
+  staged: ({ bellOnWall }) => ({
+    // (Until it comes off the wall, in 18.)
+    things: [bellOnWall()],
     who: [
       {
         ...{ id: "voltkit", facing: "down", box: { onHead: true } },

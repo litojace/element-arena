@@ -2,7 +2,7 @@
  *  it sticks. Coilemur is there with a towel, and rubs its head dry with both
  *  mitts; then it turns to its door and hops off, its guest on its tail. */
 import { alive, blinks } from "../../../engine/acting";
-import { both, SIDE } from "../../../engine/arm-poses";
+import { both, SIDE, turning } from "../../../engine/arm-poses";
 import type { ArmPose } from "../../../engine/arms";
 import { bump, ease, mix, swings } from "../../../engine/time";
 import { bows, earsBack, leansBack } from "../../ep2/cast/leaning";
@@ -43,6 +43,7 @@ const COMES_UP = { at: [0.42, TOWEL], far: 0.1, high: 0.16 } as const,
 const RUB = 0.3,
   /** The towel's ends come after the mitts. */
   ENDS_LATE = 0.07;
+const EYES_OPEN = [RUBS[RUBS.length - 1] + RUB, HOPS] as const;
 /** To the one side and then to the other, and how hard. */
 const sentAt = (t: number) =>
     RUBS.reduce(
@@ -58,7 +59,13 @@ const drawnAt = (t: number) => {
   const held = 1 - ease(t, HOPS - 0.04, HOPS + 0.16),
     pull = sentAt(t) * held;
   return [0, 1].map(
-    (i) => mix(LONG_END[i], END_DRAWN.at[i], held) + END_DRAWN.pulls[i] * pull,
+    (i) =>
+      mix(
+        LONG_END[i],
+        mix(END_DRAWN.from[i], END_DRAWN.at[i], ease(t, ...PAWS_DOWN)),
+        held,
+      ) +
+      END_DRAWN.pulls[i] * pull,
   ) as [number, number];
 };
 const rubbedAt = (t: number): Rubbed => ({
@@ -124,8 +131,11 @@ const swungNot: Swing = { right: 0, up: 0, turn: 0 };
 
 /** Both mitts up with the towel. */
 const BRINGS = both({ upper: 84, fore: 118 }, { upper: 66, fore: 104 }),
-  /** Out of them it goes over the wet head, in this time. */
-  THROWS = { at: [TOWEL - 0.17, TOWEL - 0.02], x: -0.5, up: 0.5, spread: 1.75 },
+  /** As high as they go, and out to it. */
+  FLINGS = both({ upper: 104, fore: 132 }, { upper: 96, fore: 128 }),
+  /** They keep two of its corners and fling the rest over the wet head, in
+   *  this time, turned so far. */
+  THROWS = { at: [TOWEL - 0.17, TOWEL - 0.02] as const, turn: 30, spread: 2.1 },
   /** And then they have its long end, in heights from its owner's feet. */
   ON_CLOTH = {
     armL: { left: 0.42, up: 0.36 },
@@ -133,10 +143,12 @@ const BRINGS = both({ upper: 84, fore: 118 }, { upper: 66, fore: 104 }),
   } as const,
   /** Pulled and let go: how far they go with it. */
   PULLS = { left: 0.02, up: 0.05 } as const,
-  /** That end's own way there, in rig units on its wearer's head. */
-  END_DRAWN = { at: [8, 27], pulls: [1, 4.2] } as const;
+  /** That end's own way there, in rig units on its wearer's head; and where it
+   *  is first, as they come down with it. */
+  END_DRAWN = { from: [9, 12], at: [8, 27], pulls: [1, 4.2] } as const,
+  PAWS_DOWN = [TOWEL - 0.01, TOWEL + 0.07] as const;
 const pulling = (t: number) =>
-  BRINGS.map((pose): ArmPose => {
+  turning(BRINGS, FLINGS, ease(t, ...THROWS.at)).map((pose): ArmPose => {
     const { left, up } = ON_CLOTH[pose.arm as keyof typeof ON_CLOTH],
       pull = sentAt(t);
     return {
@@ -146,16 +158,15 @@ const pulling = (t: number) =>
           x: -left + PULLS.left * pull,
           up: up - PULLS.up * pull,
         }),
-        much: ease(t, TOWEL - 0.1, TOWEL),
+        much: ease(t, ...PAWS_DOWN),
         gives: 0.45,
       },
     };
   });
 const towelAt = (t: number) => {
-  const k = ease(t, ...(THROWS.at as [number, number]));
-  return towelInMitts(-16 * bump(t, ...COMES_UP.at), {
-    x: THROWS.x * k,
-    up: THROWS.up * k,
+  const k = ease(t, ...THROWS.at);
+  return towelInMitts(mix(-16 * bump(t, ...COMES_UP.at), THROWS.turn, k), {
+    thrown: k,
     spread: mix(1, THROWS.spread, k),
   });
 };
@@ -207,7 +218,7 @@ function dried(metal: RoofThings["metal"], t: number): Actor[] {
         x: ownerAt(t).x + STUCK_AT - COILEMUR_AT,
         up: 0.34,
       },
-      ...{ mood: "normal", mouth: "flat", gaze: undefined, plain: true },
+      ...{ mood: "normal", mouth: "flat", gaze: undefined },
       before: [slippedGoggles(0.34), towelOnHead(rubbed)],
       act(s) {
         // (The ears bend under the mitts.)
@@ -217,7 +228,8 @@ function dried(metal: RoofThings["metal"], t: number): Actor[] {
           0.06 * sentAt(t - 0.03) + 0.1 * ease(t, TOWEL, TOWEL + 0.2);
         s.squash(1 + 0.03 * pressed, 1 - 0.045 * pressed);
         s.shut(
-          Math.max(0.9 * Math.min(1, pressed), blinks(t, [1.25, 2.2], 0.2)),
+          // (Shut as long as it is rubbed; then open, and flat.)
+          0.9 * ease(t, TOWEL, TOWEL + 0.12) * (1 - ease(t, ...EYES_OPEN)),
         );
       },
     },
@@ -227,7 +239,7 @@ function dried(metal: RoofThings["metal"], t: number): Actor[] {
 export const BACK_AGAIN_CLIP: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 27),
   seconds: 2.6,
-  faces: { voltkit: [{ from: 0, mood: "worried", plain: true }] },
+  faces: { voltkit: [{ from: 0, mood: "worried" }] },
   moves(t, _, { metal }) {
     const who = t < TOWEL ? comesHome(metal, t) : dried(metal, t),
       wire = [spotOnTail(COILEMUR, HOLDS, 1), backOf(who[1])] as const,

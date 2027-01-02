@@ -84,7 +84,7 @@ function shaken(metal: RoofThings["metal"], t: number): Actor[] {
     coilemur: coilemur(t),
     voltkit: {
       ...{ at: HOT.voltkit, mouth: shock > 0.5 ? "strained" : "flat" },
-      ...{ mood: "worried", gaze: undefined, plain: true },
+      ...{ mood: "worried", gaze: undefined },
       // (Its own tail flies up as it falls, and down as it rises.)
       tail: {
         bends: [-30, -52, -70, -78, -60].map(
@@ -186,7 +186,7 @@ export const HOT_FEET: Clip = {
   faces: {
     coilemur: [{ from: 0, mood: "happy", gaze: "down" }],
     voltkit: [
-      { from: 0, mood: "worried", plain: true },
+      { from: 0, mood: "worried" },
       { from: 0, mood: "determined" },
     ],
   },

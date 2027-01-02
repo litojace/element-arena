@@ -227,14 +227,18 @@ function stairsPieces(lens: Lens, art: Art, open: number): Piece[] {
   ];
 }
 function housePieces(lens: Lens, art: Art, open: number): Piece[] {
-  const near = nearOf(lens, HOUSE.x0, HOUSE.front),
-    middle = (HOUSE_DOOR.x0 + HOUSE_DOOR.x1) / 2,
+  const middle = (HOUSE_DOOR.x0 + HOUSE_DOOR.x1) / 2,
     across = [middle - 1.5, middle + 1.5] as const,
-    back = HOUSE.front - ROOM_DEEP;
+    back = HOUSE.front - ROOM_DEEP,
+    // (Whoever stands in the room stands before its back wall and its floor.)
+    inside = nearOf(lens, HOUSE.x0, back);
   return [
-    { art: art.house.room, near, corners: facingUs(across, back, [0, 2.3]) },
     {
-      ...{ art: art.house.roomFloor, near },
+      ...{ art: art.house.room, near: inside },
+      corners: facingUs(across, back, [0, 2.3]),
+    },
+    {
+      ...{ art: art.house.roomFloor, near: inside },
       corners: lying(across, [back, HOUSE.front], 0.01),
     },
     ...framePieces(lens, HOUSE_DOOR, HOUSE.front, art.house.door),
