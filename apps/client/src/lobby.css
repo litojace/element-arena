@@ -763,13 +763,13 @@
   width: max-content;
 }
 /* Your rank (rank-chip.ts): the pill's size and glass, in the tier's
-   colour, a gem (or your shield) before it. */
+   colour, its badge before it and your shield after it. */
 .lobby-rank-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   height: 22px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 999px;
   background: var(--lobby-glass);
   color: var(--rank, var(--ui-dim));
@@ -780,14 +780,6 @@
 }
 .lobby-rank-chip[hidden] {
   display: none;
-}
-.rank-chip-gem {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 1px;
-  background: currentColor;
-  transform: rotate(45deg);
 }
 .rank-chip-shield {
   flex: none;
@@ -1280,18 +1272,14 @@
     gap: 4px;
   }
   .lobby-rank-chip {
-    gap: 4px;
+    gap: 3px;
     height: 18px;
-    padding: 0 8px;
+    padding: 0 4px;
     font-size: calc(9px * var(--text-scale, 1));
   }
-  .rank-chip-gem {
-    width: 6px;
-    height: 6px;
-  }
   .rank-chip-shield {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
   }
   .lobby-party {
     row-gap: 4px;

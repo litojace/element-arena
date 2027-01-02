@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { cupPrize } from "../../packages/shared/src/weekend-cup";
-import { openLobby, settle, skipTour, snap } from "./helpers";
+import { openLobby, settle, skipTour, snap, openPvpRanks } from "./helpers";
 import { settled, spills } from "./ui-checks";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
@@ -108,7 +108,7 @@ async function open(
         : before(input, init);
     };
   }, o.cup);
-  await page.click('.lobby-rail [data-lobby-action="ranks"]');
+  await openPvpRanks(page);
   const panel = page.locator(".ranks-panel");
   await expect(panel).toBeVisible();
   await panel.locator('[data-ui-scope="cup"]').click();

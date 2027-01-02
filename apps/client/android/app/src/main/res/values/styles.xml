@@ -13,6 +13,10 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- What shows where the game isn't drawn: beside the camera on a
+             phone whose web view is older than 140 (Capacitor's SystemBars
+             moves the page clear of it there), in light and dark mode. -->
+        <item name="android:windowBackground">@color/game_backdrop</item>
     </style>
 
 
