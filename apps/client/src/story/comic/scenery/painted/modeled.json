@@ -1168,6 +1168,26 @@
       "gardens-yard-posts"
     ]
   },
+  "map_spire": {
+    "inputs": "14faf87cc162b7d3bb6f082897e28f496b6d78b235f9cbf7067e6f55305c745c",
+    "scripts": [
+      "scripts/comic-blender/arena/air.py",
+      "scripts/comic-blender/map_spire/__init__.py",
+      "scripts/comic-blender/map_spire/air.py",
+      "scripts/comic-blender/map_spire/lit.py",
+      "scripts/comic-blender/map_spire/night.py",
+      "scripts/comic-blender/map_spire/pictures.py",
+      "scripts/comic-blender/map_spire/views.py",
+      "scripts/comic-blender/spire_view/tower.py",
+      "scripts/comic-blender/trails_end/air.py",
+      "scripts/comic-blender/vale_night/air.py",
+      "scripts/comic-blender/vale_night/light.py"
+    ],
+    "pictures": [
+      "map-spire",
+      "map-spire-light"
+    ]
+  },
   "maze_lane": {
     "inputs": "3fe0847dd717c35be23e4a4514c5740d951e841d1424d1f3fc77ec3603f6d5df",
     "scripts": [
