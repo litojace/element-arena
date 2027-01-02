@@ -65,7 +65,6 @@ import { LOG_FLAME_SET } from "./log-flame";
 import { COILWORKS_THINGS_SET } from "./coilworks-things";
 import { MAGNET_YARD_EVENING_SET } from "./magnet-yard-evening";
 import { POLARITY_MARKS_SET } from "./polarity-marks";
-import { MAP_NIGHT_SET } from "./map-night";
 import { SPLIT_GUTTER_SET } from "./split-gutter";
 import { TRAM_ROOF_SET } from "./tram-roof";
 
@@ -132,5 +131,4 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   POLARITY_MARKS_SET,
   MAGNET_YARD_EVENING_SET,
   SPLIT_GUTTER_SET,
-  MAP_NIGHT_SET,
 ];

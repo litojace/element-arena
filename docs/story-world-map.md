@@ -55,10 +55,8 @@ Styles: `themes/poster/story-world.css`. The part the stops share (the core,
 20 × 16) is as large as the room beside the card; the picture runs past it
 under the masthead and the card, and the sea goes on in its edge color.
 
-The comic's night map has its lands where this one does (`world.json`,
-through `comic/scenery/map-places.ts`), only flatter, to leave the caption
-room. When the pins move, `tests/unit/story-scenery.test.ts` asks for it to be
-painted again: `PLACES=map-night`, docs/story-scenery.md.
+The comic's night map (chapter 7's end, the finale's start) is this same
+world, painted again at night: "At night, for the comic", below.
 
 ## Never before its pictures are in
 
@@ -144,3 +142,20 @@ node scripts/world-map-paint/inputs.mjs                 # once you have looked
 `tests/unit/world-map-paint.test.ts` fails when a script has changed since
 its pictures were painted; `tests/visual/story-world.spec.ts` checks the
 painting, `tests/visual/story-map.spec.ts` the screen around it.
+
+### At night, for the comic
+
+`looks.py` holds what differs between the map by day and by night (the frame,
+the light, the colors); `comic_night.py` has what only the night has: lamps, the
+way back from Coilworks, the lit Vale and the Spire's crystal. The eighth land
+stays under its mist. In a folder of its own, not the day's:
+
+```bash
+python <repo>/scripts/world-map-paint/scene.py 0.85 24 night
+python <repo>/scripts/world-map-paint/paint.py night        # writes painted/map-*.webp
+cp painted/map-*.webp <repo>/apps/client/src/story/comic/scenery/painted/
+python <repo>/scripts/comic-blender/made_from.py world_night # once you have looked
+```
+
+A change to any script here asks for both: the day's note (`inputs.mjs`) and the
+night's (`made_from.py`).
