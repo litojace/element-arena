@@ -1342,6 +1342,8 @@ const lines: Lines<typeof shop> = {
   "shop.title.partners-in-climb": "登頂パートナー",
   "shop.title.dream-team": "ドリームチーム",
   "shop.title.inseparable": "いつもいっしょ",
+  "shop.title.ray-of-sunshine": "ひだまり",
+  "shop.title.everybody-s-favorite": "みんなの推し",
   "shop.title.eighth-note": "八つ目の音",
   "shop.reward.eighth-note-aura": "八つ目の音オーラ",
   "shop.reward.eighth-note-aura.text":

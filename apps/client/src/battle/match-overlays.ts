@@ -48,6 +48,7 @@ import { othersNotReady, readyState } from "./kept-ready";
 import { pressReady, tellKeptReady } from "./press-ready";
 import { markReadyButton } from "../briefing-ready";
 import type { BattleHudDeps as Deps } from "../main";
+import { badgedName } from "../art/rank-badge";
 
 /*
  * The match's overlays (docs/code-health-plan.md, step C5): what covers the
@@ -281,7 +282,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
         const waiting = delay === "wait";
         const c = CHARACTERS[p.character];
         const you = p.id === myId;
-        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${arts.get(p.id)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(elementName(c.element))} · ${escape(fighterRole(c))}</span><small class="rv-player" title="${escape(fighterName(p))}">${escape(fighterName(p))}</small></div>${you ? `<i class="rv-you">${t("hub.seat.you")}</i>` : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(fighterName(p))}</small></div>` : ""}</div>`;
+        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${arts.get(p.id)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(elementName(c.element))} · ${escape(fighterRole(c))}</span><small class="rv-player" title="${escape(fighterName(p))}"><span>${badgedName(p.rank, fighterName(p))}</span></small></div>${you ? `<i class="rv-you">${t("hub.seat.you")}</i>` : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(fighterName(p))}</small></div>` : ""}</div>`;
       };
       const mine = (p: Fighter) => teamOf(p) === teamOf(me);
       const youFirst = (list: Fighter[]) =>

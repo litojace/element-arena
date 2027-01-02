@@ -2,22 +2,17 @@
    Ranks and the leaderboard (UI remodel step 6, docs/ui-remodel/PLAN.md).
    Markup: screens/ranks-view.ts. Layout only on top of the shared
    components (ui/components.css). Your rank card on the left, the board on
-   the right with your row pinned under it.
+   the right with your row pinned under it. The panel round it and its
+   columns: themes/poster/rankings.css.
    ========================================================================== */
 .ranks-panel .ui-panel-head > .ui-seg {
   margin-left: auto;
 }
 .ranks-panel > .ui-panel-body {
-  grid-template-columns: 300px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   grid-auto-rows: auto;
   align-content: stretch;
   overflow: hidden;
-}
-@media (min-width: 1600px) and (min-height: 501px) {
-  .ranks-panel > .ui-panel-body {
-    grid-template-columns: 340px minmax(0, 1fr);
-  }
 }
 
 /* ------------------------------------------------------- your rank card */
@@ -38,6 +33,7 @@
 /* Spare height splits above the badge and above the rules, so the card's
    content sits in its middle. */
 .rk-badge {
+  display: block;
   margin-top: auto;
   width: 96px;
   height: 106px;
@@ -134,11 +130,11 @@
 }
 
 /* ------------------------------------------------------- the rank road */
-/* Seven tiers, the highest on top, a gem each on one rail: the tier's
+/* Seven tiers, the highest on top, a badge each on one rail: the tier's
    name, its three steps with the rating each starts at, its reward, and a
    tick once it is yours. Rows share the height, so the whole road shows. */
 .rk-road {
-  --rk-road-cols: 16px 150px minmax(0, 1fr) 150px 22px;
+  --rk-road-cols: 36px 150px minmax(0, 1fr) 150px 22px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
@@ -211,11 +207,11 @@
   background: color-mix(in srgb, var(--rank) 13%, transparent);
   box-shadow: inset 3px 0 0 var(--rank);
 }
-/* The rail: a line through every gem, from the first tier to the last. */
+/* The rail: a line behind every badge, from the first tier to the last. */
 .rk-tier::before {
   content: "";
   position: absolute;
-  left: 23px;
+  left: 33px;
   top: 0;
   bottom: 0;
   width: 2px;
@@ -230,15 +226,11 @@
 .rk-gem {
   position: relative;
   justify-self: center;
-  width: 12px;
-  height: 12px;
-  transform: rotate(45deg);
-  border: 2px solid var(--rank);
-  border-radius: 2px;
-  background: var(--ui-bg-1);
+  width: 36px;
 }
-.rk-tier.is-earned .rk-gem {
-  background: var(--rank);
+/* A tier still ahead: its badge as a shape, like the other rankings'. */
+.rk-tier:not(.is-earned) .rk-gem > svg {
+  filter: grayscale(1) brightness(0.62) contrast(0.9);
 }
 .rk-tier-name {
   display: flex;
@@ -556,16 +548,13 @@
   .ranks-panel .ui-panel-head .ui-kicker {
     display: none;
   }
-  .ranks-panel > .ui-panel-body {
-    grid-template-columns: 180px minmax(0, 1fr);
-  }
   .rk-card {
     gap: 4px;
     padding: var(--sp-2);
   }
   .rk-badge {
-    width: 40px;
-    height: 44px;
+    width: 46px;
+    height: 58px;
   }
   .rk-rules {
     padding-top: var(--sp-1);
@@ -589,78 +578,125 @@
     width: 12px;
     height: 12px;
   }
-  /* A phone's road: the steps as three small marks, the rating a tier
-     starts at in its own column, and the coins alone (every tier gives its
-     title; the first, which pays no coins, says so). */
+  /* A phone's road lies on its side: seven tiles, Sprout on the left,
+     Legend on the right, so a new player sees every badge ahead without
+     scrolling. In each: a tick once it is yours (on your own tier the YOU
+     tag says it), the badge,
+     the name, the rating it starts at, its three steps and its coins (every
+     tier gives its title; the first, which pays no coins, says so). */
   .rk-road {
-    --rk-road-cols: 14px minmax(0, 1fr) 40px 72px 54px 18px;
-  }
-  .rk-road .rk-from {
-    display: block;
-  }
-  .rk-road-head,
-  .rk-tier {
-    gap: 8px;
-    padding: 0 10px;
+    grid-template-rows: minmax(0, 1fr);
   }
   .rk-road-head {
-    height: 24px;
-    font-size: var(--fs-micro);
+    display: none;
   }
   .rk-road-list {
-    grid-auto-rows: minmax(30px, 1fr);
+    display: flex;
+    flex-direction: row-reverse;
+    overflow: auto hidden;
   }
+  .rk-tier-item {
+    display: grid;
+    flex: 1 0 46px;
+    min-width: 0;
+  }
+  .rk-tier {
+    grid-template: 15px 30px auto auto auto 16px / minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: 3px;
+    padding: 0 2px;
+    border-top: 0;
+  }
+  .rk-tier-item:not(:last-child) > .rk-tier {
+    border-left: 1px solid var(--ui-line);
+  }
+  .rk-tier.is-cur {
+    box-shadow: inset 0 3px 0 var(--rank);
+  }
+  /* The line behind the badges. */
   .rk-tier::before {
-    left: 16px;
+    grid-area: 2 / 1;
+    position: relative;
+    inset: auto;
+    align-self: center;
+    justify-self: stretch;
+    width: auto;
+    height: 2px;
+    margin: 0 -2px;
+  }
+  .rk-tier-item:first-child > .rk-tier::before {
+    inset: auto;
+    margin-right: 50%;
+  }
+  .rk-tier-item:last-child > .rk-tier::before {
+    inset: auto;
+    margin-left: 50%;
   }
   .rk-gem {
+    grid-area: 2 / 1;
+    width: 30px;
+  }
+  .rk-got {
+    grid-area: 1 / 1;
+    width: 14px;
+    height: 14px;
+  }
+  .rk-tier.is-cur > .rk-got {
+    opacity: 0;
+  }
+  .rk-got > svg {
     width: 10px;
     height: 10px;
   }
   .rk-tier-name {
-    gap: 6px;
+    display: contents;
+  }
+  .rk-tier-name > .ui-tag {
+    grid-area: 1 / 1;
+    align-self: end;
   }
   .rk-tier-name > b {
-    min-width: 48px;
-    font-size: var(--fs-body);
-  }
-  .rk-from,
-  .rk-reward {
+    grid-row: 3;
+    min-width: 0;
     font-size: var(--fs-small);
   }
+  .rk-road .rk-from {
+    display: block;
+    grid-row: 4;
+    font-size: var(--fs-small);
+    line-height: 1;
+  }
   .rk-steps {
-    gap: 3px;
+    grid-row: 5;
+    grid-template-columns: repeat(3, 12px);
+    gap: 2px;
   }
   .rk-steps > i {
-    height: 18px;
+    height: 14px;
     padding-bottom: 0;
   }
   .rk-steps > i > b {
-    font-size: var(--fs-micro);
+    font-size: calc(9px * var(--text-scale, 1));
   }
   .rk-steps > i > small {
     display: none;
   }
+  .rk-reward {
+    grid-row: 6;
+    font-size: var(--fs-small);
+  }
   .rk-reward.has-coins > .rk-reward-title {
     display: none;
   }
-  /* A longer word than TITLE (Vietnamese DANH HIỆU) wraps in its column. */
+  /* One line in every language (Vietnamese DANH HIỆU is the longest). */
   .rk-reward-title {
-    white-space: normal;
-    text-align: right;
-    line-height: 1.05;
+    font-size: calc(9px * var(--text-scale, 1));
+    letter-spacing: 0;
   }
   .rk-reward > .ui-price {
     min-width: 0;
-    gap: 4px;
-  }
-  .rk-got {
-    width: 18px;
-    height: 18px;
-  }
-  .rk-got > svg {
-    width: 12px;
-    height: 12px;
+    gap: 3px;
   }
   .rk-board {
     /* W–L: 70 px, a five-figure record at this size ("9999–10000"); at

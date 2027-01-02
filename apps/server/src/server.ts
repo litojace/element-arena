@@ -134,6 +134,7 @@ import {
 } from "./accounts.js";
 import {
   friendCode,
+  shownRank,
   type Account,
   type OnlineList,
   type OnlinePlayer,
@@ -146,9 +147,10 @@ import { installIapRoutes, type IapOptions } from "./iap/routes.js";
 import { installTermsRoutes } from "./legal/terms-routes.js";
 import { installMailRoutes } from "./mail/routes.js";
 import { createAchievements } from "./achievements/service.js";
-import { catchDeeds, fightDeeds } from "./achievements/deeds.js";
 import type { AchievementStore } from "./achievements/store.js";
 import { installNewMarksRoutes } from "./new-marks/routes.js";
+import { installRankingRoutes } from "./rankings/routes.js";
+import type { RankingStore } from "./rankings/store.js";
 import { storyConfig, type StoryConfig } from "./story/config.js";
 import { logEarlyAccounts } from "./story/early-accounts.js";
 import { installStoryRoutes } from "./story/routes.js";
@@ -248,6 +250,8 @@ export function createArenaServer(
     iap?: IapOptions;
     /** The Terms in force (terms.ts), for tests to set. */
     termsVersion?: string | null;
+    /** Undefined: Supabase's. Null: none (tests). */
+    rankingStore?: RankingStore | null;
     /** Collect tick/broadcast/CPU/memory/byte measurements (see diagnostics.ts). */
     diagnostics?: boolean;
     /**
@@ -1068,14 +1072,16 @@ export function createArenaServer(
     partyAppearanceLoads.set(accountId, request);
     const read = (name: string) =>
       Promise.resolve().then(() => accounts.rpc(token, name, {}));
-    const [skins, progress, avatar, den, pet] = await Promise.allSettled([
-      read("arena_my_looks"),
-      read("arena_raid_progress"),
-      read("arena_my_avatar"),
-      read("arena_my_den"),
-      // The pet they take along (Take along / Put away refresh this).
-      read("arena_my_pet"),
-    ]);
+    const [skins, progress, avatar, den, pet, rating] =
+      await Promise.allSettled([
+        read("arena_my_looks"),
+        read("arena_raid_progress"),
+        read("arena_my_avatar"),
+        read("arena_my_den"),
+        // The pet they take along (Take along / Put away refresh this).
+        read("arena_my_pet"),
+        read("arena_my_rating"),
+      ]);
     if (partyAppearanceLoads.get(accountId) !== request) return;
     partyAppearanceLoads.delete(accountId);
     const before = parties.appearanceOf(accountId);
@@ -1123,6 +1129,8 @@ export function createArenaServer(
                 : null;
             })()
           : (before?.pet ?? null),
+      rank:
+        rating.status === "fulfilled" ? shownRank(rating.value) : before?.rank,
     });
     if (party) emitParty(party);
   };
@@ -1414,6 +1422,8 @@ export function createArenaServer(
     options.achievementStore,
     { onPlayerChanged: playerChanged, log: connectionLog },
   );
+  // Ranks: your counts and your friends' (rankings/).
+  installRankingRoutes(app, accounts, options.rankingStore);
   // Story mode (story/): off unless STORY_ENABLED=on; stage rooms save through it.
   const story = createStoryService(
     storyConfig(options.story),
@@ -1650,7 +1660,7 @@ export function createArenaServer(
         .filter((p) => eligible.has(owners?.get(p.id) ?? ""))
         .map((p) => p.id);
     }
-    achievements.count(fightDeeds(receipt));
+    achievements.fought(receipt);
     if (!accounts.recordActivity || !receipt.players.length) {
       done?.(false);
       return;
@@ -1919,10 +1929,7 @@ export function createArenaServer(
                 botLevel: null,
                 mode: "raid",
                 knockedOut: (c?.downs ?? 0) > 0,
-                skillUses: p.stats.skills,
-                ults: p.stats.ults ?? 0,
-                healed: p.stats.healed ?? 0,
-                ...arena.movesOf(p.id),
+                ...arena.deedsOf(p),
                 activeSeconds: r.elapsed,
                 skin: lookFor(p),
                 raid: {
@@ -2034,10 +2041,7 @@ export function createArenaServer(
             mode: arena.mode,
             rounds: arena.scores[p.id] ?? 0,
             knockedOut: (p.stats.knocked ?? 0) > 0,
-            skillUses: p.stats.skills,
-            ults: p.stats.ults ?? 0,
-            healed: p.stats.healed ?? 0,
-            ...arena.movesOf(p.id),
+            ...arena.deedsOf(p),
             activeSeconds: arena.playTime,
             arcade: arena.arcade?.id,
             participated:
@@ -3246,7 +3250,7 @@ export function createArenaServer(
     player = plaza.accountOf(key),
   ) => {
     if (!player || !accounts.recordPlaza) return;
-    achievements.count(catchDeeds(player, event));
+    achievements.caught(player, event);
     const run = (plazaQueue.get(player) ?? Promise.resolve())
       .then(() => accounts.recordPlaza!({ player, ...event }))
       .then((progress) => {

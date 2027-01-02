@@ -1403,6 +1403,8 @@ export const shop = {
   "shop.title.partners-in-climb": "Partners in Climb",
   "shop.title.dream-team": "Dream Team",
   "shop.title.inseparable": "Inseparable",
+  "shop.title.ray-of-sunshine": "Ray of Sunshine",
+  "shop.title.everybody-s-favorite": "Everybody's Favorite",
   "shop.title.eighth-note": "Eighth Note",
   "shop.reward.eighth-note-aura": "Eighth Note aura",
   "shop.reward.eighth-note-aura.text":

@@ -1371,6 +1371,8 @@ const lines: Lines<typeof shop> = {
   "shop.title.partners-in-climb": "Cùng Nhau Leo Tháp",
   "shop.title.dream-team": "Đội Hình Trong Mơ",
   "shop.title.inseparable": "Như Hình Với Bóng",
+  "shop.title.ray-of-sunshine": "Cục Nắng",
+  "shop.title.everybody-s-favorite": "Ai Cũng Quý",
   "shop.title.eighth-note": "Nốt Thứ Tám",
   "shop.reward.eighth-note-aura": "Hào quang Nốt Thứ Tám",
   "shop.reward.eighth-note-aura.text":

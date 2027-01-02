@@ -299,6 +299,12 @@ export async function hubMenu(page: Page, action: string) {
   await page.click(`.lobby-rail [data-lobby-action="${action}"]`);
 }
 
+/** Ranks at PvP's page (it opens on "My ranks": rankings.spec.ts). */
+export async function openPvpRanks(page: Page) {
+  await page.click('.lobby-rail [data-lobby-action="ranks"]');
+  await page.click('.ranks-panel .rnk-rail [data-ranking-page="pvp"]');
+}
+
 /** The Wardrobe: its own place on the rail, under the Shop (16 Dec). */
 export async function openWardrobe(page: Page) {
   await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
