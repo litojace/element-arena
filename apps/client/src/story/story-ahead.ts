@@ -72,8 +72,8 @@ async function fetchFirst(wanted: () => boolean) {
     const story = myStory();
     if (!story) return;
     const pictures = firstPictures(story);
-    // (The film's own are 3 MB and more: fetched only as it is made, it
-    // missed the moment it may come, and waited for the next.)
+    // (The film's own places and waters are 3 MB: fetched only as it is
+    // made, it missed the moment it may come, and waited for the next.)
     if (premiereDue())
       pictures.push(
         ...(await import("./premiere/premiere")).premierePictures(),

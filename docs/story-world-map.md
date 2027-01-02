@@ -92,7 +92,9 @@ Notebook can be asked for.
 - **From the Lobby** (`story/story-ahead.ts`): once the story is open to this
   player, or one level away, and the hub has been up for 4 s, the clouds, the world and the
   trail Continue leads to are downloaded, one picture at a time and last in
-  the browser's queue. Never during a match, nor when the browser asks to
+  the browser's queue. While the film waits for them and for its own pictures,
+  a duel's song, the courts ahead, the Plaza and the raids' pictures leave the
+  line to it (`firstOnTheLine`, `story-in-front.ts`). Never during a match, nor when the browser asks to
   save data. They are not decoded until their page is wanted.
 - **From the map** (`downloadChapters`, `map-ahead.ts`): once it shows, every
   open chapter's prizes (small pictures, all at once), then its trail, the
