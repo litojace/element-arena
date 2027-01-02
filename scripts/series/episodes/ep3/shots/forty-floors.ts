@@ -2,12 +2,11 @@
  *  them. Voltkit bounces; Pyranda can't stand. */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { FRAME } from "../../../engine/camera";
-import { mix } from "../../../engine/time";
 import { TAILS } from "../../../engine/tail-poses";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Lens } from "../../ep2/kitchen/lens";
 import { HEAD_PARTS, raisedHead } from "../props/raised-head";
-import { facing, lowBy } from "../roof/views";
+import { facing, goesOver, lowBy } from "../roof/views";
 import { hipToTheDoor } from "./hip-to-the-door";
 import type { RoofShot } from "./shot";
 
@@ -51,15 +50,9 @@ const EARS_LOW = { ears: 0.4 } as const;
 export const IN_THE_DOOR = { x: -5.02, y: -2.28 } as const;
 const COMES_DOWN = { x: -4.12, y: -1.5, up: 0 } as const;
 /** The whole roof as the door bangs; then nearer, with Voltkit. */
-const WHOLE_ROOF = { at: -3.1, wide: 5.6, horizon: 830 },
-  WITH_IT = { at: -3.75, wide: 3.5, horizon: 760 };
-export const comesNearer = (k: number) =>
-  facing(
-    mix(WHOLE_ROOF.at, WITH_IT.at, k),
-    // (So much larger each moment, not so many units less.)
-    WHOLE_ROOF.wide * (WITH_IT.wide / WHOLE_ROOF.wide) ** k,
-    { y: -2, horizon: mix(WHOLE_ROOF.horizon, WITH_IT.horizon, k) },
-  );
+const WHOLE_ROOF = { at: -3.1, wide: 5.6, y: -2, horizon: 830 };
+export const WITH_IT = { at: -3.75, wide: 3.5, y: -2, horizon: 760 };
+export const comesNearer = (k: number) => goesOver(WHOLE_ROOF, WITH_IT, k);
 
 export const FORTY_FLOORS: readonly RoofShot[] = [
   {

@@ -11,11 +11,11 @@ export const ARRIVES = { bangs: 0.06, leaps: 0.15, lands: 0.45 } as const;
  *  who comes up step by step, puts one mitt on the sill, then the other, and
  *  falls out over it. */
 export const COMES_UP = {
-  blinks: [0.5, 1.15],
-  ...{ leans: 0.75, sees: 2.15 },
-  steps: [1.65, 2.3, 3, 3.75],
-  paws: [2.72, 3.45],
-  ...{ falls: 4.62, seconds: 4.9 },
+  blinks: [0.15, 0.8],
+  ...{ leans: 0.4, sees: 1.8 },
+  steps: [1.3, 1.95, 2.65, 3.4],
+  paws: [2.37, 3.1],
+  ...{ falls: 4.27, seconds: 4.55 },
 } as const;
 /** Shot 4: each pull brings Pyranda so much further, in heights; the last mitt
  *  slips. The bag comes after it by so many seconds. */

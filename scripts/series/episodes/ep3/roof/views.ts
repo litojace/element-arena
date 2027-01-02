@@ -1,4 +1,5 @@
 /** The empty roof's pictures: every place and every light of the film. */
+import { mix } from "../../../engine/time";
 import type { Lens, Place } from "../../ep2/kitchen/lens";
 import { ALONG_EYE, FACING_EYE, HOUSE } from "../roof-map";
 import { BLACKOUT, BY_THE_FLAME, DAWN, NEON_NIGHT } from "./night";
@@ -15,6 +16,21 @@ export const facing = (
   focal: (FRAME_WIDE * (FACING_EYE.y - y)) / wide,
   middle: { x: FRAME_WIDE / 2, y: horizon },
 });
+/** What `facing` is asked for, by name. */
+export interface Faced {
+  at: number;
+  wide: number;
+  y: number;
+  horizon: number;
+}
+/** A camera on its way from the one to the other, `k` of it gone. */
+export const goesOver = (from: Faced, to: Faced, k: number): Lens =>
+  facing(
+    mix(from.at, to.at, k),
+    // (So much larger each moment, not so many units less.)
+    from.wide * (to.wide / from.wide) ** k,
+    { y: mix(from.y, to.y, k), horizon: mix(from.horizon, to.horizon, k) },
+  );
 /** From an eye anywhere on the roof, low and near: what stands closer by is far
  *  larger. `wide` units across at depth `y`. */
 export const lowBy = (

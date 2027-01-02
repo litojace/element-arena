@@ -1,18 +1,21 @@
 /** Shot 3: the door bangs open, and Voltkit leaps out into the neon with the box
- *  on its head. "We made it!" Then it breathes hard, and looks round for the
- *  others. */
-import { alive, blinks } from "../../../engine/acting";
-import { both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
+ *  on its head. "We made it!" Its joy comes to rest; it turns to the door
+ *  for the others and looks down there; and only then the picture goes over to
+ *  the door too, into shot 3b without a cut. */
+import { alive } from "../../../engine/acting";
+import { both, FRONT, turning } from "../../../engine/arm-poses";
 import { hangingLegs, legsBetween, type LegPose } from "../../../engine/legs";
 import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix, swings } from "../../../engine/time";
-import { leansBack } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import type { BoxOnHead } from "../cast/the-box";
 import { ARRIVES } from "../plan/moments";
 import { comesNearer, FORTY_FLOORS, IN_THE_DOOR } from "../shots/forty-floors";
+import { overToTheStairs } from "../shots/up-the-last-steps";
 import { shotOf, type Clip } from "./clip";
 import { lineIn, saying } from "./lines";
+import { turnsRound } from "./turns-round";
+import { waitsAtTheDoor } from "./waits-at-the-door";
 
 const WE_MADE_IT = lineIn(3, "ep3-n4-voltkit-made-it-1");
 const { bangs: BANGS, leaps: LEAPS, lands: LANDS } = ARRIVES;
@@ -24,8 +27,11 @@ const LEAP = 0.34;
 const CHEERS = { at: WE_MADE_IT.at + 0.84, long: 0.34, high: 0.09 } as const;
 /** Both mitts as high as they go. */
 const CHEER = { upper: 86, fore: 138 } as const;
-/** It looks back for the others. */
-const LOOKS = 1.58;
+/** It looks back for the others; and the picture goes there after it has
+ *  looked for a while. */
+const LOOKS = 2.05,
+  TO_THE_DOOR = [2.8, 3.7] as const,
+  SECONDS = 3.7;
 /** The box goes up after it has come down, and settles. */
 const BOX_HOPS = { at: LANDS + 0.03, long: 0.2, high: 7 } as const;
 
@@ -55,7 +61,7 @@ const boxAt = (t: number): BoxOnHead => ({
 
 export const BURSTS_OUT: Clip = {
   shot: shotOf(FORTY_FLOORS, 3),
-  seconds: 2.3,
+  seconds: SECONDS,
   moves(t, { who: [voltkit] }) {
     const k = flownAt(t),
       up = upAt(t),
@@ -63,8 +69,11 @@ export const BURSTS_OUT: Clip = {
         bump(t, LANDS - 0.02, LANDS + 0.26) +
         0.5 * bump(t, CHEERS.at + CHEERS.long - 0.03, CHEERS.at + 0.52),
       // Out of breath, as the whole body shows.
-      pants = ease(t, 1.35, 1.6) * Math.sin((t - 1.35) * 15),
-      looks = t >= LOOKS;
+      pants =
+        ease(t, 1.35, 1.6) *
+        (1 - ease(t, LOOKS - 0.25, LOOKS)) *
+        Math.sin((t - 1.35) * 15),
+      turns = turnsRound(t, LOOKS, -1);
     const it: Actor = {
       ...{ ...voltkit, says: undefined },
       at: {
@@ -73,18 +82,16 @@ export const BURSTS_OUT: Clip = {
         up,
       },
       legs: legsAt(up),
-      mood: looks ? "normal" : "happy",
+      mood: "happy",
       mouth: saying(WE_MADE_IT, t, t < LANDS ? "agape" : "open", "happy"),
       tail: swaying(TAILS.pleased, t * 2.2, 8),
       box: boxAt(t),
-      facing: looks ? "left" : "down",
-      arms: looks
-        ? both(SIDE.farHangs, SIDE.hangs)
-        : turning(
-            both(FRONT.balances),
-            turning(both(CHEER), both(FRONT.hangs), ease(t, 1.3, 1.56)),
-            ease(t, LANDS + 0.04, LANDS + 0.2),
-          ),
+      facing: "down",
+      arms: turning(
+        both(FRONT.balances),
+        turning(both(CHEER), both(FRONT.hangs), ease(t, 1.5, 1.8)),
+        ease(t, LANDS + 0.04, LANDS + 0.2),
+      ),
       act(s) {
         alive(s, t, 5, 0.6);
         s.squash(
@@ -95,17 +102,33 @@ export const BURSTS_OUT: Clip = {
             0.06 * bump(t, LEAPS, LANDS) -
             0.02 * pants,
         );
-        // It turns on a small hop, and leans to see down the stairs.
-        s.move(0, -2.5 * bump(t, LOOKS - 0.08, LOOKS + 0.12));
-        leansBack(s, -7 * ease(t, LOOKS + 0.06, LOOKS + 0.3));
-        s.shut(blinks(t, [LOOKS - 0.05]));
+        turns.act(s);
       },
     };
+    // (From here on it is the one who waits in shot 3b.)
+    const waits = waitsAtTheDoor(voltkit, t - SECONDS);
     return {
-      lens: comesNearer(ease(t, LEAPS - 0.1, LANDS + 0.35)),
+      lens:
+        t < TO_THE_DOOR[0]
+          ? comesNearer(ease(t, LEAPS - 0.1, LANDS + 0.35))
+          : overToTheStairs(ease(t, ...TO_THE_DOOR)),
       state: { stairsDoor: doorAt(t) },
       // (Until the leaf has swung past it, it is in the dark behind it.)
-      who: t < SEEN ? [] : [it],
+      who:
+        t < SEEN
+          ? []
+          : turns.turned
+            ? [
+                {
+                  ...waits,
+                  says: undefined,
+                  act(s) {
+                    waits.act?.(s);
+                    turns.act(s);
+                  },
+                },
+              ]
+            : [it],
     };
   },
 };

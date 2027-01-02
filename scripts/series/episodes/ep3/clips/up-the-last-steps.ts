@@ -2,16 +2,17 @@
  *  and only then something moves down there: a hat's beak and two ears, up a
  *  step and down a little, higher; one mitt on the sill, the other; the face
  *  comes into the lamp's light, hangs there, and heaves itself over the sill. */
-import { alive, blinks } from "../../../engine/acting";
-import { both, SIDE } from "../../../engine/arm-poses";
-import { TAILS, swaying } from "../../../engine/tail-poses";
+import { alive } from "../../../engine/acting";
+import { TAILS } from "../../../engine/tail-poses";
 import { bump, ease, mix } from "../../../engine/time";
-import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
+import { tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
+import { cutShot } from "../plan/cut";
 import { COMES_UP } from "../plan/moments";
 import { behindSill, mittsOnSill, type MittAt } from "../props/behind-sill";
 import { ON_THE_STEPS, UP_THE_LAST_STEPS } from "../shots/up-the-last-steps";
 import type { Clip } from "./clip";
+import { waitsAtTheDoor } from "./waits-at-the-door";
 
 /** How much of it is still under the sill at each step's top, in heights. */
 const HIDDEN = [1.25, 0.86, 0.7, 0.5, 0.33] as const,
@@ -68,30 +69,15 @@ function climber(pyranda: Actor, t: number): Actor {
     },
   };
 }
-function waits(voltkit: Actor, t: number): Actor {
-  const { leans, sees } = COMES_UP,
-    saw = t >= sees,
-    bends = ease(t, leans, leans + 0.4) * (1 - ease(t, sees, sees + 0.2)),
-    backs = bump(t, sees, sees + 0.5);
-  return {
-    ...voltkit,
-    mood: saw ? "happy" : "normal",
-    mouth: saw ? "open" : "small",
-    tail: swaying(TAILS.pleased, t, saw ? 8 : 3),
-    arms: both(SIDE.farHangs, SIDE.hangs),
-    act(s) {
-      alive(s, t, 3.4, 0.8);
-      bows(s, 9 * bends);
-      leansBack(s, 5 * backs);
-      s.shut(blinks(t, COMES_UP.blinks));
-    },
-  };
-}
 export const UP_THE_LAST_STEPS_CLIP: Clip = {
   shot: UP_THE_LAST_STEPS,
   seconds: SECONDS,
+  goesOnAfter: cutShot("3").lasts,
   faces: { voltkit: [{ from: COMES_UP.sees, mood: "happy" }] },
   moves: (t, { who: [pyranda, voltkit] }) => ({
-    who: [...(t >= STEPS[0] ? [climber(pyranda, t)] : []), waits(voltkit, t)],
+    who: [
+      ...(t >= STEPS[0] ? [climber(pyranda, t)] : []),
+      waitsAtTheDoor(voltkit, t),
+    ],
   }),
 };
