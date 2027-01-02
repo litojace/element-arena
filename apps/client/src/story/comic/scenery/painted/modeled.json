@@ -1123,6 +1123,78 @@
       "promenade-late-far"
     ]
   },
+  "root_hall": {
+    "inputs": "a927d471a38d056a409c6db17b49b381179cb6093b7fb347e149f7f39e664db3",
+    "scripts": [
+      "scripts/comic-blender/root_hall/__init__.py",
+      "scripts/comic-blender/root_hall/air.py",
+      "scripts/comic-blender/root_hall/arches.py",
+      "scripts/comic-blender/root_hall/cast.py",
+      "scripts/comic-blender/root_hall/garden.py",
+      "scripts/comic-blender/root_hall/hall.py",
+      "scripts/comic-blender/root_hall/long_root.py",
+      "scripts/comic-blender/root_hall/pictures.py",
+      "scripts/comic-blender/root_hall/place.py",
+      "scripts/comic-blender/root_hall/spire.py",
+      "scripts/comic-blender/root_hall/then.py",
+      "scripts/comic-blender/root_hall/views.py"
+    ],
+    "pictures": [
+      "roots-hall",
+      "roots-hall-then",
+      "roots-shade"
+    ]
+  },
+  "root_hollow": {
+    "inputs": "52c11bedf1024042ee761b10314e065d4aae9861e71aa8913e47f7d452028075",
+    "scripts": [
+      "scripts/comic-blender/root_hollow/__init__.py",
+      "scripts/comic-blender/root_hollow/air.py",
+      "scripts/comic-blender/root_hollow/back.py",
+      "scripts/comic-blender/root_hollow/front.py",
+      "scripts/comic-blender/root_hollow/leaves.py",
+      "scripts/comic-blender/root_hollow/loose.py",
+      "scripts/comic-blender/root_hollow/pictures.py",
+      "scripts/comic-blender/root_hollow/views.py"
+    ],
+    "pictures": [
+      "roots-hollow",
+      "roots-hollow-near",
+      "roots-loose-leaf"
+    ]
+  },
+  "root_ridge": {
+    "inputs": "9f0290a62282f8bfeaad3e029bb85a1c9250bed00d71a9a5b15b941486351451",
+    "scripts": [
+      "scripts/comic-blender/root_ridge/__init__.py",
+      "scripts/comic-blender/root_ridge/air.py",
+      "scripts/comic-blender/root_ridge/pictures.py",
+      "scripts/comic-blender/root_ridge/ridge.py",
+      "scripts/comic-blender/root_ridge/tunnel.py",
+      "scripts/comic-blender/root_ridge/views.py"
+    ],
+    "pictures": [
+      "roots-ridge"
+    ]
+  },
+  "root_tunnel": {
+    "inputs": "1b29fc7ee8391940628d3c4a2f8d18531621284b25943a0a191e607c7686f2f3",
+    "scripts": [
+      "scripts/comic-blender/root_tunnel/__init__.py",
+      "scripts/comic-blender/root_tunnel/air.py",
+      "scripts/comic-blender/root_tunnel/cast.py",
+      "scripts/comic-blender/root_tunnel/moss_bed.py",
+      "scripts/comic-blender/root_tunnel/overhead.py",
+      "scripts/comic-blender/root_tunnel/pictures.py",
+      "scripts/comic-blender/root_tunnel/place.py",
+      "scripts/comic-blender/root_tunnel/tunnel.py",
+      "scripts/comic-blender/root_tunnel/views.py"
+    ],
+    "pictures": [
+      "roots-tunnel",
+      "roots-tunnel-shade"
+    ]
+  },
   "sandstorm": {
     "inputs": "963422560612f0b39306ff7a02a1d109170d2291a49586525981bc03d6c2cd43",
     "scripts": [
