@@ -48,6 +48,9 @@ export interface CoilTail {
   /** So many points of its spine, from the root on, lie on the floor: they
    *  neither turn with their owner's body nor swing with the rest. */
   lies?: number;
+  /** How much the floor keeps it from its owner's turns, 0 to 1, on its way down
+   *  to the floor or up from it: all of it where it lies, if not told. */
+  grips?: number;
   /** Its stripes have run so many of their own steps toward its root
    *  (tail-spin.ts). */
   runs?: number;
@@ -57,6 +60,7 @@ export interface CoilTail {
   /** Its spark, between two spots; none for a tail at rest. */
   spark?: readonly [readonly [number, number], readonly [number, number]];
 }
+export const gripOf = ({ lies, grips = lies ? 1 : 0 }: CoilTail) => grips;
 /** At its owner's side, its end curled over, as in the game. (Without the
  *  game's spark between its ends: in a still picture that reads as a small
  *  chain hanging loose.) */
@@ -128,17 +132,15 @@ function trailing(draw: DrawsOn) {
 }
 export const isTrailing = (draw: DrawsOn) => trails.has(draw);
 /** The pen at its root, in the body's own art units. */
-function toRoot(
-  { c, studio, p }: Parameters<DrawsOn>[0],
-  { root, lies }: Pick<CoilTail, "root" | "lies">,
-) {
-  const unit = studio.sizeOf(p) * BODY_ART_IN_RIG;
+function toRoot({ c, studio, p }: Parameters<DrawsOn>[0], tail: CoilTail) {
+  const unit = studio.sizeOf(p) * BODY_ART_IN_RIG,
+    { root } = tail;
   if (root) c.translate(...onSheet(p, root));
   else {
     const joint = studio.figures.joint(p.id, "tail"),
       at = placeOf(studio, p, joint);
     c.translate(at.x, at.y);
-    c.rotate((lies ? 0 : joint.turn) + (p.turn ?? 0));
+    c.rotate(joint.turn * (1 - gripOf(tail)) + (p.turn ?? 0));
   }
   c.scale(unit, unit);
 }
@@ -168,15 +170,13 @@ export const stuckOn = (tail: CoilTail, things: readonly Stuck[]): DrawsOn =>
   });
 /** Close under what lies on the floor, in art units: how thick and how soft. */
 const CONTACT = { wide: 5, soft: 5, dark: 0.55 } as const;
-function shadeUnder(
-  { c, studio, p }: Parameters<DrawsOn>[0],
-  { spine, lies = 0 }: CoilTail,
-) {
-  const line = new Path2D();
+function shadeUnder({ c, studio, p }: Parameters<DrawsOn>[0], tail: CoilTail) {
+  const { spine, lies = 0 } = tail,
+    line = new Path2D();
   for (const [x, y, half] of spine.slice(0, lies)) line.lineTo(x, y + half);
   c.save();
   c.filter = `blur(${CONTACT.soft * studio.sizeOf(p) * BODY_ART_IN_RIG}px)`;
-  c.globalAlpha = CONTACT.dark;
+  c.globalAlpha = CONTACT.dark * gripOf(tail);
   c.strokeStyle = "#0d0720";
   c.lineWidth = CONTACT.wide * 2;
   c.lineCap = c.lineJoin = "round";

@@ -113,7 +113,7 @@ function onTheTail({
 }
 const LEAVES = {
   spoon: 0.44,
-  umbrella: 0.6,
+  umbrella: 0.5,
   bucket: 0.78,
   bell: 0.94,
 } as const;
