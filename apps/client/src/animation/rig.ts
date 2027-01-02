@@ -401,8 +401,10 @@ export class FighterRig {
   private velocityX = 0;
   private velocityY = 0;
   private lastState: AnimationState = "idle";
-  /** Rockslide Flex: pile height this frame (rig units) and the last time seen. */
+  /** How high what it stands on is this frame (rig units): Rockslide's pile,
+   *  a winners' podium. */
   private pile = 0;
+  /** How far into Rockslide Flex it was in the last frame. */
   private pileT = 0;
   /** Drawn under the fighter. */
   private under: Phaser.GameObjects.Graphics;
@@ -412,6 +414,11 @@ export class FighterRig {
    */
   private rings?: RigRings;
   /** Its long cloth is tucked away under it: it sits (seat-cloth.ts). */
+  /** How far what it stands on raises it this frame (world px): its name goes
+   *  up with it. */
+  get propped() {
+    return this.pile * this.baseY;
+  }
   private tucked = false;
   /** How far down it was when it last sat, and when that was (`now`). */
   private seat = { depth: 0, at: 0, inAir: false };

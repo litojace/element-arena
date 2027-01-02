@@ -3453,6 +3453,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       const overHead =
         ((y -
           jump -
+          (this.rigs.get(p.id)?.propped ?? 0) -
           view.y -
           (fighterPack(p.character)?.kind === "layered"
             ? PLATE_OVER_FIGHTER.layered
