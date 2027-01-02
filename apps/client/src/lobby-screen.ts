@@ -33,6 +33,7 @@ import { DUR, EASE_OUT, fadeIn, uiMotion } from "./ui/motion";
 import { setInner } from "./ui/patch";
 import { goldenTagMarkup, mountGoldenTag } from "./lobby/golden-tag";
 import { syncStoryCard } from "./story/intro/lobby-card";
+import { showSaleBadge, type Sale } from "./new-marks/sale-mark";
 import type { StoryNow } from "./story/intro/story-now";
 import {
   partyBar,
@@ -306,14 +307,13 @@ export const RAIL: [LobbyAction, string, Parameters<typeof menuIcon>[0]][] = [
   ["friends", t("hub.rail.friends"), "friends"],
 ];
 
-/** The rail buttons and modes that open by level (feature-unlocks.ts). */
+/** The buttons that open by level (feature-unlocks.ts). */
 export const ACTION_FEATURE: Partial<Record<LobbyAction, Feature>> = {
-  raids: "raids",
+  spire: "spire",
   missions: "missions",
   shop: "shop",
   ranks: "ranks",
 };
-const MODE_FEATURE: Partial<Record<LobbyMode, Feature>> = { raid: "raids" };
 /**
  * A bot mode's hint for a new player's short first matches (INTRO_ROUNDS):
  * "one round", then "best of three", in "best of five"'s place.
@@ -382,6 +382,8 @@ export interface LobbyView {
   friendRequests: number;
   /** The Wardrobe holds something not looked at yet (new-marks/new-items.ts). */
   wardrobeNew?: boolean;
+  /** A sale in the Shop this player hasn't seen (new-marks/sale-mark.ts). */
+  shopSale?: Sale | null;
   /** Getting started, for a new player: in the Journey star's place. */
   guide?: GuideView;
   /** Where you are in the story: its card under the star. None while story
@@ -614,10 +616,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   let level: number | undefined;
   const lockedAction = (action: LobbyAction | undefined) => {
     const feature = action && ACTION_FEATURE[action];
-    return feature && featureLocked(feature, level) ? feature : undefined;
-  };
-  const lockedMode = (m: LobbyMode | undefined) => {
-    const feature = m && MODE_FEATURE[m];
     return feature && featureLocked(feature, level) ? feature : undefined;
   };
   /** Fighter + worn skin + stage now drawn on the stage. */
@@ -1062,10 +1060,7 @@ ${goldenTagMarkup()}
     disarm();
     if (target.closest("#lobby-fighter-tap")) return poke();
     if (step) return options.onStep(step === "-1" ? -1 : 1);
-    if (target.closest("#lobby-play")) {
-      const locked = lockedMode(mode);
-      return locked ? options.onLocked?.(locked) : options.onPlay(mode);
-    }
+    if (target.closest("#lobby-play")) return options.onPlay(mode);
     const lockedBy = lockedAction(action);
     if (lockedBy) return options.onLocked?.(lockedBy);
     // The rail button of the screen that is open (lit, aria-current) closes
@@ -1832,6 +1827,10 @@ ${goldenTagMarkup()}
         "aria-label",
         view.wardrobeNew ? `${name}, ${t("fighters.new")}` : name,
       );
+      const shop = layer.querySelector<HTMLElement>(
+        '.lobby-rail [data-lobby-action="shop"]',
+      )!;
+      showSaleBadge(shop, t("hub.rail.shop"), view.shopSale ?? null);
       aimSoon();
     },
     close(options = {}) {

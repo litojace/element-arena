@@ -11,6 +11,7 @@ import {
   showGift,
   syncHub,
   termsStageNow,
+  refreshLobby,
 } from "../lobby/hub";
 import { $ } from "./dom";
 import { AccountUI } from "../accounts";
@@ -41,10 +42,12 @@ import {
 } from "../party/party";
 import { dialog } from "./dialog";
 import { joinByCode } from "../room/rooms-list";
+import { storyDoorOf } from "../raid-doors/story-door";
 import { lobbyClear } from "../settings/help";
 import { loadMastery } from "../results/match-results";
 import {
   lobbyPlay,
+  openStoryFromLobby,
   playModes,
   renderMenu,
   startAdventure,
@@ -150,6 +153,8 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
       if ((g.active && !g.done.bot) || (size > 1 && !partyLeader())) return;
       playModes("quick", tab);
     },
+    storyDoor: storyDoorOf,
+    toStory: openStoryFromLobby,
     raidParty: () => {
       const me = accountsUI.account?.id;
       return {
@@ -278,6 +283,7 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
       else if (!replacedAccount && !socket.active && !backgroundExit.away)
         socket.connect();
     },
+    saleSeen: refreshLobby,
     onChange: () => {
       loadMastery();
       // System mail: loaded once per signed-in account (mail-wiring.ts).

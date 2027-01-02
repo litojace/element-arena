@@ -103,7 +103,7 @@ def note(place, out=GAME):
     notes[place] = {
         "inputs": hash_of(files),
         "scripts": files,
-        "pictures": sorted(n for n in {*pictures.PICTURES, *getattr(pictures, "SOFT", {})} if os.path.exists(os.path.join(out, n + ".webp"))),
+        "pictures": sorted(n for n in {*pictures.PICTURES, *getattr(pictures, "SOFT", {}), *getattr(pictures, "TRACED", {})} if os.path.exists(os.path.join(out, n + ".webp"))),
     }
     with open(path, "w", encoding="utf8") as f:
         json.dump(dict(sorted(notes.items())), f, indent=2)

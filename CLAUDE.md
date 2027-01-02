@@ -932,6 +932,14 @@ Other notes:
   `tests/unit/visual-budget-floor.test.ts` fails on a budget under the
   suite's (the issue #1234, 13 Dec: a 60 s budget written before the
   language checks came to its screens turned main red on a slow runner).
+- Red on CI, green here: run the spec on CI's kind of renderer,
+  `CORES=0 PW_CHROMIUM=$PWD/tests/visual/ci-renderer.sh npx playwright test …`.
+  CI paints pages and canvases on one emulated GPU, the container's canvases
+  in memory. So on CI whatever moves on the page (the loading screen, the
+  front door) takes its time from every canvas: a spec that draws something
+  of its own opens an empty page for it (`openEmptyPage`,
+  `tests/visual/empty-page.ts`), never the game's. The comics' casts opened
+  in 9 s there instead of 45 to 55 (2 Jan 2027).
 - A test that holds a canvas's pixels to the bit calls
   `canvasesInMemory(page)` (`tests/visual/memory-canvases.ts`) before the
   page opens. CI's Chromium draws 2D canvases on its emulated GPU (the

@@ -1,4 +1,5 @@
 import { watchRowEdges } from "../new-marks/row-edges";
+import { saleSeen, saleToday } from "../new-marks/sale-mark";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   BUNDLE_BY_ID,
@@ -18,13 +19,10 @@ import type { ShopPreviewHandle } from "../shop-preview";
 import { itemPicture } from "../shop-ui";
 import { priceStartAlarm } from "./price-list";
 import { askConfirm, openHubPanel, type HubPanel } from "../ui/hub-panel";
-import { esc, price, rarityTag, shardPrice } from "../ui/components";
+import { price, rarityTag, shardPrice } from "../ui/components";
 import { parse, patch } from "../ui/patch";
 import { ownScene } from "../skins/own-scene";
 import {
-  cartArt,
-  cartBill,
-  cartLines,
   dropUnownedTryOns,
   fitItem,
   setNote,
@@ -78,14 +76,15 @@ import { createPetStageRig, type StageEnv } from "./pet-stage-rig";
 import { createPetStageStill } from "./pet-stage-still";
 import { showHeading } from "./whole-heading";
 import { reducedMotion } from "../reduced-motion";
-import { t as tr, translated } from "../i18n";
 import { bundleName, petSkinName } from "../cosmetic-names";
 import { openShopStore, type StoreHooks } from "../iap/shop-store";
 import { founderPreview, type FounderPiece } from "../iap/founder-preview";
-import { sellsCoins } from "../iap/coin-tab";
 import { founderState } from "../iap/founder-purchase";
-import { leaveCoins, visitCoins } from "./coins-visit";
 import { openItemPreview } from "../item-preview";
+import { t as tr, translated } from "../i18n";
+import { createCartControl } from "./cart/cart-control";
+import { knownToCart } from "./cart/cart-bill";
+import { createCart, deviceStorage } from "./cart/cart-store";
 import {
   openBought,
   type BoughtHandle,
@@ -127,7 +126,11 @@ const syncPlazaShop = () =>
  */
 export interface FittingRoomHooks extends StoreHooks {
   /** The player's current state (economy, raid progress, equipped looks). */
-  data(): Omit<FitData, "low" | "seenDay">;
+  data(): Omit<FitData, "low" | "seenDay" | "cart" | "saleTab" | "saleShop">;
+  /** Whose Shop it is: the cart kept on this device is theirs. */
+  account: string;
+  /** The Shop's sale was seen: its mark on the way in goes. */
+  saleSeen?(): void;
   /** The player looked at these (tapped, or put on): their NEW marks go.
    * `sure`: theirs, even if not known to be new yet (just bought). */
   looked?(ids: string[], sure?: boolean): void;
@@ -154,6 +157,8 @@ export interface FittingRoomHooks extends StoreHooks {
   ): Promise<void>;
   /** Make this fighter your Lobby fighter (it collects its Void Shards). */
   playAs(champion: CharacterId): void;
+  /** Open the coin packs over this screen (iap/coin-panel.ts). */
+  getCoins?(): void;
   /** Open daily missions (they pay coins). */
   missions(): void;
   /** Load the player's state again. */
@@ -227,7 +232,8 @@ const FOCUS_KEYS = [
   "data-pet-hide",
   "data-fit-pets",
   "data-fit-cart",
-  "data-fit-cart-back",
+  "data-fit-cart-toggle",
+  "data-fit-cart-pick",
   "data-fit-uncart",
   "data-fit-buy-all",
   "data-fit-to-wardrobe",
@@ -254,11 +260,29 @@ export function openFittingRoom(
   /** What was new at any moment since the screen opened (NewMarks.led). */
   const led = new Set<string>();
   const rowEdges = watchRowEdges();
-  const data = (): FitData => ({
-    ...withLed(hooks.data()),
+  const cartStore = createCart({
+    account: hooks.account,
+    known: knownToCart,
+    storage: deviceStorage(),
+  });
+  /** The sale's mark has stood on its tab on this visit. */
+  let saleLed = false;
+  const data = (known = hooks.data()): FitData => ({
+    ...withLed(known),
     low,
     seenDay: seen,
     watched,
+    cart: cartStore.ids(),
+    saleShop: !!saleSeen.waiting(
+      hooks.account,
+      "shop",
+      saleToday(known.economy),
+    ),
+    saleTab: saleSeen.waiting(hooks.account, "tab", saleToday(known.economy))
+      ? "on"
+      : saleLed
+        ? "gone"
+        : undefined,
     compact: compactQuery.matches,
   });
   function withLed(d: ReturnType<FittingRoomHooks["data"]>) {
@@ -297,6 +321,15 @@ export function openFittingRoom(
   const body = () => q<HTMLElement>("[data-fit-region=body]");
 
   /* ------------------------------------------------------------ render */
+  /** The trail of a sale (new-marks/sale-mark.ts): the Shop is open, and
+   * then the tab that has it is. */
+  const markSale = () => {
+    if (view.mode !== "shop") return;
+    const sale = saleToday(data().economy);
+    if (view.section === "today") saleSeen.saw(hooks.account, "tab", sale);
+    else if (saleSeen.waiting(hooks.account, "tab", sale)) saleLed = true;
+    if (saleSeen.saw(hooks.account, "shop", sale)) hooks.saleSeen?.();
+  };
   const markSeen = () => {
     const day = data().economy?.picks.day;
     if (view.mode !== "shop" || view.section !== "today" || !day) return;
@@ -330,9 +363,8 @@ export function openFittingRoom(
   };
   function render(resetScroll = false) {
     if (closed) return;
-    // Nothing sold any more (signed out): no Coins tab to stand on.
-    if (view.section === "coins" && !sellsCoins()) view.section = "today";
     const key = focusKey();
+    cart.sync();
     const html = fittingRoomMarkup(view, data());
     const next = parse(html);
     keepFrame(template, next);
@@ -441,6 +473,7 @@ export function openFittingRoom(
     petStill.sync();
     rowEdges.sync(root());
     markSeen();
+    markSale();
     syncRail();
     fitStage.frame();
     const stage = stageEl();
@@ -692,101 +725,6 @@ export function openFittingRoom(
     });
     showBought(bought);
   };
-  /**
-   * The cart's Buy all: one confirmation for the bill, then each line
-   * bought in turn with the same call as Buy (the server prices and checks
-   * every one; its answers are what shows). One that fails stops the rest,
-   * and the message says what is yours already (no popup then: what went
-   * wrong must be read).
-   */
-  const buyAll = async (button: HTMLElement) => {
-    const d = data();
-    const bill = cartBill(view, d);
-    if (!d.economy || !bill.lines.length || bill.short) return;
-    const name = (id: string) =>
-      fitItem(id)?.name ??
-      (BUNDLE_BY_ID[id] ? bundleName(BUNDLE_BY_ID[id]) : id);
-    const count = bill.lines.length;
-    const answer = askConfirm({
-      kicker: tr("fighters.confirm.purchase"),
-      title: tr(
-        count === 1
-          ? "fighters.cart.heading.one"
-          : "fighters.cart.heading.other",
-        { n: count },
-      ),
-      sub: `<span class="ui-note">${bill.lines.map((l) => esc(name(l.id))).join(" · ")}</span>`,
-      // Each in a square of its own (the cart's picture box): the
-      // pictures differ in size and shape, and a grid of them as they are
-      // ran out of the dialog on a phone.
-      art: `<span class="fit-confirm-set is-cart">${bill.lines
-        .map((l) => cartArt(l.id, view, d))
-        .join("")}</span>`,
-      lines: [
-        [tr("fighters.confirm.price"), price(bill.total, bill.was)],
-        [
-          tr("fighters.confirm.coins"),
-          bill.unlimited
-            ? tr("fighters.confirm.unlimited")
-            : price(bill.balance),
-        ],
-      ],
-      total: [
-        tr("fighters.confirm.after"),
-        bill.unlimited ? tr("fighters.confirm.unlimited") : price(bill.after),
-      ],
-      extra: testingNote(bill.unlimited),
-      // "Buy", as one item's: the title says it is the cart, and the
-      // dialog's two buttons keep one width.
-      confirm: tr("fighters.buy"),
-      confirmAfter: price(bill.total),
-    });
-    if (!(await answer) || closed) return;
-    let done: string[] = [];
-    await work(button, async () => {
-      const bought: { id: string; name: string }[] = [];
-      const list = (names: string[]) =>
-        names.length > 1
-          ? tr("fighters.toast.and", {
-              list: names.slice(0, -1).join(", "),
-              last: names[names.length - 1],
-            })
-          : names[0];
-      // Each at the price on the bill the player confirmed.
-      for (const { id, price: shown } of bill.lines) {
-        // Yours meanwhile (another device): nothing to pay.
-        const e = data().economy;
-        if (e && !purchase(id, e)) continue;
-        try {
-          await hooks.buy(id, shown);
-          bought.push({ id, name: name(id) });
-        } catch (error) {
-          const why =
-            error instanceof Error
-              ? error.message
-              : tr("fighters.toast.moment");
-          throw new Error(
-            bought.length
-              ? tr(
-                  bought.length === 1
-                    ? "fighters.toast.partial.one"
-                    : "fighters.toast.partial.other",
-                  {
-                    list: list(bought.map((b) => b.name)),
-                    name: name(id),
-                    why,
-                  },
-                )
-              : why,
-          );
-        }
-      }
-      view.cart = false;
-      done = bought.map((b) => b.id);
-      return "";
-    });
-    showBought(done);
-  };
   /** What the confirmation adds for a tester, whose coins aren't spent. */
   const testingNote = (unlimited: boolean) =>
     unlimited ? `<p class="ui-note">${tr("fighters.confirm.testing")}</p>` : "";
@@ -797,6 +735,8 @@ export function openFittingRoom(
     moment: BoughtMoment,
     wear: () => Promise<string>,
     play: (modal: HTMLElement) => () => void,
+    /** Once it is closed. */
+    then?: () => void,
   ) => {
     popup = openBought(moment, {
       async wear() {
@@ -819,13 +759,16 @@ export function openFittingRoom(
           popup = undefined;
           // The live fighter goes back to the room's stage.
           previewHost = null;
-          if (!closed) afterRender();
+          if (closed) return;
+          afterRender();
+          // (After it has given the focus back.)
+          if (then) queueMicrotask(then);
         };
       },
     });
   };
   /** Items, sets or a cart bought in the Shop; none (it failed): no popup. */
-  const showBought = (ids: readonly string[]) => {
+  const showBought = (ids: readonly string[], then?: () => void) => {
     if (!ids.length || closed) return;
     const items = boughtItems(ids);
     let left = [...items];
@@ -844,24 +787,29 @@ export function openFittingRoom(
         return items.length > 1 ? wornWords(items) : equippedLine(items[0]);
       },
       (modal) => playFighter(modal, preview),
+      then,
     );
   };
-  /** Take a cart line off the stage (and so out of the cart). */
-  const uncart = (id: string) => {
-    const line = cartLines(view, data()).find((l) => l.id === id);
-    if (!line) return;
-    for (const slot of line.slots) {
-      delete view.tryOn[slot];
-      if (slot === "champion") view.stage = undefined;
-    }
-    // What the bar and the stage were about went with it (a frame shown
-    // large on the stage included).
-    const sel = view.selected ? fitItem(view.selected) : undefined;
-    if (view.selected === id || (sel && line.slots.includes(sel.slot)))
-      view.selected = null;
-    view.action = "idle";
-    // The last line gone: back to the catalogue.
-    if (!cartLines(view, data()).length) view.cart = false;
+  /** Pet skins bought: the first on the stage, and it can come along. */
+  const showPetSkins = ([skin, ...also]: readonly PetSkin[]) => {
+    if (!skin || closed) return;
+    celebrate(
+      petMoment(skin, !!data().pets?.pets[skin.species].adopted, also),
+      async () => {
+        const [refused] = await hooks.wear([petPiece(skin)], { now: true });
+        if (refused) throw refused.error;
+        petLooked(skin);
+        return petFollowsLine(skin);
+      },
+      playPet,
+    );
+  };
+  /** A cart's purchase: what a fighter wears, then the pets' skins. */
+  const showAllBought = (ids: readonly string[]) => {
+    const pets = ids.flatMap((id) => PET_SKIN_BY_ID[id] ?? []);
+    const worn = ids.filter((id) => !PET_SKIN_BY_ID[id]);
+    if (worn.length) showBought(worn, () => showPetSkins(pets));
+    else showPetSkins(pets);
   };
   /** An owned item as the server takes it: on which fighter, or in which
    *  slot. */
@@ -924,6 +872,25 @@ export function openFittingRoom(
       ),
     );
   };
+
+  /* ------------------------------------------------------------- cart */
+  const cart = createCartControl({
+    view,
+    store: cartStore,
+    data,
+    render,
+    root,
+    closed: () => closed,
+    tryOn,
+    play: playAction,
+    confirm: askConfirm,
+    work,
+    buy: hooks.buy,
+    buyPetSkin: (id) => hooks.pets("skin", { skin: id }),
+    bought: showAllBought,
+    notify: hooks.notify,
+    testingNote,
+  });
 
   /* ------------------------------------------------------------- pets */
   /** The Pets tab's buttons; true if it was one of them. */
@@ -1064,17 +1031,7 @@ export function openFittingRoom(
       bought = true;
       return "";
     });
-    if (!bought || closed) return;
-    celebrate(
-      petMoment(skin, !!data().pets?.pets[skin.species].adopted),
-      async () => {
-        const [refused] = await hooks.wear([petPiece(skin)], { now: true });
-        if (refused) throw refused.error;
-        petLooked(skin);
-        return petFollowsLine(skin);
-      },
-      playPet,
-    );
+    if (bought) showPetSkins([skin]);
   };
 
   /** What the toast says of an item just put on: on whom. */
@@ -1109,8 +1066,7 @@ export function openFittingRoom(
     let scroll = false,
       plays = false,
       picked = "";
-    if (petClick(t)) return;
-    if (d.fitPlace || d.uiMode || d.uiSection) view.coinsFrom = undefined;
+    if (cart.tap(t) || petClick(t)) return;
     if (d.fitPlace) {
       // The place you are in (the Wardrobe on My Pets too) stays as it is.
       if (d.fitPlace === fitPlace(view.mode)) return;
@@ -1123,15 +1079,7 @@ export function openFittingRoom(
       view.section = d.uiSection as ShopSection;
       view.cart = false;
       scroll = true;
-    } else if (d.fitCart !== undefined) {
-      view.cart = !view.cart;
-      scroll = true;
-    } else if (d.fitCartBack !== undefined) {
-      view.cart = false;
-      scroll = true;
-    } else if (d.fitUncart) uncart(d.fitUncart);
-    else if (d.fitBuyAll !== undefined) return void buyAll(t);
-    else if (d.uiItem) {
+    } else if (d.uiItem) {
       tryOn(d.uiItem);
       looked(d.uiItem);
       plays = true;
@@ -1224,7 +1172,7 @@ export function openFittingRoom(
       view.stage = undefined;
       view.frameStars = undefined;
       view.action = "idle";
-      view.cart = false;
+      view.cartPick = undefined;
       if (view.selected && fitItem(view.selected)?.slot !== "frame")
         view.selected = null;
     } else if (d.fitBuy) return void buy(t, d.fitBuy);
@@ -1238,15 +1186,8 @@ export function openFittingRoom(
       return;
     } else if (d.fitSave !== undefined) return save();
     else if (d.fitMissions !== undefined) return hooks.missions();
-    else if (d.fitCoinPacks !== undefined) {
-      visitCoins(view, body()?.scrollTop ?? 0);
-      scroll = true;
-    } else if (d.fitCoinsBack !== undefined) {
-      const top = leaveCoins(view);
-      render();
-      body()?.scrollTo({ top });
-      return;
-    } else if (d.fitShardsHelp !== undefined) {
+    else if (d.fitCoinPacks !== undefined) return hooks.getCoins?.();
+    else if (d.fitShardsHelp !== undefined) {
       // How to earn Void Shards (shardsGuide): a dialog, so Mythic Hall
       // keeps one line (owner, 1 Dec). Its action: play the fighter shown.
       const e = data().economy;
@@ -1339,9 +1280,12 @@ export function openFittingRoom(
     );
     if (!group || !root().contains(group)) return;
     const items = Array.from(
-      group.querySelectorAll<HTMLElement>(":scope > button"),
+      group.querySelectorAll<HTMLElement>(
+        // (A card with a cart button beside it stands in a cell.)
+        ":scope > button, :scope > .fit-cell > .ui-tile",
+      ),
     ).filter((b) => !(b as HTMLButtonElement).disabled);
-    const i = items.indexOf(t.closest(":scope > button") ?? t);
+    const i = items.indexOf(t);
     if (i < 0) return;
     let cols = items.length;
     if (group.classList.contains("ui-grid"))

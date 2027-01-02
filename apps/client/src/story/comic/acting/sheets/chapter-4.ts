@@ -12,7 +12,8 @@ const MEDITATES = { still: "It meditates, and talks with its eyes shut." };
 export const CHAPTER_4_ACTING: Readonly<Record<string, ActingSheet>> = {
   "ch4.opening": {
     deck: {
-      astrabun: { still: "On its head, on you: it says it upside down." },
+      // On its ears, on you: it says it upside down.
+      astrabun: [["open", "upended"]],
     },
     "thats-skye": {
       astrabun: { still: "Its paw is on Skye already." },

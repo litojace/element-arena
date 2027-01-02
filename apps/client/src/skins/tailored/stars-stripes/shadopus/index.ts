@@ -14,7 +14,7 @@ import {
 } from "../../../../champion-redesign/plush/shadopus";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { slungProp } from "../../../modern-designs";
-import { garment, SHIRT, sideOf } from "../../alma-mexicana/garment";
+import { garment, SHIRT, SHIRT_HEM, sideOf } from "../../alma-mexicana/garment";
 import { sewn, type Drape } from "../../drape";
 import { endingAt, type SleevedArm } from "../../pair-of-sleeves";
 import { otherArm, sleeved, type SleeveCut } from "../../sleeve";
@@ -142,6 +142,7 @@ const slung = (k: Kit, dir: RedesignView) => {
  * its belly and arms enough for every fader.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: SHIRT_HEM },
   dress: ({ dir }) => ({
     ...arms(dir),
     body: { over: (k) => bomber(k, dir) + slung(k, dir) },

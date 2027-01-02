@@ -8,7 +8,9 @@ import {
   places,
 } from "../../scripts/comic-blender/inputs.mjs";
 import { PAINTED_DIR } from "../../scripts/story-paint/inputs.mjs";
+import { CHAPTER_4_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-4-opening";
 import { SCENERY_SETS } from "../../apps/client/src/story/comic/scenery/paint/sets";
+import { webpSize } from "./webp-size";
 
 // Backdrops modeled and lit in Blender (docs/story-scenery.md, "Modeled in
 // Blender"), shipped as pictures under the names the painters used.
@@ -54,5 +56,19 @@ describe("the comic's places modeled in Blender", () => {
         statSync(`${PAINTED_DIR}${name}.webp`).size,
         name,
       ).toBeLessThanOrEqual(400 * 1024);
+  });
+
+  // Cut from heights-deck (traced.py), it covers that picture's own coil: at
+  // another size its turns would show twice.
+  it("the coil's near side lies over the deck at the deck's own size", () => {
+    const rims = CHAPTER_4_OPENING.pages
+      .flatMap((page) => page.panels)
+      .flatMap((panel) => panel.props ?? [])
+      .filter((p) => "picture" in p && p.picture === "heights-coil-rim");
+    const high = (name: string) =>
+      webpSize(`${PAINTED_DIR}${name}.webp`).height;
+    const share = (100 * high("heights-coil-rim")) / high("heights-deck");
+    expect(rims.length).toBeGreaterThan(0);
+    for (const rim of rims) expect(rim.spot.height).toBeCloseTo(share, 2);
   });
 });

@@ -98,6 +98,9 @@ export function comingOut(
  */
 export const shoulderTone = (fur: Fur) =>
   mixHex(mixHex(fur.coat, fur.mid, 0.3), fur.deep, 0.24);
+/** The same of the arm on the viewer's left, near where the light lands. */
+export const litShoulderTone = (fur: Fur) =>
+  mixHex(mixHex(fur.lit, fur.coat, 0.9), fur.deep, 0.2);
 
 /**
  * The line down one side of the neck, and its end, which thins to nothing
