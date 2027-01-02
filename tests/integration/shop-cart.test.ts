@@ -77,3 +77,44 @@ it("all answered: the cart is empty and each was asked for once", async () => {
   expect(asked).toHaveLength(3);
   expect(shop.said).toEqual([]);
 });
+
+it("asked again after a refusal, it never pays twice for what was bought", async () => {
+  refuse = "galaxy-aura";
+  const shop = cartRoom(
+    cart,
+    { economy: economy({ balance: 99999 }) },
+    { buy },
+  );
+  shop.control.tap(press({ fitBuyAll: "" }));
+  await expect.poll(() => shop.said).toHaveLength(1);
+  refuse = "";
+  asked.length = 0;
+  shop.control.tap(press({ fitBuyAll: "" }));
+  await expect.poll(() => shop.store.ids()).toEqual([]);
+  expect(asked.map((a) => (a as unknown[])[0])).toEqual([
+    "galaxy-aura",
+    "candy-frame",
+  ]);
+});
+
+it("a price that changes while the question is open: the price shown is the one asked for", async () => {
+  // Today's deal, 1,360 in the question; the day turns before the yes.
+  refuse = "voltkit-snowcap";
+  const state = { economy: economy({ balance: 99999 }) };
+  const shop = cartRoom(["voltkit-snowcap"], state, {
+    buy,
+    confirm: async () => {
+      state.economy = {
+        ...state.economy,
+        picks: { ...state.economy.picks, deal: "galaxy-aura" },
+      };
+      return true;
+    },
+  });
+  shop.control.tap(press({ fitBuyAll: "" }));
+  await expect.poll(() => shop.said).toHaveLength(1);
+  // The server refuses a price that isn't today's; nothing was bought at
+  // 1,700, which the player had not seen, and the thing is still there.
+  expect(asked.map((a) => (a as unknown[])[1])).toEqual([1360]);
+  expect(shop.store.ids()).toEqual(["voltkit-snowcap"]);
+});

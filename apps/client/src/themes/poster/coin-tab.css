@@ -48,6 +48,14 @@
   height: 100%;
   padding-left: 12px;
 }
+/* The corner's empty room lies over the first tab where the row is long
+   (Spanish on a small phone): only its button takes a tap there. */
+:root[data-ui="poster"] .fit-room.is-coins > .ui-split-stage {
+  pointer-events: none;
+}
+:root[data-ui="poster"] .coin-tab-corner > .ui-btn {
+  pointer-events: auto;
+}
 :root[data-ui="poster"] .coin-tab-title {
   margin: 0;
   font-family: var(--font-display);

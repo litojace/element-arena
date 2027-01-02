@@ -11,7 +11,7 @@ import {
   isSkinBundle,
 } from "../../../../../packages/shared/src/shop";
 import { t } from "../../i18n";
-import { shortActions } from "../../iap/coin-tab";
+import { packsOr, sellsCoins, shortActions } from "../../iap/coin-tab";
 import { menuIcon } from "../../menu-icons";
 import {
   actionBar,
@@ -194,14 +194,25 @@ export function cartFoot(view: FitView, d: FitData) {
         title: oneShort ? short(oneShort) : undefined,
       },
     });
-    return actionBar(info, actions(buyOne, buyAll)).replace(
+    // Too few coins for this line too: where packs are sold the bar is the
+    // one every such item has (earn, or packs); else both Buys say so.
+    const pair =
+      oneShort && sellsCoins()
+        ? shortActions(t("fighters.earn"), buyOne, short(oneShort))
+        : actions(
+            buyOne,
+            bill.short ? packsOr(buyAll, short(bill.short)) : buyAll,
+          );
+    return actionBar(info, pair).replace(
       '<footer class="ui-panel-foot"',
       '<footer class="ui-panel-foot" data-cart-bar="pair"',
     );
   }
   return actionBar(
     info,
-    bill.short ? shortActions(t("fighters.earn"), buyAll) : actions(buyAll),
+    bill.short
+      ? shortActions(t("fighters.earn"), buyAll, short(bill.short))
+      : actions(buyAll),
   ).replace(
     '<footer class="ui-panel-foot"',
     `<footer class="ui-panel-foot" data-cart-bar="${bill.short ? "pair" : "all"}"`,

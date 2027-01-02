@@ -158,7 +158,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.section.today": "今日",
   "fighters.section.mythic": "ミシックの間",
   "fighters.section.mythicShort": "ミシック",
-  "fighters.section.collections": "コレクション",
+  "fighters.section.collections": "セット",
   "fighters.section.pets": "ペット",
   "fighters.slot.champion": "スキン",
   "fighters.slot.aura": "オーラ",
@@ -259,7 +259,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.fighter": "キャラ",
   "fighters.noSkins.title": "スキンはまだないよ",
   "fighters.noSkins.text":
-    "{name}のスキンはまだショップにないよ。コレクションのエフェクトは全キャラに似合うよ。",
+    "{name}のスキンはまだショップにないよ。セットのエフェクトは全キャラに似合うよ。",
   "fighters.skinSets": "スキンセット",
   "fighters.skinSets.note":
     "全キャラおそろいデザイン · 持ってないスキンが20%オフ",
@@ -396,7 +396,7 @@ const lines: Lines<typeof fighters> = {
     "アイテムをタップしてキャラで見てみよう。試着は無料だよ。",
   "fighters.foot.setNote": "{note} · 持ってないものが20%オフ",
   "fighters.foot.ownAll": "全部持ってるよ",
-  "fighters.foot.inCollection": "コレクションにあるよ",
+  "fighters.foot.inCollection": "「セット」にあるよ",
   "fighters.foot.shardsAs":
     "{name}で虚空のカケラ {have}/{need} · レイドがいちばん多い",
   "fighters.foot.was": "{was} → 今日は{price} · 試着は無料",

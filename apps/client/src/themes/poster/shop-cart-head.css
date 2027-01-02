@@ -81,16 +81,7 @@
     .fit-head.has-coins
     .ui-tabs
     > button[role="tab"]:not([data-ui-section="coins"]) {
-    padding-inline: 3px;
-  }
-}
-@media (max-height: 500px) and (max-width: 700px) {
-  :root[data-ui="poster"]:lang(ja)
-    .fit-room
-    .fit-head
-    .ui-tabs
-    > button[role="tab"][role]:not([data-ui-section="coins"]) {
-    padding-inline: 2px;
+    padding-inline: 3.5px;
   }
 }
 @media (min-height: 501px) and (max-width: 1100px) {
@@ -114,14 +105,50 @@
     .fit-head.has-coins
     .ui-tabs
     > button[role="tab"]:not([data-ui-section="coins"]) {
-    padding-inline: 3px;
+    padding-inline: 4px;
   }
-  :root[data-ui="poster"]:lang(ja)
-    .fit-room
-    .fit-head
+}
+/* On the coin tab the tabs take what the corner leaves, so the cart stands
+   where it stands on every other tab. */
+@media (max-height: 500px), (max-width: 1100px) {
+  :root[data-ui="poster"] .fit-room.is-coins .fit-head.has-coins > .ui-tabs {
+    flex: 1 0 auto;
+    justify-content: flex-end;
+  }
+}
+/* The coin alone, where the row is short: no wider than it needs, so the words
+   keep air beside the chosen tab's slant; 44 px to a finger all the same. */
+@media (max-height: 500px) and (max-width: 700px),
+  (min-height: 501px) and (max-width: 1100px) {
+  :root[data-ui="poster"]
+    .fit-room:not(.is-coins)
+    .fit-head.has-coins
     .ui-tabs
-    > button[role="tab"][role] {
-    padding-inline: 3px;
-    font-size: calc(13px * var(--text-scale, 1));
+    > button[data-ui-section="coins"] {
+    position: relative;
+    min-width: 34px;
+    padding-inline: 4px;
+  }
+  :root[data-ui="poster"]
+    .fit-room:not(.is-coins)
+    .fit-head.has-coins
+    .ui-tabs
+    > button[data-ui-section="coins"]::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -10px;
+  }
+}
+/* On the coin tab itself the corner has room to give. */
+@media (max-height: 500px), (max-width: 1100px) {
+  :root[data-ui="poster"] .fit-room.is-coins .fit-head.has-coins > .ui-tabs {
+    padding-right: 12px;
+  }
+  :root[data-ui="poster"]
+    .fit-room.is-coins
+    .fit-head.has-coins
+    > .ui-tabs
+    > button[role="tab"]:not([data-ui-section="coins"]) {
+    padding-inline: 5px;
   }
 }

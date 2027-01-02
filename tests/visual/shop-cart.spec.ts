@@ -342,3 +342,72 @@ test("the coin tab and the cart stand side by side", async ({ page }) => {
   expect(tabs.x + tabs.width).toBeLessThanOrEqual(cart.x + 0.5);
   expect(cart.x + cart.width).toBeLessThanOrEqual(close.x + 0.5);
 });
+
+// Too few coins where packs are sold: the cart offers the way to them by the
+// rule every item has (iap/coin-tab.ts shortActions), and is as it was after.
+for (const size of SIZES.slice(0, 4))
+  test(`short of coins, packs on sale: to the coin tab and back (${size.name})`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await sellCoins(page);
+    await openShop(page, { balance: 2400 }, [
+      "borealis-entrance",
+      "borealis-aura",
+      "borealis-frame",
+      "voltkit-snowcap",
+    ]);
+    if (size.island) await setInsets(page, ISLAND);
+    await page.click("[data-fit-cart]");
+    const foot = page.locator(".ui-panel-foot");
+    const packs = foot.locator("[data-fit-coin-packs]");
+    // Nothing chosen: earn, or packs; never gold, and what is missing said.
+    await expect(foot.locator("[data-fit-missions]")).toBeVisible();
+    await expect(packs).toContainText("7,200 short");
+    await expect(foot.locator(".is-primary")).toHaveCount(0);
+    await laidOut(page, size, "short, nothing chosen");
+    await snap(page, info, `shop-cart-packs-${size.name}`);
+    // A line the coins reach: its Buy is the gold one.
+    await page.click('[data-fit-cart-pick="voltkit-snowcap"]');
+    await expect(foot.locator(".is-primary")).toHaveAttribute(
+      "data-fit-buy",
+      "voltkit-snowcap",
+    );
+    await laidOut(page, size, "short, one line in reach");
+    await snap(page, info, `shop-cart-packs-one-${size.name}`);
+    const at = () =>
+      page.evaluate(() => ({
+        rows: [...document.querySelectorAll(".fit-cart-row")].map(
+          (row) => `${row.className} ${row.textContent}`,
+        ),
+        top: document.querySelector(".fit-body")!.scrollTop,
+      }));
+    const before = await at();
+    await packs.click();
+    await expect(page.locator(".coin-packs")).toBeVisible();
+    await expect(page.locator(".coin-tab .fit-cart-toggle")).toHaveCount(0);
+    await laidOut(page, size, "the coin tab, from the cart");
+    await snap(page, info, `shop-cart-packs-tab-${size.name}`);
+    await page.click("[data-fit-coins-back]");
+    await expect(packs).toBeVisible();
+    expect(await at()).toEqual(before);
+  });
+
+test("the end of a long cart comes clear of the bar", async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await openShop(
+    page,
+    { balance: 20_000 },
+    ["galaxy", "borealis"].flatMap((set) =>
+      ["aura", "entrance", "victory", "frame"].map((slot) => `${set}-${slot}`),
+    ),
+  );
+  await page.click("[data-fit-cart]");
+  await page
+    .locator(".fit-body")
+    .evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
+  await settle(page);
+  const note = await box(page, ".fit-cart-note");
+  const foot = await box(page, ".ui-panel-foot");
+  expect(note.y + note.height).toBeLessThanOrEqual(foot.y);
+});
