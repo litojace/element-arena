@@ -56,7 +56,7 @@ import { actsAtRest, actsCalm } from "./acting/acts";
 import { settleTouch, striking } from "./comic-touch";
 import { closestIn } from "./painted-size";
 import { ComicDropped, Pace } from "./pace";
-import { COMIC_SHARPNESS, comicZoom } from "./sharpness";
+import { COMIC_SHARPNESS, comicZoom, type Sharpness } from "./sharpness";
 import { PagesInTurn } from "./pages-in-turn";
 import type {
   Comic,
@@ -211,6 +211,11 @@ export class ComicStage {
   /** Whether the cast changes pose: without it (Low graphics) it holds its last. */
   get castLive() {
     return this.live && this.rigs !== undefined;
+  }
+
+  /** The panels played from now on are drawn this sharp. */
+  drawNextAt(sharpness: Sharpness) {
+    this.rigs?.drawNextAt(sharpness);
   }
 
   /**

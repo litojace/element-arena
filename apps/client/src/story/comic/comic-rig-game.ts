@@ -187,7 +187,7 @@ export class ComicRigGame {
     private readonly scene: PhaserLib.Scene,
     private readonly art: CastArt,
     private readonly parking: HTMLElement,
-    private readonly sharpness: Sharpness,
+    private sharpness: Sharpness,
   ) {
     const { atFullSize } = this;
     this.painter = new StillPainter(Phaser, game, scene, art, atFullSize);
@@ -301,6 +301,13 @@ export class ComicRigGame {
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;
     return new WholeFigure(this.scene, middle - half, middle + half, washOf(a));
+  }
+
+  /** The next panel plays with a canvas this sharp, and those after it. (What
+   *  its figures are painted from stays.) */
+  drawNextAt(sharpness: Sharpness) {
+    this.stop();
+    this.sharpness = sharpness;
   }
 
   /**

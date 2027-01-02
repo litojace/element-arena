@@ -158,7 +158,9 @@ checks, as it begins, that whoever stands in a picture is in it.
 nhân vật được vẽ rõ nét"). A film's figures are few and near, so each is
 painted for the size it stands at, villagers and sheep too, and the picture
 that plays has every pixel of a 3× phone (`FILM_SHARPNESS` in
-`comic/sharpness.ts`). Low graphics keeps a comic's.
+`comic/sharpness.ts`). Low graphics keeps a comic's. A phone that draws the
+first picture at under 26 frames a second gets two pixels to a CSS pixel from
+the next cut to the end, never within a picture (`premiere/film-ease.ts`).
 
 **The words** stand in the middle at the top, on one line in every
 language, cream with an even black outline. Skip is at the foot on the

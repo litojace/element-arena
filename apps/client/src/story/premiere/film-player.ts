@@ -13,7 +13,12 @@ import type { ComicAudio } from "../comic/comic-sounds";
 import { ComicStage, type ComicYou } from "../comic/comic-stage";
 import type { FilmTrack, SongPlayer } from "../../music/film-song";
 import type { Comic, ComicPanel } from "../comic/comic-types";
-import { COMIC_SHARPNESS, FILM_SHARPNESS } from "../comic/sharpness";
+import {
+  COMIC_SHARPNESS,
+  EASED_FILM_SHARPNESS,
+  FILM_SHARPNESS,
+} from "../comic/sharpness";
+import { FilmEase } from "./film-ease";
 
 /** Under the title: no place, only its own notes and how the song ends. */
 const TITLE_SOUND = { silent: "The title: only its three notes are heard." };
@@ -64,12 +69,14 @@ export async function makeFilm(
   audio?: FilmAudio,
 ): Promise<Film> {
   const song = track && audio?.filmSong;
+  const sharp = !lowGraphics(),
+    ease = new FilmEase();
   const open = async () => {
     // (On Low graphics too: a film that showed how each picture ends would
     //  tell before it happens.)
     const opened = await ComicStage.open(comic, you, undefined, {
       castActs: true,
-      sharpness: lowGraphics() ? COMIC_SHARPNESS : FILM_SHARPNESS,
+      sharpness: sharp ? FILM_SHARPNESS : COMIC_SHARPNESS,
     });
     // (Every page of it: nothing waits, once it runs.)
     await opened.whole();
@@ -109,6 +116,7 @@ export async function makeFilm(
       if (n !== i) node.classList.remove("is-live", "is-rigged");
     });
     const { node } = nodes[i];
+    if (ease.atCut()) stage.drawNextAt(EASED_FILM_SHARPNESS);
     node.classList.toggle(
       "is-rigged",
       stage.play(panels[i], node, {
@@ -138,6 +146,7 @@ export async function makeFilm(
       soundscape = new ComicSoundscape(audio);
       stage.paintBackdrops(layer);
       stopFitting = keepFitted(layer, () => fitLettering(layer));
+      if (sharp) ease.watch();
       show(0, performance.now(), 0, () => {
         over = true;
         ended();
@@ -145,6 +154,7 @@ export async function makeFilm(
     },
     toTitle() {
       clearTimeout(timer);
+      ease.stop();
       if (!over) song?.fade(SKIP_FADE);
       // (Skipped to, it has no place: where the film was is not where it is.)
       const title = { ...panels.at(-1)!, cues: titleCues, sound: TITLE_SOUND };
@@ -153,6 +163,7 @@ export async function makeFilm(
     },
     close() {
       clearTimeout(timer);
+      ease.stop();
       cues?.close();
       soundscape?.close();
       song?.release();

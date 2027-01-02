@@ -49,6 +49,14 @@ export const FILM_SHARPNESS: Sharpness = {
   pixels: 3_600_000,
 };
 
+/** A film on a device that is too slow for that (premiere/film-ease.ts): the
+ *  same figures, on a reader's canvas. */
+export const EASED_FILM_SHARPNESS: Sharpness = {
+  ...FILM_SHARPNESS,
+  density: COMIC_SHARPNESS.density,
+  pixels: COMIC_SHARPNESS.pixels,
+};
+
 /**
  * Pixels per rig unit: sharp at the size a panel shows a figure on this
  * screen. A page is at most the screen's height, and about 2.4 times
