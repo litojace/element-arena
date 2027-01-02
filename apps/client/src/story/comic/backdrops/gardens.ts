@@ -81,11 +81,34 @@ const GRINS: ScenePiece[] = PERCHED.map((piece, i) => ({
 
 /** The floors, as their painters draw them (gardens-street.ts, -walls.ts, -teahouse.ts, -yard.ts). */
 const STREET: Floor = { eye: 48, wall: 25 };
+/** The gardens from above, over the quay. */
+const WIDE: Floor = {
+  eye: 89,
+  wall: 31,
+  things: [
+    {
+      what: "the garden's wall",
+      from: 560,
+      to: 1400,
+      foot: 62,
+      // Its tiles, and what ink runs down them.
+      tops: [{ back: 71.5, front: 69.4 }],
+    },
+  ],
+};
 /** Before a wall seen near; its door has a step. */
 const WORKSHOP: Floor = { eye: 37, wall: 20 };
 const DOORWAY: Floor = {
   ...WORKSHOP,
-  things: [{ what: "the doorstep", from: 1470, to: 2130, foot: 16 }],
+  things: [
+    {
+      what: "the doorstep",
+      from: 1470,
+      to: 2130,
+      foot: 16,
+      tops: [{ back: 24.4, front: 21.8 }],
+    },
+  ],
 };
 const TEAHOUSE: Floor = {
   eye: 60,
@@ -93,7 +116,13 @@ const TEAHOUSE: Floor = {
   things: [
     { what: "the hearth", from: 925, to: 1180, foot: 15 },
     { what: "the floor lamp", from: 1910, to: 2020, foot: 24 },
-    { what: "the door's sill", from: 2410, to: 2690, foot: 27 },
+    {
+      what: "the door's sill",
+      from: 2410,
+      to: 2690,
+      foot: 27,
+      tops: [{ back: 31, front: 30 }],
+    },
   ],
 };
 const GATE: Floor = {
@@ -173,6 +202,7 @@ export const GARDENS_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: WIDE,
     light: "moon",
     throws: { ...GARDEN_MOON, front: QUAY },
   },

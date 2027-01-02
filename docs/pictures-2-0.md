@@ -321,3 +321,10 @@ the Ascendant Prismell on floor 50) and its words there.
 
 Not touched: the README's raid and the website's phone show Lumiwick, and
 `boss-skills/sheets/prismell` holds only crystals.
+
+## The Shop's cart
+
+2.0's Shop has a cart in its header and a cart button on every card sold for
+coins ([shop-cart.md](shop-cart.md)). The README's Shop and pets pictures
+(`docs/readme/shop.webp`, `pets.webp`) are retaken with it. Still without it:
+the App Store's Shop picture, to be retaken with the others for 2.0.

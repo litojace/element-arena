@@ -9,7 +9,15 @@
   --fit-info-h: 150px;
   /* What an entrance's or a victory's scene keeps clear of, beside the name
      under it (shop-stage/camera.ts): the Entrance and Victory buttons. */
-  --fit-clear-top: 90px;
+  --fit-clear-top: 62px;
+  /* How wide the fighter's canvas host is, and so how large it is drawn: a pet
+     on the same stage takes its size from it (themes/poster/pets.css). Up to
+     500 px on a narrow stage; a wider stage gets a host as wide as itself. */
+  --fit-host-w: clamp(
+    100cqw,
+    (100cqh - var(--fit-info-h)) * 1.25,
+    max(100cqw, 500px)
+  );
   isolation: isolate;
   container-type: size;
 }
@@ -104,11 +112,10 @@
   top: 0;
   bottom: var(--fit-info-h);
   left: 50%;
-  /* Up to 500 px on a narrow stage; a wider stage gets a host as wide as
-     itself. The preview draws at the size it is shown times the screen's
+  /* The preview draws at the size it is shown times the screen's
      density, with textures to match (shop-preview.ts), so a big stage
      shows a big, sharp fighter. */
-  width: clamp(100cqw, (100cqh - var(--fit-info-h)) * 1.25, max(100cqw, 500px));
+  width: var(--fit-host-w);
   height: auto;
   transform: translateX(-50%);
   aspect-ratio: auto;
@@ -161,21 +168,6 @@
   justify-content: flex-end;
   align-items: flex-start;
   gap: var(--sp-2);
-}
-.fit-plays {
-  display: grid;
-  gap: 6px;
-  grid-template-columns: 124px;
-}
-/* Stacked, one width: their icons in one column and their labels from one
-   line (centred, each sat by its own label's length). */
-.fit-plays .ui-btn {
-  width: 100%;
-  justify-content: flex-start;
-}
-.fit-plays .ui-btn[aria-pressed="true"] {
-  border-color: var(--ui-accent);
-  color: var(--ui-accent);
 }
 .fit-stage-info {
   position: absolute;
@@ -234,17 +226,13 @@
 /* Tablets (a touch screen taller than a phone: an iPad): the stage's
    buttons are 32 px, under a 44 px finger, and the phone hit areas
    (ui/phone-fit.css) stop at 500 px tall. The stage has the room, so the
-   buttons themselves grow: Entrance / Victory / Your look, Hold to compare
-   and the Awakening stages. */
+   buttons themselves grow: Hold to compare and the Awakening stages. */
 @media (pointer: coarse) and (min-height: 501px) {
-  :is(.fit-plays, .fit-stage-tools) .ui-btn.is-s {
+  .fit-stage-tools .ui-btn.is-s {
     --h: 44px;
   }
   .fit-awaken .ui-btn.is-s {
     min-width: 44px;
-  }
-  .fit-stage {
-    --fit-clear-top: 114px;
   }
 }
 :is(.fit-awaken, .fit-stars) .ui-btn[aria-pressed="true"] {
@@ -914,40 +902,6 @@
     left: 8px;
     right: 8px;
     top: 9px;
-  }
-  /* Entrance and Victory: round icon buttons, 40 px each, side by side in
-     the stage's top row, above the tallest ears and antennae (in a column,
-     the lower one's play sign lay on a Legendary's: own-scene-mark.css).
-     The room between them holds the second one's sign. The label stays for
-     screen readers. */
-  .fit-plays {
-    grid-template-columns: 40px 40px;
-    gap: 26px;
-  }
-  .fit-plays .ui-btn.is-s {
-    width: 40px;
-    height: 40px;
-    min-width: 0;
-    padding: 0;
-    border-radius: 50%;
-    justify-content: center;
-  }
-  /* Icon only: centred in the circle, 18px. The -3px optical nudge
-     (components.css) balances an icon against a label beside it; alone it
-     pulled the icon 1.5px left (most visible on Victory's sparkle), and
-     .ui-btn.is-s svg kept it at 15px. */
-  .fit-plays .ui-btn.is-s > svg {
-    width: 18px;
-    height: 18px;
-    margin-left: 0;
-  }
-  .fit-plays .ui-btn > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   .fit-stage-info {
     left: 8px;
