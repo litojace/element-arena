@@ -153,14 +153,13 @@ function heartFit(card: Locator) {
     const range = document.createRange();
     range.selectNodeContents(words);
     const lines = [...range.getClientRects()];
-    return [...c.querySelectorAll(".title-tag > .title-badge")].map((h, n) => {
+    // Both stand on the middle of the words, one line or two.
+    const middle = (lines[0].top + lines[lines.length - 1].bottom) / 2;
+    return [...c.querySelectorAll(".title-tag > .title-badge")].map((h) => {
       const r = h.getBoundingClientRect();
-      // The line the heart sits on: the first for the first heart, the
-      // last for the last.
-      const line = n === 0 ? lines[0] : lines[lines.length - 1];
       return {
         size: r.height / em,
-        offset: (r.top + r.height / 2 - (line.top + line.height / 2)) / em,
+        offset: (r.top + r.height / 2 - middle) / em,
       };
     });
   });
