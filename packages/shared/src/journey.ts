@@ -1,3 +1,4 @@
+import { ACHIEVEMENT_LOOK_ITEMS } from "./achievements/look-items.js";
 import { SPIRE_LOOK_ITEMS } from "./spire-items.js";
 import { FOUNDER_PACK } from "./founder-pack.js";
 import type { RaidSlot } from "./raid.js";
@@ -552,7 +553,7 @@ export const PARTY_FINALE = rewardItem(
   "#8fd3ff",
 );
 export const PARTY_ITEMS = [PARTY_FRAME, PARTY_FINALE];
-/** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's, Story mode's, the ones won with friends and the Spire's. */
+/** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's, Story mode's, the ones won with friends, the Spire's and the achievements'. */
 export const REWARD_ITEMS: JourneyItem[] = [
   ...JOURNEY_ITEMS,
   ...COLLECTION_FRAMES,
@@ -561,6 +562,7 @@ export const REWARD_ITEMS: JourneyItem[] = [
   ...STORY_ITEMS,
   ...PARTY_ITEMS,
   ...SPIRE_LOOK_ITEMS,
+  ...ACHIEVEMENT_LOOK_ITEMS,
 ];
 export const JOURNEY_ITEM_BY_ID: Record<string, JourneyItem> =
   Object.fromEntries(REWARD_ITEMS.map((i) => [i.id, i]));

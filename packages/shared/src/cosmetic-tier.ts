@@ -1,3 +1,4 @@
+import { ACHIEVEMENT_ITEMS } from "./achievements/items.js";
 import { SPIRE_ITEMS } from "./spire-items.js";
 import {
   COLLECTION_FRAMES,
@@ -115,6 +116,9 @@ export function knownTier(id: string, stars = 0): CosmeticTier | undefined {
   // The Spire's prizes, as their own table says.
   const climbed = SPIRE_ITEMS.find((i) => i.id === id);
   if (climbed) return SHOP_TIER[climbed.rarity];
+  // And the achievements'.
+  const earned = ACHIEVEMENT_ITEMS.find((i) => i.id === id);
+  if (earned) return earned.tier;
   if (id === FINALE_AURA.id || id === FINALE_ENTRANCE.id) return "mythic";
   // Collection frames take their set's rarity: Void Knights are Mythical.
   const setFrame = COLLECTION_FRAMES.find((f) => f.id === id);

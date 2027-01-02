@@ -149,7 +149,7 @@ function glove() {
   );
 }
 
-export const ringsideFront = front([-34, -84, 68, 170], () => {
+export const ringsideFront = front([-35, -84, 70, 171], () => {
   const one = at(-14.4, 43, 9, glove(), 0.98);
   return (
     bell() +

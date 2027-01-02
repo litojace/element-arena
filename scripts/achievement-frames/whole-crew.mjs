@@ -393,7 +393,7 @@ export function wholeCrewRing() {
 }
 
 /** The lower faces stand in front of the ones above them. */
-export const wholeCrewFront = front([-74, -84, 148, 162], () =>
+export const wholeCrewFront = front([-70, -84, 140, 162], () =>
   SEATS.map((draw, i) => ({ draw, at: pt(SEAT_R, angle(i)) }))
     .sort((a, b) => a.at[1] - b.at[1])
     .map(({ draw, at: [x, y] }) => at(x, y + 1, 0, draw(), 1.04))

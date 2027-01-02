@@ -30,6 +30,17 @@
   [data-cosmetic="coilworks-frame"],
   [data-cosmetic="spire-stairwell-frame"],
   [data-cosmetic="spire-top-floor-frame"],
+  [data-cosmetic="trophy-shelf-frame"],
+  [data-cosmetic="packed-bag-frame"],
+  [data-cosmetic="museum-piece-frame"],
+  [data-cosmetic="undisputed-frame"],
+  [data-cosmetic="above-the-clouds-frame"],
+  [data-cosmetic="plaza-mayor-frame"],
+  [data-cosmetic="eight-courts-frame"],
+  [data-cosmetic="whole-crew-frame"],
+  [data-cosmetic="seven-bosses-frame"],
+  [data-cosmetic="storybook-frame"],
+  [data-cosmetic="heart-of-the-party-frame"],
   [data-cosmetic="besties-frame"]
 ) {
   box-shadow: none;
@@ -58,6 +69,17 @@
     [data-cosmetic="coilworks-frame"],
     [data-cosmetic="spire-stairwell-frame"],
     [data-cosmetic="spire-top-floor-frame"],
+    [data-cosmetic="trophy-shelf-frame"],
+    [data-cosmetic="packed-bag-frame"],
+    [data-cosmetic="museum-piece-frame"],
+    [data-cosmetic="undisputed-frame"],
+    [data-cosmetic="above-the-clouds-frame"],
+    [data-cosmetic="plaza-mayor-frame"],
+    [data-cosmetic="eight-courts-frame"],
+    [data-cosmetic="whole-crew-frame"],
+    [data-cosmetic="seven-bosses-frame"],
+    [data-cosmetic="storybook-frame"],
+    [data-cosmetic="heart-of-the-party-frame"],
     [data-cosmetic="besties-frame"]
   )::before {
   content: "";
@@ -91,6 +113,17 @@
     [data-cosmetic="coilworks-frame"],
     [data-cosmetic="spire-stairwell-frame"],
     [data-cosmetic="spire-top-floor-frame"],
+    [data-cosmetic="trophy-shelf-frame"],
+    [data-cosmetic="packed-bag-frame"],
+    [data-cosmetic="museum-piece-frame"],
+    [data-cosmetic="undisputed-frame"],
+    [data-cosmetic="above-the-clouds-frame"],
+    [data-cosmetic="plaza-mayor-frame"],
+    [data-cosmetic="eight-courts-frame"],
+    [data-cosmetic="whole-crew-frame"],
+    [data-cosmetic="seven-bosses-frame"],
+    [data-cosmetic="storybook-frame"],
+    [data-cosmetic="heart-of-the-party-frame"],
     [data-cosmetic="besties-frame"]
   )::after {
   content: "";
@@ -501,6 +534,193 @@
 }
 .raid-cosmetic-preview[data-cosmetic="spire-top-floor-frame"] {
   --frame-glow: #ffd98acc;
+}
+
+/* Trophy Shelf (30 medals, Rare): a round oak window over a plank
+   shelf, a gold cup and a silver star on it, a bronze medal hung in front. */
+.raid-cosmetic-preview[data-cosmetic="trophy-shelf-frame"]::before {
+  background-image: url("./frames/collection-trophy-shelf-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="trophy-shelf-frame"]::after {
+  top: 62%;
+  left: 50%;
+  width: 134%;
+  height: 66%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-trophy-shelf-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="trophy-shelf-frame"] {
+  --frame-glow: #ffc97aaa;
+}
+
+/* Packed Bag (the First steps section, Epic): a canvas backpack, a
+   blanket rolled on top, a bottle and a map in its side pockets. */
+.raid-cosmetic-preview[data-cosmetic="packed-bag-frame"]::before {
+  background-image: url("./frames/collection-packed-bag-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="packed-bag-frame"]::after {
+  top: -34%;
+  left: 50%;
+  width: 100%;
+  height: 162%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-packed-bag-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="packed-bag-frame"] {
+  --frame-glow: #c6dc9aaa;
+}
+
+/* Museum Piece (180 medals, Legendary): a square gilt frame with
+   carved corners, a velvet mat, a picture light on and a name plate. */
+.raid-cosmetic-preview[data-cosmetic="museum-piece-frame"]::before {
+  background-image: url("./frames/collection-museum-piece-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="museum-piece-frame"]::after {
+  top: -34%;
+  left: 50%;
+  width: 140%;
+  height: 158%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-museum-piece-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="museum-piece-frame"] {
+  --frame-glow: #ffe08acc;
+}
+
+/* Ringside (the Battle section, Legendary): three ropes between four
+   padded corner posts, the bell on top, a pair of gloves hung in front. */
+.raid-cosmetic-preview[data-cosmetic="undisputed-frame"]::before {
+  background-image: url("./frames/collection-undisputed-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="undisputed-frame"]::after {
+  top: -34%;
+  left: 50%;
+  width: 70%;
+  height: 171%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-undisputed-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="undisputed-frame"] {
+  --frame-glow: #ff8a7acc;
+}
+
+/* Cloud Nine (the Spire section, Legendary): the sun coming up behind
+   nine clouds, the Spire's top room sticking out of them. */
+.raid-cosmetic-preview[data-cosmetic="above-the-clouds-frame"]::before {
+  background-image: url("./frames/collection-above-the-clouds-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="above-the-clouds-frame"]::after {
+  top: 48%;
+  left: 50%;
+  width: 140%;
+  height: 80%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-above-the-clouds-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="above-the-clouds-frame"] {
+  --frame-glow: #ffd98acc;
+}
+
+/* Mayor's Chain (the Plaza section, Legendary): a chain of office on a
+   green ribbon, the key to the Plaza on its badge, a top hat. */
+.raid-cosmetic-preview[data-cosmetic="plaza-mayor-frame"]::before {
+  background-image: url("./frames/collection-plaza-mayor-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="plaza-mayor-frame"]::after {
+  top: -34%;
+  left: 64%;
+  width: 84%;
+  height: 168%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-plaza-mayor-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="plaza-mayor-frame"] {
+  --frame-glow: #9fe3b4cc;
+}
+
+/* Eight Courts (the Courts section, Epic): a little planet, a plot of
+   each court on it with that court's landmark standing up. */
+.raid-cosmetic-preview[data-cosmetic="eight-courts-frame"]::before {
+  background-image: url("./frames/collection-eight-courts-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="eight-courts-frame"]::after {
+  top: -34%;
+  left: 50%;
+  width: 140%;
+  height: 168%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-eight-courts-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="eight-courts-frame"] {
+  --frame-glow: #9fe0c0aa;
+}
+
+/* Whole Crew (the Champions section, Legendary): all eighteen champions
+   shoulder to shoulder round a gold hoop. */
+.raid-cosmetic-preview[data-cosmetic="whole-crew-frame"]::before {
+  background-image: url("./frames/collection-whole-crew-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="whole-crew-frame"]::after {
+  top: -34%;
+  left: 50%;
+  width: 140%;
+  height: 162%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-whole-crew-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="whole-crew-frame"] {
+  --frame-glow: #ffd27acc;
+}
+
+/* Seven Bosses (the Raids section, Legendary): a gold shield for each raid
+   boss on an iron hoop, two swords crossed behind the top one. */
+.raid-cosmetic-preview[data-cosmetic="seven-bosses-frame"]::before {
+  background-image: url("./frames/collection-seven-bosses-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="seven-bosses-frame"]::after {
+  top: -34%;
+  left: 50%;
+  width: 140%;
+  height: 160%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-seven-bosses-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="seven-bosses-frame"] {
+  --frame-glow: #c7a6ffcc;
+}
+
+/* Storybook (the Story section, Legendary): an open book, its eight
+   chapters flying out of it as a ring of comic panels. */
+.raid-cosmetic-preview[data-cosmetic="storybook-frame"]::before {
+  background-image: url("./frames/collection-storybook-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="storybook-frame"]::after {
+  top: -34%;
+  left: 53%;
+  width: 126%;
+  height: 171%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-storybook-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="storybook-frame"] {
+  --frame-glow: #ffd9b0cc;
+}
+
+/* Party Time (the Friends section, Legendary): twisted crepe paper, a foil
+   heart and four balloons tied on, two poppers going off below. */
+.raid-cosmetic-preview[data-cosmetic="heart-of-the-party-frame"]::before {
+  background-image: url("./frames/collection-heart-of-the-party-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="heart-of-the-party-frame"]::after {
+  top: -34%;
+  left: 50%;
+  width: 140%;
+  height: 166%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-heart-of-the-party-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="heart-of-the-party-frame"] {
+  --frame-glow: #ff9ccacc;
 }
 
 /* Besties (wins with a friend on 7 days, never sold; docs/party-wins.md): a

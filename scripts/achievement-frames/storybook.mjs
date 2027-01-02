@@ -4,11 +4,11 @@
 import {
   arc,
   at,
+  both,
   cloud,
   f,
   flame,
   GOLD,
-  mirror,
   star,
 } from "../boss-frames/kit.mjs";
 import { pastPortrait } from "../frame-portrait.mjs";
@@ -132,17 +132,18 @@ export function storybookRing() {
   return svg(pastPortrait("out", b));
 }
 
-/** One half of the open book, the left one: cover, page block, top page. */
-function half() {
-  const p = PAPER;
-  let b = inked(
+/** One half of the open book's cover, the left one. */
+const cover = () =>
+  inked(
     "M2 82L-46 75C-50 74.400 -52 72 -52 69V47L2 54Z",
     COVER.mid,
     COVER.ink,
     2,
-  );
-  b += fill("M-50.400 66V49L-46 49.600V70Z", COVER.light);
-  b += inked(
+  ) + fill("M-50.400 66V49L-46 49.600V70Z", COVER.light);
+/** And its pages: the block of them, then the one that lies open. */
+function pages() {
+  const p = PAPER;
+  let b = inked(
     "M0 77.400C-14 69.600 -32 68 -47.600 70.800V43C-32 40 -14 42 0 51Z",
     p.dark,
     p.ink,
@@ -220,10 +221,10 @@ const balloon = () =>
     .join("");
 
 export const storybookFront = front(
-  [-60, -84, 126, 172],
+  [-60, -84, 126, 171],
   () =>
     // Lying a little flatter than it is drawn, so it stays below the face.
-    `<g transform='translate(0 6.800) scale(1 .92)'>${half()}${mirror(half())}${leftPage()}${rightPage()}${line("M0 50V72", PAPER.ink, 1.5)}</g>` +
+    `<g transform='translate(0 6.800) scale(1 .92)'>${both(cover())}${both(pages())}${leftPage()}${rightPage()}${line("M0 50V72", PAPER.ink, 1.5)}</g>` +
     // The ribbon that keeps the place.
     inked(
       "M-3.600 70C-3.600 74 -3 78 -4 85.600L0 82L4 85.600C3 78 3.600 74 3.600 70Z",

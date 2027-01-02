@@ -187,6 +187,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.partyReward": "Premio por ganar con amigos",
   "fighters.item.storyReward": "Premio del modo Historia",
   "fighters.item.spireReward": "Premio de la Spire",
+  "fighters.item.achievementReward": "Premio de logros",
 
   "fighters.stage.label": "Escenario de prueba",
   "fighters.stage.yourPortrait": "Tu retrato",
