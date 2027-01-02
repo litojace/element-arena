@@ -16,6 +16,7 @@ import { chargeRun, startCharge, stopCharge } from "../fx-bits/charges";
 import { SAND, dust, rocks } from "../fx-bits/earth";
 import { RUN_LATE } from "../fx-bits/run";
 import { SOIL_TONES, heap } from "../fx-bits/soil";
+import type { Aloft } from "../battle/cover-order";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../fx-kits";
 import { fillBetween } from "../graphics-list/band-shape";
@@ -40,6 +41,13 @@ const STONE = 0xa79a88;
 const DRY = 0xc2aa8a;
 
 const FEET = WORLD_ART.fighterFeet;
+/** A heap or a boulder, and the line it stands by: the furthest drawn first. */
+interface Thing {
+  y: number;
+  /** Where it is when it bowls or leaps. */
+  aloft?: Aloft;
+  draw: (g: G) => void;
+}
 /** Half the furrow. */
 const FURROW = 21;
 /** How far to each side of a corner the furrow and the wave turn in. */
@@ -167,7 +175,7 @@ function wave(
   const cos = Math.cos(angle),
     n = fx.lavish ? 7 : 5,
     size = 0.45 + 0.55 * grown,
-    things: { y: number; draw: (g: G) => void }[] = [];
+    things: Thing[] = [];
   for (let i = 0; i < n; i++) {
     const t = (i / (n - 1)) * 2 - 1,
       a = angle + t * 1.35,
@@ -191,6 +199,7 @@ function wave(
       r = (6 + 5 * hash(i * 3)) * size * (0.4 + 0.6 * over);
     things.push({
       y: foot.y + 4,
+      aloft: { x: foot.x, up: over * 44 * size * height },
       draw: (g) =>
         boulder(
           g,
@@ -203,7 +212,7 @@ function wave(
   }
   things.sort((p, q) => p.y - q.y);
   footShade(fx, at.x + cos * 26, at.y + 2, 84 * size, 0.8 * alpha);
-  for (const { y, draw } of things) draw(fx.stand(y));
+  for (const { y, aloft, draw } of things) draw(fx.stand(y, aloft));
 }
 
 /** The furrow behind it: torn earth, a bank thrown up along each side. */
@@ -459,7 +468,7 @@ export function landslideBreaks(
       floorRing(fx.floorSolid, at, r, 7, INK, 0.55 * edge);
       floorRing(fx.floorSolid, at, r, 3.4, SAND, edge);
     });
-    const things: { y: number; draw: (g: G) => void }[] = [],
+    const things: Thing[] = [],
       fighters = [...fx.fighters()];
     for (const h of heaps) {
       // Seen end on at the sides: narrow there, so none lies past the edge.
@@ -507,6 +516,7 @@ export function landslideBreaks(
           top: middle - size,
           bottom: middle + size,
         }),
+        aloft: { x: foot.x, up: hop, ground: foot.y },
         draw: (g) => {
           footShade(
             fx,
@@ -526,6 +536,6 @@ export function landslideBreaks(
       });
     }
     things.sort((p, q) => p.y - q.y);
-    for (const { y: foot, draw } of things) draw(fx.stand(foot));
+    for (const { y, aloft, draw } of things) draw(fx.stand(y, aloft));
   });
 }
