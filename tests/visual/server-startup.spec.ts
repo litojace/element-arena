@@ -63,7 +63,9 @@ for (const size of [
       await page.goto("/");
       const panel = page.locator("#server-startup");
       await expect(panel).toBeVisible();
-      await expect(panel).toContainText("Opening the arena");
+      // Its one line, under the bar (the heading is a stopped start's).
+      await expect(panel.locator("h2")).toBeHidden();
+      await expect(panel.locator("p")).toContainText(/\S/);
       // The runner (startup-runner.ts): the fighter's own side view, drawn.
       const runner = panel.locator(".server-startup-runner");
       await expect(runner.locator("svg .fighter-character")).toHaveCount(1);
@@ -77,8 +79,8 @@ for (const size of [
         );
       }
       expect(logo.y + logo.height).toBeLessThanOrEqual(loading.y);
-      // It stands on the bar, at the end of the fill, clear of the name and
-      // of the line above it (how it runs: "the startup runner's legs keep
+      // It stands on the bar, at the end of the fill, clear of the name,
+      // with the line under the bar (how it runs: "the startup runner's legs keep
       // pace", below).
       const place = await panel.evaluate((el) => {
         const r = (s: string) => {
@@ -89,14 +91,14 @@ for (const size of [
           runner: r(".server-startup-runner"),
           bar: r(".server-startup-progress"),
           fill: r(".server-startup-progress > i"),
-          line: r(".server-startup-loading h2"),
+          line: r(".server-startup-loading p"),
         };
       });
       expect(inside(place.runner, { x: 0, y: 0, ...size })).toBe(true);
       expect(place.runner.width).toBeCloseTo(place.runner.height, 0);
       expect(place.runner.y).toBeGreaterThanOrEqual(logo.y + logo.height);
-      expect(place.runner.y).toBeGreaterThanOrEqual(
-        place.line.y + place.line.height - 1,
+      expect(place.line.y).toBeGreaterThanOrEqual(
+        place.bar.y + place.bar.height,
       );
       // Feet on the bar (the drawing keeps a little room under them).
       const feet = place.runner.y + place.runner.height * 0.915;
@@ -621,9 +623,9 @@ test("a startup timeout exposes a working retry without reloading the page", asy
   const retry = page.locator("#server-startup button");
   await expect(retry).toBeVisible();
   await expect(page.locator("#server-startup")).toContainText("taking longer");
-  const progress = page.getByRole("progressbar", {
-    name: "Game server connection",
-  });
+  // A start that stopped has no bar over the sky: what to press instead.
+  const progress = page.locator("#server-startup .server-startup-progress");
+  await expect(progress).toBeHidden();
   const paused = await progress.evaluate((el) =>
     (el as HTMLElement).style.getPropertyValue("--startup-progress"),
   );
