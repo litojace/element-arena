@@ -119,9 +119,43 @@ async function look(name, page) {
   picture(name);
 }
 
+/** Installs the app, one way after another: on Android 17 `adb install` can
+ *  hang while the phone answers everything else. */
+function install(apk) {
+  const ways = [
+    ["adb install", () => run(["install", "-r", "--no-streaming", apk])],
+    [
+      "pm install",
+      () => {
+        run(["push", apk, "/data/local/tmp/app.apk"]);
+        run(["shell", "pm", "install", "-r", "/data/local/tmp/app.apk"]);
+      },
+    ],
+  ];
+  const run = (args) =>
+    execFileSync("adb", args, { encoding: "utf8", timeout: 150_000 });
+  for (const [name, way] of ways) {
+    const from = Date.now();
+    try {
+      way();
+      say(`INSTALL ${name}: done in ${Date.now() - from} ms`);
+      return;
+    } catch (error) {
+      say(`INSTALL ${name}: ${String(error.message).split("\n")[0]}`);
+      const log = tryAdb("logcat", "-d", "-v", "time")
+        .split("\n")
+        .filter((l) =>
+          /PackageInstaller|PackageManager|Verif|installd|lowmemory/i.test(l),
+        );
+      for (const line of log.slice(-25)) say(`LOG ${line.slice(0, 260)}`);
+    }
+  }
+  throw new Error("the app did not install");
+}
+
 async function tryApp(label, apk) {
   tryAdb("uninstall", APP);
-  adb("install", "-r", apk);
+  install(apk);
   for (const night of ["no", "yes"]) {
     adb("shell", "cmd", "uimode", "night", night);
     await sleep(3000);
@@ -156,6 +190,16 @@ adb(
   "immersive_mode_confirmations",
   "confirmed",
 );
+// (No check of an app's origin by the phone: nobody is there to answer it.)
+tryAdb(
+  "shell",
+  "settings",
+  "put",
+  "global",
+  "verifier_verify_adb_installs",
+  "0",
+);
+tryAdb("shell", "settings", "put", "global", "package_verifier_enable", "0");
 say(`PHONE Android ${tryAdb("shell", "getprop", "ro.build.version.release")}`);
 say(
   `PHONE ${tryAdb("shell", "dumpsys", "webviewupdate")
@@ -182,4 +226,4 @@ for (const [label, apk] of [
     say(`FAILED ${label}: ${error.stack ?? error}`),
   );
 say("DONE");
-process.exit(0);
+process.exit(looked ? 0 : 3);

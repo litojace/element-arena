@@ -61,15 +61,21 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" && mkdir -p "$ANDROID_AVD_HOME"
-          IMAGE='system-images;android-37.2;google_apis;x86_64'
           (yes || true) | sdkmanager --licenses >/dev/null 2>&1 || true
-          (yes || true) | sdkmanager --install emulator platform-tools "$IMAGE" | tail -1
-          echo no | avdmanager create avd --force -n test --package "$IMAGE" --device pixel_6 >/dev/null
-          # (Its own 2 GB are too few for the app on this Android.)
-          sed -i '/^disk.dataPartition.size/d;/^hw.ramSize/d;/^hw.cpu.ncore/d' "$ANDROID_AVD_HOME/test.avd/config.ini"
-          printf 'hw.cpu.ncore=4\nhw.ramSize=4096M\ndisk.dataPartition.size=8G\n' >> "$ANDROID_AVD_HOME/test.avd/config.ini"
-          timeout 3000 node scripts/android/strip-probe.mjs before/app.apk after/app.apk || echo "the probe ended with $?"
-          adb emu kill || true
-          sleep 15
-          pkill -9 qemu-system || true
-          adb kill-server || true
+          shown=no
+          for IMAGE in 'system-images;android-37.2;google_apis;x86_64' 'system-images;android-37.0;google_apis;x86_64'; do
+            echo "IMAGE $IMAGE"
+            (yes || true) | sdkmanager --install emulator platform-tools "$IMAGE" | tail -1
+            echo no | avdmanager create avd --force -n test --package "$IMAGE" --device pixel_6 >/dev/null
+            # (Its own 2 GB are too few for the app on this Android.)
+            sed -i '/^disk.dataPartition.size/d;/^hw.ramSize/d;/^hw.cpu.ncore/d' "$ANDROID_AVD_HOME/test.avd/config.ini"
+            printf 'hw.cpu.ncore=4\nhw.ramSize=4096M\ndisk.dataPartition.size=8G\n' >> "$ANDROID_AVD_HOME/test.avd/config.ini"
+            if timeout 2000 node scripts/android/strip-probe.mjs before/app.apk after/app.apk; then shown=yes; fi
+            adb emu kill || true
+            sleep 15
+            pkill -9 qemu-system || true
+            adb kill-server || true
+            [ "$shown" = yes ] && break
+          done
+          # Red when no phone showed the app: green means measured.
+          [ "$shown" = yes ]
