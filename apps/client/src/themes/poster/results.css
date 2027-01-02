@@ -546,6 +546,10 @@
   grid-row: 1 / 3;
   width: calc(var(--medal) * var(--u));
 }
+/* A PvP rank's medal is its badge, its step below (art/rank-badge.ts). */
+:root[data-ui="poster"] .rx-medal.is-rank > svg {
+  width: 100%;
+}
 :root[data-ui="poster"] .rx-medal text {
   text-shadow: none;
   font: 400 22px/1 var(--font-display);

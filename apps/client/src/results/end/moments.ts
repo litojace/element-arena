@@ -106,7 +106,7 @@ function rankMoment(r: Rating): Weighed[] {
         note: r.rank,
       },
     ];
-  const mark = { text: r.rank.split(" ").at(-1) ?? "" };
+  const mark = { rank: r.rank };
   if (r.previousRank === "Unranked")
     return [
       { ...medal, kind: "tier", mark, note: t("results.rank.burst.ranked") },

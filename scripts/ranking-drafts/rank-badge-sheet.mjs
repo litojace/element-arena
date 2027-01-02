@@ -40,7 +40,7 @@ body{margin:0;background:#151518;color:#f4ead5;font:700 15px/1.45 oswald-latin,o
 .row{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;justify-items:center}
 .pair{display:flex;gap:12px;align-items:end}
 .den{padding:13px 0;background-size:cover;background-position:50% 72%}
-.cap{display:flex;align-items:center;gap:5px;line-height:1.3;text-shadow:0 0 1px #0d0d0f,1.4px 0 #0d0d0f,-1.4px 0 #0d0d0f,0 1.4px #0d0d0f,0 -1.4px #0d0d0f,1px 1px #0d0d0f,-1px -1px #0d0d0f,1px -1px #0d0d0f,-1px 1px #0d0d0f}
+.cap{display:flex;align-items:center;gap:5px;line-height:1.3;text-shadow:0 0 1px #0d0d0f,1.2px 0 #0d0d0f,-1.2px 0 #0d0d0f,0 1.2px #0d0d0f,0 -1.2px #0d0d0f,1px 1px #0d0d0f,-1px -1px #0d0d0f,1px -1px #0d0d0f,-1px 1px #0d0d0f}
 #zoom{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#zoom div{height:96px;overflow:hidden}#zoom img{zoom:4;image-rendering:pixelated}
 </style><div id="sheet"></div></html>`);
 await page.addScriptTag({ content: bundle.outputFiles[0].text });

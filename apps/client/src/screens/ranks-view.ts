@@ -11,6 +11,7 @@
  * board comes from its own read-only endpoint. The server owns every
  * number; the season's countdown uses the server's clock.
  */
+import { rankBadge, rankWords, tierBadge } from "../art/rank-badge";
 import type { CharacterId } from "@arena/shared";
 import { avatarImage, framePortrait } from "../portraits";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
@@ -142,9 +143,21 @@ export function rankProgress(r: Rating) {
   };
 }
 
-/** The tier badge: a shield in the rank's colour with a star. */
-const shield = (rank?: string, placed = false) =>
-  `<span class="rk-badge">${badge("pvp", "rare", { id: "card-pvp", color: rankColor(rank), state: placed ? "done" : "open" })}</span>`;
+/** Your rank's badge, its step below; before the first rank a gray shield. */
+const shield = (rank?: string) =>
+  `<span class="rk-badge">${pvpBadge(rank, "card", "full")}</span>`;
+/** PvP's picture: a rank's badge, or the crossed swords before the first. */
+export const pvpBadge = (
+  rank: string | undefined,
+  at: string,
+  size: "sign" | "full",
+) =>
+  rankBadge(rank, size) ||
+  badge("pvp", "rare", {
+    id: `${at}-pvp`,
+    color: rankColor(undefined),
+    state: "open",
+  });
 
 function rules() {
   const lines = [
@@ -388,7 +401,7 @@ export function rankCard(r: Rating | undefined) {
     r.peak !== undefined && r.peak > r.rating
       ? ` ${t("players.ranks.best", { rating: num(r.peak) })}`
       : "";
-  return `<aside class="rk-card${placing ? " is-placing" : ""}" aria-label="${t("players.ranks.yours")}" style="--rank:${rankColor(r.rank)}">${shield(r.rank, !placing)}<b class="rk-rank">${esc(rankText(r.rank))}</b><span class="rk-rating"><b class="ui-num">${num(r.rating)}</b><small>${t("players.ranks.rating")}</small></span>${bar(p.value, p.max, { label: placing ? t("players.ranks.placementPlayed") : t("players.rank.progress"), color: "var(--rank)", thick: true })}<p class="ui-note rk-line">${esc(p.text)}${esc(best)}</p>${placing ? "" : shieldLine(r)}${rules()}</aside>`;
+  return `<aside class="rk-card${placing ? " is-placing" : ""}" aria-label="${t("players.ranks.yours")}" style="--rank:${rankColor(r.rank)}">${shield(placing ? undefined : r.rank)}<b class="rk-rank">${esc(rankText(r.rank))}</b><span class="rk-rating"><b class="ui-num">${num(r.rating)}</b><small>${t("players.ranks.rating")}</small></span>${bar(p.value, p.max, { label: placing ? t("players.ranks.placementPlayed") : t("players.rank.progress"), color: "var(--rank)", thick: true })}<p class="ui-note rk-line">${esc(p.text)}${esc(best)}</p>${placing ? "" : shieldLine(r)}${rules()}</aside>`;
 }
 
 /** One tier of the road, as the screen draws it. */
@@ -452,7 +465,7 @@ function roadRow(t: RoadTier, tier: number, passed: boolean) {
   const label = t.current
     ? tr("players.ranks.road.labelYou", { tier: t.name, step, rating: from })
     : tr("players.ranks.road.label", { tier: t.name, rating: from });
-  return `<li class="rk-tier-item"><button type="button" class="rk-tier${t.current ? " is-cur" : ""}${t.earned ? " is-earned" : ""}" style="--rank:${t.color}"${t.current ? ' aria-current="true"' : ""} data-rank-tier="${tier}" aria-haspopup="dialog" aria-label="${esc(label)}"><i class="rk-gem" aria-hidden="true"></i><span class="rk-tier-name"><b>${esc(t.name)}</b>${t.current ? tag(tr("players.ranks.you"), "mark") : ""}<span class="sr-only"> ${sr}</span></span><small class="rk-from ui-num" aria-hidden="true">${num(t.from)}</small>${steps(t, tier, passed)}${reward}${state}</button></li>`;
+  return `<li class="rk-tier-item"><button type="button" class="rk-tier${t.current ? " is-cur" : ""}${t.earned ? " is-earned" : ""}" style="--rank:${t.color}"${t.current ? ' aria-current="true"' : ""} data-rank-tier="${tier}" aria-haspopup="dialog" aria-label="${esc(label)}"><span class="rk-gem" aria-hidden="true">${tierBadge(tier)}</span><span class="rk-tier-name"><b>${esc(t.name)}</b>${t.current ? tag(tr("players.ranks.you"), "mark") : ""}<span class="sr-only"> ${sr}</span></span><small class="rk-from ui-num" aria-hidden="true">${num(t.from)}</small>${steps(t, tier, passed)}${reward}${state}</button></li>`;
 }
 /**
  * A rank tier's reward in the large preview (item-preview.ts): its title
@@ -575,7 +588,7 @@ function wl(wins: number, losses: number) {
 export function boardRow(r: BoardRow, pinned = false) {
   const color = rankColor(r.rankName);
   const sub = r.sub ?? rankText(r.rankName);
-  return `<li class="rk-row${r.me ? " is-me" : ""}${pinned ? " is-pinned" : ""}${r.place !== null && r.place <= 3 ? ` is-top` : ""}"${pinned ? ` aria-label="${t("players.ranks.yourRow")}" style="--rank:${color}"` : ""}>${placeCell(r.place)}${rowAvatar(r, color)}<span class="rk-name"><span class="rk-name-top"><b>${esc(r.name)}</b>${r.me ? tag(t("players.ranks.you"), "mark") : ""}</span><small style="color:${color}">${esc(sub)}</small></span><span class="rk-rating-cell ui-num">${r.rating === null ? "—" : num(r.rating)}</span>${wl(r.wins, r.matches - r.wins)}</li>`;
+  return `<li class="rk-row${r.me ? " is-me" : ""}${pinned ? " is-pinned" : ""}${r.place !== null && r.place <= 3 ? ` is-top` : ""}"${pinned ? ` aria-label="${t("players.ranks.yourRow")}" style="--rank:${color}"` : ""}>${placeCell(r.place)}${rowAvatar(r, color)}<span class="rk-name"><span class="rk-name-top"><b>${esc(r.name)}</b>${r.me ? tag(t("players.ranks.you"), "mark") : ""}</span><small style="color:${color}">${rankWords(r.sub === undefined ? r.rankName : undefined, sub)}</small></span><span class="rk-rating-cell ui-num">${r.rating === null ? "—" : num(r.rating)}</span>${wl(r.wins, r.matches - r.wins)}</li>`;
 }
 
 /** Everyone: the top 20 by rating, the players placing, and you, pinned. */

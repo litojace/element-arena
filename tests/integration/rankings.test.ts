@@ -196,7 +196,7 @@ it("turns the day at Los Angeles' midnight in summer too", async () => {
   expect((await counts(ana)).me.wins).toEqual({ voltkit: 4 });
 });
 
-it("sends friends' names and counts, and nothing else about them", async () => {
+it("sends friends' names, rank and counts, and nothing else about them", async () => {
   await befriend(ana, bo);
   await befriend(ana, cy);
   await s.rows(
@@ -220,11 +220,26 @@ it("sends friends' names and counts, and nothing else about them", async () => {
     "fishing",
     "id",
     "name",
+    "rank",
     "spire",
     "together",
     "wins",
   ]);
-  expect((await counts(ana)).friends[0]).toMatchObject({ id: bo, spire: 31 });
+  expect((await counts(ana)).friends[0]).toMatchObject({
+    id: bo,
+    spire: 31,
+    rank: null,
+  });
+  // A rank once placement is over; while placing there is none to tell.
+  const rated = (matches: number) =>
+    s.rows(
+      "insert into public.arena_ratings(player_id, rating, matches) values ($1, 1110, $2) on conflict (player_id) do update set matches = excluded.matches",
+      [bo, matches],
+    );
+  await rated(4);
+  expect((await counts(ana)).friends[0].rank).toBeNull();
+  await rated(5);
+  expect((await counts(ana)).friends[0].rank).toBe("Flare III");
   // Somebody who isn't a friend is never there.
   expect((await counts(crowd[0])).friends).toEqual([]);
 });

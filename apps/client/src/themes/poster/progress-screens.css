@@ -58,20 +58,11 @@
    thì phải có màu riêng"), as the base rules paint it: the board, the rank
    card, the rank road, the Profile and the Lobby's chip. Every tier colour
    is a light one, so it reads on Poster's ink. Only a light block (your
-   pinned row, below) takes ink instead. The board keeps a small diamond
-   before each rank. */
-:root[data-ui="poster"] .rk-name > small::before {
-  content: "◆";
-  margin-right: 4px;
-}
+   pinned row, below) takes ink instead. The rank's badge stands before it
+   (rank-badge.css). */
 /* The Profile's rank tag: the tier's colour as its left edge too. */
 :root[data-ui="poster"] .pf-rank-tag {
   border-left: 4px solid currentColor;
-}
-/* The Profile's Ranked tile: the same diamond before the rank. */
-:root[data-ui="poster"] .pf-mini-row > b[style]::before {
-  content: "◆";
-  margin-right: 5px;
 }
 /* On a short phone the value already has the line to itself
    (profile.css); when even that is too narrow (Vietnamese "Chưa xếp hạng
@@ -371,9 +362,6 @@
 :root[data-ui="poster"] .rk-cup-row .rk-name > small {
   color: var(--paper);
   opacity: 0.8;
-}
-:root[data-ui="poster"] .rk-cup-row .rk-name > small::before {
-  content: none;
 }
 :root[data-ui="poster"] .rk-cup-points {
   font: 400 calc(18px * var(--text-scale, 1)) / 1 var(--font-display);

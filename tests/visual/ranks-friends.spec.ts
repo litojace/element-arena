@@ -299,9 +299,13 @@ for (const size of SIZES)
       await centred(page, ".rk-pin .rk-place", "pinned place", 1, {
         across: true,
       });
-      await boxCentred(page, ".rk-rank", ".rk-card", "rank name");
-      await boxCentred(page, ".rk-rating", ".rk-card", "rating");
-      await boxCentred(page, ".rk-badge", ".rk-card", "badge");
+      // (Under 1300 px the card lies flat over the board, its words on one
+      // edge beside the badge: themes/poster/rankings.css.)
+      if (!size.phone && size.width >= 1300) {
+        await boxCentred(page, ".rk-rank", ".rk-card", "rank name");
+        await boxCentred(page, ".rk-rating", ".rk-card", "rating");
+        await boxCentred(page, ".rk-badge", ".rk-card", "badge");
+      }
       if (!size.phone)
         await centred(page, ".rk-rules > summary", "How ranks work");
 

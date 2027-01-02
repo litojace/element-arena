@@ -2,6 +2,7 @@ import {
   RANK_STEPS,
   rankNamed,
 } from "../../../../packages/shared/src/accounts";
+import { esc } from "../ui/components";
 import { INK } from "./rarity-materials";
 import { RANK_SIGNS } from "./rank-signs";
 
@@ -45,6 +46,9 @@ export function rankBadge(
     ? drawn(r.tier, size, size === "full" ? stepPlate(r.step, r.color) : "")
     : "";
 }
+/** A rank said in words, its badge before them (no badge without a rank). */
+export const rankWords = (rank: string | undefined, text: string) =>
+  `<span class="rank-words">${rankBadge(rank)}<span>${esc(text)}</span></span>`;
 function drawn(tier: number, size: RankBadgeSize, plate = "") {
   const sign = RANK_SIGNS[tier],
     small = size === "name";

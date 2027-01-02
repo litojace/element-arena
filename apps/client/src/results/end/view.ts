@@ -48,12 +48,12 @@ export interface Progress {
   falls?: boolean;
 }
 
-/** A big moment: its medal, its word and what came with it. */
+/** A big moment (a PvP rank's medal is its own badge): its medal, its word and what came with it. */
 export interface Moment {
   id: string;
   /** The medal's stone (a CSS color). */
   color: string;
-  mark: { text: string } | { icon: IconName };
+  mark: { text: string } | { icon: IconName } | { rank: string };
   title: string;
   note: string;
   /** The note is a coin amount: it wears the coins' gold. */

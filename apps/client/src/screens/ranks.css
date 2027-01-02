@@ -130,11 +130,11 @@
 }
 
 /* ------------------------------------------------------- the rank road */
-/* Seven tiers, the highest on top, a gem each on one rail: the tier's
+/* Seven tiers, the highest on top, a badge each on one rail: the tier's
    name, its three steps with the rating each starts at, its reward, and a
    tick once it is yours. Rows share the height, so the whole road shows. */
 .rk-road {
-  --rk-road-cols: 16px 150px minmax(0, 1fr) 150px 22px;
+  --rk-road-cols: 36px 150px minmax(0, 1fr) 150px 22px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
@@ -207,11 +207,11 @@
   background: color-mix(in srgb, var(--rank) 13%, transparent);
   box-shadow: inset 3px 0 0 var(--rank);
 }
-/* The rail: a line through every gem, from the first tier to the last. */
+/* The rail: a line behind every badge, from the first tier to the last. */
 .rk-tier::before {
   content: "";
   position: absolute;
-  left: 23px;
+  left: 33px;
   top: 0;
   bottom: 0;
   width: 2px;
@@ -226,15 +226,11 @@
 .rk-gem {
   position: relative;
   justify-self: center;
-  width: 12px;
-  height: 12px;
-  transform: rotate(45deg);
-  border: 2px solid var(--rank);
-  border-radius: 2px;
-  background: var(--ui-bg-1);
+  width: 36px;
 }
-.rk-tier.is-earned .rk-gem {
-  background: var(--rank);
+/* A tier still ahead: its badge as a shape, like the other rankings'. */
+.rk-tier:not(.is-earned) .rk-gem > svg {
+  filter: grayscale(1) brightness(0.62) contrast(0.9);
 }
 .rk-tier-name {
   display: flex;
@@ -557,8 +553,8 @@
     padding: var(--sp-2);
   }
   .rk-badge {
-    width: 40px;
-    height: 44px;
+    width: 46px;
+    height: 58px;
   }
   .rk-rules {
     padding-top: var(--sp-1);
@@ -586,7 +582,7 @@
      starts at in its own column, and the coins alone (every tier gives its
      title; the first, which pays no coins, says so). */
   .rk-road {
-    --rk-road-cols: 14px minmax(0, 1fr) 40px 72px 54px 18px;
+    --rk-road-cols: 28px minmax(0, 1fr) 40px 72px 54px 18px;
   }
   .rk-road .rk-from {
     display: block;
@@ -604,11 +600,10 @@
     grid-auto-rows: minmax(30px, 1fr);
   }
   .rk-tier::before {
-    left: 16px;
+    left: 23px;
   }
   .rk-gem {
-    width: 10px;
-    height: 10px;
+    width: 28px;
   }
   .rk-tier-name {
     gap: 6px;

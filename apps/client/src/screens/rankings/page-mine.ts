@@ -6,8 +6,7 @@ import {
 import type { LadderId } from "../../../../../packages/shared/src/rankings/ladders";
 import { esc } from "../../ui/components";
 import { t } from "../../i18n";
-import { rankProgress, rankText } from "../ranks-view";
-import { badge } from "./badges";
+import { pvpBadge, rankProgress, rankText } from "../ranks-view";
 import { scrolls, standingBar } from "./parts";
 import { RANKING_NAME, type RankingPage } from "./pages";
 import {
@@ -17,17 +16,17 @@ import {
   type Standing,
 } from "./standing";
 
-/** Your PvP rank as the others are told: its shield in the rank's color. */
-export function pvpStanding(r: Rating | undefined, at: string): Standing {
+/** Your PvP rank as the others are told, with its badge. */
+export function pvpStanding(
+  r: Rating | undefined,
+  at: string,
+  size: "sign" | "full" = "full",
+): Standing {
   const color = rankColor(r?.rank),
     placed = !!r && !(r.placementLeft ?? 0),
     p = r ? rankProgress(r) : { value: 0, max: 1 };
   return {
-    art: badge("pvp", "rare", {
-      id: `${at}-pvp`,
-      color,
-      state: placed ? "done" : "open",
-    }),
+    art: pvpBadge(placed ? r.rank : undefined, at, size),
     name: rankText(r?.rank ?? "Unranked"),
     color,
     count: placed ? r.rating.toLocaleString("en-US") : "",

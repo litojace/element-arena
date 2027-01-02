@@ -108,9 +108,11 @@ $$;
 create or replace function public.arena_rankings(p_player uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
   with friends as materialized (
-    select p.id, p.display_name, p.avatar
+    select p.id, p.display_name, p.avatar,
+        nullif(public.arena_rank_name(r.rating, r.matches, false), 'Unranked') as rank
       from public.arena_friendships f
       join public.arena_profiles p on p.id = case when f.a = p_player then f.b else f.a end
+      left join public.arena_ratings r on r.player_id = p.id
      where p_player in (f.a, f.b) and not p.suspended
      order by p.id limit 500
   ), counted as materialized (
@@ -128,7 +130,7 @@ language sql stable security definer set search_path = '' as $$
           from played y), '{}'::jsonb)),
     'friends', coalesce((
       select jsonb_agg(c.counts || jsonb_build_object('id', f.id, 'name', f.display_name,
-        'avatar', f.avatar) order by f.id)
+        'avatar', f.avatar, 'rank', f.rank) order by f.id)
         from friends f join counted c on c.player_id = f.id), '[]'::jsonb))
 $$;
 

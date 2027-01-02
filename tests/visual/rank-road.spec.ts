@@ -211,7 +211,8 @@ for (const size of SIZES)
       ).toEqual([]);
       expect(await spills(page, ".ranks-panel")).toEqual([]);
 
-      // The whole road and the whole card show: nothing to scroll for.
+      // The whole card shows, and on a wide screen the whole road. On a
+      // phone, under the card, the road scrolls, with your tier in view.
       const fits = await page.evaluate(() =>
         [".rk-road-list", ".rk-card"].map((s) => {
           const e = document.querySelector<HTMLElement>(s)!;
@@ -219,7 +220,17 @@ for (const size of SIZES)
         }),
       );
       for (const [name, over] of fits)
-        expect(over, `${name} scrolls by ${over} px`).toBeLessThanOrEqual(1);
+        if (!size.phone || name === ".rk-card")
+          expect(over, `${name} scrolls by ${over} px`).toBeLessThanOrEqual(1);
+      const yours = await page.evaluate(() => {
+        const r = (s: string) =>
+          document.querySelector(s)!.getBoundingClientRect();
+        const list = r(".rk-road-list"),
+          tier = r(".rk-tier.is-cur");
+        return { above: list.top - tier.top, below: tier.bottom - list.bottom };
+      });
+      expect(yours.above, "your tier is cut above").toBeLessThanOrEqual(1);
+      expect(yours.below, "your tier is cut below").toBeLessThanOrEqual(1);
 
       // Rows: one height, one left edge; each column on one line.
       const rows = await rowsEven(page, ".rk-tier");
@@ -378,9 +389,9 @@ for (const size of SIZES)
         "aria-label",
         "Your rank: Tempest III. Shield ready",
       );
-      // The shield in hand takes the gem's place.
+      // The rank's badge before it, the shield in hand after it.
+      await expect(chip.locator(".rank-badge")).toHaveCount(1);
       await expect(chip.locator(".rank-chip-shield")).toHaveCount(1);
-      await expect(chip.locator(".rank-chip-gem")).toHaveCount(0);
       expect(
         await chip.evaluate((e) => getComputedStyle(e).color),
         "the tier's colour",
@@ -456,7 +467,7 @@ test("the chip while placing, before a first match, and under a leader", async (
       await openLobby(page);
       const chip = page.locator("#lobby-rank-chip");
       await expect(chip).toHaveText("Placing 2/5");
-      await expect(chip.locator(".rank-chip-gem")).toHaveCount(1);
+      await expect(chip.locator(".rank-badge")).toHaveCount(0);
       await snap(page, info, "rank-chip-placing-667x375");
     } finally {
       await context.close();

@@ -10,6 +10,7 @@
  * and raid rewards. A guest saves their account here. Share card draws the
  * card as a picture (screens/profile.ts). Every number is the server's.
  */
+import { rankWords } from "../art/rank-badge";
 import { bossName } from "../raid-words";
 import { shownBossWords } from "../../../../packages/shared/src/boss-shown-names";
 import {
@@ -240,6 +241,8 @@ export function rankLine(p: Progress | null) {
     text: placing
       ? `${t("players.rank.unranked")} · ${num(r.rating)}`
       : `${rankText(r.rank)} · ${num(r.rating)}`,
+    /** For its badge; unset while placing. */
+    rank: placing ? undefined : r.rank,
     color: placing ? rankColor(undefined) : rankColor(r.rank),
     note: placing
       ? t(
@@ -314,7 +317,7 @@ export function playerCard(d: ProfileData, label = t("players.card.yours")) {
   const tags = [
     level !== null ? tag(t("players.card.lv", { level }), "mark") : "",
     rank
-      ? `<span class="ui-tag pf-rank-tag" style="color:${rank.color}">${esc(rank.text)}</span>`
+      ? `<span class="ui-tag pf-rank-tag" style="color:${rank.color}">${rankWords(rank.rank, rank.text)}</span>`
       : "",
     best ? tag(best.text) : "",
     spireBadge(d.spireFloor),
@@ -356,7 +359,7 @@ function summaries(d: ProfileData) {
   const r = d.progress?.rating;
   const rank = rankLine(d.progress);
   const p = r ? rankProgress(r) : null;
-  const ranked = `<button type="button" class="pf-mini" data-profile-go="ranks"><span class="ui-kicker">${t("players.ranked")}</span><span class="pf-mini-row"><b style="color:${rank?.color ?? "var(--ui-text)"}">${esc(rank?.text ?? t("players.ranks"))}</b><span class="ui-note">${esc(p?.text ?? (d.progress ? t("players.ranked.none") : t("players.loading")))}</span></span>${bar(p?.value ?? 0, p?.max ?? 1, { label: t("players.rank.progress"), color: rank?.color })}</button>`;
+  const ranked = `<button type="button" class="pf-mini" data-profile-go="ranks"><span class="ui-kicker">${t("players.ranked")}</span><span class="pf-mini-row"><b style="color:${rank?.color ?? "var(--ui-text)"}">${rankWords(rank?.rank, rank?.text ?? t("players.ranks"))}</b><span class="ui-note">${esc(p?.text ?? (d.progress ? t("players.ranked.none") : t("players.loading")))}</span></span>${bar(p?.value ?? 0, p?.max ?? 1, { label: t("players.rank.progress"), color: rank?.color })}</button>`;
   return `<div class="pf-minis">${journey}${ranked}</div>`;
 }
 

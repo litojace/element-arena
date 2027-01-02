@@ -1,3 +1,4 @@
+import { shownRank } from "../../../../../packages/shared/src/accounts";
 import type { CharacterId } from "@arena/shared";
 import { menuIcon } from "../../menu-icons";
 import { button, emptyState, esc, panel, segmented } from "../../ui/components";
@@ -39,7 +40,7 @@ export const rankingsView = (): RankingsView => ({
 function railArt(page: RankingPage, d: RanksData) {
   const me = d.rankings?.me;
   if (page === "mine") return menuIcon("user");
-  if (page === "pvp") return pvpStanding(d.board?.rating, "rail").art;
+  if (page === "pvp") return pvpStanding(d.board?.rating, "rail", "sign").art;
   const at = "rail";
   if (page === "champions") {
     const counts = me ?? NOTHING;
@@ -79,21 +80,22 @@ function countedPage(v: RankingsView, d: RanksData) {
           }),
         )
       : emptyState(t("rankings.loading"), t("players.moment"));
-  const counts = d.rankings;
+  const counts = d.rankings,
+    me = { ...d.me, rank: shownRank(d.board?.rating) };
   switch (v.page) {
     case "pvp":
       return "";
     case "mine":
       return minePage(counts, d.board?.rating);
     case "champions":
-      return championsPage(counts, d.me, v.view, v.champion);
+      return championsPage(counts, me, v.view, v.champion);
     default: {
       const id = v.page;
       if (v.view === "friends")
         return (
           pageHead(ladderStanding(id, counts.me[id], "head")) +
           friendsBoard(
-            boardPlayers(counts, d.me, (c) => c[id]),
+            boardPlayers(counts, me, (c) => c[id]),
             id,
           )
         );
