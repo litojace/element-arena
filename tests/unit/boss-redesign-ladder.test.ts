@@ -1,30 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { grown } from "../../apps/client/src/boss-redesign/kit/ladder";
-import { INKPURR_A } from "../../apps/client/src/boss-redesign/inkpurr/design-a";
+import { INKPURR_POT } from "../../apps/client/src/boss-redesign/inkpurr-pot/design";
 import { LUMIWICK_BALLOON } from "../../apps/client/src/boss-redesign/lumiwick-balloon/design";
-import { PRISMELL_A } from "../../apps/client/src/boss-redesign/prismell/design-a";
-import { SNOOZAKU_A } from "../../apps/client/src/boss-redesign/snoozaku/design-a";
+import { PRISMELL_DISCO } from "../../apps/client/src/boss-redesign/prismell-disco/design";
 import { TIDELOTL_CASTLE } from "../../apps/client/src/boss-redesign/tidelotl-castle/design-castle";
 import { TWINS_UMBRELLA } from "../../apps/client/src/boss-redesign/twins-umbrella/design-umbrella";
 import { inkPose } from "../../apps/client/src/boss-inkpurr";
 import { lumiwickPose } from "../../apps/client/src/boss-lumiwick";
 import { prismellPose } from "../../apps/client/src/boss-prismell";
-import { snoozakuPose } from "../../apps/client/src/boss-snoozaku";
 import { tidelotlPose } from "../../apps/client/src/boss-tidelotl";
 import { twinPose } from "../../apps/client/src/boss-vector-twins";
 import * as inkpurr from "../../scripts/boss-redesign/page/inkpurr-moves";
 import * as lumiwick from "../../scripts/boss-redesign/page/lumiwick-moves";
 import * as prismell from "../../scripts/boss-redesign/page/prismell-moves";
-import * as snoozaku from "../../scripts/boss-redesign/page/snoozaku-moves";
 import * as tidelotl from "../../scripts/boss-redesign/page/tidelotl-moves";
 import * as twins from "../../scripts/boss-redesign/page/twins-moves";
 
-/** Each boss's calm pose, its temper, and a cue at rest. */
+/**
+ * Each boss's calm pose, its temper, and a cue at rest. Snoozaku the moon
+ * stands by its own rules (boss-redesign-snoozaku-moon.test.ts).
+ */
 const BOSSES: Record<string, [any, any, any]> = {
-  Inkpurr: [inkPose, INKPURR_A.build.temper, inkpurr.AT_REST],
+  Inkpurr: [inkPose, INKPURR_POT.build.temper, inkpurr.AT_REST],
   Tidelotl: [tidelotlPose, TIDELOTL_CASTLE.build.temper, tidelotl.AT_REST],
-  Snoozaku: [snoozakuPose, SNOOZAKU_A.build.temper, snoozaku.AT_REST],
-  Prismell: [prismellPose, PRISMELL_A.build.temper, prismell.AT_REST],
+  Prismell: [prismellPose, PRISMELL_DISCO.build.temper, prismell.AT_REST],
   Lumiwick: [lumiwickPose, LUMIWICK_BALLOON.build.temper, lumiwick.AT_REST],
   Fizz: [twinPose, TWINS_UMBRELLA.build.temper, twins.AT_REST],
 };
