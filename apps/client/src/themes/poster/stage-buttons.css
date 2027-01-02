@@ -1,0 +1,142 @@
+/* The preview stage's buttons, in the Shop and the Wardrobe (markup:
+   screens/fitting-room-view.ts stageMarkup): one design at every size (owner,
+   1 Jan 2027: "trên ipad/desktop thì thiết kế dàn nút giống trên phone luôn
+   cho đồng bộ"). Bare icons in the stage's top row, above the tallest ears:
+   Your look at the left, Entrance and Victory at the right, each with its play
+   sign (own-scene-mark.css) where the skin brings a scene. Hold to compare, a
+   bare icon and word, stands at the foot. Only the sizes change. */
+:root[data-ui="poster"] .fit-stage {
+  --stage-btn: 48px;
+  --stage-icon: 32px;
+  /* The play sign left of its icon, and the room between two buttons for it. */
+  --stage-mark: 20px;
+  --stage-btn-gap: 32px;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .fit-stage {
+    --stage-btn: 40px;
+    --stage-icon: 26px;
+    --stage-mark: 16px;
+    --stage-btn-gap: 26px;
+  }
+}
+:root[data-ui="poster"] .fit-plays {
+  display: flex;
+  gap: var(--stage-btn-gap);
+}
+:root[data-ui="poster"] .fit-plays .ui-btn.is-s {
+  justify-content: center;
+  width: var(--stage-btn);
+  min-width: 0;
+  height: var(--stage-btn);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--bare-ink);
+}
+:root[data-ui="poster"] .fit-plays .ui-btn.is-s > svg {
+  width: var(--stage-icon);
+  height: var(--stage-icon);
+  /* (The kit's nudge balances an icon against a label beside it.) */
+  margin-left: 0;
+  color: inherit;
+  filter: var(--bare-icon-edge);
+}
+:root[data-ui="poster"]
+  .fit-plays
+  .ui-btn.is-s:is([aria-pressed="true"], :hover, :focus-visible, :active) {
+  background: none;
+  color: var(--bare-hot);
+}
+:root[data-ui="poster"] .fit-plays .ui-btn.is-s:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 0;
+}
+/* Your look shows once something is tried on: the stage's other top corner. */
+:root[data-ui="poster"] .fit-plays > [data-fit-revert] {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* The button's word: always there for a screen reader, and under the icon for
+   a mouse over it or a keyboard on it. */
+:root[data-ui="poster"] .fit-plays .ui-btn > span {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  white-space: nowrap;
+  color: var(--bare-ink);
+  text-shadow: var(--bare-word-edge);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease-out;
+}
+:root[data-ui="poster"] .fit-plays > [data-fit-revert] > span {
+  right: auto;
+  left: 0;
+}
+@media (hover: hover) {
+  :root[data-ui="poster"] .fit-plays .ui-btn:hover > span {
+    opacity: 1;
+  }
+}
+:root[data-ui="poster"] .fit-plays .ui-btn:focus-visible > span {
+  opacity: 1;
+}
+
+/* Hold to compare, on the stage: a bare icon and word, no block
+   (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: option B). The stage is
+   dark art, where cream with the ink outline reads; the button keeps its
+   box. Gold while held, under a finger or with focus. */
+:root[data-ui="poster"] .fit-stage .fit-stage-tools [data-preview-compare] {
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--bare-ink);
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"]
+  .fit-stage
+  .fit-stage-tools
+  [data-preview-compare]
+  > svg {
+  width: 22px;
+  height: 22px;
+  color: inherit;
+  filter: var(--bare-icon-edge);
+}
+:root[data-ui="poster"]
+  .fit-stage
+  .fit-stage-tools
+  [data-preview-compare]:is(
+    [aria-pressed="true"],
+    :hover,
+    :focus-visible,
+    :active
+  ) {
+  background: none;
+  color: var(--bare-hot);
+}
+
+/* Phones: with the stage's right-hand rail up (a Mythical's awakening
+   stages), Hold to compare keeps clear of it, and a label longer than the
+   room left breaks onto a second line instead of running under the
+   rail: "MANTÉN PARA COMPARAR" went under the I button to read "COMPARA"
+   (667×375, 10 Dec). The rail is 40 px wide, 8 px in. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"]
+    .fit-stage.has-tall-rail
+    .fit-stage-tools
+    [data-preview-compare] {
+    max-width: calc(100% - 48px);
+    height: auto;
+    min-height: var(--h);
+    padding-block: 2px;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.1;
+  }
+}

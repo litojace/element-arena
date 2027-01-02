@@ -1,0 +1,94 @@
+/* The cart in the Shop's head (screens/cart/cart-view.ts cartButton), and the
+   room it takes: after shop-stage.css, whose tabs it stands beside. */
+
+/* Bare, and no wider than its cart, so the tabs keep their room (44 px to a finger all the same). */
+:root[data-ui="poster"] .ui-panel-head .ui-icon-btn.fit-cart-btn {
+  width: 36px;
+  height: 36px;
+  margin-inline: auto 2px;
+  background: none;
+}
+:root[data-ui="poster"] .ui-panel-head .ui-icon-btn.fit-cart-btn::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+:root[data-ui="poster"] .ui-panel-head .fit-cart-btn > svg {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  transform: translate(-2px, 2px);
+}
+:root[data-ui="poster"] .ui-panel-head .fit-cart-btn[aria-pressed="true"] {
+  background: var(--paper);
+}
+:root[data-ui="poster"]
+  .ui-panel-head
+  .fit-cart-btn[aria-pressed="true"]
+  > svg {
+  color: var(--ink);
+}
+/* How many: gold, a count and nothing waiting on the player. */
+:root[data-ui="poster"] .fit-cart-count {
+  position: absolute;
+  top: -4px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  background: var(--gold);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  color: var(--ink);
+  font: 400 12px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-ui="poster"] .fit-cart-count[hidden] {
+  display: none;
+}
+
+/* Where the row is short (a small phone, a small tablet) every tab still
+   shows whole beside it: no air between the letters, and less at the words'
+   sides (poster-shop-cart.spec.ts, every language). */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .ui-panel-head .ui-icon-btn.fit-cart-btn {
+    margin-inline: -4px 4px;
+  }
+}
+@media (max-height: 500px) and (max-width: 700px) {
+  :root[data-ui="poster"] .ui-panel-head .ui-icon-btn.fit-cart-btn {
+    width: 32px;
+    /* Its 44 px and the ×'s stand side by side. */
+    margin-right: 6px;
+  }
+  :root[data-ui="poster"] .fit-room .fit-head .ui-tabs {
+    gap: 0;
+  }
+  :root[data-ui="poster"] .fit-room .fit-head .ui-tabs > button[role="tab"] {
+    letter-spacing: 0;
+    padding-inline: 4px;
+  }
+}
+@media (min-height: 501px) and (max-width: 1100px) {
+  :root[data-ui="poster"] .ui-panel.is-split.fit-room {
+    --stage-w: 360px;
+  }
+  /* A narrower stage breaks a Vietnamese-named skin in two in every language:
+     its tall marks need Vietnamese's room between the rows (shop-stage.css). */
+  :root[data-ui="poster"] .fit-stage-info {
+    --name-row: 1.38;
+  }
+  :root[data-ui="poster"] .fit-room .fit-head .ui-tabs {
+    gap: 0;
+  }
+  :root[data-ui="poster"] .fit-room .fit-head .ui-tabs > button[role="tab"] {
+    letter-spacing: 0;
+    padding-inline: 5px;
+    font-size: calc(14px * var(--text-scale, 1));
+  }
+}
