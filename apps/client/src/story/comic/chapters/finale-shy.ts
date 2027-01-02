@@ -76,7 +76,7 @@ export const FINALE_SHY: Comic = {
               stays: true,
               mood: "hurt",
               facing: "left",
-              spot: { x: 64, bottom: HALL_ROW.near, height: 32 },
+              spot: { x: 64, bottom: HALL_ROW.near, height: 24.5 },
             },
             {
               who: "you",
@@ -154,7 +154,7 @@ export const FINALE_SHY: Comic = {
               spot: {
                 x: MEETING,
                 bottom: HALL_ROW.near,
-                height: 34,
+                height: 26,
                 aside: 0.45,
               },
             },
@@ -215,7 +215,7 @@ export const FINALE_SHY: Comic = {
               moods: [{ at: TING, mood: "happy" }],
               facing: "left",
               noShadow: "cut off",
-              spot: { x: 50, bottom: -19, height: 50, aside: 0.06 },
+              spot: { x: 50, bottom: -19, height: 42.5, aside: 0.06 },
             },
             {
               who: "halcyra",

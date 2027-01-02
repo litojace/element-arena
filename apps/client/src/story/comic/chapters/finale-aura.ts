@@ -77,7 +77,7 @@ const HEAP: readonly ComicActor[] = [
     asleep: true,
     facing: "left",
     ...TUNED,
-    spot: { x: HEAP_AT, bottom: HALL_ROW.near, height: 29, aside: 0.16 },
+    spot: { x: HEAP_AT, bottom: HALL_ROW.near, height: 24.5, aside: 0.16 },
   },
 ];
 

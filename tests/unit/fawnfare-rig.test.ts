@@ -4,25 +4,35 @@ import {
   CHAMPION_OUTLINE,
   OUTLINE_WEIGHT,
 } from "../../apps/client/src/art-outline";
-import { fawnLayers } from "../../apps/client/src/story/fawnfare/anatomy";
 import {
-  drawingPrefix,
-  fawnPictureSvg,
-} from "../../apps/client/src/story/fawnfare/drawing";
+  fawnLayers,
+  type Stage,
+} from "../../apps/client/src/story/fawnfare/anatomy";
+import { drawingPrefix } from "../../apps/client/src/story/fawnfare/drawing";
 import { chime } from "../../apps/client/src/story/fawnfare/dress";
 import { EXPRESSIONS } from "../../apps/client/src/story/fawnfare/face";
-import { jointOf } from "../../apps/client/src/story/fawnfare/joints";
+import { jointOf, joints } from "../../apps/client/src/story/fawnfare/joints";
 import { packCells } from "../../apps/client/src/story/fawnfare/pack";
 import {
   FACE_PARTS,
-  folded,
-  RAISED_LEGS,
-  raised,
   stageArt,
   STAGES_DRAWN,
   VIEWS,
 } from "../../apps/client/src/story/fawnfare/pieces";
-import { placeFawn } from "../../apps/client/src/story/fawnfare/placement";
+import {
+  carriers,
+  drawnView,
+  placeFawn,
+  type Facing,
+  type Placement,
+} from "../../apps/client/src/story/fawnfare/placement";
+import { ACT_SECONDS } from "../../apps/client/src/story/fawnfare/acts";
+import { BODY_PLANS } from "../../apps/client/src/story/fawnfare/body-plan";
+import { gaitAt, hoofAt } from "../../apps/client/src/story/fawnfare/gait";
+import {
+  LEG_NAMES,
+  legJoints,
+} from "../../apps/client/src/story/fawnfare/legs";
 import {
   blinking,
   BLINK_SECONDS,
@@ -33,70 +43,56 @@ import {
 } from "../../apps/client/src/story/fawnfare/poses";
 
 /**
- * The approved design's pictures (claude/story-fawnfare at 92fa758,
- * scripts/story/fawnfare/fawnfare.ts `fawnSvg("chime", stage, view,
- * { expression })`), each as the first 16 hex digits of its SHA-256. The
- * rig's drawing must make the very same SVG, so it draws what the owner
- * approved. A change to Fawnfare's look needs the owner's approval first,
- * then these again.
+ * The approved drawing, each view's pieces of each stage as the first 16 hex
+ * digits of their SHA-256: the owner's "Chime" look (18 Dec 2026) on the body
+ * they approved on 2 Jan 2027 ("Duyệt nai con mới"). A change to Fawnfare's
+ * look needs the owner's approval first, then these again.
  */
 const APPROVED: Record<string, string> = {
-  "newborn/down/calm": "cd6e1215e78d25c7",
-  "newborn/down/curious": "410bb63880c7c492",
-  "newborn/down/scared": "70021699d5dc336c",
-  "newborn/down/happy": "965e498f5aeee0f3",
-  "newborn/down/determined": "b774346076bc97e4",
-  "newborn/down/humming": "c12fad567d0256d7",
-  "newborn/down/blink": "32a42c3e6f7da783",
-  "newborn/left/calm": "8d800fab4aaaba29",
-  "newborn/left/curious": "a303c16d776c0bf3",
-  "newborn/left/scared": "b4a9da2aafb37018",
-  "newborn/left/happy": "37c44919f6d795c7",
-  "newborn/left/determined": "a9ab44dccbd3acce",
-  "newborn/left/humming": "9c630e34facfdf03",
-  "newborn/left/blink": "e3bff9399cab4800",
-  "newborn/up/calm": "426dcd3ced0c5baf",
-  "newborn/up/curious": "53c7311955b580b7",
-  "newborn/up/scared": "988f56d7b8d57333",
-  "newborn/up/happy": "37f4ed69b3b5b742",
-  "newborn/up/determined": "d60698e61ece5746",
-  "newborn/up/humming": "29f282b9b6ee59f4",
-  "newborn/up/blink": "426dcd3ced0c5baf",
-  "tuned/down/calm": "b2be82724e810d02",
-  "tuned/down/curious": "30679e00e551fc95",
-  "tuned/down/scared": "2b3bc2ce75d7afdb",
-  "tuned/down/happy": "0bf861109a9b0085",
-  "tuned/down/determined": "68709f34c56f78ed",
-  "tuned/down/humming": "1f2a928250dcd333",
-  "tuned/down/blink": "ee57b0e4f065c9dc",
-  "tuned/left/calm": "abb6339e890f2231",
-  "tuned/left/curious": "0a2589a2dee9c4b6",
-  "tuned/left/scared": "268e10ac6609af97",
-  "tuned/left/happy": "9c27c794500d387f",
-  "tuned/left/determined": "150be274c18d16d2",
-  "tuned/left/humming": "33ef3f9788541da2",
-  "tuned/left/blink": "15fdbfaf98361060",
-  "tuned/up/calm": "eb57cc55aa9eccc1",
-  "tuned/up/curious": "092c9a459c4f9a48",
-  "tuned/up/scared": "b7c2d359633cee73",
-  "tuned/up/happy": "676815d70a3e62d5",
-  "tuned/up/determined": "5c08434221e79467",
-  "tuned/up/humming": "e794a7a228776025",
-  "tuned/up/blink": "eb57cc55aa9eccc1",
+  "newborn/colors": "598a52e741646a87",
+  "newborn/down": "c92c0323127253c0",
+  "newborn/left": "7f8f810401aca250",
+  "newborn/up": "5fee45507dffaddd",
+  "newborn/leg": "7b037b7718a0496a",
+  "tuned/colors": "47d06a66a43eaf4b",
+  "tuned/down": "488daab2701167f7",
+  "tuned/left": "e36cf4bb3d113c9e",
+  "tuned/up": "96de417091b6bf4f",
+  "tuned/leg": "029c07c2d93ceb33",
 };
 
 const sha = (s: string) =>
   createHash("sha256").update(s).digest("hex").slice(0, 16);
-const POSE_MOVES: FawnMove[] = ["walk", "hum", "headbutt", "sit"];
 const FACINGS = ["down", "left", "right", "up"] as const;
+/** Its pieces in a move, still but for the move itself. */
+const at = (stage: Stage, facing: Facing, move: FawnMove, t: number) =>
+  placeFawn(
+    stage,
+    facing,
+    fawnPose({
+      move,
+      stage,
+      view: drawnView(facing),
+      t,
+      time: 0,
+      reduced: move === "stand",
+    }),
+  ).pieces;
 
 describe("Fawnfare's drawing", () => {
-  it("is the owner's approved design, every stage, view and expression", () => {
+  it("is the one the owner approved, every stage and view", () => {
     const made: Record<string, string> = {};
-    for (const stage of STAGES_DRAWN)
-      for (const view of VIEWS)
-        for (const e of EXPRESSIONS)
-          made[`${stage}/${view}/${e}`] = sha(fawnPictureSvg(stage, view, e));
+    for (const stage of STAGES_DRAWN) {
+      const { defs, pieces } = stageArt(stage);
+      made[`${stage}/colors`] = sha(defs);
+      for (const view of [...VIEWS, "leg"])
+        made[`${stage}/${view}`] = sha(
+          pieces
+            .filter((p) => p.frame.startsWith(`${stage}/${view}/`))
+            .map((p) => p.frame + p.svg)
+            .join("\n"),
+        );
+    }
     expect(made).toEqual(APPROVED);
   });
 });
@@ -134,13 +130,14 @@ describe("Fawnfare's pieces", () => {
     }
   });
 
-  it("give every part of every view and expression a piece, and the raised legs theirs", () => {
+  it("give every part of every view and expression a piece", () => {
     for (const stage of STAGES_DRAWN) {
       const art = stageArt(stage);
       const frames = new Set(art.pieces.map((p) => p.frame));
       for (const view of VIEWS) {
         for (const part of art.order[view]) {
-          jointOf(part);
+          // (A leg's pieces are its bones and hooves.)
+          if (jointOf(part) === "leg") continue;
           if (FACE_PARTS[view].includes(part)) continue;
           expect(frames.has(art.frameOf(view, part, "calm")!), part).toBe(true);
         }
@@ -151,124 +148,149 @@ describe("Fawnfare's pieces", () => {
             if (part === "brows" && !frame) continue;
             expect(frames.has(frame!), `${view} ${part} ${e}`).toBe(true);
           }
-        for (const part of RAISED_LEGS[view])
-          expect(frames.has(art.frameOf(view, raised(part), "calm")!)).toBe(
-            true,
-          );
       }
     }
   });
 });
 
 describe("Fawnfare's poses", () => {
-  it("has its four poses, its rest, a headbutt landed, and the three of a shy one", () => {
-    expect([...FAWN_MOVES].sort()).toEqual(
-      [
-        "headbutt",
-        "bump",
-        "hum",
-        "sit",
-        "stand",
-        "walk",
-        "hush",
-        "scoot",
-        "offer",
-        "peek",
-      ].sort(),
-    );
-  });
-
-  it("puts every piece where the approved drawing has it at rest", () => {
+  it("puts every piece of its body and head where it is drawn, at rest", () => {
     for (const stage of STAGES_DRAWN)
       for (const view of VIEWS) {
-        const pose = fawnPose({
-          move: "stand",
-          stage,
-          view,
-          t: 0,
-          time: 0,
-          reduced: true,
-        });
-        const { pieces } = placeFawn(stage, view, pose);
+        const pieces = at(stage, view, "stand", 0);
         expect(pieces.length).toBeGreaterThan(8);
-        for (const p of pieces) {
-          expect(p.x, `${view} ${p.part}`).toBeCloseTo(p.pivot[0] - 100, 9);
-          expect(p.y, `${view} ${p.part}`).toBeCloseTo(p.pivot[1] - 169, 9);
+        for (const p of pieces.filter((p) => !p.part.startsWith("leg"))) {
+          const by = Math.hypot(
+            p.x - (p.pivot[0] - 100),
+            p.y - (p.pivot[1] - 169),
+          );
+          // (From the side its ruff lies a little under the top of its neck.)
+          const most = view === "left" && p.part === "coat" ? 2.5 : 1e-9;
+          expect(by, `${stage} ${view} ${p.part}`).toBeLessThan(most);
           expect([p.rot, p.sx, p.sy], `${view} ${p.part}`).toEqual([0, 1, 1]);
         }
       }
   });
 
-  it("moves every pose away from its rest, in every view", () => {
+  it("moves every move away from its rest, in every view", () => {
     for (const stage of STAGES_DRAWN)
       for (const facing of FACINGS) {
-        const view = facing === "right" ? "left" : facing;
-        const at = (move: FawnMove, t: number) =>
-          placeFawn(
-            stage,
-            facing,
-            fawnPose({ move, stage, view, t, time: 0, reduced: true }),
-          ).pieces;
-        const still = JSON.stringify(at("stand", 0));
-        for (const move of POSE_MOVES) {
+        const still = JSON.stringify(at(stage, facing, "stand", 0));
+        for (const move of FAWN_MOVES) {
+          if (move === "stand") continue;
           const t = move === "headbutt" ? HEADBUTT_SECONDS * 0.6 : 0.15;
-          expect(JSON.stringify(at(move, t)), `${facing} ${move}`).not.toBe(
-            still,
-          );
+          expect(
+            JSON.stringify(at(stage, facing, move, t)),
+            `${facing} ${move}`,
+          ).not.toBe(still);
         }
       }
   });
 
-  it("raises its forelegs to its mouth in the hum, in front of its head", () => {
+  it("hums with its head up and all four hooves on the ground", () => {
     for (const stage of STAGES_DRAWN)
       for (const view of ["down", "left"] as const) {
-        const { pieces } = placeFawn(
-          stage,
-          view,
-          fawnPose({ move: "hum", stage, view, t: 0, time: 0 }),
-        );
-        const last = pieces.slice(-2).map((p) => p.frame);
-        expect(last).toEqual(
-          RAISED_LEGS[view].map((part) => `${stage}/${view}/${raised(part)}`),
-        );
-        // The eyes are shut in the hum.
-        const eyes = pieces.find((p) => p.part === "eyes")!;
-        expect(eyes.frame).toBe(
+        const y = (pieces: Placement[], part: string) =>
+          pieces.find((p) => p.part === part)!.y;
+        const hums = at(stage, view, "hum", 0.3),
+          stands = at(stage, view, "stand", 0);
+        expect(y(hums, "head")).toBeLessThan(y(stands, "head"));
+        const pose = fawnPose({ move: "hum", stage, view, t: 0.3, time: 0 });
+        for (const leg of LEG_NAMES) expect(pose.legs[leg].h, leg).toBe(0);
+        expect(hums.find((p) => p.part === "eyes")!.frame).toBe(
           stageArt(stage).frameOf(view, "eyes", "humming"),
         );
       }
   });
 
-  it("keeps its hind hooves flat on the ground as it sits or hums, in every view", () => {
-    for (const stage of STAGES_DRAWN)
-      for (const move of ["sit", "hum"] as const)
-        for (const view of VIEWS) {
-          const { pieces } = placeFawn(
+  it("gets up hind end first, as cattle are known to", () => {
+    for (const stage of STAGES_DRAWN) {
+      const up = (t: number) => {
+        const pose = fawnPose({
+          move: "getUp",
+          stage,
+          view: "left",
+          t,
+          time: 0,
+        });
+        const { withBody } = carriers(joints(stage, "left"), pose);
+        const plan = BODY_PLANS[stage];
+        return {
+          hind: withBody(plan.hind.top).h / plan.hind.top.h,
+          fore: withBody(plan.fore.top).h / plan.fore.top.h,
+        };
+      };
+      // Halfway its hind end is nearly up, and its forelegs still kneel.
+      const half = up(ACT_SECONDS.getUp * 0.45);
+      expect(half.hind).toBeGreaterThan(0.8);
+      expect(half.fore).toBeLessThan(0.7);
+      expect(up(ACT_SECONDS.getUp).fore).toBeCloseTo(1, 1);
+    }
+  });
+
+  it("keeps every leg its own length, in every move and at every pace", () => {
+    // (A leg may be drawn out to 1.1 times its length at most: CLAUDE.md,
+    // "Anatomy first".) It ran at 1.36 before its reach was held.
+    const paces = [60, 100, 170, 230, 300, 360, 400, 440, 520, 700];
+    for (const stage of STAGES_DRAWN) {
+      const runs = [
+        ...FAWN_MOVES.map((move) => ({ move, pace: 0 })),
+        ...paces.map((pace) => ({ move: "walk" as const, pace })),
+      ];
+      for (const { move, pace } of runs)
+        for (let t = 0; t <= 2; t += 1 / 30) {
+          const going = pace ? { rounds: t / 2, pace } : undefined;
+          const pose = fawnPose({
+            move,
             stage,
-            view,
-            fawnPose({ move, stage, view, t: 0.2, time: 0, reduced: true }),
-          );
-          const hind = pieces.filter((p) => /Hind/.test(p.part));
-          expect(hind.length, `${move} ${view}`).toBe(2);
-          for (const p of hind) {
-            // Seen from the side, folded: its own bent piece, never tipped.
-            if (view === "left") {
-              expect(p.frame).toBe(
-                stageArt(stage).frameOf(view, folded(p.part), "calm"),
-              );
-              expect(p.rot).toBe(0);
-            } else
-              // Planted, it leans so little that its hoof stays level.
-              expect(
-                Math.abs(p.rot),
-                `${stage} ${move} ${view} ${p.part}`,
-              ).toBeLessThan((view === "up" ? 8 : 20) * (Math.PI / 180));
-            // It still reaches the ground: not squashed to a nub.
-            expect(p.sy, `${stage} ${move} ${view} ${p.part}`).toBeGreaterThan(
-              0.6,
+            view: "left",
+            t,
+            time: 0,
+            going,
+          });
+          const { withBody } = carriers(joints(stage, "left"), pose);
+          for (const leg of LEG_NAMES) {
+            const { f, h } = pose.legs[leg];
+            const asked = {
+              ...pose.legs[leg],
+              f: f + pose.root.f,
+              h: h + pose.root.h,
+            };
+            const { stretch } = legJoints(
+              BODY_PLANS[stage],
+              leg,
+              "left",
+              asked,
+              withBody,
             );
+            expect(
+              stretch,
+              `${stage} ${move} ${pace} ${leg} at ${t.toFixed(2)} s`,
+            ).toBeLessThanOrEqual(1.1);
           }
         }
+    }
+  });
+
+  it("steps as far as it goes: a planted hoof stays on its spot", () => {
+    for (const stage of STAGES_DRAWN)
+      for (const pace of [50, 120, 250, 380, 600]) {
+        const gait = gaitAt(stage, pace);
+        const from = gait.beat.hindL + 0.1 * gait.duty,
+          by = 0.5 * gait.duty;
+        const a = hoofAt(gait, "hindL", from),
+          b = hoofAt(gait, "hindL", from + by);
+        expect([a.h, b.h]).toEqual([0, 0]);
+        expect(a.f - b.f, `${stage} ${pace}`).toBeCloseTo(by * gait.stride, 6);
+      }
+  });
+
+  it("keeps the foot of its neck under its back as its head goes down", () => {
+    // Its corner stood up through the coat behind its head.
+    const neck = at("newborn", "left", "startle", ACT_SECONDS.startle).find(
+      (p) => p.part === "neck",
+    )!;
+    expect(neck.sx).toBeLessThan(0.8);
   });
 
   it("lunges the way it faces in the headbutt", () => {

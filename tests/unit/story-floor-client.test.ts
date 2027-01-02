@@ -175,11 +175,12 @@ describe("Fawnfare's coat turning", () => {
         time: 0,
         view: drawnView(facing),
       });
-      const old = placeFawn("newborn", facing, pose).pieces;
-      const tuned = placeFawn("tuned", facing, pose).pieces;
+      const growing = { from: "newborn", to: "tuned", mix: 0.4 } as const;
+      const old = placeFawn("newborn", facing, pose, growing).pieces;
+      const tuned = placeFawn("tuned", facing, pose, growing).pieces;
       const atlas = {} as FawnAtlas;
       const drawn: Drawn[] = old.map((piece) => ({ piece, atlas, alpha: 1 }));
-      layCoat(drawn, { pieces: tuned, atlas, alpha: 0.5, mix: 0.4 });
+      layCoat(drawn, { pieces: tuned, atlas, alpha: 0.5 });
       expect(drawn).toHaveLength(old.length + tuned.length);
       const parts = new Set(old.map((p) => p.part));
       drawn.forEach((d, i) => {

@@ -177,7 +177,7 @@ const AT_THE_EDGE: readonly ComicActor[] = [
     mood: "happy",
     layer: "mid",
     ...TUNED,
-    spot: { x: 47.5, bottom: FEET.near, height: 20 },
+    spot: { x: 47.5, bottom: FEET.near, height: 17 },
   },
 ];
 

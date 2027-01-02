@@ -232,7 +232,7 @@ const ringAndMiddle = (): ComicActor[] => {
       pose: "sit",
       facing: "down",
       mood: "dizzy",
-      spot: { x: 53.5, bottom: 28, height: 17 },
+      spot: { x: 53.5, bottom: 28, height: 15.5 },
     },
     {
       who: "tidefin",
@@ -485,7 +485,7 @@ export const FINALE_REVEAL: Comic = {
               mood: "hurt",
               facing: "down",
               noShadow: "behind a thing",
-              spot: { x: 50, bottom: 9, height: 68 },
+              spot: { x: 50, bottom: 9, height: 46 },
               beats: [
                 // Pressing harder.
                 { at: 3900, pose: "blink" },
@@ -537,7 +537,7 @@ export const FINALE_REVEAL: Comic = {
               mood: "hurt",
               facing: "up",
               noShadow: "cut off",
-              spot: { x: 50, bottom: -3, height: 37 },
+              spot: { x: 50, bottom: -3, height: 27 },
             },
           ],
           bubbles: [
@@ -595,7 +595,7 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "left",
-              spot: { x: 55, bottom: CLOSE_ROW, height: 32 },
+              spot: { x: 55, bottom: CLOSE_ROW, height: 24.5 },
             },
           ],
           bubbles: [
@@ -639,7 +639,7 @@ export const FINALE_REVEAL: Comic = {
               holds: [{ at: 800, pose: "hurt" }],
               moods: [{ at: 800, mood: "hurt" }],
               facing: "right",
-              spot: { x: 36, bottom: HALL_ROW.near, height: 42 },
+              spot: { x: 36, bottom: HALL_ROW.near, height: 35.5 },
               beats: [{ at: 820, pose: "blink" }],
             },
             {
@@ -696,7 +696,7 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "left",
-              spot: { x: 46, bottom: HALL_ROW.near, height: 32 },
+              spot: { x: 46, bottom: HALL_ROW.near, height: 24.5 },
             },
             {
               who: "cindrake",
@@ -751,7 +751,7 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "right",
-              spot: { x: 36, bottom: HALL_ROW.near, height: 32 },
+              spot: { x: 36, bottom: HALL_ROW.near, height: 24.5 },
             },
             {
               who: "mystowl",
@@ -814,7 +814,7 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "down",
-              spot: { x: 60, bottom: HALL_ROW.back, height: 34 },
+              spot: { x: 60, bottom: HALL_ROW.back, height: 23 },
             },
             {
               // Not looking at anybody.
@@ -893,7 +893,7 @@ export const FINALE_REVEAL: Comic = {
                 { at: 1200, mood: "dizzy" },
               ],
               facing: "left",
-              spot: { x: 59, bottom: HALL_ROW.near, height: 40 },
+              spot: { x: 59, bottom: HALL_ROW.near, height: 30.5 },
             },
           ],
           sounds: [

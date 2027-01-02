@@ -79,7 +79,7 @@ export const DIRT_IN_MY_EYE: ComicPage = {
           mood: "happy",
           facing: "left",
           ...TUNED,
-          spot: { x: 58, bottom: HALL_ROW.near, height: 33 },
+          spot: { x: 58, bottom: HALL_ROW.near, height: 28 },
         },
       ],
       bubbles: [
@@ -177,7 +177,7 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             facing: "left",
             mood: "happy",
             ...TUNED,
-            spot: { x: 57, bottom: HALL_ROW.near, height: 34 },
+            spot: { x: 57, bottom: HALL_ROW.near, height: 29 },
           },
           {
             who: "prismell",
@@ -237,7 +237,7 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             // That one. It likes that one.
             moods: [{ at: 4600, mood: "happy" }],
             ...TUNED,
-            spot: { x: 74, bottom: HALL_ROW.near, height: 44 },
+            spot: { x: 74, bottom: HALL_ROW.near, height: 37.5 },
           },
           {
             who: "you",

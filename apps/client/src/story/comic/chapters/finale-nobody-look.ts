@@ -222,7 +222,7 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             pose: "sit",
             facing: "left",
             mood: "hurt",
-            spot: { x: 55, bottom: HALL_ROW.near, height: 25 },
+            spot: { x: 55, bottom: HALL_ROW.near, height: 21 },
           },
           {
             who: "inkpurr",
@@ -272,7 +272,7 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             facing: "right",
             mood: "hurt",
             moods: [{ at: 5200, mood: "normal" }],
-            spot: { x: 31, bottom: HALL_ROW.near, height: 36 },
+            spot: { x: 31, bottom: HALL_ROW.near, height: 30.5 },
           },
           {
             who: "prismell",

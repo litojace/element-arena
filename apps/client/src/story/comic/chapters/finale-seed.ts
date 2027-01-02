@@ -281,7 +281,7 @@ export const FINALE_SEED: Comic = {
               pose: "sit",
               facing: "down",
               mood: "happy",
-              spot: { x: 56, bottom: HALL_ROW.mid, height: 28 },
+              spot: { x: 56, bottom: HALL_ROW.mid, height: 25 },
             },
             {
               who: "you",
@@ -578,7 +578,7 @@ export const FINALE_SEED: Comic = {
               pose: "sit",
               facing: "down",
               mood: "dizzy",
-              spot: { x: 53, bottom: HALL_ROW.near, height: 25 },
+              spot: { x: 53, bottom: HALL_ROW.near, height: 22.5 },
             },
             {
               who: "coilemur",
