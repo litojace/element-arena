@@ -194,10 +194,12 @@ describe("a picture drawn bent on a stage", () => {
   /** What the sheet is painted with: each strip's rows, and where a row of the
    *  picture's left edge lands. */
   let rows: { top: number; end: number; edge(y: number): number }[] = [],
-    m = [1, 0, 0, 1, 0, 0];
+    m = [1, 0, 0, 1, 0, 0],
+    /** What was wiped of it first. */
+    cleared: number[] = [];
   const g = {
       setTransform: (...to: number[]) => void (m = to),
-      clearRect() {},
+      clearRect: (...box: number[]) => void (cleared = box),
       drawImage: (...n: any[]) => {
         const [, sx, sy, sw, sh, x, y, w, h] = n,
           [a, , c, , e] = m as [number, number, number, number, number];
@@ -240,6 +242,14 @@ describe("a picture drawn bent on a stage", () => {
       expect(Math.max(...ends)).toBeLessThanOrEqual(sheet.width);
     }
     expect(drawn).toHaveLength(1);
+  });
+
+  it("shows nothing of the tail before it, a pixel past its edge either", () => {
+    // (The browser blends that one in: a line lay over the shadow, 1 Jan.)
+    const [, , , wide, h] = painted({}).drawn[0]!;
+    expect(cleared.slice(0, 2)).toEqual([0, 0]);
+    expect(cleared[2]).toBeGreaterThan(wide);
+    expect(cleared[3]).toBeGreaterThan(h);
   });
 
   it("is as large from a sharper texture as from a plain one", () => {

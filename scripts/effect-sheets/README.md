@@ -64,12 +64,13 @@ What a good aura is: [docs/shop-auras.md](../../docs/shop-auras.md).
 
 ## Tails
 
-`tail-cost.spec.ts` times a match and the Lobby with tails bent
+`tail-cost.spec.ts` times a match, and `tail-cost-menus.spec.ts` the Lobby, the
+results and a full Plaza, with tails bent
 (`apps/client/src/animation/tail-bend.ts`) and with the same pictures drawn
-whole, frame by frame in turn. It needs the machine to itself:
+whole, frame by frame in turn. They need the machine to itself:
 
 ```bash
-GRAPHICS=low $RUN tail-cost.spec --workers=1
+GRAPHICS=low $RUN tail-cost --workers=1
 ```
 
 ## Clips

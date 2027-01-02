@@ -9,6 +9,8 @@ import { pushedAside, mostLean, type TailBend } from "./tail-bend";
 
 /** As many strips as the eye needs to see one curve. */
 export const STRIPS = 16;
+/** A strip of a small copy is so many rows tall: thinner ones look no rounder. */
+const ROWS = 10;
 
 /** The part of an image a tail's picture is (pixels). */
 export interface Cut {
@@ -57,11 +59,13 @@ export function bentCopy(
   const g = sheet.getContext("2d");
   if (!g) return undefined;
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, sheet.width, sheet.height);
+  // (And one pixel past it: the browser blends that in along the copy's edge,
+  // and a bigger tail before this one would show there as a thin line.)
+  g.clearRect(0, 0, wide + 1, h + 1);
+  const strips = Math.min(STRIPS, Math.ceil(h / ROWS));
   let top = 0;
-  for (let i = 1; i <= STRIPS; i++) {
-    const end = Math.round((h * i) / STRIPS);
-    if (end === top) continue;
+  for (let i = 1; i <= strips; i++) {
+    const end = Math.round((h * i) / strips);
     const aside = asideAt(top),
       slant = (asideAt(end) - aside) / (end - top);
     g.setTransform(
