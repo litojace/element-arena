@@ -154,13 +154,20 @@ classic files.
 
 ## Under way, so not counted
 
-- Crabalot's arena, stickers, end and guide pictures: #2277.
+- Account 1: the arenas of Crabalot (#2277), Inkpurr, Snoozaku, Lumiwick and the
+  Storm Twins. Until each lands, its old one also shows on results and on the
+  Spire's boss floors (`results/stage/ground.ts:239`); both follow the arena by
+  themselves. The posters of B1 do not.
+- Account 1: side-view ornaments of six champions and 51 costume ornaments, with
+  the portraits, stickers, avatars and title crew that show them.
+- The painters of the eight PvP courts and the Spire's seven zones (see C): the
+  courts session removes them.
+- The rule "One look of a thing, everywhere" in CLAUDE.md: account 1, #2278.
 - The first match's training: #2236.
 - Crabalot's old stone court in chapter 2's comic: given to another session.
 - The Plaza's square in chapters 4, 5 and the finale: `claude/story-plaza-square`.
 - Rain and fires of chapters 4 to 7: `claude/story-moving-water-2-0`.
-- The premiere, the finale's pages, the bending tails, the Plaza's animals, the
-  other raid arenas.
+- The premiere, the finale's pages, the bending tails, the Plaza's animals.
 
 ## Looked at, and fine
 
