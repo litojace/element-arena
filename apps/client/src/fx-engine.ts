@@ -367,24 +367,20 @@ export class Fx {
     this.pictures = new FxPictures(scene);
     this.strips = new FxStrips(scene);
     makeTextures(scene);
-    this.markLayer = battleCurves(scene.add.graphics()).setDepth(-5);
-    this.floor = battleCurves(scene.add.graphics())
-      .setDepth(0.3)
-      .setBlendMode(ADD);
-    this.floorSolid = battleCurves(scene.add.graphics()).setDepth(0.28);
-    this.ground = battleCurves(scene.add.graphics()).setDepth(-4);
+    this.markLayer = this.newLayer().setDepth(-5);
+    this.floor = this.newLayer().setDepth(0.3).setBlendMode(ADD);
+    this.floorSolid = this.newLayer().setDepth(0.28);
+    this.ground = this.newLayer().setDepth(-4);
     // All of them now, behind the loading screen: none is made in the fight.
     this.stands = Array.from(
       { length: STAND_ROWS.last - STAND_ROWS.first + 1 },
-      () => battleCurves(scene.add.graphics()),
+      this.newLayer,
     );
     this.behindEdge = Array.from({ length: MOST_EDGES }, this.newLayer);
     this.top = {
-      solid: battleCurves(scene.add.graphics()).setDepth(3.6),
-      sparks: battleCurves(scene.add.graphics())
-        .setDepth(4.6)
-        .setBlendMode(ADD),
-      g: battleCurves(scene.add.graphics()).setDepth(4.5).setBlendMode(ADD),
+      solid: this.newLayer().setDepth(3.6),
+      sparks: this.newLayer().setDepth(4.6).setBlendMode(ADD),
+      g: this.newLayer().setDepth(4.5).setBlendMode(ADD),
       glowDepth: 4.4,
       softDepth: 3.55,
     };
@@ -469,7 +465,9 @@ export class Fx {
     this.edges = [...new Set(covers.map(frontOf))].sort((a, b) => a - b);
   }
 
-  private newLayer = () => battleCurves(this.scene.add.graphics());
+  /** A new layer holds its default styles, and is drawn for them each frame
+   * until it is first cleared: most rows never stand anything. */
+  private newLayer = () => battleCurves(this.scene.add.graphics()).clear();
 
   /** Where each fighter is drawn, by id: the scene's own map, read live. */
   private drawnAt: ReadonlyMap<string, Drawn> = new Map();

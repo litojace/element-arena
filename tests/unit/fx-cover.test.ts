@@ -129,6 +129,13 @@ describe("effects and stone cover", () => {
     expect(made.length).toBe(first);
   });
 
+  it("starts with every layer wiped: a new one is drawn each frame for its default styles", () => {
+    const { scene, made } = fakeScene();
+    new Fx(scene);
+    expect(made.length).toBeGreaterThan(0);
+    expect(made.filter(({ calls }) => calls === 0)).toEqual([]);
+  });
+
   it("wipes what stood last frame, and only that", () => {
     const { scene, made } = fakeScene();
     const fx = new Fx(scene);
