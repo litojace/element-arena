@@ -32,7 +32,9 @@ export type WaterName =
   | "shallows-tide"
   | "song-wash"
   | "hearth-fire"
-  | "hearth-steam";
+  | "hearth-steam"
+  // (Current, over wet ground: it is drawn and played as the water is.)
+  | "street-surge";
 
 export interface WaterSheet {
   map: WaterMap;

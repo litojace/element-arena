@@ -98,8 +98,12 @@
 @import "./story-blink.css";
 @import "./story-battle.css";
 @import "./story-notes.css";
+@import "./note-row.css";
 @import "./story-last-note.css";
 @import "./story-water.css";
+@import "./story-loops.css";
+@import "./story-rain.css";
+@import "./story-storm.css";
 @import "./story-lettering.css";
 @import "./story-opening.css";
 @import "./story-stamp.css";
