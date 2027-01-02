@@ -109,9 +109,9 @@ const sounds = async (page: Page, id: KeeperNoteId) => {
 };
 /**
  * Sounds as many of yours as the Plaza lets through in its window, by the
- * page's own clock and in one go: the orbs rest only if all of them lie within
- * 8 s, and a press that crosses from here to the page, on CI's slow renderer,
- * took over a second. Whether the orbs then rest, as the page sees it.
+ * page's own clock: the orbs rest only if all of them lie within 8 s, and a
+ * press that crosses from here to the page, on CI's slow renderer, took over a
+ * second. Whether the orbs then rest, as the page sees it.
  */
 const soundsAllYouMay = (page: Page, id: KeeperNoteId) =>
   page.evaluate(
@@ -119,7 +119,7 @@ const soundsAllYouMay = (page: Page, id: KeeperNoteId) =>
       const orb = document.querySelector(`[data-note="${id}"]`)!;
       const began = performance.now();
       for (let i = 0; i < most; i++) {
-        while (performance.now() < began + i * (gapMs + 10));
+        if (i) await new Promise((next) => setTimeout(next, gapMs + 20));
         orb.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
       }
       const resting = () => !!orb.closest(".pz-notes.is-resting");
