@@ -68,20 +68,26 @@ one WebP in `painted/crew/`, 5 pixels to a deck unit: the sharpest phones show
 one of the ten champions or its Sky Pirates skin, look at the title, and commit
 what it writes. A unit test hashes each drawing and names whose picture is old.
 
-The page used to hold the drawings themselves, ten SVG images of 75 to 134 KB,
-and the Android emulator (API 35, software graphics) went down with them far
-more often (31 Dec 2026 and 1 Jan 2027, the sign-in's eight of the ten):
+The page used to hold the drawings themselves, ten SVG images of 75 to 134 KB.
 
-| The crew                             | Its process gone | Launches |
-| ------------------------------------ | ---------------- | -------- |
-| drawn in the game                    | 6                | 15       |
-| painted pictures, put in by the test | 1                | 36       |
-| painted pictures, built in           | 1                | 4        |
-| no picture on the screen at all      | 1                | 30       |
+### The Android emulator that went down
 
-A clear gain, not a cure: with pictures it still went in 2 of 40, and it went
-once with no picture at all. It was not short of memory, and what fails inside
-it isn't known. No real phone has been tried.
+On this title the CI's Android emulator (API 35, software graphics) kept
+closing. It was the emulator's own fault (31 Dec 2026 to 2 Jan 2027):
+
+| The emulator's renderer          | The app                             | It went down | Launches |
+| -------------------------------- | ----------------------------------- | ------------ | -------- |
+| `swiftshader_indirect` (the old) | the title before 2.0                | 0            | 60       |
+| `swiftshader_indirect`           | 2.0, the crew drawn in the game     | 6            | 15       |
+| `swiftshader_indirect`           | 2.0, the crew painted               | 4            | 15       |
+| `swiftshader_indirect`           | 2.0, painted, tiles a few at a time | 12           | 45       |
+| `swangle` (the supported one)    | 2.0, painted, tiles a few at a time | 0            | 20       |
+
+Its process died of a segmentation fault in code the old renderer most likely
+writes as it runs, with nothing of the game in the stack. Google has deprecated
+that renderer, and no real phone has it. So painting the crew is not what cured
+it: 4 of 15 against 6 of 15 can be luck. The check now asks for `swangle`
+(docs/android-app.md). No real phone has been tried.
 
 ## Modeled in Blender
 
