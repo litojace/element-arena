@@ -153,13 +153,54 @@
 :root[data-ui="poster"] .tl-plate.battle-nameplate .tl-title .title-tag {
   font-size: inherit;
 }
-:root[data-ui="poster"] [data-owned="false"] .title-tag {
+/* Not won yet: paler. In the list the paler paint is mixed into the letters
+   (below), since a filter on every row is a layer of its own to scroll. */
+:root[data-ui="poster"]
+  [data-owned="false"]:not(.tl-row[aria-pressed="false"])
+  .title-tag,
+:root[data-ui="poster"]
+  .tl-row[data-owned="false"][aria-pressed="false"]
+  .title-badge {
   filter: saturate(0.6) brightness(0.92);
+}
+:root[data-ui="poster"] .tl-row {
+  --won: 100%;
+}
+:root[data-ui="poster"] .tl-row[data-owned="false"] {
+  --won: 65%;
 }
 :root[data-ui="poster"] .tl-row[aria-pressed="false"] .title-tag::before {
   /* The dark edge can't be seen on a row as dark: only the letters' depth is
      drawn, a title being some twenty copies of its words otherwise. */
   text-shadow: 0 0.09em 0 var(--depth);
+}
+/* Only the chosen title shines, in its row and in the picture: a band of light
+   on every row is one more layer to paint while the list scrolls. */
+:root[data-ui="poster"]
+  .tl-row[aria-pressed="false"]
+  .title-tag[data-tier]:not([data-tier="common"])
+  > span {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--light) var(--won), var(--ui-dim)) 20%,
+    color-mix(in srgb, var(--middle) var(--won), var(--ui-dim)) 54%,
+    color-mix(in srgb, var(--deep) var(--won), var(--ui-dim)) 88%
+  );
+  background-size: 100% var(--line);
+  background-position: 0 0.4em;
+  background-repeat: repeat-y;
+  animation: none;
+}
+:root[data-ui="poster"]
+  .tl-row[aria-pressed="false"]
+  .title-tag[data-tier="mythic"]:not(.is-still)::after {
+  display: none;
+}
+:root[data-ui="poster"]
+  .tl-row[aria-pressed="false"]
+  .title-tag[data-tier="common"]
+  > span {
+  color: color-mix(in srgb, var(--title) var(--won), var(--ui-dim));
 }
 :root[data-ui="poster"] .tl-note {
   display: flex;
@@ -580,26 +621,4 @@
     grid-template-columns: 196px minmax(0, 1fr) 380px;
     gap: 18px;
   }
-}
-/* Only the chosen title shines, in its row and in the picture: a band of light
-   on every row is one more layer to paint while the list scrolls. */
-:root[data-ui="poster"]
-  .tl-row[aria-pressed="false"]
-  .title-tag[data-tier]:not([data-tier="common"])
-  > span {
-  background-image: linear-gradient(
-    180deg,
-    var(--light) 20%,
-    var(--middle) 54%,
-    var(--deep) 88%
-  );
-  background-size: 100% var(--line);
-  background-position: 0 0.4em;
-  background-repeat: repeat-y;
-  animation: none;
-}
-:root[data-ui="poster"]
-  .tl-row[aria-pressed="false"]
-  .title-tag[data-tier="mythic"][data-tier]::after {
-  display: none;
 }
