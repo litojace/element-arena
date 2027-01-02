@@ -48,8 +48,13 @@ export interface Build {
   /** The head set lower (+) or higher on the page than the ground's tilt
    *  puts it, so a turn on the spot neither grows nor shrinks it. */
   settle: Record<Turned, number>;
-  /** How much the body from the corner tips up to sit. */
-  steep: number;
+  /** How much the body from a corner tips up to sit, and how much it climbs
+   *  the page already as it stands, going away from us (radians). */
+  steep: { frontSide: number; backSide: number };
+  climb: number;
+  /** From the head's middle to where the neck comes out from under it, seen
+   *  from behind. */
+  nape: number;
 }
 export interface BodyParts {
   leg: (
@@ -63,6 +68,8 @@ export interface BodyParts {
   /** A paw toward us, or its heel. */
   paw: (heel: boolean) => Sprite;
   neck: () => Sprite;
+  /** The neck from behind, from the withers (0, 0) to (0, 10). */
+  scruff: (melted: boolean) => Sprite;
   haunch: () => Sprite;
   chest: () => Sprite;
   behind: () => Sprite;
@@ -157,20 +164,24 @@ export function drawTurned(
     const root = place(h, hipF - 7, 0, hipUp + 6 - sit * 7);
     P.tail(g, [root[0] + sway, root[1]], h, p);
   };
-  const neck = () =>
-    reachTo(
-      g,
-      [sho[0] - (h === "back" ? 2 : 0), sho[1] - 4],
-      [skull[0], skull[1] + 4],
-      10,
-      () => K.blit(g, P.neck(), 0, 0),
+  const neck = (melted = true) =>
+    reachTo(g, [sho[0], sho[1] - 4], [skull[0], skull[1] + 4], 10, () =>
+      K.blit(g, away ? P.scruff(melted) : P.neck(), 0, 0),
     );
-  const collar = () =>
+  const collar = () => {
+    // From behind it shows under the back of the head, round the neck.
+    const k = away
+      ? 1 - B.nape / (Math.hypot(sho[0] - skull[0], sho[1] - skull[1]) || 1)
+      : 0.5;
     P.collar?.(
       g,
-      [(sho[0] + skull[0]) / 2, (sho[1] + skull[1]) / 2 + (away ? -1.6 : 3)],
+      [
+        sho[0] + (skull[0] - sho[0]) * k,
+        sho[1] + (skull[1] - sho[1]) * k + (away ? 0 : 3),
+      ],
       h,
     );
+  };
   const head = () => {
     g.save();
     g.translate(skull[0], skull[1]);
@@ -182,7 +193,9 @@ export function drawTurned(
     at(
       part,
       [(hip[0] + sho[0]) / 2, (hip[1] + sho[1]) / 2 + sit * 1.6],
-      -sit * B.steep,
+      h === "backSide"
+        ? -B.climb * (1 - sit) - sit * B.steep.backSide
+        : -sit * B.steep.frontSide,
       1 - sit * 0.1,
       1 + p.breath * 0.05,
     );
@@ -223,21 +236,30 @@ export function drawTurned(
     head();
   } else if (h === "backSide") {
     leg(1);
-    head();
-    collar();
     leg(3);
     leg(0);
+    neck(false);
     body(P.backSide());
+    // Out of the withers, and the head over its end: that is further off,
+    // but higher, and hides nothing of the back.
+    neck();
+    head();
+    collar();
     leg(2);
     tail();
   } else {
     leg(1);
     leg(3);
-    head();
-    collar();
-    if (sit > 0.5) at(P.satBack(), [hip[0], hip[1] - 1], 0, puff, 1.16);
-    else {
+    if (sit > 0.5) {
+      at(P.satBack(), [hip[0], hip[1] - 1], 0, puff, 1.16);
+      neck();
+      head();
+      collar();
+    } else {
       at(P.behind(), sho, 0, 0.9, 1);
+      neck();
+      head();
+      collar();
       leg(0);
       leg(2);
       at(P.seat(), hip, sway * 0.04, puff, 1);

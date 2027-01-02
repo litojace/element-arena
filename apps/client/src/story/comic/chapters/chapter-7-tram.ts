@@ -4,6 +4,7 @@
  * humming, and one of them asks what you know.
  */
 import type { Comic, ComicActor, PictureProp } from "../comic-types";
+import { farThunder } from "./chapter-7-thunder";
 
 /** The tram, part of the street: its wheels on the track behind the
  *  platform, its pole's end on the wire (scripts/comic-blender/coil_stop/
@@ -273,6 +274,8 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 5600,
+          // The storm, far over the stop.
+          cues: [farThunder(1100)],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: 0, y: 0, zoom: 1.06 },
