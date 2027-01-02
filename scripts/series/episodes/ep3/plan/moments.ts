@@ -32,12 +32,18 @@ export const ROCKS = [
   { from: 0.32, lands: 1 },
   { from: 3, lands: 3.68 },
 ] as const;
-/** Shot 8: the hip shuts the stairs' door. */
-export const SLAMS = 0.56;
+/** Shot 8: both turn back to the stairs' door; Voltkit walks it round with its
+ *  hip, one last bump, and it is shut; then it looks over to the other door. */
+export const SHUTS = {
+  turns: { voltkit: 0.3, pyranda: 0.42 },
+  sits: [0.75, 1.1],
+  pushes: [0.7, 1.75],
+  ...{ bumps: 1.95, slams: 2.1, looks: 3, seconds: 3.4 },
+} as const;
 /** Shot 10: Mossloth's one step: the one foot, a rest, the other. */
 export const MOSSLOTH_STEPS = {
-  first: [0.95, 1.3],
-  second: [1.55, 1.9],
+  first: [1, 1.5],
+  second: [1.95, 2.5],
 } as const;
 /** Shot 5: something drips, far below. */
 export const DRIPS_AT = 3.42;

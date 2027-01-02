@@ -44,7 +44,7 @@ import {
   TAIL_SHAKES,
   STAIR_STEPS,
   ROCKS,
-  SLAMS,
+  SHUTS,
   MOSSLOTH_STEPS,
 } from "./moments";
 
@@ -124,11 +124,16 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("cloth-drags", at + BAG_LATE, -14, { for: long }),
   ),
   "5": [
-    one("shaft-air", 0, "far", { for: 3.9 }),
+    one("shaft-air", 0, "far", { for: 4.5 }),
     one("deep-drip", DRIPS_AT, "beside"),
   ],
   "6": ROCKS.map(({ lands }) => one("pats", lands, "far")),
-  "8": [one("swish", 0.36, "far"), one("door-clicks", SLAMS, "beside")],
+  "8": [
+    one("iron-swings", SHUTS.pushes[0], -20, { for: 1.1 }),
+    one("door-clicks", SHUTS.slams, "beside"),
+    one("tired-breath", SHUTS.slams + 0.45, "under", { for: 0.6 }),
+  ],
+  "8b": all("pats", [0.1, 0.45, 0.8, 1.15, 1.5, 1.85], "far"),
   "9": [one("squeak", 0.12, "far", { for: 0.16 })],
   "10": [
     one("elevator-bell", 0.12, "beside"),

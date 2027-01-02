@@ -13,6 +13,7 @@ import { FORTY_FLOORS } from "../shots/forty-floors";
 import { shotOf, type Clip } from "./clip";
 import { DRAWN_IN } from "./drawn-in";
 import { lineIn, saying } from "./lines";
+import { turnsRound } from "./turns-round";
 
 const TURN = Math.PI * 2;
 /** Its take begins with 1.4 s of panting. */
@@ -52,8 +53,8 @@ function listening(pyranda: Actor, t: number): Actor {
       s.p.head.y += 1.4 * pants;
       s.squash(1 - 0.014 * pants, 1 + 0.022 * pants);
       tilts(s, -9 * head);
-      s.move(0, -2.5 * bump(t, LOOKS.body - 0.1, LOOKS.body + 0.02));
-      s.shut(blinks(t, [LOOKS.head + 0.04, LOOKS.body - 0.07]));
+      s.shut(blinks(t, [LOOKS.head + 0.04]));
+      turnsRound(t, LOOKS.body, -1).act(s);
     },
   };
 }
@@ -71,19 +72,19 @@ function asking(pyranda: Actor, t: number): Actor {
     glows: mix(1, 0.55, afraid),
     act(s) {
       alive(s, t, 4, 0.7);
-      s.move(0, -2.5 * bump(t, LOOKS.body, LOOKS.body + 0.14));
       s.move(0, -2.2 * bump(t, ...BACKS));
       s.p.ears.rotation += EARS.folded * afraid;
       leansBack(s, -7 * looks + 7 * afraid);
       bows(s, 6 * looks - 5 * afraid);
       s.shut(blinks(t, [3.1]));
+      turnsRound(t, LOOKS.body, -1).act(s);
     },
   };
 }
 
 export const DOWN_THE_STAIRS: Clip = {
   shot: shotOf(FORTY_FLOORS, 5),
-  seconds: 3.9,
+  seconds: 4.5,
   faces: {
     voltkit: [
       { from: 0, mood: "worried" },

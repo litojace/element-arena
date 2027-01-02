@@ -139,7 +139,7 @@ export const SHOTS: readonly Shot[] = [
       sound:
         "The stairwell's hollow air; the walking tune loses its low string, then its last note; one drip cuts it",
       lines: ["ep3-n1-pyranda-follow"],
-      quiet: 0.27,
+      quiet: 0.87,
     },
     {
       ...{ from: "close", at: -4.55, wide: 2.6 },
@@ -157,15 +157,26 @@ export const SHOTS: readonly Shot[] = [
       subject: "Pyranda's eyes",
       sound: "Nothing but rain before the line",
       lines: ["ep3-n3-pyranda-we-did"],
-      quiet: 0.64,
+      quiet: 1.55,
     },
     {
       ...{ from: "close", at: -4.3, wide: 2.6 },
-      shows: "The grin holds too long; Voltkit's hip shuts the stairs' door",
+      shows:
+        "Voltkit puts its hip to the open leaf, walks the door round, one last bump, the click; both breathe out, and Voltkit sees something over to the right",
       frame: "Voltkit before the door, Pyranda right",
       subject: "The hip on the door",
-      sound: "The door clicks shut",
-      quiet: 1.1,
+      sound: "The door swings, heavy, and clicks shut; two breaths",
+      quiet: 3.4,
+    },
+    {
+      ...{ key: "over-to-the-door", from: "close", at: 6.5, wide: 4.9 },
+      after: true,
+      shows:
+        "The two walk along the roof to the right, and the other door, under its lamp, comes into the picture before them",
+      frame: "Voltkit ahead, Pyranda after it; at the end the iron door, right",
+      subject: "The door they walk to",
+      sound: "Small steps in the wet",
+      quiet: 2.2,
     },
     {
       ...{ key: "keyhole", from: "close", at: 8.42, wide: 2.4 },
@@ -186,7 +197,7 @@ export const SHOTS: readonly Shot[] = [
         "The lit elevator in the middle; Voltkit left and Pyranda right of it, from behind, off the ground",
       subject: "Mossloth in the light",
       sound: "Elevator bell and doors; the tune stops; one slow step",
-      quiet: 2.1,
+      quiet: 3,
     },
     {
       ...{ from: "close", at: 7.66, wide: 2.6 },

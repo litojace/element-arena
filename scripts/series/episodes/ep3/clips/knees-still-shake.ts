@@ -15,6 +15,7 @@ import { facing } from "../roof/views";
 import { FIRST, FORTY_FLOORS, SWAPPED } from "../shots/forty-floors";
 import { shotOf, type Clip } from "./clip";
 import { lineIn, saying } from "./lines";
+import { turnsRound } from "./turns-round";
 
 const WE_DID = lineIn(7, "ep3-n3-pyranda-we-did");
 /** At the stairs behind it, up at Voltkit, down at its own legs, at us. */
@@ -43,7 +44,7 @@ const PUFFS = [1.24, 1.56] as const;
 const UP_AT = 1.76,
   /** From its seat to its feet, still turned to us. */
   RISES = [1.53, UP_AT - 0.02] as const,
-  CHANGE = [UP_AT + 0.03, 2.3] as const,
+  CHANGE = [UP_AT + 0.22, 3.1] as const,
   LENSES = {
     x: [-5.05, -4.24],
     wide: [1.9, 2.9],
@@ -72,6 +73,7 @@ function stepsAside(pyranda: Actor, t: number): Actor {
       alive(s, t, 7, 0.5);
       bows(s, 7);
       s.move(0, -gait.rise + 2 * (1 - ease(t, UP_AT, UP_AT + 0.14)));
+      turnsRound(t, UP_AT, 1).act(s);
     },
   };
 }
@@ -84,7 +86,7 @@ const lensAt = (k: number) => {
 };
 export const KNEES_STILL_SHAKE: Clip = {
   shot: shotOf(FORTY_FLOORS, 7),
-  seconds: 2.3,
+  seconds: 3.2,
   faces: { pyranda: LOOKS },
   moves(t, { who: [pyranda, voltkit] }) {
     const { face, shut } = faceAt(t, LOOKS),
@@ -126,7 +128,8 @@ export const KNEES_STILL_SHAKE: Clip = {
                 s.p.head.y += 1.6 * sinks * (1 - up);
                 s.p.legL.rotation += 0.07 * knees.held;
                 s.p.legR.rotation += 0.07 * knees.free;
-                s.shut(Math.max(shut, blinks(t, [1.5], 0.2)));
+                s.shut(Math.max(shut, blinks(t, [1.4], 0.2)));
+                turnsRound(t, UP_AT, 1).act(s);
               },
             },
         {
@@ -134,7 +137,7 @@ export const KNEES_STILL_SHAKE: Clip = {
           at: {
             x: goes(voltkit.at.x, SWAPPED.voltkit.x),
             y: goes(voltkit.at.y, SWAPPED.voltkit.y),
-            up: 0.05 * Math.abs(Math.sin(change * Math.PI * 2)),
+            up: 0.05 * Math.abs(Math.sin(change * Math.PI * 4)),
           },
           act: (s) => alive(s, t, 3.2, 0.8),
         },

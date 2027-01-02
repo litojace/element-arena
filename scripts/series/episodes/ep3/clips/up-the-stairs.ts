@@ -1,17 +1,18 @@
-/** Shots 6 and 8, at the stairs; 3 is in bursts-out.ts, 4 in crawls-out.ts. */
+/** Shot 6, at the stairs; 3 is in bursts-out.ts, 4 in crawls-out.ts, 8 in
+ *  hip-shuts-it.ts. */
 import { alive, blinks } from "../../../engine/acting";
-import { both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
+import { both, FRONT, turning } from "../../../engine/arm-poses";
 import type { TailPose } from "../../../engine/tail-chain";
 import { swung, tailThrough } from "../../../engine/tail-moves";
 import { TAILS, swaying } from "../../../engine/tail-poses";
-import { bump, clamp, ease, mix } from "../../../engine/time";
+import { bump, ease } from "../../../engine/time";
 import { bows, earsBack, leansBack, tilts } from "../../ep2/cast/leaning";
-import { ROCKS, SLAMS } from "../plan/moments";
+import { ROCKS } from "../plan/moments";
 import { FORTY_FLOORS } from "../shots/forty-floors";
-import { hipToTheDoor } from "../shots/hip-to-the-door";
 import { BURSTS_OUT } from "./bursts-out";
 import { shotOf, type Clip } from "./clip";
 import { CRAWLS_OUT } from "./crawls-out";
+import { HIP_SHUTS_IT } from "./hip-shuts-it";
 import { lineIn, saying } from "./lines";
 
 const NOBODY_CLIMBS = lineIn(6, "ep3-n2-voltkit-forty"),
@@ -85,95 +86,6 @@ const NEVER_LOOKS_ROUND: Clip = {
               1 - 0.022 * rocks + 0.03 * lands,
               1 + 0.035 * rocks - 0.04 * lands,
             );
-          },
-        },
-      ],
-    };
-  },
-};
-
-/** The grin stays; the hip goes. */
-const HIP_AT = SLAMS - 0.06,
-  /** To where the last door is. */
-  LOOK_AT = 0.9;
-/** Swept in round its own leg, out of the door's way. */
-const DRAWN_IN: TailPose = { bends: [-30, -34, 30, 110, 150] },
-  BUSHY: TailPose = { bends: [2, 14, 34, 56, 78] };
-/** Open as it was, walked round by its hip, and shut by one last bump. */
-const doorAt = (t: number) =>
-  mix(1, 0.36, ease(t, 0.05, HIP_AT - 0.1)) *
-  (1 - clamp((t - SLAMS + 0.12) / 0.12));
-/** Shot 7 has sent it here; it sits down again. */
-const PLUMPS = [0, 0.2] as const;
-/** Two small steps to the side, with the door. */
-const STEPS = [
-  [0.05, 0.25],
-  [0.22, 0.44],
-] as const;
-const HIP_SHUTS_IT: Clip = {
-  shot: shotOf(FORTY_FLOORS, 8),
-  seconds: 1.1,
-  moves(t, { who: [voltkit, pyranda] }) {
-    const bumps = bump(t, HIP_AT - 0.16, HIP_AT + 0.3),
-      winds = bump(t, 0.08, HIP_AT - 0.08),
-      looks = t >= LOOK_AT,
-      starts = bump(t, SLAMS, SLAMS + 0.3);
-    return {
-      state: { stairsDoor: doorAt(t) },
-      who: [
-        {
-          ...voltkit,
-          at: hipToTheDoor(doorAt(t)),
-          tail: swung(
-            tailThrough(
-              [
-                { at: 0, pose: TAILS.pleased },
-                { at: 0.12, pose: DRAWN_IN, over: 0.26 },
-                { at: SLAMS + 0.06, pose: TAILS.rests, over: 0.28 },
-              ],
-              t,
-            ),
-            // Its tip can't keep still any more.
-            10 * ease(t, SLAMS + 0.1, SLAMS + 0.3) * Math.sin(t * 15),
-          ),
-          ...(looks
-            ? {
-                facing: "right" as const,
-                arms: both(SIDE.farHangs, SIDE.hangs),
-              }
-            : {}),
-          act(s) {
-            // The hip first away from the door, then against it; the head
-            // stays where it is, turned to us.
-            leansBack(s, 6 * bumps - 2.5 * winds);
-            s.move(1.2 * winds - 3 * bumps, 0);
-            s.p.legL.y -= 2.2 * bump(t, ...STEPS[0]);
-            s.p.legR.y -= 2.2 * bump(t, ...STEPS[1]);
-            tilts(s, 7 * bumps - 2 * winds + 2 * Math.sin(t * 7));
-          },
-        },
-        {
-          ...pyranda,
-          facing: looks ? "right" : pyranda.facing,
-          sits: ease(t, ...PLUMPS),
-          tail: {
-            ...tailThrough(
-              [
-                { at: 0, pose: TAILS.low },
-                { at: SLAMS, pose: BUSHY, over: 0.1 },
-                { at: SLAMS + 0.2, pose: TAILS.low, over: 0.34 },
-              ],
-              t,
-            ),
-            fire: 0.6 + 0.7 * bump(t, SLAMS, SLAMS + 0.4),
-          },
-          act(s) {
-            alive(s, t, 6, 0.8);
-            bows(s, -4);
-            // The slam makes it start: ears first.
-            earsBack(s, -0.2 * bump(t, SLAMS, SLAMS + 0.24));
-            s.move(0, -3.5 * starts);
-            s.shut(blinks(t, [SLAMS]));
           },
         },
       ],

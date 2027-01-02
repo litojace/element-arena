@@ -90,20 +90,33 @@ const DING_AT = 0.12,
   EARS_FIRST = 0.1,
   JUMP = { long: 0.42, high: 0.17 } as const,
   /** Mossloth gets up on the cab's sill and down on the roof, in heights. */
-  SILL = { high: 0.15, onto: 0.45, off: 0.25 } as const,
+  SILL = {
+    high: 0.15,
+    onto: 0.45,
+    off: 0.25,
+    ends: -8.02,
+    lifts: 0.035,
+  } as const,
   /** Then Pyranda's knees give, for good. */
-  KNEES_GIVE = [1.3, 1.62] as const;
+  KNEES_GIVE = [1.7, 2.1] as const;
 /** Like a brush; then it comes down. */
 const BRUSH: TailPose = { bends: [14, 40, 64, 84, 98] };
 const DING: Clip = {
   shot: shotOf(VISITORS, 10),
-  seconds: 2.1,
+  seconds: 3,
   moves(t, { who: [mossloth, ...others] }) {
     const { first, second } = MOSSLOTH_STEPS,
       up = ease(t, ...first),
       down = ease(t, ...second),
       lifts = bump(t, ...first),
-      drags = bump(t, ...second);
+      drags = bump(t, ...second),
+      // Slow as it is: down in its knees, over the edge, down in them again.
+      [from, until] = second,
+      long = until - from,
+      sinks = ease(t, from + 0.3 * long, until),
+      bends =
+        bump(t, from - 0.35, from + 0.1) + bump(t, until - 0.08, until + 0.4),
+      x = mossloth.at.x + SILL.onto * up + SILL.off * down;
     return {
       state: { cabDoors: ease(t, 0.2, 0.75) },
       who: [
@@ -111,9 +124,13 @@ const DING: Clip = {
           ...mossloth,
           at: {
             ...mossloth.at,
-            x: mossloth.at.x + SILL.onto * up + SILL.off * down,
-            up: SILL.high * (up - down),
+            x,
+            up:
+              SILL.high * (up - sinks) +
+              SILL.lifts * bump(t, from, from + 0.6 * long),
           },
+          // (Its shadow is on the sill until it is past the edge.)
+          over: t < from ? undefined : x < SILL.ends ? SILL.high : 0,
           // (Behind the sill until it steps down from it.)
           rides: t < second[0],
           act(s) {
@@ -123,6 +140,7 @@ const DING: Clip = {
             s.p.legL.y -= 2 * drags;
             tilts(s, 3.5 * lifts - 3.5 * drags);
             leansBack(s, 2.2 * lifts - 2.2 * drags);
+            s.squash(1 + 0.03 * bends, 1 - 0.05 * bends);
             s.shut(blinks(t, [0.72], 0.4));
           },
         },

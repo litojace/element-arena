@@ -9,7 +9,7 @@
 import { semitones } from "../../../sound/dsp";
 import { THEMES, type LibraryCue } from "../../../sound/library";
 import { cutShot } from "../plan/cut";
-import { BADGE_CLINKS_AT, COMES_UP, STAIR_STEPS } from "../plan/moments";
+import { BADGE_CLINKS_AT, COMES_UP, SHUTS, STAIR_STEPS } from "../plan/moments";
 import type { Moment } from "../plan/sounds";
 
 export interface ShotCue extends Omit<LibraryCue, "from" | "to" | "tuned"> {
@@ -62,10 +62,11 @@ export const ARRIVING: readonly ShotCue[] = [
       [7.1, 0],
     ],
   },
-  // On tiptoe from the grin on, two bars. The third would begin on the DING.
+  // On tiptoe from the click of the stairs' door, over to the other one: three
+  // bars. The fourth would begin on the DING.
   {
-    ...{ theme: "sneaking", starts: 0.615, beats: 8 },
-    ...{ opens: ["8", 0], stops: ["10", 0.12] },
+    ...{ theme: "sneaking", starts: 0.615, beats: 12 },
+    ...{ opens: ["8", SHUTS.slams], stops: ["10", 0.12] },
     levels: [[0, 5]],
   },
 ];

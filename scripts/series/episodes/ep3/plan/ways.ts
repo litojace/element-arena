@@ -54,6 +54,7 @@ export const WAYS: readonly MeantWay[] = [
   way("3", "voltkit", "faces", "stairs"),
   // (Out of Pyranda's way, its eyes on it.)
   way("4", "voltkit", "faces", "pyranda", { backs: true }),
+  way("3b", "voltkit", "faces", "stairs"),
   way("4", "pyranda", "faces", "voltkit"),
   way("4", "pyranda", "goes", "voltkit"),
   way("5", "pyranda", "looks", "stairs"),
@@ -68,7 +69,12 @@ export const WAYS: readonly MeantWay[] = [
   way("7", "voltkit", "goes", "stairs"),
   way("8", "pyranda", "faces", "voltkit"),
   way("8", "pyranda", "faces", "iron door"),
+  way("8", "voltkit", "faces", "stairs"),
   way("8", "voltkit", "faces", "iron door"),
+  way("8b", "voltkit", "faces", "iron door"),
+  way("8b", "voltkit", "goes", "iron door"),
+  way("8b", "pyranda", "faces", "iron door"),
+  way("8b", "pyranda", "goes", "iron door"),
   // (Down from its toes it comes back from the door a little.)
   way("9", "voltkit", "faces", "keyhole", { backs: true }),
   way("9", "voltkit", "reaches", "keyhole", { arm: "armL" }),

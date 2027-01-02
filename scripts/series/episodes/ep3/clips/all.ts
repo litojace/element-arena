@@ -15,6 +15,7 @@ import { BIRTHDAY } from "./birthday";
 import { HOT_FEET } from "./hot-feet";
 import { SHORT_CIRCUIT_CLIPS } from "./short-circuit";
 import { BACK_AGAIN_CLIP } from "./back-again";
+import { OVER_TO_THE_DOOR_CLIP } from "./over-to-the-door";
 import { UP_THE_LAST_STEPS_CLIP } from "./up-the-last-steps";
 import { WINDS_IN_CLIP } from "./winds-in";
 import { LIGHTS_OUT } from "./lights-out";
@@ -54,6 +55,7 @@ export const CLIPS: readonly Clip[] = [
   SAYS_RUN_CLIP,
   ...RUNS_CLIPS,
   UP_THE_LAST_STEPS_CLIP,
+  OVER_TO_THE_DOOR_CLIP,
   WINDS_IN_CLIP,
   BACK_AGAIN_CLIP,
   HOT_FEET,

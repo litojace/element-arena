@@ -133,6 +133,9 @@ export interface Actor
   aside?: number;
   /** In the elevator's cab, on its floor (`at.up`), not on the roof. */
   rides?: boolean;
+  /** The height of what is under it, if that isn't the roof: a sill it steps
+   *  down from. Its shadow lies there. */
+  over?: number;
   /** How fast it goes just now, in champion's heights a second to the
    *  picture's right and up: its fire streams back from that. */
   pace?: { right: number; up: number };
@@ -407,7 +410,7 @@ export async function createRoofActors(
       middle = { ...it.at, up: it.at.up + FIGURE_MIDDLE },
       burns = firesOf(it.id).length > 0,
       own = mix(DULL, 1, Math.min(1, it.glows ?? 1)),
-      floor = it.rides ? it.at.up : 0,
+      floor = it.over ?? (it.rides ? it.at.up : 0),
       placedAs = { at: middle, layer: it.layer, turn: it.tilt, moves: true },
       lifted = Math.max(0, it.at.up - floor),
       { contact, lies } = linesOf(it, lifted);
