@@ -70,13 +70,18 @@ export const FINALE_SHY: Comic = {
               spot: { x: 34, bottom: HALL_ROW.near, height: 47 },
             },
             {
-              // Round behind you, both hooves over its mouth.
+              // Flat down behind you, one eye and an ear out past your back.
               who: "fawnfare",
               pose: "hurt",
               stays: true,
               mood: "hurt",
               facing: "left",
-              spot: { x: 64, bottom: HALL_ROW.near, height: 24.5 },
+              spot: {
+                x: 57.5,
+                aside: 1.4,
+                bottom: HALL_ROW.near,
+                height: 24.5,
+              },
             },
             {
               who: "you",
