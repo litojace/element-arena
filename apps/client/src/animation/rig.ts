@@ -1,4 +1,11 @@
-import { actBody, actEars, actHead, leanOf, type Arm } from "./acting";
+import {
+  actBody,
+  actEars,
+  actHead,
+  leanOf,
+  squeezed,
+  type Arm,
+} from "./acting";
 import { BentArms, type ArmsNow } from "./bent-arms";
 import { battleCurves } from "../battle-curves";
 import {
@@ -44,8 +51,10 @@ import {
   type Stance,
 } from "./on-ground";
 import { bendLike, bendPicture, bentAside } from "./bent-picture";
+import { TailCharge } from "./tail-charge";
 import { bendOf, tailLean } from "./tail-bend";
 import { tailShade } from "./tail-shade";
+import { ownSway, tailTurn } from "./tail-act";
 import { beatNow, tailBeat, tailSway } from "./tail-sway";
 import { AuralynxFloat } from "./auralynx-float";
 import {
@@ -357,6 +366,7 @@ export class FighterRig {
   private readonly twins: TwinOrder;
   /** What it sits on, where its scene has them. */
   private readonly seatedLegs: SeatedLegs;
+  private readonly tailCharge: TailCharge;
   private readonly huggingArms: HuggingArms;
   private readonly bentArms: BentArms;
   private images = new Map<Part, Phaser.GameObjects.Image>();
@@ -560,6 +570,7 @@ export class FighterRig {
     }
     this.hugged = new HuggedThing(scene, this.twins);
     this.seatedLegs = new SeatedLegs(scene, this.twins);
+    this.tailCharge = new TailCharge(scene, this.twins);
     this.hover = new Hover(character);
     this.huggingArms = new HuggingArms(scene, this.twins);
     this.bentArms = new BentArms(scene, this.twins);
@@ -1135,6 +1146,7 @@ export class FighterRig {
         );
     }
     let [sx, sy] = reduced ? [1, 1] : squashFor(state, progress, t, pose.angle);
+    if (pose.acting?.squeeze) [sx, sy] = squeezed(pose.acting.squeeze, sx, sy);
     let offsetX = 0,
       offsetY = 0;
     body.setScale(0.5, 0.5 + (reduced ? 0 : idle * 0.009));
@@ -1142,7 +1154,12 @@ export class FighterRig {
     head.rotation = reduced ? 0 : idle * 0.025;
     ears.rotation = reduced ? 0 : Math.sin(now / 250) * 0.04;
     this.beat ??= tailBeat(this.character, x);
-    tail.rotation = reduced ? 0 : tailSway(now, this.beat);
+    tail.rotation =
+      pose.tailHeld !== undefined
+        ? tailTurn(this.character, dir, 0, pose.tailHeld)
+        : reduced
+          ? 0
+          : tailSway(now, this.beat);
     wings.setScale(0.5 + (reduced ? 0 : Math.sin(now / 360) * 0.025), 0.5);
     const browGearSet = !!redesignOf(this.character)?.browGearSet;
     const rigidHeadwear =
@@ -1794,9 +1811,11 @@ export class FighterRig {
           part === "tail" && this.character === "duskveil"
             ? LANTERN
             : SPRINGS[part]!;
+        // A tail it is dragged by goes first, and nothing trails it.
+        const drag = part === "tail" && pose.acting?.trails ? 0 : spring.drag;
         const target =
           image.rotation +
-          Math.max(-0.55, Math.min(0.55, -this.velocityX * spring.drag));
+          Math.max(-0.55, Math.min(0.55, -this.velocityX * drag));
         const s = this.springs.get(part) ?? { a: target, v: 0 };
         const accel = spring.stiff * (target - s.a) - spring.damp * s.v;
         s.v += accel * dt;
@@ -1991,7 +2010,9 @@ export class FighterRig {
               bend,
               dir,
               beatNow(now, this.beat) + (dir === "left" ? Math.PI : 0),
-            ) * (state === "defeat" ? stillAloft(t) : 1),
+            ) *
+              ownSway(pose) *
+              (state === "defeat" ? stillAloft(t) : 1),
       );
     if (redesign?.backWeapon)
       this.carryWeapon(redesign, redesign.backWeapon, attack, dt * 1000);
@@ -2013,6 +2034,7 @@ export class FighterRig {
         onSeat,
         { legL, legR, body },
         { sx, sy, lowered: offsetY },
+        pose.acting?.feet,
       );
     this.huggingArms.show(!!pose.hugs, dir, { armL, armR, body });
     this.bentArms.show(pose.hugs ? undefined : pose.acting, () =>
@@ -2038,6 +2060,11 @@ export class FighterRig {
     this.showHugged(dir);
     this.syncWash(pose.wash);
     this.syncGlow(now, pose, reduced);
+    this.tailCharge.show(
+      tail,
+      paletteFor(this.character, pose.skin).glow,
+      pose.tailCharge,
+    );
     this.effects.clear();
     this.under.clear();
     this.castLight?.clear();

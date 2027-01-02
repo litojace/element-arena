@@ -257,6 +257,14 @@ const EVENTS: {
       return [at!, at! + ms];
     },
   },
+  {
+    page: ["ch7.roof", "good-tussle"],
+    cue: "softBump",
+    motion: (p) => {
+      const { at, ms } = actor(p, "voltkit").walkIn!;
+      return [at! + ms];
+    },
+  },
   { page: ["ch7.listen", "out"], cue: "powerDown", motion: shake },
   { page: ["ch7.tram", "arrives"], cue: "tramBell", motion: lettering(1) },
   {
