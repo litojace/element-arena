@@ -97,6 +97,8 @@ const DING_AT = 0.12,
     ends: -8.02,
     lifts: 0.035,
   } as const,
+  /** So long it is on its way out of the cab's haze, in seconds. */
+  CLEARS = 0.27,
   /** Then Pyranda's knees give, for good. */
   KNEES_GIVE = [1.7, 2.1] as const;
 /** Like a brush; then it comes down. */
@@ -131,8 +133,10 @@ const DING: Clip = {
           },
           // (Its shadow is on the sill until it is past the edge.)
           over: t < from ? undefined : x < SILL.ends ? SILL.high : 0,
-          // (Behind the sill until it steps down from it.)
-          rides: t < second[0],
+          // (Behind the sill until it steps down from it, and then bit by bit
+          // out of the cab's haze.)
+          rides: t < second[0] + CLEARS,
+          emerges: ease(t, second[0], second[0] + CLEARS),
           act(s) {
             alive(s, t, 1.1, 0.8);
             // Its weight goes to the foot that stays.

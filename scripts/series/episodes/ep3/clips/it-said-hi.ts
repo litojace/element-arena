@@ -2,6 +2,7 @@
  *  they stay. */
 import { alive, blinks } from "../../../engine/acting";
 import { arm, both, FRONT, posesOf, SIDE } from "../../../engine/arm-poses";
+import type { ArmPose } from "../../../engine/arms";
 import { faceAt, type FaceMark } from "../../../engine/faces";
 import { gaitAt, stepsOver } from "../../../engine/gait";
 import { sittingLegsToUs } from "../../../engine/legs";
@@ -17,6 +18,7 @@ import { stridesClear } from "../cast/clawed";
 import { offTheLap } from "../cast/off-the-lap";
 import type { Actor } from "../cast/roof-actors";
 import { FOOT_TAPS, KNOCKS } from "../plan/moments";
+import { armInCoat } from "../props/arm-in-coat";
 import { waved } from "../props/coil-moves";
 import { QUILT_TALL } from "../props/folded-quilt";
 import { hatOn, SLIPPED } from "../props/hat-on";
@@ -343,13 +345,15 @@ const IT_DOES_THAT: Clip = {
   },
 };
 
-/** The biggest one, out of its coat's pocket: weighed in its mitts, drawn back
- *  a little, and then held out. */
-const POCKET = { upper: -14, fore: 62 } as const,
-  REACHES_IN = [0.08, 0.28] as const,
-  /** From the first of these on it is in its paw. */
-  TAKES_OUT = [0.34, 0.58] as const,
-  WEIGHS = [0.6, 0.82, 1.04] as const,
+/** The biggest one, out of the front of its coat: its mitt goes in under the
+ *  far half, comes back from there with the nut, and brings it round before
+ *  itself; weighed in its mitts, drawn back a little, and then held out. */
+const IN_COAT = { upper: 30, fore: 104 } as const,
+  OUT_OF_COAT = { upper: -50, fore: 66 } as const,
+  REACHES_IN = [0.04, 0.24] as const,
+  TAKES_OUT = [0.3, 0.5] as const,
+  BRINGS = [0.5, 0.72] as const,
+  WEIGHS = [0.72, 0.9, 1.06] as const,
   HUGS = { upper: 22, fore: 112 } as const,
   DRAWS_BACK = [1.02, 1.26] as const,
   GIVES = [1.34, 1.7] as const,
@@ -378,16 +382,31 @@ const nutArm = (t: number, gives: number) => {
     back = ease(t, ...DRAWS_BACK);
   return between(
     between(
-      between(SIDE.hangs, POCKET, ease(t, ...REACHES_IN)),
+      between(
+        between(SIDE.hangs, IN_COAT, ease(t, ...REACHES_IN)),
+        OUT_OF_COAT,
+        ease(t, ...TAKES_OUT),
+      ),
       {
         upper: HUGS.upper - 16 * back,
         fore: HUGS.fore - 9 * weighs + 6 * back,
       },
-      ease(t, ...TAKES_OUT),
+      ease(t, ...BRINGS),
     ),
     HOLDS_OUT.near,
     gives,
   );
+};
+/** Until the nut is out of its coat that arm is half in it. */
+const nearArm = (t: number, gives: number): Pick<Actor, "arms" | "before"> => {
+  const pose: ArmPose = {
+    ...arm("armR", nutArm(t, gives)),
+    ...(t >= REACHES_IN[1] ? { nut: HELD_OUT } : {}),
+    layer: "over",
+  };
+  return t < TAKES_OUT[1]
+    ? { before: [armInCoat(pose, "left")] }
+    : { arms: [pose] };
 };
 /** It looks up at who sits higher than it, in radians and rig units. */
 const CHIN_UP = { turns: 0.3, by: 5.5 } as const;
@@ -398,6 +417,7 @@ const HOLDS_OUT_NUT: Clip = {
   moves(t, { who, lights }, { metal }) {
     const { face, shut } = faceAt(t, LONG_GOODBYE),
       gives = ease(t, ...GIVES),
+      near = nearArm(t, gives),
       { at } = who.find(({ id }) => id === "pyranda")!;
     return {
       lights: byFlame(lights, t),
@@ -429,12 +449,9 @@ const HOLDS_OUT_NUT: Clip = {
           tail: poseBetween(WOUND, GLAD, ease(t, GIVES[0], GIVES[1] + 0.15)),
           arms: [
             arm("armL", between(SIDE.farHangs, HOLDS_OUT.far, gives)),
-            {
-              ...arm("armR", nutArm(t, gives)),
-              ...(t >= TAKES_OUT[0] ? { nut: HELD_OUT } : {}),
-              layer: "over",
-            },
+            ...(near.arms ?? []),
           ],
+          ...(near.before ? { before: near.before, without: ["armR"] } : {}),
           act(s) {
             alive(s, t, 4, 0.7);
             s.move(0, -2 * bump(t, ...SCOOTS));

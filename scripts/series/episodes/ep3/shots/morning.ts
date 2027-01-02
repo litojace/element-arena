@@ -16,18 +16,18 @@ import {
 import { blanket, HEM_LOW } from "../props/blanket";
 import { foldedQuilt } from "../props/folded-quilt";
 import { asWorn, hatOn } from "../props/hat-on";
+import { liesFlat } from "../props/metal-things";
 import { oneEyeShut } from "../props/one-eye-shut";
 import type { RoofThings } from "../props/roof-things";
 import { DAWN } from "../roof/night";
 import { resting } from "../roof/on-ground";
 import { type Thing } from "../roof/placed-art";
 import { facing } from "../roof/views";
-import { ASLEEP_ON_TAIL, sleeping } from "./asleep-on-tail";
+import { ASLEEP_ON_TAIL, BOX_BY_NIGHT, sleeping } from "./asleep-on-tail";
 import type { RoofShot } from "./shot";
 
 const MORNING = { night: DAWN } as const;
 const Y = 0;
-const BOX_PLACE = { x: 5.66, y: 1.55 } as const;
 /** Awake at last: it kept watch all night. */
 const onGuard = (look: Partial<Actor> & Pick<Actor, "at">): Actor => ({
   ...{ id: "pyranda", facing: "down", tail: TAILS.stiff, layer: 3 },
@@ -38,7 +38,7 @@ export const IN_THE_ROW = ["mossloth", "coilemur", "voltkit"] as const;
 /** They have slept so long when shot 49 begins, in seconds of their breath. */
 export const SEVEN_ON = 3;
 /** Where it comes up behind the box, in shot 49, and steps back from in 50. */
-export const BEHIND_LID = { x: 5.9, y: 1.2 } as const;
+export const BEHIND_LID = { x: 6.5, y: 1.2 } as const;
 /** Mossloth: one eye open, and only one. */
 export const LEFT_EYE_SHUT = oneEyeShut({
   ...{ side: "left", aside: 12.5, up: 5.8, half: 5.8 },
@@ -143,16 +143,19 @@ export const LET_GO: readonly {
   y: number;
   /** So high it goes, in heights. */
   high: number;
-  /** How it is turned as it lies, in degrees. */
+  /** How it is turned as it lies, in degrees: on its lowest line, not on a
+   *  corner. */
   turn: number;
+  /** Its weight is so far to the right of where the tail had it. */
+  aside?: number;
 }[] = [
   {
     ...{ thing: "bucket", x: 7.62, y: -0.5 },
-    ...{ high: 0.42, turn: 97 },
+    ...{ high: 0.42, turn: liesFlat("bucket"), aside: -0.2 },
   },
   {
     ...{ thing: "umbrella", x: 7.52, y: 0.95 },
-    ...{ high: 1.12, turn: -84 },
+    ...{ high: 1.12, turn: liesFlat("umbrella") },
   },
   {
     ...{ thing: "spoon", x: 5.34, y: 0.6 },
@@ -167,13 +170,13 @@ export const LET_GO: readonly {
 export const LET_GO_SHADOW = [40, 24] as const;
 const letGo = (metal: Metal): Thing[] =>
   LET_GO.map(
-    ({ thing, x, y, turn }) =>
+    ({ thing, x, y, turn, aside }) =>
       (lens) =>
         resting(lens, metal[thing], {
           ...{
             who: thing,
             spot: { x, y },
-            turn,
+            ...{ turn, aside },
             shadow: LET_GO_SHADOW,
           },
         }),
@@ -204,7 +207,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
   },
   {
     shot: 50,
-    lens: facing(5.98, 2.1, { y: BOX_PLACE.y, horizon: 330 }),
+    lens: facing(6.22, 2.55, { y: BOX_BY_NIGHT.y, horizon: 330 }),
     state: MORNING,
     staged(ready) {
       const { rest, sleepers } = sleepsOn(ready, IN_THE_ROW);
@@ -218,7 +221,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
             },
           }),
           onGuard({
-            ...{ at: { x: 6.46, y: 1.6, up: 0 } },
+            ...{ at: { x: 6.97, y: 1.6, up: 0 } },
             ...{ mood: "surprised", says: "wide" },
             arms: both({ upper: 78, fore: 168 }).map((it) => ({
               ...it,

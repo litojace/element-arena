@@ -34,6 +34,9 @@ const sleeper = (
 /** In the row as they will sit when they wake (shot 51): Coilemur on Voltkit's
  *  other side. */
 const IN_ROW = { mossloth: 5.27, voltkit: 6.0, coilemur: 6.55 } as const;
+/** Before the gap between Voltkit and Coilemur, where it is in the morning as
+ *  well (shot 51). */
+export const BOX_BY_NIGHT = { x: 6.27, y: Y + 2.5 } as const;
 /** Coilemur's, from its back round before Voltkit's chest: on Voltkit's own
  *  sheet, its forearms over it. */
 const HUGGED: CoilTail = {
@@ -141,7 +144,7 @@ export const sleeping = (
   ],
   things: [blanket({ x: 6.24, y: Y + 0.1, up: 0 }, over(metal))],
   box: {
-    ...{ x: 5.66, y: Y + 2.5, up: 0 },
+    ...{ ...BOX_BY_NIGHT, up: 0 },
     seen: { view: { turn: -18, above: 7 } },
   },
 });

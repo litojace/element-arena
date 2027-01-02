@@ -144,6 +144,9 @@ export interface Actor
   hangsOn?: number;
   /** In the elevator's cab, on its floor (`at.up`), not on the roof. */
   rides?: boolean;
+  /** On its way out of there, 0 to 1: so much of it is seen on the roof's side
+   *  of the cab's haze already. */
+  emerges?: number;
   /** The height of what is under it, if that isn't the roof: a sill it steps
    *  down from. Its shadow lies there. */
   over?: number;
@@ -543,7 +546,20 @@ export async function createRoofActors(
           all
             .filter((it) => !!it.rides === rides)
             .flatMap((it) => pieces(it, lens));
-      return { on: where(false), riding: where(true), carried };
+      const emerging: Thing = (lens) =>
+        all.flatMap((it) =>
+          it.rides && it.emerges
+            ? pieces(it, lens).map((piece) => ({
+                ...piece,
+                opaque: (piece.opaque ?? 1) * it.emerges!,
+              }))
+            : [],
+        );
+      return {
+        on: (lens) => [...where(false)(lens), ...emerging(lens)],
+        riding: where(true),
+        carried,
+      };
     },
     /** Of those just stood there: one as it is on its own, in cm about its
      *  middle, that `FIGURE_MIDDLE` over its feet: for what throws a shadow. */

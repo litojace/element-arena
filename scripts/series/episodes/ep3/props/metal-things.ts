@@ -66,6 +66,20 @@ const ART = {
 } as const;
 export type MetalThing = keyof typeof ART;
 
+/** Two spots on each that are on the floor when it lies there, in the box's
+ *  units: the rim and the bottom of the bucket's wall, the umbrella's tip and
+ *  the end of its hook. */
+const LIES_ON = {
+  ...{ bucket: [26, 0, 19, 44], umbrella: [-1.5, -47, -20, 50] },
+} as const;
+/** Turned so far, in degrees, both are on the floor; it lies on its right side,
+ *  or on its left. */
+export function liesFlat(thing: keyof typeof LIES_ON) {
+  const [x0, y0, x1, y1] = LIES_ON[thing],
+    slants = (Math.atan2(x1 - x0, y1 - y0) * 180) / Math.PI;
+  return (x0 > 0 ? 90 : -90) + slants;
+}
+
 /** From the box's units to cm. */
 export const inCm = ({ canvas, x, y, w, h }: Picture): Picture => ({
   ...{ canvas, x: x * UNIT, y: y * UNIT, w: w * UNIT, h: h * UNIT },
