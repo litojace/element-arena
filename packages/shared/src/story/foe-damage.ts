@@ -27,13 +27,13 @@ interface ChapterFoeDamage {
 
 export const STORY_FOE_DAMAGE: Record<StoryChapterId, ChapterFoeDamage> = {
   c1: { share: 0.5, stages: { "c1-t2": 0.45 } },
-  c2: { share: 0.6 },
+  c2: { share: 0.55 },
   c3: { share: 0.65 },
-  c4: { share: 0.7 },
-  c5: { share: 0.75 },
-  c6: { share: 0.8 },
-  c7: { share: 0.85 },
-  finale: { share: 0.85 },
+  c4: { share: 0.7, stages: { "c4-t7": 0.6 } },
+  c5: { share: 0.7, stages: { "c5-t1": 0.6, "c5-t6": 0.55, "c5-s2": 0.6 } },
+  c6: { share: 0.7, stages: { "c6-t1": 0.5, "c6-s2": 0.6 } },
+  c7: { share: 0.75, stages: { "c7-t1": 0.55, "c7-t2": 0.6, "c7-s2": 0.6 } },
+  finale: { share: 0.75 },
 };
 
 /**
