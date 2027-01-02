@@ -2,8 +2,7 @@
  * The finale, "The Eighth Note" (docs/story/finale.md on
  * claude/story-design): five trail stages, no Keeper and no side stage.
  *
- * A draft until the finale ships (types.ts: a row an app already draws
- * changes only under a new id).
+ * A row an app already draws changes only under a new id (types.ts).
  */
 import { FINALE_AURA, FINALE_ENTRANCE, FINALE_TITLE } from "../../journey.js";
 import { FIRST_NOTE } from "../../pets.js";

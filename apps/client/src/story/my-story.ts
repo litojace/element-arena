@@ -18,6 +18,9 @@ export const tellMyStory = () => {
 };
 
 export const myStory = () => mine;
+/** They have won a stage of it. */
+export const storyBegun = () =>
+  !!mine?.chapters.some((c) => c.stages.some((s) => s.clears > 0));
 
 /** `told` runs whenever this account's state arrives or goes. */
 export const onMyStory = (told: () => void) => void watchers.add(told);

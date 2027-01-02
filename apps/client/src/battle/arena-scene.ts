@@ -288,6 +288,7 @@ import {
   reportBattleLoad,
   toast,
 } from "./scene-deps";
+import { noteForLobby } from "../app/lobby-note";
 import { pressedNow } from "./presses";
 import { gateInput, lessonAim, lessonMove } from "../training/input-gate";
 
@@ -1310,7 +1311,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     } else {
       battleQuality.pause();
       if (state?.phase !== "playing" && !document.hidden)
-        this.lowered.atBreak(battleQuality.current(), toast);
+        // (Behind the last round come the results, and what follows them.)
+        this.lowered.atBreak(
+          battleQuality.current(),
+          state?.phase === "finished" ? noteForLobby : toast,
+        );
     }
     const fx = kit.fxFor(this);
     const raid = state?.raid;

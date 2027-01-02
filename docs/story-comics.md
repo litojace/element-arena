@@ -1095,4 +1095,4 @@ leave.
 - No text falls back to a phone's font, and every small mark is whole at 3
   to 4× zoom.
 - Pictures sent for approval come from the game itself.
-- Everything stays behind `STORY_MODE_ON`.
+- Who can open a comic: [story-server.md](story-server.md), "What the game asks".

@@ -93,7 +93,7 @@ describe("a level-up", () => {
     const award = {
       ...xpAward(journey(260, [row("match:m", "match", 75)]), "match:m")!,
       before: 1,
-      after: 6,
+      after: Math.max(...FEATURE_UNLOCKS.map((u) => u.level)),
     };
     for (const locale of LOCALES) {
       setLocale(locale);

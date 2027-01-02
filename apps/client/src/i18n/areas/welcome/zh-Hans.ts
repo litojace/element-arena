@@ -168,6 +168,8 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.allDone": "全部完成",
   "welcome.guide.bot.title": "打第一场对战",
   "welcome.guide.bot.hint": "和简单人机打一场短局。移动、闪避、放技能。",
+  "welcome.guide.story.title": "通关故事第一关",
+  "welcome.guide.story.hint": "有一个音跑调了。去看看是谁的吧。",
   "welcome.guide.raid.title": "击败 Cragmuff",
   "welcome.guide.raid.hint": "你的第一个首领。一个人打也行。",
   "welcome.guide.wear.title": "装备第一份奖励",

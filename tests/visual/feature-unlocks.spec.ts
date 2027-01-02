@@ -7,72 +7,13 @@ import {
   skipTour,
   snap,
 } from "./helpers";
+import { ACCOUNT, gainLevel, playerAt, XP } from "./player-level";
+import { storyAfter, storyIs } from "./story-told";
 
 // Features that open by level (feature-unlocks.ts): a new player's Lobby
 // shows every button, the side systems with a padlock and the level that
 // opens them; a tap says when; a level that opens one shows the "Unlocked"
 // sheet once; an older account sees no padlocks at all.
-const ACCOUNT = "11111111-1111-4111-8111-111111111111";
-/** Total XP at the start of each level (packages/shared/src/journey.ts). */
-const XP = { 1: 0, 2: 100, 3: 225, 4: 375, 5: 550, 6: 750 } as const;
-async function playerAt(
-  page: Page,
-  level: keyof typeof XP,
-  o: { matches?: number; seen?: number } = {},
-) {
-  await skipTour(page);
-  await page.addInitScript(
-    ({ xp, level, matches, seen, account }) => {
-      const w = window as any;
-      // No boss open yet (packages/shared/src/raid-doors.ts).
-      w.__raids = {
-        clears: 0,
-        highestPeril: 0,
-        bestSeconds: 0,
-        titles: [],
-        cosmetics: [],
-        loadout: {},
-        bosses: {},
-        doors: { level, clears: {}, story: [], kept: [] },
-      };
-      w.__economyPatch = {
-        journey: {
-          xp,
-          recent: [],
-          season: {
-            id: "2026-10",
-            xp: 0,
-            week: "2026-W43",
-            goals: {},
-            completed: [],
-          },
-          unlocked: [],
-        },
-      };
-      w.__accountPatch = { title: null, titleColor: null };
-      w.__progress = {
-        matches,
-        wins: 0,
-        fighters: {},
-        achievements: [],
-        season: { id: "2026-10", matches: 0, wins: 0 },
-      };
-      try {
-        if (seen && localStorage.getItem(`arena-unlocks:${account}`) === null)
-          localStorage.setItem(`arena-unlocks:${account}`, String(seen));
-      } catch {
-        /* No storage. */
-      }
-    },
-    {
-      xp: XP[level],
-      level,
-      matches: o.matches ?? 0,
-      seen: o.seen,
-      account: ACCOUNT,
-    },
-  );
-}
 type Box = { x: number; y: number; width: number; height: number };
 const within = (inner: Box, outer: Box, slack = 0.5) =>
   inner.x >= outer.x - slack &&
@@ -104,6 +45,7 @@ for (const size of SIZES) {
     try {
       const page = await context.newPage();
       await playerAt(page, 1);
+      await storyIs(page, storyAfter(0));
       const errors = await openHub(page);
       if (size.inset) {
         await page.evaluate((inset) => {
@@ -222,14 +164,16 @@ for (const size of SIZES) {
         page.locator('#hub-scenes [data-hub-scene="lobby"]'),
       ).toHaveAttribute("aria-pressed", "true");
 
-      // Getting started: the boss step shows the padlock where Go was.
+      // Getting started: the story's step and the boss's, which it leads to,
+      // show the padlock where Go was.
       await page.locator("#lobby-guide").click();
       const sheet = page.locator("[data-guide]");
       await expect(sheet.locator('[data-guide-go="bot"]')).toBeVisible();
       await expect(sheet.locator('[data-guide-go="raid"]')).toHaveCount(0);
-      await expect(
-        sheet.locator(".guide-step").nth(1).locator(".feature-lock"),
-      ).toHaveText("Lv 6");
+      await expect(sheet.locator(".guide-step .feature-lock")).toHaveText([
+        "Lv 2",
+        "Lv 2",
+      ]);
       // The sheet's title reads whole: with no tabs beside it, it has the
       // masthead to itself ("GETTING STAR…" at 1440 x 900: UI audit, 27 Nov).
       const title = await sheet
@@ -404,11 +348,7 @@ for (const size of SIZES) {
 
 /** A level gained with a screen open, as by a mission's XP claimed on it. */
 async function reach(page: Page, level: keyof typeof XP) {
-  await page.evaluate((xp) => {
-    const w = window as any;
-    w.__economyPatch.journey.xp = xp;
-    w.__sock.fire("economy-changed");
-  }, XP[level]);
+  await gainLevel(page, level);
   await expect(
     page.getByText(`Lv ${level}`, { exact: true }).first(),
   ).toBeVisible();
@@ -435,6 +375,23 @@ test("a level gained on another screen shows what it unlocked as that screen clo
   await expect(page.locator(".roster-room:visible")).toHaveCount(0);
   await page.waitForTimeout(600);
   await expect(sheet).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("choosing a fighter closes its screen: what waited for the Lobby comes up then too", async ({
+  page,
+}) => {
+  await playerAt(page, 3, { matches: 1, seen: 3 });
+  const errors = await openHub(page);
+  const sheet = page.locator("[data-ui-confirm] .ui-modal"),
+    roster = page.locator(".roster-room:visible");
+  await hubMenu(page, "fighters");
+  await expect(roster).toBeVisible();
+  await reach(page, 4);
+  await roster.locator('[data-roster-card="tidefin"]').click();
+  await roster.locator("[data-roster-select]").click();
+  await expect(sheet.locator(".ui-title")).toHaveText("Unlocked: The Plaza");
+  await expect(roster).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -474,19 +431,20 @@ test("levels gained together show in one sheet, and an account seen for the firs
   const sheet = page.locator("[data-ui-confirm] .ui-modal");
   await expect(sheet).toBeVisible();
   await expect(sheet.locator(".ui-title")).toHaveText("Unlocked");
-  await expect(sheet.locator(".ui-ledger dt")).toHaveText([
+  await expect(sheet.locator(".unlock-list li > span")).toHaveText([
     "Daily Missions",
     "The Spire",
     "The Plaza",
     "Next",
   ]);
-  await expect(sheet.locator(".ui-ledger dd").last()).toHaveText(
+  await expect(sheet.locator(".unlock-list .is-next b")).toHaveText(
     "The Shop · Lv 5",
   );
   await snap(page, info, "unlock-sheet-three");
-  await sheet.locator("[data-ui-cancel]").click();
+  // Nothing to choose: its one button stays on the Lobby.
+  await expect(sheet.locator("button")).toHaveCount(1);
+  await sheet.locator("[data-ui-confirm-ok]").click();
   await expect(page.locator("[data-ui-confirm]")).toHaveCount(0);
-  // Later stays on the Lobby.
   await expect(page.locator(".ui-panel")).toHaveCount(0);
   // The Plaza opens now; the Shop and Ranks are still to come.
   await expect(

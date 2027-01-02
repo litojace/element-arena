@@ -124,11 +124,11 @@ const won = (accountId: string, stageId: string, stars = 0b001) => ({
   champion: "terradon" as const,
 });
 
-it("is off on production: no switch, nothing released", () => {
+it("is off until the switch says on, whatever is released", () => {
   const before = process.env.STORY_ENABLED;
   delete process.env.STORY_ENABLED;
   try {
-    expect(storyConfig()).toMatchObject({ enabled: false, releases: [] });
+    expect(storyConfig()).toMatchObject({ enabled: false });
     process.env.STORY_ENABLED = "yes";
     expect(storyConfig().enabled).toBe(false);
     process.env.STORY_ENABLED = "on";
@@ -137,7 +137,13 @@ it("is off on production: no switch, nothing released", () => {
     if (before === undefined) delete process.env.STORY_ENABLED;
     else process.env.STORY_ENABLED = before;
   }
-  expect(STORY_RELEASES).toEqual([]);
+});
+
+// Owner, 1 Jan 2027: all of it at once, in the order of the story.
+it("has every chapter and the finale out together, none waiting for a day", () => {
+  expect(STORY_RELEASES).toEqual(
+    STORY_CHAPTERS.map(({ id }) => ({ chapter: id, released: true })),
+  );
   expect(storyReleaseProblems(STORY_RELEASES, STORY_CHAPTERS)).toEqual([]);
 });
 

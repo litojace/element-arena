@@ -9,7 +9,7 @@ const lines: Lines<typeof storyintro> = {
   "storyintro.card.invite": "外面好像有个音跑调了。",
   "storyintro.card.next": "第{n}章开放了",
   "storyintro.card.done": "全部看完啦",
-  "storyintro.card.done.line": "新章节敬请期待",
+  "storyintro.card.done.line": "喜欢的章节随时再玩",
   "storyintro.results": "不知道哪里，有个音刚刚跑调了。",
   "storyintro.quip": "你听见没？有个音跑调啦。",
   "storyintro.film.world": "整个世界，都哼着同一首歌。",

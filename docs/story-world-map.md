@@ -73,15 +73,27 @@ Notebook can be asked for.
   are all waited for. They are fetched first (`fetchPriority: high`) and
   decoded (`loadPictures`, `picture-loads.ts`); then the clouds part.
 - The flight to a trail and back waits the same way. A wait longer than about
-  a second says so (`storymap.coming`); after 12 s, or when a picture can't
-  be loaded, the page opens as it is (`WAIT` in world-flight.ts).
+  a second says so, under a turning mark (`coming-words.ts`); once nothing has
+  come down the line for 12 s, after 30 s at most, or when a picture can't be
+  loaded, the page opens as it is (`WAIT` in world-flight.ts).
 - Until they part the page behind them is laid out but `visibility: hidden`
   (`.is-behind-clouds`): no tap, key or screen reader reaches what nobody
   sees.
+- **Before the story's own code is in** (`map-cover.ts`): a tap on the card or
+  on PLAY's story opens the same sky at once, with clouds, a turning mark, the
+  same words and Back. The map comes in over it, its words standing from the
+  start, so neither the words nor the sky blink. If the code can't be loaded, or nothing at all has come down the line for 30 s (`story/world/quiet-line.ts`: slow but alive is waited for), the
+  player is back where they were with a word about it, and can press again.
+- **What shows now asks first** (`askedFirst`, `scenery/pictures.ts`): the
+  page's pictures and the comic's go before what the Lobby fetches ahead, and
+  that whole line and the coming songs stand back while the story is in front. On a cold 1.6 Mbps line, the card pressed
+  as soon as the Lobby shows, the comic's first page came after 84 s; now 35 s.
 - **From the Lobby** (`story/story-ahead.ts`): once the story is open to this
-  player and the hub has been up for 4 s, the clouds, the world and the
-  trail Continue leads to are downloaded, one picture at a time and last in
-  the browser's queue. Never during a match, nor when the browser asks to
+  player, or one level away, and the hub has been up for 4 s, the clouds, the world and the
+  trail Continue leads to are downloaded, one at a time and in the line of all that is
+  fetched ahead (`art/ahead-line.ts`: behind the raids, before the Plaza and the
+  courts). Where the film waits for them, they join it at once, its own places
+  and waters with them. Never during a match, nor when the browser asks to
   save data. They are not decoded until their page is wanted.
 - **From the map** (`downloadChapters`, `map-ahead.ts`): once it shows, every
   open chapter's prizes (small pictures, all at once), then its trail, the

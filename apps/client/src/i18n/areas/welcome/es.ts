@@ -196,6 +196,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.bot.title": "Juega tu primera partida",
   "welcome.guide.bot.hint":
     "Una partida cortita contra un bot Fácil. Muévete, esquiva y usa tus habilidades.",
+  "welcome.guide.story.title": "Gana la primera etapa de la historia",
+  "welcome.guide.story.hint":
+    "Una nota se ha desafinado. Ve a averiguar de quién es.",
   "welcome.guide.raid.title": "Derrota a Cragmuff",
   "welcome.guide.raid.hint":
     "Tu primer jefe. Puedes enfrentarlo por tu cuenta.",

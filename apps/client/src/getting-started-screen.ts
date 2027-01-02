@@ -6,7 +6,6 @@
  */
 import { openHubPanel, type HubPanel } from "./ui/hub-panel";
 import {
-  GUIDE_STEPS,
   guideMarkup,
   guideView,
   loadGuide,
@@ -50,7 +49,7 @@ export function createGuide(hooks: GuideHooks) {
           ? t("welcome.guide.complete")
           : t("welcome.guide.progressToast", {
               count: after.count,
-              total: GUIDE_STEPS.length,
+              total: after.total,
             }),
       );
     panel?.update(guideMarkup(after, hooks.locks?.()));

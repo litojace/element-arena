@@ -18,7 +18,7 @@ export interface Opening {
   /** Its own among all the sources' ("plaza", "boss:grumblecrag"). */
   id: string;
   icon: IconName;
-  /** A picture of it, on the sheet's block in the icon's place. */
+  /** A picture of it, on the sheet's block or its row, in the icon's place. */
   picture?: string;
   /** Its name and its one line, in the player's language. */
   name: string;
@@ -28,7 +28,7 @@ export interface Opening {
   /** What kind of thing it is, where no level opened it: a sheet of such
    *  things alone wears this over its title, and speaks of no level. */
   kicker?: string;
-  /** Where the sheet's main button leads, when it stands first. */
+  /** Where the sheet's main button leads, when it is the only one. */
   go(): void;
 }
 export interface OpeningsDue {
@@ -57,45 +57,73 @@ export function openingsDue(account: string): OpeningsDue {
   };
 }
 
+const iconArt = (icon: IconName) =>
+  `<span class="unlock-art">${menuIcon(icon)}</span>`;
+const pictureArt = (src: string) =>
+  `<span class="unlock-art is-picture"><img src="${esc(src)}" alt="" decoding="async" /></span>`;
+const nextWords = (level: number) => {
+  const next = nextUnlock(level);
+  return (
+    next &&
+    t("lobby.unlock.nextLine", { name: unlockName(next), level: next.level })
+  );
+};
+/** A row each, and under a rule what comes next. */
+const list = (openings: readonly Opening[], next: string | undefined) =>
+  `<ul class="unlock-list">${openings
+    .map(
+      ({ icon, picture, name, badge }) =>
+        `<li>${picture ? `<img src="${esc(picture)}" alt="" decoding="async" />` : menuIcon(icon)}<span>${esc(name)}</span><b>${esc(badge)}</b></li>`,
+    )
+    .join(
+      "",
+    )}${next ? `<li class="is-next"><span>${esc(t("lobby.unlock.next"))}</span><b>${esc(next)}</b></li>` : ""}</ul>`;
+
 /**
  * The "Unlocked" sheet (ui/components.ts confirmModal, shown by askConfirm):
- * the player's level, what opened and what comes next (what a later level
- * brings belongs to a sheet about a level). Its main button goes
- * to the first of them; Later closes it.
+ * the player's level, what opened, and what comes next while something does
+ * (a sheet about no level, a raid boss's, says neither).
+ * One thing: its main button goes there, and Later closes the sheet. Several:
+ * there is nothing to choose, so one button closes it (`leadsTo`).
  */
 export function openingsSheet(
   level: number,
   openings: readonly Opening[],
 ): ConfirmOptions {
-  const first = openings[0];
-  const byLevel = openings.some(({ kicker }) => !kicker);
-  const next = nextUnlock(level);
-  const one = openings.length === 1;
-  const coming = `<span class="unlock-next">${esc(next ? t("lobby.unlock.nextLine", { name: unlockName(next), level: next.level }) : t("lobby.unlock.allOpen"))}</span>`;
-  const ahead: [string, string][] = byLevel
-    ? [[t("lobby.unlock.next"), coming]]
-    : [];
+  const [first] = openings;
+  const byLevel = openings.some((opening) => !opening.kicker);
+  const next = byLevel ? nextWords(level) : undefined;
+  const kicker =
+    (!byLevel && first.kicker) || t("lobby.unlock.kicker", { level });
+  if (openings.length > 1)
+    return {
+      kicker,
+      title: t("lobby.unlock.title"),
+      art: iconArt("unlock"),
+      lines: [],
+      extra: list(openings, next),
+      onlyRead: true,
+      confirm: t("lobby.unlock.ok"),
+      confirmIcon: "check",
+    };
   return {
-    kicker: (!byLevel && first.kicker) || t("lobby.unlock.kicker", { level }),
-    title: one
-      ? t("lobby.unlock.titleOne", { name: first.name })
-      : t("lobby.unlock.title"),
-    sub: one ? `<span class="unlock-sub">${esc(first.text)}</span>` : undefined,
-    art: first.picture
-      ? `<span class="unlock-art is-picture"><img src="${esc(first.picture)}" alt="" decoding="async" /></span>`
-      : `<span class="unlock-art">${menuIcon(first.icon)}</span>`,
-    // One thing: its name is the title, and the ledger says what's next.
-    lines: one
-      ? ahead
-      : openings.map(({ name, badge }): [string, string] => [
-          name,
-          `<span class="unlock-next">${esc(badge)}</span>`,
-        ]),
-    total: one ? undefined : ahead[0],
+    kicker,
+    title: t("lobby.unlock.titleOne", { name: first.name }),
+    sub: `<span class="unlock-sub">${esc(first.text)}</span>`,
+    art: first.picture ? pictureArt(first.picture) : iconArt(first.icon),
+    lines: next
+      ? [
+          [
+            t("lobby.unlock.next"),
+            `<span class="unlock-next">${esc(next)}</span>`,
+          ],
+        ]
+      : [],
     cancel: t("lobby.unlock.later"),
-    confirm: one
-      ? t("lobby.unlock.open")
-      : t("lobby.unlock.openName", { name: first.name }),
+    confirm: t("lobby.unlock.open"),
     confirmIcon: "enter",
   };
 }
+/** Where the sheet's main button leads, if anywhere. */
+export const leadsTo = (openings: readonly Opening[]) =>
+  openings.length === 1 ? openings[0].go : undefined;

@@ -32,6 +32,10 @@ import {
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
 import type { Snapshot } from "@arena/shared";
+// (No story is in front of these.)
+vi.mock("../../apps/client/src/story/story-in-front", () => ({
+  storyOutOfTheWay: async () => {},
+}));
 
 let allowed: boolean, page: EventTarget & { hidden: boolean }, win: EventTarget;
 let contexts: FakeAudioContext[];
@@ -314,6 +318,8 @@ it("replaces a context that comes back silent (running, its clock stopped), keep
   audio.start();
   await flush();
   expect(played(contexts[0])).toEqual(["lobby"]);
+  // (The songs after the Lobby's are decoded too.)
+  await flush();
   const decoded = decodes;
   away();
   await flush();

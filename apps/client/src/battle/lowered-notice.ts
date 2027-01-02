@@ -1,7 +1,8 @@
 /**
  * When Auto turns a fight's graphics down by itself, the game says so in one
  * line (owner's rules, 22 Dec 2026: players took a lower level for a broken
- * game): at the fight's next break, never over live play. The choosing is
+ * game): at the fight's next break, never over live play, and after its last
+ * round on the next free Lobby (app/lobby-note.ts). The choosing is
  * battle-quality.ts's; this only tells. The Plaza's: plaza/auto-low.ts.
  */
 import { BATTLE_LEVELS, type BattleQuality } from "../battle-quality";

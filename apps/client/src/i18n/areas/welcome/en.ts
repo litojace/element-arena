@@ -216,6 +216,9 @@ export const welcome = {
   "welcome.guide.bot.title": "Play your first match",
   "welcome.guide.bot.hint":
     "A short match against an Easy bot. Move, dodge and use your skills.",
+  "welcome.guide.story.title": "Win the story's first stage",
+  "welcome.guide.story.hint":
+    "One note has gone off-key. Go and find out whose.",
   "welcome.guide.raid.title": "Defeat Cragmuff",
   "welcome.guide.raid.hint": "Your first boss! You can take it on solo.",
   "welcome.guide.wear.title": "Equip your first reward",

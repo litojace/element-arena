@@ -1,6 +1,7 @@
 import { songOf } from "../music/song-turns";
-import { dismissToast, toastBox } from "../app/toast";
+import { clearPlainToast, dismissToast, toastBox } from "../app/toast";
 import { maybeShowQuietNews } from "../app/founder-gift-wiring";
+import { lobbyVisitBegins } from "../app/lobby-visit";
 import { premiereUp } from "../app/story-intro-wiring";
 import { myStoryNow, takeStoryQuip } from "../story/intro/my-moment";
 import {
@@ -8,6 +9,8 @@ import {
   friendLevel,
   loadFriendsMet,
 } from "../story/friends-met";
+import { playModesOpen } from "../play-modes";
+import { storyInFront } from "../story/story-in-front";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
 import type { AccountPurchases } from "../../../../packages/shared/src/account-purchases";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
@@ -66,8 +69,9 @@ import {
   tomorrowGift,
 } from "../daily-gift";
 import { type Feature, featureLocked, lockedMessage } from "../feature-unlocks";
+import { tourAsking } from "../settings/help";
 import { fighterArt } from "../fighter-art";
-import { openingsDue, openingsSheet } from "./openings";
+import { leadsTo, openingsDue, openingsSheet } from "./openings";
 import { masteryMatches } from "../fighter-selection";
 import { watchGlint } from "../glint";
 import { lowGraphics } from "../graphics-quality";
@@ -177,6 +181,7 @@ import { courtsAhead } from "../courts/court-ahead";
 import { GUIDE_NEW_LEVEL } from "../getting-started";
 import { firstBattleAhead, openFirstBattle } from "../training/first-battle";
 import {
+  choosingFighter,
   fighterLater,
   learnTrainingDue,
   tellFighterLater,
@@ -741,14 +746,17 @@ function syncPlaza(want: boolean, hub = want) {
     loadProgress: async () =>
       (await accountsUI().api("/api/plaza")) as PlazaProgress,
     // The south gate opens the story's world map, only while story
-    // screens are allowed (story/world/story-entry.ts).
+    // screens are allowed (story/world/story-entry.ts), and from its level
+    // on: the Plaza itself opens earlier.
     openStory: storyShown()
-      ? () =>
+      ? () => {
+          if (tellLocked("story")) return;
           void openStoryMap({
             api: (path) => accountsUI().api(path),
             audio,
             leave: "lobby",
-          })
+          });
+        }
       : undefined,
     isBlocked: (accountId) => accountsUI().isBlocked(accountId),
     // Emotes go through chat's Nearby channel (docs/chat-plan.md).
@@ -1079,11 +1087,13 @@ export function openFeature(feature: Feature) {
  * A hub screen in front of the Lobby: open, or still leaving. Not one kept
  * hidden for its next open (ui/hub-panel.ts park: the Shop, the Fighters),
  * which held back the unlock sheet, today's gift and the tour for as long
- * as it was kept, up to a minute after it closed.
+ * as it was kept, up to a minute after it closed. PLAY's mode screen and the
+ * story's own screens are in front too.
  */
-export function screenInFront() {
-  return document.querySelector(`.ui-panel-host:not([${PARKED}]) .ui-panel`);
-}
+export const screenInFront = () =>
+  !!document.querySelector(`.ui-panel-host:not([${PARKED}]) .ui-panel`) ||
+  !!playModesOpen()?.open ||
+  storyInFront();
 /**
  * Something is in front of the Lobby, or about to be: the tour, a dialog,
  * another screen, a reward being revealed, the premiere, a new player's
@@ -1094,10 +1104,9 @@ export const lobbyBusy = () =>
   !!(
     tour?.open ||
     tourTimer !== undefined ||
+    tourAsking() ||
     $<HTMLDialogElement>("dialog").open ||
     screenInFront() ||
-    // The story's map, or a comic over it.
-    document.querySelector(".wm-screen:not(.is-leaving), .story-comic") ||
     document.querySelector("[data-ui-confirm]") ||
     document.getElementById("reward-reveal") ||
     accountsUI()?.guestWarningPending ||
@@ -1111,6 +1120,11 @@ export const lobbyNewsUp = () =>
   (giftLoading !== "" && gift?.account !== accountsUI()?.account?.id);
 /** The "Unlocked" dialog is up (one at a time). */
 let unlockShowing = false;
+/** That dialog is up, or due the next time the Lobby is free. */
+export const openingsAhead = () => {
+  const account = accountsUI()?.account?.id;
+  return unlockShowing || (!!account && !!openingsDue(account).openings.length);
+};
 /**
  * Something opened since this browser last looked (openings.ts: a level's
  * feature, a raid boss): the "Unlocked" dialog, once, on the Lobby, when
@@ -1127,10 +1141,12 @@ export function maybeShowUnlocks() {
   if (lobbyBusy()) return;
   told();
   unlockShowing = true;
+  clearPlainToast();
   void askConfirm(openingsSheet(level, openings)).then((open) => {
     unlockShowing = false;
     // Still on the hub (a room invite may have been taken meanwhile).
-    if (open && !myId && hubOpen()) openings[0].go();
+    const go = open ? leadsTo(openings) : undefined;
+    if (go && !myId && hubOpen()) go();
     else {
       maybeShowGift();
       maybeShowQuietNews();
@@ -1310,6 +1326,7 @@ export function syncLobby(want: boolean, park = false) {
   }
   if (!lobby) {
     askFriendsAgain();
+    lobbyVisitBegins(choosingFighter());
     lobby = openLobby({
       reduced: reducedMotion,
       onAction: lobbyAction,

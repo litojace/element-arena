@@ -42,11 +42,26 @@ const untold = () => {
   return now?.moment === "before" && now.isNew ? account() : undefined;
 };
 
-/** The premiere is due for this account (and what to note when it shows). */
-export function premiereDue(): (() => boolean) | undefined {
+/** Showings of the premiere that never got to their end (the app closed, a
+ *  phone that can't take it) before it stops coming by itself. */
+const PREMIERE_TRIES = 3;
+export interface PremiereDue {
+  /** It is about to show. False: that can't be kept, and it would come
+   *  every time. */
+  begins(): boolean;
+  /** They ended it, by either button. */
+  ended(): void;
+}
+/** The premiere, while it is due for this account. */
+export function premiereDue(): PremiereDue | undefined {
   const me = untold();
-  if (!me || storyTold(me).premiere) return undefined;
-  return () => noteTold(me, { premiere: true });
+  if (!me) return undefined;
+  const { premiere, premiereTries } = storyTold(me);
+  if (premiere || premiereTries >= PREMIERE_TRIES) return undefined;
+  return {
+    begins: () => noteTold(me, { premiereTries: premiereTries + 1 }),
+    ended: () => void noteTold(me, { premiere: true }),
+  };
 }
 
 /** The Lobby fighter's one line about it: true once, then never again. */

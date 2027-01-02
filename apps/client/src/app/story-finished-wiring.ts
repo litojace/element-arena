@@ -1,11 +1,6 @@
-import { loadStoryScreens } from "../story/load-screens";
-import { forgetMyStory, setMyStory } from "../story/my-story";
-import {
-  setStoryOpenEarly,
-  storyMayOpenEarly,
-  storyScreensAllowed,
-} from "../story/story-flag";
-import { loadStoryState } from "../story/world/story-state";
+import { storyClosed, storyOpened } from "../story/server-word";
+import { storyAsks } from "../story/story-flag";
+import { askStoryState } from "../story/world/story-state";
 import { accountsUI } from "./app-state";
 
 /*
@@ -15,30 +10,34 @@ import { accountsUI } from "./app-state";
  * finale sticker long before the player opens the world map, and the Lobby's
  * card says how far they are.
  *
- * While story mode is off only an admin account asks, and the answer is
- * also what opens the story to it: the server refuses everyone else (404).
- * Any other answer, or none, leaves the story closed.
+ * The answer is also what opens the story to the account. A no (404) is
+ * final until they sign in again. Without an answer the story stays closed,
+ * and the server is asked again, less and less often.
  */
+
+/** How long to wait before each new try (ms); the last one repeats. */
+export const STORY_RETRY_MS = [5_000, 15_000, 60_000, 300_000] as const;
+const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** The account the story is of. */
 let owner: string | null = null;
+/** Bumped as the account changes: an older one's tries end. */
+let run = 0;
 
 export async function refreshFinishedChapters() {
   const account = accountsUI?.account;
   const id = account?.id ?? null;
   if (id === owner) return;
   owner = id;
-  setStoryOpenEarly(false);
-  forgetMyStory();
-  const early = !storyScreensAllowed();
-  if (!id || (early && !(storyMayOpenEarly() && account?.isAdmin))) return;
-  const state = await loadStoryState((path) => accountsUI.api(path));
-  // The answer is for the account that asked, if it is still the one here.
-  if (!state || owner !== id) return;
-  if (early) {
-    setStoryOpenEarly(true);
-    // Ahead of the first tap; one that fails is tried again by that tap.
-    void loadStoryScreens().catch(() => {});
+  const mine = ++run;
+  storyClosed();
+  if (!id || !storyAsks(!!account?.isAdmin)) return;
+  for (let tries = 0; ; tries++) {
+    const answer = await askStoryState((path) => accountsUI.api(path));
+    // The answer is for the account that asked, if it is still the one here.
+    if (mine !== run || answer.kind === "closed") return;
+    if (answer.kind === "open") return storyOpened(answer.state);
+    await pause(STORY_RETRY_MS[Math.min(tries, STORY_RETRY_MS.length - 1)]);
+    if (mine !== run) return;
   }
-  setMyStory(state);
 }

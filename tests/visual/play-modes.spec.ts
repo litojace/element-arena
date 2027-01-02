@@ -35,7 +35,7 @@ const SIZES: Size[] = [
 const CARDS = ["quick", "teams", "ffa", "roulette"];
 // The harness is a development build, where story screens are allowed
 // (apps/client/src/story/story-flag.ts): Solo opens with the story's card.
-// A production build with STORY_MODE_ON off has the four PvP cards alone
+// A player the server hasn't opened the story to has the PvP cards alone
 // (tests/unit/story-intro-off.test.ts).
 const SOLO_CARDS = ["story", ...CARDS];
 const TILES = ["bot-easy", "practice", "raid", "spire"];

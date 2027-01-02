@@ -17,14 +17,21 @@ Free in your browser, on a phone (best in landscape) or a computer, no download.
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/readme/play-modes.webp" alt="PLAY's mode screen on a phone in landscape over a burst of violet and blue rays, a Solo | Party switch at the top with Solo picked: four big cards, each in its mode's color (Quick Match in blue, 2v2 Teams in coral, Free-for-all in pink and the new Roulette in yellow, with a big question mark over a reel of fighters), and a row of dark tiles under them for Vs AI (Easy, Normal, Hard), Practice, Raids and the Spire (a little tower with an arrow up), each with its mode's color on its icon.">
+<img src="docs/readme/play-modes.webp" alt="PLAY's mode screen on a phone in landscape over a burst of violet and blue rays, a Solo | Party switch at the top with Solo picked: five big cards: The Eighth Note, the story, with two friends in front of an arena, then the others each in its mode's color (Quick Match in blue, 2v2 Teams in coral, Free-for-all in pink and the new Roulette in yellow, with a big question mark over a reel of fighters), and a row of dark tiles under them for Vs AI (Easy, Normal, Hard), Practice, Raids and the Spire (a little tower with an arrow up), each with its mode's color on its icon.">
 <br><b>One tap to play</b><br>
-PLAY opens every mode at once, Solo or with your Party. Solo: Quick Match, 2v2 and free-for-all (bots fill empty seats), Roulette, then bots, practice, raids and the Spire. Party: a duel with your friend, 2v2 (just two of you? bots take the other side), free-for-all (two of you get two bots; three choose just you or a bot), Roulette (two or three of you? play it just you, a 1v1 or a three-way brawl, or let bots fill in), raids, the Spire and Rooms. Alone? Invite friends, or Find players: open your party to everyone with what you want to play, a mode, a raid or the Spire, and whoever joins hangs out with you in the Lobby until you hit PLAY. Rooms lists those parties and the rooms players opened: see who hosts, what they play and the free seats, and hop in. Or open a room of your own, with a password if you like.
+PLAY opens every mode at once, Solo or with your Party. Solo: the story, Quick Match, 2v2 and free-for-all (bots fill empty seats), Roulette, then bots, practice, raids and the Spire. Party: a duel with your friend, 2v2 (just two of you? bots take the other side), free-for-all (two of you get two bots; three choose just you or a bot), Roulette (two or three of you? play it just you, a 1v1 or a three-way brawl, or let bots fill in), raids, the Spire and Rooms. Alone? Invite friends, or Find players: open your party to everyone with what you want to play, a mode, a raid or the Spire, and whoever joins hangs out with you in the Lobby until you hit PLAY. Rooms lists those parties and the rooms players opened: see who hosts, what they play and the free seats, and hop in. Or open a room of your own, with a password if you like.
 </td>
 <td width="50%" valign="top">
 <img src="docs/readme/pick-room.webp" alt="The 2v2 pick room: on the left, a card for you and your teammate, each with their pick, state, element and reach, and their pet (a Honeybee Sproutling and a Golden Fortress Shellkin, both just vibes against people); on the right the red team's hidden picks as question marks with their states; Pangrove in the middle on a lit stage with Lock in under it, its card beside it with Nature and Close range, three stat bars, five skill icons and its combo below them, every fighter in two rows below and a 30-second pick clock on top.">
 <br><b>The pick room</b><br>
 Player cards on each side (pick, state and pet; theirs hidden), your fighter big in the middle with its stats, skills and combo, and one Lock in. Searched matches give everyone 30 seconds. Raids and the Spire pick here too: your whole party on one side, the boss across from you, and a star on every fighter with a trick against it.
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+<img src="docs/readme/story.webp" alt="The story's world map, The Eighth Note: a painted island in a blue sea with the Spire in the middle and eight places around it. Two chapters are done with 24 of 24 stars, the third, Inkwell Gardens, is picked, and clouds still cover the rest; on the right, chapter 3's card, The One with the Shadow, with its two friends, its stars, Stages and a gold Continue.">
+<br><b>A story: The Eighth Note</b><br>
+Something in the world is off-key, and it is up to you and a few new friends to find out why. Seven chapters and a finale: 61 stages, comics in between that move and talk, seven Keepers with a note each, and stars, chests and friendships to collect. It opens at level 2, with your first win.
 </td>
 </tr>
 <tr>

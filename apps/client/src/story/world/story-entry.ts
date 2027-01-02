@@ -2,27 +2,27 @@
  * The ways into the story mode a player can see (docs/story/04-systems.md
  * on claude/story-design, section 8): PLAY's story card, the
  * Plaza's Trailhead. Each asks `storyShown()` before it draws anything,
- * so while story screens are off (story-flag.ts, STORY_MODE_ON) no tile,
- * gate or map shows (tests/unit/story-entry.test.ts).
+ * so until the server has opened the story to this account (story-flag.ts)
+ * no tile, gate or map shows (tests/unit/story-entry.test.ts).
  *
- * The mode opens at level 7 (accepted by the owner, 17 Dec): the next
- * free level after Ranks (feature-unlocks.ts). It joins that list, with
- * its "Unlocked" sheet, when the mode is switched on for players.
+ * The mode opens at level 2, right after the first win (the owner, 1 Jan
+ * 2027): a row of feature-unlocks.ts like every other.
  */
 import { selected } from "../../app/app-state";
 import { toast } from "../../app/toast";
+import { featureLocked } from "../../feature-unlocks";
 import { t } from "../../i18n";
 import { askStoryStage } from "../story-start";
-import { loadStoryScreens } from "../load-screens";
+import { loadStoryScreens, storyScreensHere } from "../load-screens";
 import type { FilmAudio } from "../premiere/film-player";
 import { replayPremiere } from "../premiere/replay";
+import { storyClosed } from "../server-word";
 import { storyScreensAllowed } from "../story-flag";
+import { storyLeft, toTheNextScreen } from "../story-in-front";
+import { coverTheMap } from "./map-cover";
 import { clearMapOrigin, setMapOrigin } from "./map-return";
 import type { WorldLeave } from "./world-map-view";
 import type { StoryApi } from "./story-state";
-
-/** The player level the story opens at. */
-export const STORY_OPENS_AT_LEVEL = 7;
 
 /** Whether any way into the story may show, to whoever is signed in. */
 export const storyShown = () => storyScreensAllowed();
@@ -32,7 +32,7 @@ export const storyShown = () => storyScreensAllowed();
  * before the account loads, isn't held back: featureLocked's rule).
  */
 export const storyLockedAt = (level: number | undefined) =>
-  level !== undefined && level < STORY_OPENS_AT_LEVEL;
+  featureLocked("story", level);
 
 export interface StoryMapOptions {
   api: StoryApi;
@@ -50,16 +50,24 @@ export interface StoryMapOptions {
  */
 export async function openStoryMap(o: StoryMapOptions): Promise<void> {
   if (!storyShown()) return;
-  const screens = await loadStoryScreens().catch((error: unknown) =>
-    console.error("story: its screens didn't load", { from: o.from, error }),
-  );
-  if (!screens) {
-    // Offline, or a new version is out: back to where the map was opened.
+  // Their tap is answered at once: clouds with a way out, until the code is in.
+  const cover = storyScreensHere() ? undefined : coverTheMap(o.leave);
+  const screens = await toTheNextScreen(() =>
+    cover ? Promise.race([loadStoryScreens(), cover.left]) : loadStoryScreens(),
+  ).catch((error: unknown) => {
+    console.error("story: its screens didn't load", { from: o.from, error });
+    // Offline, or a new version is out.
     toast(t("hub.toast.didntWork"), "error");
+  });
+  if (!screens) {
+    // Back to where the map was opened.
+    cover?.lift();
     clearMapOrigin();
     o.onLeave?.(o.leave);
+    storyLeft();
     return;
   }
+  cover?.handOver();
   const { openWorldMap, readComic, prepareComic, dropPrepared, ComicDropped } =
     screens;
   openWorldMap(
@@ -67,12 +75,13 @@ export async function openStoryMap(o: StoryMapOptions): Promise<void> {
       api: o.api,
       play: (id, encore) => {
         setMapOrigin((from) => void openStoryMap({ ...o, from }));
-        void askStoryStage(id, encore).catch((error: unknown) =>
-          console.error("story: could not start stage", {
-            stage: id,
-            encore,
-            error,
-          }),
+        void toTheNextScreen(() => askStoryStage(id, encore)).catch(
+          (error: unknown) =>
+            console.error("story: could not start stage", {
+              stage: id,
+              encore,
+              error,
+            }),
         );
       },
       read: (id, opening) =>
@@ -86,8 +95,14 @@ export async function openStoryMap(o: StoryMapOptions): Promise<void> {
         clearMapOrigin();
         o.onLeave?.(to);
       },
+      closed: () => {
+        storyClosed();
+        if (storyShown()) return false;
+        toast(t("storymap.closed"), "warn");
+        return true;
+      },
       champion: () => selected,
     },
-    { leave: o.leave, from: o.from },
+    { leave: o.leave, from: o.from, waited: !!cover },
   );
 }

@@ -172,6 +172,28 @@ describe("The Octave", () => {
     r.until(stands(r, "ring"), undefined, 1);
   });
 
+  it("never takes a pad you run across for the one you choose, whoever you are", () => {
+    for (const id of FIGHTER_IDS)
+      for (const misses of [1, O.wide.from]) {
+        const r = octave(id);
+        r.at(3);
+        // Missed until its pads are as wide as they get.
+        while (r.view().misses < misses) r.tick();
+        r.until(() => r.view().step === "see", undefined, 5);
+        const wrong = (r.view().pick! + 1) % 4;
+        r.until(stands(r, "do"));
+        // Straight over the middle of a wrong one, from side to side.
+        const pad = runePads()[wrong];
+        put(r, { x: pad.x, y: pad.y - 90 });
+        r.until(
+          () => r.me.y > pad.y + 90,
+          () => ({ dy: 1 }),
+          2,
+        );
+        expect(r.view().step, `${id}, ${misses} missed`).toBe("do");
+      }
+  });
+
   it("wants the light held on Lumoth without a break", () => {
     const r = octave();
     r.at(4);

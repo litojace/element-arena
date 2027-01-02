@@ -105,13 +105,9 @@ import { raidLookList } from "../raid-look-list";
 import type { RaidTab } from "../screens/raid-hall-view";
 import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
 import type { SpireTab } from "../screens/spire-view";
-import { askConfirm, openHubPanelNow, PANEL_EVENT } from "../ui/hub-panel";
-import {
-  openStoryMap,
-  STORY_OPENS_AT_LEVEL,
-  storyLockedAt,
-  storyShown,
-} from "../story/world/story-entry";
+import { askConfirm, openHubPanelNow } from "../ui/hub-panel";
+import { PANEL_EVENT } from "../ui/panel-event";
+import { openStoryMap, storyShown } from "../story/world/story-entry";
 import { myStoryNow } from "../story/intro/my-moment";
 import { storyUntold } from "../story/intro/story-now";
 import type { AccountUI } from "../accounts";
@@ -419,10 +415,7 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
     story: storyShown() ? (myStoryNow() ?? storyUntold()) : undefined,
     blocked: (choice, tab) => {
       if (choice === "spire") return lockedAt("spire");
-      if (choice === "story")
-        return storyLockedAt(level)
-          ? t("hub.modes.blocked.level", { n: STORY_OPENS_AT_LEVEL })
-          : undefined;
+      if (choice === "story") return lockedAt("story");
       // Solo lists only what you play alone; the party's cards say the
       // size they need, in their line.
       if (tab === "solo" || size < 2 || choice === "room") return undefined;

@@ -40,6 +40,8 @@ function load(name: string): Promise<HTMLImageElement> {
     // (Its copies on the page too. "async" lets a browser that has dropped
     // the decoded picture show the page before it, on bare paper.)
     img.decoding = "sync";
+    // Somebody is waiting for this comic: before what the Lobby fetches ahead.
+    img.fetchPriority = "high";
     img.src = pictureUrl(name);
     job = pictureReady(img).then(() => img);
     // A failed load (offline) is asked again the next time it is wanted.

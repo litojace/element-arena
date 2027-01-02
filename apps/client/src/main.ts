@@ -25,6 +25,7 @@ import { setupHomeNavigation } from "./home-navigation";
 // functions moved to room/rooms-list.ts, step D2).
 import "./lobby-screen";
 import "./daily-gift";
+import { opensAt } from "./feature-unlocks";
 import "./play-modes";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
@@ -195,8 +196,9 @@ import { watchScrollRows } from "./ui/scroll-rows";
 import { watchScreenPin } from "./screen-pin";
 import { pinSplitColumns } from "./ui/split-columns";
 import { watchCosmeticPreviews } from "./cosmetic-fx-preview";
-import { PANEL_EVENT } from "./ui/hub-panel";
+import { PANEL_EVENT } from "./ui/panel-event";
 import { createGuide } from "./getting-started-screen";
+import { storyBegun } from "./story/my-story";
 import "./quick-match";
 import "./bot-ladder";
 import { playerLevel } from "../../../packages/shared/src/journey";
@@ -331,6 +333,7 @@ import {
   lobby,
   maybeShowGift,
   maybeShowUnlocks,
+  openingsAhead,
   openDen,
   rosterScreen,
   setHubScene,
@@ -426,7 +429,7 @@ import { onFinishedChapters } from "./story/finished-chapters";
 import { listenStoryResults } from "./story/story-result-events";
 import { askStoryStage } from "./story/story-start";
 import { maybeShowQuietNews } from "./app/founder-gift-wiring";
-import { bindStoryIntro } from "./app/story-intro-wiring";
+import { bindStoryIntro, premiereAhead } from "./app/story-intro-wiring";
 import {
   firstBossBeaten,
   firstBossLock,
@@ -1091,6 +1094,7 @@ const guide = createGuide({
     const journey = accountsUI.economy?.journey;
     return {
       level: journey ? playerLevel(journey.xp).level : undefined,
+      storyBegun: storyBegun(),
       cragmuffBeaten: firstBossBeaten(),
       wearing:
         Object.values(accountsUI.raidLook ?? {}).some(Boolean) ||
@@ -1099,12 +1103,19 @@ const guide = createGuide({
   },
   go: (step) => {
     if (step === "bot") playModes("bot-easy");
-    else if (step === "raid") goToFirstBoss();
+    else if (step === "story") {
+      if (!tellLocked("story")) lobbyAction("story");
+    } else if (step === "raid") goToFirstBoss();
     else void accountsUI.showWardrobe();
   },
   changed: () => syncLobby(!!lobby),
-  toast: (text) => toast(text),
-  locks: () => ({ raid: firstBossLock() }),
+  // (Its Lobby card has the count: no toast on top of the "Unlocked" sheet or
+  // the story's film.)
+  toast: (text) => void (openingsAhead() || premiereAhead() || toast(text)),
+  locks: () => ({
+    story: opensAt("story", levelNow()),
+    raid: firstBossLock(),
+  }),
 });
 /**
  * What the hub (lobby/hub.ts) uses of main.ts, handed over once, here:

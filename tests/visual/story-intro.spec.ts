@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
-import { skipFilm } from "./premiere-skip";
+import { filmComes, skipFilm } from "./premiere-skip";
 import { openLobby, openPlayModes, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { partyOf } from "./party-joins";
@@ -155,7 +155,7 @@ for (const size of SIZES)
         const errors = await lobby(page, BEFORE, { told: {}, lang });
         if (size.inset) await setInsets(page, size.inset);
         const film = page.locator(".story-comic.is-premiere");
-        await expect(film).toBeVisible({ timeout: 30_000 });
+        await filmComes(page);
         await snap(page, info, `premiere-film-${size.name}-${lang}`);
         // A tap on the picture, or a short one on Skip, leaves the film going.
         await film.click({ position: { x: 40, y: 200 } });
@@ -192,22 +192,24 @@ test.describe("a phone", () => {
     await expect(page.locator(".is-premiere")).toHaveCount(0);
   };
 
-  for (const [name, state] of [
-    ["the next chapter waits", NEXT],
-    ["all of it done", DONE],
+  for (const [name, state, lang] of [
+    ["the next chapter waits", NEXT, "en"],
+    ["all of it done", DONE, "en"],
+    ["all of it done, es", DONE, "es"],
+    ["all of it done, vi", DONE, "vi"],
   ] as const) {
     // Chapter 2 opened since the last visit (SEEN: chapter 1); with all of
     // it played nothing is.
     const marks = state === NEXT ? 1 : 0;
     test(`PLAY: ${name}`, async ({ page }, info) => {
-      await lobby(page, state);
+      await lobby(page, state, { lang });
       await openPlayModes(page);
       await settle(page);
       await expect(page.locator(".pm-card.is-story .item-new")).toHaveCount(
         marks,
       );
       await expectMarksWhole(page, name);
-      await snap(page, info, `story-play-${name.replaceAll(" ", "-")}`);
+      await snap(page, info, `story-play-${name.replaceAll(/[ ,]+/g, "-")}`);
     });
   }
 
@@ -269,7 +271,7 @@ test.describe("a phone", () => {
   test("Start chapter 1 goes to its trail", async ({ page }) => {
     await lobby(page, BEFORE, { told: {} });
     const film = page.locator(".is-premiere");
-    await expect(film).toBeVisible({ timeout: 30_000 });
+    await filmComes(page);
     await skipFilm(page);
     await page.locator('[data-premiere="start"]').click();
     await expect(
@@ -312,7 +314,30 @@ test.describe("a phone", () => {
     comes();
     await wouldHaveCome(page);
     await page.evaluate(() => (window as any).__sock.fire("party", null));
-    await expect(page.locator(".is-premiere")).toBeVisible({ timeout: 30_000 });
+    await filmComes(page);
+  });
+
+  test("a film ready late never comes over somebody choosing, but as they come back", async ({
+    page,
+  }) => {
+    // Its code waits, as on a slow line.
+    let asked = 0,
+      comes = () => {};
+    const held = new Promise<void>((r) => (comes = r));
+    await page.route(/story\/premiere\/premiere\.ts/, async (route) => {
+      asked++;
+      await held;
+      await route.continue();
+    });
+    await lobby(page, BEFORE, { told: {} });
+    await expect.poll(() => asked, { timeout: 30_000 }).toBe(1);
+    await page.locator("#lobby-play").click();
+    await expect(page.locator(".play-modes")).toBeVisible();
+    comes();
+    await wouldHaveCome(page);
+    await expect(page.locator(".play-modes")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await filmComes(page);
   });
 
   test("with Reduce motion the film's panels stand still", async ({
@@ -323,7 +348,7 @@ test.describe("a phone", () => {
     );
     await lobby(page, BEFORE, { told: {} });
     const film = page.locator(".is-premiere");
-    await expect(film).toBeVisible({ timeout: 30_000 });
+    await filmComes(page);
     await expect(film).not.toHaveClass(/is-moving/);
     for (let n = 1; n <= PICTURES; n++) {
       await expect(
@@ -353,7 +378,7 @@ test.describe("a phone", () => {
   }) => {
     await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
     await lobby(page, BEFORE, { told: {} });
-    await expect(page.locator(".is-premiere")).toBeVisible({ timeout: 30_000 });
+    await filmComes(page);
     await expect(
       page.locator(".is-premiere .sc-page.is-current .is-rigged.is-live"),
     ).toBeVisible({ timeout: 15_000 });
@@ -367,9 +392,7 @@ test.describe("a phone", () => {
         await page.setViewportSize(size);
         await lobby(page, BEFORE, { told: {}, lang });
         if (size.inset) await setInsets(page, size.inset);
-        await expect(page.locator(".is-premiere")).toBeVisible({
-          timeout: 30_000,
-        });
+        await filmComes(page);
         const pictures = await filmWords(page);
         expect(pictures).toHaveLength(PICTURES);
         pictures.forEach(({ off, lines, underSkip, skipInPicture }, i) => {
@@ -387,7 +410,7 @@ test.describe("a phone", () => {
   }, info) => {
     test.setTimeout(FILM_BUDGET);
     await lobby(page, BEFORE, { told: {} });
-    await expect(page.locator(".is-premiere")).toBeVisible({ timeout: 30_000 });
+    await filmComes(page);
     // Whoever stands in a panel is in it as the film begins: every one is
     // built before it shows.
     expect(

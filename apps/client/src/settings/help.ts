@@ -1,4 +1,3 @@
-import { playerLevel } from "../../../../packages/shared/src/journey";
 import {
   myId,
   reducedMotion,
@@ -9,6 +8,7 @@ import {
   tourTimer,
   watching,
 } from "../app/app-state";
+import { noteTourShown } from "../app/lobby-visit";
 import { usingPad } from "../battle/battle-state";
 import {
   actionLabel,
@@ -35,10 +35,17 @@ import {
   tourFromServer,
 } from "../hub-tour";
 import { t } from "../i18n";
-import { hubScene, lobby, screenInFront, setHubScene } from "../lobby/hub";
+import {
+  hubScene,
+  levelNow,
+  lobby,
+  screenInFront,
+  setHubScene,
+} from "../lobby/hub";
 import { lobbyAction, lobbyPlay, playModes } from "../lobby/menu";
 import { firstBattleAhead } from "../training/first-battle";
 import { startTraining, trainingDue } from "../training/training-entry";
+import { PANEL_EVENT } from "../ui/panel-event";
 import type { AccountUI } from "../accounts";
 import type { HelpDeps as Deps } from "../main";
 
@@ -147,6 +154,7 @@ export function startTour(replay = false) {
         // A new guest answers their guest pass warning first; the tour
         // follows (owner, 22 Nov 2026: it opened over the warning).
         if (!lobbyClear() || accountsUI()?.guestWarningPending) return;
+        noteTourShown();
         setTour(
           runTour({
             reduced: reducedMotion,
@@ -174,15 +182,25 @@ export function startTour(replay = false) {
     ),
   );
 }
+/** As far as this browser knows, `account` is still to see the tour. */
+const tourDueHere = (account: string) => tourDue(loadTour(account), levelNow());
+/** It is due here, and the account hasn't said yet whether another device has
+ *  shown it: what comes up on the Lobby by itself waits for that. */
+export const tourAsking = () => {
+  const account = accountsUI()?.account?.id;
+  return (
+    !!account &&
+    tourDueHere(account) &&
+    !(tourAsked?.account === account && tourAsked.answered)
+  );
+};
 /** A new account's first Lobby, once its first battle is behind it
  *  (training/first-battle.ts): the tour, once. */
 export function maybeStartTour() {
   const account = accountsUI()?.account?.id;
   if (!account || tour?.open || tourTimer !== undefined) return;
   if (firstBattleAhead()) return;
-  const journey = accountsUI().economy?.journey;
-  const level = journey ? playerLevel(journey.xp).level : undefined;
-  if (!tourDue(loadTour(account), level)) return;
+  if (!tourDueHere(account)) return;
   // This browser hasn't seen it end; ask the account (another device may
   // have), once, and decide when it answers. No answer: show it.
   if (tourAsked?.account !== account) {
@@ -199,7 +217,11 @@ export function maybeStartTour() {
       )
       .finally(() => {
         asked.answered = true;
-        if (tourAsked === asked) maybeStartTour();
+        if (tourAsked !== asked) return;
+        maybeStartTour();
+        // Seen on another device: what waited for the answer may come.
+        if (tourTimer === undefined)
+          document.dispatchEvent(new Event(PANEL_EVENT));
       });
     return;
   }

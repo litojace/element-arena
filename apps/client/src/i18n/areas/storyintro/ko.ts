@@ -9,7 +9,7 @@ const lines: Lines<typeof storyintro> = {
   "storyintro.card.invite": "어디선가 음 하나가 어긋났어요.",
   "storyintro.card.next": "{n}장이 열렸어요",
   "storyintro.card.done": "다 봤어요!",
-  "storyintro.card.done.line": "새로운 장도 곧 공개",
+  "storyintro.card.done.line": "좋아하는 장을 다시 즐겨요",
   "storyintro.results": "방금 어디선가 음 하나가 어긋났어요.",
   "storyintro.quip": "방금 들었어요? 음 하나가 어긋났어요.",
   "storyintro.film.world": "온 세상이 같은 노래를 흥얼거려요.",

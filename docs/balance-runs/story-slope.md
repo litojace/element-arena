@@ -3,8 +3,9 @@
 How hard each stage is for two bots in the player's seat
 (`scripts/balance/story-stages.ts`), before the story opens with every
 chapter at once (the owner, 1 Jan 2027). The Normal bot stands for somebody
-who began not long ago: the story opens at level 7. The human-like one stands
-for a skilled player.
+who began not long ago (the story opened at level 7 when this was measured; at
+level 2 now). The human-like one stands for a skilled player. The fights were
+made easier after this: newer numbers in [story-easier.md](story-easier.md).
 
 **Goal for the main road:** Normal wins about a quarter of its tries or more,
 so that no stage is a wall; the human-like bot stays near where it was.
@@ -40,6 +41,17 @@ so a few points there are noise; the duel and the free-for-all repeat.
 
 No easing after losses was added: three rows mended it. A Keeper's own phase
 already eases after lost goes (`keepers/phase-goes.ts`).
+
+## Two Keepers after their safe places grew
+
+#2218 counts the feet in chapter 3's lantern light and chapter 6's landing
+ring. 216 games a cell, the same four sets of seeds as above, 2.0 just before it
+(bde6305db) against just after (bc9ff37b2). Neither stage moved.
+
+| Stage             | Normal before | Normal after | Human-like before | Human-like after |
+| ----------------- | ------------- | ------------ | ----------------- | ---------------- |
+| `c3-t8`, Inkpurr  | 100%          | 99.5%        | 100%              | 100%             |
+| `c6-t8`, Lumiwick | 81%           | 81%          | 87%               | 91%              |
 
 ## Every stage
 

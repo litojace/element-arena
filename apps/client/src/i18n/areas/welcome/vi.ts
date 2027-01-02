@@ -187,6 +187,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.bot.title": "Đánh trận đầu tiên",
   "welcome.guide.bot.hint":
     "Một trận ngắn với bot Dễ. Di chuyển, né và tung chiêu thôi.",
+  "welcome.guide.story.title": "Thắng màn đầu của cốt truyện",
+  "welcome.guide.story.hint":
+    "Có một nốt nhạc bị lạc điệu. Đi xem là nốt của ai nào.",
   "welcome.guide.raid.title": "Hạ Cragmuff",
   "welcome.guide.raid.hint": "Boss đầu tiên của bạn. Đi một mình cũng được.",
   "welcome.guide.wear.title": "Trang bị phần thưởng đầu tiên",

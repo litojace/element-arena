@@ -17,6 +17,8 @@ import {
 let started: string[], ends: (() => void)[];
 /** The pictures on the screen. */
 let images: ReturnType<typeof picture>[];
+/** A page of the story is up. */
+let comic: boolean;
 const picture = (top = 0) => ({
   complete: false,
   src: "poster.webp",
@@ -54,16 +56,20 @@ beforeEach(() => {
   started = [];
   ends = [];
   images = [];
+  comic = false;
   vi.stubGlobal("innerWidth", 844);
   vi.stubGlobal("innerHeight", 390);
   vi.stubGlobal("document", {
     get images() {
       return images;
     },
+    querySelector: (selector: string) =>
+      comic && selector.includes(".story-comic") ? {} : null,
   });
 });
 afterEach(async () => {
   images = [];
+  comic = false;
   setState(undefined);
   await run(LOOK_AGAIN_MS);
   await endAll();
@@ -119,6 +125,17 @@ it("waits for what a screen loads before it shows, come or failed", async () => 
     await run(LOOK_AGAIN_MS);
     expect(started, settle).toHaveLength(1);
   }
+});
+
+it("behind the story, starts only the ground of a room they are in", async () => {
+  comic = true;
+  many("plaza", 1);
+  void ask("raid room", "its ground");
+  await run(5_000);
+  expect(started).toEqual(["its ground"]);
+  comic = false;
+  await run(LOOK_AGAIN_MS);
+  expect(started).toEqual(["its ground", "plaza 0"]);
 });
 
 it("starts nothing in a match", async () => {

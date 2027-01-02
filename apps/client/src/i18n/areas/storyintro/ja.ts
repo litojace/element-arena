@@ -9,7 +9,7 @@ const lines: Lines<typeof storyintro> = {
   "storyintro.card.invite": "どこかで音がずれてる。",
   "storyintro.card.next": "第{n}章オープン",
   "storyintro.card.done": "ぜんぶクリア！",
-  "storyintro.card.done.line": "新しい章も近日公開",
+  "storyintro.card.done.line": "好きな章をもう一度どうぞ",
   "storyintro.results": "どこかで今、音がひとつずれた。",
   "storyintro.quip": "今の聞こえた？音、ずれてるよね。",
   "storyintro.film.world": "世界じゅうが、ひとつの歌を口ずさむ。",

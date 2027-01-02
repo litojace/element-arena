@@ -2,8 +2,8 @@
  * Story mode's server switch (docs/story/04-systems.md, section 0.5): the
  * `STORY_ENABLED` environment setting, read once at start, off unless it
  * says "on". Off, the story's route answers 404, no stage starts or is
- * saved, whatever the release list says. Production doesn't set it
- * (render.yaml): turning it on there is the owner's call. What is out is
+ * saved, whatever the release list says. Turning it on in production is
+ * the owner's call (docs/story-opening.md). What is out is
  * the release list (releases.ts). Until then an admin account may play all
  * of it (STORY_OPEN_TO_ADMINS), and so may the accounts
  * STORY_EARLY_ACCOUNTS names (early-accounts.ts); who may is access.ts's to

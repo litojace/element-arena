@@ -59,8 +59,8 @@ describe("the Journey's star", () => {
 describe("the guide's star (a new player in a party)", () => {
   it("shows the steps done and names the next one", () => {
     const s = guideStar(guideView({ done: {}, started: true }));
-    expect(s.html).toContain(">0/3<");
+    expect(s.html).toContain(">0/4<");
     expect(s.html).toContain("guide-dots");
-    expect(s.label).toBe("Getting started · 0 of 3 · Play your first match");
+    expect(s.label).toBe("Getting started · 0 of 4 · Play your first match");
   });
 });

@@ -14,7 +14,6 @@
  * trail that isn't painted yet. A long wait says so in words, and the
  * masthead's Back works all the while.
  */
-import { t } from "../../i18n";
 import { lowGraphics } from "../../graphics-quality";
 import { reducedMotion } from "../../reduced-motion";
 import {
@@ -25,7 +24,9 @@ import {
   hazeFrames,
   type Bank,
 } from "./flight-path";
+import { comingWords } from "./coming-words";
 import { picturesShow } from "./picture-loads";
+import { watchLine } from "./quiet-line";
 import { FLIGHT_PICTURES } from "./world-pictures";
 
 /** Into the clouds and out of them, in ms; at rest, only a fade. */
@@ -36,9 +37,12 @@ const STILL = { away: 220, landing: 320 };
 const WORLD_NEAR = 2.6;
 /** How far the land comes to the middle of the screen, of the whole way. */
 const TO_THE_MIDDLE = 0.8;
-/** What is new may take this long behind the clouds; it shows as it is then.
- *  A wait longer than `words` says so. */
-const WAIT = { longest: 12_000, words: 900 };
+/** What is new may keep the clouds shut until nothing has come down the line
+ *  for `quiet` (quiet-line.ts), and for `longest` at most; it shows as it is
+ *  then. (A trail without its ground is a dark page: on 1.6 Mbps it stood so
+ *  for 14 s, 12 s after the press, 2 Jan 2027.) A wait longer than `words`
+ *  says so. */
+const WAIT = { quiet: 12_000, longest: 30_000, words: 900 };
 /** How far the camera drifts on while it waits: all of it whole haze. */
 const DRIFT = 0.03;
 /** Pins and stops land one after another, all within this much of a leg. */
@@ -48,8 +52,11 @@ const PINS = ".ww-pins > *, .wt-view .wm-stop, .wt-token";
 const PANELS = ".wm-card, .wt-chests, .wm-total";
 
 /** Resolves once a wait that starts now has gone on for too long. */
-export const tooLong = () =>
-  new Promise<void>((done) => setTimeout(done, WAIT.longest));
+export function tooLong() {
+  const line = watchLine(WAIT.quiet);
+  const longest = new Promise<void>((done) => setTimeout(done, WAIT.longest));
+  return Promise.race([line.quiet, longest]).finally(line.stop);
+}
 
 export interface Flight {
   /** Still on the page it is leaving. */
@@ -77,6 +84,8 @@ export interface FlightPlan {
   arriving?: () => Promise<unknown>;
   /** Ends a wait that began before this flight (tooLong). */
   limit?: Promise<void>;
+  /** They have been told that it is coming: the words stand from the start. */
+  waited?: boolean;
   /** Changes the page; resolves once what is new can show whole. */
   swap(): Promise<unknown> | undefined;
 }
@@ -301,10 +310,12 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
       const on = HALF + (down ? DRIFT : -DRIFT);
       through(HALF, on, WAIT.longest, "linear").catch(() => undefined);
     }
-    sayWait = setTimeout(() => {
-      clouds.words.textContent = t("storymap.coming");
+    const say = () => {
+      clouds.words.innerHTML = comingWords();
       clouds.words.classList.add("is-shown");
-    }, WAIT.words);
+    };
+    if (plan.waited) say();
+    else sayWait = setTimeout(say, WAIT.words);
   }
 
   async function fly() {

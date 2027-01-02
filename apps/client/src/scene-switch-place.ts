@@ -8,7 +8,7 @@
  * header, so CSS alone can't know where the pills start: this measures.
  */
 
-import { PANEL_EVENT } from "./ui/hub-panel";
+import { PANEL_EVENT } from "./ui/panel-event";
 
 /** Told on the document when something of the hub's own comes into the top
  *  bar or leaves it (lobby/golden-tag.ts). */

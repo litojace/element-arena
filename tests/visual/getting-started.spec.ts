@@ -57,7 +57,7 @@ for (const size of [
       await newPlayer(page);
       const errors = await openHub(page);
       await expect(card(page)).toHaveAttribute("data-lobby-action", "guide");
-      await expect(card(page)).toContainText("Getting started · 0 of 3");
+      await expect(card(page)).toContainText("Getting started · 0 of 4");
       await expect(card(page)).toContainText("Play your first match");
       // The card stands in the star's place: on screen, clear of PLAY and of
       // the fighter, and the star waits until the guide is done.
@@ -72,11 +72,11 @@ for (const size of [
       ).toBe(false);
       await snap(page, info, `guide-card-${size.width}x${size.height}`);
 
-      // The sheet: three steps, the first to act on.
+      // The sheet: four steps, the first to act on.
       await card(page).click();
       const sheet = page.locator("[data-guide]");
       await expect(sheet).toBeVisible();
-      await expect(sheet.locator(".guide-step")).toHaveCount(3);
+      await expect(sheet.locator(".guide-step")).toHaveCount(4);
       await expect(sheet.locator(".guide-step.is-next")).toContainText(
         "Play your first match",
       );
@@ -164,10 +164,10 @@ test("in a party, a new player's guide is the corner's star", async ({
   await expect(card(page)).toBeHidden();
   await expect(star(page)).toBeVisible();
   await expect(star(page)).toHaveAttribute("data-lobby-action", "guide");
-  await expect(star(page)).toHaveText("0/3");
+  await expect(star(page)).toHaveText("0/4");
   await expect(star(page)).toHaveAttribute(
     "aria-label",
-    "Getting started · 0 of 3 · Play your first match",
+    "Getting started · 0 of 4 · Play your first match",
   );
   await star(page).click();
   await expect(page.locator("[data-guide]")).toBeVisible();

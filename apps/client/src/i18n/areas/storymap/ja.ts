@@ -47,6 +47,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.nextFinale.soon": "最終章 · 八つ目の音 · 近日公開",
   "storymap.locked.date": "{date} 公開",
   "storymap.locked.update": "この章には新しいバージョンが必要だよ",
+  "storymap.closed": "ストーリーはお昼寝中。スターはちゃんと残ってるよ。",
   "storymap.offline":
     "スターを読み込めなかったので、今はスターなしのマップを表示中。",
 

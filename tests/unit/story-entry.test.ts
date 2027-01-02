@@ -12,24 +12,24 @@ vi.mock("../../apps/client/src/story/world/world-map-view", () => ({
   worldMarkup: vi.fn(() => ""),
 }));
 import {
-  STORY_MODE_ON,
+  setStoryOpen,
   storyScreensAllowed,
 } from "../../apps/client/src/story/story-flag";
+import { unlockOf } from "../../apps/client/src/feature-unlocks";
 import { openWorldMap } from "../../apps/client/src/story/world/world-map";
 import {
   openStoryMap,
   storyLockedAt,
   storyShown,
-  STORY_OPENS_AT_LEVEL,
 } from "../../apps/client/src/story/world/story-entry";
 
-// While Apple reviews a build, the story mode must not show to any player
-// (story-flag.ts, STORY_MODE_ON off). A production build is not a
-// development one: there, no way into the story (PLAY's card, the world
-// map) draws anything.
+// The server says to whom the story is open (story-flag.ts). Until it has
+// said yes, no way into the story (PLAY's card, the Plaza's gate, the world
+// map) draws anything in a build for players.
 const src = join(__dirname, "../../apps/client/src");
 
 afterEach(() => {
+  setStoryOpen(false);
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -50,11 +50,20 @@ function untouchableDocument() {
 }
 
 describe("the story's entries in a production build", () => {
-  it("show nothing while the mode is off", async () => {
+  it("show once the server has said yes, in the game and both apps", () => {
     vi.stubEnv("DEV", false);
-    expect(storyScreensAllowed()).toBe(STORY_MODE_ON);
-    if (STORY_MODE_ON) return;
-    expect(storyShown()).toBe(false);
+    for (const mode of ["production", "ios", "android"]) {
+      vi.stubEnv("MODE", mode);
+      setStoryOpen(false);
+      expect(storyShown(), mode).toBe(false);
+      setStoryOpen(true);
+      expect(storyShown(), mode).toBe(true);
+    }
+  });
+
+  it("show nothing until then", async () => {
+    vi.stubEnv("DEV", false);
+    expect(storyScreensAllowed()).toBe(false);
     untouchableDocument();
     const api = vi.fn();
     expect(openWorldMap({ api, play: vi.fn(), read: vi.fn() })).toBeUndefined();
@@ -71,6 +80,10 @@ describe("the story's entries in a production build", () => {
   it("the Plaza's gate gets its Story spot and sign only from storyShown()", () => {
     const hub = readFileSync(join(src, "lobby/hub.ts"), "utf8");
     expect(hub).toMatch(/openStory: storyShown\(\)\s*\?/);
+    // The gate asks the story's level too, whichever of them opens first.
+    expect(hub).toMatch(
+      /openStory: storyShown\(\)\s*\?\s*\(\) => \{\s*if \(tellLocked\("story"\)\) return;/,
+    );
     const scene = readFileSync(join(src, "plaza/plaza-scene.ts"), "utf8");
     // The spot and the sign are both under options.openStory.
     expect(scene).toMatch(
@@ -105,10 +118,10 @@ describe("the story's entries in a production build", () => {
 });
 
 describe("the story's level", () => {
-  it("opens at level 7, the next free level after Ranks", () => {
-    expect(STORY_OPENS_AT_LEVEL).toBe(7);
-    expect(storyLockedAt(6)).toBe(true);
-    expect(storyLockedAt(7)).toBe(false);
+  it("opens at level 2, with the first win", () => {
+    expect(unlockOf("story").level).toBe(2);
+    expect(storyLockedAt(1)).toBe(true);
+    expect(storyLockedAt(2)).toBe(false);
     // Before the account loads, as featureLocked: not held back.
     expect(storyLockedAt(undefined)).toBe(false);
   });

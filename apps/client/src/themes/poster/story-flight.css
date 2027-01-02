@@ -9,10 +9,7 @@
   pointer-events: none;
 }
 /* The new page while the clouds hide it: laid out, not there to press. */
-:root[data-ui="poster"]
-  .wm-screen.is-behind-clouds
-  .wm-page
-  > :not(.wm-head) {
+:root[data-ui="poster"] .wm-screen.is-behind-clouds .wm-page > :not(.wm-head) {
   visibility: hidden;
 }
 /* Whole when the page changes behind it: the shade between the banks, in
@@ -43,12 +40,17 @@
   opacity: 0;
   will-change: transform, opacity;
 }
-/* A long wait, said in ink on the pale clouds. */
+/* A long wait, said in ink on the pale clouds under a turning mark
+   (story/world/coming-words.ts). */
 :root[data-ui="poster"] .wm-coming {
   position: absolute;
   inset: 50% calc(var(--safe-right, 0px) + 24px) auto
     calc(var(--safe-left, 0px) + 24px);
   margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  translate: 0 -50%;
   text-align: center;
   text-wrap: balance;
   color: var(--ink);
@@ -58,4 +60,50 @@
 }
 :root[data-ui="poster"] .wm-coming.is-shown {
   opacity: 1;
+}
+/* Before the map's own screens are in (map-cover.ts): the same sky, whole from
+   the start. */
+:root[data-ui="poster"] .wm-cover .wm-haze {
+  opacity: 1;
+}
+:root[data-ui="poster"] .wm-coming .gate-spinner {
+  border-color: color-mix(in srgb, var(--ink) 20%, transparent);
+  border-top-color: var(--ink);
+}
+/* Its clouds lie round the words and drift on a little, back and forth, for
+   nearly two minutes: longer than the wait, and no loop without an end. */
+:root[data-ui="poster"] .wm-cover .wm-banks > img {
+  opacity: 1;
+  animation: wm-cover-drift 14s ease-in-out 8 alternate;
+}
+:root[data-ui="poster"] .wm-cover .wm-banks > :nth-child(1) {
+  left: 6%;
+  top: 88%;
+  --drift: 5vw;
+}
+:root[data-ui="poster"] .wm-cover .wm-banks > :nth-child(2) {
+  left: 92%;
+  top: 78%;
+  --drift: -6vw;
+}
+:root[data-ui="poster"] .wm-cover .wm-banks > :nth-child(3) {
+  left: 84%;
+  top: 2%;
+  --drift: -4vw;
+}
+:root[data-ui="poster"] .wm-cover .wm-banks > :nth-child(4) {
+  left: 20%;
+  top: 0;
+  --drift: 6vw;
+}
+@keyframes wm-cover-drift {
+  to {
+    transform: translateX(var(--drift));
+  }
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .wm-cover
+  .wm-banks
+  > img {
+  animation: none;
 }

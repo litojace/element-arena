@@ -190,6 +190,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.bot.title": "初めての試合",
   "welcome.guide.bot.hint":
     "かんたんボットとの短い試合。動いて、よけて、スキルを使おう。",
+  "welcome.guide.story.title": "ストーリーの最初のステージをクリア",
+  "welcome.guide.story.hint":
+    "音がひとつ、外れちゃった。だれの音か、見に行こう。",
   "welcome.guide.raid.title": "Cragmuffを倒す",
   "welcome.guide.raid.hint": "初めてのボス。ソロでもOK。",
   "welcome.guide.wear.title": "初めての報酬を装備",

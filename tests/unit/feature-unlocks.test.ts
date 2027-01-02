@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FEATURE_UNLOCKS,
   featureLocked,
@@ -7,6 +7,8 @@ import {
   lockedFeatures,
   lockedLabel,
   lockedMessage,
+  openAtAnyLevel,
+  nextUnlock,
   saveSeenLevel,
   unlocksBetween,
   unlocksDue,
@@ -20,6 +22,7 @@ import {
   LOBBY_MODES,
   modeHint,
 } from "../../apps/client/src/lobby-screen";
+import { setStoryOpen } from "../../apps/client/src/story/story-flag";
 import { levelThreshold } from "../../packages/shared/src/journey";
 
 // Features that open by level (feature-unlocks.ts): the rules, the padlock
@@ -30,11 +33,18 @@ const store = new Map<string, string>();
   setItem: (k: string, v: string) => void store.set(k, v),
   removeItem: (k: string) => void store.delete(k),
 };
-afterEach(() => store.clear());
+afterEach(() => {
+  store.clear();
+  setStoryOpen(false);
+  openAtAnyLevel(false);
+  vi.unstubAllEnvs();
+});
 
 describe("what opens when", () => {
-  it("opens the side systems from level 3 to 6, in order", () => {
+  it("opens the story with the first win, then the side systems, in order", () => {
+    // (The story is Getting started's next step after the first win.)
     expect(FEATURE_UNLOCKS.map((u) => [u.id, u.level])).toEqual([
+      ["story", 2],
       ["missions", 3],
       ["spire", 3],
       ["plaza", 4],
@@ -43,7 +53,6 @@ describe("what opens when", () => {
     ]);
   });
   it("keeps the last unlock within a first week of play", () => {
-    // Level 6 is 750 XP: a few raids and a dozen matches.
     expect(
       levelThreshold(Math.max(...FEATURE_UNLOCKS.map((u) => u.level))),
     ).toBeLessThanOrEqual(1000);
@@ -59,6 +68,25 @@ describe("what opens when", () => {
     expect(lockedFeatures(3)).toEqual(["plaza", "shop", "ranks"]);
     expect(lockedFeatures(40)).toEqual([]);
     expect(lockedFeatures(undefined)).toEqual([]);
+  });
+  it("opens everything at any level where the server says so", () => {
+    openAtAnyLevel(true);
+    for (const u of FEATURE_UNLOCKS) expect(featureLocked(u.id, 1)).toBe(false);
+    expect(lockedFeatures(1)).toEqual([]);
+    openAtAnyLevel(false);
+    expect(featureLocked("story", 1)).toBe(true);
+    expect(featureLocked("story", 2)).toBe(false);
+  });
+  it("speaks of the story only where the server has opened it", () => {
+    vi.stubEnv("DEV", false);
+    const opened = () => unlocksBetween(1, 2).map((u) => u.id);
+    expect(lockedFeatures(1)).not.toContain("story");
+    expect(opened()).not.toContain("story");
+    expect(nextUnlock(1)?.id).not.toBe("story");
+    setStoryOpen(true);
+    expect(lockedFeatures(1)).toContain("story");
+    expect(opened()).toContain("story");
+    expect(nextUnlock(1)?.id).toBe("story");
   });
   // The Wardrobe has its own rail button under the Shop (owner, 16 Dec),
   // open from the start: a new player who earns a look can put it on.
@@ -119,17 +147,18 @@ describe("the padlock", () => {
   });
 });
 
-describe("the Unlocked dialog", () => {
+describe("the levels a player is told of", () => {
   it("is due only for levels gained since this browser last looked", () => {
     // Never seen: remember the level, show nothing (an older account, or a
     // new device).
     expect(unlocksDue(null, 1)).toEqual({ show: [], seen: 1 });
     expect(unlocksDue(null, 30)).toEqual({ show: [], seen: 30 });
-    const first = unlocksDue(3, 4);
-    expect(first.seen).toBe(4);
-    expect(first.show.map((u) => u.id)).toEqual(["plaza"]);
+    // The first win.
+    const first = unlocksDue(1, 2);
+    expect(first.seen).toBe(2);
+    expect(first.show).toEqual(unlocksBetween(1, 2));
     // Several levels at once: all of them, in order.
-    expect(unlocksDue(1, 4).show.map((u) => u.id)).toEqual([
+    expect(unlocksDue(2, 4).show.map((u) => u.id)).toEqual([
       "missions",
       "spire",
       "plaza",
@@ -137,7 +166,7 @@ describe("the Unlocked dialog", () => {
     // Nothing new: the same level, a level that opens nothing, or a lower
     // one (never goes back).
     expect(unlocksDue(2, 2).show).toEqual([]);
-    expect(unlocksDue(6, 9)).toEqual({ show: [], seen: 9 });
+    expect(unlocksDue(7, 9)).toEqual({ show: [], seen: 9 });
     expect(unlocksDue(5, 3)).toEqual({ show: [], seen: 5 });
     expect(unlocksBetween(0, 100)).toHaveLength(FEATURE_UNLOCKS.length);
   });

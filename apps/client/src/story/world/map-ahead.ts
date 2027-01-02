@@ -1,12 +1,15 @@
 /**
  * The story map's pictures got ahead of the taps that need them, a little at
  * a time and last in the browser's queue (picture-loads.ts): from the Lobby,
- * the clouds, the page the story opens on and the trail Continue leads to
- * (story-ahead.ts asks); from the map, every open chapter's prizes, then its
+ * the clouds, the page the story opens on, the comic waiting there and the
+ * trail Continue leads to (story-ahead.ts asks); from the map, every open chapter's prizes, then its
  * trail.
  */
 import type { StoryState } from "../../../../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../../../../packages/shared/src/story/catalog";
+import { COMICS } from "../comic/comics";
+import { sceneryOf } from "../comic/comic-backdrops";
+import { pictureUrl } from "../comic/scenery/pictures";
 import { comicsRead } from "./comics-read";
 import {
   downloadPicture,
@@ -20,7 +23,9 @@ import { worldMarkup } from "./world-map-view";
 import {
   firstRegion,
   firstView,
+  nextStop,
   regionCards,
+  trailStops,
   type RegionCard,
 } from "./world-model";
 import { FLIGHT_PICTURES } from "./world-pictures";
@@ -29,6 +34,20 @@ const trailOf = ({ status }: RegionCard) =>
   status.kind === "open"
     ? trailPictureFiles(status.chapter.id, chapterTurned(status.state))
     : [];
+
+/** The first page of the comic the trail leads to, if it leads to one: it
+ *  opens by itself there. (Its other pages come while that one is read.) */
+function firstPage({ status }: RegionCard): PictureSource[] {
+  if (status.kind !== "open") return [];
+  const stop = nextStop(trailStops(status.chapter, status.state, comicsRead()));
+  const comic =
+    stop?.kind === "comic" && COMICS.find(({ id }) => id === stop.id);
+  return comic
+    ? sceneryOf({ pages: comic.pages.slice(0, 1) }).map((name) => ({
+        src: pictureUrl(name),
+      }))
+    : [];
+}
 
 /** What a player with this story sees first, in the order they need it. */
 export function firstPictures(state: StoryState): PictureSource[] {
@@ -44,7 +63,7 @@ export function firstPictures(state: StoryState): PictureSource[] {
   return [
     ...FLIGHT_PICTURES,
     ...picturesIn(world),
-    ...(next ? trailOf(next) : []),
+    ...(next ? [...firstPage(next), ...trailOf(next)] : []),
   ];
 }
 

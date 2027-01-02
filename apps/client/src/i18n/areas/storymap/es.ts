@@ -48,6 +48,8 @@ const lines: Lines<typeof storymap> = {
   "storymap.nextFinale.soon": "El final · La octava nota · Muy pronto",
   "storymap.locked.date": "Llega el {date}",
   "storymap.locked.update": "Este capítulo necesita la nueva versión",
+  "storymap.closed":
+    "El modo historia se está echando una siesta. Tus estrellas están a salvo.",
   "storymap.offline":
     "No se cargaron tus estrellas. Por ahora el mapa sale sin ellas.",
 

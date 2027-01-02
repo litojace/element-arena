@@ -80,6 +80,10 @@ const lines: Lines<typeof lobby> = {
   "lobby.unlock.ranks.name": "랭크",
   "lobby.unlock.ranks.text": "시즌 순위표: 내 위치를 확인해요.",
   "lobby.unlock.ranks.locked": "랭크는 Lv {level}에 열림",
+  "lobby.unlock.story.name": "스토리 모드",
+  "lobby.unlock.story.text":
+    "일곱 음과 일곱 키퍼, 그런데 어딘가 음이 어긋났어요. 들으러 가요.",
+  "lobby.unlock.story.locked": "스토리 모드는 Lv {level}에 열림",
   "lobby.unlock.badge": "Lv {level}",
   "lobby.unlock.label": "{label}: 레벨 {level}에 열림",
   "lobby.unlock.kicker": "레벨 {level}",
@@ -87,9 +91,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.unlock.titleOne": "해금: {name}",
   "lobby.unlock.next": "다음",
   "lobby.unlock.nextLine": "{name} · Lv {level}",
-  "lobby.unlock.allOpen": "전부 열렸어요",
   "lobby.unlock.later": "나중에",
   "lobby.unlock.open": "열기",
-  "lobby.unlock.openName": "{name} 열기",
+  "lobby.unlock.ok": "좋아요!",
 };
 export default lines;

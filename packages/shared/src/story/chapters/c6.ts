@@ -25,7 +25,7 @@
  * | T1       | T2       | T4       | T5       | T7       | T8  | S1       | S2       |
  * | 53 → 69% | 24 → 64% | 31 → 58% | 83 → 60% | 19 → 62% | 57% | 74 → 59% | 33 → 65% |
  *
- * A draft until chapter 6 ships (types.ts says what may change after).
+ * A row an app already draws changes only under a new id (types.ts).
  */
 import { STORY_FRAMES } from "../../journey.js";
 import { stickerPackOf } from "../../stickers.js";

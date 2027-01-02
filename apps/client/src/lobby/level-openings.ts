@@ -19,14 +19,16 @@ export const levelOpenings: OpeningSource = {
     const seen = loadSeenLevel(account);
     const due = unlocksDue(seen, level);
     return {
-      openings: due.show.map((u) => ({
-        id: u.id,
-        icon: u.icon,
-        name: unlockName(u),
-        text: unlockText(u),
-        badge: t("lobby.unlock.badge", { level: u.level }),
-        go: () => openFeature(u.id),
-      })),
+      openings: due.show
+        .filter((u) => !u.ownFilm)
+        .map((u) => ({
+          id: u.id,
+          icon: u.icon,
+          name: unlockName(u),
+          text: unlockText(u),
+          badge: t("lobby.unlock.badge", { level: u.level }),
+          go: () => openFeature(u.id),
+        })),
       told: () => {
         if (seen !== due.seen) saveSeenLevel(account, due.seen);
       },

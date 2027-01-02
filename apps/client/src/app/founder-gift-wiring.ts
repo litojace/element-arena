@@ -10,7 +10,9 @@ import {
 } from "../iap/founder-gift";
 import { accountsUI, selected } from "./app-state";
 import { lobbyFree } from "./lobby-free";
-import { maybeShowPremiere } from "./story-intro-wiring";
+import { maybeSayLobbyNote } from "./lobby-note";
+import { maybeShowPremiere, premiereAhead } from "./story-intro-wiring";
+import { toast } from "./toast";
 
 const api = (path: string, body?: unknown) => accountsUI.api(path, body);
 
@@ -34,4 +36,5 @@ function showWhenFree(account: string) {
 export function maybeShowQuietNews() {
   maybeShowFounderGift();
   maybeShowPremiere();
+  maybeSayLobbyNote(() => lobbyFree() && !premiereAhead(), toast);
 }

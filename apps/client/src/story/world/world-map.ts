@@ -3,11 +3,10 @@
  * Raids and the Spire are (screens/raid-hall.ts; owner, 10 Dec 2026): the
  * burst of rays in the story's colour (--mode-story), the masthead with a
  * red Back, Map | Notebook. Opened from PLAY's story card (lobby/menu.ts)
- * and, later, the Plaza's Trailhead.
+ * and the Plaza's Trailhead (lobby/hub.ts).
  *
- * Nothing opens it while story screens are off (story-flag.ts): the
- * entries check storyScreensAllowed(), and so does this, so a stray call
- * in a production build opens nothing.
+ * Nothing opens it while the server hasn't opened the story to this account
+ * (story-flag.ts): the entries check storyScreensAllowed(), and so does this.
  *
  * Markup: world-map-view.ts; state: world-model.ts; styles:
  * themes/poster/story-map.css.
@@ -20,7 +19,8 @@ import { reducedMotion } from "../../reduced-motion";
 import { setMyStory, storyVisited } from "../my-story";
 import { setOpenChapters } from "../next-chapter";
 import { storyScreensAllowed } from "../story-flag";
-import { loadStoryState, type StoryApi } from "./story-state";
+import { storyLeft } from "../story-in-front";
+import { askStoryState, type StoryApi } from "./story-state";
 import {
   firstRegion,
   freshStoryState,
@@ -45,6 +45,7 @@ import {
 } from "./world-flight";
 import { downloadChapters } from "./map-ahead";
 import {
+  askedFirst,
   loadPictures,
   picturesIn,
   picturesLoaded,
@@ -77,6 +78,9 @@ export interface WorldMapHooks {
   film?: ShowFilm;
   /** Back out of the map: to PLAY when it was opened from there. */
   onLeave?(to: WorldLeave): void;
+  /** The server says the story isn't open to them (any more). True: that is
+   *  told, and the map closes; else it opens as it does with no answer. */
+  closed?(): boolean;
   /** The champion whose token walks the trail (else the chapter's lead). */
   champion?(): CharacterId | undefined;
 }
@@ -134,6 +138,8 @@ export function openWorldMap(
     catalog?: StoryCatalog;
     /** Back from this stage's results: open on its chapter (returnView). */
     from?: string;
+    /** They have waited in the clouds already (map-cover.ts). */
+    waited?: boolean;
   } = {},
 ): WorldMapHandle | undefined {
   if (!storyScreensAllowed()) return undefined;
@@ -176,15 +182,17 @@ export function openWorldMap(
     return key ? `[${key}="${CSS.escape(target.getAttribute(key)!)}"]` : "";
   };
   const pageMarkup = (story: StoryState) =>
-    worldMarkup(view, cards, {
-      leave,
-      offline,
-      film: !!hooks.film,
-      state: story,
-      catalog,
-      champion: hooks.champion?.(),
-      read: comicsRead(),
-    });
+    askedFirst(
+      worldMarkup(view, cards, {
+        leave,
+        offline,
+        film: !!hooks.film,
+        state: story,
+        catalog,
+        champion: hooks.champion?.(),
+        read: comicsRead(),
+      }),
+    );
   function render() {
     if (!isOpen || !state) return;
     const key = focusKey();
@@ -314,10 +322,14 @@ export function openWorldMap(
     trail?.destroy();
     list?.stop();
     document.removeEventListener("keydown", onKey, true);
-    if (reducedMotion()) layer.remove();
+    const gone = () => {
+      layer.remove();
+      if (to) storyLeft();
+    };
+    if (reducedMotion()) gone();
     else {
       layer.classList.add("is-leaving");
-      setTimeout(() => layer.remove(), 160);
+      setTimeout(gone, 160);
     }
     if (current === handle) current = undefined;
     if (to) {
@@ -386,7 +398,7 @@ export function openWorldMap(
     });
   };
   /** The page `view` asks for, out of the clouds once its pictures are in. */
-  const arrive = (before?: Promise<unknown>) => {
+  const arrive = (before?: Promise<unknown>, waited = false) => {
     arriving = true;
     const limit = tooLong();
     layer.innerHTML = comingMarkup(view.tab, leave);
@@ -403,6 +415,7 @@ export function openWorldMap(
     return fly({
       down: view.tab === "map" && view.place === "trail",
       limit,
+      waited,
       arriving: () => Promise.race([pictures(), limit]),
       swap() {
         arriving = false;
@@ -553,13 +566,17 @@ export function openWorldMap(
     if (o.from) Object.assign(view, returnView(o.from, cards, catalog));
   }
   const ready = arrive(
-    loadStoryState(hooks.api).then((loaded) => {
+    askStoryState(hooks.api).then((answer) => {
+      if (isOpen && answer.kind === "closed" && hooks.closed?.())
+        return close(leave);
+      const loaded = answer.kind === "open" ? answer.state : undefined;
       // Too late for the clouds: it takes the place of the fresh one.
       const late = !!state;
       if (!isOpen || (late && !loaded)) return;
       take(loaded);
       if (late && !arriving) render();
     }),
+    o.waited,
   ).landed;
   const handle: WorldMapHandle = {
     close: () => close(),

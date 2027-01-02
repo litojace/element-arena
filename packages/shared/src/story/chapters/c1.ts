@@ -7,10 +7,7 @@
  * role Echoes. The ids of the stages kept stay as they were (a stage's
  * number on screen is its place on its trail: T7 reads "Stage 6").
  *
- * A draft until chapter 1 ships: no app reports story content yet, so
- * these rows can still change with the design. Once an app build that
- * reports `since` 1 has shipped, a row an app already draws changes only
- * under a new id (types.ts).
+ * A row an app already draws changes only under a new id (types.ts).
  *
  * The Encores' own numbers (`encore`, `encoreHealth`) hold the human-like
  * bot between 55% and 70% (scripts/balance/story-stages.ts, 22 Dec: before

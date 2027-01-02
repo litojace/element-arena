@@ -25,6 +25,7 @@ import {
   saveSeenLevel,
 } from "../../apps/client/src/feature-unlocks";
 import {
+  leadsTo,
   openingsDue,
   openingsSheet,
   type Opening,
@@ -65,6 +66,12 @@ describe("what is due", () => {
     due.told();
     expect(openingsDue("one").openings).toEqual([]);
   });
+  it("never the story: its film tells of it", () => {
+    const due = reached(1, 2);
+    expect(named(due.openings)).not.toContain("story");
+    due.told();
+    expect(loadSeenLevel("one")).toBe(2);
+  });
   it("nothing for an account this browser meets for the first time", () => {
     hub.level = 30;
     const due = openingsDue("new here");
@@ -91,24 +98,37 @@ describe("the sheet", () => {
       confirm: "Open",
     });
     expect(confirmModal(sheet)).toContain("The Shop · Lv 5");
+    leadsTo(openings)?.();
+    expect(hub.went).toEqual(["plaza"]);
   });
-  it("of several names them all, once, and opens the first", () => {
+  it("of several names each once with its own icon, and leads nowhere", () => {
     const { openings } = reached(2, 5);
-    const sheet = openingsSheet(5, openings);
-    expect(sheet.title).toBe("Unlocked");
-    expect(sheet.confirm).toBe("Open Daily Missions");
-    expect(sheet.lines.map(([name]) => name)).toEqual([
-      "Daily Missions",
-      "The Spire",
-      "The Plaza",
-      "The Shop",
+    const html = confirmModal(openingsSheet(5, openings));
+    const rows = html.match(/<li>.*?<\/li>/g) ?? [];
+    expect(
+      rows.map((row) => [
+        /data-icon="([^"]+)"/.exec(row)?.[1],
+        row
+          .replace(/<[^>]+>/g, " ")
+          .trim()
+          .split(/\s{2,}/),
+      ]),
+    ).toEqual([
+      ["missions", ["Daily Missions", "Lv 3"]],
+      ["spire", ["The Spire", "Lv 3"]],
+      ["home", ["The Plaza", "Lv 4"]],
+      ["shop", ["The Shop", "Lv 5"]],
     ]);
-    openings[0].go();
-    expect(hub.went).toEqual(["missions"]);
+    expect(html).toContain("Ranks · Lv 6");
+    expect(html).toContain('data-icon="unlock"');
+    expect(html).not.toContain("data-ui-cancel");
+    expect(leadsTo(openings)).toBeUndefined();
   });
-  it("says so when nothing is left to open", () => {
-    const { openings } = reached(5, 6);
-    expect(confirmModal(openingsSheet(6, openings))).toContain("All unlocked!");
+  it("speaks of nothing next once every level has opened its own", () => {
+    for (const seen of [4, 5])
+      expect(
+        confirmModal(openingsSheet(6, reached(seen, 6).openings)),
+      ).not.toContain("Next");
   });
 });
 
@@ -146,11 +166,12 @@ describe("a raid boss that opened", () => {
     const { openings } = opened([], ["grumblecrag"], 6);
     const sheet = openingsSheet(6, openings);
     expect(sheet.kicker).toBe("Level 6");
-    expect(sheet.lines.map(([name]) => name)).toEqual([
-      "The Shop",
-      "Ranks",
-      "Cragmuff",
-    ]);
+    const html = confirmModal(sheet);
+    expect(
+      [...html.matchAll(/<li>.*?<span>(.*?)<\/span>/g)].map((row) => row[1]),
+    ).toEqual(["The Shop", "Ranks", "Cragmuff"]);
+    // The boss by its face: the raids' book reads as the story in a list.
+    expect(html.match(/<li><img /g)).toHaveLength(1);
   });
   it("is no news to an account this browser meets for the first time", () => {
     hub.level = 30;

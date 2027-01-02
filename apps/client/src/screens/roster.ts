@@ -252,7 +252,7 @@ export function openRoster(
       return;
     hooks.choose(c);
     if (o.room) render();
-    else panel.close();
+    else panel.dismiss();
   };
   const onClick = (event: MouseEvent) => {
     const t = (event.target as Element).closest<HTMLElement>("button");

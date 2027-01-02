@@ -26,7 +26,6 @@ import {
   stepOn,
   waitsForReply,
 } from "../../apps/client/src/story/comic/comic-reader";
-import { STORY_MODE_ON } from "../../apps/client/src/story/story-flag";
 import {
   actorFrame,
   finalMood,
@@ -611,10 +610,7 @@ describe("a panel playing (motion comic)", () => {
   });
 });
 
-describe("the story flag", () => {
-  it("is off: no player can open a story screen", () => {
-    expect(STORY_MODE_ON).toBe(false);
-  });
+describe("the comic's ways in", () => {
   it("only development builds open the comic, from main.ts alone", () => {
     const src = join(__dirname, "../../apps/client/src");
     const files: string[] = [];

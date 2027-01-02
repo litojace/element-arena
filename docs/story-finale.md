@@ -1,8 +1,8 @@
 # The story's finale, "The Eighth Note": how it is built
 
 The design is `docs/story/finale.md` on the branch `claude/story-design`.
-This page holds what the build measured and decided. Story mode is off for
-players (`STORY_MODE_ON`, `STORY_ENABLED`) and the finale is unreleased.
+This page holds what the build measured and decided. Who gets the story, and
+when: [story-server.md](story-server.md), "The switches".
 
 ## The Octave: seven Keepers in one room
 

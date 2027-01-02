@@ -1,40 +1,21 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-// While story mode is off for a player, the game is as it was before the
-// story had a card, a premiere and its two signs: the same Lobby, the same
-// PLAY screen, no request, and none of the premiere's code fetched
+// While the server hasn't opened the story to a player, the game is as it was
+// before the story had a card, a premiere and its two signs: the same Lobby,
+// the same PLAY screen, and none of the premiere's code fetched
 // (apps/client/src/story/intro/, story/premiere/).
-const app = vi.hoisted(() => ({
-  api: vi.fn(() => Promise.reject(new Error("not asked for"))),
-}));
-vi.mock("../../apps/client/src/app/app-state", () => ({
-  accountsUI: { account: { id: "one" }, api: app.api },
-  onStateChange: () => () => undefined,
-}));
-import { refreshFinishedChapters } from "../../apps/client/src/app/story-finished-wiring";
 import {
   playModesBody,
   type PlayModesOptions,
 } from "../../apps/client/src/play-modes";
 import { syncStoryCard } from "../../apps/client/src/story/intro/lobby-card";
 import { storyUntold } from "../../apps/client/src/story/intro/story-now";
-import { myStory } from "../../apps/client/src/story/my-story";
-import { STORY_MODE_ON } from "../../apps/client/src/story/story-flag";
 
 const src = join(__dirname, "../../apps/client/src");
-afterEach(() => vi.unstubAllEnvs());
 
-describe("with story mode off", () => {
-  it("nothing is asked of the server in a production build", async () => {
-    vi.stubEnv("DEV", false);
-    if (STORY_MODE_ON) return;
-    await refreshFinishedChapters();
-    expect(app.api).not.toHaveBeenCalled();
-    expect(myStory()).toBeUndefined();
-  });
-
+describe("with the story closed", () => {
   const play: PlayModesOptions = {
     fighter: "voltkit",
     partySize: 0,

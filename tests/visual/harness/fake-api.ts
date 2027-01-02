@@ -381,6 +381,9 @@ window.fetch = async (input, init) => {
         (f.__tourEnds ??= []).push(end);
         return Response.json({ ok: true });
       }
+      // (A spec may hold the answer back.)
+      await (window as unknown as { __tourAnswers?: Promise<void> })
+        .__tourAnswers;
       return Response.json({ tour: f.__tour ?? null });
     }
     // The library avatar (migration 20261119100000): window.__avatar is

@@ -17,21 +17,33 @@
 import { menuIcon, type IconName } from "./menu-icons";
 import "./feature-unlocks.css";
 import { t } from "./i18n";
+import { storyScreensAllowed } from "./story/story-flag";
 
-export type Feature = "missions" | "spire" | "plaza" | "shop" | "ranks";
+export type Feature =
+  "missions" | "spire" | "plaza" | "shop" | "ranks" | "story";
 export interface FeatureUnlock {
   id: Feature;
   /** The player level that opens it. */
   level: number;
   icon: IconName;
+  /** Told by a film of its own (story/premiere/), not by the "Unlocked" sheet. */
+  ownFilm?: true;
 }
 /**
- * In the order a new player meets them. The Spire opens beside Missions
- * (owner, 1 Jan 2027); its floors above the gate ask for more
+ * In the order a new player meets them. The first win reaches Lv 2 (the
+ * First Win XP, migration 20261126120000) and opens the story, which is also
+ * Getting started's next step. The Spire opens beside Missions (owner, 1 Jan
+ * 2027); its floors above the gate ask for more
  * (packages/shared/src/spire-gate.ts). Their words are unlockName() and
  * unlockText(), in the player's language.
  */
 export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
+  {
+    id: "story",
+    level: 2,
+    icon: "book",
+    ownFilm: true,
+  },
   {
     id: "missions",
     level: 3,
@@ -58,6 +70,10 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
     icon: "leaderboard",
   },
 ];
+/** Those there are for whoever is signed in: the story only where the server
+ *  has opened it to them, so it is never promised to anyone else. */
+const unlocksNow = () =>
+  FEATURE_UNLOCKS.filter((u) => u.id !== "story" || storyScreensAllowed());
 const BY_ID = Object.fromEntries(
   FEATURE_UNLOCKS.map((u) => [u.id, u]),
 ) as Record<Feature, FeatureUnlock>;
@@ -66,22 +82,27 @@ export const unlockOf = (feature: Feature) => BY_ID[feature];
 export const unlockName = (u: FeatureUnlock) => t(`lobby.unlock.${u.id}.name`);
 export const unlockText = (u: FeatureUnlock) => t(`lobby.unlock.${u.id}.text`);
 
+let anyLevel = false;
+/** The server lets this account in at any level (story/server-word.ts). */
+export function openAtAnyLevel(yes: boolean) {
+  anyLevel = yes;
+}
 /**
  * Whether a feature is still locked at this level. While the account loads
  * (no level yet) nothing is: a padlock never flashes on for a player who
  * has the feature.
  */
 export function featureLocked(feature: Feature, level: number | undefined) {
-  return level !== undefined && level < BY_ID[feature].level;
+  return !anyLevel && level !== undefined && level < BY_ID[feature].level;
 }
 /** The level a feature still locked at this level opens at. */
 export const opensAt = (feature: Feature, level: number | undefined) =>
   featureLocked(feature, level) ? BY_ID[feature].level : undefined;
 /** The features still locked at this level. */
 export function lockedFeatures(level: number | undefined): Feature[] {
-  return FEATURE_UNLOCKS.filter((u) => featureLocked(u.id, level)).map(
-    (u) => u.id,
-  );
+  return unlocksNow()
+    .filter((u) => featureLocked(u.id, level))
+    .map((u) => u.id);
 }
 /**
  * What a tap on a locked feature says. Short: a toast is one line on a
@@ -92,12 +113,12 @@ export function lockedMessage(feature: Feature) {
 }
 /** The features levels `from` (exclusive) to `to` (inclusive) open. */
 export function unlocksBetween(from: number, to: number) {
-  return FEATURE_UNLOCKS.filter((u) => u.level > from && u.level <= to);
+  return unlocksNow().filter((u) => u.level > from && u.level <= to);
 }
 
 /** The next feature above this level, if there is one. */
 export const nextUnlock = (level: number) =>
-  FEATURE_UNLOCKS.find((u) => u.level > level);
+  unlocksNow().find((u) => u.level > level);
 
 const KEY = (account: string) => `arena-unlocks:${account}`;
 /** The level this browser last showed this account its unlocks for. */

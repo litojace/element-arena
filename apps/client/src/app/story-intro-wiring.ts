@@ -11,7 +11,11 @@ import { openStoryFromLobby } from "../lobby/menu";
 import { noteStoryVisit, premiereDue } from "../story/intro/my-moment";
 import type { ComicAudio } from "../story/comic/comic-sounds";
 import { onMyStory, onStoryVisit } from "../story/my-story";
-import { lobbyFree } from "./lobby-free";
+import { onStoryAtHand, storyAtHand } from "../story/story-ahead";
+import { storyLeft } from "../story/story-in-front";
+import { lobbyJustFree, watchLobbyMoment } from "./lobby-moment";
+import { taughtThisVisit } from "./lobby-visit";
+import { clearPlainToast } from "./toast";
 
 let audio: ComicAudio | undefined;
 export function bindStoryIntro(deps: { audio: ComicAudio }) {
@@ -21,66 +25,57 @@ export function bindStoryIntro(deps: { audio: ComicAudio }) {
     maybeShowPremiere();
   });
   onStoryVisit(noteStoryVisit);
+  onStoryAtHand(maybeShowPremiere);
+  watchLobbyMoment();
 }
 
 /** The premiere is up, or its pictures are being made. */
 let premiere: "none" | "making" | "up" = "none";
 export const premiereUp = () => premiere === "up";
+/** It is up, being made, or may be a moment from now. */
+export const premiereAhead = () =>
+  premiere !== "none" || (!!premiereDue() && lobbyJustFree());
 
 /**
- * The story's premiere, once per account: at the first free Lobby after the
- * story opens to them. Not free any more once it is ready: it waits for the
- * next one.
+ * The story's premiere, once per account: as the Lobby comes free after the
+ * story opens to them, on a visit without the training or the tour. Never
+ * over somebody who has begun something there (lobby-moment.ts): not ready by
+ * then, it waits for the next time the Lobby comes free.
+ *
+ * "Start chapter 1" stands at its end, a few seconds in for who skips it: on
+ * a slow line the clouds then stood for half a minute (2 Jan 2027). So what
+ * comes behind it is on the device first (story-ahead.ts). The Lobby's card
+ * opens the map at any time, and the film can be played from there.
  */
 export function maybeShowPremiere() {
-  if (premiere !== "none" || !premiereDue() || !lobbyFree()) return;
+  if (premiere !== "none" || taughtThisVisit() || !premiereDue()) return;
+  if (!storyAtHand() || !lobbyJustFree()) return;
   premiere = "making";
   void playPremiere()
     .catch((error: unknown) =>
       console.error("story premiere: could not play", error),
     )
-    .finally(() => (premiere = "none"));
-}
-
-const make = async () => {
-  const { makePremiere } = await import("../story/premiere/premiere");
-  return makePremiere(audio);
-};
-/** Made ahead (makePremiereReady), till it is shown or dropped. */
-let ready: ReturnType<typeof make> | undefined;
-/** Make the film while something else is read (the sheet that says the story
- *  is open), so it starts the moment they ask for it. */
-export function makePremiereReady() {
-  if (premiere !== "none" || ready || !premiereDue()) return;
-  const mine = (ready = make());
-  mine.catch((error: unknown) => {
-    console.error("story premiere: could not be made ahead", error);
-    if (ready === mine) ready = undefined;
-  });
-}
-/** They won't watch it now: its pictures don't wait in memory. */
-export function dropReadyPremiere() {
-  const mine = ready;
-  ready = undefined;
-  // (One that failed has said so, above.)
-  mine?.then((film) => film.close()).catch(() => {});
-}
-/** The one made ahead, if it is still of who they are; or one made now. */
-async function madeFilm() {
-  const mine = ready;
-  ready = undefined;
-  const film = await mine?.catch(() => undefined);
-  if (film?.fits()) return film;
-  film?.close();
-  return make();
+    .finally(() => (premiere = "none"))
+    .then((choice) => {
+      // Back on the Lobby: today's gift or a thank-you waited behind it.
+      if (choice === "back") storyLeft();
+    });
 }
 
 async function playPremiere() {
-  const film = await madeFilm();
-  const note = premiereDue();
+  const { makePremiere } = await import("../story/premiere/premiere");
+  const film = await makePremiere(audio);
+  const due = premiereDue();
   // Kept before it shows: what can't be remembered would come every time.
-  if (!note || !lobbyFree() || !film.fits() || !note()) return film.close();
+  if (!due || !lobbyJustFree() || !film.fits() || !due.begins()) {
+    film.close();
+    return undefined;
+  }
+  // (A line said on the way back to the Lobby would lie over its first words.)
+  clearPlainToast();
   premiere = "up";
   const choice = await film.show();
+  due.ended();
   if (choice === "start") openStoryFromLobby(STORY_CHAPTERS[0].stages[0].id);
+  return choice;
 }

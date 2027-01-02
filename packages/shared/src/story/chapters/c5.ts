@@ -4,7 +4,7 @@
  * and docs/story/05-rewards.md, as on claude/story-design at 22 Dec 2026.
  * There is no T7: a stage's number on screen is its place on its trail.
  *
- * A draft until chapter 5 ships (types.ts says what may change after). Its
+ * A row an app already draws changes only under a new id (types.ts). Its
  * knockout finish joins its row once it is in the game: a row never names a
  * reward an app can't give.
  */

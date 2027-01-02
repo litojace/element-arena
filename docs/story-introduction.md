@@ -13,13 +13,37 @@ interrupts a fight, repeats or blocks play:
 
 ## Who sees it
 
-`storyShown()` in `story/world/story-entry.ts` is the one gate: it asks
-today's switch (`STORY_MODE_ON`), and an account opened early would be
-answered there too. Everything outside the story asks `myStoryNow()`
+`storyShown()` in `story/world/story-entry.ts` is the one gate: the server has
+said the story is open to this account ([story-server.md](story-server.md),
+"What the game asks"). Everything outside the story asks `myStoryNow()`
 (`story/intro/my-moment.ts`), which is undefined while the story doesn't
-show to this player, below `STORY_OPENS_AT_LEVEL`, for a guest, and until
-the server has sent the story's state. With the story off nothing is drawn,
-asked for or fetched (`tests/unit/story-intro-off.test.ts`).
+show to this player, below its level (`feature-unlocks.ts`), and until
+the server has sent the story's state. Until then nothing is drawn or
+fetched (`tests/unit/story-intro-off.test.ts`).
+
+The story opens at level 2, with the first win (owner, 1 Jan 2027: "Mở ở cấp
+2"). The premiere says so, in place of the "Unlocked" sheet (`ownFilm` in
+`feature-unlocks.ts`): one of them, never both. It comes at the next free
+Lobby, and waits for a visit without a lesson: after the training or the tour
+a player wants to play (`app/lobby-visit.ts`). It is kept as seen at its end,
+or when it is skipped to there, so a game closed in the middle shows it
+again, three times at most (`PREMIERE_TRIES`).
+
+**It never jumps in front of somebody.** It starts only as the Lobby comes
+free (they come in, or close a screen of it), within 10 s and before they have
+pressed anything there (`app/lobby-moment.ts`). "Start chapter 1" stands at its
+end, so it also waits until what that leads to is on the device
+(`story/story-ahead.ts`). On a slow line that can come while they play about in
+the Lobby: then the film waits for the next time the Lobby comes free. After
+five minutes it waits for the downloads no longer. The story's card never
+waits for any of this: it opens the map at once, and who went there first finds
+the film behind the map's INTRO button.
+
+While the player is in the story, on its map, in a comic or between two
+stages, nothing of the Lobby's comes up by itself
+(`story/story-in-front.ts`). What the story's XP opened meanwhile stands on
+one sheet when they are back on the Lobby ([onboarding.md](onboarding.md),
+"Side systems open by level").
 
 ## The Lobby's card: the chapter's poster
 
@@ -66,12 +90,8 @@ change in their time (`castActs` in `comic/comic-stage.ts`). A comic on Low
 shows each panel as it ends; in a film that had you startled before the wrong
 note came.
 
-Making it takes a few seconds (its pictures, rigs and sounds). Where
-something else is read just before, `makePremiereReady()`
-(`app/story-intro-wiring.ts`) makes it then, `maybeShowPremiere()` shows it at
-once, and `dropReadyPremiere()` lets it go when they'd rather not. One made
-ahead is made again if the fighter, the outfit or the language has changed
-since (`tests/unit/premiere-gate.test.ts`).
+Making it takes a few seconds (its pictures, rigs and sounds): that is done
+behind the Lobby, which stays the player's own until the film is ready.
 
 | #   | Picture                                                                       | What a new player learns               |
 | --- | ----------------------------------------------------------------------------- | -------------------------------------- |

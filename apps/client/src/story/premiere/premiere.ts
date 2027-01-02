@@ -12,7 +12,8 @@ import { wornSkin } from "../../fighter-selection";
 import { locale, t } from "../../i18n";
 import { CLOSE_MS } from "../comic/comic-screen";
 import { sceneryOf } from "../comic/comic-backdrops";
-import { loadPictures } from "../comic/scenery/pictures";
+import { loadPictures, pictureUrl } from "../comic/scenery/pictures";
+import { waterFiles } from "../comic/water/water-sheets";
 import { holdSkip } from "../hold-skip";
 import { PREMIERE_FILM, TITLE_CUES } from "./film";
 import { makeFilm, type Film, type FilmAudio } from "./film-player";
@@ -41,13 +42,24 @@ const starring = () => ({
   words: locale(),
 });
 
+const pictureNames = () => [...sceneryOf(PREMIERE_FILM), ...TITLE_PICTURES];
+/** The files of its places and waters, once each, to have on the device first
+ *  (story-ahead.ts). Its cast's come as it is made: each rig knows its own. */
+export const premierePictures = () =>
+  [
+    ...new Set([
+      ...pictureNames().map(pictureUrl),
+      ...waterFiles(PREMIERE_FILM.pages),
+    ]),
+  ].map((src) => ({ src }));
+
 /** Make the film and its title: their pictures, rigs and sounds. Without
  *  all its pictures (offline) there is no film: it fails, and says which. */
 export async function makePremiere(
   audio: FilmAudio | undefined,
 ): Promise<Premiere> {
   const made = starring();
-  const pictures = [...sceneryOf(PREMIERE_FILM), ...TITLE_PICTURES];
+  const pictures = pictureNames();
   const [film, loaded] = await Promise.all([
     makeFilm(
       { comic: PREMIERE_FILM, titleCues: TITLE_CUES, song: PREMIERE_SONG },

@@ -31,7 +31,7 @@ function lines(now: StoryNow): string[] {
   }
 }
 
-/** `why`: why it can't be played now ("Unlocks at level 7"). */
+/** `why`: why it can't be played now ("Unlocks at level 2"). */
 export function storyPlayCard(now: StoryNow, why?: string) {
   const line = (why ? [why] : lines(now))
     .map((l) => `<span>${esc(l)}</span>`)

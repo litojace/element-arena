@@ -22,6 +22,7 @@ import { t } from "./i18n";
 import { menuIcon } from "./menu-icons";
 import { reducedMotion } from "./reduced-motion";
 import { esc } from "./ui/components";
+import { PANEL_EVENT } from "./ui/panel-event";
 import { sayNo } from "./ui/say-no";
 import { storyPlayCard } from "./story/intro/play-card";
 import type { StoryNow } from "./story/intro/story-now";
@@ -55,8 +56,8 @@ export interface PlayModesOptions {
   /**
    * The story mode's card on Solo, first, and where you are in
    * it (story/intro/play-card.ts): only while story screens are allowed
-   * (story/world/story-entry.ts storyShown()), so no player sees it while
-   * the mode is off.
+   * (story/world/story-entry.ts storyShown()), so nobody sees it whom the
+   * server hasn't opened the story to.
    */
   story?: StoryNow;
   /** Why a choice can't be picked now ("Lv 5"…), or undefined. */
@@ -375,13 +376,18 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
     if (!open) return;
     open = false;
     document.removeEventListener("keydown", onKey, true);
-    if (reducedMotion()) layer.remove();
+    const gone = () => {
+      layer.remove();
+      // Back on the Lobby: what waited for it may come (a hub panel's rule).
+      if (!picked) document.dispatchEvent(new Event(PANEL_EVENT));
+    };
+    if (reducedMotion()) gone();
     else {
       layer.classList.add("is-leaving");
       // The Lobby is on its way back: its den moves from this frame
       // (lobby-screen.ts LOBBY_HIDERS).
       layer.setAttribute("data-ui-leaving", "");
-      setTimeout(() => layer.remove(), 160);
+      setTimeout(gone, 160);
     }
     if (current === handle) current = undefined;
     if (!picked) back?.focus?.({ preventScroll: true });

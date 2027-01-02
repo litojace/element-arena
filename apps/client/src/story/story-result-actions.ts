@@ -5,6 +5,7 @@
  */
 import type { CueId } from "../sfx-recipes";
 import { SAVE_WAIT_MS, whenStorySaveEnds } from "./story-result-store";
+import { toTheNextScreen } from "./story-in-front";
 import { hasMapOrigin, returnToStoryMap } from "./world/map-return";
 
 /** What the sheet's buttons do, handed over once by main.ts. */
@@ -30,8 +31,11 @@ export async function playAgain(stageId: string, encore: boolean) {
   if (starting || !deps) return;
   starting = true;
   try {
-    await deps.leave(false);
-    await deps.askStage(stageId, encore);
+    const { leave, askStage } = deps;
+    await toTheNextScreen(async () => {
+      await leave(false);
+      await askStage(stageId, encore);
+    });
   } finally {
     starting = false;
   }
@@ -53,7 +57,10 @@ export async function leaveStage(code: string, stageId: string, won: boolean) {
         stage: stageId,
         waitedMs: SAVE_WAIT_MS,
       });
-    if (await deps.leave(false)) returnToStoryMap(stageId);
+    const { leave } = deps;
+    await toTheNextScreen(async () => {
+      if (await leave(false)) returnToStoryMap(stageId);
+    });
   } finally {
     leaving = false;
   }

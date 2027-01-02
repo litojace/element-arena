@@ -54,6 +54,7 @@ export const storymap = {
   "storymap.nextFinale.soon": "Finale · The Eighth Note · Coming soon",
   "storymap.locked.date": "Out {date}",
   "storymap.locked.update": "This chapter needs the new version",
+  "storymap.closed": "Story Mode is taking a nap. Your stars are safe.",
   "storymap.offline":
     "Couldn't load your stars. Here's the map without them for now.",
 

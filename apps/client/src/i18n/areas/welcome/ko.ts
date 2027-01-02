@@ -188,6 +188,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.bot.title": "첫 매치 하기",
   "welcome.guide.bot.hint":
     "쉬움 봇과 짧은 매치. 움직이고, 피하고, 스킬을 써 봐요.",
+  "welcome.guide.story.title": "스토리 첫 스테이지 깨기",
+  "welcome.guide.story.hint":
+    "음 하나가 어긋났어요. 누구 음인지 알아보러 가요.",
   "welcome.guide.raid.title": "Cragmuff 물리치기",
   "welcome.guide.raid.hint": "첫 보스예요. 혼자서도 괜찮아요.",
   "welcome.guide.wear.title": "첫 보상 장착하기",

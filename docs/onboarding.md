@@ -40,16 +40,17 @@ were found for any of these games, so none are quoted here.
 
 ## What we do
 
-| Moment               | What                                                                                                                                     | Where                |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| First loading        | It opens into the **training match**, then choosing a fighter                                                                            | `training/`          |
-| First Lobby          | A new guest's **save your account** warning                                                                                              | `guest-warning.ts`   |
-| After it (level ≤ 5) | **Lobby tour**: 6 spotlights (PLAY, rail, cards, fighter, Lobby/Plaza, Menu). Skip on every step, no confirmation. Esc skips, → is Next. | `hub-tour.ts`        |
-| Lobby                | **Getting started**: 3 steps (bot match, Cragmuff, wear the reward)                                                                      | `getting-started.ts` |
-| First battle         | **Training match**: time stops, the real button lights up, the player presses it (below)                                                 | `training/`          |
-| Levels 2 to 6        | **Unlocked** dialog: the side system that level opened (Missions, the Spire, the Plaza, the Shop, Ranks), or a raid boss                 | `feature-unlocks.ts` |
-| First visit          | Feature tips already in place: Plaza help (desktop), Spire guide, mission "how to complete"                                              | each screen          |
-| Any time             | **How to play**: Basics, Battle, Controls, Modes, Progress, Plaza & friends; Go buttons open the feature; "Replay the Lobby tour"        | `how-to-play.ts`     |
+| Moment               | What                                                                                                                                     | Where                       |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| First loading        | It opens into the **training match**, then choosing a fighter                                                                            | `training/`                 |
+| First Lobby          | A new guest's **save your account** warning                                                                                              | `guest-warning.ts`          |
+| After it (level ≤ 5) | **Lobby tour**: 6 spotlights (PLAY, rail, cards, fighter, Lobby/Plaza, Menu). Skip on every step, no confirmation. Esc skips, → is Next. | `hub-tour.ts`               |
+| Lobby                | **Getting started**: 4 steps (bot match, the story's first stage, Cragmuff, wear the reward)                                             | `getting-started.ts`        |
+| First battle         | **Training match**: time stops, the real button lights up, the player presses it (below)                                                 | `training/`                 |
+| Level 2              | **The story's film**, after the first win ([story-introduction.md](story-introduction.md))                                               | `app/story-intro-wiring.ts` |
+| Levels 2 to 6        | **Unlocked** dialog: what has opened since (Missions, the Spire, the Plaza, the Shop, Ranks, a raid boss), on one sheet                  | `lobby/openings.ts`         |
+| First visit          | Feature tips already in place: Plaza help (desktop), Spire guide, mission "how to complete"                                              | each screen                 |
+| Any time             | **How to play**: Basics, Battle, Controls, Modes, Progress, Plaza & friends; Go buttons open the feature; "Replay the Lobby tour"        | `how-to-play.ts`            |
 
 Rules kept:
 
@@ -341,6 +342,7 @@ card lists it ("75 First Win bonus").
 
 | Level | Opens          | Where its padlock shows                           |
 | ----- | -------------- | ------------------------------------------------- |
+| 2     | Story Mode     | PLAY's story card, the guide's step               |
 | 3     | Daily Missions | Rail, the Missions card                           |
 | 3     | The Spire      | PLAY's Spire (the Raids list shows its tile then) |
 | 4     | The Plaza      | The Lobby / Plaza switch                          |
@@ -350,7 +352,16 @@ card lists it ("75 First Win bonus").
 - A locked button stays where it is with a pill, "Lv 3"; a tap says "Daily
   Missions open at Lv 3". A level that opens something shows the
   **Unlocked** dialog once on the Lobby (level, the feature in one line,
-  what opens next, Open / Later). Several levels at once share one dialog.
+  what opens next while something does, Open / Later). However much opened,
+  one dialog names it all: a row each with its own icon, an open padlock on
+  the block, and one button that only closes it, since none of them is the one
+  to go to. Its rows come from a list of sources (`lobby/openings.ts`: a new
+  kind of thing that opens is a source there, never a dialog of its own).
+- That dialog waits while something else is in front: the tour and the
+  answer on it, another screen, PLAY's modes, and the story, from its map
+  through a stage and back. So a chapter played in one go ends in one dialog,
+  not one between every two stages. Its toasts wait too: Getting started's
+  count stays on its card when the dialog is due.
 - **Raids** can be looked into from the start. Each boss opens by its own two
   doors, the story or the raids ([boss-raid.md](boss-raid.md), "How a boss
   opens"), and the same dialog tells of it. The guide's boss step goes to
@@ -369,6 +380,11 @@ card lists it ("75 First Win bonus").
 - Who this touched when it shipped (production, 26 Nov): 32 accounts; of
   the 9 seen in the week before, 6 were level 7 or above (no padlocks), 2
   level 1 and 1 level 3.
+- Story Mode is in the list only for a player the server has opened it to
+  ([story-server.md](story-server.md), "What the game asks"): nobody else
+  reads that it is next. It has no row in the dialog: its film says it.
+- The server can let one account in at any level (`openAtAnyLevel`): then
+  nothing in this table waits.
 - To move a feature, change its level in `FEATURE_UNLOCKS`; the padlocks,
   the messages, the dialog and the tests' table follow.
 

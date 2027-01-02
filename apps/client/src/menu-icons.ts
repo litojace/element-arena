@@ -103,6 +103,9 @@ const paths = {
     '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.8" r="2.7"/><path d="M6.9 17.4a5.3 5.3 0 0 1 10.2 0"/>',
   /** A padlock: Lock in, and a room seat's Locked tag. */
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  /** The same padlock, open: several things opened at once. */
+  unlock:
+    '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.8-1.2"/>',
   /** A circle struck through: Block. */
   block: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
   /** A bin: Remove, Delete. */

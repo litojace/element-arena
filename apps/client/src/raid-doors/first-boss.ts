@@ -9,6 +9,8 @@ import {
 } from "../../../../packages/shared/src/raid-roster";
 import { RAIDS_OPEN_LEVEL } from "../../../../packages/shared/src/raid-doors";
 import { accountsUI } from "../app/app-state";
+import { opensAt } from "../feature-unlocks";
+import { levelNow } from "../lobby/hub";
 import { openStoryFromLobby } from "../lobby/menu";
 import { storyDoorOf } from "./story-door";
 
@@ -26,9 +28,13 @@ const storyStage = () => {
 export const firstBossBeaten = () =>
   !!accountsUI.raidClears[FIRST] || accountsUI.storyBosses.includes(FIRST);
 
-/** The level to wait for, when there is no way to it yet. */
-export const firstBossLock = () =>
-  raidIsOpen() || storyStage() ? undefined : RAIDS_OPEN_LEVEL;
+/** The level to wait for, when there is no way to it yet: the story's or the
+ *  raids', whichever opens first. */
+export const firstBossLock = () => {
+  if (raidIsOpen() || storyStage()) return undefined;
+  const story = storyDoorOf(FIRST) && opensAt("story", levelNow());
+  return Math.min(story ?? RAIDS_OPEN_LEVEL, RAIDS_OPEN_LEVEL);
+};
 
 export function goToFirstBoss() {
   const stage = storyStage();

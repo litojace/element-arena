@@ -48,6 +48,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.nextFinale.soon": "최종장 · 여덟 번째 음 · 곧 공개",
   "storymap.locked.date": "{date} 공개",
   "storymap.locked.update": "이 챕터는 새 버전이 필요해요",
+  "storymap.closed": "스토리 모드가 낮잠 중이에요. 별은 그대로 있어요.",
   "storymap.offline":
     "별을 불러오지 못했어요. 지금은 별 없이 지도만 보여 줄게요.",
 

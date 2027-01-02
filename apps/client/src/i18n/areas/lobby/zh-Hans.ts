@@ -76,6 +76,10 @@ const lines: Lines<typeof lobby> = {
   "lobby.unlock.ranks.name": "段位",
   "lobby.unlock.ranks.text": "赛季排行榜：看看你排第几。",
   "lobby.unlock.ranks.locked": "段位 Lv {level} 解锁",
+  "lobby.unlock.story.name": "剧情模式",
+  "lobby.unlock.story.text":
+    "七个音，七只守音兽，偏偏有哪里跑了调。快去听听看。",
+  "lobby.unlock.story.locked": "剧情模式 Lv {level} 解锁",
   "lobby.unlock.badge": "Lv {level}",
   "lobby.unlock.label": "{label}：{level} 级解锁",
   "lobby.unlock.kicker": "{level} 级",
@@ -83,9 +87,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.unlock.titleOne": "已解锁：{name}",
   "lobby.unlock.next": "下一个",
   "lobby.unlock.nextLine": "{name} · Lv {level}",
-  "lobby.unlock.allOpen": "全部已解锁",
   "lobby.unlock.later": "稍后",
   "lobby.unlock.open": "打开",
-  "lobby.unlock.openName": "打开{name}",
+  "lobby.unlock.ok": "太棒了！",
 };
 export default lines;

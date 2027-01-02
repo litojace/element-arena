@@ -48,6 +48,8 @@ const lines: Lines<typeof storymap> = {
   "storymap.nextFinale.soon": "Đoạn Kết · Nốt Thứ Tám · Sắp ra mắt",
   "storymap.locked.date": "Ra mắt {date}",
   "storymap.locked.update": "Chương này cần bản mới",
+  "storymap.closed":
+    "Cốt truyện đang ngủ một giấc. Sao của bạn vẫn còn nguyên.",
   "storymap.offline":
     "Chưa tải được sao của bạn. Bản đồ tạm thời chưa hiện sao.",
 

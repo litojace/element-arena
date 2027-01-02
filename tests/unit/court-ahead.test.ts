@@ -17,6 +17,8 @@ vi.mock("../../apps/client/src/courts/modeled-pictures", () => ({
 /** What has been asked for, in order; each answered at once. */
 let asked: string[];
 let fighting: boolean, saveData: boolean, offline: boolean;
+/** The story's map or a comic is up. */
+let story: boolean;
 /** Each picture takes this long to come (ms); the ones cut off on the way. */
 let slow: number, cut: string[];
 const run = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
@@ -39,9 +41,10 @@ beforeEach(() => {
   asked = [];
   cut = [];
   slow = 0;
-  fighting = saveData = offline = false;
+  fighting = saveData = offline = story = false;
   vi.stubGlobal("document", {
     body: { classList: { contains: () => fighting } },
+    querySelector: () => (story ? {} : null),
   });
   vi.stubGlobal("navigator", {
     get connection() {
@@ -132,6 +135,21 @@ it("never during a fight, nor for a player who saves data", async () => {
   void saving(LAGOON);
   await run(60_000);
   expect(asked).toEqual([]);
+});
+
+it("leaves the line to the story while that is in front, never a room's own", async () => {
+  const courtsAhead = await visit();
+  story = true;
+  void courtsAhead();
+  await run(60_000);
+  expect(asked).toEqual([]);
+  story = false;
+  await run(1000);
+  expect(asked).toEqual(DUELS);
+  story = true;
+  void courtsAhead(LAGOON);
+  await run();
+  expect(asked.slice(3)).toEqual(["raid-lagoon-floor", "raid-lagoon-around"]);
 });
 
 it("offline it stops, and the next room asks again", async () => {

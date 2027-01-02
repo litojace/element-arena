@@ -136,7 +136,54 @@
   font-size: var(--fs-small);
   font-weight: 700;
 }
+/* Several at once: a row each, its icon, its name and its level. */
+.unlock-list {
+  margin: 8px 0 4px;
+  padding: 6px 12px;
+  list-style: none;
+  background: var(--fill-well);
+}
+.unlock-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+}
+.unlock-list svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+/* A boss's face, centered in the icons' column. */
+.unlock-list img {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 -2px;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.unlock-list span {
+  flex: 1;
+  min-width: 0;
+}
+.unlock-list b {
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.unlock-list .is-next {
+  margin-top: 4px;
+  border-top: 1px solid var(--ui-line);
+  color: var(--ui-dim);
+}
 @media (max-height: 500px) {
+  .unlock-list {
+    margin: 4px 0;
+    padding: 4px 10px;
+  }
+  .unlock-list li {
+    min-height: 28px;
+  }
   .unlock-art {
     width: 64px;
     height: 64px;

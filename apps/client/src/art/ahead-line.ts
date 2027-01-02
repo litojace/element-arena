@@ -3,13 +3,15 @@
  * dens, the skill tiles, the courts…): a few at a time, what a player can
  * reach first in front. What they have opened comes before all of it: nothing
  * new starts while a picture of the screen they look at is still on its way,
- * nor in a match (docs/loading-screens.md, "What is open comes first").
+ * while the story is in front (its pages ask for their own as they turn), nor
+ * in a match (docs/loading-screens.md, "What is open comes first").
  *
  * The browser can't do this alone. It raises a shown picture's priority, but
  * never takes back what it already asked for: with the Plaza's 158 pictures
  * sent at once, the raids' posters came after all of them.
  */
 import { betweenMatches } from "../app/between-matches";
+import { storyInFront } from "../story/story-in-front";
 
 /** How many downloads are on their way at once: a screen opened now waits
  *  for these and no more. */
@@ -77,16 +79,25 @@ export function playerWaitsFor<T>(job: Promise<T>): Promise<T> {
   return job;
 }
 
+/** What may start now: behind the story, only what a room waits for. */
+const mayStart = () =>
+  neededNow.size || screenWaits()
+    ? []
+    : storyInFront()
+      ? waiting.filter(({ of }) => of === "raid room")
+      : waiting;
+
 async function move() {
   if (moving) return;
   moving = true;
   while (waiting.length && underWay < AHEAD_AT_ONCE) {
     await betweenMatches();
-    if (neededNow.size || screenWaits()) {
+    const open = mayStart();
+    if (!open.length) {
       await new Promise((again) => setTimeout(again, LOOK_AGAIN_MS));
       continue;
     }
-    const next = waiting.reduce((first, one) =>
+    const next = open.reduce((first, one) =>
       ORDER.indexOf(one.of) < ORDER.indexOf(first.of) ? one : first,
     );
     waiting.splice(waiting.indexOf(next), 1);
