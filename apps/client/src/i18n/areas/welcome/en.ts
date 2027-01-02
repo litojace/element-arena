@@ -217,11 +217,10 @@ export const welcome = {
   "welcome.guide.bot.hint":
     "A short match against an Easy bot. Move, dodge and use your skills.",
   "welcome.guide.raid.title": "Defeat Cragmuff",
-  "welcome.guide.raid.hint":
-    "Your first boss! Solo is fine: you get a self-revive.",
+  "welcome.guide.raid.hint": "Your first boss! You can take it on solo.",
   "welcome.guide.wear.title": "Equip your first reward",
   "welcome.guide.wear.hint":
-    "Cragmuff gives you an entrance. Put it on in the Wardrobe.",
+    "Cragmuff's raid gives you an entrance. Put it on in the Wardrobe.",
   "welcome.guide.lead":
     "A few minutes to see what the game's got. Go in any order, and skip any you like.",
   "welcome.guide.leadDone":

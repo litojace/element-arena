@@ -1,7 +1,8 @@
-// The skill tiles load in the background outside a match (skill-tiles.ts). At
-// its end they wait until the results have come in, whatever was played
+// What loads in the background outside a match: the skill tiles (skill-tiles.ts)
+// and the next start's painting (loading-art.ts). At a match's end it waits
+// until the results have come in, whatever was played
 // (results/screen/entrance.ts): a download in the middle makes the stars, the
-// bars and the winner stutter. Then they go on, ahead of the next match.
+// bars and the winner stutter. Then it goes on, ahead of the next match.
 import { expect, test, type Page } from "@playwright/test";
 import { ENDS, PHONE, SIZE, playOut } from "../../scripts/results-2-0/ends";
 
@@ -15,18 +16,18 @@ test.use({ viewport: SIZE, isMobile: true, hasTouch: true });
  */
 const HELD = "tile-crystal-cage";
 
-/** What was on the screen each time a tile was asked for. */
+/** What was on the screen each time one of them was asked for. */
 interface Asked {
-  tile: string;
+  picture: string;
   finished: boolean;
   /** What of the results was still coming in. */
   comingIn: string[];
 }
-const watchTiles = (page: Page) =>
+const watchLoading = (page: Page) =>
   page.addInitScript((held) => {
     const w = window as any,
       src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src")!;
-    w.__tiles = [];
+    w.__asked = [];
     /** Asked of the page itself as the tile is, so no clock is compared. */
     const comingIn = () => {
       const words = document.querySelector("#arena-overlay .rx-words");
@@ -44,16 +45,16 @@ const watchTiles = (page: Page) =>
     Object.defineProperty(HTMLImageElement.prototype, "src", {
       ...src,
       set(url: string) {
-        const tile = /\/(tile-[^/?]+)\.webp/.exec(url)?.[1],
+        const picture = /\/((?:tile|startup-art)-[^/?]+)\.webp/.exec(url)?.[1],
           finished = w.__snap?.phase === "finished";
-        if (tile)
-          w.__tiles.push({
-            tile,
+        if (picture)
+          w.__asked.push({
+            picture,
             finished,
             comingIn: finished ? comingIn() : [],
           });
         const ask = () => src.set!.call(this, url);
-        if (tile === held && !w.__ending) w.__heldTile = ask;
+        if (picture === held && !w.__ending) w.__heldTile = ask;
         else ask();
       },
     });
@@ -77,7 +78,7 @@ for (const [name, victory] of [
   test(`${name}: the background loading waits for the results to come in`, async ({
     page,
   }) => {
-    await watchTiles(page);
+    await watchLoading(page);
     await playOut(
       page,
       ENDS.find((e) => e.name === name)!,
@@ -89,7 +90,7 @@ for (const [name, victory] of [
     );
     const asked = () =>
       page.evaluate(() =>
-        ((window as any).__tiles as Asked[]).filter((a) => a.finished),
+        ((window as any).__asked as Asked[]).filter((a) => a.finished),
       );
     await expect
       .poll(async () => (await asked()).length, { timeout: 30_000 })

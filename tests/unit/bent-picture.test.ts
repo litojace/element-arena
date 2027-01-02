@@ -244,9 +244,14 @@ describe("a picture drawn bent on a stage", () => {
     expect(drawn).toHaveLength(1);
   });
 
-  it("shows nothing of the tail before it, a pixel past its edge either", () => {
-    // (The browser blends that one in: a line lay over the shadow, 1 Jan.)
-    const [, , , wide, h] = painted({}).drawn[0]!;
+  it("leaves nothing on the sheet of a bigger tail before it", () => {
+    // (Drawn smaller, a copy takes in pixels from past its edge: a line lay
+    // over the shadow, 1 Jan, and after a fighter's page the Shop's tails had
+    // specks of that one's, 2 Jan.)
+    const tail = (cutWidth: number, cutHeight: number) =>
+      painted({ frame: { ...picture().frame, cutWidth, cutHeight } }).drawn[0]!;
+    const [, , , wide, h] = tail(160, 320);
+    tail(80, 160);
     expect(cleared.slice(0, 2)).toEqual([0, 0]);
     expect(cleared[2]).toBeGreaterThan(wide);
     expect(cleared[3]).toBeGreaterThan(h);

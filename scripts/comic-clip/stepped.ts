@@ -4,7 +4,8 @@
  * does. The clips and the page sheets of scripts/ read comics this way.
  */
 import { expect, type Browser, type Page } from "@playwright/test";
-import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { basename, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DOUBLE_TAP_MS } from "../../apps/client/src/story/press-guard";
 import { openLobby, skipTour } from "../../tests/visual/helpers";
@@ -52,6 +53,18 @@ export async function openStepped(page: Page, id: string, you?: string) {
     .toBe(1);
   await pressAuto(page);
 }
+
+/** The music a comic is read to, itself: the harness answers every song with
+ *  silence (tests/visual/song-stand-in.ts). */
+export const withReadingMusic = (page: Page) =>
+  page.route(/\/story\/music\/[^/?]+\.m4a$/, (route) =>
+    route.fulfill({
+      body: readFileSync(
+        `${ROOT}/apps/client/src/story/music/${basename(route.request().url())}`,
+      ),
+      contentType: "audio/mp4",
+    }),
+  );
 
 /**
  * Turns the open comic's pages until `id` is the one on show. Where a page
@@ -117,6 +130,7 @@ export async function openAsAPhone(
   });
   const page = await context.newPage();
   await skipTour(page);
+  await withReadingMusic(page);
   await page.addInitScript((l) => localStorage.setItem("ea-locale", l), lang);
   if (graphics)
     await page.addInitScript(
