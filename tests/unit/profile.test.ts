@@ -169,7 +169,7 @@ describe("the card", () => {
     expect(page).toContain('data-fighter="voltkit"');
     // The title, in its tier's lettering (title-tag.ts): Epic here.
     expect(page).toMatch(
-      /<small class="pf-card-title"><span class="title-tag is-fit is-wrap" data-tier="epic"[^>]*><img class="title-badge"[^>]*><span>Mountain\nConqueror<\/span><img class="title-badge"[^>]*><\/span><\/small>/,
+      /<small class="pf-card-title"><span class="title-tag is-bare is-fit is-wrap" data-tier="epic"[^>]*><span>Mountain\nConqueror<\/span><\/span><\/small>/,
     );
     expect(page).toContain('<b class="pf-card-name">tester</b>');
     expect(page).toContain(">Lv 12<");
