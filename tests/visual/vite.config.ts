@@ -59,6 +59,20 @@ export default defineConfig({
     standInSongs(),
     ...(VISUAL_CAST ? [castGuard(VISUAL_CAST)] : []),
     {
+      // index.html names the boot screen's sky as the game's page does
+      // (/src/…), from the client's folder.
+      name: "boot-sky-pictures",
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          req.url = req.url?.replace(
+            /^\/src\/(?=welcome-deck\/painted\/)/,
+            `/@fs${here("../../apps/client/src/")}`,
+          );
+          next();
+        });
+      },
+    },
+    {
       // Pictures the game server serves by id (docs/hidden-picks.md,
       // "Avatars"): any player's avatar is the default one here, and a
       // player's own picture is a plain pink disc. Tests that care route

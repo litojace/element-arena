@@ -48,6 +48,8 @@ export interface PoseOrder {
   emptyHands?: boolean;
   /** Its arms hang, side on (ComicActor.armsLow). */
   armsLow?: boolean;
+  /** Its tail is held, so many degrees up (ComicActor.tailHeld). */
+  tailHeld?: number;
   /** Without what it carries on its head (ComicActor.bareHead). */
   bareHead?: boolean;
   /** Only its shape (ComicActor.silhouette). */
@@ -148,6 +150,7 @@ export const poseKey = (p: PoseOrder) =>
     p.stone ? JSON.stringify(p.stone) : "",
     p.emptyHands ? "empty-handed" : "",
     p.armsLow ? "arms-low" : "",
+    p.tailHeld === undefined ? "" : `tail-held-${p.tailHeld}`,
     p.bareHead ? "bare-headed" : "",
     p.silhouette ? "silhouette" : "",
     p.singed ? "singed" : "",
@@ -264,6 +267,7 @@ export function poseFor(
     gaze,
     lids,
     crest,
+    tailCharge,
     asleep,
     arms,
     acting,
@@ -276,6 +280,7 @@ export function poseFor(
     | "gaze"
     | "lids"
     | "crest"
+    | "tailCharge"
     | "asleep"
     | "arms"
     | "acting"
@@ -297,11 +302,16 @@ export function poseFor(
     sit: move === "sit",
     lean: lean && (lean * Math.PI) / 180,
     crest,
+    tailCharge,
     reach: arms?.near,
     offer: arms?.free,
     acting,
     shell: order.shell,
     armsLow: order.armsLow,
+    tailHeld:
+      order.tailHeld === undefined
+        ? undefined
+        : (order.tailHeld * Math.PI) / 180,
     hugs: order.has?.hugged,
     meditates: order.meditates,
     headLean: ((order.headLean ?? 0) * Math.PI) / 180,

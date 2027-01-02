@@ -562,6 +562,14 @@ export class ComicRigGame {
           changed: f.changed,
           lean: f.lean,
           crest: f.crest,
+          tailCharge: f.tailCharge,
+          // (Turned over after it is drawn, it is on its head by then.)
+          rocks: f.rocks
+            ? {
+                by: (f.rocks * Math.PI) / 180,
+                foot: c.actor.turned ? figure.top : figure.bottom,
+              }
+            : undefined,
           arms: f.arms,
           lids: f.lids,
           acting: actingOf(order, c.actor.acts, c.rig, {

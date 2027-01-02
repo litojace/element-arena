@@ -4,6 +4,7 @@ import { execSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { legalPages } from "./build-tools/legal-pages";
+import { offlinePageFile } from "./build-tools/offline-page";
 import { leavesStoryOut, storyCut } from "./build-tools/story-cut";
 import { LEGACY_AUTH_PATHS } from "./src/auth-paths";
 
@@ -240,6 +241,7 @@ export default defineConfig(({ mode }) => ({
     buildIdMeta(),
     legacyAuthPages(),
     legalPages(mode),
+    offlinePageFile(),
     preloadGame(),
     startupScriptList(),
     VitePWA({
@@ -251,13 +253,11 @@ export default defineConfig(({ mode }) => ({
       // The icons a page or a notification shows. The two 512 px ones are
       // the install manifest's: the browser fetches those itself, once.
       includeManifestIcons: false,
-      includeAssets: [
-        "icons/arena-192.png",
-        "icons/apple-touch-icon.png",
-        "offline.html",
-      ],
+      includeAssets: ["icons/arena-192.png", "icons/apple-touch-icon.png"],
       injectManifest: {
         globPatterns: [
+          // build-tools/offline-page.ts makes it.
+          "offline.html",
           // svg: the portrait frames' pictures (src/frames/, from the frame
           // stylesheets' url()s). They were inline in the CSS that blocks
           // the first paint; installed here, they still show offline.
@@ -298,8 +298,9 @@ export default defineConfig(({ mode }) => ({
         // Chrome/Edge open the installed app with no status bar; others fall back.
         display_override: ["fullscreen", "standalone"],
         orientation: "landscape",
-        theme_color: "#0b1020",
-        background_color: "#0b1020",
+        // The dawn sky's top and its middle (index.html).
+        theme_color: "#a8bbe2",
+        background_color: "#f3d4cf",
         icons: [
           {
             src: "/icons/arena-192.png",
