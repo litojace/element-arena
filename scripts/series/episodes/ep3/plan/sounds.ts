@@ -86,8 +86,9 @@ const all = (kind: string, times: readonly number[], level: Level) =>
 const clack = (far: number, at: number) =>
   one(`clack-${far}`, at, -7 - 2.5 * far);
 
+const SLIPS = one("cloth-drags", COMES_UP.slips, -14, { for: 0.3 });
 const SLIPS_AND_HEAVES = [
-  one("cloth-drags", COMES_UP.slips, -14, { for: 0.3 }),
+  SLIPS,
   // (Nobody is seen, but it is still there.)
   one("pats", COMES_UP.gone + 0.12, "far"),
   one("pats", COMES_UP.slaps, "front"),
@@ -124,7 +125,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "3b": [
     ...COMES_UP.steps.map((at, n) => one("slow-step", at + 0.1, -22 + 4 * n)),
     ...COMES_UP.paws.map((at) => one("pats", at, "beside")),
-    ...(BY_THE_TOWER ? [] : SLIPS_AND_HEAVES),
+    ...(BY_THE_TOWER ? [SLIPS] : SLIPS_AND_HEAVES),
   ],
   "4": BY_THE_TOWER ? CRAWLING_ALREADY : OVER_THE_SILL,
   "5": [

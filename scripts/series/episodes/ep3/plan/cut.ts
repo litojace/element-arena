@@ -16,9 +16,9 @@ const CUT = [
   ["3", shot(3.7, { "ep3-n4-voltkit-made-it-1": 0.52 })],
   ...(BY_THE_TOWER
     ? ([
-        ["3b", shot(3.4, { "ep3-02-pyranda-forty": 0.77 })],
+        ["3b", shot(3.9, { "ep3-02-pyranda-forty": 0.77 })],
         // (Its breath before the word is over the cut.)
-        ["3c", shot(TOWER_LASTS, { "ep3-02-pyranda-floors": -0.78 })],
+        ["3c", shot(TOWER_LASTS, { "ep3-02-pyranda-floors": -0.35 })],
         ["4", shot(1.27)],
       ] as const)
     : ([

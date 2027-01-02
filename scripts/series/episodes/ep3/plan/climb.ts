@@ -6,4 +6,4 @@ type Climb = "over-the-sill" | "by-the-tower";
 export const CLIMB = "over-the-sill" as Climb;
 export const BY_THE_TOWER = CLIMB === "by-the-tower";
 /** The tower from outside, in seconds. */
-export const TOWER_LASTS = 1.2;
+export const TOWER_LASTS = 1.8;

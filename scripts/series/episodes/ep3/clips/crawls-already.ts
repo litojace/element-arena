@@ -61,7 +61,7 @@ export const CRAWLS_ALREADY: Clip = {
   faces: {
     voltkit: [
       { from: 0, mood: "normal" },
-      { from: SORRY_AT, mood: "worried", plain: true, dims: 0.2 },
+      { from: SORRY_AT, mood: "worried" },
     ],
   },
   moves: (t, { who: [pyranda, voltkit] }, { bagOnFloor }) => {

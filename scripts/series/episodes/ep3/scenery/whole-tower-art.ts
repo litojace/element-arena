@@ -38,6 +38,7 @@ const STAIRWELL_X = WHOLE.wide - STAIR_WINDOW_X - STAIR_WINDOW.wide,
   HUT_X = STAIRWELL_X + STAIR_WINDOW.wide / 2 - 90 * LARGER,
   RAMEN = { x: 565, up: 480 } as const,
   CAT = { x: 985, up: 400 } as const,
+  OPEN = { x: 1440, up: 560 } as const,
   TANK = { x: 1190, wide: 240, legs: 110, tall: 250, top: 95 } as const,
   /** Coilemur's: the end of it with the door, so many cm of it. */
   LAST_HOUSE = { x: 1365, shows: 200 } as const;
@@ -160,7 +161,7 @@ function hut(c: Pen) {
 /** A neon sign on its two legs, its foot so high over the roof. */
 function sign(
   c: Pen,
-  name: "cat" | "ramen",
+  name: keyof typeof SIGNS,
   { x, up }: { x: number; up: number },
 ) {
   const { off, light } = paintSign(name),
@@ -250,6 +251,7 @@ export const paintWholeTower = () =>
       c.translate(0, -EDGE.top + 6);
       sign(c, "ramen", RAMEN);
       sign(c, "cat", CAT);
+      sign(c, "open", OPEN);
       lastHouse(c);
       tank(c);
       hut(c);

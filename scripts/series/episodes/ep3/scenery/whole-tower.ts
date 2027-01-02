@@ -16,11 +16,13 @@ import {
 } from "../roof/city";
 import { drawThreads } from "../roof/rain";
 import type { Scenery } from "./scenery";
+import { paintNeighbors } from "./neighbors-art";
 import { paintWholeTower, WHOLE } from "./whole-tower-art";
 
-/** Pixels a cm, from near to far; and where its roof's edge is meanwhile. */
+/** Pixels a cm, from near to far; and where its roof's edge is meanwhile: what
+ *  stands on it stays under the words all the way. */
 const SIZE = { near: 0.3, far: 0.15 } as const,
-  ROOF_AT = { near: 720, far: 430 } as const;
+  ROOF_AT = { near: 940, far: 700 } as const;
 /** It goes on going back over the cut. */
 const GOES_BACK = [-0.25, TOWER_LASTS + 0.15] as const;
 /** The houses round it, the nearest first: where their ground is, in pixels,
@@ -29,7 +31,10 @@ const HOUSES = [
   { row: 1, ground: 1830, across: 2.1 },
   { row: 3, ground: 1640, across: 1.7 },
 ] as const;
-/** They are further away, so they shrink less. */
+/** The houses close behind it, against its own size: further away, they are
+ *  smaller, and shrink less. */
+const CLOSE_BEHIND = { near: 0.8, far: 0.92 } as const;
+/** And the city, still less. */
 const SHRINKS = 0.14;
 
 function paintHouses() {
@@ -69,16 +74,24 @@ export const THE_WHOLE_TOWER: Scenery = {
   async opens() {
     const sky = paintBehind(),
       houses = paintHouses(),
+      neighbors = paintNeighbors(),
       tower = paintWholeTower();
     return (c, t) => {
       const k = ease(t, ...GOES_BACK),
         // (Evenly in size, not in pixels, or it would rush at first.)
         size = SIZE.near * (SIZE.far / SIZE.near) ** k,
         left = FRAME.width / 2 - (WHOLE.wide / 2 + WHOLE.beside) * size,
-        top = mix(ROOF_AT.near, ROOF_AT.far, k) - WHOLE.over * size;
+        roof = mix(ROOF_AT.near, ROOF_AT.far, k),
+        top = roof - WHOLE.over * size;
       c.imageSmoothingQuality = "high";
       c.drawImage(sky, 0, 0);
       houses(c, k);
+      neighbors(
+        c,
+        FRAME.width / 2,
+        roof,
+        size * mix(CLOSE_BEHIND.near, CLOSE_BEHIND.far, k),
+      );
       c.drawImage(
         tower,
         ...([left, top] as const),

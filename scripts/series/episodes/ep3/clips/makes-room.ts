@@ -45,7 +45,6 @@ export function makesRoom(voltkit: Actor, t: number, sorryAt: number): Actor {
     ...{ ...voltkit, facing: "left" },
     at: { x, y, up: 0 },
     tail: tapping(t, taps, sorryAt),
-    plain: sorry,
     mood: sorry ? "worried" : "normal",
     mouth: sorry ? "small" : "open",
     legs: walks ? gait.legs : undefined,

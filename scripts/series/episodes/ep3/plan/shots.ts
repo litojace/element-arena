@@ -90,7 +90,7 @@ const THE_TOWER: InPart = {
   },
   sound: "Rain, wide and far; its breath and its word close",
   lines: ["ep3-02-pyranda-floors"],
-  quiet: -0.85,
+  quiet: -0.25,
 };
 const CRAWLS_ALREADY: InPart = {
   ...{ from: "close", at: -4.42, wide: 2.8 },
@@ -149,7 +149,7 @@ export const SHOTS: readonly Shot[] = [
       sound:
         "The tune runs down over the empty doorway; steps and a wheeze from below, nearer",
       lines: ["ep3-02-pyranda-forty"],
-      quiet: BY_THE_TOWER ? 0.77 : 2.8,
+      quiet: BY_THE_TOWER ? 1.27 : 2.8,
     },
     ...(BY_THE_TOWER ? [THE_TOWER, CRAWLS_ALREADY] : [OVER_THE_SILL]),
     {

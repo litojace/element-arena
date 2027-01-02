@@ -47,7 +47,7 @@ recordings are kept.
 | Way             | 3b + 4 | The film | Left to pay |
 | --------------- | ------ | -------- | ----------- |
 | `over-the-sill` | 8.5    | 182.5    | 2.6         |
-| `by-the-tower`  | 5.9    | 179.9    | nothing     |
+| `by-the-tower`  | 7.0    | 181.0    | 1.1         |
 
 Shot 8b got its 0.3 s from 50, where that lay between the lines.
 

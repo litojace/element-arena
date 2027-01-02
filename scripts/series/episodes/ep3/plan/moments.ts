@@ -21,12 +21,12 @@ const OVER_THE_SILL = {
   // Head and paw in one heave; the paw slaps first.
   ...{ heaves: 4.92, slaps: 5.09, seconds: 5.42 },
 } as const;
-/** (With the tower after it the doorway is empty for 1 s, and the picture is
- *  gone before the mitts slip.) */
+/** (With the tower after it the doorway is empty for 1 s; the mitts slip, it
+ *  sinks, and the picture is gone as it is.) */
 const TO_THE_TOWER = {
   ...{ blinks: [0.35], leans: 0.45, sees: 1.42 },
   ...{ steps: [0.97, 1.32, 1.77, 2.27], paws: [2.41, 2.53] },
-  ...{ slips: 9, gone: 9.8, heaves: 10.1, slaps: 10.27, seconds: 3.4 },
+  ...{ slips: 3.3, gone: 3.84, heaves: 9, slaps: 9.17, seconds: 3.9 },
 } as const;
 export const COMES_UP = BY_THE_TOWER ? TO_THE_TOWER : OVER_THE_SILL;
 /** Shot 4: each pull brings Pyranda so much further, in heights; the last mitt

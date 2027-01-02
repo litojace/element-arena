@@ -3,6 +3,5 @@
 import type { MayBeStarless } from "../film/stars";
 
 export const STARLESS: readonly MayBeStarless[] = [
-  { shot: "4", who: "voltkit", why: "sorry for who lies there" },
   { shot: "11", who: "voltkit", why: "a shock" },
 ];
