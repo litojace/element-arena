@@ -6,8 +6,8 @@ import {
   titleLook,
   titleTier,
 } from "../../packages/shared/src/title-tier";
-import { titleBadgeSrc } from "../../apps/client/src/title-badge";
-import { titleDesign } from "../../apps/client/src/title-designs";
+import { titleBadgeSrc } from "../../apps/client/src/titles/badge";
+import { titleDesign } from "../../apps/client/src/titles/designs";
 import { titleTag } from "../../apps/client/src/title-tag";
 
 /**

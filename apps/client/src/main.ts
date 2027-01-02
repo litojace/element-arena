@@ -176,7 +176,7 @@ import {
   type StartupStage,
 } from "./startup-curtain";
 import { welcomeDeckPainted } from "./welcome-deck/deck";
-import { loadTitleFonts } from "./title-fonts";
+import { loadTitleFonts } from "./titles/fonts";
 import "./ui/tokens.css";
 import "./style.css";
 import "./ui/components.css";

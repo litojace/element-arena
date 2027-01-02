@@ -148,15 +148,6 @@
   background: var(--ink-2);
 }
 
-/* In someone's party the leader's name ("♛ You") takes the element chip's
-   place under the fighter: a chip like the rank's beside it. */
-:root[data-ui="poster"] .lobby-layer .lobby-name.is-host .lobby-host-name {
-  border: 0;
-  border-radius: 0;
-  background: var(--ink);
-  color: var(--paper);
-}
-
 /* Cancel leaves the queue: leaving is red (CLAUDE.md, "Colour means
    something"), white words on the hot fill. */
 :root[data-ui="poster"] .quick-search .quick-actions [data-quick-cancel] {

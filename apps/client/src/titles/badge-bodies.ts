@@ -1,5 +1,5 @@
-import type { CosmeticTier } from "../../../packages/shared/src/cosmetic-tier";
-import { INK, MATERIAL, type Material } from "./art/rarity-materials";
+import type { CosmeticTier } from "../../../../packages/shared/src/cosmetic-tier";
+import { INK, MATERIAL, type Material } from "../art/rarity-materials";
 
 /**
  * The icons at the two ends of a title, one for each tier, in a 40 x 40 box

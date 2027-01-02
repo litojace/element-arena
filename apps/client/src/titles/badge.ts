@@ -1,6 +1,6 @@
-import { titleTier } from "../../../packages/shared/src/title-tier";
-import { TIER_BODY } from "./title-badge-bodies";
-import { titleDesign } from "./title-designs";
+import { titleTier } from "../../../../packages/shared/src/title-tier";
+import { TIER_BODY } from "./badge-bodies";
+import { titleDesign } from "./designs";
 
 /** A title's icon as an SVG: its own, or its tier's. */
 export const titleBadgeSvg = (title: string) =>

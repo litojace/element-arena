@@ -1,5 +1,5 @@
-import { FOUNDER_PACK } from "../../../packages/shared/src/founder-pack";
-import { seal } from "./title-badge-bodies";
+import { FOUNDER_PACK } from "../../../../packages/shared/src/founder-pack";
+import { seal } from "./badge-bodies";
 
 /**
  * Titles with a design of their own: data only, one row each, by English

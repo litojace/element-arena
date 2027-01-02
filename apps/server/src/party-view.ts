@@ -27,6 +27,8 @@ export const partyView = (
           // The pet they take along stands beside them (docs/pets.md).
           ...(saved.pet ? { pet: saved.pet } : {}),
           ...(saved.rank ? { rank: saved.rank } : {}),
+          title: saved.title,
+          titleColor: saved.titleColor,
           ...now,
         }
       : { ...m, ...now };

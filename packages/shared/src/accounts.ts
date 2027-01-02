@@ -733,6 +733,9 @@ export const partyStateSchema = z
             .optional(),
           /** Their PvP rank ("Flare III"); none while they are placing. */
           rank: z.string().min(1).max(20).optional(),
+          /** The title they wear, and its color. */
+          title: z.string().nullable().optional(),
+          titleColor: z.string().nullable().optional(),
         }),
       )
       .min(1)

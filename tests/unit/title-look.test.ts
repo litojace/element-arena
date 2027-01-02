@@ -106,7 +106,7 @@ describe("a title's look, everywhere", () => {
   it("the finer letters load with the game, each with its license", () => {
     const fonts = read("apps/client/src/themes/poster/title-fonts.css");
     for (const family of ["Title Epic", "Title Legendary", "Title Mythic"])
-      expect(read("apps/client/src/title-fonts.ts")).toContain(`"${family}"`);
+      expect(read("apps/client/src/titles/fonts.ts")).toContain(`"${family}"`);
     expect(read("apps/client/src/main.ts")).toMatch(/^loadTitleFonts\(\);/m);
     const files = new Set(
       Array.from(fonts.matchAll(/fonts\/([a-z-]+)-latin-/g), (m) => m[1]),

@@ -6,9 +6,9 @@ import {
 } from "../../../packages/shared/src/title-tier";
 import { titleName } from "./cosmetic-names";
 import { t } from "./i18n";
-import { titleBadgeSrc } from "./title-badge";
-import { titleDesign } from "./title-designs";
-import { inTwoLines } from "./title-lines";
+import { titleBadgeSrc } from "./titles/badge";
+import { titleDesign } from "./titles/designs";
+import { inTwoLines } from "./titles/lines";
 import { rarityName } from "./ui/components";
 
 const esc = (s: string) =>
@@ -37,8 +37,8 @@ export interface TitleTagOptions {
  * A player's title in its tier's look (title-tier.ts): its letters between
  * two icons, with no plate behind them (owner, 1 and 2 Jan 2027). The
  * letters get a finer font and richer paint with the tier, one hue each; the
- * icon's shape says the tier too (title-badge-bodies.ts). A title with a
- * design of its own (title-designs.ts) brings its paint and icon. A bot's
+ * icon's shape says the tier too (titles/badge-bodies.ts). A title with a
+ * design of its own (titles/designs.ts) brings its paint and icon. A bot's
  * title is a label, so it has no icons. Styled in themes/poster/titles.css.
  * Every place a title shows draws it with this (tests/unit/title-look.test.ts).
  * The tier comes from the English name; the words are the player's

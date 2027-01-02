@@ -5,7 +5,7 @@
    Font License (fonts/Bungee-OFL.txt, Calistoga-OFL.txt,
    SansitaSwashed-OFL.txt), from Fontsource, latin and Vietnamese subsets;
    Chinese, Japanese and Korean letters are the phone's own, as everywhere.
-   title-fonts.ts loads them when the game starts. */
+   titles/fonts.ts loads them when the game starts. */
 @font-face {
   font-family: "Title Epic";
   font-style: normal;
