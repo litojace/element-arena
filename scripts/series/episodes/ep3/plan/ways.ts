@@ -128,9 +128,6 @@ export const WAYS: readonly MeantWay[] = [
   way("27", "voltkit", "faces", "stairs", { backs: true }),
   way("27", "coilemur", "faces", "voltkit"),
   way("27", "coilemur", "faces", "iron door"),
-  // Scene 6. (Around to its own door, its guest on its tail.)
-  // (It strews the coals, backs away from them and runs.)
-  // (The wire has it.)
   // Scene 7.
   way("37", "mossloth", "faces", "coilemur"),
   way("37", "pyranda", "faces", "iron door"),
