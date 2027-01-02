@@ -1500,6 +1500,8 @@ export interface Fighter extends Vec {
   out?: boolean;
   title?: string | null;
   titleColor?: string | null;
+  /** The player's PvP rank ("Flare III"), from the database; unset while placing. */
+  rank?: string;
   id: string;
   name: string;
   character: CharacterId;

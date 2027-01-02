@@ -65,7 +65,6 @@ import { openBosses } from "./raid-doors/doors";
 import type { SpireTab } from "./screens/spire-view";
 import type { SpireProgress } from "../../../packages/shared/src/spire";
 import type { SpireWeeklyProgress } from "../../../packages/shared/src/spire-weekly";
-import { weekendCupSchema } from "../../../packages/shared/src/weekend-cup";
 import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
 import { storyResultsUp } from "./story/results-up";
@@ -110,8 +109,6 @@ import {
   REPORT_CATEGORIES,
   type Account,
   type Title,
-  leaderboardSchema,
-  friendsBoardSchema,
   recentPlayersSchema,
   matchHistorySchema,
   nameChangedSchema,
@@ -158,7 +155,8 @@ import { loadStamps } from "./story/load-stamps";
 import type { HistoryQuery } from "./screens/match-history";
 import type { ProfileData } from "./screens/profile-view";
 import { openRanks, type RanksScreen } from "./screens/ranks";
-import type { RanksData, RanksScope } from "./screens/ranks-view";
+import type { RanksScope } from "./screens/ranks-view";
+import { RanksStore } from "./screens/rankings/store";
 import {
   openFriends,
   readPinnedFriends,
@@ -361,6 +359,8 @@ type Hooks = {
    * they open in the Lobby.
    */
   profileHost?: () => HTMLElement | undefined;
+  /** The Shop's sale was seen: its mark on the way there goes. */
+  saleSeen?: () => void;
   /** Create a raid room for a boss (today's challenge, or straight in solo). */
   startAdventure?: (mode: string) => void;
   startRaid?: (
@@ -763,8 +763,6 @@ export class AccountUI {
       this.copyStore.forgetAll();
       this.profileShown = [];
       this.friendsListRaw = undefined;
-      this.ranksBoardRaw = undefined;
-      this.friendsBoardRaw = undefined;
       // Nor what they were putting on, or their pet (the Lobby's companion,
       // the Shop's Pets tab).
       this.wardrobe.forget();
@@ -773,7 +771,7 @@ export class AccountUI {
       this.raidProgress = null;
       this.raidFriends = null;
       this.profileData = { progress: null, raids: null, nameStatus: null };
-      this.ranksData = { board: null, friends: null };
+      this.ranks.forget();
       this.friendsData = { list: null, recent: null };
       this.account = null;
       this.raidLook = undefined;
@@ -1013,9 +1011,10 @@ export class AccountUI {
         if (fresh() && list && !this.raidFriends)
           this.raidFriends = list.friends;
       }),
-      // Ranks, both boards.
-      this.loadRanks("everyone", accountId),
-      this.loadRanks("friends", accountId),
+      // Ranks: your counts, and both PvP boards.
+      this.ranks.load("rankings", fresh),
+      this.ranks.load("everyone", fresh),
+      this.ranks.load("friends", fresh),
       // Every den's drawing: the Lobby stands in one, and a den chosen in
       // the picker shows and moves at once.
       preloadDens(this.dens?.den),
@@ -2423,6 +2422,7 @@ export class AccountUI {
     };
     return {
       account: accountId ?? "guest",
+      saleSeen: () => this.hooks.saleSeen?.(),
       data: () => ({
         economy: this.economy ?? null,
         progress: this.raidProgress,
@@ -3295,13 +3295,9 @@ export class AccountUI {
   }
   /** The open Ranks panel, if any (UI remodel step 6). */
   private ranksScreen?: RanksScreen;
-  private ranksData: Omit<RanksData, "me"> = { board: null, friends: null };
-  /** The server's answer `ranksData.board` was read from. */
-  private ranksBoardRaw: unknown;
-  /** The server's answer `ranksData.friends` was read from. */
-  private friendsBoardRaw: unknown;
-  /** The server's answer `ranksData.cup` was read from. */
-  private cupBoardRaw: unknown;
+  private ranks = new RanksStore((path, maxAge) =>
+    this.fetchCopy(path, maxAge),
+  );
   /**
    * Ranks: your rank and the leaderboard, a panel inside the Lobby. The
    * Friends board loads the first time it is picked.
@@ -3310,11 +3306,12 @@ export class AccountUI {
     if (!this.ensurePlayer()) return;
     this.toLobbyScreen();
     const accountId = this.account?.id;
+    const same = () => this.account?.id === accountId;
     if (!this.ranksScreen?.isOpen) {
       // It opens on the boards it showed last, then asks again once old.
       this.ranksScreen = openRanks({
         data: () => ({
-          ...this.ranksData,
+          ...this.ranks.data,
           me: {
             name: this.account?.displayName ?? "You",
             avatar: this.avatar,
@@ -3329,11 +3326,7 @@ export class AccountUI {
         // shows the copy it has meanwhile): friends' ratings move between
         // matches, and it was never older than the pick before #681.
         load: (scope) =>
-          this.loadRanks(
-            scope,
-            accountId,
-            scope === "friends" || scope === "cup" ? 0 : undefined,
-          ),
+          this.ranks.load(scope, same, scope === "everyone" ? undefined : 0),
         reportPhoto: (photo, name) =>
           void this.hooks.reportPhoto?.(photo, name),
         friends: () => void this.showFriends(),
@@ -3341,85 +3334,13 @@ export class AccountUI {
         onClose: () => (this.ranksScreen = undefined),
       });
     }
-    const shown = this.ranksData;
-    await this.loadRanks("everyone", accountId);
+    const shown = this.ranks.data;
+    await Promise.all([
+      this.ranks.load("everyone", same),
+      this.ranks.load("rankings", same),
+    ]);
     // Opened again on the board it already shows: nothing to redraw.
-    if (this.ranksData !== shown) this.ranksScreen?.refresh();
-  }
-  private async loadRanks(
-    scope: "everyone" | "friends" | "cup",
-    accountId?: string,
-    maxAge?: number,
-  ) {
-    const fresh = () => this.account?.id === accountId;
-    if (scope === "cup") {
-      // Ranks › Cup: the Weekend Cup's table (docs/weekend-cup.md).
-      if (this.ranksData.cupProblem)
-        this.ranksData = { ...this.ranksData, cupProblem: "" };
-      try {
-        const raw = await this.fetchCopy("/api/cup", maxAge);
-        if (fresh() && raw !== this.cupBoardRaw) {
-          this.cupBoardRaw = raw;
-          const cup = weekendCupSchema.parse(raw);
-          this.ranksData = { ...this.ranksData, cup };
-        }
-      } catch (error) {
-        if (fresh())
-          this.ranksData = {
-            ...this.ranksData,
-            cupProblem: problemLine(
-              error,
-              "loading the Cup",
-              t("players.cup.failed"),
-            ),
-          };
-      }
-      return;
-    }
-    if (scope === "everyone") {
-      if (this.ranksData.problem)
-        this.ranksData = { ...this.ranksData, problem: "" };
-      try {
-        const raw = await this.fetchCopy("/api/leaderboard");
-        // The copy the board was drawn from: keep the same data.
-        if (fresh() && raw !== this.ranksBoardRaw) {
-          this.ranksBoardRaw = raw;
-          const board = leaderboardSchema.parse(raw);
-          this.ranksData = { ...this.ranksData, board };
-        }
-      } catch (error) {
-        if (fresh())
-          this.ranksData = {
-            ...this.ranksData,
-            problem: problemLine(
-              error,
-              "loading the ranks",
-              t("welcome.ranks.failed"),
-            ),
-          };
-      }
-    } else {
-      if (this.ranksData.friendsProblem)
-        this.ranksData = { ...this.ranksData, friendsProblem: "" };
-      try {
-        const raw = await this.fetchCopy("/api/leaderboard/friends", maxAge);
-        if (fresh() && raw !== this.friendsBoardRaw) {
-          this.friendsBoardRaw = raw;
-          const friends = friendsBoardSchema.parse(raw);
-          this.ranksData = { ...this.ranksData, friends };
-        }
-      } catch (error) {
-        if (fresh())
-          this.ranksData = {
-            ...this.ranksData,
-            friendsProblem: problemLine(
-              error,
-              "loading friends' ranks",
-              t("welcome.ranks.friendsFailed"),
-            ),
-          };
-      }
-    }
+    if (this.ranks.data !== shown) this.ranksScreen?.refresh();
   }
   /** Ask the admin team for help. `context` is attached automatically. */
   showReport(
