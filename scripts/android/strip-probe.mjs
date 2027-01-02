@@ -163,6 +163,7 @@ say(
     .filter((l) => /Current WebView package/.test(l))
     .join(" ")}`,
 );
+say(`PHONE ${tryAdb("shell", "df", "-h", "/data").split("\n").at(-1)}`);
 await sleep(60_000);
 for (const [label, apk] of [
   ["before", before],

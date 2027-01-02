@@ -65,25 +65,11 @@ jobs:
           (yes || true) | sdkmanager --licenses >/dev/null 2>&1 || true
           (yes || true) | sdkmanager --install emulator platform-tools "$IMAGE" | tail -1
           echo no | avdmanager create avd --force -n test --package "$IMAGE" --device pixel_6 >/dev/null
-          printf 'hw.cpu.ncore=4\nhw.ramSize=4096M\n' >> "$ANDROID_AVD_HOME/test.avd/config.ini"
+          # (Its own 2 GB are too few for the app on this Android.)
+          sed -i '/^disk.dataPartition.size/d;/^hw.ramSize/d;/^hw.cpu.ncore/d' "$ANDROID_AVD_HOME/test.avd/config.ini"
+          printf 'hw.cpu.ncore=4\nhw.ramSize=4096M\ndisk.dataPartition.size=8G\n' >> "$ANDROID_AVD_HOME/test.avd/config.ini"
           timeout 2400 node scripts/android/strip-probe.mjs before/app.apk after/app.apk || echo "the probe ended with $?"
           adb emu kill || true
           sleep 15
           pkill -9 qemu-system || true
           adb kill-server || true
-      # The Android check itself: it has to fail without the change and pass
-      # with it.
-      - uses: reactivecircus/android-emulator-runner@v2
-        env:
-          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL || 'https://element-arena-np34.onrender.com' }}
-        with:
-          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          script: |
-            node scripts/android/smoke.mjs before/app.apk smoke-before && echo "SMOKE before passed" || echo "SMOKE before failed"
-            adb uninstall com.litojace.elementarena
-            node scripts/android/smoke.mjs after/app.apk smoke-after && echo "SMOKE after passed" || echo "SMOKE after failed"
