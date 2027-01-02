@@ -55,12 +55,18 @@ describe("the story's small moving things", () => {
     expect(roundOf("flutter")).toBe(leaf.slide!.ms);
   });
 
-  it("points what you hold at the ground where the fawn bows to you", () => {
-    // Held ahead, a spear came out behind its head, as if through it.
-    const you = panelOf("c8.bump", "note").actors!.find(
-      (a) => a.who === "you",
-    )!;
-    expect(you.armsLow).toBe(true);
+  it("points what you hold at the ground where the fawn stands before you", () => {
+    // Held ahead, a spear lay over the fawn's eye, or came out behind its head.
+    for (const [comic, page] of [
+      ["c8.bump", "note"],
+      ["c8.seed", "holding-its-roof"],
+      ["c8.seed", "was-kicking"],
+      ["c8.seed", "small-light"],
+      ["c8.seed", "one-each"],
+    ] as const) {
+      const you = panelOf(comic, page).actors!.find((a) => a.who === "you")!;
+      expect(you.armsLow, page).toBe(true);
+    }
   });
 
   it("throws the water up on the landing's own sound, over its puddle", () => {

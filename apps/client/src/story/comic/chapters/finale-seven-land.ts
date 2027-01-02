@@ -205,13 +205,15 @@ const holdingItsRoof = {
       facing: "left",
       mood: "hurt",
       moods: [{ at: 3400, mood: "normal" }],
-      spot: { x: 57, bottom: HALL_ROW.near, height: 32 },
+      spot: { x: 54.5, bottom: HALL_ROW.near, height: 32 },
     },
     {
       who: "you",
+      // What it holds lay over the fawn's eye, held ahead.
+      armsLow: true,
       pose: "idle",
       facing: "left",
-      spot: { x: 66, bottom: HALL_ROW.near, height: 50 },
+      spot: { x: 67.5, bottom: HALL_ROW.near, height: 50 },
     },
     {
       who: "wombolder",
@@ -439,6 +441,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
           },
           {
             who: "you",
+            armsLow: true,
             pose: "idle",
             facing: "right",
             spot: { x: 22, bottom: HALL_ROW.near, height: 50 },
@@ -511,13 +514,14 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             who: "fawnfare",
             pose: "idle",
             facing: "left",
-            spot: { x: 50.5, bottom: HALL_ROW.near, height: 30 },
+            spot: { x: 55, bottom: HALL_ROW.near, height: 30 },
           },
           {
             who: "you",
+            armsLow: true,
             pose: "idle",
             facing: "right",
-            spot: { x: 44, bottom: HALL_ROW.near, height: 46 },
+            spot: { x: 42, bottom: HALL_ROW.near, height: 46 },
           },
           {
             who: "fizz",
