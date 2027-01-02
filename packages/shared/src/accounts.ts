@@ -335,6 +335,12 @@ export interface MatchSummary {
      * for the database, and missing from matches before 11 Dec 2026.
      */
     skills?: Record<string, [number, number]>;
+    /**
+     * How a winner won, for the achievements (the server's
+     * achievements/win-feats.ts). Missing for who didn't win, and from
+     * matches before 2.0.
+     */
+    feats?: string[];
   }[];
   /**
    * A custom room a player made (Rooms, or a code room outside a party):

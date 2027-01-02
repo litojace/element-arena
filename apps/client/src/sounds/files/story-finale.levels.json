@@ -52,5 +52,11 @@
     "full": -11.1,
     "recipePhone": -51.2,
     "recipeFull": -52.3
+  },
+  "story-high-do": {
+    "phone": -10.4,
+    "full": -11.4,
+    "recipePhone": -27.2,
+    "recipeFull": -28.1
   }
 }

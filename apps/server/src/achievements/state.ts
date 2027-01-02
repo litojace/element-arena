@@ -50,6 +50,9 @@ export function shownState(
     secrets: {
       total: secrets.size,
       found: [...secrets.values()].filter((s) => done.has(s.ref)),
+      hidden: catalogue.secrets
+        .filter((card) => !card.steps.some((s) => done.has(stepRef(card, s))))
+        .map((card) => card.hint),
     },
   };
 }

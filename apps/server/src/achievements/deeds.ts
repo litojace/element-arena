@@ -18,6 +18,9 @@ export interface DeedReceipt {
   }[];
 }
 
+/** The most one fight adds, so nobody gains by dashing on the spot. */
+const A_FIGHT = { dashes: 40, orbs: 20 } as const;
+
 /** What a match or a raid adds for those who played it through. */
 export function fightDeeds(receipt: ActivityReceipt): DeedReceipt {
   return {
@@ -31,8 +34,15 @@ export function fightDeeds(receipt: ActivityReceipt): DeedReceipt {
           skills: p.skillUses,
           healed: Math.round(p.healed ?? 0),
           minutes: Math.round(p.activeSeconds / 60),
+          dashes: Math.min(A_FIGHT.dashes, p.dashes ?? 0),
+          "fight-orbs": Math.min(A_FIGHT.orbs, p.orbs ?? 0),
         },
-        most: { "ultimates-most": p.ults ?? 0 },
+        most: {
+          "ultimates-most": p.ults ?? 0,
+          // Once won, and no more: an Arcade match isn't saved with who was
+          // beaten, so the three wins a day can't be told.
+          ...(p.arcade && p.won ? { [`arcade-won:${p.arcade}`]: 1 } : {}),
+        },
       })),
   };
 }

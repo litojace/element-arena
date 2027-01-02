@@ -6,7 +6,8 @@ import type { PetSpecies } from "../pets.js";
  * database's rows are made from. None is sold.
  *
  * As with the Spire's prizes (spire-items.ts), `drawn` says its art is in the
- * game. Until then it has no row and a claim must not promise it.
+ * game. Until then it has no row, and a claim owes it: the migration that adds
+ * the row gives it to everyone who claimed (docs/achievements-server.md).
  */
 export interface AchievementItem {
   id: string;
