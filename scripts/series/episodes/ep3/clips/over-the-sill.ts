@@ -11,11 +11,11 @@ import { COMES_UP, GIVES_WAY, PULLS } from "../plan/moments";
 import { behindSill } from "../props/behind-sill";
 import { STAIRS_DOOR } from "../roof-map";
 import { FIRST } from "../shots/forty-floors";
-import { THE_DOOR } from "../shots/up-the-last-steps";
+import { MIDDLE_OF_THE_BLACK, THE_DOOR } from "../shots/up-the-last-steps";
 import { comeBy, crawling } from "./crawl";
 
 /** Across the sill, and where it lies down. */
-const FROM = { x: -5, y: -2.22 } as const,
+const FROM = { x: MIDDLE_OF_THE_BLACK, y: -2.22 } as const,
   TO = FIRST.pyranda;
 const COMES = PULLS.reduce((all, { brings }) => all + brings, 0);
 /** Its tail is limp: it hangs down the steps, slides over the sill after it, and

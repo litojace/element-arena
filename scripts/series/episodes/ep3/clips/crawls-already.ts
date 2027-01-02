@@ -7,11 +7,15 @@ import type { Actor } from "../cast/roof-actors";
 import { CRAWLS_ON } from "../plan/moments";
 import { cord } from "../props/cord";
 import { BAG, FORTY_FLOORS } from "../shots/forty-floors";
+import { MIDDLE_OF_THE_BLACK } from "../shots/up-the-last-steps";
 import { shotOf, type Clip } from "./clip";
 import { comeBy, crawling } from "./crawl";
 import { makesRoom } from "./makes-room";
 
 const { pulls: PULLS, givesWay: GIVES_WAY, bagLate, seconds } = CRAWLS_ON;
+/** It comes straight out of the doorway, toward us: where it was when this pull
+ *  began, the middle of it in the middle of the black. */
+const FROM = { x: MIDDLE_OF_THE_BLACK - 0.045, y: -2.02 } as const;
 const COMES = PULLS.reduce((all, { brings }) => all + brings, 0);
 /** From the bag's neck, from the middle of its foot, to the coat's back, from
  *  where its owner is; in heights. */
@@ -28,13 +32,18 @@ const tailAt = (t: number): TailPose => ({
   bends: DRAGS.map((it, i) => mix(it, SUNK[i], ease(t, ...SINKS))),
   fire: mix(FIRE.works, FIRE.lies, ease(t, ...GIVES_WAY)),
 });
+const comeAt = (t: number) => comeBy(t, PULLS) / COMES;
 function crawler(pyranda: Actor, t: number): Actor {
   const lies = ease(t, ...GIVES_WAY),
     { up, ...crawls } = crawling(t, PULLS, lies),
     breath = mix(Math.sin(t * 8), Math.sin((t - GIVES_WAY[1]) * 3.4), lies);
   return {
     ...{ ...pyranda, says: undefined },
-    at: { ...pyranda.at, x: pyranda.at.x - COMES + comeBy(t, PULLS), up },
+    at: {
+      x: mix(FROM.x, pyranda.at.x, comeAt(t)),
+      y: mix(FROM.y, pyranda.at.y, comeAt(t)),
+      up,
+    },
     mouth: "small",
     ...crawls,
     tail: tailAt(t),
@@ -57,7 +66,13 @@ export const CRAWLS_ALREADY: Clip = {
   },
   moves: (t, { who: [pyranda, voltkit] }, { bagOnFloor }) => {
     const late = t - bagLate,
-      bag = { ...BAG, x: BAG.x - COMES + comeBy(late, PULLS) },
+      come = comeAt(late),
+      // (After its owner, and always so much nearer to us than that is.)
+      bag = {
+        ...BAG,
+        x: BAG.x - (1 - come) * (pyranda.at.x - FROM.x),
+        y: BAG.y - (1 - come) * (pyranda.at.y - FROM.y),
+      },
       its = crawler(pyranda, t);
     return {
       things: [

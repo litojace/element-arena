@@ -6,8 +6,11 @@ import { goesOver } from "../roof/views";
 import { WITH_IT } from "./forty-floors";
 import type { RoofShot } from "./shot";
 
-/** On the steps behind the sill: the middle of the doorway. */
-export const ON_THE_STEPS = { x: -5, y: -2.62 } as const;
+/** The middle of the black that is seen: the open leaf covers the doorway's
+ *  right edge (the owner, 2 Jan: it came up a little beside it). */
+export const MIDDLE_OF_THE_BLACK = -5.045;
+/** On the steps behind the sill. */
+export const ON_THE_STEPS = { x: MIDDLE_OF_THE_BLACK, y: -2.62 } as const;
 /** The door's line, where its sill begins. */
 export const THE_DOOR = -2.3;
 /** Where shot 3 left it. */

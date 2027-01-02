@@ -39,8 +39,8 @@ export const PULLS = [
 /** The other shot 4: in the middle of a pull, one more that slips, and it lies. */
 export const CRAWLS_ON = {
   pulls: [
-    { at: -0.22, long: 0.55, brings: 0.24 },
-    { at: 0.5, long: 0.2, brings: 0.03 },
+    { at: -0.22, long: 0.55, brings: 0.3 },
+    { at: 0.5, long: 0.2, brings: 0.04 },
   ],
   givesWay: [0.58, 0.9],
   bagLate: 0.14,
