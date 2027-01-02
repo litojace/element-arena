@@ -1,11 +1,12 @@
 Clips and stills for #2236, the training match (never merged).
 
-Recorded from `5e63ed0e` in the visual harness, 667x375 at 2x, Vietnamese,
+Recorded from `71c3e3cd` in the visual harness, 667x375 at 2x, Vietnamese,
 with the game's own sound. The Golden Hour clock and the coins are samples.
 
-- `training-vi.mp4` (63 s): the whole way by touch, from a new guest's first
-  tap. 0:02 to 0:09 one loading, its bar moving all the way, into the training
-  (no Lobby before it); 0:26 to 0:31 the Ember Curtain; 0:32 to 0:38 the
-  joystick and the dash together; 0:54 the Fighters screen; 0:57 the Lobby,
-  then the "save your account" warning; 1:01 the Lobby tour.
+- `training-vi.mp4` (88 s): the whole way by touch, from a new guest's first
+  tap. 0:02 to 0:09 one loading, its bar moving all the way, into the
+  training; 0:09 to 1:09 the training, ten steps (0:40 the health orb, 0:46
+  the energy orb, 0:50 the ultimate it fills, 0:55 the free finish, with the
+  match's own first orb at 8 s); 1:16 choosing a fighter (Tidefin is picked);
+  1:21 the Lobby, the "save your account" warning, then the tour.
 - `skip-vi.mp4` (11 s): the skip question, back to the training, then out.
