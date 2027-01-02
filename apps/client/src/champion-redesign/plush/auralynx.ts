@@ -280,7 +280,7 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
       flat(shape, shade) +
       roundedBehind(AURALYNX_TAIL_BEHIND, 7.6, t.p.dark) +
       tip,
-    9,
+    { opens: 9 },
   );
 };
 

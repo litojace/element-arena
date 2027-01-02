@@ -2,13 +2,14 @@
  * The line each champion's drawn arms run along, in every view: what bends
  * them (arm-bend.ts). The resting arms' are the ones they were drawn with
  * (plush/arm-poses.ts); the raised drawings (plush/raised-arm.ts) are one
- * arm for all, straight down from its shoulder.
+ * arm for all but for its length, straight down from its shoulder.
  */
 import type { CharacterId } from "@arena/shared";
 import { framed } from "../champion-redesign/frame";
 import { ARM_POSES } from "../champion-redesign/plush/arm-poses";
 import type { RestingArm } from "../champion-redesign/plush/arm-rest";
 import type { Spine } from "../champion-redesign/plush/materials";
+import { redesignOf } from "../champion-redesign/registry";
 import type { Arm } from "./acting";
 import { armLine, framedSpine, type ArmLine } from "./arm-bend";
 import type { Facing } from "./controller";
@@ -43,13 +44,17 @@ const RAISED: readonly (readonly [down: number, half: number])[] = [
 /** In profile it is drawn this far ahead (raised-arm.ts, SIDE_TURN). */
 const RAISED_AHEAD = (38 * Math.PI) / 180;
 
-const raisedFrom = (joint: Point, ahead: number): Drawn => ({
+const raisedFrom = (joint: Point, ahead: number, longer: number): Drawn => ({
   joint,
-  spine: RAISED.map(([down, half]) => [
-    joint[0] - Math.sin(ahead) * down,
-    joint[1] + Math.cos(ahead) * down,
-    half,
-  ]),
+  spine: RAISED.map(([at, half], i) => {
+    // The forearm is longer, and the elbow as much further down (sleeve.ts).
+    const down = at + (i < 2 ? 0 : i === 2 ? longer / 2 : longer);
+    return [
+      joint[0] - Math.sin(ahead) * down,
+      joint[1] + Math.cos(ahead) * down,
+      half,
+    ];
+  }),
 });
 const mirrored = ({ spine, joint }: Drawn): Drawn => ({
   spine: spine.map(([x, y, half]) => [200 - x, y, half]),
@@ -71,9 +76,10 @@ function drawnArm(
   const near = arm === "armR";
   if (raised) {
     if (profile && !near) return undefined;
+    const longer = redesignOf(id)?.raisedLonger ?? 0;
     return profile
-      ? raisedFrom(SHOULDER.near, RAISED_AHEAD)
-      : raisedFrom(SHOULDER.front, 0);
+      ? raisedFrom(SHOULDER.near, RAISED_AHEAD, longer)
+      : raisedFrom(SHOULDER.front, 0, longer);
   }
   const rests = restsOf(id);
   const rest = profile

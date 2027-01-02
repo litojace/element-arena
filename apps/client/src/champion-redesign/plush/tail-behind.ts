@@ -154,19 +154,25 @@ export const roundedBehind = (
   flat(along(spine, -0.42, from + 0.08, half * 0.34), "#ffffff", 0.6);
 /** How many of those places its outline takes to come in from nothing. */
 const SOFT = 3;
+interface Opens {
+  /** How far along the coat has closed. */
+  opens?: number;
+  /** Another number of those places: more, for a long thin end. */
+  soft?: number;
+}
 /**
  * Drawn on an open back: it grows out sideways from the middle, above the feet.
  * The coat runs on into it with no line over its root; its two edges come in
  * softly from there, over a soft shadow (the LEAD's round of 28 Dec: a root that
- * came straight down hid a foot and drew a crease). `opens`: how far along the
- * coat has closed. Under clothes its root is whole.
+ * came straight down hid a foot and drew a crease). Under clothes its root is
+ * whole.
  */
 export const grownBehind = (
   k: Kit,
   spine: Spine,
   { fur, ink, dark, covered }: Coat,
   inner: (shape: string) => string,
-  opens = 18,
+  { opens = 18, soft = SOFT }: Opens = {},
 ) => {
   const places = closely(spine),
     sides = ribbonSides(places),
@@ -190,11 +196,11 @@ export const grownBehind = (
   if (covered)
     return k.form(shape, fur, inner(shape), { outline: open(sides) });
   const softly = (edge: readonly Pt[]) =>
-    flat(swelling(edge.slice(0, SOFT + 2).reverse(), CHAMPION_OUTLINE), ink);
+    flat(swelling(edge.slice(0, soft + 2).reverse(), CHAMPION_OUTLINE), ink);
   return (
     flat(ribbon(under), dark, 0.2) +
     k.form(shape, coat, inner(shape), {
-      outline: open(sides.slice(SOFT, sides.length - SOFT)),
+      outline: open(sides.slice(soft, sides.length - soft)),
     }) +
     softly(sides) +
     softly([...sides].reverse())
