@@ -26,4 +26,6 @@ export const KEEPER_CUES = {
   givesSol: gives("story-gives-sol", 783.99),
   givesLa: gives("story-gives-la", 880),
   givesTi: gives("story-gives-ti", 987.77),
+  // The player's own, with none of the seven under it: the Plaza's fountain.
+  givesHighDo: gives("story-gives-high-do", 1046.5),
 } satisfies Record<string, CueSpec>;
