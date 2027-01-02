@@ -1157,16 +1157,21 @@
     ]
   },
   "lantern_yard": {
-    "inputs": "b8e7674f94d6cd1cad847bc4bb3c5f460d063670f852a72ea9d6cabbfa2bab89",
+    "inputs": "19c125fce96825c24b71107600264b477102d5f2145088da2f4e2c308ce97b64",
     "scripts": [
       "scripts/comic-blender/lantern_yard/__init__.py",
       "scripts/comic-blender/lantern_yard/air.py",
+      "scripts/comic-blender/lantern_yard/calligrapher.py",
       "scripts/comic-blender/lantern_yard/court.py",
       "scripts/comic-blender/lantern_yard/gate.py",
+      "scripts/comic-blender/lantern_yard/house.py",
       "scripts/comic-blender/lantern_yard/hung.py",
+      "scripts/comic-blender/lantern_yard/ivy.py",
       "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/outside.py",
       "scripts/comic-blender/lantern_yard/pictures.py",
       "scripts/comic-blender/lantern_yard/posts.py",
+      "scripts/comic-blender/lantern_yard/slate.py",
       "scripts/comic-blender/lantern_yard/views.py",
       "scripts/comic-blender/lantern_yard/yard.py"
     ],
