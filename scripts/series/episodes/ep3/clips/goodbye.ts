@@ -2,7 +2,7 @@
  *  to sink; the film cuts before it is 0.15 of a champion down. */
 import { alive } from "../../../engine/acting";
 import type { ArmPose } from "../../../engine/arms";
-import { ease } from "../../../engine/time";
+import { bump, ease } from "../../../engine/time";
 import { bows, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { coilTail } from "../props/coil-tail";
@@ -43,7 +43,8 @@ const waves = (
   });
 /** How each of them waves, and how it breathes. */
 const PACE: Partial<Record<Actor["id"], { pace: number; late: number }>> = {
-  mossloth: { pace: 6, late: 0.35 },
+  // (Once, in all that time.)
+  mossloth: { pace: 2.9, late: 0.45 },
   pyranda: { pace: 13, late: 0.05 },
   voltkit: { pace: 11, late: 0.15 },
   coilemur: { pace: 12, late: 0 },
@@ -59,7 +60,12 @@ const moving = (it: Actor, t: number): Actor => {
       it.act?.(s);
       alive(s, t + pace.late * 5, pace.pace / 4, 0.8);
       if (it.facing === "up") bows(s, 2 * Math.sin(t * 5));
-      else tilts(s, 3 * Math.sin(t * (pace.pace / 2) + pace.late * 9));
+      else {
+        tilts(s, 3 * Math.sin(t * (pace.pace / 2) + pace.late * 9));
+        // The cab starts: their knees give.
+        const sinks = bump(t, SINKS_AT, SINKS_AT + 0.5);
+        s.squash(1 + 0.03 * sinks, 1 - 0.06 * sinks);
+      }
     },
   };
 };

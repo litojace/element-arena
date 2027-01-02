@@ -7,8 +7,7 @@ const EPISODE = join(__dirname, "../../scripts/series/episodes/ep3");
 const MEANT: Readonly<Record<string, string>> = {
   "clips/three-clinks.ts": "seen from behind it: shot 15",
   "shots/asleep-on-tail.ts": "the tail goes round who sleeps on it: shot 47",
-  "shots/second-visitor.ts": "a badge and keys on its very tip: 53 to 62",
-  "clips/hides-behind-pipe.ts": "the same keys: shot 60",
+  "props/badge-stuck.ts": "a badge on its very tip: 57 to 62",
 };
 const sources = ["clips", "shots", "props"].flatMap((folder) =>
   readdirSync(join(EPISODE, folder))

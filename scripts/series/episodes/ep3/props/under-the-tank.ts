@@ -95,6 +95,8 @@ export interface HeldKeys {
   swings: number;
   /** From 0, still in the ink, to 1. */
   out: number;
+  /** So many pixels to our right they have pulled their ring, and the arm. */
+  pulled?: number;
 }
 /** Violet at its tip, and as black as the ink it comes from. */
 function drawHook(c: CanvasRenderingContext2D, { way, half }: typeof HOOK) {
@@ -113,11 +115,14 @@ function drawHook(c: CanvasRenderingContext2D, { way, half }: typeof HOOK) {
   c.fillStyle = skin;
   c.fill(tubePath(tube));
 }
-function drawKeys(c: CanvasRenderingContext2D, { art, swings, out }: HeldKeys) {
+function drawKeys(
+  c: CanvasRenderingContext2D,
+  { art, swings, out, pulled = 0 }: HeldKeys,
+) {
   if (out <= 0) return;
   const { x, y, size } = KEYS;
   c.save();
-  c.translate(x - (1 - out) * 110, y + (1 - out) * 30);
+  c.translate(x - (1 - out) * 110 + pulled, y + (1 - out) * 30);
   c.save();
   c.rotate((swings * Math.PI) / 180);
   c.scale(size, size);
@@ -154,21 +159,30 @@ function drawMirror(
   c.restore();
 }
 
+/** At Coilemur. */
+const AHEAD = { x: 0.5, y: 0.06 } as const;
 export const underTheTank =
   ({
     open,
     palm,
-    ends = "leaf",
+    ends = "tip",
+    looks = AHEAD,
     keys,
     swells = 1,
+    deep = 0,
     nearer = { size: 1, x: 0, y: 0 },
   }: {
     open: number;
     palm?: PalmMoment;
     ends?: ArmEnds;
+    /** Where the eye looks: to our right, and down, up to 1. */
+    looks?: { x: number; y: number };
     keys?: HeldKeys;
     /** Below 1 it hasn't come all the way out of the dark yet. */
     swells?: number;
+    /** Its foot is so many pixels lower, out of a picture from very near, and
+     *  the arm's mirror with it. */
+    deep?: number;
     /** Seen from nearer: so much larger, and moved by so many pixels. */
     nearer?: { size: number; x: number; y: number };
   }) =>
@@ -179,13 +193,14 @@ export const underTheTank =
     drawLump(c, {
       ...LUMP,
       half: LUMP.half * swells,
-      tall: LUMP.tall * swells ** 0.5,
+      tall: LUMP.tall * swells ** 0.5 + deep,
+      foot: LUMP.foot + deep,
     });
     if (keys) drawKeys(c, keys);
     if (palm) {
-      drawMirror(c, ARMS[ends], palm);
+      if (!deep) drawMirror(c, ARMS[ends], palm);
       drawPalmArm(c, ARMS[ends], palm);
     }
-    drawEye(c, EYE, { open, x: 0.5, y: 0.06 });
+    drawEye(c, EYE, { open, ...looks });
     c.restore();
   };

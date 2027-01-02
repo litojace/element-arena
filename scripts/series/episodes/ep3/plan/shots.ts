@@ -629,7 +629,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The hat",
       sound: "Hat elastic",
       lines: ["ep3-n9-voltkit-ten-0"],
-      quiet: 0.8,
+      quiet: 0.6,
     },
     {
       ...{ from: "close", at: 7.4, wide: 2.2 },
@@ -658,7 +658,7 @@ export const SHOTS: readonly Shot[] = [
       frame: "The badge fills the picture",
       subject: "The badge",
       sound: "Clink; music dead",
-      quiet: 1.5,
+      quiet: 1.4,
     },
     {
       ...{ key: "ink", from: "along", at: 0.9, wide: 2.2 },
@@ -686,43 +686,49 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       ...{ from: "close", at: 3.4, wide: 1.6 },
-      shows: "Coilemur: the arm, the eye. One beat. Two. The same smile",
+      shows:
+        "Coilemur: the arm, the eye; then the same smile, and its tail goes up. Its tip begins to turn",
       frame: "Coilemur in the middle",
       subject: "The smile coming",
       sound: "Two beats; then the toy piano, much too loud",
       lines: ["ep3-26-coilemur"],
-      quiet: 1.2,
+      quiet: 1.06,
     },
     {
-      ...{ key: "oh-no", from: "along", at: 2.6, wide: 2.6 },
+      ...{ key: "keys", from: "along", at: 0.9, wide: 0.9 },
+      after: true,
       shows:
-        "The tail spins up; the keys fly to it, the ink lump is dragged out after them; eight arms clamp round the vent pipe, much too thin to hide behind; the bolts creak; it holds",
+        "The keys by the eye: they tremble, jingle, lift all at once and stand straight out to the right; the ring pulls tight. The eye goes down to them",
+      frame: "The keys in the middle, the eye above them, left",
+      subject: "The keys",
+      sound: "A jingle",
+      quiet: 1.5,
+    },
+    {
+      ...{ key: "oh-no", from: "along", at: 2.6, wide: 3.1 },
+      shows:
+        "The tail spins, and the keys stand toward it on Shadopus's arm. The eye goes from them to the tail, to Coilemur: it understands. The heap is dragged along; seven arms close round the vent pipe; the pipe leans, creaks, holds",
       frame:
-        "The pipe in the middle, before the tank; four arms out at each side; Coilemur right",
-      subject: "The wide pink eye",
-      sound: "Spin; keys; eight wet slaps on iron; the bolts creak",
+        "The pipe in the middle, before the tank; the heap's eye and the keys at its right; Coilemur and its tail right",
+      subject: "The keys, then the wide pink eye",
+      sound:
+        "Spin; a high tight tone; seven wet slaps on iron; the bolts creak",
       pose: "arms-round-pipe",
-      lines: ["ep3-27-shadopus"],
-      quiet: 1.7,
+      lines: ["ep3-n10-shadopus-keys-0", "ep3-27-shadopus"],
+      quiet: 1.93,
     },
     {
-      ...{ from: "along", at: -8.6, wide: 1.6 },
-      shows: "Close: the elevator going down, the 7 filling the glass",
-      frame: "The 7 in the upper half",
-      subject: "The 7",
-      sound: "The motor",
-      quiet: 1.2,
-    },
-    {
+      // (61, the cab going down, is out.)
+      skips: 1,
       ...{ key: "freeze", from: "along", at: 2.65, wide: 3.1 },
       shows:
         "Wide freeze; one at a time: Did you see it? · Count again. · PART 4 →",
       frame:
-        "Eight arms on the pipe, to be counted, four a side; Coilemur beaming right; the elevator with its lit 7 clear at the left",
+        "As shot 60 ends: eight arms to be counted, seven on the pipe and one that has the keys; Coilemur beaming right",
       subject: "The words, above y 1248",
       sound: "The dark note; one hit a phrase; the last note hangs",
       pose: "arms-round-pipe",
-      quiet: 8.47,
+      quiet: 7.6,
     },
   ]),
 ];

@@ -16,10 +16,7 @@ export const raisedHead =
     const neck = studio.figures.joint(p.id, "head"),
       at = placeOf(studio, p, neck);
     c.save();
-    c.translate(
-      at.x + (ahead * p.tall) / CM,
-      at.y + (bowed * p.tall) / CM,
-    );
+    c.translate(at.x + (ahead * p.tall) / CM, at.y + (bowed * p.tall) / CM);
     c.rotate(neck.turn + (p.turn ?? 0) + (by * Math.PI) / 180);
     lay(studio, p, HEAD_PARTS, "head");
     c.restore();

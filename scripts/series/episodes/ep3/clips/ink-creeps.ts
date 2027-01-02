@@ -2,14 +2,17 @@
  *  under the tank. */
 import { alive, blinks } from "../../../engine/acting";
 import { bump, ease, mix } from "../../../engine/time";
-import { leansBack } from "../../ep2/cast/leaning";
+import { leansBack, tilts } from "../../ep2/cast/leaning";
 import { inkOnFloor, type Spill } from "../props/ink-on-floor";
 import { underTheTank } from "../props/under-the-tank";
 import { SECOND_VISITOR, SPILLS } from "../shots/second-visitor";
 import { shotOf, type Clip } from "./clip";
 
 const SECONDS = 1.5,
-  TURNS_AT = 0.42;
+  /** One ear hears it, then the head, then the body. */
+  HEARS = [0.16, 0.34] as const,
+  HEAD_TURNS = [0.34, 0.52] as const,
+  TURNS_AT = 0.56;
 /** The dark swells and its pool runs out with it; the fingers come after. */
 const SWELLS = [0, 1.05] as const,
   FINGERS = [0.6, 1.45] as const;
@@ -46,6 +49,13 @@ function spillsAt(t: number, swells: number): Spill[] {
 export const INK_CREEPS: Clip = {
   shot: shotOf(SECOND_VISITOR, 57),
   seconds: SECONDS,
+  faces: {
+    coilemur: [
+      { from: 0, mood: "happy" },
+      { from: HEARS[0], mood: "normal", gaze: "left" },
+      { from: TURNS_AT, mood: "surprised" },
+    ],
+  },
   moves(t, { who }) {
     const swells = mix(SMALL, 1, ease(t, ...SWELLS)),
       turned = t >= TURNS_AT;
@@ -55,10 +65,15 @@ export const INK_CREEPS: Clip = {
       who: who.map((it) => ({
         ...it,
         facing: turned ? it.facing : "down",
-        mood: turned ? it.mood : "happy",
+        mood: turned ? it.mood : t < HEARS[0] ? "happy" : "normal",
+        gaze: turned || t < HEARS[0] ? it.gaze : "left",
         mouth: turned ? it.mouth : ("shut" as const),
         act(s) {
           alive(s, t, 3, 0.8);
+          if (!turned) {
+            s.p.ears.rotation -= 0.16 * ease(t, ...HEARS);
+            tilts(s, -5 * ease(t, ...HEAD_TURNS));
+          }
           // It turns on a small hop.
           s.move(0, -4 * bump(t, TURNS_AT - 0.1, TURNS_AT + 0.14));
           s.shut(blinks(t, [TURNS_AT - 0.08], 0.16));

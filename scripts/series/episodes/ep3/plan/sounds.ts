@@ -24,9 +24,6 @@ import {
   WINDS_IN,
   hotHopLands,
   POPS_OFF_AGAIN,
-  KEYS_FLY,
-  HEAP_FOLLOWS,
-  HEAP_CLASPS,
   HAT_SLIPS,
   GOES_OUT,
   KNOCKS,
@@ -36,6 +33,12 @@ import {
   CAT_COMES_BACK,
   BREATHS,
   BUBBLE_POPS,
+  ALL_HOLD,
+  ARMS_CLOSE,
+  HEAP_SLIDES,
+  KEYS,
+  ONE_CLOSES,
+  JOY_SPINS,
   PLOPS,
   TAIL_SHAKES,
   STAIR_STEPS,
@@ -295,17 +298,18 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("arm-down", 2.1, "under"),
     ...all("drip", [5.3, 5.7], "far"),
   ],
-  "59": [one("wood-ticks", 0.48, "far")],
+  "59": [one("tail-spins", JOY_SPINS, "beside", { for: 0.5 })],
+  "59b": [
+    one("tail-spins", 0, "far", { for: 1.5 }),
+    one("spoon-clinks", KEYS.jingle, "front"),
+  ],
   "60": [
     one("tail-spins", 0, "beside", { for: 0.7 }),
-    one("keys-fly", KEYS_FLY[0], "under", { for: 0.3 }),
-    one("ink-creeps", HEAP_FOLLOWS[0], "under", { for: 0.45 }),
-    ...Array.from({ length: 8 }, (_, i) =>
-      one("wet-slap", HEAP_CLASPS[0] + 0.02 + i * 0.066, "beside"),
-    ),
-    one("slow-creak", HEAP_CLASPS[1] + 0.05, "under", { for: 0.7 }),
+    one("bright-note", 0.1, "far"),
+    one("ink-creeps", HEAP_SLIDES[0], "under", { for: 0.5 }),
+    ...ARMS_CLOSE.map((at) => one("wet-slap", at + ONE_CLOSES, "beside")),
+    one("slow-creak", ALL_HOLD, "under", { for: 0.9 }),
   ],
-  "61": [one("motor", 0, "under", { for: 1.2 })],
 };
 
 /** From one shot to another, both included. */
@@ -387,8 +391,6 @@ export const MUSIC: readonly Played[] = [
     ...{ starts: ["55", 0.45], ends: ["56", BADGE_CLINKS_AT], level: -9 },
   },
   { piece: "ink-whole", starts: ["57", 0], ends: ["58", 1.3], level: -9 },
-  // Much too loud, until its tail spins.
-  { piece: "toy-piano", starts: ["59", 1.42], ends: ["60", 0], level: -8 },
   { piece: "dark-note", starts: ["62", 0], ends: ["62", 0.9], level: -12 },
 ];
 
@@ -406,6 +408,6 @@ export const SILENCE: Readonly<Record<string, string>> = {
   "43": "half a second of nothing before the knocks, and nothing after",
   "44": "no music: it is still wondering",
   "58": "from the open palm on, only drips",
-  "59": "two beats before the smile",
+  "59": "nothing before the smile, nothing after the line but its tail",
   "62": "after the dark note nothing but the three words' own hits",
 };

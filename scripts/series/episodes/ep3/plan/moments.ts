@@ -147,8 +147,20 @@ export const TAIL_SHAKES = 0.4,
 /** Shot 56: the badge meets the tail's tip. */
 export const BADGE_CLINKS_AT = 0.27;
 
-/** Shot 60: the keys fly to the tail; a beat with nothing; the heap of ink
- *  comes after them, and its arms close round the pipe. */
-export const KEYS_FLY = [0.42, 0.72] as const,
-  HEAP_FOLLOWS = [0.92, 1.4] as const,
-  HEAP_CLASPS = [1.34, 1.83] as const;
+/** Shot 59: the tip begins to turn. */
+export const JOY_SPINS = 2.6;
+/** Shot 59b, the keys from very near: they tremble, jingle, lift all at once,
+ *  and pull their ring tight. */
+export const KEYS = {
+  tremble: 0.2,
+  jingle: 0.4,
+  lift: 0.6,
+  tight: 0.9,
+} as const;
+/** Shot 60: the heap of ink is dragged along the floor; seven arms go round the
+ *  pipe, three of them slowly, the rest in a hurry (the eighth has the keys);
+ *  and all of it holds. */
+export const HEAP_SLIDES = [2.3, 2.72] as const,
+  ARMS_CLOSE = [2.5, 2.77, 3.04, 3.24, 3.32, 3.4, 3.48] as const,
+  ONE_CLOSES = 0.24,
+  ALL_HOLD = 3.6;

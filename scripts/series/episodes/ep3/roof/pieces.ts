@@ -29,6 +29,7 @@ import { ROW_FOOT, ROW_TOP, rowWide } from "./city";
 import { SPILL } from "./neon";
 import { doorPieces, framePieces } from "./iron-door";
 import { nearOf, type Piece } from "./near";
+import { upright } from "./placed-art";
 import { DOOR_LAMPS, PARAPET_LAMPS, type Night } from "./night";
 import { boxSeen, type Sides } from "./solid-box";
 import { stairsDown } from "./stairs-down";
@@ -47,6 +48,8 @@ export interface RoofState {
   openSide?: boolean;
   /** Our eye is beside the elevator, below the roof: only it and the city. */
   belowRoof?: boolean;
+  /** The vent pipe is pulled over by so many degrees, to our right. */
+  pipeLeans?: number;
   /** Without the washing: where our eye is right beside it. */
   washingIn?: boolean;
 }
@@ -318,13 +321,12 @@ export function cabPieces(lens: Lens, art: Art, state: RoofState): Piece[] {
     ...doors,
   ];
 }
-function pipePiece(lens: Lens, art: Art): Piece {
-  const { x, y } = VENT_PIPE;
-  return {
-    ...standing(lens, { canvas: art.pipe, ...PIPE_AREA }, { x, y, up: 0 }),
-    near: nearOf(lens, x, y),
-  };
-}
+const pipePiece = (lens: Lens, art: Art, leans: number): Piece =>
+  upright(
+    lens,
+    { canvas: art.pipe, ...PIPE_AREA },
+    { at: { x: VENT_PIPE.x, y: VENT_PIPE.y, up: 0 }, turn: leans },
+  );
 function washingPiece(lens: Lens, art: Art): Piece {
   const { w, h } = WASHING_AREA,
     x0 = WASHING.x0 - 0.12;
@@ -346,7 +348,7 @@ export function standingPieces(
     ...art.units.flatMap((it) => blockPieces(lens, it, it.faces)),
     ...(state.washingIn ? [] : [washingPiece(lens, art)]),
     ...tankPieces(lens, art, state.night),
-    pipePiece(lens, art),
+    pipePiece(lens, art, state.pipeLeans ?? 0),
     ...housePieces(lens, art, state.houseDoor),
     ...doorLamp(lens, art, 1, state.night.stairs),
   ];

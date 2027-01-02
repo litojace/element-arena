@@ -22,9 +22,10 @@ import { LONG_BLINK_CLIPS } from "./long-blink";
 import { GIVES_IT_BACK } from "./gives-it-back";
 import { GOODBYE } from "./goodbye";
 import { BADGE_CLINKS } from "./badge-clinks";
-import { SINKS_WITH_THE_7, THE_FREEZE } from "./count-again";
+import { THE_FREEZE } from "./count-again";
 import { INK_CREEPS } from "./ink-creeps";
 import { A_VISITOR } from "./a-visitor";
+import { KEYS_LIFT } from "./keys-lift";
 import { HIDES_BEHIND_PIPE } from "./hides-behind-pipe";
 import { BLINKS_ONCE } from "./nobody";
 import { VISITORS_COME } from "./visitors-come";
@@ -66,7 +67,7 @@ export const CLIPS: readonly Clip[] = [
   INK_CREEPS,
   PALM_UP,
   A_VISITOR,
+  KEYS_LIFT,
   HIDES_BEHIND_PIPE,
-  SINKS_WITH_THE_7,
   THE_FREEZE,
 ].sort((a, b) => a.shot.shot - b.shot.shot);

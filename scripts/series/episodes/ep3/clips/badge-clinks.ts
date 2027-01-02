@@ -12,7 +12,7 @@ const PASSES = { from: 0.2, far: 0.7, during: [-0.5, 0.5] } as const;
 
 export const BADGE_CLINKS: Clip = {
   shot: shotOf(SECOND_VISITOR, 56),
-  seconds: 1.5,
+  seconds: 1.4,
   moves(t, _, { staff }) {
     const [from, until] = FLIES,
       // Pulled quicker and quicker.

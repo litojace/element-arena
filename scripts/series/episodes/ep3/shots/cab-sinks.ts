@@ -6,11 +6,7 @@ export const CAB_SUNK = {
   /** Shots 57 to 59, far off behind Coilemur: the three in it are out of
    *  sight. */
   beyond: { from: 1.6, to: 2.4 },
-  /** Shot 60: all of it below the roof's edge. Or the three in it, their faces
+  /** Shots 60 and 62: all of it below the roof's edge. Or the three in it, their faces
    *  to us, would see who comes out from under the tank. */
   farOff: { from: 2.6, to: 2.6 },
-  /** Shot 61: our eye has gone down beside it, the 7 going by. */
-  close: { from: 3.27, to: 3.43 },
-  /** Shot 62: the whole roof stands still. */
-  atRest: { from: 5, to: 5 },
 } as const;

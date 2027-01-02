@@ -67,17 +67,20 @@ const CUT = [
   ["50", shot(5.9, { "ep3-21-pyranda": 0.2, "ep3-22-mossloth": 3.65 })],
   ["51", shot(3.2, { "ep3-n8-voltkit-minutes-yet-0": 1.1 })],
   ["52", shot(3.1, { "ep3-23-coilemur": 0.35 })],
-  ["53", shot(4.2, { "ep3-n9-voltkit-ten-0": 0.6 })],
+  ["53", shot(4, { "ep3-n9-voltkit-ten-0": 0.6 })],
   ["54", shot(1.3)],
   ["55", shot(2.3)],
-  ["56", shot(1.5)],
+  ["56", shot(1.4)],
   ["57", shot(1.5)],
   // (Whoever says these two is not seen to speak: no clip has their mouth.)
   ["58", shot(5.9, { "ep3-25-shadopus": 2.2 })],
-  ["59", shot(3.3, { "ep3-26-coilemur": 1.3 })],
-  ["60", shot(3.3, { "ep3-27-shadopus": 1.45 })],
-  ["61", shot(1.2)],
-  ["62", shot(8.47)],
+  ["59", shot(3.1, { "ep3-26-coilemur": 1.15 })],
+  ["59b", shot(1.5)],
+  [
+    "60",
+    shot(5.3, { "ep3-n10-shadopus-keys-0": 1.35, "ep3-27-shadopus": 3.6 }),
+  ],
+  ["62", shot(7.6)],
 ] as const satisfies readonly (readonly [string, ReturnType<typeof shot>])[];
 
 export interface CutShot {
@@ -116,6 +119,7 @@ export const SCENERY_OF: Readonly<Record<string, string>> = {
 const BETWEEN: Readonly<Record<string, number>> = {
   "18a": 17.5,
   "26b": 26.5,
+  "59b": 59.5,
 };
 /** What film-clip.mts films it as. */
 export const filmedAs = (name: string) =>

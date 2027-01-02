@@ -3,18 +3,21 @@
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
 import type { Lens } from "../../ep2/kitchen/lens";
-import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
+import { leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { bagOnArm } from "../props/bag-on-arm";
 import { badgeOnTip } from "../props/badge-on-tip";
-import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
+import { badgeStuck } from "../props/badge-stuck";
+import { coilTail, type CoilTail } from "../props/coil-tail";
 import { hatOn } from "../props/hat-on";
 import { inkOnFloor, type Spill } from "../props/ink-on-floor";
 import type { RoofThings } from "../props/roof-things";
-import { roundThePipe } from "../props/round-the-pipe";
+import { HUGGERS, roundThePipe } from "../props/round-the-pipe";
 import { scaled } from "../props/scaled";
 import { underTheTank } from "../props/under-the-tank";
+import { VENT_PIPE } from "../roof-map";
 import { DAWN } from "../roof/night";
+import type { Thing } from "../roof/placed-art";
 import { along, lowBy } from "../roof/views";
 import { CAB_SUNK } from "./cab-sinks";
 import type { RoofShot } from "./shot";
@@ -46,9 +49,10 @@ export const riders = ({ hat, bag }: RoofThings, sunk: number): Actor[] => {
         mood: "happy",
         mouth: "open",
       },
-      arms: [arm("armL", FRONT.nut), arm("armR", FRONT.up)],
+      // (Small and quick, its elbow in: the glass is close.)
+      arms: [arm("armL", FRONT.shrugs), arm("armR", FRONT.nut)],
       // (Picked up again by the stairs, next to the elevator.)
-      before: [bagOnArm(bag, "armL")],
+      before: [bagOnArm(bag, "armR")],
     },
     {
       ...{ id: "voltkit", facing: "down", rides: true, tail: TAILS.pleased },
@@ -57,7 +61,8 @@ export const riders = ({ hat, bag }: RoofThings, sunk: number): Actor[] => {
         mood: "gentle",
         mouth: "shut",
       },
-      arms: [arm("armL", FRONT.hangs), arm("armR", FRONT.up)],
+      // (Both, over the box.)
+      arms: both(FRONT.up),
       // (It put it back on in shot 53.)
       before: [hatOn(hat)],
     },
@@ -85,7 +90,7 @@ export const boxInCab = (sunk: number, { eye }: Lens) => {
   };
 };
 /** At rest behind it, the badge on its tip. */
-const WITH_BADGE: CoilTail = {
+export const WITH_BADGE: CoilTail = {
   spine: [
     [0, 0, 8],
     [24, 5, 9.2],
@@ -107,17 +112,33 @@ export const FROM_BEHIND: CoilTail = {
   ],
   turns: 5,
 };
-/** Out to the pipe, all of its pull in its tip. */
+/** As it smiles in shot 59: straight up behind it, the badge on its tip. */
+export const UP_WITH_JOY: CoilTail = {
+  spine: [
+    [0, 0, 8],
+    [36, 4, 9.2],
+    [62, -10, 9.8],
+    [74, -42, 10],
+    [76, -82, 10],
+    [75, -122, 10],
+    [76, -158, 10],
+    [78, -184, 9.6],
+  ],
+  turns: 15,
+};
+/** Toward the keys and up before it, all of its pull in its tip. */
 export const PULLS_KEYS: CoilTail = {
   spine: [
     [0, 0, 8],
-    [-24, 8, 9.2],
-    [-46, 0, 9.8],
-    [-60, -18, 10],
-    [-78, -26, 10],
-    [-92, -22, 9.6],
+    [-26, 8, 9.2],
+    [-52, 6, 9.8],
+    [-72, -10, 10],
+    [-82, -40, 10],
+    [-82, -74, 10],
+    [-78, -108, 10],
+    [-82, -138, 9.6],
   ],
-  turns: 6,
+  turns: 13,
 };
 const coilemur = (tail: CoilTail, look: Partial<Actor>): Actor => ({
   ...{ id: "coilemur", facing: "down", without: ["tail"] },
@@ -125,11 +146,6 @@ const coilemur = (tail: CoilTail, look: Partial<Actor>): Actor => ({
   behind: [coilTail(tail)],
   ...look,
 });
-const badged = ({ staff }: RoofThings, tail: CoilTail) => [
-  coilTail(tail),
-  stuckOn(tail, [{ art: staff.badge, along: 0.97, turn: 8 }]),
-];
-
 /** At the floor behind the tank, between it and the washing: the tank to our
  *  left, Coilemur further off to the right, its ears under what is said. */
 const FROM_THE_FLOOR = along(0.9, 2.16, {
@@ -151,45 +167,50 @@ export const SPILLS: readonly Spill[] = [
   { x: 1.75, y: -2.1, rx: 0.26, ry: 0.16, turned: 4 },
 ];
 /** Where Coilemur is in shots 60 and 62. */
-export const BY_THE_PIPE = { x: 5, y: -0.85, up: 0 } as const;
+const BY_THE_PIPE = { x: 5, y: -1.08, up: 0 } as const;
 /** Pixels count on a phone: larger than they would be. */
-export const KEYS_SIZE = 2.2;
-export const keysOnTip = ({ staff }: RoofThings) => ({
-  ...{ art: scaled(staff.keys, KEYS_SIZE), along: 1, turn: 64 },
-  off: [-6, 8] as const,
-});
+export const KEYS_SIZE = 3;
 export const byThePipe = (ready: RoofThings, look: Partial<Actor>) =>
   coilemur(PULLS_KEYS, {
-    at: BY_THE_PIPE,
-    behind: [
-      coilTail(PULLS_KEYS),
-      stuckOn(PULLS_KEYS, [
-        keysOnTip(ready),
-        { art: ready.staff.badge, along: 0.86, turn: 8 },
-      ]),
-    ],
+    ...{ at: BY_THE_PIPE, facing: "left", mood: "happy", mouth: "open" },
+    behind: badgeStuck(ready.staff.badge, PULLS_KEYS),
+    arms: both(SIDE.farReaches, SIDE.reaches),
     ...look,
   });
+/** As shot 60 ends; as it begins no arm is round the pipe. */
+const holdsOn = (ready: RoofThings): Thing =>
+  roundThePipe(
+    { x: 0.6, y: 0 },
+    {
+      ...{ at: VENT_PIPE, low: 0, open: 1.25, leans: 3.4 },
+      arms: Array<number>(HUGGERS).fill(1),
+      keys: {
+        ...{ art: scaled(ready.staff.keys, KEYS_SIZE), swings: -96 },
+        grip: 0.55,
+      },
+    },
+  );
 
 /** Shot 56: behind Coilemur's tail, on its way between the tank and the
  *  parapet. */
 export const alongParapet = (x: number) =>
   lowBy({ x, y: 0.4, up: 0.9 }, 2.4, -2.5, 900);
-/** Shot 60, the elevator whole, as in 62. */
-export const PAST_THE_PIPE = along(2.6, 2.95, { y: -0.54, horizon: 640 });
-/** Shots 55 and 61, then 62. */
+/** Shots 60 and 62: the heap left, Coilemur before its house right. */
+export const ALL_OF_IT = along(2.65, 3.1, { y: -0.72, horizon: 640 });
+/** Shot 59b: what little is seen past the heap, from as near. */
+export const KEYS_NEAR = along(0.9, 0.9, {
+    ...{ y: -2.01, horizon: 725 },
+    eye: { x: 3.1, y: -2.1, up: 0.26 },
+  }),
+  /** So near the heap's foot is under the picture. */
+  KEYS_NEARER = {
+    ...{ nearer: { size: 2.6, x: -411, y: -1223 }, deep: 260 },
+  } as const;
+/** Shot 55. */
 export const AT_THE_CAB = along(-7.6, 3.4, {
   ...{ y: -0.75, horizon: 700 },
   eye: { x: 0.2, y: -0.2, up: 1.05 },
 });
-/** So far below the roof the eye of shot 61 is. */
-const BESIDE_IT = 3.2;
-export const INTO_THE_CAB = along(-8.2, 1.6, {
-  ...{ y: -0.59, horizon: 560 },
-  eye: { x: -4, y: -0.69, up: 0.5 - BESIDE_IT },
-});
-export const ALL_OF_IT = along(2.65, 3.1, { y: -0.5, horizon: 640 });
-
 export const SECOND_VISITOR: readonly RoofShot[] = [
   {
     shot: 55,
@@ -223,7 +244,10 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
       who: [
         coilemur(WITH_BADGE, {
           ...{ facing: "left", at: FAR_OFF, mood: "surprised" },
-          ...{ mouth: "small", behind: badged(ready, WITH_BADGE) },
+          ...{
+            mouth: "small",
+            behind: badgeStuck(ready.staff.badge, WITH_BADGE),
+          },
           act: (s) => leansBack(s, 3),
         }),
       ],
@@ -239,7 +263,7 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
       who: [
         coilemur(WITH_BADGE, {
           ...{ at: FAR_OFF, mood: "surprised", mouth: "small" },
-          behind: badged(ready, WITH_BADGE),
+          behind: badgeStuck(ready.staff.badge, WITH_BADGE),
           arms: both(FRONT.hangs),
         }),
       ],
@@ -258,7 +282,7 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
       who: [
         coilemur(WITH_BADGE, {
           ...{ at: FAR_OFF, mood: "happy", says: "wide" },
-          behind: badged(ready, WITH_BADGE),
+          behind: badgeStuck(ready.staff.badge, WITH_BADGE),
           arms: both(FRONT.up),
           act: (s) => tilts(s, -4),
         }),
@@ -270,40 +294,23 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
     }),
   },
   {
-    shot: 60,
-    lens: PAST_THE_PIPE,
-    state: { ...MORNING, sunk: CAB_SUNK.farOff.to },
-    staged: (ready) => ({
-      who: [
-        byThePipe(ready, {
-          ...{ facing: "left", mood: "happy", mouth: "open" },
-          arms: both(SIDE.farReaches, SIDE.reaches),
-          act: (s) => bows(s, -3),
-        }),
-      ],
-      things: [roundThePipe({ x: 0.7, y: 0 })],
+    shot: 59.5,
+    lens: KEYS_NEAR,
+    state: { ...MORNING, washingIn: true, sunk: CAB_SUNK.beyond.to },
+    staged: ({ staff }) => ({
+      who: [],
+      before: underTheTank({
+        ...{ open: 0.85, palm: { out: 1, turned: 1 }, ...KEYS_NEARER },
+        keys: { art: staff.keys, swings: 0, out: 1 },
+      }),
     }),
   },
-  {
-    shot: 61,
-    lens: INTO_THE_CAB,
-    state: { ...MORNING, sunk: CAB_SUNK.close.to, belowRoof: true },
-    staged: (ready) => ({
-      who: riders(ready, CAB_SUNK.close.to),
-      box: boxInCab(CAB_SUNK.close.to, INTO_THE_CAB),
+  ...([60, 62] as const).map((shot) => ({
+    ...{ shot, lens: ALL_OF_IT },
+    state: { ...MORNING, sunk: CAB_SUNK.farOff.to, pipeLeans: 3.4 },
+    staged: (ready: RoofThings) => ({
+      who: [byThePipe(ready, {})],
+      things: [holdsOn(ready)],
     }),
-  },
-  {
-    shot: 62,
-    lens: ALL_OF_IT,
-    state: { ...MORNING, sunk: CAB_SUNK.atRest.to },
-    staged: (ready) => ({
-      who: [
-        byThePipe(ready, {
-          ...{ mood: "happy", mouth: "open", arms: both(FRONT.shows) },
-        }),
-      ],
-      things: [roundThePipe({ x: -0.1, y: 0 })],
-    }),
-  },
+  })),
 ];

@@ -299,7 +299,7 @@ const putsOn = (hat: RoofThings["hat"], k: number) =>
       });
 const HAT_BACK_ON: Clip = {
   shot: shotOf(MORNING_SHOTS, 53),
-  seconds: 4.2,
+  seconds: 4,
   faces: { voltkit: [{ from: 0, mood: "gentle", gaze: "down" }] },
   moves(t, { who }, { hat }) {
     const k = ease(t, ...PUTS_ON),
