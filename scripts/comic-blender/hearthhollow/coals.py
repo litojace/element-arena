@@ -1,5 +1,6 @@
-"""The first hearth's light and coals without its flames, for the comic's own
-moving fire: not shipped (caught.py is what hearthhollow-hearth shows)."""
+"""The first hearth caught, at sunset: its light and its coals. Only what they
+add is shipped (hearthhollow-hearth; lamplight.py), and the flames are the
+comic's own, which move (backdrops/hearthhollow.ts)."""
 from peaks_hours import DUSK
 
 from . import square

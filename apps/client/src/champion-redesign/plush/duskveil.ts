@@ -284,11 +284,14 @@ const mantle = (k: Kit, t: Tones, dir: RedesignView) => {
       ? ""
       : group(
           path(
-            "M4 -8Q-9 -6 -8.6 3Q-6 12 5 10Q-1 7 -1.4 1Q-1 -5 4 -8Z",
+            // In profile its middle is the mantle's front edge.
+            side
+              ? "M3.6 -8Q-3.8 -6 -3.6 2.4Q-3 9.6 4.4 10Q1 6.6 0.8 1Q1 -4.6 3.6 -8Z"
+              : "M4 -8Q-9 -6 -8.6 3Q-6 12 5 10Q-1 7 -1.4 1Q-1 -5 4 -8Z",
             metal(k, "clasp", [-8, -8, 6, 10], t.thread, t.p.dark),
             ' stroke-width="1.7"',
           ),
-          `translate(${side ? 88 : 100} 131)`,
+          `translate(${side ? 76.6 : 100} ${side ? 126 : 131})`,
         ))
   );
 };

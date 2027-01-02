@@ -30,10 +30,14 @@ const WET = COMICS.flatMap(({ id, pages }) =>
     ),
   ),
 );
-/** What falls or bursts, as it does; the rest as it starts to come. */
+/** What falls or bursts is heard as it does. */
 const LANDS: Partial<Record<MovingWater["of"], readonly ComicCue[]>> = {
   "shallows-breaker": ["greatSplash"],
   "shallows-fountain": ["splash", "greatSplash"],
+};
+/** The rest is heard as it starts to come: a wave, if it isn't here. */
+const COMES: Partial<Record<MovingWater["of"], readonly ComicCue[]>> = {
+  "street-surge": ["surge"],
 };
 /** When a water sets out: as its panel says, or as its sheet is drawn. */
 const comesAt = ({ of, slide, grow, at, lands }: MovingWater) =>
@@ -47,7 +51,7 @@ describe("water that moves", () => {
     const lands = LANDS[water.of];
     const [at, sounds, late] = lands
       ? [water.lands, lands, 50]
-      : [comesAt(water), ["wave"], 200];
+      : [comesAt(water), COMES[water.of] ?? ["wave"], 200];
     const heard = panelCues(panel)
       .filter(([, cue]) => (sounds as readonly string[]).includes(cue))
       .map(([when]) => when - at);

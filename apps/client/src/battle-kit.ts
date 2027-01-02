@@ -129,6 +129,7 @@ export {
   courtSurroundPieces,
   STANDS,
 } from "./arena-courts";
+export { coverOf } from "./battle/block-covers";
 export { PetFollower, preparePets, PET_POWER_COLORS } from "./pets/pet-follow";
 export {
   GroundTextures,

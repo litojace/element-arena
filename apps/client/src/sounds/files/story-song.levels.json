@@ -1,0 +1,86 @@
+{
+  "story-song-do": {
+    "phone": -10.1,
+    "full": -12.6,
+    "recipePhone": -48.4,
+    "recipeFull": -51.4
+  },
+  "story-song-re": {
+    "phone": -10.6,
+    "full": -12.8,
+    "recipePhone": -48.9,
+    "recipeFull": -51.4
+  },
+  "story-song-mi": {
+    "phone": -11.9,
+    "full": -13.6,
+    "recipePhone": -49.3,
+    "recipeFull": -51.4
+  },
+  "story-song-sol": {
+    "phone": -11.8,
+    "full": -13.2,
+    "recipePhone": -48.7,
+    "recipeFull": -50.2
+  },
+  "story-song-do-2": {
+    "phone": -10.2,
+    "full": -12.7,
+    "recipePhone": -48.4,
+    "recipeFull": -51.4
+  },
+  "story-song-re-2": {
+    "phone": -11.2,
+    "full": -13.3,
+    "recipePhone": -48.9,
+    "recipeFull": -51.4
+  },
+  "story-song-mi-2": {
+    "phone": -12.2,
+    "full": -13.8,
+    "recipePhone": -49.3,
+    "recipeFull": -51.4
+  },
+  "story-song-sol-2": {
+    "phone": -11.9,
+    "full": -13.3,
+    "recipePhone": -48.7,
+    "recipeFull": -50.2
+  },
+  "story-song-do-by-two": {
+    "phone": -10.2,
+    "full": -12.8,
+    "recipePhone": -47.7,
+    "recipeFull": -50.6
+  },
+  "story-song-re-by-two": {
+    "phone": -10,
+    "full": -12.4,
+    "recipePhone": -48.2,
+    "recipeFull": -50.6
+  },
+  "story-song-mi-by-two": {
+    "phone": -9.2,
+    "full": -11.2,
+    "recipePhone": -48.6,
+    "recipeFull": -50.7
+  },
+  "story-song-sol-by-two": {
+    "phone": -10.9,
+    "full": -12.4,
+    "recipePhone": -48.4,
+    "recipeFull": -50
+  },
+  "story-song-sheep": {
+    "phone": -12,
+    "full": -15.2,
+    "recipePhone": -40.2,
+    "recipeFull": -44.1
+  },
+  "story-song-wrong": {
+    "phone": -15.1,
+    "full": -12.7,
+    "recipePhone": -39.6,
+    "recipeFull": -43.4
+  }
+}

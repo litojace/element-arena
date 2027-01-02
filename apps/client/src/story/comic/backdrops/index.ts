@@ -19,10 +19,12 @@ import { GATE_BACKDROPS } from "./gate";
 import { HEIGHTS_BACKDROPS } from "./heights";
 import { HOLLOW_BACKDROPS } from "./hollow";
 import { HUM_BACKDROPS } from "./hum";
+import { PREMIERE_PLACES_BACKDROPS } from "./premiere-places";
 import { PLAIN_BACKDROPS } from "./plain";
 import { PLAZA_BACKDROPS } from "./plaza-fountain";
 import { ROOTS_BACKDROPS } from "./roots";
 import { SHALLOWS_BACKDROPS } from "./shallows";
+import { SHEEP_GATE_BACKDROPS } from "./sheep-gate";
 import { SPIRE_VIEW_BACKDROPS } from "./spire-view";
 import { SQUARE_BACKDROPS } from "./square";
 import { VALE_BACKDROPS } from "./vale";
@@ -65,6 +67,8 @@ export const BACKDROP_FILES = [
   ROOTS_BACKDROPS,
   SHALLOWS_BACKDROPS,
   SPIRE_VIEW_BACKDROPS,
+  SHEEP_GATE_BACKDROPS,
+  PREMIERE_PLACES_BACKDROPS,
   SQUARE_BACKDROPS,
   VALE_BACKDROPS,
   WELL_BACKDROPS,
@@ -104,6 +108,8 @@ const ALL = {
   ...PLAIN_BACKDROPS,
   ...PLAZA_BACKDROPS,
   ...SPIRE_VIEW_BACKDROPS,
+  ...SHEEP_GATE_BACKDROPS,
+  ...PREMIERE_PLACES_BACKDROPS,
   ...SQUARE_BACKDROPS,
   ...VALE_BACKDROPS,
   ...SHALLOWS_BACKDROPS,

@@ -143,6 +143,10 @@ function spine(pose: ArmPose) {
   return all;
 }
 
+/** How high it reaches over the floor where it is rooted (px). */
+export const armHigh = (pose: ArmPose) =>
+  pose.y - Math.min(pose.y, ...spine(pose).map((p) => p.y));
+
 /** A ribbon along the line between two shares of its half width. */
 export function ribbon(line: Joint[], from: number, to: number, grow = 0) {
   const over: Pt[] = [],
