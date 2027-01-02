@@ -135,6 +135,8 @@ export interface RaidSeat {
 export interface RaidData {
   /** Saved raid progress; null when signed out or unavailable. */
   progress: RaidProgress | null;
+  /** The Spire waits for a level (feature-unlocks.ts): no tile of it here. */
+  spireWaits?: boolean;
   /** Your Spire climb (GET /api/spire); null when unavailable. */
   spire?: SpireProgress | null;
   loading: boolean;
@@ -362,8 +364,9 @@ function hallMarkup(view: RaidView, d: RaidData) {
       ? `<p class="ui-note rh-note">${esc(t("raid.hall.login"))}</p>`
       : "",
   ].join("");
-  // The Spire is the last tile of the hall (all bosses shown).
-  const spire = view.filter === "all" ? spireCard(d) : "";
+  // The Spire is the last tile of the hall (all bosses shown), once its
+  // own door on PLAY is open.
+  const spire = view.filter === "all" && !d.spireWaits ? spireCard(d) : "";
   const grid =
     shown.length || spire
       ? `<div class="ui-grid rh-grid" role="group" aria-label="${esc(t("raid.hall.bosses"))}">${shown.map((id) => bossCard(id, d)).join("")}${spire}</div>`

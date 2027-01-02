@@ -76,6 +76,10 @@ describe("the boss list", () => {
     );
     expect(html).toContain(">Reach Lv 6 to open<");
     expect(html).toContain("Clear Cragmuff&#39;s raid to open<");
+    // No tile of it while PLAY still keeps it shut.
+    expect(raidMarkup(raidView(), { ...shut, spireWaits: true })).not.toContain(
+      "data-raid-spire",
+    );
     // With the story, both doors.
     const told = raidMarkup(raidView(), {
       ...shut,

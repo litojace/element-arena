@@ -1,8 +1,7 @@
 /**
  * The Raid Hub's roster: the seven raid bosses. No boss has a day of the
- * week: Cragmuff (`grumblecrag`) is open from the start and one clear of it
- * opens the other six (`raidUnlocked()` in the Raid Hall). Raid of the Day
- * was retired by migration 028.
+ * week: each opens by the story or by the raid before it (raid-doors.ts).
+ * Raid of the Day was retired by migration 028.
  * Only bosses marked `playable` can be raided; the rest are shown as
  * "coming soon" until they are built (see docs/raid-roster-design.md).
  */

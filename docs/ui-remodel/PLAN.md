@@ -43,9 +43,9 @@ owner's go.
   element, range, role, mastery tier and how many looks you own. Adding
   fighter unlocks would be an economy change, so it is out of scope.
 - **Raids have one difficulty** (always Peril 3, `apps/server/src/raid.ts`).
-  A boss's "difficulty" is its 1–3 stars. Six bosses open after the first
-  Grumblecrag clear (`raidUnlocked`), so the Raid Hall does have a locked
-  state for new players.
+  A boss's "difficulty" is its 1–3 stars. Each boss opens by the story or
+  by the raid before it (`packages/shared/src/raid-doors.ts`), so the Raid
+  Hall does have a locked state for new players.
 - **Today's timers use the device clock.** `picksCountdown()` (Shop, Lobby,
   Missions) counts down to Pacific midnight from `Date.now()`, and
   `/api/economy` sends no server time. The farm already does it right: its

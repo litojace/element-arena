@@ -22,8 +22,19 @@ async function playerAt(
 ) {
   await skipTour(page);
   await page.addInitScript(
-    ({ xp, matches, seen, account }) => {
+    ({ xp, level, matches, seen, account }) => {
       const w = window as any;
+      // No boss open yet (packages/shared/src/raid-doors.ts).
+      w.__raids = {
+        clears: 0,
+        highestPeril: 0,
+        bestSeconds: 0,
+        titles: [],
+        cosmetics: [],
+        loadout: {},
+        bosses: {},
+        doors: { level, clears: {}, story: [], kept: [] },
+      };
       w.__economyPatch = {
         journey: {
           xp,
@@ -53,7 +64,13 @@ async function playerAt(
         /* No storage. */
       }
     },
-    { xp: XP[level], matches: o.matches ?? 0, seen: o.seen, account: ACCOUNT },
+    {
+      xp: XP[level],
+      level,
+      matches: o.matches ?? 0,
+      seen: o.seen,
+      account: ACCOUNT,
+    },
   );
 }
 type Box = { x: number; y: number; width: number; height: number };
@@ -158,7 +175,7 @@ for (const size of SIZES) {
         expect(b.height).toBeGreaterThanOrEqual(size.height < 380 ? 40 : 44);
       }
       // The Wardrobe is open from the start (16 Dec): a new player who
-      // earns a look (a boss's drop at Lv 2) can put it on.
+      // earns a look (a boss's drop) can put it on.
       for (const action of ["fighters", "wardrobe", "friends"])
         await expect(rail(action)).not.toHaveClass(/is-locked/);
       // The Plaza's tab: locked, its pill inside the switch.
@@ -212,7 +229,7 @@ for (const size of SIZES) {
       await expect(sheet.locator('[data-guide-go="raid"]')).toHaveCount(0);
       await expect(
         sheet.locator(".guide-step").nth(1).locator(".feature-lock"),
-      ).toHaveText("Lv 2");
+      ).toHaveText("Lv 6");
       // The sheet's title reads whole: with no tabs beside it, it has the
       // masthead to itself ("GETTING STAR…" at 1440 x 900: UI audit, 27 Nov).
       const title = await sheet
@@ -268,13 +285,11 @@ for (const size of SIZES) {
       await settle(page);
       const tile = (id: string) =>
         page.locator(`.play-modes .pm-tile[data-play="${id}"]`);
-      // Raids and the Spire open at Lv 2: each tile says so in its line,
-      // in full, and can't be picked. (The Plaza is its own tab, not a
-      // mode: owner, 5 Dec 2026.)
-      for (const [id, level] of [
-        ["raid", 2],
-        ["spire", 2],
-      ] as const) {
+      // The Spire opens at Lv 3: its tile says so in its line, in full, and
+      // can't be picked. (The Plaza is its own tab, not a mode: owner, 5 Dec
+      // 2026.) Raids can be looked into: each boss says how it opens.
+      await expect(tile("raid")).not.toHaveAttribute("aria-disabled", "true");
+      for (const [id, level] of [["spire", 3]] as const) {
         await expect(tile(id)).toHaveAttribute("aria-disabled", "true");
         const why = tile(id).locator(".pm-tile-text small");
         await expect(why).toHaveText(`Opens at Lv ${level}`);
@@ -311,8 +326,8 @@ for (const size of SIZES) {
       await snap(page, info, `locks-modes-${name}`);
       // A tap on a locked tile opens nothing: the screen stays, its line
       // still saying when.
-      await tile("raid").click({ force: true });
-      await expect(tile("raid")).toHaveClass(/is-nope/);
+      await tile("spire").click({ force: true });
+      await expect(tile("spire")).toHaveClass(/is-nope/);
       await expect(page.locator(".play-modes")).toBeVisible();
       await expect(page.locator(".ui-panel")).toHaveCount(0);
       await page.keyboard.press("Escape");
@@ -323,7 +338,7 @@ for (const size of SIZES) {
     }
   });
 
-  test(`the first win's level shows what it unlocked, once (${name})`, async ({
+  test(`a level shows what it unlocked, once (${name})`, async ({
     browser,
   }, info) => {
     const context = await browser.newContext({
@@ -333,21 +348,15 @@ for (const size of SIZES) {
     });
     try {
       const page = await context.newPage();
-      // This browser last saw the account at Lv 1; it is Lv 2 now.
-      await playerAt(page, 2, { matches: 1, seen: 1 });
+      // This browser last saw the account at Lv 4; it is Lv 5 now.
+      await playerAt(page, 5, { matches: 1, seen: 4 });
       const errors = await openHub(page);
       const sheet = page.locator("[data-ui-confirm] .ui-modal");
       await expect(sheet).toBeVisible();
-      await expect(sheet.locator(".ui-kicker")).toHaveText("Level 2");
-      await expect(sheet.locator(".ui-title")).toHaveText(
-        "Unlocked: Boss Raids",
-      );
-      await expect(sheet.locator(".unlock-sub")).toContainText(
-        "Take on a boss",
-      );
-      await expect(sheet.locator(".ui-ledger")).toContainText(
-        "Daily Missions · Lv 3",
-      );
+      await expect(sheet.locator(".ui-kicker")).toHaveText("Level 5");
+      await expect(sheet.locator(".ui-title")).toHaveText("Unlocked: The Shop");
+      await expect(sheet.locator(".unlock-sub")).not.toBeEmpty();
+      await expect(sheet.locator(".ui-ledger")).toContainText("Ranks · Lv 6");
       // The whole dialog is on screen, nothing scrolls sideways.
       const box = (await sheet.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(size.inset?.left ?? 0);
@@ -360,17 +369,16 @@ for (const size of SIZES) {
         await sheet.evaluate((el) => el.scrollWidth - el.clientWidth),
       ).toBeLessThanOrEqual(1);
       await snap(page, info, `unlock-sheet-${name}`);
-      // Raids are open now (PLAY's tile: no Raids on the rail since 6 Dec
-      // 2026); the next one still wears its padlock.
+      // The next one still wears its padlock.
       await expect(
-        page.locator('.lobby-rail [data-lobby-action="missions"]'),
+        page.locator('.lobby-rail [data-lobby-action="ranks"]'),
       ).toHaveClass(/is-locked/);
 
       // Open goes to the feature.
       await sheet.locator("[data-ui-confirm-ok]").click();
       await expect(page.locator("[data-ui-confirm]")).toHaveCount(0);
       await expect(
-        page.locator(".ui-panel.rh-room:not([data-ui-leaving])"),
+        page.locator(".ui-panel:not([data-ui-leaving])"),
       ).toBeVisible({ timeout: 20_000 });
 
       // Once: a reload at the same level shows no sheet.
@@ -383,7 +391,7 @@ for (const size of SIZES) {
         })
         .toBe(true);
       await expect(
-        page.locator('.lobby-rail [data-lobby-action="missions"]'),
+        page.locator('.lobby-rail [data-lobby-action="ranks"]'),
       ).toHaveClass(/is-locked/);
       await page.waitForTimeout(1500);
       await expect(page.locator("[data-ui-confirm]")).toHaveCount(0);
@@ -409,15 +417,15 @@ async function reach(page: Page, level: keyof typeof XP) {
 test("a level gained on another screen shows what it unlocked as that screen closes", async ({
   page,
 }) => {
-  await playerAt(page, 1, { matches: 1, seen: 1 });
+  await playerAt(page, 3, { matches: 1, seen: 3 });
   const errors = await openHub(page);
   const sheet = page.locator("[data-ui-confirm] .ui-modal");
   await hubMenu(page, "fighters");
   await expect(page.locator(".roster-room")).toBeVisible();
-  await reach(page, 2);
+  await reach(page, 4);
   await expect(sheet).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect(sheet.locator(".ui-title")).toHaveText("Unlocked: Boss Raids");
+  await expect(sheet.locator(".ui-title")).toHaveText("Unlocked: The Plaza");
   // Once: closing another screen later brings no second one.
   await sheet.locator("[data-ui-cancel]").click();
   await expect(sheet).toHaveCount(0);
@@ -438,7 +446,7 @@ test("a screen that closes to start a match brings no sheet while the room is ma
   await page.locator("#lobby-guide").click();
   const go = page.locator('[data-guide] [data-guide-go="bot"]');
   await expect(go).toBeVisible();
-  await reach(page, 2);
+  await reach(page, 3);
   // A slow server: the match is asked for and not there yet.
   await page.evaluate(() => {
     const w = window as any;
@@ -467,8 +475,8 @@ test("levels gained together show in one sheet, and an account seen for the firs
   await expect(sheet).toBeVisible();
   await expect(sheet.locator(".ui-title")).toHaveText("Unlocked");
   await expect(sheet.locator(".ui-ledger dt")).toHaveText([
-    "Boss Raids",
     "Daily Missions",
+    "The Spire",
     "The Plaza",
     "Next",
   ]);

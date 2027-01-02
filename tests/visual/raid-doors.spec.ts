@@ -88,6 +88,11 @@ async function player(page: Page, p: Player) {
       };
       localStorage.setItem("ea-locale", lang);
       localStorage.setItem(`arena-unlocks:${me}`, String(level));
+      // Past the coached bot match: PLAY opens the mode screen.
+      localStorage.setItem(
+        `arena-guide:${me}`,
+        JSON.stringify({ done: { bot: true }, started: true }),
+      );
       const key = `arena-raids-open:${me}`;
       if (told && localStorage.getItem(key) === null)
         localStorage.setItem(key, JSON.stringify(told));
