@@ -16,6 +16,7 @@ import {
   TIP_TURNS,
   TO_THE_TAIL,
   THICK_DROP,
+  FOOT_TAPS,
   BOX_SET_DOWN,
   BACK_AGAIN,
   LANDS_RUNNING,
@@ -229,21 +230,22 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("ink-creeps", 0, "under", { for: 0.55 }),
     one("ink", THICK_DROP.lands, "beside"),
   ],
-  "41": [one("rustle", 0.08, "far", { for: 0.9 })],
   "42": [
-    one("box-down", 0.36, "far"),
-    ...all("slow-step", [0.4, 0.9], "under"),
+    one("rustle", 0.05, "far", { for: 0.6 }),
+    ...all("slow-step", [0.72, 1.1], "under"),
+    one("box-down", 2.1, "far"),
   ],
   "43": [
     one("box-knock", KNOCKS[0], 3),
     one("box-knock", KNOCKS[1], 1),
     one("box-knock", KNOCKS[2], 2),
   ],
-  // (As Pyranda scoots back from it.)
-  "45": [one("rustle", 0.17, "far", { for: 0.38 })],
-  "46": all("pats", [0.1, 0.39, 0.69, 0.95], "under"),
+  "44": [one("pats", 3.1, "far")],
+  // (Into its coat's pocket.)
+  "45": [one("rustle", 0.1, "far", { for: 0.38 })],
+  "46": all("pats", FOOT_TAPS, "under"),
   "47": [
-    one("sleep-breath", 0, "under", { for: 2.2 }),
+    one("sleep-breath", 0, "under", { for: 2.1 }),
     ...all("drip", [0.55, 1.7], "far"),
   ],
   "48": [

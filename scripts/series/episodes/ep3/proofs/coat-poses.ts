@@ -16,7 +16,7 @@ import { stridesClear } from "../cast/clawed";
 import type { Actor } from "../cast/roof-actors";
 import { comeBy, crawling, type Pull } from "../clips/crawl";
 import { DRAGS } from "../clips/crawls-out";
-import { NUT_HELD_OUT } from "../shots/by-the-flame";
+import { NUT_HELD_OUT } from "../shots/it-said-hi";
 import type { Move, Wearer } from "./coat-wearers";
 
 /** Who it is at a moment. */

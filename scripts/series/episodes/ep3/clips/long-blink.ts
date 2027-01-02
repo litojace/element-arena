@@ -25,7 +25,7 @@ import { ROWS_COME_BACK } from "../plan/moments";
 const bubbleAt = (t: number) => 0.8 + 0.3 * Math.sin(t * 2.6 - 0.6);
 const ALL_ASLEEP: Clip = {
   shot: ASLEEP_ON_TAIL,
-  seconds: 2.2,
+  seconds: 2.1,
   moves: (t, _, ready) => ({
     ...sleeping(ready, t, bubbleAt(t)),
     state: {

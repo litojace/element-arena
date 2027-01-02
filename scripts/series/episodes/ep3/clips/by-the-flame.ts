@@ -1,14 +1,11 @@
-/** Shots 37 and 39 to 41: the one flame comes back, something drips, and
+/** Shots 37, 39 and 40: the one flame comes back, something drips, and
  *  Coilemur has seen this before. (38, the wall: scenery/five-shadows.ts.) */
 import { alive, blinks } from "../../../engine/acting";
-import { arm, FRONT } from "../../../engine/arm-poses";
-import { faceAt, type FaceMark } from "../../../engine/faces";
 import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, ease, mix } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { THICK_DROP } from "../plan/moments";
-import { hatOn } from "../props/hat-on";
 import { HEAD_PARTS, raisedHead } from "../props/raised-head";
 import { scaled } from "../props/scaled";
 import { upright } from "../roof/placed-art";
@@ -178,48 +175,8 @@ const EVERYBODY_DOES: Clip = {
   },
 };
 
-const AWKWARD: readonly FaceMark[] = [
-  { from: 0, mood: "ashamed" },
-  { from: 0.3, mood: "ashamed", gaze: "left" },
-];
-const SCRATCHES: Clip = {
-  shot: shotOf(AROUND_THE_FLAME, 41),
-  seconds: 1.1,
-  faces: { voltkit: AWKWARD },
-  moves(t, { who, lights }, { hat }) {
-    const { face, shut } = faceAt(t, AWKWARD),
-      scratch = Math.sin(t * 24) * ease(t, 0.05, 0.2);
-    return {
-      lights: byFlame(lights, t),
-      who: changed(who, {
-        voltkit: {
-          gaze: face.gaze,
-          arms: [
-            arm("armL", FRONT.lap),
-            arm("armR", { ...FRONT.up, fore: FRONT.up.fore + 7 * scratch }),
-          ],
-          before: [hatOn(hat, 2 * scratch)],
-          act(s) {
-            alive(s, t, 3.2, 0.6);
-            tilts(s, 1.2 * scratch);
-            s.shut(shut);
-          },
-        },
-        pyranda: {
-          tail: swaying(TAILS.pleased, t, 5),
-          act(s) {
-            alive(s, t, 4, 0.8);
-            s.shut(blinks(t, [0.6]));
-          },
-        },
-      }),
-    };
-  },
-};
-
 export const BY_THE_FLAME_CLIPS: readonly Clip[] = [
   FLAME_COMES_BACK,
   ONE_THICK_DROP,
   EVERYBODY_DOES,
-  SCRATCHES,
 ];

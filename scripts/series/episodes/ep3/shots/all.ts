@@ -1,6 +1,7 @@
 /** The shots that are staged, in the film's order. */
 import { ASLEEP_ON_TAIL } from "./asleep-on-tail";
 import { AROUND_THE_FLAME } from "./by-the-flame";
+import { IT_SAID_HI_SHOTS } from "./it-said-hi";
 import { FLIES_BACKWARD } from "./flies-backward";
 import { FORTY_FLOORS } from "./forty-floors";
 import { HANGS_ON_TAIL } from "./hangs-on-tail";
@@ -27,6 +28,7 @@ const ROOF_SHOTS_BY_SCENE: readonly RoofShot[] = [
   WINDS_IN_SHOT,
   ...SHORT_CIRCUIT,
   ...AROUND_THE_FLAME,
+  ...IT_SAID_HI_SHOTS,
   ASLEEP_ON_TAIL,
   ...MORNING_SHOTS,
   ...SECOND_VISITOR,

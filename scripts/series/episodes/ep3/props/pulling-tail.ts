@@ -45,8 +45,8 @@ export const HOLDS: CoilTail = {
 
 /** Where what it has hangs now that it is long: between its owner and whoever
  *  sticks there, all behind it. */
-const HELD = {
-  bucket: { along: 0.2, off: [4, -26], turn: 8 },
+export const HELD = {
+  bucket: { along: 0.2, off: [4, -50], turn: 8 },
   umbrella: { along: 0.3, off: [6, -52], turn: 12 },
   spoon: { along: 0.52, off: [26, -4], turn: 78 },
   bell: { along: 0.86, off: [20, 4], turn: 14 },

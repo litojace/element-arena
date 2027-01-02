@@ -163,11 +163,16 @@
   "seconds": 1.72
  },
  {
-  "file": "ep3-20-voltkit.mp3",
+  "file": "added-30-dec/ep3-n6-coilemur-stay-0.mp3",
+  "who": "Coilemur",
+  "text": "Stay? Just a little?",
+  "seconds": 2.17
+ },
+ {
+  "file": "added-30-dec/ep3-n7-voltkit-fine-five-0.mp3",
   "who": "Voltkit",
-  "text": "...Five minutes.",
-  "prompt": "[pouting, giving in, high-pitched, voice rising] ...Five minutes!",
-  "seconds": 1.91
+  "text": "…Fine. Five minutes.",
+  "seconds": 2.92
  },
  {
   "file": "ep3-21-pyranda.mp3",

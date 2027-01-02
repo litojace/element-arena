@@ -52,10 +52,10 @@ export const withLongTail = (
 
 /** What shot 15 brings it, in that order, and where it stays from then on:
  *  across the tail, so that each still shows past it from the front. */
-const CAUGHT = [
+export const CAUGHT = [
   { thing: "spoon", along: 0.52, off: [-16, 0], turn: -104 },
   { thing: "umbrella", along: 0.38, off: [-24, 0], turn: -64 },
-  { thing: "bucket", along: 0.2, off: [-26, -36], turn: -10 },
+  { thing: "bucket", along: 0.2, off: [-26, -46], turn: -10 },
 ] as const;
 export type Caught = (typeof CAUGHT)[number]["thing"];
 export const caughtOn = (

@@ -21,7 +21,7 @@ import { clamp } from "../../../engine/time";
 import { CM } from "../../ep2/kitchen/surfaces";
 import type { DrawsOn } from "../cast/roof-actors";
 import { onSheet } from "./on-sheet";
-import { lastRingAt, WOUND_FROM } from "./tail-winding";
+import { lastRingAt, ringsFromTip, WOUND_FROM } from "./tail-winding";
 
 const INK = "#2c2a42",
   STEEL = mixHex("#d3d9e6", "#fff7e9", 0.15),
@@ -51,6 +51,9 @@ export interface CoilTail {
   /** Its stripes have run so many of their own steps toward its root
    *  (tail-spin.ts). */
   runs?: number;
+  /** Its rings lie so many art units apart, counted from its tip: of one that
+   *  slides out from behind its owner (tail-slides.ts). */
+  every?: number;
   /** Its spark, between two spots; none for a tail at rest. */
   spark?: readonly [readonly [number, number], readonly [number, number]];
 }
@@ -148,7 +151,7 @@ export interface Stuck {
   turn: number;
 }
 /** Art units a cm. */
-const PER_CM = RIG_TALL / CM / BODY_ART_IN_RIG;
+export const PER_CM = RIG_TALL / CM / BODY_ART_IN_RIG;
 export const stuckOn = (tail: CoilTail, things: readonly Stuck[]): DrawsOn =>
   trailing((on) => {
     const { c } = on;
@@ -211,10 +214,14 @@ export const coilPast =
   };
 /** Its copper rings, and how wide each is: as they run, one grows out of its
  *  end while another goes into its root. */
-function ringsOf({ spine, turns = TURNS, runs }: CoilTail) {
+function ringsOf({ spine, turns = TURNS, runs, every }: CoilTail) {
   const last = lastRingAt(spine),
     ringAt = (at: number) =>
       new Path2D(bars(alongSpine(spine, 1, [at, at]), 0.5));
+  if (every)
+    return ringsFromTip(spine, every).map((at) => ({
+      ...{ line: ringAt(at), wide: 1 },
+    }));
   if (!runs)
     return [
       {

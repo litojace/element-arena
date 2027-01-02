@@ -120,6 +120,9 @@ export const GOES_OUT = {
 /** Shot 43: KNOCK. KNOCK-KNOCK. */
 export const KNOCKS = [0.5, 1.02, 1.22] as const;
 
+/** Shot 46: Voltkit's foot comes down, until it stops. */
+export const FOOT_TAPS = [0.16, 0.5, 0.84, 1.18, 1.52, 1.86, 2.2] as const;
+
 /** Shot 39: the thick drop lets go of the pipe, and is heard and seen to
  *  land. */
 export const THICK_DROP = { falls: 0.82, lands: 1.24 } as const;

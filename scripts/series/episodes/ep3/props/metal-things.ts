@@ -42,6 +42,8 @@ const BUCKET = `<path d="M-24 2C-30 -26 30 -26 24 2" fill="none" ${K} stroke-wid
 <ellipse cx="0" cy="0" rx="26" ry="7.6" fill="#4d5470" ${K} stroke-width="3"/>
 <path d="M-21 1.6Q0 8.8 21 1.6" fill="none" stroke="#c3cbdc" stroke-width="2" stroke-opacity=".7"/>
 <circle cx="-24" cy="2" r="3" fill="#8f98b2" ${K} stroke-width="1.8"/><circle cx="24" cy="2" r="3" fill="#8f98b2" ${K} stroke-width="1.8"/>`;
+/** How far its bottom is under its rim, in the box's units. */
+export const BUCKET_DEEP = 51;
 /** Rolled up, its handle down: held by the middle of its cloth. */
 const UMBRELLA = `<path d="M0 26V46Q0 56 -8.4 56Q-16 56 -16 47" fill="none" ${K} stroke-width="8.4" stroke-linecap="round"/><path d="M0 26V46Q0 56 -8.4 56Q-16 56 -16 47" fill="none" stroke="#c98f4d" stroke-width="4.6" stroke-linecap="round"/>
 <path d="M0 -47V-38" ${K} stroke-width="6" stroke-linecap="round"/><path d="M0 -46V-38" stroke="#dfe5f0" stroke-width="2.6" stroke-linecap="round"/>

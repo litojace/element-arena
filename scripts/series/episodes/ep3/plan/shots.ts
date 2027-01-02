@@ -503,26 +503,19 @@ export const SHOTS: readonly Shot[] = [
       lines: ["ep3-17-coilemur"],
       quiet: 0.2,
     },
-    {
-      ...{ from: "close", at: 6, wide: 2.2 },
-      shows: "Nobody knows what to say; Voltkit scratches under the hat",
-      frame: "Voltkit in the middle, Pyranda right",
-      subject: "Voltkit's awkward look away",
-      sound: "Rain",
-      quiet: 1.1,
-    },
   ]),
   ...inPart("It said hi", "flame", [
     {
+      // (41, the scratching, is in 42 now.)
+      skips: 1,
       ...{ key: "sits-down", from: "facing", at: 6.1, wide: 3 },
       shows:
-        "Mossloth walks round and sits down beside Coilemur, its back to us for a moment: the two leaves are there again",
-      frame:
-        "Mossloth passes in front, then left of Coilemur; its two leaves in the clear for 1.2 s, y 850 to 1248",
+        "Nobody knows what to say: Voltkit scratches under its hat, its tail's tip on the floor with it. Mossloth goes by before it and sits down; Coilemur lifts its head only then, and pushes the box aside",
+      frame: "Mossloth passes in front, then left of the box; y 850 to 1248",
       subject: "Mossloth settling",
-      sound: "Slow steps; no music; the box set down",
+      sound: "Slow steps; no music; the box pushed",
       pose: "sits-box-between",
-      quiet: 2,
+      quiet: 2.4,
     },
     {
       ...{ key: "knock", from: "close", at: 6, wide: 1.7 },
@@ -536,30 +529,32 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       ...{ from: "close", at: 6.1, wide: 1.9 },
-      shows: "Coilemur in awe; Mossloth shrugs with its eyes",
+      shows:
+        "Coilemur in awe, its ear on the wood, its tail's tip slowly round the box's foot; Mossloth pats the lid",
       frame: "Mossloth left, the box, Coilemur right",
       subject: "Coilemur's face, then Mossloth's",
       sound: "Rain, softer",
       lines: ["ep3-18-coilemur", "ep3-19-mossloth"],
-      quiet: 0.5,
+      quiet: 0.01,
     },
     {
       ...{ from: "close", at: 6.7, wide: 2 },
       shows:
-        "Pyranda scoots up, says a long goodbye to its biggest chestnut, and holds it out in both mitts",
+        "Pyranda weighs its biggest chestnut, draws it back a little, and holds it out in both mitts",
       frame: "Coilemur left, Pyranda right",
       subject: "The chestnut",
       sound: "Four warm plucked notes, in the rhythm of the knocks",
-      quiet: 2.2,
+      quiet: 2,
     },
     {
       ...{ from: "facing", at: 6, wide: 3.2 },
-      shows: "Voltkit alone still stands, foot tapping: the stairs, the three",
+      shows:
+        "Coilemur asks, its tail quite still. Voltkit alone still stands, foot tapping; it looks at that tail, gives in, sits down; the tip comes along the floor and lies down on its feet",
       frame: "Voltkit left, whole; the three sitting, right",
-      subject: "Voltkit's eyes, then its sigh",
+      subject: "Coilemur, then Voltkit, then the tail's tip",
       sound: "The foot taps, stops",
-      lines: ["ep3-20-voltkit"],
-      quiet: 1.2,
+      lines: ["ep3-n6-coilemur-stay-0", "ep3-n7-voltkit-fine-five-0"],
+      quiet: 0.71,
     },
     {
       ...{ key: "asleep", from: "facing", at: 6.22, wide: 2.62 },
@@ -570,7 +565,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Pyranda's bubble",
       sound: "Music box; two snores that answer each other; drips",
       pose: "asleep-on-tail",
-      quiet: 2.2,
+      quiet: 2.1,
     },
   ]),
   ...inPart("Number seven", "dawn", [

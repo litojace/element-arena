@@ -1,8 +1,9 @@
 /** The sheet each figure is drawn on, in champion's heights but for `dense`,
  *  the pixels of one, as fine as the closest shot; and where its foot is there.
  *  (Under that there is room for the tail of one who is laid over, and for its
- *  flame's glow. To each side Coilemur's longest tail swings 1.45.) */
-export const SHEET = { wide: 3.2, high: 2.55, foot: 1.85, dense: 800 } as const;
+ *  flame's glow. To each side Coilemur's tail lies 1.85, to Voltkit's
+ *  feet.) */
+export const SHEET = { wide: 3.8, high: 2.55, foot: 1.85, dense: 800 } as const;
 export const FOOT = {
   x: (SHEET.wide / 2) * SHEET.dense,
   y: SHEET.foot * SHEET.dense,

@@ -1,48 +1,106 @@
 /** Shots 42 to 46: Mossloth sits down, the box knocks, and one after another
  *  they stay. */
 import { alive, blinks } from "../../../engine/acting";
-import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
+import { arm, both, FRONT, posesOf, SIDE } from "../../../engine/arm-poses";
 import { faceAt, type FaceMark } from "../../../engine/faces";
 import { gaitAt, stepsOver } from "../../../engine/gait";
+import { sittingLegsToUs } from "../../../engine/legs";
 import { between } from "../../../engine/skeleton";
 import { RIG_TALL } from "../../../engine/studio";
+import type { TailPose } from "../../../engine/tail-chain";
+import { swung, tailBetween as poseBetween } from "../../../engine/tail-moves";
 import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
-import type { Place } from "../../ep2/kitchen/lens";
 import { bows, tilts } from "../../ep2/cast/leaning";
+import { CM } from "../../ep2/kitchen/surfaces";
 import { stridesClear } from "../cast/clawed";
+import { offTheLap } from "../cast/off-the-lap";
 import type { Actor } from "../cast/roof-actors";
+import { FOOT_TAPS, KNOCKS } from "../plan/moments";
+import { waved } from "../props/coil-moves";
+import { QUILT_TALL } from "../props/folded-quilt";
+import { hatOn, SLIPPED } from "../props/hat-on";
+import { HEAD_PARTS, raisedHead } from "../props/raised-head";
+import { slidOut } from "../props/tail-slides";
 import {
-  AROUND_THE_FLAME,
-  boxBetween,
   CAMP,
+  chinOnLid,
+  KNEELS,
+  LEANS,
+  quiltUnder,
+  TUCKED,
+} from "../shots/by-the-flame";
+import {
+  boxBetween,
   HELD_OUT,
   HOLDS_OUT,
+  IT_SAID_HI_SHOTS,
+  OUT,
   PAIR,
-  quiltUnder,
-} from "../shots/by-the-flame";
+  TO_ITS_FEET,
+} from "../shots/it-said-hi";
+import { LOOKS_UP, TIP_AT_RIGHT, tailAtRest } from "../shots/tail-at-rest";
 import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
 import { byFlame } from "./flickers";
 import { lineIn, saying } from "./lines";
-import { KNOCKS } from "../plan/moments";
+import { tailBetween } from "./tail-between";
 
-/** Voltkit makes room: up, and a step to the left. Behind its back Mossloth is
- *  up too: it comes round before it, slowly, turns to us and sits. */
-const MAKES_ROOM = { from: 0.05, until: 0.55 } as const,
-  WALKS = { from: 0.3, until: 1.25 } as const,
-  SITS = [1.4, 1.85] as const;
-/** Coilemur makes room: it pushes the box from before itself to its side, and
- *  moves up with its quilt. */
-const PUSHING = { upper: 48, fore: -40 } as const;
-const PUSHES = { from: 0.05, until: 0.42, far: 0.42 } as const;
-const onItsWay = (a: Place, b: Place, k: number): Place => ({
-  ...{ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), up: mix(a.up, b.up, k) },
+/** Voltkit scratches under its hat, and its tail's tip the floor. Then it makes
+ *  room: up, and three small steps to the side, to us all the way. */
+const SCRATCHES = { until: 0.62, pace: 24 } as const,
+  UP_AGAIN = [0.62, 0.86] as const,
+  WADDLES = { from: 0.84, until: 1.5, steps: 3 } as const;
+/** Mossloth goes by before it, turns to us and sits. */
+const WALKS = { from: 0.5, until: 1.3 } as const,
+  SITS = [1.42, 1.86] as const;
+/** Only then does Coilemur lift its chin from the lid. It pushes the box aside,
+ *  for that one to sit by, and moves up with its quilt; and its tail's tip goes
+ *  round behind it, and looks out at that side too. */
+const LIFTS = [1.3, 1.62] as const,
+  PUSHES = [1.66, 2.16] as const,
+  TIP_GOES = [1.36, 1.72] as const,
+  TIP_LOOKS = [1.74, 2.3] as const;
+const PUSHING = { upper: 68, fore: 62 } as const;
+/** The box it has before it, in cm from its feet, on the floor there and where
+ *  the next shot has it. */
+const BOX_FROM = { x: 0, up: -QUILT_TALL - 3, turn: 0, above: 6 },
+  BOX_TO = { x: -61, up: -QUILT_TALL - 4, turn: -18, above: 7 };
+const boxPushed = (k: number, raised: number) => ({
+  ...{ x: mix(BOX_FROM.x, BOX_TO.x, k) },
+  up: mix(BOX_FROM.up, BOX_TO.up, k) - raised,
+  view: {
+    turn: mix(BOX_FROM.turn, BOX_TO.turn, k),
+    above: mix(BOX_FROM.above, BOX_TO.above, k),
+  },
+  before: k < 0.9,
 });
+/** Side steps, `steps` of them: how far of the way, how high, and how far over
+ *  to one foot and then the other. */
+function waddle(t: number, { from, until, steps }: typeof WADDLES) {
+  const at = clamp((t - from) / (until - from)) * steps,
+    step = Math.min(steps - 1, Math.floor(at)),
+    k = at - step;
+  return {
+    far: (step + ease(k, 0.1, 0.9)) / steps,
+    high: bump(k, 0, 1),
+    over: (step % 2 ? -1 : 1) * bump(k, 0, 1),
+  };
+}
 const SITS_DOWN: Clip = {
-  shot: shotOf(AROUND_THE_FLAME, 42),
-  seconds: 2,
-  moves(t, { who, lights }) {
+  shot: shotOf(IT_SAID_HI_SHOTS, 42),
+  seconds: 2.4,
+  faces: {
+    voltkit: [
+      { from: 0, mood: "ashamed", gaze: "down" },
+      { from: 0.8, mood: "ashamed", gaze: "left" },
+    ],
+    coilemur: [
+      { from: 0, mood: "sad", gaze: "down" },
+      { from: 1.4, mood: "sad", gaze: "left" },
+    ],
+  },
+  moves(t, { who, lights }, { hat, metal }) {
     const placeOf = (id: Actor["id"]) => who.find((it) => it.id === id)!.at,
       to = placeOf("mossloth"),
       size = 1 / RIG_TALL,
@@ -53,60 +111,108 @@ const SITS_DOWN: Clip = {
         ...to,
         x: mix(CAMP.mossloth.x, to.x, gone),
         // (Before Voltkit, and back into the row.)
-        y: mix(CAMP.mossloth.y, to.y, gone) + 0.3 * bump(gone, 0, 1),
+        y: mix(CAMP.mossloth.y, to.y, ease(gone, 0, 0.6)),
       },
       gait = gaitAt(way, { x: at.x, y: 0, size }, "right"),
-      down = ease(t, ...SITS),
-      room = ease(t, MAKES_ROOM.from, MAKES_ROOM.until),
-      pushed = ease(t, PUSHES.from, PUSHES.until),
-      leansTo = pushed * (1 - ease(t, 0.5, 0.85)),
-      coilemurAt = placeOf("coilemur"),
-      seat = mix(CAMP.coilemur.x, coilemurAt.x, pushed);
+      down = ease(t, ...SITS);
+    const scratch =
+        Math.sin(t * SCRATCHES.pace) *
+        (ease(t, 0, 0.12) - ease(t, SCRATCHES.until - 0.15, SCRATCHES.until)),
+      scratching = 1 - ease(t, SCRATCHES.until - 0.1, SCRATCHES.until + 0.16),
+      side = waddle(t, WADDLES),
+      stands = placeOf("voltkit");
+    const lifts = ease(t, ...LIFTS),
+      pushed = ease(t, ...PUSHES),
+      raised = KNEELS * (1 - lifts),
+      seat = mix(CAMP.coilemur.x, placeOf("coilemur").x, pushed),
+      leans = bump(t, PUSHES[0] - 0.1, PUSHES[1] + 0.14);
     return {
-      box: boxBetween(0, PUSHES.far * (1 - pushed)),
+      box: undefined,
       things: [quiltUnder(seat)],
       lights: byFlame(lights, t),
       who: changed(who, {
         mossloth: {
           ...{ facing: gone < 1 ? "right" : "down", at },
           ...(down < 0.35 && { sits: 0, legs: undefined }),
-          // Behind Voltkit until that has gone, then before it.
-          layer: room < 0.5 ? -1 : 2,
+          // Behind Voltkit until that is up, then before it.
+          layer: t < WALKS.from ? -1 : 2,
           ...(walking
             ? { legs: gait.legs, arms: stridesClear("mossloth", gait.swing) }
             : {}),
           act(s) {
             alive(s, t, 1.1, 0.9);
             if (walking) s.move(0, -gait.rise);
-            const lands = bump(t, SITS[1] - 0.12, SITS[1] + 0.16);
-            s.squash(1 + 0.025 * lands, 1 - 0.03 * lands);
+            // It gives in the knees before it goes, and where it sits.
+            const gives =
+              0.5 * bump(t, WALKS.from - 0.3, WALKS.from) +
+              bump(t, SITS[1] - 0.12, SITS[1] + 0.16);
+            s.squash(1 + 0.025 * gives, 1 - 0.03 * gives);
           },
         },
         voltkit: {
           at: {
-            ...onItsWay(CAMP.voltkit, placeOf("voltkit"), room),
-            up: 0.1 * bump(t, MAKES_ROOM.from, MAKES_ROOM.until),
+            x: mix(CAMP.voltkit.x, stands.x, side.far),
+            y: mix(CAMP.voltkit.y, stands.y, side.far),
+            up: 0.035 * side.high,
           },
-          sits: 1 - ease(t, 0, 0.2),
-          layer: room < 0.5 ? 0 : -1,
-          act: (s) => alive(s, t, 3.2, 0.7),
+          sits: 1 - ease(t, ...UP_AGAIN),
+          legs: t < UP_AGAIN[1] ? sittingLegsToUs() : undefined,
+          layer: t < WALKS.from ? 0 : -1,
+          ...{ mood: "ashamed", mouth: "flat" },
+          gaze: t < 0.8 ? "down" : "left",
+          arms: offTheLap([
+            arm("armL", between(FRONT.lap, FRONT.hangs, ease(t, ...UP_AGAIN))),
+            arm(
+              "armR",
+              between(
+                FRONT.hangs,
+                { ...FRONT.up, fore: FRONT.up.fore + 7 * scratch },
+                scratching,
+              ),
+            ),
+          ]),
+          before: [hatOn(hat, SLIPPED - 0.9 * Math.abs(scratch))],
+          tail: swung(TAILS.low, 20 * scratch),
+          act(s) {
+            alive(s, t, 3.2, 0.7);
+            tilts(s, 1.2 * scratch + 3.5 * side.over);
+            s.shut(blinks(t, [0.78]));
+          },
         },
         coilemur: {
-          at: { ...coilemurAt, x: seat },
+          ...chinOnLid(metal, TUCKED, 6),
+          at: {
+            ...placeOf("coilemur"),
+            x: seat,
+            up: (QUILT_TALL + raised) / CM,
+          },
+          behind: tailAtRest(metal, {
+            loop: mix(TIP_AT_RIGHT, 1, ease(t, ...TIP_GOES)),
+            end:
+              t < TIP_LOOKS[0]
+                ? undefined
+                : slidOut(LOOKS_UP, mix(0.3, 1, ease(t, ...TIP_LOOKS))),
+          }),
+          box: boxPushed(pushed, raised),
+          before: [raisedHead(-7 * leans, 4 * (1 - lifts))],
+          layer: 1,
+          gaze: t < LIFTS[0] + 0.1 ? "down" : "left",
           arms: both(
             between(
-              PUSHING,
+              between(LEANS, PUSHING, ease(t, PUSHES[0], PUSHES[1])),
               FRONT.lap,
-              ease(t, PUSHES.until + 0.08, PUSHES.until + 0.4),
+              ease(t, PUSHES[1], PUSHES[1] + 0.2),
             ),
+            between(LEANS, FRONT.lap, ease(t, LIFTS[1], PUSHES[1])),
           ),
           act(s) {
-            alive(s, t, 2, 0.7);
-            tilts(s, -9 * leansTo);
-            s.shut(blinks(t, [0.35, 1.95]));
+            alive(s, t, 2, 0.6);
+            tilts(s, -7 * leans);
+            s.shut(blinks(t, [LIFTS[0] + 0.08]));
           },
         },
         pyranda: {
+          // (Its flame bows as that one goes by.)
           tail: swaying(TAILS.pleased, t, 5),
           act: (s) => alive(s, t, 4, 0.8),
         },
@@ -115,15 +221,27 @@ const SITS_DOWN: Clip = {
   },
 };
 
-const LEANS_IN = -6,
-  EAR_TO_IT = -0.14;
+const LEANS_IN = -9,
+  HEAD_LEANS = { turn: -27, down: 7 } as const;
+/** Coilemur `k` of the way down to the lid with its ear. */
+const earDown = (k: number) => ({
+  without: ["tail" as const, ...HEAD_PARTS],
+  before: [raisedHead(HEAD_LEANS.turn * k, HEAD_LEANS.down * k)],
+});
+/** At each knock: it starts, and its ears and its tail's tip jump with it. */
+const jumpsAt = (t: number) =>
+  KNOCKS.reduce((sum, at, i) => {
+    const late = at + 0.05;
+    return sum + (i === 0 ? 1 : 0.6) * bump(t, late, late + 0.24);
+  }, 0);
 const KNOCK: Clip = {
-  shot: shotOf(AROUND_THE_FLAME, 43),
+  shot: shotOf(IT_SAID_HI_SHOTS, 43),
   seconds: 1.9,
   faces: { coilemur: [{ from: 0, mood: "sad", gaze: "left" }] },
-  moves(t, { who, lights }) {
+  moves(t, { who, lights }, { metal }) {
     const out = Math.max(...KNOCKS.map((at) => bump(t, at - 0.03, at + 0.12))),
-      hears = t >= KNOCKS[0] + 0.12;
+      hears = t >= KNOCKS[0] + 0.12,
+      jumps = jumpsAt(t);
     return {
       lights: byFlame(lights, t),
       box: boxBetween(1.1 * out),
@@ -135,14 +253,20 @@ const KNOCK: Clip = {
           },
         },
         coilemur: {
+          ...earDown(0.4 * ease(t, 1.35, 1.8)),
           mood: hears ? "normal" : "sad",
           mouth: hears ? "small" : "shut",
-          turned: { ears: EAR_TO_IT * ease(t, KNOCKS[0], KNOCKS[0] + 0.15) },
+          behind: tailAtRest(metal, {
+            end: waved(
+              LOOKS_UP,
+              (share) => share * (26 * jumps + 4 * Math.sin(t * 1.9)),
+            ),
+          }),
           act(s) {
             alive(s, t, 2, 0.6);
-            // It starts at the first, and leans in to the other two.
-            s.move(0, -2.6 * bump(t, KNOCKS[0] + 0.05, KNOCKS[0] + 0.3));
-            tilts(s, LEANS_IN * ease(t, 1.1, 1.5));
+            s.move(0, -2.2 * jumps);
+            s.p.ears.rotation += 0.16 * jumps;
+            tilts(s, 0.4 * LEANS_IN * ease(t, 1.35, 1.8));
           },
         },
       }),
@@ -151,38 +275,64 @@ const KNOCK: Clip = {
 };
 
 const SAY_HI = lineIn(44, "ep3-18-coilemur"),
-  IT_DOES = lineIn(44, "ep3-19-mossloth");
+  IT_DOES = lineIn(44, "ep3-19-mossloth"),
+  /** Its ear comes down on the wood, stays, and it sits up with what it has
+   *  heard there. */
+  LISTENS = [0, 0.5] as const,
+  SITS_UP = [2.3, 2.9] as const,
+  /** One pat on the lid. */
+  PATS = { reaches: 2.55, down: 3.1, back: 3.35 } as const,
+  /** Round the box's foot, slowly: it stops before it touches. */
+  CREEPS = { down: [0.3, 1.1], on: [0.8, 3.5] } as const;
+const LAP = posesOf("mossloth").front.lap;
 const IT_DOES_THAT: Clip = {
-  shot: shotOf(AROUND_THE_FLAME, 44),
-  seconds: 4.5,
+  shot: shotOf(IT_SAID_HI_SHOTS, 44),
+  seconds: 4,
   goesOnAfter: KNOCK.seconds,
-  moves(t, { who, lights }) {
+  moves(t, { who, lights }, { metal }) {
     // (Breath and flame go on where shot 43 has them.)
     const on = KNOCK.seconds + t,
-      upright = ease(t, 0.15, 0.7),
-      settles = ease(t, 2.3, 2.8),
-      hi = ease(t, 1.5, 1.8);
+      leans = mix(0.4, 1, ease(t, ...LISTENS)) * (1 - ease(t, ...SITS_UP)),
+      reaches = ease(t, PATS.reaches, PATS.reaches + 0.35),
+      pats = ease(t, PATS.down - 0.14, PATS.down),
+      over = reaches * (1 - ease(t, PATS.back, PATS.back + 0.35));
     return {
       lights: byFlame(lights, on),
       who: changed(who, {
         mossloth: {
           mouth: saying(IT_DOES, t, "shut" as const, "gentle"),
+          arms: [
+            arm("armL", LAP),
+            arm(
+              "armR",
+              between(LAP, { upper: 72, fore: mix(112, 84, pats) }, over),
+            ),
+          ],
           act(s) {
             alive(s, on, 1.1, 0.9);
             // A shrug with its eyes: shut slowly, and open again.
-            s.shut(blinks(t, [0.9, 2.35, 4.05], 0.34));
-            tilts(s, 3 * bump(t, 2.6, 4.2));
+            s.shut(blinks(t, [0.9, 2.1, 3.5], 0.34));
+            tilts(s, 3 * over);
           },
         },
         coilemur: {
-          mouth: saying(SAY_HI, t, t < 0.35 ? "small" : ("open" as const)),
-          arms: both(between(FRONT.lap, FRONT.shows, ease(t, 0.2, 0.5))),
-          turned: { ears: EAR_TO_IT * (1 - upright) },
+          ...earDown(leans),
+          mouth: saying(SAY_HI, t, "small" as const),
+          arms: both(FRONT.lap),
+          behind: tailAtRest(metal, {
+            end: tailBetween(
+              LOOKS_UP,
+              slidOut(
+                TO_ITS_FEET[44],
+                mix(OUT.edge, OUT.corner, ease(t, ...CREEPS.on)),
+              ),
+              ease(t, ...CREEPS.down),
+            ),
+          }),
           act(s) {
             alive(s, on, 2, 0.6);
-            s.move(0, -2.4 * bump(t, 1.5, 1.85));
-            tilts(s, mix(LEANS_IN, -5, upright) + 5 * settles - 2 * hi);
-            s.shut(blinks(t, [2.6, 3.9]));
+            tilts(s, LEANS_IN * leans);
+            s.shut(blinks(t, [1.9, 3.3]));
           },
         },
       }),
@@ -190,16 +340,19 @@ const IT_DOES_THAT: Clip = {
   },
 };
 
-/** The biggest one, out of its coat's pocket, hugged, looked at, and then held out. */
+/** The biggest one, out of its coat's pocket: weighed in its mitts, drawn back
+ *  a little, and then held out. */
 const POCKET = { upper: -14, fore: 62 } as const,
-  REACHES_IN = [0.3, 0.52] as const,
+  REACHES_IN = [0.08, 0.28] as const,
   /** From the first of these on it is in its paw. */
-  TAKES_OUT = [0.6, 0.86] as const,
+  TAKES_OUT = [0.34, 0.58] as const,
+  WEIGHS = [0.6, 0.82, 1.04] as const,
   HUGS = { upper: 22, fore: 112 } as const,
-  GIVES = [1.45, 1.8] as const,
-  SEES_NUT = 1.6,
-  LOOKS_AT_BOX = 0.3,
-  SCOOTS = [0.2, 0.55] as const;
+  DRAWS_BACK = [1.02, 1.26] as const,
+  GIVES = [1.34, 1.7] as const,
+  SEES_NUT = 1.5,
+  LOOKS_AT_BOX = 0.2,
+  SCOOTS = [0.06, 0.4] as const;
 const LONG_GOODBYE: readonly FaceMark[] = [
   // The box has just knocked beside it; it comes all the same.
   { from: 0, mood: "worried", gaze: "down-left" },
@@ -211,21 +364,33 @@ const IS_GIVEN: readonly FaceMark[] = [
   { from: 0, mood: "normal", gaze: "right" },
   { from: SEES_NUT, mood: "normal", gaze: "down-right" },
 ];
-const nutArm = (t: number, gives: number) =>
-  between(
+/** Wound tight while it is hard, and glad after. */
+const WOUND: TailPose = { bends: [-20, -10, 6, 66, 116] },
+  GLAD: TailPose = { ...TAILS.pleased, fire: 1.15 };
+const nutArm = (t: number, gives: number) => {
+  const weighs = WEIGHS.slice(0, 2).reduce(
+      (sum, at, i) => sum + bump(t, at, WEIGHS[i + 1]),
+      0,
+    ),
+    back = ease(t, ...DRAWS_BACK);
+  return between(
     between(
       between(SIDE.hangs, POCKET, ease(t, ...REACHES_IN)),
-      HUGS,
+      {
+        upper: HUGS.upper - 16 * back,
+        fore: HUGS.fore - 9 * weighs + 6 * back,
+      },
       ease(t, ...TAKES_OUT),
     ),
     HOLDS_OUT.near,
     gives,
   );
+};
 const HOLDS_OUT_NUT: Clip = {
-  shot: shotOf(AROUND_THE_FLAME, 45),
-  seconds: 2.2,
+  shot: shotOf(IT_SAID_HI_SHOTS, 45),
+  seconds: 2,
   faces: { pyranda: LONG_GOODBYE, coilemur: IS_GIVEN },
-  moves(t, { who, lights }) {
+  moves(t, { who, lights }, { metal }) {
     const { face, shut } = faceAt(t, LONG_GOODBYE),
       gives = ease(t, ...GIVES),
       { at } = who.find(({ id }) => id === "pyranda")!;
@@ -234,6 +399,16 @@ const HOLDS_OUT_NUT: Clip = {
       who: changed(who, {
         coilemur: {
           gaze: faceAt(t, IS_GIVEN).face.gaze,
+          // For me? Its tip comes up, turns once, and stops itself.
+          behind: tailAtRest(metal, {
+            end: waved(
+              LOOKS_UP,
+              (share) =>
+                share *
+                (24 * ease(t, SEES_NUT, SEES_NUT + 0.3) -
+                  16 * bump(t, SEES_NUT - 0.25, SEES_NUT + 0.1)),
+            ),
+          }),
           act(s) {
             alive(s, t, 2, 0.7);
             tilts(s, 8 * ease(t, SEES_NUT - 0.05, SEES_NUT + 0.25));
@@ -246,7 +421,7 @@ const HOLDS_OUT_NUT: Clip = {
             x: mix(PAIR.pyranda, at.x, ease(t, ...SCOOTS)),
           },
           ...{ mood: face.mood, gaze: face.gaze },
-          tail: swaying(TAILS.pleased, t, 5),
+          tail: poseBetween(WOUND, GLAD, ease(t, GIVES[0], GIVES[1] + 0.15)),
           arms: [
             arm("armL", between(SIDE.farHangs, HOLDS_OUT.far, gives)),
             {
@@ -261,9 +436,13 @@ const HOLDS_OUT_NUT: Clip = {
             // It shrinks from that a little.
             s.squash(1, 1 - 0.03 * bump(t, 0, SCOOTS[1]));
             // Its head on it once more before it goes.
-            bows(s, 7 * bump(t, 0.8, 1.45) - 9 * gives);
+            bows(s, 7 * bump(t, 0.6, 1.36) - 9 * gives);
             s.shut(
-              Math.max(shut, ease(t, 0.92, 1.02) * (1 - ease(t, 1.25, 1.36))),
+              Math.max(
+                shut,
+                ease(t, DRAWS_BACK[0], DRAWS_BACK[0] + 0.1) *
+                  (1 - ease(t, DRAWS_BACK[1], DRAWS_BACK[1] + 0.1)),
+              ),
             );
           },
         },
@@ -272,56 +451,100 @@ const HOLDS_OUT_NUT: Clip = {
   },
 };
 
-const FIVE_MINUTES = lineIn(46, "ep3-20-voltkit"),
-  TAPS = { pace: 3.4, until: 0.95 } as const;
-/** The stairs, the three, a sigh. */
-const GIVES_IN: readonly FaceMark[] = [
+const STAY = lineIn(46, "ep3-n6-coilemur-stay-0"),
+  FIVE_MINUTES = lineIn(46, "ep3-n7-voltkit-fine-five-0"),
+  /** Its eyes come up at the end of what it asks. */
+  ASKS_UP = 2.25,
+  SEES_TAIL = 2.34,
+  SIGHS = [2.46, 3.1] as const,
+  /** On "Five" it is on its way down already. */
+  GIVES_IN = [3.3, 3.72] as const,
+  /** Along the floor, and down on those feet like a blanket. */
+  TIP_COMES = [4.15, 5.35] as const;
+/** The stairs; the tail, that lies still; the one who asked. */
+const VOLTKIT_LOOKS: readonly FaceMark[] = [
   { from: 0, mood: "normal", gaze: "left" },
-  { from: 0.7, mood: "normal", gaze: "right" },
+  { from: SEES_TAIL, mood: "normal", gaze: "down-right" },
+  { from: 3.15, mood: "normal", gaze: "right" },
+  { from: 4.95, mood: "gentle", gaze: "down" },
+];
+const ASKS: readonly FaceMark[] = [
+  { from: 0, mood: "worried", gaze: "down" },
+  { from: ASKS_UP, mood: "worried", gaze: "left" },
+  { from: 3.55, mood: "normal", gaze: "left" },
 ];
 const STAYS: Clip = {
-  shot: shotOf(AROUND_THE_FLAME, 46),
-  seconds: 3.1,
-  faces: {
-    voltkit: GIVES_IN,
-    coilemur: [{ from: 0, mood: "normal", gaze: "left" }],
-  },
-  moves(t, { who, lights }) {
-    const { face, shut } = faceAt(t, GIVES_IN),
-      taps =
-        t < TAPS.until ? Math.max(0, Math.sin(t * TAPS.pace * Math.PI * 2)) : 0,
-      sighs = bump(t, 0.95, 1.5),
-      sits: Partial<Actor> = { act: (s) => alive(s, t, 2, 0.7) };
+  shot: shotOf(IT_SAID_HI_SHOTS, 46),
+  seconds: 5.8,
+  faces: { voltkit: VOLTKIT_LOOKS, coilemur: ASKS },
+  moves(t, { who, lights }, { metal }) {
+    const volt = faceAt(t, VOLTKIT_LOOKS),
+      coil = faceAt(t, ASKS),
+      taps = Math.max(...FOOT_TAPS.map((at) => bump(t, at - 0.24, at))),
+      sighs = bump(t, ...SIGHS),
+      sits = ease(t, ...GIVES_IN),
+      lands = bump(t, GIVES_IN[1] - 0.06, GIVES_IN[1] + 0.26);
     return {
       lights: byFlame(lights, t),
       who: changed(who, {
         voltkit: {
-          gaze: face.gaze,
+          ...{ mood: volt.face.mood, gaze: volt.face.gaze },
           mouth: saying(FIVE_MINUTES, t, sighs > 0.2 ? "small" : "flat"),
+          sits,
+          ...(sits > 0.35 && { legs: sittingLegsToUs() }),
+          arms: both(between(FRONT.hangs, FRONT.lap, sits)),
           tail: swaying(TAILS.low, t, 5),
           act(s) {
             alive(s, t, 3.2, 0.7);
-            s.p.legR.y -= 2.2 * taps;
-            s.squash(1 + 0.03 * sighs, 1 - 0.045 * sighs);
-            s.p.head.y += 1.6 * ease(t, 1.1, 1.5);
-            s.shut(
-              Math.max(shut, ease(t, 1.0, 1.12) * (1 - ease(t, 1.3, 1.42))),
+            s.p.legR.y -= 2.4 * taps;
+            s.squash(
+              1 + 0.03 * sighs + 0.03 * lands,
+              1 - 0.045 * sighs - 0.04 * lands,
             );
+            s.p.head.y += 1.6 * ease(t, SIGHS[0] + 0.1, SIGHS[1]);
+            // (Its still has it lean over; it sits upright.)
+            tilts(s, -5 * sits);
+            s.shut(Math.max(volt.shut, 0.9 * bump(t, 2.62, 3.05)));
           },
         },
         mossloth: {
           act(s) {
             alive(s, t, 1.1, 0.9);
-            s.shut(blinks(t, [2.4], 0.34));
+            s.shut(blinks(t, [1.3, 4.3], 0.34));
           },
         },
         coilemur: {
-          ...sits,
-          mood: t > 2.2 ? "normal" : "worried",
+          ...{ mood: coil.face.mood, gaze: coil.face.gaze },
+          mouth: saying(
+            STAY,
+            t,
+            t < 0.4 ? "shut" : t < 3.6 ? ("small" as const) : "shut",
+            "worried",
+          ),
+          behind: tailAtRest(metal, {
+            end: slidOut(
+              TO_ITS_FEET[46],
+              mix(OUT.corner, 1, ease(t, ...TIP_COMES)),
+            ),
+          }),
+          act(s) {
+            alive(s, t, 2, 0.7);
+            tilts(s, -4 * ease(t, ASKS_UP, ASKS_UP + 0.4));
+            s.shut(Math.max(coil.shut, blinks(t, [1.1, 4.7])));
+          },
         },
         pyranda: {
-          tail: swaying(TAILS.pleased, t, 5),
-          act: (s) => alive(s, t, 4, 0.8),
+          // (It wags once at "Fine".)
+          tail: swung(
+            swaying(TAILS.pleased, t, 4),
+            24 * bump(t, 2.75, 3.1) - 14 * bump(t, 3.05, 3.4),
+          ),
+          mood: t > 3.5 ? "happy" : "gentle",
+          mouth: "shut",
+          act(s) {
+            alive(s, t, 4, 0.8);
+            s.shut(blinks(t, [2.0, 4.1]));
+          },
         },
       }),
     };
