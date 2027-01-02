@@ -80,6 +80,14 @@ insert into public.arena_titles(name, description, color, active, tier) values
    'Earn 90 achievement medals, reach the Spire''s summit and beat every raid boss solo without going down.',
    '#ff9ad5', true, 'mythic')
 on conflict (name) do nothing;
+-- The milestones' things to wear. Never for sale: only a claim gives them.
+insert into public.arena_shop_items(id, kind, slot, name, rarity, collection, price, active) values
+  ('trophy-shelf-frame', 'look', 'frame', 'Trophy Shelf frame', 'rare', null, 0, false),
+  ('winners-podium-entrance', 'look', 'entrance', 'Winners'' Podium entrance', 'epic', null, 0, false),
+  ('champions-belt-aura', 'look', 'aura', 'Champion''s Belt aura', 'legendary', null, 0, false),
+  ('hall-of-fame-victory', 'look', 'victory', 'Hall of Fame victory', 'mythical', null, 0, false)
+on conflict (id) do update set kind = excluded.kind, slot = excluded.slot, name = excluded.name,
+  rarity = excluded.rarity, collection = null, price = 0, active = false;
 -- It always asked for 8 champions; its words said "every fighter".
 update public.arena_titles set description = 'Won against people with 8 different champions.'
  where name = 'Elemental Master' and description = 'Won a match with every fighter.';
@@ -210,6 +218,13 @@ language plpgsql security definer set search_path = '' as $$
 declare m public.arena_matches;
 begin
   select * into m from public.arena_matches where id = new.match_id;
+  -- Two matches saved at once can share players in another order. Each takes
+  -- its turn for all of them first, in one order, so neither waits for the
+  -- other halfway. (A turn ends with the match's own transaction.)
+  perform pg_advisory_xact_lock(t.turn) from (
+    select distinct hashtextextended('achievements:' || (x.v->>'account'), 0) as turn
+      from jsonb_array_elements(m.summary->'players') x(v)
+     where x.v->>'account' is not null order by 1) t;
   perform public.arena_count_match(new, m);
   return new;
 exception when others then

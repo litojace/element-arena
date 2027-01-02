@@ -63,12 +63,13 @@ Answers an `AchievementState`:
 in order, the coins paid now, the wallet after it, and the whole state again,
 so no second GET is needed.
 
-| `outcome` | Means                                        | Show              |
-| --------- | -------------------------------------------- | ----------------- |
-| `paid`    | paid now: `coins`, `titles`, `items`         | the reward        |
-| `already` | paid before, with what it gave then          | claimed, no error |
-| `not-yet` | not reached                                  | the card as it is |
-| `unknown` | no such ref here (an app and a server apart) | nothing           |
+| `outcome`     | Means                                                           | Show              |
+| ------------- | --------------------------------------------------------------- | ----------------- |
+| `paid`        | paid now: `coins`, `titles`, `items`                            | the reward        |
+| `already`     | paid before, with what it gave then                             | claimed, no error |
+| `not-yet`     | not reached                                                     | the card as it is |
+| `unknown`     | no such ref here (an app and a server apart)                    | nothing           |
+| `unavailable` | its gift can't be given right now; nothing was paid or recorded | try again later   |
 
 One ref that can't be paid doesn't stop the others. A lost answer is safe to
 ask again: the same refs come back as `already`.
@@ -78,15 +79,16 @@ counts medals **reached**, not medals claimed: it can go in the same request.
 
 ### Errors
 
-`{ "error": "…", "code": "…" }`, the sentence in English like every route's.
+`{ "error": "…" }`, the sentence in English like every route's. Only the
+suspended answer has a `code`, the same as everywhere.
 
-| Status | `code`        | When                                                    |
-| -----: | ------------- | ------------------------------------------------------- |
-|    400 | `bad-request` | not a list of refs                                      |
-|    401 | none          | not signed in                                           |
-|    403 | the usual     | suspended (the same answer as everywhere)               |
-|    429 | none          | too many requests; `Retry-After` says when              |
-|    503 | `unavailable` | the database didn't answer: nothing was lost, try again |
+| Status | When                                                                    |
+| -----: | ----------------------------------------------------------------------- |
+|    400 | not a list of 1 to 400 refs                                             |
+|    401 | not signed in                                                           |
+|    403 | suspended                                                               |
+|    429 | too many requests: `Retry-After` says when to ask again                 |
+|    503 | the database didn't answer. Nothing was lost: a claim can be sent again |
 
 An older server has no such route and answers 404: show the tab as "not open
 yet", not as an error.
@@ -145,26 +147,24 @@ what they did.
 | `friends-most`                                                    | the most friends at once                                                             |
 | `party-days`, `party-friends`, `party-floor`, `party-boss:<boss>` | wins with a friend: days; most friends at once; Spire floor; bosses                  |
 | `rivals-beaten`                                                   | rivals of the day beaten                                                             |
-| `rank-tier`, `cup-wins`, `cup-podiums`, `cup-nights`              | highest rank tier (1 Sprout); Weekend Cups won, top three, played                    |
+| `rank-tier`, `cup-wins`, `cup-podiums`, `cup-nights`              | highest rank tier (1 is Spark); Weekend Cups won, top three, played                  |
 | `mastery:<tier>`                                                  | champions at that mastery (`bronze` … `crystal`)                                     |
 | `twice-mythic`                                                    | both Mythicals of one champion                                                       |
 | `level`, `titles`                                                 | Journey level; titles held                                                           |
+| `mode:<match, raid, spire, story, plaza>`                         | 1 once played                                                                        |
 
 ### Counted from 2.0 on
 
 The server knows these when a fight ends but kept no row of them, so everybody
 starts at 0 the day 2.0 opens. Say so on the card, or keep the numbers modest.
 
-| Counter                                   | What                                                      |
-| ----------------------------------------- | --------------------------------------------------------- |
-| `ultimates`, `ultimates-most`             | ultimates used against people, bots or bosses             |
-| `skills`                                  | skills used                                               |
-| `healed`                                  | health given back                                         |
-| `minutes`                                 | minutes of real play in matches, raids and the Spire      |
-| `untouched-wins`                          | matches against people won without being knocked out once |
-| `skin-wins`                               | matches against people won in a skin                      |
-| `perfect-catches`                         | perfect catches (the title Steady Paws counts as 1)       |
-| `mode:<match, raid, spire, story, plaza>` | 1 once played                                             |
+| Counter                       | What                                                |
+| ----------------------------- | --------------------------------------------------- |
+| `ultimates`, `ultimates-most` | ultimates used against people, bots or bosses       |
+| `skills`                      | skills used                                         |
+| `healed`                      | health given back                                   |
+| `minutes`                     | minutes of real play in matches and raids           |
+| `perfect-catches`             | perfect catches (the title Steady Paws counts as 1) |
 
 ### Known at the end, not counted yet
 
@@ -197,8 +197,8 @@ Ask, and it becomes a counter with one line in
   list; the rows ship in the migration.
 - **A frame, aura, entrance, victory, skin or sticker pack** needs a row: id,
   slot, name, rarity. It is never for sale. It ships only once its art is in
-  the game: a claim that would give an item the database doesn't have is
-  refused as a whole, and the tests fail before that.
+  the game: a claim whose item the database doesn't have is `unavailable`, and the
+  tests fail before that.
 - **An avatar** has no row of ownership today: any player can pick any of the
   game's avatars. A gift avatar needs its art and its lock. Tell me before you
   promise one.
@@ -211,3 +211,25 @@ A claim of a secret not found yet answers `unknown`, as if there were none.
 They live in `apps/server/src/achievements/secrets.ts`, which the app's build
 never includes (a test holds this). The repository is public, so somebody who
 reads code can still read them. Each counts as a medal once found.
+
+## What it costs, and how it holds under load
+
+`npx tsx scripts/achievements/race-and-cost.mts` starts an empty Postgres of its
+own, fills it with made-up players and prints this (40 seconds). On the cloud
+container, 2 Jan 2027, with 60,000 matches in the tables and one account of
+3,000 matches, 2,000 raids and 10,000 coin rows:
+
+| What                                    | Middle | Slowest |
+| --------------------------------------- | -----: | ------: |
+| The tab, heaviest account               |  12 ms |   14 ms |
+| The tab, an account with matches only   |   3 ms |    3 ms |
+| A claim of everything, heaviest account |  15 ms |   15 ms |
+| A match saved, counting included        | 125 ms |  170 ms |
+| A match saved, counting turned off      | 126 ms |  131 ms |
+
+Matches are never read again when the tab opens: each adds to the player's
+counters as it is saved. It also checks that twelve claims of everything at
+once pay each ref once, that 90 matches, their receipts and 60 claims at the
+same time all go through, and that two people's matches saved in both orders
+never wait for each other halfway. Run it after a change to the counting or the
+claim.
