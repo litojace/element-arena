@@ -1020,3 +1020,16 @@ Looked at before filming; the owner hasn't said yes yet. Only stills seen, no mo
 - **Before filming, 2:** in 18 Voltkit hides the box but for one dark corner under its cape. Move it, or the camera, until an end of the box is plainly seen.
 - **Every shot that shows them:** the new pile wherever the oven's mouth is open (the approved film shows the old fire at 91.6 too), the new goggles in every shot with Voltkit, or they change over a cut. Episode 1 is locked with the old goggles: for the LEAD to say to the owner.
 - **The LEAD's decisions, January 1:** the box will be seen in 18. Mossloth's turn stays unseen: three cuts lie between, and the acting is approved; not raised again. The owner approved the new goggles for every episode; episode 1's 49 shots with them are filmed again after episode 2, the acting unchanged.
+
+### The new whole film: yes (`b5cdd28e1e`, January 2, 2027)
+
+5368 pictures, 178.93 s, file sha256 `ca586d70…`. Judged against the approved film (`4177f0768`). No must is open.
+
+- **Measured:** the sound is the approved film's, byte for byte (not listened to). Every picture was compared; those that differ lie in the shots named as filmed anew. In 33 pictures out of those shots the difference was drawn out and looked at: it is the goggles, the oven's mouth and the soft shadow at the feet, nothing else. 17, 18 and 19 differ because they were staged anew.
+- **17 (42.23), every picture:** the box, Voltkit and Mossloth all go left, to the oven. Mossloth's steps are whole, the nose passes in front of the tail.
+- **18 (43.50), every second picture:** all three backs to us, the oven before them. The end of the box is plainly seen beside Voltkit, and stays so. Voltkit stands on the bench, Mossloth on the floor before it.
+- **19 (45.17), every second picture:** Pyranda's paw and eyes go left, to the oven, with the same arm as in 18. Nobody trots past. No pose changes in one picture.
+- **The oven in 1, 18, 33, 36 and 37, enlarged:** one pile, two logs on three, on the floor of the oven, the ends toward the mouth from every side. The flames stand behind and before it. In 37 it is there until the door shuts over it.
+- **The goggles, enlarged, in every shot that shows Voltkit's head:** the new pair from the front, the side and behind (band and buckle); also in flight and landing (91 to 94), white with flour and wiped clean. No old pair is left. Where only an ear shows (14 to 16, 31 to 33) there is no band to see.
+- **Things that exist for one picture:** the tool finds nothing new; what it reports at 67 and 92 is the bang, the same as in the approved film.
+- **Could, not asked for:** in 17, from 42.27 to about 42.7, the blue tip of Voltkit's tail looks out from behind Mossloth's forehead before the head covers it. It is right in space, only small and odd in a single picture.
