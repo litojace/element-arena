@@ -1,7 +1,7 @@
 import type { Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Kit, TailoredLayer } from "../../types";
-import { browStone, circlet } from "../circlet";
+import { stoneAtBrow, circlet } from "../circlet";
 import { LAPIS } from "../metal";
 import { ostrichPlume } from "../props/ostrich-plume";
 import { INK, STORM } from "./cloth";
@@ -27,10 +27,6 @@ const PLUMES: Record<RedesignView, readonly Pt[]> = {
     [92, 22],
   ],
 };
-const STONE: Partial<Record<RedesignView, readonly [Pt, number]>> = {
-  down: [[100, 67], 1],
-  left: [[70, 69.4], 0.8],
-};
 const plume = (dir: RedesignView) => (k: Kit) =>
   ostrichPlume(k, "plume", {
     run: PLUMES[dir],
@@ -43,10 +39,9 @@ const plume = (dir: RedesignView) => (k: Kit) =>
     },
   });
 const band = (dir: RedesignView) => (k: Kit) => {
-  const stone = STONE[dir];
   return (
     circlet(k, dir, { ink: INK, inlay: LAPIS }) +
-    (stone ? browStone(stone[0], STORM, INK, 4.8, stone[1]) : "")
+    stoneAtBrow(dir, "voltkit", STORM, INK, 4.8)
   );
 };
 /** It stands at the brow: from behind, the head is in front of it. */

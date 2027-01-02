@@ -5,7 +5,7 @@
  * What big games teach about it (docs/onboarding.md): keep it short (a few
  * marks, each about what is on screen), let the player skip at any step
  * without a confirmation, and let them replay it later (How to play, under
- * the gear). Battle skills are taught in the first match instead (battle-coach.ts)
+ * the gear). Battle skills are taught in the training match instead (training/)
  * and side systems when they are opened, not here.
  *
  * Steps are data: a step whose target is not on screen (a phone layout, a
@@ -14,6 +14,7 @@
  */
 import { esc } from "./ui/components";
 import { t } from "./i18n";
+import { placeBubble, safeInsets, visibleRect } from "./ui/spotlight";
 import "./hub-tour.css";
 
 export interface TourStep {
@@ -114,84 +115,6 @@ export function tourDue(save: TourSave, level: number | undefined) {
   return save === undefined && level !== undefined && level <= TOUR_NEW_LEVEL;
 }
 
-/* ------------------------------------------------------------ placing */
-
-export interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-export interface Insets {
-  top: number;
-  right: number;
-  bottom: number;
-  left: number;
-}
-export type Side = "below" | "above" | "left" | "right" | "center";
-/** Gap between the spotlight and the bubble. */
-const GAP = 12;
-/** Room kept from the screen's (safe) edges. */
-const EDGE = 8;
-
-/**
- * Where the bubble goes beside a target: the side with the most room that
- * fits it, kept inside the safe area. With no side that fits (a big target
- * on a small phone), the side with the most room, pushed inside the screen.
- * With no target at all, the middle of the screen.
- */
-export function placeBubble(
-  target: Rect | null,
-  bubble: { w: number; h: number },
-  view: { w: number; h: number },
-  safe: Insets,
-): { x: number; y: number; side: Side } {
-  const minX = safe.left + EDGE,
-    maxX = view.w - safe.right - EDGE - bubble.w,
-    minY = safe.top + EDGE,
-    maxY = view.h - safe.bottom - EDGE - bubble.h;
-  const clamp = (v: number, lo: number, hi: number) =>
-    Math.max(lo, Math.min(Math.max(lo, hi), v));
-  const center = {
-    x: clamp((view.w - bubble.w) / 2, minX, maxX),
-    y: clamp((view.h - bubble.h) / 2, minY, maxY),
-    side: "center" as Side,
-  };
-  if (!target) return center;
-  const room = {
-    below: view.h - safe.bottom - EDGE - (target.y + target.h + GAP),
-    above: target.y - GAP - safe.top - EDGE,
-    right: view.w - safe.right - EDGE - (target.x + target.w + GAP),
-    left: target.x - GAP - safe.left - EDGE,
-  };
-  const sides: [Side, number][] = (
-    [
-      ["right", room.right - bubble.w],
-      ["left", room.left - bubble.w],
-      ["below", room.below - bubble.h],
-      ["above", room.above - bubble.h],
-    ] as [Side, number][]
-  ).sort((a, b) => b[1] - a[1]);
-  const fits = sides.filter(([, spare]) => spare >= 0);
-  // Something in the header (a button up top) gets its bubble below it;
-  // otherwise the most spare room wins: on a landscape phone, usually a side.
-  // When nothing fits, the roomiest side still beats covering the middle.
-  const high = target.y + target.h < view.h * 0.25;
-  const below = fits.find(([s]) => s === "below");
-  const [side] = high && below ? below : (fits[0] ?? sides[0]);
-  const midX = target.x + target.w / 2 - bubble.w / 2,
-    midY = target.y + target.h / 2 - bubble.h / 2;
-  const at =
-    side === "below"
-      ? { x: midX, y: target.y + target.h + GAP }
-      : side === "above"
-        ? { x: midX, y: target.y - GAP - bubble.h }
-        : side === "right"
-          ? { x: target.x + target.w + GAP, y: midY }
-          : { x: target.x - GAP - bubble.w, y: midY };
-  return { side, x: clamp(at.x, minX, maxX), y: clamp(at.y, minY, maxY) };
-}
-
 /* ------------------------------------------------------------- markup */
 
 export function tourMarkup(step: TourStep, index: number, total: number) {
@@ -206,15 +129,6 @@ export function tourMarkup(step: TourStep, index: number, total: number) {
 
 /* ------------------------------------------------------------ runtime */
 
-const visibleRect = (el: Element | null): Rect | null => {
-  // (The page behind the tour is inert while it runs: that is fine.)
-  if (!el || el.closest("[hidden]")) return null;
-  const r = el.getBoundingClientRect();
-  if (r.width < 4 || r.height < 4) return null;
-  if (r.right <= 0 || r.bottom <= 0) return null;
-  if (r.left >= innerWidth || r.top >= innerHeight) return null;
-  return { x: r.left, y: r.top, w: r.width, h: r.height };
-};
 /** The step's target on screen: the element and where it is. */
 const targetOf = (step: TourStep) => {
   for (const s of step.targets) {
@@ -226,23 +140,6 @@ const targetOf = (step: TourStep) => {
   return null;
 };
 const findTarget = (step: TourStep) => targetOf(step)?.rect ?? null;
-/** The safe-area insets as pixels (ui/tokens.css --safe-*). */
-function safeInsets(): Insets {
-  const probe = document.createElement("div");
-  probe.style.cssText =
-    "position:fixed;visibility:hidden;pointer-events:none;top:0;left:0;padding:var(--safe-top,0px) var(--safe-right,0px) var(--safe-bottom,0px) var(--safe-left,0px)";
-  document.body.append(probe);
-  const s = getComputedStyle(probe);
-  const out = {
-    top: parseFloat(s.paddingTop) || 0,
-    right: parseFloat(s.paddingRight) || 0,
-    bottom: parseFloat(s.paddingBottom) || 0,
-    left: parseFloat(s.paddingLeft) || 0,
-  };
-  probe.remove();
-  return out;
-}
-
 export interface TourHandle {
   close(): void;
   readonly open: boolean;

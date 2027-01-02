@@ -1,5 +1,6 @@
 import { dot, flat, group, line } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
+import { lensesAside, type LensAside } from "../../props/lenses-aside";
 import { ringEdges, type TiltedRing } from "../../props/tilted-ring";
 import type { Kit } from "../../types";
 import { headBand } from "../kit/head-band";
@@ -14,9 +15,10 @@ const STRAP: TiltedRing = {
   thick: 1.2,
 };
 /** One swept lens, on the viewer's right of the bridge. */
+const FRAME = "M2 -6Q5 -12 14 -11.6Q26 -11 32 -3Q29 7 17 7.6Q6 8 2.6 2Z";
 const lens = (k: Kit, name: string) =>
   k.form(
-    "M2 -6Q5 -12 14 -11.6Q26 -11 32 -3Q29 7 17 7.6Q6 8 2.6 2Z",
+    FRAME,
     CARBON.base,
     line("M5 -7.4Q8 -10 15 -9.4Q24 -9 28.6 -3.6", CARBON.light, 1.3),
   ) +
@@ -35,6 +37,11 @@ const lens = (k: Kit, name: string) =>
     flat("M9 5L13 -9H16.6L12.6 5ZM16 5L20 -9H21.6L17.6 5Z", "#ffffff", 0.55),
     { extra: ' stroke-width="1.7"' },
   );
+/** From the side each starts at the bridge: the far one goes off round the brow. */
+const ASIDE = {
+  far: { at: [71, 61.6], turn: 14, wide: -0.34, size: 1.1 },
+  near: { at: [69, 61.4], turn: 6, wide: 0.66, size: 1.1 },
+} satisfies Record<string, LensAside>;
 /** Racing goggles, pushed up off its eyes. */
 export const goggles = (k: Kit, dir: RedesignView) => {
   const strap = headBand(
@@ -58,7 +65,12 @@ export const goggles = (k: Kit, dir: RedesignView) => {
   return (
     strap +
     (dir === "left"
-      ? group(lens(k, "l"), "translate(90 61) rotate(5) scale(-.94 1.12)")
+      ? lensesAside(ASIDE, {
+          shape: FRAME,
+          wall: CARBON.deep,
+          face: lens(k, "l"),
+          deep: 2.6,
+        })
       : group(
           line("M-4 -3Q0 -6 4 -3", INK, 6) +
             line("M-4 -3Q0 -6 4 -3", SILVER.mid, 3) +

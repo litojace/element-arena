@@ -3,7 +3,7 @@
  */
 import { packSpirePieces, type SpirePiece } from "../spire-court-art";
 
-/** The painted zones' shelves: the tallest first, side by side. */
+/** In shelves: the tallest first, side by side. */
 export const inShelves = packSpirePieces;
 
 /**

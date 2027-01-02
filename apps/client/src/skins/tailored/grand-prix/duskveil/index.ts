@@ -196,7 +196,10 @@ const GOGGLES: RoundGoggles = {
   y: 58.6,
   apart: 13,
   size: 1,
-  near: "translate(77 60) rotate(-8) scale(.74 1)",
+  side: {
+    near: { at: [79, 60.6], size: [7.2, 9.8], out: [-5.4, -2.4], lean: 21 },
+    far: { at: [66.6, 62], size: [5.2, 8.8], out: [-4.6, -2.2], lean: 23 },
+  },
 };
 
 /** Duskveil "Ghost Lap": nobody saw who drove the old car; only a scarf in the wind. */
