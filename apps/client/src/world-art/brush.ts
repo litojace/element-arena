@@ -53,10 +53,6 @@ export function ellipse(
   c.beginPath();
   c.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot, 0, Math.PI * 2);
 }
-/** A ground circle of radius r (squashed by the camera). */
-export const groundCircle = (c: Ctx, x: number, y: number, r: number) =>
-  ellipse(c, x, y, r, r * K);
-
 export function poly(c: Ctx, pts: readonly (readonly [number, number])[]) {
   c.beginPath();
   pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
@@ -137,7 +133,13 @@ export function boxShadow(s: Ctx, base: Rect, z: number) {
     [base.x + base.w, base.y + base.h],
     [base.x, base.y + base.h],
   ];
-  poly(s, hull([...foot, ...foot.map(([x, y]) => [x + dx, y + dy] as [number, number])]));
+  poly(
+    s,
+    hull([
+      ...foot,
+      ...foot.map(([x, y]) => [x + dx, y + dy] as [number, number]),
+    ]),
+  );
   s.fill();
 }
 /** The ground darkens right where something stands on it. */

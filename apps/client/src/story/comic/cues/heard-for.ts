@@ -114,6 +114,7 @@ export const HEARD_MS: Readonly<Record<ComicCue, number>> = {
   heldRe: 8000,
   heldSol: 8000,
   heldTi: 8000,
+  highDo: 2330,
   hop: 210,
   hotAir: 2200,
   hum: 1610,

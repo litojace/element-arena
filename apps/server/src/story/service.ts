@@ -52,6 +52,7 @@ import { CLEAR_STAR } from "../../../../packages/shared/src/story/star-goals.js"
 import { AccountError, type AccountProvider } from "../accounts.js";
 import { storyDoor, type StoryAccess, type StoryPlayer } from "./access.js";
 import type { StoryConfig } from "./config.js";
+import { LostGoes } from "./lost-goes.js";
 import type { StoryStore } from "./store.js";
 
 /**
@@ -70,8 +71,17 @@ export interface StoryStageWon {
 }
 
 type Found = { chapter: StoryChapter; stage: StoryStage };
-/** A stage a player may start, and whether before the story's opening. */
-type ToStart = Found & { early: boolean };
+/** A stage a room lost: who, which, and how long it took. */
+export type StoryStageLost = Pick<
+  StoryStageWon,
+  "accountId" | "stageId" | "seconds" | "encore"
+>;
+
+/**
+ * A stage a player may start, whether before the story's opening, and their
+ * lost goes of it in a row (lost-goes.ts).
+ */
+type ToStart = Found & { early: boolean; lostGoes: number };
 
 export interface StoryService {
   /** Open to somebody, and to every player (access.ts). */
@@ -104,6 +114,8 @@ export interface StoryService {
   notesOf(accountId: string): Promise<KeeperNoteId[]>;
   /** Save a won stage and pay what is due, once (the stage's room, at its end). */
   recordStage(won: StoryStageWon): Promise<StoryStageRecorded>;
+  /** A lost stage saves nothing; its next go is a little gentler. */
+  stageLost(lost: StoryStageLost): void;
 }
 
 const CHAMPIONS = new Set<string>(FIGHTER_IDS);
@@ -115,6 +127,7 @@ export function createStoryService(
   log: (event: string, details: Record<string, unknown>) => void,
 ): StoryService {
   const door = storyDoor(config);
+  const lostGoes = new LostGoes();
   /** The chapters without their order: none waits for the one before it. */
   const unordered = config.catalog.map((c) => ({ ...c, after: null }));
   const catalogOf = ({ atOnce }: StoryAccess) =>
@@ -218,7 +231,11 @@ export function createStoryService(
           `story stage ${stageId}: needs content ${Math.max(needs, found.stage.since)}, the app has ${content}`,
         );
       await mustBeOpen(access, player.id, found, encore);
-      return { ...found, early: access.early };
+      return {
+        ...found,
+        early: access.early,
+        lostGoes: lostGoes.of(player.id, stageId),
+      };
     },
     async notesOf(accountId) {
       const { everyones } = door;
@@ -230,7 +247,14 @@ export function createStoryService(
         live(everyones),
       );
     },
+    stageLost({ accountId, stageId, seconds, encore = false }) {
+      const goes = encore ? undefined : lostGoes.add(accountId, stageId);
+      // Which stage is lost, and how often in a row (no account).
+      log("arena-story-lost", { stage: stageId, encore, goes, seconds });
+    },
     async recordStage(won) {
+      // Won, whether or not it can be saved.
+      if (!won.encore) lostGoes.clear(won.accountId, won.stageId);
       const access = mustHave(door.forStage(won.accountId, won.early === true));
       const found = releasedStage(access, won.stageId);
       const encore = won.encore === true;
