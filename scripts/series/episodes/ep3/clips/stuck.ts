@@ -29,6 +29,7 @@ import {
 import { PUSHES_OFF } from "../plan/moments";
 import { HOLDS, UPRIGHT } from "../props/pulling-tail";
 import { lineIn, saying } from "./lines";
+import { turnsRound } from "./turns-round";
 import { GETS, pushesOff } from "./pushes-off";
 import {
   swungAlong,
@@ -269,7 +270,7 @@ const THE_TAG = lineIn(21, "ep3-11-coilemur"),
   HOP_LATE = 0.13,
   OPEN_IT = 4.9,
   /** As shot 20 has it, it still faces us; and shot 22 finds it turned. */
-  TURNS = 0.14;
+  TURNS = 0.22;
 const READS_THE_TAG: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 21),
   seconds: 6,
@@ -277,6 +278,7 @@ const READS_THE_TAG: Clip = {
     // The tail brings it round, past its place and back.
     const comesAt = (at: number) => 1 - ease(at, 0, 0.55),
       { swingAt, kicks } = idles(t),
+      turn = turnsRound(t, TURNS, -1),
       reads = 1 - ease(t, READS_UNTIL, READS_UNTIL + 0.3),
       hop = bump(t, ME, ME + 0.34),
       asks = ease(t, 3.5, 4);
@@ -299,24 +301,25 @@ const READS_THE_TAG: Clip = {
         kicks: kicks + 1.2 * comesAt(t),
         seeks: seeking(t, 0.95, 1.4),
         coilemur: {
-          ...{ facing: t < TURNS ? "down" : "left", gaze: undefined },
+          ...{ facing: turn.turned ? "left" : "down", gaze: undefined },
+          before: turn.before,
           mouth: saying(THE_TAG, t, "shut" as const),
-          arms:
-            t < TURNS
-              ? both(FRONT.hangs)
-              : turning(
-                  both(SIDE.farHangs, SIDE.hangs),
-                  both(SIDE.farReaches, SIDE.points),
-                  ease(t, 0.25, 0.55) * Math.max(0.45, reads),
-                ),
+          arms: turn.turned
+            ? turning(
+                both(SIDE.farHangs, SIDE.hangs),
+                both(SIDE.farReaches, SIDE.points),
+                ease(t, TURNS + 0.05, TURNS + 0.38) * Math.max(0.45, reads),
+              )
+            : both(FRONT.hangs),
           act(s) {
             alive(s, t, 2.1, 0.8);
             // (Along the tag, word by word.)
-            if (t >= TURNS)
+            if (turn.turned)
               bows(s, reads * (7 + 2 * Math.sin(t * 5)) - 5 * asks);
             s.move(0, -3.5 * hop - 2.5 * bump(t, 0.02, 0.28));
             s.squash(1 - 0.03 * hop, 1 + 0.05 * hop);
             s.shut(blinks(t, [2.25, 4.1]));
+            turn.act(s);
           },
         },
         voltkit: {
@@ -340,7 +343,8 @@ const IT_SAYS: Clip = {
   moves(t, { who }, { metal }) {
     // Both mitts go up a little more with each word of "do not open".
     const steps = ease(t, 0.02, 0.4),
-      back = ease(t, 0.52, 0.72);
+      back = ease(t, 0.52, 0.72),
+      turn = turnsRound(t, TURNS, 1);
     const beats = [1.2, 1.4, 1.7].reduce(
         (sum, at) => sum + bump(t, at - 0.06, at + 0.16),
         0,
@@ -351,11 +355,13 @@ const IT_SAYS: Clip = {
         ...stuck(metal, t, {
           ...idles(t),
           coilemur: {
-            ...{ gaze: undefined, facing: t < TURNS ? "left" : "down" },
-            arms: t < TURNS ? both(SIDE.farHangs, SIDE.hangs) : REST,
+            ...{ gaze: undefined, facing: turn.turned ? "down" : "left" },
+            before: turn.before,
+            arms: turn.turned ? REST : both(SIDE.farHangs, SIDE.hangs),
             act(s) {
               alive(s, t, 2.1, 0.8);
               s.move(0, -2.5 * bump(t, 0.02, 0.28));
+              turn.act(s);
             },
           },
           voltkit: { mouth: "small", gaze: "left" },
