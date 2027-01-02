@@ -1,7 +1,8 @@
 /**
- * The world map as a scene (chapter 7, panel 18; painted by scenery/paint/
- * map-night.ts): at night, the Spire's light dipping, then the way back and
- * the light under Stonewool Vale.
+ * The world map as a scene (chapter 7, panel 18, and the finale's
+ * "Previously"; painted by scenery/paint/map-night.ts, its Spire modeled):
+ * at night, the Spire's light dipping, then the way back and the light under
+ * Stonewool Vale.
  */
 import { MAP_LIGHTS } from "../scenery/map-lights";
 import type { Backdrop } from "./backdrop";
@@ -11,6 +12,7 @@ export const MAP_BACKDROPS = {
     layers: {
       mid: [
         { picture: "map-night" },
+        { picture: "map-spire", box: MAP_LIGHTS.spire },
         {
           picture: "map-spire-light",
           box: MAP_LIGHTS.spire,

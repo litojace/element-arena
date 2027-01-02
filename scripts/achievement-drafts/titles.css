@@ -171,8 +171,8 @@
   transform: translateX(-50%);
 }
 
-/* A design of its own (title-designs.ts): its paint, over a lip in the tier's
-   color that says the tier on every one of them. */
+/* A design of its own (title-designs.ts): its paint, over a lip of the
+   same hue, dark (depthOf). */
 [data-dressed="1"][data-design] .tt-words {
   background-image: var(--paint) !important;
   background-size: auto !important;
@@ -182,12 +182,6 @@
 }
 [data-dressed="1"][data-design] .tt-cast {
   text-shadow: 0 0.14em 0 var(--lip) !important;
-}
-[data-design][data-tier="rare"] {
-  --lip: #2f80d8;
-}
-[data-design][data-tier="epic"] {
-  --lip: #9a4df0;
 }
 [data-dressed="1"][data-design] .tt-end {
   height: 1.75em !important;
@@ -201,12 +195,6 @@
 /* Vietnamese capitals stack two marks (Ầ, Ữ): the crown sits above them. */
 :root[lang="vi"] [data-dressed="1"] .tt-crest {
   bottom: calc(100% + 0.06em);
-}
-[data-design][data-tier="legendary"] {
-  --lip: #e59a12;
-}
-[data-design][data-tier="mythic"] {
-  --lip: #e85fc0;
 }
 
 /* ── 2: a badge you wear ── */

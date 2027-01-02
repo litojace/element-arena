@@ -10,7 +10,7 @@ server's half (claims, counting, the migration) waits on its own branch
 ## In short
 
 - **126 cards, 225 medals, 9 sections.** A ladder (1, 10, 50, 100 wins) is one
-  card with steps; each step done is one medal. Ten secrets come on top.
+  card with steps; each step done is one medal. Nine secrets come on top.
 - By difficulty: 73 Common, 78 Rare, 46 Epic, 26 Legendary, 2 Mythical.
 - **Nothing is paid twice and nothing is taken away.** Where a raid, the Spire,
   the rank road or the pond already gives a title or coins for a deed, the tab
@@ -723,33 +723,41 @@ as they do today, and direction 2's wider badges make that more likely.
 
 ## Titles in the Lobby
 
-Sheet: [10-lobby-titles](achievements-2-0/10-lobby-titles.webp). A draft in two
-directions, waiting for the owner's pick; nothing here is in the game yet.
+Sheet: [10-lobby-titles](achievements-2-0/10-lobby-titles.webp). A draft; the
+owner took the large icons and the 1.4 px edge (2 Jan). The letters' fonts wait
+for the owner's pick.
 
 - The worn title stands under the name, alone and in a party, on two lines at
-  most. Its icon is at both ends, the right one mirrored
-  (`title-badges.ts`). Direction B (recommended) draws the icon large, like a
-  plaque's ends; direction A small, beside the words.
+  most, between two large icons like a plaque's ends, the right one mirrored
+  (`title-badges.ts`).
 - The icon's body tells the tier by its shape: wooden button, steel nut, cut
   gem, gold medal in laurel, winged crystal star. Founder, and later limited
   titles, have a wax seal. A title with a design of its own has its own sign.
   Mythicals lose the crown over their words: a crown means who leads.
+- The letters get finer with the tier (owner, 2 Jan). Common and Rare keep
+  Archivo. Set 1: Coiny, Alfa Slab One, Fraunces. Set 2 (recommended): Bungee,
+  Calistoga, Sansita Swashed. All are OFL and hold every Vietnamese and Spanish
+  letter themselves (`title-fonts.css`); Chinese, Japanese and Korean keep the
+  phone's font. The set that isn't taken goes.
+- One hue a title, light to deep, over a dark shade of the same hue; no
+  pattern over the letters.
 - Before the name: the leader's crown, then the PvP rank badge (a plain shield
   holds its place until the ranking session's seven are in).
 - Only the name shortens, with "…". Today it is cut without one and meets its
   neighbor.
-- A row takes one size. The icons shrink first, then the letters; no word is
-  cut. The four longest at 667x375: letters 8.5 px in Vietnamese, 7.8 px in
-  Spanish. Ordinary titles keep 10 px. Four stand a little further apart
-  (`--place` 1.02, from 0.92).
+- A row takes one size. The icons shrink first, then the letters, never under
+  9 px; no word is cut. At 667x375 set 2 keeps its 10 px even for the four
+  longest, in Vietnamese and Spanish. Set 1 needs 8.6 px in Vietnamese and
+  doesn't fit in Spanish. Four stand a little further apart (`--place` 1.02,
+  from 0.92).
 - One ink edge for the name, the crown, the rank badge, the letters and the
-  icons, with a soft shadow: 1.4 px (recommended) in place of 2 px and more.
+  icons, with a soft shadow: 1.4 px in place of 2 px and more.
   On the lightest floor (the beach) cream against what touches it is 16.6:1;
   the lightest tenth is 16.6 at 1.4 px and 4.3 at 1 px, under AA's 4.5
   (`edge.py`).
-- Alone, the title takes the chips' row, the element keeps its sign alone, and
-  the rank badge goes on your card. Still open: where "Placing 2/5" is said
-  when a title is worn.
+- Alone, the title takes the chips' row, the element's sign goes on the
+  fighter's name plate, and the rank badge on your card. "Placing 2/5" moves to
+  the PLAY picker's ranked tile.
 - Still to do: one icon glinting at a time, Low, and the cost of four.
 
 | Titles                                     | Common | Rare | Epic | Legendary | Mythical | All |

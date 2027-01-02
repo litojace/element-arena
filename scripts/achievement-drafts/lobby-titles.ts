@@ -1,7 +1,7 @@
 import { RANK_TIERS } from "../../packages/shared/src/accounts";
 import { titleTag } from "../../apps/client/src/title-tag";
 import { titleBadge } from "./title-badges";
-import { dressTitle } from "./titles";
+import { dressTitle, pickFonts } from "./titles";
 import "./titles.css";
 import "./title-badges.css";
 import "./lobby-titles.css";
@@ -16,7 +16,8 @@ const ICONS: Record<IconWay, number[]> = {
   a: [1.7, 1.45, 1.25, 1.05],
   b: [2.7, 2.3, 1.9, 1.6, 1.3],
 };
-const LETTERS = [1, 0.92, 0.85, 0.78, 0.72];
+/** Never under 9 px (the lead, 2 Jan): a row that still is too wide fails. */
+const LETTERS = [1, 0.95, 0.9, 0.86, 0.83];
 
 const layer = () => document.querySelector<HTMLElement>(".lobby-layer")!;
 const all = (selector: string) =>
@@ -49,7 +50,7 @@ function nameRow(row: HTMLElement, rank: number) {
     .insertAdjacentHTML("beforebegin", rankStandIn(rank));
 }
 /** A title with its icon at both ends, the right one mirrored. */
-function titleLine(seat: Seat, way: IconWay, cls: string) {
+export function titleLine(seat: Seat, way: IconWay, cls: string) {
   const line = document.createElement("span");
   line.className = `lt-line ${cls}`;
   line.dataset.way = way;
@@ -66,9 +67,9 @@ function titleLine(seat: Seat, way: IconWay, cls: string) {
     tag.dataset.design = "";
     tag.style.setProperty(
       "--paint",
-      `linear-gradient(180deg, #fff 25%, ${seat.color} 85%)`,
+      `linear-gradient(180deg, #fff 20%, ${seat.color} 88%)`,
     );
-    tag.style.setProperty("--lip", "#3b4fc0");
+    tag.style.setProperty("--lip", "#27307a");
   }
   tag.querySelectorAll(".tt-end, .tt-crest").forEach((e) => e.remove());
   const icon = titleBadge(seat.title, 1);
@@ -109,7 +110,10 @@ function fitRow(lines: HTMLElement[], way: IconWay, room: number) {
         const s = hug(line.querySelector<HTMLElement>(".title-tag")!, room);
         return s.fits && s.lines <= 2;
       });
-      if (ok) return { icon, k };
+      if (ok) {
+        const tag = lines[0].querySelector(".title-tag")!;
+        return { icon, px: parseFloat(getComputedStyle(tag).fontSize) };
+      }
     }
   return undefined;
 }
@@ -158,8 +162,8 @@ export function wearParty(way: IconWay, edge: number, seats: Seat[]) {
     });
   return fitRow(lines, way, lines[0].getBoundingClientRect().width);
 }
-/** Alone: the title takes the chips' row, the element its bare sign, and the
- *  rank badge sits on your card, where your own name is. */
+/** Alone: the title takes the chips' row, the element's sign goes on the
+ *  fighter's name plate, and the rank badge sits on your card, where your own name is. */
 export function wearAlone(way: IconWay, edge: number, seat: Seat) {
   today();
   edged(edge);
@@ -171,7 +175,8 @@ export function wearAlone(way: IconWay, edge: number, seat: Seat) {
     document.querySelector("#lobby-fighter-element svg")!.cloneNode(true),
   );
   const line = titleLine(seat, way, "is-alone");
-  tags.append(sign, line);
+  document.querySelector(".lobby-name h2")!.prepend(sign);
+  tags.append(line);
   fitAlone(line, way);
   const face = document
       .querySelector("#account-profile .account-avatar")!
@@ -183,6 +188,8 @@ export function wearAlone(way: IconWay, edge: number, seat: Seat) {
   at.style.top = `${face.bottom - 16}px`;
   document.body.append(at);
 }
+
+export { pickFonts };
 
 type Box = { l: number; t: number; r: number; b: number };
 const boxOf = (e: Element): Box => {
