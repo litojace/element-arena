@@ -46,7 +46,7 @@ import {
   facingAt,
   finalFacing,
   asleepAt,
-  finalGaze,
+  drawnGazeAt,
   finalMood,
   finalPose,
   motionEnds,
@@ -144,7 +144,8 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     light: a.light,
     // One of a layer that leans in its panel leans as a picture (comic-panel.ts).
     lean: a.layer && a.leans ? undefined : a.lean,
-    headLean: a.headLean,
+    // (A picture that is turned over leans the other way.)
+    headLean: a.mirrored && a.headLean ? -a.headLean : a.headLean,
     meditates: a.meditates,
     changed: !!a.changes,
     tilt: a.tilt,
@@ -161,7 +162,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     glasses: a.glasses,
     stars: a.stars,
     mood: finalMood(a),
-    gaze: finalGaze(a),
+    gaze: drawnGazeAt(a, Infinity),
     faces: toldFaces(a),
     asleep: asleepAt(a, Infinity),
     onFloor: isGuest(a.who) && !a.noShadow && !a.floats && !a.silhouette,

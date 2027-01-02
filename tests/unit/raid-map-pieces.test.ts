@@ -3,6 +3,7 @@ import { SOMNARA, TIDEWYRM } from "../../packages/shared/src/raid";
 import { ASCENDANT_SNOOZAKU } from "../../packages/shared/src/raid-ascendant";
 import { somnaraSequenceLength } from "../../packages/shared/src/raid-somnara";
 import type { Snapshot } from "../../packages/shared/src/index";
+import { HILLS } from "../../apps/client/src/lagoon/hills";
 import { packMapPieces } from "../../apps/client/src/raid-map-atlas";
 import {
   ISLAND_RADII,
@@ -122,7 +123,8 @@ describe("arena atlases", () => {
     for (const R of ISLAND_RADII) {
       const byName = new Map(lagoonPieces(R).map((p) => [p.name, p]));
       // Centred pieces: half the size must reach the ring they carry.
-      expect(byName.get(`body${R}`)!.w / 2).toBeGreaterThanOrEqual(R);
+      for (const i of HILLS.keys())
+        expect(byName.get(`body${R}_${i}`)!.w / 2).toBeGreaterThanOrEqual(R);
       expect(byName.get(`gold${R}`)!.w / 2).toBeGreaterThan(R + 10 + 3);
       expect(byName.get(`red${R}`)!.w / 2).toBeGreaterThan(R + 3 + 3);
       // A crack's box stays on its island.

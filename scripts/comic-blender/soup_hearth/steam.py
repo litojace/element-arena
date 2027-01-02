@@ -45,6 +45,9 @@ class Puff:
     seed: float
     leans: float = 0.0  # where it wavers to on its way up
     tail: float = 1.0   # how much of it still hangs down toward the pot
+    opens: float = 1.75  # how much it swells on its way
+    drifts: float = 0.0  # how far the air of the room carries it by its top
+    curls: float = 0.0  # how far it swings out of its way in one slow curl
 
 
 def _note(nth, sung, high):
@@ -83,15 +86,31 @@ PUFFS = (
 BALLS = ((0, 0, 1.0), (-0.62, 0.10, 0.72), (0.60, -0.02, 0.76), (-0.30, 0.52, 0.66), (0.34, 0.50, 0.60), (0.05, -0.55, 0.70), (-0.40, -0.42, 0.55), (0.46, -0.48, 0.52))
 
 
-def _thickness(one, t, x, y):
+@dataclass(frozen=True)
+class Steam:
+    """What steams: its puffs, the part of the frame its picture holds, and
+    the edge it rises from."""
+    puffs: tuple
+    box: tuple            # left, top, width, height
+    rim: float            # the row of the edge they come out over
+    thins: tuple = (30, 128)   # how far over the rim it begins to thin, and is thinnest
+    arch: tuple = ()      # the foot of what hangs before its top, if anything does
+    firelit: float = 0.45      # how much of a fire's light lies on its foot
+
+
+SOUP = Steam(PUFFS, BOX, MOUTH[2], arch=ARCH)
+
+
+def _thickness(one, t, x, y, rim):
     """How much of one puff there is at each point, and how lit it is."""
     a = (t - one.born) / one.lives
     if not 0 < a < 1:
         return None
     up = one.high * (1 - (1 - a) ** 1.8)
-    swells = one.big * (0.62 + 1.75 * a ** 0.8)
+    swells = one.big * (0.62 + one.opens * a ** 0.8)
     mid = one.x + one.leans * math.sin(2.6 * a + 0.2 * one.seed) * a
-    foot = MOUTH[2] + 0.55 * one.big - up
+    mid += one.drifts * a ** 1.4 + one.curls * a ** 0.6 * (1 - 0.4 * a) * math.sin(2 * math.pi * 1.7 * a + one.seed)
+    foot = rim + 0.55 * one.big - up
     # Its own curls go up with it, and open as it does.
     wide = (1 + 1.3 * a) * (0.45 + 0.55 * one.big / 31)
     curl = wn.at((x - mid) / wide + 300 * one.seed, (y - foot) / wide + 55 * a, 26, 883, 4) - 0.5
@@ -115,25 +134,26 @@ def _thickness(one, t, x, y):
     return much * one.thick * smooth(0, 0.10, a) * (1 - a) ** 1.25, lit
 
 
-def picture(t, scale):
+def picture(t, scale, of=SOUP):
     """The steam at t, `scale` px for each unit: colour and how much it hides."""
-    left, top, w, h = BOX
+    left, top, w, h = of.box
     y, x = np.mgrid[0:round(h * scale), 0:round(w * scale)].astype(F)
     x, y = (x + 0.5) / scale + left, (y + 0.5) / scale + top
     much, lit, held = np.zeros(x.shape, F), np.zeros(x.shape, F), np.full(x.shape, 1e-4, F)
-    for one in PUFFS:
-        found = _thickness(one, t, x, y)
+    for one in of.puffs:
+        found = _thickness(one, t, x, y, of.rim)
         if found is None:
             continue
         m, light = found
         much += m
         lit += m * light
         held += m
-    # Thick just over the soup, and all but gone where the stones begin.
-    much *= 1.12 - 0.8 * smooth(30, 128, MOUTH[2] - y)
+    # Thick just over the rim, and all but gone at its top.
+    much *= 1.12 - 0.8 * smooth(*of.thins, of.rim - y)
     hides = 0.86 * (1 - np.exp(-1.05 * much))
-    hides *= smooth(MOUTH[2] - 0.5, MOUTH[2] - 2.5, y)
-    hides *= smooth(-0.5, 1.5, y - np.interp(x[0], *zip(*ARCH))[None])
+    hides *= smooth(of.rim - 0.5, of.rim - 2.5, y)
+    if of.arch:
+        hides *= smooth(-0.5, 1.5, y - np.interp(x[0], *zip(*of.arch))[None])
     colour = mix(rgb(SHADE), rgb(LIGHT), smooth(0.15, 0.95, lit / held))
-    colour = mix(colour, rgb(FIRELIT), smooth(MOUTH[2] - 90, MOUTH[2], y) * 0.45)
+    colour = mix(colour, rgb(FIRELIT), smooth(of.rim - 90, of.rim, y) * of.firelit)
     return np.dstack([colour, hides]).astype(F)

@@ -260,7 +260,8 @@ export interface ComicActor {
    * and pets.
    */
   tilt?: number;
-  /** Its picture left for right: what it holds is in its other hand. Champions. */
+  /** Its picture left for right: what it holds is in its other hand. Its `gaze`
+   *  and `headLean` go the way they say, as anyone's. Champions. */
   mirrored?: boolean;
   /** Sunglasses it wears: champions and pets. */
   glasses?: WornGlasses;

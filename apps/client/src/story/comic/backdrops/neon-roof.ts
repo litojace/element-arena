@@ -6,7 +6,13 @@
  * any depth: from 7, the near kerb, to where the `floor` ends.
  */
 import type { Backdrop, Floor } from "./backdrop";
-import { RAIN_FAR, rainLands, rainNear, type RainLight } from "./rain";
+import {
+  RAIN_BEHIND,
+  RAIN_FAR,
+  rainLands,
+  rainNear,
+  type RainLight,
+} from "./rain";
 import { ROOF_STORM, softly } from "./split-storm";
 
 /** The court, up to its far kerb. */
@@ -53,7 +59,7 @@ export const NEON_ROOF_BACKDROPS = {
   "neon-roof-close": {
     layers: {
       far: softly(ROOF_STORM),
-      mid: [{ picture: "neon-roof-soft" }],
+      mid: [{ picture: "neon-roof-soft" }, RAIN_BEHIND],
     },
     ground: "painted",
     floor: ROOF,

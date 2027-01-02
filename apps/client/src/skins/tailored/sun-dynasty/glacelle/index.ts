@@ -15,7 +15,7 @@ import { SKIRT } from "../../hua-yun/skirt";
 import { clothFill } from "../../fabric";
 import { fading } from "../../folds";
 import type { Kit, TailoredCostume } from "../../types";
-import { browStone, circlet } from "../circlet";
+import { stoneAtBrow, circlet } from "../circlet";
 import { CARNELIAN, GOLD, TURQUOISE } from "../metal";
 import { tunic } from "../tunic";
 import { collared } from "../worn-collar";
@@ -187,9 +187,10 @@ const armlets = (view: Parameters<typeof onFins>[0]) =>
         line("M129.4 111Q136.4 125 132.8 142", TURQUOISE, 3.2),
     ),
   );
-const STONE: Partial<Record<RedesignView, readonly [Pt, number]>> = {
-  down: [[100, 67], 1],
-  left: [[71, 69], 0.8],
+/** Where its drops hang from. */
+const STONE: Partial<Record<RedesignView, Pt>> = {
+  down: [100, 67],
+  left: [67.6, 69],
 };
 /** A pendant of three drops under the moonstone, clear of the eyes. */
 const drops = ([x, y]: Pt) =>
@@ -222,9 +223,9 @@ export const GLACELLE: TailoredCostume = {
       body: { ...worn.body, ...(dir !== "up" && { under: veil(dir) }) },
       head: {
         over: (k) =>
-          (stone ? drops(stone[0]) : "") +
+          (stone ? drops(stone) : "") +
           circlet(k, dir, { ink: INK, inlay: TURQUOISE }) +
-          (stone ? browStone(stone[0], MOONSTONE, INK, 5, stone[1]) : ""),
+          stoneAtBrow(dir, "glacelle", MOONSTONE, INK, 5),
       },
     };
   },

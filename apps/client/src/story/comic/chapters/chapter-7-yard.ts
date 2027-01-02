@@ -5,6 +5,7 @@
  */
 import type { Comic } from "../comic-types";
 import { tiedTwins } from "./chapter-7-twins";
+import { farThunder } from "./chapter-7-thunder";
 
 export const CHAPTER_7_YARD: Comic = {
   id: "ch7.yard",
@@ -134,6 +135,8 @@ export const CHAPTER_7_YARD: Comic = {
           backdrop: "magnet-yard",
           width: 1,
           ms: 5400,
+          // The storm its two friends make.
+          cues: [farThunder(1100)],
           camera: {
             from: { x: -21, y: -8.5, zoom: 1.45 },
             to: { x: -24, y: -10.5, zoom: 1.52 },
