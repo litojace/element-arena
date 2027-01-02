@@ -6,7 +6,7 @@ export const RAID_CONDUCTOR_RING: ModeledPieces = {
   name: "raid-conductor-ring",
   cover: [],
   plain: {
-    ground: "#45514c",
+    ground: "#424f4b",
     wall: "#4c5a9c",
     cover: "#a7978a",
     coverEdge: "#1f242e",
