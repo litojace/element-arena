@@ -1,0 +1,110 @@
+/** Japanese: every line of achievements-en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { achievementWords } from "./achievements-en";
+
+const lines: Lines<typeof achievementWords> = {
+  "shop.reward.trophy-shelf-frame": "トロフィー棚フレーム",
+  "shop.reward.trophy-shelf-frame.text":
+    "丸いオークの窓の下に棚がひとつ。カップと星とメダルがもう並んでて、まだ置けるよ。メダル30個でもらえるよ",
+  "shop.reward.winners-podium-entrance": "表彰台登場",
+  "shop.reward.winners-podium-entrance.text":
+    "三段の表彰台が床からせり上がり、もう一番上に立ってる。試合はまだなのに。メダル85個でもらえるよ",
+  "shop.reward.champions-belt-aura": "チャンピオン・ベルトのオーラ",
+  "shop.reward.champions-belt-aura.text":
+    "チャンピオンベルトが足元をぐるり。大きすぎて巻けないけど、しまうのはもったいない。メダル150個でもらえるよ",
+  "shop.reward.museum-piece-frame": "美術館フレーム",
+  "shop.reward.museum-piece-frame.text":
+    "彫刻入りの金の額に、ベルベットと小さなライト。作品には手を触れないでね。メダル180個でもらえるよ",
+  "shop.reward.hall-of-fame-victory": "殿堂入り",
+  "shop.reward.hall-of-fame-victory.text":
+    "幕が開くと、いま勝ったキャラの金の像がどーん。うん、本人より大きい。うん、きみだよ。メダル205個、Spireの頂上、ボス7体をソロで撃破、ぜんぶそろえるともらえるよ",
+  "shop.reward.packed-bag-frame": "旅じたくフレーム",
+  "shop.reward.packed-bag-frame.text":
+    "毛布はくるくる、水筒よし、地図は横ポケット。いちばん大きいとこにはきみのアイコン。「はじめの一歩」の実績を全部達成するともらえるよ",
+  "shop.reward.undisputed-frame": "リングサイド・フレーム",
+  "shop.reward.undisputed-frame.text":
+    "ロープ3本にコーナー4つ。グローブはもう掛けちゃった、だって相手がいないもん。カンカン。「バトル」の実績を全部達成するともらえるよ",
+  "shop.reward.eight-courts-frame": "8つのコートフレーム",
+  "shop.reward.eight-courts-frame.text":
+    "竹林からネオンまで、8つのコートがのった小さな星。ぜんぶで大暴れ済み。「コート」の実績を全部達成するともらえるよ",
+  "shop.reward.whole-crew-frame": "全員集合フレーム",
+  "shop.reward.whole-crew-frame.text":
+    "18人全員がアイコンのまわりにぎゅうぎゅう。写真に写りたくない子なんていないよね。「キャラ」の実績を全部達成するともらえるよ",
+  "shop.reward.seven-bosses-frame": "7ボスフレーム",
+  "shop.reward.seven-bosses-frame.text":
+    "ぽかっとやったボスの数だけ金の盾が7枚。剣を2本そえて飾ったよ。「レイド」の実績を全部達成するともらえるよ",
+  "shop.reward.above-the-clouds-frame": "雲の上フレーム",
+  "shop.reward.above-the-clouds-frame.text":
+    "9つのふわふわ雲のうしろから朝日。Spireは先っぽだけちょこん。絶景だし、もう階段もない。「Spire」の実績を全部達成するともらえるよ",
+  "shop.reward.storybook-frame": "絵本フレーム",
+  "shop.reward.storybook-frame.text":
+    "開いた本から、全部の章がひとコマずつ飛び出してくる。結末はもう知ってるよね。「ストーリー」の実績を全部達成するともらえるよ",
+  "shop.reward.plaza-mayor-frame": "市長のくさりフレーム",
+  "shop.reward.plaza-mayor-frame.text":
+    "金のくさりに、プラザの鍵とシルクハット。最初の法律は「カモを増やす」。「プラザ」の実績を全部達成するともらえるよ",
+  "shop.reward.heart-of-the-party-frame": "パーティー・フレーム",
+  "shop.reward.heart-of-the-party-frame.text":
+    "風船ふわふわ、クラッカーぱーん、紙テープだらけ。きみが来なきゃ始まらない。「フレンド」の実績を全部達成するともらえるよ",
+  "shop.title.shelf-starter": "メダル棚デビュー",
+  "shop.title.medal-magnet": "メダル磁石",
+  "shop.title.overachiever": "やりこみの鬼",
+  "shop.title.main-character": "主人公補正",
+  "shop.title.nothing-left-to-prove": "もう証明いらず",
+  "shop.title.part-of-the-furniture": "ここの主",
+  "shop.title.title-deed": "肩書きコレクター",
+  "shop.title.four-seasons": "四季の常連",
+  "shop.title.walk-it-off": "かすり傷です",
+  "shop.title.by-a-whisker": "ひげ一本の差",
+  "shop.title.saving-it-for-later": "とっておき中",
+  "shop.title.can-t-sit-still": "じっとできない",
+  "shop.title.walking-outlet": "歩くコンセント",
+  "shop.title.extra-crispy": "カリカリ仕上げ",
+  "shop.title.splash-zone": "水しぶき注意",
+  "shop.title.glass-act": "クリスタルの品格",
+  "shop.title.mood-lighting": "ムード照明",
+  "shop.title.quiet-please": "お静かに",
+  "shop.title.shell-shocker": "甲羅ショック",
+  "shop.title.spooky-on-purpose": "わざと怖い",
+  "shop.title.clingy-by-nature": "くっつき体質",
+  "shop.title.chestnut-chef": "焼き栗シェフ",
+  "shop.title.ice-to-meet-you": "氷めまして",
+  "shop.title.straight-to-the-point": "単刀直入",
+  "shop.title.freshly-squeezed": "しぼりたて",
+  "shop.title.mochi-menace": "もちつき番長",
+  "shop.title.right-back-at-you": "そっくりお返し",
+  "shop.title.sign-here": "ここにサイン",
+  "shop.title.tongue-tied": "舌がからまる",
+  "shop.title.fashionably-late": "おしゃれな遅刻",
+  "shop.title.court-hopper": "コート巡り",
+  "shop.title.last-one-standing": "最後のひとり",
+  "shop.title.random-is-my-main": "おまかせ一筋",
+  "shop.title.golden-hour-glow": "ゴールデンな輝き",
+  "shop.title.up-you-get": "ほら、立って",
+  "shop.title.blessed-and-stressed": "祝福と緊張",
+  "shop.title.glutton-for-floors": "階段おかわり",
+  "shop.title.scenic-route": "寄り道日和",
+  "shop.title.one-more-time": "もう一回",
+  "shop.title.everybody-s-bestie": "みんなの親友",
+  "shop.title.say-cheese": "はい、チーズ",
+  "shop.title.goal-machine": "ゴール製造機",
+  "shop.title.zoomies": "大はしゃぎダッシュ",
+  "shop.title.shiny-thing-spotter": "キラキラ発見係",
+  "shop.title.box-buddy": "プレゼント係",
+  "shop.title.early-bird": "早起きは三匹の得",
+  "shop.title.thank-you-machine": "ありがとう製造機",
+  "shop.title.salt": "塩",
+  "shop.title.pepper": "こしょう",
+  "shop.title.ready-for-anything": "準備ばっちり",
+  "shop.title.undisputed": "文句なし",
+  "shop.title.home-everywhere": "どこでもホーム",
+  "shop.title.the-whole-crew": "全員集合",
+  "shop.title.the-bosses-boss": "ボスのボス",
+  "shop.title.above-the-clouds": "雲の上",
+  "shop.title.knows-it-by-heart": "暗唱できます",
+  "shop.title.mayor-of-the-plaza": "プラザの市長",
+  "shop.title.heart-of-the-party": "パーティーの主役",
+  "shop.title.running-out-of-shelf": "もう棚がない",
+  "shop.title.certified-show-off": "公認の見せびらかし",
+  "shop.title.museum-piece": "博物館入り",
+};
+export default lines;

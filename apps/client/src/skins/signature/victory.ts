@@ -1,3 +1,4 @@
+import type { CharacterId } from "../../../../../packages/shared/src";
 import type { G } from "./shapes";
 
 /**
@@ -14,6 +15,9 @@ export interface DrawnVictory {
   reach: { w: number; h: number; feet: number };
   /** How high it raises the winner's feet, in effect units (none: it doesn't). */
   lift?: (t: number) => number;
+  /** How much of the winner's own name and health bar shows, for a scene that
+   *  stands where they are (none: all of them). */
+  plate?: (t: number) => number;
   draw: (
     under: G,
     x: number,
@@ -25,5 +29,7 @@ export interface DrawnVictory {
     plain?: boolean,
     /** Medium: without the furthest row of a scene that has several. */
     noBackRow?: boolean,
+    /** The champion that won, for a scene that shows it. */
+    who?: CharacterId,
   ) => void;
 }

@@ -2,7 +2,7 @@
 
 An aura is worn all match, every match, so it is a thing you like having at
 your feet: detailed, calm, and never in anybody's way. The 13 the Shop sells,
-the 15 players earn and the Founder pack's are a drawing each, in
+the 17 players earn and the Founder pack's are a drawing each, in
 `apps/client/src/skins/auras/`.
 
 ## The 13 the Shop sells
@@ -23,30 +23,32 @@ the 15 players earn and the Founder pack's are a drawing each, in
 | Nebula          | Mythical | A spiral galaxy with two arms of cloud, star dust, a ringed planet and a blue moon                           | `nebula.ts`          |
 | Northern lights | Mythical | A floe of clear ice with one unbroken curtain of green and violet light standing round it                    | `northern-lights.ts` |
 
-## The 16 players earn
+## The 17 players earn
 
 From a raid's flawless clear, a level of the Journey, a season, the end of the
-story or floor 40 of the Spire (`raid.ts`, `journey.ts`, `spire-items.ts`). Each belongs to its set without repeating what its
+story, floor 40 of the Spire or 150 medals (`raid.ts`, `journey.ts`,
+`spire-items.ts`, `achievements/items.ts`). Each belongs to its set without repeating what its
 entrance, finale or frame already shows.
 
-| Aura            | From        | Rarity    | What it is                                                                                             | File               |
-| --------------- | ----------- | --------- | ------------------------------------------------------------------------------------------------------ | ------------------ |
-| Spark           | Storm Twins | Legendary | A puffy storm cloud to stand on, the twins' gold and blue bolts drifting round it                      | `spark.ts`         |
-| Ember           | Lumiwick    | Legendary | Fat candles melted into one ring of wax, their flames swaying                                          | `ember.ts`         |
-| Halo            | Prismell    | Legendary | A baby snail with a mirror ball for a shell, the trail it leaves a rainbow                             | `halo.ts`          |
-| Mountain        | Cragmuff    | Legendary | A tiny mountain range: snowy peaks behind, mossy hills in front, amber in the clefts, small clouds     | `mountain.ts`      |
-| Tidal           | Crabalot    | Legendary | A stream in a ring, held up by bubbles, two baby crabs riding it, a sandcastle on each back            | `tidal.ts`         |
-| Nightmote       | Inkpurr     | Legendary | Three ink kittens paddling round a moat of spilled ink                                                 | `nightmote.ts`     |
-| Lullaby         | Snoozaku    | Legendary | A plush star cushion, three sheep asleep on it                                                         | `lullaby.ts`       |
-| Trailblazer     | Level 20    | Rare      | A trail with pawprints, between stakes hung with little flags                                          | `trailblazer.ts`   |
-| Astral          | Level 45    | Legendary | A star-gazer's brass sphere: two crossing hoops, a star riding each, over a turning dial               | `astral.ts`        |
-| Solar           | Level 80    | Mythical  | A great sun of beaten gold, three baby suns riding round it                                            | `solar.ts`         |
-| Aurora Trails   | Season      | Epic      | A snowy trail between pines, two little stars each on a sled, across from each other                   | `season-aurora.ts` |
-| Ember Festival  | Season      | Epic      | A paper festival dragon asleep in a ring round you, chin on its tail, a warm light wandering in it     | `season-ember.ts`  |
-| Tidal Voyage    | Season      | Epic      | An old sea chart with curled ends, a tiny ship sailing its dotted course                               | `season-tide.ts`   |
-| Astral Carnival | Season      | Epic      | A carousel, three ponies riding up and down on golden poles                                            | `season-astral.ts` |
-| Eighth Note     | The finale  | Mythical  | Two young roots twined in a loose wreath, seven buds singing up the scale, a great leafy note in front | `eighth-note.ts`   |
-| Rooftop         | The Spire   | Epic      | The round top of a tower: battlements, a violet pennant, a little blue bird asleep, small clouds below | `rooftop.ts`       |
+| Aura            | From        | Rarity    | What it is                                                                                             | File                |
+| --------------- | ----------- | --------- | ------------------------------------------------------------------------------------------------------ | ------------------- |
+| Spark           | Storm Twins | Legendary | A puffy storm cloud to stand on, the twins' gold and blue bolts drifting round it                      | `spark.ts`          |
+| Ember           | Lumiwick    | Legendary | Fat candles melted into one ring of wax, their flames swaying                                          | `ember.ts`          |
+| Halo            | Prismell    | Legendary | A baby snail with a mirror ball for a shell, the trail it leaves a rainbow                             | `halo.ts`           |
+| Mountain        | Cragmuff    | Legendary | A tiny mountain range: snowy peaks behind, mossy hills in front, amber in the clefts, small clouds     | `mountain.ts`       |
+| Tidal           | Crabalot    | Legendary | A stream in a ring, held up by bubbles, two baby crabs riding it, a sandcastle on each back            | `tidal.ts`          |
+| Nightmote       | Inkpurr     | Legendary | Three ink kittens paddling round a moat of spilled ink                                                 | `nightmote.ts`      |
+| Lullaby         | Snoozaku    | Legendary | A plush star cushion, three sheep asleep on it                                                         | `lullaby.ts`        |
+| Trailblazer     | Level 20    | Rare      | A trail with pawprints, between stakes hung with little flags                                          | `trailblazer.ts`    |
+| Astral          | Level 45    | Legendary | A star-gazer's brass sphere: two crossing hoops, a star riding each, over a turning dial               | `astral.ts`         |
+| Solar           | Level 80    | Mythical  | A great sun of beaten gold, three baby suns riding round it                                            | `solar.ts`          |
+| Aurora Trails   | Season      | Epic      | A snowy trail between pines, two little stars each on a sled, across from each other                   | `season-aurora.ts`  |
+| Ember Festival  | Season      | Epic      | A paper festival dragon asleep in a ring round you, chin on its tail, a warm light wandering in it     | `season-ember.ts`   |
+| Tidal Voyage    | Season      | Epic      | An old sea chart with curled ends, a tiny ship sailing its dotted course                               | `season-tide.ts`    |
+| Astral Carnival | Season      | Epic      | A carousel, three ponies riding up and down on golden poles                                            | `season-astral.ts`  |
+| Eighth Note     | The finale  | Mythical  | Two young roots twined in a loose wreath, seven buds singing up the scale, a great leafy note in front | `eighth-note.ts`    |
+| Rooftop         | The Spire   | Epic      | The round top of a tower: battlements, a violet pennant, a little blue bird asleep, small clouds below | `rooftop.ts`        |
+| Champion's Belt | 150 medals  | Legendary | A title belt buckled round both feet: oxblood leather, gold cords, a great plate with a star in front  | `champions-belt.ts` |
 
 ## The Founder pack's
 
@@ -106,6 +108,14 @@ Lobby, the Wardrobe, the Shop and its cards.
   under every champion's measured snout (`SNOUTS` in
   `tests/unit/aura-shapes.ts`). What hangs in the air (Lantern) keeps a gap to
   the whole head. Northern lights may pass: it is light, not a thing.
+- **A tail passes over, never through** (owner, 2 Jan, on the Champion's Belt:
+  Voltkit's tail ran into its wall). What stands all the way round is low and
+  wide enough for every tail, wing and cape: its near wall stays under them,
+  and its two outer ends are drawn behind, so a long tail lies over them. Each
+  champion's own low edge is measured from three sides
+  (`scripts/aura-room/measure.ts`, `tests/unit/low-edges.ts`), and
+  `tests/unit/champions-belt.test.ts` holds the belt to it. The older auras are
+  not measured against it.
 - **Seamless.** Everything repeats without a jump, and fades in and out. A
   piece that passes the fighter's side changes layer, side and shading there:
   let each come from nothing, never all at once. The test follows every change

@@ -2,6 +2,7 @@ import { shownBossWords } from "../../packages/shared/src/boss-shown-names";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, FIGHTER_IDS } from "@arena/shared";
 import { setLocale } from "../../apps/client/src/i18n";
+import { achievementWords } from "../../packages/shared/src/achievements/look-items";
 import { SPIRE_ITEMS } from "../../packages/shared/src/spire-items";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import {
@@ -184,7 +185,12 @@ describe("shop lines follow the shared data", () => {
         `shop.pet.${s.id}.text`,
       ]),
       ...OWN_TITLES.map((r) => titleKey(r.name)),
-      // The Spire's prizes have their words before their art.
+      // The Spire's prizes and the achievements' have their words before
+      // their art.
+      ...achievementWords().flatMap((i) => [
+        `shop.reward.${i.id}`,
+        `shop.reward.${i.id}.text`,
+      ]),
       ...SPIRE_ITEMS.map(
         (i) => `shop.${i.slot === "pet-look" ? "pet" : "reward"}.${i.id}`,
       ).flatMap((key) => [key, `${key}.text`]),

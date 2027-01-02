@@ -1826,6 +1826,15 @@ export class Arena {
   movesOf(id: string) {
     return this.moves.get(id) ?? { dashes: 0, orbs: 0 };
   }
+  /** What this fighter did this match, as an activity receipt tells it. */
+  deedsOf(p: Fighter) {
+    return {
+      skillUses: p.stats.skills,
+      ults: p.stats.ults ?? 0,
+      healed: p.stats.healed ?? 0,
+      ...this.movesOf(p.id),
+    };
+  }
   private logMove(id: string, move: "dashes" | "orbs") {
     const made = { ...this.movesOf(id) };
     made[move]++;

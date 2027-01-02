@@ -972,12 +972,7 @@ ${goldenTagMarkup()}
     // The live rig plays the move; the still artwork (Low graphics, or
     // before the rig is ready) hops.
     if (rig?.play(quip.move, ms, framing?.size)) {
-      const down = landing(
-        quip.move,
-        champion,
-        centreWears?.victory,
-        ms / 1000,
-      );
+      const down = landing(quip.move, champion, centreWears, ms / 1000);
       speech.leap({
         // A scene of its skin's own plays to its end before the line comes:
         // the bubble hung over its best moment.

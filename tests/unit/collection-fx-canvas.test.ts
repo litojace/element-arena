@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
-/** The signature entrances and victories, a file each. */
+/** The signature entrances and victories, a file each, and what they share. */
 const SCENES = "apps/client/src/skins/signature";
 
 /**
@@ -14,7 +14,9 @@ it("draws Look effects only with calls the thumbnail canvas has", () => {
   const fx = [
     "apps/client/src/skins/collection-fx.ts",
     "apps/client/src/skins/raid-entrance-fx.ts",
-    ...readdirSync(SCENES).map((f) => `${SCENES}/${f}`),
+    ...readdirSync(SCENES, { encoding: "utf8", recursive: true })
+      .filter((f) => f.endsWith(".ts"))
+      .map((f) => `${SCENES}/${f}`),
   ]
     .map((f) => readFileSync(f, "utf8"))
     .join("\n");

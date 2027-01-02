@@ -9,6 +9,7 @@ import { PlayerChanges } from "./player-changes.js";
 import type { AccountChange } from "../../../packages/shared/src/wearing.js";
 import { RaidArena } from "./raid.js";
 import { isSpireArena, type SpireRoom } from "./spire.js";
+import { installClientFiles } from "./client-files.js";
 import { clientReads, seatReads } from "./client-reads.js";
 import { roomClaims } from "./spire-claims.js";
 import { prepareSpire } from "./spire-start.js";
@@ -57,7 +58,6 @@ import {
   type RoomEvent,
   startMatch,
 } from "./room-phases.js";
-import path from "node:path";
 import { Server } from "socket.io";
 import {
   COURTS_VERSION,
@@ -147,7 +147,6 @@ import { installIapRoutes, type IapOptions } from "./iap/routes.js";
 import { installTermsRoutes } from "./legal/terms-routes.js";
 import { installMailRoutes } from "./mail/routes.js";
 import { createAchievements } from "./achievements/service.js";
-import { catchDeeds, fightDeeds } from "./achievements/deeds.js";
 import type { AchievementStore } from "./achievements/store.js";
 import { installNewMarksRoutes } from "./new-marks/routes.js";
 import { installRankingRoutes } from "./rankings/routes.js";
@@ -1563,49 +1562,7 @@ export function createArenaServer(
         });
     },
   );
-  const client = path.resolve(
-    process.env.INIT_CWD ?? process.cwd(),
-    "apps/client/dist",
-  );
-  app.use(
-    express.static(client, {
-      // Old auth paths have no file here (the build's `<path>.html` copies are
-      // for the Static Site); the catch-all below serves them, with no
-      // directory redirect (`/auth/` exists because of auth/callback.html).
-      redirect: false,
-      setHeaders(res, file) {
-        if (
-          /[/\\](sw\.js|manifest\.webmanifest|index\.html|offline\.html)$/.test(
-            file,
-          )
-        )
-          res.setHeader("Cache-Control", "no-cache");
-        if (file.endsWith("manifest.webmanifest"))
-          res.setHeader("Content-Type", "application/manifest+json");
-        // Build files carry a content hash in their name, so they never change.
-        else if (
-          /[/\\]assets[/\\][^/\\]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/.test(file)
-        )
-          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-      },
-    }),
-  );
-  // A file that isn't there is a 404, never the app page: answering a missing
-  // script or stylesheet with index.html (200, text/html) let the installed
-  // app's offline cache store the page in their place, so it opened unstyled
-  // on the rotate notice until its cache was cleared.
-  app.use((req, res, next) => {
-    if (req.path.startsWith("/assets/") || path.extname(req.path)) {
-      res.setHeader("Cache-Control", "no-store");
-      res.status(404).type("text/plain").send("Not found");
-      return;
-    }
-    next();
-  });
-  app.get("*", (_req, res) => {
-    res.setHeader("Cache-Control", "no-cache");
-    res.sendFile(path.join(client, "index.html"));
-  });
+  installClientFiles(app);
   function getSession(socketId: string) {
     return socketSessions.get(socketId);
   }
@@ -1666,7 +1623,7 @@ export function createArenaServer(
         .filter((p) => eligible.has(owners?.get(p.id) ?? ""))
         .map((p) => p.id);
     }
-    achievements.count(fightDeeds(receipt));
+    achievements.fought(receipt);
     if (!accounts.recordActivity || !receipt.players.length) {
       done?.(false);
       return;
@@ -1935,10 +1892,7 @@ export function createArenaServer(
                 botLevel: null,
                 mode: "raid",
                 knockedOut: (c?.downs ?? 0) > 0,
-                skillUses: p.stats.skills,
-                ults: p.stats.ults ?? 0,
-                healed: p.stats.healed ?? 0,
-                ...arena.movesOf(p.id),
+                ...arena.deedsOf(p),
                 activeSeconds: r.elapsed,
                 skin: lookFor(p),
                 raid: {
@@ -2050,10 +2004,7 @@ export function createArenaServer(
             mode: arena.mode,
             rounds: arena.scores[p.id] ?? 0,
             knockedOut: (p.stats.knocked ?? 0) > 0,
-            skillUses: p.stats.skills,
-            ults: p.stats.ults ?? 0,
-            healed: p.stats.healed ?? 0,
-            ...arena.movesOf(p.id),
+            ...arena.deedsOf(p),
             activeSeconds: arena.playTime,
             arcade: arena.arcade?.id,
             participated:
@@ -3262,7 +3213,7 @@ export function createArenaServer(
     player = plaza.accountOf(key),
   ) => {
     if (!player || !accounts.recordPlaza) return;
-    achievements.count(catchDeeds(player, event));
+    achievements.caught(player, event);
     const run = (plazaQueue.get(player) ?? Promise.resolve())
       .then(() => accounts.recordPlaza!({ player, ...event }))
       .then((progress) => {

@@ -5,6 +5,7 @@ import {
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
 import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
+import { ACHIEVEMENT_LOOK_ITEMS } from "../../packages/shared/src/achievements/look-items";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import {
@@ -43,7 +44,12 @@ describe("entrances that draw", () => {
   it("are the Rainbow, every raid boss's, season's and signature entrance, and only they draw", () => {
     const entrances = [
       ...LOOK_ITEMS.filter((i) => i.slot === "entrance").map((i) => i.id),
-      ...[...LEVEL_ITEMS, ...STORY_ITEMS, ...drawnSpireItems()]
+      ...[
+        ...LEVEL_ITEMS,
+        ...STORY_ITEMS,
+        ...drawnSpireItems(),
+        ...ACHIEVEMENT_LOOK_ITEMS,
+      ]
         .filter((i) => i.slot === "entrance")
         .map((i) => i.id),
       ...raid,

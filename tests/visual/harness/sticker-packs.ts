@@ -20,7 +20,9 @@ const TO_COME = {
   c7: { order: 7, element: "electric", stars: 6 },
   finale: { order: 8, element: "nature", stars: 5 },
 } as const;
-function chapterOf(id: string) {
+function chapterOf(id?: string) {
+  // An achievement's pack has no chapter: shown as chapter 1's chest would.
+  if (!id) return { order: 1, element: "earth" as const, stars: 6 };
   const chapter = STORY_CHAPTERS.find((c) => c.id === id);
   if (!chapter) return TO_COME[id as keyof typeof TO_COME];
   return {

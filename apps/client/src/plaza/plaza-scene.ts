@@ -260,6 +260,7 @@ import {
   PLAZA_SPRITE_TOP,
   cheerWearer,
   drawWornBehind,
+  raisedByWorn,
   drawWornFront,
   wearerSeen,
   wearsHalo,
@@ -4116,6 +4117,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     const { bob, hop, rot, sq, stride } = bodyPose(b, time),
       gait = sp && !move && !rot && !sq ? gaitMove(b, time, stride) : null;
     b.bob = bob;
+    b.raised = raisedByWorn(b, time * 1000);
     b.gait = !!gait;
     // The view and way this frame really shows (effects follow them).
     b.shown = shownView(b.view, !!gait || sp !== b.img?.sprite);
@@ -4165,7 +4167,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         ? { rig: b.rig as PlazaRig, pose: move.pose }
         : gait && { rig: gait.rig, pose: gait.pose },
       x: b.x + step,
-      feet: b.y - b.z - bob,
+      feet: b.y - b.z - bob - b.raised,
       face,
       rot,
       sq,

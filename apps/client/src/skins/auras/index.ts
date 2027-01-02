@@ -1,5 +1,6 @@
 import { LEAST_FLAT, type AuraStage, type DrawAura } from "./aura-kit";
 import { drawAstral } from "./astral";
+import { drawChampionsBelt } from "./champions-belt";
 import { drawCrystal } from "./crystal";
 import { drawEighthNote } from "./eighth-note";
 import { drawEmber } from "./ember";
@@ -91,6 +92,11 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
   "spire-rooftop-aura": {
     draw: drawRooftop,
     card: { side: 67, up: 43, down: 33 },
+  },
+  // For 150 medals (packages/shared/src/achievements/items.ts).
+  "champions-belt-aura": {
+    draw: drawChampionsBelt,
+    card: { side: 70, up: 38, down: 34 },
   },
   "season-aurora-aura": {
     draw: drawSeasonAurora,

@@ -2,6 +2,7 @@ import { writeFileSync } from "node:fs";
 import { frameFiles } from "./frame-files.mjs";
 import { founderCrest, founderRing } from "./founder-frame-art.mjs";
 import { braceletCrest, braceletRing } from "./party-frame-art.mjs";
+import { ACHIEVEMENT_FRAMES } from "./achievement-frames/index.mjs";
 import { SPIRE_FRAMES } from "./spire-frames/index.mjs";
 import {
   STORY_FRAMES,
@@ -33,7 +34,7 @@ const svg = (body, vb = "-70 -70 140 140") =>
 // The pictures are files (frame-files.mjs): frames/collection-<name>.svg.
 const pictures = frameFiles("collection");
 /** Frames won, never sold, each drawn in a file of its own. */
-const PRIZE_FRAMES = [...STORY_FRAMES, ...SPIRE_FRAMES];
+const PRIZE_FRAMES = [...STORY_FRAMES, ...SPIRE_FRAMES, ...ACHIEVEMENT_FRAMES];
 const prizeFrameSelectors = frameSelectors(PRIZE_FRAMES);
 
 // ── Candy: a chocolate-chip cookie ring with dripping pink icing and sprinkles.

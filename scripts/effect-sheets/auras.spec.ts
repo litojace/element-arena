@@ -5,7 +5,8 @@
  * SHOTS=match,lobby,shop,card,wardrobe,plaza picks where (the Plaza: seven
  * players at once, or ALONE=1 for CHAMPION with one aura at a time).
  * SHOTS=wearers: each of WEARERS (champion or champion:skin) in a match from
- * the front, the side and the back. CHAMPION and PET=<pet skin> pick
+ * the front, the side and the back. SHOTS=walking: each of them walking, eight
+ * pictures a stride. CHAMPION and PET=<pet skin> pick
  * who stands in the menus.
  */
 import { test, type Page } from "@playwright/test";
@@ -27,6 +28,8 @@ const COURT = process.env.COURT ?? "classic";
 const CHAMPION = process.env.CHAMPION ?? "voltkit";
 const SHOTS = (process.env.SHOTS ?? "match").split(",");
 const WEARERS = (process.env.WEARERS ?? "voltkit").split(",");
+/** Who stands in the menus: WEARERS when it is given (no skins there). */
+const MENU_WEARERS = process.env.WEARERS ? WEARERS : [CHAMPION];
 const VIEW = {
   width: Number(process.env.WIDTH) || 844,
   height: Number(process.env.HEIGHT) || 390,
@@ -114,6 +117,39 @@ if (SHOTS.includes("wearers"))
         await page.context().close();
       });
 
+/** The ways SHOTS=walking goes, each with a fighter of its own. */
+const WALKS = { side: [1, 0], down: [0, 1], up: [0, -1] } as const;
+if (SHOTS.includes("walking"))
+  for (const id of auras)
+    for (const champion of WEARERS)
+      test(`${id} on ${champion}, walking`, async ({ browser }) => {
+        const page = await openMatch(browser);
+        for (const [way, walk] of Object.entries(WALKS)) {
+          await seat(
+            page,
+            [
+              {
+                id: "me",
+                champion,
+                dx: 0,
+                dy: 0,
+                walk: [...walk],
+                look: { aura: id },
+              },
+            ],
+            { court: COURT, at: clearLane(COURT, SPOTS[2]) },
+          );
+          // (Whoever has a walk sets off once casting starts; nothing is cast.)
+          await page.evaluate(() => ((window as any).__casting = {}));
+          // Two frames apart, so a whole stride is seen.
+          for (let k = 0; k < 8; k++) {
+            await step(page, k ? 2 : 10);
+            await snapAt(page, 0, `walk__${id}__${champion}__${way}__${k}`);
+          }
+        }
+        await page.context().close();
+      });
+
 /** The card of an aura players earn, where a tap on it opens. */
 async function openCard(page: Page, id: string) {
   const raid = RAID_COSMETICS[id as RaidCosmetic];
@@ -159,8 +195,10 @@ const MENUS: Record<string, (page: Page, id: string) => Promise<void>> = {
 for (const [where, open] of Object.entries(MENUS).filter(([w]) =>
   SHOTS.includes(w),
 ))
-  for (const id of auras.filter(FOUND[where] ?? (() => true)))
-    test(`${where}: ${id}`, async ({ browser }) => {
+  for (const [id, champion] of auras
+    .filter(FOUND[where] ?? (() => true))
+    .flatMap((id) => MENU_WEARERS.map((champion) => [id, champion])))
+    test(`${where}: ${id} on ${champion}`, async ({ browser }) => {
       const context = await browser.newContext({
         viewport: VIEW,
         deviceScaleFactor: 2,
@@ -171,22 +209,30 @@ for (const [where, open] of Object.entries(MENUS).filter(([w]) =>
       await shopServer(page, {
         owned: [id],
         raids: { cosmetics: [id] },
-        cleared: [CHAMPION],
+        cleared: [champion],
         loadout: { aura: id },
         season: seasonOf(id),
         ...(process.env.PET ? taking(process.env.PET) : {}),
       });
       await page.addInitScript(
         (id) => localStorage.setItem("arena-featured-fighter", id),
-        CHAMPION,
+        champion,
       );
       await openLobby(page);
       await open(page, id);
       await page.waitForTimeout(2500);
-      await page.screenshot({
-        path: join(OUT, `${where}__${id}__${VIEW.width}x${VIEW.height}.png`),
-        animations: "allow",
-      });
+      const whose = process.env.WEARERS ? `${id}__${champion}` : id;
+      for (const moment of process.env.MOMENTS ? MOMENTS : [0]) {
+        await page.waitForTimeout(moment * 1000);
+        const when = moment ? `__${moment.toFixed(2)}` : "";
+        await page.screenshot({
+          path: join(
+            OUT,
+            `${where}__${whose}__${VIEW.width}x${VIEW.height}${when}.png`,
+          ),
+          animations: "allow",
+        });
+      }
       await context.close();
     });
 

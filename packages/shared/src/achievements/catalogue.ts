@@ -169,4 +169,6 @@ export const TITLES_NOT_COUNTED: Readonly<Record<string, string>> = {
   Founder: "bought",
   "Gilded Cragbreaker": "luck: one raid in twenty",
   Sprout: "the rank everybody starts at",
+  "Ray of Sunshine": "a kindness rank: honors have their own cards",
+  "Everybody's Favorite": "a kindness rank: honors have their own cards",
 };

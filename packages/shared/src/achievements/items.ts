@@ -28,23 +28,53 @@ const item = (
 
 export const ACHIEVEMENT_ITEMS: readonly AchievementItem[] = [
   // Milestones
-  item("trophy-shelf-frame", "frame", "rare", "Trophy Shelf frame"),
-  item("stickers-medal-moods", "stickers", "rare", "Medal Moods"),
-  item("winners-podium-entrance", "entrance", "epic", "Winners' Podium"),
+  item("trophy-shelf-frame", "frame", "rare", "Trophy Shelf frame", {
+    drawn: true,
+  }),
+  item("stickers-medal-moods", "stickers", "rare", "Medal Moods", {
+    drawn: true,
+  }),
+  item("winners-podium-entrance", "entrance", "epic", "Winners' Podium", {
+    drawn: true,
+  }),
   item("pet-quillpup-parade-day", "pet-look", "epic", "Parade Day", {
     species: "quillpup",
   }),
-  item("champions-belt-aura", "aura", "legendary", "Champion's Belt aura"),
-  item("museum-piece-frame", "frame", "legendary", "Museum Piece frame"),
-  item("hall-of-fame-victory", "victory", "mythic", "Hall of Fame"),
+  item("champions-belt-aura", "aura", "legendary", "Champion's Belt aura", {
+    drawn: true,
+  }),
+  item("museum-piece-frame", "frame", "legendary", "Museum Piece frame", {
+    drawn: true,
+  }),
+  item("hall-of-fame-victory", "victory", "mythic", "Hall of Fame", {
+    drawn: true,
+  }),
   // Finished sections
-  item("packed-bag-frame", "frame", "epic", "Packed Bag frame"),
-  item("undisputed-frame", "frame", "legendary", "Ringside frame"),
-  item("eight-courts-frame", "frame", "epic", "Eight Courts frame"),
-  item("whole-crew-frame", "frame", "legendary", "Whole Crew frame"),
-  item("seven-bosses-frame", "frame", "legendary", "Seven Bosses frame"),
-  item("above-the-clouds-frame", "frame", "legendary", "Cloud Nine frame"),
-  item("storybook-frame", "frame", "legendary", "Storybook frame"),
-  item("plaza-mayor-frame", "frame", "legendary", "Mayor's Chain frame"),
-  item("heart-of-the-party-frame", "frame", "legendary", "Party Time frame"),
+  item("packed-bag-frame", "frame", "epic", "Packed Bag frame", {
+    drawn: true,
+  }),
+  item("undisputed-frame", "frame", "legendary", "Ringside frame", {
+    drawn: true,
+  }),
+  item("eight-courts-frame", "frame", "epic", "Eight Courts frame", {
+    drawn: true,
+  }),
+  item("whole-crew-frame", "frame", "legendary", "Whole Crew frame", {
+    drawn: true,
+  }),
+  item("seven-bosses-frame", "frame", "legendary", "Seven Bosses frame", {
+    drawn: true,
+  }),
+  item("above-the-clouds-frame", "frame", "legendary", "Cloud Nine frame", {
+    drawn: true,
+  }),
+  item("storybook-frame", "frame", "legendary", "Storybook frame", {
+    drawn: true,
+  }),
+  item("plaza-mayor-frame", "frame", "legendary", "Mayor's Chain frame", {
+    drawn: true,
+  }),
+  item("heart-of-the-party-frame", "frame", "legendary", "Party Time frame", {
+    drawn: true,
+  }),
 ];
