@@ -7,7 +7,8 @@
  *     --config scripts/comic-blender/look/playwright.config.ts --trace off
  *
  * Options: PAINTED=<folder of new pictures> (without it, only today's);
- * MOMENTS=ch1.planA:3.4,ch1.opening:2 (a comic and the seconds into it);
+ * MOMENTS=ch1.planA:3.4,ch1.opening:2 (a comic and the seconds into it), or
+ * ch1.planA@echoes:3.4 (turned to that page at once, the seconds into it);
  * SIZES=844x390,667x375; SPEAK=en,vi,es,ja,ko,zh-Hans; WHICH=new leaves today's out; FILM=6.5 also films
  * that many seconds of the first moment's comic from its start; FFMPEG=<path>.
  */
@@ -22,6 +23,7 @@ import {
   openAsAPhone,
   openStepped,
   step,
+  turnTo,
 } from "../../comic-clip/stepped";
 
 const OUT = resolve(process.env.OUT ?? "test-results/comic-blender-look");
@@ -99,7 +101,9 @@ async function look(browser: Browser, l: Look, filmed: boolean) {
     scale: 2,
   });
   if (l.which === "new" && PAINTED) await dressAnew(page, PAINTED);
-  await openStepped(page, l.comic);
+  const [comic, pageId] = l.comic.split("@");
+  await openStepped(page, comic);
+  if (pageId) await turnTo(page, pageId);
   mkdirSync(OUT, { recursive: true });
   const tongue = l.lang === "en" ? "" : `-${l.lang}`;
   const name = (seconds: number) =>

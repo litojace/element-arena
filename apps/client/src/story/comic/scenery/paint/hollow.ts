@@ -6,8 +6,7 @@
  * crystals where NEAR says.
  */
 import { FRAME } from "../vale-frame";
-import { bloom, type Ctx } from "./brush";
-import { VALE } from "./palette";
+import { bloom, hex, type Ctx, type RGB } from "./brush";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
@@ -17,13 +16,26 @@ const FLOOR = H * 0.7;
 /** The hole in the roof, and where its light lands. */
 const SHAFT = { top: W * 0.33, foot: W * 0.45, half: 150 };
 
-/** The near crystals: x, foot, height. */
-const NEAR: readonly [number, number, number][] = [
-  [0.205, 0.765, 310],
-  [0.262, 0.775, 150],
-  [0.79, 0.762, 280],
-  [0.843, 0.775, 350],
-  [0.752, 0.775, 110],
+/** The light each kind of crystal gives: the Crystal Hollow court's three. */
+const TEAL = hex("#58dcd6"),
+  VIOLET = hex("#9a7cff"),
+  AMBER = hex("#ffb050");
+
+/** The near crystals: x, foot, height, their light. */
+const NEAR: readonly [number, number, number, RGB][] = [
+  [0.205, 0.765, 310, VIOLET],
+  [0.262, 0.775, 150, AMBER],
+  [0.79, 0.762, 280, TEAL],
+  [0.843, 0.775, 350, TEAL],
+  [0.752, 0.775, 110, AMBER],
+];
+
+/** Those by the back wall: x, their light. */
+const FAR: readonly [number, RGB][] = [
+  [0.385, VIOLET],
+  [0.52, AMBER],
+  [0.615, TEAL],
+  [0.72, AMBER],
 ];
 
 /** Only light: the crystals' and the shaft's. See-through everywhere else. */
@@ -37,15 +49,15 @@ function glow(c: Ctx) {
   c.save();
   c.filter = "blur(26px)";
   const g = c.createLinearGradient(0, 0, 0, H * 0.86);
-  g.addColorStop(0, "rgba(255,240,206,.5)");
-  g.addColorStop(1, "rgba(255,226,170,.06)");
+  g.addColorStop(0, "rgba(246,240,224,.5)");
+  g.addColorStop(1, "rgba(226,224,240,.06)");
   c.fillStyle = g;
   c.fill();
   c.restore();
-  for (const [k, y, s] of NEAR)
-    bloom(c, W * k, H * y - s * 0.45, s * 1.25, s * 0.95, VALE.amber, 0.4);
-  for (const k of [0.24, 0.52, 0.585])
-    bloom(c, W * k, FLOOR - 16, 120, 80, VALE.amber, 0.22);
+  for (const [k, y, s, light] of NEAR)
+    bloom(c, W * k, H * y - s * 0.45, s * 1.25, s * 0.95, light, 0.4);
+  for (const [k, light] of FAR)
+    bloom(c, W * k, FLOOR - 16, 120, 80, light, 0.22);
 }
 
 export const HOLLOW_SET = {
