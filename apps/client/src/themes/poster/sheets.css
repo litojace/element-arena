@@ -234,7 +234,6 @@
 }
 :root[data-ui="poster"] .reveal-title-art .title-tag {
   font-size: calc(16px * var(--text-scale, 1));
-  line-height: 24px;
 }
 :root[data-ui="poster"] .reveal-source {
   color: #d6d5dc;

@@ -61,12 +61,9 @@
   text-align: center;
   min-width: 0;
 }
-/* The title, in its tier's lettering (title-tag.ts). */
+/* The title, in its tier's look (title-tag.ts): on two lines if it is long,
+   never cut. */
 .pf-card-title {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: var(--fs-small);
   animation: none;
 }

@@ -153,7 +153,7 @@ function heartFit(card: Locator) {
     const range = document.createRange();
     range.selectNodeContents(words);
     const lines = [...range.getClientRects()];
-    return [...c.querySelectorAll(".title-tag > .title-heart")].map((h, n) => {
+    return [...c.querySelectorAll(".title-tag > .title-badge")].map((h, n) => {
       const r = h.getBoundingClientRect();
       // The line the heart sits on: the first for the first heart, the
       // last for the last.
