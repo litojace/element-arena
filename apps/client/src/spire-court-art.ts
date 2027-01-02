@@ -774,7 +774,7 @@ export function paintStormSummitGrade(c: Ctx) {
   const flash = "196,200,255";
   c.save();
   c.globalCompositeOperation = "multiply";
-  c.fillStyle = "#c2c8de";
+  c.fillStyle = "#c7cce0";
   c.fillRect(0, 0, W, H);
   c.globalCompositeOperation = "source-over";
   const v = c.createRadialGradient(

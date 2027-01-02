@@ -5,7 +5,8 @@ import courtkit  # noqa: F401
 import kit
 
 FLOOR, SEAM = ("#395048", "#364c44", "#3d554c", "#3a4f49", "#3c5147"), "#182522"
-PANELS = "#504334", "#4b3f32", "#554837"    # the umbrella's eight: copper, muted
+PANELS = "#4e4233", "#4a3e31", "#534636"    # the umbrella's eight: copper, muted
+SHEEN, FOLDED = "#8b9a9c", "#b08a62"           # cool sky along them, and their folded ribs
 VERDIGRIS = "#6aa890"                       # old runs along the seams
 BARE, WORN = "#82603f", 0.60                # copper where metal rubs on metal, how much at most
 EDGE = "#b8935c"                            # the polished edge of a fold, a rivet, a rib

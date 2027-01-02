@@ -287,7 +287,7 @@ describe("summit courts", () => {
     [40, paintDreamSummitGrade, "641:4352ae5a"],
     [50, paintRadiantSummitGrade, "746:5c246c9a"],
     [60, paintEmberSummitGrade, "1118:6e2bc7bb"],
-    [70, paintStormSummitGrade, "707:543c6732"],
+    [70, paintStormSummitGrade, "707:d513c6b6"],
   ])(
     "floor %i's grade paints exactly as it did (recorded 2 Jan 2027)",
     (_, grade, recorded) => {

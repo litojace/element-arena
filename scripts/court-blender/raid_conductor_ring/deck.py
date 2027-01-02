@@ -68,6 +68,22 @@ def rivets(a, b):
     return np.hypot(np.abs(a) - plan.RIVET["in"], b - plan.RIVET["in"])
 
 
+def brow(x, y, rib, k):
+    """What tells the umbrella's panels for metal: how much cool sky lies along
+    the ones turned to it, and how near one of its rim's rivets a point is (px)."""
+    (mx, my), r, n = plan.CANOPY["at"], plan.CANOPY["r"], plan.CANOPY["panels"]
+    dx, dy, turn = x - mx, y - my, (k + 0.5) / n * 2 * np.pi
+    # On a flat panel: how far out it lies, and how far to the side of its middle.
+    u, v = dx * np.cos(turn) + dy * np.sin(turn), dy * np.cos(turn) - dx * np.sin(turn)
+    # Up and to the left the sky is open: one thin slanting band on each panel there.
+    facing = smooth(0.1, 0.9, np.cos(turn - np.pi * 1.25))
+    band = smooth(0.050 * r, 0, np.abs(u - 0.30 * v - 0.56 * r))
+    # A rivet at each side of a rib's end, and one in the middle of the hem.
+    inset = plan.RIVET["in"]
+    side = np.hypot(np.abs(rib) - inset, np.sqrt(np.maximum(u * u + v * v - rib * rib, 0)) - 0.90 * r)
+    return facing * band, np.minimum(side, np.hypot(u - r * (1 - plan.CANOPY["scallop"]) + inset, v))
+
+
 def sheet(tones, which):
     """A sheet's own tone: `which` runs from 0 to 1 over the tones there are."""
     return np.stack([rgb(c) for c in tones]).astype(F)[(which * (len(tones) - 1e-3)).astype(int)]
@@ -91,7 +107,8 @@ def tops(x, y):
     colour = colour * shade[..., None]
     edge = np.where(inside > 0, rib, fold)
     flat = np.where(inside > 0, 99.0, joint)
-    far = rivets(fold, joint) + 99 * mid
+    sky, pins = brow(x, y, rib, k)
+    far = np.where(inside > 0, pins, rivets(fold, joint))
     # Copper shows where metal wears: beside the folds, at the joints, round the rivets.
     rubbed = np.maximum.reduce([smooth(13, 3, np.abs(edge)), 0.8 * smooth(9, 2, flat), smooth(9, 3, far)])
     rubbed = rubbed * smooth(0.25, 0.70, noise(x, y, 34, 6)) * (1 - mid)
@@ -100,7 +117,8 @@ def tops(x, y):
     lit = smooth(4.6, 2.6, np.abs(edge + 1.2)) * smooth(0.2, 1.4, np.abs(edge + 1.2))
     dark = smooth(3.4, 0.8, np.abs(edge - 3.0))
     hem = np.abs(inside)
-    colour = mix(colour, rgb(P.EDGE), 0.34 * lit)
+    colour = mix(colour, rgb(P.SHEEN), 0.20 * sky * mid)
+    colour = mix(colour, mix(rgb(P.EDGE), rgb(P.FOLDED), mid), (0.34 + 0.20 * mid) * lit)
     colour = mix(colour, rgb(P.SEAM), np.maximum.reduce([0.62 * dark, 0.60 * smooth(2.2, 0.5, flat), 0.60 * smooth(2.8, 0.8, hem)]))
     colour = mix(colour, rgb(P.EDGE), 0.26 * np.maximum(smooth(2.2, 0.6, np.abs(flat - 3.6)), smooth(2.2, 0.6, np.abs(inside - 4.4))))
     # Rivets along the plates' ends.
