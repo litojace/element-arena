@@ -17,6 +17,10 @@ import { OVER_THE_TOP, STILLS } from "./stills";
 /** A champion's drawing is 1,632 px high here as in cutouts.ts (sizes.py): 202
  *  art units, two of them a rig unit. */
 const CANVAS: StillCanvas = { side: 2400, scale: (2 * 1632) / 202, floor: 0.9 };
+/** How far, in rig units, a tail or a seat may pass its line: a champion is
+ *  about 85 tall. No tail hangs under a seat (the owner, 2 Jan 2027, of
+ *  Voltkit's: "phần đuôi t nói nhiều lần rồi nè vẫn còn bị"). */
+const FLOOR_GIVES = 1.25;
 
 /** Everybody in stills.ts, and the arms alone of who holds on to the top edge. */
 const cast = (): Record<string, RigStill> => ({
@@ -37,19 +41,29 @@ const stills = list
 mkdirSync(folder, { recursive: true });
 await withHarness(() =>
   withRigPage("polished", async (page) => {
+    const low: string[] = [];
     for (const [key, still] of Object.entries(stills)) {
-      const url = await page.evaluate(
+      const { picture, under } = await page.evaluate(
         async ([still, canvas]) => {
           const { rigStill } = await import("/rig-stills.ts" as string);
-          return rigStill(still, canvas) as Promise<string>;
+          return rigStill(still, canvas) as Promise<{
+            picture: string;
+            under?: number;
+          }>;
         },
         [still, CANVAS] as const,
       );
       writeFileSync(
         `${folder}/${key}.png`,
-        Buffer.from(url.split(",")[1]!, "base64"),
+        Buffer.from(picture.split(",")[1]!, "base64"),
       );
-      console.log(`cut ${key}`);
+      console.log(
+        `cut ${key}${under === undefined ? "" : `, its tail ${under.toFixed(2)} under its floor`}`,
+      );
+      if (under !== undefined && under > FLOOR_GIVES)
+        low.push(`${key} by ${under.toFixed(2)}`);
     }
+    if (low.length)
+      throw new Error(`under its floor or seat, rig units: ${low.join(", ")}`);
   }),
 );

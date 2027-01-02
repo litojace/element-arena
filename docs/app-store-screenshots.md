@@ -104,7 +104,7 @@ uses screens already taken, `PERCENT=40 SAMPLES=10` makes drafts.
 
 What the pictures say and who stands where is data: `stage/shots.json` (each
 device's own layout under `on`), `stage/places.json` (each place's lens, crop
-and light) and `stage/cast.ts` (who is drawn, in which pose and skin).
+and light) and `stage/stills.ts` (who is drawn, in which pose and skin).
 `tests/unit/app-store-stage.test.ts` holds the counts in the headlines to the
 code, the roster to all the champions, and every name to something that exists.
 

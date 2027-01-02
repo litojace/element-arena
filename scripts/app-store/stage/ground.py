@@ -39,7 +39,8 @@ def touched(picture, v, shot):
         away, air = v.away(f["foot"]), f.get("high", f.get("air", 0))
         on = f.get("on", 0)
         tall, (middle, half) = f["tall"], f["soles"]
-        x = v.across(f["x"], away) + middle * tall
+        # In the air the lowest part may be a tail: the dark is under the body.
+        x = v.across(f["x"], away) + (0 if air else middle * tall)
         light *= 1 - _patch(v, x, away + BEHIND * tall, tall * f["wide"] * WEIGHT, on, DEEP / (1 + AIRY * air))
         if not air:
             wide, dark, behind = SOLES

@@ -91,7 +91,7 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
       [1, 5],
       [3, 9],
     ],
-    // In the looks they wear outside the device (stage/cast.ts).
+    // In the looks they wear outside the device (stage/stills.ts).
     __cast: {
       pyranda: "voltkit",
       pangrove: "mossloth",

@@ -23,32 +23,31 @@
         "tall": 2.35
       },
       {
-        "cut": "cindrake-shield",
-        "x": 0.18,
+        "cut": "cindrake-over",
+        "x": 0.44,
         "hold": "behind",
-        "high": 0.03,
-        "foot": 0.9
+        "low": 0.11
       },
       {
         "cut": "tidefin-leap",
-        "x": 0.069,
-        "foot": 0.955,
-        "air": 0.15
+        "x": 0.1,
+        "foot": 0.95,
+        "air": 0.12
       },
       {
         "cut": "lumoth-cheer",
-        "x": 0.93,
-        "foot": 0.962
+        "x": 0.931,
+        "foot": 0.955,
+        "air": 0.1
       },
       {
-        "cut": "mystowl-salute",
+        "cut": "mystowl-stare",
         "x": 0.79,
-        "foot": 0.962,
-        "flip": true
+        "foot": 0.962
       }
     ],
     "logo": {
-      "x": 0.575,
+      "x": 0.62,
       "top": 0.035,
       "wide": 0.165
     },
@@ -75,32 +74,31 @@
             "tall": 2.05
           },
           {
-            "cut": "cindrake-shield",
-            "x": 0.18,
+            "cut": "cindrake-over",
+            "x": 0.51,
             "hold": "behind",
-            "high": 0.03,
-            "foot": 0.9
+            "low": 0.11
           },
           {
             "cut": "tidefin-leap",
-            "x": 0.07,
-            "foot": 0.96,
-            "air": 0.16
+            "x": 0.1,
+            "foot": 0.95,
+            "air": 0.12
           },
           {
             "cut": "lumoth-cheer",
             "x": 0.93,
-            "foot": 0.965
+            "foot": 0.955,
+            "air": 0.1
           },
           {
-            "cut": "mystowl-salute",
+            "cut": "mystowl-stare",
             "x": 0.79,
-            "foot": 0.965,
-            "flip": true
+            "foot": 0.965
           }
         ],
         "logo": {
-          "x": 0.6,
+          "x": 0.65,
           "top": 0.035,
           "wide": 0.2
         }
@@ -125,12 +123,12 @@
     },
     "figures": [
       {
-        "cut": "pyranda-ear",
+        "cut": "pyranda-start",
         "x": 0.27,
         "foot": 0.965
       },
       {
-        "cut": "terradon-chill",
+        "cut": "terradon-think",
         "x": 0.1,
         "foot": 0.93
       },
@@ -163,7 +161,7 @@
         },
         "figures": [
           {
-            "cut": "pyranda-ear",
+            "cut": "pyranda-start",
             "x": 0.16,
             "foot": 0.965
           },
@@ -174,7 +172,7 @@
             "low": 0.03
           },
           {
-            "cut": "terradon-chill",
+            "cut": "terradon-think",
             "x": 0.838,
             "foot": 0.965
           },
@@ -316,7 +314,7 @@
       },
       {
         "cut": "r-tidefin",
-        "x": 0.057,
+        "x": 0.058,
         "foot": 0.965
       },
       {
@@ -501,36 +499,34 @@
     },
     "figures": [
       {
-        "cut": "raiju-peek",
-        "x": 0.245,
-        "hold": "behind",
-        "high": 0.03,
-        "foot": 0.9
+        "cut": "taekwondo-leap",
+        "x": 0.15,
+        "foot": 0.945,
+        "air": 0.12
       },
       {
-        "cut": "kyudoka-peek",
-        "x": 0.858,
+        "cut": "raiju-over",
+        "x": 0.405,
         "hold": "behind",
-        "high": 0.03,
-        "foot": 0.9
+        "low": 0.11
       },
       {
         "cut": "matcha-sit",
-        "x": 0.53,
+        "x": 0.54,
         "hold": "sits",
         "low": 0.03
       },
       {
-        "cut": "taekwondo-kick",
-        "x": 0.71,
-        "hold": "sits",
-        "low": -0.06
+        "cut": "kyudoka-over",
+        "x": 0.675,
+        "hold": "behind",
+        "low": 0.13
       }
     ],
     "air": "petals",
     "on": {
       "ipad-13": {
-        "size": 0.55,
+        "size": 0.41,
         "words": {
           "x": 0.045,
           "top": 0.045,
@@ -544,30 +540,28 @@
         },
         "figures": [
           {
-            "cut": "raiju-peek",
-            "x": 0.16,
-            "hold": "behind",
-            "high": 0.035,
-            "foot": 0.9
+            "cut": "taekwondo-leap",
+            "x": 0.12,
+            "foot": 0.95,
+            "air": 0.12
           },
           {
-            "cut": "kyudoka-peek",
-            "x": 0.85,
+            "cut": "raiju-over",
+            "x": 0.46,
             "hold": "behind",
-            "high": 0.035,
-            "foot": 0.9
+            "low": 0.11
+          },
+          {
+            "cut": "kyudoka-over",
+            "x": 0.585,
+            "hold": "behind",
+            "low": 0.13
           },
           {
             "cut": "matcha-sit",
-            "x": 0.5,
+            "x": 0.705,
             "hold": "sits",
             "low": 0.03
-          },
-          {
-            "cut": "taekwondo-kick",
-            "x": 0.69,
-            "hold": "sits",
-            "low": -0.1
           }
         ]
       }
@@ -591,17 +585,16 @@
     },
     "figures": [
       {
-        "cut": "luchador-dive",
-        "x": 0.62,
+        "cut": "luchador-hop",
+        "x": 0.52,
         "hold": "sits",
-        "low": -0.09
+        "low": -0.07
       },
       {
-        "cut": "shinobi-climb",
-        "x": 0.912,
+        "cut": "shinobi-over",
+        "x": 0.72,
         "hold": "behind",
-        "high": 0.03,
-        "foot": 0.9
+        "low": 0.16
       },
       {
         "cut": "bake-club-run",
@@ -609,7 +602,7 @@
         "foot": 0.962
       },
       {
-        "cut": "panadero",
+        "cut": "panadero-laugh",
         "x": 0.085,
         "foot": 0.93
       }
@@ -631,17 +624,16 @@
         },
         "figures": [
           {
-            "cut": "luchador-dive",
-            "x": 0.64,
+            "cut": "luchador-hop",
+            "x": 0.57,
             "hold": "sits",
-            "low": -0.1
+            "low": -0.07
           },
           {
-            "cut": "shinobi-climb",
-            "x": 0.835,
+            "cut": "shinobi-over",
+            "x": 0.71,
             "hold": "behind",
-            "high": 0.02,
-            "foot": 0.9
+            "low": 0.16
           },
           {
             "cut": "bake-club-run",
@@ -649,9 +641,9 @@
             "foot": 0.97
           },
           {
-            "cut": "panadero",
-            "x": 0.052,
-            "foot": 0.85
+            "cut": "panadero-laugh",
+            "x": 0.9,
+            "foot": 0.96
           }
         ]
       }
@@ -677,8 +669,8 @@
       {
         "cut": "yoroi-hop",
         "x": 0.285,
-        "foot": 0.955,
-        "air": 0.13
+        "foot": 0.93,
+        "air": 0.09
       },
       {
         "cut": "wayfarer-climb",
@@ -724,8 +716,8 @@
           {
             "cut": "yoroi-hop",
             "x": 0.145,
-            "foot": 0.955,
-            "air": 0.15
+            "foot": 0.92,
+            "air": 0.1
           }
         ]
       }
@@ -755,19 +747,19 @@
         "low": 0.03
       },
       {
-        "cut": "chochin-peek",
-        "x": 0.832,
+        "cut": "chochin-over",
+        "x": 0.45,
         "hold": "behind",
-        "high": 0.1,
-        "foot": 0.9
+        "low": 0.165
       },
       {
-        "cut": "cuju-kick",
+        "cut": "cuju-hop",
         "x": 0.2,
-        "foot": 0.962
+        "foot": 0.95,
+        "air": 0.08
       },
       {
-        "cut": "monarca",
+        "cut": "monarca-wave",
         "x": 0.07,
         "foot": 0.9
       }
@@ -795,21 +787,21 @@
             "low": 0.03
           },
           {
-            "cut": "chochin-peek",
-            "x": 0.84,
+            "cut": "chochin-over",
+            "x": 0.5,
             "hold": "behind",
-            "high": 0.1,
-            "foot": 0.9
+            "low": 0.2
           },
           {
-            "cut": "cuju-kick",
+            "cut": "cuju-hop",
             "x": 0.165,
-            "foot": 0.97
+            "foot": 0.95,
+            "air": 0.08
           },
           {
-            "cut": "monarca",
-            "x": 0.057,
-            "foot": 0.86
+            "cut": "monarca-wave",
+            "x": 0.9,
+            "foot": 0.96
           }
         ]
       }
@@ -833,26 +825,25 @@
     },
     "figures": [
       {
-        "cut": "oracle-perch",
-        "x": 0.66,
+        "cut": "oracle-sit",
+        "x": 0.72,
         "hold": "sits",
         "low": 0.03
       },
       {
-        "cut": "thorn-hold",
-        "x": 0.262,
+        "cut": "thorn-over",
+        "x": 0.523,
         "hold": "behind",
-        "high": 0.02,
-        "foot": 0.9
+        "low": 0.13
       },
       {
         "cut": "starlit-hop",
-        "x": 0.103,
-        "foot": 0.962,
-        "air": 0.12
+        "x": 0.12,
+        "foot": 0.95,
+        "air": 0.1
       },
       {
-        "cut": "nightfeather",
+        "cut": "nightfeather-stand",
         "x": 0.899,
         "foot": 0.965
       }
@@ -874,26 +865,25 @@
         },
         "figures": [
           {
-            "cut": "oracle-perch",
-            "x": 0.69,
+            "cut": "oracle-sit",
+            "x": 0.685,
             "hold": "sits",
             "low": 0.03
           },
           {
-            "cut": "thorn-hold",
-            "x": 0.165,
+            "cut": "thorn-over",
+            "x": 0.48,
             "hold": "behind",
-            "high": 0.03,
-            "foot": 0.9
+            "low": 0.13
           },
           {
             "cut": "starlit-hop",
-            "x": 0.485,
-            "hold": "sits",
-            "low": -0.1
+            "x": 0.126,
+            "foot": 0.95,
+            "air": 0.1
           },
           {
-            "cut": "nightfeather",
+            "cut": "nightfeather-stand",
             "x": 0.871,
             "foot": 0.965
           }
