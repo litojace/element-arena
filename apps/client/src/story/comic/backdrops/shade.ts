@@ -13,7 +13,13 @@ export const SHADE_BACKDROPS = {
       wall: 25.5,
       things: [
         { what: "the left post", from: 985, to: 1035, foot: 21.5 },
-        { what: "the bench", from: 1525, to: 2075, foot: 15 },
+        {
+          what: "the bench",
+          from: 1525,
+          to: 2075,
+          foot: 15,
+          tops: [{ back: 26.3, front: 25.4 }],
+        },
         { what: "the right post", from: 2565, to: 2612, foot: 21.5 },
       ],
     },

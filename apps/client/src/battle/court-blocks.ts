@@ -89,10 +89,13 @@ export function updateBlocks(
     if (next && ahead !== this.spirePrepared) {
       this.spirePrepared = ahead;
       this.spireRig.prepare(next);
-      if (next.kind === "boss") {
-        const job = this.floorJob(kit.spireSummitFloorId(next.zone));
-        if (job) this.ground?.ask(job);
-      }
+      this.summitAhead =
+        next.kind === "boss" ? kit.spireSummitFloorId(next.zone) : "";
+    }
+    if (next && this.summitAhead) {
+      const job = this.floorJob(this.summitAhead);
+      if (!job || this.ground?.ahead(job, kit.summitFrom(this.summitAhead)))
+        this.summitAhead = "";
     }
     if (spire.kind !== "boss") {
       kit.fxFor(this).setOccluders(this.spireRig.covers, fighterDepth);

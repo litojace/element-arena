@@ -55,6 +55,7 @@ export const PLAZA_HUD_COVERS: readonly HudCover[] = [
   { sel: "#chat-button" },
   { sel: "#hub-scenes" },
   { sel: "#account-coins" },
+  { sel: "#account-coins-add" },
   { sel: "#home-settings" },
   { sel: ".plaza-layer #pz-banner.on" },
   { sel: ".plaza-layer #pz-event" },
