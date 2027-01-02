@@ -11,6 +11,8 @@ mkdirSync(OUT, { recursive: true });
 // victory) shows other things to wear; LOCALE=vi another language.
 const ITEMS = (process.env.ITEMS ?? "").split(",").filter(Boolean);
 const SLOT = process.env.SLOT ?? "frame";
+/** An entrance or a victory plays over the whole panel when it is picked. */
+const PLAYS_MS = ["entrance", "victory"].includes(SLOT) ? 7000 : 0;
 const LOCALE = process.env.LOCALE ?? "en";
 const SIZE = {
   width: Number(process.env.WIDTH) || 844,
@@ -54,6 +56,7 @@ for (const id of ITEMS)
     await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
     await page.click(`[data-fit-slot=${SLOT}]`);
     await page.click(`.fit-grid [data-ui-item=${id}]`);
+    await page.waitForTimeout(PLAYS_MS);
     await settle(page);
     await shot("wardrobe");
     await context.close();
