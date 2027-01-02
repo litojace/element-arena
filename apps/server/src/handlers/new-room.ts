@@ -51,6 +51,7 @@ import type {
 } from "../matchmaking.js";
 import type { Parties } from "../party.js";
 import { createRaidArena } from "../raid-bosses.js";
+import { mayStartRaid } from "../raid-doors.js";
 import { startMatch } from "../room-phases.js";
 import { lockWith, type RoomListingState } from "../room-lock.js";
 import type { Session } from "../server.js";
@@ -261,6 +262,20 @@ export function registerNewRoomHandlers(
     const lock = result.data.password
       ? await lockWith(result.data.password)
       : undefined;
+    // Read before those checks too: only a boss's own raid asks.
+    const startsBoss =
+      result.data.mode === "raid" &&
+      result.data.spire === undefined &&
+      !result.data.weekly;
+    if (startsBoss) {
+      const open = await mayStartRaid(
+        accounts,
+        socket,
+        result.data.boss ?? RAID_BOSS_ORDER[0],
+      );
+      if (!socket.connected || !requirePlayer(cb)) return;
+      if (!open) return fail(cb, "That boss isn't open for you yet.");
+    }
     if (getSession(socket.id))
       return fail(cb, "Leave your current room first.");
     if (updating(cb)) return;

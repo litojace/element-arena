@@ -5,8 +5,10 @@
  * over the last. They give way to what the page says: quiet where it asks
  * for silence, well down while a note that carries the plot sounds
  * (CueSpec.clear), wherever that falls, and down under every other sound of
- * the page (owner, 31 Dec: "nó kiểu lấn át tiếng chính").
+ * the page (owner, 31 Dec: "nó kiểu lấn át tiếng chính"). The music the
+ * chapter is read to (reading-music.ts) gives way with them, by as much.
  */
+import type { ReadingPlayer, ReadingTrack } from "../../music/reading-song";
 import type { BedLayer, BedPlayer } from "../../sounds/sound-beds";
 import { BED_IDS } from "../../sounds/sound-files";
 import { panelCues, type CueHow } from "./comic-cues";
@@ -15,6 +17,7 @@ import type { ComicPanel } from "./comic-types";
 import { COMIC_CUES } from "./cues";
 import { stopsAfter } from "./cues/cue";
 import { HEARD_MS } from "./cues/heard-for";
+import { withoutMusic } from "./music-rests";
 import { placeOf } from "./soundscapes";
 import { PLACES, type PlaceId } from "./soundscapes/places";
 
@@ -133,11 +136,25 @@ export class ComicSoundscape {
   private pace: Quiet["pace"] = SLOWLY;
   private startedAt = 0;
   private levels: ReturnType<typeof setTimeout>[] = [];
+  /** Whether the page has music under it, and its level last asked for. */
+  private musical = true;
+  private musicAsked = 1;
 
+  /** `music`: what the comic is read to, if anything. */
   constructor(
     private readonly audio:
-      (Pick<ComicAudio, "releaseSounds"> & { beds: BedPlayer }) | undefined,
+      | (Pick<ComicAudio, "releaseSounds"> & {
+          beds: BedPlayer;
+          reading: ReadingPlayer;
+        })
+      | undefined,
+    private readonly music?: ReadingTrack,
   ) {}
+
+  /** Nothing of the comic is still to come over the line: its music may. */
+  startMusic() {
+    if (this.music) void this.audio?.reading.play(this.music);
+  }
 
   /** This panel just began to play. */
   play(panel: ComicPanel, how?: CueHow) {
@@ -145,6 +162,7 @@ export class ComicSoundscape {
     this.startedAt = performance.now();
     this.quiet = quietStretches(panel, how);
     this.base = panel.sound?.soft ?? 1;
+    this.musical = !withoutMusic(panel);
     this.goTo(placeOf(panel));
     this.timeLevels();
   }
@@ -163,6 +181,7 @@ export class ComicSoundscape {
   /** The comic closes: it fades with it, and its long recordings go. */
   close() {
     this.stopLevels();
+    if (this.music) this.audio?.reading.leave();
     this.goTo(undefined);
     this.audio?.releaseSounds(BED_IDS);
   }
@@ -187,14 +206,27 @@ export class ComicSoundscape {
   private setLevel(at: number) {
     const held = quietestAt(this.quiet, at);
     const level = this.base * (held?.level ?? 1);
-    const before = this.pace;
+    const back = this.pace.back;
     if (held) this.pace = held.pace;
-    if (level === this.asked) return;
-    this.audio?.beds.level(
-      level,
-      level < this.asked ? this.pace.down : before.back,
+    const { down } = this.pace;
+    if (level !== this.asked) {
+      this.audio?.beds.level(level, level < this.asked ? down : back);
+      this.asked = level;
+    }
+    this.setMusic(level, { down, back });
+  }
+
+  /** The music's level: the place's, and none where the page has none. */
+  private setMusic(level: number, pace: Quiet["pace"]) {
+    if (!this.music) return;
+    const to = this.musical ? level : 0;
+    if (to === this.musicAsked) return;
+    const { down, back } = this.musical ? pace : { ...pace, down: CROSS_S };
+    this.audio?.reading.level(
+      to,
+      to < this.musicAsked ? down : this.musicAsked ? back : SLOWLY.back,
     );
-    this.asked = level;
+    this.musicAsked = to;
   }
 
   private stopLevels() {
