@@ -61,7 +61,6 @@ const aDeal: ComicPanel = {
       spot: { x: 85, bottom: 13.5, height: 42 },
     },
   ],
-  cues: [{ at: HANDED_OVER, cue: "glassTink" }],
   bubbles: [
     {
       who: "trinket",
@@ -93,7 +92,7 @@ const theKingfisher: ComicPanel = {
       spot: { x: 14, bottom: -9, height: 54 },
     },
   ],
-  cues: [{ at: 700, cue: "crystalChime", volume: 0.7 }],
+  cues: [{ at: 700, cue: "crystalChime" }],
   bubbles: [
     {
       who: "halcyra",
@@ -130,7 +129,7 @@ const obviously: ComicPanel = {
       facing: "right",
       has: IN_WING.right,
       // Head down, to the lens: it has no softer look than its own brow.
-      tilt: 7,
+      headLean: 18.5,
       spot: { x: 45, bottom: 7, height: 56 },
     },
   ],

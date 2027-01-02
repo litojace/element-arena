@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { openLobby, openPlaza, settle, snap } from "./helpers";
 import {
   boxCentred,
@@ -815,12 +816,53 @@ test("delete your account: type DELETE, a refusal says why, then you're signed o
     await expect(page.locator(".profile-panel")).toBeHidden();
     await expect(page.locator("#account-profile")).toHaveCount(0);
     expect(await page.evaluate(() => (window as any).__deleteCalls)).toEqual([
-      { confirm: true },
-      { confirm: true },
+      { confirm: true, coinsLost: false },
+      { confirm: true, coinsLost: false },
     ]);
     expect(errors).toEqual([]);
   } finally {
     await context.close();
+  }
+});
+
+// The card knows what was bought when it opens, so the form says it before
+// anything is typed (the server's own refusal: suspended-account.spec.ts).
+test("bought coins are named on the delete form, and the server is told so", async ({
+  browser,
+}, info) => {
+  for (const lang of ["en", "vi", "es"] as const) {
+    const context = await browser.newContext({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await page.addInitScript((id) => {
+        localStorage.setItem("ea-locale", id);
+        (window as any).__purchases = { founder: false, coins: true };
+      }, lang);
+      const { errors, panel } = await open(page, SIZES[3]);
+      const start = panel.locator("[data-profile-delete]");
+      await start.scrollIntoViewIfNeeded();
+      await start.click();
+      const form = panel.locator("[data-profile-delete-form]");
+      await expect(form.locator(".pf-delete-purchases")).toHaveText([
+        MESSAGES[lang]["players.delete.boughtCoins"],
+      ]);
+      await settle(page);
+      expect(await layoutProblems(page, { phone: true }), lang).toEqual([]);
+      await snap(page, info, `profile-delete-coins-667x375-${lang}`);
+      await form.locator("input").fill("DELETE");
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".profile-panel")).toBeHidden();
+      expect(await page.evaluate(() => (window as any).__deleteCalls)).toEqual([
+        { confirm: true, coinsLost: true },
+      ]);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
   }
 });
 

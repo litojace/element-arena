@@ -11,31 +11,12 @@ Then set their levels with scripts/sounds/measure.spec.ts."""
 import sys
 
 import numpy as np
-from sound_cut import SR, Cutter, fade, mix, shift, speed
+from sound_cut import SR, Cutter, fade, highpass, lowpass, mix, shift, speed
 
 cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
 
 
-def with_overtones(voice):
-    """The hummed note with its own overtones brought up: the same voice an
-    octave, a twelfth and two octaves higher. The recording is nearly all
-    214 Hz, which a phone's speaker hardly plays."""
-    return mix(
-        (voice, 0, 1),
-        (shift(voice, 12), 0, 0.7),
-        (shift(voice, 19.02), 0, 0.32),
-        (shift(voice, 24), 0, 0.2),
-    )
-
-
-# The Vale's hum: a hummed note, a copy a little flat under it, so it beats.
-hum = with_overtones(load("ghostly_humming.ogg", 35.48, 37.08))
-save("story-hum", fade(mix((hum, 0, 1), (shift(hum, -0.35), 0, 0.7)), 0.45, 0.5))
-# The sour note: the same hum, read ever slower, so it bends 90 cents flat.
-sour = with_overtones(load("ghostly_humming.ogg", 35.48, 36.68))
-bend = 2 ** (-0.9 * np.linspace(0, 1, int(1.02 * SR)) / 12)
-save("story-sour", fade(np.interp(np.cumsum(bend), np.arange(len(sour)), sour), 0.04, 0.35))
 # A breeze across the road.
 save("story-breeze", fade(load("short wind sound.wav", 0.0, 1.9), 0.4, 0.6))
 # A long, comfortable snore: in, then out.
@@ -49,10 +30,16 @@ crumble = fade(load(f"{BREAKING}/bfh1_rock_breaking_03.ogg", 0.0, 0.9), 0.0, 0.4
 save("story-burst", mix((thump, 0, 1), (crack, 0.01, 1.7), (crumble, 0.06, 1)))
 # Dirt pattering down.
 save("story-patter", fade(load(f"{BREAKING}/bfh1_rock_falling_01.ogg"), 0.0, 0.25))
-# A panel comes in: a page turned.
-save("story-turn", fade(load("x-RPGsounds_Kenney/OGG/bookFlip3.ogg"), 0.0, 0.05))
-# A bubble comes in: a small plop.
+# A small plop.
 save("story-pop", fade(load("x-100-CC0-SFX_0/plop_01.ogg", 0.0, 0.16), 0.0, 0.06))
+# A speech bubble comes in: a short round pop, its note running up (the owner,
+# 1 Jan, of four cuter ones: "chọn số 3"). Three recordings of one set, each
+# run slower, so a run of bubbles never repeats.
+for i, (pop, pace) in enumerate([("pop3.ogg", 0.78), ("pop7.ogg", 0.72), ("pop6.ogg", 0.84)], 1):
+    y = load(pop)
+    hit = int(np.argmax(np.abs(y) > 0.1 * np.abs(y).max()))
+    y = speed(y[max(0, hit - int(0.002 * SR)) :], pace)[: int(0.07 * SR)]
+    save(f"story-bubble-pop-{i}", lowpass(highpass(fade(y, 0.001, 0.02), 180), 2600))
 # The stars: a bell, sped up to C6, E6 and G6 (its own note is C4, 266 Hz, measured).
 bell = load("x-ding_-_starninjas/ding.1.ogg", 0.12, 2.4)
 F0 = 266.35

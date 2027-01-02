@@ -1,320 +1,602 @@
 {
   "vale-day": {
-    "phone": -40.6,
-    "phoneMost": -32.7,
-    "full": -41.2,
-    "peak": -22.8
+    "phone": -120,
+    "phoneMost": -32.4,
+    "middle": -120,
+    "middleMost": -35.2,
+    "busy": 0.2,
+    "shrill": -120,
+    "full": -120,
+    "peak": -20.1
   },
   "village-asleep": {
-    "phone": -41.9,
-    "phoneMost": -39.1,
-    "full": -43.7,
-    "peak": -25.7
+    "phone": -120,
+    "phoneMost": -34.4,
+    "middle": -120,
+    "middleMost": -37.1,
+    "busy": 0.2,
+    "shrill": -120,
+    "full": -120,
+    "peak": -22
   },
   "vale-evening": {
-    "phone": -41.2,
-    "phoneMost": -38.4,
-    "full": -43.3,
-    "peak": -26
+    "phone": -120,
+    "phoneMost": -33.3,
+    "middle": -120,
+    "middleMost": -36.1,
+    "busy": 0.21,
+    "shrill": -120,
+    "full": -120,
+    "peak": -21
   },
-  "vale-night": {
-    "phone": -39.4,
-    "phoneMost": -34.3,
-    "full": -41.7,
-    "peak": -25.5
-  },
-  "under-the-vale": {
-    "phone": -42.3,
-    "phoneMost": -34.2,
-    "full": -42.4,
-    "peak": -24.3
-  },
-  "high-stone": {
-    "phone": -40.3,
-    "phoneMost": -32.8,
-    "full": -40.6,
-    "peak": -22.2
-  },
-  "among-columns": {
-    "phone": -41.7,
-    "phoneMost": -34.3,
-    "full": -41.9,
-    "peak": -24.8
-  },
-  "canyon": {
-    "phone": -41.4,
+  "well-runs-over": {
+    "phone": -57,
     "phoneMost": -33.8,
-    "full": -41.6,
-    "peak": -24.3
-  },
-  "camp": {
-    "phone": -41.5,
-    "phoneMost": -34.6,
-    "full": -42,
-    "peak": -24.3
-  },
-  "coliseum-day": {
-    "phone": -41.7,
-    "phoneMost": -34,
-    "full": -41.8,
-    "peak": -24.4
-  },
-  "coliseum-evening": {
-    "phone": -42.3,
-    "phoneMost": -36,
-    "full": -43.2,
-    "peak": -26.7
-  },
-  "coliseum-night": {
-    "phone": -40.6,
-    "phoneMost": -35.4,
-    "full": -42.6,
-    "peak": -26.6
-  },
-  "coliseum-full": {
-    "phone": -39.4,
-    "phoneMost": -35.5,
-    "full": -41.8,
-    "peak": -30.6
-  },
-  "shore-tide-out": {
-    "phone": -42.1,
-    "phoneMost": -35.1,
-    "full": -43.1,
-    "peak": -27.4
-  },
-  "shore-tide-in": {
-    "phone": -39.3,
-    "phoneMost": -31.5,
-    "full": -41.1,
-    "peak": -23.4
-  },
-  "reeds": {
-    "phone": -41.6,
-    "phoneMost": -37,
-    "full": -43.1,
-    "peak": -23.9
-  },
-  "sea-temple": {
-    "phone": -40.2,
-    "phoneMost": -34,
-    "full": -41.9,
-    "peak": -25.6
-  },
-  "under-water": {
-    "phone": -42.2,
-    "phoneMost": -32.1,
-    "full": -43.9,
-    "peak": -25.5
-  },
-  "harbor-evening": {
-    "phone": -39.7,
-    "phoneMost": -32.5,
-    "full": -41.4,
-    "peak": -23.9
-  },
-  "sea-night": {
-    "phone": -40.7,
-    "phoneMost": -32.8,
-    "full": -42.4,
-    "peak": -25.1
-  },
-  "gardens-night": {
-    "phone": -41.2,
-    "phoneMost": -37.9,
-    "full": -43.3,
-    "peak": -26.8
-  },
-  "gardens-landing": {
-    "phone": -40,
-    "phoneMost": -35.2,
-    "full": -41.9,
-    "peak": -24.2
-  },
-  "teahouse": {
-    "phone": -43.1,
-    "phoneMost": -32.1,
-    "full": -45.6,
-    "peak": -18.2
-  },
-  "workshop": {
-    "phone": -41.6,
-    "phoneMost": -38.6,
-    "full": -43.6,
-    "peak": -30.3
-  },
-  "lantern-yard": {
-    "phone": -42.5,
-    "phoneMost": -39.6,
-    "full": -44.4,
-    "peak": -30.5
-  },
-  "heights-dusk": {
-    "phone": -41.1,
-    "phoneMost": -34.5,
-    "full": -41.7,
-    "peak": -25.4
-  },
-  "heights-night": {
-    "phone": -42,
-    "phoneMost": -33.9,
-    "full": -42.4,
-    "peak": -24.6
-  },
-  "heights-morning": {
-    "phone": -41.9,
-    "phoneMost": -34.2,
-    "full": -42.2,
-    "peak": -24.8
-  },
-  "plaza-evening": {
-    "phone": -40.8,
-    "phoneMost": -36,
-    "full": -42.5,
-    "peak": -25.8
-  },
-  "plaza-night": {
-    "phone": -40.7,
-    "phoneMost": -36,
-    "full": -42.7,
-    "peak": -26.5
-  },
-  "promenade-bright": {
-    "phone": -41.3,
-    "phoneMost": -37.7,
-    "full": -43.5,
-    "peak": -30.3
-  },
-  "promenade-garden": {
-    "phone": -41.5,
-    "phoneMost": -36.4,
-    "full": -43.3,
-    "peak": -27.3
-  },
-  "promenade-shade": {
-    "phone": -41.4,
-    "phoneMost": -38.5,
-    "full": -43.3,
-    "peak": -26
-  },
-  "sun-atrium": {
-    "phone": -42.2,
-    "phoneMost": -33.9,
-    "full": -42.4,
-    "peak": -24.4
-  },
-  "promenade-dusk": {
-    "phone": -41.6,
-    "phoneMost": -38.3,
-    "full": -43.9,
-    "peak": -29.6
-  },
-  "promenade-night": {
-    "phone": -40.9,
-    "phoneMost": -35.7,
-    "full": -43.2,
-    "peak": -26.4
-  },
-  "peaks-cold": {
-    "phone": -41.1,
-    "phoneMost": -33.6,
-    "full": -41.2,
-    "peak": -22.9
-  },
-  "peaks-indoors": {
-    "phone": -41.8,
-    "phoneMost": -33.6,
-    "full": -42.1,
-    "peak": -24.1
-  },
-  "sandstorm": {
-    "phone": -40.1,
-    "phoneMost": -32.3,
-    "full": -42.3,
-    "peak": -24.1
-  },
-  "peaks-night": {
-    "phone": -42,
-    "phoneMost": -35.7,
-    "full": -42.9,
-    "peak": -25.7
-  },
-  "peaks-morning": {
-    "phone": -41.9,
-    "phoneMost": -34.2,
-    "full": -42.2,
+    "middle": -57,
+    "middleMost": -34,
+    "busy": 0.4,
+    "shrill": -58.3,
+    "full": -58.1,
     "peak": -24.7
   },
-  "peaks-hearth": {
-    "phone": -42.2,
+  "vale-night": {
+    "phone": -120,
+    "phoneMost": -43.1,
+    "middle": -120,
+    "middleMost": -52.1,
+    "busy": 0.03,
+    "shrill": -120,
+    "full": -120,
+    "peak": -32.8
+  },
+  "well-night": {
+    "phone": -120,
+    "phoneMost": -120,
+    "middle": -120,
+    "middleMost": -120,
+    "busy": 0,
+    "shrill": -120,
+    "full": -120,
+    "peak": -120
+  },
+  "under-the-vale": {
+    "phone": -120,
+    "phoneMost": -36.5,
+    "middle": -120,
+    "middleMost": -33.6,
+    "busy": 0.03,
+    "shrill": -120,
+    "full": -120,
+    "peak": -24
+  },
+  "high-stone": {
+    "phone": -120,
+    "phoneMost": -33.2,
+    "middle": -120,
+    "middleMost": -32.6,
+    "busy": 0.2,
+    "shrill": -120,
+    "full": -120,
+    "peak": -24.3
+  },
+  "among-columns": {
+    "phone": -120,
+    "phoneMost": -35.2,
+    "middle": -120,
+    "middleMost": -34.5,
+    "busy": 0.19,
+    "shrill": -120,
+    "full": -120,
+    "peak": -26.2
+  },
+  "canyon": {
+    "phone": -120,
+    "phoneMost": -34.1,
+    "middle": -120,
+    "middleMost": -33.5,
+    "busy": 0.2,
+    "shrill": -120,
+    "full": -120,
+    "peak": -25.2
+  },
+  "camp": {
+    "phone": -120,
+    "phoneMost": -35.2,
+    "middle": -120,
+    "middleMost": -34.5,
+    "busy": 0.19,
+    "shrill": -120,
+    "full": -120,
+    "peak": -26.2
+  },
+  "coliseum-day": {
+    "phone": -120,
+    "phoneMost": -35.2,
+    "middle": -120,
+    "middleMost": -34.5,
+    "busy": 0.19,
+    "shrill": -120,
+    "full": -120,
+    "peak": -26.2
+  },
+  "coliseum-evening": {
+    "phone": -120,
+    "phoneMost": -35.7,
+    "middle": -120,
+    "middleMost": -35.1,
+    "busy": 0.19,
+    "shrill": -120,
+    "full": -120,
+    "peak": -26.8
+  },
+  "coliseum-full-late": {
+    "phone": -120,
+    "phoneMost": -34.6,
+    "middle": -120,
+    "middleMost": -34.6,
+    "busy": 0.27,
+    "shrill": -120,
+    "full": -120,
+    "peak": -30.2
+  },
+  "coliseum-night": {
+    "phone": -120,
+    "phoneMost": -36.3,
+    "middle": -120,
+    "middleMost": -35.7,
+    "busy": 0.19,
+    "shrill": -120,
+    "full": -120,
+    "peak": -27.4
+  },
+  "coliseum-full": {
+    "phone": -120,
+    "phoneMost": -32.7,
+    "middle": -120,
+    "middleMost": -32.7,
+    "busy": 0.28,
+    "shrill": -120,
+    "full": -120,
+    "peak": -28.2
+  },
+  "shore-tide-out": {
+    "phone": -70.1,
+    "phoneMost": -38.3,
+    "middle": -70.3,
+    "middleMost": -38,
+    "busy": 0.28,
+    "shrill": -80.4,
+    "full": -72.3,
+    "peak": -30.3
+  },
+  "shore-tide-in": {
+    "phone": -64.1,
     "phoneMost": -32.2,
-    "full": -43.9,
-    "peak": -18.1
+    "middle": -64.3,
+    "middleMost": -32,
+    "busy": 0.37,
+    "shrill": -74.4,
+    "full": -66.4,
+    "peak": -24.3
+  },
+  "reeds": {
+    "phone": -115.7,
+    "phoneMost": -35.4,
+    "middle": -116.6,
+    "middleMost": -37.2,
+    "busy": 0.36,
+    "shrill": -120,
+    "full": -115.8,
+    "peak": -22.6
+  },
+  "sea-temple": {
+    "phone": -120,
+    "phoneMost": -33.2,
+    "middle": -120,
+    "middleMost": -33.7,
+    "busy": 0.34,
+    "shrill": -120,
+    "full": -120,
+    "peak": -22.9
+  },
+  "harbor-evening": {
+    "phone": -64.1,
+    "phoneMost": -33.2,
+    "middle": -64.3,
+    "middleMost": -32.9,
+    "busy": 0.38,
+    "shrill": -74.3,
+    "full": -66.3,
+    "peak": -25.2
+  },
+  "sea-night": {
+    "phone": -64.6,
+    "phoneMost": -33.7,
+    "middle": -64.8,
+    "middleMost": -33.4,
+    "busy": 0.37,
+    "shrill": -74.8,
+    "full": -66.8,
+    "peak": -25.7
+  },
+  "gardens-night": {
+    "phone": -120,
+    "phoneMost": -34.4,
+    "middle": -120,
+    "middleMost": -37.1,
+    "busy": 0.2,
+    "shrill": -120,
+    "full": -120,
+    "peak": -22
+  },
+  "gardens-trees": {
+    "phone": -120,
+    "phoneMost": -43.1,
+    "middle": -120,
+    "middleMost": -52.1,
+    "busy": 0.03,
+    "shrill": -120,
+    "full": -120,
+    "peak": -32.8
+  },
+  "gardens-maze": {
+    "phone": -120,
+    "phoneMost": -120,
+    "middle": -120,
+    "middleMost": -120,
+    "busy": 0,
+    "shrill": -120,
+    "full": -120,
+    "peak": -120
+  },
+  "gardens-lakeside": {
+    "phone": -120,
+    "phoneMost": -36.7,
+    "middle": -120,
+    "middleMost": -37.2,
+    "busy": 0.29,
+    "shrill": -120,
+    "full": -120,
+    "peak": -26.5
+  },
+  "gardens-landing": {
+    "phone": -120,
+    "phoneMost": -33.2,
+    "middle": -120,
+    "middleMost": -33.7,
+    "busy": 0.31,
+    "shrill": -120,
+    "full": -120,
+    "peak": -22.9
+  },
+  "teahouse": {
+    "phone": -120,
+    "phoneMost": -36.4,
+    "middle": -120,
+    "middleMost": -36.1,
+    "busy": 0.14,
+    "shrill": -120,
+    "full": -120,
+    "peak": -22.5
+  },
+  "workshop": {
+    "phone": -120,
+    "phoneMost": -120,
+    "middle": -120,
+    "middleMost": -120,
+    "busy": 0,
+    "shrill": -120,
+    "full": -120,
+    "peak": -120
+  },
+  "lantern-yard": {
+    "phone": -120,
+    "phoneMost": -35.5,
+    "middle": -120,
+    "middleMost": -38.3,
+    "busy": 0.16,
+    "shrill": -120,
+    "full": -120,
+    "peak": -23.2
+  },
+  "heights-dusk": {
+    "phone": -120,
+    "phoneMost": -35.2,
+    "middle": -120,
+    "middleMost": -34.5,
+    "busy": 0.19,
+    "shrill": -120,
+    "full": -120,
+    "peak": -26.2
+  },
+  "heights-night": {
+    "phone": -120,
+    "phoneMost": -37.7,
+    "middle": -120,
+    "middleMost": -37,
+    "busy": 0.18,
+    "shrill": -120,
+    "full": -120,
+    "peak": -28.7
+  },
+  "heights-morning": {
+    "phone": -120,
+    "phoneMost": -36.3,
+    "middle": -120,
+    "middleMost": -35.7,
+    "busy": 0.19,
+    "shrill": -120,
+    "full": -120,
+    "peak": -27.4
+  },
+  "plaza-evening": {
+    "phone": -57.2,
+    "phoneMost": -33.8,
+    "middle": -57.1,
+    "middleMost": -34,
+    "busy": 0.38,
+    "shrill": -58.4,
+    "full": -58.3,
+    "peak": -24.7
+  },
+  "plaza-night": {
+    "phone": -57.1,
+    "phoneMost": -33.8,
+    "middle": -57,
+    "middleMost": -34,
+    "busy": 0.39,
+    "shrill": -58.3,
+    "full": -58.1,
+    "peak": -24.7
+  },
+  "promenade-bright": {
+    "phone": -59.1,
+    "phoneMost": -36,
+    "middle": -59.2,
+    "middleMost": -36.2,
+    "busy": 0.3,
+    "shrill": -60.5,
+    "full": -60.2,
+    "peak": -26.9
+  },
+  "promenade-garden": {
+    "phone": -54.8,
+    "phoneMost": -34.9,
+    "middle": -55.7,
+    "middleMost": -35,
+    "busy": 0.47,
+    "shrill": -56.3,
+    "full": -55.9,
+    "peak": -25.7
+  },
+  "promenade-shade": {
+    "phone": -120,
+    "phoneMost": -34.4,
+    "middle": -120,
+    "middleMost": -37.1,
+    "busy": 0.19,
+    "shrill": -120,
+    "full": -120,
+    "peak": -22
+  },
+  "sun-atrium": {
+    "phone": -120,
+    "phoneMost": -120,
+    "middle": -120,
+    "middleMost": -120,
+    "busy": 0,
+    "shrill": -120,
+    "full": -120,
+    "peak": -120
+  },
+  "atrium-fountains": {
+    "phone": -60.7,
+    "phoneMost": -37.4,
+    "middle": -60.6,
+    "middleMost": -37.5,
+    "busy": 0.25,
+    "shrill": -61.9,
+    "full": -61.8,
+    "peak": -28.2
+  },
+  "promenade-dusk": {
+    "phone": -120,
+    "phoneMost": -34.4,
+    "middle": -120,
+    "middleMost": -37.1,
+    "busy": 0.18,
+    "shrill": -120,
+    "full": -120,
+    "peak": -22
+  },
+  "promenade-empty": {
+    "phone": -60.6,
+    "phoneMost": -37.4,
+    "middle": -60.5,
+    "middleMost": -37.5,
+    "busy": 0.25,
+    "shrill": -61.9,
+    "full": -61.7,
+    "peak": -28.2
+  },
+  "promenade-night": {
+    "phone": -120,
+    "phoneMost": -34.4,
+    "middle": -120,
+    "middleMost": -37.1,
+    "busy": 0.2,
+    "shrill": -120,
+    "full": -120,
+    "peak": -22
+  },
+  "peaks-cold": {
+    "phone": -120,
+    "phoneMost": -33.2,
+    "middle": -120,
+    "middleMost": -32.6,
+    "busy": 0.2,
+    "shrill": -120,
+    "full": -120,
+    "peak": -24.3
+  },
+  "peaks-indoors": {
+    "phone": -120,
+    "phoneMost": -120,
+    "middle": -120,
+    "middleMost": -120,
+    "busy": 0,
+    "shrill": -120,
+    "full": -120,
+    "peak": -120
+  },
+  "sandstorm": {
+    "phone": -67.3,
+    "phoneMost": -32.2,
+    "middle": -66.8,
+    "middleMost": -32,
+    "busy": 0.42,
+    "shrill": -82.1,
+    "full": -69.2,
+    "peak": -25.2
+  },
+  "peaks-night": {
+    "phone": -120,
+    "phoneMost": -36.3,
+    "middle": -120,
+    "middleMost": -35.7,
+    "busy": 0.19,
+    "shrill": -120,
+    "full": -120,
+    "peak": -27.4
+  },
+  "peaks-morning": {
+    "phone": -120,
+    "phoneMost": -35.7,
+    "middle": -120,
+    "middleMost": -35.1,
+    "busy": 0.19,
+    "shrill": -120,
+    "full": -120,
+    "peak": -26.8
+  },
+  "peaks-hearth": {
+    "phone": -120,
+    "phoneMost": -34.5,
+    "middle": -120,
+    "middleMost": -34.2,
+    "busy": 0.15,
+    "shrill": -120,
+    "full": -120,
+    "peak": -20.5
   },
   "peaks-grove": {
-    "phone": -41.2,
-    "phoneMost": -37.2,
-    "full": -42.7,
-    "peak": -26.2
+    "phone": -120,
+    "phoneMost": -33.3,
+    "middle": -120,
+    "middleMost": -36.1,
+    "busy": 0.21,
+    "shrill": -120,
+    "full": -120,
+    "peak": -21
   },
   "sky-terrace": {
-    "phone": -40.7,
-    "phoneMost": -33.2,
-    "full": -40.9,
-    "peak": -23.8
+    "phone": -120,
+    "phoneMost": -34.1,
+    "middle": -120,
+    "middleMost": -33.5,
+    "busy": 0.2,
+    "shrill": -120,
+    "full": -120,
+    "peak": -25.2
   },
   "sky-terrace-lit": {
-    "phone": -41.6,
-    "phoneMost": -32.3,
-    "full": -43,
-    "peak": -19.2
+    "phone": -120,
+    "phoneMost": -36.4,
+    "middle": -120,
+    "middleMost": -36.1,
+    "busy": 0.14,
+    "shrill": -120,
+    "full": -120,
+    "peak": -22.5
   },
   "festival": {
-    "phone": -40.6,
-    "phoneMost": -33.2,
-    "full": -43.1,
-    "peak": -20.3
+    "phone": -120,
+    "phoneMost": -35,
+    "middle": -120,
+    "middleMost": -35.1,
+    "busy": 0.36,
+    "shrill": -120,
+    "full": -120,
+    "peak": -22.7
   },
   "coilworks-rain": {
-    "phone": -39.8,
-    "phoneMost": -34.7,
-    "full": -40.7,
-    "peak": -20.6
+    "phone": -61.8,
+    "phoneMost": -33.6,
+    "middle": -62.6,
+    "middleMost": -34.7,
+    "busy": 0.31,
+    "shrill": -65.3,
+    "full": -63,
+    "peak": -21.8
   },
   "coilworks-indoors": {
-    "phone": -40.9,
-    "phoneMost": -37.1,
-    "full": -41.8,
-    "peak": -26.2
+    "phone": -68.7,
+    "phoneMost": -39.7,
+    "middle": -69.7,
+    "middleMost": -40.7,
+    "busy": 0.15,
+    "shrill": -72,
+    "full": -69.8,
+    "peak": -27.8
   },
   "ring-storm": {
-    "phone": -39.5,
-    "phoneMost": -35.3,
-    "full": -40.2,
-    "peak": -20.2
+    "phone": -58.1,
+    "phoneMost": -35.6,
+    "middle": -59.5,
+    "middleMost": -35.7,
+    "busy": 0.39,
+    "shrill": -63.1,
+    "full": -59.2,
+    "peak": -23.6
   },
   "coilworks-clear": {
-    "phone": -42.3,
-    "phoneMost": -35.2,
-    "full": -43.1,
-    "peak": -26.1
+    "phone": -120,
+    "phoneMost": -36.3,
+    "middle": -120,
+    "middleMost": -35.7,
+    "busy": 0.19,
+    "shrill": -120,
+    "full": -120,
+    "peak": -27.4
   },
   "magnet-yard-long-ago": {
-    "phone": -42.3,
-    "phoneMost": -34.6,
-    "full": -42.6,
-    "peak": -25.1
+    "phone": -120,
+    "phoneMost": -36.3,
+    "middle": -120,
+    "middleMost": -35.7,
+    "busy": 0.19,
+    "shrill": -120,
+    "full": -120,
+    "peak": -27.4
   },
   "ring-dawn": {
-    "phone": -41.6,
-    "phoneMost": -35.6,
-    "full": -42.4,
-    "peak": -26.6
+    "phone": -120,
+    "phoneMost": -36.3,
+    "middle": -120,
+    "middleMost": -35.7,
+    "busy": 0.19,
+    "shrill": -120,
+    "full": -120,
+    "peak": -27.4
   },
   "roots": {
-    "phone": -42.8,
-    "phoneMost": -34.8,
-    "full": -42.7,
-    "peak": -24.6
+    "phone": -120,
+    "phoneMost": -36.5,
+    "middle": -120,
+    "middleMost": -33.6,
+    "busy": 0.03,
+    "shrill": -120,
+    "full": -120,
+    "peak": -24
   }
 }

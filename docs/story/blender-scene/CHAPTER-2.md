@@ -14,7 +14,7 @@ replaced.
 | ----- | ----------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------- | ------ | ----- |
 | 1     | The Wreck         | shallows-wreck, -far-wreck, -clouds                                 | wreck (-clouds: every daytime place)                                 | 10     | ready |
 | 2     | Marsh, seedlings  | shallows-marsh, -pot, -dusk                                         | marsh, seedlings                                                     | 10     | ready |
-| 3     | Driftdock, close  | shallows-dock, -far, -ebb, -flood, -surge, -sill, -roof-boat        | low-tide, stowaways, surging, bakery, flooded (+1 in the finale)     | 12     | ready |
+| 3     | Driftdock, close  | shallows-dock, -far, -ebb, -flood, -sill, -roof-boat                | low-tide, stowaways, surging, bakery, flooded (+1 in the finale)     | 12     | ready |
 | 4     | The dock's end    | shallows-dock-end                                                   | dock-end, flats (-ebb alone)                                         | 5      | ready |
 | 5     | Driftdock, wide   | shallows-wide, -ladder, -evening, -nightfall, -bell-arm, -bell      | wide, evening                                                        | 2      | ready |
 | 6     | The idol's foot   | shallows-throne, -dusk-open                                         | throne                                                               | 4      | ready |
@@ -24,8 +24,7 @@ replaced.
 | 10    | The idol by night | shallows-idol-steps, -idol-top, -night                              | idol-steps, -note, -top, -top-lit, -top-moonless (ch. 3), night-boat | 7      | ready |
 | 11    | Soft copies       | shallows-far-soft, -flood-soft, -dock-soft, -dusk-soft, -court-soft | flooded-close, court-close, rim                                      | 3      | ready |
 
-Things the panels lay over a backdrop (`shallows-wave`, `-slide`, `-spray`,
-`-column`, `-boat`, `-afloat`, `-pearls` and so on) are still the painters'
+Things the panels lay over a backdrop (`shallows-column`, `-boat`, `-afloat`, `-pearls` and so on) are still the painters'
 (`scenery/paint/shallows-*.ts`); each place's check says how they sit on it.
 
 ## What every place shares
@@ -33,9 +32,9 @@ Things the panels lay over a backdrop (`shallows-wave`, `-slide`, `-spray`,
 - **Eye line** 44 % up from the panel's bottom (row 504 of 900). A point's
   distance follows from its row: `away = 2900 × 0.65 / (row − 504)`.
 - **The sun by day** (`scripts/comic-blender/shallows_light.py`): from the
-  upper left, shade to the right, as the cast's (`DAY_SUN`). In the picture a
-  shade also goes a little away from us, so that the sides we see stay lit;
-  the cast's goes a little toward us.
+  upper left, shade to the right, and a little away from us, so that the sides
+  we see stay lit. (The cast has one soft shadow at its feet, to no side:
+  docs/story-comics.md, "Shadows".)
 - **The land** is the 2.0 trail map's (`scripts/trail-blender/shallows/`): its
   sand and sea colors, its idol, palms, lighthouse and sails.
 
@@ -53,7 +52,7 @@ Read before placing anything (percent up from the bottom; across, 0 to 3600):
 | The water's edge      | all          | 7                                |
 | The idol, out at sea  | 1926, middle | 39 (468 wide)                    |
 
-Made by `shallows_sky/` (sea, idol, islets, clouds), `shallows_wreck/` (hull,
+Made by `shallows_sky/` (sea, idol, islets, and the drifting clouds, which are fog: `cumulus.py`), `shallows_wreck/` (hull,
 anchor, posts) and the shared `tidal_flats.py`, `sea.py`, `shallows_light.py`.
 
 Checked in the real panels (new pictures, English) at 667x375, 844x390, 852x393

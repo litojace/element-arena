@@ -70,9 +70,8 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
         width: 1,
         ms: 5400,
         cues: [
-          { at: 200, cue: "lap", volume: 0.7 },
           { at: 1450, cue: "iceCrack" },
-          { at: SLIDE.at, cue: "slide" },
+          { at: SLIDE.at, cue: "iceSlide" },
         ],
         camera: {
           // (The idol's keep stays under the narrator's words; and nobody
@@ -144,7 +143,6 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
         backdrop: "shallows-below",
         width: 1,
         ms: 3800,
-        cues: [{ at: 900, cue: "drip", volume: 0.6 }],
         camera: {
           from: { x: 0, y: -4, zoom: 1.1 },
           to: { x: 0, y: 0, zoom: 1.02 },
@@ -174,11 +172,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
         backdrop: "shallows-below-close",
         width: 1,
         ms: 5200,
-        cues: [
-          { at: 500, cue: "blip", volume: 0.5 },
-          { at: 2000, cue: "blip", volume: 0.5 },
-          { at: 3400, cue: "blip", volume: 0.7 },
-        ],
+        cues: [{ at: 500, cue: "blip" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
           to: { x: 0, y: 0, zoom: 1.08 },

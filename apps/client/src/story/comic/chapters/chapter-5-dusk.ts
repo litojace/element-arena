@@ -13,7 +13,6 @@ import type {
   PictureProp,
 } from "../comic-types";
 import { CLOTH_IN_WING, CLOTH_ON_BEAK } from "./chapter-5-polish";
-import { KEEPER_NOTES } from "../cues/notes";
 import { FRAME } from "../scenery/vale-frame";
 import { HAMMOCK_BOX, NIGHT_LIGHT } from "../scenery/shade-dusk-places";
 import { CHAPTER_5_IN_THE_DARK } from "./chapter-5-dark";
@@ -43,11 +42,10 @@ const bedtime: ComicPanel = {
     to: { x: 0, y: 0, zoom: 1.02 },
     ms: 6400,
   },
+  // Three pairs fall into the basket.
   cues: [
-    { at: 900, cue: "glassTink", volume: 0.7 },
-    { at: 1500, cue: "glassTink", volume: 0.6, semitones: 3 },
-    { at: 2100, cue: "glassTink", volume: 0.5, semitones: -2 },
-    { at: 4000, cue: "creak", volume: 0.6 },
+    { at: 1000, cue: "glassTink", repeat: { times: 3, every: 600 } },
+    { at: 4000, cue: "creak" },
   ],
   props: [
     dropped("coral", -1.8, 6, 240),
@@ -108,6 +106,9 @@ const bedtime: ComicPanel = {
       at: 5100,
     },
   ],
+  // It has been midnight all chapter: what goes down is Prismell's light.
+  caption: "story.ch5.dusk.likeASunset",
+  captionAt: 300,
 };
 
 /** On the steps, face to face for once. */
@@ -167,7 +168,6 @@ const iveGotYou: ComicPanel = {
     to: { x: -3, y: -6, zoom: 1.2 },
     ms: 6600,
   },
-  cues: [{ at: 0, cue: "breeze", volume: 0.4 }],
   props: [
     {
       picture: "shade-dusk-hammock",
@@ -250,10 +250,7 @@ const samePolish: ComicPanel = {
     to: { x: 0, y: -5, zoom: 1.12 },
     ms: 5600,
   },
-  cues: [
-    { at: 200, cue: "polish", volume: 0.7 },
-    { at: 1700, cue: "squeak", volume: 0.5 },
-  ],
+  cues: [{ at: 300, cue: "clothWipes" }],
   props: [
     {
       picture: "polish-cloth-draped",
@@ -396,7 +393,8 @@ const thePhoto: ComicPanel = {
   photo: true,
   width: 1,
   ms: 3200,
-  cues: [{ at: 0, cue: "shutters", volume: 0.8 }],
+  // ONE photo: the first click of the recording's three.
+  cues: [{ at: 0, cue: "shutters", cutAfter: 250 }],
   camera: {
     // As low as it goes: floor under the front row, over the photo's paper.
     from: { x: 0, y: -2, zoom: 1.04 },
@@ -430,12 +428,7 @@ const note: ComicPanel = {
     to: { x: 0, y: 0, zoom: 1.02 },
     ms: 6400,
   },
-  cues: [
-    { at: 700, cue: "keeperNote", semitones: KEEPER_NOTES.sol },
-    { at: 4400, cue: "lanternCatch", volume: 0.5 },
-    { at: 5100, cue: "lanternCatch", volume: 0.4 },
-    { at: 5800, cue: "lanternCatch", volume: 0.3 },
-  ],
+  cues: [{ at: 700, cue: "givesSol" }],
   actors: [
     {
       who: "prismell",

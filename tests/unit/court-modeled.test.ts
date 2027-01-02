@@ -46,6 +46,15 @@ describe.each(MODELED)("%s", (id) => {
     ).toBe(modelHash(modelOf(id)));
   });
 
+  it("never goes through Blender's objects in a set's order, which is random", () => {
+    // Joined in that order, a log took another kind on every run and lost its
+    // ink outline (Lily Marsh, 1 Jan).
+    for (const file of modelFiles(modelOf(id)))
+      expect(readFileSync(file, "utf8"), file).not.toMatch(
+        /(?:\bin|\blist\(|\btuple\()\s*set\(bpy\b/,
+      );
+  });
+
   it("is hashed over the kit, its own scripts and what they share", () => {
     const folder = `${KIT}/${id.replaceAll("-", "_")}`;
     expect(modelFiles(modelOf(id))).toEqual(
@@ -76,8 +85,10 @@ describe.each(COURTS)("%s's court", (court) => {
     const file = `${PAINTED_DIR}${court}-cover.json`;
     expect(existsSync(file)).toBe(true);
     const cover = JSON.parse(readFileSync(file, "utf8"));
+    // What rises and sinks is the last piece, as the game counts them.
+    const { obstacles, shifting } = ARENAS[court];
     expect(cover.map((p: { foot: object }) => p.foot)).toEqual(
-      ARENAS[court].obstacles,
+      shifting ? [...obstacles, shifting.rect] : obstacles,
     );
     for (const { foot, from } of cover) {
       expect(from.w / from.h).toBeCloseTo(
@@ -96,6 +107,18 @@ it("a court's parts cover what the game shows of it", () => {
   expect(partsOf(layoutOf("sandstorm-canyon"))).toHaveLength(
     3 + ARENAS["sandstorm-canyon"].obstacles.length,
   );
+});
+
+it("only a court with crisp sides renders them and is hashed over their script", () => {
+  for (const [court, crisp] of [
+    ["sandstorm-canyon", false],
+    ["tide-pools", true],
+  ] as const) {
+    const model = modelOf(court);
+    const parts = partsOf(model.layout).map(([part]) => part);
+    expect(parts.includes("side-0") && parts.includes("side-1")).toBe(crisp);
+    expect(modelFiles(model).includes(`${KIT}/sides.py`)).toBe(crisp);
+  }
 });
 
 it("Blender's camera and sun are the game's", () => {
@@ -117,7 +140,7 @@ it("a duel court, a raid arena and a Spire zone each have an id and a folder", (
     expect(layout.folder).toBe(id.replaceAll("-", "_"));
     // Every part is one render.py knows, at a scale of its own.
     for (const [part, scale] of partsOf(layout)) {
-      expect(part).toMatch(/^(court|dress|around|(cover|shade|lit)-\d+)$/);
+      expect(part).toMatch(/^(court|dress|around|(cover|shade|lit|side)-\d+)$/);
       expect(scale, part).toBeGreaterThan(0);
     }
   }

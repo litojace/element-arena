@@ -1,5 +1,5 @@
 /**
- * Stonewool Vale by day (chapter 1; painted by scenery/paint/vale.ts):
+ * Stonewool Vale by day (chapter 1; scripts/comic-blender/trails_end):
  *
  * - far: the morning sky, the far range, the red mesas with their amber
  *   seams, the Coliseum small on the horizon with its gate shut; over it
@@ -12,20 +12,32 @@
  *
  * A close shot shows far and middle out of focus (painted so).
  *
- * The finale stands on the same road at night (scenery/paint/vale-night.ts).
+ * The finale stands on the same road at night (scripts/comic-blender/vale_night).
  * The cast stands on the road, at 12 to 19; nothing tall stands on it.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
-import { LOW_LEFT } from "./ground-lights";
+import { FRAME } from "../scenery/vale-frame";
 
-/** The road, up to its far edge (vale-frame.ts ROAD_TOP). */
-const FLOOR: Floor = { eye: 44, wall: 26 };
+/** The road, from its near edge to its far one: nobody stands in the grass
+ *  before it (owner, 31 Dec). */
+const FLOOR: Floor = { eye: 44, wall: 26, near: 14 };
 
 const SKY: ScenePiece[] = [
   { picture: "vale-far" },
   { picture: "vale-clouds", anchor: "top", motion: "drift" },
   { picture: "vale-birds", anchor: "flock", motion: "glide" },
 ];
+
+/**
+ * The same sky and land, seen from further along the road: the Coliseum
+ * stands `right` of where it is, in parts of the panel's height.
+ */
+const landFrom = (right: number): ScenePiece[] =>
+  SKY.map((piece) =>
+    piece.picture === "vale-far"
+      ? { ...piece, box: { x: right * FRAME.h, y: 0, w: FRAME.w, h: FRAME.h } }
+      : piece,
+  );
 
 export const VALE_BACKDROPS = {
   "vale-wide": {
@@ -35,13 +47,18 @@ export const VALE_BACKDROPS = {
       near: [{ picture: "vale-near", anchor: "left", motion: "sway" }],
     },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   "vale-medium": {
     layers: { far: SKY, mid: [{ picture: "vale-mid" }] },
     ground: "painted",
-    shadows: LOW_LEFT,
+    floor: FLOOR,
+  },
+  /** Up close to the two who meet at the left of the road: the Coliseum is
+   *  clear of their heads, between them and the well. */
+  "vale-meeting": {
+    layers: { far: landFrom(0.3), mid: [{ picture: "vale-mid" }] },
+    ground: "painted",
     floor: FLOOR,
   },
   "vale-close": {
@@ -50,12 +67,12 @@ export const VALE_BACKDROPS = {
       mid: [{ picture: "vale-mid-soft" }],
     },
     ground: "painted",
-    shadows: LOW_LEFT,
   },
   /** The morning after the finale, warm and early. */
   "vale-dawn": {
     layers: { far: SKY, mid: [{ picture: "vale-mid" }] },
     ground: "painted",
+    floor: FLOOR,
     light: "late",
   },
   /** … and the Coliseum's gates, far off, open and very bright. */
@@ -65,12 +82,13 @@ export const VALE_BACKDROPS = {
         ...SKY,
         {
           picture: "vale-gates-lit",
-          box: { x: 1816, y: 384, w: 220, h: 170 },
+          box: { x: 1822, y: 340, w: 240, h: 190 },
         },
       ],
       mid: [{ picture: "vale-mid" }],
     },
     ground: "painted",
+    floor: FLOOR,
     light: "late",
   },
   "vale-night": {
@@ -84,9 +102,10 @@ export const VALE_BACKDROPS = {
     floor: {
       eye: 44,
       wall: 42,
+      near: FLOOR.near,
       things: [
-        { what: "the pines", from: 140, to: 760, foot: 25 },
-        { what: "the well", from: 2580, to: 2715, foot: 25 },
+        { what: "the pines", from: 0, to: 770, foot: 27 },
+        { what: "the well", from: 2585, to: 2845, foot: 27 },
       ],
     },
     light: "lanterns",

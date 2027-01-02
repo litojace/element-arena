@@ -21,7 +21,7 @@ export const CHAPTER_7_LISTEN: Comic = {
           backdrop: "coilworks-wide-out",
           width: 1,
           ms: 3400,
-          cues: [{ at: 450, cue: "powerDown" }],
+          cues: [{ at: 500, cue: "powerDown", cutAfter: 1300 }],
           shake: { at: 500, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.1 },
@@ -54,10 +54,7 @@ export const CHAPTER_7_LISTEN: Comic = {
           backdrop: "coilworks-sky",
           width: 1,
           ms: 3600,
-          cues: [
-            { at: 300, cue: "muffled" },
-            { at: 1900, cue: "grumble", volume: 0.6 },
-          ],
+          cues: [{ at: 1900, cue: "grumble" }],
           camera: {
             from: { x: 0, y: 6, zoom: 1.14 },
             to: { x: 0, y: 0, zoom: 1.04 },
@@ -203,10 +200,7 @@ export const CHAPTER_7_LISTEN: Comic = {
           backdrop: "switchyard",
           width: 0.42,
           ms: 2600,
-          cues: [
-            { at: 100, cue: "current", volume: 0.6 },
-            { at: 200, cue: "rain", volume: 0.4 },
-          ],
+          cues: [{ at: 100, cue: "current" }],
           actors: [
             {
               who: "voltkit",
@@ -239,7 +233,6 @@ export const CHAPTER_7_LISTEN: Comic = {
           backdrop: "switchyard",
           width: 0.58,
           ms: 3000,
-          cues: [{ at: 200, cue: "current", volume: 0.5 }],
           camera: {
             from: { x: 10, y: 9, zoom: 1.22 },
             to: { x: 12, y: 10, zoom: 1.25 },
@@ -276,11 +269,6 @@ export const CHAPTER_7_LISTEN: Comic = {
           backdrop: "switchyard",
           width: 1,
           ms: 2600,
-          cues: [
-            { at: 100, cue: "current" },
-            { at: 1100, cue: "thunder", volume: 0.3 },
-            { at: 1350, cue: "grumble", volume: 0.4 },
-          ],
           camera: {
             from: { x: 2, y: 3, zoom: 1.18 },
             to: { x: 2, y: 4, zoom: 1.21 },
@@ -336,9 +324,8 @@ export const CHAPTER_7_LISTEN: Comic = {
           width: 1,
           ms: 5600,
           cues: [
-            { at: 100, cue: "current", volume: 0.5 },
-            { at: 1200, cue: "thunder", volume: 0.4 },
-            { at: 1900, cue: "grumble", volume: 0.5 },
+            { at: 1200, cue: "thunder" },
+            { at: 1900, cue: "grumble" },
           ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
@@ -383,7 +370,6 @@ export const CHAPTER_7_LISTEN: Comic = {
           backdrop: "switchyard-close",
           width: 1,
           ms: 3800,
-          cues: [{ at: 100, cue: "current", volume: 0.4 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: -2, y: 0, zoom: 1.05 },
@@ -428,10 +414,6 @@ export const CHAPTER_7_LISTEN: Comic = {
           backdrop: "switchyard-close",
           width: 0.62,
           ms: 4600,
-          cues: [
-            { at: 100, cue: "current", volume: 0.4 },
-            { at: 600, cue: "grumble", volume: 0.3 },
-          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -478,7 +460,6 @@ export const CHAPTER_7_LISTEN: Comic = {
           backdrop: "switchyard-close",
           width: 0.38,
           ms: 2600,
-          cues: [{ at: 100, cue: "current", volume: 0.3 }],
           camera: {
             from: { x: 4, y: 0, zoom: 1.1 },
             to: { x: 5, y: 0, zoom: 1.14 },
@@ -515,10 +496,6 @@ export const CHAPTER_7_LISTEN: Comic = {
           backdrop: "switchyard",
           width: 1,
           ms: 5200,
-          cues: [
-            { at: 200, cue: "rain", volume: 0.5 },
-            { at: 1400, cue: "thunder", volume: 0.3 },
-          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -580,7 +557,6 @@ export const CHAPTER_7_LISTEN: Comic = {
           backdrop: "switchyard",
           width: 0.42,
           ms: 2800,
-          cues: [{ at: 100, cue: "current", volume: 0.4 }],
           camera: {
             from: { x: 9.5, y: 0, zoom: 1.2 },
             to: { x: 10, y: 0, zoom: 1.24 },
@@ -611,10 +587,6 @@ export const CHAPTER_7_LISTEN: Comic = {
           backdrop: "neon-roof",
           width: 0.58,
           ms: 2800,
-          cues: [
-            { at: 200, cue: "rain", volume: 0.4 },
-            { at: 700, cue: "static", volume: 0.4 },
-          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.09 },

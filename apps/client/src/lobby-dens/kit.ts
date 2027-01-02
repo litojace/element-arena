@@ -39,47 +39,21 @@ export const WIDE = `x="${X0}" width="${X1 - X0}"`;
 export const K = `stroke="${INK}"`;
 
 /**
- * A painted picture's place in the drawing (paint-kit.ts, docs/lobby-dens.md
- * "Painted layers"). The wall runs from the ceiling to its foot at 460, the
- * floor from there down, each the whole width the camera can show.
+ * A painted picture's place in the drawing (docs/lobby-dens.md, "Painted
+ * layers").
  */
 export type PaintRect = { x: number; y: number; w: number; h: number };
-export const WALL_RECT: PaintRect = { x: X0, y: Y0, w: X1 - X0, h: 460 - Y0 };
-/**
- * A still prop drawn in ink, to be repainted (paint-kit.ts bakeMarkups,
- * docs/lobby-dens.md "Painted props"): index.ts measures it, paints it
- * into a picture with a thin warm line and soft light and shade, and puts
- * the picture where the markup was. The markup stays as it is where no
- * canvas can bake it. Never a moving piece (.den-m) inside: it would
- * freeze. `dense` is its density, times the den's.
- */
-export const bake = (name: string, markup: string, dense = 1.25) =>
-  `<g data-bake="${name}" data-dense="${dense}">${markup}</g><!--/bake:${name}-->`;
 /**
  * What a den draws in ink where a painted picture `name` goes (a window's
  * old scenery): shown until that picture is baked, then taken out
- * (index.ts withPaint), so the page never draws both.
+ * (paint-build.ts withPaint), so the page never draws both.
  */
 export const fallback = (name: string, markup: string) =>
   `<g data-fallback="${name}">${markup}</g><!--/fallback:${name}-->`;
 /**
- * Light laid over a scene in see-through white or gold: a glare on a
- * window's glass, the sun's patch on the floor, frost on a pane. The class
- * keeps the piece drawn as it is (paint-kit.ts autoPaint leaves alone what
- * carries a class of its own): repainted, a see-through piece takes a
- * prop's shade right through and turns into a grey blot, a dark bar across
- * the sun it should be a glint of. Put it on the shape itself, not a group.
- */
-export const LIT = `class="den-lit"`;
-/** The drifting cloud in the Clubhouse window, painted (paint/club.ts). */
-export const CLOUD_RECT: PaintRect = { x: 270, y: 142, w: 92, h: 44 };
-/** The Clubhouse window's glass, for its painted view (paint/club.ts). */
-export const VIEW_RECT: PaintRect = { x: 238, y: 144, w: 272, h: 178 };
-export const FLOOR_RECT: PaintRect = { x: X0, y: 460, w: X1 - X0, h: Y1 - 460 };
-/**
  * Where a den's painted picture `name` goes, between the pieces drawn
- * before and after it. Empty (draws nothing) until index.ts fills in the
- * baked picture's URL; without a canvas the den keeps its flat colours.
+ * before and after it. Empty (draws nothing) until paint-build.ts fills in
+ * the picture's URL.
  */
 export const paintSlot = (name: string, r: PaintRect) =>
   `<image class="den-paint" data-paint="${name}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" preserveAspectRatio="none"/>`;
@@ -198,9 +172,6 @@ export function thinInk(markup: string) {
 }
 export const svg = (inner: string, c: Palette) =>
   `<svg viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" style="--den-w:${c.w};--den-wd:${c.wd};--den-wh:${c.wh};--den-wo:${c.wo};--den-wo2:${c.wo2}">${DEFS}${thinInk(inner)}</svg>`;
-
-/** The ceiling's shadow and the corners. */
-export const wallShade = `<rect ${WIDE} y="${Y0}" height="${220 - Y0}" fill="url(#den-top)"/><rect ${WIDE} y="${Y0}" height="${460 - Y0}" fill="url(#den-vig)"/>`;
 /**
  * The floor itself, flat under the party: planks, tiles, sand, a rug, a mat,
  * sunlight on it. Everything else that stands on the floor stands behind
@@ -209,66 +180,8 @@ export const wallShade = `<rect ${WIDE} y="${Y0}" height="${220 - Y0}" fill="url
  * `lobby-dens.spec.ts` holds every den to it.
  */
 export const ground = (markup: string) => `<g class="den-ground">${markup}</g>`;
-/**
- * A prop moved back to the wall: its markup, drawn with its foot at `from`,
- * stands with its foot at `to`, `s` times its size (a little smaller, being
- * further away). Its shadow and motion come with it. One standing on the
- * floor (its foot at 470 or lower) is a .den-prop: the Lobby's camera keeps
- * every fighter clear of it (lobby-floor-camera.spec.ts), so it stands at
- * x < 180 or x > 1440, past where a party of four stands.
- */
-export const placed = (
-  markup: string,
-  from: readonly [number, number],
-  to: readonly [number, number],
-  s = 1,
-) =>
-  `<g${to[1] >= 470 ? ' class="den-prop"' : ""} transform="translate(${n(to[0] - s * from[0])} ${n(to[1] - s * from[1])})${s === 1 ? "" : ` scale(${s})`}">${markup}</g>`;
-/** The floor's depth and the wall's foot. */
-export const floorShade = ground(
-  `<rect ${WIDE} y="460" height="${Y1 - 460}" fill="url(#den-floor)"/><path d="M${X0} 460H${X1}" ${K} stroke-width="8"/>`,
-);
 export const shadow = (cx: number, cy: number, rx: number, ry = rx * 0.18) =>
   `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${INK}" opacity=".2"/>`;
-
-/** A string of flags, each swinging a little on its own. */
-export function pennants(
-  x0: number,
-  x1: number,
-  y: number,
-  sag: number,
-  count: number,
-) {
-  let s = `<path d="M${x0} ${y} Q ${(x0 + x1) / 2} ${y + sag * 2} ${x1} ${y}" fill="none" ${K} stroke-width="3"/>`;
-  const cols = [PAPER, HOT, INK, GOLD, SKY];
-  for (let i = 0; i < count; i++) {
-    const t = (i + 0.5) / count,
-      x = n(x0 + (x1 - x0) * t),
-      yy = n(y + 4 * sag * t * (1 - t));
-    s += `<g ${moves("den-sway", -i * 0.37)}><path d="M${x - 22} ${yy - 2} L${x + 22} ${yy + 2} L${x} ${yy + 46} Z" fill="${cols[i % 5]}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M${x - 8} ${yy + 4} L${x + 2} ${yy + 6} L${x - 3} ${yy + 22} Z" fill="#fff" opacity=".35"/></g>`;
-  }
-  return s;
-}
-/** A string of bulbs; `twinkle` makes them breathe one after another. */
-export function bulbs(
-  x0: number,
-  x1: number,
-  y: number,
-  sag: number,
-  count: number,
-  cols = [GOLD, PAPER, "#ff9d8a"],
-  twinkle = false,
-) {
-  let s = `<path d="M${x0} ${y} Q ${(x0 + x1) / 2} ${y + sag * 2} ${x1} ${y}" fill="none" ${K} stroke-width="3"/>`;
-  for (let i = 0; i < count; i++) {
-    const t = (i + 0.5) / count,
-      x = n(x0 + (x1 - x0) * t),
-      yy = n(y + 4 * sag * t * (1 - t) + 16);
-    const glow = `<circle cx="${x}" cy="${yy}" r="30" fill="url(#den-glow)"/>`;
-    s += `${twinkle ? `<g ${moves("den-twinkle", -i * 0.43)}>${glow}</g>` : glow}<rect x="${x - 5}" y="${yy - 16}" width="10" height="8" fill="${INK}"/><circle cx="${x}" cy="${yy}" r="10" fill="${cols[i % cols.length]}" ${K} stroke-width="3"/><circle cx="${x - 3}" cy="${yy - 3}" r="3" fill="#fff" opacity=".8"/>`;
-  }
-  return s;
-}
 /** A wall clock whose second hand goes round. */
 /**
  * A wall clock that keeps the player's own time (owner, 4 Dec: "the clock
@@ -290,43 +203,6 @@ export function clock(x: number, y: number, r: number, now = new Date()) {
     hand = (h: "h" | "m" | "s", body: string) =>
       `<g class="den-hand${h === "s" ? " den-sec" : ""}" data-hand="${h}" data-c="${x} ${y}" transform="rotate(${n(at[h])} ${x} ${y})">${body}</g>`;
   return `${shadow(x + 6, y + 8, r, r)}<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="${PAPER}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="url(#den-ht)" opacity=".5"/>${ticks}${hand("h", `<path d="M${x} ${n(y + r * 0.12)}V${n(y - r * 0.44)}" ${K} stroke-width="${n(Math.max(4, r * 0.13))}" stroke-linecap="round"/>`)}${hand("m", `<path d="M${x} ${n(y + r * 0.14)}V${n(y - r * 0.66)}" ${K} stroke-width="${n(Math.max(3, r * 0.08))}" stroke-linecap="round"/>`)}${hand("s", `<path d="M${x} ${n(y + r * 0.2)}V${n(y - r * 0.72)}" stroke="${HOT}" stroke-width="2" stroke-linecap="round"/>`)}<circle cx="${x}" cy="${y}" r="${n(Math.max(3, r * 0.09))}" fill="${HOT}" ${K} stroke-width="1.5"/><path d="M${n(x - r * 0.62)} ${n(y - r * 0.5)} A ${n(r * 0.8)} ${n(r * 0.8)} 0 0 1 ${n(x - r * 0.1)} ${n(y - r * 0.8)}" fill="none" stroke="#fff" stroke-width="${n(Math.max(2, r * 0.08))}" opacity=".7" stroke-linecap="round"/>`;
-}
-/** A potted plant; its leaves sway a little. */
-export function plant(x: number, y: number, scale = 1, pot = HOT, delay = 0) {
-  return `<g transform="translate(${x} ${y}) scale(${scale})">${shadow(0, 0, 50)}<g ${moves("den-sway-slow den-from-foot", delay)}>
-<path d="M-6 -86c-30-30-70-30-80-60 34-6 66 14 80 44" fill="#5fae5a" ${K} stroke-width="4" stroke-linejoin="round"/>
-<path d="M4 -90c20-40 60-60 90-56-6 34-40 52-86 62" fill="#7cc46a" ${K} stroke-width="4" stroke-linejoin="round"/>
-<path d="M0 -84c-4-50 10-90 30-110 14 30 6 70-24 110" fill="#8fd27a" ${K} stroke-width="4" stroke-linejoin="round"/></g>
-<path d="M-40 -80h80l-12 80h-56Z" fill="${pot}" ${K} stroke-width="5" stroke-linejoin="round"/><rect x="-46" y="-92" width="92" height="16" fill="${pot}" ${K} stroke-width="5"/><path d="M-30 -70l6 60" stroke="#fff" stroke-width="5" opacity=".35"/></g>`;
-}
-/** Planks running away from you, in the den's wood. */
-export function woodFloor(seed: number, base = "wo") {
-  const r = rng(seed);
-  let s = `<rect class="${base}" ${WIDE} y="460" height="${Y1 - 460}"/>`;
-  // Seams run from the wall straight at you, on past the old box's edge.
-  const wide = (Y1 - 460) / 260;
-  for (let i = -19; i <= 19; i++)
-    s += `<path d="M${800 + i * 66} 460 L${n(800 + i * (66 + 170 * wide))} ${Y1}" ${K} stroke-opacity=".22" stroke-width="3"/>`;
-  for (let i = -12; i <= 12; i++) {
-    const y = 480 + r() * 200,
-      t = (y - 460) / 260,
-      w = 66 + 170 * t,
-      x = 800 + i * w + w * 0.15;
-    s += `<path d="M${n(x)} ${n(y)}h${n(w * 0.5)}" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>`;
-  }
-  // Shines on the planks nearer you (drawn after, so the old ones stay put).
-  for (let i = -10; i <= 10; i++) {
-    const y = 730 + r() * (Y1 - 760),
-      t = (y - 460) / 260,
-      w = 66 + 170 * t,
-      x = 800 + i * w + w * 0.15;
-    s += `<path d="M${n(x)} ${n(y)}h${n(w * 0.5)}" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>`;
-  }
-  [520, 600, 690, 800, 930].forEach(
-    (y) =>
-      (s += `<path d="M${X0} ${y}H${X1}" ${K} stroke-opacity=".12" stroke-width="3"/>`),
-  );
-  return ground(s) + floorShade;
 }
 /** A soft leaf, for canopies and hanging plants. */
 export const leaf = (x: number, y: number, s: number, c: string) =>

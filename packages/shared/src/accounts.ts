@@ -77,8 +77,11 @@ export const deletePlayerSchema = z
 export const deleteMyAccountSchema = z
   .object({
     confirm: z.literal(true),
-    /** The player was told their store purchases (the Founder pack) go too. */
+    /** The player was told that the Founder pack goes too. */
     purchasesLost: z.literal(true).optional(),
+    /** Whether the player was told that the coins they bought go too. Missing:
+     * an app from before the coin packs, which can't tell them. */
+    coinsLost: z.boolean().optional(),
   })
   .strict();
 /** The iPhone app's one-time Sign in with Apple code (migration 111). */
@@ -710,6 +713,8 @@ export const partyStateSchema = z
           look: publicLookSchema.optional(),
           /** Their connection dropped: the party keeps their place a while. */
           away: z.boolean().optional(),
+          /** They are at the Plaza now. */
+          plaza: z.boolean().optional(),
           /** Their avatar (avatars.ts). */
           avatar: avatarField,
           /** The den they stand in (lobby-dens.ts): guests see the leader's. */

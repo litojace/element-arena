@@ -1,14 +1,13 @@
 /**
- * The Old Columns (chapter 1; painted by scenery/paint/columns.ts), and
- * after Pangrove's digging (scenery/paint/holes.ts).
+ * The Old Columns (chapter 1; scripts/comic-blender/columns), and
+ * after Pangrove's digging.
  *
  * The cast stands at 14 to 17: before the columns, behind the two near holes
  * (at 11).
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
-import { LOW_LEFT } from "./ground-lights";
 
-/** Level ground, the colonnade's feet along it (columns.ts, the painter). */
+/** Level ground, the colonnade's feet along it. */
 const FLOOR: Floor = {
   eye: 44,
   wall: 26,
@@ -31,7 +30,6 @@ export const COLUMNS_BACKDROPS = {
   columns: {
     layers: { far: FAR, mid: [{ picture: "columns-mid" }] },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   "columns-dug": {
@@ -40,7 +38,6 @@ export const COLUMNS_BACKDROPS = {
       mid: [{ picture: "columns-mid" }, { picture: "columns-holes" }],
     },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
 } satisfies Record<string, Backdrop>;

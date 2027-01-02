@@ -235,11 +235,11 @@ picture, so they hold whichever art is picked.
 
 | Product ID                          | Price (US) | Display name (length) | Description (length)                            |
 | ----------------------------------- | ---------: | --------------------- | ----------------------------------------------- |
-| `com.litojace.elementarena.coins.1` |      $1.99 | 1,100 Coins (11)      | 1,100 coins to spend in the in-game Shop. (41)  |
-| `com.litojace.elementarena.coins.2` |      $4.99 | 2,900 Coins (11)      | 2,900 coins to spend in the in-game Shop. (41)  |
-| `com.litojace.elementarena.coins.3` |      $9.99 | 6,000 Coins (11)      | 6,000 coins to spend in the in-game Shop. (41)  |
-| `com.litojace.elementarena.coins.4` |     $19.99 | 14,000 Coins (12)     | 14,000 coins to spend in the in-game Shop. (42) |
-| `com.litojace.elementarena.coins.5` |     $49.99 | 40,000 Coins (12)     | 40,000 coins to spend in the in-game Shop. (42) |
+| `com.litojace.elementarena.coins.1` |      $1.99 | 2,200 Coins (11)      | 2,200 coins to spend in the in-game Shop. (41)  |
+| `com.litojace.elementarena.coins.2` |      $4.99 | 5,800 Coins (11)      | 5,800 coins to spend in the in-game Shop. (41)  |
+| `com.litojace.elementarena.coins.3` |      $9.99 | 12,000 Coins (12)     | 12,000 coins to spend in the in-game Shop. (42) |
+| `com.litojace.elementarena.coins.4` |     $19.99 | 28,000 Coins (12)     | 28,000 coins to spend in the in-game Shop. (42) |
+| `com.litojace.elementarena.coins.5` |     $49.99 | 80,000 Coins (12)     | 80,000 coins to spend in the in-game Shop. (42) |
 
 ### Languages
 
@@ -253,11 +253,11 @@ Spain, Japan, South Korea or mainland China.
 
 |  Coins | Vietnamese: name, description                              | Spanish (Mexico): name, description                                |
 | -----: | ---------------------------------------------------------- | ------------------------------------------------------------------ |
-|  1,100 | 1.100 xu (8), 1.100 xu để dùng trong Shop của game. (37)   | 1,100 monedas (13), 1,100 monedas para la Tienda del juego. (39)   |
-|  2,900 | 2.900 xu (8), 2.900 xu để dùng trong Shop của game. (37)   | 2,900 monedas (13), 2,900 monedas para la Tienda del juego. (39)   |
-|  6,000 | 6.000 xu (8), 6.000 xu để dùng trong Shop của game. (37)   | 6,000 monedas (13), 6,000 monedas para la Tienda del juego. (39)   |
-| 14,000 | 14.000 xu (9), 14.000 xu để dùng trong Shop của game. (38) | 14,000 monedas (14), 14,000 monedas para la Tienda del juego. (40) |
-| 40,000 | 40.000 xu (9), 40.000 xu để dùng trong Shop của game. (38) | 40,000 monedas (14), 40,000 monedas para la Tienda del juego. (40) |
+|  2,200 | 2.200 xu (8), 2.200 xu để dùng trong Shop của game. (37)   | 2,200 monedas (13), 2,200 monedas para la Tienda del juego. (39)   |
+|  5,800 | 5.800 xu (8), 5.800 xu để dùng trong Shop của game. (37)   | 5,800 monedas (13), 5,800 monedas para la Tienda del juego. (39)   |
+| 12,000 | 12.000 xu (9), 12.000 xu để dùng trong Shop của game. (38) | 12,000 monedas (14), 12,000 monedas para la Tienda del juego. (40) |
+| 28,000 | 28.000 xu (9), 28.000 xu để dùng trong Shop của game. (38) | 28,000 monedas (14), 28,000 monedas para la Tienda del juego. (40) |
+| 80,000 | 80.000 xu (9), 80.000 xu để dùng trong Shop của game. (38) | 80,000 monedas (14), 80,000 monedas para la Tienda del juego. (40) |
 
 ### What the owner does
 
@@ -295,18 +295,19 @@ Replaces the "In-app purchase" paragraph in section 6:
 
 ```notes
 In-app purchases:
-1. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), once per account, unchanged since version 1.1.
-2. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 1,100, 2,900, 6,000, 14,000 and 40,000 in-game coins. They can be bought more than once.
+1. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), once per account. It now gives 12,000 in-game coins; before 2.0 it gave 6,000, and earlier buyers have received the other 6,000. The frame, aura and title are the same.
+2. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 2,200, 5,800, 12,000, 28,000 and 80,000 in-game coins. They can be bought more than once.
 
 To find them: log in with the demo account, then in the Lobby tap Shop, then the last tab, Coins (until it is opened, on a small phone in some languages the tab shows only its coin icon). When an item costs more coins than the player has, a "Buy coins" button leads to the same place.
 
-- Each tile shows a base amount and, from the second pack on, a bonus on top ("5,500" and "+500"); the product's name is their sum (6,000 Coins), and that sum is what arrives. The bonus is a permanent part of the pack, not a limited offer. Nothing is random.
+- Each tile shows a base amount and, from the second pack on, a bonus on top ("11,000" and "+1,000"); the product's name is their sum (12,000 Coins), and that sum is what arrives. The bonus is a permanent part of the pack, not a limited offer. Nothing is random.
 - In the sandbox an account is credited for up to 10 packs a day.
 - Coins buy skins and other looks, pets and Lobby dens. They never expire and can't be traded, sent to another player or cashed out.
 - A pet can help in fights against bots and bosses, never against people.
 - Coins arrive as soon as our server has checked the purchase with the App Store. If the connection drops, the purchase is kept and delivered the next time the player signs in.
 - Coin packs are consumable, so there is nothing to restore: the balance is kept with the player's account and is there on every device. "Restore purchases" is for the Founder Pack.
 - Guests can't buy: they are asked to save their account first, so a purchase is never lost.
+- At launch the coin packs are not on sale in every country; the Shop shows only what the App Store sells to the player.
 ```
 
 To check before it goes out: the path, on the final build.
@@ -366,9 +367,10 @@ deleted, for refunds, accounting and tax, without the account ID.
 
 **The whole page with these words in it:**
 [`apps/client/legal-drafts/privacy-2-0.html`](../apps/client/legal-drafts/privacy-2-0.html),
-every change marked. Nothing serves it (`tests/unit/legal-drafts.test.ts`), and
-that test fails if the live page gets a newer date than the one the draft
-started from. The owner approves it together with the Terms.
+today's live page with the five changes the owner approved on January 1, 2027
+([legal-2-0-changes.md](legal-2-0-changes.md), P1 to P5; point 4 above is live
+already). Nothing serves it (`tests/unit/legal-drafts.test.ts`), and that test
+fails if the live page's words change after the draft started from them.
 
 Nothing changes for a suspended player who deletes the account: we keep no
 trace of the login, as for everyone else.
@@ -377,13 +379,13 @@ trace of the login, as for everyone else.
 
 "Can I buy coins with money?" says "Only in one way". Proposed:
 
-> Yes, in the iPhone app. There are five
-> **coin packs**, which you can buy as often as you like, and the **Founder
-> pack**, a one-time supporter pack with 6,000 coins plus the Founder frame,
-> aura and title, which nothing else gives. Prices are shown in your store's
-> currency. You can also earn coins by playing, and against other players
-> nothing you can buy gives an edge. The website and the browser game sell
-> nothing.
+> Yes, in the iPhone and iPad app. There are five **coin packs**, which you can
+> buy as often as you like, and the **Founder pack**, a one-time supporter pack
+> with 12,000 coins plus the Founder frame, aura and title, which nothing else
+> gives. Prices are shown in your store's currency. They aren't sold in every
+> country yet: the Shop shows what you can buy. You can also earn coins by
+> playing, and against other players nothing you can buy gives an edge. The
+> website and the browser game sell nothing.
 
 A new question, "I bought coins and they aren't here":
 
@@ -399,7 +401,7 @@ And "What happens to my coins after a refund?":
 > the bought coins you still have. If you've spent some, we don't take earned
 > coins to make up the rest. You can go on playing and buying as usual.
 
-### Deleting the account (in the game, English only)
+### Deleting the account (in the game)
 
 The dialog already says that coins go with the account. For a player who ever
 bought a coin pack, one more line, shown the way the Founder pack's is:
@@ -408,15 +410,20 @@ bought a coin pack, one more line, shown the way the Founder pack's is:
 > to another one. Deleting your account doesn't refund a purchase: refunds go
 > through Apple.
 
-**Not in the game yet:** it waits for the owner's yes.
+Built for 2.0, in six languages ([coin-packs.md](coin-packs.md), "Deleting an
+account"). The owner approved the words on January 1, 2027.
 
-These change with 2.0, not before: until then they would be untrue.
+The whole page with these three answers waits in
+[`apps/client/legal-drafts/support-coin-packs.html`](../apps/client/legal-drafts/support-coin-packs.html).
+They go up before `COIN_PACKS_ENABLED` is switched on, and not before 2.0's
+server ([coin-packs-launch-day.md](coin-packs-launch-day.md), step 2). Every
+legal change of 2.0 on one page: [legal-2-0-changes.md](legal-2-0-changes.md).
 
 ## 6. The Terms page (legal text, English only)
 
 **The draft:** [`apps/client/legal-drafts/terms.html`](../apps/client/legal-drafts/terms.html),
-in the privacy page's look (second draft, 25 Dec 2026). It ends with the open
-questions. Text marked "[Open: …]" waits for the owner. No lawyer has read it.
+today's live page with the changes the owner approved on January 1, 2027
+([legal-2-0-changes.md](legal-2-0-changes.md), T1 to T3). No lawyer has read it.
 
 It is not in the game's build or on the website, and nothing links to it:
 `tests/unit/legal-drafts.test.ts` checks the folders we serve, and
@@ -485,8 +492,9 @@ owner is asked again then, and the legal name is filled in at that moment.
 
 ### Left open on purpose
 
-- **The legal name.** Marked in the draft, filled in only at publishing. No
-  name, address or phone number of the owner goes into this repository.
+- **The legal name.** The pages hold `{{LEGAL_NAME}}`, and Render fills it in
+  ([terms-of-use.md](terms-of-use.md)). No name, address or phone number of the
+  owner goes into this repository.
 - **Copyright.** The paragraph is a fair rule. The protection of section 512 of
   the US copyright law also needs an agent registered with the
   [Copyright Office](https://www.copyright.gov/dmca-directory/), for a fee (6
@@ -497,29 +505,38 @@ Not read at the source, because neither site opens from our sessions: Apple's
 standard license (its 50 dollar limit) and section 17500.6 of California's
 Business and Professions Code (AB 2426).
 
-### To publish it, with 2.0 and once the owner says yes
+### To publish it, with 2.0
 
-On 2.0's branch, so that all of it goes up in the merge of 2.0, never before.
+[terms-of-use.md](terms-of-use.md), "To publish 2.0's words".
 
-The Terms and the privacy page are live since December 31, 2026
-([terms-of-use.md](terms-of-use.md)), without the coin packs. So 2.0 changes
-two live pages; it doesn't publish new ones.
+### Questions for a lawyer
 
-1. Bring the live pages' newer words into the two drafts (they say so in their
-   notice), and show the owner what then differs from the live pages. Put the
-   fingerprints the test prints in `tests/unit/legal-drafts.test.ts`.
-2. Move the words into `apps/client/public/terms.html` and `privacy.html`,
-   without the draft notice, the marks, the questions, `data-legal-draft` and
-   the `noindex` line. The name stays `{{LEGAL_NAME}}`, never written out.
-3. Put 2.0's day in both pages (twice in each).
-4. Run `node apps/site/tools/legal-pages.mjs` for the website's copies, and
-   delete the two drafts.
-5. Set `TERMS_VERSION` in `packages/shared/src/terms.ts` to that day: everyone
-   is asked again.
-6. Only then build the app that goes to Apple: it carries that date. An older
-   build would never ask, and would show no link to the page.
+They stood at the end of the draft; no answer is needed to publish.
 
-### How the game asks (built, off until step 5)
+- Players can be 13. The Terms ask for a parent's permission under 18; the game
+  doesn't check it. In California a minor can usually undo a contract, so a
+  parent may ask for money back. Is anything more needed before a 13 to 17 year
+  old buys coins?
+- Do US states' rules on gift cards, stored value or unclaimed property apply to
+  coins that are bought?
+- The player sees one balance. Bought coins (bonus included) and earned coins are
+  told apart in our records, with earned coins spent first. Is that enough for
+  refunds and for the laws we sell under?
+- A refund takes back bought coins only. If our records ever didn't add up for a
+  player, the balance alone would decide, and we would be told to look at it. Is
+  that fair and allowed as written?
+- In the United Kingdom, is Apple's own wording at the purchase enough for the 14
+  day right to cancel, or is anything asked of us? Does any rule like the
+  European ones reach Switzerland, on sale from the first day?
+- The Founder pack went off sale in the European Union on December 25, 2026, and
+  players there who bought it keep it. Is the developer a "trader" under the
+  Digital Services Act for those sales? The status is being verified by Apple:
+  see App Store Connect.
+- Is registering a copyright agent (section 512) worth it for player pictures?
+- May the pages be in English only, when the game has six languages and is played
+  in many countries?
+
+### How the game asks
 
 - Between sign-in and the Lobby: the panel with both pages, **Agree** and **Log
   out**. New and existing players, guests too. Once for each `TERMS_VERSION`; a
@@ -624,12 +641,12 @@ Built on 25 Dec 2026, as proposed: a refund takes back only coins that were
 bought, with earned coins spent first. How it works, and what to do when a
 ledger doesn't add up: [coin-packs.md](coin-packs.md), "Refunds".
 
-| Example: 3,000 earned, buys 6,000, spends 4,000, earns 500, refund | Coins |
-| ------------------------------------------------------------------ | ----: |
-| Balance before the refund                                          | 5,500 |
-| Of it, bought                                                      | 5,000 |
-| Taken back                                                         | 5,000 |
-| Left to the player                                                 |   500 |
+| Example: 3,000 earned, buys 12,000, spends 4,000, earns 500, refund |  Coins |
+| ------------------------------------------------------------------- | -----: |
+| Balance before the refund                                           | 11,500 |
+| Of it, bought                                                       | 11,000 |
+| Taken back                                                          | 11,000 |
+| Left to the player                                                  |    500 |
 
 Earned first leaves little to gain from buying, spending and asking for the
 money back. Its cost: more of a balance counts as bought and unspent, which

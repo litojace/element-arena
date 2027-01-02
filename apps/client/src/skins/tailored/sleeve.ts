@@ -42,6 +42,8 @@ export interface SleeveCut {
   /** How deep the elbow creases. */
   crush?: number;
 }
+/** The middle of the body, which an arm's outer side faces away from. */
+const BODY_MIDDLE = 100;
 const LIGHT: Pt = [-0.55, -0.84];
 const PLACES = 11;
 /** How far an open end bows toward the paw, unless its cut says so. */
@@ -83,7 +85,15 @@ function sleeve(
     },
   );
   const inner = innerSide(spots),
-    outer: Side = inner === 1 ? -1 : 1,
+    // A raised arm is straight: its outer side is the one away from the body.
+    outer: Side =
+      sewn === "shoulder"
+        ? spots[0].x < BODY_MIDDLE
+          ? 1
+          : -1
+        : inner === 1
+          ? -1
+          : 1,
     lit = litSide(spots),
     end = spots[PLACES - 1];
   const edge = (way: Side) => spots.map((spot) => beside(spot, way));
@@ -176,7 +186,7 @@ function sleeve(
       true,
     ) +
       bends.join("") +
-      (sewn === "under" ? shoulderCloth(k, fabric) : "") +
+      (sewn !== "across" ? shoulderCloth(k, fabric) : "") +
       headShade(k, fabric) +
       (worn?.(spots) ?? "") +
       cuffArt,

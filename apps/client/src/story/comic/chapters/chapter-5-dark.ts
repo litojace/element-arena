@@ -5,7 +5,7 @@
  * (c5-t8), which joins comics.ts with the rest of its panels.
  */
 import type { ComicPage } from "../comic-types";
-import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
+import { HUM_IN_THE_DARK } from "../cues/notes";
 
 export const CHAPTER_5_IN_THE_DARK: ComicPage = {
   id: "in-the-dark",
@@ -17,15 +17,11 @@ export const CHAPTER_5_IN_THE_DARK: ComicPage = {
       cues: [
         {
           at: 300,
-          cue: "keeperNote",
-          semitones: KEEPER_NOTES.sol,
-          // Far off, and still the most there is to hear: at the 0.3 of
-          // chapter 2's dark page the hums would be louder than it.
+          cue: "givesSol",
           volume: 0.6,
         },
-        { at: 1600, cue: "mm", volume: HUM_IN_THE_DARK },
-        { at: 3200, cue: "mm", volume: HUM_IN_THE_DARK },
-        { at: 3800, cue: "scuffle" },
+        { at: 1600, cue: "fawnChecks", volume: HUM_IN_THE_DARK },
+        { at: 3200, cue: "fawnChecksAgain", volume: HUM_IN_THE_DARK },
       ],
       actors: [],
       sounds: [

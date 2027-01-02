@@ -49,7 +49,6 @@ const close = (
           ...face,
         },
       ],
-      cues: [{ at: 200, cue: "lanternCreak", volume: 0.8 }],
       bubbles: [
         { who: "duskveil", line: answer, left: 50, right: 3, top: 6, at: 400 },
         {
@@ -123,6 +122,8 @@ export const CHAPTER_3_OPENING: Comic = {
               noShadow: "behind a thing",
               spot: { x: 16.5, bottom: 9.5, height: 20 },
               begins: { x: GLIDE.from },
+              // (The boat glides in under it.)
+              stillComes: { at: 2700, ms: 500, lowOnly: true },
               legs: [{ at: 0, ms: GLIDE.ms, to: { x: 0 } }],
             },
             {
@@ -133,6 +134,7 @@ export const CHAPTER_3_OPENING: Comic = {
               tag: true,
               spot: JETTY,
               begins: { x: BOW.x + GLIDE.from, up: BOW.up },
+              stillComes: { at: GLIDE.ms + 200, ms: 300, lowOnly: true },
               legs: [
                 { at: 0, ms: GLIDE.ms, to: BOW },
                 { at: GLIDE.ms + 100, ms: 480, to: { x: 0, up: 0 }, leap: 9 },
@@ -153,7 +155,6 @@ export const CHAPTER_3_OPENING: Comic = {
           cues: [
             // Its last strokes, done just before it stops.
             { at: 900, cue: "oars", ofMotion: true },
-            { at: 3400, cue: "copyGiggle", volume: 0.6 },
           ],
           bubbles: [
             {
@@ -256,12 +257,7 @@ export const CHAPTER_3_OPENING: Comic = {
               until: 2100,
             },
           ],
-          cues: [
-            { at: PHFF.at, cue: "puff" },
-            { at: 1800, cue: "copyGiggle", volume: 0.8 },
-            { at: 2500, cue: "copyGiggle", volume: 0.6, semitones: 3 },
-            { at: 3200, cue: "copyGiggle", volume: 0.7, semitones: -3 },
-          ],
+          cues: [{ at: PHFF.at, cue: "puff" }],
           bubbles: [
             {
               who: "inkpurrCopy",
@@ -370,10 +366,8 @@ export const CHAPTER_3_OPENING: Comic = {
               at: 1400,
             },
           ],
-          cues: [
-            { at: 550, cue: "whoosh" },
-            { at: 1400, cue: "boo" },
-          ],
+          // Up out of the hedge.
+          cues: [{ at: 800, cue: "whoosh", cutAfter: 600 }],
           bubbles: [
             {
               who: "duskveil",

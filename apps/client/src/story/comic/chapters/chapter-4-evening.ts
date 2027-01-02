@@ -28,7 +28,6 @@ const nobodysSlept: ComicPanel = {
   backdrop: "heights-lookout",
   width: 1,
   ms: 5000,
-  cues: [{ at: 0, cue: "breeze", volume: 0.6 }],
   camera: {
     from: { x: 0, y: -3, zoom: 1.08 },
     to: { x: 0, y: -14, zoom: 1.32 },
@@ -86,7 +85,6 @@ const nobodysSlept: ComicPanel = {
 const midnightSun: ComicPanel = {
   ...nobodysSlept,
   ms: 3200,
-  cues: [{ at: 0, cue: "breeze", volume: 0.6 }],
   camera: {
     from: { x: -6, y: -24, zoom: 1.6 },
     to: { x: -10, y: -30, zoom: 1.8 },
@@ -117,12 +115,11 @@ const inTheDark: ComicPanel = {
   width: 1,
   ms: 5500,
   cues: [
-    { at: 400, cue: "mm", volume: HUM_IN_THE_DARK },
-    { at: 1400, cue: "mm", volume: HUM_IN_THE_DARK },
-    { at: 2000, cue: "muffled" },
+    { at: 400, cue: "fawnPleased", volume: HUM_IN_THE_DARK },
+    { at: 1400, cue: "fawnPleased", volume: HUM_IN_THE_DARK },
+    { at: 2000, cue: "muffled", volume: 0.5 },
     // The word never finishes.
-    { at: 2400, cue: "mm", volume: HUM_IN_THE_DARK, cutAfter: 420 },
-    { at: 2900, cue: "gasp", volume: 0.5 },
+    { at: 2400, cue: "fawnBreaksOff", volume: HUM_IN_THE_DARK },
   ],
   actors: [],
   sounds: [

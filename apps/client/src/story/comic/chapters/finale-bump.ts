@@ -38,7 +38,7 @@ export const FINALE_BUMP: Comic = {
           width: 1,
           ms: DO_AT + 6300,
           cues: [
-            { at: TOUCH, cue: "bonk", volume: 0.7, carried: true },
+            { at: TOUCH, cue: "softBump", carried: true },
             { at: DO_AT, cue: "eighthNote", carried: true },
           ],
           camera: {

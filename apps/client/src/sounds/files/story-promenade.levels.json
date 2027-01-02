@@ -6,28 +6,16 @@
     "recipeFull": -45
   },
   "story-crowd-gasp": {
-    "phone": -17.9,
-    "full": -18.2,
+    "phone": -12.8,
+    "full": -15.6,
     "recipePhone": -38.3,
     "recipeFull": -41.9
-  },
-  "story-flap": {
-    "phone": -15.7,
-    "full": -15.3,
-    "recipePhone": -41.7,
-    "recipeFull": -43.4
   },
   "story-flutter": {
     "phone": -16.6,
     "full": -17.2,
     "recipePhone": -46.2,
     "recipeFull": -47.8
-  },
-  "story-frog": {
-    "phone": -14.1,
-    "full": -15.6,
-    "recipePhone": -45.4,
-    "recipeFull": -46.8
   },
   "story-glass-chime": {
     "phone": -19.6,
@@ -47,24 +35,6 @@
     "recipePhone": -43.9,
     "recipeFull": -45.2
   },
-  "story-polish": {
-    "phone": -17.4,
-    "full": -18.3,
-    "recipePhone": -44.8,
-    "recipeFull": -45.4
-  },
-  "story-scuffle": {
-    "phone": -22.6,
-    "full": -20.7,
-    "recipePhone": -49.3,
-    "recipeFull": -50.5
-  },
-  "story-shell-hum": {
-    "phone": -11.8,
-    "full": -13.1,
-    "recipePhone": -42.1,
-    "recipeFull": -45.8
-  },
   "story-shell-scrape": {
     "phone": -16.3,
     "full": -16.5,
@@ -82,12 +52,6 @@
     "full": -24.1,
     "recipePhone": -41.6,
     "recipeFull": -43
-  },
-  "story-sigh": {
-    "phone": -14,
-    "full": -16,
-    "recipePhone": -47,
-    "recipeFull": -50.8
   },
   "story-sizzle": {
     "phone": -18.2,

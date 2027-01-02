@@ -1,5 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openHub, openPlayModes, settle, skipTour, snap } from "./helpers";
+import {
+  hubMenu,
+  openHub,
+  openPlayModes,
+  settle,
+  skipTour,
+  snap,
+} from "./helpers";
 
 // Features that open by level (feature-unlocks.ts): a new player's Lobby
 // shows every button, the side systems with a padlock and the level that
@@ -386,6 +393,69 @@ for (const size of SIZES) {
     }
   });
 }
+
+/** A level gained with a screen open, as by a mission's XP claimed on it. */
+async function reach(page: Page, level: keyof typeof XP) {
+  await page.evaluate((xp) => {
+    const w = window as any;
+    w.__economyPatch.journey.xp = xp;
+    w.__sock.fire("economy-changed");
+  }, XP[level]);
+  await expect(
+    page.getByText(`Lv ${level}`, { exact: true }).first(),
+  ).toBeVisible();
+}
+
+test("a level gained on another screen shows what it unlocked as that screen closes", async ({
+  page,
+}) => {
+  await playerAt(page, 1, { matches: 1, seen: 1 });
+  const errors = await openHub(page);
+  const sheet = page.locator("[data-ui-confirm] .ui-modal");
+  await hubMenu(page, "fighters");
+  await expect(page.locator(".roster-room")).toBeVisible();
+  await reach(page, 2);
+  await expect(sheet).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(sheet.locator(".ui-title")).toHaveText("Unlocked: Boss Raids");
+  // Once: closing another screen later brings no second one.
+  await sheet.locator("[data-ui-cancel]").click();
+  await expect(sheet).toHaveCount(0);
+  await hubMenu(page, "fighters");
+  await expect(page.locator(".roster-room")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".roster-room:visible")).toHaveCount(0);
+  await page.waitForTimeout(600);
+  await expect(sheet).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("a screen that closes to start a match brings no sheet while the room is made", async ({
+  page,
+}) => {
+  await playerAt(page, 1, { matches: 0, seen: 1 });
+  const errors = await openHub(page);
+  await page.locator("#lobby-guide").click();
+  const go = page.locator('[data-guide] [data-guide-go="bot"]');
+  await expect(go).toBeVisible();
+  await reach(page, 2);
+  // A slow server: the match is asked for and not there yet.
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__reply = (ev: string) => {
+      w.__asked = [...(w.__asked ?? []), ev];
+      return new Promise(() => {});
+    };
+  });
+  await go.click();
+  await expect
+    .poll(() => page.evaluate(() => (window as any).__asked))
+    .toContain("bot-match");
+  await page.waitForTimeout(1000);
+  await expect(page.locator("[data-guide]")).toHaveCount(0);
+  await expect(page.locator("[data-ui-confirm]")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
 
 test("levels gained together show in one sheet, and an account seen for the first time gets none", async ({
   page,

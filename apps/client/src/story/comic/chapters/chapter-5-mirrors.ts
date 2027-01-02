@@ -79,7 +79,7 @@ const hush: ComicPanel = {
   actors: [
     { ...WALTZ, turns: [{ at: 500, facing: "right" }] },
     // To the Atrium, away from the hedge.
-    { ...MADAME_SUNNY, turns: [{ at: 900, facing: "right" }], tilt: 5 },
+    { ...MADAME_SUNNY, turns: [{ at: 900, facing: "right" }], lean: 5 },
     YOU,
   ],
   cues: [{ at: 0, cue: "shimmer" }],
@@ -129,7 +129,7 @@ const beingKind: ComicPanel = {
   actors: [
     {
       ...MADAME_SUNNY,
-      tilt: 5,
+      lean: 5,
       facing: "down",
       glasses: { pair: "lilac", slipped: 0.35 },
       spot: { x: 37, bottom: 10, height: 27 },
@@ -137,7 +137,6 @@ const beingKind: ComicPanel = {
     { ...WALTZ, spot: { x: 69, bottom: 10, height: 26 } },
     { ...YOU, tag: false, spot: { x: 84, bottom: 10, height: 37 } },
   ],
-  cues: [{ at: 6600, cue: "sigh", volume: 0.7 }],
   bubbles: [
     {
       who: "madameSunny",
@@ -229,7 +228,6 @@ const streetIsFull: ComicPanel = {
       spot: { x: 35, bottom: 14, height: 35 },
     },
   ],
-  cues: [{ at: 1400, cue: "crowdGasp", volume: 0.5 }],
   bubbles: [
     {
       who: "sunbara",

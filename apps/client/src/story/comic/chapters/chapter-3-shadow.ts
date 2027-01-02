@@ -7,25 +7,18 @@
  */
 import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 import { noteBack } from "../hum-so-far";
-import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
-
-/** Where the hung lantern is, percent of the panel: everybody in its light
- *  has one shadow, away from it. A copy has none. */
-const LANTERN = 32;
+import { HUM_IN_THE_DARK } from "../cues/notes";
 
 /** The real one, in that light: the only cat with a shadow. */
 const inkpurr = {
   who: "inkpurr",
   pose: "sit",
-  lamp: LANTERN,
-  clearShadow: true,
-  // (That one starts at its foot: a second would lie on its lit side.)
-  noShadow: "painted",
 } satisfies Partial<ComicActor>;
 
-/** The two rows of panel 12: the friends round the real one, and the copies
- *  behind them, before the back post's foot. */
-const FRONT = 15;
+/** The two rows of panel 12: the friends round the real one, about level with the
+ *  front posts' feet, so that no shadow climbs one; and the copies behind
+ *  them, before the back post's foot. */
+const FRONT = 13;
 const BACK = 24;
 /** Where the real one stands in it. */
 const HOME = 40;
@@ -74,28 +67,25 @@ const FRIENDS: ComicActor[] = [
   },
   {
     who: "shadopus",
-    lamp: LANTERN,
     pose: "idle",
     facing: "right",
-    spot: { x: 20, bottom: FRONT, height: 32 },
+    spot: { x: 24.5, bottom: FRONT, height: 32 },
   },
   {
     who: "duskveil",
-    lamp: LANTERN,
     pose: "idle",
     facing: "left",
     emptyHands: true,
-    // (Clear of the yard's right post on every phone.)
-    spot: { x: 81, bottom: FRONT, height: 34 },
+    // (Its shadow too is clear of the yard's right post.)
+    spot: { x: 77.5, bottom: FRONT, height: 34 },
   },
   {
     who: "you",
-    lamp: LANTERN,
     pose: "idle",
     facing: "left",
     tag: true,
     // (Room for the third copy's tail, whatever the language.)
-    spot: { x: 73, bottom: FRONT, height: 33 },
+    spot: { x: 70, bottom: FRONT, height: 33 },
   },
 ];
 
@@ -128,26 +118,23 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "duskveil",
-              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               emptyHands: true,
-              spot: { x: 57, bottom: 18, height: 34 },
+              spot: { x: 52, bottom: 18, height: 34 },
             },
             {
               who: "you",
-              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 68, bottom: 18, height: 33 },
+              spot: { x: 61.5, bottom: 18, height: 33 },
             },
             {
               who: "shadopus",
-              lamp: LANTERN,
               pose: "idle",
               facing: "left",
-              spot: { x: 80, bottom: 18, height: 32 },
+              spot: { x: 72.5, bottom: 18, height: 32 },
             },
           ],
           cues: [{ at: 1400, cue: "breath" }],
@@ -188,7 +175,6 @@ export const CHAPTER_3_SHADOW: Comic = {
               spot: { x: 42, bottom: 18.9, height: 18.6 },
             },
           ],
-          cues: [{ at: 0, cue: "flame", volume: 0.5 }],
           bubbles: [
             {
               who: "inkpurr",
@@ -245,7 +231,6 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "duskveil",
-              lamp: LANTERN,
               pose: "sit",
               facing: "right",
               emptyHands: true,
@@ -253,14 +238,12 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "you",
-              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 68, bottom: 18, height: 33 },
+              spot: { x: 59.5, bottom: 18, height: 33 },
             },
           ],
-          cues: [{ at: 0, cue: "flame", volume: 0.6 }],
           bubbles: [
             {
               who: "duskveil",
@@ -291,8 +274,9 @@ export const CHAPTER_3_SHADOW: Comic = {
         {
           ...AT_ITS_FEET,
           ms: 4600,
+          // One for each copy that comes up.
+          cues: [{ at: 200, cue: "pop", repeat: { times: 3, every: 300 } }],
           actors: [copy(47.5, 200), copy(54, 500), copy(60.5, 800), ...FRIENDS],
-          cues: [{ at: 200, cue: "pops" }],
           bubbles: [
             {
               who: "shadopus",
@@ -405,7 +389,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               spot: { x: HOME, bottom: FRONT, height: 17 },
             },
           ],
-          cues: [{ at: 600, cue: "pops", semitones: -4, volume: 0.7 }],
+          cues: [{ at: 600, cue: "pops", semitones: -4 }],
           bubbles: [
             {
               who: "inkpurr",
@@ -472,10 +456,11 @@ export const CHAPTER_3_SHADOW: Comic = {
               at: 2800,
             },
           ],
+          // The lanterns catch, group by group, and then the note.
           cues: [
             { at: 600, cue: "lanternCatch" },
-            { at: 1400, cue: "lanternCatch", semitones: 4, volume: 0.9 },
-            { at: 2800, cue: "keeperNote", semitones: KEEPER_NOTES.mi },
+            { at: 1400, cue: "lanternCatch", semitones: 4 },
+            { at: 2800, cue: "givesMi" },
           ],
           bubbles: [
             {
@@ -553,23 +538,19 @@ export const CHAPTER_3_SHADOW: Comic = {
           cues: [
             {
               at: 0,
-              cue: "keeperNote",
-              semitones: KEEPER_NOTES.mi,
+              cue: "givesMi",
               volume: 0.25,
             },
-            { at: 1200, cue: "mm", semitones: 2, volume: HUM_IN_THE_DARK },
+            { at: 1200, cue: "fawnMisses", volume: HUM_IN_THE_DARK },
             {
               at: 2000,
-              cue: "mm",
-              semitones: KEEPER_NOTES.mi,
+              cue: "fawnCloser",
               volume: HUM_IN_THE_DARK,
             },
             {
               at: 2600,
-              cue: "mm",
-              semitones: KEEPER_NOTES.mi + 12,
+              cue: "fawnGotIt",
               volume: 2 * HUM_IN_THE_DARK,
-              cutAfter: 400,
             },
             { at: 3000, cue: "tinyBump" },
           ],

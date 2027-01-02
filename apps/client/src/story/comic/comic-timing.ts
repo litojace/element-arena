@@ -12,6 +12,8 @@ import {
   type ToldFace,
 } from "../../art/story-faces";
 import type { AnyMood } from "../../creature-design";
+import { moodsOf } from "./acting/acts";
+import { lidsAt } from "./acting/turn-lids";
 import { BACKDROPS } from "./backdrops";
 import { panelCaption } from "./comic-caption";
 import type {
@@ -22,6 +24,7 @@ import type {
   Facing,
   ThingInHand,
 } from "./comic-types";
+import { CRUMBLES } from "./cast/stone-coat/times";
 import { timingEnds, type PictureTiming } from "./timed-picture";
 
 /** A panel with no camera of its own pushes in slowly. */
@@ -61,6 +64,17 @@ export const throughCamera = (
   y: height / 2 + (point.y - height / 2) * shot.zoom + (shot.y / 100) * height,
 });
 
+/** What a camera shows for as long as it moves, percent of the panel: its left,
+ *  its right and its foot. */
+export function alwaysSeen({ from, to }: NonNullable<ComicPanel["camera"]>) {
+  const shots = [from, to];
+  return {
+    left: Math.max(0, ...shots.map((s) => 50 - (50 + s.x) / s.zoom)),
+    right: Math.min(100, ...shots.map((s) => 50 + (50 - s.x) / s.zoom)),
+    foot: Math.max(0, ...shots.map((s) => 50 - (50 - s.y) / s.zoom)),
+  };
+}
+
 /** Ease in and out: gentle at both ends. */
 export const easeInOut = (k: number) => {
   const t = Math.min(1, Math.max(0, k));
@@ -94,10 +108,12 @@ export function panelMs(panel: ComicPanel, words: (key: string) => string) {
   return Math.max(...ends);
 }
 
-/** The pictures of a panel that may come, move or go: its place's, its props. */
+/** The pictures of a panel that may come, move or go: its place's, its props,
+ *  its moving water. */
 const picturesOf = (panel: ComicPanel): PictureTiming[] => [
   ...Object.values(BACKDROPS[panel.backdrop].layers).flat(),
   ...(panel.props ?? []).filter((p) => "picture" in p),
+  ...(panel.waters ?? []),
 ];
 
 /**
@@ -114,7 +130,8 @@ export const opensAt = (
   return still ? touched : 0;
 };
 
-/** When everything in the panel has started and landed (its motion ends). */
+/** When everything in the panel has started and landed (its motion ends). What
+ *  anyone acts (ComicActor.acts) holds no page up: it goes on under the words. */
 export function motionEnds(panel: ComicPanel) {
   const camera = cameraOf(panel);
   // (A camera that starts late ends late; one that starts at once may
@@ -123,6 +140,7 @@ export function motionEnds(panel: ComicPanel) {
   for (const a of panel.actors) {
     if (a.leans) ends.push(a.leans.at + a.leans.ms);
     if (a.changes) ends.push(a.changes.at + a.changes.ms);
+    if (a.stone?.wakes !== undefined) ends.push(a.stone.wakes + CRUMBLES.ends);
     for (const s of [
       a.walkIn && { at: 0, ...a.walkIn },
       a.rise,
@@ -159,28 +177,29 @@ const BUBBLE_MS = 340;
 export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
   Math.max(0, ...bubbles.map((b) => (b.at ?? 0) + BUBBLE_MS));
 
-/** With a figure this high up (percent of the panel), its shadow is half as
- *  dark, and that much higher, twice as wide. */
-const SHADE_HALF_DARK = 14,
-  SHADE_TWICE_WIDE = 40;
-
-/** A hop's: it draws in by at most this share, half of that at HOP_HALF of
- *  the figure's height, where it is also half as dark. */
-const HOP_DRAWS_IN = 0.5,
-  HOP_HALF = 0.2;
+/** A figure so high up, in its own heights, has a shadow as wide, soft and pale
+ *  as one gets; and from so high on a tail's reach is none of it. (As in the
+ *  films, where it takes nearly a whole height: our cheers hop a third.) */
+const HIGH = 0.5,
+  WIDEST = 1.4,
+  PALEST = 0.3,
+  NO_TAIL = 0.12;
 
 /**
- * What is left of a figure's shadow with it `aloft` over the ground and
- * `alpha` of it showing: how big, and how dark. The higher, the wider and the
- * paler. It pales more slowly than the figure fades, or that of an Echo,
- * which is always see-through, is lost on a dark floor. In a `hop` (its own
- * move's, in figure heights) it draws in under the feet and pales with them.
+ * What is left of a figure's shadow with it `up` over the ground, in its own
+ * heights (on its way through the air, or in a hop), and `alpha` of it
+ * showing: how big, how dark, how much of its dark core, and of its reach to a
+ * tail. The higher, the wider, the softer, the paler and the rounder. It pales more slowly than the figure
+ * fades, or that of an Echo, which is always see-through, is lost on a dark
+ * floor.
  */
-export function shadeLeft(aloft: number, alpha: number, hop = 0) {
-  const off = hop / (hop + HOP_HALF);
+export function shadeLeft(up: number, alpha: number) {
+  const high = Math.min(1, Math.max(0, up) / HIGH);
   return {
-    size: (1 + aloft / SHADE_TWICE_WIDE) * (1 - HOP_DRAWS_IN * off),
-    dark: (Math.sqrt(alpha) / (1 + aloft / SHADE_HALF_DARK)) * (1 - off),
+    size: 1 + (WIDEST - 1) * high,
+    dark: Math.sqrt(alpha) * (1 - (1 - PALEST) * high),
+    core: 1 - high,
+    tail: 1 - Math.min(1, Math.max(0, up) / NO_TAIL),
   };
 }
 
@@ -227,6 +246,8 @@ export interface ActorFrame {
   /** Its face now, if the data gives one (else its pose's own). */
   mood?: AnyMood;
   gaze?: Gaze;
+  /** How far its turns leave its eyes open (acting/turn-lids.ts). */
+  lids?: number;
   /** Its eyes are closed in sleep. */
   asleep: boolean;
   /** How far it has changed into its next look, 0 to 1 (ComicActor.changes). */
@@ -354,7 +375,7 @@ export function poundAt(
 /** An actor's face at `ms`: its last mood change by then, or its first mood. */
 export function moodAt(a: ComicActor, ms: number): AnyMood | undefined {
   let mood = a.mood;
-  for (const m of a.moods ?? []) if (m.at <= ms) mood = m.mood;
+  for (const m of moodsOf(a)) if (m.at <= ms) mood = m.mood;
   return mood;
 }
 
@@ -367,7 +388,7 @@ export function gazeAt(a: ComicActor, ms: number): Gaze | undefined {
 
 /** Every face an actor has in its panel that not every rig has loaded. */
 export function toldFaces(a: ComicActor): ToldFace[] {
-  const changes = [...(a.moods ?? []), ...(a.gazes ?? [])].map(({ at }) => at);
+  const changes = [...moodsOf(a), ...(a.gazes ?? [])].map(({ at }) => at);
   const faces = [-1, ...changes]
     .map((ms) => ({ mood: moodAt(a, ms) ?? "normal", gaze: gazeAt(a, ms) }))
     .filter((face) => !isEverydayFace(face));
@@ -438,6 +459,70 @@ export const stillAlpha = (a: ComicActor): number =>
     },
     Infinity,
   );
+
+/** How long a still takes to show, there as its figure lands from a fall, or
+ *  gets to its spot from outside the picture, ms. */
+const LANDS_IN_STILLS_MS = 200;
+const ARRIVES_IN_STILLS_MS = 300;
+
+/** A fade that is over at `end`. */
+const fadeTo = (end: number, ms: number) => ({ at: end - ms, ms });
+
+/** How much of a panel a resting camera (1.04 and up) keeps out of sight at
+ *  each side, percent. */
+const OUT_OF_SIGHT = 2;
+
+/** Whether it starts where nobody sees it: its middle is past a side of the
+ *  picture, all of it is over it, or it is down behind a thing. */
+function startsUnseen({ spot, walkIn, begins, noShadow }: ComicActor) {
+  if (!walkIn && !begins) return false;
+  const { x = 0, up = 0 } = begins ?? {};
+  const middle = spot.x + x + (walkIn?.from ?? 0);
+  return (
+    middle <= OUT_OF_SIGHT ||
+    middle >= 100 - OUT_OF_SIGHT ||
+    spot.bottom + up >= 100 ||
+    (noShadow === "behind a thing" && up <= -spot.height)
+  );
+}
+
+/** When somebody who wasn't there at first is, if it can't walk, climb or drop
+ *  in: it fades in where it will stand. */
+function showsInPlace(a: ComicActor): { at: number; ms: number } | undefined {
+  const { comes, rise, fall } = a;
+  if (comes) return comes;
+  if (rise) return { at: rise.at, ms: rise.ms / 2 };
+  if (fall)
+    return fadeTo(fall.at + fall.ms, Math.min(LANDS_IN_STILLS_MS, fall.ms));
+  return startsUnseen(a)
+    ? fadeTo(arrivesAt(a), ARRIVES_IN_STILLS_MS)
+    : undefined;
+}
+
+/** When a live figure shows with Reduce motion, if not from the start. */
+function showsCalmly(a: ComicActor) {
+  const { comes, stillComes } = a;
+  if (comes || !stillComes) return showsInPlace(a);
+  return stillComes.lowOnly ? undefined : stillComes;
+}
+
+/**
+ * The one fade a figure's still has while its panel plays in stills (Low
+ * graphics), from `there` of it at `at` to how it ends: it comes when its
+ * figure would, or goes. (Somebody of a layer fades with its picture.)
+ */
+export function fadeInStills(
+  a: ComicActor,
+): { at: number; ms: number; there: number } | undefined {
+  if (a.layer) return undefined;
+  if (a.leaves?.inStills) {
+    const { at, ms } =
+      a.leaves.inStills === true ? a.leaves : a.leaves.inStills;
+    return { at, ms, there: alphaAt(a, a.leaves.at) };
+  }
+  const shows = a.stillComes ?? showsInPlace(a);
+  return shows && { at: shows.at, ms: shows.ms, there: 0 };
+}
 
 /** How long someone takes to walk at its own pace, or to stop: a step. */
 const STEP_MS = 260;
@@ -544,8 +629,8 @@ const BLINK_MS = 1500;
  * An actor's frame at `ms`, given the frame before at `last` (so each beat
  * triggers once). Before its first beat a triggered pose stands idle.
  * With Reduce motion (`still`) it still changes pose, as the stages' rigs
- * do, but walks, rises and falls in no steps: it stands at its place, and a
- * rise or a fall is a cut.
+ * do, but walks, rises and falls in no steps: it stands at its place, and who
+ * comes in from outside, rises or falls fades in there.
  */
 export function actorFrame(
   a: ComicActor,
@@ -568,6 +653,7 @@ export function actorFrame(
     speed: 0,
     mood: moodAt(a, ms),
     gaze: gazeAt(a, ms),
+    lids: lidsAt(a, ms),
     asleep: asleepAt(a, ms),
     changed: changedAt(a, ms),
     lean: leanAt(a, ms),
@@ -588,8 +674,10 @@ export function actorFrame(
     else if (b.at === 0 && last < 0 && ms >= 0) frame.trigger = b.pose;
   frame.aside = (a.leans?.about ?? 0) * (sine(a.lean ?? 0) - sine(frame.lean));
   if (still) {
-    const enters = a.rise?.at ?? (a.fall ? a.fall.at + a.fall.ms : 0);
-    if (enters && ms < enters) frame.alpha = 0;
+    // (`comes` is in its alpha already.)
+    const shows = a.comes ? undefined : showsCalmly(a);
+    if (shows)
+      frame.alpha *= Math.min(1, Math.max(0, (ms - shows.at) / shows.ms));
     return frame;
   }
   if (a.walkIn) {

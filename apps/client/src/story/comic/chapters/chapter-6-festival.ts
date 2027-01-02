@@ -56,7 +56,6 @@ export const CHAPTER_6_FESTIVAL: Comic = {
           ],
           caption: "story.ch6.festival.everyHearth",
           captionAt: 700,
-          cues: [{ at: 200, cue: "softCheer" }],
           bubbles: [
             {
               who: "ladle",
@@ -121,7 +120,6 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               spot: { x: 85, bottom: 13, height: 36 },
             },
           ],
-          cues: [{ at: 300, cue: "chair" }],
           bubbles: [
             {
               who: "maple",
@@ -188,7 +186,6 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               spot: { x: 62, bottom: 26, height: 32 },
             },
           ],
-          cues: [{ at: 1500, cue: "softCheer", volume: 0.6 }],
           bubbles: [
             {
               who: "maple",
@@ -243,10 +240,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               spot: { x: 60, bottom: 13, height: 40 },
             },
           ],
-          cues: [
-            { at: 300, cue: "nut", volume: 0.6 },
-            { at: 4600, cue: "pyrandaSqueak", semitones: 5 },
-          ],
+          cues: [{ at: 4600, cue: "pyrandaSqueak", semitones: 5 }],
           bubbles: [
             {
               who: "maple",
@@ -323,10 +317,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               spot: { x: 84, bottom: 13, height: 38 },
             },
           ],
-          cues: [
-            { at: 200, cue: "paper" },
-            { at: 1800, cue: "softCheer", volume: 0.6 },
-          ],
+          cues: [{ at: 200, cue: "paper" }],
           bubbles: [
             {
               who: "pyranda",

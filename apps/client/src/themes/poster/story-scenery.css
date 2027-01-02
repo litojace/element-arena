@@ -264,15 +264,16 @@
   --fade: calc(var(--over, 600ms) * 1.6);
   animation: var(--does-come, none), var(--does-go, none);
 }
-/* A figure that leaves, where the cast are stills (Low graphics): there till
-   then (panel-nodes.ts fadeStill). A live one's rig fades by itself. */
+/* A figure that comes or leaves, where the cast are stills (Low graphics):
+   not there, or there, till then (panel-nodes.ts fadeStill). A live one's rig
+   fades by itself. */
 :root[data-ui="poster"]
   .story-comic
   .sc-panel.is-playing:not(.is-rigged)
-  .is-leaving {
-  animation: sc-leave-still var(--over) linear var(--go) both;
+  .is-fading {
+  animation: sc-still-fades var(--over) linear var(--go) both;
 }
-@keyframes sc-leave-still {
+@keyframes sc-still-fades {
   from {
     opacity: var(--there);
   }
@@ -327,16 +328,6 @@
   :is(.sc-actor, .sc-live):not(:where(.is-silhouette)) {
   filter: brightness(0.84) hue-rotate(-215deg) sepia(0.27) hue-rotate(215deg)
     saturate(1.4);
-}
-/* The Plaza at night: its paving is so dark that a shade must be darker
-   still to hold whoever stands there to the ground, a pale Echo too. */
-:root[data-ui="poster"] .story-comic .is-plaza-night .sc-shade {
-  background: radial-gradient(
-    closest-side,
-    rgba(4, 4, 14, 1),
-    rgba(4, 4, 14, 0.8) 55%,
-    rgba(4, 4, 14, 0)
-  );
 }
 /* A still of an earlier panel (previously.ts): cooler, a little darker, and
    it comes up slowly out of the dark. */
@@ -463,7 +454,7 @@
 }
 @keyframes sc-prop-arrive {
   from {
-    transform: translateX(160%);
+    transform: translateX(220%);
   }
 }
 /* Pebbles on a road that hums: three hops, each lower. */

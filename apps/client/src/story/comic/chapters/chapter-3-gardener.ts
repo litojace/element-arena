@@ -124,10 +124,6 @@ export const CHAPTER_3_GARDENER: Comic = {
               spot: { x: 50, bottom: 4, height: 48 },
             },
           ],
-          cues: [
-            { at: 300, cue: "lanternCreak", volume: 0.7 },
-            { at: 3500, cue: "copyGiggle", volume: 0.35 },
-          ],
           bubbles: [
             {
               who: "duskveil",
@@ -168,14 +164,14 @@ export const CHAPTER_3_GARDENER: Comic = {
               who: "duskveil",
               pose: "idle",
               facing: "left",
-              spot: { x: 90, bottom: 14, height: 44 },
+              spot: { x: 87.5, bottom: 14, height: 44 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 10, bottom: 14, height: 43 },
+              spot: { x: 12.5, bottom: 14, height: 43 },
             },
             {
               who: "shadopus",
@@ -184,7 +180,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               spot: { x: 29, bottom: 14, height: 42 },
             },
           ],
-          cues: [{ at: 300, cue: "snore", volume: 0.4 }],
+          cues: [{ at: 300, cue: "snore", semitones: 4 }],
           sounds: [
             {
               text: "zz",
@@ -223,7 +219,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               mood: "happy",
               moods: [{ at: 2600, mood: "normal" }],
               beats: [{ at: 500, pose: "wave" }],
-              spot: { x: 38, bottom: 6, height: 47 },
+              spot: { x: 38, bottom: 11, height: 43 },
             },
           ],
           bubbles: [
@@ -260,20 +256,20 @@ export const CHAPTER_3_GARDENER: Comic = {
             to: { x: 0, y: 0, zoom: 1 },
             ms: 3500,
           },
-          props: hedgeCat(64, 8, 85),
+          props: hedgeCat(64, 15, 79),
           actors: [
             {
               ...bramble,
               mood: "normal",
               moods: [{ at: 2300, mood: "hurt" }],
-              spot: { x: 46, bottom: 6, height: 43 },
+              spot: { x: 48, bottom: 13, height: 38.5 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 8, bottom: 13, height: 39 },
+              spot: { x: 9.5, bottom: 13, height: 39 },
             },
             {
               who: "inkpurrCopy",
@@ -282,10 +278,9 @@ export const CHAPTER_3_GARDENER: Comic = {
               facing: "down",
               mood: "happy",
               comes: { at: 2500, ms: 600 },
-              spot: { x: 87, bottom: 6, height: 45 },
+              spot: { x: 87, bottom: 13, height: 40.5 },
             },
           ],
-          cues: [{ at: 2600, cue: "copyGiggle", volume: 0.6 }],
           bubbles: [
             {
               who: "bramble",

@@ -175,7 +175,7 @@ together, and no cover ever traps them.
   fading in over what was showing, lifted the same way once the Lobby is
   complete, and capped the same way. A front-door screen that needs the
   player (signed out, another device) lifts it at once.
-- **Raid and Spire briefings.** _I'm ready_ reads "Loading the arena · N%"
+- **Raid and Spire briefings.** _I'm ready_ reads "Loading · N%"
   and waits, as the PvP Reveal does, until the battle engine, every
   fighter's art and the boss's illustrated floor are in (`briefing-ready.ts`,
   `arenaLoading` in main.ts, `scene.floorPending`); it ends once nothing

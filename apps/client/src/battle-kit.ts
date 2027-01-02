@@ -10,6 +10,7 @@
  * (tests/unit/startup-bundle.test.ts, scripts/verify-pwa.mjs).
  */
 export { battleCurves } from "./battle-curves";
+export { groundKey } from "./results/stage/ground";
 export { ResultsStage } from "./results/stage/stage";
 export { generateGraphicsTexture } from "./graphics-bake";
 export { queueBossSkillSheet } from "./boss-skills/kit/sheets";
@@ -125,9 +126,7 @@ export {
   COURT_APRON,
   COURT_BEYOND,
   COURT_SURROUND,
-  surroundRect,
-  surroundStrips,
-  SURROUND_DENSITY,
+  courtSurroundPieces,
   STANDS,
 } from "./arena-courts";
 export { PetFollower, preparePets, PET_POWER_COLORS } from "./pets/pet-follow";

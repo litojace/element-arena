@@ -3,9 +3,11 @@ import { wearing } from "./wearing";
 import { onSandPastDock, ROW } from "../backdrops/shallows-ground";
 import type { ComicActor, ComicPanel, ComicProp } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
+import { swellAt } from "./chapter-2-waters";
 
 /** Far out on the Flats: Tidefin's run, and what stands up behind it. */
 const FAR_OUT = 27;
+const LONE = { x: 41, bottom: FAR_OUT, height: 19 };
 const SPLASH_AT = 3100;
 /** The three who wait on the planks (5), far enough back that Coral's
  *  basket, held in front, comes down on them too: this much under Coral. */
@@ -62,8 +64,8 @@ const BACK_ALREADY: ComicActor = {
 const RIDE_IN = 26;
 const RIDERS: ComicActor[] = (
   [
-    ["tidefin", 77, 58],
-    ["mossloth", 87, 43],
+    ["tidefin", 75.5, 52],
+    ["mossloth", 86.7, 43],
   ] as const
 ).map(([who, x, bottom]) => ({
   who,
@@ -73,9 +75,11 @@ const RIDERS: ComicActor[] = (
   noShadow: "in the water",
   on: "the wave",
   comes: { at: 2000, ms: 500 },
+  // (Once the wave is under it.)
+  stillComes: { at: 4200, ms: 500, lowOnly: true },
   begins: { x: RIDE_IN },
   legs: [{ at: 2000, ms: 3000, to: { x: 0 } }],
-  spot: { x, bottom, height: 24 },
+  spot: { x, bottom, height: 27 },
 }));
 
 export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
@@ -87,10 +91,6 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
         backdrop: "shallows-dock-end",
         width: 1,
         ms: 6000,
-        cues: [
-          { at: 700, cue: "chime" },
-          { at: 1100, cue: "wetSteps" },
-        ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.1 },
           to: { x: 0, y: 0, zoom: 1.05 },
@@ -169,10 +169,10 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
       {
         backdrop: "shallows-flats",
         width: 1,
-        ms: 4000,
+        ms: 5400,
+        // It stands up behind Tidefin, and comes down.
         cues: [
-          { at: 200, cue: "wetSteps" },
-          { at: 1100, cue: "wave" },
+          { at: 900, cue: "wave" },
           { at: SPLASH_AT, cue: "greatSplash" },
         ],
         camera: {
@@ -181,32 +181,12 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
           ms: 2600,
         },
         shake: { at: SPLASH_AT, strength: "strong" },
-        props: [
+        waters: [
           {
-            picture: "shallows-wave",
-            spot: { x: 62, bottom: FAR_OUT - 3, height: 44 },
-            at: 900,
-            over: 300,
-            slide: { from: { x: 24, y: 0 }, at: 900, ms: 2300 },
-            grow: {
-              from: { x: 0.75, y: 0.12 },
-              about: { x: 62, y: 100 - FAR_OUT + 3 },
-              at: 900,
-              ms: 1700,
-            },
-          },
-          {
-            picture: "shallows-spray",
-            front: true,
-            spot: { x: 43, bottom: FAR_OUT - 5, height: 44 },
-            at: SPLASH_AT,
-            over: 160,
-            grow: {
-              from: { x: 0.5, y: 0.2 },
-              about: { x: 43, y: 100 - FAR_OUT + 5 },
-              at: SPLASH_AT,
-              ms: 380,
-            },
+            of: "shallows-breaker",
+            x: LONE.x,
+            bottom: LONE.bottom,
+            lands: SPLASH_AT,
           },
         ],
         actors: [
@@ -221,7 +201,9 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             mood: "happy",
             moods: [{ at: 2700, mood: "surprised" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 41, bottom: FAR_OUT, height: 19 },
+            // The water takes it, under the splash.
+            leaves: { at: SPLASH_AT + 120, ms: 260, inStills: true },
+            spot: LONE,
           },
         ],
         sounds: [
@@ -232,6 +214,8 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             tilt: -7,
             size: "loud",
             at: SPLASH_AT,
+            // It goes as the splash falls.
+            until: SPLASH_AT + 1000,
           },
         ],
       },
@@ -245,10 +229,6 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 2600,
-        cues: [
-          { at: 0, cue: "wave", volume: 0.6 },
-          { at: 1500, cue: "drip" },
-        ],
         camera: {
           from: { x: 4, y: 0, zoom: 1.1 },
           to: { x: 4, y: 0, zoom: 1.1 },
@@ -279,7 +259,6 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
       {
         ...AT_THE_ANCHOR,
         ms: 3300,
-        cues: [{ at: 100, cue: "trickle", volume: 0.8 }],
         actors: [
           {
             ...BACK_ALREADY,
@@ -352,27 +331,30 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 5600,
-        cues: [{ at: 2200, cue: "wave", volume: 0.7 }],
+        cues: [{ at: 2200, cue: "wave" }],
         camera: {
           from: { x: 2, y: 0, zoom: 1.06 },
           to: { x: -2, y: 0, zoom: 1.06 },
           ms: 3600,
         },
-        props: [
-          pearlsAt(55.5),
-          {
-            picture: "shallows-wave",
-            front: true,
-            spot: { x: 83, bottom: 32, height: 34 },
-            at: 2000,
-            over: 500,
-            slide: {
-              from: { x: RIDE_IN, y: 0 },
+        props: [pearlsAt(55.5)],
+        waters: [
+          swellAt(
+            // (Nearer than the posts, whose feet are on row 25: it hides them.)
+            { x: 85, bottom: 21, size: 0.78 },
+            {
+              lands: 2000,
+              front: true,
               at: 2000,
-              ms: 3000,
-              asLeg: true,
+              over: 500,
+              slide: {
+                from: { x: RIDE_IN, y: 0 },
+                at: 2000,
+                ms: 3000,
+                asLeg: true,
+              },
             },
-          },
+          ),
         ],
         actors: [
           ...RIDERS,

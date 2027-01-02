@@ -56,9 +56,22 @@ test("a bird on the wing passes behind the ringing notes, whole elsewhere", asyn
       const alone = picture(draws),
         marks = alone.out as unknown as { x: number; y: number }[],
         notes = picture((g) => marks.forEach((m) => drawMark(g, m))).px;
-      // (A layer laid on the canvas rounds a soft edge by a few levels.)
-      const differs = (a: Uint8ClampedArray, b: Uint8ClampedArray, i: number) =>
-        [0, 1, 2].some((k) => Math.abs(a[i + k]! - b[i + k]!) > 6);
+      // (Colors as strong as they show. A layer laid on the canvas rounds a
+      // soft edge by a few levels.)
+      const differs = (
+        a: Uint8ClampedArray,
+        b: Uint8ClampedArray,
+        i: number,
+        by = 6,
+      ) =>
+        Math.abs(a[i + 3]! - b[i + 3]!) > by ||
+        [0, 1, 2].some(
+          (k) =>
+            Math.abs(a[i + k]! * a[i + 3]! - b[i + k]! * b[i + 3]!) > by * 255,
+        );
+      // A note's rim, laid a hair aside on the layer, covers a pixel it only
+      // touches one step more or less: the canvas smooths edges in 16 steps.
+      const RIM_STEP = 16;
       const out = { noteCovered: 0, birdCut: 0, birdSeen: 0, over: 0 };
       // Over every note, its head and its name; its shadow under it too.
       for (const m of marks)
@@ -67,10 +80,14 @@ test("a bird on the wing passes behind the ringing notes, whole elsewhere", asyn
           [-14, 18],
           [11, -26],
         ] as const) {
-          const bird = flyingPigeon(
-              { kind: "pigeon", x: m.x + dx, y: m.y + dy + 30, z: 30, face: 1 },
-              now,
-            ),
+          const bird = flyingPigeon({
+              kind: "pigeon",
+              x: m.x + dx,
+              y: m.y + dy + 30,
+              z: 30,
+              face: 1,
+              fly: 1.6,
+            }),
             behind = picture((g) => {
               draws(g);
               drawFlyingBird(g, marks, bird);
@@ -86,7 +103,7 @@ test("a bird on the wing passes behind the ringing notes, whole elsewhere", asyn
               if (differs(behind, alone.px, i)) out.noteCovered++;
             } else if (!notes[i + 3] && flew) {
               out.birdSeen++;
-              if (differs(behind, before, i)) out.birdCut++;
+              if (differs(behind, before, i, RIM_STEP)) out.birdCut++;
             }
           }
         }

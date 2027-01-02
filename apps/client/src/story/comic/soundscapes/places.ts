@@ -1,379 +1,266 @@
 /**
- * The story's places as they sound (soundscape.ts says what one is). Levels
- * are of each bed's own (sounds/files/story-beds.ts); `below` and `above`
- * say how much of it reaches the page: the same sea far out is only its low
- * end. Two places that share a bed share its recording and never start it
- * again. Nothing here is a note, or near one: the notes are the plot.
+ * The story's places as they sound (soundscape.ts says what one is): what
+ * the picture plainly shows, now and then, with quiet between; nothing where
+ * it shows nothing that sounds. Levels are of each bed's own
+ * (sounds/files/story-beds.ts). Two places that share a bed share its
+ * recording and never start it again. Nothing here is a note, or near one:
+ * the notes are the plot.
+ *
+ * No animal goes on and on here (owner, 31 Dec: "Sao tiếng gì giống chim kêu
+ * ở background vậy. Ồn và nhức đầu"). Late at night among trees there are
+ * crickets, a few chirps and a long rest, alone (owner, the same night: "tiếng dế kêu ... nhỏ nhỏ trong background là hay").
  */
-import type { Place, Stray } from "./soundscape";
+import type { Place } from "./soundscape";
 
-/** Never sooner than the first, never later than the second (s). */
-const birds: Stray = { cue: "birdCall", every: [6, 17], volume: 1 };
-const frogs: Stray = { cue: "reedFrog", every: [7, 19], volume: 1 };
-const gulls: Stray = { cue: "farGull", every: [8, 21], volume: 1 };
-const drips: Stray = { cue: "drip", every: [5, 15], volume: 2 };
-const stones: Stray = { cue: "pebbles", every: [11, 27], volume: 2 };
-const planks: Stray = { cue: "creak", every: [9, 23], volume: 2.6 };
+/** The crickets' share: their loudest chirp is 23 dB under the clear sound
+ *  of a panel (the effect rung, cues/rungs.ts) at today's PLACE_LEVEL
+ *  (comic-soundscape.ts): change one, change the other. */
+const CRICKETS = 0.58;
 
 const ALL = {
-  // Stonewool Vale.
-  "vale-day": {
-    hour: "day",
-    beds: [{ bed: "story-bed-meadow", volume: 1.17 }],
-    strays: [birds],
-  },
-  // Nobody up yet: the leaves, and a bird that wonders why.
+  // Stonewool Vale: its trees.
+  "vale-day": { hour: "day", beds: [{ bed: "story-bed-leaves" }] },
+  // Nobody up yet.
   "village-asleep": {
     hour: "morning",
-    beds: [{ bed: "story-bed-leaves", volume: 0.8, below: 3000 }],
-    strays: [{ ...birds, every: [10, 24], volume: 0.7 }],
+    beds: [{ bed: "story-bed-leaves", volume: 0.8 }],
   },
   "vale-evening": {
     hour: "evening",
-    beds: [
-      { bed: "story-bed-leaves", volume: 0.75 },
-      { bed: "story-bed-night", volume: 0.44 },
-    ],
-    strays: [frogs],
+    beds: [{ bed: "story-bed-leaves", volume: 0.9 }],
   },
+  // The old well runs over, and down the road.
+  "well-runs-over": {
+    hour: "evening",
+    beds: [{ bed: "story-bed-trickle", volume: 0.9 }],
+  },
+  // Its crickets, and nothing under them.
   "vale-night": {
     hour: "night",
-    beds: [
-      { bed: "story-bed-night", volume: 1.06 },
-      { bed: "story-bed-leaves", volume: 0.37, below: 1500 },
-    ],
-    strays: [frogs],
+    beds: [{ bed: "story-bed-crickets", volume: CRICKETS }],
   },
-  // Under the ground: a little air, and drops.
+  // Down by the well's stones: nothing there makes a sound.
+  "well-night": { hour: "night", beds: [] },
+  // Under the ground: a drop, seldom.
   "under-the-vale": {
     hour: "day",
-    beds: [{ bed: "story-bed-wind", volume: 1.09, below: 500 }],
-    strays: [drips],
+    beds: [{ bed: "story-bed-drips", volume: 0.8 }],
   },
   // On top of the old columns.
-  "high-stone": {
-    hour: "day",
-    beds: [{ bed: "story-bed-wind", volume: 1.33 }],
-  },
+  "high-stone": { hour: "day", beds: [{ bed: "story-bed-wind" }] },
   "among-columns": {
     hour: "day",
-    beds: [{ bed: "story-bed-wind", volume: 1.1, below: 2500 }],
-    strays: [{ ...birds, volume: 0.7 }],
+    beds: [{ bed: "story-bed-wind", volume: 0.8 }],
   },
-  canyon: {
-    hour: "day",
-    beds: [{ bed: "story-bed-wind", volume: 1.13, below: 1800 }],
-    strays: [stones],
-  },
-  camp: {
-    hour: "day",
-    beds: [
-      { bed: "story-bed-meadow", volume: 0.9 },
-      { bed: "story-bed-wind", volume: 0.51, below: 1500 },
-    ],
-    strays: [birds],
-  },
+  canyon: { hour: "day", beds: [{ bed: "story-bed-wind", volume: 0.9 }] },
+  camp: { hour: "day", beds: [{ bed: "story-bed-wind", volume: 0.8 }] },
   // Cragmuff's Coliseum. (Only the story's pages: a match there is silent.)
   "coliseum-day": {
     hour: "day",
-    beds: [{ bed: "story-bed-wind", volume: 1.1, below: 1500 }],
-    strays: [stones],
+    beds: [{ bed: "story-bed-wind", volume: 0.8 }],
   },
   "coliseum-evening": {
     hour: "evening",
-    beds: [
-      { bed: "story-bed-wind", volume: 0.82, below: 1200 },
-      { bed: "story-bed-night", volume: 0.41 },
-    ],
+    beds: [{ bed: "story-bed-wind", volume: 0.75 }],
+  },
+  // The stands are full, and have been since noon.
+  "coliseum-full-late": {
+    hour: "evening",
+    beds: [{ bed: "story-bed-crowd", volume: 0.8 }],
   },
   "coliseum-night": {
     hour: "night",
-    beds: [
-      { bed: "story-bed-night", volume: 0.93 },
-      { bed: "story-bed-wind", volume: 0.41, below: 900 },
-    ],
+    beds: [{ bed: "story-bed-wind", volume: 0.7 }],
   },
   // The whole village, at a tussle.
-  "coliseum-full": {
-    hour: "day",
-    beds: [{ bed: "story-bed-crowd", volume: 1.04 }],
-  },
+  "coliseum-full": { hour: "day", beds: [{ bed: "story-bed-crowd" }] },
 
   // Pearlwater Shallows. The tide out: the sea a long way off.
   "shore-tide-out": {
     hour: "day",
-    beds: [
-      { bed: "story-bed-surf", volume: 0.68, below: 900 },
-      { bed: "story-bed-wind", volume: 0.61, below: 2000 },
-    ],
-    strays: [gulls],
+    beds: [{ bed: "story-bed-surf", volume: 0.5 }],
   },
-  // The tide in: it rolls, and washes close by.
-  "shore-tide-in": {
-    hour: "day",
-    beds: [
-      { bed: "story-bed-surf", volume: 1.12 },
-      { bed: "story-bed-lap", volume: 0.52 },
-    ],
-    strays: [gulls],
-  },
+  // The tide in: it rolls close by.
+  "shore-tide-in": { hour: "day", beds: [{ bed: "story-bed-surf" }] },
   reeds: {
     hour: "day",
     beds: [
-      { bed: "story-bed-leaves", volume: 0.89, above: 900 },
-      { bed: "story-bed-lap", volume: 0.63, below: 2500 },
+      { bed: "story-bed-leaves", volume: 0.7 },
+      { bed: "story-bed-lap", volume: 0.6 },
     ],
-    strays: [frogs],
   },
-  // Tidelotl's temple: water on stone all round, the sea outside.
-  "sea-temple": {
-    hour: "day",
-    beds: [
-      { bed: "story-bed-lap", volume: 0.89 },
-      { bed: "story-bed-surf", volume: 0.56, below: 1200 },
-    ],
-    strays: [drips],
-  },
-  "under-water": {
-    hour: "day",
-    beds: [{ bed: "story-bed-surf", volume: 1.2, below: 400 }],
-  },
+  // Tidelotl's temple: water on stone all round.
+  "sea-temple": { hour: "day", beds: [{ bed: "story-bed-lap", volume: 0.9 }] },
   // Everybody on the dock, and the tide on time.
   "harbor-evening": {
     hour: "evening",
-    beds: [
-      { bed: "story-bed-surf", volume: 0.97, below: 4000 },
-      { bed: "story-bed-lap", volume: 0.65 },
-    ],
-    strays: [gulls, { ...planks, volume: 2.2 }],
+    beds: [{ bed: "story-bed-surf", volume: 0.9 }],
   },
   "sea-night": {
     hour: "night",
-    beds: [
-      { bed: "story-bed-surf", volume: 0.94, below: 1600 },
-      { bed: "story-bed-night", volume: 0.41 },
-    ],
-    strays: [planks],
+    beds: [{ bed: "story-bed-surf", volume: 0.85 }],
   },
 
   // Inkwell Gardens, dark.
   "gardens-night": {
     hour: "night",
-    beds: [
-      { bed: "story-bed-leaves", volume: 0.74 },
-      { bed: "story-bed-night", volume: 0.49 },
-    ],
+    beds: [{ bed: "story-bed-leaves", volume: 0.8 }],
+  },
+  // Out among its trees and hedges, away from the houses.
+  "gardens-trees": {
+    hour: "night",
+    beds: [{ bed: "story-bed-crickets", volume: CRICKETS }],
+  },
+  // Deep in the maze, where a crow calls: nothing else does.
+  "gardens-maze": { hour: "night", beds: [] },
+  // Seen over the lake in front.
+  "gardens-lakeside": {
+    hour: "night",
+    beds: [{ bed: "story-bed-lap", volume: 0.6 }],
   },
   "gardens-landing": {
     hour: "night",
-    beds: [
-      { bed: "story-bed-lap", volume: 0.89 },
-      { bed: "story-bed-night", volume: 0.55 },
-    ],
-    strays: [planks],
+    beds: [{ bed: "story-bed-lap", volume: 0.9 }],
   },
   // Inside, by the stove.
-  teahouse: {
-    hour: "night",
-    beds: [
-      { bed: "story-bed-hearth", volume: 0.74 },
-      { bed: "story-bed-leaves", volume: 0.23, below: 1000 },
-    ],
-  },
-  // Inside, the garden behind paper walls.
-  workshop: {
-    hour: "night",
-    beds: [{ bed: "story-bed-leaves", volume: 0.82, below: 1100 }],
-  },
-  // The Lantern Yard: not even an insect.
+  teahouse: { hour: "night", beds: [{ bed: "story-bed-hearth", volume: 0.8 }] },
+  // Inside, behind paper walls: a quiet room.
+  workshop: { hour: "night", beds: [] },
+  // The Lantern Yard.
   "lantern-yard": {
     hour: "night",
-    beds: [{ bed: "story-bed-leaves", volume: 0.75, below: 1500 }],
+    beds: [{ bed: "story-bed-leaves", volume: 0.7 }],
   },
 
-  // Dozy Heights, up in the clouds: wind under everything.
+  // Dozy Heights, up in the clouds.
   "heights-dusk": {
     hour: "evening",
-    beds: [
-      { bed: "story-bed-wind", below: 1500 },
-      { bed: "story-bed-leaves", volume: 0.43, below: 2500 },
-    ],
-    strays: [planks],
+    beds: [{ bed: "story-bed-wind", volume: 0.8 }],
   },
   // By Snoozaku's nest, where it is softest.
   "heights-night": {
     hour: "night",
-    beds: [{ bed: "story-bed-wind", volume: 1.06, below: 700 }],
+    beds: [{ bed: "story-bed-wind", volume: 0.6 }],
   },
   "heights-morning": {
     hour: "morning",
-    beds: [{ bed: "story-bed-wind", volume: 1.06, below: 1200 }],
-    strays: [{ ...birds, every: [10, 24], volume: 0.7 }],
+    beds: [{ bed: "story-bed-wind", volume: 0.7 }],
   },
 
   // Home at the Plaza, by the wishing fountain.
   "plaza-evening": {
     hour: "evening",
-    beds: [
-      { bed: "story-bed-lap", volume: 0.85, above: 700 },
-      { bed: "story-bed-leaves", volume: 0.55, below: 2500 },
-    ],
+    beds: [{ bed: "story-bed-trickle", volume: 0.9 }],
   },
   "plaza-night": {
     hour: "night",
-    beds: [
-      { bed: "story-bed-night", volume: 0.78 },
-      { bed: "story-bed-lap", volume: 0.6, above: 700 },
-    ],
+    beds: [{ bed: "story-bed-trickle", volume: 0.9 }],
   },
 
-  // Prism Promenade. Bright at midnight, so no insect sings: people do.
+  // Prism Promenade. Bright at midnight, its fountains on.
   "promenade-bright": {
     hour: "night",
-    beds: [
-      { bed: "story-bed-crowd", volume: 0.63, below: 900 },
-      { bed: "story-bed-lap", volume: 0.56, above: 900 },
-    ],
+    beds: [{ bed: "story-bed-trickle", volume: 0.7 }],
   },
   // Its gardens, behind the glass: water, and leaves.
   "promenade-garden": {
     hour: "night",
     beds: [
-      { bed: "story-bed-lap", volume: 0.74 },
-      { bed: "story-bed-leaves", volume: 0.55 },
+      { bed: "story-bed-trickle", volume: 0.8 },
+      { bed: "story-bed-leaves", volume: 0.5 },
     ],
   },
   "promenade-shade": {
     hour: "night",
-    beds: [{ bed: "story-bed-leaves", volume: 0.87 }],
-    strays: [drips],
+    beds: [{ bed: "story-bed-leaves", volume: 0.8 }],
   },
   // All glass, and nobody else in it.
-  "sun-atrium": {
+  "sun-atrium": { hour: "night", beds: [] },
+  // Its two fountains run: low and soft, for it is a long stay.
+  "atrium-fountains": {
     hour: "night",
-    beds: [{ bed: "story-bed-wind", volume: 1.07, below: 600 }],
+    beds: [{ bed: "story-bed-trickle", volume: 0.6 }],
   },
   "promenade-dusk": {
     hour: "evening",
-    beds: [
-      { bed: "story-bed-crowd", volume: 0.52, below: 900 },
-      { bed: "story-bed-leaves", volume: 0.58 },
-    ],
+    beds: [{ bed: "story-bed-leaves", volume: 0.8 }],
   },
-  // It got dark, and the insects came back.
+  // Nobody left on it: its fountains are heard again.
+  "promenade-empty": {
+    hour: "evening",
+    beds: [{ bed: "story-bed-trickle", volume: 0.6 }],
+  },
+  // It got dark.
   "promenade-night": {
     hour: "night",
-    beds: [
-      { bed: "story-bed-night", volume: 0.88 },
-      { bed: "story-bed-leaves", volume: 0.41, below: 1500 },
-    ],
+    beds: [{ bed: "story-bed-leaves", volume: 0.8 }],
   },
 
   // Candlewax Peaks, every hearth cold.
-  "peaks-cold": {
-    hour: "day",
-    beds: [{ bed: "story-bed-wind", volume: 1.22 }],
-    strays: [stones],
-  },
-  "peaks-indoors": {
-    hour: "day",
-    beds: [{ bed: "story-bed-wind", volume: 1.11, below: 600 }],
-  },
-  sandstorm: {
-    hour: "day",
-    beds: [{ bed: "story-bed-wind", volume: 1.31, above: 400 }],
-  },
+  "peaks-cold": { hour: "day", beds: [{ bed: "story-bed-wind" }] },
+  // A cold kitchen: nothing in it makes a sound.
+  "peaks-indoors": { hour: "day", beds: [] },
+  sandstorm: { hour: "day", beds: [{ bed: "story-bed-storm" }] },
   "peaks-night": {
     hour: "night",
-    beds: [
-      { bed: "story-bed-wind", volume: 0.87, below: 1000 },
-      { bed: "story-bed-night", volume: 0.4 },
-    ],
+    beds: [{ bed: "story-bed-wind", volume: 0.7 }],
   },
   "peaks-morning": {
     hour: "morning",
-    beds: [{ bed: "story-bed-wind", volume: 1.06, below: 1300 }],
-    strays: [{ ...birds, every: [10, 24], volume: 0.7 }],
+    beds: [{ bed: "story-bed-wind", volume: 0.75 }],
   },
   // The first hearth is lit.
-  "peaks-hearth": {
-    hour: "day",
-    beds: [
-      { bed: "story-bed-hearth", volume: 0.73 },
-      { bed: "story-bed-wind", volume: 0.52, below: 1000 },
-    ],
-  },
+  "peaks-hearth": { hour: "day", beds: [{ bed: "story-bed-hearth" }] },
   "peaks-grove": {
     hour: "day",
-    beds: [
-      { bed: "story-bed-leaves", volume: 0.8 },
-      { bed: "story-bed-wind", volume: 0.49, below: 1000 },
-    ],
-    strays: [{ ...birds, volume: 0.7 }],
+    beds: [{ bed: "story-bed-leaves", volume: 0.9 }],
   },
   "sky-terrace": {
     hour: "evening",
-    beds: [{ bed: "story-bed-wind", volume: 1.24, below: 2500 }],
+    beds: [{ bed: "story-bed-wind", volume: 0.9 }],
   },
   "sky-terrace-lit": {
     hour: "night",
-    beds: [
-      { bed: "story-bed-hearth", volume: 0.71 },
-      { bed: "story-bed-wind", volume: 0.66, below: 1500 },
-    ],
+    beds: [{ bed: "story-bed-hearth", volume: 0.8 }],
   },
   festival: {
     hour: "night",
     beds: [
-      { bed: "story-bed-crowd", volume: 0.65, below: 1200 },
-      { bed: "story-bed-hearth", volume: 0.59 },
+      { bed: "story-bed-crowd", volume: 0.6 },
+      { bed: "story-bed-hearth", volume: 0.7 },
     ],
   },
 
   // Coilworks, under its split storm.
-  "coilworks-rain": {
-    hour: "night",
-    beds: [{ bed: "story-bed-rain", volume: 1.16 }],
-  },
+  "coilworks-rain": { hour: "night", beds: [{ bed: "story-bed-rain" }] },
   // Under a roof, the rain on it.
   "coilworks-indoors": {
     hour: "night",
-    beds: [{ bed: "story-bed-rain", volume: 1.02, below: 1100 }],
+    beds: [{ bed: "story-bed-rain", volume: 0.5 }],
   },
   "ring-storm": {
     hour: "night",
     beds: [
-      { bed: "story-bed-rain", volume: 0.94 },
-      { bed: "story-bed-wind", volume: 0.82, below: 1200 },
+      { bed: "story-bed-rain", volume: 0.8 },
+      { bed: "story-bed-wind", volume: 0.7 },
     ],
   },
   // The rain is over.
   "coilworks-clear": {
     hour: "night",
-    beds: [
-      { bed: "story-bed-wind", volume: 0.89, below: 900 },
-      { bed: "story-bed-night", volume: 0.34 },
-    ],
+    beds: [{ bed: "story-bed-wind", volume: 0.7 }],
   },
   "magnet-yard-long-ago": {
     hour: "evening",
-    beds: [{ bed: "story-bed-wind", volume: 1.02, below: 1300 }],
+    beds: [{ bed: "story-bed-wind", volume: 0.7 }],
   },
   "ring-dawn": {
     hour: "morning",
-    beds: [
-      { bed: "story-bed-wind", volume: 0.9, below: 1500 },
-      { bed: "story-bed-crowd", volume: 0.39, below: 900 },
-    ],
+    beds: [{ bed: "story-bed-wind", volume: 0.7 }],
   },
 
-  // The Roots: air that hardly moves, and a drop, seldom. It says nothing
-  // of who is down there.
-  roots: {
-    hour: "night",
-    beds: [{ bed: "story-bed-wind", volume: 1.07, below: 450 }],
-    strays: [{ ...drips, every: [8, 23], volume: 1.6 }],
-  },
+  // The Roots: a drop, seldom. It says nothing of who is down there.
+  roots: { hour: "night", beds: [{ bed: "story-bed-drips", volume: 0.8 }] },
 } satisfies Record<string, Place>;
 
 export type PlaceId = keyof typeof ALL;

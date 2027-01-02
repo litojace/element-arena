@@ -142,7 +142,6 @@ const lines: Lines<typeof server> = {
   "server.story.noEncore": "这一关没有返场。",
   "server.story.again": "从剧情里重新进入这一关吧。",
   "server.story.choose": "请选择剧情关卡、英雄和昵称。",
-  "server.story.signIn": "登录后才能玩剧情：星星会帮你存好。",
   "server.story.unchecked": "暂时无法检查剧情进度，请再试一次。",
   "server.story.notReady": "这个剧情关卡还不能玩哦。",
 
@@ -319,6 +318,8 @@ const lines: Lines<typeof server> = {
   "server.db.petSkin": "你还没有这只宠物的这款皮肤",
   "server.founder.deleteWarn":
     "此账号拥有创始礼包。删除账号将永久失去礼包及其全部内容，商店也无法将其恢复到新账号。",
+  "server.coins.deleteWarn":
+    "此账号购买过金币。金币会随账号一起删除，无法恢复，也无法转移到其他账号。",
   "server.founder.notPack": "这不是创始礼包。",
   "server.founder.refunded": "这笔购买已退款。",
   "server.founder.notLinked": "这笔购买没有关联账号。",

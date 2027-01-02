@@ -94,6 +94,9 @@ export interface Floor {
   eye: number;
   /** Where the floor ends: the foot of the wall, the hedge, the water. */
   wall: number;
+  /** Where the part to stand on begins, where the picture's foot is not it:
+   *  the road's near edge, with the grass before it. */
+  near?: number;
   /** What stands on it. */
   things?: readonly FloorThing[];
 }
@@ -118,24 +121,6 @@ export interface GroundPoint {
   up: number;
 }
 
-/**
- * How a place's light throws shadows along its floor, read off its painted
- * ones at 3x, on both sides of the picture. Its cast's shadows then fall as
- * they do (figure-shade.ts).
- */
-export interface GroundLight {
-  /**
-   * What the shadows fall away from: the foot of a bright door, a lamp's
-   * foot; for a sun or a window ahead of us, the point under it on the eye
-   * line. Or the side of the picture a light stands off.
-   */
-  from: GroundPoint | "left" | "right";
-  /** How long they are, in the heights of what throws them: over 1 for a low sun. */
-  reach: number;
-  /** How dark, from 0 to 1. */
-  dark: number;
-}
-
 /** Where a ground ends. Whoever stands past an end is on other ground. */
 export interface GroundEnds {
   /** Each as points along its edge, from the farthest down to the nearest. */
@@ -144,6 +129,20 @@ export interface GroundEnds {
   /** Its front edge, in percent of the panel from its foot. */
   front?: number;
 }
+
+/**
+ * The light behind a place's cast that throws their own shapes along its
+ * ground (cast-shadow.ts), read off its picture: a lantern or the moon `x`
+ * percent across a panel as wide as the page, so they fan out from it, no more
+ * than `farthest` of their heights to the side; or one out of the picture,
+ * which throws them all alike, `lean` to the side (over 0: to the right).
+ */
+export type ThrowingLight = (
+  { x: number; farthest?: number } | { lean: number }
+) & {
+  /** Its ground's front edge, percent of the panel: no shadow goes past. */
+  front?: number;
+};
 
 export interface Backdrop {
   /** Its pictures, by layer (near goes in front of the cast). */
@@ -162,8 +161,12 @@ export interface Backdrop {
    * shadow on it goes past.
    */
   groundEnds?: GroundEnds;
-  /** Its shadows. None: no light has a side, and they lie round the feet. */
-  shadows?: GroundLight;
+  /**
+   * Only in the chapter about shadows (owner, 1 Jan): what throws the shape of
+   * everybody with their feet on this ground. Elsewhere, and where no shape has
+   * room to lie (a jetty, a step), a figure has the one soft shadow.
+   */
+  throws?: ThrowingLight;
   /**
    * A dark place with one light in it, drawn live over everybody (never
    * painted in; panel-lamp.ts): where it stands, in percent of its middle
@@ -183,7 +186,4 @@ export interface Backdrop {
     comes?: { at: number; over: number };
     glow?: number;
   };
-  /** Changes nothing: every caption is cream. It goes once the chapters that
-   *  still set it are in. */
-  darkSky?: boolean;
 }

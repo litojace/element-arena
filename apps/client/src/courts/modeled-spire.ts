@@ -24,20 +24,94 @@ import {
   type PieceSheet,
 } from "./modeled-pieces";
 import { modeledPictures } from "./modeled-pictures";
+import coverOf1 from "./painted/spire-zone-1-cover.json";
+import nearOf1 from "./painted/spire-zone-1-near.json";
+import coverOf2 from "./painted/spire-zone-2-cover.json";
+import nearOf2 from "./painted/spire-zone-2-near.json";
 
 type Ctx = CanvasRenderingContext2D;
 
 export interface ModeledZone extends ModeledPieces {
   /** Where the lit stairs glow (world px). */
   glow: Vec;
+  /** What stands close by in the sky, sharper than the clouds round it: where
+   * in the world, and where in the zone's picture of them. */
+  near: readonly { at: Rect; from: Rect }[];
+  /** What lies round the platform, as the climb goes on. */
+  sky: {
+    /** Its light halfway up the zone and at its top (0–255): a tint, none on
+     * the first floor. */
+    lights: readonly (readonly [number, number, number])[];
+    /** Where stars glint once it is dark (world px): in what the clouds leave
+     * open. */
+    stars: readonly Vec[];
+  };
 }
 
 /** The zones modeled so far. */
-export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {};
+export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
+  1: {
+    name: spireModelId(1),
+    cover: coverOf1,
+    near: nearOf1,
+    plain: {
+      ground: "#a98c6b",
+      wall: "#e4dce2",
+      cover: "#b48a5c",
+      coverEdge: "#5a3b2c",
+    },
+    glow: { x: 52, y: 415 },
+    // Clouds seen from above: morning, late afternoon, night. At night a cloud
+    // is dark, near the sky's own color, and never white (owner, 31 Dec).
+    sky: {
+      lights: [
+        [214, 160, 158],
+        [70, 86, 156],
+      ],
+      stars: [
+        { x: -58, y: 222 },
+        { x: 1822, y: 268 },
+        { x: 72, y: -58 },
+        { x: -352, y: 428 },
+        { x: 1658, y: 664 },
+        { x: 1250, y: -44 },
+        { x: -198, y: 20 },
+        { x: 1936, y: 812 },
+        { x: 298, y: -100 },
+        { x: -64, y: 444 },
+        { x: 2092, y: 722 },
+        { x: -426, y: 778 },
+      ],
+    },
+  },
+  2: {
+    name: spireModelId(2),
+    cover: coverOf2,
+    near: nearOf2,
+    plain: {
+      ground: "#93aca7",
+      wall: "#3a97b0",
+      cover: "#c9d6d0",
+      coverEdge: "#2f5560",
+    },
+    glow: { x: 52, y: 415 },
+    // The sea: day, a rosy evening, night. All of it is water from up here, and
+    // stars belong in a sky: none.
+    sky: {
+      lights: [
+        [236, 176, 208],
+        [58, 84, 150],
+      ],
+      stars: [],
+    },
+  },
+};
 
-/** The textures a zone is made into: its stones, their shade, and its sky in
- * two, so that none is spent on the part under the platform. */
-const SHEETS = ["cover", "shade", "rows", "sides"] as const;
+/** The textures a zone is made into: its stones, their shade, its sky in two,
+ * so that none is spent on the part under the platform, and what stands close
+ * by in that sky. */
+const SKY_SHEETS = ["rows", "sides", "near"] as const;
+const SHEETS = ["cover", "shade", ...SKY_SHEETS] as const;
 type SheetId = (typeof SHEETS)[number];
 /**
  * Texture px per world px: together no more px than a painted zone's
@@ -45,8 +119,10 @@ type SheetId = (typeof SHEETS)[number];
  */
 const DENSITY: Record<SheetId, number> = {
   ...PIECE_DENSITY,
-  rows: 0.39,
-  sides: 0.39,
+  // Any less and its two strips lie side by side in the sheet, half of one empty.
+  rows: 0.285,
+  sides: 0.285,
+  near: 0.8,
 };
 /** The pictures (`<name>-…`) each sheet is made from. */
 const PICTURE: Record<SheetId, string> = {
@@ -54,6 +130,7 @@ const PICTURE: Record<SheetId, string> = {
   shade: "shade",
   rows: "around",
   sides: "around",
+  near: "near",
 };
 
 /** One of those textures, still to paint (court-paint/jobs.ts). */
@@ -72,6 +149,12 @@ export const modeledZoneOf = (v: View) =>
 const FLOOR = { x: 0, y: 0, w: RULES.width, h: RULES.height };
 /** How far the sky's pictures reach in under the platform: no seam. */
 const UNDER = 4;
+const nearPieces = ({ name, near }: ModeledZone): SpirePiece[] =>
+  near.map(({ at, from }, i) => ({
+    name: `near-${i}`,
+    ...at,
+    paint: (c) => void modeledPictures.draw(c, `${name}-near`, at, { from }),
+  }));
 function skyPieces(sheet: "rows" | "sides"): (Rect & { name: string })[] {
   const { x, y, w, h } = MODELED_SPIRE_RECT,
     top = UNDER,
@@ -87,11 +170,16 @@ function skyPieces(sheet: "rows" | "sides"): (Rect & { name: string })[] {
         { name: "right", x: right, y: top, w: x + w - right, h: bottom - top },
       ];
 }
-export const SKY_NAMES = ["top", "bottom", "left", "right"];
+/** The sky's pieces, in the order they are laid: the sharp ones on top. */
+export const skyNames = ({ near }: ModeledZone) => [
+  ...["top", "bottom", "left", "right"],
+  ...near.map((_, i) => `near-${i}`),
+];
 
 function piecesOf(zone: ModeledZone, sheet: SheetId): SpirePiece[] {
   if (sheet === "cover") return coverPieces(zone);
   if (sheet === "shade") return shadePieces(zone);
+  if (sheet === "near") return nearPieces(zone);
   return skyPieces(sheet).map((at) => ({
     ...at,
     paint: (c) => paintModeledSky(c, zone),
@@ -115,7 +203,7 @@ export const paintModeledSky = (c: Ctx, { name, plain }: ModeledZone) =>
  * the zone's sky alone. */
 export function spireSheetJobs(v: View | undefined): SpireSheetJob[] {
   if (!v || !modeledZoneOf(v)) return [];
-  const sheets = v.kind === "boss" ? (["rows", "sides"] as const) : SHEETS;
+  const sheets = v.kind === "boss" ? SKY_SHEETS : SHEETS;
   return sheets.map((sheet) => ({ kind: "spire-sheet", zone: v.zone, sheet }));
 }
 /** The pictures a view is painted from. */
@@ -132,6 +220,13 @@ export function spirePaintedFrom(v: View | undefined, owner: string) {
   if (!zone) return undefined;
   return paintedFromPictures(picturesFor(v, zone), `${owner} "${zone.name}"`);
 }
+
+/** What the results' stage is painted from: the zone itself, without its cover. */
+export const spireStageFrom = ({ name }: ModeledZone, owner: string) =>
+  paintedFromPictures(
+    [`${name}-floor`, `${name}-around`],
+    `${owner} "${name}"`,
+  );
 
 /** A view's sheets, each texture cut into its pieces' frames, for the rig. */
 export function framedSheets(

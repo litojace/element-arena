@@ -1,3 +1,4 @@
+import { GESTURE_CUES } from "../../apps/client/src/story/comic/cues/gestures";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -20,7 +21,6 @@ import {
   pagesOnPath,
   pick,
   showsReplies,
-  songPage,
   startReading,
   stepBack,
   stepOn,
@@ -471,8 +471,9 @@ describe("a panel playing (motion comic)", () => {
     expect(second).toBeGreaterThan(first * 2);
     expect(at(1400).dy).toBeCloseTo(0);
     expect(at(5000).dy).toBeCloseTo(0);
-    // Reduce motion: it is there from its landing on, never on its way.
-    expect(at(1399, true)).toMatchObject({ alpha: 0, dy: 0 });
+    // Reduce motion: it fades in where it lands, never on its way.
+    expect(at(1200, true)).toMatchObject({ alpha: 0, dy: 0 });
+    expect(at(1300, true)).toMatchObject({ alpha: 0.5, dy: 0 });
     expect(at(1400, true)).toMatchObject({ alpha: 1, dy: 0 });
   });
 
@@ -671,22 +672,18 @@ describe("the comic's sounds", () => {
     expect(energy("hum")).toBeLessThan(energy("burst") / 2);
     expect(energy("breeze")).toBeLessThan(energy("burst") / 2);
   });
-  it("a panel plays a swish as it comes in, its cues, a pop per bubble, in order", async () => {
+  it("a panel plays its own cues and a pop a bubble, and no page turn", async () => {
     const { panelCues } =
       await import("../../apps/client/src/story/comic/comic-cues");
+    const { BUBBLE_POP } =
+      await import("../../apps/client/src/story/comic/bubble-pops");
     const burst = pageOf("burst").panels[0];
     const cues = panelCues(burst);
-    expect(cues[0]).toEqual([0, "turn", 1]);
-    expect(cues.map(([, c]) => c)).toEqual([
-      "turn",
-      "burst",
-      "patter",
-      "pop",
-      "pop",
+    expect(burst.bubbles?.length).toBeGreaterThan(0);
+    expect(cues).toEqual([
+      [300, "burst", 1],
+      ...burst.bubbles!.map((bubble) => [bubble.at, "bubblePop", BUBBLE_POP]),
     ]);
-    expect(cues.map(([at]) => at)).toEqual(
-      [...cues.map(([at]) => at)].sort((a, b) => a - b),
-    );
   });
   it("Reduce motion drops only the sound of a motion it doesn't show", async () => {
     const { panelCues } =
@@ -700,7 +697,9 @@ describe("the comic's sounds", () => {
     const oars = panel.cues!.filter((c) => c.ofMotion).map((c) => c.cue);
     expect(oars).toHaveLength(1);
     expect(names(true)).toContain(oars[0]);
-    expect(names(false)).toEqual(names(true).filter((c) => c !== oars[0]));
+    expect(names(false)).toEqual(
+      names(true).filter((c) => c !== oars[0] && !(c in GESTURE_CUES)),
+    );
   });
   it("a cue can be tuned and stopped: a Keeper's FA, a hum cut off", async () => {
     const { panelCues } =
@@ -715,15 +714,19 @@ describe("the comic's sounds", () => {
       cues: [
         { at: 100, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
         { at: 200, cue: "mm", cutAfter: 300 },
+        { at: 900, cue: "mm", cutAfter: 700, fadeOut: 400 },
       ],
-    }).slice(1);
+    });
     const calls = cues.map(([, cue, volume, how]) =>
       comicCall(cue, volume, how),
     );
     // FA is a fourth above DO.
     expect(calls[0].pitch).toBeCloseTo(4 / 3, 2);
     expect(calls[0].cut).toBeUndefined();
-    expect(calls[1]).toMatchObject({ pitch: 1, cut: 0.3 });
+    // Nothing is cut square: unless told, it takes a moment to go (1 Jan, the
+    // whoosh before Duskveil's "boo" stopped at its loudest in 50 ms).
+    expect(calls[1]).toMatchObject({ pitch: 1, cut: 0.3, cutFade: 0.2 });
+    expect(calls[2]).toMatchObject({ cut: 0.7, cutFade: 0.4 });
   });
   // Written in seconds, a cut hum stopped before it was heard (chapter 7, 22 Dec).
   it("lets a sound that is cut off be heard first, in every comic", () => {
@@ -760,22 +763,19 @@ describe("the comic's sounds", () => {
         prepareSounds: async () => {},
         releaseSounds: () => {},
         beds: { play: () => {}, level: () => {} },
-        prepare: () => {},
-        cueSong: () => true,
-        endSong: () => {},
       });
       // The song fades out while the comic is open.
       expect(held).toEqual([true]);
       const burst = pageOf("burst").panels[0];
       cues.play(burst);
-      expect(played).toEqual(["comic:turn"]);
+      expect(played).toEqual([]);
       vi.advanceTimersByTime(400);
-      expect(played).toEqual(["comic:turn", "comic:burst"]);
+      expect(played).toEqual(["comic:burst"]);
       // Each names its recording (sound-files.ts).
-      expect(recordings).toEqual(["story-turn", "story-burst"]);
+      expect(recordings).toEqual(["story-burst"]);
       cues.stop(); // a tap finished the panel's motion
       vi.advanceTimersByTime(5000);
-      expect(played).toEqual(["comic:turn", "comic:burst"]);
+      expect(played).toEqual(["comic:burst"]);
       cues.play(burst);
       cues.play(comic.pages[0].panels[0]); // the next panel at once
       vi.advanceTimersByTime(5000);
@@ -783,130 +783,6 @@ describe("the comic's sounds", () => {
       expect(played).toContain("comic:hum");
       cues.close();
       expect(held).toEqual([true, false]);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-});
-
-describe("the comic's song", () => {
-  // Owner, 21 Dec ("Nhạc từ lúc KRUMP"): no music under panels 1 and 2,
-  // where the sour note is the hook; a song from the burst's KRUMP, under
-  // the burst and the reply, until a reply is picked.
-  const burst = shipped.pages.findIndex((p) => p.id === "burst");
-  const reply = shipped.pages.findIndex((p) => p.id === "reply");
-  it("comes in with the KRUMP, from one of the owner's recordings", async () => {
-    const { MUSIC_TRACKS } = await import("../../apps/client/src/music-files");
-    const song = shipped.pages[burst].song!;
-    const panel = shipped.pages[burst].panels[0];
-    // Only the burst page starts one, and on the burst's own cue.
-    expect(shipped.pages.filter((p) => p.song).map((p) => p.id)).toEqual([
-      "burst",
-    ]);
-    const krump = panel.cues!.find((c) => c.cue === "burst")!;
-    expect(song.at).toBe(krump.at);
-    // The KRUMP's letters come in within 0.15 s of it.
-    expect(panel.sounds![0].text).toBe("KRUMP!");
-    expect((panel.sounds![0].at ?? 0) - song.at).toBeLessThanOrEqual(150);
-    // A recording the game ships (no new song), never over its level in
-    // the mix (the Lobby's and a duel's are levelled to each other).
-    expect(MUSIC_TRACKS[song.theme]).toBeDefined();
-    expect(song.volume).toBeGreaterThan(0.5);
-    expect(song.volume).toBeLessThanOrEqual(1);
-  });
-  it("plays from the burst through the reply, and ends on a pick or a step back", () => {
-    let s = startReading();
-    const seen: (string | undefined)[] = [];
-    while (!waitsForReply(shipped, s)) {
-      seen.push(songPage(shipped, s)?.id);
-      s = stepOn(shipped, s);
-    }
-    seen.push(songPage(shipped, s)?.id);
-    // road, why, wake: none; burst, reply: the burst's.
-    expect(seen).toEqual([undefined, undefined, undefined, "burst", "burst"]);
-    expect(s.page).toBe(reply);
-    // Back to the burst keeps it; back to Terradon ends it.
-    s = stepBack(shipped, s);
-    expect(songPage(shipped, s)?.id).toBe("burst");
-    expect(songPage(shipped, stepBack(shipped, s))).toBeUndefined();
-    s = stepOn(shipped, s);
-    // A pick ends it, either way.
-    for (const r of ["bringIt", "rockOkay"]) {
-      const after = pick(shipped, s, r);
-      expect(songPage(shipped, after)).toBeUndefined();
-      expect(songPage(shipped, stepBack(shipped, after))).toBeUndefined();
-    }
-  });
-  it("starts on its cue, a tap brings it on at once, and every way out fades it", async () => {
-    const { vi } = await import("vitest");
-    const { ComicMusic } =
-      await import("../../apps/client/src/story/comic/comic-music");
-    vi.useFakeTimers();
-    try {
-      const log: string[] = [];
-      const audio = {
-        prepare: (themes: readonly string[]) =>
-          log.push(`prepare ${themes.join()}`),
-        cueSong: (theme: string, from: number) => {
-          log.push(`cue ${theme} ${from}`);
-          return true;
-        },
-        endSong: () => log.push("end"),
-      };
-      const song = shipped.pages[burst].song!;
-      const music = new ComicMusic(shipped, audio);
-      // Asked for as the comic opens: nothing loads at the KRUMP.
-      expect(log).toEqual(["prepare pvp"]);
-      let s = startReading();
-      const walk = () => {
-        while (s.page < burst) {
-          s = stepOn(shipped, s);
-          music.follow(s, true);
-        }
-      };
-      music.follow(s, true);
-      s = stepOn(shipped, s); // panel 2
-      music.follow(s, true);
-      vi.advanceTimersByTime(10_000);
-      expect(log).toEqual(["prepare pvp"]);
-      walk(); // the burst
-      vi.advanceTimersByTime(song.at - 1);
-      expect(log).toEqual(["prepare pvp"]);
-      vi.advanceTimersByTime(1);
-      expect(log).toEqual(["prepare pvp", `cue pvp ${song.from}`]);
-      // Redraws and the reply keep it.
-      music.follow(s, false);
-      s = stepOn(shipped, s);
-      music.follow(s, true);
-      expect(log.filter((l) => l === "end")).toHaveLength(0);
-      // A pick fades it.
-      s = pick(shipped, s, "bringIt");
-      music.follow(s, true);
-      expect(log.at(-1)).toBe("end");
-
-      // Back to panel 2 fades it; on again, it comes in again on its cue.
-      log.length = 0;
-      s = startReading();
-      walk();
-      vi.advanceTimersByTime(song.at);
-      s = stepBack(shipped, s);
-      music.follow(s, true);
-      expect(log).toEqual([`cue pvp ${song.from}`, "end"]);
-      // A tap that finishes the burst's motion brings it on at once.
-      log.length = 0;
-      walk();
-      music.hurry();
-      expect(log).toEqual([`cue pvp ${song.from}`]);
-      // Skip, Auto's end or a close fades it.
-      music.close();
-      expect(log).toEqual([`cue pvp ${song.from}`, "end"]);
-      // Closed before its cue: it never starts.
-      log.length = 0;
-      s = startReading();
-      walk();
-      music.close();
-      vi.advanceTimersByTime(5000);
-      expect(log).toEqual([]);
     } finally {
       vi.useRealTimers();
     }

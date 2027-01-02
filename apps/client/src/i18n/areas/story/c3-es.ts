@@ -74,7 +74,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.teahouse.hint":
     "Qué paz. Va una pista: lleven una luz y miren quién tiene sombra.",
   "story.ch3.workshop.yours": "¿Esa sombra es tuya? La dejaste aquí.",
-  "story.ch3.workshop.wantsATussle": "Quiere un amistoso. Claro, ¡si eres tú!",
+  "story.ch3.workshop.wantsATussle":
+    "Trajo compañía para un amistoso. Tenía que ser tuya.",
   "story.ch3.workshop.backOn":
     "Listo, de vuelta en su lugar. …Un poco chueca. Te queda bien.",
   "story.ch3.roof.properly":
@@ -124,7 +125,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.opening.notAww":
     "¡Nada de “qué lindo”! ¡Soy lo que acecha en la oscuridad!",
   "story.ch3.opening.beingNice": "¿En serio? …Lo dices por ser amable.",
-  "story.ch3.opening.tussle": "Hagamos un amistoso. ¡A ver si así te asusto!",
+  "story.ch3.opening.tussle": "Un amistoso. ¡Y sabrás lo que es el miedo!",
   "story.ch3.row.title": "Puerta equivocada",
   "story.ch3.row.moved":
     "Las copias movieron todo. Nadie encuentra su propia puerta.",
@@ -229,7 +230,6 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-t7":
     "Un Eco tapa el portón del Patio. Quédate en los cuadros con luz.",
   "story.why.c3-t8": "Decenas de gatos. Una sola sombra. Lleva la luz.",
-  "story.encore.c3-t8": "Inkpurr pega un 60% más fuerte.",
   "story.name.c3-t1": "¡Bu!",
   "story.name.c3-t2": "¿Cuál soy yo?",
   "story.name.c3-t4": "A las escondidas",

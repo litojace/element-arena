@@ -43,7 +43,7 @@ describe("the bump's panel", () => {
 
 describe("the bump's panel, in order", () => {
   it('knocks and says "bonk." at the touch, then holds a beat', () => {
-    expect(panel.cues![0]).toMatchObject({ at: touch, cue: "bonk" });
+    expect(panel.cues![0]).toMatchObject({ at: touch, cue: "softBump" });
     expect(panel.sounds![0]).toMatchObject({ at: touch, text: "bonk." });
     expect(note - touch).toBeGreaterThanOrEqual(500);
   });
@@ -95,22 +95,19 @@ describe("the sounds of a panel that opens on its touch", () => {
     const audio: ComicAudio = {
       unlock() {},
       holdMusic() {},
-      prepare() {},
-      cueSong: () => false,
-      endSong() {},
       sfx: (call) => void sounds.push(call!.key),
     };
     new ComicCues(audio).play(panel, how);
     return { now: [...sounds], sounds };
   };
   it("play the knock at once when still, on the touch when it moves, and then the note", () => {
-    expect(heard({ from: touch }).now).toHaveLength(2);
+    expect(heard({ from: touch }).now).toHaveLength(1);
     const moving = heard();
-    expect(moving.now).toHaveLength(1);
+    expect(moving.now).toHaveLength(0);
     vi.advanceTimersByTime(touch);
-    expect(moving.sounds).toHaveLength(2);
+    expect(moving.sounds).toHaveLength(1);
     vi.advanceTimersByTime(note - touch);
-    expect(moving.sounds).toHaveLength(3);
+    expect(moving.sounds).toHaveLength(2);
   });
   it("leave a note that is sounding already alone", () => {
     const { sounds } = heard({ carried: true, from: note });

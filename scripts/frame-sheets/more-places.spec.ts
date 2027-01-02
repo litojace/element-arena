@@ -51,12 +51,16 @@ for (const [frame] of CHOSEN) {
     await expect
       .poll(async () => {
         await page.evaluate(() => (window as any).__push());
-        return page.locator("#arena-overlay .rc-card.is-briefing").count();
+        return page.locator("#arena-overlay .bf").count();
       })
       .toBe(1);
-    await expect(page.locator("#raid-instructions")).toBeEnabled({
-      timeout: 60_000,
-    });
+    await expect(page.locator("#raid-instructions")).toHaveAttribute(
+      "data-ready-state",
+      "ready",
+      {
+        timeout: 60_000,
+      },
+    );
     await page.evaluate(() => {
       const w = window as any;
       w.__snap.phase = "finished";

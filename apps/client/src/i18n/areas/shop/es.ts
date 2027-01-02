@@ -1408,6 +1408,10 @@ const lines: Lines<typeof shop> = {
   "shop.founder.welcome": "¡Ya eres Miembro Fundador!",
   "shop.founder.thanks":
     "Gracias por apoyar el juego desde tan pronto. ¡Aquí tienes tu botín!",
+  // Buyers from before it gave 12,000 coins (iap/founder-gift.ts).
+  "shop.founder.gift": "¡Un regalo de agradecimiento!",
+  "shop.founder.giftLine":
+    "El Pack Fundador ahora trae {total} monedas. El tuyo trajo {before}, así que aquí va el resto. ¡Gracias por apoyar el juego desde tan pronto!",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
   "shop.coins.tab": "Monedas",
   "shop.license":

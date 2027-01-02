@@ -1,5 +1,5 @@
 /**
- * Before the Coliseum's great gate (scenery/paint/gate.ts): the wall with
+ * Before the Coliseum's great gate (scripts/comic-blender/gate): the wall with
  * its arch, and behind the arch the gate, shut or rising. All of it one
  * layer, so the gate never slips in its arch as the camera moves.
  *
@@ -7,9 +7,8 @@
  * ring (which lies from 25 to 13) or beside it.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
-import { LOW_LEFT } from "./ground-lights";
 
-/** (ARCH_BOX in scenery/paint/gate.ts.) */
+/** (Its arch: scripts/comic-blender/gate/plan.py.) */
 const ARCH = { x: 1850, y: 54, w: 620, h: 600 };
 const WALL: ScenePiece = { picture: "gate-wall" };
 /** Hidden behind the wall over the arch, when it is up. */
@@ -20,7 +19,7 @@ const PILLAR: ScenePiece = {
   box: { x: 1345, y: 283, w: 180, h: 456 },
 };
 
-/** The ground before the wall, seen head on (gate.ts, the painter). */
+/** The ground before the wall, seen head on. */
 const FLOOR: Floor = {
   eye: 44,
   wall: 30,
@@ -35,7 +34,6 @@ export const GATE_BACKDROPS = {
   "gate-shut": {
     layers: { mid: [{ picture: "gate-slab", box: ARCH }, WALL, PILLAR] },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   /** The gate rises: slow, heavy, all the way. */
@@ -58,13 +56,11 @@ export const GATE_BACKDROPS = {
       ],
     },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   "gate-open": {
     layers: { mid: [{ picture: "gate-inside", box: ARCH }, WALL, PILLAR] },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
 } satisfies Record<string, Backdrop>;

@@ -1,14 +1,13 @@
 /**
- * Inside the Raid Coliseum, by the north wall (scenery/paint/arena.ts): in
+ * Inside the Raid Coliseum, by the north wall (scripts/comic-blender/arena): in
  * the fight's dust, in the late sun after it, and at night; and the day it
- * is open again, its seats full (scenery/paint/crowd.ts).
+ * is open again, its seats full.
  *
  * The cast stands at 9 to 18, a second row nearer the reader at 4.5.
  */
 import type { Backdrop, Floor } from "./backdrop";
-import { LOW_LEFT } from "./ground-lights";
 
-/** The sand, seen head on; what the fight knocked over (arena.ts, ruins). */
+/** The sand, seen head on; what the fight knocked over (its bowl.py). */
 const FLOOR: Floor = {
   eye: 44,
   wall: 30,
@@ -24,33 +23,28 @@ export const ARENA_BACKDROPS = {
   "arena-day": {
     layers: { mid: [{ picture: "arena-day" }] },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   "arena-full": {
     layers: { mid: [{ picture: "arena-day" }, { picture: "arena-crowd" }] },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   "arena-full-late": {
     layers: { mid: [{ picture: "arena-late" }, { picture: "arena-crowd" }] },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
     light: "late",
   },
   "arena-late": {
     layers: { mid: [{ picture: "arena-late" }] },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
     light: "late",
   },
   "arena-night": {
     layers: { mid: [{ picture: "arena-night" }] },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
     light: "night",
   },

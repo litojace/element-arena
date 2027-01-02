@@ -33,7 +33,7 @@ const lines: Lines<typeof storyC4> = {
     "El Son suena como una frase a la que le falta la última palabra.",
   "story.ch4.opening.explain":
     "¡Sé por dónde subir! ¿Que por qué siempre ando a saltos? Larga historia.",
-  "story.ch4.opening.anyway": "¡En fin! Parpadeas y ya no estoy. Literal.",
+  "story.ch4.opening.anyway": "¡En fin! Parpadea y me pierdes. En serio.",
   "story.ch4.opening.catchMe": "¡Atrápame y te lo explico!",
   "story.ch4.roof.title": "Se escapó",
   "story.ch4.roof.caughtMe":
@@ -44,15 +44,15 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.roof.itLeaked":
     "…Ese sueño es de Zest. Se escapó. Ahí todos tienen lista su definitiva.",
   "story.ch4.roof.onTheBridge":
-    "Y está justo en nuestro puente. Así que lo cruzamos por dentro.",
+    "Nos tapa el puente, con Ecos y todo. Así que pasamos por dentro.",
   "story.ch4.field.title": "Perdió la cuenta",
   "story.ch4.field.popped":
-    "¡Pop! Zest ganó. En el sueño, claro. Mira esa sonrisa.",
+    "¡Pop! Mystowl ya se durmió otra vez. Y Zest ganó. Mira esa sonrisa.",
   "story.ch4.field.counting": "Trescientas doce, trescientas—",
   "story.ch4.field.lostCount": "—ay, no, ya perdí la cuenta otra vez.",
   "story.ch4.field.taller": "…miren… la torre me llega al hombro…",
   "story.ch4.field.beBig":
-    "Es el sueño de una criatura chiquita. Ahí todos son enormes. ¡Adentro!",
+    "Es el sueño de Lotus. Ahí todos son enormes, hasta los Ecos. ¡Vamos!",
   "story.ch4.captain.title": "Bien despierto",
   "story.ch4.field.smallAgain":
     "Uf. Tamaño normal. No podía saltar. Solo hacía… pum.",
@@ -109,6 +109,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.done":
     "¡Listo! No me moví en TODA LA NOCHE. No le cuentes a nadie.",
   "story.ch4.nest.title": "Una pesadilla más",
+  "story.ch4.nest.stillNight": "El nido de Snoozaku. Aquí todavía es de noche.",
   "story.ch4.nest.oneMore": "mm… una más… otra pesadilla…",
   "story.ch4.nest.theyCanRest": "…y ya… para que… descansen…",
   "story.ch4.nest.getOut": "…no puedo despertar… o se van a… escapar todas…",
@@ -122,7 +123,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.spoilTheEnding":
     "Sin saber el final, me pierdo. Y Astrabun no sabe caminar derecho.",
   "story.ch4.nest.keepGoing":
-    "Tú simplemente sigues adelante. Qué fastidio. Qué perfección.",
+    "Tú sigues adelante y ya. Es un fastidio. Es perfecto.",
   "story.ch4.morning.title": "¿Alguien más tiene hambre?",
   "story.ch4.morning.anyoneHungry":
     "…mm. Buenos días. ¿Alguien más tiene hambre?",

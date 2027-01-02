@@ -1,13 +1,12 @@
 /**
- * Pillarfoot's square (scenery/paint/square.ts), and the same square asleep
- * (scenery/paint/shutters.ts): every house shut till the pillar rings, the
+ * Pillarfoot's square (scripts/comic-blender/square), and the same square asleep:
+ * every house shut till the pillar rings, the
  * Coliseum's gate shut till its Keeper opens it.
  *
  * The cast stands at 9 to 19. The Humming Pillar is a panel's own prop: its
  * foot is given there, a little higher than the feet of whoever is before it.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
-import { LOW_LEFT } from "./ground-lights";
 
 /** The paving, up to the nearest houses' feet. */
 const FLOOR: Floor = { eye: 44, wall: 26 };
@@ -17,7 +16,7 @@ const FAR: ScenePiece[] = [
   { picture: "vale-clouds", anchor: "top", motion: "drift" },
   { picture: "vale-birds", anchor: "flock", motion: "glide" },
 ];
-/** (Its place: GATE_BOX in scenery/paint/shutters.ts.) */
+/** (Its place: CUT in scripts/comic-blender/square/pictures.py.) */
 const GATE_SHUT: ScenePiece = {
   picture: "square-gate-shut",
   box: { x: 2019, y: 442, w: 102, h: 64 },
@@ -40,7 +39,6 @@ export const SQUARE_BACKDROPS = {
   square: {
     layers: { far: FAR, mid: [{ picture: "square-mid" }], near: [DOOR] },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   /** The week it overslept: nobody is up, and the Coliseum is shut. */
@@ -50,7 +48,6 @@ export const SQUARE_BACKDROPS = {
       mid: [{ picture: "square-mid" }, { picture: "square-shutters" }],
     },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   /** From a doorway, the morning the pillar rings again. */
@@ -61,7 +58,6 @@ export const SQUARE_BACKDROPS = {
       near: [DOOR],
     },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   /** Told, not seen: how every morning used to go. */
@@ -75,7 +71,6 @@ export const SQUARE_BACKDROPS = {
       ],
     },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   /** Told, not seen: this week. */
@@ -89,7 +84,6 @@ export const SQUARE_BACKDROPS = {
       ],
     },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
 } satisfies Record<string, Backdrop>;

@@ -1,6 +1,7 @@
 import { songOf } from "../music/song-turns";
 import { dismissToast, toastBox } from "../app/toast";
-import { maybeShowPremiere, premiereUp } from "../app/story-intro-wiring";
+import { maybeShowQuietNews } from "../app/founder-gift-wiring";
+import { premiereUp } from "../app/story-intro-wiring";
 import { myStoryNow, takeStoryQuip } from "../story/intro/my-moment";
 import {
   askFriendsAgain,
@@ -8,6 +9,7 @@ import {
   loadFriendsMet,
 } from "../story/friends-met";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
+import type { AccountPurchases } from "../../../../packages/shared/src/account-purchases";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
 import { stickersAtHand } from "../app/chat-wiring";
@@ -130,7 +132,10 @@ import {
   promoteInParty,
   setPartyCharacterSent,
   syncParty,
+  showPartyInvite,
+  showPartySheet,
 } from "../party/party";
+import { partyBarView } from "../party/party-bar-view";
 import { loadPhaser, phaser } from "../phaser-runtime";
 import { plazaOutfitKey } from "../plaza/plaza-outfit";
 import type { PlazaScreen } from "../plaza/plaza-screen";
@@ -298,8 +303,7 @@ function askForTerms(card: HTMLElement) {
 /** What a panel on the front door needs to delete the account. */
 const gateDeletion = () => ({
   guest: accountsUI().guestSession,
-  deleteAccount: (purchasesLost: boolean) =>
-    accountsUI().deleteAccount(purchasesLost),
+  deleteAccount: (told: AccountPurchases) => accountsUI().deleteAccount(told),
 });
 /** Start on the title screen: in, under the loading curtain. */
 export function leaveTitle() {
@@ -659,6 +663,7 @@ function syncPlaza(want: boolean, hub = want) {
   const look = plazaOutfitKey(selected, skin, accountsUI().raidLook);
   if (plaza) {
     plaza.show();
+    plaza.party(plazaPartyView());
     coverUntilWhole(plaza);
     if (look !== plazaLook)
       plaza.look(
@@ -724,7 +729,16 @@ function syncPlaza(want: boolean, hub = want) {
         if (!r.ok && r.error) toast(r.error, "error");
       }),
     stickers: stickersAtHand,
-    notes: { audio, playable: storyShown() },
+    notes: {
+      audio,
+      playable: storyShown(),
+      inParty: () => (party?.members.length ?? 0) > 1,
+    },
+    onParty: (action) => {
+      if (action === "invite") void showPartyInvite();
+      else if (action === "party") showPartySheet();
+      else void request("party-leave");
+    },
     myAccountId: () => accountsUI().account?.id,
     onPlayer: async (action, playerId, name, avatar) => {
       if (action === "report-photo") {
@@ -791,6 +805,7 @@ function syncPlaza(want: boolean, hub = want) {
       );
     },
   });
+  plaza.party(plazaPartyView());
   coverUntilWhole(plaza);
 }
 /** The Lobby–Plaza cover comes down once the Plaza is whole on screen. */
@@ -881,6 +896,17 @@ export function setHubScene(scene: HubScene) {
     if (scene === "lobby") hubCoverDone(document.querySelector(".lobby-layer"));
   });
 }
+/** You, on your party's bar. */
+const barMe = () => ({
+  id: accountsUI().account?.id,
+  avatar: accountsUI().avatar,
+});
+const plazaPartyView = () => partyBarView(party, barMe(), "plaza");
+/** You joined a party: it stands on the Lobby's stage, and on the Plaza you
+ * are with it where you are. */
+export function showPartyScene() {
+  if (hubScene !== "plaza") setHubScene("lobby");
+}
 async function refreshLobbyFriends() {
   try {
     const list = await accountsUI().nearbyFriends();
@@ -939,14 +965,7 @@ function lobbyView() {
       !myId &&
       (party?.members.length ?? 0) > 1,
     partyRoomMode: party?.room?.mode,
-    partySize: party?.members.length ?? 0,
-    partyListed: !!party?.listing,
-    // Who is in the party, as themselves (their avatars), on its bar.
-    partyFaces: (party?.members ?? []).map((m) => ({
-      name: m.name,
-      avatar: m.id === me ? accountsUI().avatar : (m.avatar ?? null),
-      leader: m.id === party!.leader,
-    })),
+    partyBar: partyBarView(party, barMe()),
     look: accountsUI().raidLook ?? {},
     economy: accountsUI().economy ?? undefined,
     giftWaiting: giftState()?.claimed === false,
@@ -1081,7 +1100,7 @@ export function maybeShowUnlocks() {
     if (open && !myId && hubOpen()) openFeature(first);
     else {
       maybeShowGift();
-      maybeShowPremiere();
+      maybeShowQuietNews();
     }
   });
 }
@@ -1111,7 +1130,7 @@ function loadGift({ asked = false } = {}) {
       gift = { account, state: dailyGiftStateSchema.parse(value) };
       giftChanged();
       maybeShowGift();
-      maybeShowPremiere();
+      maybeShowQuietNews();
       if (state?.phase === "finished") renderBattle();
     })
     .catch(() => {
@@ -1119,7 +1138,7 @@ function loadGift({ asked = false } = {}) {
       // dialog; the Lobby asks again later.
       giftLoading = "";
       giftRetryAt = performance.now() + GIFT_RETRY_MS;
-      maybeShowPremiere();
+      maybeShowQuietNews();
     });
 }
 /** The gift's state changed: Missions' card and its rail dot follow. */
@@ -1185,7 +1204,7 @@ export function showGift(claimNow = false) {
           /* No storage: it may show once more. */
         }
       maybeShowUnlocks();
-      maybeShowPremiere();
+      maybeShowQuietNews();
     },
   });
 }
@@ -1278,7 +1297,7 @@ export function syncLobby(want: boolean, park = false) {
   loadGift();
   loadFriends();
   maybeShowGift();
-  maybeShowPremiere();
+  maybeShowQuietNews();
 }
 /** The roster (UI remodel step 3): every fighter, and a fighter's detail. */
 // Live binding: written only here (hub.ts); main.ts reads it live.

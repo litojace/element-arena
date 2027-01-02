@@ -39,7 +39,7 @@ import {
   PLAZA_PHOTO_CAMERA,
   PLAZA_DOCK,
   PLAZA_QUESTS,
-  PLAZA_PLACES,
+  plazaPlaces,
   plazaPlaceOf,
   PLAZA_ROCKS,
   PLAZA_FISH,
@@ -68,11 +68,12 @@ import { fountainBasin, fountainTiers } from "./plaza-fountain-art";
 import { createFountainBasin } from "./plaza-fountain-basin";
 import { drawFountainLive } from "./plaza-fountain-water";
 import { createFountainNotes } from "./notes/fountain-notes";
-import { flockSparrow, flyingPigeon } from "./plaza-birds";
+import { CROUCH_S, FLIGHT_S, flockSparrow, flyingPigeon } from "./plaza-birds";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
 import { createPlazaWater } from "./plaza-water";
-import { drawPhotoCamera } from "./plaza-photo-camera";
+import { photoCamera } from "./plaza-photo-camera";
+import { gantryFrame, leaderboardFrame } from "./plaza-sign-frames";
 import { flowerArch, signWords } from "./plaza-props-art";
 import {
   PITCH_NEAR,
@@ -123,12 +124,14 @@ import { drawPlazaBubble } from "./plaza-bubble";
 import { bodyCover, petCover, type Cover } from "./plaza-bulb-cover";
 import { bulbPainter, type LitBulb } from "./plaza-bulbs";
 import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
+import { BOARD_BOX, boardFrame } from "./plaza-board-art";
 import { dragonflies, drawTreeButterflies, fallingLeaves } from "./plaza-air";
 import { giftHint } from "./plaza-gift-hint";
 import { mapWalkToast } from "./plaza-map-walk";
 import { drawSpotlights, drawSpotlightsNight } from "./plaza-spotlights";
 import type { BakedSprite } from "./plaza-sprite";
 import { inSeen, pondReach, REACH, seenBy } from "./plaza-in-view";
+import { KOI_LEAP, koiCanLeap } from "./plaza-koi";
 import { hideLapTime, showLapTime } from "./plaza-lap-timer";
 import {
   drawPlazaRig,
@@ -139,17 +142,12 @@ import {
   plazaRigsWait,
   poseOffGround,
   rigEmote,
+  rigGait,
 } from "./plaza-rig";
-import {
-  EMOTE_MOVES,
-  PAIR_STEP,
-  emotePose,
-  restPose,
-} from "./plaza-emote-moves";
+import { EMOTE_MOVES, PAIR_STEP, emotePose } from "./plaza-emote-moves";
 import { standsTurned } from "./plaza-arms";
 import { pairMeet } from "./plaza-clap";
 import { artSide, oneWayViews } from "./plaza-one-way";
-import { gaitPose } from "./plaza-gait";
 import { riseOf, stepsOf, walkedFor } from "./plaza-steps";
 import type { Stride } from "../animation/walk";
 import { fitPlazaToScreen } from "./plaza-screen-size";
@@ -207,7 +205,6 @@ import { sceneLines, setPerfSource } from "../perf-hud";
 import { StayPace } from "../perf/stay-pace";
 import { depthSort, slices, spot } from "./plaza-depth";
 import {
-  PET_MEET,
   PET_RIG_MAX,
   PET_STEP_MAX,
   PET_TAG_SECONDS,
@@ -248,6 +245,7 @@ import { createFishBook, fishTitlesHeld } from "./plaza-fish-book";
 import { createCatchCard } from "./plaza-catch-card";
 import { createHeadline } from "./plaza-headline";
 import { drawGroundMarks } from "./plaza-ground-marks";
+import { makePlazaAnimals } from "./animals/plaza-animals";
 import { drawGoalTally } from "./plaza-goal-tally";
 import {
   PLAZA_SPRITE_PX,
@@ -869,19 +867,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     };
   });
   let flock: { birds: { x: number; y: number; o: number }[] } | null = null;
-  const CAT = { b: BENCHES[2], awake: 0 };
-  // The corgi has no owner here: it trots between spots round the square.
-  const PET: Wanderer & { breed: string; bark: number } = {
-    x: SQ.x,
-    y: SQ.y + 100,
-    face: 1,
-    st: "idle",
-    breed: "corgi",
-    bark: 0,
-    tx: null,
-    ty: null,
-    wait: 2,
-  };
+  /** The square's corgi and its cat (animals/plaza-animals.ts). */
+  const CAT_BENCH = BENCHES[2],
+    animals = makePlazaAnimals({ art: GFX, bench: CAT_BENCH });
   const SMOKE: { x: number; y: number; vx: number; t: number; life: number }[] =
     [];
   let sized = false;
@@ -1177,6 +1165,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       // At the goal it went into: the ball may be back on the centre spot
       // by the time the news comes.
       const mouth = goalMouth(n.side === 0 ? 0 : 1);
+      animals.hearGoal(mouth);
       if (!atPitch()) feed(n.id, t("plaza.feed.goal", { name: who }));
       else {
         if (options.onScreen()) options.pitch?.goal(mouth, P);
@@ -2185,6 +2174,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
   }
 
+  /** The map's places; the story's only while its gate is open. */
+  const places = plazaPlaces({ story: !!options.openStory });
   /* interactables */
   const SPOTS: Spot[] = [
     {
@@ -2264,6 +2255,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     plates: () => BODIES().flatMap((b) => plateBox(b) ?? []),
     onScreen: options.onScreen,
     low: () => low,
+    night,
     reduced,
     toast: pzToast,
   });
@@ -2466,7 +2458,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     mapDotsAt = 0;
   const mapOpen = () => !need("pz-map").hidden;
   /** Today's unfinished quests done at a place. */
-  const questsAt = (place: (typeof PLAZA_PLACES)[number]) =>
+  const questsAt = (place: (typeof places)[number]) =>
     PLAZA_QUESTS.filter(
       (x) => place.quests.includes(x.id) && !progress?.quests?.[x.id]?.done,
     );
@@ -2480,17 +2472,19 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     setInner(
       need("pz-map-pins"),
-      mapPinsHtml(PLAZA_PLACES, I, (p) => questsAt(p).length > 0),
+      mapPinsHtml(places, I, (p) => questsAt(p).length > 0),
     );
     setInner(
       need("pz-map-list"),
-      PLAZA_PLACES.map((p) => {
-        const q = questsAt(p)[0];
-        const line = q
-          ? `<small class="q">${esc(questText(q))} · +${q.coins} ${I("coin", "coin")}</small>`
-          : `<small>${esc(placeBlurb(p))}</small>`;
-        return `<li><button type="button" data-place="${p.id}"${q ? ' class="quest"' : ""}>${I(p.icon)}<span><b>${esc(placeName(p))}</b>${line}</span><i aria-hidden="true">${t("plaza.map.go")}</i></button></li>`;
-      }).join(""),
+      places
+        .map((p) => {
+          const q = questsAt(p)[0];
+          const line = q
+            ? `<small class="q"><u>${esc(questText(q))}</u><em>· +${q.coins} ${I("coin", "coin")}</em></small>`
+            : `<small>${esc(placeBlurb(p))}</small>`;
+          return `<li><button type="button" data-place="${p.id}"${q ? ' class="quest"' : ""}>${I(p.icon)}<span><b>${esc(placeName(p))}</b>${line}</span><i aria-hidden="true">${t("plaza.map.go")}</i></button></li>`;
+        })
+        .join(""),
     );
     renderMapDots();
   }
@@ -2519,7 +2513,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** Walk to a place on the map (round whatever is in the way). */
   function goToPlace(id: string | undefined) {
-    const p = PLAZA_PLACES.find((x) => x.id === id);
+    const p = places.find((x) => x.id === id);
     if (!p) return;
     start();
     if (mapOpen()) hideMap();
@@ -3460,6 +3454,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     L(CAFE.x, CAFE.y - 30, 220, 0.5, 0.7);
     L(FOUNT.x, FOUNT.y - 10, 230, 0.3, 0.7);
     L(FOUNT.x, FOUNT.y, 380, notes.light(), 0.8);
+    for (const s of notes.nightLights()) L(s.x, s.y, s.r, s.k, 1);
     for (const h of HOUSES)
       for (const [wx, wy, ww, wh] of h.spr.win ?? [])
         L(h.x + (wx + ww / 2) * HK, h.y + (wy + wh) * HK, 100, 0.4, 0.8);
@@ -3722,7 +3717,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     rodrack: { spr: () => GFX.rodRack(), foot: 26, h: 90, shadow: [26, 5] },
     bucket: { spr: () => GFX.bucket(), foot: 14, h: 50, shadow: [14, 5] },
     tackle: { spr: () => GFX.tackleBox(), foot: 14, h: 50, shadow: [14, 5] },
-    rowboat: { spr: () => GFX.rowboat(), foot: 56, h: 50, shadow: [58, 9] },
+    rowboat: { spr: () => GFX.rowboat(), foot: 56, h: 50, shadow: [64, 16] },
     reeds: { spr: (seed: number) => GFX.reeds(seed), foot: 14, h: 70 },
     chalkboard: {
       spr: () => GFX.chalkboard(),
@@ -3798,13 +3793,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     ya: number,
     yb: number,
   ) {
-    g.fillStyle = "#2a2f42";
-    g.fillRect(x - 6, ya - 150, 12, 152);
-    // The beam, seen from above: a strip from its far end to its near one.
-    g.fillStyle = "#11131d";
-    g.fillRect(x - 10, ya - 170, 20, yb - ya + 1);
-    g.fillStyle = "#2a2f42";
-    g.fillRect(x - 6, yb - 150, 12, 152);
+    GFX.blit(g, gantryFrame(yb - ya), x, ya);
     drawGantrySign(g, x, ya, yb);
   }
   function drawGantrySign(
@@ -3815,10 +3804,6 @@ export function openPlaza(options: PlazaScreenOptions) {
   ) {
     g.save();
     g.translate(x, (ya + yb) / 2 - 160);
-    g.fillStyle = "#0b0d16";
-    g.fillRect(-96, -26, 192, 52);
-    g.fillStyle = "#1c2448";
-    g.fillRect(-90, -20, 180, 40);
     g.textAlign = "center";
     g.fillStyle = "#ffd65b";
     const words = lapState
@@ -3847,6 +3832,11 @@ export function openPlaza(options: PlazaScreenOptions) {
   function drawHurdle(g: CanvasRenderingContext2D, i: number) {
     const seg = HSEG[i];
     const [p0, p1] = seg;
+    const made = GFX.paintedSprite(`hurdle:${i}`);
+    if (made) {
+      GFX.blit(g, made, p0.x, p0.y);
+      return;
+    }
     let pic = hurdlePics.get(i);
     if (!pic) {
       const pad = 12,
@@ -3914,80 +3904,14 @@ export function openPlaza(options: PlazaScreenOptions) {
       return leaderTry;
     leaderAt = performance.now();
     const R = 2,
-      w = 200,
-      h = 262,
-      ax = 100,
-      ay = 254;
+      { w, h, ax, ay } = leaderboardFrame();
     const c = document.createElement("canvas");
     c.width = w * R;
     c.height = h * R;
     const g = canvas2d(c, "the leaderboard");
     g.scale(R, R);
     g.translate(ax, ay);
-    // Stone footings, a cross brace between the legs, then the legs.
-    for (const lx of [-66, 58]) {
-      g.fillStyle = "#8f8a80";
-      g.beginPath();
-      g.roundRect(lx - 9, -9, 26, 11, 3);
-      g.fill();
-      g.fillStyle = "#b8b2a6";
-      g.fillRect(lx - 7, -8, 22, 2);
-    }
-    g.strokeStyle = "#2a2f42";
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(-62, -86);
-    g.lineTo(62, -30);
-    g.moveTo(62, -86);
-    g.lineTo(-62, -30);
-    g.stroke();
-    for (const lx of [-66, 58]) {
-      const lg = g.createLinearGradient(lx, 0, lx + 8, 0);
-      lg.addColorStop(0, "#4a5068");
-      lg.addColorStop(1, "#262a3a");
-      g.fillStyle = lg;
-      g.fillRect(lx, -110, 8, 110);
-      g.fillStyle = "#1c2030";
-      g.beginPath();
-      g.roundRect(lx - 6, -6, 20, 7, 2);
-      g.fill();
-    }
-    // The cabinet: a bevelled steel frame round a navy screen.
-    g.fillStyle = "rgba(0,0,0,.3)";
-    g.beginPath();
-    g.roundRect(-92, -246, 190, 146, 10);
-    g.fill();
-    const fr = g.createLinearGradient(0, -250, 0, -100);
-    fr.addColorStop(0, "#5a6280");
-    fr.addColorStop(0.5, "#2f3550");
-    fr.addColorStop(1, "#1f2438");
-    g.fillStyle = fr;
-    g.beginPath();
-    g.roundRect(-94, -250, 188, 146, 10);
-    g.fill();
-    g.fillStyle = "#0d1226";
-    g.beginPath();
-    g.roundRect(-86, -242, 172, 130, 6);
-    g.fill();
-    for (const [bx, by] of [
-      [-88, -244],
-      [88, -244],
-      [-88, -110],
-      [88, -110],
-    ]) {
-      g.fillStyle = "#8a92b0";
-      g.beginPath();
-      g.arc(bx, by, 2, 0, 7);
-      g.fill();
-    }
-    // Gold header band with the trophy.
-    const hb = g.createLinearGradient(0, -240, 0, -214);
-    hb.addColorStop(0, "#ffe58a");
-    hb.addColorStop(1, "#e0a020");
-    g.fillStyle = hb;
-    g.beginPath();
-    g.roundRect(-84, -240, 168, 26, 5);
-    g.fill();
+    GFX.blit(g, leaderboardFrame(), 0, 0);
     const tr = ICON_IMG("trophy");
     if (tr?.complete) g.drawImage(tr, -78, -238, 22, 22);
     g.fillStyle = "#3a2406";
@@ -4012,27 +3936,6 @@ export function openPlaza(options: PlazaScreenOptions) {
         nameRoom,
       ),
     );
-    // Bulbs round the cabinet's frame, a glint on the glass, and a
-    // little gold plate under the screen.
-    for (let bx = -86; bx <= 86; bx += 14)
-      for (const by of [-247, -107]) {
-        g.fillStyle = "#15102a";
-        g.beginPath();
-        g.arc(bx, by, 2.4, 0, 7);
-        g.fill();
-        g.fillStyle = "#fff4c2";
-        g.beginPath();
-        g.arc(bx, by, 1.5, 0, 7);
-        g.fill();
-      }
-    g.fillStyle = "rgba(255,255,255,.06)";
-    g.beginPath();
-    g.moveTo(-86, -212);
-    g.lineTo(-20, -212);
-    g.lineTo(-70, -112);
-    g.lineTo(-86, -112);
-    g.closePath();
-    g.fill();
     // Rows: medals for the top three, your row lit.
     const MEDAL = ["#ffd65b", "#d6dbe6", "#e0995a"];
     if (!rows.length) {
@@ -4160,41 +4063,15 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (boardTry && performance.now() - boardTryAt < 500) return boardTry;
     boardTryAt = performance.now();
     const R = 2,
-      w = 168,
-      h = 190,
-      ax = 84,
-      ay = 182;
+      { w, h, ax, ay } = BOARD_BOX;
     const c = document.createElement("canvas");
     c.width = w * R;
     c.height = h * R;
     const g = canvas2d(c, "the map board");
     g.scale(R, R);
     g.translate(ax, ay);
-    // Posts.
-    for (const x of [-66, 58]) {
-      const pg = g.createLinearGradient(x, 0, x + 8, 0);
-      pg.addColorStop(0, "#8a5a30");
-      pg.addColorStop(1, "#5a3a1e");
-      g.fillStyle = pg;
-      g.beginPath();
-      g.roundRect(x, -150, 8, 150, 3);
-      g.fill();
-    }
-    // The frame and the map in it.
-    g.fillStyle = "rgba(0,0,0,.3)";
-    g.beginPath();
-    g.roundRect(-72, -138, 148, 102, 8);
-    g.fill();
-    const fg = g.createLinearGradient(0, -142, 0, -40);
-    fg.addColorStop(0, "#c98d52");
-    fg.addColorStop(1, "#8f5a2c");
-    g.fillStyle = fg;
-    g.beginPath();
-    g.roundRect(-74, -142, 148, 102, 8);
-    g.fill();
-    g.strokeStyle = "#4e2c12";
-    g.lineWidth = 2.5;
-    g.stroke();
+    // Its posts, frame and roof, then the map in it.
+    GFX.blit(g, boardFrame(), 0, 0);
     const mw = 132,
       mh = Math.round((mw * H) / W),
       mx = -mw / 2,
@@ -4204,7 +4081,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.lineWidth = 1.5;
     g.strokeRect(mx, my, mw, mh);
     // The places' icons, small, and the red "you are here" pin.
-    for (const p of PLAZA_PLACES) {
+    for (const p of places) {
       const im = ICON_IMG(p.icon);
       const px = mx + (p.x / W) * mw,
         py = my + (p.y / H) * mh;
@@ -4227,20 +4104,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       g.fill();
       g.stroke();
     }
-    // The roof and its sign.
-    g.beginPath();
-    g.moveTo(-86, -140);
-    g.lineTo(0, -170);
-    g.lineTo(86, -140);
-    g.closePath();
-    const rg = g.createLinearGradient(0, -170, 0, -140);
-    rg.addColorStop(0, "#4fb3a8");
-    rg.addColorStop(1, "#1f6b6a");
-    g.fillStyle = rg;
-    g.fill();
-    g.strokeStyle = "#143f40";
-    g.lineWidth = 2;
-    g.stroke();
+    // The sign on its roof.
     g.fillStyle = "#fff4d6";
     g.strokeStyle = "#2a1f12";
     g.lineWidth = 3.5;
@@ -4261,7 +4125,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     // Kept once its icons have drawn (data pictures, a moment after load;
     // until then it is put together again at most twice a second, from the
     // map picture made once in prep, never from the whole ground).
-    const done = PLAZA_PLACES.every((p) => ICON_IMG(p.icon)?.complete);
+    const done = places.every((p) => ICON_IMG(p.icon)?.complete);
     const spr = { c, w, h, ax, ay };
     if (done) boardSpr = spr;
     return (boardTry = spr);
@@ -4570,19 +4434,17 @@ export function openPlaza(options: PlazaScreenOptions) {
       // (Yours first: others' parts wait their turn.)
       rig = plazaRig(b.character, b.skin, view, b === P);
     if (!rig.ready) return null;
-    b.gaitPose = gaitPose(
+    b.gaitPose = rigGait(
+      rig,
       {
         time,
         phase: b.breathPh as number,
         stride,
         face: b.face,
         ground: b.wGround as number,
-        view,
-        id: rig.id,
         calm: reduced,
-        prop: rig.prop,
       },
-      b.gaitPose ?? restPose(),
+      b.gaitPose,
     );
     if (b === P && view === "down") fishing.poseHands(rig, b.gaitPose, b.skin);
     return { rig, pose: b.gaitPose };
@@ -4695,7 +4557,8 @@ export function openPlaza(options: PlazaScreenOptions) {
           fish.y,
           fish.ang as number,
           fish.c,
-          Math.sin(fish.jump * Math.PI) * 50,
+          Math.sin(fish.jump * Math.PI) * KOI_LEAP,
+          fish.jump,
         );
     });
     DUCKS.forEach((d) =>
@@ -4710,6 +4573,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         d.face,
         true,
         false,
+        d,
       ),
     );
   }
@@ -4776,7 +4640,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       f.ang = Math.atan2(ny - f.y, nx - f.x);
       f.x = nx;
       f.y = ny;
-      if (Math.random() < dt * 0.03) f.jump = 0.01;
+      if (Math.random() < dt * 0.03 && koiCanLeap(POND, nx, ny)) f.jump = 0.01;
     });
     PIGEONS.forEach((b) => {
       // (One standing in the basin, as placed at the start, steps out.)
@@ -4787,15 +4651,20 @@ export function openPlaza(options: PlazaScreenOptions) {
           (n) =>
             Math.hypot(n.x - b.x, n.y - b.y) <
             (n.dash > 0 || n.sp > 200 ? 110 : 55),
-        ) || Math.hypot(PET.x - b.x, PET.y - b.y) < 70;
+        ) ||
+        [animals.corgi, animals.cat].some(
+          (a) => Math.hypot(a.x - b.x, a.y - b.y) < 70,
+        );
       if (b.fly > 0) {
         b.fly -= dt;
         const dx = (b.tx as number) - b.x,
           dy = (b.ty as number) - b.y,
           d = Math.hypot(dx, dy) || 1;
+        b.face = dx > 0 ? 1 : -1;
+        b.st = "crouch";
+        if (b.fly > FLIGHT_S) return;
         b.x += (dx / d) * Math.min(d, 260 * dt);
         b.y += (dy / d) * Math.min(d, 260 * dt);
-        b.face = dx > 0 ? 1 : -1;
         b.z =
           b.fly > 0.6
             ? Math.min(90, b.z + 200 * dt)
@@ -4818,7 +4687,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         }
         if (inFount(b.tx as number, b.ty as number, 10))
           b.ty = FOUNT.y + FOUNT.wall + FOUNT.ry + 40;
-        b.fly = 2.2;
+        b.fly = CROUCH_S + FLIGHT_S;
         return;
       }
       if (b.wait > 0) {
@@ -4893,50 +4762,6 @@ export function openPlaza(options: PlazaScreenOptions) {
         b.y += Math.sin(T * 2 + b.o) * 0.3;
       });
       if (flock.birds.every((b) => b.x > W + 100)) flock = null;
-    }
-    CAT.awake =
-      Math.hypot(P.x - CAT.b.x, P.y - CAT.b.y) < 120
-        ? 1
-        : Math.max(0, CAT.awake - dt * 0.5);
-    // The corgi trots between spots round the square and barks now and then.
-    if (inFount(PET.x, PET.y, 4)) PET.y = FOUNT.y + FOUNT.wall + FOUNT.ry + 30;
-    if (PET.wait > 0) {
-      PET.wait -= dt;
-      if (PET.bark > 0) {
-        PET.bark -= dt;
-        PET.st = "bark";
-      } else PET.st = PET.wait > 2 ? "sit" : "idle";
-      if (Math.random() < dt * 0.05) PET.bark = 0.8;
-    } else {
-      if (PET.tx == null) {
-        const a = Math.random() * Math.PI * 2,
-          r = 0.45 + Math.random() * 0.5;
-        PET.tx = SQ.x + Math.cos(a) * SQ.rx * r;
-        PET.ty = SQ.y + Math.sin(a) * SQ.ry * r + 20;
-        if (!clearWalk(PET.x, PET.y, PET.tx, PET.ty, 24)) PET.tx = null;
-      }
-      if (PET.tx != null) {
-        const dx = PET.tx - PET.x,
-          dy = (PET.ty as number) - PET.y,
-          d = Math.hypot(dx, dy);
-        if (d < 6) {
-          PET.tx = null;
-          PET.wait = 2 + Math.random() * 4;
-        } else {
-          const sp = 120,
-            px = PET.x + (dx / d) * Math.min(d, sp * dt),
-            py = PET.y + (dy / d) * Math.min(d, sp * dt);
-          if (inFount(px, py, 16)) {
-            PET.tx = null;
-            PET.wait = 0.5;
-            return;
-          }
-          PET.x = px;
-          PET.y = py;
-          PET.face = dx > 0 ? 1 : -1;
-          PET.st = "walk";
-        }
-      }
     }
     // (No chimney smoke: the owner took it out, 22 Nov.)
     SMOKE.forEach((m) => {
@@ -5329,16 +5154,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         name: "bench",
         draw: () => {
           GFX.blit(g, GFX.bench(), o.x, o.y + 4);
-          if (o === CAT.b)
-            GFX.cat(
-              g,
-              CAT.awake > 0 ? "awake" : "sleep",
-              time,
-              o.x - 14,
-              o.y - 18,
-              1.15,
-              1,
-            );
+          if (o === CAT_BENCH) animals.drawOnBench(g, time);
         },
       })),
       ...HOUSES.map((h) => ({
@@ -5357,7 +5173,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           8,
           26,
           () => {
-            if (b.z > 2) notes.drawBird(g, flyingPigeon(b, time));
+            if (b.z > 2) notes.drawBird(g, flyingPigeon(b));
             else
               GFX.bird(
                 g,
@@ -5368,38 +5184,44 @@ export function openPlaza(options: PlazaScreenOptions) {
                 b.y,
                 1.05,
                 b.face,
+                b,
               );
           },
           { z: b.z > 2 ? b.z : 0, name: "pigeon" },
         ),
       ),
-      ...(low
+      spot(
+        animals.corgi.x,
+        animals.corgi.y,
+        14,
+        50,
+        () => animals.drawDog(g, time),
+        { name: "pet" },
+      ),
+      ...(animals.catOnBench
         ? []
         : [
             spot(
-              PET.x,
-              PET.y,
+              animals.cat.x,
+              animals.cat.y,
               14,
-              50,
-              () => {
-                GFX.dog(
-                  g,
-                  PET.breed,
-                  PET.st,
-                  time,
-                  PET.x,
-                  PET.y,
-                  0.8,
-                  PET.face,
-                  {
-                    collar: "#4fb3ff",
-                    pant: PET.st === "idle",
-                  },
-                );
-              },
-              { name: "pet" },
+              70,
+              () => animals.drawCat(g, time),
+              { name: "cat" },
             ),
           ]),
+      ...(animals.prey
+        ? [
+            spot(
+              animals.prey.x,
+              animals.prey.y + 1,
+              6,
+              150,
+              () => animals.drawPrey(g, time),
+              { sw: 120, name: "prey" },
+            ),
+          ]
+        : []),
       // Corner flags on the pitch, waving (still on Low graphics).
       ...[
         [PITCH.x0, PITCH.y0],
@@ -5514,7 +5336,13 @@ export function openPlaza(options: PlazaScreenOptions) {
         PLAZA_PHOTO_CAMERA.y,
         14,
         80,
-        () => drawPhotoCamera(g),
+        () =>
+          GFX.blit(
+            g,
+            photoCamera(),
+            PLAZA_PHOTO_CAMERA.x,
+            PLAZA_PHOTO_CAMERA.y,
+          ),
         { name: "camera" },
       ),
       // The food truck is long: its footprint runs its whole length.
@@ -5628,7 +5456,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!photo) fishing.drawLine(g, P);
     BUTTER.forEach((b) => {
       if (inSeen(seen, b.x, b.y, REACH.butterfly))
-        GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3);
+        GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3, b);
     });
     if (!low) drawDragonflies(g, time, seen);
     if (!low) drawFalling(g, time, vx0, vy0, vx1, vy1);
@@ -5730,6 +5558,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.fillRect(0, 0, g.canvas.width, g.canvas.height);
         g.restore();
       }
+      if (!photo) animals.drawEyes(g, n);
       drawSpotlightsNight(g, BODIES(), time, n, partWay, seen);
       g.save();
       g.globalCompositeOperation = "lighter";
@@ -5762,6 +5591,16 @@ export function openPlaza(options: PlazaScreenOptions) {
       glow(FOUNT.x, FOUNT.y - 40, 170, "120,220,255", 0.22 * n);
       for (const l of RIVER_LAMPS)
         glow(l.x, l.y - LAMP_HEAD, 90, "255,214,140", 0.55 * n);
+      // The lamplight that falls out of the houses' windows.
+      for (const h of HOUSES)
+        for (const [wx, wy, ww, wh] of h.spr.win ?? [])
+          glow(
+            h.x + (wx + ww / 2) * HK,
+            h.y + (wy + wh / 2) * HK,
+            56,
+            "255,186,96",
+            0.3 * n,
+          );
       // The porch lanterns by the houses' doors.
       for (const h of HOUSES)
         if (h.spr.lamp)
@@ -6152,14 +5991,9 @@ export function openPlaza(options: PlazaScreenOptions) {
       // Your pet says hello to a pet it meets: both turn to each other
       // with a heart (once in a while each).
       const mine = P.pet;
-      if (mine?.ready && !mine.busy && mine.greetCd <= 0)
-        for (const b of others.values()) {
-          const o = b.pet;
-          if (!o?.ready || o.busy || o.greetCd > 0) continue;
-          if (Math.hypot(o.x - mine.x, o.y - mine.y) > PET_MEET.reach) continue;
-          mine.play("love", undefined, o.x);
-          o.play("love", undefined, mine.x);
-          mine.greetCd = o.greetCd = PET_MEET.every;
+      if (mine?.sociable)
+        for (const { pet: o } of others.values()) {
+          if (!o || !mine.greet(o)) continue;
           burst(
             (mine.x + o.x) / 2,
             (mine.y + o.y) / 2,
@@ -6188,6 +6022,14 @@ export function openPlaza(options: PlazaScreenOptions) {
       for (let i = FX.length - 1; i >= 0; i--)
         if (FX[i].t > FX[i].life) FX.splice(i, 1);
       if (!low) updateAnimals(dt);
+      animals.step(dt, serverNow(), {
+        people: BODIES(),
+        ball,
+        night: night(),
+        orbs: ev.on ? ev.orbs : [],
+        few: low,
+        calm: reduced,
+      });
       near =
         [...SPOTS, ...(notes.playable ? [notes.spot] : [])].find(
           (s) => Math.hypot(P.x - s.x, (P.y - s.y) * 1.3) < s.r,
@@ -6450,6 +6292,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       running = false;
       cancelAnimationFrame(raf);
       hint.pause();
+      notes.rest();
       mapWalk.stopped();
       joyReset();
       keys.clear();
@@ -6633,13 +6476,17 @@ export function openPlaza(options: PlazaScreenOptions) {
       }),
       /** The square's corgi, and its birds, which a test may send off. */
       animals: () => ({
-        pet: { x: PET.x, y: PET.y },
+        pet: { x: animals.corgi.x, y: animals.corgi.y },
+        corgi: animals.corgi,
+        cat: animals.cat,
+        prey: animals.prey,
+        catOnBench: animals.catOnBench,
         pigeons: PIGEONS,
         flock: flock?.birds ?? [],
       }),
       /** Tests: put the corgi somewhere, walking toward a point. */
       sendPet(x: number, y: number, tx: number, ty: number) {
-        Object.assign(PET, { x, y, tx, ty, wait: 0 });
+        animals.send(x, y, tx, ty);
       },
       /** The Keepers' notes ringing, and the fountain's answer (tests). */
       notes: () => notes.state(),
@@ -6829,16 +6676,13 @@ export function openPlaza(options: PlazaScreenOptions) {
         const strideAt = walkedFor(character, view, face, walk * PLAZA.speed);
         times.forEach((time, i) => {
           const stride = strideAt(time);
-          const pose = gaitPose({
+          const pose = rigGait(rig, {
             time,
             phase: 0,
             stride,
             face,
             ground: 1,
-            view,
-            id: rig.id,
             calm,
-            prop: rig.prop,
           });
           // The walk's bob, as bodyPose gives it.
           const bob = stride

@@ -677,20 +677,18 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       img.setVisible(standsOn && cid === court);
     if (standsOn && court && !this.courtSurrounds.has(court)) {
       // Plain and mostly off screen: baked at half density.
-      const r = kit.surroundRect(court),
-        d = kit.SURROUND_DENSITY,
-        key = `court-surround-${court}`;
+      const key = `court-surround-${court}`;
       // Only round the court, never under its own pictures (a phone's
       // whole screen filled once more each frame): one baked picture shown
-      // as cropped strips.
+      // as cropped pieces.
       this.courtSurrounds.set(
         court,
-        kit.surroundStrips(r).map((s) =>
+        kit.courtSurroundPieces(court).map(({ at, from, density }) =>
           this.add
-            .image(r.x, r.y, key)
+            .image(at.x - from.x / density, at.y - from.y / density, key)
             .setOrigin(0)
-            .setScale(1 / d)
-            .setCrop((s.x - r.x) * d, (s.y - r.y) * d, s.w * d, s.h * d)
+            .setScale(1 / density)
+            .setCrop(from.x, from.y, from.w, from.h)
             .setDepth(-11),
         ),
       );
@@ -2990,7 +2988,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         // First Tussle: your champion leans down and bumps back.
         const lean = kit.bumpBack(state, p, this.places.othersTime());
         rig.render(
-          { ...pose, angle: turned, moveAngle: walk },
+          { ...pose, angle: turned, moveAngle: walk, lean: lean?.turn },
           x + (lean?.x ?? 0),
           y - jump + (lean?.y ?? 0),
           this.feelClock,
@@ -3000,7 +2998,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           // stay on the shadow's ground while a jump or glide lifts it.
           feetY,
         );
-        if (lean) rig.root.rotation += lean.turn;
         if ((this.flashUntil.get(p.id) ?? 0) > feelNow) flashWhite(rig.root);
         this.statusMarks.frost(rig.root, marks.freeze);
         // The captain: a crown of violet crystals over its head (in front

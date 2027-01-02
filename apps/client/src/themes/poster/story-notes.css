@@ -1,6 +1,6 @@
 /* A story's floor game (story/floor/): the skills rest, so their buttons
    are gone; the eight notes stand in a row where a raid shows its boss's
-   bar; and the ultimate's button is the eighth note, a cream "?" until the
+   bar (note-row.css); and the ultimate's button is the eighth note, a cream "?" until the
    note is yours to sound. Then it alone lights, gold (what to press), and
    the rest dims. Each note wears its Keeper's colour (--note, set
    from octave/note-colours.ts). */
@@ -28,35 +28,6 @@
   paint-order: stroke fill;
   text-shadow: none;
 }
-:root[data-ui="poster"] .story-notes {
-  display: flex;
-  gap: 5px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-:root[data-ui="poster"] .story-note {
-  display: grid;
-  place-items: center;
-  min-width: 34px;
-  height: 24px;
-  padding: 0 5px;
-  box-sizing: border-box;
-  border: 2px solid var(--ink);
-  background: var(--note);
-  color: var(--ink);
-  font: 800 calc(12px * var(--text-scale, 1)) / 1 var(--font-body);
-  transition: background-color 0.5s;
-}
-:root[data-ui="poster"] .story-note[data-lit="no"] {
-  background: var(--paper);
-}
-/* Being played: its colour on paper, and it breathes. */
-:root[data-ui="poster"] .story-note[data-lit="now"] {
-  background: linear-gradient(var(--note), var(--note)) center bottom / 100% 40%
-    no-repeat var(--paper);
-}
-
 /* Nobody is hurt here: names only, and not your own over a Keeper's face. */
 :root[data-ui="poster"] body.story-unhurt .battle-nameplate.is-mine {
   visibility: hidden;

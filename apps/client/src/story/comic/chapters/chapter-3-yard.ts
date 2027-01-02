@@ -14,7 +14,11 @@ const inkpurr = {
 } satisfies Partial<ComicActor>;
 
 /** You and your friends from behind, looking up at them. */
-const fromBehind = { pose: "idle", facing: "up" } satisfies Partial<ComicActor>;
+const fromBehind = {
+  pose: "idle",
+  facing: "up",
+  noShadow: "cut off",
+} satisfies Partial<ComicActor>;
 
 export const CHAPTER_3_YARD: Comic = {
   id: "ch3.yard",
@@ -167,7 +171,6 @@ export const CHAPTER_3_YARD: Comic = {
               spot: { x: 70, bottom: 21.5, height: 38 },
             },
           ],
-          cues: [{ at: 3200, cue: "lanternCreak", volume: 0.7 }],
           bubbles: [
             {
               who: "shadopus",
@@ -212,7 +215,7 @@ export const CHAPTER_3_YARD: Comic = {
               pose: "idle",
               facing: "right",
               leaves: { at: 2600, ms: 700, inStills: true },
-              spot: { x: 19, bottom: 12, height: 40 },
+              spot: { x: 19, bottom: 12, height: 46 },
             },
             {
               who: "duskveil",
@@ -233,11 +236,6 @@ export const CHAPTER_3_YARD: Comic = {
               facing: "left",
               spot: { x: 81, bottom: 12, height: 33 },
             },
-          ],
-          cues: [
-            { at: 300, cue: "lanternCreak" },
-            { at: 400, cue: "boo", volume: 0.7 },
-            { at: 1900, cue: "aww" },
           ],
           bubbles: [
             {

@@ -27,7 +27,7 @@ champions' final drawings are 607a13b5d on `claude/champions-2-0`.
 | ------------------------------------------------------------ | ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------- |
 | Fighter portraits, `public/assets/fighters/*/portrait.svg`   | 18, and 18 `selection.svg`    | Source of the website's creatures, the app icons and posts | `npx tsx scripts/export-fighters.ts`                                                                    | No               | Made, final drawings             |
 | Website creatures, `apps/site/img/creatures`                 | 18                            | The champion cards and the Cup                             | `make-images.py` (copies the portraits)                                                                 | No               | Made, final drawings             |
-| Website skins, `img/skins` and `media/skins`                 | 97 posters, 97 thumbs, 97 mp4 | The champions' stage and the Shop spotlight                | `scripts/site-clips/skins.spec.ts`, then `apps/site/tools/make-skin-clips.py`                           | No               | All 97 made again, 26 December   |
+| Website skins, `img/skins` and `media/skins`                 | 97 posters, 97 thumbs, 97 mp4 | The champions' stage and the Shop spotlight                | `scripts/site-clips/skins.spec.ts`, then `apps/site/tools/make-skin-clips.py`                           | No               | Again, new Shop framing (#2242)  |
 | Website raids, `img/raids`                                   | 28 (7 fights)                 | The raid stage                                             | `scripts/site-clips/scenes.spec.ts`, then `make-scenes.py raids`; frames picked by eye                  | Yes              | Next, from the collecting branch |
 | Website modes, `img/modes`                                   | 24 (4 modes)                  | Ways to play                                               | The same, `make-scenes.py`; frames picked by eye                                                        | Yes              | Next, from the collecting branch |
 | Website dens, `img/dens`                                     | 40 (8 dens)                   | The Shop's Dens tab: Voltkit stands in each                | `scripts/site-clips/extras.spec.ts`, then `make-scenes.py extras`                                       | In part          | Again, in the final Stormcrown   |
@@ -172,12 +172,12 @@ Follow by themselves once the paintings are replaced:
 
 Listed only; not touched here.
 
-| Family                                                                                                    | Whose                                                                                                             |
-| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Plaza: `src/plaza/painted` (272), website `img/plaza` (56), `backgrounds/plaza-lobby*`, `lobby-backdrop*` | Account 2. The two backgrounds show the empty Plaza. `plaza-painted.test.ts` stays red until it is painted again  |
-| Instagram and TikTok: `apps/site/social` (79), `docs/tiktok` (3)                                          | Account 2. A post already out stays as it was                                                                     |
-| App Store and Google Play pictures, preview video: `scripts/app-store`, `docs/store/creative-assets` (6)  | The App Store session, for 2.0. The finished screenshots are not in the repo; these are the header and search art |
-| Story comics and painted props: `src/story`                                                               | The story's sessions (`scripts/story-paint`)                                                                      |
+| Family                                                                                                   | Whose                                                                                                                           |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Plaza: `src/plaza/painted`, `src/plaza/fight/painted`, website `img/plaza` (56)                          | Account 2. The first two are modeled in Blender ([modeled-plaza.md](modeled-plaza.md)). The website's still show an older Plaza |
+| Instagram and TikTok: `apps/site/social` (79), `docs/tiktok` (3)                                         | Account 2. A post already out stays as it was                                                                                   |
+| App Store and Google Play pictures, preview video: `scripts/app-store`, `docs/store/creative-assets` (6) | The App Store session, for 2.0. The finished screenshots are not in the repo; these are the header and search art               |
+| Story comics and painted props: `src/story`                                                              | The story's sessions (`scripts/story-paint`)                                                                                    |
 
 README fights: `docs/readme/duel`, `teams`, `ffa`, `raid` and `spire` (5) were
 planned for account 2's ultimates session (24 December), which never started
@@ -247,8 +247,8 @@ Named only; nothing deleted.
 All 97 were filmed again on 26 December, on the final bodies, costumes and
 victories: a skin now plays its own victory (`skins/legend-moments/`, a
 Mythical its scene), and the page's words say so. Each picture is nearly the
-stage's whole width (`WIDE`, `scripts/site-clips/skin-clips.ts`);
-`tests/unit/site-thumb-cut.test.ts` fails if a victory grows past it.
+stage's whole width (`CUT`, `scripts/site-clips/skin-clips.ts`);
+`tests/unit/site-thumb-cut.test.ts` fails if a move or its scene grows past it.
 
 ## The order
 

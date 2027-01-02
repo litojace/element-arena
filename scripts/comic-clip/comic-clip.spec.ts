@@ -20,12 +20,16 @@
  * exactly what a phone at 30 fps shows. The sounds are those the comic
  * asked for, at their moments, through the game's effects bus rendered
  * offline (page-side.ts). LINGER=quiet:4,bottle:5 stays that many seconds
- * longer on those pages (by id), so their place is heard on its own. A
- * comic's song isn't in the clip.
+ * longer on those pages (by id), so their place is heard on its own. SOUND=1
+ * films nothing: it puts the comic's sound as it is now under the clip
+ * already in OUT, in half the time. PLACE_AT=0.4 starts each place's sounds
+ * that far into their loops, not anywhere, so that two films of one comic
+ * can be compared: the same wave comes in at the same moment. LOG=1 also writes <clip>.json: when each
+ * panel opened and each sound played, s (scripts/story-audio/).
  */
 import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
@@ -69,26 +73,50 @@ const LINGER = new Map(
       return [page, Math.round(Number(seconds) * FPS)] as const;
     }),
 );
+/** Only the sound, put under the clip already in OUT. */
+const SOUND = !!process.env.SOUND;
+/** How far into their loops a place's sounds start, 0 to 1. */
+const PLACE_AT = process.env.PLACE_AT
+  ? Number(process.env.PLACE_AT)
+  : undefined;
+/** Write down when each panel opened and each sound played. */
+const LOG = !!process.env.LOG;
 /** Frames across a strip's sheet, and down it. */
 const SHEET = { across: 5, down: 6 };
 
 const ffmpeg = (...args: string[]) =>
   execFileSync(FFMPEG, ["-y", "-loglevel", "error", ...args]);
 
-function encodeClip(
-  frames: string,
-  file: string,
-  sound: { rate: number; pcm: string },
-) {
-  const raw = join(frames, "sound.pcm");
-  writeFileSync(raw, Buffer.from(sound.pcm, "base64"));
+interface Sound {
+  rate: number;
+  pcm: string;
+}
+/** ffmpeg's arguments to read a soundtrack, kept in `folder`. */
+function readsSound(folder: string, { rate, pcm }: Sound) {
+  const raw = join(folder, "sound.pcm");
+  writeFileSync(raw, Buffer.from(pcm, "base64"));
+  const how = ["-f", "s16le", "-ar", String(rate), "-ac", "1"];
+  return [...how, "-i", raw];
+}
+const AAC = ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"];
+
+const encodeClip = (frames: string, file: string, sound: Sound) =>
   ffmpeg(
     ...["-framerate", String(FPS), "-i", join(frames, "%04d.jpg")],
-    ...["-f", "s16le", "-ar", String(sound.rate), "-ac", "1", "-i", raw],
+    ...readsSound(frames, sound),
     ...["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20"],
     ...["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"],
-    ...["-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", file],
+    ...[...AAC, file],
   );
+
+/** The clip already filmed, with this sound under it. */
+function replaceSound(folder: string, file: string, sound: Sound) {
+  const out = join(folder, "clip.mp4");
+  ffmpeg(
+    ...["-i", file, ...readsSound(folder, sound)],
+    ...["-map", "0:v", "-map", "1:a", "-c:v", "copy", ...AAC, out],
+  );
+  copyFileSync(out, file);
 }
 
 const encodeStrip = (frames: string, file: string) =>
@@ -119,12 +147,21 @@ for (const id of COMICS)
         : undefined;
       let shots = 0;
       let asked = 0;
+      const opened: { at: number; page: string; panel: number }[] = [];
       const lingering = new Map(LINGER);
       let resumeAt = -1;
       let frame = 0;
       for (; frame < MOST_FRAMES; frame++) {
         await call(page, "stepAnimations", 0);
-        if (frame % every === 0)
+        if (LOG) {
+          const { page: id = "", shown = "1" } = await page
+            .locator(".story-comic")
+            .evaluate((node: HTMLElement) => ({ ...node.dataset }));
+          const last = opened.at(-1);
+          if (last?.page !== id || last.panel !== Number(shown) - 1)
+            opened.push({ at: frame / FPS, page: id, panel: +shown - 1 });
+        }
+        if (!SOUND && frame % every === 0)
           await page.screenshot({
             path: join(frames, `${String(shots++).padStart(4, "0")}.jpg`),
             type: "jpeg",
@@ -172,8 +209,20 @@ for (const id of COMICS)
         `${id}-${lang}-${WIDTH}x${HEIGHT}${REPLY > 1 ? `-reply${REPLY}` : ""}${REDUCED ? "-reduced" : ""}`,
       );
       if (STRIP) encodeStrip(frames, `${name}-strip-%02d.jpg`);
-      else
-        encodeClip(frames, `${name}.mp4`, await call(page, "soundtrack", from));
+      else {
+        const sound = await call(page, "soundtrack", from, PLACE_AT);
+        if (SOUND) replaceSound(frames, `${name}.mp4`, sound);
+        else encodeClip(frames, `${name}.mp4`, sound);
+        if (LOG)
+          writeFileSync(
+            `${name}.json`,
+            JSON.stringify({
+              seconds: frame / FPS,
+              opened,
+              heard: sound.heard,
+            }),
+          );
+      }
       console.log(`${name}: ${(frame / FPS).toFixed(1)} s, ${shots} frames`);
       await context.close();
     });

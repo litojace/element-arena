@@ -17,5 +17,5 @@ export const SNOOZAKU: StoryKeeper = {
   // top of a raid for two: change that raid, measure here). Any harder, and
   // the tail at its last step of rage would take a full-health fighter down
   // in one hit (tests/unit/story-its-dream.test.ts).
-  encoreDamage: 1.9,
+  damage: { trail: 1, encore: 1.9 },
 };

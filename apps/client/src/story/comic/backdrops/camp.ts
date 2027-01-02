@@ -1,12 +1,11 @@
 /**
- * The Gladiators' Camp and Echo Canyon's mouth (scenery/paint/camp.ts).
+ * The Gladiators' Camp and Echo Canyon's mouth (scripts/comic-blender/camp).
  *
  * The cast stands on the ring of sand, at 9 to 15.
  */
 import type { Backdrop, Floor } from "./backdrop";
-import { LOW_LEFT } from "./ground-lights";
 
-/** Up to the rope fence; the tents stand beside the sand (camp.ts, mid). */
+/** Up to the rope fence; the tents stand beside the sand. */
 const FLOOR: Floor = {
   eye: 44,
   wall: 23.5,
@@ -28,7 +27,6 @@ export const CAMP_BACKDROPS = {
       mid: [{ picture: "camp-mid" }],
     },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
 } satisfies Record<string, Backdrop>;

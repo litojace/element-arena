@@ -16,7 +16,6 @@ import type {
 import {
   SOUND_SHEETS,
   placeOf,
-  sheetKey,
   silenceOf,
 } from "../../apps/client/src/story/comic/soundscapes";
 import { PLACES } from "../../apps/client/src/story/comic/soundscapes/places";
@@ -60,20 +59,12 @@ function rows(comic: Comic) {
 
 const share = (volume = 1) => `${Math.round(volume * 100)}%`;
 const places = () =>
-  Object.entries(PLACES).map(([id, { hour, beds, strays = [] }]) => {
-    const { phone, phoneMost } = LEVELS[id as keyof typeof LEVELS];
-    const layers = beds.map(({ bed, volume, above, below }) =>
-      [
-        bed.replace("story-bed-", ""),
-        share(volume),
-        ...(above ? [`>${above} Hz`] : []),
-        ...(below ? [`<${below} Hz`] : []),
-      ].join(" "),
+  Object.entries(PLACES).map(([id, { hour, beds }]) => {
+    const { busy, phoneMost } = LEVELS[id as keyof typeof LEVELS];
+    const layers = beds.map(
+      ({ bed, volume }) => `${bed.replace("story-bed-", "")} ${share(volume)}`,
     );
-    const now = strays.map(
-      ({ cue, every }) => `\`${cue}\` every ${every[0]}–${every[1]} s`,
-    );
-    return `| ${[id, hour, layers.join("<br>"), now.join("<br>"), `${phone} / ${phoneMost}`].join(" | ")} |`;
+    return `| ${[id, hour, layers.join("<br>") || "—", beds.length ? share(busy) : "—", beds.length ? phoneMost : "—"].join(" | ")} |`;
   });
 
 /** The doc with a table between a pair of its marks. */
@@ -100,7 +91,7 @@ const PAGE_HEAD = [
 let doc = withTable(
   readFileSync(DOC, "utf8"),
   "places",
-  ["Place", "Hour", "Beds", "Now and then", "Level, dB"],
+  ["Place", "Hour", "Beds", "Heard", "Loudest, dB"],
   places(),
 );
 for (const [mark, chapter] of doc.matchAll(/<!-- pages (\S+) -->/g)) {

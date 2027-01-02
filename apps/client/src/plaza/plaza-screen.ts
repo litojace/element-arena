@@ -20,6 +20,8 @@ import type { Flat } from "../creature-design";
 import type { toast } from "../app/toast";
 import type { WindowBox } from "./plaza-hud-cover";
 import { t } from "../i18n";
+import type { PartyBarView } from "../party/party-bar";
+import { plazaParty, type PlazaPartyAction } from "./plaza-party";
 
 /**
  * The Plaza scene of the hub (hub redesign phase 3): the typed entry point
@@ -91,8 +93,10 @@ export interface PlazaScreenOptions {
   /** The comic stickers for the wheel (docs/story-stickers.md). */
   stickers?(): Sticker[];
   /** The Keepers' notes (plaza/notes/): the game's sound, and whether to
-   * ask for yours (story screens shown). */
-  notes: { audio: NotesAudio; playable: boolean };
+   * ask for yours (story screens shown), and whether you have a party. */
+  notes: { audio: NotesAudio; playable: boolean; inParty: () => boolean };
+  /** What the party's bar asks for (plaza-party.ts). */
+  onParty(action: PlazaPartyAction): void;
   /** Your account, to find your own fighter for a Nearby bubble. */
   myAccountId?(): string | undefined;
   /** The server closed the Plaza (a room opened) or refused the join. */
@@ -115,6 +119,8 @@ export interface PlazaScreen {
     victory?: string | null,
   ): void;
   close(): void;
+  /** Your party changed, or who of it is here. */
+  party(view: PartyBarView): void;
   /** A Nearby chat line: a bubble over the speaker's head. */
   say(accountId: string, text: string, sticker?: string): void;
   /** `cb` once the Plaza is whole on screen: a frame drawn since it opened
@@ -125,6 +131,7 @@ export interface PlazaScreen {
 }
 export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   document.body.classList.add("hub-screen", "hub-plaza");
+  const party = plazaParty(options);
   const scene = openPlaza(options) as {
     look(
       character: string,
@@ -141,6 +148,7 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
     keptPainted(): boolean;
     _dbg?: unknown;
   };
+  party.mount(document.querySelector(".plaza-layer .pz-hud")!);
   scene.look(
     options.character,
     options.skin,
@@ -159,6 +167,7 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
     options.socket.off("plaza-closed", onServerClose);
     options.socket.off("connect", rejoin);
     if (tellServer && !away) options.socket.emit("plaza-leave", {}, () => {});
+    party.close();
     scene.close();
     document.body.classList.remove("hub-plaza");
     if (!document.querySelector(".lobby-layer"))
@@ -186,6 +195,7 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   options.socket.on("connect", rejoin);
   join();
   return {
+    party: party.update,
     say: (accountId, text, sticker) => scene.say(accountId, text, sticker),
     look(next, skin, aura, entrance, victory) {
       scene.look(next, skin, aura ?? null, entrance ?? null, victory ?? null);
@@ -198,6 +208,7 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
     hide() {
       if (closed || away) return;
       away = true;
+      party.fold();
       // Others must not see you standing there: leave the Plaza (the server
       // keeps your spot for a while), and don't rejoin on a reconnect.
       options.socket.off("connect", rejoin);

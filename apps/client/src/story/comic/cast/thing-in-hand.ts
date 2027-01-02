@@ -4,6 +4,7 @@
  * where the figure goes and stands in its still picture too.
  */
 import type Phaser from "phaser";
+import { leant } from "../../../animation/acting";
 import { addCanvasTexture } from "../../../canvas-texture";
 import { drawAtShare } from "../../../animation/shrunk-texture";
 import { inHand } from "../comic-timing";
@@ -77,11 +78,15 @@ export const withThing =
         const size = (thing.width / picture.width) * grown;
         // By its scale, not setFlipX: that one shifts a smaller copy (setShare).
         const turned = thing.points ? side : 1;
-        if (thing.tucked && rig.underArm?.(image))
-          image
-            .setPosition(side * thing.x, -thing.up)
-            .setScale(turned * size, size);
-        else
+        if ((thing.tucked || thing.hugged) && rig.underArm?.(image)) {
+          const at = { x: side * thing.x, y: -thing.up },
+            { acting, order } = frame,
+            held = acting
+              ? leant(acting, order.facing, at)
+              : { ...at, turned: 0 };
+          image.setPosition(held.x, held.y).setScale(turned * size, size);
+          image.rotation += held.turned;
+        } else
           image
             .setPosition(x + side * thing.x * scale, y - thing.up * scale)
             .setScale(turned * size * scale, size * scale)

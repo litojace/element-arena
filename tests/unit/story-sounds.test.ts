@@ -95,10 +95,13 @@ describe("the story's recorded sounds", () => {
       // (A bed loops for half a minute.)
       const most = SHORT.includes(id) ? 64 : 200;
       expect(statSync(file(id)).size, id).toBeLessThan(most * 1024);
-      // Its row in the credits: the file, a source page and CC0.
+      // Its row in the credits: the file, a source page (or the script that
+      // made it out of nothing) and CC0.
       const row = credits.split("\n").find((l) => l.includes(`${id}.m4a`));
       expect(row, `${id} in CREDITS.md`).toBeDefined();
-      expect(row, id).toMatch(/https:\/\/opengameart\.org\/content\//);
+      expect(row, id).toMatch(
+        /https:\/\/opengameart\.org\/content\/|https:\/\/github\.com\/sgossner\/|Nothing recorded: .*`scripts\/sounds\/voices\/`/,
+      );
       expect(row, id).toMatch(/\| CC0 +\|$/);
     }
     // No row names another licence.

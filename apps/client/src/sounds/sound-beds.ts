@@ -1,25 +1,22 @@
 /**
- * What is heard behind a scene all the while: a few long recordings that
- * loop without a seam (wind, the sea, night insects), each at its own level
- * and through its own filters. Only a story comic has them (owner, 27 Dec:
+ * What is heard behind a scene: a few long recordings that loop without a
+ * seam (a wave now and then, a gust, drops of rain), each at its own level.
+ * Only a story comic has them (owner, 27 Dec:
  * a page sounds like its place; story/comic/soundscapes/ says which): a
  * court never does (CLAUDE.md, "Courts have no background ambience").
  *
  * A bed two scenes share plays on as one gives way to the other, its level
- * and filters moving over: nothing starts again. One not decoded yet comes
+ * moving over: nothing starts again. One not decoded yet comes
  * in, faded, as soon as it is, and all of them start again on a fresh audio
  * context (audio.ts `rebuild`), which `keep` looks after while any is wanted.
  */
 import { SOUND_FILES, type BedId } from "./sound-files";
 
-/** One bed of a scene: how loud, and what of it is let through. */
+/** One bed of a scene, and how loud. */
 export interface BedLayer {
   bed: BedId;
   /** Of its usual level: 1 unless given. */
   volume?: number;
-  /** Only what is above, and below, this (Hz): the same wind, far off. */
-  above?: number;
-  below?: number;
 }
 
 /** What a screen plays its beds through. */
@@ -30,9 +27,6 @@ export interface BedPlayer {
   level(level: number, seconds: number): void;
 }
 
-/** Everything a bed lets through when it names no edge (Hz). */
-const LOWEST = 20,
-  HIGHEST = 16000;
 /** How often the beds wanted are checked against those playing (ms). */
 const KEEP_MS = 250;
 /** A bed that was not decoded in time comes in over this long (s). */
@@ -41,8 +35,6 @@ const LATE_RISE = 1.2;
 interface Voice {
   source: AudioBufferSourceNode;
   gain: GainNode;
-  above: BiquadFilterNode;
-  below: BiquadFilterNode;
 }
 
 /**
@@ -123,27 +115,22 @@ export class SoundBeds implements BedPlayer {
     const { ctx, all } = this.on!;
     const now = ctx.currentTime;
     const source = ctx.createBufferSource(),
-      above = ctx.createBiquadFilter(),
-      below = ctx.createBiquadFilter(),
       gain = ctx.createGain();
-    const { from, to } = SOUND_FILES[layer.bed].loop;
+    const { loop, starts } = SOUND_FILES[layer.bed];
     source.buffer = buffer;
     source.loop = true;
-    source.loopStart = from;
-    source.loopEnd = to;
-    above.type = "highpass";
-    above.frequency.value = layer.above ?? LOWEST;
-    below.type = "lowpass";
-    below.frequency.value = layer.below ?? HIGHEST;
+    source.loopStart = loop.from;
+    source.loopEnd = loop.to;
     // (Its own value, not one scheduled at `now`: `glide` cancels those.)
     gain.gain.value = 0;
-    source.connect(above).connect(below).connect(gain).connect(all);
+    source.connect(gain).connect(all);
     source.onended = () => {
-      for (const node of [source, above, below, gain]) node.disconnect();
+      for (const node of [source, gain]) node.disconnect();
     };
-    // Anywhere in it: a scene read twice doesn't open on the same gust.
-    source.start(now, from + Math.random() * (to - from));
-    const voice = { source, gain, above, below };
+    // As one of its moments begins: a scene is heard as it opens, and one read
+    // twice doesn't open on the same wave.
+    source.start(now, starts[Math.floor(Math.random() * starts.length)]);
+    const voice = { source, gain };
     this.voices.set(layer.bed, voice);
     this.shape(voice, layer, now, rise);
   }
@@ -151,8 +138,6 @@ export class SoundBeds implements BedPlayer {
   private shape(voice: Voice, layer: BedLayer, now: number, seconds: number) {
     const level = SOUND_FILES[layer.bed].gain * (layer.volume ?? 1);
     glide(voice.gain.gain, level, now, seconds);
-    glide(voice.above.frequency, layer.above ?? LOWEST, now, seconds);
-    glide(voice.below.frequency, layer.below ?? HIGHEST, now, seconds);
   }
 
   private end(bed: BedId, voice: Voice, now: number, seconds: number) {

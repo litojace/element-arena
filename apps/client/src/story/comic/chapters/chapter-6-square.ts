@@ -92,11 +92,7 @@ export const CHAPTER_6_SQUARE: Comic = {
               until: 1700,
             },
           ],
-          cues: [
-            { at: 300, cue: "fireCatch" },
-            { at: 1200, cue: "door" },
-            { at: 2600, cue: "cheer", volume: 0.7 },
-          ],
+          cues: [{ at: 300, cue: "fireCatch", cutAfter: 2200 }],
           bubbles: [
             {
               who: "cindrake",
@@ -188,9 +184,14 @@ export const CHAPTER_6_SQUARE: Comic = {
               front: true,
             },
           ],
+          // Zip, for as long as it runs.
           cues: [
-            { at: 200, cue: "fires", volume: 0.7 },
-            { at: 2400, cue: "slide", volume: 0.5 },
+            {
+              at: 1700,
+              cue: "stepStone",
+              semitones: 4,
+              repeat: { times: 6, every: 150 },
+            },
           ],
           bubbles: [
             {
@@ -253,10 +254,7 @@ export const CHAPTER_6_SQUARE: Comic = {
               spot: { x: 87, bottom: 13, height: 38 },
             },
           ],
-          cues: [
-            { at: 500, cue: "trickle", volume: 0.5 },
-            { at: 2300, cue: "pyrandaSqueak" },
-          ],
+          cues: [{ at: 500, cue: "trickle" }],
           bubbles: [
             {
               who: "cindrake",
@@ -307,7 +305,6 @@ export const CHAPTER_6_SQUARE: Comic = {
               spot: { x: 88, bottom: 13, height: 36 },
             },
           ],
-          cues: [{ at: 500, cue: "pyrandaSqueak" }],
           bubbles: [
             {
               who: "pyranda",

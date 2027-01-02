@@ -1,13 +1,13 @@
 {
   "story-hum": {
-    "phone": -14.4,
-    "full": -12.9,
+    "phone": -13.4,
+    "full": -12.4,
     "recipePhone": -50,
     "recipeFull": -23.4
   },
   "story-sour": {
-    "phone": -14.1,
-    "full": -12.5,
+    "phone": -14.5,
+    "full": -13,
     "recipePhone": -51.1,
     "recipeFull": -22.3
   },
@@ -35,16 +35,28 @@
     "recipePhone": -43.7,
     "recipeFull": -45
   },
-  "story-turn": {
-    "phone": -30.9,
-    "full": -32.8,
-    "recipePhone": -41.6,
-    "recipeFull": -43
-  },
   "story-pop": {
     "phone": -29.1,
     "full": -30.1,
     "recipePhone": -36.8,
     "recipeFull": -39.5
+  },
+  "story-bubble-pop-1": {
+    "phone": -12,
+    "full": -14.6,
+    "recipePhone": -33.9,
+    "recipeFull": -36.6
+  },
+  "story-bubble-pop-2": {
+    "phone": -12.1,
+    "full": -14.8,
+    "recipePhone": -33.9,
+    "recipeFull": -36.6
+  },
+  "story-bubble-pop-3": {
+    "phone": -13.5,
+    "full": -15.9,
+    "recipePhone": -33.9,
+    "recipeFull": -36.6
   }
 }

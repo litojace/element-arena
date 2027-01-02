@@ -73,7 +73,7 @@ export const CHAPTER_6_WALL: Comic = {
             },
             YOU_BY_THE_ROCK,
           ],
-          cues: [{ at: 600, cue: "cackle", volume: 0.7 }],
+          cues: [{ at: 600, cue: "cackle" }],
           bubbles: [
             {
               who: "lumiwick",
@@ -134,10 +134,7 @@ export const CHAPTER_6_WALL: Comic = {
             { ...CINDRAKE_ON_THE_ROCK, beats: [{ at: 500, pose: "basic" }] },
             YOU_BY_THE_ROCK,
           ],
-          cues: [
-            { at: 2400, cue: "sizzle" },
-            { at: 3400, cue: "sizzle", volume: 0.6 },
-          ],
+          cues: [{ at: 2400, cue: "sizzle" }],
           bubbles: [
             {
               who: "cindrake",
@@ -224,8 +221,8 @@ export const CHAPTER_6_WALL: Comic = {
           props: [
             {
               picture: "festival-ember",
-              spot: { x: 66.5, bottom: 40, height: 12 },
-              slide: { from: { x: 6, y: 30 }, at: 1500, ms: 1200 },
+              spot: { x: 69, bottom: 29, height: 12 },
+              slide: { from: { x: 3.5, y: 19 }, at: 1500, ms: 1200 },
               front: true,
             },
           ],
@@ -245,10 +242,7 @@ export const CHAPTER_6_WALL: Comic = {
               spot: { x: 62, bottom: 14, height: 38 },
             },
           ],
-          cues: [
-            { at: 200, cue: "sizzle", volume: 0.5 },
-            { at: 2600, cue: "pyrandaSqueak", semitones: 3 },
-          ],
+          cues: [{ at: 2600, cue: "pyrandaSqueak", semitones: 3 }],
           bubbles: [
             {
               who: "cindrake",
@@ -324,11 +318,7 @@ export const CHAPTER_6_WALL: Comic = {
               until: 1100,
             },
           ],
-          cues: [
-            { at: 100, cue: "paper" },
-            { at: 500, cue: "mm", semitones: 9, cutAfter: 700, volume: 0.6 },
-            { at: 1600, cue: "flutter" },
-          ],
+          cues: [{ at: 500, cue: "fawnInTheWall", volume: 0.6 }],
           caption: "story.ch6.wall.company",
           captionAt: 2400,
         },
@@ -633,7 +623,6 @@ export const CHAPTER_6_WALL: Comic = {
               spot: { x: 20, bottom: 14, height: 36 },
             },
           ],
-          cues: [{ at: 500, cue: "copyGiggle", volume: 0.5 }],
           bubbles: [
             {
               who: "pyranda",

@@ -4,6 +4,7 @@
  * sees stars, and tells you what it is for; then the pond, where somebody
  * floats between two Echoes.
  */
+import { lap, sunbaraAfloat } from "./chapter-5-afloat";
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "../comic-types";
 
 /** On the mats, its sunglasses knocked askew. */
@@ -127,7 +128,7 @@ const soPretty: ComicPanel = {
     },
     YOU,
   ],
-  cues: [{ at: 300, cue: "shimmer", volume: 0.5 }],
+  cues: [{ at: 300, cue: "shimmer" }],
   bubbles: [
     {
       who: "lumoth",
@@ -140,27 +141,18 @@ const soPretty: ComicPanel = {
   ],
 };
 
-/** Clear water over the feet of whoever wades there, or lies on it. */
-const lap = (x: number, bottom: number, height: number): ComicProp => ({
-  picture: "mirror-garden-float-lap",
-  front: true,
-  spot: { x, bottom, height },
-});
-const rings = (x: number, bottom: number, height: number): ComicProp => ({
-  picture: "mirror-garden-float-rings",
-  spot: { x, bottom, height },
-});
+/** Far off from the bank, and close. */
+const FAR = sunbaraAfloat(50, 22, 17.3);
+const CLOSE = sunbaraAfloat(38, 16.5, 26);
 
-/** Afloat, eyes shut, its head to the left. */
-const SUNBARA: ComicActor = {
-  who: "sunbara",
-  pose: "idle",
-  mood: "happy",
-  tilt: -82,
-  afloat: true,
-  noShadow: "in the water",
-  spot: { x: 50, bottom: 24, height: 18 },
-};
+/** An Echo wades in this far, and the water over its feet with it (near
+ *  enough at its pace: never half a percent of the panel apart). */
+const WADES = { at: 1200, ms: 3000 } as const;
+const wading = (x: number, from: number): ComicProp => ({
+  // The lap's own middle is a little right of its picture's.
+  ...lap(x - 0.7, 21.5, 5.5),
+  slide: { from: { x: from, y: 0 }, ...WADES, asLeg: true },
+});
 
 /** From the bank: somebody afloat, an Echo wading in from each side. */
 const someoneInThePond: ComicPanel = {
@@ -181,7 +173,7 @@ const someoneInThePond: ComicPanel = {
       glasses: { pair: "gold" },
       spot: { x: 14, bottom: 13.5, height: 40 },
     },
-    SUNBARA,
+    FAR.sunbara,
     {
       who: "halcyra",
       echo: "dense",
@@ -189,7 +181,7 @@ const someoneInThePond: ComicPanel = {
       facing: "right",
       noShadow: "in the water",
       begins: { x: -5 },
-      legs: [{ at: 1200, ms: 3000, to: { x: 0 }, gait: "walk" }],
+      legs: [{ ...WADES, to: { x: 0 }, gait: "walk" }],
       on: "the water",
       spot: { x: 35.5, bottom: 24, height: 24 },
     },
@@ -200,7 +192,7 @@ const someoneInThePond: ComicPanel = {
       facing: "left",
       noShadow: "in the water",
       begins: { x: 5 },
-      legs: [{ at: 1200, ms: 3000, to: { x: 0 }, gait: "walk" }],
+      legs: [{ ...WADES, to: { x: 0 }, gait: "walk" }],
       on: "the water",
       spot: { x: 64.5, bottom: 24, height: 24 },
     },
@@ -213,13 +205,9 @@ const someoneInThePond: ComicPanel = {
       spot: { x: 87, bottom: 13.5, height: 40 },
     },
   ],
-  props: [
-    rings(50, 16.9, 29.6),
-    lap(50, 20.5, 5.9),
-    lap(35.5, 21.5, 5.5),
-    lap(64.5, 21.5, 5.5),
-  ],
-  cues: [{ at: 1300, cue: "wetSteps", volume: 0.4 }],
+  props: [...FAR.water, wading(35.5, -5), wading(64.5, 5)],
+  // Every step they wade.
+  cues: [{ at: WADES.at, cue: "paddle", repeat: { times: 6, every: 500 } }],
   bubbles: [
     {
       who: "lumoth",
@@ -259,12 +247,9 @@ const notWorried: ComicPanel = {
       facing: "left",
       noShadow: "in the water",
       on: "the water",
-      spot: { x: 56.5, bottom: 50, height: 19 },
+      spot: { x: 56, bottom: 53.5, height: 18.6 },
     },
-    {
-      ...SUNBARA,
-      spot: { x: 38, bottom: 19, height: 27 },
-    },
+    CLOSE.sunbara,
     {
       who: "lumoth",
       pose: "idle",
@@ -278,15 +263,13 @@ const notWorried: ComicPanel = {
     },
   ],
   props: [
-    rings(38, 8.3, 44.4),
-    lap(38, 13.8, 8.9),
-    lap(56.5, 48, 4.3),
+    ...CLOSE.water,
+    lap(56, 51.5, 4.2),
     {
       picture: "mirror-garden-hover-shade",
       spot: { x: 74, bottom: 13, height: 14.4 },
     },
   ],
-  cues: [{ at: 300, cue: "flutter", volume: 0.5 }],
   bubbles: [
     {
       who: "sunbara",

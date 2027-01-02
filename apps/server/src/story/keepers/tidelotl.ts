@@ -221,8 +221,8 @@ const ALLY_TRICKS: Partial<Record<Fighter["character"], AllyTrick>> = {
  * So ×2: the hardest that still ends within five minutes.
  */
 const HEALTH = { trail: 1.7, encore: 2 };
-/** How much harder it hits in the Encore (docs/story-chapter-2.md, "Balance"). */
-const ENCORE_DAMAGE = 1.5;
+/** How hard it hits; the Encore's: docs/story-chapter-2.md, "Balance". */
+const DAMAGE = { trail: 1, encore: 1.5 };
 
 /** Chapter 2's Keeper stage (keepers.ts). */
 export const TIDELOTL: StoryKeeper = {
@@ -230,5 +230,5 @@ export const TIDELOTL: StoryKeeper = {
   cues: tidelotlCues,
   hint: tidelotlAllies,
   health: HEALTH,
-  encoreDamage: ENCORE_DAMAGE,
+  damage: DAMAGE,
 };

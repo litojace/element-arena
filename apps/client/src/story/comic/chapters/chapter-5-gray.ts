@@ -23,11 +23,7 @@ const dontLook: ComicPanel = {
   backdrop: "sun-atrium-quiet",
   width: 1,
   ms: 8400,
-  cues: [
-    { at: 0, cue: "shimmer", cutAfter: 900 },
-    { at: 700, cue: "breathOut" },
-    { at: 3400, cue: "glassChime", volume: 0.5 },
-  ],
+  cues: [{ at: 700, cue: "breathOut" }],
   // Prismell on the left, and first to speak: the eye starts there.
   camera: {
     from: { x: 23, y: -10, zoom: 1.6 },
@@ -44,10 +40,11 @@ const dontLook: ComicPanel = {
       facing: "left",
       // (They all start out of the close-up, which is Prismell's alone.)
       begins: { x: 32 },
+      stillComes: { at: 2300, ms: 500, lowOnly: true },
       legs: [{ at: 2250, ms: 1600, to: { x: 0 }, gait: "walk" }],
       mood: "normal",
       // Leaning back, eyes on the arch as it says so; then the smile.
-      tilt: 9,
+      headLean: 24,
       moods: [{ at: 7500, mood: "happy" }],
       spot: { x: 44, bottom: 14, height: 33 },
     },
@@ -57,6 +54,7 @@ const dontLook: ComicPanel = {
       facing: "left",
       mood: "normal",
       begins: { x: 16 },
+      stillComes: { at: 2300, ms: 500, lowOnly: true },
       legs: [{ at: 2200, ms: 2100, to: { x: 0 }, gait: "walk" }],
       spot: { x: 59, bottom: 14, height: 33 },
     },
@@ -219,7 +217,7 @@ const favoriteRock: ComicPanel = {
       ...SUNBARA,
       mood: "happy",
       // Against the shell.
-      tilt: 9,
+      headLean: 24,
       spot: { x: 45.5, bottom: 10, height: 34 },
     },
   ],
@@ -299,7 +297,7 @@ const noRefunds: ComicPanel = {
   backdrop: "sun-atrium-bloom",
   width: 1,
   ms: 7600,
-  cues: [{ at: 2600, cue: "glassChime", volume: 0.7 }],
+  cues: [{ at: 2600, cue: "glassChime" }],
   camera: {
     from: { x: 0, y: -1, zoom: 1.03 },
     to: { x: 0, y: 0, zoom: 1.02 },

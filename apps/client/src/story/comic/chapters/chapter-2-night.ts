@@ -13,7 +13,7 @@ import type {
 } from "../comic-types";
 import { noteBack } from "../hum-so-far";
 import type { PictureTiming } from "../timed-picture";
-import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
+import { HUM_IN_THE_DARK } from "../cues/notes";
 
 /** The three of them on the roof of the idol's keep, looking over the water (16). */
 const LOOKING_EAST: ComicActor[] = [
@@ -21,14 +21,14 @@ const LOOKING_EAST: ComicActor[] = [
     who: "glacelle",
     pose: "idle",
     facing: "right",
-    spot: { x: 18, bottom: ROW.idolTop, height: 29 },
+    spot: { x: 18, bottom: ROW.idolTop, height: 37 },
   },
   {
     who: "you",
     pose: "idle",
     facing: "right",
     tag: true,
-    spot: { x: 34, bottom: ROW.idolTop, height: 28 },
+    spot: { x: 34, bottom: ROW.idolTop, height: 34 },
   },
   {
     who: "tidefin",
@@ -149,8 +149,7 @@ export const NIGHT: ComicPage[] = [
           { at: 500, cue: "teaBell" },
           {
             at: 1000,
-            cue: "keeperNote",
-            semitones: KEEPER_NOTES.re,
+            cue: "givesRe",
           },
         ],
         camera: {
@@ -206,21 +205,17 @@ export const NIGHT: ComicPage[] = [
         cues: [
           {
             at: 300,
-            cue: "keeperNote",
-            semitones: KEEPER_NOTES.re,
+            cue: "givesRe",
             volume: 0.3,
           },
           {
             at: 1600,
-            cue: "mm",
-            semitones: -0.5,
-            cutAfter: 300,
+            cue: "fawnStarts",
             volume: HUM_IN_THE_DARK,
           },
           {
             at: 3400,
-            cue: "mm",
-            semitones: -0.15,
+            cue: "fawnStartsAgain",
             volume: HUM_IN_THE_DARK,
           },
         ],
@@ -274,10 +269,7 @@ export const NIGHT: ComicPage[] = [
         backdrop: "shallows-idol-steps",
         width: 1,
         ms: 2600,
-        cues: [
-          { at: 300, cue: "glassDrip" },
-          { at: 1900, cue: "cork" },
-        ],
+        cues: [{ at: 1900, cue: "cork" }],
         camera: {
           // (The idol ends up right of the narrator's words, its second eye
           // whole in the shot or whole outside it.)
@@ -444,7 +436,7 @@ export const NIGHT: ComicPage[] = [
             // Left of the moon, which stays whole.
             left: 2,
             right: 76,
-            top: 32,
+            top: 14,
             at: 400,
           },
           {
@@ -490,7 +482,6 @@ export const NIGHT: ComicPage[] = [
       {
         ...AT_THE_BOAT,
         ms: 3600,
-        cues: [{ at: 200, cue: "lap", volume: 0.8 }],
         camera: {
           from: { x: 3.5, y: 0, zoom: 1.075 },
           to: { x: 3.1, y: 0, zoom: 1.085 },
@@ -526,7 +517,6 @@ export const NIGHT: ComicPage[] = [
       {
         ...AT_THE_BOAT,
         ms: 3000,
-        cues: [{ at: 300, cue: "longBubble", volume: 0.6 }],
         camera: {
           from: { x: 3.1, y: 0, zoom: 1.085 },
           to: { x: 2.7, y: -0.5, zoom: 1.095 },

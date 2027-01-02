@@ -109,16 +109,6 @@ export const CHAPTER_1_CUES = {
       ],
     },
   },
-  // "Pebbles trickling."
-  pebbles: {
-    recording: "story-pebbles",
-    recipe: {
-      gain: fromDb(3.5),
-      layers: [0, 0.18, 0.44, 0.72, 1.02, 1.4].map((at, i) =>
-        grit(2800, 1700, 0.06, 0.18 - i * 0.02, { at, attack: 0.003 }),
-      ),
-    },
-  },
   // "Bonk": stone on stone.
   bonk: {
     recording: "story-bonk",
@@ -127,6 +117,17 @@ export const CHAPTER_1_CUES = {
       layers: [
         { tone: "sine", from: 420, to: 130, length: 0.22, level: 0.5 },
         grit(1500, 600, 0.12, 0.4, { attack: 0.003 }),
+      ],
+    },
+  },
+  // The Coliseum's gate wins: timber, not the pillar's stone.
+  gateBonk: {
+    recording: "story-bump",
+    recipe: {
+      gain: fromDb(-9),
+      layers: [
+        { tone: "sine", from: 210, to: 80, length: 0.28, level: 0.5 },
+        grit(700, 300, 0.14, 0.35, { attack: 0.003 }),
       ],
     },
   },

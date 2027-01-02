@@ -10,20 +10,6 @@ export const CHAPTER_5_SHEETS = {
     previously: {
       silent: "A memory: only its words are heard.",
     },
-    welcome: {
-      cues: [
-        {
-          at: 150,
-          cue: "stepStone",
-          volume: 0.7,
-          ofMotion: true,
-          repeat: {
-            times: 5,
-            every: 300,
-          },
-        },
-      ],
-    },
     "ask-the-light": {
       soft: 0.8,
     },
@@ -36,20 +22,6 @@ export const CHAPTER_5_SHEETS = {
   "ch5.pond": {
     lonely: {
       soft: 0.6,
-    },
-    "ooh-a-mirror": {
-      cues: [
-        {
-          at: 750,
-          cue: "stepStone",
-          volume: 0.6,
-          ofMotion: true,
-          repeat: {
-            times: 3,
-            every: 320,
-          },
-        },
-      ],
     },
   },
   "ch5.mirrors": {
@@ -64,59 +36,10 @@ export const CHAPTER_5_SHEETS = {
         },
       ],
     },
-    "street-is-full": {
-      cues: [
-        {
-          at: 150,
-          cue: "stepStone",
-          volume: 0.7,
-          ofMotion: true,
-          repeat: {
-            times: 4,
-            every: 290,
-          },
-        },
-      ],
-    },
-  },
-  "ch5.photo": {
-    "last-one-standing": {
-      cues: [
-        {
-          at: 150,
-          cue: "stepPlanks",
-          volume: 0.7,
-          ofMotion: true,
-          repeat: {
-            times: 3,
-            every: 320,
-          },
-        },
-      ],
-    },
   },
   "ch5.shade": {
     "a-smudge": {
       soft: 0.6,
-    },
-    "come-on": {
-      cues: [
-        {
-          at: 1920,
-          cue: "touchDown",
-          volume: 0.7,
-        },
-        {
-          at: 3600,
-          cue: "stepStone",
-          volume: 0.6,
-          ofMotion: true,
-          repeat: {
-            times: 3,
-            every: 340,
-          },
-        },
-      ],
     },
   },
   "ch5.window": {
@@ -125,33 +48,7 @@ export const CHAPTER_5_SHEETS = {
     },
   },
   "ch5.atrium": {
-    "it-sounded-sad": {
-      cues: [
-        {
-          at: 1000,
-          cue: "stepStone",
-          volume: 0.6,
-          ofMotion: true,
-          repeat: {
-            times: 9,
-            every: 420,
-          },
-        },
-      ],
-    },
     "see-what": {
-      cues: [
-        {
-          at: 250,
-          cue: "stepStone",
-          volume: 0.7,
-          ofMotion: true,
-          repeat: {
-            times: 3,
-            every: 340,
-          },
-        },
-      ],
       hush: [
         {
           at: 2500,
@@ -162,6 +59,8 @@ export const CHAPTER_5_SHEETS = {
     },
   },
   "ch5.gray": {
+    "no-refunds": { plain: "It stayed. That is all it came to say." },
+    "something-sang": { plain: "What it tells frightened it." },
     "dont-look": {
       silent:
         "The light goes down for the first time in weeks, and it asks nobody to look.",
@@ -198,36 +97,8 @@ export const CHAPTER_5_SHEETS = {
     },
   },
   "ch5.night": {
-    "call-me": {
-      cues: [
-        {
-          at: 350,
-          cue: "stepStone",
-          volume: 0.6,
-          ofMotion: true,
-          repeat: {
-            times: 4,
-            every: 360,
-          },
-        },
-      ],
-    },
     "all-by-itself": {
       soft: 0.7,
-    },
-    home: {
-      cues: [
-        {
-          at: 150,
-          cue: "stepStone",
-          volume: 0.6,
-          ofMotion: true,
-          repeat: {
-            times: 7,
-            every: 390,
-          },
-        },
-      ],
     },
     "your-face": {
       hush: [
@@ -239,6 +110,7 @@ export const CHAPTER_5_SHEETS = {
       ],
     },
     listening: {
+      plain: "Something out there listened, and nobody knows to what.",
       hush: [
         {
           at: 5900,

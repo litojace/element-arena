@@ -8,6 +8,8 @@
   <id>-around  the wide surround                  <id>-cover  the cover, side by side
   <id>-shade   where pieces come and go: each one's shade, side by side
   <id>-cover.json  where each piece lies in those pictures
+  <id>-near    what of the surround is looked at closely, side by side, for a
+               court that names it in its near.py   <id>-near.json  where each goes
 
 A layout has the parts it needs (render.py): only a duel court has a match's
 own floor, walls and stands; a raid arena may have no cover at all.
@@ -30,8 +32,10 @@ from PIL import Image, ImageFilter
 from scipy import ndimage as nd
 
 # Picture px to a game px, and the WebP quality.
-SHARP = dict(floor=(1.5, 84), dress=(1.5, 82), back=(2.0, 84), front=(2.0, 82), around=(0.5, 80), cover=(2.0, 90), shade=(1.0, 84))
+SHARP = dict(floor=(1.5, 84), dress=(1.5, 82), back=(2.0, 84), front=(2.0, 82), around=(0.5, 80), cover=(2.0, 90), shade=(1.0, 84), near=(1.0, 88))
+FADE = 16  # px over which a near picture goes over into the surround it was cut from
 CRISP = ImageFilter.UnsharpMask(radius=1.0, percent=70, threshold=0)  # what making it smaller took
+SHADE_FADE = 10  # px of the game over which a shade in a piece's own picture ends at its edge
 SPILL = dict(above=1.5, left=1.5, right=1.5)  # px of the game a piece's ink may reach past its footprint
 APART = 4  # px between two pieces of cover in their picture
 
@@ -110,6 +114,20 @@ def not_cut(shade, floor_window, name):
             raise SystemExit(f"{name} is cut off at its {side}: {edge.max()} of 255 there (shadeWindows in windows.ts)")
 
 
+def on_its_shade(piece, piece_at, shade, lies):
+    """A piece that rises and sinks, with its shade under it in one picture, so
+    the two come and go together. What the picture has no room for fades out."""
+    sharp = piece.width / (piece_at[1] - piece_at[0])
+    under = Image.new("RGBA", piece.size)
+    shade = shade.resize((round(lies["w"] * sharp), round(lies["h"] * sharp)), Image.LANCZOS)
+    under.paste(shade, (round((lies["x"] - piece_at[0]) * sharp), round((lies["y"] - piece_at[2]) * sharp)))
+    down, across = (np.minimum(k := np.arange(n) + 0.5, n - k) / sharp for n in (piece.height, piece.width))
+    ends = smooth(0, SHADE_FADE, down)[:, None] * smooth(0, SHADE_FADE, across)[None]
+    alpha = np.asarray(under)[..., 3] * ends
+    under.putalpha(Image.fromarray((alpha + 0.5).astype(np.uint8)))
+    return Image.alpha_composite(under, piece)
+
+
 def side_by_side(images):
     """Pictures in one row, and where each lies in it."""
     places, x = [], 0
@@ -145,15 +163,15 @@ def spills(folder, pieces):
 
 
 class Cutter:
-    def __init__(self, work, out, model, quality, spill):
+    def __init__(self, work, out, model, quality, spill, comes):
         self.work, self.out, self.model, self.total = work, out, model, 0
-        self.quality, self.spill = quality, spill
+        self.quality, self.spill, self.comes = quality, spill, comes
 
     def save(self, part, image, wide):
         sharp, quality = SHARP[part][0], self.quality[part]
         size = round(wide * sharp), round(image.height * wide * sharp / image.width)
         path = os.path.join(self.out, f"{self.model}-{part}.webp")
-        if part not in ("dress", "cover", "shade"):
+        if part not in ("dress", "cover", "shade", "near"):
             image = image.convert("RGB")
         image.resize(size, Image.LANCZOS).filter(CRISP).save(path, quality=quality, method=6, alpha_quality=90)
         self.total += os.path.getsize(path)
@@ -176,11 +194,34 @@ class Cutter:
         around, at, _ = read(self.work, "around")
         self.save("around", around, at[1] - at[0])
 
+    def near(self, windows):
+        """Parts of the surround again, sharper, each clear at its edges."""
+        whole, at, scale = read(self.work, "around")
+        images = []
+        for x0, x1, y0, y1 in windows:
+            image = window(whole, at, scale, x0, x1, y0, y1).convert("RGB")
+            across, down = (np.minimum(np.arange(n), np.arange(n)[::-1]) / scale for n in image.size)
+            clear = smooth(0, FADE, np.minimum(across[None], down[:, None]))
+            image.putalpha(Image.fromarray((clear * 255 + 0.5).astype(np.uint8)))
+            images.append(image)
+        sheet, places = side_by_side(images)
+        self.save("near", sheet, sheet.width / scale)
+        k = SHARP["near"][0] / scale
+        self.places("near", [{"at": dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0), "from": {side: px * k for side, px in place.items()}}
+                             for (x0, x1, y0, y1), place in zip(windows, places)])
+
+    def places(self, part, places):
+        with open(os.path.join(self.out, f"{self.model}-{part}.json"), "w") as f:
+            json.dump(places, f, indent=2)
+            f.write("\n")
+
     def piece(self, part, foot, spill):
         image, at, _ = read(self.work, part)
         sharp = SHARP["cover"][0]
         piece = image.resize((round((at[1] - at[0]) * sharp), round((at[3] - at[2]) * sharp)), Image.LANCZOS)
         keep_in(piece, foot, sharp, part, spill)
+        if part == f"cover-{self.comes}":
+            return on_its_shade(piece, at, *self.shade(f"shade-{self.comes}"))
         return piece
 
     def shade(self, part):
@@ -210,18 +251,18 @@ class Cutter:
             for place, (_, lies), where in zip(places, shades, at):
                 place["shade"] = {"at": lies, "from": where}
             self.save("shade", sheet, sheet.width / SHARP["shade"][0])
-        with open(os.path.join(self.out, f"{self.model}-cover.json"), "w") as f:
-            json.dump(places, f, indent=2)
-            f.write("\n")
+        self.places("cover", places)
 
 
 def main(work, out, model):
     with open(os.path.join(work, "layout.json")) as f:
         layout = json.load(f)
     os.makedirs(out, exist_ok=True)
-    parts, cutter = layout["windows"], Cutter(work, out, model, qualities(layout["folder"]), spills(layout["folder"], len(layout["cover"])))
+    parts, cutter = layout["windows"], Cutter(work, out, model, qualities(layout["folder"]), spills(layout["folder"], len(layout["cover"])), layout.get("comes"))
     cutter.floor("dress" in parts)
     cutter.around()
+    if importlib.util.find_spec(f"{layout['folder']}.near"):
+        cutter.near(importlib.import_module(f"{layout['folder']}.near").NEAR)
     if layout["cover"]:
         cutter.cover(layout["cover"], parts)
     print(f"{model}: {cutter.total / 1024:.0f} KB in all")

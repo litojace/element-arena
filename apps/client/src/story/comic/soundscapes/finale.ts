@@ -7,20 +7,6 @@ import type { ComicSheet } from "./soundscape";
 
 export const FINALE_SHEETS = {
   "c8.opening": {
-    road: {
-      cues: [
-        {
-          at: 600,
-          cue: "stepGround",
-          volume: 0.8,
-          ofMotion: true,
-          repeat: {
-            times: 9,
-            every: 340,
-          },
-        },
-      ],
-    },
     "sprout-down": {
       soft: 0.8,
     },
@@ -31,6 +17,9 @@ export const FINALE_SHEETS = {
     },
   },
   "c8.reveal": {
+    "first-tussle": { plain: "Two Echoes helped each other up." },
+    "dont-snuff": { plain: "They find out whom they came to hurt." },
+    "this-side": { plain: "They stand round it, to keep it safe." },
     "come-out": {
       hush: [
         {
@@ -59,6 +48,8 @@ export const FINALE_SHEETS = {
     },
   },
   "c8.seed": {
+    "one-each": { plain: "The last song begins here." },
+    "walk-it-through": { plain: "The last song begins here." },
     "sat-down": {
       soft: 0.4,
     },
@@ -68,20 +59,6 @@ export const FINALE_SHEETS = {
           at: 0,
           until: 500,
           why: "Everybody turns to look at one sloth.",
-        },
-      ],
-    },
-    "up-already": {
-      cues: [
-        {
-          at: 200,
-          cue: "stepStone",
-          volume: 0.8,
-          ofMotion: true,
-          repeat: {
-            times: 7,
-            every: 560,
-          },
         },
       ],
     },
@@ -96,6 +73,7 @@ export const FINALE_SHEETS = {
     },
   },
   "c8.shy": {
+    "scared-to-sing": { plain: "Everybody here was afraid once." },
     "deep-breath": {
       silent:
         "Seven notes, then the gap they leave: it is asked to fill it, and can't.",
@@ -105,20 +83,6 @@ export const FINALE_SHEETS = {
         {
           at: 2200,
           why: "Nobody looks. Nobody makes a sound.",
-        },
-      ],
-    },
-    "sniper-rule": {
-      cues: [
-        {
-          at: 150,
-          cue: "stepStone",
-          volume: 0.5,
-          ofMotion: true,
-          repeat: {
-            times: 7,
-            every: 410,
-          },
         },
       ],
     },
@@ -153,34 +117,6 @@ export const FINALE_SHEETS = {
     },
   },
   "c8.evening": {
-    "good-at-waiting": {
-      cues: [
-        {
-          at: 250,
-          cue: "stepGround",
-          volume: 0.8,
-          ofMotion: true,
-          repeat: {
-            times: 7,
-            every: 240,
-          },
-        },
-      ],
-    },
-    "its-manners": {
-      cues: [
-        {
-          at: 1500,
-          cue: "stepStone",
-          volume: 0.5,
-          ofMotion: true,
-          repeat: {
-            times: 5,
-            every: 300,
-          },
-        },
-      ],
-    },
     "the-title": {
       hush: [
         {

@@ -14,6 +14,7 @@ import type {
   PanelSpot,
 } from "../comic-types";
 import { inCard } from "../scenery/seven-cards";
+import { QUAKE_JOLT_MS } from "../cues/quakes";
 import { HALL_ROW, JUST_OFF } from "./hall-rows";
 
 /** Each Keeper in its picture: how tall, and how far it leans, waiting. */
@@ -171,8 +172,10 @@ const LUMOTH: PanelSpot = {
   height: 30,
 };
 const LUMIWICK: PanelSpot = { x: KITE.x, bottom: 34, height: 34 };
-const kiteComes: Pick<ComicActor, "begins" | "legs"> = {
+const kiteComes: Pick<ComicActor, "begins" | "legs" | "stillComes"> = {
   begins: { x: KITE.comes.from },
+  // (Its string flies in between them.)
+  stillComes: { at: lands(5) - 400, ms: 400, lowOnly: true },
   legs: [{ at: lands(5) - KITE.comes.ms, ms: KITE.comes.ms, to: { x: 0 } }],
 };
 
@@ -242,10 +245,7 @@ const itWasKicking: ComicPanel = {
   ...holdingItsRoof,
   ms: 4800,
   camera: undefined,
-  cues: [
-    { at: KICKS, cue: "rumble", volume: 0.4 },
-    { at: KICKS + 60, cue: "pebbles", volume: 0.6 },
-  ],
+  cues: [{ at: KICKS - QUAKE_JOLT_MS.quake, cue: "quake" }],
   shake: { at: KICKS, strength: "light" },
   props: [
     {
@@ -283,11 +283,12 @@ export const SEVEN_LAND: readonly ComicPage[] = [
         ms: 5600,
         lamp: { from: 0.85, to: 1, at: lands(0), ms: lands(6) - lands(0) },
         shake: { at: lands(0), strength: "light" },
+        // The stones are still again before the splash. (The others come
+        // down without a knock.)
         cues: [
-          { at: lands(0), cue: "settle", volume: 1 },
-          { at: lands(1), cue: "splash", volume: 0.8 },
-          { at: lands(2), cue: "breeze", volume: 0.7 },
-          { at: lands(3), cue: "snore", volume: 0.7 },
+          { at: lands(0), cue: "settle", cutAfter: 500 },
+          { at: lands(1), cue: "splash", cutAfter: 900 },
+          { at: lands(6), cue: "touchDown" },
         ],
         props: [
           {

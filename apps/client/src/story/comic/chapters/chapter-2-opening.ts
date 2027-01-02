@@ -4,6 +4,7 @@
  * "Opening", with their drawing and motion notes).
  */
 import { ROW } from "../backdrops/shallows-ground";
+import { HORIZON } from "../scenery/vale-frame";
 import { humSoFar } from "../hum-so-far";
 import { previously } from "../previously";
 import {
@@ -12,6 +13,7 @@ import {
   ORDER_ON_CHEST,
   ORDER_UNDER_ARM,
 } from "./chapter-2";
+import { splashAt } from "./chapter-2-waters";
 import { CHAPTER_1_ONE_NIGHT } from "./chapter-1-one-night";
 
 /** When Tidefin has the order off you (3). */
@@ -41,11 +43,6 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-wide",
         width: 1,
         ms: 7500,
-        cues: [
-          { at: 200, cue: "gull" },
-          { at: 1100, cue: "drip" },
-          { at: 2900, cue: "wobble" },
-        ],
         // From the Wreck across the Flats to Driftdock; the ladder's
         // head, nearest, slides most.
         camera: {
@@ -55,14 +52,17 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         },
         actors: [
           {
-            // It turns to watch the bubble go by, and blinks at it.
+            // It turns to watch the bubble go by.
             who: "you",
             pose: "idle",
             facing: "right",
             turns: [{ at: 3400, facing: "left" }],
-            beats: [{ at: 3600, pose: "blink" }],
             tag: true,
-            moods: [{ at: 4300, mood: "listening" }],
+            moods: [{ at: 4500, mood: "listening" }],
+            acts: [
+              { does: "start", at: 3330 },
+              { does: "listen", at: 4500 },
+            ],
             has: ORDER_UNDER_ARM,
             spot: { x: 47, bottom: ROW.dock, height: 30 },
           },
@@ -72,6 +72,8 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             pose: "sit",
             facing: "down",
             begins: { x: 90 },
+            // (As it says hello, on its way.)
+            stillComes: { at: 4000, ms: 300 },
             legs: [
               { at: 1500, ms: 3100, to: { x: 3 } },
               { at: 4600, ms: 2900, to: { x: 0 } },
@@ -103,7 +105,6 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-low-tide",
         width: 1,
         ms: 5600,
-        cues: [{ at: 200, cue: "trickle", volume: 0.7 }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.03 },
           to: { x: 0, y: 0, zoom: 1.08 },
@@ -116,6 +117,12 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             facing: "left",
             tag: true,
             mood: "listening",
+            // Yes, tea at high tide; and then, a sea that is cross?
+            acts: [
+              { does: "listen" },
+              { does: "nod", at: 1700 },
+              { does: "think", at: 3700 },
+            ],
             beats: [{ at: 3200, pose: "blink" }],
             has: ORDER_UNDER_ARM,
             spot: { x: 60, bottom: ROW.dock, height: 38 },
@@ -157,10 +164,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-low-tide",
         width: 1,
         ms: 4200,
-        cues: [
-          { at: 300, cue: "wobble", volume: 0.8 },
-          { at: 1500, cue: "drip" },
-        ],
+        cues: [{ at: 300, cue: "wobble" }],
         camera: {
           from: { x: 6, y: 0, zoom: 1.3 },
           to: { x: 6, y: 0, zoom: 1.34 },
@@ -175,8 +179,11 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
               { at: 500, mood: "worried" },
               { at: 1700, mood: "listening" },
             ],
+            acts: [
+              { does: "worry", at: 500 },
+              { does: "listen", at: 2000 },
+            ],
             gazes: [{ at: 500, gaze: "down" }, { at: 1700 }],
-            beats: [{ at: 1900, pose: "blink" }],
             has: ORDER_UNDER_ARM,
             spot: { x: 60, bottom: ROW.dock, height: 38 },
           },
@@ -228,6 +235,24 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
           ms: 2400,
         },
         shake: { at: 700, strength: "light" },
+        // One long wave nears from the horizon, behind the town.
+        waters: [
+          {
+            of: "shallows-tide",
+            layer: "far",
+            x: 50,
+            bottom: 0,
+            lands: 100,
+            at: 100,
+            over: 300,
+            grow: {
+              from: { x: 1, y: 0.06 },
+              about: { x: 50, y: HORIZON * 100 },
+              at: 200,
+              ms: 1700,
+            },
+          },
+        ],
         actors: [
           {
             // Braced at the deck's edge: big eyes, not hurt.
@@ -239,6 +264,10 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
               { at: 2400, mood: "listening" },
             ],
             beats: [{ at: 600, pose: "hurt" }],
+            acts: [
+              { does: "start", at: 620 },
+              { does: "listen", at: 2500 },
+            ],
             noShadow: "cut off",
             has: ORDER_UNDER_ARM,
             spot: { x: 24, bottom: -12, height: 58 },
@@ -271,6 +300,20 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             at: 3150,
           },
         ],
+        bubbles: [
+          {
+            // The captain sat here a page ago: heard as the wave takes the tea.
+            who: "barnacleAdrift",
+            line: "story.ch2.opening.myTea",
+            voice: "shout",
+            offstage: "left",
+            left: 2,
+            right: 74,
+            top: 6,
+            at: 1100,
+            until: 2900,
+          },
+        ],
       },
     ],
   },
@@ -283,39 +326,30 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-flooded",
         width: 1,
         ms: 6200,
-        cues: [
-          { at: 50, cue: "splash" },
-          { at: 900, cue: "wetSteps" },
-        ],
+        cues: [{ at: 50, cue: "splash" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
           to: { x: -2, y: 0, zoom: 1.08 },
           ms: 1900,
         },
         shake: { at: 620, strength: "light" },
-        props: [
-          {
-            picture: "shallows-spray",
-            spot: { x: 72, bottom: 24, height: 52 },
-            at: 60,
-            over: 180,
-            until: 520,
-            grow: {
-              from: { x: 0.6, y: 0.2 },
-              about: { x: 72, y: 76 },
-              at: 60,
-              ms: 420,
-            },
-          },
-        ],
+        waters: [splashAt({ x: 72, bottom: 24, size: 0.75 }, 20, {})],
         actors: [
           {
             who: "you",
             pose: "idle",
             facing: "right",
             tag: true,
-            moods: [{ at: 300, mood: "listening" }],
-            beats: [{ at: TAKEN_AT + 500, pose: "blink" }],
+            moods: [
+              { at: 300, mood: "listening" },
+              { at: 2700, mood: "listening" },
+            ],
+            // Its order is gone from under its arm.
+            acts: [
+              { does: "start", at: TAKEN_AT + 150 },
+              { does: "listen", at: 2700 },
+              { does: "nod", at: 5300 },
+            ],
             has: { ...ORDER_UNDER_ARM, until: TAKEN_AT },
             spot: { x: 26, bottom: ROW.dock, height: 38 },
           },
@@ -331,10 +365,18 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             ],
             turns: [
               { at: 1700, facing: "right" },
-              { at: 2300, facing: "left" },
+              { at: 2300, facing: "down" },
             ],
+            // It talks to the reader's side, its eyes on you: side on, its
+            // free paw would be behind the order.
+            gazes: [{ at: 2230, gaze: "left" }],
             mood: "happy",
-            moods: [{ at: 2300, mood: "normal" }],
+            moods: [{ at: 2230, mood: "normal" }],
+            // A paw for the seal; then the Keeper's name, chin up.
+            acts: [
+              { does: "explain", at: 2700, until: 4300, paw: "left" },
+              { does: "hips", at: 4500, paw: "left" },
+            ],
             comes: { at: 80, ms: 140 },
             has: { ...ORDER_HELD_UP, from: TAKEN_AT },
             spot: TIDEFIN_ON_DECK,
@@ -381,7 +423,6 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-flooded",
         width: 1,
         ms: 5600,
-        cues: [{ at: 300, cue: "lap", volume: 0.7 }],
         camera: {
           from: { x: 5, y: 0, zoom: 1.1 },
           to: { x: 0, y: -1, zoom: 1.12 },
@@ -394,15 +435,25 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             facing: "right",
             tag: true,
             moods: [{ at: 3700, mood: "listening" }],
+            acts: [
+              { does: "listen", at: 1300 },
+              { does: "think", at: 4300 },
+            ],
             spot: { x: 21, bottom: ROW.dock, height: 36 },
           },
           {
             who: "tidefin",
             pose: "idle",
             facing: "right",
-            turns: [{ at: 3500, facing: "left" }],
+            turns: [{ at: 3500, facing: "down" }],
+            gazes: [{ at: 3430, gaze: "left" }],
             mood: "worried",
-            moods: [{ at: 3500, mood: "determined" }],
+            moods: [{ at: 3430, mood: "determined" }],
+            // Out there, the idol; then round to you: its own job.
+            acts: [
+              { does: "worry", at: 500, until: 3300 },
+              { does: "hips", at: 3700, paw: "left" },
+            ],
             has: ORDER_ON_CHEST,
             spot: { x: 40, bottom: ROW.dock, height: 36.5 },
           },
@@ -445,8 +496,14 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
           {
             who: "tidefin",
             pose: "idle",
-            facing: "left",
-            moods: [{ at: 2400, mood: "determined" }],
+            facing: "down",
+            gaze: "left",
+            moods: [{ at: 2400, mood: "keen" }],
+            // Come along, then; and: come on.
+            acts: [
+              { does: "explain", at: 350, until: 2000, paw: "left" },
+              { does: "offer", at: 2500, paw: "left" },
+            ],
             has: ORDER_ON_CHEST,
             spot: { ...TIDEFIN_ON_DECK, x: 62 },
           },
@@ -493,7 +550,6 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-flooded-close",
         width: 1,
         ms: 3400,
-        cues: [{ at: 200, cue: "lap", volume: 0.6 }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.04 },
           to: { x: 0, y: 0, zoom: 1.04 },
@@ -508,8 +564,16 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
               { at: 1500, facing: "right" },
               { at: 2150, facing: "down" },
             ],
-            moods: [{ at: 2300, mood: "ashamed" }],
-            beats: [{ at: 2300, pose: "blink" }],
+            // The smile stays stuck in place.
+            moods: [
+              { at: 300, mood: "proud" },
+              { at: 2080, mood: "ashamed" },
+            ],
+            gazes: [{ at: 1430, gaze: "right" }, { at: 2080 }],
+            acts: [
+              { does: "proud", at: 300 },
+              { does: "shy", at: 2200 },
+            ],
             noShadow: "cut off",
             spot: { x: 27, bottom: -34, height: 92 },
           },

@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 import {
   HASHES,
   PAINTED_DIR,
+  cloudHash,
   isModeled,
   madeWith,
   modelHash,
@@ -48,17 +49,41 @@ const python = (script: string, ...args: string[]) =>
 mkdirSync(work, { recursive: true });
 writeFileSync(`${work}/layout.json`, JSON.stringify(model.layout));
 const models = renderHash(model);
+const clouds = grey ? undefined : cloudHash(model);
+
+/** Renders what `name`'s note says was not yet made from these scripts. */
+function rendered(
+  name: string,
+  made: string,
+  now: () => string,
+  run: () => void,
+) {
+  const note = `${work}/${name}-models.txt`;
+  if (existsSync(note) && readFileSync(note, "utf8") === made) return;
+  run();
+  // A model edited while it rendered is not what this render shows.
+  if (now() === made) writeFileSync(note, made);
+}
+
 for (const [part, scale] of partsOf(model.layout)) {
-  const note = `${work}/${part}-models.txt`;
-  const made = `${models} ${scale}`;
-  if (!existsSync(note) || readFileSync(note, "utf8") !== made) {
-    python("render.py", work, "--part", part, "--scale", String(scale));
-    // A model edited while it rendered is not what this render shows.
-    if (renderHash(model) === models) writeFileSync(note, made);
-  }
+  rendered(
+    part,
+    `${models} ${scale}`,
+    () => `${renderHash(model)} ${scale}`,
+    () => python("render.py", work, "--part", part, "--scale", String(scale)),
+  );
+  // The surround's render writes its meta anew, so the clouds follow it.
+  if (part === "around" && clouds)
+    rendered(
+      "clouds",
+      `${models} ${clouds}`,
+      () => `${renderHash(model)} ${cloudHash(model)}`,
+      () => python("sky_clouds.py", work),
+    );
   python("paint_court.py", work, part);
 }
 python("cut.py", work, pictures, id);
+if (model.layout.sides) python("sides.py", work, pictures, id);
 
 if (modelHash(model) !== hash)
   throw new Error(`make.mts: ${id}'s scripts changed while they ran`);

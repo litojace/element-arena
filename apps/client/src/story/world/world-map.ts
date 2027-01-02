@@ -28,6 +28,7 @@ import {
   regionCards,
   returnView,
   stopId,
+  toldLate,
   trailStops,
   viewAfterComic,
   type RegionCard,
@@ -328,7 +329,7 @@ export function openWorldMap(
     reading = true;
     const first = !comicsRead().has(comicId);
     const shown = await wait
-      .open(comicId, view.tab)
+      .open(comicId, view.tab, toldLate(comicId, stopsOfPicked()))
       .finally(() => (reading = false));
     if (!shown) return void readyNext();
     markComicRead(comicId);

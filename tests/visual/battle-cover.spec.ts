@@ -45,11 +45,11 @@ test("a raid briefing is ready at once: the court is painted in code, nothing to
     .poll(
       async () => {
         await page.evaluate(() => (window as any).__push());
-        return ready.isEnabled();
+        return ready.getAttribute("data-ready-state");
       },
       { timeout: 20_000, intervals: [300] },
     )
-    .toBe(true);
+    .toBe("ready");
   await expect(ready).toContainText("I'm ready");
   await snap(page, info, "raid-briefing-ready");
   expect(pictures).toEqual([]);
@@ -88,8 +88,10 @@ test("a briefing whose court stops painting lets I'm ready go in seconds, with a
   });
   const ready = page.locator("#raid-instructions");
   await page.waitForTimeout(1500);
-  await expect(ready).toBeDisabled();
-  await expect(ready).toBeEnabled({ timeout: 10_000 });
+  await expect(ready).toHaveAttribute("data-ready-state", "loading");
+  await expect(ready).toHaveAttribute("data-ready-state", "ready", {
+    timeout: 10_000,
+  });
   const waited = (await page.evaluate(() => performance.now())) - sent;
   expect(waited).toBeGreaterThan(3500);
   expect(warnings).toEqual([
@@ -105,7 +107,7 @@ test("a briefing whose court stops painting lets I'm ready go in seconds, with a
     "data-ground",
     "sky-terrace:raid",
   );
-  await expect(ready).toBeEnabled();
+  await expect(ready).toHaveAttribute("data-ready-state", "ready");
   expect(warnings).toHaveLength(1);
 });
 

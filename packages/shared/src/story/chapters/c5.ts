@@ -154,10 +154,12 @@ export const CHAPTER_5: StoryChapter = {
       follows: null,
       kind: "ffa",
       place: { court: "classic" },
+      // One of the three at Easy: with all at Normal, a Normal bot in the
+      // player's seat won 14% of its tries (docs/balance-runs/story-slope.md).
       foes: [
         { champion: "halcyra", level: "normal", encoreHealth: 0.6 },
         { champion: "lumoth", level: "normal", encoreHealth: 0.6 },
-        { champion: "sunbara", level: "normal", echo: true, encoreHealth: 0.6 },
+        { champion: "sunbara", level: "easy", echo: true, encoreHealth: 0.6 },
       ],
       rounds: 2,
       rules: [{ kind: "mutator", id: "orbs" }],
@@ -204,11 +206,11 @@ export const CHAPTER_5: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "tide-pools" },
-      // The design's Hard at two thirds of its health: at full health the
-      // human-like bot beat it 26% of the time, and this stage opens the
-      // Keeper's (docs/balance-runs/story-c5.md).
+      // The design's Hard at under half of its health: this stage opens the
+      // Keeper's, and at two thirds a Normal bot in the player's seat won 6%
+      // of its tries (docs/balance-runs/story-slope.md, story-c5.md).
       foes: [
-        { champion: "halcyra", level: "hard", health: 0.65, encoreHealth: 0.7 },
+        { champion: "halcyra", level: "hard", health: 0.45, encoreHealth: 0.7 },
       ],
       rounds: 2,
       goals: [

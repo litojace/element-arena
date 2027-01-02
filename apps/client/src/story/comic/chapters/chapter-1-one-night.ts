@@ -7,7 +7,6 @@
 import type { Comic } from "../comic-types";
 import { nextChapterPage } from "../comic-caption";
 import { noteBack } from "../hum-so-far";
-import { KEEPER_NOTES } from "../cues/notes";
 
 export const CHAPTER_1_ONE_NIGHT: Comic = {
   id: "ch1.oneNight",
@@ -26,8 +25,8 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           width: 1,
           ms: 5400,
           cues: [
-            { at: 500, cue: "bonk" },
-            { at: 1000, cue: "keeperNote", semitones: KEEPER_NOTES.do },
+            { at: 560, cue: "bonk" },
+            { at: 1000, cue: "givesDo" },
             { at: 4600, cue: "mm" },
           ],
           camera: {
@@ -133,8 +132,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           cues: [
             {
               at: 400,
-              cue: "keeperNote",
-              semitones: KEEPER_NOTES.do,
+              cue: "givesDo",
               volume: 0.6,
             },
             { at: 1300, cue: "mm", volume: 1.4 },
@@ -249,10 +247,6 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           backdrop: "arena-full",
           width: 1,
           ms: 4600,
-          cues: [
-            { at: 300, cue: "whistle" },
-            { at: 3050, cue: "snort", volume: 0.5 },
-          ],
           camera: {
             from: { x: 0, y: 3, zoom: 1.07 },
             to: { x: 0, y: 4, zoom: 1.09 },
@@ -324,7 +318,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           backdrop: "arena-full",
           width: 1,
           ms: 2400,
-          cues: [{ at: 1260, cue: "bonk", volume: 0.7 }],
+          cues: [{ at: 1260, cue: "pound" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -355,7 +349,6 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           backdrop: "arena-full-late",
           width: 1,
           ms: 2800,
-          cues: [{ at: 400, cue: "breeze", volume: 0.7 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -393,11 +386,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           backdrop: "arena-late",
           width: 1,
           ms: 4600,
-          cues: [
-            { at: 300, cue: "hum", volume: 1.4 },
-            { at: 1100, cue: "rumble" },
-            { at: 1750, cue: "patter" },
-          ],
+          cues: [{ at: 300, cue: "hum", volume: 1.4 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -492,10 +481,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           backdrop: "well-full",
           width: 1,
           ms: 4500,
-          cues: [
-            { at: 100, cue: "water" },
-            { at: 1300, cue: "bubble" },
-          ],
+          cues: [{ at: 100, cue: "water" }],
           camera: {
             from: { x: 0, y: 8, zoom: 1.24 },
             to: { x: 0, y: 8, zoom: 1.16 },
@@ -571,10 +557,6 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           backdrop: "dusk-well",
           width: 1,
           ms: 5000,
-          cues: [
-            { at: 200, cue: "breeze", volume: 0.7 },
-            { at: 1100, cue: "water", volume: 0.6 },
-          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.05 },
             to: { x: 2, y: 0, zoom: 1.1 },
@@ -732,7 +714,6 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           backdrop: "dusk-well",
           width: 1,
           ms: 4000,
-          cues: [{ at: 300, cue: "water", volume: 0.7 }],
           camera: {
             from: { x: 2, y: 0, zoom: 1.08 },
             to: { x: 6, y: 0, zoom: 1.14 },
@@ -878,7 +859,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
     // What comes next: chapter 2's Keeper, only its shape.
     nextChapterPage(2, {
       element: "water",
-      cues: [{ at: 200, cue: "water", volume: 0.8 }],
+      cues: [{ at: 200, cue: "water", volume: 0.5 }],
       props: [
         {
           picture: "tidelotl-shape",

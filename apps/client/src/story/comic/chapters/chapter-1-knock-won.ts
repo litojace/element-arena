@@ -3,7 +3,6 @@
  * sings, and the gate opens.
  */
 import type { Comic } from "../comic-types";
-import { KEEPER_NOTES } from "../cues/notes";
 
 export const CHAPTER_1_KNOCK_WON: Comic = {
   id: "ch1.knockWon",
@@ -20,11 +19,7 @@ export const CHAPTER_1_KNOCK_WON: Comic = {
           backdrop: "gate-rising",
           width: 1,
           ms: 5600,
-          cues: [
-            { at: 300, cue: "keeperNote", semitones: KEEPER_NOTES.do },
-            { at: 1250, cue: "rumble" },
-            { at: 3800, cue: "settle" },
-          ],
+          cues: [{ at: 300, cue: "givesDo" }],
           camera: {
             from: { x: -6, y: -3, zoom: 1.14 },
             to: { x: 3, y: 0, zoom: 1.06 },

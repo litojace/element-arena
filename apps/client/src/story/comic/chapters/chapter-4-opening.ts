@@ -17,7 +17,7 @@ const SKYE: ComicActor = {
   asleep: true,
   facing: "right",
   layer: "mid",
-  tilt: 11,
+  lean: 11,
   spot: { x: 31.4, bottom: HEIGHTS_GROUND.deck, height: 21 },
 };
 /** Its logbook, open on the barrel behind it, and a pencil at work. */
@@ -63,11 +63,7 @@ export const CHAPTER_4_OPENING: Comic = {
           width: 1,
           ms: 4500,
           // "Wind in a balloon; a far snore."
-          cues: [
-            { at: 100, cue: "breeze" },
-            { at: 1500, cue: "snore", volume: 0.3 },
-            { at: 3200, cue: "mm" },
-          ],
+          cues: [{ at: 3200, cue: "mm" }],
           // Slowly forward, with the airship.
           camera: {
             from: { x: 0.5, y: 2.5, zoom: 1.05 },
@@ -82,7 +78,7 @@ export const CHAPTER_4_OPENING: Comic = {
               at: 0.3,
               asleep: true,
               layer: "mid",
-              tilt: -15,
+              lean: -15,
               spot: { x: 35, bottom: 24.6, height: 11.5 },
             },
             {
@@ -91,7 +87,7 @@ export const CHAPTER_4_OPENING: Comic = {
               pose: "idle",
               asleep: true,
               layer: "mid",
-              tilt: 17,
+              lean: 17,
               spot: { x: 41.8, bottom: 24.6, height: 11 },
             },
             {
@@ -101,7 +97,6 @@ export const CHAPTER_4_OPENING: Comic = {
               asleep: true,
               facing: "left",
               layer: "mid",
-              tilt: -14,
               spot: { x: 70.2, bottom: 30.6, height: 10 },
             },
             {
@@ -109,7 +104,7 @@ export const CHAPTER_4_OPENING: Comic = {
               pose: "idle",
               asleep: true,
               layer: "near",
-              tilt: 15,
+              lean: 15,
               on: "the crate",
               onDeep: true,
               spot: { x: 33, bottom: 17.1, height: 14 },
@@ -181,11 +176,7 @@ export const CHAPTER_4_OPENING: Comic = {
           width: 1,
           ms: 5500,
           // "A snore, a whistle of air, a soft thump."
-          cues: [
-            { at: 700, cue: "snore", volume: 0.5 },
-            { at: 1100, cue: "hop" },
-            { at: 1600, cue: "boing" },
-          ],
+          cues: [{ at: 1600, cue: "boing" }],
           shake: { at: 1600, strength: "light" },
           // Wide until it has landed, then closer, all of it still in view (a
           // bunny standing on its ears); it speaks once the camera is most of
@@ -284,10 +275,7 @@ export const CHAPTER_4_OPENING: Comic = {
           backdrop: "heights-deck",
           width: 1,
           ms: 4600,
-          cues: [
-            { at: 200, cue: "snore", volume: 0.45 },
-            { at: 100, cue: "breeze", volume: 0.5 },
-          ],
+          cues: [{ at: 200, cue: "snore", semitones: 2 }],
           camera: {
             from: { x: 14, y: -6, zoom: 1.5 },
             to: { x: 28, y: -11, zoom: 1.75 },
@@ -338,7 +326,7 @@ export const CHAPTER_4_OPENING: Comic = {
           backdrop: "close",
           width: 1,
           ms: 4600,
-          cues: [{ at: 400, cue: "snore", volume: 0.3 }],
+          cues: [{ at: 300, cue: "pencilWrites" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: -1, zoom: 1.1 },

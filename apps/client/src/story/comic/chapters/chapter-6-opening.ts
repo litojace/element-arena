@@ -60,6 +60,7 @@ export const CHAPTER_6_OPENING: Comic = {
           backdrop: "peaks-wide",
           width: 1,
           ms: 5000,
+          cues: [{ at: 3000, cue: "cackleFar" }],
           // From the village up its slope to the one small light over it.
           camera: {
             from: { x: 0, y: -8, zoom: 1.4 },
@@ -87,10 +88,6 @@ export const CHAPTER_6_OPENING: Comic = {
               size: "soft",
               at: 3000,
             },
-          ],
-          cues: [
-            { at: 300, cue: "rockWind" },
-            { at: 3000, cue: "cackleFar" },
           ],
           caption: "story.ch6.opening.place",
           captionAt: 1000,
@@ -127,7 +124,6 @@ export const CHAPTER_6_OPENING: Comic = {
               spot: { x: 55, bottom: 9, height: 27 },
             },
           ],
-          cues: [{ at: 200, cue: "rockWind", volume: 0.7 }],
           caption: "story.ch6.opening.oneQuestion",
           captionAt: 700,
         },
@@ -462,7 +458,6 @@ export const CHAPTER_6_OPENING: Comic = {
               spot: { x: 89, bottom: 13, height: 38 },
             },
           ],
-          cues: [{ at: 200, cue: "rockWind", volume: 0.6 }],
           bubbles: [
             {
               who: "ladle",
@@ -521,10 +516,7 @@ export const CHAPTER_6_OPENING: Comic = {
             },
             { ...YOU_BY_THE_LOGS, beats: [{ at: 1200, pose: "basic" }] },
           ],
-          cues: [
-            { at: 900, cue: "logs" },
-            { at: 2600, cue: "pyrandaSqueak" },
-          ],
+          cues: [{ at: 900, cue: "logs" }],
           bubbles: [
             {
               who: "cindrake",

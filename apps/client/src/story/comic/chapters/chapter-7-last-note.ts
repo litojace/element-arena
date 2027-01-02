@@ -215,7 +215,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-clear",
           width: 1,
           ms: 3200,
-          cues: [{ at: 300, cue: "breeze", volume: 0.4 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -272,7 +271,7 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "coilworks-wide-lit",
           width: 1,
           ms: 5200,
-          cues: [{ at: 900, cue: "keeperNote", semitones: 11 }],
+          cues: [{ at: 900, cue: "givesTi" }],
           camera: {
             from: { x: -6, y: 14, zoom: 1.5 },
             to: { x: -4, y: 8, zoom: 1.24 },
@@ -304,14 +303,13 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           width: 1,
           ms: 8000,
           cues: [
-            { at: 300, cue: "keeperNote", volume: 0.35, semitones: 11 },
+            { at: 300, cue: "givesTi", volume: 0.35 },
             {
               at: 2800,
-              cue: "mm",
-              cutAfter: 250,
+              cue: "fawnStopsItself",
               volume: HUM_IN_THE_DARK,
             },
-            { at: 4200, cue: "mm", volume: HUM_IN_THE_DARK },
+            { at: 4200, cue: "fawnCantHelpIt", volume: HUM_IN_THE_DARK },
             { at: 5400, cue: "answer" },
           ],
           actors: [],
@@ -534,7 +532,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
       ...previously(CHAPTER_6_LANDING, "where-you-started", {
         id: "remember",
         caption: "story.ch7.lastNote.whispered",
-        cue: "breeze",
       }),
       replies: [
         { id: "itDid", line: "story.ch7.lastNote.itDid" },
@@ -549,7 +546,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-clear",
           width: 1,
           ms: 4800,
-          cues: [{ at: 1800, cue: "breeze", volume: 0.6 }],
           camera: {
             from: { x: 0, y: -17.7, zoom: 1.5 },
             to: { x: 0, y: -18.4, zoom: 1.54 },
@@ -602,10 +598,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair",
           width: 1,
           ms: 4600,
-          cues: [
-            { at: 500, cue: "patter" },
-            { at: 900, cue: "breeze" },
-          ],
           camera: {
             from: { x: 12, y: -3, zoom: 1.24 },
             to: { x: -7.5, y: -3, zoom: 1.24 },
@@ -625,7 +617,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair",
           width: 1,
           ms: 5000,
-          cues: [{ at: 200, cue: "breeze", volume: 0.5 }],
           camera: {
             from: { x: 0, y: -14.5, zoom: 1.76 },
             to: { x: 0, y: -15, zoom: 1.8 },
@@ -683,7 +674,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair-close",
           width: 0.38,
           ms: 2600,
-          cues: [{ at: 300, cue: "patter", volume: 0.6 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -715,7 +705,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair",
           width: 0.62,
           ms: 4400,
-          cues: [{ at: 300, cue: "patter", volume: 0.4 }],
           camera: {
             from: { x: 0, y: -14.5, zoom: 1.76 },
             to: { x: 0, y: -15, zoom: 1.8 },
@@ -759,7 +748,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair",
           width: 0.66,
           ms: 5200,
-          cues: [{ at: 300, cue: "patter", volume: 0.7 }],
           camera: {
             from: { x: 0, y: -12, zoom: 1.76 },
             to: { x: 0, y: -12.5, zoom: 1.8 },
@@ -804,7 +792,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair-close",
           width: 0.34,
           ms: 2800,
-          cues: [{ at: 300, cue: "breeze", volume: 0.5 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.1 },
@@ -841,7 +828,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair",
           width: 0.54,
           ms: 3800,
-          cues: [{ at: 200, cue: "breeze", volume: 0.4 }],
           camera: {
             from: { x: 0, y: -12, zoom: 1.76 },
             to: { x: 0, y: -12.5, zoom: 1.8 },
