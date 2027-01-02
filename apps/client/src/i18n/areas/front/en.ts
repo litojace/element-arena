@@ -67,7 +67,7 @@ export const front = {
   "front.link.emailExpired":
     "This email link has expired or was already used. If you already confirmed your email, just log in.",
   "front.link.emailFailed": "That email link didn't work. Give it another try.",
-  "front.quick.language": "Language",
+  "front.language": "Language: {name}",
   "front.curtain.title": "Opening the arena…",
   "front.curtain.paused": "Connection paused",
   "front.curtain.offline": "You’re offline",
