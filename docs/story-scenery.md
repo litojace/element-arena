@@ -64,9 +64,8 @@ how to make or change one, and
 [CHAPTER-3.md](story/blender-scene/CHAPTER-3.md),
 [CHAPTER-4.md](story/blender-scene/CHAPTER-4.md) and
 [CHAPTER-5.md](story/blender-scene/CHAPTER-5.md) what is particular to
-Pearlwater Shallows, Inkwell Gardens, Dozy Heights and Prism Promenade (whose
-Mirror Garden, dojo and Plaza by night are still painters' work). So are the
-finale's hall, tunnel, ridge and hollow
+Pearlwater Shallows, Inkwell Gardens, Dozy Heights and Prism Promenade
+(whose Plaza by night is the Plaza's own square). So are the finale's hall, tunnel, ridge and hollow
 ([FINALE.md](story/blender-scene/FINALE.md)). They ship under the names and sizes the
 painters used, so the backdrops, panels and foot lines read them the same way.
 
