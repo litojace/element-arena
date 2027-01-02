@@ -1973,7 +1973,7 @@
     ]
   },
   "stage_props": {
-    "inputs": "d9ba2a7e7a0fc4f8b3bf132b86c5c38530d311184689a8062515d458fe23eb0b",
+    "inputs": "7bf29571b900a61365485373980d20fafdde7a4142c4a452a407d5b4d8739ebe",
     "scripts": [
       "scripts/comic-blender/arena/plan.py",
       "scripts/comic-blender/arena/views.py",
