@@ -2051,6 +2051,8 @@ export interface SpireProgress {
   claimed: number[];
   /** Raid clears that open the floors above the gate (Cragmuff) and the boss floors. */
   clears?: Partial<Record<RaidBossId, number>>;
+  /** Bosses beaten as the story's Keepers (Cragmuff's opens the gate too). */
+  story?: readonly RaidBossId[];
   /** The weekly challenge; none from a server before it. */
   weekly?: SpireWeeklyProgress;
 }
@@ -2060,10 +2062,13 @@ export interface SpireMember {
   /** The highest floor cleared (where the climb resumes: spireResumeFloor). */
   highestFloor?: number;
   clears: Partial<Record<RaidBossId, number>>;
+  /** Bosses beaten as the story's Keepers. */
+  story?: readonly RaidBossId[];
 }
 /**
  * Where a party may climb. The first floors are open to everyone, those above
- * need a Cragmuff clear from every member (spire-gate.ts); each boss floor needs every member to have cleared that boss's raid once (the
+ * need Cragmuff beaten by every member, in its raid or in the story
+ * (spire-gate.ts); each boss floor needs every member to have cleared that boss's raid once (the
  * ceiling stops below the first boss floor someone hasn't unlocked), and
  * nothing is open above SPIRE_BUILT_TOP.
  *
@@ -2108,7 +2113,7 @@ export function spireStartFrom(
       ok: false,
       startFloor: 1,
       ceiling: 0,
-      reason: "Every climber must clear Cragmuff once to climb this high.",
+      reason: "Every climber must beat Cragmuff once to climb this high.",
     };
   let ceiling = Math.min(top, gate);
   for (const z of Object.values(SPIRE_ZONES).sort((a, b) => a.id - b.id)) {

@@ -1,4 +1,5 @@
 import { COURTS_VERSION } from "@arena/shared";
+import { RAID_DOORS_VERSION } from "../../../../packages/shared/src/raid-doors";
 import { SPIRE_RARES_VERSION } from "../../../../packages/shared/src/spire-rares";
 import { SNAPSHOT_AUTH } from "./snapshot-stream";
 
@@ -18,10 +19,13 @@ import { SNAPSHOT_AUTH } from "./snapshot-stream";
  *   design doc, "court capability").
  * - `rares`: shows the Spire's rare blessings (spire-rares.ts). A seat whose
  *   build doesn't say so is only dealt ordinary cards.
+ * - `doors`: shows raid bosses by their two doors (raid-doors.ts). For a
+ *   build that doesn't, the server keeps what its older rule has open.
  */
 export const CLIENT_CAPS = {
   courts: COURTS_VERSION,
   rares: SPIRE_RARES_VERSION,
+  doors: RAID_DOORS_VERSION,
 } as const;
 
 /**

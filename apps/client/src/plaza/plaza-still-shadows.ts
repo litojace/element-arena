@@ -94,6 +94,14 @@ function treeShadows(t: { x: number; y: number; kind: string }): StillShadow[] {
   ];
 }
 
+/** The Photo Spot's camera's: a photo takes it off again (lift-shadow.ts). */
+export const PHOTO_CAMERA_SHADOW: StillShadow = {
+  ...PLAZA_PHOTO_CAMERA,
+  rx: 18,
+  ry: 6,
+  soft: 5,
+};
+
 /** Every round still thing's shadow, from the shared layout. It lies round
  * the line its feet stand on, so it shows in front of them: behind it, a
  * narrow thing hid its own shadow and seemed to float. */
@@ -115,7 +123,7 @@ export function stillShadows(): StillShadow[] {
     ...[PLAZA_BOARD].map(under(78, 13)),
     ...[PLAZA_LEADER].map(under(88, 14)),
     ...[PLAZA_CAFE].map(under(122, 18)),
-    ...[PLAZA_PHOTO_CAMERA].map(under(18, 6)),
+    PHOTO_CAMERA_SHADOW,
     ...pairedFeet().map(under(13, 6)),
     // The pitch's scoreboard, and the speakers on either side of the screen.
     ...[SCOREBOARD].map(under(126, 10)),

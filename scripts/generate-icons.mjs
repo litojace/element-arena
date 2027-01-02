@@ -29,7 +29,10 @@
 // (The apps' launch pictures, the dawn sky: scripts/native-splash.mjs.)
 //
 // Each empty <svg data-fighter="..."> in the icon is filled with that
-// fighter's portrait.svg, so the icon follows any redraw of the fighters.
+// fighter's drawing in scripts/app-icons/fighters. Those are the drawings the
+// owner approved for the icons, kept apart from the game's portrait.svg files:
+// a redraw of a fighter must not change an approved icon. To renew the icons,
+// copy the new portrait.svg there and show the owner.
 //
 // The SVG is drawn by the Chromium that Playwright uses (set PW_CHROMIUM to
 // use another binary). Apple's guidance for the appearances:
@@ -90,12 +93,9 @@ const GROUNDED = {
   glacelle: { fills: ["finLRoot", "finRRoot"], color: "#c3eeff" },
 };
 
-/** A fighter's drawing, without its own <svg> element, and its viewBox. */
+/** A fighter's approved drawing, without its own <svg> element, and its viewBox. */
 function portrait(name) {
-  const file = readFileSync(
-    `apps/client/public/assets/fighters/${name}/portrait.svg`,
-    "utf8",
-  );
+  const file = readFileSync(`scripts/app-icons/fighters/${name}.svg`, "utf8");
   return {
     art: file.slice(file.indexOf(">") + 1, file.lastIndexOf("</svg>")),
     box: file.match(/viewBox="([^"]+)"/)[1],

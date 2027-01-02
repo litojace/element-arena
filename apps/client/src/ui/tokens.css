@@ -113,17 +113,14 @@
   --glass-thin: rgba(13, 20, 38, 0.62); /* HUD pills, Lobby cards, rail */
   --glass-regular: rgba(12, 18, 35, 0.7); /* panels and sheets */
   --glass-thick: rgba(11, 16, 32, 0.88); /* dialogs, menus, toasts */
-  /* No blur (Low graphics, or over a moving scene): the scene shows
-     through sharp, so the tint is deeper. */
+  /* Low graphics, or over a moving scene: a deeper tint. */
   --glass-solid: rgba(12, 18, 34, 0.94);
-  /* Text surfaces with nothing blurred behind them (Low graphics,
-     battles): solid, as iOS's Reduce Transparency. Even at 94-97 % the
+  /* Text surfaces at Low graphics and in battles: solid, as iOS's Reduce
+     Transparency. Even at 94-97 % the
      gold text of a Lobby card read through a menu's rows. */
   --glass-opaque: rgb(12, 18, 34);
-  --glass-blur: blur(16px) saturate(1.3);
-  /* Panels are big: a lighter blur, the one they had before the tokens.
-     A blur costs per pixel of what it covers, and older phones pay it. */
-  --glass-blur-panel: blur(10px);
+  /* Nothing is blurred behind a surface, in any look: a blur costs per
+     pixel of what it covers, every frame (tests/unit/no-glass.test.ts). */
   /* One warm-gold hairline round every glass surface; gold when lit. */
   --glass-rim: rgba(226, 200, 140, 0.42);
   --glass-rim-on: #ffd65b;
