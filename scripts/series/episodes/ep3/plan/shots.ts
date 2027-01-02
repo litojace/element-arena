@@ -388,17 +388,17 @@ export const SHOTS: readonly Shot[] = [
       skips: 2,
       ...{ from: "close", at: 7, wide: 2.6 },
       shows:
-        "Pyranda strews Hot Coals; Coilemur hops from foot to foot in tears of joy, still tied to Voltkit",
-      frame: "Coilemur in the middle, the ghost left, Pyranda right",
+        "Pyranda strews Hot Coals; Coilemur hops from foot to foot in tears of joy, and every hop shakes Voltkit on its tail",
+      frame: "Coilemur in the middle, Voltkit on its tail left, Pyranda right",
       subject: "Coilemur's hopping feet and beaming face",
       sound: "Coals hiss; hops",
       lines: ["ep3-15-coilemur"],
-      quiet: 0.15,
+      quiet: 0.25,
     },
     {
       ...{ key: "run-3", from: "facing", at: -0.6, wide: 3.8 },
       shows:
-        "Off with sheet and cocoa: along the parapet under the cat; the rail glows blue underfoot; it skids, looks down",
+        "Off the tail: along the parapet under the cat; the rail glows blue underfoot; it skids, looks down",
       frame:
         "The cat above, the city behind; Voltkit whole on the rail, in the middle",
       subject: "Voltkit's feet on the blue rail",

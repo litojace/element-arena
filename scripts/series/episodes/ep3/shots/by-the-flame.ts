@@ -7,7 +7,7 @@ import type { Place } from "../../ep2/kitchen/lens";
 import { CM, type Lit } from "../../ep2/kitchen/surfaces";
 import { tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
-import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
+import { tailHolding, type CoilTail } from "../props/coil-tail";
 import { foldedQuilt, QUILT_TALL } from "../props/folded-quilt";
 import { hatOn } from "../props/hat-on";
 import { HEAD_PARTS, raisedHead } from "../props/raised-head";
@@ -59,15 +59,13 @@ const sitting = (id: Actor["id"], look: Look): Actor => ({
   ...{ id, facing: "down", sits: 1, legs: sittingLegsToUs() },
   ...look,
 });
-const tailAndThings = (metal: RoofThings["metal"], tail: CoilTail) => [
-  coilTail(tail),
-  stuckOn(tail, [
+const tailAndThings = (metal: RoofThings["metal"], tail: CoilTail) =>
+  tailHolding(tail, [
     { art: metal.bucket, along: 0.5, off: [0, -12], turn: 14 },
     { art: metal.umbrella, along: 0.62, off: [-8, -34], turn: 16 },
     { art: metal.spoon, along: 0.84, off: [2, -10], turn: 38 },
     { art: metal.bell, along: 0.94, off: [-11, 12], turn: 12 },
-  ]),
-];
+  ]);
 /** On the folded quilt, from the first shot by the flame to the last. */
 const coilemur = (
   metal: RoofThings["metal"],

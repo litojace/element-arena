@@ -1,180 +1,30 @@
-/** Shots 30 to 34: hot coals, the live rail, a hat, one bolt. (Shots 35 and
- *  36: lights-out.ts.) */
+/** Shots 31 to 34: the live rail, a hat, one bolt. (Shots 35 and
+ *  36: lights-out.ts; shot 30: hot-feet.ts.) */
 import { FRAME } from "../../../engine/camera";
 import { alive, blinks } from "../../../engine/acting";
-import { arm, both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
+import { arm, both, FRONT, turning } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
-import { bump, clamp, ease, mix, swings } from "../../../engine/time";
+import { bump, ease, mix, swings } from "../../../engine/time";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
-import { facingRight } from "../../ep2/cast/strides";
 import type { Actor } from "../cast/roof-actors";
-import { hotCoals, type Coal } from "../props/hot-coals";
-import { sheetInAir } from "../props/ghost-sheet";
-import {
-  COALS,
-  leftByTheDoor,
-  mugAt,
-  MUG_LIES,
-} from "../props/left-by-the-door";
-import { HUGGED } from "../shots/flies-backward";
-import { wireOn } from "../shots/runs-for-it";
+import { leftByTheDoor } from "../props/left-by-the-door";
 import { hatOn, hatOnItsWay, type Hat } from "../props/hat-on";
 import { lanceArc } from "../props/lance-arc";
-import { liveWire, wireLight } from "../props/live-wire";
 import { furBall, furSnaps } from "../props/puffball";
 import { railHum } from "../props/rail-hum";
 import { RAIL_TALL } from "../roof/things";
 import { NEON_NIGHT } from "../roof/night";
 import {
   BOLT_ENDS,
-  COALS_GLOW,
-  PYRANDA_STOPS,
   RAIL_LIGHT,
   SHORT_CIRCUIT,
-  TIED,
   withWire,
 } from "../shots/short-circuit";
 import { RUNS, strideAt } from "../plan/gallop-lands";
-import { HOT_HOPS, RUNS_OFF } from "../plan/moments";
 import { shotOf, type Clip } from "./clip";
 import { gallop } from "./gallop";
 import { lineIn, saying } from "./lines";
-
-const BEST_NIGHT_EVER = lineIn(30, "ep3-15-coilemur");
-/** From foot to foot, so many hops a second; it is off the ground between. */
-const HOPS = { ...HOT_HOPS, high: 0.17, aside: 0.045 } as const;
-/** Pyranda comes running from the front left, past the two, and strews its
- *  coals out of the run. */
-const RUNS_IN = { until: 0.35, from: { x: 4.9, y: 0.5 } } as const,
-  FALLS_FOR = 0.14;
-function comesRunning({ at }: Actor, t: number): Partial<Actor> {
-  if (t >= RUNS_IN.until) return {};
-  const k = t / RUNS_IN.until,
-    { legs, up } = gallop(2.8 * t);
-  return {
-    ...{ facing: "right", legs: facingRight(legs), tail: TAILS.streams },
-    at: {
-      x: mix(RUNS_IN.from.x, at.x, k),
-      y: mix(RUNS_IN.from.y, at.y, k),
-      up,
-    },
-  };
-}
-/** Where it is then: past the picture's right edge, on its way to the stairs. */
-const RUNS_OFF_TO = { x: 10.4, y: 0.1 } as const;
-function runsOff({ at }: Actor, t: number): Partial<Actor> {
-  if (t < RUNS_OFF.from) return {};
-  const k = (t - RUNS_OFF.from) / (RUNS_OFF.until - RUNS_OFF.from),
-    { legs, up } = gallop(strideAt(RUNS.offTheCoals, t - RUNS_OFF.from));
-  return {
-    ...{ facing: "right", legs: facingRight(legs), tail: TAILS.streams },
-    at: {
-      x: mix(at.x, RUNS_OFF_TO.x, k ** 1.3),
-      y: mix(at.y, RUNS_OFF_TO.y, k),
-      up,
-    },
-  };
-}
-/** Each one falls as Pyranda goes by over it. */
-const strewn = (t: number): Coal[] =>
-  COALS.flatMap((it) => {
-    const { from, until } = RUNS_IN,
-      passed = (until * (it.x - from.x)) / (PYRANDA_STOPS - from.x),
-      left = 1 - clamp((t - passed) / FALLS_FOR);
-    return left === 1 ? [] : [{ ...it, up: 0.3 * left }];
-  });
-/** The sheet flies up, the mug comes down, and Voltkit is off to the left with
- *  the box that stood at its side. */
-const GETS_AWAY = 5.84,
-  OFF = { far: 1.75, seconds: 0.36 } as const;
-function getsAway(ghost: Actor, t: number): Actor {
-  const k = Math.max(0, t - GETS_AWAY) / OFF.seconds,
-    far = OFF.far * k ** 1.4,
-    { legs, up } = gallop(2.6 * (t - GETS_AWAY));
-  return {
-    ...{ id: "voltkit", facing: "left", layer: 3, legs, box: HUGGED },
-    at: { ...ghost.at, x: ghost.at.x - far, up },
-    ...{ mood: "determined", mouth: "shout", tail: TAILS.streams },
-    arms: [
-      arm("armL", SIDE.farHolds),
-      { ...arm("armR", SIDE.points), layer: "over" },
-    ],
-    act: (s) => leansBack(s, -9),
-  };
-}
-const HOT_FEET: Clip = {
-  shot: shotOf(SHORT_CIRCUIT, 30),
-  seconds: 6.2,
-  faces: { voltkit: [{ from: 0, mood: "determined" }] },
-  moves(t, { who: [coilemur, ghost, pyranda], box }, { mug }) {
-    const hop = Math.max(0, t - HOPS.from) * HOPS.pace,
-      up = HOPS.high * Math.abs(Math.sin(Math.PI * hop)),
-      side = Math.cos(Math.PI * hop),
-      x = coilemur.at.x + HOPS.aside * side,
-      wire = [
-        { ...TIED[0], x: TIED[0].x + HOPS.aside * side, up: TIED[0].up + up },
-        TIED[1],
-      ] as const,
-      stamps = bump(t, 0.4, 0.7) + bump(t, 2.9, 3.25),
-      away = getsAway(ghost, t),
-      free = t >= GETS_AWAY,
-      flown = clamp((t - GETS_AWAY) / OFF.seconds);
-    return {
-      things: [
-        hotCoals(strewn(t)),
-        ...(free
-          ? [
-              ...wireOn(away, 1.6, 0.02).things,
-              sheetInAir({
-                ...{ ...ghost.at, x: ghost.at.x + 0.3 * flown },
-                ...{ up: 1.3 * flown ** 0.8, turn: 16 * flown },
-              }),
-              mugAt(mug, {
-                ...MUG_LIES,
-                up: 0.4 * (1 - clamp((t - GETS_AWAY) / 0.16) ** 2),
-              }),
-            ]
-          : [liveWire(wire[0], wire[1], 2, t)]),
-      ],
-      box: free ? undefined : box,
-      who: [
-        {
-          ...{ ...coilemur, says: undefined },
-          at: { ...coilemur.at, x, up },
-          tilt: 6 * side,
-          mouth: saying(BEST_NIGHT_EVER, t, "open" as const, "happy"),
-          legs: up > 0.015 ? hangingLegs(1.6 * side, 6) : undefined,
-          act(s) {
-            const lands = 1 - up / HOPS.high;
-            s.squash(1 + 0.04 * lands, 1 - 0.055 * lands);
-            tilts(s, 4 * Math.sin(t * 3));
-          },
-        },
-        free
-          ? away
-          : {
-              ...ghost,
-              // Tied to that, it is pulled along a little with every hop.
-              tilt: 3 * Math.sin(Math.PI * hop - 0.6),
-              act: (s) => alive(s, t, 2, 0.8),
-            },
-        {
-          ...pyranda,
-          ...comesRunning(pyranda, t),
-          ...runsOff(pyranda, t),
-          act(s) {
-            alive(s, t, 5, 0.9);
-            leansBack(s, -6 * stamps);
-            s.move(0, -2.5 * stamps);
-            s.shut(blinks(t, [1.6, 4.4]));
-          },
-        },
-      ],
-      lights: [COALS_GLOW, wireLight(...wire)],
-    };
-  },
-};
 
 /** It hums louder under a stop, until the cut: how loud when all is well. */
 const HUM = { from: 0.12, swells: [0.42, 1.3], stays: 0.55 } as const;
@@ -363,7 +213,7 @@ const BOLT = { comes: [0.4, 0.55], goes: [0.95, 1.2] } as const,
 const ONE_BOLT: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 34),
   seconds: 1.5,
-  moves(t, { who: [coilemur, puffball], lights = [] }, { mug }) {
+  moves(t, { who: [coilemur, puffball], lights = [] }) {
     const strong = ease(t, ...BOLT.comes) * (1 - ease(t, ...BOLT.goes)),
       white =
         WHITE.most * ease(t, ...WHITE.swells) * (1 - ease(t, ...WHITE.fades)),
@@ -371,7 +221,7 @@ const ONE_BOLT: Clip = {
     return {
       state: { night: { ...NEON_NIGHT, cat: 1 + 0.6 * strong } },
       things: [
-        ...leftByTheDoor(mug),
+        ...leftByTheDoor(),
         ...(strong > 0.02 ? [lanceArc(...BOLT_ENDS, 0.7, strong)] : []),
       ],
       lights: lights.map((it) => ({ ...it, power: it.power * strong })),
@@ -411,7 +261,6 @@ const ONE_BOLT: Clip = {
 };
 
 export const SHORT_CIRCUIT_CLIPS: readonly Clip[] = [
-  HOT_FEET,
   ON_THE_RAIL,
   ZAPPED,
   A_HAT,

@@ -5,7 +5,7 @@ import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { FRAME } from "../../../engine/camera";
 import { HIPS, type LegPose } from "../../../engine/legs";
 import { mix } from "../../../engine/time";
-import { coilTail, POST, stuckOn, type CoilTail } from "../props/coil-tail";
+import { POST, tailHolding, type CoilTail } from "../props/coil-tail";
 import type { HeldBox } from "../cast/the-box";
 import { heldOn } from "../props/pulling-tail";
 import { spotOnTail } from "../props/spot-on-tail";
@@ -62,7 +62,7 @@ export const FLIES_BACKWARD: RoofShot = {
         ...{ id: "coilemur", facing: "down", at: COILEMUR },
         ...{ says: "wide", gaze: "left", without: ["tail"] },
         // (The same things in the same places as in shot 27, the tail before them.)
-        behind: [stuckOn(POST, heldOn(metal)), coilTail(POST)],
+        behind: tailHolding(POST, heldOn(metal)),
         arms: both(FRONT.up),
       },
     ],

@@ -23,6 +23,9 @@ export interface Rubbed {
 export const LONG_END: At = [0, 13];
 const LIES: Rubbed = { pressed: 0, aside: 0, ends: 0 };
 
+/** Lying there by itself, as shot 27 leaves it. */
+export const HANGS_LONG: Rubbed = { ...LIES, drawn: LONG_END };
+
 interface TowelShape {
   /** Over the crown from the end on the picture's left to the other. */
   outer: readonly At[];

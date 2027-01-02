@@ -12,7 +12,7 @@ import type { Actor } from "../cast/roof-actors";
 import type { HeldBox } from "../cast/the-box";
 import { FIRST_PULL } from "../plan/moments";
 import { coilBetween } from "../props/coil-moves";
-import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
+import { tailHolding, type CoilTail } from "../props/coil-tail";
 import { CALLS, BELL_ON_IT, heldOn, HOLDS } from "../props/pulling-tail";
 import type { RoofThings } from "../props/roof-things";
 import { skidMarks } from "../props/skid-marks";
@@ -235,10 +235,7 @@ export const FIRST_PULL_CLIP: Clip = {
       who: [
         {
           ...coilemur,
-          behind: [
-            stuckOn(tail, heldOn(metal, { bell: t >= CLINKS })),
-            coilTail(tail),
-          ],
+          behind: tailHolding(tail, heldOn(metal, { bell: t >= CLINKS })),
           arms: turning(
             both(FRONT.shows),
             both(FRONT.up),

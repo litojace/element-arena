@@ -7,7 +7,7 @@ import { bump, clamp, ease, swings } from "../../../engine/time";
 import { bows, earsBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import type { HeldBox } from "../cast/the-box";
-import { coilTail, POST, stuckOn } from "../props/coil-tail";
+import { POST, tailHolding } from "../props/coil-tail";
 import { heldOn } from "../props/pulling-tail";
 import { liveWire, wireLight } from "../props/live-wire";
 import { spinning } from "../props/tail-spin";
@@ -147,7 +147,7 @@ export const COLD_OPEN: Clip = {
             x: COILEMUR.x - comes,
             up: hops + BOUNCE.high * bounce,
           },
-          behind: [stuckOn(tail, heldOn(metal)), coilTail(tail)],
+          behind: tailHolding(tail, heldOn(metal)),
           mouth: saying(YOU_ARE_BACK, t, "open" as const, "happy"),
           mood: t < COMES_UP.from ? "normal" : "happy",
           arms: turning(

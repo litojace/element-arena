@@ -5,7 +5,7 @@
  * turn, and there somebody sticks (the council's second sheet, "The tail").
  */
 import type { Actor } from "../cast/roof-actors";
-import { coilTail, stuckOn, type CoilTail } from "./coil-tail";
+import { tailHolding, type CoilTail } from "./coil-tail";
 import type { Stuck } from "./coil-tail";
 import type { RoofThings } from "./roof-things";
 
@@ -47,7 +47,7 @@ export const withLongTail = (
 ): Pick<Actor, "without" | "behind"> => ({
   without: ["tail"],
   // (What came last is the farthest from us here.)
-  behind: [stuckOn(tail, [...stuck].reverse()), coilTail(tail)],
+  behind: tailHolding(tail, [...stuck].reverse()),
 });
 
 /** What shot 15 brings it, in that order, and where it stays from then on:

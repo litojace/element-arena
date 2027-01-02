@@ -39,7 +39,7 @@ const CUT = [
   ["26", shot(1.2)],
   ["26b", shot(0.9)],
   ["27", shot(2.6, { "ep3-01-coilemur": 0.95 })],
-  ["30", shot(6.2, { "ep3-15-coilemur": 0.25 })],
+  ["30", shot(6.3, { "ep3-15-coilemur": 0.3 })],
   ["31", shot(1.3)],
   ["32", shot(1.1)],
   ["33", shot(2.8, { "ep3-14-coilemur": 0.85 })],

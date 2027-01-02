@@ -1,7 +1,6 @@
 /** Shots 25 and 26: Voltkit runs for it, and our eye runs along. */
 import { alive } from "../../../engine/acting";
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
-import type { LegPose } from "../../../engine/legs";
 import { swaying, TAILS } from "../../../engine/tail-poses";
 import { clamp, ease, mix, swings } from "../../../engine/time";
 import type { Actor } from "../cast/roof-actors";
@@ -19,44 +18,26 @@ import {
 } from "../shots/runs-for-it";
 import { shotOf, type Clip } from "./clip";
 import { gallop } from "./gallop";
+import { poppedTo, pushing, streaming, type PopsOff } from "./pops-off";
 import { swungTail } from "./swinging";
 
-/** With both feet against the tail, off, and down running; faster than that the
- *  eye can't follow. */
-const OFF = { far: 0.16, from: 7.62, pace: 3.9 } as const,
+const OFF: PopsOff = {
+    ...{ x: 7.62, from: 0.04, pops: POPS_OFF, far: 0.16, pace: 3.9 },
+  },
   /** It comes nearer to us than its friends, past them. */
   NEARER = { y: 0.6, at: [0.55, 1] } as const,
   /** Our eye: before the tail first, then a little ahead of the runner. */
   EYE = { from: 7.45, ahead: 0.88, goes: [0.24, 0.85] } as const;
-const runsTo = (t: number) =>
-  OFF.from -
-  OFF.far * ease(t, 0.04, POPS_OFF) -
-  OFF.pace * Math.max(0, t - POPS_OFF);
-/** Its feet on the tail behind it, its knees bent, and then long. */
-const pushesWith = (k: number): LegPose[] =>
-  [true, false].map((near) => ({
-    leg: near ? "legR" : "legL",
-    hip: { x: near ? 5 : -2, y: -9 },
-    foot: { x: (near ? 10 : 7) + 6 * k, y: near ? -5 : -9 },
-    toes: -1,
-    sole: -1.2,
-    near,
-  }));
 function getsOff(still: Actor, t: number): Actor {
-  const x = runsTo(t),
+  const x = poppedTo(OFF, t),
     y = mix(still.at.y, NEARER.y, ease(t, ...NEARER.at));
-  if (t < POPS_OFF)
-    return {
-      ...{ ...still, at: { ...still.at, x }, mouth: "strained" },
-      legs: pushesWith(ease(t, 0.03, POPS_OFF)),
-      tail: { bends: [-30, -60, -80, -60, -30], edge: 0 },
-    };
+  if (t < POPS_OFF) return pushing(still, OFF, t);
   const k = clamp((t - POPS_OFF) / (LANDS_RUNNING - POPS_OFF)),
     { up, legs } = gallop(strideAt(RUNS.along, Math.max(0, t - LANDS_RUNNING)));
   return {
     ...{ ...still, legs },
     at: { x, y, up: mix(still.at.up + 0.16 * Math.sin(Math.PI * k), up, k) },
-    tail: swaying(TAILS.streams, t * 5, 9),
+    tail: streaming(t),
   };
 }
 /** Pyranda runs ahead, waves it on with its whole arm, and is passed. */

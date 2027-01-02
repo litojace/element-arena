@@ -107,8 +107,8 @@ export function hotHopLands(until: number): number[] {
 /** Shot 30: its coals are out: Pyranda runs on to the stairs, out of the
  *  picture. */
 export const RUNS_OFF = { from: 5.2, until: 5.8 } as const;
-/** Shot 30: the mug, let go of, meets the roof. */
-export const MUG_CLINKS_AT = 6;
+/** Shot 30: both feet against the tail, pop, and the towel stays in the air. */
+export const POPS_OFF_AGAIN = { from: 5.86, pops: 6.02 } as const;
 
 /** Shot 35: when each light goes out: near us first, and the further the
  *  longer it takes. */

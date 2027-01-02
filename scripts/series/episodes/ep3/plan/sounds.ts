@@ -22,7 +22,7 @@ import {
   POPS_OFF,
   WINDS_IN,
   hotHopLands,
-  MUG_CLINKS_AT,
+  POPS_OFF_AGAIN,
   KEYS_FLY,
   HEAP_FOLLOWS,
   HEAP_CLASPS,
@@ -187,7 +187,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("steps", RUNS_OFF.from, "under", {
       lands: gallopLands(RUNS.offTheCoals, RUNS_OFF.until - RUNS_OFF.from),
     }),
-    one("cup", MUG_CLINKS_AT, "beside"),
+    one("rustle", POPS_OFF_AGAIN.pops, "under", { for: 0.28 }),
   ],
   "31": [
     one("steps", 0, "under", { lands: gallopLands(RUNS.rail, 0.48) }),

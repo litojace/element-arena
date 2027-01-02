@@ -7,7 +7,7 @@ import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/roof-actors";
 import type { HungBox } from "../cast/the-box";
 import { bows, tilts } from "../../ep2/cast/leaning";
-import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
+import { tailHolding, type CoilTail } from "../props/coil-tail";
 import type { RoofThings } from "../props/roof-things";
 import { CALLS, heldOn, HOLDS } from "../props/pulling-tail";
 import { towelOnHead } from "../props/towel";
@@ -29,8 +29,7 @@ export const coilemurPulls = (
   ...{ id: "coilemur", facing: "down", without: ["tail"] },
   ...{ at: { x: COILEMUR_AT, y: Y, up: 0 }, gaze: "left", mouth: "shut" },
   arms: both(FRONT.hangs),
-  // (The tail is before what hangs on it: as it is since shot 15.)
-  behind: [stuckOn(tail, heldOn(metal)), coilTail(tail)],
+  behind: tailHolding(tail, heldOn(metal)),
   ...look,
 });
 /** From its paw, its far end lower; `more`: how far it has swung, clockwise. */

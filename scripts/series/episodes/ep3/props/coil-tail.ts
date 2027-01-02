@@ -189,6 +189,13 @@ export const coilTail = (tail: CoilTail): DrawsOn =>
     drawCoil(on.c, tail);
     on.c.restore();
   });
+/** It and what it has caught, seen from in front or from the side: the tail is
+ *  before them all. (From behind they are before the tail: caughtBehind,
+ *  shots/things-slide.ts.) */
+export const tailHolding = (
+  tail: CoilTail,
+  things: readonly Stuck[],
+): DrawsOn[] => [stuckOn(tail, things), coilTail(tail)];
 /** The same tail past its owner's left flank, in art units from its root: what
  *  of it lies before a thing it holds, over the rest of it. */
 export const coilPast =

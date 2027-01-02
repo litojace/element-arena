@@ -50,6 +50,27 @@ const FOLDS: readonly (readonly At[])[] = [
 ];
 const WIDE = { line: 0.84, stripe: 1.9 } as const,
   FOLD_SIZE = 0.46;
+/** The towel by itself, in rig units about its upper fold. */
+export function drawLooseTowel(c: CanvasRenderingContext2D) {
+  const { cloth, stripe, ink } = TOWEL;
+  c.lineCap = c.lineJoin = "round";
+  const all = new Path2D(`${line(OUTLINE)}Z`),
+    stroke = (d: Path2D, color: string, wide: number) => {
+      c.strokeStyle = color;
+      c.lineWidth = wide;
+      c.stroke(d);
+    };
+  stroke(all, ink, WIDE.line * 2);
+  const fill = c.createLinearGradient(-4, -8, 8, 16);
+  fill.addColorStop(0, cloth.light);
+  fill.addColorStop(0.4, cloth.base);
+  fill.addColorStop(1, mixHex(cloth.base, cloth.deep, 0.42));
+  c.fillStyle = fill;
+  c.fill(all);
+  c.clip(all);
+  for (const it of STRIPES) stroke(new Path2D(line(it)), stripe, WIDE.stripe);
+  for (const it of FOLDS) drawFold(c, it, cloth, FOLD_SIZE);
+}
 const PAWS: readonly ArmPart[] = ["armL", "armR"];
 
 /** `swings`: how far its ends are behind, in degrees, clockwise. `thrown`: how
@@ -60,8 +81,7 @@ export const towelInMitts =
     const paws = (p.arms ?? [])
         .filter(({ arm }) => PAWS.includes(arm))
         .map((pose) => bendArm(studio, p, pose).paw),
-      unit = studio.sizeOf(p),
-      { cloth, stripe, ink } = TOWEL;
+      unit = studio.sizeOf(p);
     if (!paws.length) throw new Error(`${p.id} has no mitts to hold a towel`);
     const middle = (of: "x" | "y") =>
       paws.reduce((sum, paw) => sum + paw[of], 0) / paws.length;
@@ -72,22 +92,6 @@ export const towelInMitts =
     );
     c.rotate((swings * Math.PI) / 180);
     c.scale(unit * thrown.spread, unit * thrown.spread);
-    c.lineCap = c.lineJoin = "round";
-    const all = new Path2D(`${line(OUTLINE)}Z`),
-      stroke = (d: Path2D, color: string, wide: number) => {
-        c.strokeStyle = color;
-        c.lineWidth = wide;
-        c.stroke(d);
-      };
-    stroke(all, ink, WIDE.line * 2);
-    const fill = c.createLinearGradient(-4, -8, 8, 16);
-    fill.addColorStop(0, cloth.light);
-    fill.addColorStop(0.4, cloth.base);
-    fill.addColorStop(1, mixHex(cloth.base, cloth.deep, 0.42));
-    c.fillStyle = fill;
-    c.fill(all);
-    c.clip(all);
-    for (const it of STRIPES) stroke(new Path2D(line(it)), stripe, WIDE.stripe);
-    for (const it of FOLDS) drawFold(c, it, cloth, FOLD_SIZE);
+    drawLooseTowel(c);
     c.restore();
   };

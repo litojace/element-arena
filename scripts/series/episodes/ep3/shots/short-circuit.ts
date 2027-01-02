@@ -5,23 +5,23 @@ import { TAILS } from "../../../engine/tail-poses";
 import { leansBack, tilts } from "../../ep2/cast/leaning";
 import { PLANTED } from "../../ep2/cast/strides";
 import type { Actor } from "../cast/roof-actors";
-import { mugInMitt } from "../props/cocoa";
-import { coilPast, coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
-import { ghostSheet, throughSlit } from "../props/ghost-sheet";
+import { coilPast, tailHolding, type CoilTail } from "../props/coil-tail";
 import { coalLight, hotCoals } from "../props/hot-coals";
 import { COALS, leftByTheDoor } from "../props/left-by-the-door";
 import { lanceArc } from "../props/lance-arc";
-import { liveWire, wireLight } from "../props/live-wire";
 import { hatOn, SLIPPED } from "../props/hat-on";
 import { furBall, furSnaps } from "../props/puffball";
 import type { RoofThings } from "../props/roof-things";
+import { slippedGoggles } from "../props/slipped-goggles";
+import { HANGS_LONG, towelOnHead } from "../props/towel";
 import { RAIL, SIGNS, SIGNS_Y } from "../roof-map";
 import { BLACKOUT, NEON_NIGHT, type Night } from "../roof/night";
 import { RAIL_TALL } from "../roof/things";
 import { facing, lowBy } from "../roof/views";
-import { BOX_AT_SIDE, HOLDS, TAIL as COCOA_TAIL } from "./ghost-cocoa";
 import type { Lens } from "../../ep2/kitchen/lens";
 import type { Lit } from "../../ep2/kitchen/surfaces";
+import { COILEMUR_AT, STUCK_AT } from "./before-coilemur";
+import { coilemurPulls, voltkitStuck } from "./hangs-on-tail";
 import { wireOn } from "./runs-for-it";
 import type { RoofShot } from "./shot";
 
@@ -59,29 +59,14 @@ const coilemur = (look: Partial<Actor>): Actor => ({
   at: { x: 7.7, y: -0.9, up: 0 },
   ...look,
 });
-/** Shot 30, as in 29: the metal on a tail without the box. */
-const withMetal = (metal: Metal): Partial<Actor> => ({
-  behind: [
-    coilTail(COCOA_TAIL),
-    stuckOn(COCOA_TAIL, [
-      { art: metal.umbrella, along: 0.62, off: [6, -18], turn: 24 },
-      { art: metal.spoon, along: 0.44, off: [6, -10], turn: 58 },
-      { art: metal.bell, along: 0.52, turn: -8 },
-      { art: metal.bucket, along: 0.28, off: [-8, -26], turn: 18 },
-    ]),
-  ],
-});
 /** From shot 33 on: the metal hangs under the tail, the box lies in it. */
 const withBox = (metal: Metal): Partial<Actor> => ({
-  behind: [
-    coilTail(HOLDS_BOX),
-    stuckOn(HOLDS_BOX, [
-      { art: metal.umbrella, along: 0.68, off: [0, 30], turn: 62 },
-      { art: metal.spoon, along: 0.6, off: [0, 16], turn: 38 },
-      { art: metal.bell, along: 0.5, off: [0, 18], turn: -8 },
-      { art: metal.bucket, along: 0.3, off: [-4, 4], turn: 14 },
-    ]),
-  ],
+  behind: tailHolding(HOLDS_BOX, [
+    { art: metal.umbrella, along: 0.68, off: [0, 30], turn: 62 },
+    { art: metal.spoon, along: 0.6, off: [0, 16], turn: 38 },
+    { art: metal.bell, along: 0.5, off: [0, 18], turn: -8 },
+    { art: metal.bucket, along: 0.3, off: [-4, 4], turn: 14 },
+  ]),
   nearer: { layer: LAYERS.tail, draws: [coilPast(HOLDS_BOX, FLANK)] },
 });
 /** On the tail from shot 33 on, between the two, beside Coilemur's feet. */
@@ -100,13 +85,13 @@ const puffball = (look: Partial<Actor>): Actor => ({
 });
 
 export const COALS_GLOW = coalLight({ x: 7.28, y: 0, up: 0 });
+/** Shot 30: before the open door, as far from each other as on shot 24's tail. */
+export const HOT = {
+  coilemur: { x: 7.42, y: -0.4, up: 0 },
+  voltkit: { x: 7.42 + STUCK_AT - COILEMUR_AT, y: -0.4, up: 0.34 },
+} as const;
 /** Shot 30: where Pyranda's run ends. */
 export const PYRANDA_STOPS = 8.12;
-/** Shot 30: the wire from Coilemur, on its hop, to the ghost. */
-export const TIED = [
-  { x: 6.9, y: -0.4, up: 0.42 },
-  { x: 6.63, y: -0.4, up: 0.4 },
-] as const;
 /** Shots 31 and 32. */
 const ON_RAIL = { x: -0.6, y: RAIL.y, up: RAIL_TALL } as const;
 export const RAIL_LIGHT = {
@@ -174,33 +159,26 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
     shot: 30,
     lens: facing(6.98, 3.5, { y: -0.4, horizon: 640 }),
     state: HOUSE_OPEN,
-    staged: ({ metal, mug }) => {
-      return {
-        who: [
-          coilemur({
-            ...withMetal(metal),
-            ...{ at: { x: 7.3, y: -0.4, up: 0.17 }, tilt: 5 },
-            ...{ mood: "happy", says: "wide", arms: both(FRONT.up) },
-            legs: hangingLegs(1.6, 6),
-          }),
-          {
-            ...{ id: "voltkit", facing: "down", layer: 3 },
-            at: { x: 6.35, y: -0.4, up: 0 },
-            before: [ghostSheet, throughSlit(HOLDS, mugInMitt(mug, HOLDS))],
-            arms: [HOLDS],
-          },
-          {
-            ...{ id: "pyranda", facing: "left", tail: TAILS.stiff },
-            ...{ at: { x: PYRANDA_STOPS, y: -0.2, up: 0 }, layer: 4 },
-            ...{ mood: "determined", mouth: "shut" },
-            arms: both(SIDE.farReaches, SIDE.points),
-          },
-        ],
-        things: [hotCoals(COALS), liveWire(...TIED, 2)],
-        lights: [COALS_GLOW, wireLight(...TIED)],
-        box: BOX_AT_SIDE,
-      };
-    },
+    staged: ({ metal }) => ({
+      who: [
+        coilemurPulls(metal, {
+          ...{ at: HOT.coilemur, mood: "happy", gaze: undefined },
+          ...{ says: "wide", arms: both(FRONT.up) },
+        }),
+        voltkitStuck({
+          ...{ at: HOT.voltkit, mouth: "flat", gaze: undefined, plain: true },
+          before: [slippedGoggles(0.34), towelOnHead(HANGS_LONG)],
+        }),
+        {
+          ...{ id: "pyranda", facing: "left", tail: TAILS.stiff },
+          ...{ at: { x: PYRANDA_STOPS, y: -0.2, up: 0 }, layer: 4 },
+          ...{ mood: "worried", mouth: "shut" },
+          arms: both(SIDE.farReaches, SIDE.points),
+        },
+      ],
+      things: [hotCoals(COALS)],
+      lights: [COALS_GLOW],
+    }),
   },
   {
     shot: 31,
@@ -243,8 +221,8 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
     shot: 33,
     lens: facing(7.15, 2.5, { y: -0.9, horizon: 480 }),
     state: HOUSE_OPEN,
-    staged: ({ metal, hat, mug }) => ({
-      things: leftByTheDoor(mug),
+    staged: ({ metal, hat }) => ({
+      things: leftByTheDoor(),
       who: [
         coilemur({
           ...withBox(metal),
@@ -264,7 +242,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
     shot: 34,
     lens: acrossTheRoof(),
     state: HOUSE_OPEN,
-    staged: ({ metal, hat, mug }) => ({
+    staged: ({ metal, hat }) => ({
       who: [
         coilemur({
           ...{ ...withBox(metal), at: BY_THE_DOOR.coilemur },
@@ -277,7 +255,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
         }),
       ],
       box: boxOnTail(BY_THE_DOOR.coilemur),
-      things: [...leftByTheDoor(mug), lanceArc(...BOLT_ENDS, 0.7)],
+      things: [...leftByTheDoor(), lanceArc(...BOLT_ENDS, 0.7)],
       lights: [
         {
           // On the floor before them, where the arc is near and thick.
@@ -306,7 +284,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
     shot: 36,
     lens: facing(7.15, 2.5, { y: -0.9, horizon: 480 }),
     state: { ...HOUSE_OPEN, night: BLACKOUT },
-    staged: ({ metal, hat, mug }) => ({
+    staged: ({ metal, hat }) => ({
       who: [
         coilemur({
           ...withBox(metal),
@@ -322,7 +300,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
         }),
       ],
       box: boxOnTail(BY_THE_DOOR.coilemur),
-      things: leftByTheDoor(mug),
+      things: leftByTheDoor(),
       lights: [
         {
           at: { x: 6.9, y: -0.2, up: 0.8 },

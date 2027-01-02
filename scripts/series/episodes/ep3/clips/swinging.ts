@@ -46,6 +46,14 @@ export function comesUp(tail: CoilTail, by: number): CoilTail {
     }),
   };
 }
+/** The same tail, its owner so high off the floor: what lies there stays there,
+ *  and so does what stands up from it. */
+export const rootRises = (tail: CoilTail, by: number): CoilTail => ({
+  ...tail,
+  spine: tail.spine.map(([x, y, half], i) =>
+    i ? ([x, y + by / UNIT, half] as const) : ([x, y, half] as const),
+  ),
+});
 export const swungAlong = (
   it: Actor,
   { right, up, turn }: Swing,
