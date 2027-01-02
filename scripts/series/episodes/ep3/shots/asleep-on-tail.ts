@@ -31,18 +31,21 @@ const sleeper = (
     tilts(s, tilt);
   },
 });
+/** In the row as they will sit when they wake (shot 51): Coilemur on Voltkit's
+ *  other side. */
+const IN_ROW = { mossloth: 5.27, voltkit: 6.0, coilemur: 6.55 } as const;
 /** Coilemur's, from its back round before Voltkit's chest: on Voltkit's own
  *  sheet, its forearms over it. */
 const HUGGED: CoilTail = {
-  root: { x: -54, up: 10 },
+  root: { x: 54, up: 10 },
   spine: [
     [0, 0, 8],
-    [36, 0, 9.4],
-    [72, -6, 10],
-    [106, -13, 10.4],
-    [140, -20, 10.4],
-    [166, -38, 10],
-    [174, -64, 9.6],
+    [-36, 0, 9.4],
+    [-72, -6, 10],
+    [-106, -13, 10.4],
+    [-140, -20, 10.4],
+    [-166, -38, 10],
+    [-174, -64, 9.6],
   ],
   turns: 10,
 };
@@ -58,7 +61,7 @@ const SITS = [-97, -24, 31, 89] as const,
   KNEES = 11;
 const over = (metal: RoofThings["metal"]): Covered => ({
   ...{ from: -130, to: 122 },
-  bodies: SITS.map((x, i) => ({ x, up: [18, 17, 14, 17][i], wide: 25 })),
+  bodies: SITS.map((x, i) => ({ x, up: [18, 14, 17, 17][i], wide: 25 })),
   hills: [
     ...SITS.flatMap((x) =>
       [-KNEES, KNEES].map((off) => ({
@@ -91,15 +94,18 @@ export const sleeping = (
   bubble = 1,
 ): ReturnType<RoofShot["staged"]> => ({
   who: [
-    { ...sleeper("mossloth", 5.27, PACES.mossloth, 5, t), leaves: true },
     {
-      ...sleeper("coilemur", 6.0, PACES.coilemur, -9, t),
+      ...sleeper("mossloth", IN_ROW.mossloth, PACES.mossloth, 5, t),
+      leaves: true,
+    },
+    {
+      ...sleeper("coilemur", IN_ROW.coilemur, PACES.coilemur, 9, t),
       without: ["tail"],
       layer: 1,
     },
     {
       ...{
-        ...sleeper("voltkit", 6.55, PACES.voltkit, -12, t),
+        ...sleeper("voltkit", IN_ROW.voltkit, PACES.voltkit, 12, t),
         layer: 2,
         mouth: "open",
       },
@@ -107,7 +113,7 @@ export const sleeping = (
       before: [
         coilTail(HUGGED),
         stuckOn(HUGGED, [
-          { art: metal.spoon, along: 0.9, off: [6, 0], turn: 30 },
+          { art: metal.spoon, along: 0.9, off: [-6, 0], turn: -30 },
         ]),
         forearmsOver,
         hatOn(hat, -SNORE_TIPS * snoreAt(t)),

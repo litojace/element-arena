@@ -3,6 +3,7 @@
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { sittingLegsToUs } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
+import { mix } from "../../../engine/time";
 import { bows, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { changed } from "../clips/changed";
@@ -12,6 +13,7 @@ import {
   type CoilTail,
   type Stuck,
 } from "../props/coil-tail";
+import { blanket, HEM_LOW } from "../props/blanket";
 import { foldedQuilt } from "../props/folded-quilt";
 import { asWorn, hatOn } from "../props/hat-on";
 import { oneEyeShut } from "../props/one-eye-shut";
@@ -54,13 +56,29 @@ export const sleepsOn = (
 export const QUILT = foldedQuilt({ x: 8.35, y: -0.75, up: 0 });
 /** Where each of them stands in shots 51 to 54. */
 export const UP = {
-  mossloth: { x: 5, y: Y - 1.1, up: 0 },
+  mossloth: { x: 5.15, y: Y - 0.95, up: 0 },
   voltkit: { x: 5.8, y: Y - 0.05, up: 0 },
   coilemur: { x: 7.1, y: Y, up: 0 },
   pyranda: { x: 8.05, y: Y - 0.1, up: 0 },
 } as const;
 /** Between Voltkit and Coilemur, before and after it is handed over. */
 const BOX_BETWEEN = 6.5;
+/** The blanket all four slept under lies there still, and Mossloth, the only
+ *  one left, has pulled it so far over to itself, 0 to 1. */
+export const itsOwnBlanket = (pulled: number): Thing => {
+  const { x, y } = UP.mossloth,
+    ends = mix(205, 44, pulled);
+  return blanket(
+    { x, y: y + 0.1, up: 0 },
+    {
+      ...{ from: -44, to: ends, slid: 205 - ends },
+      bodies: [{ x: 0, up: 18 + 3 * pulled, wide: 25 }],
+      hills: [-11, 11].map((knee) => ({
+        ...{ x: knee, y: 1, wide: 9.5, high: 10, tall: 7 },
+      })),
+    },
+  );
+};
 export const boxAt = (x: number, y: number) => ({
   ...{ x, y, up: 0 },
   seen: { view: { turn: -18, above: 7 } },
@@ -220,6 +238,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
         {
           ...{ id: "mossloth", facing: "down", leaves: true, layer: -1 },
           ...{ at: UP.mossloth, sits: 1, legs: sittingLegsToUs() },
+          foot: HEM_LOW,
           ...{ mood: "gentle", gaze: "right", mouth: "shut" },
         },
         // (Everybody else is up. It sleeps on, on what it said it would not.)
@@ -248,7 +267,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
           ...{ mood: "gentle", mouth: "shut" },
         },
       ],
-      things: [QUILT],
+      things: [itsOwnBlanket(1)],
       box: boxAt(BOX_BETWEEN, Y + 0.3),
     }),
   },

@@ -22,7 +22,7 @@ import {
   LET_GO,
   LET_GO_SHADOW,
   MORNING_SHOTS,
-  QUILT,
+  itsOwnBlanket,
   SHAKEN,
   SLEPT_ON,
   STILL_HELD,
@@ -42,6 +42,8 @@ const BREATHES = [0.02, 0.38] as const,
   PULLS = [1.12, 1.6] as const,
   /** A wave runs along it with the shake, and throws things off. */
   WAVE = 0.1;
+/** Meanwhile Mossloth has the whole blanket to itself. */
+const PULLS_BLANKET = [0.06, 0.86] as const;
 /** Up off the floor on its way from one side to the other. */
 const WHIPS: CoilTail = {
   spine: [
@@ -183,7 +185,7 @@ const SHAKES_IT_OFF: Clip = {
       tosses = t >= HAT_LEAVES;
     return {
       things: [
-        QUILT,
+        itsOwnBlanket(ease(t, ...PULLS_BLANKET)),
         ...flung(metal, t),
         ...(tosses ? [hatFalls(hat, t)] : []),
       ],
@@ -191,6 +193,7 @@ const SHAKES_IT_OFF: Clip = {
         mossloth: {
           act(s) {
             alive(s, t, 1.1, 0.9);
+            tilts(s, -5 * bump(t, ...PULLS_BLANKET));
             // It is asked, and blinks.
             s.shut(blinks(t, [3.45], 0.34));
           },

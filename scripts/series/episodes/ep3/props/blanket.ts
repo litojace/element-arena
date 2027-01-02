@@ -58,6 +58,8 @@ export interface Covered {
   hills: readonly Hill[];
   /** Its hem is folded up here, off a foot. */
   lifted?: { x: number; wide: number; by: number };
+  /** It has been pulled so far to the left: its patches go with it. */
+  slid?: number;
   /** Left and right end. */
   from: number;
   to: number;
@@ -140,6 +142,7 @@ function paintCloth(covered: Covered, box: Omit<Picture, "canvas">) {
     edges = edgesOf(covered),
     height = heightOf(covered, edges),
     pixels = c.createImageData(canvas.width, canvas.height),
+    { slid = 0 } = covered,
     step = 0.4;
   for (let py = 0; py < canvas.height; py++)
     for (let px = 0; px < canvas.width; px++) {
@@ -156,7 +159,7 @@ function paintCloth(covered: Covered, box: Omit<Picture, "canvas">) {
         shine = 0.5 + 0.66 * Math.max(0, lit),
         low = 1 - 0.2 * Math.max(0, (y - top) / (edges.hem(x) - top));
       // Over a hill the cloth has further to go: its patches grow there.
-      const color = clothAt(x - 200 - dx * 2.4 + 400, y - top - dy * 3.2),
+      const color = clothAt(x + slid + 200 - dx * 2.4, y - top - dy * 3.2),
         at = 4 * (py * canvas.width + px);
       for (let i = 0; i < 3; i++)
         pixels.data[at + i] = color[i] * shine * low * [1, 0.98, 0.99][i];
