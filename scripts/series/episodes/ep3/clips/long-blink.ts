@@ -14,7 +14,7 @@ import { stridesClear } from "../cast/clawed";
 import type { Actor } from "../cast/roof-actors";
 import { BY_THE_FLAME } from "../roof/night";
 import { BUBBLE_POPS, COUNTS } from "../plan/moments";
-import { sleepBubble } from "../props/sleep-bubble";
+import { AT_ITS_NOSE, burstBubble, sleepBubble } from "../props/sleep-bubble";
 import {
   ASLEEP_ON_TAIL,
   PYRANDA_SITS,
@@ -52,9 +52,12 @@ const ALL_ASLEEP: Clip = {
 
 /** Both mitts on the lid's far edge. */
 const OVER_LID = { upper: 62, fore: 40 } as const;
-/** Shot 49, the same picture as 47 by day. It wakes, content; its eyes pass over
- *  the box, stop, and go back. */
-const PEEKS = [0.56, 0.84] as const,
+/** Shot 49, the same picture as 47 by day. Its bubble bursts, it yawns with its
+ *  eyes shut, and wakes, content; its eyes pass over the box, stop, and go
+ *  back. */
+const WAKES_AT = 1.06,
+  /** So long the bubble takes to burst, in seconds. */
+  BURSTS = 0.14,
   YAWNS = [0.72, 1.06] as const,
   WAKES: readonly FaceMark[] = [
     { from: 0, mood: "gentle", gaze: "down" },
@@ -87,11 +90,12 @@ const SEVEN: Clip = {
       gait = gaitAt(way, { x, y: 0, size: 1 / RIG_TALL }, "left"),
       counts = Math.max(...COUNTS.map((on) => bump(t, on - 0.09, on + 0.09))),
       yawns = bump(t, ...YAWNS);
-    // Asleep; one look out of each eye; and then awake.
-    const lids =
-      t < 1.06
-        ? 1 - 0.5 * Math.max(...PEEKS.map((on) => bump(t, on - 0.08, on + 0.1)))
-        : Math.max(shut, 1 - ease(t, 1.06, 1.16), 0.35 * (1 - starts));
+    // Shut until it wakes, and then half shut until it sees.
+    const lids = Math.max(
+      shut,
+      1 - ease(t, WAKES_AT, WAKES_AT + 0.1),
+      0.35 * (1 - starts),
+    );
     return {
       ...rest,
       who: changed(who, {
@@ -139,14 +143,17 @@ const SEVEN: Clip = {
                 ]
               : undefined,
           before:
-            t < BUBBLE_POPS + 0.06
-              ? [
-                  sleepBubble(
-                    { x: 1.5, up: 1 },
-                    t < BUBBLE_POPS ? bubbleAt(3 + t) : 1.35,
-                  ),
-                ]
-              : [],
+            t < BUBBLE_POPS
+              ? [sleepBubble(AT_ITS_NOSE, bubbleAt(3 + t))]
+              : t < BUBBLE_POPS + BURSTS
+                ? [
+                    burstBubble(
+                      AT_ITS_NOSE,
+                      bubbleAt(3 + BUBBLE_POPS),
+                      (t - BUBBLE_POPS) / BURSTS,
+                    ),
+                  ]
+                : [],
           act(s) {
             alive(s, t, mix(1.6, 4, starts), 0.8);
             // (A yawn lifts its chin.)

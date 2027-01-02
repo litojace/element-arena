@@ -10,7 +10,7 @@ import { blanket, HEM_LOW, type Covered } from "../props/blanket";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
 import { hatOn } from "../props/hat-on";
 import type { RoofThings } from "../props/roof-things";
-import { sleepBubble } from "../props/sleep-bubble";
+import { AT_ITS_NOSE, sleepBubble } from "../props/sleep-bubble";
 import { BY_THE_FLAME } from "../roof/night";
 import { facing } from "../roof/views";
 import type { RoofShot } from "./shot";
@@ -139,7 +139,7 @@ export const sleeping = (
         alive(s, t, 1.6, t ? 0.8 : 0);
         s.shut(1);
       },
-      before: bubble > 0 ? [sleepBubble({ x: 1.5, up: 1 }, bubble)] : [],
+      before: bubble > 0 ? [sleepBubble(AT_ITS_NOSE, bubble)] : [],
     },
   ],
   things: [blanket({ x: 6.24, y: Y + 0.1, up: 0 }, over(metal))],

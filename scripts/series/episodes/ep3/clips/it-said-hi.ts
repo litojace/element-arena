@@ -354,7 +354,10 @@ const IN_COAT = { upper: 30, fore: 104 } as const,
   TAKES_OUT = [0.3, 0.5] as const,
   BRINGS = [0.5, 0.72] as const,
   WEIGHS = [0.72, 0.9, 1.06] as const,
-  HUGS = { upper: 22, fore: 112 } as const,
+  /** Bent more than 90 degrees all the time it weighs the nut and draws it
+   *  back: at about 88 the edge of a sleeve (props/sleeve.ts) goes over from
+   *  one cut to the other, and back again in the next picture. */
+  HUGS = { upper: 22, fore: 121 } as const,
   DRAWS_BACK = [1.02, 1.26] as const,
   GIVES = [1.34, 1.7] as const,
   SEES_NUT = 1.5,
@@ -374,7 +377,7 @@ const IS_GIVEN: readonly FaceMark[] = [
 /** Wound tight while it is hard, and glad after. */
 const WOUND: TailPose = { bends: [-20, -10, 6, 66, 116] },
   GLAD: TailPose = { ...TAILS.pleased, fire: 1.15 };
-const nutArm = (t: number, gives: number) => {
+export const nutArm = (t: number, gives: number) => {
   const weighs = WEIGHS.slice(0, 2).reduce(
       (sum, at, i) => sum + bump(t, at, WEIGHS[i + 1]),
       0,
@@ -389,7 +392,7 @@ const nutArm = (t: number, gives: number) => {
       ),
       {
         upper: HUGS.upper - 16 * back,
-        fore: HUGS.fore - 9 * weighs + 6 * back,
+        fore: HUGS.fore - 9 * weighs - 3 * back,
       },
       ease(t, ...BRINGS),
     ),

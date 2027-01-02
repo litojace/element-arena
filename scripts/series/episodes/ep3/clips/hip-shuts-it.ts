@@ -7,13 +7,14 @@ import type { TailPose } from "../../../engine/tail-chain";
 import { swung, tailThrough } from "../../../engine/tail-moves";
 import { TAILS } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
+import { HEAD_TURNS } from "../../../props/on-crown";
 import { bows, earsBack, leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { SHUTS } from "../plan/moments";
 import { FORTY_FLOORS } from "../shots/forty-floors";
 import { hipToTheDoor } from "../shots/hip-to-the-door";
 import { shotOf, type Clip } from "./clip";
-import { tailRound, turnsRound, UP_BEHIND } from "./turns-round";
+import { tailRound, turnsRound, turnsThrough, UP_BEHIND } from "./turns-round";
 
 const { turns: TURNS, pushes: PUSHES, bumps: BUMPS, slams: SLAMS } = SHUTS,
   { looks: LOOKS, seconds: SECONDS } = SHUTS;
@@ -49,6 +50,17 @@ function pushing(voltkit: Actor, t: number): Actor {
   return {
     ...voltkit,
     at,
+    // The box turns with its head, not all at once.
+    box: {
+      onHead: true,
+      view: {
+        turn: mix(
+          mix(HEAD_TURNS.left, HEAD_TURNS.down, backs.round),
+          HEAD_TURNS.right,
+          sees.round,
+        ),
+      },
+    },
     ...(!backs.turned
       ? { ...side, facing: "left" }
       : sees.turned
@@ -103,12 +115,17 @@ function pushing(voltkit: Actor, t: number): Actor {
 /** Out of shot 7 on its feet, turned away: back round to the door, down on its
  *  seat; the slam makes it start, and then it lets its breath go too. */
 function watching(pyranda: Actor, t: number): Actor {
-  const turns = turnsRound(t, TURNS.pyranda, -1),
+  const turns = turnsThrough(t, TURNS.pyranda, -1),
     starts = bump(t, SLAMS, SLAMS + 0.3),
     breathes = bump(t, SLAMS + 0.45, SLAMS + 1.15);
   return {
     ...pyranda,
-    facing: turns.turned ? "left" : "right",
+    ...(turns.shows === "front"
+      ? { facing: "down" as const, arms: both(FRONT.hangs) }
+      : {
+          facing:
+            turns.shows === "after" ? ("left" as const) : ("right" as const),
+        }),
     sits: ease(t, ...SHUTS.sits),
     mouth: breathes > 0.25 ? "open" : "shut",
     tail: tailRound(t, TURNS.pyranda, {
@@ -122,6 +139,8 @@ function watching(pyranda: Actor, t: number): Actor {
         t,
       ),
       fire: 0.6 + 0.7 * bump(t, SLAMS, SLAMS + 0.4),
+      through: true,
+      rolled: UP_BEHIND,
     }),
     before: turns.before,
     act(s) {

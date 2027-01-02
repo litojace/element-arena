@@ -5,7 +5,7 @@
 import type { MoveStage } from "../../../../../apps/client/src/animation/champion-moves";
 import type { TailPose } from "../../../engine/tail-chain";
 import { tailBetween } from "../../../engine/tail-moves";
-import { ease } from "../../../engine/time";
+import { ease, mix } from "../../../engine/time";
 import { faceSlides } from "../props/face-slides";
 
 /** So long before its new side shows, and so long after it, in seconds. */
@@ -19,6 +19,30 @@ const HEAD = { down: 4.5, nods: 0.2 } as const,
 /** How far behind the head the body is, and the ears, in seconds. */
 const LATE = { body: 0.05, ears: 0.09 } as const;
 
+/** How far down it has dipped (0 to 1): its head, its body and its ears; and
+ *  how far round all that is on its front has slid, -1 to 1 to the right. */
+interface Dip {
+  head: number;
+  body: number;
+  ears: number;
+  slid: number;
+  /** Which way its body leans, -1 to 1 to the right. */
+  leans: number;
+}
+/** What a turn to `goes` does to it at that moment. */
+const dips = (goes: 1 | -1, { head, body, ears, slid, leans }: Dip) => ({
+  /** Last of all drawn before it: what is on its head has turned so far. */
+  before: [faceSlides(slid)],
+  act(s: MoveStage) {
+    if (!head && !body && !ears) return;
+    s.p.head.y += HEAD.down * head;
+    s.p.head.rotation += HEAD.nods * slid;
+    s.p.ears.rotation -= goes * EARS * ears;
+    s.move(BODY.ahead * leans, 0);
+    s.squash(1 + 0.5 * BODY.low * body, 1 - BODY.low * body);
+    s.shut(Math.min(1, 1.4 * head));
+  },
+});
 /** Its turn to the picture's left (-1) or right (1), its new side from `at` on;
  *  `act` goes on top of all it does. */
 export function turnsRound(t: number, at: number, goes: 1 | -1) {
@@ -28,23 +52,44 @@ export function turnsRound(t: number, at: number, goes: 1 | -1) {
         ? 1 - ease(t, at + late, at + late + COMES_UP)
         : ease(t, at - DIPS + late, at),
     // (Ahead until it has turned; then it has still to get there.)
-    way = turned ? -goes : goes;
+    way = turned ? -goes : goes,
+    [head, body] = [dipped(0), dipped(LATE.body)];
   return {
     turned,
-    /** Last of all drawn before it: what is on its head has turned so far. */
-    before: [faceSlides(way * dipped(0))],
-    act(s: MoveStage) {
-      const head = dipped(0),
-        body = dipped(LATE.body),
-        ears = turned ? dipped(LATE.ears) : 0;
-      if (!head && !body && !ears) return;
-      s.p.head.y += HEAD.down * head;
-      s.p.head.rotation += way * HEAD.nods * head;
-      s.p.ears.rotation -= goes * EARS * ears;
-      s.move(way * BODY.ahead * body, 0);
-      s.squash(1 + 0.5 * BODY.low * body, 1 - BODY.low * body);
-      s.shut(Math.min(1, 1.4 * head));
-    },
+    /** How far round it is, 0 to 1, for what it carries on its head. */
+    round: turned ? 1 - head / 2 : head / 2,
+    ...dips(goes, {
+      ...{ head, body, ears: turned ? dipped(LATE.ears) : 0 },
+      ...{ slid: way * head, leans: way * body },
+    }),
+  };
+}
+/** From one side to the other the front shows between, so long. */
+const FRONT_SHOWS = 4 / 30;
+/** Its turn from its one side to its other, to the picture's left (-1) or right
+ *  (1): down, round through the front at the lowest, about `at`, and up. */
+export function turnsThrough(t: number, at: number, goes: 1 | -1) {
+  const [from, to] = [at - FRONT_SHOWS / 2, at + FRONT_SHOWS / 2],
+    shows = t < from ? "before" : t < to ? "front" : "after",
+    dipped = (late: number) =>
+      shows === "before"
+        ? ease(t, from - DIPS + late, from)
+        : shows === "front"
+          ? 1
+          : 1 - ease(t, to + late, to + late + COMES_UP),
+    [head, body] = [dipped(0), dipped(LATE.body)],
+    // (Over the front it goes from the one edge to the other.)
+    way = {
+      before: goes,
+      front: goes * mix(-1, 1, (t - from) / FRONT_SHOWS),
+      after: -goes,
+    }[shows];
+  return {
+    shows,
+    ...dips(goes, {
+      ...{ head, body, ears: shows === "after" ? dipped(LATE.ears) : 0 },
+      ...{ slid: way * head, leans: way * body },
+    }),
   };
 }
 /** Rolled up behind its back: in front and from the side it is the same there,
@@ -71,10 +116,20 @@ export function tailRound(
     after,
     fire,
     rolled = BEHIND_ITS_BACK,
-  }: { before: TailPose; after: TailPose; fire: number; rolled?: TailPose },
+    through = false,
+  }: {
+    before: TailPose;
+    after: TailPose;
+    fire: number;
+    rolled?: TailPose;
+    /** It turns through its front (turnsThrough): behind it all that time. */
+    through?: boolean;
+  },
 ): TailPose {
-  const behind =
-    t < at ? ease(t, at - TAIL.goes, at) : 1 - ease(t, at, at + TAIL.comes);
+  const stays = through ? FRONT_SHOWS / 2 : 0,
+    behind =
+      ease(t, at - stays - TAIL.goes, at - stays) *
+      (1 - ease(t, at + stays, at + stays + TAIL.comes));
   return {
     ...tailBetween(t < at ? before : after, rolled, behind),
     fire: fire * Math.max(0, 1 - behind / FLAME_OUT),

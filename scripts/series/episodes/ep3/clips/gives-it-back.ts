@@ -4,10 +4,12 @@ import { alongSpine } from "../../../../../apps/client/src/champion-redesign/kit
 import { alive, blinks } from "../../../engine/acting";
 import { arm, FRONT, SIDE } from "../../../engine/arm-poses";
 import type { Picture } from "../../../engine/paint";
-import { between } from "../../../engine/skeleton";
+import { between, type Bones } from "../../../engine/skeleton";
 import { BODY_ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix, swings } from "../../../engine/time";
+import { pawsRise } from "../../ep2/cast/box-on-paws";
+import { CM } from "../../ep2/kitchen/surfaces";
 import { bows, tilts } from "../../ep2/cast/leaning";
 import type { Place } from "../../ep2/kitchen/lens";
 import { LANDINGS, PLOPS, TAIL_SHAKES } from "../plan/moments";
@@ -295,22 +297,47 @@ const TEN_MINUTES = lineIn(53, "ep3-n9-voltkit-ten-0"),
    *  both paws and catches it on its head. */
   PUTS_ON = [1.95, 2.4] as const,
   WINDS_UP = [1.68, 1.99] as const,
-  /** Its paws let go of it so early in the throw. */
-  LETS_GO = 2.08,
+  /** Its paws go up with it as far as its chin, let go there, and fly out to
+   *  its sides and up. */
+  LETS_GO = 2.06,
+  OPEN_BY = 2.2,
+  /** (Folded further its sleeve has no room to lie in.) */
+  AT_CHIN = { upper: 36, fore: -104 } as const,
+  /** All between two pictures: on the way its forearms would hang straight
+   *  down beside it, and the hat would fly by itself. */
+  FLINGS = [2.072, 2.095] as const,
+  FLUNG_OUT = { upper: 86, fore: 74 } as const,
   TEN = 2.67;
 /** Where the hat is before its belly, under its place on the head, and how high
  *  the throw goes over the straight way there, in rig units. */
 const AT_BELLY = -54.5,
-  THROWN = 50;
+  THROWN = 42;
+/** Faster and faster until they let go. */
+const pushAt = (t: number) =>
+  clamp((t - PUTS_ON[0]) / (LETS_GO - PUTS_ON[0])) ** 2;
+/** Both arms from its belly to beside its head, the throw on the way. */
+const throwArms = (t: number): Bones =>
+  t < LETS_GO
+    ? between(FRONT.belly, AT_CHIN, pushAt(t))
+    : t < OPEN_BY
+      ? between(
+          between(AT_CHIN, FLUNG_OUT, ease(t, ...FLINGS)),
+          FRONT.up,
+          ease(t, FLINGS[1], OPEN_BY),
+        )
+      : FRONT.up;
+/** The hat on its paws, in rig units under its place on the head. */
+const onItsPaws = (arms: Bones) =>
+  AT_BELLY + (pawsRise("voltkit", FRONT.belly, arms) * RIG_TALL) / CM;
 /** From its paws, up before its face and down on its head. */
 const thrownOn = (hat: RoofThings["hat"], t: number, winds: number) => {
-  const [from, to] = PUTS_ON,
-    k = clamp((t - from) / (to - from));
+  const k = clamp((t - LETS_GO) / (PUTS_ON[1] - LETS_GO)),
+    from = onItsPaws(t < LETS_GO ? throwArms(t) : AT_CHIN);
   return k >= 1
     ? hatOn(hat)
     : hatOnItsWay(hat, {
         right: 7 * Math.sin(Math.PI * k),
-        over: mix(AT_BELLY, 0, k) + THROWN * 4 * k * (1 - k) - 3 * winds,
+        over: mix(from, 0, k) + THROWN * 4 * k * (1 - k) - 3 * winds,
         turn: 16 * Math.sin(2 * Math.PI * k),
       });
 };
@@ -326,7 +353,7 @@ const HAT_BACK_ON: Clip = {
   },
   moves(t, { who }, { hat }) {
     const winds = bump(t, ...WINDS_UP),
-      throws = ease(t, PUTS_ON[0], LETS_GO),
+      arms = throwArms(t),
       lands = hop(t, PUTS_ON[1] - 0.05, PUTS_ON[1] + 0.2),
       hangs = ease(t, 2.5, 2.74),
       proud = ease(t, TEN - 0.08, TEN + 0.1);
@@ -345,23 +372,9 @@ const HAT_BACK_ON: Clip = {
           tail: swaying(TAILS.low, t, 5),
           before: [thrownOn(hat, t, winds)],
           arms: [
-            arm(
-              "armL",
-              between(
-                between(FRONT.belly, FRONT.up, throws),
-                FRONT.hangs,
-                hangs,
-              ),
-            ),
+            arm("armL", between(arms, FRONT.hangs, hangs)),
             {
-              ...arm(
-                "armR",
-                between(
-                  between(FRONT.belly, FRONT.up, throws),
-                  { upper: 78, fore: 152 },
-                  hangs,
-                ),
-              ),
+              ...arm("armR", between(arms, { upper: 78, fore: 152 }, hangs)),
               layer: "over",
             },
           ],

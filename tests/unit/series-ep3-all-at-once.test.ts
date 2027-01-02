@@ -2,7 +2,13 @@
  *  (the council, 2 Jan). */
 import { describe, expect, it, vi } from "vitest";
 import { LAST_DOOR_CLIPS } from "../../scripts/series/episodes/ep3/clips/last-door";
-import { IT_SAID_HI } from "../../scripts/series/episodes/ep3/clips/it-said-hi";
+import { GIVES_IT_BACK } from "../../scripts/series/episodes/ep3/clips/gives-it-back";
+import { HIP_SHUTS_IT } from "../../scripts/series/episodes/ep3/clips/hip-shuts-it";
+import {
+  IT_SAID_HI,
+  nutArm,
+} from "../../scripts/series/episodes/ep3/clips/it-said-hi";
+import { LONG_BLINK_CLIPS } from "../../scripts/series/episodes/ep3/clips/long-blink";
 import type { RoofThings } from "../../scripts/series/episodes/ep3/props/roof-things";
 import { liesFlat } from "../../scripts/series/episodes/ep3/props/metal-things";
 import { MORNING_SHOTS } from "../../scripts/series/episodes/ep3/shots/morning";
@@ -13,7 +19,10 @@ vi.hoisted(() => vi.stubGlobal("Path2D", class {}));
 vi.mock("phaser", () => ({ default: {} }));
 
 const FPS = 30;
-const ready = { hat: {}, metal: {} } as unknown as RoofThings;
+const ready = {
+  ...{ hat: {}, metal: {} },
+  bagOnFloor: () => () => [],
+} as unknown as RoofThings;
 /** Of one of a shot's cast, all the pictures of it. */
 function pictures(clips: typeof LAST_DOOR_CLIPS, shot: number, who: string) {
   const clip = clips.find((it) => it.shot.shot === shot)!,
@@ -22,6 +31,23 @@ function pictures(clips: typeof LAST_DOOR_CLIPS, shot: number, who: string) {
     const moved = clip.moves(i / FPS, still, ready);
     return (moved.who ?? still.who).find(({ id }) => id === who)!;
   });
+}
+/** How far its eyes are shut by what it does, on a stage that is only a name. */
+function shutIn({ act }: ReturnType<typeof pictures>[number]) {
+  const part = () => ({ x: 0, y: 0, rotation: 0 });
+  let shut = 0;
+  const stage = {
+    side: 1,
+    p: new Proxy({} as Record<string, ReturnType<typeof part>>, {
+      get: (parts, name: string) => (parts[name] ??= part()),
+    }),
+    move: () => {},
+    squash: () => {},
+    // (Whoever says it last says it for good.)
+    shut: (k: number) => (shut = k),
+  };
+  act!(stage as never);
+  return shut;
 }
 
 describe("episode 3: nothing changes all at once", () => {
@@ -44,6 +70,32 @@ describe("episode 3: nothing changes all at once", () => {
     );
     expect(withNut).toBeGreaterThan(0);
     expect(inCoat.slice(0, withNut).every(Boolean)).toBe(true);
+  });
+  it("shot 45: while it weighs the nut its sleeve keeps one cut", () => {
+    // (props/sleeve.ts cuts it otherwise below a bend of some 88 degrees.)
+    for (let t = 0.72; t < 1.34; t += 1 / FPS) {
+      const { upper, fore } = nutArm(t, 0);
+      expect(fore - upper, `at ${t.toFixed(2)} s`).toBeGreaterThan(89.5);
+    }
+  });
+  it("shot 8: Pyranda turns round through its front", () => {
+    const ways = pictures([HIP_SHUTS_IT], 8, "pyranda").map((it) => it.facing);
+    expect(ways.filter((way) => way === "down").length).toBeGreaterThan(2);
+    expect(ways.indexOf("down")).toBeGreaterThan(ways.indexOf("right"));
+    expect(ways.indexOf("left")).toBeGreaterThan(ways.lastIndexOf("down"));
+  });
+  it("shot 49: Pyranda's eyes stay shut until it wakes", () => {
+    const shut = pictures(LONG_BLINK_CLIPS, 49, "pyranda").map(shutIn);
+    expect(Math.min(...shut.slice(0, 1.05 * FPS))).toBe(1);
+    expect(Math.min(...shut)).toBe(0);
+  });
+  it("shot 53: the paws go up with the hat, and are out before they are up", () => {
+    const arms = pictures(GIVES_IT_BACK, 53, "voltkit")
+      .slice(1.9 * FPS, 2.4 * FPS)
+      .map((it) => it.arms!.map(({ bones }) => bones));
+    // None hangs straight down beside it while the hat flies.
+    for (const { upper, fore } of arms.flat())
+      expect(upper > 45 || Math.abs(fore) > 45, `${upper} ${fore}`).toBe(true);
   });
   it("shots 47 to 51: the box is before the same gap, night and morning", () => {
     for (const { who, box } of [
