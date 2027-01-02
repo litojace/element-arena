@@ -39,6 +39,9 @@ const doors = async (player: string) =>
   );
 const keep = (player: string) =>
   asServer("select public.arena_keep_raids($1) as v", [player]);
+/** They come on an app that knows the doors. */
+const known = (player: string) =>
+  asServer("select public.arena_raid_doors_known($1) as v", [player]);
 const open = async (player: string) => openRaids(await doors(player));
 const setXp = (player: string, xp: number) =>
   db.query(
@@ -155,8 +158,6 @@ it("keeps what an older app opens after that, and never takes any back", async (
 });
 
 it("takes no more by the old rule from a player who has been on 2.0", async () => {
-  const known = (player: string) =>
-    db.query("select public.arena_raid_doors_known($1)", [player]);
   // New to the game on 2.0, then on an older app after all.
   await known(late);
   await keep(late);
@@ -185,11 +186,16 @@ it("a Keeper beaten opens its boss and the Spire's gate, and is no clear", async
   expect(member).toMatchObject({ story: [keeper.boss], clears: {} });
 });
 
+const days = Array.from(
+  { length: 30 },
+  (_, i) => `2027-03-${String(i + 1).padStart(2, "0")}`,
+);
+
 it("never gives a raid mission to a player with no boss open", async () => {
-  const days = Array.from(
-    { length: 30 },
-    (_, i) => `2027-03-${String(i + 1).padStart(2, "0")}`,
-  );
+  // As every new player is from their first connection on 2.0: their record
+  // is settled, with no boss in it.
+  await known(fresh);
+  expect((await doors(fresh)).kept).toEqual([]);
   let asked = 0;
   for (const day of days) {
     for (const metric of await metrics(fresh, day))
@@ -199,6 +205,44 @@ it("never gives a raid mission to a player with no boss open", async () => {
   }
   // The same days do ask whoever can raid.
   expect(asked).toBeGreaterThan(0);
+});
+
+it("never changes a mission into a raid for a player with no boss open", async () => {
+  await known(fresh);
+  const today = await value<string>(
+    "select pg_get_functiondef('public.arena_today()'::regprocedure) as v",
+  );
+  /** Every raid metric the day's five changes of the hard mission bring. */
+  const changed = async (player: string, day: string) => {
+    const raids: string[] = [];
+    await db.exec(
+      `create or replace function public.arena_today() returns date
+         language sql stable set search_path = '' as $$ select '${day}'::date $$;
+       select set_config('request.jwt.claim.sub', '${player}', false);`,
+    );
+    for (let i = 0; i < 5; i++) {
+      try {
+        await db.query("select public.arena_reroll_mission(2)");
+      } catch (error) {
+        // Few hard missions are left without raids: a day can run out.
+        if (!/No other mission today/.test(String(error))) throw error;
+        break;
+      }
+      for (const metric of await metrics(player, day))
+        if (await isRaid(metric)) raids.push(`${day}: ${metric}`);
+    }
+    return raids;
+  };
+  try {
+    let asked = 0;
+    for (const day of days.slice(0, 10)) {
+      expect(await changed(fresh, day)).toEqual([]);
+      asked += (await changed(veteran, day)).length;
+    }
+    expect(asked).toBeGreaterThan(0);
+  } finally {
+    await db.exec(today);
+  }
 });
 
 it("knows every mission that only a raid moves", async () => {

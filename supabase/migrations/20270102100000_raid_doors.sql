@@ -167,7 +167,9 @@ end; $$;
 create or replace function public.arena_may_raid(pid uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select public.arena_account_level(pid) >= 6
-    or exists (select 1 from public.arena_raid_doors_kept where player_id = pid)
+    -- (Anybody who has been on 2.0 has a row: it is the bosses in it that count.)
+    or exists (select 1 from public.arena_raid_doors_kept
+               where player_id = pid and cardinality(bosses) > 0)
     or public.arena_story_bosses(pid) <> '[]'::jsonb
     or public.arena_spire_clears(pid) <> '{}'::jsonb;
 $$;
