@@ -360,14 +360,15 @@ export class ComicStage {
     // (Met as they strike when the page was made, and never shown so.)
     for (const a of page.panels.flatMap((panel) => striking(panel) ?? []))
       this.toPlace.lookedAt(this.keyOf(a));
-    return page.panels.map((panel, p) => {
+    const nodes = page.panels.map((panel, p) => {
       const built = () =>
         buildPanel(
           panel,
           {
             pose: (a) => this.still(a, panel),
-            figure: (a, { canvas }) => this.toPlace.take(this.keyOf(a), canvas),
-            prop: (thing) => this.prop(thing, panel),
+            figure: (a, { canvas }, finish) =>
+              this.toPlace.take(this.keyOf(a), canvas, i, finish),
+            prop: (thing) => this.prop(thing, panel, i),
             water: (water) => this.water.get(water),
           },
           p,
@@ -380,7 +381,40 @@ export class ComicStage {
         return built();
       }
     });
+    this.toPlace.emptyFar();
+    return nodes;
   }
+
+  /**
+   * Page `i` is the one being read: its pictures are there, and soon those of
+   * the pages beside it; the others' copies have no pixels meanwhile. (Till
+   * this is first told, all have theirs: a film's.)
+   */
+  reading(i: number) {
+    this.toPlace.reading(i);
+    this.toPlace
+      .fillBeside(() => this.pace.pause())
+      .catch((error: unknown) => {
+        if (!(error instanceof ComicDropped))
+          this.trouble(this.comic.pages[i], error);
+      });
+  }
+
+  /** Nobody comes back to page `i` or those before it (a film's): the stills
+   *  and props that no later page has go. */
+  doneWith(i: number) {
+    const keysOf = (pages: readonly ComicPage[]) =>
+      pages.flatMap((page) => this.picturesOf(page));
+    const later = new Set(keysOf(this.comic.pages.slice(i + 1)));
+    for (const key of keysOf(this.comic.pages.slice(0, i + 1))) {
+      const picture = this.stills.get(key)?.canvas ?? this.props.get(key);
+      if (picture && !later.has(key)) picture.width = picture.height = 0;
+    }
+  }
+
+  /** The pictures in a panel's element `node` are there to be looked at, on
+   *  whichever page, until what this returns is called. */
+  lend = (node: HTMLElement) => this.toPlace.lend(node);
 
   /** An actor's still picture, if it painted (and with it all its `panel`'s). */
   private still(a: ComicActor, panel?: ComicPanel) {
@@ -404,13 +438,14 @@ export class ComicStage {
   private prop(
     { picture: name }: ComicProp,
     panel: ComicPanel,
+    page: number,
   ): HTMLCanvasElement | undefined {
     if (this.castless.has(panel)) return undefined;
     const picture = this.scenery.get(name);
     if (!picture) return undefined;
     const canvas = this.props.get(name) ?? canvasOf(picture);
     this.props.set(name, canvas);
-    return this.toPlace.take(name, canvas);
+    return this.toPlace.take(name, canvas, page);
   }
 
   /**

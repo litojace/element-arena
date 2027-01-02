@@ -1,18 +1,22 @@
-/** `picture`, `width` by `height`, drawn on a canvas of its own; `name` says
- *  which it is if that fails. */
-function drawnOn(
-  picture: CanvasImageSource,
-  width: number,
-  height: number,
-  name: string,
-) {
+/** A canvas `width` by `height`. */
+export function emptyCanvas(width: number, height: number) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
+  return canvas;
+}
+
+/** Draw `picture` on `canvas`, pixel for pixel; `name` says which it is if
+ *  that fails. */
+export function drawOver(
+  canvas: HTMLCanvasElement,
+  picture: CanvasImageSource,
+  name: string,
+) {
   const g = canvas.getContext("2d");
   if (!g)
     throw new Error(
-      `picture-canvas: no 2D context for ${width}×${height} (${name})`,
+      `picture-canvas: no 2D context for ${canvas.width}×${canvas.height} (${name})`,
     );
   g.drawImage(picture, 0, 0);
   return canvas;
@@ -20,8 +24,8 @@ function drawnOn(
 
 /** A decoded picture's own pixels as a canvas, to draw or to shrink from. */
 export const canvasOf = (picture: HTMLImageElement): HTMLCanvasElement =>
-  drawnOn(picture, picture.naturalWidth, picture.naturalHeight, picture.src);
-
-/** A second canvas with the pixels of `picture`. */
-export const copyOfCanvas = (picture: HTMLCanvasElement): HTMLCanvasElement =>
-  drawnOn(picture, picture.width, picture.height, "a copy");
+  drawOver(
+    emptyCanvas(picture.naturalWidth, picture.naturalHeight),
+    picture,
+    picture.src,
+  );

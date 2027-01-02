@@ -33,6 +33,7 @@ import {
   type SceneLight,
 } from "./backdrops/backdrop";
 import { lightStill } from "./cast-light";
+import type { Finish } from "./pictures-to-place";
 import { layersOf } from "./comic-backdrops";
 import { castShadow, restCast, throwsShape } from "./cast-shadow";
 import { STONE_GROUND } from "./cast/stone-coat/frame";
@@ -67,8 +68,13 @@ import type {
 export interface PanelCast {
   /** The painted pose for an actor, or undefined if it failed to paint. */
   pose(actor: ComicActor): PaintedPose | undefined;
-  /** An actor's `painted` pose to put in the panel, its own from then on. */
-  figure(actor: ComicActor, painted: PaintedPose): HTMLCanvasElement;
+  /** An actor's `painted` pose to put in the panel, its own from then on,
+   *  with what `finish` lays on it. */
+  figure(
+    actor: ComicActor,
+    painted: PaintedPose,
+    finish?: Finish,
+  ): HTMLCanvasElement;
   /**
    * A prop's picture painted in the scenery's look, or undefined if it
    * didn't load: the thing is left out.
@@ -81,7 +87,7 @@ export interface PanelCast {
 /** A cast nobody of which is there: the panel's place alone. */
 export const NOBODY: PanelCast = {
   pose: () => undefined,
-  figure: (_, painted) => painted.canvas,
+  figure: (_, { canvas }) => canvas,
 };
 
 /** Lights that fall on the cast alone: their scenes are painted in them. */
@@ -133,11 +139,21 @@ function shadow(
   return [shape, shade];
 }
 
-/** The wash its live figure has, over an actor's still. */
-function layWash(figure: HTMLCanvasElement, a: ComicActor) {
-  const wash = washOf(a);
-  const sheet = figure.getContext("2d");
-  if (wash && sheet) layOver(sheet, wash);
+/** What an actor's still has on it that its live figure has too: the
+ *  lanterns' light, and an echo's wash. */
+function finishOf(
+  a: ComicActor,
+  painted: PaintedPose,
+  { light }: Backdrop,
+): Finish | undefined {
+  const lit = light === "lanterns" && !a.silhouette,
+    wash = a.echo && washOf(a);
+  if (!lit && !wash) return undefined;
+  return (figure) => {
+    if (lit) lightStill(figure, painted, a.spot);
+    const sheet = wash && figure.getContext("2d");
+    if (sheet) layOver(sheet, wash);
+  };
 }
 
 /** Its stone, or the rubble of it, is what stands on the ground (its picture's
@@ -173,7 +189,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
   const out: HTMLElement[] = [];
   if (painted) {
     const figure = placedFigure(
-      cast.figure(a, painted),
+      cast.figure(a, painted, finishOf(a, painted, place)),
       painted,
       "sc-actor",
       a.spot,
@@ -183,8 +199,6 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
         turned: a.turned,
       },
     );
-    if (place.light === "lanterns" && !a.silhouette)
-      lightStill(figure, painted, a.spot);
     figure.dataset.who = a.who;
     figure.dataset.actor = String(index);
     if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
@@ -195,7 +209,6 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     if (isFaceless(a.who)) figure.dataset.faceless = "";
     // (Not the real one: a bubble's tail goes to that one first.)
     if (a.echo || a.copy) figure.dataset.echo = "";
-    if (a.echo) layWash(figure, a);
     figure.dataset.pose = a.pose;
     if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
     if (a.on) figure.dataset.on = a.on;
