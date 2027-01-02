@@ -514,3 +514,13 @@ The owner hears which lines go and can keep them. Nothing is deleted. If an acti
 - **27, 3.5 s.** The pull, THUNK, "You're back!", the towel, the flat face held for 0.4. Last 0.5: Coilemur turns to picture right and hops off home, Voltkit bobs along on the tail, the box on its nails beside it. The towel slides off at the first hop and stays lying under the cat, small, in 34 too.
 - **33, 2.0 s.** 0 to 0.3: the last hop lands at the door. 0.3 to 0.9: the hat comes from behind its back, slowly enough to see its stripes, and goes on. 0.9: the elastic snaps. To 1.6: Coilemur beams; only Voltkit's eyes go up, to the hat. To 2.0: they come down again, flat, and the bead on its tail begins to glow.
 - **34, 1.9 s.** It lifts one paw and aims at the wire: seen for half a second. Then the bolt.
+
+### The climb in Blender, ten keys (`51a006b9f6`): yes to one heave, three musts
+
+Pyranda's arm is 14 units and its head 45, so "only the ear tips, then one paw over the edge" can't be. Episode 3's proposal holds: head and paw come up in **one heave**, already turned; the paw slaps, the head settles a moment after. Keys 1 to 5 read well.
+
+1. **Key 6:** the ears are in sight while it turns. The tips sink too, nothing at all for about 0.3 s, there it turns, then the heave.
+2. **Keys 8 and 10** are not what their titles say: in 8 chest and chin belong on the floor in front of the sill, the rump lower behind it; in 10 it lies flat, as in the approved crawl.
+3. **Keys 9 and 10:** out toward us, to the right **and** down the picture, until the whole body lies in front of sill and wall.
+
+Could: in 4 the chin on the mitts; the bag tips over the edge before it plops.
