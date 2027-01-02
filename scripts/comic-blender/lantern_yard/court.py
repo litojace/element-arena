@@ -32,8 +32,10 @@ def beyond(past=1.6):
         kit.stand(mesh, ((u - 1800) * k, away, 0), (tall + 126) * k / 1.12, 0.7 * i, index=THING)
 
 
-def moon():
-    moonlight(strong=1.25, sky_strong=0.62)  # calmer than the trail's: the pale floor fills half the picture
+def moon(aside=0.30):
+    """Calmer than the trail's: the pale floor fills half the picture. Its
+    light falls toward us and so far to the right."""
+    moonlight(way=(aside, -0.42, -0.86), strong=1.25, sky_strong=0.62)
 
 
 def court():
@@ -41,4 +43,4 @@ def court():
     lay_ground(PANEL, (NEAR, AWAY + 0.05), Slate(NEAR, AWAY))
     house.build(AWAY)
     beyond(3.0)
-    moon()
+    moon(0.0)  # it hangs over the middle
