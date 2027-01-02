@@ -82,7 +82,7 @@ The Android app offers **Continue with Google** where the iPhone app has Apple's
 2. **Clients → Create client → Web application.** Copy its **Client ID**, which ends in `.apps.googleusercontent.com`. It is public. Its client **secret** is not needed anywhere here: never put it in the repository or a chat.
 3. **Clients → Create client → Android**, once for each key the app is signed with. The package name is `com.litojace.elementarena`. The SHA-1 fingerprints:
    - Play's **app signing key** and the **upload key**: Play Console, **App integrity → App signing**. Players' phones have the first one, so the button fails in the Play build without it.
-   - The test APK's debug key, only if the button should work there: `apksigner verify --print-certs` on the APK.
+   - The test APK's debug key, only if the button should work there: `apksigner verify --print-certs` on the APK. Each test APK has a new key ([android-app.md](android-app.md), "Install the test APK"), so this lasts for that one build.
 4. In Supabase, **Authentication → Sign In / Providers → Google**: turn it on, paste all the client IDs with the **Web** one first, separated by commas, and leave the secret empty. Keep **Skip nonce checks** off.
 5. On GitHub, **Settings → Secrets and variables → Actions → Variables**: add `VITE_GOOGLE_CLIENT_ID` with the **Web** client ID. The next Android build has the button.
 
