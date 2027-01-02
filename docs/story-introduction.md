@@ -6,7 +6,7 @@ interrupts a fight, repeats or blocks play:
 
 | What                                          | Where                                                                                | How often                                       |
 | --------------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------- |
-| The premiere: 35 s of film, then its title    | `story/premiere/`, played by `app/story-intro-wiring.ts`                             | once an account                                 |
+| The premiere: 36 s of film, then 6 s of title | `story/premiere/`, played by `app/story-intro-wiring.ts`                             | once an account                                 |
 | The poster over the Journey's star            | `story/intro/lobby-card.ts`, `lobby-poster.ts`, `themes/poster/story-lobby-card.css` | always                                          |
 | The story's card on PLAY, first of five equal | `story/intro/play-card.ts`                                                           | always                                          |
 | The fighter's line, the results' line         | `story/intro/my-moment.ts`                                                           | once each, only before the first stage or visit |
@@ -58,7 +58,7 @@ The owner asked for a new one, slower (31 Dec 2026: "làm lại mới luôn đi,
 nhịp phim đừng rush quá nha"). Show them a change to its pictures or sound
 before it goes in.
 
-It is a comic with seven pictures (`story/premiere/film.ts`, about 35 s)
+It is a comic with seven pictures (`story/premiere/film.ts`, 36 s)
 played by the comic's own engine; `film-player.ts` only turns them by itself:
 
 With Reduce motion and on Low graphics nobody walks, and faces and poses still
