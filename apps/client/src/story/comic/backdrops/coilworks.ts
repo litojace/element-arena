@@ -1,6 +1,6 @@
 /**
- * Coilworks, the Storm Twins' town (chapter 7; painted by scenery/paint/
- * coilworks*.ts): from above the tram terminus, for each state of its power,
+ * Coilworks, the Storm Twins' town (chapter 7; modeled in scripts/comic-blender/
+ * coil_*): from above the tram terminus, for each state of its power,
  * and at eye level on its main street, its tram stop and its works floor.
  * Far is the split storm, middle where the cast stands, near what frames the
  * shot. Panel by panel: docs/story/chapter-7.md on claude/story-design.
@@ -13,9 +13,15 @@
  *   below that, the chairs' feet at 12, the screen's own foot at 23.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import {
+  FAR_CLEAR,
+  WIDE_STORM,
+  softly,
+  STREET_STORM,
+  STREET_STORM_OUT,
+} from "./split-storm";
 import { SCREEN_BARS } from "../scenery/coilworks-places";
-
-const STORM: ScenePiece[] = [{ picture: "coilworks-sky" }];
+import { RAIN_FAR, rainLands, rainNear } from "./rain";
 
 /**
  * The town from above, with one of its powers on, under one of its skies;
@@ -23,11 +29,11 @@ const STORM: ScenePiece[] = [{ picture: "coilworks-sky" }];
  */
 const wide = (
   town: string,
-  far: string,
+  far: ScenePiece[],
   then?: { town: string; at: number; over: number },
 ): Backdrop => ({
   layers: {
-    far: [{ picture: far }],
+    far,
     mid: [
       { picture: town },
       ...(then ? [{ picture: then.town, at: then.at, over: then.over }] : []),
@@ -85,29 +91,29 @@ const WORKS: Floor = {
 
 export const COILWORKS_BACKDROPS = {
   /** The west has the power, then the east: a surge crosses the storm line. */
-  "coilworks-wide-swap": wide("coilworks-west", "coilworks-far", {
+  "coilworks-wide-swap": wide("coilworks-west", WIDE_STORM, {
     town: "coilworks-east",
     at: 2000,
     over: 600,
   }),
   /** Half of it lit, then none. */
-  "coilworks-wide-out": wide("coilworks-east", "coilworks-far", {
+  "coilworks-wide-out": wide("coilworks-east", WIDE_STORM, {
     town: "coilworks-out",
     at: 500,
     over: 500,
   }),
   /** After the Twins: the dark half comes up, and stays. */
-  "coilworks-wide-whole": wide("coilworks-west", "coilworks-far-clear", {
+  "coilworks-wide-whole": wide("coilworks-west", FAR_CLEAR, {
     town: "coilworks-whole",
     at: 800,
     over: 900,
   }),
   /** The whole town lit, from the start. */
-  "coilworks-wide-lit": wide("coilworks-whole", "coilworks-far-clear"),
+  "coilworks-wide-lit": wide("coilworks-whole", FAR_CLEAR),
   /** The main street, the storm line, the washing across it. */
   "coilworks-street": {
     layers: {
-      far: STORM,
+      far: STREET_STORM,
       mid: [{ picture: "coilworks-street" }],
       near: [{ picture: "coilworks-basket", anchor: "left" }],
     },
@@ -118,7 +124,7 @@ export const COILWORKS_BACKDROPS = {
   /** The same street once the storm is over, both its sides lit. */
   "coilworks-street-clear": {
     layers: {
-      far: [{ picture: "coilworks-far-clear" }],
+      far: FAR_CLEAR,
       mid: [{ picture: "coilworks-street-whole" }],
       near: [{ picture: "coilworks-basket", anchor: "left" }],
     },
@@ -128,7 +134,7 @@ export const COILWORKS_BACKDROPS = {
   },
   "coilworks-street-close": {
     layers: {
-      far: [{ picture: "coilworks-sky-soft" }],
+      far: softly(STREET_STORM),
       mid: [{ picture: "coilworks-street-soft" }],
     },
     ground: "painted",
@@ -138,7 +144,7 @@ export const COILWORKS_BACKDROPS = {
   /** The same once the whole town is out: no window, no lamp. */
   "coilworks-street-out-close": {
     layers: {
-      far: [{ picture: "coilworks-sky-out-soft" }],
+      far: softly(STREET_STORM_OUT),
       mid: [{ picture: "coilworks-street-out-close" }],
     },
     ground: "painted",
@@ -148,17 +154,21 @@ export const COILWORKS_BACKDROPS = {
   /** Up from the street, the town out: the rooftops, the Ring, the storm. */
   "coilworks-sky": {
     layers: {
-      far: [{ picture: "coilworks-sky-out" }],
+      far: STREET_STORM_OUT,
       mid: [{ picture: "coilworks-rooftops" }],
     },
     ground: "none",
     light: "moon",
   },
-  /** The tram stop, its near rail across the foot of the frame. */
+  /** The tram stop, its near rail across the foot of the frame. The platform,
+   *  its lamps and its shelter stand in front of the tram. */
   "coilworks-stop": {
     layers: {
-      far: STORM,
-      mid: [{ picture: "coilworks-stop" }, { picture: "coilworks-platform" }],
+      far: STREET_STORM,
+      mid: [
+        { picture: "coilworks-stop" },
+        { picture: "coilworks-platform", front: true },
+      ],
       near: [{ picture: "coilworks-rail" }],
     },
     ground: "painted",
@@ -168,13 +178,14 @@ export const COILWORKS_BACKDROPS = {
   /** On the tram's roof, by its trolley pole; its power comes on. */
   "coilworks-tram-roof": {
     layers: {
-      far: STORM,
+      far: [...STREET_STORM, RAIN_FAR],
       mid: [
         { picture: "coilworks-stop" },
         { picture: "tram-roof" },
         { picture: "tram-roof-power", at: 1200, over: 160 },
+        rainLands({ floor: TRAM_ROOF, across: [660, 2940] }),
       ],
-      near: [{ picture: "coilworks-rain" }],
+      near: [rainNear()],
     },
     ground: "painted",
     floor: TRAM_ROOF,
@@ -183,7 +194,7 @@ export const COILWORKS_BACKDROPS = {
   /** One rail from close by, nobody on it. */
   "coilworks-rail-close": {
     layers: {
-      far: [{ picture: "coilworks-sky-soft" }],
+      far: softly(STREET_STORM),
       mid: [{ picture: "rail-close" }],
     },
     ground: "none",

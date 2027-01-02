@@ -40,12 +40,12 @@ def shell():
     return s
 
 
-def screen(s, at):
-    """Bars of light for the music there would be."""
+def screen(s, at, live=True):
+    """Bars of light for the music there would be; or off."""
     x, y, z = at
     s.use(P.plain("#20264a")).box((x, y, z), (1.56, 0.05, 0.40), 0.014)
     s.use(P.steel(2)).box((x, y + 0.01, z - 0.21), (1.62, 0.07, 0.03), 0.006)
-    for i in range(24):
+    for i in range(24 if live else 0):
         h = 0.05 + 0.24 * abs(math.sin(i * 1.7) * math.cos(i * 0.6 + 1))
         s.use(P.lit(P.WEST if i < 8 else "#cfe0ff" if i < 14 else P.EAST, 0.95)).box((x - 0.69 + i * 0.06, y - 0.03, z - 0.17 + h / 2), (0.036, 0.012, h), 0.003)
 
@@ -91,10 +91,11 @@ def instrument(s, i, x, y, z):
         guitar("#9a78d0", 1.12)
 
 
-def hall(stop):
-    s = shell()
-    half, near, far, high = STAGE
-    near, far = near - FRONT, far - FRONT
+def band(s, near, far, back, live=True, empty=None):
+    """The stage from `near` to `far`, all that waits on it, the screen on the
+    wall at `back`, the truss over its front; or all of it dark. `empty`: the
+    chair nothing waits on, counted from 0."""
+    half, _, _, high = STAGE
     s.use(P.steel(0)).box((0, (near + far) / 2, high / 2), (2 * half, far - near, high), 0.014)
     for i in range(6):
         s.use(P.steel(1 if i % 2 else 0)).box((-half + (i + 0.5) * half / 3, (near + far) / 2, high + 0.004), (half / 3 - 0.012, far - near + 0.04, 0.02), 0.005)
@@ -102,13 +103,14 @@ def hall(stop):
     for i in range(8):
         x, y = -0.86 + i * 0.335, (near + far) / 2 + 0.02
         chair(s, x, y, high + 0.01)
-        instrument(s, i, x, y - 0.03, high + 0.225)
+        if i != empty:
+            instrument(s, i, x, y - 0.03, high + 0.225)
     # the sound desk
     s.use(P.plain("#39406a", second="#5a66a0")).box((-1.36, near + 0.45, high + 0.20), (0.46, 0.36, 0.40), 0.02)
     s.use(P.plain("#262b4c")).box((-1.36, near + 0.45, high + 0.41), (0.50, 0.40, 0.04), 0.010)
     for x in (-1.46, -1.26):
-        s.use(P.lit(P.WEST_CORE, 1.0)).ball((x, near + 0.255, high + 0.28), 0.040, (1, 0.4, 1), 2)
-    screen(s, (0.14, BACK - FRONT - 0.09, 0.84))
+        s.use(P.lit(P.WEST_CORE, 1.0) if live else P.dark_glass()).ball((x, near + 0.255, high + 0.28), 0.040, (1, 0.4, 1), 2)
+    screen(s, (0.14, back - 0.09, 0.84), live)
     # the truss and its lamps
     for z in (1.24, 1.34):
         s.use(P.steel(1)).tube([(-half + 0.1, near + 0.10, z), (half - 0.1, near + 0.10, z)], 0.014, 7)
@@ -120,7 +122,13 @@ def hall(stop):
     for i in range(6):
         x = -1.25 + i * 0.5
         s.use(P.iron()).lathe([(0.03, 1.21), (0.055, 1.13)], 14, (x, near + 0.10, 0), close=False)
-        s.use(P.lit(("#a9c9ff", P.BULB)[i % 2], 1.05)).ball((x, near + 0.10, 1.13), 0.042, n=2)
+        s.use(P.lit(("#a9c9ff", P.BULB)[i % 2], 1.05) if live else P.dark_glass()).ball((x, near + 0.10, 1.13), 0.042, n=2)
+
+
+def hall(stop):
+    s = shell()
+    near, far = STAGE[1] - FRONT, STAGE[2] - FRONT
+    band(s, near, far, BACK - FRONT)
     kit.stand(s.mesh(), (stop, FRONT, 0.012), index=THING)
     for i, x in enumerate((-1.3, -0.45, 0.45, 1.3)):
         lamps.light((stop + x, FRONT + near + 0.12, 1.02), 9, ("#8fbaff", "#ffc46a")[i % 2], 0.12)

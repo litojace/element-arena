@@ -1,0 +1,165 @@
+/* A floor game's eight notes (story/floor/note-row.ts): a strip of night sky
+   in a brass edge, as the Plaza's keys have (star-orbs.css), one width from
+   the first note to the last. A note's state reads by its shape: a clouded
+   ball (not played), a ring with a star over it (being played), the same
+   sunk and dim with no star (missed), a clear ball with a spark (held). */
+:root[data-ui="poster"] .story-notes {
+  --brass: color-mix(in oklab, var(--el-earth) 86%, var(--ink));
+  --brass-lit: color-mix(in oklab, var(--brass) 46%, var(--paper));
+  --night: color-mix(in oklab, var(--el-shadow) 24%, var(--ink));
+  display: flex;
+  box-sizing: border-box;
+  height: 34px;
+  margin: 0;
+  padding: 0 2px 0 7px;
+  border: 2px solid var(--brass);
+  border-radius: 17px;
+  background: linear-gradient(
+    var(--night),
+    color-mix(in oklab, var(--el-shadow) 44%, var(--ink))
+  );
+  box-shadow:
+    0 0 0 1px var(--ink),
+    inset 0 1.5px 0 -0.5px var(--brass-lit),
+    inset 0 0 0 1px var(--ink),
+    0 3px 5px rgb(0 0 0 / 38%);
+  list-style: none;
+
+  .story-note {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  /* The name's own room, kept before it is known; its left clears the ring. */
+  .nr-name {
+    position: relative;
+    display: grid;
+    padding: 0 9px 0 8px;
+    color: var(--paper);
+    font: 800 calc(12px * var(--text-scale, 1)) / 16px var(--font-body);
+    white-space: nowrap;
+
+    &::before {
+      content: attr(data-room);
+      visibility: hidden;
+    }
+    > b,
+    &::before {
+      grid-area: 1 / 1;
+      font: inherit;
+    }
+  }
+
+  /* ---- The ball: 24 px of its picture's 40 ---- */
+  .nr-orb {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 24px;
+    height: 24px;
+  }
+  .nr-orb svg {
+    position: absolute;
+    inset: -8px;
+    width: 40px;
+    height: 40px;
+  }
+  .nr-ring circle {
+    fill: none;
+  }
+  .nr-ring-edge {
+    stroke: var(--ink);
+    stroke-width: 3.4;
+  }
+  .nr-ring-line {
+    stroke: var(--brass-lit);
+    stroke-width: 1.7;
+  }
+  .nr-star {
+    fill: white;
+    stroke: var(--ink);
+    stroke-width: 0.9;
+    stroke-linejoin: round;
+  }
+  .nr-halo {
+    position: absolute;
+    inset: -11px;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--note) 70%, white) 40%,
+      transparent
+    );
+  }
+  /* Dots stand where a name is still to come. */
+  .nr-line {
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    top: calc(50% - 1px);
+    height: 2px;
+    /* `round` fits whole dots, evenly, into any name's room. */
+    background: radial-gradient(
+        circle,
+        rgb(255 255 255 / 55%) 0.9px,
+        transparent 1.1px
+      )
+      0 0 / 5px 2px round;
+  }
+
+  /* ---- One look fades in over another ---- */
+  :is(.nr-orb > *, .nr-line, b) {
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .nr-orb {
+    transition: transform 0.6s ease-in-out;
+  }
+  [data-lit="no"] :is(.nr-rest, .nr-line),
+  [data-lit="now"] :is(.nr-now, .nr-ring, b),
+  [data-lit="yes"] :is(.nr-held, b) {
+    opacity: 1;
+  }
+  [data-lit="yes"] .nr-halo {
+    opacity: 0.3;
+  }
+  [data-lit="now"] .nr-halo {
+    opacity: 0.6;
+    animation: note-halo 3.2s ease-in-out 0.5s 24;
+  }
+  /* Missed: it sags, its ring dims and its star is out, till it comes again. */
+  [data-lit="sour"] {
+    .nr-orb {
+      transform: translateY(3px) rotate(12deg);
+    }
+    .nr-now {
+      opacity: 0.6;
+    }
+    b {
+      opacity: 0.6;
+    }
+  }
+  /* The eighth stays a pearl, its name still to come, until it rings. */
+  .story-note:last-child:not([data-lit="yes"]) {
+    :is(.nr-rest, .nr-line) {
+      opacity: 1;
+    }
+    b {
+      opacity: 0;
+    }
+  }
+}
+@keyframes note-halo {
+  50% {
+    opacity: 0.25;
+  }
+}
+/* Still and lit: Reduce motion spares the eyes. */
+:root[data-ui="poster"]:where([data-motion="reduced"]) .story-notes {
+  .nr-orb {
+    transition: none;
+  }
+  [data-lit="now"] .nr-halo {
+    animation: none;
+  }
+}

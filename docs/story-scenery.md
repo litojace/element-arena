@@ -56,7 +56,9 @@ itself in the console.
 Chapter 1's places by day and those of chapters 2 to 6 (owner's approvals,
 31 Dec and 1 Jan) are modeled, lit and painted over by scripts, in the look of the trail maps
 ([story-trail.md](story-trail.md)): `scripts/comic-blender/`, a folder a
-place. [story/blender-scene/HANDOVER.md](story/blender-scene/HANDOVER.md) says
+place. So are chapter 7's (approved 1 Jan, "Duyệt 2 đến 13";
+[CHAPTER-7.md](story/blender-scene/CHAPTER-7.md)):
+Coilworks (`coil_*`) and the Conductor Ring (`ring_*`). [story/blender-scene/HANDOVER.md](story/blender-scene/HANDOVER.md) says
 how to make or change one, and
 [CHAPTER-2.md](story/blender-scene/CHAPTER-2.md),
 [CHAPTER-3.md](story/blender-scene/CHAPTER-3.md),
@@ -86,7 +88,8 @@ What stays with the painters: things that move or glow over a place (chapter
 `shallows-column`, `-glow`, `-lantern`; chapter 3's copies
 and ink squares; chapter 4's dreams and glare; chapter 5's
 glares, lanes of light, rainbows and the lamp's glow; chapter 6's forks of
-lightning, steam and the ring's warm spot; the finale's `roots-seven-lights`,
+lightning, steam and the ring's warm spot; chapter 7's `coilworks-rain`,
+`tram-roof-power` and the Twins' two shades; the finale's `roots-seven-lights`,
 `roots-far-light`, `roots-ice-rail` and the moss on the two old Echoes,
 `old-moss-*`) and small things people handle. The finale's `roots-above` stays
 painted too: it is the last three stages' own court.
@@ -173,7 +176,9 @@ the painters: `hearthhollow-kitchen`, `hearthhollow-woodpile`,
 | `wish-wall-chair`, `-chair-near`                  | 446 × 460             | Granny Maple's chair in two, so she sits between them                                                  |
 | `high-steps-far`, `-ring`, `-stair`; `-bubble`    | 2880 × 720; 360²      | the festival ring; the Terrace stair; the bubble                                                       |
 | `sky-terrace-far`, `-mid`, `-night-far`, `-night` | 2880 × 720            | the Terrace, every brazier cold                                                                        |
-| `sky-terrace-fires`, `-glow`, `-edge`; `-pier`    | 2880 × 720; 560 × 900 | its three fires, their glow, its edge; a pier                                                          |
+| `sky-terrace-glow`, `-edge`; `-pier`              | 2880 × 720; 560 × 900 | its three fires' glow, its edge; a pier                                                                |
+| `fire-loop`                                       | 2400 × 368            | one great fire in 16 drawings, side by side, for every fire that burns                                 |
+| `log-flame`                                       | 1408 × 200            | one small flame in 16 drawings, for a hearth                                                           |
 | `festival-*`                                      | 96 to 520 wide        | what people handle: the warmed teapot, an ember, a lit lantern, the red string (rising, slack, coiled) |
 | `storm-twins-shape`                               | 900 × 560             | the Storm Twins' shape, from the raid's own drawing                                                    |
 
@@ -299,6 +304,12 @@ takes the hour's color (`wash`), since every sheet is in daylight.
 - **Low graphics** gets a smaller sheet with about half the drawings, of the
   same wave. **Reduce motion** gets one drawing that fades in and out.
 
+**Current runs the same way.** `street-surge` (`ch7.roof/surge-coming`) is a
+sheet like the waters': its head runs up the wet street in 0.64 s, then it
+crackles on in a loop of six drawings that melt into each other, so that
+nothing flashes. `scripts/comic-blender/street_surge` draws it and
+`drawn_sheet.py` packs it, as it does the waters.
+
 | Sheet                   | Drawings | Size        | On disk | Decoded |
 | ----------------------- | -------- | ----------- | ------- | ------- |
 | `shallows-breaker`      | 29       | 2048 × 2529 | 821 KB  | 20.7 MB |
@@ -309,6 +320,60 @@ takes the hour's color (`wash`), since every sheet is in daylight.
 | `shallows-swell-low`    | 9        | 2048 × 418  | 91 KB   | 3.4 MB  |
 | `shallows-tide`         | 8        | 2048 × 1400 | 343 KB  | 11.5 MB |
 | `shallows-tide-low`     | 4        | 2048 × 480  | 124 KB  | 3.9 MB  |
+
+## Fires
+
+A great fire (`backdrops/loops.ts`, `loop-nodes.ts`) is one picture of 16
+drawings side by side (`scenery/paint/fire-loop.ts`), 12 a second, for every
+fire in a place. A window one drawing wide steps along it
+(`themes/poster/story-loops.css`): only the compositor moves it.
+
+A hearth's fire is the same, small: `log-flame` (`scenery/paint/log-flame.ts`),
+one flame that licks up from its log. The first hearth burns two of them on its
+coals. Both are painted with one brush (`scenery/paint/flames.ts`).
+
+- A place says where each burns: `loop("fire-loop", [{ x, y, tall }])`, `y`
+  the row of its coals. Give two fires another `from` (where in the loop it
+  starts) and another `pace`, and turn one round with `mirrored`, so that they
+  never burn in step.
+- It goes last, over the picture of its light, which would wash it out. That
+  picture is modeled without the flames (only the light and the coals), or
+  they stand still behind the moving ones.
+- Every rhythm in it fits the loop a whole number of times. Change one, and
+  keep it a whole number, or the fire jumps once a loop.
+- Low graphics plays every second drawing; with Reduce motion it is one still
+  drawing.
+
+## Lightning
+
+A bolt is a see-through picture of its own in the sky's layer, boxed where it
+strikes, and `byTurns([...bolts])` (`backdrops/lightning.ts`) lets each flare
+in its turn: twice in half a second, then dark until the next round, 7 seconds
+on (`themes/poster/story-storm.css`). The first strikes half a second after
+the page opens. Never more than three flares in any second, all bolts together
+(`tests/unit/story-lightning.test.ts`). On Low graphics and with Reduce motion
+the bolts stand lit.
+
+## Rain
+
+Coilworks' rain (`backdrops/rain.ts`, `rain-nodes.ts`) is two tiles of streaks
+that fall, over and over, and small splashes where they land. Nothing is drawn
+while it plays: the compositor moves it (`themes/poster/story-rain.css`).
+
+- **Two depths:** `RAIN_FAR`, fine and slow, goes last in the far layer, before
+  the sky; `rainNear(lights)`, long and fast, in the near layer, over everyone.
+  Both lean left by a fifth of their fall. The streaks are strong against a dark
+  wall and clouds, and few enough that no face is hidden.
+- **Lamps light it:** a place lists its lamps and signs (`RainLight`: where, how
+  far, which color). Before them the streaks are there twice, and a splash takes
+  the color of the nearest.
+- **It lands where the floor is:** `rainLands` takes the place's own `floor`
+  (the one its cast stands on), so nothing splashes on a wall, or under or
+  behind a thing that stands on it (`rain-places.ts`). Crowns and short ticks
+  on the floor, ticks on `ledges` (a parapet, a lid), rings in `puddles`. Each
+  opens and is gone in 0.3 s.
+- **Low graphics** has the streaks once and a third of the splashes. **Reduce
+  motion** has the streaks and the rings, still.
 
 ## Adding a place
 

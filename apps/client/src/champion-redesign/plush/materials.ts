@@ -9,7 +9,8 @@ import type { Kit } from "./soft";
  */
 export type Spine = readonly (readonly [number, number, number])[];
 type Span = readonly [number, number, number, number];
-const WARM_LIGHT = "#fff6e2";
+export const WARM_LIGHT = "#fff6e2";
+export const BRASS = "#e0a63c";
 
 /** Bright band, body color, shade, and the light the shaded edge catches. */
 export const metal = (
