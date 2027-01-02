@@ -102,7 +102,7 @@ const SIZE = 0.5;
 const pawOf = (design: Redesign, turn: number, drawing: "rest" | "raised") => {
   const [x0, y0] = design.pivots!.down!.armR!;
   const arm = { x: 0, rotation: -turn, scaleY: SIZE };
-  if (drawing === "raised") meetRestingPaw(design, arm, 1, SIZE);
+  if (drawing === "raised") meetRestingPaw(design, arm, "down", 1, SIZE);
   const [px, py] = design.armSeat!.down![drawing],
     // The seats are in the finished picture's units (FRAME).
     x = 100 + (px - 100) / 0.86 - x0,
@@ -192,9 +192,12 @@ describe.each(["voltkit", "lumoth", "auralynx"] as const)(
       strikeOutOf(POLISHED[id]!, arm, dir);
       return arm;
     };
-    it("strikes out from under it, the way it faces", () => {
-      expect(moved(1, "left").x).toBeLessThan(-5);
-      expect(moved(-1, "right").x).toBeGreaterThan(5);
+    // A shoulder comes forward with a reach, but stays on the body: 7 units
+    // had it on the chest's front edge (the owner, 1 Jan).
+    it("strikes out from under it, the way it faces, a little", () => {
+      expect(moved(1, "left").x).toBeLessThan(-4);
+      expect(moved(1, "left").x).toBeGreaterThan(-6);
+      expect(moved(-1, "right").x).toBeGreaterThan(4);
       expect(moved(1, "left").y).toBeGreaterThan(3);
     });
     // Auralynx's greeting ends in a guard, a fist drawn hard across the chest:
@@ -216,7 +219,7 @@ describe.each(["voltkit", "lumoth", "auralynx"] as const)(
       for (let turn = 0; turn < 1.4; turn += 0.05)
         expect(Math.abs(near(turn + 0.05) - near(turn))).toBeLessThan(0.16);
     });
-    it("draws its underside from the body's edge on, not across the belly", () => {
+    it("runs its underside back to the shoulder, on the body", () => {
       useRedesign(id, POLISHED[id]!);
       const arm = creatureSvgRenderer(
         id,
@@ -228,11 +231,18 @@ describe.each(["voltkit", "lumoth", "auralynx"] as const)(
       )("armR");
       useRedesign(id, null);
       // In the arm's own space, from its shoulder at (0, 0) down to its toes.
-      const starts = [...arm.matchAll(/ d="M(-?[\d.]+) (-?[\d.]+)Q/g)].map(
-        ([, x, y]) => [Number(x), Number(y)],
-      );
-      expect(starts.length).toBeGreaterThan(0);
-      for (const [x, y] of starts) if (x > 5) expect(y).toBeGreaterThan(9);
+      const inked = arm.match(
+        new RegExp(
+          `<path d="[^"]*"[^>]*fill="${POLISHED[id]!.palette!.dark}"`,
+          "g",
+        ),
+      )!;
+      const under = inked
+        .flatMap((path) => [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)])
+        .filter(([, x]) => Number(x) > 3)
+        .map(([, , y]) => Number(y));
+      // It began at the chest's front edge (9 and more): a paw with no arm.
+      expect(Math.min(...under)).toBeLessThan(-3);
     });
     it("keeps the shoulder in place on a walk and from the front", () => {
       expect(moved(0.4, "left")).toMatchObject({ x: 0, y: 0 });

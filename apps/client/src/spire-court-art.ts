@@ -10,6 +10,7 @@
  */
 import { RULES, type Vec } from "@arena/shared";
 import { paintMoonlitBeach } from "./courts/moonlit-beach";
+import { violetNight } from "./courts/violet-yard";
 import {
   SPIRE_RING,
   spireCourtLayout,
@@ -352,7 +353,7 @@ export const paintLagoonSummitGrade = (c: Ctx) => paintMoonlitBeach(c);
 
 /**
  * Floor 30 keeps Inkpurr's Lantern Yard; painted over it once, a summit
- * grade of its own: a deeper, violet midnight (a soft multiply), ink
+ * grade of its own: a violet midnight (courts/violet-yard.ts), ink
  * creeping in from the edges and a cold moon at the upper left. The middle
  * of the yard, where the lanterns' light falls, stays nearly as bright as
  * the raid's own picture, so its dark ink warnings (hands, the pulse band,
@@ -362,9 +363,7 @@ export const paintLagoonSummitGrade = (c: Ctx) => paintMoonlitBeach(c);
  */
 export function paintLanternSummitGrade(c: Ctx) {
   c.save();
-  c.globalCompositeOperation = "multiply";
-  c.fillStyle = "#d8d0f4";
-  c.fillRect(0, 0, W, H);
+  violetNight(c);
   c.globalCompositeOperation = "source-over";
   const v = c.createRadialGradient(
     W / 2,

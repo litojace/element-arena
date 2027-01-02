@@ -1,4 +1,5 @@
 import { CHAMPION_OUTLINE } from "../../art-outline";
+import { mixHex } from "../../champion-markings";
 import {
   dot,
   flat,
@@ -66,6 +67,37 @@ export const ball = (
 /** The coat of the shared body, and of the arms that grow out of it. */
 export const bodyCoat = (k: Kit, fur: Fur, dir: RedesignView) =>
   ball(k, "body", fur, [100, 152, dir === "left" ? 36 : 38]);
+
+/**
+ * A piece that comes softly out of what it lies on: nothing of it shows at
+ * `from`, and all of it at `to`.
+ */
+export function comingOut(
+  k: Pick<Kit, "linear" | "url">,
+  name: string,
+  art: string,
+  [x1, y1]: Pt,
+  [x2, y2]: Pt,
+) {
+  const n = (v: number) => +v.toFixed(1),
+    shown = k.linear(
+      `${name}s`,
+      [n(x1), n(y1), n(x2), n(y2)],
+      [
+        [0, "#ffffff", 0],
+        [1, "#ffffff", 1],
+      ],
+    ),
+    mask = k.url(name);
+  return `<mask id="${mask.slice(5, -1)}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="400" height="400">${flat("M-100 -100H300V300H-100Z", shown)}</mask><g mask="${mask}">${art}</g>`;
+}
+
+/**
+ * The body's color where an arm leaves it from the front and from behind: the
+ * turn of its coat there, under the head's shade (underHead).
+ */
+export const shoulderTone = (fur: Fur) =>
+  mixHex(mixHex(fur.coat, fur.mid, 0.3), fur.deep, 0.24);
 
 /**
  * The line down one side of the neck, and its end, which thins to nothing
@@ -154,10 +186,11 @@ export const sheen = (
 export const crownTicks = (color: string) =>
   line("M92 59q.8 3.4 0 6M100 57.6v7M108 59q-.8 3.4 0 6", color, 1.8, 0.36);
 
-/** The same between the shoulders, from behind. */
-export const backTicks = (color: string) =>
+/** The same between the shoulders, from behind: without the one where a tail
+ *  grows out of a bare back, if it `hasTail`. */
+export const backTicks = (color: string, hasTail = false) =>
   line(
-    "M84 134q.8 3.6 0 6.4M100 131v7.4M116 134q-.8 3.6 0 6.4M92 148q.6 3.4 0 6M108 148q-.6 3.4 0 6",
+    `M84 134q.8 3.6 0 6.4M100 131v7.4M116 134q-.8 3.6 0 6.4${hasTail ? "" : "M92 148q.6 3.4 0 6"}M108 148q-.6 3.4 0 6`,
     color,
     2,
     0.36,

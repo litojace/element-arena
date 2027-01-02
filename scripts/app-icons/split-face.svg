@@ -3,7 +3,7 @@
   Glacelle (ice), fused along a lightning bolt.
   scripts/generate-icons.mjs renders it (default, dark and tinted) to its
   AppIcon set; players pick it in Settings. Each empty <svg data-fighter> is
-  filled with that fighter's portrait.svg at render time.
+  filled with that fighter's drawing in fighters/ at render time.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>

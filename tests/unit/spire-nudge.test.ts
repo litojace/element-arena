@@ -189,7 +189,7 @@ describe("spireLobbyCard", () => {
     const spire = climb({ clears: {}, highestFloor: 4 });
     expect(spireLobbyCard({ spire, seen: [] })).toMatchObject({
       title: "Best: floor 4",
-      note: "Clear Cragmuff first",
+      note: "Beat Cragmuff first",
       fresh: false,
     });
     // The raid cleared: the next title again.
