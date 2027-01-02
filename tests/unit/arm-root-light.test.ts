@@ -14,13 +14,14 @@ interface Stop {
   luma: number;
   alpha: number;
 }
-/** The stops of the picture's gradient whose id ends so. */
-function stopsOf(name: string): Stop[] {
-  const body = art.match(
-    new RegExp(`<(\\w+Gradient) id="[^"]*-${name}"[^>]*>(.*?)</\\1>`),
-  )?.[2];
+/** The picture's gradient whose id ends so: its tag and its stops. */
+function gradient(name: string) {
+  const [, , attributes, body] =
+    art.match(
+      new RegExp(`<(\\w+Gradient) id="[^"]*-${name}"([^>]*)>(.*?)</\\1>`),
+    ) ?? [];
   if (!body) throw new Error(`Shadopus's picture has no gradient "${name}"`);
-  return [...body.matchAll(/<stop [^>]*>/g)].map(([stop]) => {
+  const stops = [...body.matchAll(/<stop [^>]*>/g)].map(([stop]): Stop => {
     const of = (key: string) =>
       stop.match(new RegExp(` ${key}="([^"]+)"`))?.[1];
     return {
@@ -29,7 +30,9 @@ function stopsOf(name: string): Stop[] {
       alpha: Number(of("stop-opacity") ?? 1),
     };
   });
+  return { attributes, stops };
 }
+const stopsOf = (name: string) => gradient(name).stops;
 /** A gradient's stops, read at a place along it. */
 function readAt(stops: Stop[], at: number): Omit<Stop, "at"> {
   const next = Math.max(
@@ -51,16 +54,32 @@ function torsoAt(x: number, y: number) {
   return coat.luma + (shade.luma - coat.luma) * shade.alpha;
 }
 
+/** Where the skin of an arm's root has closed over the torso, at a height. */
+function closesAt(arm: string, y: number) {
+  const { attributes, stops } = gradient(`${arm}Root`),
+    of = (key: string) =>
+      Number(attributes!.match(new RegExp(` ${key}="([^"]+)"`))![1]),
+    [x1, y1, x2, y2] = ["x1", "y1", "x2", "y2"].map(of) as [
+      number,
+      number,
+      number,
+      number,
+    ],
+    closed = stops.find(({ alpha }) => alpha === 1)!,
+    [dx, dy] = [x2 - x1, y2 - y1];
+  return {
+    x: x1 + (closed.at * (dx ** 2 + dy ** 2) - (y - y1) * dy) / dx,
+    luma: closed.luma,
+  };
+}
+
 describe("the root of Shadopus's arm", () => {
-  it.each([
-    // The light lands on this side.
-    ["armL", 81.5],
-    ["armR", 118.5],
-  ])("%s is as light as the torso it covers", (arm, x) => {
-    const heights = [118, 121, 124, 127, 130],
-      torso =
-        heights.reduce((sum, y) => sum + torsoAt(x, y), 0) / heights.length,
-      closed = stopsOf(`${arm}Root`).find(({ alpha }) => alpha === 1)!;
-    expect(Math.abs(closed.luma - torso)).toBeLessThan(10);
+  // The light lands on the left one's side.
+  it.each(["armL", "armR"])("%s is as light as the torso it covers", (arm) => {
+    const steps = [118, 121, 124, 127, 130].map((y) => {
+      const { x, luma } = closesAt(arm, y);
+      return Math.abs(luma - torsoAt(x, y));
+    });
+    expect(Math.max(...steps)).toBeLessThan(25);
   });
 });

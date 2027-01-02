@@ -34,7 +34,7 @@ export interface Root {
 export type RootPlace = Omit<Root, "tone">;
 /** How far along its `fades` its skin has closed: from there its color turns
  *  from the body's to its own. */
-const CLOSED = 0.4;
+const CLOSED = 0.32;
 /** Points on each run of a tentacle's outline between two of its spine's. */
 const FINE = 8;
 /** That outline (ribbon), point by point: down its one side, round the tip, and

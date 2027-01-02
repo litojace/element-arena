@@ -132,6 +132,9 @@ const ARM_ROOT: RootPlace = {
   lit: 0.24,
   fades: [111.4, 122, 129, 122],
 };
+/** On the viewer's left the light lands on the chest beside it, brighter toward
+ *  the belly: its skin begins along that light, further out the lower it is. */
+const LIT_FADE: RootPlace["fades"] = [88.6, 122, 71, 115];
 /** From behind the torso lies over it: its line goes in under that one. */
 const ARM_ROOT_BEHIND: RootPlace = {
   ...ARM_ROOT,
@@ -481,7 +484,7 @@ export const shadopusPolished: Redesign = {
         [root, tone] =
           name === "armR"
             ? [grows, shoulderTone]
-            : [flipRoot(grows), litShoulderTone];
+            : [{ ...flipRoot(grows), fades: LIT_FADE }, litShoulderTone];
       const bare = tentacle(
         k,
         t,
