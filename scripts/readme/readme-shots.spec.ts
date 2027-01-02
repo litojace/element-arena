@@ -387,7 +387,7 @@ const FRAMING: Record<
       [100, 210],
     ],
     // Until the ring is on its way out.
-    more: 14,
+    more: 21,
   },
   teams: {
     places: [
@@ -425,7 +425,10 @@ for (const scene of scenes.filter((s) => !only || only.includes(s.name)))
       }, framing);
       await player(page);
       await scene.capture(page);
-      if (framing.more) await play(page, framing.more);
+      // A few ticks at a time: in one leap a boss is caught halfway through a
+      // turn, with its back to everyone (Lumiwick, 2 Jan).
+      for (let left = framing.more ?? 0; left > 0; left -= 3)
+        await play(page, Math.min(left, 3));
       // Poster, the look players have.
       expect(
         await page.evaluate(() => document.documentElement.dataset.ui),
