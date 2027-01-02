@@ -595,3 +595,17 @@ Edge, arms at rest, leaf, no slip, tower to sitting: yes. Not heard.
 3. 5, 10.833: front to profile in one picture; the same mend as in 7.
 
 The missing star of the draft is in shot 11, not 10.
+
+### The whole draft again (`57a2450`, 179.7 s)
+
+"We made it!" to "follow us?": yes, no musts left (arms, three breaths, turns in 5 and 7). Not heard.
+
+Musts elsewhere:
+
+1. 45, 117.867: the chestnut is there in one picture; out from behind the coat's edge.
+2. 10, 36.767: Mossloth goes from pale to strong color in one picture; fade it over the hop.
+3. 50 to 51, 139.4: the box moves from before Mossloth to between Voltkit and Coilemur; place it there in 47, 49 and 50.
+
+Could: a shorter cap bill in the first pictures of the side view (5, 7); a contact shadow under the bucket in 51.
+
+Open: all shots still at 10 pictures a second, and the sound.
