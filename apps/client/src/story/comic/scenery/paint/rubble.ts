@@ -33,6 +33,8 @@ interface Rock {
   mid: RGB;
   deep: RGB;
   shade: RGB;
+  /** How wide its outline is, where the wall behind it is nearly its tone. */
+  rim?: number;
 }
 const RED_ROCK: Rock = {
   lit: VALE.rockLit,
@@ -47,12 +49,14 @@ const SANDSTONE: Rock = {
   shade: VALE.stoneShade,
 };
 
-/** The Crystal Hollow court's stone (court-blender/crystal_hollow/palette.py). */
+/** The Crystal Hollow's roof: its court's stone (court-blender/crystal_hollow/
+ * palette.py), deeper and more violet, so it shows against the lit wall. */
 const SLATE: Rock = {
-  lit: hex("#857da6"),
-  mid: hex("#67608a"),
-  deep: hex("#4e4868"),
-  shade: hex("#403e58"),
+  lit: hex("#8f78c8"),
+  mid: hex("#604c98"),
+  deep: hex("#40326e"),
+  shade: hex("#2e2454"),
+  rim: 3.4,
 };
 
 const HEAP = { w: 1500, h: 460 } as const;
@@ -155,9 +159,11 @@ function lump(
   c.fill();
   c.restore();
   trace(c, pts);
-  ink(c, 2, 0.8);
+  ink(c, rock.rim ?? 2, rock.rim ? 1 : 0.8);
 }
 
+/** The court's stone where the crystals light it, along the crack. */
+const LIP = hex("#857da6");
 const CRACK = { w: 1700, h: 260 } as const;
 
 /** The crack: it runs from the east, forks, thins to nothing at its ends. */
@@ -192,7 +198,7 @@ function crack(c: Ctx) {
       i ? c.lineTo(x, y + half(i) + 3) : c.moveTo(x, y + half(i) + 3),
     );
     c.lineWidth = pen(2.7);
-    c.strokeStyle = css(SLATE.lit, 0.6);
+    c.strokeStyle = css(LIP, 0.6);
     c.stroke();
     return mid;
   };
