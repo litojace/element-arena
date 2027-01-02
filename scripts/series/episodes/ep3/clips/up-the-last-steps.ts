@@ -61,7 +61,7 @@ const NECK_UP = 36.9,
   LOOKS_DOWN = 1.75 / 14.3;
 /** Each forearm comes up beside its head, in rig units over where it lies, and
  *  slaps down over the edge: from then on it carries the rest, and lies still. */
-const COMES = { from: -16, up: 7, takes: 0.16, slaps: 0.06 } as const;
+const COMES = { from: -16, up: 8, takes: 0.26, slaps: 0.1 } as const;
 function forearm(side: OnEdge["side"], slapsAt: number, t: number): OnEdge {
   const up = ease(t, slapsAt - COMES.takes, slapsAt - COMES.slaps),
     down = ease(t, slapsAt - COMES.slaps, slapsAt);
@@ -95,7 +95,7 @@ function climber(pyranda: Actor, t: number): Actor {
     act(s) {
       alive(s, t, 7, 1 - hangs);
       s.p.head.rotation += 0.05 * Math.sin(t * 5) * (1 - 0.6 * hangs);
-      s.p.head.y += 0.9 * pants;
+      s.p.head.y += 2 * pants;
       s.squash(1 + 0.04 * steps - 0.01 * pants, 1 - 0.05 * steps);
     },
   };

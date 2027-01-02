@@ -389,6 +389,8 @@ const nutArm = (t: number, gives: number) => {
     gives,
   );
 };
+/** It looks up at who sits higher than it, in radians and rig units. */
+const CHIN_UP = { turns: 0.3, by: 5.5 } as const;
 const HOLDS_OUT_NUT: Clip = {
   shot: shotOf(IT_SAID_HI_SHOTS, 45),
   seconds: 2,
@@ -439,7 +441,10 @@ const HOLDS_OUT_NUT: Clip = {
             // It shrinks from that a little.
             s.squash(1, 1 - 0.03 * bump(t, 0, SCOOTS[1]));
             // Its head on it once more before it goes.
-            bows(s, 7 * bump(t, 0.6, 1.36) - 9 * gives);
+            bows(s, 7 * bump(t, 0.6, 1.36) + 5 * gives);
+            // (Its chin goes up, out of the way of what it holds out.)
+            s.p.head.rotation += CHIN_UP.turns * gives;
+            s.p.head.y -= CHIN_UP.by * gives;
             s.shut(
               Math.max(
                 shut,

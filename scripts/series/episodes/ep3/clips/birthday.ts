@@ -188,8 +188,6 @@ const ONE_BOLT: Clip = {
         },
         {
           ...voltkit,
-          // Down on its feet, from where the tail had it.
-          at: { ...voltkit.at, up: 0.16 * (1 - ease(t, 0, 0.2)) },
           arms: turning(
             both(FRONT.hangs),
             [arm("armL", FRONT.hip), arm("armR", FRONT.out)],

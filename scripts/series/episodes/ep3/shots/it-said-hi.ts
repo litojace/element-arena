@@ -24,20 +24,20 @@ import { slidOut } from "../props/tail-slides";
 export const HELD_OUT = {
   ...OFFERED_NUT,
   big: 5.4,
-  sunk: 0,
-  out: -18,
+  sunk: 0.74,
+  out: -76,
 } as const;
 /** Its two arms then, side by side, past the bell on Coilemur's tail. */
 export const HOLDS_OUT = {
-  far: { upper: 80, fore: 94 },
-  near: { upper: 82, fore: 88 },
+  far: { upper: 70, fore: 88 },
+  near: { upper: 72, fore: 82 },
 } as const;
 export const NUT_HELD_OUT: Actor["arms"] = [
   arm("armL", HOLDS_OUT.far),
   { ...arm("armR", HOLDS_OUT.near), nut: HELD_OUT, layer: "over" },
 ];
 /** Where Pyranda is once it has scooted up to hold it out. */
-export const GIVES_FROM = 7.46;
+export const GIVES_FROM = 7.52;
 /** Shots 42 to 44: the box on the floor between the two. */
 export const PAIR = {
     ...{ voltkit: 4.8, mossloth: 5.42, box: 6.02 },

@@ -6,6 +6,7 @@ import type { MoveStage } from "../../../../../apps/client/src/animation/champio
 import type { TailPose } from "../../../engine/tail-chain";
 import { tailBetween } from "../../../engine/tail-moves";
 import { ease } from "../../../engine/time";
+import { faceSlides } from "../props/face-slides";
 
 /** So long before its new side shows, and so long after it, in seconds. */
 const DIPS = 0.2,
@@ -30,6 +31,8 @@ export function turnsRound(t: number, at: number, goes: 1 | -1) {
     way = turned ? -goes : goes;
   return {
     turned,
+    /** Last of all drawn before it: what is on its head has turned so far. */
+    before: [faceSlides(way * dipped(0))],
     act(s: MoveStage) {
       const head = dipped(0),
         body = dipped(LATE.body),
@@ -46,21 +49,26 @@ export function turnsRound(t: number, at: number, goes: 1 | -1) {
 }
 /** Rolled up behind its back: in front and from the side it is the same there,
  *  so the side it grows out on can change. */
-const BEHIND_ITS_BACK: TailPose = { bends: [70, 112, 150, 178, 196] };
+const BEHIND_ITS_BACK: TailPose = { bends: [70, 106, 136, 156, 168] };
 /** So long a tail goes in behind the back, and out on the other side: it is
  *  the last to get there. */
-const TAIL = { goes: 0.34, comes: 0.5 } as const;
+const TAIL = { goes: 0.34, comes: 0.5 } as const,
+  /** Its flame is out once it is so far round. */
+  FLAME_OUT = 0.3;
 /** One that grows on the picture's other side after the turn sweeps round
- *  behind: `before` and `after` are how it is held. */
+ *  behind: `before` and `after` are how it is held. Its flame, `fire` high, is
+ *  drawn in as it goes and is out behind the back, and comes up again. */
 export function tailRound(
   t: number,
   at: number,
-  before: TailPose,
-  after: TailPose,
+  { before, after, fire }: { before: TailPose; after: TailPose; fire: number },
 ): TailPose {
-  return t < at
-    ? tailBetween(before, BEHIND_ITS_BACK, ease(t, at - TAIL.goes, at))
-    : tailBetween(BEHIND_ITS_BACK, after, ease(t, at, at + TAIL.comes));
+  const behind =
+    t < at ? ease(t, at - TAIL.goes, at) : 1 - ease(t, at, at + TAIL.comes);
+  return {
+    ...tailBetween(t < at ? before : after, BEHIND_ITS_BACK, behind),
+    fire: fire * Math.max(0, 1 - behind / FLAME_OUT),
+  };
 }
 /** All a turn takes, from its first dip to its last ear. */
 export const TURN_LASTS = DIPS + COMES_UP + LATE.ears;

@@ -23,7 +23,9 @@ const DID_IT_FOLLOW_US = lineIn(5, "ep3-n1-pyranda-follow");
  *  stairs, one after the other. */
 const { hears: HEARS } = GETS_ITS_BREATH,
   LOOKS = { eyes: HEARS, head: HEARS + 0.2, body: HEARS + 0.52 } as const,
-  PANTS = 2.8;
+  PANTS = 2.8,
+  /** With the third breath. */
+  EYES_OPEN = [0.7, 0.86] as const;
 /** Voltkit: glad, when it sees that Pyranda only pants; and then its eyes are on
  *  that one's face, and on the stairs when something drips there. */
 const VOLTKIT_LOOKS: readonly FaceMark[] = [
@@ -51,19 +53,27 @@ function tailAt(t: number, afraid: number): TailPose {
 function listening(pyranda: Actor, t: number): Actor {
   const hears = ease(t, LOOKS.eyes - 0.1, LOOKS.eyes + 0.15),
     head = ease(t, LOOKS.head, LOOKS.head + 0.28),
-    pants = (1 - 0.8 * hears) * Math.sin(TURN * PANTS * t);
+    still = 1 - 0.8 * hears,
+    pants = still * Math.sin(TURN * PANTS * t),
+    earsLate = still * Math.sin(TURN * (PANTS * t - 0.16)),
+    // (Out of its mouth as it sinks.)
+    breathesOut = Math.cos(TURN * PANTS * t) < 0;
   return {
     ...{ ...pyranda, facing: "down", mood: "worried" },
     gaze: t < LOOKS.eyes ? undefined : "left",
-    mouth: t < LOOKS.eyes ? "open" : "small",
+    mouth: t < LOOKS.eyes && breathesOut ? "open" : "small",
     arms: both(FRONT.lap),
     tail: tailAt(t, 0),
-    turned: { ears: mix(EARS.tired + 0.05 * pants, EARS.listen, hears) },
+    before: turnsRound(t, LOOKS.body, -1).before,
+    turned: { ears: mix(EARS.tired + 0.14 * earsLate, EARS.listen, hears) },
     act(s) {
-      s.p.head.y += 1.9 * pants;
-      s.squash(1 - 0.018 * pants, 1 + 0.03 * pants);
+      // (Up with the breath, head and shoulders, over a seat that stays.)
+      s.p.head.y -= 1.3 * pants;
+      s.squash(1 - 0.016 * pants, 1 + 0.026 * pants);
       tilts(s, -9 * head);
-      s.shut(blinks(t, [LOOKS.head + 0.04]));
+      s.shut(
+        Math.max(1 - ease(t, ...EYES_OPEN), blinks(t, [LOOKS.head + 0.04])),
+      );
       turnsRound(t, LOOKS.body, -1).act(s);
     },
   };
@@ -80,6 +90,7 @@ function asking(pyranda: Actor, t: number): Actor {
     mouth: saying(DID_IT_FOLLOW_US, t, "small" as const, "worried"),
     tail: tailAt(t, afraid),
     glows: mix(1, 0.55, afraid),
+    before: turnsRound(t, LOOKS.body, -1).before,
     act(s) {
       alive(s, t, 4, 0.7);
       s.move(0, -2.2 * bump(t, ...BACKS));

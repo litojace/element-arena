@@ -68,10 +68,11 @@ function stepsAside(pyranda: Actor, t: number): Actor {
     ...{ mood: "worried", gaze: undefined, mouth: "small", legs: gait.legs },
     at: { x, y: mix(FIRST.pyranda.y, SWAPPED.pyranda.y, k), up: 0 },
     arms: strides("pyranda", ARMS * gait.swing),
-    tail: {
-      ...tailRound(t, UP_AT, TAILS.low, swung(TAILS.low, 8 * gait.swing)),
+    tail: tailRound(t, UP_AT, {
+      ...{ before: TAILS.low, after: swung(TAILS.low, 8 * gait.swing) },
       fire: 0.7,
-    },
+    }),
+    before: turnsRound(t, UP_AT, 1).before,
     act(s) {
       alive(s, t, 7, 0.5);
       bows(s, 7);
@@ -119,15 +120,12 @@ export const KNEES_STILL_SHAKE: Clip = {
                   up,
                 ),
               ),
-              tail: {
-                ...tailRound(
-                  t,
-                  UP_AT,
-                  swung(swaying(TAILS.low, t, 4), 7 * knees.free),
-                  TAILS.low,
-                ),
+              tail: tailRound(t, UP_AT, {
+                before: swung(swaying(TAILS.low, t, 4), 7 * knees.free),
+                after: TAILS.low,
                 fire: 0.6 + 0.9 * bump(t, ...PUFFS),
-              },
+              }),
+              before: turnsRound(t, UP_AT, 1).before,
               act(s) {
                 alive(s, t, 7, 0.9);
                 tilts(s, -4 + 6 * bump(t, 0.25, 0.7) + 2 * sinks);
