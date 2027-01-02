@@ -30,9 +30,8 @@ const panelOf = (comic: string, page: string) =>
 /** A comic's panels by their page's id, "-" for each without music. */
 function readTo(id: string) {
   const comic = comicById(id)!;
-  const { under } = musicOf(comic) ?? {};
   return comic.pages.flatMap((page) =>
-    page.panels.map((panel) => (under?.has(panel) ? page.id : "-")),
+    page.panels.map((panel) => (withoutMusic(panel) ? "-" : page.id)),
   );
 }
 
@@ -41,7 +40,7 @@ describe("the pieces", () => {
     for (const comic of COMICS) {
       const piece = READING_MUSIC[comic.id.split(".")[0]];
       expect(piece, comic.id).toBeDefined();
-      expect(musicOf(comic)?.track ?? piece, comic.id).toBe(piece);
+      expect(musicOf(comic) ?? piece, comic.id).toBe(piece);
     }
     for (const chapter of Object.keys(READING_MUSIC))
       expect(
@@ -151,7 +150,6 @@ describe("under a page", () => {
   const night = panelOf("ch1.oneNight", "down-the-well");
   const plain: ComicPanel = { ...noisy, cues: [], sound: {} };
   const TRACK = READING_MUSIC.ch1;
-  const MUSIC = { track: TRACK, under: new Set([noisy, plain]) };
   beforeEach(() => {
     vi.useFakeTimers();
     vi.clearAllMocks();
@@ -159,7 +157,7 @@ describe("under a page", () => {
   afterEach(() => void vi.useRealTimers());
 
   it("comes only when it is told to, and leaves with the comic", () => {
-    const page = new ComicSoundscape(audio, MUSIC);
+    const page = new ComicSoundscape(audio, TRACK);
     page.play(noisy);
     expect(reading.play).not.toHaveBeenCalled();
     page.startMusic();
@@ -169,7 +167,7 @@ describe("under a page", () => {
   });
 
   it("goes down with the page's sounds, its notes and its silences", () => {
-    const page = new ComicSoundscape(audio, MUSIC);
+    const page = new ComicSoundscape(audio, TRACK);
     page.play(noisy);
     const stretches = quietStretches(noisy);
     const seen = new Set<number>();
@@ -183,7 +181,7 @@ describe("under a page", () => {
   });
 
   it("is gone on a page without music, and slowly back after it", () => {
-    const page = new ComicSoundscape(audio, MUSIC);
+    const page = new ComicSoundscape(audio, TRACK);
     page.play(plain);
     page.play(night);
     expect(level()).toBe(0);
@@ -193,6 +191,15 @@ describe("under a page", () => {
     const [to, seconds] = reading.level.mock.lastCall!;
     expect(to).toBeGreaterThan(0);
     expect(seconds).toBeGreaterThan(2);
+  });
+
+  it("is the same under a copy of a panel: the stage shows copies", () => {
+    // (comic-stage.ts puts each page it makes in the place of the comic's.)
+    const page = new ComicSoundscape(audio, TRACK);
+    page.play({ ...panelOf("ch1.oneNight", "hummed-back") });
+    expect(level()).toBe(0);
+    page.play({ ...plain });
+    expect(level()).toBe(1);
   });
 
   it("a comic with none never asks for any", () => {

@@ -8,7 +8,7 @@
  * the page (owner, 31 Dec: "nó kiểu lấn át tiếng chính"). The music the
  * chapter is read to (reading-music.ts) gives way with them, by as much.
  */
-import type { ReadingPlayer } from "../../music/reading-song";
+import type { ReadingPlayer, ReadingTrack } from "../../music/reading-song";
 import type { BedLayer, BedPlayer } from "../../sounds/sound-beds";
 import { BED_IDS } from "../../sounds/sound-files";
 import { panelCues, type CueHow } from "./comic-cues";
@@ -17,7 +17,7 @@ import type { ComicPanel } from "./comic-types";
 import { COMIC_CUES } from "./cues";
 import { stopsAfter } from "./cues/cue";
 import { HEARD_MS } from "./cues/heard-for";
-import type { ComicMusic } from "./reading-music";
+import { withoutMusic } from "./reading-music";
 import { placeOf } from "./soundscapes";
 import { PLACES, type PlaceId } from "./soundscapes/places";
 
@@ -148,12 +148,12 @@ export class ComicSoundscape {
           reading: ReadingPlayer;
         })
       | undefined,
-    private readonly music?: ComicMusic,
+    private readonly music?: ReadingTrack,
   ) {}
 
   /** Nothing of the comic is still to come over the line: its music may. */
   startMusic() {
-    if (this.music) void this.audio?.reading.play(this.music.track);
+    if (this.music) void this.audio?.reading.play(this.music);
   }
 
   /** This panel just began to play. */
@@ -162,7 +162,7 @@ export class ComicSoundscape {
     this.startedAt = performance.now();
     this.quiet = quietStretches(panel, how);
     this.base = panel.sound?.soft ?? 1;
-    this.musical = !!this.music?.under.has(panel);
+    this.musical = !withoutMusic(panel);
     this.goTo(placeOf(panel));
     this.timeLevels();
   }

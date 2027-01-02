@@ -41,6 +41,9 @@ export interface PanelSound {
   /** Nobody's gesture makes a sound in it (acting/gesture-sounds.ts), and why:
    *  what is light elsewhere is meant tenderly here. */
   plain?: string;
+  /** No music under it though its place has some, and why: because of the
+   *  panels round it (reading-music.ts writes it). */
+  noMusic?: string;
 }
 
 /** One more sound of what a panel shows (ComicPanel.cues has the same). */

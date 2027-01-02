@@ -46,38 +46,53 @@ export const READING_MUSIC: Readonly<Record<string, ReadingTrack>> = {
   c8: piece(finale, 174.5589375, 0.1443),
 };
 
-/** What a comic is read to, and the panels it is under. */
-export interface ComicMusic {
-  track: ReadingTrack;
-  under: ReadonlySet<ComicPanel>;
+/** The piece a comic is read to, if its chapter has one and the comic a page
+ *  for it. */
+export function musicOf({ id, pages }: Comic): ReadingTrack | undefined {
+  const musical = pages.some((page) =>
+    page.panels.some((p) => !withoutMusic(p)),
+  );
+  return musical ? READING_MUSIC[id.split(".")[0]] : undefined;
 }
 
-/** The piece a comic is read to, if its chapter has one and the comic
- *  a page for it. */
-export function musicOf({ id, pages }: Comic): ComicMusic | undefined {
-  const track = READING_MUSIC[id.split(".")[0]];
-  const under = musicalPanels(pages.flatMap(({ panels }) => panels));
-  return track && under.size ? { track, under } : undefined;
-}
-
-/** Why no music is under a panel for its own sake, if none is on purpose. */
+/** Why no music is under a panel, if none is on purpose. */
 export function withoutMusic(panel: ComicPanel): string | undefined {
   const place = placeOf(panel);
-  return silenceOf(panel) ?? (place && PLACES[place].noMusic);
+  return (
+    silenceOf(panel) ?? panel.sound?.noMusic ?? (place && PLACES[place].noMusic)
+  );
 }
 
+const AFTER_THE_NOTE =
+  "The eighth note is the one its piece never plays: none from there on.";
+const ALONE = "Alone among panels without: it would come only to go again.";
+
 /**
- * The panels of a comic with music under them. Besides those without it for
- * their own sake: the eighth note is the one the finale's piece never plays,
- * so from that note to the comic's end there is none; and none is under a
- * panel alone among ones without, where it would come only to go again.
+ * The comic with why there is no music written on the panels that have none
+ * because of others. (On the panel itself: the stage shows copies of them.)
  */
-function musicalPanels(panels: readonly ComicPanel[]): Set<ComicPanel> {
+export function withMusicRests(comic: Comic): Comic {
+  const panels = comic.pages.flatMap((page) => page.panels);
   const note = panels.findIndex(({ cues }) =>
     cues?.some(({ cue }) => cue === "eighthNote"),
   );
   const end = note < 0 ? panels.length : note;
   const has = panels.map((p, i) => i < end && !withoutMusic(p));
-  const alone = (i: number) => panels.length > 1 && !has[i - 1] && !has[i + 1];
-  return new Set(panels.filter((_, i) => has[i] && !alone(i)));
+  const why = (i: number) => {
+    if (i >= end) return AFTER_THE_NOTE;
+    if (panels.length > 1 && has[i] && !has[i - 1] && !has[i + 1]) return ALONE;
+  };
+  let i = 0;
+  return {
+    ...comic,
+    pages: comic.pages.map((page) => ({
+      ...page,
+      panels: page.panels.map((panel) => {
+        const noMusic = why(i++);
+        return noMusic
+          ? { ...panel, sound: { ...panel.sound, noMusic } }
+          : panel;
+      }),
+    })),
+  };
 }
