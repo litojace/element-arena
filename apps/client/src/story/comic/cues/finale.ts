@@ -3,6 +3,8 @@
  * seven the Keepers hold, which are in it too, so it stands alone when its
  * panel is read again. In the room it begins at the press and its panel
  * opens under it (story/finale/last-note.ts).
+ * `highDo` is the player's note alone, a Keeper's in length: the eighth key
+ * of the Plaza's fountain (plaza/notes/note-sounds.ts).
  * `sevenHeld` is that chord waiting; the room plays it round and round.
  * `heldDo` to `heldTi` are its notes one by one, as the Octave builds it up
  * (story/octave/octave-sounds.ts): each Keeper in its own voice.
@@ -10,6 +12,7 @@
 import { fromDb } from "../../../sfx-recipes";
 import type { SfxRecipe } from "../../../sfx";
 import type { CueSpec } from "./cue";
+import { keeperNoteRecipe } from "./notes";
 
 /** The seven in fifths, FA at the bottom (cut-last-note.py has why). */
 const SEVEN = {
@@ -73,6 +76,11 @@ export const FINALE_CUES = {
         ...HELD,
       ],
     },
+  },
+  highDo: {
+    recording: "story-high-do",
+    clear: 2500,
+    recipe: keeperNoteRecipe(1046.5),
   },
   sevenHeld: {
     recording: "story-seven-held",

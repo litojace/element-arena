@@ -198,8 +198,8 @@ export interface Guest {
   /**
    * Fetch and paint its art, before the comic opens: what the poses `seen`
    * show of it (all of it, if none are named). `rest` is asked before each
-   * small piece of work (pace.ts). `sharp`: px a unit it fills at its
-   * biggest, if it is to be painted for that and not as usual (sharpness.ts).
+   * small piece of work (pace.ts). `sharp`: px a unit it is to be
+   * painted from, if that is more than usual (Sharpness.guests).
    */
   prepare(
     seen?: readonly PoseOrder[],
