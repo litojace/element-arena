@@ -1,6 +1,6 @@
 /**
  * Things in a place that move by drawings: one picture holds a loop's
- * drawings side by side (painted by scenery/paint/, played by
+ * drawings side by side (from scenery/paint/ or scripts/comic-blender, played by
  * loop-nodes.ts), and every fire or the like there plays it at its own place
  * and size. Places are in the frame's units (scenery/vale-frame.ts FRAME),
  * rows from the top.
@@ -22,10 +22,13 @@ export const LOOPS = {
   "fire-loop": { drawings: 16, w: 187.5, h: 460, root: 450, tall: 370 },
   /** One flame off a log or its coals: a hearth's fire is two or three. */
   "log-flame": { drawings: 16, w: 110, h: 250, root: 242, tall: 175 },
+  /** Two soft wisps out of a spout, by turns. */
+  "teapot-steam": { drawings: 40, w: 160, h: 360, root: 345, tall: 290 },
 } satisfies Record<string, LoopSheet>;
 export type LoopName = keyof typeof LOOPS;
 
-/** One of them: its root's middle, and how tall it stands. */
+/** One of them: its root's middle, and how tall it stands. Where the piece is
+ *  anchored to the panel's left foot, `x` counts from that picture's left. */
 export interface LoopPlay {
   x: number;
   y: number;

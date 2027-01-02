@@ -729,7 +729,7 @@
     ]
   },
   "hearth_skies": {
-    "inputs": "9f142ee85a39c784a9db4e5b6b1087c0cf5eee67ad0ddac1726d0635cbbf49da",
+    "inputs": "9794dc4376af5b060072e4b556c8e8a6215f10d00f09792db9b693326dff686f",
     "scripts": [
       "scripts/comic-blender/hearth_skies/__init__.py",
       "scripts/comic-blender/hearth_skies/air.py",
@@ -740,6 +740,8 @@
       "scripts/comic-blender/hearth_skies/night_clouds.py",
       "scripts/comic-blender/hearth_skies/pictures.py",
       "scripts/comic-blender/hearth_skies/storm.py",
+      "scripts/comic-blender/hearth_skies/storm_back.py",
+      "scripts/comic-blender/hearth_skies/storm_front.py",
       "scripts/comic-blender/hearth_skies/up.py",
       "scripts/comic-blender/hearth_skies/views.py",
       "scripts/comic-blender/trails_end/clouds.py",
@@ -748,7 +750,8 @@
     "pictures": [
       "hearthhollow-dusk",
       "hearthhollow-sky-up",
-      "hearthhollow-storm",
+      "hearthhollow-storm-back",
+      "hearthhollow-storm-front",
       "peaks-clouds-dawn",
       "peaks-clouds-dusk",
       "peaks-clouds-night"
@@ -1902,6 +1905,18 @@
       "gardens-row-lit",
       "gardens-row-strays",
       "gardens-row-window"
+    ]
+  },
+  "teapot_steam": {
+    "inputs": "eb66db776f94ea7ac54bb6dfdd60280765fc00c32a20e7e2c4a1de1e28ade4d7",
+    "scripts": [
+      "scripts/comic-blender/teapot_steam/__init__.py",
+      "scripts/comic-blender/teapot_steam/pictures.py",
+      "scripts/comic-blender/teapot_steam/sheet.py",
+      "scripts/comic-blender/teapot_steam/steam.py"
+    ],
+    "pictures": [
+      "teapot-steam"
     ]
   },
   "trails_end": {

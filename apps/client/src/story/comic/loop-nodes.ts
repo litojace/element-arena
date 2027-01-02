@@ -39,8 +39,9 @@ function playing(play: LoopPlay, sheet: LoopSheet, picture: HTMLImageElement) {
 export function looping(
   { of, plays }: { of: LoopSheet; plays: readonly LoopPlay[] },
   picture: HTMLImageElement,
+  anchor?: "left",
 ): HTMLElement[] {
-  const box = sceneBox("sc-loops");
+  const box = sceneBox("sc-loops", anchor);
   box.append(...plays.map((play) => playing(play, of, picture)));
   return [box];
 }

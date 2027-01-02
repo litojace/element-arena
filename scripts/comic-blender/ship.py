@@ -110,6 +110,15 @@ def faded_out(im, box, over=70):
     return out
 
 
+def thins_left(im, start, end):
+    """A cloud whose left end thins out to nothing, between these units of the
+    picture: where it slides in, it must not end in a cut edge."""
+    t = np.clip((np.arange(im.width) * 3600 / im.width - start) / (end - start), 0, 1)
+    out = im.copy()
+    out.putalpha(Image.fromarray((np.asarray(im.getchannel("A"), float) * (t * t * (3 - 2 * t))[None, :]).round().astype(np.uint8)))
+    return out
+
+
 def burning(im, colours, denser):
     """A light in other colors, by how dense it is: `colours` and `denser` (what
     its density is taken times) at stops from 0 to 255, straight between them."""
@@ -175,6 +184,9 @@ def main():
         if abs(im.width / im.height * size[1] / size[0] - 1) > 0.03:
             raise SystemExit(f"{name}: its render is {im.width} x {im.height}, which {size[0]} x {size[1]} would squeeze: give it a CUT, or render its --window")
         made[name] = (im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA") if im.size != size else im), quality
+    for name, ends in getattr(place, "THINS_LEFT", {}).items():     # only what is as wide as the frame
+        if name in made:
+            made[name] = thins_left(made[name][0], *ends), made[name][1]
     for name, glow in getattr(place, "BURNING", {}).items():
         if name in made:
             made[name] = burning(made[name][0], *glow), made[name][1]
