@@ -1,10 +1,8 @@
 // In the harness page: how much of the real Inkpurr's shadow shows past him,
 // by where it falls. The raid is "find the one with a shadow", so a new
-// design may never show less of it than the first 2.0 one did.
-import { INKPURR_A } from "../../apps/client/src/boss-redesign/inkpurr/design-a";
+// design may never show less of it than
+// shadow-floor.ts.
 import { potBuild } from "../../apps/client/src/boss-redesign/inkpurr-pot/build";
-import firstPage from "../../apps/client/src/boss-redesign/painted/inkpurr-a.json";
-import firstUrl from "../../apps/client/src/boss-redesign/painted/inkpurr-a.webp?url";
 import potPage from "../../apps/client/src/boss-redesign/painted/inkpurr-pot.json";
 import potUrl from "../../apps/client/src/boss-redesign/painted/inkpurr-pot.webp?url";
 import {
@@ -43,20 +41,15 @@ function shown(him: Shipped, pose: Pose, falls: number) {
     if (shadow(at) > THERE && over(at) < THERE) count++;
   return Math.round(count / FINE ** 2);
 }
-/** Square units of shadow seen, in the first 2.0 design and in the one in use. */
+/** Square units of shadow seen in each pose, for each way it falls. */
 export async function shadowSeen(poses: Pose[], falling: number[]) {
-  const first = await shipped(INKPURR_A.build, firstPage, firstUrl),
-    pot = await shipped(potBuild, potPage, potUrl);
+  const pot = await shipped(potBuild, potPage, potUrl);
   return poses.flatMap((pose) =>
-    falling.map((turn) => {
-      const falls = (turn * Math.PI) / 180;
-      return {
-        facing: pose.facing,
-        phase: pose.cue.phase,
-        falls: turn,
-        first: shown(first, pose, falls),
-        now: shown(pot, pose, falls),
-      };
-    }),
+    falling.map((turn) => ({
+      facing: pose.facing,
+      phase: pose.cue.phase,
+      falls: turn,
+      now: shown(pot, pose, (turn * Math.PI) / 180),
+    })),
   );
 }
