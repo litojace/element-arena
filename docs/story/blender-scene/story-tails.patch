@@ -260,7 +260,7 @@ index 5d81262ea..b1d3e1c6c 100644
    });
    for (const e of all(panel, "[data-keep-clear]"))
 diff --git a/apps/client/src/story/comic/bubbles/place-costs.ts b/apps/client/src/story/comic/bubbles/place-costs.ts
-index 0a0b8bfc0..c3fd411ae 100644
+index 0a0b8bfc0..b071b7a65 100644
 --- a/apps/client/src/story/comic/bubbles/place-costs.ts
 +++ b/apps/client/src/story/comic/bubbles/place-costs.ts
 @@ -6,8 +6,10 @@
@@ -360,7 +360,7 @@ index 0a0b8bfc0..c3fd411ae 100644
  /**
   * How well a tail alone says who speaks: it ends nearer its own speaker's
   * head than anyone else's, and crosses nobody's face, no other bubble and
-@@ -294,26 +334,24 @@ function tailTrouble(
+@@ -294,33 +334,31 @@ function tailTrouble(
    let crossed =
      drawn.filter((o) => o !== tail && tailsCross(tail, o)).length *
      (TANGLED / 2);
@@ -393,24 +393,46 @@ index 0a0b8bfc0..c3fd411ae 100644
 +  /** The ways it was made of. */
 +  start: Start;
    bubbles: Bubble[];
-   /** By line: its name must show, since its tail, or that of the ones
-    *  joined after it, doesn't say who speaks. */
-@@ -372,10 +410,37 @@ export function judge(
+-  /** By line: its name must show, since its tail, or that of the ones
+-   *  joined after it, doesn't say who speaks. */
++  /** By line: its tail doesn't say who speaks; once it is drawn (asDrawn), its
++   *  name must show for it, or for the ones joined after it. */
+   unsure: boolean[];
+ }
+ 
+-/** A whole start looked at closely, with its tails drawn. */
++/** A whole start looked at closely, with its tails drawn to their full length. */
+ export function judge(
+   start: Start,
+   speeches: Speech[],
+@@ -372,10 +410,47 @@ export function judge(
        cost += tailTrouble(tail, bubble, goal, before, standing, map).crossed;
      });
    });
-+  // A tail cut short ends further off: as it is drawn it still has to say who.
-+  const asDrawn = bubbles.map(offItsOwn);
-+  bubbles.forEach((bubble, i) => {
-+    unsure[i] ||= pointing.includes(bubble) && !saysWho(asDrawn[i], map);
-+  });
++  return { cost, start, bubbles, unsure };
++}
++
++/**
++ * The placement taken, as it is drawn: its tails cut short of who they point
++ * at, and who needs their name for it. (Not in `judge`, which looks at
++ * hundreds.)
++ */
++export function asDrawn(taken: Placement, map: PanelMap): Placement {
++  const bubbles = taken.bubbles.map(offItsOwn);
++  const follows = (i: number) => bubbles[i]?.speech.follows;
++  // (A tail cut short ends further off.)
++  const unsure = bubbles.map(
++    (bubble, i) =>
++      taken.unsure[i] || (!follows(i + 1) && !saysWho(bubble, map)),
++  );
    // Of those joined, the first has the name: over a later one it would be in
    // the seam.
    for (let i = unsure.length - 1; i > 0; i--)
-     if (unsure[i] && speeches[i].follows)
-       [unsure[i - 1], unsure[i]] = [true, false];
+-    if (unsure[i] && speeches[i].follows)
+-      [unsure[i - 1], unsure[i]] = [true, false];
 -  return { cost, bubbles, unsure };
-+  return { cost, start, bubbles: asDrawn, unsure };
++    if (unsure[i] && follows(i)) [unsure[i - 1], unsure[i]] = [true, false];
++  return { ...taken, bubbles, unsure };
 +}
 +
 +/** Whether each tail of a bubble ends clearly nearest who it points at. */
@@ -435,10 +457,18 @@ index 0a0b8bfc0..c3fd411ae 100644
 +  return { ...bubble, tails };
  }
 diff --git a/apps/client/src/story/comic/bubbles/placement.ts b/apps/client/src/story/comic/bubbles/placement.ts
-index 868b0a745..c1a077619 100644
+index 868b0a745..c5ab9129f 100644
 --- a/apps/client/src/story/comic/bubbles/placement.ts
 +++ b/apps/client/src/story/comic/bubbles/placement.ts
-@@ -66,6 +66,12 @@ const WIDE: Width = { free: 400, carried: 1200, fromOne: 60 };
+@@ -15,6 +15,7 @@ import type { PanelMap } from "./panel-map";
+ import {
+   aloneCost,
+   amongCost,
++  asDrawn,
+   EDGE,
+   judge,
+   reachOf,
+@@ -66,6 +67,12 @@ const WIDE: Width = { free: 400, carried: 1200, fromOne: 60 };
  /** What the whole of a good panel costs at most, by the line. */
  const GOOD = 60;
  
@@ -451,18 +481,19 @@ index 868b0a745..c1a077619 100644
  /** Of the starts at the end, how many get the last touch (nudge.ts). */
  const FINISHED = 6;
  
-@@ -263,8 +269,49 @@ function keepBest(starts: Start[], joining: number | undefined, width: Width) {
-   return [...fair, ...more].slice(0, most);
- }
+@@ -265,6 +272,51 @@ function keepBest(starts: Start[], joining: number | undefined, width: Width) {
  
--/** Give every line its bubble. */
-+/**
-+ * Give every line its bubble. First by how everyone stands; only if one of
-+ * them then lies on its own speaker as they bob (living-edge.ts) is it moved,
-+ * as little as will do, or, with no good room near by, is a place looked for
-+ * again.
-+ */
+ /** Give every line its bubble. */
  export function* placing(speeches: Speech[], map: PanelMap): Sliced<Placement> {
++  return asDrawn(yield* chosen(speeches, map), map);
++}
++
++/**
++ * First by how everyone stands; only if one of them then lies on its own
++ * speaker as they bob (living-edge.ts) is it moved, as little as will do, or,
++ * with no good room near by, is a place looked for again.
++ */
++function* chosen(speeches: Speech[], map: PanelMap): Sliced<Placement> {
 +  const standing = yield* bestOf(speeches, map);
 +  const living = { ...map, living: true };
 +  const start = weighedIn(living, standing.start, speeches, map);
@@ -973,10 +1004,10 @@ index c65cfc367..7d43ea339 100644
  in Vietnamese and Spanish at 844×390, and on an island phone and a desktop
  (`tests/visual/story-comics-every.spec.ts`):
 diff --git a/tests/unit/comic-bubbles.test.ts b/tests/unit/comic-bubbles.test.ts
-index b5f43e83f..80f856ecd 100644
+index b5f43e83f..020b7f4cb 100644
 --- a/tests/unit/comic-bubbles.test.ts
 +++ b/tests/unit/comic-bubbles.test.ts
-@@ -26,6 +26,11 @@ import type {
+@@ -26,10 +26,16 @@ import type {
    PanelMap,
  } from "../../apps/client/src/story/comic/bubbles/panel-map";
  import { finish } from "../../apps/client/src/story/comic/bubbles/in-slices";
@@ -988,7 +1019,12 @@ index b5f43e83f..80f856ecd 100644
  import { nudged } from "../../apps/client/src/story/comic/bubbles/nudge";
  import {
    aloneCost,
-@@ -46,12 +51,14 @@ import {
+   amongCost,
++  asDrawn,
+   judge,
+   trialsOf,
+ } from "../../apps/client/src/story/comic/bubbles/place-costs";
+@@ -46,12 +52,14 @@ import {
  } from "../../apps/client/src/story/comic/bubbles/tail";
  import {
    melts,
@@ -1003,7 +1039,7 @@ index b5f43e83f..80f856ecd 100644
    Comic,
    ComicBubble,
  } from "../../apps/client/src/story/comic/comic-types";
-@@ -410,38 +417,60 @@ describe("whose name is lettered", () => {
+@@ -410,38 +418,60 @@ describe("whose name is lettered", () => {
    });
  });
  
@@ -1094,7 +1130,7 @@ index b5f43e83f..80f856ecd 100644
    const width = 640;
    /** By row: how many px of it are somebody's, up to each. */
    const rows = new Map<number, number[]>();
-@@ -699,6 +728,24 @@ describe("where bubbles go", () => {
+@@ -699,6 +729,24 @@ describe("where bubbles go", () => {
      expect(unsure).toEqual([true]);
    });
  
@@ -1110,7 +1146,7 @@ index b5f43e83f..80f856ecd 100644
 +      const [fit] = trialsOf(said);
 +      const body = { x: 260, y: 70, a: fit.a, b: fit.b };
 +      const ways = [{ body, fit, cost: 0 }];
-+      return judge({ ways, cost: 0 }, [said], pair).unsure;
++      return asDrawn(judge({ ways, cost: 0 }, [said], pair), pair).unsure;
 +    };
 +    expect(unsureAt(0)).toEqual([false]);
 +    expect(unsureAt(14)).toEqual([true]);
@@ -1119,7 +1155,7 @@ index b5f43e83f..80f856ecd 100644
    // Voltkit head down, chapter 7 on a desktop, 22 Dec: the name was drawn in
    // the seam, and the tail stopped at the feet in the air.
    it("names the first of two joined when their tail can't tell", () => {
-@@ -861,6 +908,8 @@ describe("where bubbles go", () => {
+@@ -861,6 +909,8 @@ describe("where bubbles go", () => {
          { who: "voltkit's echo", x: 470, y: 165, r: 21 },
          { who: "auralynx's echo", x: 567, y: 165, r: 20 },
        ]);
@@ -1128,7 +1164,7 @@ index b5f43e83f..80f856ecd 100644
        const says = (who: number, text: string, more: Partial<Speech>) =>
          speech(street, who, text, {
            pieces: piecesOf(text, "ja"),
-@@ -994,7 +1043,7 @@ describe("where bubbles go", () => {
+@@ -994,7 +1044,7 @@ describe("where bubbles go", () => {
      ]);
      const goal = { figure: behind.figures[0] };
      const body = { x: 430, y: 92, a: 60, b: 30 };
@@ -1137,7 +1173,7 @@ index b5f43e83f..80f856ecd 100644
      const tail = tailTo(body, goal, look, 1, behind);
      expect(crossings(tail, goal, behind)).toBe(0);
    });
-@@ -1008,7 +1057,7 @@ describe("where bubbles go", () => {
+@@ -1008,7 +1058,7 @@ describe("where bubbles go", () => {
      ]);
      const goal = { figure: court.figures[0] };
      const body = { x: 337, y: 66, a: 100, b: 43 };
@@ -1146,7 +1182,7 @@ index b5f43e83f..80f856ecd 100644
      const tail = tailTo(body, goal, look, 1, court);
      expect(brushes(tail, goal, court, 1)).toBe(0);
      // (With nobody there it swings.)
-@@ -1024,22 +1073,76 @@ describe("where bubbles go", () => {
+@@ -1024,22 +1074,76 @@ describe("where bubbles go", () => {
      const map = panelWith([{ who: "a", x: 200, y: 130 }]);
      const figure = { ...map.figures[0], mouth: { x: 150, y: 95 } };
      const body = { x: 320, y: 95, a: 60, b: 30 };
