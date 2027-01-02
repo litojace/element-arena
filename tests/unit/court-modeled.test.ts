@@ -141,7 +141,9 @@ it("a duel court, a raid arena and a Spire zone each have an id and a folder", (
     expect(layout.folder).toBe(id.replaceAll("-", "_"));
     // Every part is one render.py knows, at a scale of its own.
     for (const [part, scale] of partsOf(layout)) {
-      expect(part).toMatch(/^(court|dress|around|(cover|shade|lit|side)-\d+)$/);
+      expect(part).toMatch(
+        /^(court|dress|around|bare|finds|(cover|shade|lit|side)-\d+)$/,
+      );
       expect(scale, part).toBeGreaterThan(0);
     }
   }
