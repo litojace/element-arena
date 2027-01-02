@@ -27,15 +27,20 @@ export const LENT_LAYERS: ReadonlySet<Part> = new Set<Part>([
   "backpiece",
   "earFar",
 ]);
+/** In profile this arm is behind the body too, and never changes: only the
+ *  near one is raised. */
+const FAR_ARM: Part = "armL";
 
 /**
- * Whether a view may show a part as another's picture. In a tailored costume
+ * Whether a view may show a part as another's picture. From the right that
+ * goes for the far arm of any look. In a tailored costume
  * (skins/tailored/), whose right view is the left one mirrored throughout,
  * that goes for all but the eyes, whose pictures change with the mood: half
  * of its profile is neither painted nor kept in memory.
  */
 export const mayBorrow = (dir: Facing, part: Part, tailored: boolean) =>
-  LENT_LAYERS.has(part) || (tailored && dir === "right" && part !== "eyes");
+  LENT_LAYERS.has(part) ||
+  (dir === "right" && (part === FAR_ARM || (tailored && part !== "eyes")));
 
 /** How a drawing is mirrored (champion-redesign/kit.ts, creature-design.ts). */
 const TURN = "translate(200 0) scale(-1 1)";

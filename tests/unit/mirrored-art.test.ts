@@ -44,6 +44,23 @@ const bladesOf = (skin?: string) =>
 beforeEach(() => useRedesign(WHO, POLISHED[WHO]!));
 afterEach(() => useRedesign(WHO, null));
 
+// Shared, it makes room for the arms raised from behind (Tidefin had passed
+// what a champion's textures may take: redesign-texture-area.test.ts).
+describe("the far arm in profile", () => {
+  it("is one texture for the left and the right, and the near arm has its own in each", () => {
+    const keys = rigAssets(WHO, null, [...VIEWS]).map((a) => a.key),
+      arm = (dir: "left" | "right", which: "armL" | "armR") =>
+        rigKey(WHO, dir, which, "");
+    expect(keys).toContain(arm("left", "armL"));
+    expect(keys).not.toContain(arm("right", "armL"));
+    expect(mirroredArt.get(arm("right", "armL"))).toMatchObject({
+      key: arm("left", "armL"),
+      flipX: true,
+    });
+    expect(keys).toContain(arm("right", "armR"));
+  });
+});
+
 describe("a weapon on the back", () => {
   it("is drawn from behind and from the right as the other view's mirror", () => {
     const points = (dir: (typeof VIEWS)[number]) =>
