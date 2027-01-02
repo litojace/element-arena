@@ -5,7 +5,8 @@ import { COMICS } from "../../apps/client/src/story/comic/comics";
  * Whether everybody and everything a comic's page tells of has its picture.
  * The live cast covers the stills while it plays, and a still let go of or
  * never painted only logs: seven Keepers' silhouettes went from the film
- * without a test failing (2 Jan 2027).
+ * without a test failing (2 Jan 2027). And whether its painted scenery is
+ * there as the page shows: the finale opened on bare paper (2 Jan).
  */
 
 /** A picture drawn down to this many px a side still shows whether there is
@@ -53,6 +54,12 @@ export async function pictureProblems(page: Page): Promise<string[]> {
           if (!canvas.matches(".sc-live, .sc-water-art") && !shows(canvas))
             out.push(
               `panel ${i}: nothing on ${canvas.dataset.who ?? canvas.dataset.picture ?? ""} .${canvas.className}`,
+            );
+        // (A browser may show the page before an "async" one is drawn.)
+        for (const img of panel.querySelectorAll("img"))
+          if (!img.naturalWidth || img.decoding !== "sync")
+            out.push(
+              `panel ${i}: may show before ${img.dataset.picture ?? img.className}`,
             );
         told?.[i]?.actors.forEach((who, n) => {
           // (Its shadow tells whose it is too.)
