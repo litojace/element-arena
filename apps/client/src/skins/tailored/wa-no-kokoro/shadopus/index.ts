@@ -8,6 +8,7 @@ import { CUT, jacket } from "./jacket";
  * plate on the hood, with a throwing star in one arm and a scroll in another.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: [159, 165] },
   ownRight: true,
   dress: (view) => ({
     ...arms(view),

@@ -2,7 +2,7 @@
 
 How a garment is cut where a tail grows, seen from behind. Written for the six
 samples of 28 Dec 2026, which the owner approved that night ("Duyệt mẫu lưng áo
-nha"); every costume of the seven champions follows them.
+nha"); every costume of the eight champions follows them.
 
 ## What was wrong with the ring
 
@@ -72,6 +72,9 @@ A costume says how it takes the tail in its `overTail`
   whole on the body's layer; the tail's layer leaves out what the cloth covers
   and carries the edge that rides on it. When the tail swings there is always
   whole cloth behind that edge.
+  A cape wider than the body says with `out` where the tail comes out from under
+  it. The tail turns about the place where the riding edge starts (`backTail` in a
+  champion's joints), or the edge slides along the hem it belongs to.
 - **Flap** (`flap.ts`): a piece on the layer over the tail (`shoulder`), so it
   stays with the body while the tail swings under it. The tail nudges it a few
   degrees, a moment late (`nudgeFlap`, `champion-redesign/rig-limbs.ts`), where it

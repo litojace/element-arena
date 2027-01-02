@@ -1,8 +1,8 @@
-# Every costume of the seven champions, and how it takes the tail
+# Every costume of the eight champions, and how it takes the tail
 
 Drawn on 29 Dec 2026, after the owner approved the six samples. The rules are in
 [tails-and-clothes.md](tails-and-clothes.md). Read from each costume seen from
-behind on 29 Dec 2026.
+behind on 29 Dec 2026. Shadopus was added on 2 Jan 2027.
 
 - **Hem:** the garment runs whole over the root and its hem rides on the tail
   (`overTail`), cut a little longer behind where that is needed.
@@ -202,3 +202,37 @@ No costume, only colors, so nothing to do: Sapphire, Ashen, Coral, Lime Flame.
 
 Nothing to do in any of its 28 looks: its own scales lie over the root and over
 its clothes, so no opening was ever drawn.
+
+## Shadopus
+
+Its tail is its ninth arm. On a covered back its root is drawn a little lower and
+further in than on a bare one (`CURL_UNDER_CLOTH`), so the hem has it to lie on.
+
+| Costume                                 | Rarity    | Way  | Piece                                            | Why                                 |
+| --------------------------------------- | --------- | ---- | ------------------------------------------------ | ----------------------------------- |
+| Deepwater Rover (`wayfarer`)            | Rare      | None | The hip satchel, over the tail's root            | Bare skin below the cape            |
+| Indigo Tea (`moonlit-tea`)              | Rare      | Hem  | The yukata under its bow                         | Full length                         |
+| Nebula Illusionist (`astral-court`)     | Rare      | Hem  | The star cape, a little longer                   | Wider than the body: its own `out`  |
+| Nautilus Captain (`abyssal-expedition`) | Epic      | Hem  | The frock coat with its gold edge                | Its own hem is long enough          |
+| Deepwatch Oracle (`nova-vanguard`)      | Legendary | Hem  | The sonar jacket, its pale edge whole            | The edge is the main line           |
+| Kraken Captain (`sky-pirates`)          | Legendary | Hem  | The captain's coat, its half belt whole          | Two trims follow the hem            |
+| Tướng Hát Bội (`hon-viet`)              | Legendary | Flap | The gourd panel under its sash                   | It hangs there already              |
+| Inkshade (`hero-squad`)                 | Epic      | Hem  | The dark jacket, its violet band whole           | Its own hem is long enough          |
+| Mystery Club Sleuth (`neon-campus`)     | Epic      | Hem  | The tweed coat under its cape                    | No vent, as a closed back is calmer |
+| Times Square DJ (`stars-stripes`)       | Legendary | Hem  | The star jacket, its neon edge                   | The edge is the main line           |
+| Neon Octave (`starlight-idol`)          | Epic      | Hem  | The jacket with a keyboard along its hem         | The keys follow the hem             |
+| Brolly Top (`rainy-day`)                | Rare      | Hem  | The raincoat under its short cape                | As the two samples                  |
+| Pit Wall Strategist (`grand-prix`)      | Epic      | Hem  | The quilted jacket with its pink edge            | Its own hem is long enough          |
+| Royal Scribe (`sun-dynasty`)            | Legendary | Hem  | The linen robe, its sash ends short behind       | Full length, clear of the tail      |
+| Shinobi (`wa-no-kokoro`)                | Legendary | Hem  | The dark jacket under its sash                   | Full length                         |
+| Amhaengeosa (`arirang`)                 | Legendary | Hem  | The patched coat under its rope belt             | Loose cloth                         |
+| Xiake (`hua-yun`)                       | Legendary | Hem  | The ink-blue robe, its sash ends short behind    | Full length, clear of the tail      |
+| Marimba (`alma-mexicana`)               | Legendary | Hem  | The white shirt                                  | Loose cotton                        |
+| Masquerade (`masquerade`)               | Rare      | Hem  | The diamond tunic with its gold edge             | Its own hem is long enough          |
+| Anglerlight (`anglerlight`)             | Epic      | Hem  | The sailor's trousers and belt under the oilskin | The cape ends above the root        |
+| Stealth Mk (`stealth-mk`)               | Epic      | Flap | The hatch its ink goes in by, on two hinges      | Hard parts hang                     |
+| Abyss Stalker (`nebula`)                | Mythical  | Flap | The crab's apron, in its own plates              | It hangs there already              |
+| Inkglaze (`goldmend`)                   | Mythical  | Hem  | The robe under its gold sash, dipped in ink      | The ink's wave stays whole          |
+
+No costume, only colors, so nothing to do: Onyx, Coral Reef, Deep Blue, Mimic.
+Tide Pool ends in a frill high above the root.

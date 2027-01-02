@@ -1,5 +1,5 @@
 import type { TailoredCostume } from "../../types";
-import { armor, shoulderFlaps } from "./armor";
+import { armor, PANEL_OVER_TAIL, shoulderFlaps } from "./armor";
 import { headwear } from "./headwear";
 
 /**
@@ -8,6 +8,7 @@ import { headwear } from "./headwear";
  * bare below the shoulder flaps, or no suckers would show.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: PANEL_OVER_TAIL,
   onShoulders: true,
   dress(view) {
     const { dir } = view,

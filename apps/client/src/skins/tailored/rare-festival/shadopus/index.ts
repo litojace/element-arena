@@ -5,7 +5,7 @@ import {
   REACH,
 } from "../../../../champion-redesign/plush/shadopus";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { garment, SHIRT } from "../../alma-mexicana/garment";
+import { garment, SHIRT, SHIRT_HEM } from "../../alma-mexicana/garment";
 import { sewn, type Drape } from "../../drape";
 import {
   endingAt,
@@ -69,6 +69,7 @@ const tunic = (k: Kit, dir: RedesignView) =>
  * ruff, and a jeweled half mask over its own blindfold.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: SHIRT_HEM },
   dress: (view) => {
     const { dir } = view;
     return {
