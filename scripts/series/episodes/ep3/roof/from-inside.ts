@@ -219,7 +219,7 @@ function drawStreaks(
   c.restore();
 }
 /** What the roof's light leaves of a color by the door (night.ts). */
-const NIGHT_LIGHT = "rgb(178, 160, 208)";
+const NIGHT_LIGHT = "rgb(196, 178, 214)";
 /** The same drawing with so much of that light on it. */
 function inNightLight(art: Picture, much: number): Picture {
   const { width, height } = art.canvas,
