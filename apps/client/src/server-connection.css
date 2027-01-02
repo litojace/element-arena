@@ -389,6 +389,13 @@
 .server-startup.is-entering {
   animation: server-startup-in 200ms ease-out both;
 }
+/* The sky comes first and its words once it covers the screen, as they go
+   when it lifts: the sign-in has the same name in another place. (No fill
+   after it: lifting fades them by a transition.) */
+.server-startup.is-entering:not(.has-art)
+  :is(.server-startup-brand, .server-startup-loading) {
+  animation: server-startup-in 150ms 200ms ease-out backwards;
+}
 @keyframes server-startup-in {
   from {
     opacity: 0;

@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { toTheGuestDoor } from "./new-guest";
+import { lesson, newAccount } from "./training-play";
 
 /**
  * The first loading screen's dawn sky (curtain/dawn-sky.ts,
@@ -152,6 +154,48 @@ for (const healthMs of [0, 2500])
       ),
     ).toBe(false);
   });
+
+test("a new player sees the dawn from the sign-in to their training match", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await newAccount(page);
+  await page.addInitScript(() => {
+    const w = window as any;
+    w.__covers = [];
+    const frame = () => {
+      const curtain = document.querySelector("#server-startup");
+      const name = curtain?.querySelector(".server-startup-brand");
+      if (curtain && name)
+        w.__covers.push({
+          entering:
+            curtain.classList.contains("is-entering") &&
+            !curtain.classList.contains("is-leaving"),
+          // The sky with its pictures, and no painting over it.
+          sky: !!curtain.querySelector(".dawn-sky.is-in .dawn-heavens"),
+          painting: curtain.classList.contains("has-art"),
+          opacity: Number(getComputedStyle(curtain).opacity),
+          name: Number(getComputedStyle(name).opacity),
+        });
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+  const { enter } = await toTheGuestDoor(page);
+  const curtain = page.locator("#server-startup");
+  await expect(curtain).toHaveCount(0);
+  await page.evaluate(() => ((window as any).__covers = []));
+  await enter(async () => !!(await lesson(page)));
+  await expect(curtain).toHaveCount(0, { timeout: 30_000 });
+  const covers = await page.evaluate(() => (window as any).__covers);
+  expect(covers.length).toBeGreaterThan(5);
+  // One cover the whole way, the dawn's.
+  expect(covers.filter((c: any) => !c.sky || c.painting)).toEqual([]);
+  // It comes in over the sign-in, which has the name too: its own waits.
+  const coming = covers.filter((c: any) => c.entering && c.opacity < 0.99);
+  expect(coming.filter((c: any) => c.name > 0.02)).toEqual([]);
+  expect(covers.some((c: any) => c.entering && c.name === 1)).toBe(true);
+});
 
 test("the boot page shows its English line only when loading is slow", async ({
   page,

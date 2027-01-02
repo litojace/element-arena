@@ -249,8 +249,9 @@ curtain lifts from one onto the other.
   the airship's is not drawn under the curtain (`data-sky-covered`) until
   the curtain fades, and the curtain and its pictures leave the page after.
 - **The names never cross.** Lifting off the sky, the curtain's name, bar
-  and runner fade first (0.15 s), then the sky (0.45 s). A painting fades
-  with its words on it, as before.
+  and runner fade first (0.15 s), then the sky (0.45 s). Coming in
+  over the sign-in (a log-in), the sky is first and its words follow. A
+  painting fades with its words on it, as before.
 - **No words at first.** `index.html` knows no language yet, so its English
   line fades in only after 2 s, by CSS; the curtain's own line is translated.
 - **Stopped** (a failed load, the server failed or offline, `offline.html`):
