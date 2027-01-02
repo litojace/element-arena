@@ -1,3 +1,4 @@
+import { raisedWingSleeves, UNDERSIDE } from "../../raised-wing-sleeves";
 import {
   dot,
   flat,
@@ -288,15 +289,18 @@ const flyingCap = (k: Kit, dir: RedesignView) =>
  */
 export const HALCYRA: TailoredCostume = {
   headdress: true,
-  dress: ({ dir }) => ({
-    ...wings(dir),
-    body: {
-      over: (k) =>
-        jacket(k, dir) +
-        fur(COLLAR[dir], 9, FLEECE) +
-        (dir === "left" ? scarfBack(k, dir) : "") +
-        wrap(k, dir),
-    },
-    head: { over: (k) => flyingCap(k, dir) },
-  }),
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...raisedWingSleeves(view, wings(dir), UNDERSIDE.furred),
+      body: {
+        over: (k) =>
+          jacket(k, dir) +
+          fur(COLLAR[dir], 9, FLEECE) +
+          (dir === "left" ? scarfBack(k, dir) : "") +
+          wrap(k, dir),
+      },
+      head: { over: (k) => flyingCap(k, dir) },
+    };
+  },
 };

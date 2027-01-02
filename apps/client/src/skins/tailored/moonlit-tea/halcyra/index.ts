@@ -1,3 +1,4 @@
+import { raisedWingSleeves, UNDERSIDE } from "../../raised-wing-sleeves";
 import { line, mirrored } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
@@ -46,7 +47,7 @@ export const HALCYRA: TailoredCostume = {
   dress: (view) => {
     const { dir } = view;
     return {
-      ...wings(dir),
+      ...raisedWingSleeves(view, wings(dir), UNDERSIDE.short),
       body: { ...(dir === "left" && { under: bow(dir) }), over: robe(view) },
       head: { over: pin(dir) },
     };

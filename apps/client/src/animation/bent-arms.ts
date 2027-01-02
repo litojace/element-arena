@@ -8,6 +8,7 @@
  * something (the rig knows, or its drawing reaches past any arm's:
  * ArmStrip.whole), or has no line to bend along (arm-lines.ts), stays as it is.
  */
+import { liesOverShoulders } from "../skins/tailored/over-shoulders";
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import { addCanvasTexture } from "../canvas-texture";
@@ -33,6 +34,8 @@ export interface ArmDrawing {
 export interface ArmsNow {
   id: CharacterId;
   dir: Facing;
+  /** What it wears, if not its own look. */
+  skin: string | undefined;
   posed: Record<Arm | "body", Picture>;
   /** The torso's own turn, which its arms are carried along with. */
   carried: number;
@@ -213,10 +216,15 @@ class BentArm {
         )
         .setAlpha(alpha)
         .setVisible(own.visible);
-    // From the front a raised arm comes out from under the torso, whoever
-    // folds its own over it.
-    if (now.dir === "down" && drawing.isRaised)
-      this.order.seatUnder(this.under.picture, now.posed.body);
+    // From the front a raised arm lies over the torso, whose line its open
+    // shoulder leaves out, but for a costume's that covers the shoulder
+    // (raisedOverTorso).
+    if (
+      now.dir === "down" &&
+      drawing.isRaised &&
+      !liesOverShoulders(now.skin, "down")
+    )
+      this.order.seat(this.under.picture, now.posed.body);
     else this.order.seat(this.under.picture, own);
     lay(this.under.picture, 1);
     if (this.over && lies) {

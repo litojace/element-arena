@@ -78,7 +78,7 @@ export const DUSKVEIL: TailoredCostume = {
     const { dir } = view;
     return {
       ...lamp(dir),
-      ...wraithSleeves(view, sleeve),
+      ...wraithSleeves(view, sleeve, INK),
       ...collared(
         dir,
         robe(dir),
