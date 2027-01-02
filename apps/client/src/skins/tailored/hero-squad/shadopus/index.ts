@@ -6,7 +6,7 @@ import {
 } from "../../../../champion-redesign/plush/shadopus";
 import type { SpinePoint } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { garment, SHIRT } from "../../alma-mexicana/garment";
+import { garment, SHIRT, SHIRT_HEM } from "../../alma-mexicana/garment";
 import { sewn, type Drape } from "../../drape";
 import { endingAt, type SleevedArm } from "../../pair-of-sleeves";
 import { otherArm, sleeved, type SleeveCut } from "../../sleeve";
@@ -102,6 +102,7 @@ const suit = (k: Kit, dir: RedesignView) =>
  * close, steel on its forearms, one bright drop of ink at the throat of its hood.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: SHIRT_HEM },
   dress: ({ dir }) => ({
     ...arms(dir),
     body: { over: (k) => suit(k, dir) },

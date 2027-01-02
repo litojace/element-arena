@@ -461,7 +461,7 @@ function starPath(
   c.closePath();
 }
 /**
- * Floor 40 keeps Snoozaku's Cloud Deck; painted over it once, a summit
+ * Floor 40 keeps Snoozaku's blue quilt; painted over it once, a summit
  * grade of its own: a deep twilight (a soft periwinkle multiply), indigo
  * night pressing in from the edges, dream clouds banked along the deck's
  * rim with a few gold stars in them, and the big moon's light from the

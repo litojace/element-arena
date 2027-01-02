@@ -17,5 +17,11 @@ export const robe = crossedJacket({
   worked: (lineAt) => line(lineAt(0.3), NIGHT.base, 1.1),
   worn: (_, on) => hem(on.level(157.4), NIGHT, LINEN.base, "#ffffff", 1.8),
   over: (k, on, dir) =>
-    sash(k, on, dir, { cloth: LINEN, from: 137, to: 145, tip: LINEN.deep }),
+    sash(k, on, dir, {
+      cloth: LINEN,
+      from: 137,
+      to: 145,
+      tip: LINEN.deep,
+      behind: 0.45,
+    }),
 });

@@ -1,13 +1,14 @@
 import type { Spine } from "../../../../champion-redesign/plush/materials";
 import {
   CURL,
+  CURL_UNDER_CLOTH,
   FAR_REACH,
   INNER,
   NEAR_REACH,
   OUTER,
   REACH,
 } from "../../../../champion-redesign/plush/shadopus";
-import { lames, type Lame } from "../../armor/limbs";
+import { lames, tailLames, type Lame } from "../../armor/limbs";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { CHITIN } from "./chitin";
 import { harpoon } from "./harpoon";
@@ -55,6 +56,15 @@ export const limbs = (view: TailorView): TailoredLayers => {
     [holds]: { ...arms[holds], under: harpoon(view) },
     legL: { over: leg("ll", over) },
     legR: { over: leg("lr", same) },
-    tail: { over: (k) => plated(k, "tl", CURL, TAIL) },
+    tail: {
+      over: (k) =>
+        tailLames(
+          k,
+          view.dir,
+          { own: CURL, behind: CURL_UNDER_CLOTH },
+          TAIL,
+          CHITIN,
+        ),
+    },
   };
 };
