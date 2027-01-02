@@ -35,6 +35,8 @@ interface OnGround extends Omit<Laid, "at" | "foot"> {
   /** The floor's height: the cab's own, for who rides in it. */
   floor?: number;
   lifted?: number;
+  /** Painted once itself, but its dark line is a new one in every frame. */
+  hops?: boolean;
   /** Its soft shadow, in cm: wide and deep. */
   shadow: readonly [number, number];
   /** Its weight is so far to the right of its picture's middle. */
@@ -47,7 +49,16 @@ interface OnGround extends Omit<Laid, "at" | "foot"> {
 export function onGround(
   lens: Lens,
   art: Picture,
-  { who, floor = 0, lifted = 0, shadow, aside = 0, foot, ...laid }: OnGround,
+  {
+    who,
+    floor = 0,
+    lifted = 0,
+    shadow,
+    aside = 0,
+    foot,
+    hops,
+    ...laid
+  }: OnGround,
   contact: Contact = contactNow(art, laid.turn ?? 0, touching(lifted)),
 ) {
   const { at, layer = 0 } = laid,
@@ -60,7 +71,7 @@ export function onGround(
     shadowUnder(lens, { ...under, up: floor + lifted }, shadow, floor),
     upright(lens, contact.line, {
       ...{ at, layer: layer - 0.5, foot: mirrorsFrom },
-      moves: laid.moves,
+      moves: laid.moves || hops,
     }),
     {
       ...upright(lens, art, { ...laid, foot: mirrorsFrom }),
@@ -91,7 +102,7 @@ export function resting(
     spot: { x, y },
     turn = 0,
     ...rest
-  }: Omit<OnGround, "at" | "floor" | "foot" | "moves"> & {
+  }: Omit<OnGround, "at" | "floor" | "foot" | "moves" | "hops"> & {
     spot: { x: number; y: number };
   },
 ): Piece[] {
@@ -100,6 +111,6 @@ export function resting(
       ? contactNow(art, turn, touching(lifted))
       : contactOf(art, turn),
     at = { x, y, up: contact.lowest + lifted };
-  return onGround(lens, art, { ...rest, at, turn, moves: lifted > 0 }, contact)
+  return onGround(lens, art, { ...rest, at, turn, hops: lifted > 0 }, contact)
     .pieces;
 }

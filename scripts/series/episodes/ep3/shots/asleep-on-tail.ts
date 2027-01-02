@@ -79,6 +79,8 @@ const PACES = { mossloth: 1.5, coilemur: 2.3, voltkit: 2.9 } as const;
 /** Voltkit's snore lifts its hat a little, and lets it down again. */
 const SNORE_TIPS = 2.2;
 const snoreAt = (t: number) => Math.max(0, Math.sin((0.6 + t) * PACES.voltkit));
+/** (Its flame clear of its back.) */
+export const PYRANDA_SITS = { bends: [-22, -10, 10, 46, 78] } as const;
 /** Pyranda's flame nods off, and starts up again. */
 const nodsAt = (t: number) => Math.max(0, Math.sin(t * 2.4 - 0.5));
 
@@ -113,9 +115,10 @@ export const sleeping = (
     },
     {
       ...{ id: "pyranda", facing: "down", sits: 1 },
-      // (Its flame clear of its back.)
       tail: {
-        bends: [-22, -10, 10, 46 - 14 * nodsAt(t), 78 - 26 * nodsAt(t)],
+        bends: PYRANDA_SITS.bends.map((turn, i) =>
+          i < 3 ? turn : turn - 13 * (i - 2) * nodsAt(t),
+        ),
         fire: 1 - 0.3 * nodsAt(t),
       },
       ...{

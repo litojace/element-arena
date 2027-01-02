@@ -35,6 +35,9 @@ import {
   ROWS_COME_BACK,
   CAT_COMES_BACK,
   BREATHS,
+  BUBBLE_POPS,
+  PLOPS,
+  TAIL_SHAKES,
   STAIR_STEPS,
   ROCKS,
   SLAMS,
@@ -254,21 +257,25 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     ...ROWS_COME_BACK.map((at, far) => clack(far + 2, at)),
     one("bulb-tick", CAT_COMES_BACK, "under"),
   ],
-  "49": [one("tiny-pop", 0.52, "beside")],
+  "49": [
+    one("tiny-pop", BUBBLE_POPS, "beside"),
+    one("rustle", 2.08, "under", { for: 0.4 }),
+  ],
   "50": [
-    one("drip", 3.72, "far"),
-    one("wood-ticks", 3.95, "far"),
+    one("drip", 3.3, "far"),
+    one("wood-ticks", 3.5, "far"),
     // The quilt is shaken out, over the cut.
-    one("wet-flap", 6.45, "beside"),
+    one("wet-flap", 5.75, "beside"),
   ],
   "51": [
     one("sniff", 0.02, "far", { for: 0.36 }),
-    one("rustle", 0.4, "under", { for: 0.3 }),
+    one("rustle", TAIL_SHAKES, "under", { for: 0.3 }),
     ...Object.entries(LANDINGS).map(([what, at]) =>
       one(`${what}-clinks`, at, "beside"),
     ),
+    one("thunk-in-fur", PLOPS, "beside"),
   ],
-  "53": [one("elastic", 0.78, "under")],
+  "53": [one("elastic", 2.4, "under")],
   "54": [
     one("zip", 0.1, "under"),
     one("bright-note", 0.34, "beside"),
@@ -371,7 +378,7 @@ export const MUSIC: readonly Played[] = [
   { piece: "music-box", starts: ["47", 0], ends: ["49", 0.5], level: -10 },
   {
     piece: "warm-plucks",
-    ...{ starts: ["52", 0.05], ends: ["52", 3.3], level: -14 },
+    ...{ starts: ["52", 0.05], ends: ["52", 3.05], level: -14 },
     ringsOut: true,
   },
   // The badge's clink ends it.

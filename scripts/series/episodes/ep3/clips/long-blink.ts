@@ -2,22 +2,36 @@
  *  on guard blinked once. */
 import type { MoveStage } from "../../../../../apps/client/src/animation/champion-moves";
 import { alive, blinks } from "../../../engine/acting";
-import { both, turning } from "../../../engine/arm-poses";
-import { bump, ease, mix } from "../../../engine/time";
+import { arm, both, FRONT } from "../../../engine/arm-poses";
+import { faceAt, type FaceMark } from "../../../engine/faces";
+import { gaitAt, stepsOver } from "../../../engine/gait";
+import { between } from "../../../engine/skeleton";
+import { RIG_TALL } from "../../../engine/studio";
+import { TAILS } from "../../../engine/tail-poses";
+import { bump, clamp, ease, mix } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
-import type { Actor, DrawsOn } from "../cast/roof-actors";
+import { stridesClear } from "../cast/clawed";
+import type { Actor } from "../cast/roof-actors";
 import { BY_THE_FLAME } from "../roof/night";
-import { ASLEEP_ON_TAIL, sleeping } from "../shots/asleep-on-tail";
+import { BUBBLE_POPS, COUNTS } from "../plan/moments";
+import { sleepBubble } from "../props/sleep-bubble";
+import {
+  ASLEEP_ON_TAIL,
+  PYRANDA_SITS,
+  sleeping,
+} from "../shots/asleep-on-tail";
 import {
   BEHIND_LID,
   IN_THE_ROW,
   LEFT_EYE_SHUT,
   MORNING_SHOTS,
+  SEVEN_ON,
   sleepsOn,
 } from "../shots/morning";
 import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
 import { flickers } from "./flickers";
+import { hop } from "./hop";
 import { lineIn, saying } from "./lines";
 
 /** Out with its breath, and in again: never gone. */
@@ -36,52 +50,118 @@ const ALL_ASLEEP: Clip = {
   }),
 };
 
-/** The bubble pops, and two eyes come up behind the lid. */
-const COMES_UP = [0.72, 1.06] as const,
-  /** Up from its place at the row's end, and round out of the picture. */
-  LEAVES_ROW = [0.2, 0.45] as const,
-  OUT_OF_ROW = 7.13,
-  /** Its head is behind the box until then, in rig units. */
-  HID = 40;
-/** What is under the floor it stands on is not there. */
-const notBelowFloor: DrawsOn = ({ c, p }) =>
-  c.clearRect(0, p.y, c.canvas.width, c.canvas.height);
+/** Both mitts on the lid's far edge. */
+const OVER_LID = { upper: 62, fore: 40 } as const;
+/** Shot 49, the same picture as 47 by day. It wakes, content; its eyes pass over
+ *  the box, stop, and go back. */
+const PEEKS = [0.56, 0.84] as const,
+  YAWNS = [0.72, 1.06] as const,
+  WAKES: readonly FaceMark[] = [
+    { from: 0, mood: "gentle", gaze: "down" },
+    { from: 1.06, mood: "gentle", gaze: "left" },
+    { from: 1.36, mood: "gentle", gaze: "up" },
+    { from: 1.74, mood: "normal", gaze: "down-left" },
+    { from: 1.98, mood: "surprised", gaze: "left" },
+    { from: 2.44, mood: "worried", gaze: "down" },
+    { from: 2.9, mood: "worried", gaze: "left" },
+    { from: 3.1, mood: "worried", gaze: "right" },
+    { from: 3.34, mood: "worried" },
+  ],
+  /** What it has seen gets to it. */
+  STARTS = 1.98,
+  /** Over there on its toes, bent low, and up behind the lid. */
+  SCURRIES = [2.08, 2.46] as const;
 const SEVEN: Clip = {
   shot: shotOf(MORNING_SHOTS, 49),
-  seconds: 1.4,
-  moves(t, { who, ...rest }, ready) {
-    const { sleepers } = sleepsOn(
-        ready,
-        t < LEAVES_ROW[1] ? [...IN_THE_ROW, "pyranda"] : IN_THE_ROW,
-        5 + t,
-      ),
-      up = ease(t, ...COMES_UP);
+  seconds: 3.6,
+  faces: { pyranda: WAKES },
+  moves(t, { who, ...rest }) {
+    const { face, shut } = faceAt(t, WAKES),
+      { at } = who.find(({ id }) => id === "pyranda")!,
+      starts = ease(t, STARTS, STARTS + 0.1),
+      runs = clamp((t - SCURRIES[0]) / (SCURRIES[1] - SCURRIES[0])),
+      there = ease(t, ...SCURRIES),
+      running = runs > 0 && runs < 1,
+      x = mix(at.x, BEHIND_LID.x, there),
+      way = stepsOver({ from: at.x, to: BEHIND_LID.x, size: 1 / RIG_TALL }),
+      gait = gaitAt(way, { x, y: 0, size: 1 / RIG_TALL }, "left"),
+      counts = Math.max(...COUNTS.map((on) => bump(t, on - 0.09, on + 0.09))),
+      yawns = bump(t, ...YAWNS);
+    // Asleep; one look out of each eye; and then awake.
+    const lids =
+      t < 1.06
+        ? 1 - 0.5 * Math.max(...PEEKS.map((on) => bump(t, on - 0.08, on + 0.1)))
+        : Math.max(shut, 1 - ease(t, 1.06, 1.16), 0.35 * (1 - starts));
     return {
       ...rest,
-      who: [
-        ...changed(sleepers, {
-          pyranda: {
-            at: {
-              x: OUT_OF_ROW + 0.7 * ease(t, ...LEAVES_ROW),
-              y: -0.95,
-              up: 0,
-            },
+      who: changed(who, {
+        pyranda: {
+          at: {
+            x,
+            y: mix(at.y, BEHIND_LID.y, there),
+            up: 0.05 * hop(t, STARTS, STARTS + 0.2),
           },
-        }),
-        ...(up > 0
-          ? who
-              .filter(({ id }) => id === "pyranda")
-              .map((it): Actor => ({
-                ...it,
-                before: up < 1 ? [notBelowFloor] : [],
-                act(s) {
-                  it.act?.(s);
-                  alive(s, t, 4, 0.6);
-                  s.move(0, HID * (1 - up) - 1.5 * bump(t, 1, 1.2));
-                },
-              }))
-          : []),
-      ],
+          ...{ mood: face.mood, gaze: face.gaze, layer: runs > 0 ? 3 : 0 },
+          mouth:
+            yawns > 0.3
+              ? "open"
+              : t < STARTS
+                ? "shut"
+                : t < 3.34
+                  ? "small"
+                  : "open",
+          ...(runs > 0 && {
+            sits: 0,
+            foot: undefined,
+            legs: running ? gait.legs : undefined,
+            facing: running ? ("left" as const) : ("down" as const),
+          }),
+          tail: {
+            ...(runs > 0 ? TAILS.stiff : PYRANDA_SITS),
+            fire: 1 + 0.7 * bump(t, STARTS, STARTS + 0.4),
+          },
+          arms: running
+            ? stridesClear("pyranda", gait.swing)
+            : runs >= 1
+              ? [
+                  { ...arm("armL", OVER_LID), layer: "over" },
+                  {
+                    ...arm(
+                      "armR",
+                      between(
+                        OVER_LID,
+                        { upper: 74, fore: mix(128, 104, counts) },
+                        ease(t, 2.5, 2.6) * (1 - ease(t, 2.9, 3.05)),
+                      ),
+                    ),
+                    layer: "over",
+                  },
+                ]
+              : undefined,
+          before:
+            t < BUBBLE_POPS + 0.06
+              ? [
+                  sleepBubble(
+                    { x: 1.5, up: 1 },
+                    t < BUBBLE_POPS ? bubbleAt(3 + t) : 1.35,
+                  ),
+                ]
+              : [],
+          act(s) {
+            alive(s, t, mix(1.6, 4, starts), 0.8);
+            // (A yawn lifts its chin.)
+            s.p.head.y += 1.2 * (1 - ease(t, 0.5, 0.9)) - 1.4 * yawns;
+            // Its ears stand up.
+            s.p.ears.rotation -= 0.1 * starts * s.side;
+            if (running) s.move(0, -gait.rise);
+            const bends = ease(t, 2.5, 2.62) * (1 - ease(t, 2.86, 3));
+            s.move(0, 3 * bends);
+            s.squash(1, 1 + 0.04 * starts - 0.05 * bends);
+            tilts(s, -5 * bends);
+            s.shut(lids);
+          },
+        },
+      }),
     };
   },
 };
@@ -96,10 +176,12 @@ const headUp = (s: MoveStage, k: number) => {
   s.p.ears.rotation -= 0.07 * k;
 };
 /** One eye, slowly, and only one. */
-const OPENS = [3.65, 4.05] as const,
-  SHUTS = [6.13, 6.38] as const,
+const OPENS = [3.1, 3.5] as const,
+  SHUTS = [5.5, 5.75] as const,
   /** Pyranda hears it, and looks. */
-  HEARS = 4;
+  HEARS = 3.75,
+  /** "...blinked ONCE." Its mitts, held out all along, come together. */
+  AT_ONCE = [2.62, 2.82] as const;
 /** One step back to the right, from where shot 49 left it. */
 function stepsBack(who: readonly Actor[], t: number): Actor["at"] {
   const { at } = who.find(({ id }) => id === "pyranda")!,
@@ -112,13 +194,17 @@ function stepsBack(who: readonly Actor[], t: number): Actor["at"] {
 }
 const BLINKED_ONCE: Clip = {
   shot: shotOf(MORNING_SHOTS, 50),
-  seconds: 6.6,
+  seconds: 5.9,
   faces: {
     mossloth: [{ from: 0, mood: "normal" }],
     pyranda: [{ from: 0, mood: "worried", gaze: "left" }],
   },
   moves(t, { who, ...rest }, ready) {
-    const { sleepers } = sleepsOn(ready, IN_THE_ROW, 6 + t),
+    const { sleepers } = sleepsOn(
+        ready,
+        IN_THE_ROW,
+        SEVEN_ON + SEVEN.seconds + t,
+      ),
       open = ease(t, ...OPENS) * (1 - ease(t, ...SHUTS)),
       hears = ease(t, HEARS, HEARS + 0.3);
     const oneAwake =
@@ -148,17 +234,15 @@ const BLINKED_ONCE: Clip = {
               mood: t < HEARS ? "surprised" : "worried",
               mouth: saying(ALL_NIGHT, t, "small" as const, "surprised"),
               gaze: t < HEARS ? undefined : "left",
-              arms: turning(
-                both({ upper: 78, fore: 168 }),
-                both({ upper: 72, fore: 150 }),
-                hears,
+              arms: both(
+                between(FRONT.shows, FRONT.belly, ease(t, ...AT_ONCE)),
               ).map((it) => ({ ...it, layer: "over" as const })),
               act(s) {
                 alive(s, t, 4, 0.8);
                 // (A shake of its head at "all night", a nod at "once".)
                 tilts(s, mix(3 * Math.sin(t * 9) * bump(t, 0.9, 2), -4, hears));
-                s.move(0, -1.8 * bump(t, 2.9, 3.2));
-                s.shut(blinks(t, [2.95, 5.2], 0.2));
+                s.move(0, -1.8 * bump(t, 2.7, 3));
+                s.shut(blinks(t, [2.7, 4.9], 0.2));
               },
             },
           },

@@ -583,31 +583,34 @@ export const SHOTS: readonly Shot[] = [
     {
       // (48, the rows coming back, is in 47b now.)
       skips: 1,
-      ...{ key: "seven", from: "close", at: 6, wide: 1.6 },
-      shows: "The box between Coilemur and Mossloth: 7",
-      frame: "The box in the middle; Pyranda's face comes in above it",
-      subject: "The 7",
+      ...{ key: "seven", from: "facing", at: 6.3, wide: 2.9 },
+      shows:
+        "The same picture by day, and on the box a 7. Pyranda's bubble pops; its eyes pass over the box, content, stop, and go back; it scurries behind the box and counts",
+      frame: "As in 47: the box left, its 7 free all the time",
+      subject: "The 7, then Pyranda who finds it",
       sound:
         "The bubble pops; the music box has wound down, its last note missing",
-      quiet: 1.4,
+      quiet: 3.6,
     },
     {
       ...{ from: "close", at: 6.7, wide: 2 },
-      shows: "Pyranda, both mitts on its cheeks; Mossloth opens one eye",
+      shows:
+        "Pyranda, both mitts out, that come together at ONCE; Mossloth opens one eye",
       frame: "Pyranda right, Mossloth left, the 7 between",
       subject: "Pyranda's face, then the one eye",
       sound: "Dawn",
       lines: ["ep3-21-pyranda", "ep3-22-mossloth"],
-      quiet: 0.7,
+      quiet: 0.05,
     },
     {
       ...{ from: "facing", at: 7, wide: 3 },
       shows:
-        "Coilemur breathes in and shakes its tail once: bucket, umbrella, spoon, bell tumble down",
-      frame: "Coilemur in the middle, Voltkit left, all standing",
-      subject: "The falling things",
-      sound: "Four things clatter",
-      quiet: 1.4,
+        "All up but Voltkit, asleep on the tail. Coilemur breathes in and shakes it once: bucket, umbrella, spoon, bell tumble down, and Voltkit on its seat; it asks with one eye open. Nobody answers",
+      frame: "Coilemur right, Voltkit left, the box between",
+      subject: "The falling things, then Voltkit",
+      sound: "Four things clatter, a plop",
+      lines: ["ep3-n8-voltkit-minutes-yet-0"],
+      quiet: 0.61,
     },
     {
       ...{ from: "close", at: 7, wide: 2 },
@@ -617,7 +620,7 @@ export const SHOTS: readonly Shot[] = [
       sound: "The warm notes again",
       pose: "gives-the-box",
       lines: ["ep3-23-coilemur"],
-      quiet: 0.3,
+      quiet: 0.1,
     },
     {
       ...{ from: "close", at: 6.7, wide: 1.9 },
@@ -625,16 +628,17 @@ export const SHOTS: readonly Shot[] = [
       frame: "Voltkit in the middle, the box beside it",
       subject: "The hat",
       sound: "Hat elastic",
-      lines: ["ep3-24-voltkit"],
-      quiet: 1.1,
+      lines: ["ep3-n9-voltkit-ten-0"],
+      quiet: 0.8,
     },
     {
       ...{ from: "close", at: 7.4, wide: 2.2 },
-      shows: "The striped tail shoots straight up like an exclamation point",
+      shows:
+        "The striped tail lifts, wave after wave, straight up like an exclamation point; its tip trembles",
       frame: "Coilemur in the middle, the whole tail over it",
       subject: "The tail",
       sound: "One bright note",
-      quiet: 1.2,
+      quiet: 1.3,
     },
   ]),
   ...inPart("The second visitor", "dawn", [

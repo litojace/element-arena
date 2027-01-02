@@ -132,10 +132,17 @@ export const THICK_DROP = { falls: 0.82, lands: 1.24 } as const;
 export const ROWS_COME_BACK = [1.94, 1.72, 1.5] as const,
   CAT_COMES_BACK = 2.14;
 
-/** Shot 51: what the tail let go of comes down. */
-export const LANDINGS = {
-  ...{ bucket: 0.92, umbrella: 1.2, spoon: 1.1, bell: 1.14 },
-} as const;
+/** Shot 49: its bubble pops; it counts in the air, twice. */
+export const BUBBLE_POPS = 0.48,
+  COUNTS = [2.62, 2.78] as const;
+
+/** Shot 51: the tail shakes; what it let go of comes down, and Voltkit, on its
+ *  seat. */
+export const TAIL_SHAKES = 0.4,
+  LANDINGS = {
+    ...{ spoon: 0.74, umbrella: 0.84, bucket: 0.94, bell: 1.04 },
+  } as const,
+  PLOPS = 0.98;
 
 /** Shot 56: the badge meets the tail's tip. */
 export const BADGE_CLINKS_AT = 0.27;

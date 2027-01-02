@@ -6,16 +6,21 @@ import { TAILS } from "../../../engine/tail-poses";
 import { bows, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { changed } from "../clips/changed";
-import { coilTail, type CoilTail } from "../props/coil-tail";
+import {
+  coilTail,
+  tailHolding,
+  type CoilTail,
+  type Stuck,
+} from "../props/coil-tail";
 import { foldedQuilt } from "../props/folded-quilt";
 import { asWorn, hatOn } from "../props/hat-on";
 import { oneEyeShut } from "../props/one-eye-shut";
 import type { RoofThings } from "../props/roof-things";
 import { DAWN } from "../roof/night";
 import { resting } from "../roof/on-ground";
-import { shadowUnder, upright, type Thing } from "../roof/placed-art";
+import { type Thing } from "../roof/placed-art";
 import { facing } from "../roof/views";
-import { sleeping } from "./asleep-on-tail";
+import { ASLEEP_ON_TAIL, sleeping } from "./asleep-on-tail";
 import type { RoofShot } from "./shot";
 
 const MORNING = { night: DAWN } as const;
@@ -28,6 +33,8 @@ const onGuard = (look: Partial<Actor> & Pick<Actor, "at">): Actor => ({
 });
 /** Who sleeps on in the row while it kept watch. */
 export const IN_THE_ROW = ["mossloth", "coilemur", "voltkit"] as const;
+/** They have slept so long when shot 49 begins, in seconds of their breath. */
+export const SEVEN_ON = 3;
 /** Where it comes up behind the box, in shot 49, and steps back from in 50. */
 export const BEHIND_LID = { x: 5.9, y: 1.2 } as const;
 /** Mossloth: one eye open, and only one. */
@@ -46,46 +53,62 @@ export const sleepsOn = (
 /** The place by the bricks where all have stood up. */
 export const QUILT = foldedQuilt({ x: 8.35, y: -0.75, up: 0 });
 /** Where each of them stands in shots 51 to 54. */
-const UP = {
+export const UP = {
   mossloth: { x: 5, y: Y - 1.1, up: 0 },
-  voltkit: { x: 5.85, y: Y - 0.05, up: 0 },
+  voltkit: { x: 5.8, y: Y - 0.05, up: 0 },
   coilemur: { x: 7.1, y: Y, up: 0 },
-  pyranda: { x: 8.02, y: Y - 0.1, up: 0 },
+  pyranda: { x: 8.05, y: Y - 0.1, up: 0 },
 } as const;
 /** Between Voltkit and Coilemur, before and after it is handed over. */
-const BOX_BETWEEN = 6.45;
+const BOX_BETWEEN = 6.5;
 export const boxAt = (x: number, y: number) => ({
   ...{ x, y, up: 0 },
   seen: { view: { turn: -18, above: 7 } },
 });
 
-/** At rest again, all of the metal shaken off. */
+/** Out along the floor behind the box, and under Voltkit, who sleeps on it. */
+export const SLEPT_ON: CoilTail = {
+  spine: [
+    [0, 0, 8],
+    [-40, 5, 9.6],
+    [-90, 5, 10],
+    [-140, 5, 10],
+    [-190, 5, 10],
+    [-240, 5, 10],
+    [-285, 4, 9.8],
+    [-312, -8, 9.4],
+  ],
+  ...{ turns: 21, lies: 7 },
+};
+/** So high it bears who sits on it, in heights. */
+export const TAIL_THICK = 0.085;
+/** All of the metal shaken off, and nobody on it: flat on the floor. */
 export const SHAKEN: CoilTail = {
   spine: [
     [0, 0, 8],
-    [20, 6, 9.2],
-    [42, 0, 9.8],
-    [58, -16, 10],
-    [78, -20, 10],
-    [94, -8, 9.8],
-    [106, -20, 9.4],
+    [26, 5, 9.2],
+    [52, 6, 9.8],
+    [78, 6, 10],
+    [102, 5, 10],
+    [124, 4, 9.8],
+    [140, -4, 9.4],
   ],
-  turns: 8,
+  ...{ turns: 9, lies: 6 },
 };
-/** Straight up from behind its back in a soft S, its end curled over. */
+/** Straight up from behind its back like an exclamation point. */
 export const BOLT_UPRIGHT: CoilTail = {
   spine: [
     [0, 0, 8],
-    [40, 2, 9.2],
-    [70, -10, 9.8],
-    [84, -40, 10],
-    [78, -74, 10],
-    [68, -106, 10],
-    [76, -138, 10],
-    [100, -148, 9.8],
-    [114, -124, 9.6],
+    [40, 3, 9.2],
+    [68, -12, 9.8],
+    [80, -46, 10],
+    [81, -84, 10],
+    [80, -122, 10],
+    [80, -160, 10],
+    [81, -196, 9.8],
+    [82, -224, 9.4],
   ],
-  turns: 15,
+  turns: 17,
 };
 const coilemur = (tail: CoilTail, look: Partial<Actor>): Actor => ({
   ...{ id: "coilemur", facing: "down", without: ["tail"] },
@@ -100,70 +123,66 @@ export const LET_GO: readonly {
   thing: keyof Metal;
   x: number;
   y: number;
-  falls: { up: number; turn: number };
-  lies: { turn: number };
+  /** So high it goes, in heights. */
+  high: number;
+  /** How it is turned as it lies, in degrees. */
+  turn: number;
 }[] = [
   {
     ...{ thing: "bucket", x: 7.62, y: -0.5 },
-    ...{ falls: { up: 0.42, turn: 28 }, lies: { turn: 97 } },
+    ...{ high: 0.42, turn: 97 },
   },
   {
-    ...{ thing: "umbrella", x: 7.3, y: -0.6 },
-    ...{ falls: { up: 1.12, turn: -38 }, lies: { turn: -84 } },
+    ...{ thing: "umbrella", x: 7.52, y: 0.95 },
+    ...{ high: 1.12, turn: -84 },
   },
   {
-    ...{ thing: "spoon", x: 7.72, y: -0.4 },
-    ...{ falls: { up: 0.86, turn: 52 }, lies: { turn: 84 } },
+    ...{ thing: "spoon", x: 5.34, y: 0.6 },
+    ...{ high: 0.86, turn: 84 },
   },
   {
-    ...{ thing: "bell", x: 6.72, y: -0.5 },
-    ...{ falls: { up: 1.12, turn: -20 }, lies: { turn: 12 } },
+    ...{ thing: "bell", x: 6.2, y: 0.85 },
+    ...{ high: 1.12, turn: 12 },
   },
 ];
 /** Under each of them, in cm. */
 export const LET_GO_SHADOW = [40, 24] as const;
-const letGo = (metal: Metal, now: "falls" | "lies"): Thing[] =>
-  LET_GO.map(({ thing, x, y, falls, lies }) => (lens) => {
-    const { [thing]: art } = metal,
-      spot = { x, y };
-    if (now === "lies")
-      return resting(lens, art, {
-        ...{ who: thing, spot, turn: lies.turn, shadow: LET_GO_SHADOW },
-      });
-    const at = { ...spot, up: falls.up };
-    return [
-      shadowUnder(lens, at, LET_GO_SHADOW),
-      upright(lens, art, { at, turn: falls.turn }),
-    ];
-  });
-/** Where it fell as all jumped up, until Voltkit bends for it. */
+const letGo = (metal: Metal): Thing[] =>
+  LET_GO.map(
+    ({ thing, x, y, turn }) =>
+      (lens) =>
+        resting(lens, metal[thing], {
+          ...{
+            who: thing,
+            spot: { x, y },
+            turn,
+            shadow: LET_GO_SHADOW,
+          },
+        }),
+  );
+/** What is still on the tail until it shakes, all behind it. */
+export const STILL_HELD = {
+  ...{ bucket: { along: 0.14, off: [0, -50], turn: 6 } },
+  ...{ umbrella: { along: 0.26, off: [0, -40], turn: 20 } },
+  ...{ spoon: { along: 0.36, off: [0, -20], turn: 60 } },
+  ...{ bell: { along: 0.93, off: [-4, -14], turn: -12 } },
+} as const satisfies Record<keyof Metal, Omit<Stuck, "art">>;
+/** Where the hat ends up, beside who wore it. */
+export const HAT_LIES = { spot: { x: 6.08, y: Y + 0.45 }, turn: 78 } as const;
 export const hatOnFloor =
   (hat: RoofThings["hat"]): Thing =>
   (lens) =>
     resting(lens, asWorn(hat), {
-      ...{ who: "hat", spot: { x: 6.1, y: Y + 0.45 } },
-      ...{ turn: 78, layer: 3, shadow: [40, 20] },
+      ...{ who: "hat", ...HAT_LIES, layer: 3, shadow: [40, 20] },
     });
 
 export const MORNING_SHOTS: readonly RoofShot[] = [
+  // The same picture as shot 47, and only the light and the number are others.
   {
     shot: 49,
-    lens: facing(5.9, 1.6, { y: BOX_PLACE.y, horizon: 110 }),
+    lens: ASLEEP_ON_TAIL.lens,
     state: MORNING,
-    staged(ready) {
-      const { rest, sleepers } = sleepsOn(ready, IN_THE_ROW);
-      return {
-        ...rest,
-        who: [
-          ...sleepers,
-          // Its eyes come up behind the lid.
-          onGuard({
-            ...{ at: { x: BEHIND_LID.x, y: BEHIND_LID.y, up: 0.02 }, sits: 1 },
-            ...{ mood: "worried", gaze: "down", mouth: "small" },
-          }),
-        ],
-      };
-    },
+    staged: (ready) => sleeping(ready, SEVEN_ON),
   },
   {
     shot: 50,
@@ -194,34 +213,43 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
   },
   {
     shot: 51,
-    lens: facing(6.65, 4.3, { y: Y, horizon: 700 }),
+    lens: facing(6.5, 4, { y: Y, horizon: 620 }),
     state: MORNING,
     staged: ({ hat, metal }) => ({
       who: [
-        // Behind the box, as "...Long blink." left it.
         {
           ...{ id: "mossloth", facing: "down", leaves: true, layer: -1 },
-          ...{ at: UP.mossloth, sits: 1 },
-          ...{ legs: sittingLegsToUs(), without: ["eyes"], mouth: "shut" },
-          before: [LEFT_EYE_SHUT],
+          ...{ at: UP.mossloth, sits: 1, legs: sittingLegsToUs() },
+          ...{ mood: "gentle", gaze: "right", mouth: "shut" },
+        },
+        // (Everybody else is up. It sleeps on, on what it said it would not.)
+        {
+          ...{ id: "voltkit", facing: "down", tail: TAILS.low, layer: 2 },
+          at: { ...UP.voltkit, up: TAIL_THICK },
+          ...{ sits: 1, legs: sittingLegsToUs(), mouth: "shut" },
+          arms: both(FRONT.lap),
+          before: [hatOn(hat)],
         },
         {
-          ...{ id: "voltkit", facing: "right", tail: TAILS.pleased },
-          ...{ at: UP.voltkit, mood: "happy" },
-          arms: both(SIDE.farHangs, SIDE.hangs),
+          ...{ id: "coilemur", facing: "down", without: ["tail"] },
+          ...{ at: UP.coilemur, mood: "gentle", mouth: "small" },
+          behind: tailHolding(
+            SLEPT_ON,
+            (Object.keys(STILL_HELD) as (keyof Metal)[]).map((thing) => ({
+              ...STILL_HELD[thing],
+              art: metal[thing],
+            })),
+          ),
+          arms: both(FRONT.hangs),
         },
-        coilemur(SHAKEN, {
-          ...{ mood: "happy", mouth: "open", arms: both(FRONT.shows) },
-          act: (s) => tilts(s, -6),
-        }),
         {
           ...{ id: "pyranda", facing: "left", tail: TAILS.pleased },
           ...{ at: UP.pyranda, layer: 1 },
           ...{ mood: "gentle", mouth: "shut" },
         },
       ],
-      things: [QUILT, ...letGo(metal, "falls"), hatOnFloor(hat)],
-      box: boxAt(BOX_BETWEEN, Y + 0.1),
+      things: [QUILT],
+      box: boxAt(BOX_BETWEEN, Y + 0.3),
     }),
   },
   {
@@ -250,7 +278,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
           act: (s) => bows(s, 3),
         }),
       ],
-      things: [QUILT, ...letGo(metal, "lies"), hatOnFloor(hat)],
+      things: [QUILT, ...letGo(metal), hatOnFloor(hat)],
     }),
   },
   {
@@ -274,7 +302,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
           arms: both(SIDE.farHangs, SIDE.hangs),
         }),
       ],
-      things: [QUILT, ...letGo(metal, "lies")],
+      things: [QUILT, ...letGo(metal)],
       box: boxAt(BOX_BETWEEN, Y + 0.3),
     }),
   },
@@ -296,7 +324,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
           arms: both(FRONT.startled),
         }),
       ],
-      things: [QUILT, ...letGo(metal, "lies")],
+      things: [QUILT, ...letGo(metal)],
       box: boxAt(BOX_BETWEEN, Y + 0.3),
     }),
   },

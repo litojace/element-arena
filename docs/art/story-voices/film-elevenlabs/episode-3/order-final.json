@@ -189,6 +189,12 @@
   "seconds": 2.51
  },
  {
+  "file": "added-30-dec/ep3-n8-voltkit-minutes-yet-0.mp3",
+  "who": "Voltkit",
+  "text": "Is it… five minutes yet?",
+  "seconds": 2.59
+ },
+ {
   "file": "ep3-23-coilemur.mp3",
   "who": "Coilemur",
   "text": "Come back, okay?",
@@ -196,11 +202,10 @@
   "seconds": 3.0
  },
  {
-  "file": "ep3-24-voltkit.mp3",
+  "file": "added-30-dec/ep3-n9-voltkit-ten-0.mp3",
   "who": "Voltkit",
-  "text": "Next time... ten minutes.",
-  "prompt": "[warm, playful, light voice] Next time... [grinning] ten minutes.",
-  "seconds": 2.85
+  "text": "Next time, we'll stay longer. …TEN minutes!",
+  "seconds": 3.4
  },
  {
   "file": "ep3-25-shadopus.mp3",
