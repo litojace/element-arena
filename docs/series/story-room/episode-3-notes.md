@@ -534,3 +534,19 @@ Seen in full, the slip, the heave, the tail and the bag picture by picture. Not 
 3. **Voltkit's turn in 3, 2.07 to 2.10,** is one step. Head, then shoulders and box, then the tail, three or four pictures.
 
 The steps, "Forty", the slip, the 0.7 s of nothing and the heave are right. The empty doorway: 1.0 s instead of about 1.7. The film is 182.8 s; what else goes is chosen on the moving draft. To judge at full speed: the door's bang and the leap in the first half second.
+
+### Two climbs with sound (`00fce1d1e7` in the private repo): we prefer the second
+
+1 stays at the door (8.5 s). 2 cuts from "Forty…" to the whole tower in the rain, "…floors…", and back to the crawl (5.9 s). **2:** it shows the height without sound, gives a second place, and is 2.6 s shorter. From 1 it takes the slip, about 0.5 s, before the cut: so nobody asks how Pyranda got over the sill. Not heard.
+
+**Must, 2:**
+
+1. The tower, 7.10 to 8.27: 1.8 s instead of 1.17, the camera slower.
+2. "…floors…" covers the cat and RAMEN from 7.9 on.
+3. From outside the tall neighbors close behind the cat and the sign OPEN 24H are missing.
+
+**Must, both:** Voltkit's star is out in the worried eye at the end of 4 (2: about 9.3 to 9.57; 1: 11.4).
+
+**Must, only if 1:** the tail is cut upright in the middle of the door frame, 10.23 to 10.37.
+
+**Right:** Voltkit's turn with the box by degrees; Pyranda in the middle of the black that is seen; the bag behind the tail in 1.
