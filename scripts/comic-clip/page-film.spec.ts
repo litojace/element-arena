@@ -17,7 +17,6 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { DOUBLE_TAP_MS } from "../../apps/client/src/story/press-guard";
 import {
   call,
   FPS,
@@ -25,6 +24,7 @@ import {
   openStepped,
   pressAuto,
   step,
+  turnTo,
 } from "./stepped";
 
 const [COMIC, PAGE] = (process.env.PAGE ?? "").split("/");
@@ -41,30 +41,6 @@ const STILLS = (process.env.STILLS ?? "")
 const REPLY = process.env.REPLY;
 const CLIP = process.env.CLIP !== "0";
 
-/**
- * Turns pages until `PAGE` is the one on show. Where a page waits for an
- * answer, it gives `REPLY`, else the first one.
- */
-async function turnTo(page: import("@playwright/test").Page) {
-  const comic = page.locator(".story-comic");
-  for (let turns = 0; turns < 40; turns++) {
-    if ((await comic.getAttribute("data-page")) === PAGE) return;
-    await comic.evaluate((layer, reply) => {
-      const replies = [
-        ...layer.querySelectorAll<HTMLButtonElement>('[data-comic="reply"]'),
-      ];
-      const press =
-        replies.find((b) => b.dataset.reply === reply) ??
-        replies[0] ??
-        layer.querySelector<HTMLButtonElement>('[data-comic="next"]');
-      press?.click();
-    }, REPLY);
-    // (Sooner, the next press would count as the same one.)
-    await page.clock.runFor(DOUBLE_TAP_MS);
-  }
-  throw new Error(`page-film: ${COMIC} never came to the page "${PAGE}"`);
-}
-
 test(`${COMIC}/${PAGE}`, async ({ browser }) => {
   const { context, page } = await openAsAPhone(browser, {
     size: { width: WIDTH, height: HEIGHT },
@@ -79,16 +55,7 @@ test(`${COMIC}/${PAGE}`, async ({ browser }) => {
     await page.evaluate(() => localStorage.setItem("ea-graphics", "low"));
   await openStepped(page, COMIC);
   await pressAuto(page); // off: it stays on the page it is turned to.
-  await expect
-    .poll(
-      async () => {
-        await page.clock.runFor(50);
-        return page.locator(".story-comic").getAttribute("data-whole");
-      },
-      { timeout: 60_000, intervals: [10] },
-    )
-    .not.toBeNull();
-  await turnTo(page);
+  await turnTo(page, PAGE, REPLY);
 
   mkdirSync(OUT, { recursive: true });
   const from = await page.evaluate(() => performance.now());

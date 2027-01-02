@@ -1,0 +1,163 @@
+/* The front door's language field (language/field.ts) and the list it opens:
+   a wooden sign on two ropes (owner, 1 Jan 2027: "chọn B"), under MENU. It
+   hangs from a spar that comes in from the screen's edge, so the ropes hold
+   on to something in sight on every screen, whatever the balloon behind it
+   does. Its wood is drawn by scripts/language-picker/draw-sign.mjs. */
+:root[data-ui="poster"] .welcome-gate .gate-language {
+  /* From the safe area's edge, and the spar's reach past it to the screen's. */
+  --out: max(14px, var(--safe-right, 0px));
+  position: absolute;
+  top: calc(max(12px, var(--safe-top, 0px)) + 48px);
+  right: var(--out);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  /* No wider: at 844 px the lookout's antenna ends just beside it. */
+  min-inline-size: 128px;
+  block-size: 44px;
+  /* The words on the wood: the top 10 px are rope. */
+  padding: 10px 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff3d8;
+  font: 400 calc(16px * var(--text-scale, 1)) / 1.35 var(--font-display);
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 1px 0 #2c1510,
+    0 -1px 0 #2c1510,
+    1px 0 0 #2c1510,
+    -1px 0 0 #2c1510;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* The planks and ropes; their ends keep their shape at any width. */
+:root[data-ui="poster"] .welcome-gate .gate-language::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0 0;
+  z-index: -1;
+  border: 0 solid transparent;
+  border-image: url("./language-sign/sign.svg") 0 32 fill / 0 32px stretch;
+  filter: drop-shadow(0 3px 2px rgba(64, 26, 48, 0.35));
+  pointer-events: none;
+}
+/* The spar, from past the screen's edge. */
+:root[data-ui="poster"] .welcome-gate .gate-language::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  right: calc(var(--out) * -1);
+  left: -16px;
+  z-index: -2;
+  block-size: 12px;
+  border: 0 solid transparent;
+  border-image: url("./language-sign/spar.svg") 0 4 0 20 fill / 0 4px 0 20px
+    stretch;
+  filter: drop-shadow(0 2px 1px rgba(64, 26, 48, 0.25));
+  pointer-events: none;
+}
+:root[data-ui="poster"] .welcome-gate .gate-language[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .welcome-gate .gate-language:hover {
+  color: var(--bare-hot);
+}
+:root[data-ui="poster"] .welcome-gate .gate-language:active::before {
+  filter: brightness(0.72) drop-shadow(0 1px 1px rgba(64, 26, 48, 0.35));
+}
+:root[data-ui="poster"] .welcome-gate .gate-language:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+:root[data-ui="poster"]
+  .welcome-gate
+  .gate-language
+  :is(.menu-option-icon, .gate-language-arrow) {
+  flex: none;
+  color: inherit;
+  opacity: 1;
+  overflow: visible;
+  filter: drop-shadow(0 1px 0 #2c1510) drop-shadow(0 -1px 0 #2c1510);
+}
+:root[data-ui="poster"] .welcome-gate .gate-language .menu-option-icon {
+  inline-size: 20px;
+  block-size: 20px;
+}
+:root[data-ui="poster"] .gate-language-arrow {
+  inline-size: 12px;
+  block-size: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+/* The narrowest phones held sideways: beside the sign-in form. */
+@media (max-width: 640px) and (orientation: landscape) {
+  :root[data-ui="poster"] .welcome-gate .gate-language {
+    gap: 4px;
+    min-inline-size: 110px;
+    padding: 9px 5px 5px;
+    font-size: 13px;
+  }
+  :root[data-ui="poster"] .welcome-gate .gate-language .menu-option-icon {
+    inline-size: 17px;
+    block-size: 17px;
+  }
+  /* Its foot clear of the lookout's pom-pom; the touch target keeps 44 px. */
+  :root[data-ui="poster"] .welcome-gate .gate-language::before {
+    inset-block-end: 4px;
+  }
+  :root[data-ui="poster"] .welcome-gate .gate-language::after {
+    left: -6px;
+  }
+}
+/* Upright: in MENU's row, its spar from the screen's left edge. */
+@media (max-width: 640px) and (orientation: portrait) {
+  :root[data-ui="poster"] .welcome-gate .gate-language {
+    --out: 14px;
+    top: max(12px, var(--safe-top, 0px));
+    right: auto;
+    left: var(--out);
+    min-inline-size: 132px;
+  }
+  :root[data-ui="poster"] .welcome-gate .gate-language::after {
+    right: -14px;
+    left: calc(var(--out) * -1);
+    transform: scaleX(-1);
+  }
+  :root[data-ui="poster"] .welcome-gate.is-title .gate-language {
+    top: 92px;
+  }
+}
+
+/* ── the list it opens ── the same wood, its languages cut into darker
+      blocks; the one in use cream, as everything chosen is. */
+:root[data-ui="poster"] dialog#dialog[open][data-look="sign"] {
+  background: url("./language-sign/board.svg") 0 0 / 100% 100%;
+  outline: 2px solid #3a1d1a;
+}
+:root[data-ui="poster"]
+  dialog#dialog[data-look="sign"]
+  :is(.dialog-toolbar, .dialog-content) {
+  background: none;
+}
+:root[data-ui="poster"] dialog#dialog[data-look="sign"] .dialog-toolbar {
+  background: #2c1510b8;
+}
+/* Apart, not in one :is(), which would weigh the rows as the ×'s id and
+   beat the cream one below. */
+:root[data-ui="poster"] dialog#dialog[data-look="sign"] #close-dialog,
+:root[data-ui="poster"] dialog#dialog[data-look="sign"] .lang-choice {
+  background: #2c1510d9;
+  color: #fff3d8;
+}
+:root[data-ui="poster"]
+  dialog#dialog[data-look="sign"]
+  .lang-choice[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}

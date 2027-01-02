@@ -1,5 +1,7 @@
 """The water back over the court, round the island: its own picture is only the
 water (`PART` in air.py), laid over the island's as it rises."""
+from dataclasses import replace
+
 import trailkit  # noqa: F401
 import numpy as np
 from noise import smooth
@@ -14,6 +16,8 @@ from .views import PANEL
 
 LEVEL = 0.050
 SUN_ACROSS = 1505
+# Rose and lilac, apart from the honey sand all round it.
+ROSY = replace(IN_WATER, colours=("#7f74b4", "#b98cbc", "#e29cb4", "#f4b2a8", "#ffd8ac"))
 
 
 def build(camera, look_only=False):
@@ -33,7 +37,7 @@ def build(camera, look_only=False):
         return np.clip(np.maximum(foam, road * glint * 0.85), 0, 1)
 
     island.stand(Place(PANEL, ground))
-    still_water.lay(camera, (3.4, wall.FOOT + 0.02), LEVEL, depth, lines=lines, name="tide-back", waves=0.09, most=0.80)
+    still_water.lay(camera, (3.4, wall.FOOT + 0.02), LEVEL, depth, lines=lines, bed="#a68cb6", name="tide-back", waves=0.09, most=0.92)
     dusk()
-    still_water.reflect_sky(PANEL, IN_WATER, IN_WATER_STRONG)
+    still_water.reflect_sky(PANEL, ROSY, IN_WATER_STRONG)
     return camera

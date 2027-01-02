@@ -840,6 +840,9 @@ and a chapter gets them for free:
   Never load a comic's art as one SVG image a part.
 - **A figure is painted as big as its panels show it** (`painted-size.ts`),
   and a view of it nobody sees at its smallest.
+  A villager too, from four fifths of the pixels it fills
+  (`Sharpness.guests`), and never under 3.2 px a unit: 1.8 MB more in the
+  comic it costs most.
   `story-comic-rig-game.spec.ts` checks that none is blurred.
 - **Few pixels are read back** (`cut-out.ts`, `figure-box.ts`): a pose is
   found on a half-size copy of its cell, and measured only about there.
@@ -972,7 +975,9 @@ decoded pictures (`scenery/pictures.ts` keeps every one) and the songs.
   `Network.enable`, and read `private_footprint_bytes` from a memory dump.
 - **About 27 MB is villagers.** They are pets, and the pet painter
   (`parting` in `pets/pet-paint.ts`) keeps every pet it has painted until the
-  page closes. It grows with new villagers, not with readings.
+  page closes. It grows with new villagers, not with readings. One painted
+  finer than 3.2 px a unit, for a close panel, is kept for the last four pets
+  only.
 - **About 18 MB is the pictures' files,** as downloaded.
 - **No closed comic was found kept:** after 48 readings of chapter 1 one
   Phaser game was left, and each picture was held once.
