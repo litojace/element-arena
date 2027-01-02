@@ -45,7 +45,7 @@ import {
 import { lobbyAction, lobbyPlay, playModes } from "../lobby/menu";
 import { firstBattleAhead } from "../training/first-battle";
 import { startTraining, trainingDue } from "../training/training-entry";
-import { PANEL_EVENT } from "../ui/hub-panel";
+import { PANEL_EVENT } from "../ui/panel-event";
 import type { AccountUI } from "../accounts";
 import type { HelpDeps as Deps } from "../main";
 

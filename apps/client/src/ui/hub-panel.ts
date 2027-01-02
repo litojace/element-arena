@@ -1,3 +1,4 @@
+import { PANEL_EVENT } from "./panel-event";
 import { scanRows } from "./scroll-rows";
 import { lowGraphics } from "../graphics-quality";
 import { pressOnLift } from "../input/press-on-lift";
@@ -120,9 +121,6 @@ const uncover = (el: HTMLElement) => {
 };
 
 export const openHubPanelNow = () => current?.panel;
-/** Fired on document when a hub screen opens or closes, and once more when one
- *  the player dismissed has left (the PWA updater waits for none). */
-export const PANEL_EVENT = "ui-panel-change";
 
 export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
   current?.close(true);

@@ -196,7 +196,7 @@ import { watchScrollRows } from "./ui/scroll-rows";
 import { watchScreenPin } from "./screen-pin";
 import { pinSplitColumns } from "./ui/split-columns";
 import { watchCosmeticPreviews } from "./cosmetic-fx-preview";
-import { PANEL_EVENT } from "./ui/hub-panel";
+import { PANEL_EVENT } from "./ui/panel-event";
 import { createGuide } from "./getting-started-screen";
 import { storyBegun } from "./story/my-story";
 import "./quick-match";

@@ -84,7 +84,7 @@ vi.stubGlobal("document", {
   querySelector: () => null,
   dispatchEvent: (event: Event) => game.told.push(event.type),
 });
-import { PANEL_EVENT } from "../../apps/client/src/ui/hub-panel";
+import { PANEL_EVENT } from "../../apps/client/src/ui/panel-event";
 import {
   lobbyVisitBegins,
   noteTourShown,

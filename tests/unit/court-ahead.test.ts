@@ -14,11 +14,6 @@ vi.mock("../../apps/client/src/courts/modeled-pictures", () => ({
   modeledUrl: (name: string) => `/assets/court-${name}.webp`,
 }));
 
-// (Only its event's name is asked for: story-in-front.ts.)
-vi.mock("../../apps/client/src/ui/hub-panel", () => ({
-  PANEL_EVENT: "ea:panel",
-}));
-
 /** What has been asked for, in order; each answered at once. */
 let asked: string[];
 let fighting: boolean, saveData: boolean, offline: boolean;

@@ -22,7 +22,7 @@ import { t } from "./i18n";
 import { menuIcon } from "./menu-icons";
 import { reducedMotion } from "./reduced-motion";
 import { esc } from "./ui/components";
-import { PANEL_EVENT } from "./ui/hub-panel";
+import { PANEL_EVENT } from "./ui/panel-event";
 import { storyPlayCard } from "./story/intro/play-card";
 import type { StoryNow } from "./story/intro/story-now";
 import { AI_LEVELS, aiLevelMark, type LobbyMode } from "./lobby-screen";

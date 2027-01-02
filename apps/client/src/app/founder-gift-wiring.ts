@@ -11,7 +11,8 @@ import {
 import { accountsUI, selected } from "./app-state";
 import { lobbyFree } from "./lobby-free";
 import { maybeSayLobbyNote } from "./lobby-note";
-import { maybeShowPremiere } from "./story-intro-wiring";
+import { maybeShowPremiere, premiereAhead } from "./story-intro-wiring";
+import { toast } from "./toast";
 
 const api = (path: string, body?: unknown) => accountsUI.api(path, body);
 
@@ -35,5 +36,5 @@ function showWhenFree(account: string) {
 export function maybeShowQuietNews() {
   maybeShowFounderGift();
   maybeShowPremiere();
-  maybeSayLobbyNote();
+  maybeSayLobbyNote(() => lobbyFree() && !premiereAhead(), toast);
 }

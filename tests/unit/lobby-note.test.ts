@@ -2,33 +2,25 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 // A plain line that waits for a Lobby with nothing in front
 // (apps/client/src/app/lobby-note.ts).
-const lobby = vi.hoisted(() => ({
-  free: true,
-  film: false,
-  said: [] as string[],
-}));
-vi.mock("../../apps/client/src/app/lobby-free", () => ({
-  lobbyFree: () => lobby.free,
-}));
-vi.mock("../../apps/client/src/app/story-intro-wiring", () => ({
-  premiereAhead: () => lobby.film,
-}));
-vi.mock("../../apps/client/src/app/toast", () => ({
-  toast: (message: string) => lobby.said.push(message),
-}));
+const lobby = { free: true, said: [] as string[] };
 import {
   maybeSayLobbyNote,
   noteForLobby,
 } from "../../apps/client/src/app/lobby-note";
 
 /** The Lobby asks what waits, and stays as it is a while. */
+const asks = () =>
+  maybeSayLobbyNote(
+    () => lobby.free,
+    (message) => lobby.said.push(message),
+  );
 const lobbyAsks = () => {
-  maybeSayLobbyNote();
+  asks();
   vi.advanceTimersByTime(5000);
 };
 beforeEach(() => {
   vi.useFakeTimers();
-  Object.assign(lobby, { free: true, film: false, said: [] });
+  Object.assign(lobby, { free: true, said: [] });
 });
 afterEach(() => vi.useRealTimers());
 
@@ -40,21 +32,18 @@ it("is said on the next free Lobby, once", () => {
   lobbyAsks();
   expect(lobby.said).toEqual(["lowered"]);
 });
-it("waits behind a sheet or a screen, and while the film is being made", () => {
+it("waits while something is in front or on its way", () => {
   noteForLobby("lowered");
   lobby.free = false;
   lobbyAsks();
-  lobby.free = true;
-  lobby.film = true;
-  lobbyAsks();
   expect(lobby.said).toEqual([]);
-  lobby.film = false;
+  lobby.free = true;
   lobbyAsks();
   expect(lobby.said).toEqual(["lowered"]);
 });
 it("is not said over what comes up a moment after the Lobby is free", () => {
   noteForLobby("lowered");
-  maybeSayLobbyNote();
+  asks();
   vi.advanceTimersByTime(800);
   lobby.free = false;
   vi.advanceTimersByTime(5000);

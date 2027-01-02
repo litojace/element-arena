@@ -5,7 +5,7 @@
  * moment (a stage's room opens, the map loads its state again), and an
  * "Unlocked" sheet or a gift would jump in front of the next stage.
  */
-import { PANEL_EVENT } from "../ui/hub-panel";
+import { PANEL_EVENT } from "../ui/panel-event";
 
 let onTheWay = 0;
 
