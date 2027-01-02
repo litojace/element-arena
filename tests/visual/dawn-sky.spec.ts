@@ -53,6 +53,12 @@ interface SkyFrame {
   opacity: number;
 }
 
+/** The curtain's first status line: when it came on the page, and its fade. */
+interface StatusLine {
+  cameAt: number;
+  fade: string;
+}
+
 /** How the curtain went: when its fade began, which, and when it was gone. */
 interface Lift {
   fade: string;
@@ -60,8 +66,8 @@ interface Lift {
   goneAt: number;
 }
 
-/** Notes every frame from the page's start in `__skies`, the lift in
- *  `__lift`. */
+/** Notes every frame from the page's start in `__skies`, the first status
+ *  line in `__line`, the lift in `__lift`. */
 function watchSkies(page: Page) {
   return page.addInitScript(() => {
     const w = window as any;
@@ -69,6 +75,14 @@ function watchSkies(page: Page) {
     w.__lift = {};
     new MutationObserver(() => {
       const curtain = document.querySelector("#server-startup");
+      const line = curtain?.querySelector(".server-startup-loading p > span");
+      if (line && !w.__line) {
+        const style = getComputedStyle(line);
+        w.__line = {
+          cameAt: performance.now(),
+          fade: `${style.animationName} ${style.animationDuration} after ${style.animationDelay}`,
+        };
+      }
       if (curtain?.classList.contains("is-leaving") && !w.__lift.leftAt) {
         const style = getComputedStyle(curtain);
         w.__lift.leftAt = performance.now();
@@ -143,12 +157,20 @@ for (const healthMs of [0, 2500])
     expect(
       frames.filter((f) => f.leaving && f.opacity < 0.99 && f.name > 0.02),
     ).toEqual([]);
-    // Never two status lines at once. A late server's is seen; where the
-    // server answers at once the front door doesn't wait for a line to be
-    // read (releaseStartupCurtain(true)), so a slow renderer may draw none.
-    const lines = Math.max(...frames.map((f) => f.lines));
-    expect(lines).toBeLessThanOrEqual(1);
-    if (healthMs) expect(lines).toBe(1);
+    // Never two status lines at once.
+    expect(Math.max(...frames.map((f) => f.lines))).toBeLessThanOrEqual(1);
+    // A late server's is up, faded in, long before the curtain goes. (By its
+    // own times: the browser goes on drawing its fade while the page is too
+    // busy for a frame, which on a slow machine was all the time it was up,
+    // 2 Jan 2027. Where the server answers at once the front door doesn't
+    // wait for a line to be read: releaseStartupCurtain(true).)
+    if (healthMs) {
+      const line = (await page.evaluate(
+        () => (window as any).__line,
+      )) as StatusLine;
+      expect(line.fade).toBe("server-status-in 0.2s after 0.12s");
+      expect(lift.leftAt - line.cameAt).toBeGreaterThanOrEqual(1000);
+    }
     // Lifted: the airship's sky alone, and no picture of the curtain's left.
     await expect(page.locator(".deck-sky")).toBeVisible();
     await expect(page.locator(".dawn-sky")).toHaveCount(0);
