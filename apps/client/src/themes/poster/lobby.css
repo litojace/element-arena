@@ -476,6 +476,16 @@
   border-radius: 0;
   box-shadow: none;
 }
+:root[data-ui="poster"] .lobby-rank-chip .rank-badge {
+  width: 16px;
+  height: 16px;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .lobby-rank-chip .rank-badge {
+    width: 14px;
+    height: 14px;
+  }
+}
 /* The arrows either side of the fighter's name: bare chevrons on the
    field (docs/ui-themes.md, "Bare icons"), drawn (--bare-chevron) in the
    button's 44 px box (32 px on a short phone, with phone-fit.css's hit

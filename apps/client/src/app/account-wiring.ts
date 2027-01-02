@@ -11,6 +11,7 @@ import {
   showGift,
   syncHub,
   termsStageNow,
+  refreshLobby,
 } from "../lobby/hub";
 import { $ } from "./dom";
 import { AccountUI } from "../accounts";
@@ -282,6 +283,7 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
       else if (!replacedAccount && !socket.active && !backgroundExit.away)
         socket.connect();
     },
+    saleSeen: refreshLobby,
     onChange: () => {
       loadMastery();
       // System mail: loaded once per signed-in account (mail-wiring.ts).
