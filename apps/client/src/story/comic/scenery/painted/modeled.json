@@ -755,14 +755,12 @@
     ]
   },
   "hearthhollow": {
-    "inputs": "3231a9e30bd8a23d4134dcfecdf9d9bc5e7a63a6352091eed8c2ee0fdf665128",
+    "inputs": "e060135497b7482367594afb63770674798ec71047e63d1661cc6b3caad1493b",
     "scripts": [
       "scripts/comic-blender/hearthhollow/__init__.py",
       "scripts/comic-blender/hearthhollow/air.py",
-      "scripts/comic-blender/hearthhollow/caught.py",
       "scripts/comic-blender/hearthhollow/coals.py",
       "scripts/comic-blender/hearthhollow/far.py",
-      "scripts/comic-blender/hearthhollow/festival.py",
       "scripts/comic-blender/hearthhollow/festival_coals.py",
       "scripts/comic-blender/hearthhollow/grove.py",
       "scripts/comic-blender/hearthhollow/hung.py",
@@ -1751,7 +1749,7 @@
     ]
   },
   "sky_terrace": {
-    "inputs": "21cc0f52e844c94957f50b9ee45c6dc392559da3319a76b4d871fd8a80684b0f",
+    "inputs": "9cedf3a7fc97a1c2ac0b872ff6d39dcb2282d66c9ede1d046b8b3801d5e4d5c6",
     "scripts": [
       "scripts/comic-blender/lantern_yard/lamps.py",
       "scripts/comic-blender/lantern_yard/views.py",
@@ -1771,7 +1769,6 @@
     "pictures": [
       "sky-terrace-edge",
       "sky-terrace-far",
-      "sky-terrace-fires",
       "sky-terrace-glow",
       "sky-terrace-mid",
       "sky-terrace-night",
