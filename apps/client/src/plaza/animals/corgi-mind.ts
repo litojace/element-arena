@@ -129,7 +129,7 @@ export const CORGI_PLACES: readonly Place[] = [
 ];
 export const CORGI_TURN_S = 20,
   CORGI_SPEED = 112;
-const CORGI_GAIT: Gait = { r: 13, speed: CORGI_SPEED, dodge: 275 };
+const CORGI_GAIT: Gait = { r: 13, speed: CORGI_SPEED, dodge: 275, shy: 7 };
 
 /** A dog with a mind: what it does about what goes on round it. */
 export function corgiMind(ground: Ground) {

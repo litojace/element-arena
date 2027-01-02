@@ -6192,6 +6192,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         catOnBench: animals.catOnBench,
         pigeons: wildlife.pigeons,
         flock: wildlife.flock.birds,
+        butterflies: wildlife.butterflies,
       }),
       /** Tests: put the corgi somewhere, walking toward a point. */
       sendPet(x: number, y: number, tx: number, ty: number) {

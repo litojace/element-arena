@@ -25,6 +25,8 @@ export interface Gait {
   /** Its own pace, and as fast as it gets out of somebody's way (px/s). */
   speed: number;
   dodge: number;
+  /** Room it leaves somebody who has taken its place (px). */
+  shy: number;
 }
 
 /** Room it likes to leave beside what it passes, and at rest (px). */
@@ -233,7 +235,7 @@ export class GivingWay {
     )
       return this.standIn;
     return (this.standIn =
-      this.openBy(want, WAITS, bodies, ROOM.resting + 4) ?? me);
+      this.openBy(want, WAITS, bodies, this.gait.shy) ?? me);
   }
 
   /** One step toward `want`, clear of `bodies`; `aloft`, above them. */

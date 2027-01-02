@@ -87,7 +87,7 @@ export const catPlaces = (bench: Spot): readonly Place[] => [
 ];
 export const CAT_TURN_S = 30,
   CAT_SPEED = 66;
-const CAT_GAIT: Gait = { r: 10, speed: CAT_SPEED, dodge: 290 };
+const CAT_GAIT: Gait = { r: 10, speed: CAT_SPEED, dodge: 290, shy: 24 };
 
 /** Its own master. */
 export function catMind(ground: Ground) {

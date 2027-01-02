@@ -34,6 +34,9 @@ interface Scene {
     you: XY;
     others?: { beat: XY[]; from: number }[];
   };
+  /** It starts once a butterfly is this near your side (px): it comes to
+   *  whoever it likes of those who stand still. */
+  butterfly?: number;
   /** What the close-up follows. */
   follow: "corgi" | "cat" | XY;
 }
@@ -190,11 +193,12 @@ const SCENES: Scene[] = [
   {
     name: "9-butterfly",
     seconds: 14,
+    butterfly: 50,
     setUp: (now) => ({
       start: now,
-      you: [PLAZA_BUSHES[0].x + 70, PLAZA_BUSHES[0].y + 50],
+      you: [PLAZA_BUSHES[0].x + 104, PLAZA_BUSHES[0].y + 62],
     }),
-    follow: [PLAZA_BUSHES[0].x + 60, PLAZA_BUSHES[0].y + 30],
+    follow: [PLAZA_BUSHES[0].x + 84, PLAZA_BUSHES[0].y + 52],
   },
 ];
 
@@ -240,6 +244,20 @@ for (const s of SCENES)
       );
     await page.clock.pauseAt(start - 2000);
     for (let i = 0; i < 20; i++) await tick(page, 0.1);
+    for (let i = 0; s.butterfly && i < 3000; i++) {
+      const near = await page.evaluate(() => {
+        const p = (window as any).__plaza;
+        return Math.min(
+          ...p
+            .animals()
+            .butterflies.map((b: any) =>
+              Math.hypot(Math.abs(b.x - p.P.x) - 46, b.y - p.P.y + 16),
+            ),
+        );
+      });
+      if (near < s.butterfly) break;
+      await tick(page, 0.1);
+    }
     const dir = `${OUT}/${s.name}`,
       where: unknown[] = [];
     mkdirSync(dir, { recursive: true });

@@ -197,6 +197,7 @@ describe.each(WHO)("the %s among people", (who) => {
     const a = plaza(),
       on: Seen[] = [];
     let near = 0,
+      settled = 0,
       stoodS = -1;
     run(
       T0,
@@ -214,10 +215,13 @@ describe.each(WHO)("the %s among people", (who) => {
       (s, p) => {
         if (stoodS >= 0 && s > stoodS + 1 && s < stoodS + 4)
           near = near ? Math.min(near, gap(p[who], on[0])) : gap(p[who], on[0]);
+        if (stoodS >= 0 && s < stoodS + 4) settled = gap(p[who], on[0]);
       },
       a,
     );
     expect(near).toBeGreaterThanOrEqual(ROOM[who] - 0.5);
+    // The corgi shifts a step; the cat slips off further.
+    expect(settled).toBeGreaterThan(ROOM[who] + (who === "cat" ? 20 : 5));
   });
 
   it("is pinned by nobody, and pushed off open ground by nobody", () => {
