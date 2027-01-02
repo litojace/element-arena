@@ -32,15 +32,14 @@ save("story-burst", mix((thump, 0, 1), (crack, 0.01, 1.7), (crumble, 0.06, 1)))
 save("story-patter", fade(load(f"{BREAKING}/bfh1_rock_falling_01.ogg"), 0.0, 0.25))
 # A small plop.
 save("story-pop", fade(load("x-100-CC0-SFX_0/plop_01.ogg", 0.0, 0.16), 0.0, 0.06))
-# A speech bubble comes in: a tok on wood, dry and short, without its thump
-# or its edge (the owner, 1 Jan, of six: "Chọn số 2"). Three takes, a little
-# apart in pitch. Each starts 5 ms in, past the ramp every sound is saved with.
-WOOD = load("x-100-CC0-wood-metal-SFX/wood_hit_07.ogg")
-for i, pitch in enumerate([1.25, 1.34, 1.17], 1):
-    tok = lowpass(highpass(speed(WOOD, pitch), 220), 3200)
-    hit = int(np.argmax(np.abs(tok) > 0.12 * np.abs(tok).max()))
-    start = max(0, hit - int(0.005 * SR))
-    save(f"story-bubble-tok-{i}", fade(tok[start : start + int(0.122 * SR)], 0.002, 0.06))
+# A speech bubble comes in: a short round pop, its note running up (the owner,
+# 1 Jan, of four cuter ones: "chọn số 3"). Three recordings of one set, each
+# run slower, so a run of bubbles never repeats.
+for i, (pop, pace) in enumerate([("pop3.ogg", 0.78), ("pop7.ogg", 0.72), ("pop6.ogg", 0.84)], 1):
+    y = load(pop)
+    hit = int(np.argmax(np.abs(y) > 0.1 * np.abs(y).max()))
+    y = speed(y[max(0, hit - int(0.002 * SR)) :], pace)[: int(0.07 * SR)]
+    save(f"story-bubble-pop-{i}", lowpass(highpass(fade(y, 0.001, 0.02), 180), 2600))
 # The stars: a bell, sped up to C6, E6 and G6 (its own note is C4, 266 Hz, measured).
 bell = load("x-ding_-_starninjas/ding.1.ogg", 0.12, 2.4)
 F0 = 266.35
