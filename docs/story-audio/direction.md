@@ -4,7 +4,7 @@
 
 ## The music while reading
 
-The owner, 2 Jan 2027: "1 bài nhạc nền chill chill có thể nối lại và chạy liên tục cho những lúc đọc truyện của cốt truyện đi, mỗi chương có 1 bài khác nhau. ... nhạc nền sẽ ko có những âm thanh làm chìm đi hiệu ứng âm thanh nhỏ riêng của truyện". Then, of the pieces themselves: "Duyệt nhạc chương 1" and, of chapters 2 to 7 and the finale, "Duyệt A & bảy bài".
+The owner, 2 Jan 2027: "1 bài nhạc nền chill chill có thể nối lại và chạy liên tục cho những lúc đọc truyện của cốt truyện đi, mỗi chương có 1 bài khác nhau. ... nhạc nền sẽ ko có những âm thanh làm chìm đi hiệu ứng âm thanh nhỏ riêng của truyện". Then, of the pieces themselves: "Duyệt nhạc chương 1" and, of chapters 2 to 7 and the finale, "Duyệt A & bảy bài". And of a clip of the game playing them, quiet pages included: "Duyệt nhạc truyện".
 
 It replaces "no music in the story" of 31 Dec 2026, which was for two reasons: "vừa có nhạc nền vừa có âm thanh thì khó mà nghe được âm thanh vì nó quan trọng hơn", and "nếu người chơi bấm next ... nhạc nó sẽ ko được mạch lạc". Both are answered by how it plays:
 
@@ -15,7 +15,7 @@ It replaces "no music in the story" of 31 Dec 2026, which was for two reasons: "
 - **Never with another song.** The Lobby's is held until it is gone, it is gone before a fight's begins, and the premiere keeps its own.
 - **The player's Music slider is its slider.** With the music off it isn't even downloaded.
 
-Which piece is whose: `story/comic/reading-music.ts`; the pages without: `story/comic/music-rests.ts`. `tests/unit/comic-music.test.ts` holds it. How the pieces are made, cut and measured: [docs/music.md](../music.md), "The music the story is read to".
+Which piece is whose: `story/comic/reading-music.ts`; the pages without: `story/comic/music-rests.ts`. `tests/unit/comic-music.test.ts` and `tests/visual/story-reading-music.spec.ts` hold it. How the pieces are made, cut and measured: [docs/music.md](../music.md), "The music the story is read to".
 
 ## What is cut
 

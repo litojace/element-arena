@@ -11,6 +11,8 @@ import type {
 import { allPagesIn, openComic, stepOnce, type Size } from "./comic-reading";
 
 const PHONE: Size = { width: 667, height: 375, phone: true };
+/** A backdrop that only the later pages of "Plan A" show. */
+const LAST_PLACE = /\/hollow-far[^/]*\.webp$/;
 const MUSIC = /\/story\/music\/reading-[a-z0-9]+\.m4a$/;
 /** The rate it is decoded at (reading-music.ts): nothing else loops at it. */
 const RATE = 16000;
@@ -107,16 +109,20 @@ async function read(
   {
     saved = {},
     held,
+    slow,
     touched = true,
   }: {
     saved?: Record<string, string>;
     held?: Promise<void>;
+    /** Pictures that come only once something else has happened. */
+    slow?: [pictures: RegExp, until: Promise<void>];
     touched?: boolean;
   } = {},
 ) {
   const asked: number[] = [];
   const opened = await openComic(browser, comic, "en", PHONE, {
     before: listen,
+    whole: !slow,
     saved: { "arena-effects": "0", ...saved },
     inLobby: async (page) => {
       await page.route(MUSIC, async (route) => {
@@ -126,6 +132,11 @@ async function read(
           .fulfill({ body: tone(), contentType: "audio/wav" })
           .catch(() => {});
       });
+      if (slow)
+        await page.route(slow[0], async (route) => {
+          await slow[1];
+          await route.continue();
+        });
       if (touched) await page.touchscreen.tap(PHONE.width / 2, 8);
     },
   });
@@ -155,6 +166,8 @@ const silent = (page: Page) =>
   expect.poll(() => level(page), { timeout: 20_000 }).toBeLessThan(SILENT);
 const next = (page: Page) =>
   stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+const back = (page: Page) =>
+  stepOnce(page, () => page.locator(".story-comic .sc-back").click());
 /** The most the sound's size changes in 20 ms, of its full: near 1 is a cut,
  *  or a start from nothing. */
 function step(heard: [number, number][]) {
@@ -215,25 +228,23 @@ test("the app in the background: silent at once, then on from there", async ({
   await context.close();
 });
 
-test("closed while it gives way: it only goes down, and is gone in a second", async ({
+test("closed while it comes back: it goes, and is gone in a second", async ({
   browser,
 }) => {
-  const { context, page, errors } = await read(
-    browser,
-    comicOf(false, true, true),
-  );
+  const { context, page, errors } = await read(browser, comicOf(false, true));
   await allPagesIn(page);
   await atFull(page);
   await next(page);
-  await page.waitForTimeout(250);
+  await silent(page);
+  await back(page);
+  await expect.poll(() => level(page)).toBeGreaterThan(FULL - 15);
   const closed = await now(page);
   await page.keyboard.press("Escape");
   await expect(page.locator(".story-comic")).toHaveCount(0);
-  await page.waitForTimeout(1200);
-  const heard = await levels(page, closed);
-  expect(heard.at(-1)![1]).toBeLessThan(SILENT);
-  const rises = heard.filter(([, db], i) => i && db > heard[i - 1]![1] + 1);
-  expect(rises.filter(([, db]) => db > SILENT)).toEqual([]);
+  await page.waitForTimeout(1500);
+  const after = await levels(page, closed + 1000);
+  expect(Math.max(...after.map(([, db]) => db))).toBeLessThan(SILENT);
+  expect(step(await levels(page, closed - 500))).toBeLessThan(0.15);
   expect(await starts(page)).toHaveLength(1);
   expect(errors).toEqual([]);
   await context.close();
@@ -249,13 +260,11 @@ test("fast back and forth over a silent page: one start, and no step", async ({
   await allPagesIn(page);
   await atFull(page);
   const from = await now(page);
-  const back = () =>
-    stepOnce(page, () => page.locator(".story-comic .sc-back").click());
   for (let i = 0; i < 3; i++) {
     await next(page);
     await next(page);
-    await back();
-    await back();
+    await back(page);
+    await back(page);
   }
   await atFull(page);
   expect(await starts(page)).toHaveLength(1);
@@ -271,28 +280,27 @@ test("fast back and forth over a silent page: one start, and no step", async ({
 test("a slow line: the pictures first, and no page waits for the music", async ({
   browser,
 }) => {
-  let arrive!: () => void;
-  const held = new Promise<void>((done) => (arrive = done));
+  let picturesIn!: () => void, musicIn!: () => void;
+  const pictures = new Promise<void>((done) => (picturesIn = done));
   const { context, page, errors, asked } = await read(browser, "ch1.planA", {
-    held,
+    held: new Promise<void>((done) => (musicIn = done)),
+    slow: [LAST_PLACE, pictures],
   });
-  const whole = page.locator(".story-comic[data-whole]");
-  while (!asked.length) {
-    const ready = await whole.count();
-    await page.waitForTimeout(20);
-    if (asked.length) expect(ready || (await whole.count())).toBe(1);
-  }
-  // It is still on its way: the comic is read as ever.
+  const comic = page.locator(".story-comic");
+  await page.waitForTimeout(2000);
+  expect(await comic.getAttribute("data-whole")).toBeNull();
+  expect(asked, "a picture is still on its way").toEqual([]);
+  picturesIn();
+  await allPagesIn(page);
+  await expect.poll(() => asked.length).toBe(1);
+  // The music is on its way: the comic is read as ever.
   await next(page);
   await next(page);
-  const where = await page.locator(".story-comic").getAttribute("data-page");
+  const where = await comic.getAttribute("data-page");
   expect(await starts(page)).toEqual([]);
-  arrive();
+  musicIn();
   await atFull(page);
-  await expect(page.locator(".story-comic")).toHaveAttribute(
-    "data-page",
-    where!,
-  );
+  await expect(comic).toHaveAttribute("data-page", where!);
   expect(asked).toHaveLength(1);
   expect(errors).toEqual([]);
   await context.close();

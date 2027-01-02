@@ -140,6 +140,17 @@ The cold limiter explains part of that, not all: it doesn't change the
 hum's. The comic's are measured again; the stars' saved ones
 (`files/stars.levels.json`) are not.
 
+## The music it is read to
+
+Each chapter's comics are read to one quiet piece of the chapter's own (owner, 2 Jan 2027, in place of no music at all). It starts by itself: a new comic of a chapter needs nothing.
+
+- **The piece** is the chapter's row in `comic/reading-music.ts`, by what the comic's id begins with. A chapter with no row is silent.
+- **The pages without it** come from `comic/music-rests.ts`: a written silence, a place with a `noMusic` of its own (crickets, a dark well), and a page alone among those. To keep one more page quiet, write why in its `sound.noMusic`.
+- **It gives way by itself** to every sound of the page, and far down for a note of the plot: a new sound needs no line for it.
+- **It is the last thing a comic loads,** after every page's pictures. Only the piece being read is kept, 19 to 22 MB, until the comic closes.
+
+Why, and the owner's words: [story-audio/direction.md](story-audio/direction.md), "The music while reading". How a piece is made and levelled: [music.md](music.md), "The music the story is read to". Held by `tests/unit/comic-music.test.ts` and `tests/visual/story-reading-music.spec.ts`.
+
 ## Bubbles, and what reads every comic
 
 A panel gives each line its speaker, its words, a place and a time:
