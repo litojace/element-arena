@@ -150,7 +150,9 @@ export const championRig =
         rig.root.setScale(order.mirrored ? -scale : scale, scale);
         // Not come in yet: what would fly off it would fly off nobody
         // (Wombolder's cheer sparkled over its hole before it leapt out).
-        const noSparks = frame.noSparks || alpha === 0;
+        // Going away, what flew off it would hang where it was, as big as it
+        // was: bubbles rolled at Tidefin's feet like wheels.
+        const noSparks = frame.noSparks || alpha === 0 || !!frame.treads;
         const pose = poseFor(order, held, speed, { ...frame, noSparks });
         // (A rig turns once: about its middle, which goes round the foot it
         // rocks on.)

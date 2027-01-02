@@ -41,27 +41,34 @@ export function throwArm(
     sin = Math.sin(r.toward),
     hips = r.hips ?? { x: r.from.x, y: r.from.y - HIP },
     deep = r.from.y + sin * r.out * 0.5;
-  krakenArm(
-    // Sorted by where most of it is: over whoever stands behind it. One that
-    // goes up leaves from behind its own head, never over its face.
-    fx.stand(sin < 0 ? Math.min(deep, inBackOf(r.from.y - FOOT)) : deep),
-    {
-      x: hips.x + cos * 9,
-      y: hips.y + sin * 7,
-      toward: r.toward,
-      long: r.out * (1 + 0.16 * r.bow),
-      wide: r.wide,
-      rise: 0.75 * r.bow,
-      bend: 1.5 * r.bow,
-      sway: r.sway,
-      curl: r.curl,
-      suckers: r.suckers,
-      sunk: 0,
-      shoulder: true,
-    },
-    color,
-    alpha,
-    rich,
+  const arm = () =>
+    krakenArm(
+      // Sorted by where most of it is: over whoever stands behind it. One that
+      // goes up leaves from behind its own head, never over its face.
+      fx.stand(sin < 0 ? Math.min(deep, inBackOf(r.from.y - FOOT)) : deep),
+      {
+        x: hips.x + cos * 9,
+        y: hips.y + sin * 7,
+        toward: r.toward,
+        long: r.out * (1 + 0.16 * r.bow),
+        wide: r.wide,
+        rise: 0.75 * r.bow,
+        bend: 1.5 * r.bow,
+        sway: r.sway,
+        curl: r.curl,
+        suckers: r.suckers,
+        sunk: 0,
+        shoulder: true,
+      },
+      color,
+      alpha,
+      rich,
+    );
+  // One that gets as far as a block lies over it.
+  fx.reaching(
+    r.from,
+    { x: r.from.x + cos * r.out, y: r.from.y + sin * r.out },
+    arm,
   );
 }
 

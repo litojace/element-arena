@@ -46,12 +46,13 @@ import {
   CHAMPION_SKIN_BY_ID,
 } from "../../packages/shared/src/shop";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
 import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { SCENERY_SETS } from "../../apps/client/src/story/comic/scenery/paint/sets";
 
 vi.mock("phaser", () => ({ default: {} }));
 
-const panels = COMICS.flatMap((comic) =>
+const panels = [...COMICS, PREMIERE_FILM].flatMap((comic) =>
   comic.pages.flatMap((page) =>
     page.panels.map((panel, i) => ({
       at: `${comic.id}/${page.id}/${i}`,
