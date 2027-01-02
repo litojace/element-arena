@@ -437,12 +437,13 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       is data in `episodes/ep1/`: `drifts-meant.ts`, `flames-near.ts`,
       `quick-moves.ts`, `seams-accepted.ts`, `tails.ts` (lights). After a change
       run again what it touches, and look before adding to a list
-- [x] Gate 3: the one render (30 Dec), `renders/ep1-do-not-open-1080.mp4`,
-      175.0 s. Its last scene was filmed again after a seam in it was mended
-- [ ] Voltkit's new goggles (2 Jan): the whole film again,
-      `renders/ep1-do-not-open-1080-goggles-draft.mp4`, a draft until the owner
-      says yes; the approved file stays beside it. Beside each other, with the
-      shot's number: `renders/ep1-goggles-approved-new.mp4`. The drawing is the
+- [x] Gate 3: the one render (30 Dec), 175.0 s, now
+      `renders/do-not-open-ep01-the-box-before-goggles.mp4`. Its last
+      scene was filmed again after a seam in it was mended
+- [x] Voltkit's new goggles (1 Jan PT): the whole film again, approved by the
+      owner and **locked**: `renders/do-not-open-ep01-the-box.mp4`; hashes in
+      `renders/ep1-final.md`. The film before it and this one beside each
+      other, with the shot's number: `renders/ep1-goggles-approved-new.mp4`. The drawing is the
       game's (`props/goggles.ts`); `props/round-goggles.ts` is the same pair as
       the head turns in space, and `props/bent-band.ts` bends the slipped strap
       so that both ends stay on the head's edge. The sound is the approved
