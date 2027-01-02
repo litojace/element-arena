@@ -55,7 +55,8 @@ export async function pictureProblems(page: Page): Promise<string[]> {
               `panel ${i}: nothing on ${canvas.dataset.who ?? canvas.dataset.picture ?? ""} .${canvas.className}`,
             );
         told?.[i]?.actors.forEach((who, n) => {
-          if (!panel.querySelector(`[data-actor="${n}"]`))
+          // (Its shadow tells whose it is too.)
+          if (!panel.querySelector(`.sc-actor[data-actor="${n}"]`))
             out.push(`panel ${i}: no picture of ${who}, its actor ${n}`);
         });
         for (const picture of told?.[i]?.props ?? [])
