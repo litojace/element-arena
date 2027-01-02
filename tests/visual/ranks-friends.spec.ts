@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, snap } from "./helpers";
+import { openLobby, snap, openPvpRanks } from "./helpers";
 import {
   badgeCentred,
   boxCentred,
@@ -222,7 +222,7 @@ for (const size of SIZES)
     try {
       const page = await context.newPage();
       const errors = await open(page, size);
-      await page.click('.lobby-rail [data-lobby-action="ranks"]');
+      await openPvpRanks(page);
       const panel = page.locator(".ranks-panel");
       await expect(panel).toBeVisible();
       await expect(
@@ -299,9 +299,13 @@ for (const size of SIZES)
       await centred(page, ".rk-pin .rk-place", "pinned place", 1, {
         across: true,
       });
-      await boxCentred(page, ".rk-rank", ".rk-card", "rank name");
-      await boxCentred(page, ".rk-rating", ".rk-card", "rating");
-      await boxCentred(page, ".rk-badge", ".rk-card", "badge");
+      // (Under 1300 px the card lies flat over the board, its words on one
+      // edge beside the badge: themes/poster/rankings.css.)
+      if (!size.phone && size.width >= 1300) {
+        await boxCentred(page, ".rk-rank", ".rk-card", "rank name");
+        await boxCentred(page, ".rk-rating", ".rk-card", "rating");
+        await boxCentred(page, ".rk-badge", ".rk-card", "badge");
+      }
       if (!size.phone)
         await centred(page, ".rk-rules > summary", "How ranks work");
 
@@ -471,7 +475,7 @@ for (const size of [SIZES[1], SIZES[4]])
       try {
         const page = await context.newPage();
         const errors = await open(page, size, { board });
-        await page.click('.lobby-rail [data-lobby-action="ranks"]');
+        await openPvpRanks(page);
         // The road first: a placing player stands nowhere on it yet.
         await expect(page.locator(".rk-tier")).toHaveCount(7);
         await expect(page.locator(".rk-line")).not.toHaveText("");
@@ -1044,7 +1048,7 @@ test("Ranks and Friends with reduced motion and Low graphics", async ({
     const page = await context.newPage();
     await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
     const errors = await open(page, SIZES[2]);
-    await page.click('.lobby-rail [data-lobby-action="ranks"]');
+    await openPvpRanks(page);
     await expect(page.locator(".ranks-panel")).toHaveAttribute(
       "data-graphics",
       "low",

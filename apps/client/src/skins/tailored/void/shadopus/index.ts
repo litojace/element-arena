@@ -1,7 +1,7 @@
 import { gorget } from "../../armor/harness";
 import { dressedChest } from "../../chest";
 import type { TailoredCostume } from "../../types";
-import { armor, shoulders } from "./carapace";
+import { APRON_OVER_TAIL, armor, shoulders } from "./carapace";
 import { CHITIN } from "./chitin";
 import { headgear } from "./hood";
 import { limbs } from "./limbs";
@@ -17,6 +17,7 @@ import { onBack } from "./nautilus";
  * - Stage III: a nautilus on its back with a light on in every room.
  */
 export const ABYSS_STALKER: TailoredCostume = {
+  overTail: APRON_OVER_TAIL,
   whole: true,
   headdress: true,
   onShoulders: true,

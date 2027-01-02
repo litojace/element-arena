@@ -1,0 +1,46 @@
+/** Vietnamese: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { rankings } from "./en";
+
+const lines: Lines<typeof rankings> = {
+  "rankings.pages": "Các loại xếp hạng",
+  "rankings.page.mine": "Của tôi",
+  "rankings.page.pvp": "Đấu hạng",
+  "rankings.page.spire": "Spire",
+  "rankings.page.fishing": "Câu cá",
+  "rankings.page.together": "Cùng bạn bè",
+  "rankings.page.kindness": "Tử tế",
+  "rankings.views": "Xem gì",
+  "rankings.view.ladder": "Bậc",
+  "rankings.view.friends": "Bạn bè",
+  "rankings.unit.spire": "Tầng {n}",
+  "rankings.unit.fishing.one": "{n} loài",
+  "rankings.unit.fishing.other": "{n} loài",
+  "rankings.unit.together.one": "{n} ngày",
+  "rankings.unit.together.other": "{n} ngày",
+  "rankings.unit.kindness.one": "{n} người",
+  "rankings.unit.kindness.other": "{n} người",
+  "rankings.unit.matches.one": "{n} trận",
+  "rankings.unit.matches.other": "{n} trận",
+  "rankings.unit.wins.one": "{n} trận thắng",
+  "rankings.unit.wins.other": "{n} trận thắng",
+  "rankings.none": "Chưa có",
+  "rankings.next": "Còn {n} nữa là {rank}",
+  "rankings.top": "Kịch trần rồi, hết chỗ leo!",
+  "rankings.progress": "Tiến độ lên bậc tiếp theo",
+  "rankings.gives.title": "Danh hiệu",
+  "rankings.rank.good-egg": "Người Tốt Việc Tốt",
+  "rankings.rank.besties-frame": "Đôi Bạn Thân",
+  "rankings.rank.high-five-finale": "Đập Tay Ăn Mừng",
+  "rankings.together.days": "Thắng cùng bạn bè",
+  "rankings.kindness.note":
+    "Số người khác nhau đã khen bạn. Chỗ này không so ai hơn ai.",
+  "rankings.board": "Bạn và bạn bè",
+  "rankings.catch": "Thêm {n} là bắt kịp {name}",
+  "rankings.board.empty": "Chưa có bạn nào trên bảng này",
+  "rankings.board.empty.note": "Rủ một đứa vào rồi đua lên thôi.",
+  "rankings.loading": "Đang đếm bậc của bạn",
+  "rankings.problem": "Chưa mở được bậc của bạn",
+  "rankings.failed": "Chưa đếm được bậc của bạn. Lát nữa thử lại nha.",
+};
+export default lines;

@@ -43,6 +43,10 @@ const config: CapacitorConfig = {
   // bar auto-hidden iOS drops ArenaViewController's edge-swipe deferral, so
   // one swipe from the bottom goes Home (docs/ios-app.md).
   plugins: {
+    // The page draws beside the camera (viewport-fit=cover in index.html).
+    // Said here, Android's web view has the whole screen from the first
+    // frame, not only once the page has loaded. iOS doesn't read it.
+    SystemBars: { initialViewportFitValueHint: "cover" },
     // The Founder pack (docs/founder-pack.md): a purchase is finished only
     // after the game server granted it, so none is lost if the app closes.
     NativePurchases: { autoFinishTransactions: false },

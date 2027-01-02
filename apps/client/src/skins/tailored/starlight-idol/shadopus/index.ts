@@ -5,7 +5,7 @@ import {
   REACH,
 } from "../../../../champion-redesign/plush/shadopus";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { garment, SHIRT, sideOf } from "../../alma-mexicana/garment";
+import { garment, SHIRT, SHIRT_HEM, sideOf } from "../../alma-mexicana/garment";
 import type { Drape } from "../../drape";
 import { clothFill, fabric } from "../../fabric";
 import { endingAt, type SleevedArm } from "../../pair-of-sleeves";
@@ -138,6 +138,7 @@ const neonRing = (dir: RedesignView) => {
  * keyboard round its hem and a ring of neon over its head.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: SHIRT_HEM },
   dress: ({ dir }) => ({
     ...arms(dir),
     body: { over: (k) => jacket(k, dir) },
