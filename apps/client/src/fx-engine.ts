@@ -27,7 +27,7 @@ import {
   type Rest,
 } from "./battle/cover-order";
 import { bandOf, putBand, ShotBands, type Band } from "./battle/fx-bands";
-import { shotHiddenBy, type Standing } from "./battle/shot-order";
+import { shotHiddenBy, type Flying, type Standing } from "./battle/shot-order";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import type { Drawn, Follow, PartPoint } from "./fx-kits";
 import type Phaser from "phaser";
@@ -554,19 +554,23 @@ export class Fx {
     this.nowStanding.push(standing);
   }
   /**
-   * What is drawn next is a shot at `at`, `r` in radius: over everyone, but
-   * behind a block or a standing skill that is nearer and hides it.
+   * What is drawn next is a shot, `r` in radius: over everyone, but
+   * behind a block or a standing skill that is nearer and hides it. Says how
+   * much of it a skill hides, 0 to 1.
    */
-  atShot(at: Vec, r: number) {
-    const line = shotHiddenBy(this.stood, at, r),
+  atShot(at: Flying, r: number): number {
+    const hidden = shotHiddenBy(this.stood, at, r),
       edge = this.edges.find((e) => e > at.y);
-    if (line === undefined || (edge !== undefined && edge <= line))
-      return this.at(at.y);
+    if (!hidden || (edge !== undefined && edge <= hidden.line)) {
+      this.at(at.y);
+      return hidden?.share ?? 0;
+    }
     this.current = this.shotBands.behind(
-      standRow(line),
+      standRow(hidden.line),
       (row) => this.rowDepth(row * STAND_STEP),
       UNDER_STAND,
     );
+    return hidden.share;
   }
 
   /**

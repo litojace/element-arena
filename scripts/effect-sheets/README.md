@@ -136,8 +136,8 @@ courts' models. Measure again when a court's model changes.
 
 `order-film.spec.ts` films what one skill is over another, in the order
 [docs/skill-order.md](../../docs/skill-order.md) gives them: a nut in the air
-over ice cast after it, a shot over a puddle, and shots behind and before a
-wall of fire. `SCENES=low-shot-over-puddle` films some of them.
+over ice cast after it, a shot over a puddle, shots behind and before a wall of
+fire, and a lance thrown through a garden. `SCENES=low-shot-over-puddle` films some of them.
 
 ```bash
 WIDTH=852 HEIGHT=393 DSF=2 OUT=/tmp/order $RUN order-film.spec

@@ -20,6 +20,16 @@ first never decides.
    block's top (`fx.resting`).
 5. **On a fighter.** What someone holds, wears or is has that fighter's order.
 
+Three things break this order on purpose:
+
+- **A shot passes over every fighter,** also one who stands nearer: it must be
+  seen when it reaches someone.
+- **A shot behind a skill's wall shows its light through it,** or nobody could
+  dodge what comes from behind a curtain or a cage.
+- **A warning is never lost:** solid ground a move lays down (ice, turf, a
+  pool: `fx.ground`) lies under every warning's edge (`fx.floorSolid`),
+  whichever came first.
+
 Only the drawing follows this. Where a move is, what it hits and its damage are
 the server's.
 

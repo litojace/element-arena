@@ -1,7 +1,8 @@
 /**
  * One skill over another, filmed frame by frame in a real match (README.md,
  * "Skill over skill"): a nut in the air over ice cast after it, a shot over a
- * puddle, and shots past a wall of fire on both of its sides. Writes
+ * puddle, shots past a wall of fire on both of its sides, and a lance thrown
+ * through a garden. Writes
  * OUT/<scene>/0000.png on; SCENES=<name,…> films some of them.
  */
 import { test, type Page } from "@playwright/test";
@@ -11,10 +12,10 @@ import type { CharacterId } from "@arena/shared";
 import { FPS, moveOf, openMatch, seat, step, type Seat } from "./stage";
 
 const OUT = resolve(process.env.OUT ?? "order-film");
-/** A court, and where on it the first of them stands: no block for a screen
- * around. */
-const COURT = "crystal-hollow",
-  AT = [240, 480];
+/** A court, and where on it the first of them stands: no block near, and none
+ * whose front edge lies between a shot and the wall. */
+const COURT = "frostbite-lake",
+  AT = [240, 460];
 
 /** A move, by who casts it, when (s) and at which spot from the first one. */
 interface Cast {
@@ -30,6 +31,19 @@ interface Scene {
 }
 const foe = (dx: number, dy: number): Seat => ({
   ...{ id: "Target", champion: "lumoth", team: 1, dx, dy },
+});
+/** A lance thrown across Mossloth's garden at somebody in it. */
+const throughTheGarden = (from: [number, number], to: [number, number]) => ({
+  seats: [
+    { id: "me", champion: "mossloth", dx: 0, dy: 110 },
+    { id: "Halcyra", champion: "halcyra", dx: from[0], dy: from[1] },
+    foe(...to),
+  ],
+  casts: [
+    { by: "me", move: "overgrowth", at: 0, aim: [220, 0] as [number, number] },
+    { by: "Halcyra", move: "skyline-lance", at: 1, aim: to },
+  ],
+  seconds: 2.5,
 });
 const SCENES: Record<string, Scene> = {
   "high-over-floor-cast-later": {
@@ -70,6 +84,8 @@ const SCENES: Record<string, Scene> = {
     ],
     seconds: 2.2,
   },
+  "lance-across-the-garden": throughTheGarden([-20, 0], [330, 0]),
+  "lance-down-the-garden": throughTheGarden([150, -150], [230, 90]),
 };
 
 const castBy = (page: Page, { by, aim }: Cast, slot: number) =>
@@ -78,6 +94,7 @@ const castBy = (page: Page, { by, aim }: Cast, slot: number) =>
       const m = await import("/rooms.ts" as string),
         a = (window as any).__arena,
         p = a.players.find((q: any) => q.id === by);
+      if (slot === m.ULT_SLOT) p.ult = 100;
       a.submit(p, {
         ...m.blankInput(),
         seq: p.ack + 1,

@@ -2,7 +2,7 @@ import { battleCurves } from "./battle-curves";
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import { drawEachFrame, mergeKits, type Follow, type Shot } from "./fx-kits";
-import { fxFor } from "./fx-engine";
+import { fxFor, type Fx } from "./fx-engine";
 import { electricKit } from "./skill-fx-electric";
 import { fireKit } from "./skill-fx-fire";
 import { waterKit } from "./skill-fx-water";
@@ -165,6 +165,20 @@ function trail(
   );
 }
 // ───────────────────────────── Projectiles ─────────────────────────────
+/** The light of a shot that a skill's wall hides, through that wall: whoever
+ * it flies at can still dodge it. */
+function shownThrough(
+  fx: Fx,
+  { x, y, ability, color }: Projectile,
+  hidden: number,
+) {
+  if (!hidden) return;
+  const r = Math.max(ability.radius, 9);
+  fx.essential(() => {
+    fx.glow(x, y, r * 3, color, 0.75 * hidden);
+    fx.glow(x, y, r * 1.3, WHITE, 0.8 * hidden);
+  });
+}
 export function drawProjectile(
   g: G,
   pr: Projectile,
@@ -175,14 +189,15 @@ export function drawProjectile(
   if (kit && g.scene) {
     // The shot sorts by where it is over the ground, so a block or a skill's
     // wall in front of it hides it.
-    const fx = fxFor(g.scene);
-    fx.atShot(pr, pr.ability.radius);
+    const fx = fxFor(g.scene),
+      hidden = fx.atShot(pr, pr.ability.radius);
     try {
       kit(g, pr, now);
       if (!reduced) physicalTrail(g.scene, pr);
       return;
     } finally {
       fx.at(null);
+      shownThrough(fx, pr, hidden);
     }
   }
   const a = pr.ability,
