@@ -45,8 +45,8 @@ const FLAMES = {
 /** In profile, sewn on the mask's front edge. */
 const STAR_ASIDE: EdgePlace = {
   ...browPlace("coilemur", 64.4, 0.2),
-  turn: 32,
-  size: 0.78,
+  turn: 26,
+  size: 0.86,
 };
 const mask = (k: Kit, dir: RedesignView) => {
   const skull = headPast(dir, 0.5);
@@ -94,7 +94,8 @@ const mask = (k: Kit, dir: RedesignView) => {
           shape: STAR,
           wall: GOLD.deep,
           face: star(1),
-          deep: 1.8,
+          deep: 1.1,
+          wide: 0.66,
         }))
   );
 };
