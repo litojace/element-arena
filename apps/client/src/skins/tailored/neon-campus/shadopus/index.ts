@@ -5,7 +5,7 @@ import {
   REACH,
 } from "../../../../champion-redesign/plush/shadopus";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { garment, SHIRT, sideOf } from "../../alma-mexicana/garment";
+import { garment, SHIRT, SHIRT_HEM, sideOf } from "../../alma-mexicana/garment";
 import { neckKerchief } from "../../alma-mexicana/props/paliacate";
 import { sewn } from "../../drape";
 import { clothFill } from "../../fabric";
@@ -108,6 +108,7 @@ const shoulders = (k: Kit, dir: RedesignView) =>
  * tied on top and one arm curled round the magnifying glass.
  */
 export const SHADOPUS: TailoredCostume = {
+  overTail: { hem: SHIRT_HEM },
   heldOff: true,
   onShoulders: true,
   dress: ({ dir }) => ({
