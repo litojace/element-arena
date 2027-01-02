@@ -110,9 +110,9 @@ const drawnIn = (page: Page, ms: number) =>
 
 /** A prize's own thumbnail: a file the app keeps from its first start. */
 const PRIZE = /\/frames\/[\w-]+\.svg$/;
-/** What goes on loading once the results have come in, and not before
- *  (results-loading.spec.ts): the skill tiles, and the painting of the next
- *  start's curtain. `settled` ends their animations, so on a fast machine that
+/** What goes on loading once the results have come in, and not before (the
+ *  rule is app/between-matches.ts, #2274; results-loading.spec.ts holds it):
+ *  the skill tiles, and the painting of the next start's curtain. `settled` ends their animations, so on a fast machine that
  *  is before this looks. */
 const LATER = /\/(tile|startup-art)-[\w-]+\.webp$/;
 
