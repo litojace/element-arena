@@ -88,9 +88,9 @@ const SITTING: ComicActor[] = [
     pose: "sit",
     facing: "right",
     mood: "normal",
-    on: "the boulder",
+    on: "the ice boulder",
     beats: [{ at: 1900, pose: "blink" }],
-    spot: { x: 43.5, bottom: 26, height: 34 },
+    spot: { x: 43.5, bottom: 28.6, height: 34 },
   },
   {
     who: "you",

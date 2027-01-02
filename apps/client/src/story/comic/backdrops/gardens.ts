@@ -85,7 +85,15 @@ const STREET: Floor = { eye: 48, wall: 25 };
 const WORKSHOP: Floor = { eye: 37, wall: 20 };
 const DOORWAY: Floor = {
   ...WORKSHOP,
-  things: [{ what: "the doorstep", from: 1470, to: 2130, foot: 16 }],
+  things: [
+    {
+      what: "the doorstep",
+      from: 1470,
+      to: 2130,
+      foot: 16,
+      surface: { back: 24.1, front: 21.8 },
+    },
+  ],
 };
 const TEAHOUSE: Floor = {
   eye: 60,

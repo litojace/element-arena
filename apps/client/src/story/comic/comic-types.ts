@@ -359,7 +359,9 @@ export interface ComicActor {
    *  far off): the shadow lies round about the feet, not in a bench's narrow strip. */
   onDeep?: true;
   /** With `on`: how high the back edge of that thing's top is, in percent of
-   *  the panel, where far ground shows behind it: the shadow ends there. */
+   *  the panel: the shadow ends there. Only for what the backdrop's list does
+   *  not hold (a rock that is a picture of the panel's own): the rest have it
+   *  there (backdrop.ts, `surface`). */
   onBack?: number;
   /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
   noShadow?: NoShadow | true;

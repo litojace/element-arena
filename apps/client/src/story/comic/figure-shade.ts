@@ -16,7 +16,12 @@
  *
  * Where it lies and its shape are worked out here; shade-node.ts paints it.
  */
-import type { GroundEnds, GroundPoint } from "./backdrops/backdrop";
+import {
+  surfaceUnder,
+  type Floor,
+  type GroundEnds,
+  type GroundPoint,
+} from "./backdrops/backdrop";
 import type { PaintedPose } from "./comic-actors";
 import type { ComicActor, PanelSpot } from "./comic-types";
 import { FRAME } from "./scenery/vale-frame";
@@ -60,8 +65,13 @@ export interface Stand {
   sits: boolean;
 }
 
-/** Where `a` stands, in a panel with `share` of its page's width. */
-export const standOf = (a: ComicActor, share: number): Stand => ({
+/** Where `a` stands, in a panel with `share` of its page's width, in a place
+ *  with this floor. */
+export const standOf = (
+  a: ComicActor,
+  share: number,
+  floor?: Floor,
+): Stand => ({
   spot: a.spot,
   share,
   inPicture: !!a.layer,
@@ -69,7 +79,7 @@ export const standOf = (a: ComicActor, share: number): Stand => ({
   up: !!a.on && !a.floats,
   onWide: a.onWide,
   onDeep: a.onDeep,
-  onBack: a.onBack,
+  onBack: a.onBack ?? surfaceUnder(floor, a.on)?.back,
   sits: a.pose === "sit",
 });
 

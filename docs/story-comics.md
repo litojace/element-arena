@@ -658,8 +658,11 @@ softly past the tail's end. You say two things:
   a bench's narrow strip is hidden behind a round body. That shadow comes
   nearer to us, so stand the figure back from the thing's front edge.
   Its feet go in the middle of that top, never on its back edge, where it
-  looks as if it hovered. Where far ground shows behind the thing, `onBack` is
-  the height of that edge, and the shadow ends there.
+  looks as if it hovered. Note the top's two edges where the backdrop lists
+  the thing (`surface`, backdrops/backdrop.ts): the shadow ends at the back
+  one, and the visual tests hold the soles between the two
+  (tests/visual/comic-feet.ts). For a picture of the panel's own (a rock),
+  `onBack` is the height of its back edge.
 
 The widths, and how far a tail lies out, are read from the painted figure: a
 new skin or a new body needs nothing here.

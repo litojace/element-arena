@@ -124,7 +124,18 @@ export interface FloorThing {
   /** How high it reaches, if it is low: whoever's feet are above that is
    *  behind it (a nest, a root lying on the floor). */
   top?: number;
+  /** Its painted top, if someone is up `on` it (ComicActor.on, by this name):
+   *  the heights of its back edge and its front edge where they are. Their
+   *  soles are between the two (comic-feet.ts), and their shadow ends at the
+   *  back. One seen edge on: how far down its face a foot may come. */
+  surface?: { back: number; front: number };
 }
+
+/** The top of the thing somebody is `on`, if the place's list has it. */
+export const surfaceUnder = (
+  floor: Floor | undefined,
+  on: string | undefined,
+) => floor?.things?.find((t) => t.what === on)?.surface;
 
 /** A place on the floor: `x` in the frame's units, `up` in percent of the
  *  panel from its foot. */

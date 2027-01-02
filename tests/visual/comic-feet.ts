@@ -12,21 +12,26 @@
  *
  * Measured on the page as it rests, at each figure's own lowest solid pixels,
  * in percent of the panel (its camera's zoom taken out). One that is up on
- * something, or in the air, says so (`on`, comic-types.ts) and is left out;
- * so are a shadow on a wall, whoever lies down or is afloat, and feet out of
- * the frame.
+ * something, or in the air, says so (`on`, comic-types.ts) and is left out of
+ * those: its soles are on that thing's painted top, where the backdrop notes
+ * it (`surface`; owner, 1 Jan: feet at a rock's back edge seemed to hover).
+ * Left out of all are a shadow on a wall, whoever lies down or is afloat, and
+ * feet out of the frame.
  */
 import type { Page } from "@playwright/test";
 import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
-import type {
-  Backdrop,
-  Floor,
+import {
+  surfaceUnder,
+  type Backdrop,
+  type Floor,
 } from "../../apps/client/src/story/comic/backdrops/backdrop";
 import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
 
 /** Feet closer than this are level; this far apart, they are two rows. */
 const LEVEL = 0.6;
 const TWO_ROWS = 4;
+/** Soles may be this little past the edge of what they stand on: its line. */
+const ON_EDGE = 0.3;
 /** Percent of the panel, over its edge and under it, that feet stay out of. */
 const EDGE = 3;
 
@@ -168,6 +173,18 @@ function floorProblems(feet: readonly Foot[], floor: Floor) {
   });
 }
 
+/** Whoever is up on a thing: soles between its top's front and back edge. */
+function topProblems(feet: readonly Foot[], floor: Floor | undefined) {
+  return feet.flatMap((foot) => {
+    const top = surfaceUnder(floor, foot.on);
+    if (!top) return [];
+    const { back, front } = top;
+    return foot.bottom > back + ON_EDGE || foot.bottom < front - ON_EDGE
+      ? [`${at(foot)} is not on ${foot.on}'s top (${front} to ${back})`]
+      : [];
+  });
+}
+
 const hemProblems = (hems: readonly Hem[]) =>
   hems
     .filter(({ over }) => Math.abs(over) < EDGE)
@@ -185,6 +202,7 @@ export async function feetProblems(page: Page) {
     out.push(
       ...hemProblems(hems),
       ...rowProblems(standing),
+      ...topProblems(feet, floor),
       ...(floor ? floorProblems(standing, floor) : []),
     );
   }
