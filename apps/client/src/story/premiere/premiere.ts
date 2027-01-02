@@ -16,6 +16,7 @@ import { loadPictures } from "../comic/scenery/pictures";
 import { holdSkip } from "../hold-skip";
 import { PREMIERE_FILM, TITLE_CUES } from "./film";
 import { makeFilm, type Film, type FilmAudio } from "./film-player";
+import { PREMIERE_SONG } from "./song";
 import {
   TITLE_PICTURES,
   titleMarkup,
@@ -49,7 +50,7 @@ export async function makePremiere(
   const pictures = [...sceneryOf(PREMIERE_FILM), ...TITLE_PICTURES];
   const [film, loaded] = await Promise.all([
     makeFilm(
-      { comic: PREMIERE_FILM, titleCues: TITLE_CUES },
+      { comic: PREMIERE_FILM, titleCues: TITLE_CUES, song: PREMIERE_SONG },
       { champion: made.champion, skin: made.skin },
       audio,
     ),

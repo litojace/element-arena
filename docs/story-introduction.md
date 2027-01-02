@@ -97,7 +97,18 @@ moves, as the hearth's fire and steam do: [story-scenery.md](story-scenery.md), 
 `comic/backdrops/premiere-places.ts` and `sheep-gate.ts`).
 
 Its sound goes through the comics' (`ComicCues`), so the player's sliders and
-the song's pause hold. There is no music.
+the Lobby song's pause hold.
+
+**It has a song of its own** (owner, 1 Jan 2027: "chọn A cũng được, nhưng t
+cần m làm những lúc chuyển to nhỏ mượt hơn", then "nhạc nền to hơn 1 tí xíu
+nữa"), the only music in the story: a comic has none, as a tap on Next would
+cut it about, and a film turns its pictures by itself. It lies 8 to 19 dB
+under the voices and notes, is gone at the wrong note, comes back as you look
+at the sheep and lands on its last chord with the title. One recording, cut to
+the film's times (`premiere/song.ts`, `music/film-song.ts`), so move a picture
+and it has to be cut again: [music.md](music.md), "The premiere's". To the
+Settings it is music; skipped, it fades within a second. The film's two
+gestures make no sound, unlike a comic's.
 
 **The story's own places are behind it** (`ComicSoundscape`, at the comics'
 level: [audio/story-soundscapes.md](audio/story-soundscapes.md)): the meadow's
