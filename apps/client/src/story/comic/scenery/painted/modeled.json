@@ -1106,7 +1106,7 @@
     ]
   },
   "lagoon_court": {
-    "inputs": "4f56a28b68bbfafdd6b5634212168dc2053fce01f68d2fd9634ae1179614b514",
+    "inputs": "9ef3295983351c9c0659e0cdb170f8044817b512f945873f95f272840777e084",
     "scripts": [
       "scripts/comic-blender/lagoon_court/__init__.py",
       "scripts/comic-blender/lagoon_court/air.py",
@@ -1116,6 +1116,7 @@
       "scripts/comic-blender/lagoon_court/kingdom.py",
       "scripts/comic-blender/lagoon_court/pictures.py",
       "scripts/comic-blender/lagoon_court/tide.py",
+      "scripts/comic-blender/lagoon_court/tide_in.py",
       "scripts/comic-blender/lagoon_court/views.py",
       "scripts/comic-blender/lagoon_court/wall.py",
       "scripts/comic-blender/shallows_marsh/plants.py",
@@ -1125,7 +1126,14 @@
       "shallows-court",
       "shallows-court-soft",
       "shallows-island",
-      "shallows-return"
+      "shallows-return-1",
+      "shallows-return-2",
+      "shallows-wet-1",
+      "shallows-wet-2",
+      "shallows-wet-3",
+      "shallows-wet-4",
+      "shallows-wet-5",
+      "shallows-wet-6"
     ]
   },
   "lancers_court": {
