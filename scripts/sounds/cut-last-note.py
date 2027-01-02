@@ -80,9 +80,12 @@ for name, one in held.items():
     print(f"  gain: {np.abs(one).max() / top:.3f} of story-seven-held's")
 
 LONG = 7.0
-# What each gives back: the struck bar at its note, and its own voice holding
-# it, an octave under and in tune at last (the owner's "Nốt mới", 1 Jan).
+
+
 def clean_note(hz, voice):
+    """What each gives back: the struck bar at its note, and its own voice
+    holding it, an octave under and in tune at last (the owner's "Nốt mới",
+    1 Jan)."""
     sung = going_round(loudest(voice), 2.3)
     return mix((fade(struck(hz), 0.0, 0.35), 0.0, 1.0), (fade(sung, 0.25, 1.1), 0.03, 0.45))
 

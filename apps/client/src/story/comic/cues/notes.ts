@@ -7,8 +7,8 @@
  *   for a player who listens. Fawnfare hums the same note in a voice of its
  *   own (fawnfare.ts).
  * - `keeperNote`: the clean note, in nobody's voice: the newcomer's SOL. It
- *   is recorded at DO; KEEPER_NOTES has each note's semitones. What a Keeper gives back is its own
- *   (keepers.ts).
+ *   is recorded at DO; KEEPER_NOTES has each note's semitones. What a Keeper
+ *   gives back is its own (keepers.ts).
  */
 import { fromDb } from "../../../sfx-recipes";
 import type { CueSpec } from "./cue";
