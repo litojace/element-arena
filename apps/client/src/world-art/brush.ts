@@ -53,10 +53,6 @@ export function ellipse(
   c.beginPath();
   c.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot, 0, Math.PI * 2);
 }
-/** A ground circle of radius r (squashed by the camera). */
-export const groundCircle = (c: Ctx, x: number, y: number, r: number) =>
-  ellipse(c, x, y, r, r * K);
-
 export function poly(c: Ctx, pts: readonly (readonly [number, number])[]) {
   c.beginPath();
   pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));

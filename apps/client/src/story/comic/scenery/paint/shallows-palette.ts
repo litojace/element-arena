@@ -1,8 +1,8 @@
 /**
  * Pearlwater Shallows' colours (docs/story/chapter-2.md, section 2: a stilt
  * village on tidal flats beside Tidelotl's Lagoon): a mild, washed, sunny
- * coast. The water and the ruins' stone are the Lagoon court's own
- * (world-art/lagoon.ts), so the comic and the fight show one place.
+ * coast. The water and the ruins' stone are the Lagoon court's as the fight
+ * had them before its sandcastle.
  */
 import { hex, type RGB } from "./brush";
 
