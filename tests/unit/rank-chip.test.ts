@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Rating } from "../../packages/shared/src/accounts";
+import { rankBadge } from "../../apps/client/src/art/rank-badge";
 import {
   rankChip,
   rankChipKey,
@@ -26,6 +27,7 @@ describe("the Lobby's rank chip", () => {
   it("shows your rank in its tier's colour, and your shield", () => {
     expect(rankChip(ranked, false)).toEqual({
       text: "Tempest III",
+      rank: "Tempest III",
       color: RANK_TIERS[3].color,
       shield: false,
       label: "Your rank: Tempest III",
@@ -34,9 +36,11 @@ describe("the Lobby's rank chip", () => {
     expect(held.shield).toBe(true);
     expect(held.label).toBe("Your rank: Tempest III. Shield ready");
     expect(rankChipMarkup(held)).toContain("rank-chip-shield");
-    expect(rankChipMarkup(held)).not.toContain("rank-chip-gem");
-    expect(rankChipMarkup(rankChip(ranked, false)!)).toContain(
-      '<i class="rank-chip-gem" aria-hidden="true"></i><span>Tempest III</span>',
+    // The badge stands before the name, a shield in hand after it.
+    const badge = rankBadge("Tempest III");
+    expect(rankChipMarkup(held)).toMatch(/Tempest III<\/span><svg/);
+    expect(rankChipMarkup(rankChip(ranked, false)!)).toBe(
+      `${badge}<span>Tempest III</span>`,
     );
     // A ranked player sees it even while Ranks is locked at their level.
     expect(rankChip(ranked, true)?.text).toBe("Tempest III");

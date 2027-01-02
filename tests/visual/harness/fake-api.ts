@@ -150,6 +150,39 @@ const API: Record<string, unknown> = {
       shield: false,
     },
   },
+  // The other rankings' counts (rankings-2-0.md): yours and two friends'.
+  "/api/rankings": {
+    me: {
+      spire: 24,
+      fishing: 12,
+      together: 9,
+      kindness: 4,
+      wins: { voltkit: 23, cindrake: 11, astrabun: 4 },
+      mastery: { voltkit: 34, cindrake: 17, astrabun: 6, mystowl: 2 },
+    },
+    friends: [
+      {
+        id: "f-kai",
+        name: "Kai",
+        avatar: null,
+        rank: "Tempest II",
+        spire: 31,
+        fishing: 12,
+        together: 15,
+        wins: { voltkit: 25 },
+      },
+      {
+        id: "f-mae",
+        name: "Mae",
+        avatar: null,
+        rank: null,
+        spire: 7,
+        fishing: 3,
+        together: 2,
+        wins: {},
+      },
+    ],
+  },
   "/api/leaderboard/friends": {
     season: today.slice(0, 7),
     rows: [
@@ -481,7 +514,8 @@ window.fetch = async (input, init) => {
     // economy) to give the player today's missions, and window.__friends to
     // give them friends and requests, and window.__raids for their raid
     // progress (its loadout is the equipped raid look); window.__board,
-    // __friendsBoard and __recent replace Ranks' boards and Recent players;
+    // __friendsBoard, __rankings and __recent replace Ranks' boards, its
+    // counts and Recent players;
     // __spire the Spire climb (GET /api/spire);
     // __accountPatch changes the account (title, titles, guest),
     // __economyPatch the economy (a new player's journey, say) and
@@ -498,6 +532,7 @@ window.fetch = async (input, init) => {
       __party?: unknown;
       __board?: unknown;
       __friendsBoard?: unknown;
+      __rankings?: unknown;
       __recent?: unknown;
       __accountPatch?: object;
       /** The tiers administrators gave their titles: { name: tier }. */
@@ -538,13 +573,15 @@ window.fetch = async (input, init) => {
                           ? w.__progress
                           : url.pathname === "/api/leaderboard" && w.__board
                             ? w.__board
-                            : url.pathname === "/api/leaderboard/friends" &&
-                                w.__friendsBoard
-                              ? w.__friendsBoard
-                              : url.pathname === "/api/friends/recent" &&
-                                  w.__recent
-                                ? w.__recent
-                                : API[url.pathname];
+                            : url.pathname === "/api/rankings" && w.__rankings
+                              ? w.__rankings
+                              : url.pathname === "/api/leaderboard/friends" &&
+                                  w.__friendsBoard
+                                ? w.__friendsBoard
+                                : url.pathname === "/api/friends/recent" &&
+                                    w.__recent
+                                  ? w.__recent
+                                  : API[url.pathname];
     // window.__serverTime: the server's clock, sent as the real server does
     // (X-Server-Time); otherwise no header, so the device clock is used.
     const headers: Record<string, string> = {
