@@ -625,3 +625,9 @@ The five musts are mended. Four left before it may be shown as a draft:
 4. 45, 118.400: one broken picture of the sleeve.
 
 `one_picture.py` found 1 and 4: wait for it to end before writing to anybody. Not heard; the final yes waits for every shot at 30 pictures a second.
+
+### Yes as a draft (`c561259` in the private sounds repo)
+
+The four are mended, seen enlarged: 8 (26.17 to 26.80, 28.30 to 28.77), 45 (117.6 to 119.5), 49 (129.97 to 131.9), 53 (148.2 to 149.07), and 18 (59.2 to 61.1). Could: 49 wakes in two steps instead of three.
+
+Not checked: 13, 15, 16, 17.5, 19 enlarged at 30 pictures a second; the sound. The final yes waits for 24 to 27, 33 to 40, 42 to 44, 46, 56 to 60, 59b and 62 at 30.
