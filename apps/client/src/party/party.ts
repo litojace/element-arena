@@ -1,5 +1,6 @@
 import {
   partyStateSchema,
+  shownRank,
   type PartyState,
 } from "../../../../packages/shared/src/accounts";
 import {
@@ -17,6 +18,7 @@ import { t } from "../i18n";
 import { iconLabel } from "../menu-icons";
 import { partySheetMarkup } from "../party-sheet";
 import { partyInviteRow } from "../screens/friends-view";
+import { myRating } from "../results/match-results";
 import { serverNow } from "../server-clock";
 import { askConfirm } from "../ui/hub-panel";
 import type { PartyDeps as Deps } from "../main";
@@ -433,7 +435,7 @@ export function syncParty() {
     partyCharacterSent = selected;
     socket.emit("party-character", { character: selected });
   }
-  // You saved a new look (Wardrobe, Shop): the server reads it again from
+  // You saved a new look (Wardrobe, Shop) or reached a new rank: the server reads it again from
   // your account, so your friends see it on their Lobby. The server loads it
   // anyway when you join, so the first look is only remembered.
   // What the server has, not a choice still on its way there
@@ -443,6 +445,7 @@ export function syncParty() {
     economy.saved?.looks ?? null,
     worn.saved ?? null,
     dens.saved?.den ?? null,
+    shownRank(myRating) ?? null,
   ]);
   if (partyLookSeen !== undefined && partyLookSeen !== look)
     socket.emit("party-look");

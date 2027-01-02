@@ -133,6 +133,7 @@ import {
 } from "./accounts.js";
 import {
   friendCode,
+  shownRank,
   type Account,
   type OnlineList,
   type OnlinePlayer,
@@ -1066,14 +1067,16 @@ export function createArenaServer(
     partyAppearanceLoads.set(accountId, request);
     const read = (name: string) =>
       Promise.resolve().then(() => accounts.rpc(token, name, {}));
-    const [skins, progress, avatar, den, pet] = await Promise.allSettled([
-      read("arena_my_looks"),
-      read("arena_raid_progress"),
-      read("arena_my_avatar"),
-      read("arena_my_den"),
-      // The pet they take along (Take along / Put away refresh this).
-      read("arena_my_pet"),
-    ]);
+    const [skins, progress, avatar, den, pet, rating] =
+      await Promise.allSettled([
+        read("arena_my_looks"),
+        read("arena_raid_progress"),
+        read("arena_my_avatar"),
+        read("arena_my_den"),
+        // The pet they take along (Take along / Put away refresh this).
+        read("arena_my_pet"),
+        read("arena_my_rating"),
+      ]);
     if (partyAppearanceLoads.get(accountId) !== request) return;
     partyAppearanceLoads.delete(accountId);
     const before = parties.appearanceOf(accountId);
@@ -1121,6 +1124,8 @@ export function createArenaServer(
                 : null;
             })()
           : (before?.pet ?? null),
+      rank:
+        rating.status === "fulfilled" ? shownRank(rating.value) : before?.rank,
     });
     if (party) emitParty(party);
   };

@@ -307,6 +307,58 @@ it("shows the pet each member takes along, read from their own account", async (
   expect(member(f.b, f.lead.account.id)).not.toHaveProperty("pet");
 });
 
+it("shows each member's rank, and none while they are placing", async () => {
+  const f = await setup();
+  const ratings = new Map<string, unknown>([
+    [
+      f.lead.token,
+      { rating: 1110, matches: 30, rank: "Flare III", placementLeft: 0 },
+    ],
+    [
+      f.pal.token,
+      { rating: 1040, matches: 3, rank: "Unranked", placementLeft: 2 },
+    ],
+  ]);
+  const friends = f.accounts.provider.rpc;
+  f.accounts.provider.rpc = async (token, name, args) => {
+    if (name !== "arena_my_rating") return friends(token, name, args);
+    const rating = ratings.get(token);
+    if (!rating) throw new Error("The database is away");
+    return rating;
+  };
+  await request(f.a.s, "party-invite", {
+    playerId: f.pal.account.id,
+    character: "voltkit",
+  });
+  await settle();
+  await request(f.b.s, "party-accept", {
+    code: f.b.invites.at(-1)!.code,
+    character: "tidefin",
+  });
+  await settle();
+  const member = (who: typeof f.a, id: string) =>
+    who.parties.at(-1)!.members.find((m) => m.id === id);
+  expect(member(f.b, f.lead.account.id)?.rank).toBe("Flare III");
+  // Only the rank leaves the server, never the rating.
+  expect(member(f.b, f.lead.account.id)).not.toHaveProperty("rating");
+  expect(member(f.a, f.pal.account.id)).not.toHaveProperty("rank");
+  // Their fifth match ends placement.
+  ratings.set(f.pal.token, {
+    rating: 1040,
+    matches: 5,
+    rank: "Spark II",
+    placementLeft: 0,
+  });
+  f.b.s.emit("party-look");
+  await settle();
+  expect(member(f.a, f.pal.account.id)?.rank).toBe("Spark II");
+  // A failed read keeps what the party already saw.
+  ratings.delete(f.pal.token);
+  f.b.s.emit("party-look");
+  await settle();
+  expect(member(f.a, f.pal.account.id)?.rank).toBe("Spark II");
+});
+
 it("refuses strangers, forged codes, unknown fighters and players already in a room", async () => {
   const f = await setup();
   expect(
