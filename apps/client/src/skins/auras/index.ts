@@ -96,7 +96,7 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
   // For 150 medals (packages/shared/src/achievements/items.ts).
   "champions-belt-aura": {
     draw: drawChampionsBelt,
-    card: { side: 64, up: 38, down: 30 },
+    card: { side: 70, up: 38, down: 34 },
   },
   "season-aurora-aura": {
     draw: drawSeasonAurora,

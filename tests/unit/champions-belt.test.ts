@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { ENDS, STRAP } from "../../apps/client/src/skins/auras/champions-belt";
+import { LEAST_FLAT } from "../../apps/client/src/skins/auras/aura-kit";
+import { LOW_EDGES } from "./low-edges";
 import { FLOORS, drawnBy, hidesFeet, reach, type Drawn } from "./aura-shapes";
 
 const BELT = "champions-belt-aura";
@@ -27,7 +30,7 @@ describe("the Champion's Belt", () => {
       const { up, down } = reach(drawnBy(BELT, { flat })),
         // The strap stands on the floor, so its far side reaches higher by as
         // much as it is tall, and the great plate nearer by what it hangs.
-        standing = 14,
+        standing = STRAP.high,
         plate = 8;
       expect(up - standing, `back on ${flat}`).toBeLessThan(down + plate);
       expect(up, `back on ${flat}`).toBeGreaterThan(down - plate);
@@ -38,5 +41,27 @@ describe("the Champion's Belt", () => {
     for (const flat of FLOORS)
       for (const t of MOMENTS)
         expect(hidesFeet(drawnBy(BELT, { flat, t }))).toBeLessThan(0.3);
+  });
+
+  // Voltkit's tail ran into the strap's right end (owner, 2 Jan 2027: "đuôi
+  // đang lẹm vô aura").
+  it("lets every tail, wing and cape pass over its near wall", () => {
+    const AIR = 8,
+      // Nearer the middle are the legs; further out it lies over the strap.
+      from = 30,
+      to = STRAP.out * Math.cos(ENDS);
+    /** How high the near wall's edge shows, `x` from the middle. */
+    const wall = (x: number, flat: number) =>
+      STRAP.high - Math.sqrt(STRAP.out ** 2 - x ** 2) * flat;
+    const into = FLOORS.flatMap((floor) => {
+      const flat = Math.max(floor, LEAST_FLAT);
+      return LOW_EDGES.flatMap(({ who, at }) =>
+        at
+          .filter(({ x }) => Math.abs(x) >= from && Math.abs(x) <= to)
+          .filter(({ x, up }) => up < wall(x, flat) + AIR)
+          .map(({ x, up }) => `${who}: ${up} up at ${x}, floor ${flat}`),
+      );
+    });
+    expect(into).toEqual([]);
   });
 });

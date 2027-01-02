@@ -27,6 +27,8 @@ const COURT = process.env.COURT ?? "classic";
 const CHAMPION = process.env.CHAMPION ?? "voltkit";
 const SHOTS = (process.env.SHOTS ?? "match").split(",");
 const WEARERS = (process.env.WEARERS ?? "voltkit").split(",");
+/** Who stands in the menus: WEARERS when it is given (no skins there). */
+const MENU_WEARERS = process.env.WEARERS ? WEARERS : [CHAMPION];
 const VIEW = {
   width: Number(process.env.WIDTH) || 844,
   height: Number(process.env.HEIGHT) || 390,
@@ -159,8 +161,10 @@ const MENUS: Record<string, (page: Page, id: string) => Promise<void>> = {
 for (const [where, open] of Object.entries(MENUS).filter(([w]) =>
   SHOTS.includes(w),
 ))
-  for (const id of auras.filter(FOUND[where] ?? (() => true)))
-    test(`${where}: ${id}`, async ({ browser }) => {
+  for (const [id, champion] of auras
+    .filter(FOUND[where] ?? (() => true))
+    .flatMap((id) => MENU_WEARERS.map((champion) => [id, champion])))
+    test(`${where}: ${id} on ${champion}`, async ({ browser }) => {
       const context = await browser.newContext({
         viewport: VIEW,
         deviceScaleFactor: 2,
@@ -171,22 +175,30 @@ for (const [where, open] of Object.entries(MENUS).filter(([w]) =>
       await shopServer(page, {
         owned: [id],
         raids: { cosmetics: [id] },
-        cleared: [CHAMPION],
+        cleared: [champion],
         loadout: { aura: id },
         season: seasonOf(id),
         ...(process.env.PET ? taking(process.env.PET) : {}),
       });
       await page.addInitScript(
         (id) => localStorage.setItem("arena-featured-fighter", id),
-        CHAMPION,
+        champion,
       );
       await openLobby(page);
       await open(page, id);
       await page.waitForTimeout(2500);
-      await page.screenshot({
-        path: join(OUT, `${where}__${id}__${VIEW.width}x${VIEW.height}.png`),
-        animations: "allow",
-      });
+      const whose = process.env.WEARERS ? `${id}__${champion}` : id;
+      for (const moment of process.env.MOMENTS ? MOMENTS : [0]) {
+        await page.waitForTimeout(moment * 1000);
+        const when = moment ? `__${moment.toFixed(2)}` : "";
+        await page.screenshot({
+          path: join(
+            OUT,
+            `${where}__${whose}__${VIEW.width}x${VIEW.height}${when}.png`,
+          ),
+          animations: "allow",
+        });
+      }
       await context.close();
     });
 
