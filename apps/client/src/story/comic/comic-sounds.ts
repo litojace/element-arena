@@ -8,11 +8,12 @@
  * Every sound rises and falls on its own envelope, so none is cut short;
  * none loops. Behind them is the place the page shows, a soft bed that does
  * loop (comic-soundscape.ts; owner, 27 Dec): only here, never on a court
- * (CLAUDE.md, "Courts have no background ambience"). A comic has no
- * music (owner, 31 Dec): its sounds matter more and are hard to hear over
- * it, and a tap on Next would cut it about.
+ * (CLAUDE.md, "Courts have no background ambience"). Under both is the
+ * music its chapter is read to, which makes room for every sound of the page
+ * (reading-music.ts; owner, 2 Jan 2027).
  */
 import type { SoundCall } from "../../battle-sounds";
+import type { ReadingPlayer } from "../../music/reading-song";
 import type { BedPlayer } from "../../sounds/sound-beds";
 import type { SoundId } from "../../sounds/sound-files";
 import { COMIC_CUES, type ComicCue } from "./cues";
@@ -32,7 +33,9 @@ export interface ComicAudio {
   releaseSounds(ids: readonly SoundId[]): void;
   /** What is heard behind the page (comic-soundscape.ts). */
   readonly beds: BedPlayer;
-  /** Fade the song out while the comic is open, back in when it closes. */
+  /** The music the comic is read to (comic-soundscape.ts). */
+  readonly reading: ReadingPlayer;
+  /** Fade the scene's song out while the comic is open, back in when it closes. */
   holdMusic(held: boolean): void;
 }
 

@@ -37,6 +37,7 @@ import {
   type SoundId,
 } from "./sounds/sound-files";
 import { FilmSong } from "./music/film-song";
+import { ReadingSong } from "./music/reading-song";
 import { SoundBeds } from "./sounds/sound-beds";
 import type { CueId } from "./sfx-recipes";
 import {
@@ -149,10 +150,15 @@ const laneOf = (call: { priority: SoundPriority; lane?: Lane }): Lane =>
   call.lane ?? (call.priority === 3 ? "alerts" : "small");
 
 /** What can hold the scene's song down (holdMusic). */
-export type MusicHolder = "story" | "notes";
+export type MusicHolder = "story" | "reading" | "notes";
 /** How it comes back from each (a time constant, s): at once after a story
- * comic, slowly after the Plaza's notes, in about four seconds. */
-const MUSIC_BACK: Record<MusicHolder, number> = { story: 0.3, notes: 1.4 };
+ * comic and the music read to, slowly after the Plaza's notes, in about four
+ * seconds. */
+const MUSIC_BACK: Record<MusicHolder, number> = {
+  story: 0.3,
+  reading: 0.3,
+  notes: 1.4,
+};
 
 export class AudioManager {
   private lastRaidSound = new Map<string, number>();
@@ -163,7 +169,7 @@ export class AudioManager {
   private musicBus?: GainNode;
   /**
    * The scene's song on its way to the music bus: held down under a story
-   * comic, which has no music (holdMusic).
+   * comic, which has its own (holdMusic).
    */
   private sceneBus?: GainNode;
   private scoreBus?: GainNode;
@@ -187,10 +193,14 @@ export class AudioManager {
   /** The song of the story's film, past the scene's held one (holdMusic). */
   readonly filmSong = new FilmSong(
     () => this.context,
-    () =>
-      this.music > 0 && this.context?.state === "running"
-        ? this.musicBus
-        : undefined,
+    () => this.heardMusicBus(),
+  );
+  /** What is under a story comic as it is read, past the held one too. */
+  readonly reading = new ReadingSong(
+    () => this.context,
+    () => this.heardMusicBus(),
+    () => this.beds.heardThrough,
+    (held) => this.holdMusic(held, "reading"),
   );
   /** The champions' recorded skill sounds, a match's at a time. */
   skills = new SkillAudio({
@@ -370,6 +380,12 @@ export class AudioManager {
       this.context.currentTime,
       ease,
     );
+  }
+  /** The music's bus, while anything on it can be heard. */
+  private heardMusicBus() {
+    return this.music > 0 && this.context?.state === "running"
+      ? this.musicBus
+      : undefined;
   }
   /** A screen that plays without the scene's song (a story comic) holds it down. */
   private musicHeld = new Set<MusicHolder>();

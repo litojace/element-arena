@@ -146,10 +146,11 @@ describe("where a comic's pages are heard", () => {
 
 describe("the beds", () => {
   it("each place has two at most", () => {
-    for (const [id, { beds, ...rest }] of Object.entries(PLACES)) {
+    for (const [id, { beds, noMusic, ...rest }] of Object.entries(PLACES)) {
       expect(beds.length, id).toBeLessThanOrEqual(2);
       expect(new Set(beds.map((b) => b.bed)).size, id).toBe(beds.length);
       expect(Object.keys(rest), id).toEqual(["hour"]);
+      expect(noMusic, id).not.toBe("");
     }
   });
   it("none is of animals but the crickets: weather, water, a fire or people", () => {

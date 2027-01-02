@@ -61,6 +61,12 @@ export class SoundBeds implements BedPlayer {
     return [...this.voices.keys()];
   }
 
+  /** What all of them go through, once any has played: what gives way to
+   *  them listens there. */
+  get heardThrough(): AudioNode | undefined {
+    return this.on?.all;
+  }
+
   play(layers: readonly BedLayer[], seconds: number) {
     this.wanted = layers;
     this.keep(seconds);

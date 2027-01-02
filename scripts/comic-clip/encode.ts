@@ -16,13 +16,14 @@ const ffmpeg = (...args: string[]) =>
 
 export interface Sound {
   rate: number;
+  /** 16-bit samples of two channels in turn, in base64. */
   pcm: string;
 }
 /** ffmpeg's arguments to read a soundtrack, kept in `folder`. */
 function readsSound(folder: string, { rate, pcm }: Sound) {
   const raw = join(folder, "sound.pcm");
   writeFileSync(raw, Buffer.from(pcm, "base64"));
-  const how = ["-f", "s16le", "-ar", String(rate), "-ac", "1"];
+  const how = ["-f", "s16le", "-ar", String(rate), "-ac", "2"];
   return [...how, "-i", raw];
 }
 const AAC = ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"];

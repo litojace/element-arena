@@ -127,18 +127,23 @@ export type Behind = (
 
 /**
  * Render recorded sounds, each `at` s, through one effects bus, with what
- * goes on `behind` them (a comic's place), for `seconds` at least.
+ * goes on `behind` them (a comic's place), for `seconds` at least; in one
+ * channel, as a phone held to be measured, or as many as asked.
  */
 export async function renderRecordings(
   plays: readonly PlayedRecording[],
   bus: number,
-  { behind, seconds = 0 }: { behind?: Behind; seconds?: number } = {},
+  {
+    behind,
+    seconds = 0,
+    channels = 1,
+  }: { behind?: Behind; seconds?: number; channels?: number } = {},
 ) {
   const ends = plays.map(
     (p) => p.at + p.recording.duration / Math.min(1, p.pitch ?? 1),
   );
   const ctx = new OfflineAudioContext(
-    1,
+    channels,
     Math.ceil(RATE * (LEAD + Math.max(seconds, ...ends) + 0.15)),
     RATE,
   );

@@ -16,6 +16,8 @@ import type { Place } from "./soundscape";
  *  of a panel (the effect rung, cues/rungs.ts) at today's PLACE_LEVEL
  *  (comic-soundscape.ts): change one, change the other. */
 const CRICKETS = 0.58;
+/** Owner, 31 Dec: "tiếng dế kêu ... nhỏ nhỏ trong background là hay". */
+const CRICKETS_ALONE = "The crickets are small, and heard alone.";
 
 const ALL = {
   // Stonewool Vale: its trees.
@@ -38,9 +40,14 @@ const ALL = {
   "vale-night": {
     hour: "night",
     beds: [{ bed: "story-bed-crickets", volume: CRICKETS }],
+    noMusic: CRICKETS_ALONE,
   },
   // Down by the well's stones: nothing there makes a sound.
-  "well-night": { hour: "night", beds: [] },
+  "well-night": {
+    hour: "night",
+    beds: [],
+    noMusic: "Everybody waits for the well to answer.",
+  },
   // Under the ground: a drop, seldom.
   "under-the-vale": {
     hour: "day",
@@ -110,9 +117,14 @@ const ALL = {
   "gardens-trees": {
     hour: "night",
     beds: [{ bed: "story-bed-crickets", volume: CRICKETS }],
+    noMusic: CRICKETS_ALONE,
   },
   // Deep in the maze, where a crow calls: nothing else does.
-  "gardens-maze": { hour: "night", beds: [] },
+  "gardens-maze": {
+    hour: "night",
+    beds: [],
+    noMusic: "Lost in the dark, with one crow.",
+  },
   // Seen over the lake in front.
   "gardens-lakeside": {
     hour: "night",

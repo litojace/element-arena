@@ -132,8 +132,8 @@ export class ComicCues {
   private takes = new CueTakes();
 
   /**
-   * The scene's song fades out while the comic is open: a comic has no
-   * music, so its sounds are heard (comic-sounds.ts).
+   * The scene's song fades out while the comic is open: a comic has its own
+   * music, or none (reading-music.ts).
    */
   constructor(private readonly audio: ComicAudio | undefined) {
     audio?.holdMusic(true);
