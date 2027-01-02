@@ -38,6 +38,8 @@ export const RUNNER_GAIT = {
   stepAt: 0.5,
   /** Seconds the swing takes to follow the speed (about two-thirds of the way). */
   settle: 0.12,
+  /** A bar that goes on slowly: seconds the runner is behind it, and its legs' swing. */
+  creep: { behind: 0.25, swing: 0.3 },
   /** The shortest step, as a share of a running one (a walk takes short steps). */
   shortStep: 0.35,
   /** A long frame (the page busy loading) counts as this many seconds at most. */
@@ -80,7 +82,8 @@ export const stepLength = (scale: RunnerScale, swing: number) =>
  * One frame: `target` is the bar's value (0 to 1), `dt` the frame's seconds.
  * `legs`: false where the gait is off (Low graphics) — it still glides, its
  * legs still. `within`: the seconds it has to get there at most (the
- * curtain lifting: it arrives by then). Never past the target; a target
+ * curtain lifting: it arrives by then). `creeps`: the bar goes on slowly all
+ * the while, and so does it, in short steps. Never past the target; a target
  * behind it (a new bar) is taken at once.
  */
 export function advanceRunner(
@@ -90,6 +93,7 @@ export function advanceRunner(
   scale: RunnerScale,
   legs = true,
   within: number = RUNNER_GAIT.behind,
+  creeps = false,
 ): RunnerGait {
   const t = Math.min(Math.max(dt, 0), RUNNER_GAIT.longestFrame);
   // Not on screen (no size yet, or hidden): it is simply there.
@@ -109,8 +113,10 @@ export function advanceRunner(
     gait.speed === 0 &&
     target < 1 &&
     ahead < RUNNER_GAIT.stepAt * runningStride(scale)
-  )
+  ) {
+    if (creeps) return creep(gait, ahead, t, scale, legs);
     return { ...gait, swing: settle(gait.swing, 0, t) };
+  }
   const top = runnerTopSpeed(scale);
   // A run, or a dash where a run would leave it more than `within` behind.
   const left = Math.max(within, t, 0.02);
@@ -129,6 +135,25 @@ export function advanceRunner(
     at: arrived ? target : gait.at + moved / scale.bar,
     speed: arrived ? 0 : speed,
     steps: gait.steps + (legs ? moved / runnerStride(scale, swing, speed) : 0),
+    swing,
+  };
+}
+
+/** One frame behind a bar that goes on slowly, `ahead` pixels from it. */
+function creep(
+  gait: RunnerGait,
+  ahead: number,
+  dt: number,
+  scale: RunnerScale,
+  legs: boolean,
+): RunnerGait {
+  const { behind, swing: walk } = RUNNER_GAIT.creep,
+    swing = settle(gait.swing, legs ? walk : 0, dt),
+    moved = ahead * (1 - Math.exp(-dt / behind));
+  return {
+    at: gait.at + moved / scale.bar,
+    speed: 0,
+    steps: gait.steps + (legs ? moved / stepLength(scale, swing) : 0),
     swing,
   };
 }

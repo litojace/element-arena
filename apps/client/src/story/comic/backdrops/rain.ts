@@ -42,6 +42,13 @@ export const RAIN_FAR: ScenePiece = {
   falls: { tile: 450, ms: 620 },
 };
 
+/** Last in the middle layer, behind everyone: the light rain of a page about
+ *  faces, which nothing crosses, and of the town from above. */
+export const RAIN_BEHIND: ScenePiece = {
+  picture: "coilworks-rain-far",
+  falls: { tile: 560, ms: 600 },
+};
+
 /** In the near layer, over everyone. */
 export const rainNear = (lights?: readonly RainLight[]): ScenePiece => ({
   picture: "coilworks-rain-near",

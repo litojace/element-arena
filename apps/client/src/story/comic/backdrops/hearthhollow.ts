@@ -18,6 +18,12 @@ const HEARTH_FIRE = loop("log-flame", [
   { x: 1078, y: 630, tall: 56, mirrored: true },
 ]);
 
+/** The near teapot's, out of the mouth of its spout (paint/teapot.ts). */
+const TEAPOT_STEAM: ScenePiece = {
+  ...loop("teapot-steam", [{ x: 500, y: 690, tall: 290 }]),
+  anchor: "left",
+};
+
 const SKY = [{ picture: "hearthhollow-far" }, DUSK_CLOUDS] as const;
 const DUSK = [{ picture: "hearthhollow-dusk" }, DUSK_CLOUDS] as const;
 
@@ -82,6 +88,23 @@ const FESTIVAL: Backdrop = {
   floor: SQUARE,
   light: "dim",
 };
+/**
+ * One bank of the storm in the north, from the right: it goes on coming while
+ * the bolts strike. `far` is how far it comes, in percent of
+ * the panel: the nearer bank comes faster, as the nearer of two things does.
+ */
+const stormBank = (
+  which: "back" | "front",
+  at: number,
+  far: number,
+): ScenePiece => ({
+  picture: `hearthhollow-storm-${which}`,
+  box: { x: 0, y: 20, w: 3600, h: 500 },
+  at,
+  over: 1600,
+  slide: { from: { x: far, y: 0 }, at, ms: 5300, drifts: true },
+});
+
 /** One fork of lightning: up and down in 0.4 s, never a blink. */
 const fork = (picture: string, at: number): ScenePiece => ({
   picture,
@@ -135,12 +158,8 @@ export const HEARTHHOLLOW_BACKDROPS = {
     layers: {
       far: [
         { picture: "hearthhollow-night-far" },
-        {
-          picture: "hearthhollow-storm",
-          at: 600,
-          over: 1600,
-          slide: { from: { x: 24, y: 0 }, at: 600, ms: 2600 },
-        },
+        stormBank("back", 300, 10),
+        stormBank("front", 600, 22),
         fork("hearthhollow-fork-gold", 3600),
         fork("hearthhollow-fork-blue", 4100),
       ],
@@ -160,8 +179,9 @@ export const HEARTHHOLLOW_BACKDROPS = {
     layers: {
       mid: [{ picture: "hearthhollow-kitchen" }],
       near: [
+        // (Behind it: the steam comes up out of its spout.)
+        TEAPOT_STEAM,
         { picture: "hearthhollow-teapot", anchor: "left" },
-        { picture: "hearthhollow-steam", anchor: "left", motion: "breathe" },
       ],
     },
     ground: "painted",

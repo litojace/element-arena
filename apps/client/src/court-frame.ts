@@ -28,14 +28,6 @@ export const COURT_SURROUND = 800;
 export const COURT_APRON = 96;
 /** The surround's picture: world px per canvas px is 1 / SURROUND_DENSITY. */
 export const SURROUND_DENSITY = 0.5;
-/** The surround's world rect (its picture's top-left and size), for a court
- * painted by code. */
-export const SURROUND_RECT = {
-  x: -COURT_SURROUND,
-  y: -(STANDS + COURT_BEYOND),
-  w: 1600 + 2 * COURT_SURROUND,
-  h: STANDS + COURT_BEYOND + 900 + COURT_APRON + COURT_SURROUND,
-};
 /**
  * How far above the court every ground modeled in Blender is painted, duel
  * courts, raid arenas and Spire zones alike: past the highest a camera sees,
@@ -45,11 +37,14 @@ export const SURROUND_RECT = {
  * all that (tests/unit/court-reach.test.ts, court-raid-layout.test.ts).
  */
 export const MODELED_TOP = 470;
-/**
- * A modeled court's surround: as large as a painted one, so the same memory,
- * moved up. Below the apron it still reaches far past what a camera sees.
- */
-export const MODELED_SURROUND_RECT = { ...SURROUND_RECT, y: -MODELED_TOP };
+/** The surround's world rect (its picture's top-left and size). Below the
+ * apron it still reaches far past what a camera sees. */
+export const SURROUND_RECT = {
+  x: -COURT_SURROUND,
+  y: -MODELED_TOP,
+  w: 1600 + 2 * COURT_SURROUND,
+  h: STANDS + COURT_BEYOND + 900 + COURT_APRON + COURT_SURROUND,
+};
 /** The world round a modeled raid arena: as large as the painted ones
  * (world-art/kit.ts, WORLD), so the same memory, moved up as well. */
 export const MODELED_RAID_RECT = {
@@ -94,7 +89,7 @@ export const SHARP_SIDED: ReadonlySet<string> = new Set([
   "classic",
 ]);
 /**
- * The strips right beside a modeled court's long edges, for a court with
+ * The strips right beside a court's long edges, for a court with
  * something to see there (Lily Marsh's banks, the Bamboo Dojo's garden). The
  * surround is half as sharp as the court, but its middle never shows
  * (surroundStrips): the strips lie there finer, cut in pieces, in the same
@@ -116,8 +111,8 @@ export function sharpSides(): SurroundPiece[] {
     { top, bottom, width } = COLUMN;
   const cell = wide * density + 2 * bleed;
   const hole = {
-    x: -MODELED_SURROUND_RECT.x * SURROUND_DENSITY,
-    y: (top - MODELED_SURROUND_RECT.y) * SURROUND_DENSITY,
+    x: -SURROUND_RECT.x * SURROUND_DENSITY,
+    y: (top - SURROUND_RECT.y) * SURROUND_DENSITY,
   };
   return [-wide, width].flatMap((x, side) =>
     Array.from({ length: pieces }, (_, i) => ({

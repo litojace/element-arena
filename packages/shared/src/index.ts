@@ -17,6 +17,7 @@ export * from "./pick-rules.js";
 export * from "./avatars.js";
 export * from "./pets.js";
 export * from "./lobby-dens.js";
+export * from "./training.js";
 // The champions live in characters.ts; index.ts re-exports them.
 import { ability, CHARACTERS, type Character } from "./characters.js";
 export { CHARACTERS, type Character } from "./characters.js";
@@ -1742,21 +1743,28 @@ export const MUTATOR_RULES = {
 };
 /**
  * A new player's first matches against a bot are short (owner, 26 Nov 2026):
- * the first is one round, the second is first to two, and from the third on
- * a match is the usual first to three. Indexed by the matches the account
- * has finished. Only a solo match against a bot: a match between players
- * always has its full length, so nobody's rating rides on one round.
+ * one round until they have won one (2.0: counted by matches played, a loser's
+ * second match was longer than the one they had just lost), then first to two
+ * until they win that, and from then on the usual first to three. Indexed by
+ * the matches the account has won. Only a solo match against a bot: a match
+ * between players always has its full length, so nobody's rating rides on one
+ * round.
  */
 export const INTRO_ROUNDS: readonly number[] = [1, 2];
+/** An account with this many matches behind it isn't new, won or lost. */
+export const INTRO_MATCHES = 10;
 /** Round wins a new player's bot match needs, or undefined for the usual. */
-export function introRounds(matchesFinished: number | undefined) {
-  if (
-    matchesFinished === undefined ||
-    !Number.isInteger(matchesFinished) ||
-    matchesFinished < 0
-  )
+export function introRounds(wins: number | undefined) {
+  if (wins === undefined || !Number.isInteger(wins) || wins < 0)
     return undefined;
-  return INTRO_ROUNDS[matchesFinished];
+  return INTRO_ROUNDS[wins];
+}
+/** The wins to count short matches by, or undefined: not a new player. */
+export function introWins(record: { matches: number; wins: number }) {
+  return record.matches < INTRO_MATCHES &&
+    introRounds(record.wins) !== undefined
+    ? record.wins
+    : undefined;
 }
 /**
  * Round wins needed with these party rules; `intro` is a new player's short
@@ -1901,6 +1909,8 @@ export interface Snapshot {
   arcade?: import("./arcade.js").ArcadeState;
   /** A story stage's room: which stage, its Encore, the rules shown (story/room-plan.ts). */
   story?: import("./story/room-plan.js").StorySnapshot;
+  /** A training room's lesson: its step, and why time stands still (training.ts). */
+  training?: import("./training.js").TrainingSnapshot;
   raid?: RaidState;
   /** Somnara: sent only to this player; absent from public/spectator snapshots. */
   raidDream?: import("./raid-somnara.js").RaidDreamView;

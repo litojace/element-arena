@@ -264,7 +264,8 @@ export interface ComicActor {
    *  `by` degrees to each side at first, and less each time, `times` there
    *  and back, `every` ms each. */
   rocks?: { at?: number; by: number; every: number; times: number };
-  /** Its picture left for right: what it holds is in its other hand. Champions. */
+  /** Its picture left for right: what it holds is in its other hand. Its `gaze`
+   *  and `headLean` go the way they say, as anyone's. Champions. */
   mirrored?: boolean;
   /** Sunglasses it wears: champions and pets. */
   glasses?: WornGlasses;

@@ -16,7 +16,13 @@ import {
   SWITCHYARD_STORM,
   YARD_STORM,
 } from "./split-storm";
-import { RAIN_FAR, rainLands, rainNear, type RainLight } from "./rain";
+import {
+  RAIN_BEHIND,
+  RAIN_FAR,
+  rainLands,
+  rainNear,
+  type RainLight,
+} from "./rain";
 
 /** The Switchyard's signals. */
 const SIGNALS: RainLight[] = [
@@ -97,7 +103,7 @@ export const SWITCHYARD_BACKDROPS = {
   "switchyard-close": {
     layers: {
       far: softly(SWITCHYARD_STORM),
-      mid: [{ picture: "switchyard-soft" }],
+      mid: [{ picture: "switchyard-soft" }, RAIN_BEHIND],
     },
     ground: "painted",
     floor: SWITCHYARD,
