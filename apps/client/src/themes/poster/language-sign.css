@@ -147,9 +147,10 @@
 :root[data-ui="poster"] dialog#dialog[data-look="sign"] .dialog-toolbar {
   background: #2c1510b8;
 }
-:root[data-ui="poster"]
-  dialog#dialog[data-look="sign"]
-  :is(#close-dialog, .lang-choice) {
+/* Apart, not in one :is(), which would weigh the rows as the ×'s id and
+   beat the cream one below. */
+:root[data-ui="poster"] dialog#dialog[data-look="sign"] #close-dialog,
+:root[data-ui="poster"] dialog#dialog[data-look="sign"] .lang-choice {
   background: #2c1510d9;
   color: #fff3d8;
 }

@@ -228,6 +228,15 @@ for (const screen of SCREENS)
         await expect(row).toContainText(name);
         await expect(row).toHaveAttribute("aria-pressed", String(id === "ko"));
         expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        // Cream is what is chosen; the others stay dark.
+        const light = await row.evaluate((e) => {
+          const pen = document.createElement("canvas").getContext("2d")!;
+          pen.fillStyle = getComputedStyle(e).backgroundColor;
+          pen.fillRect(0, 0, 1, 1);
+          return pen.getImageData(0, 0, 1, 1).data[1];
+        });
+        if (id === "ko") expect(light, id).toBeGreaterThan(200);
+        else expect(light, id).toBeLessThan(80);
       }
       // The × fills the masthead's corner: no strip is left beside it.
       const panel = (await dialog.boundingBox())!;
