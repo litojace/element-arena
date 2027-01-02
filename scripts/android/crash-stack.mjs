@@ -12,7 +12,7 @@ import {
   readSync,
   statSync,
 } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, isAbsolute, join } from "node:path";
 
 const STREAM = {
   threads: 3,
@@ -25,7 +25,8 @@ const RIP = 0xf8;
 const RSP = 0x98;
 const NEAR = 0x3000;
 /** The notes worth a line: why the process went. The rest only by name. */
-const SAYS_WHY = /msg|message|abort|hang|assert|signal|reason|gpu|gles|vulkan/i;
+const SAYS_WHY =
+  /msg|message|abort|hang|assert|signal|reason|errlog|gpu|gles|vulkan/i;
 const tool = (cmd, ...args) => {
   try {
     return execFileSync(cmd, args, {
@@ -48,12 +49,39 @@ export function dumpsIn(path) {
     .sort((a, b) => statSync(a).mtimeMs - statSync(b).mtimeMs);
 }
 
+/** Where a dump's libraries lie on disk: it names most of them without their
+ *  folder. The emulator has several of one name, told apart by their build id. */
+const FOLDERS = [
+  join(process.env.ANDROID_HOME ?? "/usr/local/lib/android/sdk", "emulator"),
+  ...(process.env.CRASH_LIBRARIES?.split(":") ?? []),
+  "/usr/lib/x86_64-linux-gnu",
+];
+let onDisk;
+function findLibrary(path, id) {
+  if (isAbsolute(path) && existsSync(path)) return path;
+  onDisk ??= FOLDERS.filter(existsSync).flatMap((folder) =>
+    readdirSync(folder, { recursive: true })
+      .map((name) => join(folder, String(name)))
+      .filter((file) => /\.so(\.|$)/.test(file)),
+  );
+  const stem = (file) => basename(file).replace(/\.so\..*$/, ".so");
+  const same = onDisk.filter((file) => stem(file) === stem(path));
+  const idOf = (file) =>
+    /Build ID: (\w+)/.exec(tool("readelf", "-n", file))?.[1];
+  const unnamed = same.filter((file) => !idOf(file));
+  return (
+    same.find((file) => idOf(file) === id) ??
+    (unnamed.length === 1 ? unnamed[0] : undefined)
+  );
+}
+
 /** A library as the dump saw it, with its own code ranges and names, read
  *  from the file on disk when one is asked about. */
-function library({ base, size, path }) {
-  let code, names, file;
+function library({ base, size, id, path: named }) {
+  let code, names, file, path;
   const load = () => {
     if (code) return;
+    path = findLibrary(named, id);
     code = tool("readelf", "-lW", path)
       .split("\n")
       .map((line) =>
@@ -69,8 +97,9 @@ function library({ base, size, path }) {
       }));
     if (code.length) file = openSync(path, "r");
   };
-  const readNames = () =>
-    (names ??= [
+  const readNames = () => {
+    load();
+    return (names ??= [
       ...tool("nm", "-C", "--defined-only", path).split("\n"),
       ...tool("nm", "-DC", "--defined-only", path).split("\n"),
     ]
@@ -78,12 +107,14 @@ function library({ base, size, path }) {
       .filter(Boolean)
       .map((m) => ({ at: parseInt(m[1], 16), name: m[2] }))
       .sort((a, b) => a.at - b.at));
+  };
   const segment = (at) => {
     load();
     return code.find((c) => at >= c.at && at < c.at + c.bytes);
   };
   return {
-    name: basename(path),
+    name: basename(named),
+    found: () => (load(), code.length > 0),
     holds: (address) => address >= base && address < base + BigInt(size),
     /** Whether the address is just behind a call: a place a call returns to. */
     returnsTo(address) {
@@ -115,7 +146,7 @@ function library({ base, size, path }) {
         near && at - near.at < NEAR
           ? ` ${near.name.slice(0, 110)}+0x${(at - near.at).toString(16)}`
           : "";
-      return `${basename(path)}+0x${at.toString(16)}${name}`;
+      return `${basename(named)}+0x${at.toString(16)}${name}`;
     },
     close: () => file !== undefined && closeSync(file),
   };
@@ -176,6 +207,12 @@ export function readDump(path) {
     library({
       base: d.readBigUInt64LE(p),
       size: d.readUInt32LE(p + 8),
+      // ("BpEL", then the library's own build id.)
+      id: d.toString(
+        "hex",
+        d.readUInt32LE(p + 80) + 4,
+        d.readUInt32LE(p + 80) + d.readUInt32LE(p + 76),
+      ),
       path: text(d.readUInt32LE(p + 20)),
     }),
   );
@@ -205,7 +242,11 @@ export function readDump(path) {
     ) {
       const word = d.readBigUInt64LE(thread.stack + o);
       const lib = owner(word);
-      if (lib?.returnsTo(word)) found.push(lib.describe(word));
+      if (lib) lib.asked = true;
+      if (!lib) continue;
+      // (Not on disk: it may be a call or a leftover number. Said, with a "?".)
+      if (!lib.found()) found.push(`${lib.describe(word)}?`);
+      else if (lib.returnsTo(word)) found.push(lib.describe(word));
     }
     return found;
   };
@@ -224,20 +265,35 @@ export function readDump(path) {
     calls(thread, d.readUInt32LE(at + 164), 40).forEach((c, i) =>
       lines.push(`  #${i} ${c}`),
     );
+  // Threads that wait in the same place are one line.
+  const waiting = new Map();
+  for (const thread of threads.filter((t) => t.id !== failed)) {
+    const [first, ...rest] = calls(thread, thread.context, 24);
+    const where = [first, ...rest.filter((c) => !c.startsWith("libc.so"))]
+      .slice(0, 9)
+      .join(" < ");
+    waiting.set(where, [
+      ...(waiting.get(where) ?? []),
+      names.get(thread.id) ?? "?",
+    ]);
+  }
   lines.push("the other threads:");
-  for (const thread of threads.filter((t) => t.id !== failed))
+  for (const [where, who] of waiting)
     lines.push(
-      `  ${thread.id} "${names.get(thread.id) ?? "?"}": ${calls(thread, thread.context, 6).join(" < ")}`.slice(
+      `  ${who.length} x ${[...new Set(who)].slice(0, 4).join(", ")}: ${where}`.slice(
         0,
-        900,
+        1100,
       ),
     );
   for (const [key, value] of notes(d, streams.get(STREAM.notes)))
     lines.push(
       SAYS_WHY.test(key)
-        ? `note ${key}: ${value.slice(0, 400)}`
+        ? `note ${key}: ${value.slice(0, 1500).replaceAll("\n", " | ")}`
         : `note ${key} (not shown)`,
     );
+  const lost = libraries.filter((l) => l.asked && !l.found());
+  if (lost.length)
+    lines.push(`not found on disk: ${lost.map((l) => l.name).join(", ")}`);
   libraries.forEach((l) => l.close());
   return lines;
 }

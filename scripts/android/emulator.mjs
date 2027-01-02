@@ -2,13 +2,14 @@
 // crash files, and a fresh one after a death. Started the way the CI action
 // starts it, so every launch is measured on the same phone.
 import { execFileSync, spawn } from "node:child_process";
-import { openSync } from "node:fs";
+import { existsSync, openSync, readFileSync } from "node:fs";
 import { dumpsIn } from "./crash-stack.mjs";
 
 const SDK = process.env.ANDROID_HOME ?? "/usr/local/lib/android/sdk";
 const OPTIONS =
   "-port 5554 -avd test -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim";
 const CRASHES = "/tmp/android-runner";
+const LOG = "/tmp/probe-emulator.log";
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const run = (cmd, ...args) => {
@@ -72,10 +73,17 @@ export async function newDumps() {
   return [];
 }
 
+/** The last lines of an emulator this script started. (The first one writes
+ *  into the job's own log.) */
+export const itsLastWords = () =>
+  existsSync(LOG)
+    ? readFileSync(LOG, "utf8").trimEnd().split("\n").slice(-12)
+    : [];
+
 /** A fresh emulator after a death. */
 export async function restart() {
   for (const p of processes()) process.kill(p.pid, "SIGKILL");
-  const log = openSync("/tmp/probe-emulator.log", "a");
+  const log = openSync(LOG, "w");
   spawn(`${SDK}/emulator/emulator`, OPTIONS.split(" "), {
     detached: true,
     stdio: ["ignore", log, log],

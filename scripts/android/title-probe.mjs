@@ -12,6 +12,7 @@ import {
   abort,
   adbAnswers,
   emulatorRuns,
+  itsLastWords,
   memory,
   newDumps,
   restart,
@@ -105,7 +106,7 @@ const sayPhoneLog = () => {
   for (const line of pages.slice(-4)) say(`LAST PAGE ${line.slice(0, 330)}`);
   const graphics = lines.filter(
     (line) =>
-      !line.includes("PROBE {") &&
+      !/PROBE \{|audio/.test(line) &&
       /egl|gles|gralloc|gfxstream|goldfish|ranchu|hwc|surfaceflinger|hwui|chromium|vulkan| F\/|lowmemory/i.test(
         line,
       ),
@@ -159,6 +160,7 @@ async function launch(round) {
 /** Whatever a dead emulator left to say. */
 async function sayWhy() {
   sayPhoneLog();
+  for (const line of itsLastWords()) say(`EMULATOR ${line.slice(0, 260)}`);
   const dumps = await newDumps();
   if (!dumps.length) say("CRASH FILE: none");
   for (const file of dumps)
