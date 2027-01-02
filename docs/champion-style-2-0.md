@@ -117,6 +117,10 @@ joints while drawing, not after (22 Dec, learned on all 18 champions; bosses too
   a victory: they raise different arms. From behind, a strap's end goes under the head, which
   hangs over it. `tests/visual/raised-shoulders.spec.ts` measures every shoulder in both moves,
   and `tests/unit/raised-arm-change.test.ts` the change from one drawing to the other.
+- **A bare arm comes out of an armhole.** Out of a garment with no sleeve a raised arm doesn't
+  melt into the cloth: it is whole up to a seam in the cloth's color. A tailored costume names
+  that cloth (`armholes` in `skins/tailored/types.ts`). Shadopus's arms, one drawing for every
+  pose, follow the same two rules (`plush/grown-tentacle.ts`).
 - **Paws cross the belly half as far** as long arms did, and rise to about 86° at
   full strength, softly after that (`PAWS` in `plush/limb-motion.ts`). In profile
   a raised paw reaches forward, level, never up behind the chin; under a ruff, a
