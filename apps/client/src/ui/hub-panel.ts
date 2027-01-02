@@ -22,8 +22,8 @@ import {
  */
 export interface HubPanelOptions {
   /** Called once after the panel leaves (Close, Escape, replaced).
-   * `byPlayer`: they dismissed it (Close, Escape, a tap beside it); not
-   * when the game or another screen put it away. */
+   * `byPlayer`: they dismissed it (Close, Escape, a tap beside it) or were
+   * done with it (`dismiss`); not when the game or another screen put it away. */
   onClose?: (byPlayer: boolean) => void;
   /** The rail button to mark as current (`data-lobby-action` value). */
   rail?: string;
@@ -59,6 +59,8 @@ export interface HubPanel {
   /** Replace the panel's markup (keeps it open, mounted and focused). */
   update(html: string): void;
   close(): void;
+  /** They are done here and go back to the Lobby, as with Close. */
+  dismiss(): void;
 }
 
 /** What a tap outside a screen may land on and still mean itself. */
@@ -376,6 +378,7 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
         root.querySelector<HTMLElement>(key)?.focus({ preventScroll: true });
     },
     close,
+    dismiss,
   };
   current = { panel, close };
   document.dispatchEvent(new Event(PANEL_EVENT));
