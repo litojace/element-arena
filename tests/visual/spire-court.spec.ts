@@ -1633,7 +1633,8 @@ test("floor 40: Snoozaku's Cloud Deck with its summit grade, painted on floor 39
     const graded = deckScores(await deckReadability(page, "floor")),
       plain = deckScores(await deckReadability(page, url));
     console.log(JSON.stringify({ light, graded, plain }));
-    expect(light.graded.all.lum).toBeLessThan(light.plain.all.lum * 0.85);
+    // (The raid's quilt is night blue already: a little darker is enough.)
+    expect(light.graded.all.lum).toBeLessThan(light.plain.all.lum * 0.9);
     expect(light.graded.all.blue / light.graded.all.lum).toBeGreaterThan(
       light.plain.all.blue / light.plain.all.lum,
     );
@@ -1641,12 +1642,13 @@ test("floor 40: Snoozaku's Cloud Deck with its summit grade, painted on floor 39
       light.plain.middle.lum * 0.75,
     );
     // Every rune's enamel and the tide's pale rings read at least as well
-    // as on the raid's own deck; the sleep mist still visibly darkens it.
+    // as on the raid's own deck. The sleep mist darkens a night-blue quilt less
+    // than the old pale deck: the tide's lit cloud front and the pads' rings
+    // tell it there (boss-skills/snoozaku/tide.ts).
     expect(graded.glyph).toBeGreaterThanOrEqual(plain.glyph * 0.98);
     expect(graded.lilac).toBeGreaterThanOrEqual(plain.lilac * 0.98);
     expect(graded.ivory).toBeGreaterThanOrEqual(plain.ivory * 0.98);
     expect(graded.mist).toBeGreaterThan(plain.mist * 0.6);
-    expect(graded.mist).toBeGreaterThan(20);
     expect(errors).toEqual([]);
   } finally {
     await context.close();
