@@ -1830,12 +1830,7 @@ ${goldenTagMarkup()}
       const shop = layer.querySelector<HTMLElement>(
         '.lobby-rail [data-lobby-action="shop"]',
       )!;
-      showSaleBadge(
-        shop,
-        shop.querySelector<HTMLElement>(".lobby-badge")!,
-        t("hub.rail.shop"),
-        view.shopSale ?? null,
-      );
+      showSaleBadge(shop, t("hub.rail.shop"), view.shopSale ?? null);
       aimSoon();
     },
     close(options = {}) {

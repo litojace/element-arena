@@ -89,24 +89,22 @@ const saleWords = (sale: Sale) =>
 export const saleMark = (sale: Sale, gone = false) =>
   `<i class="lobby-badge is-sale${gone ? " is-gone" : ""}">${saleWords(sale)}</i>`;
 
-/** On a button that stays in the page, in its own badge. Once shown it stays
- * there, unseen, so it fades out. */
+/** On a button that stays in the page (the Lobby's rail). Its mark is made
+ * once, after the button's word; shown before, it stays there, unseen, so it
+ * fades out. */
 export function showSaleBadge(
   button: HTMLElement,
-  badge: HTMLElement,
   name: string,
   sale: Sale | null,
 ) {
-  if (sale) {
-    const words = saleWords(sale);
-    if (badge.dataset.sale !== sale.key) {
-      badge.innerHTML = words;
-      badge.dataset.sale = sale.key;
-    }
-    badge.hidden = false;
+  let mark = button.querySelector<HTMLElement>(":scope > .lobby-badge.is-sale");
+  if (sale && mark?.dataset.sale !== sale.key) {
+    mark?.remove();
+    button.insertAdjacentHTML("beforeend", saleMark(sale));
+    mark = button.lastElementChild as HTMLElement;
+    mark.dataset.sale = sale.key;
   }
-  badge.classList.add("is-sale");
-  badge.classList.toggle("is-gone", !sale);
+  mark?.classList.toggle("is-gone", !sale);
   const spoken = sale
     ? `${name}, ${t("fighters.deal.off", { n: sale.percent })}`
     : name;

@@ -69,6 +69,10 @@ always on would soon say nothing:
 - **A word, not a square,** in the red of the Shop's own sale tags: a red
   count is somebody waiting, a violet ✦ is something new, "−20%" is a sale.
   It fades in and out and never pings.
+- **Clear of every word and icon,** in all six languages
+  (`tests/visual/sale-mark.spec.ts`): past the icon's corner on a phone's rail,
+  after the word on a desktop's, in the free strip over the Today tab and over
+  a phone's Plaza column. Nothing moves when it goes.
 - **One mark only:** where New waits on the same tab, the sale goes first.
 - **Never on the balance or the "+"** beside it: a discount there would read
   as one on coin packs.

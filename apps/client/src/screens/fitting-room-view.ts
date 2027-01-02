@@ -497,11 +497,9 @@ function headMarkup(view: FitView, d: FitData) {
             attrs:
               id !== "today"
                 ? undefined
-                : sale
-                  ? { "data-sale": true }
-                  : fresh
-                    ? { "data-new": true }
-                    : undefined,
+                : !sale && fresh
+                  ? { "data-new": true }
+                  : undefined,
             // It leads to the tab and stops there: the deal's card says it.
             mark:
               id === "today" && sale

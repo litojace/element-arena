@@ -82,33 +82,65 @@
   opacity: 0;
   visibility: hidden;
 }
-/* On the rail: past the icon's corner, over its word, so the icon is whole. */
-:root[data-ui="poster"] .fit-place-icon > .lobby-badge.is-sale,
-:root[data-ui="poster"] .lobby-rail .lobby-badge.is-sale {
-  top: -7px;
+/* On the rail's Shop button (and the Shop's own beside it over the Plaza,
+   fit-places.css): a phone's stands past the icon's corner, over the word; a
+   desktop's after the word, in the middle of its line. Out of the row either
+   way, or at its end, so nothing moves when it goes. */
+:root[data-ui="poster"] .fit-room .fit-places > button {
+  position: relative;
+}
+:root[data-ui="poster"]
+  :is(.lobby-rail, .fit-places)
+  > button
+  > .lobby-badge.is-sale {
+  top: -2px;
   right: auto;
-  left: calc(100% + 1px);
+  /* Half the 20 px icon, and a hair. */
+  left: calc(50% + 11px);
 }
-/* (A desktop's word stands beside its icon: the mark is over the word.) */
-@media (min-height: 501px) {
-  :root[data-ui="poster"] .lobby-rail .lobby-badge.is-sale {
-    top: -15px;
-    left: calc(100% + 16px);
-  }
-}
-/* The row cuts what stands out of it: a short word's tab ("Hoy") is as wide
-   as the mark. */
-:root[data-ui="poster"] .ui-tabs > button[data-sale] {
-  min-width: 38px;
-}
-/* On the Shop's tab: over the end of its word, taking no room in the row. */
-:root[data-ui="poster"] .ui-tabs > button > .lobby-badge.is-sale {
-  top: 0;
-  right: -2px;
+/* The Plaza's column ends where the stage starts, 74 px wide: the mark lies
+   in the column's free strip over the icon. */
+:root[data-ui="poster"] .fit-places > button > .lobby-badge.is-sale {
+  top: -7px;
+  right: 3px;
   left: auto;
   height: 11px;
   padding: 0 2px;
   line-height: 11px;
+}
+@media (min-width: 801px) and (min-height: 501px) {
+  :root[data-ui="poster"]
+    :is(.lobby-rail, .fit-places)
+    > button
+    > .lobby-badge.is-sale {
+    position: static;
+    flex: none;
+    height: 14px;
+    padding: 0 3px;
+    line-height: 14px;
+    /* The button's gap is the icon's: the word's own mark stands closer. */
+    margin-left: -8px;
+  }
+}
+/* On the Shop's Today tab: in the free strip over the tabs, clear of every
+   language's marks and of the chosen tab's lean. The tab is always as wide
+   as the mark (Spanish "Hoy" is not), so none moves when it goes. */
+:root[data-ui="poster"] .fit-room .ui-tabs > [data-ui-section="today"] {
+  justify-content: center;
+  min-width: 38px;
+}
+:root[data-ui="poster"] .ui-tabs > button > .lobby-badge.is-sale {
+  top: -7px;
+  right: 0;
+  left: auto;
+  height: 11px;
+  padding: 0 2px;
+  line-height: 11px;
+}
+@media (min-width: 801px) and (min-height: 501px) {
+  :root[data-ui="poster"] .ui-tabs > button > .lobby-badge.is-sale {
+    top: -2px;
+  }
 }
 
 /* An indicator never pops in (owner, 16 Dec: blinks fade): when it shows,
