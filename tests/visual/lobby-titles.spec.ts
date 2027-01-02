@@ -103,16 +103,18 @@ const problems = (page: Page) =>
       if (!a.matches(".title-tag")) return;
       if (parseFloat(getComputedStyle(a).fontSize) < 9)
         out.push(`"${a.textContent}" is under 9 px`);
-      if (a.querySelectorAll(".title-badge").length !== 2)
-        out.push(`"${a.textContent}" lacks an icon at an end`);
+      const rich = /legendary|mythic/.test(a.dataset.tier!);
+      if (a.querySelectorAll(".title-badge").length !== (rich ? 2 : 0))
+        out.push(`"${a.textContent}" has the wrong icons for its tier`);
+      const place = a.closest("figcaption");
+      if (place && r.width > box(place).width + 0.5)
+        out.push(`"${a.textContent}" is wider than its fighter's place`);
+      if (!rich) return;
       // Both stand beside the words, never under them.
       const [l, e] = [...a.querySelectorAll(".title-badge")].map(box),
         words = box(a.querySelector(":scope > span")!);
       if (l.right > words.left || e.left < words.right)
         out.push(`"${a.textContent}" has an icon out of its place`);
-      const place = a.closest("figcaption");
-      if (place && r.width > box(place).width + 0.5)
-        out.push(`"${a.textContent}" is wider than its fighter's place`);
     });
     return out;
   });

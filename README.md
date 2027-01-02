@@ -9,7 +9,7 @@
 Free in your browser, on a phone (best in landscape) or a computer, no download. On iPhone and iPad it is also [free on the App Store](https://apps.apple.com/app/id6834571864). Your progress carries over through every update. More about the game at [tussletails.com](https://tussletails.com). News and clips: [@tussletails on Instagram](https://www.instagram.com/tussletails/).
 
 <p align="center">
-  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands on the rug of the Clubhouse den (pennants, a window, a cork board) with her pet, an Ancient Grove Sproutling with a tree for a hat, beside her on the left and an Invite on her right, the title Cragbreaker between two blue gems under her name, the Fighters, Shop, Wardrobe, Missions, Ranks and Friends menu on the left, the Journey's star with its season tier in the top-right corner, and a big Play button reading 'Choose a mode' in the bottom right.">
+  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands on the rug of the Clubhouse den (pennants, a window, a cork board) with her pet, an Ancient Grove Sproutling with a tree for a hat, beside her on the left and an Invite on her right, the title Cragbreaker in blue letters under her name, the Fighters, Shop, Wardrobe, Missions, Ranks and Friends menu on the left, the Journey's star with its season tier in the top-right corner, and a big Play button reading 'Choose a mode' in the bottom right.">
 </p>
 
 ## What's in the game

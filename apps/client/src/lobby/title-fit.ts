@@ -17,25 +17,34 @@ export interface TitleFit {
   letters: number;
   badge: number;
 }
+/** A title's words at full size, and whether it has icons at its ends. */
+export interface TitleWidth {
+  words: number;
+  icons: boolean;
+}
 /**
- * The largest size at which every title fits. `words`: each one's width at
- * full size, its letters `px` high; `air`: what stands between an icon and
- * the words.
+ * The largest size at which every title fits, its letters `px` high at full
+ * size; `air`: what stands between an icon and the words.
  */
 export function titleFit(
-  words: readonly number[],
+  titles: readonly TitleWidth[],
   px: number,
   air: number,
   room: number,
 ): TitleFit {
-  const widest = Math.max(...words),
-    sizes = LETTERS.filter((letters) => px * letters >= SMALLEST_PX);
+  const sizes = LETTERS.filter((letters) => px * letters >= SMALLEST_PX);
   let fit: TitleFit = { letters: 1, badge: TINY_BADGES[0] };
   for (const badges of [BADGES, TINY_BADGES])
     for (const letters of sizes)
       for (const badge of badges) {
         fit = { letters, badge };
-        if (letters * (widest + 2 * badge * px) + 2 * air <= room) return fit;
+        const ends = 2 * (letters * badge * px + air);
+        if (
+          titles.every(
+            (title) => letters * title.words + (title.icons ? ends : 0) <= room,
+          )
+        )
+          return fit;
       }
   return fit;
 }
@@ -46,14 +55,18 @@ function fit(root: HTMLElement, titles: HTMLElement[], room: number) {
   const shown = titles.filter((title) => title.offsetWidth);
   if (!shown.length || room <= 0) return;
   const now = Number(root.style.getPropertyValue("--title-k")) || 1,
-    words = shown.map((title) => title.querySelector<HTMLElement>("span")!),
-    style = getComputedStyle(words[0]),
+    icon = shown.find((title) => title.querySelector(".title-badge")),
     px = parseFloat(getComputedStyle(shown[0]).fontSize) / now,
     size = titleFit(
       // (offsetWidth is rounded: a pixel more is never too little.)
-      words.map((w) => (w.offsetWidth + 1) / now),
+      shown.map((title) => ({
+        words: (title.querySelector("span")!.offsetWidth + 1) / now,
+        icons: !!title.querySelector(".title-badge"),
+      })),
       px,
-      parseFloat(style.marginLeft),
+      icon
+        ? parseFloat(getComputedStyle(icon.querySelector("span")!).marginLeft)
+        : 0,
       room,
     );
   root.style.setProperty("--title-k", String(size.letters));
