@@ -1142,10 +1142,10 @@ index 000000000..8b52b098a
 +});
 diff --git a/tests/visual/comic-bubble-living.ts b/tests/visual/comic-bubble-living.ts
 new file mode 100644
-index 000000000..454f8dd6e
+index 000000000..07d4cc55d
 --- /dev/null
 +++ b/tests/visual/comic-bubble-living.ts
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,169 @@
 +/**
 + * How near a page's speech bubbles come to the one who says them while that
 + * one breathes, bobs and hovers. Everything else about a bubble is measured
@@ -1159,6 +1159,9 @@ index 000000000..454f8dd6e
 +  ms: 3600,
 +  /** looked at this often. */
 +  every: 90,
++  /** It covers what it is on this share of the time: not where a spark off a
++   *  flame drifts by, or an ear perks up now and then. */
++  share: 0.2,
 +  /** The least clear px, at 12 px letters, between ink and its speaker. */
 +  clear: 1.5,
 +  /** How far over and beside its still a speaker may come as it bobs, px. */
@@ -1167,7 +1170,7 @@ index 000000000..454f8dd6e
 +
 +/** What lies on, or all but on, its own speaker on the page shown whole. */
 +export function livingBubbleProblems(page: Page) {
-+  return page.evaluate(async ({ ms, every, clear, reach }) => {
++  return page.evaluate(async ({ ms, every, share, clear, reach }) => {
 +    type Point = { x: number; y: number };
 +    const panels = [
 +      ...document.querySelectorAll<HTMLElement>(
@@ -1244,15 +1247,17 @@ index 000000000..454f8dd6e
 +              others: stills
 +                .filter((s) => s.still !== still)
 +                .map((s) => grown(s.mask, width, 4)),
-+              /** All it has covered so far. */
++              /** How often it was on each pixel so far. */
 +              seen: new Uint8Array(mask.length),
 +            };
 +          }),
 +      };
 +    });
 +
++    let looks = 0;
 +    const end = performance.now() + ms;
 +    while (performance.now() < end) {
++      looks++;
 +      for (const { panel, live, speakers } of watched) {
 +        if (!live) continue;
 +        const now = pixelsOf(live, panel),
@@ -1265,7 +1270,7 @@ index 000000000..454f8dd6e
 +              x++
 +            ) {
 +              const i = y * width + x;
-+              if (now[i] && !others.some((o) => o[i])) seen[i] = 1;
++              if (now[i] && !others.some((o) => o[i])) seen[i]++;
 +            }
 +      }
 +      await new Promise((r) => setTimeout(r, every));
@@ -1294,7 +1299,7 @@ index 000000000..454f8dd6e
 +            const p = path.getPointAtLength(d);
 +            for (let y = Math.floor(p.y) - look; y <= p.y + look; y++)
 +              for (let x = Math.floor(p.x) - look; x <= p.x + look; x++)
-+                if (speaker.seen[y * width + x])
++                if (speaker.seen[y * width + x] >= looks * share)
 +                  near = Math.min(
 +                    near,
 +                    Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y) - 0.5 - half,
@@ -2418,12 +2423,15 @@ index 3a17f4c33..d3eeb4363 100644
  }
 diff --git a/tests/visual/story-comic-living.spec.ts b/tests/visual/story-comic-living.spec.ts
 new file mode 100644
-index 000000000..9b60a4071
+index 000000000..d5e77a09e
 --- /dev/null
 +++ b/tests/visual/story-comic-living.spec.ts
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,90 @@
 +import { expect, test } from "@playwright/test";
-+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
++import type {
++  Comic,
++  ComicPage,
++} from "../../apps/client/src/story/comic/comic-types";
 +import { COMICS } from "../../apps/client/src/story/comic/comics";
 +import { livingBubbleProblems } from "./comic-bubble-living";
 +import {
@@ -2469,6 +2477,17 @@ index 000000000..9b60a4071
 +  };
 +}
 +
++/** When nobody on a page has a move left to make but to breathe and bob, ms:
++ *  a leap or a wave may pass under a bubble for a moment. */
++const movesDone = ({ panels }: ComicPage) =>
++  1500 +
++  Math.max(
++    0,
++    ...panels.flatMap(({ actors }) =>
++      actors.flatMap(({ beats = [] }) => beats.map(({ at }) => at)),
++    ),
++  );
++
 +for (const { lang, size } of RUNS)
 +  test(`no bubble lies on its speaker as it bobs, ${lang} ${label(size)}`, async ({
 +    browser,
@@ -2482,14 +2501,15 @@ index 000000000..9b60a4071
 +          await page.keyboard.press("Escape");
 +          await openOver(page, comic);
 +        }
-+        for (const [n, { id }] of comic.pages.entries()) {
++        for (const [n, shown] of comic.pages.entries()) {
 +          if (n)
 +            await stepOnce(page, () =>
 +              page.locator(".story-comic .sc-next").click(),
 +            );
 +          await showWholePage(page);
++          await page.waitForTimeout(movesDone(shown));
 +          for (const problem of await livingBubbleProblems(page))
-+            problems.push(`${comic.id}, ${id}: ${problem}`);
++            problems.push(`${comic.id}, ${shown.id}: ${problem}`);
 +        }
 +      }
 +      expect(problems).toEqual([]);
