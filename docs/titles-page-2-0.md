@@ -87,3 +87,6 @@ draft's first fling ran at 22 to 25 fps with a 250 ms frame.
 Spanish; Chinese, Japanese and Korean for four kinds), 844×390, 852×393 with
 the island, iPad 1180×820 and desktop 1440×900; wearing, taking off, a refusal,
 NEW marks, the ways to win one, the three pictures, a new player.
+
+Pictures of the real screen, in Vietnamese: [titles-page-2-0/](titles-page-2-0/)
+(667×375, 852×393 with the island, iPad, desktop).

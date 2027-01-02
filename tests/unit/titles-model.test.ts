@@ -26,7 +26,7 @@ const title = (name: string, n = 1) => ({
   active: true,
   createdAt: null,
 });
-const none = { total: 12, found: [] };
+const none = { total: 12, found: [], hidden: [] };
 const player = (extra: Partial<TitlesSource> = {}): TitlesSource => ({
   titles: [],
   title: null,
@@ -161,6 +161,7 @@ describe("the list", () => {
         medals: 0,
         secrets: {
           total: 12,
+          hidden: [],
           found: [
             {
               ref: "secret:night",

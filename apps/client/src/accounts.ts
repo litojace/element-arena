@@ -2870,6 +2870,11 @@ export class AccountUI {
     const said = await this.fetchCopy("/api/achievements").catch(() => null);
     const parsed = achievementStateSchema.safeParse(said);
     // Without it the page still has every title, with no numbers.
+    if (said && !parsed.success)
+      console.warn(
+        "GET /api/achievements: not the shape this app knows, at",
+        parsed.error.issues.map((i) => i.path.join(".")),
+      );
     if (!parsed.success || this.account?.id !== accountId) return;
     this.profileData = { ...this.profileData, achievements: parsed.data };
     this.profileScreen?.refresh();

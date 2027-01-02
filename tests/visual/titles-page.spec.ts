@@ -65,6 +65,19 @@ async function expectSound(
       }),
   );
   expect(past, name).toEqual([]);
+  // The fighter stands whole in its picture, its title over it too.
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>(".tl-figure")]
+      .filter((e) => e.checkVisibility())
+      .flatMap((e) => {
+        const box = e.closest(".tl-scene")!.getBoundingClientRect(),
+          a = e.getBoundingClientRect();
+        return a.top < box.top || a.bottom + 7 > box.bottom
+          ? [`${a.top}-${a.bottom} in ${box.top}-${box.bottom}`]
+          : [];
+      }),
+  );
+  expect(cut, name).toEqual([]);
   await expectMarksWhole(page, name);
   await expectClearance(page, name);
 }

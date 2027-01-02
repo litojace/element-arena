@@ -481,7 +481,8 @@ for (const size of SIZES)
       await centred(page, "[data-profile-rename]", "Change name");
       await boxCentred(page, ".pf-name-now", ".pf-name-row", "name", "y");
       await tab("titles");
-      await centred(page, ".tl-off", "Take off");
+      // (Its underline is ink too, so across only.)
+      await centred(page, ".tl-off", "Take off", 1, { across: true });
       await centred(page, ".tl-wearing", "the worn title's button");
       // No row of Ranks / Journey / Raid rewards links: the Journey and
       // Ranked tiles and the trophies above open those already.

@@ -242,10 +242,12 @@
   min-height: 0;
 }
 :root[data-ui="poster"] .tl-scene {
-  container-type: inline-size;
+  container-type: size;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  /* Never taller than the picture: the feet stay in it. */
+  grid-template-rows: minmax(0, 1fr);
   justify-items: center;
   align-items: end;
   min-height: 0;
@@ -536,7 +538,7 @@
   }
   :root[data-ui="poster"] .tl-figure {
     --zoom: 1;
-    margin-bottom: 7px;
+    margin-bottom: 9px;
   }
   :root[data-ui="poster"] .tl-about {
     gap: 2px;
@@ -546,6 +548,13 @@
   }
   :root[data-ui="poster"] .tl-tier {
     gap: 1px 6px;
+  }
+}
+/* Three lines of what wins it leave the picture low: a little smaller, so
+   the title over the head and the ring at the feet are both whole. */
+@container (max-height: 124px) {
+  :root[data-ui="poster"] .tl-figure {
+    --zoom: 0.86;
   }
 }
 @media (max-height: 500px) and (min-width: 800px) {

@@ -132,7 +132,7 @@ const words = (head: string, text: string) =>
 
 /* ------------------------------------------------- the chosen one, worn */
 const plate = (x: PageTitle, name: string, place: "fight" | "plaza") =>
-  `<span class="player-nameplate tl-plate${place === "fight" ? " battle-nameplate is-mine" : " is-plaza"}"><span class="player-title">${worn(x, true)}</span><strong class="player-name">${esc(name)}</strong>${place === "fight" ? '<span class="fighter-health" data-team="self" style="--health-step:14.2%"><i></i></span>' : ""}</span>`;
+  `<span class="player-nameplate tl-plate${place === "fight" ? " battle-nameplate is-mine" : " is-plaza"}"><span class="player-title">${worn(x, true)}</span><strong class="player-name">${esc(name)}</strong>${place === "fight" ? '<span class="fighter-health" data-team="self" style="--health-step:12.5%"><i></i></span>' : ""}</span>`;
 function scene(x: PageTitle, d: TitlesData, place: TitlePlace, on: TitlePlace) {
   const body = `<span class="tl-body">${fighterCardPicture(d.fighter, d.looks?.[d.fighter])}</span>`;
   const figure =

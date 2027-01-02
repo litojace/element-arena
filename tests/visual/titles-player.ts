@@ -42,6 +42,7 @@ export const STATE: AchievementState = {
   medals: 61,
   secrets: {
     total: 12,
+    hidden: [],
     found: [
       {
         ref: "secret:night-owl",
@@ -71,6 +72,7 @@ const WON = [
     "Lone Mountain",
     "Sprout",
     "Spark",
+    "Rising Spark",
     "Voltkit Master",
     "Founder",
     "Night Owl",
