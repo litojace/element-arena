@@ -352,10 +352,10 @@ function languageRow() {
   const name = LOCALES.find((l) => l.id === locale())!.name;
   return `<div class="st-row"><span class="st-row-text"><b id="prefs-language">${t("settings.language")}</b><small>${t("settings.language.note")}</small></span><button type="button" id="settings-language" class="secondary btn-secondary st-action" aria-describedby="prefs-language" lang="${locale()}">${iconLabel("language", name)}</button></div>`;
 }
-/** The Language list, from Settings or the front door's MENU: each
+/** The Language list, from Settings or the front door's field: each
  *  language in its own words, the one in use marked; picking another loads
  *  the game again in it. Only Settings' list has a way back to Settings. */
-export function showLanguages(from: "settings" | "menu" = "settings") {
+export function showLanguages(from: "settings" | "front-door" = "settings") {
   const list = LOCALES.map(
     (l) =>
       `<li><button type="button" class="secondary btn-secondary lang-choice" data-locale="${l.id}" lang="${l.id}" aria-pressed="${l.id === locale()}">${l.name}</button></li>`,

@@ -48,16 +48,25 @@ translate them; the buttons around them (Continue, Back) are translated.
 
 Every player has the languages since 4 Dec 2026 (owner: "ko cần chờ bản xứ
 bật lên đi", don't wait for native review, turn it on). As big mobile games
-do it, nobody is stopped by a language screen before playing:
+do it, nobody is stopped by a language screen before playing. That still
+holds with the language field of 2.0 (owner, 1 Jan 2027: "nên cho người chơi
+tự quyền chọn ngôn ngữ khi vừa tải game về", let players choose the language
+as soon as they have the game): the field is already filled in from the
+phone, so whoever is happy with it presses nothing and sees no extra screen.
 
 - A first visit follows the phone's language (`deviceLocale()`: `vi-VN` →
   Vietnamese, `zh-CN` → Simplified, Traditional Chinese → the next language
   on the phone's list, else English). That isn't kept, so a phone whose
   language changes is followed again.
-- The player can change it in **Settings → Display → Language**, and before
-  signing in from the title and sign-in screens' **MENU → Language** (no
-  way back to Settings there; the list's close button). A pick is kept on
-  the device (`ea-locale`) and loads the game again in it.
+- **The language field** (`language-field.ts`) is always in sight under MENU
+  on the title and sign-in screens: a globe, the name of the language in use
+  in its own words, an arrow. It is found without reading the language on
+  screen, which is how a player whose phone speaks a language the game
+  doesn't have (they get English) learns there are others. It opens the
+  same list as **Settings → Display → Language** (`showLanguages`), so MENU
+  itself has no Language any more.
+- A pick is kept on the device (`ea-locale`) and loads the game again in it
+  ("Changing language", below).
 - `?lang=vi` (or `es`, `zh-Hans`, `ja`, `ko`, `en`) in the address picks one
   and keeps it, for reviewing a language on any device.
 

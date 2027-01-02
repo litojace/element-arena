@@ -16,7 +16,8 @@
  * - Kept on this device (`ea-locale`), like Vibration and Reduce motion.
  *
  * Every player gets the picker (owner, 4 Dec 2026): Settings → Display →
- * Language, and Language in the title screen's MENU, before signing in.
+ * Language, and the field on the title and sign-in screens
+ * (language-field.ts), before signing in.
  * The first visit follows the device's own language; `?lang=vi` (or es,
  * zh-Hans, ja, ko, en) picks one and keeps it (docs/localization.md,
  * "Rollout").

@@ -152,6 +152,7 @@ import {
 import { pricesNow } from "../screens/price-list";
 import { showTermsGate } from "../screens/terms-gate";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
+import { LANGUAGE_FIELD_ID } from "../language-field";
 import { startStartupCurtain } from "../startup-curtain";
 import {
   BUILD_ID,
@@ -316,7 +317,6 @@ export function leaveTitle() {
 /** The front door's quick buttons (title-screen.ts). */
 function quickAction(action: QuickAction) {
   if (action === "settings") return showSettings();
-  if (action === "language") return showLanguages("menu");
   if (action === "help") return showHowToPlay();
   if (action === "support")
     return void window.open(SUPPORT_URL, "_blank", "noopener");
@@ -391,6 +391,8 @@ export function renderGate() {
       button.onclick = () =>
         quickAction(button.dataset.gateQuick as QuickAction);
     });
+  const language = document.getElementById(LANGUAGE_FIELD_ID);
+  if (language) language.onclick = () => showLanguages("front-door");
   const start = document.getElementById("title-start");
   if (start) start.onclick = leaveTitle;
   // "Tap to start" glints while the title waits for the tap (glint.ts);
