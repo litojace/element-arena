@@ -29,7 +29,7 @@ EMBERS = "#ffb070", 0.30, 190
 
 # Rock narrower than this at the rim is closed over, past this far from the
 # floor, where it sticks out by about this much (px).
-SLIVER, RIM, STICKS = 52, 215, 9
+SLIVER, RIM, STICKS = 96, 215, 9
 
 
 def deep(layer):
@@ -72,8 +72,11 @@ def close_slivers(layer, clouds, img):
     mask = cv2.dilate(np.isin(name, out).astype(np.uint8), round_(13)) * (1 - cv2.dilate(broad, round_(2)))
     # The color of the whole cloud beside it, and of nothing else.
     cloud = (clouds.cover > 0.985).astype(np.float32)
-    near = lambda a: cv2.GaussianBlur(a, (0, 0), 16 * layer.scale)
-    fill = near(img * cloud[..., None]) / np.maximum(near(cloud), 1e-3)[..., None]
+    # (Near by where there is some; else, among thin cloud, from further off.)
+    near = lambda a, px: cv2.GaussianBlur(a, (0, 0), px * layer.scale)
+    close, wide = near(cloud, 16), near(cloud, 60)
+    fill = lambda some, px: near(img * cloud[..., None], px) / np.maximum(some, 1e-3)[..., None]
+    fill = mix(fill(wide, 60), fill(close, 16), smooth(0.02, 0.15, close))
     return mix(img, fill, cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 1.6 * layer.scale))
 
 
