@@ -46,6 +46,14 @@ about
 
 ![Old and new guide pictures](one-look-2-0/a2-guide-old-new.webp)
 
+## Who mends what
+
+- The Spire in the comic (A1), Prismell's poster, chapter 1's cave, the boss
+  drafts, the unused files and the old raid painters: account 1 (#320).
+- Chapter 5's dojo: account 2's comic backdrops, after the crab boss's court.
+- The fishing guide (A2): done, with this list.
+- B3 to B6: left as they are.
+
 ## Kept by the owner: the start screen's paintings
 
 ![Start screen](one-look-2-0/kept-startup-curtain.webp)
@@ -91,8 +99,7 @@ Chapter 5's "dojo" IS the Bamboo Dojo: the comic follows a duel on that court
 mats; the court is a wooden hall. Account 2's.
 
 Chapter 1's "hollow" is a brown cave with amber crystals, the Crystal
-Hollow court violet with teal ones. It may be meant as another
-place. Account 1's.
+Hollow court violet with teal ones. Account 1's.
 
 ### B3. The Spire's small icon
 
