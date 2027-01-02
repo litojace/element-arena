@@ -474,6 +474,8 @@ Seconds not looked at closely are not checked. Before a yes there are none left.
 19. **Does a thing with hinges fit what it closes?** Leaf against hole, lid against box, measured open and shut.
 20. **How did we get here?** At every change of place: who set off, to which side, and what of the new place did we see before? If nothing, the shot before ends with them setting off.
 21. **Has the hook a dead second?** From the first blow to the first word nothing waits.
+22. **Does whoever stands on a thing have its feet on the top of it?** Rock, step, sill, box: inside its edges, never on its back edge. (The owner, on the story pages, January 2027.)
+23. **Is the whole walk right, not only its end?** Nobody passes over a plant, a post or a step that is nearer than they are. (The same.)
 
 ## The voice of every new line (the owner, December 31)
 
