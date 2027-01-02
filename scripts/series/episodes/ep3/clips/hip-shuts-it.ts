@@ -13,7 +13,7 @@ import { SHUTS } from "../plan/moments";
 import { FORTY_FLOORS } from "../shots/forty-floors";
 import { hipToTheDoor } from "../shots/hip-to-the-door";
 import { shotOf, type Clip } from "./clip";
-import { turnsRound } from "./turns-round";
+import { tailRound, turnsRound, UP_BEHIND } from "./turns-round";
 
 const { turns: TURNS, pushes: PUSHES, bumps: BUMPS, slams: SLAMS } = SHUTS,
   { looks: LOOKS, seconds: SECONDS } = SHUTS;
@@ -63,8 +63,8 @@ function pushing(voltkit: Actor, t: number): Actor {
           }),
     mood: works > 0.5 ? "determined" : "happy",
     mouth: works > 0.5 ? "strained" : sees.turned ? "open" : "forced",
-    tail: swung(
-      tailThrough(
+    tail: tailRound(t, LOOKS, {
+      before: tailThrough(
         [
           { at: 0, pose: TAILS.pleased },
           { at: TURNS.voltkit + 0.05, pose: DRAWN_IN, over: 0.45 },
@@ -73,8 +73,13 @@ function pushing(voltkit: Actor, t: number): Actor {
         t,
       ),
       // Its tip can't keep still any more.
-      8 * ease(t, LOOKS, LOOKS + 0.3) * Math.sin(t * 12),
-    ),
+      after: swung(
+        TAILS.rests,
+        8 * ease(t, LOOKS, LOOKS + 0.3) * Math.sin(t * 12),
+      ),
+      fire: 1,
+      rolled: UP_BEHIND,
+    }),
     act(s) {
       alive(s, t, 3.2, 0.5 * (1 - works));
       if (backs.turned && !sees.turned) {
@@ -106,8 +111,9 @@ function watching(pyranda: Actor, t: number): Actor {
     facing: turns.turned ? "left" : "right",
     sits: ease(t, ...SHUTS.sits),
     mouth: breathes > 0.25 ? "open" : "shut",
-    tail: {
-      ...tailThrough(
+    tail: tailRound(t, TURNS.pyranda, {
+      before: TAILS.low,
+      after: tailThrough(
         [
           { at: 0, pose: TAILS.low },
           { at: SLAMS, pose: BUSHY, over: 0.1 },
@@ -116,7 +122,8 @@ function watching(pyranda: Actor, t: number): Actor {
         t,
       ),
       fire: 0.6 + 0.7 * bump(t, SLAMS, SLAMS + 0.4),
-    },
+    }),
+    before: turns.before,
     act(s) {
       alive(s, t, 6, 0.8 * (1 - breathes));
       bows(s, -4 + 8 * breathes);

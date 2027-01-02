@@ -50,6 +50,9 @@ export function turnsRound(t: number, at: number, goes: 1 | -1) {
 /** Rolled up behind its back: in front and from the side it is the same there,
  *  so the side it grows out on can change. */
 const BEHIND_ITS_BACK: TailPose = { bends: [70, 106, 136, 156, 168] };
+/** One as long as Voltkit's, stands up closer: or its tip looks out on the other
+ *  side. */
+export const UP_BEHIND: TailPose = { bends: [74, 100, 116, 126, 130] };
 /** So long a tail goes in behind the back, and out on the other side: it is
  *  the last to get there. */
 const TAIL = { goes: 0.34, comes: 0.5 } as const,
@@ -63,12 +66,17 @@ const TAIL = { goes: 0.34, comes: 0.5 } as const,
 export function tailRound(
   t: number,
   at: number,
-  { before, after, fire }: { before: TailPose; after: TailPose; fire: number },
+  {
+    before,
+    after,
+    fire,
+    rolled = BEHIND_ITS_BACK,
+  }: { before: TailPose; after: TailPose; fire: number; rolled?: TailPose },
 ): TailPose {
   const behind =
     t < at ? ease(t, at - TAIL.goes, at) : 1 - ease(t, at, at + TAIL.comes);
   return {
-    ...tailBetween(t < at ? before : after, BEHIND_ITS_BACK, behind),
+    ...tailBetween(t < at ? before : after, rolled, behind),
     fire: fire * Math.max(0, 1 - behind / FLAME_OUT),
     behindBack: behind > HIDDEN,
   };
